@@ -1,16 +1,16 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-29T00:12:56+01:00",
-  "task": "Amélioration du modèle selon photographies utilisateur ; correction prioritaire de l’aérateur conducteur",
-  "status": "published_and_verified",
+  "updated_at": "2026-11-29T00:18:34+01:00",
+  "task": "Terminer la fidélité du modèle autonome et les éléments de préparation pour son intégration, après demande « go terminer ».",
+  "status": "r6_finishing_in_progress",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
   "last_model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
   "published_asset_revision": 5,
-  "target_asset_revision": 5,
-  "branch": "main",
+  "target_asset_revision": 6,
+  "branch": "codex/205-gti-r6-finitions-20261129",
   "master_prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
   "references": "docs/references/peugeot-205-gti-2026-11-28/README.md",
-  "active_lot": null,
+  "active_lot": "P3 et préparation intégration",
   "completed": [
     {
       "lot": "P0",
@@ -42,12 +42,25 @@
       "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b"
     }
   ],
-  "in_progress": [],
+  "in_progress": [
+    {
+      "lot": "P3 extérieur",
+      "task": "Diagnostic et corrections de galbes/raccords/normales confirmés par références."
+    },
+    {
+      "lot": "P3 intérieur",
+      "task": "Tissage attaché aux surfaces et PBR cuir/plastique."
+    },
+    {
+      "lot": "Préparation intégration",
+      "task": "Aiguilles indépendantes, deux LOD et proxy de collision séparé."
+    }
+  ],
   "ownership": {
-    "modeles/peugeot-205-gti": "orchestrateur livraison, géométrie figée",
-    "rendus": "rendus_205 terminé, tous fichiers figés",
-    "qualification": "validation_205 terminée",
-    "publication": "orchestrateur, transferts de blobs confiés à audit_publication"
+    "sources_exterieures": "rendus_205",
+    "interieur.py et finitions.py": "validation_205",
+    "generer.py et integration": "audit_publication",
+    "docs et publication": "orchestrateur"
   },
   "validation": {
     "r4": "Trois validateurs modèle valides, captures/exports concordants.",
@@ -85,7 +98,7 @@
     "CI générale du commit r5 8c7bd8b : même échec au checkout sur un ancien gitlink sans entrée .gitmodules ; six jobs bloqués avant les tests du jeu.",
     "Modèle de détail sans LOD, collision dédiée ou animation des aiguilles ; intégration au jeu toujours distincte."
   ],
-  "next_action": "Partir du modèle r5 publié et de ses captures. P1, P2 et P4 de cette passe sont clos. La prochaine passe de fidélité concerne les galbes et matières (P3), en tenant compte du retour sur ces images ; intégration, LOD et animations restent des lots distincts. Ne pas relancer les exports ou rendus r5 terminés.",
+  "next_action": "Recevoir les sources des trois sous-lots, générer un candidat commun r6, contrôler les exports et les mouvements puis les captures. Publier uniquement l’ensemble qualifié.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -131,6 +144,10 @@
       "event": "Révision 5 publiée sur main et vérifiée après récupération distante. CI complète observée : six échecs au checkout, même défaut de sous-module que la base ; validations propres au modèle positives.",
       "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
       "tree": "b8504a0708acb89a48d4f11283fdf2f9ff020873"
+    },
+    {
+      "at": "2026-11-29T00:18:34+01:00",
+      "event": "Nouvelle demande « go terminer » : r6 ouverte depuis cdc35de, trois propriétaires de sources. R5 publiée reste cohérente pendant la préparation. Correctif du gitlink CI isolé."
     }
   ],
   "last_checkpoint_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
@@ -153,7 +170,7 @@
     "active_sessions": []
   },
   "publication_base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
-  "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r5",
+  "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6",
   "publication": {
     "status": "published_and_verified",
     "repository": "M4D135/bitume",
@@ -167,5 +184,6 @@
     "published_model_files": 52,
     "rendered_views": 16,
     "contact_sheets": 5
-  }
+  },
+  "plan_r6": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md"
 }

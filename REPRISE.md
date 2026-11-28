@@ -3,6 +3,8 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**29 novembre — finition 205 GTI r6 en cours après « go terminer ».** Galbes et matières, aiguilles indépendantes, deux niveaux de détail et proxy de collision séparé. Lire le [plan r6](docs/reprise/205-GTI-FINITION-R6-2026-11-29.md) et le journal avant de reprendre. La r5 reste le modèle publié pendant cette préparation.
+
 **29 novembre — 205 GTI, révision 5 publiée et vérifiée, commit [`8c7bd8b`](https://github.com/M4D135/bitume/commit/8c7bd8ba1454eecf65f81205ae9550fe14b2780b).** Aérateur gauche encastré dans une vraie joue de tableau, aérateurs centraux/passager repris, vide-poche ouvert et garniture basse du pare-brise. Moulures interrompues aux portes et serrure de hayon corrigée. Les sources, Blender, GLB et FERRO décrivent le même modèle de **399 707 triangles, 77 formes**, avec six couleurs. Les 16 rendus et cinq planches sont terminés ; le comparatif cockpit conserve la caméra de r4. [Modèle et captures](modeles/peugeot-205-gti/README.md), [preuves](docs/reprise/rapports/205-GTI-R5-2026-11-28/README.md), [journal de progression](docs/reprise/205-GTI-PROGRESSION-2026-11-28.json) et [prompt maître](docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md). Le journal conserve le commit réellement publié et le prochain pas. Cette passe porte sur le modèle autonome ; les sources et builds du jeu sont conservés.
 
 **28 novembre (nuit, fin) — minimap façon télé : 0.2.359, non déployée. En ligne : toujours 0.2.353.**

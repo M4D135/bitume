@@ -4,3 +4,6 @@ node_modules/
 docs/analyse/
 __pycache__/
 donnees/visites.json*
+
+# Local nested worktrees are not repository submodules.
+/.claude/worktrees/

@@ -940,6 +940,12 @@
       "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
     },
     "suite": "Réception utilisateur des captures ; améliorer encore galbes et matières si demandé. Les LOD, collisions, animations et intégration restent les lots distincts de 205-GTI-LOTS.",
-    "ci_generale": "Run 46200375877 : échec au checkout avant tests, ancien gitlink sans .gitmodules ; preuve dans rapports/205-GTI-R5-2026-11-28/ci-publication.json."
+    "ci_generale": "Run 46200375877 : échec au checkout avant tests, ancien gitlink sans .gitmodules ; preuve dans rapports/205-GTI-R5-2026-11-28/ci-publication.json.",
+    "travail_en_cours": {
+      "revision_cible": 6,
+      "etat": "finitions_et_preparation_integration",
+      "plan": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md",
+      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
+    }
   }
 }
