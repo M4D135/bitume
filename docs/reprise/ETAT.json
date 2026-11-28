@@ -928,6 +928,13 @@
     "integration_runtime": false,
     "lod": false,
     "animations_aiguilles": false,
-    "integration": "docs/reprise/205-GTI-LOTS-2026-11-28.md"
+    "integration": "docs/reprise/205-GTI-LOTS-2026-11-28.md",
+    "travail_en_cours": {
+      "revision_cible": 5,
+      "lot": "P1",
+      "prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
+      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json",
+      "etat": "prompt_et_diagnostic_prepares"
+    }
   }
 }

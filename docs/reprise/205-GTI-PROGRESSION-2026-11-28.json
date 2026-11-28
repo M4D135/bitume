@@ -1,0 +1,56 @@
+{
+  "format": "bitume-205-gti-progress/v1",
+  "updated_at": "2026-11-28T23:16:43+01:00",
+  "task": "Amélioration du modèle selon photographies utilisateur ; correction prioritaire de l’aérateur conducteur",
+  "status": "plan_written_before_modelling",
+  "base_commit": "c10a434bf61e2e8f6f6c374efe37a5b624f81ee4",
+  "last_model_commit": "8bca3e87d0a8a1033c06d346d694562a913c3826",
+  "published_asset_revision": 4,
+  "target_asset_revision": 5,
+  "branch": "codex/205-gti-r5-aerateur-20261128",
+  "master_prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
+  "references": "docs/references/peugeot-205-gti-2026-11-28/README.md",
+  "active_lot": "P1",
+  "completed": [
+    {
+      "lot": "P0",
+      "result": "Diagnostic confirmé, prompt maître écrit, 10 références utilisateur uniques conservées et cataloguées."
+    }
+  ],
+  "in_progress": [
+    {
+      "lot": "P1",
+      "task": "Reconstruction de la joue, aérateur, combiné et vide-poche passager dans interieur.py"
+    },
+    {
+      "lot": "P2",
+      "task": "Séparation des moulures aux joints de porte et écusson de hayon dans carrosserie.py/facades.py"
+    }
+  ],
+  "ownership": {
+    "interieur.py": "aerateur_geometry",
+    "generer.py": "orchestrateur",
+    "docs/reprise": "orchestrateur",
+    "docs/references/peugeot-205-gti-2026-11-28": "audit_captures",
+    "sources_exterieures": "audit_assets : carrosserie.py, facades.py"
+  },
+  "validation": {
+    "r4": "Trois validateurs modèle valides, captures/exports concordants.",
+    "r5": "Aucun export généré à ce checkpoint."
+  },
+  "known_issues": [
+    "Aérateur gauche : cadre dépasse la planche de 13,5 mm et chevauche coiffe/porte.",
+    "CI générale r4 : gitlink de worktree sans .gitmodules, échec avant tests ; état à revérifier."
+  ],
+  "next_action": "Recevoir candidat intérieur 1280 px et corrections extérieures, puis vérifier visuellement avant exports définitifs.",
+  "history": [
+    {
+      "at": "2026-11-28T23:16:43+01:00",
+      "event": "Nouveau chantier demandé : amélioration supplémentaire, prompt maître et suivi durable avant travail."
+    },
+    {
+      "event": "Checkpoint documentaire réconcilié avec Bitume 0.2.359 avant publication.",
+      "base_commit": "c10a434bf61e2e8f6f6c374efe37a5b624f81ee4"
+    }
+  ]
+}

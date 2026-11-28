@@ -3,6 +3,8 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**28 novembre — nouvelle passe 205 GTI en cours.** Correction prioritaire de l’aérateur conducteur et de sa joue de tableau, puis comparaison extérieure avec les nouvelles photos. Lire le [prompt maître](docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md) et le [journal de progression](docs/reprise/205-GTI-PROGRESSION-2026-11-28.json) avant de reprendre. La révision 4 reste la dernière version du modèle publiée tant que le journal n’annonce pas la réception du nouveau lot.
+
 **28 novembre (nuit, fin) — minimap façon télé : 0.2.359, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, d'après ses captures des qualifications F1 : « la minimap aussi prend l'exemple des capture que
   je t'avais envoyées de la minimap de la tv », « que la map et les points des adversaire pas les noms », « pour les
