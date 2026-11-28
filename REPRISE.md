@@ -3,7 +3,7 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
-**28 novembre — nouvelle passe 205 GTI en cours.** Correction prioritaire de l’aérateur conducteur et de sa joue de tableau, puis comparaison extérieure avec les nouvelles photos. Lire le [prompt maître](docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md) et le [journal de progression](docs/reprise/205-GTI-PROGRESSION-2026-11-28.json) avant de reprendre. La révision 4 reste la dernière version du modèle publiée tant que le journal n’annonce pas la réception du nouveau lot.
+**28 novembre — 205 GTI r5 : géométrie reçue, exports et captures en qualification.** Aérateur conducteur reconstruit dans la planche, vide-poche passager intégré, garniture basse du pare-brise, moulures séparées aux portes et écusson de hayon. Les sources sont sauvegardées au [checkpoint `01358dd`](https://github.com/M4D135/bitume/commit/01358dd83d35c1ca574ee19575fb96c384ab3063). Lire le [prompt maître](docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md) et le [journal de progression](docs/reprise/205-GTI-PROGRESSION-2026-11-28.json) : ils indiquent les candidats, commandes et prochain pas. La révision 4 reste la livraison du modèle sur `main` tant que les sorties r5 ne sont pas remplacées et qualifiées ensemble.
 
 **28 novembre (nuit, fin) — minimap façon télé : 0.2.359, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, d'après ses captures des qualifications F1 : « la minimap aussi prend l'exemple des capture que
