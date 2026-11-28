@@ -22,9 +22,17 @@
   // Quatre roues et deux panneaux par casse, six au plus ; le pool n'est jamais agrandi et une place se reprend à la
   // pièce la plus proche de sa fin de vie, jamais au hasard sur une pièce encore en vol.
   const DEBRIS = 96, VIE_DEBRIS = 12, PIECES_PAR_VOITURE = 6, REPOS_V = .08, REPOS_ATTENTE = .4;
-  // Embruns (David, 16/11 : « améliore le rendu, particules ») : sous la pluie, chaque voiture lancée soulève derrière
-  // ses roues arrière une gerbe d'eau, plus haute avec la vitesse ; pas sous la voûte du tunnel.
-  const EMBRUNS = 160, EMBRUN = [.80, .84, .88];
+  // Gerbes d'eau (David, 16/11 : « améliore le rendu, particules » ; 28/11, devant les boules grises de 0.2.357 :
+  // « ces ronds de fumées c'est nase ça fait vieille 3D »). Sous la pluie, chaque voiture lancée soulève derrière ses
+  // roues arrière, sauf sous la voûte d'un tunnel :
+  // - une brume fine, en matière fumée de FERRO (déchirée par son bruit, non éclairée : sous un ciel d'orage, la fumée
+  //   éclairée virait au gris sombre, et la vraie gerbe est plus claire que la piste mouillée), étirée le long de la course : à
+  //   pleine vitesse les voiles se chevauchent en un panache continu qui monte, s'élargit et traîne, sans bord rond ;
+  //   un voile sur trois part du diffuseur et monte plus haut, c'est la crête du panache ;
+  // - des filets de gouttes : aiguilles fines orientées selon leur vitesse par rapport à la voiture qui les lance,
+  //   l'eau arrachée au pneu qui file vers l'arrière puis retombe.
+  // La voiture regardée lance le plein débit, les autres un peu moins de la moitié : les réserves tiennent le peloton.
+  const EMBRUNS = 320, EMBRUN = [.80, .82, .85], FILETS = 384, FILET = [.88, .9, .94];
   // Panneaux de carrosserie réellement dessinés par voiture.js (nez, ailerons, pontons, capot), repérés par leur
   // avant et leur flanc pour que la pièce qui part corresponde au côté du choc.
   const PANNEAUX = [[2.11,.2,0,.38,.06,1.62],[-2.05,.9,0,.34,.06,1.1],
@@ -101,7 +109,16 @@
         f.objet.fxSmoke = true; f.objet.lit = true; f.etire = 0; f.capEtire = 0; return former(f, ['etire', 'capEtire']); }),
       prochaineFumeeMoteur: 0,
       etincelles: particules(ETINCELLES, 'box', ETINCELLE, 2.4), prochaineEtincelle: 0,
-      embruns: particules(EMBRUNS, 'sphere', EMBRUN, 0), prochainEmbrun: 0,
+      // brume : fumée de FERRO, étirée comme celle du moteur (etire, capEtire) ; tailleMax : largeur finale,
+      // haut : hauteur rapportée à la largeur ; roulis : bascule autour de l'axe de la course, pour que la gerbe vue de
+      // derrière (dans l'axe) ne soit pas une pile de disques
+      embruns: particules(EMBRUNS, 'sphere', EMBRUN, 0).map(f => {
+        f.objet.fxSmoke = true; f.etire = 0; f.capEtire = 0; f.tailleMax = 1; f.haut = .7; f.roulis = 0;
+        return former(f, ['etire', 'capEtire', 'tailleMax', 'haut', 'roulis']); }),
+      prochainEmbrun: 0,
+      // filets : vitesse au sol de la voiture qui les a lancés (vcx, vcz), qui oriente la trace
+      filets: particules(FILETS, 'sphere', FILET, 0).map(f => { f.vcx = 0; f.vcz = 0; return former(f, ['vcx', 'vcz']); }),
+      prochainFilet: 0,
       // PhysX (FERRO) : les pièces détachées deviennent des corps rigides qui roulent et rebondissent sur le sol
       monde: mondePartage || null, partage: !!mondePartage, sols: [], libere: false, pieces: new Int16Array(n),
       // par roue (voiture × 4 + roue) : bande ouverte, son numéro de pose, dernier point de contact et sa validité
@@ -198,25 +215,53 @@
       VC[0] = Math.cos(cap) * et.v; VC[1] = Math.sin(cap) * et.v; VC[2] = eau;
       const auSol = et._physx ? et._physx.groundCount > 0 : !(et.bond > .03), herbe = et.surface === 'herbe';
       for (let w = 0; w < 4; w++) roue(fx, k, w, et, p, auSol, herbe);
-      if (eau > .12 && et.v > 14 && auSol && !(B.circuit.dansCouvert && B.circuit.dansCouvert(co.c, et.s))) embrun(fx, et, p);
+      if (eau > .12 && et.v > 14 && auSol && !(B.circuit.dansCouvert && B.circuit.dansCouvert(co.c, et.s))) embrun(fx, et, p, k === suivie);
       // glissière touchée pendant ce trentième de seconde
       if (et.choc > choc - PAS && et.v > 6) mur(fx, et, p);
     }
   }
 
-  // gerbe d'eau derrière les roues arrière : une à trois gouttes de brume par trentième de seconde, selon la vitesse
-  function embrun(fx, et, p) {
-    const eau = VC[2];
-    tirer(fx, 1);
-    const n = Math.min(3, Math.floor(et.v / 22 * eau * 2 + TIR[0]));
-    for (let k = 0; k < n; k++) {
+  // Gerbe d'eau de la voiture en cours, derrière ses roues arrière (voir EMBRUNS) ; pleine : c'est la voiture regardée.
+  // Par trentième de seconde : un à quatre voiles de brume et jusqu'à dix filets, selon l'eau et la vitesse.
+  // L'axe latéral de la voiture est la troisième colonne de MV (MV[6], MV[8] au sol).
+  function embrun(fx, et, p, pleine) {
+    const eau = VC[2], vit = Math.min(1, et.v / 50), part = pleine ? 1 : .45;
+    tirer(fx, 2);
+    const nb = Math.min(4, Math.floor((.6 + 3.4 * eau * vit) * part + TIR[0]));
+    const nf = Math.min(10, Math.floor(10 * eau * vit * part + TIR[1]));
+    const cap = Math.atan2(VC[1], VC[0]);
+    for (let k = 0; k < nb; k++) {
+      tirer(fx, 8);
+      const crete = TIR[0] < .3, cote = TIR[0] < .65 ? -1 : 1;
+      O[0] = -1.75 - TIR[1] * .5; O[1] = crete ? .45 : .3; O[2] = crete ? (TIR[2] - .5) * .5 : cote * (.6 + TIR[2] * .2);
+      tourner(MV);
+      const f = fx.embruns[fx.prochainEmbrun]; fx.prochainEmbrun = (fx.prochainEmbrun + 1) % EMBRUNS;
+      f.actif = true; f.age = 0; f.vie = .9 + TIR[3] * .7;
+      f.x = p.x + O[0]; f.y = p.y + O[1]; f.z = p.z + O[2]; f.sol = p.y;
+      // l'air derrière la voiture emporte la brume ; elle s'écarte des roues et monte, plus vite à la crête
+      const emporte = .42 + .18 * TIR[5], ecart = crete ? (TIR[4] - .5) * 1.2 : cote * (.5 + TIR[4] * 1.6);
+      f.vx = VC[0] * emporte + MV[6] * ecart; f.vz = VC[1] * emporte + MV[8] * ecart;
+      f.vy = (crete ? 3 + 3 * TIR[6] : 1.4 + 2.4 * TIR[6]) * (.35 + .65 * vit);
+      f.taille = .35 + .2 * TIR[7];
+      f.tailleMax = (crete ? 3.4 : 2.8) * (.75 + .5 * TIR[1]) * (.55 + .45 * vit) * (.75 + .25 * eau);
+      f.etire = et.v * (.035 + .025 * TIR[2]); f.capEtire = cap;
+      f.a0 = (.10 + .14 * eau) * (.55 + .45 * vit);
+      tirer(fx, 2);
+      f.haut = crete ? .75 + .35 * TIR[0] : .4 + .45 * TIR[0]; f.roulis = (TIR[1] - .5) * 1.2;
+    }
+    for (let k = 0; k < nf; k++) {
       tirer(fx, 8);
       const cote = TIR[0] < .5 ? -1 : 1;
-      O[0] = -1.55 - TIR[1] * .4; O[1] = .25; O[2] = cote * (.62 + TIR[2] * .25); tourner(MV);
-      const f = fx.embruns[fx.prochainEmbrun]; fx.prochainEmbrun = (fx.prochainEmbrun + 1) % EMBRUNS;
-      f.actif = true; f.age = 0; f.vie = .55 + TIR[3] * .5; f.x = p.x + O[0]; f.y = p.y + O[1]; f.z = p.z + O[2]; f.sol = p.y;
-      f.vx = VC[0] * .55 + (TIR[4] - .5) * 3; f.vz = VC[1] * .55 + (TIR[5] - .5) * 3; f.vy = 1.2 + TIR[6] * 1.8 * Math.min(1, et.v / 60);
-      f.taille = .55 + TIR[7] * .4; f.a0 = .16 + .14 * eau;
+      O[0] = -1.62 - TIR[1] * .2; O[1] = .1 + TIR[2] * .5; O[2] = cote * (.55 + TIR[3] * .3); tourner(MV);
+      const g = fx.filets[fx.prochainFilet]; fx.prochainFilet = (fx.prochainFilet + 1) % FILETS;
+      g.actif = true; g.age = 0; g.vie = .25 + TIR[4] * .25;
+      g.x = p.x + O[0]; g.y = p.y + O[1]; g.z = p.z + O[2]; g.sol = p.y;
+      // la goutte quitte le pneu vers l'arrière : au sol, elle garde peu de la vitesse de la voiture et monte
+      const garde = .15 + .3 * TIR[6], ecart = cote * (.3 + TIR[5] * 2.2);
+      g.vx = VC[0] * garde + MV[6] * ecart; g.vz = VC[1] * garde + MV[8] * ecart;
+      g.vy = (3 + 6 * TIR[7]) * (.4 + .6 * vit);
+      g.vcx = VC[0]; g.vcz = VC[1];
+      g.taille = .012 + .01 * TIR[2]; g.a0 = (.14 + .2 * eau) * (.5 + .5 * vit);
     }
   }
 
@@ -649,6 +694,7 @@
     for (const f of fx.fumeesMoteur) f.actif = false;
     for (const e of fx.etincelles) e.actif = false;
     for (const f of fx.embruns) f.actif = false;
+    for (const g of fx.filets) g.actif = false;
     if (fx.pieces) fx.pieces.fill(0);
     fx.acc = 0;
   }
@@ -709,14 +755,25 @@
       if (d.y<d.sol && d.vy<0) { d.y=d.sol; d.vy=Math.abs(d.vy)>.8 ? -d.vy*.3 : 0; d.vx*=.65; d.vz*=.65; d.spin*=.7; }
       d.rx+=d.spin*h; d.rz+=d.spin*.7*h;
     }
-    const amortiE = Math.exp(-h * 2.4), E = fx.embruns;
+    // brume : l'air la freine, elle monte puis flotte et retombe à peine ; jamais sous la piste
+    const amortiE = Math.exp(-h * 2), monteeE = Math.exp(-h * 1.8), E = fx.embruns;
     for (let i = 0; i < E.length; i++) {
       const f = E[i];
       if (!f.actif) continue;
       if ((f.age += h) >= f.vie) { f.actif = false; continue; }
       f.x += f.vx * h; f.y += f.vy * h; f.z += f.vz * h;
-      f.vx *= amortiE; f.vz *= amortiE; f.vy = f.vy * amortiE - 1.5 * h;
-      if (f.y < f.sol + .1) { f.y = f.sol + .1; f.vy = 0; }
+      f.vx *= amortiE; f.vz *= amortiE; f.vy = f.vy * monteeE - .35 * h;
+      if (f.y < f.sol + .12) { f.y = f.sol + .12; f.vy = 0; }
+    }
+    // filets : gouttes lancées que la pesanteur ramène ; une goutte qui retouche la piste s'y perd
+    const amortiF = Math.exp(-h * .9), FI = fx.filets;
+    for (let i = 0; i < FI.length; i++) {
+      const g = FI[i];
+      if (!g.actif) continue;
+      if ((g.age += h) >= g.vie) { g.actif = false; continue; }
+      g.x += g.vx * h; g.y += g.vy * h; g.z += g.vz * h;
+      g.vx *= amortiF; g.vz *= amortiF; g.vy -= 9.81 * h;
+      if (g.y < g.sol) g.actif = false;
     }
     const amorti = Math.exp(-h * 1.6), F = fx.fumees;
     for (let i = 0; i < F.length; i++) {
@@ -755,7 +812,7 @@
   }
 
   function creerReflet() {
-    return { objets: new Array(EMBRUNS + DEBRIS + BANDES + FUMEES + FUMEES_MOTEUR + ETINCELLES),
+    return { objets: new Array(EMBRUNS + FILETS + DEBRIS + BANDES + FUMEES + FUMEES_MOTEUR + ETINCELLES),
       debutBandes: 0, finBandes: 0, nombre: 0 };
   }
   // Les objets déjà extrapolés restent valables jusqu'au prochain pas ou dessin de la vue principale.
@@ -786,12 +843,39 @@
     for (let i = 0; i < E.length; i++) {
       const f = E[i];
       if (!f.actif) continue;
-      const o = f.objet, p = o.p, t = (f.age + h) / f.vie, k = f.taille * (1 + 2.6 * t);
-      p[0] = f.x + f.vx * h; p[1] = f.y + f.vy * h; p[2] = f.z + f.vz * h; o.s[0] = o.s[1] = o.s[2] = k;
-      o.alpha = f.a0 * (1 - t) * Math.min(1, t * 6);
+      const age = f.age + h, t = Math.min(1, age / f.vie), o = f.objet, p = o.p;
+      // gonfle vite puis s'étale ; le voile s'allonge le long de la course et l'étirement fond quand l'air le freine
+      const w = f.taille + (f.tailleMax - f.taille) * (1 - (1 - t) * (1 - t));
+      o.s[0] = w + f.etire * (1 - .35 * t); o.s[1] = w * f.haut; o.s[2] = w; o.r[0] = f.roulis; o.r[1] = -f.capEtire;
+      // le voile reste tout entier au-dessus de la piste : coupé par elle, son pied dessinait un contour net
+      p[0] = f.x + f.vx * h; p[1] = Math.max(f.y + f.vy * h, f.sol + .5 * o.s[1] + .03); p[2] = f.z + f.vz * h;
+      // apparition en 60 ms ; une place née après l'instant dessiné n'est pas encore là
+      o.alpha = age <= 0 ? 0 : f.a0 * Math.pow(1 - t, 1.6) * Math.min(1, age / .06);
       if (tri) {
+        // tout près de l'œil, un voile couvrirait l'écran : il s'efface
         const dxE = p[0] - ox, dyE = p[1] - oy, dzE = p[2] - oz, d2E = dxE * dxE + dyE * dyE + dzE * dzE;
-        if (d2E < 16) o.alpha *= Math.max(.08, d2E / 16);
+        if (d2E < 36) o.alpha *= Math.max(.03, d2E / 36);
+      }
+      if (o.alpha > .004) {
+        if (candidats) candidats[nombre++] = o;
+        if (!tri || (p[0] - ox) * ax + (p[1] - oy) * ay + (p[2] - oz) * az >= limite) sortie.push(o);
+      }
+    }
+    const FI = fx.filets;
+    for (let i = 0; i < FI.length; i++) {
+      const g = FI[i];
+      if (!g.actif) continue;
+      const age = g.age + h, o = g.objet, p = o.p;
+      p[0] = g.x + g.vx * h; p[1] = g.y + (g.vy - 4.905 * h) * h; p[2] = g.z + g.vz * h;
+      // trace d'un centième de seconde et demi, selon la vitesse par rapport à la voiture qui l'a lancée
+      const rx = g.vx - g.vcx, ry = g.vy - 9.81 * h, rz = g.vz - g.vcz, plan = Math.sqrt(rx * rx + rz * rz);
+      const v = Math.sqrt(plan * plan + ry * ry);
+      o.s[0] = Math.max(.08, Math.min(.5, v * .012)); o.s[1] = o.s[2] = g.taille;
+      ANG[0] = Math.atan2(rz, rx); ANG[1] = Math.atan2(ry, plan); ANG[2] = 0; orienter(o.r);
+      o.alpha = age <= 0 ? 0 : g.a0 * Math.max(0, 1 - age / g.vie);
+      if (tri) {
+        const dxF = p[0] - ox, dyF = p[1] - oy, dzF = p[2] - oz, d2F = dxF * dxF + dyF * dyF + dzF * dzF;
+        if (d2F < 25) o.alpha *= d2F / 25;
       }
       if (o.alpha > .004) {
         if (candidats) candidats[nombre++] = o;
@@ -899,16 +983,18 @@
   // Effets vivants, pour les essais et le banc ; `sortie` (facultatif) est rempli et rendu, sans objet neuf.
   // corps : pièces de la séance simulées par PhysX ; dalles : sols statiques qu'elle a posés dans le monde.
   function compter(fx, sortie) {
-    let bandes = 0, fumees = 0, etincelles = 0, debris = 0, embruns = 0, corps = 0, dalles = 0;
+    let bandes = 0, fumees = 0, etincelles = 0, debris = 0, embruns = 0, filets = 0, corps = 0, dalles = 0;
     for (let i = 0; i < fx.bandes.length; i++) if (fx.bandes[i].actif) bandes++;
     for (let i = 0; i < fx.fumees.length; i++) if (fx.fumees[i].actif) fumees++;
     for (let i = 0; i < fx.fumeesMoteur.length; i++) if (fx.fumeesMoteur[i].actif) fumees++;
     for (let i = 0; i < fx.etincelles.length; i++) if (fx.etincelles[i].actif) etincelles++;
     for (let i = 0; i < fx.debris.length; i++) { const d = fx.debris[i]; if (d.actif) debris++; if (d.corps) corps++; }
     for (let i = 0; i < fx.embruns.length; i++) if (fx.embruns[i].actif) embruns++;
+    for (let i = 0; i < fx.filets.length; i++) if (fx.filets[i].actif) filets++;
     for (let i = 0; i < fx.sols.length; i++) dalles += fx.sols[i].boites.length;
     const c = sortie || {};
-    c.bandes = bandes; c.fumees = fumees; c.etincelles = etincelles; c.debris = debris; c.embruns = embruns; c.corps = corps; c.dalles = dalles;
+    c.bandes = bandes; c.fumees = fumees; c.etincelles = etincelles; c.debris = debris; c.embruns = embruns; c.filets = filets;
+    c.corps = corps; c.dalles = dalles;
     return c;
   }
 

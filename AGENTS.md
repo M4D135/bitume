@@ -40,7 +40,7 @@ Une seule page HTML, moteur FERRO (rendu WebGPU et shaders WGSL), tout est calcu
 | `src/carene.js` | Carènes (peau entre sections en superellipse) et tubes lisses, en triangles pour les formes libres du moteur |
 | `src/main.js` | Main gantée du pilote en carènes et tubes (gant, paume, garde, manchette, sangle), prise à 3 h sur la branche ; la gauche en miroir |
 | `src/voiture.js` | Monoplace en primitives du moteur, cockpit vu du siège, fantôme translucide |
-| `src/traces.js` | Traces de pneus (512 bandes, effacées en 24 s), fumée et étincelles (48 chacune), à 30 Hz, en objets transparents |
+| `src/traces.js` | Traces de pneus (512 bandes, effacées en 24 s), fumée et étincelles (48 chacune), gerbes d'eau (brume étirée et filets de gouttes), à 30 Hz, en objets transparents |
 | `src/realisateur.js` | Réalisateur de la démo : choix du plan (caméra et voiture filmée) d'après la course |
 | `src/humain-donnees.js`, `src/humain-corps.js` | Tête et corps procéduraux d'EMPRISE (copies exactes du commit 509b2ec) : le pilote, sous son casque |
 | `src/reseau.js` | Jeu en ligne à deux : salon, liaison WebRTC (repli par le salon), horloge commune, paquets d'état, prolongation |

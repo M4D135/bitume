@@ -3,6 +3,18 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**28 novembre (nuit, suite) — gerbes d'eau sans boules : 0.2.358 poussée sur `origin/main`, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, devant la poursuite à 196 km/h dans le déluge : « ces ronds de fumées c'est nase ça fait vieille
+  3D ».
+- **Fait** (`src/traces.js`) : derrière les roues arrière, une brume en matière fumée de FERRO, non éclairée (éclairée,
+  elle virait au gris sombre sous l'orage), étirée le long de la course, basculée au hasard sur son axe, son pied
+  toujours au-dessus de la piste. Un voile sur trois part du diffuseur, plus haut. S'y ajoutent des filets de
+  gouttelettes, aiguilles fines orientées selon leur vitesse par rapport à la voiture qui les lance. Réserves de 320
+  voiles et 384 filets ; la voiture regardée lance le plein débit, les autres 45 %.
+- **Contrôle** : 60 images/s dans le déluge, sans erreur ; `traces.test.mjs` refait ses oracles de naissance par un
+  calcul à part (mulberry32 réécrit) ; aucune allocation par image (`effets-allocation.test.mjs`) ; tests de pluie,
+  d'abris et de démo verts. Suite complète : 263 fichiers, les mêmes 47 échecs qu'en 0.2.357.
+
 **28 novembre — modèle autonome 205 GTI, révision 4 qualifiée.** Sources, Blender, GLB/PBR, échange FERRO et six couleurs dans [`modeles/peugeot-205-gti`](modeles/peugeot-205-gti/README.md). Reprise d’après les photographies fournies : nez abaissé de 65 mm, bandeaux et façade arrière de 70 mm, courbes du toit et des épaules adoucies. Habitacle Ramier conservé, plage arrière raccordée au nouveau hayon. Modèle de détail : **395 292 triangles, 77 formes** ; pivots roues/volant et ancrage conducteur fournis. Les trois rapports de validation passent ; les rendus montrent les GLB exportés. Le branchement au jeu, les LOD et la conduite restent le chantier distinct décrit dans [`205-GTI-LOTS`](docs/reprise/205-GTI-LOTS-2026-11-28.md).
 
 **28 novembre (nuit) — déluge et gouttes de visière au hasard : 0.2.357 poussée sur `origin/main`, non déployée. En ligne : toujours 0.2.353.**

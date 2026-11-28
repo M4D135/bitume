@@ -1,8 +1,8 @@
 {
-  "version": "0.2.357",
-  "raw": 18530538,
-  "gzip": 4985120,
-  "sha256": "25c901f2ef979f58aa4bc6bd068f3e9150e5f3ba2000f0e80fff1f8f3f200bd9",
+  "version": "0.2.358",
+  "raw": 18536648,
+  "gzip": 4987040,
+  "sha256": "e6d73ea5637613e33f211555fc6da60b47281db886a878e519b8f8f5b8fbe1e8",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
@@ -87,7 +87,7 @@
     "voiture.js": 208291,
     "eau-carrosserie.js": 19420,
     "animaux.js": 174373,
-    "traces.js": 55474,
+    "traces.js": 61584,
     "echappement.js": 30838,
     "feu-moteur.js": 17354,
     "expressions-pilote.js": 17062,

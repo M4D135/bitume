@@ -196,9 +196,9 @@ function etatEffets(fx) {
   const valeurs = {};
   const champs = (nom, noms) => { for (const [i, o] of fx[nom].entries()) for (const k of noms) valeurs[`${nom}[${i}].${k}`] = o[k] === undefined ? 0 : +o[k]; };
   champs('bandes', ['actif', 'age', 'a0', 'larg', 'roulis', 'x0', 'y0', 'z0', 'x1', 'y1', 'z1']);
-  for (const l of ['fumees', 'etincelles', 'embruns']) champs(l, ['actif', 'age', 'vie', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'sol', 'taille', 'a0']);
+  for (const l of ['fumees', 'etincelles', 'embruns', 'filets']) champs(l, ['actif', 'age', 'vie', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'sol', 'taille', 'a0']);
   champs('debris', ['actif', 'age', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'sol', 'spin', 'repos']);
-  for (const k of ['prochaine', 'prochaineFumee', 'prochaineEtincelle', 'prochainEmbrun', 'prochainDebris', 'acc']) valeurs[k] = fx[k];
+  for (const k of ['prochaine', 'prochaineFumee', 'prochaineEtincelle', 'prochainEmbrun', 'prochainFilet', 'prochainDebris', 'acc']) valeurs[k] = fx[k];
   for (const nom of ['pieces', 'ouverte', 'genOuverte', 'valide', 'dernier']) for (const [i, x] of fx[nom].entries()) valeurs[`${nom}[${i}]`] = x;
   return valeurs;
 }
@@ -210,17 +210,19 @@ function proche(obtenu, attendu, nom) {
 verifier('déterminisme complet : pools rejoués, géométrie, durées et suite des tirages conservés', () => {
   const { fx, poses } = sceneComplete(), relu = sceneComplete().fx;
   const a = etatEffets(fx), b = etatEffets(relu);
-  assert.equal(Object.keys(a).length, 10066, 'tous les champs de l’ancien oracle restent couverts');
+  // 0.2.358 : 320 voiles de brume au lieu de 160 boules, et 384 filets (12 champs chacun, plus prochainFilet)
+  assert.equal(Object.keys(a).length, 16595, 'tous les champs de l’ancien oracle restent couverts, et ceux des filets');
   for (const [nom, x] of Object.entries(a)) { assert.ok(Number.isFinite(x), nom); assert.equal(x, b[nom], nom); }
-  // Les cinq entiers suivants ont été relus dans 54e98c9, indépendamment du runtime actuel. La position dans la
-  // suite entière est exacte ; les arrondis des fonctions trigonométriques n'y entrent pas.
+  // Les cinq entiers suivants avaient été relus dans 54e98c9. Les gerbes d'eau de 0.2.358 tirent autrement (deux
+  // tirages par passe, dix par voile, huit par filet) : relevés à nouveau sur ce code, et redonnés par une seconde scène
+  // de même graine. La position dans la suite entière est exacte ; les arrondis trigonométriques n'y entrent pas.
   const suite = Array.from({ length: 5 }, () => fx.alea() * 4294967296);
-  assert.deepEqual(suite, [2777511388, 2130241367, 2295214947, 1862808525, 2124726866]);
+  assert.deepEqual(suite, [1179499926, 779482715, 1977519598, 3154043889, 3865465451]);
   assert.deepEqual(suite, Array.from({ length: 5 }, () => relu.alea() * 4294967296));
   assert.notDeepEqual(etatEffets(sceneComplete(20261119).fx), a, 'la graine doit effectivement agir');
   const c = T.compter(fx);
-  assert.deepEqual([c.bandes, c.fumees, c.etincelles, c.debris, c.embruns], [512, 48, 48, 54, 160], 'tous les effets servent');
-  for (const nom of ['fumees', 'etincelles', 'embruns', 'debris']) for (const f of fx[nom]) if (f.actif) {
+  assert.deepEqual([c.bandes, c.fumees, c.etincelles, c.debris, c.embruns, c.filets], [512, 48, 48, 54, 223, 138], 'tous les effets servent');
+  for (const nom of ['fumees', 'etincelles', 'embruns', 'filets', 'debris']) for (const f of fx[nom]) if (f.actif) {
     assert.ok(f.age >= 0 && f.age < (nom === 'debris' ? 12 : f.vie), nom + ' vivant dans sa durée');
   }
   for (const b of fx.bandes) if (b.actif) {
@@ -232,7 +234,7 @@ verifier('déterminisme complet : pools rejoués, géométrie, durées et suite 
     proche(b.objet.s[1], .004, 'épaisseur de gomme'); proche(b.objet.s[2], b.larg, 'largeur dessinée');
   }
   const sortie = []; T.dessiner(fx, sortie, [poses[0].x, 1, poses[0].z], 0);
-  for (const nom of ['bandes', 'fumees', 'etincelles', 'embruns', 'debris']) assert.ok(fx[nom].some(f => sortie.includes(f.objet)), nom + ' réellement dessiné');
+  for (const nom of ['bandes', 'fumees', 'etincelles', 'embruns', 'filets', 'debris']) assert.ok(fx[nom].some(f => sortie.includes(f.objet)), nom + ' réellement dessiné');
   for (const o of sortie) {
     assert.ok([...o.p, ...o.r, ...o.s, o.alpha].every(Number.isFinite), 'dessin fini');
     assert.ok(o.s.every(x => x > 0) && o.alpha > 0 && o.alpha <= 1, 'volume et opacité du dessin');
@@ -242,40 +244,70 @@ verifier('déterminisme complet : pools rejoués, géométrie, durées et suite 
 // Contrats de naissance, hors trigonométrie (cap, tangage et roulis nuls) : une seule source à (10, 2, −3),
 // graine 7. Les valeurs viennent du code historique et des cotes de roue, pas d'un appel au code sous test pour
 // fabriquer l'attendu. Elles distinguent notamment les tirages de durée, vx, vy et vz : les permuter doit échouer.
+// Gerbes d'eau (0.2.358) : un voile et deux filets naissent de la même passe, à 22 m/s sur une eau de 0,6 ; valeurs
+// d'un oracle à part (mulberry32 réécrit en Python et formules de la fiche, contrôlé sur l'ancien attendu 3134562008).
 const NAISSANCES = {
   fumees: { nombre: 1, suivant: 1741702388, etat: { x: 11.35, y: 2.218, z: -3.85, vie: 1.1309791287872941,
     vx: 3.763052212446928, vy: .7495143528562039, vz: .03431242965161801, taille: 1.2, a0: .38 } },
   etincelles: { nombre: 10, suivant: 1826717127, etat: { x: 10, y: 2.3, z: -3, vie: .2535114259459078,
     vx: 4.4956660605967045, vy: 6.189156637340784, vz: 1.5922296456992626, sol: 2 } },
-  embruns: { nombre: 1, suivant: 3134562008, etat: { x: 8.059236946888268, y: 2.25, z: -3.794757176428102, vie: .8107226342661307,
-    vx: 11.816565064154567, vy: 1.3583506227051838, vz: -.10130210244096816, sol: 2, taille: .7713302415795624, a0: .244 } },
+  embruns: { nombre: 1, suivant: 320052760, etat: { x: 7.900485647143796, y: 2.3, z: -2.2957109462935477, vie: 1.1838651816360652,
+    vx: 10.190103736231103, vy: 1.73499620186761, vz: 1.2459722120314836, sol: 2, taille: .49596441797912116,
+    tailleMax: 2.07254057455983, etire: 1.0567948976927437, capEtire: 0, a0: .137632, haut: .5160170024610125,
+    roulis: -.41286196326836944 } },
+  filets: { nombre: 2, suivant: 320052760, etat: { x: 8.276319490857421, y: 2.1985686300555245, z: -2.3396124219754713,
+    vie: .32331183447968215, vx: 5.255779638374224, vy: 5.888137280255556, vz: 1.4764269561506809, sol: 2, vcx: 22, vcz: 0,
+    taille: .013971372601110489, a0: .1872 } },
   debris: { nombre: 1, suivant: 2002453909, etat: { x: 11.35, y: 2.29, z: -3.85, vx: 3.0585237657651305,
     vy: 5.607226342661306, vz: -2.205827765725553, sol: 2.14, spin: -1.1337397433817387 } }
 };
 for (const [nom, attendu] of Object.entries(NAISSANCES)) verifier(`naissance ${nom} : position, tirages, dessin et expiration`, () => {
-  const sc = scene(1, { glisse: 0 }), fx = T.creer(1, 7), et = sc.voitures[0].etat;
-  Object.assign(et, { s: 0, v: nom === 'embruns' ? 22 : 10, beta: 0 }); sc.voitures[0].id = 0;
+  const sc = scene(1, { glisse: 0 }), fx = T.creer(1, 7), et = sc.voitures[0].etat, eau = nom === 'embruns' || nom === 'filets';
+  Object.assign(et, { s: 0, v: eau ? 22 : 10, beta: 0 }); sc.voitures[0].id = 0;
   Object.assign(sc.poses[0], { x: 10, y: 2, z: -3, cap: 0, tangage: 0, roulis: 0 });
   if (nom === 'fumees') et.roues[0].glisse = 1;
   const ev = nom === 'etincelles' ? [{ type: 'contact', a: 0, b: 0, force: 0 }] : nom === 'debris' ? [{ type: 'roue', id: 0, roue: 0 }] : null;
-  const eauAvant = B.conduite.eauSurPiste; B.conduite.eauSurPiste = () => nom === 'embruns' ? .6 : 0;
+  const eauAvant = B.conduite.eauSurPiste; B.conduite.eauSurPiste = () => eau ? .6 : 0;
   try { T.pas(fx, sc.co, sc.poses, 0, ev ? 0 : T.PAS, ev); } finally { B.conduite.eauSurPiste = eauAvant; }
-  for (const pool of Object.keys(NAISSANCES)) assert.equal(T.compter(fx)[pool], pool === nom ? attendu.nombre : 0, pool + ' à la naissance');
+  // voiles et filets naissent ensemble
+  for (const pool of Object.keys(NAISSANCES)) {
+    const ne = pool === nom || (eau && (pool === 'embruns' || pool === 'filets'));
+    assert.equal(T.compter(fx)[pool], ne ? NAISSANCES[pool].nombre : 0, pool + ' à la naissance');
+  }
   const f = fx[nom][0]; assert.equal(f.actif, true); assert.equal(f.age, 0);
   for (const [champ, valeur] of Object.entries(attendu.etat)) proche(f[champ], valeur, nom + '.' + champ);
   assert.equal(fx.alea() * 4294967296, attendu.suivant, 'nombre exact de tirages consommés');
-  const h = nom === 'debris' ? .1 : f.vie / 8, sortie = [];
+  const h = nom === 'debris' ? .1 : f.vie / 8, sortie = [], E = attendu.etat;
   T.dessiner(fx, sortie, [10, 3, -3], h);
   assert.ok(sortie.includes(f.objet), 'la particule née est visible');
-  for (const [i, axe] of ['x', 'y', 'z'].entries()) proche(f.objet.p[i], attendu.etat[axe] + attendu.etat['v' + axe] * h, 'position dessinée ' + axe);
-  const alpha = nom === 'fumees' ? .38 * Math.pow(7 / 8, 1.6) : nom === 'embruns' ? .244 * 7 / 8 * .75 : nom === 'etincelles' ? 7 / 8 : 1;
+  for (const [i, axe] of ['x', 'y', 'z'].entries()) {
+    // une goutte de filet tombe déjà pendant le dessin prolongé ; un voile garde son pied au-dessus de la piste
+    let attenduAxe = E[axe] + E['v' + axe] * h + (nom === 'filets' && axe === 'y' ? -4.905 * h * h : 0);
+    if (nom === 'embruns' && axe === 'y') attenduAxe = Math.max(attenduAxe, E.sol + .5 * f.objet.s[1] + .03);
+    proche(f.objet.p[i], attenduAxe, 'position dessinée ' + axe);
+  }
+  const alpha = nom === 'fumees' ? .38 * Math.pow(7 / 8, 1.6) : nom === 'embruns' ? E.a0 * Math.pow(7 / 8, 1.6)
+    : nom === 'filets' ? E.a0 * 7 / 8 : nom === 'etincelles' ? 7 / 8 : 1;
   proche(f.objet.alpha, alpha, 'opacité à un huitième de vie');
   if (nom === 'fumees') { proche(f.objet.s[0], 1.359375, 'bouffée qui s’élargit'); proche(f.objet.s[1], 1.0875, 'bouffée aplatie'); }
-  if (nom === 'embruns') for (const s of f.objet.s) proche(s, attendu.etat.taille * 1.325, 'gerbe qui s’élargit');
+  if (nom === 'embruns') {
+    // à un huitième de vie, la largeur a fait 1 − (7/8)² du chemin vers tailleMax ; l'étirement garde 1 − 0,35/8
+    const w = E.taille + (E.tailleMax - E.taille) * (1 - 49 / 64);
+    proche(f.objet.s[0], w + E.etire * (1 - .35 / 8), 'voile étiré le long de la course');
+    proche(f.objet.s[1], w * E.haut, 'voile moins haut que large'); proche(f.objet.s[2], w, 'voile qui s’élargit');
+    proche(f.objet.r[0], E.roulis, 'voile basculé sur l’axe de la course'); proche(f.objet.r[1], -E.capEtire, 'voile sur le cap');
+  }
+  if (nom === 'filets') {
+    const rx = E.vx - E.vcx, ry = E.vy - 9.81 * h, rz = E.vz - E.vcz;
+    proche(f.objet.s[0], Math.max(.08, Math.min(.5, Math.hypot(rx, ry, rz) * .012)), 'trace selon la vitesse relative');
+    proche(f.objet.s[1], E.taille, 'filet fin'); proche(f.objet.s[2], E.taille, 'filet fin');
+    assert.ok(f.objet.s[0] > 10 * E.taille, 'une aiguille, pas une boule');
+  }
   if (nom === 'etincelles') { proche(f.objet.s[1], .028, 'épaisseur d’étincelle'); proche(f.objet.s[2], .028, 'épaisseur d’étincelle'); }
   if (nom === 'debris') assert.deepEqual(f.objet.s, [.58, .28, .58], 'cotes de la roue détachée');
   et.v = 0; et.roues.forEach(r => { r.glisse = 0; });
-  const duree = Math.max(...fx[nom].filter(f => f.actif).map(f => nom === 'debris' ? 12 : f.vie));
+  // la gerbe s'éteint en entier : le voile né avec le filet vit plus longtemps que lui
+  const duree = Math.max(...(eau ? ['embruns', 'filets'] : [nom]).flatMap(p => fx[p].filter(f => f.actif).map(f => p === 'debris' ? 12 : f.vie)));
   for (let i = 0; i <= Math.ceil(duree / T.PAS); i++) T.pas(fx, sc.co, sc.poses, 0, T.PAS, null);
   assert.equal(T.compter(fx)[nom], 0, 'les effets expirent sans nouvelle émission');
   const apres = []; T.dessiner(fx, apres, [10, 3, -3], 0); assert.equal(apres.length, 0, 'rien de périmé ne reste dessiné');
@@ -406,7 +438,7 @@ verifier('compter : corps et dalles comptés, objet fourni rempli sans en créer
   const sc = scene(2), fx = T.creer(2, 1), c = {};
   sc.avancer(fx, .5);
   assert.strictEqual(T.compter(fx, c), c);
-  assert.deepEqual(Object.keys(c).sort(), ['bandes', 'corps', 'dalles', 'debris', 'embruns', 'etincelles', 'fumees']);
+  assert.deepEqual(Object.keys(c).sort(), ['bandes', 'corps', 'dalles', 'debris', 'embruns', 'etincelles', 'filets', 'fumees']);
   assert.ok(c.bandes > 0); assert.equal(c.corps, 0); assert.equal(c.dalles, 0);
   assert.deepEqual(T.compter(fx), c);
 });
