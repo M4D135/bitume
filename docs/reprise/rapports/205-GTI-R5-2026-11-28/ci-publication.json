@@ -1,0 +1,70 @@
+{
+  "format": "bitume-205-gti-ci-publication/v1",
+  "audited_at": "2026-11-28T23:12:09.013Z",
+  "repository": "M4D135/bitume",
+  "model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+  "run_id": 46200375877,
+  "url": "https://github.com/M4D135/bitume/actions/runs/46200375877",
+  "status": "completed",
+  "conclusion": "failure",
+  "updated_at": "2026-11-28T23:11:57Z",
+  "all_jobs_failed_checkout": true,
+  "jobs": [
+    {
+      "id": 141150985269,
+      "name": "Démarrage du jeu publié dans Chrome WebGPU",
+      "status": "completed",
+      "conclusion": "failure",
+      "checkout": "failure"
+    },
+    {
+      "id": 141150985420,
+      "name": "Suites Node · lot 4/4",
+      "status": "completed",
+      "conclusion": "failure",
+      "checkout": "failure"
+    },
+    {
+      "id": 141150985499,
+      "name": "Suites Node · lot 3/4",
+      "status": "completed",
+      "conclusion": "failure",
+      "checkout": "failure"
+    },
+    {
+      "id": 141150985597,
+      "name": "Suites Node · lot 2/4",
+      "status": "completed",
+      "conclusion": "failure",
+      "checkout": "failure"
+    },
+    {
+      "id": 141150985801,
+      "name": "Suites Node · lot 1/4",
+      "status": "completed",
+      "conclusion": "failure",
+      "checkout": "failure"
+    },
+    {
+      "id": 141151047885,
+      "name": "qualification",
+      "status": "completed",
+      "conclusion": "failure",
+      "checkout": "failure"
+    }
+  ],
+  "verified_log_job": 141150985801,
+  "cause": "fatal: No url found for submodule path '.claude/worktrees/wf_654723d2-ff3-1' in .gitmodules",
+  "evidence": [
+    "2026-11-28T23:11:38.3399113Z ##[error]fatal: No url found for submodule path '.claude/worktrees/wf_654723d2-ff3-1' in .gitmodules",
+    "2026-11-28T23:11:38.3428693Z ##[error]The process '/usr/bin/git' failed with exit code 128",
+    "2026-11-28T23:11:38.7027244Z fatal: No url found for submodule path '.claude/worktrees/wf_654723d2-ff3-1' in .gitmodules",
+    "2026-11-28T23:11:38.7072076Z ##[warning]The process '/usr/bin/git' failed with exit code 128"
+  ],
+  "runtime_node_tests": "not_executed_checkout_failed",
+  "runtime_browser_test": "not_executed_checkout_failed",
+  "model_validation": "Independent local model reports remain the evidence for GLB, FERRO, colours, Blender and clearance; this workflow did not execute them.",
+  "pre_existing_on_parent": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+  "prior_failure_run": 46197287330,
+  "mutations_performed": false
+}

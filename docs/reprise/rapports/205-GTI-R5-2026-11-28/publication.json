@@ -1,0 +1,16 @@
+{
+  "format": "bitume-205-gti-publication-proof/v1",
+  "verified_at": "2026-11-29T00:12:56+01:00",
+  "repository": "M4D135/bitume",
+  "branch": "main",
+  "model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+  "model_tree": "b8504a0708acb89a48d4f11283fdf2f9ff020873",
+  "parent": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+  "remote_tree_matches_staged_tree": true,
+  "git_fetch_verified": true,
+  "runtime_unchanged": true,
+  "model_file_manifest": "livraison-manifeste.json",
+  "model_file_manifest_sha256": "108371f8a855c1cd195a4f471144db7025f6bb5e7cb68565d2167730555f3451",
+  "ci": "ci-publication.json",
+  "scope": "This proof records the model delivery commit. A later documentary checkpoint can update its journal without changing the model."
+}

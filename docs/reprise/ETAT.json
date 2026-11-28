@@ -906,7 +906,7 @@
   "modele_205_gti": {
     "date": "2026-11-29",
     "revision": 5,
-    "etat": "modele_autonome_r5_qualifie",
+    "etat": "modele_autonome_r5_publie_et_verifie",
     "dossier": "modeles/peugeot-205-gti",
     "notice": "modeles/peugeot-205-gti/README.md",
     "reference": "205 GTI 1.9 1989, conduite à gauche, sellerie Ramier",
@@ -933,10 +933,13 @@
     "planches": 5,
     "preuve": "docs/reprise/rapports/205-GTI-R5-2026-11-28/synthese-validation.json",
     "publication": {
-      "etat": "pret_pour_publication_atomique",
-      "base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+      "etat": "publie_et_verifie",
+      "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+      "arbre": "b8504a0708acb89a48d4f11283fdf2f9ff020873",
+      "branche": "main",
       "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
     },
-    "suite": "Réception utilisateur des captures ; améliorer encore galbes et matières si demandé. Les LOD, collisions, animations et intégration restent les lots distincts de 205-GTI-LOTS."
+    "suite": "Réception utilisateur des captures ; améliorer encore galbes et matières si demandé. Les LOD, collisions, animations et intégration restent les lots distincts de 205-GTI-LOTS.",
+    "ci_generale": "Run 46200375877 : échec au checkout avant tests, ancien gitlink sans .gitmodules ; preuve dans rapports/205-GTI-R5-2026-11-28/ci-publication.json."
   }
 }

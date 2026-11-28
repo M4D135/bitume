@@ -1,7 +1,7 @@
 # Peugeot 205 GTI — réception de la révision 5
 
 Travail commencé le 28 novembre, reprise et qualification finale le 29 novembre 2026 (Europe/Paris).
-Le [journal de progression](../../205-GTI-PROGRESSION-2026-11-28.json) indique l’état de publication réel.
+Livraison publiée et vérifiée au commit [`8c7bd8b`](https://github.com/M4D135/bitume/commit/8c7bd8ba1454eecf65f81205ae9550fe14b2780b). Le [journal de progression](../../205-GTI-PROGRESSION-2026-11-28.json) conserve la reprise.
 
 ## Modèle qualifié
 
@@ -33,3 +33,5 @@ La passe précédente s’est arrêtée après huit PNG, avant écriture de son 
 Ces vérifications qualifient les exports, leur cohérence et les corrections visibles. Elles ne certifient pas une fidélité issue d’un relevé constructeur, ni les performances en jeu. La révision reste un modèle de détail sans LOD, sans collision dédiée et sans animation des aiguilles.
 
 La livraison est assemblée sur `568f8c427425ca3e27baa2edfe330eb2464a7a66`. Les sources du jeu, sa version, son build et son verrou FERRO sont conservés. La [CI de cette base](https://github.com/M4D135/bitume/actions/runs/46197287330) échoue au checkout à cause d’un ancien gitlink sans entrée de sous-module ; les tests du jeu ne s’exécutent pas. Le [rapport d’audit](audit-publication-base.json) documente cette limite distincte du modèle.
+
+La [CI du commit r5](https://github.com/M4D135/bitume/actions/runs/46200375877) a été observée jusqu’à sa fin : les six jobs échouent au même checkout avant les tests. Le [rapport de publication](ci-publication.json) enregistre le commit exact, les jobs et le journal vérifié.

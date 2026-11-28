@@ -1,16 +1,16 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-29T00:10:20+01:00",
+  "updated_at": "2026-11-29T00:12:56+01:00",
   "task": "Amélioration du modèle selon photographies utilisateur ; correction prioritaire de l’aérateur conducteur",
-  "status": "qualified_ready_for_atomic_publication",
+  "status": "published_and_verified",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
-  "last_model_commit": "8bca3e87d0a8a1033c06d346d694562a913c3826",
-  "published_asset_revision": 4,
+  "last_model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+  "published_asset_revision": 5,
   "target_asset_revision": 5,
-  "branch": "codex/205-gti-r5-livraison-20261129",
+  "branch": "main",
   "master_prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
   "references": "docs/references/peugeot-205-gti-2026-11-28/README.md",
-  "active_lot": "P4 publication",
+  "active_lot": null,
   "completed": [
     {
       "lot": "P0",
@@ -35,14 +35,14 @@
     {
       "lot": "P4 qualification",
       "result": "Blender/GLB/FERRO et six couleurs concordants ; 16 rendus à 1600 px/80 échantillons, cinq planches et leurs empreintes vérifiés."
-    }
-  ],
-  "in_progress": [
+    },
     {
       "lot": "P4 publication",
-      "task": "Assembler l’arbre Git des sources, exports, images et preuves puis publier sur main sans modification du runtime."
+      "result": "Modèle r5 et 21 PNG publiés sur main ; arbre complet distant identique au candidat, commit récupéré et contrôlé.",
+      "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b"
     }
   ],
+  "in_progress": [],
   "ownership": {
     "modeles/peugeot-205-gti": "orchestrateur livraison, géométrie figée",
     "rendus": "rendus_205 terminé, tous fichiers figés",
@@ -70,15 +70,22 @@
       "final_report": "docs/reprise/rapports/205-GTI-R5-2026-11-28/synthese-validation.json",
       "render_progress": "Terminé : 16 vues et cinq planches, sources et images vérifiées par SHA-256.",
       "render_report": "docs/reprise/rapports/205-GTI-R5-2026-11-28/render-delivery.json",
-      "render_manifest_sha256": "dc2b9ead701249effbbe257764c6a0156cd60c42ea0edd25738fd80d0709f33c"
+      "render_manifest_sha256": "dc2b9ead701249effbbe257764c6a0156cd60c42ea0edd25738fd80d0709f33c",
+      "ci": {
+        "run_id": 46200375877,
+        "url": "https://github.com/M4D135/bitume/actions/runs/46200375877",
+        "status": "failure_before_tests",
+        "reason": "Ancien gitlink sans entrée .gitmodules, échec des six jobs au checkout.",
+        "report": "docs/reprise/rapports/205-GTI-R5-2026-11-28/ci-publication.json"
+      }
     }
   },
   "known_issues": [
     "Reconstruction photographique : galbes et matières encore perfectibles ; pas un scan ni une certification de photoréalisme.",
-    "CI générale de la base 568f8c4 : échec au checkout sur un ancien gitlink sans entrée .gitmodules ; tests du jeu non exécutés.",
+    "CI générale du commit r5 8c7bd8b : même échec au checkout sur un ancien gitlink sans entrée .gitmodules ; six jobs bloqués avant les tests du jeu.",
     "Modèle de détail sans LOD, collision dédiée ou animation des aiguilles ; intégration au jeu toujours distincte."
   ],
-  "next_action": "Publier l’arbre complet r5, vérifier que main pointe vers ce commit et que l’arbre distant correspond au candidat ; inscrire le SHA réellement publié dans le journal.",
+  "next_action": "Partir du modèle r5 publié et de ses captures. P1, P2 et P4 de cette passe sont clos. La prochaine passe de fidélité concerne les galbes et matières (P3), en tenant compte du retour sur ces images ; intégration, LOD et animations restent des lots distincts. Ne pas relancer les exports ou rendus r5 terminés.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -118,9 +125,15 @@
     {
       "at": "2026-11-29T00:10:20+01:00",
       "event": "Seize rendus et cinq planches terminés, revus, débruités et vérifiés ; dossier de livraison complet réconcilié avec main 568f8c4. Runtime, version, build et verrou FERRO inchangés."
+    },
+    {
+      "at": "2026-11-29T00:12:56+01:00",
+      "event": "Révision 5 publiée sur main et vérifiée après récupération distante. CI complète observée : six échecs au checkout, même défaut de sous-module que la base ; validations propres au modèle positives.",
+      "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+      "tree": "b8504a0708acb89a48d4f11283fdf2f9ff020873"
     }
   ],
-  "last_checkpoint_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
+  "last_checkpoint_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
   "source_checkpoint_branch": "codex/205-gti-r5-checkpoint-20261128-2233",
   "source_checkpoint_status": "published",
   "source_checkpoint_commit": "01358dd83d35c1ca574ee19575fb96c384ab3063",
@@ -140,5 +153,19 @@
     "active_sessions": []
   },
   "publication_base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
-  "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r5"
+  "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r5",
+  "publication": {
+    "status": "published_and_verified",
+    "repository": "M4D135/bitume",
+    "branch": "main",
+    "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+    "tree": "b8504a0708acb89a48d4f11283fdf2f9ff020873",
+    "base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+    "remote_tree_matches_local": true,
+    "fetch_verified": true,
+    "runtime_unchanged": true,
+    "published_model_files": 52,
+    "rendered_views": 16,
+    "contact_sheets": 5
+  }
 }

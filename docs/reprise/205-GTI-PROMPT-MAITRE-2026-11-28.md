@@ -1,6 +1,6 @@
 # 205 GTI — prompt maître de reprise et d’amélioration
 
-> Point de reprise au 29 novembre 2026 : la révision 5 est qualifiée, avec 16 rendus et cinq planches. Les lots P1/P2 décrits ci-dessous sont reçus ; les exports et preuves P4 sont prêts. Le journal de progression indique le commit réellement publié et prime sur les étapes initiales conservées dans ce prompt.
+> Point de reprise au 29 novembre 2026 : la révision 5 est publiée et vérifiée au commit `8c7bd8b`, avec 16 rendus et cinq planches. Les lots P1/P2 décrits ci-dessous sont reçus ; les exports, captures et preuves P4 sont livrés. Le journal de progression indique le commit réellement publié et prime sur les étapes initiales conservées dans ce prompt.
 
 ## Mission
 
