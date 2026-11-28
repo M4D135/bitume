@@ -574,7 +574,11 @@ def export_asset(root,out):
     stats=export_ferro(root,out/'peugeot-205-gti.ferro.json.gz')
     apply_native(list(bpy.data.materials))
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'peugeot-205-gti.blend'),compress=True)
-    spec={'name':'Peugeot 205 GTI 1.9','asset_revision':4,
+    spec={'name':'Peugeot 205 GTI 1.9','asset_revision':5,
+          'source_files_sha256':{name:hashlib.sha256((HERE/name).read_bytes()).hexdigest()
+                                for name in ('generer.py','carrosserie.py','pavillon.py',
+                                             'facades.py','retroviseurs.py','interieur.py',
+                                             'couleurs.py','finitions.py')},
           'visual_reference':'1989 / phase 1.5, left-hand drive, Ramier upholstery',
           'paint_variant':root.get('paint_variant','rouge-vallelunga'),
           'paint_palette':'couleurs.json','colour_variants':len(palette['palette']),
@@ -635,6 +639,7 @@ def render_views(out,samples,resolution,selected=None,render_colours=False):
            ('profil',(0,6.9,.78),(.05,0,.78),60),
            ('face',(6.5,0,.90),(.0,0,.70),65),
            ('cockpit',(-.44,.34,1.165),(1.6,.34,1.04),25),
+           ('aerateur',(-.28,.53,1.22),(.44,.49,.88),32),
            ('tableau',(-.40,.17,1.12),(.42,0,.84),24),
            ('compteurs',(-.12,.35,1.125),(.43,.35,.91),38),
            ('sellerie',(-.05,-.39,1.18),(-.58,.11,.70),22),
@@ -648,7 +653,7 @@ def render_views(out,samples,resolution,selected=None,render_colours=False):
         cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
         cam.data.lens=lens;cam.data.type='ORTHO' if name=='profil' else 'PERSP';cam.data.ortho_scale=4.7
         cam.data.clip_start=.008
-        interior=name in ('cockpit','tableau','sellerie','compteurs')
+        interior=name in ('cockpit','aerateur','tableau','sellerie','compteurs')
         bpy.data.objects['studio_cabin_softbox'].hide_render=not interior
         bpy.context.scene.render.resolution_y=round(resolution*(.5625 if interior else .65))
         bpy.context.scene.view_settings.exposure=.8 if interior else 0

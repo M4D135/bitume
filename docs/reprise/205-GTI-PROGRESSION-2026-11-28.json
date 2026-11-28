@@ -1,16 +1,16 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-28T23:33:27+01:00",
+  "updated_at": "2026-11-29T00:10:20+01:00",
   "task": "Amélioration du modèle selon photographies utilisateur ; correction prioritaire de l’aérateur conducteur",
-  "status": "final_exports_ready_rendering_and_validation",
+  "status": "qualified_ready_for_atomic_publication",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
   "last_model_commit": "8bca3e87d0a8a1033c06d346d694562a913c3826",
   "published_asset_revision": 4,
   "target_asset_revision": 5,
-  "branch": "codex/205-gti-r5-modele-20261128",
+  "branch": "codex/205-gti-r5-livraison-20261129",
   "master_prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
   "references": "docs/references/peugeot-205-gti-2026-11-28/README.md",
-  "active_lot": "P4",
+  "active_lot": "P4 publication",
   "completed": [
     {
       "lot": "P0",
@@ -27,20 +27,27 @@
     {
       "lot": "P1 final",
       "result": "V3 figée et reçue, garniture basse incluse ; 366 paires contrôlées, zéro intersection. Source interieur.py : 9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef."
+    },
+    {
+      "lot": "P2 final",
+      "result": "Moulures et serrure du hayon reçues dans les rendus avant/arrière/profil de r5."
+    },
+    {
+      "lot": "P4 qualification",
+      "result": "Blender/GLB/FERRO et six couleurs concordants ; 16 rendus à 1600 px/80 échantillons, cinq planches et leurs empreintes vérifiés."
     }
   ],
   "in_progress": [
     {
-      "lot": "P4",
-      "task": "16 rendus des GLB à 1600 px/80 échantillons ; compression FERRO sans perte ; contrôles finaux et publication."
+      "lot": "P4 publication",
+      "task": "Assembler l’arbre Git des sources, exports, images et preuves puis publier sur main sans modification du runtime."
     }
   ],
   "ownership": {
-    "interieur.py": "aerateur_geometry",
-    "generer.py": "orchestrateur",
-    "docs/reprise": "orchestrateur",
-    "docs/references/peugeot-205-gti-2026-11-28": "audit_captures",
-    "sources_exterieures": "audit_assets : carrosserie.py, facades.py"
+    "modeles/peugeot-205-gti": "orchestrateur livraison, géométrie figée",
+    "rendus": "rendus_205 terminé, tous fichiers figés",
+    "qualification": "validation_205 terminée",
+    "publication": "orchestrateur, transferts de blobs confiés à audit_publication"
   },
   "validation": {
     "r4": "Trois validateurs modèle valides, captures/exports concordants.",
@@ -55,19 +62,23 @@
         "vent_hood": 6.7,
         "shell_left_door": 6
       },
-      "visual": "V2 : tableau, aérateur et cockpit reçus. V3 : garniture basse reçue dans cockpit et aérateur.",
-      "exports": "Huit hashes des sources vérifiés avant copie des exports v3 ; GLB/couleurs/.blend en validation, FERRO attend sa compression.",
+      "visual": "Cockpit et aérateur, avant/arrière/profil, tableau/sellerie et six couleurs examinés. Le comparatif r4/r5 conserve caméra et réglages.",
+      "exports": "GLB, six couleurs et réexport du .blend concordants. FERRO recomparé après compression sans perte. 399707 triangles, 0 dégénéré.",
       "v2_technical": "GLB, FERRO, six couleurs, réexport du .blend et huit sources concordants ; 399503 triangles, aucun dégénéré. Rapports dans qa-r5-verification.",
       "v3_delta": "Garniture basse terminée ; géométrie figée, 399707 triangles.",
-      "v3_interior_source_sha256": "9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef"
+      "v3_interior_source_sha256": "9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef",
+      "final_report": "docs/reprise/rapports/205-GTI-R5-2026-11-28/synthese-validation.json",
+      "render_progress": "Terminé : 16 vues et cinq planches, sources et images vérifiées par SHA-256.",
+      "render_report": "docs/reprise/rapports/205-GTI-R5-2026-11-28/render-delivery.json",
+      "render_manifest_sha256": "dc2b9ead701249effbbe257764c6a0156cd60c42ea0edd25738fd80d0709f33c"
     }
   },
   "known_issues": [
-    "Le modèle est une reconstruction photographique ; galbes et matériaux restent perfectibles.",
-    "CI générale r4 : gitlink de worktree sans .gitmodules, échec avant tests ; état à revérifier.",
-    "Cette branche de checkpoint conserve les sources en avance : les exports/captures versionnés restent r4. Ne pas l’annoncer comme livraison r5."
+    "Reconstruction photographique : galbes et matières encore perfectibles ; pas un scan ni une certification de photoréalisme.",
+    "CI générale de la base 568f8c4 : échec au checkout sur un ancien gitlink sans entrée .gitmodules ; tests du jeu non exécutés.",
+    "Modèle de détail sans LOD, collision dédiée ou animation des aiguilles ; intégration au jeu toujours distincte."
   ],
-  "next_action": "Attendre fin des rendus et compression. Valider FERRO après compression ; débruiter et composer les planches. Intégrer l’ensemble r5, vérifier toutes les empreintes, réconcilier REPRISE/ETAT avec main courant, puis publier le commit du modèle sans modifier le runtime.",
+  "next_action": "Publier l’arbre complet r5, vérifier que main pointe vers ce commit et que l’arbre distant correspond au candidat ; inscrire le SHA réellement publié dans le journal.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -99,6 +110,14 @@
     {
       "at": "2026-11-28T23:33:27+01:00",
       "event": "V3 reçue et figée. Exports copiés vers qa-r5-final après vérification des huit sources. Rendus finals et compression lancés ; qualification en parallèle."
+    },
+    {
+      "at": "2026-11-29T00:04:31+01:00",
+      "event": "Reprise dans un nouveau worktree basé sur main 568f8c4 ; sources figées et huit captures récupérées. Exports techniquement qualifiés, rendus manquants relancés sans régénérer le modèle."
+    },
+    {
+      "at": "2026-11-29T00:10:20+01:00",
+      "event": "Seize rendus et cinq planches terminés, revus, débruités et vérifiés ; dossier de livraison complet réconcilié avec main 568f8c4. Runtime, version, build et verrou FERRO inchangés."
     }
   ],
   "last_checkpoint_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
@@ -112,6 +131,14 @@
     "compression_session": 51635,
     "compression_log": "/workspace/scratch/468e0785c79c/qa-r5-final-compression.log",
     "render_command": "blender -b --factory-startup -t 8 --python-exit-code 1 --python-expr \"import sys; from pathlib import Path; sys.path.insert(0,'MODEL_DIR'); import generer; generer.render_views(Path('FINAL_DIR'),80,1600,['avant','arriere','profil','cockpit','aerateur','tableau','sellerie','compteurs','jante','optique'],True)\"",
-    "compression_command": "PYTHONPATH=/workspace/scratch/07e0c86db0ed/qa-compression/deps python3 -B modeles/peugeot-205-gti/compacter_ferro.py FINAL_DIR/peugeot-205-gti.ferro.json.gz --report FINAL_DIR/compression-r5.json"
-  }
+    "compression_command": "PYTHONPATH=/workspace/scratch/07e0c86db0ed/qa-compression/deps python3 -B modeles/peugeot-205-gti/compacter_ferro.py FINAL_DIR/peugeot-205-gti.ferro.json.gz --report FINAL_DIR/compression-r5.json",
+    "previous_render_stopped": true,
+    "resume_render_log": "/workspace/scratch/5139a50b5123/rendus-r5/remaining.log",
+    "resume_render_session": 11260,
+    "render_status": "completed",
+    "compression_status": "completed_and_lossless_verified",
+    "active_sessions": []
+  },
+  "publication_base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+  "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r5"
 }

@@ -1,0 +1,17 @@
+{
+  "source": "/workspace/scratch/468e0785c79c/qa-r5-final/peugeot-205-gti.ferro.json.gz",
+  "destination": "/workspace/scratch/468e0785c79c/qa-r5-final/peugeot-205-gti.ferro.json.gz",
+  "original_bytes": 13479083,
+  "compressed_bytes": 12116709,
+  "saved_bytes": 1362374,
+  "decompressed_bytes": 82118718,
+  "original_sha256": "a84631e27a65da5670d8582284ec9e9eb94324a5d562171f71096dca27ee568f",
+  "compressed_sha256": "afbb9674ddd5f7b77dd1ce32f14525cd593aa56e904db8f83f8e122a51363d73",
+  "decompressed_sha256": "44d8d9051457b8f22b8d74d3e53c9cb4cfc09e5b7943f230792ac4c14ee3d18a",
+  "byte_identical_after_decompression": true,
+  "changed": true,
+  "method": "zopfli",
+  "iterations": 1,
+  "zopfli_version": "0.4.3",
+  "seconds": 152.343
+}

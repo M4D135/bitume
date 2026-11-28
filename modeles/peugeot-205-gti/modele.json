@@ -1,6 +1,16 @@
 {
   "name": "Peugeot 205 GTI 1.9",
-  "asset_revision": 4,
+  "asset_revision": 5,
+  "source_files_sha256": {
+    "generer.py": "4f8cb5c60842408e482092315249c68f953f5b84fae7ed143fdb7d1867478edc",
+    "carrosserie.py": "cb98a4155c01f19c036586e607e86bba600594d187d581f0bedd87b5c883889c",
+    "pavillon.py": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+    "facades.py": "34fdf3324595edc862e500ddf3f5504b613e1fe5795c86c36cc010a119e5c7ad",
+    "retroviseurs.py": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+    "interieur.py": "9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef",
+    "couleurs.py": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+    "finitions.py": "109c09214c919d57d1e25e9809487b428b5fd6224fc7f8674a0a633df3445ed4"
+  },
   "visual_reference": "1989 / phase 1.5, left-hand drive, Ramier upholstery",
   "paint_variant": "rouge-vallelunga",
   "paint_palette": "couleurs.json",
@@ -64,7 +74,7 @@
   "external_textures": false,
   "ferro": {
     "shapes": 77,
-    "triangles": 395292,
-    "uncompressed_bytes": 81214952
+    "triangles": 399707,
+    "uncompressed_bytes": 82118718
   }
 }

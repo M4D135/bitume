@@ -1,0 +1,10 @@
+{
+  "source": "/workspace/scratch/468e0785c79c/qa-r5-final/peugeot-205-gti.blend",
+  "source_sha256": "9c1d2aded7f6b9943a581f4fc264eacad4dac5a038de57551a7ac7006b8f1e43",
+  "source_bytes": 6193458,
+  "export": "depuis-blender.glb",
+  "export_sha256": "1aeefcb387438bab7ffdbaad7a08511e1af924fea0d9de99b5f9790a3c8e4dc5",
+  "export_bytes": 6835144,
+  "blender_version": "4.3.2",
+  "source_unchanged": true
+}

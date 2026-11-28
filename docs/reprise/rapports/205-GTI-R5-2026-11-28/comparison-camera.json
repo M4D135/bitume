@@ -1,0 +1,31 @@
+{
+  "before_commit": "8bca3e87d0a8a1033c06d346d694562a913c3826",
+  "before_model_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+  "after_model_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+  "camera_equal": true,
+  "camera_blender": {
+    "position": [
+      -0.44,
+      0.34,
+      1.165
+    ],
+    "target": [
+      1.6,
+      0.34,
+      1.04
+    ],
+    "lens_mm": 25
+  },
+  "exposure_equal": true,
+  "exposure_stops": 0.8,
+  "render_settings_equal": {
+    "engine": true,
+    "samples": true,
+    "width_px": true,
+    "color_transform": true,
+    "oidn_in_blender": true
+  },
+  "setup_render_ast_identical": true,
+  "before_generator_sha256": "fae87ffc3ede45ed5fb2185ab435bb145321d45080c5018394f3306a0089ecca",
+  "after_generator_sha256": "4f8cb5c60842408e482092315249c68f953f5b84fae7ed143fdb7d1867478edc"
+}

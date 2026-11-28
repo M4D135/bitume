@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "method": "Exact equality of binary buffers and geometry/scene fields after removing only primitive material-variant extensions. This Blender re-export omits palette metadata; geometry and hierarchy are byte-identical.",
+  "source_blend_sha256": "9c1d2aded7f6b9943a581f4fc264eacad4dac5a038de57551a7ac7006b8f1e43",
+  "main_glb_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+  "reexport_glb_sha256": "1aeefcb387438bab7ffdbaad7a08511e1af924fea0d9de99b5f9790a3c8e4dc5",
+  "binary_buffer_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+  "geometry_fields_equal": {
+    "scenes": true,
+    "scene": true,
+    "nodes": true,
+    "meshes": true,
+    "accessors": true,
+    "bufferViews": true,
+    "buffers": true
+  },
+  "binary_buffers_identical": true
+}

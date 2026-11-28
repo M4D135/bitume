@@ -289,61 +289,6 @@ def build_interior(parent, materials):
     # Keep the trailing edge below the lowered hatch and rear glass.
     box('parcel_shelf',(-1.49,0,.868-REAR_TAIL_DROP),(.36,1.13,.028),trim,.014)
 
-    # Anthracite phase-1.5 dashboard. The upper face rolls into the fascia.
-    dash_profile=[(.385,.655),(.49,.637),(.722,.709),(.742,.832),
-                  (.720,.877),(.665,.898),(.480,.899),(.396,.876),(.376,.828)]
-    n=len(dash_profile)
-    verts=[(x,y,z) for y in (-.655,.655) for x,z in dash_profile]
-    faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]
-    faces += [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
-    dash=mesh('dashboard_sculpted_shell',verts,faces,plastic)
-    # The real instrument cavity cuts through the common dash shell. Without
-    # this opening the lower gauges would be buried inside a solid fascia.
-    cutter=box('instrument_cavity_tool',(.475,.350,.921),(.300,.493,.282),plastic,.014)
-    bpy.context.view_layer.objects.active=dash
-    mod=dash.modifiers.new('Open instrument cavity','BOOLEAN')
-    mod.operation='DIFFERENCE'; mod.solver='EXACT'; mod.object=cutter
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    created.remove(cutter); bpy.data.objects.remove(cutter,do_unlink=True)
-    bevel(dash,.010,3)
-    # Long demister slots follow the cowl and are visible through the windshield.
-    for y in (-.39,.39):
-        box('screen_demister_recess',(.695,y,.895),(.018,.43,.005),dial,.005)
-        for j in range(17):
-            box('demister_vane',(.694,y-.20+j*.025,.899),(.014,.0024,.004),trim,0)
-    # Passenger glove box and the characteristic recessed lid on top.
-    box('glovebox_joint',(.372,-.398,.741),(.010,.38,.165),dial,.015)
-    box('glovebox_lid',(.365,-.398,.742),(.013,.368,.151),plastic,.016)
-    box('glovebox_handle_recess',(.354,-.39,.785),(.012,.083,.024),dial,.006)
-    box('glovebox_pull',(.348,-.39,.781),(.014,.062,.010),trim,.003)
-    # The lid follows the dashboard crown, including the roll at its front.
-    # A horizontal box stood up to 17 mm proud of the falling front surface.
-    top_profile=[(.396,.876),(.480,.899),(.665,.898),(.720,.877)]
-    def dashboard_top(x):
-        for (xa,za),(xb,zb) in zip(top_profile,top_profile[1:]):
-            if x<=xb:
-                return za+(zb-za)*(x-xa)/(xb-xa)
-        return top_profile[-1][1]
-    def top_panel(name,width,depth,bottom,top,mat):
-        xmin,xmax=.56-width/2,.56+width/2
-        xs=[xmin]+[x for x,_ in top_profile if xmin<x<xmax]+[xmax]
-        verts=[(x,-.394+sy*depth/2,dashboard_top(x)+lift)
-               for lift in (bottom,top) for x in xs for sy in (-1,1)]
-        n=len(xs); m=2*n
-        faces=[]
-        for i in range(n-1):
-            a=2*i; b=a+2
-            faces += [(a,b,b+1,a+1),(m+a,m+a+1,m+b+1,m+b),
-                      (a,m+a,m+b,b),(a+1,b+1,m+b+1,m+a+1)]
-        faces += [(0,1,m+1,m),(m-2,2*m-2,2*m-1,m-1)]
-        return mesh(name,verts,faces,mat)
-    top_panel('passenger_top_lid_seam',.224,.350,.0001,.00065,trim)
-    top_panel('passenger_top_lid',.212,.338,.0007,.0015,plastic)
-    box('passenger_top_lid_pull',(.464,-.394,dashboard_top(.464)+.0035),
-        (.012,.09,.004),trim,.002,rot=(0,-math.atan2(.023,.084),0))
-
-    # Instrument hood: open front ring and deep inner walls, never a solid box
-    # laid over the gauges. The six instruments sit recessed behind its lip.
     def rounded_rect(yc,zc,w,h,r,steps=6):
         pts=[]
         for cy,cz,start in [(yc+w/2-r,zc+h/2-r,0),(yc-w/2+r,zc+h/2-r,90),
@@ -352,6 +297,82 @@ def build_interior(parent, materials):
                 a=math.radians(start+i*90/steps)
                 pts.append((cy+r*math.cos(a),cz+r*math.sin(a)))
         return pts
+
+    def boolean_piece(target,tool,operation,label):
+        bpy.context.view_layer.objects.active=target
+        mod=target.modifiers.new(label,'BOOLEAN')
+        mod.operation=operation; mod.solver='EXACT'; mod.object=tool
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        created.remove(tool); bpy.data.objects.remove(tool,do_unlink=True)
+
+    def profile_volume(name,profile,y0,y1,mat):
+        n=len(profile)
+        vs=[(x,y,z) for y in (y0,y1) for x,z in profile]
+        fs=[tuple(reversed(range(n))),tuple(range(n,2*n))]
+        fs += [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+        return mesh(name,vs,fs,mat)
+
+    def aperture(name,y,z,width,height,front,depth=.15,radius=.009):
+        # A real rounded opening in the common shell, with an inclined face.
+        loop=rounded_rect(y,z,width,height,radius)
+        n=len(loop)
+        vs=[(front(zz)+offset,yy,zz) for offset in (-.035,depth) for yy,zz in loop]
+        fs=[tuple(reversed(range(n))),tuple(range(n,2*n))]
+        fs += [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+        tool=mesh(name+'_opening_tool',vs,fs,plastic)
+        boolean_piece(dash,tool,'DIFFERENCE','Moulded opening '+name)
+
+    # The original cluster occupied nearly all the width up to the door.
+    # Repack the entire assembly uniformly: faces, lettering, gauges and hood
+    # keep their proportions; the steering wheel, column and driver stay put.
+    cluster_scale=.82
+    cluster_source=Vector((.428,.350,.908))
+    cluster_target=Vector((.428,.312,.925))
+    cluster_transform=(Matrix.Translation(cluster_target) @ Matrix.Scale(cluster_scale,4)
+                       @ Matrix.Translation(-cluster_source))
+
+    # Anthracite phase-1.5 dashboard. The upper face rolls into the fascia.
+    # The outer end clears the door card instead of intersecting its padding.
+    dash_profile=[(.385,.655),(.49,.637),(.722,.709),(.742,.832),
+                  (.720,.884),(.695,.898),(.665,.912),(.590,.933),
+                  (.500,.949),(.435,.952),(.409,.944),(.395,.921),
+                  (.376,.844),(.376,.828)]
+    dash=profile_volume('dashboard_sculpted_shell',dash_profile,-.635,.635,plastic)
+    # User reference 01: a broad continuous cheek, a solid panel below the
+    # grille and a rounded outer return. This is part of the dashboard shell.
+    cheek_profile=[(.382,.720),(.480,.687),(.725,.728),(.738,.842),
+                   (.699,.901),(.650,.923),(.529,.959),(.456,.985),
+                   (.422,.982),(.404,.953),(.383,.888),(.374,.803)]
+    cheek=profile_volume('driver_dashboard_cheek',cheek_profile,.510,.638,plastic)
+    boolean_piece(dash,cheek,'UNION','Continuous driver cheek')
+    # The passenger pocket is cut into this continuous rolled upper fascia.
+    # Its upper lip belongs to the same crown as the central/passenger vents:
+    # no separate raised box or second instrument-like hood is added.
+    # The real instrument cavity cuts through the common dash shell. Without
+    # this opening the lower gauges would be buried inside a solid fascia.
+    cutter=box('instrument_cavity_tool',(.475,.350,.921),(.300,.493,.282),plastic,.014)
+    cutter.matrix_basis=cluster_transform @ cutter.matrix_basis
+    boolean_piece(dash,cutter,'DIFFERENCE','Open instrument cavity')
+    # Long demister slots follow the cowl and are visible through the windshield.
+    for y in (-.39,.39):
+        box('screen_demister_recess',(.695,y,.899),(.018,.43,.003),dial,.001,
+            rot=(0,math.atan(.50),0))
+        for j in range(17):
+            box('demister_vane',(.694,y-.20+j*.025,.900),(.014,.0024,.002),trim,0,
+                rot=(0,math.atan(.50),0))
+    # Passenger glove box, below the distinct open storage pocket.
+    box('glovebox_joint',(.372,-.398,.741),(.010,.38,.165),dial,.015)
+    box('glovebox_lid',(.365,-.398,.742),(.013,.368,.151),plastic,.016)
+    box('glovebox_handle_recess',(.354,-.39,.785),(.012,.083,.024),dial,.006)
+    box('glovebox_pull',(.348,-.39,.781),(.014,.062,.010),trim,.003)
+    pocket_front=lambda z:.382+.247*(z-.868)
+    aperture('passenger_storage_pocket',-.343,.868,.328,.059,pocket_front,.190,.017)
+    box('passenger_pocket_floor',(.473,-.343,.840),(.179,.304,.003),trim,.001)
+    box('passenger_pocket_back',(.557,-.343,.864),(.004,.303,.048),plastic,.006)
+
+    # Instrument hood: open front ring and deep inner walls, never a solid box
+    # laid over the gauges. The six instruments sit recessed behind its lip.
+    cluster_first=len(created)
     outer=rounded_rect(.35,.908,.53,.252,.035)
     inner=rounded_rect(.35,.908,.476,.205,.021)
     rows=[]
@@ -441,21 +462,49 @@ def build_interior(parent, materials):
              (y-sign*.007,.989),(y-sign*.007,.985),(y-sign*.001,.985),(y-sign*.001,.981)]
         planar('turn_arrow',[fp(a,b,.003) for a,b in pts],green)
 
+    for obj in created[cluster_first:]:
+        obj.matrix_basis=cluster_transform @ obj.matrix_basis
+
     # Rectangular post-1987 vents and genuine three round heater controls.
-    def vent(name,y,z,width,height,x=.370):
-        box(name+'_rim',(x+.007,y,z),(.024,width+.015,height+.015),plastic,.008)
-        box(name+'_dark_recess',(x-.007,y,z),(.005,width,height),dial,.006)
+    def vent(name,y,z,width,height,x=.385,slope=.32):
+        front=lambda zz:x+slope*(zz-z)
+        aperture(name,y,z,width+.001,height+.001,front,.145,.0085)
+        outer=rounded_rect(y,z,width+.007,height+.007,.011)
+        inner=rounded_rect(y,z,width,height,.008)
+        loops=[[(front(zz)+offset,yy,zz) for yy,zz in loop]
+               for loop,offset in [(outer,-.001),(inner,-.001),
+                                   (inner,.006),(outer,.006)]]
+        n=len(inner)
+        verts=[p for loop in loops for p in loop]
+        faces=[(row*n+i,row*n+(i+1)%n,((row+1)%4)*n+(i+1)%n,((row+1)%4)*n+i)
+               for row in range(4) for i in range(n)]
+        mesh(name+'_flush_frame',verts,faces,plastic,smooth=True)
+        # Recess walls and a dark backing are behind the visible lip. The
+        # vertical vanes are deliberately deeper than the horizontal blades.
+        inner_back=[(front(zz)+.046,yy,zz) for yy,zz in inner]
+        inner_front=[(front(zz)+.005,yy,zz) for yy,zz in inner]
+        mesh(name+'_duct',inner_front+inner_back,
+             [(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],trim)
+        planar(name+'_dark_back',inner_back,dial)
+        angle=math.atan(slope)
         for k in range(6):
-            zz=z-height*.39+k*height*.155
-            box(name+'_horizontal_louvre',(x-.013,y,zz),(.012,width-.006,.003),trim,.001)
+            zz=z-height*.40+k*height*.16
+            box(name+'_horizontal_louvre',(front(zz)+.007,y,zz),
+                (.011,width-.006,.0034),trim,.0011,rot=(0,-angle,0))
         for k in range(1,6):
             yy=y-width/2+k*width/6
-            box(name+'_vertical_louvre',(x-.011,yy,z),(.010,.0018,height-.004),trim,0)
-        box(name+'_adjuster',(x-.022,y+width*.15,z+.004),(.010,.017,.009),plastic,.002)
-    vent('vent_centre_left',.037,.858,.097,.081)
-    vent('vent_centre_right',-.080,.858,.097,.081)
-    vent('vent_driver_side',.626,.886,.070,.086,x=.374)
-    vent('vent_passenger_side',-.605,.842,.084,.093,x=.378)
+            box(name+'_vertical_louvre',(x+.027,yy,z),
+                (.015,.0017,height-.005),trim,0,rot=(0,angle,0))
+        zz=z+height*.24
+        box(name+'_adjuster',(front(zz)+.001,y,zz),(.006,.016,.0055),plastic,.002)
+        for k in range(6):
+            box(name+'_adjuster_grip',(front(zz)-.0025,y-.006+k*.0024,zz),
+                (.001,.00065,.0038),trim,0)
+    vent('vent_centre_left',.037,.884,.097,.081,x=.386,slope=.26)
+    vent('vent_centre_right',-.080,.884,.097,.081,x=.386,slope=.26)
+    vent('vent_driver_side',.585,.920,.091,.082,x=.3933,slope=.3231)
+    vent('vent_passenger_side',-.574,.884,.087,.078,x=.386,slope=.26)
+    bevel(dash,.006,3)
     box('heater_panel',(.369,-.021,.754),(.041,.238,.115),plastic,.014)
     for index,y in enumerate((.058,-.023,-.104)):
         z=.763; x=.341
@@ -616,16 +665,18 @@ def build_interior(parent, materials):
         fs=[tuple(reversed(range(n))),tuple(range(n,2*n))]
         fs += [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
         bevel(mesh('door_card_'+label,vs,fs,plastic),.015,3)
-        box('door_fabric_'+label,(.036,y-side*.021,.657),(.89,.012,.234),cloth,.018)
-        box('door_fabric_light_'+label,(.037,y-side*.028,.672),(.857,.004,.142),cloth_light,.007)
-        tube('door_red_piping_'+label,[(-.389,y-side*.032,.747),(.46,y-side*.032,.747)],.0014,red,sides=6)
-        box('door_upper_pad_'+label,(.056,y-side*.022,.832),(.995,.048,.078),plastic,.025)
+        # The door's projecting trim ends behind the dashboard cheek. The
+        # former full-length padded bar passed through the driver's vent.
+        box('door_fabric_'+label,(-.0395,y-side*.021,.657),(.739,.012,.234),cloth,.018)
+        box('door_fabric_light_'+label,(-.03975,y-side*.028,.672),(.7035,.004,.142),cloth_light,.007)
+        tube('door_red_piping_'+label,[(-.389,y-side*.032,.747),(.310,y-side*.032,.747)],.0014,red,sides=6)
+        box('door_upper_pad_'+label,(-.05325,y-side*.022,.832),(.7765,.048,.078),plastic,.025)
         # Armrest is hollow beneath the pull handle, with two real mounting feet.
         for x in (-.11,.185):
             box('door_pull_foot_'+label,(x,y-side*.047,.606),(.057,.072,.051),trim,.014)
         box('door_pull_handle_'+label,(.038,y-side*.082,.619),(.354,.051,.049),trim,.016)
-        box('door_latch_recess_'+label,(.365,y-side*.031,.768),(.112,.019,.051),dial,.009)
-        box('door_opening_handle_'+label,(.365,y-side*.045,.765),(.080,.015,.019),trim,.004)
+        box('door_latch_recess_'+label,(.246,y-side*.031,.768),(.112,.019,.051),dial,.009)
+        box('door_opening_handle_'+label,(.246,y-side*.045,.765),(.080,.015,.019),trim,.004)
         box('door_pocket_back_'+label,(.030,y-side*.030,.456),(.726,.013,.082),dial,.014)
         box('door_pocket_front_'+label,(.030,y-side*.081,.433),(.74,.022,.071),plastic,.012)
         for x in (-.329,.389):
@@ -655,7 +706,11 @@ def build_interior(parent, materials):
     for name,umin,umax,vmin,vmax,nu,nv in [
             ('windscreen_header_lining',-1,1,.936,1.018,30,3),
             ('windscreen_left_lining',.942,1,.025,.956,3,28),
-            ('windscreen_right_lining',-1,-.942,.025,.956,3,28)]:
+            ('windscreen_right_lining',-1,-.942,.025,.956,3,28),
+            # The black external scuttle does not cover the painted inward
+            # face of the lower steel surround. Finish that cabin-facing
+            # reveal with the same moulding, without altering the exterior.
+            ('windscreen_lower_lining',-.942,.942,0,.061,34,3)]:
         vs=[]
         for j in range(nv+1):
             for i in range(nu+1):

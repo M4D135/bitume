@@ -1,5 +1,7 @@
 # 205 GTI — prompt maître de reprise et d’amélioration
 
+> Point de reprise au 29 novembre 2026 : la révision 5 est qualifiée, avec 16 rendus et cinq planches. Les lots P1/P2 décrits ci-dessous sont reçus ; les exports et preuves P4 sont prêts. Le journal de progression indique le commit réellement publié et prime sur les étapes initiales conservées dans ce prompt.
+
 ## Mission
 
 Tu reprends la modélisation originale de la Peugeot 205 GTI 1.9 de Bitume. Le propriétaire veut un modèle beaucoup plus fidèle à la voiture réelle, extérieur et intérieur, plusieurs couleurs, et des captures vérifiables. Il vient de signaler un défaut précis : en vue conducteur, l’aérateur gauche paraît encastré dans la porte. Il a fourni des photographies du véritable habitacle et de la carrosserie. Il demande maintenant de poursuivre l’amélioration, de commencer par ce prompt maître et de journaliser chaque étape afin qu’une autre conversation puisse reprendre sans reconstruire l’historique.
@@ -176,6 +178,6 @@ Avant une interruption ou une fin de conversation, enregistrer un checkpoint lis
 
 Donner le commit réellement publié, décrire les corrections visibles et afficher les nouvelles captures directement dans la conversation. Pour le défaut initial, montrer la vue conducteur et une vue oblique du raccord gauche, idéalement avec un avant/après à caméra identique. Présenter les limites restantes de manière précise : fidélité encore à affiner, shader spécifique, LOD ou animations non réalisés. Ne pas annoncer un photoréalisme atteint sans que les images le justifient.
 
-## Premier pas opérationnel
+## Premier pas de la passe initiale, conservé pour contexte
 
-Le lot actif est **P1**. Corriger d’abord la place réelle du combiné, reconstruire la joue conducteur et encastrer correctement l’aérateur. Produire un candidat 1 280 px à la caméra conducteur inchangée et une vue oblique de contrôle. Vérifier le résultat avant d’engager les rendus complets. P2 peut être étudié en parallèle en lecture seule ou dans des sources extérieures attribuées à un autre intervenant.
+Au démarrage du 28 novembre, le lot actif était **P1**. Cette correction est désormais reçue en révision 5. Pour toute nouvelle reprise, suivre le journal de progression avant de relancer ce travail. La consigne initiale était : Corriger d’abord la place réelle du combiné, reconstruire la joue conducteur et encastrer correctement l’aérateur. Produire un candidat 1 280 px à la caméra conducteur inchangée et une vue oblique de contrôle. Vérifier le résultat avant d’engager les rendus complets. P2 peut être étudié en parallèle en lecture seule ou dans des sources extérieures attribuées à un autre intervenant.

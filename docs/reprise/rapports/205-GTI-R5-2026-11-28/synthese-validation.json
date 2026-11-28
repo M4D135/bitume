@@ -1,0 +1,72 @@
+{
+  "format": "bitume-205-r5-final-verification/v1",
+  "verified_at": "2026-11-28T23:03:16.622782+00:00",
+  "candidate": "/workspace/scratch/468e0785c79c/qa-r5-final",
+  "asset_revision": 5,
+  "passed": true,
+  "checks": {
+    "glb": {
+      "passed": true,
+      "triangles": 399707,
+      "degenerate_triangles": 0,
+      "errors": [],
+      "warnings": []
+    },
+    "ferro": {
+      "passed": true,
+      "shapes": 77,
+      "triangles": 399707,
+      "degenerate_triangles": 0,
+      "max_shape_aabb_difference_m": 8.835401998918968e-08,
+      "coverage": "All groups/transforms, pivots, normals, triangle counts and world bounds per shape/material checked by existing validator after lossless compression."
+    },
+    "blend": {
+      "passed": true,
+      "binary_buffers_identical": true,
+      "scene_geometry_hierarchy_identical": true,
+      "method": "Reused existing read-only Blender 4.3.2 re-export after rechecking source/output SHA-256; exact geometry binary and document field comparison."
+    },
+    "colors": {
+      "passed": true,
+      "variants": 6,
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "method": "Existing independent-parser report reused after SHA-256 matching for main GLB, palette and all six variant GLBs."
+    },
+    "sources": {
+      "passed": true,
+      "count": 8,
+      "syntax_valid": true,
+      "sha256_matches_export_manifest": true
+    },
+    "clearance": {
+      "passed": true,
+      "tested_object_pairs": 366,
+      "triangle_intersections": 0,
+      "minimum_conservative_separations_mm": {
+        "driver_vent__left_door": 10.0,
+        "driver_vent__instrument_hood": 6.7,
+        "dashboard_shell__left_door": 6.0,
+        "dashboard_shell__right_door": 9.0
+      },
+      "method": "Reused evaluated-mesh BVH report after matching the frozen interior source SHA-256; it covers vent, hood, dashboard shell and doors."
+    },
+    "compression": {
+      "passed": true,
+      "decompressed_byte_identical": true,
+      "bytes": 12116709
+    }
+  },
+  "scope": "Autonomous model only; runtime integration/performance and artistic fidelity not covered. No model source, journal or Git ref changed.",
+  "reports": {
+    "validation.json": "ff36739367afaf26eb54ae1a40e53bec41ce69a6ae80de200fccdf06469196dd",
+    "validation-ferro.json": "0031f0968ba5a3f6ebb6d43df3703f1b1cffcc9df0ae98f46e8d4aa79421f9db",
+    "provenance-blend.json": "004738fd84d50d1ed4c9acdd1fc170a79b08fc8a5b18181ed369a03c43386642",
+    "compression-r5.json": "d9e48b1992d9dddfa0ce98a7ab826e7a21e2b8cb2709c60b67dc54f48b197e7e",
+    "concordance-blend-glb.json": "11117c283cfd0e85ae9d3a06aeae63b82b183a8f9e3228f5a81ea0ee16925723",
+    "validation-couleurs.json": "761d7b9de607d886fedb0b0a2ab7841abf9068873fdfa3b111910b9c133b7e03",
+    "degagements-interieur.json": "778638e2ca4ba1b30afbf294d5e1d45c6edcfb0e260b22b07b72909971c60f74",
+    "validation-blend-ferro.json": "5421097c895912973244a08c6d4e4967db9c4940d653b84486ea007f93633852",
+    "sources-concordance.json": "b1084b383caab25f2156698239e00ddd04c213033cbaac385ed1b57db4f4f41f"
+  }
+}

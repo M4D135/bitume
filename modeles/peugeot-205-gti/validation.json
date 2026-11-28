@@ -1,7 +1,7 @@
 {
   "valid": true,
   "file": "peugeot-205-gti.glb",
-  "bytes": 6724392,
+  "bytes": 6838844,
   "units": "metres",
   "axes": {
     "forward": "+X",
@@ -33,11 +33,11 @@
   "images": 0,
   "buffers_embedded": true,
   "external_dependencies": [],
-  "triangles_unique_meshes": 273402,
-  "triangles_scene": 395292,
-  "vertices_unique_meshes": 209204,
+  "triangles_unique_meshes": 277817,
+  "triangles_scene": 399707,
+  "vertices_unique_meshes": 212857,
   "degenerate_triangles": 0,
-  "minimum_triangle_area_m2": 2.758007155989617e-10,
+  "minimum_triangle_area_m2": 1.2290217901286342e-10,
   "aabb_world_m": {
     "min": [
       -1.816,
@@ -156,8 +156,8 @@
     },
     {
       "node": "body__Anthracite_mouldings",
-      "triangles": 19888,
-      "vertices": 13104,
+      "triangles": 19952,
+      "vertices": 13060,
       "aabb_world_m": {
         "min": [
           -1.8150001,
@@ -200,8 +200,8 @@
     },
     {
       "node": "body__Bright_metal",
-      "triangles": 1544,
-      "vertices": 784,
+      "triangles": 1784,
+      "vertices": 929,
       "aabb_world_m": {
         "min": [
           -1.807,
@@ -223,7 +223,7 @@
     {
       "node": "body__Carrosserie_peinture",
       "triangles": 66398,
-      "vertices": 54537,
+      "vertices": 54536,
       "aabb_world_m": {
         "min": [
           -1.7922,
@@ -244,8 +244,8 @@
     },
     {
       "node": "body__GTI_red_inlay",
-      "triangles": 1634,
-      "vertices": 1160,
+      "triangles": 1638,
+      "vertices": 1172,
       "aabb_world_m": {
         "min": [
           -1.816,
@@ -354,8 +354,8 @@
     },
     {
       "node": "body__Moulding_ridges",
-      "triangles": 3601,
-      "vertices": 3397,
+      "triangles": 3605,
+      "vertices": 3411,
       "aabb_world_m": {
         "min": [
           -1.79925,
@@ -398,8 +398,8 @@
     },
     {
       "node": "body__Recesses",
-      "triangles": 5628,
-      "vertices": 3261,
+      "triangles": 5668,
+      "vertices": 3294,
       "aabb_world_m": {
         "min": [
           -1.8084999,
@@ -486,11 +486,11 @@
     },
     {
       "node": "body__Tire_and_seal_rubber",
-      "triangles": 13940,
-      "vertices": 8528,
+      "triangles": 14084,
+      "vertices": 8625,
       "aabb_world_m": {
         "min": [
-          -1.7773046,
+          -1.7974825,
           0.238,
           -0.9026971
         ],
@@ -500,7 +500,7 @@
           0.9026971
         ],
         "dimensions": [
-          3.6139073,
+          3.6340852,
           1.0884829,
           1.8053942
         ]
@@ -662,8 +662,8 @@
     },
     {
       "node": "cabin_anthracite_plastic",
-      "triangles": 6702,
-      "vertices": 3606,
+      "triangles": 10464,
+      "vertices": 5482,
       "aabb_world_m": {
         "min": [
           -1.38,
@@ -671,12 +671,12 @@
           -0.7137651
         ],
         "max": [
-          0.758,
+          0.7767413,
           1.3267539,
           0.7137651
         ],
         "dimensions": [
-          2.138,
+          2.1567413,
           0.9517539,
           1.4275302
         ]
@@ -707,22 +707,22 @@
     {
       "node": "cabin_blue_symbols",
       "triangles": 94,
-      "vertices": 120,
+      "vertices": 114,
       "aabb_world_m": {
         "min": [
           0.338,
           0.7434254,
-          -0.35299
+          -0.3144518
         ],
         "max": [
-          0.4122253,
-          0.8337755,
-          0.079112
+          0.4150648,
+          0.8641359,
+          0.0791119
         ],
         "dimensions": [
-          0.0742253,
-          0.0903501,
-          0.432102
+          0.0770648,
+          0.1207105,
+          0.3935637
         ]
       }
     },
@@ -776,19 +776,19 @@
       "vertices": 78,
       "aabb_world_m": {
         "min": [
-          0.415144,
-          0.8509429,
-          -0.378
+          0.4174581,
+          0.8782132,
+          -0.33496
         ],
         "max": [
-          0.4403,
-          0.993,
-          -0.322
+          0.438086,
+          0.9947001,
+          -0.28904
         ],
         "dimensions": [
-          0.025156,
-          0.1420571,
-          0.056
+          0.0206279,
+          0.116487,
+          0.04592
         ]
       }
     },
@@ -816,23 +816,23 @@
     },
     {
       "node": "cabin_instrument_black",
-      "triangles": 2818,
-      "vertices": 1667,
+      "triangles": 2490,
+      "vertices": 1648,
       "aabb_world_m": {
         "min": [
           -0.333,
           0.415,
-          -0.661
+          -0.6385
         ],
         "max": [
-          0.704,
-          1.0105,
-          0.647
+          0.7033277,
+          1.0090499,
+          0.6385
         ],
         "dimensions": [
-          1.037,
-          0.5955,
-          1.308
+          1.0363277,
+          0.5940499,
+          1.277
         ]
       }
     },
@@ -842,26 +842,26 @@
       "vertices": 18,
       "aabb_world_m": {
         "min": [
-          0.4149373,
-          0.8576514,
-          -0.5740572
+          0.4172886,
+          0.8837141,
+          -0.4957269
         ],
         "max": [
-          0.4373697,
-          0.9822763,
-          -0.1460152
+          0.4356832,
+          0.9859065,
+          -0.1447325
         ],
         "dimensions": [
-          0.0224325,
-          0.1246249,
-          0.4280419
+          0.0183946,
+          0.1021924,
+          0.3509944
         ]
       }
     },
     {
       "node": "cabin_instrument_print",
       "triangles": 9077,
-      "vertices": 14363,
+      "vertices": 14773,
       "aabb_world_m": {
         "min": [
           -0.29817,
@@ -869,12 +869,12 @@
           -0.583
         ],
         "max": [
-          0.44112,
+          0.4387584,
           1.308,
           0.583
         ],
         "dimensions": [
-          0.73929,
+          0.7369284,
           0.8031629,
           1.166
         ]
@@ -935,12 +935,12 @@
           -0.645
         ],
         "max": [
-          0.481,
+          0.33,
           0.992,
           0.645
         ],
         "dimensions": [
-          1.7296,
+          1.5786,
           0.477,
           1.29
         ]
@@ -979,12 +979,12 @@
           -0.634
         ],
         "max": [
-          0.4655,
+          0.312,
           0.992,
           0.634
         ],
         "dimensions": [
-          1.7141,
+          1.5606,
           0.477,
           1.268
         ]
@@ -1036,8 +1036,8 @@
     },
     {
       "node": "cabin_red_stitching",
-      "triangles": 6244,
-      "vertices": 4266,
+      "triangles": 6245,
+      "vertices": 4298,
       "aabb_world_m": {
         "min": [
           -1.2491798,
@@ -1045,12 +1045,12 @@
           -0.6294
         ],
         "max": [
-          0.46,
+          0.433505,
           1.0055015,
           0.6294
         ],
         "dimensions": [
-          1.7091798,
+          1.6826849,
           0.4830543,
           1.2588
         ]
@@ -1058,8 +1058,8 @@
     },
     {
       "node": "cabin_satin_switches",
-      "triangles": 10754,
-      "vertices": 7217,
+      "triangles": 11238,
+      "vertices": 8321,
       "aabb_world_m": {
         "min": [
           -1.67,
@@ -1067,12 +1067,12 @@
           -0.663
         ],
         "max": [
-          0.701,
+          0.7007082,
           1.3019999,
           0.663
         ],
         "dimensions": [
-          2.3709999,
+          2.3707082,
           0.9604999,
           1.3260001
         ]

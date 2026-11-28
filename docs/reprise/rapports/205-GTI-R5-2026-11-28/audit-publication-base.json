@@ -1,0 +1,82 @@
+{
+  "format": "bitume-205-gti-publication-audit/v1",
+  "audited_at": "2026-11-28T23:05:41.552Z",
+  "main_observed": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+  "source_checkpoint": {
+    "local_commit": "dfed3d8",
+    "remote_commit": "01358dd83d35c1ca574ee19575fb96c384ab3063",
+    "identical_tree": "11c4da2e29c7e7be4866366d50b903b158dd0d69"
+  },
+  "ci": {
+    "run_id": 46197287330,
+    "url": "https://github.com/M4D135/bitume/actions/runs/46197287330",
+    "status": "completed",
+    "conclusion": "failure",
+    "verified_job": 141141256457,
+    "failing_step": "Run actions/checkout@v4",
+    "node_test_steps": "skipped",
+    "cause": "fatal: No url found for submodule path '.claude/worktrees/wf_654723d2-ff3-1' in .gitmodules",
+    "error_lines": [
+      "2026-11-28T22:34:07.5893658Z ##[error]fatal: No url found for submodule path '.claude/worktrees/wf_654723d2-ff3-1' in .gitmodules",
+      "2026-11-28T22:34:07.5930513Z ##[error]The process '/usr/bin/git' failed with exit code 128",
+      "2026-11-28T22:34:07.9699701Z fatal: No url found for submodule path '.claude/worktrees/wf_654723d2-ff3-1' in .gitmodules",
+      "2026-11-28T22:34:07.9735393Z ##[warning]The process '/usr/bin/git' failed with exit code 128"
+    ],
+    "scope": "Pre-existing repository checkout issue; runtime tests did not execute; no repair performed."
+  },
+  "binaries": {
+    "local_manifest": "/workspace/scratch/468e0785c79c/qa-r5-final/binary-objects.json",
+    "all_eight_local_git_and_sha256_hashes_match": true,
+    "recovered_by_github_then_failed_utf8_decode": [
+      {
+        "file": "peugeot-205-gti.blend",
+        "sha": "ef1938639dbace56f0ca295cebd12f3615234af6"
+      },
+      {
+        "file": "peugeot-205-gti.glb",
+        "sha": "41cb534b0dae5c5d9f3841ca4f24f3920da323df"
+      },
+      {
+        "file": "couleurs/peugeot-205-gti-blanc-meije.glb",
+        "sha": "16bb389c77f7080e8df2fbed93bcbdfec9091e8d"
+      },
+      {
+        "file": "couleurs/peugeot-205-gti-bleu-topaze.glb",
+        "sha": "dd7b4844573bf741c3d1159692e3e53aed042575"
+      },
+      {
+        "file": "couleurs/peugeot-205-gti-gris-futura.glb",
+        "sha": "f32c375624be5b808f7cb34ea13529606a21742a"
+      }
+    ],
+    "missing_at_audit": [
+      {
+        "file": "couleurs/peugeot-205-gti-gris-graphite.glb",
+        "sha": "21db2d05ce86d0fa2b3945f5723e70c35ce4429b",
+        "http_status": 404
+      },
+      {
+        "file": "couleurs/peugeot-205-gti-noir.glb",
+        "sha": "fe9826a8975cdabbf6b64f92eb9fdc5d7ab72314",
+        "http_status": 404
+      },
+      {
+        "file": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+        "sha": "6b43d8aa458f5d785bdba184916b4715a381d97a",
+        "http_status": 404
+      }
+    ],
+    "ferro_upload_receipt": "/workspace/scratch/5139a50b5123/upload-ferro-r5.json"
+  },
+  "publication_recommendations": [
+    "Use the fresh worktree based on observed main, never the old detached 205-publication checkout.",
+    "Copy only qualified model outputs, relevant sources and reports; update only the model paragraphs in REPRISE and modele_205_gti in ETAT.",
+    "Preserve unrelated runtime sections, source, dist, VERSION, SIZE and FERRO.lock exactly as the current parent.",
+    "Update stale r4 metrics in README/ETAT only from final validation reports.",
+    "Compare the created remote tree with local git write-tree before creating the commit.",
+    "Update main by fast-forward with expected_sha equal to the observed current head; reconcile again if stale."
+  ],
+  "mutations_performed": [
+    "Uploaded FERRO blob only after explicit delegation; no tree, commit or ref changed."
+  ]
+}

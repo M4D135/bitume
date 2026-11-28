@@ -1,0 +1,940 @@
+23:32:11 | INFO: Data are loaded, start creating Blender stuff
+23:32:11 | INFO: Blender create Mesh node amber_corner_indicator_L_curved_glass
+23:32:11 | INFO: Blender create Mesh node aerial
+23:32:11 | INFO: Blender create Mesh node Cylinder.024
+23:32:11 | INFO: Blender create Mesh node Cylinder.012
+23:32:11 | INFO: Blender create Mesh node body_arch_return_front_L
+23:32:11 | INFO: Blender create Mesh node badge_outline_engine_L_0_0
+23:32:11 | INFO: Blender create Mesh node rear_reverse_white_L
+23:32:11 | INFO: Blender create Mesh node headlamp_L_moulded_fluted_glass
+23:32:11 | INFO: Blender create Mesh node headlamp_L_concave_optical_reflector
+23:32:11 | INFO: Blender create Mesh node mirror_glass_L
+23:32:11 | INFO: Blender create Mesh node B_pillar_L
+23:32:11 | INFO: Blender create Mesh node front_plate_text
+23:32:11 | INFO: Blender create Mesh node body_door_shutline_L
+23:32:11 | INFO: Blender create Mesh node rear_fog_prisms_L_horizontal_0
+23:32:11 | INFO: Blender create Mesh node rear_fog_reflector_L_curved_glass
+23:32:11 | INFO: Blender create Mesh node Cube.001
+23:32:11 | INFO: Blender create Mesh node amber_corner_indicator_L_flush_gasket
+23:32:11 | INFO: Blender create Mesh node Cube.022
+23:32:11 | INFO: Blender create Mesh node yellow_driving_lamp_L_curved_glass
+23:32:11 | INFO: Blender create Mesh node amber_indicator_prisms_L_horizontal_0
+23:32:11 | INFO: Blender create Mesh node front_numberplate
+23:32:11 | INFO: Blender create Mesh node rear_numberplate
+23:32:11 | INFO: Blender create Mesh node heated_rear_window_0
+23:32:11 | INFO: Blender create Mesh node glass_door_L
+23:32:11 | INFO: Blender create Mesh node cabin_dashboard_sculpted_shell
+23:32:11 | INFO: Blender create Mesh node cabin_driver_seat_base
+23:32:11 | INFO: Blender create Mesh node cabin_warning_symbol.005
+23:32:11 | INFO: Blender create Mesh node cabin_driver_headrest_stay
+23:32:11 | INFO: Blender create Mesh node cabin_clock_display
+23:32:11 | INFO: Blender create Mesh node cabin_warning_symbol.004
+23:32:11 | INFO: Blender create Mesh node cabin_roof_headlining
+23:32:11 | INFO: Blender create Mesh node cabin_screen_demister_recess
+23:32:11 | INFO: Blender create Mesh node cabin_speedometer_needle
+23:32:11 | INFO: Blender create Mesh node cabin_driver_buckle_label
+23:32:11 | INFO: Blender create Mesh node cabin_rear_view_mirror_glass
+23:32:11 | INFO: Blender create Mesh node cabin_floor_mat
+23:32:11 | INFO: Blender create Mesh node cabin_driver_ramier_dark
+23:32:11 | INFO: Blender create Mesh node cabin_driver_ramier_dark_woven_ribs
+23:32:11 | INFO: Blender create Mesh node cabin_driver_ramier_grey
+23:32:11 | INFO: Blender create Mesh node cabin_driver_ramier_grey_woven_ribs
+23:32:11 | INFO: Blender create Mesh node cabin_carpet_floor
+23:32:11 | INFO: Blender create Mesh node cabin_driver_cushion_red_divider
+23:32:11 | INFO: Blender create Mesh node cabin_mat_heel_pad
+23:32:11 | INFO: Blender create Mesh node cabin_steering_diagonal_spoke
+23:32:11 | INFO: Blender create Mesh node cabin_steering_leather_rim
+23:32:11 | INFO: Blender create Mesh node cabin_steering_thread
+23:32:11 | INFO: Blender create Mesh node cabin_GTI_horn_outline
+23:32:11 | INFO: Blender create Mesh node cabin_steering_inside_seam
+23:32:11 | INFO: Blender create Mesh node Cylinder.009
+23:32:11 | INFO: Blender create Mesh node tire
+23:32:11 | INFO: Blender create Mesh node sidewall_mould_line
+23:32:11 | INFO: Blender create Mesh node Cylinder.001
+23:32:11 | INFO: Blender create Mesh node Cylinder
+23:32:11 | INFO: Blender create Mesh node Cylinder.010
+23:32:11 | INFO: Blender create Mesh node tire_sipe
+23:32:11 | INFO: glTF import finished in 0.40s
+Blender 4.3.2
+Fra:1 Mem:50.40M (Peak 50.40M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:50.40M (Peak 50.40M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Amber_indicator
+Fra:1 Mem:50.41M (Peak 50.41M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Anthracite_mouldings
+Fra:1 Mem:50.41M (Peak 50.41M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Badge_silver
+Fra:1 Mem:50.41M (Peak 50.41M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Bright_metal
+Fra:1 Mem:52.46M (Peak 52.46M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Carrosserie_peinture
+Fra:1 Mem:52.46M (Peak 52.46M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__GTI_red_inlay
+Fra:1 Mem:52.46M (Peak 52.46M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:52.61M (Peak 52.61M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:53.59M (Peak 53.59M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:54.03M (Peak 54.03M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:55.45M (Peak 55.45M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:56.64M (Peak 56.64M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:57.86M (Peak 57.86M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:58.19M (Peak 58.19M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:58.28M (Peak 58.28M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:59.17M (Peak 59.17M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:59.23M (Peak 59.23M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:61.68M (Peak 61.68M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:61.69M (Peak 61.69M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:61.70M (Peak 61.70M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:66.31M (Peak 66.31M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:66.04M (Peak 66.31M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:66.07M (Peak 66.31M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:66.30M (Peak 66.31M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:66.60M (Peak 66.60M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:66.76M (Peak 66.76M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:66.91M (Peak 66.91M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:67.67M (Peak 67.67M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:67.69M (Peak 67.69M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:68.92M (Peak 68.92M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:68.74M (Peak 68.92M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:69.81M (Peak 69.81M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:70.02M (Peak 70.02M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:75.40M (Peak 75.40M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:79.61M (Peak 79.61M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:78.45M (Peak 79.61M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:80.17M (Peak 80.17M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:80.47M (Peak 80.47M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:80.71M (Peak 80.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:81.11M (Peak 81.11M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:80.99M (Peak 81.11M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:81.26M (Peak 81.26M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:81.71M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:80.75M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:80.75M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:80.85M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:81.35M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:81.49M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:81.70M (Peak 81.71M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:82.15M (Peak 82.15M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:82.46M (Peak 82.68M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:82.11M (Peak 82.68M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:82.51M (Peak 82.68M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:83.19M (Peak 83.19M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:86.66M (Peak 86.66M) | Time:00:00.05 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:78.93M (Peak 88.73M) | Time:00:00.08 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 88.73M) | Time:00:00.09 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 88.73M) | Time:00:00.09 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 88.73M) | Time:00:00.09 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 88.73M) | Time:00:00.09 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 88.73M) | Time:00:00.09 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 88.73M) | Time:00:00.09 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 88.73M) | Time:00:00.09 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 88.73M) | Time:00:00.09 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 88.73M) | Time:00:00.09 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 88.73M) | Time:00:00.09 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 88.73M) | Time:00:00.09 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 88.73M) | Time:00:00.09 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 88.73M) | Time:00:00.09 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 88.73M) | Time:00:00.09 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 88.73M) | Time:00:00.11 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 88.73M) | Time:00:00.12 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH Cylinder.010 6/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:3.18M, Peak:3.18M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:3.89M, Peak:3.89M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.12 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.15 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 88.73M) | Time:00:00.15 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.18 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.18 | Mem:34.13M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.18 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.18 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.18 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:00.90 | Remaining:00:56.83 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:35.88 | Remaining:00:08.92 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:177.45M (Peak 228.23M) | Time:00:39.75 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:177.45M (Peak 228.23M) | Time:00:39.75 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/avant.png'
+Time: 00:40.13 (Saving: 00:00.37)
+
+Fra:1 Mem:62.41M (Peak 62.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.41M (Peak 62.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Amber_indicator
+Fra:1 Mem:62.42M (Peak 62.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Anthracite_mouldings
+Fra:1 Mem:62.42M (Peak 62.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__GTI_red_inlay
+Fra:1 Mem:62.45M (Peak 62.45M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.57M (Peak 62.57M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:63.95M (Peak 63.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.97M (Peak 63.97M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:64.17M (Peak 64.17M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.08M (Peak 64.17M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:64.27M (Peak 64.27M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:64.29M (Peak 64.29M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:64.31M (Peak 64.31M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:64.73M (Peak 64.73M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:64.77M (Peak 64.77M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:64.83M (Peak 64.83M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:65.00M (Peak 65.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:64.98M (Peak 65.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:64.92M (Peak 65.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:64.97M (Peak 65.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:65.03M (Peak 65.03M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:65.64M (Peak 65.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:66.09M (Peak 66.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:66.07M (Peak 66.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:66.15M (Peak 66.15M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:67.47M (Peak 67.47M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:67.54M (Peak 67.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:69.27M (Peak 69.27M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:69.82M (Peak 69.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:69.56M (Peak 69.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:69.44M (Peak 69.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:69.49M (Peak 69.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:69.62M (Peak 69.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:70.11M (Peak 70.11M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:70.45M (Peak 70.45M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:70.32M (Peak 70.45M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:70.47M (Peak 70.47M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:74.45M (Peak 74.45M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:77.82M (Peak 77.82M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:78.18M (Peak 78.19M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:78.14M (Peak 78.19M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:78.40M (Peak 78.40M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:78.50M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:76.26M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:76.38M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:76.10M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:76.14M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:76.02M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:76.33M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:76.55M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:76.71M (Peak 78.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:78.93M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 88.05M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 88.05M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire 2/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.13M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:00.81 | Remaining:00:59.19 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:34.43 | Remaining:00:08.59 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:177.45M (Peak 228.23M) | Time:00:38.66 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:177.45M (Peak 228.23M) | Time:00:38.66 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/arriere.png'
+Time: 00:38.95 (Saving: 00:00.28)
+
+Fra:1 Mem:62.34M (Peak 62.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Amber_indicator
+Fra:1 Mem:62.35M (Peak 62.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.64M (Peak 62.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:62.84M (Peak 62.84M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:63.57M (Peak 63.57M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.58M (Peak 63.58M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:63.84M (Peak 63.84M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:63.89M (Peak 63.89M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:64.21M (Peak 64.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:64.43M (Peak 64.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.45M (Peak 64.45M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:64.35M (Peak 64.45M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:65.09M (Peak 65.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:65.49M (Peak 65.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:65.51M (Peak 65.51M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:65.61M (Peak 65.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:66.23M (Peak 66.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:66.69M (Peak 66.69M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:66.90M (Peak 66.90M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:67.07M (Peak 67.07M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:67.33M (Peak 67.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:67.63M (Peak 67.63M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:67.87M (Peak 67.87M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:68.05M (Peak 68.05M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:69.22M (Peak 69.22M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:69.16M (Peak 69.22M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:70.15M (Peak 70.15M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:71.26M (Peak 71.27M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:71.35M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:70.37M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:70.43M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:70.49M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:70.35M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:70.46M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:71.28M (Peak 71.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:75.57M (Peak 75.57M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:77.85M (Peak 77.98M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:79.03M (Peak 79.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:79.65M (Peak 79.65M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:80.68M (Peak 80.68M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:80.71M (Peak 80.71M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:80.84M (Peak 80.84M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:80.93M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:79.96M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:79.69M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:79.78M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:80.06M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:80.23M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:80.44M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.86M (Peak 87.98M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 87.98M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 87.98M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 87.98M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 87.98M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.33M (Peak 87.98M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.33M (Peak 87.98M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.33M (Peak 87.98M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.33M (Peak 87.98M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.33M (Peak 87.98M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.33M (Peak 87.98M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 87.98M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 87.98M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 87.98M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 87.98M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 87.98M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.60M (Peak 87.98M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.001 4/7 | Building BVH
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:3.14M, Peak:3.14M | Scene, ViewLayer | Updating Geometry BVH Cylinder.010 6/7 | Building BVH
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.04 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.05 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.59M (Peak 87.98M) | Time:00:00.05 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.13M, Peak:34.21M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:152.05M (Peak 152.05M) | Time:00:00.37 | Remaining:00:24.85 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:152.05M (Peak 152.05M) | Time:00:12.72 | Remaining:00:03.16 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:177.45M (Peak 228.23M) | Time:00:13.95 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:177.45M (Peak 228.23M) | Time:00:13.95 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/profil.png'
+Time: 00:14.14 (Saving: 00:00.18)
+
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Amber_indicator
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.49M (Peak 62.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__GTI_red_inlay
+Fra:1 Mem:62.78M (Peak 62.78M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.90M (Peak 62.90M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:62.93M (Peak 62.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.52M (Peak 63.52M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:63.67M (Peak 63.67M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:63.89M (Peak 63.89M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:64.34M (Peak 64.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:64.46M (Peak 64.46M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:66.03M (Peak 66.03M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:66.11M (Peak 66.11M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:66.38M (Peak 66.38M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:66.43M (Peak 66.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:67.11M (Peak 67.11M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:67.38M (Peak 67.38M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:67.54M (Peak 67.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:67.32M (Peak 67.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:67.40M (Peak 67.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:67.66M (Peak 67.66M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:68.42M (Peak 68.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:68.82M (Peak 68.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:70.47M (Peak 70.47M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:70.93M (Peak 70.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:70.36M (Peak 70.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:70.37M (Peak 70.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:70.81M (Peak 70.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:71.13M (Peak 71.13M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:70.72M (Peak 71.13M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:70.95M (Peak 71.13M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:71.26M (Peak 71.26M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:71.39M (Peak 71.39M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:71.69M (Peak 71.69M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:71.86M (Peak 71.86M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:71.89M (Peak 71.89M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:72.47M (Peak 72.47M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:73.10M (Peak 73.09M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:74.04M (Peak 74.04M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:74.11M (Peak 74.11M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:74.36M (Peak 74.36M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:74.39M (Peak 74.39M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:76.33M (Peak 76.33M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:78.89M (Peak 78.91M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:80.12M (Peak 80.12M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:81.15M (Peak 81.15M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:85.30M (Peak 85.30M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:86.45M (Peak 86.45M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:86.72M (Peak 86.72M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:87.43M (Peak 87.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.95M (Peak 93.88M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 93.88M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 93.88M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 93.88M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 93.88M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 93.88M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 93.88M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 93.88M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 93.88M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 93.88M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 93.88M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 93.88M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 93.88M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 93.88M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 93.88M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 93.88M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 93.88M) | Time:00:00.04 | Mem:0.06M, Peak:0.06M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire 2/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:3.15M, Peak:3.15M | Scene, ViewLayer | Updating Geometry BVH Cylinder.010 6/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 93.88M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.14M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:01.25 | Remaining:01:33.64 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:34.92 | Remaining:00:49.64 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 33/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:01:08.59 | Remaining:00:17.13 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:15.06 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:15.06 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/cockpit.png'
+Time: 01:15.32 (Saving: 00:00.26)
+
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Amber_indicator
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Badge_silver
+Fra:1 Mem:62.49M (Peak 62.49M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.49M (Peak 62.49M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:63.33M (Peak 63.33M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:63.45M (Peak 63.45M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.50M (Peak 63.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:63.81M (Peak 63.81M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:63.89M (Peak 63.89M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:64.10M (Peak 64.10M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.43M (Peak 64.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:64.79M (Peak 64.79M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:65.34M (Peak 65.34M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:65.61M (Peak 65.61M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:66.53M (Peak 66.53M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:67.30M (Peak 67.30M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:66.91M (Peak 67.30M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:67.08M (Peak 67.30M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:67.43M (Peak 67.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:67.22M (Peak 67.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:67.32M (Peak 67.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:67.70M (Peak 67.70M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:67.83M (Peak 67.83M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:67.67M (Peak 67.83M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:68.04M (Peak 68.04M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:69.61M (Peak 69.61M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:69.62M (Peak 69.62M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:70.04M (Peak 70.04M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:70.02M (Peak 70.04M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:71.55M (Peak 71.55M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:71.30M (Peak 71.55M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:71.83M (Peak 71.83M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:71.83M (Peak 71.83M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:72.03M (Peak 72.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:72.01M (Peak 72.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:73.28M (Peak 73.28M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:73.37M (Peak 73.37M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:77.23M (Peak 77.23M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:81.41M (Peak 81.41M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:81.49M (Peak 81.49M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:81.69M (Peak 81.69M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:82.02M (Peak 82.02M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:82.00M (Peak 82.02M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:81.83M (Peak 82.02M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:82.00M (Peak 82.02M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:81.98M (Peak 82.02M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:88.80M (Peak 92.07M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:88.67M (Peak 92.07M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:88.83M (Peak 92.07M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:89.46M (Peak 92.07M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.95M (Peak 92.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 92.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 92.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 92.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 92.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 92.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 92.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 92.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 92.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 92.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 92.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 92.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 92.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 92.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 92.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 92.07M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 92.07M) | Time:00:00.04 | Mem:0.06M, Peak:0.06M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.04 | Mem:3.15M, Peak:3.15M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 92.07M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.07 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.07 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.07 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.07 | Mem:34.14M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.07 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.07 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.07 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:01.25 | Remaining:01:33.50 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:36.26 | Remaining:00:51.54 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 33/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:01:08.16 | Remaining:00:17.02 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:17.78 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:17.78 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/aerateur.png'
+Time: 01:17.97 (Saving: 00:00.19)
+
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Anthracite_mouldings
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Bright_metal
+Fra:1 Mem:62.44M (Peak 62.44M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.68M (Peak 62.68M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:62.79M (Peak 62.79M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:63.93M (Peak 63.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:64.05M (Peak 64.05M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:64.07M (Peak 64.07M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:64.30M (Peak 64.30M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.61M (Peak 64.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:64.51M (Peak 64.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:64.64M (Peak 64.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:64.70M (Peak 64.70M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:64.70M (Peak 64.70M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:64.80M (Peak 64.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:64.75M (Peak 64.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:64.75M (Peak 64.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:64.79M (Peak 64.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:64.78M (Peak 64.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:65.02M (Peak 65.02M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:65.65M (Peak 65.65M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:65.68M (Peak 65.68M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:65.96M (Peak 65.96M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:66.07M (Peak 66.07M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:66.40M (Peak 66.40M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:67.01M (Peak 67.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:67.48M (Peak 67.48M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:68.08M (Peak 68.08M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:68.92M (Peak 68.92M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:69.39M (Peak 69.39M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:69.46M (Peak 69.46M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:71.56M (Peak 71.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:74.33M (Peak 74.33M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:75.25M (Peak 75.25M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:75.30M (Peak 75.30M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:75.96M (Peak 75.96M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:75.97M (Peak 75.97M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:76.03M (Peak 76.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:76.13M (Peak 76.13M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:76.17M (Peak 76.17M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:76.50M (Peak 76.50M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:77.53M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:76.97M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:76.85M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:77.09M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:77.04M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:77.55M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:77.73M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:78.05M (Peak 78.06M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:78.26M (Peak 78.26M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:78.47M (Peak 78.47M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.95M (Peak 90.90M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 90.90M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 90.90M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 90.90M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 90.90M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 90.90M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 90.90M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 90.90M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 90.90M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 90.90M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 90.90M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 90.90M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 90.90M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 90.90M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 90.90M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 90.90M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 90.90M) | Time:00:00.04 | Mem:0.06M, Peak:0.06M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH sidewall_mould_line 3/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:5.71M, Peak:6.60M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.04 | Mem:5.71M, Peak:6.60M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 90.90M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.14M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:01.14 | Remaining:01:24.83 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:29.89 | Remaining:00:42.48 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 33/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:57.73 | Remaining:00:14.41 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:04.95 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:04.95 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/tableau.png'
+Time: 01:05.24 (Saving: 00:00.29)
+
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Bright_metal
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__GTI_red_inlay
+Fra:1 Mem:62.44M (Peak 62.44M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.58M (Peak 62.58M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:63.06M (Peak 63.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.35M (Peak 63.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:63.79M (Peak 63.79M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.00M (Peak 64.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:64.09M (Peak 64.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:64.00M (Peak 64.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:64.29M (Peak 64.29M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:64.44M (Peak 64.44M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:65.06M (Peak 65.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:65.36M (Peak 65.36M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:65.80M (Peak 65.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:65.86M (Peak 65.86M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:66.03M (Peak 66.03M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:66.36M (Peak 66.36M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:66.72M (Peak 66.72M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:67.28M (Peak 67.28M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:67.46M (Peak 67.46M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:67.45M (Peak 67.46M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:68.22M (Peak 68.22M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:68.35M (Peak 68.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:68.48M (Peak 68.48M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:68.68M (Peak 68.68M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:71.42M (Peak 71.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:72.27M (Peak 72.27M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:72.38M (Peak 72.38M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:75.04M (Peak 75.11M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:75.23M (Peak 75.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:75.14M (Peak 75.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:75.18M (Peak 75.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:75.54M (Peak 75.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:75.55M (Peak 75.55M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:75.62M (Peak 75.62M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:75.93M (Peak 75.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:75.95M (Peak 75.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:76.02M (Peak 76.02M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:76.09M (Peak 76.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:76.84M (Peak 76.84M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:79.74M (Peak 79.74M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:80.21M (Peak 80.21M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:81.91M (Peak 82.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:79.94M (Peak 82.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:80.33M (Peak 82.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:82.14M (Peak 82.14M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:80.89M (Peak 82.14M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:81.44M (Peak 82.14M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:81.70M (Peak 82.14M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.95M (Peak 88.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 88.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 88.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 88.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 88.07M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 88.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 88.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 88.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 88.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 88.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 88.07M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 88.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 88.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 88.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 88.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 88.07M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 88.07M) | Time:00:00.04 | Mem:0.06M, Peak:0.06M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire 2/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.04 | Mem:5.71M, Peak:6.42M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.05 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 88.07M) | Time:00:00.05 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.14M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:01.26 | Remaining:01:35.22 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:31.48 | Remaining:00:44.74 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 33/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:59.97 | Remaining:00:14.97 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:08.24 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:08.24 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/compteurs.png'
+Time: 01:08.45 (Saving: 00:00.21)
+
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Carrosserie_peinture
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__GTI_red_inlay
+Fra:1 Mem:62.61M (Peak 62.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.69M (Peak 62.69M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:63.25M (Peak 63.25M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:63.64M (Peak 63.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.79M (Peak 63.79M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:63.93M (Peak 63.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:64.06M (Peak 64.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.75M (Peak 64.75M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:65.37M (Peak 65.37M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:66.82M (Peak 66.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:66.38M (Peak 66.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:66.58M (Peak 66.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:66.74M (Peak 66.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:66.87M (Peak 66.87M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:66.88M (Peak 66.88M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:67.65M (Peak 67.65M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:67.80M (Peak 67.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_lens_fluting
+Fra:1 Mem:67.86M (Peak 67.86M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:68.74M (Peak 68.74M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:68.78M (Peak 68.78M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:68.83M (Peak 68.83M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:70.08M (Peak 70.08M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:70.30M (Peak 70.30M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:69.92M (Peak 70.30M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:70.26M (Peak 70.30M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:70.55M (Peak 70.55M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:70.96M (Peak 70.96M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:70.98M (Peak 70.98M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:71.21M (Peak 71.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:71.14M (Peak 71.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:71.10M (Peak 71.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:72.06M (Peak 72.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:72.29M (Peak 72.29M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:72.54M (Peak 72.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:72.55M (Peak 72.55M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:72.64M (Peak 72.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:72.92M (Peak 72.92M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:72.95M (Peak 72.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:72.93M (Peak 72.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark
+Fra:1 Mem:72.93M (Peak 72.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:80.93M (Peak 80.93M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:80.51M (Peak 80.93M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:81.98M (Peak 81.98M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:82.60M (Peak 82.60M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:82.53M (Peak 82.60M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.95M (Peak 90.83M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 90.83M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 90.83M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 90.83M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 90.83M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 90.83M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 90.83M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 90.83M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 90.83M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 90.83M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 90.83M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 90.83M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 90.83M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 90.83M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 90.83M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 90.83M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 90.83M) | Time:00:00.03 | Mem:0.06M, Peak:0.06M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire 2/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.010 6/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.03 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.05 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 90.83M) | Time:00:00.05 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.08M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.14M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:01.12 | Remaining:01:23.97 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:31.04 | Remaining:00:44.13 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 33/80
+Fra:1 Mem:144.37M (Peak 144.37M) | Time:00:59.61 | Remaining:00:14.88 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 64/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:08.88 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Sample 80/80
+Fra:1 Mem:166.34M (Peak 210.29M) | Time:01:08.88 | Mem:83.66M, Peak:83.66M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/468e0785c79c/qa-r5-final/apercus/sellerie.png'
+Time: 01:09.18 (Saving: 00:00.29)
+
+Fra:1 Mem:62.41M (Peak 62.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | studio_floor
+Fra:1 Mem:62.41M (Peak 62.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Carrosserie_peinture
+Fra:1 Mem:62.43M (Peak 62.43M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__GTI_red_inlay
+Fra:1 Mem:62.60M (Peak 62.60M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_glass
+Fra:1 Mem:62.67M (Peak 62.67M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Headlamp_moulded_prismatic_glass
+Fra:1 Mem:62.67M (Peak 62.67M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Lamp_reflector
+Fra:1 Mem:63.29M (Peak 63.29M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Mirror_silver
+Fra:1 Mem:63.61M (Peak 63.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Moulding_ridges
+Fra:1 Mem:63.82M (Peak 63.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Plate_characters
+Fra:1 Mem:63.87M (Peak 63.87M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Recesses
+Fra:1 Mem:64.32M (Peak 64.32M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_lens_prisms
+Fra:1 Mem:64.33M (Peak 64.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Tread_grooves
+Fra:1 Mem:64.91M (Peak 64.91M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Steel
+Fra:1 Mem:64.91M (Peak 64.91M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Red_tail_lens
+Fra:1 Mem:65.50M (Peak 65.50M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Speedline_satin_alloy
+Fra:1 Mem:66.80M (Peak 66.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Steel
+Fra:1 Mem:66.78M (Peak 66.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Tire_and_seal_rubber
+Fra:1 Mem:66.74M (Peak 66.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Underseal
+Fra:1 Mem:66.89M (Peak 66.89M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | body__Yellow_driving_lights
+Fra:1 Mem:66.97M (Peak 66.97M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | front_numberplate
+Fra:1 Mem:67.64M (Peak 67.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rear_numberplate
+Fra:1 Mem:67.68M (Peak 67.68M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Heated_window_filament
+Fra:1 Mem:67.85M (Peak 67.85M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Recesses
+Fra:1 Mem:67.87M (Peak 67.87M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | glazing__Slight_green_glazing
+Fra:1 Mem:68.34M (Peak 68.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | wheel_FL__Raised_tire_lettering
+Fra:1 Mem:68.36M (Peak 68.36M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_anthracite_plastic
+Fra:1 Mem:68.60M (Peak 68.60M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_black_bolsters
+Fra:1 Mem:69.67M (Peak 69.67M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_blue_symbols
+Fra:1 Mem:70.09M (Peak 70.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_brushed_metal
+Fra:1 Mem:70.34M (Peak 70.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_clock_lcd
+Fra:1 Mem:70.34M (Peak 70.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_green_symbols
+Fra:1 Mem:69.98M (Peak 70.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_headliner
+Fra:1 Mem:70.68M (Peak 70.68M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_black
+Fra:1 Mem:74.88M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_tire
+Fra:1 Mem:74.10M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FL_brake_disc
+Fra:1 Mem:74.02M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_satin_switches
+Fra:1 Mem:74.18M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_red_stitching
+Fra:1 Mem:74.20M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_needles
+Fra:1 Mem:74.90M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_ramier_dark_thread
+Fra:1 Mem:74.70M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_instrument_print
+Fra:1 Mem:74.73M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_Mirror_silver
+Fra:1 Mem:74.66M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_moulded_rubber
+Fra:1 Mem:74.68M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_black_bolsters
+Fra:1 Mem:75.10M (Peak 75.33M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_steering_anthracite_plastic
+Fra:1 Mem:75.40M (Peak 75.40M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_satin_switches
+Fra:1 Mem:77.27M (Peak 77.27M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_dark_thread
+Fra:1 Mem:81.70M (Peak 81.70M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey
+Fra:1 Mem:78.39M (Peak 81.70M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_ramier_grey_thread
+Fra:1 Mem:81.75M (Peak 81.85M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_carpet
+Fra:1 Mem:86.40M (Peak 86.90M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cabin_red_stitching
+Fra:1 Mem:78.93M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:74.22M (Peak 88.05M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:74.34M (Peak 88.05M) | Time:00:00.03 | Mem:0.03M, Peak:0.03M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:74.35M (Peak 88.05M) | Time:00:00.03 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:78.59M (Peak 88.05M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:81.61M (Peak 88.05M) | Time:00:00.04 | Mem:0.05M, Peak:0.05M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.05M, Peak:3.05M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH tire_sipe 7/7 | Building BVH 0%
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.13M, Peak:3.13M | Scene, ViewLayer | Updating Geometry BVH Cylinder.009 1/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.14M, Peak:3.14M | Scene, ViewLayer | Updating Geometry BVH Cylinder 5/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:3.14M, Peak:3.14M | Scene, ViewLayer | Updating Geometry BVH Cylinder.010 6/7 | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.04 | Mem:5.71M, Peak:6.57M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:81.60M (Peak 88.05M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:20.84M, Peak:28.07M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.13M, Peak:34.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:94.89M (Peak 94.89M) | Time:00:00.06 | Mem:34.21M, Peak:34.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.13M, Peak:34.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:94.90M (Peak 94.90M) | Time:00:00.06 | Mem:34.22M, Peak:34.22M | Scene, ViewLayer | Sample 0/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:01.01 | Remaining:01:14.72 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 1/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:26.82 | Remaining:00:38.11 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 33/80
+Fra:1 Mem:152.06M (Peak 152.06M) | Time:00:51.39 | Remaining:00:12.83 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Sample 64/80

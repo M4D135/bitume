@@ -1,0 +1,65 @@
+{
+  "asset_revision": 5,
+  "source_directory": "/workspace/scratch/468e0785c79c/bitume-205-final/modeles/peugeot-205-gti",
+  "manifest_sha256": "2eeeb88fb3e8b4db68a9dd6e5026e9206e2444c8f608bcebd3596101d789538e",
+  "source_count": 8,
+  "passed": true,
+  "files": [
+    {
+      "file": "generer.py",
+      "sha256": "4f8cb5c60842408e482092315249c68f953f5b84fae7ed143fdb7d1867478edc",
+      "manifest_sha256": "4f8cb5c60842408e482092315249c68f953f5b84fae7ed143fdb7d1867478edc",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "carrosserie.py",
+      "sha256": "cb98a4155c01f19c036586e607e86bba600594d187d581f0bedd87b5c883889c",
+      "manifest_sha256": "cb98a4155c01f19c036586e607e86bba600594d187d581f0bedd87b5c883889c",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "pavillon.py",
+      "sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "manifest_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "facades.py",
+      "sha256": "34fdf3324595edc862e500ddf3f5504b613e1fe5795c86c36cc010a119e5c7ad",
+      "manifest_sha256": "34fdf3324595edc862e500ddf3f5504b613e1fe5795c86c36cc010a119e5c7ad",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "retroviseurs.py",
+      "sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "manifest_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "interieur.py",
+      "sha256": "9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef",
+      "manifest_sha256": "9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "couleurs.py",
+      "sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "manifest_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "finitions.py",
+      "sha256": "109c09214c919d57d1e25e9809487b428b5fd6224fc7f8674a0a633df3445ed4",
+      "manifest_sha256": "109c09214c919d57d1e25e9809487b428b5fd6224fc7f8674a0a633df3445ed4",
+      "matches": true,
+      "syntax_valid": true
+    }
+  ]
+}

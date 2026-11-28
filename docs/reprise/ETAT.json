@@ -904,19 +904,19 @@
     "reception_cadence_0131": "Assemblage reproductible et empreinte publique vérifiée. Aucune séance de jeu ni mesure de cadence pour cette version."
   },
   "modele_205_gti": {
-    "date": "2026-11-28",
-    "revision": 4,
-    "etat": "modele_autonome_qualifie",
+    "date": "2026-11-29",
+    "revision": 5,
+    "etat": "modele_autonome_r5_qualifie",
     "dossier": "modeles/peugeot-205-gti",
     "notice": "modeles/peugeot-205-gti/README.md",
     "reference": "205 GTI 1.9 1989, conduite à gauche, sellerie Ramier",
-    "triangles": 395292,
+    "triangles": 399707,
     "formes": 77,
-    "glb_octets": 6724392,
-    "ferro_json_octets": 81214952,
-    "ferro_gzip_octets": 11945291,
-    "retouches": "Nez abaissé de 65 mm ; bandeaux et façade arrière de 70 mm ; courbes du toit et des épaules adoucies ; habitacle conservé et plage arrière raccordée au hayon.",
-    "validation": "GLB, concordance FERRO et six variantes de couleur : rapports valides.",
+    "glb_octets": 6838844,
+    "ferro_json_octets": 82118718,
+    "ferro_gzip_octets": 12116709,
+    "retouches": "Aérateur gauche et joue de tableau reconstruits ; quatre aérateurs encastrés, vide-poche ouvert, garniture basse du pare-brise ; moulures interrompues aux portes, serrure de hayon verticale.",
+    "validation": "GLB, FERRO après compression, réexport Blender, six couleurs et huit sources concordants ; 366 paires de dégagements, zéro intersection. 16 rendus des exports et cinq planches vérifiés.",
     "couleurs": 6,
     "formats": [
       "blend",
@@ -929,14 +929,14 @@
     "lod": false,
     "animations_aiguilles": false,
     "integration": "docs/reprise/205-GTI-LOTS-2026-11-28.md",
-    "travail_en_cours": {
-      "revision_cible": 5,
-      "lot": "P4",
-      "prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
-      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json",
-      "etat": "geometrie_r5_recue_exports_captures_en_qualification",
-      "checkpoint_sources": "01358dd83d35c1ca574ee19575fb96c384ab3063",
-      "triangles_candidat": 399707
-    }
+    "captures": 16,
+    "planches": 5,
+    "preuve": "docs/reprise/rapports/205-GTI-R5-2026-11-28/synthese-validation.json",
+    "publication": {
+      "etat": "pret_pour_publication_atomique",
+      "base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
+    },
+    "suite": "Réception utilisateur des captures ; améliorer encore galbes et matières si demandé. Les LOD, collisions, animations et intégration restent les lots distincts de 205-GTI-LOTS."
   }
 }

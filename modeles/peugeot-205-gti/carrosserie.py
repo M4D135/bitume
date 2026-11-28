@@ -169,6 +169,29 @@ def _path(points, subdivisions=7):
     return out
 
 
+# One sampled contour defines both the steel shut-line and the separate trim
+# pieces. Reference 09 (Bny's rear three-quarter) shows the black moulding and
+# red insert interrupted at the same door edges, not a single continuous strip.
+DOOR_PANEL_GAP = .0032
+DOOR_SHUTLINE = tuple(_path([
+    (.729,.895),(.755,.856),(.789,.764),(.811,.655),(.806,.439),
+    (.769,.317),(.715,.279),(.20,.276),(-.366,.276),
+    (-.454,.299),(-.485,.381),(-.492,.620),(-.487,.895),
+],6))
+
+
+def _door_edges_at(z):
+    """Rear/front X intersections with the very same rendered door contour."""
+    hits=[]
+    for a,b in zip(DOOR_SHUTLINE,DOOR_SHUTLINE[1:]):
+        if min(a[1],b[1]) <= z < max(a[1],b[1]):
+            t=(z-a[1])/(b[1]-a[1])
+            hits.append(a[0]+t*(b[0]-a[0]))
+    if len(hits)!=2:
+        raise ValueError('Door moulding height must cross both door edges')
+    return min(hits),max(hits)
+
+
 def _strip(api, name, points, width, mat, body, side, offset=.0017):
     """A nearly flush inset line on the skin, not a projecting round rod."""
     rings = []
@@ -225,13 +248,19 @@ def _rubstrip(api, body, mats, side, label):
     # Profile is intentionally flat across its broad face, with 3 mm edge rolls.
     section=[(.515,.001),(.519,.007),(.525,.012),(.543,.014),
              (.572,.014),(.583,.0135),(.589,.0135),(.603,.011),(.608,.004)]
-    def endpoints(k, z):
+    def endpoints(k, z, part=0):
         dx=.380*math.sqrt(max(0.,1-((z-HUB_Z)/.393)**2))
         # Six millimetres of overlap disappear under each profiled arch edge.
-        return [(-1.610,-1.21-dx+.006),
-                (-1.21+dx-.006,1.21-dx+.006),
-                (1.21+dx-.006,1.610)][k]
-    def point(k, t, z, d):
+        a,b=[(-1.610,-1.21-dx+.006),
+             (-1.21+dx-.006,1.21-dx+.006),
+             (1.21+dx-.006,1.610)][k]
+        if k==1:
+            rear,front=_door_edges_at(z)
+            half_gap=DOOR_PANEL_GAP/2
+            return [(a,rear-half_gap),(rear+half_gap,front-half_gap),
+                    (front+half_gap,b)][part]
+        return a,b
+    def point(k, t, z, d, part=0):
         z-=MOULDING_DROP
         endblend=0.
         if k==0:
@@ -240,25 +269,40 @@ def _rubstrip(api, body, mats, side, label):
         elif k==2:
             endblend=1-_smooth((1-t)/.25)
             z-=.008*endblend
-        a,b=endpoints(k,z)
+        a,b=endpoints(k,z,part)
         x=a+(b-a)*t
         d*=1-.7*endblend
         return (x,side*(width_at(x,z)+d),z)
-    for k in range(3):
+    for k,part in ((0,0),(1,0),(1,1),(1,2),(2,0)):
         rings, red, bottom = [], [], []
-        count=45 if k==1 else 13
+        suffix=label+str(k)
+        if k==1:
+            suffix+='_'+('quarter','door','front_wing')[part]
+            a,b=endpoints(k,.5615-MOULDING_DROP,part)
+            count=max(3,math.ceil((b-a)/.04)+1)
+        else:
+            count=13
         for i in range(count):
             t=i/(count-1)
-            rings.append([point(k,t,z,d) for z,d in section])
-            red.append([point(k,t,z,.0151) for z in (.579,.591)])
-            bottom.append([point(k,t,z,.0144) for z in (.535,.537)])
-        _ribbon(api,'body_rubstrip_'+label+str(k),rings,mats['trim'],body,reverse=side<0)
-        _ribbon(api,'body_red_inlay_'+label+str(k),red,mats['stripe'],body,reverse=side<0)
-        _ribbon(api,'body_rubstrip_lower_ridge_'+label+str(k),bottom,mats['trim_edge'],body,reverse=side<0)
-        # End returns turn back onto the steel and remain hidden under arch edges.
+            rings.append([point(k,t,z,d,part) for z,d in section])
+            red.append([point(k,t,z,.0151,part) for z in (.579,.591)])
+            bottom.append([point(k,t,z,.0144,part) for z in (.535,.537)])
+        _ribbon(api,'body_rubstrip_'+suffix,rings,mats['trim'],body,reverse=side<0)
+        _ribbon(api,'body_red_inlay_'+suffix,red,mats['stripe'],body,reverse=side<0)
+        _ribbon(api,'body_rubstrip_lower_ridge_'+suffix,bottom,mats['trim_edge'],body,reverse=side<0)
+        # Close every end against the steel; arch edges hide the outer cuts.
         for end, ring in enumerate((rings[0],rings[-1])):
-            cap=ring+[point(k,end,z,0) for z in (.608,.515)]
-            api.panel('body_rubstrip_end_'+label+str(k)+str(end),cap,mats['trim'],body,.001,0)
+            if k==1:
+                # The exposed door ends follow its curved shut-line down to
+                # the steel. Quads keep the non-planar cut clean, without a
+                # solidify thickness protruding into the 3.2 mm joint.
+                cap=[[point(k,end,z,0,part),point(k,end,z,d,part)]
+                     for z,d in section]
+                _ribbon(api,'body_rubstrip_end_'+suffix+str(end),cap,
+                        mats['trim'],body,reverse=(side>0)!=bool(end),smooth=False)
+            else:
+                cap=ring+[point(k,end,z,0) for z in (.608,.515)]
+                api.panel('body_rubstrip_end_'+suffix+str(end),cap,mats['trim'],body,.001,0)
 
 
 def _rear_corner(api, body, mats, side, label):
@@ -372,11 +416,8 @@ def build_shell(api, body, mats):
         _rear_corner(api,body,mats,side,label)
 
         # Three-door shell: corrected short door and B-pillar at X≈−.44 m.
-        door=[(.729,.895),(.755,.856),(.789,.764),(.811,.655),(.806,.439),
-              (.769,.317),(.715,.279),(.20,.276),(-.366,.276),
-              (-.454,.299),(-.485,.381),(-.492,.620),(-.487,.895)]
-        seam=_path(door,6)
-        _strip(api,'body_door_shutline_'+label,seam,.0032,mats['gap'],body,side)
+        _strip(api,'body_door_shutline_'+label,DOOR_SHUTLINE,DOOR_PANEL_GAP,
+               mats['gap'],body,side)
         _strip(api,'body_sill_seam_'+label,[(-.85+i*1.70/40,.262) for i in range(41)],
                .0018,mats['gap'],body,side)
         # Door furniture follows the actual convex skin instead of floating flat.

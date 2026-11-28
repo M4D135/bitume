@@ -1,0 +1,1808 @@
+{
+  "valid": true,
+  "file": "peugeot-205-gti.glb",
+  "bytes": 6838844,
+  "units": "metres",
+  "axes": {
+    "forward": "+X",
+    "up": "+Y",
+    "right": "+Z"
+  },
+  "errors": [],
+  "warnings": [],
+  "reference_dimensions_m": {
+    "length": 3.705,
+    "body_width_with_arches": 1.589,
+    "height_without_antenna": 1.355,
+    "wheelbase": 2.42,
+    "tyre_radius": 0.2875
+  },
+  "model_origin_world_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "glb_version": 2,
+  "asset_generator": "Khronos glTF Blender I/O v4.3.47",
+  "scene": 0,
+  "scene_root_count": 1,
+  "nodes": 87,
+  "active_nodes": 87,
+  "meshes": 55,
+  "materials": 53,
+  "images": 0,
+  "buffers_embedded": true,
+  "external_dependencies": [],
+  "triangles_unique_meshes": 277817,
+  "triangles_scene": 399707,
+  "vertices_unique_meshes": 212857,
+  "degenerate_triangles": 0,
+  "minimum_triangle_area_m2": 1.2290217901286342e-10,
+  "aabb_world_m": {
+    "min": [
+      -1.816,
+      -0.0002365,
+      -0.9228705
+    ],
+    "max": [
+      1.888,
+      1.6013168,
+      0.9228705
+    ],
+    "dimensions": [
+      3.704,
+      1.6015533,
+      1.8457409
+    ]
+  },
+  "pivots": {
+    "wheel_FL": {
+      "world_m": [
+        1.21,
+        0.2875,
+        -0.68
+      ],
+      "children": 7,
+      "mesh_nodes_in_subtree": 7,
+      "expected_world_m": [
+        1.21,
+        0.2875,
+        -0.68
+      ],
+      "error_m": 3.9e-08,
+      "under_model_root": true
+    },
+    "wheel_FR": {
+      "world_m": [
+        1.21,
+        0.2875,
+        0.68
+      ],
+      "children": 7,
+      "mesh_nodes_in_subtree": 7,
+      "expected_world_m": [
+        1.21,
+        0.2875,
+        0.68
+      ],
+      "error_m": 3.9e-08,
+      "under_model_root": true
+    },
+    "wheel_RL": {
+      "world_m": [
+        -1.21,
+        0.2875,
+        -0.68
+      ],
+      "children": 7,
+      "mesh_nodes_in_subtree": 7,
+      "expected_world_m": [
+        -1.21,
+        0.2875,
+        -0.68
+      ],
+      "error_m": 3.9e-08,
+      "under_model_root": true
+    },
+    "wheel_RR": {
+      "world_m": [
+        -1.21,
+        0.2875,
+        0.68
+      ],
+      "children": 7,
+      "mesh_nodes_in_subtree": 7,
+      "expected_world_m": [
+        -1.21,
+        0.2875,
+        0.68
+      ],
+      "error_m": 3.9e-08,
+      "under_model_root": true
+    },
+    "steering_wheel": {
+      "world_m": [
+        0.26,
+        0.84,
+        -0.34
+      ],
+      "children": 5,
+      "mesh_nodes_in_subtree": 5,
+      "under_model_root": true
+    }
+  },
+  "mesh_nodes": [
+    {
+      "node": "body__Amber_indicator",
+      "triangles": 1104,
+      "vertices": 644,
+      "aabb_world_m": {
+        "min": [
+          -1.7560256,
+          0.5917298,
+          -0.7743291
+        ],
+        "max": [
+          1.7855681,
+          0.7426953,
+          0.7743291
+        ],
+        "dimensions": [
+          3.5415937,
+          0.1509655,
+          1.5486581
+        ]
+      }
+    },
+    {
+      "node": "body__Anthracite_mouldings",
+      "triangles": 19952,
+      "vertices": 13060,
+      "aabb_world_m": {
+        "min": [
+          -1.8150001,
+          0.181,
+          -0.9228705
+        ],
+        "max": [
+          1.887,
+          1.6013168,
+          0.9228705
+        ],
+        "dimensions": [
+          3.702,
+          1.4203168,
+          1.8457409
+        ]
+      }
+    },
+    {
+      "node": "body__Badge_silver",
+      "triangles": 1102,
+      "vertices": 885,
+      "aabb_world_m": {
+        "min": [
+          -1.7961105,
+          0.6270299,
+          -0.4916688
+        ],
+        "max": [
+          1.8505098,
+          1.006,
+          0.7143284
+        ],
+        "dimensions": [
+          3.6466203,
+          0.3789701,
+          1.2059972
+        ]
+      }
+    },
+    {
+      "node": "body__Bright_metal",
+      "triangles": 1784,
+      "vertices": 929,
+      "aabb_world_m": {
+        "min": [
+          -1.807,
+          0.192,
+          -0.7654097
+        ],
+        "max": [
+          1.8471269,
+          0.769,
+          0.7654097
+        ],
+        "dimensions": [
+          3.6541269,
+          0.5770001,
+          1.5308194
+        ]
+      }
+    },
+    {
+      "node": "body__Carrosserie_peinture",
+      "triangles": 66398,
+      "vertices": 54536,
+      "aabb_world_m": {
+        "min": [
+          -1.7922,
+          0.193,
+          -0.7666679
+        ],
+        "max": [
+          1.84314,
+          1.355,
+          0.7666679
+        ],
+        "dimensions": [
+          3.63534,
+          1.162,
+          1.5333358
+        ]
+      }
+    },
+    {
+      "node": "body__GTI_red_inlay",
+      "triangles": 1638,
+      "vertices": 1172,
+      "aabb_world_m": {
+        "min": [
+          -1.816,
+          0.482,
+          -0.7764571
+        ],
+        "max": [
+          1.888,
+          1.0831109,
+          0.7764571
+        ],
+        "dimensions": [
+          3.704,
+          0.6011109,
+          1.5529143
+        ]
+      }
+    },
+    {
+      "node": "body__Headlamp_glass",
+      "triangles": 240,
+      "vertices": 162,
+      "aabb_world_m": {
+        "min": [
+          -1.7727376,
+          0.646,
+          -0.6420001
+        ],
+        "max": [
+          -1.7559496,
+          0.681,
+          0.6420001
+        ],
+        "dimensions": [
+          0.016788,
+          0.035,
+          1.2840002
+        ]
+      }
+    },
+    {
+      "node": "body__Headlamp_moulded_prismatic_glass",
+      "triangles": 10752,
+      "vertices": 9090,
+      "aabb_world_m": {
+        "min": [
+          1.7870717,
+          0.5865634,
+          -0.6793972
+        ],
+        "max": [
+          1.8362541,
+          0.7264173,
+          0.6793972
+        ],
+        "dimensions": [
+          0.0491824,
+          0.1398539,
+          1.3587945
+        ]
+      }
+    },
+    {
+      "node": "body__Lamp_reflector",
+      "triangles": 2696,
+      "vertices": 1578,
+      "aabb_world_m": {
+        "min": [
+          -1.7743598,
+          0.2880291,
+          -0.734018
+        ],
+        "max": [
+          1.8305632,
+          0.72576,
+          0.734018
+        ],
+        "dimensions": [
+          3.604923,
+          0.437731,
+          1.4680361
+        ]
+      }
+    },
+    {
+      "node": "body__Mirror_silver",
+      "triangles": 192,
+      "vertices": 130,
+      "aabb_world_m": {
+        "min": [
+          0.4117371,
+          0.9133411,
+          -0.9009603
+        ],
+        "max": [
+          0.4304644,
+          0.9726589,
+          0.9009603
+        ],
+        "dimensions": [
+          0.0187273,
+          0.0593178,
+          1.8019207
+        ]
+      }
+    },
+    {
+      "node": "body__Moulding_ridges",
+      "triangles": 3605,
+      "vertices": 3411,
+      "aabb_world_m": {
+        "min": [
+          -1.79925,
+          0.453,
+          -0.7711731
+        ],
+        "max": [
+          1.61,
+          1.302,
+          0.7711731
+        ],
+        "dimensions": [
+          3.40925,
+          0.849,
+          1.5423462
+        ]
+      }
+    },
+    {
+      "node": "body__Plate_characters",
+      "triangles": 652,
+      "vertices": 820,
+      "aabb_world_m": {
+        "min": [
+          -1.7699542,
+          0.3194404,
+          -0.1742146
+        ],
+        "max": [
+          1.8486836,
+          0.4205107,
+          0.1732017
+        ],
+        "dimensions": [
+          3.6186378,
+          0.1010703,
+          0.3474164
+        ]
+      }
+    },
+    {
+      "node": "body__Recesses",
+      "triangles": 5668,
+      "vertices": 3294,
+      "aabb_world_m": {
+        "min": [
+          -1.8084999,
+          0.199,
+          -0.7662643
+        ],
+        "max": [
+          1.8797878,
+          1.2978284,
+          0.7662643
+        ],
+        "dimensions": [
+          3.6882877,
+          1.0988284,
+          1.5325285
+        ]
+      }
+    },
+    {
+      "node": "body__Red_lens_prisms",
+      "triangles": 1088,
+      "vertices": 640,
+      "aabb_world_m": {
+        "min": [
+          -1.7772884,
+          0.310023,
+          -0.7254853
+        ],
+        "max": [
+          -1.7369754,
+          0.6399924,
+          0.7254853
+        ],
+        "dimensions": [
+          0.040313,
+          0.3299695,
+          1.4509705
+        ]
+      }
+    },
+    {
+      "node": "body__Red_tail_lens",
+      "triangles": 792,
+      "vertices": 534,
+      "aabb_world_m": {
+        "min": [
+          -1.7769067,
+          0.305904,
+          -0.731
+        ],
+        "max": [
+          -1.7323574,
+          0.724,
+          0.731
+        ],
+        "dimensions": [
+          0.0445493,
+          0.418096,
+          1.462
+        ]
+      }
+    },
+    {
+      "node": "body__Steel",
+      "triangles": 3024,
+      "vertices": 1710,
+      "aabb_world_m": {
+        "min": [
+          -1.7907512,
+          0.162,
+          -0.733
+        ],
+        "max": [
+          1.8140657,
+          1.2177,
+          0.733
+        ],
+        "dimensions": [
+          3.6048169,
+          1.0557,
+          1.466
+        ]
+      }
+    },
+    {
+      "node": "body__Tire_and_seal_rubber",
+      "triangles": 14084,
+      "vertices": 8625,
+      "aabb_world_m": {
+        "min": [
+          -1.7974825,
+          0.238,
+          -0.9026971
+        ],
+        "max": [
+          1.8366027,
+          1.3264829,
+          0.9026971
+        ],
+        "dimensions": [
+          3.6340852,
+          1.0884829,
+          1.8053942
+        ]
+      }
+    },
+    {
+      "node": "body__Underseal",
+      "triangles": 376,
+      "vertices": 192,
+      "aabb_world_m": {
+        "min": [
+          -1.525,
+          0.1725,
+          -0.635
+        ],
+        "max": [
+          1.465,
+          0.2775,
+          0.635
+        ],
+        "dimensions": [
+          2.99,
+          0.105,
+          1.27
+        ]
+      }
+    },
+    {
+      "node": "body__Yellow_driving_lights",
+      "triangles": 264,
+      "vertices": 178,
+      "aabb_world_m": {
+        "min": [
+          1.7898855,
+          0.2873138,
+          -0.6206267
+        ],
+        "max": [
+          1.8158762,
+          0.3826862,
+          0.6206267
+        ],
+        "dimensions": [
+          0.0259907,
+          0.0953724,
+          1.2412534
+        ]
+      }
+    },
+    {
+      "node": "body__Yellow_lens_fluting",
+      "triangles": 2888,
+      "vertices": 1592,
+      "aabb_world_m": {
+        "min": [
+          -1.7560402,
+          0.2916888,
+          -0.7391695
+        ],
+        "max": [
+          1.8183295,
+          0.7186725,
+          0.7391695
+        ],
+        "dimensions": [
+          3.5743697,
+          0.4269837,
+          1.4783391
+        ]
+      }
+    },
+    {
+      "node": "front_numberplate",
+      "triangles": 144,
+      "vertices": 97,
+      "aabb_world_m": {
+        "min": [
+          1.838318,
+          0.351,
+          -0.23
+        ],
+        "max": [
+          1.8487053,
+          0.441,
+          0.23
+        ],
+        "dimensions": [
+          0.0103873,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    {
+      "node": "rear_numberplate",
+      "triangles": 144,
+      "vertices": 97,
+      "aabb_world_m": {
+        "min": [
+          -1.7752879,
+          0.29,
+          -0.234
+        ],
+        "max": [
+          -1.7444699,
+          0.388,
+          0.234
+        ],
+        "dimensions": [
+          0.030818,
+          0.098,
+          0.468
+        ]
+      }
+    },
+    {
+      "node": "glazing__Heated_window_filament",
+      "triangles": 2196,
+      "vertices": 1116,
+      "aabb_world_m": {
+        "min": [
+          -1.6463748,
+          0.8749666,
+          -0.6103567
+        ],
+        "max": [
+          -1.2486172,
+          1.253369,
+          0.6103567
+        ],
+        "dimensions": [
+          0.3977576,
+          0.3784024,
+          1.2207135
+        ]
+      }
+    },
+    {
+      "node": "glazing__Slight_green_glazing",
+      "triangles": 16828,
+      "vertices": 21098,
+      "aabb_world_m": {
+        "min": [
+          -1.699677,
+          0.8248451,
+          -0.7151641
+        ],
+        "max": [
+          0.7539833,
+          1.3202187,
+          0.7151641
+        ],
+        "dimensions": [
+          2.4536602,
+          0.4953736,
+          1.4303282
+        ]
+      }
+    },
+    {
+      "node": "cabin_anthracite_plastic",
+      "triangles": 10464,
+      "vertices": 5482,
+      "aabb_world_m": {
+        "min": [
+          -1.38,
+          0.375,
+          -0.7137651
+        ],
+        "max": [
+          0.7767413,
+          1.3267539,
+          0.7137651
+        ],
+        "dimensions": [
+          2.1567413,
+          0.9517539,
+          1.4275302
+        ]
+      }
+    },
+    {
+      "node": "cabin_black_bolsters",
+      "triangles": 6080,
+      "vertices": 3088,
+      "aabb_world_m": {
+        "min": [
+          -1.388548,
+          0.3745,
+          -0.586
+        ],
+        "max": [
+          0.338,
+          1.198782,
+          0.586
+        ],
+        "dimensions": [
+          1.726548,
+          0.824282,
+          1.1720001
+        ]
+      }
+    },
+    {
+      "node": "cabin_blue_symbols",
+      "triangles": 94,
+      "vertices": 114,
+      "aabb_world_m": {
+        "min": [
+          0.338,
+          0.7434254,
+          -0.3144518
+        ],
+        "max": [
+          0.4150648,
+          0.8641359,
+          0.0791119
+        ],
+        "dimensions": [
+          0.0770648,
+          0.1207105,
+          0.3935637
+        ]
+      }
+    },
+    {
+      "node": "cabin_brushed_metal",
+      "triangles": 672,
+      "vertices": 369,
+      "aabb_world_m": {
+        "min": [
+          -0.6058902,
+          0.4077155,
+          -0.446
+        ],
+        "max": [
+          0.5555481,
+          1.131235,
+          0.429
+        ],
+        "dimensions": [
+          1.1614382,
+          0.7235195,
+          0.875
+        ]
+      }
+    },
+    {
+      "node": "cabin_clock_lcd",
+      "triangles": 216,
+      "vertices": 112,
+      "aabb_world_m": {
+        "min": [
+          0.1515,
+          0.5005,
+          -0.0255
+        ],
+        "max": [
+          0.328,
+          0.6585,
+          0.0635
+        ],
+        "dimensions": [
+          0.1765,
+          0.158,
+          0.089
+        ]
+      }
+    },
+    {
+      "node": "cabin_green_symbols",
+      "triangles": 74,
+      "vertices": 78,
+      "aabb_world_m": {
+        "min": [
+          0.4174581,
+          0.8782132,
+          -0.33496
+        ],
+        "max": [
+          0.438086,
+          0.9947001,
+          -0.28904
+        ],
+        "dimensions": [
+          0.0206279,
+          0.116487,
+          0.04592
+        ]
+      }
+    },
+    {
+      "node": "cabin_headliner",
+      "triangles": 1044,
+      "vertices": 723,
+      "aabb_world_m": {
+        "min": [
+          -1.115,
+          1.276,
+          -0.612
+        ],
+        "max": [
+          0.2025,
+          1.331,
+          0.612
+        ],
+        "dimensions": [
+          1.3175,
+          0.0549999,
+          1.224
+        ]
+      }
+    },
+    {
+      "node": "cabin_instrument_black",
+      "triangles": 2490,
+      "vertices": 1648,
+      "aabb_world_m": {
+        "min": [
+          -0.333,
+          0.415,
+          -0.6385
+        ],
+        "max": [
+          0.7033277,
+          1.0090499,
+          0.6385
+        ],
+        "dimensions": [
+          1.0363277,
+          0.5940499,
+          1.277
+        ]
+      }
+    },
+    {
+      "node": "cabin_instrument_needles",
+      "triangles": 6,
+      "vertices": 18,
+      "aabb_world_m": {
+        "min": [
+          0.4172886,
+          0.8837141,
+          -0.4957269
+        ],
+        "max": [
+          0.4356832,
+          0.9859065,
+          -0.1447325
+        ],
+        "dimensions": [
+          0.0183946,
+          0.1021924,
+          0.3509944
+        ]
+      }
+    },
+    {
+      "node": "cabin_instrument_print",
+      "triangles": 9077,
+      "vertices": 14773,
+      "aabb_world_m": {
+        "min": [
+          -0.29817,
+          0.504837,
+          -0.583
+        ],
+        "max": [
+          0.4387584,
+          1.308,
+          0.583
+        ],
+        "dimensions": [
+          0.7369284,
+          0.8031629,
+          1.166
+        ]
+      }
+    },
+    {
+      "node": "cabin_Mirror_silver",
+      "triangles": 108,
+      "vertices": 56,
+      "aabb_world_m": {
+        "min": [
+          0.2208514,
+          1.14358,
+          -0.1035
+        ],
+        "max": [
+          0.2291486,
+          1.19642,
+          0.1035
+        ],
+        "dimensions": [
+          0.0082972,
+          0.05284,
+          0.207
+        ]
+      }
+    },
+    {
+      "node": "cabin_moulded_rubber",
+      "triangles": 1176,
+      "vertices": 1130,
+      "aabb_world_m": {
+        "min": [
+          -0.486,
+          0.3505,
+          -0.632
+        ],
+        "max": [
+          0.4817737,
+          1.205,
+          0.632
+        ],
+        "dimensions": [
+          0.9677737,
+          0.8545001,
+          1.2640001
+        ]
+      }
+    },
+    {
+      "node": "cabin_ramier_dark",
+      "triangles": 3448,
+      "vertices": 1992,
+      "aabb_world_m": {
+        "min": [
+          -1.2486,
+          0.515,
+          -0.645
+        ],
+        "max": [
+          0.33,
+          0.992,
+          0.645
+        ],
+        "dimensions": [
+          1.5786,
+          0.477,
+          1.29
+        ]
+      }
+    },
+    {
+      "node": "cabin_ramier_dark_thread",
+      "triangles": 8352,
+      "vertices": 9048,
+      "aabb_world_m": {
+        "min": [
+          -1.24825,
+          0.5154325,
+          -0.49925
+        ],
+        "max": [
+          0.02,
+          0.992,
+          0.33825
+        ],
+        "dimensions": [
+          1.26825,
+          0.4765674,
+          0.8375
+        ]
+      }
+    },
+    {
+      "node": "cabin_ramier_grey",
+      "triangles": 3288,
+      "vertices": 1912,
+      "aabb_world_m": {
+        "min": [
+          -1.2486,
+          0.515,
+          -0.634
+        ],
+        "max": [
+          0.312,
+          0.992,
+          0.634
+        ],
+        "dimensions": [
+          1.5606,
+          0.477,
+          1.268
+        ]
+      }
+    },
+    {
+      "node": "cabin_ramier_grey_thread",
+      "triangles": 8352,
+      "vertices": 9048,
+      "aabb_world_m": {
+        "min": [
+          -1.24825,
+          0.5154325,
+          -0.33825
+        ],
+        "max": [
+          0.02,
+          0.992,
+          0.49925
+        ],
+        "dimensions": [
+          1.26825,
+          0.4765674,
+          0.8375
+        ]
+      }
+    },
+    {
+      "node": "cabin_red_carpet",
+      "triangles": 564,
+      "vertices": 288,
+      "aabb_world_m": {
+        "min": [
+          -1.505,
+          0.3025,
+          -0.635
+        ],
+        "max": [
+          0.745,
+          0.576,
+          0.635
+        ],
+        "dimensions": [
+          2.25,
+          0.2735,
+          1.27
+        ]
+      }
+    },
+    {
+      "node": "cabin_red_stitching",
+      "triangles": 6245,
+      "vertices": 4298,
+      "aabb_world_m": {
+        "min": [
+          -1.2491798,
+          0.5224472,
+          -0.6294
+        ],
+        "max": [
+          0.433505,
+          1.0055015,
+          0.6294
+        ],
+        "dimensions": [
+          1.6826849,
+          0.4830543,
+          1.2588
+        ]
+      }
+    },
+    {
+      "node": "cabin_satin_switches",
+      "triangles": 11238,
+      "vertices": 8321,
+      "aabb_world_m": {
+        "min": [
+          -1.67,
+          0.3415,
+          -0.663
+        ],
+        "max": [
+          0.7007082,
+          1.3019999,
+          0.663
+        ],
+        "dimensions": [
+          2.3707082,
+          0.9604999,
+          1.3260001
+        ]
+      }
+    },
+    {
+      "node": "cabin_steering_anthracite_plastic",
+      "triangles": 564,
+      "vertices": 288,
+      "aabb_world_m": {
+        "min": [
+          0.2161557,
+          0.6920148,
+          -0.483833
+        ],
+        "max": [
+          0.2795088,
+          0.8538438,
+          -0.196167
+        ],
+        "dimensions": [
+          0.0633532,
+          0.161829,
+          0.287666
+        ]
+      }
+    },
+    {
+      "node": "cabin_steering_black_bolsters",
+      "triangles": 2620,
+      "vertices": 1312,
+      "aabb_world_m": {
+        "min": [
+          0.202762,
+          0.6762961,
+          -0.5100666
+        ],
+        "max": [
+          0.317238,
+          1.0037039,
+          -0.17
+        ],
+        "dimensions": [
+          0.114476,
+          0.3274078,
+          0.3400666
+        ]
+      }
+    },
+    {
+      "node": "cabin_steering_ramier_dark_thread",
+      "triangles": 1200,
+      "vertices": 800,
+      "aabb_world_m": {
+        "min": [
+          0.2127393,
+          0.7054493,
+          -0.4822456
+        ],
+        "max": [
+          0.2899274,
+          0.979404,
+          -0.1977544
+        ],
+        "dimensions": [
+          0.0771881,
+          0.2739547,
+          0.2844912
+        ]
+      }
+    },
+    {
+      "node": "cabin_steering_red_stitching",
+      "triangles": 288,
+      "vertices": 150,
+      "aabb_world_m": {
+        "min": [
+          0.224444,
+          0.8461244,
+          -0.3735768
+        ],
+        "max": [
+          0.2306907,
+          0.8655378,
+          -0.3124324
+        ],
+        "dimensions": [
+          0.0062467,
+          0.0194133,
+          0.0611444
+        ]
+      }
+    },
+    {
+      "node": "cabin_steering_satin_switches",
+      "triangles": 1916,
+      "vertices": 1000,
+      "aabb_world_m": {
+        "min": [
+          0.2140048,
+          0.7071495,
+          -0.4802
+        ],
+        "max": [
+          0.2905878,
+          0.9771646,
+          -0.1998
+        ],
+        "dimensions": [
+          0.076583,
+          0.2700151,
+          0.2804
+        ]
+      }
+    },
+    {
+      "node": "FL_brake_disc",
+      "triangles": 764,
+      "vertices": 384,
+      "aabb_world_m": {
+        "min": [
+          1.089,
+          0.1665,
+          -0.728
+        ],
+        "max": [
+          1.331,
+          0.4085,
+          -0.716
+        ],
+        "dimensions": [
+          0.242,
+          0.242,
+          0.012
+        ]
+      }
+    },
+    {
+      "node": "FL_tire",
+      "triangles": 7168,
+      "vertices": 3584,
+      "aabb_world_m": {
+        "min": [
+          0.9225,
+          0.0,
+          -0.7745
+        ],
+        "max": [
+          1.4975,
+          0.575,
+          -0.5855
+        ],
+        "dimensions": [
+          0.575,
+          0.575,
+          0.189
+        ]
+      }
+    },
+    {
+      "node": "wheel_FL__Raised_tire_lettering",
+      "triangles": 3078,
+      "vertices": 2251,
+      "aabb_world_m": {
+        "min": [
+          0.9445501,
+          0.02205,
+          -0.77535
+        ],
+        "max": [
+          1.47545,
+          0.55295,
+          -0.76705
+        ],
+        "dimensions": [
+          0.5308999,
+          0.5308999,
+          0.0083
+        ]
+      }
+    },
+    {
+      "node": "wheel_FL__Recesses",
+      "triangles": 2268,
+      "vertices": 1148,
+      "aabb_world_m": {
+        "min": [
+          1.1636731,
+          0.2411731,
+          -0.7955
+        ],
+        "max": [
+          1.3368043,
+          0.4043914,
+          -0.7805
+        ],
+        "dimensions": [
+          0.1731312,
+          0.1632183,
+          0.015
+        ]
+      }
+    },
+    {
+      "node": "wheel_FL__Speedline_satin_alloy",
+      "triangles": 23324,
+      "vertices": 11648,
+      "aabb_world_m": {
+        "min": [
+          1.017,
+          0.0945,
+          -0.79
+        ],
+        "max": [
+          1.403,
+          0.4805,
+          -0.599
+        ],
+        "dimensions": [
+          0.386,
+          0.386,
+          0.191
+        ]
+      }
+    },
+    {
+      "node": "wheel_FL__Steel",
+      "triangles": 1564,
+      "vertices": 796,
+      "aabb_world_m": {
+        "min": [
+          1.166,
+          0.2435,
+          -0.794
+        ],
+        "max": [
+          1.254,
+          0.3315,
+          -0.721
+        ],
+        "dimensions": [
+          0.088,
+          0.088,
+          0.073
+        ]
+      }
+    },
+    {
+      "node": "wheel_FL__Tread_grooves",
+      "triangles": 2464,
+      "vertices": 1408,
+      "aabb_world_m": {
+        "min": [
+          0.9222636,
+          -0.0002365,
+          -0.7492473
+        ],
+        "max": [
+          1.4977365,
+          0.5752364,
+          -0.6107527
+        ],
+        "dimensions": [
+          0.5754728,
+          0.5754729,
+          0.1384945
+        ]
+      }
+    },
+    {
+      "node": "FR_brake_disc",
+      "triangles": 764,
+      "vertices": 384,
+      "aabb_world_m": {
+        "min": [
+          1.089,
+          0.1665,
+          0.716
+        ],
+        "max": [
+          1.331,
+          0.4085,
+          0.728
+        ],
+        "dimensions": [
+          0.242,
+          0.242,
+          0.012
+        ]
+      }
+    },
+    {
+      "node": "FR_tire",
+      "triangles": 7168,
+      "vertices": 3584,
+      "aabb_world_m": {
+        "min": [
+          0.9225,
+          0.0,
+          0.5855
+        ],
+        "max": [
+          1.4975,
+          0.575,
+          0.7745
+        ],
+        "dimensions": [
+          0.575,
+          0.575,
+          0.1890001
+        ]
+      }
+    },
+    {
+      "node": "wheel_FR__Raised_tire_lettering",
+      "triangles": 3078,
+      "vertices": 2251,
+      "aabb_world_m": {
+        "min": [
+          0.9445501,
+          0.02205,
+          0.76705
+        ],
+        "max": [
+          1.47545,
+          0.55295,
+          0.77535
+        ],
+        "dimensions": [
+          0.5308999,
+          0.5308999,
+          0.0083
+        ]
+      }
+    },
+    {
+      "node": "wheel_FR__Recesses",
+      "triangles": 2268,
+      "vertices": 1148,
+      "aabb_world_m": {
+        "min": [
+          1.0831958,
+          0.2411731,
+          0.7805
+        ],
+        "max": [
+          1.256327,
+          0.4043914,
+          0.7955
+        ],
+        "dimensions": [
+          0.1731312,
+          0.1632183,
+          0.015
+        ]
+      }
+    },
+    {
+      "node": "wheel_FR__Speedline_satin_alloy",
+      "triangles": 23324,
+      "vertices": 11648,
+      "aabb_world_m": {
+        "min": [
+          1.017,
+          0.0945,
+          0.599
+        ],
+        "max": [
+          1.403,
+          0.4805,
+          0.79
+        ],
+        "dimensions": [
+          0.386,
+          0.386,
+          0.191
+        ]
+      }
+    },
+    {
+      "node": "wheel_FR__Steel",
+      "triangles": 1564,
+      "vertices": 796,
+      "aabb_world_m": {
+        "min": [
+          1.166,
+          0.2435,
+          0.721
+        ],
+        "max": [
+          1.254,
+          0.3315,
+          0.794
+        ],
+        "dimensions": [
+          0.088,
+          0.088,
+          0.073
+        ]
+      }
+    },
+    {
+      "node": "wheel_FR__Tread_grooves",
+      "triangles": 2464,
+      "vertices": 1408,
+      "aabb_world_m": {
+        "min": [
+          0.9222636,
+          -0.0002365,
+          0.6107527
+        ],
+        "max": [
+          1.4977365,
+          0.5752364,
+          0.7492473
+        ],
+        "dimensions": [
+          0.5754728,
+          0.5754729,
+          0.1384946
+        ]
+      }
+    },
+    {
+      "node": "RL_brake_disc",
+      "triangles": 764,
+      "vertices": 384,
+      "aabb_world_m": {
+        "min": [
+          -1.331,
+          0.1665,
+          -0.728
+        ],
+        "max": [
+          -1.089,
+          0.4085,
+          -0.716
+        ],
+        "dimensions": [
+          0.242,
+          0.242,
+          0.012
+        ]
+      }
+    },
+    {
+      "node": "RL_tire",
+      "triangles": 7168,
+      "vertices": 3584,
+      "aabb_world_m": {
+        "min": [
+          -1.4975,
+          0.0,
+          -0.7745
+        ],
+        "max": [
+          -0.9225,
+          0.575,
+          -0.5855
+        ],
+        "dimensions": [
+          0.575,
+          0.575,
+          0.189
+        ]
+      }
+    },
+    {
+      "node": "wheel_RL__Raised_tire_lettering",
+      "triangles": 3078,
+      "vertices": 2251,
+      "aabb_world_m": {
+        "min": [
+          -1.47545,
+          0.02205,
+          -0.77535
+        ],
+        "max": [
+          -0.9445501,
+          0.55295,
+          -0.76705
+        ],
+        "dimensions": [
+          0.5308999,
+          0.5308999,
+          0.0083
+        ]
+      }
+    },
+    {
+      "node": "wheel_RL__Recesses",
+      "triangles": 2268,
+      "vertices": 1148,
+      "aabb_world_m": {
+        "min": [
+          -1.256327,
+          0.2411731,
+          -0.7955
+        ],
+        "max": [
+          -1.0831958,
+          0.4043914,
+          -0.7805
+        ],
+        "dimensions": [
+          0.1731312,
+          0.1632183,
+          0.015
+        ]
+      }
+    },
+    {
+      "node": "wheel_RL__Speedline_satin_alloy",
+      "triangles": 23324,
+      "vertices": 11648,
+      "aabb_world_m": {
+        "min": [
+          -1.403,
+          0.0945,
+          -0.79
+        ],
+        "max": [
+          -1.017,
+          0.4805,
+          -0.599
+        ],
+        "dimensions": [
+          0.386,
+          0.386,
+          0.191
+        ]
+      }
+    },
+    {
+      "node": "wheel_RL__Steel",
+      "triangles": 1564,
+      "vertices": 796,
+      "aabb_world_m": {
+        "min": [
+          -1.254,
+          0.2435,
+          -0.794
+        ],
+        "max": [
+          -1.166,
+          0.3315,
+          -0.721
+        ],
+        "dimensions": [
+          0.088,
+          0.088,
+          0.073
+        ]
+      }
+    },
+    {
+      "node": "wheel_RL__Tread_grooves",
+      "triangles": 2464,
+      "vertices": 1408,
+      "aabb_world_m": {
+        "min": [
+          -1.4977365,
+          -0.0002365,
+          -0.7492473
+        ],
+        "max": [
+          -0.9222636,
+          0.5752364,
+          -0.6107527
+        ],
+        "dimensions": [
+          0.5754728,
+          0.5754729,
+          0.1384945
+        ]
+      }
+    },
+    {
+      "node": "RR_brake_disc",
+      "triangles": 764,
+      "vertices": 384,
+      "aabb_world_m": {
+        "min": [
+          -1.331,
+          0.1665,
+          0.716
+        ],
+        "max": [
+          -1.089,
+          0.4085,
+          0.728
+        ],
+        "dimensions": [
+          0.242,
+          0.242,
+          0.012
+        ]
+      }
+    },
+    {
+      "node": "RR_tire",
+      "triangles": 7168,
+      "vertices": 3584,
+      "aabb_world_m": {
+        "min": [
+          -1.4975,
+          0.0,
+          0.5855
+        ],
+        "max": [
+          -0.9225,
+          0.575,
+          0.7745
+        ],
+        "dimensions": [
+          0.575,
+          0.575,
+          0.1890001
+        ]
+      }
+    },
+    {
+      "node": "wheel_RR__Raised_tire_lettering",
+      "triangles": 3078,
+      "vertices": 2251,
+      "aabb_world_m": {
+        "min": [
+          -1.47545,
+          0.02205,
+          0.76705
+        ],
+        "max": [
+          -0.9445501,
+          0.55295,
+          0.77535
+        ],
+        "dimensions": [
+          0.5308999,
+          0.5308999,
+          0.0083
+        ]
+      }
+    },
+    {
+      "node": "wheel_RR__Recesses",
+      "triangles": 2268,
+      "vertices": 1148,
+      "aabb_world_m": {
+        "min": [
+          -1.3368043,
+          0.2411731,
+          0.7805
+        ],
+        "max": [
+          -1.1636731,
+          0.4043914,
+          0.7955
+        ],
+        "dimensions": [
+          0.1731312,
+          0.1632183,
+          0.015
+        ]
+      }
+    },
+    {
+      "node": "wheel_RR__Speedline_satin_alloy",
+      "triangles": 23324,
+      "vertices": 11648,
+      "aabb_world_m": {
+        "min": [
+          -1.403,
+          0.0945,
+          0.599
+        ],
+        "max": [
+          -1.017,
+          0.4805,
+          0.79
+        ],
+        "dimensions": [
+          0.386,
+          0.386,
+          0.191
+        ]
+      }
+    },
+    {
+      "node": "wheel_RR__Steel",
+      "triangles": 1564,
+      "vertices": 796,
+      "aabb_world_m": {
+        "min": [
+          -1.254,
+          0.2435,
+          0.721
+        ],
+        "max": [
+          -1.166,
+          0.3315,
+          0.794
+        ],
+        "dimensions": [
+          0.088,
+          0.088,
+          0.073
+        ]
+      }
+    },
+    {
+      "node": "wheel_RR__Tread_grooves",
+      "triangles": 2464,
+      "vertices": 1408,
+      "aabb_world_m": {
+        "min": [
+          -1.4977365,
+          -0.0002365,
+          0.6107527
+        ],
+        "max": [
+          -0.9222636,
+          0.5752364,
+          0.7492473
+        ],
+        "dimensions": [
+          0.5754728,
+          0.5754729,
+          0.1384946
+        ]
+      }
+    }
+  ]
+}

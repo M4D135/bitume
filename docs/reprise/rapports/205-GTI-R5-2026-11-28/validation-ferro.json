@@ -1,0 +1,179 @@
+{
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "ferro_triangles": 399707,
+  "glb_triangles": 399707,
+  "groups": 11,
+  "shapes": 77,
+  "ferro_aabb_world_m": {
+    "min": [
+      -1.815999985,
+      -0.00023645150000001225,
+      -0.922870457
+    ],
+    "max": [
+      1.888000011,
+      1.6013168095,
+      0.922870457
+    ],
+    "dimensions": [
+      3.703999996,
+      1.601553261,
+      1.845740914
+    ]
+  },
+  "glb_aabb_world_m": {
+    "min": [
+      -1.815999984741211,
+      -0.0002364516258239746,
+      -0.9228704571723938
+    ],
+    "max": [
+      1.8880000114440918,
+      1.6013168096542358,
+      0.9228704571723938
+    ],
+    "dimensions": [
+      3.7039999961853027,
+      1.6015532612800598,
+      1.8457409143447876
+    ]
+  },
+  "max_aabb_difference_m": 4.440918743853217e-10,
+  "max_shape_aabb_difference_m": 8.835401998918968e-08,
+  "max_group_matrix_difference": 9.219415275651954e-08,
+  "max_matrix_pivot_difference_m": 3.9102429610492455e-08,
+  "max_normal_length_error": 1.6707274386185134e-07,
+  "max_normalized_coordinate": 0.5,
+  "minimum_triangle_area_m2": 1.2301873593747055e-10,
+  "degenerate_triangles": 0,
+  "triangles_by_group": {
+    "body": 138587,
+    "glazing": 19024,
+    "interior": 72988,
+    "steering_wheel": 6588,
+    "wheel_FL": 40630,
+    "wheel_FR": 40630,
+    "wheel_RL": 40630,
+    "wheel_RR": 40630
+  },
+  "shape_aabb_differences_m": {
+    "body__Amber_indicator_0": 4.046021295778246e-10,
+    "body__Anthracite_mouldings_0": 2.859497083562701e-10,
+    "body__Badge_silver_0": 2.8909329818915808e-08,
+    "body__Bright_metal_0": 2.954792788223415e-08,
+    "body__Carrosserie_peinture_0": 5.734861474593345e-10,
+    "body__GTI_red_inlay_0": 4.440918743853217e-10,
+    "body__Headlamp_glass_0": 4.321900615167351e-10,
+    "body__Headlamp_moulded_prismatic_glass_0": 4.146729626341994e-10,
+    "body__Headlamp_moulded_prismatic_glass_1": 5.575796935275434e-09,
+    "body__Lamp_reflector_0": 4.008178233760873e-10,
+    "body__Mirror_silver_0": 5.599975483328024e-10,
+    "body__Moulding_ridges_0": 5.599060659555732e-10,
+    "body__Plate_characters_0": 5.816747447595638e-08,
+    "body__Recesses_0": 4.536743203331639e-10,
+    "body__Red_lens_prisms_0": 3.8964853565914837e-10,
+    "body__Red_tail_lens_0": 2.835387480359941e-10,
+    "body__Steel_0": 2.9724685823850905e-08,
+    "body__Tire_and_seal_rubber_0": 5.39550848444037e-10,
+    "body__Underseal_0": 1.0599592203952568e-08,
+    "body__Yellow_driving_lights_0": 6.29257201900657e-10,
+    "body__Yellow_lens_fluting_0": 1.4190676411729441e-10,
+    "front_numberplate_0": 2.587891012595378e-10,
+    "rear_numberplate_0": 4.5767212242253663e-10,
+    "glazing__Heated_window_filament_0": 6.010741904205474e-10,
+    "glazing__Slight_green_glazing_0": 4.909668227526254e-10,
+    "cabin_anthracite_plastic_0": 7.316283134883861e-10,
+    "cabin_black_bolsters_0": 5.231628463775451e-10,
+    "cabin_blue_symbols_0": 8.835401998918968e-08,
+    "cabin_brushed_metal_0": 6.387329554158327e-10,
+    "cabin_clock_lcd_0": 6.349792913695751e-10,
+    "cabin_green_symbols_0": 3.4361835432594745e-08,
+    "cabin_headliner_0": 5.639038125337947e-10,
+    "cabin_instrument_black_0": 6.031188881649996e-10,
+    "cabin_instrument_needles_0": 2.713055524683483e-08,
+    "cabin_instrument_print_0": 1.51096267719808e-08,
+    "cabin_Mirror_silver_0": 6.527175744341918e-10,
+    "cabin_moulded_rubber_0": 5.694885674145667e-10,
+    "cabin_ramier_dark_0": 6.035156818740006e-10,
+    "cabin_ramier_dark_thread_0": 2.875366611476693e-10,
+    "cabin_ramier_grey_0": 3.964844008663704e-10,
+    "cabin_ramier_grey_thread_0": 2.875366611476693e-10,
+    "cabin_red_carpet_0": 5.367432054370624e-10,
+    "cabin_red_stitching_0": 5.682984083321685e-10,
+    "cabin_satin_switches_0": 5.666961344630295e-10,
+    "cabin_steering_anthracite_plastic_0": 2.5930427333120676e-08,
+    "cabin_steering_black_bolsters_0": 3.1384866677752754e-08,
+    "cabin_steering_ramier_dark_thread_0": 2.8859603817821267e-08,
+    "cabin_steering_red_stitching_0": 1.599950472108702e-08,
+    "cabin_steering_satin_switches_0": 2.839828705525349e-08,
+    "FL_brake_disc_0": 8.134052320585283e-10,
+    "FL_tire_0": 3.579292418010027e-10,
+    "wheel_FL__Raised_tire_lettering_0": 5.334244157495505e-10,
+    "wheel_FL__Recesses_0": 7.403934354499597e-09,
+    "wheel_FL__Speedline_satin_alloy_0": 4.4348902328295026e-10,
+    "wheel_FL__Steel_0": 1.5982714041129498e-09,
+    "wheel_FL__Tread_grooves_0": 3.42292860722182e-10,
+    "FR_brake_disc_0": 8.507353710385246e-10,
+    "FR_tire_0": 7.600402085472524e-09,
+    "wheel_FR__Raised_tire_lettering_0": 1.3104542784247997e-08,
+    "wheel_FR__Recesses_0": 6.5050147490808286e-09,
+    "wheel_FR__Speedline_satin_alloy_0": 2.9093900622001456e-09,
+    "wheel_FR__Steel_0": 2.09816841678645e-09,
+    "wheel_FR__Tread_grooves_0": 4.09024480951814e-09,
+    "RL_brake_disc_0": 8.134052320585283e-10,
+    "RL_tire_0": 3.579292418010027e-10,
+    "wheel_RL__Raised_tire_lettering_0": 5.334244157495505e-10,
+    "wheel_RL__Recesses_0": 7.697879667034613e-09,
+    "wheel_RL__Speedline_satin_alloy_0": 4.4348902328295026e-10,
+    "wheel_RL__Steel_0": 1.5982714041129498e-09,
+    "wheel_RL__Tread_grooves_0": 3.42292860722182e-10,
+    "RR_brake_disc_0": 8.507353710385246e-10,
+    "RR_tire_0": 7.600402085472524e-09,
+    "wheel_RR__Raised_tire_lettering_0": 1.3398488096783012e-08,
+    "wheel_RR__Recesses_0": 6.211069436545813e-09,
+    "wheel_RR__Speedline_satin_alloy_0": 2.61544474966513e-09,
+    "wheel_RR__Steel_0": 2.09816841678645e-09,
+    "wheel_RR__Tread_grooves_0": 4.09024480951814e-09
+  },
+  "pivots_world_m": {
+    "wheel_FL": [
+      1.210000038,
+      0.287499994,
+      -0.680000007
+    ],
+    "wheel_FR": [
+      1.210000038,
+      0.287499994,
+      0.680000007
+    ],
+    "wheel_RL": [
+      -1.210000038,
+      0.287499994,
+      -0.680000007
+    ],
+    "wheel_RR": [
+      -1.210000038,
+      0.287499994,
+      0.680000007
+    ],
+    "steering_wheel": [
+      0.25999999,
+      0.839999974,
+      -0.340000004
+    ]
+  },
+  "files": {
+    "ferro": {
+      "name": "peugeot-205-gti.ferro.json.gz",
+      "bytes": 12116709,
+      "sha256": "afbb9674ddd5f7b77dd1ce32f14525cd593aa56e904db8f83f8e122a51363d73"
+    },
+    "glb": {
+      "name": "peugeot-205-gti.glb",
+      "bytes": 6838844,
+      "sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150"
+    }
+  }
+}

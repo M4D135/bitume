@@ -1,0 +1,189 @@
+{
+  "format": "bitume-205-paint-validation-1",
+  "status": "passed",
+  "independent_parser": true,
+  "variant_count": 6,
+  "main": {
+    "file": "peugeot-205-gti.glb",
+    "bytes": 6838844,
+    "sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+    "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c"
+  },
+  "manifest_sha256": "54a8b38f1ef674b0ee0d77b1fcbc2a99268dcc9e0c076944105553fbc6939aed",
+  "geometry_scene_sha256": "571113a8f005dd29a01041636c071549fcf048ed5f16fd72a133a917ec085183",
+  "immutable_document_sha256": "a07fac7aa5ff130aeda6a868641b30f2955dcb4c226abe6b0582103ee3a88f5d",
+  "paint_material_index": 4,
+  "red_inlay_material_index": 5,
+  "red_inlay_material_sha256": "508ba65ba530913e8c14a5023f5d1d39dc17467fe16d7334b40265d33c953330",
+  "pivots": {
+    "wheel_FL": {
+      "node": 59,
+      "parent": "steer_FL"
+    },
+    "wheel_FR": {
+      "node": 68,
+      "parent": "steer_FR"
+    },
+    "wheel_RL": {
+      "node": 77,
+      "parent": "peugeot_205_gti",
+      "translation": [
+        -1.2100000381469727,
+        0.2874999940395355,
+        -0.6800000071525574
+      ]
+    },
+    "wheel_RR": {
+      "node": 85,
+      "parent": "peugeot_205_gti",
+      "translation": [
+        -1.2100000381469727,
+        0.2874999940395355,
+        0.6800000071525574
+      ]
+    },
+    "steering_wheel": {
+      "node": 50,
+      "parent": "interior",
+      "translation": [
+        0.25999999046325684,
+        0.8399999737739563,
+        -0.3400000035762787
+      ],
+      "rotation": [
+        0.42730847001075745,
+        -0.5633893013000488,
+        0.42730849981307983,
+        0.5633893013000488
+      ]
+    }
+  },
+  "painted_primitives": 1,
+  "preserved_primitives": 55,
+  "red_inlay_primitives": 1,
+  "variant_material_indices": [
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+  ],
+  "files": [
+    {
+      "file": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "bytes": 6838804,
+      "sha256": "fc258270b1146633902a340cab955e41e07addfedc376db80f2d7482768d9a77",
+      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "id": "rouge-vallelunga",
+      "name": "Rouge Vallelunga",
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "changed_material_indices": [
+        4
+      ],
+      "base_color_linear": [
+        0.4910208498478356,
+        0.005181516702338386,
+        0.010960094006488246,
+        1.0
+      ]
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-blanc-meije.glb",
+      "bytes": 6838780,
+      "sha256": "f3519ace312348353f6b9aff5a9f23fc573f58ef15dc3fbf9488e3cf886db5a1",
+      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "id": "blanc-meije",
+      "name": "Blanc Meije",
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "changed_material_indices": [
+        4
+      ],
+      "base_color_linear": [
+        0.7758222183174236,
+        0.7758222183174236,
+        0.7230551289219693,
+        1.0
+      ]
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-noir.glb",
+      "bytes": 6838756,
+      "sha256": "632a0f5abeaf21d714386403899366f9d618760ccfdfeac73528d02eb22a5263",
+      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "id": "noir",
+      "name": "Noir",
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "changed_material_indices": [
+        4
+      ],
+      "base_color_linear": [
+        0.009134058702220787,
+        0.011612245179743885,
+        0.01599629336550963,
+        1.0
+      ]
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-gris-graphite.glb",
+      "bytes": 6838792,
+      "sha256": "24af5073329157a19fe99fc6ef6b41ab250d2f80856fa437db6966ef54c67b4e",
+      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "id": "gris-graphite",
+      "name": "Gris Graphite",
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "changed_material_indices": [
+        4
+      ],
+      "base_color_linear": [
+        0.0822827071298148,
+        0.09758734714186246,
+        0.1119324278369056,
+        1.0
+      ]
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-gris-futura.glb",
+      "bytes": 6838784,
+      "sha256": "782352a78014be286cf59715f6cfcb7f664a5421d1e9e1906664eda796726c4b",
+      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "id": "gris-futura",
+      "name": "Gris Futura",
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "changed_material_indices": [
+        4
+      ],
+      "base_color_linear": [
+        0.3564001441459435,
+        0.39675523072562685,
+        0.4178850708481375,
+        1.0
+      ]
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "bytes": 6838788,
+      "sha256": "9770ed4b5004806825c913d74c5816b5a49585ac06e1f5f78aabd9af85413df7",
+      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "id": "bleu-topaze",
+      "name": "Bleu Topaze",
+      "geometry_and_pivots_identical": true,
+      "red_inlay_preserved": true,
+      "changed_material_indices": [
+        4
+      ],
+      "base_color_linear": [
+        0.03954623527673284,
+        0.25015828472995344,
+        0.33716361504833037,
+        1.0
+      ]
+    }
+  ],
+  "scope": "Structural export validation; visual fidelity and real-time performance are separate checks."
+}
