@@ -27,8 +27,8 @@ def build_mirrors(api, body, mats):
         # Rectangle à coins souples, un peu plus étroit en bas. L'extrémité
         # extérieure remonte de quelques millimètres comme la pièce moulée.
         c, s = math.cos(angle), math.sin(angle)
-        u = math.copysign(abs(c) ** .61, c)
-        v = math.copysign(abs(s) ** .61, s)
+        u = math.copysign(abs(c) ** .49, c)
+        v = math.copysign(abs(s) ** .49, s)
         return .077 * u * (.975 + .025 * v), .040 * v + .0035 * u
 
     contour = [outline(math.tau * i / segments) for i in range(segments)]
@@ -95,6 +95,17 @@ def build_mirrors(api, body, mats):
                            for j in range(stem_segments)))
         created.append(mesh('mirror_stalk_' + label, verts, faces,
                             mats['trim'], body, True))
+        # Narrow concertina ribs on the rubber joint, a characteristic detail
+        # of the period manually adjusted mirror. They share the stem's taper.
+        for k in range(4):
+            t=k/3
+            x=.522-.023*t;y=.750+.035*t;z=.928+.007*t
+            rx=.027-.003*t;rz=.016+.002*t
+            points=[(x+rx*math.cos(math.tau*j/24),side*y,
+                     z+rz*math.sin(math.tau*j/24)) for j in range(24)]
+            obj=api['tube']('mirror_joint_rib_'+label+'_'+str(k),points,.0015,
+                            mats['rubber'],body,cyclic=True,sides=4)
+            created.append(obj)
 
         # Nez plein et convexe ; dos ouvert vers le conducteur. La dernière
         # section tourne à l'intérieur et forme une vraie lèvre de 5–7 mm.

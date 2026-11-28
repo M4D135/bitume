@@ -1,0 +1,151 @@
+{
+  "format": "bitume-205-paint-palette-1",
+  "scope": "body paint only; identical geometry, cabin and GTI red inlays",
+  "colour_accuracy": "visual approximation; no measured historical paint sample",
+  "default": "rouge-vallelunga",
+  "material": "Carrosserie_peinture",
+  "gltf_extension": "KHR_materials_variants",
+  "ferro": "replace only materials.Carrosserie_peinture PBR values",
+  "palette": [
+    {
+      "id": "rouge-vallelunga",
+      "name": "Rouge Vallelunga",
+      "srgb": "#BA101B",
+      "metallic": 0.0,
+      "roughness": 0.255,
+      "coat": 0.65,
+      "period": "1989",
+      "baseColor": [
+        0.4910208498478356,
+        0.005181516702338386,
+        0.010960094006488246,
+        1.0
+      ],
+      "coatRoughness": 0.14
+    },
+    {
+      "id": "blanc-meije",
+      "name": "Blanc Meije",
+      "srgb": "#E4E4DD",
+      "metallic": 0.0,
+      "roughness": 0.25,
+      "coat": 0.62,
+      "period": "1989",
+      "baseColor": [
+        0.7758222183174236,
+        0.7758222183174236,
+        0.7230551289219693,
+        1.0
+      ],
+      "coatRoughness": 0.14
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "srgb": "#181C22",
+      "metallic": 0.0,
+      "roughness": 0.235,
+      "coat": 0.7,
+      "period": "1989",
+      "baseColor": [
+        0.009134058702220787,
+        0.011612245179743885,
+        0.01599629336550963,
+        1.0
+      ],
+      "coatRoughness": 0.14
+    },
+    {
+      "id": "gris-graphite",
+      "name": "Gris Graphite",
+      "srgb": "#51585E",
+      "metallic": 0.6,
+      "roughness": 0.3,
+      "coat": 0.62,
+      "period": "1989",
+      "baseColor": [
+        0.0822827071298148,
+        0.09758734714186246,
+        0.1119324278369056,
+        1.0
+      ],
+      "coatRoughness": 0.14
+    },
+    {
+      "id": "gris-futura",
+      "name": "Gris Futura",
+      "srgb": "#A1A9AD",
+      "metallic": 0.66,
+      "roughness": 0.29,
+      "coat": 0.6,
+      "period": "1989",
+      "baseColor": [
+        0.3564001441459435,
+        0.39675523072562685,
+        0.4178850708481375,
+        1.0
+      ],
+      "coatRoughness": 0.14
+    },
+    {
+      "id": "bleu-topaze",
+      "name": "Bleu Topaze",
+      "srgb": "#38899D",
+      "metallic": 0.52,
+      "roughness": 0.28,
+      "coat": 0.64,
+      "period": "1989",
+      "baseColor": [
+        0.03954623527673284,
+        0.25015828472995344,
+        0.33716361504833037,
+        1.0
+      ],
+      "coatRoughness": 0.14
+    }
+  ],
+  "files": [
+    {
+      "id": "rouge-vallelunga",
+      "name": "Rouge Vallelunga",
+      "file": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "bytes": 6724352,
+      "sha256": "12d02f284fcb178b77499845cc6ee7bcbff9f17a115df0937b74cfa4e0af4af4"
+    },
+    {
+      "id": "blanc-meije",
+      "name": "Blanc Meije",
+      "file": "couleurs/peugeot-205-gti-blanc-meije.glb",
+      "bytes": 6724328,
+      "sha256": "119a0cbd60c914c5a03c9ecc3bac4edff14f46cacbf067a7ff8ac380e69511cd"
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "file": "couleurs/peugeot-205-gti-noir.glb",
+      "bytes": 6724304,
+      "sha256": "8aaed4e8827e9674fdf14186d67b925a04070553df78f8c15c1a6261b9027a91"
+    },
+    {
+      "id": "gris-graphite",
+      "name": "Gris Graphite",
+      "file": "couleurs/peugeot-205-gti-gris-graphite.glb",
+      "bytes": 6724340,
+      "sha256": "281f813371355a6f7bfc6f15f21fd5a64801b444c82c5f00221f4ec679e75a38"
+    },
+    {
+      "id": "gris-futura",
+      "name": "Gris Futura",
+      "file": "couleurs/peugeot-205-gti-gris-futura.glb",
+      "bytes": 6724332,
+      "sha256": "2b31c3427f8276a3e001aec4a5b994b93e472f192d2b143b081b4af9be67d3de"
+    },
+    {
+      "id": "bleu-topaze",
+      "name": "Bleu Topaze",
+      "file": "couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "bytes": 6724336,
+      "sha256": "8f1680f4bbd28a2c8d50303837098e75ff09925ac5aa7c8bfb65fcdc7ca48bee"
+    }
+  ]
+}

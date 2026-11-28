@@ -3,6 +3,8 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**28 novembre — modèle autonome 205 GTI, révision 4 qualifiée.** Sources, Blender, GLB/PBR, échange FERRO et six couleurs dans [`modeles/peugeot-205-gti`](modeles/peugeot-205-gti/README.md). Reprise d’après les photographies fournies : nez abaissé de 65 mm, bandeaux et façade arrière de 70 mm, courbes du toit et des épaules adoucies. Habitacle Ramier conservé, plage arrière raccordée au nouveau hayon. Modèle de détail : **395 292 triangles, 77 formes** ; pivots roues/volant et ancrage conducteur fournis. Les trois rapports de validation passent ; les rendus montrent les GLB exportés. Le branchement au jeu, les LOD et la conduite restent le chantier distinct décrit dans [`205-GTI-LOTS`](docs/reprise/205-GTI-LOTS-2026-11-28.md).
+
 **28 novembre (nuit) — déluge et gouttes de visière au hasard : 0.2.357 poussée sur `origin/main`, non déployée. En ligne : toujours 0.2.353.**
 - **Non déployées** : 0.2.354 (Route sans fin), 0.2.355 (feu moteur), 0.2.356 (démo au hasard, cycle du soleil,
   vignettes illustrées) et 0.2.357. Tout dépôt attend le GO de David.

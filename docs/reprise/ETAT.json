@@ -902,5 +902,32 @@
       "Normales de chaussée, visibilité du décor, restitution des impacts et roulement des pneus sur l’eau."
     ],
     "reception_cadence_0131": "Assemblage reproductible et empreinte publique vérifiée. Aucune séance de jeu ni mesure de cadence pour cette version."
+  },
+  "modele_205_gti": {
+    "date": "2026-11-28",
+    "revision": 4,
+    "etat": "modele_autonome_qualifie",
+    "dossier": "modeles/peugeot-205-gti",
+    "notice": "modeles/peugeot-205-gti/README.md",
+    "reference": "205 GTI 1.9 1989, conduite à gauche, sellerie Ramier",
+    "triangles": 395292,
+    "formes": 77,
+    "glb_octets": 6724392,
+    "ferro_json_octets": 81214952,
+    "ferro_gzip_octets": 11945291,
+    "retouches": "Nez abaissé de 65 mm ; bandeaux et façade arrière de 70 mm ; courbes du toit et des épaules adoucies ; habitacle conservé et plage arrière raccordée au hayon.",
+    "validation": "GLB, concordance FERRO et six variantes de couleur : rapports valides.",
+    "couleurs": 6,
+    "formats": [
+      "blend",
+      "glb",
+      "bitume-procedural-mesh-1"
+    ],
+    "pivots": "quatre roues, braquage avant et volant",
+    "vue_conducteur": "ancrages locaux dans modele.json",
+    "integration_runtime": false,
+    "lod": false,
+    "animations_aiguilles": false,
+    "integration": "docs/reprise/205-GTI-LOTS-2026-11-28.md"
   }
 }

@@ -12,6 +12,10 @@ PI = math.pi
 X_REAR, X_FRONT = -1.72, 1.77
 AXLES = (-1.21, 1.21)
 HUB_Z = .2875
+FRONT_NOSE_DROP = .065
+REAR_TAIL_DROP = .070
+MOULDING_DROP = .070
+SHOULDER_DEPTH = .105
 
 
 def _clamp(v, a=0., b=1.):
@@ -55,43 +59,55 @@ def _curve(x, tab):
     raise ValueError(x)
 
 
-_BELT = _table([(-1.72,.889),(-1.48,.896),(-.96,.896),(-.40,.896),
+def nose_drop(x):
+    """Lower the bonnet towards its nose while keeping the cowl untouched."""
+    return FRONT_NOSE_DROP*_smooth((x-.73)/.999)
+
+
+def tail_drop(x):
+    """The rear shoulder descends towards the low lamp rail of the hatch."""
+    return REAR_TAIL_DROP*_smooth((-x-1.38)/.34)
+
+
+_BELT = _table([(x,z-nose_drop(x)-tail_drop(x)) for x,z in
+               [(-1.72,.825),(-1.59,.854),(-1.48,.881),(-1.38,.894),
+                (-.96,.896),(-.40,.896),
                 (.30,.896),(.73,.896),(1.02,.876),(1.32,.856),
-                (1.60,.846),(1.729,.843)])
+                (1.60,.846),(1.729,.843)]])
 _WIDTH = _table([(-1.72,.747),(-1.59,.751),(-1.30,.756),(-.93,.754),
                  (-.45,.751),(.25,.752),(.73,.754),(1.17,.757),
                  (1.48,.753),(1.66,.746),(1.77,.744)])
 _TOP_WIDTH = _table([(-1.72,.720),(-1.48,.722),(-1.02,.722),(-.5,.718),
                      (.30,.718),(.73,.718),(1.12,.722),(1.55,.720),
                      (1.77,.720)])
-_BELLY = _table([(0.,-.038),(.07,-.024),(.25,-.009),(.46,.001),
-                 (.70,.007),(1.,.005)])
+_BELLY = _table([(0.,-.038),(.07,-.022),(.25,-.008),(.46,.003),
+                 (.70,.010),(1.,.005)])
 
 
 def belt_z(x):
     """Top of the painted side panel, including the rounded front fender nose."""
     if x >= X_FRONT:
-        return .815
+        return .815-FRONT_NOSE_DROP
     if x > 1.729:
         t = _clamp((x-1.729)/.041)
-        return .815 + .028*math.sqrt(max(0., 1-t*t))
+        return .815-FRONT_NOSE_DROP + .028*math.sqrt(max(0., 1-t*t))
     return _curve(x, _BELT)
 
 
 def width_at(x, z):
     """Positive outside Y of the side skin at (X,Z), excluding GTI mouldings.
 
-    The upper 80 mm are an elliptical shoulder. Its horizontal tangent at the
+    The upper 105 mm are an elliptical shoulder. Its horizontal tangent at the
     belt is shared by the bonnet/cowl; the door is gently convex and tucks in
     below the rub strip instead of being a vertical slab.
     """
     top, base = belt_z(x), _curve(x, _WIDTH)
-    shoulder_z = top-.080
+    shoulder_z = top-SHOULDER_DEPTH
     yt = _curve(x, _TOP_WIDTH)
     if z >= top-1.e-12:
         return yt
     if z >= shoulder_z:
-        q = _clamp((z-shoulder_z)/.080)
+        q = _clamp((z-shoulder_z)/SHOULDER_DEPTH)
         return yt + (base+.005-yt)*math.sqrt(max(0., 1-q*q))
     h = _clamp((z-.235)/(shoulder_z-.235))
     return base + _curve(h, _BELLY)
@@ -113,17 +129,17 @@ def _skin_bottom(x):
     low=arch_bottom(x)
     if x > 1.55:
         if x < 1.568:
-            low=max(low,.235+.280*_smooth((x-1.55)/.018))
+            low=max(low,.235+(.280-MOULDING_DROP)*_smooth((x-1.55)/.018))
         else:
-            low=max(low,.515+.110*_smooth((x-1.568)/.202))
+            low=max(low,.515-MOULDING_DROP+.110*_smooth((x-1.568)/.202))
     elif x < -1.55:
         if x > -1.568:
-            low=max(low,.235+.368*_smooth((-x-1.55)/.018))
+            low=max(low,.235+(.368-MOULDING_DROP)*_smooth((-x-1.55)/.018))
         else:
             # The rear bumper wraps above Z .610. Stop the hidden wing skin
             # underneath that top edge, so it cannot poke through the black
             # moulding when its lateral return narrows around the corner.
-            low=max(low,.603)
+            low=max(low,.603-MOULDING_DROP)
     return low
 
 
@@ -168,9 +184,11 @@ def _strip(api, name, points, width, mat, body, side, offset=.0017):
 
 def _arch(api, body, mats, side, label, c, axle):
     # Broad, nearly flat moulded face with narrow rolled edges and a returned lip.
-    # Radial profile is 46 mm wide; its peak is exactly half the nominal 1.589 m.
-    profile = [(-.009,.742), (0.,.775), (.004,.789), (.010,.793),
-               (.022,.7945), (.034,.7935), (.041,.787), (.046,None)]
+    # The factory extension is a flat injection-moulded band, not a round
+    # fender flare. Keep a 30 mm planar face, then two much narrower edge rolls.
+    # Its peak remains exactly half the nominal 1.589 m GTI body envelope.
+    profile = [(-.009,.742), (0.,.777), (.002,.790), (.006,.7945),
+               (.036,.7945), (.040,.793), (.044,.7835), (.047,None)]
     rings, returned, well = [], [], []
     steps = 64
     for i in range(steps+1):
@@ -186,7 +204,12 @@ def _arch(api, body, mats, side, label, c, axle):
         x,z=c+.334*ca,HUB_Z+.347*sa
         returned.append([(x,side*y,z) for y in (width_at(x,z)-.004,.735,.704)])
         well.append([(c+.328*ca,side*y,HUB_Z+.341*sa) for y in (.50,.615,.736)])
-    _ribbon(api,'arch_'+axle+'_'+label,rings,mats['trim'],body,reverse=side<0)
+    extension=_ribbon(api,'arch_'+axle+'_'+label,rings,mats['trim'],body,reverse=side<0)
+    # All polygons in the broad face share the same Y plane. A deliberately
+    # split normal at its two moulded edges preserves that flatness in glTF.
+    for face in extension.data.polygons:
+        if face.index % (len(profile)-1) == 3:
+            face.use_smooth=False
     _ribbon(api,'body_arch_return_'+axle+'_'+label,returned,mats['paint'],body,reverse=side<0)
     _ribbon(api,'arch_inner_tub_'+axle+'_'+label,well,mats['rubber'],body,reverse=side>0)
     wall=[(c,side*.50,.238)]+[(c+.328*math.cos(PI*i/48),side*.50,
@@ -209,6 +232,7 @@ def _rubstrip(api, body, mats, side, label):
                 (-1.21+dx-.006,1.21-dx+.006),
                 (1.21+dx-.006,1.610)][k]
     def point(k, t, z, d):
+        z-=MOULDING_DROP
         endblend=0.
         if k==0:
             endblend=1-_smooth(t/.25)
@@ -226,7 +250,7 @@ def _rubstrip(api, body, mats, side, label):
         for i in range(count):
             t=i/(count-1)
             rings.append([point(k,t,z,d) for z,d in section])
-            red.append([point(k,t,z,.0151) for z in (.581,.589)])
+            red.append([point(k,t,z,.0151) for z in (.579,.591)])
             bottom.append([point(k,t,z,.0144) for z in (.535,.537)])
         _ribbon(api,'body_rubstrip_'+label+str(k),rings,mats['trim'],body,reverse=side<0)
         _ribbon(api,'body_red_inlay_'+label+str(k),red,mats['stripe'],body,reverse=side<0)
@@ -240,18 +264,15 @@ def _rubstrip(api, body, mats, side, label):
 def _rear_corner(api, body, mats, side, label):
     """Roll the upper rear wing into the narrower lower tailgate edge.
 
-    At the lamp tops the wing is 33 mm wider than the tailgate surround; leaving
-    these independent edges unconnected makes a visible triangular hole. This
-    short curved return shares the exact lower-hatch interface from pavillon:
-    X -1.728 -> -1.720, Y .718, Z .825 -> .889. The first row overlaps the fascia
-    by 2.5 mm. Its tangent turns from the side skin towards the rear panel.
+    The shoulder descends into the lamp tops, as on the real hatchback. The
+    short return joins the lamp fascia to the lower hatch corner; it must not
+    continue to the side-window belt height and recreate the old fastback wedge.
     """
     rings=[]
     for i in range(17):
-        z=.8225+(.889-.8225)*i/16
-        h=_clamp((z-.825)/.064)
+        z=.798-REAR_TAIL_DROP+(.825-.798)*i/16
         xs,ys=X_REAR,width_at(X_REAR,z)
-        xh,yh=-1.728+.008*h,.718
+        xh,yh=-1.7295+.0015*i/16,.718
         dx,dy=xs-xh,ys-yh
         controls=[(xs,ys),(xs-.55*dx,ys),(xh,yh+.55*dy),(xh,yh)]
         row=[]
@@ -272,7 +293,11 @@ def _bonnet(api, body, mats):
     rings=[]
     long_steps=34
     def crown(v):
-        return .025+.003*math.sin(PI*v)-.001*v
+        return .025+.008*math.sin(PI*v)-.001*v
+    def pressing(v,t):
+        # The real bonnet has two shallow pressed shoulders, blended into the
+        # broad crown rather than the perfectly flat slab of the old outline.
+        return .0045*math.sin(PI*v)**2*math.exp(-((abs(t)-.63)/.060)**2)
     for i in range(long_steps+1):
         v=i/long_steps
         xe=.73+.999*v
@@ -280,7 +305,7 @@ def _bonnet(api, body, mats):
         ring=[]
         for t in across:
             x=xe+.065*(1-abs(t)**6)*v*v
-            z=belt_z(xe)+crown(v)*(1-t*t)**2
+            z=belt_z(xe)+crown(v)*(1-t*t)**2+pressing(v,t)
             ring.append((x,w*t,z))
         rings.append(ring)
     for i in range(1,9):
@@ -288,7 +313,7 @@ def _bonnet(api, body, mats):
         ring=[]
         for t in across:
             x=1.729+.041*math.sin(theta)+.065*(1-abs(t)**6)
-            z=.815+(.028+crown(1)*(1-t*t)**2)*math.cos(theta)
+            z=.815-FRONT_NOSE_DROP+(.028+crown(1)*(1-t*t)**2)*math.cos(theta)
             ring.append((x,.720*t,z))
         rings.append(ring)
     ob=_ribbon(api,'bonnet_pressing',rings,mats['paint'],body,reverse=True)
@@ -302,11 +327,11 @@ def _bonnet(api, body, mats):
         for i in range(long_steps+1):
             v=i/long_steps;xe=.73+.999*v;w=_curve(xe,_TOP_WIDTH)
             seam.append((xe+.065*(1-abs(t)**6)*v*v,w*t,
-                         belt_z(xe)+crown(v)*(1-t*t)**2+.0011))
+                         belt_z(xe)+crown(v)*(1-t*t)**2+pressing(v,t)+.0011))
         for i in range(1,9):
             th=(PI/2)*i/8
             seam.append((1.729+.041*math.sin(th)+.065*(1-abs(t)**6),
-                         .720*t,.815+(.028+crown(1)*(1-t*t)**2)*math.cos(th)+.0011))
+                         .720*t,.815-FRONT_NOSE_DROP+(.028+crown(1)*(1-t*t)**2)*math.cos(th)+.0011))
         api.tube('bonnet_panel_gap_'+label,seam,.00135,mats['gap'],body,sides=4)
     rear=[]
     for i in range(33):
@@ -318,7 +343,8 @@ def _bonnet(api, body, mats):
 def build_shell(api, body, mats):
     """Create the lower painted shell and trim; everything is parented to body."""
     xs=set(X_REAR+(X_FRONT-X_REAR)*i/108 for i in range(109))
-    xs.update([.73,1.729,1.77,1.55,1.559,1.568,-1.55,-1.559,-1.568])
+    xs.update([.73,1.729,1.77,1.55,1.559,1.568,-1.55,-1.559,-1.568,
+               -1.59,-1.48,-1.38])
     xs.update(1.729+.041*math.sin(PI/2*i/8) for i in range(9))
     for c in AXLES:
         xs.update(c+.334*math.cos(PI*i/36) for i in range(37))
@@ -327,9 +353,9 @@ def build_shell(api, body, mats):
     for side,label in [(1,'L'),(-1,'R')]:
         rings=[]
         for x in xs:
-            low, shoulder = _skin_bottom(x),belt_z(x)-.080
+            low, shoulder = _skin_bottom(x),belt_z(x)-SHOULDER_DEPTH
             zs=[low+(shoulder-low)*t for t in (0.,.08,.20,.36,.53,.70,.86,1.)]
-            zs.extend(shoulder+.080*math.sin(PI/2*i/6) for i in range(1,7))
+            zs.extend(shoulder+SHOULDER_DEPTH*math.sin(PI/2*i/8) for i in range(1,9))
             rings.append([(x,side*width_at(x,z),z) for z in zs])
         _ribbon(api,'body_continuous_side_'+label,rings,mats['paint'],body,reverse=side<0)
         # Fold the painted sill back inward. The broad roll is part of the shell.
@@ -362,7 +388,8 @@ def build_shell(api, body, mats):
                 (.124,.022,.028),mats['trim'],body,.008,4)
         api.cylinder('body_door_lock_'+label,(hx-.025,side*(width_at(hx-.025,hz-.047)+.006),hz-.047),
                      .007,.006,mats['metal'],body,vertices=20)
-        ix,iz=.939,.741
+        ix=.939
+        iz=belt_z(ix)-.141
         iy=width_at(ix,iz)
         api.box('body_indicator_bezel_'+label,(ix,side*(iy+.004),iz),
                 (.066,.010,.026),mats['trim'],body,.008,4)

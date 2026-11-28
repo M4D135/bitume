@@ -82,22 +82,31 @@ def glb_measure(path):
         start=v.get('byteOffset',0)+a.get('byteOffset',0)
         stride=v.get('byteStride',size*width)
         return [struct.unpack_from('<'+fmt*width,binary,start+i*stride) for i in range(a['count'])]
+    material_names=[m['name'] for m in data['materials']]
+    if len(set(material_names))!=len(material_names):
+        raise ValueError('Ambiguous GLB material names')
     count=0;box=AABB();world={};shapes={}
     def visit(index,parent):
         nonlocal count
         n=data['nodes'][index];m=mul(parent,gltf_matrix(n));name=n.get('name',str(index))
+        if name in world:raise ValueError('Duplicate GLB node name: '+name)
         world[name]=m
         if 'mesh' in n:
-            nodebox=AABB();nodecount=0
+            nodebox=AABB();nodecount=0;materials={}
             for primitive in data['meshes'][n['mesh']]['primitives']:
                 assert primitive.get('mode',4)==4
+                material=material_names[primitive['material']]
+                metric=materials.setdefault(material,{'triangles':0,'box':AABB()})
                 points=accessor(primitive['attributes']['POSITION'])
                 indices=[p[0] for p in accessor(primitive['indices'])] if 'indices' in primitive else list(range(len(points)))
                 assert len(indices)%3==0
                 count+=len(indices)//3;nodecount+=len(indices)//3
+                metric['triangles']+=len(indices)//3
                 for i in set(indices):
-                    p=position(m,points[i]);box.add(p);nodebox.add(p)
-            shapes[name]={'triangles':nodecount,'aabb':nodebox.result()}
+                    p=position(m,points[i]);box.add(p);nodebox.add(p);metric['box'].add(p)
+            shapes[name]={'triangles':nodecount,'aabb':nodebox.result(),
+                          'materials':{material:{'triangles':metric['triangles'],'aabb':metric['box'].result()}
+                                       for material,metric in materials.items()}}
         for child in n.get('children',[]):visit(child,m)
     for root in data['scenes'][data.get('scene',0)]['nodes']:visit(root,IDENTITY)
     return {'triangles':count,'aabb':box.result(),'world':world,'shapes':shapes}
@@ -154,7 +163,9 @@ def check(ferro_path,glb_path):
             cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
             area=math.sqrt(sum(x*x for x in cross))*.5
             min_area=min(min_area,area);degenerates+=area<=1e-12;count+=1
-        shape_metrics[name]={'triangles':len(shape['triangles']),'aabb':localbox.result()}
+        if name in shape_metrics:errors.append('Duplicate FERRO shape name: '+name)
+        shape_metrics[name]={'triangles':len(shape['triangles']),'aabb':localbox.result(),
+                             'material':shape['material']}
     if max_normalized_coord>.500001:errors.append('Position outside normalized cube')
     if max_normal_error>1e-5:errors.append('Normals not unit length')
     if degenerates:errors.append('Degenerate triangles after FERRO quantization: '+str(degenerates))
@@ -169,18 +180,29 @@ def check(ferro_path,glb_path):
         difference=max(abs(m[i][j]-gm[i][j]) for i in range(4) for j in range(4))
         group_deltas[name]=difference
         if difference>2e-6:errors.append('Group transform differs from GLB: '+name)
-    # Compare every exported shape separately, so a swapped left/right pair is
-    # not hidden by the symmetric whole-car bounds.
-    shape_deltas={}
+    # FERRO splits each object by material slot; a GLB node may therefore
+    # correspond to several shapes. Compare node AND material, aggregating GLB
+    # primitives that use the same material. Whole-node bounds would hide
+    # misplaced material regions and reject legitimate multi-material meshes.
+    shape_deltas={};matched=set()
     for name,metric in shape_metrics.items():
         glb_name=name.rsplit('_',1)[0]
         if glb_name not in glb['shapes']:
             errors.append('FERRO shape absent from GLB: '+name);continue
-        other=glb['shapes'][glb_name]
+        material=metric['material'];key=(glb_name,material)
+        if material not in glb['shapes'][glb_name]['materials']:
+            errors.append('FERRO shape material absent from GLB node: '+name);continue
+        if key in matched:errors.append('Duplicate FERRO node/material pair: '+name)
+        matched.add(key)
+        other=glb['shapes'][glb_name]['materials'][material]
         difference=max(abs(a-b) for bound in ('min','max') for a,b in zip(metric['aabb'][bound],other['aabb'][bound]))
         shape_deltas[name]=difference
         if difference>1e-5:errors.append('Shape AABB differs from GLB: '+name)
         if metric['triangles']!=other['triangles']:errors.append('Shape triangles differ from GLB: '+name)
+    for glb_name,node in glb['shapes'].items():
+        for material in node['materials']:
+            if (glb_name,material) not in matched:
+                errors.append('GLB node/material pair absent from FERRO: '+glb_name+' / '+material)
     return {'valid':not errors,'errors':errors,'warnings':warnings,
             'ferro_triangles':count,'glb_triangles':glb['triangles'],'groups':len(groups),'shapes':len(data['shapes']),
             'ferro_aabb_world_m':box.result(),'glb_aabb_world_m':glb['aabb'],

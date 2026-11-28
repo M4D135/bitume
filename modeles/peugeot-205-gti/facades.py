@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 
 from mathutils import Vector
+from carrosserie import FRONT_NOSE_DROP, REAR_TAIL_DROP, MOULDING_DROP
 
 
 def _outline(corners, radius=.008, edge_steps=5, corner_steps=5):
@@ -44,9 +45,9 @@ def _map(front, u, z, depth=0):
     """Upper fascia: slight crown across width, visibly swept outer corners."""
     if front:
         x = 1.835 - .065*(abs(u)/.72)**4 - .055*(z-.765)
-        return (x+depth, u, z)
+        return (x+depth, u, z-FRONT_NOSE_DROP)
     x = 1.792 - .070*(abs(u)/.75)**4 - .050*(z-.72)
-    return (-x-depth, u, z)
+    return (-x-depth, u, z-REAR_TAIL_DROP)
 
 
 def _apron_map(front, u, z, depth=0):
@@ -73,7 +74,7 @@ def _apron_map(front, u, z, depth=0):
     x -= tuck*(1-t)**1.8*return_taper
     y *= .966+.034*t
     sign = 1 if front else -1
-    return (sign*(x+depth), math.copysign(y,u), z)
+    return (sign*(x+depth), math.copysign(y,u), z-MOULDING_DROP)
 
 
 def _normal(mapper, u, z, sign):
@@ -89,7 +90,7 @@ def _plate_plane(mapper, zcenter, sign):
     e=.0001
     slope=(mapper(0,zcenter+e,0)[0]-mapper(0,zcenter-e,0)[0])/(2*e)
     def plane(u,z,depth=0):
-        return (center[0]+slope*(z-zcenter)+sign*depth,u,z)
+        return (center[0]+slope*(z-zcenter)+sign*depth,u,center[2]+z-zcenter)
     normal=tuple(Vector((sign,0,-slope*sign)).normalized())
     return plane,normal
 
@@ -204,16 +205,26 @@ def _bumper(api, front, body, mats):
     for j in range(9):
         y=.56*j/8
         half.append((face-.017*(y/.56)**2,y))
-    for j in range(1,13):
-        a=math.pi/2*j/12
-        half.append((corner+(face-.017-corner)*math.cos(a),.56+.20*math.sin(a)))
+    # Match the slight crown of the front to a generous corner radius with a
+    # continuous tangent.  The old ellipse started vertically against a
+    # sloping centre section and left an abrupt highlight at either corner.
+    p0=(face-.017,.56)
+    p1=(p0[0]-.0067,.670)
+    p2=(corner+.119,.760)
+    p3=(corner,.760)
+    for j in range(1,19):
+        t=j/18;u=1-t
+        weights=(u**3,3*u*u*t,3*u*t*t,t**3)
+        half.append(tuple(sum(w*p[k] for w,p in zip(weights,(p0,p1,p2,p3)))
+                          for k in (0,1)))
     for j in range(1,4):
         half.append((corner+(1.57-corner)*j/3,.760+(-.006 if front else .007)*j/3))
     plan=[(sign*x,-y) for x,y in reversed(half[1:])] + [(sign*x,y) for x,y in half]
-    profile=[(-.032,-.050),(-.015,-.051),(-.003,-.045),(.003,-.035),
-             (.004,.028),(.001,.043),(-.007,.053),(-.022,.057),
+    profile=[(-.032,-.050),(-.017,-.051),(-.007,-.048),(.000,-.040),
+             (.003,-.027),(.004,-.010),(.004,.010),(.003,.027),
+             (.000,.040),(-.008,.052),(-.022,.057),
              (-.044,.052),(-.052,.038),(-.052,-.034),(-.043,-.047)]
-    zcenter = .584 if front else .544
+    zcenter = (.584 if front else .544)-MOULDING_DROP
     verts, faces, stripe_low, stripe_high, upper = [],[],[],[],[]
     for i,(x,y) in enumerate(plan):
         before=Vector(plan[max(0,i-1)]);after=Vector(plan[min(len(plan)-1,i+1)])
@@ -229,7 +240,7 @@ def _bumper(api, front, body, mats):
         # same height continuously before the two pieces meet.
         insert_rise=0. if front else .016*max(0.,min(1.,(1.65-abs(x))/.08))
         for collection,dz,d in [(stripe_low,.008+insert_rise,.005),
-                                (stripe_high,.015+insert_rise,.005),(upper,.050,-.005)]:
+                                (stripe_high,.021+insert_rise,.005),(upper,.050,-.005)]:
             collection.append((x+outward.x*d,y+outward.y*d,zcenter+vertical+dz*shrink))
     n=len(profile)
     for i in range(len(plan)-1):
@@ -241,36 +252,106 @@ def _bumper(api, front, body, mats):
     api.tube(prefix+'_bumper_upper_seal',upper,.0018,mats['gap'],body,sides=4)
 
 
-def _headlamp_reflector(api,name,loop,mapper,body,mats):
-    """A shallow optical bowl and bulb shield remain visible through the glass."""
+def _headlamp_reflector(api,name,loop,mapper,body,mats,depth_offset=0):
+    """A pressed trapezoidal reflector behind the full, fluted rectangular lens.
+
+    The old elliptical bowl read as an exposed modern projector. The period
+    Cibié/Valeo reflector follows the headlamp's trapezoid all the way in.
+    """
     cy,cz=(sum(p[k] for p in loop)/len(loop) for k in (0,1))
-    verts=[];faces=[];segments=40
-    for ry,rz,depth in ((.100,.057,-.003),(.080,.048,-.009),
-                        (.047,.032,-.014),(.016,.016,-.007)):
-        for j in range(segments):
-            a=math.tau*j/segments
-            verts.append(mapper(cy+ry*math.cos(a),cz+rz*math.sin(a),depth))
-    for ring in range(3):
+    verts=[];faces=[];segments=len(loop)
+    curved=name.startswith('headlamp_')
+    if curved:
+        scales=(.985,.94,.88,.80,.70,.58,.45,.32,.22,.13)
+        sections=[(s,-.003-.051*(1-(s/.985)**2)) for s in scales]
+    else:
+        sections=((.985,-.003),(.88,-.010),(.66,-.025),(.39,-.037),(.13,-.025))
+    half_width=max(abs(u-cy) for u,z in loop)
+    half_height=max(abs(z-cz) for u,z in loop)
+    for scale,depth in sections:
+        blend=min(1.,max(0.,(.985-scale)/.42)) if curved else 0.
+        for u,z in loop:
+            a,b=(u-cy)/half_width,(z-cz)/half_height
+            radius=math.hypot(a,b)
+            # The aperture is rectangular, but the pressed inner bowl rounds
+            # into an ellipse. Shrinking a trapezoid at every depth creates
+            # four nearly planar walls and an artificial X-shaped reflection.
+            au=(u-cy)*(1-blend)+half_width*a/radius*blend
+            az=(z-cz)*(1-blend)+half_height*b/radius*blend
+            verts.append(mapper(cy+au*scale,cz+az*scale,depth+depth_offset))
+    for ring in range(len(sections)-1):
         for j in range(segments):
             a=ring*segments+j;b=ring*segments+(j+1)%segments
             faces.append((a,b,b+segments,a+segments))
     _surface(api,name+'_concave_optical_reflector',verts,faces,mats['reflector'],body)
-    shield=_rect(cy-.017,cy+.017,cz-.008,cz+.008,.005,3)
-    _patch(api,name+'_small_bulb_shield',shield,mapper,mats['steel'],body,-.004,.003)
+    _patch(api,name+'_bulb_socket',_scale(loop,.13,(cy,cz)),mapper,
+           mats['steel'],body,sections[-1][1]+depth_offset-.001,0)
+    shield=_rect(cy-.013,cy+.013,cz-.008,cz+.008,.005,3)
+    _patch(api,name+'_small_bulb_shield',shield,mapper,mats['steel'],body,-.012+depth_offset,.003)
 
 
 def _headlamp_glass(mats):
-    # This is still the original, texture-free material.  Lower opacity exposes
-    # the actual reflector instead of making each lamp a featureless white tile.
+    # A period moulded lens diffuses the reflector.  Very low opacity on a
+    # smooth pane made the bulb shield read as an exposed modern projector.
+    # Keep standard glTF PBR: the visible refraction-like facets are geometry.
     glass=mats['headlamp'].copy()
-    glass.name='Headlamp_clear_fluted_crystal'
+    glass.name='Headlamp_moulded_prismatic_glass'
     node=glass.node_tree.nodes.get('Principled BSDF')
-    node.inputs['Base Color'].default_value=(.58,.65,.60,.34)
-    node.inputs['Alpha'].default_value=.34
+    node.inputs['Base Color'].default_value=(.30,.35,.33,.28)
+    node.inputs['Alpha'].default_value=.28
     node.inputs['Roughness'].default_value=.14
-    node.inputs['Metallic'].default_value=.06
-    glass.diffuse_color=(.58,.65,.60,.34)
+    node.inputs['Metallic'].default_value=0
+    node.inputs['Coat Weight'].default_value=.18
+    glass.diffuse_color=(.30,.35,.33,.28)
     return glass
+
+
+def _headlamp_fluted_lens(api,name,loop,mapper,material,optics,body,depth,crown):
+    """Continuous moulded optical ribs clipped to the real trapezoidal lens.
+
+    The old thin, widely spaced tubes covered little of the clear pane.  This
+    complete surface has fine cylindrical flutes and four subtle optical zones,
+    so its highlights remain broken up after texture-free glTF export.
+    """
+    lo,hi=min(p[0] for p in loop),max(p[0] for p in loop)
+    # Skip the tangent at each extreme of the rounded outline: it has zero
+    # height and would collapse an entire grid column into degenerate faces.
+    epsilon=(hi-lo)*1e-5
+    lo+=epsilon;hi-=epsilon
+    ribs,across,rows=84,4,8
+    vertices=[];faces=[]
+    for i in range(ribs*across+1):
+        u=lo+(hi-lo)*i/(ribs*across)
+        hits=[]
+        for a,b in zip(loop,loop[1:]+loop[:1]):
+            if (a[0]<=u<b[0]) or (b[0]<=u<a[0]):
+                t=(u-a[0])/(b[0]-a[0])
+                hits.append(a[1]+(b[1]-a[1])*t)
+        z0,z1=min(hits),max(hits)
+        phase=(i%across)/across
+        flute=.00065*(.5-.5*math.cos(math.tau*phase))
+        for j in range(rows+1):
+            v=j/rows
+            z=z0+(z1-z0)*v
+            optical_zone=.82+.18*math.cos(4*math.pi*v)
+            bevel=min(1.,v*18,(1-v)*18)
+            radial=(2*(u-lo)/(hi-lo)-1)**2
+            d=depth+crown*(1-radial)*4*v*(1-v)+flute*optical_zone*bevel
+            vertices.append(mapper(u,z,d))
+    stride=rows+1
+    for i in range(ribs*across):
+        for j in range(rows):
+            a=i*stride+j;b=(i+1)*stride+j
+            faces.append((a,b,b+1,a+1))
+    ob=_surface(api,name+'_moulded_fluted_glass',vertices,faces,material,body)
+    # A narrow diffuse optical facet per flute breaks the otherwise perfectly
+    # sharp alpha-blended view of the bowl in standard PBR viewers. It is part
+    # of the moulded surface, not a wire grid laid over a clear headlamp.
+    ob.data.materials.append(optics)
+    for face in ob.data.polygons:
+        if (face.index//rows)%across==1:
+            face.material_index=1
+    return ob
 
 
 def _lens(api, name, loop, mapper, lens_mat, body, mats, sign=1,
@@ -278,10 +359,16 @@ def _lens(api, name, loop, mapper, lens_mat, body, mats, sign=1,
     inner=_scale(loop,frame_width)
     _ring(api,name+'_flush_gasket',loop,inner,mapper,mats['rubber'],body,(.002,recess),sign)
     if reflector:
-        _patch(api,name+'_reflector_bowl',_scale(inner,.985),mapper,mats['reflector'],body,recess-.009,-.009,sign)
         if name.startswith('headlamp_'):
             _headlamp_reflector(api,name,inner,mapper,body,mats)
-    _patch(api,name+'_curved_glass',inner,mapper,lens_mat,body,recess,crown,sign)
+        elif name.startswith('yellow_driving_lamp_'):
+            _headlamp_reflector(api,name,inner,mapper,body,mats,depth_offset=-.012)
+        else:
+            _patch(api,name+'_reflector_bowl',_scale(inner,.985),mapper,mats['reflector'],body,recess-.009,-.009,sign)
+    if name.startswith('headlamp_'):
+        _headlamp_fluted_lens(api,name,inner,mapper,lens_mat,mats['lens_rib'],body,recess,crown)
+    else:
+        _patch(api,name+'_curved_glass',inner,mapper,lens_mat,body,recess,crown,sign)
     return inner
 
 
@@ -303,14 +390,14 @@ def _flutes(api,name,loop,mapper,mat,body,depth,count=14,horizontal=2):
         if hit:
             a,b=hit
             pts=[mapper(u,a+.003+(b-a-.006)*k/2,depth) for k in range(3)]
-            api.tube(name+'_vertical_'+str(j),pts,.00042,mat,body,sides=4)
+            api.tube(name+'_vertical_'+str(j),pts,.00025,mat,body,sides=4)
     for j in range(horizontal):
         z=z0+(z1-z0)*(j+1)/(horizontal+1)
         hit=intersections(z,1)
         if hit:
             a,b=hit
             pts=[mapper(a+.003+(b-a-.006)*k/4,z,depth) for k in range(5)]
-            api.tube(name+'_horizontal_'+str(j),pts,.00036,mat,body,sides=4)
+            api.tube(name+'_horizontal_'+str(j),pts,.00022,mat,body,sides=4)
 
 
 def _front(api, body, mats):
@@ -318,39 +405,58 @@ def _front(api, body, mats):
     apron=lambda u,z,d=0:_apron_map(True,u,z,d)
     headlamp_glass=_headlamp_glass(mats)
     # The nose is a thin continuous steel panel, with a rolled leading edge.
+    from carrosserie import width_at
+    def steel_backing(u,z):
+        # Keep this hidden support inside the rounded wing at every height.
+        # A constant 749 mm half-width pierced its upper shoulder by a few mm.
+        edge_x=face(.749,z,-.055)[0]
+        half_width=min(.749,width_at(edge_x,z-FRONT_NOSE_DROP)-.003)
+        return face(u*half_width/.749,z,-.055)
     _skin(api,'front_steel_nose',[( (-.749,.749,.635,.815),None)],
-          lambda u,z:face(u,z,-.023),mats['paint'],body)
+          steel_backing,mats['paint'],body)
     _skin(api,'bonnet_rolled_front_lip',[( (-.727,.727,.796,.815),None)],
           lambda u,z:face(u,z,.001*math.sin((z-.796)/.019*math.pi)),mats['paint'],body)
     _skin(api,'front_lower_fascia_lip',[( (-.744,.744,.635,.650),None)],
           face,mats['paint'],body)
     grille=_outline([(-.402,.650),(.402,.650),(.439,.792),(-.439,.792)],.005,9)
     _patch(api,'grille_deep_open_slots',grille,face,mats['gap'],body,-.006)
-    # Four slightly crowned, flat red bars sit within the fascia, not outside it.
-    for i,z in enumerate((.662,.697,.732,.767)):
+    # Three painted slats below the separate upper bonnet edge. Their broad
+    # faces and recessed black slots match the original 1989/1990 front panel.
+    for i,z in enumerate((.672,.714,.756)):
         w=.400+(z-.650)/.142*.037
-        slat=_rect(-w,w,z-.006,z+.006,.003,12)
-        _patch(api,'grille_red_slat_'+str(i),slat,face,mats['paint'],body,.002,.001)
+        slat=_rect(-w,w,z-.010,z+.010,.003,12)
+        _patch(api,'grille_painted_slat_'+str(i),slat,face,mats['paint'],body,.002,.001)
+        underside=_rect(-w,w,z-.011,z-.007,.001,12)
+        _patch(api,'grille_slat_shadow_'+str(i),underside,face,mats['gap'],body,-.001)
     crest=_rect(-.027,.027,.676,.784,.005,4)
     _patch(api,'grille_lion_black_mount',crest,face,mats['trim'],body,.006,.001)
-    lion=[(-.011,-.041),(.003,-.030),(.010,-.014),(.001,-.005),(.013,.004),(.019,.025),(.006,.032),(.004,.045),(-.008,.041),(-.014,.029),(-.007,.018),(-.022,.011),(-.025,-.005),(-.014,-.014),(-.017,-.028),(-.025,-.037)]
-    api.panel('grille_standing_lion',[face(y,.732+z,.010) for y,z in lion],mats['badge'],body,.0015,0)
-    api.tube('grille_lion_tail',[face(-.009,.714,.012),face(-.029,.727,.012),face(-.025,.752,.012)],.0019,mats['badge'],body,sides=4)
+    # This era's lion is a thin metallic outline on a black vertical cartouche.
+    # Both legs, the raised foreleg and the curled tail remain open black inside.
+    lion=[(-.013,-.039),(-.003,-.029),(-.004,-.016),(.003,-.010),
+          (.011,-.023),(.008,-.038),(.017,-.039),(.022,-.022),
+          (.013,-.001),(.015,.016),(.021,.025),(.016,.032),
+          (.010,.031),(.010,.043),(.002,.042),(-.006,.031),
+          (-.018,.034),(-.023,.025),(-.014,.021),(-.007,.025),
+          (-.008,.013),(-.021,.011),(-.026,.001),(-.019,-.004),
+          (-.011,.005),(-.005,.005),(-.012,-.009),(-.012,-.023),
+          (-.023,-.033),(-.021,-.039)]
+    api.tube('grille_lion_outline',[face(y,.732+z,.0105) for y,z in lion],
+             .00105,mats['badge'],body,cyclic=True,sides=4)
+    api.tube('grille_lion_tail',[face(-.012,.717,.0105),face(-.025,.722,.0105),
+             face(-.026,.736,.0105),face(-.020,.741,.0105)],.00105,mats['badge'],body,sides=4)
     for side,label in ((1,'L'),(-1,'R')):
         base=[(.406,.647),(.688,.650),(.678,.793),(.446,.796)]
         loop=_outline([(side*y,z) for y,z in (base if side>0 else reversed(base))],.009,7)
         inner=_lens(api,'headlamp_'+label,loop,face,headlamp_glass,body,mats,recess=.002,crown=.003)
-        _flutes(api,'headlamp_optics_'+label,_scale(inner,.98),face,mats['lens_rib'],body,.005,22,3)
         indicator=_outline([(side*y,z) for y,z in ([(.693,.652),(.746,.657),(.736,.788),(.685,.791)] if side>0 else reversed([(.693,.652),(.746,.657),(.736,.788),(.685,.791)]))],.006,6)
         inner=_lens(api,'amber_corner_indicator_'+label,indicator,face,mats['amber'],body,mats,recess=.001,crown=.0015,reflector=False)
         _flutes(api,'amber_indicator_prisms_'+label,_scale(inner,.96),face,mats['yellow_rib'],body,.003,5,7)
     lamps={}
     for side in (-1,1):
         lamps[side]=_rect(side*.54-.105,side*.54+.105,.348,.462,.015,6)
-    vent=_outline([(-.262,.316),(.262,.316),(.291,.382),(-.291,.382)],.009,8)
+    vent=_outline([(-.365,.316),(.365,.316),(.399,.365),(-.399,.365)],.009,8)
     cells=[((-.86,-.69,.263,.536),None),((-.69,-.40,.263,.536),lamps[-1]),
-           ((-.40,-.31,.263,.536),None),((-.31,.31,.263,.536),vent),
-           ((.31,.40,.263,.536),None),((.40,.69,.263,.536),lamps[1]),
+           ((-.40,.40,.263,.536),vent),((.40,.69,.263,.536),lamps[1]),
            ((.69,.86,.263,.536),None)]
     _skin(api,'front_one_piece_sculpted_valance',cells,apron,mats['paint'],body)
     _ring(api,'front_air_intake_recess',vent,_scale(vent,.94),apron,mats['paint'],body,(0,-.035))
@@ -367,12 +473,21 @@ def _front(api, body, mats):
         for radius in (.014,.027):
             pts=[apron(cy+radius*math.cos(a*math.tau/32),cz+radius*math.sin(a*math.tau/32),-.0065) for a in range(32)]
             api.tube('driving_lamp_fresnel_'+label+str(radius),pts,.00055,mats['yellow_rib'],body,cyclic=True,sides=4)
-    mount=_rect(-.249,.249,.412,.520,.006,7)
+    mount=_rect(-.286,.286,.412,.538,.008,7)
     plate=_rect(-.230,.230,.421,.511,.004,7)
     plate_map,plate_normal=_plate_plane(apron,.466,1)
     _patch(api,'front_plate_surround',mount,plate_map,mats['trim'],body,.004)
     _patch(api,'front_numberplate',plate,plate_map,mats['plate_front'],body,.006)
     api.text_mesh('front_plate_text','205 GTI',plate_map(0,.466,.008),.063,mats['plate_ink'],body,plate_normal,(0,1,0),.342)
+    for y in (-.207,.207):
+        api.cylinder('front_plate_fastener',plate_map(y,.467,.0085),.0025,.002,
+                     mats['metal'],body,axis='X',vertices=12,edge=.0002)
+    # Two small mounting screws and lower retaining tabs sit in the driving
+    # lamp rims; the cover itself remains the original yellow fluted glass.
+    for side,label in ((1,'L'),(-1,'R')):
+        for y in (side*.54-.088,side*.54+.088):
+            api.cylinder('driving_lamp_adjuster_'+label,apron(y,.405,-.006),
+                         .004,.003,mats['steel'],body,axis='X',vertices=16,edge=.0004)
     lip=[]
     for j in range(81):
         u=-.85+1.70*j/80
@@ -383,8 +498,14 @@ def _front(api, body, mats):
 def _rear(api, body, mats):
     face=lambda u,z,d=0:_map(False,u,z,d)
     apron=lambda u,z,d=0:_apron_map(False,u,z,d)
+    def carrier(u,z):
+        # The upper lamp rail meets the narrower lower hatch corners at Y .718.
+        # Taper the last 50 mm so the old full-width carrier cannot protrude
+        # through the newly lowered rear shoulders as little square red ears.
+        t=max(0.,min(1.,(z-.775)/.050))
+        return face(u*(1-t+t*.718/.749),z,-.006)
     _skin(api,'rear_curved_lower_tailgate',[( (-.749,.749,.596,.825),None)],
-          lambda u,z:face(u,z,-.006),mats['paint'],body,-1)
+          carrier,mats['paint'],body,-1)
     applique=_rect(-.548,.548,.637,.804,.006,14)
     _patch(api,'rear_flush_ribbed_applique',applique,face,mats['trim'],body,.001,0,-1)
     for i in range(8):

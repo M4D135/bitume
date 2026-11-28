@@ -1,38 +1,96 @@
 # Peugeot 205 GTI 1.9 — modèle autonome
 
-Reconstitution visuelle procédurale originale d’une **Peugeot 205 GTI 1.9 rouge, référence 1989 / phase 1.5, conduite à gauche**. La carrosserie, les vitrages, les jantes à huit ouvertures, les pneus, les feux, les badges et l’habitacle sont construits en géométrie par les scripts de ce dossier. Les matériaux n’utilisent aucune texture image externe. Aucun modèle tiers n’a été importé et aucune photographie source n’est versionnée.
+**Révision 4 — 28 novembre 2026.** Reconstitution visuelle procédurale originale d’une **Peugeot 205 GTI 1.9, référence 1989 / phase 1.5, conduite à gauche**, avec habitacle Ramier et six couleurs de carrosserie. La géométrie comprend carrosserie, vitrages, jantes à huit ouvertures, pneus, feux, badges et intérieur complet. Le rouge Vallelunga est la teinte par défaut.
+
+Aucun modèle tiers ni aucune photographie n’est intégré à l’asset. Les exports n’emploient aucune texture image. Le fichier Blender ajoute un grain de surface calculé par ses nœuds de matériaux ; les formats d’échange conservent les matériaux PBR et les recettes de ce grain, dont l’application dans un autre moteur reste à réaliser.
 
 **Le modèle est livré séparément du jeu.** Il n’est ajouté ni à son catalogue, ni à sa physique, ni à son rendu. Les roues et le volant ont leurs propres pivots pour permettre une intégration ultérieure. Il s’agit d’une interprétation modélisée d’après références, pas d’un scan ni d’un modèle CAO constructeur.
 
 ![Vue avant du GLB exporté](apercus/avant.png)
 
-## Reprise des volumes
+## Révision 4 : nez plus bas et volumes plus arrondis
 
-Cette révision reprend les volumes d’après les vues de profil, de trois-quarts et de détail d’une GTI 1.9 de 1989. La porte avant a été raccourcie en avançant le montant B ; la fin du pavillon a également été avancée. Le toit possède une double courbure et des bords roulés. La ceinture de vitrage légèrement abaissée et les coins arrondis de custode rétablissent la silhouette de la trois-portes.
+La nouvelle comparaison avec les photographies de profil, de trois-quarts avant et arrière fournies par l’utilisateur montre que la hauteur totale et les roues n’étaient pas la principale cause de l’aspect trop haut : le nez, les moulures latérales et les deux façades étaient placés trop haut sur la caisse. Cette révision corrige ces pièces séparément, en conservant l’empattement, le diamètre des roues, le sommet du toit et le poste de conduite.
 
-Les flancs ont un épaulement continu et un léger bombé, le capot une retombée arrondie et les extensions d’ailes une face plate avec des retours moulés. Les pare-chocs et les jupes enveloppent les coins de caisse. Les phares trapézoïdaux et les longues portées sont logés dans ces surfaces ; les rétroviseurs ont été reconstruits par sections galbées. Les vitrages traversent de vraies ouvertures dans les tôles et leurs joints suivent les mêmes surfaces.
+Le nez d’aile passe de **0,843 à 0,778 m**. La base du pare-brise reste à **0,896 m** : le capot descend désormais de **118 mm** jusqu’au nez, contre 53 mm auparavant. Les phares et la calandre suivent ce déplacement sans écrasement des optiques. Les bandeaux et boucliers descendent de **70 mm** ; le hayon rejoint maintenant la façade arrière à **0,755 m**, avec ses feux et son applique déplacés en cohérence. Ces valeurs sont des choix de reconstruction issus de la comparaison visuelle, pas des mesures constructeur.
 
-Il s’agit de modifications de la géométrie et des proportions, conservées dans les trois formats livrés. Les positions de silhouette ajustées sur photographies sont des estimations visuelles, pas des cotes constructeur.
+La plage arrière et les doublures du pare-brise sont raccordées à cette coque, en conservant les sièges et le poste de conduite. Le capot reçoit un bombé plus progressif et deux plis emboutis discrets. Les épaules des flancs s’étendent sur **105 mm** au lieu de 80 mm ; les coins de boucliers suivent une courbe tangente à leur face. Le raccord entre les montants avant et le pavillon, les épaules du toit et les contours de vitrage ont été adoucis pour supprimer les changements de pente trop brusques.
+
+Les vues extérieures sont également prises plus bas, proches du niveau des optiques. La vue de profil orthographique conserve son cadrage et permet de comparer les formes sans effet de perspective. Les photographies de référence servent à observer les formes ; elles ne sont pas intégrées au modèle ni au dépôt.
+
+## Acquis de la révision 3 : silhouette, roues et habitacle
+
+La comparaison avec les vues réelles a conduit à reprendre l’arrière : **le pavillon se prolonge de 16,5 cm**, sa terminaison se rapproche de l’essieu arrière, le hayon devient plus redressé et sa vitre descend vers la traverse des feux. Le raccord de l’aile arrière suit cette nouvelle ligne. Ces changements corrigent le profil trop fuyant de la révision précédente, tout en conservant longueur, empattement et hauteur nominale. La plage arrière et le ciel de toit ont été raccordés à cette coque.
+
+Les extensions d’ailes ont une large face plane, avec de petits retours moulés. Les liserés rouges, les badges latéraux à lettres détourées, les rétroviseurs et les faces avant/arrière ont été détaillés. Les jantes possèdent désormais une **face creusée**, des transitions galbées vers le moyeu, huit ouvertures et leur profondeur réelle ; les ouvertures sont construites directement dans le maillage. L’aspect des optiques et les réglages de peinture, de plastique, de verre et d’alliage ont été repris.
+
+Le contrôle rapproché des phares a conduit à remplacer la vitre presque lisse par une **surface continue à 84 nervures optiques**, avec un réflecteur embouti aux sections intérieures arrondies. Les stries sont de la géométrie, conservée dans le GLB et l’échange FERRO ; aucun effet de réfraction propre à Blender n’est requis pour les voir. Le matériau reste une approximation PBR du verre moulé d’époque.
+
+Le gros plan sur la voiture complète a aussi révélé une tôle d’appui de façade qui traversait légèrement le galbe des ailes avant. Sa largeur suit désormais l’intérieur du flanc, ce qui supprime les marques triangulaires sans modifier la silhouette extérieure.
+
+L’habitacle suit la présentation de 1989 : **sellerie Ramier** à deux champs gris séparés par un liseré rouge, bourrelets en cuir et coutures, moquette rouge et planche anthracite. Le combiné comprend six instruments : vitesse, compte-tours, pression d’huile, carburant, température d’huile et température d’eau. Graduations, chiffres, aiguilles orange, odomètre et colonne centrale de voyants sont de la géométrie. La planche possède une ouverture réelle derrière la visière du combiné.
+
+Le volant à trois branches comporte un moyeu triangulaire, l’inscription GTI et sa couture intérieure. La console reçoit les aérateurs à ailettes, trois commandes de chauffage rondes, trois poussoirs, montre, cendrier et radio cassette. Le pommeau conserve le schéma de boîte BE1 avec marche arrière à gauche de la première. Les contre-portes, poignées, poches, ceintures, tapis, pédales, ciel de toit, pare-soleil et rétroviseur central complètent la vue intérieure. **Le même habitacle est présent dans les vues extérieures et depuis le siège conducteur.**
+
+La dernière revue a corrigé deux défauts visibles en gros plan : les coutures rouges des dossiers suivent désormais le galbe réel des bourrelets au lieu de flotter devant leurs sommets ; le couvercle supérieur côté passager suit la courbure de la planche, avec un relief de 1,5 mm et son joint périphérique.
+
+Ces formes restent une reconstruction d’après photographies et brochure. Les détails et cotes de surface sont des estimations visuelles ; cette révision améliore la fidélité et les matières sans constituer un scan ni une certification de photoréalisme.
+
+### Historique conservé
+
+La révision 2, publiée au commit [`644824b`](https://github.com/M4D135/bitume/commit/644824bb881174be96c67c64977bc7cdc3f250a5), comportait **203 547 triangles**, 44 maillages distincts et 39 matériaux. Elle avait introduit le toit à double courbure, les ouvertures réelles de vitrage, les flancs bombés, les boucliers enveloppants et les pivots indépendants. Les mesures de cette ancienne livraison restent attachées à ce commit ; les rapports présents dans ce dossier décrivent la révision 4.
 
 ## Fichiers
 
 | Fichier | Usage |
 |---|---|
-| `peugeot-205-gti.blend` | Scène Blender éditable, modèle seul, organisée en groupes et pièces. |
-| `peugeot-205-gti.glb` | Export glTF 2.0 binaire autonome, avec matériaux et hiérarchie. |
-| `peugeot-205-gti.ferro.json.gz` | Échange géométrique destiné à une future adaptation FERRO ; triangles, matériaux et transformations. |
-| `generer.py` | Générateur principal Blender et exports ; peut aussi produire les aperçus. |
+| `peugeot-205-gti.blend` | Scène Blender éditable, géométrie et grain procédural natif. |
+| `peugeot-205-gti.glb` | Export glTF 2.0 autonome, hiérarchie, PBR et six variantes `KHR_materials_variants`. |
+| `couleurs/*.glb` | Six GLB autonomes, chacun avec sa couleur déjà sélectionnée. |
+| `peugeot-205-gti.ferro.json.gz` | Échange géométrique destiné à une future adaptation FERRO : triangles, matériaux, recettes et transformations. |
+| `generer.py` | Construction principale, roues, exports et rendus du GLB réimporté. |
 | `carrosserie.py` | Flancs, ailes, élargisseurs, capot, moulures et ouvrants inférieurs. |
-| `pavillon.py` | Pavillon à double courbure, montants, vitrages, hayon et soubassement. |
-| `facades.py` | Boucliers enveloppants, jupes, calandre et optiques encastrées. |
-| `retroviseurs.py` | Coques galbées, supports et glaces des rétroviseurs. |
-| `interieur.py` | Construction de l’habitacle, des sièges, instruments et du volant. |
-| `modele.json` | Repères, dimensions nominales, pivots et statistiques d’export. |
-| `valide_glb.py` | Contrôle structurel et géométrique du GLB, en Python standard. |
-| `valide_ferro.py` | Contrôle indépendant de l’export FERRO et comparaison avec le GLB. |
-| `validation.json` | Rapport de validation du GLB livré. |
-| `validation-ferro.json` | Rapport de concordance FERRO/GLB, avec empreintes SHA-256 des deux exports. |
-| `apercus/` | Vues avant, arrière et profil, rendues après réimportation du **vrai GLB exporté**. |
+| `pavillon.py` | Pavillon, montants, vitrages, hayon, badges latéraux et soubassement. |
+| `facades.py` | Boucliers, jupes, calandre, optiques et face arrière. |
+| `retroviseurs.py` | Coques, supports et glaces des rétroviseurs extérieurs. |
+| `interieur.py` | Habitacle Ramier, instrumentation, commandes, garnitures et volant. |
+| `couleurs.py` / `couleurs.json` | Palette, export des variantes, valeurs PBR et empreintes des six GLB. |
+| `finitions.py` / `materiaux.json` | Recettes du grain de peinture, plastique, cuir, tissu, caoutchouc et alliage. |
+| `modele.json` | Révision, repères, dimensions, pivots, position de l’œil conducteur et statistiques. |
+| `valide_glb.py` / `validation.json` | Contrôle structurel et géométrique du GLB et rapport de la livraison. |
+| `valide_ferro.py` / `validation-ferro.json` | Concordance FERRO/GLB, transformations et empreintes SHA-256. |
+| `valide_couleurs.py` / `validation-couleurs.json` | Contrôle indépendant des variantes, PBR, buffers et invariants des six livrées. |
+| `finir_apercus.py` | Planches de présentation et débruitage OIDN optionnel des images rendues. |
+| `compacter_ferro.py` | Compression gzip supplémentaire, optionnelle et sans perte, du même JSON FERRO. |
+| `apercus/` | Vues extérieures, cockpit, tableau, sellerie, compteurs, jante et couleurs. |
+| `apercus/rendus.json` | Paramètres des rendus, GLB sources et empreintes correspondant aux captures. |
+
+## Les six couleurs
+
+La palette reprend six noms indiqués pour 1989 dans le nuancier GTiPowers, source secondaire citée ci-dessous. **Les valeurs numériques sont des approximations visuelles**, sans échantillon de peinture d’époque mesuré ni étalonnage spectral. Les différences de vernis et de finition métallique font partie des réglages PBR.
+
+| Couleur | Identifiant | GLB autonome |
+|---|---|---|
+| Rouge Vallelunga | `rouge-vallelunga` | [peugeot-205-gti-rouge-vallelunga.glb](couleurs/peugeot-205-gti-rouge-vallelunga.glb) |
+| Blanc Meije | `blanc-meije` | [peugeot-205-gti-blanc-meije.glb](couleurs/peugeot-205-gti-blanc-meije.glb) |
+| Noir | `noir` | [peugeot-205-gti-noir.glb](couleurs/peugeot-205-gti-noir.glb) |
+| Gris Graphite | `gris-graphite` | [peugeot-205-gti-gris-graphite.glb](couleurs/peugeot-205-gti-gris-graphite.glb) |
+| Gris Futura | `gris-futura` | [peugeot-205-gti-gris-futura.glb](couleurs/peugeot-205-gti-gris-futura.glb) |
+| Bleu Topaze | `bleu-topaze` | [peugeot-205-gti-bleu-topaze.glb](couleurs/peugeot-205-gti-bleu-topaze.glb) |
+
+Le GLB principal transporte les six variantes via **`KHR_materials_variants`** : un lecteur compatible peut changer de couleur en réutilisant le même maillage. Pour un lecteur sans sélecteur de variantes, ouvrir directement le GLB de la couleur voulue dans `couleurs/` ; son matériau de carrosserie par défaut est déjà réglé. Les six fichiers autonomes contiennent chacun le modèle complet.
+
+Seul `Carrosserie_peinture` change. La géométrie, les pivots, l’habitacle, les optiques et les liserés rouges GTI sont identiques. `couleurs.json` donne les valeurs sRGB indicatives, les composantes linéaires `baseColor`, la rugosité, la métallicité et le vernis. Pour l’échange FERRO, appliquer le préréglage uniquement au matériau `materials.Carrosserie_peinture`, sans modifier `GTI_red_inlay` ni les autres matériaux.
+
+## Matériaux et grain procédural
+
+Les surfaces partagent des réglages PBR de couleur, rugosité, métallicité et vernis. Les détails construits en géométrie — coutures, trame des sièges, inscriptions, ailettes, stries et sculptures — se retrouvent dans les exports.
+
+`finitions.py` ajoute au **fichier `.blend` seulement** un microrelief calculé par `Noise Texture → Bump → Principled BSDF Normal`. Les recettes sont consignées dans `materiaux.json` : plastique moulé, cuir fin, fibres tissées, caoutchouc, alliage et très légère peau d’orange de peinture. Aucun fichier de texture n’est créé.
+
+Le **GLB conserve le PBR standard** et la recette dans `extras.procedural_finish`. Le réseau de nœuds Blender n’est pas un shader glTF portable : un lecteur glTF ne reproduit donc pas automatiquement ce microrelief. L’export FERRO transporte aussi la recette comme métadonnée ; son interprétation doit être raccordée au shader du moteur lors d’une future intégration.
+
+Les captures de `apercus/` sont des rendus du **GLB réellement exporté puis réimporté dans une scène vide**, avec son PBR standard. Le grain natif du `.blend` n’est pas réappliqué à ces captures. Elles permettent ainsi de juger la géométrie et les matériaux présents dans l’asset d’échange. Le manifeste `rendus.json` consigne les sources, caméras, exposition et réglages de rendu ; un éventuel débruitage des images réduit le bruit d’échantillonnage sans ajouter de détails au modèle.
 
 ## Ouvrir le modèle
 
@@ -79,6 +137,17 @@ Les coordonnées de ce tableau sont les pivots dans le repère du modèle en pos
 
 `body`, `glazing` et `interior` regroupent les pièces fixes. Le volant possède une orientation locale inclinée : conserver cette orientation et lui composer une rotation autour de son axe local. Aucun clip d’animation n’est fourni. Le braquage, le roulement, la suspension, les collisions et la conduite restent à raccorder au système du jeu. Pour le roulement idéal, l’angle parcouru vaut la distance divisée par le rayon nominal ; le signe dépend de la convention de rotation du moteur.
 
+### Vue conducteur
+
+Les deux repères suivants sont consignés dans `modele.json`, dans le repère local du véhicule posé au repos. Appliquer la transformation du véhicule pour obtenir leur position dans le monde.
+
+| Repère | Blender `[X, Y, Z]` | glTF / FERRO `[X, Y, Z]` |
+|---|---|---|
+| Œil conducteur | `[-0.44, 0.34, 1.165]` | `[-0.44, 1.165, -0.34]` |
+| Cible du regard | `[1.6, 0.34, 1.04]` | `[1.6, 1.04, -0.34]` |
+
+Le rendu `cockpit.png` emploie une focale Blender de 25 mm. Ce cadrage constitue un point de départ ; la conversion en champ de vision dépend du capteur et du rapport de l’image choisis par le moteur. Aucun modèle d’intérieur séparé n’est substitué à la voiture pour cette vue. Les aiguilles sont en pose statique ; leur animation et leurs pivots propres restent à préparer si le jeu doit les piloter.
+
 ## Contrat de l’export FERRO
 
 Après décompression gzip, le JSON porte le format `bitume-procedural-mesh-1`. Il contient `groups`, `materials` et `shapes`. Il s’agit d’un format d’échange autonome ; aucun importeur n’a été ajouté au jeu.
@@ -107,49 +176,100 @@ Lors d’une future adaptation au moteur, `FRender.forme(nom, triangles)` recevr
 
 ## Reconstruire
 
-Depuis la racine du dépôt, avec Blender accessible dans `PATH` :
+Depuis la racine du dépôt, avec **Blender 4.3 ou ultérieur** accessible dans `PATH` :
 
 ```bash
 cd modeles/peugeot-205-gti
 blender -b --python generer.py -- --output .
 ```
 
-Pour reconstruire aussi les aperçus, depuis ce même dossier :
+Cette commande recrée le `.blend`, le GLB principal, l’échange FERRO, les six GLB de couleur et leurs manifestes. Le choix par défaut est rouge Vallelunga. Pour choisir une autre couleur dans la scène Blender et comme présentation initiale du GLB principal, ajouter par exemple `--colour bleu-topaze` ; les six variantes restent produites.
+
+Pour reconstruire également les neuf vues de détail et les six aperçus de couleur :
 
 ```bash
-blender -b --python generer.py -- --output . --render --samples 112 --resolution 1600
+blender -b --python generer.py -- --output . --render --samples 80 --resolution 1600 \
+  --views avant,arriere,profil,cockpit,tableau,sellerie,compteurs,jante,optique --render-colours
 ```
 
-Les six scripts de construction (`generer.py`, `carrosserie.py`, `pavillon.py`, `facades.py`, `retroviseurs.py` et `interieur.py`) doivent rester dans le même dossier. Le script recrée la scène du processus Blender lancé et remplace les exports dans le dossier de sortie ; utiliser un autre `--output` pour conserver des retouches manuelles. Aucun téléchargement ni module Python externe n’est nécessaire.
+`--views` sélectionne les cadrages dans une liste séparée par des virgules. La vue `face` est également disponible. Les couleurs sont rendues avec le même cadrage de trois-quarts avant, depuis leurs GLB autonomes. Les rendus utilisent Cycles et AgX ; la durée dépend du matériel et du nombre d’échantillons. Le script active le débruitage intégré uniquement lorsque la distribution de Blender le permet.
+
+Les scripts `generer.py`, `carrosserie.py`, `pavillon.py`, `facades.py`, `retroviseurs.py`, `interieur.py`, `couleurs.py` et `finitions.py` doivent rester dans le même dossier. Le générateur recrée la scène du processus Blender lancé et remplace les exports dans le dossier de sortie ; utiliser un autre `--output` pour conserver des retouches manuelles. La construction des modèles ne nécessite aucun téléchargement ni module Python externe à Blender.
+
+### Compression gzip de la livraison
+
+L’archive FERRO livrée utilise une compression gzip supplémentaire avec Zopfli. Elle contient **exactement les mêmes octets JSON** que l’export du générateur : aucun sommet, triangle, nombre ou chiffre de précision n’est retiré. Cette étape reste facultative ; tout décompresseur gzip habituel peut ouvrir le résultat.
+
+```bash
+python3 -m pip install zopfli==0.4.3
+python3 compacter_ferro.py peugeot-205-gti.ferro.json.gz
+```
+
+L’outil vérifie l’identité des octets après décompression avant de remplacer le fichier. `--output` permet d’écrire une copie et `--report` d’enregistrer les empreintes. Régénérer ensuite `validation-ferro.json` avec la commande de la section **Vérifier**, car l’empreinte du gzip change.
+
+### Planches et débruitage optionnel
+
+`finir_apercus.py` crée trois planches à partir des captures : `six-couleurs.png`, `habitacle.png` et `exterieur.png`. La commande suivante requiert Pillow et compose seulement les planches :
+
+```bash
+python finir_apercus.py apercus
+```
+
+Pour une installation sans OIDN intégré à Blender, le débruitage externe utilise en plus NumPy et `oidn==0.2.1`. Exemple, depuis le dossier du modèle :
+
+```bash
+python -m pip install pillow numpy oidn==0.2.1
+python finir_apercus.py apercus --denoise --backup-originals /chemin/temporaire/rendus-bruts
+```
+
+Remplacer le dernier chemin par le dossier où conserver les rendus bruts. L’option `--denoise` applique Intel Open Image Denoise aux images ; elle ne modifie ni le modèle, ni ses matériaux, ni ses éclairages. Le script ignore ce filtre externe lorsque le manifeste indique que Blender a déjà utilisé son débruitage natif. Les empreintes des images brutes et débruitées sont consignées dans `apercus/rendus.json`, avec les empreintes des GLB sources. Ces dépendances sont réservées à la finition des aperçus et ne sont pas nécessaires à la génération ou à la validation des modèles.
 
 ## Vérifier
 
-Les deux validateurs utilisent uniquement Python standard. Depuis `modeles/peugeot-205-gti` :
+Les trois validateurs utilisent uniquement Python standard. Depuis `modeles/peugeot-205-gti` :
 
 ```bash
 python3 valide_glb.py --output validation.json peugeot-205-gti.glb
 python3 valide_ferro.py --output validation-ferro.json peugeot-205-gti.ferro.json.gz peugeot-205-gti.glb
+python3 valide_couleurs.py . --output validation-couleurs.json
 ```
 
-Le code retour est `0` si les contrôles passent, `1` en cas de défaut. Le premier contrôle les buffers embarqués, les indices, les coordonnées et normales, les triangles, la hiérarchie et les pivots. Le second recompose indépendamment les matrices, dénormalise les formes et compare les deux exports globalement et pièce par pièce.
+Le code retour est `0` si les contrôles passent, `1` en cas de défaut. Le premier contrôle les buffers embarqués, les indices, coordonnées, normales, triangles, hiérarchie et pivots. Le deuxième recompose indépendamment les matrices, dénormalise les formes et compare les exports globalement, puis par pièce et par matériau : les deux matériaux d’un même phare sont ainsi vérifiés séparément. Le troisième lit les fichiers sans importer le générateur de couleurs : il contrôle la correspondance des six variantes, leurs valeurs PBR, l’identité des buffers géométriques, les pivots et la conservation des matériaux qui ne sont pas la peinture.
 
-### Mesures de l’export livré
+### Mesures de la révision 4 livrée
 
-Les deux rapports sont valides, sans erreur ni avertissement.
+Les rapports `validation.json` et `validation-ferro.json` sont valides, sans erreur ni avertissement. Le contrôle des six couleurs porte le statut `passed`.
 
 | Mesure | Résultat |
 |---|---:|
-| Triangles instanciés, GLB et FERRO | 203 547 |
-| Maillages distincts / matériaux / images dans le GLB | 44 / 39 / 0 |
-| Groupes / formes dans l’échange FERRO | 11 / 68 |
-| Triangles dégénérés détectés | 0 |
-| Boîte englobante totale X × Y × Z | 3,7040 × 1,6027 × 1,8455 m |
-| Écart maximal entre les AABB de chaque pièce GLB/FERRO | < 0,000001 m |
+| Triangles instanciés, GLB et FERRO | **395 292** |
+| Triangles des maillages uniques dans le GLB | 273 402 |
+| Maillages distincts / matériaux / images dans le GLB | 55 / 53 / 0 |
+| Nœuds actifs dans le GLB | 87 |
+| Groupes / formes dans l’échange FERRO | 11 / 77 |
+| Triangles de l’habitacle fixe / du volant | 69 069 / 6 588 |
+| Triangles dégénérés détectés | **0** |
+| Boîte englobante totale X × Y × Z, glTF | 3,7040 × 1,6016 × 1,8457 m |
+| Écart maximal entre les AABB de chaque pièce GLB/FERRO | < 0,00000006 m |
+| Taille du GLB principal | 6 724 392 octets |
+| Taille de l’échange FERRO gzip | 11 945 291 octets |
+| Taille du JSON FERRO décompressé | 81 214 952 octets |
+| Variantes / GLB autonomes contrôlés | 6 / 6 |
+| Buffers géométriques des six couleurs | Identiques au GLB principal |
+| Liserés rouges et pivots dans les six couleurs | Conservés |
 
-Le GLB partage certains maillages entre les quatre roues ; le nombre de formes FERRO et le nombre de maillages distincts GLB n’ont donc pas à être identiques. Les rapports constituent les mesures de référence après toute régénération. Ces contrôles portent sur l’asset, sans mesure de performances ni validation de conduite dans le jeu. Aucun jeu de LOD ou volume de collision séparé n’est fourni.
+Le GLB partage certains maillages entre les quatre roues. Les nombres de triangles uniques et instanciés sont donc différents ; le nombre de formes FERRO n’a pas à être égal au nombre de maillages distincts GLB. Les 53 matériaux du GLB incluent les six matériaux de variante. La boîte englobante totale comprend l’antenne, les rétroviseurs et les sculptures des pneus ; elle ne remplace pas les dimensions nominales de caisse.
+
+Les rapports et empreintes SHA-256 constituent la référence après chaque régénération. Ces contrôles valident la structure des assets et leur concordance, pas leur cadence en jeu ni une fidélité dimensionnelle issue d’un relevé physique.
+
+### État de l’intégration
+
+Le modèle reste livré séparément de Bitume. Aucun catalogue de voiture, simulation, conduite ou shader du jeu n’est modifié. Les roues et le volant disposent de leurs pivots, mais aucun clip d’animation n’est fourni. Il n’y a ni LOD, ni volume de collision dédié, ni animation des aiguilles. Le choix des LOD, la simplification pour les véhicules distants, les collisions, la suspension, la conduite, les miroirs et les recettes de matériaux restent à raccorder et à mesurer dans le moteur cible.
 
 ## Références de construction
 
+- [Peugeot — brochure française 205 GTI, millésime 1989](https://www.notice-utilisation-voiture.fr/brochures/peugeot/205/peugeot-205-1982/1-FRA-1989-GTI/) : brochure constructeur numérisée, cinq pages, utilisée pour la sellerie Ramier de la 1.9, le volant, la console et le schéma de boîte BE1. Le scan est une référence documentaire ; il n’est pas inclus dans l’asset.
+- [GTiPowers — nuancier et types mines 205 GTI](https://gtipowers.com/wp-content/uploads/2019/05/type-mine-Nuancier-GTI-Powers.pdf), page 1 : source secondaire, citant le *Guide de la 205 GTI* d’ETAI, pour la disponibilité des noms de couleurs par millésime. Les valeurs numériques de notre palette sont des choix de rendu, pas des valeurs colorimétriques extraites de ce document.
 - [News d’Anciennes — « Au volant d’une Peugeot 205 GTI 1.9, évidence et polyvalence »](https://newsdanciennes.com/au-volant-dune-peugeot-205-gti-1-9-evidence-et-polyvalence/) : reportage photographique original sur une GTI 1.9 de 1989 ; vues de profil, faces, détails et habitacle utilisées pour la reprise des volumes. Les photographies servent de références d’observation et ne sont pas incluses dans le dépôt.
 
 - [Peugeot / Stellantis — « 10 reasons why the Peugeot 205 GTI is the greatest hot hatch ever »](https://www.media.stellantis.com/uk-en/peugeot/press/10-reasons-why-the-peugeot-205-gti-is-the-greatest-hot-hatch-ever) : empattement de 2 420 mm, jantes Speedline de 15 pouces propres à la 1.9 et éléments d’identité visuelle GTI.
@@ -159,6 +279,20 @@ Le GLB partage certains maillages entre les quatre roues ; le nombre de formes F
 
 La largeur de 1,589 m est reprise comme enveloppe GTI de référence FIA. La hauteur de pavillon et certains détails de surface restent des choix de reconstruction visuelle. Les noms Peugeot, 205 GTI et Speedline identifient le véhicule et ses références ; ce modèle original n’est pas présenté comme un asset constructeur officiel.
 
+## Aperçus du modèle exporté
+
 ![Vue arrière du GLB exporté](apercus/arriere.png)
 
 ![Profil du GLB exporté](apercus/profil.png)
+
+![Vue conducteur du GLB exporté](apercus/cockpit.png)
+
+![Tableau de bord du GLB exporté](apercus/tableau.png)
+
+![Sellerie Ramier du GLB exporté](apercus/sellerie.png)
+
+Les vues [compteurs](apercus/compteurs.png), [jante](apercus/jante.png) et [optique](apercus/optique.png) permettent une inspection rapprochée.
+
+![Les six couleurs sur les GLB exportés](apercus/six-couleurs.png)
+
+Planches complémentaires : [extérieur](apercus/exterieur.png) et [habitacle](apercus/habitacle.png).

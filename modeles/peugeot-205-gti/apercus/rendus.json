@@ -1,0 +1,397 @@
+{
+  "engine": "Blender Cycles",
+  "samples": 80,
+  "width_px": 1600,
+  "color_transform": "AgX / Medium High Contrast",
+  "asset_source": "exported GLB reimported into an empty Blender scene",
+  "procedural_blender_microrelief_applied": false,
+  "oidn_in_blender": false,
+  "views": [
+    {
+      "image": "avant.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "arriere.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          -6.8,
+          -4.8,
+          1.3
+        ],
+        "target": [
+          -0.1,
+          0,
+          0.7
+        ],
+        "lens_mm": 68
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "profil.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          0,
+          6.9,
+          0.78
+        ],
+        "target": [
+          0.05,
+          0,
+          0.78
+        ],
+        "lens_mm": 60
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "cockpit.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          -0.44,
+          0.34,
+          1.165
+        ],
+        "target": [
+          1.6,
+          0.34,
+          1.04
+        ],
+        "lens_mm": 25
+      },
+      "exposure_stops": 0.8
+    },
+    {
+      "image": "tableau.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          -0.4,
+          0.17,
+          1.12
+        ],
+        "target": [
+          0.42,
+          0,
+          0.84
+        ],
+        "lens_mm": 24
+      },
+      "exposure_stops": 0.8
+    },
+    {
+      "image": "compteurs.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          -0.12,
+          0.35,
+          1.125
+        ],
+        "target": [
+          0.43,
+          0.35,
+          0.91
+        ],
+        "lens_mm": 38
+      },
+      "exposure_stops": 0.8
+    },
+    {
+      "image": "sellerie.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          -0.05,
+          -0.39,
+          1.18
+        ],
+        "target": [
+          -0.58,
+          0.11,
+          0.7
+        ],
+        "lens_mm": 22
+      },
+      "exposure_stops": 0.8
+    },
+    {
+      "image": "jante.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          2.06,
+          1.58,
+          0.63
+        ],
+        "target": [
+          1.21,
+          0.68,
+          0.3
+        ],
+        "lens_mm": 72
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "optique.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603",
+      "camera_blender": {
+        "position": [
+          2.65,
+          1.05,
+          1.02
+        ],
+        "target": [
+          1.8,
+          0.42,
+          0.69
+        ],
+        "lens_mm": 50
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "couleur-rouge-vallelunga.png",
+      "source": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "source_sha256": "12d02f284fcb178b77499845cc6ee7bcbff9f17a115df0937b74cfa4e0af4af4",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "couleur-blanc-meije.png",
+      "source": "couleurs/peugeot-205-gti-blanc-meije.glb",
+      "source_sha256": "119a0cbd60c914c5a03c9ecc3bac4edff14f46cacbf067a7ff8ac380e69511cd",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "couleur-noir.png",
+      "source": "couleurs/peugeot-205-gti-noir.glb",
+      "source_sha256": "8aaed4e8827e9674fdf14186d67b925a04070553df78f8c15c1a6261b9027a91",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "couleur-gris-graphite.png",
+      "source": "couleurs/peugeot-205-gti-gris-graphite.glb",
+      "source_sha256": "281f813371355a6f7bfc6f15f21fd5a64801b444c82c5f00221f4ec679e75a38",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "couleur-gris-futura.png",
+      "source": "couleurs/peugeot-205-gti-gris-futura.glb",
+      "source_sha256": "2b31c3427f8276a3e001aec4a5b994b93e472f192d2b143b081b4af9be67d3de",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    },
+    {
+      "image": "couleur-bleu-topaze.png",
+      "source": "couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "source_sha256": "8f1680f4bbd28a2c8d50303837098e75ff09925ac5aa7c8bfb65fcdc7ca48bee",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0
+    }
+  ],
+  "postprocess": {
+    "engine": "Intel Open Image Denoise",
+    "version": "1.4.3",
+    "filter": "RT / sRGB",
+    "purpose": "remove Monte Carlo sampling noise only",
+    "images": {
+      "avant.png": {
+        "raw_sha256": "4f3ad5e6f3a5b585f1f33e1a5f9c4e9032f042362c88f6a0674c59dbcfef11db",
+        "denoised_sha256": "c7da86cd827d3777497e12562398765150af8e1096d2245293f8ed86162f31f8"
+      },
+      "arriere.png": {
+        "raw_sha256": "56bc8ea46ec342e45e72e6294354dc05bbb02a210c9b606c728a05c0b006ca9a",
+        "denoised_sha256": "1eed2f081dc429923b6cde3e2d07af96489825eadf046b669453467025bf0089"
+      },
+      "profil.png": {
+        "raw_sha256": "84cc9362fa2e1b6bffba4c58f8eb2a804f1ed139cc19cfa3ccb852743ced88d6",
+        "denoised_sha256": "ed3ec30e8badfca1e483d1df434c074aa5a4a1928e0b876367559b50c93f956a"
+      },
+      "cockpit.png": {
+        "raw_sha256": "ef6207fbff55a496f42aa0ad895dcb92b83243646d1335443720831e8df2a591",
+        "denoised_sha256": "792e2ad5a66fa278264326f230b2294e673bcf2e7103ebafb287f5fc035a3d86"
+      },
+      "tableau.png": {
+        "raw_sha256": "63d6c1eceef62d4128c61bd0a71315221fa06be2a1444d7bd5608dd08e70405f",
+        "denoised_sha256": "4436ff07aaa47c0a158453d250a17c0b99eade1297f8245a76f39820245668fc"
+      },
+      "compteurs.png": {
+        "raw_sha256": "f473e81d0d59555672b6d96d61c49d0f7ca93eaa7eeda6b619c9fbc6f81d5169",
+        "denoised_sha256": "4ffec7aa449963bfa6385f3ad9d0641da5ae57feee9ce722e7fc014ff964427c"
+      },
+      "sellerie.png": {
+        "raw_sha256": "317b152f032ab85d4477b4f74928c2ee740ff7a799876d98081e793a5eae211d",
+        "denoised_sha256": "ef5023bd35ef181b9c804d646db626d9d34868521acb61b0ea592e3f3c9ccdbb"
+      },
+      "jante.png": {
+        "raw_sha256": "b86e16d6fdac86573cec91fc68ead1f7e28be6bc40781d55da373a725bd9a7a8",
+        "denoised_sha256": "1d64b1c1ab15fd31dd7f621ca02f393a89f212df3b13d0b6cb91510d1dbf7251"
+      },
+      "optique.png": {
+        "raw_sha256": "7b06607258fe200142cae22cbd2a979dcdff95d0ab441a2151fa5b9145394746",
+        "denoised_sha256": "6a5ff4ce613c5fdc0bf72c3a5a94b5a61a5fe4f45ac719a71d3cb721eef04364"
+      },
+      "couleur-rouge-vallelunga.png": {
+        "raw_sha256": "ac58497b017bba91def0a78a4fb0dbb779f6c27dda4aad84743d79b2e24bd212",
+        "denoised_sha256": "c697ae1ad8f2bc675615a93fdd88ff3130062749a36766b6adbd6f76cd0e8879"
+      },
+      "couleur-blanc-meije.png": {
+        "raw_sha256": "601d4d380822f2859507eae3bb61d38b64352a6ea04b5c8f7d9b53550c8f9115",
+        "denoised_sha256": "cf7451ec9daa54cbbf4d16ee9e9462fb5c76fbd686b733ab4d44d5457e564da2"
+      },
+      "couleur-noir.png": {
+        "raw_sha256": "65e06d354370ce320e65e079ab0eeae06c7cf04d2f3305448839a3a8fe9506af",
+        "denoised_sha256": "5a27ee1792c8dd3b42a4b32d50878fca96a1bd28c66e949bc7c97989179b47b4"
+      },
+      "couleur-gris-graphite.png": {
+        "raw_sha256": "1ba05ed5a70273937fd5af3b329ddf54c5342fa7d55c030d307bb619c14ea9e0",
+        "denoised_sha256": "9bd6a6f0ecd1de7bd1ed5be8ff30783e9c35c53e5bd82bc6e3bae063c495fac9"
+      },
+      "couleur-gris-futura.png": {
+        "raw_sha256": "bb1524cda5d1a3b0c87828c1a8aab957c88d554027a39e45a462c09052de78a0",
+        "denoised_sha256": "621421940918f7c39b93cee4ed4f553c93797f30fa10925212e4de16d3aa0012"
+      },
+      "couleur-bleu-topaze.png": {
+        "raw_sha256": "ce0a24982d411fd3cc28cb05ab09a764a788f44a32d0ddbb8d58f0d794b9d17f",
+        "denoised_sha256": "bc4acc6088d0e28146bab0b024f5b0f5ea898a053a0b5e0c2f42bcf93fa54c96"
+      }
+    }
+  },
+  "contact_sheets": [
+    {
+      "image": "six-couleurs.png",
+      "sources": [
+        "couleur-rouge-vallelunga.png",
+        "couleur-blanc-meije.png",
+        "couleur-noir.png",
+        "couleur-gris-graphite.png",
+        "couleur-gris-futura.png",
+        "couleur-bleu-topaze.png"
+      ],
+      "composition": "labelled grid; source images resized proportionally",
+      "sha256": "344585e9244aaab056c6482ee24cc11e0417d678fd46706a38cee31b917eaf9a"
+    },
+    {
+      "image": "habitacle.png",
+      "sources": [
+        "tableau.png",
+        "sellerie.png"
+      ],
+      "composition": "labelled grid; source images resized proportionally",
+      "sha256": "3f4925732a44f442abdeb94c79e4b07e76eca6e52084737da4ed20e11ab2cbc2"
+    },
+    {
+      "image": "exterieur.png",
+      "sources": [
+        "avant.png",
+        "arriere.png"
+      ],
+      "composition": "labelled grid; source images resized proportionally",
+      "sha256": "ca675784655f05e73eac12a4fb2938fb8cbeb80b9d38d08d5e2239e2875bc706"
+    }
+  ]
+}

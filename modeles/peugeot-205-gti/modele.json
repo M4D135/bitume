@@ -1,6 +1,10 @@
 {
   "name": "Peugeot 205 GTI 1.9",
-  "visual_reference": "1989 / phase 1.5, left-hand drive, red",
+  "asset_revision": 4,
+  "visual_reference": "1989 / phase 1.5, left-hand drive, Ramier upholstery",
+  "paint_variant": "rouge-vallelunga",
+  "paint_palette": "couleurs.json",
+  "colour_variants": 6,
   "scale": "1 unit = 1 metre",
   "blender_axes": {
     "forward": "+X",
@@ -45,11 +49,22 @@
   "wheel_spin_axis_gltf": "Z",
   "front_steering_axis_gltf": "Y",
   "steering_wheel": "separate steering_wheel node; rotate about its own local axis as documented in README",
+  "driver_eye_gltf": [
+    -0.44,
+    1.165,
+    -0.34
+  ],
+  "driver_target_gltf": [
+    1.6,
+    1.04,
+    -0.34
+  ],
+  "driver_camera_note": "vehicle-local eye anchor in the rest pose; transform by the vehicle world matrix",
   "runtime_integration": false,
   "external_textures": false,
   "ferro": {
-    "shapes": 68,
-    "triangles": 203547,
-    "uncompressed_bytes": 43657687
+    "shapes": 77,
+    "triangles": 395292,
+    "uncompressed_bytes": 81214952
   }
 }

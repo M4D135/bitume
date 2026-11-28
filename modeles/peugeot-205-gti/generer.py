@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import math
 import sys
@@ -23,6 +24,11 @@ TAU = math.tau
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+# Reference photographs are taken close to lamp height.  Keep the same view
+# for all paint exports so changes to the silhouette remain directly visible.
+EXTERIOR_FRONT_VIEW = ((7.0, 3.8, 1.10), (0, 0, .70), 70)
+EXTERIOR_REAR_VIEW = ((-6.8, -4.8, 1.30), (-.10, 0, .70), 68)
+
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
@@ -30,6 +36,10 @@ def parse_args():
     p.add_argument('--render', action='store_true', help='Render actual model views after export')
     p.add_argument('--samples', type=int, default=40)
     p.add_argument('--resolution', type=int, default=1600)
+    p.add_argument('--colour', default='rouge-vallelunga', help='Body paint preset from couleurs.py')
+    p.add_argument('--views', default='avant,arriere,profil,cockpit,tableau,sellerie',
+                   help='Comma-separated exported GLB inspection views')
+    p.add_argument('--render-colours', action='store_true', help='Render every standalone paint GLB')
     return p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 
 
@@ -246,59 +256,153 @@ def lathe_y(name, profile, mat, parent, segments=72):
     return mesh(name,verts,faces,mat,parent,True)
 
 
+def speedline_bowl(mat,parent):
+    """Continuous eight-window alloy dish, with explicit rounded hole walls.
+
+    Each polar sector is a quad annulus around an oval opening. No boolean
+    tessellation or weighted normals can introduce spokes of broken shading.
+    """
+    from carrosserie import _table, _curve
+    profile=_table([(.023,.105),(.045,.105),(.060,.102),(.085,.090),
+                    (.115,.071),(.136,.070),(.154,.079),(.172,.097),(.180,.100)])
+    fractions=(0,.06,.17,.34,.56,.78,1.)
+    verts,faces=[],[]
+    def point(r,theta,depth=0):
+        return (r*math.sin(theta),_curve(r,profile)-depth,r*math.cos(theta))
+    def oval(t,expand):
+        radial=.135+(.0355+expand)*math.cos(t)
+        tangent=(.0335+expand)*math.sin(t)*(1-.06*math.cos(t))
+        return math.hypot(radial,tangent),math.atan2(tangent,radial)
+    angles=[TAU*j/64 for j in range(64)]
+    # Include the four exact rectangle corners. Without these stations the
+    # chord between two boundary samples clips a tiny wedge out of each sector.
+    for lo,hi,dr_corner in ((0.,PI/2,.045),(PI/2,PI,-.112)):
+        def corner_error(t):
+            radius,theta=oval(t,.0015)
+            return theta*dr_corner-(radius-.135)*(PI/8)
+        f_lo=corner_error(lo)
+        for _ in range(48):
+            mid=(lo+hi)/2
+            if corner_error(mid)*f_lo>0:lo=mid
+            else:hi=mid
+        t=(lo+hi)/2
+        angles.extend((t,TAU-t))
+    angles=sorted(angles);count=len(angles)
+    for sector in range(8):
+        angle=TAU*sector/8+PI/8
+        outer=[]
+        for j in range(count):
+            radius,theta=oval(angles[j],.0015)
+            dr=radius-.135
+            limits=[]
+            if abs(theta)>1e-10:limits.append((PI/8)/abs(theta))
+            if dr>1e-10:limits.append((.180-.135)/dr)
+            if dr<-1e-10:limits.append((.023-.135)/dr)
+            k=min(limits)
+            outer.append((.135+dr*k,theta*k))
+        surfaces=[]
+        for depth in (0,.010):
+            rows=[]
+            for fraction in fractions:
+                row=[]
+                for j in range(count):
+                    radius,theta=oval(angles[j],.0015)
+                    radius=radius*(1-fraction)+outer[j][0]*fraction
+                    theta=theta*(1-fraction)+outer[j][1]*fraction
+                    row.append(len(verts));verts.append(point(radius,angle+theta,depth))
+                rows.append(row)
+            for ri in range(len(rows)-1):
+                for j in range(count):
+                    n=(j+1)%count
+                    f=(rows[ri][j],rows[ri][n],rows[ri+1][n],rows[ri+1][j])
+                    faces.append(f if depth==0 else tuple(reversed(f)))
+            surfaces.append(rows)
+        # Quarter-round return at the front and back of every oval opening.
+        wall=[surfaces[0][0]]
+        for expansion,depth in ((.00044,.00044),(0,.0015),(0,.0085),(.00044,.00956)):
+            row=[]
+            for j in range(count):
+                radius,theta=oval(angles[j],expansion)
+                row.append(len(verts));verts.append(point(radius,angle+theta,depth))
+            wall.append(row)
+        wall.append(surfaces[1][0])
+        for a,b in zip(wall,wall[1:]):
+            for j in range(count):
+                n=(j+1)%count;faces.append((a[n],a[j],b[j],b[n]))
+        # The radial edges close at the centre cap and rim. Angular sector
+        # edges weld to the adjacent sector during the common mesh cleanup.
+        for j in range(count):
+            n=(j+1)%count
+            if any(abs(outer[j][0]-r)<1e-8 and abs(outer[n][0]-r)<1e-8 for r in (.023,.180)):
+                a,b=surfaces[0][-1],surfaces[1][-1]
+                faces.append((a[j],a[n],b[n],b[j]))
+    ob=mesh('speedline_continuous_bowl',verts,faces,mat,parent,True)
+    bm=bmesh.new();bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(ob.data);bm.free();ob.data.update()
+    return ob
+
+
 def make_wheel_template(mats):
     template=empty('_wheel_template')
     rubber,metal=mats['rubber'],mats['wheel_metal']
     # 185/55 R15-like envelope, smooth round shoulders, physically open centre.
-    profile=[(-.086,.188),(-.093,.208),(-.094,.244),(-.085,.269),(-.069,.282),(-.046,.2875),(.046,.2875),(.069,.282),(.085,.269),(.094,.244),(.093,.208),(.086,.188),(-.086,.188)]
-    tire=lathe_y('tire',profile,rubber,template,72)
-    # Four fine circumferential grooves and paired diagonal tread sipes.
+    profile=[(-.086,.188),(-.091,.200),(-.094,.222),(-.0945,.242),
+             (-.091,.255),(-.085,.269),(-.074,.279),(-.063,.2845)]
+    # Actual recessed circumferential channels in the tread section.
     for y in (-.046,-.017,.017,.046):
-        pts=[(.2878*math.sin(TAU*i/96),y,.2878*math.cos(TAU*i/96)) for i in range(96)]
-        tube('tire_longitudinal_groove',pts,.0011,mats['tread'],template,True,4)
+        profile.extend([(y-.0031,.2875),(y-.0020,.2845),
+                        (y+.0020,.2845),(y+.0031,.2875)])
+    profile += [(.063,.2845),(.074,.279),(.085,.269),(.091,.255),
+                (.0945,.242),(.094,.222),(.091,.200),(.086,.188),(-.086,.188)]
+    tire=lathe_y('tire',profile,rubber,template,112)
+    # Fine cross sipes between the four deep longitudinal channels.
     for i in range(44):
         a=TAU*i/44
         for side in (-1,1):
             pts=[]
             for j in range(4):
                 y=side*(.027+j*.014)
-                rr=.2876-.004*(j/3)**2
+                rr=.2870-.004*(j/3)**2
                 aa=a+side*(j-1.5)*.014
                 pts.append((rr*math.sin(aa),y,rr*math.cos(aa)))
-            tube('tire_sipe',pts,.0013,mats['tread'],template,sides=4)
+            tube('tire_sipe',pts,.0008,mats['tread'],template,sides=4)
     lathe_y('rim_barrel',[(-.081,.177),(-.081,.191),(.080,.191),(.092,.188),(.098,.181),(.091,.175),(-.081,.177)],metal,template)
-    # Speedline face: eight real apertures cut through the dished alloy plate.
-    disc=cylinder('speedline_face',(0,.080,0),.178,.021,metal,template,vertices=64,edge=0)
-    for i in range(8):
-        a=TAU*i/8+PI/8
-        x,z=.139*math.sin(a),.139*math.cos(a)
-        cutter=cylinder('_hole',(x,.081,z),.0285,.08,metal,None,vertices=16,edge=0)
-        cutter.scale.x=1.05
-        cutter.scale.z=1.05
-        boolean=disc.modifiers.new('Speedline aperture','BOOLEAN')
-        boolean.operation='DIFFERENCE';boolean.solver='EXACT';boolean.object=cutter
-        apply_modifier(disc,boolean)
-        bpy.data.objects.remove(cutter,do_unlink=True)
-    bevel(disc,.002,2)
-    # Cast-alloy crown: the hub is slightly proud of the aperture circle.
-    for v in disc.data.vertices:
-        radius=math.hypot(v.co.x,v.co.z)
-        v.co.y += .011*max(0,1-(radius/.178)**2)
-    disc.data.update()
-    lathe_y('polished_rim_lip',[(.092,.174),(.098,.179),(.096,.186),(.089,.190),(.085,.188),(.092,.174)],mats['polished'],template,96)
-    cylinder('centre_hub',(0,.094,0),.061,.018,metal,template,vertices=48,edge=.003)
-    cylinder('centre_cap',(0,.106,0),.025,.006,mats['polished'],template,vertices=40,edge=.001)
+    # Speedline 1.9: a continuous cast bowl, raised hub, and large oval windows.
+    # The centre is part of the curved face, not an extra disc stuck to a flat plate.
+    speedline_bowl(metal,template)
+    lathe_y('rolled_rim_lip',[(.101,.174),(.104,.178),(.103,.185),
+            (.097,.191),(.089,.193),(.084,.190),(.085,.184),(.093,.174),(.101,.174)],
+            metal,template,112)
+    cylinder('centre_cap',(0,.106,0),.027,.005,metal,template,vertices=48,edge=.001)
     for i in range(4):
         a=TAU*i/4+PI/4
         x,z=.046*math.sin(a),.046*math.cos(a)
-        cylinder('lug_well',(x,.105,z),.011,.003,mats['gap'],template,vertices=20,edge=.001)
-        cylinder('lug_bolt',(x,.109,z),.0068,.008,mats['steel'],template,vertices=6,edge=.0006)
+        cylinder('lug_well',(x,.107,z),.0138,.003,mats['gap'],template,vertices=28,edge=.001)
+        lathe=lathe_y('lug_cast_rim',[(.106,.0148),(.108,.0157),(.110,.0148),
+                     (.110,.0125),(.107,.0118),(.106,.0148)],metal,template,28)
+        lathe.location=(x,0,z)
+        cylinder('lug_bolt',(x,.110,z),.0074,.008,mats['steel'],template,vertices=6,edge=.0006)
+    # Small embossed period lion silhouette, drawn as outline geometry.
+    lion=[(-.006,-.017),(.002,-.011),(-.001,-.005),(.003,.003),(.008,.008),
+          (.011,.006),(.010,.001),(.013,.000),(.014,.008),(.010,.014),
+          (.004,.015),(.002,.020),(-.004,.019),(-.007,.014),(-.005,.010),
+          (-.010,.007),(-.014,.009),(-.015,.015),(-.018,.013),(-.016,.006),
+          (-.010,.002),(-.008,-.003),(-.013,-.010),(-.013,-.014),(-.009,-.016)]
+    tube('hub_lion_outline',[(x,.1095,z) for x,z in lion],.00065,
+         mats['steel'],template,True,4)
     # Disc rotor is visibly recessed behind the wheel holes.
     cylinder('brake_disc',(0,.042,0),.121,.012,mats['brake'],template,vertices=64,edge=.001)
     cylinder('brake_disc_hub',(0,.050,0),.044,.018,mats['steel'],template,vertices=32,edge=.001)
     valve=cylinder('valve',(.123,.108,.113),.004,.015,mats['gap'],template,vertices=10,edge=.0006)
     # Subtle raised sidewall inscription, real geometry, never a loaded bitmap.
-    text_mesh('tire_size','185/55 R15',(0,.095,-.245),.017,mats['rubber_letters'],template,(0,1,0),(-1,0,0),.145)
+    text_mesh('tire_size','185/55 R15',(0,.095,-.245),.014,mats['rubber_letters'],template,(0,1,0),(-1,0,0),.132)
+    # Mould witness rings and a neutral load/radial inscription, not a pasted decal.
+    for radius, axial in ((.211,.093),(.265,.0875)):
+        pts=[(radius*math.sin(TAU*i/112),axial, radius*math.cos(TAU*i/112)) for i in range(112)]
+        tube('sidewall_mould_line',pts,.00045,mats['rubber_letters'],template,True,4)
+    text_mesh('tire_radial','RADIAL TUBELESS',(0,.095,.242),.011,mats['rubber_letters'],template,(0,1,0),(-1,0,0),.150)
     return template
 
 
@@ -387,7 +491,15 @@ def clean_meshes(root):
 
 def pbr_values(mat):
     s=mat.node_tree.nodes.get('Principled BSDF')
-    return {'name':mat.name,'baseColor':list(s.inputs['Base Color'].default_value),'roughness':s.inputs['Roughness'].default_value,'metallic':s.inputs['Metallic'].default_value,'coat':s.inputs['Coat Weight'].default_value}
+    values={'name':mat.name,'baseColor':list(s.inputs['Base Color'].default_value),
+            'roughness':s.inputs['Roughness'].default_value,'metallic':s.inputs['Metallic'].default_value,
+            'coat':s.inputs['Coat Weight'].default_value,
+            'coatRoughness':s.inputs['Coat Roughness'].default_value,
+            'ior':s.inputs['IOR'].default_value,
+            'transmission':s.inputs['Transmission Weight'].default_value}
+    if 'paint_id' in mat:values['paint_id']=mat['paint_id']
+    if 'procedural_finish' in mat:values['procedural_finish']=dict(mat['procedural_finish'])
+    return values
 
 
 def export_ferro(root,path):
@@ -428,9 +540,9 @@ def export_ferro(root,path):
                 if n.length_squared < 1e-20:
                     n=(p[1]-p[0]).cross(p[2]-p[0])
                 ns.append(n.normalized())
-            # Nine decimal places preserve the thin stamped-panel returns
-            # when a whole body-sized mesh is normalised into one unit cube.
-            pp=[[round((v[k]-center[k])/size[k],9) for k in range(3)] for v in p]
+            # Eight decimal places keep body-scale positions within 20 nm
+            # while keeping the portable triangle exchange compact.
+            pp=[[round((v[k]-center[k])/size[k],8) for k in range(3)] for v in p]
             nn=[]
             for n in ns:
                 n=Vector([n[k]*size[k] for k in range(3)]).normalized()
@@ -442,21 +554,35 @@ def export_ferro(root,path):
             data['shapes'].append({'name':ob.name+'_'+str(index),'group':group.name,'material':mat.name,'centre':[round(v,9) for v in center],'taille':[round(v,9) for v in size],'triangles':triangles})
         evaluated.to_mesh_clear()
     encoded=json.dumps(data,separators=(',',':'),ensure_ascii=False).encode()
-    with gzip.GzipFile(filename=str(path),mode='wb',mtime=0) as f:f.write(encoded)
+    with open(path,'wb') as raw:
+        with gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as f:f.write(encoded)
     return {'shapes':len(data['shapes']),'triangles':sum(len(s['triangles']) for s in data['shapes']),'uncompressed_bytes':len(encoded)}
 
 
 def export_asset(root,out):
     out.mkdir(parents=True,exist_ok=True)
+    from finitions import register, apply_native
+    register(list(bpy.data.materials),out)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.object.select_all(action='DESELECT')
     root.select_set(True)
     for ob in descendants(root):ob.select_set(True)
     bpy.context.view_layer.objects.active=root
     bpy.ops.export_scene.gltf(filepath=str(out/'peugeot-205-gti.glb'),export_format='GLB',use_selection=True,export_yup=True,export_apply=True,export_extras=True,export_texcoords=False,export_normals=True,export_materials='EXPORT',export_cameras=False,export_lights=False,export_animations=False)
+    from couleurs import export_variants
+    palette=export_variants(out/'peugeot-205-gti.glb',root.get('paint_variant','rouge-vallelunga'))
     stats=export_ferro(root,out/'peugeot-205-gti.ferro.json.gz')
+    apply_native(list(bpy.data.materials))
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'peugeot-205-gti.blend'),compress=True)
-    spec={'name':'Peugeot 205 GTI 1.9','visual_reference':'1989 / phase 1.5, left-hand drive, red','scale':'1 unit = 1 metre','blender_axes':{'forward':'+X','left':'+Y','up':'+Z'},'gltf_ferro_axes':{'forward':'+X','up':'+Y','right':'+Z'},'origin':'ground, midway between axles','nominal_dimensions_m':{'length':3.705,'width_including_arch_extensions_excluding_mirrors':1.589,'roof_height':1.355,'wheelbase':2.42,'tire_radius':.2875},'wheel_centres_gltf':{'wheel_FL':[1.21,.2875,-.680],'wheel_FR':[1.21,.2875,.680],'wheel_RL':[-1.21,.2875,-.680],'wheel_RR':[-1.21,.2875,.680]},'wheel_spin_axis_gltf':'Z','front_steering_axis_gltf':'Y','steering_wheel':'separate steering_wheel node; rotate about its own local axis as documented in README','runtime_integration':False,'external_textures':False,'ferro':stats}
+    spec={'name':'Peugeot 205 GTI 1.9','asset_revision':4,
+          'visual_reference':'1989 / phase 1.5, left-hand drive, Ramier upholstery',
+          'paint_variant':root.get('paint_variant','rouge-vallelunga'),
+          'paint_palette':'couleurs.json','colour_variants':len(palette['palette']),
+          'scale':'1 unit = 1 metre','blender_axes':{'forward':'+X','left':'+Y','up':'+Z'},'gltf_ferro_axes':{'forward':'+X','up':'+Y','right':'+Z'},'origin':'ground, midway between axles','nominal_dimensions_m':{'length':3.705,'width_including_arch_extensions_excluding_mirrors':1.589,'roof_height':1.355,'wheelbase':2.42,'tire_radius':.2875},'wheel_centres_gltf':{'wheel_FL':[1.21,.2875,-.680],'wheel_FR':[1.21,.2875,.680],'wheel_RL':[-1.21,.2875,-.680],'wheel_RR':[-1.21,.2875,.680]},'wheel_spin_axis_gltf':'Z','front_steering_axis_gltf':'Y','steering_wheel':'separate steering_wheel node; rotate about its own local axis as documented in README',
+          'driver_eye_gltf':[-.44,1.165,-.34],
+          'driver_target_gltf':[1.6,1.04,-.34],
+          'driver_camera_note':'vehicle-local eye anchor in the rest pose; transform by the vehicle world matrix',
+          'runtime_integration':False,'external_textures':False,'ferro':stats}
     (out/'modele.json').write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n')
     return spec
 
@@ -465,7 +591,10 @@ def setup_render(samples,resolution):
     scene=bpy.context.scene
     scene.render.engine='CYCLES'
     scene.cycles.samples=samples
-    scene.cycles.use_denoising=False
+    # Some Linux Blender distributions omit OIDN; a render must still finish.
+    import _cycles
+    scene.cycles.use_denoising=bool(getattr(_cycles,'with_openimagedenoise',False))
+    scene.cycles.adaptive_threshold=.025
     scene.cycles.max_bounces=8
     scene.cycles.transparent_max_bounces=12
     scene.render.resolution_x=resolution
@@ -478,6 +607,7 @@ def setup_render(samples,resolution):
     scene.world.node_tree.nodes['Background'].inputs[1].default_value=.48
     scene.view_settings.view_transform='AgX'
     scene.view_settings.look='AgX - Medium High Contrast'
+    scene.view_settings.exposure=0
     floor=material('studio_floor',(.052,.066,.086),.48)
     box('studio_floor',(0,0,-.042),(200,200,.08),floor,None,0)
     def area(name,loc,power,size,color,target):
@@ -488,24 +618,70 @@ def setup_render(samples,resolution):
     area('studio_fill',(1,-4,3.1),520,3.0,(.75,.85,1),(0,0,.7))
     area('studio_rim',(-3,1.5,4.5),850,3.0,(.85,.92,1),(0,0,.8))
     area('studio_front',(4.6,-.5,1.7),130,2.2,(1,1,1),(0,0,.7))
+    area('studio_cabin_softbox',(-1.3,1.9,1.5),95,1.5,(.96,.98,1),(.38,0,.85))
+    bpy.data.objects['studio_cabin_softbox'].hide_render=True
     cam=bpy.data.cameras.new('inspection_camera');obj=bpy.data.objects.new('inspection_camera',cam)
     bpy.context.collection.objects.link(obj);scene.camera=obj;cam.lens=58
     return obj
 
 
-def render_views(out,samples,resolution):
+def render_views(out,samples,resolution,selected=None,render_colours=False):
     # Inspect the exported GLB, not a separate decorative reconstruction.
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     bpy.ops.import_scene.gltf(filepath=str(out/'peugeot-205-gti.glb'))
     cam=setup_render(samples,resolution)
-    views=[('avant',(5.4,4.6,2.55),(0,0,.70),58),('arriere',(-5.3,-4.7,2.35),(-.10,0,.70),58),('profil',(0,6.9,.78),(.05,0,.78),60)]
+    views=[('avant',*EXTERIOR_FRONT_VIEW),
+           ('arriere',*EXTERIOR_REAR_VIEW),
+           ('profil',(0,6.9,.78),(.05,0,.78),60),
+           ('face',(6.5,0,.90),(.0,0,.70),65),
+           ('cockpit',(-.44,.34,1.165),(1.6,.34,1.04),25),
+           ('tableau',(-.40,.17,1.12),(.42,0,.84),24),
+           ('compteurs',(-.12,.35,1.125),(.43,.35,.91),38),
+           ('sellerie',(-.05,-.39,1.18),(-.58,.11,.70),22),
+           ('jante',(2.06,1.58,.63),(1.21,.68,.30),72),
+           ('optique',(2.65,1.05,1.02),(1.8,.42,.69),50)]
+    if selected is not None:views=[view for view in views if view[0] in selected]
     dest=out/'apercus';dest.mkdir(exist_ok=True)
+    records=[]
     for name,loc,target,lens in views:
         bpy.data.objects['studio_floor'].hide_render=(name=='profil')
         cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
         cam.data.lens=lens;cam.data.type='ORTHO' if name=='profil' else 'PERSP';cam.data.ortho_scale=4.7
+        cam.data.clip_start=.008
+        interior=name in ('cockpit','tableau','sellerie','compteurs')
+        bpy.data.objects['studio_cabin_softbox'].hide_render=not interior
+        bpy.context.scene.render.resolution_y=round(resolution*(.5625 if interior else .65))
+        bpy.context.scene.view_settings.exposure=.8 if interior else 0
         bpy.context.scene.render.filepath=str(dest/(name+'.png'))
         bpy.ops.render.render(write_still=True)
+        records.append({'image':name+'.png','source':'peugeot-205-gti.glb',
+                        'source_sha256':hashlib.sha256((out/'peugeot-205-gti.glb').read_bytes()).hexdigest(),
+                        'camera_blender':{'position':loc,'target':target,'lens_mm':lens},
+                        'exposure_stops':.8 if interior else 0})
+    if render_colours:
+        from couleurs import PALETTE
+        for entry in PALETTE:
+            bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
+            bpy.ops.import_scene.gltf(filepath=str(out/'couleurs'/('peugeot-205-gti-'+entry['id']+'.glb')))
+            cam=setup_render(samples,resolution)
+            loc,target,lens=EXTERIOR_FRONT_VIEW
+            cam.location=loc
+            cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+            cam.data.lens=lens
+            bpy.context.scene.render.filepath=str(dest/('couleur-'+entry['id']+'.png'))
+            bpy.ops.render.render(write_still=True)
+            source='couleurs/peugeot-205-gti-'+entry['id']+'.glb'
+            records.append({'image':'couleur-'+entry['id']+'.png','source':source,
+                            'source_sha256':hashlib.sha256((out/source).read_bytes()).hexdigest(),
+                            'camera_blender':{'position':loc,'target':target,'lens_mm':lens},
+                            'exposure_stops':0})
+    (dest/'rendus.json').write_text(json.dumps({
+        'engine':'Blender Cycles','samples':samples,'width_px':resolution,
+        'color_transform':'AgX / Medium High Contrast',
+        'asset_source':'exported GLB reimported into an empty Blender scene',
+        'procedural_blender_microrelief_applied':False,
+        'oidn_in_blender':bool(bpy.context.scene.cycles.use_denoising),'views':records,
+    },ensure_ascii=False,indent=2)+'\n')
 
 
 def main():
@@ -516,27 +692,27 @@ def main():
     bpy.context.scene.unit_settings.system='METRIC'
     bpy.context.scene.unit_settings.scale_length=1
     mats={
-        'paint':material('Rouge_Vallelunga',(.56,.008,.017),.235,.06,.5),
+        'paint':material('Carrosserie_peinture',(.49,.005,.011),.255,0,.65),
         'stripe':material('GTI_red_inlay',(.72,.014,.023),.29,.02,.15),
-        'trim':material('Anthracite_mouldings',(.032,.038,.043),.49),
-        'trim_edge':material('Moulding_ridges',(.050,.057,.064),.43),
+        'trim':material('Anthracite_mouldings',(.023,.027,.030),.58),
+        'trim_edge':material('Moulding_ridges',(.035,.039,.043),.52),
         'rubber':material('Tire_and_seal_rubber',(.013,.016,.020),.75),
         'rubber_letters':material('Raised_tire_lettering',(.031,.034,.038),.77),
         'tread':material('Tread_grooves',(.005,.006,.008),.88),
         'gap':material('Recesses',(.004,.006,.008),.65),
         'metal':material('Bright_metal',(.55,.58,.61),.25,.85),
-        'wheel_metal':material('Speedline_satin_alloy',(.54,.57,.61),.28,.72),
+        'wheel_metal':material('Speedline_satin_alloy',(.49,.51,.54),.38,.55,.12),
         'polished':material('Rim_edge_metal',(.70,.73,.76),.19,.85),
         'steel':material('Steel',(.16,.18,.20),.40,.75),
         'brake':material('Brake_rotor',(.27,.28,.29),.43,.82),
         'underbody':material('Underseal',(.018,.023,.025),.81),
-        'glass':material('Slight_green_glazing',(.045,.075,.067),.10,.02,0,.25),
+        'glass':material('Slight_green_glazing',(.045,.075,.067),.065,0,0,.17),
         'mirror':material('Mirror_silver',(.57,.66,.70),.08,1),
         'reflector':material('Lamp_reflector',(.70,.73,.75),.17,.84),
         'headlamp':material('Headlamp_glass',(.72,.77,.73),.18,.23,0,.86),
         'lens_rib':material('Headlamp_fluting',(.37,.43,.45),.27,.3),
         'amber':material('Amber_indicator',(.88,.18,.004),.21,.16,.35),
-        'yellow_lens':material('Yellow_driving_lights',(.78,.58,.035),.17,.28,.45),
+        'yellow_lens':material('Yellow_driving_lights',(.82,.63,.055),.085,0,.45,.38),
         'yellow_rib':material('Yellow_lens_fluting',(.39,.30,.035),.27,.18),
         'red_lens':material('Red_tail_lens',(.40,.006,.013),.21,.18,.45),
         'red_rib':material('Red_lens_prisms',(.61,.008,.017),.28,.12),
@@ -546,8 +722,11 @@ def main():
         'plate_rear':material('Rear_plate',(.86,.63,.08),.42),
         'plate_ink':material('Plate_characters',(.008,.012,.015),.5),
     }
+    from couleurs import apply_blender
+    apply_blender(mats['paint'],args.colour)
     root=empty('peugeot_205_gti')
-    root['description']='Original procedural Peugeot 205 GTI 1.9, 1989. Curved body revision. Unintegrated asset.'
+    root['description']='Original procedural Peugeot 205 GTI 1.9, 1989. Detailed Ramier cockpit and paint variants. Unintegrated asset.'
+    root['paint_variant']=args.colour
     root['metres_per_unit']=1.0
     body=empty('body',root);glass=empty('glazing',root);cabin=empty('interior',root)
     # Create modifier-heavy assemblies before the larger body surfaces so
@@ -569,7 +748,8 @@ def main():
     print('BUILD export',flush=True)
     spec=export_asset(root,args.output)
     print('ASSET_RESULT '+json.dumps(spec['ferro']))
-    if args.render:render_views(args.output,args.samples,args.resolution)
+    if args.render:render_views(args.output,args.samples,args.resolution,
+                               args.views.split(','),args.render_colours)
 
 
 if __name__=='__main__':main()
