@@ -45,7 +45,7 @@ Une seule page HTML, moteur FERRO (rendu WebGPU et shaders WGSL), tout est calcu
 | `src/humain-donnees.js`, `src/humain-corps.js` | Tête et corps procéduraux d'EMPRISE (copies exactes du commit 509b2ec) : le pilote, sous son casque |
 | `src/reseau.js` | Jeu en ligne à deux : salon, liaison WebRTC (repli par le salon), horloge commune, paquets d'état, prolongation |
 | `serveur/salon.mjs` | Salon du jeu en ligne (Node, sans dépendance) : codes de partie, mise en relation, relais |
-| `src/jeu.js` | Coque : boucle à pas fixe, commandes, caméras, rendu d'une image, affichage, menus, démo, stockage local |
+| `src/jeu.js` | Coque : boucle à pas fixe, commandes, caméras, rendu d'une image, affichage (minimap façon télé : carte entière des circuits fermés, vue de zone des parcours longs), menus, démo, stockage local |
 | `src/index.html`, `src/style.css` | Page (gabarit `/*STYLE*/`, `<!--MODULES-->`) et style, polices du système |
 | `src/meteo.js` | Fronts météo, pluie projetée dans le monde, vent et humidité persistante, adaptés d’EMPRISE |
 | `src/moteur/renderer.js` | FERRO repris d’EMPRISE, adaptations BITUME (voir PROVENANCE.md) |

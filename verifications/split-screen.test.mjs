@@ -155,7 +155,10 @@ function dom() {
   const traits = [];
   carte.getContext = () => ({ clearRect: () => {}, beginPath: () => {}, moveTo: () => {}, lineTo: () => {}, stroke: () => traits.push('trait'),
     fill: () => {}, arc: () => {}, closePath: () => {}, fillText: () => {}, set font(v) {}, set fillStyle(v) {}, set strokeStyle(v) {},
-    set lineWidth(v) {}, set lineJoin(v) {}, set lineCap(v) {}, set textAlign(v) {}, set textBaseline(v) {} });
+    set lineWidth(v) {}, set lineJoin(v) {}, set lineCap(v) {}, set textAlign(v) {}, set textBaseline(v) {},
+    // 0.2.359 : carte façon télé (âme évidée, numéros détourés, damier d'arrivée)
+    set globalCompositeOperation(v) {}, strokeText: () => {}, measureText: t => ({ width: t.length * 4 }),
+    fillRect: () => {}, drawImage: () => {}, save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {} });
   const document = { createElement: tag => new Noeud(tag), getElementById: id => id === 'carte-circuit' ? carte : null };
   return { racine, $, document, traits };
 }
@@ -191,7 +194,7 @@ verifier('quatre affichages distincts sont créés, les cases 3 et 4 partent mas
   assert.ok(!h.hud3.querySelector('#b-pause') && !h.hud3.querySelector('#h-fps'), 'pause et FPS restent sur le joueur 1');
 });
 
-verifier('la case carte animée suit le leader à trois joueurs et reste silencieuse sinon', () => {
+verifier('la case carte animée dessine le circuit à trois joueurs et reste silencieuse sinon', () => {
   const h = harnais();
   assert.ok(h.HUD_CIRCUIT, 'la carte animée est branchée sur #carte-circuit');
   const c = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });

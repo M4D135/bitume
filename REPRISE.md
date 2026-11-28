@@ -3,7 +3,24 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
-**28 novembre (nuit, suite) — gerbes d'eau sans boules : 0.2.358 poussée sur `origin/main`, non déployée. En ligne : toujours 0.2.353.**
+**28 novembre (nuit, fin) — minimap façon télé : 0.2.359, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, d'après ses captures des qualifications F1 : « la minimap aussi prend l'exemple des capture que
+  je t'avais envoyées de la minimap de la tv », « que la map et les points des adversaire pas les noms », « pour les
+  maps longues, il faudra faire un systeme de zoom sur zone pour permettre d'anticiper les virages », puis « ecris pas
+  virage, juste les numeros mm le 1 ».
+- **Fait** (`src/jeu.js`, `dessinerCarte`) :
+  - circuit fermé : carte entière, orientée comme la vignette du menu. Tube blanc évidé sur halo sombre, numéros de
+    virage seuls hors de la courbe, ligne de départ en travers. Pastilles aux couleurs des voitures, sans nom ; le
+    pilote est plus gros et cerclé de blanc, le fantôme du chrono est un anneau bleu. Le fond se peint une fois par
+    circuit et par taille ; à 15 Hz, il ne reste que les pastilles ;
+  - parcours ouverts (Marseille, Larche), Route sans fin, ou tracé sous 0,05 px/m : vue de zone, nez en haut, de 220 à
+    460 m devant selon la vitesse. L'âme du tube se teinte sur les virages serrés (ambre) et les épingles (rouge) ;
+  - la toile suit sa taille affichée × la densité de pixels (ResizeObserver) : traits nets sur écran Retina ;
+  - la case carte à trois joueurs montre la carte entière, les trois pilotes cerclés.
+- **Contrôle** : `minimap-zoom.test.mjs` (13 contrôles) et `split-screen.test.mjs` verts ; captures en jeu sur huit
+  tracés, sans erreur.
+
+**28 novembre (nuit, suite) — gerbes d'eau sans boules : 0.2.358 (`2beed0b`) poussée sur `origin/main`, non déployée.**
 - **Demande** : David, devant la poursuite à 196 km/h dans le déluge : « ces ronds de fumées c'est nase ça fait vieille
   3D ».
 - **Fait** (`src/traces.js`) : derrière les roues arrière, une brume en matière fumée de FERRO, non éclairée (éclairée,

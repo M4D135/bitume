@@ -4938,14 +4938,174 @@
     return c;
   }
 
-  // Minimap « défilante » : le joueur reste dans une zone stable, le tracé défile autour de lui.
-  // Le suivi suit l'abscisse curviligne s (et non le plus proche x/z) pour ne pas se tromper de
-  // tronçon dans les lacets et les passages superposés. Chaque affichage (HUD1, HUD2) garde son
-  // propre état de défilement. Coût borné : une soixantaine d'échantillons à 15 Hz.
-  function dessinerCarteZoom(x, S, co, j, demo) {
+  // Minimap façon télé (David, 28/11 : « la minimap aussi prend l'exemple des capture que je t'avais envoyées de la
+  // minimap de la tv », « que la map et les points des adversaire pas les noms », « pour les maps longues, il faudra
+  // faire un systeme de zoom sur zone pour permettre d'anticiper les virages »). Le tracé est un tube blanc évidé,
+  // bordé d'un halo sombre. Chaque voiture est une pastille à sa couleur, sans nom ; celle du pilote est plus grosse
+  // et cerclée de blanc ; le fantôme du chrono est un anneau bleu.
+  // - Circuit fermé : carte entière, orientée comme la vignette du menu, virages numérotés hors de la courbe (les
+  //   numéros seuls, 1 compris : « ecris pas virage, juste les numeros mm le 1 »), ligne de départ en travers du
+  //   tube. Ce fond se peint une fois par circuit et par taille de toile ; à 15 Hz, il ne reste que les pastilles.
+  // - Parcours ouvert (Marseille, Larche), Route sans fin, ou circuit trop grand pour se lire en entier (moins de
+  //   0,05 px par mètre sur 220 px) : vue de zone qui défile, nez en haut, de 220 à 460 m devant selon la vitesse.
+  //   L'âme du tube se teinte sur les virages serrés (ambre) et les épingles (rouge), pour les voir venir.
+  // Épaisseurs et polices sont données pour une toile de 220 px. La toile suit sa taille affichée × la densité de
+  // pixels (ResizeObserver posé après HUD_CIRCUIT), sans jamais lire la mise en page pendant l'image.
+  const CARTE_REF = 220, CARTE_ECHELLE_MIN = .05;
+  const CARTE_POLICE = '"Avenir Next Condensed","DIN Condensed","Bahnschrift SemiCondensed","Roboto Condensed","Arial Narrow",sans-serif';
+  const CARTE_HALO = 'rgba(5,7,9,.72)', CARTE_BLANC = '#f3efe6', CARTE_AME = 'rgba(12,15,19,.58)', CARTE_CONTOUR = 'rgba(5,7,9,.9)';
+  const CARTE_SERRE = '#eab261', CARTE_EPINGLE = '#e0301e', CARTE_FANTOME = '#6fd0ff';
+  const ECH_CARTE = {}, PT_CARTE = [0, 0];
+  const boitesCarte = new WeakMap(), fondsCarte = new WeakMap(), taillesCarte = new WeakMap();
+  function boiteCarte(c) {
+    let b = boitesCarte.get(c);
+    if (!b) {
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let i = 0; i < c.n; i++) {
+        const x = c.x[i], z = c.z[i];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
+      }
+      b = { x0, x1, z0, z1 }; boitesCarte.set(c, b);
+    }
+    return b;
+  }
+  // carte entière : tracé centré, marge pour les numéros ; X = ox + x × e, Y = oz + z × e, comme la vignette du menu
+  function cadrageCarte(c, W, H) {
+    const b = boiteCarte(c), u = Math.min(W, H) / CARTE_REF, m = 16 * u;
+    const e = Math.min((W - 2 * m) / Math.max(1, b.x1 - b.x0), (H - 2 * m) / Math.max(1, b.z1 - b.z0));
+    return { e, u, ox: (W - (b.x1 - b.x0) * e) / 2 - b.x0 * e, oz: (H - (b.z1 - b.z0) * e) / 2 - b.z0 * e, toile: null };
+  }
+  function modeCarte(c, co) {
+    if (!c || !(c.n > 2) || c.ouvert || c.sansFinFenetre || (co && co.mode === 'sans-fin')) return 'zone';
+    return cadrageCarte(c, CARTE_REF, CARTE_REF).e >= CARTE_ECHELLE_MIN ? 'entiere' : 'zone';
+  }
+  // tube télé sur le chemin courant : halo, bords blancs, âme évidée puis voilée (la scène transparaît au milieu)
+  function tuberCarte(ctx, u) {
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.lineWidth = 8.5 * u; ctx.strokeStyle = CARTE_HALO; ctx.stroke();
+    ctx.lineWidth = 6 * u; ctx.strokeStyle = CARTE_BLANC; ctx.stroke();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = 2.6 * u; ctx.strokeStyle = '#000'; ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = CARTE_AME; ctx.stroke();
+  }
+  // trait en travers du tube ; (tx, ty) : sens de la piste à l'écran, unitaire. Damier : ligne d'arrivée.
+  function ligneCarte(ctx, X, Y, tx, ty, u, damier) {
+    if (!damier) {
+      const l = 6.5 * u;
+      ctx.beginPath(); ctx.moveTo(X + ty * l, Y - tx * l); ctx.lineTo(X - ty * l, Y + tx * l);
+      ctx.lineCap = 'butt'; ctx.lineWidth = 4.6 * u; ctx.strokeStyle = CARTE_HALO; ctx.stroke();
+      ctx.lineWidth = 2.4 * u; ctx.strokeStyle = CARTE_BLANC; ctx.stroke();
+      return;
+    }
+    const q = 2.2 * u;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(Math.atan2(ty, tx));
+    ctx.fillStyle = CARTE_HALO; ctx.fillRect(-q - u, -3 * q - u, 2 * q + 2 * u, 6 * q + 2 * u);
+    for (let i = -3; i < 3; i++) for (let k = -1; k < 1; k++) {
+      ctx.fillStyle = (i + k) & 1 ? '#0b0d10' : CARTE_BLANC; ctx.fillRect(k * q, i * q, q, q);
+    }
+    ctx.restore();
+  }
+  function pastilleCarte(ctx, X, Y, r, couleur, u, pilote) {
+    if (!Number.isFinite(X) || !Number.isFinite(Y)) return;
+    ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2);
+    ctx.fillStyle = couleur; ctx.fill();
+    if (!pilote) { ctx.lineWidth = 1.1 * u; ctx.strokeStyle = CARTE_CONTOUR; ctx.stroke(); return; }
+    ctx.lineWidth = 2 * u; ctx.strokeStyle = CARTE_BLANC; ctx.stroke();
+    ctx.beginPath(); ctx.arc(X, Y, r + 1.7 * u, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2 * u; ctx.strokeStyle = CARTE_CONTOUR; ctx.stroke();
+  }
+  function fantomeCarte(ctx, X, Y, u) {
+    if (!Number.isFinite(X) || !Number.isFinite(Y)) return;
+    ctx.beginPath(); ctx.arc(X, Y, 3.4 * u, 0, Math.PI * 2);
+    ctx.lineWidth = 3.6 * u; ctx.strokeStyle = 'rgba(5,7,9,.75)'; ctx.stroke();
+    ctx.lineWidth = 1.8 * u; ctx.strokeStyle = CARTE_FANTOME; ctx.stroke();
+  }
+  // Numéros de virage hors de la courbe : la flèche du virage (sommet moins le milieu de la corde) donne le dehors.
+  // Un numéro qui en chevaucherait un autre n'est pas posé ; corps d'au moins 7 px affichés.
+  function numerosCarte(ctx, c, f, W, H, densite) {
+    const virages = B.virages && B.virages.planifier ? B.virages.planifier(c) : [];
+    if (!virages.length) return;
+    const u = f.u, corps = Math.max(8 * u, 7 * densite), ht = corps * .5, poses = [];
+    const pt = (s, o) => { const e = B.circuit.echantillon(c, s, ECH_CARTE); o[0] = f.ox + e.x * f.e; o[1] = f.oz + e.z * f.e; };
+    const a = [0, 0], b = [0, 0], d = [0, 0];
+    ctx.font = '700 ' + corps.toFixed(1) + 'px ' + CARTE_POLICE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (let k = 0; k < virages.length; k++) {
+      const v = virages[k], h = clamp(v.longueur * .5, 12, 60);
+      pt(v.sommet - h, a); pt(v.sommet, b); pt(v.sommet + h, d);
+      let nx = b[0] - (a[0] + d[0]) / 2, ny = b[1] - (a[1] + d[1]) / 2, l = Math.hypot(nx, ny);
+      if (l < 1e-3) { nx = v.sens * (d[1] - a[1]); ny = -v.sens * (d[0] - a[0]); l = Math.hypot(nx, ny); }
+      if (!(l > 1e-6)) continue;
+      nx /= l; ny /= l;
+      const t = String(k + 1), lg = ctx.measureText(t).width / 2;
+      const r = 6.75 * u + lg * Math.abs(nx) + ht * Math.abs(ny);
+      const X = clamp(b[0] + nx * r, lg + 2 * u, W - lg - 2 * u), Y = clamp(b[1] + ny * r, ht + 2 * u, H - ht - 2 * u);
+      if (poses.some(p => Math.abs(p[0] - X) < p[2] + lg + 2 * u && Math.abs(p[1] - Y) < 2 * ht + 1.5 * u)) continue;
+      poses.push([X, Y, lg]);
+      ctx.lineWidth = 3 * u; ctx.strokeStyle = 'rgba(5,7,9,.85)'; ctx.strokeText(t, X, Y);
+      ctx.fillStyle = CARTE_BLANC; ctx.fillText(t, X, Y);
+    }
+  }
+  function peindreFondCarte(ctx, c, f, W, H, densite) {
+    const pas = Math.max(1, Math.floor(1.2 / Math.max(1e-6, f.e * c.pas)));
+    ctx.beginPath();
+    for (let i = 0; i < c.n; i += pas) {
+      const X = f.ox + c.x[i] * f.e, Y = f.oz + c.z[i] * f.e;
+      if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+    }
+    ctx.closePath();
+    tuberCarte(ctx, f.u);
+    const e = B.circuit.echantillon(c, 0, ECH_CARTE);
+    ligneCarte(ctx, f.ox + e.x * f.e, f.oz + e.z * f.e, Math.cos(e.cap), Math.sin(e.cap), f.u, false);
+    numerosCarte(ctx, c, f, W, H, densite);
+  }
+  // fond de la carte entière : partagé entre les affichages d'une même taille, retenu par chacun pour l'image suivante
+  function fondCarte(x, c, W, H, densite) {
+    if (x.fondC === c && x.fondW === W && x.fondH === H && x.fondD === densite) return x.fond;
+    let parTaille = fondsCarte.get(c);
+    if (!parTaille) { parTaille = new Map(); fondsCarte.set(c, parTaille); }
+    const cle = W + 'x' + H + '@' + densite;
+    let f = parTaille.get(cle);
+    if (!f) {
+      f = cadrageCarte(c, W, H);
+      const t = typeof document !== 'undefined' && document.createElement ? document.createElement('canvas') : null;
+      if (t && t.getContext) { t.width = W; t.height = H; f.toile = t; peindreFondCarte(t.getContext('2d'), c, f, W, H, densite); }
+      // une fenêtre qu'on redimensionne en continu ne doit pas empiler les fonds : les quatre derniers suffisent
+      if (parTaille.size >= 4) parTaille.delete(parTaille.keys().next().value);
+      parTaille.set(cle, f);
+    }
+    x.fondC = c; x.fondW = W; x.fondH = H; x.fondD = densite; x.fond = f;
+    return f;
+  }
+  // cercles : cercler tous les pilotes humains (case carte à trois joueurs) plutôt que le seul pilote j
+  function dessinerCarteEntiere(x, S, co, j, cercles) {
+    const canvas = x.h.carte, c = co.c, W = canvas.width || CARTE_REF, H = canvas.height || CARTE_REF;
+    const taille = taillesCarte.get(canvas), densite = taille ? taille.densite : 1;
+    const ctx = canvas.getContext('2d'), f = fondCarte(x, c, W, H, densite), u = f.u, P = PT_CARTE;
+    const pt = s => { const e = B.circuit.echantillon(c, s, ECH_CARTE); P[0] = f.ox + e.x * f.e; P[1] = f.oz + e.z * f.e; };
+    ctx.clearRect(0, 0, W, H);
+    if (f.toile) ctx.drawImage(f.toile, 0, 0); else peindreFondCarte(ctx, c, f, W, H, densite);
+    if (co.mode === 'chrono' && B.course && B.course.fantome) {
+      const g = B.course.fantome(co, S && S.retardImage);
+      if (g && Number.isFinite(g.s)) { pt(g.s); fantomeCarte(ctx, P[0], P[1], u); }
+    }
+    // les pastilles cerclées passent par-dessus les autres
+    for (let passe = 0; passe < 2; passe++) for (let k = co.voitures.length - 1; k >= 0; k--) {
+      const v = co.voitures[k], cerclee = cercles ? !!v.humain : v === j;
+      if (cerclee !== (passe === 1) || !Number.isFinite(v.etat.s)) continue;
+      pt(v.etat.s); pastilleCarte(ctx, P[0], P[1], (cerclee ? 4.6 : 3.4) * u, couleurCss(v), u, cerclee);
+    }
+  }
+
+  // Vue de zone « défilante » : le pilote reste dans une zone stable, le tracé défile autour de lui. Le suivi suit
+  // l'abscisse curviligne s (et non le plus proche x/z) pour ne pas se tromper de tronçon dans les lacets et les
+  // passages superposés. Chaque affichage (HUD1 à HUD4) garde son propre état de défilement. Coût borné : une
+  // centaine d'échantillons à 15 Hz.
+  function dessinerCarteZoom(x, S, co, j, cercles) {
     const canvas = x.h.carte; if (!canvas || !canvas.getContext) return;
     const c = co.c, L = c.ouvert ? (c.arrivee || c.longueur) : c.longueur;
-    const W = canvas.width || 220, H = canvas.height || 220, cx = W / 2, cy = H * 0.62;
+    const W = canvas.width || CARTE_REF, H = canvas.height || CARTE_REF, u = Math.min(W, H) / CARTE_REF, cx = W / 2, cy = H * .64;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     const et = j.etat, prog = c.ouvert ? (Number.isFinite(et.s) ? et.s : 0) : (Number.isFinite(j.progression) ? j.progression : (et.s || 0));
@@ -4953,98 +5113,95 @@
     else { const d = prog - (x.planProg ?? prog); if (Math.abs(d) < L * 0.45) x.planProg += d * 0.35; else x.planProg = prog; }
     const centre = c.ouvert ? clamp(x.planProg, 0, L) : ((x.planProg % L) + L) % L;
     const vitesse = Math.max(0, et.v || 0);
-    const devant = clamp(110 + vitesse * 1.25, 120, 320), derriere = clamp(45 + vitesse * 0.35, 35, 110);
+    // assez loin devant pour voir venir les virages : 220 m à l'arrêt, 320 m à 180 km/h, 460 m au-delà de 300 km/h
+    const devant = clamp(170 + vitesse * 3, 220, 460), derriere = clamp(40 + vitesse * .4, 40, 90);
     const demi = c.ouvert ? Math.max(devant, derriere) : Math.min(Math.max(devant, derriere), L / 2);
-    const ppm = (Math.min(W, H) * 0.46) / Math.max(70, demi);
-    const p0 = B.circuit.echantillon(c, centre), ca = Math.cos(p0.cap), sa = Math.sin(p0.cap);
+    const ppm = (cy - 12 * u) / Math.max(90, demi);
+    const p0 = B.circuit.echantillon(c, centre, ECH_CARTE), x0 = p0.x, z0 = p0.z, ca = Math.cos(p0.cap), sa = Math.sin(p0.cap);
+    const P = PT_CARTE;
     const proj = s => {
-      const e = B.circuit.echantillon(c, s), dx = e.x - p0.x, dz = e.z - p0.z;
-      return [cx + (-sa * dx + ca * dz) * ppm, cy - (ca * dx + sa * dz) * ppm];
+      const e = B.circuit.echantillon(c, s, ECH_CARTE), dx = e.x - x0, dz = e.z - z0;
+      P[0] = cx + (-sa * dx + ca * dz) * ppm; P[1] = cy - (ca * dx + sa * dz) * ppm;
     };
     const dist = s => c.ouvert ? s - centre : B.circuit.ecart(c, centre, s);
     let debut, fin;
     if (c.ouvert) { debut = Math.max(0, centre - derriere); fin = Math.min(L, centre + devant); }
     else if (devant + derriere >= L) { debut = centre - L / 2; fin = centre + L / 2; }
     else { debut = centre - derriere; fin = centre + devant; }
-    const pas = Math.max(2, (fin - debut) / 64);
-    ctx.beginPath();
-    let premier = true;
-    for (let s = debut; s <= fin + 1e-6; s += pas) {
-      const [px, py] = proj(s);
-      if (premier) { ctx.moveTo(px, py); premier = false; } else ctx.lineTo(px, py);
-    }
-    const [fx, fy] = proj(fin); ctx.lineTo(fx, fy);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(10,12,15,.82)'; ctx.stroke();
-    ctx.lineWidth = 5; ctx.strokeStyle = '#d9d2c3'; ctx.stroke();
-
-    const marque = (s, couleur, rayon = 4.5) => {
-      const d = dist(s); if (d < -derriere - 20 || d > devant + 20) return null;
-      const [px, py] = proj(s); if (px < -20 || px > W + 20 || py < -20 || py > H + 20) return null;
-      ctx.beginPath(); ctx.arc(px, py, rayon, 0, Math.PI * 2); ctx.fillStyle = couleur; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(10,12,15,.85)'; ctx.stroke();
-      return [px, py];
+    const chemin = (a, b) => {
+      const pas = Math.max(2, (b - a) / 72);
+      ctx.beginPath();
+      for (let s = a, premier = true; ; s += pas) {
+        const t = Math.min(s, b); proj(t);
+        if (premier) { ctx.moveTo(P[0], P[1]); premier = false; } else ctx.lineTo(P[0], P[1]);
+        if (t >= b) break;
+      }
     };
-    const ligne = (p, couleur) => {
-      if (!p) return;
-      ctx.beginPath(); ctx.moveTo(p[0] - 7, p[1]); ctx.lineTo(p[0] + 7, p[1]);
-      ctx.lineWidth = 2; ctx.strokeStyle = couleur; ctx.stroke();
+    const U = u * 1.25;
+    chemin(debut, fin); tuberCarte(ctx, U);
+    // virages serrés (ambre) et épingles (rouge) : l'âme du tube se teinte de l'entrée à la sortie
+    if (B.virages && B.virages.planifier) {
+      const virages = B.virages.planifier(c);
+      for (let i = 0; i < virages.length; i++) {
+        const v = virages[i]; if (v.difficulte < 2) continue;
+        const vFin = !c.ouvert && v.fin < v.debut ? v.fin + L : v.fin;
+        for (let k = c.ouvert ? 0 : -1, kMax = c.ouvert ? 0 : 1; k <= kMax; k++) {
+          const a = Math.max(debut, v.debut + k * L), b = Math.min(fin, vFin + k * L);
+          if (b - a < 1) continue;
+          chemin(a, b);
+          ctx.lineCap = 'round'; ctx.lineWidth = 3.2 * U; ctx.strokeStyle = v.difficulte >= 3 ? CARTE_EPINGLE : CARTE_SERRE; ctx.stroke();
+        }
+      }
+    }
+    const dansVue = (s, marge) => { const d = dist(s); return d >= -derriere - marge && d <= devant + marge; };
+    const aEcran = () => P[0] >= -20 * u && P[0] <= W + 20 * u && P[1] >= -20 * u && P[1] <= H + 20 * u;
+    const lignePiste = (s, damier) => {
+      if (!dansVue(s, 20)) return;
+      proj(s + 2); const X1 = P[0], Y1 = P[1];
+      proj(s - 2); const X0 = P[0], Y0 = P[1];
+      proj(s); if (!aEcran()) return;
+      const l = Math.hypot(X1 - X0, Y1 - Y0) || 1;
+      ligneCarte(ctx, P[0], P[1], (X1 - X0) / l, (Y1 - Y0) / l, U, damier);
+    };
+    const repere = (s, couleur, lettre, encre, rayon) => {
+      if (!dansVue(s, 20)) return false;
+      proj(s); if (!aEcran()) return false;
+      ctx.beginPath(); ctx.arc(P[0], P[1], rayon * u, 0, Math.PI * 2); ctx.fillStyle = couleur; ctx.fill();
+      ctx.lineWidth = 1.5 * u; ctx.strokeStyle = CARTE_CONTOUR; ctx.stroke();
+      ctx.fillStyle = encre; ctx.font = '700 ' + (9 * u).toFixed(1) + 'px ' + CARTE_POLICE;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lettre, P[0], P[1] + .5 * u);
+      return true;
     };
     const sansFin = co.mode === 'sans-fin';
-    if (!sansFin || !(c.sansFinFenetre?.sOrigine > 0))
-      ligne(marque(0, c.ouvert ? '#2ecc71' : '#e0301e', 4), c.ouvert ? '#2ecc71' : '#e0301e');
-    if (c.ouvert && !sansFin) ligne(marque(c.arrivee || L, '#e0301e', 4), '#e0301e');
+    if (!sansFin || !(c.sansFinFenetre?.sOrigine > 0)) lignePiste(0, false);
+    if (c.ouvert && !sansFin) lignePiste(c.arrivee || L, true);
     if (c.stands) {
       const sSt = Number.isFinite(c.stands.sBox) ? c.stands.sBox : (c.stands.garage0 + c.stands.garage1) * 0.5;
-      const p = marque(sSt, sansFin ? '#2dd4bf' : '#39ff8e', 5.2);
-      if (p) {
-        ctx.fillStyle = '#07110b'; ctx.font = 'bold 9px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sansFin ? 'S' : 'P', p[0], p[1] + 0.5);
-      }
+      repere(sSt, sansFin ? '#2dd4bf' : '#39ff8e', sansFin ? 'S' : 'P', '#07110b', 5.4);
     }
-    if (c.checkpointsSansFin?.length) {
-      for (const cp of c.checkpointsSansFin) {
-        const p = marque(cp.s, '#ffd166', 4.8);
-        if (p) {
-          ligne(p, '#ffd166');
-          ctx.fillStyle = '#181204'; ctx.font = 'bold 8px sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('C', p[0], p[1] + 0.5);
-        }
-      }
-    }
-    if (B.virages?.planifier) {
-      for (const v of B.virages.planifier(c)) {
-        if (v.difficulte < 2) continue;
-        const d = dist(v.debut); if (d < -10 || d > devant) continue;
-        const [px, py] = proj(v.debut); if (px < -10 || px > W + 10 || py < -10 || py > H + 10) continue;
-        ctx.beginPath(); ctx.moveTo(px, py - 4); ctx.lineTo(px + 4, py + 3); ctx.lineTo(px - 4, py + 3); ctx.closePath();
-        ctx.fillStyle = v.difficulte >= 3 ? '#e0301e' : '#eab261'; ctx.fill();
-        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(10,12,15,.8)'; ctx.stroke();
-      }
+    if (c.checkpointsSansFin?.length) for (const cp of c.checkpointsSansFin) repere(cp.s, '#ffd166', 'C', '#181204', 5);
+    if (co.mode === 'chrono' && B.course?.fantome) {
+      const g = B.course.fantome(co, S?.retardImage);
+      if (g && dansVue(g.s, 10)) { proj(g.s); fantomeCarte(ctx, P[0], P[1], U); }
     }
     for (let k = co.voitures.length - 1; k >= 0; k--) {
-      const v = co.voitures[k]; if (v === j) continue;
+      const v = co.voitures[k]; if (v === j || !Number.isFinite(v.etat.s)) continue;
       const rel = c.ouvert ? (v.etat.s - et.s) : ((v.progression ?? v.etat.s) - (j.progression ?? et.s));
       if (rel < -derriere - 10 || rel > devant + 10) continue;
-      const [px, py] = proj(v.etat.s);
-      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fillStyle = couleurCss(v); ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(10,12,15,.85)'; ctx.stroke();
+      proj(v.etat.s);
+      pastilleCarte(ctx, P[0], P[1], 3.4 * u, couleurCss(v), u, !!(cercles && v.humain));
     }
-    if (co.mode === 'chrono' && B.course?.fantome) {
-      const f = B.course.fantome(co, S?.retardImage);
-      if (f) {
-        const d = dist(f.s);
-        if (d >= -derriere - 10 && d <= devant + 10) {
-          const [px, py] = proj(f.s);
-          ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fillStyle = '#6fd0ff'; ctx.fill();
-        }
-      }
-    }
-    ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx + 5, cy + 5); ctx.lineTo(cx, cy + 2); ctx.lineTo(cx - 5, cy + 5); ctx.closePath();
-    ctx.fillStyle = demo ? '#6fd0ff' : '#e0301e'; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#f2ecdf'; ctx.stroke();
+    pastilleCarte(ctx, cx, cy, 4.6 * u, couleurCss(j), u, !cercles || !!j.humain);
+  }
+  // Mode choisi une fois par course et par affichage ; la toile prend la taille relevée par le ResizeObserver.
+  function dessinerCarte(x, S, co, j, cercles) {
+    const canvas = x.h.carte; if (!canvas || !canvas.getContext || !co || !co.c || !j) return;
+    const taille = taillesCarte.get(canvas);
+    if (taille && (canvas.width !== taille.cote || canvas.height !== taille.cote)) { canvas.width = taille.cote; canvas.height = taille.cote; }
+    if (x.modeCircuit !== co.c || x.modeCourse !== co) { x.modeCircuit = co.c; x.modeCourse = co; x.modeVue = modeCarte(co.c, co); }
+    if (x.modeVue === 'entiere') dessinerCarteEntiere(x, S, co, j, cercles);
+    else dessinerCarteZoom(x, S, co, j, cercles);
   }
 
   const aDeux = () => !!session && (session.type === 'duo' || !!session.multi);
@@ -5144,17 +5301,33 @@
     }
     majHudCircuitAnime(S, nb);
   }
-  // À trois, la quatrième case est une carte animée du circuit : elle suit le leader, sans quatrième pilote.
+  // À trois, la quatrième case est une carte animée du circuit, sans quatrième pilote : carte entière façon télé, les
+  // trois pilotes cerclés ; en vue de zone (parcours ouvert, Route sans fin), elle suit le leader.
   function majHudCircuitAnime(S, nb) {
     if (nb !== 3 || !S.vuesJoueurs || !S.vuesJoueurs[2]) return;
     if (reglages.carte === 'non' || !HUD_CIRCUIT) return;
     if (horlogeReelle < HUD_CIRCUIT.tPlan) return;
     HUD_CIRCUIT.tPlan = horlogeReelle + PERIODE_PLAN + (HUD_CIRCUIT.tPlan === -Infinity ? 1 / 60 : 0);
     const co = S.course, leader = co.classement && co.voitures[co.classement[0]] || co.joueur;
-    dessinerCarteZoom(HUD_CIRCUIT, S, co, leader, false);
+    dessinerCarte(HUD_CIRCUIT, S, co, leader, true);
   }
   const HUD_CIRCUIT = (typeof document !== 'undefined' && document.getElementById && document.getElementById('carte-circuit'))
     ? { h: { carte: document.getElementById('carte-circuit') }, tPlan: -Infinity } : null;
+  // Netteté du plan : chaque toile prend sa taille affichée × la densité de pixels (96 à 1024 px), relevée hors de
+  // l'image par un ResizeObserver. Une case masquée (taille nulle) garde la sienne jusqu'à ce qu'elle reparaisse.
+  if (typeof ResizeObserver !== 'undefined') {
+    const suivreCarte = new ResizeObserver(entrees => {
+      const densite = clamp((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 1, 3);
+      for (const e of entrees) {
+        const cote = Math.min(e.contentRect.width, e.contentRect.height);
+        if (!(cote >= 16)) continue;
+        const n = Math.round(clamp(cote * densite, 96, 1024));
+        taillesCarte.set(e.target, { cote: n, densite: n / cote });
+      }
+    });
+    for (const hud of HUDS) if (hud.h.carte) suivreCarte.observe(hud.h.carte);
+    if (HUD_CIRCUIT && HUD_CIRCUIT.h.carte) suivreCarte.observe(HUD_CIRCUIT.h.carte);
+  }
   // Route sans fin, essence (David, 28/11, en panne sèche à 5,86 km : « je ne peux plus accélérer, juste reculer ») :
   // l'essence suffit-elle jusqu'à la prochaine station, et jusqu'à celle d'après ? La consommation se mesure en roulant
   // (litres par mètre, moyenne glissante sur ~600 m) et donne la portée. Les stations viennent de la liste pure de la
@@ -5407,7 +5580,7 @@
     if (reglages.carte === 'non') x.tPlan = -Infinity;
     else if (horlogeReelle >= x.tPlan) {
       x.tPlan = horlogeReelle + PERIODE_PLAN + (x.tPlan === -Infinity ? 1 / 60 : 0);
-      dessinerCarteZoom(x, S, co, j, demo);
+      dessinerCarte(x, S, co, j, false);
     }
     // compteur d'images : la cadence réellement tenue (images rendues par seconde, lissées sur la grille de l'écran),
     // virée à l'ambre sous 90 % de la cadence visée — l'écran divisé par le diviseur de la cadence, et non 60 d'office :
