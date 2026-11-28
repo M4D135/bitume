@@ -472,6 +472,15 @@ def merge_static_parts(root):
 def clean_meshes(root):
     for ob in descendants(root):
         if ob.type!='MESH':continue
+        # BMesh does not preserve Blender's compressed custom split normals.
+        # Carry the evaluated corner directions through ordinary loop data,
+        # including newly triangulated corners, then restore them explicitly.
+        normal_attribute=None
+        if ob.data.has_custom_normals:
+            saved=[tuple(n.vector) for n in ob.data.corner_normals]
+            normal_attribute=ob.data.attributes.new('_205_preserved_normal','FLOAT_VECTOR','CORNER').name
+            for item,value in zip(ob.data.attributes[normal_attribute].data,saved):
+                item.vector=value
         bm=bmesh.new();bm.from_mesh(ob.data)
         # Cap tessellation from curved outline lettering can have numerical slivers.
         bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=1e-7)
@@ -486,6 +495,19 @@ def clean_meshes(root):
         if bad:bmesh.ops.delete(bm,geom=bad,context='FACES')
         bm.normal_update()
         bm.to_mesh(ob.data);bm.free();ob.data.update()
+        if normal_attribute:
+            layer=ob.data.attributes.get(normal_attribute)
+            if layer is None or len(layer.data)!=len(ob.data.loops):
+                raise ValueError('Custom corner normals were lost during mesh cleanup')
+            normals=[]
+            for index,item in enumerate(layer.data):
+                value=Vector(item.vector)
+                if value.length_squared<1e-20:
+                    value=Vector(ob.data.corner_normals[index].vector)
+                normals.append(tuple(value.normalized()))
+            ob.data.normals_split_custom_set(normals)
+            ob.data.attributes.remove(layer)
+            ob.data.update()
     bpy.context.view_layer.update()
 
 
@@ -504,6 +526,7 @@ def pbr_values(mat):
 
 def export_ferro(root,path):
     """Unintegrated FERRO triangle interchange; no engine or game dependency."""
+    from integration import ferro_instrument_metadata
     rot=Matrix(((1,0,0),(0,0,1),(0,-1,0)))
     R=rot.to_4x4()
     data={'format':'bitume-procedural-mesh-1','name':'Peugeot 205 GTI 1.9 (1989)','units':'metre','axes':{'forward':'+X','up':'+Y','right':'+Z'},'origin':'ground at wheelbase midpoint','group_transform':'column-major matrix relative to parent; shapes in group-local space','materials':{},'groups':[],'shapes':[]}
@@ -513,7 +536,7 @@ def export_ferro(root,path):
             pos=rot@ob.matrix_world.translation
             local=ob.parent.matrix_world.inverted()@ob.matrix_world if ob.parent else ob.matrix_world
             local=R@local@R.inverted()
-            data['groups'].append({'name':ob.name,'parent':ob.parent.name if ob.parent else None,'matrix':[round(local[row][col],9) for col in range(4) for row in range(4)],'pivot_world':[round(v,7) for v in pos],'rotation_axis_local':ob.get('axis_gltf')})
+            data['groups'].append({'name':ob.name,'parent':ob.parent.name if ob.parent else None,'matrix':[round(local[row][col],9) for col in range(4) for row in range(4)],'pivot_world':[round(v,7) for v in pos],'rotation_axis_local':ob.get('axis_gltf'),**ferro_instrument_metadata(ob)})
     deps=bpy.context.evaluated_depsgraph_get()
     for ob in objects:
         if ob.type!='MESH':continue
@@ -574,11 +597,14 @@ def export_asset(root,out):
     stats=export_ferro(root,out/'peugeot-205-gti.ferro.json.gz')
     apply_native(list(bpy.data.materials))
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'peugeot-205-gti.blend'),compress=True)
-    spec={'name':'Peugeot 205 GTI 1.9','asset_revision':5,
+    from integration import describe_instruments
+    spec={'name':'Peugeot 205 GTI 1.9','asset_revision':6,
           'source_files_sha256':{name:hashlib.sha256((HERE/name).read_bytes()).hexdigest()
                                 for name in ('generer.py','carrosserie.py','pavillon.py',
                                              'facades.py','retroviseurs.py','interieur.py',
-                                             'couleurs.py','finitions.py')},
+                                             'couleurs.py','finitions.py','integration.py')},
+          'instruments':describe_instruments(out/'peugeot-205-gti.glb'),
+          'integration_package':'Run preparer_integration.py on the final export directory for LODs, proxy and demonstration clip',
           'visual_reference':'1989 / phase 1.5, left-hand drive, Ramier upholstery',
           'paint_variant':root.get('paint_variant','rouge-vallelunga'),
           'paint_palette':'couleurs.json','colour_variants':len(palette['palette']),
@@ -648,6 +674,29 @@ def render_views(out,samples,resolution,selected=None,render_colours=False):
     if selected is not None:views=[view for view in views if view[0] in selected]
     dest=out/'apercus';dest.mkdir(exist_ok=True)
     records=[]
+    palette=[]
+    if render_colours:
+        from couleurs import PALETTE
+        palette=PALETTE
+    expected=[name+'.png' for name,*_ in views]+['couleur-'+entry['id']+'.png' for entry in palette]
+    manifest={'engine':'Blender Cycles','samples':samples,'width_px':resolution,
+              'color_transform':'AgX / Medium High Contrast',
+              'asset_source':'exported GLB reimported into an empty Blender scene',
+              'procedural_blender_microrelief_applied':False,
+              'oidn_in_blender':bool(bpy.context.scene.cycles.use_denoising),
+              'generator_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              'expected_views':expected,'views':records}
+    def checkpoint(status):
+        manifest['status']=status
+        temporary=dest/'rendus.json.tmp'
+        temporary.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+        temporary.replace(dest/'rendus.json')
+    def record_image(record):
+        record['image_sha256']=hashlib.sha256((dest/record['image']).read_bytes()).hexdigest()
+        record['dimensions_px']=[bpy.context.scene.render.resolution_x,bpy.context.scene.render.resolution_y]
+        records.append(record)
+        checkpoint('rendering')
+    checkpoint('rendering')
     for name,loc,target,lens in views:
         bpy.data.objects['studio_floor'].hide_render=(name=='profil')
         cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
@@ -659,13 +708,12 @@ def render_views(out,samples,resolution,selected=None,render_colours=False):
         bpy.context.scene.view_settings.exposure=.8 if interior else 0
         bpy.context.scene.render.filepath=str(dest/(name+'.png'))
         bpy.ops.render.render(write_still=True)
-        records.append({'image':name+'.png','source':'peugeot-205-gti.glb',
+        record_image({'image':name+'.png','source':'peugeot-205-gti.glb',
                         'source_sha256':hashlib.sha256((out/'peugeot-205-gti.glb').read_bytes()).hexdigest(),
                         'camera_blender':{'position':loc,'target':target,'lens_mm':lens},
                         'exposure_stops':.8 if interior else 0})
     if render_colours:
-        from couleurs import PALETTE
-        for entry in PALETTE:
+        for entry in palette:
             bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
             bpy.ops.import_scene.gltf(filepath=str(out/'couleurs'/('peugeot-205-gti-'+entry['id']+'.glb')))
             cam=setup_render(samples,resolution)
@@ -676,17 +724,11 @@ def render_views(out,samples,resolution,selected=None,render_colours=False):
             bpy.context.scene.render.filepath=str(dest/('couleur-'+entry['id']+'.png'))
             bpy.ops.render.render(write_still=True)
             source='couleurs/peugeot-205-gti-'+entry['id']+'.glb'
-            records.append({'image':'couleur-'+entry['id']+'.png','source':source,
+            record_image({'image':'couleur-'+entry['id']+'.png','source':source,
                             'source_sha256':hashlib.sha256((out/source).read_bytes()).hexdigest(),
                             'camera_blender':{'position':loc,'target':target,'lens_mm':lens},
                             'exposure_stops':0})
-    (dest/'rendus.json').write_text(json.dumps({
-        'engine':'Blender Cycles','samples':samples,'width_px':resolution,
-        'color_transform':'AgX / Medium High Contrast',
-        'asset_source':'exported GLB reimported into an empty Blender scene',
-        'procedural_blender_microrelief_applied':False,
-        'oidn_in_blender':bool(bpy.context.scene.cycles.use_denoising),'views':records,
-    },ensure_ascii=False,indent=2)+'\n')
+    checkpoint('completed')
 
 
 def main():
@@ -748,6 +790,8 @@ def main():
     build_mirrors(body,mats)
     print('BUILD mesh conversion',flush=True)
     convert_geometry(root)
+    from integration import prepare_instruments
+    prepare_instruments(root)
     merge_static_parts(root)
     clean_meshes(root)
     print('BUILD export',flush=True)

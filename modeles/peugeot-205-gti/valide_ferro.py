@@ -31,6 +31,65 @@ def position(m, p):
     return [sum(m[i][j] * p[j] for j in range(3)) + m[i][3] for i in range(3)]
 
 
+def normal_matrix(m):
+    """Inverse transpose, including a possible reflection, without NumPy."""
+    a,b,c=m[0][:3];d,e,f=m[1][:3];g,h,i=m[2][:3]
+    det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)
+    if abs(det)<1e-15:raise ValueError('Singular normal transform')
+    return [[v/det for v in row] for row in
+            ((e*i-f*h,f*g-d*i,d*h-e*g),
+             (c*h-b*i,a*i-c*g,b*g-a*h),
+             (b*f-c*e,c*d-a*f,a*e-b*d))]
+
+
+def normal(m,n):
+    v=[sum(m[i][j]*n[j] for j in range(3)) for i in range(3)]
+    length=math.sqrt(sum(x*x for x in v))
+    if length<1e-15:raise ValueError('Zero transformed normal')
+    return tuple(x/length for x in v)
+
+
+def glb_triangles(primitives):
+    for primitive in primitives:
+        points,normals,indices,matrix=primitive
+        transformed_points=[position(matrix,p) for p in points]
+        nm=normal_matrix(matrix)
+        transformed_normals=[normal(nm,n) for n in normals]
+        for start in range(0,len(indices),3):
+            ids=indices[start:start+3]
+            yield ([transformed_points[i] for i in ids],
+                   [transformed_normals[i] for i in ids])
+
+
+def compare_triangles(shape,primitives,world):
+    """The two exporters visit the same triangulated mesh in material order.
+
+    Allow cyclic corner rotation, but no reversed winding or different face
+    order. This deliberately checks this generator's interchange contract,
+    rather than trying to identify arbitrary independently retopologised meshes.
+    """
+    centre=shape['centre'];size=shape['taille'];nm=normal_matrix(world)
+    maximum_position=0;maximum_angle=0;position_failures=0;normal_failures=0;count=0
+    for ferro_tri,(gpoints,gnormals) in zip(shape['triangles'],glb_triangles(primitives)):
+        fpoints=[position(world,[p[k]*size[k]+centre[k] for k in range(3)])
+                 for p in ferro_tri[:3]]
+        fnormals=[normal(nm,[n[k]/size[k] for k in range(3)]) for n in ferro_tri[3:]]
+        distances=[max(math.dist(fpoints[k],gpoints[(k+shift)%3]) for k in range(3))
+                   for shift in range(3)]
+        shift=min(range(3),key=distances.__getitem__)
+        delta=distances[shift];maximum_position=max(maximum_position,delta)
+        position_failures+=delta>1e-6
+        for k in range(3):
+            dot=sum(fnormals[k][j]*gnormals[(k+shift)%3][j] for j in range(3))
+            angle=math.degrees(math.acos(max(-1,min(1,dot))))
+            maximum_angle=max(maximum_angle,angle)
+            normal_failures+=angle>.15
+        count+=1
+    return {'triangles_compared':count,'max_corner_position_difference_m':maximum_position,
+            'max_corner_normal_difference_degrees':maximum_angle,
+            'position_mismatches':position_failures,'normal_mismatches':normal_failures}
+
+
 def column_matrix(v):
     if len(v) != 16 or not finite(v):
         raise ValueError('Invalid matrix')
@@ -63,7 +122,7 @@ class AABB:
         return {'min':self.lo,'max':self.hi,'dimensions':[b-a for a,b in zip(self.lo,self.hi)]}
 
 
-def glb_measure(path):
+def glb_measure(path,include_surface=False):
     raw=path.read_bytes()
     magic,version,length=struct.unpack_from('<4sII',raw,0)
     assert magic==b'glTF' and version==2 and length==len(raw)
@@ -104,8 +163,12 @@ def glb_measure(path):
                 metric['triangles']+=len(indices)//3
                 for i in set(indices):
                     p=position(m,points[i]);box.add(p);nodebox.add(p);metric['box'].add(p)
+                if include_surface:
+                    normals=accessor(primitive['attributes']['NORMAL'])
+                    metric.setdefault('surface_primitives',[]).append((points,normals,indices,m))
             shapes[name]={'triangles':nodecount,'aabb':nodebox.result(),
-                          'materials':{material:{'triangles':metric['triangles'],'aabb':metric['box'].result()}
+                          'materials':{material:{'triangles':metric['triangles'],'aabb':metric['box'].result(),
+                                                 **({'surface_primitives':metric['surface_primitives']} if include_surface else {})}
                                        for material,metric in materials.items()}}
         for child in n.get('children',[]):visit(child,m)
     for root in data['scenes'][data.get('scene',0)]['nodes']:visit(root,IDENTITY)
@@ -169,7 +232,7 @@ def check(ferro_path,glb_path):
     if max_normalized_coord>.500001:errors.append('Position outside normalized cube')
     if max_normal_error>1e-5:errors.append('Normals not unit length')
     if degenerates:errors.append('Degenerate triangles after FERRO quantization: '+str(degenerates))
-    glb=glb_measure(glb_path)
+    glb=glb_measure(glb_path,include_surface=True)
     bound_error=max(abs(a-b) for bound in ('min','max') for a,b in zip(box.result()[bound],glb['aabb'][bound]))
     if bound_error>1e-5:errors.append('FERRO/GLB AABB mismatch')
     if count!=glb['triangles']:errors.append('FERRO/GLB triangle count mismatch')
@@ -184,7 +247,8 @@ def check(ferro_path,glb_path):
     # correspond to several shapes. Compare node AND material, aggregating GLB
     # primitives that use the same material. Whole-node bounds would hide
     # misplaced material regions and reject legitimate multi-material meshes.
-    shape_deltas={};matched=set()
+    shape_deltas={};matched=set();surface_checks={}
+    ferro_shapes={s['name']:s for s in data['shapes']}
     for name,metric in shape_metrics.items():
         glb_name=name.rsplit('_',1)[0]
         if glb_name not in glb['shapes']:
@@ -199,6 +263,11 @@ def check(ferro_path,glb_path):
         shape_deltas[name]=difference
         if difference>1e-5:errors.append('Shape AABB differs from GLB: '+name)
         if metric['triangles']!=other['triangles']:errors.append('Shape triangles differ from GLB: '+name)
+        shape=ferro_shapes[name]
+        surface=compare_triangles(shape,other['surface_primitives'],world[shape['group']])
+        surface_checks[name]=surface
+        if surface['position_mismatches']:errors.append('Triangle corners or winding differ from GLB: '+name)
+        if surface['normal_mismatches']:errors.append('Corner normals differ from GLB: '+name)
     for glb_name,node in glb['shapes'].items():
         for material in node['materials']:
             if (glb_name,material) not in matched:
@@ -211,6 +280,15 @@ def check(ferro_path,glb_path):
             'max_matrix_pivot_difference_m':max(pivot_errors.values(),default=0),
             'max_normal_length_error':max_normal_error,'max_normalized_coordinate':max_normalized_coord,
             'minimum_triangle_area_m2':min_area,'degenerate_triangles':degenerates,
+            'surface_comparison':{
+                'method':'All material-ordered triangles; cyclic corners allowed, reversed winding rejected',
+                'position_tolerance_m':1e-6,'normal_tolerance_degrees':.15,
+                'triangles_compared':sum(v['triangles_compared'] for v in surface_checks.values()),
+                'max_corner_position_difference_m':max((v['max_corner_position_difference_m'] for v in surface_checks.values()),default=0),
+                'max_corner_normal_difference_degrees':max((v['max_corner_normal_difference_degrees'] for v in surface_checks.values()),default=0),
+                'position_mismatches':sum(v['position_mismatches'] for v in surface_checks.values()),
+                'normal_mismatches':sum(v['normal_mismatches'] for v in surface_checks.values()),
+                'by_shape':surface_checks},
             'triangles_by_group':counts,'shape_aabb_differences_m':shape_deltas,
             'pivots_world_m':{name:position(world[name],[0,0,0]) for name in (*expected,'steering_wheel') if name in world}}
 

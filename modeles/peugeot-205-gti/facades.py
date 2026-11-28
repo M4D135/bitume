@@ -154,6 +154,31 @@ def _skin(api, name, cells, mapper, mat, body, sign=1):
     Analytic surface normals keep adjoining cells visually continuous even
     where different aperture contours need different edge subdivisions.
     """
+    # Neighboring aperture cells must share every point on their common edge.
+    # Their former independent radial fans had different Z samples: after
+    # bending, their chords diverged and left small cracks/steps in the valance.
+    # First collect every radial intersection, then propagate the same ordered
+    # Z stations to all cells. The surface function and apertures are unchanged.
+    shared_z=None
+    if len(cells)>1:
+        z0,z1=cells[0][0][2:]
+        ordered=sorted(bounds for bounds,hole in cells)
+        if any(bounds[2]!=z0 or bounds[3]!=z1 for bounds,hole in cells):
+            raise ValueError('Stitched valance cells must share their height')
+        if any(abs(a[1]-b[0])>1e-9 for a,b in zip(ordered,ordered[1:])):
+            raise ValueError('Stitched valance cells must share their sides')
+        intervals=max(1,math.ceil((z1-z0)/.035))
+        shared_z={round(z0+(z1-z0)*i/intervals,10) for i in range(intervals+1)}
+        for (u0,u1,_,_),hole in cells:
+            if hole is None:continue
+            center=tuple(sum(p[k] for p in hole)/len(hole) for k in (0,1))
+            rectangle=[(u0,z0),(u1,z0),(u1,z1),(u0,z1)]
+            for p in hole:
+                angle=math.atan2(p[1]-center[1],p[0]-center[0])
+                u,z=_ray_polygon(center,angle,rectangle)
+                if min(abs(u-u0),abs(u-u1))<1e-8:
+                    shared_z.add(round(z,10))
+        shared_z=sorted(shared_z)
     verts,faces,normals = [],[],[]
     def point(uv):
         verts.append(mapper(*uv))
@@ -163,10 +188,12 @@ def _skin(api, name, cells, mapper, mat, body, sign=1):
         u0,u1,z0,z1 = bounds
         if hole is None:
             n,m = max(3,int((u1-u0)/.035)),max(1,int((z1-z0)/.05))
+            heights=shared_z or [z0+(z1-z0)*j/m for j in range(m+1)]
+            m=len(heights)-1
             first=len(verts)
             for i in range(n+1):
-                for j in range(m+1):
-                    point((u0+(u1-u0)*i/n,z0+(z1-z0)*j/m))
+                for z in heights:
+                    point((u0+(u1-u0)*i/n,z))
             for i in range(n):
                 for j in range(m):
                     a=first+i*(m+1)+j
@@ -177,11 +204,20 @@ def _skin(api, name, cells, mapper, mat, body, sign=1):
             corners=[(u0,z0),(u1,z0),(u1,z1),(u0,z1)]
             for i,p in enumerate(corners):
                 q=corners[(i+1)%4]
-                for j in range(6):
-                    outer.append((p[0]+(q[0]-p[0])*j/6,p[1]+(q[1]-p[1])*j/6))
+                if shared_z and p[0]==q[0]:
+                    zs=shared_z if p[1]<q[1] else list(reversed(shared_z))
+                    outer.extend((p[0],z) for z in zs[:-1])
+                else:
+                    for j in range(6):
+                        outer.append((p[0]+(q[0]-p[0])*j/6,p[1]+(q[1]-p[1])*j/6))
             angles=sorted(set(round(math.atan2(p[1]-center[1],p[0]-center[0]),10) for p in hole+outer))
             inner=[_ray_polygon(center,a,hole) for a in angles]
             boundary=[_ray_polygon(center,a,outer) for a in angles]
+            if shared_z:
+                boundary=[(u0 if abs(u-u0)<1e-8 else u1,
+                           min(shared_z,key=lambda station:abs(station-z)))
+                          if min(abs(u-u0),abs(u-u1))<1e-8 else (u,z)
+                          for u,z in boundary]
             n=len(angles);first=len(verts)
             for t in (0.,.5,1.):
                 for a,b in zip(inner,boundary):

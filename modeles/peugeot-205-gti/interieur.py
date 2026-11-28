@@ -33,14 +33,16 @@ def build_interior(parent, materials):
         materials[key] = mat
         return mat
 
-    plastic = material('cabin_anthracite_plastic', (.032, .038, .046), .68)
-    trim = material('cabin_satin_switches', (.016, .019, .024), .49)
-    leather = material('cabin_black_bolsters', (.012, .015, .019), .43)
+    # Reference 01: broad satin highlights, not polished black vinyl. These
+    # constant PBR settings are exported unchanged; no preview-only shader.
+    plastic = material('cabin_anthracite_plastic', (.032, .037, .043), .74)
+    trim = material('cabin_satin_switches', (.016, .018, .021), .61)
+    leather = material('cabin_black_bolsters', (.014, .016, .019), .57)
     rubber = material('cabin_moulded_rubber', (.009, .011, .013), .84)
-    cloth = material('cabin_ramier_dark', (.035, .044, .055), .96)
-    cloth_light = material('cabin_ramier_grey', (.143, .151, .154), .97)
-    thread_dark = material('cabin_ramier_dark_thread', (.046, .057, .070), .98)
-    thread_light = material('cabin_ramier_grey_thread', (.178, .184, .183), .98)
+    cloth = material('cabin_ramier_dark', (.041, .047, .054), .96)
+    cloth_light = material('cabin_ramier_grey', (.121, .130, .135), .97)
+    thread_dark = material('cabin_ramier_dark_thread', (.058, .065, .073), .98)
+    thread_light = material('cabin_ramier_grey_thread', (.151, .160, .164), .98)
     carpet = material('cabin_red_carpet', (.170, .008, .014), 1)
     headliner = material('cabin_headliner', (.103, .108, .111), 1)
     red = material('cabin_red_stitching', (.48, .012, .020), .82)
@@ -184,8 +186,11 @@ def build_interior(parent, materials):
         nu,nv=8,24
         verts=[mapper(u_min+(u_max-u_min)*i/nu,v_min+(v_max-v_min)*j/nv,0)
                for j in range(nv+1) for i in range(nu+1)]
-        faces=[(j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i)
-               for j in range(nv) for i in range(nu)]
+        faces=[]
+        for j in range(nv):
+            for i in range(nu):
+                a=j*(nu+1)+i; b=a+1; d=a+nu+1; c=d+1
+                faces.extend([(a,b,c),(a,c,d)])
         # Seat tops face up, backrest inserts face forward into the cabin.
         a,b,c=[Vector(verts[i]) for i in faces[0][:3]]
         normal=(b-a).cross(c-a)
@@ -193,19 +198,73 @@ def build_interior(parent, materials):
         reverse=normal.dot(outward)<0
         if reverse: faces=[tuple(reversed(f)) for f in faces]
         mesh(name,verts,faces,mat,smooth=True)
-        # Fine woven ribs are geometry as well, retained by the glTF exchange.
-        verts=[]; faces=[]
-        count=max(1,int((u_max-u_min)/.0038))
-        for k in range(count):
-            u=u_min+.001+(u_max-u_min-.002)*k/max(1,count-1)
-            for j in range(12):
-                a=v_min+(v_max-v_min)*j/12; b=v_min+(v_max-v_min)*(j+1)/12
-                q=len(verts)
-                verts.extend([mapper(u-.00025,a,.00035),mapper(u+.00025,a,.00035),
-                              mapper(u+.00025,b,.00035),mapper(u-.00025,b,.00035)])
-                faces.append((q,q+1,q+2,q+3))
-        if reverse: faces=[tuple(reversed(f)) for f in faces]
-        mesh(name+'_woven_ribs',verts,faces,thread,smooth=True)
+        # A sparse representation of interlaced yarn, with broken directions and
+        # low contrast. Continuous raised strips looked like corduroy and their
+        # long chords crossed the curved cushion, leaving broad blank bands.
+        # Clip every small yarn patch against the actual support triangles so
+        # its vertices remain on that surface + 90 micrometres. This prevents
+        # intersections without a costly full-resolution fibre simulation.
+        support=verts; yarn_verts=[]; yarn_faces=[]
+        du=(u_max-u_min)/nu; dv=(v_max-v_min)/nv
+        def cross2(a,b):return a[0]*b[1]-a[1]*b[0]
+        def clip(poly,a,b):
+            result=[]; edge=(b[0]-a[0],b[1]-a[1])
+            for p,q in zip(poly,poly[1:]+poly[:1]):
+                dp=cross2(edge,(p[0]-a[0],p[1]-a[1]))
+                dq=cross2(edge,(q[0]-a[0],q[1]-a[1]))
+                if dp>=-1e-14:result.append(p)
+                if (dp<0)!=(dq<0):
+                    t=dp/(dp-dq)
+                    result.append((p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])))
+            return result
+        def patch(poly):
+            i0=max(0,int((min(p[0] for p in poly)-u_min)/du))
+            i1=min(nu-1,int((max(p[0] for p in poly)-u_min)/du))
+            j0=max(0,int((min(p[1] for p in poly)-v_min)/dv))
+            j1=min(nv-1,int((max(p[1] for p in poly)-v_min)/dv))
+            for j in range(j0,j1+1):
+                for i in range(i0,i1+1):
+                    a=j*(nu+1)+i; b=a+1; d=a+nu+1; c=d+1
+                    corners=[(u_min+i*du,v_min+j*dv),(u_min+(i+1)*du,v_min+j*dv),
+                             (u_min+(i+1)*du,v_min+(j+1)*dv),(u_min+i*du,v_min+(j+1)*dv)]
+                    for ids,uvs in [((a,b,c),(corners[0],corners[1],corners[2])),
+                                    ((a,c,d),(corners[0],corners[2],corners[3]))]:
+                        clipped=poly
+                        for e in range(3):
+                            clipped=clip(clipped,uvs[e],uvs[(e+1)%3])
+                            if len(clipped)<3:break
+                        if len(clipped)<3:continue
+                        p0,p1,p2=[Vector(support[k]) for k in ids]
+                        n=(p1-p0).cross(p2-p0).normalized()
+                        if n.dot(outward)<0:n=-n
+                        a2,b2,c2=uvs; ab=(b2[0]-a2[0],b2[1]-a2[1]); ac=(c2[0]-a2[0],c2[1]-a2[1])
+                        det=cross2(ab,ac); start=len(yarn_verts)
+                        for u,v in clipped:
+                            ap=(u-a2[0],v-a2[1]); wb=cross2(ap,ac)/det; wc=cross2(ab,ap)/det
+                            yarn_verts.append(tuple(p0*(1-wb-wc)+p1*wb+p2*wc+n*.00009))
+                        for k in range(1,len(clipped)-1):
+                            tri=(start,start+k,start+k+1)
+                            if reverse:tri=tuple(reversed(tri))
+                            aa,bb,cc=[Vector(yarn_verts[x]) for x in tri]
+                            if (bb-aa).cross(cc-aa).length>2e-11:yarn_faces.append(tri)
+        nx=max(1,round((u_max-u_min)/.0058)); ny=max(1,round((v_max-v_min)/.012))
+        seed=sum((i+1)*ord(c) for i,c in enumerate(name))
+        def jitter(i,j,salt):
+            value=math.sin((i+1)*127.1+(j+1)*311.7+seed*.037+salt*74.7)*43758.5453
+            return value-math.floor(value)-.5
+        for j in range(ny):
+            for i in range(nx):
+                u=u_min+(i+.5+.22*jitter(i,j,1))*(u_max-u_min)/nx
+                v=v_min+(j+.5+.30*jitter(i,j,2))*(v_max-v_min)/ny
+                warp=(i+j)%2==0
+                angle=(PI/2 if warp else .20)+.20*jitter(i,j,3)
+                length=(.0056 if warp else .0040)*(1+.18*jitter(i,j,4))
+                width=.00065*(1+.18*jitter(i,j,5))
+                along=(math.cos(angle)*length/2,math.sin(angle)*length/2)
+                across=(-math.sin(angle)*width/2,math.cos(angle)*width/2)
+                patch([(u+s*along[0]+t*across[0],v+s*along[1]+t*across[1])
+                       for s,t in [(-1,-1),(1,-1),(1,1),(-1,1)]])
+        mesh(name+'_woven_yarn',yarn_verts,yarn_faces,thread,smooth=True)
 
     # Ramier 1989: two grey fields divided by a red longitudinal line, leather wings.
     for y,side in [(.34,'driver'),(-.34,'passenger')]:
@@ -399,8 +458,15 @@ def build_interior(parent, materials):
         v=[fp(y+.004*math.sin(q),z+.004*math.cos(q),.004),
            fp(y-length*math.cos(q),z+length*math.sin(q),.004),
            fp(y-.004*math.sin(q),z-.004*math.cos(q),.004)]
-        planar(name,v,orange)
-        circle(name+'_hub',fp(y,z,.005),.008,trim,normal,segments=24)
+        blade=planar(name,v,orange)
+        hub=circle(name+'_hub',fp(y,z,.005),.008,trim,normal,segments=24)
+        # Keep metadata in the same pre-cluster coordinates as the vertices.
+        # The export preparation applies matrix_world exactly once to both.
+        for obj in (blade,hub):
+            obj['instrument_id']=name.removesuffix('_needle')
+            obj['needle_pivot_local']=list(fp(y,z,.004))
+            obj['needle_axis_local']=list(Vector(normal).normalized())
+            obj['needle_rest_angle_degrees']=float(a)
     for name,y,max_value in [('speedometer',.438,220),('tachometer',.268,80)]:
         z=.913; radius=.073
         circle(name+'_matte_face',fp(y,z,.0008),radius,dial,normal,segments=64)
@@ -764,10 +830,13 @@ def build_interior(parent, materials):
         for obj in fonts: obj.select_set(True)
         bpy.context.view_layer.objects.active=fonts[0]
         bpy.ops.object.convert(target='MESH')
-    groups={}
+    groups={}; instrument_parts=[]
     for obj in created:
         if obj.type=='MESH':
-            groups.setdefault((obj.parent,obj.data.materials[0]),[]).append(obj)
+            if 'instrument_id' in obj:
+                instrument_parts.append(obj)
+            else:
+                groups.setdefault((obj.parent,obj.data.materials[0]),[]).append(obj)
     merged=[]
     bpy.ops.object.select_all(action='DESELECT')
     for (owner,mat),objects in groups.items():
@@ -777,4 +846,4 @@ def build_interior(parent, materials):
         obj=bpy.context.object
         obj.name=('cabin_steering_' if owner==steering else 'cabin_')+mat.name.removeprefix('cabin_')
         obj.select_set(False); merged.append(obj)
-    return {'objects':merged+[steering],'steering_wheel':steering}
+    return {'objects':merged+instrument_parts+[steering],'steering_wheel':steering}

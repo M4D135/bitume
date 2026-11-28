@@ -1,8 +1,8 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-29T00:18:34+01:00",
+  "updated_at": "2026-11-29T00:30:34+01:00",
   "task": "Terminer la fidélité du modèle autonome et les éléments de préparation pour son intégration, après demande « go terminer ».",
-  "status": "r6_finishing_in_progress",
+  "status": "r6_source_checkpoint_not_delivery",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
   "last_model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
   "published_asset_revision": 5,
@@ -91,14 +91,37 @@
         "reason": "Ancien gitlink sans entrée .gitmodules, échec des six jobs au checkout.",
         "report": "docs/reprise/rapports/205-GTI-R5-2026-11-28/ci-publication.json"
       }
+    },
+    "r6": {
+      "exterior_normals": {
+        "status": "candidate_measured",
+        "same_position_samples": 5282,
+        "p95_degrees_before": 2.171305945084379,
+        "p95_degrees_after": 0.01236702787652077,
+        "maximum_degrees_after": 0.043802097738882544
+      },
+      "ferro_corner_validator": {
+        "baseline_r5": "passed_399707_triangles",
+        "controlled_mutations": "changed_vertex_reversed_winding_reversed_normal_rejected"
+      },
+      "integration": "six_pivots_exported_lod_proxy_demo_checks_in_progress",
+      "ci_checkout": {
+        "commit": "4935bc6e64c3f8af3f2ca9505c6c28006403e3dc",
+        "run_id": 46200998134,
+        "url": "https://github.com/M4D135/bitume/actions/runs/46200998134",
+        "checkout": "passed",
+        "chrome_webgpu": "passed",
+        "node_suites": "failures_observed_after_checkout_not_part_of_model_work"
+      }
     }
   },
   "known_issues": [
-    "Reconstruction photographique : galbes et matières encore perfectibles ; pas un scan ni une certification de photoréalisme.",
-    "CI générale du commit r5 8c7bd8b : même échec au checkout sur un ancien gitlink sans entrée .gitmodules ; six jobs bloqués avant les tests du jeu.",
-    "Modèle de détail sans LOD, collision dédiée ou animation des aiguilles ; intégration au jeu toujours distincte."
+    "Reconstruction photographique sans relevé CAO ; qualification de structure et de rendu, pas certification constructeur.",
+    "R6 en qualification : ne pas mélanger ses sources candidates avec les exports r5 publiés.",
+    "CI générale : checkout corrigé et démarrage WebGPU valide ; des suites Node échouent encore après le checkout.",
+    "Modèle autonome : raccord à la conduite, aux shaders et à la physique du jeu hors de cette livraison."
   ],
-  "next_action": "Recevoir les sources des trois sous-lots, générer un candidat commun r6, contrôler les exports et les mouvements puis les captures. Publier uniquement l’ensemble qualifié.",
+  "next_action": "Recevoir les derniers rendus de sources, figer ensemble puis générer les exports définitifs et les seize captures ; qualification intégration et comparaison de tous les coins GLB/FERRO.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -148,26 +171,30 @@
     {
       "at": "2026-11-29T00:18:34+01:00",
       "event": "Nouvelle demande « go terminer » : r6 ouverte depuis cdc35de, trois propriétaires de sources. R5 publiée reste cohérente pendant la préparation. Correctif du gitlink CI isolé."
+    },
+    {
+      "at": "2026-11-29T00:28:10+01:00",
+      "event": "CI débloquée au checkout et lancement WebGPU réussi. Normales de flanc préservées dans le GLB corrigé ; contrôleur à six aiguilles exporté. Comparateur FERRO renforcé et témoins négatifs reçus. Candidats encore en réception visuelle."
+    },
+    {
+      "at": "2026-11-29T00:30:34+01:00",
+      "event": "Snapshot de sauvegarde des sources r6. Branche de travail uniquement : les exports présents sont encore ceux de r5. Flancs reçus, normales des jupes à corriger après rejet visuel, sellerie encore en vérification à 1600px et contrôleur en qualification. Ne pas livrer ce mélange."
     }
   ],
-  "last_checkpoint_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
-  "source_checkpoint_branch": "codex/205-gti-r5-checkpoint-20261128-2233",
-  "source_checkpoint_status": "published",
+  "last_checkpoint_commit": "4935bc6e64c3f8af3f2ca9505c6c28006403e3dc",
+  "source_checkpoint_branch": "checkpoint/205-gti-r6-20261129-0032",
+  "source_checkpoint_status": "candidate_sources_exports_still_revision_5",
   "source_checkpoint_commit": "01358dd83d35c1ca574ee19575fb96c384ab3063",
-  "final_candidate": "/workspace/scratch/468e0785c79c/qa-r5-final",
+  "final_candidate": null,
   "execution": {
-    "render_session": 91198,
-    "render_log": "/workspace/scratch/468e0785c79c/qa-r5-final-render.log",
-    "compression_session": 51635,
-    "compression_log": "/workspace/scratch/468e0785c79c/qa-r5-final-compression.log",
-    "render_command": "blender -b --factory-startup -t 8 --python-exit-code 1 --python-expr \"import sys; from pathlib import Path; sys.path.insert(0,'MODEL_DIR'); import generer; generer.render_views(Path('FINAL_DIR'),80,1600,['avant','arriere','profil','cockpit','aerateur','tableau','sellerie','compteurs','jante','optique'],True)\"",
-    "compression_command": "PYTHONPATH=/workspace/scratch/07e0c86db0ed/qa-compression/deps python3 -B modeles/peugeot-205-gti/compacter_ferro.py FINAL_DIR/peugeot-205-gti.ferro.json.gz --report FINAL_DIR/compression-r5.json",
-    "previous_render_stopped": true,
-    "resume_render_log": "/workspace/scratch/5139a50b5123/rendus-r5/remaining.log",
-    "resume_render_session": 11260,
-    "render_status": "completed",
-    "compression_status": "completed_and_lossless_verified",
-    "active_sessions": []
+    "phase": "candidates_and_export_qualification",
+    "worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6",
+    "candidates": {
+      "exterior": "/workspace/scratch/5139a50b5123/qa-r6-exterieur",
+      "interior": "/workspace/scratch/5139a50b5123/qa-r6-interieur",
+      "integration": "/workspace/scratch/5139a50b5123/qa-r6-integration"
+    },
+    "final_source_freeze": false
   },
   "publication_base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
   "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6",
@@ -185,5 +212,38 @@
     "rendered_views": 16,
     "contact_sheets": 5
   },
-  "plan_r6": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md"
+  "plan_r6": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md",
+  "previous_deliveries": {
+    "r5": {
+      "candidate": "/workspace/scratch/468e0785c79c/qa-r5-final",
+      "execution": {
+        "render_session": 91198,
+        "render_log": "/workspace/scratch/468e0785c79c/qa-r5-final-render.log",
+        "compression_session": 51635,
+        "compression_log": "/workspace/scratch/468e0785c79c/qa-r5-final-compression.log",
+        "render_command": "blender -b --factory-startup -t 8 --python-exit-code 1 --python-expr \"import sys; from pathlib import Path; sys.path.insert(0,'MODEL_DIR'); import generer; generer.render_views(Path('FINAL_DIR'),80,1600,['avant','arriere','profil','cockpit','aerateur','tableau','sellerie','compteurs','jante','optique'],True)\"",
+        "compression_command": "PYTHONPATH=/workspace/scratch/07e0c86db0ed/qa-compression/deps python3 -B modeles/peugeot-205-gti/compacter_ferro.py FINAL_DIR/peugeot-205-gti.ferro.json.gz --report FINAL_DIR/compression-r5.json",
+        "previous_render_stopped": true,
+        "resume_render_log": "/workspace/scratch/5139a50b5123/rendus-r5/remaining.log",
+        "resume_render_session": 11260,
+        "render_status": "completed",
+        "compression_status": "completed_and_lossless_verified",
+        "active_sessions": []
+      },
+      "publication": {
+        "status": "published_and_verified",
+        "repository": "M4D135/bitume",
+        "branch": "main",
+        "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
+        "tree": "b8504a0708acb89a48d4f11283fdf2f9ff020873",
+        "base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
+        "remote_tree_matches_local": true,
+        "fetch_verified": true,
+        "runtime_unchanged": true,
+        "published_model_files": 52,
+        "rendered_views": 16,
+        "contact_sheets": 5
+      }
+    }
+  }
 }
