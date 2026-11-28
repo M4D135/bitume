@@ -4,8 +4,10 @@
    jour de son affichage et montre l'annonce qu'elle rend. */
 (function (B) {
   'use strict';
-  // Un sujet s'annonce quand son niveau monte, jamais quand il redescend. Une annonce à la fois, la plus grave
-  // d'abord, au plus une toutes les 2,5 s ; une alerte rouge bipe. Les cinq dernières secondes du compte à rebours
+  // Un sujet s'annonce quand il atteint un niveau qu'il n'a pas encore annoncé depuis son dernier retour à zéro ; un
+  // niveau redescendu avant son tour prend la place de celui qui attendait (« Réserve » redevenue « Ravitaillez »),
+  // un niveau déjà annoncé ne se répète pas. Une annonce à la fois, la plus grave d'abord, au plus une toutes les
+  // 2,5 s ; une alerte rouge bipe. Les cinq dernières secondes du compte à rebours
   // passent avant tout, une par seconde, avec un bip. David, 28/11 : « faut que ça clignote quand ça craint, alerte
   // avant un peu » : seuils avancés, et chaque niveau donne sa gravité (1 ambre, 2 rouge) à l'élément de l'affichage
   // qui clignote (src/jeu.js, src/style.css).
@@ -22,14 +24,19 @@
   const versCheckpoint = e => Number.isFinite(e.distCp) ? 'Checkpoint à ' + distance(e.distCp) : null;
 
   // e : { restant (s), distCp (m), essence ('ok'|'prochaine'|'insuffisant'|'vide'), station (m jusqu'à la prochaine
-  // station), usure (pire pneu, 0 à 1), sante (0 à 1), chauffe (0 à 1 et plus), feu (0 à 1) }
-  function niveau(sujet, e) {
+  // station), usure (pire pneu, 0 à 1), sante (0 à 1), chauffe (0 à 1), feu (0 à 1) } ; avant : niveau précédent
+  function niveau(sujet, e, avant = 0) {
     switch (sujet) {
       case 'temps': return !Number.isFinite(e.restant) ? 0 : e.restant <= 10 ? 2 : e.restant <= 20 ? 1 : 0;
       case 'essence': return e.essence === 'vide' ? 3 : e.essence === 'insuffisant' ? 2 : e.essence === 'prochaine' ? 1 : 0;
       case 'pneus': return e.usure >= .8 ? 2 : e.usure >= .55 ? 1 : 0;
       case 'sante': return e.sante < .3 ? 2 : e.sante < .6 ? 1 : 0;
-      case 'chauffe': return e.feu > 0 ? 3 : e.chauffe >= .8 ? 2 : e.chauffe >= .6 ? 1 : 0;
+      case 'chauffe': {
+        if (e.feu > 0) return e.feu >= .6 ? 4 : 3;
+        // un niveau atteint tient jusqu'à 0,08 sous son seuil : la chauffe hésite au gré des gaz
+        const c = e.chauffe;
+        return c >= .8 || (avant >= 2 && c >= .72) ? 2 : c >= .6 || (avant >= 1 && c >= .52) ? 1 : 0;
+      }
     }
     return 0;
   }
@@ -55,22 +62,23 @@
     chauffe: [null,
       e => ({ texte: 'Moteur chaud', ton: 'ambre', court: true, sous: 'Levez le pied' }),
       e => ({ texte: 'Le moteur fume', ton: 'rouge', court: false, sous: 'Levez le pied · station' + aLaStation(e) }),
-      e => ({ texte: 'Feu moteur !', ton: 'rouge', court: false, sous: 'Extincteurs à la station' + aLaStation(e) })],
+      e => ({ texte: 'Feu moteur !', ton: 'rouge', court: false, sous: 'Extincteurs à la station' + aLaStation(e) }),
+      e => ({ texte: 'Le feu gagne !', ton: 'rouge', court: false, sous: 'Extincteurs à la station' + aLaStation(e) })],
   });
 
   function creer() {
-    const niveaux = {};
-    for (const s of SUJETS) niveaux[s] = 0;
-    return { niveaux, file: new Map(), prochaine: -Infinity, decompte: Infinity };
+    const niveaux = {}, annonces = {};
+    for (const s of SUJETS) { niveaux[s] = 0; annonces[s] = 0; }
+    return { niveaux, annonces, file: new Map(), prochaine: -Infinity, decompte: Infinity };
   }
 
   // Rend null, ou { annonce: { texte, ton, court, sous }, bip, sujet, niveau }. maintenant : secondes, croissantes.
   function evaluer(m, e, maintenant) {
     for (const sujet of SUJETS) {
-      const avant = m.niveaux[sujet], apres = niveau(sujet, e);
-      if (apres > avant) m.file.set(sujet, apres);
-      else if (apres < avant && (m.file.get(sujet) || 0) > apres) m.file.delete(sujet);   // annonce devenue fausse
-      m.niveaux[sujet] = apres;
+      const n = m.niveaux[sujet] = niveau(sujet, e, m.niveaux[sujet]);
+      if (n === 0) { m.annonces[sujet] = 0; m.file.delete(sujet); }   // revenu à zéro : pourra se réannoncer
+      else if (n > m.annonces[sujet]) m.file.set(sujet, n);            // jamais annoncé à ce niveau : en file
+      else m.file.delete(sujet);                                        // déjà dit, ou plus grave déjà dit
     }
     if (Number.isFinite(e.restant) && e.restant > 0 && e.restant <= DECOMPTE) {
       const s = Math.ceil(e.restant);
@@ -87,6 +95,7 @@
     }
     const n = m.file.get(choix);
     m.file.delete(choix);
+    m.annonces[choix] = n;
     m.prochaine = maintenant + ECART;
     return { annonce: MESSAGES[choix][n](e), bip: gravite(choix, n) >= 2, sujet: choix, niveau: n };
   }

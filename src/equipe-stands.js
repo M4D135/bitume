@@ -1,4 +1,7 @@
-/* BITUME — garage ouvert, équipe de douze et intervention au point d'arrêt réel. */
+/* BITUME — garage ouvert, équipe de douze et intervention au point d'arrêt réel. Sur la Route sans fin, deux
+   pompiers de plus attendent avec leurs extincteurs (David, 28/11 : « arrivé au stand on a des mécanos qui viennent
+   éteindre avec des extincteurs ») : ils accourent quand la voiture arrive en feu (src/feu-moteur.js) et la poudre
+   jaillit tant que st.poudre le dit. */
 (function (B) {
   'use strict';
   if(!B.mouvementsStand&&typeof module!=='undefined'&&module.exports)require('./mouvements-stand.js');
@@ -8,6 +11,7 @@
   const ivoire = [.85,.85,.77], atelier = [.045,.20,.24], orange = [.94,.35,.095], laiton = [.52,.43,.27];
   const rouge = [.96,.075,.045], vert = [.12,.97,.35], ambre = [1,.62,.12];
   const rougeEteint=[.18,.025,.02],vertEteint=[.025,.12,.045];
+  const rougeExtincteur=[.72,.04,.03],poudreJet=[.97,.97,.95],BOUFFEES_JET=6;
   const TENUES = [[.09,.24,.28],[.15,.28,.31],[.12,.21,.25],[.18,.27,.28]];
   const RETARD = [0,.012,.025,.038], DEPOSE = .38, REPOSE = .625;
   const clamp = x => Math.max(0, Math.min(1,x));
@@ -166,8 +170,13 @@
   const POSTES=[
     ['pistolet',0,4.15,3.8],['pistolet',1,1.8,3.85],['pistolet',2,-4.05,3.85],['pistolet',3,-1.85,3.85],
     ['pneu',0,5.25,4.75],['pneu',1,2.95,4.75],['pneu',2,-5.15,4.73],['pneu',3,-3.0,4.76],
-    ['cric',0,5.9,3.85],['cric',2,-5.85,3.85],['essence',1,-.30,4.63],['chef',1,.83,3.80]
+    ['cric',0,5.9,3.85],['cric',2,-5.85,3.85],['essence',1,-.30,4.63],['chef',1,.83,3.80],
+    // pompiers de la Route sans fin, en retrait des autres : un par côté du moteur (roues arrière 2 et 3)
+    ['extincteur',2,-1.25,5.45],['extincteur',3,-2.4,5.45]
   ];
+  // Arrivée des pompiers (s) : côté garage, puis côté opposé par le couloir derrière la boîte. Le feu (feu-moteur.js)
+  // commence à céder à 1,2 s.
+  const ACCOURIR=1.1,ACCOURIR_LOIN=1.6;
   const rouesDefaut=[{x:1.35,z:-.85,r:.29,l:.28},{x:1.35,z:.85,r:.29,l:.28},{x:-1.35,z:-.8075,r:.335,l:.46},{x:-1.35,z:.8075,r:.335,l:.46}];
   function progression(st) { return st && st.phase==='service' && st.duree>0 ? clamp(st.t/st.duree) : -1; }
   function hauteurCric(st) {
@@ -182,12 +191,14 @@
     }
     return out;
   }
-  function creer(c,decor) {
+  // options.extincteurs : les deux pompiers de la Route sans fin
+  function creer(c,decor,options) {
     if(!c||!c.stands)return {actif:false,objets:[]};
-    const cote=c.stands.cote||1,box=centre(c),f=ancrage(c,box.s,box.d),mecs=POSTES.map(([role,coin,x,z],i)=>({
+    const postes=options?.extincteurs?POSTES:POSTES.filter(p=>p[0]!=='extincteur');
+    const cote=c.stands.cote||1,box=centre(c),f=ancrage(c,box.s,box.d),mecs=postes.map(([role,coin,x,z],i)=>({
       role,coin,i,parc:ancrage(c,box.s+x,box.d+cote*z),pieces:null
     }));
-    return {actif:true,c,cote,box,fBox:f,mecs,objets:[],points:Array.from({length:10},vec),angles:new Float32Array(8),
+    return {actif:true,c,stands:c.stands,cote,box,fBox:f,mecs,objets:[],points:Array.from({length:10},vec),angles:new Float32Array(8),
       squat:new Float32Array(8),appuis:new Float32Array(2),car:{},moyeux:Array.from({length:4},vec),
       arrivee:ancrage(c,box.s-.85,box.d+cote*1.53),lampes:null};
   }
@@ -241,6 +252,12 @@
       m.buse=p('cylinder',[.11,.25,.11],acier,0); m.collier=p('bevel',[.15,.13,.18],orange,7);
       m.tuyau=Array.from({length:4},()=>p('cylinder',[.082,1,.082],anthracite,7));
       for(const o of [m.buse,m.collier,...m.tuyau])o.ravitaillement=true;
+    }else if(m.role==='extincteur'){
+      // bouteille de 9 kg, tête et poignée, flexible et lance ; le jet de poudre est à part (effet translucide)
+      m.bouteille=p('cylinder',[.17,.5,.17],rougeExtincteur,16); m.tete=p('cylinder',[.075,.1,.075],anthracite,0,1);
+      m.flexible=p('cylinder',[.028,1,.028],gomme,7,1); m.lance=p('cylinder',[.045,1,.045],anthracite,7);
+      // jet en matériau fumée de FERRO, éclairé par le soleil : la poudre moutonne en sortant de la lance
+      m.jet=Array.from({length:BOUFFEES_JET},()=>({shape:'sphere',p:vec(),s:[.2,.3,.2],r:vec(),fx:true,fxSmoke:true,lit:true,alpha:0,color:poudreJet.slice(),emissive:0}));
     }else{
       m.perche=p('cylinder',[.04,1,.04],acier,0); m.disque=p('cylinder',[.45,.055,.45],rouge.slice(),16);
       m.barre=p('bevel',[.021,.045,.29],ivoire,16,1);
@@ -332,10 +349,13 @@
     const c=eq.car,roue=(B.pneus?.ROUES||rouesDefaut)[m.coin],side=Math.sign(roue.z),bout=Math.sign(roue.x);
     const ax=(m.parc.x-c.x)*c.tx+(m.parc.z-c.z)*c.tz,az=-(m.parc.x-c.x)*c.tz+(m.parc.z-c.z)*c.tx;
     const cric=m.role==='cric',carburant=m.role==='essence',chef=m.role==='chef',porteur=m.role==='pneu';
-    const bx=cric?bout*3.25:chef?2.45:carburant?-.64:roue.x+(porteur?bout*.60:0);
-    const bz=cric?.05:chef?eq.cote*2.65:carburant?1.19:roue.z+side*(porteur?.88:.65);
-    const retard=carburant||chef||cric?0:RETARD[m.coin];
-    const arrive=lisse(.005+retard,.276+retard,u),retour=lisse(.73+retard,.988,u);
+    const pompier=m.role==='extincteur';
+    // le pompier se poste à un mètre du flanc, à hauteur du moteur
+    const bx=cric?bout*3.25:chef?2.45:carburant?-.64:pompier?-.95:roue.x+(porteur?bout*.60:0);
+    const bz=cric?.05:chef?eq.cote*2.65:carburant?1.19:pompier?roue.z+side*.95:roue.z+side*(porteur?.88:.65);
+    const retard=carburant||chef||cric||pompier?0:RETARD[m.coin];
+    const accourir=pompier?(side*eq.cote<0?ACCOURIR_LOIN:ACCOURIR)/Math.max(1,eq.duree||10):.276;
+    const arrive=lisse(.005+retard,accourir+retard,u),retour=lisse(.73+retard,.988,u);
     const av=arrive*(1-retour);
     // Un couloir devant le nez ou derrière la boîte de vitesses dessert le côté opposé.
     // Les intervenants proches du garage ont leur propre trajet direct. Longueurs réelles
@@ -359,7 +379,7 @@
     m.marche=depart?Math.min(lisse(0,.12,av),1-lisse(.88,1,av)):0;
     m.distance=retour>0?(2-av)*total:distance;
     // Regarder l'écrou, la vanne ou le pilote au poste ; pendant la marche, tourner vers le trajet.
-    const cibleX=chef?-1:cric?-bout:carburant?.16:roue.x-bx,cibleZ=chef?-.45*eq.cote:cric?0:carburant?-1:roue.z-bz;
+    const cibleX=chef?-1:cric?-bout:carburant?.16:pompier?0:roue.x-bx,cibleZ=chef?-.45*eq.cote:cric?0:carburant?-1:pompier?-side:roue.z-bz;
     const f=eq.fBox,delta=retour>0?-1:1,capTravail=Math.atan2(cibleZ,cibleX),capPas=Math.atan2(dz*delta,dx*delta);
     m.veille=1-lisse(0,.15,av);
     const versTravail=lisse(.80,1,av),regardEntree=-2.68+m.i*.035;
@@ -370,6 +390,7 @@
     m.x=c.x+c.tx*x-c.tz*z; m.z=c.z+c.tz*x+c.tx*z;
     const pente=(m.x-f.x)*f.tx+(m.z-f.z)*f.tz;
     m.y=lerp(m.parc.y,f.y+f.pente*pente,av);
+    if(pompier)return .28*av;   // légèrement fléchi, la lance pointée
     return lisse(.245+retard,.365+retard,u)*(1-lisse(.69+retard,.81+retard,u));
   }
   function mecanicien(eq,m,t,pli,detail,main) {
@@ -501,6 +522,35 @@
         xyz(d,lerp(source.x,b[0],k),lerp(source.y+3.89,b[1],k)-Math.sin(k*PI)*.57,lerp(source.z,b[2],k));
         segment(m.tuyau[j],a,d);copie(a,d);
       }
+    }else if(m.role==='extincteur'){
+      // poignée et tête devant le ventre, bouteille pendue dessous ; lance vers le moteur quand le jet part
+      corps(main,m,.36,.98-pli*.12,0);
+      xyz(a,main[0],main[1]-.29,main[2]);copie(m.bouteille.p,a);xyz(m.bouteille.r,0,0,0);
+      xyz(m.tete.p,main[0],main[1]-.02,main[2]);
+      surCar(d,c,-.95,.72,0);   // le moteur
+      const jet=eq.feu&&st?.phase==='service'&&st.poudre>0&&m.marche<.05;
+      let dx=d[0]-main[0],dy=d[1]-main[1],dz=d[2]-main[2];
+      const L=Math.max(.001,Math.hypot(dx,dy,dz));dx/=L;dy/=L;dz/=L;
+      // au repos la lance pend le long de la bouteille ; au jet, elle part de la poignée vers le moteur
+      if(jet)xyz(b,main[0]+dx*.42,main[1]+dy*.42+.02,main[2]+dz*.42);
+      else xyz(b,main[0]+m.fx*.10,main[1]-.40,main[2]+m.fz*.10);
+      segment(m.lance,main,b);
+      if(detail){xyz(e,main[0]+m.fx*.05,main[1]-.06,main[2]+m.fz*.05);segment(m.flexible,e,main);}
+      if(jet){
+        // une gerbe, pas un tuyau (relecture des images du 28/11 : trois bouffées alignées et étirées se lisaient comme
+        // un tuyau d'arrosage) : six bouffées courtes filent de la lance au moteur en s'élargissant, chacune écartée
+        // d'un côté qui change à chaque passage ; avance et écart sont fonction du seul temps
+        const reste=Math.max(.3,L-.42),h=Math.hypot(dx,dz)||1,rx=Math.atan2(h,dy),ry=Math.atan2(dx,dz);
+        for(let k=0;k<BOUFFEES_JET;k++){
+          const o=m.jet[k],u=t*2.6+k/BOUFFEES_JET+m.i*.37,q=u-Math.floor(u),tour=Math.floor(u);
+          const ec=.04+.3*q,ca=ec*Math.sin(k*2.3+tour*1.7+m.i),va=ec*.6*Math.cos(k*1.9+tour*2.1);
+          xyz(o.p,b[0]+dx*reste*q-dz/h*ca,b[1]+dy*reste*q+va,b[2]+dz*reste*q+dx/h*ca);
+          xyz(o.r,rx,ry,0);
+          o.s[0]=o.s[2]=.07+.3*q;o.s[1]=o.s[0]*1.35;
+          o.alpha=.8*Math.min(1,q*6)*(1-.55*q);
+          emettre(out,o);
+        }
+      }
     }else{
       const lever=sortie?1:0;
       corps(main,m,.24,1.14+lever*.32,0);corps(a,m,lerp(.75,.38,lever),lerp(1.34,2.38,lever),0);
@@ -549,11 +599,12 @@
     for(let i=0;i<4;i++){const w=roues[i];surCar(eq.moyeux[i],eq.car,w.x,w.r+(eq.car.rebond?.[i]||0),w.z);}
     out.compte=0;
     const ravitaille=Number.isFinite(st?.carburantAvant)&&st.carburantAvant<(B.course?.STANDS?.reservoir??72)-.001;
+    eq.feu=st?.feuAvant>0; eq.duree=st?.duree||10;
     for(const m of eq.mecs){
       if(!m.pieces)habiller(m,roues[m.coin]);
       m.ravitaille=ravitaille;
       m.perdue=!!v?.degats?.roues?.[m.coin];
-      const pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille?-1:u);
+      const pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille||m.role==='extincteur'&&!eq.feu?-1:u);
       const main=outils(eq,m,st,u,t,pli,detail,out,ancien,nouveau);
       mecanicien(eq,m,t,pli,detail,main);
       for(const o of m.pieces)if((detail||!o.detailStand)&&(!o.ravitaillement||m.ravitaille))emettre(out,o);

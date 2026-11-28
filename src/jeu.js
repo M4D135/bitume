@@ -240,6 +240,9 @@
     conditions: null, etape: null, rapport: null, dernier: null, focus: null, chaud: new Set(), periode: 1000 / 60, lente: false };
   // Création tardive : un objet né dans le chemin d'une image au lieu de la préparation. Sous le voile (ou pendant
   // prechargerSeance) elle est permise et comptée à part ; une fois la séance montrée, elle doit rester à zéro.
+  // Route sans fin : deux pompiers attendent au box avec leurs extincteurs (src/equipe-stands.js, src/feu-moteur.js)
+  const OPTIONS_POMPIERS = Object.freeze({ extincteurs: true });
+  const optionsEquipe = co => co && co.sansFin ? OPTIONS_POMPIERS : undefined;
   function creationTardive(nom, valeur) {
     const T = session && session.tardives;
     if (T) {
@@ -642,6 +645,8 @@
       fx: B.traces.creer(course.voitures.length, graineCourse, course.physique.world),
       // flammes et détonations d'échappement (lot 20) : hasard propre, tiré de la graine de la course
       ech: B.echappement ? B.echappement.creer(course.voitures.length, graineCourse) : null,
+      // feu moteur de la Route sans fin (28/11) : flammes, braises, lampes et explosions préparées une fois
+      feu: B.feuMoteur ? B.feuMoteur.creer(course.voitures.length) : null,
       meteo: meteoInit, conditions, eauCarrosserieTemps: 0, eauCarrosseriePoint: new Float64Array(3),
       nature: { ambiance: B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne'),
         secteurs: B.saisons.secteurs(c), aurorePossible: !!B.aurores?.concerne(c), moment: B.ambiance.normaliser(conditions.moment),
@@ -1785,6 +1790,11 @@
     B.traces.pas(S.fx, co, S.cour, S.suivie || 0, DT, ev);
     if (S.ech) B.echappement.pas(S.ech, co.voitures, co.horloge);
     if (S.banc) S.banc.effets += performance.now() - tFx;
+    // la voiture en feu qui saute : explosion de FERRO à sa place, à l'horloge des flammes (src/feu-moteur.js)
+    if (S.feu) for (let k = 0; k < ev.length; k++) {
+      const e = ev[k], p = e.type === 'explosion' && S.cour ? S.cour[e.id] : null;
+      if (p) B.feuMoteur.exploser(S.feu, p.x, p.y, p.z, Number.isFinite(S.tRendu) ? S.tRendu : 0, 7919 * e.id + 13);
+    }
     if (S.type === 'demo') traiterDemo(S, ev);
     else if (S.type !== 'vitrine') { traiter(S, ev); suivreJoueur(S); }
     // Route sans fin : la fenêtre suit les joueurs ; quand elle bouge, le décor et les solides suivent.
@@ -1851,7 +1861,7 @@
       else if (e.type === 'choc') {
         if (son && B.son.matiereRaclement(e.obstacle)) son.evenement('choc', e, V.raclement);
         V.secousse = Math.min(1, V.secousse + Math.max(0, e.force - 2) * .07); if (e.force > 18) V.eclair = Math.min(.9, (e.force - 18) * .07); }
-      else if (e.type === 'tonneau' || e.type === 'casse') { V.secousse = 1; V.eclair = .7; }
+      else if (e.type === 'tonneau' || e.type === 'casse' || e.type === 'explosion') { V.secousse = 1; V.eclair = .7; }
     }
     // en ligne : chacun annonce le temps officiel de sa voiture, l'hôte aussi ceux des rivaux ; un temps officiel reçu
     // remplace celui mesuré ici sur les états reçus (même classement au millième sur les deux machines)
@@ -1895,7 +1905,7 @@
           if (n < 0) break;
           const vEl = co.voitures[e.id], qui = co.duo ? n : undefined;
           if (n === 0 && son) son.evenement('arrivee');
-          message(e.cause === 'panne' ? 'Panne sèche' : 'Temps écoulé', 'rouge', false, qui);
+          message(e.cause === 'panne' ? 'Panne sèche' : e.cause === 'feu' ? 'Voiture en feu' : 'Temps écoulé', 'rouge', false, qui);
           sousMessage(((vEl?.sansFin?.sMax || 0) / 1000).toFixed(2).replace('.', ',') + ' km · ' + ((vEl?.sansFin?.checkpoint ?? -1) + 1) + ' checkpoint' + ((vEl?.sansFin?.checkpoint ?? -1) > 0 ? 's' : ''), qui);
           break;
         }
@@ -1916,7 +1926,7 @@
           if (son) son.evenement(e.type, e, S.raclement);
           if (e.type === 'choc') { S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, e.force - 2) * .07); if (e.force > 18) S.eclair = Math.min(.9, (e.force - 18) * .07); }
           else if (e.type === 'reception') S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, (e.force || 0) - 2) * .12);
-          else if (e.type === 'tonneau' || e.type === 'casse') { S.secousse = 1; S.eclair = .7; }
+          else if (e.type === 'tonneau' || e.type === 'casse' || e.type === 'explosion') { S.secousse = 1; S.eclair = .7; }
           else if (e.type === 'roue') S.eclair = .5;
           else if (e.type === 'retour' && e.repositionnement) { S.secousse = 0; S.eclair = 0; S.bloque = 0; S.contresens = 0; }
           else if (e.type === 'turbo') message(e.parfait ? 'Turbo parfait' : 'Turbo', e.parfait ? 'ambre' : '', true);
@@ -3289,6 +3299,19 @@
   }
   // porteur/clé isolent l'état temporel de chaque caméra : la vue de J1, celle de J2 et chaque glace ont leur propre
   // lissage. Le tableau rendu est celui de l'état : le moteur le lit pendant le draw, rien n'est alloué par image.
+  // Lampes des voitures en feu et des explosions (src/feu-moteur.js), devant celles du tunnel : le moteur ne lit que
+  // les seize premières. Sans feu, la liste du tunnel passe telle quelle ; sinon une seule liste par séance, remplie à
+  // chaque image.
+  function lampesFeu(S, co, poses, oeil, tunnel) {
+    if (!S.feu) return tunnel;
+    const L = S.lampesFeu || (S.lampesFeu = []);
+    L.length = 0;
+    B.feuMoteur.lumieres(S.feu, co.voitures, poses, S.tRendu, L);
+    B.feuMoteur.lumieresExplosions(S.feu, S.tRendu, oeil, L);
+    if (!L.length) return tunnel;
+    if (tunnel) for (let i = 0; i < tunnel.length; i++) L.push(tunnel[i]);
+    return L;
+  }
   function lampesTunnel(porteur, cle, LT, cam, dtImage, rev) {
     if (!LT || !LT.length) return null;
     let et = porteur[cle];
@@ -3839,6 +3862,8 @@
         S.ech.dessines = (f.fin-f.debut) - (f.finPilote-f.debutPilote);
       } else B.echappement.dessiner(S.ech, objets, poses, S.tRendu, suivie.id);
     }
+    // le pilote voit brûler son propre moteur dans ses rétros
+    if (S.feu) B.feuMoteur.dessiner(S.feu, objets, co.voitures, poses, S.tRendu, -1);
     retro.debutEffets = debutEffets; retro.finEffets = objets.length;
     const R = OPTIONS_RETRO;
     R.roues = rouesRendues(suivie); R.casse = !!(suivie.etat.degats && suivie.etat.degats.casse);
@@ -4315,7 +4340,9 @@
     }
     // Les poses du stand utilisent les mêmes véhicules interpolés que le cockpit et ses rétroviseurs.
     if (B.equipeStands && c.stands && S.type !== 'vitrine') {
-      const eq = S.equipeStands || (S.equipeStands = creationTardive('equipeStands', B.equipeStands.creer(c, scene.decor)));
+      // Route sans fin : chaque station a sa voie (c.stands change) ; l'équipe s'y ancre de nouveau, avec ses pompiers
+      let eq = S.equipeStands;
+      if (!eq || eq.stands !== c.stands) eq = S.equipeStands = creationTardive('equipeStands', B.equipeStands.creer(c, scene.decor, optionsEquipe(co)));
       const ctxEq = S.equipeStandsVue || (S.equipeStandsVue = creationTardive('contexteEquipeStands', { course: null, nuit: 0, cameraPos: null }));
       ctxEq.course = co; ctxEq.nuit = S.nature?.ambiance?.nuit || 0; ctxEq.cameraPos = cam.pos; ctxEq.visible = toutesVues; ctxEq.poses = poses;
       B.equipeStands.animer(eq, S.tRendu, ctxEq, sortie);
@@ -4467,9 +4494,15 @@
       if (plage) plage.pilote = suivie.id;
       B.echappement.dessiner(S.ech, sortie, poses, S.tRendu, vue === 'cockpit' ? suivie.id : -1, plage);
     }
+    // feu moteur et explosions (src/feu-moteur.js) : en vue cockpit, pas le feu de la voiture du pilote (ses rétros
+    // le montrent)
+    if (S.feu) {
+      B.feuMoteur.dessiner(S.feu, sortie, co.voitures, poses, S.tRendu, vue === 'cockpit' ? suivie.id : -1);
+      B.feuMoteur.dessinerExplosions(S.feu, sortie, S.tRendu, cam.pos, P.palier === 'low' ? 'low' : P.palier === 'high' ? 'high' : 'medium');
+    }
     if (tFx) { const dFx = performance.now() - tFx; if (S.banc) S.banc.effets += dFx; if (B.mesures.actif) B.mesures.section('effets', dFx); }
     // uEffects.z colore tout l'écran : la rougeur suit seulement l'éclair du choc, jamais les dégâts persistants.
-    const eclair = S.eclair || 0;
+    const eclair = Math.max(S.eclair || 0, S.feu ? B.feuMoteur.eclair(S.feu, S.tRendu, cam.pos) : 0);
     // Tunnel : l'œil s'adapte d'après la caméra, pas d'après la seule voiture suivie. En entrant, l'intérieur paraît
     // d'abord sombre puis s'éclaircit (0,8 s) ; en sortant, le jour éblouit un instant (0,3 s). Les lampes gardent
     // leur puissance : seules l'adaptation de l'œil et les contributions lissées de lampesTunnel changent.
@@ -4477,7 +4510,7 @@
     S.lumiere = S.lumiere ?? 1;
     S.lumiere += (cibleLumiere - S.lumiere) * (1 - Math.exp(-dtImage / (cibleLumiere > S.lumiere ? .8 : .3)));
     const LT = scene.decor.tunnelLampes;
-    const lampes = lampesTunnel(S, 'lampesTunnel', LT, cam, dtImage, scene.index);
+    const lampes = lampesFeu(S, co, poses, cam.pos, lampesTunnel(S, 'lampesTunnel', LT, cam, dtImage, scene.index));
     // Halo/bloom : ouverts ou fermés par le profil résolu (menu, gouverneur et capacités du moteur)
     const haloInt = avecHalo(P);
     // Le public : excitation et regard par section d'après les voitures, abris d'après la pluie et la neige, fête au
@@ -5011,12 +5044,15 @@
   // États : ok, prochaine (s'arrêter à la prochaine station), insuffisant (elle est hors de portée), vide. Les annonces
   // passent par src/alertes-route.js, avec le temps, les pneus, la santé et la chauffe.
   const ESSENCE_SF = Object.freeze({ taux: .013, lissage: 600, cherche: 5000 });
+  const RANG_ESSENCE = Object.freeze({ ok: 0, prochaine: 1, insuffisant: 2, vide: 3 });
+  const etatEssence = (l, portee, box1, box2) => l <= 0 ? 'vide' : portee < box1 ? 'insuffisant' : portee < box2 ? 'prochaine' : 'ok';
   function essenceSansFin(x, j, co) {
     const e = j.etat, sf = j.sansFin, seance = session && session.seance;
     if (e.carburant == null || !sf || sf.elimine || !seance || !B.routeSansFin) return null;
     let m = x.essence;
-    if (!m || m.voiture !== j) m = x.essence = { voiture: j, s: null, l: 0, taux: ESSENCE_SF.taux, etat: 'ok', st1: null, d1: Infinity };
-    const sAbs = sf.sAbsolu || 0, l = e.carburant;
+    if (!m || m.voiture !== j) m = x.essence = { voiture: j, s: null, l: 0, lVu: 0, cle: null, taux: ESSENCE_SF.taux, etat: 'ok', st1: null, d1: Infinity };
+    const sAbs = sf.sAbsolu || 0, l = e.carburant, plein = l > m.lVu + .05;
+    m.lVu = l;
     if (m.s === null || l > m.l + .05 || sAbs < m.s) { m.s = sAbs; m.l = l; }   // départ, plein, recul : la mesure repart
     else if (sAbs - m.s >= 25) {
       const poids = Math.min(1, (sAbs - m.s) / ESSENCE_SF.lissage);
@@ -5032,7 +5068,16 @@
     // une station encore inconnue est au-delà de la recherche : la borne suffit pour dire qu'elle est hors de portée
     // portée prise à 88 % : l'alerte part un peu avant (David, 28/11 : « alerte avant un peu »)
     const portee = .88 * l / m.taux, box1 = st1 ? st1.garage0 - sAbs : Infinity, box2 = st2 ? st2.garage0 - sAbs : ESSENCE_SF.cherche;
-    m.etat = l <= 0 ? 'vide' : portee < box1 ? 'insuffisant' : portee < box2 ? 'prochaine' : 'ok';
+    // L'état ne suit pas les hésitations de la moyenne (sinon « Ravitaillez » reviendrait à chaque coup d'accélérateur) :
+    // pire, il passe aussitôt ; meilleur, seulement avec 5 % de marge en plus, et l'ordre de s'arrêter tient jusqu'à la
+    // station. Un plein ou une station dépassée repartent de l'état mesuré.
+    const brut = etatEssence(l, portee, box1, box2), cle = st1 ? st1.debutAbs : -1;
+    if (m.cle !== cle || plein) { m.cle = cle; m.etat = brut; }
+    else if (RANG_ESSENCE[brut] > RANG_ESSENCE[m.etat]) m.etat = brut;
+    else if (RANG_ESSENCE[brut] < RANG_ESSENCE[m.etat]) {
+      const prudent = etatEssence(l, .95 * portee, box1, box2);
+      if (RANG_ESSENCE[prudent] < RANG_ESSENCE[m.etat]) m.etat = RANG_ESSENCE[prudent] < 1 ? 'prochaine' : prudent;
+    }
     m.st1 = st1; m.d1 = st1 ? st1.debutAbs - sAbs : Infinity;
     return m;
   }
@@ -6217,8 +6262,10 @@
       if (km * 1000 > precedent) { ecrireStock(CLE, Math.round(meilleur.sansFin.sMax || 0)); record = ' · nouveau record'; }
       else if (precedent > 0) record = ' · record ' + (precedent / 1000).toFixed(2).replace('.', ',') + ' km';
       const tousHors = locaux.length && locaux.every(v => v.sansFin.elimine);
-      const enPanne = tousHors && locaux.every(v => v.sansFin.cause === 'panne');
-      $('res-titre').textContent = (co.termine && tousHors) ? (enPanne ? 'Panne sèche' : 'Temps écoulé') : 'Route sans fin';
+      const cause = tousHors && locaux.every(v => v.sansFin.cause === locaux[0].sansFin.cause) ? locaux[0].sansFin.cause : null;
+      // une cause commune à tous les pilotes locaux, sinon un titre neutre (à deux : l'un à sec, l'autre en feu)
+      const TITRES_FIN = { temps: 'Temps écoulé', panne: 'Panne sèche', feu: 'Voiture en feu' };
+      $('res-titre').textContent = (co.termine && tousHors) ? (TITRES_FIN[cause] || 'Fin de la route') : 'Route sans fin';
       $('res-sous').textContent = 'Le plus loin : ' + meilleur.nom + ' · ' + km.toFixed(2).replace('.', ',') + ' km · '
         + (meilleur.sansFin.checkpoint + 1) + ' checkpoint' + (meilleur.sansFin.checkpoint > 0 ? 's' : '') + record;
       entete.innerHTML = '<th>Pos.</th><th class="nom">Pilote</th><th>Distance</th><th>Checkpoints</th><th>Tenu</th>';
@@ -6227,7 +6274,7 @@
         + '<td class="nom">' + (v.joueur && !co.duo ? 'Vous' : v.nom) + '</td>'
         + '<td>' + ((v.sansFin?.sMax || 0) / 1000).toFixed(2).replace('.', ',') + ' km</td>'
         + '<td>' + ((v.sansFin?.checkpoint ?? -1) + 1) + '</td>'
-        + '<td>' + (v.sansFin?.elimine ? (v.sansFin.cause === 'panne' ? 'en panne à ' : 'éliminé à ') : '') + chrono(v.sansFin?.temps || 0) + '</td></tr>').join('');
+        + '<td>' + (v.sansFin?.elimine ? (v.sansFin.cause === 'panne' ? 'en panne à ' : v.sansFin.cause === 'feu' ? 'en feu à ' : 'éliminé à ') : '') + chrono(v.sansFin?.temps || 0) + '</td></tr>').join('');
     } else {
       const ordre = co.classement.map(id => co.voitures[id]), tete = ordre[0];
       const meilleurAbsolu = Math.min(...ordre.map(v => v.meilleur ?? Infinity));
@@ -6382,7 +6429,7 @@
       if (B.aeriens && !S.aeriens && S.type !== 'vitrine') S.aeriens = B.aeriens.creer(c, { qualite: profilDe(S).palier });
       if (B.signalisationCourse && !S.signalisation && S.type !== 'vitrine' && scene?.decor) S.signalisation = B.signalisationCourse.creer(c, scene.decor);
       if (B.equipeStands && c.stands && !S.equipeStands && S.type !== 'vitrine' && scene?.decor) {
-        S.equipeStands = B.equipeStands.creer(c, scene.decor);
+        S.equipeStands = B.equipeStands.creer(c, scene.decor, optionsEquipe(co));
         S.equipeStandsVue = { course: co, nuit: 0, cameraPos: null };
       }
       if (B.cameraTransition && !S.camTransition) S.camTransition = B.cameraTransition.creer();

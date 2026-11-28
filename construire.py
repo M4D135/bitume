@@ -24,6 +24,7 @@ DIST = ICI / 'dist'
 MODULES = [
     'ferro/surface.js',  # taille physique et plafond de pixels, copie FERRO verrouillée
     'ferro/render-shared.js',
+    'ferro/effects.js',  # explosion de FERRO (celle d'EMPRISE) : la voiture en feu qui saute (28/11)
     'ferro/webgpu-shaders.js',
     'ferro/webgpu-renderer.js',
     'solides-physx.js',  # prélève les quatre primitives physiques avant les formes de décor et les monoplaces
@@ -107,6 +108,7 @@ MODULES = [
     'animaux.js',
     'traces.js',
     'echappement.js',
+    'feu-moteur.js',  # Route sans fin : chauffe du moteur, feu, extincteurs au box (28/11)
     'expressions-pilote.js',
     'cinema.js',
     'realisateur.js',

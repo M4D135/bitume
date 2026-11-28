@@ -31,6 +31,11 @@
     [1.6,.3,0,.9,.12,.5],[.8,.4,0,.8,.1,1.1],[-.6,.4,-.65,1.1,.3,.16],[-.6,.4,.65,1.1,.3,.16],
     [-1.1,.6,0,.8,.25,.6],[-2,.65,0,.25,.4,.1]].map(d => ({ d, avant: d[0] > 0, cote: d[2] > .2 ? 1 : d[2] < -.2 ? -1 : 0 }));
   const GOMME = [.02, .02, .022], FUMEE = [.82, .82, .8], POUSSIERE = [.58, .5, .38], ETINCELLE = [1, .6, .18];
+  // Route sans fin (src/feu-moteur.js) : fumée du moteur, claire quand il chauffe, noire quand il brûle, et poudre des
+  // extincteurs au box ; une réserve à part, pour ne rien prendre à celles des pneus. Un brasier lancé garde jusqu'à
+  // 205 bouffées en vie (trois par pas à 30 Hz, 2,3 s au plus) : 256 places la tiennent avec de la marge ; les places
+  // libres ne coûtent rien au dessin.
+  const FUMEES_MOTEUR = 256, FUMEE_CHAUDE = [.72, .72, .70], FUMEE_NOIRE = [.09, .09, .10], POUDRE = [.95, .95, .93];
   const FUMEE_CASSE = [.22, .23, .24], CAOUTCHOUC = [.035, .035, .04];
   // Un effet dont le centre passe derrière le plan de la caméra de plus que sa taille (bande de 6 m, bouffée de
   // fumée, panneau) ne peut pas paraître à l'écran.
@@ -90,6 +95,11 @@
         rx: 0, ry: 0, rz: 0, corps: 0, repos: 0, pose: 0, ecrite: false, qx: 0, qy: 0, qz: 0, qw: 1, wx: 0, wy: 0, wz: 0,
         objet: { shape: 'box', p: [0, 0, 0], s: [1, 1, 1], r: [0, 0, 0], color: [0, 0, 0], mat: 7, fx: true, fxPriority: 'hazard', alpha: 1 } }, NOMBRES_PIECE)), prochainDebris: 0,
       fumees: particules(FUMEES, 'sphere', FUMEE, 0), prochaineFumee: 0,
+      // matériau fumée de FERRO, éclairé par le soleil (comme la fumée des explosions d'EMPRISE) : elle moutonne
+      // etire, capEtire : longueur et direction de l'étirement le long de la course (traînée continue à toute vitesse)
+      fumeesMoteur: particules(FUMEES_MOTEUR, 'sphere', FUMEE_CHAUDE, 0).map(f => {
+        f.objet.fxSmoke = true; f.objet.lit = true; f.etire = 0; f.capEtire = 0; return former(f, ['etire', 'capEtire']); }),
+      prochaineFumeeMoteur: 0,
       etincelles: particules(ETINCELLES, 'box', ETINCELLE, 2.4), prochaineEtincelle: 0,
       embruns: particules(EMBRUNS, 'sphere', EMBRUN, 0), prochainEmbrun: 0,
       // PhysX (FERRO) : les pièces détachées deviennent des corps rigides qui roulent et rebondissent sur le sol
@@ -157,7 +167,7 @@
       const e = ev[i];
       if (e.repositionnement) lacher(fx, e.id);
       if (e.type === 'contact') contact(fx, co, poses, e);
-      else if (e.type === 'roue' || e.type === 'casse' || e.type === 'panneau') detacher(fx, co, poses, e);
+      else if (e.type === 'roue' || e.type === 'casse' || e.type === 'panneau' || e.type === 'explosion') detacher(fx, co, poses, e);
     }
     fx.acc += dt;
     if (fx.acc < PAS * .999) {
@@ -180,6 +190,8 @@
       let ds = (et.s - ref) % L;
       if (ds > L / 2) ds -= L; else if (ds < -L / 2) ds += L;
       if (!p || (k !== suivie && Math.abs(ds) > PORTEE)) { lacher(fx, k); continue; }
+      // avant l'arrêt : une voiture immobile au box fume encore, et les extincteurs y crachent
+      if (et.feu > 0 || et.chauffe > 0 || crache(et.stands)) moteur(fx, V[k], et, p);
       if (et.v === 0) { lacher(fx, k, false); continue; }
       attitude(MV, p);
       const cap = p.cap - (et.beta || 0);
@@ -304,6 +316,60 @@
     f.objet.color[0] = couleur[0]; f.objet.color[1] = couleur[1]; f.objet.color[2] = couleur[2];
   }
 
+  // Fumée du moteur et poudre des extincteurs (src/feu-moteur.js), au-dessus du premier foyer. Lancée, la voiture
+  // laisse une traînée continue : jusqu'à trois bouffées par pas, réparties sur le chemin que l'air a parcouru le long
+  // de la voiture depuis le pas précédent, chacune étirée le long de ce chemin. Arrêtée, une colonne qui monte, plus
+  // haute pour un brasier. Au box, la poudre jaillit des deux côtés tant que les extincteurs crachent.
+  // les extincteurs ne crachent que pendant le service (comme les pompiers de src/equipe-stands.js)
+  const crache = st => !!(st && st.phase === 'service' && st.poudre);
+  function moteur(fx, v, et, p) {
+    const FM = B.feuMoteur;
+    if (!FM) return;
+    const poudre = crache(et.stands), force = FM.fumee(et);
+    if (!(force > 0) && !poudre) return;
+    attitude(MV, p);
+    const b = FM.foyers(v)[0], cap = p.cap - (et.beta || 0);
+    if (poudre) {
+      tirer(fx, 3);
+      const cote = TIR[0] < .5 ? -1 : 1;
+      O[0] = b[0] + (TIR[1] - .5) * .7; O[1] = b[1] + .1 + .3 * TIR[2]; O[2] = cote * .5; tourner(MV);
+      DEP[0] = p.x + O[0]; DEP[1] = p.y + O[1]; DEP[2] = p.z + O[2];
+      // la poudre part vers la voiture, de son côté
+      O[0] = 0; O[1] = 0; O[2] = -cote * 1.6; tourner(MV);
+      DEP[3] = O[0]; DEP[5] = O[2];
+      fumerMoteur(fx, POUDRE, .85, .9, .5, .35, 1, 0, cap);
+      return;
+    }
+    const vit = Math.abs(et.v) || 0, noire = FM.noire(et);
+    tirer(fx, 1);
+    // à l'arrêt, une bouffée un pas sur deux pour un brasier, moins pour un moteur qui chauffe ; lancée, à chaque pas
+    if (TIR[0] >= Math.min(1, (noire ? .55 : .25 + .5 * force) + vit / 25)) return;
+    const n = vit > 20 ? Math.min(3, 1 + Math.floor(vit / 25)) : 1, emportee = .35;
+    const recul = vit * (1 - emportee) * PAS;   // chemin de l'air le long de la voiture pendant un pas
+    const vie = noire ? 1.9 + 1.4 * (1 - Math.min(1, vit / 15)) : 1.4;
+    // la fumée claire, plus dense à la sortie : trop transparente, elle prenait la teinte de l'herbe (images du 28/11)
+    const a0 = noire ? .5 + .35 * force : .52 + .3 * force;
+    const taille = (noire ? .5 + .35 * force : .5 + .3 * force) * (1 + vit / 70);
+    for (let j = 0; j < n; j++) {
+      O[0] = b[0] - recul * j / n; O[1] = b[1] + .12; O[2] = b[2]; tourner(MV);
+      DEP[0] = p.x + O[0]; DEP[1] = p.y + O[1]; DEP[2] = p.z + O[2];
+      DEP[3] = Math.cos(cap) * et.v; DEP[5] = Math.sin(cap) * et.v;
+      fumerMoteur(fx, noire ? FUMEE_NOIRE : FUMEE_CHAUDE, a0, vie, taille, noire ? 1.5 : 1, emportee, recul / n * 1.6, cap);
+    }
+  }
+  // Bouffée du moteur partant de DEP (position 0 à 2, vitesse au sol 3 et 5) : opacité a0, vie (s), taille, montée
+  // (m/s), part de la vitesse de la voiture gardée par la bouffée.
+  function fumerMoteur(fx, couleur, a0, vie, taille, monte, emportee, etire, capEtire) {
+    const f = fx.fumeesMoteur[fx.prochaineFumeeMoteur];
+    fx.prochaineFumeeMoteur = (fx.prochaineFumeeMoteur + 1) % FUMEES_MOTEUR;
+    tirer(fx, 4);
+    f.actif = true; f.age = 0; f.vie = vie * (.8 + .4 * TIR[0]);
+    f.x = DEP[0]; f.y = DEP[1]; f.z = DEP[2];
+    f.vx = DEP[3] * emportee + (TIR[1] - .5) * .8; f.vy = monte * (.8 + .4 * TIR[2]); f.vz = DEP[5] * emportee + (TIR[3] - .5) * .8;
+    f.taille = taille; f.a0 = a0; f.etire = etire; f.capEtire = capEtire;
+    f.objet.color[0] = couleur[0]; f.objet.color[1] = couleur[1]; f.objet.color[2] = couleur[2];
+  }
+
   // Étincelle partant de DEP (position 0 à 2, vitesse 3 à 5, sol 6), dispersée au hasard
   function etinceler(fx, dispersion) {
     const e = fx.etincelles[fx.prochaineEtincelle];
@@ -366,14 +432,14 @@
   function detacher(fx, co, poses, e) {
     const p = poses[e.id], v = co.voitures[e.id];
     if (!p || !v || !fx.pieces || fx.pieces[e.id] >= PIECES_PAR_VOITURE) return;
-    const ca = Math.cos(p.cap), sa = Math.sin(p.cap), a = fx.alea;
+    const ca = Math.cos(p.cap), sa = Math.sin(p.cap), a = fx.alea, fort = e.type === 'explosion' ? 1.7 : 1;
     const lancer = (x, y, z, sx, sy, sz, roue, couleur, formeRoue) => {
       const d = place(fx), o = d.objet;
       if (d.corps && fx.monde) { try { fx.monde.remove(d.corps); } catch (err) { /* monde déjà perdu */ } }
       d.corps = 0;
       d.actif = true; d.age = 0; d.x = p.x + ca*x-sa*z; d.y = p.y+y; d.z = p.z+sa*x+ca*z; d.sol = p.y + Math.min(sx,sy,sz)*.5;
-      d.vx = ca*(3+a()*5) - sa*(z*4+(a()-.5)*6); d.vz = sa*(3+a()*5) + ca*(z*4+(a()-.5)*6);
-      d.vy = 3+a()*5; d.spin = (a()-.5)*12; d.repos = 0;
+      d.vx = (ca*(3+a()*5) - sa*(z*4+(a()-.5)*6))*fort; d.vz = (sa*(3+a()*5) + ca*(z*4+(a()-.5)*6))*fort;
+      d.vy = (3+a()*5)*fort; d.spin = (a()-.5)*12*fort; d.repos = 0;
       o.shape = roue ? formeRoue ? formeRoue.nom : 'cylinder' : 'box'; o.s[0]=sx; o.s[1]=sy; o.s[2]=sz;
       d.rx = 0; d.ry = -p.cap; d.rz = roue ? Math.PI/2 : 0;
       o.r[0]=d.rx; o.r[1]=d.ry; o.r[2]=d.rz; o.alpha=1;
@@ -399,9 +465,10 @@
     notes.sort((u, w) => w.n - u.n || PANNEAUX.indexOf(u.q) - PANNEAUX.indexOf(w.q));
     const n = e.type === 'panneau' ? 1 : PIECES_PAR_VOITURE - fx.pieces[e.id];
     for (let k = 0; k < n && k < notes.length; k++) { const d = notes[k].q.d; lancer(d[0],d[1],d[2],d[3],d[4],d[5],false,couleur); }
-    if (e.type === 'casse') {
-      for (let k=0;k<8;k++) { DEP[0]=p.x; DEP[1]=p.y+.3; DEP[2]=p.z; DEP[3]=(a()-.5)*6; DEP[5]=(a()-.5)*6; DEP[7]=1; fumer(fx,FUMEE_CASSE); }
-      for (let k=0;k<12;k++) { DEP[0]=p.x; DEP[1]=p.y+.4; DEP[2]=p.z; DEP[3]=0; DEP[4]=2; DEP[5]=0; DEP[6]=p.y; etinceler(fx,12); }
+    if (e.type === 'casse' || e.type === 'explosion') {
+      const nf = e.type === 'explosion' ? 14 : 8, ne = e.type === 'explosion' ? 24 : 12;
+      for (let k=0;k<nf;k++) { DEP[0]=p.x; DEP[1]=p.y+.3; DEP[2]=p.z; DEP[3]=(a()-.5)*6*fort; DEP[5]=(a()-.5)*6*fort; DEP[7]=1; fumer(fx,FUMEE_CASSE); }
+      for (let k=0;k<ne;k++) { DEP[0]=p.x; DEP[1]=p.y+.4; DEP[2]=p.z; DEP[3]=0; DEP[4]=2*fort; DEP[5]=0; DEP[6]=p.y; etinceler(fx,12*fort); }
     }
   }
 
@@ -579,6 +646,7 @@
     for (const d of fx.debris) { d.corps = 0; d.actif = false; d.pose = 0; d.repos = 0; }
     for (const b of fx.bandes) b.actif = false;
     for (const f of fx.fumees) f.actif = false;
+    for (const f of fx.fumeesMoteur) f.actif = false;
     for (const e of fx.etincelles) e.actif = false;
     for (const f of fx.embruns) f.actif = false;
     if (fx.pieces) fx.pieces.fill(0);
@@ -658,6 +726,14 @@
       f.x += f.vx * h; f.y += f.vy * h; f.z += f.vz * h;
       f.vx *= amorti; f.vz *= amorti; f.vy = f.vy * amorti + .5 * h;
     }
+    const FMo = fx.fumeesMoteur;
+    for (let i = 0; i < FMo.length; i++) {
+      const f = FMo[i];
+      if (!f.actif) continue;
+      if ((f.age += h) >= f.vie) { f.actif = false; continue; }
+      f.x += f.vx * h; f.y += f.vy * h; f.z += f.vz * h;
+      f.vx *= amorti; f.vz *= amorti; f.vy = f.vy * amorti + .5 * h;
+    }
     const ET = fx.etincelles;
     for (let i = 0; i < ET.length; i++) {
       const e = ET[i];
@@ -679,7 +755,7 @@
   }
 
   function creerReflet() {
-    return { objets: new Array(EMBRUNS + DEBRIS + BANDES + FUMEES + ETINCELLES),
+    return { objets: new Array(EMBRUNS + DEBRIS + BANDES + FUMEES + FUMEES_MOTEUR + ETINCELLES),
       debutBandes: 0, finBandes: 0, nombre: 0 };
   }
   // Les objets déjà extrapolés restent valables jusqu'au prochain pas ou dessin de la vue principale.
@@ -787,6 +863,22 @@
         if (!tri || (p[0] - ox) * ax + (p[1] - oy) * ay + (p[2] - oz) * az >= limite) sortie.push(o);
       }
     }
+    // fumée du moteur et poudre : même croissance que celle des pneus, plus lente à s'éteindre
+    const FMo = fx.fumeesMoteur;
+    for (let i = 0; i < FMo.length; i++) {
+      const f = FMo[i];
+      if (!f.actif) continue;
+      const t = Math.min(1, (f.age + h) / f.vie), o = f.objet, p = o.p, d = f.taille * (.5 + 2.9 * (1 - (1 - t) * (1 - t)));
+      p[0] = f.x + f.vx * h; p[1] = f.y + f.vy * h; p[2] = f.z + f.vz * h;
+      // étirée le long de la course (axe x de l'objet sur le cap) ; l'étirement fond à mesure qu'elle gonfle
+      o.s[0] = d + f.etire * (1 - .5 * t); o.s[1] = d * .85; o.s[2] = d; o.r[1] = -f.capEtire;
+      // apparition en 50 ms : une traînée lancée garde sa densité dès la sortie du capot
+      o.alpha = f.a0 * Math.pow(1 - t, 1.3) * Math.min(1, (f.age + h) / .05);
+      if (o.alpha > .004) {
+        if (candidats) candidats[nombre++] = o;
+        if (!tri || (p[0] - ox) * ax + (p[1] - oy) * ay + (p[2] - oz) * az >= limite) sortie.push(o);
+      }
+    }
     const ET = fx.etincelles;
     for (let i = 0; i < ET.length; i++) {
       const e = ET[i];
@@ -810,6 +902,7 @@
     let bandes = 0, fumees = 0, etincelles = 0, debris = 0, embruns = 0, corps = 0, dalles = 0;
     for (let i = 0; i < fx.bandes.length; i++) if (fx.bandes[i].actif) bandes++;
     for (let i = 0; i < fx.fumees.length; i++) if (fx.fumees[i].actif) fumees++;
+    for (let i = 0; i < fx.fumeesMoteur.length; i++) if (fx.fumeesMoteur[i].actif) fumees++;
     for (let i = 0; i < fx.etincelles.length; i++) if (fx.etincelles[i].actif) etincelles++;
     for (let i = 0; i < fx.debris.length; i++) { const d = fx.debris[i]; if (d.actif) debris++; if (d.corps) corps++; }
     for (let i = 0; i < fx.embruns.length; i++) if (fx.embruns[i].actif) embruns++;

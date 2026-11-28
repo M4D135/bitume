@@ -97,6 +97,47 @@ verifier('chauffe : moteur chaud, fumée, feu', () => {
   assert.deepEqual(vues, ['Moteur chaud', 'Le moteur fume', 'Feu moteur !']);
 });
 
+verifier('un niveau redescendu avant son tour s’annonce à la place de l’autre', () => {
+  const m = A.creer();
+  A.evaluer(m, etat({ usure: .9 }), 0);                                   // pneus à bout : l'annonce part
+  assert.equal(A.evaluer(m, etat({ usure: .9, essence: 'insuffisant' }), .5), null);   // Réserve en file
+  assert.equal(A.evaluer(m, etat({ usure: .9, essence: 'prochaine' }), 1), null);      // redevenue Ravitaillez
+  const r = A.evaluer(m, etat({ usure: .9, essence: 'prochaine' }), 2.6);
+  assert.equal(r && r.annonce.texte, 'Ravitaillez', JSON.stringify(r));
+});
+
+verifier('un niveau déjà annoncé ne se répète pas, même s’il redescend puis remonte', () => {
+  const m = A.creer();
+  const vues = [];
+  const suite = ['prochaine', 'insuffisant', 'prochaine', 'insuffisant', 'prochaine', 'insuffisant'];
+  for (let t = 0, i = 0; t < 30; t += .1) {
+    if (Math.abs(t - 5 * Math.round(t / 5)) < .05) i = Math.min(suite.length - 1, Math.round(t / 5));
+    const r = A.evaluer(m, etat({ essence: suite[i] }), t);
+    if (r) vues.push(r.annonce.texte);
+  }
+  assert.deepEqual(vues, ['Ravitaillez', 'Réserve']);
+});
+
+verifier('la chauffe qui hésite autour d’un seuil ne répète pas son annonce', () => {
+  const m = A.creer();
+  const vues = [];
+  for (let t = 0; t < 40; t += 1 / 30) {
+    const r = A.evaluer(m, etat({ chauffe: .6 + .03 * Math.sin(t * 3) }), t);
+    if (r) vues.push(r.annonce.texte);
+  }
+  assert.deepEqual(vues, ['Moteur chaud']);
+  // franchement retombée, elle peut se réannoncer
+  A.evaluer(m, etat({ chauffe: .3 }), 41);
+  assert.equal(A.evaluer(m, etat({ chauffe: .62 }), 45).annonce.texte, 'Moteur chaud');
+});
+
+verifier('le feu qui grandit s’annonce une seconde fois', () => {
+  const m = A.creer();
+  const vues = [];
+  for (const [t, feu] of [[0, .1], [3, .3], [6, .7], [9, .9]]) { const r = A.evaluer(m, etat({ chauffe: 1, feu, station: 900 }), t); if (r) vues.push(r.annonce.texte); }
+  assert.deepEqual(vues, ['Feu moteur !', 'Le feu gagne !']);
+});
+
 verifier('gravité pour le clignotement : ambre pour prévenir, rouge pour le danger', () => {
   const m = A.creer();
   A.evaluer(m, etat({ restant: 18, essence: 'prochaine', usure: .82, sante: .55, chauffe: .9 }), 0);

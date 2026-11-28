@@ -510,6 +510,17 @@ Au premier lancement d’une version, mesurer les performances sur le périphér
   « la 205 GTI et La R5 c'est pas à toi de les modéliser, chagpt s'en charge et les posera sur le dépot git ».
   Aucun agent ne modélise ces voitures ; leur intégration attend que leurs modèles soient sur le dépôt et que
   David la demande.
+- 205 GTI, demande du 28/11 au soir (prime sur la ligne précédente pour la 205 ; la R5 reste en attente) : le
+  modèle est sur le dépôt (`modeles/peugeot-205-gti/`, commits `5abe815` et `644824b`). David : « menu choix du
+  vehicule now j'ai ajouté la 205 gti dans le github, elle st modélisée, améliore la , fais plusieurs couleurs, si
+  on choisit la gti on peut pas jouer avec d'autres f1, que des gti, et aussi il faut une nouvelle gestion du
+  vehicule car c'est pas une f1, ça se coduit et reagit pas pareil, faut que tu reseigne fiche technique infor sur
+  conduite reaction poids moteur etc tout pour en reprioduire la conduite exavte aussi le cockpit aussi du coup va
+  changer car c un intérieur de 205 gti là, la voiture doit être modélisée intérieur extérieur et la position
+  pilote adaptée ». À faire, dans l'ordre : menu de choix du véhicule ; plateau 100 % GTI quand on la choisit ;
+  conduite d'une traction d'après la fiche `docs/reprise/205-GTI-FICHE-2026-11-28.md` (valeurs ⚠ à confirmer) ;
+  habitacle de 205 et position du pilote ; modèle amélioré et plusieurs couleurs ; foyers du feu moteur à l'avant
+  (`v.foyersFeu`, src/feu-moteur.js).
 - Rendu (FERRO 0.3.40) : devant les captures ferro et AgX de 0.2.351 (`docs/reprise/rapports/ferro-0340/`), David a
   choisi « Essayer AgX ». 0.2.352 rendait avec AgX quand l'adresse portait `?rendu=agx`, ferro sinon. Après l'essai :
   « fais au mieux, moi je vois pas difference ». Depuis 0.2.353, AgX est le défaut (celui de FERRO) ; `?rendu=ferro`

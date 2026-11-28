@@ -9,6 +9,26 @@
     return (h ^ h >>> 15) >>> 0;
   }
 
+  // David, 28/11 : « l'affichage de l'herbe a un retard qu'on perçoit de l'ordre de 300 ms au moins ». Le rectangle
+  // valide ne gagnait que 4 cases (1,8 m) par image et par côté. Après une remise à zéro (départ, coupure de caméra,
+  // et chaque bascule de la Route sans fin), la voiture avançant de 3 cases par image à 270 km/h, la portée devant
+  // elle ne regagnait que 0,5 m par image : 0,8 s pour revenir à 34 m, 1,5 s pour 55 m, et à 30 images par seconde
+  // plus rien au-delà de 195 km/h. Chaque image a maintenant un budget d'échantillons, dépensé d'abord du côté où
+  // l'on regarde : le plus grand rayon que le budget couvre dans le cône de la caméra, l'herbe proche d'abord, sur
+  // toute la largeur de l'image ; chaque côté garde au moins ses 4 cases. Une bascule ne vide plus la prairie : l'ancien et le
+  // nouveau décor y donnent la même herbe à 99,7 % près (relevé en jeu du 28/11), et les cases sont rééchantillonnées
+  // dans le nouveau, de la tuile la plus proche de l'œil à la plus lointaine.
+  const BUDGET = 3072, AU_MOINS = 4, RAFRAICHIR = 1024;
+  // Tuiles 8 × 8 autour de celle de l'œil, de la plus proche à la plus lointaine (33 × 33, calculé une fois).
+  const SPIRALE = (() => {
+    const t = [];
+    for (let dz = -16; dz <= 16; dz++) for (let dx = -16; dx <= 16; dx++) t.push([dx, dz, dx * dx + dz * dz]);
+    t.sort((p, q) => p[2] - q[2] || p[1] - q[1] || p[0] - q[0]);
+    const s = new Int8Array(2 * t.length);
+    t.forEach((p, i) => { s[2 * i] = p[0]; s[2 * i + 1] = p[1]; });
+    return s;
+  })();
+
   // Rectangle valide en coordonnées monde, bornes supérieures exclues. À un cut on
   // repart près de l'œil ; le shader ne lit jamais les anciennes cases hors rectangle.
   function clipmap(decorInit, envoyer) {
@@ -16,6 +36,9 @@
     const rect = new Int32Array(4), tampon = new Float32Array(4096 * 8);
     const occupe = new Uint8Array(N*N), comptes = new Uint8Array(1024);
     const bas = new Float32Array(1024), haut = new Float32Array(1024);
+    const marque = new Uint8Array(1024), ordre = new Int8Array(4), score = new Float64Array(4);
+    const ext = new Float64Array(4), etendue = new Int32Array(4), cible = new Int32Array(4), plancher = new Int32Array(4);
+    let generation = 0, aRafraichir = false;
     // L'eau littorale peut avoir une découpe supplémentaire hors des triangles :
     // dans ce cas garder la racine au point précisément interrogé.
     let sonde = decor.niveauEauA ? {} : {rayonPied:0};
@@ -48,22 +71,101 @@
         x += w;
       }
     }
-    function maj(x, z) {
+    const dansArc = (t, demi, angle) => Math.abs(Math.atan2(Math.sin(angle - t), Math.cos(angle - t))) <= demi;
+    // Part de chaque côté (0 vers -x, 1 vers -z, 2 vers +x, 3 vers +z) dans le cône de la vue au sol : direction
+    // (ax, az), demi-angle `demi`. Sans direction, la prairie grandit en carré.
+    function cone(ax, az, demi) {
+      if (!(Math.abs(ax) + Math.abs(az) > 1e-6)) { ext[0] = ext[1] = ext[2] = ext[3] = 1; return; }
+      const t = Math.atan2(az, ax), c0 = Math.cos(t - demi), c1 = Math.cos(t + demi), s0 = Math.sin(t - demi), s1 = Math.sin(t + demi);
+      const cmax = dansArc(t, demi, 0) ? 1 : Math.max(c0, c1), cmin = dansArc(t, demi, Math.PI) ? -1 : Math.min(c0, c1);
+      const smax = dansArc(t, demi, Math.PI / 2) ? 1 : Math.max(s0, s1), smin = dansArc(t, demi, -Math.PI / 2) ? -1 : Math.min(s0, s1);
+      ext[0] = Math.max(0, -cmin); ext[1] = Math.max(0, -smin); ext[2] = Math.max(0, cmax); ext[3] = Math.max(0, smax);
+    }
+    // Étendues visées pour un rayon R (cases) : jamais en deçà de l'existant ni au-delà de la fenêtre de 128 cases.
+    function viser(R) {
+      for (let k = 0; k < 4; k++) cible[k] = Math.max(etendue[k], Math.min(128, Math.ceil(ext[k] * R) + 2));
+      return (cible[0] + cible[2]) * (cible[1] + cible[3]);
+    }
+    // Plus grand rayon dont les étendues visées tiennent dans le budget (dichotomie sur des aires exactes).
+    function rayon(aire, budget) {
+      if (viser(256) - aire <= budget) return 256;
+      let bas = 0, haut = 256;
+      for (let i = 0; i < 9; i++) { const m = (bas + haut) >> 1; if (viser(m) - aire <= budget) bas = m; else haut = m; }
+      return bas;
+    }
+    // (ax, az) : direction de la vue au sol ; demi : demi-angle horizontal de la caméra (radians). Tous deux facultatifs.
+    function maj(x, z, ax = 0, az = 0, demi = 1.05) {
       const cx = Math.floor(x / PAS), cz = Math.floor(z / PAS);
-      const a = Math.max(rect[0], cx - 128), b = Math.max(rect[1], cz - 128);
-      const c = Math.min(rect[2], cx + 128), d = Math.min(rect[3], cz + 128);
+      let a = Math.max(rect[0], cx - 128), b = Math.max(rect[1], cz - 128);
+      let c = Math.min(rect[2], cx + 128), d = Math.min(rect[3], cz + 128);
       echantillons = 0;
+      let budget = BUDGET;
       if (cx < a || cz < b || cx >= c || cz >= d) {
-        rect[0] = cx - 16; rect[1] = cz - 16; rect[2] = cx + 16; rect[3] = cz + 16;
-        remplir(...rect);
-      } else {
-        const A = Math.max(cx - 128, a - 4), B = Math.max(cz - 128, b - 4);
-        const C = Math.min(cx + 128, c + 4), D = Math.min(cz + 128, d + 4);
-        remplir(A, B, C, b); remplir(A, d, C, D);
-        remplir(A, b, a, d); remplir(c, b, C, d);
-        rect[0] = A; rect[1] = B; rect[2] = C; rect[3] = D;
+        a = cx - 16; b = cz - 16; c = cx + 16; d = cz + 16;
+        remplir(a, b, c, d);
+        aRafraichir = false;   // le rectangle ne garde rien de l'ancien décor
+        budget = 2 * BUDGET - 1024;   // une coupure est déjà une rupture : l'image suivante doit être pleine
       }
+      // étendues actuelles depuis la case de l'œil (côté +x et +z : case de l'œil comprise)
+      etendue[0] = cx - a; etendue[1] = cz - b; etendue[2] = c - cx; etendue[3] = d - cz;
+      cone(ax, az, Math.min(1.45, Math.max(.5, demi + .09)));
+      // d'abord le cône de la vue, aussi loin que le budget le permet
+      const aire = (etendue[0] + etendue[2]) * (etendue[1] + etendue[3]);
+      const R = rayon(aire, budget);
+      viser(R);
+      if (R >= 256) {
+        // le cône est plein : le reste du budget agrandit le carré entier, et chaque côté garde ses 4 cases comme
+        // autrefois, si bien que toute la fenêtre finit toujours par se remplir
+        const depense = (cible[0] + cible[2]) * (cible[1] + cible[3]) - aire;
+        for (let k = 0; k < 4; k++) { plancher[k] = etendue[k] + AU_MOINS; etendue[k] = cible[k]; ext[k] = 1; }
+        const aire2 = (cible[0] + cible[2]) * (cible[1] + cible[3]);
+        viser(rayon(aire2, budget - depense));
+        for (let k = 0; k < 4; k++) cible[k] = Math.min(128, Math.max(cible[k], plancher[k]));
+      }
+      // côtés dans l'ordre du regard ; chacun s'étend sur la largeur déjà atteinte par les précédents
+      score[0] = -ax; score[1] = -az; score[2] = ax; score[3] = az;
+      ordre[0] = 0; ordre[1] = 1; ordre[2] = 2; ordre[3] = 3;
+      for (let i = 1; i < 4; i++) for (let j = i; j > 0 && score[ordre[j]] > score[ordre[j - 1]]; j--) {
+        const t = ordre[j]; ordre[j] = ordre[j - 1]; ordre[j - 1] = t;
+      }
+      for (let k = 0; k < 4; k++) {
+        const cote = ordre[k];
+        if (cote === 0) { const n = cx - cible[0]; if (n < a) { remplir(n, b, a, d); a = n; } }
+        else if (cote === 1) { const n = cz - cible[1]; if (n < b) { remplir(a, n, c, b); b = n; } }
+        else if (cote === 2) { const n = cx + cible[2]; if (n > c) { remplir(c, b, n, d); c = n; } }
+        else { const n = cz + cible[3]; if (n > d) { remplir(a, d, c, n); d = n; } }
+      }
+      rect[0] = a; rect[1] = b; rect[2] = c; rect[3] = d;
+      if (aRafraichir) rafraichir(cx, cz, Math.max(budget - echantillons, RAFRAICHIR), ax, az, Math.cos(Math.min(1.45, demi + .2)));
       return rect;
+    }
+    // Après un changement de décor : rééchantillonne les cases du rectangle tuile par tuile, d'abord celles du cône de
+    // la vue (et les voisines de l'œil), puis les autres, chaque fois de la plus proche à la plus lointaine. Une tuile du
+    // tore porte jusqu'à quatre morceaux du rectangle (ses deux bouts partiels sur chaque axe) : elle se refait d'un
+    // coup et se marque une fois par génération. (cx, cz) : case de l'œil ; cosDemi : cosinus du demi-angle de la vue.
+    function rafraichir(cx, cz, budget, ax, az, cosDemi) {
+      const r0 = rect[0], r1 = rect[1], r2 = rect[2], r3 = rect[3], tx = cx >> 3, tz = cz >> 3;
+      const na = Math.hypot(ax, az), dirige = na > 1e-6;
+      for (let passe = 0; passe < 2; passe++) {
+        for (let i = 0; i < SPIRALE.length; i += 2) {
+          const X = tx + SPIRALE[i], Z = tz + SPIRALE[i + 1], k = (Z & 31) * 32 + (X & 31);
+          if (marque[k] === generation) continue;
+          if (Math.max(8 * X, r0) >= Math.min(8 * X + 8, r2) || Math.max(8 * Z, r1) >= Math.min(8 * Z + 8, r3)) continue;
+          if (passe === 0 && dirige) {
+            const dx = 8 * X + 4 - cx, dz = 8 * Z + 4 - cz, d = Math.hypot(dx, dz);
+            if (d > 12 && dx * ax + dz * az < cosDemi * d * na) continue;   // hors du cône : à la seconde passe
+          }
+          if (budget <= 0) return;
+          for (let j = -1; j <= 1; j++) for (let h = -1; h <= 1; h++) {
+            const X2 = X + 32 * h, Z2 = Z + 32 * j;
+            const x0 = Math.max(8 * X2, r0), x1 = Math.min(8 * X2 + 8, r2), z0 = Math.max(8 * Z2, r1), z1 = Math.min(8 * Z2 + 8, r3);
+            if (x0 >= x1 || z0 >= z1) continue;
+            remplir(x0, z0, x1, z1); budget -= (x1 - x0) * (z1 - z0);
+          }
+          marque[k] = generation;
+        }
+      }
+      aRafraichir = false;
     }
     // Un descripteur pour 64 pieds. L'enveloppe englobe aussi les pointes couchées ;
     // une ancienne altitude dans une tuile recyclée ne peut que la rendre plus conservative.
@@ -99,8 +201,17 @@
       decor = nouveauDecor;
       sonde = decor.niveauEauA ? {} : {rayonPied:0};
       rect.fill(0); occupe.fill(0); comptes.fill(0);
+      aRafraichir = false;
     }
-    return { maj, visibles, reinitialiser, get echantillons() { return echantillons; } };
+    // Nouveau décor au même endroit (bascule de la Route sans fin) : la prairie reste affichée et se rééchantillonne.
+    function changer(nouveauDecor) {
+      decor = nouveauDecor;
+      sonde = decor.niveauEauA ? {} : {rayonPied:0};
+      if (++generation > 255) { generation = 1; marque.fill(0); }
+      aRafraichir = true;
+    }
+    return { maj, visibles, reinitialiser, changer, get echantillons() { return echantillons; },
+      get enRafraichissement() { return aRafraichir; } };
   }
 
   const shader = `
@@ -240,7 +351,9 @@ fn ombrage(r:vec3f)->f32 {
       gpuShadow(pass,v) { return publicFx?.gpuShadow?.(pass,v); },
       gpuColor(pass,v) {
         const publicVu = publicFx?.gpuColor?.(pass,v);
-        const r = map.maj(v.oeil[0],v.oeil[2]);
+        // demi-angle horizontal de l'image : la prairie grandit d'abord dans ce que la caméra voit
+        const r = map.maj(v.oeil[0],v.oeil[2],v.avant ? v.avant[0] : 0,v.avant ? v.avant[2] : 0,
+          Math.atan((v.tangente || .77) * (v.largeur || 16) / Math.max(1, v.hauteur || 9)));
         let mots=map.visibles(v,parPied===3,liste);
         // Rendu fovéal de la prairie : le tapis continu (f=0 à 55 m) habille symétriquement les deux rives,
         // tandis que la surdensité (f=1 à 27 m, f=3..4 à 14 m) se concentre dans le cône du regard du pilote.
@@ -295,7 +408,7 @@ fn ombrage(r:vec3f)->f32 {
       }
     };
     return {mesure, preparer(pub,s,m,q,reg,cockpit) { publicFx=pub; sources=s; meteo=m; parPied=q==='ultra'?3:2; regard=reg||null; enCockpit=!!cockpit; return fx; },
-      changerDecor(nd) { if (nd) map.reinitialiser(nd); },
+      changerDecor(nd) { if (nd) map.changer(nd); },
       liberer() { uniform.destroy(); texture.destroy(); tuiles.destroy(); pipelines.clear(); } };
   }
   B.herbeGPU = {creer,clipmap};

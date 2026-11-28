@@ -151,6 +151,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       v.etat = B.conduite.creer(sAbs, d);
       // sans fin : l'essence compte toujours, même avant la première station entrée dans la fenêtre
       v.etat.carburant = sansFin ? sfReglage.reservoir ?? STANDS.reservoir : (c.stands && !chrono ? STANDS.reservoir : null);
+      // sans fin : moteur froid (chauffe et feu, src/feu-moteur.js)
+      if (sansFin) { v.etat.chauffe = 0; v.etat.feu = 0; v.etat.brasier = 0; }
       Object.assign(v.etat, B.pneus.creerEtat('slicks', { seance: graine, voiture: v.id }));
       v.degats = B.degats ? B.degats.creer() : null; v.etat.degats = v.degats;
       v.progression = prog; v.position = k + 1;
@@ -801,6 +803,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
         (humaine || B.strategieStands.servicePossible(course, v)) && (!course.admettreStand || course.admettreStand(v))) {
         st.phase = 'service'; st.t = 0; st.duree = dureeArret(v);
         st.pneusAvant = e.pneus; st.carburantAvant = e.carburant;
+        st.feuAvant = e.feu || 0; st.chauffeAvant = e.chauffe || 0; st.poudre = 0;
         st.pneus = B.pneus.estJouable(e.pneusProchainArret) ? e.pneusProchainArret : e.pneus;
         st.revisionPneus = e.servicePneus; st.sService = e.s; st.dService = e.d;
         if (!e._physx) { e.v = 0; e.omega = 0; }
@@ -811,6 +814,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       if (st.interrompu || !serviceImmobile(course.c, e, S, st)) { annulerStand(v, ev); return; }
       if (!e._physx) { e.v = 0; e.omega = 0; }
       e.gaz = 0; e.frein = 1;
+      // extincteurs et refroidissement (src/feu-moteur.js)
+      if (B.feuMoteur && (st.feuAvant > 0 || e.chauffe > 0)) B.feuMoteur.eteindre(e, st, dt);
       if (st.carburantAvant != null) {
         const branche = clamp(st.t / st.duree, STANDS.branchement, STANDS.debranchement) - STANDS.branchement;
         e.carburant = Math.min(STANDS.reservoir, st.carburantAvant + branche * st.duree * STANDS.debit);
@@ -869,7 +874,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       // rebours (David, 28/11 : « je ne peux plus accélérer, juste reculer »).
       if (e.carburant === 0 && !e.stands && !e.recuperation && Math.abs(e.v) < PANNE_SECHE.vitesse) s.panne += dt;
       else s.panne = 0;
-      if (s.panne >= PANNE_SECHE.delai) {
+      if (B.feuMoteur && e.brasier >= B.feuMoteur.PARAMS.brasier) {
+        // un brasier tenu trop longtemps : la voiture est perdue (src/feu-moteur.js)
+        s.elimine = true; s.cause = 'feu'; v.abandon = true;
+        ev.push({ type: 'elimine', id: v.id, checkpoint: s.checkpoint, cause: 'feu' });
+        // et elle saute (explosion de FERRO, débris et fumée : src/jeu.js, src/traces.js) ; l'épave brûle encore
+        ev.push({ type: 'explosion', id: v.id });
+      } else if (s.panne >= PANNE_SECHE.delai) {
         s.elimine = true; s.cause = 'panne'; v.abandon = true;
         ev.push({ type: 'elimine', id: v.id, checkpoint: s.checkpoint, cause: 'panne' });
       } else if (s.restant <= 0) {
@@ -940,6 +951,20 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
         const poussee = service?.phase === 'voie' ? Math.min(Math.max(0, +cmd.gaz || 0), PANNE_SECHE.poussee) : 0;
         cmd = Object.assign(libre, cmd, { gaz: poussee, derive: false, marcheArriere: false });
         B.conduite.couperTurbo(e);
+      }
+      // La voiture que le feu a perdue a sauté : moteur mort, l'épave freine et s'arrête où elle brûle.
+      if (course.sansFin && v.sansFin && v.sansFin.cause === 'feu') {
+        const morte = v._commandeEpave || (v._commandeEpave = {});
+        cmd = Object.assign(morte, cmd, { gaz: 0, frein: 1, derive: false, marcheArriere: false });
+      }
+      // Route sans fin : le moteur chauffe pied au plancher et peut prendre feu (src/feu-moteur.js) ; le feu coûte de
+      // la puissance. Seulement la voiture qu'un joueur conduit lui-même (pas celle que mène l'ordinateur).
+      if (course.sansFin && B.feuMoteur && !retenue && (v.joueur || v.humain) && !course.sansFin.essenceLibre) {
+        if (!v.fini && !v.abandon && !e.recuperation && service?.phase !== 'service') B.feuMoteur.chauffer(e, e.gaz || 0, e.v, dt);
+        if (e.feu > 0) {
+          const reduite = v._commandeFeu || (v._commandeFeu = {});
+          cmd = Object.assign(reduite, cmd, { gaz: (+cmd.gaz || 0) * B.feuMoteur.puissance(e) });
+        }
       }
       cmd = limiterVoiePhysX(course, v, cmd);
       const debut = ev.length, rendus = B.conduite.pas(v.etat, cmd, c, dt, retenue, ev);
