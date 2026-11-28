@@ -495,6 +495,31 @@ def _front(api, body, mats):
     api.ribbon('front_curved_lower_air_lip',lip,mats['trim'],body)
 
 
+def _tailgate_lock(api, body, mats, face):
+    """Small vertical lock escutcheon observed in the phase-1.5 reference 09.
+
+    Its approximately 28 x 44 mm pear-shaped surround is a visual estimate,
+    not a factory dimension. Keep the existing lock centre and rear fascia.
+    """
+    centre_z=.724
+    contour=[]
+    for j in range(48):
+        a=math.tau*j/48
+        contour.append((.014*math.cos(a)*(1-.16*math.sin(a)),
+                        centre_z+.022*math.sin(a)))
+    gasket=_scale(contour,1.075,center=(0,centre_z))
+    front=_scale(contour,.86,center=(0,centre_z))
+    _patch(api,'tailgate_lock_gasket',gasket,face,mats['rubber'],body,.0045,0,-1)
+    _ring(api,'tailgate_lock_rolled_edge',contour,front,face,mats['metal'],
+          body,(.005,.010),-1)
+    _patch(api,'tailgate_lock',front,face,mats['metal'],body,.010,.002,-1)
+    # The barrel is set into the escutcheon, with a narrow vertical key slot.
+    api.cylinder('tailgate_lock_barrel',face(0,centre_z+.006,.012),
+                 .0058,.0016,mats['metal'],body,axis='X',vertices=24,edge=.00035)
+    keyhole=_rect(-.0009,.0009,centre_z+.002,centre_z+.010,.0004,2)
+    _patch(api,'tailgate_keyhole',keyhole,face,mats['gap'],body,.0133,0,-1)
+
+
 def _rear(api, body, mats):
     face=lambda u,z,d=0:_map(False,u,z,d)
     apron=lambda u,z,d=0:_apron_map(False,u,z,d)
@@ -537,8 +562,7 @@ def _rear(api, body, mats):
     api.text_mesh('rear_peugeot','PEUGEOT',face(.345,.767,.008),.034,mats['badge'],body,(-1,0,0),(0,-1,0),.297)
     api.text_mesh('rear_205','205',face(-.304,.767,.008),.039,mats['badge'],body,(-1,0,0),(0,-1,0),.150)
     api.text_mesh('rear_gti','GTI',face(-.455,.767,.008),.036,mats['stripe'],body,(-1,0,0),(0,-1,0),.112)
-    api.cylinder('tailgate_lock',face(0,.724,.008),.015,.006,mats['metal'],body,axis='X',vertices=24,edge=.001)
-    api.cylinder('tailgate_keyhole',face(0,.724,.012),.004,.001,mats['gap'],body,axis='X',vertices=12,edge=0)
+    _tailgate_lock(api,body,mats,face)
     plate_hole=_rect(-.258,.258,.348,.470,.012,7)
     lamps={side:_rect(side*.40-.068,side*.40+.068,.370,.442,.009,6) for side in (-1,1)}
     cells=[((-.86,-.50,.286,.507),None),((-.50,-.31,.286,.507),lamps[-1]),
