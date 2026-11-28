@@ -349,6 +349,17 @@
     return null;
   }
 
+  // Un seul soleil pour toute la route : celui du thème du premier tronçon (même recherche que src/decor.js). Chaque
+  // fenêtre le reprend (c.soleil, lu par decor.construireEtapes) : aux bascules, ni le soleil ni la lune ne changent de
+  // place dans le ciel, et les ombres ne tournent pas (David, 28/11 : « on passe de jour à nuit et nuit à jour direct,
+  // c pas réaliste »). Nul quand les thèmes ne sont pas chargés : le décor garde alors le soleil de son thème.
+  function soleil(graine) {
+    const theme = profilSegment(0, graine).theme, T = B.decor && B.decor.THEMES, D = B.destinations && B.destinations.THEMES;
+    const th = (T && T[theme]) || (D && D[theme]) || (T && T.foret);
+    const d = th && th.atmosphere && th.atmosphere.sunDirection;
+    return Array.isArray(d) && d.length >= 3 ? [d[0], d[1], d[2]] : null;
+  }
+
   B.routeSansFin = { PAS, CYCLE, biomePour, profilSegment, pointsSegment, etatBord, creerTrace, sautsFenetre, REGLES, VARIANTES,
-    LONG_STATION, MARGE_SAUT_STATION, stationsEntre, stationActive };
+    LONG_STATION, MARGE_SAUT_STATION, stationsEntre, stationActive, soleil };
 })(globalThis.BITUME = globalThis.BITUME || {});

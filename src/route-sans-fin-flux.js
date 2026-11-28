@@ -145,6 +145,7 @@
     c.sauts = R.sautsFenetre(trace, c);
     c.graine = graine;
     c.theme = R.pointsSegment(k0, graine).profil.theme;
+    c.soleil = R.soleil(graine);   // un seul soleil pour toute la route (src/route-sans-fin.js)
     const tronconsThemes = [];
     let sAcc = 0, sBrut = 0;
     for (let k = k0; k < k1; k++) sBrut += R.pointsSegment(k, graine).profil.L;

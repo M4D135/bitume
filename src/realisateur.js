@@ -9,8 +9,9 @@
   //   const plan = B.realisateur.tenir(R, course);   // à chaque image : { vue, sujet, debut, fin, motif, n, cote, ralenti }
   //
   // Le plan rendu reste le même objet jusqu'à la coupe ; `n` compte les plans, `motif` dit pourquoi il a été choisi
-  // ('grille', 'depart', 'duel', 'tete', 'depassement', 'action', 'sprint', 'arrivee', 'honneur'). `cote` (−1, 1) place
-  // les caméras latérales du côté du milieu de la piste ; `ralenti` (horloge de course) ralentit l'action.
+  // ('grille', 'depart', 'duel', 'tete', 'depassement', 'action', 'sprint', 'arrivee', 'honneur' ; 'route' sur la Route
+  // sans fin). `cote` (−1, 1) place les caméras latérales du côté du milieu de la piste ; `ralenti` (horloge de course)
+  // ralentit l'action.
   //
   // David (21/11/2026) : la route, le circuit et son lieu emblématique sont les seuls sujets.
   // Les voitures donnent l'échelle et le rythme ; aucun gros plan autonome roue, pilote ou nature.
@@ -142,8 +143,28 @@
     }
   }
 
+  // Route sans fin (démo, David, 28/11 : « montre le circuit infini ») : une seule voiture, aucune arrivée. La route et
+  // ses paysages qui défilent sont le sujet : postes au bord de la route, caméras de la voiture, jamais deux fois la
+  // même de suite, sans sprint ni drapeau. La grille et le départ comme en course ; lente, la voiture se filme de dehors.
+  const VUES_ROUTE = Object.freeze(['tele', 'sol', 'poursuite', 'aileron', 'cockpit']);
+  function tenirRoute(R, co) {
+    const t = co.horloge, p = R.plan, v = co.joueur || co.voitures[co.classement[0]];
+    if (co.phase === 'grille' || co.phase === 'feux')
+      return p && p.motif === 'grille' ? p : couper(R, co, 'aileron', v.id, 1e9, 'grille');
+    if (p && p.motif === 'grille') {
+      if (R.vert < 0) R.vert = t;
+      if (t - R.vert < APRES_VERT) return p;
+    }
+    const lente = v.etat.v <= ALLURE;
+    if (p && p.motif !== 'grille' && t < p.fin && !(dePres(p.vue) && lente && t - p.debut > 1.5)) return p;
+    const vues = VUES_ROUTE.filter(x => (!p || x !== p.vue) && !(lente && dePres(x)));
+    const vue = tirer(R, vues.map(x => [x, poids(R, x)]));
+    return couper(R, co, vue, v.id, DUREES[vue] - 1 + 2 * R.alea(), 'route');
+  }
+
   function tenir(R, co, cinema = null, expressions = null, positionPeloton) {
     R.cinema = cinema;
+    if (co.sansFin) return tenirRoute(R, co);
     const t = co.horloge, p = R.plan, V = co.voitures;
     // La première découverte tient dans le délai existant : les feux et le départ restent en temps réel.
     if (co.phase === 'grille' || co.phase === 'feux') {
@@ -218,5 +239,5 @@
     return 1;
   }
 
-  B.realisateur = { creer, tenir, replier, signaler, vitesse, VUES, VUES_CINEMA, DUREES, PORTEES };
+  B.realisateur = { creer, tenir, replier, signaler, vitesse, VUES, VUES_CINEMA, VUES_ROUTE, DUREES, PORTEES };
 })(globalThis.BITUME = globalThis.BITUME || {});

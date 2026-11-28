@@ -289,6 +289,13 @@
     const options = [v.ancre, decorEnrichi, v.veut.matieres, v.vegetationQualite, v.horizon ? 'flux-1-' + v.horizon : 'flux-1'].join('/');
     return 'panorama-v1:' + B.cache.cleDecor(k.id, k.graine, options, v.saison, version);
   }
+  // Profondeur du volume d'ombre du soleil : un point du sol au bord du carré est décalé de l'étendue × cotangente de
+  // la hauteur du soleil (que FERRO tient à 7° au moins, render-shared.js, environmentInfo). Suivie au coucher
+  // et au lever du cycle (rendreImage).
+  function profondeurOmbre(sol, etendue) {
+    const y = Math.max(.12, sol[1]), sinus = y / Math.hypot(sol[0], y, sol[2]);
+    return 2 * (etendue * Math.sqrt(Math.max(0, 1 - sinus * sinus)) / Math.max(.25, sinus) + 30);
+  }
   function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief) {
     // Le décor est bâti sur un palier « ancre » (voir « profils graphiques du menu ») : la même piste ne se
     // reconstruit pas à chaque fluctuation du gouverneur, seulement quand l'ancre ou l'enrichissement change.
@@ -336,9 +343,8 @@
     const p = plan(trace, 220, 220, 16), ctx = fond.getContext('2d');
     dessinerTrace(ctx, trace, p, 9, 'rgba(10,12,15,.9)'); dessinerTrace(ctx, trace, p, 4.5, '#d9d2c3');
     // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
-    const sol = decor.atmosphere.sunDirection, sinus = sol[1] / Math.hypot(sol[0], sol[1], sol[2]);
     const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
-    const ombre = { extent: etendueOmbre, depth: 2 * (etendueOmbre * Math.sqrt(Math.max(0, 1 - sinus * sinus)) / Math.max(.25, sinus) + 30) };
+    const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
     scene = { index: i, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, prairies: [] };
     return scene;
   }
@@ -426,9 +432,8 @@
     const prairies = scene?.prairies || [];
     for (const prairie of prairies) prairie?.changerDecor?.(decor);
     t = noterBascule('prairie', t);
-    const sol = decor.atmosphere.sunDirection, sinus = sol[1] / Math.hypot(sol[0], sol[1], sol[2]);
     const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
-    const ombre = { extent: etendueOmbre, depth: 2 * (etendueOmbre * Math.sqrt(Math.max(0, 1 - sinus * sinus)) / Math.max(.25, sinus) + 30) };
+    const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
     scene = {
       index: i, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon,
       matieres: matieresActives, foule: false, echelleBascule: v.echelleBascule, c, decor,
@@ -570,7 +575,20 @@
   let graineCourse = (Date.now() >>> 7) & 0xffff;
   let conditionsPreparation = null, conditionsPreparationCle = '', conditionsNumero = 0;
   let conditionsControle = null, conditionsEnCours = null;
-  function lancer(type, i, enl, conditionsChoisies) {
+  // Carte d'ombre lointaine (src/ombres.js) : une passe par décor, aucune sans ombres du soleil possibles. Elle se fait
+  // toujours au soleil de midi du décor : le cycle (src/ambiance.js) y revient chaque jour et y met la lune chaque
+  // nuit, et FERRO ne la lit que pour cette direction exacte. Faite pendant un coucher ou un lever (bascule de la Route
+  // sans fin), l'ambiance de l'image est remise aussitôt, avant toute image.
+  function carteOmbre(sc) {
+    const coupee = gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages });
+    const atm = !coupee && rendu && rendu.setEnvironment && session && session.nature ? session.nature.ambiance.atmosphere : null;
+    const midi = sc.decor.atmosphere.sunDirection, d = atm && atm.sunDirection;
+    const decale = !!(d && midi && (d[0] !== midi[0] || d[1] !== midi[1] || d[2] !== midi[2]));
+    if (decale) rendu.setEnvironment(sc.decor.atmosphere);
+    try { return B.ombres.carte(rendu, coupee, sc.decor.lots); }
+    finally { if (decale) rendu.setEnvironment(atm); }
+  }
+  function lancer(type, i, enl, conditionsChoisies, choix = {}) {
     if (ecran === 'erreur') return null;
     // un lancement direct (référence, banc, démarrage, détection) remplace ce qui se préparait
     if (prepa.enCours && !prepa.interne) annulerPreparation();
@@ -585,21 +603,24 @@
     // en ligne, une machine qui porte deux pilotes joue en écran partagé, comme une course à deux
     if (enl && enl.locaux.length === 2) type = 'duo';
     const conditions = enl || conditionsChoisies || conditionsDuDepart();
-    const sansFin = type === 'sans-fin';
+    // la démo peut aussi rouler sur la Route sans fin (choix.sansFin, David, 28/11 : « montre le circuit infini »)
+    const sansFin = type === 'sans-fin' || (type === 'demo' && !!choix.sansFin);
     // Route sans fin : le monde n'est pas un circuit du catalogue mais la fenêtre glissante de la séance ;
     // le tracé naît devant les joueurs et s'allonge à mesure (src/route-sans-fin-seance.js).
     const seance = sansFin ? B.routeSansFinSeance.creer({ graine: (enl ? enl.graine : graineCourse) >>> 0 }) : null;
     if (seance) B.routeSansFinSeance.avancer(seance, [0], B.routeSansFinSeance.AVANCE_FENETRE);
-    const sc = installer(i, B.saisons.normaliser(conditions.saison), null, type !== 'vitrine', seance ? seance.cPorteur : null), c = sc.c, demo = type === 'demo', auto = demo || type === 'vitrine', duo = type === 'duo' || (sansFin && joueursLocaux() >= 2);
+    const sc = installer(i, B.saisons.normaliser(conditions.saison), null, type !== 'vitrine', seance ? seance.cPorteur : null), c = sc.c, demo = type === 'demo', auto = demo || type === 'vitrine', duo = type === 'duo' || (sansFin && !demo && joueursLocaux() >= 2);
     if (sansFin) installerRetro();
     // Lot C : deux à quatre pilotes locaux en écran partagé (y compris en Route sans fin). La grille 2×2 vient avec le troisième joueur.
     const nbLocaux = duo ? Math.max(2, Math.min(4, joueursLocaux())) : 1;
-    // ombre lointaine du circuit (src/ombres.js) : une passe par décor, aucune sans ombres du soleil possibles
+    // ombre lointaine du circuit (src/ombres.js) : une passe par décor, aucune sans ombres du soleil possibles ; aucune
+    // séance ici, le décor vient d'être posé à son soleil de midi (carteOmbre ne sert qu'aux bascules)
     B.ombres.carte(rendu, gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
     // enl : course en ligne (même graine, mêmes réglages des deux côtés ; voir « jeu en ligne »)
     const course = sansFin ? B.course.creer(c, {
       mode: 'sans-fin', rivaux: 0, difficulte: reglages.difficulte, graine: ++graineCourse,
-      checkpoints: seance.checkpoints, sansFin: {},
+      // départ lancé (David, 28/11 : « depart lancé pour course illimité c sympa ») : bridé jusqu'à la ligne, puis vert
+      checkpoints: seance.checkpoints, sansFin: {}, departLance: true,
       humains: { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false }
     }) : B.course.creer(c, {
       mode: type === 'chrono' ? 'chrono' : 'course', tours: enl ? enl.tours : type === 'vitrine' ? 99 : demo ? TOURS_DEMO : reglages.tours,
@@ -1650,6 +1671,27 @@
   // Les abscisses curvilignes sont recalées par projection sur la nouvelle fenêtre (zéro téléportation
   // lors du relâchement arrière k0++), les poses/vitesses PhysX sont conservées sans accroc, les
   // rétroviseurs et traces suivent la nouvelle scène et le nouveau monde PhysX.
+  // Bascule de la Route sans fin : le nouveau décor arrive avec son ciel de jour (rendu.setWorld, et celui des
+  // rétroviseurs). L'ambiance du nouveau décor reprend l'heure du cycle et le soleil de la route, qui est le même pour
+  // toutes les fenêtres ; elle part des couleurs de l'ancienne et les quitte en six secondes (B.ambiance.relayer). Elle
+  // se réapplique avant l'image suivante : la nuit ne redevient plus jour d'un coup à chaque bascule (David, 28/11 :
+  // « on passe de jour à nuit et nuit à jour direct »).
+  function rebaserAmbiance(S, sc, c) {
+    if (!S.nature) return;
+    const ancienne = S.nature.ambiance;
+    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne');
+    if (ancienne) B.ambiance.relayer(S.nature.ambiance, ancienne);
+    S.nature.revisionRendu = -1;
+  }
+  // Démo de la Route sans fin : le contrôle des caméras (src/cinema.js) repart du nouveau décor et du nouveau monde
+  // physique ; les postes au bord de la route sont replacés, et un plan pris au bord de l'ancienne route coupe.
+  function recadrerDemo(S, sc) {
+    if (S.type !== 'demo') return;
+    if (S.cinema) S.cinema = B.cinema.preparer(S.c, sc.decor, S.animaux, S.course.physique.world, true);
+    S.tele.poste = null; S.sol = null; S.secoursCamera = null;
+    const p = S.real && S.real.plan;
+    if (p && (p.vue === 'tele' || p.vue === 'sol')) p.fin = S.course.horloge;
+  }
   function reinstallerSansFin(S, pret = null) {
     const ancienC = S.c, c = S.seance.cPorteur;
     const oldOrig = ancienC?.sansFinFenetre?.sOrigine || 0, newOrig = c?.sansFinFenetre?.sOrigine || 0;
@@ -1689,12 +1731,13 @@
       S.cDecor = c; S.sc = sc; S.cleStationDecor = S.seance.cleStation;
       sc.animaux = pret.animaux; S.animaux = pret.animaux;
       if (S.nature) S.nature.secteurs = B.saisons.secteurs(c);
+      rebaserAmbiance(S, sc, c);
       S._sansFinDecorGen = (S._sansFinDecorGen || 0) + 1;
       const generation = S._sansFinDecorGen;
       setTimeout(() => {
         if (session !== S || S._sansFinDecorGen !== generation) return;
         try {
-          B.ombres.carte(rendu, gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
+          carteOmbre(sc);
         } catch (e) { console.warn('sans-fin: ombre différée', e); }
       }, 48);
       if (S.meteo) {
@@ -1705,6 +1748,7 @@
       if (!ancienMonde) B.physique.liberer(co);
       else B.routeSansFinFlux?.recyclerMonde(S.fluxSansFin, ancienMonde);
       B.physique.installer(co, sc.decor, { continuite, montagePrepare: pret.montage });
+      recadrerDemo(S, sc);
       if (S.fx && B.traces.changerMonde) B.traces.changerMonde(S.fx, co.physique.world);
       else { if (S.fx) B.traces.liberer(S.fx); S.fx = B.traces.creer(co.voitures.length, co.graine, co.physique.world); }
       remplirPoses(S.cour, co); remplirPoses(S.prec, co);
@@ -1717,13 +1761,14 @@
       S.cDecor = c; S.sc = sc; S.cleStationDecor = S.seance.cleStation;
       installerRetro();
       if (S.nature) S.nature.secteurs = B.saisons.secteurs(c);
+      rebaserAmbiance(S, sc, c);
       // Ombres et animaux différés : éviter un second gros pic dans la même frame que l'install décor+physique.
       S._sansFinDecorGen = (S._sansFinDecorGen || 0) + 1;
       const generation = S._sansFinDecorGen;
       setTimeout(() => {
         if (session !== S || S._sansFinDecorGen !== generation) return;
         try {
-          B.ombres.carte(rendu, gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
+          carteOmbre(sc);
           S.animaux = animauxDe(sc, S.nature);
         } catch (e) { console.warn('sans-fin: décor différé', e); }
       }, 0);
@@ -1734,6 +1779,7 @@
     }
     B.physique.liberer(co);
     B.physique.installer(co, sc.decor, { continuite });
+    recadrerDemo(S, sc);
     if (S.fx && B.traces.changerMonde) B.traces.changerMonde(S.fx, co.physique.world);
     else { if (S.fx) B.traces.liberer(S.fx); S.fx = B.traces.creer(co.voitures.length, co.graine, co.physique.world); }
     remplirPoses(S.cour, co); remplirPoses(S.prec, co);
@@ -1824,7 +1870,8 @@
     B.realisateur.signaler(S.real, co, ev);
     for (const e of ev) {
       switch (e.type) {
-        case 'feu': son && son.evenement('feu'); break;
+        case 'feu': son && son.evenement('feu'); if (e.lance) message(String(e.compte), 'ambre', true); break;
+        case 'lance': message('Départ lancé', 'ambre', true); sousMessage('Limiteur ' + Math.round(e.vitesse * 3.6) + ' km/h jusqu’à la ligne'); break;
         case 'vert': son && son.evenement('vert'); message('Départ', 'vert', true); break;
         case 'contact':
           if (dePres && (e.a === sujet || e.b === sujet)) { son && son.evenement('contact', { force: e.force }); S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, e.force - 2) * .07); }
@@ -1882,7 +1929,8 @@
     }
     for (const e of ev) {
       switch (e.type) {
-        case 'feu': son && son.evenement('feu'); break;
+        case 'feu': son && son.evenement('feu'); if (e.lance) message(String(e.compte), 'ambre', true); break;
+        case 'lance': message('Départ lancé', 'ambre', true); sousMessage('Limiteur ' + Math.round(e.vitesse * 3.6) + ' km/h jusqu’à la ligne'); break;
         case 'vert': son && son.evenement('vert'); message('Départ', 'vert', true); break;
         case 'contact': if (e.a === j.id || e.b === j.id) { son && son.evenement('contact', { force: e.force }); S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, e.force - 2) * .07); } break;
         case 'tour':
@@ -1988,8 +2036,8 @@
       const dans = j.progression - j.tours * L, k = Math.floor(dans / 10);
       if (k >= 0 && k < S.profil.length && S.profil[k] < 0) S.profil[k] = co.temps - j.debutTour;
     }
-    // contresens et voiture coincée : retour sur la piste
-    if (co.phase === 'course' && !j.fini) {
+    // contresens et voiture coincée : retour sur la piste (aussi pendant le départ lancé, où l'on conduit déjà)
+    if ((co.phase === 'course' || co.phase === 'lance') && !j.fini) {
       const arriere = Math.cos(et.psi) < -.2 && et.v > 2;
       S.contresens = arriere ? S.contresens + DT : Math.max(0, S.contresens - DT * 2);
       if (S.contresens > 1.2 && !S.avertiContresens) {
@@ -2893,14 +2941,55 @@
       pitch: p.tangage + A.inclinaison, roll: -p.roulis,
       fov: champAdapte(A.champ + 4 * clamp(et.v / 85, 0, 1)), near: .04, far: PORTEE_VUE };
   }
+  // Poursuite vivante (David, 28/11 : « une caméra plus dynamique selon vitesse, à-coups etc., une caméra plus arcade
+  // qui accompagne bien le mouvement, qui ajoute à l'impression de vitesse ») : la distance est tenue par un ressort
+  // (l'accélération éloigne, le freinage rapproche), la caméra descend et le champ s'ouvre avec la vitesse, le cap
+  // suit la glisse pour montrer l'angle de la dérive, la caméra se déporte vers l'extérieur du virage et s'y incline
+  // un peu ; les rapports, le turbo, les bosses et les réceptions donnent des à-coups, les vibreurs et la très grande
+  // vitesse un tremblement fin. Le réglage des secousses dose le tout : à zéro (mouvement réduit), la poursuite
+  // redevient la caméra fixe d'avant. Deux cadres (distance, hauteur, champ, garde au sol) ; la seconde vue hérite
+  // de S et garde ses propres ressorts (dynPoursuite).
   function cameraPoursuite(S, p, et, dt, vue = 'poursuite') {
-    if (S.camCap === null) S.camCap = p.cap;
-    S.camCap += angle(p.cap - S.camCap) * (1 - Math.exp(-dt * 5.5));
-    const proche = vue === 'poursuite-proche', dist = proche ? 4.65 : 7.4, hauteur = proche ? 1.65 : 2.45;
-    const cx = p.x - Math.cos(S.camCap) * dist, cz = p.z - Math.sin(S.camCap) * dist;
+    const proche = vue === 'poursuite-proche', V0 = proche ? 4.65 : 7.4, H0 = proche ? 1.65 : 2.45, F0 = proche ? 60 : 64, G0 = proche ? 1 : 1.4;
+    const D = Object.prototype.hasOwnProperty.call(S, 'dynPoursuite') ? S.dynPoursuite
+      : (S.dynPoursuite = { pret: false, d: 0, vd: 0, y: 0, vy: 0, lat: 0, lon: 0, kick: 0, rapport: 0, turbo: false });
+    const sec = clamp(+reglages.secousses || 0, 0, 1), dyn = Math.min(1, sec * 2);
+    const v = Math.abs(et.v || 0), vN = clamp(v / 90, 0, 1), vL = vN * vN * (3 - 2 * vN);
+    // cap visé : la caisse, tiré vers la trajectoire quand la voiture glisse
+    const glisse = v > 6 ? clamp(Math.abs(et.beta || 0) / .35, 0, 1) * .6 * dyn : 0;
+    const capVise = p.cap - (et.beta || 0) * glisse;
+    if (S.camCap === null || !D.pret) {
+      S.camCap = capVise; D.pret = true; D.d = V0; D.vd = 0; D.y = p.y + H0; D.vy = 0; D.lat = 0; D.lon = 0; D.kick = 0;
+      D.rapport = et.rapport || 0; D.turbo = !!(et.turbo && et.turbo.reste > 0);
+    }
+    if (dt > 0) {
+      const h = Math.min(dt, 1 / 20);
+      S.camCap += angle(capVise - S.camCap) * (1 - Math.exp(-h * (5.5 + 2.5 * vL * dyn)));
+      const kA = 1 - Math.exp(-h * 6);
+      D.lon += (clamp((et.along || 0) / 16, -1, 1) - D.lon) * kA;
+      D.lat += (clamp((et.alat || 0) / 24, -1, 1) - D.lat) * kA;
+      // à-coups : rapport passé (la voiture bondit), rapport descendu, turbo allumé
+      const rap = et.rapport || 0, turbo = !!(et.turbo && et.turbo.reste > 0);
+      if (rap !== D.rapport && v > 4) { if (rap > D.rapport && rap > 1) D.vd += 1.1 * sec; else if (rap > 0 && rap < D.rapport) D.vd -= .6 * sec; }
+      if (turbo && !D.turbo) { D.vd += 2.4 * sec; D.kick = 1; }
+      D.rapport = rap; D.turbo = turbo; D.kick *= Math.exp(-h * 2.2);
+      // ressorts amortis (ζ ≈ 0,7) : distance et hauteur
+      const cibleD = V0 * (1 + .08 * vL + Math.max(0, D.lon) * .12 - Math.max(0, -D.lon) * .16);
+      D.vd += ((cibleD - D.d) * 42 - D.vd * 9.1) * h; D.d += D.vd * h;
+      const cibleY = p.y + H0 * (1 - .14 * vL);
+      D.vy += ((cibleY - D.y) * 70 - D.vy * 12.5) * h; D.y += D.vy * h;
+    }
+    const d = V0 + (D.d - V0) * dyn, lat = -D.lat * .55 * dyn;
+    const ca = Math.cos(S.camCap), sa = Math.sin(S.camCap);
+    const cx = p.x - ca * d - sa * lat, cz = p.z - sa * d + ca * lat;
+    const y0 = p.y + H0, t = S.tRendu || 0;
+    const trem = ((et.surface === 'vibreur' ? .035 : et.surface === 'herbe' ? .022 * Math.min(1, v / 18) : 0) + .014 * vL * vL) * sec;
     const sol = scene.decor.sol ? scene.decor.sol(cx, cz) : p.y;
-    const y = Math.max(p.y + hauteur, (isFinite(sol) ? sol : p.y) + (proche ? 1 : 1.4));
-    return { pos: [cx, y, cz], yaw: S.camCap + Math.PI / 2, pitch: -.12 - (y - p.y - hauteur) * .06, roll: 0, fov: champAdapte((proche ? 60 : 64) + 8 * clamp(et.v / 85, 0, 1)), near: .1, far: PORTEE_VUE };
+    const y = Math.max(y0 + (D.y - y0) * dyn + (Math.sin(t * 71) * .6 + Math.sin(t * 113) * .4) * trem, (isFinite(sol) ? sol : p.y) + G0);
+    return { pos: [cx, y, cz], yaw: S.camCap + Math.PI / 2,
+      pitch: -.12 - (y - y0) * .06 + (.03 * vL - D.lon * .02) * dyn + Math.sin(t * 89) * trem * .25,
+      roll: (D.lat * .045 - (p.roulis || 0) * .25) * dyn,
+      fov: champAdapte(clamp(F0 - 2 * dyn + (8 + 8 * dyn) * vL + (Math.max(0, D.lon) * 3 + D.kick * 7) * dyn, 40, 92)), near: .1, far: PORTEE_VUE };
   }
   // Stick droit maintenu vers le bas (axe 3 du Gamepad standard). L'hystérésis évite les bascules près du seuil ;
   // aucun réglage de vue ni état de conduite n'est modifié. Chaque moitié d'écran garde son propre maintien.
@@ -4009,7 +4098,7 @@
 
   let curseurMaintien = 0, curseurMaintienRetro = 0;
   function rendreImage(S, alpha, dtImage) {
-    const cadenceDouce = S.type === 'sans-fin';
+    const cadenceDouce = S.type === 'sans-fin' || !!S.seance;   // Route sans fin, jouée ou en démo
     if (scene?.decor?.lots?.length && rendu?.preparerLot) {
       const nL = scene.decor.lots.length, pasL = Math.min(cadenceDouce ? 6 : 32, nL);
       for (let k = 0; k < pasL; k++) { rendu.preparerLot(curseurMaintien, false); curseurMaintien = (curseurMaintien + 1) % nL; }
@@ -4070,10 +4159,13 @@
           nature.nuitReelle = B.conditionsCourse.nuitReelle(ms, nature.horlogeReelle); nature.prochaineLumiereReelle = ms + 1000;
         }
       }
-      const ambiance = nature.horlogeReelle ? B.ambiance.appliquerReel(nature.ambiance, nature.nuitReelle)
+      const ambiance = nature.horlogeReelle ? B.ambiance.appliquerReel(nature.ambiance, nature.nuitReelle, co.horloge)
         : B.ambiance.appliquer(nature.ambiance, nature.moment || reglages.moment, co.horloge);
       if (nature.revisionRendu !== ambiance.revision) {
         if (rendu.setEnvironment) rendu.setEnvironment(ambiance.atmosphere);
+        // au coucher et au lever, le soleil descend jusqu'à 7° : le volume de son ombre s'allonge avec lui
+        const sol = ambiance.atmosphere.sunDirection;
+        if (sol && scene.ombre) scene.ombre.depth = profondeurOmbre(sol, scene.ombre.extent);
         nature.revisionRendu = ambiance.revision;
       }
     }
@@ -5153,12 +5245,19 @@
       const eAct = H['h-actuel']?.previousElementSibling, eMei = H['h-meilleur']?.previousElementSibling, eDel = H['h-delta']?.previousElementSibling;
       if (co.sansFin && j.sansFin) {
         if (eAct) texte(eAct, 'Distance');
-        if (eMei) texte(eMei, 'Checkpoint');
+        // départ lancé : la ligne du vert prend la place du checkpoint, qui ne compte qu'après
+        const ligneLance = co.phase === 'lance' && co.lance ? co.lance : null;
+        if (eMei) texte(eMei, ligneLance ? 'Départ lancé' : 'Checkpoint');
         texte(H['h-actuel'], ((j.sansFin.sMax || 0) / 1000).toFixed(2).replace('.', ',') + ' km');
         const prochainCp = co.sansFin.checkpoints[j.sansFin.checkpoint + 1];
         const distCp = prochainCp ? Math.max(0, Math.round(prochainCp.s - (j.sansFin.sAbsolu || 0))) : null;
-        texte(H['h-meilleur'], distCp !== null ? '#' + (j.sansFin.checkpoint + 2) + ' · ' + distCp + ' m' : '–');
-        classe(H['h-meilleur'], 'avance', distCp !== null && distCp < 300 && co.phase === 'course');   // checkpoint en vue
+        if (ligneLance) {
+          texte(H['h-meilleur'], 'ligne · ' + Math.round(ligneLance.reste) + ' m');
+          classe(H['h-meilleur'], 'avance', ligneLance.reste < 120);
+        } else {
+          texte(H['h-meilleur'], distCp !== null ? '#' + (j.sansFin.checkpoint + 2) + ' · ' + distCp + ' m' : '–');
+          classe(H['h-meilleur'], 'avance', distCp !== null && distCp < 300 && co.phase === 'course');   // checkpoint en vue
+        }
         // troisième ligne : le biome tant que l'essence suffit, la prochaine station dès qu'il faut s'y arrêter
         const essence = demo ? null : essenceSansFin(x, j, co);
         if (!demo) alertesSansFin(x, j, co, essence, distCp);
@@ -5325,6 +5424,21 @@
     dernierModeTitre.focus({ preventScroll: true });
     dernierGeste = performance.now();
     if (son) son.evenement('clic');
+  }
+  // Route sans fin, la carte à part : le reflet suit le pointeur et la carte s'incline un peu (pas en mouvement réduit)
+  {
+    const carte = document.querySelector?.('#titre .carte-speciale');
+    if (carte) {
+      carte.addEventListener('pointermove', e => {
+        const r = carte.getBoundingClientRect();
+        const x = clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1), y = clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1);
+        carte.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); carte.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        if (!preferenceMouvement?.matches) {
+          carte.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg'); carte.style.setProperty('--ry', ((x - .5) * 8).toFixed(2) + 'deg');
+        }
+      });
+      carte.addEventListener('pointerleave', () => { for (const v of ['--mx', '--my', '--rx', '--ry']) carte.style.removeProperty(v); });
+    }
   }
   $('titre').addEventListener('click', e => {
     const ouvrir = e.target.closest('[data-ouvrir-titre]');
@@ -5537,29 +5651,58 @@
 
   // ---------------------------------------------------------------- démo
   // Sans geste pendant cinq secondes sur l'écran titre, la démo part : des courses de trois tours, toutes les
-  // voitures à l'IA, filmées par le réalisateur. Elle ne s'arrête pas : au drapeau, la course suivante part sur le
-  // circuit d'après. Un clic, une touche ou un bouton de manette ramène à l'écran titre.
-  const ATTENTE_DEMO = 5, APRES_DRAPEAU = 9;
+  // voitures à l'IA, filmées par le réalisateur. Elle ne s'arrête pas : au drapeau, la démo suivante part. Un clic, une
+  // touche ou un bouton de manette ramène à l'écran titre.
+  // David, 28/11 : « la démo […] soit aléatoire et aussi montre le circuit infini ». Les démos se tirent dans un sac :
+  // les circuits et la Route sans fin, chacun une fois par tour du sac, dans un ordre tiré au hasard, jamais deux fois
+  // de suite le même, même d'un tour au suivant. La Route sans fin roule trois minutes, puis la démo suivante part.
+  // Le hasard est le sien, semé à l'ouverture de la page : ni Math.random, ni celui des courses.
+  const ATTENTE_DEMO = 5, APRES_DRAPEAU = 9, ROUTE_DEMO = 'sans-fin', DUREE_DEMO_ROUTE = 180;
+  const sacDemo = [], hasardDemo = graine32((Date.now() ^ 0x2545F491) >>> 0);
+  let dernierTirage = null;
+  function prochaineDemo(courante) {
+    if (!sacDemo.length) {
+      for (let k = 0; k < CATALOGUE.length; k++) sacDemo.push(k);
+      sacDemo.push(ROUTE_DEMO);
+      for (let k = sacDemo.length - 1; k > 0; k--) {
+        const j = Math.floor(hasardDemo() * (k + 1)), x = sacDemo[k]; sacDemo[k] = sacDemo[j]; sacDemo[j] = x;
+      }
+      // le sac se vide par la fin : la première tirée n'est ni celle qui vient de passer, ni la dernière tirée (retour
+      // au titre entre les deux)
+      const n = sacDemo.length - 1, exclue = x => x === courante || x === dernierTirage;
+      if (exclue(sacDemo[n])) {
+        const j = sacDemo.findIndex(x => !exclue(x));
+        if (j >= 0) { const x = sacDemo[j]; sacDemo[j] = sacDemo[n]; sacDemo[n] = x; }
+      }
+    }
+    dernierTirage = sacDemo.pop();
+    return dernierTirage;
+  }
   function majAttente() {
     const z = $('titre-attente'), actif = ecran === 'titre' && pageTitre === 'accueil' && reglages.demo !== 'non' && !!rendu && !prepa.enCours && !erreurPhysique;
     if (z.hidden === actif) z.hidden = !actif;
     if (!actif) return;
     if (document.hidden || contexteRenduPerdu) { dernierGeste = performance.now(); return; }
     const reste = ATTENTE_DEMO - (performance.now() - dernierGeste) / 1000;
-    if (reste <= 0) { lancerDemo(reglages.circuit); return; }
+    if (reste <= 0) { lancerDemo(); return; }
     texte($('titre-attente-texte'), 'Démo dans ' + Math.max(1, Math.ceil(reste)) + ' s');
     style(z, '--part', clamp(1 - reste / ATTENTE_DEMO, 0, 1).toFixed(2));
   }
   // L'écran de démo est montré dès le début de la préparation : un geste, sous le voile, rend déjà le titre.
   const apresDemo = () => { H.message.className = 'message'; H['sous-message'].className = 'sous-message'; };
-  function lancerDemo(i) {
-    return preparerSeance('demo', clamp(i | 0, 0, CATALOGUE.length - 1), null, null, { ecran: 'demo', apres: apresDemo });
+  // choix : un numéro de circuit, ROUTE_DEMO, ou rien (tirage dans le sac). La Route sans fin part du circuit choisi
+  // au menu, comme quand on la lance soi-même ; borné comme un numéro tiré (une course en ligne pose cfg.i tel quel).
+  const circuitDeRoute = () => clamp(reglages.circuit | 0, 0, CATALOGUE.length - 1);
+  function lancerDemo(choix = prochaineDemo(null)) {
+    const route = choix === ROUTE_DEMO;
+    return preparerSeance('demo', route ? circuitDeRoute() : clamp(choix | 0, 0, CATALOGUE.length - 1), null, null, { ecran: 'demo', apres: apresDemo, sansFin: route });
   }
-  // La course de démo est finie : la suivante part sur le circuit d'après, derrière le voile de préparation. L'ancienne
-  // tourne encore pendant le fondu d'entrée (340 ms), comme avant.
+  // La démo est finie : la suivante, tirée dans le sac, part derrière le voile de préparation. L'ancienne tourne
+  // encore pendant le fondu d'entrée (340 ms), comme avant.
   function demoSuivante(S) {
     S.enchaine = true;
-    void preparerSeance('demo', (S.i + 1) % CATALOGUE.length, null, null, { ecran: 'demo', fondu: 340, verifier: () => ecran === 'demo', apres: apresDemo });
+    const choix = prochaineDemo(S.seance ? ROUTE_DEMO : S.i), route = choix === ROUTE_DEMO;
+    void preparerSeance('demo', route ? circuitDeRoute() : choix, null, null, { ecran: 'demo', fondu: 340, verifier: () => ecran === 'demo', apres: apresDemo, sansFin: route });
   }
   function sortirDemo() {
     if (ecran !== 'demo') return;
@@ -5588,7 +5731,7 @@
     $('p-saison-note').textContent = (reglages.saisonMode === 'manuel' ? '' : NOMS_SAISON[k.saison] + ' · ')
       + (profil.neige ? 'Paysage enneigé. Les précipitations manuelles tombent en flocons.' : k.saison === 'hiver' ? 'Hiver doux à Port-Sable, sans neige.' : 'La saison transforme le paysage.');
     $('p-moment-note').textContent = reglages.momentMode === 'reel' ? 'L’éclairage suit l’heure réelle, à vitesse normale.'
-      : reglages.momentMode === 'aleatoire' ? 'Moment tiré au sort : ' + NOMS_MOMENT[k.moment] + '.' : 'Cycle jour/nuit de six minutes.';
+      : reglages.momentMode === 'aleatoire' ? 'Moment tiré au sort : ' + NOMS_MOMENT[k.moment] + '.' : 'Cycle de six minutes : lever du soleil, jour, coucher, nuit.';
     const resume = (modePrepa === 'sans-fin' ? 'Route sans fin' : CATALOGUE[reglages.circuit].nom) + ' · ' + NOMS_SAISON[k.saison] + ' · ' + NOMS_MOMENT[k.moment]
       + (k.horlogeReelle ? ' (heure réelle)' : '') + ' · ' + nomMeteoCourse({ ...k, i: reglages.circuit });
     texte($('p-resume'), resume);
@@ -6863,6 +7006,8 @@
     const jeton = ++prepa.jeton, debut = performance.now();
     const conditions = enl || conditionsChoisies || conditionsDuDepart(), saison = B.saisons.normaliser(conditions.saison);
     const vitrine = type === 'vitrine', typeCode = enl && enl.locaux && enl.locaux.length === 2 ? 'duo' : type;
+    // chauffe du code : la démo de la Route sans fin passe par les chemins de la fenêtre glissante, chauffés à part
+    const typeChauffe = o.sansFin ? typeCode + '-sans-fin' : typeCode;
     const aBatir = !sceneEnPlace(i, saison), glaces = !vitrine && glacesPossibles({ type: typeCode });
     // peu de travail en vue : même scène, code déjà chaud pour ce type, rendu déjà chauffé sur cette scène, glaces
     // prêtes. Le compte exact (variantes de cette météo, taille d'image, piste mouillable) se fait une fois la séance
@@ -6870,9 +7015,10 @@
     const cle = aBatir && CATALOGUE[i].id === 'larche' && B.cache?.disponible() && clePanorama(i, voeuDecor(saison));
     const panorama = cle ? B.panoramaCache.ouvrir(cle) : null;
     const piste=CATALOGUE[i], version=document.querySelector('.version-jeu')?.textContent;
-    const relief=aBatir && type!=='sans-fin' && piste.id!=='larche' && piste.id!=='marseille' && version && B.cache?.disponible()
+    const relief=aBatir && type!=='sans-fin' && !o.sansFin && piste.id!=='larche' && piste.id!=='marseille' && version && B.cache?.disponible()
       ? B.cacheRelief.ouvrir('grille-v1:'+B.cache.cleDecor(piste.id,piste.graine,voeuDecor(saison).ancre+'/'+Number(decorEnrichi),saison,version)) : null;
-    let leger = !vitrine && !aBatir && (prepa.chaud.has(typeCode + ':sec') || prepa.chaud.has(typeCode + ':mouille')) && !!scene.chauffe && scene.chauffe.rendu.size > 0 && (!glaces || glacesPretes(retro.j1));
+    // la démo de la Route sans fin bâtit son propre monde dans lancer : jamais de préparation légère
+    let leger = !vitrine && !o.sansFin && !aBatir && (prepa.chaud.has(typeCode + ':sec') || prepa.chaud.has(typeCode + ':mouille')) && !!scene.chauffe && scene.chauffe.rendu.size > 0 && (!glaces || glacesPretes(retro.j1));
     const R = { type: typeCode, circuit: i, leger, etapes: [], date: Date.now() };
     Object.assign(prepa, { enCours: true, voile: !vitrine, attente: false, type: typeCode, i, saison, rapport: R, conditions: null, etape: null });
     let S = null, gel = null, glacesGel = null, restaure = true;
@@ -6950,10 +7096,10 @@
       await etape('seance', !leger);
       const choisies = vitrine && prepa.conditions ? prepa.conditions : conditionsChoisies || (enl ? null : conditions);
       prepa.interne = true;
-      try { S = lancer(type, i, enl, choisies); } finally { prepa.interne = false; }
+      try { S = lancer(type, i, enl, choisies, { sansFin: !!o.sansFin }); } finally { prepa.interne = false; }
       if (leger) {
         const a = aChauffer(S);
-        if (a.manque.length || a.manqueR.length || !prepa.chaud.has(cleCode(typeCode, S))) {
+        if (a.manque.length || a.manqueR.length || !prepa.chaud.has(cleCode(typeChauffe, S))) {
           // la séance demande une variante ou un chemin encore froid (pluie après une course sèche, autre taille) : le
           // fondu court ne cacherait pas leur compilation, le voile passe opaque et se peint avant
           leger = false; R.leger = false; R.promu = true;
@@ -6979,10 +7125,10 @@
       if (resolutionDifferee && rendu) appliquerPalier();
       if (!vitrine) R.rendu = await chaufferRendu(S, suite, leger);
       // 8. chauffe du code : vues de la séance, puis la course jetable
-      if (!vitrine && !prepa.chaud.has(cleCode(typeCode, S))) {
+      if (!vitrine && !prepa.chaud.has(cleCode(typeChauffe, S))) {
         await etape('code', true);
         R.code = await chaufferCode(S, suite, o);
-        prepa.chaud.add(cleCode(typeCode, S));
+        prepa.chaud.add(cleCode(typeChauffe, S));
       }
       // 9. remise à zéro de ce que la chauffe a touché
       await etape('zero', false);
@@ -7188,7 +7334,8 @@
         montrerResultats(S);
       }
       if (S.enLigneOrigine && ecran === 'resultats' && horlogeReelle - (S.majResultats || 0) > .5) { S.majResultats = horlogeReelle; montrerResultats(S, true); }
-      if (S.type === 'demo' && !S.enchaine && ecran === 'demo' && (S.course.termine || (S.finA !== null && S.course.horloge - S.finA > APRES_DRAPEAU))) demoSuivante(S);
+      if (S.type === 'demo' && !S.enchaine && ecran === 'demo' && (S.course.termine || (S.finA !== null && S.course.horloge - S.finA > APRES_DRAPEAU)
+        || (S.seance && S.course.horloge > DUREE_DEMO_ROUTE))) demoSuivante(S);
     }
     if (B.mesures.actif) B.mesures.section('hud', performance.now() - tHud);
     const tSon = B.mesures.actif ? performance.now() : 0;
@@ -7508,7 +7655,8 @@
   // Démo des outils (tools/controle-options.mjs, tools/banc-navigateur.mjs) : synchrone comme reference(), la séance
   // et sa scène sont en place au retour. Le jeu, lui, la prépare sous le voile (lancerDemo, ou preparer({ type: 'demo' })).
   function demoDirecte(i) {
-    lancer('demo', clamp(i | 0, 0, CATALOGUE.length - 1));
+    if (i === ROUTE_DEMO) lancer('demo', reglages.circuit, null, null, { sansFin: true });
+    else lancer('demo', clamp(i | 0, 0, CATALOGUE.length - 1));
     apresDemo();
     aller('demo');
   }
@@ -7599,7 +7747,7 @@
     appliquerPalier();
     $('chargement').classList.add('fini');
     aller('course');
-    while (S.course.phase !== 'course') pasSimulation(S, true);
+    while (S.course.phase !== 'course' && S.course.phase !== 'lance') pasSimulation(S, true);
     const pret = performance.now(), debutMesure = pret + chauffe * 1000;
     return new Promise(rendre => {
       const temps = [], effets = []; let t0 = 0, prec = 0;
@@ -7644,12 +7792,12 @@
     get scene() { return scene; }, get profil() { return profilDe(session); }, get ancre() { return etatProfils.decor; },
     get vitres() { return { j1: vitreVue ? vitreVue.stats : null, j2: vitreVue2 ? vitreVue2.stats : null }; },
     get son() { return son ? son.stats() : null; }, get palier() { return palier.n; }, get gpuModeste() { return gpuModeste; },
-    demo: i => demoDirecte(i === undefined ? reglages.circuit : i), // lance la démo sans attendre les cinq secondes, dans la tâche de l'appelant
+    demo: i => demoDirecte(i === undefined ? reglages.circuit : i), // lance la démo sans attendre les cinq secondes, dans la tâche de l'appelant ('sans-fin' : la Route sans fin)
     // Prépare et lance une séance comme le menu : { type: course|chrono|duo|demo|vitrine, circuit, conditions }.
     // Rend la promesse du compte rendu (étapes et durées, chauffe, créations tardives).
     preparer: (o = {}) => {
       const type = o.type || 'course', i = Number.isInteger(o.circuit) ? clamp(o.circuit, 0, CATALOGUE.length - 1) : reglages.circuit;
-      if (type === 'demo') return lancerDemo(i);
+      if (type === 'demo') return lancerDemo(o.sansFin ? ROUTE_DEMO : i);
       if (!['course', 'chrono', 'duo', 'vitrine', 'sans-fin'].includes(type)) return Promise.reject(new Error('type de séance inconnu : ' + type));
       return preparerSeance(type, i, null, o.conditions || null, { apres: type === 'chrono' ? () => sousMessage('Le chrono part à la ligne') : null });
     },

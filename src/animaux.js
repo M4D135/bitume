@@ -1394,6 +1394,8 @@
     if (Number.isFinite(etat.nuitFixe)) return etat.nuitFixe;
     const m = etat.moment;
     if (m === 'jour') return 0; if (m === 'nuit') return 1; if (m === 'crepuscule') return .5;
+    // cycle : la nuit même de l'ambiance (aube, jour, coucher, nuit), sinon l'ancienne courbe
+    if (B.ambiance && B.ambiance.nuitCycle) return B.ambiance.nuitCycle(t);
     const D = (B.ambiance && B.ambiance.DUREE_CYCLE) || 360, el = Math.cos((Math.max(0, t) % D) * TAU / D);
     const x = clamp((el + .25) / .8, 0, 1); return 1 - x * x * (3 - 2 * x);
   }

@@ -269,7 +269,7 @@
     const tete = co?.voitures[co.classement[0]];
     let phaseCourse = contexte?.phase || 'vert';
     if (co) {
-      if (co.phase === 'grille' || co.phase === 'feux') phaseCourse = 'depart';
+      if (co.phase === 'grille' || co.phase === 'feux' || co.phase === 'lance') phaseCourse = 'depart';
       else if (co.drapeau != null || co.phase === 'arrivee') phaseCourse = 'damier';
       else if (!co.c.ouvert && co.toursTotal > 1 && tete?.tours + 1 >= co.toursTotal) phaseCourse = 'dernier-tour';
     }

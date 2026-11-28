@@ -60,6 +60,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     return ramener(s - (c.depart || 0), c.longueur);
   }
   const AIDE_IA = 0.35;
+  // Départ lancé (David, 28/11 : « depart lancé pour course illimité c sympa ») : les voitures partent de leur place
+  // et roulent bridées à 100 km/h jusqu'à une ligne tracée devant la tête ; le vert tombe quand la tête la franchit.
+  // Trois feux comptent les trois dernières secondes, à l'allure du moment. Ni compte à rebours de la route, ni
+  // essence, ni chrono avant le vert. Les gaz se ferment sur les trois derniers km/h ; pas de turbo sous le limiteur.
+  const LANCE = Object.freeze({ vitesse: 100 / 3.6, ligne: 220, marge: 3 / 3.6, compte: 3 });
   const NEUTRE = Object.freeze({ gaz: 0, frein: 0, volant: 0, derive: false, haut: false, bas: false, boite: 'auto', aide: 0 });
   const CHAUSSEE_IA = {}, CHAUSSEE_ANTICIPEE = {}, CHAUSSEE_CHAUFFE = {};
 
@@ -68,6 +73,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     // « Route sans fin » (lot I) : compte à rebours par joueur, checkpoints qui rendent du
     // temps, stations-service. Le joueur éliminé ne bloque ni les autres ni la course.
     const sansFin = o.mode === 'sans-fin';
+    // le départ lancé n'est offert qu'à la Route sans fin, jouée sur une seule machine
+    const departLance = sansFin && o.departLance === true && !(o.humains && o.humains.enLigne);
     const sfReglage = sansFin ? Object.assign({ temps: 60, bonus: 35, conso: 20, reservoir: STANDS.reservoir }, o.sansFin || {}) : null;
     const sfCheckpoints = sansFin ? (o.checkpoints || []).map((cp, i) => ({ id: i, s: cp.s, nom: cp.nom || ('checkpoint ' + (i + 1)) })) : null;
     const L = c.longueur;
@@ -164,8 +171,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     return {
       c, graine, mode: chrono ? 'chrono' : sansFin ? 'sans-fin' : 'course', toursTotal, difficulte,
       sansFin: sansFin ? { checkpoints: sfCheckpoints, bonus: sfReglage.bonus, temps: sfReglage.temps, conso: sfReglage.conso } : null,
-      phase: chrono ? 'course' : 'grille', horloge: 0, temps: 0, dt: 1 / 120,
+      phase: chrono ? 'course' : departLance ? 'lance' : 'grille', horloge: 0, temps: 0, dt: 1 / 120,
       feux: { allumes: 0, vert: chrono }, delaiVert: 0.4 + rng() * 1.0,
+      // ligne : abscisse de la Route sans fin (repère du compteur), posée au premier pas devant la voiture de tête
+      lance: departLance ? { ligne: null, reste: LANCE.ligne, vitesse: LANCE.vitesse } : null,
       voitures, joueur: voitures[humains ? humains.locaux[0] : 0], classement: ordre.map(v => v.id), enLigne: !!humains && !!humains.enLigne, duo,
       fantome: { meilleur: null, temps: null }, chronoParti: false,
       enreg: { donnees: new Float32Array(4 * 2048), n: 0, prochain: 0 },
@@ -840,6 +849,28 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
   }
 
   function tousArrives(V) { for (let i = 0; i < V.length; i++) if (!(V[i].fini || V[i].abandon)) return false; return true; }
+  // Départ lancé : la tête (le plus loin atteint, voitures en jeu) mène à la ligne. Les feux s'allument à trois, deux
+  // puis une seconde de la ligne à l'allure du moment, sans jamais s'éteindre ; le vert remet le chrono à zéro.
+  function majLance(course, ev) {
+    const L = course.lance;
+    let tete = -Infinity, v = 0;
+    for (let i = 0; i < course.voitures.length; i++) {
+      const x = course.voitures[i], s = x.sansFin;
+      if (!s || x.distant || x.abandon) continue;
+      if (s.sMax > tete) { tete = s.sMax; v = x.etat.v; }
+    }
+    if (tete === -Infinity) return;
+    if (L.ligne === null) { L.ligne = tete + LANCE.ligne; ev.push({ type: 'lance', ligne: LANCE.ligne, vitesse: LANCE.vitesse }); }
+    L.reste = Math.max(0, L.ligne - tete);
+    const secondes = L.reste / Math.max(v, .5), allumes = L.reste > 0 ? clamp(LANCE.compte + 1 - Math.ceil(secondes - 1e-9), 0, LANCE.compte) : LANCE.compte;
+    while (course.feux.allumes < allumes) {
+      course.feux.allumes++;
+      ev.push({ type: 'feu', allumes: course.feux.allumes, lance: true, compte: LANCE.compte + 1 - course.feux.allumes });
+    }
+    if (L.reste > 0) return;
+    course.phase = 'course'; course.temps = 0; course.feux.vert = true; course.feux.allumes = 0;
+    ev.push({ type: 'vert', lance: true });
+  }
   // Route sans fin : compte à rebours par joueur, checkpoints validés par le plus loin atteint
   // (jamais par un retour en marche arrière ou un replacement), élimination à zéro sans bloquer les autres.
   function majSansFin(course, dt, ev) {
@@ -898,7 +929,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     const c = course.c, L = c.longueur, V = course.voitures;
     course.dt = dt; course.horloge += dt;
     // le pas du vert retient encore les voitures : elles partent au pas suivant, à temps = 0
-    const retenue = course.phase === 'grille' || course.phase === 'feux';
+    const retenue = course.phase === 'grille' || course.phase === 'feux', lance = course.phase === 'lance';
     if (course.phase === 'grille' && course.horloge >= 1.5) course.phase = 'feux';
     if (course.phase === 'feux') {
       const t = course.horloge - 1.5, allumes = Math.min(5, Math.floor(t / 0.8 + 1e-9));
@@ -936,7 +967,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       // les événements de la voiture vont droit dans ceux du pas ; une conduite de test qui rend son propre tableau
       // est recopiée comme avant
       const e = v.etat;
-      if (e.carburant != null && !retenue && !v.fini && !v.abandon && !e.recuperation && !e.reparation && service?.phase !== 'service') {
+      if (e.carburant != null && !retenue && !lance && !v.fini && !v.abandon && !e.recuperation && !e.reparation && service?.phase !== 'service') {
         const charge = clamp(e.gaz || 0, 0, 1);
         // essenceLibre : la voiture du joueur conduite par l'ordinateur (démo, banc, pilote d'essai) ne s'arrête pas aux
         // stations ; elle roule sans consommer.
@@ -966,6 +997,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
           cmd = Object.assign(reduite, cmd, { gaz: (+cmd.gaz || 0) * B.feuMoteur.puissance(e) });
         }
       }
+      // Départ lancé : le limiteur ferme les gaz sur les trois derniers km/h et coupe le turbo
+      if (lance && e.v > LANCE.vitesse - LANCE.marge) {
+        const bride = v._commandeLance || (v._commandeLance = {});
+        cmd = Object.assign(bride, cmd);
+        bride.gaz = Math.min(+bride.gaz || 0, clamp((LANCE.vitesse - e.v) / LANCE.marge, 0, 1));
+        if (e.turbo && e.turbo.reste > 0) B.conduite.couperTurbo(e);
+      }
       cmd = limiterVoiePhysX(course, v, cmd);
       const debut = ev.length, rendus = B.conduite.pas(v.etat, cmd, c, dt, retenue, ev);
       if (rendus === ev) for (let k = debut; k < ev.length; k++) ev[k].id = v.id;
@@ -977,7 +1015,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     for (let k = avant; k < ev.length; k++) if (ev[k].type === 'contact' && course.statsIa) course.statsIa.contacts++;
     if (!course.physique && B.obstacles) B.obstacles.pas(course, ev);
     if (!retenue) for (let i = 0; i < V.length; i++) stands(course, V[i], dt, ev);
-    if (!retenue) course.temps = t0 + dt;
+    if (!retenue && !lance) course.temps = t0 + dt;
 
     // Franchissements de ligne (interpolés dans le pas) et progression continue
     for (let i = 0; i < V.length; i++) {
@@ -1007,6 +1045,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       if (course.mode === 'chrono' && course.chronoParti && v.joueur && v.tourValide !== false) enregistrer(course, v, course.temps);
     }
     if (course.sansFin) majSansFin(course, dt, ev);
+    if (lance) majLance(course, ev);
     majClassement(course);
     if (tousArrives(V)) {
       if (course.finSansCourse === undefined) course.finSansCourse = course.horloge;
@@ -1105,5 +1144,5 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     };
   }
 
-  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, ASPIRATION };
+  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, ASPIRATION };
 })(globalThis.BITUME = globalThis.BITUME || {});

@@ -521,6 +521,12 @@ Au premier lancement d’une version, mesurer les performances sur le périphér
   conduite d'une traction d'après la fiche `docs/reprise/205-GTI-FICHE-2026-11-28.md` (valeurs ⚠ à confirmer) ;
   habitacle de 205 et position du pilote ; modèle amélioré et plusieurs couleurs ; foyers du feu moteur à l'avant
   (`v.foyersFeu`, src/feu-moteur.js).
+- 205 GTI en attente, 28/11 au soir : « je suis en cours d'amélioration du modele de la 205 GTI avec chatgpt, attend
+  et prend en compte toutes mes autres demande faites sur l'app claude ios ». Toute l'intégration de la 205 (lots G1
+  à G7 de `docs/reprise/205-GTI-LOTS-2026-11-28.md`) attend que David pose le modèle amélioré sur le dépôt et le
+  dise ; aucun agent ne touche à `modeles/peugeot-205-gti/`. Les autres demandes du 28/11 avancent : démo tirée au
+  hasard avec la Route sans fin, lever et coucher du soleil dans le cycle, allègement et photoréalisme (textures,
+  matières, éclairage), arbres plus réalistes, banc façon timedemo de Quake (proposition à valider).
 - Rendu (FERRO 0.3.40) : devant les captures ferro et AgX de 0.2.351 (`docs/reprise/rapports/ferro-0340/`), David a
   choisi « Essayer AgX ». 0.2.352 rendait avec AgX quand l'adresse portait `?rendu=agx`, ferro sinon. Après l'essai :
   « fais au mieux, moi je vois pas difference ». Depuis 0.2.353, AgX est le défaut (celui de FERRO) ; `?rendu=ferro`

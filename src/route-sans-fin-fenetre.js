@@ -74,6 +74,7 @@
     c.sauts = R.sautsFenetre(trace, c);
     c.graine = f.graine;
     c.theme = R.pointsSegment(f.k0, f.graine).profil.theme;
+    c.soleil = R.soleil(f.graine);   // un seul soleil pour toute la route
     // Découpage par tronçon de biome : permet au décor de teinter plage → plaine → montagnes
     // sur la fenêtre active. Les longueurs sont ramenées à c.longueur (corde ≤ arc).
     const tronconsThemes = [];

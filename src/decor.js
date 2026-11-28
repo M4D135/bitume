@@ -2102,7 +2102,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const baseTheme = THEMES[c.theme] || (B.destinations && B.destinations.THEMES && B.destinations.THEMES[c.theme]) || THEMES.foret;
     const qualite = normaliserQualite(options.qualite);
     const organique = options.organique === true && !!B.lieux;
-    const th = organique ? appliquerPalettePhoto(baseTheme, c.theme) : Object.assign({}, baseTheme);
+    const thBrut = organique ? appliquerPalettePhoto(baseTheme, c.theme) : Object.assign({}, baseTheme);
+    // Route sans fin : toutes les fenêtres gardent le soleil de la route (c.soleil, src/route-sans-fin.js), relief et
+    // carte d'ombre compris ; un thème gelé n'est jamais modifié
+    const th = Array.isArray(c.soleil) && thBrut.atmosphere
+      ? Object.assign({}, thBrut, { atmosphere: Object.assign({}, thBrut.atmosphere, { sunDirection: c.soleil.slice(0, 3) }) })
+      : thBrut;
     const g = (c.graine * 7919 + 13) >>> 0, r = alea(g);
     const pierresProcedurales = c.theme === 'montagne' && qualite === 'high'
       && options.matieres !== false && options.pierresProcedurales === true;

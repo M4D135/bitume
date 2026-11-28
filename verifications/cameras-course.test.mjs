@@ -94,6 +94,44 @@ test('les deux poursuites restent distinctes, l’ancien cadre et le format part
   const a=api.poursuite(S,pose,etat,0),b=api.poursuite(S.vueJ2,pose,etat,0,'poursuite-proche');
   assert(a.fov>loin.fov && b.fov>pres.fov);assert.equal(S.camCap,0);assert.equal(S.vueJ2.camCap,0);
 });
+test('poursuite vivante : ressort à l’accélération et au freinage, champ avec la vitesse, glisse, à-coups ; fixe à zéro',()=>{
+  const dist=(c,p=pose)=>Math.hypot(c.pos[0]-p.x,c.pos[2]-p.z);
+  const rouler=(api,S,e,secondes,dt=1/60,p=pose,vue)=>{let c;for(let k=0;k<Math.round(secondes/dt);k++)c=api.poursuite(S,p,e,dt,vue);return c;};
+  // secousses à zéro (mouvement réduit du système) : l'ancien cadre fixe, même en pleine accélération
+  {const {api,S}=jeu({secousses:0});const c=rouler(api,S,{...etat,v:70,along:14,alat:18,beta:.3,rapport:5},2);
+    assert.deepEqual(c.pos.map(x=>+x.toFixed(9)),[-7.4,2.45,0]);assert.equal(c.roll,0);assert.equal(S.camCap,0);}
+  const {api,S}=jeu({secousses:.5});
+  const base=dist(rouler(api,S,{...etat,v:40,rapport:4},2));
+  assert(Math.abs(base-7.4*1.033)<.05,'distance de croisière '+base);
+  const loin=dist(rouler(api,S,{...etat,v:40,along:14,rapport:4},1));
+  assert(loin>base+.6,'l’accélération n’éloigne pas la caméra : '+loin);
+  const pres=dist(rouler(api,S,{...etat,v:40,along:-24,rapport:4},1));
+  assert(pres<base-.6,'le freinage ne rapproche pas la caméra : '+pres);
+  // champ : s'ouvre avec la vitesse
+  const lent=rouler(api,S,{...etat,v:10,rapport:2},2).fov,vite=rouler(api,S,{...etat,v:85,rapport:6},2).fov;
+  assert(vite-lent>12,'champ '+lent+' → '+vite);assert(vite<=92);
+  // glisse : le cap tiré vers la trajectoire (caisse − angle de dérive)
+  rouler(api,S,{...etat,v:40,beta:.3,rapport:4},2);assert(S.camCap<-.12&&S.camCap>-.2,'cap en dérive '+S.camCap);
+  rouler(api,S,{...etat,v:40,rapport:4},3);assert(Math.abs(S.camCap)<.01);
+  // rapport passé : la voiture bondit, la caméra recule un instant puis revient
+  const avant=dist(rouler(api,S,{...etat,v:40,rapport:4},1));let pire=0;
+  for(let k=0;k<30;k++)pire=Math.max(pire,dist(api.poursuite(S,pose,{...etat,v:40,rapport:5},1/60)));
+  assert(pire>avant+.03,'aucun à-coup au passage de rapport');
+  assert(Math.abs(dist(rouler(api,S,{...etat,v:40,rapport:5},2))-avant)<.01,'la caméra ne revient pas');
+  // virage : déport vers l'extérieur et léger roulis, bornés
+  const v1=rouler(api,S,{...etat,v:40,alat:24,rapport:4},1);assert(v1.pos[2]<-.4&&Math.abs(v1.roll)<.06);
+  // la seconde vue garde ses propres ressorts
+  rouler(api,S.vueJ2,{...etat,v:10,rapport:2},1);
+  assert(Object.prototype.hasOwnProperty.call(S.vueJ2,'dynPoursuite')&&S.vueJ2.dynPoursuite!==S.dynPoursuite);
+  const d2=S.vueJ2.dynPoursuite.d;rouler(api,S,{...etat,v:80,along:14,rapport:6},1);assert.equal(S.vueJ2.dynPoursuite.d,d2);
+  // stabilité : commandes au hasard, cadences irrégulières, jamais de valeur folle
+  let g=12345;const h=()=>(g=(g*1103515245+12345)>>>0)/4294967296;
+  for(let k=0;k<4000;k++){const e={...etat,v:h()*95,along:(h()*2-1)*30,alat:(h()*2-1)*35,beta:(h()*2-1)*.6,rapport:1+Math.floor(h()*6),
+      surface:h()<.1?'vibreur':'route',turbo:{reste:h()<.02?1:0}},p={...pose,y:(h()*2-1)*.3,roulis:(h()*2-1)*.2};
+    const c=api.poursuite(S,p,e,1/(30+h()*114),k%2?'poursuite':'poursuite-proche');
+    assert(c.pos.concat(c.yaw,c.pitch,c.roll,c.fov).every(Number.isFinite));assert(dist(c,p)>2.5&&dist(c,p)<11,'distance '+dist(c,p));
+    assert(c.fov>=40&&c.fov<=92&&Math.abs(c.roll)<.12&&Math.abs(c.pitch)<.6);}
+});
 test('glaces réelles seulement dans le cockpit et la T-cam avant ; plans démo préservés',()=>{
   const {api,S}=jeu();for(const vue of vues)assert.equal(api.retro(S,vue),vue==='cockpit'||vue==='arceau');
   S.regardArriere=true;for(const vue of vues)assert(!api.retro(S,vue));

@@ -141,4 +141,33 @@ verifier('un parcours ouvert déclenche le sprint avant son unique arrivée', ()
   co.voitures[co.classement[0]].progression=c.longueur-200;
   R.tenir(r,co); assert(r.sprint,'le sprint attend encore un deuxième tour inexistant');
 });
+// Démo de la Route sans fin (28/11) : une voiture, aucune arrivée ; le réalisateur ne lit que la course.
+verifier('route sans fin : grille, puis des plans de route qui alternent pendant dix minutes, sans sprint ni drapeau', () => {
+  const v = { id: 0, etat: { v: 0, d: 1.2, s: 0 }, fini: false, progression: 0 };
+  const co = { horloge: 0, phase: 'grille', joueur: v, voitures: [v], classement: [0], sansFin: {}, drapeau: null, c: { ouvert: true, longueur: 900 } };
+  const r = R.creer(5), plans = [];
+  const noter = p => { if (plans[plans.length - 1] !== p) plans.push(p); };
+  for (; co.horloge < 4; co.horloge += .05) noter(R.tenir(r, co));
+  co.phase = 'course';
+  const vert = co.horloge;
+  for (; co.horloge < 604; co.horloge += .05) {
+    v.etat.v = co.horloge > 300 && co.horloge < 312 ? 4 : 52;     // une sortie de route : douze secondes au ralenti
+    v.progression = v.etat.s = 52 * co.horloge;                    // bien au-delà de la longueur de la fenêtre
+    noter(R.tenir(r, co));
+  }
+  assert.deepEqual([plans[0].vue, plans[0].motif], ['aileron', 'grille']);
+  assert.ok(Math.abs(plans[1].debut - vert - 2.5) < .06, 'la grille tient 2,5 s après le vert : ' + (plans[1].debut - vert).toFixed(2));
+  const route = plans.slice(1);
+  assert.ok(route.length > 80, route.length + ' plans');
+  for (let k = 0; k < route.length; k++) {
+    assert.equal(route[k].motif, 'route');
+    assert.ok(R.VUES_ROUTE.includes(route[k].vue), route[k].vue);
+    if (k) assert.notEqual(route[k].vue, route[k - 1].vue, 'deux fois ' + route[k].vue);
+    const fin = k + 1 < route.length ? route[k + 1].debut : co.horloge;
+    assert.ok(fin - route[k].debut < 8.5, 'plan de ' + (fin - route[k].debut).toFixed(1) + ' s');
+    if (route[k].debut > 301.6 && route[k].debut < 312) assert.ok(!R.PORTEES.has(route[k].vue), 'voiture lente filmée de près');
+  }
+  for (const vue of R.VUES_ROUTE) assert.ok(route.some(p => p.vue === vue), vue + ' jamais choisie');
+  assert.equal(r.sprint, false);
+});
 console.log(`${compte} vérifications réussies`);

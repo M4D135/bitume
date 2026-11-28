@@ -23,6 +23,7 @@ const catalogue = vm.runInNewContext(jeu.match(/const CATALOGUE = (\[[\s\S]*?\n 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fabrique = new Function('B', 'scene', 'clamp', `
   const PORTEE_VUE = 6000, champAdapte = v => v, angle = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const reglages = { secousses: .5 };   // réglage par défaut du jeu : la poursuite vivante joue à plein
   const ramener = (s, l) => (s % l + l) % l;
   ${['cameraPoursuite','cameraHelico','cameraTele','cameraDemo','cameraSol'].map(extraire).join('\n')}
   return { cameraPoursuite, cameraHelico, cameraTele, cameraDemo, cameraSol };

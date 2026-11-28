@@ -135,9 +135,11 @@ verifier('chauffe : le voile court seulement quand rien ne manque, la vitrine ne
   const corps = section('  async function preparerSeance(', '  function lancerVitrine(');
   // le choix du voile court est revu sur la séance lancée : variante ou chemin froid → voile opaque avant la chauffe
   const apres = corps.slice(corps.indexOf('S = lancer('), corps.indexOf("await etape('creations'"));
-  assert.ok(apres.includes('if (leger) {') && apres.includes('aChauffer(S)') && apres.includes('!prepa.chaud.has(cleCode(typeCode, S))'), 'manque recompté après lancer');
+  // la démo de la Route sans fin chauffe sous sa propre clé : ses chemins de fenêtre glissante ne sont pas ceux d'une course
+  assert.ok(corps.includes("const typeChauffe = o.sansFin ? typeCode + '-sans-fin' : typeCode;"), 'clé de chauffe de la démo sans fin');
+  assert.ok(apres.includes('if (leger) {') && apres.includes('aChauffer(S)') && apres.includes('!prepa.chaud.has(cleCode(typeChauffe, S))'), 'manque recompté après lancer');
   assert.ok(apres.indexOf('leger = false') < apres.indexOf('montrerVoile(true, false)') && /await suite\(\); await suite\(\);/.test(apres), 'voile opaque et peint deux fois');
-  assert.ok(/if \(!vitrine && !prepa\.chaud\.has\(cleCode\(typeCode, S\)\)\)/.test(corps) && corps.includes('prepa.chaud.add(cleCode(typeCode, S))'));
+  assert.ok(/if \(!vitrine && !prepa\.chaud\.has\(cleCode\(typeChauffe, S\)\)\)/.test(corps) && corps.includes('prepa.chaud.add(cleCode(typeChauffe, S))'));
   assert.ok(section('  async function chaufferCode(', '  // ---------------------------------------------------------------- voile').includes("'simulation:' + S.course.mode + ':' + pisteDe(S)"),
     'course jetable par mode et par piste');
   // la chauffe et le choix du voile comptent le même manque
