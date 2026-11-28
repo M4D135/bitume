@@ -41,8 +41,10 @@ def build_interior(parent, materials):
     rubber = material('cabin_moulded_rubber', (.009, .011, .013), .84)
     cloth = material('cabin_ramier_dark', (.041, .047, .054), .96)
     cloth_light = material('cabin_ramier_grey', (.121, .130, .135), .97)
-    thread_dark = material('cabin_ramier_dark_thread', (.058, .065, .073), .98)
-    thread_light = material('cabin_ramier_grey_thread', (.151, .160, .164), .98)
+    thread_dark = material('cabin_ramier_dark_thread', (.065, .073, .083), .98)
+    thread_light = material('cabin_ramier_grey_thread', (.170, .180, .184), .98)
+    weft_dark = material('cabin_ramier_dark_weft', (.023, .028, .033), .98)
+    weft_light = material('cabin_ramier_grey_weft', (.069, .076, .082), .98)
     carpet = material('cabin_red_carpet', (.170, .008, .014), 1)
     headliner = material('cabin_headliner', (.103, .108, .111), 1)
     red = material('cabin_red_stitching', (.48, .012, .020), .82)
@@ -184,87 +186,64 @@ def build_interior(parent, materials):
 
     def quilt_surface(name, mapper, u_min, u_max, v_min, v_max, mat, thread):
         nu,nv=8,24
-        verts=[mapper(u_min+(u_max-u_min)*i/nu,v_min+(v_max-v_min)*j/nv,0)
-               for j in range(nv+1) for i in range(nu+1)]
-        faces=[]
-        for j in range(nv):
-            for i in range(nu):
-                a=j*(nu+1)+i; b=a+1; d=a+nu+1; c=d+1
-                faces.extend([(a,b,c),(a,c,d)])
-        # Seat tops face up, backrest inserts face forward into the cabin.
-        a,b,c=[Vector(verts[i]) for i in faces[0][:3]]
+        support=[Vector(mapper(u_min+(u_max-u_min)*i/nu,
+                               v_min+(v_max-v_min)*j/nv,0))
+                 for j in range(nv+1) for i in range(nu+1)]
+        faces=[(j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i)
+               for j in range(nv) for i in range(nu)]
+        a,b,c=[support[i] for i in faces[0][:3]]
         normal=(b-a).cross(c-a)
         outward=Vector((0,0,1)) if abs(normal.z)>abs(normal.x) else Vector((1,0,0))
         reverse=normal.dot(outward)<0
-        if reverse: faces=[tuple(reversed(f)) for f in faces]
-        mesh(name,verts,faces,mat,smooth=True)
-        # A sparse representation of interlaced yarn, with broken directions and
-        # low contrast. Continuous raised strips looked like corduroy and their
-        # long chords crossed the curved cushion, leaving broad blank bands.
-        # Clip every small yarn patch against the actual support triangles so
-        # its vertices remain on that surface + 90 micrometres. This prevents
-        # intersections without a costly full-resolution fibre simulation.
-        support=verts; yarn_verts=[]; yarn_faces=[]
+        if reverse:faces=[tuple(reversed(f)) for f in faces]
+        mesh(name,[tuple(p) for p in support],faces,mat,smooth=True)
+        # The cushion/back maps are separable, so each support cell is planar.
+        # Sample that actual cell, not an independent analytic curve: the old
+        # 12-segment strips crossed its 24-segment surface and left empty bands.
+        # Continuous warp and weft remain visible at normal viewing distances;
+        # tiny isolated fibre flecks were erased by antialiasing/denoising.
         du=(u_max-u_min)/nu; dv=(v_max-v_min)/nv
-        def cross2(a,b):return a[0]*b[1]-a[1]*b[0]
-        def clip(poly,a,b):
-            result=[]; edge=(b[0]-a[0],b[1]-a[1])
-            for p,q in zip(poly,poly[1:]+poly[:1]):
-                dp=cross2(edge,(p[0]-a[0],p[1]-a[1]))
-                dq=cross2(edge,(q[0]-a[0],q[1]-a[1]))
-                if dp>=-1e-14:result.append(p)
-                if (dp<0)!=(dq<0):
-                    t=dp/(dp-dq)
-                    result.append((p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])))
-            return result
-        def patch(poly):
-            i0=max(0,int((min(p[0] for p in poly)-u_min)/du))
-            i1=min(nu-1,int((max(p[0] for p in poly)-u_min)/du))
-            j0=max(0,int((min(p[1] for p in poly)-v_min)/dv))
-            j1=min(nv-1,int((max(p[1] for p in poly)-v_min)/dv))
-            for j in range(j0,j1+1):
-                for i in range(i0,i1+1):
-                    a=j*(nu+1)+i; b=a+1; d=a+nu+1; c=d+1
-                    corners=[(u_min+i*du,v_min+j*dv),(u_min+(i+1)*du,v_min+j*dv),
-                             (u_min+(i+1)*du,v_min+(j+1)*dv),(u_min+i*du,v_min+(j+1)*dv)]
-                    for ids,uvs in [((a,b,c),(corners[0],corners[1],corners[2])),
-                                    ((a,c,d),(corners[0],corners[2],corners[3]))]:
-                        clipped=poly
-                        for e in range(3):
-                            clipped=clip(clipped,uvs[e],uvs[(e+1)%3])
-                            if len(clipped)<3:break
-                        if len(clipped)<3:continue
-                        p0,p1,p2=[Vector(support[k]) for k in ids]
-                        n=(p1-p0).cross(p2-p0).normalized()
-                        if n.dot(outward)<0:n=-n
-                        a2,b2,c2=uvs; ab=(b2[0]-a2[0],b2[1]-a2[1]); ac=(c2[0]-a2[0],c2[1]-a2[1])
-                        det=cross2(ab,ac); start=len(yarn_verts)
-                        for u,v in clipped:
-                            ap=(u-a2[0],v-a2[1]); wb=cross2(ap,ac)/det; wc=cross2(ab,ap)/det
-                            yarn_verts.append(tuple(p0*(1-wb-wc)+p1*wb+p2*wc+n*.00009))
-                        for k in range(1,len(clipped)-1):
-                            tri=(start,start+k,start+k+1)
-                            if reverse:tri=tuple(reversed(tri))
-                            aa,bb,cc=[Vector(yarn_verts[x]) for x in tri]
-                            if (bb-aa).cross(cc-aa).length>2e-11:yarn_faces.append(tri)
-        nx=max(1,round((u_max-u_min)/.0058)); ny=max(1,round((v_max-v_min)/.012))
+        def surface(u,v,h):
+            fu=(u-u_min)/du; fv=(v-v_min)/dv
+            i=min(nu-1,max(0,int(fu))); j=min(nv-1,max(0,int(fv)))
+            x,y=fu-i,fv-j; a=j*(nu+1)+i; b=a+1; d=a+nu+1; c=d+1
+            p=(support[a]*(1-x)*(1-y)+support[b]*x*(1-y)
+               +support[c]*x*y+support[d]*(1-x)*y)
+            n=(support[b]-support[a]).cross(support[d]-support[a]).normalized()
+            if n.dot(outward)<0:n=-n
+            return tuple(p+n*h)
+        def clearance(value,origin,step,halfwidth):
+            # Keep the whole ribbon inside one transverse cell. Longitudinal
+            # segments end at every cell edge, including the seat creases.
+            i=int((value-origin)/step)
+            lo=origin+i*step+halfwidth*1.1; hi=origin+(i+1)*step-halfwidth*1.1
+            return min(hi,max(lo,value))
         seed=sum((i+1)*ord(c) for i,c in enumerate(name))
-        def jitter(i,j,salt):
-            value=math.sin((i+1)*127.1+(j+1)*311.7+seed*.037+salt*74.7)*43758.5453
+        def jitter(i,salt):
+            value=math.sin((i+1)*127.1+seed*.037+salt*74.7)*43758.5453
             return value-math.floor(value)-.5
-        for j in range(ny):
-            for i in range(nx):
-                u=u_min+(i+.5+.22*jitter(i,j,1))*(u_max-u_min)/nx
-                v=v_min+(j+.5+.30*jitter(i,j,2))*(v_max-v_min)/ny
-                warp=(i+j)%2==0
-                angle=(PI/2 if warp else .20)+.20*jitter(i,j,3)
-                length=(.0056 if warp else .0040)*(1+.18*jitter(i,j,4))
-                width=.00065*(1+.18*jitter(i,j,5))
-                along=(math.cos(angle)*length/2,math.sin(angle)*length/2)
-                across=(-math.sin(angle)*width/2,math.cos(angle)*width/2)
-                patch([(u+s*along[0]+t*across[0],v+s*along[1]+t*across[1])
-                       for s,t in [(-1,-1),(1,-1),(1,1),(-1,1)]])
-        mesh(name+'_woven_yarn',yarn_verts,yarn_faces,thread,smooth=True)
+        for warp,pitch,width,relief in [(True,.0048,.00080,.00010),
+                                         (False,.0060,.00060,.000075)]:
+            verts=[]; yarn_faces=[]
+            span=(u_max-u_min) if warp else (v_max-v_min)
+            count=max(1,round(span/pitch)); steps=nv if warp else nu
+            for k in range(count):
+                half=width*(1+.12*jitter(k,1))/2
+                centre=(u_min if warp else v_min)+span*(k+.5+.14*jitter(k,2))/count
+                centre=clearance(centre,u_min if warp else v_min,du if warp else dv,half)
+                start=len(verts)
+                for j in range(steps+1):
+                    along=(v_min+(v_max-v_min)*j/steps) if warp else (u_min+(u_max-u_min)*j/steps)
+                    for sign in (-1,1):
+                        u,v=(centre+sign*half,along) if warp else (along,centre+sign*half)
+                        verts.append(surface(u,v,relief))
+                for j in range(steps):
+                    a=start+2*j
+                    face=(a,a+1,a+3,a+2) if warp else (a,a+2,a+3,a+1)
+                    if reverse:face=tuple(reversed(face))
+                    yarn_faces.append(face)
+            yarn_material=thread if warp else (weft_dark if mat==cloth else weft_light)
+            mesh(name+('_warp_yarn' if warp else '_weft_yarn'),verts,yarn_faces,yarn_material,smooth=True)
 
     # Ramier 1989: two grey fields divided by a red longitudinal line, leather wings.
     for y,side in [(.34,'driver'),(-.34,'passenger')]:

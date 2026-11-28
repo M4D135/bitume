@@ -28,7 +28,7 @@ INSTRUMENTS = {
 
 
 def descendants(root):
-    return [child for parent in [root] for child in _descendants(parent)]
+    return list(_descendants(root))
 
 
 def _descendants(root):

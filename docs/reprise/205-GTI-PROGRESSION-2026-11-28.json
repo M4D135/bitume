@@ -1,8 +1,8 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-29T00:30:34+01:00",
+  "updated_at": "2026-11-29T00:47:02+01:00",
   "task": "Terminer la fidélité du modèle autonome et les éléments de préparation pour son intégration, après demande « go terminer ».",
-  "status": "r6_source_checkpoint_not_delivery",
+  "status": "r6_final_source_checkpoint_not_binary_delivery",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
   "last_model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
   "published_asset_revision": 5,
@@ -40,20 +40,16 @@
       "lot": "P4 publication",
       "result": "Modèle r5 et 21 PNG publiés sur main ; arbre complet distant identique au candidat, commit récupéré et contrôlé.",
       "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b"
+    },
+    {
+      "lot": "P3 réception sources",
+      "result": "Flancs/jupes reçus après correction des normales et quasi-doublons ; sellerie V4 reçue après mesure de visibilité des fibres et réglage PBR, sans densification. Outils aiguilles/LOD/collision reçus sur prototype, à recalculer sur export commun."
     }
   ],
   "in_progress": [
     {
-      "lot": "P3 extérieur",
-      "task": "Diagnostic et corrections de galbes/raccords/normales confirmés par références."
-    },
-    {
-      "lot": "P3 intérieur",
-      "task": "Tissage attaché aux surfaces et PBR cuir/plastique."
-    },
-    {
-      "lot": "Préparation intégration",
-      "task": "Aiguilles indépendantes, deux LOD et proxy de collision séparé."
+      "lot": "P4 r6",
+      "task": "Génération commune à partir des seize scripts figés, puis dérivés, validation et captures finales."
     }
   ],
   "ownership": {
@@ -121,7 +117,7 @@
     "CI générale : checkout corrigé et démarrage WebGPU valide ; des suites Node échouent encore après le checkout.",
     "Modèle autonome : raccord à la conduite, aux shaders et à la physique du jeu hors de cette livraison."
   ],
-  "next_action": "Recevoir les derniers rendus de sources, figer ensemble puis générer les exports définitifs et les seize captures ; qualification intégration et comparaison de tous les coins GLB/FERRO.",
+  "next_action": "Terminer génération commune, lancer rendu16vues, package dérivé et qualification indépendante en parallèle ; publier après réception et contrôles.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -177,24 +173,36 @@
       "event": "CI débloquée au checkout et lancement WebGPU réussi. Normales de flanc préservées dans le GLB corrigé ; contrôleur à six aiguilles exporté. Comparateur FERRO renforcé et témoins négatifs reçus. Candidats encore en réception visuelle."
     },
     {
-      "at": "2026-11-29T00:30:34+01:00",
-      "event": "Snapshot de sauvegarde des sources r6. Branche de travail uniquement : les exports présents sont encore ceux de r5. Flancs reçus, normales des jupes à corriger après rejet visuel, sellerie encore en vérification à 1600px et contrôleur en qualification. Ne pas livrer ce mélange."
+      "at": "2026-11-29T00:30:52+01:00",
+      "event": "Sources candidates r6 sauvegardées sur une branche de checkpoint ; main conserve les exports r5 cohérents. Deux reprises visuelles en cours : normales des jupes et lisibilité du tissage après filtre.",
+      "commit": "8f25d74ef5180f5c5231ba3328a87f4348856d8c",
+      "branch": "checkpoint/205-gti-r6-20261129-0032"
+    },
+    {
+      "at": "2026-11-29T00:45:55+01:00",
+      "event": "Seize scripts figés ensemble. Extérieur reçu, sellerie V4 reçue ; générateur commun lancé. Aucun prototype intermédiaire ne sera livré.",
+      "interior_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40"
+    },
+    {
+      "at": "2026-11-29T00:47:02+01:00",
+      "event": "Sources r6 finales reçues et figées. Génération commune terminée :432198 triangles. Capture16vues, package LOD/collision/instruments et qualification en cours. Cette branche sauvegarde les sources ; ses binaires sont toujours les anciens r5, ne pas les mélanger."
     }
   ],
   "last_checkpoint_commit": "4935bc6e64c3f8af3f2ca9505c6c28006403e3dc",
   "source_checkpoint_branch": "checkpoint/205-gti-r6-20261129-0032",
-  "source_checkpoint_status": "candidate_sources_exports_still_revision_5",
-  "source_checkpoint_commit": "01358dd83d35c1ca574ee19575fb96c384ab3063",
-  "final_candidate": null,
+  "source_checkpoint_status": "final_sources_frozen_exports_on_this_branch_still_r5",
+  "source_checkpoint_commit": "8f25d74ef5180f5c5231ba3328a87f4348856d8c",
+  "final_candidate": "/workspace/scratch/5139a50b5123/205-r6-final",
   "execution": {
-    "phase": "candidates_and_export_qualification",
-    "worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6",
-    "candidates": {
-      "exterior": "/workspace/scratch/5139a50b5123/qa-r6-exterieur",
-      "interior": "/workspace/scratch/5139a50b5123/qa-r6-interieur",
-      "integration": "/workspace/scratch/5139a50b5123/qa-r6-integration"
-    },
-    "final_source_freeze": false
+    "phase": "final_common_generation",
+    "source_snapshot": "/workspace/scratch/5139a50b5123/205-r6-final-sources",
+    "source_manifest": "/workspace/scratch/5139a50b5123/205-r6-final-qa/sources-final.json",
+    "final_source_freeze": true,
+    "generation_session": 36588,
+    "generation_log": "/workspace/scratch/5139a50b5123/205-r6-final-qa/generation.log",
+    "render_status": "awaiting_common_export",
+    "integration_status": "awaiting_common_export",
+    "validation_status": "awaiting_common_export"
   },
   "publication_base_commit": "568f8c427425ca3e27baa2edfe330eb2464a7a66",
   "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6",

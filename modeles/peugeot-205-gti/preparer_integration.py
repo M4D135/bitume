@@ -101,6 +101,12 @@ def restore_materials_and_variants(path, principal):
 
 def mesh_weight(obj, level):
     names = ' '.join(m.name for m in obj.data.materials)
+    # The trim and its fine red inlay form a close layered assembly. Reducing
+    # either independently can move the black surface over the red signature.
+    # Keep these manufactured strips and small readable lettering intact.
+    if any(name in names for name in ('Anthracite_mouldings','Moulding_ridges',
+                                      'GTI_red_inlay','Plate_characters','Badge_silver')):
+        return None
     if obj.parent and obj.parent.get('animation_kind') == 'instrument_needle':
         return None
     if triangles(obj) < 96:
@@ -284,6 +290,7 @@ def main():
     make_demo_glb(principal,demo)
     if sha256(principal)!=before: raise ValueError('Principal was modified')
     result={'format':'bitume-205-integration-package-1','asset_revision':6,
+        'blender_version':bpy.app.version_string,
         'source_glb':'peugeot-205-gti.glb','source_glb_sha256':before,
         'runtime_integration':False,'instruments':instruments,
         'instrument_calibration':'Visual mapping of the printed reconstruction; not manufacturer sensor calibration.',
@@ -293,7 +300,7 @@ def main():
                 'bytes':demo.stat().st_size,'seconds':6,'animation':'gti_instruments_sweep',
                 'key_times_seconds':[0,1,2,3,4,5,6],
                 'poses':['rest','0%','50%','100%','50%','0%','rest']},
-        'source_files_sha256':{name:sha256(HERE/name) for name in ['preparer_integration.py','integration.py','valide_integration.py']},
+        'source_files_sha256':{name:sha256(HERE/name) for name in ['preparer_integration.py','integration.py','generer.py','couleurs.py','valide_glb.py','valide_integration.py']},
         'reproduce':'blender -b --factory-startup -t 3 --python preparer_integration.py -- --asset-dir OUTPUT',
         'pose_command':'python3 integration.py OUTPUT/peugeot-205-gti.glb --fraction 0.5 --output /tmp/205-half.glb'}
     (out/'integration.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')

@@ -178,7 +178,14 @@ def _skin(api, name, cells, mapper, mat, body, sign=1):
                 u,z=_ray_polygon(center,angle,rectangle)
                 if min(abs(u-u0),abs(u-u1))<1e-8:
                     shared_z.add(round(z,10))
-        shared_z=sorted(shared_z)
+        # Symmetric holes can produce almost identical ray intersections.
+        # Keep one station per sub-micrometre interval, otherwise zero-area
+        # strips spoil Blender's custom-normal basis before final cleanup.
+        stations=[]
+        for z in sorted(shared_z):
+            if not stations or z-stations[-1]>1e-7:
+                stations.append(z)
+        shared_z=stations
     verts,faces,normals = [],[],[]
     def point(uv):
         verts.append(mapper(*uv))
@@ -210,7 +217,12 @@ def _skin(api, name, cells, mapper, mat, body, sign=1):
                 else:
                     for j in range(6):
                         outer.append((p[0]+(q[0]-p[0])*j/6,p[1]+(q[1]-p[1])*j/6))
-            angles=sorted(set(round(math.atan2(p[1]-center[1],p[0]-center[0]),10) for p in hole+outer))
+            angles=[]
+            for angle in sorted(math.atan2(p[1]-center[1],p[0]-center[0]) for p in hole+outer):
+                if not angles or angle-angles[-1]>1e-6:
+                    angles.append(angle)
+            if angles[0]+math.tau-angles[-1]<1e-6:
+                angles.pop()
             inner=[_ray_polygon(center,a,hole) for a in angles]
             boundary=[_ray_polygon(center,a,outer) for a in angles]
             if shared_z:
