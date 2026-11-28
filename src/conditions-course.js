@@ -9,7 +9,10 @@
 (function (B) {
   'use strict';
   const MODES = Object.freeze(['manuel', 'aleatoire', 'reel']);
-  const FORCES_PLUIE = Object.freeze({ fine: .2, moderee: .45, forte: .75, tres_forte: 1 });
+  const FORCES_PLUIE = Object.freeze({ fine: .2, moderee: .45, forte: .75, tres_forte: 1, deluge: 1 });
+  // Déluge (David, 28/11 : « au moins 3 niveaux de pluie dont un vraiment enervé ») : la pluie au plus fort, et la
+  // furie en plus : rafales qui couchent la pluie, rideaux d'eau, ciel d'orage, éclairs et tonnerre.
+  const FURIES_PLUIE = Object.freeze({ fine: 0, moderee: 0, forte: 0, tres_forte: 0, deluge: 1 });
   const SAISONS = ['printemps', 'ete', 'automne', 'hiver'], MOMENTS = ['jour', 'crepuscule', 'nuit', 'cycle'];
   const METEOS = ['soleil', 'pluie', 'variable'], JOUR = 86400000, CACHE = 12 * 60000, DELAI_MIN = 30000;
   const GEO = 'https://get.geojs.io/v1/ip/geo.json', METEO = 'https://api.open-meteo.com/v1/forecast';
@@ -227,5 +230,5 @@
     resultat.meta.message = messages.join(' ') || (resultat.meta.lieu ? 'Conditions locales : ' + resultat.meta.lieu + '.' : 'Conditions réelles disponibles.');
     return resultat;
   }
-  B.conditionsCourse = { MODES, FORCES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO };
+  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO };
 })(globalThis.BITUME = globalThis.BITUME || {});

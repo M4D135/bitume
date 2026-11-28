@@ -1226,12 +1226,14 @@
     if (deux && !pluieVue2) pluieVue2 = creationTardive('pluie', B.meteo.creerPluie($('meteo2'), { gpu: () => rendu?.gpu }));
     if (!deux && !pluieVue) pluieVue = creationTardive('pluie', B.meteo.creerPluie($('meteo'), { gpu: () => rendu?.gpu }));
     const abri = sousLaVoute(S.course.c, cam.pos) || B.meteo.abriCouverts(S.course.c, cam.pos, S.course.physique), neige = precipitationsNeige(S);
+    if (!deux) S.abriSon = abri; // la pluie s'entend étouffée sous un toit ou dans un tunnel
     let pluieSurLentille = false;
     if (B.vitre) {
       if (deux && !vitreVue2) vitreVue2 = creationTardive('vitre', B.vitre.creer($('vitre2'), { graine: 2, gpu: () => rendu?.gpu }));
       if (!deux && !vitreVue) vitreVue = creationTardive('vitre', B.vitre.creer($('vitre'), { gpu: () => rendu?.gpu }));
       const contexte = S.vitreContexte || (S.vitreContexte = creationTardive('contexteVitre', {}));
       contexte.pluie = neige > 0 ? 0 : S.meteo.pluie || 0; contexte.neige = neige;
+      contexte.furie = neige > 0 ? 0 : S.meteo.furie || 0; // le déluge noie la visière
       contexte.ventX = S.meteo.ventX || 0; contexte.ventY = S.meteo.ventY || 0; contexte.ventZ = S.meteo.ventZ || 0;
       const voiture = suivie || S.course.voitures[S.suivie || 0] || S.course.joueur;
       contexte.vitesse = voiture.etat.v || 0; contexte.qualite = profil.palier;
@@ -1275,7 +1277,10 @@
     const fluxForward = projVx * forward[0] + projVy * forward[1] + projVz * forward[2];
     return { fluxRight, fluxUp, fluxForward };
   }
-  const vent = S.meteo && S.meteo.ventX !== undefined ? [S.meteo.ventX, S.meteo.ventY || 0, S.meteo.ventZ || 0] : null;
+  // Ce flux lit le vent comme un déplacement d'écran : il garde le plafond des vents d'avant le déluge (3,35 m/s),
+  // sinon une rafale de 13 m/s, ou un vent réel fort, chasserait toute l'eau de la visière en un dixième de seconde.
+  const ventPlan = Math.hypot(S.meteo?.ventX || 0, S.meteo?.ventZ || 0), bride = ventPlan > 3.35 ? 3.35 / ventPlan : 1;
+  const vent = S.meteo && S.meteo.ventX !== undefined ? [S.meteo.ventX * bride, (S.meteo.ventY || 0) * bride, (S.meteo.ventZ || 0) * bride] : null;
   const flux = vecteurVentCaméra(vent, contexte.vitessePhysX, cam);
   contexte.fluxVentRight = flux.fluxRight;
   contexte.fluxVentUp = flux.fluxVentUp;
@@ -2188,7 +2193,13 @@
   function meteoPourConditions(k, i, graine) {
     const m = B.meteo.depuisReel(k.mReelle) || B.meteo.pour(k.meteo) || B.meteo.initial(graine);
     // Le mode réel garde la mesure reçue. L'ancien choix Pluie conserve ses 0,75 par défaut.
-    if (!k.mReelle && k.meteo === 'pluie') m.pluie = m.pluieFixe = B.conditionsCourse.FORCES_PLUIE[B.conditionsCourse.normaliserForcePluie(k.forcePluie)];
+    if (!k.mReelle && k.meteo === 'pluie') {
+      const force = B.conditionsCourse.normaliserForcePluie(k.forcePluie);
+      m.pluie = m.pluieFixe = B.conditionsCourse.FORCES_PLUIE[force];
+      // le déluge est un orage fixe : ciel noir, rafales, éclairs et tonnerre toute la course
+      const furie = B.conditionsCourse.FURIES_PLUIE?.[force] || 0;
+      if (furie > 0) { m.furie = furie; m.phase = 'orage'; m.nuage = 1; m.prochainEclair = 1.6; }
+    }
     return B.chaussee.preparer(m, B.saisons.profil(k.saison, CATALOGUE[i].theme));
   }
   function surfaceAnnoncee(k) {
@@ -2216,13 +2227,14 @@
       mReelle: B.meteo.depuisReel(k.mReelle), horlogeReelle: horlogePartagee(k.horlogeReelle) };
   }
   function nomMeteoCourse(k) {
-    const force = { fine: 'fine', moderee: 'modérée', forte: 'forte', tres_forte: 'très forte' }[B.conditionsCourse.normaliserForcePluie(k.forcePluie)];
-    const nom = k.meteo === 'pluie' ? 'pluie ' + force : NOMS_METEO[k.meteo] || (k.eau > .25 ? 'pluie, tirée au sort' : 'sec, tirée au sort');
+    const forcePluie = B.conditionsCourse.normaliserForcePluie(k.forcePluie);
+    const force = { fine: 'fine', moderee: 'modérée', forte: 'forte', tres_forte: 'très forte', deluge: 'déluge' }[forcePluie];
+    const nom = k.meteo === 'pluie' ? (forcePluie === 'deluge' ? 'déluge' : 'pluie ' + force) : NOMS_METEO[k.meteo] || (k.eau > .25 ? 'pluie, tirée au sort' : 'sec, tirée au sort');
     const profil = B.saisons.profil(k.saison, CATALOGUE[k.i].theme);
     const neige = profil.theme !== 'cote' && (k.mReelle ? k.mReelle.neige : profil.neige);
     if (k.mReelle) return (k.mReelle.pluie > .02 ? neige ? 'neige' : k.mReelle.phase === 'orage' ? 'orage' : 'pluie'
       : k.mReelle.nuage > .65 ? 'couvert' : k.mReelle.nuage > .25 ? 'éclaircies' : 'soleil') + ' · réelle';
-    return neige ? nom.replace('pluie', 'neige') : nom;
+    return neige ? (nom === 'déluge' ? 'tempête de neige' : nom.replace('pluie', 'neige')) : nom;
   }
   function annoncerCourse() {
     if (EL.role !== 'hote' || !EL.R) return;
@@ -4775,6 +4787,20 @@
       } else {
         son.foule(0, 0);
       }
+    }
+    // Pluie et tonnerre : le bruit de la pluie suit sa force et s'étouffe sous un abri ; chaque éclair amène son
+    // tonnerre, d'autant plus tard et plus sourd qu'il tombe loin (distance tirée de l'heure de l'éclair).
+    if (son.pluie) {
+      const mt = S.meteo, dehors = (ecran === 'course' || ecran === 'demo') && S.type !== 'vitrine' && !!mt;
+      const liquide = dehors && precipitationsNeige(S) === 0 ? clamp(mt.pluie || 0, 0, 1) : 0;
+      son.pluie(liquide, liquide > 0 ? clamp(mt.furie || 0, 0, 1) : 0, !!S.abriSon);
+      // un éclair vient de tomber quand la météo a déjà fixé le suivant (quelle que soit la cadence d'image)
+      const prochain = mt ? mt.prochainEclair || 0 : 0;
+      if (dehors && prochain !== S.eclairSuivant && S.eclairSuivant !== undefined && (mt.eclair || 0) > .3) {
+        const loin = ((Math.sin((mt.t || 0) * 12.9898) * 43758.5453) % 1 + 1) % 1;
+        son.evenement('tonnerre', { distance: loin, delai: .25 + loin * 2.8 });
+      }
+      S.eclairSuivant = prochain;
     }
     if (ec) son.echappement(S.ech.son, ec);
   }

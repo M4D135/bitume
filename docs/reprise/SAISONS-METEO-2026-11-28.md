@@ -19,6 +19,10 @@ Saisons :
 
 > « eté guirlande en mode fete d'eté avec les triangles etc là »
 
+Visière (28/11, pendant M1) :
+
+> « ça fait trop quadrillage regulier les gouttes sur ecran, faudra rendre ça plus realiste random »
+
 ## Ce qui existe déjà (relevé du 28/11)
 
 | Sujet | Où | État |
@@ -37,7 +41,7 @@ fleurs, bonhommes de neige, sapins illuminés, guirlandes de fanions, brume de c
 
 | Lot | Contenu | Remarques |
 |---|---|---|
-| M1 | **Pluie à trois niveaux bien distincts, dont un déluge** : averse, forte pluie, déluge (rafales, rideaux de pluie, ciel noir, brouillard, éclairs, tonnerre de synthèse) | le réglage garde ses valeurs enregistrées ; le déluge mouille la piste plus vite |
+| M1 | **Pluie à trois niveaux bien distincts, dont un déluge** : averse, forte pluie, déluge (rafales, rideaux de pluie, ciel noir, brouillard, éclairs, tonnerre de synthèse) | **fait en 0.2.357** (voir plus bas) |
 | S1 | **Climat selon la saison** : giboulées au printemps, orages et grêle l'été, pluie et vent l'automne, neige l'hiver ; la météo aléatoire tire selon la saison | `conditions-course.js` |
 | M2 | **Grêle** : grêlons dans l'air (chute rapide, rebonds), au sol (passe à profondeur testée comme l'herbe), tapis qui s'épaissit puis fond en eau (`mouille`), adhérence | lot le plus lourd |
 | S2 | **Automne** : tapis de feuilles au sol, envol au passage des voitures et au vent, feuilles qui tombent des arbres, palette plus monotone | branche le sillage des voitures sur les feuilles |
@@ -46,3 +50,34 @@ fleurs, bonhommes de neige, sapins illuminés, guirlandes de fanions, brume de c
 | S5 | **Été** : public en t-shirt, short et lunettes de soleil, guirlandes de fanions façon fête d'été, brume de chaleur au-dessus du bitume | la brume de chaleur demande une passe d'image (étude) |
 
 Tout reste procédural : aucun modèle, son ou texture importé.
+
+## Fait en 0.2.357 (28/11 au soir)
+
+- **Déluge**, cinquième force du réglage « Pluie » (fine, modérée, forte, très forte, déluge). Les valeurs enregistrées
+  restent valides. `FURIES_PLUIE` de `src/conditions-course.js` vaut 1 pour le déluge, 0 ailleurs ; sans furie, rien ne
+  change au bit près (`verifications/deluge.test.mjs`).
+  - Ciel : orage fixe toute la course, ciel noir et brouillard.
+  - Vent : rafales jusqu'à 13 m/s ; la dérive reste l'intégrale exacte du vent.
+  - Piste : noyée plus vite.
+  - Éclairs : de 7 à 22 par minute.
+  - Son : tonnerre de synthèse après chaque éclair, son de pluie dosé par sa force et étouffé sous un toit ou dans un
+    tunnel.
+  - Pluie projetée (caméras TV, abris, gouttes de lentille coupées) : deux fois plus de gouttes, plus longues et plus
+    couchées.
+- **En conduite, la visière montre le déluge** : une seule couche à l'écran depuis le 22/11, donc pas de pluie qui tombe
+  devant la lentille. Elle reçoit plus d'eau et un film plus épais, que l'air chasse moins bien. Elle porte deux fois
+  plus de gouttes mobiles, plus grosses, dans la limite des 32 du tampon, et davantage de gouttes ruissellent.
+- **Flux de lentille du lot E2** : il lit le vent comme un déplacement d'écran. Il garde donc le plafond des vents
+  d'avant le déluge (3,35 m/s), sinon une rafale ou un vent réel fort vidait la visière en un dixième de seconde.
+  Défaut relevé et non corrigé : `contexte.fluxVentUp` reçoit `flux.fluxVentUp`, qui n'existe pas (`fluxUp`).
+- **Perles de la visière sans quadrillage** (`perlesGeneration` de `src/visiere-optique.js`). Chaque cellule porte au
+  plus une goutte, posée n'importe où dans la cellule. Chaque point lit les quatre cellules voisines, et une goutte
+  déborde de la sienne sans être rognée. Taille, présence et vie sont tirées à part. Un bruit lent fait des amas et des
+  éclaircies sans changer la quantité d'eau. Chaque génération tourne sa grille d'un angle propre.
+  - Mesure sur la visière seule, à l'arrêt : pic d'autocorrélation 0,02 contre 0,18 avant. La trame de 4,7 px alignée
+    sur l'écran disparaît.
+  - Même quantité d'eau : opacité moyenne 82,7 contre 80,7 sous la pluie, 11,8 contre 11,6 en Légère.
+  - 60 images/s en jeu, très forte comme déluge.
+  - Nouvelle référence de `tools/qualifier-visiere-webgpu.mjs` : `verifications/fixtures/visiere-0357.json`, écrite par
+    `--referencer`. L'ancienne (0.2.283) ne passait déjà plus sur les embruns.
+

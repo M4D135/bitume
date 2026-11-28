@@ -2,6 +2,8 @@
 // Node 22+, Chrome/Chromium avec WebGPU. Exerce le device et le shader du jeu construit.
 // node tools/qualifier-visiere-webgpu.mjs --sortie /tmp/bitume-gouttes [--page dist/bitume.html] [--webgpu-logiciel]
 // --trajectoires ajoute les 36 captures pleine définition et l'analyse indépendante des PNG (Python, NumPy et Pillow).
+// --referencer FICHIER écrit les moyennes mesurées comme nouvelle référence, après un changement voulu du rendu
+// (0.2.357 : semis des perles au hasard au lieu d'une grille) ; la qualification lit la référence la plus récente.
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -14,13 +16,13 @@ import { parseArgs } from 'node:util';
 
 const racine = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({options:{
-  sortie:{type:'string'}, page:{type:'string'}, trajectoires:{type:'boolean'}, 'webgpu-logiciel':{type:'boolean'}
+  sortie:{type:'string'}, page:{type:'string'}, trajectoires:{type:'boolean'}, 'webgpu-logiciel':{type:'boolean'}, referencer:{type:'string'}
 }});
 if (!values.sortie) throw Error('Indiquer --sortie DOSSIER_NEUF.');
 const executer = promisify(execFile);
 const page = path.resolve(values.page || path.join(racine,'dist/bitume.html'));
 const sortie = path.resolve(values.sortie);
-const reference = JSON.parse(await readFile(path.join(racine,'verifications/fixtures/visiere-0283.json'),'utf8'));
+const reference = JSON.parse(await readFile(path.join(racine,'verifications/fixtures/visiere-0357.json'),'utf8'));
 const sha256 = contenu => createHash('sha256').update(contenu).digest('hex');
 const empreinte = sha256(await readFile(page));
 await mkdir(path.dirname(sortie),{recursive:true});
@@ -75,7 +77,7 @@ async function photographier(zones, trajectoires) {
         ecartMax=Math.max(ecart,ecartMax);ecartMoyen+=ecart/moyennes.length;
       }
       const overlay=capture.toDataURL();lecture.drawImage(scene,0,0);lecture.drawImage(vue.canvas,0,0,w,h);
-      cas.push({nom,opaques,ecartMax,ecartMoyen,backend:vue.stats.backend,erreur:vue.stats.erreur,
+      cas.push({nom,opaques,ecartMax,ecartMoyen,zones:Array.from(moyennes,v=>v/(w*h/32)),backend:vue.stats.backend,erreur:vue.stats.erreur,
         copies:vue.stats.copiesScene-copies,reductions:vue.stats.reductionsGPU-reductions,overlay,composite:capture.toDataURL()});
     }
     const suivis=[];
@@ -135,6 +137,14 @@ try {
     delete image.overlay;delete image.composite;
   }
   for(const image of valeur.suivis){await png(image.overlay,image.nom+'-overlay');delete image.overlay;}
+  const zones=Object.fromEntries(valeur.cas.map(c=>[c.nom,c.zones.map(v=>Math.round(v*1e4)/1e4)]));
+  for(const c of valeur.cas)delete c.zones;
+  if(values.referencer){
+    const version=JSON.parse(await readFile(path.join(racine,'VERSION.json'),'utf8')).version;
+    await writeFile(path.resolve(values.referencer),JSON.stringify({version,
+      raster:'Chrome '+(valeur.adapter||'WebGPU')+', 384×216, blocs 8×4 rangés de gauche à droite et de haut en bas, moyennes RGBA prémultipliées sur 255.',
+      sourceSHA256:empreinte,zones})+'\n');
+  }
   let trajectoires=null;
   if(values.trajectoires){
     await writeFile(path.join(sortie,'etats.json'),JSON.stringify(valeur.suivis,null,2));

@@ -3,6 +3,24 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**28 novembre (nuit) — déluge et gouttes de visière au hasard : 0.2.357 poussée sur `origin/main`, non déployée. En ligne : toujours 0.2.353.**
+- **Non déployées** : 0.2.354 (Route sans fin), 0.2.355 (feu moteur), 0.2.356 (démo au hasard, cycle du soleil,
+  vignettes illustrées) et 0.2.357. Tout dépôt attend le GO de David.
+- **Déluge** : cinquième force du réglage Pluie. Orage fixe, rafales, éclairs et tonnerre, piste noyée plus vite.
+  En conduite, la visière le montre : plus d'eau, film plus épais, gouttes plus nombreuses et plus grosses, davantage
+  de ruissellement. Détails : `docs/reprise/SAISONS-METEO-2026-11-28.md`, section « Fait en 0.2.357 ».
+- **Gouttes de visière** : David, « trop quadrillage régulier ». Elles forment maintenant un semis au hasard
+  (`perlesGeneration`, quatre cellules voisines), pour la même quantité d'eau, à 60 images/s.
+  Nouvelle référence de qualification : `verifications/fixtures/visiere-0357.json`.
+- **Contrôle** : suite complète, 263 fichiers, 47 en échec, les mêmes qu'en 0.2.350. `chargement.test.mjs`, en échec
+  en 0.2.356, passe ; `deluge.test.mjs` (9 contrôles) passe. Visière qualifiée contre sa nouvelle référence.
+- **Suite** :
+  - gerbes d'eau sans boules (David : « ces ronds de fumées c'est nase ça fait vieille 3D ») ;
+  - minimap façon TV, d'après ses trois captures des qualifications F1 du 28/11 (« surtout pour la carte du
+    circuit », puis « que la map et les points des adversaire pas les noms ») ;
+  - lots S1, M2, S2 à S5 de `docs/reprise/SAISONS-METEO-2026-11-28.md` ;
+  - 205 GTI en attente du modèle de David.
+
 **28 novembre (soir) — AgX par défaut : 0.2.353 (`a7dca52`) en ligne, déployée vers 17 h 09 (David : « fais au mieux »).**
 - **En production (`https://bitume.estrasse.fr/`)** : **0.2.353** (`a7dca52`, sha256 `9848b7b731265017`, salon actif, non relancé).
   Sur amiga restent 0.2.352 (`d707210`, ferro par défaut, AgX par `?rendu=agx`) et 0.2.350 (`3433896`) ; `d82f5e1`

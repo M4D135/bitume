@@ -21,6 +21,20 @@
       neige: source.neige === true, t: 0, tp: 0, eclair: 0,
       prochainEclair: source.phase === 'orage' ? 3 : 0 };
   }
+  // Vent du jeu et sa dérive (intégrale exacte), analytiques en t : la pluie ne saute pas quand le vent change. Sans
+  // furie, les formules d'origine ; la furie du déluge (constante pendant une course) multiplie le vent et ajoute des
+  // rafales lentes qui couchent la pluie. sortie = [ventX, ventZ, deriveX, deriveZ].
+  const COS1 = Math.cos(1), COS2 = Math.cos(2);
+  function ventJeu(t, furie, sortie) {
+    const k = 1 + 3.2 * furie, g = 4.5 * furie;
+    sortie[0] = k * (1.8 + .9 * Math.sin(t * .61) + .5 * Math.sin(t * 1.47)) + g * (Math.sin(t * .37) + .6 * Math.sin(t * .91 + 1));
+    sortie[1] = k * (.55 + .35 * Math.cos(t * .43)) + g * .5 * Math.sin(t * .29 + 2);
+    sortie[2] = k * (1.8 * t + .9 / .61 * (1 - Math.cos(t * .61)) + .5 / 1.47 * (1 - Math.cos(t * 1.47)))
+      + g * ((1 - Math.cos(t * .37)) / .37 + .6 * (COS1 - Math.cos(t * .91 + 1)) / .91);
+    sortie[3] = k * (.55 * t + .35 / .43 * Math.sin(t * .43)) + g * .5 * (COS2 - Math.cos(t * .29 + 2)) / .29;
+    return sortie;
+  }
+  const furieDe = m => clamp(Number(m && m.furie) || 0, 0, 1);
   function integrerMouille(mouille, apport, sechageSousPluie, fractionSeche, pas) {
     const exposant = .012 * fractionSeche * pas;
     const variation = Math.expm1(-exposant);
@@ -28,6 +42,7 @@
     const apportNet = apport - (1 - fractionSeche) * sechageSousPluie;
     return clamp(mouille + mouille * variation + apportNet * poidsApport, 0, 1);
   }
+  const VENT_METEO = [0, 0, 0, 0];
   function avancer(S, dt) {
     const m = S.meteo || (S.meteo = { t: 0, phase: 'clair', tp: 0, pluie: 0, nuage: .12,
       eclair: 0, prochainEclair: 0, mouille: 0, ventX: 1.8, ventZ: .9 });
@@ -63,7 +78,8 @@
       const pluieLiquide = m.precipitationsNeige !== true;
       const poidsAncien = clamp(2.5 * k, 0, pas);
       const eau = pluieLiquide ? anciennePluie * poidsAncien + ciblePluie * (pas - poidsAncien) : 0;
-      const apport = eau * .039;
+      // le déluge noie la piste presque deux fois plus vite
+      const apport = eau * .039 * (1 + .8 * furieDe(m));
       const sechageSousPluie = Math.min(apport, .004 * pas);
       // Après l'averse, reprendre le séchage à sec sous le seuil d'affichage des gouttes.
       const fractionSeche = !pluieLiquide ? 1 : (pas === 0 || ciblePluie > 0) ? 0 : clamp(1 - eau / (.025 * pas), 0, 1);
@@ -82,20 +98,23 @@
         if (m.phase === 'orage') m.prochainEclair = m.t + 1.2;
       }
     }
-    m.ventX = 1.8 + .9 * Math.sin(m.t * .61) + .5 * Math.sin(m.t * 1.47);
-    m.ventZ = .55 + .35 * Math.cos(m.t * .43);
+    const v = ventJeu(m.t, furieDe(m), VENT_METEO);
+    m.ventX = v[0]; m.ventZ = v[1];
     return m;
   }
   function ambiance(m, sortie = {}) {
     // Humidité résiduelle = brume légère ; aucun reflet de sol n'est simulé par cet overlay.
     const flocons = typeof m.precipitationsNeige === 'boolean' ? m.precipitationsNeige : m.reel && m.neige;
-    sortie.pluie = Math.max(flocons ? 0 : m.pluie * .72, (m.mouille || 0) * .14); sortie.nuage = m.nuage * .86;
-    sortie.eclair = m.eclair * .30; sortie.mouille = m.mouille || 0;
+    const furie = furieDe(m);
+    sortie.pluie = Math.max(flocons ? 0 : m.pluie * (.72 + .28 * furie), (m.mouille || 0) * .14); sortie.nuage = m.nuage * (.86 + .14 * furie);
+    sortie.eclair = m.eclair * (.30 + .2 * furie); sortie.mouille = m.mouille || 0;
     sortie.ventX = m.ventX || 0; sortie.ventZ = m.ventZ || 0;
     return sortie;
   }
 
   const N = 840, LARGEUR = 48, HAUTEUR = 18, EXPOSITION = 1 / 90, MAX_PIXELS = 2000000;
+  // Le déluge double les gouttes du palier (jusqu'à N_MAX), les allonge, les épaissit et les fait tomber plus vite.
+  const N_MAX = 2 * N;
   // Gouttes par palier graphique, seulement si l'appelant le donne : les premières graines sont gardées,
   // un palier bas montre donc une partie des mêmes gouttes. Sans palier : les 840 gouttes.
   const BUDGETS = Object.freeze(Object.assign(Object.create(null), { low: 420, medium: 630, high: N, ultra: N }));
@@ -202,9 +221,10 @@
     return !!B.couverts?.abri(c, p) || sousToitReel(p, physique, boitesCouverts(c), HIT_CAMERA);
   }
   function creerPluie(canvas, options) {
-    const presentation = options?.presentation || B.pluieWebGPU?.creer(canvas, options?.gpu, N);
-    const graines = new Float64Array(N * 4), graineMasque = new Float64Array(N), segments = new Float32Array(N * 4);
-    const lots = new Uint8Array(N), transparences = new Uint8Array(N), comptes = new Uint16Array(3);
+    const presentation = options?.presentation || B.pluieWebGPU?.creer(canvas, options?.gpu, N_MAX);
+    const graines = new Float64Array(N_MAX * 4), graineMasque = new Float64Array(N_MAX), segments = new Float32Array(N_MAX * 4);
+    const lots = new Uint8Array(N_MAX), transparences = new Uint8Array(N_MAX), comptes = new Uint16Array(3);
+    const vent = [0, 0, 0, 0];
     const largeurs = new Float64Array(3), opacites = new Float64Array(3);
     const stats = { candidats: 0, visibles: 0, traits: 0, lots: 0, lectures: 0, pixels: 0, propre: true, masquee: false,
       spatiaux: 0, abrites: 0, occultes: 0, rayons: 0 };
@@ -218,7 +238,7 @@
       stats.rayons++; physique.world.raycast(a, direction, distance, RAYON_VUE, hit);
       return hit.hit;
     }
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < N_MAX; i++) {
       graines[i * 4] = hasard(i * 4 + 1) * LARGEUR;
       graines[i * 4 + 1] = hasard(i * 4 + 2) * HAUTEUR;
       graines[i * 4 + 2] = hasard(i * 4 + 3) * LARGEUR;
@@ -284,13 +304,15 @@
       const focale = h / (2 * Math.tan(clamp(cam.fov || 60, 10, 110) * Math.PI / 360));
       const t = m.t || 0;
       // Intégrales analytiques du vent, sans saut lorsque sa vitesse change.
-      const ventX = m.reel ? m.ventX || 0 : 1.8 + .9 * Math.sin(t * .61) + .5 * Math.sin(t * 1.47);
-      const ventZ = m.reel ? m.ventZ || 0 : .55 + .35 * Math.cos(t * .43);
-      const deriveX = m.reel ? t * ventX : 1.8 * t + .9 / .61 * (1 - Math.cos(t * .61)) + .5 / 1.47 * (1 - Math.cos(t * 1.47));
-      const deriveZ = m.reel ? t * ventZ : .55 * t + .35 / .43 * Math.sin(t * .43);
+      const furie = m.reel ? 0 : furieDe(m), chuteFurie = 1 + .3 * furie;
+      if (!m.reel) ventJeu(t, furie, vent);
+      const ventX = m.reel ? m.ventX || 0 : vent[0];
+      const ventZ = m.reel ? m.ventZ || 0 : vent[1];
+      const deriveX = m.reel ? t * ventX : vent[2];
+      const deriveZ = m.reel ? t * ventZ : vent[3];
       const intensite = clamp((pluie - .35) / .65, 0, 1), averse = intensite * intensite * (3 - 2 * intensite);
-      const exposition = EXPOSITION * (1 + .45 * averse), maximum = Math.min(18, h * .025) * (1 + .30 * averse);
-      const cible = Math.round((BUDGETS[o.palier] || N) * pluie);
+      const exposition = EXPOSITION * (1 + .45 * averse) * (1 + .5 * furie), maximum = Math.min(18, h * .025) * (1 + .30 * averse) * (1 + .7 * furie);
+      const cible = Math.min(N_MAX, Math.round((BUDGETS[o.palier] || N) * pluie * (1 + furie)));
       // Inclure les têtes, les queues et la bande de fondu autour de leur enveloppe.
       const ouvrages = boitesCouverts(o.circuit), boites = boitesLocales;
       const mx = LARGEUR / 2 + Math.abs(ventX - vx) * exposition + FONDU_COUVERT;
@@ -305,7 +327,7 @@
       boites.length = nbBoites;
       stats.candidats = cible;
       for (let i = 0; i < cible; i++) {
-        const k = i * 4, chute = graines[k + 3];
+        const k = i * 4, chute = graines[k + 3] * chuteFurie;
         // Champ périodique ancré au monde, recentré par cellules autour de la caméra.
         const x = modulo(graines[k] + deriveX - pos[0] + LARGEUR / 2, LARGEUR) - LARGEUR / 2;
         const y = modulo(graines[k + 1] - chute * t - pos[1] + HAUTEUR / 2, HAUTEUR) - HAUTEUR / 2;
@@ -370,8 +392,9 @@
       }
       if (stats.visibles) {
         for (let lot = 0; lot < 3; lot++) {
-          largeurs[lot] = (lot === 0 ? 1 : lot === 1 ? .75 : .5) + .25 * averse;
-          opacites[lot] = ((lot === 0 ? .28 : lot === 1 ? .21 : .14) + (lot === 2 ? .17 : .21) * averse) * (.55 + pluie * .45);
+          largeurs[lot] = (lot === 0 ? 1 : lot === 1 ? .75 : .5) + .25 * averse + (lot === 0 ? .45 : .3) * furie;
+          // au déluge, les traits lointains se tiennent en rideaux
+          opacites[lot] = Math.min(1, ((lot === 0 ? .28 : lot === 1 ? .21 : .14) + (lot === 2 ? .17 : .21) * averse) * (.55 + pluie * .45) * (1 + (lot === 2 ? .45 : .25) * furie));
         }
         if (presentation.tracer(segments, lots, stats.visibles, comptes, largeurs, opacites, dpr, !propre, transparences)) {
           stats.traits = stats.visibles;
@@ -416,5 +439,5 @@
     if (mode === 'variable') return { t: 0, phase: 'clair', tp: 0, pluie: 0, nuage: .12, eclair: 0, prochainEclair: 0, mouille: 0, ventX: 1.8, ventZ: .9, fixe: false };
     return null;
   }
-  B.meteo = { avancer, ambiance, creerPluie, abriCouverts, initial, pour, depuisReel, GOUTTES: BUDGETS, MAX_PIXELS };
+  B.meteo = { avancer, ambiance, creerPluie, abriCouverts, initial, pour, depuisReel, ventJeu, GOUTTES: BUDGETS, GOUTTES_MAX: N_MAX, MAX_PIXELS };
 })(globalThis.BITUME = globalThis.BITUME || {});

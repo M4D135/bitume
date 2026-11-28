@@ -261,7 +261,7 @@
     let ctx = null, pret = false, enPause = false, coupFin = 0;
     let musiqueOn = false, minuteur = null, pas = 0, prochain = 0, busMus = null, echo = null;
     const vols = { general: 1, moteur: 1, effets: 1 };
-    let maitre = null, busMot = null, busEff = null, bruit = null, m = null, m2 = null, vib = null, herbe = null, fouleNoeud = null;
+    let maitre = null, busMot = null, busEff = null, bruit = null, m = null, m2 = null, vib = null, herbe = null, fouleNoeud = null, pluieNoeud = null;
     let deuxJoueurs = false, joueur2LibereA = 0;
     const voix = [], proches = [], vents = [], pneus = [], raclements = [];
     let grain = null;
@@ -459,6 +459,17 @@
         const s = bruitEnBoucle(), pb = filtre('lowpass', 400, 0.7), g = gain(0);
         s.connect(pb).connect(g).connect(busEff); s.start(t);
         herbe = { g };
+      }
+      { // pluie (100 % procédurale) : un crépitement aigu, un souffle médium et un grondement grave de bruit filtré, que
+        // la force de la pluie dose ; deux départs différents dans le même bruit pour qu'ils ne se répondent pas
+        const sA = bruitEnBoucle(), hp = filtre('bandpass', 4600, 0.35), gA = gain(0); // pas de passe-haut : c'est la signature des souffles
+        const sM = bruitEnBoucle(), bp = filtre('bandpass', 1300, 0.45), gM = gain(0);
+        const sG = bruitEnBoucle(), pb = filtre('lowpass', 420, 0.7), gG = gain(0);
+        const master = gain(0), etouffe = filtre('lowpass', 20000, 0.5);
+        sA.connect(hp).connect(gA).connect(master); sM.connect(bp).connect(gM).connect(master); sG.connect(pb).connect(gG).connect(master);
+        master.connect(etouffe).connect(busEff);
+        sA.start(t, .41); sM.start(t, 1.07); sG.start(t, .77);
+        pluieNoeud = { master, gA, gM, gG, etouffe };
       }
       { // foule / clameurs public au passage devant les tribunes (100 % procédural)
         let seed = 0xB17E5A1C;
@@ -715,6 +726,38 @@
       o.connect(og).connect(busEff);
       ponctuelle(o, [og], t, 1.35);
     }
+    // Tonnerre : proche, un claquement sec puis un roulement ; loin, seulement le roulement, plus grave, plus long et
+    // plus sourd. Bruit filtré qui roule en trois bosses, sous une onde grave qui descend.
+    function tonnerre(t, distance) {
+      const proche = 1 - distance, duree = 3.4 + 2.8 * distance;
+      if (proche > .6) { detonation(t, .7 + .3 * proche); choc(t + .02, .5 + .5 * proche); }
+      const s = ctx.createBufferSource(); s.buffer = bruit; s.loop = true;
+      const pb = filtre('lowpass', 300 + 1100 * proche, 0.8), g = gain(0), fort = .32 + .5 * proche;
+      pb.frequency.setValueAtTime(300 + 1100 * proche, t); pb.frequency.exponentialRampToValueAtTime(80, t + duree);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(fort, t + .04 + .3 * distance);
+      g.gain.exponentialRampToValueAtTime(fort * .45, t + duree * .28); g.gain.exponentialRampToValueAtTime(fort * .8, t + duree * .42);
+      g.gain.exponentialRampToValueAtTime(fort * .3, t + duree * .62); g.gain.exponentialRampToValueAtTime(fort * .42, t + duree * .72);
+      g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+      s.connect(pb).connect(g).connect(busEff);
+      ponctuelle(s, [pb, g], t, duree);
+      const o = osc('sine', 52), og = gain(0);
+      o.frequency.setValueAtTime(52, t); o.frequency.exponentialRampToValueAtTime(27, t + duree * .8);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(.35 + .45 * proche, t + .08 + .3 * distance);
+      og.gain.exponentialRampToValueAtTime(0.001, t + duree * .85);
+      o.connect(og).connect(busEff);
+      ponctuelle(o, [og], t, duree * .85);
+    }
+    // Bruit de la pluie, appelé à chaque image : force 0..1, furie du déluge 0..1, abri (toit, tunnel) qui l'étouffe.
+    function pluie(force, furie, abri) {
+      if (!pret || !pluieNoeud) return;
+      const t = ctx.currentTime, f = enPause ? 0 : clamp(force || 0, 0, 1), u = clamp(furie || 0, 0, 1);
+      const cible = f > .01 ? (.1 + .3 * Math.pow(f, .8) + .16 * u) * (abri ? .45 : 1) : 0;
+      vise(pluieNoeud.master.gain, cible, t, cible > pluieNoeud.master.gain.value ? .6 : .9);
+      vise(pluieNoeud.gA.gain, .32 + .22 * f, t, .4);
+      vise(pluieNoeud.gM.gain, .1 + .3 * f * f + .2 * u, t, .4);
+      vise(pluieNoeud.gG.gain, .04 + .3 * f * f + .55 * u, t, .5);
+      vise(pluieNoeud.etouffe.frequency, abri ? 900 : 18000, t, .25);
+    }
     function souffle(t, niveau, parfait) {
       const s = ctx.createBufferSource(); s.buffer = bruit;
       const ph = filtre('highpass', 400, 0.7), g = gain(0);
@@ -844,6 +887,7 @@
         case 'casse': choc(t, 1); detonation(t, 0.9); break;                           // la caisse casse, rentre au stand
         case 'tonneau': choc(t, 1); detonation(t, 1); break;                           // tonneau à la réception
         case 'explosion': explosion(t); break;                                           // la voiture en feu saute
+        case 'tonnerre': if (!enPause) tonnerre(t + clamp(p.delai ?? 0, 0, 4), clamp(p.distance ?? .5, 0, 1)); break; // après l'éclair
         case 'reparation': choc(t, 0.5); for (let i = 0; i < 3; i++) ton(t + i * 0.12, 300 + i * 90, 0.05, 0.18, 'square'); break; // clics d'outillage à l'arrêt
         case 'repare': ton(t, 720, 0.1, 0.24); ton(t + 0.12, 1080, 0.12, 0.26); break;  // roue remise, on repart
         case 'feu': ton(t, 620, 0.22, 0.3); break;
@@ -943,6 +987,7 @@
       for (const p of pneus) { eteindrePneus(p, t); reglerRoulementMouille(p, null, t, true, 0); }
       couperRaclements();
       if (fouleNoeud) vise(fouleNoeud.master.gain, 0, t, 0.05);
+      if (pluieNoeud) vise(pluieNoeud.master.gain, 0, t, 0.08);
       if (m2) { vise(m2.sortie.gain, 0, t, .03); vise(m2.echoG.gain, 0, t, .03); }
       for (const v of vents) { vise(v.aiguG.gain, 0, t, .03); vise(v.graveG.gain, 0, t, .03); }
       for (const v of voix) vise(v.sortie.gain, 0, t, .03);
@@ -971,7 +1016,7 @@
         klaxons: { voix: pret ? voixKlaxon.length : 0, actives: klaxonsActifs, budget: KLAXON_VOIX, dureeMax: DUREES_KLAXON.mariage, joues: klaxonsJoues, ignores: klaxonsIgnores } };
     }
 
-    return { demarrer, regler, mettreAJour, couperRaclements, evenement, echappement, klaxon, musique, foule, suspendre, reprendre, stats };
+    return { demarrer, regler, mettreAJour, couperRaclements, evenement, echappement, klaxon, musique, foule, pluie, suspendre, reprendre, stats };
   }
 
   B.son = { creer, creerRaclement, suivreRaclement, matiereRaclement, frequenceAllumage, frequenceCycle, spectreMoteur, coupure, gainDistance, doppler, panoramique, selectionnerRivaux, MAX_RIVAUX, THEME,

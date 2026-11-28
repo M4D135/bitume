@@ -7,6 +7,8 @@
   const QUALITES = Object.freeze({ low: 0, medium: 1, high: 2, ultra: 3 });
   const MAX_GOUTTES_MOBILES = 32;
   const DEPOTS = Object.freeze([6, 12, 24, 32].map((gouttes, i) => Object.freeze({ gouttes, neige: 0, echelleEau: 1.4 + i * .1 })));
+  // Déluge : deux fois plus de dépôts mobiles, plus gros, dans la limite des trente-deux du tampon uniforme.
+  const DEPOTS_DELUGE = Object.freeze(DEPOTS.map(b => Object.freeze({ gouttes: Math.min(MAX_GOUTTES_MOBILES, b.gouttes * 2), neige: 0, echelleEau: b.echelleEau * 1.35 })));
   // Micro-impacts, perles fines/moyennes, dépôts espacés, filets et neige humide. Chaque couche garde
   // son transport réel : modifier le vent ou le regard change sa vitesse, jamais sa position.
   const COUCHES = Object.freeze([[.015,.76],[.04,1.35],[.22,2.1],[.65,3.2],[.45,1.25],[.08,4.5]].map(Object.freeze));
@@ -86,6 +88,15 @@ fn directionFlux(p:vec2f,mobilite:f32,rayon:f32)->vec2f {
   }
   return vec2f(0,-1);
 }
+fn tourner(v:vec2f,a:vec2f)->vec2f {
+  return vec2f(a.x*v.x-a.y*v.y,a.y*v.x+a.x*v.y);
+}
+// Semis au hasard, pas en trame (David, 28/11 : « trop quadrillage régulier »). Chaque cellule porte au plus une
+// goutte, posée n'importe où dans la cellule : chaque point regarde donc les quatre cellules voisines, et une goutte
+// déborde de la sienne sans être rognée. Sa taille, sa présence et sa vie sont tirées à part ; un bruit lent groupe
+// les gouttes en amas et en éclaircies sans changer la quantité d'eau ; chaque génération tourne sa grille d'un angle
+// propre. Les cellules restent fixes dans le repère source : rien ne clignote quand le transport les déplace. Le
+// calcul complet ne se fait que pour une goutte qui couvre le point (0,8 par point en moyenne).
 fn perlesGeneration(p:vec2f,cellule:f32,taille:f32,densite:f32,couche:f32,mobilite:f32,indice:i32)->vec4f {
   let tr=u.transport[indice];
   if(tr.w<.0001 || densite==0.){
@@ -94,69 +105,82 @@ fn perlesGeneration(p:vec2f,cellule:f32,taille:f32,densite:f32,couche:f32,mobili
   let graine=u.vue.z+u.phase[indice/4][indice%4];
   let t=u.mouvement.x;
   let air=u.mouvement.y;
-  let q=positionSource(p,tr)/cellule;
-  let id=floor(q);
-  let local=fract(q)-.5;
-  let alea=h22(id+couche*17.3+graine);
-  let centre=(alea-.5)*.48;
-  let sourceCentre=(id+.5+centre)*cellule;
-  let centreEcran=positionTransportee(sourceCentre,tr);
-  let trajet=centreEcran-positionTransportee(sourceCentre,u.histoire[indice]);
-  var direction=directionFlux(centreEcran,mobilite,taille);
-  if(length(trajet)>.03){
-    direction=normalize(trajet);
-  }
-  let travers=vec2f(-direction.y,direction.x);
-  let delta=(local-centre)*tr.x;
-  let d=vec2f(dot(delta,travers),dot(delta,direction));
-  let rayon=taille*(.48+alea.x*alea.x*.94)/cellule;
   let wVit=clamp(u.mouvement.w,0.,1.);
-  let bordMin=select(.006,.38/cellule,couche==7.||couche==1.||couche==4.);
-  let rxCell=max(bordMin,rayon*mix(1.,.28,wVit));
-  let ryCell=max(.008,rayon*(1.12+mobilite*(.5+air*1.4)+wVit*(2.6+5.2*mobilite)));
-  let semisDense=couche==7.||couche==1.||couche==2.||couche==4.;
-  let bordCellule=(.5-max(abs(centre.x),abs(centre.y)))*tr.x;
-  let limiteAxe=select(.46,min(.46,.86*bordCellule),semisDense);
-  let axes=vec2f(select(rxCell,min(rxCell,limiteAxe),semisDense),min(limiteAxe,ryCell));
-  let n=d/max(axes,vec2f(.001));
-  let angle=atan2(n.y,n.x);
-  var asymetrie=1.+sin(angle*3.+alea.y*6.283)*select(.10*taille/12.,.23,couche==6.);
-  if(couche==6.){
-    asymetrie+=sin(angle*5.-alea.x*11.)*.11;
+  let biais=couche*2.39996+fract(graine*.0713)*6.2832;
+  let rot=vec2f(cos(biais),sin(biais));
+  let retour=vec2f(rot.x,-rot.y);
+  let q=tourner(positionSource(p,tr)/cellule,rot);
+  let base=floor(q-.5);
+  var total=vec4f(0);
+  for(var k=0u;k<4u;k++){
+    let id=base+vec2f(f32(k&1u),f32(k>>1u));
+    let place=h22(id+couche*7.9+graine+41.3);
+    let loc=q-id-place;
+    // Une goutte ne dépasse jamais une demi-cellule autour de son centre (axes et traînée bornés plus bas).
+    if(dot(loc,loc)>.25){
+      continue;
+    }
+    var choix=h21(id+73.1+couche+graine);
+    if(couche==2.||couche==4.){
+      choix/=mix(.5,1.,clamp(u.meteo.z,0.,1.));
+    }
+    let amas=smoothstep(.18,.82,bruit(id*.19+vec2f(couche*5.3,fract(graine*.0371)*97.)));
+    let densiteLocale=clamp(densite+(amas-.5)*2.4*densite*(1.-densite),0.,.97);
+    let presence=(1.-smoothstep(densiteLocale-.08,densiteLocale+.025,choix))*clamp(densite*8.,0.,1.)*tr.w;
+    let alea=h22(id+couche*17.3+graine);
+    let vie=fract(t*(.033+alea.x*.022)+alea.y);
+    let apparition=smoothstep(0.,.09,vie)*(1.-smoothstep(.84,1.,vie));
+    if(presence==0.||apparition==0.){
+      continue;
+    }
+    let calibre=h21(id+29.7+couche*3.1+graine);
+    let rayon=taille*(.445+calibre*calibre*.87)/cellule;
+    let sourceCentre=tourner(id+place,retour)*cellule;
+    let centreEcran=positionTransportee(sourceCentre,tr);
+    let trajet=centreEcran-positionTransportee(sourceCentre,u.histoire[indice]);
+    var direction=directionFlux(centreEcran,mobilite,taille);
+    if(length(trajet)>.03){
+      direction=normalize(trajet);
+    }
+    let travers=vec2f(-direction.y,direction.x);
+    let delta=tourner(loc,retour)*tr.x;
+    let d=vec2f(dot(delta,travers),dot(delta,direction));
+    let bordMin=select(.006,.38/cellule,couche==7.||couche==1.||couche==4.);
+    let rxCell=max(bordMin,rayon*mix(1.,.28,wVit));
+    let ryCell=max(.008,rayon*(1.12+mobilite*(.5+air*1.4)+wVit*(2.6+5.2*mobilite)));
+    // .32 avec le flou de bord (au plus 1,58 fois l'axe) tient la goutte dans la demi-cellule.
+    let axes=min(vec2f(rxCell,ryCell),vec2f(.32));
+    let n=d/max(axes,vec2f(.001));
+    let angle=atan2(n.y,n.x);
+    var asymetrie=1.+sin(angle*3.+alea.y*6.283)*select(.10*taille/12.,.23,couche==6.);
+    if(couche==6.){
+      asymetrie+=sin(angle*5.-alea.x*11.)*.11;
+    }
+    let r=length(n)*asymetrie;
+    // Bord adouci sur un pixel, calculé : une dérivée n'est pas permise dans cette boucle.
+    let aa=clamp(.86*length(n/max(length(n),.0001)/max(axes,vec2f(.001)))/cellule,.018,.58);
+    let arriere=-d.y;
+    let tracePossible=arriere>rayon*.4 && arriere<.46 && abs(d.x)<=rxCell*.76+rayon*.11;
+    if(r>1.59 && !tracePossible){
+      continue;
+    }
+    let uvC=vec2f(centreEcran.x/u.vue.x,1.-centreEcran.y/u.vue.y)-u.gravite.zw;
+    let clairCentre=mix(1.,smoothstep(.06,.46,length(uvC*vec2f(1.45,1.15))),wVit*.82);
+    let masque=bords(r,aa)*presence*apparition*clairCentre*mix(1.,.65,wVit);
+    var tx=0.;
+    var trace=0.;
+    if(tracePossible){
+      let longueur=min(.46,rayon*1.5+min(.24,length(trajet)/cellule)+rayon*wVit*(2.8+6.5*mobilite));
+      tx=d.x-sin(arriere*25.+alea.x*12.)*rayon*.10*(1.-wVit*.6);
+      trace=(1.-smoothstep(rxCell*.22,rxCell*.75,abs(tx)))*smoothstep(rayon*.4,rayon*1.2,arriere);
+      trace*=(1.-smoothstep(longueur*.65,longueur,arriere))*(mobilite+wVit*.35)*presence*apparition*clairCentre*smoothstep(.06,1.2,length(trajet)+wVit*1.4);
+    }
+    let creux=sqrt(max(0.,1.-min(r*r,1.)));
+    let nn=clamp(n,vec2f(-1),vec2f(1));
+    let normale=(travers*nn.x+direction*nn.y)*masque*(.20+.80*creux);
+    total+=vec4f(normale+travers*sign(tx)*trace*.12,max(masque,trace*.48),max(masque*(.34+.66*creux),trace*.26));
   }
-  let r=length(n)*asymetrie;
-  let aa=clamp(fwidth(r)*.72,.018,.58);
-  let arriere=-d.y;
-  let tracePossible=arriere>rayon*.4 && arriere<.46 && abs(d.x)<=rxCell*.76+rayon*.11;
-  if(r>1.59 && !tracePossible){
-    return vec4f(0);
-  }
-  let vie=fract(t*(.033+alea.x*.022)+alea.y);
-  let apparition=smoothstep(0.,.09,vie)*(1.-smoothstep(.84,1.,vie));
-  var choix=h21(id+73.1+couche+graine);
-  if(couche==2.||couche==4.){
-    choix/=mix(.5,1.,clamp(u.meteo.z,0.,1.));
-  }
-  let presence=(1.-smoothstep(densite-.08,densite+.025,choix))*clamp(densite*8.,0.,1.)*tr.w;
-  if(presence==0.||apparition==0.){
-    return vec4f(0);
-  }
-  let uvC=vec2f(centreEcran.x/u.vue.x,1.-centreEcran.y/u.vue.y)-u.gravite.zw;
-  let clairCentre=mix(1.,smoothstep(.06,.46,length(uvC*vec2f(1.45,1.15))),wVit*.82);
-  let masque=bords(r,aa)*presence*apparition*clairCentre*mix(1.,.65,wVit);
-  var tx=0.;
-  var trace=0.;
-  if(tracePossible){
-    let limiteTrace=select(.46,min(.46,.92*bordCellule),semisDense);
-    let longueur=min(limiteTrace,rayon*1.5+min(.24,length(trajet)/cellule)+rayon*wVit*(2.8+6.5*mobilite));
-    tx=d.x-sin(arriere*25.+alea.x*12.)*rayon*.10*(1.-wVit*.6);
-    trace=(1.-smoothstep(rxCell*.22,rxCell*.75,abs(tx)))*smoothstep(rayon*.4,rayon*1.2,arriere);
-    trace*=(1.-smoothstep(longueur*.65,longueur,arriere))*(mobilite+wVit*.35)*presence*apparition*clairCentre*smoothstep(.06,1.2,length(trajet)+wVit*1.4);
-  }
-  let creux=sqrt(max(0.,1.-min(r*r,1.)));
-  let nn=clamp(n,vec2f(-1),vec2f(1));
-  let normale=(travers*nn.x+direction*nn.y)*masque*(.20+.80*creux);
-  return vec4f(normale+travers*sign(tx)*trace*.12,max(masque,trace*.48),max(masque*(.34+.66*creux),trace*.26));
+  return total;
 }
 fn perles(p:vec2f,cellule:f32,taille:f32,densite:f32,couche:f32,mobilite:f32,groupe:i32)->vec4f {
   let i=groupe*2;
@@ -453,8 +477,10 @@ fn scene(pixel:vec2f,flou:f32)->vec3f {
     const neige=c.abri ? 0 : clamp(nombre(c.neige),0,1);
     const pluie=c.abri || neige>.001 ? 0 : clamp(nombre(c.pluie),0,1);
     const spray=c.abri || neige>.001 ? 0 : clamp(nombre(c.embruns),0,1);
+    // Le déluge (furie) noie la visière : plus d'eau, un film plus épais, que l'air chasse moins bien. Furie nulle : formules d'origine.
+    const furie=pluie>0 ? clamp(nombre(c.furie),0,1) : 0;
     // Le flux de pneus renouvelle la visière même quand l'air chasse efficacement la pluie libre.
-    const eauCible=clamp((pluie*1.20/(1+air*2.8)+spray*1.90/(1+air*.35))*intensite,0,1.90);
+    const eauCible=clamp((pluie*1.20*(1+.5*furie)/(1+air*2.8/(1+furie))+spray*1.90/(1+air*.35))*intensite,0,1.90+.5*furie);
     const neigeCible=clamp(neige*intensite/(1+air*7),0,1.25);
     e.accumulateur+=Math.min(.25,dt);
     while (e.accumulateur+1e-10>=PAS) {
@@ -464,7 +490,7 @@ fn scene(pixel:vec2f,flou:f32)->vec3f {
       e.eau+=(eauCible+fonte-e.eau)*(1-Math.exp(-PAS*(eauCible>e.eau ? .72 : .22+air*1.8)));
       e.neige+=(neigeCible-e.neige)*(1-Math.exp(-PAS*(neigeCible>e.neige ? .10 : .065+air*.6)));
       e.embruns+=(spray*intensite-e.embruns)*(1-Math.exp(-PAS*(spray>e.embruns ? 4 : 1.4)));
-      const filmCible=clamp((pluie*.40/(1+air*4)+spray*.82/(1+air*.45))*intensite,0,1.5);
+      const filmCible=clamp((pluie*.40*(1+furie)/(1+air*4/(1+furie))+spray*.82/(1+air*.45))*intensite,0,1.5+.5*furie);
       e.film+=(filmCible-e.film)*(1-Math.exp(-PAS*(filmCible>e.film ? .5 : .3+air)));
       if(e.eau<.0005 && eauCible+fonte===0)e.eau=0;
       if(e.neige<.0005 && neigeCible===0)e.neige=0;
@@ -482,7 +508,7 @@ fn scene(pixel:vec2f,flou:f32)->vec3f {
     const f=e.fluxUniformes;f[0]=flux.expansion;f[1]=flux.deriveX;f[2]=flux.deriveY;f[3]=flux.air;
     f[4]=flux.graviteX;f[5]=flux.graviteY;f[6]=flux.centreX;f[7]=flux.centreY;
     preparerTransport(e,k);
-    B.vitre.avancerSimulation(e.depots,dt,c,DEPOTS[niveau],flux);preparerDepots(e);
+    B.vitre.avancerSimulation(e.depots,dt,c,(furie>.5 ? DEPOTS_DELUGE : DEPOTS)[niveau],flux);preparerDepots(e);
   }
   function montrer(e, oui) {
     if (e.masquee===!oui) return;

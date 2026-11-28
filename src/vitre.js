@@ -9,6 +9,9 @@
     high: Object.freeze({ gouttes: 56, neige: 18, dpr: 1.25 }),
     ultra: Object.freeze({ gouttes: 112, neige: 36, dpr: 1.5 })
   });
+  // Déluge : deux fois plus de gouttes, plus grosses, dans la limite du tampon (celui du palier ultra).
+  const BUDGETS_DELUGE = Object.freeze(Object.fromEntries(Object.entries(BUDGETS).map(([nom, b]) =>
+    [nom, Object.freeze({ ...b, gouttes: Math.min(BUDGETS.ultra.gouttes, b.gouttes * 2), echelleEau: (b.echelleEau || 1) * 1.35 })])));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const nombre = (v, defaut = 0) => v != null && Number.isFinite(Number(v)) ? Number(v) : defaut;
   // Repère écran commun au Canvas et à l'optique : x vers la droite, y vers le bas.
@@ -105,7 +108,7 @@
         suivants: new Int16Array(BUDGETS.ultra.gouttes * FINES_PAR_ARRIVEE),
         fin: 0, prochain: 0, sequence: 0
       } : null,
-      creditEau: 0, creditNeige: 0, largeur: canvas ? canvas.clientWidth || canvas.width || 1 : 1280,
+      creditEau: 0, creditNeige: 0, furie: 0, largeur: canvas ? canvas.clientWidth || canvas.width || 1 : 1280,
       hauteur: canvas ? canvas.clientHeight || canvas.height || 1 : 720, dpr: 1, dprPalier: null, propre: true, libere: false,
       flux: { air: 0, vitesseAir: 0, vitesseIncidente: 0, expansion: 0, deriveX: 0, deriveY: 0, graviteX: 0, graviteY: 1, centreX: .5, centreY: .45 },
       opacite: 1, opaciteAbri: 1, impactsActifs: false, impactTampon: new Float32Array(4),
@@ -178,7 +181,7 @@
     p.taille = Number.isFinite(taille) ? taille : neige ? 4 + hache(seed + 31) * 7 : (1.1 + hache(seed + 31) ** 2 * 6.4) * echelle;
     p.taille = clamp(p.taille, .5, neige ? MAX_RAYON_NEIGE : MAX_RAYON_EAU);
     p.vitesse = .5 + hache(seed + 37) * 2.5; p.phase = hache(seed + 41) * TAU;
-    p.frequence = .27 + hache(seed + 43) * .65; p.glisse = hache(seed + 47) > .68 ? 1 : .04;
+    p.frequence = .27 + hache(seed + 43) * .65; p.glisse = hache(seed + 47) > .68 - .3 * e.furie ? 1 : .04;
     p.poids = 0; p.fondu = false; p.cos = Math.cos(p.phase); p.sin = Math.sin(p.phase);
     p.px = p.x; p.py = p.y; p.pa = 0; p.pp = 0; p.pr = p.taille; p.fonte = 0; p.traceAge = 0;
     // L'arrivée se tasse en 180–280 ms, puis seule la perle transportée demeure.
@@ -377,7 +380,9 @@
     // L'air évacue la pluie libre ; les pneus de la voiture devant continuent d'envoyer de nouveaux impacts.
     // Le sillage a son propre flux, qui reste abondant à 300 km/h sans ralentir l'évacuation des gouttes présentes.
     const exposition = (c.cockpit === false ? .60 : 1) * intensite;
-    const fluxPluie = eau * rythme / (1 + air * 3.5), fluxSpray = spray * (22 + vitesse * .36) / (1 + air * .55);
+    // Le déluge (furie) frappe plus souvent et l'air le chasse moins bien ; ses gouttes ruissellent davantage (deposer).
+    const furie = e.furie = eau > 0 ? clamp(Number(c.furie) || 0, 0, 1) : 0;
+    const fluxPluie = eau * rythme * (1 + 1.5 * furie) / (1 + air * 3.5 / (1 + furie)), fluxSpray = spray * (22 + vitesse * .36) / (1 + air * .55);
     e.creditEau = Math.min(4, e.creditEau + PAS * (fluxPluie + fluxSpray) * budget.gouttes / 24 * exposition);
     e.creditNeige = Math.min(2, e.creditNeige + PAS * flocons * (1 + vitesse * .035) * budget.neige / 12 * exposition / (1 + air * 3.5));
     while (e.creditEau >= 1) {
@@ -607,7 +612,8 @@
     }
     if (e.accumulateur + 1e-10 >= PAS) {
       dimensionner(e, c, budget);
-      while (e.accumulateur + 1e-10 >= PAS) { avancer(e, c, budget, pluie, neige, intensite); e.accumulateur -= PAS; }
+      const depots = Number(c.furie) > .5 && pluie > 0 ? BUDGETS_DELUGE[c.qualite] || BUDGETS_DELUGE.high : budget;
+      while (e.accumulateur + 1e-10 >= PAS) { avancer(e, c, depots, pluie, neige, intensite); e.accumulateur -= PAS; }
     }
     if (!e.propre || depotsDessinables(e)) dessiner(e, clamp(e.accumulateur / PAS, 0, 1));
     else montrer(e, false);
