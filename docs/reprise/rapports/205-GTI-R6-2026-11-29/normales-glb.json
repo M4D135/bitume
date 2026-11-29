@@ -1,0 +1,25 @@
+{
+  "description": "Angles between exported GLB normals and the derivative of the unchanged continuous side skin. Samples identified by unchanged world position, restricted to the painted sides away from seams/top tangent. Measured after merge_static_parts and clean_meshes, using GLB NORMAL accessors.",
+  "before": {
+    "samples": 5282,
+    "mean_deg": 0.7203226824482082,
+    "median_deg": 0.27389800314008406,
+    "p95_deg": 2.171305945084379,
+    "max_deg": 60.51358276145294,
+    "over_5_deg": 72,
+    "over_15_deg": 24
+  },
+  "after": {
+    "samples": 5282,
+    "mean_deg": 0.00425238733099215,
+    "median_deg": 0.00295981648788363,
+    "p95_deg": 0.01236702787652077,
+    "max_deg": 0.043802097738882544,
+    "over_5_deg": 0,
+    "over_15_deg": 0
+  },
+  "common_position_samples": 5282,
+  "positions_unchanged": true,
+  "before_source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+  "after_source_sha256": "103e4447486922e807d801f382d835a23ee854786a2b3e3929313504980d943e"
+}

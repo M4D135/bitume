@@ -1,0 +1,43 @@
+{
+  "valid": true,
+  "validator_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+  "basis": "Real revision 5 triangle, with isolated controlled mutations; no delivered asset modified",
+  "shape": "body__Amber_indicator_0",
+  "checks": {
+    "original_real_export_accepted": {
+      "triangles_compared": 1,
+      "max_corner_position_difference_m": 1.6253684411020544e-08,
+      "max_corner_normal_difference_degrees": 0.0029475660642811425,
+      "position_mismatches": 0,
+      "normal_mismatches": 0
+    },
+    "cyclic_corner_rotation_accepted": {
+      "triangles_compared": 1,
+      "max_corner_position_difference_m": 1.6253684411020544e-08,
+      "max_corner_normal_difference_degrees": 0.0029475660642811425,
+      "position_mismatches": 0,
+      "normal_mismatches": 0
+    },
+    "one_changed_corner_rejected": {
+      "triangles_compared": 1,
+      "max_corner_position_difference_m": 0.03541595053231661,
+      "max_corner_normal_difference_degrees": 0.0029475660642811425,
+      "position_mismatches": 1,
+      "normal_mismatches": 0
+    },
+    "reversed_winding_rejected": {
+      "triangles_compared": 1,
+      "max_corner_position_difference_m": 0.001017315177840829,
+      "max_corner_normal_difference_degrees": 0.893003167220214,
+      "position_mismatches": 1,
+      "normal_mismatches": 2
+    },
+    "unit_but_reversed_normal_rejected": {
+      "triangles_compared": 1,
+      "max_corner_position_difference_m": 1.6253684411020544e-08,
+      "max_corner_normal_difference_degrees": 179.99705243393572,
+      "position_mismatches": 0,
+      "normal_mismatches": 1
+    }
+  }
+}

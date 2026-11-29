@@ -2,10 +2,10 @@
   "valid": true,
   "errors": [],
   "warnings": [],
-  "ferro_triangles": 399707,
-  "glb_triangles": 399707,
-  "groups": 11,
-  "shapes": 77,
+  "ferro_triangles": 432198,
+  "glb_triangles": 432198,
+  "groups": 17,
+  "shapes": 90,
   "ferro_aabb_world_m": {
     "min": [
       -1.815999985,
@@ -44,14 +44,662 @@
   "max_shape_aabb_difference_m": 8.835401998918968e-08,
   "max_group_matrix_difference": 9.219415275651954e-08,
   "max_matrix_pivot_difference_m": 3.9102429610492455e-08,
-  "max_normal_length_error": 1.6707274386185134e-07,
+  "max_normal_length_error": 1.7605797053565908e-07,
   "max_normalized_coordinate": 0.5,
   "minimum_triangle_area_m2": 1.2301873593747055e-10,
   "degenerate_triangles": 0,
+  "surface_comparison": {
+    "method": "All material-ordered triangles; cyclic corners allowed, reversed winding rejected",
+    "position_tolerance_m": 1e-06,
+    "normal_tolerance_degrees": 0.15,
+    "triangles_compared": 432198,
+    "max_corner_position_difference_m": 2.532300158713514e-07,
+    "max_corner_normal_difference_degrees": 0.005909477849413286,
+    "position_mismatches": 0,
+    "normal_mismatches": 0,
+    "by_shape": {
+      "body__Amber_indicator_0": {
+        "triangles_compared": 1104,
+        "max_corner_position_difference_m": 1.9328454256626424e-08,
+        "max_corner_normal_difference_degrees": 0.004409454823335298,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Anthracite_mouldings_0": {
+        "triangles_compared": 19952,
+        "max_corner_position_difference_m": 2.1283535197759268e-08,
+        "max_corner_normal_difference_degrees": 0.004771593571328403,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Badge_silver_0": {
+        "triangles_compared": 1102,
+        "max_corner_position_difference_m": 8.1317717016252e-08,
+        "max_corner_normal_difference_degrees": 0.004213355644787613,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Bright_metal_0": {
+        "triangles_compared": 1784,
+        "max_corner_position_difference_m": 5.9396889996796876e-08,
+        "max_corner_normal_difference_degrees": 0.00453800940658669,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Carrosserie_peinture_0": {
+        "triangles_compared": 71626,
+        "max_corner_position_difference_m": 2.0790464091670546e-08,
+        "max_corner_normal_difference_degrees": 0.004785309741285863,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__GTI_red_inlay_0": {
+        "triangles_compared": 1638,
+        "max_corner_position_difference_m": 2.0029029424339452e-08,
+        "max_corner_normal_difference_degrees": 0.0044394468673119546,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Headlamp_glass_0": {
+        "triangles_compared": 240,
+        "max_corner_position_difference_m": 6.151812783948841e-09,
+        "max_corner_normal_difference_degrees": 0.0035735552435818933,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Headlamp_moulded_prismatic_glass_0": {
+        "triangles_compared": 8064,
+        "max_corner_position_difference_m": 6.833017813253547e-09,
+        "max_corner_normal_difference_degrees": 0.004642574590835062,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Headlamp_moulded_prismatic_glass_1": {
+        "triangles_compared": 2688,
+        "max_corner_position_difference_m": 6.830847133126261e-09,
+        "max_corner_normal_difference_degrees": 0.004510665393725849,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Lamp_reflector_0": {
+        "triangles_compared": 2696,
+        "max_corner_position_difference_m": 1.9770853224977766e-08,
+        "max_corner_normal_difference_degrees": 0.004642876589251795,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Mirror_silver_0": {
+        "triangles_compared": 192,
+        "max_corner_position_difference_m": 8.943598846819568e-09,
+        "max_corner_normal_difference_degrees": 0.004028810111497946,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Moulding_ridges_0": {
+        "triangles_compared": 3605,
+        "max_corner_position_difference_m": 1.903463744186096e-08,
+        "max_corner_normal_difference_degrees": 0.004343339880459304,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Plate_characters_0": {
+        "triangles_compared": 652,
+        "max_corner_position_difference_m": 2.532300158713514e-07,
+        "max_corner_normal_difference_degrees": 0.005909477849413286,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Recesses_0": {
+        "triangles_compared": 5668,
+        "max_corner_position_difference_m": 2.0307251856118522e-08,
+        "max_corner_normal_difference_degrees": 0.004329619924272621,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Red_lens_prisms_0": {
+        "triangles_compared": 1088,
+        "max_corner_position_difference_m": 7.436728772675985e-09,
+        "max_corner_normal_difference_degrees": 0.004336065875947261,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Red_tail_lens_0": {
+        "triangles_compared": 792,
+        "max_corner_position_difference_m": 7.5783880990867e-09,
+        "max_corner_normal_difference_degrees": 0.004352094392975399,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Steel_0": {
+        "triangles_compared": 3024,
+        "max_corner_position_difference_m": 7.662436893845991e-08,
+        "max_corner_normal_difference_degrees": 0.004871099799317514,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Tire_and_seal_rubber_0": {
+        "triangles_compared": 14084,
+        "max_corner_position_difference_m": 2.0506140834138816e-08,
+        "max_corner_normal_difference_degrees": 0.004525702379855206,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Underseal_0": {
+        "triangles_compared": 376,
+        "max_corner_position_difference_m": 7.025764880735818e-08,
+        "max_corner_normal_difference_degrees": 0.003862093477932543,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Yellow_driving_lights_0": {
+        "triangles_compared": 264,
+        "max_corner_position_difference_m": 6.230063232571544e-09,
+        "max_corner_normal_difference_degrees": 0.004179999393016946,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "body__Yellow_lens_fluting_0": {
+        "triangles_compared": 2888,
+        "max_corner_position_difference_m": 1.921457930438319e-08,
+        "max_corner_normal_difference_degrees": 0.004426060822143795,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "front_numberplate_0": {
+        "triangles_compared": 144,
+        "max_corner_position_difference_m": 2.2035096020143736e-09,
+        "max_corner_normal_difference_degrees": 0.003838983303833055,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "rear_numberplate_0": {
+        "triangles_compared": 144,
+        "max_corner_position_difference_m": 2.2600476087472484e-09,
+        "max_corner_normal_difference_degrees": 0.004290765154504093,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "glazing__Heated_window_filament_0": {
+        "triangles_compared": 2196,
+        "max_corner_position_difference_m": 6.6149847874966565e-09,
+        "max_corner_normal_difference_degrees": 0.004047902118861907,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "glazing__Slight_green_glazing_0": {
+        "triangles_compared": 16827,
+        "max_corner_position_difference_m": 1.4644112273408825e-08,
+        "max_corner_normal_difference_degrees": 0.004884515514042133,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_anthracite_plastic_0": {
+        "triangles_compared": 10464,
+        "max_corner_position_difference_m": 1.384342393961414e-08,
+        "max_corner_normal_difference_degrees": 0.004743987946509297,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_black_bolsters_0": {
+        "triangles_compared": 6080,
+        "max_corner_position_difference_m": 1.1275892218404932e-08,
+        "max_corner_normal_difference_degrees": 0.004698430640975545,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_blue_symbols_0": {
+        "triangles_compared": 94,
+        "max_corner_position_difference_m": 1.2492214353250198e-07,
+        "max_corner_normal_difference_degrees": 0.0030205917966328183,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_brushed_metal_0": {
+        "triangles_compared": 672,
+        "max_corner_position_difference_m": 7.725007355326467e-09,
+        "max_corner_normal_difference_degrees": 0.004273887775366036,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_clock_lcd_0": {
+        "triangles_compared": 216,
+        "max_corner_position_difference_m": 1.84531948966769e-09,
+        "max_corner_normal_difference_degrees": 0.00451792377509639,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_green_symbols_0": {
+        "triangles_compared": 74,
+        "max_corner_position_difference_m": 4.930570641532395e-08,
+        "max_corner_normal_difference_degrees": 0.00281311329668961,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_headliner_0": {
+        "triangles_compared": 1044,
+        "max_corner_position_difference_m": 8.74394371074281e-09,
+        "max_corner_normal_difference_degrees": 0.003950776917041566,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_instrument_black_0": {
+        "triangles_compared": 2490,
+        "max_corner_position_difference_m": 8.842199855605192e-09,
+        "max_corner_normal_difference_degrees": 0.004553027008774027,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_instrument_print_0": {
+        "triangles_compared": 9077,
+        "max_corner_position_difference_m": 3.936267319071325e-08,
+        "max_corner_normal_difference_degrees": 0.004772009683302308,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_Mirror_silver_0": {
+        "triangles_compared": 108,
+        "max_corner_position_difference_m": 1.3480207661893195e-09,
+        "max_corner_normal_difference_degrees": 0.004424915170246739,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_moulded_rubber_0": {
+        "triangles_compared": 1176,
+        "max_corner_position_difference_m": 8.5852677334823e-09,
+        "max_corner_normal_difference_degrees": 0.004206923878427446,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_ramier_dark_0": {
+        "triangles_compared": 3448,
+        "max_corner_position_difference_m": 1.0706652242770369e-08,
+        "max_corner_normal_difference_degrees": 0.004111088819723502,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_ramier_dark_thread_0": {
+        "triangles_compared": 13440,
+        "max_corner_position_difference_m": 8.283190257193236e-09,
+        "max_corner_normal_difference_degrees": 0.004299282465345787,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_ramier_dark_weft_0": {
+        "triangles_compared": 8544,
+        "max_corner_position_difference_m": 8.007429694810509e-09,
+        "max_corner_normal_difference_degrees": 0.004388511734294813,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_ramier_grey_0": {
+        "triangles_compared": 3288,
+        "max_corner_position_difference_m": 1.0295311353151695e-08,
+        "max_corner_normal_difference_degrees": 0.004058309639283504,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_ramier_grey_thread_0": {
+        "triangles_compared": 13440,
+        "max_corner_position_difference_m": 8.121765270093572e-09,
+        "max_corner_normal_difference_degrees": 0.0042547081339976605,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_ramier_grey_weft_0": {
+        "triangles_compared": 8544,
+        "max_corner_position_difference_m": 8.100332013153444e-09,
+        "max_corner_normal_difference_degrees": 0.0043702985896943965,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_red_carpet_0": {
+        "triangles_compared": 564,
+        "max_corner_position_difference_m": 1.2800345222916057e-08,
+        "max_corner_normal_difference_degrees": 0.0038485249444020113,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_red_stitching_0": {
+        "triangles_compared": 6245,
+        "max_corner_position_difference_m": 1.0680050861516418e-08,
+        "max_corner_normal_difference_degrees": 0.004526914629606256,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_satin_switches_0": {
+        "triangles_compared": 11094,
+        "max_corner_position_difference_m": 1.4263107046053528e-08,
+        "max_corner_normal_difference_degrees": 0.004876441619828174,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_fuel_needle_0": {
+        "triangles_compared": 1,
+        "max_corner_position_difference_m": 2.401139739629697e-08,
+        "max_corner_normal_difference_degrees": 0.002490998410442085,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_fuel_needle_hub_0": {
+        "triangles_compared": 24,
+        "max_corner_position_difference_m": 2.5066769537923174e-08,
+        "max_corner_normal_difference_degrees": 0.0031901105773199413,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_oil_pressure_needle_0": {
+        "triangles_compared": 1,
+        "max_corner_position_difference_m": 1.2608673807017604e-08,
+        "max_corner_normal_difference_degrees": 0.002928300975995718,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_oil_pressure_needle_hub_0": {
+        "triangles_compared": 24,
+        "max_corner_position_difference_m": 2.9534897807074227e-08,
+        "max_corner_normal_difference_degrees": 0.0034577763111625303,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_oil_temperature_needle_0": {
+        "triangles_compared": 1,
+        "max_corner_position_difference_m": 1.0338184910753637e-08,
+        "max_corner_normal_difference_degrees": 0.002926869925724772,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_oil_temperature_needle_hub_0": {
+        "triangles_compared": 24,
+        "max_corner_position_difference_m": 2.97243449163359e-08,
+        "max_corner_normal_difference_degrees": 0.0031434622768882624,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_speedometer_needle_0": {
+        "triangles_compared": 1,
+        "max_corner_position_difference_m": 2.944181476997546e-08,
+        "max_corner_normal_difference_degrees": 0.0029927143622582417,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_speedometer_needle_hub_0": {
+        "triangles_compared": 24,
+        "max_corner_position_difference_m": 2.6966085299333475e-08,
+        "max_corner_normal_difference_degrees": 0.002907390361710034,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_tachometer_needle_0": {
+        "triangles_compared": 1,
+        "max_corner_position_difference_m": 2.6357782949774073e-08,
+        "max_corner_normal_difference_degrees": 0.0022829859409165968,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_tachometer_needle_hub_0": {
+        "triangles_compared": 24,
+        "max_corner_position_difference_m": 2.602527027665828e-08,
+        "max_corner_normal_difference_degrees": 0.00295571195795804,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_water_temperature_needle_0": {
+        "triangles_compared": 1,
+        "max_corner_position_difference_m": 2.827041592517669e-08,
+        "max_corner_normal_difference_degrees": 0.0025626941503569117,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_water_temperature_needle_hub_0": {
+        "triangles_compared": 24,
+        "max_corner_position_difference_m": 2.4003687013344095e-08,
+        "max_corner_normal_difference_degrees": 0.003140489813601525,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_steering_anthracite_plastic_0": {
+        "triangles_compared": 564,
+        "max_corner_position_difference_m": 3.19341425922282e-08,
+        "max_corner_normal_difference_degrees": 0.003919259152835334,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_steering_black_bolsters_0": {
+        "triangles_compared": 2620,
+        "max_corner_position_difference_m": 4.389524003294659e-08,
+        "max_corner_normal_difference_degrees": 0.004696536504025367,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_steering_ramier_dark_thread_0": {
+        "triangles_compared": 1200,
+        "max_corner_position_difference_m": 3.9831792689368506e-08,
+        "max_corner_normal_difference_degrees": 0.004070183527370156,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_steering_red_stitching_0": {
+        "triangles_compared": 288,
+        "max_corner_position_difference_m": 2.0073261938408632e-08,
+        "max_corner_normal_difference_degrees": 0.003982518576533978,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "cabin_steering_satin_switches_0": {
+        "triangles_compared": 1916,
+        "max_corner_position_difference_m": 3.941191852832174e-08,
+        "max_corner_normal_difference_degrees": 0.0041640966139635935,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "FL_brake_disc_0": {
+        "triangles_compared": 764,
+        "max_corner_position_difference_m": 2.691194873838691e-09,
+        "max_corner_normal_difference_degrees": 0.0039358035383163445,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "FL_tire_0": {
+        "triangles_compared": 7168,
+        "max_corner_position_difference_m": 3.991938079080217e-09,
+        "max_corner_normal_difference_degrees": 0.004415715483668464,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FL__Raised_tire_lettering_0": {
+        "triangles_compared": 3078,
+        "max_corner_position_difference_m": 3.733503725627701e-09,
+        "max_corner_normal_difference_degrees": 0.003913740115134002,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FL__Recesses_0": {
+        "triangles_compared": 2268,
+        "max_corner_position_difference_m": 8.235445650282088e-09,
+        "max_corner_normal_difference_degrees": 0.004157352212303496,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FL__Speedline_satin_alloy_0": {
+        "triangles_compared": 23324,
+        "max_corner_position_difference_m": 5.47435906903386e-09,
+        "max_corner_normal_difference_degrees": 0.004731646516558333,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FL__Steel_0": {
+        "triangles_compared": 1564,
+        "max_corner_position_difference_m": 3.769289158752686e-09,
+        "max_corner_normal_difference_degrees": 0.004253762497172405,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FL__Tread_grooves_0": {
+        "triangles_compared": 2464,
+        "max_corner_position_difference_m": 4.116199145523631e-09,
+        "max_corner_normal_difference_degrees": 0.004653163968836828,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "FR_brake_disc_0": {
+        "triangles_compared": 764,
+        "max_corner_position_difference_m": 2.843160000590869e-09,
+        "max_corner_normal_difference_degrees": 0.003946488774128595,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "FR_tire_0": {
+        "triangles_compared": 7168,
+        "max_corner_position_difference_m": 1.6203974653641917e-08,
+        "max_corner_normal_difference_degrees": 0.004409691211097736,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FR__Raised_tire_lettering_0": {
+        "triangles_compared": 3078,
+        "max_corner_position_difference_m": 1.574925346026466e-08,
+        "max_corner_normal_difference_degrees": 0.00391374421260568,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FR__Recesses_0": {
+        "triangles_compared": 2268,
+        "max_corner_position_difference_m": 7.675670326724458e-09,
+        "max_corner_normal_difference_degrees": 0.0041641012528135495,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FR__Speedline_satin_alloy_0": {
+        "triangles_compared": 23324,
+        "max_corner_position_difference_m": 9.170978236716775e-09,
+        "max_corner_normal_difference_degrees": 0.004736156764941873,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FR__Steel_0": {
+        "triangles_compared": 1564,
+        "max_corner_position_difference_m": 4.2514090728488635e-09,
+        "max_corner_normal_difference_degrees": 0.0042521033981310664,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_FR__Tread_grooves_0": {
+        "triangles_compared": 2464,
+        "max_corner_position_difference_m": 1.3861944989413413e-08,
+        "max_corner_normal_difference_degrees": 0.004656952553714232,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "RL_brake_disc_0": {
+        "triangles_compared": 764,
+        "max_corner_position_difference_m": 2.691194873838691e-09,
+        "max_corner_normal_difference_degrees": 0.0039358035383163445,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "RL_tire_0": {
+        "triangles_compared": 7168,
+        "max_corner_position_difference_m": 3.991938079080217e-09,
+        "max_corner_normal_difference_degrees": 0.004415715483668464,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RL__Raised_tire_lettering_0": {
+        "triangles_compared": 3078,
+        "max_corner_position_difference_m": 3.5566544716026165e-09,
+        "max_corner_normal_difference_degrees": 0.003913740115134002,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RL__Recesses_0": {
+        "triangles_compared": 2268,
+        "max_corner_position_difference_m": 8.059690631390157e-09,
+        "max_corner_normal_difference_degrees": 0.004157352212303496,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RL__Speedline_satin_alloy_0": {
+        "triangles_compared": 23324,
+        "max_corner_position_difference_m": 5.47435906903386e-09,
+        "max_corner_normal_difference_degrees": 0.004731646516558333,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RL__Steel_0": {
+        "triangles_compared": 1564,
+        "max_corner_position_difference_m": 3.722288546904598e-09,
+        "max_corner_normal_difference_degrees": 0.004253762497172405,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RL__Tread_grooves_0": {
+        "triangles_compared": 2464,
+        "max_corner_position_difference_m": 4.160934902680291e-09,
+        "max_corner_normal_difference_degrees": 0.004653163968836828,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "RR_brake_disc_0": {
+        "triangles_compared": 764,
+        "max_corner_position_difference_m": 2.7849594090596846e-09,
+        "max_corner_normal_difference_degrees": 0.003946488774128595,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "RR_tire_0": {
+        "triangles_compared": 7168,
+        "max_corner_position_difference_m": 1.622809451226118e-08,
+        "max_corner_normal_difference_degrees": 0.004409691211097736,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RR__Raised_tire_lettering_0": {
+        "triangles_compared": 3078,
+        "max_corner_position_difference_m": 1.6035517784675884e-08,
+        "max_corner_normal_difference_degrees": 0.00391374421260568,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RR__Recesses_0": {
+        "triangles_compared": 2268,
+        "max_corner_position_difference_m": 7.532782181835442e-09,
+        "max_corner_normal_difference_degrees": 0.0041641012528135495,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RR__Speedline_satin_alloy_0": {
+        "triangles_compared": 23324,
+        "max_corner_position_difference_m": 8.892206836256637e-09,
+        "max_corner_normal_difference_degrees": 0.004736156764941873,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RR__Steel_0": {
+        "triangles_compared": 1564,
+        "max_corner_position_difference_m": 4.3043780675411596e-09,
+        "max_corner_normal_difference_degrees": 0.0042521033981310664,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      },
+      "wheel_RR__Tread_grooves_0": {
+        "triangles_compared": 2464,
+        "max_corner_position_difference_m": 1.3793173148336458e-08,
+        "max_corner_normal_difference_degrees": 0.004656952553714232,
+        "position_mismatches": 0,
+        "normal_mismatches": 0
+      }
+    }
+  },
   "triangles_by_group": {
-    "body": 138587,
-    "glazing": 19024,
-    "interior": 72988,
+    "body": 143815,
+    "glazing": 19023,
+    "interior": 100102,
+    "needle_fuel": 25,
+    "needle_oil_pressure": 25,
+    "needle_oil_temperature": 25,
+    "needle_speedometer": 25,
+    "needle_tachometer": 25,
+    "needle_water_temperature": 25,
     "steering_wheel": 6588,
     "wheel_FL": 40630,
     "wheel_FR": 40630,
@@ -92,17 +740,30 @@
     "cabin_green_symbols_0": 3.4361835432594745e-08,
     "cabin_headliner_0": 5.639038125337947e-10,
     "cabin_instrument_black_0": 6.031188881649996e-10,
-    "cabin_instrument_needles_0": 2.713055524683483e-08,
     "cabin_instrument_print_0": 1.51096267719808e-08,
     "cabin_Mirror_silver_0": 6.527175744341918e-10,
     "cabin_moulded_rubber_0": 5.694885674145667e-10,
     "cabin_ramier_dark_0": 6.035156818740006e-10,
-    "cabin_ramier_dark_thread_0": 2.875366611476693e-10,
+    "cabin_ramier_dark_thread_0": 5.474090070123339e-10,
+    "cabin_ramier_dark_weft_0": 5.125730950794605e-10,
     "cabin_ramier_grey_0": 3.964844008663704e-10,
-    "cabin_ramier_grey_thread_0": 2.875366611476693e-10,
+    "cabin_ramier_grey_thread_0": 5.577391881672611e-10,
+    "cabin_ramier_grey_weft_0": 5.975646644174049e-10,
     "cabin_red_carpet_0": 5.367432054370624e-10,
     "cabin_red_stitching_0": 5.682984083321685e-10,
     "cabin_satin_switches_0": 5.666961344630295e-10,
+    "cabin_fuel_needle_0": 1.632911594828812e-08,
+    "cabin_fuel_needle_hub_0": 2.2631869267542015e-08,
+    "cabin_oil_pressure_needle_0": 8.962940889478688e-09,
+    "cabin_oil_pressure_needle_hub_0": 1.493527979068432e-08,
+    "cabin_oil_temperature_needle_0": 6.122427453902901e-09,
+    "cabin_oil_temperature_needle_hub_0": 1.4541400139567173e-08,
+    "cabin_speedometer_needle_0": 2.8752178082847024e-08,
+    "cabin_speedometer_needle_hub_0": 2.104783547451916e-08,
+    "cabin_tachometer_needle_0": 1.0601957201039625e-08,
+    "cabin_tachometer_needle_hub_0": 2.104783547451916e-08,
+    "cabin_water_temperature_needle_0": 2.7630555288205016e-08,
+    "cabin_water_temperature_needle_hub_0": 2.2631869267542015e-08,
     "cabin_steering_anthracite_plastic_0": 2.5930427333120676e-08,
     "cabin_steering_black_bolsters_0": 3.1384866677752754e-08,
     "cabin_steering_ramier_dark_thread_0": 2.8859603817821267e-08,
@@ -167,13 +828,13 @@
   "files": {
     "ferro": {
       "name": "peugeot-205-gti.ferro.json.gz",
-      "bytes": 12116709,
-      "sha256": "afbb9674ddd5f7b77dd1ce32f14525cd593aa56e904db8f83f8e122a51363d73"
+      "bytes": 13095469,
+      "sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0"
     },
     "glb": {
       "name": "peugeot-205-gti.glb",
-      "bytes": 6838844,
-      "sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150"
+      "bytes": 7772220,
+      "sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e"
     }
   }
 }

@@ -1,0 +1,143 @@
+{
+  "source_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+  "axes": "X forward, Y left, Z up; metres",
+  "method": "Evaluated Blender meshes before material batching. Exact triangle BVH overlap, AABB separation and symmetric vertex-to-triangle nearest distance. Nearest distances are sampled at all actual vertices; AABB separation is a conservative lower bound.",
+  "groups": {
+    "driver_vent": {
+      "objects": 21,
+      "bounds_xyz": [
+        [
+          0.37792205810546875,
+          0.4525471031665802
+        ],
+        [
+          0.5360000133514404,
+          0.6340000033378601
+        ],
+        [
+          0.8755000233650208,
+          0.9645000100135803
+        ]
+      ]
+    },
+    "instrument_hood": {
+      "objects": 1,
+      "bounds_xyz": [
+        [
+          0.37168243527412415,
+          0.44394901394844055
+        ],
+        [
+          0.09470000863075256,
+          0.5292999744415283
+        ],
+        [
+          0.8216800093650818,
+          1.028320074081421
+        ]
+      ]
+    },
+    "dashboard_shell": {
+      "objects": 1,
+      "bounds_xyz": [
+        [
+          0.37400001287460327,
+          0.7419923543930054
+        ],
+        [
+          -0.6349999904632568,
+          0.6380000114440918
+        ],
+        [
+          0.6370000243186951,
+          0.9850000143051147
+        ]
+      ]
+    },
+    "left_door": {
+      "objects": 15,
+      "bounds_xyz": [
+        [
+          -0.4593118131160736,
+          0.6207826137542725
+        ],
+        [
+          0.5525000095367432,
+          0.6759999990463257
+        ],
+        [
+          0.3970000147819519,
+          0.8949999809265137
+        ]
+      ]
+    },
+    "right_door": {
+      "objects": 15,
+      "bounds_xyz": [
+        [
+          -0.4593118131160736,
+          0.6207826137542725
+        ],
+        [
+          -0.6759999990463257,
+          -0.5525000095367432
+        ],
+        [
+          0.3970000147819519,
+          0.8949999809265137
+        ]
+      ]
+    }
+  },
+  "checks": [
+    {
+      "a": "driver_vent",
+      "b": "left_door",
+      "tested_object_pairs": 315,
+      "triangle_intersections": [],
+      "minimum_aabb_separation_m": 0.009999990463256836,
+      "nearest_vertex_surface_m": 0.018563369289040565,
+      "nearest_pair": [
+        "cabin_vent_driver_side_flush_frame",
+        "cabin_door_card_L"
+      ]
+    },
+    {
+      "a": "driver_vent",
+      "b": "instrument_hood",
+      "tested_object_pairs": 21,
+      "triangle_intersections": [],
+      "minimum_aabb_separation_m": 0.006700038909912109,
+      "nearest_vertex_surface_m": 0.006949212402105331,
+      "nearest_pair": [
+        "cabin_vent_driver_side_flush_frame",
+        "cabin_instrument_hood_open"
+      ]
+    },
+    {
+      "a": "dashboard_shell",
+      "b": "left_door",
+      "tested_object_pairs": 15,
+      "triangle_intersections": [],
+      "minimum_aabb_separation_m": 0.0059999823570251465,
+      "nearest_vertex_surface_m": 0.0059999823570251465,
+      "nearest_pair": [
+        "cabin_dashboard_sculpted_shell",
+        "cabin_door_card_L"
+      ]
+    },
+    {
+      "a": "dashboard_shell",
+      "b": "right_door",
+      "tested_object_pairs": 15,
+      "triangle_intersections": [],
+      "minimum_aabb_separation_m": 0.009000003337860107,
+      "nearest_vertex_surface_m": 0.009000003337860107,
+      "nearest_pair": [
+        "cabin_dashboard_sculpted_shell",
+        "cabin_door_card_R"
+      ]
+    }
+  ],
+  "passed": true
+}

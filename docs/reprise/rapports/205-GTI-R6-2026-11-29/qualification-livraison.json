@@ -1,0 +1,948 @@
+{
+  "format": "bitume-205-r6-delivery-qualification/v1",
+  "at": "2026-11-29T01:07:45+01:00",
+  "asset_revision": 6,
+  "passed": true,
+  "scope": "Qualification technique des exports figés et contrôle des empreintes de la copie de livraison. Réception des captures finales, publication GitHub et CI suivies séparément.",
+  "method": "Réutilisation des contrôles géométriques déjà positifs après vérification SHA-256 des sources, exports et rapports. Aucun modèle régénéré ni résultat de test ancien attribué à des fichiers différents.",
+  "counts": {
+    "checks": 106,
+    "failures": 0,
+    "frozen_sources": 16,
+    "delivery_artifacts": 24,
+    "triangles": 432198,
+    "lod_triangles": [
+      149807,
+      50614
+    ],
+    "collision_triangles": 496,
+    "collision_parts": 5,
+    "needle_pivots": 6,
+    "animation_channels": 6,
+    "animation_seconds": 6,
+    "colours": 6
+  },
+  "geometry": {
+    "main_degenerate_triangles": 0,
+    "ferro_degenerate_triangles": 0,
+    "blender_reexport_binary_geometry_identical": true,
+    "blender_reexport_scene_fields_equal": {
+      "scenes": true,
+      "scene": true,
+      "nodes": true,
+      "meshes": true,
+      "accessors": true,
+      "bufferViews": true,
+      "buffers": true
+    },
+    "ferro_max_corner_position_difference_m": 2.532300158713514e-07,
+    "ferro_max_corner_normal_difference_degrees": 0.005909477849413286,
+    "ferro_position_mismatches": 0,
+    "ferro_normal_mismatches": 0,
+    "lods": [
+      {
+        "level": 1,
+        "triangles": 149807,
+        "bounds_max_error_m": 0.00021,
+        "pivot_max_error": 3.358061606562046e-08,
+        "six_material_variants": true
+      },
+      {
+        "level": 2,
+        "triangles": 50614,
+        "bounds_max_error_m": 0.0008734000000000001,
+        "pivot_max_error": 3.358061606562046e-08,
+        "six_material_variants": true
+      }
+    ],
+    "clearances": [
+      {
+        "pair": "driver_vent / left_door",
+        "object_pairs": 315,
+        "intersections": 0,
+        "aabb_lower_bound_m": 0.009999990463256836
+      },
+      {
+        "pair": "driver_vent / instrument_hood",
+        "object_pairs": 21,
+        "intersections": 0,
+        "aabb_lower_bound_m": 0.006700038909912109
+      },
+      {
+        "pair": "dashboard_shell / left_door",
+        "object_pairs": 15,
+        "intersections": 0,
+        "aabb_lower_bound_m": 0.0059999823570251465
+      },
+      {
+        "pair": "dashboard_shell / right_door",
+        "object_pairs": 15,
+        "intersections": 0,
+        "aabb_lower_bound_m": 0.009000003337860107
+      }
+    ]
+  },
+  "instruments": {
+    "pivot_names": [
+      "needle_fuel",
+      "needle_oil_pressure",
+      "needle_oil_temperature",
+      "needle_speedometer",
+      "needle_tachometer",
+      "needle_water_temperature"
+    ],
+    "ids": [
+      "fuel",
+      "oil_pressure",
+      "oil_temperature",
+      "speedometer",
+      "tachometer",
+      "water_temperature"
+    ],
+    "demo": {
+      "seconds": 6,
+      "channels": 6,
+      "rest_return": true,
+      "poses_validated": [
+        "rest",
+        "0%",
+        "50%",
+        "100%",
+        "50%",
+        "0%",
+        "rest"
+      ],
+      "quaternion_max_error": 3.087360104689542e-08,
+      "actual_geometry_checks": [
+        {
+          "id": "fuel",
+          "max_scale_direction_error_degrees": 2.1327258847706145e-05,
+          "max_plane_error_m": 6.292639066068917e-09,
+          "radius_drift_m": 5.551115123125783e-17
+        },
+        {
+          "id": "oil_pressure",
+          "max_scale_direction_error_degrees": 8.898926578899368e-05,
+          "max_plane_error_m": 2.5854222219503717e-08,
+          "radius_drift_m": 6.591949208711867e-17
+        },
+        {
+          "id": "oil_temperature",
+          "max_scale_direction_error_degrees": 9.534400366143583e-05,
+          "max_plane_error_m": 2.2021050022098115e-08,
+          "radius_drift_m": 3.8163916471489756e-17
+        },
+        {
+          "id": "speedometer",
+          "max_scale_direction_error_degrees": 2.4920832290610958e-05,
+          "max_plane_error_m": 5.697994256981254e-09,
+          "radius_drift_m": 4.163336342344337e-17
+        },
+        {
+          "id": "tachometer",
+          "max_scale_direction_error_degrees": 3.0003797379776638e-05,
+          "max_plane_error_m": 1.0745397058253836e-08,
+          "radius_drift_m": 2.0816681711721685e-17
+        },
+        {
+          "id": "water_temperature",
+          "max_scale_direction_error_degrees": 3.034201511929683e-05,
+          "max_plane_error_m": 4.418883670434526e-10,
+          "radius_drift_m": 6.591949208711867e-17
+        }
+      ]
+    },
+    "main_asset_contains_animation": false
+  },
+  "evidence": {
+    "synthesis": "synthese-validation.json",
+    "synthesis_sha256": "c97e949fc156fd8197399c1e59718f646a6fd6fdfb3ac80e9adf7eb79c571346",
+    "blender": "concordance-blend-glb.json",
+    "blender_sha256": "543ac05d5aaa8d3ab9944fe3f820a1a3f17b4a4279a9faafc93e004eb2c2407b",
+    "integration": "../../../../modeles/peugeot-205-gti/validation-integration.json",
+    "integration_sha256": "d81e23572a1444bf2bcfe0a6daaefce9e0160910b72957668f359da222699215",
+    "colours": "validation-couleurs.json",
+    "colours_sha256": "03522725654a2235230591e04e67c2d77381d30df6bd03095db0e37d38a4d515"
+  },
+  "visual_review": {
+    "reviewed": [
+      "lods-validation.png",
+      "aiguilles-techniques-0.png",
+      "aiguilles-techniques-50.png",
+      "aiguilles-techniques-100.png"
+    ],
+    "source_directory": "/workspace/scratch/9644a048b147/qa-r6",
+    "source_manifests": [
+      {
+        "manifest": "aiguilles-rendus.json",
+        "sha256": "fa8ec9607da22b35aa742cb676f898add36f8a2a51cc6dac2ab1e921182d835b",
+        "images": [
+          "aiguilles-techniques-0.png",
+          "aiguilles-techniques-50.png",
+          "aiguilles-techniques-100.png"
+        ]
+      },
+      {
+        "manifest": "lods-rendus.json",
+        "sha256": "54faf030a2109be60d76fad105c847277df8f2f8ec352be02e7bcebfa247859f",
+        "images": [
+          "lod0.png",
+          "lod1.png",
+          "lod2.png"
+        ]
+      }
+    ],
+    "findings": [
+      "Les six aiguilles sont visibles et changent réellement de direction entre 0 %, 50 % et 100 %. Leurs moyeux restent à la même place.",
+      "La caméra des aiguilles est une vue technique orthographique placée devant le volant. Aucune géométrie du modèle n’est supprimée ou masquée.",
+      "LOD 1 et LOD 2 conservent la silhouette et les marques visibles. Le LOD 2 montre des reflets et optiques plus facettés de près ; utilisation prévue à distance. Le poste de conduite utilise le modèle détaillé."
+    ],
+    "lod_sheet_sha256": "e58a89496d2fa15b0890e1d386149140432f3f3b118d70e8320cef8fb1a23657",
+    "repository_directory": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration",
+    "copied_evidence": [
+      {
+        "file": "visuels-integration/lod0.png",
+        "bytes": 306947,
+        "sha256": "a88e318f946a0b9bc569480afd7627cae8d25ec0878ee7e66a0831eff64df8b4",
+        "source_sha256": "a88e318f946a0b9bc569480afd7627cae8d25ec0878ee7e66a0831eff64df8b4",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/lod1.png",
+        "bytes": 307969,
+        "sha256": "d4d670d6b0c6a57738e702191a334bcd885ed9d3c55c2041f910cadcb48f74ba",
+        "source_sha256": "d4d670d6b0c6a57738e702191a334bcd885ed9d3c55c2041f910cadcb48f74ba",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/lod2.png",
+        "bytes": 306446,
+        "sha256": "66d865245bbbeb9ba98342b5cba5d81465adcc4b4cca374890ab8fdf98bcd1ac",
+        "source_sha256": "66d865245bbbeb9ba98342b5cba5d81465adcc4b4cca374890ab8fdf98bcd1ac",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/lods-validation.png",
+        "bytes": 323854,
+        "sha256": "e58a89496d2fa15b0890e1d386149140432f3f3b118d70e8320cef8fb1a23657",
+        "source_sha256": "e58a89496d2fa15b0890e1d386149140432f3f3b118d70e8320cef8fb1a23657",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/aiguilles-techniques-0.png",
+        "bytes": 738722,
+        "sha256": "46c9b419e484dc9c34bb3b63aeb74af15c6252e94907932786456b3d297409c9",
+        "source_sha256": "46c9b419e484dc9c34bb3b63aeb74af15c6252e94907932786456b3d297409c9",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/aiguilles-techniques-50.png",
+        "bytes": 738639,
+        "sha256": "907343f2c4e897c7b1bb7356d76c58ee093a960ccbc74da72a06b6239559dc22",
+        "source_sha256": "907343f2c4e897c7b1bb7356d76c58ee093a960ccbc74da72a06b6239559dc22",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/aiguilles-techniques-100.png",
+        "bytes": 738644,
+        "sha256": "74a9b6238307ef14117c576fb877d44be96df7166213870f03ad935f77072bd8",
+        "source_sha256": "74a9b6238307ef14117c576fb877d44be96df7166213870f03ad935f77072bd8",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/lods-rendus.json",
+        "bytes": 3021,
+        "sha256": "54faf030a2109be60d76fad105c847277df8f2f8ec352be02e7bcebfa247859f",
+        "source_sha256": "54faf030a2109be60d76fad105c847277df8f2f8ec352be02e7bcebfa247859f",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/aiguilles-rendus.json",
+        "bytes": 1874,
+        "sha256": "fa8ec9607da22b35aa742cb676f898add36f8a2a51cc6dac2ab1e921182d835b",
+        "source_sha256": "fa8ec9607da22b35aa742cb676f898add36f8a2a51cc6dac2ab1e921182d835b",
+        "identical": true
+      },
+      {
+        "file": "visuels-integration/rendre-aiguilles-techniques.py",
+        "bytes": 2582,
+        "sha256": "c8f9765e1d29ce1f515c08e4940fe3c47db290e9d6a7edfa9220307d4ae839d7",
+        "source_sha256": "c8f9765e1d29ce1f515c08e4940fe3c47db290e9d6a7edfa9220307d4ae839d7",
+        "identical": true
+      }
+    ],
+    "temporary_pose_glbs": "Les trois GLB de poses sont des intermédiaires reproductibles par le script technique et integration.py ; leurs empreintes figurent dans aiguilles-rendus.json. Ils ne sont pas livrés en doublon.",
+    "technical_script_sha256_matches_manifest": true
+  },
+  "limitations": [
+    "L’intégration dans le jeu, sa physique, ses shaders et ses performances ne sont pas qualifiées par ce rapport.",
+    "Le proxy de collision est une approximation convexe de la caisse et de quatre roues ; habitacle et passages de roues remplis, accessoires non séparés.",
+    "Les dégagements concernent quatre zones de contact cockpit spécifiées ; il ne s’agit pas d’un contrôle de toutes les paires de surfaces du véhicule.",
+    "Le microrelief procédural natif Blender est décrit par recettes dans les exports ; son rendu dans un moteur externe reste à implémenter.",
+    "Les distances de changement de LOD et une cadence FPS n’ont pas été mesurées sur matériel cible.",
+    "Les captures finales et leurs planches sont qualifiées dans leur propre manifeste, après la fin de la campagne de rendu."
+  ],
+  "artifacts": [
+    {
+      "file": "collision/peugeot-205-gti-collision.glb",
+      "bytes": 28400,
+      "sha256": "1298e671a91b0424c79997db3220f29c5158ebeca3aca5d3550f7c0b39733cad",
+      "delivery_sha256": "1298e671a91b0424c79997db3220f29c5158ebeca3aca5d3550f7c0b39733cad",
+      "identical": true
+    },
+    {
+      "file": "collision/peugeot-205-gti-collision.json",
+      "bytes": 18111,
+      "sha256": "539ee49c8dfcfa5599f43ca48b50da9846db78f939194d56feb0f528abd0608e",
+      "delivery_sha256": "539ee49c8dfcfa5599f43ca48b50da9846db78f939194d56feb0f528abd0608e",
+      "identical": true
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-blanc-meije.glb",
+      "bytes": 7772160,
+      "sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
+      "delivery_sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
+      "identical": true
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "bytes": 7772164,
+      "sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
+      "delivery_sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
+      "identical": true
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-gris-futura.glb",
+      "bytes": 7772164,
+      "sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
+      "delivery_sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
+      "identical": true
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-gris-graphite.glb",
+      "bytes": 7772168,
+      "sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
+      "delivery_sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
+      "identical": true
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-noir.glb",
+      "bytes": 7772136,
+      "sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
+      "delivery_sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
+      "identical": true
+    },
+    {
+      "file": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "bytes": 7772184,
+      "sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
+      "delivery_sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
+      "identical": true
+    },
+    {
+      "file": "couleurs.json",
+      "bytes": 3884,
+      "sha256": "ca6a431eda362531270b8207035de8145fcf664afbd319c28e197b701a6a3424",
+      "delivery_sha256": "ca6a431eda362531270b8207035de8145fcf664afbd319c28e197b701a6a3424",
+      "identical": true
+    },
+    {
+      "file": "integration/peugeot-205-gti-instruments-demo.glb",
+      "bytes": 7775536,
+      "sha256": "a5c2a1aee74853d053df8619a53597cc5a16df35fa588028d6f49ad6b8c6a506",
+      "delivery_sha256": "a5c2a1aee74853d053df8619a53597cc5a16df35fa588028d6f49ad6b8c6a506",
+      "identical": true
+    },
+    {
+      "file": "integration.json",
+      "bytes": 7594,
+      "sha256": "cf52dde6aeae1268f8cf3ff65be3c6b3b82f135fb24788dd6218ec5829c01a4d",
+      "delivery_sha256": "cf52dde6aeae1268f8cf3ff65be3c6b3b82f135fb24788dd6218ec5829c01a4d",
+      "identical": true
+    },
+    {
+      "file": "lod/peugeot-205-gti-lod1.glb",
+      "bytes": 3934004,
+      "sha256": "4955fb7eefab55f0d6df88108c793327a49ac0708dccabef86619ba813da1d99",
+      "delivery_sha256": "4955fb7eefab55f0d6df88108c793327a49ac0708dccabef86619ba813da1d99",
+      "identical": true
+    },
+    {
+      "file": "lod/peugeot-205-gti-lod2.glb",
+      "bytes": 1498332,
+      "sha256": "5c3e7394317fde32e78e74960c84fc56fa27c5f99516309e27b120abe89a73a8",
+      "delivery_sha256": "5c3e7394317fde32e78e74960c84fc56fa27c5f99516309e27b120abe89a73a8",
+      "identical": true
+    },
+    {
+      "file": "lod/validation-lod1.json",
+      "bytes": 38609,
+      "sha256": "dbc31235d1c0d7a838d5a406c954260bdaff4df91ea51ed5652fea9a5e2df873",
+      "delivery_sha256": "dbc31235d1c0d7a838d5a406c954260bdaff4df91ea51ed5652fea9a5e2df873",
+      "identical": true
+    },
+    {
+      "file": "lod/validation-lod2.json",
+      "bytes": 38618,
+      "sha256": "64a6af48f448a1ac11f6e376ce8c39962b1db721aa8b5a6899f5b096cf48b26e",
+      "delivery_sha256": "64a6af48f448a1ac11f6e376ce8c39962b1db721aa8b5a6899f5b096cf48b26e",
+      "identical": true
+    },
+    {
+      "file": "materiaux.json",
+      "bytes": 3439,
+      "sha256": "3ed3b9874b040b2c13a05a04931d7d4fe25775e8ff2caa8c1ec90d1bac30649d",
+      "delivery_sha256": "3ed3b9874b040b2c13a05a04931d7d4fe25775e8ff2caa8c1ec90d1bac30649d",
+      "identical": true
+    },
+    {
+      "file": "modele.json",
+      "bytes": 6436,
+      "sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+      "delivery_sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+      "identical": true
+    },
+    {
+      "file": "peugeot-205-gti.blend",
+      "bytes": 7269386,
+      "sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+      "delivery_sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+      "identical": true
+    },
+    {
+      "file": "peugeot-205-gti.ferro.json.gz",
+      "bytes": 13095469,
+      "sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+      "delivery_sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+      "identical": true
+    },
+    {
+      "file": "peugeot-205-gti.glb",
+      "bytes": 7772220,
+      "sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "delivery_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "identical": true
+    },
+    {
+      "file": "validation-couleurs.json",
+      "bytes": 5543,
+      "sha256": "03522725654a2235230591e04e67c2d77381d30df6bd03095db0e37d38a4d515",
+      "delivery_sha256": "03522725654a2235230591e04e67c2d77381d30df6bd03095db0e37d38a4d515",
+      "identical": true
+    },
+    {
+      "file": "validation-ferro.json",
+      "bytes": 33245,
+      "sha256": "82bd590707dd0a8c9bf7f7b0fef910603475f7128043459f9be3425b3f75eaf8",
+      "delivery_sha256": "82bd590707dd0a8c9bf7f7b0fef910603475f7128043459f9be3425b3f75eaf8",
+      "identical": true
+    },
+    {
+      "file": "validation-integration.json",
+      "bytes": 4544,
+      "sha256": "d81e23572a1444bf2bcfe0a6daaefce9e0160910b72957668f359da222699215",
+      "delivery_sha256": "d81e23572a1444bf2bcfe0a6daaefce9e0160910b72957668f359da222699215",
+      "identical": true
+    },
+    {
+      "file": "validation.json",
+      "bytes": 37775,
+      "sha256": "d5e09319d322daa78dd41f9b51ae0de4a29f617c2fc098b16d01e7c8891dc97b",
+      "delivery_sha256": "d5e09319d322daa78dd41f9b51ae0de4a29f617c2fc098b16d01e7c8891dc97b",
+      "identical": true
+    }
+  ],
+  "checks": [
+    {
+      "check": "frozen source carrosserie.py",
+      "passed": true,
+      "expected_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "actual_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba"
+    },
+    {
+      "check": "delivery source carrosserie.py",
+      "passed": true,
+      "expected_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "actual_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba"
+    },
+    {
+      "check": "frozen source compacter_ferro.py",
+      "passed": true,
+      "expected_sha256": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f",
+      "actual_sha256": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f"
+    },
+    {
+      "check": "delivery source compacter_ferro.py",
+      "passed": true,
+      "expected_sha256": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f",
+      "actual_sha256": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f"
+    },
+    {
+      "check": "frozen source couleurs.py",
+      "passed": true,
+      "expected_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "actual_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452"
+    },
+    {
+      "check": "delivery source couleurs.py",
+      "passed": true,
+      "expected_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "actual_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452"
+    },
+    {
+      "check": "frozen source facades.py",
+      "passed": true,
+      "expected_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "actual_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d"
+    },
+    {
+      "check": "delivery source facades.py",
+      "passed": true,
+      "expected_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "actual_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d"
+    },
+    {
+      "check": "frozen source finir_apercus.py",
+      "passed": true,
+      "expected_sha256": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4",
+      "actual_sha256": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4"
+    },
+    {
+      "check": "delivery source finir_apercus.py",
+      "passed": true,
+      "expected_sha256": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4",
+      "actual_sha256": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4"
+    },
+    {
+      "check": "frozen source finitions.py",
+      "passed": true,
+      "expected_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "actual_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356"
+    },
+    {
+      "check": "delivery source finitions.py",
+      "passed": true,
+      "expected_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "actual_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356"
+    },
+    {
+      "check": "frozen source generer.py",
+      "passed": true,
+      "expected_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "actual_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837"
+    },
+    {
+      "check": "delivery source generer.py",
+      "passed": true,
+      "expected_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "actual_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837"
+    },
+    {
+      "check": "frozen source integration.py",
+      "passed": true,
+      "expected_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "actual_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1"
+    },
+    {
+      "check": "delivery source integration.py",
+      "passed": true,
+      "expected_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "actual_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1"
+    },
+    {
+      "check": "frozen source interieur.py",
+      "passed": true,
+      "expected_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "actual_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40"
+    },
+    {
+      "check": "delivery source interieur.py",
+      "passed": true,
+      "expected_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "actual_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40"
+    },
+    {
+      "check": "frozen source pavillon.py",
+      "passed": true,
+      "expected_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "actual_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f"
+    },
+    {
+      "check": "delivery source pavillon.py",
+      "passed": true,
+      "expected_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "actual_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f"
+    },
+    {
+      "check": "frozen source preparer_integration.py",
+      "passed": true,
+      "expected_sha256": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84",
+      "actual_sha256": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84"
+    },
+    {
+      "check": "delivery source preparer_integration.py",
+      "passed": true,
+      "expected_sha256": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84",
+      "actual_sha256": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84"
+    },
+    {
+      "check": "frozen source retroviseurs.py",
+      "passed": true,
+      "expected_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "actual_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456"
+    },
+    {
+      "check": "delivery source retroviseurs.py",
+      "passed": true,
+      "expected_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "actual_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456"
+    },
+    {
+      "check": "frozen source valide_couleurs.py",
+      "passed": true,
+      "expected_sha256": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de",
+      "actual_sha256": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de"
+    },
+    {
+      "check": "delivery source valide_couleurs.py",
+      "passed": true,
+      "expected_sha256": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de",
+      "actual_sha256": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de"
+    },
+    {
+      "check": "frozen source valide_ferro.py",
+      "passed": true,
+      "expected_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+      "actual_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342"
+    },
+    {
+      "check": "delivery source valide_ferro.py",
+      "passed": true,
+      "expected_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+      "actual_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342"
+    },
+    {
+      "check": "frozen source valide_glb.py",
+      "passed": true,
+      "expected_sha256": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9",
+      "actual_sha256": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9"
+    },
+    {
+      "check": "delivery source valide_glb.py",
+      "passed": true,
+      "expected_sha256": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9",
+      "actual_sha256": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9"
+    },
+    {
+      "check": "frozen source valide_integration.py",
+      "passed": true,
+      "expected_sha256": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f",
+      "actual_sha256": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f"
+    },
+    {
+      "check": "delivery source valide_integration.py",
+      "passed": true,
+      "expected_sha256": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f",
+      "actual_sha256": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f"
+    },
+    {
+      "check": "delivery artifact collision/peugeot-205-gti-collision.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact collision/peugeot-205-gti-collision.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs/peugeot-205-gti-blanc-meije.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs/peugeot-205-gti-gris-futura.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs/peugeot-205-gti-gris-graphite.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs/peugeot-205-gti-noir.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact couleurs.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact integration/peugeot-205-gti-instruments-demo.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact integration.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact lod/peugeot-205-gti-lod1.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact lod/peugeot-205-gti-lod2.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact lod/validation-lod1.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact lod/validation-lod2.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact materiaux.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact modele.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact peugeot-205-gti.blend",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact peugeot-205-gti.ferro.json.gz",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact peugeot-205-gti.glb",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact validation-couleurs.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact validation-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact validation-integration.json",
+      "passed": true
+    },
+    {
+      "check": "delivery artifact validation.json",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact peugeot-205-gti.glb",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact peugeot-205-gti.blend",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact peugeot-205-gti.ferro.json.gz",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact modele.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report compression-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report sources-concordance.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report degagements-interieur.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report concordance-blend-glb.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report provenance-blend.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report validation-blend-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report artifacts-unchanged.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report validation.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report validation-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "qualified report validation-couleurs.json",
+      "passed": true
+    },
+    {
+      "check": "colour variant couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "passed": true
+    },
+    {
+      "check": "colour variant couleurs/peugeot-205-gti-blanc-meije.glb",
+      "passed": true
+    },
+    {
+      "check": "colour variant couleurs/peugeot-205-gti-noir.glb",
+      "passed": true
+    },
+    {
+      "check": "colour variant couleurs/peugeot-205-gti-gris-graphite.glb",
+      "passed": true
+    },
+    {
+      "check": "colour variant couleurs/peugeot-205-gti-gris-futura.glb",
+      "passed": true
+    },
+    {
+      "check": "colour variant couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact lod/peugeot-205-gti-lod1.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact lod/peugeot-205-gti-lod2.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact collision/peugeot-205-gti-collision.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact integration/peugeot-205-gti-instruments-demo.glb",
+      "passed": true
+    },
+    {
+      "check": "collision descriptor",
+      "passed": true
+    },
+    {
+      "check": "integration source main GLB",
+      "passed": true
+    },
+    {
+      "check": "FERRO expanded payload",
+      "passed": true
+    },
+    {
+      "check": "Blender reexport artifact",
+      "passed": true
+    },
+    {
+      "check": "Blender geometry previously qualified",
+      "passed": true
+    },
+    {
+      "check": "valid qualified report validation.json",
+      "passed": true
+    },
+    {
+      "check": "valid qualified report validation-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "valid qualified report validation-integration.json",
+      "passed": true
+    },
+    {
+      "check": "valid qualified report lod/validation-lod1.json",
+      "passed": true
+    },
+    {
+      "check": "valid qualified report lod/validation-lod2.json",
+      "passed": true
+    },
+    {
+      "check": "six colour report",
+      "passed": true
+    },
+    {
+      "check": "six independent needle pivots",
+      "passed": true
+    },
+    {
+      "check": "main GLB is resting unanimated asset",
+      "passed": true
+    },
+    {
+      "check": "no image dependencies",
+      "passed": true
+    },
+    {
+      "check": "visual source aiguilles-rendus.json",
+      "passed": true
+    },
+    {
+      "check": "visual image aiguilles-techniques-0.png",
+      "passed": true
+    },
+    {
+      "check": "visual posed GLB aiguilles-techniques-0.glb",
+      "passed": true
+    },
+    {
+      "check": "visual image aiguilles-techniques-50.png",
+      "passed": true
+    },
+    {
+      "check": "visual posed GLB aiguilles-techniques-50.glb",
+      "passed": true
+    },
+    {
+      "check": "visual image aiguilles-techniques-100.png",
+      "passed": true
+    },
+    {
+      "check": "visual posed GLB aiguilles-techniques-100.glb",
+      "passed": true
+    },
+    {
+      "check": "visual source lods-rendus.json",
+      "passed": true
+    },
+    {
+      "check": "visual image lod0.png",
+      "passed": true
+    },
+    {
+      "check": "visual image lod1.png",
+      "passed": true
+    },
+    {
+      "check": "visual image lod2.png",
+      "passed": true
+    },
+    {
+      "check": "LOD sheet integrity",
+      "passed": true
+    }
+  ],
+  "issues": [],
+  "publication_verified": false,
+  "github_ci_verified": false
+}

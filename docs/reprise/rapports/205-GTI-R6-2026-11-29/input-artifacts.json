@@ -1,0 +1,38 @@
+{
+  "peugeot-205-gti.blend": {
+    "sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+    "bytes": 7269386
+  },
+  "peugeot-205-gti.glb": {
+    "sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+    "bytes": 7772220
+  },
+  "modele.json": {
+    "sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+    "bytes": 6436
+  },
+  "couleurs/peugeot-205-gti-blanc-meije.glb": {
+    "sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
+    "bytes": 7772160
+  },
+  "couleurs/peugeot-205-gti-bleu-topaze.glb": {
+    "sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
+    "bytes": 7772164
+  },
+  "couleurs/peugeot-205-gti-gris-futura.glb": {
+    "sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
+    "bytes": 7772164
+  },
+  "couleurs/peugeot-205-gti-gris-graphite.glb": {
+    "sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
+    "bytes": 7772168
+  },
+  "couleurs/peugeot-205-gti-noir.glb": {
+    "sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
+    "bytes": 7772136
+  },
+  "couleurs/peugeot-205-gti-rouge-vallelunga.glb": {
+    "sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
+    "bytes": 7772184
+  }
+}

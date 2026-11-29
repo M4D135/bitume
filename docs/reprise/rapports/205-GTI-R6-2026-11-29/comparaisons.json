@@ -1,0 +1,76 @@
+{
+  "comparisons": [
+    {
+      "image": "avant-comparaison.png",
+      "sources": [
+        "avant-baseline.png",
+        "avant-candidat.png"
+      ],
+      "composition": "labelled grid; source images resized proportionally",
+      "sha256": "62cd101e576ef305a1eafa4b318653646d98abff4f61d4f3ac6d2681e438a7fd",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "source_sha256_before": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256_after": "103e4447486922e807d801f382d835a23ee854786a2b3e3929313504980d943e"
+    },
+    {
+      "image": "arriere-comparaison.png",
+      "sources": [
+        "arriere-baseline.png",
+        "arriere-candidat.png"
+      ],
+      "composition": "labelled grid; source images resized proportionally",
+      "sha256": "1c3ee19456bbd24ead736452d62e2faf4bbab5dd553429db0c5549d1acf750f8",
+      "camera_blender": {
+        "position": [
+          -6.8,
+          -4.8,
+          1.3
+        ],
+        "target": [
+          -0.1,
+          0,
+          0.7
+        ],
+        "lens_mm": 68
+      },
+      "source_sha256_before": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256_after": "103e4447486922e807d801f382d835a23ee854786a2b3e3929313504980d943e"
+    },
+    {
+      "image": "profil-comparaison.png",
+      "sources": [
+        "profil-baseline.png",
+        "profil-candidat.png"
+      ],
+      "composition": "labelled grid; source images resized proportionally",
+      "sha256": "19ac2fad82a549de19f106e54482bbed32ef005c5d12c5265562408844b89f79",
+      "camera_blender": {
+        "position": [
+          0,
+          6.9,
+          0.78
+        ],
+        "target": [
+          0.05,
+          0,
+          0.78
+        ],
+        "lens_mm": 60
+      },
+      "source_sha256_before": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256_after": "103e4447486922e807d801f382d835a23ee854786a2b3e3929313504980d943e"
+    }
+  ]
+}

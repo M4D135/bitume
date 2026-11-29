@@ -905,47 +905,59 @@
   },
   "modele_205_gti": {
     "date": "2026-11-29",
-    "revision": 5,
-    "etat": "modele_autonome_r5_publie_et_verifie",
+    "revision": 6,
+    "etat": "modele_autonome_r6_qualifie_publication_en_cours",
     "dossier": "modeles/peugeot-205-gti",
     "notice": "modeles/peugeot-205-gti/README.md",
     "reference": "205 GTI 1.9 1989, conduite à gauche, sellerie Ramier",
-    "triangles": 399707,
-    "formes": 77,
-    "glb_octets": 6838844,
-    "ferro_json_octets": 82118718,
-    "ferro_gzip_octets": 12116709,
-    "retouches": "Aérateur gauche et joue de tableau reconstruits ; quatre aérateurs encastrés, vide-poche ouvert, garniture basse du pare-brise ; moulures interrompues aux portes, serrure de hayon verticale.",
-    "validation": "GLB, FERRO après compression, réexport Blender, six couleurs et huit sources concordants ; 366 paires de dégagements, zéro intersection. 16 rendus des exports et cinq planches vérifiés.",
+    "triangles": 432198,
+    "formes": 90,
+    "glb_octets": 7772220,
+    "ferro_json_octets": 88853579,
+    "ferro_gzip_octets": 13095469,
+    "retouches": "Normales des flancs, raccords des jupes, tissage attaché aux supports, PBR cuir/plastique ; six aiguilles indépendantes, deux LOD et collision séparée.",
+    "validation": "Blender/GLB/FERRO/six couleurs concordants ; 106 contrôles de réception ; dégagements : 366 paires, zéro intersection dans les quatre zones contrôlées. 16 rendus et cinq planches plus sept PNG techniques reçus.",
     "couleurs": 6,
     "formats": [
       "blend",
       "glb",
       "bitume-procedural-mesh-1"
     ],
-    "pivots": "quatre roues, braquage avant et volant",
+    "pivots": "quatre roues, braquage avant, volant et six aiguilles",
     "vue_conducteur": "ancrages locaux dans modele.json",
     "integration_runtime": false,
-    "lod": false,
-    "animations_aiguilles": false,
+    "lod": {
+      "triangles": [
+        149807,
+        50614
+      ],
+      "autonomes": true
+    },
+    "animations_aiguilles": {
+      "pistes": 6,
+      "duree_secondes": 6,
+      "fichier": "modeles/peugeot-205-gti/integration/peugeot-205-gti-instruments-demo.glb"
+    },
     "integration": "docs/reprise/205-GTI-LOTS-2026-11-28.md",
     "captures": 16,
     "planches": 5,
-    "preuve": "docs/reprise/rapports/205-GTI-R5-2026-11-28/synthese-validation.json",
+    "preuve": "docs/reprise/rapports/205-GTI-R6-2026-11-29/qualification-livraison.json",
     "publication": {
-      "etat": "publie_et_verifie",
-      "commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
-      "arbre": "b8504a0708acb89a48d4f11283fdf2f9ff020873",
+      "etat": "pret_a_publier",
       "branche": "main",
       "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
     },
-    "suite": "Réception utilisateur des captures ; améliorer encore galbes et matières si demandé. Les LOD, collisions, animations et intégration restent les lots distincts de 205-GTI-LOTS.",
-    "ci_generale": "Run 46200375877 : échec au checkout avant tests, ancien gitlink sans .gitmodules ; preuve dans rapports/205-GTI-R5-2026-11-28/ci-publication.json.",
+    "suite": "Réception de publication et CI modèle ; branchement au jeu à reprendre séparément sur demande.",
+    "ci_generale": "Run 46200998134 sur base 4935bc6 : checkout/WebGPU/build passent ; suites Node 214 réussies, 49 en échec sur 263.",
     "travail_en_cours": {
       "revision_cible": 6,
-      "etat": "finitions_et_preparation_integration",
+      "etat": "publication_et_ci",
       "plan": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md",
       "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
+    },
+    "collision": {
+      "triangles": 496,
+      "parties": 5
     }
   }
 }

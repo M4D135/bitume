@@ -1,0 +1,108 @@
+name: Qualification du modèle autonome 205 GTI
+
+on:
+  push:
+    branches: [main, 'codex/**']
+    paths:
+      - 'modeles/peugeot-205-gti/**'
+      - '.github/workflows/qualification-205-gti.yml'
+  pull_request:
+    paths:
+      - 'modeles/peugeot-205-gti/**'
+      - '.github/workflows/qualification-205-gti.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-205-gti-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  modele:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MODELE_205: modeles/peugeot-205-gti
+      RAPPORTS_205: qualification/205-gti
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identifier le candidat et préparer les rapports
+        run: |
+          mkdir -p "$RAPPORTS_205"
+          git rev-parse HEAD > "$RAPPORTS_205/COMMIT.txt"
+          git rev-parse 'HEAD^{tree}' > "$RAPPORTS_205/TREE.txt"
+          python3 --version > "$RAPPORTS_205/ENVIRONNEMENT.txt"
+      - name: Vérifier la géométrie GLB
+        run: python3 "$MODELE_205/valide_glb.py" "$MODELE_205/peugeot-205-gti.glb" --output "$RAPPORTS_205/glb.json"
+      - name: Comparer FERRO et GLB
+        if: ${{ !cancelled() }}
+        run: python3 "$MODELE_205/valide_ferro.py" "$MODELE_205/peugeot-205-gti.ferro.json.gz" "$MODELE_205/peugeot-205-gti.glb" --output "$RAPPORTS_205/ferro.json"
+      - name: Vérifier les six couleurs
+        if: ${{ !cancelled() }}
+        run: python3 "$MODELE_205/valide_couleurs.py" "$MODELE_205" --output "$RAPPORTS_205/couleurs.json"
+      - name: Vérifier instruments, LOD et collision
+        if: ${{ !cancelled() }}
+        run: python3 "$MODELE_205/valide_integration.py" "$MODELE_205" --output "$RAPPORTS_205/integration.json"
+      - name: Vérifier les triangles et les normales des deux LOD
+        if: ${{ !cancelled() }}
+        run: |
+          for niveau in 1 2; do
+            python3 "$MODELE_205/valide_glb.py" "$MODELE_205/lod/peugeot-205-gti-lod${niveau}.glb" \
+              --output "$RAPPORTS_205/lod${niveau}.json"
+          done
+      - name: Relier les sources et les captures aux fichiers livrés
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ['MODELE_205'])
+          reports = Path(os.environ['RAPPORTS_205'])
+          sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          model = json.loads((root / 'modele.json').read_text())
+          sources = model['source_files_sha256']
+          assert sources, 'Empreintes des sources absentes'
+          for filename, expected in sources.items():
+              assert sha(root / filename) == expected, f'Source différente : {filename}'
+          manifest = json.loads((root / 'apercus/rendus.json').read_text())
+          assert manifest['status'] == 'completed', 'Campagne de rendu inachevée'
+          assert manifest['generator_sha256'] == sources['generer.py'], 'Générateur de rendu différent'
+          assert manifest['procedural_blender_microrelief_applied'] is False
+          required = {'avant', 'arriere', 'profil', 'cockpit', 'aerateur', 'tableau',
+                      'sellerie', 'compteurs', 'jante', 'optique'}
+          required |= {'couleur-' + name for name in ('rouge-vallelunga', 'blanc-meije',
+                       'noir', 'gris-graphite', 'gris-futura', 'bleu-topaze')}
+          views = manifest['views']
+          assert {v['image'] for v in views} == {name + '.png' for name in required}
+          assert set(manifest['expected_views']) == {v['image'] for v in views}
+          assert len(views) == len(required), 'Vue dupliquée'
+          for view in views:
+              assert sha(root / view['source']) == view['source_sha256'], view['source']
+              assert sha(root / 'apercus' / view['image']) == view['image_sha256'], view['image']
+          for sheet in manifest['contact_sheets']:
+              assert sha(root / 'apercus' / sheet['image']) == sheet['sha256'], sheet['image']
+          summary = {'valid': True, 'asset_revision': model['asset_revision'],
+                     'sources_checked': len(sources), 'rendered_views_checked': len(views),
+                     'contact_sheets_checked': len(manifest['contact_sheets']),
+                     'render_manifest_sha256': sha(root / 'apercus/rendus.json')}
+          (reports / 'provenance.json').write_text(json.dumps(summary, indent=2) + '\n')
+          print(json.dumps(summary))
+          PY
+      - name: Conserver les résultats même en cas d'échec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-205-gti-${{ github.sha }}
+          path: qualification/205-gti/
+          if-no-files-found: error
+          retention-days: 14

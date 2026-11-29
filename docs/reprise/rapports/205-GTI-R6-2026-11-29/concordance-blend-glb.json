@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "method": "Exact equality of binary buffers and geometry/scene fields after removing only KHR_materials_variants primitive mappings. Material palette metadata is not part of this geometry check.",
+  "source_blend_sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+  "main_glb_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+  "reexport_glb_sha256": "1e876a5ec79b56a52b4db909e40ccbfb745d69ea7375fcb2e40eba99e75a31d6",
+  "binary_buffer_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
+  "reexport_binary_buffer_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
+  "geometry_fields_equal": {
+    "scenes": true,
+    "scene": true,
+    "nodes": true,
+    "meshes": true,
+    "accessors": true,
+    "bufferViews": true,
+    "buffers": true
+  },
+  "binary_buffers_identical": true
+}

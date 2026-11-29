@@ -5,27 +5,27 @@
   "variant_count": 6,
   "main": {
     "file": "peugeot-205-gti.glb",
-    "bytes": 6838844,
-    "sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
-    "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c"
+    "bytes": 7772220,
+    "sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+    "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db"
   },
-  "manifest_sha256": "54a8b38f1ef674b0ee0d77b1fcbc2a99268dcc9e0c076944105553fbc6939aed",
-  "geometry_scene_sha256": "571113a8f005dd29a01041636c071549fcf048ed5f16fd72a133a917ec085183",
-  "immutable_document_sha256": "a07fac7aa5ff130aeda6a868641b30f2955dcb4c226abe6b0582103ee3a88f5d",
+  "manifest_sha256": "ca6a431eda362531270b8207035de8145fcf664afbd319c28e197b701a6a3424",
+  "geometry_scene_sha256": "8f91500e41b40e6c4945c1301097326efafca262c3ad10e8570257d2f45c6d9f",
+  "immutable_document_sha256": "cc9b24a1ab43c5e3b52b8533692be34a5496c5f51df7f1096313d3c3949bf989",
   "paint_material_index": 4,
   "red_inlay_material_index": 5,
   "red_inlay_material_sha256": "508ba65ba530913e8c14a5023f5d1d39dc17467fe16d7334b40265d33c953330",
   "pivots": {
     "wheel_FL": {
-      "node": 59,
+      "node": 78,
       "parent": "steer_FL"
     },
     "wheel_FR": {
-      "node": 68,
+      "node": 87,
       "parent": "steer_FR"
     },
     "wheel_RL": {
-      "node": 77,
+      "node": 96,
       "parent": "peugeot_205_gti",
       "translation": [
         -1.2100000381469727,
@@ -34,7 +34,7 @@
       ]
     },
     "wheel_RR": {
-      "node": 85,
+      "node": 104,
       "parent": "peugeot_205_gti",
       "translation": [
         -1.2100000381469727,
@@ -43,7 +43,7 @@
       ]
     },
     "steering_wheel": {
-      "node": 50,
+      "node": 69,
       "parent": "interior",
       "translation": [
         0.25999999046325684,
@@ -59,22 +59,22 @@
     }
   },
   "painted_primitives": 1,
-  "preserved_primitives": 55,
+  "preserved_primitives": 68,
   "red_inlay_primitives": 1,
   "variant_material_indices": [
-    47,
-    48,
     49,
     50,
     51,
-    52
+    52,
+    53,
+    54
   ],
   "files": [
     {
       "file": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
-      "bytes": 6838804,
-      "sha256": "fc258270b1146633902a340cab955e41e07addfedc376db80f2d7482768d9a77",
-      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "bytes": 7772184,
+      "sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
+      "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
       "id": "rouge-vallelunga",
       "name": "Rouge Vallelunga",
       "geometry_and_pivots_identical": true,
@@ -91,9 +91,9 @@
     },
     {
       "file": "couleurs/peugeot-205-gti-blanc-meije.glb",
-      "bytes": 6838780,
-      "sha256": "f3519ace312348353f6b9aff5a9f23fc573f58ef15dc3fbf9488e3cf886db5a1",
-      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "bytes": 7772160,
+      "sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
+      "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
       "id": "blanc-meije",
       "name": "Blanc Meije",
       "geometry_and_pivots_identical": true,
@@ -110,9 +110,9 @@
     },
     {
       "file": "couleurs/peugeot-205-gti-noir.glb",
-      "bytes": 6838756,
-      "sha256": "632a0f5abeaf21d714386403899366f9d618760ccfdfeac73528d02eb22a5263",
-      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "bytes": 7772136,
+      "sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
+      "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
       "id": "noir",
       "name": "Noir",
       "geometry_and_pivots_identical": true,
@@ -129,9 +129,9 @@
     },
     {
       "file": "couleurs/peugeot-205-gti-gris-graphite.glb",
-      "bytes": 6838792,
-      "sha256": "24af5073329157a19fe99fc6ef6b41ab250d2f80856fa437db6966ef54c67b4e",
-      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "bytes": 7772168,
+      "sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
+      "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
       "id": "gris-graphite",
       "name": "Gris Graphite",
       "geometry_and_pivots_identical": true,
@@ -148,9 +148,9 @@
     },
     {
       "file": "couleurs/peugeot-205-gti-gris-futura.glb",
-      "bytes": 6838784,
-      "sha256": "782352a78014be286cf59715f6cfcb7f664a5421d1e9e1906664eda796726c4b",
-      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "bytes": 7772164,
+      "sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
+      "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
       "id": "gris-futura",
       "name": "Gris Futura",
       "geometry_and_pivots_identical": true,
@@ -167,9 +167,9 @@
     },
     {
       "file": "couleurs/peugeot-205-gti-bleu-topaze.glb",
-      "bytes": 6838788,
-      "sha256": "9770ed4b5004806825c913d74c5816b5a49585ac06e1f5f78aabd9af85413df7",
-      "bin_sha256": "43a00ac4e0c5565cfc34e713fc89143e1e04ed3aab17de6f788ec3138cdedd8c",
+      "bytes": 7772164,
+      "sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
+      "bin_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
       "id": "bleu-topaze",
       "name": "Bleu Topaze",
       "geometry_and_pivots_identical": true,

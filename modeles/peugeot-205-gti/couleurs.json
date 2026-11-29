@@ -109,43 +109,43 @@
       "id": "rouge-vallelunga",
       "name": "Rouge Vallelunga",
       "file": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
-      "bytes": 6838804,
-      "sha256": "fc258270b1146633902a340cab955e41e07addfedc376db80f2d7482768d9a77"
+      "bytes": 7772184,
+      "sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de"
     },
     {
       "id": "blanc-meije",
       "name": "Blanc Meije",
       "file": "couleurs/peugeot-205-gti-blanc-meije.glb",
-      "bytes": 6838780,
-      "sha256": "f3519ace312348353f6b9aff5a9f23fc573f58ef15dc3fbf9488e3cf886db5a1"
+      "bytes": 7772160,
+      "sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007"
     },
     {
       "id": "noir",
       "name": "Noir",
       "file": "couleurs/peugeot-205-gti-noir.glb",
-      "bytes": 6838756,
-      "sha256": "632a0f5abeaf21d714386403899366f9d618760ccfdfeac73528d02eb22a5263"
+      "bytes": 7772136,
+      "sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf"
     },
     {
       "id": "gris-graphite",
       "name": "Gris Graphite",
       "file": "couleurs/peugeot-205-gti-gris-graphite.glb",
-      "bytes": 6838792,
-      "sha256": "24af5073329157a19fe99fc6ef6b41ab250d2f80856fa437db6966ef54c67b4e"
+      "bytes": 7772168,
+      "sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e"
     },
     {
       "id": "gris-futura",
       "name": "Gris Futura",
       "file": "couleurs/peugeot-205-gti-gris-futura.glb",
-      "bytes": 6838784,
-      "sha256": "782352a78014be286cf59715f6cfcb7f664a5421d1e9e1906664eda796726c4b"
+      "bytes": 7772164,
+      "sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c"
     },
     {
       "id": "bleu-topaze",
       "name": "Bleu Topaze",
       "file": "couleurs/peugeot-205-gti-bleu-topaze.glb",
-      "bytes": 6838788,
-      "sha256": "9770ed4b5004806825c913d74c5816b5a49585ac06e1f5f78aabd9af85413df7"
+      "bytes": 7772164,
+      "sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797"
     }
   ]
 }

@@ -1,0 +1,63 @@
+{
+  "rear": {
+    "before": {
+      "vertices": 714,
+      "triangles": 992,
+      "boundary_edges": 472,
+      "boundary_components": 4,
+      "boundary_vertices_per_component": [
+        68,
+        68,
+        72,
+        244
+      ],
+      "boundary_branch_vertices": 20,
+      "nonmanifold_internal_edges": 0
+    },
+    "after": {
+      "vertices": 2460,
+      "triangles": 4264,
+      "boundary_edges": 660,
+      "boundary_components": 4,
+      "boundary_vertices_per_component": [
+        144,
+        144,
+        148,
+        224
+      ],
+      "boundary_branch_vertices": 0,
+      "nonmanifold_internal_edges": 0
+    }
+  },
+  "front": {
+    "before": {
+      "vertices": 666,
+      "triangles": 912,
+      "boundary_edges": 452,
+      "boundary_components": 4,
+      "boundary_vertices_per_component": [
+        67,
+        67,
+        74,
+        226
+      ],
+      "boundary_branch_vertices": 18,
+      "nonmanifold_internal_edges": 0
+    },
+    "after": {
+      "vertices": 1758,
+      "triangles": 2864,
+      "boundary_edges": 656,
+      "boundary_components": 4,
+      "boundary_vertices_per_component": [
+        146,
+        153,
+        153,
+        204
+      ],
+      "boundary_branch_vertices": 0,
+      "nonmanifold_internal_edges": 0
+    }
+  },
+  "expected": "A single open valance sheet has 4 closed boundary loops: outside perimeter plus number-plate aperture and two lamp apertures. Internal cell seams should not be boundaries."
+}

@@ -33,14 +33,18 @@ def build_interior(parent, materials):
         materials[key] = mat
         return mat
 
-    plastic = material('cabin_anthracite_plastic', (.032, .038, .046), .68)
-    trim = material('cabin_satin_switches', (.016, .019, .024), .49)
-    leather = material('cabin_black_bolsters', (.012, .015, .019), .43)
+    # Reference 01: broad satin highlights, not polished black vinyl. These
+    # constant PBR settings are exported unchanged; no preview-only shader.
+    plastic = material('cabin_anthracite_plastic', (.032, .037, .043), .74)
+    trim = material('cabin_satin_switches', (.016, .018, .021), .61)
+    leather = material('cabin_black_bolsters', (.014, .016, .019), .57)
     rubber = material('cabin_moulded_rubber', (.009, .011, .013), .84)
-    cloth = material('cabin_ramier_dark', (.035, .044, .055), .96)
-    cloth_light = material('cabin_ramier_grey', (.143, .151, .154), .97)
-    thread_dark = material('cabin_ramier_dark_thread', (.046, .057, .070), .98)
-    thread_light = material('cabin_ramier_grey_thread', (.178, .184, .183), .98)
+    cloth = material('cabin_ramier_dark', (.041, .047, .054), .96)
+    cloth_light = material('cabin_ramier_grey', (.121, .130, .135), .97)
+    thread_dark = material('cabin_ramier_dark_thread', (.065, .073, .083), .98)
+    thread_light = material('cabin_ramier_grey_thread', (.170, .180, .184), .98)
+    weft_dark = material('cabin_ramier_dark_weft', (.023, .028, .033), .98)
+    weft_light = material('cabin_ramier_grey_weft', (.069, .076, .082), .98)
     carpet = material('cabin_red_carpet', (.170, .008, .014), 1)
     headliner = material('cabin_headliner', (.103, .108, .111), 1)
     red = material('cabin_red_stitching', (.48, .012, .020), .82)
@@ -182,30 +186,64 @@ def build_interior(parent, materials):
 
     def quilt_surface(name, mapper, u_min, u_max, v_min, v_max, mat, thread):
         nu,nv=8,24
-        verts=[mapper(u_min+(u_max-u_min)*i/nu,v_min+(v_max-v_min)*j/nv,0)
-               for j in range(nv+1) for i in range(nu+1)]
+        support=[Vector(mapper(u_min+(u_max-u_min)*i/nu,
+                               v_min+(v_max-v_min)*j/nv,0))
+                 for j in range(nv+1) for i in range(nu+1)]
         faces=[(j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i)
                for j in range(nv) for i in range(nu)]
-        # Seat tops face up, backrest inserts face forward into the cabin.
-        a,b,c=[Vector(verts[i]) for i in faces[0][:3]]
+        a,b,c=[support[i] for i in faces[0][:3]]
         normal=(b-a).cross(c-a)
         outward=Vector((0,0,1)) if abs(normal.z)>abs(normal.x) else Vector((1,0,0))
         reverse=normal.dot(outward)<0
-        if reverse: faces=[tuple(reversed(f)) for f in faces]
-        mesh(name,verts,faces,mat,smooth=True)
-        # Fine woven ribs are geometry as well, retained by the glTF exchange.
-        verts=[]; faces=[]
-        count=max(1,int((u_max-u_min)/.0038))
-        for k in range(count):
-            u=u_min+.001+(u_max-u_min-.002)*k/max(1,count-1)
-            for j in range(12):
-                a=v_min+(v_max-v_min)*j/12; b=v_min+(v_max-v_min)*(j+1)/12
-                q=len(verts)
-                verts.extend([mapper(u-.00025,a,.00035),mapper(u+.00025,a,.00035),
-                              mapper(u+.00025,b,.00035),mapper(u-.00025,b,.00035)])
-                faces.append((q,q+1,q+2,q+3))
-        if reverse: faces=[tuple(reversed(f)) for f in faces]
-        mesh(name+'_woven_ribs',verts,faces,thread,smooth=True)
+        if reverse:faces=[tuple(reversed(f)) for f in faces]
+        mesh(name,[tuple(p) for p in support],faces,mat,smooth=True)
+        # The cushion/back maps are separable, so each support cell is planar.
+        # Sample that actual cell, not an independent analytic curve: the old
+        # 12-segment strips crossed its 24-segment surface and left empty bands.
+        # Continuous warp and weft remain visible at normal viewing distances;
+        # tiny isolated fibre flecks were erased by antialiasing/denoising.
+        du=(u_max-u_min)/nu; dv=(v_max-v_min)/nv
+        def surface(u,v,h):
+            fu=(u-u_min)/du; fv=(v-v_min)/dv
+            i=min(nu-1,max(0,int(fu))); j=min(nv-1,max(0,int(fv)))
+            x,y=fu-i,fv-j; a=j*(nu+1)+i; b=a+1; d=a+nu+1; c=d+1
+            p=(support[a]*(1-x)*(1-y)+support[b]*x*(1-y)
+               +support[c]*x*y+support[d]*(1-x)*y)
+            n=(support[b]-support[a]).cross(support[d]-support[a]).normalized()
+            if n.dot(outward)<0:n=-n
+            return tuple(p+n*h)
+        def clearance(value,origin,step,halfwidth):
+            # Keep the whole ribbon inside one transverse cell. Longitudinal
+            # segments end at every cell edge, including the seat creases.
+            i=int((value-origin)/step)
+            lo=origin+i*step+halfwidth*1.1; hi=origin+(i+1)*step-halfwidth*1.1
+            return min(hi,max(lo,value))
+        seed=sum((i+1)*ord(c) for i,c in enumerate(name))
+        def jitter(i,salt):
+            value=math.sin((i+1)*127.1+seed*.037+salt*74.7)*43758.5453
+            return value-math.floor(value)-.5
+        for warp,pitch,width,relief in [(True,.0048,.00080,.00010),
+                                         (False,.0060,.00060,.000075)]:
+            verts=[]; yarn_faces=[]
+            span=(u_max-u_min) if warp else (v_max-v_min)
+            count=max(1,round(span/pitch)); steps=nv if warp else nu
+            for k in range(count):
+                half=width*(1+.12*jitter(k,1))/2
+                centre=(u_min if warp else v_min)+span*(k+.5+.14*jitter(k,2))/count
+                centre=clearance(centre,u_min if warp else v_min,du if warp else dv,half)
+                start=len(verts)
+                for j in range(steps+1):
+                    along=(v_min+(v_max-v_min)*j/steps) if warp else (u_min+(u_max-u_min)*j/steps)
+                    for sign in (-1,1):
+                        u,v=(centre+sign*half,along) if warp else (along,centre+sign*half)
+                        verts.append(surface(u,v,relief))
+                for j in range(steps):
+                    a=start+2*j
+                    face=(a,a+1,a+3,a+2) if warp else (a,a+2,a+3,a+1)
+                    if reverse:face=tuple(reversed(face))
+                    yarn_faces.append(face)
+            yarn_material=thread if warp else (weft_dark if mat==cloth else weft_light)
+            mesh(name+('_warp_yarn' if warp else '_weft_yarn'),verts,yarn_faces,yarn_material,smooth=True)
 
     # Ramier 1989: two grey fields divided by a red longitudinal line, leather wings.
     for y,side in [(.34,'driver'),(-.34,'passenger')]:
@@ -399,8 +437,15 @@ def build_interior(parent, materials):
         v=[fp(y+.004*math.sin(q),z+.004*math.cos(q),.004),
            fp(y-length*math.cos(q),z+length*math.sin(q),.004),
            fp(y-.004*math.sin(q),z-.004*math.cos(q),.004)]
-        planar(name,v,orange)
-        circle(name+'_hub',fp(y,z,.005),.008,trim,normal,segments=24)
+        blade=planar(name,v,orange)
+        hub=circle(name+'_hub',fp(y,z,.005),.008,trim,normal,segments=24)
+        # Keep metadata in the same pre-cluster coordinates as the vertices.
+        # The export preparation applies matrix_world exactly once to both.
+        for obj in (blade,hub):
+            obj['instrument_id']=name.removesuffix('_needle')
+            obj['needle_pivot_local']=list(fp(y,z,.004))
+            obj['needle_axis_local']=list(Vector(normal).normalized())
+            obj['needle_rest_angle_degrees']=float(a)
     for name,y,max_value in [('speedometer',.438,220),('tachometer',.268,80)]:
         z=.913; radius=.073
         circle(name+'_matte_face',fp(y,z,.0008),radius,dial,normal,segments=64)
@@ -764,10 +809,13 @@ def build_interior(parent, materials):
         for obj in fonts: obj.select_set(True)
         bpy.context.view_layer.objects.active=fonts[0]
         bpy.ops.object.convert(target='MESH')
-    groups={}
+    groups={}; instrument_parts=[]
     for obj in created:
         if obj.type=='MESH':
-            groups.setdefault((obj.parent,obj.data.materials[0]),[]).append(obj)
+            if 'instrument_id' in obj:
+                instrument_parts.append(obj)
+            else:
+                groups.setdefault((obj.parent,obj.data.materials[0]),[]).append(obj)
     merged=[]
     bpy.ops.object.select_all(action='DESELECT')
     for (owner,mat),objects in groups.items():
@@ -777,4 +825,4 @@ def build_interior(parent, materials):
         obj=bpy.context.object
         obj.name=('cabin_steering_' if owner==steering else 'cabin_')+mat.name.removeprefix('cabin_')
         obj.select_set(False); merged.append(obj)
-    return {'objects':merged+[steering],'steering_wheel':steering}
+    return {'objects':merged+instrument_parts+[steering],'steering_wheel':steering}

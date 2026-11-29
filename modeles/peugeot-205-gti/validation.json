@@ -1,7 +1,7 @@
 {
   "valid": true,
   "file": "peugeot-205-gti.glb",
-  "bytes": 6838844,
+  "bytes": 7772220,
   "units": "metres",
   "axes": {
     "forward": "+X",
@@ -26,16 +26,16 @@
   "asset_generator": "Khronos glTF Blender I/O v4.3.47",
   "scene": 0,
   "scene_root_count": 1,
-  "nodes": 87,
-  "active_nodes": 87,
-  "meshes": 55,
-  "materials": 53,
+  "nodes": 106,
+  "active_nodes": 106,
+  "meshes": 68,
+  "materials": 55,
   "images": 0,
   "buffers_embedded": true,
   "external_dependencies": [],
-  "triangles_unique_meshes": 277817,
-  "triangles_scene": 399707,
-  "vertices_unique_meshes": 212857,
+  "triangles_unique_meshes": 310308,
+  "triangles_scene": 432198,
+  "vertices_unique_meshes": 242956,
   "degenerate_triangles": 0,
   "minimum_triangle_area_m2": 1.2290217901286342e-10,
   "aabb_world_m": {
@@ -157,7 +157,7 @@
     {
       "node": "body__Anthracite_mouldings",
       "triangles": 19952,
-      "vertices": 13060,
+      "vertices": 13092,
       "aabb_world_m": {
         "min": [
           -1.8150001,
@@ -179,7 +179,7 @@
     {
       "node": "body__Badge_silver",
       "triangles": 1102,
-      "vertices": 885,
+      "vertices": 895,
       "aabb_world_m": {
         "min": [
           -1.7961105,
@@ -201,7 +201,7 @@
     {
       "node": "body__Bright_metal",
       "triangles": 1784,
-      "vertices": 929,
+      "vertices": 977,
       "aabb_world_m": {
         "min": [
           -1.807,
@@ -222,8 +222,8 @@
     },
     {
       "node": "body__Carrosserie_peinture",
-      "triangles": 66398,
-      "vertices": 54536,
+      "triangles": 71626,
+      "vertices": 55747,
       "aabb_world_m": {
         "min": [
           -1.7922,
@@ -355,7 +355,7 @@
     {
       "node": "body__Moulding_ridges",
       "triangles": 3605,
-      "vertices": 3411,
+      "vertices": 3390,
       "aabb_world_m": {
         "min": [
           -1.79925,
@@ -399,7 +399,7 @@
     {
       "node": "body__Recesses",
       "triangles": 5668,
-      "vertices": 3294,
+      "vertices": 3582,
       "aabb_world_m": {
         "min": [
           -1.8084999,
@@ -465,7 +465,7 @@
     {
       "node": "body__Steel",
       "triangles": 3024,
-      "vertices": 1710,
+      "vertices": 1721,
       "aabb_world_m": {
         "min": [
           -1.7907512,
@@ -640,8 +640,8 @@
     },
     {
       "node": "glazing__Slight_green_glazing",
-      "triangles": 16828,
-      "vertices": 21098,
+      "triangles": 16827,
+      "vertices": 20169,
       "aabb_world_m": {
         "min": [
           -1.699677,
@@ -663,7 +663,7 @@
     {
       "node": "cabin_anthracite_plastic",
       "triangles": 10464,
-      "vertices": 5482,
+      "vertices": 5478,
       "aabb_world_m": {
         "min": [
           -1.38,
@@ -837,31 +837,9 @@
       }
     },
     {
-      "node": "cabin_instrument_needles",
-      "triangles": 6,
-      "vertices": 18,
-      "aabb_world_m": {
-        "min": [
-          0.4172886,
-          0.8837141,
-          -0.4957269
-        ],
-        "max": [
-          0.4356832,
-          0.9859065,
-          -0.1447325
-        ],
-        "dimensions": [
-          0.0183946,
-          0.1021924,
-          0.3509944
-        ]
-      }
-    },
-    {
       "node": "cabin_instrument_print",
       "triangles": 9077,
-      "vertices": 14773,
+      "vertices": 14765,
       "aabb_world_m": {
         "min": [
           -0.29817,
@@ -948,23 +926,45 @@
     },
     {
       "node": "cabin_ramier_dark_thread",
-      "triangles": 8352,
-      "vertices": 9048,
+      "triangles": 13440,
+      "vertices": 14000,
       "aabb_world_m": {
         "min": [
-          -1.24825,
-          0.5154325,
-          -0.49925
+          -1.2485014,
+          0.515294,
+          -0.4980552
         ],
         "max": [
-          0.02,
-          0.992,
-          0.33825
+          0.0200088,
+          0.9920314,
+          0.3372439
         ],
         "dimensions": [
-          1.26825,
-          0.4765674,
-          0.8375
+          1.2685102,
+          0.4767374,
+          0.8352992
+        ]
+      }
+    },
+    {
+      "node": "cabin_ramier_dark_weft",
+      "triangles": 8544,
+      "vertices": 9612,
+      "aabb_world_m": {
+        "min": [
+          -1.2480557,
+          0.5153239,
+          -0.5
+        ],
+        "max": [
+          0.0171843,
+          0.9896874,
+          0.3389995
+        ],
+        "dimensions": [
+          1.26524,
+          0.4743635,
+          0.8389995
         ]
       }
     },
@@ -992,23 +992,45 @@
     },
     {
       "node": "cabin_ramier_grey_thread",
-      "triangles": 8352,
-      "vertices": 9048,
+      "triangles": 13440,
+      "vertices": 14000,
       "aabb_world_m": {
         "min": [
-          -1.24825,
-          0.5154325,
-          -0.33825
+          -1.2485014,
+          0.5152957,
+          -0.3371298
         ],
         "max": [
-          0.02,
-          0.992,
-          0.49925
+          0.0200088,
+          0.9920314,
+          0.4982175
         ],
         "dimensions": [
-          1.26825,
-          0.4765674,
-          0.8375
+          1.2685102,
+          0.4767357,
+          0.8353473
+        ]
+      }
+    },
+    {
+      "node": "cabin_ramier_grey_weft",
+      "triangles": 8544,
+      "vertices": 9612,
+      "aabb_world_m": {
+        "min": [
+          -1.2480537,
+          0.5153025,
+          -0.3389995
+        ],
+        "max": [
+          0.0173167,
+          0.9892154,
+          0.5
+        ],
+        "dimensions": [
+          1.2653704,
+          0.473913,
+          0.8389995
         ]
       }
     },
@@ -1037,7 +1059,7 @@
     {
       "node": "cabin_red_stitching",
       "triangles": 6245,
-      "vertices": 4298,
+      "vertices": 4295,
       "aabb_world_m": {
         "min": [
           -1.2491798,
@@ -1058,8 +1080,8 @@
     },
     {
       "node": "cabin_satin_switches",
-      "triangles": 11238,
-      "vertices": 8321,
+      "triangles": 11094,
+      "vertices": 8089,
       "aabb_world_m": {
         "min": [
           -1.67,
@@ -1075,6 +1097,270 @@
           2.3707082,
           0.9604999,
           1.3260001
+        ]
+      }
+    },
+    {
+      "node": "cabin_fuel_needle",
+      "triangles": 1,
+      "vertices": 3,
+      "aabb_world_m": {
+        "min": [
+          0.4173194,
+          0.8838855,
+          -0.479278
+        ],
+        "max": [
+          0.4213228,
+          0.9061265,
+          -0.472722
+        ],
+        "dimensions": [
+          0.0040034,
+          0.022241,
+          0.006556
+        ]
+      }
+    },
+    {
+      "node": "cabin_fuel_needle_hub",
+      "triangles": 24,
+      "vertices": 42,
+      "aabb_world_m": {
+        "min": [
+          0.4153579,
+          0.8775437,
+          -0.48256
+        ],
+        "max": [
+          0.4176821,
+          0.8904562,
+          -0.46944
+        ],
+        "dimensions": [
+          0.0023242,
+          0.0129125,
+          0.01312
+        ]
+      }
+    },
+    {
+      "node": "cabin_oil_pressure_needle",
+      "triangles": 1,
+      "vertices": 3,
+      "aabb_world_m": {
+        "min": [
+          0.4320168,
+          0.9655375,
+          -0.4957269
+        ],
+        "max": [
+          0.4343521,
+          0.9785113,
+          -0.4745109
+        ],
+        "dimensions": [
+          0.0023353,
+          0.0129738,
+          0.021216
+        ]
+      }
+    },
+    {
+      "node": "cabin_oil_pressure_needle_hub",
+      "triangles": 24,
+      "vertices": 42,
+      "aabb_world_m": {
+        "min": [
+          0.4305607,
+          0.9620038,
+          -0.48256
+        ],
+        "max": [
+          0.4328849,
+          0.9749163,
+          -0.46944
+        ],
+        "dimensions": [
+          0.0023242,
+          0.0129125,
+          0.01312
+        ]
+      }
+    },
+    {
+      "node": "cabin_oil_temperature_needle",
+      "triangles": 1,
+      "vertices": 3,
+      "aabb_world_m": {
+        "min": [
+          0.4321793,
+          0.9664406,
+          -0.1616308
+        ],
+        "max": [
+          0.4356832,
+          0.9859065,
+          -0.1454153
+        ],
+        "dimensions": [
+          0.0035039,
+          0.0194659,
+          0.0162154
+        ]
+      }
+    },
+    {
+      "node": "cabin_oil_temperature_needle_hub",
+      "triangles": 24,
+      "vertices": 42,
+      "aabb_world_m": {
+        "min": [
+          0.4305607,
+          0.9620038,
+          -0.15456
+        ],
+        "max": [
+          0.4328849,
+          0.9749163,
+          -0.14144
+        ],
+        "dimensions": [
+          0.0023242,
+          0.0129125,
+          0.01312
+        ]
+      }
+    },
+    {
+      "node": "cabin_speedometer_needle",
+      "triangles": 1,
+      "vertices": 3,
+      "aabb_world_m": {
+        "min": [
+          0.419509,
+          0.8960498,
+          -0.4172102
+        ],
+        "max": [
+          0.4258755,
+          0.9314193,
+          -0.3818407
+        ],
+        "dimensions": [
+          0.0063665,
+          0.0353695,
+          0.0353695
+        ]
+      }
+    },
+    {
+      "node": "cabin_speedometer_needle_hub",
+      "triangles": 24,
+      "vertices": 42,
+      "aabb_world_m": {
+        "min": [
+          0.4234759,
+          0.9226437,
+          -0.39072
+        ],
+        "max": [
+          0.4258001,
+          0.9355562,
+          -0.3776
+        ],
+        "dimensions": [
+          0.0023242,
+          0.0129125,
+          0.01312
+        ]
+      }
+    },
+    {
+      "node": "cabin_tachometer_needle",
+      "triangles": 1,
+      "vertices": 3,
+      "aabb_world_m": {
+        "min": [
+          0.4232965,
+          0.9170915,
+          -0.290779
+        ],
+        "max": [
+          0.4260293,
+          0.9322737,
+          -0.2439318
+        ],
+        "dimensions": [
+          0.0027328,
+          0.0151822,
+          0.0468472
+        ]
+      }
+    },
+    {
+      "node": "cabin_tachometer_needle_hub",
+      "triangles": 24,
+      "vertices": 42,
+      "aabb_world_m": {
+        "min": [
+          0.4234759,
+          0.9226437,
+          -0.25132
+        ],
+        "max": [
+          0.4258001,
+          0.9355562,
+          -0.2382
+        ],
+        "dimensions": [
+          0.0023242,
+          0.0129125,
+          0.01312
+        ]
+      }
+    },
+    {
+      "node": "cabin_water_temperature_needle",
+      "triangles": 1,
+      "vertices": 3,
+      "aabb_world_m": {
+        "min": [
+          0.4172886,
+          0.8837141,
+          -0.1512675
+        ],
+        "max": [
+          0.42131,
+          0.9060557,
+          -0.1447325
+        ],
+        "dimensions": [
+          0.0040215,
+          0.0223416,
+          0.006535
+        ]
+      }
+    },
+    {
+      "node": "cabin_water_temperature_needle_hub",
+      "triangles": 24,
+      "vertices": 38,
+      "aabb_world_m": {
+        "min": [
+          0.4153579,
+          0.8775437,
+          -0.15456
+        ],
+        "max": [
+          0.4176821,
+          0.8904562,
+          -0.14144
+        ],
+        "dimensions": [
+          0.0023242,
+          0.0129125,
+          0.01312
         ]
       }
     },
@@ -1169,7 +1455,7 @@
     {
       "node": "cabin_steering_satin_switches",
       "triangles": 1916,
-      "vertices": 1000,
+      "vertices": 1024,
       "aabb_world_m": {
         "min": [
           0.2140048,
@@ -1279,7 +1565,7 @@
     {
       "node": "wheel_FL__Speedline_satin_alloy",
       "triangles": 23324,
-      "vertices": 11648,
+      "vertices": 11944,
       "aabb_world_m": {
         "min": [
           1.017,
@@ -1433,7 +1719,7 @@
     {
       "node": "wheel_FR__Speedline_satin_alloy",
       "triangles": 23324,
-      "vertices": 11648,
+      "vertices": 11944,
       "aabb_world_m": {
         "min": [
           1.017,
@@ -1587,7 +1873,7 @@
     {
       "node": "wheel_RL__Speedline_satin_alloy",
       "triangles": 23324,
-      "vertices": 11648,
+      "vertices": 11944,
       "aabb_world_m": {
         "min": [
           -1.403,
@@ -1741,7 +2027,7 @@
     {
       "node": "wheel_RR__Speedline_satin_alloy",
       "triangles": 23324,
-      "vertices": 11648,
+      "vertices": 11944,
       "aabb_world_m": {
         "min": [
           -1.403,

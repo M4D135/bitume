@@ -1,0 +1,154 @@
+BUILD interior
+BUILD wheels
+BUILD body
+BUILD faces and mirrors
+BUILD mesh conversion
+BUILD export
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+00:45:31 | INFO: Starting glTF 2.0 export
+00:45:31 | INFO: Extracting primitive: amber_corner_indicator_L_curved_glass
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: aerial
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cylinder.024
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cylinder.012
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | WARNING: Mesh body_arch_return_front_L is not valid, and may be exported wrongly
+00:45:31 | INFO: Extracting primitive: body_arch_return_front_L
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: badge_outline_engine_L_0_0
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: rear_reverse_white_L
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: headlamp_L_moulded_fluted_glass
+00:45:31 | INFO: Primitives created: 2
+00:45:31 | INFO: Extracting primitive: headlamp_L_concave_optical_reflector
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: mirror_glass_L
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | WARNING: Mesh B_pillar_L is not valid, and may be exported wrongly
+00:45:31 | INFO: Extracting primitive: B_pillar_L
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: front_plate_text
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: body_door_shutline_L
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: rear_fog_prisms_L_horizontal_0
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: rear_fog_reflector_L_curved_glass
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cube.001
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: amber_corner_indicator_L_flush_gasket
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cube.022
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: yellow_driving_lamp_L_curved_glass
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: amber_indicator_prisms_L_horizontal_0
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: front_numberplate
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: rear_numberplate
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: heated_rear_window_0
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | WARNING: Mesh glass_door_L is not valid, and may be exported wrongly
+00:45:31 | INFO: Extracting primitive: glass_door_L
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_dashboard_sculpted_shell
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_seat_base
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_warning_symbol.005
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_headrest_stay
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_clock_display
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_warning_symbol.004
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_roof_headlining
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_screen_demister_recess
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_buckle_label
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_rear_view_mirror_glass
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_floor_mat
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_ramier_dark
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_ramier_dark_warp_yarn
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_ramier_dark_weft_yarn
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_ramier_grey
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_ramier_grey_warp_yarn
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_ramier_grey_weft_yarn
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_carpet_floor
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_driver_cushion_red_divider
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_mat_heel_pad
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_fuel_needle
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_fuel_needle_hub
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_oil_pressure_needle
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_oil_pressure_needle_hub
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_oil_temperature_needle
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_oil_temperature_needle_hub
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_speedometer_needle
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_speedometer_needle_hub
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_tachometer_needle
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_tachometer_needle_hub
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_water_temperature_needle
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_water_temperature_needle_hub
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_steering_diagonal_spoke
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_steering_leather_rim
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_steering_thread
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_GTI_horn_outline
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: cabin_steering_inside_seam
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cylinder.009
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: tire
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: sidewall_mould_line
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cylinder.001
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cylinder
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: Cylinder.010
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Extracting primitive: tire_sipe
+00:45:31 | INFO: Primitives created: 1
+00:45:31 | INFO: Finished glTF 2.0 export in 0.45985865592956543 s
+
+Info: Saved "peugeot-205-gti.blend"
+ASSET_RESULT {"shapes": 90, "triangles": 432198, "uncompressed_bytes": 88853579}
+Blender 4.3.2
+
+Blender quit

@@ -1,0 +1,100 @@
+{
+  "format": "bitume-205-lod-visual-proof/v1",
+  "images_reused_without_rerender": true,
+  "original_manifest": "/workspace/scratch/5139a50b5123/qa-r6-integration/preuves-finales/rendus.json",
+  "original_manifest_sha256": "37a6d19b85bf715e13a645800b5c2660ce1251bc22cdd7e4468aefa5280f397a",
+  "source_glb_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+  "views": [
+    {
+      "image": "lod0.png",
+      "source": "peugeot-205-gti.glb",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "pose_fraction": null,
+      "rendered_glb_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0,
+      "image_sha256": "379772ea18e157388eefdc45f4ac582fd3419244173c6cb4b1ead48092f81e59",
+      "dimensions_px": [
+        900,
+        585
+      ],
+      "image_sha256_final": "a88e318f946a0b9bc569480afd7627cae8d25ec0878ee7e66a0831eff64df8b4"
+    },
+    {
+      "image": "lod1.png",
+      "source": "lod/peugeot-205-gti-lod1.glb",
+      "source_sha256": "4955fb7eefab55f0d6df88108c793327a49ac0708dccabef86619ba813da1d99",
+      "pose_fraction": null,
+      "rendered_glb_sha256": "4955fb7eefab55f0d6df88108c793327a49ac0708dccabef86619ba813da1d99",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0,
+      "image_sha256": "50795541e86a24d5d828d5d6752fbe9d2baea34b1c1058cd8e4c750708372b31",
+      "dimensions_px": [
+        900,
+        585
+      ],
+      "image_sha256_final": "d4d670d6b0c6a57738e702191a334bcd885ed9d3c55c2041f910cadcb48f74ba"
+    },
+    {
+      "image": "lod2.png",
+      "source": "lod/peugeot-205-gti-lod2.glb",
+      "source_sha256": "5c3e7394317fde32e78e74960c84fc56fa27c5f99516309e27b120abe89a73a8",
+      "pose_fraction": null,
+      "rendered_glb_sha256": "5c3e7394317fde32e78e74960c84fc56fa27c5f99516309e27b120abe89a73a8",
+      "camera_blender": {
+        "position": [
+          7.0,
+          3.8,
+          1.1
+        ],
+        "target": [
+          0,
+          0,
+          0.7
+        ],
+        "lens_mm": 70
+      },
+      "exposure_stops": 0,
+      "image_sha256": "e113ed456b9406ac64630f0eac2653c78d4e41a4f496b3da0179abf3e30da158",
+      "dimensions_px": [
+        900,
+        585
+      ],
+      "image_sha256_final": "66d865245bbbeb9ba98342b5cba5d81465adcc4b4cca374890ab8fdf98bcd1ac"
+    }
+  ],
+  "sheet": {
+    "image": "lods-validation.png",
+    "sources": [
+      "lod0.png",
+      "lod1.png",
+      "lod2.png"
+    ],
+    "composition": "labelled grid; source images resized proportionally",
+    "sha256": "e58a89496d2fa15b0890e1d386149140432f3f3b118d70e8320cef8fb1a23657"
+  }
+}

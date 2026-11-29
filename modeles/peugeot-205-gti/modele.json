@@ -1,16 +1,222 @@
 {
   "name": "Peugeot 205 GTI 1.9",
-  "asset_revision": 5,
+  "asset_revision": 6,
   "source_files_sha256": {
-    "generer.py": "4f8cb5c60842408e482092315249c68f953f5b84fae7ed143fdb7d1867478edc",
-    "carrosserie.py": "cb98a4155c01f19c036586e607e86bba600594d187d581f0bedd87b5c883889c",
+    "generer.py": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+    "carrosserie.py": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
     "pavillon.py": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
-    "facades.py": "34fdf3324595edc862e500ddf3f5504b613e1fe5795c86c36cc010a119e5c7ad",
+    "facades.py": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
     "retroviseurs.py": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
-    "interieur.py": "9920335f9a309339b08a1702b950ca87035250eba273b06ded32ee0d574505ef",
+    "interieur.py": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
     "couleurs.py": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
-    "finitions.py": "109c09214c919d57d1e25e9809487b428b5fd6224fc7f8674a0a633df3445ed4"
+    "finitions.py": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+    "integration.py": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1"
   },
+  "instruments": [
+    {
+      "id": "fuel",
+      "node": "needle_fuel",
+      "parent": "interior",
+      "pivot_gltf_m": [
+        0.4173400104045868,
+        0.8840000033378601,
+        -0.47600001096725464
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "unit": "fraction",
+      "value_knots": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "angle_knots_degrees": [
+        150,
+        90,
+        30
+      ],
+      "rest_angle_degrees": 92.0,
+      "angle_projection_scale": 1.016070815051269,
+      "rest_rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "oil_pressure",
+      "node": "needle_oil_pressure",
+      "parent": "interior",
+      "pivot_gltf_m": [
+        0.4325428009033203,
+        0.9684600234031677,
+        -0.47600001096725464
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "unit": "bar",
+      "value_knots": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "angle_knots_degrees": [
+        150,
+        110,
+        70,
+        30
+      ],
+      "rest_angle_degrees": 153.0,
+      "angle_projection_scale": 1.016070815051269,
+      "rest_rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "oil_temperature",
+      "node": "needle_oil_temperature",
+      "parent": "interior",
+      "pivot_gltf_m": [
+        0.4325428009033203,
+        0.9684600234031677,
+        -0.14800000190734863
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "unit": "degC",
+      "value_knots": [
+        50,
+        90,
+        140
+      ],
+      "angle_knots_degrees": [
+        150,
+        90,
+        30
+      ],
+      "rest_angle_degrees": 128.0,
+      "angle_projection_scale": 1.016070815051269,
+      "rest_rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "speedometer",
+      "node": "needle_speedometer",
+      "parent": "interior",
+      "pivot_gltf_m": [
+        0.42545801401138306,
+        0.929099977016449,
+        -0.38416001200675964
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "unit": "km/h",
+      "value_knots": [
+        0,
+        220
+      ],
+      "angle_knots_degrees": [
+        225,
+        -45
+      ],
+      "rest_angle_degrees": 225.0,
+      "angle_projection_scale": 1.016070815051269,
+      "rest_rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "tachometer",
+      "node": "needle_tachometer",
+      "parent": "interior",
+      "pivot_gltf_m": [
+        0.42545801401138306,
+        0.929099977016449,
+        -0.24476000666618347
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "unit": "rpm",
+      "value_knots": [
+        0,
+        8000
+      ],
+      "angle_knots_degrees": [
+        225,
+        -45
+      ],
+      "rest_angle_degrees": 194.625,
+      "angle_projection_scale": 1.016070815051269,
+      "rest_rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "water_temperature",
+      "node": "needle_water_temperature",
+      "parent": "interior",
+      "pivot_gltf_m": [
+        0.4173400104045868,
+        0.8840000033378601,
+        -0.14800000190734863
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "unit": "degC",
+      "value_knots": [
+        70,
+        90,
+        110
+      ],
+      "angle_knots_degrees": [
+        150,
+        90,
+        30
+      ],
+      "rest_angle_degrees": 95.0,
+      "angle_projection_scale": 1.016070815051269,
+      "rest_rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "integration_package": "Run preparer_integration.py on the final export directory for LODs, proxy and demonstration clip",
   "visual_reference": "1989 / phase 1.5, left-hand drive, Ramier upholstery",
   "paint_variant": "rouge-vallelunga",
   "paint_palette": "couleurs.json",
@@ -73,8 +279,8 @@
   "runtime_integration": false,
   "external_textures": false,
   "ferro": {
-    "shapes": 77,
-    "triangles": 399707,
-    "uncompressed_bytes": 82118718
+    "shapes": 90,
+    "triangles": 432198,
+    "uncompressed_bytes": 88853579
   }
 }

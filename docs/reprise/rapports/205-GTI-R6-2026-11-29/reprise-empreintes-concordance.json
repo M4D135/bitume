@@ -1,0 +1,325 @@
+{
+  "format": "bitume-205-r6-resumption-evidence-audit/v1",
+  "at_utc": "2026-11-29T00:00:58.379195+00:00",
+  "passed": true,
+  "checks": [
+    {
+      "check": "frozen source carrosserie.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source carrosserie.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source compacter_ferro.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source compacter_ferro.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source couleurs.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source couleurs.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source facades.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source facades.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source finir_apercus.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source finir_apercus.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source finitions.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source finitions.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source generer.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source generer.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source integration.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source integration.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source interieur.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source interieur.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source pavillon.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source pavillon.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source preparer_integration.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source preparer_integration.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source retroviseurs.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source retroviseurs.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source valide_couleurs.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source valide_couleurs.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source valide_ferro.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source valide_ferro.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source valide_glb.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source valide_glb.py",
+      "passed": true
+    },
+    {
+      "check": "frozen source valide_integration.py",
+      "passed": true
+    },
+    {
+      "check": "delivery source valide_integration.py",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact peugeot-205-gti.glb",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact peugeot-205-gti.blend",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact peugeot-205-gti.ferro.json.gz",
+      "passed": true
+    },
+    {
+      "check": "qualified artifact modele.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact peugeot-205-gti.blend",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact peugeot-205-gti.glb",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact modele.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact couleurs/peugeot-205-gti-blanc-meije.glb",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact couleurs/peugeot-205-gti-gris-futura.glb",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact couleurs/peugeot-205-gti-gris-graphite.glb",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact couleurs/peugeot-205-gti-noir.glb",
+      "passed": true
+    },
+    {
+      "check": "unchanged artifact couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "passed": true
+    },
+    {
+      "check": "qualification report compression-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report sources-concordance.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report degagements-interieur.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report concordance-blend-glb.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report provenance-blend.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report validation-blend-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report artifacts-unchanged.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report validation.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report validation-ferro.json",
+      "passed": true
+    },
+    {
+      "check": "qualification report validation-couleurs.json",
+      "passed": true
+    },
+    {
+      "check": "integration source preparer_integration.py",
+      "passed": true
+    },
+    {
+      "check": "integration source integration.py",
+      "passed": true
+    },
+    {
+      "check": "integration source generer.py",
+      "passed": true
+    },
+    {
+      "check": "integration source couleurs.py",
+      "passed": true
+    },
+    {
+      "check": "integration source valide_glb.py",
+      "passed": true
+    },
+    {
+      "check": "integration source valide_integration.py",
+      "passed": true
+    },
+    {
+      "check": "integration artifact lod/peugeot-205-gti-lod1.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact lod/peugeot-205-gti-lod2.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact collision/peugeot-205-gti-collision.glb",
+      "passed": true
+    },
+    {
+      "check": "integration artifact integration/peugeot-205-gti-instruments-demo.glb",
+      "passed": true
+    },
+    {
+      "check": "collision descriptor",
+      "passed": true
+    },
+    {
+      "check": "FERRO expanded payload",
+      "passed": true
+    },
+    {
+      "check": "Blender reexport artifact",
+      "passed": true
+    },
+    {
+      "check": "Blender reexport binary geometry",
+      "passed": true
+    },
+    {
+      "check": "Blender reexport scene fields",
+      "passed": true
+    },
+    {
+      "check": "six independent needle nodes",
+      "passed": true
+    },
+    {
+      "check": "main GLB clean",
+      "passed": true
+    },
+    {
+      "check": "LOD 1 clean",
+      "passed": true
+    },
+    {
+      "check": "LOD 2 clean",
+      "passed": true
+    },
+    {
+      "check": "six colour validation",
+      "passed": true
+    },
+    {
+      "check": "integration validation",
+      "passed": true
+    }
+  ],
+  "issues": [],
+  "qualification_report_sha256": "c97e949fc156fd8197399c1e59718f646a6fd6fdfb3ac80e9adf7eb79c571346",
+  "integration_report_sha256": "d81e23572a1444bf2bcfe0a6daaefce9e0160910b72957668f359da222699215",
+  "summary": {
+    "triangles": 432198,
+    "lod_triangles": [
+      149807,
+      50614
+    ],
+    "needles": 6,
+    "collision_triangles": 496,
+    "source_count": 16,
+    "previous_reports_reused": true
+  }
+}

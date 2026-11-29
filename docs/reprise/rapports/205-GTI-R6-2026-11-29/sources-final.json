@@ -1,0 +1,28 @@
+{
+  "status": "frozen",
+  "at": "2026-11-29T00:44:57+01:00",
+  "source_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6",
+  "source_snapshot": "/workspace/scratch/5139a50b5123/205-r6-final-sources",
+  "files_sha256": {
+    "carrosserie.py": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+    "compacter_ferro.py": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f",
+    "couleurs.py": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+    "facades.py": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+    "finir_apercus.py": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4",
+    "finitions.py": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+    "generer.py": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+    "integration.py": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+    "interieur.py": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+    "pavillon.py": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+    "preparer_integration.py": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84",
+    "retroviseurs.py": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+    "valide_couleurs.py": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de",
+    "valide_ferro.py": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+    "valide_glb.py": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9",
+    "valide_integration.py": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f"
+  },
+  "exterior_received": true,
+  "interior_received": true,
+  "integration_sources_received": true,
+  "outputs_not_yet_generated": true
+}

@@ -1,0 +1,201 @@
+{
+  "format": "bitume-205-integration-validation-1",
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "runtime_integration": false,
+  "instruments": [
+    {
+      "id": "fuel",
+      "pivot_gltf_m": [
+        0.4173400104045868,
+        0.8840000033378601,
+        -0.47600001096725464
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "value_range": [
+        0,
+        1
+      ],
+      "unit": "fraction"
+    },
+    {
+      "id": "oil_pressure",
+      "pivot_gltf_m": [
+        0.4325428009033203,
+        0.9684600234031677,
+        -0.47600001096725464
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "value_range": [
+        0,
+        6
+      ],
+      "unit": "bar"
+    },
+    {
+      "id": "oil_temperature",
+      "pivot_gltf_m": [
+        0.4325428009033203,
+        0.9684600234031677,
+        -0.14800000190734863
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "value_range": [
+        50,
+        140
+      ],
+      "unit": "degC"
+    },
+    {
+      "id": "speedometer",
+      "pivot_gltf_m": [
+        0.42545801401138306,
+        0.929099977016449,
+        -0.38416001200675964
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "value_range": [
+        0,
+        220
+      ],
+      "unit": "km/h"
+    },
+    {
+      "id": "tachometer",
+      "pivot_gltf_m": [
+        0.42545801401138306,
+        0.929099977016449,
+        -0.24476000666618347
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "value_range": [
+        0,
+        8000
+      ],
+      "unit": "rpm"
+    },
+    {
+      "id": "water_temperature",
+      "pivot_gltf_m": [
+        0.4173400104045868,
+        0.8840000033378601,
+        -0.14800000190734863
+      ],
+      "axis_local_gltf": [
+        -0.9841833710670471,
+        0.17715300619602203,
+        -0.0
+      ],
+      "value_range": [
+        70,
+        110
+      ],
+      "unit": "degC"
+    }
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "triangles": 149807,
+      "bounds_max_error_m": 0.00021,
+      "pivot_max_error": 3.358061606562046e-08,
+      "six_material_variants": true
+    },
+    {
+      "level": 2,
+      "triangles": 50614,
+      "bounds_max_error_m": 0.0008734000000000001,
+      "pivot_max_error": 3.358061606562046e-08,
+      "six_material_variants": true
+    }
+  ],
+  "collision": {
+    "triangles": 496,
+    "parts": 5,
+    "convexity_error_m": 1.0408340855860843e-16,
+    "maximum_body_escape_m": -0.00024992714570941485,
+    "approximation": true
+  },
+  "demo": {
+    "seconds": 6,
+    "channels": 6,
+    "rest_return": true,
+    "poses_validated": [
+      "rest",
+      "0%",
+      "50%",
+      "100%",
+      "50%",
+      "0%",
+      "rest"
+    ],
+    "quaternion_max_error": 3.087360104689542e-08,
+    "actual_geometry_checks": [
+      {
+        "id": "fuel",
+        "max_scale_direction_error_degrees": 2.1327258847706145e-05,
+        "max_plane_error_m": 6.292639066068917e-09,
+        "radius_drift_m": 5.551115123125783e-17
+      },
+      {
+        "id": "oil_pressure",
+        "max_scale_direction_error_degrees": 8.898926578899368e-05,
+        "max_plane_error_m": 2.5854222219503717e-08,
+        "radius_drift_m": 6.591949208711867e-17
+      },
+      {
+        "id": "oil_temperature",
+        "max_scale_direction_error_degrees": 9.534400366143583e-05,
+        "max_plane_error_m": 2.2021050022098115e-08,
+        "radius_drift_m": 3.8163916471489756e-17
+      },
+      {
+        "id": "speedometer",
+        "max_scale_direction_error_degrees": 2.4920832290610958e-05,
+        "max_plane_error_m": 5.697994256981254e-09,
+        "radius_drift_m": 4.163336342344337e-17
+      },
+      {
+        "id": "tachometer",
+        "max_scale_direction_error_degrees": 3.0003797379776638e-05,
+        "max_plane_error_m": 1.0745397058253836e-08,
+        "radius_drift_m": 2.0816681711721685e-17
+      },
+      {
+        "id": "water_temperature",
+        "max_scale_direction_error_degrees": 3.034201511929683e-05,
+        "max_plane_error_m": 4.418883670434526e-10,
+        "radius_drift_m": 6.591949208711867e-17
+      }
+    ]
+  },
+  "source_files_verified": [
+    "preparer_integration.py",
+    "integration.py",
+    "generer.py",
+    "couleurs.py",
+    "valide_glb.py",
+    "valide_integration.py"
+  ]
+}

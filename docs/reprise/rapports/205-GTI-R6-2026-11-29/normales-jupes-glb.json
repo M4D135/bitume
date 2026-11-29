@@ -1,0 +1,9 @@
+{
+  "description": "Actual exported GLB NORMAL accessor versus analytic valance derivative at non-boundary vertices of the isolated valance; all normals sharing a matched interior point are checked. No image-derived measurement.",
+  "expected_points": 2902,
+  "matched_points": 2902,
+  "p95_deg": 0.016780223035785403,
+  "max_deg": 0.04426972760560603,
+  "over_1_deg": 0,
+  "source_sha256": "103e4447486922e807d801f382d835a23ee854786a2b3e3929313504980d943e"
+}

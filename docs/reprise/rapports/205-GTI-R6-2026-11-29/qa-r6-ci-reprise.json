@@ -1,0 +1,76 @@
+{
+  "format": "bitume-ci-reprise-checkout-1",
+  "commit": "4935bc6e64c3f8af3f2ca9505c6c28006403e3dc",
+  "run_id": 46200998134,
+  "url": "https://github.com/M4D135/bitume/actions/runs/46200998134",
+  "status": "completed",
+  "conclusion": "failure",
+  "checkout_all_jobs_passed": true,
+  "chrome_webgpu": "success",
+  "game_build": "success",
+  "python_png_tests": 8,
+  "node_suites": {
+    "expected": 263,
+    "received": 263,
+    "passed": 214,
+    "failed": 49
+  },
+  "qualification_log_sha_available": false,
+  "scope": "Observed before publication of model revision 6; checkout metadata corrected, game tests not modified.",
+  "jobs": [
+    {
+      "id": 141152936254,
+      "name": "Démarrage du jeu publié dans Chrome WebGPU",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 141152936424,
+      "name": "Suites Node · lot 3/4",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Exécuter les suites du lot en série"
+      ]
+    },
+    {
+      "id": 141152936523,
+      "name": "Suites Node · lot 1/4",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Exécuter les suites du lot en série"
+      ]
+    },
+    {
+      "id": 141152936554,
+      "name": "Suites Node · lot 2/4",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Exécuter les suites du lot en série"
+      ]
+    },
+    {
+      "id": 141152936639,
+      "name": "Suites Node · lot 4/4",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Exécuter les suites du lot en série"
+      ]
+    },
+    {
+      "id": 141154442851,
+      "name": "qualification",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Vérifier le total, les journaux et les empreintes des lots"
+      ]
+    }
+  ],
+  "evidence_lines": [
+    "2026-11-28T23:25:16.1682685Z CONSTRUIT  /home/runner/work/bitume/bitume/dist/bitume.html  version 0.2.359, 18548296 octets, 4990910 compressés, sha256 f35f8a57731723e3",
+    "2026-11-28T23:25:22.1979056Z Ran 8 tests in 0.977s",
+    "2026-11-28T23:25:23.9060716Z Suites prévues : 263",
+    "2026-11-28T23:25:23.9061180Z Résultats reçus : 263",
+    "2026-11-28T23:25:23.9061565Z Suites réussies : 214",
+    "2026-11-28T23:25:23.9061947Z Suites en échec : 49"
+  ]
+}

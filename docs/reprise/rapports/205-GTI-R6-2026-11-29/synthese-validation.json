@@ -1,0 +1,174 @@
+{
+  "format": "bitume-205-r6-final-qualification-1",
+  "generated_at_utc": "2026-11-28T23:54:12.073812+00:00",
+  "asset_revision": 6,
+  "passed": true,
+  "source_directory": "/workspace/scratch/5139a50b5123/205-r6-final-sources",
+  "export_directory": "/workspace/scratch/5139a50b5123/205-r6-final",
+  "checks": {
+    "glb_valid": true,
+    "ferro_matches_glb": true,
+    "all_triangle_corners_and_normals_match": true,
+    "six_colours_identical_geometry": true,
+    "blend_reexport_binary_and_scene_identical": true,
+    "ferro_matches_blend_reexport": true,
+    "nine_sources_match_manifest_and_worktree": true,
+    "source_blend_unchanged": true,
+    "input_artifacts_unchanged": true,
+    "compression_lossless": true,
+    "compressed_ferro_still_matches_report": true,
+    "clearances_366_pairs_no_intersections": true,
+    "clearance_source_matches_manifest": true,
+    "manifest_counts_match_exports": true
+  },
+  "geometry": {
+    "triangles_scene": 432198,
+    "triangles_unique_meshes": 310308,
+    "vertices_unique_meshes": 242956,
+    "nodes": 106,
+    "meshes": 68,
+    "materials": 55,
+    "images": 0,
+    "degenerate_triangles": 0,
+    "aabb_world_m": {
+      "min": [
+        -1.816,
+        -0.0002365,
+        -0.9228705
+      ],
+      "max": [
+        1.888,
+        1.6013168,
+        0.9228705
+      ],
+      "dimensions": [
+        3.704,
+        1.6015533,
+        1.8457409
+      ]
+    }
+  },
+  "ferro": {
+    "groups": 17,
+    "shapes": 90,
+    "triangles": 432198,
+    "gzip_bytes": 13095469,
+    "json_bytes": 88853579,
+    "sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+    "json_sha256": "c02bcb2133429fdd30eb95d09de76bfd3d4b6642f124bc694e3f92533f2a56f7",
+    "saved_bytes_lossless": 1528886,
+    "max_corner_position_difference_m": 2.532300158713514e-07,
+    "max_corner_normal_difference_degrees": 0.005909477849413286,
+    "position_mismatches": 0,
+    "normal_mismatches": 0
+  },
+  "main_files": {
+    "peugeot-205-gti.glb": {
+      "sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "bytes": 7772220
+    },
+    "peugeot-205-gti.blend": {
+      "sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+      "bytes": 7269386
+    },
+    "peugeot-205-gti.ferro.json.gz": {
+      "sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+      "bytes": 13095469
+    },
+    "modele.json": {
+      "sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+      "bytes": 6436
+    }
+  },
+  "binary_geometry_sha256": "6492f54e362225a2345fdaf5e5d6a1d182d6e61ff3654a6e5e0a05f183f877db",
+  "source_files_sha256": {
+    "generer.py": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+    "carrosserie.py": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+    "pavillon.py": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+    "facades.py": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+    "retroviseurs.py": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+    "interieur.py": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+    "couleurs.py": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+    "finitions.py": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+    "integration.py": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1"
+  },
+  "clearances": [
+    {
+      "pair": "driver_vent / left_door",
+      "object_pairs": 315,
+      "intersections": 0,
+      "aabb_lower_bound_m": 0.009999990463256836
+    },
+    {
+      "pair": "driver_vent / instrument_hood",
+      "object_pairs": 21,
+      "intersections": 0,
+      "aabb_lower_bound_m": 0.006700038909912109
+    },
+    {
+      "pair": "dashboard_shell / left_door",
+      "object_pairs": 15,
+      "intersections": 0,
+      "aabb_lower_bound_m": 0.0059999823570251465
+    },
+    {
+      "pair": "dashboard_shell / right_door",
+      "object_pairs": 15,
+      "intersections": 0,
+      "aabb_lower_bound_m": 0.009000003337860107
+    }
+  ],
+  "reports": {
+    "compression-ferro.json": {
+      "file": "compression-ferro.json",
+      "sha256": "a2d92655e0eab39a8a1e02ad363e8e7695a0df26d6df3fe60b6ec0032082281b"
+    },
+    "sources-concordance.json": {
+      "file": "sources-concordance.json",
+      "sha256": "6fa56096807a1fabbbbce0b9f0c7216f21b3db04d5ba23c579e28977296c9bd1"
+    },
+    "degagements-interieur.json": {
+      "file": "degagements-interieur.json",
+      "sha256": "023c64d18a1bcdd67726898e1c1eab0e4275d4cd2f16d5cb2961ebc429fe9f85"
+    },
+    "concordance-blend-glb.json": {
+      "file": "concordance-blend-glb.json",
+      "sha256": "543ac05d5aaa8d3ab9944fe3f820a1a3f17b4a4279a9faafc93e004eb2c2407b"
+    },
+    "provenance-blend.json": {
+      "file": "provenance-blend.json",
+      "sha256": "479c971f3e018cb8205aa7b207743e88ca463801f701b3242590691a9903feb1"
+    },
+    "validation-blend-ferro.json": {
+      "file": "validation-blend-ferro.json",
+      "sha256": "719c094e1c5bb51f9b47ad11b95af8074682755bd8a263063bb48f3d435d2ea2"
+    },
+    "artifacts-unchanged.json": {
+      "file": "artifacts-unchanged.json",
+      "sha256": "6bbc5e6fee91d6db229692854b48b53fe847ec4e6b2e4450d5d9d395568f9855"
+    },
+    "validation.json": {
+      "file": "validation.json",
+      "sha256": "d5e09319d322daa78dd41f9b51ae0de4a29f617c2fc098b16d01e7c8891dc97b"
+    },
+    "validation-ferro.json": {
+      "file": "validation-ferro.json",
+      "sha256": "82bd590707dd0a8c9bf7f7b0fef910603475f7128043459f9be3425b3f75eaf8"
+    },
+    "validation-couleurs.json": {
+      "file": "validation-couleurs.json",
+      "sha256": "03522725654a2235230591e04e67c2d77381d30df6bd03095db0e37d38a4d515"
+    }
+  },
+  "validator_sha256": {
+    "valide_glb.py": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9",
+    "valide_ferro.py": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+    "valide_couleurs.py": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de",
+    "compacter_ferro.py": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f"
+  },
+  "scope": "Geometry, hierarchy, source provenance, lossless compression and bounded cockpit clearance qualification. Final image review and integration package tests are handled in their own reports.",
+  "limitations": [
+    "Clearances apply to the four specified cockpit contact zones, not every possible pair in the vehicle.",
+    "The Blender file retains native procedural microrelief. Its geometry is byte-identical on re-export; GLB previews use exported PBR materials only."
+  ]
+}

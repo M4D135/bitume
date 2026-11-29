@@ -113,6 +113,26 @@ def width_at(x, z):
     return base + _curve(h, _BELLY)
 
 
+def side_normal(x, z, side):
+    """Normal of the continuous pressing, independent of the wheel-cut mesh.
+
+    Rows climb around the wheel openings and are unevenly spaced in X. Averaged
+    polygon normals made that tessellation read as dents in the door/quarter
+    highlights. Differentiate the actual skin instead; no vertex is displaced.
+    At the top of the elliptical shoulder, use its horizontal limiting normal.
+    """
+    step = 1e-5
+    if z >= belt_z(x)-1e-7:
+        slope = (belt_z(x+step)-belt_z(x-step))/(2*step)
+        normal = (-slope, 0., 1.)
+    else:
+        dx = (width_at(x+step,z)-width_at(x-step,z))/(2*step)
+        dz = (width_at(x,z+step)-width_at(x,z-step))/(2*step)
+        normal = (-dx, side, -dz)
+    length = math.sqrt(sum(value*value for value in normal))
+    return tuple(value/length for value in normal)
+
+
 def arch_bottom(x):
     """Upper edge of each actual wheel opening; the shell never spans a tire."""
     for c in AXLES:
@@ -401,7 +421,9 @@ def build_shell(api, body, mats):
             zs=[low+(shoulder-low)*t for t in (0.,.08,.20,.36,.53,.70,.86,1.)]
             zs.extend(shoulder+SHOULDER_DEPTH*math.sin(PI/2*i/8) for i in range(1,9))
             rings.append([(x,side*width_at(x,z),z) for z in zs])
-        _ribbon(api,'body_continuous_side_'+label,rings,mats['paint'],body,reverse=side<0)
+        skin=_ribbon(api,'body_continuous_side_'+label,rings,mats['paint'],body,reverse=side<0)
+        skin.data.normals_split_custom_set_from_vertices(
+            [side_normal(x,z,side) for ring in rings for x,y,z in ring])
         # Fold the painted sill back inward. The broad roll is part of the shell.
         sill=[]
         for i in range(45):

@@ -1,0 +1,51 @@
+{
+  "format": "bitume-205-instrument-visual-proof/v1",
+  "status": "completed",
+  "source_glb_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+  "generator_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+  "controller_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+  "proof_script_sha256": "c8f9765e1d29ce1f515c08e4940fe3c47db290e9d6a7edfa9220307d4ae839d7",
+  "engine": "Blender Cycles",
+  "width_px": 800,
+  "samples": 24,
+  "threads": 2,
+  "geometry_hidden_or_removed": false,
+  "camera_note": "Technical orthographic camera physically ahead of steering wheel; driver-eye view is documented separately.",
+  "camera_blender": {
+    "position": [
+      0.34,
+      0.312,
+      0.944
+    ],
+    "target": [
+      0.423,
+      0.312,
+      0.92906
+    ],
+    "ortho_scale_m": 0.49
+  },
+  "views": [
+    {
+      "image": "aiguilles-techniques-0.png",
+      "pose_fraction": 0,
+      "posed_glb": "aiguilles-techniques-0.glb",
+      "posed_glb_sha256": "8b5f82abe1f3dafd772bbbacf8b7399046b44d444d99698484bf6e8c2bc76c91",
+      "image_sha256": "46c9b419e484dc9c34bb3b63aeb74af15c6252e94907932786456b3d297409c9"
+    },
+    {
+      "image": "aiguilles-techniques-50.png",
+      "pose_fraction": 0.5,
+      "posed_glb": "aiguilles-techniques-50.glb",
+      "posed_glb_sha256": "090dc12fdc78a92a536b83339872bc52e5b3ce389484761d7bfca858e6be81bb",
+      "image_sha256": "907343f2c4e897c7b1bb7356d76c58ee093a960ccbc74da72a06b6239559dc22"
+    },
+    {
+      "image": "aiguilles-techniques-100.png",
+      "pose_fraction": 1,
+      "posed_glb": "aiguilles-techniques-100.glb",
+      "posed_glb_sha256": "0ccf9952e890cf4a696cc3a7d9d8e84a28773244bd837c0a63b43197f0b57b79",
+      "image_sha256": "74a9b6238307ef14117c576fb877d44be96df7166213870f03ad935f77072bd8"
+    }
+  ],
+  "oidn_in_blender": false
+}

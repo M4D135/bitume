@@ -6,11 +6,30 @@
   "asset_source": "exported GLB reimported into an empty Blender scene",
   "procedural_blender_microrelief_applied": false,
   "oidn_in_blender": false,
+  "generator_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+  "expected_views": [
+    "avant.png",
+    "arriere.png",
+    "profil.png",
+    "cockpit.png",
+    "aerateur.png",
+    "tableau.png",
+    "compteurs.png",
+    "sellerie.png",
+    "jante.png",
+    "optique.png",
+    "couleur-rouge-vallelunga.png",
+    "couleur-blanc-meije.png",
+    "couleur-noir.png",
+    "couleur-gris-graphite.png",
+    "couleur-gris-futura.png",
+    "couleur-bleu-topaze.png"
+  ],
   "views": [
     {
       "image": "avant.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           7.0,
@@ -25,9 +44,7 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "93e7ffbbce656ee925be7c49d4c2a2a47057c285af97a7014c2c4b41cef66318",
-      "image_sha256": "4ed66e03397fe8df1f3ed6b367f5ea4e1f120864bec6b6e7fa105153945361b6",
+      "image_sha256": "5d7056aa86440045f997bb264ba698977359624555d2cf3b8db0c23a4a5818a4",
       "dimensions_px": [
         1600,
         1040
@@ -36,7 +53,7 @@
     {
       "image": "arriere.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           -6.8,
@@ -51,9 +68,7 @@
         "lens_mm": 68
       },
       "exposure_stops": 0,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "d7f97b28d0f9967dc30605e503008c676421ee0845c305bcaf058b837f23f68a",
-      "image_sha256": "ab8fadd6618d5251ce720bc4a2baa804e36d248495ed6ab6172850cde62a3701",
+      "image_sha256": "d933b3eb4f507add7949f4a191809e472b8561c0f23dbe97f412f64abf2a7993",
       "dimensions_px": [
         1600,
         1040
@@ -62,7 +77,7 @@
     {
       "image": "profil.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           0,
@@ -77,9 +92,7 @@
         "lens_mm": 60
       },
       "exposure_stops": 0,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "0acba6224ed447f8f4ff1e279eab55afd9c8814c02c8990f8ed607d5a76db805",
-      "image_sha256": "bb7fd11ccf27a9a8610cd56aa67ab69a66f56aa6e2bc4444d62c7538646689a6",
+      "image_sha256": "32a41caf7fd613a77079ebc6ba898ef04b785bb9c177c53414ebfb24cf2f1c5f",
       "dimensions_px": [
         1600,
         1040
@@ -88,7 +101,7 @@
     {
       "image": "cockpit.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           -0.44,
@@ -103,9 +116,7 @@
         "lens_mm": 25
       },
       "exposure_stops": 0.8,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "59a713e7ffaf1e03df2124819344181f6ceb85f099804bb52983df137f974514",
-      "image_sha256": "3b0ca7685f03ebc58c2ba1bc4697b35fe5bb349d9ba8b4c5fd751bbb73d74d84",
+      "image_sha256": "d87804eede3e04c67be1c67f2beeb2c91e3c4ae197d3f355d2cc64bfe9c46efd",
       "dimensions_px": [
         1600,
         900
@@ -114,7 +125,7 @@
     {
       "image": "aerateur.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           -0.28,
@@ -129,9 +140,7 @@
         "lens_mm": 32
       },
       "exposure_stops": 0.8,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "786717f930a19335a9c74321f9080344726601506e0a67bc7bc58ba593d46507",
-      "image_sha256": "6b046a76c94de195d8aa6a61c76833b0b68b7a5afe8d99073c35d383b92b47f8",
+      "image_sha256": "b3e841a2d3390627dd709c57a95659f04d08523d0082260f531175d1e109cd60",
       "dimensions_px": [
         1600,
         900
@@ -140,7 +149,7 @@
     {
       "image": "tableau.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           -0.4,
@@ -155,9 +164,7 @@
         "lens_mm": 24
       },
       "exposure_stops": 0.8,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "c67c46fed8c58c0e90be7004fea88822756e88442631f64db881b0ba300c2a1b",
-      "image_sha256": "c6393f9b8e98f4feac7ddf8688ceca61b2aa11109f2222946a71d814bca8b6fd",
+      "image_sha256": "b291450a90c364546c88fd8f2d0fdb208f634db88ca0e5f20a19ef20e01983b9",
       "dimensions_px": [
         1600,
         900
@@ -166,7 +173,7 @@
     {
       "image": "compteurs.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           -0.12,
@@ -181,9 +188,7 @@
         "lens_mm": 38
       },
       "exposure_stops": 0.8,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "816c79bb4bfc168d093dca87eb70f78db693aba1e6ace8092280a5c5b7e37f5c",
-      "image_sha256": "df59735a15478a5674955464651ca2c65be44faab301ac31e53a14dc1fc38a44",
+      "image_sha256": "1358b578a652f58401004608090b1ca1e8bbed013c0f38a507fcbab1d4870d1b",
       "dimensions_px": [
         1600,
         900
@@ -192,7 +197,7 @@
     {
       "image": "sellerie.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           -0.05,
@@ -207,9 +212,7 @@
         "lens_mm": 22
       },
       "exposure_stops": 0.8,
-      "provenance": "Recovered retrospectively from interrupted render log and frozen generer.py; PNG and model bytes verified at resumption.",
-      "recovered_raw_png_sha256": "99a7a75602522ff8303c9e70159bf9a466cc0aa8f04c848e961e5a5faddb6632",
-      "image_sha256": "8d329fee0f8e651b8d614da638b0dde2a87b600f4176edf8b56205a070d95b71",
+      "image_sha256": "5bc0932b1eb5f83b47a48445d71dacd1162da0d935c65af0d615338fa7bc2305",
       "dimensions_px": [
         1600,
         900
@@ -218,7 +221,7 @@
     {
       "image": "jante.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           2.06,
@@ -233,7 +236,7 @@
         "lens_mm": 72
       },
       "exposure_stops": 0,
-      "image_sha256": "2b5c037e657bc8b24e149cf8f6f13d6eb2caf9a1cbfbfd49c5356fe434154fff",
+      "image_sha256": "99fe804137b9b357cf5c0d3b436e536084d7840fdd3f1436d5e615e9f2dfa497",
       "dimensions_px": [
         1600,
         1040
@@ -242,7 +245,7 @@
     {
       "image": "optique.png",
       "source": "peugeot-205-gti.glb",
-      "source_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+      "source_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
       "camera_blender": {
         "position": [
           2.65,
@@ -257,7 +260,7 @@
         "lens_mm": 50
       },
       "exposure_stops": 0,
-      "image_sha256": "8ea57b5334c1dbc4d21207482e5d4915e3aed09623a89fef1795028e387e5f84",
+      "image_sha256": "c040ac1dab7702ae42dac4c8592454788ffe76dc491c72bcf4a5651c66117df7",
       "dimensions_px": [
         1600,
         1040
@@ -266,7 +269,7 @@
     {
       "image": "couleur-rouge-vallelunga.png",
       "source": "couleurs/peugeot-205-gti-rouge-vallelunga.glb",
-      "source_sha256": "fc258270b1146633902a340cab955e41e07addfedc376db80f2d7482768d9a77",
+      "source_sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
       "camera_blender": {
         "position": [
           7.0,
@@ -281,7 +284,7 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "image_sha256": "eb0971ff22416c67ac6102f4120da8530fc9e118d1abc45324818fac9a336e97",
+      "image_sha256": "b2f58b211fe2243772f4d020e73af8760580f13c5a00e611f9276bd7bd7ae824",
       "dimensions_px": [
         1600,
         1040
@@ -290,7 +293,7 @@
     {
       "image": "couleur-blanc-meije.png",
       "source": "couleurs/peugeot-205-gti-blanc-meije.glb",
-      "source_sha256": "f3519ace312348353f6b9aff5a9f23fc573f58ef15dc3fbf9488e3cf886db5a1",
+      "source_sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
       "camera_blender": {
         "position": [
           7.0,
@@ -305,7 +308,7 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "image_sha256": "3a3106aa7bd851d5687f264bcc75b748cc63c98e63fac44f36e59128d71abf69",
+      "image_sha256": "1af227f33d301debcfab3eea66ddb94c2614a9b77b1f1dce4b1f34cd361bd305",
       "dimensions_px": [
         1600,
         1040
@@ -314,7 +317,7 @@
     {
       "image": "couleur-noir.png",
       "source": "couleurs/peugeot-205-gti-noir.glb",
-      "source_sha256": "632a0f5abeaf21d714386403899366f9d618760ccfdfeac73528d02eb22a5263",
+      "source_sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
       "camera_blender": {
         "position": [
           7.0,
@@ -329,7 +332,7 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "image_sha256": "7bc445159a980e4accde542e0540c0c3993952c6cbcdcddd3f43c7de06726e8c",
+      "image_sha256": "875b0de4a81309e203787ef0aeee7b49d07880380d635e700dca4acbfe0b4f7d",
       "dimensions_px": [
         1600,
         1040
@@ -338,7 +341,7 @@
     {
       "image": "couleur-gris-graphite.png",
       "source": "couleurs/peugeot-205-gti-gris-graphite.glb",
-      "source_sha256": "24af5073329157a19fe99fc6ef6b41ab250d2f80856fa437db6966ef54c67b4e",
+      "source_sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
       "camera_blender": {
         "position": [
           7.0,
@@ -353,7 +356,7 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "image_sha256": "adec5d3a36a945720c789d423b58cb35db630949088f845e68685b8786c63142",
+      "image_sha256": "080035c0f7d886d2c8a2bdf96d838408efcf379b874acc127e0f71b3bc8d94eb",
       "dimensions_px": [
         1600,
         1040
@@ -362,7 +365,7 @@
     {
       "image": "couleur-gris-futura.png",
       "source": "couleurs/peugeot-205-gti-gris-futura.glb",
-      "source_sha256": "782352a78014be286cf59715f6cfcb7f664a5421d1e9e1906664eda796726c4b",
+      "source_sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
       "camera_blender": {
         "position": [
           7.0,
@@ -377,7 +380,7 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "image_sha256": "d2cc479fefe2935f34e844c9bb3ddbcc9d9a04e26fb8557f0ab7cdc832894456",
+      "image_sha256": "a5816b54e27c5816e283c348dfc6e200b3a91ded0f804d5fab06f8309627494e",
       "dimensions_px": [
         1600,
         1040
@@ -386,7 +389,7 @@
     {
       "image": "couleur-bleu-topaze.png",
       "source": "couleurs/peugeot-205-gti-bleu-topaze.glb",
-      "source_sha256": "9770ed4b5004806825c913d74c5816b5a49585ac06e1f5f78aabd9af85413df7",
+      "source_sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
       "camera_blender": {
         "position": [
           7.0,
@@ -401,30 +404,29 @@
         "lens_mm": 70
       },
       "exposure_stops": 0,
-      "image_sha256": "757a7773c4e1492702567b7f813ee80b5e52adc679626218bde4809c79d0816f",
+      "image_sha256": "b14e972ffbe055ce015453b37402c0a748a403def27b9f604bf751899d9b7ab9",
       "dimensions_px": [
         1600,
         1040
       ]
     }
   ],
-  "resumption": {
-    "recovered_images": [
-      "avant.png",
-      "arriere.png",
-      "profil.png",
-      "cockpit.png",
-      "aerateur.png",
-      "tableau.png",
-      "compteurs.png",
-      "sellerie.png"
-    ],
-    "original_render_log": "docs/reprise/rapports/205-GTI-R5-2026-11-28/rendu-interrompu.log",
-    "original_render_log_sha256": "90421b0ee1c146a50e38bae04a3af36b1378b6de4e79ba0762ef614fddaecff7",
-    "generator_sha256": "4f8cb5c60842408e482092315249c68f953f5b84fae7ed143fdb7d1867478edc",
-    "explanation": "The first render batch stopped after writing eight PNGs, before writing rendus.json. Its records were reconstructed from saved-image entries in the original Cycles log and camera definitions in the frozen generator. The candidate GLB matches candidate-v3 byte-for-byte. Raw image hashes were measured on resumption.",
-    "completion_render_log": "docs/reprise/rapports/205-GTI-R5-2026-11-28/rendu-complementaire.log",
-    "completion_render_log_sha256": "79cb4aee1d4a39f6ee395d4734a663524b902b7cb1db54606d3ed585d50b4d08"
+  "status": "completed",
+  "resume": {
+    "recovered_images": 11,
+    "resumed_images": 5,
+    "original_images_rerendered": 0,
+    "description": "Interrupted process recovered; only five missing colour GLBs rendered with the frozen generator and identical settings.",
+    "logs": [
+      {
+        "file": "render-16.log",
+        "sha256": "ee1124cedb2e2cd071792cb33c770e37dfb9cd26b227e4da085b0b7781256449"
+      },
+      {
+        "file": "render-remaining.log",
+        "sha256": "d119302e4ebc1224d966deac0b75f2e56a9f30fd8344afebe366078a6609e037"
+      }
+    ]
   },
   "postprocess": {
     "engine": "Intel Open Image Denoise",
@@ -433,68 +435,68 @@
     "purpose": "remove Monte Carlo sampling noise only",
     "images": {
       "avant.png": {
-        "raw_sha256": "93e7ffbbce656ee925be7c49d4c2a2a47057c285af97a7014c2c4b41cef66318",
-        "denoised_sha256": "4ed66e03397fe8df1f3ed6b367f5ea4e1f120864bec6b6e7fa105153945361b6"
+        "raw_sha256": "2e8d03b16933750916aa212b6f81aa47d94865346ad4ab180b4b1daf41556c60",
+        "denoised_sha256": "5d7056aa86440045f997bb264ba698977359624555d2cf3b8db0c23a4a5818a4"
       },
       "arriere.png": {
-        "raw_sha256": "d7f97b28d0f9967dc30605e503008c676421ee0845c305bcaf058b837f23f68a",
-        "denoised_sha256": "ab8fadd6618d5251ce720bc4a2baa804e36d248495ed6ab6172850cde62a3701"
+        "raw_sha256": "290d8714f4d679b829526e56693a76b4985527d1eddd183176009cb8b4956532",
+        "denoised_sha256": "d933b3eb4f507add7949f4a191809e472b8561c0f23dbe97f412f64abf2a7993"
       },
       "profil.png": {
-        "raw_sha256": "0acba6224ed447f8f4ff1e279eab55afd9c8814c02c8990f8ed607d5a76db805",
-        "denoised_sha256": "bb7fd11ccf27a9a8610cd56aa67ab69a66f56aa6e2bc4444d62c7538646689a6"
+        "raw_sha256": "ef0dfdd3a0f4f984e3eb8aac2902d214b30e6b01fcc9944fa19fd19828f9acb8",
+        "denoised_sha256": "32a41caf7fd613a77079ebc6ba898ef04b785bb9c177c53414ebfb24cf2f1c5f"
       },
       "cockpit.png": {
-        "raw_sha256": "59a713e7ffaf1e03df2124819344181f6ceb85f099804bb52983df137f974514",
-        "denoised_sha256": "3b0ca7685f03ebc58c2ba1bc4697b35fe5bb349d9ba8b4c5fd751bbb73d74d84"
+        "raw_sha256": "4c0a96cc6fc4602b11ca918ac9246759bb27ea9bc1262256e706f6236f2bc1be",
+        "denoised_sha256": "d87804eede3e04c67be1c67f2beeb2c91e3c4ae197d3f355d2cc64bfe9c46efd"
       },
       "aerateur.png": {
-        "raw_sha256": "786717f930a19335a9c74321f9080344726601506e0a67bc7bc58ba593d46507",
-        "denoised_sha256": "6b046a76c94de195d8aa6a61c76833b0b68b7a5afe8d99073c35d383b92b47f8"
+        "raw_sha256": "e56ae0a62474ec05fdea33b0d72baa624fe9197f30c5cd86889ea5640a734c42",
+        "denoised_sha256": "b3e841a2d3390627dd709c57a95659f04d08523d0082260f531175d1e109cd60"
       },
       "tableau.png": {
-        "raw_sha256": "c67c46fed8c58c0e90be7004fea88822756e88442631f64db881b0ba300c2a1b",
-        "denoised_sha256": "c6393f9b8e98f4feac7ddf8688ceca61b2aa11109f2222946a71d814bca8b6fd"
+        "raw_sha256": "c75bc479c4415df86777e86676e8be7c77318429033ad109cff4ba0a17efceda",
+        "denoised_sha256": "b291450a90c364546c88fd8f2d0fdb208f634db88ca0e5f20a19ef20e01983b9"
       },
       "compteurs.png": {
-        "raw_sha256": "816c79bb4bfc168d093dca87eb70f78db693aba1e6ace8092280a5c5b7e37f5c",
-        "denoised_sha256": "df59735a15478a5674955464651ca2c65be44faab301ac31e53a14dc1fc38a44"
+        "raw_sha256": "1aa5db16ea61b383342bbb4bf4d05d5b804a3dc186335152f4f7cd4b3ce57299",
+        "denoised_sha256": "1358b578a652f58401004608090b1ca1e8bbed013c0f38a507fcbab1d4870d1b"
       },
       "sellerie.png": {
-        "raw_sha256": "99a7a75602522ff8303c9e70159bf9a466cc0aa8f04c848e961e5a5faddb6632",
-        "denoised_sha256": "8d329fee0f8e651b8d614da638b0dde2a87b600f4176edf8b56205a070d95b71"
+        "raw_sha256": "97932520cce0da8d871ae5d49ca2ee8ac087e8bc9b5287463419b3b39da43a42",
+        "denoised_sha256": "5bc0932b1eb5f83b47a48445d71dacd1162da0d935c65af0d615338fa7bc2305"
       },
       "jante.png": {
-        "raw_sha256": "f6f6cbd5914287bb4ee80dadcd16b411ae945b4a3f61561da036673a76a89b9d",
-        "denoised_sha256": "2b5c037e657bc8b24e149cf8f6f13d6eb2caf9a1cbfbfd49c5356fe434154fff"
+        "raw_sha256": "a005d0614ff4770c8259add0ef75a650f3d1ff23b1acd93cea0e80837f6df4a3",
+        "denoised_sha256": "99fe804137b9b357cf5c0d3b436e536084d7840fdd3f1436d5e615e9f2dfa497"
       },
       "optique.png": {
-        "raw_sha256": "4a65462db07a48f1dfc1aeb69c165b8e1bc625053e4ce3e76fa23fca8fa670f5",
-        "denoised_sha256": "8ea57b5334c1dbc4d21207482e5d4915e3aed09623a89fef1795028e387e5f84"
+        "raw_sha256": "6a3e1e87bd8e284889aff767e4aa5edaa33a6e9065aa300bb9e07569ef50ae91",
+        "denoised_sha256": "c040ac1dab7702ae42dac4c8592454788ffe76dc491c72bcf4a5651c66117df7"
       },
       "couleur-rouge-vallelunga.png": {
-        "raw_sha256": "51d771b131012e70000ad55a21c91d40540d117824b50e02cc6d92064e2737c2",
-        "denoised_sha256": "eb0971ff22416c67ac6102f4120da8530fc9e118d1abc45324818fac9a336e97"
+        "raw_sha256": "36918fb630c1ab92ad5e41de89f4e91d292f21318f82332a92723e7815984598",
+        "denoised_sha256": "b2f58b211fe2243772f4d020e73af8760580f13c5a00e611f9276bd7bd7ae824"
       },
       "couleur-blanc-meije.png": {
-        "raw_sha256": "95cbe6695e53907edcc145ad5065c296e2b89d16a40553be929e73faf704b340",
-        "denoised_sha256": "3a3106aa7bd851d5687f264bcc75b748cc63c98e63fac44f36e59128d71abf69"
+        "raw_sha256": "b68d773494dbb29c8e4ecc5afec29d04ed6d0dbad204115b433332d5c297f23d",
+        "denoised_sha256": "1af227f33d301debcfab3eea66ddb94c2614a9b77b1f1dce4b1f34cd361bd305"
       },
       "couleur-noir.png": {
-        "raw_sha256": "a983e8ee1ece6988c02a93385d2f3ff54cf455432bed375ef1df10c13bf84d12",
-        "denoised_sha256": "7bc445159a980e4accde542e0540c0c3993952c6cbcdcddd3f43c7de06726e8c"
+        "raw_sha256": "31fcddbc1a073fa0aa0f8bb8a927ed10d27b27299ee53f00c06078daac1c41f2",
+        "denoised_sha256": "875b0de4a81309e203787ef0aeee7b49d07880380d635e700dca4acbfe0b4f7d"
       },
       "couleur-gris-graphite.png": {
-        "raw_sha256": "93af91bc7f0f9a13a2c84e026202bd5c4d29d15f32822f60b6ac4850e8743d07",
-        "denoised_sha256": "adec5d3a36a945720c789d423b58cb35db630949088f845e68685b8786c63142"
+        "raw_sha256": "87ccbf642c536e21a8ab36ce418fe45052c19ced4a4ebbf04e0445dfb6f1b76d",
+        "denoised_sha256": "080035c0f7d886d2c8a2bdf96d838408efcf379b874acc127e0f71b3bc8d94eb"
       },
       "couleur-gris-futura.png": {
-        "raw_sha256": "8ce495998053e0d9305e3401a273940a6d9889f0d0a6a0ece36bae0102fc920c",
-        "denoised_sha256": "d2cc479fefe2935f34e844c9bb3ddbcc9d9a04e26fb8557f0ab7cdc832894456"
+        "raw_sha256": "cb69fb9a3a4ce9893879fccdd81c59d5e5becac09c3ad3c9c32654d9519ad545",
+        "denoised_sha256": "a5816b54e27c5816e283c348dfc6e200b3a91ded0f804d5fab06f8309627494e"
       },
       "couleur-bleu-topaze.png": {
-        "raw_sha256": "e1cade7bbf49df0094d76cb4f610f6ebdecb57859ab117f2d1eaea75205e17dd",
-        "denoised_sha256": "757a7773c4e1492702567b7f813ee80b5e52adc679626218bde4809c79d0816f"
+        "raw_sha256": "1b4125df5d13d6dbeaf0c967e93155d7e8b0025c924483088fd63e9a9c52bf39",
+        "denoised_sha256": "b14e972ffbe055ce015453b37402c0a748a403def27b9f604bf751899d9b7ab9"
       }
     }
   },
@@ -510,7 +512,7 @@
         "couleur-bleu-topaze.png"
       ],
       "composition": "labelled grid; source images resized proportionally",
-      "sha256": "e7eba12b9abc7aed6c7331ba4f95ef556b8e328fb765eafb268f36e0410bef6e"
+      "sha256": "fa8b5aee6cd645510fb76add7760c19fb6f815f25d141e70b909608f01f0a731"
     },
     {
       "image": "habitacle.png",
@@ -519,7 +521,7 @@
         "sellerie.png"
       ],
       "composition": "labelled grid; source images resized proportionally",
-      "sha256": "ea72a5f4c138415c51561722f080090b19d6cdd448187c23e059bda0e2682f8a"
+      "sha256": "18350621dcaa19c141d56dca1b4ec385be9c27d0a50632b7241f26b7427adf63"
     },
     {
       "image": "exterieur.png",
@@ -528,7 +530,7 @@
         "arriere.png"
       ],
       "composition": "labelled grid; source images resized proportionally",
-      "sha256": "8d478a5cbfea1b3206db544560ba3cc6ee174e6d93704e75702bc0a5d06ec610"
+      "sha256": "9398dfd1645ba682d1c6533a3d58df15d27b678b7750025c3996e677caedc267"
     },
     {
       "image": "cockpit-aerateur.png",
@@ -537,33 +539,134 @@
         "aerateur.png"
       ],
       "composition": "labelled grid; source images resized proportionally",
-      "sha256": "19b9c25600d96c3cc716a457bf1eaeb4b007b43934d3721fbc3b97bfa448f3c3"
+      "sha256": "f79506585504c04f88842bf88cb083f4eeb052a68857b7f43a92f48ca3409eb6"
     },
     {
-      "image": "comparaison-cockpit-r4-r5.png",
+      "image": "comparaison-r5-r6.png",
       "sources": [
-        "revision-4/cockpit.png",
-        "cockpit.png"
+        "r5-arriere.png",
+        "r6-arriere.png",
+        "r5-sellerie.png",
+        "r6-sellerie.png"
       ],
       "composition": "labelled grid; source images resized proportionally",
-      "sha256": "020ef644d0e086e9489df21118324c5fa3b3544dd42122c0cf9253ddcb9920ac",
-      "comparison": {
-        "before": {
-          "commit": "8bca3e87d0a8a1033c06d346d694562a913c3826",
-          "repository_path": "modeles/peugeot-205-gti/apercus/cockpit.png",
-          "image_sha256": "792e2ad5a66fa278264326f230b2294e673bcf2e7103ebafb287f5fc035a3d86",
-          "model_sha256": "dc7d17e4d35067285f53eb352f88d26f445274933545991e5168b98cab7a0603"
+      "sha256": "78cb9f1c5161b71155cafd0283bb59b77e89b97a574fd4cd185ea65b9fe86b10",
+      "source_artifacts": [
+        {
+          "comparison_source": "r5-arriere.png",
+          "asset_revision": 5,
+          "file": "apercus/arriere.png",
+          "image_sha256": "ab8fadd6618d5251ce720bc4a2baa804e36d248495ed6ab6172850cde62a3701",
+          "source_glb_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+          "camera_blender": {
+            "position": [
+              -6.8,
+              -4.8,
+              1.3
+            ],
+            "target": [
+              -0.1,
+              0,
+              0.7
+            ],
+            "lens_mm": 68
+          },
+          "exposure_stops": 0,
+          "samples": 80,
+          "width_px": 1600,
+          "baseline_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b"
         },
-        "after": {
-          "image_sha256": "3b0ca7685f03ebc58c2ba1bc4697b35fe5bb349d9ba8b4c5fd751bbb73d74d84",
-          "model_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150"
+        {
+          "comparison_source": "r6-arriere.png",
+          "asset_revision": 6,
+          "file": "apercus/arriere.png",
+          "image_sha256": "d933b3eb4f507add7949f4a191809e472b8561c0f23dbe97f412f64abf2a7993",
+          "source_glb_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+          "camera_blender": {
+            "position": [
+              -6.8,
+              -4.8,
+              1.3
+            ],
+            "target": [
+              -0.1,
+              0,
+              0.7
+            ],
+            "lens_mm": 68
+          },
+          "exposure_stops": 0,
+          "samples": 80,
+          "width_px": 1600,
+          "baseline_commit": null
         },
-        "camera_equal": true,
-        "exposure_equal": true,
-        "image_dimensions_equal": true,
-        "cycles_samples_equal": true,
-        "color_transform_equal": true
-      }
+        {
+          "comparison_source": "r5-sellerie.png",
+          "asset_revision": 5,
+          "file": "apercus/sellerie.png",
+          "image_sha256": "8d329fee0f8e651b8d614da638b0dde2a87b600f4176edf8b56205a070d95b71",
+          "source_glb_sha256": "a27d9ce10d46aced4f8e94682a1d69802a254b95ee27997be2d9c9b2b3449150",
+          "camera_blender": {
+            "position": [
+              -0.05,
+              -0.39,
+              1.18
+            ],
+            "target": [
+              -0.58,
+              0.11,
+              0.7
+            ],
+            "lens_mm": 22
+          },
+          "exposure_stops": 0.8,
+          "samples": 80,
+          "width_px": 1600,
+          "baseline_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b"
+        },
+        {
+          "comparison_source": "r6-sellerie.png",
+          "asset_revision": 6,
+          "file": "apercus/sellerie.png",
+          "image_sha256": "5bc0932b1eb5f83b47a48445d71dacd1162da0d935c65af0d615338fa7bc2305",
+          "source_glb_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+          "camera_blender": {
+            "position": [
+              -0.05,
+              -0.39,
+              1.18
+            ],
+            "target": [
+              -0.58,
+              0.11,
+              0.7
+            ],
+            "lens_mm": 22
+          },
+          "exposure_stops": 0.8,
+          "samples": 80,
+          "width_px": 1600,
+          "baseline_commit": null
+        }
+      ],
+      "comparison_settings_match": true
     }
-  ]
+  ],
+  "visual_review": {
+    "status": "completed",
+    "reviewed_at": "2026-11-29T01:08:15+01:00",
+    "method": "Inspection des rendus exportés avec view_image : dix vues individuelles, six teintes sur leur planche, cinq planches finales.",
+    "findings": [
+      "Avant, arrière et profil examinés : silhouette et finitions cohérentes, pas de pièce manquante ni de découpe nouvelle visible dans ces cadrages.",
+      "Aérateur gauche visible dans la joue du tableau, séparé de la contre-porte ; pas de pénétration visible dans les deux cadrages de contrôle.",
+      "Cadrans et commandes présents ; la jante du volant masque naturellement une partie du combiné à la caméra conducteur.",
+      "Tissage de sellerie r6 attaché aux surfaces, discontinuités en longues stries de r5 nettement réduites dans le comparatif à caméra identique.",
+      "Six teintes distinctes, même cadrage et géométrie ; PNG complets sans corruption, titres et légendes des planches lisibles."
+    ],
+    "limitations": [
+      "Inspection de rendus Blender des GLB ; ne mesure pas le rendu ni les performances dans Bitume.",
+      "Reconstruction photographique : les volumes, matériaux et détails conservent des simplifications ; cette réception ne certifie pas le photoréalisme ou une fidélité de scan.",
+      "Les comparatifs historiques r4/r5 sont conservés séparément et ne sont pas comptés parmi les 16 vues et cinq planches r6."
+    ]
+  }
 }

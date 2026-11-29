@@ -16,14 +16,14 @@ def recipe_for(name):
         return dict(kind='paint_orange_peel', scale_per_m=2400,
                     distance_m=.000018, strength=.09, detail=2.0)
     if any(s in lower for s in ('cloth', 'ramier', 'textile', 'weave', 'carpet', 'headliner')):
-        return dict(kind='woven_fibre', scale_per_m=1250,
-                    distance_m=.00016, strength=.24, detail=2.5)
+        return dict(kind='woven_fibre', scale_per_m=1600,
+                    distance_m=.00010, strength=.18, detail=2.5)
     if any(s in lower for s in ('leather', 'bolster', 'cabin_black', 'steering_leather')):
-        return dict(kind='fine_leather_grain', scale_per_m=780,
-                    distance_m=.00018, strength=.20, detail=3.0)
+        return dict(kind='fine_leather_grain', scale_per_m=950,
+                    distance_m=.00010, strength=.17, detail=3.0)
     if any(s in lower for s in ('plastic', 'anthracite', 'moulding', 'underseal')):
-        return dict(kind='moulded_plastic_grain', scale_per_m=1900,
-                    distance_m=.00009, strength=.20, detail=2.0)
+        return dict(kind='moulded_plastic_grain', scale_per_m=2200,
+                    distance_m=.00006, strength=.16, detail=2.0)
     if any(s in lower for s in ('rubber', 'tire', 'tyre')):
         return dict(kind='rubber_grain', scale_per_m=2600,
                     distance_m=.00004, strength=.13, detail=2.0)

@@ -1,0 +1,82 @@
+{
+  "asset_revision": 6,
+  "source_directory": "/workspace/scratch/5139a50b5123/205-r6-final-sources",
+  "worktree_directory": "/workspace/scratch/5139a50b5123/bitume-205-r6/modeles/peugeot-205-gti",
+  "manifest_sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+  "source_count": 9,
+  "passed": true,
+  "files": [
+    {
+      "file": "generer.py",
+      "sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "manifest_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "worktree_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "carrosserie.py",
+      "sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "manifest_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "worktree_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "pavillon.py",
+      "sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "manifest_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "worktree_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "facades.py",
+      "sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "manifest_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "worktree_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "retroviseurs.py",
+      "sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "manifest_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "worktree_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "interieur.py",
+      "sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "manifest_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "worktree_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "couleurs.py",
+      "sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "manifest_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "worktree_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "finitions.py",
+      "sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "manifest_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "worktree_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "matches": true,
+      "syntax_valid": true
+    },
+    {
+      "file": "integration.py",
+      "sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "manifest_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "worktree_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "matches": true,
+      "syntax_valid": true
+    }
+  ]
+}
