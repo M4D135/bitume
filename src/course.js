@@ -41,6 +41,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     };
   }
   function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+  // tirage uniforme sur [0, 1) d'un entier, sans état ni allocation
+  function hache(a) { a = Math.imul(a ^ a >>> 16, 0x7FEB352D); a = Math.imul(a ^ a >>> 15, 0x846CA68B); return ((a ^ a >>> 16) >>> 0) / 4294967296; }
   function ramener(s, L, c) {
     if (c && c.ouvert) return s < 0 ? 0 : s > L ? L : s;
     return ((s % L) + L) % L;
@@ -171,6 +173,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const toursTotal = c.ouvert ? 1 : (chrono ? 0 : Math.max(1, Math.round(o.tours ?? 3)));
     return {
       c, graine, mode: chrono ? 'chrono' : sansFin ? 'sans-fin' : 'course', toursTotal, difficulte,
+      // course musclée (lot D1) : 0 propre (défaut des essais), jusqu'à 1 ; src/jeu.js la tire du niveau des rivaux
+      combativite: clamp(+o.combativite || 0, 0, 1),
       sansFin: sansFin ? { checkpoints: sfCheckpoints, bonus: sfReglage.bonus, temps: sfReglage.temps, conso: sfReglage.conso } : null,
       phase: chrono ? 'course' : departLance ? 'lance' : 'grille', horloge: 0, temps: 0, dt: 1 / 120,
       feux: { allumes: 0, vert: chrono }, delaiVert: 0.4 + rng() * 1.0,
@@ -191,6 +195,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
   // relative minimale pour s'engager. Aucun hasard ici : les décisions restent déterministes, donc identiques sur
   // chaque machine en ligne.
   const IA_ATTENTE = 2.5, IA_PORT = 34, IA_ECART_VITESSE = 1 / 60;
+  // Course musclée (lot D1, David, 29/11 : « le coté arcade du jeu avec conduite musclee ») : `combat`, de 0 à 1, vient
+  // de la combativité de la course (src/jeu.js la tire du niveau des rivaux) et du caractère du pilote. Les rivaux
+  // combatifs visent plus près de la voiture qu'ils attaquent (`attaque`, en mètres), relancent plus tôt après un échec
+  // (`relance`) et de plus loin (`portee`), retardent leur freinage collés à l'autre ou par l'intérieur (`plonge`), et
+  // font parfois une faute : au premier coup de frein d'un virage, ils le croient plus rapide qu'il n'est, freinent trop
+  // tard et gardent l'excès (`exces`, de 60 à 140 %) jusqu'à la sortie (`duree`), où ils partent large. Un rival distancé
+  // par la voiture qui le précède recolle peu à peu (`meute`). Tout le hasard sort de la graine, sans état.
+  // Mesuré sur 6 courses identiques des deux côtés : +28 % de dépassements, +26 % de duels côte à côte, autant de
+  // contacts ; suivre de plus près, fermer la porte plus vite ou serrer les portières faisaient l'inverse (REPRISE.md).
+  // À 0, rien ne change.
+  const MUSCLE = Object.freeze({ attaque: .65, relance: .5, portee: .5, plonge: .12, meute: .02, faute: .03, exces: .22, duree: 2.5 });
   // Une voiture en cours de récupération, de replacement ou de service n'est jamais une cible d'attaque : on la
   // contourne, on ne la serre pas. (Le lot 2 a défini ces états ; le lot 4 ajoutera la réparation aux stands.)
   // Voiture hors service : ni cible d'attaque, ni obstacle qu'on bride. L'arrêt au stand en fait partie (lot 4).
@@ -264,6 +279,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if (ad > demi + .4) ia.dehors = true; else if (ad < demi - 1.2) ia.dehors = false;
     const recuperer = !!ia.dehors;
     if (course.mode === 'course' && course.phase === 'course' && course.temps < ia.reaction) { ia.bloque = 0; return NEUTRE; }
+    const combat = (course.combativite || 0) * clamp(((ia.agressivite || 0) - .25) / .75, 0, 1);
 
     let hab = ia.hab * (ia.forme || 1);
     if (v.fini) hab *= 1 - .18 * clamp((course.temps - v.tempsFinal) / 5, 0, 1);
@@ -271,6 +287,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const ej = v.progression - course.joueur.progression, f = clamp((Math.abs(ej) - 250) / 500, 0, 1) * 0.02;
       hab += ej < 0 ? f : -f;
     }
+    // meute (course musclée) : un rival distancé par la voiture qui le précède au classement recolle peu à peu (jusqu'à
+    // +`meute` au-delà de 4 s d'écart), pour que les duels durent toute la course
+    if (course.combativite > 0 && course.mode === 'course' && course.phase === 'course' && !v.fini && !v.joueur && v.position > 1)
+      hab *= 1 + MUSCLE.meute * course.combativite * clamp(((v.ecart || 0) - 1) / 3, 0, 1);
     const chaussee = B.chaussee.lire(c, e.s, undefined, CHAUSSEE_IA);
     const adh = B.conduite.adherenceVoiture(e, chaussee);
     const habSansSurface = hab;
@@ -287,7 +307,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if (penteAv < -0.045) dec = Math.max(5, dec + 9.81 * (penteAv + 0.045) * 1.4);
 
     const vIci = lire(c, c.vitesse, e.s), kIci = lire(c, c.courbure, e.s), lIci = lire(c, c.ligne, e.s);
-    let cible = vIci * hab, besoin = 0;
+    // Faute de freinage en cours (course musclée) : le virage est cru plus rapide jusqu'à la sortie
+    const exces = combat > 0 && ia.fauteFin > ia.t && !recuperer ? ia.fauteExces : 1;
+    let cible = vIci * hab * exces, besoin = 0;
     const dehors = B.chaussee.exposee(undefined, CHAUSSEE_ANTICIPEE);
     const humide = dehors.eau !== 0 || dehors.neige !== 0;
     const abris = humide && (c.couverts?.length || c.tunnel) ? abrisPourIA(c) : null;
@@ -296,10 +318,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     for (let q = 1, N = Math.ceil(200 / P); q <= N; q++) {
       const index = c.ouvert ? Math.min(i0 + q, n - 1) : (i0 + q) % n, dist = (q - fr) * P;
       const adhDevant = abris && abris[index] ? adhSec : adhExposee;
-      const vc = c.vitesse[index] * habSansSurface * Math.sqrt(adhDevant);
+      const vc = c.vitesse[index] * habSansSurface * Math.sqrt(adhDevant) * exces;
       if (dist <= anticipe) { if (vc < cible) cible = vc; continue; }
       const b = (v2 - vc * vc) / (2 * (dist - anticipe));
       if (b > besoin) besoin = b;
+    }
+    // Premier coup de frein d'un virage : un rival combatif peut le manquer (tirage sans état, fixé par la course,
+    // la voiture, le tour et le point de freinage ; la gravité, de 60 à 140 % de `exces`, sort du même tirage).
+    if (combat > 0) {
+      const freineVirage = besoin > .7 * dec;
+      if (freineVirage && !ia.freineVirage && !(ia.fauteFin > ia.t) && !recuperer && course.phase === 'course' && !v.fini) {
+        const p = MUSCLE.faute * combat * (1.6 - (ia.regularite || 1));
+        const u = hache(course.graine ^ Math.imul(v.id + 7, 0x2C1B3C6D) ^ Math.imul((v.passages | 0) + 3, 0x297A2D39) ^ Math.imul((i0 / 20 | 0) + 1, 0x165667B1));
+        if (u < p) { ia.fauteFin = ia.t + MUSCLE.duree; ia.fauteExces = 1 + MUSCLE.exces * combat * (.6 + .8 * u / p); ia.fautes = (ia.fautes || 0) + 1; }
+      }
+      ia.freineVirage = freineVirage;
     }
 
     // Trafic : voiture la plus proche devant dans le couloir.
@@ -309,7 +342,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const k = c.courbure[c.ouvert ? Math.min(i0 + q, n - 1) : (i0 + q) % n];
       if (Math.abs(k) > 3e-3) { kAv = k; break; }
     }
-    if (ia.cible >= 0 && kAv && ia.cote === Math.sign(kAv)) dec *= 1 + .06 * (ia.agressivite || 0);
+    // attaque par l'intérieur : il freine plus tard (combatif : il plonge, `plonge`)
+    if (ia.cible >= 0 && kAv && ia.cote === Math.sign(kAv)) dec *= 1 + (.06 + MUSCLE.plonge * combat) * (ia.agressivite || 0);
     let devant = null, devantI = -1, dsMin = regard, dMin = -utile, dMax = utile;
     for (let i = 0; i < V.length; i++) {
       const o = V[i];
@@ -385,16 +419,19 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
     if (devant) {
       emprise(E, devantI, devant.etat);
-      const od = devant.etat, espace = moiLat + E.lat[devantI] + .5, gap = dsMin - moiLong - E.long[devantI];
+      const od = devant.etat, espace = moiLat + E.lat[devantI] + .5 - MUSCLE.attaque * combat, gap = dsMin - moiLong - E.long[devantI];
       // ── AMÉLIORATION 2 : évitement précoce des voitures lentes/arrêtées ──
       const obstacle = od.v < vit - 10 || (od.v < 6 && vit > od.v + 3.5);
       const aspire = ia.sillage === devant.id && gap < 12;
+      // combatif, collé à l'autre avant un virage : il retarde son freinage pour se porter à sa hauteur
+      if (combat > 0 && kAv && ia.cible < 0 && !obstacle && gap > 0 && gap < 12) dec *= 1 + MUSCLE.plonge * combat;
       if (ia.cible < 0 && vit > od.v + 0.3 && gap < IA_PORT) { if (ia.entamee == null) ia.entamee = ia.t; }
       else if (ia.cible < 0) ia.entamee = null;
       const horsJeu = horsService(od), contourne = horsJeu || obstacle;
-      const atteignable = (contourne || gap <= IA_PORT) && vit - od.v > Math.max(0.3, gap * IA_ECART_VITESSE);
+      // (combatif : il se contente d'un écart de vitesse moindre et relance plus tôt après un échec)
+      const atteignable = (contourne || gap <= IA_PORT) && vit - od.v > Math.max(0.3, gap * IA_ECART_VITESSE * (1 - MUSCLE.portee * combat));
       if (!recuperer && ia.cible !== devant.id && (contourne || (!ia.defend && (vit > od.v + 0.3 || aspire))) && atteignable &&
-          gap < (obstacle ? Math.max(70, v2 / 45 + 25) : 30) && (contourne || ia.t - (ia.derniereAttaque ?? -99) >= IA_ATTENTE)) {
+          gap < (obstacle ? Math.max(70, v2 / 45 + 25) : 30) && (contourne || ia.t - (ia.derniereAttaque ?? -99) >= IA_ATTENTE * (1 - MUSCLE.relance * combat))) {
         const interieur = kAv > 0 ? 1 : kAv < 0 ? -1 : (od.d > e.d ? -1 : 1);
         const douce = Math.abs(kAv) < 0.005 && (vit - od.v) > 3.5;
         let cote = 0;
@@ -414,7 +451,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         }
       }
       // dépassement engagé par l'extérieur quand le virage arrive : renoncer
-      if (ia.cible === devant.id && !obstacle && kAv && ia.cote === -Math.sign(kAv) && gap > -moiLong) renoncer(ia, course);
+      // (combatif : il tient l'extérieur dès qu'il est à la hauteur de l'autre)
+      if (ia.cible === devant.id && !obstacle && kAv && ia.cote === -Math.sign(kAv) && gap > -moiLong * (1 - combat)) renoncer(ia, course);
       // ── AMÉLIORATION 2b : freinage progressif anti-emboutissage quand bloqué derrière sans côté libre ──
       if (Math.abs(od.d - e.d) < espace) {
         if (obstacle && ia.cible === devant.id && Math.abs(od.d - e.d) > espace - .3) {
@@ -444,7 +482,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       // Une panne interrompt le duel, mais sa caisse occupe toujours le couloir à contourner.
       if (horsService(o.etat)) ia.attaque = false;
       if (avance > 3 + moiLong + longueurDe(E, ia.cible, o.etat) || avance < -(regard + 10)) renoncer(ia, course);
-      else ia.decalVise = o.etat.d + (moiLat + largeurDe(E, ia.cible, o.etat) + .5) * ia.cote - base;
+      else ia.decalVise = o.etat.d + (moiLat + largeurDe(E, ia.cible, o.etat) + .5 - MUSCLE.attaque * combat) * ia.cote - base;
     }
     let vise = ia.cible >= 0 ? ia.decalVise : 0, vLat = (ia.cible >= 0 ? (devant && vit > devant.etat.v + 8 ? 6.0 : 3.0) : recuperer ? 4 : .8) * dt;
     if (ia.cible < 0 && !recuperer) {
@@ -1164,5 +1202,5 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     };
   }
 
-  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, ASPIRATION };
+  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, ASPIRATION, MUSCLE };
 })(globalThis.BITUME = globalThis.BITUME || {});

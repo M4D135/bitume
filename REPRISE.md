@@ -6,6 +6,40 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre — course musclée (lot D1) : 0.2.368, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 29/11 : « le coté arcade du jeu avec conduite musclee et caméra arcade dynamique » ; « lors de
+  gros crash aussi ça doit péter bruler ».
+- **Déjà là** : caméra de poursuite vivante depuis 0.2.356 ; gros chocs qui sautent et brûlent depuis 0.2.364 (non
+  déployées l'une et l'autre).
+- **Fait** (`src/course.js`, `MUSCLE` et `commandesIA` ; `src/jeu.js`, `COMBATIVITE` ; `src/strategie-stands.js`) :
+  - combativité de la course tirée du niveau des rivaux : faciles 0 (rien ne change), normaux 0,6, coriaces 1 ; la
+    démo court en coriaces ; en ligne, la même des deux côtés (niveau de l'hôte) ;
+  - pour chaque rival, `combat` = combativité × son agressivité ramenée de 0 (les plus calmes) à 1 (les plus durs) ;
+  - un rival combatif vise 65 cm plus près de la voiture qu'il attaque, relance une attaque deux fois plus tôt après un
+    échec, se contente d'un écart de vitesse moitié moindre pour attaquer, et retarde son freinage (jusqu'à +12 %)
+    collé à l'autre avant un virage ou quand il attaque par l'intérieur ;
+  - faute de freinage : au premier coup de frein d'un virage, chance 3 % × combat × (1,6 − régularité) ; il croit le
+    virage de 13 à 31 % plus rapide (à combat 1), freine trop tard et garde l'excès 2,5 s : il part 3 à 6 m large,
+    parfois dehors. Tirage sans état, fixé par la graine, la voiture, le tour et le point de freinage ;
+  - meute : un rival à plus d'une seconde de la voiture qui le précède au classement recolle peu à peu (jusqu'à +2 % de
+    rythme au-delà de 4 s), à proportion de la combativité ;
+  - rivaux en feu (feu de 0,15 au moins) : ils rentrent au box au passage suivant, sans attendre le délai d'un arrêt
+    précédent, sauf dans le dernier tour (ils finissent en flammes) ; ils gardent leurs pneus ; la poudre les éteint, et
+    les mécaniciens peuvent y prendre feu (X2).
+- **Mesures** (la même course des deux côtés : même graine, `BITUME_JEU.reference`, départ lancé, 12 voitures, 4 min
+  comptées après 30 s) :
+  - circuit 8, 6 graines : dépassements +28 %, duels côte à côte +26 %, temps collé à moins de 20 m +32 %, contacts
+    +5 % (presque tous sous 5 m/s), aucun abandon ; environ 14 fautes de freinage par course ;
+  - circuit 0, 2 graines : dépassements +50 % ; circuit 3, 2 graines : à peu près neutre ;
+  - essais écartés, mesurés contre-productifs : suivre 2 m plus près (dépassements divisés par 4), fermer la porte plus
+    vite (par 2,5), réduire la marge latérale (duels divisés par 2), fautes tirées par tronçon de 80 m (invisibles).
+  - les gros chocs entre IA restent rares : à David de dire s'il veut voir les rivaux se crasher plus souvent.
+- **Images** : duel roue contre roue à l'entrée d'un virage ; rival qui freine trop tard et part large.
+- **Contrôle** : nouveaux `course-musclee` (6 contrôles : bornes, branchement par niveau, rien à 0, fautes bornées et
+  reproductibles, rival paisible sans faute, visée plus proche) et `rivaux-en-feu` (5) ; à combativité 0, aucun état
+  ajouté et les contrôles IA existants passent tels quels.
+- **Suite complète** : 270 fichiers, les mêmes 47 échecs connus qu'en 0.2.367 ; `course-musclee` et `rivaux-en-feu` passent. Un seul nouvel échec, corrigé : `physique-cycle-seances` rejoue `lancer()` du jeu dans un bac à sable qui ne connaissait pas la table `COMBATIVITE` ; le test la lit désormais dans `src/jeu.js`, comme le catalogue.
+
 **29 novembre — pilote qui sort de sa voiture en feu (lot X3) : 0.2.367, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 29/11 : « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté'et
   prend feu bref vraie scene de panique et realisme ».

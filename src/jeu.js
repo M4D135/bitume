@@ -66,6 +66,8 @@
   // Identifiants persistés : « poursuite » conserve son cadre historique à 7,4 m.
   const VUES_COURSE = Object.freeze(['aileron-avant', 'nez', 'cockpit', 'arceau', 'poursuite-proche', 'poursuite']);
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
+  const COMBATIVITE = Object.freeze([0, .6, 1]);
   const DEFAUT = { vehicule: 'monoplace', teinte205: 'rouge-vallelunga', vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })() };
@@ -669,6 +671,8 @@
     }) : B.course.creer(c, {
       mode: type === 'chrono' ? 'chrono' : 'course', tours: enl ? enl.tours : type === 'vitrine' ? 99 : demo ? TOURS_DEMO : reglages.tours,
       difficulte: enl ? enl.difficulte : auto ? 2 : reglages.difficulte, rivaux: 11, graine: enl ? enl.graine : ++graineCourse, placeJoueur: type === 'vitrine' ? 5 : demo ? 6 : 8,
+      // course musclée (lot D1) : rivaux propres en « faciles », combatifs en « normaux », roue contre roue en « coriaces »
+      combativite: COMBATIVITE[enl ? enl.difficulte : auto ? 2 : reglages.difficulte] ?? 0,
       humains: enl ? { noms: enl.humains.map(h => h.nom), locaux: enl.locaux, hote: enl.role === 'hote', enLigne: true } : duo ? { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false } : null
     });
     if (auto) course.joueur.ia.hab = 0.965;
@@ -7329,7 +7333,7 @@
   const GRAINE_JETABLE = 0x5eed;
   function courseJetable(S, secondes) {
     const base = S.course, mode = base.mode;
-    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
+    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
     co.phase = 'course'; co.feux.vert = true; co.feux.allumes = 5; co.horloge = co.temps = 6;
     for (const v of co.voitures) { co.sAvant[v.id] = v.etat.s; v.debutTour = co.temps; }
     const n = co.voitures.length, poses = [];

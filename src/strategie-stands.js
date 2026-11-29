@@ -6,9 +6,10 @@
    La décision au repos est lue à 2 Hz ; le guidage engagé suit le pas de simulation. */
 (function (B) {
   'use strict';
+  // feu : une voiture qui brûle (src/feu-moteur.js, e.feu) rentre au box, où la poudre l'éteint (lot D1, course musclée)
   const PARAMS = Object.freeze({ usure: .72, gainMonte: .12, dureeMonte: 8, decision: .5,
     attente: 25, tempsMaximum: 90, vitesseVoie: 9.5, intervalle: 9, margeArret: 2,
-    reculDistance: 5, reculDuree: 6, reculEssais: 2 });
+    reculDistance: 5, reculDuree: 6, reculEssais: 2, feu: .15 });
   const SURFACE = {};
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const ramener = (x, l) => ((x % l) + l) % l;
@@ -85,9 +86,10 @@
     if (maintenant < p.prochaineDecision) return false;
     const duree = clamp(maintenant - p.derniereDecision, 0, PARAMS.decision * 2);
     p.derniereDecision = maintenant; p.prochaineDecision = maintenant + PARAMS.decision;
-    if (co.phase !== 'course' || co.drapeau != null || maintenant < 5 || maintenant < p.attendre ||
-      passage(v) <= p.passageAttente || v.etat.standsSortie) return false;
-    const e = v.etat;
+    // En feu, elle n'attend ni le délai ni le passage suivant d'un arrêt précédent.
+    const e = v.etat, feu = (e.feu || 0) >= PARAMS.feu;
+    if (co.phase !== 'course' || co.drapeau != null || maintenant < 5 || e.standsSortie ||
+      !feu && (maintenant < p.attendre || passage(v) <= p.passageAttente)) return false;
     if (!B.pneus.estJouable(e.pneus) || !Array.isArray(e.etatPneus) || e.etatPneus.length !== 4 || e.v < 0) return false;
     let usure = 0;
     for (let i = 0; i < 4; i++) {
@@ -112,14 +114,16 @@
     // À la charge maximale la voiture consomme 0,72 L/km, plus le ralenti. Conserver la marge
     // d'approche jusqu'à l'arrivée (spéciale) ou à la prochaine entrée accessible (circuit).
     const essence=Number.isFinite(e.carburant) && e.carburant < Math.max(0,avantProchain)*.00076+.25;
-    if (!essence && (!(use || inadapte) || (c.ouvert ? restant < 1500 : derniers <= 1))) return false;
-    // Une décision prise sous abri ne choisit jamais des slicks à cause du seul toit du tunnel.
-    if (surface.abri) return false;
+    // En feu, elle rentre, sauf dans le dernier tour : elle finit en flammes.
+    if (!essence && (!(use || inadapte || feu) || (c.ouvert ? restant < 1500 : derniers <= 1))) return false;
+    // Une décision prise sous abri ne choisit jamais des slicks à cause du seul toit du tunnel (en feu, elle garde
+    // sa monte : le conseil reste la monte actuelle sous abri).
+    if (surface.abri && !feu) return false;
     const adhesion = Math.max(.25, B.conduite.adherenceVoiture(e, surface));
     const freinage = Math.max(0, e.v * e.v - S.vitesse * S.vitesse) / (12 * adhesion) + 1.5 * e.v + 35;
     const portee = Math.min(co.c.longueur * .4, Math.max(350, freinage + 100));
     if (distance < 35 || distance > portee || distance < freinage * .8) return false;
-    p.phase = 'approche'; p.motif = essence ? 'carburant' : use ? 'usure' : 'monte'; p.pneus = inadapte ? p.candidat : use ? conseil : e.pneus;
+    p.phase = 'approche'; p.motif = feu ? 'feu' : essence ? 'carburant' : use ? 'usure' : 'monte'; p.pneus = inadapte ? p.candidat : use ? conseil : e.pneus;
     p.debut = maintenant; p.revision = e.servicePneus; p.vuStand = false; p.reussi = false;
     p.recul = 0; p.reculEssais = 0; p.contourne = false; p.bloqueur = -1;
     e.pneusProchainArret = p.pneus;

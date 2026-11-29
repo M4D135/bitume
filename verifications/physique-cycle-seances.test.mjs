@@ -12,6 +12,8 @@ for (const f of ['circuit', 'route-des-cimes', 'conduite', 'degats', 'contacts',
 const B = globalThis.BITUME, X = globalThis.FPhysX = await chargerPhysX();
 const source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8'), rapports = [];
 const catalogue = vm.runInNewContext(source.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1]);
+// niveau des rivaux → combativité de la course (lot D1), lue dans la source comme le catalogue
+const combativite = vm.runInNewContext(source.match(/const COMBATIVITE = (Object\.freeze\(\[[^\]]*\]\));/)[1]);
 function fonction(nom) {
   const debut = source.indexOf('  function ' + nom + '('), fin = source.indexOf('\n  }', debut);
   assert.ok(debut >= 0 && fin > debut, 'fonction du jeu absente : ' + nom);
@@ -39,7 +41,7 @@ for (const panne of ['modele', 'prechauffage']) test('PhysX : une exception de '
     prepa: { enCours: false, interne: false }, restaurerReference() {}, session: ancienneSession,
     installer: () => ({ c, decor, saison: 'ete' }), rendu: {}, gpuModeste: false,
     reglages: { qualite: 'low', tours: 3, difficulte: 1 }, etatProfils: { decor: {} }, capacitesRendu: {},
-    graineCourse: 3, CATALOGUE: catalogue,
+    graineCourse: 3, CATALOGUE: catalogue, COMBATIVITE: combativite,
     meteoPourConditions: () => B.chaussee.preparer({}, B.saisons.profil('ete', c.theme)),
     monterPneusDepart() {}, horlogePartagee: x => x, animauxDe: () => null,
     majPneusHUD() {}, HUD1: {}, HUD2: {}, HUDS: [{}, {}, {}, {}], jeu: element, hud2: element, hud3: element, hud4: element, $: () => element, tactile() {},
