@@ -6,37 +6,38 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
-**29 novembre — C1, candidate 0.2.370 sauvegardée : code prêt, suite comparée, réception graphique et Mac à faire.**
-- **À reprendre** : branche `candidat-c1-0.2.370`, avec sources, HTML construit, tests et outils. Le runtime de
-  `main` reste en **0.2.369** ; ce checkpoint y met seulement la reprise et les preuves à jour. Le code non
-  qualifié reste sur branche selon `AGENTS.md`. Aucun déploiement ; version en ligne signalée : 0.2.353.
-- **Demande** : « on doit voir lune et soleil et nuages etc » ; soleil visible au moins une fois par parcours
-  dans deux vues, lune la nuit, nuages et ombres préservés, 60 images/s sur les neuf circuits.
-- **Fait** : midi à 18–20° dans les thèmes, azimuts choisis sur les vrais tracés ; Larche reçoit sa propre
-  direction sans modifier le thème partagé avec les Cimes. La Route sans fin garde son soleil fixe. La
-  profondeur des ombres couvre le lever et le coucher. FERRO 0.3.40, p56/205-g1 et le modèle 205 restent intacts.
-- **Géométrie** : 25 poses hors tunnel, au moins deux par circuit, avec le disque entier dans les vraies
-  caméras poursuite et cockpit à 60°. **8 contrôles réussis**, incluant lune, cycle de 360 s, Route sur 18 km et ombres.
-  Ces projections ne mesurent pas l’occultation par le relief, les arbres ou le HUD.
-- **Construction** : 20 568 961 octets, 6 090 396 compressés, SHA256
-  `c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6` ; 35 modules FERRO vérifiés.
-- **Suite complète Linux / Node 24** : référence .369 = 223 réussites et 49 échecs sur 272 ; candidate .370 = 223
-  réussites et 50 échecs sur 273. Les **48 échecs fonctionnels sont les mêmes** ; seul le second seuil de temps
-  bascule. Douze relances montrent sa variabilité avant/après. Aucun ancien test modifié. Le chiffre historique
-  de 47 n’est pas reproduit ; `son.test` finit même par une ligne de réussite malgré son code de sortie 1.
-- **Images rejetées** : la première campagne produit du noir derrière le HUD, avant comme après. Chromium
-  signale `Unable to initialize SkSurface`. Les trois sondes de couleur, sans BITUME ni FERRO, échouent aussi.
-  Le blocage est donc reproduit dans la présentation WebGPU de cette machine Linux. Aucune image noire ni
-  le badge 60 FPS de l’horloge commandée ne constituent une réception du jeu.
-- **Pièges corrigés dans la fiche** : Larche 255° ne donne pas 84 % mais 8,46 % face à l’astre ; 100° donne 77,02 %.
-  L’atlas proche a une demi-largeur 68 m (96 m au profil supérieur). Au coucher, la profondeur à 68 m passe de 600 à
-  1 193 m sans changer sa largeur. Le partage haut/bas peut toujours placer midi au-dessus de la poursuite.
-- **Prochain pas concret** : exécuter la [recette Mac](docs/reprise/rapports/ciel-c1-2026-11-29/RECETTE-MAC-0.2.370.md),
-  recevoir les PNG et la cadence matérielle, puis intégrer le commit candidat sur main si les critères sont reçus.
-  **C1 reste ouvert ; N1 et les lots suivants n’ont pas commencé.**
-- **Preuves** : [rapport C1](docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md),
-  [suite avant/après](docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json),
-  [diagnostic WebGPU](docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json).
+**29 novembre — C1, candidate 0.2.370 : images des neuf circuits reçues, qualification encore ouverte.**
+- **Sources** : branche `candidat-c1-0.2.370`, runtime inchangé depuis `d23c198`. `main` reste en **0.2.369** ;
+  aucun déploiement. Version en ligne seulement signalée : 0.2.353.
+- **Fait** : midi à 18–20° et directions adaptées aux neuf parcours ; Larche distinct des Cimes,
+  soleil fixe en Route sans fin, profondeur des ombres corrigée au lever/coucher.
+  FERRO 0.3.40, physique p56/205-g1, caméras et modèle 205 conservés.
+- **Contrôles** : huit contrôles géométriques verts ; construction identique, 35 modules FERRO vérifiés.
+  SHA256 du HTML : `c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6`.
+- **Suite Linux avant/après** : .369 = 223/272 fichiers réussis ; .370 = 223/273.
+  Les 48 échecs fonctionnels sont identiques ; les seuils de durée varient avant/après.
+  Les 545 journaux référencés sont intègres et aucun des 272 anciens tests n’a changé.
+- **Images Mac reçues** : 54 paires principales + 171 complémentaires + 12 Route = **237 paires, 474 pages lues**.
+  S’y ajoutent le pilote Karst et quatre paires 205. Les principales montrent 32 soleils entiers/4 partiels
+  et 17 lunes entières/1 partielle. Nuages et phases du cycle reçus ; pas de rupture statique nouvelle confirmée.
+- **Réserves** : soleil partiellement sous le HUD à Sierra ; astres partiellement derrière le relief des Cimes ;
+  crénelage des ombres plus visible sur l’Ovale ; pavillon 205 occultant au témoin cockpit ; soleil hors cadre J1
+  en partage haut/bas, appariement numérique historique J2 non certifié. Les captures ne mesurent pas la fluidité.
+- **Route** : au premier relais à 1,42 km, direction stable et pixels des astres identiques à 0 s et 6 s.
+  Ce contrôle ponctuel ne reçoit pas le streaming continu pendant une longue conduite.
+- **Campagne d’images** : [46256492391](https://github.com/M4D135/bitume/actions/runs/46256492391),
+  commit `b19d95c4`. Les trois jobs d’images réussissent ; le job banc échoue avant navigation, donc le run global est rouge.
+- **Banc** : démarrage Chrome réparé dans `3479639`. Deux vraies mesures pilotes existent mais leurs profils
+  diffèrent (`gpuModeste`) ; le garde a correctement refusé la comparaison. `a4e8c2e` passe la détection avant
+  exposition du jeu et exige le profil réel identique. [Relance 46258815796](https://github.com/M4D135/bitume/actions/runs/46258815796) à recevoir.
+- **Outils** : inventaires et observations de capture renforcés, 9 tests ; passage précoce de détection, 7 tests.
+  Aucun changement du jeu, de l’horloge ou des seuils pour rendre le banc acceptable.
+- **Reprise concrète** : recevoir la relance du banc, puis qualifier cadence et ombres en mouvement sur le Mac
+  de David à la définition de référence. Ce Mac GitHub distant reste distinct. Les sources non qualifiées
+  restent sur branche selon `AGENTS.md`. **C1 ouvert ; N1 non commencé.**
+- **Preuves** : [réception Mac](docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-MAC-DISTANT-0.2.370.md),
+  [rapport C1](docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md),
+  [suite Linux](docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json).
 
 **29 novembre, 10 h 45 — état historique de reprise : lot C1 en cours, aucun code encore écrit.**
 - La session Claude s'est arrêtée le 29/11 à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), au

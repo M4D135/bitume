@@ -29,7 +29,7 @@ export const POSITIONS_CIEL = Object.freeze([
 
 export function optionsCiel(args) {
   const valeurs = {};
-  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'configuration', 'campagne', 'attendre']);
+  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'configuration', 'campagne', 'attendre', 'vehicule']);
   for (let i = 0; i < args.length; i += 2) {
     const cle = args[i].replace(/^--/, '');
     if (!args[i].startsWith('--') || !connus.has(cle) || valeurs[cle] !== undefined || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Option inconnue ou incomplète : ' + args[i]);
@@ -45,6 +45,8 @@ export function optionsCiel(args) {
   if (configuration) argumentsPresentationWebGPU(configuration);
   const pilote = valeurs.pilote || (configuration?.startsWith('vulkan-mesa') ? 'vulkan-mesa' : configuration?.startsWith('swiftshader') ? 'swiftshader' : 'native');
   const campagne = valeurs.campagne || 'principale';
+  const vehicule = valeurs.vehicule || 'monoplace';
+  if (!['monoplace', '205'].includes(vehicule)) throw new Error('Véhicule monoplace ou 205 attendu');
   argumentsWebGPU(pilote);
   if (!['principale', 'complementaire', 'route', 'pilote'].includes(campagne)) throw new Error('Campagne principale, complementaire, route ou pilote attendue');
   const presentation = valeurs.presentation || (configuration?.endsWith('-blit') ? 'blit' : 'standard');
@@ -53,7 +55,7 @@ export function optionsCiel(args) {
   if (depart !== null && (!Number.isFinite(depart) || depart < 0)) throw new Error('Départ invalide');
   if (!Number.isFinite(attendre) || attendre < 1000 || attendre > 300000) throw new Error('Délai invalide');
   return { avant: path.resolve(valeurs.avant), apres: path.resolve(valeurs.apres), avantCommit: valeurs['avant-commit'],
-    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, configuration, campagne, attendre,
+    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, configuration, campagne, attendre, vehicule,
     chrome: valeurs.chrome || process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome') };
 }
 
@@ -83,6 +85,94 @@ export function scenariosCiel(o) {
       scenarios.push({ nom: 'cycle-' + String(temps).padStart(3, '0'), reference: { ...commun, depart, vue: 'poursuite', moment: 'cycle' }, temps });
   }
   return o.campagne === 'pilote' ? scenarios.filter(s => s.nom === 'jour-poursuite-p1') : scenarios;
+}
+
+// Comparer les états réellement rendus, y compris la définition et J2. Une valeur
+// absente/non finie n'est jamais une égalité (Math.abs(NaN) > seuil serait faux).
+// Les anciens rapports peuvent être relus sans inventer les observations qui leur manquent.
+export function comparerObservationsCiel(a, b, { historique = false, j2 = false } = {}) {
+  const ecarts = [], limites = [];
+  if (!a || !b) return { ecarts: ['observation absente'], limites };
+  const nombre = (x, y, cle, seuil = 0) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x - y) > seuil) ecarts.push(cle);
+  };
+  const vecteur = (x, y, n, cle, seuil = 1e-7) => {
+    if (!Array.isArray(x) || !Array.isArray(y) || x.length !== n || y.length !== n) { ecarts.push(cle); return; }
+    for (let i = 0; i < n; i++) nombre(x[i], y[i], `${cle}[${i}]`, seuil);
+  };
+  const vue = (x, y, prefixe) => {
+    if (!x || !y) { ecarts.push(prefixe + ' absente'); return; }
+    if (typeof x.vue !== 'string' || x.vue !== y.vue) ecarts.push(prefixe + '.vue');
+    for (const cle of ['yaw', 'pitch', 'roll', 'fov']) nombre(x.camera?.[cle], y.camera?.[cle], prefixe + '.camera.' + cle, 1e-8);
+    vecteur(x.camera?.pos, y.camera?.pos, 3, prefixe + '.camera.pos');
+    for (const cle of ['s', 'd', 'v']) nombre(x.joueur?.[cle], y.joueur?.[cle], prefixe + '.joueur.' + cle, 1e-7);
+    vecteur(x.tailleToile, y.tailleToile, 2, prefixe + '.tailleToile', 0);
+    if (![...(x.tailleToile || []), ...(y.tailleToile || [])].every(v => Number.isInteger(v) && v > 0)) ecarts.push(prefixe + '.tailleToile invalide');
+    vecteur(x.rectangleToile, y.rectangleToile, 4, prefixe + '.rectangleToile');
+    if (!(x.rectangleToile?.[2] > 0 && x.rectangleToile?.[3] > 0 && y.rectangleToile?.[2] > 0 && y.rectangleToile?.[3] > 0)) ecarts.push(prefixe + '.rectangleToile invalide');
+  };
+  vue(a, b, 'J1');
+  for (const cle of ['circuit', 'profil']) if (typeof a[cle] !== 'string' || a[cle] !== b[cle]) ecarts.push(cle);
+  for (const cle of ['champDemande', 'horloge', 'tempsRendu']) nombre(a[cle], b[cle], cle);
+  if (historique && a.vehicule === undefined && b.vehicule === undefined) limites.push('Véhicule non consigné dans cet ancien rapport.');
+  else if (typeof a.vehicule !== 'string' || a.vehicule !== b.vehicule) ecarts.push('vehicule');
+  if (a.route || b.route) {
+    for (const cle of ['graine', 'graineCourse', 'dateFixee']) nombre(a.route?.[cle], b.route?.[cle], 'route.' + cle);
+    for (const cle of ['moment', 'theme']) if (typeof a.route?.[cle] !== 'string' || a.route[cle] !== b.route?.[cle]) ecarts.push('route.' + cle);
+    if (!a.route?.fenetre || !b.route?.fenetre || JSON.stringify(a.route.fenetre) !== JSON.stringify(b.route.fenetre)) ecarts.push('route.fenetre');
+  }
+  if (historique && a.secondaires === undefined && b.secondaires === undefined) {
+    if (j2) limites.push('Caméra, pose et définition de J2 non consignées : comparabilité limitée à J1.');
+  } else if (!Array.isArray(a.secondaires) || !Array.isArray(b.secondaires) || a.secondaires.length !== Number(j2) || b.secondaires.length !== Number(j2)) {
+    ecarts.push('nombre de vues secondaires');
+  } else if (j2) {
+    if (a.secondaires[0].numero !== 2 || b.secondaires[0].numero !== 2) ecarts.push('identité J2');
+    vue(a.secondaires[0], b.secondaires[0], 'J2');
+  }
+  return { ecarts, limites };
+}
+
+// Les attentes viennent de la campagne demandée, jamais de la liste que le rapport
+// prétend avoir produite : vide, doublon ou scénario manquant ne peuvent réussir.
+export function verifierRapportCiel(rapport, options, { historique = false } = {}) {
+  const scenarios = scenariosCiel(options), noms = scenarios.map(s => s.nom), erreurs = [], limites = [];
+  if (!noms.length || new Set(noms).size !== noms.length) erreurs.push('Scénarios attendus absents ou dupliqués');
+  if (rapport.fatal || rapport.erreurs?.length) erreurs.push('La capture rapporte une erreur');
+  if (rapport.campagne !== options.campagne || rapport.circuit !== options.circuit) erreurs.push('Campagne ou circuit inattendu');
+  const images = Array.isArray(rapport.images) ? rapport.images : [];
+  const comparaisons = Array.isArray(rapport.comparaison) ? rapport.comparaison : [];
+  if (images.length !== noms.length * 2) erreurs.push(`Images : ${images.length}, attendu ${noms.length * 2}`);
+  if (comparaisons.length !== noms.length) erreurs.push(`Paires : ${comparaisons.length}, attendu ${noms.length}`);
+  for (const im of images) if (!noms.includes(im.scenario) || !['avant', 'apres'].includes(im.variante)) erreurs.push('Image inattendue : ' + im.scenario + '/' + im.variante);
+  for (const p of comparaisons) if (!noms.includes(p.scenario)) erreurs.push('Paire inattendue : ' + p.scenario);
+  for (const s of scenarios) {
+    const av = images.filter(i => i.scenario === s.nom && i.variante === 'avant');
+    const ap = images.filter(i => i.scenario === s.nom && i.variante === 'apres');
+    const paires = comparaisons.filter(p => p.scenario === s.nom);
+    if (av.length !== 1 || ap.length !== 1 || paires.length !== 1) { erreurs.push(s.nom + ' : image ou paire absente/dupliquée'); continue; }
+    if (paires[0].comparable !== true || !Array.isArray(paires[0].ecarts) || paires[0].ecarts.length) erreurs.push(s.nom + ' : paire déclarée non comparable');
+    // Une paire identique peut montrer deux fois la mauvaise scène. Confronter aussi
+    // l'observation aux demandes : J.reference conserve la vue et le palier manuel ;
+    // le scénario de cycle impose son horloge. Auto peut résoudre plusieurs paliers.
+    const circuitAttendu = s.route ? 'sans-fin' : POSITIONS_CIEL[options.circuit].id;
+    const vueAttendue = s.route?.vue ?? s.reference.vue, qualiteAttendue = s.reference?.qualite ?? 'high';
+    for (const im of [av[0], ap[0]]) {
+      const o = im.observation;
+      if (!o) continue; // Le comparateur ci-dessous signale l'observation absente.
+      const cle = s.nom + '/' + im.variante;
+      if (o.circuit !== circuitAttendu) erreurs.push(cle + ' : mauvais circuit réel');
+      if (o.vue !== vueAttendue) erreurs.push(cle + ' : vue attendue ' + vueAttendue);
+      if (!['low', 'medium', 'high'].includes(o.profil) || (qualiteAttendue !== 'auto' && o.profil !== qualiteAttendue)) erreurs.push(cle + ' : palier demandé non rendu');
+      if (s.temps !== undefined && (!Number.isFinite(o.horloge) || Math.abs(o.horloge - s.temps) > 1e-9)) erreurs.push(cle + ' : mauvaise heure du cycle');
+      const secondaire = o.secondaires?.find(v => v.numero === 2);
+      if (s.reference?.mode === 'duo' && secondaire && secondaire.vue !== s.reference.vue2) erreurs.push(cle + ' : vue J2 attendue ' + s.reference.vue2);
+    }
+    const resultat = comparerObservationsCiel(av[0].observation, ap[0].observation, { historique, j2: s.reference?.mode === 'duo' });
+    for (const e of resultat.ecarts) erreurs.push(s.nom + ' : ' + e);
+    for (const l of resultat.limites) limites.push(s.nom + ' : ' + l);
+  }
+  return { valide: erreurs.length === 0, observationsCompletes: erreurs.length === 0 && limites.length === 0,
+    pairesAttendues: noms.length, imagesAttendues: noms.length * 2, scenariosAttendus: noms, erreurs, limites };
 }
 
 // Le HUD DOM peut rester visible lorsque Chromium échoue à présenter la toile
@@ -119,11 +209,21 @@ export function observationCiel() {
     return { id, affichee: !e.hidden && style.display !== 'none' && style.visibility !== 'hidden' && r.width > 1 && r.height > 1,
       rectangle: [r.x, r.y, r.width, r.height] };
   }).filter(Boolean);
+  const secondaires = [];
+  if ((S.multi || S.type === 'duo') && S.vueJ2) {
+    const V = S.vueJ2, c = V.camera, t = document.getElementById('scene2'), r = t?.getBoundingClientRect();
+    const e = S.course.voitures[S.locaux[1]]?.etat;
+    secondaires.push({ numero: 2, vue: V.vue,
+      camera: c ? { pos: c.pos.slice(), yaw: c.yaw, pitch: c.pitch, roll: c.roll ?? 0, fov: c.fov } : null,
+      joueur: e ? { s: e.s, d: e.d, v: e.v } : null,
+      tailleToile: t ? [t.width, t.height] : null, rectangleToile: r ? [r.x, r.y, r.width, r.height] : null });
+  }
   return { version: document.querySelector('.version-jeu')?.textContent, ecran: J.ecran, visibilitePage: document.visibilityState,
     circuit: S.seance ? 'sans-fin' : J.CATALOGUE[S.i].id, vue: S.vue, champDemande: J.reglages.champ,
+    vehicule: S.modeles[S.course.joueur.id]?.vehicule || 'monoplace', vehiculeDemande: J.reglages.vehicule,
     horloge: S.course.horloge, tempsRendu: S.tRendu, reference: S.reference,
     joueur: { s: S.course.joueur.etat.s, d: S.course.joueur.etat.d, v: S.course.joueur.etat.v },
-    camera: { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, roll: camera.roll || 0, fov: camera.fov },
+    camera: { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, roll: camera.roll ?? 0, fov: camera.fov }, secondaires,
     atmosphere: { direction, hauteurDeg: Math.asin(d[1]) * 180 / Math.PI,
       azimutFerroDeg: (Math.atan2(d[0], -d[2]) * 180 / Math.PI + 360) % 360,
       night: atmosphere.night, phase: S.nature.ambiance.phase, skyTop: atmosphere.skyTop.slice(), skyBottom: atmosphere.skyBottom.slice() },
@@ -142,6 +242,18 @@ export function observationCiel() {
 }
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Chrome peut publier son port avant d'avoir créé le premier onglet en fenêtre.
+// Une liste CDP momentanément vide ne signifie pas que le navigateur a échoué.
+export async function attendrePageChrome(lister, delai = 10000) {
+  const fin = Date.now() + delai;
+  do {
+    const cible = (await lister(Math.max(1, Math.min(5000, fin - Date.now())))).find(t => t.type === 'page');
+    if (cible) return cible;
+    if (Date.now() >= fin) break;
+    await pause(Math.min(50, fin - Date.now()));
+  } while (Date.now() < fin);
+  throw new Error('Première cible de page Chrome absente après le délai de démarrage');
+}
 const empreinte = fichier => { const b = readFileSync(fichier); return { sha256: createHash('sha256').update(b).digest('hex'), octets: b.length }; };
 const echapper = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -152,7 +264,7 @@ const echapper = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '
 async function preparerRoute(o, moment, evaluer, imageCadre) {
   await evaluer(`(() => {
     const J = BITUME_JEU;
-    Object.assign(J.reglages, { qualite: 'high', vue: 'poursuite', champ: 60, retro: 'oui', joueursLocaux: 1,
+    Object.assign(J.reglages, { vehicule: ${JSON.stringify(o.vehicule)}, qualite: 'high', vue: 'poursuite', champ: 60, retro: 'oui', joueursLocaux: 1,
       secousses: 0, vibrations: 'non', cadence: 'ecran', saison: 'ete', moment: ${JSON.stringify(moment)},
       meteo: 'soleil', saisonMode: 'manuel', momentMode: 'manuel', meteoMode: 'manuel' });
     __BITUME_CAPTURE.reinitialiser();
@@ -230,12 +342,12 @@ export async function capturerCiel(o) {
   const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   const rapport = { format: 'bitume-ciel-c1-captures-v1', date: new Date().toISOString(), circuit: o.circuit,
     id: o.campagne === 'route' ? 'sans-fin' : POSITIONS_CIEL[o.circuit].id, campagne: o.campagne, taille: o.taille, pilote: o.pilote, presentation: o.presentation, configuration: o.configuration,
-    qualificationMaterielle: false, horloge: 'rAF commandé ; aucune mesure FPS',
+    qualificationMaterielle: false, horloge: 'rAF commandé ; aucune mesure FPS', vehiculeDemande: o.vehicule,
     avant: { commit: o.avantCommit, ...empreinte(o.avant) },
     apres: { commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), ...empreinte(o.apres) },
     images: [], erreurs: [], avertissements: [], comparaison: [], bascules: [],
     limites: ['Les PNG doivent être inspectés : une projection dans le cadre ne prouve pas que l’astre est dégagé.',
-      'Le rendu Mesa de la CI est logiciel. Seul un banc distinct sur le Mac de David peut qualifier les 60 images/s.',
+      'Cette campagne de captures ne mesure aucune cadence. Les 60 images/s demandent un banc distinct en temps réel sur la machine de référence.',
       'La campagne principale couvre deux vues et deux moments sur chaque circuit. Les cas complémentaires sont sélectionnables séparément.',
       'La campagne route lance la vraie Route sans fin à graine 31 ; la physique et la cuisson sont avancées explicitement, sans mesure de cadence.',
       'Photo n’est pas un palier public : B.graphismes expose low, medium, high et le mode auto. Les rétroviseurs visibles sont conservés dans les captures.'] };
@@ -269,8 +381,8 @@ export async function capturerCiel(o) {
       if (!port) await pause(50);
     }
     if (!port) throw new Error('Port Chrome absent');
-    const cible = (await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(10000) })).json()).find(t => t.type === 'page');
-    if (!cible) throw new Error('Page Chrome absente');
+    const cible = await attendrePageChrome(async delai => (await fetch(`http://127.0.0.1:${port}/json/list`,
+      { signal: AbortSignal.timeout(delai) })).json(), Math.min(o.attendre, 10000));
     ws = new WebSocket(cible.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
     ws.onmessage = ({ data }) => {
@@ -298,6 +410,9 @@ export async function capturerCiel(o) {
       await attendreDemarrage(evaluer, o.attendre);
       await evaluer('(async () => { await FPhysX.init(); if (!FPhysX.status().ready) throw new Error("PhysX absent"); return true; })()');
       rapport[variante].environnement = await evaluer(`(${environnementWebGPU.toString()})(BITUME_JEU.rendu)`);
+      const environnement = rapport[variante].environnement;
+      const logiciel = environnement.logiciel || /swiftshader|llvmpipe|lavapipe|software/i.test(environnement.gpu);
+      rapport.limites.push(`${variante} : adaptateur observé « ${environnement.gpu} », ${logiciel ? 'rendu logiciel, sans qualification de performances matérielles' : 'rendu natif, sans mesure de cadence dans cette campagne de captures'}.`);
       let momentRoute = null, basculeRoute = null;
       for (const s of scenarios) {
         if (s.route) {
@@ -314,7 +429,7 @@ export async function capturerCiel(o) {
             S.camCap = null; S.tete = null; S.acc = -1;
             ${basculeRoute ? `S.course.horloge = ${basculeRoute.apres.horloge + (s.route.etape === 'relais-6' ? 6 : 0)};` : ''}
             return true; })()`);
-        } else await evaluer(`(() => { const J = BITUME_JEU; __BITUME_CAPTURE.reinitialiser(); J.reference(${JSON.stringify(s.reference)}); J.reglages.champ = 60; J.pauseAuto = false; J.mesures = false; J.session.acc = -1; ${s.temps !== undefined ? `J.session.course.horloge = ${s.temps};` : ''} return true; })()`);
+        } else await evaluer(`(() => { const J = BITUME_JEU; __BITUME_CAPTURE.reinitialiser(); J.reglages.vehicule = ${JSON.stringify(o.vehicule)}; J.reference(${JSON.stringify(s.reference)}); J.reglages.champ = 60; J.pauseAuto = false; J.mesures = false; J.session.acc = -1; ${s.temps !== undefined ? `J.session.course.horloge = ${s.temps};` : ''} return true; })()`);
         // L'accumulateur négatif est le gel de pose prévu par la boucle du jeu.
         // Les caméras natives et le véritable shader rendent le même état, sans caméra libre,
         // sans modification d'astre ni d'occultation ; l'heure de course reste figée elle aussi.
@@ -325,7 +440,7 @@ export async function capturerCiel(o) {
         const coutStabilisation = { debutNodeMs: debutStabilisation, finNodeMs: performance.now(), cadresMs,
           limite: 'Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel.' };
         const observation = await evaluer(`(${observationCiel.toString()})()`);
-        if (observation.ecran !== 'course' || observation.visibilitePage !== 'visible' || observation.circuit !== rapport.id)
+        if (observation.ecran !== 'course' || observation.visibilitePage !== 'visible' || observation.circuit !== rapport.id || observation.vehicule !== o.vehicule)
           throw new Error('Mauvaise scène ou onglet masqué : ' + JSON.stringify(observation));
         if (observation.rendu.deviceLost || observation.rendu.erreurs.length || !(observation.rendu.triangles > 0)) throw new Error('Rendu WebGPU invalide');
         if (observation.route) {
@@ -358,19 +473,8 @@ export async function capturerCiel(o) {
     for (const s of scenarios) {
       const a = rapport.images.find(i => i.variante === 'avant' && i.scenario === s.nom)?.observation;
       const b = rapport.images.find(i => i.variante === 'apres' && i.scenario === s.nom)?.observation;
-      const ecarts = [];
-      if (!a || !b) ecarts.push('image absente');
-      else {
-        for (const cle of ['circuit', 'vue', 'champDemande', 'horloge', 'tempsRendu', 'profil']) if (a[cle] !== b[cle]) ecarts.push(cle);
-        for (const cle of ['yaw', 'pitch', 'roll', 'fov']) if (Math.abs(a.camera[cle] - b.camera[cle]) > 1e-8) ecarts.push('camera.' + cle);
-        if (a.camera.pos.some((v, i) => Math.abs(v - b.camera.pos[i]) > 1e-7)) ecarts.push('position caméra');
-        if (Math.abs(a.joueur.s - b.joueur.s) > 1e-7) ecarts.push('abscisse voiture');
-        if (a.route || b.route) {
-          for (const cle of ['graine', 'graineCourse', 'dateFixee', 'moment', 'theme']) if (a.route?.[cle] !== b.route?.[cle]) ecarts.push('route.' + cle);
-          if (JSON.stringify(a.route?.fenetre) !== JSON.stringify(b.route?.fenetre)) ecarts.push('route.fenetre');
-        }
-      }
-      rapport.comparaison.push({ scenario: s.nom, comparable: ecarts.length === 0, ecarts });
+      const { ecarts, limites } = comparerObservationsCiel(a, b, { j2: s.reference?.mode === 'duo' });
+      rapport.comparaison.push({ scenario: s.nom, comparable: ecarts.length === 0, ecarts, limites });
     }
   } catch (e) { rapport.fatal = e.stack || String(e); }
   finally {
@@ -378,6 +482,7 @@ export async function capturerCiel(o) {
     try { ws?.close(); } catch {}
     try { process.kill(-chrome.pid, 'SIGKILL'); } catch { try { chrome.kill('SIGKILL'); } catch {} }
     await pause(100); try { rmSync(profil, { recursive: true, force: true }); } catch {}
+    rapport.verification = verifierRapportCiel(rapport, o);
     writeFileSync(path.join(o.sortie, 'chrome.log'), journal);
     writeFileSync(path.join(o.sortie, 'rapport.json'), JSON.stringify(rapport, null, 2) + '\n');
     const lignes = scenariosCiel(o).map(s => `<h2>${echapper(s.nom)}</h2><div class="paire">${['avant', 'apres'].map(v => {
@@ -393,6 +498,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const r = await capturerCiel(optionsCiel(process.argv.slice(2)));
     console.log(JSON.stringify({ circuit: r.id, images: r.images.length, fatal: r.fatal || null, erreurs: r.erreurs, comparaison: r.comparaison }, null, 2));
-    if (r.fatal || r.erreurs.length || r.comparaison.some(c => !c.comparable)) process.exitCode = 1;
+    if (!r.verification.valide) process.exitCode = 1;
   } catch (e) { console.error(e.stack || String(e)); process.exitCode = 2; }
 }

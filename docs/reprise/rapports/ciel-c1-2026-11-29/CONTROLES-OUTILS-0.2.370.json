@@ -1,0 +1,114 @@
+{
+  "format": "bitume-c1-controles-outils-v1",
+  "dateUTC": "2026-11-29T11:49:14.668522+00:00",
+  "runtime": {
+    "version": "0.2.370",
+    "commit": "d23c19847e67f13996d04670bd9d74bae618aed0",
+    "sha256HTML": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "modifieParCesControles": false
+  },
+  "limite": "Ces contrôles exercent les outils de qualification et des données synthétiques ; ils ne prouvent ni pixels du jeu ni cadence GPU.",
+  "captures": {
+    "commande": "node --test tools/qualification/ciel-captures.test.mjs",
+    "tests": 9,
+    "reussis": 9,
+    "echecs": 0,
+    "logSha256": "dc6b2491276b9e7567a531b7f0d9306951ff058c2a49e5aff9f89250e4a4b972",
+    "couvre": [
+      "inventaire exact et unique des images/paires",
+      "valeurs finies, dimensions et poses réelles",
+      "scénarios réellement demandés : circuit, vue, qualité, heure",
+      "J2 observé, ou limite historique explicite",
+      "attente Chrome bornée"
+    ]
+  },
+  "analyseurBanc": {
+    "controles": 9,
+    "reussis": 9,
+    "couvre": [
+      "ancien échec réel conservé sans cadence inventée",
+      "témoin synthétique complet",
+      "mire absente, échouée ou contradictoire",
+      "périphérique perdu",
+      "autre erreur rendue fidèlement",
+      "rapports absents",
+      "identifiants run/job obligatoires"
+    ]
+  },
+  "demarrageBanc": {
+    "controles": 5,
+    "reussis": 5,
+    "couvre": [
+      "options premier lancement dans les deux modes",
+      "cible retardée",
+      "expiration bornée",
+      "processus arrêté",
+      "diagnostic sans titres, URL ni identifiants"
+    ]
+  },
+  "gardePilote": {
+    "controles": 4,
+    "reussis": 4,
+    "couvre": [
+      "témoin recevable",
+      "mire absente",
+      "pixels invalides",
+      "échec réel avant navigation"
+    ]
+  },
+  "publicationCorrectifBanc": {
+    "commit": "3479639e9551fe8f11c4664f9eda28582ddd5e31",
+    "run": 46257910179,
+    "branche": "qualification-c1-banc-demarrage-20261129",
+    "resultat": "Démarrage corrigé ; deux mesures individuelles valides mais paire non comparable, autodétection différente."
+  },
+  "sourcesSha256": {
+    "tools/banc-navigateur.mjs": "da0fbbd1cfc6ec68c1efc827255f87c2e15577433428c0ef296ba13caf00c291",
+    "tools/qualification/analyser-banc-macos.py": "c1b4ca97ef2df1056e24c98eed55e72f7f1ee1c5344e2d125a620dc001bc9c85",
+    "tools/qualification/ciel-captures.mjs": "55a3e01e6f6b712ea5a5d8f0737eff9d0fdf9417fdd18c2c424da2249f891262",
+    "tools/qualification/ciel-captures.test.mjs": "5fad5e073b09e2fe121e5a2900adb3319aa0adc44948b1bb67c47bc44d13771c",
+    ".github/workflows/qualification-banc-ciel-macos.yml": "12525011a7f922d2d9d95c6a0d80ba8acff0e2631b7860befe73a13eab68ad84",
+    ".github/workflows/qualification-ciel-macos.yml": "f98b7a2b3e13dad43ccb4d7023b6f702364c7b271d420fc10c523d8aed89d492",
+    "tools/qualification/banc-detection.mjs": "8d73d880045eb50c52d9121464eec2249fd454db5df63fcff9de471c6f9a258b",
+    "tools/qualification/banc-detection.test.mjs": "1103fd767a6dfc26cc08c36d63e238d1add2f83e7c916f810d03dca4766d8fb7",
+    ".github/workflows/qualification-ciel-205.yml": "50495099cb97ebba88fce37c4f8209ec73a5d686bd3ff3541a80df74c58f10ce"
+  },
+  "detectionAvantNavigation": {
+    "commande": "node --test tools/qualification/banc-detection.test.mjs",
+    "tests": 7,
+    "reussis": 7,
+    "echecs": 0,
+    "couvre": [
+      "Panneau hidden sans clic prématuré avant listener",
+      "Clic réel avant continuation asynchrone sans BITUME_JEU",
+      "Secours sans double clic",
+      "Arrêt au titre et retrait du script",
+      "Option detection oui préservée",
+      "Cache lu sans modification",
+      "Instantané du vrai profil de course avant restauration du menu"
+    ]
+  },
+  "gardeProfilEtDetection": {
+    "controles": 4,
+    "reussis": 4,
+    "couvre": [
+      "témoin synthétique cohérent accepté",
+      "gpuModeste différent rejeté",
+      "profil MSAA différent rejeté",
+      "détection complète au lieu de passée rejetée"
+    ]
+  },
+  "verificationSyntaxe": {
+    "javascript": true,
+    "yaml": true,
+    "blocsShell": true,
+    "gardePython": true,
+    "gitDiffCheck": true
+  },
+  "publicationDetectionAvantNavigation": {
+    "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
+    "run": 46258815796,
+    "branche": "qualification-c1-banc-demarrage-20261129",
+    "runtimeModifie": false
+  }
+}

@@ -1,0 +1,680 @@
+{
+  "format": "bitume-c1-reception-route-mac-v1",
+  "dateUTC": "2026-11-29T11:27:59.916452+00:00",
+  "provenance": {
+    "depot": "M4D135/bitume",
+    "run": 46256492391,
+    "job": 141326173535,
+    "artifact": 15308436944,
+    "archiveSHA256": "c62aae4b0fd9a4f7c128bacabad00bf93a12ba1689c70e6edce48032744ba80b",
+    "html": {
+      "run": "46256492391",
+      "avant": {
+        "commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+        "arbreSrc": "79c7623fa50b12adc5f55c32f9f003d5736c747f",
+        "htmlSha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902"
+      },
+      "apres": {
+        "commit": "b19d95c41efe56e0b1ff9829a48df8715ed27c68",
+        "arbreSrc": "d506ad5c9fa3fc7f813fbef2e680c9923398835b",
+        "htmlSha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6"
+      },
+      "resolutionDemandee": [
+        1280,
+        720
+      ],
+      "horloge": "rAF commandé, six images de stabilisation, aucune mesure FPS",
+      "machine": "Mac distant GitHub Actions macos-15 standard ; différent du Mac de David"
+    },
+    "rapportSHA256": "3181f9d152df2a6eb8bcd2393c5f68f72dc36551b0b6949af51575a98a36eb39"
+  },
+  "reception": {
+    "status": "visibilite_et_continuite_locale_recues",
+    "paires": 12,
+    "pages": 24,
+    "exportsToile": 24,
+    "resolution": [
+      1280,
+      720
+    ],
+    "mire": true,
+    "adaptateur": "apple",
+    "webgpu": true,
+    "logiciel": false,
+    "erreurs": [],
+    "avertissements": [],
+    "modeLecture": "24 images de page lues sur trois planches ; témoins jour/nuit et détail des astres revus en définition native ; exports toile revus sur les témoins.",
+    "avant": "Aucun astre visible sur ces douze vues de la base .369.",
+    "apres": "Soleil et lune visibles dans les deux vues ; disque solaire entièrement dégagé aux témoins de relais.",
+    "continuite": "La direction de midi, celle de la Route et celle de l’atmosphère restent identiques lors du passage de fenêtre k1=3 à k1=4 et pendant le relais 0–6 s.",
+    "meteo": "Nuages lisibles de jour comme de nuit ; ciel nocturne et étoiles visibles.",
+    "ombres": "Ombres plus longues et cohérentes avec le soleil abaissé ; pas de coupure flagrante sur ces vues fixes."
+  },
+  "limites": [
+    "Un seul changement de fenêtre reçu, à 1 420,9499 m ; cette campagne n’est pas une traversée longue de toute la Route.",
+    "Départ jour en poursuite : astre au bord supérieur ; halo coupé par le cadre. Départ jour cockpit : petit recouvrement du halo par le HUD. Les quatre témoins solaires de relais dégagent le disque entier.",
+    "Captures à horloge commandée, six images stabilisées ; le badge 60 FPS n’est pas une mesure de cadence.",
+    "Instantanés avant, au début et six secondes après le relais, sans séquence vidéo ; ils ne prouvent pas l’absence de scintillement entre les instants.",
+    "Cuisson réelle attendue à pose arrêtée ; ne mesure pas la fluidité de streaming pendant la conduite.",
+    "Mac distant GitHub Actions, différent du Mac de David.",
+    "La lune peut être occultée naturellement par les nuages dans d’autres poses/heures ; aucun astre n’a été rendu artificiellement transparent ou déplacé."
+  ],
+  "continuitePixels": [
+    {
+      "moment": "jour",
+      "vue": "poursuite",
+      "rectangle": [
+        816,
+        71,
+        45,
+        45
+      ],
+      "ecartRGBMax": 0,
+      "ecartRGBMoyen": 0.0,
+      "pixelsIdentiques": 2025,
+      "pixels": 2025,
+      "cameraIdentique": true,
+      "directionIdentique": true
+    },
+    {
+      "moment": "jour",
+      "vue": "cockpit",
+      "rectangle": [
+        844,
+        81,
+        45,
+        45
+      ],
+      "ecartRGBMax": 0,
+      "ecartRGBMoyen": 0.0,
+      "pixelsIdentiques": 2025,
+      "pixels": 2025,
+      "cameraIdentique": true,
+      "directionIdentique": true
+    },
+    {
+      "moment": "nuit",
+      "vue": "poursuite",
+      "rectangle": [
+        816,
+        71,
+        45,
+        45
+      ],
+      "ecartRGBMax": 0,
+      "ecartRGBMoyen": 0.0,
+      "pixelsIdentiques": 2025,
+      "pixels": 2025,
+      "cameraIdentique": true,
+      "directionIdentique": true
+    },
+    {
+      "moment": "nuit",
+      "vue": "cockpit",
+      "rectangle": [
+        844,
+        81,
+        45,
+        45
+      ],
+      "ecartRGBMax": 0,
+      "ecartRGBMoyen": 0.0,
+      "pixelsIdentiques": 2025,
+      "pixels": 2025,
+      "cameraIdentique": true,
+      "directionIdentique": true
+    }
+  ],
+  "bascules": [
+    {
+      "variante": "avant",
+      "moment": "jour",
+      "avant": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 3,
+          "sOrigine": 0
+        },
+        "horloge": 0,
+        "midi": [
+          0.22,
+          0.74,
+          -0.3
+        ]
+      },
+      "apres": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 4,
+          "sOrigine": 0
+        },
+        "horloge": 27.99999999999905,
+        "relais": true,
+        "midi": [
+          0.22,
+          0.74,
+          -0.3
+        ],
+        "s": 1420.9499072509443,
+        "termine": false,
+        "elimine": false
+      },
+      "avanceSimulation": 27.99999999999905
+    },
+    {
+      "variante": "avant",
+      "moment": "nuit",
+      "avant": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 3,
+          "sOrigine": 0
+        },
+        "horloge": 0,
+        "midi": [
+          0.22,
+          0.74,
+          -0.3
+        ]
+      },
+      "apres": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 4,
+          "sOrigine": 0
+        },
+        "horloge": 27.99999999999905,
+        "relais": true,
+        "midi": [
+          0.22,
+          0.74,
+          -0.3
+        ],
+        "s": 1420.9499072509443,
+        "termine": false,
+        "elimine": false
+      },
+      "avanceSimulation": 27.99999999999905
+    },
+    {
+      "variante": "apres",
+      "moment": "jour",
+      "avant": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 3,
+          "sOrigine": 0
+        },
+        "horloge": 0,
+        "midi": [
+          0.7697511313200575,
+          0.3420201433256687,
+          0.5389855446957561
+        ]
+      },
+      "apres": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 4,
+          "sOrigine": 0
+        },
+        "horloge": 27.99999999999905,
+        "relais": true,
+        "midi": [
+          0.7697511313200575,
+          0.3420201433256687,
+          0.5389855446957561
+        ],
+        "s": 1420.9499072509443,
+        "termine": false,
+        "elimine": false
+      },
+      "avanceSimulation": 27.99999999999905
+    },
+    {
+      "variante": "apres",
+      "moment": "nuit",
+      "avant": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 3,
+          "sOrigine": 0
+        },
+        "horloge": 0,
+        "midi": [
+          0.7697511313200575,
+          0.3420201433256687,
+          0.5389855446957561
+        ]
+      },
+      "apres": {
+        "fenetre": {
+          "k0": 0,
+          "k1": 4,
+          "sOrigine": 0
+        },
+        "horloge": 27.99999999999905,
+        "relais": true,
+        "midi": [
+          0.7697511313200575,
+          0.3420201433256687,
+          0.5389855446957561
+        ],
+        "s": 1420.9499072509443,
+        "termine": false,
+        "elimine": false
+      },
+      "avanceSimulation": 27.99999999999905
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "route-jour-depart-poursuite",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "poursuite",
+      "horloge": 0,
+      "abscisse": 9.999346512188822,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Soleil visible en haut du cadre, disque/halo au contact du bord supérieur.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-jour-depart-poursuite.png",
+          "sha256": "4e83da2d3d8ea4c678367818d2ee1ecc58a1e5668a41bd0b2680432cb346eaa7",
+          "projection": [
+            -2.0712730005607938,
+            9.351090294011644
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1258120,
+          "appels": 513
+        },
+        "apres": {
+          "fichier": "apres-route-jour-depart-poursuite.png",
+          "sha256": "e678c74c2eec2e9c7a2dbacc0ce8878379e2407396b36f7a15950db3497ab433",
+          "projection": [
+            0.6728638288306049,
+            0.9560054015333648
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1791109,
+          "appels": 1219
+        }
+      }
+    },
+    {
+      "scenario": "route-jour-depart-cockpit",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "cockpit",
+      "horloge": 0,
+      "abscisse": 9.999346512188822,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Soleil visible, petit recouvrement du halo par le HUD Distance.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-jour-depart-cockpit.png",
+          "sha256": "adc3e5290462f6884fc7c22944f9e496028ad60c870c28a17dfc3a8b398af85e",
+          "projection": [
+            -1.499544426303251,
+            6.646376088023834
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1210845,
+          "appels": 475
+        },
+        "apres": {
+          "fichier": "apres-route-jour-depart-cockpit.png",
+          "sha256": "a0f92118be0d3f71496983157d04191ed7876f0012e7acf981717db82abbc583",
+          "projection": [
+            0.6953359819139415,
+            0.8432132941683629
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1825423,
+          "appels": 1188
+        }
+      }
+    },
+    {
+      "scenario": "route-jour-relais-0-poursuite",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "poursuite",
+      "horloge": 27.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Soleil entier et halo visibles ; nuages distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-jour-relais-0-poursuite.png",
+          "sha256": "2a334dcfc7c77790131eefa9ca98b97f438b6ea073d8819900e9a8ad318d425a",
+          "projection": [
+            -5.521834765233168,
+            21.355811608189065
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1053474,
+          "appels": 605
+        },
+        "apres": {
+          "fichier": "apres-route-jour-relais-0-poursuite.png",
+          "sha256": "159adfe08f6847b89e1e3e5bd50eec8a03220432b9fbacd8e55893ab2567bb3f",
+          "projection": [
+            0.3097510724382814,
+            0.7414826071773035
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1274651,
+          "appels": 1538
+        }
+      }
+    },
+    {
+      "scenario": "route-jour-relais-0-cockpit",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "cockpit",
+      "horloge": 27.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Soleil entier et halo visibles ; nuages distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-jour-relais-0-cockpit.png",
+          "sha256": "811f56b3063c9f1e64f9b18efdff1eca8f128d324457f904719d7ae40273dcd6",
+          "projection": [
+            -2.920442722725932,
+            11.204128320010735
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1041795,
+          "appels": 569
+        },
+        "apres": {
+          "fichier": "apres-route-jour-relais-0-cockpit.png",
+          "sha256": "7bb53873a075916f5fa686633b4bf6e4e0667d5c2d0aeda25b13bfd24d53f5de",
+          "projection": [
+            0.35250936425807317,
+            0.7137018776863423
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1316437,
+          "appels": 1520
+        }
+      }
+    },
+    {
+      "scenario": "route-jour-relais-6-poursuite",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "poursuite",
+      "horloge": 33.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Soleil entier et halo visibles ; nuages distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-jour-relais-6-poursuite.png",
+          "sha256": "786e301f5836dd2824f04af488b0339d71766759f44d98dfb4e699fab9018b0a",
+          "projection": [
+            -5.521834765233168,
+            21.355811608189065
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1053474,
+          "appels": 605
+        },
+        "apres": {
+          "fichier": "apres-route-jour-relais-6-poursuite.png",
+          "sha256": "e9749c603f98216b1d9f189457ab812d52d7409df47cc97ba3b33ef30f1d65a4",
+          "projection": [
+            0.3097510724382814,
+            0.7414826071773035
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1274651,
+          "appels": 1538
+        }
+      }
+    },
+    {
+      "scenario": "route-jour-relais-6-cockpit",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "cockpit",
+      "horloge": 33.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Soleil entier et halo visibles ; nuages distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-jour-relais-6-cockpit.png",
+          "sha256": "b493d6346dcd07669a9c70014f7e0fd81341c84773156d135d16834e8eda1ace",
+          "projection": [
+            -2.920442722725932,
+            11.204128320010735
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1041795,
+          "appels": 569
+        },
+        "apres": {
+          "fichier": "apres-route-jour-relais-6-cockpit.png",
+          "sha256": "b2ee7164fe0e77d79ab16aa4044203a3241d7655ce3e20bdcc40386f1c4858d9",
+          "projection": [
+            0.35250936425807317,
+            0.7137018776863423
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1316437,
+          "appels": 1520
+        }
+      }
+    },
+    {
+      "scenario": "route-nuit-depart-poursuite",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "poursuite",
+      "horloge": 0,
+      "abscisse": 9.999346512188822,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Lune et halo visibles ; nuages nocturnes distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-nuit-depart-poursuite.png",
+          "sha256": "ff03ab8e561f01d43364b6b244efa593418d69143e6d2526e659bdbbae944982",
+          "projection": [
+            -2.0712730005607938,
+            9.351090294011644
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1212818,
+          "appels": 513
+        },
+        "apres": {
+          "fichier": "apres-route-nuit-depart-poursuite.png",
+          "sha256": "2593679f05640c4cd3f56a51d658b9dcfd1f0a8f32ec18bf391c5032a5e6faac",
+          "projection": [
+            0.6728638288306049,
+            0.9560054015333648
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1731651,
+          "appels": 1219
+        }
+      }
+    },
+    {
+      "scenario": "route-nuit-depart-cockpit",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "cockpit",
+      "horloge": 0,
+      "abscisse": 9.999346512188822,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Lune et halo visibles ; nuages nocturnes distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-nuit-depart-cockpit.png",
+          "sha256": "b0273f3c7b7c77f20f46399584de19fc8ff580dbeeddadd1785205508561bb94",
+          "projection": [
+            -1.499544426303251,
+            6.646376088023834
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1174655,
+          "appels": 475
+        },
+        "apres": {
+          "fichier": "apres-route-nuit-depart-cockpit.png",
+          "sha256": "9a280abb76780800d92929e60c783a82751bb00224390b80548babab9dd3cb5e",
+          "projection": [
+            0.6953359819139415,
+            0.8432132941683629
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1771053,
+          "appels": 1188
+        }
+      }
+    },
+    {
+      "scenario": "route-nuit-relais-0-poursuite",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "poursuite",
+      "horloge": 27.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Lune et halo visibles ; nuages nocturnes distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-nuit-relais-0-poursuite.png",
+          "sha256": "810cf7fcf9cd45f9e979721de8b2ca9d9ae43d8f65247e9bfca8d21b25bbeebb",
+          "projection": [
+            -5.521834765233168,
+            21.355811608189065
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1053474,
+          "appels": 605
+        },
+        "apres": {
+          "fichier": "apres-route-nuit-relais-0-poursuite.png",
+          "sha256": "f1dc4bd2ca35ba67b7c32d4c8440be31549f7da37ec8d08e7bd5d0511237af9e",
+          "projection": [
+            0.3097510724382814,
+            0.7414826071773035
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1274651,
+          "appels": 1538
+        }
+      }
+    },
+    {
+      "scenario": "route-nuit-relais-0-cockpit",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "cockpit",
+      "horloge": 27.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Lune et halo visibles ; nuages nocturnes distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-nuit-relais-0-cockpit.png",
+          "sha256": "c942e8b7c3346a39e338844730fe49afbee5607832de4dc17ee04f8e061f2158",
+          "projection": [
+            -2.920442722725932,
+            11.204128320010735
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1041795,
+          "appels": 569
+        },
+        "apres": {
+          "fichier": "apres-route-nuit-relais-0-cockpit.png",
+          "sha256": "6a4bbc11444bf7750df66b7a133472308b807725a65f5ef3618a556718bb8a50",
+          "projection": [
+            0.35250936425807317,
+            0.7137018776863423
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1316437,
+          "appels": 1520
+        }
+      }
+    },
+    {
+      "scenario": "route-nuit-relais-6-poursuite",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "poursuite",
+      "horloge": 33.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Lune et halo visibles ; nuages nocturnes distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-nuit-relais-6-poursuite.png",
+          "sha256": "9155d4d4c9fbcd1cc5eb279d3c3dffb40cfe71ca9a10047dbffe6788bb485bc1",
+          "projection": [
+            -5.521834765233168,
+            21.355811608189065
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1053474,
+          "appels": 605
+        },
+        "apres": {
+          "fichier": "apres-route-nuit-relais-6-poursuite.png",
+          "sha256": "2806ddceaa4a7e1ae18df300a86762cae004c883fc255a0aa6c31c686e01f313",
+          "projection": [
+            0.3097510724382814,
+            0.7414826071773035
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1274651,
+          "appels": 1538
+        }
+      }
+    },
+    {
+      "scenario": "route-nuit-relais-6-cockpit",
+      "comparaisonMetadonneesExacte": true,
+      "vue": "cockpit",
+      "horloge": 33.99999999999905,
+      "abscisse": 1420.9499072509443,
+      "avantObservation": "Aucun astre dans la vue principale ; nuages présents.",
+      "apresObservation": "Lune et halo visibles ; nuages nocturnes distincts.",
+      "ombres": "Ombres allongées de la voiture et des ouvrages, sans coupure flagrante dans cette image fixe ; piste lisible.",
+      "fichiers": {
+        "avant": {
+          "fichier": "avant-route-nuit-relais-6-cockpit.png",
+          "sha256": "717179755aa6a72e4c8fb5b5fa23fc937b049c8df26c870faa20304a7a9ea17c",
+          "projection": [
+            -2.920442722725932,
+            11.204128320010735
+          ],
+          "astreProjeteDansCadre": false,
+          "triangles": 1041795,
+          "appels": 569
+        },
+        "apres": {
+          "fichier": "apres-route-nuit-relais-6-cockpit.png",
+          "sha256": "c5eaec3ecf9aeb53f06381ceca403f4730d361ef720c727dbf70234f3c25759a",
+          "projection": [
+            0.35250936425807317,
+            0.7137018776863423
+          ],
+          "astreProjeteDansCadre": true,
+          "triangles": 1316437,
+          "appels": 1520
+        }
+      }
+    }
+  ]
+}

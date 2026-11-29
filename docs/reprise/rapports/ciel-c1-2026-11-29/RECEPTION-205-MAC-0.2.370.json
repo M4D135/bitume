@@ -1,0 +1,249 @@
+{
+  "format": "bitume-c1-revue-visuelle-205-v1",
+  "date": "2026-11-29T11:07:21.521410+00:00",
+  "run": 46254914973,
+  "runUrl": "https://github.com/M4D135/bitume/actions/runs/46254914973",
+  "commit": "e726bd6f12f42e2d84dbb5c9d6f5896654f98e86",
+  "artifactId": 15307379083,
+  "statut": "quatre_paires_lues_occultation_cockpit_constatee",
+  "resolution": [
+    1280,
+    720
+  ],
+  "qualite": "high",
+  "graine": 31,
+  "circuit": 2,
+  "departMetres": 5429,
+  "avant": {
+    "commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+    "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+    "octets": 20567419,
+    "environnement": {
+      "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "gpu": "apple",
+      "backend": "webgpu",
+      "webgpu": true,
+      "logiciel": false,
+      "chronoGpu": false
+    }
+  },
+  "apres": {
+    "commit": "e726bd6f12f42e2d84dbb5c9d6f5896654f98e86",
+    "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "octets": 20568961,
+    "environnement": {
+      "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "gpu": "apple",
+      "backend": "webgpu",
+      "webgpu": true,
+      "logiciel": false,
+      "chronoGpu": false
+    }
+  },
+  "environnementTxt": [
+    "Google Chrome 158.0.8127.37 ",
+    "v24.22.3",
+    "ProductName:\t\tmacOS",
+    "ProductVersion:\t\t15.8.2",
+    "BuildVersion:\t\t24H232",
+    "arm64"
+  ],
+  "comparaison": [
+    {
+      "scenario": "jour-poursuite-p1",
+      "comparable": true,
+      "ecarts": []
+    },
+    {
+      "scenario": "jour-cockpit-p1",
+      "comparable": true,
+      "ecarts": []
+    },
+    {
+      "scenario": "nuit-poursuite",
+      "comparable": true,
+      "ecarts": []
+    },
+    {
+      "scenario": "nuit-cockpit",
+      "comparable": true,
+      "ecarts": []
+    }
+  ],
+  "conclusion": [
+    "Soleil entier et halo doux visibles de jour dans la poursuite205 après correction ; absents avant.",
+    "Lune nettement visible de nuit dans la poursuite205 après correction ; absente avant.",
+    "Les nuages restent reconnaissables dans les quatre vues et dans les deux versions.",
+    "Dans le cockpit205 à ce point, le pavillon/pare-soleil masque soleil et lune après correction malgré leur projection dans le cadre. Ce masque physique du modèle est conservé.",
+    "Pas de cassure flagrante des ombres dans ces vues fixes ; elles s’allongent vers la caméra après correction."
+  ],
+  "limites": [
+    "Cette lecture concerne un point du circuit2, pas toutes les orientations de la205.",
+    "Aucune vidéo ni mesure de stabilité temporelle : les PNG statiques ne prouvent pas l’absence de scintillement.",
+    "Le HUD60FPS provient de l’horloge commandée ; aucune cadence n’est qualifiée ici.",
+    "Ce Mac GitHub Actions est distinct du Mac de David.",
+    "Aucun runtime, maillage205, ancrage de caméra ou shader remplacé pour ces captures."
+  ],
+  "images": [
+    {
+      "fichier": "circuit-2/avant-jour-poursuite-p1.png",
+      "sha256": "a164ee60c896d66f19c389e7e16281fc844aaa2c435f08f343c211ad2d95382b",
+      "variante": "avant",
+      "scenario": "jour-poursuite-p1",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "soleil",
+      "centreProjeteDansCadre": false,
+      "centreProjetePixels": [
+        -1843.188,
+        2185.554
+      ],
+      "astreVisible": false,
+      "causeNonVisibilite": "Direction initiale hors cadre et derrière la caméra",
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres plus courtes et latérales",
+      "reservation": null
+    },
+    {
+      "fichier": "circuit-2/avant-jour-cockpit-p1.png",
+      "sha256": "1ad4bb146faea0bb713380b1a91e36e9dfd8f2ff9d107dab9a95060eeae43c56",
+      "variante": "avant",
+      "scenario": "jour-cockpit-p1",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "soleil",
+      "centreProjeteDansCadre": false,
+      "centreProjetePixels": [
+        -3209.478,
+        3287.012
+      ],
+      "astreVisible": false,
+      "causeNonVisibilite": "Direction initiale hors cadre et derrière la caméra",
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres plus courtes et latérales",
+      "reservation": null
+    },
+    {
+      "fichier": "circuit-2/avant-nuit-poursuite.png",
+      "sha256": "b4626acc70af66fadfd4c8d13cd788ebf6602783cc477b2829d1e1a571ef4ed7",
+      "variante": "avant",
+      "scenario": "nuit-poursuite",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "lune",
+      "centreProjeteDansCadre": false,
+      "centreProjetePixels": [
+        -1843.188,
+        2185.554
+      ],
+      "astreVisible": false,
+      "causeNonVisibilite": "Direction initiale hors cadre et derrière la caméra",
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres plus courtes et latérales",
+      "reservation": null
+    },
+    {
+      "fichier": "circuit-2/avant-nuit-cockpit.png",
+      "sha256": "5ce8b36d1b36305525c373a262160b5e695a8e6ce0d4d64fbd91b405c0cdaa7e",
+      "variante": "avant",
+      "scenario": "nuit-cockpit",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "lune",
+      "centreProjeteDansCadre": false,
+      "centreProjetePixels": [
+        -3209.478,
+        3287.012
+      ],
+      "astreVisible": false,
+      "causeNonVisibilite": "Direction initiale hors cadre et derrière la caméra",
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres plus courtes et latérales",
+      "reservation": null
+    },
+    {
+      "fichier": "circuit-2/apres-jour-poursuite-p1.png",
+      "sha256": "5ab541c5249fdd30be6126f09fdbbe6b786afba470623fe470d0f00add3356dd",
+      "variante": "apres",
+      "scenario": "jour-poursuite-p1",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "soleil",
+      "centreProjeteDansCadre": true,
+      "centreProjetePixels": [
+        633.521,
+        91.481
+      ],
+      "astreVisible": true,
+      "causeNonVisibilite": null,
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres longues vers la caméra, piste encore lisible",
+      "reservation": null
+    },
+    {
+      "fichier": "circuit-2/apres-jour-cockpit-p1.png",
+      "sha256": "0bd5bf89d10f6a59e5fe0e2c6e4753762516a1d2e4a83f1888eaae8428b24b1b",
+      "variante": "apres",
+      "scenario": "jour-cockpit-p1",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "soleil",
+      "centreProjeteDansCadre": true,
+      "centreProjetePixels": [
+        631.854,
+        127.293
+      ],
+      "astreVisible": false,
+      "causeNonVisibilite": "Pavillon/pare-soleil opaque au point projeté",
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres longues vers la caméra, piste encore lisible",
+      "reservation": "L’habitacle est plus sombre après le déplacement de la lumière ; la route reste visible à travers le pare-brise."
+    },
+    {
+      "fichier": "circuit-2/apres-nuit-poursuite.png",
+      "sha256": "444fb5f90ec516579d20e8ae2ccc0ed4ade68406df9ef22fb269d295db40892e",
+      "variante": "apres",
+      "scenario": "nuit-poursuite",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "lune",
+      "centreProjeteDansCadre": true,
+      "centreProjetePixels": [
+        633.521,
+        91.481
+      ],
+      "astreVisible": true,
+      "causeNonVisibilite": null,
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres longues vers la caméra, piste encore lisible",
+      "reservation": null
+    },
+    {
+      "fichier": "circuit-2/apres-nuit-cockpit.png",
+      "sha256": "877516f9544bf83e5cbeafb96ace048d6a7a075fd0dd6b8c6e5d3948a0e9351d",
+      "variante": "apres",
+      "scenario": "nuit-cockpit",
+      "inspection": "PNG originale vue entière 1280×720",
+      "vehiculeObserve": "205",
+      "astre": "lune",
+      "centreProjeteDansCadre": true,
+      "centreProjetePixels": [
+        631.854,
+        127.293
+      ],
+      "astreVisible": false,
+      "causeNonVisibilite": "Pavillon/pare-soleil opaque au point projeté",
+      "nuagesVisibles": true,
+      "imageReelle": true,
+      "ombre": "Ombres longues vers la caméra, piste encore lisible",
+      "reservation": "L’habitacle est plus sombre après le déplacement de la lumière ; la route reste visible à travers le pare-brise."
+    }
+  ]
+}
