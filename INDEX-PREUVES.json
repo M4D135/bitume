@@ -1,0 +1,448 @@
+{
+  "format": "bitume-ciel-preuves-api-v1",
+  "date": "2026-11-29T13:39:09.949Z",
+  "repository": "M4D135/bitume",
+  "runId": "46267353178",
+  "runAttempt": "1",
+  "job": "mouvement",
+  "sourceCommit": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+  "workflow": "Qualification C1 — témoins stricts et ombres en mouvement",
+  "runUrl": "https://github.com/M4D135/bitume/actions/runs/46267353178",
+  "lot": "scene-ovale",
+  "branch": "preuves-ciel/run-46267353178-a1/mouvement-scene-ovale",
+  "files": [
+    {
+      "path": "CONTEXTE.json",
+      "bytes": 893,
+      "sha256": "56f80ad2c4cd0a1c5829d1360790b6740af0055926892a2102bfada7eaad3cac",
+      "gitBlobSha": "6c10e3581cbf839feb4cdaaabd99d68b88116f37",
+      "mime": "application/json"
+    },
+    {
+      "path": "ENVIRONNEMENT.json",
+      "bytes": 1781,
+      "sha256": "51a5de5ddeeb865a9589461df98480702e1e0e512ab1e2afe7948ca452ea90ba",
+      "gitBlobSha": "542b7301e579c2992261532fd6552f2f07fbfcc6",
+      "mime": "application/json"
+    },
+    {
+      "path": "EXECUTION.json",
+      "bytes": 93,
+      "sha256": "17e12a800e80be0d1583f863fb94d895b59cb50245d465f250a88fdea03b7be8",
+      "gitBlobSha": "31f5f270bdf4d948581ef2afd43ebcfdc9496fd2",
+      "mime": "application/json"
+    },
+    {
+      "path": "apres/ffprobe.json",
+      "bytes": 15695,
+      "sha256": "f3889109b8ffe60791728dfff8f6f7cb13675eb62cd1bddfdd1943cefbedb66b",
+      "gitBlobSha": "c4e8c3b8261a2dbb17b58d363131eff703770322",
+      "mime": "application/json"
+    },
+    {
+      "path": "apres/image-001.png",
+      "bytes": 371048,
+      "sha256": "de2c07e5ae7d7d2ada6a48b2dbd41b213ae9d0fff52d5b8b83f91899419598a7",
+      "gitBlobSha": "7571fbddecd196c311e3baa258b8609fb290dcab",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres/image-002.png",
+      "bytes": 604078,
+      "sha256": "1c33119b3b3ad29954342084f34f3f3a93be83b6425ed28abfebf6a0d74be985",
+      "gitBlobSha": "30e9ac516702a7abb786b04c35a7b168b36852be",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres/image-003.png",
+      "bytes": 579123,
+      "sha256": "16f95e40316eb012249c362ee301125282ef318f71c5477f0bd1e92b734a6f77",
+      "gitBlobSha": "664f3115b7d77f5b8fb8feb6636c366a12f21427",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres/rapport.json",
+      "bytes": 390594,
+      "sha256": "459fb7594478ee56a996ac4ce3963f9c70090fc2c791d13c5a91c3f25156f565",
+      "gitBlobSha": "63cad97426d0fac3d7c62a16cc411cb586a3321c",
+      "mime": "application/json"
+    },
+    {
+      "path": "apres/reception-video.json",
+      "bytes": 3149,
+      "sha256": "586af2af45b2b5f77875722ad46d839f994b1c93c1461aa2fe29ec0c5ba8f81c",
+      "gitBlobSha": "70dd52444d43b37ea0487818e29bfe467e58dc1f",
+      "mime": "application/json"
+    },
+    {
+      "path": "avant/ffprobe.json",
+      "bytes": 11199,
+      "sha256": "94c5f485c89ee70772837cc70ef7b27da8f2d4b65723e64a5ad6d3868f7c071a",
+      "gitBlobSha": "83b0b18049d4db002c4b8be2920f5932a99560de",
+      "mime": "application/json"
+    },
+    {
+      "path": "avant/rapport.json",
+      "bytes": 271852,
+      "sha256": "b946a1dd2c67f695c5f94f43839c48b7cc9f937b1c8cacd257eceacdb42369f1",
+      "gitBlobSha": "b1a28d5dc1e1cd237aa6a304b15511960db89b5a",
+      "mime": "application/json"
+    },
+    {
+      "path": "avant/reception-video.json",
+      "bytes": 3414,
+      "sha256": "c82da53bf873901b884e2eef5ffe4c5f92fe6dde495ee9ba6c40df28474640da",
+      "gitBlobSha": "a5d685080b1687dc4ac36d885d7ccc0f7816f943",
+      "mime": "application/json"
+    },
+    {
+      "path": "mire-native/canvas.png",
+      "bytes": 5778,
+      "sha256": "7c4e436ea3409350f132b8c339d172d3bb40c7b51e6db3c15099c995b252eb8e",
+      "gitBlobSha": "6bc32cb3b78b16a4f5e0149451af2462f61b8c3e",
+      "mime": "image/png",
+      "dimensions": [
+        600,
+        360
+      ]
+    },
+    {
+      "path": "mire-native/page.png",
+      "bytes": 5708,
+      "sha256": "6eef4a615235da5519534e68c269442f128fbb97f6b7fe9d5b32d5d00399234e",
+      "gitBlobSha": "aa6c8717919194c710c5a382722be5f408081288",
+      "mime": "image/png",
+      "dimensions": [
+        660,
+        440
+      ]
+    },
+    {
+      "path": "mire-native/rapport.json",
+      "bytes": 3002,
+      "sha256": "8890c7aad4bd33e8da711c89e317b5a66be36cf2085ae65fe16a24bab1d73426",
+      "gitBlobSha": "57e242793b09162651eceddfd21338b93d3f8df6",
+      "mime": "application/json"
+    },
+    {
+      "path": "preuves-video/23167222938a36f0/frame-00.png",
+      "bytes": 441830,
+      "sha256": "bd6c9376dc443290099bdbe9321d1d1c40ea6778a41cd761b1c927e744dae879",
+      "gitBlobSha": "0aeeccfae85531aa2ba916382eeed95832b16748",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/23167222938a36f0/frame-01.png",
+      "bytes": 587883,
+      "sha256": "931d21cd1411afb7f0122d51f7fbb9caeff56f3b1693eb32025462372c470342",
+      "gitBlobSha": "d16347266652e5da7d331e160411e5af42748a24",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/23167222938a36f0/frame-02.png",
+      "bytes": 468592,
+      "sha256": "a215065f653b12734e96e159e00431366077023689371a0ef5ceb25373cf1b50",
+      "gitBlobSha": "085299f00c444b72dff5b42acf0e86db3cf46229",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/23167222938a36f0/frame-03.png",
+      "bytes": 614872,
+      "sha256": "6d64d1dd4b70b8b62fed21a7103c849cb351a866d4284a296180efb68418433c",
+      "gitBlobSha": "40893b03829eb9b29ecac12b609588e12c88f2aa",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/4209adaec8f89936/frame-00.png",
+      "bytes": 371048,
+      "sha256": "de2c07e5ae7d7d2ada6a48b2dbd41b213ae9d0fff52d5b8b83f91899419598a7",
+      "gitBlobSha": "7571fbddecd196c311e3baa258b8609fb290dcab",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/4209adaec8f89936/frame-01.png",
+      "bytes": 642569,
+      "sha256": "d0aadd497ba7d13b952cd7ad9db806bb5c06c5fcd08830fadf901526fc554aef",
+      "gitBlobSha": "77ab3854e412ffc91b646d3b190c1e72854eb580",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/4209adaec8f89936/frame-02.png",
+      "bytes": 633917,
+      "sha256": "665c6370f5c21ed68f637141d16d309c9c47860e7c1bedd2e7c2a0d0d721de8a",
+      "gitBlobSha": "30b69bec2c39697d9ab7f5f48270b03232497e3a",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "preuves-video/4209adaec8f89936/frame-03.png",
+      "bytes": 579123,
+      "sha256": "16f95e40316eb012249c362ee301125282ef318f71c5477f0bd1e92b734a6f77",
+      "gitBlobSha": "664f3115b7d77f5b8fb8feb6636c366a12f21427",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "rapport-partiel.json",
+      "bytes": 769787,
+      "sha256": "664e3b617582ce67ec0a703aec1f8da5652146bfa9955f3a927a2ecd942f0cb2",
+      "gitBlobSha": "91a41ac5f8d2bd35c97ba3bc3b3f17211ccaecf0",
+      "mime": "application/json"
+    },
+    {
+      "path": "rapport.json",
+      "bytes": 770292,
+      "sha256": "34a936472b1457232f8ae4edecf5017c8994bb26fd3edd703c6dbf441e01af73",
+      "gitBlobSha": "15525d0224d0bb5cf289437a89a7564977d7c18c",
+      "mime": "application/json"
+    }
+  ],
+  "videos": [
+    {
+      "file": "apres/canvas.webm",
+      "bytes": 19824496,
+      "sha256": "34637bbb6204561ecc6d4717548e80a300df05fdd7c9535d0f48e63138034b2e",
+      "stream": {
+        "index": 0,
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "time_base": "1/1000",
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "eng",
+          "alpha_mode": "1"
+        }
+      },
+      "decodedFrames": 258,
+      "selected": [
+        {
+          "file": "preuves-video/4209adaec8f89936/frame-00.png",
+          "sourceFrameIndex": 0,
+          "sourcePTS": "0",
+          "ptsTime": "0.000000",
+          "ffmpegPTS": "0",
+          "ffmpegPTSTime": "0",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "de2c07e5ae7d7d2ada6a48b2dbd41b213ae9d0fff52d5b8b83f91899419598a7"
+        },
+        {
+          "file": "preuves-video/4209adaec8f89936/frame-01.png",
+          "sourceFrameIndex": 86,
+          "sourcePTS": "3961",
+          "ptsTime": "3.961000",
+          "ffmpegPTS": "3961",
+          "ffmpegPTSTime": "3.961",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "d0aadd497ba7d13b952cd7ad9db806bb5c06c5fcd08830fadf901526fc554aef"
+        },
+        {
+          "file": "preuves-video/4209adaec8f89936/frame-02.png",
+          "sourceFrameIndex": 171,
+          "sourcePTS": "7380",
+          "ptsTime": "7.380000",
+          "ffmpegPTS": "7380",
+          "ffmpegPTSTime": "7.38",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "665c6370f5c21ed68f637141d16d309c9c47860e7c1bedd2e7c2a0d0d721de8a"
+        },
+        {
+          "file": "preuves-video/4209adaec8f89936/frame-03.png",
+          "sourceFrameIndex": 257,
+          "sourcePTS": "11839",
+          "ptsTime": "11.839000",
+          "ffmpegPTS": "11839",
+          "ffmpegPTSTime": "11.839",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "16f95e40316eb012249c362ee301125282ef318f71c5477f0bd1e92b734a6f77"
+        }
+      ]
+    },
+    {
+      "file": "avant/canvas.webm",
+      "bytes": 12820571,
+      "sha256": "a9926a819fa793a7db24f039956202d8bff2433d2ca28cd019b23b8cd9470a82",
+      "stream": {
+        "index": 0,
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "time_base": "1/1000",
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "eng",
+          "alpha_mode": "1"
+        }
+      },
+      "decodedFrames": 183,
+      "selected": [
+        {
+          "file": "preuves-video/23167222938a36f0/frame-00.png",
+          "sourceFrameIndex": 0,
+          "sourcePTS": "0",
+          "ptsTime": "0.000000",
+          "ffmpegPTS": "0",
+          "ffmpegPTSTime": "0",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "bd6c9376dc443290099bdbe9321d1d1c40ea6778a41cd761b1c927e744dae879"
+        },
+        {
+          "file": "preuves-video/23167222938a36f0/frame-01.png",
+          "sourceFrameIndex": 61,
+          "sourcePTS": "5635",
+          "ptsTime": "5.635000",
+          "ffmpegPTS": "5635",
+          "ffmpegPTSTime": "5.635",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "931d21cd1411afb7f0122d51f7fbb9caeff56f3b1693eb32025462372c470342"
+        },
+        {
+          "file": "preuves-video/23167222938a36f0/frame-02.png",
+          "sourceFrameIndex": 121,
+          "sourcePTS": "7998",
+          "ptsTime": "7.998000",
+          "ffmpegPTS": "7998",
+          "ffmpegPTSTime": "7.998",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "a215065f653b12734e96e159e00431366077023689371a0ef5ceb25373cf1b50"
+        },
+        {
+          "file": "preuves-video/23167222938a36f0/frame-03.png",
+          "sourceFrameIndex": 182,
+          "sourcePTS": "11707",
+          "ptsTime": "11.707000",
+          "ffmpegPTS": "11707",
+          "ffmpegPTSTime": "11.707",
+          "duration": null,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "6d64d1dd4b70b8b62fed21a7103c849cb351a866d4284a296180efb68418433c"
+        }
+      ]
+    }
+  ],
+  "decodeurs": {
+    "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "limites": [
+    "Transport de preuves ; aucun verdict de qualification ajoute aux rapports bruts.",
+    "PNG de capture intacts ; images des films decodees sans redimensionnement, indices et PTS conserves.",
+    "Les WebM complets restent dans les artefacts du job ; aucun FPS deduit des captures fixes.",
+    "Les images extraites ne remplacent pas la lecture continue du film pour juger un scintillement."
+  ]
+}
