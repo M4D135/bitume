@@ -1,0 +1,1600 @@
+{
+  "format": "bitume-ciel-c1-preuves-compactes-v1",
+  "date": "2026-11-29",
+  "versionCandidate": "0.2.370",
+  "referenceCommit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+  "empreinteBuildCandidate": "bf2314c7ed061181dffa5559f0ca3b85d3be7c65aa1bc0203403ff0ef1d99c47",
+  "nature": "géométrie calculée sans rendu ; ne prouve ni pixels visibles ni performances",
+  "environnement": {
+    "systeme": "linux",
+    "node": "v24.22.3",
+    "macDeDavidMesure": false
+  },
+  "qualification": {
+    "graphique": "en cours",
+    "performancesMac": "non mesurées",
+    "suiteCandidate": "en cours",
+    "suiteReferenceLinux": {
+      "fichiers": 272,
+      "reussites": 223,
+      "echecs": 49,
+      "inclutEchecSeuilTemps": true
+    },
+    "nouveauTest": {
+      "fichier": "verifications/ciel-visible.test.mjs",
+      "controles": 8,
+      "resultat": "réussite"
+    }
+  },
+  "sources": [
+    {
+      "fichier": "src/decor.js",
+      "sha256": "2d069cd3d73b55179c5634e4f81b193339608959b4b3b3e039c1f54aeaddc324"
+    },
+    {
+      "fichier": "src/destinations.js",
+      "sha256": "52db936f160959d7845d52ad162e0930a9e78bd2771e768f8d476d01b7e9ffa2"
+    },
+    {
+      "fichier": "src/ovale-forges-decor.js",
+      "sha256": "d9b86d09846eda9aca64734173819f3532dca17a5e9be3ccbb551b716f3111e7"
+    },
+    {
+      "fichier": "src/jeu.js",
+      "sha256": "ec0db79007aef4a30cdb99eb2d52939707e6800ad1868d9922d94973030154c0"
+    }
+  ],
+  "reproduction": {
+    "commande": "node tools/qualification/ciel-geometrie.mjs",
+    "test": "node verifications/ciel-visible.test.mjs"
+  },
+  "hypotheses": {
+    "toile": [
+      1280,
+      720
+    ],
+    "vitesse": 30,
+    "champCockpit": 60,
+    "secousses": 0,
+    "espacement": "cinq sommets du tracé",
+    "ponderation": "distance / consigne IA ; indicateur de cadrage, pas un temps de course mesuré",
+    "filtreTunnel": "ouvrage et marge de 30 m",
+    "rayonsDeg": {
+      "soleil": 2.219194713,
+      "lune": 0.887631276
+    }
+  },
+  "conventionAzimut": "atan2(sun.x, -sun.z) ; cap de route = azimut FERRO - 90 degrés",
+  "limites": [
+    "Aucun pixel rendu ; les projections ne prouvent ni dégagement de l’astre, ni contraste, ni performances.",
+    "Relief anticollision de la poursuite, secousses, tête du pilote, télé et modèle 205 à examiner en jeu.",
+    "Les demi-écrans sont mesurés séparément ; une poursuite en partage haut/bas peut laisser midi au-dessus du cadre.",
+    "Les reflets sont calculés avec la caméra réelle et un rectangle déclaré de 160×90, à confirmer à leur taille réelle.",
+    "La profondeur des ombres indiquée vaut à midi ; crénelage et couverture au lever/coucher demandent les captures."
+  ],
+  "larche": {
+    "azimutFicheDeg": 255,
+    "partFace51DegFiche": 0.084558993,
+    "azimutRetenuDeg": 100,
+    "partFace51DegRetenue": 0.770232895,
+    "azimutMaximumMesureDeg": 115,
+    "partFace51DegMaximum": 0.807307681,
+    "capDominantDeg": 135,
+    "ecartRetenuDominantDeg": -35,
+    "ponderation": "distance / consigne IA ; cet indicateur azimutal ne teste pas le champ vertical"
+  },
+  "routeSansFin": {
+    "distanceControleeM": 18000,
+    "pasControleM": 1500,
+    "departs": [
+      {
+        "theme": "pacifique",
+        "graine": 0,
+        "directionFixe": [
+          0.769751131,
+          0.342020143,
+          -0.538985545
+        ]
+      },
+      {
+        "theme": "cote",
+        "graine": 1,
+        "directionFixe": [
+          0.71984631,
+          0.342020143,
+          0.604022774
+        ]
+      },
+      {
+        "theme": "corail",
+        "graine": 2,
+        "directionFixe": [
+          0.769751131,
+          0.342020143,
+          0.538985545
+        ]
+      }
+    ],
+    "resultat": "direction fixe et thème intact à chaque fenêtre ; témoin commun cockpit/poursuite pour chaque départ"
+  },
+  "ombresCoucher": {
+    "tempsS": 134,
+    "hauteurFerroDeg": 6.842773413,
+    "volumes": [
+      {
+        "demiEtendueM": 68,
+        "profondeurAvantM": 600.125000137,
+        "profondeurCandidateM": 1193.333333333
+      },
+      {
+        "demiEtendueM": 96,
+        "profondeurAvantM": 822.529411958,
+        "profondeurCandidateM": 1660
+      }
+    ],
+    "preuve": "coins du sol et marge de 25 m dans l’axe lumineux testés à chaque seconde du cycle ; crénelage non mesuré"
+  },
+  "circuits": [
+    {
+      "index": 0,
+      "id": "forets-du-pacifique",
+      "theme": "foret",
+      "direction": [
+        0.813797681,
+        0.342020143,
+        0.46984631
+      ],
+      "hauteurDeg": 20,
+      "azimutFerroDeg": 120,
+      "capDominantDeg": 85,
+      "ecartCapDominantDeg": 35,
+      "droitePrincipale": {
+        "debutM": -184,
+        "finM": 342,
+        "azimutFerroDeg": 346.734937752,
+        "ecartSoleilDeg": 133.265062248
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 433.656929046
+        },
+        {
+          "etendue": 96,
+          "profondeur": 587.515664535
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 20,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 433.656929046,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 587.515664535,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 23.382409327,
+        "solo-poursuite": 16.284402448,
+        "solo-proche": 9.413924516,
+        "solo-arceau": 11.35020678,
+        "solo-nez": 33.377832963,
+        "solo-aileron-avant": 33.669729808,
+        "haut-cockpit": 23.382409327,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 1.976687658,
+        "haut-aileron-avant": 5.396784079,
+        "cote-cockpit": 16.834266834,
+        "cote-poursuite": 17.1114799,
+        "cote-proche": 16.688901079,
+        "cote-arceau": 17.377306448,
+        "cote-nez": 24.659907282,
+        "cote-aileron-avant": 25.266416512
+      },
+      "temoins": [
+        {
+          "abscisseM": 2149.99524441,
+          "position": [
+            429.726588826,
+            1.807212926,
+            -84.457814533
+          ],
+          "azimutRouteDeg": 119.881402469,
+          "pente": 0.029686967,
+          "roulisRad": 0,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.001886122,
+              0.779288147
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.161492346,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.001981465,
+              0.636011172
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 9.969373686,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -0.559979578
+          }
+        },
+        {
+          "abscisseM": 4209.990687891,
+          "position": [
+            1904.042599893,
+            12.087354846,
+            -368.345107231
+          ],
+          "azimutRouteDeg": 119.804351059,
+          "pente": -0.007504325,
+          "roulisRad": -0.027558249,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.003111521,
+              0.779290438
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.161404293,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.012503659,
+              0.697569833
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.167398523,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.370816647
+          }
+        },
+        {
+          "abscisseM": 1299.997124527,
+          "position": [
+            60.586404354,
+            1.745286955,
+            -735.729186181
+          ],
+          "azimutRouteDeg": 120.314139243,
+          "pente": 0.044064364,
+          "roulisRad": 0.007993745,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.004995976,
+              0.779296152
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.161184626,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.007565911,
+              0.612442989
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 10.670400795,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": 0.139257146
+          }
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "id": "marseille",
+      "theme": "cote",
+      "direction": [
+        0.71984631,
+        0.342020143,
+        0.604022774
+      ],
+      "hauteurDeg": 20,
+      "azimutFerroDeg": 130,
+      "capDominantDeg": 165,
+      "ecartCapDominantDeg": -35,
+      "droitePrincipale": null,
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 433.656929046
+        },
+        {
+          "etendue": 96,
+          "profondeur": 587.515664535
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 20,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 433.656929046,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 587.515664535,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 54.248101085,
+        "solo-poursuite": 48.708390922,
+        "solo-proche": 34.768357558,
+        "solo-arceau": 44.885379017,
+        "solo-nez": 60.383840061,
+        "solo-aileron-avant": 61.502464143,
+        "haut-cockpit": 54.248101085,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 0,
+        "haut-aileron-avant": 7.689148966,
+        "cote-cockpit": 49.927882054,
+        "cote-poursuite": 50.282848539,
+        "cote-proche": 49.397037713,
+        "cote-arceau": 50.91377082,
+        "cote-nez": 55.322022084,
+        "cote-aileron-avant": 56.259246871
+      },
+      "temoins": [
+        {
+          "abscisseM": 5100,
+          "position": [
+            -163.179550171,
+            5.962413788,
+            3115.560302734
+          ],
+          "azimutRouteDeg": 130.461682058,
+          "pente": -0.007112543,
+          "roulisRad": -0.003177917,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.007342543,
+              0.779306982
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.160768363,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.006749634,
+              0.697290824
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.175889985,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.351737315
+          }
+        },
+        {
+          "abscisseM": 3360,
+          "position": [
+            -1370.388183594,
+            17.601631165,
+            2094.913085938
+          ],
+          "azimutRouteDeg": 129.290082634,
+          "pente": -0.008693377,
+          "roulisRad": -0.003030761,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.011290808,
+              0.779334498
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.15971075,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.013029122,
+              0.699891827
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.10028243,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.428721382
+          }
+        },
+        {
+          "abscisseM": 2880,
+          "position": [
+            -1631.869140625,
+            23.425886154,
+            1750.571044922
+          ],
+          "azimutRouteDeg": 131.007164871,
+          "pente": 0.004516204,
+          "roulisRad": -0.013021906,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.016019238,
+              0.779382794
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.157854728,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.012747808,
+              0.678109602
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.731962887,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -1.785408247
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "id": "karst-et-lagon",
+      "theme": "asie",
+      "direction": [
+        -0.399593417,
+        0.325568154,
+        0.856930848
+      ],
+      "hauteurDeg": 19,
+      "azimutFerroDeg": 205,
+      "capDominantDeg": 165,
+      "ecartCapDominantDeg": 40,
+      "droitePrincipale": {
+        "debutM": -240,
+        "finM": 444,
+        "azimutFerroDeg": 69.363492554,
+        "ecartSoleilDeg": 135.636507446
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 454.972679364
+        },
+        {
+          "etendue": 96,
+          "profondeur": 617.608488514
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 19,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 454.972679364,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 617.608488514,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 25.958762506,
+        "solo-poursuite": 21.137624312,
+        "solo-proche": 15.019093294,
+        "solo-arceau": 18.032559543,
+        "solo-nez": 36.119401932,
+        "solo-aileron-avant": 38.267151902,
+        "haut-cockpit": 26.357123417,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 1.660654876,
+        "haut-aileron-avant": 6.519292636,
+        "cote-cockpit": 20.552453049,
+        "cote-poursuite": 21.137624312,
+        "cote-proche": 20.552453049,
+        "cote-arceau": 20.944648058,
+        "cote-nez": 29.648344919,
+        "cote-aileron-avant": 30.363472562
+      },
+      "temoins": [
+        {
+          "abscisseM": 5429.10633954,
+          "position": [
+            212.112670516,
+            8.989136591,
+            -1732.026396571
+          ],
+          "azimutRouteDeg": 205.662481838,
+          "pente": 0.034591346,
+          "roulisRad": 0.006420078,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.010510262,
+              0.74588763
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.159934315,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.012875395,
+              0.594449349
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 11.209427397,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -0.321376337
+          }
+        },
+        {
+          "abscisseM": 6658.903908166,
+          "position": [
+            308.540578709,
+            6.307662965,
+            -672.876325235
+          ],
+          "azimutRouteDeg": 204.067201639,
+          "pente": -0.001336739,
+          "roulisRad": 0,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.014799519,
+              0.74592604
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.15835323,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.015735927,
+              0.653380415
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 9.455490149,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.07045332
+          }
+        },
+        {
+          "abscisseM": 4919.190274501,
+          "position": [
+            356.102007759,
+            17.445349504,
+            -2220.949954257
+          ],
+          "azimutRouteDeg": 203.759490444,
+          "pente": -0.028114533,
+          "roulisRad": -0.018533124,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.019683002,
+              0.745985616
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.155901367,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.027302564,
+              0.697477858
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.167779789,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -3.374209157
+          }
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "id": "sierra",
+      "theme": "sierra",
+      "direction": [
+        -0.907673371,
+        0.342020143,
+        -0.243210347
+      ],
+      "hauteurDeg": 20,
+      "azimutFerroDeg": 285,
+      "capDominantDeg": 320,
+      "ecartCapDominantDeg": -35,
+      "droitePrincipale": {
+        "debutM": -358,
+        "finM": 666,
+        "azimutFerroDeg": 52.487211998,
+        "ecartSoleilDeg": -127.487211998
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 433.656929046
+        },
+        {
+          "etendue": 96,
+          "profondeur": 587.515664535
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 20,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 433.656929046,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 587.515664535,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 20.496656952,
+        "solo-poursuite": 14.359663202,
+        "solo-proche": 2.251304019,
+        "solo-arceau": 12.535360933,
+        "solo-nez": 37.849658317,
+        "solo-aileron-avant": 38.065339123,
+        "haut-cockpit": 20.496656952,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 0,
+        "haut-aileron-avant": 0.375127412,
+        "cote-cockpit": 14.359663202,
+        "cote-poursuite": 14.548828971,
+        "cote-proche": 14.359663202,
+        "cote-arceau": 14.548828971,
+        "cote-nez": 21.158886766,
+        "cote-aileron-avant": 22.114941566
+      },
+      "temoins": [
+        {
+          "abscisseM": 3190,
+          "position": [
+            -76.945323133,
+            -1.472098177,
+            841.456062175
+          ],
+          "azimutRouteDeg": 280.267074812,
+          "pente": -0.00339321,
+          "roulisRad": 0.026776963,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.075453729,
+              0.781412377
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.080134574,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.071241525,
+              0.696213478
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.187556,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.170605779
+          }
+        },
+        {
+          "abscisseM": 4030,
+          "position": [
+            -567.004211611,
+            -2.064883981,
+            165.754322312
+          ],
+          "azimutRouteDeg": 310.117534085,
+          "pente": 0.010155314,
+          "roulisRad": -0.001298497,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.429237398,
+              0.8444684
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 3.90797249,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.451648507,
+              0.735022105
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.503954682,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -1.510791132
+          }
+        },
+        {
+          "abscisseM": 4490,
+          "position": [
+            -918.325353203,
+            5.339385711,
+            -130.269348131
+          ],
+          "azimutRouteDeg": 310.117534085,
+          "pente": 0.004087562,
+          "roulisRad": 0,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.429237398,
+              0.8444684
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 3.90797249,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.453122337,
+              0.744543093
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.255166641,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -1.806283331
+          }
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "id": "nord-atlantique",
+      "theme": "fjord",
+      "direction": [
+        0.607767625,
+        0.325568154,
+        0.724309251
+      ],
+      "hauteurDeg": 19,
+      "azimutFerroDeg": 140,
+      "capDominantDeg": 100,
+      "ecartCapDominantDeg": 40,
+      "droitePrincipale": {
+        "debutM": -192,
+        "finM": 356,
+        "azimutFerroDeg": 102.481483423,
+        "ecartSoleilDeg": 37.518516577
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 454.972679364
+        },
+        {
+          "etendue": 96,
+          "profondeur": 617.608488514
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 19,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 454.972679364,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 617.608488514,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 24.490841268,
+        "solo-poursuite": 18.388721329,
+        "solo-proche": 5.461154859,
+        "solo-arceau": 9.874341332,
+        "solo-nez": 25.223250203,
+        "solo-aileron-avant": 31.364492891,
+        "haut-cockpit": 24.68511015,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 0.799779959,
+        "haut-aileron-avant": 4.571633406,
+        "cote-cockpit": 11.761222263,
+        "cote-poursuite": 18.388721329,
+        "cote-proche": 11.572786818,
+        "cote-arceau": 24.111980668,
+        "cote-nez": 24.293905817,
+        "cote-aileron-avant": 24.490841268
+      },
+      "temoins": [
+        {
+          "abscisseM": 9729.7275096,
+          "position": [
+            3.887374923,
+            2.275300375,
+            643.701410739
+          ],
+          "azimutRouteDeg": 140.24803393,
+          "pente": -0.046221877,
+          "roulisRad": -0.009157689,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.003934893,
+              0.745854021
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.161317924,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.001058677,
+              0.728729788
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.273373245,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -4.254821918
+          }
+        },
+        {
+          "abscisseM": 5799.837569957,
+          "position": [
+            -1885.733964789,
+            2.881452904,
+            1676.401352981
+          ],
+          "azimutRouteDeg": 135.524229302,
+          "pente": 0.062177842,
+          "roulisRad": -0.008479033,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.07115886,
+              0.747637356
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.088135671,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.076453297,
+              0.551138406
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 12.487059643,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": 1.018903146
+          }
+        },
+        {
+          "abscisseM": 9419.736191205,
+          "position": [
+            -162.202583824,
+            5.974806136,
+            382.351734422
+          ],
+          "azimutRouteDeg": 132.367700551,
+          "pente": -0.006132486,
+          "roulisRad": 0.018854893,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.121849014,
+              0.75107693
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.948322296,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.123704153,
+              0.670237926
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.897301152,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.304009266
+          }
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "id": "route-des-cimes",
+      "theme": "montagne",
+      "direction": [
+        0.77905989,
+        0.309016994,
+        -0.545503607
+      ],
+      "hauteurDeg": 18,
+      "azimutFerroDeg": 55,
+      "capDominantDeg": 85,
+      "ecartCapDominantDeg": -30,
+      "droitePrincipale": {
+        "debutM": -120,
+        "finM": 300,
+        "azimutFerroDeg": 90.000004438,
+        "ecartSoleilDeg": -35.000004438
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 478.564961056
+        },
+        {
+          "etendue": 96,
+          "profondeur": 650.915239138
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 18,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 478.564961056,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 650.915239138,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 33.104013874,
+        "solo-poursuite": 36.151183168,
+        "solo-proche": 17.290081986,
+        "solo-arceau": 33.144262962,
+        "solo-nez": 39.65970464,
+        "solo-aileron-avant": 40.214060288,
+        "haut-cockpit": 41.132311228,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 15.090496234,
+        "haut-aileron-avant": 25.566590083,
+        "cote-cockpit": 30.728473843,
+        "cote-poursuite": 35.184255869,
+        "cote-proche": 34.112753535,
+        "cote-arceau": 35.21862649,
+        "cote-nez": 36.389644753,
+        "cote-aileron-avant": 36.659591476
+      },
+      "temoins": [
+        {
+          "abscisseM": 3719.81917084,
+          "position": [
+            1299.51159952,
+            211.477329427,
+            -2271.400538409
+          ],
+          "azimutRouteDeg": 54.273771893,
+          "pente": 0.045870633,
+          "roulisRad": 0.051053482,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.011493641,
+              0.713015833
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.159593841,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.001201138,
+              0.544001543
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 12.742244173,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": 0.227047463
+          }
+        },
+        {
+          "abscisseM": 689.966459107,
+          "position": [
+            649.341581994,
+            4.059816132,
+            -162.636921673
+          ],
+          "azimutRouteDeg": 53.894262798,
+          "pente": 0.017305176,
+          "roulisRad": -0.009907573,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.017501248,
+              0.713073989
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.15702383,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.021326924,
+              0.589061967
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 11.370052569,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -1.162649901
+          }
+        },
+        {
+          "abscisseM": 1049.948959511,
+          "position": [
+            777.461531347,
+            15.94684247,
+            -486.211441141
+          ],
+          "azimutRouteDeg": 53.395232793,
+          "pente": 0.045000046,
+          "roulisRad": -0.002755714,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.025403436,
+              0.713187164
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.152024111,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.027412248,
+              0.545022161
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 12.706156359,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": 0.184736009
+          }
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "id": "larche",
+      "theme": "montagne",
+      "direction": [
+        0.936607831,
+        0.309016994,
+        0.165149231
+      ],
+      "hauteurDeg": 18,
+      "azimutFerroDeg": 100,
+      "capDominantDeg": 135,
+      "ecartCapDominantDeg": -35,
+      "droitePrincipale": null,
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 478.564961056
+        },
+        {
+          "etendue": 96,
+          "profondeur": 650.915239138
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 18,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 478.564961056,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 650.915239138,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 61.676175103,
+        "solo-poursuite": 60.929959569,
+        "solo-proche": 54.160832075,
+        "solo-arceau": 51.103399856,
+        "solo-nez": 71.65240979,
+        "solo-aileron-avant": 72.691756196,
+        "haut-cockpit": 63.772792237,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 1.491126837,
+        "haut-aileron-avant": 14.023209718,
+        "cote-cockpit": 55.532816666,
+        "cote-poursuite": 57.589520237,
+        "cote-proche": 54.943469689,
+        "cote-arceau": 57.394401153,
+        "cote-nez": 60.937620873,
+        "cote-aileron-avant": 63.118976298
+      },
+      "temoins": [
+        {
+          "abscisseM": 17820,
+          "position": [
+            10215.949451433,
+            370.852690863,
+            9233.308361413
+          ],
+          "azimutRouteDeg": 99.989910215,
+          "pente": -0.048080048,
+          "roulisRad": 0.004730867,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.000159677,
+              0.712971733
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.161543119,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.001403872,
+              0.697001736
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.184414378,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -4.345116695
+          }
+        },
+        {
+          "abscisseM": 28780,
+          "position": [
+            18751.27812469,
+            33.64423154,
+            14551.284836521
+          ],
+          "azimutRouteDeg": 99.987046136,
+          "pente": 0.008051575,
+          "roulisRad": -0.000141462,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.000205003,
+              0.712971738
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.161542875,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.000258593,
+              0.604243107
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 10.916174838,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -1.613237662
+          }
+        },
+        {
+          "abscisseM": 19360,
+          "position": [
+            11560.635906453,
+            313.726111302,
+            9637.216370759
+          ],
+          "azimutRouteDeg": 100.193768682,
+          "pente": -0.011767289,
+          "roulisRad": -0.004788019,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.003066516,
+              0.712974864
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 8.161404697,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.001819485,
+              0.63665377
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 9.950344,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.578409435
+          }
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "id": "baikal",
+      "theme": "baikal",
+      "direction": [
+        -0.813797681,
+        0.342020143,
+        -0.46984631
+      ],
+      "hauteurDeg": 20,
+      "azimutFerroDeg": 300,
+      "capDominantDeg": 85,
+      "ecartCapDominantDeg": -145,
+      "droitePrincipale": {
+        "debutM": -286,
+        "finM": 530,
+        "azimutFerroDeg": 333.947220129,
+        "ecartSoleilDeg": -33.947220129
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 433.656929046
+        },
+        {
+          "etendue": 96,
+          "profondeur": 587.515664535
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 20,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 433.656929046,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 587.515664535,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 21.636669291,
+        "solo-poursuite": 8.12149982,
+        "solo-proche": 6.962020769,
+        "solo-arceau": 6.973460155,
+        "solo-nez": 38.038070063,
+        "solo-aileron-avant": 38.038070063,
+        "haut-cockpit": 21.636669291,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 0,
+        "haut-nez": 0,
+        "haut-aileron-avant": 0,
+        "cote-cockpit": 21.458896908,
+        "cote-poursuite": 21.8004414,
+        "cote-proche": 21.458896908,
+        "cote-arceau": 21.994097098,
+        "cote-nez": 29.240325183,
+        "cote-aileron-avant": 29.390830388
+      },
+      "temoins": [
+        {
+          "abscisseM": 4760,
+          "position": [
+            -292.029182401,
+            7.027989064,
+            550.635044922
+          ],
+          "azimutRouteDeg": 300.986435383,
+          "pente": -0.039783936,
+          "roulisRad": 0.011022207,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.015689459,
+              0.779378883
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.158005006,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.020853024,
+              0.752683629
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.592366472,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -3.941864903
+          }
+        },
+        {
+          "abscisseM": 5070,
+          "position": [
+            -527.836047383,
+            0.164410407,
+            347.676472411
+          ],
+          "azimutRouteDeg": 312.301034693,
+          "pente": -0.006816609,
+          "roulisRad": 0.003091207,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.198906596,
+              0.793897804
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 5.613657964,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              -0.212421724,
+              0.710719892
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 7.628787825,
+            "champVerticalDeg": 61.058823529,
+            "inclinaisonDeg": -2.33732565
+          }
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "id": "ovale-des-forges",
+      "theme": "ovale",
+      "direction": [
+        -0.71984631,
+        0.342020143,
+        -0.604022774
+      ],
+      "hauteurDeg": 20,
+      "azimutFerroDeg": 310,
+      "capDominantDeg": 275,
+      "ecartCapDominantDeg": 35,
+      "droitePrincipale": {
+        "debutM": -112,
+        "finM": 288,
+        "azimutFerroDeg": 90,
+        "ecartSoleilDeg": -140
+      },
+      "ombresMidi": [
+        {
+          "etendue": 68,
+          "profondeur": 433.656929045
+        },
+        {
+          "etendue": 96,
+          "profondeur": 587.515664535
+        }
+      ],
+      "cycle": {
+        "duree": 360,
+        "hauteurMin": 6.842773413,
+        "hauteurMax": 20,
+        "ombres": [
+          {
+            "etendue": 68,
+            "profondeurMin": 433.656929045,
+            "profondeurMax": 1193.333333333
+          },
+          {
+            "etendue": 96,
+            "profondeurMin": 587.515664535,
+            "profondeurMax": 1660
+          }
+        ]
+      },
+      "partPondereeDisqueEntierHorsTunnelPourcent": {
+        "solo-cockpit": 28.603039781,
+        "solo-poursuite": 6.486335166,
+        "solo-proche": 4.864789082,
+        "solo-arceau": 9.561925365,
+        "solo-nez": 30.119592215,
+        "solo-aileron-avant": 34.912136323,
+        "haut-cockpit": 30.097289703,
+        "haut-poursuite": 0,
+        "haut-proche": 0,
+        "haut-arceau": 3.914140245,
+        "haut-nez": 8.411430126,
+        "haut-aileron-avant": 9.008387604,
+        "cote-cockpit": 7.297133347,
+        "cote-poursuite": 8.073175074,
+        "cote-proche": 7.297133347,
+        "cote-arceau": 7.297133347,
+        "cote-nez": 28.356286193,
+        "cote-aileron-avant": 31.074317295
+      },
+      "temoins": [
+        {
+          "abscisseM": 620,
+          "position": [
+            350.781682179,
+            0,
+            -271.64758419
+          ],
+          "azimutRouteDeg": 313.448275862,
+          "pente": 0,
+          "roulisRad": -0.698131701,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              -0.054910629,
+              0.78041351
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 6.11831719,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.158159693,
+              0.591598916
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 11.555572631,
+            "champVerticalDeg": 64.011826567,
+            "inclinaisonDeg": -2.005352283
+          }
+        },
+        {
+          "abscisseM": 660,
+          "position": [
+            315.87057299,
+            0,
+            -290.156282878
+          ],
+          "azimutRouteDeg": 282.413793103,
+          "pente": 0,
+          "roulisRad": -0.563699236,
+          "couvertAvecMarge30M": false,
+          "poursuite": {
+            "ndc": [
+              0.478906839,
+              0.85942953
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 3.453062736,
+            "champVerticalDeg": 66.074074074,
+            "inclinaisonDeg": -6.875493542
+          },
+          "cockpit": {
+            "ndc": [
+              0.6207159,
+              0.254629999
+            ],
+            "devant": true,
+            "disqueEntier": true,
+            "margeBordDeg": 13.278389904,
+            "champVerticalDeg": 63.22123296,
+            "inclinaisonDeg": -2.005352283
+          }
+        }
+      ]
+    }
+  ]
+}
