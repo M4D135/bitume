@@ -6,7 +6,10 @@ permissions:
   contents: read
 jobs:
   froid:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        hote: [ubuntu-24.04-arm, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.hote }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,18 +19,15 @@ jobs:
           node-version: '24'
       - run: |
           mkdir -p mesures
-          node --version
-          for n in avant essai2 essai3; do
-            cp tools/probe/$n.js src/decor.js
-            for i in 1 2 3; do node tools/chrono-cold.cjs "$PWD" >> "mesures/$n.jsonl"; done
-          done
-          cp tools/probe/avant.js src/decor.js
-          for n in "--max-semi-space-size=32" "--max-semi-space-size=64" "--maglev" "--no-concurrent-recompilation" "--no-lazy" "--always-sparkplug"; do
-            for i in 1 2 3; do node "$n" tools/chrono-cold.cjs "$PWD" >> "mesures/flags${n}.jsonl"; done
-          done
-          cp mesures/avant.jsonl mesures/froid.jsonl
+          node -e 'console.log(process.version,require("os").cpus()[0].model)'
+          git fetch --depth=1 origin dd0b19af8c83c623cd6a04f5a6d5c54a132a478d
+          mkdir -p "$RUNNER_TEMP/avant"
+          git archive FETCH_HEAD -- src | tar xf - -C "$RUNNER_TEMP/avant"
+          for i in 1 2 3 4 5; do node tools/chrono-cold.cjs "$RUNNER_TEMP/avant" >> mesures/publie.jsonl; done
+          for i in 1 2 3 4 5; do node tools/chrono-cold.cjs "$PWD" >> mesures/froid.jsonl; done
+          node --cpu-prof --cpu-prof-interval=100 --cpu-prof-dir=mesures tools/chrono-cold.cjs "$PWD" > mesures/profil.jsonl
           cat mesures/froid.jsonl
       - uses: actions/upload-artifact@v4
         with:
-          name: profils-decor
+          name: profils-decor-${{ matrix.hote }}
           path: mesures
