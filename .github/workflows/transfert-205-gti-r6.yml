@@ -1,0 +1,47 @@
+name: Recomposer le transfert FERRO 205 GTI r6
+on:
+  push:
+    branches: ['checkpoint/205-gti-r6-transfert-20261129-0115']
+    paths:
+      - 'docs/reprise/transfer-205-r6/**'
+      - '.github/workflows/transfert-205-gti-r6.yml'
+permissions:
+  contents: write
+jobs:
+  recomposer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recomposer et vérifier les octets validés
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import subprocess
+          from pathlib import Path
+          folder = Path('docs/reprise/transfer-205-r6')
+          parts = [
+              ('peugeot-205-gti.ferro.json.gz.part01', 'c7fd993540c84d7eff1011476f8afb1b3a8fff6d88c3f798b10f30c2bf20add6'),
+              ('peugeot-205-gti.ferro.json.gz.part02', 'fe97eaeec64252b2cf1367b287749972f194307283e09408b5d517e4136810ba'),
+          ]
+          chunks = []
+          for name, expected in parts:
+              data = (folder / name).read_bytes()
+              assert hashlib.sha256(data).hexdigest() == expected, name
+              chunks.append(data)
+          data = b''.join(chunks)
+          assert len(data) == 13095469
+          assert hashlib.sha256(data).hexdigest() == '33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0'
+          target = Path('modeles/peugeot-205-gti/peugeot-205-gti.ferro.json.gz')
+          target.write_bytes(data)
+          git_sha = subprocess.check_output(['git', 'hash-object', str(target)], text=True).strip()
+          assert git_sha == '36af30ac4a0d474fd613166d02236fb9c97a6e18', git_sha
+          print('FERRO vérifié :', len(data), 'octets ; blob', git_sha)
+          PY
+      - name: Conserver le blob vérifié sur la branche de transfert
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- modeles/peugeot-205-gti/peugeot-205-gti.ferro.json.gz
+          git commit -m '205 GTI r6 : conserver le FERRO reconstitué et vérifié'
+          git push origin HEAD:refs/heads/checkpoint/205-gti-r6-transfert-20261129-0115
