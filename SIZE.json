@@ -1,13 +1,13 @@
 {
-  "version": "0.2.370",
-  "raw": 20568961,
-  "gzip": 6090396,
-  "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+  "version": "0.2.371",
+  "raw": 20577459,
+  "gzip": 6091938,
+  "sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
     "ferro/effects.js": 20784,
-    "ferro/webgpu-shaders.js": 1334420,
+    "ferro/webgpu-shaders.js": 1342918,
     "ferro/webgpu-renderer.js": 101167,
     "solides-physx.js": 17421,
     "ferro/engine.js": 2173,

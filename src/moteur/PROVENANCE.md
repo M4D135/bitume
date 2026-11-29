@@ -1,5 +1,7 @@
 # Provenance du moteur de rendu
 
+BITUME 0.2.371 reçoit le filtre périphérique des ombres photo de FERRO 0.3.41 via l’installateur du moteur. Le verrou porte les empreintes des 35 modules installés.
+
 `renderer.js` vient du moteur de METAL 0.6, commit `950f743` du 12 novembre 2026. Ce commit est dans le dépôt du jeu,
 `github.com/M4D135/METAL` (privé), qui s'appelait `M4D135/FERRO` jusqu'au 12 novembre 2026. Depuis, `M4D135/FERRO`
 (privé) est le dépôt de référence du moteur, où cette version porte l'étiquette `metal-0.6`. Le commentaire d'en-tête
