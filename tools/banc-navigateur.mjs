@@ -106,9 +106,13 @@ try {
     rapport.build = { sha256: createHash('sha256').update(html).digest('hex'), octets: html.length };
   }
   const { port } = await lirePort();
-  const liste = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const cible = liste.find(t => t.type === 'page');
-  if (!cible) throw new Error('aucune cible de page : ' + stderr.slice(-400));
+  // En fenêtre, le port DevTools peut précéder la création du premier onglet.
+  let cible;
+  await attendreJusqua(async () => {
+    const liste = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(Math.min(attendre, 5000)) })).json();
+    cible = liste.find(t => t.type === 'page');
+    return !!cible;
+  }, Math.min(attendre, 10000), 'première cible de page : ' + stderr.slice(-400));
   ws = new WebSocket(cible.webSocketDebuggerUrl);
   await new Promise((resoudre, rejeter) => { ws.onopen = resoudre; ws.onerror = () => rejeter(new Error('connexion DevTools refusée')); });
   ws.onmessage = e => {
