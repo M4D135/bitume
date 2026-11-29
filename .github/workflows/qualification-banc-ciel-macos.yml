@@ -1,0 +1,214 @@
+name: Qualification C1 — banc macOS après contrôle pilote
+
+'on':
+  push:
+    branches:
+      - qualification-c1-banc-demarrage-20261129
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-banc-ciel-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+
+jobs:
+  banc:
+    name: Mac · pilote circuit 0 puis huit autres circuits
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Identifier le Mac distant et recevoir la mire native
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          mkdir -p qualification-ciel-banc/mesures
+          test -x "$CHROME"
+          "$CHROME" --version > qualification-ciel-banc/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-banc/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-banc/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-banc/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs \
+            --chrome "$CHROME" --configuration native \
+            --sortie qualification-ciel-banc/mire-native
+      - name: Construire et identifier les deux versions exactes
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {
+              'run': os.environ['GITHUB_RUN_ID'],
+              'avant': {'commit': os.environ['BASE_C1'], 'arbreSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'htmlSha256': os.environ['SHA256_AVANT_C1']},
+              'apres': {'commit': os.environ['GITHUB_SHA'], 'arbreSrc': git('rev-parse', 'HEAD:src'), 'htmlSha256': os.environ['SHA256_APRES_C1']},
+              'resolutionDemandee': [1280, 720], 'vue': 'poursuite', 'qualite': 'high',
+              'graine': 31, 'dureeSecondes': 20, 'chauffeSecondes': 1,
+              'ordre': 'pilote circuit 0 avant/après ; circuits 1 à 8 uniquement si les deux mesures pilotes sont recevables ; même VM, séquentiel',
+              'horloge': 'rAF natif et horloge réelle ; aucune injection de capture',
+              'machine': 'Mac distant GitHub Actions macos-15 standard ; différent du Mac de David',
+              'limite': 'La recevabilité du banc ne signifie pas que les seuils 60 images/s sont tenus. Elle ne qualifie pas le Mac de David.'}
+          pathlib.Path('qualification-ciel-banc/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Préparer le banc séquentiel et son contrôle de recevabilité
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/mesurer-banc-ciel.sh" <<'SH'
+          set -uo pipefail
+          statut_banc_c1=0
+          for circuit_c1 in "$@"; do
+            for variante_c1 in avant apres; do
+              if [ "$variante_c1" = avant ]; then
+                page_c1="$RUNNER_TEMP/bitume-avant.html"
+              else
+                page_c1="$GITHUB_WORKSPACE/dist/bitume.html"
+              fi
+              sortie_c1="qualification-ciel-banc/mesures/${variante_c1}-circuit-${circuit_c1}"
+              if node tools/banc-navigateur.mjs \
+                  --url "file://$page_c1" --mode banc --fenetre oui --angle native --chrome "$CHROME" \
+                  --duree 20 --chauffe 1 --qualite high --vue poursuite --circuit "$circuit_c1" --graine 31 \
+                  --taille 1280,720 --attendre 180000 --sortie "${sortie_c1}.json" \
+                  > "${sortie_c1}.stdout.txt" 2>&1; then
+                printf 'Banc %s circuit %s terminé\n' "$variante_c1" "$circuit_c1"
+              else
+                printf 'Banc %s circuit %s en échec ; rapport conservé\n' "$variante_c1" "$circuit_c1"
+                statut_banc_c1=1
+              fi
+            done
+          done
+          exit "$statut_banc_c1"
+          SH
+          cat > "$RUNNER_TEMP/controler-banc-ciel.py" <<'PY'
+          import json, math, os, pathlib, re, sys
+          racine = pathlib.Path('qualification-ciel-banc')
+          sortie = racine / sys.argv[1]
+          circuits = [int(n) for n in sys.argv[2:]]
+          problemes, mesures, paires = [], [], []
+          def lire(path):
+              try:
+                  return json.loads(path.read_text())
+              except (OSError, ValueError) as erreur:
+                  problemes.append(path.name + ' absent ou illisible : ' + type(erreur).__name__)
+                  return {}
+          def nombre(x):
+              return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+          mire = lire(racine / 'mire-native/rapport.json')
+          observation = mire.get('observation') or {}
+          mire_ok = (mire.get('valide') is True and mire.get('autoriseEssaiBitume') is True
+              and observation.get('visibilite') == 'visible'
+              and (observation.get('adaptateur') or {}).get('logiciel') is False
+              and not mire.get('erreurs') and not observation.get('erreurs')
+              and not observation.get('perdu') and not mire.get('echec'))
+          for vue in ['page', 'canvas']:
+              pixels = ((mire.get('captures') or {}).get(vue) or {}).get('pixels') or {}
+              mire_ok = mire_ok and pixels.get('valide') is True and all(
+                  nombre(pixels.get(k)) and .995 <= pixels[k] <= 1
+                  for k in ['fractionConforme', 'fractionOpaque'])
+          if not mire_ok:
+              problemes.append('mire native non recevable')
+          for circuit in circuits:
+              rapports = {}
+              for variante in ['avant', 'apres']:
+                  nom = f'{variante}-circuit-{circuit}.json'
+                  d = rapports[variante] = lire(racine / 'mesures' / nom)
+                  b = d.get('banc') or {}; rendu = b.get('renduPrincipal') or {}
+                  env = d.get('environnement') or {}; ref = b.get('reference') or {}
+                  param = d.get('parametres') or {}; vis = d.get('visibilite') or {}
+                  controles = {
+                      'mire': mire_ok,
+                      'html': (d.get('build') or {}).get('sha256') == os.environ[f'SHA256_{variante.upper()}_C1'],
+                      'sansErreur': not d.get('erreurs') and not d.get('fatal'),
+                      'webgpuMateriel': env.get('backend') == 'webgpu' and env.get('webgpu') is True and env.get('logiciel') is False
+                          and not re.search('swiftshader|llvmpipe|software', str(env.get('gpu', '')), re.I),
+                      'mode': param.get('mode') == 'banc' and param.get('fenetre') is True and param.get('angle') == 'native',
+                      'visible': vis.get('debut') == 'visible' and vis.get('fin') == 'visible' and vis.get('masquages') == 0,
+                      'reference': ref.get('circuit') == circuit and ref.get('graine') == 31 and ref.get('vue') == 'poursuite'
+                          and ref.get('qualite') == 'high' and b.get('qualite') == 'high',
+                      'taille': param.get('taille') == [1280, 720] and b.get('fenetre') == '1280×720'
+                          and bool(re.fullmatch(r'[1-9]\d*×[1-9]\d*', str(b.get('image', '')))),
+                      'duree': param.get('duree') == 20 and param.get('chauffe') == 1 and nombre(b.get('duree')) and b['duree'] >= 20,
+                      'course': b.get('interrompu') is False,
+                      'callbacks': all(nombre(b.get(k)) and b[k] > 0 for k in ['images', 'p50', 'p95', 'pire']),
+                      'dessins': all(nombre(rendu.get(k)) and rendu[k] > 0 for k in ['images', 'ips', 'p95', 'pire']),
+                  }
+                  erreurs = [k for k, v in controles.items() if not v]
+                  problemes.extend(nom + ' : ' + k for k in erreurs)
+                  mesures.append({'fichier': nom, 'recevable': not erreurs, 'controles': controles,
+                      'raf': {k: b.get(k) for k in ['duree', 'images', 'p50', 'p95', 'pire']}, 'renduPrincipal': rendu})
+              a, b = rapports['avant'], rapports['apres']
+              ba, bb = a.get('banc') or {}, b.get('banc') or {}
+              ea, eb = a.get('environnement') or {}, b.get('environnement') or {}
+              comparable = bool(ba.get('reference')) and ba.get('reference') == bb.get('reference')
+              comparable = comparable and bool(a.get('parametres')) and a.get('parametres') == b.get('parametres')
+              comparable = comparable and all(ea.get(k) is not None and ea.get(k) == eb.get(k) for k in ['gpu', 'navigateur', 'gpuModeste'])
+              comparable = comparable and all(ba.get(k) is not None and ba.get(k) == bb.get(k) for k in ['fenetre', 'image'])
+              comparable = comparable and all(m['recevable'] for m in mesures[-2:])
+              paires.append({'circuit': circuit, 'comparable': comparable})
+              if not comparable:
+                  problemes.append(f'circuit {circuit} : paire non comparable')
+          resultat = {'format': 'bitume-banc-ciel-controle-v1', 'run': os.environ['GITHUB_RUN_ID'],
+              'circuits': circuits, 'recevable': not problemes, 'mesures': mesures, 'paires': paires, 'problemes': problemes,
+              'limite': 'Contrôle de recevabilité ; les quantiles et dessins doivent être analysés séparément pour juger la cadence.'}
+          sortie.write_text(json.dumps(resultat, ensure_ascii=False, indent=2) + '\n')
+          print(json.dumps({'circuits': circuits, 'recevable': not problemes, 'problemes': problemes}, ensure_ascii=False))
+          sys.exit(1 if problemes else 0)
+          PY
+      - name: Mesurer la paire pilote sur le circuit 0
+        id: pilote
+        shell: bash
+        timeout-minutes: 4
+        run: bash "$RUNNER_TEMP/mesurer-banc-ciel.sh" 0
+      - name: Exiger deux mesures pilotes réelles et comparables
+        id: validation_pilote
+        if: always() && steps.pilote.outcome != 'skipped'
+        shell: bash
+        run: python3 "$RUNNER_TEMP/controler-banc-ciel.py" VALIDATION-PILOTE.json 0
+      - name: Conserver le pilote avant toute extension
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-mac-banc-pilote-${{ github.sha }}
+          path: qualification-ciel-banc/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Mesurer les huit autres circuits après réception du pilote
+        id: suite
+        if: success() && steps.pilote.outcome == 'success' && steps.validation_pilote.outcome == 'success'
+        shell: bash
+        timeout-minutes: 18
+        run: bash "$RUNNER_TEMP/mesurer-banc-ciel.sh" 1 2 3 4 5 6 7 8
+      - name: Vérifier les dix-huit mesures et les neuf paires
+        if: always() && steps.suite.outcome != 'skipped'
+        shell: bash
+        run: python3 "$RUNNER_TEMP/controler-banc-ciel.py" VALIDATION-CAMPAGNE.json 0 1 2 3 4 5 6 7 8
+      - name: Conserver la campagne sans mélanger les captures commandées
+        if: always() && steps.suite.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-mac-banc-campagne-${{ github.sha }}
+          path: qualification-ciel-banc/
+          if-no-files-found: error
+          retention-days: 14
