@@ -1,0 +1,178 @@
+name: Qualification C1 — témoins stricts et ombres en mouvement
+
+'on':
+  push:
+    branches:
+      - qualification-c1-finale-20261129
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-c1-finale-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+
+jobs:
+  fixes:
+    name: Témoins stricts · circuit ${{ matrix.circuit }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        circuit: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Recevoir une mire native indépendante
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          mkdir -p qualification-ciel-finale
+          "$CHROME" --version > qualification-ciel-finale/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-finale/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-finale/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-finale/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs --chrome "$CHROME" \
+            --configuration native --sortie qualification-ciel-finale/mire-native
+      - name: Construire et identifier les deux HTML déjà reçus
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {'run': os.environ['GITHUB_RUN_ID'], 'job': os.environ['GITHUB_JOB'],
+              'avantCommit': os.environ['BASE_C1'], 'apresCommit': os.environ['GITHUB_SHA'],
+              'avantSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'apresSrc': git('rev-parse', 'HEAD:src'),
+              'htmlAvant': os.environ['SHA256_AVANT_C1'], 'htmlApres': os.environ['SHA256_APRES_C1'],
+              'portee': 'Quatre paires fixes par circuit ; observation visuelle, aucune mesure FPS.'}
+          pathlib.Path('qualification-ciel-finale/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Capturer et recevoir quatre paires avec profils complets
+        shell: bash
+        run: |
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '${{ matrix.circuit }}' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe
+      - name: Conserver ce circuit sans attendre les autres
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-${{ matrix.circuit }}-${{ github.sha }}
+          path: qualification-ciel-finale/
+          if-no-files-found: error
+          retention-days: 14
+
+  mouvement:
+    name: Ombres · Ovale et coucher · films natifs
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Vérifier les outils et la présentation du vrai canvas
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          mkdir -p qualification-ciel-mouvement
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            brew install ffmpeg
+          fi
+          "$CHROME" --version > qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          ffmpeg -version >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          ffprobe -version >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs --chrome "$CHROME" \
+            --configuration native --sortie qualification-ciel-mouvement/mire-native
+      - name: Construire les mêmes deux versions sans banc supplémentaire
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {'run': os.environ['GITHUB_RUN_ID'], 'job': os.environ['GITHUB_JOB'],
+              'avantCommit': os.environ['BASE_C1'], 'apresCommit': os.environ['GITHUB_SHA'],
+              'avantSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'apresSrc': git('rev-parse', 'HEAD:src'),
+              'htmlAvant': os.environ['SHA256_AVANT_C1'], 'htmlApres': os.environ['SHA256_APRES_C1'],
+              'dureeNative': 12, 'stabilisationNative': 1, 'sceneOvale': 'arceau, jour, départ 620 m',
+              'sceneCycle': 'arceau, départ 620 m, heure initiale 127 s puis progression native franchissant 134 s',
+              'portee': 'Deux scènes avant/après. Capture et encodage perturbent le rendu ; aucune mesure FPS du jeu.'}
+          pathlib.Path('qualification-ciel-mouvement/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Filmer l’Ovale de jour et recevoir les deux WebM
+        id: ovale
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          node tools/qualification/ciel-mouvement-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --scene ovale --chrome "$CHROME" --sortie qualification-ciel-mouvement/ovale
+      - name: Conserver le film Ovale avant le cycle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-mouvement-ovale-${{ github.sha }}
+          path: qualification-ciel-mouvement/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Filmer le coucher seulement après réception de l’Ovale
+        id: cycle
+        if: success() && steps.ovale.outcome == 'success'
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          node tools/qualification/ciel-mouvement-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --scene cycle --chrome "$CHROME" --sortie qualification-ciel-mouvement/cycle
+      - name: Conserver les deux scènes et leurs originaux
+        if: always() && steps.cycle.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-mouvement-complet-${{ github.sha }}
+          path: qualification-ciel-mouvement/
+          if-no-files-found: error
+          retention-days: 14
