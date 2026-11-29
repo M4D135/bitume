@@ -1,0 +1,75 @@
+{
+  "format": "bitume-c1-premier-film-rejete-v1",
+  "date": "2026-11-29",
+  "source": {
+    "run": 46263435950,
+    "job": 141348003864,
+    "commit": "13e862e574eaac2b8b3d1057177b060941e17ad8",
+    "artifact": 15310753901,
+    "artifactBytes": 18728247,
+    "artifactSha256": "196d7811c01f3c30053351de5312a4e27ec10c96b385a4459d3119cc4fb53772",
+    "url": "https://github.com/M4D135/bitume/actions/runs/46263435950/artifacts/15310753901"
+  },
+  "statut": "rejet_conserve",
+  "scene": "ovale",
+  "cycleExecute": false,
+  "ffmpeg": {
+    "version": "9.0.2",
+    "erreur": "Unrecognized option 'vsync'",
+    "correction": "-fps_mode passthrough",
+    "gardeAffaibli": false
+  },
+  "redecodageLocalAvantPerteEnvironnement": {
+    "avant": {
+      "dureeNativeSecondes": 12.0737,
+      "etenduePTSSecondes": 9.864,
+      "imagesDecodees": 153,
+      "regionsNoires": 0,
+      "regionsDistinctes": 153,
+      "intervalleMaxMs": 1938,
+      "verdict": "rejet_couverture_trop_courte_et_trou_superieur_1s"
+    },
+    "apres": {
+      "dureeNativeSecondes": 12.0633,
+      "etenduePTSSecondes": 11.859,
+      "imagesDecodees": 208,
+      "regionsNoires": 0,
+      "regionsDistinctes": 208,
+      "intervalleMaxMs": 1783,
+      "verdict": "rejet_trou_superieur_1s"
+    }
+  },
+  "observations": {
+    "natives": 70,
+    "profilsCompletsEgaux": true,
+    "visibilite": "visible",
+    "deviceLost": false,
+    "erreursRendu": 0,
+    "avantGapsSecondes": [
+      [
+        0.0003,
+        2.0585
+      ],
+      [
+        2.8474,
+        4.7967
+      ],
+      [
+        4.7967,
+        6.3783
+      ]
+    ],
+    "apresGapsSecondes": [
+      [
+        0.8582,
+        2.5937
+      ]
+    ]
+  },
+  "limites": [
+    "Synthèse reconstruite depuis la réception déjà effectuée ; pas une copie du JSON local détaillé devenu inaccessible.",
+    "Le premier paquet a un PTS normalisé de zéro ; son instant absolu d’arrivée n’était pas journalisé.",
+    "Les trous de présentation et d’encodage ne permettent pas d’attribuer une cause unique au GPU ou à l’encodeur.",
+    "Les films sont conservés dans l’artefact Actions avec sa durée de rétention, pas dans le dépôt Git."
+  ]
+}

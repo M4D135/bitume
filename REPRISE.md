@@ -6,42 +6,39 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
-**29 novembre — C1, candidate 0.2.370 : images et banc distant reçus, critères de cadence non tenus.**
-- **Sources** : branche `candidat-c1-0.2.370`, runtime inchangé depuis `d23c198`. `main` reste en **0.2.369** ;
-  aucun déploiement. Version en ligne seulement signalée : 0.2.353.
-- **Fait** : midi à 18–20° et directions adaptées aux neuf parcours ; Larche distinct des Cimes,
-  soleil fixe en Route sans fin, profondeur des ombres corrigée au lever/coucher.
-  FERRO 0.3.40, physique p56/205-g1, caméras et modèle 205 conservés.
-- **Contrôles** : huit contrôles géométriques verts ; construction identique, 35 modules FERRO vérifiés.
-  SHA256 du HTML : `c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6`.
-- **Suite Linux avant/après** : .369 = 223/272 fichiers réussis ; .370 = 223/273.
-  Les 48 échecs fonctionnels sont identiques ; les seuils de durée varient avant/après.
-  Les 545 journaux référencés sont intègres et aucun des 272 anciens tests n’a changé.
-- **Images Mac reçues** : 54 paires principales + 171 complémentaires + 12 Route = **237 paires, 474 pages lues**.
-  S’y ajoutent le pilote Karst et quatre paires 205. Les principales montrent 32 soleils entiers/4 partiels
-  et 17 lunes entières/1 partielle. Nuages et phases du cycle reçus ; pas de rupture statique nouvelle confirmée.
-- **Réserves** : soleil partiellement sous le HUD à Sierra ; astres partiellement derrière le relief des Cimes ;
-  crénelage des ombres plus visible sur l’Ovale ; pavillon 205 occultant au témoin cockpit ; soleil hors cadre J1
-  en partage haut/bas, appariement numérique historique J2 non certifié. Les captures ne mesurent pas la fluidité.
-- **Route** : au premier relais à 1,42 km, direction stable et pixels des astres identiques à 0 s et 6 s.
-  Ce contrôle ponctuel ne reçoit pas le streaming continu pendant une longue conduite.
-- **Campagne d’images** : [46256492391](https://github.com/M4D135/bitume/actions/runs/46256492391),
-  commit `b19d95c4`. Les trois jobs d’images réussissent ; le job banc échoue avant navigation, donc le run global est rouge.
-- **Banc comparable reçu** : [46258815796](https://github.com/M4D135/bitume/actions/runs/46258815796),
-  `a4e8c2e`, 18 mesures valides et neuf paires à profil complet identique ; 1280 × 720, 20 s réelles.
-  **0/9 circuits aux seuils p95 ≤ 16,7 ms et pire ≤ 29 ms avant comme après.** Dessins/s :
-  44,56–59,30 avant, 35,47–57,15 après. Cinq circuits plus rapides, quatre plus lents sur cette passe ;
-  pas d’attribution causale à C1. ZIP brut de 149 900 octets et tableaux rAF/dessins conservés.
-- **Limite des anciennes images** : palier, pose/caméra/heure/dimensions concordants, mais profil GPU interne
-  complet non consigné ; son égalité n’est pas certifiable. Les PNG restent des observations visuelles reçues.
-- **Outils** : 19 tests ciblés verts (12 capture + 7 observateur). Les nouvelles captures exigent le profil
-  résolu complet et passent la détection par le vrai bouton avant l’exposition du jeu.
-- **Reprise concrète** : qualifier cadence et ombres en mouvement sur le Mac de David à 1390 × 1295,
-  et traiter les réserves visuelles avant intégration. Ce Mac GitHub distant reste distinct. Les sources
-  non qualifiées restent sur branche selon `AGENTS.md`. **C1 ouvert ; N1 non commencé.**
-- **Preuves** : [réception Mac](docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-MAC-DISTANT-0.2.370.md),
-  [rapport C1](docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md),
-  [suite Linux](docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json).
+**29 novembre — C1, candidate 0.2.370 : reprise poussée, 36 nouvelles paires strictes reçues.**
+- **Publication** : sources, HTML, outils et preuves sur `candidat-c1-0.2.370`. Le runtime est inchangé
+  depuis `d23c198` ; `main` reste en **0.2.369** et reçoit le suivi documentaire. **Aucun déploiement.**
+  Version en ligne seulement signalée : 0.2.353.
+- **C1 écrit** : midi à 18–20°, directions adaptées aux neuf parcours, Larche distinct des Cimes,
+  soleil fixe en Route sans fin et profondeur des ombres corrigée au lever/coucher.
+  FERRO canonique, physique p56/205-g1, caméras et modèle 205 préservés.
+- **Nouveaux témoins reçus** : **36 paires, 72 pages natives lues et 72 toiles contrôlées**,
+  profils GPU complets identiques avant/après. Les **18 soleils et 18 lunes sont entiers** après,
+  en poursuite et cockpit, aux neuf positions choisies ; nuages présents.
+  Cimes : nouveau témoin dégagé à **2 930 m** ; anciennes poses 3 720/690 m toujours occultées.
+- **Réception reproductible** : captures `4552c6f`, [run 46267353178](https://github.com/M4D135/bitume/actions/runs/46267353178).
+  Le garde initial à un micromètre refusait huit circuits après reprojection float32.
+  Correction documentée à 1 mm pour demande → pose, **égalité avant/après inchangée** ; aucun PNG refait.
+  [Re-réception 46268363518](https://github.com/M4D135/bitume/actions/runs/46268363518), `040d16d`,
+  **36/36 paires recevables et 10/10 tests**. Écart maximal observé : 0,190581 mm.
+- **Ombres** : les marches de l’Ovale restent plus visibles après dans les nouveaux témoins à profil égal.
+  Deux films natifs de 12 s sont conservés ; fichier après recevable, avant rejeté pour un trou de **1 547 ms**.
+  Paire rejetée, coucher sauté ; huit images extraites lues, **scintillement non qualifié**.
+- **Cadence** : dernier banc inchangé, 18 mesures / neuf paires comparables, **0/9 circuits aux seuils
+  avant comme après**. Le diagnostic confirme des coûts persistants en fin de séance, sans isoler
+  une correction runtime propre à C1. Aucun nouveau banc, aucune chauffe ni seuil modifiés.
+- **Contrôles conservés** : huit contrôles géométriques et 35 modules FERRO vérifiés ; HTML identique,
+  SHA256 `c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6`.
+  Suite Linux : .369 = 223/272, .370 = 223/273 ; 48 échecs fonctionnels communs et seuils de durée variables.
+- **Historique préservé** : 237 paires, plus pilote et quatre paires 205. Profils GPU des anciennes images
+  non certifiables rétroactivement ; réserves HUD Sierra, cockpit 205, partage et Route toujours tracées.
+- **Prochaine action** : qualifier cadence et stabilité temporelle sur le Mac de David à 1390 × 1295,
+  puis traiter les contours d’ombre. Le Mac GitHub reste distinct. Sources non qualifiées sur branche
+  selon `AGENTS.md`. **C1 ouvert ; N1 non commencé.**
+- **Point d’entrée** : [réception finale de cette reprise](docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md),
+  [diagnostic cadence](docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-CADENCE-C1-0.2.370.md),
+  [rapport C1](docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md).
 
 **29 novembre, 10 h 45 — état historique de reprise : lot C1 en cours, aucun code encore écrit.**
 - La session Claude s'est arrêtée le 29/11 à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), au

@@ -1,0 +1,11 @@
+{
+  "run": "46267353178",
+  "job": "fixes",
+  "avantCommit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+  "apresCommit": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+  "avantSrc": "79c7623fa50b12adc5f55c32f9f003d5736c747f",
+  "apresSrc": "d506ad5c9fa3fc7f813fbef2e680c9923398835b",
+  "htmlAvant": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+  "htmlApres": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+  "portee": "Quatre paires fixes par circuit ; observation visuelle, aucune mesure FPS."
+}

@@ -2,12 +2,15 @@
 
 Date : 29 novembre 2026. Référence : `d45f7e3782911bcfcfeaedcecdc9de305f842b03`, jeu 0.2.369.
 
-**Statut : candidate sauvegardée sur `candidat-c1-0.2.370`, images reçues sur Mac distant, qualification encore ouverte.**
-Les calculs géométriques ci-dessous sont complétés par 237 paires avant/après des neuf parcours
-et de Route, plus le pilote et quatre paires 205. La réception conserve les occultations
-Sierra/Cimes/205, le hors-champ J1 partagé et le crénelage accentué de l’Ovale. Ces images
-fixes ne prouvent pas les 60 images/s ni la stabilité temporelle des ombres. Le lot C1 n’est
-pas déclaré terminé et n’est pas intégré au runtime de `main`.
+**Statut : candidate poussée sur `candidat-c1-0.2.370`, qualification encore ouverte.**
+La reprise ajoute **36 paires à profils complets égaux**, 72 pages natives lues et 72 toiles contrôlées :
+18 soleils et 18 lunes entiers après dans les deux vues des neuf témoins. Cimes reçu à 2930 m.
+Le crénelage Ovale reste plus visible ; son film après est recevable mais la paire est rejetée
+(trou avant de 1547 ms), coucher sauté. Cadence du Mac distant négative avant/après, Mac de David
+et stabilité temporelle non qualifiés. `main` reste en 0.2.369 ; aucun déploiement.
+
+[Réception finale de la reprise, preuves exactes et limites](RECEPTION-FINALE-C1-0.2.370.md).
+Les 237 paires historiques, pilote et quatre paires 205 ci-dessous restent conservés avec leurs réserves.
 
 ## État des contrôles
 
@@ -16,9 +19,9 @@ pas déclaré terminé et n’est pas intégré au runtime de `main`.
 | Nouveaux contrôles C1 dans Node | **8 réussites** |
 | Suite complète de référence, Linux / Node 24 | **272 fichiers : 223 réussites, 49 échecs**, dont un échec de seuil de temps |
 | Suite complète candidate 0.2.370, Linux / Node 24 | **273 fichiers : 223 réussites, 50 échecs**, dont deux seuils de temps |
-| Captures comparables avant/après sur les neuf parcours | Linux rejetées ; 54 paires principales + 171 complémentaires reçues, 12 Route en complément |
-| Disque, halo, teinte, lune et nuages effectivement visibles | Reçus aux poses Mac examinées ; 5 occultations partielles dans les principales, plus limites 205 et partage |
-| Crénelage et continuité des ombres en image | Pas de rupture nouvelle confirmée ; crénelage plus exposé sur l’Ovale, stabilité temporelle non reçue |
+| Captures comparables avant/après sur les neuf parcours | 36 nouvelles paires strictes à profils complets égaux ; archives 54 principales +171 complémentaires +12 Route conservées |
+| Disque, halo, teinte, lune et nuages effectivement visibles | 18 soleils et 18 lunes entiers aux nouveaux témoins ; anciennes occultations, 205 et partage non requalifiés |
+| Crénelage et continuité des ombres en image | Marches Ovale accentuées à profil égal ; paire vidéo rejetée, stabilité temporelle non reçue |
 | Banc réel sur Mac distant | **18 mesures valides, 9 paires comparables ; 0/9 circuits aux seuils avant comme après** |
 | 60 images/s sur le Mac de David, Chrome / WebGPU / Metal-3 | **Non mesurées dans cette session** |
 
@@ -40,6 +43,8 @@ les angles, vecteurs, 25 poses témoins, projections, bornes du cycle, direction
 SHA-256 des quatre sources runtime modifiées. Il ne contient aucun chemin absolu.
 
 ## Réception Mac — état courant
+
+La [dernière réception](RECEPTION-FINALE-C1-0.2.370.md) complète les archives ci-dessous avec 36 paires strictes, le diagnostic de pose float32, dix tests d’outils et deux films natifs dont la paire reste rejetée.
 
 Les résultats plus récents sont centralisés dans la [réception Mac distante](RECEPTION-MAC-DISTANT-0.2.370.md).
 Elle contient les PNG témoins, les réceptions détaillées et empreintes, la preuve du relais de Route,

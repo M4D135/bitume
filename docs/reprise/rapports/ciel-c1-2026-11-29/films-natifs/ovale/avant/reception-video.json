@@ -1,0 +1,128 @@
+{
+  "format": "bitume-ciel-video-reception-v1",
+  "fichier": "canvas.webm",
+  "dureeDemandee": 12.0,
+  "tailleDemandee": [
+    1280,
+    720
+  ],
+  "erreurs": [
+    "Lacune de plus d’une seconde dans le fichier : inspection continue insuffisante"
+  ],
+  "limite": "Les horodatages et intervalles décrivent le fichier enregistré. Capture et encodage perturbent le rendu ; aucune mesure FPS du jeu ni validation automatique du scintillement.",
+  "octets": 12820571,
+  "sha256": "a9926a819fa793a7db24f039956202d8bff2433d2ca28cd019b23b8cd9470a82",
+  "echantillonnageFichier": {
+    "codec": "vp8",
+    "images": 183,
+    "dureeSecondes": 11.707,
+    "premierPTS": 0.0,
+    "dernierPTS": 11.707,
+    "intervalleP50Ms": 43.00000000000015,
+    "intervalleP95Ms": 117.0,
+    "intervalleMaxMs": 1546.9999999999998,
+    "intervallesAuDelaDe100ms": [
+      {
+        "debutPTS": 0.0,
+        "finPTS": 0.66,
+        "dureeMs": 660.0
+      },
+      {
+        "debutPTS": 0.66,
+        "finPTS": 2.207,
+        "dureeMs": 1546.9999999999998
+      },
+      {
+        "debutPTS": 2.207,
+        "finPTS": 2.635,
+        "dureeMs": 427.99999999999994
+      },
+      {
+        "debutPTS": 2.679,
+        "finPTS": 2.785,
+        "dureeMs": 106.00000000000031
+      },
+      {
+        "debutPTS": 3.148,
+        "finPTS": 3.271,
+        "dureeMs": 122.99999999999977
+      },
+      {
+        "debutPTS": 3.503,
+        "finPTS": 3.613,
+        "dureeMs": 109.99999999999987
+      },
+      {
+        "debutPTS": 3.687,
+        "finPTS": 3.793,
+        "dureeMs": 106.00000000000031
+      },
+      {
+        "debutPTS": 4.384,
+        "finPTS": 4.526,
+        "dureeMs": 141.99999999999946
+      },
+      {
+        "debutPTS": 6.086,
+        "finPTS": 6.203,
+        "dureeMs": 117.0
+      },
+      {
+        "debutPTS": 8.016,
+        "finPTS": 8.183,
+        "dureeMs": 166.99999999999983
+      },
+      {
+        "debutPTS": 8.183,
+        "finPTS": 8.287,
+        "dureeMs": 104.00000000000098
+      },
+      {
+        "debutPTS": 8.318,
+        "finPTS": 8.49,
+        "dureeMs": 172.0000000000006
+      },
+      {
+        "debutPTS": 8.813,
+        "finPTS": 8.961,
+        "dureeMs": 147.9999999999997
+      },
+      {
+        "debutPTS": 8.961,
+        "finPTS": 9.062,
+        "dureeMs": 100.99999999999909
+      },
+      {
+        "debutPTS": 9.062,
+        "finPTS": 9.165,
+        "dureeMs": 102.99999999999976
+      },
+      {
+        "debutPTS": 9.697,
+        "finPTS": 9.956,
+        "dureeMs": 259.00000000000034
+      }
+    ],
+    "lecture": "Cadence d’échantillonnage du fichier uniquement ; les intervalles longs limitent les détails temporels inspectables."
+  },
+  "pixelsToutesImages": {
+    "imagesDecodees": 183,
+    "imagesNoires": 0,
+    "fractionNoireMax": 0.0,
+    "moyenneRGBMin": 77.88387044270833,
+    "regionsDistinctes": 183,
+    "region": [
+      0.35,
+      0.3,
+      0.3,
+      0.25
+    ]
+  },
+  "couvertureDocument": {
+    "minimumImagesDistinctes": 120,
+    "intervalleMaximumAutoriseMs": 1000,
+    "raison": "Moyenne documentaire minimale de dix images distinctes par seconde demandée, sans trou de plus d’une seconde. Ces critères bornent la pauvreté du film ; ils ne mesurent pas les FPS du jeu et ne prouvent pas l’absence de scintillement."
+  },
+  "recevable": false,
+  "inspectionOmbres": "À effectuer visuellement sur le film ; aucun verdict automatique de stabilité."
+}

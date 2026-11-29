@@ -1,0 +1,58 @@
+{
+  "format": "bitume-ciel-preuve-arrondi-pose-v1",
+  "sourceCommit": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+  "sources": {
+    "circuit": {
+      "path": "src/circuit.js",
+      "gitBlobSha": "e40d5d4eadd6031bf2327675594962ec58d44dd9"
+    },
+    "physique": {
+      "path": "src/physique.js",
+      "gitBlobSha": "0e421498c497184f91c77c55a17e8da7027d2bab"
+    },
+    "rapport": {
+      "ref": "646ab7f64c43579ea6da0cf16fb3c388b6afeba4",
+      "path": "rapport.json",
+      "gitBlobSha": "b9b972474bfd0bdad02880febe44f2f335a15df4"
+    }
+  },
+  "methode": {
+    "execution": "JavaScript pur V8 ; modules circuit.js et physique.js chargés dans un objet globalThis isolé, sans navigateur ni moteur PhysX.",
+    "construction": "c = BITUME.circuit.creer(271, {theme:'sierra', longueur:5000, nom:'Circuit du Second Écho', differerTrajectoire:true})",
+    "echantillon": "q = BITUME.circuit.echantillon(c,3190)",
+    "projectionDouble": "BITUME.physique.projeter(c,q.x,q.z,3190,{})",
+    "projectionFloat32": "BITUME.physique.projeter(c,Math.fround(q.x),Math.fround(q.z),3190,{})",
+    "observationRapport": "rapport.images[0].observation.joueur : avant, jour-poursuite-p1"
+  },
+  "circuit": 3,
+  "departDemande": 3190,
+  "coordonneesDouble": {
+    "x": -76.94532313318365,
+    "z": 841.4560621745397
+  },
+  "coordonneesFloat32": {
+    "x": -76.94532012939453,
+    "z": 841.4560546875
+  },
+  "projectionDouble": {
+    "s": 3190,
+    "d": 0
+  },
+  "projectionFloat32": {
+    "s": 3189.9999982366135,
+    "d": 0.00000787429579774644
+  },
+  "observationRapport": {
+    "s": 3189.9999982366135,
+    "d": 0.00000787429579774644,
+    "v": 30.00000137371829
+  },
+  "egaliteExacteS": true,
+  "egaliteExacteD": true,
+  "ecartFloat32Metres": -0.0000017633865354582667,
+  "interpretation": "La conversion float32 des coordonnées monde, suivie de la projection du source, suffit à reproduire exactement le micro-écart observé. Aucun déplacement simulé n’est nécessaire.",
+  "limites": [
+    "Calcul discriminant portant sur C3, sans relance de capture, de banc ou de moteur physique.",
+    "Justification de la tolérance au départ demandé ; aucune modification de la comparaison stricte avant/après."
+  ]
+}

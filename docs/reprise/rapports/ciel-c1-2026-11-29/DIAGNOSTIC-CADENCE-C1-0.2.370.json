@@ -1,0 +1,252 @@
+{
+  "format": "bitume-c1-diagnostic-cadence-v1",
+  "date": "2026-11-29",
+  "provenance": {
+    "run": 46258815796,
+    "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
+    "artifact": 15310240048,
+    "archive": "BANC-MACOS-0.2.369-0.2.370.zip",
+    "sha256Archive": "c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e",
+    "rapports": 18
+  },
+  "methode": "Relecture des dix-huit rapports natifs et du code, sans nouveau banc. Synthèse des calculs effectués avant la perte de l’exécuteur Linux ; ce fichier n’est pas présenté comme une copie de l’ancien fichier local de travail.",
+  "runtimeModifie": false,
+  "criteresModifies": false,
+  "chauffeBancModifiee": false,
+  "protocole": {
+    "dureeSecondes": 20,
+    "chauffeSecondes": 1,
+    "resolution": [
+      1280,
+      720
+    ],
+    "comparaisons": 9,
+    "passesParVariante": 1,
+    "ordre": "avant puis après",
+    "profil": "high effectif modeste, MSAA0, ombres actives, shadowMapScale1, sans PCSS ni reflets"
+  },
+  "fenetres": {
+    "preparationMs": [
+      2051.1,
+      6651.4
+    ],
+    "pireSeanceMs": [
+      2233.2,
+      6335.1
+    ],
+    "pireBancApresChauffeMs": [
+      83.3,
+      1420.8
+    ],
+    "distinction": "preparationMs, pire de la séance et pire de la fenêtre mesurée sont trois quantités différentes"
+  },
+  "observations": [
+    "Le pire intervalle de séance débute à 0,0083 s pour 16 rapports sur 18 ; les deux autres, Ovale, à 2,224 s et 2,626 s. Ce n’est pas une durée de préparation.",
+    "Les deux bornes des pires intervalles du banc sont dans la fenêtre chronométrée après la chauffe.",
+    "Les 5 à 11 créations de ressources recensées dans une séance n’ont ni dates ni durées ; leur compteur ne prouve pas une compilation pendant la mesure.",
+    "Le banc utilise reference/lancer directement ; le parcours normal preparerSeance appelle aussi precharger/chaufferRendu/chaufferCode. Cette différence est antérieure à C1.",
+    "Aucun shader, passage, texture, densité, nombre d’objets ou calcul trigonométrique par image n’a été ajouté par C1.",
+    "La demi-largeur XY des ombres reste 68 m ; leur profondeur passe d’environ 164–241 m à 434–479 m. La sélection d’objets peut donc différer.",
+    "Le remplacement du plancher de sinus 0,25 par 1e-6 ne change exactement rien dans ces neuf bancs de jour : les sinus à 18–20° sont supérieurs à 0,25.",
+    "Forêts et Sierra conservent des intervalles rAF et des coûts CPU élevés dans la fin de séance ; les lenteurs ne sont pas toutes un incident initial."
+  ],
+  "circuits": [
+    {
+      "circuit": 0,
+      "nom": "Forêts du Pacifique",
+      "dessinsParSeconde": {
+        "avant": 44.56,
+        "apres": 35.47
+      },
+      "rafP95BancMs": {
+        "avant": 35,
+        "apres": 83
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 33,
+        "apres": 54
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 24,
+        "apres": 43.2
+      }
+    },
+    {
+      "circuit": 1,
+      "nom": "Marseille",
+      "dessinsParSeconde": {
+        "avant": 59.3,
+        "apres": 54.8
+      },
+      "rafP95BancMs": {
+        "avant": 18.8,
+        "apres": 28.8
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 18.9,
+        "apres": 19.5
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 15.8,
+        "apres": 17.7
+      }
+    },
+    {
+      "circuit": 2,
+      "nom": "Karst et lagon",
+      "dessinsParSeconde": {
+        "avant": 50.3,
+        "apres": 50.75
+      },
+      "rafP95BancMs": {
+        "avant": 31.7,
+        "apres": 33.2
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 19.2,
+        "apres": 18.9
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 15.2,
+        "apres": 13.1
+      }
+    },
+    {
+      "circuit": 3,
+      "nom": "Sierra",
+      "dessinsParSeconde": {
+        "avant": 50.25,
+        "apres": 47.26
+      },
+      "rafP95BancMs": {
+        "avant": 32.5,
+        "apres": 37.9
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 18.8,
+        "apres": 35
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 11.4,
+        "apres": 27.7
+      }
+    },
+    {
+      "circuit": 4,
+      "nom": "Nord Atlantique",
+      "dessinsParSeconde": {
+        "avant": 47.75,
+        "apres": 53.11
+      },
+      "rafP95BancMs": {
+        "avant": 34.3,
+        "apres": 19.2
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 18.9,
+        "apres": 18.7
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 13.3,
+        "apres": 13.8
+      }
+    },
+    {
+      "circuit": 5,
+      "nom": "Route des Cimes",
+      "dessinsParSeconde": {
+        "avant": 51.15,
+        "apres": 54.12
+      },
+      "rafP95BancMs": {
+        "avant": 33.3,
+        "apres": 19.7
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 19,
+        "apres": 18.7
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 13.9,
+        "apres": 12.9
+      }
+    },
+    {
+      "circuit": 6,
+      "nom": "Larche",
+      "dessinsParSeconde": {
+        "avant": 57.4,
+        "apres": 57.15
+      },
+      "rafP95BancMs": {
+        "avant": 19,
+        "apres": 19
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 19,
+        "apres": 18.8
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 9.8,
+        "apres": 7.3
+      }
+    },
+    {
+      "circuit": 7,
+      "nom": "Baïkal",
+      "dessinsParSeconde": {
+        "avant": 46.41,
+        "apres": 54.25
+      },
+      "rafP95BancMs": {
+        "avant": 35.3,
+        "apres": 19.2
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 31.3,
+        "apres": 18.9
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 17,
+        "apres": 11.5
+      }
+    },
+    {
+      "circuit": 8,
+      "nom": "Ovale des Forges",
+      "dessinsParSeconde": {
+        "avant": 49.05,
+        "apres": 51.36
+      },
+      "rafP95BancMs": {
+        "avant": 32.8,
+        "apres": 19.5
+      },
+      "rafP95Derniers240Ms": {
+        "avant": 19,
+        "apres": 18.7
+      },
+      "cpuP95Derniers240Ms": {
+        "avant": 14.6,
+        "apres": 11.3
+      }
+    }
+  ],
+  "sierra": {
+    "cpuMoyenVariationPourcent": 56.6,
+    "drawCallsPrincipauxVariationPourcent": 3.6,
+    "trianglesVariationPourcent": 1.5,
+    "simulationMoyenneMs": {
+      "avant": 2.72,
+      "apres": 4.28
+    },
+    "interpretation": "L’écart ne se résume pas au nombre de dessins ou de triangles ; aucune cause propre au rendu C1 n’est isolée."
+  },
+  "conclusion": "Aucune correction runtime supplémentaire justifiée. Les critères restent non tenus sur le Mac distant, avant comme après. Qualification du Mac de David toujours absente.",
+  "limites": [
+    "Une seule passe, ordre avant/après fixe et contention de la VM inconnue.",
+    "Les dernières 240 observations ne couvrent pas la même durée ni exactement la même portion de route.",
+    "Mac GitHub distant distinct du Mac de David ; aucune mesure à 1390×1295.",
+    "La causalité ne peut pas être déduite de ces seuls écarts descriptifs."
+  ]
+}

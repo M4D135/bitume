@@ -33,7 +33,7 @@
     "physique_205": "205-g1",
     "moteur": "FERRO 0.3.40 canonique (35 modules vérifiés)",
     "circuits": 9,
-    "statut": "candidate_c1_images_et_banc_distants_recus_criteres_cadence_non_tenus",
+    "statut": "candidate_c1_poussee_36_paires_strictes_recues_qualification_materielle_ouverte",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
@@ -43,13 +43,14 @@
     "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
     "dernier_lot_clos": "G4 — conduite de la 205, 0.2.369, état repris de REPRISE.md",
     "lot_actif": "C1",
-    "prochaine_action": "Qualifier cadence et stabilité temporelle des ombres sur le Mac de David à 1390×1295 ; traiter les réserves de visibilité/qualité. Banc distant reçu : 18 mesures valides, neuf paires comparables, aucun circuit aux seuils avant/après. Les profils GPU complets des anciennes captures ne sont pas certifiables. C1 reste sur branche, N1 non commencé, aucun déploiement.",
+    "prochaine_action": "Qualifier cadence et stabilité temporelle des ombres sur le Mac de David à 1390×1295, puis traiter le crénelage Ovale. 36 nouvelles paires strictes reçues, paire vidéo rejetée (trou avant de 1547 ms), coucher sauté. C1 sur branche, N1 non commencé, aucun déploiement.",
     "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
     "branche_courante": "main",
     "runtime_main": "0.2.369",
     "publication_candidate": "https://github.com/M4D135/bitume/tree/candidat-c1-0.2.370",
-    "publication_images_commit": "7d5acf5b5d083489215e61dd69337ab88025b1e1"
+    "publication_images_commit": "7d5acf5b5d083489215e61dd69337ab88025b1e1",
+    "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad"
   },
   "publication": {
     "version_signalee": "0.2.353",
@@ -64,7 +65,7 @@
   },
   "qualification": {
     "version": "0.2.370",
-    "statut": "reception_distante_terminee_qualification_c1_ouverte",
+    "statut": "temoins_stricts_recus_qualification_materielle_et_temporelle_ouverte",
     "commit_sources": "d23c19847e67f13996d04670bd9d74bae618aed0",
     "build_octets": 20568961,
     "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
@@ -116,7 +117,10 @@
       "Partage haut/bas : soleil hors cadre J1 poursuite ; PNG J2 lus mais métrologie historique insuffisante pour son appariement numérique exact.",
       "Route : un seul relais reçu ; pixels autour des astres identiques à 0 s/6 s, sans mesure du streaming continu.",
       "Les mires attestent une présentation WebGPU simple ; elles ne qualifient ni BITUME ni sa cadence.",
-      "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori."
+      "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori.",
+      "Nouvelle réception : 36 paires à profils complets égaux ; cette certitude ne s’étend pas aux captures historiques. Cimes 2930 m dégagé, anciennes poses occultées conservées.",
+      "Deux films Ovale natifs reçus techniquement : après recevable, avant rejeté pour une lacune de 1547 ms. Paire rejetée et coucher sauté ; huit extraits lus, aucune qualification du scintillement.",
+      "Les 72 toiles supplémentaires sont intègres et leurs pixels recontrôlés en CI, mais leur lecture visuelle n’a pas été faite via le connecteur ; les 72 pages ont été lues."
     ],
     "diagnostic_graphique": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json",
     "recette_mac": "docs/reprise/rapports/ciel-c1-2026-11-29/RECETTE-MAC-0.2.370.md",
@@ -255,7 +259,40 @@
       }
     },
     "controles_outils": "docs/reprise/rapports/ciel-c1-2026-11-29/CONTROLES-OUTILS-0.2.370.json",
-    "fps_mac_distant_criteres_tenus": false
+    "fps_mac_distant_criteres_tenus": false,
+    "reception_finale": {
+      "run_captures": 46267353178,
+      "commit_captures": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "run_reception": 46268363518,
+      "commit_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
+      "reception": "success",
+      "paires": 36,
+      "pages_lues": 72,
+      "toiles_controlees": 72,
+      "toiles_lues_visuellement": 0,
+      "profils_complets_egaux": true,
+      "soleils_entiers": 18,
+      "lunes_entieres": 18,
+      "tolerance_demande_pose_metres": 0.001,
+      "egalite_avant_apres_inchangee": true,
+      "tests": 10,
+      "tests_reussis": 10,
+      "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
+      "donnees": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.json",
+      "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/reception-finale/RECEPTION-ENSEMBLE.json",
+      "nouveau_banc": false,
+      "mouvement": {
+        "paire_recevable": false,
+        "avant_recevable": false,
+        "apres_recevable": true,
+        "intervalle_max_avant_ms": 1547,
+        "cycle_execute": false,
+        "images_extraites_lues": 8,
+        "stabilite_temporelle_qualifiee": false
+      },
+      "mac_de_david": false
+    },
+    "diagnostic_cadence": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-CADENCE-C1-0.2.370.md"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -412,10 +449,10 @@
   },
   "execution_autonome": {
     "lot_actif": "C1",
-    "statut": "reception_graphique_et_materielle_requise",
+    "statut": "reprise_poussee_qualification_mac_utilisateur_requise",
     "prochain_lot": "N1",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
     "priorite_utilisateur": "Soleil, lune et nuages visibles en jeu ; un lot à la fois avec preuves."
   },
   "recus_historiques": {

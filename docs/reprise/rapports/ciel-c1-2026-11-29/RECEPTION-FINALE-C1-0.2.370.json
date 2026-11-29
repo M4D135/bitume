@@ -1,0 +1,570 @@
+{
+  "format": "bitume-c1-reception-finale-v1",
+  "date": "2026-11-29",
+  "statut": "publication_candidate_terminee_qualification_materielle_et_temporelle_ouverte",
+  "runtime": {
+    "main": "0.2.369",
+    "candidate": "0.2.370",
+    "sourcesCandidate": "d23c19847e67f13996d04670bd9d74bae618aed0",
+    "arbreSrcCandidate": "d506ad5c9fa3fc7f813fbef2e680c9923398835b",
+    "htmlSHA256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "octetsHTML": 20568961,
+    "modifiePendantCetteReception": false,
+    "deploiement": false
+  },
+  "autorisation": "David : « go tout terminer jusuq’au push » ; pousser code, outils et suivi, sans déployer.",
+  "provenance": {
+    "captures": {
+      "run": 46267353178,
+      "commit": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "jobFixe": 141360238729,
+      "jobMouvement": 141360238835,
+      "statut": "failure",
+      "raison": "Garde initial de position trop strict pour huit circuits ; paire vidéo Ovale rejetée."
+    },
+    "reception": {
+      "run": 46268363518,
+      "commit": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
+      "job": 141363383975,
+      "statut": "success",
+      "commitPreuves": "c910b483f538446bebc39a6e5e29f5c70488f164",
+      "treePreuves": "6de0e78fdeebc9cfb8357595abf6aae3c040afd8",
+      "dossier": "reception-finale",
+      "nouvelleCapture": false,
+      "tests": 10,
+      "reussis": 10,
+      "echecs": 0
+    },
+    "testsMac": {
+      "tests": 9,
+      "reussis": 9,
+      "echecs": 0
+    },
+    "environnement": "macOS 15.8.2 arm64 ; Chrome 158.0.8127.37 ; Node 24.22.3 ; WebGPU Apple ; FFmpeg 9.0.2 pour les films",
+    "macDeDavid": false,
+    "mires": "Une mire native par job Mac, donc une mire commune aux neuf circuits fixes ; pas neuf mires indépendantes."
+  },
+  "fixes": {
+    "paires": 36,
+    "pages": 72,
+    "toiles": 72,
+    "pagesLues": 72,
+    "toilesLuesVisuellement": 0,
+    "fichiersReverifiesSHA256EtGit": 225,
+    "dimensions": [
+      1280,
+      720
+    ],
+    "horloge": "rAF commandé ; aucune mesure FPS",
+    "graine": 31,
+    "vehicule": "monoplace",
+    "vues": [
+      "poursuite",
+      "cockpit"
+    ],
+    "moments": [
+      "jour",
+      "nuit"
+    ],
+    "profilsCompletsDistincts": 1,
+    "profilComplet": {
+      "decor": {
+        "decorCinema": false,
+        "foule": true,
+        "horizon": "complet",
+        "matieres": true,
+        "vegetation": true,
+        "vegetationQualite": "high"
+      },
+      "effets": {
+        "halo": true,
+        "ombres": true,
+        "pcss": false,
+        "reflets": false,
+        "retroImages": true
+      },
+      "faune": "high",
+      "groundCover": {
+        "density": [
+          15,
+          32,
+          0.125
+        ],
+        "distance": [
+          35,
+          58
+        ]
+      },
+      "libelle": "Fine",
+      "lod": {
+        "bascule": 760
+      },
+      "optimisations": {
+        "foveal": true,
+        "raycast": true
+      },
+      "palier": "high",
+      "qualite": "high",
+      "rendu": {
+        "bloomThreshold": [
+          0.5,
+          0.8
+        ],
+        "msaa": 0,
+        "plafondPixels": null,
+        "resolution": 1,
+        "shadowMapScale": 1,
+        "vignette": 0.59
+      },
+      "secondaires": {
+        "partage": {
+          "hz": 60
+        },
+        "retroviseurs": {
+          "glaces": 2,
+          "hz": 30
+        }
+      },
+      "windStrength": 1
+    },
+    "gpuModeste": true,
+    "recevable": true,
+    "soleilsEntiersApres": 18,
+    "lunesEntieresApres": 18,
+    "astresPartielsApres": 0,
+    "astresSousHUD": 0,
+    "comparaisonAvantApresModifiee": false,
+    "toleranceDemandeVersPoseMetres": 0.001,
+    "ecartMaxObserveMetres": 0.00019058094767387956,
+    "preuveArrondi": "PREUVE-ARRONDI-POSE-C3.json",
+    "recuAutomatise": "reception-finale/RECEPTION-ENSEMBLE.json",
+    "circuits": [
+      {
+        "circuit": 0,
+        "nom": "Forêts du Pacifique",
+        "depart": 2150,
+        "ecartDepartMetres": -0.000010287018085364252,
+        "preuves": {
+          "commit": "485e6b15e0cdccc9a8cb7db2f48006d148ca9004",
+          "tree": "783a924810160802e45f9eead0e9e5aeb700a773",
+          "dossier": "captures-strictes/circuit-0"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 1,
+        "nom": "Marseille",
+        "depart": 5100,
+        "ecartDepartMetres": 0,
+        "preuves": {
+          "commit": "ae9728fed1f7396bda0ec1e035b83b9ce95ce825",
+          "tree": "284fb6d319a46327284b15ad9b2f014ecc131501",
+          "dossier": "captures-strictes/circuit-1"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 2,
+        "nom": "Karst et lagon",
+        "depart": 5429,
+        "ecartDepartMetres": -0.000006944666893105023,
+        "preuves": {
+          "commit": "28d02bc3e8c2d0101424fe6f904a439089c4a2fe",
+          "tree": "216f28f7393ad949a7238338027d16f69f723184",
+          "dossier": "captures-strictes/circuit-2"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 3,
+        "nom": "Sierra",
+        "depart": 3190,
+        "ecartDepartMetres": -0.0000017633865354582667,
+        "preuves": {
+          "commit": "646ab7f64c43579ea6da0cf16fb3c388b6afeba4",
+          "tree": "382b1c682c15354264a46a3e085b50ebc02de58f",
+          "dossier": "captures-strictes/circuit-3"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 4,
+        "nom": "Nord Atlantique",
+        "depart": 9730,
+        "ecartDepartMetres": -0.000006818736437708139,
+        "preuves": {
+          "commit": "119f75a509bbd5c14334a26eab27effb22e1d4fa",
+          "tree": "a99b1f6258908f62ea786dabb2894ddd5e8d78d5",
+          "dossier": "captures-strictes/circuit-4"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 5,
+        "nom": "Route des Cimes",
+        "depart": 2930,
+        "ecartDepartMetres": 0.00009021528239827603,
+        "preuves": {
+          "commit": "4265bd7c9adf9dde7f01d40f76e8d49e3abd3a3d",
+          "tree": "2f923d306977fb28001eaf7b95f02e22e0cce87e",
+          "dossier": "captures-strictes/circuit-5"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": "Nouveau témoin entier à 2930 m ; les anciennes poses 3720/690 m restent naturellement occultées."
+      },
+      {
+        "circuit": 6,
+        "nom": "Larche",
+        "depart": 17820,
+        "ecartDepartMetres": -0.00019058094767387956,
+        "preuves": {
+          "commit": "45abfe61fbafc7bd6135ab5ce5357490e4f79a11",
+          "tree": "74c2a836880fc5ca79ee55763787e6309cf5f622",
+          "dossier": "captures-strictes/circuit-6"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 7,
+        "nom": "Baïkal",
+        "depart": 4760,
+        "ecartDepartMetres": -0.000019632745534181595,
+        "preuves": {
+          "commit": "0e8f1efa9c3de5d3edecc3508767cfb163afdf0e",
+          "tree": "d23993fdaa8b64aea2069be8e2e9c2cf1fbdeb63",
+          "dossier": "captures-strictes/circuit-7"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Ombres présentes, allongées et réorientées après ; contours parfois anguleux. Pas de rupture statique nouvelle confirmée aux poses lues.",
+        "reserve": null
+      },
+      {
+        "circuit": 8,
+        "nom": "Ovale des Forges",
+        "depart": 620,
+        "ecartDepartMetres": 0.0000028256945370230824,
+        "preuves": {
+          "commit": "1ff9dc2e654f60f1b5143f6041b36da834560c3d",
+          "tree": "207af0361b17cce4ff1c97dcceb2854f1afcff3d",
+          "dossier": "captures-strictes/circuit-8"
+        },
+        "paires": 4,
+        "pagesNativesLues": 8,
+        "toilesNativesControleesParPixels": 8,
+        "toilesNativesLuesVisuellement": 0,
+        "soleilsEntiersApres": 2,
+        "lunesEntieresApres": 2,
+        "astresPartielsApres": 0,
+        "astresAvantHorsCadre": 4,
+        "profilsCompletsEgaux": true,
+        "posesCamerasHorlogesEgales": true,
+        "nuages": "Présents et cohérents avant/après aux poses examinées.",
+        "ombres": "Crénelage préexistant nettement plus étiré et visible après, surtout sous la voiture de droite en cockpit, de jour et de nuit. Réserve confirmée à profil complet égal.",
+        "reserve": "Qualité des contours des ombres à traiter ; stabilité temporelle non qualifiée."
+      }
+    ]
+  },
+  "mouvement": {
+    "scene": "ovale",
+    "vue": "arceau",
+    "dureeDemandeeSecondes": 12,
+    "preparationDemandeeSecondes": 8,
+    "echantillonnageDemande": 30,
+    "codec": "vp8",
+    "profilCompletConstant": true,
+    "visibiliteContinue": true,
+    "pertePeripherique": false,
+    "erreursRendu": false,
+    "recevablePaire": false,
+    "verification": {
+      "recevable": false,
+      "conditionsComparables": false,
+      "imagesSynchronisees": false,
+      "erreurs": [
+        "avant : erreur enregistrée",
+        "avant : fichier vidéo non recevable"
+      ],
+      "inspectionVisuelle": "À effectuer sur les films pour qualifier les ombres en mouvement.",
+      "limite": "Deux trajectoires réellement avancées : aucun appariement image par image ni FPS déduit des films. Les seuils et résultats du banc précédent demeurent distincts."
+    },
+    "variantes": [
+      {
+        "variante": "avant",
+        "recevableVideo": false,
+        "sha256Video": "a9926a819fa793a7db24f039956202d8bff2433d2ca28cd019b23b8cd9470a82",
+        "octetsVideo": 12820571,
+        "dureeNativeMs": 12062.200000000012,
+        "attentePremierEtatMs": 42.10000000000582,
+        "preparationNativeMs": 8236.899999999994,
+        "observationsPreparation": 6,
+        "observationsFilm": 41,
+        "premiereHorlogePreparation": 6.0166666666666675,
+        "derniereHorlogePreparation": 6.9416666666667135,
+        "codec": "vp8",
+        "imagesDecodees": 183,
+        "regionsDistinctes": 183,
+        "imagesNoires": 0,
+        "couverturePTSSecondes": 11.707,
+        "intervalleMaxMs": 1546.9999999999998,
+        "erreurs": [
+          "Lacune de plus d’une seconde dans le fichier : inspection continue insuffisante"
+        ]
+      },
+      {
+        "variante": "apres",
+        "recevableVideo": true,
+        "sha256Video": "34637bbb6204561ecc6d4717548e80a300df05fdd7c9535d0f48e63138034b2e",
+        "octetsVideo": 19824496,
+        "dureeNativeMs": 12032.299999999988,
+        "attentePremierEtatMs": 19.800000000017462,
+        "preparationNativeMs": 8007.1999999999825,
+        "observationsPreparation": 21,
+        "observationsFilm": 47,
+        "premiereHorlogePreparation": 6.0166666666666675,
+        "derniereHorlogePreparation": 10.766666666666609,
+        "codec": "vp8",
+        "imagesDecodees": 258,
+        "regionsDistinctes": 258,
+        "imagesNoires": 0,
+        "couverturePTSSecondes": 11.839,
+        "intervalleMaxMs": 239.99999999999932,
+        "erreurs": []
+      }
+    ],
+    "commitPreuves": "9d5b73311ef1c630337d554b06f2d1f80a3384d3",
+    "treePreuves": "3a02e1590216066b700fdbb9d646dbbb81734471",
+    "dossier": "films-natifs/ovale",
+    "cycleExecute": false,
+    "imagesExtraitesLues": 8,
+    "extraction": "Quatre images par film, dimensions natives et PTS conservés et confrontés à ffprobe/showinfo.",
+    "observationVisuelle": "Deux trajectoires visibles. Ombres plus courtes avant ; ombres longues et contours en escaliers visibles après sur chaussée et talus.",
+    "stabiliteTemporelleQualifiee": false,
+    "filmsCompletsDansGit": false,
+    "artefact": {
+      "id": 15313395614,
+      "name": "ciel-c1-finale-mouvement-ovale-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "size_in_bytes": 45122724,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/15313395614",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/15313395614/zip",
+      "expired": false,
+      "created_at": "2026-11-29T13:39:21Z",
+      "expires_at": "2026-12-13T13:39:16Z",
+      "updated_at": "2026-11-29T13:39:21Z",
+      "digest": "sha256:c9d1a418f0e75118ca706b5aa1b1526f2b5b74653ce2075eb15bd60f61f36863",
+      "workflow_run": {
+        "id": 46267353178,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification-c1-finale-20261129",
+        "head_sha": "4552c6f13a6daa02f889e3add61c6ea54bd9764c"
+      }
+    },
+    "digestsArtefacts": "Empreintes annoncées par GitHub Actions ; les nouveaux ZIP n’ont pas été recalculés localement après la perte de l’exécuteur."
+  },
+  "cadence": {
+    "nouveauBanc": false,
+    "dernierRun": 46258815796,
+    "pairesComparables": 9,
+    "mesuresValides": 18,
+    "circuitsAuxSeuilsAvant": 0,
+    "circuitsAuxSeuilsApres": 0,
+    "criteresModifies": false,
+    "chauffeModifiee": false,
+    "macDeDavidMesure": false,
+    "diagnostic": "DIAGNOSTIC-CADENCE-C1-0.2.370.md"
+  },
+  "artefacts": [
+    {
+      "id": 15313395614,
+      "nom": "ciel-c1-finale-mouvement-ovale-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 45122724,
+      "digest": "sha256:c9d1a418f0e75118ca706b5aa1b1526f2b5b74653ce2075eb15bd60f61f36863",
+      "expiration": "2026-12-13T13:39:16Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15313070867,
+      "nom": "ciel-c1-finale-fixe-4-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 18268027,
+      "digest": "sha256:c7d6d0aee570ed523b8d342335fa4e5f5122d488b0b4ad932095feb5608d0ab7",
+      "expiration": "2026-12-13T13:32:13Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312970620,
+      "nom": "ciel-c1-finale-fixe-2-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 17329911,
+      "digest": "sha256:3884804669b6240987fd979261e211e804a165a15df22b53095e972dc5b2052f",
+      "expiration": "2026-12-13T13:30:13Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312916805,
+      "nom": "ciel-c1-finale-fixe-7-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 16392915,
+      "digest": "sha256:de51524757b1a425a969be9ff48022c824fe6dfd210299ff2c61d0b97f1cd7d9",
+      "expiration": "2026-12-13T13:35:12Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312915787,
+      "nom": "ciel-c1-finale-fixe-1-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 16779035,
+      "digest": "sha256:a7677436166f64d25994e2854cb25786b072838c5c30ec2351d8944b50a691d7",
+      "expiration": "2026-12-13T13:28:57Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312832144,
+      "nom": "ciel-c1-finale-fixe-5-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 17552677,
+      "digest": "sha256:320844aa9edfc87bda69569651addf6f0ec50dfb9b2edfcad7d9ae5c480ebaeb",
+      "expiration": "2026-12-13T13:33:11Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312742397,
+      "nom": "ciel-c1-finale-fixe-0-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 17220337,
+      "digest": "sha256:85341579a544f19e0e3edc6abc6ffa576e529433e0bba7032fd1fe65d1ab35fa",
+      "expiration": "2026-12-13T13:27:52Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312619666,
+      "nom": "ciel-c1-finale-fixe-8-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 16576042,
+      "digest": "sha256:ffe10f059e5c8ca5cf8c4d4b887a6d2b99fbb51e12e215548c7b3218d594c0a3",
+      "expiration": "2026-12-13T13:36:12Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15312504681,
+      "nom": "ciel-c1-finale-fixe-3-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 16223783,
+      "digest": "sha256:9e3922fc129245f171fc1327a3386dcbdb85de7d17216b7915d3fbde6b36aab1",
+      "expiration": "2026-12-13T13:31:14Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15311904698,
+      "nom": "ciel-c1-finale-fixe-6-4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+      "octets": 17312324,
+      "digest": "sha256:27ec9583f100c6218a6e1920aadc35d57babddd453fcb825dcacb61f6598e386",
+      "expiration": "2026-12-13T13:34:12Z",
+      "run": 46267353178
+    },
+    {
+      "id": 15313405367,
+      "nom": "ciel-c1-reception-finale-040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
+      "octets": 79299,
+      "digest": "sha256:e055c26d1234d3ee7e3d89e2c3ea8ec469c89a4874ac2208ac9ea377c995b488",
+      "expiration": "2026-12-13T13:37:18Z",
+      "run": 46268363518
+    }
+  ],
+  "conservation": {
+    "imagesEtRapports": "Arbres originaux copiés sans modification dans captures-strictes/, films-natifs/ovale/ et reception-finale/.",
+    "premierFilmRejete": "PREMIER-FILM-REJETE-0.2.370.json",
+    "anciennesPreuves": "Conservées ; les profils historiques incomplets ne sont pas certifiés rétroactivement.",
+    "contexte": "Exécuteur Linux perdu pendant la reprise ; correctifs et preuves récupérés via GitHub puis exécutés en CI. Aucun résultat local indisponible n’est présenté comme un nouveau fichier vérifié."
+  },
+  "suites": [
+    "Qualifier cadence et stabilité temporelle des ombres sur le Mac de David, à la résolution de référence 1390×1295.",
+    "Traiter le crénelage des ombres avec preuve avant/après ; FERRO reste canonique, aucun correctif local du moteur.",
+    "C1 reste sur branche candidate conformément à AGENTS.md ; N1 non commencé ; aucun déploiement."
+  ]
+}

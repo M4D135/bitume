@@ -1,6 +1,6 @@
 {
   "format": "bitume-c1-controles-outils-v1",
-  "dateUTC": "2026-11-29T12:06:40.004870+00:00",
+  "dateUTC": "2026-11-29T13:46:39Z",
   "runtime": {
     "version": "0.2.370",
     "commit": "d23c19847e67f13996d04670bd9d74bae618aed0",
@@ -118,5 +118,44 @@
     "branche": "qualification-c1-banc-demarrage-20261129",
     "runtimeModifie": false,
     "resultat": "18 mesures valides, neuf paires comparables, aucun circuit aux seuils de cadence avant comme après."
+  },
+  "receptionFinale": {
+    "source": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
+    "run": 46268363518,
+    "job": 141363383975,
+    "commande": "node --test tools/qualification/ciel-finale.test.mjs",
+    "tests": 10,
+    "reussis": 10,
+    "echecs": 0,
+    "gardePremierRendu": {
+      "run": 46267353178,
+      "tests": 9,
+      "reussis": 9,
+      "mac": true
+    },
+    "gardePose": "Tolérance demande→pose de 1 mm ; reference.depart exact et égalité avant/après à 1e-7 m conservés ; écarts signés enregistrés.",
+    "sansNouvelleCapture": true,
+    "fichiersReverifies": 225,
+    "pairesRecevables": 36,
+    "limite": "Tests d’outils et réception de fichiers ; aucune mesure de cadence ni qualification du scintillement.",
+    "sourcesGitBlobs": {
+      "cible": "617268eea806f4f23c2231311717ebc93055eee0",
+      "mouvement": "35e1f99bde8e630f160d08db220a9250feec5a93",
+      "tests": "da55359d28655ca9af870f6f173bf025bd5f7503",
+      "receiverVideo": "b29df07f4b6c1938ebac471d825d9b56cf4d3acf",
+      "publication": "1cdab166f6dadf6f80893938091c232d6ce1ed22"
+    },
+    "fixturesVideoLocalesAvantPerteEnvironnement": {
+      "total": 5,
+      "attendusCorrects": 5,
+      "cas": [
+        "film synthétique de 360 images accepté",
+        "film noir rejeté",
+        "deux images sur 12 s rejetées",
+        "121 images avec trou de 8 s rejetées",
+        "WebM tronqué rejeté"
+      ],
+      "limite": "Exécutées localement avant perte de l’exécuteur avec le receiver fps_mode ; pas un rendu du jeu."
+    }
   }
 }
