@@ -288,6 +288,15 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --verre-course: linear-gradient(155deg, rgba(47, 59, 70, .52), rgba(11, 19, 26, .46) 58%, rgba(12, 19, 25, .38));
   --reflet-course: inset 0 1px rgba(255, 255, 255, .26), inset 0 -1px rgba(255, 255, 255, .07);
   --texte-course: 0 1px 2px rgba(0, 0, 0, .92), 0 0 3px rgba(0, 0, 0, .55);
+  /* charte des retransmissions (David, 29/11 : « inspire toi de ce gui pour notre jeu ») : bandeaux bleu nuit, pilote
+     suivi en blanc, tête de course en rouge ; violet, vert et jaune pour les temps */
+  --tele-fond: rgba(13, 16, 26, .88);
+  --tele-fond-2: rgba(30, 35, 52, .94);
+  --tele-blanc: #f5f3ee;
+  --tele-rouge: #e0301e;
+  --violet-chrono: #b05cff;
+  --vert-chrono: #2fd36e;
+  --jaune-chrono: #f3c623;
 }
 .hud-rivaux { display: contents; }
 .hud-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -368,15 +377,45 @@ body.tactile .case .barre-sante { height: 4px; margin-top: 3px; }
 .fps.bas { color: var(--ambre); border-color: rgba(244, 165, 28, .5); }
 #hud .hud-haut .chronos { margin-top: 20px; }
 
-.classement { position: absolute; left: var(--marge); top: calc(var(--marge) + 89px); margin: 0; padding: 2px 3px; list-style: none; display: grid; gap: 1px; width: 177px; text-shadow: var(--texte-course); }
-.classement li { display: grid; grid-template-columns: 20px 4px minmax(0,1fr) auto; align-items: center; gap: 6px; padding: 3px 6px 3px 0; border-radius: 4px; font: 600 13px/1.1 var(--f-titre); font-stretch: condensed; letter-spacing: .03em; text-transform: uppercase; }
-.classement li .p { text-align: right; font-style: italic; font-size: 14px; }
-.classement li .c { width: 4px; height: 12px; transform: skewX(-14deg); }
+/* Tour de classement façon télé (David, 29/11, photo d'une séance télévisée : « inspire toi de ce gui pour notre jeu »).
+   Bandeau bleu nuit, une ligne par voiture : rang (la tête en case rouge), filet à sa couleur, code à trois lettres,
+   écart sur la précédente, lettre des pneus ; le pilote suivi en blanc, avec son nom. Réduite par défaut (les trois de
+   tête, le pilote et ses voisins, un jour entre les deux groupes) ; entière quand l'affichage a la hauteur (plus bas). */
+.classement { position: absolute; left: var(--marge); top: calc(var(--marge) + 89px); margin: 0; padding: 0; list-style: none; display: grid; gap: 0; width: 196px; background: none; border-radius: 0; box-shadow: none; text-shadow: none; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .35)); }
+.classement li { display: grid; grid-template-columns: 24px 3px minmax(0,1fr) auto 15px; align-items: center; gap: 0 6px; height: 21px; padding: 0 5px 0 0; background: var(--tele-fond); color: var(--tele-blanc); font: 700 13px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .04em; text-transform: uppercase; }
+.classement li + li { box-shadow: inset 0 1px rgba(255, 255, 255, .06); }
+.classement li .p { position: relative; align-self: stretch; display: grid; place-items: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.classement li.tete .p { background: var(--tele-rouge); color: #fff; }
+.classement li .c { width: 3px; height: 13px; }
+/* filet cerné : une livrée sombre reste lisible sur le bleu nuit, une claire sur la ligne blanche */
+:is(.classement li .c, .tete-chrono .couleur) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .24); }
+.classement li.joueur .c { box-shadow: 0 0 0 1px rgba(16, 18, 24, .3); }
 .classement li .n { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.classement li .e { color: #e2e2dc; font-size: 12px; }
-.classement li.joueur { background: linear-gradient(90deg, rgba(166, 42, 30, .60), rgba(126, 40, 35, .39)); box-shadow: inset 2px 0 #f47767; font-weight: 700; }
-.classement li.joueur .e { color: var(--papier); }
-.classement li.saut { background: none; border: 0; height: 6px; padding: 0; }
+.classement li .e { font: 600 12px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .02em; color: #cfccc4; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.classement li .g, .lettre-pneu { --pneu: #f2c418; display: grid; place-items: center; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--pneu); background: #10131c; color: #fff; font: 800 8px/1 var(--f-texte); letter-spacing: 0; }
+:is(.classement li .g, .lettre-pneu)[data-pneus="inter"] { --pneu: #2fbf5a; }
+:is(.classement li .g, .lettre-pneu)[data-pneus="pluie"] { --pneu: #2f7fe0; }
+:is(.classement li .g, .lettre-pneu)[data-pneus="neige"] { --pneu: #dbe6f5; }
+.classement li.joueur { background: var(--tele-blanc); color: #101218; box-shadow: none; }
+.classement li.joueur .e { color: #262a33; }
+.classement li.joueur .g { background: #fff; color: #101218; }
+.classement li.tour-entete { grid-template-columns: 24px minmax(0,1fr); height: 26px; background: var(--tele-fond-2); box-shadow: inset 0 -2px var(--tele-rouge); font: 800 13.5px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .08em; }
+.classement li.tour-entete .tour-marque { justify-self: center; width: 11px; height: 11px; background: var(--tele-rouge); transform: skewX(-16deg); }
+.classement li.tour-entete[data-etat="dernier"] { box-shadow: inset 0 -2px var(--tele-blanc); }
+.classement li.tour-entete[data-etat="dernier"] .tour-marque { background: var(--tele-blanc); }
+.classement li.tour-entete[data-etat="arrivee"] .tour-marque, .classement li.fini .n::after { transform: none; background: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0) 0 0 / 50% 50%; }
+.classement li.fini .n::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 5px; vertical-align: 0; }
+.classement li.abandon { color: #8c8a85; }
+.classement li.abandon .e { color: #ff7a66; }
+.classement li.stand .e { color: var(--ambre); }
+.classement li.joueur.stand .e { color: #a45f00; }
+/* détenteur du meilleur tour : point violet ; place gagnée ou perdue : flèche verte ou rouge, trois secondes */
+.classement li.meilleur-tour .e::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--violet-chrono); vertical-align: 1px; }
+.classement li:is(.monte, .descend) .p::after { content: ""; position: absolute; right: 1px; border: 3px solid transparent; }
+.classement li.monte .p::after { top: 2px; border-top-width: 0; border-bottom: 4px solid #2fd36e; }
+.classement li.descend .p::after { bottom: 2px; border-bottom-width: 0; border-top: 4px solid #ff5a44; }
+.classement li:not(.tour-entete):not(.proche) { display: none; }
+.classement li.saut { margin-top: 5px; box-shadow: none; }
 
 .message { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font: italic 900 clamp(34px, 7vw, 84px)/1 var(--f-titre); font-stretch: condensed; letter-spacing: .02em; text-transform: uppercase; color: var(--papier); text-shadow: 0 4px 24px rgba(0, 0, 0, .55); opacity: 0; }
 .message.visible { animation: message 1.7s ease-out forwards; }
@@ -490,7 +529,8 @@ body.tactile #b-pause { display: block; }
 .demo-tactile, body.tactile .demo-souris { display: none; }
 body.tactile .demo-tactile { display: inline; }
 #jeu[data-ecran="demo"] .feux, #jeu[data-ecran="demo"] #b-pause, #jeu[data-ecran="demo"] #h-delta-ligne, #jeu[data-ecran="demo"] .jauge-derive { display: none !important; }
-#jeu[data-ecran="demo"] :is(#c-pneus, #c-sante, .chronos, #h-virage) { display: none; }
+#jeu[data-ecran="demo"] :is(#c-pneus, #c-sante, #h-virage) { display: none; }
+#jeu[data-ecran="demo"] .chronos .ligne-chrono.meilleur { display: none; }
 /* Sous 1 000 px de large, compteurs et chronos prennent le haut de l'écran : le bandeau passe dessous. */
 @media (max-width: 1000px) {
   .demo-bandeau { top: calc(max(var(--marge), env(safe-area-inset-top)) + 92px); }
@@ -538,7 +578,7 @@ body.tactile .chronos { min-width: 0; padding: 2px 4px; }
 body.tactile .ligne-chrono { flex-direction: column; align-items: flex-end; gap: 3px; }
 body.tactile .ligne-chrono .etiquette { font-size: 8px; letter-spacing: .08em; }
 body.tactile .ligne-chrono .temps { font-size: 22px; }
-body.tactile .ligne-chrono:not(:first-child), body.tactile .classement { display: none; }
+body.tactile .ligne-chrono:not(.actuel), body.tactile .classement { display: none; }
 body.tactile #b-pause { top: var(--hud-top); right: max(8px,env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 8px; border-color: rgba(242,236,223,.32); background: rgba(10,12,15,.16); text-shadow: 0 1px 3px #000; }
 body.tactile #jeu #zone-carte { top: calc(var(--hud-top) + var(--y-carte-tactile, 50px)); bottom: auto; right: max(8px,env(safe-area-inset-right)); left: auto; }
 body.tactile #jeu[data-carte-position$="gauche"] #zone-carte { right: auto; left: max(8px,env(safe-area-inset-left)); }
@@ -673,11 +713,13 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
      garde les noms à une ligne, sans rétrécir l'annonce ni la faire remonter vers une glace. */
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement { position: static; inset: auto; width: min(100%,30cqh); justify-self: start; gap: 0; }
   body:not(.tactile) #jeu[data-carte-position="gauche"]:not([data-carte="non"]) :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement { justify-self: end; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li { grid-template-columns: 18px 4px minmax(0,1fr) auto; gap: 5px; padding: 2px 5px 2px 0; font-size: 12px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li { grid-template-columns: 20px 3px minmax(0,1fr) auto 13px; gap: 0 5px; height: 19px; padding: 0 4px 0 0; font-size: 12px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li.tour-entete { grid-template-columns: 20px minmax(0,1fr); height: 22px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li .g { width: 13px; height: 13px; font-size: 7px; }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li .p { font-size: 13px; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li .c { width: 4px; height: 11px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li .c { width: 3px; height: 11px; }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li .e { font-size: 11px; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li.saut { height: 4px; padding: 0; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .classement li.saut { margin-top: 4px; }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .annonce-virage { position: static; inset: auto; transform: none; width: auto; max-width: none; grid-template-columns: 21px minmax(0,1fr); gap: 1px 5px; padding: 4px 6px; }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .virage-fleche { grid-row: 1 / 3; width: 21px; height: 21px; }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .virage-nom { font-size: 13px; }
@@ -1306,3 +1348,83 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
   #titre .mode-libelle { grid-area: 1 / 2; }
   #titre .mode-fleche { grid-area: 1 / 3; }
 }
+
+/* ------------------------------------------------------------------ habillage télé (David, 29/11/2026)
+   « inspire toi de ce gui pour notre jeu », sur la photo d'une séance qualificative télévisée. Tour de classement en
+   haut à gauche (plus haut), cartouche chrono de la voiture suivie en bas au centre : rang, couleur, nom et pneus en
+   tête, tour en cours en grand, meilleur tour, écart en direct, trois barres de secteurs ; à chaque fin de secteur et à
+   la ligne, un second cartouche à sa droite donne l'écart au meilleur tour de la séance et son détenteur. Pneus et santé
+   passent en haut à droite quand la tour donne la position et le tour. Vues extérieures, fenêtres d'au moins 760 px ;
+   le cockpit, le tactile et les petites fenêtres gardent leur disposition, aux couleurs de la charte. */
+.chronos .tete-chrono, .chronos .passage-chrono { display: none; }
+.chronos .secteurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 4px; margin-top: 2px; }
+.chronos .secteurs i { display: block; border-radius: 1px; background: rgba(255, 255, 255, .16); }
+.chronos .secteurs i[data-c="1"] { background: var(--jaune-chrono); }
+.chronos .secteurs i[data-c="2"] { background: var(--vert-chrono); }
+.chronos .secteurs i[data-c="3"] { background: var(--violet-chrono); }
+.chronos .secteurs i[data-c="4"] { background: #8c3a32; }
+.chronos .secteurs i.encours { background: rgba(255, 255, 255, .7); animation: secteur-encours 1s ease-in-out infinite alternate; }
+@keyframes secteur-encours { from { opacity: .4; } to { opacity: 1; } }
+.ligne-chrono .temps[data-c="1"] { color: var(--jaune-chrono); }
+.ligne-chrono .temps[data-c="2"] { color: var(--vert-chrono); }
+.ligne-chrono .temps[data-c="3"] { color: var(--violet-chrono); }
+.ligne-chrono .temps[data-c="4"] { color: #e0776b; }
+.ligne-chrono .temps#h-meilleur.violet { color: var(--violet-chrono); }
+body.tactile .chronos .secteurs { display: none; }
+@media (max-width: 600px) { .chronos .secteurs { display: none; } }
+
+.passage-chrono { position: absolute; grid-template-columns: minmax(0, 1fr); width: 156px; background: var(--tele-fond); box-shadow: 0 3px 12px rgba(0, 0, 0, .4); text-shadow: none; pointer-events: none; }
+.passage-chrono .quoi { padding: 6px 9px 5px; font: 800 12px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .1em; text-transform: uppercase; background: #3a3f4e; color: #fff; }
+.passage-chrono[data-c="1"] .quoi { background: var(--jaune-chrono); color: #14161d; }
+.passage-chrono[data-c="2"] .quoi { background: var(--vert-chrono); color: #07130b; }
+.passage-chrono[data-c="3"] .quoi { background: var(--violet-chrono); color: #fff; }
+.passage-chrono[data-c="4"] .quoi { background: #8c2f27; color: #fff; }
+.passage-chrono[data-c="4"] .ecart-passage { color: #c9c5bd; text-decoration: line-through 2px rgba(224, 48, 30, .9); }
+.passage-chrono .ecart-passage { padding: 7px 9px 3px; font: 700 26px/1 var(--f-titre); font-stretch: condensed; font-variant-numeric: tabular-nums; color: var(--tele-blanc); }
+.passage-chrono .ecart-passage[data-signe="moins"] { color: var(--vert-chrono); }
+.passage-chrono .ecart-passage[data-signe="plus"] { color: var(--jaune-chrono); }
+.passage-chrono .ref { padding: 2px 9px 8px; font: 600 12px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .05em; text-transform: uppercase; color: #b9b5ac; }
+.passage-chrono .ref:empty { display: none; }
+
+/* Cockpit : le chrono reste dans sa bande, transparent ; le cartouche de passage s'affiche en haut au centre */
+body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .passage-chrono { display: grid; left: 50%; top: var(--hud-top); transform: translateX(-50%); width: 148px; }
+body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .passage-chrono .ecart-passage { font-size: 22px; }
+
+@container affichage-course (min-width: 760px) {
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .compteurs { background: var(--tele-fond); border-radius: 3px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+  /* la tour donne la position et le tour : elle monte en haut à gauche, pneus et santé passent à droite */
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]) :is(#c-position, #c-tour) { display: none; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]) .hud-haut { justify-content: flex-end; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]) .compteurs { margin-top: 16px; }
+  body:not(.tactile) #jeu:not([data-carte-position="haut-gauche"]):not([data-carte-position="gauche"]) :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]) .classement,
+  body:not(.tactile) #jeu[data-carte="non"] :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]) .classement { top: var(--hud-top); }
+
+  /* cartouche chrono en bas au centre */
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos {
+    position: absolute; left: 50%; top: auto; bottom: max(var(--marge), env(safe-area-inset-bottom)); transform: translateX(-50%);
+    margin: 0; width: 236px; min-width: 0; padding: 0 0 9px; display: grid; gap: 0;
+    background: var(--tele-fond); text-shadow: none; box-shadow: 0 3px 12px rgba(0, 0, 0, .4); }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .tete-chrono {
+    display: grid; grid-template-columns: 30px 3px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; height: 28px; padding-right: 7px;
+    background: var(--tele-fond-2); color: var(--tele-blanc); font: 800 15px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .05em; text-transform: uppercase; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .tete-chrono .pos { align-self: stretch; display: grid; place-items: center; background: var(--tele-blanc); color: #101218; font-size: 16px; font-variant-numeric: tabular-nums; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .tete-chrono .pos.tete { background: var(--tele-rouge); color: #fff; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .tete-chrono .couleur { width: 3px; height: 16px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .tete-chrono .nom { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .tete-chrono .lettre-pneu { width: 17px; height: 17px; font-size: 9px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .ligne-chrono { padding: 0 11px; gap: 10px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .ligne-chrono.actuel { padding-top: 8px; align-items: center; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .ligne-chrono.actuel .temps { font: 700 30px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .01em; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .ligne-chrono:is(.meilleur, .delta) { margin-top: 5px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .ligne-chrono:is(.meilleur, .delta) .temps { font-size: 16px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .etiquette { font-size: 10px; letter-spacing: .1em; color: #a9a59c; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .secteurs { margin: 9px 11px 0; height: 5px; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .chronos .ligne-chrono:is(.alerte-ambre, .alerte-rouge) { margin: 0; padding-inline: 11px; border-radius: 0; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .passage-chrono { display: grid; left: calc(100% + 6px); bottom: 0; }
+}
+/* tour entière quand l'affichage a la hauteur (vues extérieures) */
+@container affichage-course (min-width: 760px) and (min-height: 560px) {
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .classement li:not(.tour-entete) { display: grid; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .classement li.saut { margin-top: 0; box-shadow: inset 0 1px rgba(255, 255, 255, .06); }
+}
+@media (prefers-reduced-motion: reduce) { .chronos .secteurs i.encours { animation: none; } }

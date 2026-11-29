@@ -3,6 +3,28 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**29 novembre (nuit) — habillage télé de la course : 0.2.360, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, sur la photo d'une séance qualificative télévisée : « inspire toi de ce gui pour notre jeu ».
+- **Fait** :
+  - tour de classement (`src/jeu.js`, `majTour`) : en-tête au tour de la tête de course, « Dernier tour », « Arrivée »
+    au damier ; la tête dans une case rouge, filet à la couleur de la voiture, code à trois lettres (le nom entier, en
+    blanc, pour le pilote suivi), écart sur la précédente en millièmes ou en tours de retard, lettre des pneus, flèches
+    des places gagnées ou perdues (3 s), point violet du meilleur tour. Entière dès 560 px de haut, réduite sinon ;
+    masquée sous 760 px de large et au tactile, comme avant ;
+  - chronométrage (`src/chronometrage.js`, affichage seulement) : trois secteurs aux limites des portiques
+    (`c.secteurs`), couleurs violet, vert, jaune et rouge éteint (annulé) ; boucles tous les ~100 m, l'écart est la
+    différence des heures de passage à la même boucle, à l'arrivée celle des heures sur la ligne ;
+  - cartouche chrono en bas au centre (vues extérieures, au moins 760 px) : rang, nom, pneus, tour en cours en
+    dixièmes, temps du tour figé 4 s à sa couleur, barres de secteurs. À chaque fin de secteur et à la ligne, un
+    cartouche de passage donne l'écart au meilleur de la séance au même point et son détenteur ; un temps annulé est
+    barré. Cockpit : le cartouche de passage en haut au centre. Pneus et santé passent en haut à droite.
+- **Contrôle** : `chronometrage.test.mjs` (4 contrôles, dont la même course à l'identique sans le module) ;
+  `hud-pneus.test.mjs` suit ; captures en jeu sur l'ovale (poursuite, cockpit, 1280×540, écran partagé haut-bas et
+  côte à côte, 720 px, démo). Relecture du Spark : un défaut réel (codes à trois lettres en double), corrigé.
+  Suite complète : 264 fichiers, les mêmes 47 échecs connus qu'en 0.2.359 (le nouveau contrôle passe).
+- **Captures** : `--depart` pose la voiture au-delà de la ligne et son premier tour est annulé ; pour voir des secteurs
+  homologués, partir derrière la ligne d'un circuit court (`--circuit 8 --depart 1560`, l'ovale de 1 600 m).
+
 **29 novembre — finition 205 GTI r6 en cours après « go terminer ».** Galbes et matières, aiguilles indépendantes, deux niveaux de détail et proxy de collision séparé. Lire le [plan r6](docs/reprise/205-GTI-FINITION-R6-2026-11-29.md) et le journal avant de reprendre. La r5 reste le modèle publié pendant cette préparation.
 
 **29 novembre — 205 GTI, révision 5 publiée et vérifiée, commit [`8c7bd8b`](https://github.com/M4D135/bitume/commit/8c7bd8ba1454eecf65f81205ae9550fe14b2780b).** Aérateur gauche encastré dans une vraie joue de tableau, aérateurs centraux/passager repris, vide-poche ouvert et garniture basse du pare-brise. Moulures interrompues aux portes et serrure de hayon corrigée. Les sources, Blender, GLB et FERRO décrivent le même modèle de **399 707 triangles, 77 formes**, avec six couleurs. Les 16 rendus et cinq planches sont terminés ; le comparatif cockpit conserve la caméra de r4. [Modèle et captures](modeles/peugeot-205-gti/README.md), [preuves](docs/reprise/rapports/205-GTI-R5-2026-11-28/README.md), [journal de progression](docs/reprise/205-GTI-PROGRESSION-2026-11-28.json) et [prompt maître](docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md). Le journal conserve le commit réellement publié et le prochain pas. Cette passe porte sur le modèle autonome ; les sources et builds du jeu sont conservés.

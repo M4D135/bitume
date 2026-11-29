@@ -63,6 +63,7 @@ MODULES = [
     'contacts.js',
     'obstacles.js',
     'strategie-stands.js',
+    'chronometrage.js',
     'course.js',
     'son.js',
     'botanique.js',

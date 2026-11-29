@@ -1,8 +1,8 @@
 {
-  "version": "0.2.359",
-  "raw": 18548296,
-  "gzip": 4990910,
-  "sha256": "f35f8a57731723e3af90704195563221f529796e65a73548987f04d31ab161ff",
+  "version": "0.2.360",
+  "raw": 18583126,
+  "gzip": 5000975,
+  "sha256": "6a8dd394bda176c4eb3d8063687c8ea57b39a6970df7f371094352f5ed786b74",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
@@ -45,7 +45,8 @@
     "contacts.js": 8379,
     "obstacles.js": 20076,
     "strategie-stands.js": 21509,
-    "course.js": 70429,
+    "chronometrage.js": 10845,
+    "course.js": 71311,
     "son.js": 63682,
     "botanique.js": 25068,
     "ecologie.js": 3127,
@@ -117,8 +118,8 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 541225,
-    "index.html": 85391,
-    "style.css": 203725
+    "jeu.js": 550629,
+    "index.html": 85986,
+    "style.css": 216780
   }
 }

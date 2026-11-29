@@ -101,6 +101,7 @@ const charger = new Function('B', 'dom', `
   const bilans = []; function majPneusStands() { bilans.push(horlogeReelle); }
   const paroles = [], annulations = [], voixVirages = { dire: (...args) => paroles.push(args), annuler: () => annulations.push(true) };
   const chrono = t => t == null ? '–' : String(t), ecartTexte = t => String(t), nomCourt = v => v.nom;
+  const chronoDixiemes = chrono, chronoCourt = chrono, codePilote = (co, v) => v.nom;
   let horlogeReelle = 0, session = null;
   ${extrait('  const H = {};', '  // ---------------------------------------------------------------- écrans')}
   function initialiser(course, duo = false, joue = true) {

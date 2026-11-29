@@ -1,4 +1,5 @@
 if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strategieStands) require('./strategie-stands.js');
+if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chronometrage) require('./chronometrage.js');
 (function (B) {
   'use strict';
   // BITUME : déroulement d'une course ou d'une séance de chrono (grille, feux, IA, contacts,
@@ -179,7 +180,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       fantome: { meilleur: null, temps: null }, chronoParti: false,
       enreg: { donnees: new Float32Array(4 * 2048), n: 0, prochain: 0 },
       termine: false, drapeau: null, finisseurs: 0, tempsReference: tRef, vref: L / tRef,
-      contactsT: new Float64Array(nb * nb).fill(-1e9), sAvant: new Float64Array(nb), statsIa
+      contactsT: new Float64Array(nb * nb).fill(-1e9), sAvant: new Float64Array(nb), statsIa,
+      // secteurs et boucles de chronométrage (src/chronometrage.js) : affichage seulement, circuits fermés
+      chronometrage: !c.ouvert && !sansFin && B.chronometrage ? B.chronometrage.creer(nb, L, chrono, c.secteurs && c.secteurs.map(x => sLigne(c, x))) : null
     };
   }
 
@@ -617,13 +620,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       return;
     }
     if (course.mode === 'chrono') {
-      if (!course.chronoParti) { course.chronoParti = true; v.debutTour = tPassage; v.tourValide = true; course.enreg.n = 0; course.enreg.prochain = 0; return; }
+      if (!course.chronoParti) {
+        course.chronoParti = true; v.debutTour = tPassage; v.tourValide = true; course.enreg.n = 0; course.enreg.prochain = 0;
+        if (course.chronometrage) B.chronometrage.depart(course.chronometrage, v);
+        return;
+      }
     } else if (v.passages === 0 || v.fini) return; // départ compté depuis le vert ; rien après l'arrivée
     const temps = tPassage - v.debutTour, valide = v.tourValide !== false, meilleur = valide && (v.meilleur === null || temps < v.meilleur);
     v.debutTour = tPassage; v.tours++; v.tempsTours.push(temps);
     // forme du tour suivant : un rival peu régulier varie un peu (±0,3 % au plus), sans hasard hors de la graine
     if (!v.joueur && v.ia) { const h = mulberry32((Math.imul(v.id + 7, 0x85EBCA6B) ^ Math.imul(v.tours + 3, 0xC2B2AE35)) >>> 0); v.ia.forme = 1 + (h() - .5) * .012 * (1 - v.ia.regularite); }
     if (meilleur) v.meilleur = temps;
+    if (course.chronometrage) B.chronometrage.ligne(course.chronometrage, v, tPassage, temps, valide, meilleur);
     ev.push({ type: 'tour', id: v.id, tour: v.tours, temps, meilleur, valide });
     v.tourValide = true;
     if (course.mode === 'chrono') {
@@ -1022,7 +1030,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
       const v = V[i], a = course.sAvant[i], b = sLigne(c, v.etat.s);
       if(v.etat.recuperation || (v.degats&&(v.degats.casse||B.degats?.uneRouePerdue(v.degats))))v.tourValide=false;
       const replacements=v.etat.repositionnements||0;
-      if(replacements!==v.repositionnements){v.tourValide=false;v.repositionnements=replacements;course.sAvant[i]=b;if(!course.sansFin)v.progression=c.ouvert?b:v.passages*L+b;continue;}
+      if(replacements!==v.repositionnements){v.tourValide=false;v.repositionnements=replacements;course.sAvant[i]=b;if(!course.sansFin)v.progression=c.ouvert?b:v.passages*L+b;if(course.chronometrage)B.chronometrage.replacer(course.chronometrage,v,b);continue;}
       if (c.ouvert && !course.sansFin) {
         const seuil = (c.arrivee === undefined ? L : c.arrivee) - (c.depart || 0);
         if (!v.fini && a < seuil && b >= seuil) {
@@ -1041,6 +1049,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
           }
         } else if (a < 0.25 * L && b > 0.75 * L) v.passages--;
         v.progression = v.passages * L + b;
+        if (course.chronometrage) B.chronometrage.avancer(course.chronometrage, v, a, b, t0, dt);
       }
       if (course.mode === 'chrono' && course.chronoParti && v.joueur && v.tourValide !== false) enregistrer(course, v, course.temps);
     }
@@ -1072,6 +1081,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.strat
     if (c.ouvert) v.etat.s = Math.max(0, Math.min(v.etat.s, c.longueur - 20));
     const ev=B.conduite.replacer(v.etat,c);v.tourValide=false;v.repositionnements=v.etat.repositionnements;
     const i=course.voitures.indexOf(v);if(i>=0)course.sAvant[i]=sLigne(c,v.etat.s);
+    if (course.chronometrage) B.chronometrage.replacer(course.chronometrage, v, sLigne(c, v.etat.s));
     if (!course.sansFin) v.progression=c.ouvert?sLigne(c,v.etat.s):v.passages*c.longueur+sLigne(c,v.etat.s);
     for(const x of ev)x.id=v.id;return ev;
   }

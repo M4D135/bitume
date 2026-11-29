@@ -148,6 +148,14 @@
     const m = Math.floor(t / 60), s = t - 60 * m;
     return m + ':' + s.toFixed(3).padStart(6, '0').replace('.', ',');
   }
+  // tour en cours façon télé : dixièmes tronqués, sans le tremblement des millièmes
+  function chronoDixiemes(t) {
+    if (t == null || !isFinite(t)) return '–';
+    const d = Math.floor(Math.max(0, t) * 10 + 1e-6) / 10, m = Math.floor(d / 60), s = d - 60 * m;
+    return m + ':' + s.toFixed(1).padStart(4, '0').replace('.', ',');
+  }
+  // temps intermédiaire : secondes seules sous la minute (58,980), comme les cartouches des retransmissions
+  function chronoCourt(t) { return t == null || !isFinite(t) ? '–' : t < 60 ? t.toFixed(3).replace('.', ',') : chrono(t); }
   const signe = x => (x < 0 ? '−' : '+');
   function ecartTexte(e, decimales = 1) { return signe(e) + Math.abs(e).toFixed(decimales).replace('.', ','); }
   const enDemo = () => !!session && session.type === 'demo';
@@ -156,6 +164,27 @@
     if (v.humain && co && (co.duo || co.enLigne) && !(v.joueur && !co.duo)) return co.enLigne ? v.nom.slice(0, 10) : 'J' + (v.id + 1);
     return v.joueur && !enDemo() ? 'Vous' : v.nom.replace(/^.\. /, '');
   };
+  // Code à trois lettres de la tour de classement façon télé (David, 29/11 : « inspire toi de ce gui pour notre jeu ») :
+  // les trois premières lettres du nom, sans accent ; « VOUS » pour le joueur seul, J1 à J4 à plusieurs sur une machine.
+  // Deux pilotes au même code : le second prend la première, la deuxième et la dernière lettre (ou la première et les
+  // deux dernières, ou un chiffre). Une fois par course.
+  const codesPilotes = new WeakMap();
+  function codePilote(co, v) {
+    let codes = codesPilotes.get(co);
+    if (!codes) {
+      codes = new Map();
+      const pris = new Set();
+      for (const u of co.voitures) {
+        const court = nomCourt(u), mot = (court.split(/\s+/).pop() || court).normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        let code = court === 'Vous' || /^J\d$/.test(court) ? court.toUpperCase() : mot.slice(0, 3) || '—';
+        if (pris.has(code) && mot.length > 3) code = [mot.slice(0, 2) + mot.slice(-1), mot[0] + mot.slice(-2)].find(c => !pris.has(c)) || code;
+        for (let n = 2; pris.has(code); n++) code = code.slice(0, 2) + n;   // noms courts ou trop proches : un chiffre
+        pris.add(code); codes.set(u, code);
+      }
+      codesPilotes.set(co, codes);
+    }
+    return codes.get(v) || '—';
+  }
 
   // ---------------------------------------------------------------- circuits
   const circuits = [];
@@ -4807,7 +4836,7 @@
 
   // ---------------------------------------------------------------- affichage de course
   const H = {};
-  for (const id of ['h-pos', 'h-sur', 'h-tour', 'h-tours', 'h-actuel', 'h-meilleur', 'h-delta', 'h-delta-ligne', 'h-vitesse', 'h-rapport', 'h-regime', 'h-fps', 'h-sante', 'h-sante-barre', 'c-sante', 'jauge-derive', 'classement', 'feux', 'carte', 'c-position', 'c-tour', 'message', 'sous-message', 'h-virage', 'h-virage-nom', 'h-virage-distance', 'h-virage-annonce']) H[id] = $(id);
+  for (const id of ['h-pos', 'h-sur', 'h-tour', 'h-tours', 'h-actuel', 'h-meilleur', 'h-delta', 'h-delta-ligne', 'h-vitesse', 'h-rapport', 'h-regime', 'h-fps', 'h-sante', 'h-sante-barre', 'c-sante', 'jauge-derive', 'classement', 'feux', 'carte', 'c-position', 'c-tour', 'message', 'sous-message', 'h-virage', 'h-virage-nom', 'h-virage-distance', 'h-virage-annonce', 'h-chronos', 'h-c-pos', 'h-c-couleur', 'h-c-nom', 'h-c-pneu', 'h-secteurs', 'h-passage', 'h-passage-quoi', 'h-passage-delta', 'h-passage-ref']) H[id] = $(id);
   const segments = Array.from(H['jauge-derive'].querySelectorAll('i')), lampes = Array.from(H.feux.querySelectorAll('i'));
   const etiquetteDerive = H['jauge-derive'].querySelector('.etiquette');
   const barre = H['h-regime'].querySelector('.barre');
@@ -4845,6 +4874,7 @@
     etiquette: H4['jauge-derive'].querySelector('.etiquette'), barre: H4['h-regime'].querySelector('.barre') };
   const HUDS = [HUD1, HUD2, HUD3, HUD4];
   const HUD_DOMS = [$('hud'), hud2, hud3, hud4];
+  HUDS.forEach((x, i) => { x.dom = HUD_DOMS[i]; });
   function texte(el, t) { if (el._t !== t) { el._t = t; el.textContent = t; } }
   function attr(el, nom, v) { if (el['_' + nom] !== v) { el['_' + nom] = v; el.setAttribute(nom, v); } }
   function style(el, nom, v) { if (el['_s' + nom] !== v) { el['_s' + nom] = v; el.style.setProperty(nom, v); } }
@@ -4913,19 +4943,29 @@
     attr(H['c-pneus'], 'aria-label', detail + '.');
   }
 
-  // Classement en tour de piste : sept lignes faites une fois par affichage, dans l'ordre où elles peuvent servir (les
-  // trois de tête, la coupure, le joueur et ses deux voisins ; la seule coupure possible suit la troisième ligne).
-  // Une mise à jour ne réécrit que les cellules qui changent ; innerHTML recréait six lignes et vingt-quatre cellules
-  // toutes les 250 ms, avec analyse HTML, style et mise en page.
+  // Tour de classement façon télé (David, 29/11, photo d'une séance télévisée : « inspire toi de ce gui pour notre
+  // jeu ») : un en-tête (tour de la tête de course, dernier tour, arrivée) puis une ligne par voiture, faites une fois
+  // par affichage : rang (la tête dans une case rouge), filet à la couleur de la voiture, code à trois lettres (le nom
+  // entier, en blanc, sur la ligne du pilote suivi), écart sur la voiture précédente relevé aux boucles de
+  // chronométrage (src/chronometrage.js), lettre des pneus. Une mise à jour ne réécrit que les cellules qui changent.
+  // Les lignes « proches » (les trois de tête, le pilote et ses deux voisins) forment la tour réduite ; la feuille de
+  // style montre la tour entière quand la hauteur le permet, la réduite sinon (src/style.css), sans lire la mise en page.
+  const LIGNES_TOUR = 16, LETTRES_PNEUS = Object.freeze({ slicks: 'S', inter: 'I', pluie: 'P', neige: 'N' });
   function lignesClassement(liste) {
+    const entete = document.createElement('li');
+    entete.className = 'tour-entete';
+    const marque = document.createElement('i'), titre = document.createElement('b');
+    marque.className = 'tour-marque'; titre.className = 'tour-titre';
+    entete.appendChild(marque); entete.appendChild(titre); entete._titre = titre;
+    liste.appendChild(entete);
     const lignes = [];
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < LIGNES_TOUR; k++) {
       const li = document.createElement('li');
-      if (k === 3) li.className = 'saut';
-      else for (const c of ['p', 'c', 'n', 'e']) { const s = document.createElement('span'); s.className = c; li.appendChild(s); li['_' + c] = s; }
+      for (const c of ['p', 'c', 'n', 'e', 'g']) { const s = document.createElement('span'); s.className = c; li.appendChild(s); li['_' + c] = s; }
       li.hidden = true;
       liste.appendChild(li); lignes.push(li);
     }
+    lignes.entete = entete;
     return lignes;
   }
   HUD1.lignes = lignesClassement(H.classement); HUD2.lignes = lignesClassement(H2.classement);
@@ -4936,6 +4976,104 @@
     let c = couleursCss.get(v);
     if (c === undefined) { c = 'rgb(' + v.couleur.map(x => Math.round(x * 255)).join(',') + ')'; couleursCss.set(v, c); }
     return c;
+  }
+
+  // Écart d'une ligne de la tour : sur la voiture précédente, à la dernière boucle de chronométrage commune (millièmes,
+  // tours de retard) ; l'estimation continue de course.js juste après un dépassement, faute de boucle commune.
+  const ECART_TOUR = {};
+  function ecartTour(co, T, r, v, lance) {
+    if (v.abandon) return 'Abandon';
+    if (v.etat.stands && !v.fini) return 'Stand';
+    if (!lance) return '';
+    if (r === 0) return 'Tête';
+    if (T) {
+      const e = B.chronometrage.ecart(T, co.classement[r - 1], v.id, ECART_TOUR);
+      if (e.tours > 0) return '+' + e.tours + (e.tours > 1 ? ' tours' : ' tour');
+      if (e.temps >= 0) return ecartTexte(e.temps, 3);
+    }
+    return ecartTexte(v.ecart, T ? 3 : 1);
+  }
+  function majTour(x, S, co, j) {
+    const lignes = x.lignes, nb = co.voitures.length, T = co.chronometrage, lance = co.phase === 'course' || co.phase === 'arrivee';
+    const tete = co.voitures[co.classement[0]], ent = lignes.entete;
+    // en-tête : le tour de la tête de course, comme les retransmissions ; « Dernier tour », puis « Arrivée » au drapeau
+    let titre = 'Classement', etat = 'course';
+    if (!co.c.ouvert && !co.sansFin) {
+      if (co.drapeau !== null) { titre = 'Arrivée'; etat = 'arrivee'; }
+      else if (!lance) titre = 'Départ';
+      else if (co.toursTotal > 1 && tete.tours + 1 >= co.toursTotal) { titre = 'Dernier tour'; etat = 'dernier'; }
+      else titre = 'Tour ' + Math.min(co.toursTotal, tete.tours + 1) + '/' + co.toursTotal;
+    }
+    texte(ent._titre, titre); attr(ent, 'data-etat', etat);
+    // place gagnée ou perdue : une flèche trois secondes, comme les tours des retransmissions
+    let R = x.rangs;
+    if (!R || R.seance !== S) R = x.rangs = { seance: S, rang: new Int16Array(64).fill(-1), t: new Float64Array(64).fill(-Infinity), sens: new Int8Array(64) };
+    const pj = j.position - 1;   // rang du pilote suivi, compté de 0
+    for (let r = 0; r < LIGNES_TOUR; r++) {
+      const li = lignes[r];
+      if (r >= nb) { if (!li.hidden) li.hidden = true; continue; }
+      const v = co.voitures[co.classement[r]], suivie = v === j;
+      if (li._v !== v) { li._v = v; li._c.style.background = couleurCss(v); }
+      texte(li._p, String(r + 1));
+      texte(li._n, suivie ? nomCourt(v) : codePilote(co, v));
+      texte(li._e, ecartTour(co, T, r, v, lance));
+      const type = B.pneus.normaliserType(v.etat.pneus);
+      texte(li._g, LETTRES_PNEUS[type] || 'S'); attr(li._g, 'data-pneus', type);
+      const avant = R.rang[v.id];
+      if (lance && avant >= 0 && avant !== r) { R.sens[v.id] = r < avant ? 1 : -1; R.t[v.id] = co.horloge; }
+      R.rang[v.id] = r;
+      const fleche = co.horloge - R.t[v.id] < 3 ? R.sens[v.id] : 0;
+      const proche = r <= 2 || (r >= pj - 1 && r <= pj + 1), prochePrec = r <= 3 || (r - 1 >= pj - 1 && r - 1 <= pj + 1);
+      classe(li, 'joueur', suivie); classe(li, 'tete', r === 0);
+      classe(li, 'proche', proche); classe(li, 'saut', proche && !prochePrec);
+      classe(li, 'fini', v.fini); classe(li, 'abandon', v.abandon);
+      classe(li, 'stand', !!v.etat.stands && !v.fini && !v.abandon);
+      classe(li, 'meilleur-tour', !!T && T.detenteurTour === v.id);
+      classe(li, 'monte', fleche > 0); classe(li, 'descend', fleche < 0);
+      if (li.hidden) li.hidden = false;
+    }
+  }
+
+  // Cartouche chrono façon télé, pour la voiture de cet affichage : rang, couleur, nom et pneus en tête ; trois barres
+  // de secteurs (violet, vert, jaune ; blanc pour le secteur en cours) ; au passage d'une fin de secteur ou de la ligne,
+  // un second cartouche, quatre secondes, donne l'écart au meilleur tour de la séance au même point et son détenteur.
+  const DUREE_PASSAGE = 4;
+  function majCartouche(x, co, j, T, enLice, fige) {
+    const H = x.h, sansRang = co.mode === 'chrono' || !!co.sansFin;
+    texte(H['h-c-pos'], sansRang ? '–' : String(j.position));
+    classe(H['h-c-pos'], 'tete', !sansRang && j.position === 1);
+    if (x.cVoiture !== j) { x.cVoiture = j; H['h-c-couleur'].style.background = couleurCss(j); }
+    texte(H['h-c-nom'], nomCourt(j));
+    const type = B.pneus.normaliserType(j.etat.pneus);
+    texte(H['h-c-pneu'], LETTRES_PNEUS[type] || 'S'); attr(H['h-c-pneu'], 'data-pneus', type);
+    const sec = H['h-secteurs'], pa = H['h-passage'];
+    if (sec.hidden === !!T) sec.hidden = !T;
+    if (!T) { if (!pa.hidden) pa.hidden = true; return; }
+    const id = j.id, k = T.prochain[id], cases = x.casesSecteurs || (x.casesSecteurs = Array.from(sec.querySelectorAll('i')));
+    const fin = fige || j.fini;   // le tour qui vient de finir reste peint tant que son temps est affiché
+    for (let i = 0; i < 3; i++) {
+      attr(cases[i], 'data-c', String(fin ? T.dernierCouleurs[id * 3 + i] : T.couleurs[id * 3 + i]));
+      classe(cases[i], 'encours', !fin && enLice && i === k);
+    }
+    const tp = T.tPassage[id];
+    if (!(T.passage[id] >= 0 && co.temps >= tp && co.temps - tp < DUREE_PASSAGE)) { if (!pa.hidden) pa.hidden = true; return; }
+    const quoi = T.passage[id], ref = T.refPassage[id], temps = T.tempsPassage[id];
+    // tour non homologué (replacement, sortie) : le temps barré, sans écart, comme un temps annulé à la télévision
+    const annule = T.couleurPassage[id] === B.chronometrage.COULEURS.invalide;
+    texte(H['h-passage-quoi'], (quoi === B.chronometrage.PASSAGES.tour ? 'Tour ' + T.tourPassage[id] : 'Secteur ' + (quoi + 1)) + (annule ? ' · annulé' : ''));
+    attr(pa, 'data-c', String(T.couleurPassage[id]));
+    if (Number.isFinite(ref) && !annule) {
+      const d = temps - ref, qui = T.detenteurPassage[id];
+      texte(H['h-passage-delta'], ecartTexte(d, 3));
+      attr(H['h-passage-delta'], 'data-signe', d < 0 ? 'moins' : d > 0 ? 'plus' : 'egal');
+      texte(H['h-passage-ref'], chronoCourt(ref) + (qui >= 0 && co.voitures[qui] ? ' ' + codePilote(co, co.voitures[qui]) : ''));
+    } else {
+      // premier tour de la séance (pas encore de référence) ou temps annulé : le temps du passage seul
+      texte(H['h-passage-delta'], chronoCourt(temps));
+      attr(H['h-passage-delta'], 'data-signe', 'egal');
+      texte(H['h-passage-ref'], '');
+    }
+    if (pa.hidden) pa.hidden = false;
   }
 
   // Minimap façon télé (David, 28/11 : « la minimap aussi prend l'exemple des capture que je t'avais envoyées de la
@@ -5415,6 +5553,7 @@
     if (x.seance !== S) { x.seance = S; x.tChiffres = x.tPlan = -Infinity; x.essence = null; x.alertes = null; }
     majAnnonceVirage(S, x, j);
     if (x === HUD1) afficherAideRetour(aideRetour(S));
+    if (x.dom) attr(x.dom, 'data-tele', co.mode === 'course' && !co.c.ouvert && !co.sansFin ? 'tour' : 'non');
     if (demo && S.planVu) {
       const p = S.planVu;
       const legende = p.nature ? p.label : p.motif === 'freinage' ? 'Freinage · ' + p.label
@@ -5443,6 +5582,8 @@
       x.tChiffres = horlogeReelle + PERIODE_CHIFFRES;
       const eAct = H['h-actuel']?.previousElementSibling, eMei = H['h-meilleur']?.previousElementSibling, eDel = H['h-delta']?.previousElementSibling;
       if (co.sansFin && j.sansFin) {
+        majCartouche(x, co, j, null, false, false);
+        attr(H['h-actuel'], 'data-c', '0'); classe(H['h-meilleur'], 'violet', false);
         if (eAct) texte(eAct, 'Distance');
         // départ lancé : la ligne du vert prend la place du checkpoint, qui ne compte qu'après
         const ligneLance = co.phase === 'lance' && co.lance ? co.lance : null;
@@ -5472,15 +5613,25 @@
           classe(H['h-delta'], 'avance', false); classe(H['h-delta'], 'retard', false);
         }
       } else {
-        if (eAct) texte(eAct, 'Tour en cours');
+        const T = co.chronometrage;
+        const enLice = chronoMode ? co.chronoParti : (co.phase === 'course' || co.phase === 'arrivee');
+        // la ligne passée (temps figé) ou le drapeau tombé, le cartouche montre le tour bouclé
+        const fige = !!T && !j.fini && co.temps - T.tFin[j.id] < DUREE_PASSAGE;
+        const numTour = fige || j.fini ? j.tours : chronoMode ? j.tours + 1 : Math.min(co.toursTotal, j.tours + 1);
+        if (eAct) texte(eAct, co.c.ouvert || (chronoMode && !enLice) || !numTour ? 'Tour en cours' : 'Tour ' + numTour + (chronoMode ? '' : '/' + co.toursTotal));
         if (eMei) texte(eMei, 'Meilleur');
         classe(H['h-meilleur'], 'avance', false);
+        // violet : le meilleur tour du pilote est aussi celui de la séance
+        classe(H['h-meilleur'], 'violet', !!T && T.detenteurTour === j.id);
         if (B.alertesRoute) marquerAlertes(x, null);
         if (eDel) texte(eDel, 'Écart');
-        const enLice = chronoMode ? co.chronoParti : (co.phase === 'course' || co.phase === 'arrivee');
+        // Le tour en cours se lit en dixièmes ; la ligne passée, le temps du tour reste quatre secondes, en millièmes
+        // et à sa couleur (violet, vert, jaune), comme sur les cartouches des retransmissions.
         const actuel = j.fini ? j.tempsTours[j.tempsTours.length - 1] : enLice ? co.temps - j.debutTour : null;
-        texte(H['h-actuel'], chrono(actuel));
+        texte(H['h-actuel'], fige ? chrono(T.dernierTemps[j.id]) : j.fini ? chrono(actuel) : chronoDixiemes(actuel));
+        attr(H['h-actuel'], 'data-c', T && (fige || j.fini) ? String(T.couleurTour[j.id]) : '0');
         texte(H['h-meilleur'], chrono(j.meilleur));
+        majCartouche(x, co, j, T, enLice, fige);
         // écart en direct avec le meilleur tour, à distance égale
         let delta = null;
         if (enLice && !j.fini && S.profilMeilleur) {
@@ -5551,27 +5702,12 @@
     H.feux.hidden = !feuxVisibles;
     if (feuxVisibles) lampes.forEach((l, k) => classe(l, 'allume', k < co.feux.allumes));
 
-    // tour de classement : tête de course et voisins du joueur (rangs 0 à 2, puis du rang devant le joueur à celui
-    // derrière lui), sur les lignes faites une fois ; la coupure suit la troisième ligne quand les rangs sautent
+    // tour de classement façon télé, quatre fois par seconde
     if (!chronoMode && (!S.prochainClassement || co.horloge >= S.prochainClassement)) {
       S.prochainClassement = co.horloge + .25;
       // En ligne la course continue sous la pause, y compris le service de l’autre pilote local.
       if (ecran === 'pause' && S.enLigne && x === HUD1) majPneusStands();
-      const lignes = x.lignes, lance = co.phase === 'course' || co.phase === 'arrivee';
-      let n = 0, prec = -1, saut = false;
-      for (let r = 0; r < nb && n < 6; r++) {
-        if (r > 2 && (r < j.position - 2 || r > j.position)) continue;
-        if (prec >= 0 && r > prec + 1) saut = true;
-        const v = co.voitures[co.classement[r]], li = lignes[n < 3 ? n : n + 1];
-        if (li._v !== v) { li._v = v; li._c.style.background = couleurCss(v); }
-        texte(li._p, String(r + 1)); texte(li._n, nomCourt(v));
-        texte(li._e, v.abandon ? 'Abandon' : !lance ? '' : r === 0 ? 'Tête' : ecartTexte(v.ecart));
-        classe(li, 'joueur', v === j);
-        if (li.hidden) li.hidden = false;
-        n++; prec = r;
-      }
-      for (let k = n; k < 6; k++) { const li = lignes[k < 3 ? k : k + 1]; if (!li.hidden) li.hidden = true; }
-      if (lignes[3].hidden === saut) lignes[3].hidden = !saut;
+      majTour(x, S, co, j);
     }
     H.classement.hidden = chronoMode;
 

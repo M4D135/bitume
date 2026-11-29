@@ -36,6 +36,7 @@ Une seule page HTML, moteur FERRO (rendu WebGPU et shaders WGSL), tout est calcu
 | `src/decor.js` | Décor tiré du circuit : nappes (chaussée, accotements, terrain, eau) et lots (arbres, tribunes, portique, glissières) |
 | `src/conduite.js` | Conduite : modèle à deux essieux (transfert de charge, ellipse d'adhérence, lacet), intégré dans la caisse puis porté en repère de Frenet (s, d) ; boîte, départ, pente, aspiration, aide au volant, dérive chargée, turbo, glissières |
 | `src/course.js` | Grille, feux, IA, contacts, tours, drapeau, classement, fantôme du chrono |
+| `src/chronometrage.js` | Chronométrage façon télé, affichage seulement : trois secteurs aux limites des portiques, couleurs violet, vert, jaune, annulé ; boucles tous les ~100 m pour les écarts de la tour |
 | `src/son.js` | Synthèse Web Audio : moteur, rivaux, pneus, vibreur, herbe, chocs, signaux |
 | `src/carene.js` | Carènes (peau entre sections en superellipse) et tubes lisses, en triangles pour les formes libres du moteur |
 | `src/main.js` | Main gantée du pilote en carènes et tubes (gant, paume, garde, manchette, sangle), prise à 3 h sur la branche ; la gauche en miroir |
@@ -45,7 +46,7 @@ Une seule page HTML, moteur FERRO (rendu WebGPU et shaders WGSL), tout est calcu
 | `src/humain-donnees.js`, `src/humain-corps.js` | Tête et corps procéduraux d'EMPRISE (copies exactes du commit 509b2ec) : le pilote, sous son casque |
 | `src/reseau.js` | Jeu en ligne à deux : salon, liaison WebRTC (repli par le salon), horloge commune, paquets d'état, prolongation |
 | `serveur/salon.mjs` | Salon du jeu en ligne (Node, sans dépendance) : codes de partie, mise en relation, relais |
-| `src/jeu.js` | Coque : boucle à pas fixe, commandes, caméras, rendu d'une image, affichage (minimap façon télé : carte entière des circuits fermés, vue de zone des parcours longs), menus, démo, stockage local |
+| `src/jeu.js` | Coque : boucle à pas fixe, commandes, caméras, rendu d'une image, affichage (habillage télé : tour de classement, cartouches de chrono et de passage, minimap : carte entière des circuits fermés, vue de zone des parcours longs), menus, démo, stockage local |
 | `src/index.html`, `src/style.css` | Page (gabarit `/*STYLE*/`, `<!--MODULES-->`) et style, polices du système |
 | `src/meteo.js` | Fronts météo, pluie projetée dans le monde, vent et humidité persistante, adaptés d’EMPRISE |
 | `src/moteur/renderer.js` | FERRO repris d’EMPRISE, adaptations BITUME (voir PROVENANCE.md) |

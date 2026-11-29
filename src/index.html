@@ -34,10 +34,13 @@
       </div>
       <div id="h-box" class="guidage-box" hidden></div>
       <div id="feux" class="feux" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="chronos">
-        <div class="ligne-chrono"><span class="etiquette">Tour en cours</span><span class="temps" id="h-actuel">–</span></div>
-        <div class="ligne-chrono"><span class="etiquette">Meilleur</span><span class="temps" id="h-meilleur">–</span></div>
+      <div class="chronos" id="h-chronos">
+        <div class="tete-chrono" aria-hidden="true"><b class="pos" id="h-c-pos">–</b><i class="couleur" id="h-c-couleur"></i><span class="nom" id="h-c-nom"></span><span class="lettre-pneu" id="h-c-pneu" data-pneus="slicks">S</span></div>
+        <div class="ligne-chrono actuel"><span class="etiquette">Tour en cours</span><span class="temps" id="h-actuel">–</span></div>
+        <div class="ligne-chrono meilleur"><span class="etiquette">Meilleur</span><span class="temps" id="h-meilleur">–</span></div>
         <div class="ligne-chrono delta" id="h-delta-ligne"><span class="etiquette">Écart</span><span class="temps" id="h-delta">–</span></div>
+        <div class="secteurs" id="h-secteurs" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+        <div class="passage-chrono" id="h-passage" aria-hidden="true" hidden><span class="quoi" id="h-passage-quoi"></span><b class="ecart-passage" id="h-passage-delta"></b><span class="ref" id="h-passage-ref"></span></div>
       </div>
     </div>
 
