@@ -6,6 +6,37 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre (nuit) — image embarquée d'un rival sous la tour (lot TV2b) : 0.2.365, non déployée. En ligne : toujours
+0.2.353.**
+- **Demande** : David, 29/11, photos d'une séance qualificative télévisée : sous la tour de classement, l'image
+  embarquée d'un rival (« RUSSELL »). Dernier morceau du lot TV2.
+- **Fait** (`src/jeu.js`, `src/style.css`) :
+  - sous la tour, une image 16/9 de 196 × 110 et sa légende façon tour : rang (case rouge en tête), couleur, nom,
+    « Embarquée ». Le rival est la voiture qui précède celle de l'affichage, à défaut celle qui la suit, puis la tête ;
+    en piste seulement (ni arrivée, ni abandon, ni stand), gardé huit secondes au moins (`choisirEmbarquee`, avec la
+    tour, quatre fois par seconde) ;
+  - caméra de télévision : monoplace, derrière l'arceau et plus haut que la vue « arceau » (casque, rétroviseurs et
+    roues avant au bas de l'image) ; 205, au bord avant du pavillon (capot au bas de l'image) (`ANCRAGES_EMBARQUEE`) ;
+  - rendu par le second moteur FERRO, celui des rétroviseurs, hors du cockpit (où ses glaces le prennent) : sa toile
+    passe en 196 × 110 le temps de l'image, `tailleGlaces` lui rend sa taille au retour des glaces ; seule une
+    présentation de plus, créée à la préparation (`preparerEmbarquee`). Cadence des glaces du profil, 30 Hz au plus
+    (15 en Éco) ; rien en qualité basse ni avec les rétroviseurs « Simple ». Ni ombres ni halo ; décor, voitures à
+    moins de 300 m devant (le rival en modèle complet), traces, flammes et feux ;
+  - courses sur circuit, vues extérieures (ni cockpit ni arceau), un seul joueur à l'écran, hors tactile ;
+  - la tour tient dans la hauteur que lui laissent l'écran et la carte à gauche ; ce qui n'y tient pas passe dans une
+    colonne masquée : l'image ne paraît qu'entière, et n'est peinte que vue (IntersectionObserver sur la tour). À
+    1 280 × 720 avec douze voitures et la carte en bas à gauche, elle tient ; carte en haut à gauche, non ;
+  - `remplirPilote` : le pilote de la pose, commun à la vue principale et à l'image embarquée.
+- **Mesure** (1 280 × 720, qualité haute, 30 images/s) : l'image coûte environ 213 appels de dessin (417 000 triangles)
+  par rendu, sans écart visible sur le temps CPU d'une image (5,3 ms avec, 5,6 ms sans : bruit) ; aucune création
+  tardive.
+- **Contrôle** : nouveau `image-embarquee` (choix du rival et tenue des huit secondes exécutés depuis `src/jeu.js`,
+  toile et tour accordées, garde-fous du rendu) ; `retroviseurs-reflexion` inchangé (ses deux échecs connus, mêmes
+  qu'en 0.2.364 ; le contrôle du moteur partagé passe). Captures : monoplace et 205, retour au cockpit avec des glaces
+  justes, carte en haut à gauche sans image. La ligne de l'image naît avec le moteur des glaces (`preparerEmbarquee`),
+  pas avec la tour : les bacs à sable de `hud-pneus` et `split-screen` ne la voient pas.
+- **Suite complète** : 266 fichiers, les mêmes 47 échecs connus qu'en 0.2.364.
+
 **29 novembre (nuit) — gros chocs qui sautent et brûlent (lot X1) : 0.2.364, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 29/11 : « lors de gros crash aussi ça doit péter bruler etc ».
 - **Fait** :

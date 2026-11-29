@@ -6,10 +6,10 @@ Ce fichier est tenu à jour à chaque lot. C'est le point d'entrée pour reprend
 David, 29/11/2026 : « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » ; « assure un
 fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens ».
 
-## État au 29 novembre 2026, 2 h 45
+## État au 29 novembre 2026, 3 h 15
 
-- Dernière version construite : 0.2.364 (gros chocs qui sautent et brûlent) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`) ; 0.2.361 = 205 GTI dans le jeu (`4c51caf`).
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.364 attendent un GO de David (`./deposer.sh`).
+- Dernière version construite : 0.2.365 (image embarquée d'un rival sous la tour) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`) ; 0.2.361 = 205 GTI dans le jeu (`4c51caf`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.365 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -27,7 +27,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | # | Lot | Contenu | État |
 |---|---|---|---|
 | 1 | B1 | Santé juste quand la voiture brûle | Fait 0.2.362 |
-| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; voitures au stand marquées | En partie (0.2.363) : reste l'image embarquée (TV2b) |
+| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; voitures au stand marquées | Fait 0.2.365 (0.2.363 pour le reste) |
 | 3 | X1 | Gros chocs : explosion, incendie, débris | Fait 0.2.364 |
 | 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | À faire |
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | À faire |
@@ -48,7 +48,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 
 | Demande de David | État | Lot |
 |---|---|---|
-| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | En partie 0.2.363 : cartouches des voisins, référence et détenteur, nom sur la vitesse, badge « Stand » (« P » désigne déjà les pneus pluie) | TV2b : image embarquée |
+| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | Fait : 0.2.363 pour les cartouches des voisins, la référence et son détenteur, le nom sur la vitesse, le badge « Stand » (« P » désigne déjà les pneus pluie) ; 0.2.365 pour l'image embarquée du rival sous la tour | — |
 | « surtout pour la carte du circuit », avec la vidéo de la carte télé (`20261128_181022.mov`) | Fait 0.2.359, revue contre la vidéo le 29/11 : tube blanc, pastilles ; les codes des voisins sur la carte restent écartés (« pas les noms ») | — |
 | « lors de gros crash aussi ça doit péter bruler etc » | Fait 0.2.364 : toute casse franche (30 m/s) met le feu, de toute voiture et dans tous les modes ; à 36 m/s la voiture saute (boule de feu, débris, bruit). Le feu d'un choc coûte de la puissance et baisse seul en 30 s au plus ; au stand, les extincteurs l'éteignent | X1 |
 | « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | À faire. Existe : pompiers au box (0.2.355) | X2 |
