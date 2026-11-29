@@ -72,43 +72,51 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   }
 
   // ---------------------------------------------------------------- thèmes
+  // C1 : hauteur au-dessus de l'horizon, azimut de la caméra FERRO (0° vers -z, 90° vers +x).
+  // Calculé une fois par thème : soleil et lune restent dans le champ de conduite, sans suivre la caméra.
+  function directionSoleil(hauteur, azimut) {
+    const h = hauteur * Math.PI / 180, a = azimut * Math.PI / 180;
+    return [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
+  }
+  // La descente de Larche regarde à l'opposé des Lacets de l'Aiglière, bien que leur thème soit commun.
+  const SOLEIL_LARCHE = Object.freeze(directionSoleil(18, 100));
   const THEMES = {
     ovale: B.ovaleForgesDecor?.theme,
     foret: {
-      atmosphere: { skyTop: [.15, .35, .62], skyBottom: [.66, .77, .85], fog: [.62, .70, .75], sunDirection: [.52, .58, .40], sunColor: [1.32, 1.13, .90], ambient: [.30, .35, .38], fogDensity: .0011, wind: .55, biome: 'foret' },
+      atmosphere: { skyTop: [.15, .35, .62], skyBottom: [.66, .77, .85], fog: [.62, .70, .75], sunDirection: directionSoleil(20, 120), sunColor: [1.32, 1.13, .90], ambient: [.30, .35, .38], fogDensity: .0011, wind: .55, biome: 'foret' },
       herbe: [.19, .33, .10], herbeClaire: [.26, .40, .13], terre: [.25, .30, .12], relief: 26, echelle: 430, essence: 'feuillu', densite: .62, marge: 760
     },
     cote: {
-      atmosphere: { skyTop: [.11, .39, .72], skyBottom: [.74, .84, .91], fog: [.70, .79, .86], sunDirection: [-.42, .64, .38], sunColor: [1.40, 1.20, .94], ambient: [.34, .38, .41], fogDensity: .0009, wind: .85, biome: 'cote' },
+      atmosphere: { skyTop: [.11, .39, .72], skyBottom: [.74, .84, .91], fog: [.70, .79, .86], sunDirection: directionSoleil(20, 130), sunColor: [1.40, 1.20, .94], ambient: [.34, .38, .41], fogDensity: .0009, wind: .85, biome: 'cote' },
       herbe: [.34, .40, .17], herbeClaire: [.42, .47, .21], terre: [.40, .40, .22], sable: [.80, .72, .52], relief: 14, echelle: 380, essence: 'pin', densite: .38, marge: 820, eau: -4
     },
     montagne: {
-      atmosphere: { skyTop: [.09, .29, .62], skyBottom: [.62, .74, .87], fog: [.67, .75, .83], sunDirection: [.30, .70, -.46], sunColor: [1.30, 1.19, 1.02], ambient: [.32, .37, .43], fogDensity: .00075, wind: .7, biome: 'montagne' },
+      atmosphere: { skyTop: [.09, .29, .62], skyBottom: [.62, .74, .87], fog: [.67, .75, .83], sunDirection: directionSoleil(18, 55), sunColor: [1.30, 1.19, 1.02], ambient: [.32, .37, .43], fogDensity: .00075, wind: .7, biome: 'montagne' },
       herbe: [.21, .33, .14], herbeClaire: [.29, .40, .17], terre: [.28, .31, .17], roche: [.47, .46, .43], neige: [.94, .96, .99], relief: 44, echelle: 520, essence: 'conifere', densite: .5, marge: 1050, montagnes: true
     },
     islande: {
-      atmosphere: { skyTop: [.12, .25, .43], skyBottom: [.66, .73, .77], fog: [.54, .62, .67], sunDirection: [-.58, .37, .46], sunColor: [1.12, 1.17, 1.22], ambient: [.31, .36, .41], fogDensity: .00062, wind: 1.05, biome: 'islande' },
+      atmosphere: { skyTop: [.12, .25, .43], skyBottom: [.66, .73, .77], fog: [.54, .62, .67], sunDirection: directionSoleil(19, 232), sunColor: [1.12, 1.17, 1.22], ambient: [.31, .36, .41], fogDensity: .00062, wind: 1.05, biome: 'islande' },
       herbe: [.19, .26, .105], herbeClaire: [.31, .39, .16], terre: [.095, .105, .115], roche: [.14, .15, .165],
       relief: 42, echelle: 300, essence: null, densite: 0, marge: 1050, volcanique: true
     },
     desert: {
-      atmosphere: { skyTop: [.12, .33, .60], skyBottom: [.88, .76, .56], fog: [.74, .58, .39], sunDirection: [.61, .59, -.34], sunColor: [1.43, 1.16, .82], ambient: [.40, .34, .29], fogDensity: .00055, wind: .8, biome: 'desert' },
+      atmosphere: { skyTop: [.12, .33, .60], skyBottom: [.88, .76, .56], fog: [.74, .58, .39], sunDirection: directionSoleil(20, 61), sunColor: [1.43, 1.16, .82], ambient: [.40, .34, .29], fogDensity: .00055, wind: .8, biome: 'desert' },
       herbe: [.63, .39, .18], herbeClaire: [.78, .56, .29], terre: [.56, .29, .13], roche: [.43, .19, .09], sable: [.80, .61, .36],
       relief: 34, echelle: 390, essence: null, densite: 0, marge: 1050, aride: true
     },
     asie: {
-      atmosphere: { skyTop: [.10, .31, .43], skyBottom: [.69, .81, .77], fog: [.51, .66, .63], sunDirection: [-.58, .52, -.38], sunColor: [1.20, 1.24, 1.06], ambient: [.30, .39, .36], fogDensity: .00056, wind: .45, biome: 'asie' },
+      atmosphere: { skyTop: [.10, .31, .43], skyBottom: [.69, .81, .77], fog: [.51, .66, .63], sunDirection: directionSoleil(19, 205), sunColor: [1.20, 1.24, 1.06], ambient: [.30, .39, .36], fogDensity: .00056, wind: .45, biome: 'asie' },
       herbe: [.13, .35, .24], herbeClaire: [.30, .48, .30], terre: [.24, .31, .22], roche: [.52, .57, .53],
       relief: 24, echelle: 370, essence: 'feuillu', densite: .28, marge: 1120, karstique: true
     },
     // Baïkal : rive rocheuse, promontoire, forêt boréale mixte et hameaux. Le relief de la piste 13A est conservé.
     baikal: {
-      atmosphere: { skyTop: [.12, .31, .54], skyBottom: [.70, .80, .85], fog: [.60, .70, .76], sunDirection: [.48, .62, -.39], sunColor: [1.22, 1.18, 1.08], ambient: [.31, .37, .41], fogDensity: .0007, wind: .65, biome: 'baikal' },
+      atmosphere: { skyTop: [.12, .31, .54], skyBottom: [.70, .80, .85], fog: [.60, .70, .76], sunDirection: directionSoleil(20, 300), sunColor: [1.22, 1.18, 1.08], ambient: [.31, .37, .41], fogDensity: .0007, wind: .65, biome: 'baikal' },
       herbe: [.20, .32, .17], herbeClaire: [.34, .42, .23], terre: [.30, .32, .25], roche: [.45, .46, .44],
       sable: [.42, .45, .43], relief: 30, echelle: 470, essence: 'conifere', densite: .48, marge: 1050, eau: -8, baikal: true
     },
     pacifique: {
-      atmosphere: { skyTop: [.12, .32, .54], skyBottom: [.73, .82, .85], fog: [.59, .70, .73], sunDirection: [-.64, .48, .31], sunColor: [1.36, 1.19, .93], ambient: [.31, .37, .40], fogDensity: .00048, wind: .95, biome: 'pacifique' },
+      atmosphere: { skyTop: [.12, .32, .54], skyBottom: [.73, .82, .85], fog: [.59, .70, .73], sunDirection: directionSoleil(20, 55), sunColor: [1.36, 1.19, .93], ambient: [.31, .37, .40], fogDensity: .00048, wind: .95, biome: 'pacifique' },
       herbe: [.40, .39, .21], herbeClaire: [.62, .55, .32], terre: [.37, .29, .20], roche: [.40, .36, .31], sable: [.23, .27, .27],
       relief: 31, echelle: 410, essence: 'conifere', densite: .35, marge: 1120, eau: -58, pacifique: true
     }
@@ -2103,10 +2111,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const qualite = normaliserQualite(options.qualite);
     const organique = options.organique === true && !!B.lieux;
     const thBrut = organique ? appliquerPalettePhoto(baseTheme, c.theme) : Object.assign({}, baseTheme);
-    // Route sans fin : toutes les fenêtres gardent le soleil de la route (c.soleil, src/route-sans-fin.js), relief et
-    // carte d'ombre compris ; un thème gelé n'est jamais modifié
-    const th = Array.isArray(c.soleil) && thBrut.atmosphere
-      ? Object.assign({}, thBrut, { atmosphere: Object.assign({}, thBrut.atmosphere, { sunDirection: c.soleil.slice(0, 3) }) })
+    // Route sans fin : son soleil fixe reste prioritaire, relief et carte d'ombre compris. Larche a son propre
+    // azimut, choisi sur la descente réelle ; les autres circuits gardent celui de leur thème. Aucun thème partagé
+    // n'est modifié, y compris quand Larche et les Cimes se succèdent dans la démo.
+    const soleil = Array.isArray(c.soleil) ? c.soleil : c.id === 'larche' ? SOLEIL_LARCHE : null;
+    const th = soleil && thBrut.atmosphere
+      ? Object.assign({}, thBrut, { atmosphere: Object.assign({}, thBrut.atmosphere, { sunDirection: soleil.slice(0, 3) }) })
       : thBrut;
     const g = (c.graine * 7919 + 13) >>> 0, r = alea(g);
     const pierresProcedurales = c.theme === 'montagne' && qualite === 'high'

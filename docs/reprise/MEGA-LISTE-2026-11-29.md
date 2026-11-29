@@ -6,11 +6,18 @@ Ce fichier est tenu à jour à chaque lot. C'est le point d'entrée pour reprend
 David, 29/11/2026 : « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » ; « assure un
 fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens ».
 
-## État au 29 novembre 2026, 6 h 30
+## État au 29 novembre 2026 — reprise C1
 
-- Dernière version construite : 0.2.369 (conduite de la 205 GTI) ; 0.2.368 = course musclée (`7078f78`) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
+- Candidate **0.2.370 (C1)** sauvegardée sur `candidat-c1-0.2.370` : sources, HTML, tests et preuves.
+  Midi à 18–20°, direction propre à Larche et couverture des ombres corrigée ; huit contrôles géométriques passent.
+  Les 48 échecs fonctionnels de la référence Linux restent identiques ; deux seuils de temps sont instables.
+  Les captures Linux ont été rejetées (présentation noire, également reproduite par une mire sans le jeu).
+  **Réception des images et des 60 images/s sur le Mac encore requise.** Le runtime de `main` reste en 0.2.369.
+  Ce checkpoint met le suivi à jour ; aucun déploiement.
+
+- Version précédente : 0.2.369 (conduite de la 205 GTI) ; 0.2.368 = course musclée (`7078f78`) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
 - 10 h 45 : la session Claude s'est arrêtée à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), pendant la mesure du lot C1. Aucun code C1 écrit ; les mesures, les captures et le prompt de reprise pour ChatGPT sont poussés (`CIEL-C1-2026-11-29.md`, `PROMPT-CHATGPT-2026-11-29.md`).
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.369 attendent un GO de David (`./deposer.sh`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.370 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -34,7 +41,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
-| 8 | C1 | Soleil, lune et nuages visibles | En cours : mesures faites le 29/11 (`CIEL-C1-2026-11-29.md`), code à écrire |
+| 8 | C1 | Soleil, lune et nuages visibles | En partie — candidate 0.2.370 sur `candidat-c1-0.2.370` : code et 8 contrôles géométriques prêts ; suite sans nouvel échec fonctionnel. Captures Linux rejetées, réception graphique et 60 images/s Mac à faire. Runtime main toujours 0.2.369. `CIEL-C1-2026-11-29.md` |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
@@ -61,7 +68,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |
 | « pareil pour larche viandio » ; « surtout arrivé vinadio, il fait arriver sur la place du village , station parking bar hotels etc, les vrais go streetview » | À faire | V2 |
 | « santé neuve alors que la voiture est en feu ??? » | Fait 0.2.362 : « En feu · NN % », la santé suit la puissance perdue puis le brasier | B1 |
-| « on doit voir lune et soleil et nuages etc » | En cours : le ciel FERRO dessine les trois, mais le soleil est à 37–53° de hauteur et n'entre jamais dans le cadre (mesuré sur les neuf circuits, 29/11). Plan et captures : `CIEL-C1-2026-11-29.md` | C1 : baisser midi à 18–25°, lune et nuages visibles partout |
+| « on doit voir lune et soleil et nuages etc » | En partie, candidate 0.2.370 sur `candidat-c1-0.2.370` : midi à 18–20°, Larche distinct des Cimes, ombres basses et tests. Présentation WebGPU Linux bloquée même sans le jeu ; images et cadence Mac à recevoir. `CIEL-C1-2026-11-29.md` | C1 — réception ouverte |
 | « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
 | « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
 | « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |
