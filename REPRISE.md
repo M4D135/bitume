@@ -3,6 +3,9 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
+[`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
+
 **29 novembre (nuit) — 205 GTI dans le jeu : 0.2.361, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 28/11 : « menu choix du vehicule », « si on choisit la gti […] que des gti » ; 29/11, sur la
   révision 6 : « c ok modele gti terminé par chatgpt ».

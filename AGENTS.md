@@ -534,3 +534,31 @@ Au premier lancement d’une version, mesurer les performances sur le périphér
   choisi « Essayer AgX ». 0.2.352 rendait avec AgX quand l'adresse portait `?rendu=agx`, ferro sinon. Après l'essai :
   « fais au mieux, moi je vois pas difference ». Depuis 0.2.353, AgX est le défaut (celui de FERRO) ; `?rendu=ferro`
   redonne la courbe de 0.3.38. La force du halo reste à 1.
+
+## Décisions de David — 29 novembre 2026, nuit
+
+Ses mots, l'état de chaque demande et l'ordre des lots sont dans `docs/reprise/MEGA-LISTE-2026-11-29.md`. Ce
+qu'ils fixent :
+
+- **Suivi** : « assure un fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens ».
+  La grande liste est mise à jour et poussée à chaque lot, avec `REPRISE.md`. Une nouvelle demande y entre avant
+  tout code.
+- **205 GTI** : « c ok modele gti terminé par chatgpt ». Le modèle r6 est dans le jeu depuis 0.2.361 : l'attente du
+  28/11 au soir est levée. Suite : « prepare nouvelle conduite poids etc chassi repartition hauteur bruit rauque »
+  (lot G4).
+- **Crashs** : « lors de gros crash aussi ça doit péter bruler etc ». Les pompiers et d'autres membres de l'équipe
+  prennent parfois feu, paniquent, tombent et meurent. Le pilote sort de la voiture en feu ; une explosion le projette
+  et l'enflamme (« vrai scene de panique et realisme »). Lots X1 à X3.
+- **Arcade** : « conduite musclee et caméra arcade dynamique » (lot D1).
+- **Musique** : « petite musique a la outrun avec poste et changement zik possible en mode infini ». Pour la Route
+  sans fin seulement, cette demande lève la règle « pas de musique sauf à l'écran titre » du 12/11. Les morceaux sont
+  originaux et procéduraux, le poste se coupe ; `verifications/son.test.mjs` devra distinguer le poste (lot R1).
+- **Circulation** : « voitures pnj aussi », « dans les deux sens » (lot N1).
+- **Lieux réels** : Marseille, puis Larche–Vinadio jusqu'à la place de Vinadio (« station parking bar hotels etc, les
+  vrais »). Google Maps et Street View servent à regarder ; emprises et relief viennent de données ouvertes, avec leur
+  provenance (lots V1 et V2).
+- **Arbres** : « beaucoup plus denses et massifs et detaillé », d'après la méthode des arbres gratuits d'Unreal, sans
+  maillage ni texture importés ; variétés selon le biome et la saison (lots T1 à T4).
+- **Ciel et image** : « on doit voir lune et soleil et nuages » ; « ajoute tous les effets graphiques possibles afin
+  de faire gerer ça au gpu », « simulation photorealiste », « un film » (lots C1, P1 et suivants).
+- **Défaut** : « santé neuve alors que la voiture est en feu ??? » (lot B1).

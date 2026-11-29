@@ -1,0 +1,130 @@
+# BITUME — grande liste des demandes de David
+
+Ce fichier est tenu à jour à chaque lot. C'est le point d'entrée pour reprendre le travail si une session s'arrête
+(panne de jetons, coupure) : lire ce fichier, puis le haut de `REPRISE.md`.
+
+David, 29/11/2026 : « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » ; « assure un
+fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens ».
+
+## État au 29 novembre 2026, 2 h 30
+
+- `main` : `4c51caf`, version 0.2.361 (205 GTI dans le jeu).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.361 attendent un GO de David (`./deposer.sh`).
+- Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
+  par David ; personne ne change sa visibilité sans lui.
+
+Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David**.
+
+## Tenir cette liste
+
+- Chaque lot met à jour sa ligne (état, version, commit) et ajoute son entrée en haut de `REPRISE.md`. Le commit est
+  ensuite poussé sur `origin/main`.
+- Une nouvelle demande de David entre ici, avec ses mots et sa date, avant tout code.
+- Les fiches détaillées restent dans `docs/reprise/`. Cette liste ne garde que l'état et le prochain pas.
+
+## Ordre de travail
+
+| # | Lot | Contenu | État |
+|---|---|---|---|
+| 1 | B1 | Santé juste quand la voiture brûle | À faire |
+| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; « P » des voitures aux stands | À faire |
+| 3 | X1 | Gros chocs : explosion, incendie, débris | À faire |
+| 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | À faire |
+| 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | À faire |
+| 6 | D1 | Conduite musclée et caméra arcade dynamique | À faire |
+| 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | À faire |
+| 8 | C1 | Soleil, lune et nuages visibles | À faire |
+| 9 | N1 | Voitures PNJ dans les deux sens | À faire |
+| 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
+| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
+| 12 | V1 | Marseille d'après les vrais lieux | À faire |
+| 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | À faire |
+| 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | À faire |
+| 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | À faire |
+| 16 | F1 | Fumée des pneus sans boules | À faire |
+| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | À faire |
+
+## 1. Demandes du 29 novembre (nuit)
+
+| Demande de David | État | Lot |
+|---|---|---|
+| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | À faire | TV2 |
+| « surtout pour la carte du circuit », avec la vidéo de la carte télé (`20261128_181022.mov`) | En partie : carte façon télé en 0.2.359 | TV2 : la revoir image par image contre la vidéo |
+| « lors de gros crash aussi ça doit péter bruler etc » | À faire. Existe : feu moteur et explosion en Route sans fin, joueur seul (0.2.355) | X1 |
+| « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | À faire. Existe : pompiers au box (0.2.355) | X2 |
+| « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté'et prend feu bref vrai scene de panique et realisme » | À faire | X3 |
+| « le coté arcade du jeu avec conduite musclee et caméra arcade dynamique » | En partie : caméra de poursuite vivante en 0.2.356 (non déployée) | D1 |
+| « ensuite il faudra vraiment travailler les arbres que je veux beaucoup plus denses et massifs et detaillé comme dit plus haut » ; « prend pour les arbres les modeles unreal'gratuitsnet procedure les pour generer les meme , photo realistes et plusieurs varietés selon biome biensur et saison etc » | À faire. Étude : `ARBRES-2026-11-28.md` | T1 à T4 |
+| « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » | Fait : ce fichier | — |
+| « tu prends en compte tout ce que je demande là ? » | Oui : tout est dans cette liste | — |
+| « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |
+| « pareil pour larche viandio » ; « surtout arrivé vinadio, il fait arriver sur la place du village , station parking bar hotels etc, les vrais go streetview » | À faire | V2 |
+| « santé neuve alors que la voiture est en feu ??? » | À faire : la santé affichée ignore le feu (`B.degats.sante`) | B1 |
+| « on doit voir lune et soleil et nuages etc » | En partie : le ciel de FERRO dessine soleil, lune et nuages ; lever et coucher du soleil en Route sans fin (0.2.356) | C1 : les rendre visibles partout, de jour comme de nuit |
+| « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
+| « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
+| « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |
+| « assure un fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens » | Fait : ce fichier, mis à jour et poussé à chaque lot | — |
+| « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit rauque etc pour acuellir le modele 3d chatgpt et aussi faire un le un menu selection des vehicules » | Menu : Fait 0.2.361. Conduite et son : À faire | G4 |
+| « modele gti ok dispo sur le github » ; « c ok modele gti terminé par chatgpt » | Fait 0.2.361 : le modèle r6 roule dans le jeu, toute la grille en 205 | G4 à G7 |
+| « inspire toi de ce gui pour notre jeu » (photo d'une séance qualificative) | Fait 0.2.360 : tour de classement, secteurs, cartouches | TV2 pour la suite |
+
+## 2. Demandes du 28 novembre
+
+| Demande de David | État | Lot |
+|---|---|---|
+| « la minimap aussi prend l'exemple des capture que je t'avais envoyées de la minimap de la tv » ; « que la map et les points des adversaire pas les noms » ; « pour les maps longues, il faudra faire un systeme de zoom sur zone pour permettre d'anticiper les virages » ; « ecris pas virage, juste les numeros mm le 1 » | Fait 0.2.359 | — |
+| « ces ronds de fumées c'est nase ça fait vieille 3D » | Fait 0.2.358 pour les gerbes d'eau. La fumée des pneus reste en boules | F1 |
+| « pas d'arc en ciel ça fait lgbt, reste plus sobre » (vignettes du menu) | Fait 0.2.356 : vignette sobre | — |
+| « ça fait trop quadrillage regulier les gouttes sur ecran, faudra rendre ça plus realiste random » | Fait 0.2.357 | — |
+| « pluie plus intense il faut au moins 3 niveauw de pluie dont un vraiment enervé et aussi de la grele avec grelons visibles en l'air et au sol . fonte aussi en eau au bout d'un certain temps, s'appliquer sur le climat lenjour nuit les saisons et vegetation faune flore, environnement impressionant et massifs, effet wahou a chaque circuit » ; « oui tu fais genre les 4 saisons avec un climat différent selon saison etc » | Déluge : Fait 0.2.357 (M1). Grêle et climat par saison : À faire | M2, S1 |
+| Saisons : feuilles d'automne au sol « qui s'envolent au passage de la voiture », printemps « plein de fleurs partout », hiver enneigé avec « bonhommes de neiges » et « sapins de noel guirlandes lumineuses », été avec public « en tshirt short lunettes de soleil » et « vagues de chaleur » ; « eté guirlande en mode fete d'eté avec les triangles » | À faire. Fiche : `SAISONS-METEO-2026-11-28.md` | S2 à S5 |
+| « go piller vampiriser toutes les bonnes idees et features ! » (LibreCorsa : idées seulement, ni code ni données) | L1 départ lancé et L2 caméra vivante : Fait 0.2.356. L3 : en partie (M1). L4 à L11 : À faire | `LIBRECORSA-IDEES-2026-11-28.md` |
+| 205 GTI : « menu choix du vehicule », « fais plusieurs couleurs, si on choisit la gti on peut pas jouer avec d'autres f1, que des gti », « il faut une nouvelle gestion du vehicule car c'est pas une f1 » | Menu, six teintes, grille 100 % GTI : Fait 0.2.361. Conduite propre : À faire | G4 à G7 (`205-GTI-LOTS-2026-11-28.md`) |
+| « Renalt 5 GT 3 » ; « la 205 GTI et La R5 c'est pas à toi de les modéliser, chagpt s'en charge et les posera sur le dépot git » | Attend David : confirmer la R5 GT Turbo, puis son modèle sur le dépôt | — |
+| « je suis en cours d'amélioration du modele de la 205 GTI avec chatgpt, attend et prend en compte toutes mes autres demande faites sur l'app claude ios » | Les demandes arrivées dans cette session sont ici. Une demande faite seulement dans une conversation de l'app, sans passer par ici, n'est pas visible | Attend David : la recopier ici si elle manque |
+| Titre : « BITUME c'est bof », puis « garde bitume pour le moment » | Fait : BITUME gardé | Ne pas rouvrir le sujet |
+| « Essayer AgX », puis « fais au mieux, moi je vois pas difference » | Fait 0.2.353, en ligne | — |
+| Relève du matin (`PROMPT-RELEVE-2026-11-28.md`) : pistes fluides pour la F1, sans routes bosselées, et sauts amusants ; changer de circuit depuis l'aperçu du menu | Fait 0.2.347 à 0.2.350, en ligne | — |
+| Route sans fin sans gel | En partie : il reste une image de 33 ms à chaque bascule de fenêtre | A5 (double tampon dans FERRO) |
+| Allègement et photoréalisme (`ALLEGEMENT-2026-11-28.md`), banc enregistré façon timedemo (`BANC-TIMEDEMO-2026-11-28.md`) | Propositions. Le photoréalisme est demandé le 29/11 (« ajoute tous les effets graphiques possibles ») ; le banc attend David | P1 et suivants |
+
+## 3. Demandes antérieures encore ouvertes (12 au 27 novembre)
+
+États tirés des fiches citées, non revérifiés dans le code le 29/11. L'index historique complet des 47 demandes du
+registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David sont dans `AGENTS.md`.
+
+| Demande | État d'après les fiches | Fiche |
+|---|---|---|
+| Monaco « ultra fidèle » (18/11) | En partie : les deux niveaux du portail Louis-II restent à séparer avant la mise en jeu | `12-PLAN-MAITRE-RUSSIE-MONACO-PNEUS.md`, `MONACO-*.md` |
+| Objectif de seize circuits (18/11) | En partie : neuf circuits et la Route sans fin | `22F-CIRCUITS-MEMORABLES.md` |
+| Jeu en ligne « peer to peer », « pas avoir de gestion de serveur » (16 et 18/11) | En partie. Attend David : les adresses IP vues par les relais publics | lot 27 |
+| Conduite « la plus fidèle et la plus logique » et « ultra fun et arcade à la fois » (18/11, lot 17) | En partie : physique p56 | `FEUILLE-DE-ROUTE.md`, D1 |
+| Photoréalisme : ombres, flaques, lumière, cockpit, voiture (18/11, lots 21, 23, 25) | En partie | P1 et suivants |
+| « plus de passage en tunnel, améliore eclairages dans tunnel, pas de clipping » (18/11) | En partie | lot 22 |
+| Voiture fidèle à la 126 CK de RenderBlade (21/11) | En partie | `MODELE-COMPLET-126CK-2026-11-21.md` |
+| Mains plus réalistes (21/11) | En partie | `MAINS-REALISME-2026-11-21.md` |
+| Xbox Edge : jeu lent, conflit manette et pointeur (21/11) | En partie : aucun essai sur la console | `XBOX-EDGE-COMMANDES-2026-11-21.md` |
+| Moteur natif C++ (22/11) | À faire, après cadrage | `PLAN-NATIF-CPP-MACOS-LINUX-WINDOWS-2026-11-22.md` |
+| Essai sur Safari | Attend David : essai à la main (pas d'automatisation de Safari sur ce Mac) | REPRISE, 0.2.351 |
+
+## 4. Défauts repérés en travaillant
+
+| Défaut | Où | Suite |
+|---|---|---|
+| Le flux vertical du vent sur la visière reste nul : le code lit `flux.fluxVentUp`, la fonction rend `fluxUp` | `src/jeu.js:1336` | Petit lot, à qualifier contre `verifications/fixtures/visiere-0357.json` |
+| Le chrono GPU appelle `rendu.profile()`, absent du moteur WebGPU | `src/mesures.js:190` | Passer par `rendu.setProfiling()` |
+| En ligne, la grille reste en monoplaces : la voiture de l'hôte n'est pas transmise | `src/jeu.js` (`habillerGrille205`, `!enl`) | Avec le réseau |
+| La 205 roule avec la physique de la monoplace ; le compte-tours est ramené à sa plage (900 à 6 200 tr/min) | `src/voiture-205.js` | G4 |
+
+## 5. Règles pour ces lots
+
+- Google Maps et Street View servent à regarder les lieux. On n'en copie ni image ni donnée, et on ne décalque pas.
+  Emprises et relief viennent de données ouvertes (OpenStreetMap sous ODbL, avec attribution ; BDTRE ; IGN), avec leur
+  provenance consignée.
+- Les arbres gratuits d'Unreal donnent la méthode : squelette, branches, cartes de feuilles, imposteurs au loin. Ni
+  maillage ni texture importés ; tout est généré par le code, comme le reste du décor.
+- Musique façon OutRun : compositions originales et procédurales, aucune mélodie reprise. La règle « pas de musique
+  sauf à l'écran titre » (12/11) cède en Route sans fin seulement, avec un poste qu'on peut couper.
+- Tout reste procédural, sauf les voitures livrées par ChatGPT (`modeles/`, lecture seule). `src/ferro/*` suit
+  `FERRO.lock.json`. Mise en ligne seulement sur un GO de David.
