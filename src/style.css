@@ -343,6 +343,9 @@ body.tactile .case .barres-pneus { height: 2px; margin-top: 2px; }
 .case .barre-sante i { display: block; height: 100%; width: calc(var(--f, 1) * 100%); background: #46c07a; border-radius: 3px; }
 .case.sante[data-sante="abimee"] .barre-sante i { background: #e8b23c; }
 .case.sante[data-sante="grave"] .barre-sante i { background: #d8452f; }
+/* moteur en feu : la barre vire à l'orange et bat, le mot passe en orange */
+.case.sante[data-sante="feu"] .barre-sante i { background: #ff5a1f; animation: alerte-pastille .9s ease-in-out infinite; }
+.case.sante[data-sante="feu"] #h-sante { color: #ff8a4a; }
 .case.sante[data-phase="voie"] .etiquette, .case.sante[data-phase="sortie"] .etiquette { color: #7fd0ff; }
 .guidage-box { position: absolute; top: 21%; left: 50%; transform: translateX(-50%); max-width: 90%; padding: .38em .8em; background: #10171eef; color: #fff1d2; border-left: .23em solid #ffc14f; text-align: center; font: 700 clamp(16px,2.1vw,30px)/1.15 var(--f-titre); }
 .guidage-box[data-phase="sortie"] { border-color: #3dda94; }

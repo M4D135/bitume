@@ -6,6 +6,18 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre (nuit) — santé juste quand la voiture brûle : 0.2.362, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 29/11 : « santé neuve alors que la voiture est en feu ??? ».
+- **Fait** :
+  - `B.feuMoteur.sante(e)` (`src/feu-moteur.js`) vaut 1 sans feu ; la chauffe seule n'abîme rien. Le feu retire la part
+    de puissance qu'il coûte (jusqu'à 45 %), puis le brasier mène la santé à 0 en 15 s, quand la voiture est perdue ;
+  - l'affichage (`src/jeu.js`) multiplie la santé des dégâts par celle du moteur et écrit « En feu · NN % ». La case
+    passe à l'orange et sa barre bat (`data-sante="feu"`, `src/style.css`). Les alertes de la route gardent leur propre
+    annonce du feu.
+- **Contrôle** : nouveau contrôle de la santé dans `feu-moteur.test.mjs`. Dans le navigateur, en Route sans fin, feu posé
+  à 0,5 : « En feu · 76 % » ; brasier à 8 s : « En feu · 21 % », puis 10 %, case orange.
+  Suite complète : 265 fichiers, les mêmes 47 échecs connus qu'en 0.2.360.
+
 **29 novembre (nuit) — 205 GTI dans le jeu : 0.2.361, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 28/11 : « menu choix du vehicule », « si on choisit la gti […] que des gti » ; 29/11, sur la
   révision 6 : « c ok modele gti terminé par chatgpt ».

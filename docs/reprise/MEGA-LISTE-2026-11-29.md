@@ -8,8 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026, 2 h 30
 
-- `main` : `4c51caf`, version 0.2.361 (205 GTI dans le jeu).
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.361 attendent un GO de David (`./deposer.sh`).
+- Dernière version construite : 0.2.362 (santé en feu) ; 0.2.361 = 205 GTI dans le jeu (`4c51caf`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.362 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -26,7 +26,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 
 | # | Lot | Contenu | État |
 |---|---|---|---|
-| 1 | B1 | Santé juste quand la voiture brûle | À faire |
+| 1 | B1 | Santé juste quand la voiture brûle | Fait 0.2.362 |
 | 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; « P » des voitures aux stands | À faire |
 | 3 | X1 | Gros chocs : explosion, incendie, débris | À faire |
 | 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | À faire |
@@ -59,7 +59,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « tu prends en compte tout ce que je demande là ? » | Oui : tout est dans cette liste | — |
 | « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |
 | « pareil pour larche viandio » ; « surtout arrivé vinadio, il fait arriver sur la place du village , station parking bar hotels etc, les vrais go streetview » | À faire | V2 |
-| « santé neuve alors que la voiture est en feu ??? » | À faire : la santé affichée ignore le feu (`B.degats.sante`) | B1 |
+| « santé neuve alors que la voiture est en feu ??? » | Fait 0.2.362 : « En feu · NN % », la santé suit la puissance perdue puis le brasier | B1 |
 | « on doit voir lune et soleil et nuages etc » | En partie : le ciel de FERRO dessine soleil, lune et nuages ; lever et coucher du soleil en Route sans fin (0.2.356) | C1 : les rendre visibles partout, de jour comme de nuit |
 | « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
 | « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |

@@ -5676,8 +5676,10 @@
 
     // Santé (lot 4) : la jauge vient du même état que les pénalités et la réparation (B.degats.sante), jamais d'un
     // compteur monté pour le seul affichage. Le stand y ajoute son fil : voie, service avec le temps restant, sortie.
-    const av = et.degats, st = et.stands, s01 = B.degats.sante(av);
-    texte(H['h-sante'], s01 > .999 ? 'Neuve' : Math.round(s01 * 100) + ' %');
+    // Un moteur en feu l'entame aussi (B.feuMoteur.sante : puissance perdue, puis brasier jusqu'à la voiture perdue).
+    const av = et.degats, st = et.stands, enFeu = et.feu > 0 && !!B.feuMoteur;
+    const s01 = B.degats.sante(av) * (enFeu ? B.feuMoteur.sante(et) : 1);
+    texte(H['h-sante'], enFeu ? 'En feu · ' + Math.round(s01 * 100) + ' %' : s01 > .999 ? 'Neuve' : Math.round(s01 * 100) + ' %');
     H['h-carburant'].hidden = et.carburant == null;
     if (et.carburant != null) texte(H['h-carburant'], 'Essence ' + Math.ceil(et.carburant) + ' L');
     const etatEssence = x.essence && x.essence.voiture === j ? x.essence.etat : 'ok';
@@ -5704,7 +5706,7 @@
       attr(box, 'data-phase', st.phase);
     }
     style(H['h-sante-barre'], '--f', s01.toFixed(2));
-    attr(H['c-sante'], 'data-sante', s01 > .999 ? 'neuve' : s01 > .55 ? 'abimee' : 'grave');
+    attr(H['c-sante'], 'data-sante', enFeu ? 'feu' : s01 > .999 ? 'neuve' : s01 > .55 ? 'abimee' : 'grave');
     attr(H['c-sante'], 'data-phase', st ? st.phase : 'piste');
 
     // jauge de dérive

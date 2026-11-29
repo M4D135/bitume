@@ -1,8 +1,8 @@
 {
-  "version": "0.2.361",
-  "raw": 20455642,
-  "gzip": 6055142,
-  "sha256": "39de6084643b701628a363b78aa1dffbfd1624ff2fb295ab962160d39b420f53",
+  "version": "0.2.362",
+  "raw": 20456644,
+  "gzip": 6055472,
+  "sha256": "3cc6e607aa1fe161db1aee75c4547bb814417796900d704c27bde396ad1c764d",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
@@ -92,7 +92,7 @@
     "animaux.js": 174373,
     "traces.js": 61584,
     "echappement.js": 30996,
-    "feu-moteur.js": 17524,
+    "feu-moteur.js": 17990,
     "expressions-pilote.js": 17062,
     "cinema.js": 23222,
     "realisateur.js": 14279,
@@ -120,8 +120,8 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 553941,
+    "jeu.js": 554216,
     "index.html": 86498,
-    "style.css": 216941
+    "style.css": 217202
   }
 }

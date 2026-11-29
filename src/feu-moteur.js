@@ -72,6 +72,10 @@
   }
   // Part de l'accélérateur que le moteur rend encore
   const puissance = e => e.feu > 0 ? 1 - P.perte * Math.min(1, e.feu) : 1;
+  // Santé du moteur, 1 sans feu (David, 29/11 : « santé neuve alors que la voiture est en feu ??? »). Elle se lit dans
+  // le même état que la puissance perdue et que la voiture perdue : le feu retire ce qu'il coûte en puissance, puis le
+  // brasier la mène à 0 en P.brasier secondes, quand la voiture est perdue. La chauffe seule n'abîme rien.
+  const sante = e => e.feu > 0 ? borne(puissance(e) * (1 - (e.brasier || 0) / P.brasier), 0, 1) : 1;
   // 0 : rien ; sinon la force de la fumée, 0 à 1 (claire quand il chauffe, noire avec le feu : voir `noire`)
   function fumee(e) {
     if (e.feu > 0) return .45 + .55 * Math.min(1, e.feu);
@@ -267,6 +271,6 @@
     return l.length;
   }
 
-  B.feuMoteur = { PARAMS, chauffer, eteindre, puissance, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
+  B.feuMoteur = { PARAMS, chauffer, eteindre, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
     eclair, lumieresExplosions, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION };
 })(globalThis.BITUME = globalThis.BITUME || {});

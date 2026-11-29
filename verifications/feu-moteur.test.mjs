@@ -280,4 +280,25 @@ verifier('traînée du brasier lancé à fond : la réserve ne recycle aucune bo
   assert.ok(pic < fx.fumeesMoteur.length, 'réserve pleine : ' + pic + ' / ' + fx.fumeesMoteur.length);
 });
 
+verifier('santé : 1 sans feu, la chauffe seule n’abîme rien ; le feu l’entame comme la puissance, le brasier la mène à 0', () => {
+  assert.equal(F.sante({ chauffe: 0, feu: 0, brasier: 0 }), 1);
+  assert.equal(F.sante({ chauffe: 1, feu: 0, brasier: 0 }), 1, 'la chauffe seule n’abîme rien');
+  const petite = { chauffe: 1, feu: P.feuInitial, brasier: 0 };
+  assert.ok(F.sante(petite) < 1, 'en feu, la santé n’est plus entière');
+  assert.ok(Math.abs(F.sante(petite) - F.puissance(petite)) < 1e-12, 'avant le brasier, elle suit la puissance');
+  assert.ok(Math.abs(F.sante({ chauffe: 1, feu: 1, brasier: 0 }) - (1 - P.perte)) < 1e-12);
+  let avant = 1 - P.perte;
+  for (const b of [1, 5, 10, 14.9]) {
+    const s = F.sante({ chauffe: 1, feu: 1, brasier: b });
+    assert.ok(s < avant && s > 0, 'brasier ' + b + ' s : ' + s); avant = s;
+  }
+  assert.equal(F.sante({ chauffe: 1, feu: 1, brasier: P.brasier }), 0, 'à la voiture perdue, plus rien');
+  assert.equal(F.sante({ chauffe: 1, feu: 1, brasier: P.brasier + 3 }), 0);
+  // en roulant pied au plancher : elle ne remonte jamais tant que le feu brûle, et tombe à 0 avec le brasier
+  const e = { chauffe: 1, feu: P.feuInitial, brasier: 0 };
+  let pire = F.sante(e);
+  rouler(e, 1, 60, 40, () => { const s = F.sante(e); assert.ok(s <= pire + 1e-12, 'la santé remonte : ' + s); pire = s; });
+  assert.equal(F.sante(e), 0);
+});
+
 console.log(n + ' contrôles du feu moteur passés');
