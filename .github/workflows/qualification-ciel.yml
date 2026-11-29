@@ -143,17 +143,13 @@ jobs:
           retention-days: 14
   pilote:
     if: github.ref_name == 'qualification-c1-pilote-20261129'
-    name: Pilote de présentation · ${{ matrix.pilote }} · ${{ matrix.presentation }}
+    name: Pilote de présentation · ${{ matrix.configuration }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - pilote: vulkan-mesa
-            presentation: blit
-          - pilote: swiftshader
-            presentation: standard
+        configuration: [vulkan-mesa-blit, swiftshader-standard, swiftshader-vulkan-blit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -180,13 +176,26 @@ jobs:
           uname -a >> qualification-ciel/ENVIRONNEMENT.txt
           sudo apt-get -qq update
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
-      - name: Lire une seule paire 3D et sa toile WebGPU brute
+      - name: Valider d'abord la présentation sur une mire WebGPU indépendante
+        shell: bash
+        timeout-minutes: 2
+        env:
+          CHROME: google-chrome
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: |
+          shopt -s nullglob
+          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
+          test "${#pilotes[@]}" -eq 1
+          export VK_DRIVER_FILES="${pilotes[0]}"
+          xvfb-run -a node tools/qualification/webgpu-presentation.mjs \
+            --chrome "$CHROME" --configuration "$CONFIGURATION" \
+            --sortie "qualification-ciel/sonde-${CONFIGURATION}"
+      - name: Lire une seule paire BITUME si la mire est correcte
         shell: bash
         timeout-minutes: 11
         env:
           CHROME: google-chrome
-          PILOTE: ${{ matrix.pilote }}
-          PRESENTATION: ${{ matrix.presentation }}
+          CONFIGURATION: ${{ matrix.configuration }}
         run: |
           shopt -s nullglob
           pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
@@ -195,14 +204,14 @@ jobs:
           xvfb-run -a node tools/qualification/ciel-captures.mjs \
             --avant "$RUNNER_TEMP/bitume-avant.html" \
             --avant-commit d45f7e3782911bcfcfeaedcecdc9de305f842b03 \
-            --apres dist/bitume.html --sortie "qualification-ciel/pilote-${PILOTE}-${PRESENTATION}" \
-            --circuit 2 --campagne pilote --pilote "$PILOTE" --presentation "$PRESENTATION" \
+            --apres dist/bitume.html --sortie "qualification-ciel/pilote-${CONFIGURATION}" \
+            --circuit 2 --campagne pilote --configuration "$CONFIGURATION" \
             --taille 960,540 --attendre 180000
       - name: Conserver pixels et diagnostic du pilote
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ciel-c1-pilote-${{ matrix.pilote }}-${{ matrix.presentation }}-${{ github.sha }}
+          name: ciel-c1-pilote-${{ matrix.configuration }}-${{ github.sha }}
           path: qualification-ciel/
           if-no-files-found: error
           retention-days: 14

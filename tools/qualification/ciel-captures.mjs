@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { horlogeCapture, attendreDemarrage } from '../controle-visuel.mjs';
 import { argumentsWebGPU, environnementWebGPU } from '../diagnostic-webgpu.mjs';
 import { decoderPng, mesurerImage } from '../visuel-images.mjs';
+import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
 // Choisis sur les vrais tracés et les vraies caméras (champ cockpit réglé à 60°, vitesse 30 m/s).
 // Ce choix géométrique ne prétend pas que le relief ou les arbres laissent l'astre dégagé : lire les PNG.
@@ -28,7 +29,7 @@ export const POSITIONS_CIEL = Object.freeze([
 
 export function optionsCiel(args) {
   const valeurs = {};
-  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'campagne', 'attendre']);
+  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'configuration', 'campagne', 'attendre']);
   for (let i = 0; i < args.length; i += 2) {
     const cle = args[i].replace(/^--/, '');
     if (!args[i].startsWith('--') || !connus.has(cle) || valeurs[cle] !== undefined || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Option inconnue ou incomplète : ' + args[i]);
@@ -39,16 +40,20 @@ export function optionsCiel(args) {
   if (!Number.isInteger(circuit) || !POSITIONS_CIEL[circuit]) throw new Error('Circuit 0 à 8 attendu');
   if (taille.length !== 2 || taille.some(v => !Number.isInteger(v) || v < 320 || v > 4096)) throw new Error('Taille largeur,hauteur invalide');
   if (!/^[a-f0-9]{40}$/.test(valeurs['avant-commit'])) throw new Error('SHA complet du build avant requis');
-  const pilote = valeurs.pilote || 'native', campagne = valeurs.campagne || 'principale';
+  const configuration = valeurs.configuration || null;
+  if (configuration && (valeurs.pilote || valeurs.presentation)) throw new Error('--configuration remplace --pilote et --presentation');
+  if (configuration) argumentsPresentationWebGPU(configuration);
+  const pilote = valeurs.pilote || (configuration?.startsWith('vulkan-mesa') ? 'vulkan-mesa' : configuration?.startsWith('swiftshader') ? 'swiftshader' : 'native');
+  const campagne = valeurs.campagne || 'principale';
   argumentsWebGPU(pilote);
   if (!['principale', 'complementaire', 'route', 'pilote'].includes(campagne)) throw new Error('Campagne principale, complementaire, route ou pilote attendue');
-  const presentation = valeurs.presentation || 'standard';
+  const presentation = valeurs.presentation || (configuration?.endsWith('-blit') ? 'blit' : 'standard');
   if (!['standard', 'blit'].includes(presentation)) throw new Error('Présentation standard ou blit attendue');
   const depart = valeurs.depart === undefined ? null : Number(valeurs.depart), attendre = Number(valeurs.attendre || 180000);
   if (depart !== null && (!Number.isFinite(depart) || depart < 0)) throw new Error('Départ invalide');
   if (!Number.isFinite(attendre) || attendre < 1000 || attendre > 300000) throw new Error('Délai invalide');
   return { avant: path.resolve(valeurs.avant), apres: path.resolve(valeurs.apres), avantCommit: valeurs['avant-commit'],
-    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, campagne, attendre,
+    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, configuration, campagne, attendre,
     chrome: valeurs.chrome || process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome') };
 }
 
@@ -224,7 +229,7 @@ export async function capturerCiel(o) {
   if (existsSync(path.join(o.sortie, 'rapport.json'))) throw new Error('Dossier de capture déjà utilisé');
   const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   const rapport = { format: 'bitume-ciel-c1-captures-v1', date: new Date().toISOString(), circuit: o.circuit,
-    id: o.campagne === 'route' ? 'sans-fin' : POSITIONS_CIEL[o.circuit].id, campagne: o.campagne, taille: o.taille, pilote: o.pilote, presentation: o.presentation,
+    id: o.campagne === 'route' ? 'sans-fin' : POSITIONS_CIEL[o.circuit].id, campagne: o.campagne, taille: o.taille, pilote: o.pilote, presentation: o.presentation, configuration: o.configuration,
     qualificationMaterielle: false, horloge: 'rAF commandé ; aucune mesure FPS',
     avant: { commit: o.avantCommit, ...empreinte(o.avant) },
     apres: { commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), ...empreinte(o.apres) },
@@ -235,12 +240,13 @@ export async function capturerCiel(o) {
       'La campagne route lance la vraie Route sans fin à graine 31 ; la physique et la cuisson sont avancées explicitement, sans mesure de cadence.',
       'Photo n’est pas un palier public : B.graphismes expose low, medium, high et le mode auto. Les rétroviseurs visibles sont conservés dans les captures.'] };
   const profil = mkdtempSync(path.join(tmpdir(), 'bitume-ciel-'));
-  const argumentsChrome = ['--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', '--user-data-dir=' + profil,
-    '--window-size=' + o.taille.join(','), '--no-first-run', '--no-default-browser-check', '--disable-gpu-watchdog',
-    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...argumentsWebGPU(o.pilote),
+  const argumentsGPU = o.configuration ? argumentsPresentationWebGPU(o.configuration) : [...argumentsWebGPU(o.pilote),
     // Présentation par blit documentée par l'équipe Chrome :
     // https://developer.chrome.com/blog/supercharge-web-ai-testing
-    ...(o.presentation === 'blit' ? ['--disable-vulkan-surface'] : []), 'about:blank'];
+    ...(o.presentation === 'blit' ? ['--disable-vulkan-surface'] : [])];
+  const argumentsChrome = ['--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', '--user-data-dir=' + profil,
+    '--window-size=' + o.taille.join(','), '--no-first-run', '--no-default-browser-check', '--disable-gpu-watchdog',
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...argumentsGPU, 'about:blank'];
   const chrome = spawn(o.chrome, argumentsChrome, { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
   let lancement = null, termine = false, journal = '', ws, suivant = 0, variante = null;
   const demandes = new Map();
