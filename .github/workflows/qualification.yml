@@ -42,6 +42,9 @@ jobs:
           test -r "$VK_DRIVER_FILES"
           echo "Pilote Mesa : $VK_DRIVER_FILES"
           xvfb-run -a node tools/page-essai.mjs dist/bitume.html verifications/demarrage-course.js --fenetre --dpr 1 --webgpu-logiciel vulkan-mesa --sans-webgl --taille 800,600 --journal-chrome "$RUNNER_TEMP/chrome-webgpu.log"
+      - name: Mesurer la construction à froid sur l’image Linux courante
+        if: success()
+        run: node tools/qualification/temps-decor.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Conserver le diagnostic du processus GPU en cas d'échec
         if: failure()
         run: |
@@ -50,7 +53,9 @@ jobs:
 
   suites:
     name: Suites Node · lot ${{ matrix.lot }}/4
-    runs-on: ubuntu-latest
+    # Les suites du décor contiennent un budget à froid de 150 ms. Fixer l’image
+    # du banc évite de changer la référence quand GitHub déplace ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false

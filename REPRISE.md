@@ -6,6 +6,8 @@ FERRO 0.3.44 divise par deux les transferts d’indices de terrain mesurés sur 
 
 Le contrôle du pilote exerce la fonction embarquée dans le HTML livré et détecte les six mutations de comportement. Le témoin PhysX p57 relance le code du commit da06e73 sur la même machine que le jeu et compare exactement les 54 états. La machine d’origine compare également les empreintes figées.
 
+Les quatre lots Node chronométrés utilisent Ubuntu 24.04 x64. Le démarrage WebGPU et une mesure à froid continuent sur ubuntu-latest. À Node identique, cinq processus neufs ont mis 99 à 103 ms sur Val-Brûlé sur une machine Ubuntu 24.04 et 176 à 192 ms sur une machine Ubuntu 26.04. Le plafond de 150 ms des suites est inchangé. La mesure de chargement sur machine lente reste ouverte.
+
 [Mesures GPU](docs/reprise/rapports/205-rallye-0.2.376/indices-gpu.json)
 
 ## 30 novembre 2026, qualification 0.2.375
