@@ -128,16 +128,17 @@ test('aiguilles : repos du modèle, règle de rotation et sens des cadrans', () 
   };
   assert(ecartAngle(dir(0), 225) < 2 && ecartAngle(dir(110), 90) < 2 && ecartAngle(dir(220), -45) < 2, [dir(0), dir(110), dir(220)].join(' '));
   assert(G.angleAiguille(compteur, 50) < 0, 'la vitesse fait tourner l’aiguille dans le sens des aiguilles d’une montre');
-  // compte-tours : ralenti de la monoplace au ralenti de la 205, haut du régime utile au début de la zone rouge
-  const P = B.conduite.PARAMS;
-  proche(G.regime205(P.ralenti), 900, 1e-9, 'ralenti'); proche(G.regime205(P.maxUtile), 6200, 1e-9, 'zone rouge');
+  // compte-tours : le régime de la 205 elle-même (lot G4), jamais sous son ralenti, jusqu'à sa coupure
+  const P = B.conduite.PARAMS_205;
+  proche(G.regime205(0), 900, 1e-9, 'ralenti'); proche(G.regime205(P.ralenti), 900, 1e-9, 'ralenti');
+  proche(G.regime205(6200), 6200, 1e-9, 'zone rouge'); proche(G.regime205(P.maxUtile), 6900, 1e-9, 'coupure');
 });
 
 test('vue du siège : chaque aiguille posée sur son pivot, tournée selon l’état du cockpit', () => {
   if (!G.AIGUILLES.length) return;
   const geometrie = c.FRender.shared.geometry(false), mod = G.modele({ teinte: 'rouge-vallelunga' });
   const pose = { p: [10, 2, -3], cap: .7, tangage: .02, roulis: -.01, braquage: 0, roule: 0, v: 0 };
-  const etat = { regime: B.conduite.PARAMS.maxUtile, kmh: 110, volant: 0, braquage: 0, rapport: 3, casse: false };
+  const etat = { regime: B.conduite.PARAMS_205.maxUtile, kmh: 110, volant: 0, braquage: 0, rapport: 3, casse: false };
   const sortie = []; V.cockpit(mod, pose, sortie, etat);
   const M = V.attitude(pose.cap, pose.tangage, pose.roulis);   // M[a] : axe a de la voiture dans le monde
   for (const [i, a] of G.AIGUILLES.entries()) {

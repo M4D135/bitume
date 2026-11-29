@@ -141,6 +141,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
 
     if (!c.vitesse && B.circuit && B.circuit.preparerParcours) B.circuit.preparerParcours(c);
+    // véhicule de toute la grille (lot G4) : la 205 a sa conduite, la monoplace celle de toujours (aucun champ posé)
+    const vehicule = o.vehicule === '205' ? '205' : null;
     // grille : ordre des rivaux tiré de la graine, le joueur à sa place
     const ordre = voitures.slice(premierRival);
     for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
@@ -158,7 +160,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         sAbs = ramener(depart + s, L);
         prog = s;
       }
-      v.etat = B.conduite.creer(sAbs, d);
+      v.etat = B.conduite.creer(sAbs, d, vehicule);
       // sans fin : l'essence compte toujours, même avant la première station entrée dans la fenêtre
       v.etat.carburant = sansFin ? sfReglage.reservoir ?? STANDS.reservoir : (c.stands && !chrono ? STANDS.reservoir : null);
       // sans fin : moteur froid (chauffe et feu, src/feu-moteur.js)
@@ -169,10 +171,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     });
 
     let tRef = 0;
-    for (let i = 0; i < c.n; i++) tRef += c.pas / c.vitesse[i];
+    const vitesseRef = vehicule ? B.circuit.vitessesVehicule(c, vehicule) : c.vitesse;
+    for (let i = 0; i < c.n; i++) tRef += c.pas / vitesseRef[i];
     const toursTotal = c.ouvert ? 1 : (chrono ? 0 : Math.max(1, Math.round(o.tours ?? 3)));
     return {
-      c, graine, mode: chrono ? 'chrono' : sansFin ? 'sans-fin' : 'course', toursTotal, difficulte,
+      c, graine, mode: chrono ? 'chrono' : sansFin ? 'sans-fin' : 'course', toursTotal, difficulte, vehicule,
       // course musclée (lot D1) : 0 propre (défaut des essais), jusqu'à 1 ; src/jeu.js la tire du niveau des rivaux
       combativite: clamp(+o.combativite || 0, 0, 1),
       sansFin: sansFin ? { checkpoints: sfCheckpoints, bonus: sfReglage.bonus, temps: sfReglage.temps, conso: sfReglage.conso } : null,
@@ -216,9 +219,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     ia.cible = -1; ia.cote = 0; ia.entamee = null;
   }
   // Projection de la caisse orientée sur les axes du circuit ; une épave en travers occupe un vrai couloir.
+  // Demi-longueur et demi-largeur de la caisse : 2,475 × 1,01 m pour la monoplace, celles de la 205 (lot G4).
+  const DEMI = Object.freeze({ long: 2.475, lat: 1.01 }), DEMI_205 = Object.freeze({ long: 3.705 / 2, lat: 1.572 / 2 });
+  const gabarit = e => e.vehicule === '205' ? DEMI_205 : DEMI;
   function empriseIA(e) {
-    const h=e.psi+e.beta, ca=Math.abs(Math.cos(h)),sa=Math.abs(Math.sin(h));
-    return {long:2.475*ca+1.01*sa,lat:2.475*sa+1.01*ca};
+    const h=e.psi+e.beta, ca=Math.abs(Math.cos(h)),sa=Math.abs(Math.sin(h)), D=gabarit(e);
+    return {long:D.long*ca+D.lat*sa,lat:D.long*sa+D.lat*ca};
   }
   // Les mêmes emprises pour les voitures de la course, rangées par indice et retenues pour leur cap relatif
   // h = psi + beta : l'IA de chaque voiture relit celles de toutes les autres, plusieurs fois par pas. Même calcul
@@ -232,8 +238,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
   function emprise(E, i, e) {
     const h = e.psi + e.beta;
     if (E.h[i] !== h) {
-      const ca = Math.abs(Math.cos(h)), sa = Math.abs(Math.sin(h));
-      E.long[i] = 2.475 * ca + 1.01 * sa; E.lat[i] = 2.475 * sa + 1.01 * ca; E.h[i] = h;
+      const ca = Math.abs(Math.cos(h)), sa = Math.abs(Math.sin(h)), D = gabarit(e);
+      E.long[i] = D.long * ca + D.lat * sa; E.lat[i] = D.long * sa + D.lat * ca; E.h[i] = h;
     }
   }
   function largeurDe(E, i, e) { emprise(E, i, e); return E.lat[i]; }
@@ -262,13 +268,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     return abris;
   }
 
+  // Profil de vitesse de l'IA d'un véhicule autre que la monoplace (src/circuit.js), retenu pour la course tant que le
+  // profil du circuit ne change pas.
+  function profilIA(course, vehicule) {
+    const c = course.c, P = course._profilsIA || (course._profilsIA = { base: null, parVehicule: {} });
+    if (P.base !== c.vitesse) { P.base = c.vitesse; P.parVehicule = {}; }
+    return P.parVehicule[vehicule] || (P.parVehicule[vehicule] = B.circuit.vitessesVehicule(c, vehicule));
+  }
+
   // `sortie`, facultatif : objet de commandes de l'appelant, rempli et rendu au lieu d'un neuf (la course en garde
   // un par voiture pour ses rivaux). Sans lui, chaque appel rend un objet neuf, comme toujours.
   function commandesIA(course, v, sortie) {
     const c = course.c, e = v.etat, ia = v.ia, P = c.pas, n = c.n, dt = course.dt, V = course.voitures, E = emprises(course);
     // emprise de la voiture elle-même : le calcul d'empriseIA, sans objet
-    const h0 = e.psi + e.beta, ca0 = Math.abs(Math.cos(h0)), sa0 = Math.abs(Math.sin(h0));
-    const moiLong = 2.475 * ca0 + 1.01 * sa0, moiLat = 2.475 * sa0 + 1.01 * ca0;
+    const h0 = e.psi + e.beta, ca0 = Math.abs(Math.cos(h0)), sa0 = Math.abs(Math.sin(h0)), D0 = gabarit(e);
+    const moiLong = D0.long * ca0 + D0.lat * sa0, moiLat = D0.long * sa0 + D0.lat * ca0;
     const vit = e.v, demi = c.largeur / 2, utile = Math.max(.5, demi - moiLat - .25);
     ia.t = (ia.t || 0) + dt;   // horloge locale de la voiture
     // Les rivaux engagés aux stands conduisent réellement leur approche, attente et sortie.
@@ -298,7 +312,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
 
     // Vitesse visée et freinage anticipé (jusqu'à 200 m devant).
     const f = ramener(e.s, c.longueur, c) / P, i0 = Math.floor(f) % n, fr = f - Math.floor(f);
-    let dec = 0.8 * (14 + 0.15 * vit) * (recuperer ? .6 : 1) * adh;
+    // la 205 freine moins fort qu'une monoplace sans appui (lot G4) : ni la part qui monte avec la vitesse, ni le même pied
+    const PV = e.vehicule ? B.conduite.params(e) : null, VIT = PV ? profilIA(course, e.vehicule) : c.vitesse;
+    let dec = (PV ? 0.8 * PV.iaFrein : 0.8 * (14 + 0.15 * vit)) * (recuperer ? .6 : 1) * adh;
     const v2 = vit * vit;
     const anticipe = .5 * vit;
 
@@ -306,7 +322,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const penteAv = c.pente ? Math.min(0, lire(c, c.pente, e.s + Math.min(45, anticipe))) : 0;
     if (penteAv < -0.045) dec = Math.max(5, dec + 9.81 * (penteAv + 0.045) * 1.4);
 
-    const vIci = lire(c, c.vitesse, e.s), kIci = lire(c, c.courbure, e.s), lIci = lire(c, c.ligne, e.s);
+    const vIci = lire(c, VIT, e.s), kIci = lire(c, c.courbure, e.s), lIci = lire(c, c.ligne, e.s);
     // Faute de freinage en cours (course musclée) : le virage est cru plus rapide jusqu'à la sortie
     const exces = combat > 0 && ia.fauteFin > ia.t && !recuperer ? ia.fauteExces : 1;
     let cible = vIci * hab * exces, besoin = 0;
@@ -318,7 +334,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     for (let q = 1, N = Math.ceil(200 / P); q <= N; q++) {
       const index = c.ouvert ? Math.min(i0 + q, n - 1) : (i0 + q) % n, dist = (q - fr) * P;
       const adhDevant = abris && abris[index] ? adhSec : adhExposee;
-      const vc = c.vitesse[index] * habSansSurface * Math.sqrt(adhDevant) * exces;
+      const vc = VIT[index] * habSansSurface * Math.sqrt(adhDevant) * exces;
       if (dist <= anticipe) { if (vc < cible) cible = vc; continue; }
       const b = (v2 - vc * vc) / (2 * (dist - anticipe));
       if (b > besoin) besoin = b;
@@ -1186,7 +1202,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     function unPas() {
       const v = co.joueur, e = v.etat, base = commandesIA(co, v, cmdIA);
       cmd.gaz = base.gaz; cmd.frein = base.frein; cmd.volant = base.volant; cmd.marcheArriere = false;
-      cmd.haut = e.regime > 12400 && e.rapport < 6; cmd.bas = !cmd.haut && e.regime < 9300 && e.rapport > 1;
+      const PV = B.conduite.params(e);
+      cmd.haut = e.regime > PV.fantomeHaut && e.rapport < PV.vitessePointe.length; cmd.bas = !cmd.haut && e.regime < PV.fantomeBas && e.rapport > 1;
       cmd.derive = Math.abs(lire(c, c.courbure, e.s + 12)) > 1 / 170 && e.v > 18 && base.frein < .3;
       if (cmd.derive && e.derive.actif && e.derive.sens * e.beta > .03) cmd.volant = -e.derive.sens * .45;
       if (k >= arret) {   // six dernières secondes : frein tenu jusqu'à l'arrêt (la marche arrière s'engage), puis recul

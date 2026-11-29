@@ -250,7 +250,16 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
   // monoplace (enveloppe des six rapports mesurée sur conduite.js, boîte auto). Partagée par vitesses() et vitessesTroncon().
   const MU = 1.55, AERO = .00155, VMAX = 86, FREIN = 16;
   const poussee = u => Math.max(.05, Math.min(12, 15.59 - .2592 * u + .000899 * u * u));
-  function vitesses(x, z, cap, ligne, n, pas = PAS, ouvert = false, arrivee = Infinity) {
+  const LOI_MONOPLACE = Object.freeze({ mu: MU, aero: AERO, vmax: VMAX, frein: FREIN, poussee });
+  // Lois des autres véhicules (lot G4). La 205 GTI : 0,83 g en virage (sa limite est à 0,85 g), aucun appui, pointe de
+  // 58 m/s, freinage à 7,5 m/s², poussée à fond mesurée sur conduite.js (cinq rapports, boîte auto, de 4,4 m/s² en
+  // première à presque rien à 205 km/h).
+  const LOIS_VEHICULES = Object.freeze({
+    '205': Object.freeze({ mu: .83, aero: 0, vmax: 58, frein: 7.5,
+      poussee: u => Math.max(.05, Math.min(4.4, 5.314 - .1043 * u + .000163 * u * u)) })
+  });
+  function vitesses(x, z, cap, ligne, n, pas = PAS, ouvert = false, arrivee = Infinity, loi = LOI_MONOPLACE) {
+    const { mu: MU, aero: AERO, vmax: VMAX } = loi;
     const px = new Float64Array(n), pz = new Float64Array(n), v = new Float64Array(n);
     for (let i = 0; i < n; i++) { px[i] = x[i] - Math.sin(cap[i]) * ligne[i]; pz[i] = z[i] + Math.cos(cap[i]) * ligne[i]; }
     const H = 3;
@@ -264,6 +273,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
       const den = k - MU * AERO;
       v[i] = den <= 0 ? VMAX : Math.min(VMAX, Math.sqrt(MU * 9.81 / den));
     }
+    return enveloppes(v, n, pas, ouvert, arrivee, loi);
+  }
+  // Enveloppes de freinage et de poussée de la loi : la vitesse visée n'arrive jamais plus vite que la voiture ne freine
+  // ni n'accélère. Une route ouverte s'arrête aussi après l'arrivée.
+  function enveloppes(v, n, pas, ouvert, arrivee, loi) {
+    const { frein: FREIN, poussee } = loi;
     if (ouvert) {
       if (Number.isFinite(arrivee) && arrivee < (n - 1) * pas) {
         const iFin = Math.min(n - 1, Math.ceil(arrivee / pas));
@@ -276,6 +291,25 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     }
     for (let j = 2 * n - 1; j >= 0; j--) { const i = j % n, s = (i + 1) % n; v[i] = Math.min(v[i], Math.sqrt(v[s] * v[s] + 2 * FREIN * pas)); }
     for (let j = 1; j <= 2 * n; j++) { const i = j % n, p = (i - 1 + n) % n; v[i] = Math.min(v[i], Math.sqrt(v[p] * v[p] + 2 * poussee(v[p]) * pas)); }
+    return v;
+  }
+
+  // Vitesses de l'IA pour un autre véhicule que la monoplace (lot G4) : sa loi sur la même trajectoire, sous les plafonds
+  // que le circuit a posés sur c.vitesse (bornes des routes, arrivée, sommets de côte), puis ses propres enveloppes.
+  // Une fois par profil de la monoplace et par véhicule ; la monoplace reçoit c.vitesse elle-même.
+  const vitessesParProfil = new WeakMap();
+  function vitessesVehicule(c, vehicule) {
+    const loi = LOIS_VEHICULES[vehicule], base = c && c.vitesse;
+    if (!loi || !base || !c.ligne) return base;
+    let parVehicule = vitessesParProfil.get(base);
+    if (!parVehicule) vitessesParProfil.set(base, parVehicule = new Map());
+    let v = parVehicule.get(vehicule);
+    if (!v) {
+      const ouvert = !!c.ouvert, arrivee = ouvert ? c.arrivee : Infinity;
+      v = vitesses(c.x, c.z, c.cap, c.ligne, c.n, c.pas, ouvert, arrivee, loi);
+      for (let i = 0; i < c.n; i++) if (base[i] < v[i]) v[i] = base[i];
+      parVehicule.set(vehicule, v = enveloppes(v, c.n, c.pas, ouvert, arrivee, loi));
+    }
     return v;
   }
 
@@ -1030,5 +1064,5 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     return pb;
   }
 
-  B.circuit = { creer, creerDepuisTrace, preparerParcours, adoucirRelief, poserSauts, bosseSaut, SAUT, vitessesTroncon, preparerStands, abscisseGrille, axeStands, bandeStands, bordStands, surVoieStands, empriseStands, ramener, echantillon, point, repere, ecart, vibreurA, limiteA, largeurA, valider, dansTunnel, dansCouvert, choisirTunnel, PAS, LARGEUR };
+  B.circuit = { creer, creerDepuisTrace, preparerParcours, adoucirRelief, poserSauts, bosseSaut, SAUT, vitessesTroncon, vitessesVehicule, LOIS_VEHICULES, preparerStands, abscisseGrille, axeStands, bandeStands, bordStands, surVoieStands, empriseStands, ramener, echantillon, point, repere, ecart, vibreurA, limiteA, largeurA, valider, dansTunnel, dansCouvert, choisirTunnel, PAS, LARGEUR };
 })(globalThis.BITUME = globalThis.BITUME || {});

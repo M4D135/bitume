@@ -16,15 +16,30 @@
   // Spectre d'un cycle moteur (amplitudes des harmoniques de la fréquence de cycle, 1 à n) : ordres d'allumage
   // (12, 24…) forts, demi-ordres d'un banc à l'autre (6, 18…), ordres de vilebrequin pairs pour le corps, quelques
   // impairs pour la rugosité d'un cylindre à l'autre ; une petite inégalité fixe casse la perfection.
-  function spectreMoteur(n = 64) {
+  // Quatre-cylindres en ligne (205 GTI, lot G4, David : « bruit rauque ») : quatre allumages par cycle, ordres
+  // d'allumage (4, 8…) forts et lents à décroître, ordre du vilebrequin (2, 6…) pour le corps, et des impairs bien plus
+  // présents qu'au douze-cylindres : d'un cylindre à l'autre, les explosions ne se ressemblent pas, la voix râpe.
+  function spectreMoteur(n = 64, cylindres = 12) {
     const a = new Float32Array(n + 1);
     for (let k = 1; k <= n; k++) {
+      if (cylindres === 4) {
+        const v = k % 4 === 0 ? .85 / Math.pow(k / 4, .75) : k % 2 === 0 ? .30 / Math.pow(k / 2, .55) : .15 / Math.pow(k, .3);
+        a[k] = v * (1 + .3 * Math.sin(k * 1.7));
+        continue;
+      }
       const v = k % 12 === 0 ? .6 / Math.pow(k / 12, .9) : k % 6 === 0 ? .8 / Math.pow(k / 6, .85)
         : k % 4 === 0 ? .42 / Math.pow(k / 4, .6) : k % 2 === 0 ? .36 / Math.pow(k / 2, .5) : .09 / Math.pow(k, .35);
       a[k] = v * (1 + .22 * Math.sin(k * 2.3));
     }
     return a;
   }
+  // voix d'un moteur selon son nombre de cylindres : allumages par cycle, régime du haut de l'échelle, râpe, ouverture
+  // du filtre par tour/min (le quatre-cylindres tourne deux fois moins vite pour la même clarté)
+  const VOIX = Object.freeze({
+    12: Object.freeze({ allumages: 12, regimeHaut: 13000, rape: 1, ouverture: .3, coupure: 1 }),
+    4: Object.freeze({ allumages: 4, regimeHaut: 7000, rape: 1.7, ouverture: .6, coupure: 1.8 })
+  });
+  const voixDe = cylindres => cylindres === 4 ? VOIX[4] : VOIX[12];
   const coupure = (gaz, regime) => clamp(700 + 2600 * gaz + 0.22 * regime, 600, 6500);
   const gainDistance = d => clamp(1 / Math.pow(1 + Math.max(0, d) / 14, 2), 0, 1);
   const doppler = vRel => 343 / (343 - clamp(vRel, -120, 120));
@@ -279,14 +294,22 @@
     function gain(v) { const g = ctx.createGain(); g.gain.value = v; return g; }
     function osc(type, f, detune) { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = detune || 0; return o; }
 
-    // Onde d'un cycle moteur (voir spectreMoteur), phases tirées une fois pour toutes : pas de pointe trop aiguë.
-    let onde = null;
-    function ondeMoteur() {
-      if (onde) return onde;
-      const a = spectreMoteur(64), re = new Float32Array(a.length), im = new Float32Array(a.length);
+    // Onde d'un cycle moteur (voir spectreMoteur), phases tirées une fois pour toutes : pas de pointe trop aiguë. Une
+    // onde par nombre de cylindres, faite à la première demande.
+    const ondes = {};
+    function ondeMoteur(cylindres = 12) {
+      if (ondes[cylindres]) return ondes[cylindres];
+      const a = spectreMoteur(64, cylindres), re = new Float32Array(a.length), im = new Float32Array(a.length);
       let x = 0x2545F491;
       for (let k = 1; k < a.length; k++) { x = Math.imul(x ^ x >>> 15, 0x2C1B3C6D) >>> 0; const ph = x / 4294967296 * 2 * Math.PI; re[k] = a[k] * Math.cos(ph); im[k] = a[k] * Math.sin(ph); }
-      return (onde = ctx.createPeriodicWave(re, im));
+      return (ondes[cylindres] = ctx.createPeriodicWave(re, im));
+    }
+    // change l'onde des oscillateurs d'une voix quand son moteur change de nombre de cylindres
+    function accorder(v, cylindres, oscillateurs) {
+      const c = cylindres === 4 ? 4 : 12;
+      if (v.cylindres === c) return;
+      for (const o of oscillateurs) o.setPeriodicWave(ondeMoteur(c));
+      v.cylindres = c;
     }
     function crete(f, gainDb, q) { const b = filtre('peaking', f, q); b.gain.value = gainDb; return b; }
 
@@ -321,7 +344,7 @@
       sortie.connect(echo); sortie.connect(echo2); echo.connect(sourd); echo2.connect(sourd); sourd.connect(retour); retour.connect(echo);
       sourd.connect(echoG).connect(pan);
       for (const o of [oA, oB, vib, vib2, oSub, ns, am]) o.start(t);
-      return { oA, oB, oSub, gSub, am, attaque, echap, adm, pb, rape, sortie, echoG, pan };
+      return { oA, oB, oSub, gSub, am, attaque, echap, adm, pb, rape, sortie, echoG, pan, cylindres: 12 };
     }
 
     // Voix d'un rival : la même onde de cycle, filtrée plus fermée, panoramique.
@@ -331,7 +354,7 @@
       const g1 = gain(.9), pb = filtre('lowpass', 1600, .8), corps = crete(170, 5, 1.1), pan = ctx.createStereoPanner(), sortie = gain(0);
       o1.connect(g1).connect(corps).connect(pb).connect(pan).connect(sortie).connect(busMot);
       o1.start(t);
-      return { o1, pb, pan, sortie, id: -1, idSortant: -1, libereA: 0 };
+      return { o1, pb, pan, sortie, id: -1, idSortant: -1, libereA: 0, cylindres: 12 };
     }
 
     // Air au casque : deux bandes de bruit, sans note ni impulsion déclenchée. Le souffle aigu se ferme dans
@@ -553,13 +576,15 @@
     function reglerMoteur(moteur, j, t, silence, poids, pan) {
       const tc = .015;
       const muet = silence || !!j.muet; // vue extérieure : la voiture du joueur passe par une voix de rival
-      const gaz = clamp(+j.gaz || 0, 0, 1), regime = Math.max(0, +j.regime || 0), fc = frequenceCycle(regime), r = clamp(regime / 13000, 0, 1);
+      accorder(moteur, j.cylindres, [moteur.oA, moteur.oB]);
+      const V = voixDe(moteur.cylindres);
+      const gaz = clamp(+j.gaz || 0, 0, 1), regime = Math.max(0, +j.regime || 0), fc = frequenceCycle(regime), r = clamp(regime / V.regimeHaut, 0, 1);
       const bord = j.vue !== 'poursuite';
-      vise(moteur.oA.frequency, fc, t, tc); vise(moteur.oB.frequency, fc, t, tc); vise(moteur.oSub.frequency, 2 * fc, t, tc); vise(moteur.am.frequency, 12 * fc, t, tc);
+      vise(moteur.oA.frequency, fc, t, tc); vise(moteur.oB.frequency, fc, t, tc); vise(moteur.oSub.frequency, 2 * fc, t, tc); vise(moteur.am.frequency, V.allumages * fc, t, tc);
       vise(moteur.gSub.gain, .07 + .26 * (1 - r), t, .05);
       vise(moteur.attaque.gain, lerp(1.0, 2.9, gaz) * (.8 + .4 * r) + (j.turbo ? .4 : 0), t, .03);
-      vise(moteur.pb.frequency, clamp(1300 + 3400 * gaz + .3 * regime, 900, 8500) * (bord ? .92 : 1), t, tc);
-      vise(moteur.rape.gain, (.02 + .12 * gaz + (j.turbo ? .04 : 0)) * (.35 + .65 * r) * (bord ? 1.25 : .8), t, .03);
+      vise(moteur.pb.frequency, clamp(1300 + 3400 * gaz + V.ouverture * regime, 900, 8500) * (bord ? .92 : 1), t, tc);
+      vise(moteur.rape.gain, (.02 + .12 * gaz + (j.turbo ? .04 : 0)) * (.35 + .65 * r) * (bord ? 1.25 : .8) * V.rape, t, .03);
       vise(moteur.echap.gain, bord ? 6.5 : 9, t, .1); vise(moteur.adm.gain, bord ? 3.5 : 1, t, .1);
       vise(moteur.echoG.gain, j.tunnel && !muet ? .55 : 0, t, .12);
       vise(moteur.pan.pan, pan, t, .08);
@@ -628,9 +653,10 @@
         vx.id = r.id;
         vx.idSortant = -1;
         vx.libereA = 0;
+        accorder(vx, r.cylindres, [vx.o1]);
         const regime = +r.regime || 0;
         const frequence = frequenceCycle(regime) * doppler(+r.vRel || 0);
-        const filtre = coupure(clamp(+r.gaz || 0, 0, 1), regime) * 0.75;
+        const filtre = coupure(clamp(+r.gaz || 0, 0, 1), regime * voixDe(vx.cylindres).coupure) * 0.75;
         const pan = panoramique(+r.angle || 0);
         const niveau = silence ? 0 : gainDistance(r.distance) * 0.5 * 0.42;
         if (nouvelleVoix) {

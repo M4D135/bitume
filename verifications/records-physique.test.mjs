@@ -51,11 +51,14 @@ test('les anciennes tables p15 par indice sans catalogue daté restent consultab
   assert.equal(records.meilleurCircuit(table, 'marseille','p15'), null);
 });
 
+// clé des records par véhicule (lot G4) : la définition du jeu, lue telle quelle
+const cles205 = jeu.match(/  const PHYSIQUE_205 = [^\n]*\n  const cleCircuit = [^\n]*\n/)[0];
 test('finTour persiste son chrono enrichi sous la clé que le jeu relit', () => {
   const mem=new Map(), stock={get length(){return mem.size;},key:i=>[...mem.keys()][i],getItem:k=>mem.get(k)??null};
   const file=[], catalogue=[{id:'val-brule'}];
   const fabriquer=new Function('B','CATALOGUE','recordsEnrichis','PHYSIQUE','CLE_RECORDS','differerStock',`
     const records={}, reglages={boite:'manuelle'}, chrono=String, sousMessage=()=>{}, message=()=>{};
+    ${cles205}
     ${jeu.slice(jeu.indexOf('  function finTour('),jeu.indexOf('  function finTourJ2('))}
     return finTour;`);
   const finTour=fabriquer({records},catalogue,{},PHYSIQUE,CLE_RECORDS,(k,v)=>file.push([k,v]));

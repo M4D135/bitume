@@ -126,15 +126,12 @@
     return p + 360 * Math.round((angle - p) / 360);
   }
   const angleAiguille = (a, v) => (projete(a, angleImprime(a, v)) - projete(a, a.repos)) * RAD;
-  // Ce que lit chaque cadran dans l'état du cockpit (kmh, regime). En attendant sa mécanique (lot G4), la 205 roule
-  // avec celle de la monoplace : son compte-tours ramène le régime de celle-ci (du ralenti au haut du régime utile,
-  // conduite.js) sur le sien, du ralenti à 900 tr/min au début de la zone rouge de son cadran Veglia (6 200). Pression
-  // d'huile selon le régime ; températures et essence fixes, moteur chaud et réservoir aux trois quarts.
+  // Ce que lit chaque cadran dans l'état du cockpit (kmh, regime). Depuis le lot G4, la 205 a sa mécanique (conduite.js,
+  // PARAMS_205) : le compte-tours lit son régime, du ralenti à 900 tr/min à la coupure de 6 900, au-delà du début de la
+  // zone rouge de son cadran Veglia (6 200). Pression d'huile selon le régime ; températures et essence fixes, moteur
+  // chaud et réservoir aux trois quarts.
   const RALENTI = 900, ZONE_ROUGE = 6200;
-  function regime205(r) {
-    const P = B.conduite && B.conduite.PARAMS, bas = P ? P.ralenti : 4000, haut = P ? P.maxUtile : 12800;
-    return RALENTI + (Math.max(bas, +r || 0) - bas) * (ZONE_ROUGE - RALENTI) / (haut - bas);
-  }
+  function regime205(r) { return Math.max(RALENTI, +r || 0); }
   const LECTURES = {
     speedometer: e => +e.kmh || 0,
     tachometer: e => regime205(e.regime),

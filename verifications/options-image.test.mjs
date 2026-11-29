@@ -49,7 +49,7 @@ const executer = new Function('B', 'stockage', `
   B = { ...B,
     decor: { construire: (c,o) => { appels.decor.push(o); return { nappes: [], lots: [], obstacles: [], atmosphere: { sunDirection: [1,1,0] } }; } },
     obstacles: { creer: objets => ({ objets }) },
-    conduite: { PARAMS: { vitessePointe: [20,40,60,80,100], maxUtile: 8000, ralenti: 900 }, pneusConseilles: () => 'slicks', eauSurPiste: () => 0 },
+    conduite: { PARAMS: { vitessePointe: [20,40,60,80,100], maxUtile: 8000, ralenti: 900 }, params() { return this.PARAMS; }, pneusConseilles: () => 'slicks', eauSurPiste: () => 0 },
     circuit: { ecart: (c,a,b) => b-a, echantillon: () => ({ y: 0, devers: 0, pente: 0 }) },
     mesures: { reinitialiser() {} }
   };

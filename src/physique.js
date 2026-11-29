@@ -9,6 +9,19 @@
   const PROFIL = Object.freeze({ masse: 600, empattement: 2.70, repartition: .44, hauteurCG: .33,
     inertie: Object.freeze([210, 1014, 980]), courseRepos: .08, courseLibre: .105, courseMax: .17,
     amortissement: .64, forceMaxRoue: 30000 });
+  // 205 GTI (lot G4) : 955 kg pilote compris, 62 % sur l'avant, centre de gravité à 0,50 m ; suspensions de route, plus
+  // souples que les poussoirs de la monoplace (7 cm d'enfoncement au repos, 1,9 Hz) : la caisse prend du roulis et
+  // plonge au freinage ; inerties d'une petite berline (roulis, lacet, tangage). Roues relevées sur le modèle (empattement
+  // 2,42 m, voie 1,36 m, rayon 0,2875 m, pneus de 185) ; caisse en deux blocs, bas de caisse et pavillon.
+  const PROFIL_205 = Object.freeze({ masse: 955, empattement: 2.42, repartition: .62, hauteurCG: .50,
+    inertie: Object.freeze([290, 1300, 1200]), courseRepos: .08, courseLibre: .15, courseMax: .25,
+    amortissement: .55, forceMaxRoue: 24000 });
+  const ROUES_205 = Object.freeze([[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([sx, sz], i) => Object.freeze({
+    id: ['AVG', 'AVD', 'ARG', 'ARD'][i], indice: i, avant: sx > 0, cote: sz, x: sx * 1.21, z: sz * .68, r: .2875, l: .185 })));
+  const CAISSE_205 = Object.freeze([
+    Object.freeze({ half: Object.freeze([1.80, .33, .77]), pose: Object.freeze([.025, .52, 0, 0, 0, 0, 1]) }),
+    Object.freeze({ half: Object.freeze([.98, .25, .66]), pose: Object.freeze([-.40, 1.10, 0, 0, 0, 0, 1]) })]);
+  const est205 = e => !!e && e.vehicule === '205';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const angle = x => x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
   const wrap = (x, L) => (x % L + L) % L;
@@ -84,7 +97,7 @@
     const p = [x, baseY, z, ...quaternion(cap, tangage, bank)];
     // Quatre sondes de placement, dans le même maillage que la suspension. Une seule correction au départ.
     let y = p[1];
-    for (const roue of roues()) {
+    for (const roue of ph.roues) {
       monde(p, [roue.x, roue.r, roue.z], ph.tmp);
       ph.from[0] = ph.tmp[0]; ph.from[1] = ph.tmp[1] + 3; ph.from[2] = ph.tmp[2];
       const hit = ph.world.raycast(ph.from, [0, -1, 0], 10, { mask: SOL, staticOnly: true }, ph.hit);
@@ -102,9 +115,11 @@
   function corps(ph, continuite) {
     // Garde au sol du fond plat (0,15 m) et faible frottement de glisse (0,15) : évite au coin avant
     // du boîtier d'accrocher une arête interne des triangles sur les rampes de dévers 40° ou bosses.
-    const shapes = [{ type: 'box', half: [1.98, .20, .69], pose: [-.12, .35, 0, 0, 0, 0, 1], friction: .15, restitution: .04 }];
+    const shapes = est205(ph.e)
+      ? CAISSE_205.map(b => ({ type: 'box', half: b.half.slice(), pose: b.pose.slice(), friction: .15, restitution: .04 }))
+      : [{ type: 'box', half: [1.98, .20, .69], pose: [-.12, .35, 0, 0, 0, 0, 1], friction: .15, restitution: .04 }];
     // Les contacts latéraux des roues peuvent soulever la caisse ; le contact normal roulant vient des ressorts.
-    for (const roue of roues()) {
+    for (const roue of ph.roues) {
       const vertices = [];
       for (const cote of [-1, 1]) for (let i = 0; i < 16; i++) {
         const a = i * Math.PI / 8; vertices.push(roue.r * Math.cos(a), roue.r * Math.sin(a), cote * roue.l / 2);
@@ -135,16 +150,18 @@
     try {
       if (!p.solids) p.solids = B.solidesPhysX.installer(world, co.c, decor);
       for (const v of co.voitures) {
-        const mass = options.masses?.[v.id] || PROFIL.masse, front = PROFIL.repartition;
-        const ph = { e: v.etat, v, c: co.c, world, course: p, mass, inertia: PROFIL.inertie.map(x => x * mass / PROFIL.masse),
-          wheelbase: PROFIL.empattement, front, cgLocal: [PROFIL.empattement * (front - .5), PROFIL.hauteurCG, 0], cg: vec(),
+        // profil, roues et caisse du véhicule de la voiture (la monoplace, ou la 205 du lot G4)
+        const prof = est205(v.etat) ? PROFIL_205 : PROFIL, R = est205(v.etat) ? ROUES_205 : roues();
+        const mass = options.masses?.[v.id] || prof.masse, front = prof.repartition;
+        const ph = { e: v.etat, v, c: co.c, world, course: p, mass, inertia: prof.inertie.map(x => x * mass / prof.masse), profil: prof, roues: R,
+          wheelbase: prof.empattement, front, cgLocal: [prof.empattement * (front - .5), prof.hauteurCG, 0], cg: vec(),
           pose: [0, 0, 0, 0, 0, 0, 1], velocity: vec(), angular: vec(), beforeVelocity: vec(), forward: vec(), up: vec(), right: vec(),
           projection: {}, echantillon: {}, from: vec(), tmp: vec(), force: vec(), hit: {}, contacts: [], offsets: [0, 0, 0, 0],
           forces: { avant: [0, 0], arriere: [0, 0], resistance: [0, 0], appui: 0 }, retenue: false, controle: false,
           airborne: 0, groundCount: 0, surface: 'piste', repositionnements: v.etat.repositionnements || 0, cap: 0,
           remote: new Float64Array(11), hasRemote: false };
-        roues().forEach((roue, i) => ph.contacts.push({ i, roue, hit: {}, anchor: vec(), point: vec(), normal: [0, 1, 0], tangent: vec(), right: vec(), velocity: vec(),
-          shapePose: [roue.x, roue.r, roue.z, 0, 0, 0, 1], load: 0, capacity: 0, fx: 0, fy: 0, surface: 'herbe', distance: PROFIL.courseMax + roue.r, k: mass * G * (i < 2 ? front : 1 - front) / 2 / (PROFIL.courseLibre - PROFIL.courseRepos) }));
+        R.forEach((roue, i) => ph.contacts.push({ i, roue, hit: {}, anchor: vec(), point: vec(), normal: [0, 1, 0], tangent: vec(), right: vec(), velocity: vec(),
+          shapePose: [roue.x, roue.r, roue.z, 0, 0, 0, 1], load: 0, capacity: 0, fx: 0, fy: 0, surface: 'herbe', distance: prof.courseMax + roue.r, k: mass * G * (i < 2 ? front : 1 - front) / 2 / (prof.courseLibre - prof.courseRepos) }));
         corps(ph, options.continuite?.[v.id]); p.voitures.push(ph); p.byId.set(ph.id, ph);
         Object.defineProperty(v.etat, '_physx', { value: ph, configurable: true, writable: true });
       }
@@ -160,6 +177,7 @@
     out[0] = v[0] + w[1] * r2 - w[2] * r1; out[1] = v[1] + w[2] * r0 - w[0] * r2; out[2] = v[2] + w[0] * r1 - w[1] * r0;
   }
   function suspensions(ph, dt) {
+    const PROFIL = ph.profil;
     let nb = 0, dominant = -1, surface = 'herbe';
     const dir = ph.tmp; dir[0] = -ph.up[0]; dir[1] = -ph.up[1]; dir[2] = -ph.up[2];
     for (const w of ph.contacts) {
@@ -275,6 +293,8 @@
   // proportionnels à la vitesse), sans jamais se déclencher sur un simple frôlement de carrosserie.
   function envolPneuContrePneu(p, key, A, C, magnitude, impact, ev) {
     if (!A || !C) return;
+    // roues dans la caisse (205) : aucune bande de roulement à engrener
+    if (A.roues !== roues() || C.roues !== roues()) return;
     if (p.temps - (p.envols.get(key) ?? -Infinity) < .65) return;
     const vA = Math.hypot(A.velocity[0], A.velocity[2]), vC = Math.hypot(C.velocity[0], C.velocity[2]);
     const vMax = Math.max(vA, vC);
@@ -458,5 +478,5 @@
     const ph = p.voitures.find(q => q.v === v || q.v.id === (v && v.id));
     if (ph && !ph.distant) replacer(ph);
   }
-  B.physique = { PROFIL, GROUPES: Object.freeze({ SOL, OBSTACLE, VOITURE, DEBRIS }), installer, avant, pas, liberer, detacher, repositionner, replacerVoiture, quaternion, projeter };
+  B.physique = { PROFIL, PROFIL_205, ROUES_205, GROUPES: Object.freeze({ SOL, OBSTACLE, VOITURE, DEBRIS }), installer, avant, pas, liberer, detacher, repositionner, replacerVoiture, quaternion, projeter };
 })(globalThis.BITUME = globalThis.BITUME || {});

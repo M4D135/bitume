@@ -6,6 +6,61 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre — conduite de la 205 GTI (lot G4) : 0.2.369, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 28/11 : « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit
+  rauque etc pour acuellir le modele 3d chatgpt » ; « c'est pas une F1, ça se conduit et réagit pas pareil ».
+- **Fait** (`src/conduite.js`, `src/physique.js`, `src/circuit.js`, `src/course.js`, `src/son.js`, `src/jeu.js`,
+  `src/voiture-205.js`) :
+  - un modèle de conduite par véhicule (`fabriquer(P)`, mêmes équations) ; la monoplace garde exactement le sien ;
+    `B.conduite.params(etat)` donne les paramètres de la voiture lue ;
+  - `PARAMS_205`, d'après `docs/reprise/205-GTI-FICHE-2026-11-28.md` : 955 kg (880 kg et le pilote), 62 % sur
+    l'avant, centre de gravité à 0,50 m, empattement 2,42 m, voie 1,36 m, aucun appui ; 130 ch, 165 Nm à
+    4750 tr/min, coupure à 6900 ; cinq rapports (2,923 à 0,865, pont 3,688), roues de 0,284 m ; inertie des pièces
+    tournantes et rendement de la transmission ; pneus de route ; freins sans ABS, 80 % sur l'avant ;
+  - traction avant : poussée et frein moteur sur le train avant ; plein gaz en appui, l'avant élargit (sous-virage) ;
+    au lever de pied en appui, l'arrière délesté passe (survirage au lever de pied), l'aide au volant le rattrape ;
+  - régime proportionnel à la vitesse dans chaque rapport (900 à 6900 tr/min), montée automatique à 6800, descente à
+    4000 ; barre de régime du HUD sur 900–6900, témoin de passage à 6300 (manuelle) ou 6700 (auto) ; le compte-tours
+    du tableau de bord suit le vrai régime ;
+  - PhysX (`src/physique.js`, `PROFIL_205`, `ROUES_205`) : corps de 955 kg, centre de gravité à 0,50 m et 29 cm en
+    avant du milieu, inerties [290, 1300, 1200], suspensions plus longues et plus souples (8 cm d'enfoncement au repos,
+    25 cm de course, amortissement 0,55), roues de 0,2875 m aux coins de la 205, caisse en deux volumes (caisse et
+    habitacle) : elle roule, plonge et s'accroupit nettement plus que la monoplace ;
+  - IA : `B.circuit.vitessesVehicule(c, '205')` calcule sur chaque circuit une loi de vitesse de la 205 (adhérence
+    0,83, sans appui, 58 m/s au plus, freinage de 7,5 m/s², poussée de ses 130 ch), jamais au-dessus de celle de la
+    monoplace ; l'IA freine à 8,6 m/s² (avant sa marge) ; temps de référence au rythme de la 205, le fantôme passe
+    ses rapports à son régime ;
+  - gabarit de la 205 (3,705 × 1,572 m) pour les emprises de l'IA, les dépassements et la glissière ; les chocs entre
+    voitures passent par ses volumes PhysX (le modèle de secours sans PhysX, `src/contacts.js`, garde l'emprise de la
+    monoplace) ;
+  - son : quatre-cylindres en ligne pour la 205 et ses rivaux (harmoniques d'un 4 cylindres, plus rauque, filtre
+    plus ouvert) ; le douze-cylindres de la monoplace est inchangé ;
+  - records et fantômes à part (`<circuit>.205-g1`), version physique `…-205-g1` dans les tours enregistrés.
+- **Mesures** :
+  - modèle de conduite : 0-100 km/h en 7,91 s (fiche 7,8 à 8,3), 400 m départ arrêté en 15,89 s (15,8 à 16,0),
+    204,7 km/h en cinquième (204 à 206) ; 0,85 g en virage ; lever de pied à la limite (rayon 60 m) : lacet ×1,22,
+    l'arrière passe de 11° sans aide, 1,6° avec l'aide de 0,35 ; plein gaz en appui (rayon 40 m, 2e) : courbure
+    ×0,39, l'avant glisse plus que l'arrière ; 100-0 km/h en 43,4 m, droit, sans blocage ;
+  - PhysX : 0-100 km/h en 8,11 s (monoplace 2,52 s) ; 62 % de la charge sur l'avant au repos, caisse à sa hauteur ;
+    roulis de 3,0° à 0,64 g (monoplace 1,07° à 1,53 g) ; plongée au freinage 1,47° (monoplace 0,69°) ;
+  - course de douze 205 (Node, 3 tours) : toutes à l'arrivée, aucun replacement, meilleur tour à moins de 12 % du
+    temps de référence ; dans le jeu (PhysX, circuit 0 de 9,7 km, graine 31, 7 min) : douze 205, aucune immobilisée,
+    aucun accident, régime maxi 6793 tr/min ; temps de référence de 4 min 32 s contre 2 min 55 s en monoplace ; un
+    replacement en 4 min, comme la monoplace sur la même course ;
+  - monoplace inchangée : deux courses de 60 s (graines 31 et 8) donnent la même empreinte avant et après le lot
+    (`d2534aef687daf4b`).
+- **Images** : 205 en vue de poursuite derrière une autre 205 (HUD 119 km/h, troisième) ; vue télé de profil.
+- **Contrôle** : nouveaux `conduite-205` (11 contrôles) et `physique-205` (4) ; `voiture-205` revu (compte-tours de
+  900 à 6900) ; `conduite-criteres`, `physique-voitures`, `course-musclee`, `rivaux-en-feu`, `regard-arriere`,
+  `hud-pneus`, `son`, `son-aspiration` passent tels quels.
+- **Suite complète** : 272 fichiers, les mêmes 47 échecs connus qu'en 0.2.368 ; `conduite-205`, `physique-205` et
+  `voiture-205` passent. Trois nouveaux échecs, tous des bacs à sable de test, corrigés dans les tests :
+  `options-image` (simulacre de `B.conduite` sans `params`), `records-physique` et `resultats-course` (fonctions du jeu
+  extraites sans `cleCircuit`, désormais lue dans `src/jeu.js`).
+- **Reste hors G4** : au stand, les mécaniciens se placent aux roues de la monoplace (`B.pneus.ROUES`,
+  `src/equipe-stands.js`) ; la 205 garde les montes de la F1 (« SLICKS » au HUD) ; flammes d'échappement (G7) ;
+  conducteur et rétroviseur intérieur (G5) ; vernis (G6) ; en ligne, la grille reste en monoplaces.
+
 **29 novembre — course musclée (lot D1) : 0.2.368, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 29/11 : « le coté arcade du jeu avec conduite musclee et caméra arcade dynamique » ; « lors de
   gros crash aussi ça doit péter bruler ».

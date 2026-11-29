@@ -6,10 +6,10 @@ Ce fichier est tenu à jour à chaque lot. C'est le point d'entrée pour reprend
 David, 29/11/2026 : « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » ; « assure un
 fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens ».
 
-## État au 29 novembre 2026, 6 h
+## État au 29 novembre 2026, 6 h 30
 
-- Dernière version construite : 0.2.368 (course musclée) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.368 attendent un GO de David (`./deposer.sh`).
+- Dernière version construite : 0.2.369 (conduite de la 205 GTI) ; 0.2.368 = course musclée (`7078f78`) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.369 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -32,7 +32,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | Fait 0.2.366 |
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
-| 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | À faire |
+| 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
 | 8 | C1 | Soleil, lune et nuages visibles | À faire |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
@@ -65,7 +65,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
 | « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |
 | « assure un fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens » | Fait : ce fichier, mis à jour et poussé à chaque lot | — |
-| « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit rauque etc pour acuellir le modele 3d chatgpt et aussi faire un le un menu selection des vehicules » | Menu : Fait 0.2.361. Conduite et son : À faire | G4 |
+| « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit rauque etc pour acuellir le modele 3d chatgpt et aussi faire un le un menu selection des vehicules » | Menu : Fait 0.2.361. Conduite, poids, châssis, répartition, hauteur et son rauque : Fait 0.2.369 | G4 |
 | « modele gti ok dispo sur le github » ; « c ok modele gti terminé par chatgpt » | Fait 0.2.361 : le modèle r6 roule dans le jeu, toute la grille en 205 | G4 à G7 |
 | « inspire toi de ce gui pour notre jeu » (photo d'une séance qualificative) | Fait 0.2.360 : tour de classement, secteurs, cartouches | TV2 pour la suite |
 
@@ -80,7 +80,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « pluie plus intense il faut au moins 3 niveauw de pluie dont un vraiment enervé et aussi de la grele avec grelons visibles en l'air et au sol . fonte aussi en eau au bout d'un certain temps, s'appliquer sur le climat lenjour nuit les saisons et vegetation faune flore, environnement impressionant et massifs, effet wahou a chaque circuit » ; « oui tu fais genre les 4 saisons avec un climat différent selon saison etc » | Déluge : Fait 0.2.357 (M1). Grêle et climat par saison : À faire | M2, S1 |
 | Saisons : feuilles d'automne au sol « qui s'envolent au passage de la voiture », printemps « plein de fleurs partout », hiver enneigé avec « bonhommes de neiges » et « sapins de noel guirlandes lumineuses », été avec public « en tshirt short lunettes de soleil » et « vagues de chaleur » ; « eté guirlande en mode fete d'eté avec les triangles » | À faire. Fiche : `SAISONS-METEO-2026-11-28.md` | S2 à S5 |
 | « go piller vampiriser toutes les bonnes idees et features ! » (LibreCorsa : idées seulement, ni code ni données) | L1 départ lancé et L2 caméra vivante : Fait 0.2.356. L3 : en partie (M1). L4 à L11 : À faire | `LIBRECORSA-IDEES-2026-11-28.md` |
-| 205 GTI : « menu choix du vehicule », « fais plusieurs couleurs, si on choisit la gti on peut pas jouer avec d'autres f1, que des gti », « il faut une nouvelle gestion du vehicule car c'est pas une f1 » | Menu, six teintes, grille 100 % GTI : Fait 0.2.361. Conduite propre : À faire | G4 à G7 (`205-GTI-LOTS-2026-11-28.md`) |
+| 205 GTI : « menu choix du vehicule », « fais plusieurs couleurs, si on choisit la gti on peut pas jouer avec d'autres f1, que des gti », « il faut une nouvelle gestion du vehicule car c'est pas une f1 » | Menu, six teintes, grille 100 % GTI : Fait 0.2.361. Conduite propre : Fait 0.2.369 | G4 à G7 (`205-GTI-LOTS-2026-11-28.md`) |
 | « Renalt 5 GT 3 » ; « la 205 GTI et La R5 c'est pas à toi de les modéliser, chagpt s'en charge et les posera sur le dépot git » | Attend David : confirmer la R5 GT Turbo, puis son modèle sur le dépôt | — |
 | « je suis en cours d'amélioration du modele de la 205 GTI avec chatgpt, attend et prend en compte toutes mes autres demande faites sur l'app claude ios » | Les demandes arrivées dans cette session sont ici. Une demande faite seulement dans une conversation de l'app, sans passer par ici, n'est pas visible | Attend David : la recopier ici si elle manque |
 | Titre : « BITUME c'est bof », puis « garde bitume pour le moment » | Fait : BITUME gardé | Ne pas rouvrir le sujet |
@@ -115,7 +115,9 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Le flux vertical du vent sur la visière reste nul : le code lit `flux.fluxVentUp`, la fonction rend `fluxUp` | `src/jeu.js:1336` | Petit lot, à qualifier contre `verifications/fixtures/visiere-0357.json` |
 | Le chrono GPU appelle `rendu.profile()`, absent du moteur WebGPU | `src/mesures.js:190` | Passer par `rendu.setProfiling()` |
 | En ligne, la grille reste en monoplaces : la voiture de l'hôte n'est pas transmise | `src/jeu.js` (`habillerGrille205`, `!enl`) | Avec le réseau |
-| La 205 roule avec la physique de la monoplace ; le compte-tours est ramené à sa plage (900 à 6 200 tr/min) | `src/voiture-205.js` | G4 |
+| Au stand, les mécaniciens de la 205 se placent aux roues de la monoplace (`B.pneus.ROUES`), plus écartées que les siennes | `src/equipe-stands.js` | Petit lot, avec G5 à G7 |
+| La 205 garde les montes de la F1 (« SLICKS », pluie…) au HUD et au stand | `src/conduite.js` (`PNEUS`), `src/jeu.js` (HUD) | À décider : une monte « route » propre à la 205 |
+| Le modèle de secours sans PhysX (`src/contacts.js`, tests Node) garde l'emprise de la monoplace (4,95 × 2,02 m) pour la 205 ; en jeu, les chocs passent par ses volumes PhysX | `src/contacts.js` | Seulement si ce modèle sert un jour en jeu |
 | Le feu (moteur ou choc) n'est pas transmis en ligne : les autres machines ne voient pas une voiture distante brûler | `src/reseau.js`, paquets d'état | Avec le réseau |
 | Entre IA, les gros chocs restent rares, même en course musclée (D1 : quelques contacts de 5 à 15 m/s, presque jamais au-delà) : explosions et feux de choc viennent surtout du joueur | `src/course.js` (IA) | Attend David : veut-il voir les rivaux se crasher plus souvent ? |
 | L'onde de choc des explosions FERRO dessine un anneau net autour de la boule de feu (vu sur le retour de flamme du pilote, X3) : même reproche possible que les « ronds de fumées » | `src/ferro/effects.js` (FERRO, verrouillé par `FERRO.lock.json`) | Avec F1, côté FERRO |

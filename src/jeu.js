@@ -121,6 +121,9 @@
   // p56 (28/11) : relief adouci (Larche sans marches ni contre-dévers, crêtes ≤ 0,4 g) — David, 18/11 : « records et
   // fantômes repartent à zéro avec le nouveau relief ».
   const PHYSIQUE = 'p56', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
+  const PHYSIQUE_205 = 'g1';
+  const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');
   const recordsLus = lireStock(CLE_RECORDS, {});
   // JSON.stringify ignore les clés nommées d'un tableau. Reprendre ses temps sous leurs
   // anciens identifiants avant que la première amélioration sur un raccord soit sauvegardée.
@@ -663,24 +666,26 @@
     // séance ici, le décor vient d'être posé à son soleil de midi (carteOmbre ne sert qu'aux bascules)
     B.ombres.carte(rendu, gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
     // enl : course en ligne (même graine, mêmes réglages des deux côtés ; voir « jeu en ligne »)
+    // véhicule de toute la grille : la 205 roule avec sa conduite (lot G4) ; en ligne, les monoplaces de l'hôte
+    const vehicule = reglages.vehicule === '205' && B.voiture205 && !enl ? '205' : undefined;
     const course = sansFin ? B.course.creer(c, {
       mode: 'sans-fin', rivaux: 0, difficulte: reglages.difficulte, graine: ++graineCourse,
       // départ lancé (David, 28/11 : « depart lancé pour course illimité c sympa ») : bridé jusqu'à la ligne, puis vert
-      checkpoints: seance.checkpoints, sansFin: {}, departLance: true,
+      checkpoints: seance.checkpoints, sansFin: {}, departLance: true, vehicule,
       humains: { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false }
     }) : B.course.creer(c, {
       mode: type === 'chrono' ? 'chrono' : 'course', tours: enl ? enl.tours : type === 'vitrine' ? 99 : demo ? TOURS_DEMO : reglages.tours,
       difficulte: enl ? enl.difficulte : auto ? 2 : reglages.difficulte, rivaux: 11, graine: enl ? enl.graine : ++graineCourse, placeJoueur: type === 'vitrine' ? 5 : demo ? 6 : 8,
       // course musclée (lot D1) : rivaux propres en « faciles », combatifs en « normaux », roue contre roue en « coriaces »
-      combativite: COMBATIVITE[enl ? enl.difficulte : auto ? 2 : reglages.difficulte] ?? 0,
+      combativite: COMBATIVITE[enl ? enl.difficulte : auto ? 2 : reglages.difficulte] ?? 0, vehicule,
       humains: enl ? { noms: enl.humains.map(h => h.nom), locaux: enl.locaux, hote: enl.role === 'hote', enLigne: true } : duo ? { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false } : null
     });
     if (auto) course.joueur.ia.hab = 0.965;
     if (demo) course.joueur.nom = PILOTE_DEMO;
     // en ligne, la grille reste celle de l'hôte (monoplaces) tant que sa voiture n'est pas transmise
-    if (reglages.vehicule === '205' && B.voiture205 && !enl) habillerGrille205(course.voitures, reglages.teinte205);
+    if (vehicule === '205') habillerGrille205(course.voitures, reglages.teinte205);
     if (type === 'chrono') {
-      const f = lireStock(CLE_FANTOME + CATALOGUE[i].id, null);
+      const f = lireStock(CLE_FANTOME + cleCircuit(i, course.vehicule), null);
       // fantôme gardé : seulement pour le même tracé (la longueur change si le générateur change)
       if (f && f.b64 && f.n > 1 && f.temps > 0 && f.longueur === c.longueur) {
         try { const d = deBase64(f.b64); if (d.length >= 4 * f.n) course.fantome = { meilleur: { donnees: d, n: f.n }, temps: f.temps }; } catch (e) { /* fantôme illisible : ignoré */ }
@@ -1192,7 +1197,7 @@
   function majVibrations(S, dt, t) {
     // Le réseau peut rendre des images du classement ou de la pause sans avancer la simulation.
     if (!vibreImage || !manetteVibre(false)) { arreterManettes(); return; }
-    const co = S.course, PR = B.conduite.PARAMS;
+    const co = S.course;
     const nb = S.locaux ? S.locaux.length : 1;
     for (let n = 0; n < nb; n++) {
       const J = synchroniserVibrations(n);
@@ -1201,7 +1206,7 @@
       if (!J.pasRecu || !v || !force || (mode !== 'auto' && mode !== 'manette') || !J.sortie.routes[J.sortie.route]) {
         arreterVibrations(n); continue;
       }
-      const et = v.etat, ph = et._physx, e = J.entree;
+      const et = v.etat, ph = et._physx, e = J.entree, PR = B.conduite.params(et);
       J.actif = true;
       e.regime = et.regime; e.ralenti = PR.ralenti; e.maxUtile = PR.maxUtile; e.gaz = et.gaz; e.v = et.v;
       e.auSol = ph ? ph.groundCount > 0 : !(et.bond > .03);
@@ -2066,7 +2071,7 @@
   }
 
   function finTour(S, e) {
-    const co = S.course, j = co.joueur, id = CATALOGUE[S.i].id;
+    const co = S.course, j = co.joueur, id = cleCircuit(S.i, co.vehicule);
     const ancien = records[id] && records[id].tour;
     // profil du tour (temps tous les 10 m) pour l'écart en direct
     if (e.valide !== false && e.meilleur) S.profilMeilleur = S.profil.slice();
@@ -2080,7 +2085,7 @@
     if (!S.essai && e.valide !== false && B.records && recordsEnrichis) {
       B.records.enregistrer(recordsEnrichis, {
         circuitId: id, sens: 'normal', mode: co.mode,
-        boite: reglages.boite === 'manuelle' ? 'manuelle' : 'auto', versionPhysique: PHYSIQUE
+        boite: reglages.boite === 'manuelle' ? 'manuelle' : 'auto', versionPhysique: co.vehicule === '205' ? PHYSIQUE + '-205-' + PHYSIQUE_205 : PHYSIQUE
       }, { tourMs: Math.round(e.temps * 1000) });
       differerStock(B.records.STORAGE_KEY, () => B.records.courants(recordsEnrichis));
     }
@@ -2970,7 +2975,7 @@
 
     const OE = mod && mod.oeil || B.voiture.OEIL, M = B.voiture.attitude(p.cap, p.tangage, p.roulis);
     const inclinaison = mod && Number.isFinite(mod.inclinaisonCockpit) ? mod.inclinaisonCockpit : INCLINAISON_COCKPIT;
-    const PR = B.conduite.PARAMS;
+    const PR = B.conduite.params(et);
     const rpmN = clamp(((et.regime || 0) - PR.ralenti) / Math.max(1, PR.maxUtile - PR.ralenti), 0, 1);
     const vitN = clamp((et.v || 0) / 82, 0, 1);
     const gaz = et.gaz || 0;
@@ -4923,7 +4928,8 @@
     const et = voiture.etat, exterieur = VUES_DEHORS.has(S.vue);
     sortie.id = voiture.id; sortie.regime = et.regime; sortie.gaz = et.gaz; sortie.rapport = et.rapport;
     sortie.v = Math.abs(et.v); sortie.glisse = et.glisse; sortie.surface = et.surface;
-    const PR = B.conduite.PARAMS;
+    const PR = B.conduite.params(et);
+    sortie.cylindres = PR.cylindres;
     sortie.deriveRelative = Math.max(Math.abs(et.deriveAv) / PR.alphaAv, Math.abs(et.deriveAr) / PR.alphaAr);
     sortie.blocage = et.blocage; sortie.patinage = et.patinage;
     sortie.raclement = S.raclement && (ecran === 'course' || ecran === 'demo') && !voiture.fini && !voiture.abandon && !et.recuperation &&
@@ -4986,7 +4992,7 @@
       // démo vue de l'extérieur : un micro d'ambiance rapproche les voitures (la caméra est à 30 à 120 m), l'effet Doppler reste celui de la caméra
       const r = sonCandidats[k] || (sonCandidats[k] = creationTardive('son', {}));
       r.id = k; r.distance = micro ? 2 + distance * .06 : distance; r.angle = direction;
-      r.regime = v.etat.regime; r.gaz = v.etat.gaz; r.vRel = vitesseRelative;
+      r.regime = v.etat.regime; r.gaz = v.etat.gaz; r.vRel = vitesseRelative; r.cylindres = B.conduite.params(v.etat).cylindres;
       if (ec) { ec.distance[k] = r.distance; ec.angle[k] = r.angle; }
       sonRivaux.push(r);
     }
@@ -5961,8 +5967,9 @@
       const nv = H['h-v-nom'];
       if (nv) { const n = nomCourt(j), voirNom = n !== 'Vous'; if (voirNom) texte(nv, n); if (nv.hidden === voirNom) nv.hidden = !voirNom; }
       texte(H['h-rapport'], et.rapport < 0 ? 'R' : String(et.rapport));
-      style(barre, '--r', clamp((et.regime - 4000) / 9000, 0, 1).toFixed(3));
-      classe(H['h-regime'], 'passer', et.regime > (reglages.boite === 'manuelle' ? 12100 : 12600) && et.rapport > 0 && et.rapport < 6);
+      const PV = B.conduite.params(et), [rBas, rHaut] = PV.barreRegime;
+      style(barre, '--r', clamp((et.regime - rBas) / (rHaut - rBas), 0, 1).toFixed(3));
+      classe(H['h-regime'], 'passer', et.regime > (reglages.boite === 'manuelle' ? PV.passageManuelle : PV.passageAuto) && et.rapport > 0 && et.rapport < PV.vitessePointe.length);
       majPneusHUD(x, et);
     }
 
@@ -6675,7 +6682,7 @@
       const recSF = lireStock('bitume-sans-fin-record', 0) || 0;
       $('p-record').innerHTML = recSF > 0 ? 'Votre record en Route sans fin : <b>' + (recSF / 1000).toFixed(1).replace('.', ',') + ' km</b>' : 'Pas encore de record en Route sans fin.';
     } else {
-      const r = records[CATALOGUE[reglages.circuit].id];
+      const r = records[cleCircuit(reglages.circuit, reglages.vehicule === '205' && B.voiture205 ? '205' : null)];
       $('p-record').innerHTML = r ? 'Votre record sur ' + CATALOGUE[reglages.circuit].nom + ' : <b>' + chrono(r.tour) + '</b>' : 'Pas encore de temps sur ' + CATALOGUE[reglages.circuit].nom + '.';
     }
   }
@@ -7060,7 +7067,7 @@
     if (co.mode === 'chrono') {
       const speciale = co.c.ouvert && j.fini;
       $('res-titre').textContent = j.abandon ? 'Voiture détruite' : speciale ? 'Arrivée de la spéciale' : 'Séance de chrono';
-      const r = records[CATALOGUE[S.i].id];
+      const r = records[cleCircuit(S.i, S.course.vehicule)];
       const tempsSeance = speciale ? 'temps ' + chrono(j.tempsFinal) + (j.meilleur === null ? ' · hors record' : '') : 'meilleur tour ' + chrono(j.meilleur);
       $('res-sous').textContent = nomCircuit + ' · ' + tempsSeance + (r ? ' · record ' + chrono(r.tour) : '');
       entete.innerHTML = '<th>' + (co.c.ouvert ? 'Spéciale' : 'Tour') + '</th><th class="nom">Temps</th><th>Écart au meilleur</th>';
@@ -7333,7 +7340,7 @@
   const GRAINE_JETABLE = 0x5eed;
   function courseJetable(S, secondes) {
     const base = S.course, mode = base.mode;
-    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
+    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, vehicule: base.vehicule || undefined, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
     co.phase = 'course'; co.feux.vert = true; co.feux.allumes = 5; co.horloge = co.temps = 6;
     for (const v of co.voitures) { co.sAvant[v.id] = v.etat.s; v.debutTour = co.temps; }
     const n = co.voitures.length, poses = [];
@@ -8374,9 +8381,8 @@
     S.meteo.mouille = mouille;
     const co = S.course, ancienDepart = co.joueur.etat.s;
     co.phase = 'course'; co.feux.vert = true; co.feux.allumes = 5; co.horloge = 6; co.temps = 6;
-    const P = B.conduite.PARAMS;
     for (const v of co.voitures) {
-      const et = v.etat, decal = B.circuit.ecart(c, ancienDepart, et.s);
+      const et = v.etat, decal = B.circuit.ecart(c, ancienDepart, et.s), P = B.conduite.params(et);
       et.s = ramener(depart + (v.id === S.locaux[1] ? -14 : decal), c.longueur);
       if (v.joueur) et.d = 0;
       const e = B.circuit.echantillon(c, et.s);
