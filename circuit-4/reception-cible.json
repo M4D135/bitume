@@ -1,0 +1,416 @@
+{
+  "format": "bitume-ciel-cible-reception-v1",
+  "circuit": 4,
+  "depart": 9730,
+  "pairesAttendues": 4,
+  "recevable": true,
+  "observationsCompletes": true,
+  "toleranceDepartMetres": 0.001,
+  "ecartsDepart": [
+    {
+      "variante": "avant",
+      "scenario": "jour-poursuite-p1",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "avant",
+      "scenario": "jour-cockpit-p1",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "avant",
+      "scenario": "nuit-poursuite",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "avant",
+      "scenario": "nuit-cockpit",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "apres",
+      "scenario": "jour-poursuite-p1",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "apres",
+      "scenario": "jour-cockpit-p1",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "apres",
+      "scenario": "nuit-poursuite",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    },
+    {
+      "variante": "apres",
+      "scenario": "nuit-cockpit",
+      "demande": 9730,
+      "reference": 9730,
+      "reel": 9729.999993181264,
+      "ecartMetres": -0.000006818736437708139
+    }
+  ],
+  "erreurs": [],
+  "fichiers": [
+    {
+      "fichier": "avant-jour-poursuite-p1.png",
+      "sha256": "bbd9d895406f05e5a343a7013668778e4d5015846098fcba25e867b7b0cb463a",
+      "octets": 883869,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5275359723697508,
+        "empreinte": "0dd5a7162f67d917126b428278bfd8a1b5e68de116feac3868c9c8214e6284f5",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-jour-poursuite-p1-toile.png",
+      "sha256": "dc7165033330568e24264aa2227e4ef11cee46acfcbe3e04ea170a9187223c01",
+      "octets": 1357514,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5275359723697508,
+        "empreinte": "27bc264930073dada53dadcb77a35b2f27aac8de57a5a589906f3479aa2e3415",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-jour-cockpit-p1.png",
+      "sha256": "3a502316e95c4380e2095ef841732064f3d75955d2cd3c592995480ef632e135",
+      "octets": 971799,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5236894619190678,
+        "empreinte": "c2ff0cd029f506e26f50a23c862528e1e20714bd1912da65266eb36841580d98",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-jour-cockpit-p1-toile.png",
+      "sha256": "cd0fe7c2c2abbaeb2006a58a7c03db7cf0b800fe16548b6e466a4840e396cce9",
+      "octets": 1436717,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5236894619190678,
+        "empreinte": "3a281644e8c887fee9f8c76931defac95dde911123d0462a4ec1e7a2d485598c",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-nuit-poursuite.png",
+      "sha256": "def9d34ac024b5ed8a6231481f46b71f457a2890eff97876b541ff57f2d753b3",
+      "octets": 866103,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.2840336458219839,
+        "empreinte": "dfaf2d319bda9a5b8cd4b860258538b58165b7d92f39a560dfead90271323392",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-nuit-poursuite-toile.png",
+      "sha256": "0837e4fa492ad45c50b9d3f95fdf5869e717ea7a22e935909bbc7d68e0995151",
+      "octets": 1367697,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.2840336458219839,
+        "empreinte": "e8eeed5fd8f6196098c321b2362d6827c06e1cd590511c7ba479f7a01bf64d48",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-nuit-cockpit.png",
+      "sha256": "08a31c845a6c11f53f7851f07a63ebe8067216ab5b4a5379d5d8707ade86d18d",
+      "octets": 917598,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.28080995507670126,
+        "empreinte": "67bfc889d123b8983651d58c17fe207293fae34c0672bbce9278fb8557417b4d",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "avant-nuit-cockpit-toile.png",
+      "sha256": "62f8fdad1f6d6ebe1127b592cb2e2fe3ed9d21e288dc50c92bc407ef025a020d",
+      "octets": 1393964,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.28080995507670126,
+        "empreinte": "59fb5e93bdc295ece832135b9109dce81e1b0e330eb75ed94d79c28117d85d04",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-jour-poursuite-p1.png",
+      "sha256": "63544e5601297a4ca7ae9fd206b738ad162c54ba542c7a61a0fcb85c10149e29",
+      "octets": 881624,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.4750966855142968,
+        "empreinte": "682e45c9e811440f800f29e09829c9480963b44d82c3dae03e510a27c16f86ac",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-jour-poursuite-p1-toile.png",
+      "sha256": "4fef3efbab8482e48cff2c06fa7ce52bf21fd2d035287a798e071e43090d55b2",
+      "octets": 1355407,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.4750966855142968,
+        "empreinte": "32f1f0bc175915c07007ec0bc8c60eea3217c28171f303d7af3481ad34783585",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-jour-cockpit-p1.png",
+      "sha256": "ca8a137985b5ab7e8bebdd2101dfe9c583f7ffb550db2d27df61d71886faf29f",
+      "octets": 913741,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.45665580871006534,
+        "empreinte": "4777c896a9aca058791b536f576323a5764daf230069cb157bed291f0167e02a",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-jour-cockpit-p1-toile.png",
+      "sha256": "11042bef1417b0f6a958ed373f817b1fdcb9befcf1edf8ceb88d4c7ebd2a853b",
+      "octets": 1377793,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.45665580871006534,
+        "empreinte": "c019f6fe98bf6e432066f8d23305f7bbcc3d51e11edb824ae610ddaf6643ef97",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-nuit-poursuite.png",
+      "sha256": "10da9f5271c598dd55393c4daa576962463302fb6de508fa7fbb1b2eea01ef69",
+      "octets": 860851,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.25856035595949,
+        "empreinte": "99f12925147b96a209a8a1a408140180902af1c7daca953e96f00b1e9e09bccd",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-nuit-poursuite-toile.png",
+      "sha256": "e6146c01334e1d38f950b2d5299b26e9c6784cb89d730a5d5e4f6dafe7cf7301",
+      "octets": 1363363,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.25856035595949,
+        "empreinte": "77668be65ee64698b1d3cbdf9d064fc6cec49e8e4ca54e6cbc956ef7ee54af1f",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-nuit-cockpit.png",
+      "sha256": "c04eb4e8191240d49503cc2dc52088144dfc691ebbe9fae58f9a597191e09dea",
+      "octets": 895886,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.2441764675812298,
+        "empreinte": "e9e3a565c535294a4f84cdb7df23e8ff53b50f6d2e45528df1245e7b88308543",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "fichier": "apres-nuit-cockpit-toile.png",
+      "sha256": "4b9272dd6008d023062d13907391dff7d94038b7cdcc5c47664fc64ea09d02c8",
+      "octets": 1375901,
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.2441764675812298,
+        "empreinte": "a550a6ea23212b6b5fec7bf69c95d5fcf4cd7bb6b2233480ae9e2737368e383e",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    }
+  ],
+  "inspectionVisuelle": "À effectuer sur les PNG : astres, nuages, relief, HUD et ombres.",
+  "limite": "Ces quatre paires fixes ne prouvent ni le scintillement en mouvement ni la cadence ; aucune ancienne capture n’est requalifiée."
+}

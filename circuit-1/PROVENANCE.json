@@ -1,0 +1,13 @@
+{
+  "format": "bitume-c1-reception-conservee-v1",
+  "circuit": 1,
+  "runImages": "46267353178",
+  "sourceImages": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+  "branchePreuves": "preuves-ciel/run-46267353178-a1/fixes-circuit-1",
+  "commitPreuves": "ae9728fed1f7396bda0ec1e035b83b9ce95ce825",
+  "indexSha256": "6359e51e5ce4376241015a67e32b8495831895c3309dccf7c0e4f085d8db0d05",
+  "fichiersIntactsVerifies": 25,
+  "nouvelleCapture": false,
+  "sourceRecepteur": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
+  "runReception": "46268363518"
+}
