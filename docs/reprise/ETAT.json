@@ -26,30 +26,29 @@
   "date": "2026-11-29",
   "etat_courant": {
     "version_courante": "0.2.369",
-    "version_candidate": "0.2.370",
+    "version_candidate": "0.2.371",
     "version_publiee_signalee": "0.2.353",
     "source_version_en_ligne": "Reprise de David du 29 novembre ; site non revérifié pendant C1",
     "physique": "p56",
     "physique_205": "205-g1",
-    "moteur": "FERRO 0.3.40 canonique (35 modules vérifiés)",
+    "moteur": "FERRO 0.3.40 sur main, 0.3.41 sur la candidate (35 modules vérifiés)",
     "circuits": 9,
-    "statut": "candidate_c1_mesuree_mac_m5_qualification_ouverte",
+    "statut": "candidate_c1_ombres_corrigees_cadence_ouverte",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
     "commit_base": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
-    "commit_sources_candidate": "d23c19847e67f13996d04670bd9d74bae618aed0",
-    "branche_candidate": "candidat-c1-0.2.370",
-    "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "commit_sources_candidate": "67c5b8c3d99cd7fab6baea5b707f76292354e243",
+    "branche_candidate": "candidat-c1-0.2.371",
+    "build_sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47",
     "dernier_lot_clos": "G4 — conduite de la 205, 0.2.369, état repris de REPRISE.md",
     "lot_actif": "C1",
-    "prochaine_action": "Traiter le contour des ombres en périphérie et statuer sur le seuil p95 dépassé également par le navigateur à vide. C1 reste sur branche.",
-    "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md",
+    "prochaine_action": "Comparer la cadence du jeu à un témoin de présentation capable de tenir 16,7 ms au p95 sur le Mac, puis réévaluer la qualification C1.",
+    "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/mesures.json",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",
     "branche_courante": "main",
     "runtime_main": "0.2.369",
-    "publication_candidate": "https://github.com/M4D135/bitume/tree/candidat-c1-0.2.370",
-    "publication_images_commit": "7d5acf5b5d083489215e61dd69337ab88025b1e1",
+    "publication_candidate": "https://github.com/M4D135/bitume/tree/candidat-c1-0.2.371",
     "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad"
   },
   "publication": {
@@ -59,241 +58,46 @@
     "site_deploiement_verifie": false,
     "versions_attendant_go": [
       "0.2.354",
-      "0.2.370"
+      "0.2.371"
     ],
     "autorisation_deploiement": false
   },
   "qualification": {
-    "version": "0.2.370",
-    "statut": "c1_mac_m5_mesure_critere_p95_non_atteint",
-    "commit_sources": "d23c19847e67f13996d04670bd9d74bae618aed0",
-    "build_octets": 20568961,
-    "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "version": "0.2.371",
+    "statut": "ombres_corrigees_criteres_cadence_non_atteints",
+    "commit_sources": "67c5b8c3d99cd7fab6baea5b707f76292354e243",
+    "moteur": "FERRO 0.3.41",
+    "moteur_commit": "09fa26ce60231e07bebfcf9babe4052999e6ad31",
+    "build_octets": 20577459,
+    "build_sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47",
     "reconstruction_identique": true,
     "moteur_modules_verifies": 35,
     "geometrie": {
-      "controles_reussis": 8,
-      "circuits": 9,
-      "poses_hors_tunnel": 25,
-      "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json"
-    },
-    "suite_linux": {
-      "reference": {
-        "version": "0.2.369",
-        "fichiers": 272,
-        "reussis": 223,
-        "echecs": 49
-      },
-      "candidate": {
-        "version": "0.2.370",
-        "fichiers": 273,
-        "reussis": 223,
-        "echecs": 50
-      },
-      "echecs_fonctionnels_communs": 48,
-      "nouvel_echec_fonctionnel": false,
-      "delta_chronometrique": "nappes-decor : seuil 150 ms variable avant et après, identique à decor-allocation",
-      "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json",
-      "journaux_sha256_verifies": 545
-    },
-    "github_actions": {
-      "commit": "20bcd6531e6cb50dc16f77e6ff420cc4c2facf7c",
-      "run": 46250272455,
-      "url": "https://github.com/M4D135/bitume/actions/runs/46250272455",
-      "statut": "images_rejetees_presentation_noire",
-      "run_diagnostic": 46251156464,
-      "run_sondes": 46251864970
+      "paires_ciel_recevables": 36,
+      "circuits": 9
     },
     "fps_mac_qualifies": false,
-    "essai_utilisateur_valide": null,
-    "limites": [
-      "Rendu logiciel Linux distinct de Chrome/WebGPU Apple du Mac distant, lui-même distinct du Mac de David.",
-      "Le décompte historique de 47 échecs ne se reproduit pas sur cette référence Linux/Node 24 ; 48 échecs fonctionnels communs et seuils de durée variables.",
-      "Captures fixes aux poses choisies ; aucune preuve de FPS ni de stabilité temporelle continue des ombres.",
-      "Sierra : soleil sous le HUD à une pose cockpit et au cycle 326 s ; toile sans HUD reçue.",
-      "Route des Cimes : quatre astres partiellement occultés par le relief dans les principales ; critère disque entier dans deux vues non reçu pour toutes les poses.",
-      "Ovale des Forges : crénelage préexistant davantage exposé par les ombres allongées.",
-      "Cockpit 205 : pavillon/pare-soleil occultant aux témoins Karst ; modèle et caméra conservés.",
-      "Partage haut/bas : soleil hors cadre J1 poursuite ; PNG J2 lus mais métrologie historique insuffisante pour son appariement numérique exact.",
-      "Route : un seul relais reçu ; pixels autour des astres identiques à 0 s/6 s, sans mesure du streaming continu.",
-      "Les mires attestent une présentation WebGPU simple ; elles ne qualifient ni BITUME ni sa cadence.",
-      "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori.",
-      "Nouvelle réception : 36 paires à profils complets égaux ; cette certitude ne s’étend pas aux captures historiques. Cimes 2930 m dégagé, anciennes poses occultées conservées.",
-      "Campagne GitHub distante. Deux films Ovale natifs reçus techniquement : après recevable, avant rejeté pour une lacune de 1547 ms. Paire rejetée et coucher sauté ; huit extraits lus, aucune qualification du scintillement.",
-      "Les 72 toiles supplémentaires sont intègres et leurs pixels recontrôlés en CI, mais leur lecture visuelle n’a pas été faite via le connecteur ; les 72 pages ont été lues."
+    "p95_ms": [
+      17.2,
+      17.7
     ],
-    "diagnostic_graphique": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json",
-    "recette_mac": "docs/reprise/rapports/ciel-c1-2026-11-29/RECETTE-MAC-0.2.370.md",
-    "macos_distant": {
-      "run": 46256492391,
-      "url": "https://github.com/M4D135/bitume/actions/runs/46256492391",
-      "commit": "b19d95c41efe56e0b1ff9829a48df8715ed27c68",
-      "runner": "macos-15 standard",
-      "mac_de_david": false,
-      "pilote": {
-        "run": 46252811780,
-        "artifact": 15307007683,
-        "paires_recues": 1
-      },
-      "controle_205": {
-        "run": 46254914973,
-        "artifact": 15307379083,
-        "paires_recues": 4,
-        "limite": "Pavillon/pare-soleil masque les astres au témoin cockpit ; poursuite reçue."
-      },
-      "route": {
-        "artifact": 15308436944,
-        "paires_recues": 12,
-        "png_page_recus": 24,
-        "relais_metres": 1420.9499,
-        "continuite_astre_pixels_identiques": true,
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-ROUTE-MAC-0.2.370.json"
-      },
-      "principales": {
-        "circuits": 9,
-        "paires_recues": 54,
-        "png_page_recus": 108,
-        "soleils_entiers": 32,
-        "soleils_partiels": 4,
-        "lunes_entieres": 17,
-        "lunes_partielles": 1,
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-PRINCIPALES-MAC-0.2.370.json",
-        "profil_graphique_interne_historique_certifie": false,
-        "comparabilite": "Champs enregistrés concordants ; profil GPU interne complet absent des archives historiques.",
-        "observations_completes": false
-      },
-      "complementaires": {
-        "circuits": 9,
-        "paires_recues": 171,
-        "png_page_recus": 342,
-        "png_toile_verifies": 342,
-        "comparabilite_principale": true,
-        "comparabilite_numerique_j2_historique": false,
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-COMPLEMENTAIRES-MAC-0.2.370.json",
-        "profil_graphique_interne_historique_certifie": false,
-        "comparabilite": "Champs enregistrés concordants ; profil GPU interne complet absent des archives historiques.",
-        "observations_completes": false
-      },
-      "banc": {
-        "job": 141326173813,
-        "artifact": 15309045039,
-        "mesures": 0,
-        "statut": "echec_avant_navigation_premiere_cible_page",
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/ECHEC-PREMIER-LANCEMENT-BANC-MAC.json"
-      },
-      "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-MAC-DISTANT-0.2.370.md",
-      "relance_banc": {
-        "branche": "qualification-c1-banc-demarrage-20261129",
-        "commit": "3479639e9551fe8f11c4664f9eda28582ddd5e31",
-        "statut": "demarrage_corrige_paire_non_comparable_autodetection",
-        "run": 46257910179,
-        "job": 141330681587,
-        "artifact_pilote": 15309350738,
-        "mesures_valides_individuellement": 2,
-        "paires_comparables": 0,
-        "suite_huit_circuits": "non_executee_garde_respecte",
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/PILOTE-AUTODETECTION-DIFFERENTE-MAC.json"
-      },
-      "statut_jobs_captures": "trois_jobs_termines_success",
-      "statut_run_global": "failure_du_job_banc_avant_navigation",
-      "campagne_complete": {
-        "paires": 237,
-        "pages_lues": 474,
-        "toiles_verifiees": 474,
-        "incluant_pilote_et_205": {
-          "paires": 242,
-          "pages_lues": 484
-        }
-      },
-      "relance_banc_detection": {
-        "branche": "qualification-c1-banc-demarrage-20261129",
-        "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
-        "run": 46258815796,
-        "job": 141333531896,
-        "statut": "success_reception_terminee_criteres_cadence_non_tenus",
-        "garde": "Passer réellement annulé et égalité complète du profil de rendu mesuré, en plus des autres contrôles.",
-        "artifact": 15310240048,
-        "mesures_valides": 18,
-        "paires_comparables": 9,
-        "profils_distincts": 1,
-        "gpuModeste": true,
-        "resolution": [
-          1280,
-          720
-        ],
-        "duree_secondes": 20,
-        "chauffe_secondes": 1,
-        "circuits_aux_seuils_avant": 0,
-        "circuits_aux_seuils_apres": 0,
-        "dessins_par_seconde_avant": [
-          44.56,
-          59.3
-        ],
-        "dessins_par_seconde_apres": [
-          35.47,
-          57.15
-        ],
-        "circuits_apres_moins_rapides": [
-          0,
-          1,
-          3,
-          6
-        ],
-        "circuits_apres_plus_rapides": [
-          2,
-          4,
-          5,
-          7,
-          8
-        ],
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-BANC-MAC-0.2.370.json",
-        "analyse": "docs/reprise/rapports/ciel-c1-2026-11-29/BANC-MACOS-0.2.369-0.2.370.json",
-        "archive": "docs/reprise/rapports/ciel-c1-2026-11-29/BANC-MACOS-0.2.369-0.2.370.zip",
-        "archive_sha256": "c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e",
-        "limites": [
-          "Une passe par variante et circuit, VM différente du Mac de référence.",
-          "Profil high effectif modeste : MSAA0, échelle ombres1, sans PCSS ni reflets.",
-          "Trajectoires finales différentes, jusqu’à 21,43 m et 0,608 s de simulation sur l’Ovale ; comparaison descriptive, causalité non isolée.",
-          "Callbacks et dessins distincts : 1024/1023 aux Cimes avant."
-        ]
-      }
+    "pire_ms": 17.8,
+    "circuits_aux_seuils": 0,
+    "essai_utilisateur_valide": false,
+    "suite_mac": {
+      "fichiers": 273,
+      "reussis": 226,
+      "echecs": 47,
+      "nouveaux": [],
+      "corriges": []
     },
-    "controles_outils": "docs/reprise/rapports/ciel-c1-2026-11-29/CONTROLES-OUTILS-0.2.370.json",
-    "fps_mac_distant_criteres_tenus": false,
-    "reception_finale": {
-      "run_captures": 46267353178,
-      "commit_captures": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
-      "run_reception": 46268363518,
-      "commit_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
-      "reception": "success",
-      "paires": 36,
-      "pages_lues": 72,
-      "toiles_controlees": 72,
-      "toiles_lues_visuellement": 0,
-      "profils_complets_egaux": true,
-      "soleils_entiers": 18,
-      "lunes_entieres": 18,
-      "tolerance_demande_pose_metres": 0.001,
-      "egalite_avant_apres_inchangee": true,
-      "tests": 10,
-      "tests_reussis": 10,
-      "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
-      "donnees": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.json",
-      "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/reception-finale/RECEPTION-ENSEMBLE.json",
-      "nouveau_banc": false,
-      "mouvement": {
-        "paire_recevable": false,
-        "avant_recevable": false,
-        "apres_recevable": true,
-        "intervalle_max_avant_ms": 1547,
-        "cycle_execute": false,
-        "images_extraites_lues": 8,
-        "stabilite_temporelle_qualifiee": false
-      },
-      "mac_de_david": false
-    },
-    "diagnostic_cadence": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-CADENCE-C1-0.2.370.md",
-    "reception_mac_m5": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/recu-mac.json"
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",
+    "reception_mac_m5": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/mesures.json",
+    "limites": [
+      "Stabilité temporelle examinée sur deux films de douze secondes de l’Ovale.",
+      "Le témoin de présentation dépasse lui aussi le seuil de cadence.",
+      "Les réserves sur les poses supplémentaires, le partage et la 205 restent consignées dans la réception 0.2.370."
+    ]
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -450,10 +254,10 @@
   },
   "execution_autonome": {
     "lot_actif": "C1",
-    "statut": "c1_mac_mesure_ombres_et_seuil_p95_ouverts",
+    "statut": "candidate_c1_ombres_corrigees_cadence_ouverte",
     "prochain_lot": "N1",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",
     "priorite_utilisateur": "Soleil, lune et nuages visibles en jeu ; un lot à la fois avec preuves."
   },
   "recus_historiques": {
@@ -946,6 +750,238 @@
         "prochain_lot": "receptions_sur_demande",
         "dernieres_demandes": "docs/reprise/FEUILLE-DE-ROUTE-2026-11-22.md"
       }
+    },
+    "qualification_C1_0_2_370": {
+      "version": "0.2.370",
+      "statut": "c1_mac_m5_mesure_critere_p95_non_atteint",
+      "commit_sources": "d23c19847e67f13996d04670bd9d74bae618aed0",
+      "build_octets": 20568961,
+      "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+      "reconstruction_identique": true,
+      "moteur_modules_verifies": 35,
+      "geometrie": {
+        "controles_reussis": 8,
+        "circuits": 9,
+        "poses_hors_tunnel": 25,
+        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json"
+      },
+      "suite_linux": {
+        "reference": {
+          "version": "0.2.369",
+          "fichiers": 272,
+          "reussis": 223,
+          "echecs": 49
+        },
+        "candidate": {
+          "version": "0.2.370",
+          "fichiers": 273,
+          "reussis": 223,
+          "echecs": 50
+        },
+        "echecs_fonctionnels_communs": 48,
+        "nouvel_echec_fonctionnel": false,
+        "delta_chronometrique": "nappes-decor : seuil 150 ms variable avant et après, identique à decor-allocation",
+        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json",
+        "journaux_sha256_verifies": 545
+      },
+      "github_actions": {
+        "commit": "20bcd6531e6cb50dc16f77e6ff420cc4c2facf7c",
+        "run": 46250272455,
+        "url": "https://github.com/M4D135/bitume/actions/runs/46250272455",
+        "statut": "images_rejetees_presentation_noire",
+        "run_diagnostic": 46251156464,
+        "run_sondes": 46251864970
+      },
+      "fps_mac_qualifies": false,
+      "essai_utilisateur_valide": null,
+      "limites": [
+        "Rendu logiciel Linux distinct de Chrome/WebGPU Apple du Mac distant, lui-même distinct du Mac de David.",
+        "Le décompte historique de 47 échecs ne se reproduit pas sur cette référence Linux/Node 24 ; 48 échecs fonctionnels communs et seuils de durée variables.",
+        "Captures fixes aux poses choisies ; aucune preuve de FPS ni de stabilité temporelle continue des ombres.",
+        "Sierra : soleil sous le HUD à une pose cockpit et au cycle 326 s ; toile sans HUD reçue.",
+        "Route des Cimes : quatre astres partiellement occultés par le relief dans les principales ; critère disque entier dans deux vues non reçu pour toutes les poses.",
+        "Ovale des Forges : crénelage préexistant davantage exposé par les ombres allongées.",
+        "Cockpit 205 : pavillon/pare-soleil occultant aux témoins Karst ; modèle et caméra conservés.",
+        "Partage haut/bas : soleil hors cadre J1 poursuite ; PNG J2 lus mais métrologie historique insuffisante pour son appariement numérique exact.",
+        "Route : un seul relais reçu ; pixels autour des astres identiques à 0 s/6 s, sans mesure du streaming continu.",
+        "Les mires attestent une présentation WebGPU simple ; elles ne qualifient ni BITUME ni sa cadence.",
+        "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori.",
+        "Nouvelle réception : 36 paires à profils complets égaux ; cette certitude ne s’étend pas aux captures historiques. Cimes 2930 m dégagé, anciennes poses occultées conservées.",
+        "Campagne GitHub distante. Deux films Ovale natifs reçus techniquement : après recevable, avant rejeté pour une lacune de 1547 ms. Paire rejetée et coucher sauté ; huit extraits lus, aucune qualification du scintillement.",
+        "Les 72 toiles supplémentaires sont intègres et leurs pixels recontrôlés en CI, mais leur lecture visuelle n’a pas été faite via le connecteur ; les 72 pages ont été lues."
+      ],
+      "diagnostic_graphique": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json",
+      "recette_mac": "docs/reprise/rapports/ciel-c1-2026-11-29/RECETTE-MAC-0.2.370.md",
+      "macos_distant": {
+        "run": 46256492391,
+        "url": "https://github.com/M4D135/bitume/actions/runs/46256492391",
+        "commit": "b19d95c41efe56e0b1ff9829a48df8715ed27c68",
+        "runner": "macos-15 standard",
+        "mac_de_david": false,
+        "pilote": {
+          "run": 46252811780,
+          "artifact": 15307007683,
+          "paires_recues": 1
+        },
+        "controle_205": {
+          "run": 46254914973,
+          "artifact": 15307379083,
+          "paires_recues": 4,
+          "limite": "Pavillon/pare-soleil masque les astres au témoin cockpit ; poursuite reçue."
+        },
+        "route": {
+          "artifact": 15308436944,
+          "paires_recues": 12,
+          "png_page_recus": 24,
+          "relais_metres": 1420.9499,
+          "continuite_astre_pixels_identiques": true,
+          "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-ROUTE-MAC-0.2.370.json"
+        },
+        "principales": {
+          "circuits": 9,
+          "paires_recues": 54,
+          "png_page_recus": 108,
+          "soleils_entiers": 32,
+          "soleils_partiels": 4,
+          "lunes_entieres": 17,
+          "lunes_partielles": 1,
+          "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-PRINCIPALES-MAC-0.2.370.json",
+          "profil_graphique_interne_historique_certifie": false,
+          "comparabilite": "Champs enregistrés concordants ; profil GPU interne complet absent des archives historiques.",
+          "observations_completes": false
+        },
+        "complementaires": {
+          "circuits": 9,
+          "paires_recues": 171,
+          "png_page_recus": 342,
+          "png_toile_verifies": 342,
+          "comparabilite_principale": true,
+          "comparabilite_numerique_j2_historique": false,
+          "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-COMPLEMENTAIRES-MAC-0.2.370.json",
+          "profil_graphique_interne_historique_certifie": false,
+          "comparabilite": "Champs enregistrés concordants ; profil GPU interne complet absent des archives historiques.",
+          "observations_completes": false
+        },
+        "banc": {
+          "job": 141326173813,
+          "artifact": 15309045039,
+          "mesures": 0,
+          "statut": "echec_avant_navigation_premiere_cible_page",
+          "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/ECHEC-PREMIER-LANCEMENT-BANC-MAC.json"
+        },
+        "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-MAC-DISTANT-0.2.370.md",
+        "relance_banc": {
+          "branche": "qualification-c1-banc-demarrage-20261129",
+          "commit": "3479639e9551fe8f11c4664f9eda28582ddd5e31",
+          "statut": "demarrage_corrige_paire_non_comparable_autodetection",
+          "run": 46257910179,
+          "job": 141330681587,
+          "artifact_pilote": 15309350738,
+          "mesures_valides_individuellement": 2,
+          "paires_comparables": 0,
+          "suite_huit_circuits": "non_executee_garde_respecte",
+          "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/PILOTE-AUTODETECTION-DIFFERENTE-MAC.json"
+        },
+        "statut_jobs_captures": "trois_jobs_termines_success",
+        "statut_run_global": "failure_du_job_banc_avant_navigation",
+        "campagne_complete": {
+          "paires": 237,
+          "pages_lues": 474,
+          "toiles_verifiees": 474,
+          "incluant_pilote_et_205": {
+            "paires": 242,
+            "pages_lues": 484
+          }
+        },
+        "relance_banc_detection": {
+          "branche": "qualification-c1-banc-demarrage-20261129",
+          "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
+          "run": 46258815796,
+          "job": 141333531896,
+          "statut": "success_reception_terminee_criteres_cadence_non_tenus",
+          "garde": "Passer réellement annulé et égalité complète du profil de rendu mesuré, en plus des autres contrôles.",
+          "artifact": 15310240048,
+          "mesures_valides": 18,
+          "paires_comparables": 9,
+          "profils_distincts": 1,
+          "gpuModeste": true,
+          "resolution": [
+            1280,
+            720
+          ],
+          "duree_secondes": 20,
+          "chauffe_secondes": 1,
+          "circuits_aux_seuils_avant": 0,
+          "circuits_aux_seuils_apres": 0,
+          "dessins_par_seconde_avant": [
+            44.56,
+            59.3
+          ],
+          "dessins_par_seconde_apres": [
+            35.47,
+            57.15
+          ],
+          "circuits_apres_moins_rapides": [
+            0,
+            1,
+            3,
+            6
+          ],
+          "circuits_apres_plus_rapides": [
+            2,
+            4,
+            5,
+            7,
+            8
+          ],
+          "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-BANC-MAC-0.2.370.json",
+          "analyse": "docs/reprise/rapports/ciel-c1-2026-11-29/BANC-MACOS-0.2.369-0.2.370.json",
+          "archive": "docs/reprise/rapports/ciel-c1-2026-11-29/BANC-MACOS-0.2.369-0.2.370.zip",
+          "archive_sha256": "c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e",
+          "limites": [
+            "Une passe par variante et circuit, VM différente du Mac de référence.",
+            "Profil high effectif modeste : MSAA0, échelle ombres1, sans PCSS ni reflets.",
+            "Trajectoires finales différentes, jusqu’à 21,43 m et 0,608 s de simulation sur l’Ovale ; comparaison descriptive, causalité non isolée.",
+            "Callbacks et dessins distincts : 1024/1023 aux Cimes avant."
+          ]
+        }
+      },
+      "controles_outils": "docs/reprise/rapports/ciel-c1-2026-11-29/CONTROLES-OUTILS-0.2.370.json",
+      "fps_mac_distant_criteres_tenus": false,
+      "reception_finale": {
+        "run_captures": 46267353178,
+        "commit_captures": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+        "run_reception": 46268363518,
+        "commit_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
+        "reception": "success",
+        "paires": 36,
+        "pages_lues": 72,
+        "toiles_controlees": 72,
+        "toiles_lues_visuellement": 0,
+        "profils_complets_egaux": true,
+        "soleils_entiers": 18,
+        "lunes_entieres": 18,
+        "tolerance_demande_pose_metres": 0.001,
+        "egalite_avant_apres_inchangee": true,
+        "tests": 10,
+        "tests_reussis": 10,
+        "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
+        "donnees": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.json",
+        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/reception-finale/RECEPTION-ENSEMBLE.json",
+        "nouveau_banc": false,
+        "mouvement": {
+          "paire_recevable": false,
+          "avant_recevable": false,
+          "apres_recevable": true,
+          "intervalle_max_avant_ms": 1547,
+          "cycle_execute": false,
+          "images_extraites_lues": 8,
+          "stabilite_temporelle_qualifiee": false
+        },
+        "mac_de_david": false
+      },
+      "diagnostic_cadence": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-CADENCE-C1-0.2.370.md",
+      "reception_mac_m5": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/recu-mac.json"
     }
   },
   "regle": "Les alias ci-dessus décrivent la base effectivement publiée. Les états .75/.77 et réserves R4b historiques sont archivés; ne pas les réappliquer à main. Une preuve appartient à son commit et à son HTML exact.",

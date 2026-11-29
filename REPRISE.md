@@ -6,6 +6,10 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre — Bitume 0.2.371, ombres de l’Ovale corrigées sur la candidate C1.**
+
+FERRO 0.3.41 adoucit le bord sous la voiture à droite en gardant le filtrage périphérique actif. Les 36 paires de ciel des neuf circuits et les films de jour et de coucher sont reçus sur le Mac M5. Sur la candidate, le p95 va de 17,2 à 17,7 ms pour un seuil de 16,7 ms. C1 reste en qualification sur `candidat-c1-0.2.371`. Le runtime de `main` est 0.2.369. [Images avant/après, mesures et contrôles](docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md)
+
 **29 novembre au soir — C1 mesuré sur le Mac M5 de David.**
 
 - Les neuf circuits dessinent 60 images/s en moyenne dans les deux versions en 1390 × 1295. Le p95 dépasse 16,7 ms dans les 18 mesures. Il atteint aussi 17,5 ms sur une page Chrome vide. Le pire intervalle de jeu est de 17,8 ms.
