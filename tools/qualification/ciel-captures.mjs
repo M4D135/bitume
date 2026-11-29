@@ -29,7 +29,7 @@ export const POSITIONS_CIEL = Object.freeze([
 
 export function optionsCiel(args) {
   const valeurs = {};
-  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'configuration', 'campagne', 'attendre']);
+  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'configuration', 'campagne', 'attendre', 'vehicule']);
   for (let i = 0; i < args.length; i += 2) {
     const cle = args[i].replace(/^--/, '');
     if (!args[i].startsWith('--') || !connus.has(cle) || valeurs[cle] !== undefined || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Option inconnue ou incomplète : ' + args[i]);
@@ -45,6 +45,8 @@ export function optionsCiel(args) {
   if (configuration) argumentsPresentationWebGPU(configuration);
   const pilote = valeurs.pilote || (configuration?.startsWith('vulkan-mesa') ? 'vulkan-mesa' : configuration?.startsWith('swiftshader') ? 'swiftshader' : 'native');
   const campagne = valeurs.campagne || 'principale';
+  const vehicule = valeurs.vehicule || 'monoplace';
+  if (!['monoplace', '205'].includes(vehicule)) throw new Error('Véhicule monoplace ou 205 attendu');
   argumentsWebGPU(pilote);
   if (!['principale', 'complementaire', 'route', 'pilote'].includes(campagne)) throw new Error('Campagne principale, complementaire, route ou pilote attendue');
   const presentation = valeurs.presentation || (configuration?.endsWith('-blit') ? 'blit' : 'standard');
@@ -53,7 +55,7 @@ export function optionsCiel(args) {
   if (depart !== null && (!Number.isFinite(depart) || depart < 0)) throw new Error('Départ invalide');
   if (!Number.isFinite(attendre) || attendre < 1000 || attendre > 300000) throw new Error('Délai invalide');
   return { avant: path.resolve(valeurs.avant), apres: path.resolve(valeurs.apres), avantCommit: valeurs['avant-commit'],
-    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, configuration, campagne, attendre,
+    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, configuration, campagne, attendre, vehicule,
     chrome: valeurs.chrome || process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome') };
 }
 
@@ -121,6 +123,7 @@ export function observationCiel() {
   }).filter(Boolean);
   return { version: document.querySelector('.version-jeu')?.textContent, ecran: J.ecran, visibilitePage: document.visibilityState,
     circuit: S.seance ? 'sans-fin' : J.CATALOGUE[S.i].id, vue: S.vue, champDemande: J.reglages.champ,
+    vehicule: S.modeles[S.course.joueur.id]?.vehicule || 'monoplace', vehiculeDemande: J.reglages.vehicule,
     horloge: S.course.horloge, tempsRendu: S.tRendu, reference: S.reference,
     joueur: { s: S.course.joueur.etat.s, d: S.course.joueur.etat.d, v: S.course.joueur.etat.v },
     camera: { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, roll: camera.roll || 0, fov: camera.fov },
@@ -152,7 +155,7 @@ const echapper = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '
 async function preparerRoute(o, moment, evaluer, imageCadre) {
   await evaluer(`(() => {
     const J = BITUME_JEU;
-    Object.assign(J.reglages, { qualite: 'high', vue: 'poursuite', champ: 60, retro: 'oui', joueursLocaux: 1,
+    Object.assign(J.reglages, { vehicule: ${JSON.stringify(o.vehicule)}, qualite: 'high', vue: 'poursuite', champ: 60, retro: 'oui', joueursLocaux: 1,
       secousses: 0, vibrations: 'non', cadence: 'ecran', saison: 'ete', moment: ${JSON.stringify(moment)},
       meteo: 'soleil', saisonMode: 'manuel', momentMode: 'manuel', meteoMode: 'manuel' });
     __BITUME_CAPTURE.reinitialiser();
@@ -230,12 +233,12 @@ export async function capturerCiel(o) {
   const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   const rapport = { format: 'bitume-ciel-c1-captures-v1', date: new Date().toISOString(), circuit: o.circuit,
     id: o.campagne === 'route' ? 'sans-fin' : POSITIONS_CIEL[o.circuit].id, campagne: o.campagne, taille: o.taille, pilote: o.pilote, presentation: o.presentation, configuration: o.configuration,
-    qualificationMaterielle: false, horloge: 'rAF commandé ; aucune mesure FPS',
+    qualificationMaterielle: false, horloge: 'rAF commandé ; aucune mesure FPS', vehiculeDemande: o.vehicule,
     avant: { commit: o.avantCommit, ...empreinte(o.avant) },
     apres: { commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), ...empreinte(o.apres) },
     images: [], erreurs: [], avertissements: [], comparaison: [], bascules: [],
     limites: ['Les PNG doivent être inspectés : une projection dans le cadre ne prouve pas que l’astre est dégagé.',
-      process.platform === 'darwin' ? 'Ce Mac distant est différent du Mac de David. La cadence demande un banc distinct en temps réel ; ces captures ne qualifient pas les 60 images/s.' : 'Cette machine est différente du Mac de David. La cadence demande un banc distinct en temps réel ; ces captures ne qualifient pas les 60 images/s.',
+      'Cette campagne de captures ne mesure aucune cadence. Les 60 images/s demandent un banc distinct en temps réel sur la machine de référence.',
       'La campagne principale couvre deux vues et deux moments sur chaque circuit. Les cas complémentaires sont sélectionnables séparément.',
       'La campagne route lance la vraie Route sans fin à graine 31 ; la physique et la cuisson sont avancées explicitement, sans mesure de cadence.',
       'Photo n’est pas un palier public : B.graphismes expose low, medium, high et le mode auto. Les rétroviseurs visibles sont conservés dans les captures.'] };
@@ -317,7 +320,7 @@ export async function capturerCiel(o) {
             S.camCap = null; S.tete = null; S.acc = -1;
             ${basculeRoute ? `S.course.horloge = ${basculeRoute.apres.horloge + (s.route.etape === 'relais-6' ? 6 : 0)};` : ''}
             return true; })()`);
-        } else await evaluer(`(() => { const J = BITUME_JEU; __BITUME_CAPTURE.reinitialiser(); J.reference(${JSON.stringify(s.reference)}); J.reglages.champ = 60; J.pauseAuto = false; J.mesures = false; J.session.acc = -1; ${s.temps !== undefined ? `J.session.course.horloge = ${s.temps};` : ''} return true; })()`);
+        } else await evaluer(`(() => { const J = BITUME_JEU; __BITUME_CAPTURE.reinitialiser(); J.reglages.vehicule = ${JSON.stringify(o.vehicule)}; J.reference(${JSON.stringify(s.reference)}); J.reglages.champ = 60; J.pauseAuto = false; J.mesures = false; J.session.acc = -1; ${s.temps !== undefined ? `J.session.course.horloge = ${s.temps};` : ''} return true; })()`);
         // L'accumulateur négatif est le gel de pose prévu par la boucle du jeu.
         // Les caméras natives et le véritable shader rendent le même état, sans caméra libre,
         // sans modification d'astre ni d'occultation ; l'heure de course reste figée elle aussi.
@@ -328,7 +331,7 @@ export async function capturerCiel(o) {
         const coutStabilisation = { debutNodeMs: debutStabilisation, finNodeMs: performance.now(), cadresMs,
           limite: 'Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel.' };
         const observation = await evaluer(`(${observationCiel.toString()})()`);
-        if (observation.ecran !== 'course' || observation.visibilitePage !== 'visible' || observation.circuit !== rapport.id)
+        if (observation.ecran !== 'course' || observation.visibilitePage !== 'visible' || observation.circuit !== rapport.id || observation.vehicule !== o.vehicule)
           throw new Error('Mauvaise scène ou onglet masqué : ' + JSON.stringify(observation));
         if (observation.rendu.deviceLost || observation.rendu.erreurs.length || !(observation.rendu.triangles > 0)) throw new Error('Rendu WebGPU invalide');
         if (observation.route) {
@@ -364,7 +367,7 @@ export async function capturerCiel(o) {
       const ecarts = [];
       if (!a || !b) ecarts.push('image absente');
       else {
-        for (const cle of ['circuit', 'vue', 'champDemande', 'horloge', 'tempsRendu', 'profil']) if (a[cle] !== b[cle]) ecarts.push(cle);
+        for (const cle of ['circuit', 'vue', 'champDemande', 'horloge', 'tempsRendu', 'profil', 'vehicule']) if (a[cle] !== b[cle]) ecarts.push(cle);
         for (const cle of ['yaw', 'pitch', 'roll', 'fov']) if (Math.abs(a.camera[cle] - b.camera[cle]) > 1e-8) ecarts.push('camera.' + cle);
         if (a.camera.pos.some((v, i) => Math.abs(v - b.camera.pos[i]) > 1e-7)) ecarts.push('position caméra');
         if (Math.abs(a.joueur.s - b.joueur.s) > 1e-7) ecarts.push('abscisse voiture');
