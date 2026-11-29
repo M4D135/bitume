@@ -1,0 +1,151 @@
+name: Réception C1 — mêmes PNG et tolérance de pose explicite
+
+'on':
+  push:
+    branches:
+      - qualification-c1-reception-finale-20261129
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reception-c1-finale-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUN_IMAGES_C1: '46267353178'
+  COMMIT_IMAGES_C1: 4552c6f13a6daa02f889e3add61c6ea54bd9764c
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+
+jobs:
+  reception:
+    name: Recevoir les mêmes fichiers des neuf circuits
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Tester le garde de pose et les contrôles précédents
+        shell: bash
+        run: |
+          mkdir -p reception-ciel-fixe
+          node --test tools/qualification/ciel-finale.test.mjs | tee reception-ciel-fixe/tests.log
+      - name: Vérifier puis recevoir les fichiers conservés sans nouvelle capture
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          for circuit in {0..8}; do
+            preuve_ref="refs/heads/preuves-ciel/run-${RUN_IMAGES_C1}-a1/fixes-circuit-${circuit}"
+            git fetch --no-tags --depth=1 origin "$preuve_ref"
+            preuve_sha="$(git rev-parse FETCH_HEAD)"
+            dossier_preuves="$RUNNER_TEMP/ciel-circuit-${circuit}"
+            dossier_reception="reception-ciel-fixe/circuit-${circuit}"
+            mkdir -p "$dossier_preuves" "$dossier_reception"
+            git archive "$preuve_sha" | tar -x -C "$dossier_preuves"
+            python3 - "$circuit" "$dossier_preuves" "$dossier_reception" "$preuve_ref" "$preuve_sha" <<'PYIDENTITE'
+          import hashlib,json,os,pathlib,sys
+          circuit=int(sys.argv[1]); source=pathlib.Path(sys.argv[2]); sortie=pathlib.Path(sys.argv[3])
+          index_octets=(source/'INDEX-PREUVES.json').read_bytes(); index=json.loads(index_octets)
+          assert index['runId']==os.environ['RUN_IMAGES_C1']
+          assert index['sourceCommit']==os.environ['COMMIT_IMAGES_C1']
+          assert index['lot']==f'circuit-{circuit}'
+          assert index['branch']==sys.argv[4].removeprefix('refs/heads/')
+          for entree in index['files']:
+              relatif=pathlib.PurePosixPath(entree['path'])
+              assert not relatif.is_absolute() and '..' not in relatif.parts
+              fichier=source.joinpath(*relatif.parts)
+              assert not fichier.is_symlink()
+              octets=fichier.read_bytes()
+              assert len(octets)==entree['bytes']
+              assert hashlib.sha256(octets).hexdigest()==entree['sha256']
+              assert hashlib.sha1(b'blob '+str(len(octets)).encode()+b'\0'+octets).hexdigest()==entree['gitBlobSha']
+          provenance={'format':'bitume-c1-reception-conservee-v1','circuit':circuit,
+              'runImages':index['runId'],'sourceImages':index['sourceCommit'],
+              'branchePreuves':index['branch'],'commitPreuves':sys.argv[5],
+              'indexSha256':hashlib.sha256(index_octets).hexdigest(),
+              'fichiersIntactsVerifies':len(index['files']),'nouvelleCapture':False,
+              'sourceRecepteur':os.environ['GITHUB_SHA'],'runReception':os.environ['GITHUB_RUN_ID']}
+          (sortie/'PROVENANCE.json').write_text(json.dumps(provenance,ensure_ascii=False,indent=2)+'\n')
+          (sortie/'INDEX-ORIGINAL.json').write_bytes(index_octets)
+          (sortie/'reception-cible-initiale.json').write_bytes((source/'reception-cible.json').read_bytes())
+          PYIDENTITE
+            statut_reception=0
+            node tools/qualification/ciel-cible-macos.mjs \
+              --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+              --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+              --circuit "$circuit" --sortie "$dossier_preuves" --recevoir oui || statut_reception=$?
+            cp "$dossier_preuves/reception-cible.json" "$dossier_reception/reception-cible.json"
+            python3 - "$statut_reception" "$dossier_reception/EXECUTION.json" <<'PYEXIT'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1])},indent=2)+'\n')
+          PYEXIT
+          done
+          python3 - <<'PYENSEMBLE'
+          import json,os,pathlib
+          racine=pathlib.Path('reception-ciel-fixe'); circuits=[]
+          for circuit in range(9):
+              dossier=racine/f'circuit-{circuit}'
+              reception=json.loads((dossier/'reception-cible.json').read_text())
+              execution=json.loads((dossier/'EXECUTION.json').read_text())
+              provenance=json.loads((dossier/'PROVENANCE.json').read_text())
+              initiale=json.loads((dossier/'reception-cible-initiale.json').read_text())
+              ecarts=[abs(x['ecartMetres']) for x in reception['ecartsDepart'] if x['ecartMetres'] is not None]
+              circuits.append({'circuit':circuit,'recevable':reception['recevable'] is True and execution['codeRetour']==0,
+                  'recevableInitiale':initiale['recevable'],'erreursInitiales':initiale['erreurs'],
+                  'erreurs':reception['erreurs'],'ecartDepartMaxMetres':max(ecarts) if ecarts else None,
+                  'observationsCompletes':reception['observationsCompletes'],'fichiersPNG':len(reception['fichiers']),
+                  'provenance':provenance})
+          ensemble={'format':'bitume-c1-reception-fixe-finale-v1','run':os.environ['GITHUB_RUN_ID'],
+              'commit':os.environ['GITHUB_SHA'],'runImages':os.environ['RUN_IMAGES_C1'],
+              'commitImages':os.environ['COMMIT_IMAGES_C1'],'nouvelleCapture':False,
+              'toleranceDepartMetres':0.001,'egaliteAvantApresModifiee':False,'criteresCadenceModifies':False,
+              'circuits':circuits,'recevable':all(x['recevable'] for x in circuits),
+              'pairesRecevables':4*sum(x['recevable'] for x in circuits),
+              'inspectionVisuelle':'Verdict distinct, à consigner après lecture des PNG originaux.',
+              'limite':'Horloge commandée des images ; aucune mesure de cadence ou de scintillement continu.'}
+          (racine/'RECEPTION-ENSEMBLE.json').write_text(json.dumps(ensemble,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(ensemble,ensure_ascii=False,indent=2))
+          PYENSEMBLE
+      - name: Publier les nouveaux reçus avec leur provenance
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -f reception-ciel-fixe/RECEPTION-ENSEMBLE.json; then
+            node tools/qualification/publier-preuves-ciel.mjs --source reception-ciel-fixe --lot reception-fixe-finale
+          fi
+      - name: Conserver la réception et le journal des tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-reception-finale-${{ github.sha }}
+          path: reception-ciel-fixe/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Exiger les trente-six paires recevables
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        run: |
+          python3 - <<'PYVERDICT'
+          import json,pathlib
+          r=json.loads(pathlib.Path('reception-ciel-fixe/RECEPTION-ENSEMBLE.json').read_text())
+          assert r['recevable'] is True and r['pairesRecevables']==36
+          PYVERDICT

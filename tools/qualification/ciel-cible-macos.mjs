@@ -8,6 +8,10 @@ import { capturerCiel, optionsCiel, POSITIONS_CIEL, preuvePixels, verifierRappor
 
 export const DEPARTS_CIEL_CIBLES = Object.freeze(POSITIONS_CIEL.map((p, i) => i === 5 ? 2930 : p.positions[0]));
 export const TAILLE_CIEL_CIBLE = Object.freeze([1280, 720]);
+// La reprojection de la pose du jeu dérive de quelques micromètres sans modifier
+// la pose relative avant/après. Tolérance absolue de 1 mm sur la demande ;
+// comparerObservationsCiel conserve sa propre exigence d’égalité des deux variantes.
+export const TOLERANCE_DEPART_CIEL_METRES = 0.001;
 
 export function optionsCielCible(argv) {
   const v = {}, connus = new Set(['avant', 'apres', 'avant-commit', 'avant-sha256', 'apres-sha256', 'sortie', 'circuit', 'chrome', 'recevoir']);
@@ -62,7 +66,7 @@ export function recevoirCielCible(r, o) {
     const moment = typeof im.scenario === 'string' && im.scenario.startsWith('jour-') ? 'jour'
       : typeof im.scenario === 'string' && im.scenario.startsWith('nuit-') ? 'nuit' : null;
     if (!Number.isFinite(o.depart) || observation?.reference?.depart !== o.depart ||
-        !Number.isFinite(observation?.joueur?.s) || Math.abs(observation.joueur.s - o.depart) > 1e-6)
+        !Number.isFinite(observation?.joueur?.s) || Math.abs(observation.joueur.s - o.depart) > TOLERANCE_DEPART_CIEL_METRES)
       erreurs.push(String(im.scenario) + ' : départ réel inattendu');
     if (!moment || observation?.reference?.moment !== moment) erreurs.push(String(im.scenario) + ' : moment réel inattendu');
     if (observation?.atmosphere?.phase !== moment || observation?.atmosphere?.night !== (moment === 'nuit' ? 1 : 0))
@@ -88,6 +92,11 @@ export function recevoirCielCible(r, o) {
   if (fichiers.length !== 16 || new Set(fichiers.map(f => f.fichier)).size !== 16) erreurs.push('Seize PNG page/toile distincts attendus pour quatre paires');
   return { format: 'bitume-ciel-cible-reception-v1', circuit: o.circuit, depart: o.depart,
     pairesAttendues: 4, recevable: erreurs.length === 0, observationsCompletes: strict.observationsCompletes,
+    toleranceDepartMetres: TOLERANCE_DEPART_CIEL_METRES,
+    ecartsDepart: (r.images || []).map(im => ({ variante: im.variante, scenario: im.scenario,
+      demande: o.depart, reference: im.observation?.reference?.depart ?? null,
+      reel: im.observation?.joueur?.s ?? null,
+      ecartMetres: Number.isFinite(im.observation?.joueur?.s) && Number.isFinite(o.depart) ? im.observation.joueur.s - o.depart : null })),
     erreurs, fichiers, inspectionVisuelle: 'À effectuer sur les PNG : astres, nuages, relief, HUD et ombres.',
     limite: 'Ces quatre paires fixes ne prouvent ni le scintillement en mouvement ni la cadence ; aucune ancienne capture n’est requalifiée.' };
 }

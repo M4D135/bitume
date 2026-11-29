@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { deflateSync } from 'node:zlib';
-import { DEPARTS_CIEL_CIBLES, recevoirCielCible } from './ciel-cible-macos.mjs';
+import { DEPARTS_CIEL_CIBLES, TOLERANCE_DEPART_CIEL_METRES, recevoirCielCible } from './ciel-cible-macos.mjs';
 import { preuvePixels, scenariosCiel } from './ciel-captures.mjs';
 import { DUREE_CIEL_MOUVEMENT, PREPARATION_CIEL_MOUVEMENT, SCENES_CIEL_MOUVEMENT, verifierMouvementCiel,
   memoriserHorlogeNativeCiel, horlogeNativeCielIntacte, preparerCanvasCiel } from './ciel-mouvement-macos.mjs';
@@ -196,4 +196,27 @@ test('la préparation attend un état rendu valide puis observe huit secondes co
   assert.equal(r.observations.at(-1).tempsReelMs, 8000);
   assert.equal(c.requestAnimationFrame, raf);
   assert.equal(images.size, 0); assert.equal(minuteries.size, 0); assert.equal(ecoutes.size, 0);
+});
+
+test('la pose demandée tolère un millimètre de reprojection mais garde les deux variantes égales', () => {
+  assert.equal(TOLERANCE_DEPART_CIEL_METRES, 0.001);
+  const memeEcart = fixtureFixe();
+  try {
+    for (const im of memeEcart.r.images) im.observation.joueur.s += 0.0005;
+    const r = recevoirCielCible(memeEcart.r, memeEcart.o);
+    assert.equal(r.recevable, true, r.erreurs.join('; '));
+    assert.equal(r.ecartsDepart.length, 8);
+    assert.ok(r.ecartsDepart.every(x => Math.abs(x.ecartMetres - 0.0005) < 1e-9));
+  } finally { memeEcart.fermer(); }
+  for (const changer of [
+    im => { im.observation.joueur.s += 0.002; },
+    im => { if (im.variante === 'apres') im.observation.joueur.s += 0.0005; },
+    im => { im.observation.reference.depart += 0.0005; },
+  ]) {
+    const f = fixtureFixe();
+    try {
+      for (const im of f.r.images) changer(im);
+      assert.equal(recevoirCielCible(f.r, f.o).recevable, false);
+    } finally { f.fermer(); }
+  }
 });
