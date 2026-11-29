@@ -6,6 +6,25 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre (nuit) — habillage télé, suite : 0.2.363, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 29/11, deux photos d'une séance qualificative télévisée, sans texte : image embarquée d'un rival
+  dans la tour, plusieurs cartouches côte à côte, « 30.599 VERSTAPPEN » sous le tour en cours, vitesse avec le nom du
+  pilote, voitures au stand marquées.
+- **Fait** (`src/jeu.js`, `src/index.html`, `src/style.css`) :
+  - cartouche chrono : sous le tour en cours, la référence à battre, c'est-à-dire le meilleur tour de la séance à la
+    prochaine fin de secteur (à la ligne, ce tour entier), et son détenteur (« S2 23,745 VOUS ») ;
+  - voisins en piste (`majDuels`) : la voiture qui précède au classement a son cartouche à gauche du sien, celle qui
+    suit à droite, tant que l'écart relevé aux boucles de chronométrage reste sous 3 s (rang, couleur, code, pneus,
+    écart, secteurs). Course seulement, vues extérieures d'au moins 1 100 px de large. Le cartouche d'écart au passage
+    monte au-dessus du cartouche ;
+  - nom du pilote au-dessus de la vitesse dans les vues extérieures, sauf pour « Vous » (démo, écran partagé) ;
+  - tour : « Stand » devient un badge. La lettre « P » y désigne déjà les pneus pluie : le badge garde le mot.
+- **Reste (TV2b)** : l'image embarquée d'un rival sous la tour, par le second rendu (celui des rétroviseurs, libre en
+  vue extérieure).
+- **Contrôle** : `hud-pneus`, `chronometrage`, `split-screen`, `minimap-zoom`, `route-sans-fin-course` ; captures en
+  course et en démo sur l'ovale à 1 280 × 720 (trois cartouches, nom sur la vitesse) ; badge vu sur une ligne d'essai.
+  Suite complète : 265 fichiers, les mêmes 47 échecs connus qu'en 0.2.362.
+
 **29 novembre (nuit) — santé juste quand la voiture brûle : 0.2.362, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 29/11 : « santé neuve alors que la voiture est en feu ??? ».
 - **Fait** :

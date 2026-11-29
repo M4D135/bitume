@@ -4860,7 +4860,7 @@
 
   // ---------------------------------------------------------------- affichage de course
   const H = {};
-  for (const id of ['h-pos', 'h-sur', 'h-tour', 'h-tours', 'h-actuel', 'h-meilleur', 'h-delta', 'h-delta-ligne', 'h-vitesse', 'h-rapport', 'h-regime', 'h-fps', 'h-sante', 'h-sante-barre', 'c-sante', 'jauge-derive', 'classement', 'feux', 'carte', 'c-position', 'c-tour', 'message', 'sous-message', 'h-virage', 'h-virage-nom', 'h-virage-distance', 'h-virage-annonce', 'h-chronos', 'h-c-pos', 'h-c-couleur', 'h-c-nom', 'h-c-pneu', 'h-secteurs', 'h-passage', 'h-passage-quoi', 'h-passage-delta', 'h-passage-ref']) H[id] = $(id);
+  for (const id of ['h-pos', 'h-sur', 'h-tour', 'h-tours', 'h-actuel', 'h-meilleur', 'h-delta', 'h-delta-ligne', 'h-vitesse', 'h-rapport', 'h-regime', 'h-fps', 'h-sante', 'h-sante-barre', 'c-sante', 'jauge-derive', 'classement', 'feux', 'carte', 'c-position', 'c-tour', 'message', 'sous-message', 'h-virage', 'h-virage-nom', 'h-virage-distance', 'h-virage-annonce', 'h-chronos', 'h-c-pos', 'h-c-couleur', 'h-c-nom', 'h-c-pneu', 'h-secteurs', 'h-passage', 'h-passage-quoi', 'h-passage-delta', 'h-passage-ref', 'h-c-cible', 'h-duels', 'h-v-nom']) H[id] = $(id);
   const segments = Array.from(H['jauge-derive'].querySelectorAll('i')), lampes = Array.from(H.feux.querySelectorAll('i'));
   const etiquetteDerive = H['jauge-derive'].querySelector('.etiquette');
   const barre = H['h-regime'].querySelector('.barre');
@@ -5070,14 +5070,26 @@
     texte(H['h-c-nom'], nomCourt(j));
     const type = B.pneus.normaliserType(j.etat.pneus);
     texte(H['h-c-pneu'], LETTRES_PNEUS[type] || 'S'); attr(H['h-c-pneu'], 'data-pneus', type);
-    const sec = H['h-secteurs'], pa = H['h-passage'];
+    const sec = H['h-secteurs'], pa = H['h-passage'], ci = H['h-c-cible'];
     if (sec.hidden === !!T) sec.hidden = !T;
-    if (!T) { if (!pa.hidden) pa.hidden = true; return; }
+    if (!T) { if (!pa.hidden) pa.hidden = true; if (ci && !ci.hidden) ci.hidden = true; return; }
     const id = j.id, k = T.prochain[id], cases = x.casesSecteurs || (x.casesSecteurs = Array.from(sec.querySelectorAll('i')));
     const fin = fige || j.fini;   // le tour qui vient de finir reste peint tant que son temps est affiché
     for (let i = 0; i < 3; i++) {
       attr(cases[i], 'data-c', String(fin ? T.dernierCouleurs[id * 3 + i] : T.couleurs[id * 3 + i]));
       classe(cases[i], 'encours', !fin && enLice && i === k);
+    }
+    // Référence à battre, comme « 30.599 VERSTAPPEN » sous le tour en cours des retransmissions (David, 29/11, photos
+    // d'une séance qualificative) : le meilleur tour de la séance à la prochaine fin de secteur (à la ligne, ce tour
+    // entier) et son détenteur ; rien tant que la séance n'a pas de tour homologué.
+    if (ci) {
+      const ref = enLice && !fin && k >= 0 ? (k === 2 ? T.meilleurTour : T.cumulsMeilleur[k]) : NaN, qui = T.detenteurTour;
+      const voir = Number.isFinite(ref) && qui >= 0 && !!co.voitures[qui];
+      if (voir) {
+        const c = x.cible || (x.cible = { e: ci.querySelector('.etiquette'), t: ci.querySelector('.temps'), q: ci.querySelector('.qui') });
+        texte(c.e, k === 2 ? 'Tour' : 'S' + (k + 1)); texte(c.t, chronoCourt(ref)); texte(c.q, codePilote(co, co.voitures[qui]));
+      }
+      if (ci.hidden === voir) ci.hidden = !voir;
     }
     const tp = T.tPassage[id];
     if (!(T.passage[id] >= 0 && co.temps >= tp && co.temps - tp < DUREE_PASSAGE)) { if (!pa.hidden) pa.hidden = true; return; }
@@ -5098,6 +5110,53 @@
       texte(H['h-passage-ref'], '');
     }
     if (pa.hidden) pa.hidden = false;
+  }
+
+  // Voisins en piste, façon retransmission (David, 29/11, photos d'une séance qualificative : plusieurs cartouches côte
+  // à côte). La voiture qui précède celle de cet affichage au classement a son cartouche à gauche du sien, celle qui la
+  // suit à droite, tant que l'écart relevé aux boucles de chronométrage reste sous DUEL_ECART secondes : rang, couleur,
+  // code, pneus, écart, secteurs du tour en cours. Course seulement (ni chrono ni Route sans fin) ; la feuille de style
+  // ne les montre que dans les vues extérieures assez larges. Cartouches créés une fois par affichage, rien par image.
+  const DUEL_ECART = 3, ECART_DUEL = { temps: NaN, tours: 0 };
+  function carteDuel(cote) {
+    const el = (tag, classe, parent) => { const e = document.createElement(tag); e.className = classe; if (parent) parent.appendChild(e); return e; };
+    const d = el('div', 'duel ' + cote); d.hidden = true;
+    const tete = el('div', 'tete-chrono', d);
+    const pos = el('b', 'pos', tete), coul = el('i', 'couleur', tete), nom = el('span', 'nom', tete), pneu = el('span', 'lettre-pneu', tete);
+    const ligne = el('div', 'ecart-duel', d);
+    el('span', 'etiquette', ligne).textContent = cote === 'devant' ? 'Devant' : 'Derrière';
+    const val = el('b', 'temps', ligne), sec = el('div', 'secteurs', d);
+    return { d, pos, coul, nom, pneu, val, cases: [el('i', '', sec), el('i', '', sec), el('i', '', sec)], v: null };
+  }
+  function majDuel(co, T, c, rang, v, j, devant) {
+    let ok = !!v && !v.abandon && !v.fini && !v.etat.stands;
+    if (ok) {
+      const e = devant ? B.chronometrage.ecart(T, v.id, j.id, ECART_DUEL) : B.chronometrage.ecart(T, j.id, v.id, ECART_DUEL);
+      ok = e.tours === 0 && e.temps >= 0 && e.temps <= DUEL_ECART;
+      if (ok) texte(c.val, e.temps.toFixed(3).replace('.', ','));
+    }
+    if (ok) {
+      texte(c.pos, String(rang + 1)); classe(c.pos, 'tete', rang === 0);
+      if (c.v !== v) { c.v = v; c.coul.style.background = couleurCss(v); }
+      texte(c.nom, codePilote(co, v));
+      const type = B.pneus.normaliserType(v.etat.pneus);
+      texte(c.pneu, LETTRES_PNEUS[type] || 'S'); attr(c.pneu, 'data-pneus', type);
+      const k = T.prochain[v.id];
+      for (let i = 0; i < 3; i++) { attr(c.cases[i], 'data-c', String(T.couleurs[v.id * 3 + i])); classe(c.cases[i], 'encours', i === k); }
+    }
+    if (c.d.hidden === ok) c.d.hidden = !ok;
+  }
+  function majDuels(x, co, j, T, lance) {
+    const box = x.h['h-duels'];
+    if (!box) return;
+    const voir = !!T && lance && !co.sansFin && co.mode !== 'chrono' && !j.fini && !j.etat.stands && co.voitures.length > 1;
+    if (!voir) { if (!box.hidden) box.hidden = true; return; }
+    const D = x.duels || (x.duels = { devant: carteDuel('devant'), derriere: carteDuel('derriere') });
+    if (D.devant.d.parentNode !== box) { box.appendChild(D.devant.d); box.appendChild(D.derriere.d); }
+    const r = j.position - 1;
+    majDuel(co, T, D.devant, r - 1, r > 0 ? co.voitures[co.classement[r - 1]] : null, j, true);
+    majDuel(co, T, D.derriere, r + 1, co.voitures[co.classement[r + 1]], j, false);
+    if (box.hidden) box.hidden = false;
   }
 
   // Minimap façon télé (David, 28/11 : « la minimap aussi prend l'exemple des capture que je t'avais envoyées de la
@@ -5667,7 +5726,11 @@
         classe(H['h-delta'], 'avance', delta !== null && delta < 0); classe(H['h-delta'], 'retard', delta !== null && delta > 0);
       }
 
+      majDuels(x, co, j, co.chronometrage, co.phase === 'course' || co.phase === 'arrivee');
       texte(H['h-vitesse'], String(B.conduite.kmh(et)));
+      // nom du pilote sur la vitesse, comme les incrustations de vitesse des retransmissions ; pas pour « Vous »
+      const nv = H['h-v-nom'];
+      if (nv) { const n = nomCourt(j), voirNom = n !== 'Vous'; if (voirNom) texte(nv, n); if (nv.hidden === voirNom) nv.hidden = !voirNom; }
       texte(H['h-rapport'], et.rapport < 0 ? 'R' : String(et.rapport));
       style(barre, '--r', clamp((et.regime - 4000) / 9000, 0, 1).toFixed(3));
       classe(H['h-regime'], 'passer', et.regime > (reglages.boite === 'manuelle' ? 12100 : 12600) && et.rapport > 0 && et.rapport < 6);

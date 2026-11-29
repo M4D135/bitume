@@ -8,8 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026, 2 h 30
 
-- Dernière version construite : 0.2.362 (santé en feu) ; 0.2.361 = 205 GTI dans le jeu (`4c51caf`).
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.362 attendent un GO de David (`./deposer.sh`).
+- Dernière version construite : 0.2.363 (habillage télé, suite) ; 0.2.362 = santé en feu (`0a4563f`) ; 0.2.361 = 205 GTI dans le jeu (`4c51caf`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.363 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -27,7 +27,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | # | Lot | Contenu | État |
 |---|---|---|---|
 | 1 | B1 | Santé juste quand la voiture brûle | Fait 0.2.362 |
-| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; « P » des voitures aux stands | À faire |
+| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; voitures au stand marquées | En partie (0.2.363) : reste l'image embarquée (TV2b) |
 | 3 | X1 | Gros chocs : explosion, incendie, débris | À faire |
 | 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | À faire |
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | À faire |
@@ -48,8 +48,8 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 
 | Demande de David | État | Lot |
 |---|---|---|
-| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | À faire | TV2 |
-| « surtout pour la carte du circuit », avec la vidéo de la carte télé (`20261128_181022.mov`) | En partie : carte façon télé en 0.2.359 | TV2 : la revoir image par image contre la vidéo |
+| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | En partie 0.2.363 : cartouches des voisins, référence et détenteur, nom sur la vitesse, badge « Stand » (« P » désigne déjà les pneus pluie) | TV2b : image embarquée |
+| « surtout pour la carte du circuit », avec la vidéo de la carte télé (`20261128_181022.mov`) | Fait 0.2.359, revue contre la vidéo le 29/11 : tube blanc, pastilles ; les codes des voisins sur la carte restent écartés (« pas les noms ») | — |
 | « lors de gros crash aussi ça doit péter bruler etc » | À faire. Existe : feu moteur et explosion en Route sans fin, joueur seul (0.2.355) | X1 |
 | « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | À faire. Existe : pompiers au box (0.2.355) | X2 |
 | « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté'et prend feu bref vrai scene de panique et realisme » | À faire | X3 |

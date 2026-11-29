@@ -37,11 +37,13 @@
       <div class="chronos" id="h-chronos">
         <div class="tete-chrono" aria-hidden="true"><b class="pos" id="h-c-pos">–</b><i class="couleur" id="h-c-couleur"></i><span class="nom" id="h-c-nom"></span><span class="lettre-pneu" id="h-c-pneu" data-pneus="slicks">S</span></div>
         <div class="ligne-chrono actuel"><span class="etiquette">Tour en cours</span><span class="temps" id="h-actuel">–</span></div>
+        <div class="cible-chrono" id="h-c-cible" aria-hidden="true" hidden><span class="etiquette"></span><b class="temps"></b><span class="qui"></span></div>
         <div class="ligne-chrono meilleur"><span class="etiquette">Meilleur</span><span class="temps" id="h-meilleur">–</span></div>
         <div class="ligne-chrono delta" id="h-delta-ligne"><span class="etiquette">Écart</span><span class="temps" id="h-delta">–</span></div>
         <div class="secteurs" id="h-secteurs" aria-hidden="true" hidden><i></i><i></i><i></i></div>
         <div class="passage-chrono" id="h-passage" aria-hidden="true" hidden><span class="quoi" id="h-passage-quoi"></span><b class="ecart-passage" id="h-passage-delta"></b><span class="ref" id="h-passage-ref"></span></div>
       </div>
+      <div class="duels" id="h-duels" aria-hidden="true" hidden></div>
     </div>
 
     <div class="hud-rivaux">
@@ -64,7 +66,7 @@
           <span class="etiquette">Dérive</span>
           <div class="segments"><i></i><i></i><i></i></div>
         </div>
-        <div class="vitesse"><b id="h-vitesse">0</b><small>km/h</small></div>
+        <div class="vitesse"><span class="nom-vitesse" id="h-v-nom" hidden></span><b id="h-vitesse">0</b><small>km/h</small></div>
         <div class="regime" id="h-regime"><div class="barre"></div><span class="rapport" id="h-rapport">1</span></div>
       </div>
     </div>

@@ -1,8 +1,8 @@
 {
-  "version": "0.2.362",
-  "raw": 20456644,
-  "gzip": 6055472,
-  "sha256": "3cc6e607aa1fe161db1aee75c4547bb814417796900d704c27bde396ad1c764d",
+  "version": "0.2.363",
+  "raw": 20466236,
+  "gzip": 6057567,
+  "sha256": "7b029e48c5653365419c510777e32b8a4dbaa7027ccb91310e146326c4f104b8",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
@@ -120,8 +120,8 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 554216,
-    "index.html": 86498,
-    "style.css": 217202
+    "jeu.js": 558739,
+    "index.html": 86781,
+    "style.css": 221988
   }
 }
