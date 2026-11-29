@@ -1,0 +1,610 @@
+{
+  "format": "bitume-c1-diagnostic-webgpu-linux-v1",
+  "date": "2026-11-29",
+  "lot": "C1",
+  "etat": "ouvert — candidate non qualifiée visuellement",
+  "decision": {
+    "candidateRuntimeIsolee": true,
+    "brancheCandidatePrevue": "candidat-c1-0.2.370",
+    "receptionVisuelle": false,
+    "qualification60ImagesParSeconde": false,
+    "deploiement": false,
+    "nouvellesCombinaisonsArretees": true
+  },
+  "conclusion": "La chaîne de présentation WebGPU de cet environnement Linux échoue aussi sur une mire autonome qui ne charge aucun module BITUME ou FERRO. Les compteurs de rendu et les projections sont exploitables comme diagnostics logiques, mais aucune image de cette campagne ne qualifie le ciel, ses astres, ses nuages ou ses ombres.",
+  "environnement": {
+    "systeme": "Linux, runner GitHub Actions ubuntu-latest",
+    "navigateur": "Google Chrome 158.0.8127.36",
+    "node": "24.22.3",
+    "affichage": "Chrome en fenêtre dans Xvfb ; page visible",
+    "piloteInstalle": "Mesa Vulkan 26.0.8-1ubuntu0.3",
+    "adaptateurObserve": "Google SwiftShader, CPU / Software, backend Vulkan",
+    "attention": "Le paramètre demandé vulkan-mesa ne suffit pas à prouver que Mesa est effectivement sélectionné. Les rapports lisent adapter.info."
+  },
+  "builds": {
+    "avant": {
+      "version": "0.2.369",
+      "commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+      "sha256HTML": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+      "octets": 20567419
+    },
+    "candidate": {
+      "version": "0.2.370",
+      "sha256HTML": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+      "blobGit": "fde0f6266ad3db732bc2e878b41bd6f59c7bb780",
+      "octets": 20568961,
+      "artefactObjet": 15305915684,
+      "verification": "Reconstruction identique ; VERSION.json et SIZE.json inchangés ; objet Git créé sans déplacer de référence."
+    }
+  },
+  "runs": [
+    {
+      "id": 46250272455,
+      "url": "https://github.com/M4D135/bitume/actions/runs/46250272455",
+      "commit": "20bcd6531e6cb50dc16f77e6ff420cc4c2facf7c",
+      "branche": "qualification-c1-20261129",
+      "role": "Première campagne : neuf principales, neuf complémentaires, Route sans fin et objet HTML",
+      "configuration": "argumentsWebGPU(vulkan-mesa), présentation standard",
+      "verdictVisuel": "invalide",
+      "bilanInspecte": {
+        "principales": {
+          "circuits": 9,
+          "captures": 108,
+          "capturesNoires": 108,
+          "pairesLogiquementComparables": 54
+        },
+        "complementaireCircuit2": {
+          "captures": 38,
+          "capturesNoires": 38,
+          "pairesLogiquementComparables": 19
+        },
+        "routePartielle": {
+          "captures": 4,
+          "capturesNoires": 4
+        },
+        "totalCapturesInspectees": 150
+      },
+      "erreurChrome": "Unable to initialize SkSurface, shared_image_representation.cc",
+      "note": "Les succès des jobs principaux reflétaient uniquement les contrôles de scène, de caméra et les compteurs WebGPU. Ils ont été invalidés à la lecture effective des PNG."
+    },
+    {
+      "id": 46251156464,
+      "url": "https://github.com/M4D135/bitume/actions/runs/46251156464",
+      "commit": "6d60cb1a13202f3478225d5cff530053a0aa8bb9",
+      "branche": "qualification-c1-pilote-20261129",
+      "role": "Une seule paire du circuit2, contrôle du screenshot et export direct de la toile",
+      "verdict": "échec des deux configurations",
+      "configurations": [
+        {
+          "nom": "vulkan-mesa-blit",
+          "artefactGitHub": 15306156592,
+          "resultat": "Screenshot et export canvas noirs ; rejet du harnais.",
+          "erreursChrome": [
+            "Unable to initialize SkSurface",
+            "Attempt to read from an uninitialized SharedImage",
+            "ReadPixels: Source shared image is not accessible"
+          ]
+        },
+        {
+          "nom": "swiftshader-standard",
+          "artefactGitHub": 15306485855,
+          "resultat": "Aucune capture ; instance WebGPU perdue.",
+          "erreursChrome": [
+            "Could not find SharedImageBackingFactory, usage WebgpuSwapChainTexture, format RGBA_8888",
+            "CreateSharedImage: could not create backing"
+          ],
+          "erreurJavaScript": "OperationError: A valid external Instance reference no longer exists."
+        }
+      ]
+    },
+    {
+      "id": 46251864970,
+      "url": "https://github.com/M4D135/bitume/actions/runs/46251864970",
+      "commit": "9bd17cf1d9705da8eae54066eb5531565d9a0bd6",
+      "branche": "qualification-c1-pilote-20261129",
+      "role": "Mire WebGPU autonome avant tout chargement du jeu",
+      "verdict": "les trois mires échouent ; les trois étapes BITUME sont sautées",
+      "sondes": [
+        {
+          "configuration": "swiftshader-standard",
+          "artefactGitHub": 15306162373,
+          "argumentsChrome": [
+            "--enable-gpu",
+            "--enable-unsafe-webgpu",
+            "--enable-unsafe-swiftshader",
+            "--use-webgpu-adapter=swiftshader",
+            "--use-vulkan=swiftshader",
+            "--use-angle=swiftshader"
+          ],
+          "modulesJeuCharges": false,
+          "valide": false,
+          "autoriseEssaiBitume": false,
+          "dureeOutilMs": 2218,
+          "adaptateur": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "logiciel": true
+          },
+          "erreursWebGPU": [],
+          "devicePerdu": {
+            "reason": "destroyed",
+            "message": "Device was destroyed."
+          },
+          "diagnosticChrome": {
+            "skSurface": 0,
+            "lectureImageInaccessible": 0,
+            "swapChain": 1
+          },
+          "echec": "OperationError: A valid external Instance reference no longer exists.",
+          "captures": {
+            "page": {
+              "sha256": "cbee00e0493a27e10a0dd1db330811873d8fbd1904178400ad0bf9d4893e6da5",
+              "octets": 5272,
+              "pixels": {
+                "taille": [
+                  660,
+                  440
+                ],
+                "rectangle": {
+                  "x": 84,
+                  "y": 60,
+                  "width": 480,
+                  "height": 288
+                },
+                "attenduRGBA": [
+                  255,
+                  0,
+                  255,
+                  255
+                ],
+                "tolerance": 3,
+                "pixels": 138240,
+                "fractionConforme": 0,
+                "fractionNoire": 0,
+                "fractionOpaque": 1,
+                "moyenneRGBA": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "ecartMax": 255,
+                "valide": false
+              }
+            }
+          }
+        },
+        {
+          "configuration": "swiftshader-vulkan-blit",
+          "artefactGitHub": 15305959325,
+          "argumentsChrome": [
+            "--enable-gpu",
+            "--enable-unsafe-webgpu",
+            "--enable-unsafe-swiftshader",
+            "--use-webgpu-adapter=swiftshader",
+            "--use-vulkan=swiftshader",
+            "--use-angle=swiftshader",
+            "--ozone-platform=x11",
+            "--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE",
+            "--disable-vulkan-surface"
+          ],
+          "modulesJeuCharges": false,
+          "valide": false,
+          "autoriseEssaiBitume": false,
+          "dureeOutilMs": 4849,
+          "adaptateur": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "logiciel": true
+          },
+          "erreursWebGPU": [],
+          "devicePerdu": null,
+          "diagnosticChrome": {
+            "skSurface": 14,
+            "lectureImageInaccessible": 1,
+            "swapChain": 0
+          },
+          "echec": "Couleur magenta attendue absente de la page ou du canvas",
+          "captures": {
+            "page": {
+              "sha256": "cbee00e0493a27e10a0dd1db330811873d8fbd1904178400ad0bf9d4893e6da5",
+              "octets": 5272,
+              "pixels": {
+                "taille": [
+                  660,
+                  440
+                ],
+                "rectangle": {
+                  "x": 84,
+                  "y": 60,
+                  "width": 480,
+                  "height": 288
+                },
+                "attenduRGBA": [
+                  255,
+                  0,
+                  255,
+                  255
+                ],
+                "tolerance": 3,
+                "pixels": 138240,
+                "fractionConforme": 0,
+                "fractionNoire": 0,
+                "fractionOpaque": 1,
+                "moyenneRGBA": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "ecartMax": 255,
+                "valide": false
+              }
+            },
+            "canvas": {
+              "sha256": "9082be33d577f5aa6b3e237286756de1da9349d468b94af7fb4af6b2849358b2",
+              "octets": 5767,
+              "pixels": {
+                "taille": [
+                  600,
+                  360
+                ],
+                "rectangle": {
+                  "x": 60,
+                  "y": 36,
+                  "width": 480,
+                  "height": 288
+                },
+                "attenduRGBA": [
+                  255,
+                  0,
+                  255,
+                  255
+                ],
+                "tolerance": 3,
+                "pixels": 138240,
+                "fractionConforme": 0,
+                "fractionNoire": 1,
+                "fractionOpaque": 0,
+                "moyenneRGBA": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "ecartMax": 255,
+                "valide": false
+              }
+            }
+          }
+        },
+        {
+          "configuration": "vulkan-mesa-blit",
+          "artefactGitHub": 15306825319,
+          "argumentsChrome": [
+            "--enable-gpu",
+            "--enable-unsafe-webgpu",
+            "--ozone-platform=x11",
+            "--use-gl=angle",
+            "--use-angle=vulkan",
+            "--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE",
+            "--disable-vulkan-surface"
+          ],
+          "modulesJeuCharges": false,
+          "valide": false,
+          "autoriseEssaiBitume": false,
+          "dureeOutilMs": 7740,
+          "adaptateur": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "logiciel": true
+          },
+          "erreursWebGPU": [],
+          "devicePerdu": null,
+          "diagnosticChrome": {
+            "skSurface": 14,
+            "lectureImageInaccessible": 1,
+            "swapChain": 0
+          },
+          "echec": "Couleur magenta attendue absente de la page ou du canvas",
+          "captures": {
+            "page": {
+              "sha256": "d4cfb9833376a1d33d03962cfd226773bd785c082549cc1a06723f8d7ce74a7a",
+              "octets": 5708,
+              "pixels": {
+                "taille": [
+                  660,
+                  440
+                ],
+                "rectangle": {
+                  "x": 84,
+                  "y": 60,
+                  "width": 480,
+                  "height": 288
+                },
+                "attenduRGBA": [
+                  255,
+                  0,
+                  255,
+                  255
+                ],
+                "tolerance": 3,
+                "pixels": 138240,
+                "fractionConforme": 0,
+                "fractionNoire": 1,
+                "fractionOpaque": 0.4708333333333333,
+                "moyenneRGBA": [
+                  0,
+                  0,
+                  0,
+                  120.0625
+                ],
+                "ecartMax": 255,
+                "valide": false
+              }
+            },
+            "canvas": {
+              "sha256": "9082be33d577f5aa6b3e237286756de1da9349d468b94af7fb4af6b2849358b2",
+              "octets": 5767,
+              "pixels": {
+                "taille": [
+                  600,
+                  360
+                ],
+                "rectangle": {
+                  "x": 60,
+                  "y": 36,
+                  "width": 480,
+                  "height": 288
+                },
+                "attenduRGBA": [
+                  255,
+                  0,
+                  255,
+                  255
+                ],
+                "tolerance": 3,
+                "pixels": 138240,
+                "fractionConforme": 0,
+                "fractionNoire": 1,
+                "fractionOpaque": 0,
+                "moyenneRGBA": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "ecartMax": 255,
+                "valide": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "mesuresPremiereCampagne": [
+    {
+      "circuit": "forets-du-pacifique",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 4260.202619000018,
+        "mediane": 6574.6270559999975,
+        "max": 12099.114495000002
+      }
+    },
+    {
+      "circuit": "nord-atlantique",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 4052.180808999983,
+        "mediane": 5231.982011999993,
+        "max": 10343.478617999997
+      }
+    },
+    {
+      "circuit": "marseille",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 2267.318284999994,
+        "mediane": 3241.424727000005,
+        "max": 7477.164738999996
+      }
+    },
+    {
+      "circuit": "karst-et-lagon",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 1863.3751029999985,
+        "mediane": 2784.181095000007,
+        "max": 6272.548886000004
+      }
+    },
+    {
+      "circuit": "sierra",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 3956.4435090000043,
+        "mediane": 6314.306324999954,
+        "max": 10511.64536899999
+      }
+    },
+    {
+      "circuit": "larche",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 4890.407471000013,
+        "mediane": 7054.978199000005,
+        "max": 11701.057291999998
+      }
+    },
+    {
+      "circuit": "route-des-cimes",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 4475.139368999982,
+        "mediane": 6061.13379599998,
+        "max": 10539.606903999986
+      }
+    },
+    {
+      "circuit": "sans-fin",
+      "campagne": "route",
+      "versionAvant": "V0.2.369",
+      "images": 4,
+      "noires": 4,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 0,
+      "paires": 0,
+      "dureeCadreMuralMs": {
+        "min": 2993.416008,
+        "mediane": 4748.859639000002,
+        "max": 5485.738178
+      }
+    },
+    {
+      "circuit": "ovale-des-forges",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 5255.824835999985,
+        "mediane": 7269.665236000001,
+        "max": 13353.992125999997
+      }
+    },
+    {
+      "circuit": "baikal",
+      "campagne": "principale",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 12,
+      "noires": 12,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 6,
+      "paires": 6,
+      "dureeCadreMuralMs": {
+        "min": 4201.112456999981,
+        "mediane": 6321.101213000016,
+        "max": 11702.271046000002
+      }
+    },
+    {
+      "circuit": "karst-et-lagon",
+      "campagne": "complementaire",
+      "versionAvant": "V0.2.369",
+      "versionApres": "V0.2.370",
+      "images": 38,
+      "noires": 38,
+      "centreNonNoirMax": 0,
+      "pairesComparables": 19,
+      "paires": 19,
+      "dureeCadreMuralMs": {
+        "min": 1275.0571779999955,
+        "mediane": 3041.283156999969,
+        "max": 6925.854960999975
+      }
+    }
+  ],
+  "interpretationDesDurees": "Les coûts muraux consignés dans les rapports incluent DevTools, six rAF commandés et les attentes de file GPU sur un moteur logiciel. Ils ne sont ni des FPS de jeu ni un banc matériel. Le HUD affichant 60 FPS suit l’horloge commandée et ne constitue aucune mesure de cadence.",
+  "correctionsHarnais": [
+    "Lecture des pixels PNG réels : rejet si plus de 99,95 % des pixels de la région centrale ont RGB inférieur ou égal à 1 ; les seules valeurs de triangles ou deviceLost ne suffisent plus.",
+    "Conservation distincte du screenshot navigateur et de la lecture directe canvas juste après soumission ; attente de présentation sans avancer l’horloge du jeu.",
+    "Sonde indépendante de présentation avant toute nouvelle paire BITUME ; mêmes flags partagés par la sonde et le runner.",
+    "Contrôle de fin du relais Route tolérant 1e-9 seconde, pour ne pas rejeter un arrondi de 3,6e-15 seconde."
+  ],
+  "route": {
+    "graineRoute": 31,
+    "graineCourse": 32,
+    "fenetreInitiale": {
+      "k0": 0,
+      "k1": 3,
+      "sOrigine": 0
+    },
+    "premiereFenetreAdoptee": {
+      "k0": 0,
+      "k1": 4,
+      "sOrigine": 0
+    },
+    "horlogeBascule": 27.99999999999905,
+    "directionMidiAvantEtApresBasculeDansBuildAvant": [
+      0.22,
+      0.74,
+      -0.3
+    ],
+    "rotationObservee": false,
+    "limite": "Ces données proviennent du build avant. La campagne a échoué avant de capturer la candidate ; elles ne qualifient donc pas visuellement la Route candidate.",
+    "assertionInitiale": "À t = début + 6, (t − début) / 6 = 0.9999999999999994. Le marqueur de relais subsiste jusqu’au pas suivant ; ce résidu numérique a provoqué un faux échec du contrôle strict."
+  },
+  "restePourC1": [
+    "Captures avant/après avec vraie présentation WebGPU : neuf circuits, deux vues au minimum, nuit, qualités, cycle, écran partagé et rétroviseurs.",
+    "Inspection réelle du disque, du halo, de la lune, des nuages, des occultations et du crénelage des ombres.",
+    "Route sans fin candidate : jour, nuit et continuité aux bascules à0 et6secondes.",
+    "Banc séparé sur le Mac Chrome/WebGPU/Metal3 de David pour le critère60images/s."
+  ],
+  "sourcesTechniques": [
+    "https://developer.chrome.com/blog/supercharge-web-ai-testing",
+    "https://www.w3.org/TR/webgpu/#html-hooks"
+  ],
+  "publication": "Synthèse volontairement limitée aux métadonnées et métriques. Les PNG noirs, journaux Chrome bruts, chemins locaux et URL signées ne sont pas incorporés."
+}

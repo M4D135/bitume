@@ -23,62 +23,104 @@
     "banc_mac": "Metal-3 WebGPU, 9 circuits 1920x1080 Fine pluie + démo + neige 50 cm : 59,97–60,17 dessins/s, p95 17,2–17,7 ms, pire 17,5–19,2 ms, midRaceCreations 0 ; Retina 2880x1800 Ultra MSAA 4x : 59,97–59,99 FPS Forêts, 30,0–57,5 FPS Larche km 18",
     "deploie_par_ce_lot": true
   },
-  "date": "2026-11-26",
+  "date": "2026-11-29",
   "etat_courant": {
-    "version_courante": "0.2.316",
-    "version_publiee_verifiee": "0.2.299",
-    "physique": "p55",
-    "moteur": "FERRO 0.3.33 canonique (35 modules vérifiés)",
+    "version_courante": "0.2.369",
+    "version_candidate": "0.2.370",
+    "version_publiee_signalee": "0.2.353",
+    "source_version_en_ligne": "Reprise de David du 29 novembre ; site non revérifié pendant C1",
+    "physique": "p56",
+    "physique_205": "205-g1",
+    "moteur": "FERRO 0.3.40 canonique (35 modules vérifiés)",
     "circuits": 9,
-    "statut": "poussee_origin_non_deployee",
-    "consignes": "docs/reprise/MASTER-PROMPT-BITUME.md",
-    "suivi_lots": "docs/reprise/MASTER-PROMPT-BITUME.md#tableau-de-suivi",
-    "index": "docs/reprise/FEUILLE-DE-ROUTE-2026-11-22.md",
-    "commit_local": "ae7b5f6",
-    "build_sha256": "90a4df54cd9c063c97432306e515a87e9c8c194e73bcb33d9356f88675aa803e",
-    "commits_devant_origin": 0,
-    "dernier_lot_clos": "Lot L (0.2.316) — réception Mac Metal-3 WebGPU complète (lots A, B, C, D, G, H, I, J, K, L)",
-    "prochaine_action": "Attente feu vert David : (1) déploiement bitume.estrasse.fr 0.2.299→0.2.316 + config BITUME_VISITES_PROXIES (lot F), (2) arbitrage inflation PHYSIQUE p17→p55 et catalogue 9 vs 11, (3) essai manettes physiques 3-4J.",
-    "branche_candidate": "main (origin/main)",
-    "version_candidate": "0.2.316",
-    "physique_candidate": "p55",
-    "preuve_candidate": "24/11 Mac Metal-3 WebGPU (1440x900 high MSAA 4x) : 60,0 FPS verrouillés (p50=16,7 ms, p95=16,7 ms, pire=16,8 ms, 0 erreur) ; Route sans fin 11,06 km + 4J vérifiés ; Alizés 40° 0 tonneau/0 replacement ; Cimes crêtes+rochers+chalets ancrés ; 17/17 suites Node clés vertes ; russie neige 3 courses 12 voitures 100 % vertes ; physx-circuits 19/19."
+    "statut": "candidate_sauvegardee_reception_graphique_et_mac_ouverte",
+    "consignes": "AGENTS.md",
+    "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
+    "index": "REPRISE.md",
+    "commit_base": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+    "commit_sources_candidate": "d23c19847e67f13996d04670bd9d74bae618aed0",
+    "branche_candidate": "candidat-c1-0.2.370",
+    "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "dernier_lot_clos": "G4 — conduite de la 205, 0.2.369, état repris de REPRISE.md",
+    "lot_actif": "C1",
+    "prochaine_action": "Exécuter la recette Mac, recevoir les pixels et la cadence ; intégrer ensuite le candidat C1 sur main, puis commencer N1.",
+    "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md",
+    "branche_courante": "main",
+    "runtime_main": "0.2.369",
+    "publication_candidate": "https://github.com/M4D135/bitume/commit/d23c19847e67f13996d04670bd9d74bae618aed0"
   },
   "publication": {
-    "version": "0.2.299",
-    "commit_sources": "e2dab5700b4e560cf987337bebe53faae91d2da2",
-    "statut": "servi_verifie_2026_11_24_apres_rollback",
-    "url": "https://github.com/M4D135/bitume/commit/e2dab5700b4e560cf987337bebe53faae91d2da2",
-    "recu": "docs/reprise/rapports/PROFIL-FPS-2026-11-23.json",
-    "site_deploiement_verifie": true,
-    "incident_2026_11_24": "current servait V0.2.90 (ac6a74a4, basculé 23/11 22:00 GMT) ; rollback atomique vers releases/e2dab57 le 24/11 ; sha256 servi ee016800f8db9714478aab759bb61caa3339ff780bcc914faa85e35b9e4674fd = dist/bitume.html commité ; salon 200.",
-    "historique": {
-      "version": "0.2.289",
-      "commit_sources": "9a5132acb6821e7457e3a90199241239adea681d",
-      "url": "https://github.com/M4D135/bitume/commit/9a5132acb6821e7457e3a90199241239adea681d"
-    }
+    "version_signalee": "0.2.353",
+    "source": "Prompt de reprise de David et MEGA-LISTE du 29 novembre",
+    "statut": "aucun_deploiement_pendant_c1",
+    "site_deploiement_verifie": false,
+    "versions_attendant_go": [
+      "0.2.354",
+      "0.2.370"
+    ],
+    "autorisation_deploiement": false
   },
   "qualification": {
-    "version": "0.2.289",
-    "tete_qualifiee": "9a5132acb6821e7457e3a90199241239adea681d",
-    "build_octets": 17475808,
-    "build_sha256": "2b4af01efce9bb832c6a952dfd428cdafe2158529cad07c7c3a6db3548b1aad1",
-    "locale": {
-      "statut": "profils_webgpu_et_maximum_demo_controles",
-      "cas_demo_en_ligne": 4
+    "version": "0.2.370",
+    "statut": "bloquee_presentation_webgpu_linux_reception_mac_requise",
+    "commit_sources": "d23c19847e67f13996d04670bd9d74bae618aed0",
+    "build_octets": 20568961,
+    "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "reconstruction_identique": true,
+    "moteur_modules_verifies": 35,
+    "geometrie": {
+      "controles_reussis": 8,
+      "circuits": 9,
+      "poses_hors_tunnel": 25,
+      "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json"
+    },
+    "suite_linux": {
+      "reference": {
+        "version": "0.2.369",
+        "fichiers": 272,
+        "reussis": 223,
+        "echecs": 49
+      },
+      "candidate": {
+        "version": "0.2.370",
+        "fichiers": 273,
+        "reussis": 223,
+        "echecs": 50
+      },
+      "echecs_fonctionnels_communs": 48,
+      "nouvel_echec_fonctionnel": false,
+      "delta_chronometrique": "nappes-decor : seuil 150 ms variable avant et après, identique à decor-allocation",
+      "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json"
     },
     "github_actions": {
-      "commit": "9a5132acb6821e7457e3a90199241239adea681d",
-      "url": "https://github.com/M4D135/bitume/actions/runs/45143618558"
+      "commit": "20bcd6531e6cb50dc16f77e6ff420cc4c2facf7c",
+      "run": 46250272455,
+      "url": "https://github.com/M4D135/bitume/actions/runs/46250272455",
+      "statut": "images_rejetees_presentation_noire",
+      "run_diagnostic": 46251156464,
+      "run_sondes": 46251864970
     },
-    "recu": "docs/reprise/rapports/PROFIL-FPS-2026-11-23.json",
+    "fps_mac_qualifies": false,
+    "essai_utilisateur_valide": null,
     "limites": [
-      "Le niveau estime le débit disponible au moment de la mesure. Sur le même M5, le quatrième palier se situe près du seuil en 1080p.",
-      "Le rendu logiciel et le tactile émulé ne qualifient pas un téléphone ou une console physiques.",
-      "Le démarrage Linux WebGPU passe sur GitHub Actions. La qualification globale reste en échec sur des suites hors du mini-banc et de la démo."
+      "Projection géométrique distincte de la visibilité réelle des pixels.",
+      "Rendu logiciel Linux distinct de la qualification Chrome/WebGPU/Metal-3 du Mac de David.",
+      "Le partage haut/bas peut couper le soleil en poursuite ; les rétroviseurs gardent leur champ optique réel.",
+      "Le décompte historique de 47 échecs ne se reproduit pas sur cette référence Linux/Node 24."
     ],
-    "reconstruction_identique": true,
-    "essai_utilisateur_valide": null
+    "diagnostic_graphique": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json",
+    "recette_mac": "docs/reprise/rapports/ciel-c1-2026-11-29/RECETTE-MAC-0.2.370.md",
+    "macos_distant": {
+      "run": 46252811780,
+      "url": "https://github.com/M4D135/bitume/actions/runs/46252811780",
+      "commit": "9ea720f1eca1610e11eb3ba0354701ca5564584c",
+      "runner": "macos-15 standard",
+      "statut_au_checkpoint": "queued",
+      "observe_le": "2026-11-29T10:38:24Z",
+      "images_recues": 0,
+      "mac_de_david": false
+    }
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -166,20 +208,21 @@
     "ancien_contact_manche_pommeau_R4b": "Résolu en .79 ; conserver les contrôles de contact."
   },
   "suite": {
-    "lot": "continuation_47_lots",
-    "statut": "in_progress",
-    "fiche": "docs/reprise/NUIT-2026-11-22-23.md",
+    "lot": "C1",
+    "statut": "en_cours",
+    "fiche": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "apres": [
-      "Recevoir les entrées et sorties des neuf cartes, la précision de l’arrêt au box, les roues et le carburant en solo et en réseau, ainsi que les collisions des arches.",
-      "Visibilité des voitures, LED et ombres, BVH FERRO, primitives à la demande, appels WebGL2 groupés, rétroviseurs hors écran et budget des bosquets",
-      "Huit circuits, trois tracés à deux habitats et huit démonstrations de la course, du tracé et des lieux",
-      "Arrivée et dégagement de la meute, contacts pneu contre pneu, nez déformé et records et fantômes p18, conservation de p17",
-      "Altimétrie Monaco 14A, relief de Marseille, lieux et bâtiments de la haute Stura",
-      "Matériaux 19/21/23/25, conduite 17, pneus, pilotes, faune 26 et réception des périphériques physiques",
-      "Deux joueurs et réseau 27, cache et calcul 28, puis étapes du moteur C++ sur Mac, Linux et Windows"
+      "N1",
+      "R1",
+      "T1–T4",
+      "V1",
+      "V2",
+      "P1 et suivants",
+      "S1/M2/S2–S5",
+      "F1",
+      "G5–G7"
     ],
-    "acquis_R4b_a_preserver": true,
-    "prochaine_priorite": "Continuer le registre des 47 lots avec la continuation courte et le suivi global, priorité lot 3 (Course) et lot 6 (Cache et natif)"
+    "prochaine_priorite": "Terminer la qualification C1 avant N1 ; aucune mise en ligne sans GO de David."
   },
   "catalogue": {
     "jouables": 9,
@@ -233,14 +276,12 @@
     "programme": "docs/reprise/FILE-TRAVAIL.json"
   },
   "execution_autonome": {
-    "objectifs": "docs/reprise/OBJECTIFS-EXECUTION-2026-11-20.md",
-    "file": "docs/reprise/FILE-TRAVAIL.json",
-    "priorite_utilisateur": "Optimisation générale et 60 images 3D/s en 1080p Fine sous la pluie sur toute la descente de Larche.",
-    "lot_actif": "catalogue_rendu_course",
-    "statut": "en_cours",
-    "recu_publication": "https://github.com/M4D135/bitume/blob/b15cd823af4e1f803fe4c1ac7f5af04882332cca/SIZE.json",
-    "prochain_lot": "receptions_sur_demande",
-    "dernieres_demandes": "docs/reprise/FEUILLE-DE-ROUTE-2026-11-22.md"
+    "lot_actif": "C1",
+    "statut": "reception_graphique_et_materielle_requise",
+    "prochain_lot": "N1",
+    "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md",
+    "priorite_utilisateur": "Soleil, lune et nuages visibles en jeu ; un lot à la fois avec preuves."
   },
   "recus_historiques": {
     "etat_complet_avant_reconciliation": "docs/reprise/archives/ETAT-AVANT-MAINS-2026-11-21.json",
@@ -646,6 +687,91 @@
           "reconstruction_identique": null,
           "essai_utilisateur_valide": null
         }
+      }
+    },
+    "etat_machine_avant_c1_2026_11_29": {
+      "date": "2026-11-26",
+      "etat_courant": {
+        "version_courante": "0.2.316",
+        "version_publiee_verifiee": "0.2.299",
+        "physique": "p55",
+        "moteur": "FERRO 0.3.33 canonique (35 modules vérifiés)",
+        "circuits": 9,
+        "statut": "poussee_origin_non_deployee",
+        "consignes": "docs/reprise/MASTER-PROMPT-BITUME.md",
+        "suivi_lots": "docs/reprise/MASTER-PROMPT-BITUME.md#tableau-de-suivi",
+        "index": "docs/reprise/FEUILLE-DE-ROUTE-2026-11-22.md",
+        "commit_local": "ae7b5f6",
+        "build_sha256": "90a4df54cd9c063c97432306e515a87e9c8c194e73bcb33d9356f88675aa803e",
+        "commits_devant_origin": 0,
+        "dernier_lot_clos": "Lot L (0.2.316) — réception Mac Metal-3 WebGPU complète (lots A, B, C, D, G, H, I, J, K, L)",
+        "prochaine_action": "Attente feu vert David : (1) déploiement bitume.estrasse.fr 0.2.299→0.2.316 + config BITUME_VISITES_PROXIES (lot F), (2) arbitrage inflation PHYSIQUE p17→p55 et catalogue 9 vs 11, (3) essai manettes physiques 3-4J.",
+        "branche_candidate": "main (origin/main)",
+        "version_candidate": "0.2.316",
+        "physique_candidate": "p55",
+        "preuve_candidate": "24/11 Mac Metal-3 WebGPU (1440x900 high MSAA 4x) : 60,0 FPS verrouillés (p50=16,7 ms, p95=16,7 ms, pire=16,8 ms, 0 erreur) ; Route sans fin 11,06 km + 4J vérifiés ; Alizés 40° 0 tonneau/0 replacement ; Cimes crêtes+rochers+chalets ancrés ; 17/17 suites Node clés vertes ; russie neige 3 courses 12 voitures 100 % vertes ; physx-circuits 19/19."
+      },
+      "publication": {
+        "version": "0.2.299",
+        "commit_sources": "e2dab5700b4e560cf987337bebe53faae91d2da2",
+        "statut": "servi_verifie_2026_11_24_apres_rollback",
+        "url": "https://github.com/M4D135/bitume/commit/e2dab5700b4e560cf987337bebe53faae91d2da2",
+        "recu": "docs/reprise/rapports/PROFIL-FPS-2026-11-23.json",
+        "site_deploiement_verifie": true,
+        "incident_2026_11_24": "current servait V0.2.90 (ac6a74a4, basculé 23/11 22:00 GMT) ; rollback atomique vers releases/e2dab57 le 24/11 ; sha256 servi ee016800f8db9714478aab759bb61caa3339ff780bcc914faa85e35b9e4674fd = dist/bitume.html commité ; salon 200.",
+        "historique": {
+          "version": "0.2.289",
+          "commit_sources": "9a5132acb6821e7457e3a90199241239adea681d",
+          "url": "https://github.com/M4D135/bitume/commit/9a5132acb6821e7457e3a90199241239adea681d"
+        }
+      },
+      "qualification": {
+        "version": "0.2.289",
+        "tete_qualifiee": "9a5132acb6821e7457e3a90199241239adea681d",
+        "build_octets": 17475808,
+        "build_sha256": "2b4af01efce9bb832c6a952dfd428cdafe2158529cad07c7c3a6db3548b1aad1",
+        "locale": {
+          "statut": "profils_webgpu_et_maximum_demo_controles",
+          "cas_demo_en_ligne": 4
+        },
+        "github_actions": {
+          "commit": "9a5132acb6821e7457e3a90199241239adea681d",
+          "url": "https://github.com/M4D135/bitume/actions/runs/45143618558"
+        },
+        "recu": "docs/reprise/rapports/PROFIL-FPS-2026-11-23.json",
+        "limites": [
+          "Le niveau estime le débit disponible au moment de la mesure. Sur le même M5, le quatrième palier se situe près du seuil en 1080p.",
+          "Le rendu logiciel et le tactile émulé ne qualifient pas un téléphone ou une console physiques.",
+          "Le démarrage Linux WebGPU passe sur GitHub Actions. La qualification globale reste en échec sur des suites hors du mini-banc et de la démo."
+        ],
+        "reconstruction_identique": true,
+        "essai_utilisateur_valide": null
+      },
+      "suite": {
+        "lot": "continuation_47_lots",
+        "statut": "in_progress",
+        "fiche": "docs/reprise/NUIT-2026-11-22-23.md",
+        "apres": [
+          "Recevoir les entrées et sorties des neuf cartes, la précision de l’arrêt au box, les roues et le carburant en solo et en réseau, ainsi que les collisions des arches.",
+          "Visibilité des voitures, LED et ombres, BVH FERRO, primitives à la demande, appels WebGL2 groupés, rétroviseurs hors écran et budget des bosquets",
+          "Huit circuits, trois tracés à deux habitats et huit démonstrations de la course, du tracé et des lieux",
+          "Arrivée et dégagement de la meute, contacts pneu contre pneu, nez déformé et records et fantômes p18, conservation de p17",
+          "Altimétrie Monaco 14A, relief de Marseille, lieux et bâtiments de la haute Stura",
+          "Matériaux 19/21/23/25, conduite 17, pneus, pilotes, faune 26 et réception des périphériques physiques",
+          "Deux joueurs et réseau 27, cache et calcul 28, puis étapes du moteur C++ sur Mac, Linux et Windows"
+        ],
+        "acquis_R4b_a_preserver": true,
+        "prochaine_priorite": "Continuer le registre des 47 lots avec la continuation courte et le suivi global, priorité lot 3 (Course) et lot 6 (Cache et natif)"
+      },
+      "execution_autonome": {
+        "objectifs": "docs/reprise/OBJECTIFS-EXECUTION-2026-11-20.md",
+        "file": "docs/reprise/FILE-TRAVAIL.json",
+        "priorite_utilisateur": "Optimisation générale et 60 images 3D/s en 1080p Fine sous la pluie sur toute la descente de Larche.",
+        "lot_actif": "catalogue_rendu_course",
+        "statut": "en_cours",
+        "recu_publication": "https://github.com/M4D135/bitume/blob/b15cd823af4e1f803fe4c1ac7f5af04882332cca/SIZE.json",
+        "prochain_lot": "receptions_sur_demande",
+        "dernieres_demandes": "docs/reprise/FEUILLE-DE-ROUTE-2026-11-22.md"
       }
     }
   },
