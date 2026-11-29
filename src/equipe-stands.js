@@ -1,7 +1,8 @@
 /* BITUME — garage ouvert, équipe de douze et intervention au point d'arrêt réel. Sur la Route sans fin, deux
    pompiers de plus attendent avec leurs extincteurs (David, 28/11 : « arrivé au stand on a des mécanos qui viennent
    éteindre avec des extincteurs ») : ils accourent quand la voiture arrive en feu (src/feu-moteur.js) et la poudre
-   jaillit tant que st.poudre le dit. */
+   jaillit tant que st.poudre le dit. Les pompiers sont de tous les box depuis les feux des gros chocs ; un mécanicien
+   peut prendre feu quand la voiture arrive en feu (bloc « mécaniciens en feu »). */
 (function (B) {
   'use strict';
   if(!B.mouvementsStand&&typeof module!=='undefined'&&module.exports)require('./mouvements-stand.js');
@@ -200,7 +201,10 @@
     }));
     return {actif:true,c,stands:c.stands,cote,box,fBox:f,mecs,objets:[],points:Array.from({length:10},vec),angles:new Float32Array(8),
       squat:new Float32Array(8),appuis:new Float32Array(2),car:{},moyeux:Array.from({length:4},vec),
-      arrivee:ancrage(c,box.s-.85,box.d+cote*1.53),lampes:null};
+      arrivee:ancrage(c,box.s-.85,box.d+cote*1.53),lampes:null,
+      // incendie au box : allumages prévus pour l'arrêt en cours, état, repère de calcul
+      allumages:[{m:null,t:0,g:0,fait:true},{m:null,t:0,g:0,fait:true}],nAllumages:0,arretFeu:null,incendie:false,
+      visible:false,ravitaille:false,q:new Float64Array(4)};
   }
   function pneuPorte(m,neuf,roue) {
     const liste=[],essieu=roue.x>0?'av':'ar', J=B.voiture?.JANTES_FORMES?.[essieu];
@@ -240,6 +244,7 @@
       botte:p(formeBotte,[.265,.17,.138],cuir),bras:p(formeManche,[.135,.30,.143],tissu),
       avantBras:p(formeManche,[.105,.27,.113],tissu),gant:p('bevel',[.093,.132,.093],ivoire,24,1)
     });
+    m.nCorps=parts.length;   // pièces du corps, avant les outils
     if(m.role==='pistolet'){
       m.pistolet=p('bevel',[.25,.12,.118],anthracite,0); m.douille=p('cylinder',[.061,.12,.061],acier,0,1);
       m.poignee=p('bevel',[.076,.12,.07],orange,7,1);
@@ -262,6 +267,10 @@
       m.perche=p('cylinder',[.04,1,.04],acier,0); m.disque=p('cylinder',[.45,.055,.45],rouge.slice(),16);
       m.barre=p('bevel',[.021,.045,.29],ivoire,16,1);
     }
+    // incendie au box (mécaniciens en feu, plus bas) : ceux qui peuvent prendre feu, les pompiers qui les secourent
+    m.vise=vec();
+    if(m.role==='extincteur'||m.role==='essence'||m.role==='pistolet'&&m.coin>=2)preparerFeu(m);
+    if(m.role==='extincteur')m.secours={victime:null,t0:0,d0:0,n:0,P:new Float64Array(8),L:new Float64Array(4),longueur:0};
   }
   function cadrerCar(eq,v,pose,t) {
     const c=eq.car,f=eq.fBox,e=v?.etat,st=e?.stands;
@@ -399,19 +408,21 @@
     // À l'annonce d'une voiture ils se redressent sans avancer sur la voie.
     const veilleBasse=(m.i===2?.62:m.i===6?.45:0)*m.veille*(eq.entree?.34:1);
     const posture=Math.max(pli,veilleBasse);
-    const phase=clips?m.distance*clips.periodeMarche/clips.longueurFoulee+m.i*.062:m.distance*.73+m.i*.062;
+    // m.foulee, m.ampli : la course d'un mécanicien en feu (foulée plus longue, gestes amples)
+    const foulee=m.foulee||1,phase=clips?m.distance*clips.periodeMarche/(clips.longueurFoulee*foulee)+m.i*.062:m.distance*.73/foulee+m.i*.062;
     if(clips){
       clips.lireMarche(phase,A);clips.lireAppuis(phase,appuis);clips.lireAccroupissement(posture,Q);
     }else{
       for(let j=0;j<2;j++){const v=Math.sin(phase*TAU+j*PI);A[j*2]=v*.43;A[j*2+1]=Math.max(0,-v)*.64;
         A[4+j*2]=-v*.30;A[5+j*2]=.34;appuis[j]=v<0?1:0;Q[j*2]=pli*.84;Q[j*2+1]=pli*1.52;}
     }
+    if(m.ampli)for(let k=0;k<4;k++)A[k]*=m.ampli;
     const roue=m.role==='pneu'||m.role==='pistolet',tablier=m.role==='essence';
     const besoin=roue?1:m.role==='cric'?.59:tablier?.45:.06;
     const flex=posture*besoin,taille=1+Math.sin(m.i*11.44)*.03,rythme=Math.sin(t*1.5+m.i*1.9);
     const genouMoyen=(Math.abs(Q[1])+Math.abs(Q[3]))*.5,hancheMoyenne=(Math.abs(Q[0])+Math.abs(Q[2]))*.5;
     const hautHanche=taille*(.92-flex*(.18+.63*(1-Math.cos(genouMoyen*.5))))-m.marche*.025;
-    const penche=.055+flex*(.12+.14*Math.sin(hancheMoyenne));
+    const penche=.055+flex*(.12+.14*Math.sin(hancheMoyenne))+(m.penche||0);
     placerCorps(m.bassin,m,-.085*flex,hautHanche,0);
     placerCorps(m.torse,m,penche*.48,hautHanche+.245*taille-flex*.055,0);
     // La coque se penche dans le plan sagittal, même si le mécanicien travaille face à la caméra.
@@ -463,7 +474,12 @@
         xyz(prise,main[0]-m.fz*s*ecarte,main[1]+(s<0?.035:-.035),main[2]+m.fx*s*ecarte);
         melanger(p1,p1,prise,portage||m.role==='chef'?1:Math.max(.20,pli));
       }
-      articulation(pt[2],p0,p1,-m.fx*.52-m.fz*s,-.65,-m.fz*.52+m.fx*s,.305*taille,.285*taille);
+      // mains imposées (repère du corps : avant, hauteur sur la hanche, écart) : le mécanicien en feu ; coudes en dehors
+      const haut=m.mainsHaut;
+      if(haut){
+        corps(p1,m,haut[3*j],hautHanche+haut[3*j+1],s*haut[3*j+2]);
+        articulation(pt[2],p0,p1,-m.fx*.3-m.fz*s,.25,-m.fz*.3+m.fx*s,.305*taille,.285*taille);
+      }else articulation(pt[2],p0,p1,-m.fx*.52-m.fz*s,-.65,-m.fz*.52+m.fx*s,.305*taille,.285*taille);
       segment(l.bras,pt[2],p0);segment(l.avantBras,p1,pt[2]);
       if(detail){orienter(l.gant,p1,m);l.gant.r[0]=.27;}
     }
@@ -527,8 +543,9 @@
       corps(main,m,.36,.98-pli*.12,0);
       xyz(a,main[0],main[1]-.29,main[2]);copie(m.bouteille.p,a);xyz(m.bouteille.r,0,0,0);
       xyz(m.tete.p,main[0],main[1]-.02,main[2]);
-      surCar(d,c,-.95,.72,0);   // le moteur
-      const jet=eq.feu&&st?.phase==='service'&&st.poudre>0&&m.marche<.05;
+      // le moteur, ou le camarade en feu qu'il arrose (m.cibleJet, poseSecours)
+      if(m.cibleJet)copie(d,m.cibleJet);else surCar(d,c,-.95,.72,0);
+      const jet=m.cibleJet?m.marche<.05:eq.feu&&st?.phase==='service'&&st.poudre>0&&m.marche<.05;
       let dx=d[0]-main[0],dy=d[1]-main[1],dz=d[2]-main[2];
       const L=Math.max(.001,Math.hypot(dx,dy,dz));dx/=L;dy/=L;dz/=L;
       // au repos la lance pend le long de la bouteille ; au jet, elle part de la poignée vers le moteur
@@ -565,6 +582,501 @@
     }
     return main;
   }
+  // ------------------------------------------------------------------ mécaniciens en feu
+  // David, 29/11 : « parfois même le pompier prend feu et part en panique en flammes, puis tombe et meurt, lui ou
+  // d'autres membres de l'équipe ». Une voiture arrive en feu au box (src/feu-moteur.js) : pendant que la poudre
+  // l'étouffe, un pompier, le ravitailleur ou le serveur de pistolet d'une roue arrière, du côté du garage, peut prendre
+  // feu, parfois un second. Il recule, s'embrase, fuit vers le fond du garage les bras au-dessus de la tête, tourne,
+  // tombe face au sol, se tord, ne bouge plus. Ses voisins reculent ; la voiture éteinte, un pompier resté debout court
+  // l'arroser de poudre. Le feu du corps s'éteint (poudre, sinon seul), la fumée monte, la combinaison est noircie. Le
+  // corps reste tant que la caméra est près du box ; quand elle s'en éloigne, il est évacué et l'équipe est de nouveau
+  // complète. Tout est fonction du temps de l'image depuis l'allumage (mêmes flammes à 30 ou 144 images par seconde) ;
+  // rien n'est alloué après l'habillage des mécaniciens.
+  const INCENDIE = Object.freeze({
+    seuil: .15,                  // feu à l'arrêt sous lequel personne ne prend feu
+    chance: .3, chanceFeu: .5,   // chance d'une victime : .3 + .5 × feu à l'arrêt
+    second: .45,                 // chance d'une seconde victime : .45 × feu à l'arrêt
+    recul: .35,                  // s : il recule, le feu le prend
+    vitesse: 3.6,                // m/s en moyenne pendant la fuite
+    chute: .6, agonie: 1.8,      // s : la chute, puis au sol avant l'immobilité
+    seul: 7, finSeul: 4,         // sans poudre, le feu du corps baisse 7 s après la chute, en 4 s
+    poudre: 1.4,                 // s de poudre pour éteindre un corps
+    noircir: 5,                  // s de feu pour noircir la combinaison
+    fumee: 14,                   // s de fumée après la dernière flamme
+    reaction: .6,                // s avant que le pompier lâche tout pour un camarade en feu
+    secours: 4.2, retour: 1.6,   // m/s : le pompier qui accourt, puis qui rentre au garage
+    veille: 4,                   // s près du corps éteint
+    loin: 150                    // m : caméra au-delà, le corps est évacué
+  });
+  const POINTS_FUITE = 40, LANGUES_CORPS = 8, BRAISES_CORPS = 4, FUMEES_CORPS = 8;
+  const charbon = [.045,.038,.033], fumeeNoire = [.07,.062,.056], fumeeGrise = [.5,.49,.47];
+  // Repère du box : x le long de la voie, w vers le fond du garage. Obstacles de la fuite (x, w, rayon) : colonne du
+  // flexible et mât des feux ; l'atelier s'arrête à 7 m de part et d'autre, les servantes à w = 7,2.
+  const OBSTACLES_FUITE = [[-.85,4.0,.6],[3.35,2.42,.55]], FUITE_X = 6.3, FUITE_W = 6.9;
+  // Corps couché : du bout du chemin aux mains, glissade comprise, 2,3 m dans le sens de la chute, 40 cm de part et
+  // d'autre ; il reste dans l'atelier, devant les servantes (w = 7,2) et à l'écart des obstacles (relecture des
+  // images du 29/11 : un corps traversait une servante)
+  const CORPS_L = 2.3, CORPS_LARGE = .4, CORPS_X = 6.6, CORPS_W = [2.8,7.0];
+  function corpsDedans(x,w,dx,dw) {
+    for(let i=0;i<5;i++)for(let j=-1;j<=1;j++){
+      const s=CORPS_L*i/4,px=x+dx*s-dw*CORPS_LARGE*j,pw=w+dw*s+dx*CORPS_LARGE*j;
+      if(Math.abs(px)>CORPS_X||pw<CORPS_W[0]||pw>CORPS_W[1])return false;
+      for(const ob of OBSTACLES_FUITE)if(Math.hypot(px-ob[0],pw-ob[1])<ob[2])return false;
+    }
+    return true;
+  }
+  // Langues du corps : torse (deux), bassin, cuisses, avant-bras, tête ; longueur et largeur de chacune
+  // (relecture des images du 29/11 : à la taille d'une flamme de moteur, le corps semblait à peine roussi)
+  const LANGUES_L = [1.25,.95,.75,.6,.6,.55,.55,.85], LANGUES_D = [.44,.36,.3,.22,.22,.2,.2,.3];
+  function siege(m,i) { return i<2?m.torse:i===2?m.bassin:i<5?m.membres[i-3].cuisse:i<7?m.membres[i-5].avantBras:m.casquette; }
+  // Hasard sans état : g, graine de l'arrêt ; k, numéro du tirage
+  function alea(g,k) {
+    let x=(g^Math.imul(k+1,0x9E3779B1))>>>0;
+    x=Math.imul(x^(x>>>16),0x85EBCA6B); x=Math.imul(x^(x>>>13),0xC2B2AE35);
+    return ((x^(x>>>16))>>>0)/4294967296;
+  }
+  // Prépare un mécanicien qui peut prendre feu : couleurs propres (les tenues sont partagées), langues, braises,
+  // fumée, lampe, chemin de fuite.
+  function preparerFeu(m) {
+    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];o.couleur0=o.color;o.couleurFeu=o.color.slice();}
+    const langues=[],braises=[],fumees=[];
+    for(let i=0;i<2*LANGUES_CORPS;i++)langues.push({shape:'sphere',p:vec(),s:[1,1,1],r:vec(),fx:true,fxFire:true,alpha:0,color:[1,.08,.01],emissive:0});
+    for(let i=0;i<BRAISES_CORPS;i++)braises.push({shape:'octa',p:vec(),s:[.02,.1,.02],r:vec(),fx:true,fxSpark:true,alpha:0,color:[1,.3,.03],emissive:0});
+    for(let i=0;i<FUMEES_CORPS;i++)fumees.push({shape:'sphere',p:vec(),s:[.3,.3,.3],r:vec(),fx:true,fxSmoke:true,lit:true,alpha:0,color:fumeeNoire.slice(),emissive:0});
+    m.brule={actif:false,t0:0,g:0,sens:1,tPoudre:Infinity,finFlammes:Infinity,secouru:null,F:0,theta:0,vx:0,vz:0,
+      departX:0,departZ:0,lacheX:0,lacheY:0,lacheZ:0,lacheCap:0,cap0:0,mains:new Float64Array(6),
+      points:new Float64Array(8),chemin:new Float64Array(2*POINTS_FUITE),cumul:new Float64Array(POINTS_FUITE),longueur:0,duree:0,
+      langues,braises,fumees,lampe:{p:vec(),color:[1,.36,.08],power:0,range:7}};
+  }
+  // Qui peut prendre feu, du côté du garage seulement (la fuite y trouve de la place) : pompier 3, ravitailleur 2
+  // (s'il ravitaille), serveur de pistolet d'une roue arrière 1.
+  function poidsVictime(eq,m) {
+    if(!m.brule||m.brule.actif)return 0;
+    const z=m.role==='essence'?1:Math.sign((B.pneus?.ROUES||rouesDefaut)[m.coin].z);
+    if(z*eq.cote<=0)return 0;
+    return m.role==='extincteur'?3:m.role==='essence'?(eq.ravitaille?2:0):m.role==='pistolet'&&m.coin>=2?1:0;
+  }
+  function choisirVictime(eq,u,sauf) {
+    let total=0;
+    for(const m of eq.mecs)if(m!==sauf)total+=poidsVictime(eq,m);
+    if(!(total>0))return null;
+    let x=u*total;
+    for(const m of eq.mecs){if(m===sauf)continue;const w=poidsVictime(eq,m);if(w>0&&(x-=w)<0)return m;}
+    return null;
+  }
+  // Une fois par arrêt d'une voiture en feu : qui prendra feu, et quand (st.t, secondes depuis l'arrêt). La poudre part
+  // à `arrivee` et étouffe le feu en `eteindre` × feu (src/feu-moteur.js) : l'allumage tombe pendant ce temps-là.
+  function prevoirIncendie(eq,v,st) {
+    const A=eq.allumages;eq.nAllumages=0;
+    const feu=Math.min(1,st?.feuAvant||0),PF=B.feuMoteur?.PARAMS;
+    if(!(feu>=INCENDIE.seuil))return 0;
+    const g=(Math.round((st.sService||0)*977)^Math.imul((v?.id|0)+1,0x27D4EB2D)^Math.round(feu*65521))>>>0;
+    if(alea(g,0)>=INCENDIE.chance+INCENDIE.chanceFeu*feu)return 0;
+    let m=choisirVictime(eq,alea(g,1),null);
+    if(!m)return 0;
+    const debut=(PF?.arrivee??1.2)+(.15+.6*alea(g,2))*(PF?.eteindre??2.2)*feu;
+    A[0].m=m;A[0].t=debut;A[0].g=g;A[0].fait=false;eq.nAllumages=1;
+    if(alea(g,3)<INCENDIE.second*feu&&(m=choisirVictime(eq,alea(g,4),m))){
+      A[1].m=m;A[1].t=debut+.45+.6*alea(g,5);A[1].g=(g^0x5BD1E995)>>>0;A[1].fait=false;eq.nAllumages=2;
+    }
+    return eq.nAllumages;
+  }
+  // repère du box ↔ monde
+  function versBox(eq,x,z,q) {
+    const f=eq.fBox,dx=x-f.x,dz=z-f.z;
+    q[0]=dx*f.tx+dz*f.tz;q[1]=eq.cote*(dz*f.tx-dx*f.tz);return q;
+  }
+  function placerBox(eq,m,bx,bw) {
+    const f=eq.fBox,d=eq.cote*bw;
+    m.x=f.x+f.tx*bx-f.tz*d;m.z=f.z+f.tz*bx+f.tx*d;m.y=f.y+f.pente*bx;
+  }
+  function orienterBox(eq,m,dx,dw) {
+    const f=eq.fBox,d=eq.cote*dw,wx=f.tx*dx-f.tz*d,wz=f.tz*dx+f.tx*d,l=Math.hypot(wx,wz);
+    if(l>1e-6){m.fx=wx/l;m.fz=wz/l;}
+  }
+  // Le mécanicien m prend feu à l'instant t0 (temps de l'image) : départ, chemin de fuite, outil lâché, couleurs.
+  function allumer(eq,m,t0,g=0) {
+    const b=m.brule;
+    if(!b||b.actif||!Number.isFinite(m.x))return false;
+    b.actif=true;b.t0=t0;b.g=g>>>0;b.tPoudre=Infinity;b.finFlammes=Infinity;b.secouru=null;b.F=0;b.theta=0;
+    b.departX=m.x;b.departZ=m.z;b.cap0=Math.atan2(m.fz,m.fx);
+    b.lacheX=m.x+m.fx*.38;b.lacheY=m.y;b.lacheZ=m.z+m.fz*.38;b.lacheCap=b.cap0;
+    tracerFuite(eq,m,b.g);
+    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];copie(o.couleurFeu,o.couleur0);o.color=o.couleurFeu;}
+    eq.incendie=true;
+    return true;
+  }
+  // Chemin de fuite dans le repère du box, échantillonné en POINTS_FUITE points d'une courbe de Catmull-Rom : élan vers
+  // le garage, loin du foyer ; course de côté ; crochet de panique ; chute au fond, entre les postes d'attente et les
+  // servantes. Il contourne la colonne du flexible et le mât des feux, et reste sous le toit de l'atelier. Un second
+  // mécanicien en feu fuit de l'autre côté : les deux corps ne tombent pas l'un sur l'autre.
+  function tracerFuite(eq,m,g) {
+    const b=m.brule,W=b.points,P=b.chemin,L=b.cumul,q=eq.q,pt=eq.points[0];
+    versBox(eq,m.x,m.z,q);
+    const x0=q[0],w0=q[1];
+    surCar(pt,eq.car,-.95,.72,0);versBox(eq,pt[0],pt[2],q);
+    const ux=x0-q[0];
+    let sens=Math.abs(ux)>.25?Math.sign(ux):alea(g,6)<.5?-1:1;
+    for(const o of eq.mecs)if(o!==m&&o.brule?.actif){sens=-o.brule.sens;break;}
+    b.sens=sens;
+    const borne=x=>Math.max(-FUITE_X,Math.min(FUITE_X,x));
+    W[0]=x0;W[1]=w0;
+    W[2]=borne(x0+sens*(.6+.8*alea(g,7)));W[3]=Math.min(4.7,Math.max(3.4,w0+2.4));
+    W[4]=borne(W[2]+sens*(2.8+2.4*alea(g,8)));W[5]=5+alea(g,9);
+    W[6]=borne(W[4]-sens*(.6+.8*alea(g,10)));W[7]=5.8+.6*alea(g,11);
+    const n=POINTS_FUITE;
+    for(let i=0;i<n;i++){
+      const u=3*i/(n-1),k=Math.min(2,Math.floor(u)),s=u-k,a=Math.max(0,k-1),c=k+1,d=Math.min(3,k+2);
+      for(let j=0;j<2;j++){
+        const p0=W[2*a+j],p1=W[2*k+j],p2=W[2*c+j],p3=W[2*d+j];
+        P[2*i+j]=.5*(2*p1+(p2-p0)*s+(2*p0-5*p1+4*p2-p3)*s*s+(3*p1-p0-3*p2+p3)*s*s*s);
+      }
+      for(let o=0;o<OBSTACLES_FUITE.length;o++){
+        const ob=OBSTACLES_FUITE[o],dx=P[2*i]-ob[0],dw=P[2*i+1]-ob[1],dd=Math.hypot(dx,dw);
+        if(dd<ob[2]){if(dd<1e-6){P[2*i+1]=ob[1]+ob[2];}else{P[2*i]=ob[0]+dx*ob[2]/dd;P[2*i+1]=ob[1]+dw*ob[2]/dd;}}
+      }
+      P[2*i]=borne(P[2*i]);P[2*i+1]=Math.min(FUITE_W,P[2*i+1]);
+    }
+    L[0]=0;for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(P[2*i]-P[2*i-2],P[2*i+1]-P[2*i-1]);
+    b.longueur=L[n-1];b.duree=Math.max(1.6,b.longueur/INCENDIE.vitesse);
+    // sens de la chute : la tangente au bout du chemin, tournée de 10° en 10°, d'un côté puis de l'autre, tant que le
+    // corps couché sortirait de l'atelier ; il se tourne en tombant
+    const ex=P[2*n-2],ew=P[2*n-1],a0=Math.atan2(ew-P[2*n-3],ex-P[2*n-4]);
+    let a=a0;
+    for(let k=0;k<19;k++){
+      const ak=a0+(k&1?1:-1)*Math.ceil(k/2)*PI/18;
+      if(corpsDedans(ex,ew,Math.cos(ak),Math.sin(ak))){a=ak;break;}
+    }
+    b.chuteX=Math.cos(a);b.chuteW=Math.sin(a);
+  }
+  // point du chemin à la distance s : q = [x, w, dx, dw] (direction unitaire), repère du box
+  function surChemin(b,s,q) {
+    const L=b.cumul,P=b.chemin,n=POINTS_FUITE;
+    s=Math.max(0,Math.min(b.longueur,s));
+    let i=1;while(i<n-1&&L[i]<s)i++;
+    const l=L[i]-L[i-1]||1e-6,u=Math.min(1,(s-L[i-1])/l);
+    q[0]=lerp(P[2*i-2],P[2*i],u);q[1]=lerp(P[2*i-1],P[2*i+1],u);
+    const dx=P[2*i]-P[2*i-2],dw=P[2*i+1]-P[2*i-1],dl=Math.hypot(dx,dw)||1;
+    q[2]=dx/dl;q[3]=dw/dl;return q;
+  }
+  function capBox(eq,dx,dw) { const f=eq.fBox,d=eq.cote*dw;return Math.atan2(f.tz*dx+f.tx*d,f.tx*dx-f.tz*d); }
+  // bras qui battent au-dessus de la tête (repère du corps : avant, hauteur sur la hanche, écart)
+  function brasEnFeu(M,tau,g) {
+    for(let j=0;j<2;j++){
+      const ph=j*2.4+(g%11)*.3;
+      M[3*j]=.12+.16*Math.sin(tau*14.5+ph);M[3*j+1]=.78+.17*Math.sin(tau*18.1+ph*1.7);M[3*j+2]=.33+.12*Math.sin(tau*9.4+ph);
+    }
+  }
+  // Pose du mécanicien en feu à l'instant t, fonction du seul temps depuis l'allumage : position et cap, foulée, bras,
+  // bascule (b.theta), vitesse de course (b.vx, b.vz, pour coucher les flammes) et intensité du feu (b.F).
+  function poseBrule(eq,m,t) {
+    const b=m.brule,I=INCENDIE,tau=t-b.t0,q=eq.q,M=b.mains;
+    const tChute=I.recul+b.duree,tSol=tChute+I.chute;
+    let glisse=0,cap,vitesse=0;
+    m.veille=0;m.ampli=0;m.foulee=0;m.penche=0;m.mainsHaut=M;b.theta=0;
+    if(tau<I.recul){
+      // il recule d'un pas hors du feu, les mains devant le visage
+      const k=lisse(0,I.recul,tau);
+      surChemin(b,.3*k,q);cap=virer(b.cap0,capBox(eq,q[2],q[3]),k);
+      m.marche=.6*k;m.distance=.3*k;m.penche=-.05*k;
+      for(let j=0;j<2;j++){M[3*j]=.3;M[3*j+1]=.56;M[3*j+2]=.11;}
+    }else if(tau<tChute){
+      // fuite : élan, puis une course qui faiblit ; bras au-dessus de la tête, qui battent
+      const u=(tau-I.recul)/b.duree,s=b.longueur*(.7*u+.3*(1-(1-u)*(1-u)));
+      surChemin(b,s,q);cap=capBox(eq,q[2],q[3])+.16*Math.sin(tau*9.7+(b.g%7));
+      vitesse=b.longueur*(.7+.6*(1-u))/b.duree;
+      m.marche=1;m.distance=s;m.ampli=1.45;m.foulee=1.85;m.penche=.15+.04*Math.sin(tau*13);
+      brasEnFeu(M,tau,b.g);
+    }else{
+      // chute face au sol avec une glissade, puis au sol : il se tord, puis plus rien
+      const k=clamp((tau-tChute)/I.chute);
+      glisse=.55*(1-(1-k)*(1-k));
+      surChemin(b,b.longueur,q);cap=virer(capBox(eq,q[2],q[3]),capBox(eq,b.chuteX,b.chuteW),lisse(0,.5,k));
+      q[2]=b.chuteX;q[3]=b.chuteW;
+      if(tau<tSol){
+        b.theta=PI/2*Math.pow(k,2.2);vitesse=2.4*(1-k);
+        m.marche=1-k;m.distance=b.longueur+glisse;m.penche=.15*(1-k)+.06*k;
+        for(let j=0;j<2;j++){M[3*j]=.3+.1*k;M[3*j+1]=.5+.4*k;M[3*j+2]=.26;}
+      }else{
+        const e=tau-tSol,a=1-lisse(0,I.agonie,e);
+        b.theta=PI/2+(e<.22?.07*Math.sin(PI*e/.22):0);
+        m.marche=.4*a;m.distance=b.longueur+glisse+.9*Math.min(e,I.agonie);m.penche=.06;
+        for(let j=0;j<2;j++){
+          const ph=j*2.1+(b.g%5);
+          M[3*j]=.18+.16*a*Math.sin(e*5.3+ph);M[3*j+1]=.86+.1*a*Math.sin(e*7.1+ph);M[3*j+2]=.3+.08*a*Math.sin(e*4.2+ph);
+        }
+      }
+    }
+    placerBox(eq,m,q[0]+q[2]*glisse,q[1]+q[3]*glisse);
+    m.fx=Math.cos(cap);m.fz=Math.sin(cap);
+    const vc=Math.cos(cap-.16*Math.sin(tau*9.7+(b.g%7))),vs=Math.sin(cap-.16*Math.sin(tau*9.7+(b.g%7)));
+    b.vx=vitesse*(tau<tChute?vc:m.fx);b.vz=vitesse*(tau<tChute?vs:m.fz);
+    // feu du corps : il prend en une demi-seconde ; la poudre l'éteint, sinon il baisse seul après la chute
+    const fin=b.t0+tSol+I.seul+I.finSeul;
+    b.finFlammes=b.tPoudre<Infinity?Math.min(fin,b.tPoudre+I.poudre):fin;
+    const poudre=b.tPoudre<Infinity?1-lisse(b.tPoudre,b.tPoudre+I.poudre,t):1;
+    b.F=lisse(0,.5,tau)*poudre*(1-lisse(tSol+I.seul,tSol+I.seul+I.finSeul,tau));
+  }
+  // Bascule du corps posé debout : rotation d'angle theta autour de l'axe horizontal du côté, au ras des pieds (20 cm,
+  // l'épaisseur du corps couché). Positions et angles de chaque pièce, convention du moteur (Rz · Ry · Rx).
+  const MR=new Float64Array(9),MO=new Float64Array(9),MN=new Float64Array(9);
+  function matriceAxe(M,kx,ky,kz,a) {
+    const c=Math.cos(a),s=Math.sin(a),u=1-c;
+    M[0]=c+kx*kx*u;M[1]=kx*ky*u-kz*s;M[2]=kx*kz*u+ky*s;
+    M[3]=ky*kx*u+kz*s;M[4]=c+ky*ky*u;M[5]=ky*kz*u-kx*s;
+    M[6]=kz*kx*u-ky*s;M[7]=kz*ky*u+kx*s;M[8]=c+kz*kz*u;
+  }
+  function versMatrice(r,M) {
+    const ca=Math.cos(r[0]),sa=Math.sin(r[0]),cb=Math.cos(r[1]),sb=Math.sin(r[1]),cc=Math.cos(r[2]),sc=Math.sin(r[2]);
+    M[0]=cc*cb;M[1]=cc*sb*sa-sc*ca;M[2]=cc*sb*ca+sc*sa;
+    M[3]=sc*cb;M[4]=sc*sb*sa+cc*ca;M[5]=sc*sb*ca-cc*sa;
+    M[6]=-sb;M[7]=cb*sa;M[8]=cb*ca;
+  }
+  function versAngles(M,r) {
+    const sb=-M[6];
+    if(Math.abs(sb)<.999999){r[1]=Math.asin(sb);r[0]=Math.atan2(M[7],M[8]);r[2]=Math.atan2(M[3],M[0]);}
+    else{r[1]=sb>0?PI/2:-PI/2;r[2]=0;r[0]=Math.atan2(-M[5],M[4]);}
+  }
+  function produit(C,A,Bm) {
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[3*i+j]=A[3*i]*Bm[j]+A[3*i+1]*Bm[3+j]+A[3*i+2]*Bm[6+j];
+  }
+  function basculer(m,theta) {
+    const px=m.x+m.fx*.1,py=m.y+.2,pz=m.z+m.fz*.1;
+    matriceAxe(MR,m.fz,0,-m.fx,theta);   // l'axe du côté : la tête part vers l'avant
+    for(let i=0;i<m.nCorps;i++){
+      const o=m.pieces[i],x=o.p[0]-px,y=o.p[1]-py,z=o.p[2]-pz;
+      o.p[0]=px+MR[0]*x+MR[1]*y+MR[2]*z;o.p[1]=py+MR[3]*x+MR[4]*y+MR[5]*z;o.p[2]=pz+MR[6]*x+MR[7]*y+MR[8]*z;
+      versMatrice(o.r,MO);produit(MN,MR,MO);versAngles(MN,o.r);
+    }
+  }
+  // combinaison noircie par le feu, de sa couleur au charbon
+  function noircir(m,t) {
+    const b=m.brule,c=.88*clamp((Math.min(t,b.finFlammes)-b.t0-.3)/INCENDIE.noircir);
+    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];melanger(o.couleurFeu,o.couleur0,charbon,c);}
+  }
+  // Langues de feu sur le corps posé (matériau feu de FERRO, comme celles des voitures), couchées par la course,
+  // vacillantes, fonction du seul temps ; braises qui montent et filent à l'opposé de la course.
+  function flammesCorps(m,t,out) {
+    const b=m.brule,F=b.F,vx=b.vx,vz=b.vz;
+    if(!(F>.005))return;
+    const fondu=Math.min(1,F*1.6);
+    for(let i=0;i<LANGUES_CORPS;i++){
+      const g=clamp((F-i*.05)/.45);
+      if(g<=0)continue;
+      const o=siege(m,i),ph=i*1.7+m.i*.61;
+      const sc=1+.18*Math.sin(t*(11+3*i)+ph)+.12*Math.sin(t*(23+5*i)+2.4*ph),h=clamp((sc-.72)/.56);
+      const L=LANGUES_L[i]*sc*(.45+.55*g),D=LANGUES_D[i]*(1.12-.12*sc)*(.55+.45*g);
+      let dx=-vx*.15+.22*Math.sin(t*7.3+ph),dy=1,dz=-vz*.15+.22*Math.sin(t*8.9+2*ph);
+      const nd=Math.hypot(dx,dy,dz);dx/=nd;dy/=nd;dz/=nd;
+      const bx=o.p[0],by=o.p[1]+(i===1?.18:0),bz=o.p[2];
+      const ol=b.langues[2*i+1];
+      ol.s[0]=ol.s[2]=D;ol.s[1]=L;xyz(ol.p,bx+dx*L*.38,by+dy*L*.38,bz+dz*L*.38);
+      xyz(ol.r,Math.acos(Math.max(-1,Math.min(1,dy))),Math.atan2(dx,dz),0);
+      ol.color[1]=.05+.08*h;ol.color[2]=.006+.01*h;ol.alpha=.72*(.4+.6*g)*fondu;ol.emissive=.95+.65*h;
+      emettre(out,ol);
+      const oc=b.langues[2*i],Lc=.58*L,Dc=.52*D;
+      oc.s[0]=oc.s[2]=Dc;oc.s[1]=Lc;xyz(oc.p,bx+dx*Lc*.38,by+dy*Lc*.38,bz+dz*Lc*.38);
+      copie(oc.r,ol.r);
+      oc.color[1]=.45+.2*h;oc.color[2]=.1+.08*h;oc.alpha=.85*g*fondu;oc.emissive=1.7+.9*h;
+      emettre(out,oc);
+    }
+    for(let j=0;j<BRAISES_CORPS;j++){
+      const o=b.braises[j],s=siege(m,2*j),cycle=.6+.15*(j%3),u=t/cycle+j*.37+m.i*.23,f=u-Math.floor(u);
+      const ec=.35*Math.sin(j*2.1+Math.floor(u)*2.4);
+      xyz(o.p,s.p[0]+(-vx*.25+ec)*f,s.p[1]+.1+(2.2-.4*f)*f,s.p[2]+(-vz*.25+ec*.6)*f);
+      const wx=-vx*.25+ec,wy=2.2-.8*f,wz=-vz*.25+ec*.6,n=Math.hypot(wx,wy,wz)||1;
+      xyz(o.r,Math.acos(Math.max(-1,Math.min(1,wy/n))),Math.atan2(wx,wz),0);
+      o.s[0]=o.s[2]=.016+.01*F;o.s[1]=.06+.05*F;
+      o.alpha=.9*(1-f)*F;o.emissive=1.8+1.6*(1-f);
+      emettre(out,o);
+    }
+  }
+  // Fumée du corps : noire tant qu'il brûle, puis grise, qui s'éclaircit et s'éteint en INCENDIE.fumee secondes. Sous
+  // le toit de l'atelier (w au-delà de 2,95 m, sous-face à 3,42 m), elle s'étale sous la tôle et sort par l'avant.
+  function fumeeCorps(eq,m,t,out) {
+    const b=m.brule,apres=t-b.finFlammes,I=INCENDIE;
+    const dens=b.F>.005?.5+.4*b.F:apres<I.fumee?.6*(1-apres/I.fumee):0;
+    if(!(dens>.01))return;
+    const noir=b.F>.005?1:Math.max(0,1-apres/3),base=m.torse.p,f=eq.fBox,q0=versBox(eq,m.x,m.z,eq.q)[1];
+    const plafond=q0>2.95?f.y+f.pente*eq.q[0]+3.25:Infinity,sx=f.tz*eq.cote,sz=-f.tx*eq.cote;   // vers l'avant du box
+    // pas de boules (David, 28/11 : « ces ronds de fumées c'est nase ça fait vieille 3D ») : huit voiles qui se
+    // chevauchent, hauts et minces en montant, une colonne ; aplatis et élargis sous le toit, une nappe
+    for(let j=0;j<FUMEES_CORPS;j++){
+      const o=b.fumees[j],u=t/2.6+j/FUMEES_CORPS+m.i*.17,q=u-Math.floor(u),tour=Math.floor(u);
+      let y=base[1]+.3+2.9*q,x=base[0]+.3*Math.sin(j*1.9+tour*2.3)*q,z=base[2]+.3*Math.cos(j*2.7+tour*1.3)*q;
+      let l=.22+1.1*q,h=l*(2.3-1.3*q);
+      if(y>plafond){const reste=Math.min(y-plafond,q0-2.6);x+=sx*reste;z+=sz*reste;y=plafond+(y-plafond-reste)*.4;l*=1.4;h=l*.35;}
+      xyz(o.p,x,y,z);xyz(o.r,0,j*.7+tour*1.3,0);
+      o.s[0]=o.s[2]=l;o.s[1]=h;
+      o.alpha=.55*dens*Math.min(1,q*4)*(1-q);
+      melanger(o.color,fumeeGrise,fumeeNoire,noir);
+      // éteint à la poudre : le nuage blanc retombe pendant deux secondes et demie avant la fumée grise
+      if(b.tPoudre<Infinity&&b.F<=.005&&apres<2.5)melanger(o.color,o.color,poudreJet,1-apres/2.5);
+      emettre(out,o);
+    }
+  }
+  // Outils lâchés là où le feu l'a pris : bouteille et lance du pompier, pistolet ; la buse du ravitailleur reste
+  // verrouillée dans la voiture tant que dure le plein, puis pend sous la flèche.
+  function outilsLaches(eq,m,st,u,t,detail,out) {
+    const b=m.brule,pt=eq.points,a=pt[4],c=pt[5],e=pt[6],dx=Math.cos(b.lacheCap),dz=Math.sin(b.lacheCap),y=b.lacheY;
+    if(m.role==='extincteur'){
+      xyz(m.bouteille.p,b.lacheX,y+.085,b.lacheZ);xyz(m.bouteille.r,PI/2,Math.atan2(dx,dz),0);emettre(out,m.bouteille);
+      if(detail){xyz(m.tete.p,b.lacheX+dx*.29,y+.085,b.lacheZ+dz*.29);copie(m.tete.r,m.bouteille.r);emettre(out,m.tete);}
+      xyz(a,b.lacheX-dz*.17,y+.03,b.lacheZ+dx*.17);xyz(c,a[0]+dx*.42,y+.03,a[2]+dz*.42);segment(m.lance,a,c);emettre(out,m.lance);
+    }else if(m.role==='pistolet'){
+      xyz(m.pistolet.p,b.lacheX,y+.06,b.lacheZ);xyz(m.pistolet.r,PI/2,-b.lacheCap,0);emettre(out,m.pistolet);
+    }else if(m.role==='essence'){
+      const src=eq.arrivee,haut=src.y+3.89;
+      const debut=B.course?.STANDS?.branchement??.27,fin=B.course?.STANDS?.debranchement??.72;
+      const verrou=st?.phase==='service'&&u>=debut&&u<fin;
+      if(verrou){surCar(a,eq.car,-.63,.66,.54);surCar(c,eq.car,-.63,.66,.81);}
+      else{xyz(a,src.x+.05*Math.sin(t*1.3),haut-2.45,src.z+.05*Math.cos(t*1.1));xyz(c,a[0],a[1]+.27,a[2]);}
+      segment(m.buse,a,c);emettre(out,m.buse);
+      copie(m.collier.p,c);copie(m.collier.r,m.buse.r);emettre(out,m.collier);
+      xyz(a,src.x,haut,src.z);
+      for(let j=0;j<4;j++){
+        const k=(j+1)/4;
+        xyz(e,lerp(src.x,c[0],k),lerp(haut,c[1],k)-(verrou?Math.sin(k*PI)*.57:0),lerp(src.z,c[2],k));
+        segment(m.tuyau[j],a,e);copie(a,e);emettre(out,m.tuyau[j]);
+      }
+    }
+  }
+  function dessinerBrule(eq,m,st,u,t,detail,out) {
+    poseBrule(eq,m,t);
+    // angles des pièces posées par leur seul cap : la bascule de l'image précédente ne doit pas rester
+    for(let i=0;i<m.nCorps;i++){const r=m.pieces[i].r;r[0]=0;r[2]=0;}
+    mecanicien(eq,m,t,0,detail,null);
+    if(m.brule.theta>0)basculer(m,m.brule.theta);
+    noircir(m,t);
+    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];if(detail||!o.detailStand)emettre(out,o);}
+    outilsLaches(eq,m,st,u,t,detail,out);
+    flammesCorps(m,t,out);
+    fumeeCorps(eq,m,t,out);
+  }
+  // Un pompier encore debout, la voiture éteinte, court vers le camarade en feu le plus proche que personne n'arrose.
+  function victimeLibre(eq,m,t) {
+    let meilleur=null,d2=Infinity;
+    for(const v of eq.mecs){
+      const b=v.brule;
+      if(!b?.actif||b.secouru||!(t<b.finFlammes)||t-b.t0<INCENDIE.reaction)continue;
+      const d=(v.x-m.x)**2+(v.z-m.z)**2;
+      if(d<d2){d2=d;meilleur=v;}
+    }
+    return meilleur;
+  }
+  function chercherVictime(eq,m,t,st) {
+    if(st?.phase==='service'&&st.poudre>0)return;
+    const v=victimeLibre(eq,m,t);
+    if(v)partirSecours(eq,m,v,t);
+  }
+  // Trajet du pompier, repère du box : du côté de la voie, il contourne la voiture par l'arrière ; il s'arrête à 1,5 m
+  // du corps au sol (bout du chemin de fuite, glissade comprise, 85 cm devant les pieds).
+  function partirSecours(eq,m,v,t) {
+    const sec=m.secours,b=v.brule,q=eq.q,P=sec.P;
+    b.secouru=m;sec.victime=v;sec.t0=t;sec.d0=m.distance||0;
+    surChemin(b,b.longueur,q);
+    const ex=q[0]+b.chuteX*1.4,ew=q[1]+b.chuteW*1.4;
+    versBox(eq,m.x,m.z,q);
+    let n=1;P[0]=q[0];P[1]=q[1];
+    if(q[1]<.6){
+      const cx=versBox(eq,eq.car.x,eq.car.z,q)[0]-3.3;
+      P[2]=cx;P[3]=P[1];P[4]=cx;P[5]=1.9;n=3;
+    }
+    const lx=P[2*n-2],lw=P[2*n-1],ux=lx-ex,uw=lw-ew,l=Math.hypot(ux,uw)||1;
+    P[2*n]=ex+ux/l*1.5;P[2*n+1]=ew+uw/l*1.5;n++;
+    sec.n=n;sec.L[0]=0;
+    for(let i=1;i<n;i++)sec.L[i]=sec.L[i-1]+Math.hypot(P[2*i]-P[2*i-2],P[2*i+1]-P[2*i-1]);
+    sec.longueur=sec.L[n-1];
+  }
+  // Pose du pompier qui secourt, après celle de son parcours d'arrêt : course vers le corps, poudre tant qu'il brûle
+  // une fois à terre (on ne rattrape pas un homme qui court en feu : il l'attend, lance pointée), veille, retour au pas
+  // à son poste d'attente, où il reste jusqu'à la fin de l'arrêt. Rend son pli.
+  function poseSecours(eq,m,t,pli) {
+    const sec=m.secours,v=sec.victime,b=v.brule,I=INCENDIE,P=sec.P,q=eq.q,auRepos=m.veille>.999;
+    m.cibleJet=null;
+    const s=(t-sec.t0)*I.secours;
+    if(s<sec.longueur){
+      let i=1;while(i<sec.n-1&&sec.L[i]<s)i++;
+      const l=sec.L[i]-sec.L[i-1]||1e-6,k=(s-sec.L[i-1])/l;
+      placerBox(eq,m,lerp(P[2*i-2],P[2*i],k),lerp(P[2*i-1],P[2*i+1],k));
+      orienterBox(eq,m,P[2*i]-P[2*i-2],P[2*i+1]-P[2*i-1]);
+      m.marche=Math.min(1,(t-sec.t0)/.2);m.distance=sec.d0+s;m.veille=0;
+      return .1;
+    }
+    const n=sec.n,bx=P[2*n-2],bw=P[2*n-1],tVeille=b.finFlammes+I.veille;
+    if(t<tVeille){
+      placerBox(eq,m,bx,bw);
+      const dx=v.torse.p[0]-m.x,dz=v.torse.p[2]-m.z,l=Math.hypot(dx,dz);
+      if(l>1e-6){m.fx=dx/l;m.fz=dz/l;}
+      m.marche=0;m.veille=0;m.distance=sec.d0+sec.longueur;
+      if(t<b.finFlammes){
+        if(t<b.t0+I.recul+b.duree+I.chute-.15)return .2;
+        if(!(b.tPoudre<Infinity))b.tPoudre=t;
+        copie(m.vise,v.torse.p);m.cibleJet=m.vise;
+        return .28;
+      }
+      // éteint : un autre camarade brûle encore, il y court sans attendre
+      const autre=victimeLibre(eq,m,t);
+      if(autre){partirSecours(eq,m,autre,t);return .1;}
+      return .12;
+    }
+    versBox(eq,m.parc.x,m.parc.z,q);
+    const px=q[0],pw=q[1],dRet=Math.hypot(px-bx,pw-bw),sr=(t-tVeille)*I.retour;
+    if(sr<dRet){
+      const k=sr/dRet;
+      placerBox(eq,m,lerp(bx,px,k),lerp(bw,pw,k));m.y=lerp(m.y,m.parc.y,k);
+      orienterBox(eq,m,px-bx,pw-bw);
+      m.marche=Math.min(1,(t-tVeille)/.3);m.distance=sec.d0+sec.longueur+sr;
+      return 0;
+    }
+    // à son poste : la fin de l'arrêt rend la main au parcours (même position, au repos)
+    if(auRepos){sec.victime=null;return pli;}
+    m.x=m.parc.x;m.y=m.parc.y;m.z=m.parc.z;m.marche=0;
+    return 0;
+  }
+  // Les voisins reculent quand un camarade s'embrase près d'eux (2,6 m) : jusqu'à 60 cm, une seconde et demie.
+  function reculer(eq,m,t) {
+    for(const v of eq.mecs){
+      const b=v.brule;
+      if(v===m||!b?.actif)continue;
+      const tau=t-b.t0;
+      if(tau<0||tau>1.6)continue;
+      const dx=m.x-b.departX,dz=m.z-b.departZ,d=Math.hypot(dx,dz);
+      if(d>2.6||d<.05)continue;
+      const e=.6*(1-d/2.6)*lisse(0,.25,tau)*(1-lisse(.7,1.6,tau));
+      m.x+=dx/d*e;m.z+=dz/d*e;
+    }
+  }
+  function incendieFini(eq,t) {
+    for(const m of eq.mecs)if(m.brule?.actif&&!(t>m.brule.finFlammes+3))return false;
+    return true;
+  }
+  // Corps évacués, équipe complète : couleurs et pièces rendues, secours terminés.
+  function evacuer(eq) {
+    for(const m of eq.mecs){
+      const b=m.brule;
+      if(b?.actif){
+        b.actif=false;b.F=0;
+        for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];o.color=o.couleur0;o.r[0]=0;o.r[2]=0;}
+      }
+      if(m.secours)m.secours.victime=null;
+      m.mainsHaut=null;m.ampli=0;m.foulee=0;m.penche=0;m.cibleJet=null;
+    }
+    eq.incendie=false;eq.nAllumages=0;
+  }
+  // Lampes des mécaniciens en feu (format des lumières de FERRO), au-dessus du torse ; rend le nombre poussé.
+  function lumieres(eq,t,sortie) {
+    if(!eq?.actif||!eq.incendie||!eq.visible||!sortie)return 0;
+    let n=0;
+    for(const m of eq.mecs){
+      const b=m.brule;
+      if(!b?.actif||!(b.F>.01))continue;
+      const l=b.lampe;copie(l.p,m.torse.p);l.p[1]+=.5;
+      l.power=11*b.F*(.85+.15*Math.sin(t*17+m.i)*Math.sin(t*7.3+2*m.i));
+      sortie.push(l);n++;
+    }
+    return n;
+  }
   function cibleService(course) {
     let v=null,meilleur=0;
     if(!course?.voitures)return null;
@@ -584,11 +1096,16 @@
     if(!eq?.actif)return;
     const f=eq.fBox,oeil=ctx?.cameraPos,out=eq.objets;
     const d2=oeil?(oeil[0]-f.x)**2+(oeil[1]-f.y)**2+(oeil[2]-f.z)**2:0;
-    if(d2>190*190||ctx?.visible&&!ctx.visible(f.x,f.y+1.6,f.z,14)){out.length=0;eq.imageLointaine=null;return;}
+    if(d2>190*190||ctx?.visible&&!ctx.visible(f.x,f.y+1.6,f.z,14)){
+      // caméra loin du box : les corps des mécaniciens en feu sont évacués, l'équipe est de nouveau complète
+      if(eq.incendie&&d2>INCENDIE.loin*INCENDIE.loin&&incendieFini(eq,t))evacuer(eq);
+      out.length=0;eq.imageLointaine=null;eq.visible=false;return;
+    }
+    eq.visible=true;
     const v=cibleService(ctx?.course),st=v?.etat.stands,u=progression(st),roues=B.pneus?.ROUES||rouesDefaut;
     const detail=d2<62*62||(st?.phase==='service'&&d2<98*98);
     const ancien=st?.pneusAvant||v?.etat.pneus||'slicks',nouveau=st?.pneus||v?.etat.pneusProchainArret||ancien;
-    const reposLointain=d2>98*98&&(!st||st.phase==='voie'),imageLointaine=reposLointain?Math.floor(t*8):null;
+    const reposLointain=d2>98*98&&(!st||st.phase==='voie')&&!eq.incendie,imageLointaine=reposLointain?Math.floor(t*8):null;
     const entree=st?.phase==='voie';
     if(reposLointain&&eq.imageLointaine===imageLointaine&&eq.entree===entree&&eq.monteAttente===nouveau){
       if(sortie)for(const o of out)sortie.push(o);
@@ -599,12 +1116,27 @@
     for(let i=0;i<4;i++){const w=roues[i];surCar(eq.moyeux[i],eq.car,w.x,w.r+(eq.car.rebond?.[i]||0),w.z);}
     out.compte=0;
     const ravitaille=Number.isFinite(st?.carburantAvant)&&st.carburantAvant<(B.course?.STANDS?.reservoir??72)-.001;
-    eq.feu=st?.feuAvant>0; eq.duree=st?.duree||10;
+    eq.feu=st?.feuAvant>0; eq.duree=st?.duree||10; eq.ravitaille=ravitaille;
+    for(const m of eq.mecs)if(!m.pieces)habiller(m,roues[m.coin]);
+    // incendie au box : décidé une fois par arrêt d'une voiture en feu ; chaque allumage à son heure (st.t)
+    if(st?.phase==='service'){
+      if(eq.arretFeu!==st){eq.arretFeu=st;prevoirIncendie(eq,v,st);}
+      for(let i=0;i<eq.nAllumages;i++){
+        const a=eq.allumages[i];
+        if(a.fait||st.t<a.t)continue;
+        a.fait=true;
+        if(!Number.isFinite(a.m.x))parcours(a.m,eq,u);
+        allumer(eq,a.m,t-(st.t-a.t),a.g);
+      }
+    }
     for(const m of eq.mecs){
-      if(!m.pieces)habiller(m,roues[m.coin]);
       m.ravitaille=ravitaille;
       m.perdue=!!v?.degats?.roues?.[m.coin];
-      const pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille||m.role==='extincteur'&&!eq.feu?-1:u);
+      if(m.brule?.actif){dessinerBrule(eq,m,st,u,t,detail,out);continue;}
+      if(m.secours&&!m.secours.victime&&eq.incendie)chercherVictime(eq,m,t,st);
+      let pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille||m.role==='extincteur'&&!eq.feu?-1:u);
+      if(m.secours?.victime)pli=poseSecours(eq,m,t,pli);
+      else{m.cibleJet=null;if(eq.incendie)reculer(eq,m,t);}
       const main=outils(eq,m,st,u,t,pli,detail,out,ancien,nouveau);
       mecanicien(eq,m,t,pli,detail,main);
       for(const o of m.pieces)if((detail||!o.detailStand)&&(!o.ravitaillement||m.ravitaille))emettre(out,o);
@@ -625,6 +1157,6 @@
     out.length=out.compte;
     if(sortie)for(const o of out)sortie.push(o);
   }
-  B.equipeStands={construireDecors,creer,animer,rouesDeposees,hauteurCric};
+  B.equipeStands={construireDecors,creer,animer,rouesDeposees,hauteurCric,lumieres,allumer,prevoirIncendie,INCENDIE};
 })(globalThis.BITUME=globalThis.BITUME||{});
 if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.BITUME.equipeStands;

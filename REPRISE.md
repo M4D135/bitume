@@ -6,6 +6,39 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre — mécaniciens en feu au box (lot X2) : 0.2.366, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 29/11 : « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs lui
+  ou et d'autres membre de la team » ; « vraie scene de panique et realisme ».
+- **Fait** (`src/equipe-stands.js`, bloc « mécaniciens en feu » ; `src/jeu.js`) :
+  - deux pompiers à tous les box, plus seulement sur la Route sans fin : les gros chocs mettent le feu depuis 0.2.364 ;
+  - une voiture qui arrive en feu au box (feu de 0,15 au moins) peut enflammer un mécanicien du côté du garage pendant
+    que la poudre l'étouffe : chance 0,3 + 0,5 × feu, seconde victime 0,45 × feu, de 0,45 à 1,05 s plus tard. Pompier
+    trois fois plus exposé, ravitailleur deux fois s'il ravitaille, serveur d'un pistolet arrière une fois. Le tirage
+    dépend de l'arrêt (même arrêt, même scène) ;
+  - la victime recule d'un pas, les mains au visage, puis fuit en panique vers le fond du garage (3,6 m/s en moyenne,
+    bras qui battent au-dessus de la tête, grande foulée, crochet), contourne la colonne du flexible et le mât des
+    feux, tombe face au sol en glissant, se tord 1,8 s, puis ne bouge plus. La seconde fuit de l'autre côté. En
+    tombant, elle se tourne pour que le corps couché reste dans l'atelier, devant les servantes, loin des obstacles ;
+  - seize langues de feu sur le corps, des braises, une lampe orangée qui éclaire le box (`lumieres`, appelée par
+    `lampesFeu` de `src/jeu.js`) ; la combinaison noircit ; fumée noire puis grise, en colonne de voiles qui se
+    chevauchent et en nappe sous le toit, sans boules ; l'outil tombe sur place (extincteur, pistolet, lance
+    d'essence) ; les voisins reculent ;
+  - le pompier libre lâche tout au bout de 0,6 s, court là où l'homme va tomber, l'attend la lance pointée (on ne
+    rattrape pas un homme qui court en feu), l'arrose une fois à terre (1,4 s de poudre, puis un nuage blanc qui
+    retombe), veille 4 s et rentre au pas ; si un second brûle encore, il y court. Sans pompier libre, le feu du
+    corps baisse seul après la chute ;
+  - pose fonction du seul temps ; caméra à plus de 150 m et feu fini : corps évacués, couleurs rendues, équipe
+    complète.
+- **Relecture des images** : trois défauts vus et corrigés avant livraison : le pompier éteignait l'homme en pleine
+  course, avant la chute ; un corps traversait une servante ; la fumée faisait des boules.
+- **Mesure** : de 310 à 390 objets au box pendant un arrêt avec deux corps en feu (simulation d'un arrêt complet), une
+  lampe par corps en feu.
+- **Contrôle** : nouveau `mecaniciens-en-feu` (8 contrôles : tirage, 30 arrêts rejoués, chemin de fuite, corps
+  couché dans l'atelier, pompier et poudre, même pose à 30 et à 120 images/s, évacuation, branchement) ; il attrape
+  les deux premiers défauts quand on les réintroduit. Captures : la course en feu, la chute, la poudre sur le corps,
+  la fumée.
+- **Suite complète** : 267 fichiers, les mêmes 47 échecs connus qu'en 0.2.365 ; `mecaniciens-en-feu` passe.
+
 **29 novembre (nuit) — image embarquée d'un rival sous la tour (lot TV2b) : 0.2.365, non déployée. En ligne : toujours
 0.2.353.**
 - **Demande** : David, 29/11, photos d'une séance qualificative télévisée : sous la tour de classement, l'image

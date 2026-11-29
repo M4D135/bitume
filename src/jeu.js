@@ -270,11 +270,13 @@
   // piste (« course:sec ») ; lente : une image de régime y dépasse 50 ms (chauffe resserrée).
   const prepa = { enCours: false, voile: false, attente: false, interne: false, precharge: false, jeton: 0, type: null, i: -1, saison: null,
     conditions: null, etape: null, rapport: null, dernier: null, focus: null, chaud: new Set(), periode: 1000 / 60, lente: false };
+  // Deux pompiers attendent au box avec leurs extincteurs (src/equipe-stands.js, src/feu-moteur.js) : sur la Route sans
+  // fin depuis 0.2.355, partout depuis que les gros chocs mettent le feu (0.2.364) et que des mécaniciens peuvent
+  // prendre feu au box (0.2.366)
+  const OPTIONS_POMPIERS = Object.freeze({ extincteurs: true });
+  const optionsEquipe = () => OPTIONS_POMPIERS;
   // Création tardive : un objet né dans le chemin d'une image au lieu de la préparation. Sous le voile (ou pendant
   // prechargerSeance) elle est permise et comptée à part ; une fois la séance montrée, elle doit rester à zéro.
-  // Route sans fin : deux pompiers attendent au box avec leurs extincteurs (src/equipe-stands.js, src/feu-moteur.js)
-  const OPTIONS_POMPIERS = Object.freeze({ extincteurs: true });
-  const optionsEquipe = co => co && co.sansFin ? OPTIONS_POMPIERS : undefined;
   function creationTardive(nom, valeur) {
     const T = session && session.tardives;
     if (T) {
@@ -3473,15 +3475,16 @@
   }
   // porteur/clé isolent l'état temporel de chaque caméra : la vue de J1, celle de J2 et chaque glace ont leur propre
   // lissage. Le tableau rendu est celui de l'état : le moteur le lit pendant le draw, rien n'est alloué par image.
-  // Lampes des voitures en feu et des explosions (src/feu-moteur.js), devant celles du tunnel : le moteur ne lit que
-  // les seize premières. Sans feu, la liste du tunnel passe telle quelle ; sinon une seule liste par séance, remplie à
-  // chaque image.
+  // Lampes des voitures en feu, des explosions (src/feu-moteur.js) et des mécaniciens en feu (src/equipe-stands.js),
+  // devant celles du tunnel : le moteur ne lit que les seize premières. Sans feu, la liste du tunnel passe telle
+  // quelle ; sinon une seule liste par séance, remplie à chaque image.
   function lampesFeu(S, co, poses, oeil, tunnel) {
     if (!S.feu) return tunnel;
     const L = S.lampesFeu || (S.lampesFeu = []);
     L.length = 0;
     B.feuMoteur.lumieres(S.feu, co.voitures, poses, S.tRendu, L);
     B.feuMoteur.lumieresExplosions(S.feu, S.tRendu, oeil, L);
+    if (S.equipeStands && B.equipeStands) B.equipeStands.lumieres(S.equipeStands, S.tRendu, L);
     if (!L.length) return tunnel;
     if (tunnel) for (let i = 0; i < tunnel.length; i++) L.push(tunnel[i]);
     return L;

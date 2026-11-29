@@ -8,8 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026, 3 h 15
 
-- Dernière version construite : 0.2.365 (image embarquée d'un rival sous la tour) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`) ; 0.2.361 = 205 GTI dans le jeu (`4c51caf`).
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.365 attendent un GO de David (`./deposer.sh`).
+- Dernière version construite : 0.2.366 (mécaniciens en feu au box) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.366 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -29,7 +29,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 1 | B1 | Santé juste quand la voiture brûle | Fait 0.2.362 |
 | 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; voitures au stand marquées | Fait 0.2.365 (0.2.363 pour le reste) |
 | 3 | X1 | Gros chocs : explosion, incendie, débris | Fait 0.2.364 |
-| 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | À faire |
+| 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | Fait 0.2.366 |
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | À faire |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | À faire |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | À faire |
@@ -51,7 +51,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | Fait : 0.2.363 pour les cartouches des voisins, la référence et son détenteur, le nom sur la vitesse, le badge « Stand » (« P » désigne déjà les pneus pluie) ; 0.2.365 pour l'image embarquée du rival sous la tour | — |
 | « surtout pour la carte du circuit », avec la vidéo de la carte télé (`20261128_181022.mov`) | Fait 0.2.359, revue contre la vidéo le 29/11 : tube blanc, pastilles ; les codes des voisins sur la carte restent écartés (« pas les noms ») | — |
 | « lors de gros crash aussi ça doit péter bruler etc » | Fait 0.2.364 : toute casse franche (30 m/s) met le feu, de toute voiture et dans tous les modes ; à 36 m/s la voiture saute (boule de feu, débris, bruit). Le feu d'un choc coûte de la puissance et baisse seul en 30 s au plus ; au stand, les extincteurs l'éteignent | X1 |
-| « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | À faire. Existe : pompiers au box (0.2.355) | X2 |
+| « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | Fait 0.2.366 : une voiture qui arrive en feu au box peut enflammer un ou deux mécaniciens (pompier le plus exposé) ; fuite en panique au fond du garage, chute, corps qui ne bouge plus, combinaison noircie, fumée ; le pompier libre accourt et l'arrose une fois à terre. Pompiers à tous les box | X2 |
 | « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté'et prend feu bref vrai scene de panique et realisme » | À faire | X3 |
 | « le coté arcade du jeu avec conduite musclee et caméra arcade dynamique » | En partie : caméra de poursuite vivante en 0.2.356 (non déployée) | D1 |
 | « ensuite il faudra vraiment travailler les arbres que je veux beaucoup plus denses et massifs et detaillé comme dit plus haut » ; « prend pour les arbres les modeles unreal'gratuitsnet procedure les pour generer les meme , photo realistes et plusieurs varietés selon biome biensur et saison etc » | À faire. Étude : `ARBRES-2026-11-28.md` | T1 à T4 |
@@ -118,6 +118,7 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | La 205 roule avec la physique de la monoplace ; le compte-tours est ramené à sa plage (900 à 6 200 tr/min) | `src/voiture-205.js` | G4 |
 | Le feu (moteur ou choc) n'est pas transmis en ligne : les autres machines ne voient pas une voiture distante brûler | `src/reseau.js`, paquets d'état | Avec le réseau |
 | Entre IA, aucun gros choc en six minutes de course (rien au-delà de 2 m/s) : explosions et feux de choc viennent surtout du joueur | `src/course.js` (IA) | À revoir avec D1 (conduite arcade) si David veut voir les IA se crasher |
+| Les vues embarquées « arceau », « nez » et « aileron-avant » du 205 reprennent les supports de la monoplace : la caméra « arceau » est à 1,18 m, sous le pavillon du 205 | `src/jeu.js` (`ANCRAGES_CAMERAS`, `cameraEmbarquee`) | Petit lot : supports propres au 205, comme `ANCRAGES_EMBARQUEE` |
 
 ## 5. Règles pour ces lots
 
