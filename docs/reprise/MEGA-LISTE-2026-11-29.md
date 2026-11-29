@@ -8,21 +8,20 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026 — reprise C1
 
-- Candidate **0.2.370 (C1)** poussée sur `candidat-c1-0.2.370` : code, HTML, outils et preuves.
+- **C1, 0.2.371.** Le filtre de FERRO 0.3.41 corrige le bord en marches sous la rivale de l’Ovale. Les témoins du ciel et les deux scènes filmées sont reçus sur le M5. Le p95 dépasse le seuil de 16,7 ms sur les neuf circuits. [Réception de la candidate](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md).
+- Réception antérieure de la **0.2.370 (C1)** poussée sur `candidat-c1-0.2.370` : code, HTML, outils et preuves.
   **36 nouvelles paires strictes reçues** : profils complets égaux, 72 pages lues, 18 soleils et 18 lunes
   entiers après dans les deux vues des neuf circuits. Nouveau témoin Cimes dégagé à 2 930 m.
   Re-réception des mêmes PNG `040d16d` / run 46268363518 réussie ; dix tests verts. La tolérance
   demande→pose est corrigée à 1 mm pour la reprojection float32, sans modifier l’égalité avant/après.
-  **Réserves** : marches des ombres Ovale plus visibles ; paire vidéo rejetée pour un trou avant de 1 547 ms,
-  coucher sauté ; stabilité temporelle non qualifiée. Le dernier banc reste à 0/9 circuits aux seuils
-  avant/après ; Mac de David toujours à qualifier. Les 237 paires historiques, pilote et 205 sont conservés.
+  Sur le Mac M5, les neuf circuits rendent 60 images/s dans les deux versions. Le p95 dépasse les 16,7 ms de la recette, y compris sur une page Chrome vide. Les paires vidéo de l’Ovale sont reçues de jour et au coucher. Le diagnostic relie le bord en marches au filtrage périphérique des ombres. [Réception locale sur M5](rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md).
   Le runtime de `main` reste en **0.2.369** ; **C1 ouvert, N1 non commencé, aucun déploiement**.
   [Réception finale de la reprise](rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md).
 
 - Version précédente : 0.2.369 (conduite de la 205 GTI) ; 0.2.368 = course musclée (`7078f78`) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
 - 10 h 45 : la session Claude s'est arrêtée à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), pendant la mesure du lot C1. Aucun code C1 écrit ; les mesures, les captures et le prompt de reprise pour ChatGPT sont poussés (`CIEL-C1-2026-11-29.md`, `PROMPT-CHATGPT-2026-11-29.md`).
 - Reprise « Continuer la 205 GTI » : livraison autonome r6 revérifiée, captures récupérées et suivi documentaire actualisé ; [reçu des empreintes](rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json). Modèle déjà intégré depuis 0.2.361, conduite depuis 0.2.369, feu moteur avant depuis 0.2.364 ; conducteur, rétroviseur intérieur, vernis et échappements restent dans les lots G5 à G7. Aucun changement du jeu dans cette reprise, C1 reste actif.
-- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.370 attendent un GO de David (`./deposer.sh`).
+- En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.371 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
 
@@ -46,7 +45,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
-| 8 | C1 | Soleil, lune et nuages visibles | En partie — candidate 0.2.370 poussée ; 8 contrôles géométriques, 36 nouvelles paires à profils complets égaux, 72 pages lues, 18 soleils/18 lunes entiers après. Cimes reçu à 2930 m ; ombres Ovale crénelées. Vidéo après recevable, paire rejetée pour trou avant de 1547 ms, coucher sauté. Cadence distante : 0/9 aux seuils avant/après ; Mac de David et stabilité temporelle à qualifier. Runtime main 0.2.369, aucun déploiement. `CIEL-C1-2026-11-29.md` |
+| 8 | C1 | Soleil, lune et nuages visibles | Candidate 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
@@ -73,7 +72,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |
 | « pareil pour larche viandio » ; « surtout arrivé vinadio, il fait arriver sur la place du village , station parking bar hotels etc, les vrais go streetview » | À faire | V2 |
 | « santé neuve alors que la voiture est en feu ??? » | Fait 0.2.362 : « En feu · NN % », la santé suit la puissance perdue puis le brasier | B1 |
-| « on doit voir lune et soleil et nuages etc » | En partie, candidate 0.2.370 poussée : midi 18–20°, Larche distinct des Cimes, ombres basses. 36 nouvelles paires strictes reçues, soleil/lune entiers dans les deux vues aux neuf témoins ; Cimes 2930 m dégagé. Crénelage Ovale confirmé, paire vidéo rejetée, stabilité temporelle et Mac de David non qualifiés. Archives antérieures conservées ; aucune cadence déduite des fixes. `CIEL-C1-2026-11-29.md` | C1 — qualification ouverte |
+| « on doit voir lune et soleil et nuages etc » | 36 paires sur les neuf circuits et deux scènes filmées, jour et coucher, en 0.2.371. Le contour corrigé est visible sur l’Ovale. Qualification de cadence ouverte. | C1 — [réception Mac M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md) |
 | « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
 | « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
 | « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |
