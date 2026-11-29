@@ -1,0 +1,131 @@
+name: Qualification C1 — banc Mac avec pilote préalable
+'on':
+  push:
+    branches:
+    - qualification-c1-banc-20261129
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: qualification-ciel-banc-macos-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+jobs:
+  banc:
+    name: Mac · pilote candidat puis dix-huit mesures réelles
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        fetch-depth: 2
+        sparse-checkout: |
+          src
+          tools
+          dist
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - name: Identifier le Mac du banc et contrôler la présentation
+      shell: bash
+      timeout-minutes: 2
+      run: |
+        mkdir -p qualification-ciel-banc/mesures
+        test -x "$CHROME"
+        "$CHROME" --version > qualification-ciel-banc/ENVIRONNEMENT.txt
+        node --version >> qualification-ciel-banc/ENVIRONNEMENT.txt
+        sw_vers >> qualification-ciel-banc/ENVIRONNEMENT.txt
+        uname -m >> qualification-ciel-banc/ENVIRONNEMENT.txt
+        node tools/qualification/webgpu-presentation.mjs \
+          --chrome "$CHROME" --configuration native \
+          --sortie qualification-ciel-banc/mire-native
+    - name: Construire les deux HTML sans modifier leur version
+      shell: bash
+      run: |
+        git fetch --no-tags --depth=1 origin "$BASE_C1"
+        git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+        python3 construire.py
+        git diff --exit-code -- VERSION.json SIZE.json
+        printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+        printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+        python3 - <<'PY'
+        import json, os, pathlib, subprocess
+        git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+        contexte = {
+            'run': os.environ['GITHUB_RUN_ID'],
+            'avant': {'commit': os.environ['BASE_C1'], 'arbreSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'htmlSha256': os.environ['SHA256_AVANT_C1']},
+            'apres': {'commit': os.environ['GITHUB_SHA'], 'arbreSrc': git('rev-parse', 'HEAD:src'), 'htmlSha256': os.environ['SHA256_APRES_C1']},
+            'resolutionDemandee': [1280, 720], 'vue': 'poursuite', 'qualite': 'high',
+            'graine': 31, 'dureeSecondes': 20, 'chauffeSecondes': 1,
+            'ordre': 'pilote candidat circuit 2 ; puis circuits 0 à 8, avant puis après pour chaque circuit ; même VM, séquentiel',
+            'horloge': 'rAF natif et horloge réelle ; aucune injection de capture',
+            'machine': 'Mac distant GitHub Actions macos-15 standard ; différent du Mac de David',
+            'limite': 'Ces mesures caractérisent cette VM distante, pas les 60 images/s du Mac de David.'}
+        pathlib.Path('qualification-ciel-banc/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+        PY
+    - name: Exiger un pilote candidat réussi avant les dix-huit mesures
+      id: pilote
+      shell: bash
+      timeout-minutes: 5
+      run: |
+        node tools/banc-navigateur.mjs \
+          --url "file://$GITHUB_WORKSPACE/dist/bitume.html" --mode banc --fenetre oui --angle native --chrome "$CHROME" \
+          --duree 20 --chauffe 1 --qualite high --vue poursuite --circuit 2 --graine 31 \
+          --taille 1280,720 --attendre 180000 --sortie qualification-ciel-banc/pilote-candidat-circuit-2.json \
+          --capture qualification-ciel-banc/pilote-candidat-circuit-2.png \
+          > qualification-ciel-banc/pilote-candidat-circuit-2.stdout.txt 2>&1
+        python3 - <<'PYGATE'
+        import json,math,os,pathlib
+        r=json.loads(pathlib.Path('qualification-ciel-banc/pilote-candidat-circuit-2.json').read_text())
+        assert not r.get('fatal') and not r.get('erreurs'), 'Le pilote contient une erreur'
+        assert r.get('banc') and not r['banc'].get('interrompu'), 'Le pilote est absent ou interrompu'
+        assert all(isinstance(r['banc'].get(k),(int,float)) and math.isfinite(r['banc'][k]) and r['banc'][k]>0 for k in ('p50','p95','pire')), 'Les temps réels du pilote sont absents'
+        assert isinstance(r['banc'].get('duree'),(int,float)) and math.isfinite(r['banc']['duree']) and r['banc']['duree']>=20, 'Le pilote a duré moins de vingt secondes'
+        assert isinstance(r['banc'].get('images'),(int,float)) and r['banc']['images']>0, 'Le pilote ne contient aucune image mesurée'
+        principal=r['banc'].get('renduPrincipal',{})
+        assert all(isinstance(principal.get(k),(int,float)) and math.isfinite(principal[k]) and principal[k]>0 for k in ('images','ips','p95','pire')), 'Les rendus principaux du pilote ne sont pas mesurés'
+        assert r.get('build',{}).get('sha256')==os.environ['SHA256_APRES_C1'], 'HTML du pilote inattendu'
+        v=r.get('visibilite',{})
+        assert v.get('debut')=='visible' and v.get('fin')=='visible' and v.get('masquages')==0, 'Fenêtre du pilote masquée'
+        assert r.get('environnement',{}).get('webgpu') and not r['environnement'].get('logiciel'), 'Adaptateur du pilote non natif'
+        print('Pilote en fenêtre reçu ; démarrage des dix-huit mesures, sans présumer de leur cadence')
+        PYGATE
+    - name: Mesurer vingt secondes réelles en fenêtre visible sur chaque circuit
+      shell: bash
+      timeout-minutes: 18
+      run: |
+        statut_banc_c1=0
+        for circuit_c1 in 0 1 2 3 4 5 6 7 8; do
+          for variante_c1 in avant apres; do
+            if [ "$variante_c1" = avant ]; then
+              page_c1="$RUNNER_TEMP/bitume-avant.html"
+            else
+              page_c1="$GITHUB_WORKSPACE/dist/bitume.html"
+            fi
+            sortie_c1="qualification-ciel-banc/mesures/${variante_c1}-circuit-${circuit_c1}"
+            if node tools/banc-navigateur.mjs \
+                --url "file://$page_c1" --mode banc --fenetre oui --angle native --chrome "$CHROME" \
+                --duree 20 --chauffe 1 --qualite high --vue poursuite --circuit "$circuit_c1" --graine 31 \
+                --taille 1280,720 --attendre 180000 --sortie "${sortie_c1}.json" \
+                > "${sortie_c1}.stdout.txt" 2>&1; then
+              printf 'Banc %s circuit %s terminé\n' "$variante_c1" "$circuit_c1"
+            else
+              printf 'Banc %s circuit %s en échec ; rapport conservé\n' "$variante_c1" "$circuit_c1"
+              statut_banc_c1=1
+            fi
+          done
+        done
+        exit "$statut_banc_c1"
+    - name: Conserver le banc réel séparément des captures commandées
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ciel-c1-banc-macos-${{ github.sha }}
+        path: qualification-ciel-banc/
+        if-no-files-found: error
+        retention-days: 14

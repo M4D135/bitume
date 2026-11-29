@@ -67,9 +67,15 @@ async function evaluer(expression) {
   if (r.exceptionDetails) throw new Error('page : ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
   return r.result?.value;
 }
+function diagnosticPublic(texte) {
+  return String(texte).replace(/(?:wss?|file):\/\/[^\s]+/g, '[adresse locale omise]')
+    .replace(/\/(?:Users|home|workspace|tmp|private|var)\/[^\s]+/g, '[chemin local omis]')
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b/g, '[adresse omise]');
+}
 
 const chromeArgs = [
-  ...(!fenetre ? ['--headless=new'] : []), '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
+  ...(fenetre ? ['--no-first-run', '--no-default-browser-check'] : ['--headless=new']),
+  '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
   '--remote-debugging-port=0', '--user-data-dir=' + profil,
   '--window-size=' + taille.join(','), '--hide-scrollbars'
 ];
@@ -99,6 +105,9 @@ async function lirePort() {
 
 const rapport = { url, parametres: { mode, duree, chauffe, taille, fenetre, angle: args.angle || 'swiftshader', referenceJeu },
   environnement: {}, build: null, banc: null, mesures: null, erreurs: [], avertissements: [], limites: [] };
+if (fenetre) rapport.lancement = { programme: path.basename(chrome),
+  arguments: chromeArgs.map(a => a.startsWith('--user-data-dir=') ? '--user-data-dir=<profil temporaire>' : a),
+  tentativesCible: 0, attenteCibleMs: 0, premiereListe: null, derniereListe: null };
 let code = 0;
 try {
   if (url.startsWith('file:')) {
@@ -107,12 +116,18 @@ try {
   }
   const { port } = await lirePort();
   // En fenêtre, le port DevTools peut précéder la création du premier onglet.
-  let cible;
+  let cible; const debutAttenteCible = Date.now();
   await attendreJusqua(async () => {
     const liste = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(Math.min(attendre, 5000)) })).json();
+    if (rapport.lancement) {
+      const publique = liste.map(t => ({ type: t.type, protocole: String(t.url || '').match(/^([\w-]+):/)?.[1] || null }));
+      rapport.lancement.tentativesCible++;
+      rapport.lancement.attenteCibleMs = Date.now() - debutAttenteCible;
+      rapport.lancement.premiereListe ??= publique; rapport.lancement.derniereListe = publique;
+    }
     cible = liste.find(t => t.type === 'page');
     return !!cible;
-  }, Math.min(attendre, 10000), 'première cible de page : ' + stderr.slice(-400));
+  }, Math.min(attendre, 10000), 'première cible de page');
   ws = new WebSocket(cible.webSocketDebuggerUrl);
   await new Promise((resoudre, rejeter) => { ws.onopen = resoudre; ws.onerror = () => rejeter(new Error('connexion DevTools refusée')); });
   ws.onmessage = e => {
@@ -414,7 +429,7 @@ try {
   await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu.device.queue.onSubmittedWorkDone(); (${environnementWebGPU.toString()})(r); return true; })()`);
   if (rapport.erreurs.length) code = 1;
 } catch (e) {
-  rapport.fatal = String(e && e.message || e);
+  rapport.fatal = fenetre ? diagnosticPublic(e && e.message || e) : String(e && e.message || e);
   rapport.erreurs = evenements.console.filter(x => x.type === 'error').concat(evenements.exceptions);
   if (args.capture && ws) try {
     const s = await envoyer('Page.captureScreenshot', { format: 'png' });
@@ -424,6 +439,7 @@ try {
 } finally {
   for (const q of requetes.values()) clearTimeout(q.minuteur);
   requetes.clear();
+  if (rapport.lancement) rapport.lancement.journalChrome = diagnosticPublic(stderr.slice(-2000));
   if (args.sortie) writeFileSync(args.sortie, JSON.stringify(rapport, null, 2));
   console.log(JSON.stringify(rapport, null, 2));
   try { ws && ws.close(); } catch (e) { /* déjà fermé */ }
