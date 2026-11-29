@@ -104,7 +104,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
   // seuls changent la voiture, son moteur et ses pneus. 880 kg et le pilote, 62 % sur l'avant ; centre de gravité estimé
   // à 0,50 m (moteur transversal, caisse haute) ; Cx·S 0,615 m², plus les pertes de roulement qui montent avec la
   // vitesse ; 130 ch à 6000 tr/min, 165 Nm à 4750, coupure à 6900 ; rapports 2,923 / 1,850 / 1,360 / 1,069 / 0,865,
-  // pont 3,688, rayon sous charge 0,284 m ; disques à l'avant, tambours limités à l'arrière, sans ABS ; braquage de
+  // pont 3,688, rayon sous charge 0,284 m ; disques ventilés à l’avant et pleins à l’arrière, sans ABS ; braquage de
   // 10,3 m entre trottoirs.
   const RAPPORTS_205 = Object.freeze([2.923, 1.850, 1.360, 1.069, 0.865]), PONT_205 = 3.688, RAYON_205 = .284;
   // rendement de la transmission ; inertie des pièces tournantes (volant moteur, transmission, roues) ramenée à la masse,
@@ -135,7 +135,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     // sans ABS : pédale à fond, l'avant reste juste sous le blocage (100-0 km/h en 43 m) ; un freinage appuyé en virage
     // fait passer l'arrière (« l'arrière veut passer devant »)
     freinMax: 0.80, freinAvant: 0.80,
-    braquageMeca: 0.44,
+    braquageMeca: 0.44, braquageVolant: 3.85 * Math.PI / 22.1,
     // turbo de la dérive à la mesure de la 205
     turboAcc: Object.freeze([0, 4.5, 6.5, 8]), turboVMax: 62,
     caisseL: 3.705, caissel: 1.572,
@@ -418,7 +418,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     }
 
     function capaciteRoue(etat, roue, chaussee, facteurArriere = 1) {
-      const mu = roue.surface === 'piste' ? P.muPiste : roue.surface === 'vibreur' ? P.muVibreur : P.muHerbe;
+      const mu = roue.surface === 'terre' ? B.rallye.adherence(AVANT, chaussee) : roue.surface === 'piste' ? P.muPiste : roue.surface === 'vibreur' ? P.muVibreur : P.muHerbe;
       return adherence(mu * (etat.degats ? etat.degats.adher : 1) * facteurArriere
         * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[roue.i]?.usure), roue.load);
     }
@@ -437,12 +437,22 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         else { mu = P.muHerbe; surf = 'herbe'; }
       }
       if (ph) { surf = ph.surface; mu = surf === 'piste' ? P.muPiste : surf === 'vibreur' ? P.muVibreur : P.muHerbe; }
+      if (!ph && c.rallye && B.rallye.surTerre(c, etat.s, etat.d)) surf = 'terre';
       etat.surface = surf; etat.vibreur = surf === 'vibreur';
       // dégâts (Chantier 3) : une caisse abîmée perd de l'adhérence (jusqu'à −8 %) ; les débris et le capot
       // de côté la freinent (traînée jusqu'à +8 %, appliquée plus bas). Absents, rien ne change.
       const dg = etat.degats;
       if (dg) mu *= dg.adher;
       const chaussee = B.chaussee.lire(c, etat.s, undefined, CHAUSSEE.rouler);
+      if (surf === 'terre') {
+        mu = B.rallye.adherence(AVANT, chaussee) * (dg ? dg.adher : 1);
+        etat.solRallye = B.rallye.etatSol(chaussee);
+        etat.salissure = Math.min(1, (etat.salissure || 0) + dt * Math.min(v,28) * (etat.solRallye === 'boue' ? .008 : .002));
+        etat.depotNeige = etat.solRallye === 'neige';
+      } else if (etat.solRallye || etat.salissure) {
+        etat.solRallye = null;
+        etat.salissure = Math.max(0, etat.salissure - dt*(chaussee.eau > .3 ? .012 : .0006));
+      }
       const enPiste = voieStand || ad <= demi + P.largeurVibreur;
 
       // Dérive au bouton
@@ -474,7 +484,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       if (etat.coupure > 0) etat.coupure -= dt;
       if (etat.rupteurT > 0) etat.rupteurT -= dt;
       const VP = P.vitessePointe;
-      if (etat.coupure <= 0) {
+      if (!etat.boiteH && etat.coupure <= 0) {
         if (cmd.boite === 'manuelle') {
           if (cmd.haut && etat.rapport < NR) changer(etat, 1, ev);
           // pas de rétrogradage qui ferait dépasser le rupteur
@@ -482,18 +492,21 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         } else if (etat.rapport < NR && regimeBrut(v, VP[etat.rapport - 1]) >= P.monteeAuto) changer(etat, 1, ev);
         else if (etat.rapport > 1 && regimeBrut(v, VP[etat.rapport - 2]) < P.descenteAuto) changer(etat, -1, ev);
       }
-      const brut = regimeBrut(v, VP[etat.rapport - 1]);
+      const embrayage = etat.rapport === 0 ? 1 : borne01(+cmd.embrayage || 0);
+      const brut = etat.rapport > 0 ? regimeBrut(v, VP[etat.rapport - 1]) : P.ralenti;
       // départ : en première, l'embrayage patine et tient le moteur haut tant que les roues ne l'ont pas rattrapé
       const lance = etat.rapport === 1 ? P.ralenti + (P.rupteur - P.ralenti) * P.lancement * gaz : 0;
-      const cibleR = Math.max(brut, lance);
+      const solidaire = Math.max(brut, lance);
+      const cibleR = embrayage > 0 ? solidaire + embrayage * (P.ralenti + gaz * (P.rupteur - P.ralenti) - solidaire) : solidaire;
       etat.regime += (clamp(cibleR, P.ralenti, P.rupteur) - etat.regime) * (lance > brut ? expTauFixe(TAU.lancement, P.lancementTau, dt) : expTauFixe(TAU.regime, P.regimeTau, dt));
       // en sixième sous turbo, le moteur reste à fond au-delà de sa pointe sans couper
       const libre = aTurbo > 0 && etat.rapport === NR;
       const auRupteur = brut >= P.maxUtile && !libre;
       if (auRupteur && gaz > 0.05 && etat.rapport < NR && etat.rupteurT <= 0) { ev.push({ type: 'rupteur' }); etat.rupteurT = P.rupteurCadence; }
-      let aMot = gaz * POUSSEE[etat.rapport - 1] * couple(etat.regime);
+      let aMot = gaz * (POUSSEE[etat.rapport - 1] || 0) * couple(etat.regime) * (1 - embrayage);
       if (etat.coupure > 0 || auRupteur) aMot = 0;
       if (surf === 'herbe') aMot *= P.herbeMoteur;
+      if (surf === 'terre') aMot *= AVANT ? .93 : etat.solRallye === 'terre' ? .52 : .32;
 
       // Vitesses dans le repère de la caisse (u vers l'avant, w vers la droite)
       let u = ph ? ph.u : v * Math.cos(etat.beta), w = ph ? ph.w : -v * Math.sin(etat.beta), r = etat.omega;
@@ -514,10 +527,11 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         R[0].charge = Math.max(0, fzAv / 2 + tAv); R[1].charge = Math.max(0, fzAv / 2 - tAv);
         R[2].charge = Math.max(0, fzAr / 2 + tAr); R[3].charge = Math.max(0, fzAr / 2 - tAr);
       }
-      const muRoue = i => ph ? (ph.contacts[i].surface === 'piste' ? P.muPiste : ph.contacts[i].surface === 'vibreur' ? P.muVibreur : P.muHerbe) * (dg ? dg.adher : 1) : mu;
+      const muRoue = i => ph ? (ph.contacts[i].surface === 'terre' ? B.rallye.adherence(AVANT, chaussee) : ph.contacts[i].surface === 'piste' ? P.muPiste : ph.contacts[i].surface === 'vibreur' ? P.muVibreur : P.muHerbe) * (dg ? dg.adher : 1) : mu;
       const muAr = mu * P.gripArriere * (1 - (1 - P.deriveMuAr) * bd);
-      const capAv = adherence(muRoue(0) * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[0]?.usure), R[0].charge)
-        + adherence(muRoue(1) * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[1]?.usure), R[1].charge);
+      const capAVG = adherence(muRoue(0) * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[0]?.usure), R[0].charge);
+      const capAVD = adherence(muRoue(1) * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[1]?.usure), R[1].charge);
+      const capAv = capAVG + capAVD;
       const capAr = adherence((ph ? muRoue(2) * P.gripArriere * (1 - (1 - P.deriveMuAr) * bd) : muAr) * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[2]?.usure), R[2].charge)
         + adherence((ph ? muRoue(3) * P.gripArriere * (1 - (1 - P.deriveMuAr) * bd) : muAr) * adherencePneus(etat.pneus, chaussee, etat.etatPneus?.[3]?.usure), R[3].charge);
       if (ph) for (let i = 0; i < 4; i++) ph.contacts[i].capacity = capaciteRoue(etat, ph.contacts[i], chaussee,
@@ -526,7 +540,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
 
       // Longitudinal : moteur et frein moteur à l'arrière, freins répartis
       const pied = 1 - gaz;
-      const freinMoteur = u > 0.5 ? m * P.freinMoteur * pied : 0;
+      const freinMoteur = u > 0.5 ? m * P.freinMoteur * pied * (1 - embrayage) : 0;
       const fFrein = frein * P.freinMax * P.muPiste * (m * G + appui) * (ph ? Math.abs(u) > .05 ? Math.sign(u) : 0 : u > .05 ? 1 : 0);
       // Vitesses des essieux, dérive et adhérence de l'arrière. Au-delà du pic, un arrière qui glisse perd de
       // l'adhérence totale, partagée ensuite entre motricité et virage : sous le gaz, une glisse franche ne se rattrape
@@ -553,11 +567,14 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         // virage du pas précédent laissait libre ; sous le gaz, l'avant perd de son effort latéral (sous-virage en
         // sortie), au lever de pied l'arrière se déleste (survirage au lever de pied).
         const fLat = etat.partLatAv || 0;
-        const fTurbo = Math.min(m * aTurbo, Math.max(0, capAv * (1 - fLat * fLat) - Math.max(0, fMot)));
-        demAv = fMot + fTurbo - freinMoteur - fFrein * P.freinAvant;
-        demAr = -fFrein * (1 - P.freinAvant);
+        const fTurbo = (1 - embrayage) * Math.min(m * aTurbo, Math.max(0, capAv * (1 - fLat * fLat) - Math.max(0, fMot)));
+        const motricite = 2 * Math.min(capAVG, capAVD);
+        const moteur = Math.min(fMot + fTurbo, motricite);
+        demAv = moteur - freinMoteur - fFrein * P.freinAvant;
+        if (ph) ph.moteurEgal = moteur > 0 && demAv > 0;
+        demAr = -fFrein * (1 - P.freinAvant) - (cmd.freinMain || cmd.derive ? Math.sign(u) * Math.min(Math.abs(u)*m/dt, capArG*1.5) : 0);
         fxAv = transmis(demAv, capAv); fxAr = transmis(demAr, capArG);
-        etat.patinage = demAv > 0 ? rampe(demAv / Math.max(capAv, 1), 0.85, 1.15) : 0;
+        etat.patinage = fMot > 0 ? rampe((fMot + fTurbo) / Math.max(motricite, 1), 0.85, 1.15) : 0;
         latAv = ellipseMoteur(fxAv, capAv);
         latAr = Math.sqrt(Math.max(0, capArG * capArG - fxAr * fxAr));
       } else {
@@ -599,8 +616,9 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const lache = rampe(Math.abs(xAr), P.amortSeuil, P.amortSeuil + P.amortPlage) * (1 - Math.max(bd, envTurbo));
       const glisseLacet = r - etat.alat / ua;
       rho -= suivi(v) * P.amortGlisse * (1 - lache) * (1 - (1 - P.deriveAmort) * bd) * glisseLacet * Math.max(v, 1) / Math.max(amaxAv, 1);
-      let delta = suivi(v) * angCG + braquer(rho, v, amaxAv);
-      delta = clamp(delta, -P.braquageMeca, P.braquageMeca);
+      const butee = cmd.directionDirecte && P.braquageVolant || P.braquageMeca;
+      let delta = cmd.directionDirecte ? etat.volant * butee : suivi(v) * angCG + braquer(rho, v, amaxAv);
+      delta = clamp(delta, -butee, butee);
       etat.braquage = delta;
 
       // Pneus : dérives et forces latérales (fAr et la retombée de l'arrière, dans capArG, sont calculées plus haut)
@@ -619,6 +637,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const vv = Math.hypot(u, w);
       let resist = P.coeffTrainee * (1 - P.aspirationMax * clamp(etat.aspiration, 0, 1)) * vv * vv;
       if (vv > 0.1) resist += P.roulement;
+      if (surf === 'terre' && vv > .1) resist += (AVANT ? .17 : .72) + vv * (AVANT ? .014 : .055) * (1 + chaussee.eau + chaussee.neige);
       if (surf === 'herbe' && vv > 0.1) resist += P.herbeResist + P.herbeResistV * vv;
       if (dg) { resist *= dg.trainee; if (B.degats && B.degats.uneRouePerdue(dg)) resist += 0.02 * vv; }
       if (vv > 1e-6) { fx -= m * resist * u / vv; fy -= m * resist * w / vv; }
@@ -716,7 +735,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const w = c.largeur / 2, ad = Math.abs(etat.d);
       const voieStand = ad > w && B.circuit.surVoieStands(c, etat.s, etat.d);
       etat.vibreur=!voieStand&&ad>w&&ad<=w+P.largeurVibreur&&B.circuit.vibreurA(c,etat.s,etat.d<0?-1:1);
-      etat.surface=ad<=w||voieStand?'piste':etat.vibreur?'vibreur':'herbe';
+      etat.surface=c.rallye && B.rallye.surTerre(c,etat.s,etat.d)?'terre':ad<=w||voieStand?'piste':etat.vibreur?'vibreur':'herbe';
       etat.y = e.y - clamp(etat.d, -w, w) * Math.tan(e.devers);
       if (!voieStand && ad > w + P.largeurVibreur) etat.y -= 0.015 + 0.02 * (ad - w - P.largeurVibreur);
       else if (!voieStand && ad > w) etat.y += (etat.vibreur ? 0.05 : -0.015) * (ad - w) / P.largeurVibreur;
@@ -852,17 +871,20 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     // v devient négative ; les normales de collision emploient toujours v*cos(psi),v*sin(psi).
     function reculer(etat,cmd,c,dt,gaz,frein,ev) {
       annuler(etat,ev);couperTurbo(etat);
+      const levier = etat.boiteH;
       const autorise=cmd.marcheArriere===true;
+      // En H, le sens vient du levier. Les pédales gardent leur fonction en marche arrière.
+      if (levier) { const moteur = gaz * (1 - borne01(+cmd.embrayage || 0)); gaz = frein; frein = moteur; }
       const avant=etat.v;
       if (etat._physx) {
         const ph = etat._physx, u = ph.u, w = ph.w, r = etat.omega;
-        etat.rapport = -1; etat.braquage = etat.volant * P.braquageMeca;
+        etat.rapport = -1; etat.braquage = etat.volant * (cmd.directionDirecte && P.braquageVolant || P.braquageMeca);
         // Sortie du recul sur intention avant (gaz) OU relâchement. Pour le joueur, marcheArriere est
         // toujours vrai (le recul s'engage au frein maintenu à l'arrêt) : sans le gaz ici, rapport
         // resterait bloqué à -1 et le joueur ne pourrait plus accélérer après avoir reculé.
-        if (u > -.04 && (gaz > 0 || !autorise)) { etat.rapport = 1; etat.freinRecul = 0; return; }
+        if (!levier && u > -.04 && (gaz > 0 || !autorise)) { etat.rapport = 1; etat.freinRecul = 0; return; }
         // Frein du recul appliqué dès que le joueur demande l'avant (gaz), pas seulement au relâchement.
-        const moteur = (autorise && gaz <= 0)
+        const moteur = levier && gaz > 0 ? ph.mass * Math.min(P.reculFrein * gaz, Math.max(0, -u) / dt) : (autorise && gaz <= 0)
           ? -ph.mass * P.reculAcc * frein * clamp((P.reculMax + u) / .5, 0, 1)
           : ph.mass * P.reculFrein * Math.max(gaz, .5);
         const a = ph.wheelbase * (1 - ph.front), b = ph.wheelbase * ph.front, ua = Math.max(Math.abs(u), 1);
@@ -870,9 +892,10 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         const surface = B.chaussee.lire(c, etat.s, undefined, CHAUSSEE.recul);
         for (const roue of ph.contacts) roue.capacity = capaciteRoue(etat, roue, surface);
         const av = ph.contacts[0].capacity + ph.contacts[1].capacity, ar = ph.contacts[2].capacity + ph.contacts[3].capacity;
-        const fxAr = clamp(moteur, -ar, ar), fyAr = Math.sqrt(Math.max(0, ar * ar - fxAr * fxAr)) * pneu(alphaAr / P.alphaAr);
-        const fyAv = av * pneu(alphaAv / P.alphaAv), cd = Math.cos(etat.braquage), sd = Math.sin(etat.braquage);
-        ph.forces.avant[0] = -fyAv * sd; ph.forces.avant[1] = fyAv * cd; ph.forces.arriere[0] = fxAr; ph.forces.arriere[1] = fyAr;
+        const fxAv = AVANT ? clamp(moteur, -2 * Math.min(ph.contacts[0].capacity, ph.contacts[1].capacity), av) : 0;
+        const fxAr = AVANT ? 0 : clamp(moteur, -ar, ar), fyAr = Math.sqrt(Math.max(0, ar * ar - fxAr * fxAr)) * pneu(alphaAr / P.alphaAr);
+        const fyAv = Math.sqrt(Math.max(0, av * av - fxAv * fxAv)) * pneu(alphaAv / P.alphaAv), cd = Math.cos(etat.braquage), sd = Math.sin(etat.braquage);
+        ph.forces.avant[0] = fxAv * cd - fyAv * sd; ph.forces.avant[1] = fxAv * sd + fyAv * cd; ph.forces.arriere[0] = fxAr; ph.forces.arriere[1] = fyAr;
         ph.forces.resistance[0] = -ph.mass * .8 * Math.sign(u); ph.controle = true;
         etat.regime = P.ralenti + Math.abs(u) / P.reculMax * 1800; etat.glisse = 0; etat.along = moteur / ph.mass; etat.alat = (fyAv + fyAr) / ph.mass;
         for (let i = 0; i < 4; i++) { etat.roues[i].charge = ph.contacts[i].load; etat.roues[i].glisse = 0; }
@@ -886,13 +909,13 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         etat.v=0;etat.omega=0;etat.along=0;etat.alat=0;
         // Le joueur garde marcheArriere toujours vrai : seule l'intention avant (gaz) ou le relâchement
         // fait repasser en marche avant ; sinon la voiture reste bloquée en recul à l'arrêt.
-        if(autorise && gaz<=0)etat.rapport=-1;
+        if(levier || (autorise && gaz<=0))etat.rapport=-1;
         else {etat.rapport=1;etat.freinRecul=0;}
         return;
       }
       etat.rapport=-1;etat.regime=P.ralenti+Math.abs(etat.v)/P.reculMax*1800;
       const q=B.circuit.echantillon(c,etat.s,LU.reculA),body=q.cap+etat.psi+etat.beta;
-      etat.braquage=etat.volant*P.braquageMeca;etat.omega=etat.v*Math.tan(etat.braquage)/L;
+      etat.braquage=etat.volant * (cmd.directionDirecte && P.braquageVolant || P.braquageMeca);etat.omega=etat.v*Math.tan(etat.braquage)/L;
       const rel=angle(body-q.cap),ds=etat.v*Math.cos(rel)/Math.max(.1,1-q.courbure*etat.d)*dt;
       if (c.ouvert) {
         const sNew = etat.s + ds;
@@ -930,12 +953,25 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const gaz = gazBrut <= seuilPedales ? 0 : borne01(gazBrut);
       const frein = freinBrut <= seuilPedales ? 0 : borne01(freinBrut);
       const aide=borne01(cmd.aide),guidage=borne01(cmd.guidage);
-      etat.gaz=gaz;etat.frein=frein;filtrerVolant(etat,clamp(+cmd.volant||0,-1,1),dt);
+      const direct = Number.isInteger(cmd.rapportDirect) && cmd.boite === 'manuelle';
+      if (!direct && etat.boiteH && etat.rapport === 0) etat.rapport = 1;
+      if (direct || etat.boiteH) etat.boiteH = direct;
+      if (direct) {
+        const choix = cmd.rapportDirect, vitesse = etat._physx ? etat._physx.u : etat.v;
+        const refus = choix < -1 || choix > NR || (choix === -1 && vitesse > .35) ||
+          (choix > 0 && (vitesse < -.35 || regimeBrut(Math.abs(vitesse), P.vitessePointe[choix-1]) >= P.rupteur));
+        const cible = refus ? 0 : choix;
+        if (cible !== etat.rapport && (cible === 0 || cmd.embrayage == null || cmd.embrayage >= .6))
+          changer(etat, cible - etat.rapport, ev);
+      }
+      etat.gaz=gaz;etat.frein=frein;
+      if (cmd.directionDirecte) etat.volant = clamp(+cmd.volant || 0, -1, 1);
+      else filtrerVolant(etat,clamp(+cmd.volant||0,-1,1),dt);
       if(etat.immunite>0)etat.immunite=Math.max(0,etat.immunite-dt);
       if(!etat._physx&&etat.saut&&etat.saut.actif){voler(etat,cmd,c,dt,ev);heurterGlissiere(etat,c,dt,ev,true);return ev;}
-      if(retenue){etat.freinRecul=0;if(etat.rapport<1)etat.rapport=1;retenir(etat,gaz,dt,ev);}
-      else if((!etat._physx&&etat.v<0)||etat.rapport===-1)reculer(etat,cmd,c,dt,gaz,frein,ev);
-      else if(cmd.marcheArriere===true&&etat.v<=.05&&frein>.5&&gaz<.01){
+      if(retenue){const selection=etat.rapport;etat.freinRecul=0;retenir(etat,gaz,dt,ev);if(direct)etat.rapport=selection;}
+      else if((!direct&&!etat._physx&&etat.v<0)||etat.rapport===-1)reculer(etat,cmd,c,dt,gaz,frein,ev);
+      else if(!direct&&cmd.marcheArriere===true&&etat.v<=.05&&frein>.5&&gaz<.01){
         etat.v=0;etat.omega=0;etat.psi=angle(etat.psi+etat.beta);etat.beta=0;etat.freinRecul+=dt;
         if(etat.freinRecul>=P.reculAttente){etat.rapport=-1;reculer(etat,cmd,c,dt,gaz,frein,ev);}
       } else {etat.freinRecul=0;rouler(etat,cmd,c,dt,gaz,frein,aide,guidage,ev);}

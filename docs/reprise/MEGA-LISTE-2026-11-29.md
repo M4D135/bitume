@@ -8,6 +8,22 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026 — reprise C1
 
+- **29 novembre, moteur et direction artistique.** David demande de réduire le travail du CPU et du GPU, d’améliorer nettement le photoréalisme des matières et des lumières, et de reprendre les améliorations utiles recensées sur GitHub. Comparer des scènes de conduite identiques avant et après sur mobile et ordinateur. La priorité immédiate reste la qualification du lot 205, rallye et compatibilité iPhone.
+
+- **29 novembre, performances iPhone.** David signale des saccades importantes sur Safari et Chrome. Mesurer la charge et la résolution, examiner le repli WebGL2 et vérifier le profil mobile.
+
+- **29 novembre, circuit en huit.** Tremplin et saut par-dessus l’autre branche au croisement.
+
+- **29 novembre, variantes rallye.** Au moins trois chemins de terre par circuit, boue sous la pluie, neige, projections et salissures sur la voiture. La 205 peut les prendre au frein à main et à la glisse ; la F1 peut s’y engager avec difficulté. Sur la Route sans fin, les itinéraires bis se génèrent à mesure et chacun rejoint la route principale en aval.
+
+- **29 novembre, périphériques de pilotage.** David demande « comme pour la manette, se jouer volant pédalier » et « et boite ». Configurer le volant, les pédales et le levier, y compris sur des périphériques USB distincts.
+
+- **29 novembre, volant et comportement de la 205.** Reprendre le montage visible de profil et les premières captures, consulter plans, photos et fiches techniques. Vérifier les mains et le volant dans les deux vues, puis mesurer l’équilibre et la motricité de la 1.9 sur route.
+
+- **29 novembre, choix du véhicule.** David demande un menu avec la voiture en 3D qui tourne, comme dans un jeu de course.
+
+- **29 novembre, demande de David.** Diagnostiquer et corriger les 47 suites en échec. Améliorer la modélisation de la 205, notamment les textures et les feux en vue arrière, installer un pilote dans l’habitacle et fixer la pluie et la neige au pare-brise en vue intérieure.
+
 - **0.2.372 en production** (`dd0b19a`). [Reçu du site](rapports/retrait-vignette-0.2.372/PRODUCTION.json). Après la mesure sur M5, David demande de retirer la vignette du rival sous le classement (« vire le c inutile ») et autorise sa mise en ligne. La vue poursuite rend seulement la scène principale. Les rétroviseurs du cockpit fonctionnent. [Mesures sur l’Ovale](rapports/retrait-vignette-0.2.372/CONTROLES.json).
 
 - **C1, correctif publié en 0.2.371.** Le filtre de FERRO 0.3.41 corrige le bord en marches sous la rivale de l’Ovale. Les témoins du ciel et les deux scènes filmées sont reçus sur le M5. Le p95 dépasse le seuil de 16,7 ms sur les neuf circuits. [Réception de la candidate](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md).

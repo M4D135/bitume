@@ -122,6 +122,12 @@ async function rejouer(Ecrivain, etatCourse, physique) {
     B.meteo.actuel = B.chaussee.preparer(options.meteo, B.saisons.profil(options.saison, c.theme));
     const co = B.course.creer(c, { mode: 'course', rivaux: 11, tours: 3, graine: options.graine, difficulte: 1, placeJoueur: 8 });
     for (const v of co.voitures) v.etat.pneus = v.etat.pneusProchainArret = v.livree.pneus = options.pneus;
+    if (physique === 'p56') {
+      // Les lignes de grille espacées peuvent produire une course propre. Assurer un vrai contact
+      // roue contre roue dès le départ pour que la couche contacts de l’oracle soit toujours exercée.
+      const a = co.voitures[1].etat, b = co.voitures[2].etat;
+      b.s = a.s; b.d = a.d + 1.55;
+    }
     const p = B.physique.installer(co, decor);
     try {
       assert.equal(p.backend, 'PhysX'); assert.equal(p.voitures.length, 12);
@@ -183,12 +189,12 @@ function archivesAnterieures(physique) {
     'determinisme-p14.json': createHash('sha256').update(historique).digest('hex'),
     'determinisme-scenes-0260.json': createHash('sha256').update(scenes).digest('hex')
   };
-  if (physique === 'p16' || physique === 'p17') {
+  if (['p16', 'p17', 'p56'].includes(physique)) {
     const p15 = readFileSync(new URL('../fixtures/determinisme-p15.json', import.meta.url));
     archives['determinisme-p15.json'] = createHash('sha256').update(p15).digest('hex');
     assert.equal(archives['determinisme-p15.json'], '7f65117fb5d8fc531fa9bac69e0bcd6655847ae2ea68091cc721b1ea8bb4a4b4');
   }
-  if (physique === 'p17') {
+  if (['p17', 'p56'].includes(physique)) {
     const p16=readFileSync(new URL('../fixtures/determinisme-p16.json',import.meta.url));
     archives['determinisme-p16.json']=createHash('sha256').update(p16).digest('hex');
     assert.equal(archives['determinisme-p16.json'],'aadb4676e9e714f3ac2a451a76e17debc026e5483e2943802faba7a41c79af7c');
@@ -196,7 +202,7 @@ function archivesAnterieures(physique) {
   return archives;
 }
 export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture, ecrire, fichier, physique }) {
-  assert.ok(['p14', 'p15', 'p16', 'p17'].includes(physique), 'physique native non reconnue ; aucun repli historique');
+  assert.ok(['p14', 'p15', 'p16', 'p17', 'p56'].includes(physique), 'physique native non reconnue ; aucun repli historique');
   assert.equal(basename(fixture), 'determinisme-' + physique + '.json', 'fixture incompatible avec la physique demandée');
   if (process.argv.includes('--physx-worker')) {
     console.log(MARQUEUR + JSON.stringify(await rejouer(Ecrivain, etatCourse, physique))); return;

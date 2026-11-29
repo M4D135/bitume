@@ -33,7 +33,8 @@
     { id: 'larche', nom: 'Descente des Freins Chauds', lieu: 'Grand col alpin · plaquettes en surchauffe', theme: 'montagne', graine: 210, longueur: 32816.81, distanceCourse: 32249.33, ouvert: true, sauts: 3 },
     { id: 'baikal', nom: 'Circuit de la Glace Vive', lieu: 'Lac Baïkal · rives gelées et tremplin', theme: 'baikal', graine: 179, longueur: 5400, sauts: 1 },
     { id: 'ovale-des-forges', nom: 'Autodrome des Alizés', lieu: 'Caraïbes · speedway de plage, quatre virages relevés à 40°',
-      theme: 'ovale', graine: 347, longueur: 1600, partition: 'ovale-des-forges' }
+      theme: 'ovale', graine: 347, longueur: 1600, partition: 'ovale-des-forges' },
+    { id: 'grand-huit', nom: 'Le Grand Huit', lieu: 'Circuit en huit · tremplin au croisement', theme: 'foret', graine: 359, partition: 'grand-huit' }
   ];
 
   // ---------------------------------------------------------------- stockage local (commodités propres au navigateur)
@@ -122,7 +123,7 @@
   // fantômes repartent à zéro avec le nouveau relief ».
   const PHYSIQUE = 'p56', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
-  const PHYSIQUE_205 = 'g1';
+  const PHYSIQUE_205 = 'g2';
   const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');
   const recordsLus = lireStock(CLE_RECORDS, {});
   // JSON.stringify ignore les clés nommées d'un tableau. Reprendre ses temps sous leurs
@@ -206,12 +207,13 @@
       circuits[i].nom = k.nom;
       // Pistes fluides (David, 28/11 ; règle du 18/11 : « crêtes qui allègent de 0,4 g au plus ») : à la consigne de
       // l'IA, aucune crête n'allège plus de 0,4 g ni aucun creux ne comprime plus de 0,8 g, hors sauts voulus.
-      circuits[i].reliefAdouci = B.circuit.adoucirRelief(circuits[i]);
+      circuits[i].reliefAdouci = B.circuit.adoucirRelief(circuits[i], circuits[i].croisement ? {garder:[{debut:circuits[i].croisement.haut-63, fin:circuits[i].croisement.haut+63}]} : undefined);
       // Sauts voulus (David, 28/11 : « ajoute quelque petit endroits propices aux sauts ») : posés après l'adoucissement,
       // seule exception à la règle des 0,4 g ; leur nombre, et au besoin la pente de fond tolérée, vient du catalogue.
       if (k.sauts) B.circuit.poserSauts(circuits[i], typeof k.sauts === 'number' ? { nombre: k.sauts } : k.sauts);
       // lot 22F : le parapet, le muret ou le bord du fossé d'un bord dangereux devient la limite (une fois, à la création)
       if (B.bords && !circuits[i].ouvert) B.bords.limites(circuits[i], B.bords.planifier(circuits[i]));
+      B.rallye?.installer(circuits[i]);
     }
     return circuits[i];
   }
@@ -290,7 +292,8 @@
     }
     return valeur;
   }
-  const canvas = $('scene'), jeu = $('jeu');
+  let canvas = $('scene');
+  const jeu = $('jeu');
   function appliquerCarte() {
     for (const cle of ['carte', 'cartePosition', 'carteTaille'])
       if (jeu.dataset[cle] !== reglages[cle]) jeu.dataset[cle] = reglages[cle];
@@ -644,7 +647,6 @@
     // un lancement direct (référence, banc, démarrage, détection) remplace ce qui se préparait
     if (prepa.enCours && !prepa.interne) annulerPreparation();
     restaurerReference();
-    if (B.vitre) { if (vitreVue) B.vitre.effacer(vitreVue); if (vitreVue2) B.vitre.effacer(vitreVue2); }
     // la séance qui meurt rend ses corps PhysX : la démo enchaîne les courses sans fin et laisserait un monde
     // orphelin par course (les pièces détachées y vivent douze secondes chacune)
     if (session && session.fluxSansFin && B.routeSansFinFlux) B.routeSansFinFlux.detruire(session.fluxSansFin);
@@ -858,7 +860,41 @@
     }
   }
   let captureManette = null, dernierSignalManette = -Infinity;
-  let nbManettes = 0, manettes = [];
+  let nbManettes = 0, manettes = [], appareilsVolant = [], captureVolant = null;
+  const postes = [0, 1, 2, 3].map(n => ({ ...(reglages.volants?.[n] || {}) }));
+  const lecturesVolant = postes.map(() => ({}));
+  function commandeVolant(n) {
+    const e = lecturesVolant[n], imp = impulsionsN[n];
+    const cmd = { gaz: e.gaz || 0, frein: e.frein || 0, volant: e.volant || 0, derive: !!e.derive,
+      freinMain: !!e.derive, directionDirecte: true, embrayage: e.embrayage, rapportDirect: e.rapportDirect,
+      marcheArriere: true, boite: postes[n].mode === 'h' || postes[n].mode === 'palettes' ? 'manuelle' : 'auto',
+      haut: imp.haut, bas: imp.bas, aide: 0, guidage: 0 };
+    imp.haut = imp.bas = false;
+    return cmd;
+  }
+  function lirePostes(liste) {
+    appareilsVolant = liste;
+    if (captureVolant && (ecran !== 'reglages' || $('r-commandes-panel').hidden)) captureVolant = null;
+    if (captureVolant) B.commandesVolant.observer(captureVolant.suivi, liste, captureVolant.action);
+    let reserves;
+    for (let n = 0; n < 4; n++) if (commande(n) === 'volant') {
+      const e = lecturesVolant[n], profil = postes[n];
+      const haut = e.haut, bas = e.bas, vue = e.vue, pause = e.pause;
+      B.commandesVolant.lire(liste, profil, e);
+      if (!captureVolant && enCourse()) {
+        if (e.haut && haut === false) impulsionsN[n].haut = true;
+        if (e.bas && bas === false) impulsionsN[n].bas = true;
+        if (e.vue && vue === false) changerVue(n);
+        if (e.pause && pause === false) basculerPause();
+        if (e.gaz || e.frein || Math.abs(e.volant) > .03) { activerSon(); compteurVisites?.activite(); }
+      } else if (!captureVolant && ecran === 'pause' && e.pause && pause === false) basculerPause();
+      for (const a of Object.keys(B.commandesVolant.noms)) {
+        const p = B.commandesVolant.appareil(liste, profil[a]);
+        if (p) (reserves || (reserves = new Set())).add(p);
+      }
+    }
+    return reserves ? liste.filter(p => !reserves.has(p)) : liste;
+  }
   let navigationManetteTraitee = false;
   const impulsions2 = { haut: false, bas: false };
   const impulsions3 = { haut: false, bas: false };
@@ -1089,8 +1125,10 @@
     const ancienne = pad.manette, etatDerive = pad.deriveEtat, ecranLecture = ecran;
     // À deux, garder les mêmes affectations durant toute la séance, réglages et résultats compris : en ligne,
     // la simulation continue derrière certains menus. Chaque manette affectée peut y naviguer.
-    const connectees = [];
-    for (const candidate of liste) if (candidate && candidate.connected) connectees.push(candidate);
+    const brutes = [];
+    for (const candidate of liste) if (candidate && candidate.connected) brutes.push(candidate);
+    const connectees = lirePostes(brutes);
+    if (captureVolant) return;
     nbManettes = connectees.length; manettes = connectees;
     const duoJeu = !!session && (session.type === 'duo' || !!session.multi);
     const nbVues = duoJeu ? Math.max(2, Math.min(4, session.nbJoueurs || 2)) : 1;
@@ -1232,25 +1270,31 @@
   function majMeteo(S, dt) { return B.meteo.avancer(S, dt); }
   // L'eau appartient à chaque voiture, pas à la caméra. Un seul pas avant J2/J1 et les rétros.
   function majEauCarrosserie(S, poses, dt, meteo) {
-    if (!B.eauCarrosserie) return;
-    if (dt > 0 && Number.isFinite(dt)) S.eauCarrosserieTemps += dt;
+    if (!(dt > 0) || !Number.isFinite(dt)) return;
+    S.eauCarrosserieTemps += dt;
+    const neige = precipitationsNeige(S), dosage = reglages.gouttes;
     const point = S.eauCarrosseriePoint;
     for (let k = 0; k < S.modeles.length; k++) {
       const p = poses[k], etat = S.modeles[k].eauCarrosserie;
-      if (!etat || !p) continue;
+      const verre = S.modeles[k].surfaceVerre;
+      if ((!verre && !etat) || !p) continue;
       point[0] = p.x; point[1] = p.y + .65; point[2] = p.z;
       const voiture = S.course.voitures[k], vitesse = voiture.etat.v;
       const eau = Math.max(meteo.mouille || 0, meteo.pluie || 0);
       const abri = sousLaVoute(S.course.c, point) || (eau > 0 && B.meteo.abriCouverts(S.course.c, point, S.course.physique));
-      B.eauCarrosserie.mettreAJour(etat, dt, meteo, vitesse, abri, S.eauCarrosserieTemps, p);
-      const verre = S.modeles[k].surfaceVerre;
-      const embruns = !abri && eau > 0 && !precipitationsNeige(S) ? B.sillage?.exposition(S.sillage, point, eau, voiture.id) || 0 : 0;
-      const cible = Math.min(1, .62 * etat.pluie + embruns);
+      if (etat) B.eauCarrosserie.mettreAJour(etat, dt, meteo, vitesse, abri, S.eauCarrosserieTemps, p);
+      if (!verre) continue;
+      const depot = abri ? 0 : Math.min(1, neige * dosage);
+      const avantNeige = verre.neige || 0;
+      verre.neige = dosage > 0 ? avantNeige + (depot - avantNeige) * -Math.expm1(-dt / (depot > avantNeige ? 1.8 : 7)) : 0;
+      const embruns = !abri && eau > 0 && !neige ? B.sillage?.exposition(S.sillage, point, eau, voiture.id) || 0 : 0;
+      const pluie = neige > 0 || abri ? 0 : etat ? etat.pluie : meteo.pluie || 0;
+      const cible = Math.min(1, dosage * (.72 * pluie + embruns) + Math.max(0, avantNeige - depot) * .45);
       const tau = cible > verre.mouillage ? .45 : 5 / (1 + Math.abs(vitesse) / 45);
       verre.mouillage += (cible - verre.mouillage) * -Math.expm1(-dt / tau);
-      if (cible === 0 && verre.mouillage < .001) verre.mouillage = 0;
+      if (!dosage || cible === 0 && verre.mouillage < .001) verre.mouillage = 0;
       verre.id = voiture.id; verre.vitesse = vitesse;
-      B.sauteVentWebGPU.avancer(verre, dt, vitesse, etat.pluie, abri);
+      B.sauteVentWebGPU.avancer(verre, dt, vitesse, pluie, abri);
     }
   }
   function poserEauCarrosserie(S, k, ev, sortie, detail, overlay, matrice, distance2, tanDemi, hauteur, palierVue, nezIntact) {
@@ -1261,10 +1305,13 @@
   }
   const surfacesVerre = new WeakMap();
   function verrePourVue(moteur, S) {
+    if (!moteur.gpu) return null;
     let verre = surfacesVerre.get(moteur);
     if (!verre) {
       const forme = B.voiture.FORMES.bulle;
-      verre = B.sauteVentWebGPU.creer(moteur.gpu, forme.tri.slice(0, forme.tri.length / 2), moteur);
+      // Le verre importé a deux peaux. La passe 3D est biface : une seule est nécessaire.
+      const pareBrise = B.voiture205?.pareBrise?.tri.filter(t => t[3][0]+t[4][0]+t[5][0] > 0);
+      verre = B.sauteVentWebGPU.creer(moteur.gpu, forme.tri.slice(0, forme.tri.length / 2), moteur, pareBrise);
       surfacesVerre.set(moteur, verre);
     }
     verre.commencer(S.eauCarrosserieTemps, precipitationsNeige(S) ? 0 : S.meteo.pluie || 0);
@@ -1274,7 +1321,7 @@
     surfacesVerre.get(moteur)?.liberer();
     surfacesVerre.delete(moteur);
   }
-  let pluieVue = null, pluieVue2 = null, vitreVue = null, vitreVue2 = null;
+  let pluieVue = null, pluieVue2 = null;
   const projectionsPluie = [{}, {}];
   const SANS_PLUIE_PROJETEE = { pluie: 0 };
   const ambiancePublic = () => ({ pluie: 0, neige: 0, mouille: 0, feux: 0, vert: false, termine: false });
@@ -1293,108 +1340,18 @@
     if (!deux && !pluieVue) pluieVue = creationTardive('pluie', B.meteo.creerPluie($('meteo'), { gpu: () => rendu?.gpu }));
     const abri = sousLaVoute(S.course.c, cam.pos) || B.meteo.abriCouverts(S.course.c, cam.pos, S.course.physique), neige = precipitationsNeige(S);
     if (!deux) S.abriSon = abri; // la pluie s'entend étouffée sous un toit ou dans un tunnel
-    let pluieSurLentille = false;
-    if (B.vitre) {
-      if (deux && !vitreVue2) vitreVue2 = creationTardive('vitre', B.vitre.creer($('vitre2'), { graine: 2, gpu: () => rendu?.gpu }));
-      if (!deux && !vitreVue) vitreVue = creationTardive('vitre', B.vitre.creer($('vitre'), { gpu: () => rendu?.gpu }));
-      const contexte = S.vitreContexte || (S.vitreContexte = creationTardive('contexteVitre', {}));
-      contexte.pluie = neige > 0 ? 0 : S.meteo.pluie || 0; contexte.neige = neige;
-      contexte.furie = neige > 0 ? 0 : S.meteo.furie || 0; // le déluge noie la visière
-      contexte.ventX = S.meteo.ventX || 0; contexte.ventY = S.meteo.ventY || 0; contexte.ventZ = S.meteo.ventZ || 0;
-      const voiture = suivie || S.course.voitures[S.suivie || 0] || S.course.joueur;
-      contexte.vitesse = voiture.etat.v || 0; contexte.qualite = profil.palier;
-// Vecteur de vitesse physique complet (PhysX) – utilisé pour le flux d’air orienté.
-    // Déjà disponible dans voiture.etat._physx.velocity [vx, vy, vz].
-    const physV = voiture.etat._physx && voiture.etat._physx.velocity;
-    contexte.vitessePhysX = physV ? [physV[0], physV[1], physV[2]] : null;
-  // === Flux d’air : vent + vecteur de vitesse du support ===
-  // On combine le vent global et la vitesse réelle du véhicule (PhysX), puis on projette
-  // le résultat dans l'espace caméra (droite / haut / avant) pour que les goutles
-  // s’écoulent toujours dans la bonne direction, peu importe le regard ou le changement
-  // de vue (cockpit ↔ poursuite ↔ portrait).
-  function vecteurVentCaméra(vent, vitPhys, cam) {
-    // Vent en monde : [vx, vy, vz]
-    const [vx, vy, vz] = vent || [0, 0, 0];
-    // VitessePhysX du véhicule en monde : [vx, vy, vz]
-    const [px, py, pz] = vitPhys || [0, 0, 0];
-    // Vecteur de déplacement normalisé du véhicule
-    const norme = Math.hypot(px, py, pz) || 1;
-    const npx = px / norme, npy = py / norme, npz = pz / norme;
-    // Projection du vent le long / contre le déplacement du véhicule :
-    // on ajoute une composante proportionnelle à la vitesse du véhicule.
-    // Facteur d’atténuation : à vitesse nulle, on ne fait que suivre le vent ;
-    // à très haute vitesse, le déplacement du véhicule domine.
-    const alpha = Math.min(1, Math.max(0, norme / 50)); // 50 u ≈ 180 km/h approx
-    const projVx = vx * (1 - alpha) + px * alpha / norme;
-    const projVy = vy * (1 - alpha) + py * alpha / norme;
-    const projVz = vz * (1 - alpha) + pz * alpha / norme;
-    // Maintenant on projette dans l'espace caméra.
-    // Les axes caméra : right=[r0,r1,r2], up=[u0,u1,u2], forward=[f0,f1,f2]
-    // On construit ces vecteurs depuis les angles de la caméra.
-    const yaw = cam.yaw || 0, pitch = cam.pitch || 0;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const right = [cy, sp * sy, cp * sy];   // x right, y down, z forward-ish
-    const up = [-sy, cy * cp, -sp];         // x left, y up, z backward-ish (signs depend on convention)
-    const forward = [0, cp, sp];            // forward in camera space (z-forward, y-up)
-    // Projecttion : les composantes du flux dans l'espace caméra
-    const fluxRight = projVx * right[0] + projVy * right[1] + projVz * right[2];
-    const fluxUp    = projVx * up[0]    + projVy * up[1]    + projVz * up[2];
-    const fluxForward = projVx * forward[0] + projVy * forward[1] + projVz * forward[2];
-    return { fluxRight, fluxUp, fluxForward };
-  }
-  // Ce flux lit le vent comme un déplacement d'écran : il garde le plafond des vents d'avant le déluge (3,35 m/s),
-  // sinon une rafale de 13 m/s, ou un vent réel fort, chasserait toute l'eau de la visière en un dixième de seconde.
-  const ventPlan = Math.hypot(S.meteo?.ventX || 0, S.meteo?.ventZ || 0), bride = ventPlan > 3.35 ? 3.35 / ventPlan : 1;
-  const vent = S.meteo && S.meteo.ventX !== undefined ? [S.meteo.ventX * bride, (S.meteo.ventY || 0) * bride, (S.meteo.ventZ || 0) * bride] : null;
-  const flux = vecteurVentCaméra(vent, contexte.vitessePhysX, cam);
-  contexte.fluxVentRight = flux.fluxRight;
-  contexte.fluxVentUp = flux.fluxVentUp;
-  contexte.fluxVentForward = flux.fluxForward;
-      contexte.cameraYaw = cam.yaw || 0; contexte.cameraPitch = cam.pitch || 0; contexte.cameraRoll = cam.roll || 0;
-      // La visière et la lentille de poursuite suivent le déplacement réel du support, y compris
-      // dérive et marche arrière. Une coupe, un regard arrière ou un replacement de caméra ne
-      // deviennent pas une vitesse artificielle : aucune dérivée des positions de caméra ici.
-      const mouvement = voiture.etat._physx?.velocity;
-      if (mouvement && Number.isFinite(mouvement[0]) && Number.isFinite(mouvement[1]) && Number.isFinite(mouvement[2])) {
-        contexte.vitesseX = mouvement[0]; contexte.vitesseY = mouvement[1]; contexte.vitesseZ = mouvement[2];
-      } else {
-        // Modèle classique : v est en plan et le tangage contient le transfert de charge visuel.
-        // Ses deux poses physiques au pas fixe donnent le vrai déplacement, pente et saut compris.
-        // synchroniserReplacement les égalise déjà lors d'un retour en piste ; les coupes caméra
-        // et la cadence d'affichage ne participent jamais à cette différence.
-        const pose = S.cour?.[voiture.id], precedente = S.prec?.[voiture.id];
-        const dx = pose?.x - precedente?.x, dy = pose?.y - precedente?.y, dz = pose?.z - precedente?.z;
-        if (Number.isFinite(dx) && Number.isFinite(dy) && Number.isFinite(dz)) {
-          contexte.vitesseX = dx / DT; contexte.vitesseY = dy / DT; contexte.vitesseZ = dz / DT;
-        } else {
-          // Contexte ancien sans historique physique : seule la vitesse horizontale est connue.
-          const direction = (Number.isFinite(pose?.cap) ? pose.cap : contexte.cameraYaw - Math.PI / 2) - (voiture.etat.beta || 0);
-          contexte.vitesseX = contexte.vitesse * Math.cos(direction); contexte.vitesseY = 0;
-          contexte.vitesseZ = contexte.vitesse * Math.sin(direction);
-        }
-      }
-      contexte.pause = ecran === 'pause' || (ecran === 'reglages' && retourReglages === 'pause');
-      // Toutes les vues de conduite gardent leur lentille et leur vrai axe avant/arrière.
-      contexte.actif = (ecran === 'course' || ecran === 'demo' || contexte.pause) && (VUES_COURSE.includes(vue) || vue === 'aileron' || vue === 'roue' || vue === 'arriere');
-      contexte.intensite = reglages.gouttes; contexte.cockpit = vue === 'cockpit'; contexte.abri = abri;
-      contexte.dpr = window.devicePixelRatio || 1;
-      // rendreVue vient de dessiner cette caméra : en duo, la source contient encore J2 avant la copie scene2,
-      // puis J1 à son tour. La visière capture sa propre image, sans getImageData ni readPixels.
-      contexte.sourceScene = $('scene');
-      contexte.embruns = contexte.actif && contexte.intensite > 0 && profil.palier !== 'off' && !abri && neige === 0 && B.sillage && B.sillage.exposition
-        ? B.sillage.exposition(session.sillage, cam.pos, Math.max(S.meteo.mouille || 0, S.meteo.pluie || 0), voiture.id) : 0;
-      const vitre = deux ? vitreVue2 : vitreVue;
-      const etat = B.vitre.mettreAJour(vitre, dt, contexte);
-      pluieSurLentille = !abri && contexte.actif && contexte.intensite > 0 && profil.palier !== 'off' && etat?.pret && !vitre.libere;
-    }
-    // En conduite, la lentille tient les gouttes et leur expulsion par la vitesse : une
-    // seule couche à l'écran. La pluie projetée reste visible depuis un abri, au-delà d'un
-    // portail, depuis les caméras TV, ou quand les gouttes de lentille sont coupées.
+    // Les dépôts sont portés par les vitrages 3D. Les caméras extérieures voient
+    // les précipitations dans le monde. Un habitacle reçoit la pluie sur la vitre.
+    const voiture = suivie || S.course.voitures[S.suivie || 0] || S.course.joueur;
+    const contexte = S.vitreContexte || (S.vitreContexte = {});
+    contexte.abri = abri;
+    contexte.pluie = neige > 0 || abri ? 0 : S.meteo.pluie || 0;
+    contexte.embruns = !abri && !neige && B.sillage?.exposition
+      ? B.sillage.exposition(session.sillage, cam.pos, Math.max(S.meteo.mouille || 0, contexte.pluie), voiture.id) : 0;
     const projection = projectionsPluie[deux ? 1 : 0];
     projection.cockpit = vue === 'cockpit'; projection.dpr = window.devicePixelRatio || 1;
     projection.palier = profil.palier; projection.circuit = S.course.c; projection.physique = S.course.physique;
-    const meteoProjetee = neige > 0 || pluieSurLentille ? SANS_PLUIE_PROJETEE : S.meteo;
+    const meteoProjetee = neige > 0 || vue === 'cockpit' ? SANS_PLUIE_PROJETEE : S.meteo;
     S.pluieImage = (deux ? pluieVue2 : pluieVue).dessiner(meteoProjetee, cam, dt, projection);
   }
 
@@ -1519,6 +1476,7 @@
     if (Math.abs(P.volant) > .05 || P.gaz > .05 || P.frein > .05) activerSon();
   }
   function commandesJoueur2() {
+    if (commande(1) === 'volant') return commandeVolant(1);
     let gaz = 0, frein = 0, volant = 0, derive = false, analog = false;
     const c1 = commande(1), clavier = c1 === 'auto' || c1 === 'clavier', manette = c1 === 'auto' || c1 === 'manette';
     if (clavier) {
@@ -1547,6 +1505,7 @@
   // Lot C : même lecture pour les troisième et quatrième pilotes locaux (J1/J2 gardent leurs fonctions historiques,
   // que les tests de commandes partagent extraient telles quelles).
   function commandesJoueurN(n) {
+    if (commande(n) === 'volant') return commandeVolant(n);
     let gaz = 0, frein = 0, volant = 0, derive = false, analog = false;
     const P = pads[n], imp = impulsionsN[n], c = commande(n), clavier = c === 'auto' || c === 'clavier', manette = c === 'auto' || c === 'manette';
     if (clavier) {
@@ -1573,6 +1532,7 @@
     return cmd;
   }
   function commandesJoueur() {
+    if (commande(0) === 'volant') return commandeVolant(0);
     let gaz = 0, frein = 0, volant = 0, derive = false;
     const c0 = commande(0), clavier = c0 === 'auto' || c0 === 'clavier', manette = c0 === 'auto' || c0 === 'manette';
     if (clavier) {
@@ -1664,6 +1624,7 @@
     const m = c === 'auto' || c === 'manette' ? ms[n] : null, codes = ['gaz', 'gauche', 'frein', 'droite'].map(a => toucheDe(n, a)[0]);
     const texteClavier = codes.every(k => /^Numpad\d$/.test(k || '')) ? 'pavé numérique (' + codes.map(k => k.slice(6)).join(' ') + ')' : 'clavier (' + codes.map(nomTouche).join(' ') + ')';
     const morceaux = [];
+    if (c === 'volant') morceaux.push('volant / pédalier');
     if (m) morceaux.push('manette');
     else if (c === 'manette') morceaux.push('manette (non détectée)');
     if (c === 'auto' || c === 'clavier') morceaux.push(texteClavier);
@@ -3666,7 +3627,8 @@
       : retro.attente.catch(() => null).then(() => creerMoteurRetro(principal));
     if (retro.principal !== principal) { libererRenduSecondaire(); retro.principal = principal; }
     if (retro.rendu) return Promise.resolve(retro.rendu);
-    retro.attente = window.FRenderWebGPU.create($('retro-rendu'), { sharedGpu: principal.gpu, indexRegisteredShapes: true,
+    const creerSecondaire = principal.gpu ? window.FRenderWebGPU.create : (el, options) => Promise.resolve(window.FRender.create(el, options));
+    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, indexRegisteredShapes: true,
       msaa: 0, shadowMapScale: 1, reflections: false, sea: false, overlayLighting: 'world', tonemap: principal.stats?.tonemap || 'ferro' }).then(moteur => {
       if (principal !== rendu || principal !== retro.principal || principal.stats.deviceLost) { moteur.dispose(); return null; }
       try {
@@ -4101,7 +4063,8 @@
     ev.p[0] = p.x; ev.p[1] = p.y; ev.p[2] = p.z;
     ev.cap = p.cap; ev.tangage = p.tangage; ev.roulis = p.roulis; ev.braquage = p.braquage; ev.roule = roule; ev.rebond = p.rebond; ev.v = etat.v;
     ev.zonesDegats = etat.degats?.zones || null;
-    ev.feuStop = (etat.rapport < 0 ? etat.gaz : etat.frein) > .01;
+    ev.salissure = etat.salissure || 0; ev.depotNeige = !!etat.depotNeige;
+    ev.feuStop = (etat.rapport < 0 && !etat.boiteH ? etat.gaz : etat.frein) > .01;
     ev.etatPneus = etatPneus || null;
     return ev;
   }
@@ -4771,6 +4734,7 @@
       if (detail && opt.foveal && suivie?.etat) {
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
+      if (!rendu.gpu && vue === 'cockpit') B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
       rendu.draw(cam, sortie, { time: horlogeReelle, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: opt.raycast ? vis?.masqueLots : null, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
@@ -5333,7 +5297,30 @@
       ctx.fillStyle = CARTE_BLANC; ctx.fillText(t, X, Y);
     }
   }
+  function cheminsCarte(ctx, c, debut, fin, u, projeter) {
+    if (!c.rallye) return;
+    ctx.lineWidth = Math.max(1, 2.1*u); ctx.strokeStyle = '#cf9565'; ctx.lineCap = 'round';
+    for (const p of c.rallye.chemins) {
+      const tourMin = c.ouvert ? 0 : Math.ceil((debut-p.fin)/c.longueur);
+      const tourMax = c.ouvert ? 0 : Math.floor((fin-p.debut)/c.longueur);
+      for (let tour=tourMin; tour<=tourMax; tour++) {
+        const origine=tour*c.longueur, a=Math.max(p.debut,debut-origine), b=Math.min(p.fin,fin-origine);
+        if (a>=b) continue;
+        ctx.beginPath();
+        for (let s=a;;s=Math.min(b,s+8)) {
+          const q=projeter(s,B.rallye.axe(c,p,s));
+          if (s===a) ctx.moveTo(q[0],q[1]); else ctx.lineTo(q[0],q[1]);
+          if (s===b) break;
+        }
+        ctx.stroke();
+      }
+    }
+  }
   function peindreFondCarte(ctx, c, f, W, H, densite) {
+    cheminsCarte(ctx,c,0,c.longueur,f.u,(s,d)=>{
+      const e=B.circuit.echantillon(c,s,ECH_CARTE);
+      return [f.ox+(e.x-Math.sin(e.cap)*d)*f.e, f.oz+(e.z+Math.cos(e.cap)*d)*f.e];
+    });
     const pas = Math.max(1, Math.floor(1.2 / Math.max(1e-6, f.e * c.pas)));
     ctx.beginPath();
     for (let i = 0; i < c.n; i += pas) {
@@ -5405,9 +5392,10 @@
     const ppm = (cy - 12 * u) / Math.max(90, demi);
     const p0 = B.circuit.echantillon(c, centre, ECH_CARTE), x0 = p0.x, z0 = p0.z, ca = Math.cos(p0.cap), sa = Math.sin(p0.cap);
     const P = PT_CARTE;
-    const proj = s => {
-      const e = B.circuit.echantillon(c, s, ECH_CARTE), dx = e.x - x0, dz = e.z - z0;
-      P[0] = cx + (-sa * dx + ca * dz) * ppm; P[1] = cy - (ca * dx + sa * dz) * ppm;
+    const proj = (s,d=0) => {
+      const e = B.circuit.echantillon(c, s, ECH_CARTE);
+      const dx = e.x - x0 - (d ? Math.sin(e.cap)*d : 0), dz = e.z - z0 + (d ? Math.cos(e.cap)*d : 0);
+      P[0] = cx + (-sa * dx + ca * dz) * ppm; P[1] = cy - (ca * dx + sa * dz) * ppm; return P;
     };
     const dist = s => c.ouvert ? s - centre : B.circuit.ecart(c, centre, s);
     let debut, fin;
@@ -5424,6 +5412,7 @@
       }
     };
     const U = u * 1.25;
+    cheminsCarte(ctx,c,debut,fin,U,proj);
     chemin(debut, fin); tuberCarte(ctx, U);
     // virages serrés (ambre) et épingles (rouge) : l'âme du tube se teinte de l'entrée à la sortie
     if (B.virages && B.virages.planifier) {
@@ -5796,7 +5785,7 @@
       // nom du pilote sur la vitesse, comme les incrustations de vitesse des retransmissions ; pas pour « Vous »
       const nv = H['h-v-nom'];
       if (nv) { const n = nomCourt(j), voirNom = n !== 'Vous'; if (voirNom) texte(nv, n); if (nv.hidden === voirNom) nv.hidden = !voirNom; }
-      texte(H['h-rapport'], et.rapport < 0 ? 'R' : String(et.rapport));
+      texte(H['h-rapport'], et.rapport < 0 ? 'R' : et.rapport === 0 ? 'N' : String(et.rapport));
       const PV = B.conduite.params(et), [rBas, rHaut] = PV.barreRegime;
       style(barre, '--r', clamp((et.regime - rBas) / (rHaut - rBas), 0, 1).toFixed(3));
       classe(H['h-regime'], 'passer', et.regime > (reglages.boite === 'manuelle' ? PV.passageManuelle : PV.passageAuto) && et.rapport > 0 && et.rapport < PV.vitessePointe.length);
@@ -6289,7 +6278,8 @@
     { nom: 'Forêts et côtes', ids: ['forets-du-pacifique', 'marseille', 'karst-et-lagon'] },
     { nom: 'Montagnes et cols', ids: ['route-des-cimes', 'larche'] },
     { nom: 'Terres sauvages', ids: ['sierra', 'nord-atlantique', 'baikal'] },
-    { nom: 'Speedway', ids: ['ovale-des-forges'] }
+    { nom: 'Speedway', ids: ['ovale-des-forges'] },
+    { nom: 'Sauts', ids: ['grand-huit'] }
   ];
   // Ordre de l'aperçu : les circuits des familles bout à bout (‹ › de l'aperçu et du récapitulatif, compteur « 04 / 09 »).
   const ORDRE_CIRCUITS = FAMILLES_CIRCUITS.flatMap(f => f.ids);
@@ -6552,6 +6542,10 @@
     if (t.name === 'partage') { reglages.partage = t.value === 'cote' ? 'cote' : 'haut-bas'; sauverReglages(); }
     if (t.name === 'vehicule' && B.voiture205) { reglages.vehicule = t.value === '205' ? '205' : 'monoplace'; sauverReglages(); majChoixVoiture(); }
     if (t.name === 'teinte205' && B.voiture205) { reglages.teinte205 = B.voiture205.teinteDe(t.value).id; sauverReglages(); majChoixVoiture(); }
+    if (/^transmission[0-3]$/.test(t.name) && ['auto','palettes','h'].includes(t.value)) {
+      postes[+t.name.slice(-1)].mode = t.value; captureVolant = null; reglages.volants = postes;
+      sauverReglages(); majCommandes(); return;
+    }
     if (/^r?cmd[0-3]$/.test(t.name) && NOMS_COMMANDES[t.value]) {
       const n = +t.name.slice(-1);
       reglages.commandes = [0, 1, 2, 3].map(commande); reglages.commandes[n] = t.value; souris.active = false; sauverReglages();
@@ -6611,7 +6605,7 @@
     if (choix && son && son.klaxon) son.klaxon(choix.klaxon, { gain: .75 });
   });
   const NOMS_ACTIONS = { gaz: 'Accélérer', frein: 'Freiner', gauche: 'Gauche', droite: 'Droite', derive: 'Dérive', haut: 'Rapport +', bas: 'Rapport −', vue: 'Vue', troll: 'Troll / geste' };
-  const NOMS_COMMANDES = { auto: 'Auto', manette: 'Manette', clavier: 'Clavier', souris: 'Souris' };
+  const NOMS_COMMANDES = { auto: 'Auto', manette: 'Manette', volant: 'Volant', clavier: 'Clavier', souris: 'Souris' };
   // Lot C : nom de chaque choix de caméra -> rang du pilote local qu'il règle.
   const RANGS_VUE = { vue: 0, vue2: 1, vue3: 2, vue4: 3, vuePret: 0, vuePret2: 1, vuePret3: 2, vuePret4: 3,
     vueDepart: 0, vueDepart2: 1, vueDepart3: 2, vueDepart4: 3 };
@@ -6642,6 +6636,20 @@
     for (const n of [0, 1, 2, 3]) {
       html += '<div class="joueur-commandes"><h3>Joueur ' + (n + 1) + '</h3><fieldset class="choix-commande"><legend>Commande</legend>';
       for (const c of Object.keys(NOMS_COMMANDES)) html += '<label><input type="radio" name="rcmd' + n + '" value="' + c + '"' + (commande(n) === c ? ' checked' : '') + '><span>' + NOMS_COMMANDES[c] + '</span></label>';
+      if (commande(n) === 'volant') {
+        html += '</fieldset><fieldset><legend>Transmission</legend>';
+        for (const [m, nom] of [['auto','Automatique'], ['palettes','Palettes / séquentielle'], ['h','Levier en H']]) html += '<label><input type="radio" name="transmission' + n + '" value="' + m + '"' + ((postes[n].mode || 'auto') === m ? ' checked' : '') + '><span>' + nom + '</span></label>';
+        html += '</fieldset><p>Centrez le volant, relâchez les pédales et placez le levier au point mort. Choisissez une commande, actionnez-la à fond, puis enregistrez sa position.</p><p id="lecture-volant-' + n + '" role="status"></p><div class="liaisons-volant">';
+        for (const [a, nom] of Object.entries(B.commandesVolant.noms)) {
+          if ((a === 'ar' || /^r[1-6]$/.test(a)) && postes[n].mode !== 'h') continue;
+          if ((a === 'haut' || a === 'bas') && postes[n].mode !== 'palettes') continue;
+          const l = postes[n][a], attente = captureVolant?.n === n && captureVolant.action === a;
+          html += '<button type="button" data-volant="' + a + '" data-n="' + n + '">' + nom + ' · ' + (attente ? 'Enregistrer' : l ? (l.type === 'axe' ? 'Axe ' : 'Bouton ') + (l.index+1) : 'Affecter') + '</button>';
+          if (l) html += '<button type="button" data-del-volant="' + a + '" data-n="' + n + '" aria-label="Effacer ' + nom + '">×</button>';
+        }
+        html += '</div>' + (captureVolant?.n === n ? '<button type="button" data-annule-volant>Annuler</button>' : '') + '</div>';
+        continue;
+      }
       html += '</fieldset><p class="etat-manette" id="r-manette-joueur-' + n + '-status"></p><table class="table-touches"><thead><tr><th>Action</th><th colspan="2">Clavier</th><th>Manette</th></tr></thead><tbody>';
       for (const a of ACTIONS) {
         const l = toucheDe(n, a);
@@ -6664,6 +6672,25 @@
     majEtatManettes(true);
   }
   $('r-commandes').addEventListener('click', e => {
+    const v = e.target.closest('button');
+    if (v && v.dataset.annuleVolant !== undefined) { captureVolant = null; majCommandes(); return; }
+    if (v?.dataset.delVolant) {
+      delete postes[+v.dataset.n][v.dataset.delVolant]; captureVolant = null;
+      reglages.volants = postes; sauverReglages(); majCommandes(); return;
+    }
+    if (v?.dataset.volant) {
+      const n = +v.dataset.n, action = v.dataset.volant;
+      if (captureVolant?.n === n && captureVolant.action === action) {
+        if (!captureVolant.suivi.choix) return;
+        B.commandesVolant.affecter(postes[n], action, captureVolant.suivi.choix);
+        reglages.volants = postes; sauverReglages(); captureVolant = null;
+      } else {
+        if (!appareilsVolant.length) { texte($('lecture-volant-' + n), 'Branchez le matériel et appuyez sur un bouton pour l’activer.'); return; }
+        captureTouche = captureManette = null;
+        captureVolant = {n, action, suivi: B.commandesVolant.capture(appareilsVolant)};
+      }
+      majCommandes(); return;
+    }
     const b = e.target.closest('button.touche');
     if (b && b.dataset.padAction) {
       const n = +b.dataset.n, p = manetteConfiguration(n) || manettes[n] || (manettes.length === 1 ? manettes[0] : null);
@@ -6722,9 +6749,17 @@
       (captureManette.suivi.raison === 'deconnectee' ? 'manette non reçue. Rebranchez-la ou activez les commandes de jeu dans Edge.' : captureManette.suivi.pret ? 'actionnez la commande souhaitée. Select / View annule.' : 'relâchez tous les boutons et les sticks.') :
       nbManettes ? nbManettes + ' manette' + (nbManettes > 1 ? 's reçues' : ' reçue') + ' · testez les pédales et le stick ci-dessous.' :
       consoleXbox ? 'Manette non reçue. Maintenez Menu ≡ pour passer aux commandes de jeu dans Edge, puis appuyez sur A.' : 'Appuyez sur un bouton de la manette pour la détecter.');
-    for (const n of [0, 1]) {
+    for (const n of [0, 1, 2, 3]) {
+      if (commande(n) === 'volant') {
+        const el = $('lecture-volant-' + n), e = lecturesVolant[n];
+        if (el) texte(el, appareilsVolant.length ? (captureVolant?.n === n ?
+          (captureVolant.suivi.choix ? 'Position détectée · enregistrez la butée ou le rapport.' : 'Actionnez la commande à affecter.') :
+          'Direction ' + Math.round((e.volant || 0)*100) + ' % · gaz ' + Math.round((e.gaz || 0)*100) + ' % · frein ' + Math.round((e.frein || 0)*100) + ' % · embrayage ' + Math.round((e.embrayage || 0)*100) + ' %' +
+          (postes[n].mode === 'h' ? ' · rapport ' + (e.rapportDirect === -1 ? 'R' : e.rapportDirect || 'N') : '')) : 'Appuyez sur un bouton du matériel pour le détecter.');
+        continue;
+      }
       const el = $('r-manette-joueur-' + n + '-status'); if (!el) continue;
-      const p = manetteConfiguration(n), entree = n ? pad2.entrees : pad.entrees;
+      const p = manetteConfiguration(n), entree = pads[n].entrees;
       B.commandesManette.lire(p, configurationsManettes[n], entree);
       texte(el, p ? 'Gaz ' + Math.round(entree.gaz * 100) + ' % · frein ' + Math.round(entree.frein * 100) + ' % · volant ' + Math.round(entree.volant * 100) + ' %' : 'Aucune manette affectée');
     }
@@ -6732,6 +6767,7 @@
   // la touche suivante prend la place choisie ; elle quitte toute autre action, des deux joueurs
   addEventListener('keydown', e => {
     if (ecran === 'erreur') return;
+    if (captureVolant) { if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); captureVolant = null; majCommandes(); } return; }
     if (captureManette) {
       e.preventDefault(); e.stopImmediatePropagation();
       if (e.code === 'Escape') { captureManette = null; majCommandes(); }
@@ -7087,19 +7123,7 @@
       // pluie projetée et vitre : celles du joueur 2 aussi, à deux
       if (!pluieVue) pluieVue = B.meteo.creerPluie($('meteo'), { gpu: () => rendu?.gpu });
       if (duo && !pluieVue2) pluieVue2 = B.meteo.creerPluie($('meteo2'), { gpu: () => rendu?.gpu });
-      if (B.vitre) {
-        if (!vitreVue) vitreVue = B.vitre.creer($('vitre'), { gpu: () => rendu?.gpu });
-        if (duo && !vitreVue2) vitreVue2 = B.vitre.creer($('vitre2'), { graine: 2, gpu: () => rendu?.gpu });
-        for (const V of vues) if (!V.vitreContexte) V.vitreContexte = {};
-        // Compiler, allouer et exercer l'optique sous le voile, y compris au départ d'une course sèche.
-        // La première averse n'a ainsi pas à créer son pipeline. L'état des dépôts reste vierge.
-        if (B.vitre.prechauffer) {
-          const optique = { qualite: profilDe(S).palier, sourceScene: canvas, dpr: window.devicePixelRatio || 1,
-            actif: true, intensite: reglages.gouttes };
-          B.vitre.prechauffer(vitreVue, optique);
-          if (duo) B.vitre.prechauffer(vitreVue2, optique);
-        }
-      }
+
       // tunnel : axe de la scène, puis un état de lampes par vue (le joueur 2 a son propre lissage)
       if (scene) {
         preparerTunnel(c);
@@ -7643,7 +7667,6 @@
       if (S.rouleVu) S.rouleVu.fill(0);
       if (S.rouleVrai) S.rouleVrai.fill(NaN);
       if (B.sillage) S.sillage = B.sillage.creer();
-      if (B.vitre) { if (vitreVue) B.vitre.effacer(vitreVue); if (vitreVue2) B.vitre.effacer(vitreVue2); }
       // 10. première vraie image, sous le voile
       await etape('image', !leger);
       periode = (B.cadence && B.cadence.periode && B.cadence.periode()) || prepa.periode || dureeImage;
@@ -7719,6 +7742,7 @@
     B.qualite.avancer(palier, 0, { actif: false });
     B.mesures.reinitialiser();
   }
+  let garage;
   function image(t) {
     if (ecran === 'erreur') return;
     imageDemandee = requestAnimationFrame(image);
@@ -7754,6 +7778,14 @@
       for (let n = 0; n < nbp; n++) resume += (n ? ' · ' : '') + 'Joueur ' + (n + 1) + ' : ' + entreeDe(n, nbp > 1, nbp);
       texte($('p-manettes'), resume + '.');
     }
+    const garageVisible = ecran === 'preparation' && !$('p-pilotes').hidden && !$('o-voiture').hidden &&
+      !$('o-voiture').closest('[data-page-inactive]') && !prepa.voile;
+    if (garageVisible && !garage) {
+      garage = B.garage.creer($('garage-modele'), $('garage-nom'), $('garage-statut'));
+      $('garage-gauche').addEventListener('click', () => garage.tourner(-Math.PI / 8));
+      $('garage-droite').addEventListener('click', () => garage.tourner(Math.PI / 8));
+    }
+    garage?.image(t, garageVisible, rendu, reglages.vehicule, reglages.teinte205);
     menuArcade.image(t, ecran === 'preparation', gpuModeste || reglages.qualite === 'low');
     // Aucune simulation ni image de course derrière les écrans opaques ; les entrées et le compte à rebours restent actifs.
     if (menuOpaque()) { tPrec = 0; B.cadence.oublier(cadence); return; }
@@ -7967,7 +7999,7 @@
     }
     Object.assign(reglages, f.valeurs);
     resultat.appliques = f.reference; resultat.gardes = f.gardes;
-    gpuModeste = resultat.selection === 'low';
+    gpuModeste = B.autoconfig.recommander(capacitesDeclarees()).mobile || resultat.selection === 'low';
     capacitesRendu = Object.freeze({ ...capacitesRendu, gpuModeste });
     Object.assign(palier, { n: 0, somme: 0, compte: 0, t: 0, aise: 0 });
     B.graphismes.stabiliser(etatProfils, reglages.qualite, 0, horlogeProfils());
@@ -7977,7 +8009,7 @@
   }
   async function detecterGraphismes(auDemarrage = false) {
     if (detectionGraphiqueActive || !rendu || contexteRenduPerdu || session?.enLigne || EL?.R) return null;
-    const A = B.autoconfig, empreinte = empreinteDetection(), methode = A.METHODE_WEBGPU;
+    const A = B.autoconfig, empreinte = empreinteDetection(), methode = rendu.gpu ? A.METHODE_WEBGPU : A.METHODE_PASSIVE;
     const boite = $('autodetection'), etape = $('detection-texte'), jauge = $('detection-progres');
     const foyer = document.activeElement;
     let masque = pageCachee();
@@ -7997,6 +8029,7 @@
       let resultat;
       try {
         if (interruption()) throw { motif: interruption() };
+        if (!rendu.gpu) throw { motif: 'rendu_webgl2' };
         const essai = await A.mesurerWebGPU({ device: rendu.gpu.device, largeur: canvas.width, hauteur: canvas.height,
           annule: () => !!interruption(), progression(texte, fraction) {
             if (interruption()) return;
@@ -8062,12 +8095,6 @@
   }
 
   async function demarrer() {
-    if (!navigator.gpu) {
-      erreur('WebGPU indisponible', window.isSecureContext
-        ? 'BITUME nécessite WebGPU. Vérifiez que l’accélération graphique est active dans votre navigateur.'
-        : 'Ouvrez BITUME en HTTPS pour activer WebGPU.');
-      return;
-    }
     try {
       // ombres photo (src/ombres.js) : tuile de 512² ; à 1024², des dents rampent sous la casquette de la planche.
       // Bloc PCSS compilé seulement si la pénombre variable sert (B.ombres.reglages.pcssFine) : shader plus court sinon.
@@ -8075,7 +8102,7 @@
       // Dual-Kawase à sa force par défaut (bloomStrength 1). Tonemap AgX, défaut du moteur, depuis 0.2.353 (David, 28/11,
       // après l'essai : « fais au mieux, moi je vois pas difference ») : noirs plus profonds, hautes lumières qui tournent
       // au blanc sans virer, et l'habitacle que le halo éclaircissait retrouve au sec ses sombres de 0.2.350. FERRO ne
-      // garde la courbe « ferro » que pour une image identique sous WebGL2 ; BITUME rend en WebGPU seul. ?rendu=ferro
+      // garde la courbe « ferro » pour les images de référence sous WebGL2. ?rendu=ferro
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
@@ -8084,26 +8111,32 @@
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.
       const recoMateriel = B.autoconfig.recommander(capacitesDeclarees());
-      if (recoMateriel.xbox) Object.assign(optionsRendu, { resolution: 'native', maxPixels: 1280 * 720, renderScale: 1 });
+      // Fixer la taille avant la toute première allocation des cibles, y compris en orientation paysage.
+      const plafondMobile = 960 * 540;
+      if (recoMateriel.xbox) Object.assign(optionsRendu, { maxPixels: 1280 * 720, renderScale: 1 });
+      if (recoMateriel.mobile && !recoMateriel.xbox)
+        Object.assign(optionsRendu, { maxPixels: plafondMobile, msaa: 0, shadowMapScale: 1, reflections: false });
       if (pageCachee()) await pageVisible();
       contexteFragile = recoMateriel.mobile || (/AppleWebKit\//i.test(navigator.userAgent) && !/Chrome|Chromium|Android|Edg/i.test(navigator.userAgent));
       gpuModeste = recoMateriel.selection === 'low';
       try {
-        rendu = await window.FRenderWebGPU.create(canvas, { ...optionsRendu, onDeviceLost: signalerPerteGPU });
-        rendu.plafondInitial = recoMateriel.xbox ? 1280 * 720 : recoMateriel.mobile ? 0 : (gpuModeste ? 1600 * 900 : 2560 * 1440);
+        const demande = new URLSearchParams(location.search).get('moteur') || 'auto';
+        const fournisseurs = { webgl2(c, options) {
+          B.sauteVentWebGPU.preparerWebGL();
+          return window.FRender.create(c, recoMateriel.xbox ? { ...options, resolution: 'native' } : options);
+        } };
+        if (recoMateriel.xbox) fournisseurs.webgpu = (c,options) => window.FRenderWebGPU.create(c, { ...options, resolution: 'native' });
+        const moteur = await window.FRenderBackends.create(canvas, { ...optionsRendu, backend: demande, onDeviceLost: signalerPerteGPU }, fournisseurs);
+        rendu = moteur.renderer; canvas = moteur.canvas; moteur.activate();
+        rendu.plafondInitial = recoMateriel.xbox ? 1280 * 720 : recoMateriel.mobile ? plafondMobile : (gpuModeste ? 1600 * 900 : 2560 * 1440);
       } catch (e) {
-        if (!contexteRenduPerdu) {
-          console.error(e);
-          const cause = String(e?.message || e);
-          erreur(cause === 'Aucun adaptateur WebGPU' ? 'Aucun adaptateur WebGPU disponible' : 'Le rendu WebGPU n’a pas pu démarrer',
-            cause === 'Aucun adaptateur WebGPU' ? 'Vérifiez que l’accélération graphique est active dans votre navigateur, puis relancez BITUME.' : cause);
-        }
+        if (!contexteRenduPerdu) erreur('Rendu 3D indisponible', String(e?.message || e));
         return;
       }
       if (contexteRenduPerdu || rendu.stats.deviceLost) { signalerPerteGPU(); rendu.dispose(); return; }
       const gpu = rendu.gpu;
-      const info = gpu.adapter.info || {};
-      materielRendu = ['WebGPU', info.vendor, info.architecture, info.device, info.description, gpu.device.limits.maxTextureDimension2D, navigator.hardwareConcurrency || 0].filter(Boolean).join('|');
+      const info = gpu?.adapter.info || {};
+      materielRendu = [rendu.stats.backend, info.vendor, info.architecture, info.device, info.description, gpu?.device.limits.maxTextureDimension2D, navigator.hardwareConcurrency || 0].filter(Boolean).join('|');
       // raccord FERRO : cibles gardées malgré 120 rendus sans usage (sinon une variante chauffée peut être libérée)
       if (rendu.retain) rendu.retain(true);
       // ce que le moteur a réellement ouvert, et non ce que le menu demande : src/graphismes.js ne promet pas
@@ -8111,12 +8144,12 @@
       capacitesRendu = B.graphismes.capacites(optionsRendu, gpuModeste, window.devicePixelRatio || 1);
       palier.n = gpuModeste ? 1 : 0;
       const mesure = lireStock(B.autoconfig.CLE, null);
-      if (!B.autoconfig.cacheValide(mesure, empreinteDetection()) || mesure.methode !== B.autoconfig.METHODE_WEBGPU)
+      if (!B.autoconfig.cacheValide(mesure, empreinteDetection()) || mesure.methode !== (gpu ? B.autoconfig.METHODE_WEBGPU : B.autoconfig.METHODE_PASSIVE))
         await detecterGraphismes(true);
       else {
         derniereDetection = mesure;
         if (mesure.statut === 'ok') {
-          gpuModeste = mesure.selection === 'low';
+          gpuModeste = recoMateriel.mobile || mesure.selection === 'low';
           capacitesRendu = Object.freeze({ ...capacitesRendu, gpuModeste });
         }
       }
@@ -8296,7 +8329,10 @@
     // ce que le banc et le contrôle visuel vérifient sans toucher au jeu : la scène installée et le profil résolu
     get menuArcade() { return menuArcade.stats(); },
     get scene() { return scene; }, get profil() { return profilDe(session); }, get ancre() { return etatProfils.decor; },
-    get vitres() { return { j1: vitreVue ? vitreVue.stats : null, j2: vitreVue2 ? vitreVue2.stats : null }; },
+    get vitres() {
+      const vitrage = vue => vue && session?.modeles[vue.suivie || 0]?.surfaceVerre || null;
+      return { j1: vitrage(session), j2: vitrage(session?.vueJ2) };
+    },
     get son() { return son ? son.stats() : null; }, get palier() { return palier.n; }, get gpuModeste() { return gpuModeste; },
     demo: i => demoDirecte(i === undefined ? reglages.circuit : i), // lance la démo sans attendre les cinq secondes, dans la tâche de l'appelant ('sans-fin' : la Route sans fin)
     // Prépare et lance une séance comme le menu : { type: course|chrono|duo|demo|vitrine, circuit, conditions }.

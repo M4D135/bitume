@@ -174,3 +174,63 @@ test('feu : foyers posés sur le capot, entre le pied du pare-brise et les phare
   }
   assert.strictEqual(G.modele({ teinte: 'bleu-topaze' }).foyersFeu, F);
 });
+
+test('optique arrière de la 205 : les freins allument les cabochons et leurs stries, puis rendent leur couleur', () => {
+  const mod = G.modele({teinte:'bleu-topaze'});
+  const pose = {p:[0,0,0], cap:0, tangage:0, roulis:0, roule:0, braquage:0};
+  for (const detail of ['complet', 'moyen']) {
+    const formes = G.FORMES[detail].optiquesArriere;
+    for (const groupe of ['stop','striesStop','antibrouillard','clignotantArriere','recul','fondOptique'])
+      assert(formes.some(f => f.groupe === groupe), detail + ' ' + groupe);
+    const freins = formes.filter(f => ['stop','striesStop'].includes(f.groupe));
+    assert(freins.every(f => f.triangles > 8));
+    const arret = []; pose.feuStop = false; V.poser(mod, pose, arret, {detail});
+    const couleurRepos = new Map(formes.map(f => [f.nom, [...arret.find(o => o.shape === f.nom).color]]));
+    for (const freiner of [true,false]) {
+      const objets = []; pose.feuStop = freiner; V.poser(mod, pose, objets, {detail});
+      for (const f of formes) {
+        const o = objets.find(objet => objet.shape === f.nom);
+        if (freiner && freins.includes(f)) assert(o.emissive > 1, f.groupe);
+        else { assert(!o.emissive, f.groupe); assert.deepEqual([...o.color], couleurRepos.get(f.nom)); }
+      }
+    }
+  }
+});
+
+test('pilote assis à gauche, mains mobiles sur le volant, tête visible de dehors et habitacle vide après évacuation', () => {
+  const mod = G.modele({teinte:'rouge-vallelunga'}), pilote = mod.conducteur;
+  const pose = {p:[0,0,0], cap:0, tangage:0, roulis:0, roule:0, braquage:0};
+  const gant = pilote.mains[0].shape, tete = pilote.tete[0].shape;
+  function objets(cockpit, angle, dehors = false) {
+    const sortie = []; pose.braquage=angle; pose.pilote={dehors};
+    if (cockpit) V.cockpit(mod, pose, sortie, {braquage:angle,regime:900,kmh:0,rapport:1});
+    else V.poser(mod, pose, sortie, {detail:'complet'});
+    return sortie;
+  }
+  assert(mod.oeil[2] < 0); assert.equal(pilote.mains.length, 8);
+  const profil = objets(false,0); assert(profil.some(o => o.shape === tete));
+  assert(pilote.mains.every(main => profil.some(o => o.shape === main.shape)));
+  const dedans = objets(true,0); assert(!dedans.some(o => o.shape === tete));
+  const neutre = [...dedans.find(o => o.shape === gant).p];
+  const tourne = objets(true,.18).find(o => o.shape === gant);
+  assert(Math.hypot(...tourne.p.map((x,i) => x-neutre[i])) > .03);
+  for (const cockpit of [true,false]) assert(!objets(cockpit,0,true).some(o => o.shape === gant || o.shape === tete));
+  assert(!mod.epave.some(p => p.pilote));
+});
+
+test('la colonne garde son inclinaison et le motif du volant tourne en vues cockpit, complète et moyenne', () => {
+  const mod=G.modele({teinte:'bleu-topaze'});
+  for(const detail of ['cockpit','complet','moyen']) for(const cap of [0,Math.PI/2,-Math.PI/2,Math.PI,.71]) {
+    const pose={p:[0,0,0],cap,tangage:cap===.71?.12:0,roulis:cap===.71?-.08:0,roule:0};
+    const M=V.attitude(pose.cap,pose.tangage,pose.roulis), attendu=V.mul(M,G.VOLANT_M[1]);
+    const originale=V.mul(M,G.VOLANT_M[0]);
+    for(const braquage of [0,.05,-.09]){
+      const objets=[];pose.braquage=braquage;
+      if(detail==='cockpit')V.cockpit(mod,pose,objets,{braquage,regime:900,kmh:0,rapport:1});else V.poser(mod,pose,objets,{detail});
+      const o=objets.find(o=>o.shape===G.FORMES[detail].volant[0].nom), axes=V.euler(...o.r);
+      assert(Math.hypot(...axes[1].map((x,i)=>x-attendu[i]))<1e-5);
+      const dot=axes[0].reduce((v,x,i)=>v+x*originale[i],0);
+      assert(Math.abs(dot-Math.cos(braquage*G.RAPPORT_DIRECTION))<1e-5);
+    }
+  }
+});

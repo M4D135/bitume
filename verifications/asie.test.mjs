@@ -58,7 +58,7 @@ verifier('catalogue actuel et définitions historiques de brume-de-jade', () => 
     ['val-brule', 11, 4200], ['port-sable', 29, 3600], ['haut-col', 47, 5200],
     ['lande-noire', 83, 4600], ['roche-fauve', 107, 4800]
   ]);
-  const selection = catalogue.filter(k => k.id === 'brume-de-jade');
+  const selection = catalogue.flatMap(k => k.troncons || [k]).filter(k => k.id === 'brume-de-jade');
   assert.equal(selection.length, 1);
   const [k] = selection;
   assert.deepEqual([k.nom, k.theme, k.graine, k.longueur],
@@ -77,7 +77,7 @@ verifier('boucle fermée, départ droit, pente et trajectoire praticables', () =
 });
 verifier('terrain jade varié et relief asymétrique, bosquets bornés', () => {
   assert.ok(ete.arbres.length > 0 && ete.arbres.length < 200, 'bosquets présents et coût borné');
-  assert.equal(ete.vegetation.brins, 0, 'les terrasses sont dessinées dans les nappes');
+  assert(ete.vegetation.brins > 0 && ete.vegetation.brins === ete.vegetation.brinsTapis + 9 * (ete.vegetation.herbes - ete.vegetation.tuiles), 'brins du tapis et des touffes isolées');
   mesures.ete = palette(ete);
   assert.ok(mesures.ete.jade > .15, 'végétation jade présente dans les nappes');
   assert.ok(mesures.ete.nuances > 30);
@@ -128,7 +128,7 @@ verifier('quatre saisons sans déplacement de la route, des arbres ou des solide
 });
 verifier('qualité basse conserve le terrain, les arbres et les collisions', () => {
   const d = B.decor.construire(c, { qualite: 'low', saison: 'ete' });
-  memeGeometrie(ete, d); assert.equal(d.vegetation.brins, 0);
+  memeGeometrie(ete, d); assert.equal(d.vegetation.brins, d.vegetation.brinsTapis + 9 * (d.vegetation.herbes - d.vegetation.tuiles));
 });
 verifier('tracé et décor se reconstruisent sans dépendre du hasard global', () => {
   const copie = B.circuit.creer(131, options);

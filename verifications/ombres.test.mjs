@@ -135,7 +135,7 @@ await verifier('boîte : centre, axes et cotes de la caisse et des roues dans l\
     proche(b[c], [p.x, p.y, p.z][c] + F[c] * X + U[c] * Y, 'centre ' + c);
     proche(b[4 + c], F[c], 'avant ' + c); proche(b[8 + c], U[c], 'haut ' + c);
   }
-  proche(b[3], 1, 'force à 12 m'); proche(b[7], 2.10, 'demi-longueur'); proche(b[11], .34, 'demi-hauteur');
+  proche(b[3], .15, 'première image du fondu à 12 m'); proche(b[7], 2.10, 'demi-longueur'); proche(b[11], .34, 'demi-hauteur');
   proche(b[12], .63, 'demi-largeur'); proche(b[13], .38, 'hauteur du centre');
   proche(b[14], R[0].x - X, 'essieu avant'); proche(b[15], R[2].x - X, 'essieu arrière');
   proche(b[16], R[0].r, 'rayon avant'); proche(b[17], Math.abs(R[0].z), 'demi-voie avant'); proche(b[18], R[0].l / 2, 'demi-largeur avant');
@@ -143,42 +143,48 @@ await verifier('boîte : centre, axes et cotes de la caisse et des roues dans l\
   assert.equal(b[19], 0); assert.equal(b[23], 0);
 });
 
+// Les positions cibles sont contrôlées après convergence du filtre temporel.
+function stabiliserContacts(...args) {
+  for (let i = 0; i < 100; i++) O.preparer(...args);
+}
 await verifier('choix : six places (quatre en Légère), portée 60 m, voitures de derrière après celles de devant', async () => {
   const etat = O.creer(), cam = camera();
   const poses = [10, 15, 20, 25, 30, 35, 40].map(devant);
-  O.preparer(etat, FINE, cam, poses, poses.length, -1, 0, 0, -1, 0);
+  stabiliserContacts(etat, FINE, cam, poses, poses.length, -1, 0, 0, -1, 0);
   let f = forces(etat, poses);
   assert.equal(etat.contacts.nombre, 6);
-  assert.deepEqual(f.slice(0, 5), [1, 1, 1, 1, 1]);
+  assert.ok(f.slice(0, 5).every(v => Math.abs(v - 1) < 1e-6));
   assert.ok(Math.abs(f[5] - 5 / 6) < 1e-6, 'sixième place selon l\'écart avec la septième (5 m sur 6) : ' + f[5]);
   assert.equal(f[6], 0);
-  O.preparer(etat, LEGERE, cam, poses, poses.length, -1, 0, 0, -1, 0);
+  stabiliserContacts(etat, LEGERE, cam, poses, poses.length, -1, 0, 0, -1, 0);
   f = forces(etat, poses);
   assert.equal(etat.contacts.nombre, 4);
   assert.ok(Math.abs(f[3] - 5 / 6) < 1e-6 && f[4] === 0, 'Légère : quatre places');
   // portée : entière jusqu'à 45 m, moitié à 52,5 m, rien à 60 m et au-delà
-  O.preparer(etat, FINE, cam, [devant(44), devant(52.5), devant(60), devant(80)], 4, -1, 0, 0, -1, 0);
+  stabiliserContacts(etat, FINE, cam, [devant(44), devant(52.5), devant(60), devant(80)], 4, -1, 0, 0, -1, 0);
   f = forces(etat, [devant(44), devant(52.5), devant(60), devant(80)]);
-  assert.ok(f[0] === 1 && Math.abs(f[1] - .5) < 1e-6 && f[2] === 0 && f[3] === 0, JSON.stringify(f));
+  assert.ok(Math.abs(f[0]-1) < 1e-6 && Math.abs(f[1] - .5) < 1e-6 && f[2] === 0 && f[3] === 0, JSON.stringify(f));
   // derrière la caméra à 20 m : 30 m de pénalité, après une voiture de devant à 45 m (Légère : quatre places pour cinq)
   const mixte = [devant(10), devant(20), devant(30), devant(45), pose(0, 20)];
-  O.preparer(etat, LEGERE, cam, mixte, 5, -1, 0, 0, -1, 0);
+  stabiliserContacts(etat, LEGERE, cam, mixte, 5, -1, 0, 0, -1, 0);
   f = forces(etat, mixte);
   assert.ok(f[3] > 0 && f[4] === 0, 'la voiture de derrière passe après celle de devant : ' + JSON.stringify(f));
   // poses invalides ignorées
-  O.preparer(etat, FINE, cam, [pose(NaN, 0), null, devant(12)], 3, -1, 0, 0, -1, 0);
+  stabiliserContacts(etat, FINE, cam, [pose(NaN, 0), null, devant(12)], 3, -1, 0, 0, -1, 0);
   assert.equal(etat.contacts.nombre, 1);
   // réglage : contact coupé en Légère, gardé ailleurs
   try {
     O.reglages.contactLegere = false;
-    O.preparer(etat, LEGERE, cam, poses, poses.length, -1, 0, 0, -1, 0); assert.equal(etat.contacts.nombre, 0, 'Légère sans contact');
-    O.preparer(etat, MOYENNE, cam, poses, poses.length, -1, 0, 0, -1, 0); assert.equal(etat.contacts.nombre, 6);
+    stabiliserContacts(etat, LEGERE, cam, poses, poses.length, -1, 0, 0, -1, 0); assert.equal(etat.contacts.nombre, 0, 'Légère sans contact');
+    stabiliserContacts(etat, MOYENNE, cam, poses, poses.length, -1, 0, 0, -1, 0); assert.equal(etat.contacts.nombre, 6);
   } finally { O.reglages.contactLegere = true; }
 });
 
 await verifier('continuité : aucune force ne saute quand une voiture double, sort de portée ou passe derrière la caméra', async () => {
   const etat = O.creer(), cam = camera();
   const pire = (P, poses, bouger, pas) => {
+    bouger(poses, 0);
+    stabiliserContacts(etat, P, cam, poses, poses.length, -1, 0, 0, -1, 0);
     let avant = null, max = 0;
     for (let i = 0; i <= pas; i++) {
       bouger(poses, i / pas);
@@ -212,7 +218,10 @@ await verifier('paliers : réglages du contact, tuile et pénombre (Fine, Moyenn
   assert.equal(etat.ombreProche, null, 'Légère : pas de tuile sans ombres');
   assert.equal(etat.penombre, null);
   O.preparer(etat, MOYENNE, cam, poses, 2, 0, 3, 9, 1, 0);
-  assert.deepEqual([c.ambiance, c.soleil, c.exposant, c.marge], [.85, .6, 4, 1.6]);
+  assert.ok(c.soleil < .85 && c.soleil > .6, 'transition progressive du palier');
+  stabiliserContacts(etat, MOYENNE, cam, poses, 2, 0, 3, 9, 1, 0);
+  assert.ok(Math.abs(c.soleil-.6)<1e-6 && Math.abs(c.exposant-4)<1e-6);
+  assert.deepEqual([c.ambiance, c.marge], [.85,1.6]);
   assert.ok(etat.ombreProche, 'Moyenne : tuile');
   assert.equal(etat.penombre, 'meteo');
   O.preparer(etat, FINE, cam, poses, 2, 0, 3, 9, 2, 0);

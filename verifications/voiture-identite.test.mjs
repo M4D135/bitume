@@ -31,7 +31,8 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite.json');
+// Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0372.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {

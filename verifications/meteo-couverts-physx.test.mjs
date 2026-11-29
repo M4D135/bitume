@@ -116,13 +116,13 @@ try {
     const avant = requetes; pa.dessiner({ t: 14, pluie: 0 }, camA, 0, options);
     assert.equal(requetes, avant); assert.equal(pa.stats.traits, 0); assert.equal(pa.stats.masquee, true);
   });
-  verifier('le raccord réel du jeu laisse la lentille tenir les gouttes en conduite et fait sécher la visière sous abri', () => {
+  verifier('la pluie est projetée dans le monde extérieur et le pare-brise reste seul en cockpit sous les vrais ouvrages', () => {
     const source = jeuRaccorde();
     const a = source.indexOf('  let pluieVue = null'), b = source.indexOf('  function naviguerManette(', a);
     assert.ok(a >= 0 && b > a);
     const v = { id: 0, etat: { v: 35 } }, S = { i: 0, suivie: 0, nature: { saison: { neige: false } }, meteo: { t: 12, pluie: 1 }, course: { c, physique, voitures: [v], joueur: v } };
     const executer = new Function('B', 'session', 'toile', `
-      const rendu = null;
+      const rendu = null, vueLourde = () => true;
       const elements = new Map(), $ = id => { if (!elements.has(id)) elements.set(id, toile()); return elements.get(id); };
       const window = { devicePixelRatio: 1 }, CATALOGUE = [{ theme: 'montagne' }], reglages = { gouttes: 1 }, DT = 1/120;
       const VUES_COURSE = ['poursuite', 'poursuite-proche', 'arceau', 'cockpit', 'nez', 'aileron-avant'];
@@ -130,45 +130,31 @@ try {
       let ecran = 'course'; const retourReglages = 'course';
       ${source.slice(a, b)}
       return { reglages, dessiner: (S, cam, palier = 'high', dt = 1/30, vue = 'cockpit') => dessinerMeteo(S, dt, cam, vue, { palier }),
-        pluie: (deux = false) => deux ? pluieVue2 : pluieVue, vitre: (deux = false) => deux ? vitreVue2 : vitreVue,
+        pluie: (deux = false) => deux ? pluieVue2 : pluieVue,
         pause: oui => { ecran = oui ? 'pause' : 'course'; } };
     `)({ ...B, meteo: { ...M, creerPluie: can => pluieMesuree(M, can) } }, S, toile);
     const dehors = camera(0), portail = camera(t.debut + 3, Math.PI);
     for (let i = 0; i < 90; i++) { S.meteo.t += 1 / 30; executer.dessiner(S, dehors); }
-    const vitre = executer.vitre(); assert.ok(vitre.stats.gouttes > 0);
-    assert.ok(S.pluieImage.traits === 0 && S.pluieImage.masquee, 'en cockpit la lentille tient les gouttes : aucune pluie projetée superposée');
-    const sequence = vitre.sequence; executer.dessiner(S, portail);
+    assert.equal(S.pluieImage.traits, 0);
+    executer.dessiner(S, portail, 'high', 1/30, 'poursuite');
     assert.equal(S.vitreContexte.abri, true);
-    assert.ok(executer.pluie().stats.traits > 20, 'le jeu ne coupe plus globalement la pluie depuis le portail');
-    assert.equal(vitre.sequence, sequence, 'aucun nouveau dépôt sous le toit'); assert.ok(vitre.stats.gouttes > 0, 'résidu conservé à l’entrée');
+    assert.ok(executer.pluie().stats.traits > 20, 'la pluie au-delà du portail reste visible');
     const statsJ1 = JSON.stringify(S.pluieImage), contexteJ1 = S.vitreContexte;
-    const J2 = { ...S, vitreContexte: null, meteo: { ...S.meteo, t: 28 } };
-    executer.dessiner(J2, camera(t.debut + 127, -Math.PI / 2), 'low');
-    assert.equal(JSON.stringify(S.pluieImage), statsJ1, 'le raccord J2 préserve les statistiques J1');
-    assert.equal(J2.pluieImage.candidats, 420, 'le palier réel atteint la pluie de J2');
-    assert.notEqual(executer.pluie(), executer.pluie(true)); assert.notEqual(executer.vitre(), executer.vitre(true));
+    const J2 = { ...S, vitreContexte:null, meteo:{ ...S.meteo, t:28 } };
+    executer.dessiner(J2, camera(t.debut + 127, -Math.PI / 2), 'low', 1/30, 'tele');
+    assert.equal(JSON.stringify(S.pluieImage), statsJ1);
+    assert.equal(J2.pluieImage.candidats, 420);
+    assert.notEqual(executer.pluie(), executer.pluie(true));
     assert.notEqual(J2.vitreContexte, contexteJ1); assert.equal(J2.vitreContexte.abri, true);
-    executer.pause(true); executer.dessiner(S, portail, 'high', 0);
-    assert.equal(S.vitreContexte.pause, true); assert.equal(vitre.sequence, sequence, 'le raccord en pause ne dépose aucune goutte');
-    executer.pause(false); executer.dessiner(S, portail);
-    for (let i = 0; i < 30 * 30; i++) B.vitre.mettreAJour(vitre, 1 / 30, S.vitreContexte);
-    assert.equal(vitre.sequence, sequence); assert.equal(vitre.stats.gouttes, 0, 'séchage résiduel');
-
-    executer.dessiner(S, dehors, 'high', 1/30, 'tele');
-    assert.ok(S.pluieImage.traits > 0); assert.equal(vitre.masquee, true, 'la caméra TV utilise la pluie extérieure');
     const statsJ2 = JSON.stringify(J2.pluieImage);
-    for (const vitesse of [0, 80]) {
-      v.etat.v = vitesse;
-      for (let i = 0; i < 10; i++) executer.dessiner(S, dehors, 'high', 1/30, 'poursuite');
-      assert.ok(S.pluieImage.traits === 0 && S.pluieImage.masquee, 'en poursuite comme en cockpit, une seule couche : la lentille');
-      assert.equal(vitre.masquee, false, 'la lentille tient les gouttes de poursuite, à l arrêt comme lancé');
+    for (const vitesse of [0, 80]) for (const vue of ['poursuite','tele','arceau','cockpit']) {
+      v.etat.v = vitesse; executer.dessiner(S, dehors, 'high', 1/30, vue);
+      if (vue === 'cockpit') assert.equal(S.pluieImage.traits, 0);
+      else assert.ok(S.pluieImage.traits > 0);
     }
-    assert.equal(JSON.stringify(J2.pluieImage), statsJ2, 'J2 garde sa pluie extérieure sous la galerie');
-    executer.reglages.gouttes = 0; executer.dessiner(S, dehors);
-    assert.ok(S.pluieImage.traits > 0 && vitre.masquee, 'pluie extérieure disponible sans gouttes sur la lentille');
-    executer.reglages.gouttes = 1;
-    B.vitre.liberer(vitre); executer.dessiner(S, dehors);
-    assert.ok(S.pluieImage.traits > 0, 'une toile de lentille indisponible laisse la pluie extérieure visible');
+    assert.equal(JSON.stringify(J2.pluieImage), statsJ2);
+    executer.reglages.gouttes = 0; executer.dessiner(S, dehors, 'high', 1/30, 'poursuite');
+    assert.ok(S.pluieImage.traits > 0, 'la préférence des vitres ne supprime pas les précipitations du monde');
     S.nature.saison.neige = true; executer.dessiner(S, dehors);
     assert.equal(S.pluieImage.traits, 0, 'aucun trait liquide pendant une chute de neige');
   });

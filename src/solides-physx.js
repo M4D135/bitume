@@ -3,7 +3,7 @@
 (function (B) {
   'use strict';
   const GROUPES = Object.freeze({ sol: 1, obstacles: 2, voitures: 4, debris: 8 });
-  const SURFACES = [null, 'piste', 'vibreur', 'herbe'];
+  const SURFACES = [null, 'piste', 'vibreur', 'herbe', 'terre'];
   let primitivesPhysiques;
   const vecteur = (v, n, nom) => {
     if ((!Array.isArray(v) && !ArrayBuffer.isView(v)) || v.length !== n || !Array.from(v).every(Number.isFinite)) throw new TypeError('PhysX : ' + nom);

@@ -16,6 +16,7 @@ function banc() {
   const appels = [];
   const c = vm.createContext({
     Math, reglages: { faune: 'high', retro: 'oui' }, canvas: { width: 1280, height: 720 },
+    estTactile: false,
     retro: { l: 200, h: 80 }, PORTEE_VUE: 6000,
     POSE_GLACES: { p: [0, 0, 0] }, ETATS_GLACES: [{ glaces }, { glaces }],
     $: () => ({ height: 128 }), clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
@@ -25,7 +26,7 @@ function banc() {
     } }
   });
   c.glacesVives = (S, vue) => c.reglages.retro === 'oui' && !S.regardArriere && (vue === 'cockpit' || vue === 'arceau');
-  for (const nom of ['creerChampsFaune', 'copierChampFaune', 'glaceVisibleFaune', 'cameraReflet', 'preparerChampsFaune', 'selectionnerChampsFaune'])
+  for (const nom of ['modeRetroEffectif', 'creerChampsFaune', 'copierChampFaune', 'glaceVisibleFaune', 'cameraReflet', 'preparerChampsFaune', 'selectionnerChampsFaune'])
     vm.runInContext(fonction(nom), c);
   const S = c.session = { type: 'duo', vue: 'cockpit', animaux: { id: 1 }, champsFaune: c.creerChampsFaune() };
   S.vueJ2 = Object.assign(Object.create(S), { vue: 'cockpit' });

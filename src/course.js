@@ -803,11 +803,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     return true;
   }
   function dansLaVoie(c, e, S) {
+    if (!Number.isFinite(S.dBox)) return Math.abs(ecart(c, e.s, (S.debut + S.fin) / 2)) <=
+      (S.fin - S.debut) / 2 && Math.abs(e.d - S.d) <= S.demi;
     const x = ecart(c, S.debut, e.s);
     return x >= 0 && x <= S.fin - S.debut && (S.cote || 1) * e.d > c.largeur / 2 + 1 &&
       B.circuit.surVoieStands(c, e.s, e.d, .25);
   }
   function dansLeGarage(c, e, S) {
+    if (!Number.isFinite(S.dBox)) return Math.abs(ecart(c, e.s, (S.garage0 + S.garage1) / 2)) <= (S.garage1 - S.garage0) / 2;
     return Math.abs(ecart(c, S.sBox, e.s)) <= 2.35 && Math.abs(e.d - S.dBox) <= 1.15 &&
       Math.cos(e.psi || 0) > .95;
   }
@@ -1219,5 +1222,5 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     };
   }
 
-  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, ASPIRATION, MUSCLE };
+  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, LIVREE_JOUEUR, ASPIRATION, MUSCLE };
 })(globalThis.BITUME = globalThis.BITUME || {});

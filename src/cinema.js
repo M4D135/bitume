@@ -236,7 +236,12 @@
       if (elevation > 80) continue;
       trajet.elevation = elevation;
       let valide = true;
-      for (let k = 0; k <= PAS_TRAJET; k++) if (!libre(C, placer(a, trajet, k / PAS_TRAJET, p), a.cible, marge)) { valide = false; break; }
+      for (let k = 0; k <= PAS_TRAJET; k++) {
+        placer(a, trajet, k / PAS_TRAJET, p);
+        if (!libre(C, p, a.cible, marge)) { valide = false; break; }
+        const cadre = objectif(viser(p, a.cible, a.type === 'panorama' ? 48 : 52), 16/9);
+        if (cadre.some(coin => impact(C, a.cible, coin, marge, .15) !== Infinity)) { valide = false; break; }
+      }
       if (valide) return trajet;
     }
     return null;

@@ -88,7 +88,7 @@ verifier('piste sèche figée : chauffée sèche ; météo variable ou mouillée
 });
 
 verifier('créations tardives : permises et comptées à part sous le voile, comptées par nom en course', () => {
-  const fabriquer = new Function('prepa', 'session', section('  function creationTardive(', '  const canvas = ') + 'return creationTardive;');
+  const fabriquer = new Function('prepa', 'session', section('  function creationTardive(', '  let canvas = ') + 'return creationTardive;');
   const P = { enCours: true, precharge: false }, S = { tardives: { n: 0, sousVoile: 0, noms: {} } }, f = fabriquer(P, S);
   const objet = {};
   assert.strictEqual(f('pluie', objet), objet, 'le filet rend l’objet créé');

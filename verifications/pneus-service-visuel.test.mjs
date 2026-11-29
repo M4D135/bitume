@@ -58,7 +58,8 @@ verifier('toutes les transitions retrouvent le rendu natif du nouveau type aux q
 
 verifier('modèle, pièces hors pneus, tables et objets permanents restent les mêmes pendant les bascules', () => {
   const mod = V.modele(livree('slicks')); V.preparerPneusService(mod);
-  const e = mod.objetsRendu, tables = [...e.tables, ...e.retro], objets = tables.map(t => t.objets.slice());
+  assert(mod.objetsRendu.tables.slice(16).every(t => t == null) && mod.objetsRendu.retro.slice(4).every(t => t == null));
+  const e = mod.objetsRendu, tables = [...e.tables.slice(0,16), ...e.retro.slice(0,4)], objets = tables.map(t => t.objets.slice());
   const listes = [mod.corps, mod.simples, mod.epave, mod.moyens], autres = mod.corps.filter(p => !p.usureRoue && p.pneus === undefined);
   const valeurs = JSON.stringify(autres), empreintes = vues.map(vue => resume(dessiner(mod, use, 0, vue).filter(o => !pneus(o))));
   for (const liste of listes) Object.freeze(liste);

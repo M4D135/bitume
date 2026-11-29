@@ -49,6 +49,14 @@ const GROUPES = {
   metal: { mat: METAL },
   chrome: { mat: METAL },
   stop: { mat: LAQUE, feuStop: true },
+  striesStop: { mat: LAQUE, feuStop: true },
+  antibrouillard: { mat: LAQUE },
+  striesAntibrouillard: { mat: LAQUE },
+  clignotantArriere: { mat: LAQUE },
+  striesAmbre: { mat: LAQUE },
+  recul: { mat: LAQUE },
+  fondOptique: { mat: MAT },
+  pareBrise: { fx: true, mat: TISSU, alpha: .3 },
   rouge: { mat: LAQUE },
   orange: { mat: LAQUE },
   optique: { mat: LAQUE },        // stries des phares et des clignotants
@@ -94,6 +102,7 @@ const MATERIAUX_ROUE = { Tire_and_seal_rubber: 'pneu', Recesses: 'creux', Steel:
 // retirés sous cette diagonale ; sans : matériaux omis. cockpit : la voiture du joueur vue de son siège.
 const NIVEAUX = {
   caisse: { complet: { tolerance: .001 }, moyen: { petits: .02, tolerance: .005 }, simple: { enveloppe: true } },
+  optiquesArriere: { complet: { tolerance: .000055 }, moyen: { tolerance: .00035 } },
   vitres: { complet: { tolerance: .0005 }, moyen: { tolerance: .003 } },
   habitacle: { cockpit: { sans: ['cabin_instrument_print'], tolerance: .001 }, complet: { petits: .012, tolerance: .006 }, moyen: { petits: .05, tolerance: .02 } },
   // graduations et chiffres des cadrans vus du siège, à part et plus fins : à 1 mm, des caractères de 5 à 7 mm
@@ -106,7 +115,7 @@ const NIVEAUX = {
   // siège : ajoutée après la lecture du modèle (aiguille_<cadran>, une lame et son moyeu, sans réduction)
   aiguilles: { complet: { tolerance: .0005 } },
 };
-const ARETE_VIVE = { caisse: 35, vitres: 60, habitacle: 35, inscriptions: 35, volant: 35, roue: 30, enveloppe: 50, aiguilles: 35 };
+const ARETE_VIVE = { optiquesArriere: 35, caisse: 35, vitres: 60, habitacle: 35, inscriptions: 35, volant: 35, roue: 30, enveloppe: 50, aiguilles: 35 };
 
 // ---------------------------------------------------------------- lecture du modèle
 const octets = readFileSync(SOURCE), empreinte = createHash('sha256').update(octets).digest('hex');
@@ -196,7 +205,19 @@ for (const forme of modele.shapes) for (const partie of partiesDe(forme)) {
       if (n[0] * axe[0] + n[1] * axe[1] + n[2] * axe[2] < -.5 * Math.hypot(...n)) L.reverse();
     }
     for (const [x, y, z] of L) if (w) q.P.push(...appliquer(w, x, y, z)); else q.P.push(x, y, z);
-    q.I.push(base, base + 1, base + 2); q.G.push(groupe); q.S.push(forme.material);
+    q.I.push(base, base + 1, base + 2); // La source regroupe la face avant et la poupe par matériau. Séparer les cabochons arrière
+    // avant la décimation permet de conserver les reliefs moulés de quelques dixièmes de millimètre.
+    let rendu = groupe;
+    if (partie === 'caisse' && q.P[base * 3] < -1.6) {
+      const bas = q.P[base * 3 + 1] < .45;
+      if (forme.material === 'Red_tail_lens') rendu = bas ? 'antibrouillard' : 'stop';
+      if (forme.material === 'Red_lens_prisms') rendu = bas ? 'striesAntibrouillard' : 'striesStop';
+      if (forme.material === 'Amber_indicator') rendu = 'clignotantArriere';
+      if (forme.material === 'Yellow_lens_fluting') rendu = 'striesAmbre';
+      if (forme.material === 'Headlamp_glass' || forme.material === 'Headlamp_moulded_prismatic_glass') rendu = 'recul';
+      if (forme.material === 'Lamp_reflector') rendu = 'fondOptique';
+    }
+    q.G.push(rendu); q.S.push(forme.material);
   }
 }
 if (inconnus.size) throw new Error('matériaux sans groupe de rendu : ' + [...inconnus].join(', '));
@@ -220,7 +241,10 @@ for (const [partie, q] of Object.entries(pieces)) {
 const couleurGroupe = (partie, g) => {
   // vitres de l'enveloppe lointaine : la glace teintée devant l'habitacle sombre
   if (g === 'vitreOpaque') return couleurs.vitres.vitre.map(v => v * .06);
-  const c = couleurs[partie][g] || couleurs.caisse[g];
+  if (g === 'pareBrise') return couleurs.vitres.vitre;
+  if (g === 'fondOptique') return [.045, .05, .055];
+  if (g === 'recul') return [.63, .67, .68];
+  const c = couleurs[partie]?.[g] || couleurs.caisse[g];
   if (!c) throw new Error('couleur inconnue : ' + partie + '/' + g);
   // le nuanceur du métal (recette 0) assombrit sa teinte de 35 % : la compenser rend l'albédo du modèle
   return GROUPES[g].mat === METAL && !GROUPES[g].fx ? c.map(v => Math.min(1, v / .65)) : c;
@@ -228,10 +252,13 @@ const couleurGroupe = (partie, g) => {
 
 // ---------------------------------------------------------------- maillages
 const NOMS_GROUPES = Object.keys(GROUPES), INDICE_GROUPE = new Map(NOMS_GROUPES.map((g, i) => [g, i]));
-function maillageDe(partie, sans = []) {
-  const q = pieces[partie], P = [], I = [], M = [];
+const OPTIQUES_ARRIERE = new Set(['stop', 'striesStop', 'antibrouillard', 'striesAntibrouillard', 'clignotantArriere', 'striesAmbre', 'recul', 'fondOptique']);
+function maillageDe(partie, sans = [], enveloppe = false) {
+  const q = pieces[partie === 'optiquesArriere' ? 'caisse' : partie], P = [], I = [], M = [];
   for (let f = 0; f < q.G.length; f++) {
     if (sans.includes(q.S[f])) continue;
+    if (!enveloppe && (partie === 'caisse' || partie === 'optiquesArriere')
+      && OPTIQUES_ARRIERE.has(q.G[f]) !== (partie === 'optiquesArriere')) continue;
     const b = P.length / 3;
     for (let k = 0; k < 9; k++) P.push(q.P[9 * f + k]);
     I.push(b, b + 1, b + 2); M.push(INDICE_GROUPE.get(q.G[f]));
@@ -285,7 +312,7 @@ function feuillets(m) {
     cote.push(d > 0 ? 1 : 0);
     const base = P2.length / 3;
     for (const v of [a, b, c]) P2.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]);
-    I2.push(base, base + 1, base + 2); M2.push(m.matieres[f]);
+    I2.push(base, base + 1, base + 2); M2.push(s.m[0] > 0 && Math.abs(s.m[2]) < .1 ? INDICE_GROUPE.get('pareBrise') : m.matieres[f]);
   }
   // les deux feuillets d'une glace partagent ses bords : les séparer avant de souder (matière distincte par côté)
   const M3 = M2.map((g, i) => g * 2 + cote[i]);
@@ -502,11 +529,11 @@ function facesOuvertes(m) {
 const sortie = [], bilan = [], debut = performance.now();
 const origines = {};
 for (const [partie, niveaux] of Object.entries(NIVEAUX)) {
-  if (!pieces[partie]) continue;   // aiguilles d'une révision qui n'en a pas (avant la 6)
+  if (!pieces[partie] && partie !== 'optiquesArriere') continue;   // aiguilles d'une révision qui n'en a pas (avant la 6)
   for (const [niveau, regle] of Object.entries(niveaux)) {
     let m;
     if (regle.enveloppe) {
-      const sources = [origines.caisse || (origines.caisse = maillageDe('caisse')), origines.vitres || (origines.vitres = maillageDe('vitres'))];
+      const sources = [maillageDe('caisse', [], true), origines.vitres || (origines.vitres = maillageDe('vitres'))];
       m = enveloppe(sources, .025, 2, 700);
       bilan.push({ partie, niveau, triangles: m.indices.length / 3, note: `enveloppe ${m.grille.join('×')}, ${m.brut} triangles avant réduction` });
     } else {

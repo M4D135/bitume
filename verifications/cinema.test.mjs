@@ -1,5 +1,6 @@
 // Décision du 21 novembre : routes et lieux existants ; les anciens plans flore/faune sont remplacés.
 // Le décor du jeu et les rayons PhysX contrôlent les circuits du menu, sans consulter les animaux.
+import { creerCircuitCatalogue } from '../tools/qualification/circuit-catalogue.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ const require = createRequire(import.meta.url);
 for (const f of ['moteur/renderer','circuit','couverts','route-des-cimes','route-des-cimes-decor','larche-vinadio-data','larche-vinadio','larche-vinadio-decor','marseille','marseille-decor','destinations','conduite','carene','botanique','ecologie','saisons','vegetation','bords','baikal','batiments','lieux','decor','obstacles','solides-physx','course','cinema','realisateur']) require('../src/'+f+'.js');
 const B = globalThis.BITUME, X = await chargerPhysX(), Cine = B.cinema, R = B.realisateur;
 const catalogue = vm.runInNewContext(readFileSync(new URL('../src/jeu.js',import.meta.url),'utf8').match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1], { B });
-const circuitsAttendus = ['val-brule', 'marseille', 'corail', 'cap-sequoia', 'fjord', 'route-des-cimes', 'larche', 'lande-noire', 'sierra', 'brume-de-jade', 'baikal'];
+const circuitsAttendus = ['forets-du-pacifique', 'marseille', 'karst-et-lagon', 'sierra', 'nord-atlantique', 'route-des-cimes', 'larche', 'baikal', 'ovale-des-forges'];
 let controles=0;
 const rapports=[];
 function verifier(nom,f) { f(); controles++; console.log('ok  '+nom); }
@@ -19,8 +20,7 @@ const signatures = new Set();
 const animauxInterdits = new Proxy({}, {get(){throw new Error('une démo prépare encore un sujet animal');}});
 try {
 for(const k of catalogue) {
- const c = k.id === 'larche' ? B.larche.creer(k.graine) : k.id === 'marseille' ? B.marseille.creer(k.graine)
-  : B.circuit.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom, partition: k.partition });
+ const c = creerCircuitCatalogue(B, k);
  if(!c.ouvert)B.bords.limites(c,B.bords.planifier(c));
  const decor=B.decor.construire(c,{qualite:'high',vegetationQualite:'high',saison:'ete',organique:true,solsProceduraux:true});c.obstacles=B.obstacles.creer(decor.obstacles);
  const world=X.createWorld({fixedStep:1/120,maxSubSteps:1}), montage=B.solidesPhysX.installer(world,c,decor);

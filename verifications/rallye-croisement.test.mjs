@@ -1,0 +1,42 @@
+// Géométrie visible et collisions du circuit en huit, du tremplin et de ses itinéraires bis.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {chargerPhysX} from './helpers/physx-runtime.mjs';
+const req = createRequire(import.meta.url);
+for (const f of ['circuit','rallye','conduite','degats','contacts','obstacles','course','solides-physx','physique','carene','decor']) req('../src/'+f+'.js');
+const B=globalThis.BITUME, X=globalThis.FPhysX=await chargerPhysX(), c=B.circuit.creer(359,{partition:'grand-huit'});
+const plan=B.rallye.installer(c);
+assert.equal(plan.chemins.length,3);
+const decor=B.decor.construire(c,{qualite:'low',vegetation:false}), dt=1/120;
+const co=B.course.creer(c,{mode:'chrono',vehicule:'205',rivaux:0,tours:2}), e=co.joueur.etat;
+const p=B.physique.installer(co,decor), ph=p.voitures[0];
+function sol(s,d) {
+  const q=B.circuit.point(c,s,d), h=p.world.raycast([q[0],18+q[1],q[2]],[0,-1,0],40,{mask:1,staticOnly:true});
+  assert(h.hit); return {y:h.y,type:B.solidesPhysX.surface(p.solids,h.body,h.faceIndex)};
+}
+try {
+  for (const b of plan.chemins) {
+    assert(Math.abs(B.rallye.axe(c,b,b.debut))<c.largeur/2 && Math.abs(B.rallye.axe(c,b,b.fin))<c.largeur/2);
+    for (const u of [.15,.3,.5,.7,.85]) {
+      const s=b.debut+b.longueur*u,d=B.rallye.axe(c,b,s);
+      assert.equal(sol(s,d).type,'terre','rayon natif sur le chemin '+b.id+' à '+u);
+      assert.equal(sol(s,0).type,'piste');
+    }
+  }
+  assert(Math.abs(sol(c.croisement.bas,0).y)<.25,'route inférieure dégagée');
+  for (const kmh of [80,105]) {
+    e.s=c.croisement.haut-53;e.d=e.psi=e.beta=0;e.v=kmh/3.6;e.rapport=3;
+    B.physique.repositionner(co);
+    let air=0, maxAir=0, hauteur=0, reception=false, passage=false;
+    for (let i=0;i<780;i++) {
+      B.physique.avant(co,dt,false);
+      const cmd={gaz:.42,frein:0,volant:0,boite:'auto',aide:0};
+      B.conduite.pas(e,cmd,c,dt); B.physique.pas(co,dt);
+      if (!ph.groundCount) {air+=dt;maxAir=Math.max(maxAir,air);} else {if(air>.2 && e.s>c.croisement.reception) reception=true;air=0;}
+      if (Math.abs(e.s-c.croisement.haut)<2) {passage=true;hauteur=Math.max(hauteur,ph.y);}
+      if (e.s>c.croisement.haut+70) break;
+    }
+    console.log(JSON.stringify({kmh,maxAir,hauteur,reception,passage,s:e.s,haut:c.croisement.haut}));
+    assert(passage && hauteur>2.2 && maxAir>.25 && reception,'envol et réception sur la même branche');
+  }
+} finally { B.physique.liberer(co); }

@@ -10,6 +10,8 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import vm from 'node:vm';
 const sha = {
+  // Version publique dd0b19a, référence p56 mesurée avant le lot du garage.
+  '0372': '27b1be6840c1c55bda504997017d5471943c4bfa2e8226e7cbaeaedff8ef64ac',
   '0252': 'e872944198a9a9bcd0efdd8d33d5f201c4dfd98016cf04e0bccf4a5b5c9a674f',
   '0259': 'e6aa6ef807345c35f2016e192dcdb543dc682f50e604a483097052250965da98',
   '0266': '39389f4855fd9010c083baba6d3ed43aa8838817f484624eec5adff0aa4a5a72',

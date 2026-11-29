@@ -44,7 +44,7 @@ test('la 205 est un acteur PhysX de 955 kg, centre de gravité haut et avancé, 
     near(actor.getMass(), 955, .01); near(cg.get_y(), .50, 1e-6); near(cg.get_x(), 2.42 * (.62 - .5), 1e-6);
     near(I.get_x(), 290, .01); near(I.get_y(), 1300, .01); near(I.get_z(), 1200, .01);
     assert.equal(s.ph.profil, B.physique.PROFIL_205); assert.equal(s.ph.roues, B.physique.ROUES_205);
-    assert.deepEqual(s.ph.contacts.map(w => [w.roue.x, w.roue.z]), [[1.21, -.68], [1.21, .68], [-1.21, -.68], [-1.21, .68]]);
+    assert.deepEqual(s.ph.contacts.map(w => [w.roue.x, w.roue.z]), [[1.21, -.691], [1.21, .691], [-1.21, -.6695], [-1.21, .6695]]);
     const f1 = fixture();
     try { assert.equal(f1.ph.profil, B.physique.PROFIL); near(f1.p.world._bodies.get(f1.ph.id).actor.getMass(), 600, .01); }
     finally { B.physique.liberer(f1.co); }

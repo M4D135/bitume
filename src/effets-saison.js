@@ -268,6 +268,7 @@
   function dessiner(etat, temps, contexte, sortie) {
     const c = contexte || {}, v = etat.vues[c.vue === 1 ? 1 : 0], stats = v.stats;
     stats.feuilles = stats.neige = stats.objets = 0;
+    const sortieAbri = v.abri && !c.abri; v.abri = !!c.abri;
     const budget = BUDGETS[c.qualite] || BUDGETS.high, pose = c.pose;
     const pluie = clamp(Number(c.pluie) || 0, 0, 1), nuit = clamp(Number(c.nuit) || 0, 0, 1);
     // Une mesure météo réelle peut commander la neige hors hiver, jamais sur Port-Sable.
@@ -279,7 +280,7 @@
     if (c.abri && v.neige.limite) effacerPool(v.neige);
     const x = Number.isFinite(pose.x) ? pose.x : pose[0], y = Number.isFinite(pose.y) ? pose.y : pose[1], z = Number.isFinite(pose.z) ? pose.z : pose[2];
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || !Number.isFinite(temps)) return stats;
-    const dt = v.dernierTemps === null ? 0 : Math.max(0, Math.min(.2, temps - v.dernierTemps));
+    const dt = sortieAbri || v.dernierTemps === null ? 0 : Math.max(0, Math.min(.2, temps - v.dernierTemps));
     if (v.dernierTemps !== null && temps < v.dernierTemps) effacer(v);
     v.dernierTemps = temps;
     if (etat.temps !== temps) {

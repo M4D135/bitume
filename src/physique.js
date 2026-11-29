@@ -12,12 +12,12 @@
   // 205 GTI (lot G4) : 955 kg pilote compris, 62 % sur l'avant, centre de gravité à 0,50 m ; suspensions de route, plus
   // souples que les poussoirs de la monoplace (7 cm d'enfoncement au repos, 1,9 Hz) : la caisse prend du roulis et
   // plonge au freinage ; inerties d'une petite berline (roulis, lacet, tangage). Roues relevées sur le modèle (empattement
-  // 2,42 m, voie 1,36 m, rayon 0,2875 m, pneus de 185) ; caisse en deux blocs, bas de caisse et pavillon.
+  // 2,42 m, voies AV/AR 1,382/1,339 m, rayon 0,2875 m, pneus de 185) ; caisse en deux blocs, bas de caisse et pavillon.
   const PROFIL_205 = Object.freeze({ masse: 955, empattement: 2.42, repartition: .62, hauteurCG: .50,
     inertie: Object.freeze([290, 1300, 1200]), courseRepos: .08, courseLibre: .15, courseMax: .25,
     amortissement: .55, forceMaxRoue: 24000 });
   const ROUES_205 = Object.freeze([[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([sx, sz], i) => Object.freeze({
-    id: ['AVG', 'AVD', 'ARG', 'ARD'][i], indice: i, avant: sx > 0, cote: sz, x: sx * 1.21, z: sz * .68, r: .2875, l: .185 })));
+    id: ['AVG', 'AVD', 'ARG', 'ARD'][i], indice: i, avant: sx > 0, cote: sz, x: sx * 1.21, z: sz * (sx > 0 ? .691 : .6695), r: .2875, l: .185 })));
   const CAISSE_205 = Object.freeze([
     Object.freeze({ half: Object.freeze([1.80, .33, .77]), pose: Object.freeze([.025, .52, 0, 0, 0, 0, 1]) }),
     Object.freeze({ half: Object.freeze([.98, .25, .66]), pose: Object.freeze([-.40, 1.10, 0, 0, 0, 0, 1]) })]);
@@ -232,7 +232,7 @@
       }
       if (ph.distant) continue;
       if ((ph.e.repositionnements || 0) !== ph.repositionnements) replacer(ph);
-      lecture(ph, false); ph.beforeVelocity.splice(0, 3, ...ph.velocity); ph.retenue = retenue; ph.controle = false;
+      lecture(ph, false); ph.beforeVelocity.splice(0, 3, ...ph.velocity); ph.retenue = retenue; ph.controle = false; ph.moteurEgal = false;
       ph.forces.avant.fill(0); ph.forces.arriere.fill(0); ph.forces.resistance.fill(0); ph.forces.appui = 0;
       suspensions(ph, dt);
     }
@@ -261,6 +261,14 @@
       const essieu = w.i < 2 ? F.avant : F.arriere, total = ph.contacts[w.i & 2].capacity + ph.contacts[(w.i & 2) + 1].capacity;
       // Répartir suivant les capacités locales garde chaque pneu dans son ellipse sur un sol dissymétrique.
       let fx = essieu[0] * w.capacity / Math.max(total, 1), fy = essieu[1] * w.capacity / Math.max(total, 1);
+      if (ph.moteurEgal && w.i < 2 && !hold) {
+        const cd = Math.cos(e.braquage), sd = Math.sin(e.braquage);
+        const traction = (essieu[0] * cd + essieu[1] * sd) / 2;
+        const lateral = (essieu[1] * cd - essieu[0] * sd) * w.capacity / Math.max(total, 1);
+        const disponible = Math.sqrt(Math.max(0, w.capacity * w.capacity - traction * traction));
+        const tenu = clamp(lateral, -disponible, disponible);
+        fx = traction * cd - tenu * sd; fy = traction * sd + tenu * cd;
+      }
       if (hold) {
         // Frein statique borné par l'adhérence : il compense la gravité tangentielle, sans verrou de position.
         const vp = w.velocity, t = w.tangent, r = w.right, masse = ph.mass * charge / Math.max(poids, 1);

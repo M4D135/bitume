@@ -23,7 +23,8 @@ DIST = ICI / 'dist'
 # voiture, les traces et la fumée, le réalisateur de la démo, la coque.
 MODULES = [
     'ferro/surface.js',  # taille physique et plafond de pixels, copie FERRO verrouillée
-    'ferro/render-shared.js',
+    'moteur/renderer.js',  # registre partagé et backend WebGL2 de FERRO
+    'ferro/backends.js',
     'ferro/effects.js',  # explosion de FERRO (celle d'EMPRISE) : la voiture en feu qui saute (28/11)
     'ferro/webgpu-shaders.js',
     'ferro/webgpu-renderer.js',
@@ -32,6 +33,7 @@ MODULES = [
     'ferro/physx-runtime.js',
     'ferro/physx.js',
     'circuit.js',
+    'rallye.js',
     'couverts.js',  # sections, abri 3D et galeries ; avant chaussée/décor/jeu
     'circuit-raccords-data.js',
     'circuit-raccords.js',
@@ -107,6 +109,7 @@ MODULES = [
     'voiture.js',
     'voiture-205-data.js',  # 205 GTI de David réduite par tools/preparer-205.mjs (ne pas éditer)
     'voiture-205.js',  # formes et modèle de rendu de la 205, enregistrés auprès de voiture.js
+    'garage.js',
     'eau-carrosserie.js',  # perles attachées aux surfaces peintes, préparées avant la séance
     'animaux.js',
     'traces.js',
@@ -135,6 +138,7 @@ MODULES = [
     'navigation-menu.js',
     'menu-arcade.js',  # écrans arcade, vrai tracé XYZ et aperçu 2D à cadence bornée
     'banc-configuration.js', 'autoconfig.js',
+    'commandes-volant.js',
     'commandes-manette.js',  # affectations analogiques indépendantes de chaque joueur
     # vibrations de manette : quatre sorties calculées une fois par image rendue, branchées par jeu.js
     'vibrations.js',

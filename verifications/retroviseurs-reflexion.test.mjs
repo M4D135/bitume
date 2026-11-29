@@ -35,6 +35,9 @@ const { paint, filtrer, champ } = new Function('B', 'captures', 'window', `
   const retro = { rendu: { draw: cam => captures.push(JSON.parse(JSON.stringify(cam))) } };
   const publicVisible = false, horlogeReelle = 0, dureeImage = 16.667;
   const listeGlace = () => [], lampesTunnel = () => [], verrePourVue = () => null;
+  // Mode des glaces réellement actif quand une glace est peinte : le réglage par défaut « auto » sur
+  // bureau non tactile donne « oui » (reglages.retro = 'auto', estTactile = false dans Node).
+  const modeRetroEffectif = () => 'oui';
   ${source.slice(refletStart, refletEnd + 4)}
   ${source.slice(triStart, triEnd)}
   ${source.slice(start, end + 4)}

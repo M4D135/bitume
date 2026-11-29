@@ -26,7 +26,9 @@ const ctx={B,S:session,session,co:{horloge:180},reglages:{moment:'nuit'},
   c:{},scene:{decor:{}},P:Grap.melange('high',0),canvas:{width:1280,height:720},ps:{x:1,y:2,z:3},cam:{sujetNature:false},meteo:{pluie:.3},horlogeReelle:5,sortie:[],
   creationTardive:(nom,valeur)=>{tardives.push(nom);return valeur;},vueLourde:()=>true,saisonLocale:null};
 const lumiere=section('    if (S.nature) {','    if (B.meteo) B.meteo.actuel');
-const reflet=section('    if (S.nature && (retro.ambianceSource','    retro.rendu.draw(camR');
+// la section se rejoue sur le même contexte : son unique const de tête (le tampon fovéal du miroir,
+// lu seulement par la ligne draw exclue ici) est borné à un bloc pour ne pas se redéclarer
+const reflet='{' + section('    if (S.nature && (retro.ambianceSource','    retro.rendu.draw(camR') + '}';
 const faune=section("    if (vueLourde(S) && S.nature && B.faune && P.faune !== 'off'",'    // Hélicoptère TV & drones métal de tournage');
 let controles=0;
 const verifier=(nom,f)=>{f();controles++;console.log('ok '+nom);};
@@ -96,6 +98,10 @@ verifier('faune et lumière chargées avant la coque et réglages restaurables',
   const reglages=html.slice(html.indexOf('<section id="reglages"'),html.indexOf('<section id="pause"'));
   assert.ok(!reglages.includes('name="moment"') && !reglages.includes('name="momentDepart"') && !reglages.includes('name="saisonDepart"') && !reglages.includes('name="meteo"'),'conditions de course absentes des Réglages');
   for(const q of Grap.OPTIONS.faune)assert.ok(html.includes(`name="faune" value="${q}"`));
-  assert.ok(source.includes("'vegetation', 'faune', 'moment', 'saison', 'retro'"),'banc restitue tous les nouveaux réglages');
+  // contrat actif du banc : sa liste de restitution (cles) étale toutes les options graphiques —
+  // dont végétation et faune — et cite en clair moment, saison et rétro.
+  assert.ok(source.includes('...Object.keys(B.graphismes.OPTIONS)') && source.includes("'moment', 'saison', 'retro'")
+    && 'vegetation' in Grap.OPTIONS && 'faune' in Grap.OPTIONS,
+    'banc restitue tous les nouveaux réglages (végétation et faune via les options graphiques, moment, saison et rétro en clair)');
 });
 console.log(`${controles} contrôles intégration nature réussis.`);

@@ -683,8 +683,35 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     return c;
   }
 
+  // Deux passages au même (x,z), à un demi-tour d'écart. L'abscisse d'approche
+  // est conservée par le projecteur PhysX pendant tout le vol.
+  function creerHuit(graine, options) {
+    const points = [], N = 1024;
+    for (let i = 0; i < N; i++) {
+      const t = (i / N - 1/8) * 2*Math.PI;
+      points.push({ x: 245*Math.sin(t), z: 129*Math.sin(2*t), y: 0, largeurG: 5.5, largeurD: 5.5, limiteG: 17, limiteD: 17 });
+    }
+    points.push({ ...points[0] });
+    const plat = creerDepuisTrace({unite:'m', points}), haut = plat.abscissesSource[N/8], bas = plat.abscissesSource[5*N/8];
+    for (let i = 0; i < N; i++) {
+      const d = plat.abscissesSource[i]-haut;
+      // Lèvre à -10 m, rampe parabolique à 16 %, réception en pente descendante.
+      if (d > -60 && d <= -10) points[i].y = .0016*(d+60)**2;
+      if (d > -10 && d < 10) points[i].y = 4 - .05*(d+10);
+      if (d >= 10 && d < 60) points[i].y = 3*((60-d)/50)**2;
+    }
+    const c = creerDepuisTrace({unite:'m', points, nom:options.nom || 'Le Grand Huit'});
+    Object.assign(c, {id:'grand-huit', partition:'grand-huit', graine, theme:'foret', largeur:11, limite:17,
+      secteurs:[c.longueur/3, 2*c.longueur/3], ligneDroite:{debut:-70,fin:75},
+      stands:{debut:20,fin:150,garage0:73,garage1:99,cote:1,vitesse:11},
+      croisement:{haut,bas,envol:haut-10,reception:haut+10}});
+    c.vibreur = Uint8Array.from(c.courbure, k => Math.abs(k) > .012 ? (k > 0 ? 2 : 1) : 0);
+    return preparerParcours(c);
+  }
+
   function creer(graine, options = {}) {
     if (options.partition !== undefined) {
+      if (options.partition === 'grand-huit') return creerHuit(graine, options);
       if (options.partition === 'ovale-des-forges') return creerOvaleDesForges(graine, options);
       if (options.partition === 'marseille' && B.marseille) return B.marseille.creer(graine, options);
       if (options.partition !== 'route-des-cimes' || graine !== 181 || !B.routeDesCimes) throw new Error('BITUME : partition absente ou identité invalide');

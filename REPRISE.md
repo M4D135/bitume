@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 29 novembre 2026, lot 0.2.373 en qualification
+
+La production sert la 0.2.372. Le lot en cours réunit le garage tournant, le pilote de la 205, la correction du volant de profil et des feux, le dépôt de pluie et de neige sur le verre, les réglages pour volant, pédales et levier, les chemins de terre et le Grand Huit. Les demandes moteur, matières et lumières figurent en tête de la [liste de suivi](docs/reprise/MEGA-LISTE-2026-11-29.md).
+
+Safari du simulateur Xcode iPhone 17 sous iOS 26.5 échoue à créer un adaptateur WebGPU en production. Le repli WebGL2 de la candidate atteint la course. Sur l’Ovale en qualité légère, un passage de jour compte 722 rendus principaux en 12,03 s en portrait et 731 en 12,66 s en paysage. Le matériel physique et Chrome iOS restent à mesurer. Le garage et la météo ont également été exercés dans Chrome sur Mac. La qualification intégrale et les contrôles de la géométrie des nouveaux parcours se poursuivent.
+
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 

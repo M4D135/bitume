@@ -187,6 +187,11 @@
     const D = e.deplacement;
     if (e.humide === 0) {
       D.fill(0);
+      for (const support of e.supports) { support.du = 0; support.dv = 0; }
+      for (const g of e.gouttes) {
+        g.u = g.u0; g.v = g.v0; g.force = 0; g.allongement = 1;
+        for (let k = 0; k < 3; k++) g.local[k] = g.face.a[k] + g.face.u[k] * g.u + g.face.v[k] * g.v;
+      }
       return true;
     }
     const p = Number.isFinite(pose?.tangage) ? pose.tangage : 0, r = Number.isFinite(pose?.roulis) ? pose.roulis : 0;
@@ -217,9 +222,9 @@
     const charge = e.humide * MAX, allongement = 1 + .65 * clamp(Math.abs(v) / 85, 0, 1);
     for (let i = 0; i < MAX; i++) {
       const g = e.gouttes[i];
+      g.force = clamp(charge - i, 0, 1); g.allongement = allongement;
       if (g.support.deplacementInchange && g.u === g.u0 && g.v === g.v0) continue;
       const f = g.face;
-      g.force = clamp(charge - i, 0, 1); g.allongement = allongement;
       let u = Math.max(g.marge[1], g.u0 + g.support.du);
       let v = Math.max(g.marge[2], g.v0 + g.support.dv);
       const somme = u + v - g.marge[1] - g.marge[2];

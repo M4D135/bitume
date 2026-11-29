@@ -25,11 +25,12 @@ struct V {
   @location(3) tangent: vec3f,
   @location(4) @interpolate(flat) eau: vec4f,
   @location(5) @interpolate(flat) abri: f32,
+  @location(6) @interpolate(flat) neige: f32,
 };
 @vertex fn sommet(
   @location(0) point: vec3f, @location(1) normale: vec3f,
   @location(2) axeX: vec4f, @location(3) axeY: vec4f, @location(4) axeZ: vec4f,
-  @location(5) position: vec4f, @location(6) echelle: vec4f
+  @location(5) position: vec4f, @location(6) echelle: vec4f, @location(7) neige: f32
 )->V {
   let r=mat3x3f(axeX.xyz,axeY.xyz,axeZ.xyz);
   let p=r*(point*echelle.xyz)+position.xyz;
@@ -39,7 +40,7 @@ struct V {
   let uv=vec2f(asin(clamp(point.z*1.72,-.98,.98))*echelle.z/1.72,
                 point.y*echelle.y-point.x*echelle.x*.72);
   return V(clip,p,normalize(r*(normale/echelle.xyz)),uv,axeZ.xyz,
-           vec4f(axeX.w,axeY.w,axeZ.w,echelle.w),position.w);
+           vec4f(axeX.w,axeY.w,axeZ.w,echelle.w),position.w,neige);
 }
 fn h(p:vec2f)->vec3f {
   var q=fract(vec3f(p.xyx)*vec3f(.1031,.1030,.0973));
@@ -185,7 +186,19 @@ fn aspect(f:V)->Aspect {
       refracte*relief*.19+lumiere*(refletSolaire*(.10+.56*fresnel)+gouttes.w*.085)) / max(alpha,.001);
   let brume=1.-exp(-distance*max(vue.brume.w,0.)*.65);
   let deviation=(normalEau-n)*.013+(transmission+v)*.0018;
-  return Aspect(vec4f(mix(couleur,vue.brume.rgb,brume),alpha),deviation,(.10+relief*.72)*(1.-fresnel));
+  // Cristaux fixés au verre en coordonnées locales. La distance et les dérivées
+  // filtrent les petits grains ; le dépôt fond en eau lorsque l'averse cesse.
+  let cellule=f.uv*64.+id*.39;
+  let grain=h(floor(cellule));
+  let centre=fract(cellule)-(.23+.54*grain.xy);
+  let rayon=.09+.22*grain.x;
+  let flocon=(1.-smoothstep(rayon*.65,rayon+min(.19,empreinte*45.),length(centre)))*
+      smoothstep(grain.z*.93,grain.z*.93+.07,f.neige)*gros;
+  let blanc=mix(vec3f(.48,.55,.61),vec3f(.91,.95,.98),grain.y)*(1.-.45*f.abri);
+  let depot=flocon*.85;
+  let finalAlpha=alpha+(1.-alpha)*depot;
+  let teinte=mix(couleur*alpha,blanc,depot)/max(finalAlpha,.001);
+  return Aspect(vec4f(mix(teinte,vue.brume.rgb,brume),finalAlpha),deviation,(.10+relief*.72)*(1.-fresnel));
 }
 @fragment fn verre(f:V)->@location(0) vec4f {
   let c=aspect(f).couleur;
@@ -232,10 +245,11 @@ fn aspect(f:V)->Aspect {
   }
   function signalerPerte(etat){etat.perdu=true;}
   // rendu : le moteur FERRO de la vue, dont le verre suit la courbe d'affichage et l'exposition (stats).
-  function creer(gpu, triangles, rendu) {
+  function creer(gpu, triangles, rendu, pareBrise) {
     if(!gpu?.device || !triangles?.length)return null;
     const device=gpu.device, nombre=triangles.length*3;
     const geometrie=sommetUnique(gpu,triangles), module=device.createShaderModule({label:'BITUME · verre de la monoplace',code:shader});
+    const vitre205=pareBrise?.length ? sommetUnique(gpu,pareBrise) : null;
     const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform'}}]});
     const layoutScene=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'float'}},
       {binding:1,visibility:GPUShaderStage.FRAGMENT,sampler:{type:'filtering'}}]});
@@ -247,7 +261,7 @@ fn aspect(f:V)->Aspect {
     const vues=[0,1].map(()=>{
       const camera=device.createBuffer({size:192,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
       const groupe=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:camera}}]});
-      return {elements:[],ordre:[],vueScene:null,groupeScene:null,n:0,donnees:new Float32Array(20*16),buffer:null,camera,groupe,uniformes:new Float32Array(48)};
+      return {elements:[],ordre:[],vueScene:null,groupeScene:null,n:0,donnees:new Float32Array(21*16),buffer:null,camera,groupe,uniformes:new Float32Array(48)};
     });
     device.lost.then(signalerPerte.bind(null,appareil));
     function pipeline(vue,avecScene){
@@ -257,7 +271,7 @@ fn aspect(f:V)->Aspect {
         p=device.createRenderPipeline({label:'BITUME · saute-vent '+cle,layout:pipelineLayouts[Number(avecScene)],
           vertex:{module,entryPoint:'sommet',buffers:[{arrayStride:24,attributes:[
             {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x3'}]},
-            {arrayStride:80,stepMode:'instance',attributes:Array.from({length:5},(_,i)=>({shaderLocation:2+i,offset:i*16,format:'float32x4'}))}]},
+            {arrayStride:84,stepMode:'instance',attributes:[...Array.from({length:5},(_,i)=>({shaderLocation:2+i,offset:i*16,format:'float32x4'})),{shaderLocation:7,offset:80,format:'float32'}]}]},
           // Couleur : a + m·fond (voir `melange`). Alpha : la scène y porte le poids des reflets d'écran de la surface
           // vue derrière le verre ; le verre n'y touche plus, sans quoi FERRO 0.3.39 mélangerait en radiance des
           // reflets de la route sous toute la glace.
@@ -291,7 +305,7 @@ fn aspect(f:V)->Aspect {
     }
     function collecter(mesh){
       const e=mesh?.surfaceVerre;
-      return !!e && ajouter(mesh,e.vitesse,e.id,!!mesh.overlay,e.mouillage,e.phase,e.ombre??Number(!!e.abri));
+      return !!e && (!e.pareBrise || !!vitre205) && ajouter(mesh,e.vitesse,e.id,!!mesh.overlay,e.mouillage,e.phase,e.ombre??Number(!!e.abri));
     }
     function dessiner(pass,v,overlay){
       const vue=vues[overlay?1:0],n=vue.n;
@@ -304,8 +318,8 @@ fn aspect(f:V)->Aspect {
       const reglage=rendu?.stats;u[44]=reglage?.tonemap==='agx'?1:0;
       u[45]=Number.isFinite(reglage?.exposure)&&reglage.exposure>0?reglage.exposure:1;
       device.queue.writeBuffer(vue.camera,0,u);
-      if(vue.donnees.length<n*20 || !vue.buffer){
-        if(vue.donnees.length<n*20)vue.donnees=new Float32Array(20*2**Math.ceil(Math.log2(n)));
+      if(vue.donnees.length<n*21 || !vue.buffer){
+        if(vue.donnees.length<n*21)vue.donnees=new Float32Array(21*2**Math.ceil(Math.log2(n)));
         vue.buffer?.destroy();
         vue.buffer=device.createBuffer({label:'BITUME · instances saute-vent',size:vue.donnees.byteLength,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.VERTEX});
       }
@@ -320,16 +334,16 @@ fn aspect(f:V)->Aspect {
       }
       const m=vue.donnees;
       for(let i=0;i<n;i++){
-        const e=vue.ordre[i],mesh=e.mesh, r=mesh.r||zero,s=mesh.s||blanc,p=mesh.p,k=i*20;
+        const e=vue.ordre[i],mesh=e.mesh, r=mesh.r||zero,s=mesh.s||blanc,p=mesh.p,k=i*21;
         // Colonnes Euler Z·Y·X comme le poseur FERRO, normales par l'inverse transposée.
         const cx=Math.cos(r[0]),sx=Math.sin(r[0]),cy=Math.cos(r[1]),sy=Math.sin(r[1]),cz=Math.cos(r[2]),sz=Math.sin(r[2]);
         m[k]=cz*cy;m[k+1]=sz*cy;m[k+2]=-sy;m[k+3]=e.eau;
         m[k+4]=cz*sy*sx-sz*cx;m[k+5]=sz*sy*sx+cz*cx;m[k+6]=cy*sx;m[k+7]=e.air;
         m[k+8]=cz*sy*cx+sz*sx;m[k+9]=sz*sy*cx-cz*sx;m[k+10]=cy*cx;m[k+11]=e.phase;
         m[k+12]=p[0]-o[0];m[k+13]=p[1]-o[1];m[k+14]=p[2]-o[2];m[k+15]=e.ombre;
-        m[k+16]=s[0];m[k+17]=s[1];m[k+18]=s[2];m[k+19]=e.id;
+        m[k+16]=s[0];m[k+17]=s[1];m[k+18]=s[2];m[k+19]=e.id;m[k+20]=mesh.surfaceVerre?.neige||0;
       }
-      device.queue.writeBuffer(vue.buffer,0,m,0,n*20);
+      device.queue.writeBuffer(vue.buffer,0,m,0,n*21);
       const avecScene=!!v.sceneCouleur;
       pass.setPipeline(pipeline(v,avecScene));pass.setBindGroup(0,vue.groupe);
       // FERRO n'expose que la couleur du monde déjà résolue dans une texture distincte.
@@ -340,15 +354,83 @@ fn aspect(f:V)->Aspect {
         }
         pass.setBindGroup(1,vue.groupeScene);
       }else{vue.vueScene=vue.groupeScene=null;}
-      pass.setVertexBuffer(0,geometrie);pass.setVertexBuffer(1,vue.buffer);pass.draw(nombre,n);
-      return {drawCalls:1,instances:n,triangles:n*nombre/3};
+      pass.setVertexBuffer(1,vue.buffer);
+      let drawCalls=0, triangles=0;
+      for(let debut=0;debut<n;) {
+        const avant205=!!vue.ordre[debut].mesh.surfaceVerre?.pareBrise;
+        let fin=debut+1;
+        while(fin<n && !!vue.ordre[fin].mesh.surfaceVerre?.pareBrise===avant205) fin++;
+        const sommets=avant205 ? pareBrise.length*3 : nombre;
+        pass.setVertexBuffer(0,avant205 ? vitre205 : geometrie);
+        pass.draw(sommets,fin-debut,0,debut); drawCalls++; triangles+=(fin-debut)*sommets/3;
+        debut=fin;
+      }
+      return {drawCalls,instances:n,triangles};
     }
     function liberer(){
-      if(libere)return;libere=true;geometrie.destroy();
+      if(libere)return;libere=true;geometrie.destroy();vitre205?.destroy();
       for(const vue of vues){vue.camera.destroy();vue.buffer?.destroy();vue.elements.length=vue.ordre.length=0;vue.vueScene=vue.groupeScene=null;vue.n=0;}
       histoire.clear();pipelines.clear();
     }
     return {commencer,ajouter,collecter,dessiner,liberer};
   }
-  B.sauteVentWebGPU={creer,avancer};
+  // Le backend WebGL2 dessine les dépôts en un lot par matière, à la même pose
+  // que la vitre. Chaque empreinte reste dans un triangle de la peau du verre.
+  const peauxPreparees = new Set(), instancesVerre = new WeakMap();
+  const pluieGL = [.62,.77,.87], neigeGL = [.91,.95,.99];
+  function preparerWebGL() {
+    const formes = [B.voiture?.FORMES.bulle, B.voiture205?.pareBrise];
+    for (const [index, forme] of formes.entries()) {
+      if (!forme || peauxPreparees.has(index)) continue;
+      const faces = index ? forme.tri.filter(t => t[3][0]+t[4][0]+t[5][0] > 0) : forme.tri.slice(0,forme.tri.length/2);
+      const aires = []; let total = 0, seed = 808;
+      const hasard = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+      for (const [a,b,c] of faces) {
+        const u = b.map((v,j)=>v-a[j]), v = c.map((x,j)=>x-a[j]);
+        total += Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]); aires.push(total);
+      }
+      if (!total) continue;
+      for (const neige of [false,true]) {
+        const empreintes = [];
+        for (let i=0;i<(neige?135:90);i++) {
+          const cible=hasard()*total, t=faces[aires.findIndex(a=>a>=cible)];
+          const u=Math.sqrt(hasard())*.94+.03, v=.02+hasard()*.96;
+          const poids=[1-u,u*(1-v),u*v], n=t[3];
+          const centre=t[0].map((_,k)=>poids.reduce((a,w,j)=>a+w*t[j][k],0)-n[k]*.0018);
+          // Les côtés sont des combinaisons convexes avec les sommets du triangle :
+          // aucune empreinte ne déborde sur les montants ou la route.
+          const extremites=t.slice(0,3).map(p=>{
+            const long=Math.hypot(...p.map((x,k)=>(x-centre[k])*(forme.taille?.[k]||1)));
+            const f=Math.min(.5,(neige?.004:.0025)*(1+hasard())/Math.max(.0001,long));
+            return p.map((x,k)=>centre[k]+f*(x-centre[k]));
+          });
+          const envers=n.map(x=>-x);
+          empreintes.push([extremites[0],extremites[2],extremites[1],envers,envers,envers],
+            [extremites[0],extremites[1],extremites[2],n,n,n]);
+        }
+        globalThis.FRender.forme('bitume-verre-'+index+'-'+Number(neige),empreintes);
+      }
+      peauxPreparees.add(index);
+    }
+  }
+  function ajouterWebGL(sortie, etat) {
+    if (!etat || !(etat.mouillage>.008 || etat.neige>.008)) return;
+    const index=Number(!!etat.pareBrise);
+    if (!peauxPreparees.has(index)) return;
+    const vitre=sortie.find(o=>o.surfaceVerre===etat);
+    if (!vitre) return;
+    let couches=instancesVerre.get(etat);
+    if (!couches) {
+      couches=[pluieGL,neigeGL].map((color,i)=>({shape:'bitume-verre-'+index+'-'+i,color,
+        mat:i?7:19,fx:true,alpha:0,overlay:false,fxPriority:'hazard'}));
+      instancesVerre.set(etat,couches);
+    }
+    for (let i=0;i<2;i++) {
+      const quantite=i?etat.neige:etat.mouillage;
+      if (!(quantite>.008)) continue;
+      const o=couches[i];o.p=vitre.p;o.r=vitre.r;o.s=vitre.s;o.overlay=vitre.overlay;
+      o.alpha=Math.min(1,quantite*(i?1:.83));sortie.push(o);
+    }
+  }
+  B.sauteVentWebGPU={creer,avancer,preparerWebGL,ajouterWebGL};
 })(globalThis.BITUME=globalThis.BITUME||{});

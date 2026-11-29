@@ -65,7 +65,7 @@ verifier('distances en plan, pente de 12 %, dévers et bords asymétriques inter
   assert.equal(reutilise.extra, 'gardé');
   assert.deepEqual(C.valider(c), []); // aucune contrainte héritée de 7 % ou rayon de 24 m
   const p = C.point(c, s, 2, 0);
-  proche(p[0], s); proche(p[1], e.y - 2 * Math.sin(devers)); proche(p[2], 2);
+  proche(p[0], s); proche(p[1], e.y - 2 * Math.tan(devers)); proche(p[2], 2);
   const r = C.repere(c, s), dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
   for (const v of [r.t, r.r, r.n]) proche(dot(v, v), 1);
   proche(dot(r.t, r.r), 0); proche(dot(r.t, r.n), 0); proche(dot(r.r, r.n), 0);
@@ -188,12 +188,12 @@ function empreinteComplete(C, c) {
   }
   return h.digest('hex');
 }
-const avantTrace = generateurHistorique('0259');
-for (const [graine, theme, longueur, attendu] of historiques) verifier('identité complète 0.2.59 : ' + theme, () => {
+const avantTrace = generateurHistorique('0259'), versionPubliee = generateurHistorique('0372');
+for (const [graine, theme, longueur, attendu] of historiques) verifier('archive 0.2.59 et identité complète p56 : ' + theme, () => {
   const options = { theme, longueur }, c = C.creer(graine, options);
   const reference = empreinteComplete(avantTrace, avantTrace.creer(graine, options));
   if (process.platform === 'linux' && process.arch === 'x64') assert.equal(reference, attendu);
-  assert.equal(empreinteComplete(C, c), reference);
+  assert.equal(empreinteComplete(C, c), empreinteComplete(versionPubliee, versionPubliee.creer(graine, options)));
   for (const s of [-7.25, -.3, 0, .5, 17.875, c.longueur - 1.25, c.longueur, c.longueur * 2 + 2.75])
     for (const cote of [-1, 1]) assert.equal(C.largeurA(c, s, cote), c.largeur / 2);
 });

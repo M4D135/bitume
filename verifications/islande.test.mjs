@@ -61,7 +61,7 @@ verifier('reconstruction déterministe du tracé et du décor', () => {
 verifier('plateau sombre, mousse en poches et relief volcanique sans arbres', () => {
   assert.equal(ete.arbres.length, 0);
   assert.equal(ete.sourcesFeuilles.length, 0);
-  assert.equal(ete.vegetation.brins, 0);
+  assert(ete.vegetation.brins > 0 && ete.vegetation.brins === ete.vegetation.brinsTapis + 9 * (ete.vegetation.herbes - ete.vegetation.tuiles));
   for (const l of ete.lots) for (const o of l.objets) assert.ok(o.collision !== 'tronc' && o.shape !== 'foliage');
   mesures.ete = palettes(ete);
   assert.ok(mesures.ete.sombre > .5, 'le plateau reste majoritairement basaltique');

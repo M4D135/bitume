@@ -6,8 +6,7 @@
    sur le modèle. Repère du modèle et du jeu : x vers l'avant, y vers le haut,
    z vers la droite ; origine au sol, au milieu de l'empattement.
    Le feu moteur prend à l'avant, sur le capot (FOYERS_FEU, 0.2.364).
-   Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : physique de traction (G4), conducteur et
-   rétroviseur intérieur (G5), vernis (G6). */
+   Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : rétroviseur intérieur (G5) et vernis (G6). */
 (function (B) {
   'use strict';
   const D = B.donnees205, V = B.voiture;
@@ -85,7 +84,7 @@
   // AVG, AVD, ARG, ARD : l'ordre de pneus.js (ROUES), que suivent suspensions, braquage et roues arrachées. Les roues de
   // droite sont celle de gauche retournée d'un demi-tour autour de la verticale (le modèle aussi les construit ainsi) :
   // même forme, repère AXE_RETOURNE, rayon négatif (voir compiler dans voiture.js).
-  const ROUES = [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([sx, sz]) => ({ o: [arrondi(sx * D.roue.x), arrondi(D.roue.y), arrondi(sz * Math.abs(D.roue.z))], droite: sz > 0 }));
+  const ROUES = [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([sx, sz]) => ({ o: [arrondi(sx * D.roue.x), arrondi(D.roue.y), sz * (sx > 0 ? .691 : .6695)], droite: sz > 0 }));
   const AXE = V.euler(Math.PI / 2, 0, 0);    // les nombres de ROUE_AXE (voiture.js)
   const AXE_RETOURNE = [AXE[0].map(v => -v), AXE[1].map(v => -v), AXE[2].slice()];   // AXE · Rz(π)
   const PHASES = [0, 2.1, 4.3, 1.2];   // rayons des jantes décalés d'une roue à l'autre
@@ -98,9 +97,8 @@
     const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
     return [x, y, z].map(c => c.map(v => Math.round(v * 1e6) / 1e6 + 0));
   })();
-  // Direction à crémaillère sans assistance : 3,9 tours de butée à butée pour un braquage de 38° environ, soit un
-  // rapport de 18,5 ; butée à 1,95 tour.
-  const RAPPORT_DIRECTION = 18.5, BUTEE = 1.95 * 2 * Math.PI;
+  // Direction à crémaillère sans assistance : essai Autopista 1444, rapport 22,1 et 3,85 tours de butée à butée.
+  const RAPPORT_DIRECTION = 22.1, BUTEE = 3.85 * Math.PI;
   // Rétroviseurs extérieurs (glaces Mirror_silver) : gabarit de voiture.js (cadreGlace), relevé sur la glace de droite
   const RD = D.retroviseurs.droit;
   const GABARIT_RETRO = { x: RD.centre[0], y: RD.centre[1], z: RD.centre[2], l: RD.l, h: RD.h,
@@ -163,35 +161,72 @@
   const FOYERS_FEU = Object.freeze([[1.2, .87, -.04], [1.42, .84, .22], [1.0, .9, -.24], [1.58, .82, -.2], [1.08, .89, .27],
     [1.32, .86, .03]].map(a => Object.freeze(a)));
 
+  // Les points sont dans le repère de la 205. Le casque est aligné sur l’œil du modèle,
+  // la colonne et la jante fixent les deux poignets. Le passager reste libre.
+  function conducteur(piece, livree) {
+    const tissu = livree.combinaison || [.055, .08, .13], casque = livree.casque || [.85, .81, .70];
+    const tenue = [], tete = [], mains = [];
+    const ajouter = (liste, forme, centre, taille, mat, couleur, extra = {}) =>
+      liste.push(piece(forme, centre, taille, mat, couleur, { pilote: true, ...extra }));
+    const torse = V.FORMES['pilote-buste-moyen'];
+    ajouter(tenue, torse.nom, [-.41, .78, OEIL[2]], [.27, .49, .425], 18, tissu);
+    for (const [nom, mat, couleur] of [['casque', LAQUE, casque], ['bande', LAQUE, [.55, .06, .035]],
+      ['visage', 7, [.55, .29, .18]], ['visiere', 0, [.055, .08, .11]]]) {
+      const f = V.FORMES['pilote-' + nom];
+      if (!f) continue;
+      const c = f.centre.map((x, k) => OEIL[k] + (x - [.12, .93, 0][k]) * .88);
+      ajouter(tete, f.nom, c, f.taille.map(v => v * .88), mat, couleur,
+        nom === 'visiere' ? { tetePilote: true, fx: true, alpha: .68 } : { tetePilote: true });
+    }
+    for (const cote of [-1, 1]) {
+      const z = OEIL[2] + cote * .115;
+      ajouter(tenue, 'sphere', [-.17, .49, z], [.56, .16, .16], 18, tissu);
+      ajouter(tenue, 'sphere', [.16, .34, z], [.17, .34, .13], 18, tissu);
+      const suffixe = cote > 0 ? 'd' : 'g';
+      for (const nom of ['gant', 'paume', 'dos', 'poignet']) {
+        const f = V.FORMES['main-' + nom + '-' + suffixe];
+        // L'axe x du gant sculpté va vers le poignet, celui de la voiture vers le capot.
+        const centre = f.centre;
+        mains.push({ cote, centre, shape: f.nom, taille: f.taille, couleur: nom === 'poignet' ? [.72,.72,.69] : [.22,.24,.26] });
+      }
+    }
+    return { tenue, tete, mains, tissu };
+  }
+
   // ---------------------------------------------------------------- modèle de rendu
   function modele(livree, piece) {
     const peinture = peintureDe(livree), matPeinture = peinture.metal >= .5 ? LAQUE : PEINTURE;
     const P = (f, o, extra) => piece(f.nom, o || f.centre, f.taille, f.livree ? matPeinture : f.mat, f.livree ? peinture.couleur : f.couleur,
-      Object.assign({}, f.fx ? { fx: true, alpha: f.alpha } : null, f.feuStop ? { feuStop: true } : null, extra));
+      Object.assign({}, f.livree ? { salissable: .68 } : null, f.fx ? { fx: true, alpha: f.alpha } : null, f.feuStop ? { feuStop: true } : null, extra));
     const fixes = (niveau, parties) => parties.flatMap(partie => (FORMES[niveau][partie] || []).map(f => P(f)));
-    const volant = niveau => (FORMES[niveau].volant || []).map(f => P(f, VOLANT_O, { m: VOLANT_M }));
+    const direction = { o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE };
+    const volant = niveau => (FORMES[niveau].volant || []).map(f => P(f, VOLANT_O, { direction }));
     const roues = niveau => ROUES.flatMap((w, i) => (FORMES[niveau].roue || []).map(f => P(f, w.o,
       { m: w.droite ? AXE_RETOURNE : AXE, roue: i, tourne: w.droite ? -PHASES[i] : PHASES[i], rayon: w.droite ? -RAYON : RAYON })));
-    const coque = fixes('complet', ['caisse', 'vitres']), rouesMoyennes = roues('moyen');
-    const corps = [...coque, ...fixes('complet', ['habitacle', 'aiguilles']), ...volant('complet'), ...roues('complet')];
-    const moyens = [...fixes('moyen', ['caisse', 'vitres', 'habitacle']), ...volant('moyen'), ...rouesMoyennes];
+    const pilote = conducteur(piece, livree);
+    const surfaceVerre = { id: livree.numero || 0, pareBrise: true, vitesse: 0, mouillage: 0, neige: 0 };
+    const vitres = niveau => FORMES[niveau].vitres.map(f => f.groupe === 'pareBrise'
+      ? P(FORMES.complet.vitres.find(g => g.groupe === 'pareBrise'), null, { surfaceVerre }) : P(f));
+    const coque = [...fixes('complet', ['caisse', 'optiquesArriere']), ...vitres('complet')], rouesMoyennes = roues('moyen');
+    const corps = [...coque, ...pilote.tenue, ...pilote.tete, ...fixes('complet', ['habitacle', 'aiguilles']), ...volant('complet'), ...roues('complet')];
+    const moyens = [...fixes('moyen', ['caisse', 'optiquesArriere', 'habitacle']), ...vitres('moyen'), ...pilote.tenue, ...pilote.tete, ...volant('moyen'), ...rouesMoyennes];
     const simples = [...fixes('simple', ['caisse']), ...roues('simple')];
     // vue du siège : habitacle détaillé ; le volant y est posé à part (il tourne), les roues au niveau moyen (ombres)
-    const interieur = [...coque, ...fixes('cockpit', ['habitacle', 'inscriptions']), ...rouesMoyennes];
+    const interieur = [...coque, ...pilote.tenue, ...fixes('cockpit', ['habitacle', 'inscriptions']), ...rouesMoyennes];
     // après casse, la coque reste ; les roues sont des débris
-    const epave = corps.filter(p => p.roue === undefined);
+    const epave = corps.filter(p => p.roue === undefined && !p.pilote);
     const pieces = (FORMES.cockpit.volant || []).map(f => P(f, VOLANT_O));
     // vue du siège : chaque aiguille posée à part, tournée de angle(etat) radians autour de son axe (voiture.js)
     const aiguilles = AIGUILLES.map(a => ({ pieces: FORMES.cockpit[a.partie].map(f => P(f, a.o)), o: a.o, m: a.m, axe: a.axe,
       angle: etat => angleAiguille(a, a.lire(etat)) }));
-    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, sansPilote: true, sansRetro: true,
+    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, conducteur: pilote, surfaceVerre, sansRetro: true,
       oeil: OEIL, inclinaisonCockpit: INCLINAISON, glaces: GLACES, foyersFeu: FOYERS_FEU,
-      volant: { pieces, o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE },
+      volant: { ...direction, pieces },
       aiguilles };
   }
   V.enregistrerVehicule('205', modele);
 
   B.voiture205 = { modele: livree => V.modele(Object.assign({}, livree, { vehicule: '205' })), COULEURS, teinteDe, FORMES, ROUES, AXE, AXE_RETOURNE,
     VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, FOYERS_FEU, angleImprime, projete, angleAiguille, regime205,
-    source: D.source, triangles: D.triangles, dimensions: D.dimensions };
+    pareBrise: FORMES.complet.vitres.find(f => f.groupe === 'pareBrise'), source: D.source, triangles: D.triangles, dimensions: D.dimensions };
 })(globalThis.BITUME = globalThis.BITUME || {});

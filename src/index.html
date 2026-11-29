@@ -14,8 +14,6 @@
     <canvas id="retro-rendu" class="retro-rendu" aria-hidden="true"></canvas>
     <canvas id="meteo" aria-hidden="true"></canvas>
     <canvas id="meteo2" aria-hidden="true"></canvas>
-    <canvas id="vitre" class="vitre" aria-hidden="true"></canvas>
-    <canvas id="vitre2" class="vitre" aria-hidden="true"></canvas>
     <!-- Les glaces restent nettes : leurs images se composent après les précipitations et les dépôts. -->
     <canvas id="glace-g" class="glace" aria-hidden="true" hidden></canvas>
     <canvas id="glace-d" class="glace" aria-hidden="true" hidden></canvas>
@@ -259,7 +257,7 @@
     <nav class="onglets-menu" data-menu-tabs role="tablist" aria-label="Préparation de la course">
       <button type="button" id="onglet-p-piste" role="tab" data-menu-tab="p-piste" aria-controls="p-piste" aria-selected="true" tabindex="0"><span aria-hidden="true">01</span> Circuit</button>
       <button type="button" id="onglet-p-conditions" role="tab" data-menu-tab="p-conditions" aria-controls="p-conditions" aria-selected="false" tabindex="-1"><span aria-hidden="true">02</span> Conditions</button>
-      <button type="button" id="onglet-p-pilotes" role="tab" data-menu-tab="p-pilotes" aria-controls="p-pilotes" aria-selected="false" tabindex="-1"><span aria-hidden="true">03</span> Pilotes</button>
+      <button type="button" id="onglet-p-pilotes" role="tab" data-menu-tab="p-pilotes" aria-controls="p-pilotes" aria-selected="false" tabindex="-1"><span aria-hidden="true">03</span> Garage et pilotes</button>
       <button type="button" id="onglet-p-bilan" role="tab" data-menu-tab="p-bilan" aria-controls="p-bilan" aria-selected="false" tabindex="-1"><span aria-hidden="true">04</span> Départ</button>
     </nav>
     </div>
@@ -369,7 +367,12 @@
       <div id="p-pilotes" class="panneau-menu" role="tabpanel" data-menu-panel aria-labelledby="onglet-p-pilotes" hidden>
     <div class="options options-pilotes">
       <fieldset id="o-voiture" hidden>
-        <legend>Voiture</legend>
+        <legend>Choix du véhicule</legend>
+        <div class="garage-vue">
+          <canvas id="garage-modele" aria-label="Vue 3D du véhicule"></canvas>
+          <strong id="garage-nom">Monoplace</strong><span role="status" id="garage-statut"></span>
+          <div class="garage-rotation"><button type="button" id="garage-gauche" aria-label="Tourner la voiture vers la gauche">‹</button><button type="button" id="garage-droite" aria-label="Tourner la voiture vers la droite">›</button></div>
+        </div>
         <label><input type="radio" name="vehicule" value="monoplace"><span>Monoplace</span></label>
         <label><input type="radio" name="vehicule" value="205"><span>205 GTI</span></label>
         <label class="select-arcade" for="p-teinte-205" id="o-teinte-205"><span>Teinte</span><select id="p-teinte-205" name="teinte205"></select></label>
@@ -438,10 +441,10 @@
       </fieldset>
       <fieldset id="o-commandes" hidden>
         <legend>Commandes</legend>
-        <div class="ligne-commande"><b>Joueur 1</b><label><input type="radio" name="cmd0" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd0" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd0" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd0" value="souris"><span>Souris</span></label></div>
-        <div class="ligne-commande" id="p-commandes-j2"><b>Joueur 2</b><label><input type="radio" name="cmd1" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd1" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd1" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd1" value="souris"><span>Souris</span></label></div>
-        <div class="ligne-commande" id="p-commandes-j3" hidden><b>Joueur 3</b><label><input type="radio" name="cmd2" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd2" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd2" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd2" value="souris"><span>Souris</span></label></div>
-        <div class="ligne-commande" id="p-commandes-j4" hidden><b>Joueur 4</b><label><input type="radio" name="cmd3" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd3" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd3" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd3" value="souris"><span>Souris</span></label></div>
+        <div class="ligne-commande"><b>Joueur 1</b><label><input type="radio" name="cmd0" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd0" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd0" value="volant"><span>Volant</span></label><label><input type="radio" name="cmd0" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd0" value="souris"><span>Souris</span></label></div>
+        <div class="ligne-commande" id="p-commandes-j2"><b>Joueur 2</b><label><input type="radio" name="cmd1" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd1" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd1" value="volant"><span>Volant</span></label><label><input type="radio" name="cmd1" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd1" value="souris"><span>Souris</span></label></div>
+        <div class="ligne-commande" id="p-commandes-j3" hidden><b>Joueur 3</b><label><input type="radio" name="cmd2" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd2" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd2" value="volant"><span>Volant</span></label><label><input type="radio" name="cmd2" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd2" value="souris"><span>Souris</span></label></div>
+        <div class="ligne-commande" id="p-commandes-j4" hidden><b>Joueur 4</b><label><input type="radio" name="cmd3" value="auto"><span>Auto</span></label><label><input type="radio" name="cmd3" value="manette"><span>Manette</span></label><label><input type="radio" name="cmd3" value="volant"><span>Volant</span></label><label><input type="radio" name="cmd3" value="clavier"><span>Clavier</span></label><label><input type="radio" name="cmd3" value="souris"><span>Souris</span></label></div>
         <p id="p-manettes" class="note-pneus"></p>
         <button type="button" class="discret" id="p-touches">Configurer les commandes</button>
       </fieldset>

@@ -14,7 +14,7 @@ const proche = (a, b, precision = 1e-9) => assert.ok(Math.abs(a - b) < precision
 const petit = () => ({ n: 4, x: [0, 80, 80, 0], y: [5, 15, 25, 10], z: [0, 0, 60, 60], longueur: 280 });
 
 verifier('le catalogue entier conserve ses vrais XYZ, son départ et une seule échelle métrique', () => {
-  assert.equal(catalogue.length, 9);
+  assert.equal(catalogue.length, 10);
   // l'aperçu parcourt les familles bout à bout (‹ ›, molette, glisser) : chaque circuit y figure une fois et une seule
   const familles = vm.runInNewContext('(' + jeu.match(/const FAMILLES_CIRCUITS = (\[[\s\S]*?\n  \]);/)[1] + ')');
   const ordre = familles.flatMap(f => f.ids);

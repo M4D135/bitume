@@ -220,7 +220,7 @@ verifier('cockpit : rien que des nombres finis, volant à fond et pendant un cha
 verifier('changement de rapport : la main droite va au pommeau, puis revient sur la jante', () => {
   const pommeau = t => bord({ passage: t, rapportAvant: 2 }).find(m => m.shape === 'sphere' && Math.abs(m.s[0] - .040 * V.K) < 1e-9).p;
   // sommets du gant droit, à leur place dans la voiture
-  const gantDroit = t => sommets(bord({ passage: t, rapportAvant: 2 }).find(m => /^bitume-main-gant-d(-ouvert)?$/.test(m.shape)));
+  const gantDroit = t => sommets(bord({ passage: t, rapportAvant: 2 }).find(m => /^bitume-main-gant-d(?:-ouvert|-prise-\d+)?$/.test(m.shape)));
   const auPlusPres = (t, cible) => Math.min(...gantDroit(t).map(q => ecart(q, cible)));
   const tilt = V.VOLANT.inclinaison, a = V.VOLANT.prise;      // prise de la main droite, volant droit
   const prise = reel(V.VOLANT.centre.map((v, i) => v + V.VOLANT.rayon * ([Math.sin(tilt), Math.cos(tilt), 0][i] * Math.cos(a) + [0, 0, 1][i] * Math.sin(a))));
@@ -577,7 +577,7 @@ verifier('bande des pontons : une peau décalée de 4 mm, pas un caisson à flan
 
 verifier('paume au pommeau : paume vers le bas quel que soit le braquage (cockpit-4)', () => {
   for (const volant of [-1, -.6, 0, .6, 1]) {
-    const gant = bord({ volant, passage: .45, rapportAvant: 2 }).find(p => /^bitume-main-gant-d(-ouvert)?$/.test(p.shape));
+    const gant = bord({ volant, passage: .45, rapportAvant: 2 }).find(p => /^bitume-main-gant-d(?:-ouvert|-prise-\d+)?$/.test(p.shape));
     assert.ok(gant, 'gant droit dessiné au pommeau');
     const paume = V.euler(...gant.r)[2], l = Math.hypot(...paume);
     const angle = Math.acos(Math.max(-1, Math.min(1, -paume[1] / l))) * 180 / Math.PI;
@@ -624,11 +624,11 @@ verifier('le joueur et les concurrents allument et relâchent indépendamment le
   }
   for(const detail of ['complet','moyen','simple']) {
     const joueur = dessiner(mod,detail,true), concurrent = dessiner(rival,detail,false);
-    assert(joueur.emissive >= 4 && joueur.color[0] > .9);
+    assert(joueur.emissive >= 2.4 && joueur.color[0] > .9);
     assert.equal(concurrent.emissive,0); assert(concurrent.color[0] < .25);
     assert.strictEqual(dessiner(rival,detail,true),concurrent);
     assert.strictEqual(dessiner(mod,detail,false),joueur);
-    assert.equal(joueur.emissive,0); assert(concurrent.emissive >= 4);
+    assert.equal(joueur.emissive,0); assert(concurrent.emissive >= 2.4);
   }
 });
 

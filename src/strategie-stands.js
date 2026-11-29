@@ -186,7 +186,12 @@
       const surLigneFusion=S.detachee ? oe.d*cote<w+1.5 : (oe.d-S.d)*cote < -1.8;
       if (surLigneFusion && ds > -Math.max(14, (oe.v - vitesse) * 3 + 10) && ds < 12) fusionLibre = false;
     }
-    p.admission = rang === 0 && !humainAuGarage;
+    const obstacle = V[p.bloqueur]?.etat;
+    const distanceObstacle = obstacle ? ecart(c, e.s, obstacle.s) : Infinity;
+    // Un véhicule garé dans la voie de circulation condamne aussi l'entrée du box.
+    const voieBloquee = separe && obstacle && Math.abs(obstacle.v) < .5 && distanceObstacle > 0 &&
+      distanceObstacle < 25 && Math.abs(obstacle.d - axe) < 2.8 && x >= garage0 - 12 && x <= garage1;
+    p.admission = rang === 0 && !humainAuGarage && !voieBloquee;
     if (!sortieStand && !p.admission && x >= garage0 - 1) { p.phase = 'degager'; sortieStand = true; }
     if (separe && sIci >= S.mur0 && sIci <= S.mur1 && (e.d - S.dMur) * cote < 0 && !st) {
       // Entrée manquée : une IA sur la piste ne tente pas de traverser le muret.
@@ -258,6 +263,13 @@
       if (cote > 0) dMin = butee;
       else dMax = butee;
     }
+    if (separe && contourner && obstacle && Math.abs(obstacle.v) < .5 && distanceObstacle > -7 && distanceObstacle < 30) {
+      // Dans l’aire élargie, passer du côté de l’axe si le box est occupé,
+      // ou du côté du box si la voie est occupée. Le mur borne les deux choix.
+      const ecartement = moiLat + 2.475 * Math.abs(Math.sin(obstacle.psi)) + 1.01 * Math.abs(Math.cos(obstacle.psi)) + 1;
+      const direction = (obstacle.d - axe) * cote > 2 ? -cote : cote;
+      dVise = clamp(obstacle.d + direction * ecartement, dMin, dMax);
+    }
     // Les mêmes emprises que l'IA ordinaire : garder un intervalle réel avant de se rabattre ou d'avancer.
     for (let i = 0; i < V.length; i++) {
       const o = V[i]; if (o === v) continue;
@@ -291,7 +303,7 @@
     // voie libère cette distance, sans modifier pose, vitesse ni pneus. Les commandes normales font tout.
     // Le frein arrière propulse : arrêter le recul exige de retirer explicitement son autorisation.
     if (!p.recul && contourner && Math.abs(e.v) < .35 && espaceAvant < 9 &&
-      fusionLibre && (dVise-e.d)*cote < -1.5 && espaceArriere > PARAMS.reculDistance + 2 &&
+      fusionLibre && Math.abs(dVise-e.d) > 1.5 && espaceArriere > PARAMS.reculDistance + 2 &&
       p.reculEssais < PARAMS.reculEssais) {
       p.recul = 1; p.reculS = e.s; p.reculD = e.d; p.reculDebut = maintenant; p.reculEssais++;
     }

@@ -1479,7 +1479,11 @@
       const objet = { shape: pc.shape, p: trois(), s: pc.s, r: t.rotM, mat: pc.mat, color: pc.color, surface: 'object' };
       const formesNez=PIECES_NEZ.get(pc.shape);
       if(formesNez || pc.numeroNez)t.nez.push({i:t.n,pc,formes:formesNez});
-      if (pc.feuStop) { t.feuStop = objet; t.stopEteint = pc.color; }
+      // Une teinte locale à la table évite de salir la livrée des autres voitures.
+      if (pc.salissable || (!pc.fx && !pc.usureRoue && pc.roue == null && pc.color?.length === 3 && (pc.mat === LAQUE || pc.mat === PEINTURE))) {
+        (t.salis || (t.salis = [])).push({ objet, base: pc.color, teinte: pc.color.slice(), prise: pc.salissable || .50 });
+      }
+      if (pc.feuStop) (t.feuxStop || (t.feuxStop = [])).push({ objet, repos: pc.color });
       if (pc.usureRoue) objet.color = pc.color.slice();
       if (pc.usureRoue === 5) objet.s = pc.s.slice();
       if (pc.fx) { objet.fx = true; objet.alpha = pc.alpha; }
@@ -1497,6 +1501,9 @@
           t.groupes.push(groupe = { n: t.groupes.length, roue, avant: w.avant, rayon, tourne: pc.tourne, m, commun, R: commun.R, r: trois() });
         }
         objet.r = groupe.r;
+      } else if (pc.direction) {
+        if (!t.volant) t.volant = { direction: pc.direction, r: trois() };
+        objet.r = t.volant.r;
       } else if (pc.m) {
         const m = aplatir(pc.m);
         fixe = t.fixes.find(x => memes(x.m, m)) || null;
@@ -1611,11 +1618,23 @@
   }
   // Pose d'une table : rotations partagées, puis place de chaque pièce. retro : seules les pièces qui passent le
   // filtre des rétroviseurs sont rendues, et seules leurs rotations sont calculées.
+  const DEPOT_TERRE = [.19,.105,.051], DEPOT_NEIGE = [.73,.79,.84];
   function poserTable(t, M, ev, sortie, roues, retro, detailRoues = 0, tete = null, sansPilote = false) {
     const px = ev.p[0], py = ev.p[1], pz = ev.p[2], v = ev.v || 0, rebond = ev.rebond;
-    if (t.feuStop) {
-      t.feuStop.color = ev.feuStop ? STOP_ALLUME : t.stopEteint;
-      t.feuStop.emissive = ev.feuStop ? 4.5 : 0;
+    const depot = Math.round((ev.salissure || 0)*32) * (ev.depotNeige ? -1 : 1);
+    if (t.salis && depot !== (t.depot || 0)) {
+      t.depot = depot;
+      const pigment = depot < 0 ? DEPOT_NEIGE : DEPOT_TERRE;
+      for (const p of t.salis) {
+        const couverture = Math.abs(depot)/32*p.prise;
+        for (let j=0;j<3;j++) p.teinte[j] = p.base[j] + (pigment[j]-p.base[j])*couverture;
+        p.objet.color = depot ? p.teinte : p.base;
+      }
+    }
+    if (t.volant) orienterVolant(t.volant.r, t.volant.direction, M, ev);
+    if (t.feuxStop) for (const feu of t.feuxStop) {
+      feu.objet.color = ev.feuStop ? STOP_ALLUME : feu.repos;
+      feu.objet.emissive = ev.feuStop ? 2.4 : 0;
     }
     preparerNez(t,ev.zonesDegats);
     const origines=t.profilNez?t.originesNez:t.o;
@@ -1716,6 +1735,8 @@
     const pilote = !o.cockpit && !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
     poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
+    if (mod.conducteur && !sans && !o.casse && !o.cockpit && li !== SIMPLES)
+      poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0);
     if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
     return imbriquee(e.M3, M);
   }
@@ -1919,7 +1940,8 @@
   function cockpit(mod, ev, sortie, etat) {
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
     if (mod.vehicule) {
-      poserTable(tableDe(e, mod, etat.casse ? EPAVE : INTERIEUR, 3), M, ev, sortie, etat.roues, false, 0, null, true);
+      poserTable(tableDe(e, mod, etat.casse ? EPAVE : INTERIEUR, 3), M, ev, sortie, etat.roues, false, 0, null, sansPilote(mod, ev));
+      if (mod.conducteur && !etat.casse && !sansPilote(mod, ev)) poserBrasConduite(e, mod, M, ev, sortie, true, etat.braquage || 0);
       if (mod.volant && !etat.casse) poserVolant(e, mod.volant, M, ev, sortie, etat);
       if (mod.aiguilles && mod.aiguilles.length && !etat.casse) poserAiguilles(e, mod.aiguilles, M, ev, sortie, etat);
       return imbriquee(e.M3, M);
@@ -1941,16 +1963,69 @@
   // conducteur, de −braquage × rapport (rapport de direction) : vu du siège, dans le sens des aiguilles d'une montre
   // pour un virage à droite. braquage : angle physique des roues avant (etat.braquage), à défaut le volant (−1 à 1)
   // fois 0,38 rad (braquage mécanique de conduite.js). Ses objets sont créés une fois, à la première vue du siège.
-  const MV = new Float64Array(9), MV2 = new Float64Array(9);
-  function poserVolant(e, V, M, ev, sortie, etat) {
-    let objets = e.volant;
-    if (!objets) objets = e.volant = V.pieces.map(pc => ({ shape: pc.shape, p: trois(), s: pc.s, r: trois(), mat: pc.mat, color: pc.color, surface: 'object', overlay: true }));
+  const MV = new Float64Array(9), ROT_VOLANT = trois();
+  // Bras du conducteur d’un véhicule à volant importé. Deux jeux d’instances gardent
+  // les poses de la carrosserie et de l’habitacle indépendantes en écran partagé.
+  function poserSegmentBras(b, o, p, q, M, ev, sortie) {
+    const dx = q[0]-p[0], dy = q[1]-p[1], dz = q[2]-p[2], longueur = Math.hypot(dx,dy,dz);
+    for (let k = 0; k < 3; k++) b.local[k] = (p[k]+q[k])*.5;
+    monde(o.p,M,b.local,ev.p); o.s[1] = longueur + .067;
+    const xy = Math.hypot(dx,dy), R = b.rotation;
+    R[0]=dy/xy; R[1]=-dx/xy; R[2]=0; R[3]=dx/longueur; R[4]=dy/longueur; R[5]=dz/longueur;
+    R[6]=R[1]*R[5]; R[7]=-R[0]*R[5]; R[8]=xy/longueur;
+    produitDans(b.monde,M,R); anglesDans(o.r,b.monde); sortie.push(o);
+
+  }
+  function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage) {
+    const cle = overlay ? 'brasSiege' : 'brasExterieur', pilote = mod.conducteur;
+    let bras = e[cle];
+    if (!bras) {
+      const objet = (shape, color, s) => ({ shape, mat: 18, color, s, p: trois(), r: trois(), surface: 'object', overlay });
+      bras = e[cle] = [-1, 1].map(cote => ({
+        haut: objet('sphere', pilote.tissu, [.113, 1, .12]), bas: objet('sphere', pilote.tissu, [.095, 1, .102]),
+        gants: pilote.mains.filter(p => p.cote === cote).map(p => ({ p, o: objet(p.shape, p.couleur, p.taille) })),
+        epaule: [-.30, .965, mod.oeil[2] + cote * .17], coude: trois(), poignet: trois(), grip: trois(),
+        local: trois(), rotation: new Float64Array(9), monde: new Float64Array(9)
+      }));
+    }
+    // Sur une direction à plusieurs tours le pilote reprend la jante. Borner le
+    // débattement des bras évite de leur faire traverser le volant en butée.
+    const m = mod.volant.m, a = Math.max(-1.05, Math.min(1.05, -braquage * mod.volant.rapport)), c = Math.cos(a), s = Math.sin(a);
+    const x = m[3], y = m[4], z = m[5], u = 1-c;
+    for (let i = 0; i < 2; i++) {
+      const b = bras[i], cote = i * 2 - 1;
+      for (let k=0; k<3; k++) b.grip[k] = mod.volant.o[k] + .154 * cote * (c*m[k] - s*m[6+k]);
+      b.poignet[0] = b.grip[0] - .072; b.poignet[1] = b.grip[1]; b.poignet[2] = b.grip[2];
+      b.coude[0] = -.115; b.coude[1] = .75 + (b.grip[1]-mod.volant.o[1])*.32; b.coude[2] = mod.oeil[2] + cote * .205;
+      poserSegmentBras(b, b.haut, b.epaule, b.coude, M, ev, sortie);
+      poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
+      const R = b.rotation;
+      // Rotation du gant autour de l’axe réel de la colonne. Au repos son poignet regarde le siège.
+      R[0]=-(c+x*x*u); R[1]=-(y*x*u+z*s); R[2]=-(z*x*u-y*s);
+      R[3]=x*y*u-z*s; R[4]=c+y*y*u; R[5]=z*y*u+x*s;
+      R[6]=-(x*z*u+y*s); R[7]=-(y*z*u-x*s); R[8]=-(c+z*z*u);
+      produitDans(b.monde,M,R);
+      for (const g of b.gants) {
+        const p=g.p.centre;
+        monde(b.local, R, p, b.grip);
+        monde(g.o.p,M,b.local,ev.p); anglesDans(g.o.r,b.monde); sortie.push(g.o);
+      }
+    }
+  }
+  function orienterVolant(rotation, V, M, etat) {
     const braquage = Number.isFinite(etat.braquage) ? etat.braquage : (+etat.volant || 0) * .38;
     const phi = Math.max(-V.butee, Math.min(V.butee, -braquage * V.rapport)), c = Math.cos(phi), s = Math.sin(phi), m = V.m;
     // MV = m · Ry(phi), puis MV2 = M · MV
     for (let k = 0; k < 3; k++) { MV[k] = c * m[k] - s * m[6 + k]; MV[3 + k] = m[3 + k]; MV[6 + k] = s * m[k] + c * m[6 + k]; }
-    produitDans(MV2, M, MV);
-    for (const objet of objets) { anglesDans(objet.r, MV2); monde(objet.p, M, V.o, ev.p); sortie.push(objet); }
+    // À cap nul, roues droites, le repère du volant a exactement 90° de lacet.
+    // La conversion singulière conserve la pente de la colonne, comme celle du combiné.
+    anglesPiloteProduit(rotation, M, MV);
+  }
+  function poserVolant(e, V, M, ev, sortie, etat) {
+    let objets = e.volant;
+    if (!objets) objets = e.volant = V.pieces.map(pc => ({ shape: pc.shape, p: trois(), s: pc.s, r: trois(), mat: pc.mat, color: pc.color, surface: 'object', overlay: true }));
+    orienterVolant(ROT_VOLANT, V, M, etat);
+    for (const objet of objets) { for (let k=0; k<3; k++) objet.r[k] = ROT_VOLANT[k]; monde(objet.p, M, V.o, ev.p); sortie.push(objet); }
   }
 
   // Aiguilles d'un véhicule importé (mod.aiguilles = [{ pieces, o, m, axe, angle(etat) }]) : pièces dans le repère de

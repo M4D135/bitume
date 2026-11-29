@@ -6,11 +6,12 @@
   'use strict';
 
   const MODULES_WORKER = [
-    'ferro/render-shared.js',
+    'moteur/renderer.js',
     'circuit.js',
     'couverts.js',
     'circuit-raccords-data.js',
     'circuit-raccords.js',
+    'rallye.js',
     'route-sans-fin.js',
     'route-sans-fin-fenetre.js',
     'route-des-cimes.js',

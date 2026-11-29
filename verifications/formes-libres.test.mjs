@@ -52,12 +52,13 @@ assert.ok(sommets && index, 'les tampons de geometry() sont envoyés');
 let totalTri = 0;
 for (const nom of Object.keys(V.FORMES)) totalTri += V.FORMES[nom].tri.length;
 assert.ok(totalTri > 5000, `${totalTri} triangles au registre`);
-let k = index.length - totalTri * 3;
-assert.ok(k > 0, 'les formes libres sont émises en dernier');
+const plages = R.shared.geometry(false).ranges;
 
 let defauts = [];
 for (const nom of Object.keys(V.FORMES)) {
-  const f = V.FORMES[nom];
+  const f = V.FORMES[nom], plage = plages[f.nom];
+  assert.equal(plage.count, f.tri.length * 3, nom);
+  let k = plage.offset / Uint32Array.BYTES_PER_ELEMENT;
   for (let j = 0; j < f.tri.length; j++) {
     const t = f.tri[j], i = [index[k++], index[k++], index[k++]];
     if (!(i[0] < i[1] && i[1] < i[2])) defauts.push(`${nom}#${j} : ordre émis inversé`);

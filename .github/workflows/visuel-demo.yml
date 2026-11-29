@@ -61,6 +61,8 @@ jobs:
             cas: route-baikal,trace-baikal,lieu-baikal
           - groupe: ovale-des-forges
             cas: route-ovale-des-forges,trace-ovale-des-forges,lieu-ovale-des-forges
+          - groupe: grand-huit
+            cas: route-grand-huit,trace-grand-huit,lieu-grand-huit
           - groupe: securite
             cas: tele-montagne,helico-montagne
           - groupe: meteo

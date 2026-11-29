@@ -15,9 +15,9 @@ const source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const debut = source.indexOf('  function majEauCarrosserie('), fin = source.indexOf('  let pluieVue', debut);
 assert(debut >= 0 && fin > debut);
 const neige = source.slice(source.indexOf('  function precipitationsNeige('), source.indexOf('  function dessinerMeteo('));
-const fabriquer = new Function('B', 'sousLaVoute', neige + source.slice(debut, fin)
+const fabriquer = new Function('B', 'sousLaVoute', 'reglages', neige + source.slice(debut, fin)
   + '\nreturn { majEauCarrosserie, poserEauCarrosserie };');
-const raccord = fabriquer(B, (_c, p) => p[0] > 10);
+const raccord = fabriquer(B, (_c, p) => p[0] > 10, { gouttes: 1 });
 
 function seance() {
   const modeles = [V.modele({ couleur: [.8, .12, .1], numero: 1 }), V.modele({ couleur: [.1, .3, .8], numero: 2 })];

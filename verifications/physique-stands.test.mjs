@@ -67,8 +67,9 @@ function seance({ file = null, bloqueur = false, meteo = SECHES, saison = 'ete' 
   if (file !== null || bloqueur) {
     // Un seul adversaire injecté, avant le premier pas. Plus aucune pose n'est écrite ensuite.
     const joueur = co.joueur, s = file === null ? S.garage0 + 30 : v.etat.s + file;
-    placer(co, joueur, s);
-    const q = B.circuit.echantillon(c, joueur.etat.s), x = q.x - Math.sin(q.cap) * S.d, z = q.z + Math.cos(q.cap) * S.d;
+    const d = file === null ? S.dBox : S.d;
+    placer(co, joueur, s, 0, d);
+    const q = B.circuit.echantillon(c, joueur.etat.s), x = q.x - Math.sin(q.cap) * d, z = q.z + Math.cos(q.cap) * d;
     const hit = p.world.raycast([x, q.y + 3, z], [0, -1, 0], 6, { mask: 1, staticOnly: true });
     assert.ok(hit.hit, 'sol réel du garage absent');
     p.world.setPose(joueur.etat._physx.id, [x, hit.y + .025, z, ...B.physique.quaternion(q.cap, Math.atan(q.pente || 0), q.devers || 0)]);

@@ -90,7 +90,7 @@ verifier('catalogue actuel et définitions historiques de cap-sequoia', () => {
     ['val-brule', 11, 4200], ['port-sable', 29, 3600], ['haut-col', 47, 5200],
     ['lande-noire', 83, 4600], ['roche-fauve', 107, 4800], ['brume-de-jade', 131, 5000]
   ]);
-  const selection = catalogue.filter(k => k.id === 'cap-sequoia');
+  const selection = catalogue.flatMap(k => k.troncons || [k]).filter(k => k.id === 'cap-sequoia');
   assert.equal(selection.length, 1);
   const [k] = selection;
   assert.deepEqual([k.nom, k.theme, k.graine, k.longueur],
@@ -127,9 +127,9 @@ verifier('océan visible, route émergée et falaises asymétriques', () => {
   }
   mesures.asymetrie = asymetrie / echantillons; assert.ok(mesures.asymetrie > 10);
 });
-verifier('grands conifères bornés, géométrie finie et absence de brins supplémentaires', () => {
+verifier('grands conifères bornés, géométrie finie et couverture instanciée du terrain', () => {
   assert.ok(ete.arbres.length > 10 && ete.arbres.length < 500, 'bosquets présents et bornés');
-  assert.equal(ete.vegetation.brins, 0);
+  assert(ete.vegetation.brins > 0 && ete.vegetation.brins === ete.vegetation.brinsTapis + 9 * (ete.vegetation.herbes - ete.vegetation.tuiles));
   const troncs = ete.lots.flatMap(l => l.objets).filter(o => o.collision === 'tronc');
   assert.equal(troncs.length, ete.arbres.length);
   mesures.hauteurTroncMax = Math.max(...troncs.map(o => o.s[1]));
@@ -194,7 +194,7 @@ verifier('quatre saisons gardent route, mer, arbres et collisions ; hiver enneig
 });
 verifier('Low conserve relief, arbres et collisions de High', () => {
   const d = B.decor.construire(c, { qualite: 'low', saison: 'ete' });
-  memeGeometrie(ete, d); assert.equal(d.vegetation.brins, 0); verifierTroncsLointains(d);
+  memeGeometrie(ete, d); assert.equal(d.vegetation.brins, d.vegetation.brinsTapis + 9 * (d.vegetation.herbes - d.vegetation.tuiles)); verifierTroncsLointains(d);
 });
 verifier('reconstruction déterministe du tracé et du décor', () => {
   const copie = B.circuit.creer(157, options);

@@ -38,7 +38,7 @@ let controles = 0;
 
 test('jeu.js adoucit chaque circuit, puis pose les sauts du catalogue avant les bords', () => {
   const corps = JEU.slice(JEU.indexOf('function circuit(i) {'), JEU.indexOf('function nombreVirages('));
-  const a = corps.indexOf('B.circuit.adoucirRelief(circuits[i])');
+  const a = corps.indexOf('B.circuit.adoucirRelief(circuits[i]');
   const p = corps.indexOf("B.circuit.poserSauts(circuits[i], typeof k.sauts === 'number' ? { nombre: k.sauts } : k.sauts)");
   const b = corps.indexOf('B.bords.limites(circuits[i]');
   assert.ok(a > 0 && p > a && b > p, 'ordre attendu : adoucirRelief, poserSauts, bords');
