@@ -2,7 +2,7 @@ name: Qualification C1 — ciel avant et après
 
 on:
   push:
-    branches: [qualification-c1-20261129]
+    branches: [qualification-c1-20261129, qualification-c1-pilote-20261129]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   objet-construit:
+    if: github.ref_name != 'qualification-c1-pilote-20261129'
     name: Objet HTML immuable pour le commit final
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -74,6 +75,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   captures:
+    if: github.ref_name != 'qualification-c1-pilote-20261129'
     name: Ciel · ${{ matrix.campagne }} · circuit ${{ matrix.circuit }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
@@ -136,6 +138,71 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ciel-c1-${{ matrix.campagne }}-circuit-${{ matrix.circuit }}-${{ github.sha }}
+          path: qualification-ciel/
+          if-no-files-found: error
+          retention-days: 14
+  pilote:
+    if: github.ref_name == 'qualification-c1-pilote-20261129'
+    name: Pilote de présentation · ${{ matrix.pilote }} · ${{ matrix.presentation }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pilote: vulkan-mesa
+            presentation: blit
+          - pilote: swiftshader
+            presentation: standard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Préparer les deux HTML exacts
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel
+          git fetch --no-tags --depth=1 origin d45f7e3782911bcfcfeaedcecdc9de305f842b03
+          git show d45f7e3782911bcfcfeaedcecdc9de305f842b03:dist/bitume.html > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' 'c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6' 'dist/bitume.html' | sha256sum --check
+          google-chrome --version > qualification-ciel/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel/ENVIRONNEMENT.txt
+          uname -a >> qualification-ciel/ENVIRONNEMENT.txt
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+      - name: Lire une seule paire 3D et sa toile WebGPU brute
+        shell: bash
+        timeout-minutes: 11
+        env:
+          CHROME: google-chrome
+          PILOTE: ${{ matrix.pilote }}
+          PRESENTATION: ${{ matrix.presentation }}
+        run: |
+          shopt -s nullglob
+          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
+          test "${#pilotes[@]}" -eq 1
+          export VK_DRIVER_FILES="${pilotes[0]}"
+          xvfb-run -a node tools/qualification/ciel-captures.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" \
+            --avant-commit d45f7e3782911bcfcfeaedcecdc9de305f842b03 \
+            --apres dist/bitume.html --sortie "qualification-ciel/pilote-${PILOTE}-${PRESENTATION}" \
+            --circuit 2 --campagne pilote --pilote "$PILOTE" --presentation "$PRESENTATION" \
+            --taille 960,540 --attendre 180000
+      - name: Conserver pixels et diagnostic du pilote
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-pilote-${{ matrix.pilote }}-${{ matrix.presentation }}-${{ github.sha }}
           path: qualification-ciel/
           if-no-files-found: error
           retention-days: 14

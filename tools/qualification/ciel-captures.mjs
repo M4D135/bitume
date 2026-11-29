@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { horlogeCapture, attendreDemarrage } from '../controle-visuel.mjs';
 import { argumentsWebGPU, environnementWebGPU } from '../diagnostic-webgpu.mjs';
+import { decoderPng, mesurerImage } from '../visuel-images.mjs';
 
 // Choisis sur les vrais tracés et les vraies caméras (champ cockpit réglé à 60°, vitesse 30 m/s).
 // Ce choix géométrique ne prétend pas que le relief ou les arbres laissent l'astre dégagé : lire les PNG.
@@ -27,7 +28,7 @@ export const POSITIONS_CIEL = Object.freeze([
 
 export function optionsCiel(args) {
   const valeurs = {};
-  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'campagne', 'attendre']);
+  const connus = new Set(['avant', 'apres', 'avant-commit', 'sortie', 'circuit', 'depart', 'taille', 'chrome', 'pilote', 'presentation', 'campagne', 'attendre']);
   for (let i = 0; i < args.length; i += 2) {
     const cle = args[i].replace(/^--/, '');
     if (!args[i].startsWith('--') || !connus.has(cle) || valeurs[cle] !== undefined || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Option inconnue ou incomplète : ' + args[i]);
@@ -40,12 +41,14 @@ export function optionsCiel(args) {
   if (!/^[a-f0-9]{40}$/.test(valeurs['avant-commit'])) throw new Error('SHA complet du build avant requis');
   const pilote = valeurs.pilote || 'native', campagne = valeurs.campagne || 'principale';
   argumentsWebGPU(pilote);
-  if (!['principale', 'complementaire', 'route'].includes(campagne)) throw new Error('Campagne principale, complementaire ou route attendue');
+  if (!['principale', 'complementaire', 'route', 'pilote'].includes(campagne)) throw new Error('Campagne principale, complementaire, route ou pilote attendue');
+  const presentation = valeurs.presentation || 'standard';
+  if (!['standard', 'blit'].includes(presentation)) throw new Error('Présentation standard ou blit attendue');
   const depart = valeurs.depart === undefined ? null : Number(valeurs.depart), attendre = Number(valeurs.attendre || 180000);
   if (depart !== null && (!Number.isFinite(depart) || depart < 0)) throw new Error('Départ invalide');
   if (!Number.isFinite(attendre) || attendre < 1000 || attendre > 300000) throw new Error('Délai invalide');
   return { avant: path.resolve(valeurs.avant), apres: path.resolve(valeurs.apres), avantCommit: valeurs['avant-commit'],
-    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, campagne, attendre,
+    sortie: path.resolve(valeurs.sortie), circuit, depart, taille, pilote, presentation, campagne, attendre,
     chrome: valeurs.chrome || process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome') };
 }
 
@@ -60,7 +63,7 @@ export function scenariosCiel(o) {
   const commun = { circuit: o.circuit, graine: 31, vitesse: 30, difficulte: 1, tours: 30, pilote: true,
     qualite: 'high', meteo: 'sec', saison: 'ete', retro: 'oui', decor: 'enrichi', moment: 'jour' };
   const scenarios = [];
-  if (o.campagne === 'principale') {
+  if (o.campagne === 'principale' || o.campagne === 'pilote') {
     for (const [i, depart] of positions.entries()) for (const vue of ['poursuite', 'cockpit'])
       scenarios.push({ nom: `jour-${vue}-p${i + 1}`, reference: { ...commun, depart, vue } });
     for (const vue of ['poursuite', 'cockpit']) scenarios.push({ nom: 'nuit-' + vue, reference: { ...commun, depart: positions[0], vue, moment: 'nuit' } });
@@ -74,7 +77,23 @@ export function scenariosCiel(o) {
     for (const temps of [0, 115, 134, 160, 220, 300, 309, 326, 360])
       scenarios.push({ nom: 'cycle-' + String(temps).padStart(3, '0'), reference: { ...commun, depart, vue: 'poursuite', moment: 'cycle' }, temps });
   }
-  return scenarios;
+  return o.campagne === 'pilote' ? scenarios.filter(s => s.nom === 'jour-poursuite-p1') : scenarios;
+}
+
+// Le HUD DOM peut rester visible lorsque Chromium échoue à présenter la toile
+// WebGPU. Une région centrale, en dehors du HUD, doit donc contenir de vrais pixels.
+// Le seuil « presque exactement RGB 0 » ne confond pas le ciel nocturne avec ce défaut.
+export function preuvePixels(buffer, rectangleToile) {
+  const im = decoderPng(buffer), [x, y, w, h] = rectangleToile || [0, 0, im.width, im.height];
+  const mesure = mesurerImage(im, { x: x + .35 * w, y: y + .30 * h, width: .30 * w, height: .25 * h }, 1, 1);
+  const r = mesure.rectangle; let noirsExacts = 0;
+  for (let yy = r.y; yy < r.y + r.height; yy++) for (let xx = r.x; xx < r.x + r.width; xx++) {
+    const p = (yy * im.width + xx) * im.canaux;
+    if (Math.max(im.pixels[p], im.pixels[p + 1], im.pixels[p + 2]) <= 1) noirsExacts++;
+  }
+  const fractionNoire = noirsExacts / (r.width * r.height);
+  return { rectangle: r, dimensions: [im.width, im.height], luminance: mesure.luminance,
+    empreinte: mesure.empreinte, fractionNoire, rejetNoir: fractionNoire > .9995 };
 }
 
 // Exécutée uniquement par cet outil dans la page du jeu.
@@ -205,7 +224,7 @@ export async function capturerCiel(o) {
   if (existsSync(path.join(o.sortie, 'rapport.json'))) throw new Error('Dossier de capture déjà utilisé');
   const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   const rapport = { format: 'bitume-ciel-c1-captures-v1', date: new Date().toISOString(), circuit: o.circuit,
-    id: o.campagne === 'route' ? 'sans-fin' : POSITIONS_CIEL[o.circuit].id, campagne: o.campagne, taille: o.taille, pilote: o.pilote,
+    id: o.campagne === 'route' ? 'sans-fin' : POSITIONS_CIEL[o.circuit].id, campagne: o.campagne, taille: o.taille, pilote: o.pilote, presentation: o.presentation,
     qualificationMaterielle: false, horloge: 'rAF commandé ; aucune mesure FPS',
     avant: { commit: o.avantCommit, ...empreinte(o.avant) },
     apres: { commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), ...empreinte(o.apres) },
@@ -218,7 +237,10 @@ export async function capturerCiel(o) {
   const profil = mkdtempSync(path.join(tmpdir(), 'bitume-ciel-'));
   const argumentsChrome = ['--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', '--user-data-dir=' + profil,
     '--window-size=' + o.taille.join(','), '--no-first-run', '--no-default-browser-check', '--disable-gpu-watchdog',
-    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...argumentsWebGPU(o.pilote), 'about:blank'];
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...argumentsWebGPU(o.pilote),
+    // Présentation par blit documentée par l'équipe Chrome :
+    // https://developer.chrome.com/blog/supercharge-web-ai-testing
+    ...(o.presentation === 'blit' ? ['--disable-vulkan-surface'] : []), 'about:blank'];
   const chrome = spawn(o.chrome, argumentsChrome, { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
   let lancement = null, termine = false, journal = '', ws, suivant = 0, variante = null;
   const demandes = new Map();
@@ -256,7 +278,13 @@ export async function capturerCiel(o) {
     await envoyer('Emulation.setDeviceMetricsOverride', { width: o.taille[0], height: o.taille[1], deviceScaleFactor: 1, mobile: false });
     await envoyer('Page.addScriptToEvaluateOnNewDocument', { source: horlogeCapture(31) });
     const scenarios = scenariosCiel(o);
-    const imageCadre = () => evaluer('(async () => { __BITUME_CAPTURE.avancer(1000 / 60); await BITUME_JEU.rendu.gpu.device.queue.onSubmittedWorkDone(); return true; })()');
+    const imageCadre = (lireToile = false) => evaluer(`(async () => {
+      __BITUME_CAPTURE.avancer(1000 / 60);
+      // Lecture de la vraie toile juste après la soumission, dans la même tâche.
+      // Aucun appel draw, remplacement de shader ni montage d'image dans cet outil.
+      const toile = ${lireToile} ? document.getElementById('scene').toDataURL('image/png') : null;
+      await BITUME_JEU.rendu.gpu.device.queue.onSubmittedWorkDone(); return toile;
+    })()`);
     for (const nomVariante of ['avant', 'apres']) {
       variante = nomVariante;
       await envoyer('Page.navigate', { url: pathToFileURL(o[variante]).href });
@@ -284,9 +312,9 @@ export async function capturerCiel(o) {
         // L'accumulateur négatif est le gel de pose prévu par la boucle du jeu.
         // Les caméras natives et le véritable shader rendent le même état, sans caméra libre,
         // sans modification d'astre ni d'occultation ; l'heure de course reste figée elle aussi.
-        const debutStabilisation = performance.now(), cadresMs = [];
+        const debutStabilisation = performance.now(), cadresMs = []; let lectureToile;
         for (let k = 0; k < 6; k++) {
-          const debutCadre = performance.now(); await imageCadre(); cadresMs.push(performance.now() - debutCadre);
+          const debutCadre = performance.now(); lectureToile = await imageCadre(k === 5); cadresMs.push(performance.now() - debutCadre);
         }
         const coutStabilisation = { debutNodeMs: debutStabilisation, finNodeMs: performance.now(), cadresMs,
           limite: 'Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel.' };
@@ -298,12 +326,26 @@ export async function capturerCiel(o) {
           const r = observation.route;
           if (r.graine !== 31 || r.midi.some((v, i) => Math.abs(v - r.soleilRoute[i]) > 1e-12)) throw new Error('Direction ou graine Route incohérente');
           if (s.route.etape === 'relais-0' && !r.relais) throw new Error('Le vrai relais Route est absent à t = 0');
-          if (s.route.etape === 'relais-6' && r.relais) throw new Error('Le vrai relais Route dure encore après six secondes');
+          // L'horloge au pas fixe accumule des flottants : à 28 + 6 secondes,
+          // (t - debut) peut valoir 5,999999999999996. Le mélange a atteint sa
+          // borne ; le marqueur disparaîtra au pas suivant. Ne pas confondre
+          // cet arrondi avec un fondu réellement plus long que six secondes.
+          if (s.route.etape === 'relais-6' && r.relais && observation.horloge - r.relais.debut < r.relais.duree - 1e-9)
+            throw new Error('Le vrai relais Route dure encore après six secondes');
         }
-        const fichier = `${variante}-${s.nom}.png`, capture = await envoyer('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-        writeFileSync(path.join(o.sortie, fichier), Buffer.from(capture.data, 'base64'));
-        rapport.images.push({ variante, scenario: s.nom, fichier, observation, coutStabilisation });
+        // Laisser au compositeur une présentation réelle, sans avancer l'horloge
+        // commandée, puis conserver les deux lectures pour diagnostiquer leur accord.
+        await pause(100);
+        const fichier = `${variante}-${s.nom}.png`, fichierToile = `${variante}-${s.nom}-toile.png`;
+        const capture = await envoyer('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+        const png = Buffer.from(capture.data, 'base64');
+        if (!lectureToile?.startsWith('data:image/png;base64,')) throw new Error('Lecture PNG de la toile WebGPU absente');
+        const pngToile = Buffer.from(lectureToile.split(',')[1], 'base64');
+        writeFileSync(path.join(o.sortie, fichier), png); writeFileSync(path.join(o.sortie, fichierToile), pngToile);
+        const pixels = preuvePixels(png, observation.rectangleToile), pixelsToile = preuvePixels(pngToile);
+        rapport.images.push({ variante, scenario: s.nom, fichier, fichierToile, observation, coutStabilisation, pixels, pixelsToile });
         writeFileSync(path.join(o.sortie, 'rapport-partiel.json'), JSON.stringify(rapport, null, 2) + '\n');
+        if (pixels.rejetNoir || pixelsToile.rejetNoir) throw new Error(`Présentation noire : navigateur=${pixels.rejetNoir}, toile=${pixelsToile.rejetNoir}. Les compteurs WebGPU ne valident pas les pixels.`);
         console.log(`${rapport.id} ${variante} ${s.nom} : ${observation.atmosphere.hauteurDeg.toFixed(2)}°, centre dans le cadre ${observation.projectionAstre.centreDansCadre}`);
       }
     }
