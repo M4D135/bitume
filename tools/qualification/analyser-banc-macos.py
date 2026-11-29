@@ -130,6 +130,7 @@ for circuit in range(9):
             'build': d.get('build'), 'parametres': param, 'referenceEffective': ref,
             'environnement': {k: env.get(k) for k in ['navigateur', 'gpu', 'backend', 'webgpu', 'logiciel', 'chronoGpu', 'version', 'gpuModeste', 'resolution', 'fenetre', 'visible']},
             'visibilite': vis, 'interrompu': banc.get('interrompu'),
+            'detection': d.get('detection'), 'profilBanc': d.get('profilBanc'), 'profilAuTitre': d.get('profilAuTitre'),
             'raf': raf, 'renduPrincipal': rendu, 'rendusParCallback': taux,
             'fenetreMesuree': banc.get('fenetre'), 'imageMesuree': banc.get('image'), 'preparationMs': banc.get('preparationMs'),
             'fin': {k: (d.get('finBanc') or {}).get(k) for k in ['phase', 'simulationEcoulee', 'joueurs', 'visible', 'imagePrincipale']},
@@ -158,6 +159,7 @@ for circuit in range(9):
         'memeGPUmodeste': a['environnement']['gpuModeste'] is not None and a['environnement']['gpuModeste'] == b['environnement']['gpuModeste'],
         'memesDimensionsFenetre': a['fenetreMesuree'] is not None and a['fenetreMesuree'] == b['fenetreMesuree'],
         'memesDimensionsRendu': a['imageMesuree'] is not None and a['imageMesuree'] == b['imageMesuree'],
+        'memeProfilRendu': bool(a['profilBanc']) and a['profilBanc'] == b['profilBanc'],
     }
     paires.append({'circuit': circuit, 'nom': a['nom'], 'comparable': all(controles.values()), 'controles': controles,
         'anomalies': [k for k, v in controles.items() if not v],

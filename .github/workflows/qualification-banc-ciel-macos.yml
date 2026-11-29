@@ -137,6 +137,8 @@ jobs:
                   b = d.get('banc') or {}; rendu = b.get('renduPrincipal') or {}
                   env = d.get('environnement') or {}; ref = b.get('reference') or {}
                   param = d.get('parametres') or {}; vis = d.get('visibilite') or {}
+                  detection = d.get('detection') or {}; observation_detection = detection.get('observateur') or {}
+                  resultat_detection = detection.get('resultatExposeParCache') or {}; profil = d.get('profilBanc') or {}
                   controles = {
                       'mire': mire_ok,
                       'html': (d.get('build') or {}).get('sha256') == os.environ[f'SHA256_{variante.upper()}_C1'],
@@ -151,13 +153,18 @@ jobs:
                           and bool(re.fullmatch(r'[1-9]\d*×[1-9]\d*', str(b.get('image', '')))),
                       'duree': param.get('duree') == 20 and param.get('chauffe') == 1 and nombre(b.get('duree')) and b['duree'] >= 20,
                       'course': b.get('interrompu') is False,
+                      'detectionPassee': detection.get('demandee') == 'passer' and observation_detection.get('actif') is False
+                          and observation_detection.get('arret') == 'titre' and observation_detection.get('clics', 0) > 0
+                          and resultat_detection.get('statut') == 'interrompu' and resultat_detection.get('motif') == 'annule',
+                      'profilMesure': isinstance(profil.get('gpuModeste'), bool) and (profil.get('profil') or {}).get('qualite') == 'high',
                       'callbacks': all(nombre(b.get(k)) and b[k] > 0 for k in ['images', 'p50', 'p95', 'pire']),
                       'dessins': all(nombre(rendu.get(k)) and rendu[k] > 0 for k in ['images', 'ips', 'p95', 'pire']),
                   }
                   erreurs = [k for k, v in controles.items() if not v]
                   problemes.extend(nom + ' : ' + k for k in erreurs)
                   mesures.append({'fichier': nom, 'recevable': not erreurs, 'controles': controles,
-                      'raf': {k: b.get(k) for k in ['duree', 'images', 'p50', 'p95', 'pire']}, 'renduPrincipal': rendu})
+                      'raf': {k: b.get(k) for k in ['duree', 'images', 'p50', 'p95', 'pire']}, 'renduPrincipal': rendu,
+                      'profilBanc': profil, 'resultatDetection': resultat_detection})
               a, b = rapports['avant'], rapports['apres']
               ba, bb = a.get('banc') or {}, b.get('banc') or {}
               ea, eb = a.get('environnement') or {}, b.get('environnement') or {}
@@ -165,6 +172,7 @@ jobs:
               comparable = comparable and bool(a.get('parametres')) and a.get('parametres') == b.get('parametres')
               comparable = comparable and all(ea.get(k) is not None and ea.get(k) == eb.get(k) for k in ['gpu', 'navigateur', 'gpuModeste'])
               comparable = comparable and all(ba.get(k) is not None and ba.get(k) == bb.get(k) for k in ['fenetre', 'image'])
+              comparable = comparable and bool(a.get('profilBanc')) and a.get('profilBanc') == b.get('profilBanc')
               comparable = comparable and all(m['recevable'] for m in mesures[-2:])
               paires.append({'circuit': circuit, 'comparable': comparable})
               if not comparable:

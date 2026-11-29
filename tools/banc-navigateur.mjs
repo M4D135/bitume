@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { controlerJeu, controlerStand } from './smoke-jeu.mjs';
 import { controlerCachePanorama } from './controle-cache-panorama.mjs';
 import { controlerCacheLRU } from './qualification/cache-lru.mjs';
+import { installerPassageDetectionBanc, releverDetectionBanc, releverProfilBanc } from './qualification/banc-detection.mjs';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
@@ -146,15 +147,25 @@ try {
   };
   await envoyer('Runtime.enable'); await envoyer('Page.enable');
   await envoyer('Emulation.setDeviceMetricsOverride', { width: taille[0], height: taille[1], deviceScaleFactor: 1, mobile: false });
+  let scriptDetection = null;
+  if (args.detection !== 'oui') {
+    scriptDetection = (await envoyer('Page.addScriptToEvaluateOnNewDocument', {
+      source: '(' + installerPassageDetectionBanc.toString() + ')();'
+    })).identifier;
+  }
   await envoyer('Page.navigate', { url });
   if (fenetre) await envoyer('Page.bringToFront');
   await attendreJusqua(() => evaluer('!!(window.BITUME && window.BITUME_JEU && window.BITUME_JEU.rendu)'), attendre, 'le jeu ne démarre pas');
-  // Premier lancement d'un profil neuf : la détection graphique tient le renderer et masque les écrans. Un banc lancé
-  // pendant qu'elle tourne était interrompu au bout de deux secondes. On la passe comme le bouton « Passer », puis
-  // on attend l'écran titre (--detection oui la laisse aller au bout).
+  // Le passage de la première détection se fait avant l'exposition de BITUME_JEU.
+  // Garder le contrôle du panneau en secours ; --detection oui conserve le vrai test complet.
   await attendreJusqua(() => evaluer(`(() => { const a = document.getElementById('autodetection');
-    if (a && !a.hidden) { ${args.detection === 'oui' ? '' : "document.getElementById('detection-annuler').click();"} return false; }
+    if (a && !a.hidden) { ${args.detection === 'oui' ? '' : "if (globalThis.__BITUME_BANC_DETECTION__) globalThis.__BITUME_BANC_DETECTION__.passer('repli'); else document.getElementById('detection-annuler')?.click();"} return false; }
     return window.BITUME_JEU.ecran === 'titre'; })()`), Math.max(attendre, 30000), 'écran titre jamais atteint');
+  await evaluer(`globalThis.__BITUME_BANC_DETECTION__?.arreter('titre'); true`);
+  if (scriptDetection) await envoyer('Page.removeScriptToEvaluateOnNewDocument', { identifier: scriptDetection });
+  rapport.detection = { demandee: args.detection === 'oui' ? 'complete' : 'passer',
+    ...await evaluer('(' + releverDetectionBanc.toString() + ')()') };
+  rapport.profilAuTitre = await evaluer('(' + releverProfilBanc.toString() + ')()');
 
   if (fenetre) {
     await envoyer('Page.bringToFront');
@@ -389,11 +400,12 @@ try {
         ? new PerformanceObserver(liste=>longues.push(...liste.getEntries().map(e=>e.toJSON()))) : null;
       journal?.observe({type:'long-animation-frame'});
       const appel=performance.now(), p = BITUME_JEU.banc(${JSON.stringify(optionsBanc)}), pret=performance.now(), S = BITUME_JEU.session, debutSimulation = S.course.horloge;
+      const profilBanc = (${releverProfilBanc.toString()})();
       const debutImages=[];
       if(journal)requestAnimationFrame(function debut(t){debutImages.push([t,performance.now()]);if(debutImages.length<4)requestAnimationFrame(debut);});
       const scene = BITUME_JEU.scene;
       return p.then(banc => {if (visibilite) visibilite.fin = document.visibilityState;
-        const longuesImages=journal?[...longues,...journal.takeRecords().map(e=>e.toJSON())].sort((a,b)=>b.duration-a.duration).slice(0,8):null;journal?.disconnect();return { banc, ...(visibilite?{visibilite}:{}), ...(journal?{longues:longuesImages,appel,pret,debutImages}:{}), mesures: BITUME_JEU.mesures, finBanc: {
+        const longuesImages=journal?[...longues,...journal.takeRecords().map(e=>e.toJSON())].sort((a,b)=>b.duration-a.duration).slice(0,8):null;journal?.disconnect();return { banc, profilBanc, ...(visibilite?{visibilite}:{}), ...(journal?{longues:longuesImages,appel,pret,debutImages}:{}), mesures: BITUME_JEU.mesures, finBanc: {
         prairies: scene.prairies?.map(v => v?.mesure),
         terrain: scene.decor.nappes.filter(n=>n.surfaceType==='terrain').reduce((s,n)=>{
           s.triangles+=n.indices.length/3; s.herbier+=n.herbeTriangles?.length || 0; s.horizon+=Number(!!n.horizon); return s;
@@ -434,6 +446,10 @@ try {
   if (rapport.erreurs.length) code = 1;
 } catch (e) {
   rapport.fatal = String(e && e.message || e);
+  if (ws && !rapport.detection) try {
+    rapport.detection = { demandee: args.detection === 'oui' ? 'complete' : 'passer',
+      ...await evaluer('(' + releverDetectionBanc.toString() + ')()') };
+  } catch { /* conserver la cause initiale si la page ne répond plus */ }
   rapport.erreurs = evenements.console.filter(x => x.type === 'error').concat(evenements.exceptions);
   if (args.capture && ws) try {
     const s = await envoyer('Page.captureScreenshot', { format: 'png' });
