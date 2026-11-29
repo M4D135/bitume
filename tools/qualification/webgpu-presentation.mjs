@@ -14,13 +14,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { argumentsWebGPU } from '../diagnostic-webgpu.mjs';
 import { decoderPng } from '../visuel-images.mjs';
 
-export const CONFIGURATIONS_PRESENTATION = Object.freeze(['vulkan-mesa-blit', 'swiftshader-standard', 'swiftshader-vulkan-blit']);
+export const CONFIGURATIONS_PRESENTATION = Object.freeze(['native', 'vulkan-mesa-blit', 'swiftshader-standard', 'swiftshader-vulkan-blit']);
 const COULEUR = Object.freeze([255, 0, 255, 255]);
 const BUDGET_MS = 45000, LARGEUR = 660, HAUTEUR = 440;
 
 // Même contrat importé par ciel-captures.mjs. Ne pas confondre un nom de configuration avec l'adaptateur
 // effectivement choisi : le JSON de la sonde consigne GPUAdapter.info dans tous les cas.
 export function argumentsPresentationWebGPU(configuration) {
+  if (configuration === 'native') return [...argumentsWebGPU('native')];
   if (configuration === 'vulkan-mesa-blit') return [...argumentsWebGPU('vulkan-mesa'), '--disable-vulkan-surface'];
   if (configuration === 'swiftshader-standard') return [...argumentsWebGPU('swiftshader')];
   if (configuration === 'swiftshader-vulkan-blit') return [...argumentsWebGPU('swiftshader'), '--ozone-platform=x11',
@@ -130,7 +131,8 @@ export async function sonderPresentation(o) {
   const debut = Date.now(), limite = debut + BUDGET_MS;
   const rapport = { format: 'webgpu-presentation-v1', date: new Date().toISOString(), configuration: o.configuration,
     chrome: path.basename(o.chrome), argumentsConfiguration: argumentsPresentationWebGPU(o.configuration),
-    budgetMs: BUDGET_MS, systeme: process.platform, node: process.version, affichageDisponible: !!process.env.DISPLAY,
+    budgetMs: BUDGET_MS, systeme: process.platform, node: process.version,
+    affichageDisponible: process.platform === 'linux' ? !!process.env.DISPLAY : null,
     modulesJeuCharges: false, attenduRGBA: [...COULEUR], observation: null, captures: {}, erreurs: [], avertissements: [],
     valide: false, autoriseEssaiBitume: false,
     limiteQualification: 'Valide seulement une présentation WebGPU simple ; ne qualifie ni BITUME, ni sa cadence.',

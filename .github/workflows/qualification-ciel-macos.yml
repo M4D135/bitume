@@ -1,0 +1,75 @@
+name: Qualification C1 — présentation native macOS
+
+on:
+  push:
+    branches: [qualification-c1-mac-20261129]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-ciel-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  presentation:
+    name: Mire native puis une paire BITUME
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Identifier le Mac distant et Chrome
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-macos
+          test -x "$CHROME"
+          "$CHROME" --version > qualification-ciel-macos/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-macos/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-macos/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-macos/ENVIRONNEMENT.txt
+      - name: Exiger la vraie mire WebGPU en fenêtre native
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          node tools/qualification/webgpu-presentation.mjs \
+            --chrome "$CHROME" --configuration native \
+            --sortie qualification-ciel-macos/mire-native
+      - name: Reconstruire les deux versions exactes
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin d45f7e3782911bcfcfeaedcecdc9de305f842b03
+          git show d45f7e3782911bcfcfeaedcecdc9de305f842b03:dist/bitume.html > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' 'c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6' 'dist/bitume.html' | shasum -a 256 --check
+      - name: Capturer une seule paire au même endroit
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          node tools/qualification/ciel-captures.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" \
+            --avant-commit d45f7e3782911bcfcfeaedcecdc9de305f842b03 \
+            --apres dist/bitume.html --sortie qualification-ciel-macos/paire-native \
+            --circuit 2 --campagne pilote --configuration native --pilote native \
+            --taille 960,540 --attendre 180000
+      - name: Conserver les diagnostics sans annoncer de cadence matérielle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-macos-native-${{ github.sha }}
+          path: qualification-ciel-macos/
+          if-no-files-found: error
+          retention-days: 14
