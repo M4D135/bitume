@@ -1,0 +1,26 @@
+name: Mesurer le chargement du décor
+on:
+  push:
+    branches: ['qualification/mesurer-decor-linux']
+permissions:
+  contents: read
+jobs:
+  froid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          mkdir -p mesures
+          node --version
+          for i in 1 2 3 4 5; do node tools/chrono-cold.cjs "$PWD" >> mesures/froid.jsonl; done
+          node --cpu-prof --cpu-prof-interval=100 --cpu-prof-dir=mesures tools/chrono-cold.cjs "$PWD" > mesures/profil.jsonl
+          cat mesures/froid.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profils-decor
+          path: mesures
