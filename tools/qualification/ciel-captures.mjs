@@ -235,7 +235,7 @@ export async function capturerCiel(o) {
     apres: { commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), ...empreinte(o.apres) },
     images: [], erreurs: [], avertissements: [], comparaison: [], bascules: [],
     limites: ['Les PNG doivent être inspectés : une projection dans le cadre ne prouve pas que l’astre est dégagé.',
-      'Le rendu Mesa de la CI est logiciel. Seul un banc distinct sur le Mac de David peut qualifier les 60 images/s.',
+      process.platform === 'darwin' ? 'Ce Mac distant est différent du Mac de David. La cadence demande un banc distinct en temps réel ; ces captures ne qualifient pas les 60 images/s.' : 'Cette machine est différente du Mac de David. La cadence demande un banc distinct en temps réel ; ces captures ne qualifient pas les 60 images/s.',
       'La campagne principale couvre deux vues et deux moments sur chaque circuit. Les cas complémentaires sont sélectionnables séparément.',
       'La campagne route lance la vraie Route sans fin à graine 31 ; la physique et la cuisson sont avancées explicitement, sans mesure de cadence.',
       'Photo n’est pas un palier public : B.graphismes expose low, medium, high et le mode auto. Les rétroviseurs visibles sont conservés dans les captures.'] };
@@ -298,6 +298,9 @@ export async function capturerCiel(o) {
       await attendreDemarrage(evaluer, o.attendre);
       await evaluer('(async () => { await FPhysX.init(); if (!FPhysX.status().ready) throw new Error("PhysX absent"); return true; })()');
       rapport[variante].environnement = await evaluer(`(${environnementWebGPU.toString()})(BITUME_JEU.rendu)`);
+      const environnement = rapport[variante].environnement;
+      const logiciel = environnement.logiciel || /swiftshader|llvmpipe|lavapipe|software/i.test(environnement.gpu);
+      rapport.limites.push(`${variante} : adaptateur observé « ${environnement.gpu} », ${logiciel ? 'rendu logiciel, sans qualification de performances matérielles' : 'rendu natif, sans mesure de cadence dans cette campagne de captures'}.`);
       let momentRoute = null, basculeRoute = null;
       for (const s of scenarios) {
         if (s.route) {

@@ -1,4 +1,4 @@
-name: Qualification C1 — présentation native macOS
+name: Qualification C1 — captures et banc natifs macOS
 
 on:
   push:
@@ -10,15 +10,28 @@ permissions:
 
 concurrency:
   group: qualification-ciel-macos-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
 
 jobs:
-  presentation:
-    name: Mire native puis une paire BITUME
+  captures:
+    name: Mac · ${{ matrix.campagne }} · circuit ${{ matrix.circuit }}
     runs-on: macos-15
-    timeout-minutes: 12
-    env:
-      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        campagne: [principale, complementaire]
+        circuit: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        include:
+          - campagne: route
+            circuit: 0
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,29 +60,133 @@ jobs:
           node tools/qualification/webgpu-presentation.mjs \
             --chrome "$CHROME" --configuration native \
             --sortie qualification-ciel-macos/mire-native
-      - name: Reconstruire les deux versions exactes
+      - name: Reconstruire et vérifier les deux versions exactes
         shell: bash
         run: |
-          git fetch --no-tags --depth=1 origin d45f7e3782911bcfcfeaedcecdc9de305f842b03
-          git show d45f7e3782911bcfcfeaedcecdc9de305f842b03:dist/bitume.html > "$RUNNER_TEMP/bitume-avant.html"
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
           python3 construire.py
           git diff --exit-code -- VERSION.json SIZE.json
-          printf '%s  %s\n' 'c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6' 'dist/bitume.html' | shasum -a 256 --check
-      - name: Capturer une seule paire au même endroit
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {
+              'run': os.environ['GITHUB_RUN_ID'],
+              'avant': {'commit': os.environ['BASE_C1'], 'arbreSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'htmlSha256': os.environ['SHA256_AVANT_C1']},
+              'apres': {'commit': os.environ['GITHUB_SHA'], 'arbreSrc': git('rev-parse', 'HEAD:src'), 'htmlSha256': os.environ['SHA256_APRES_C1']},
+              'resolutionDemandee': [1280, 720],
+              'horloge': 'rAF commandé, six images de stabilisation, aucune mesure FPS',
+              'machine': 'Mac distant GitHub Actions macos-15 standard ; différent du Mac de David'}
+          pathlib.Path('qualification-ciel-macos/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Capturer les vrais pixels aux mêmes vues, poses et heures
         shell: bash
-        timeout-minutes: 7
+        timeout-minutes: 18
+        env:
+          CIRCUIT: ${{ matrix.circuit }}
+          CAMPAGNE: ${{ matrix.campagne }}
         run: |
           node tools/qualification/ciel-captures.mjs \
             --avant "$RUNNER_TEMP/bitume-avant.html" \
-            --avant-commit d45f7e3782911bcfcfeaedcecdc9de305f842b03 \
-            --apres dist/bitume.html --sortie qualification-ciel-macos/paire-native \
-            --circuit 2 --campagne pilote --configuration native \
-            --taille 960,540 --attendre 180000
-      - name: Conserver les diagnostics sans annoncer de cadence matérielle
+            --avant-commit "$BASE_C1" \
+            --apres dist/bitume.html --sortie "qualification-ciel-macos/${CAMPAGNE}-circuit-${CIRCUIT}" \
+            --circuit "$CIRCUIT" --campagne "$CAMPAGNE" --configuration native \
+            --taille 1280,720 --attendre 180000
+      - name: Conserver les images et diagnostics même en cas d'échec
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ciel-c1-macos-native-${{ github.sha }}
+          name: ciel-c1-mac-${{ matrix.campagne }}-circuit-${{ matrix.circuit }}-${{ github.sha }}
           path: qualification-ciel-macos/
+          if-no-files-found: error
+          retention-days: 14
+
+  banc:
+    name: Mac · banc réel avant et après · neuf circuits séquentiels
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Identifier le Mac du banc et contrôler la présentation
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          mkdir -p qualification-ciel-banc/mesures
+          test -x "$CHROME"
+          "$CHROME" --version > qualification-ciel-banc/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-banc/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-banc/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-banc/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs \
+            --chrome "$CHROME" --configuration native \
+            --sortie qualification-ciel-banc/mire-native
+      - name: Construire les deux HTML sans modifier leur version
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {
+              'run': os.environ['GITHUB_RUN_ID'],
+              'avant': {'commit': os.environ['BASE_C1'], 'arbreSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'htmlSha256': os.environ['SHA256_AVANT_C1']},
+              'apres': {'commit': os.environ['GITHUB_SHA'], 'arbreSrc': git('rev-parse', 'HEAD:src'), 'htmlSha256': os.environ['SHA256_APRES_C1']},
+              'resolutionDemandee': [1280, 720], 'vue': 'poursuite', 'qualite': 'high',
+              'graine': 31, 'dureeSecondes': 20, 'chauffeSecondes': 1,
+              'ordre': 'circuits 0 à 8 ; avant puis après pour chaque circuit ; même VM, séquentiel',
+              'horloge': 'rAF natif et horloge réelle ; aucune injection de capture',
+              'machine': 'Mac distant GitHub Actions macos-15 standard ; différent du Mac de David',
+              'limite': 'Ces mesures caractérisent cette VM distante, pas les 60 images/s du Mac de David.'}
+          pathlib.Path('qualification-ciel-banc/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Mesurer vingt secondes réelles en fenêtre visible sur chaque circuit
+        shell: bash
+        timeout-minutes: 18
+        run: |
+          statut_banc_c1=0
+          for circuit_c1 in 0 1 2 3 4 5 6 7 8; do
+            for variante_c1 in avant apres; do
+              if [ "$variante_c1" = avant ]; then
+                page_c1="$RUNNER_TEMP/bitume-avant.html"
+              else
+                page_c1="$GITHUB_WORKSPACE/dist/bitume.html"
+              fi
+              sortie_c1="qualification-ciel-banc/mesures/${variante_c1}-circuit-${circuit_c1}"
+              if node tools/banc-navigateur.mjs \
+                  --url "file://$page_c1" --mode banc --fenetre oui --angle native --chrome "$CHROME" \
+                  --duree 20 --chauffe 1 --qualite high --vue poursuite --circuit "$circuit_c1" --graine 31 \
+                  --taille 1280,720 --attendre 180000 --sortie "${sortie_c1}.json" \
+                  > "${sortie_c1}.stdout.txt" 2>&1; then
+                printf 'Banc %s circuit %s terminé\n' "$variante_c1" "$circuit_c1"
+              else
+                printf 'Banc %s circuit %s en échec ; rapport conservé\n' "$variante_c1" "$circuit_c1"
+                statut_banc_c1=1
+              fi
+            done
+          done
+          exit "$statut_banc_c1"
+      - name: Conserver le banc réel séparément des captures commandées
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-mac-banc-reel-${{ github.sha }}
+          path: qualification-ciel-banc/
           if-no-files-found: error
           retention-days: 14

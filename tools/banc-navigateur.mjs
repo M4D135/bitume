@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { environnementWebGPU, argumentsWebGPU } from './diagnostic-webgpu.mjs';
-// Banc navigateur de BITUME : ouvre la page construite dans Chrome sans interface, conduit le jeu par le protocole
+// Banc navigateur de BITUME : ouvre la page construite dans Chrome (sans interface par défaut), conduit le jeu par le protocole
 // DevTools, et rend un rapport JSON (banc, volet de mesures, erreurs de console, capture).
 //
 //   node tools/banc-navigateur.mjs --url file:///chemin/dist/bitume.html --duree 20 --qualite high --circuit 0
@@ -22,7 +22,11 @@ import { controlerCacheLRU } from './qualification/cache-lru.mjs';
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const url = args.url;
-if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader]'); process.exit(2); }
+if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader] [--fenetre oui|non]'); process.exit(2); }
+if (Object.hasOwn(args, 'fenetre') && !['oui', 'non'].includes(args.fenetre)) {
+  console.error('--fenetre attend oui ou non'); process.exit(2);
+}
+const fenetre = args.fenetre === 'oui';
 const mode = args.mode || 'banc';
 const duree = Number(args.duree ?? 20), qualite = args.qualite || 'high', circuit = Number(args.circuit ?? 0);
 const chauffe = Number(args.chauffe ?? 1), attendre = Number(args.attendre ?? 20000);
@@ -65,7 +69,7 @@ async function evaluer(expression) {
 }
 
 const chromeArgs = [
-  '--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
+  ...(!fenetre ? ['--headless=new'] : []), '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
   '--remote-debugging-port=0', '--user-data-dir=' + profil,
   '--window-size=' + taille.join(','), '--hide-scrollbars'
 ];
@@ -93,7 +97,7 @@ async function lirePort() {
   throw new Error('port DevTools introuvable\n' + stderr.slice(-800));
 }
 
-const rapport = { url, parametres: { mode, duree, chauffe, taille, angle: args.angle || 'swiftshader', referenceJeu },
+const rapport = { url, parametres: { mode, duree, chauffe, taille, fenetre, angle: args.angle || 'swiftshader', referenceJeu },
   environnement: {}, build: null, banc: null, mesures: null, erreurs: [], avertissements: [], limites: [] };
 let code = 0;
 try {
@@ -120,6 +124,7 @@ try {
   await envoyer('Runtime.enable'); await envoyer('Page.enable');
   await envoyer('Emulation.setDeviceMetricsOverride', { width: taille[0], height: taille[1], deviceScaleFactor: 1, mobile: false });
   await envoyer('Page.navigate', { url });
+  if (fenetre) await envoyer('Page.bringToFront');
   await attendreJusqua(() => evaluer('!!(window.BITUME && window.BITUME_JEU && window.BITUME_JEU.rendu)'), attendre, 'le jeu ne démarre pas');
   // Premier lancement d'un profil neuf : la détection graphique tient le renderer et masque les écrans. Un banc lancé
   // pendant qu'elle tourne était interrompu au bout de deux secondes. On la passe comme le bouton « Passer », puis
@@ -127,6 +132,11 @@ try {
   await attendreJusqua(() => evaluer(`(() => { const a = document.getElementById('autodetection');
     if (a && !a.hidden) { ${args.detection === 'oui' ? '' : "document.getElementById('detection-annuler').click();"} return false; }
     return window.BITUME_JEU.ecran === 'titre'; })()`), Math.max(attendre, 30000), 'écran titre jamais atteint');
+
+  if (fenetre) {
+    await envoyer('Page.bringToFront');
+    await attendreJusqua(() => evaluer('document.visibilityState === "visible"'), Math.min(attendre, 5000), 'fenêtre du banc masquée');
+  }
 
   rapport.environnement = await evaluer(`(() => { const r = BITUME_JEU.rendu, vue = (${environnementWebGPU.toString()})(r); return { ...vue, version: document.querySelector('.version-jeu')?.textContent || null, gpuModeste: BITUME_JEU.gpuModeste, rendu: vue.gpu, nonMasque: vue.gpu, chronometrageGpu: vue.chronoGpu, resolution: [r.gpu.context.canvas.width,r.gpu.context.canvas.height], fenetre: [innerWidth,innerHeight,devicePixelRatio], visible:!document.hidden, signature:!!document.querySelector('.signature'), liensSignature:document.querySelectorAll('.marque a').length }; })()`);
   rapport.titre = await evaluer(`(() => { const t = document.getElementById('titre'); return { visible: !t.hidden,
@@ -348,6 +358,10 @@ try {
     // Le banc restitue les menus avant de résoudre sa promesse. Relever les mesures dans cette microtâche :
     // un second appel CDP laisserait entre-temps une image de vitrine contaminer la fenêtre CPU/GPU.
     const releve = await evaluer(`(() => {
+      const visibilite = ${fenetre} ? { debut: document.visibilityState, fin: null, masquages: 0 } : null;
+      if (visibilite && visibilite.debut !== 'visible') throw Error('Fenêtre masquée avant le banc');
+      const releverVisibilite = () => { if (document.visibilityState !== 'visible') visibilite.masquages++; };
+      if (visibilite) document.addEventListener('visibilitychange', releverVisibilite);
       const longues=[], journal=${args.profil === 'oui'} && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')
         ? new PerformanceObserver(liste=>longues.push(...liste.getEntries().map(e=>e.toJSON()))) : null;
       journal?.observe({type:'long-animation-frame'});
@@ -355,7 +369,8 @@ try {
       const debutImages=[];
       if(journal)requestAnimationFrame(function debut(t){debutImages.push([t,performance.now()]);if(debutImages.length<4)requestAnimationFrame(debut);});
       const scene = BITUME_JEU.scene;
-      return p.then(banc => {const longuesImages=journal?[...longues,...journal.takeRecords().map(e=>e.toJSON())].sort((a,b)=>b.duration-a.duration).slice(0,8):null;journal?.disconnect();return { banc, ...(journal?{longues:longuesImages,appel,pret,debutImages}:{}), mesures: BITUME_JEU.mesures, finBanc: {
+      return p.then(banc => {if (visibilite) visibilite.fin = document.visibilityState;
+        const longuesImages=journal?[...longues,...journal.takeRecords().map(e=>e.toJSON())].sort((a,b)=>b.duration-a.duration).slice(0,8):null;journal?.disconnect();return { banc, ...(visibilite?{visibilite}:{}), ...(journal?{longues:longuesImages,appel,pret,debutImages}:{}), mesures: BITUME_JEU.mesures, finBanc: {
         prairies: scene.prairies?.map(v => v?.mesure),
         terrain: scene.decor.nappes.filter(n=>n.surfaceType==='terrain').reduce((s,n)=>{
           s.triangles+=n.indices.length/3; s.herbier+=n.herbeTriangles?.length || 0; s.horizon+=Number(!!n.horizon); return s;
@@ -365,9 +380,11 @@ try {
         phase: S.course.phase, simulationEcoulee: S.course.horloge-debutSimulation,
         joueurs: S.locaux.map(id => { const e=S.course.voitures[id].etat; return { id, s:e.s, d:e.d, v:e.v }; }),
         visible: !document.hidden, imagePrincipale: banc.image
-      } };});
+      } };}).finally(() => { if (visibilite) document.removeEventListener('visibilitychange', releverVisibilite); });
     })()`);
     Object.assign(rapport, releve);
+    if (fenetre && (releve.visibilite.fin !== 'visible' || releve.visibilite.masquages || releve.banc.interrompu))
+      throw new Error('Banc non qualifiable : fenêtre masquée ou course interrompue');
     rapport.mesuresPortee = {
       intervalles: 'Fenêtre chronométrée du banc après chauffe : p50/p95/pire dans banc, en millisecondes réelles.',
       cpu: 'Fenêtre des 240 images les plus récentes, pouvant inclure la chauffe si moins de 240 images ont été rendues.',
@@ -389,7 +406,7 @@ try {
   if (!rapport.environnement.chronometrageGpu) rapport.limites.push('Fonction timestamp-query absente : le temps GPU n est pas mesurable ici, le volet affiche N/D.');
   if (/swiftshader|llvmpipe|software/i.test(String(rapport.environnement.nonMasque || rapport.environnement.rendu)))
     rapport.limites.push('Rendu logiciel (SwiftShader) : ces chiffres ne qualifient les performances d aucun GPU réel, ni d un téléphone, ni d une Xbox Edge.');
-  rapport.limites.push('Une session Chrome sans interface ne prouve ni les manettes physiques, ni une vraie partie WebRTC sur plusieurs machines.');
+  rapport.limites.push('Ce banc Chrome ne prouve ni les manettes physiques, ni une vraie partie WebRTC sur plusieurs machines.');
   await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu.device.queue.onSubmittedWorkDone(); (${environnementWebGPU.toString()})(r); return true; })()`);
   if (rapport.erreurs.length) code = 1;
 } catch (e) {
