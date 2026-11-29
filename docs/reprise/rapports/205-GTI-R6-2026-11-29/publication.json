@@ -1,0 +1,43 @@
+{
+  "format": "bitume-205-r6-publication-receipt-1",
+  "verified_at": "2026-11-29T01:20:08+01:00",
+  "repository": "M4D135/bitume",
+  "branch": "main",
+  "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+  "tree": "e18647bed9a72e658ae1865040f2628679d0b54e",
+  "base_commit": "ddc23e0136d5ef594f798137be9bc6e3f4664327",
+  "remote_tree_matches_qualified_candidate": true,
+  "fetched_and_verified": true,
+  "all_41_binary_receipts_verified": true,
+  "changed_files": 106,
+  "runtime_version_preserved": "0.2.360",
+  "runtime_and_shared_paths_unchanged": {
+    "src": "d4b9a32c603814804c5c7fb9f1cd351f2c0d0f4b",
+    "dist": "2526b77bb8f08449678fad36feb9234734dbbef7",
+    "VERSION.json": "f8fc090182ba7c2321a74b1ad4d5a921f02dc49e",
+    "SIZE.json": "1ec801464fbefd6648bb463ef7c12a2bf18bc018",
+    "FERRO.lock.json": "08ce18d0a7d612824b61b69aa0282c19f8bba35a",
+    "construire.py": "59446e9c5f9aacd6ad4ff6a3eb98735551606fab",
+    "deposer.sh": "90b84068341ce026a74ae364facf21e98a7a853d",
+    "serveur": "c17a110959f9d9d6d5aafa7623e232e69c82aea0",
+    "verifications": "14cd11257e97a3b9faefcd1b3670028496c683c7",
+    "AGENTS.md": "34de7bb1fac7e8dcce1ca3ae5c3942f02731d814"
+  },
+  "temporary_transfer_files_absent_from_main": true,
+  "model_tree": "39f2cc6ffc6d1e5113eb654e41afd0b5333d4715",
+  "ci_status": "passed",
+  "qualification": {
+    "workflow": ".github/workflows/qualification-205-gti.yml",
+    "run_id": 46205815222,
+    "job_id": 141168135617,
+    "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/M4D135/bitume/actions/runs/46205815222",
+    "artifact_id": 15287760806,
+    "artifact_name": "qualification-205-gti-1090927b5c9561e0e60c294fdd9b4c392720f429",
+    "artifact_digest": "sha256:57674ca65345e14eef3bbbd682c85f0aeffc00cb986d7ce9fb8d2878a73d6aaa",
+    "all_steps_passed": true
+  },
+  "completed_at": "2026-11-29T01:22:04+01:00"
+}

@@ -906,7 +906,7 @@
   "modele_205_gti": {
     "date": "2026-11-29",
     "revision": 6,
-    "etat": "modele_autonome_r6_qualifie_publication_en_cours",
+    "etat": "modele_autonome_r6_publie_et_qualifie",
     "dossier": "modeles/peugeot-205-gti",
     "notice": "modeles/peugeot-205-gti/README.md",
     "reference": "205 GTI 1.9 1989, conduite à gauche, sellerie Ramier",
@@ -943,18 +943,28 @@
     "planches": 5,
     "preuve": "docs/reprise/rapports/205-GTI-R6-2026-11-29/qualification-livraison.json",
     "publication": {
-      "etat": "pret_a_publier",
+      "etat": "publie_et_verifie",
+      "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+      "arbre": "e18647bed9a72e658ae1865040f2628679d0b54e",
       "branche": "main",
-      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
+      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json",
+      "ci": {
+        "workflow": ".github/workflows/qualification-205-gti.yml",
+        "run_id": 46205815222,
+        "job_id": 141168135617,
+        "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/M4D135/bitume/actions/runs/46205815222",
+        "artifact_id": 15287760806,
+        "artifact_name": "qualification-205-gti-1090927b5c9561e0e60c294fdd9b4c392720f429",
+        "artifact_digest": "sha256:57674ca65345e14eef3bbbd682c85f0aeffc00cb986d7ce9fb8d2878a73d6aaa",
+        "all_steps_passed": true
+      }
     },
-    "suite": "Réception de publication et CI modèle ; branchement au jeu à reprendre séparément sur demande.",
-    "ci_generale": "Run 46200998134 sur base 4935bc6 : checkout/WebGPU/build passent ; suites Node 214 réussies, 49 en échec sur 263.",
-    "travail_en_cours": {
-      "revision_cible": 6,
-      "etat": "publication_et_ci",
-      "plan": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md",
-      "journal": "docs/reprise/205-GTI-PROGRESSION-2026-11-28.json"
-    },
+    "suite": "Modèle r6 terminé. Intégration au jeu, conduite de traction et rendu moteur : chantier suivant décrit dans INTEGRATION.md et 205-GTI-LOTS.",
+    "ci_generale": "Run de livraison 46205815285 : Chrome WebGPU réussi, quatre lots Node encore en cours lors du reçu ; aucun résultat global vert revendiqué. Base 4935bc6 analysée auparavant : 214/263 suites Node réussies, 49 en échec.",
+    "travail_en_cours": null,
     "collision": {
       "triangles": 496,
       "parties": 5

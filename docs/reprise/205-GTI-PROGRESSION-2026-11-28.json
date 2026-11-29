@@ -1,16 +1,16 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-29T01:18:46+01:00",
+  "updated_at": "2026-11-29T01:22:04+01:00",
   "task": "Terminer et publier la livraison autonome 205 GTI r6 : captures, six couleurs, LOD, collision et six aiguilles.",
-  "status": "r6_qualified_ready_for_publication",
+  "status": "r6_published_and_qualified",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
-  "last_model_commit": "8c7bd8ba1454eecf65f81205ae9550fe14b2780b",
-  "published_asset_revision": 5,
+  "last_model_commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+  "published_asset_revision": 6,
   "target_asset_revision": 6,
-  "branch": "codex/205-gti-r6-finitions-20261129",
+  "branch": "main",
   "master_prompt": "docs/reprise/205-GTI-PROMPT-MAITRE-2026-11-28.md",
   "references": "docs/references/peugeot-205-gti-2026-11-28/README.md",
-  "active_lot": "P4 r6 : publication du package reçu",
+  "active_lot": "R6 livrée et qualifiée",
   "completed": [
     {
       "lot": "P0",
@@ -56,14 +56,15 @@
     {
       "lot": "P4 r6 qualification et captures",
       "result": "Blender réexporté, GLB, FERRO et six couleurs concordants. 106 contrôles de réception positifs. 16 vues et cinq planches r6 terminées et inspectées ; sept PNG techniques LOD/aiguilles."
-    }
-  ],
-  "in_progress": [
+    },
     {
-      "lot": "P4 r6 publication",
-      "task": "Publication du candidat complet et réception CI distante."
+      "lot": "P4 r6 publication et CI",
+      "result": "Arbre distant identique au candidat qualifié, 41 transferts binaires vérifiés, 106 fichiers livrés sur main. Workflow autonome entièrement réussi. Bitume 0.2.360 et son habillage télé préservés.",
+      "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+      "run_id": 46205815222
     }
   ],
+  "in_progress": [],
   "ownership": {
     "sources_exterieures": "rendus_205",
     "interieur.py et finitions.py": "validation_205",
@@ -123,16 +124,29 @@
       "clearance_intersections": 0,
       "report": "docs/reprise/rapports/205-GTI-R6-2026-11-29/qualification-livraison.json",
       "render_report": "docs/reprise/rapports/205-GTI-R6-2026-11-29/render-delivery.json",
-      "render_manifest_sha256": "49e4e0f0d58fcd6ab888ed27a1a034f4fdbfda9c624baf3f5852041df4e98099"
+      "render_manifest_sha256": "49e4e0f0d58fcd6ab888ed27a1a034f4fdbfda9c624baf3f5852041df4e98099",
+      "ci": {
+        "workflow": ".github/workflows/qualification-205-gti.yml",
+        "run_id": 46205815222,
+        "job_id": 141168135617,
+        "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/M4D135/bitume/actions/runs/46205815222",
+        "artifact_id": 15287760806,
+        "artifact_name": "qualification-205-gti-1090927b5c9561e0e60c294fdd9b4c392720f429",
+        "artifact_digest": "sha256:57674ca65345e14eef3bbbd682c85f0aeffc00cb986d7ce9fb8d2878a73d6aaa",
+        "all_steps_passed": true
+      }
     }
   },
   "known_issues": [
     "Reconstruction photographique : galbes et matières encore perfectibles ; pas un scan ni une certification de photoréalisme.",
     "LOD 2 destiné à la distance : facettisation des reflets et des optiques visible en gros plan. Conserver le modèle détaillé pour le cockpit.",
     "Intégration au catalogue, conduite, physique et shaders du jeu à traiter séparément ; aucune cadence matérielle mesurée pour cet asset.",
-    "CI générale de la base 4935bc6 : checkout et WebGPU démarrent ; 214 suites Node réussies, 49 en échec sur 263. Qualification modèle indépendante à recevoir."
+    "Qualification autonome 205 GTI réussie. La CI générale du jeu est distincte ; dernière base analysée 4935bc6 : 214 suites Node réussies et 49 en échec. Le relevé du run de publication figure dans ci-publication.json ; cette passe ne modifie aucun test ni source du jeu."
   ],
-  "next_action": "Publier le commit complet sur main, vérifier son arbre distant, attendre la qualification autonome 205 GTI et consigner les reçus. Aucune régénération du modèle nécessaire.",
+  "next_action": "Modèle autonome r6 livré et qualifié. Pour le prochain chantier, lire modeles/peugeot-205-gti/INTEGRATION.md et docs/reprise/205-GTI-LOTS-2026-11-28.md : branchement du catalogue, conduite de traction, physique et shaders à traiter séparément. Aucun rendu ni transfert r6 en attente.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -210,15 +224,21 @@
       "at": "2026-11-29T01:18:46+01:00",
       "event": "Livraison réconciliée sur main ddc23e0 / Bitume 0.2.360 arrivé pendant les transferts. Section de reprise de l’habillage télé conservée. 41 binaires reçus avec empreintes conformes ; FERRO reconstitué et vérifié par le run 46205468063.",
       "base_commit": "ddc23e0136d5ef594f798137be9bc6e3f4664327"
+    },
+    {
+      "at": "2026-11-29T01:22:04+01:00",
+      "event": "R6 publiée sur main et récupérée : arbre e18647b identique au candidat. Qualification autonome du commit entièrement réussie, artefact de rapports conservé. Aucun calcul, transfert ni contrôle modèle en attente.",
+      "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+      "ci_run": 46205815222
     }
   ],
-  "last_checkpoint_commit": "4935bc6e64c3f8af3f2ca9505c6c28006403e3dc",
+  "last_checkpoint_commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
   "source_checkpoint_branch": "checkpoint/205-gti-r6-20261129-0032",
   "source_checkpoint_status": "published_and_verified",
   "source_checkpoint_commit": "495984fb0d52b7b5c2a58b0c1cbf4099b8d95a58",
   "final_candidate": "/workspace/scratch/5139a50b5123/205-r6-final",
   "execution": {
-    "phase": "publication",
+    "phase": "completed",
     "source_snapshot": "/workspace/scratch/5139a50b5123/205-r6-final-sources",
     "source_manifest": "docs/reprise/rapports/205-GTI-R6-2026-11-29/sources-final.json",
     "final_source_freeze": true,
@@ -226,19 +246,44 @@
     "render_status": "completed_16_views_5_sheets",
     "integration_status": "completed_and_verified",
     "validation_status": "passed",
-    "active_sessions": []
+    "active_sessions": [],
+    "publication_status": "published_and_verified",
+    "ci_status": "passed"
   },
   "publication_base_commit": "ddc23e0136d5ef594f798137be9bc6e3f4664327",
   "delivery_worktree": "/workspace/scratch/5139a50b5123/bitume-205-r6-delivery",
   "publication": {
-    "status": "ready_for_publication",
+    "status": "published_and_verified",
     "repository": "M4D135/bitume",
     "branch": "main",
+    "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+    "tree": "e18647bed9a72e658ae1865040f2628679d0b54e",
     "base_commit": "ddc23e0136d5ef594f798137be9bc6e3f4664327",
     "asset_revision": 6,
+    "remote_tree_matches_local": true,
+    "fetch_verified": true,
+    "binary_files_verified": 41,
+    "changed_files": 106,
     "runtime_unchanged": true,
-    "workflow": ".github/workflows/qualification-205-gti.yml",
-    "runtime_version_preserved": "0.2.360"
+    "runtime_version_preserved": "0.2.360",
+    "rendered_views": 16,
+    "contact_sheets": 5,
+    "technical_pngs": 7,
+    "temporary_transfer_files_excluded": true,
+    "receipt": "docs/reprise/rapports/205-GTI-R6-2026-11-29/publication.json",
+    "ci": {
+      "workflow": ".github/workflows/qualification-205-gti.yml",
+      "run_id": 46205815222,
+      "job_id": 141168135617,
+      "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46205815222",
+      "artifact_id": 15287760806,
+      "artifact_name": "qualification-205-gti-1090927b5c9561e0e60c294fdd9b4c392720f429",
+      "artifact_digest": "sha256:57674ca65345e14eef3bbbd682c85f0aeffc00cb986d7ce9fb8d2878a73d6aaa",
+      "all_steps_passed": true
+    }
   },
   "plan_r6": "docs/reprise/205-GTI-FINITION-R6-2026-11-29.md",
   "previous_deliveries": {

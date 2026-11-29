@@ -2,6 +2,12 @@
 
 La livraison réunit les sources figées, le fichier Blender, le GLB principal, six GLB de couleur, l’échange FERRO, deux LOD, un proxy de collision et un GLB de démonstration des six instruments. Les captures sont produites à partir des GLB exportés.
 
+## Publication vérifiée
+
+Le modèle complet est publié au commit [`1090927`](https://github.com/M4D135/bitume/commit/1090927b5c9561e0e60c294fdd9b4c392720f429), sur la base de Bitume 0.2.360. L’arbre distant est identique au candidat et les 41 transferts binaires concordent. Les fichiers temporaires de transfert FERRO ne sont pas présents sur main. [Reçu de publication](publication.json) et [reçu des transferts](transfer-verification.json).
+
+Le [workflow autonome 205 GTI](https://github.com/M4D135/bitume/actions/runs/46205815222) a réussi sur ce commit : GLB, FERRO, couleurs, instruments, LOD, collision et provenance des captures. Les rapports sont conservés dans l’artefact `qualification-205-gti-1090927b5c9561e0e60c294fdd9b4c392720f429`. La [CI générale du jeu](ci-publication.json) est suivie séparément.
+
 ## Résultats
 
 | Élément | Mesure |
