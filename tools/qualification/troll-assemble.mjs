@@ -121,10 +121,9 @@ function creerFabrique(modules) {
   const maths = ['DT', 'clamp', 'lerp', 'angle'].map(nom => {
     const ligne = source.match(new RegExp('^  const ' + nom + ' = [^\\n]+', 'm'))?.[0]; assert(ligne); return ligne;
   }).join('\n');
-  const remplirPilote = plage(source, '      const pilote = ev.pilote, voiture = co.voitures[k], etatPilote = voiture.etat;', '      // Hystérésis');
   const fabriquer = vm.runInContext(`(function(course, reglages, son, audio) {
     let session = null, ecran = 'course', dernierGeste = 0, sonActif = false, muet = false;
-    const B = BITUME, graineCourse = 19, joue = true;
+    const B = BITUME, graineCourse = 19, joue = true, scene = null, rendu = null, retro = {};
     const enCourse = () => ecran === 'course', voixVirages = { annuler() {} };
     const changerVue = () => {}, changerVue2 = () => {}, retour = () => {}, couperSon = () => {};
     const basculerPause = () => { ecran = ecran === 'course' ? 'pause' : 'course'; }, sortirDemo = () => { ecran = 'titre'; };
@@ -134,7 +133,7 @@ function creerFabrique(modules) {
     ${maths}
     ${declarations}
     ${ecouteurs}
-    ${['choixTrollLocaux', 'activerSon', 'appliquerVolumes', 'consommerTroll', 'melange'].map(n => fonction(source, n)).join('\n')}
+    ${['choixTrollLocaux', 'activerSon', 'appliquerVolumes', 'consommerTroll', 'melange', 'remplirPilote'].map(n => fonction(source, n)).join('\n')}
     const S = session = { type: 'duo', course, expressions: ${creation}, trollEvenement: ${sortieEvenement}, trollAudio: ${sortieAudio} };
     ${initLocaux}
     const poses = course.voitures.map(v => ({ x: v.progression, y: 0, z: 0, cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, rebond: [0,0,0,0] }));
@@ -147,7 +146,7 @@ function creerFabrique(modules) {
       image(t) { audio.avancer(t); course.horloge = t; rendreImage(S, 1, DT); },
       pose(k) {
         const co = S.course, ev = { p:[0,0,0], cap:0, tangage:0, roulis:0, braquage:0, roule:0, v:co.voitures[k].etat.v, pilote:{} };
-        ${remplirPilote}
+        remplirPilote(S, k, ev);
         return ev;
       }
     };

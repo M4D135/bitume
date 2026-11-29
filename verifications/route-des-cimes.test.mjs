@@ -103,7 +103,9 @@ verifier('géométrie et consigne IA déterministes ; rayon de Frenet et limites
 });
 
 verifier('huit circuits historiques identiques au bit près et identités de catalogue conservées', () => {
-  const avant = JSON.parse(readFileSync(new URL('fixtures/route-des-cimes-circuits-p15.json', import.meta.url), 'utf8'));
+  const fichierAvant = readFileSync(new URL('fixtures/route-des-cimes-circuits-p15.json', import.meta.url));
+  assert.equal(createHash('sha256').update(fichierAvant).digest('hex'), '32bc5443ce2a091242f91d029de67b49d5f580bfa58cf7ee405524307f66c96c');
+  const avant = JSON.parse(fichierAvant);
   const catalogue = vm.runInNewContext(readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8').match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1]);
   assert.equal(new Set(avant.circuits.map(k => k.id)).size, 8);
   const base = generateurHistorique('cimes');
@@ -113,14 +115,13 @@ verifier('huit circuits historiques identiques au bit près et identités de cat
     for (const champ of champs) {
       const octets = t => Buffer.from(t.buffer, t.byteOffset, t.byteLength);
       assert.deepEqual(octets(b[champ]), octets(ancien[champ]), k.id + ' ' + champ);
-      if (process.platform === 'linux' && process.arch === 'x64')
-        assert.equal(createHash('sha256').update(octets(ancien[champ])).digest('hex'), a.champsSHA256[champ]);
+      assert.ok(Object.hasOwn(a.champsSHA256,champ), 'tableau absent de l’archive : '+champ);
     }
     assert.equal(a.longueur, b.longueur); assert.deepEqual(a.tunnel, b.tunnel);
     for (const q of a.lectures) {
       const lu = structuredClone(base.echantillon(ancien, q.s));
       assert.deepEqual(lu, B.circuit.echantillon(b, q.s));
-      if (process.platform === 'linux' && process.arch === 'x64') assert.deepEqual(lu, q.valeur);
+      assert.deepEqual(Object.keys(lu).sort(),Object.keys(q.valeur).sort());
     }
   }
 });

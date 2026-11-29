@@ -1,0 +1,41 @@
+[
+  {
+    "circuit": "Autodrome des Alizés",
+    "backend": "webgpu",
+    "nappes": 71,
+    "standard": 661200,
+    "compact": 330600,
+    "transmis": 330600,
+    "tampons": 71,
+    "formats": {
+      "uint16": 1500
+    },
+    "erreurs": []
+  },
+  {
+    "circuit": "Le Grand Huit",
+    "backend": "webgpu",
+    "nappes": 77,
+    "standard": 434928,
+    "compact": 217464,
+    "transmis": 217464,
+    "tampons": 77,
+    "formats": {
+      "uint16": 1976
+    },
+    "erreurs": []
+  },
+  {
+    "circuit": "Passe du Beau Temps",
+    "backend": "webgpu",
+    "nappes": 427,
+    "standard": 2699472,
+    "compact": 1349736,
+    "transmis": 1349736,
+    "tampons": 427,
+    "formats": {
+      "uint16": 4519
+    },
+    "erreurs": []
+  }
+]

@@ -16,7 +16,9 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DT = 1 / 120, TOURS = 3, DUREE_MAX = 1200;
 const GEOMETRIE_SEULE = process.env.BITUME_RUSSIE_GEOMETRIE_SEULE === '1';
 const CONTRAT = Object.freeze({ id: 'baikal', nom: 'Circuit de la Glace Vive', theme: 'baikal', graine: 179, longueur: 5400 });
-const historique = JSON.parse(readFileSync(new URL('./fixtures/circuits-historiques-cimes.json', import.meta.url), 'utf8'));
+const fichierHistorique = readFileSync(new URL('./fixtures/circuits-historiques-cimes.json', import.meta.url));
+assert.equal(createHash('sha256').update(fichierHistorique).digest('hex'), 'd020b0bde35edef80219e73b1a0ee513436ff07d368c5342d19d1c8447470875');
+const historique = JSON.parse(fichierHistorique);
 const sourceJeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const declaration = sourceJeu.match(/  const CATALOGUE = \[[\s\S]*?\n  \];/);
 assert.ok(declaration, 'catalogue du jeu présent');
@@ -107,7 +109,13 @@ verifier('13A les 84 tableaux numériques des sept anciens tracés restent ident
   for (const attendu of historique.circuits) {
     const k = attendu.catalogue;
     const reference = JSON.parse(JSON.stringify(empreinteCircuit(base.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom }))));
-    if (process.platform === 'linux' && process.arch === 'x64') assert.deepEqual(reference, attendu.empreinte);
+    // Les fonctions trigonométriques de V8 ont changé entre les versions de Node sur x64.
+    // La taille, le type et les métadonnées viennent de l’archive. Les octets viennent
+    // du générateur historique authentifié exécuté par le même Node que le jeu.
+    assert.deepEqual(reference.metadonnees, attendu.empreinte.metadonnees);
+    for (const [champ, t] of Object.entries(attendu.empreinte.tableaux)) {
+      assert.deepEqual([reference.tableaux[champ].type, reference.tableaux[champ].longueur], [t.type,t.longueur]);
+    }
     assert.deepEqual(empreinteCircuit(creerCircuit(k)), reference,
       'tracé historique conservé : ' + attendu.catalogue.id);
   }

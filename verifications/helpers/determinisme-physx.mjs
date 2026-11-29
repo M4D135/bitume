@@ -226,10 +226,11 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     return resultat;
   };
   const a = lancer();
-  if (physique === 'p16') {
-    const temoin = rejouerPhysiqueDeReference();
-    comparer(temoin, a, 'Témoin indépendant c38a28c sur '+process.platform+'/'+process.arch);
-    console.log('ok  c38a28c et conduite p16 : 54 empreintes identiques sur '+process.platform+'/'+process.arch);
+  const commitTemoin = {p16:'c38a28c34921447e9025b55457587ac92476c795',p57:'da06e73a5c163ed403259436302f9e31071cdbca'}[physique];
+  if (commitTemoin) {
+    const temoin = rejouerPhysiqueDeReference(physique);
+    comparer(temoin, a, 'Témoin indépendant '+commitTemoin+' sur '+process.platform+'/'+process.arch);
+    console.log('ok  replay indépendant '+physique+' : 54 empreintes identiques sur '+process.platform+'/'+process.arch);
   }
   if (ecrire) {
     console.log('ok  premier replay PhysX indépendant : 3 courses, 54 secondes, 12 voitures chacune');
@@ -238,7 +239,7 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     assert.equal(a.node, b.node);
     const reference = { format: 'bitume-determinisme-physx-1', ...a,
       creation: { processusIndependants: 2, empreintesIdentiques: 54, relectureApresEcriture: true },
-      ...(physique === 'p16' ? {temoin: 'c38a28c34921447e9025b55457587ac92476c795', plateforme: process.platform, architecture: process.arch, v8: process.versions.v8} : {}),
+      ...(commitTemoin ? {temoin: commitTemoin, plateforme: process.platform, architecture: process.arch, v8: process.versions.v8} : {}),
       archivesConservees: archives,
       explication: 'WASM PhysX réel, 120 Hz, décor et statiques de production. SHA-256 chaque seconde : états de course, poses/quaternions, vitesses linéaires et angulaires natives, suspensions, événements et contacts ordonnés. Float64LE sans arrondi ; aucun pointeur ou identifiant natif. Scène et simulation complètes ; archives des physiques précédentes conservées séparément.' };
     assert.deepEqual(archivesAnterieures(physique), archives, 'les archives p14 ont changé pendant la création');
@@ -255,7 +256,8 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     JSON.parse(readFileSync(new URL('../fixtures/determinisme-scenes-0260.json', import.meta.url), 'utf8')), contenuHistorique) : null;
   if (physique !== 'p14') assert.deepEqual(reference.archivesConservees, archives, 'provenance des archives p14 différente');
   const machineOrigine = reference.plateforme === process.platform && reference.architecture === process.arch && reference.v8 === process.versions.v8;
-  if (physique !== 'p16' || machineOrigine) comparer(reference, a, 'Référentiel ' + physique, scenes);
+  if (commitTemoin) assert.equal(reference.temoin, commitTemoin);
+  if (!commitTemoin || machineOrigine) comparer(reference, a, 'Référentiel ' + physique, scenes);
   assert.deepEqual(archivesAnterieures(physique), archives, 'les archives p14 ont changé pendant la vérification');
   for (const [nom, r] of Object.entries(a.cas)) console.log(`ok  ${nom} : ${r.empreintes.length} empreintes exactes, 12 corps dynamiques, ${r.scene.statistiques.trianglesSol} triangles de sol`);
   console.log(physique === 'p14'

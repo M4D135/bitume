@@ -2,6 +2,10 @@
   "format": "bitume-determinisme-physx-1",
   "physique": "p57",
   "node": "v24.18.0",
+  "plateforme": "darwin",
+  "architecture": "arm64",
+  "v8": "13.6.233.17-node.50",
+  "temoin": "da06e73a5c163ed403259436302f9e31071cdbca",
   "moteur": {
     "backend": "PhysX",
     "version": "5.12.0"

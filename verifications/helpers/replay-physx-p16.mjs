@@ -8,9 +8,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 const sha = v => createHash('sha256').update(v).digest('hex');
-export function rejouerPhysiqueDeReference() {
-  const contenu = gunzipSync(readFileSync(new URL('../fixtures/replay-physx-c38a28c.json.gz', import.meta.url)));
-  assert.equal(sha(contenu), '6e3aaa184f6900f37b873a99acc7c59b9294e9e6878bac86267a2674d100c6fa');
+const archives = {
+  p16: ['c38a28c','6e3aaa184f6900f37b873a99acc7c59b9294e9e6878bac86267a2674d100c6fa'],
+  p57: ['da06e73','5a09bc8d43ba94f337bf376cd16c8e1f6f2c60c5f557cbce5793e993d94c3525']
+};
+export function rejouerPhysiqueDeReference(physique) {
+  const [commit, empreinte] = archives[physique];
+  const contenu = gunzipSync(readFileSync(new URL('../fixtures/replay-physx-'+commit+'.json.gz', import.meta.url)));
+  assert.equal(sha(contenu), empreinte);
   const reference = JSON.parse(contenu);
   const dossier = mkdtempSync(path.join(tmpdir(), 'bitume-replay-'));
   try {

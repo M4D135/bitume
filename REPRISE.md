@@ -1,5 +1,13 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, qualification 0.2.376
+
+FERRO 0.3.44 divise par deux les transferts d’indices de terrain mesurés sur l’Autodrome des Alizés, le Grand Huit et la Passe du Beau Temps. Les parcours et triangles restent identiques. Le contrôle instrumente les écritures WebGPU et le format employé pendant le dessin. Les 254 tests du moteur passent. EMPRISE a chargé cinq quartiers dans Chrome sur chacun des deux moteurs de rendu.
+
+Le contrôle du pilote exerce la fonction embarquée dans le HTML livré et détecte les six mutations de comportement. Le témoin PhysX p57 relance le code du commit da06e73 sur la même machine que le jeu et compare exactement les 54 états. La machine d’origine compare également les empreintes figées.
+
+[Mesures GPU](docs/reprise/rapports/205-rallye-0.2.376/indices-gpu.json)
+
 ## 30 novembre 2026, qualification 0.2.375
 
 Les 274 suites du jeu passent, dont les 47 en échec sur 0.2.372. Les neuf manœuvres en file aux stands passent avec les vrais obstacles. Les nouveaux obstacles et les itinéraires rallye ouvrent une génération physique p57. Deux replays PhysX indépendants ont produit les mêmes 54 empreintes. Les chronos enrichis de la 205 sont conservés au rechargement.

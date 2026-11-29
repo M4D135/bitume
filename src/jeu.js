@@ -3634,7 +3634,7 @@
     if (retro.principal !== principal) { libererRenduSecondaire(); retro.principal = principal; }
     if (retro.rendu) return Promise.resolve(retro.rendu);
     const creerSecondaire = principal.gpu ? window.FRenderWebGPU.create : (el, options) => Promise.resolve(window.FRender.create(el, options));
-    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, indexRegisteredShapes: true,
+    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, indexRegisteredShapes: true, compactTerrainIndices: true,
       msaa: 0, shadowMapScale: 1, reflections: false, sea: false, overlayLighting: 'world', tonemap: principal.stats?.tonemap || 'ferro' }).then(moteur => {
       if (principal !== rendu || principal !== retro.principal || principal.stats.deviceLost) { moteur.dispose(); return null; }
       try {
@@ -8112,7 +8112,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.
