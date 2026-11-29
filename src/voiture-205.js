@@ -5,8 +5,9 @@
    braquent, volant et aiguilles des six cadrans qui tournent en vue cockpit, rétroviseurs et œil du conducteur relevés
    sur le modèle. Repère du modèle et du jeu : x vers l'avant, y vers le haut,
    z vers la droite ; origine au sol, au milieu de l'empattement.
+   Le feu moteur prend à l'avant, sur le capot (FOYERS_FEU, 0.2.364).
    Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : physique de traction (G4), conducteur et
-   rétroviseur intérieur (G5), vernis (G6), feu moteur à l'avant (G7). */
+   rétroviseur intérieur (G5), vernis (G6). */
 (function (B) {
   'use strict';
   const D = B.donnees205, V = B.voiture;
@@ -157,6 +158,14 @@
     return { couleur: t.couleur.slice(), metal: t.metal };
   }
 
+  // ---------------------------------------------------------------- feu
+  // Foyers du feu moteur et du feu d'un gros choc (src/feu-moteur.js), dans le repère de la voiture : le moteur est à
+  // l'avant, sous le capot, qui descend de 0,94 m au pied du pare-brise (x = 0,8) à 0,80 m au-dessus des phares
+  // (x = 1,7), relevé sur la caisse du modèle. Le premier s'allume seul au milieu du capot ; les autres le rejoignent
+  // quand le feu grandit. La fumée et la poudre des extincteurs partent du premier (src/traces.js).
+  const FOYERS_FEU = Object.freeze([[1.2, .87, -.04], [1.42, .84, .22], [1.0, .9, -.24], [1.58, .82, -.2], [1.08, .89, .27],
+    [1.32, .86, .03]].map(a => Object.freeze(a)));
+
   // ---------------------------------------------------------------- modèle de rendu
   function modele(livree, piece) {
     const peinture = peintureDe(livree), matPeinture = peinture.metal >= .5 ? LAQUE : PEINTURE;
@@ -179,13 +188,13 @@
     const aiguilles = AIGUILLES.map(a => ({ pieces: FORMES.cockpit[a.partie].map(f => P(f, a.o)), o: a.o, m: a.m, axe: a.axe,
       angle: etat => angleAiguille(a, a.lire(etat)) }));
     return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, sansPilote: true, sansRetro: true,
-      oeil: OEIL, inclinaisonCockpit: INCLINAISON, glaces: GLACES,
+      oeil: OEIL, inclinaisonCockpit: INCLINAISON, glaces: GLACES, foyersFeu: FOYERS_FEU,
       volant: { pieces, o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE },
       aiguilles };
   }
   V.enregistrerVehicule('205', modele);
 
   B.voiture205 = { modele: livree => V.modele(Object.assign({}, livree, { vehicule: '205' })), COULEURS, teinteDe, FORMES, ROUES, AXE, AXE_RETOURNE,
-    VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, angleImprime, projete, angleAiguille, regime205,
+    VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, FOYERS_FEU, angleImprime, projete, angleAiguille, regime205,
     source: D.source, triangles: D.triangles, dimensions: D.dimensions };
 })(globalThis.BITUME = globalThis.BITUME || {});

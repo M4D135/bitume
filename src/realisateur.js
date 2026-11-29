@@ -139,6 +139,7 @@
       if (e.type === 'contact' && e.force > 3) { id = co.voitures[e.a].etat.v >= co.voitures[e.b].etat.v ? e.a : e.b; force = e.force; }
       else if (e.type === 'choc' && e.id !== undefined && e.force > 8) { id = e.id; force = e.force; }
       else if ((e.type === 'tonneau' || e.type === 'casse' || e.type === 'roue') && e.id !== undefined) { id = e.id; force = 25; }
+      else if (e.type === 'explosion' && e.id !== undefined) { id = e.id; force = 30; }   // une voiture saute : l'image y va
       if (id >= 0 && (!R.action || force > R.action.force)) R.action = { id, force, t: co.horloge };
     }
   }

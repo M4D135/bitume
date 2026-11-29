@@ -6,6 +6,31 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre (nuit) — gros chocs qui sautent et brûlent (lot X1) : 0.2.364, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 29/11 : « lors de gros crash aussi ça doit péter bruler etc ».
+- **Fait** :
+  - `src/feu-moteur.js` : `enflammer(e, force)` à la casse franche (30 m/s, `src/degats.js`) : feu de 0,35 à 30 m/s,
+    plein à 36 m/s, où la voiture saute. Ce feu-là (`e.feuChoc`) coûte de la puissance comme un feu moteur, ne gagne pas
+    et baisse seul (`bruler`, plein feu éteint en 30 s), sans brasier ni voiture perdue ; au box, la poudre l'éteint.
+    Un feu moteur déjà pris reste un feu moteur, grandi ;
+  - `src/course.js` : toutes les voitures et tous les modes. Après rail, rivaux et obstacles, chaque `casse` allume sa
+    voiture et pousse `{ type: 'explosion', id, choc: true }` au-delà de 36 m/s (boule de feu de FERRO, débris, bruit,
+    secousse déjà branchés). Le feu d'un choc réduit les gaz de toute voiture, IA comprise ;
+  - `src/jeu.js` : « En feu » ou « Explosion », avec « extincteurs au stand » (« à la station » en Route sans fin) ;
+    tant que la voiture brûle, « Replacé » ne chasse pas l'annonce. Une autre voiture qui saute à moins de 150 m
+    s'entend, d'autant plus fort qu'elle est près (`entendreExplosion`, `src/son.js` : `explosion(t, fort)`), et secoue ;
+  - `src/realisateur.js` : une voiture qui saute appelle l'image de la démo ;
+  - 205 : son feu prend sur le capot (`FOYERS_FEU` de `src/voiture-205.js`, relevés sur la caisse), au lieu de ne pas
+    se dessiner ; fumée et poudre partent du capot (lot G7 en partie : reste le feu en vue du siège, exclu comme celui
+    de la monoplace).
+- **Constat** : six minutes de course entre IA, aucun choc au-delà de 2 m/s : les feux de choc viendront surtout du
+  joueur. Le feu n'est pas transmis en ligne (comme le feu moteur) : défaut noté dans la grande liste.
+- **Contrôle** : `feu-moteur` (19 contrôles, dont quatre nouveaux : seuils, baisse seule, extincteurs, vraie course avec
+  choc au rail pour le joueur et pour une IA), `voiture-205` (foyers sur le capot), `son`, `realisateur`, `course`,
+  `route-sans-fin-course`, `contacts`, `obstacles`, `alertes-route`. Captures à 1 280 × 720 : boule de feu et onde de
+  choc, roues qui volent, message « Explosion », voiture qui repart en feu ; 205 en feu sur le capot.
+  Suite complète : 265 fichiers, les mêmes 47 échecs connus qu'en 0.2.363.
+
 **29 novembre (nuit) — habillage télé, suite : 0.2.363, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 29/11, deux photos d'une séance qualificative télévisée, sans texte : image embarquée d'un rival
   dans la tour, plusieurs cartouches côte à côte, « 30.599 VERSTAPPEN » sous le tour en cours, vitesse avec le nom du

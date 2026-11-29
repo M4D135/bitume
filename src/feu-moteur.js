@@ -15,6 +15,11 @@
      des braises (fxSpark) s'échappent du brasier, le feu éclaire la caisse et la piste (lampe orange, comme les
      véhicules en feu d'EMPRISE, urban.js et game.js), et le brasier qui perd la voiture la fait sauter avec
      l'explosion de FERRO (src/ferro/effects.js : boule de feu, onde de choc, fumée, braises, éclair et lumière).
+   - Gros chocs (David, 29/11 : « lors de gros crash aussi ça doit péter bruler etc ») : la casse franche d'une voiture,
+     quelle qu'elle soit et dans tous les modes (src/degats.js, 30 m/s), met le feu ; plus le choc est violent, plus
+     le feu est grand, et le plus violent fait sauter la voiture. Ce feu-là brûle ce qui a fui du réservoir et des
+     durites : il coûte de la puissance, ne gagne pas, et s'éteint seul en une demi-minute au plus ; au box, la poudre
+     l'éteint comme un feu moteur. Il ne perd pas la voiture : le choc lui a déjà coûté son tour.
    Logique pure, testée dans Node (verifications/feu-moteur.test.mjs). */
 (function (B) {
   'use strict';
@@ -32,14 +37,18 @@
     arrivee: 1.2,           // au box : les mécaniciens arrivent avec leurs extincteurs
     eteindre: 2.2,          // secondes de poudre pour étouffer un plein brasier
     poudre: .8,             // la poudre continue un instant après la dernière flamme
-    refroidir: 6            // secondes pour que la chauffe retombe de 1 à 0, au box
+    refroidir: 6,           // secondes pour que la chauffe retombe de 1 à 0, au box
+    // feu d'un gros choc : de feuChoc à la violence chocFeu (m/s, la casse de src/degats.js) au plein feu à
+    // chocExplosion, où la voiture saute
+    chocFeu: 30, chocExplosion: 36, feuChoc: .35,
+    eteintChoc: 1 / 30      // par seconde : un plein feu de choc s'éteint seul en 30 s
   });
   const P = PARAMS;
   const borne = (x, a, b) => x < a ? a : x > b ? b : x;
 
   // Un pas de chauffe, sur la route (pas pendant le service au box). gaz : accélérateur appliqué, 0 à 1 ; vitesse en m/s.
   function chauffer(e, gaz, vitesse, dt) {
-    if (!(dt > 0)) return;
+    if (!(dt > 0) || e.feuChoc) return;   // le feu d'un choc suit sa propre loi (bruler) ; la chauffe attend
     if (e.feu > 0) {
       e.chauffe = 1;
       e.feu = Math.min(1, e.feu + dt * P.feuCroit * (gaz >= P.mi ? 1 : P.feuLent));
@@ -64,11 +73,28 @@
     if (e.feu > 0) {
       st.poudre = 1;
       e.feu = Math.max(0, e.feu - dt / P.eteindre);
-      if (e.feu === 0) { e.brasier = 0; st.finFeu = st.t; }
+      if (e.feu === 0) { e.brasier = 0; e.feuChoc = false; st.finFeu = st.t; }
       return;
     }
     if (st.feuAvant > 0 && st.t < (st.finFeu ?? P.arrivee) + P.poudre) st.poudre = 1;
     e.chauffe = Math.max(0, (e.chauffe || 0) - dt / P.refroidir);
+  }
+  // Gros choc de `force` m/s (src/degats.js, événement 'casse') : la voiture prend feu ; rend vrai si elle saute. Un feu
+  // moteur déjà pris reste un feu moteur, grandi s'il le faut ; sinon le feu est celui du choc (e.feuChoc).
+  function enflammer(e, force) {
+    const f = +force || 0;
+    if (!e || !(f >= P.chocFeu)) return false;
+    const explose = f >= P.chocExplosion;
+    const feu = explose ? 1 : P.feuChoc + (1 - P.feuChoc) * (f - P.chocFeu) / (P.chocExplosion - P.chocFeu);
+    if (!(e.feu > 0)) { e.feuChoc = true; e.brasier = 0; }
+    e.feu = Math.max(e.feu || 0, feu);
+    return explose;
+  }
+  // Un pas du feu d'un choc, hors du service au box (eteindre) : il baisse seul, sans brasier ni voiture perdue.
+  function bruler(e, dt) {
+    if (!e || !e.feuChoc || !(dt > 0)) return;
+    e.feu = Math.max(0, (e.feu || 0) - dt * P.eteintChoc);
+    if (e.feu === 0) { e.feuChoc = false; e.brasier = 0; }
   }
   // Part de l'accélérateur que le moteur rend encore
   const puissance = e => e.feu > 0 ? 1 - P.perte * Math.min(1, e.feu) : 1;
@@ -271,6 +297,6 @@
     return l.length;
   }
 
-  B.feuMoteur = { PARAMS, chauffer, eteindre, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
+  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
     eclair, lumieresExplosions, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION };
 })(globalThis.BITUME = globalThis.BITUME || {});

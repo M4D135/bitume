@@ -996,11 +996,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         const morte = v._commandeEpave || (v._commandeEpave = {});
         cmd = Object.assign(morte, cmd, { gaz: 0, frein: 1, derive: false, marcheArriere: false });
       }
-      // Route sans fin : le moteur chauffe pied au plancher et peut prendre feu (src/feu-moteur.js) ; le feu coûte de
-      // la puissance. Seulement la voiture qu'un joueur conduit lui-même (pas celle que mène l'ordinateur).
-      if (course.sansFin && B.feuMoteur && !retenue && (v.joueur || v.humain) && !course.sansFin.essenceLibre) {
-        if (!v.fini && !v.abandon && !e.recuperation && service?.phase !== 'service') B.feuMoteur.chauffer(e, e.gaz || 0, e.v, dt);
-        if (e.feu > 0) {
+      // Route sans fin : le moteur chauffe pied au plancher et peut prendre feu (src/feu-moteur.js). Seulement la voiture
+      // qu'un joueur conduit lui-même (pas celle que mène l'ordinateur). Le feu d'un gros choc, lui, peut prendre sur
+      // toutes les voitures et dans tous les modes ; il baisse seul hors du box. Un feu, quel qu'il soit, coûte de la
+      // puissance.
+      if (B.feuMoteur) {
+        const moteur = course.sansFin && !retenue && (v.joueur || v.humain) && !course.sansFin.essenceLibre;
+        if (moteur && !v.fini && !v.abandon && !e.recuperation && service?.phase !== 'service') B.feuMoteur.chauffer(e, e.gaz || 0, e.v, dt);
+        if (e.feuChoc && service?.phase !== 'service') B.feuMoteur.bruler(e, dt);
+        if (e.feu > 0 && (moteur || e.feuChoc)) {
           const reduite = v._commandeFeu || (v._commandeFeu = {});
           cmd = Object.assign(reduite, cmd, { gaz: (+cmd.gaz || 0) * B.feuMoteur.puissance(e) });
         }
@@ -1022,6 +1026,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     else if (B.contacts) B.contacts.pas(course, ev); else contacts(course, ev);
     for (let k = avant; k < ev.length; k++) if (ev[k].type === 'contact' && course.statsIa) course.statsIa.contacts++;
     if (!course.physique && B.obstacles) B.obstacles.pas(course, ev);
+    // Gros chocs (rail, rival ou obstacle) : la casse met le feu, la plus violente fait sauter la voiture
+    // (src/feu-moteur.js ; l'explosion, les débris et le bruit : src/jeu.js, src/traces.js, src/son.js)
+    if (B.feuMoteur) for (let k = 0, n = ev.length; k < n; k++) {
+      const x = ev[k], w = x.type === 'casse' ? V[x.id] : null;
+      if (w && !w.distant && B.feuMoteur.enflammer(w.etat, x.force)) ev.push({ type: 'explosion', id: x.id, choc: true, force: x.force });
+    }
     if (!retenue) for (let i = 0; i < V.length; i++) stands(course, V[i], dt, ev);
     if (!retenue && !lance) course.temps = t0 + dt;
 

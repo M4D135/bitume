@@ -710,18 +710,19 @@
     }
     // La voiture en feu saute (src/feu-moteur.js) : claquement, puis un grondement de bruit grave qui s'assourdit en
     // 1,8 s, sous une onde à 55 Hz qui tombe à 26 Hz.
-    function explosion(t) {
-      choc(t, 1); detonation(t, 1); detonation(t + 0.04, 0.8);
+    // fort : 1 tout près, moins pour une voiture qui saute plus loin (jeu.js, entendreExplosion)
+    function explosion(t, fort = 1) {
+      choc(t, fort); detonation(t, fort); detonation(t + 0.04, 0.8 * fort);
       const s = ctx.createBufferSource(); s.buffer = bruit;
       const pb = filtre('lowpass', 1600, 0.9), g = gain(0);
       pb.frequency.setValueAtTime(1600, t); pb.frequency.exponentialRampToValueAtTime(110, t + 1.6);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.95, t + 0.03);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.002, 0.95 * fort), t + 0.03);
       g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
       s.connect(pb).connect(g).connect(busEff);
       ponctuelle(s, [pb, g], t, 1.85);
       const o = osc('sine', 55), og = gain(0);
       o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(26, t + 1.2);
-      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(Math.max(.002, 0.9 * fort), t + 0.02);
       og.gain.exponentialRampToValueAtTime(0.001, t + 1.3);
       o.connect(og).connect(busEff);
       ponctuelle(o, [og], t, 1.35);
@@ -886,7 +887,7 @@
         case 'roue': choc(t, 0.8); ton(t, 170, 0.32, 0.3, 'sawtooth'); break;         // une roue se détache
         case 'casse': choc(t, 1); detonation(t, 0.9); break;                           // la caisse casse, rentre au stand
         case 'tonneau': choc(t, 1); detonation(t, 1); break;                           // tonneau à la réception
-        case 'explosion': explosion(t); break;                                           // la voiture en feu saute
+        case 'explosion': explosion(t, clamp(p?.proche ?? 1, .05, 1)); break;             // une voiture saute (feu, gros choc)
         case 'tonnerre': if (!enPause) tonnerre(t + clamp(p.delai ?? 0, 0, 4), clamp(p.distance ?? .5, 0, 1)); break; // après l'éclair
         case 'reparation': choc(t, 0.5); for (let i = 0; i < 3; i++) ton(t + i * 0.12, 300 + i * 90, 0.05, 0.18, 'square'); break; // clics d'outillage à l'arrêt
         case 'repare': ton(t, 720, 0.1, 0.24); ton(t + 0.12, 1080, 0.12, 0.26); break;  // roue remise, on repart

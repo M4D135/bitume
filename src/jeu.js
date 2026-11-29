@@ -728,10 +728,13 @@
     // perles de pluie de la carrosserie : surfaces de la monoplace (eau-carrosserie.js) ; la 205 n'en a pas encore
     if (B.eauCarrosserie) for (let k = 0; k < S.modeles.length; k++)
       if (!S.modeles[k].vehicule) B.eauCarrosserie.preparer(S.modeles[k], (enl ? enl.graine : graineCourse) + k * 739);
-    // flammes d'échappement et feu moteur : placés sur l'arrière de la monoplace (ARRIERE_126CK) ; coupés sur la 205
+    // flammes d'échappement et feu moteur : placés sur l'arrière de la monoplace (ARRIERE_126CK). La 205 n'a pas encore
+    // ses flammes d'échappement ; son feu prend à l'avant, sur ses foyers du capot (src/voiture-205.js)
     for (let k = 0; k < S.modeles.length; k++) if (S.modeles[k].vehicule) {
+      const m = S.modeles[k], v = course.voitures[k];
       if (S.ech) S.ech.sans[k] = 1;
-      if (S.feu) S.feu.sans[k] = 1;
+      if (m.foyersFeu && v) v.foyersFeu = m.foyersFeu;
+      else if (S.feu) S.feu.sans[k] = 1;
     }
     // bâtis avec la scène (une fois par décor), repris ici de leurs places de départ : sous le voile de la préparation
     S.animaux = animauxDe(sc, S.nature);
@@ -1947,8 +1950,24 @@
     }
   }
 
-  function annoncerRecuperation(e, qui) {
-    if (e.type === 'retour' && e.repositionnement) message('Replacé', '', true, qui);
+  // Une autre voiture saute près du joueur (gros choc, src/feu-moteur.js) : le bruit, d'autant plus fort qu'elle est
+  // près, et la secousse ; à 150 m, plus rien. L'éclair vient de l'explosion elle-même (B.feuMoteur.eclair).
+  function entendreExplosion(S, co, e) {
+    const a = S.cour && S.cour[e.id], b = S.cour && co.joueur && S.cour[co.joueur.id];
+    if (!a || !b) return;
+    const proche = 1 - Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) / 150;
+    if (!(proche > 0)) return;
+    if (son) son.evenement('explosion', { proche });
+    S.secousse = Math.max(S.secousse || 0, .8 * proche);
+  }
+  // co : la course (facultatif), pour dire le feu d'un gros choc (src/feu-moteur.js) et où l'éteindre ; tant que la
+  // voiture brûle, « Replacé » ne chasse pas l'annonce du feu
+  function annoncerRecuperation(e, qui, co) {
+    const v = co && e.id !== undefined ? co.voitures[e.id] : null, enFeu = !!(v && v.etat.feu > 0);
+    const ou = co && co.sansFin ? 'à la station' : 'au stand';
+    if (e.type === 'retour' && e.repositionnement) { if (!enFeu) message('Replacé', '', true, qui); }
+    else if (e.type === 'explosion' && e.choc) { message('Explosion', 'rouge', false, qui); sousMessage('En feu · extincteurs ' + ou, qui); }
+    else if (e.type === 'casse' && enFeu) { message('En feu', 'rouge', false, qui); sousMessage('Retour en piste · extincteurs ' + ou, qui); }
     else if (e.type === 'roue' || e.type === 'casse' || e.type === 'tonneau') message('Retour en piste', 'ambre', true, qui);
   }
 
@@ -2022,10 +2041,12 @@
           break;
         default:
           if (e.id !== j.id) {
-            { const n = S.locaux.indexOf(e.id); if (co.duo && n >= 1) annoncerRecuperation(e, n); }
+            { const n = S.locaux.indexOf(e.id); if (co.duo && n >= 1) annoncerRecuperation(e, n, co); }
+            // une voiture qui saute près du joueur s'entend et secoue (src/feu-moteur.js : gros chocs)
+            if (e.type === 'explosion' && e.choc) entendreExplosion(S, co, e);
             break;
           }
-          annoncerRecuperation(e, 0);
+          annoncerRecuperation(e, 0, co);
           if (son) son.evenement(e.type, e, S.raclement);
           if (e.type === 'choc') { S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, e.force - 2) * .07); if (e.force > 18) S.eclair = Math.min(.9, (e.force - 18) * .07); }
           else if (e.type === 'reception') S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, (e.force || 0) - 2) * .12);

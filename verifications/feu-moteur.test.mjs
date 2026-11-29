@@ -301,4 +301,97 @@ verifier('santé : 1 sans feu, la chauffe seule n’abîme rien ; le feu l’ent
   assert.equal(F.sante(e), 0);
 });
 
+// ------------------------------------------------------------------ gros chocs (David, 29/11 : « lors de gros crash
+// aussi ça doit péter bruler etc »)
+verifier('gros choc : la casse met le feu, plus grand quand le choc est plus violent ; le plus violent fait sauter la voiture', () => {
+  const e = { chauffe: .2, feu: 0, brasier: 0 };
+  assert.equal(F.enflammer(e, P.chocFeu - .1), false);
+  assert.equal(e.feu, 0); assert.ok(!e.feuChoc);
+  assert.equal(F.enflammer(e, P.chocFeu), false);
+  assert.ok(Math.abs(e.feu - P.feuChoc) < 1e-12 && e.feuChoc === true, 'feu à la casse : ' + e.feu);
+  const plus = { feu: 0 };
+  F.enflammer(plus, (P.chocFeu + P.chocExplosion) / 2);
+  assert.ok(plus.feu > P.feuChoc && plus.feu < 1, 'feu au milieu : ' + plus.feu);
+  const saute = { feu: 0 };
+  assert.equal(F.enflammer(saute, P.chocExplosion), true);
+  assert.equal(saute.feu, 1);
+  // un second choc, moins fort, ne fait pas baisser le feu
+  F.enflammer(saute, P.chocFeu); assert.equal(saute.feu, 1);
+  // un feu moteur déjà pris reste un feu moteur, grandi, avec son brasier
+  const moteur = { chauffe: 1, feu: .2, brasier: 3 };
+  F.enflammer(moteur, P.chocExplosion - .5);
+  assert.ok(!moteur.feuChoc && moteur.feu > .2 && moteur.brasier === 3);
+  assert.equal(F.enflammer(null, 50), false);
+  assert.equal(F.enflammer({ feu: 0 }, NaN), false);
+});
+
+verifier('feu d’un choc : il baisse seul, sans brasier, en 30 s au plus ; la chauffe attend ; la voiture n’est jamais perdue', () => {
+  const e = { chauffe: .4, feu: 0, brasier: 0 };
+  F.enflammer(e, P.chocExplosion);
+  let t = 0;
+  while (e.feu > 0 && t < 60) {
+    F.chauffer(e, 1, 60, DT); F.bruler(e, DT); t += DT;
+    assert.equal(e.brasier, 0);
+    assert.ok(F.sante(e) >= 1 - P.perte - 1e-12, 'santé ' + F.sante(e));
+  }
+  assert.ok(Math.abs(t - 1 / P.eteintChoc) < .05, 'éteint en ' + t.toFixed(2) + ' s');
+  assert.equal(e.feuChoc, false);
+  assert.equal(e.chauffe, .4, 'la chauffe a bougé pendant le feu du choc');
+  // le feu éteint, le moteur chauffe de nouveau pied au plancher
+  F.chauffer(e, 1, 60, 1); assert.ok(e.chauffe > .4);
+  // bruler ne touche pas un feu moteur
+  const m = { chauffe: 1, feu: .5, brasier: 0 };
+  F.bruler(m, 1); assert.equal(m.feu, .5);
+  // au box, la poudre l'éteint comme un feu moteur
+  const b = { chauffe: .3, feu: 0, brasier: 0 };
+  F.enflammer(b, P.chocExplosion);
+  const st = { t: 0, feuAvant: b.feu };
+  for (let i = 0; i < Math.round(5 / DT); i++) { st.t += DT; F.eteindre(b, st, DT); }
+  assert.equal(b.feu, 0); assert.equal(b.feuChoc, false);
+});
+
+// course ordinaire sur un circuit fermé, grille et feux passés
+function courseOrdinaire(rivaux) {
+  const c = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+  const co = B.course.creer(c, { mode: 'course', graine: 42, rivaux });
+  for (let i = 0; i < Math.round(12 / DT) && co.phase !== 'course'; i++) B.course.pas(co, [FREIN], DT);
+  assert.equal(co.phase, 'course');
+  return co;
+}
+// lancée à 250 km/h, le nez à 40° vers le rail droit : rend les événements du choc
+function droitAuRail(co, v, secondes = 1) {
+  const e = v.etat, ev = [];
+  e.v = 70; e.psi = .7; e.beta = 0; e.omega = 0; e.d = 0; e.immunite = 0;
+  for (let i = 0; i < Math.round(secondes / DT); i++) for (const x of B.course.pas(co, [GAZ], DT)) ev.push(x);
+  return ev;
+}
+verifier('en course : un gros choc au rail met le feu et fait sauter la voiture ; le feu coûte de la puissance, puis s’éteint seul', () => {
+  const co = courseOrdinaire(0), v = co.joueur, e = v.etat;
+  const ev = droitAuRail(co, v);
+  const casse = ev.find(x => x.type === 'casse' && x.id === v.id);
+  assert.ok(casse, 'pas de casse : ' + ev.filter(x => x.id === v.id).map(x => x.type + (x.force ? ' ' + x.force.toFixed(1) : '')).join(', '));
+  assert.ok(casse.force >= P.chocExplosion, 'choc de ' + casse.force.toFixed(1) + ' m/s');
+  const ex = ev.filter(x => x.type === 'explosion' && x.id === v.id);
+  assert.equal(ex.length, 1, 'explosions : ' + ex.length);
+  assert.ok(ex[0].choc && ex[0].force === casse.force);
+  assert.ok(e.feuChoc && e.feu > .9, 'feu ' + e.feu);
+  // remise en piste : le feu suit la voiture et lui coûte de la puissance
+  for (let i = 0; i < Math.round(2 / DT); i++) B.course.pas(co, [GAZ], DT);
+  assert.ok(!e.recuperation, 'toujours en récupération');
+  assert.ok(e.feu > 0 && v._commandeFeu && v._commandeFeu.gaz < 1 - P.perte * .8, 'gaz ' + (v._commandeFeu && v._commandeFeu.gaz));
+  // une demi-minute plus tard, il est éteint, sans perte de la voiture (arrêtée : sans volant, elle retournerait au rail)
+  for (let i = 0; i < Math.round(30 / DT) && e.feu > 0; i++) B.course.pas(co, [FREIN], DT);
+  assert.equal(e.feu, 0); assert.equal(e.feuChoc, false); assert.equal(e.brasier || 0, 0);
+  assert.equal(v.abandon, false);
+});
+
+verifier('en course : la voiture que mène l’ordinateur brûle aussi après un gros choc, et ralentit', () => {
+  const co = courseOrdinaire(1), r = co.voitures.find(v => !v.joueur), e = r.etat;
+  const ev = droitAuRail(co, r);
+  assert.ok(ev.some(x => x.type === 'casse' && x.id === r.id), 'pas de casse');
+  assert.ok(e.feu > 0 && e.feuChoc);
+  for (let i = 0; i < Math.round(2 / DT); i++) B.course.pas(co, [FREIN], DT);
+  assert.ok(r._commandeFeu && r._commandeFeu.gaz <= (1 - P.perte * e.feu) + 1e-9, 'gaz ' + (r._commandeFeu && r._commandeFeu.gaz));
+});
+
 console.log(n + ' contrôles du feu moteur passés');

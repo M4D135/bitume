@@ -162,3 +162,14 @@ test('vue du siège : chaque aiguille posée sur son pivot, tournée selon l’�
   const epave = []; V.cockpit(mod, pose, epave, Object.assign({}, etat, { casse: true }));
   assert(!epave.some(o => o.shape.includes('aiguille_')), 'épave sans aiguilles');
 });
+
+test('feu : foyers posés sur le capot, entre le pied du pare-brise et les phares, et portés par le modèle', () => {
+  const F = G.FOYERS_FEU;
+  assert(F.length >= 3, 'foyers : ' + F.length);
+  for (const [x, y, z] of F) {
+    assert(x > .75 && x < 1.84, 'foyer hors du capot en x : ' + x);
+    assert(y > .78 && y < .96, 'foyer hors du capot en hauteur : ' + y);
+    assert(Math.abs(z) < .6, 'foyer hors du capot en z : ' + z);
+  }
+  assert.strictEqual(G.modele({ teinte: 'bleu-topaze' }).foyersFeu, F);
+});
