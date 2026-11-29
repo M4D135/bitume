@@ -6,6 +6,20 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre, 10 h 45 — reprise par ChatGPT : lot C1 (soleil, lune, nuages) en cours, aucun code écrit.**
+- La session Claude s'est arrêtée le 29/11 à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), au
+  milieu de la mesure du lot C1. Rien de C1 n'était modifié ni commité ; `main` est resté à `5805554`.
+- **Récupéré de cette session et poussé** : `docs/reprise/CIEL-C1-2026-11-29.md` (mesure des neuf circuits,
+  carte du ciel, plan, pièges), les deux captures d'essai à 20° (`docs/reprise/rapports/ciel-c1-2026-11-29/`),
+  les deux captures du lot G4 (`docs/reprise/rapports/205-GTI-R6-2026-11-29/`), et le prompt de reprise
+  `docs/reprise/PROMPT-CHATGPT-2026-11-29.md`.
+- **Mesure clé** : le soleil est à 37–53° de hauteur sur les neuf circuits, donc au-dessus du haut du cadre
+  (+27° en poursuite) ; il n'est jamais visible, même à Larche où 84 % du tour regarde vers lui. Un essai
+  forcé à 20° le fait apparaître, à contre-jour avec de longues ombres vers la caméra.
+- **Prochain pas** : baisser midi à 18–25° par thème dans `src/decor.js` (`THEMES[...].atmosphere.sunDirection`),
+  choisir l'azimut par circuit d'après la colonne « meilleur azimut », puis vérifier ombres, lune, nuages et
+  chaque vue. Le ciel lui-même est dans FERRO, verrouillé : toute retouche passe par `M4D135/FERRO`.
+
 **29 novembre — conduite de la 205 GTI (lot G4) : 0.2.369, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 28/11 : « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit
   rauque etc pour acuellir le modele 3d chatgpt » ; « c'est pas une F1, ça se conduit et réagit pas pareil ».
