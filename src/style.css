@@ -1465,13 +1465,10 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 }
 /* tour entière quand l'affichage a la hauteur (vues extérieures) */
 @container affichage-course (min-width: 760px) and (min-height: 560px) {
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .classement li:not(.tour-entete):not(.embarquee) { display: grid; }
+  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .classement li:not(.tour-entete) { display: grid; }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4):not([data-vue="cockpit"]) .classement li.saut { margin-top: 0; box-shadow: inset 0 1px rgba(255, 255, 255, .06); }
 
-  /* Image embarquée d'un rival sous la tour (TV2b ; David, 29/11, photos d'une séance qualificative : « RUSSELL » à
-     bord, sous le classement). Course sur circuit, vues extérieures hors arceau. La tour tient dans la hauteur que lui
-     laissent l'écran et la carte à gauche ; ce qui n'y tient pas passe dans une seconde colonne, masquée : l'image ne
-     se montre qu'entière, et jeu.js ne la peint que vue (IntersectionObserver sur la tour). */
+  /* La hauteur du classement tient compte de la carte à gauche. */
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .classement {
     display: flex; flex-flow: column wrap; align-content: flex-start; overflow: hidden; max-height: 100cqh; }
   body:not(.tactile) #jeu[data-carte-position="bas-gauche"]:not([data-carte="non"]) :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .classement {
@@ -1479,19 +1476,5 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   body:not(.tactile) #jeu:is([data-carte-position="haut-gauche"],[data-carte-position="gauche"]):not([data-carte="non"]) :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .classement {
     max-height: calc(100cqh - 116px - var(--carte-cote)); }
   body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .classement > li { flex: none; width: 100%; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .classement li.embarquee {
-    display: block; height: auto; margin-top: 6px; padding: 0; background: var(--tele-fond); box-shadow: none; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-image {
-    display: block; width: 196px; height: 110px; background: #0b0e16; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-legende {
-    display: grid; grid-template-columns: 24px 3px minmax(0,1fr) auto; align-items: center; gap: 0 6px; height: 22px; padding-right: 7px;
-    background: var(--tele-fond-2); box-shadow: inset 0 1px rgba(255, 255, 255, .06); }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-legende .p {
-    align-self: stretch; display: grid; place-items: center; background: var(--tele-blanc); color: #101218; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-legende .p.tete { background: var(--tele-rouge); color: #fff; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-legende .c { width: 3px; height: 13px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .24); }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-legende .n { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-tele="tour"]:not([data-vue="cockpit"]):not([data-vue="arceau"]) .embarquee-legende .m {
-    font: 600 10px/1 var(--f-titre); font-stretch: condensed; letter-spacing: .1em; color: #a9a59c; }
 }
 @media (prefers-reduced-motion: reduce) { :is(.chronos, .duel) .secteurs i.encours { animation: none; } }

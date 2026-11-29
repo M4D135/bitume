@@ -3652,9 +3652,6 @@
     libererVerre(retro.rendu);
     retro.rendu?.dispose(); retro.rendu = retro.scene = retro.ambianceSource = null;
     retro.dpr = 0;
-    // image embarquée : sa présentation part avec le moteur, la toile du moteur reprend sa taille de glaces
-    if (retro.format === 'embarquee') { const s = $('retro-rendu'); s.style.width = s.style.height = ''; }
-    retro.format = 'glaces'; retro.presEmbarquee = null;
     for (const G of [retro.j1, retro.j2]) if (G) {
       G.surfaces.length = 0;
       for (const toile of G.toiles) toile.hidden = true;
@@ -3684,15 +3681,12 @@
   // Toile du moteur des glaces : au moins PIXELS_GLACE pixels (voir ratioGlaces). Sa taille CSS est fixe (style.css,
   // .retro-rendu) : relue seulement quand la densité de l'écran change. Posée à la préparation des glaces, revue à
   // chaque image (un changement de densité, écran déplacé, la refait).
-  // L'image embarquée (peindreEmbarquee) prête ce moteur hors du cockpit à une autre taille : la toile reprend ici sa
-  // taille CSS et le moteur la sienne, avant la première glace.
   function tailleGlaces(source) {
-    const dpr = window.devicePixelRatio || 1, revenir = retro.format === 'embarquee';
-    if (revenir) { source.style.width = source.style.height = ''; retro.format = 'glaces'; }
-    if (retro.dpr === dpr && !revenir) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (retro.dpr === dpr) return;
     retro.dpr = dpr; retro.l = source.clientWidth; retro.h = source.clientHeight;
     const r = ratioGlaces(retro.l, retro.h, dpr);
-    if (revenir || retro.rendu.stats.pixelRatio !== r) retro.rendu.resize(r);
+    if (retro.rendu.stats.pixelRatio !== r) retro.rendu.resize(r);
   }
   // même décor et même clé de scène que le moteur principal ; le moteur range ses tampons dans les lots : copies
   function installerRetro() {
@@ -4074,124 +4068,6 @@
   }
   function optionsGlace(k) { return OPTIONS_GLACE[k] || (OPTIONS_GLACE[k] = nouvellesOptions()); }
 
-  // ---------------------------------------------------------------- image embarquée d'un rival (TV2b)
-  // David (29/11), photos d'une séance qualificative télévisée : sous la tour de classement, l'image embarquée d'un
-  // rival (« RUSSELL »). Vues extérieures d'une course sur circuit, un seul joueur à l'écran, hors tactile : la voiture
-  // qui précède celle de l'affichage (à défaut celle qui la suit, puis la tête), gardée huit secondes au moins
-  // (choisirEmbarquee, avec la tour). Caméra de télévision : sur la monoplace, derrière l'arceau et plus haut que la vue
-  // « arceau » (casque, rétroviseurs et roues avant au bas de l'image) ; sur le 205, au bord avant du pavillon (capot au
-  // bas de l'image). Le moteur des rétroviseurs la peint hors du cockpit, où ses glaces ne servent pas : sa toile passe en 196 × 110 (16/9) le
-  // temps de l'image et tailleGlaces lui rend sa taille au retour des glaces ; rien à créer de plus qu'une
-  // présentation (preparerEmbarquee, à la préparation). Cadence des glaces du profil, 30 Hz au plus (15 en Éco) ;
-  // rien quand les glaces sont simples (qualité basse, réglage « Simple »). Ni ombres ni halo : décor, voitures à moins
-  // de 300 m devant elle (le rival en modèle complet), traces, flammes et feux. La tour ne la montre qu'entière
-  // (src/style.css) ; elle n'est peinte que vue (EMBARQUEE.visible, observateur posé avec la tour).
-  const EMB_L = 196, EMB_H = 110, EMB_PORTEE = 300, EMB_TENUE = 8;
-  const EMBARQUEE = { visible: false, k: -1, depuis: -Infinity, seance: null, derniere: -Infinity, options: [], roues: new Int8Array(64).fill(-1) };
-  const CAM_EMB = { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 66, near: .1, far: 420, allStatic: true, sun: { center: [0, 0, 0], extent: 0, depth: 0 } };
-  const AXE_EMB = [0, 0, 0], OBJETS_EMB = [];
-  // repère de la voiture (x vers le nez) ; le toit du 205 culmine à 1,355 m
-  const ANCRAGES_EMBARQUEE = Object.freeze({
-    monoplace: Object.freeze({ p: Object.freeze([-.02, 1.27, 0]), inclinaison: -.12, champ: 60 }),
-    205: Object.freeze({ p: Object.freeze([.25, 1.44, 0]), inclinaison: -.13, champ: 62 })
-  });
-  function embarqueePossible(S, P) {
-    const r = modeRetroEffectif();
-    return r !== 'non' && !estTactile && S === session && !S.multi && S.type !== 'duo' && S.type !== 'vitrine' && !cameraEssai
-      && (r === 'eco' || r === 'ultra' || !!P.effets.retroImages);
-  }
-  function cadenceEmbarquee(P) {
-    const r = modeRetroEffectif();
-    return r === 'eco' ? 15 : r === 'ultra' ? 30 : Math.min(30, P.secondaires.retroviseurs.hz || 0);
-  }
-  // Présentation de la toile de l'image (une par moteur) et lampes des tunnels de sa caméra (une par scène), après la
-  // préparation des glaces.
-  function preparerEmbarquee() {
-    if (!HUD1.lignes || !retro.rendu || retro.principal !== rendu || retro.scene !== scene || !scene) return;
-    const li = HUD1.lignes.embarquee || (HUD1.lignes.embarquee = ligneEmbarquee(H.classement));
-    if (!retro.presEmbarquee) {
-      const r = Math.min(window.devicePixelRatio || 1, 2);
-      li._toile.width = Math.round(EMB_L * r); li._toile.height = Math.round(EMB_H * r);
-      // sans présentation, pas d'image (la ligne reste cachée) ; la course, elle, se prépare
-      try { retro.presEmbarquee = retro.rendu.createPresentation(li._toile); } catch (e) { console.warn('BITUME : image embarquée indisponible', e); }
-    }
-    const LT = scene.decor.tunnelLampes, et = retro.lampesEmbarquee;
-    if (LT && LT.length && (!et || et.rev !== scene.index || et.lampes !== LT)) retro.lampesEmbarquee = nouvelEtatLampes(scene.index, LT);
-  }
-  // Toile du second moteur à la taille de l'image (CSS) ; refaite si la densité de l'écran change.
-  function formatEmbarquee() {
-    const dpr = window.devicePixelRatio || 1;
-    if (retro.format === 'embarquee' && retro.dprEmbarquee === dpr) return;
-    if (retro.format !== 'embarquee') {
-      const source = $('retro-rendu');
-      source.style.width = EMB_L + 'px'; source.style.height = EMB_H + 'px';
-      retro.format = 'embarquee';
-    }
-    retro.dprEmbarquee = dpr;
-    retro.rendu.resize(Math.min(dpr, 2));
-  }
-  function cameraRival(p, et, modele) {
-    const A = modele && modele.vehicule === '205' ? ANCRAGES_EMBARQUEE[205] : ANCRAGES_EMBARQUEE.monoplace;
-    const M = B.voiture.attitude(p.cap, p.tangage, p.roulis), q = B.voiture.mul(M, A.p), C = CAM_EMB, s = C.sun;
-    C.pos[0] = p.x + q[0]; C.pos[1] = p.y + q[1]; C.pos[2] = p.z + q[2];
-    C.yaw = p.cap + Math.PI / 2; C.pitch = p.tangage + A.inclinaison; C.roll = -p.roulis;
-    C.fov = A.champ + 4 * clamp(et.v / 85, 0, 1);
-    s.center[0] = p.x; s.center[1] = p.y; s.center[2] = p.z; s.extent = scene.ombre.extent; s.depth = scene.ombre.depth;
-    return C;
-  }
-  // Liste de l'image : décor vivant de la vue devant la caméra, voitures reposées pour elle, puis les effets au même
-  // instant que la vue (les objets de la vue sont réécrits : elle et ses glaces sont déjà dessinées).
-  function listeEmbarquee(S, cam, sortie) {
-    const objets = OBJETS_EMB; objets.length = 0;
-    const axe = axeCamera(cam, AXE_EMB), ox = cam.pos[0], oy = cam.pos[1], oz = cam.pos[2];
-    for (let k = 0, n = S.iVoitures0; k < n; k++) if (devantGlace(sortie[k], axe, ox, oy, oz)) objets.push(sortie[k]);
-    const co = S.course, poses = tampons.poses, E = EMBARQUEE, RV = S.rouleVu;
-    const tanDemi = Math.tan(clamp(cam.fov, 10, 110) * Math.PI / 360), hauteur = Math.round(EMB_H * Math.min(window.devicePixelRatio || 1, 2));
-    for (let m = 0; m < co.voitures.length; m++) {
-      const p = poses[m], ex = p.x - ox, ez = p.z - oz, d2 = ex * ex + ez * ez;
-      if (m !== E.k && (ex * axe[0] + (p.y - oy) * axe[1] + ez * axe[2] < -DERRIERE_CAMERA || d2 > EMB_PORTEE * EMB_PORTEE)) continue;
-      const v = co.voitures[m], et = v.etat;
-      const ev = poseRendu(m, p, RV[m], et, v.distant && S.pneusVisuels ? S.pneusVisuels[m] : et.etatPneus);
-      remplirPilote(S, m, ev);
-      const o = E.options[m] || (E.options[m] = nouvellesOptions());
-      o.detail = m === E.k ? 'complet' : d2 <= 40 * 40 ? 'moyen' : 'simple';
-      o.rouesDetail = E.roues[m] = B.voiture.detailRouesPour(B.voiture.distanceRoues2(ev, cam.pos, S.modeles[m]), tanDemi, hauteur, E.roues[m]);
-      o.roues = rouesRendues(v); o.casse = !!(v.degats && v.degats.casse);
-      B.voiture.poser(S.modeles[m], ev, objets, o);
-    }
-    for (let k = S.iVoitures1, n = S.iEffets0; k < n; k++) if (devantGlace(sortie[k], axe, ox, oy, oz)) objets.push(sortie[k]);
-    B.traces.dessiner(S.fx, objets, cam.pos, S.hEffets, axe, 0);
-    if (S.ech) B.echappement.dessiner(S.ech, objets, poses, S.tRendu, -1);
-    if (S.feu) {
-      B.feuMoteur.dessiner(S.feu, objets, co.voitures, poses, S.tRendu, -1);
-      B.feuMoteur.dessinerExplosions(S.feu, objets, S.tRendu, cam.pos, 'low');
-    }
-    return objets;
-  }
-  // Une image embarquée, après la vue et ses glaces, à la cadence des glaces : une image toutes les 1/hz s, à l'image
-  // la plus proche de l'échéance (même coût par seconde à 60, 120 ou 144 Hz).
-  function peindreEmbarquee(S, P, sortie) {
-    const E = EMBARQUEE, li = HUD1.lignes.embarquee;
-    if (!E.visible || E.k < 0 || E.seance !== S || !li || li.hidden || !retro.presEmbarquee || !glacesPretes(retro.j1) || !embarqueePossible(S, P)) return;
-    const hz = cadenceEmbarquee(P), ecoule = horlogeReelle - E.derniere;
-    if (!(hz > 0) || ecoule < 1 / hz - dureeImage / 2000) return;
-    const co = S.course, v = co.voitures[E.k];
-    if (!v) return;
-    E.derniere = horlogeReelle;
-    formatEmbarquee();
-    const cam = cameraRival(tampons.poses[E.k], v.etat, S.modeles[E.k]);
-    if (S.nature && (retro.ambianceSource !== S.nature.ambiance || retro.ambianceRevision !== S.nature.ambiance.revision)) {
-      if (retro.rendu.setEnvironment) retro.rendu.setEnvironment(S.nature.ambiance.atmosphere);
-      retro.ambianceSource = S.nature.ambiance; retro.ambianceRevision = S.nature.ambiance.revision;
-    }
-    const objets = listeEmbarquee(S, cam, sortie);
-    const foule = publicVisible && P.decor.foule !== false && retro.vuePublic ? retro.vuePublic.fx : null;
-    const lampes = lampesTunnel(retro, 'lampesEmbarquee', scene.decor.tunnelLampes, cam, Math.min(.25, ecoule), scene.index);
-    retro.rendu.draw(cam, objets, { time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, fovea: null, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampes, foule });
-    if (B.mesures.actif) B.mesures.vue('retro', retro.rendu);   // le second moteur : glaces ou image embarquée
-    retro.presEmbarquee.present();
-  }
-
   // ---------------------------------------------------------------- rendu d'une image
   const MATRICE_LAMPE = cap => {
     const e = B.voiture.euler, A = e(0, -cap, 0), Bm = e(0, 0, -Math.PI / 2);
@@ -4229,7 +4105,7 @@
     ev.etatPneus = etatPneus || null;
     return ev;
   }
-  // Le pilote de la pose : volant, rapport, regard et gestes, lus sur sa voiture (vue principale, image embarquée).
+  // Le pilote de la pose : volant, rapport, regard et gestes, lus sur sa voiture.
   // Les instruments appartiennent à la voiture : même mesure pour l'habitacle, les rivaux et les rétros.
   function remplirPilote(S, k, ev) {
     const pilote = ev.pilote, voiture = S.course.voitures[k], etatPilote = voiture.etat;
@@ -4907,8 +4783,6 @@
     const brumeGlaces = S.vitreContexte;
     retro.embruns = Math.max(brumeGlaces?.embruns || 0, (brumeGlaces?.pluie || 0) * .35);
     peindreGlacesPlanifiees(S, planGlaces, cam, ps, sortie, S.ambianceImage, suivie, P);
-    // image embarquée d'un rival sous la tour : hors glaces vives, qui prennent le même moteur
-    if (!avecGlaces && S === session) peindreEmbarquee(S, P, sortie);
     if (S.eclair > 0) S.eclair = Math.max(0, S.eclair - dtImage * 3.2);
     S.camera = cam; S.vue = vue; S.suivie = suivie.id;
     const affichage = (S.multi || S.type === 'duo') ? HUD_DOMS[Math.min(3, indexVue(S))] : $('hud');
@@ -5185,22 +5059,6 @@
   }
   HUD1.lignes = lignesClassement(H.classement); HUD2.lignes = lignesClassement(H2.classement);
   HUD3.lignes = lignesClassement(H3.classement); HUD4.lignes = lignesClassement(H4.classement);
-  // Ligne de l'image embarquée d'un rival (TV2b), sous la tour de l'affichage du joueur 1 : créée par preparerEmbarquee,
-  // avec le moteur des glaces. Toile de ce moteur (peindreEmbarquee), qui prend sa taille avec sa présentation, et
-  // légende façon tour. L'image n'est peinte que vue entière : faute de place, la tour la range dans une colonne
-  // masquée (src/style.css) ; l'observateur le dit sans lire la mise en page.
-  function ligneEmbarquee(liste) {
-    const li = document.createElement('li'), toile = document.createElement('canvas'), legende = document.createElement('div');
-    li.className = 'embarquee'; li.hidden = true; toile.className = 'embarquee-image'; legende.className = 'embarquee-legende';
-    for (const c of ['p', 'c', 'n', 'm']) { const s = document.createElement('span'); s.className = c; legende.appendChild(s); li['_' + c] = s; }
-    li._m.textContent = 'Embarquée';
-    li.appendChild(toile); li.appendChild(legende); li._toile = toile;
-    liste.appendChild(li);
-    if (typeof IntersectionObserver === 'function') new IntersectionObserver(entrees => {
-      for (const e of entrees) EMBARQUEE.visible = e.isIntersecting && e.intersectionRatio > .98;
-    }, { root: liste, threshold: [0, .99, 1] }).observe(li);
-    return li;
-  }
   // couleur CSS d'une voiture (pastilles du plan et du classement) : calculée une fois par voiture, plus à chaque image
   const couleursCss = new WeakMap();
   function couleurCss(v) {
@@ -5263,36 +5121,6 @@
       classe(li, 'monte', fleche > 0); classe(li, 'descend', fleche < 0);
       if (li.hidden) li.hidden = false;
     }
-    if (lignes.embarquee) majEmbarquee(lignes.embarquee, S, co, j, lance);
-  }
-  // Rival de l'image embarquée : en piste (ni arrivé, ni abandon, ni au stand) et pas la voiture de l'affichage.
-  const rouleEmbarquee = (v, j) => !!v && v !== j && !v.fini && !v.abandon && !v.etat.stands;
-  function choisirEmbarquee(co, j) {
-    const E = EMBARQUEE, cl = co.classement, r = j.position - 1;
-    if (E.k >= 0 && rouleEmbarquee(co.voitures[E.k], j) && co.horloge - E.depuis < EMB_TENUE) return E.k;
-    let v = r > 0 ? co.voitures[cl[r - 1]] : null;
-    if (!rouleEmbarquee(v, j)) v = co.voitures[cl[r + 1]];
-    if (!rouleEmbarquee(v, j)) v = co.voitures[cl[0]];
-    const k = rouleEmbarquee(v, j) ? v.id : -1;
-    if (k !== E.k) { E.k = k; E.depuis = co.horloge; }
-    return k;
-  }
-  // Ligne de l'image embarquée, avec la tour : montrée quand le moteur des glaces est prêt et libre (pas de glaces vives
-  // dans cette vue), en course sur circuit lancée ; rang, couleur et nom du rival.
-  function majEmbarquee(li, S, co, j, lance) {
-    const E = EMBARQUEE;
-    if (E.seance !== S) { E.seance = S; E.k = -1; E.depuis = -Infinity; E.derniere = -Infinity; E.roues.fill(-1); }
-    const voir = lance && co.mode === 'course' && !co.c.ouvert && !co.sansFin && co.voitures.length > 1
-      && !!retro.presEmbarquee && glacesPretes(retro.j1) && embarqueePossible(S, profilDe(S)) && !glacesVives(S, S.vue)
-      && choisirEmbarquee(co, j) >= 0;
-    if (!voir) E.k = -1;
-    else {
-      const v = co.voitures[E.k];
-      texte(li._p, String(v.position)); classe(li._p, 'tete', v.position === 1);
-      if (li._v !== v) { li._v = v; li._c.style.background = couleurCss(v); }
-      texte(li._n, nomCourt(v));
-    }
-    if (li.hidden === voir) li.hidden = !voir;
   }
 
   // Cartouche chrono façon télé, pour la voiture de cet affichage : rang, couleur, nom et pneus en tête ; trois barres
@@ -7315,9 +7143,8 @@
       if (S.type !== 'vitrine') {
         glacesDe('j1'); if (duo) glacesDe('j2');
         if (glacesPossibles(S) && !glacesPretes(duo ? retro.j2 : retro.j1)) {
-          attentes.push(preparerGlaces(duo).then(ok => { if (ok && !duo) preparerEmbarquee(); return ok; })
-            .catch(e => console.warn('BITUME : préparation des rétroviseurs', e)));
-        } else if (!duo && glacesPretes(retro.j1)) preparerEmbarquee();
+          attentes.push(preparerGlaces(duo).catch(e => console.warn('BITUME : préparation des rétroviseurs', e)));
+        }
         if (glacesPossibles(S) && !S.geometrieGlaces) {
           S.geometrieGlaces = { pieces: [], traces: B.traces.creerReflet(),
             flammes: { pilote: -1, debut: 0, fin: 0, debutPilote: 0, finPilote: 0 },
@@ -7768,7 +7595,6 @@
       if (glaces) {
         const pretes = await preparerGlaces(typeCode === 'duo', controler);
         if (!pretes) { controler(); throw Error('Rétroviseurs WebGPU indisponibles'); }
-        if (typeCode !== 'duo') preparerEmbarquee();
       }
       // 4. axe du tunnel et registre de chauffe de la scène
       await etape('circuit', false);

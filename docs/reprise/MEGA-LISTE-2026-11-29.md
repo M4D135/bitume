@@ -8,7 +8,9 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026 — reprise C1
 
-- **C1, 0.2.371 en production.** Le filtre de FERRO 0.3.41 corrige le bord en marches sous la rivale de l’Ovale. Les témoins du ciel et les deux scènes filmées sont reçus sur le M5. Le p95 dépasse le seuil de 16,7 ms sur les neuf circuits. [Réception de la candidate](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md).
+- **0.2.372.** Après la mesure sur M5, David demande de retirer la vignette du rival sous le classement (« vire le c inutile ») et autorise sa mise en ligne. La vue poursuite rend seulement la scène principale. Les rétroviseurs du cockpit fonctionnent. [Mesures sur l’Ovale](rapports/retrait-vignette-0.2.372/CONTROLES.json).
+
+- **C1, correctif publié en 0.2.371.** Le filtre de FERRO 0.3.41 corrige le bord en marches sous la rivale de l’Ovale. Les témoins du ciel et les deux scènes filmées sont reçus sur le M5. Le p95 dépasse le seuil de 16,7 ms sur les neuf circuits. [Réception de la candidate](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md).
 - Réception antérieure de la **0.2.370 (C1)** poussée sur `candidat-c1-0.2.370` : code, HTML, outils et preuves.
   **36 nouvelles paires strictes reçues** : profils complets égaux, 72 pages lues, 18 soleils et 18 lunes
   entiers après dans les deux vues des neuf circuits. Nouveau témoin Cimes dégagé à 2 930 m.
@@ -39,13 +41,13 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | # | Lot | Contenu | État |
 |---|---|---|---|
 | 1 | B1 | Santé juste quand la voiture brûle | Fait 0.2.362 |
-| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; voitures au stand marquées | Fait 0.2.365 (0.2.363 pour le reste) |
+| 2 | TV2 | Habillage télé, suite : carte revue d'après la vidéo ; image embarquée d'un rival dans la tour ; cartouches côte à côte ; temps cible du secteur et son détenteur ; vitesse avec le nom ; voitures au stand marquées | Habillage en 0.2.363. Vignette ajoutée en 0.2.365, retirée en 0.2.372 à la demande de David. |
 | 3 | X1 | Gros chocs : explosion, incendie, débris | Fait 0.2.364 |
 | 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | Fait 0.2.366 |
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
-| 8 | C1 | Soleil, lune et nuages visibles | En production en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
+| 8 | C1 | Soleil, lune et nuages visibles | Publié en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
@@ -60,7 +62,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 
 | Demande de David | État | Lot |
 |---|---|---|
-| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | Fait : 0.2.363 pour les cartouches des voisins, la référence et son détenteur, le nom sur la vitesse, le badge « Stand » (« P » désigne déjà les pneus pluie) ; 0.2.365 pour l'image embarquée du rival sous la tour | — |
+| Deux photos d'une séance qualificative télévisée, sans texte : tour de classement avec l'image embarquée d'un rival (« RUSSELL »), trois cartouches côte à côte, temps cible du secteur (« 30.599 VERSTAPPEN »), vitesse avec le nom du pilote, « P » des voitures aux stands | Fait : 0.2.363 pour les cartouches des voisins, la référence et son détenteur, le nom sur la vitesse, le badge « Stand » (« P » désigne déjà les pneus pluie) ; vignette du rival ajoutée en 0.2.365, retirée en 0.2.372 | — |
 | « surtout pour la carte du circuit », avec la vidéo de la carte télé (`20261128_181022.mov`) | Fait 0.2.359, revue contre la vidéo le 29/11 : tube blanc, pastilles ; les codes des voisins sur la carte restent écartés (« pas les noms ») | — |
 | « lors de gros crash aussi ça doit péter bruler etc » | Fait 0.2.364 : toute casse franche (30 m/s) met le feu, de toute voiture et dans tous les modes ; à 36 m/s la voiture saute (boule de feu, débris, bruit). Le feu d'un choc coûte de la puissance et baisse seul en 30 s au plus ; au stand, les extincteurs l'éteignent | X1 |
 | « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | Fait 0.2.366 : une voiture qui arrive en feu au box peut enflammer un ou deux mécaniciens (pompier le plus exposé) ; fuite en panique au fond du garage, chute, corps qui ne bouge plus, combinaison noircie, fumée ; le pompier libre accourt et l'arrose une fois à terre. Pompiers à tous les box | X2 |
@@ -133,7 +135,7 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Le feu (moteur ou choc) n'est pas transmis en ligne : les autres machines ne voient pas une voiture distante brûler | `src/reseau.js`, paquets d'état | Avec le réseau |
 | Entre IA, les gros chocs restent rares, même en course musclée (D1 : quelques contacts de 5 à 15 m/s, presque jamais au-delà) : explosions et feux de choc viennent surtout du joueur | `src/course.js` (IA) | Attend David : veut-il voir les rivaux se crasher plus souvent ? |
 | L'onde de choc des explosions FERRO dessine un anneau net autour de la boule de feu (vu sur le retour de flamme du pilote, X3) : même reproche possible que les « ronds de fumées » | `src/ferro/effects.js` (FERRO, verrouillé par `FERRO.lock.json`) | Avec F1, côté FERRO |
-| Les vues embarquées « arceau », « nez » et « aileron-avant » du 205 reprennent les supports de la monoplace : la caméra « arceau » est à 1,18 m, sous le pavillon du 205 | `src/jeu.js` (`ANCRAGES_CAMERAS`, `cameraEmbarquee`) | Petit lot : supports propres au 205, comme `ANCRAGES_EMBARQUEE` |
+| Les vues embarquées « arceau », « nez » et « aileron-avant » du 205 reprennent les supports de la monoplace : la caméra « arceau » est à 1,18 m, sous le pavillon du 205 | `src/jeu.js` (`ANCRAGES_CAMERAS`, `cameraEmbarquee`) | Petit lot : supports adaptés au capot et au pavillon de la 205 |
 
 ## 5. Règles pour ces lots
 

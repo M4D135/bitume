@@ -6,6 +6,10 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre — Bitume 0.2.372, retrait de la vignette du rival.**
+
+Le classement solo en poursuite affiche les douze pilotes. Sur l’Ovale, Chrome WebGPU compte zéro rendu secondaire sur 152 images principales. En cockpit, les deux rétroviseurs ont produit 304 images. [Comparaison avec la 0.2.371](docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json)
+
 **29 novembre — Bitume 0.2.371 et FERRO 0.3.41 en production.**
 
 Sur le GO de David, le commit `85c8221` de `main` a remplacé la 0.2.353. La page publique présente l’écran titre en WebGPU et le salon répond. La qualification de cadence de C1 reste ouverte. [Reçu de production](docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/PRODUCTION.json)

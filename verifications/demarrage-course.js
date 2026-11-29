@@ -23,6 +23,9 @@
   if (course.voitures.length !== 12) throw new Error('Grille de départ incomplète');
   const debut = course.horloge;
   await attendre(() => course.horloge > debut + 0.1, 'Simulation immobile après le départ');
+  const classement = document.getElementById('classement');
+  if (!classement.querySelector('.tour-entete')) throw new Error('Classement absent au départ');
+  if (classement.querySelector('canvas')) throw new Error('Caméra secondaire dans le classement');
   await moteur.gpu.device.queue.onSubmittedWorkDone();
   if (moteur.stats.errorEvents.length) throw new Error(moteur.stats.errorEvents.join(' / '));
   if (window.contextesWebGLDemandes?.length) throw new Error('Le jeu a demandé un contexte WebGL');
