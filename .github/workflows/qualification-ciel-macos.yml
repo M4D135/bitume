@@ -63,7 +63,7 @@ jobs:
             --avant "$RUNNER_TEMP/bitume-avant.html" \
             --avant-commit d45f7e3782911bcfcfeaedcecdc9de305f842b03 \
             --apres dist/bitume.html --sortie qualification-ciel-macos/paire-native \
-            --circuit 2 --campagne pilote --configuration native --pilote native \
+            --circuit 2 --campagne pilote --configuration native \
             --taille 960,540 --attendre 180000
       - name: Conserver les diagnostics sans annoncer de cadence matérielle
         if: always()
