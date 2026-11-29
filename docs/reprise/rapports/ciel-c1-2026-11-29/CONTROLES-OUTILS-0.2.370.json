@@ -1,6 +1,6 @@
 {
   "format": "bitume-c1-controles-outils-v1",
-  "dateUTC": "2026-11-29T11:49:14.668522+00:00",
+  "dateUTC": "2026-11-29T12:06:40.004870+00:00",
   "runtime": {
     "version": "0.2.370",
     "commit": "d23c19847e67f13996d04670bd9d74bae618aed0",
@@ -10,17 +10,24 @@
   "limite": "Ces contrôles exercent les outils de qualification et des données synthétiques ; ils ne prouvent ni pixels du jeu ni cadence GPU.",
   "captures": {
     "commande": "node --test tools/qualification/ciel-captures.test.mjs",
-    "tests": 9,
-    "reussis": 9,
+    "tests": 12,
+    "reussis": 12,
     "echecs": 0,
-    "logSha256": "dc6b2491276b9e7567a531b7f0d9306951ff058c2a49e5aff9f89250e4a4b972",
     "couvre": [
       "inventaire exact et unique des images/paires",
       "valeurs finies, dimensions et poses réelles",
       "scénarios réellement demandés : circuit, vue, qualité, heure",
       "J2 observé, ou limite historique explicite",
-      "attente Chrome bornée"
-    ]
+      "attente Chrome bornée",
+      "profil résolu complet et gpuModeste exigés en strict, réserves historiques sans égalité inventée"
+    ],
+    "log9TestsInitialSha256": "dc6b2491276b9e7567a531b7f0d9306951ff058c2a49e5aff9f89250e4a4b972",
+    "reverifieAvecObservateur": {
+      "commande": "node --test tools/qualification/ciel-captures.test.mjs tools/qualification/banc-detection.test.mjs",
+      "tests": 19,
+      "reussis": 19,
+      "echecs": 0
+    }
   },
   "analyseurBanc": {
     "controles": 9,
@@ -65,8 +72,8 @@
   "sourcesSha256": {
     "tools/banc-navigateur.mjs": "da0fbbd1cfc6ec68c1efc827255f87c2e15577433428c0ef296ba13caf00c291",
     "tools/qualification/analyser-banc-macos.py": "c1b4ca97ef2df1056e24c98eed55e72f7f1ee1c5344e2d125a620dc001bc9c85",
-    "tools/qualification/ciel-captures.mjs": "55a3e01e6f6b712ea5a5d8f0737eff9d0fdf9417fdd18c2c424da2249f891262",
-    "tools/qualification/ciel-captures.test.mjs": "5fad5e073b09e2fe121e5a2900adb3319aa0adc44948b1bb67c47bc44d13771c",
+    "tools/qualification/ciel-captures.mjs": "c4d40abc5abf2d0e6627501f9c4d27bd2531561b3f39ec4cc99f5abd12737624",
+    "tools/qualification/ciel-captures.test.mjs": "4114ad1a115796d0563166106d0d944ce94ce9b7ac7542e356894dc5c14a5f78",
     ".github/workflows/qualification-banc-ciel-macos.yml": "12525011a7f922d2d9d95c6a0d80ba8acff0e2631b7860befe73a13eab68ad84",
     ".github/workflows/qualification-ciel-macos.yml": "f98b7a2b3e13dad43ccb4d7023b6f702364c7b271d420fc10c523d8aed89d492",
     "tools/qualification/banc-detection.mjs": "8d73d880045eb50c52d9121464eec2249fd454db5df63fcff9de471c6f9a258b",
@@ -109,6 +116,7 @@
     "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
     "run": 46258815796,
     "branche": "qualification-c1-banc-demarrage-20261129",
-    "runtimeModifie": false
+    "runtimeModifie": false,
+    "resultat": "18 mesures valides, neuf paires comparables, aucun circuit aux seuils de cadence avant comme après."
   }
 }

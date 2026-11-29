@@ -2,15 +2,27 @@
 // Fixtures synthétiques d'états : aucune preuve graphique n'est fabriquée par ces tests.
 // Exécuter : node --test tools/qualification/ciel-captures.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 import { attendrePageChrome, verifierRapportCiel } from './ciel-captures.mjs';
+
+const contexteGraphismes = {};
+vm.runInNewContext(readFileSync(new URL('../../src/graphismes.js', import.meta.url), 'utf8'), contexteGraphismes);
+const graphismes = contexteGraphismes.BITUME.graphismes;
+function profilResolu(palier, qualite = palier, gpuModeste = false) {
+  const niveau = qualite === 'auto' ? graphismes.TABLE_GOUVERNEUR.findIndex(p => p.palier === palier) : 0;
+  return JSON.parse(JSON.stringify(graphismes.melange(qualite, niveau, { decor: palier,
+    capacites: graphismes.capacites({ msaa: 4, shadowMapScale: 2 }, gpuModeste, 1) })));
+}
 
 const optionsPilote = { campagne: 'pilote', circuit: 2, depart: null };
 const optionsComplement = { campagne: 'complementaire', circuit: 2, depart: null };
-function observation(vue = 'poursuite', profil = 'high', horloge = 6, j2 = false) {
+function observation(vue = 'poursuite', profil = 'high', horloge = 6, j2 = false, qualite = profil) {
   const camera = { pos: [1, 2, 3], yaw: .5, pitch: -.1, roll: 0, fov: 60 };
   const joueur = { s: 5429, d: 0, v: 30 };
   return { circuit: 'karst-et-lagon', vue, profil, vehicule: 'monoplace', champDemande: 60,
+    profilComplet: profilResolu(profil, qualite), gpuModeste: false,
     horloge, tempsRendu: horloge - 1 / 120, camera, joueur,
     tailleToile: [1280, j2 ? 360 : 720], rectangleToile: [0, 0, 1280, j2 ? 360 : 720],
     secondaires: j2 ? [{ numero: 2, vue: 'cockpit', camera: structuredClone(camera), joueur: { ...joueur, s: 5415 },
@@ -19,7 +31,7 @@ function observation(vue = 'poursuite', profil = 'high', horloge = 6, j2 = false
 function rapport(campagne, cas) {
   return { campagne, circuit: 2, erreurs: [],
     images: cas.flatMap(([scenario, vue, profil, horloge, j2]) => ['avant', 'apres'].map(variante => ({
-      scenario, variante, observation: observation(vue, profil, horloge, j2) }))),
+      scenario, variante, observation: observation(vue, profil, horloge, j2, scenario === 'qualite-auto' ? 'auto' : profil) }))),
     comparaison: cas.map(([scenario]) => ({ scenario, comparable: true, ecarts: [] })) };
 }
 const pilote = () => rapport('pilote', [['jour-poursuite-p1', 'poursuite', 'high', 6]]);
@@ -75,13 +87,62 @@ test('deux côtés identiques dans une mauvaise vue, un autre circuit ou palier 
 
 test('Auto accepte chaque palier résolu, les qualités manuelles imposent leur palier', () => {
   for (const profil of ['low', 'medium', 'high']) {
-    const r = complement(); changerDeuxCotes(r, 'qualite-auto', o => { o.profil = profil; });
+    const r = complement(); changerDeuxCotes(r, 'qualite-auto', o => { o.profil = profil; o.profilComplet = profilResolu(profil, 'auto'); });
     assert.equal(verifierRapportCiel(r, optionsComplement).valide, true);
   }
   for (const scenario of ['qualite-low', 'qualite-medium']) {
     const r = complement(); changerDeuxCotes(r, scenario, o => { o.profil = 'high'; });
     assert.equal(verifierRapportCiel(r, optionsComplement).valide, false);
   }
+});
+
+test('un même palier high peut masquer des réglages internes différents selon gpuModeste', () => {
+  const normal = profilResolu('high'), modeste = profilResolu('high', 'high', true);
+  assert.equal(normal.palier, modeste.palier);
+  assert.notEqual(normal.rendu.msaa, modeste.rendu.msaa);
+  assert.notEqual(normal.rendu.shadowMapScale, modeste.rendu.shadowMapScale);
+  assert.notEqual(normal.effets.reflets, modeste.effets.reflets);
+  const r = pilote(), apres = r.images.find(i => i.variante === 'apres').observation;
+  apres.profilComplet = modeste; apres.gpuModeste = true;
+  const verdict = verifierRapportCiel(r, optionsPilote);
+  assert.equal(verdict.valide, false);
+  assert.ok(verdict.erreurs.some(e => e.endsWith(': profilComplet')));
+  assert.ok(verdict.erreurs.some(e => e.endsWith(': gpuModeste')));
+});
+
+test('le profil complet et gpuModeste sont stricts, y compris les champs imbriqués et valeurs identiquement invalides', () => {
+  for (const modifier of [
+    o => { o.profilComplet.rendu.shadowMapScale = 1; },
+    o => { o.profilComplet.secondaires.retroviseurs.hz = 15; },
+    o => { o.profilComplet.groundCover.density[0] += 1; },
+    o => { o.gpuModeste = true; },
+  ]) {
+    const r = pilote(); modifier(r.images[0].observation);
+    assert.equal(verifierRapportCiel(r, optionsPilote).valide, false);
+  }
+  for (const modifier of [
+    o => { delete o.profilComplet; }, o => { delete o.gpuModeste; },
+    o => { o.profilComplet = {}; }, o => { delete o.profilComplet.effets.reflets; },
+    o => { o.profilComplet.rendu.bloomThreshold[0] = NaN; },
+    o => { o.profilComplet.qualite = 'auto'; }, o => { o.gpuModeste = 'false'; },
+  ]) {
+    const r = pilote(); changerDeuxCotes(r, 'jour-poursuite-p1', modifier);
+    assert.equal(verifierRapportCiel(r, optionsPilote).valide, false);
+  }
+});
+
+test('les profils internes historiques absents limitent la portée sans inventer une égalité complète', () => {
+  const r = pilote();
+  for (const im of r.images) { delete im.observation.profilComplet; delete im.observation.gpuModeste; }
+  assert.equal(verifierRapportCiel(r, optionsPilote).valide, false);
+  const historique = verifierRapportCiel(r, optionsPilote, { historique: true });
+  assert.equal(historique.valide, true); assert.equal(historique.observationsCompletes, false);
+  assert.equal(historique.limites.length, 1);
+  assert.match(historique.limites[0], /profil résolu complet, gpuModeste non consignés/);
+  r.images[0].observation.profilComplet = profilResolu('high');
+  assert.equal(verifierRapportCiel(r, optionsPilote, { historique: true }).valide, false);
+  for (const im of r.images) im.observation.profilComplet = {};
+  assert.equal(verifierRapportCiel(r, optionsPilote, { historique: true }).valide, false);
 });
 
 test('deux images au même mauvais instant ne valident pas un point du cycle', () => {

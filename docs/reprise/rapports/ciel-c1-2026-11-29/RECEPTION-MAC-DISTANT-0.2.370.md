@@ -34,8 +34,23 @@ caméra libre ou astre injecté ne remplace le jeu de production.
 Les captures utilisent les caméras normales, la graine **31**, une vitesse de **30 m/s**,
 le champ cockpit demandé de **60°**, les mêmes positions et les mêmes heures.
 Six images commandées stabilisent chaque scène. Les métadonnées comparent la pose,
-la caméra, l'heure, la vue et le profil avant/après ; elles ne prouvent pas à elles seules
+la caméra, l'heure, la vue et le palier de qualité avant/après ; elles ne prouvent pas à elles seules
 que l'astre n'est pas occulté. Les PNG doivent être lus.
+
+### Portée exacte de la comparaison historique
+
+Les archives b19 et les témoins antérieurs du pilote et de la 205 consignent `J.profil.palier`, mais pas `gpuModeste` ni le profil résolu
+complet. La comparaison vérifie donc les **champs enregistrés** — caméra principale,
+pose, heure, dimensions et palier — sans certifier tous les réglages GPU internes.
+La relecture du démarrage montre le même clic tardif sur « Passer » que dans l’ancien banc :
+l’API du jeu apparaît après sa détection graphique initiale. Deux valeurs `high` ne suffisent
+pas à établir que MSAA, résolution de carte d’ombre et reflets étaient identiques.
+
+Cette limite reste attachée aux anciennes images. Elles documentent les astres, nuages,
+ombres et occultations observés ; elles n’établissent pas à elles seules une comparaison
+visuelle dont tous les paramètres GPU seraient prouvés identiques. Les prochaines captures
+relèvent le profil complet et passent la détection dès l’ouverture de son vrai panneau ;
+le validateur exige ces informations, avec une réserve explicite pour les archives historiques.
 
 ## Campagne complète
 
@@ -60,7 +75,7 @@ La Route sans fin emploie son vrai préparateur, sa physique et son ouvrier de d
 La cuisson est attendue à pose arrêtée pour comparer les mêmes changements de fenêtre ;
 cette méthode ne mesure pas la fluidité du chargement pendant la conduite.
 
-**Route sans fin reçue : 12 paires exactes et 24 PNG de page contrôlés.** L’artefact
+**Route sans fin reçue : 12 paires aux champs consignés concordants et 24 PNG de page contrôlés.** L’artefact
 `15308436944` porte bien l’empreinte GitHub
 `c62aae4b0fd9a4f7c128bacabad00bf93a12ba1689c70e6edce48032744ba80b`.
 Soleil et lune sont visibles de jour/nuit en poursuite et cockpit monoplace, nuages préservés.
@@ -170,7 +185,7 @@ commit `e726bd6f`, complète la campagne par quatre paires : Karst et lagon au m
 portion du ciel que la seule projection géométrique place dans le cadre. Cette vérification
 conserve les ancrages du jeu et le modèle de David en lecture seule.
 
-**Résultats 205 reçus : quatre paires exactes, huit images de page lues.** La mire est correcte,
+**Résultats 205 reçus : quatre paires aux champs consignés concordants, huit images de page lues.** La mire est correcte,
 les deux HTML ont les empreintes attendues, l'adaptateur est Apple, la page est visible et aucune
 erreur GPU ni perte de périphérique n'est rapportée. L'artefact est `15307379083`.
 La [lecture structurée des huit PNG](RECEPTION-205-MAC-0.2.370.json) contient leurs empreintes.
@@ -255,12 +270,60 @@ La correction de l’outil observe le panneau avant navigation et utilise son v�
 Passer dès son ouverture, en conservant le contrôle de repli et les réglages réels du jeu.
 Elle ne force pas `gpuModeste`, ne modifie aucune horloge et conserve les seuils.
 
-Le correctif de passage précoce est poussé dans `a4e8c2eb4b2205490a9d9765c339a2e499d67720`.
-Le [run 46258815796](https://github.com/M4D135/bitume/actions/runs/46258815796), indépendant des
-captures, doit recevoir le pilote puis les neuf circuits. Il exige aussi l’égalité complète
-du profil réellement mesuré, avant restauration des réglages du menu.
+### Banc comparable reçu sur les neuf circuits
 
-**La cadence comparée reste à recevoir ; aucune des deux mesures isolées du premier pilote ne tient les critères de 60 images/s.**
+Le correctif `a4e8c2eb4b2205490a9d9765c339a2e499d67720` a produit le
+[run 46258815796](https://github.com/M4D135/bitume/actions/runs/46258815796), terminé avec succès.
+L’artefact final `15310240048` conserve **18 mesures valides et neuf paires comparables**.
+Le garde a été réexécuté sur l’archive reçue ; les dix-huit rapports ont aussi été relus
+indépendamment. Les deux rapports du pilote sont conservés octet pour octet dans la campagne.
+
+Chaque mesure passe la détection par un clic réel, puis arrête l’observateur au titre.
+Les dix-huit caches indiquent `interrompu / annule`. Le profil complet est identique sur
+les dix-huit mesures : Fine demandée, `gpuModeste=true`, MSAA 0, carte d’ombres échelle 1,
+ombres actives sans PCSS, reflets désactivés, deux glaces à 30 Hz. Le rendu est Apple/WebGPU
+non logiciel, en fenêtre restée visible, sans erreur ni course interrompue.
+
+Conditions : **1280 × 720, poursuite, jour, été, graine 31 ; 20 secondes réelles après une
+seconde de chauffe**. L’ordre est avant puis après sur la même VM, une seule passe par circuit.
+Ces paramètres sont distincts du Mac de David et de sa définition de référence 1390 × 1295.
+
+| Parcours | Dessins/s avant .369 | Dessins/s après .370 | p95 dessins avant | p95 dessins après |
+|---|---:|---:|---:|---:|
+| Forêts du Pacifique | 44,56 | 35,47 | 35,0 ms | 83,0 ms |
+| Marseille | 59,30 | 54,80 | 18,8 ms | 28,8 ms |
+| Karst et lagon | 50,30 | 50,75 | 31,7 ms | 33,2 ms |
+| Sierra | 50,25 | 47,26 | 32,5 ms | 37,9 ms |
+| Nord Atlantique | 47,75 | 53,11 | 34,3 ms | 19,2 ms |
+| Route des Cimes | 51,15 | 54,12 | 33,3 ms | 19,7 ms |
+| Larche | 57,40 | 57,15 | 19,0 ms | 19,0 ms |
+| Baïkal | 46,41 | 54,25 | 35,3 ms | 19,2 ms |
+| Ovale des Forges | 49,05 | 51,36 | 32,8 ms | 19,5 ms |
+
+**Aucun des neuf circuits n’atteint les critères p95 ≤ 16,7 ms et pire intervalle ≤ 29 ms,
+avant comme après.** Tous les p95 et tous les pires intervalles dépassent leurs seuils.
+Les pires intervalles après vont de 233,0 à 1 420,8 ms. La recevabilité du banc établit
+l’existence et la comparabilité des mesures ; elle ne vaut pas réussite des critères de cadence.
+
+Cinq circuits ont davantage de dessins/s après et quatre en ont moins (0, 1, 3, 6).
+Le p95 baisse sur quatre, augmente sur quatre et reste égal sur un. Ces écarts décrivent
+cette passe ; la charge de la VM, les caches et le plafonnement des longs intervalles de
+simulation ne sont pas isolés. Les positions finales diffèrent jusqu’à 21,43 m et 0,608 s
+de simulation sur l’Ovale. Ces mesures ne suffisent pas à attribuer un gain ou une régression
+au seul C1. Le cas Forêts est néanmoins conservé tel quel : 44,56 → 35,47 dessins/s,
+p95 35 → 83 ms, sans le retirer du bilan.
+
+Les deux séries restent séparées : [callbacks rAF](TABLEAU-RAF-MACOS.md) et
+[dessins effectifs](TABLEAU-DESSINS-MACOS.md). Aux Cimes avant, il y a **1 024 callbacks
+mais 1 023 dessins** ; les dix-sept autres mesures ont des comptes égaux. Les p95 et pires
+intervalles coïncident numériquement ici, sans rendre leurs définitions interchangeables.
+
+Preuves durables : [réception du banc](RECEPTION-BANC-MAC-0.2.370.json),
+[analyse détaillée](BANC-MACOS-0.2.369-0.2.370.json), [journal CI](JOURNAL-BANC-MAC-0.2.370.log)
+et [ZIP GitHub original](BANC-MACOS-0.2.369-0.2.370.zip), **149 900 octets**, SHA-256
+`c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e`.
+Le ZIP a été copié sans modification ni recompression ; il contient les dix-huit rapports,
+leurs sorties, le contexte, la mire et les contrôles du workflow.
 
 ## État du lot
 
@@ -269,6 +332,15 @@ avec les réserves détaillées ci-dessus. Le pilote initial porte le total visu
 qualification à **242 paires et 484 images de page** ; les différentes campagnes ne sont
 pas confondues avec une mesure de fluidité.
 
-**C1 reste ouvert** : cadence de référence non reçue, stabilité temporelle des ombres non
-qualifiée et limites visuelles conservées. `main` reste en 0.2.369 ; le runtime candidat
+**C1 reste ouvert** : critères de cadence non tenus sur ce Mac distant, réception du Mac
+de référence encore requise, stabilité temporelle des ombres non qualifiée et limites
+visuelles conservées. L’égalité des profils internes des anciennes captures n’est pas certifiée. `main` reste en 0.2.369 ; le runtime candidat
 0.2.370 est sur branche. Aucun déploiement n’a été effectué et N1 n’a pas commencé.
+
+### Synchronisation de la passation 205
+
+Pendant la publication de C1, `main` a intégré la PR #59 dans `2f40e01` : huit fichiers
+de suivi et de preuves de la 205 GTI r6, sans changement du jeu. Ses cinq documents propres
+sont repris à l’identique dans la candidate ; ses ajouts aux trois suivis communs
+(`REPRISE.md`, `ETAT.json`, grande liste) sont fusionnés avec le bilan C1. Aucun asset,
+modèle, rendu ni source de la 205 n’est régénéré.

@@ -57,7 +57,8 @@
     "Instantanés avant, au début et six secondes après le relais, sans séquence vidéo ; ils ne prouvent pas l’absence de scintillement entre les instants.",
     "Cuisson réelle attendue à pose arrêtée ; ne mesure pas la fluidité de streaming pendant la conduite.",
     "Mac distant GitHub Actions, différent du Mac de David.",
-    "La lune peut être occultée naturellement par les nuages dans d’autres poses/heures ; aucun astre n’a été rendu artificiellement transparent ou déplacé."
+    "La lune peut être occultée naturellement par les nuages dans d’autres poses/heures ; aucun astre n’a été rendu artificiellement transparent ou déplacé.",
+    "Les captures historiques enregistrent le palier public mais pas gpuModeste ni le profil graphique résolu complet. La comparaison porte sur les champs consignés ; égalité de tous les réglages GPU internes non certifiable."
   ],
   "continuitePixels": [
     {
@@ -676,5 +677,6 @@
         }
       }
     }
-  ]
+  ],
+  "comparabiliteProfilInterneHistorique": false
 }

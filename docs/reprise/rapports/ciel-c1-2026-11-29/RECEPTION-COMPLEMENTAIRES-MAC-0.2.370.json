@@ -42,7 +42,8 @@
     "Route des Cimes : vues arceau, nez et aileron avant montrent un soleil partiellement occulté par la crête ; les ombres du relief couvrent une part plus importante de la piste.",
     "En partage, les exports de toile couvrent J1 (1280×360 ou 640×720) ; J2 est reçu visuellement dans les pages complètes. Les anciens JSON ne consignent pas la caméra, la pose complète et le viewport de J2 : les PNG de J2 sont lisibles, mais leur appariement numérique exact avant/après ne peut pas être certifié. Cette limite métrologique est distincte du soleil hors champ de J1.",
     "Ovale des Forges : crénelage très visible des ombres étirées dans les vues arceau, nez et aileron avant. Une dentelure existe avant ; pas de rupture nouvelle établie par cette revue fixe.",
-    "Mac distant Apple WebGPU ; le Mac de David reste distinct."
+    "Mac distant Apple WebGPU ; le Mac de David reste distinct.",
+    "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori."
   ],
   "circuits": [
     {
@@ -1188,7 +1189,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 1,
@@ -2333,7 +2336,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 2,
@@ -3478,7 +3483,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 3,
@@ -4623,7 +4630,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 4,
@@ -5768,7 +5777,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 5,
@@ -6913,7 +6924,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 6,
@@ -8058,7 +8071,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 7,
@@ -9203,7 +9218,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     },
     {
       "circuit": 8,
@@ -10348,7 +10365,9 @@
             }
           }
         }
-      ]
+      ],
+      "profilInterneIdentiqueCertifie": false,
+      "porteeComparabilitePrincipale": "Caméra principale, pose, heure, dimensions et palier enregistrés ; profil résolu complet absent."
     }
   ],
   "semantiqueQualificationMaterielleDeclaree": {
@@ -10363,5 +10382,7 @@
   },
   "miresDistinctes": 1,
   "limiteCopiesMire": "Une même mire peut être recopiée dans plusieurs archives ; ces copies ne sont pas comptées comme autant de mesures matérielles indépendantes.",
-  "sourceReceptionSHA256": "683f62a1d1c8f238cd1dff5ff5ee292ee5d91cc9dab70026613fe07bbaa51a41"
+  "sourceReceptionSHA256": "683f62a1d1c8f238cd1dff5ff5ee292ee5d91cc9dab70026613fe07bbaa51a41",
+  "comparabiliteProfilInterneHistorique": false,
+  "precisionReception": "La réserve sur le profil interne a été ajoutée après comparaison avec le diagnostic du banc natif ; elle ne retire pas la lecture des PNG ni les contrôles des champs effectivement consignés."
 }

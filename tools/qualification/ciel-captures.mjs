@@ -8,10 +8,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { horlogeCapture, attendreDemarrage } from '../controle-visuel.mjs';
 import { argumentsWebGPU, environnementWebGPU } from '../diagnostic-webgpu.mjs';
 import { decoderPng, mesurerImage } from '../visuel-images.mjs';
 import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
+import { installerPassageDetectionBanc, releverDetectionBanc } from './banc-detection.mjs';
 
 // Choisis sur les vrais tracés et les vraies caméras (champ cockpit réglé à 60°, vitesse 30 m/s).
 // Ce choix géométrique ne prétend pas que le relief ou les arbres laissent l'astre dégagé : lire les PNG.
@@ -87,7 +89,26 @@ export function scenariosCiel(o) {
   return o.campagne === 'pilote' ? scenarios.filter(s => s.nom === 'jour-poursuite-p1') : scenarios;
 }
 
-// Comparer les états réellement rendus, y compris la définition et J2. Une valeur
+// Contrat de J.profil (graphismes.melange) : deux objets vides ou amputés ne
+// prouvent pas l'égalité du profil résolu, même si leur palier public est identique.
+function profilCompletValide(p, palier) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) || p.palier !== palier ||
+      !['low', 'medium', 'high'].includes(p.palier) || !['low', 'medium', 'high', 'auto'].includes(p.qualite)) return false;
+  const lire = chemin => chemin.split('.').reduce((v, cle) => v?.[cle], p);
+  const chaines = ['libelle', 'faune', 'decor.vegetationQualite', 'decor.horizon'];
+  const booleens = ['effets.ombres', 'effets.pcss', 'effets.halo', 'effets.reflets', 'effets.retroImages',
+    'optimisations.foveal', 'optimisations.raycast', 'decor.matieres', 'decor.vegetation', 'decor.decorCinema', 'decor.foule'];
+  const nombres = ['rendu.msaa', 'rendu.shadowMapScale', 'rendu.vignette', 'windStrength', 'lod.bascule',
+    'secondaires.retroviseurs.glaces', 'secondaires.retroviseurs.hz', 'secondaires.partage.hz'];
+  return chaines.every(c => typeof lire(c) === 'string' && lire(c).length > 0) &&
+    booleens.every(c => typeof lire(c) === 'boolean') && nombres.every(c => Number.isFinite(lire(c))) &&
+    [['rendu.bloomThreshold', 2], ['groundCover.density', 3], ['groundCover.distance', 2]].every(([c, n]) =>
+      Array.isArray(lire(c)) && lire(c).length === n && lire(c).every(Number.isFinite)) &&
+    (p.rendu.resolution === 'auto' || (Number.isFinite(p.rendu.resolution) && p.rendu.resolution > 0)) &&
+    (p.rendu.plafondPixels === null || (Number.isFinite(p.rendu.plafondPixels) && p.rendu.plafondPixels >= 0));
+}
+
+// Comparer les états réellement rendus, y compris le profil résolu, la définition et J2. Une valeur
 // absente/non finie n'est jamais une égalité (Math.abs(NaN) > seuil serait faux).
 // Les anciens rapports peuvent être relus sans inventer les observations qui leur manquent.
 export function comparerObservationsCiel(a, b, { historique = false, j2 = false } = {}) {
@@ -113,6 +134,14 @@ export function comparerObservationsCiel(a, b, { historique = false, j2 = false 
   };
   vue(a, b, 'J1');
   for (const cle of ['circuit', 'profil']) if (typeof a[cle] !== 'string' || a[cle] !== b[cle]) ecarts.push(cle);
+  const graphiquesAbsents = [];
+  if (historique && a.profilComplet === undefined && b.profilComplet === undefined) graphiquesAbsents.push('profil résolu complet');
+  else if (!profilCompletValide(a.profilComplet, a.profil) || !profilCompletValide(b.profilComplet, b.profil)) ecarts.push('profilComplet absent ou incomplet');
+  else if (!isDeepStrictEqual(a.profilComplet, b.profilComplet)) ecarts.push('profilComplet');
+  if (historique && a.gpuModeste === undefined && b.gpuModeste === undefined) graphiquesAbsents.push('gpuModeste');
+  else if (typeof a.gpuModeste !== 'boolean' || typeof b.gpuModeste !== 'boolean' || a.gpuModeste !== b.gpuModeste) ecarts.push('gpuModeste');
+  if (graphiquesAbsents.length) limites.push('Réglages graphiques internes historiques incomplets (' + graphiquesAbsents.join(', ') +
+    ' non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.');
   for (const cle of ['champDemande', 'horloge', 'tempsRendu']) nombre(a[cle], b[cle], cle);
   if (historique && a.vehicule === undefined && b.vehicule === undefined) limites.push('Véhicule non consigné dans cet ancien rapport.');
   else if (typeof a.vehicule !== 'string' || a.vehicule !== b.vehicule) ecarts.push('vehicule');
@@ -163,6 +192,7 @@ export function verifierRapportCiel(rapport, options, { historique = false } = {
       if (o.circuit !== circuitAttendu) erreurs.push(cle + ' : mauvais circuit réel');
       if (o.vue !== vueAttendue) erreurs.push(cle + ' : vue attendue ' + vueAttendue);
       if (!['low', 'medium', 'high'].includes(o.profil) || (qualiteAttendue !== 'auto' && o.profil !== qualiteAttendue)) erreurs.push(cle + ' : palier demandé non rendu');
+      if (o.profilComplet && o.profilComplet.qualite !== qualiteAttendue) erreurs.push(cle + ' : qualité du profil résolu inattendue');
       if (s.temps !== undefined && (!Number.isFinite(o.horloge) || Math.abs(o.horloge - s.temps) > 1e-9)) erreurs.push(cle + ' : mauvaise heure du cycle');
       const secondaire = o.secondaires?.find(v => v.numero === 2);
       if (s.reference?.mode === 'duo' && secondaire && secondaire.vue !== s.reference.vue2) erreurs.push(cle + ' : vue J2 attendue ' + s.reference.vue2);
@@ -194,6 +224,7 @@ export function preuvePixels(buffer, rectangleToile) {
 // Exécutée uniquement par cet outil dans la page du jeu.
 export function observationCiel() {
   const J = BITUME_JEU, S = J.session, camera = S.camera, atmosphere = S.nature.ambiance.atmosphere;
+  const profilComplet = JSON.parse(JSON.stringify(J.profil));
   const toile = document.getElementById('scene'), rect = toile.getBoundingClientRect();
   const direction = atmosphere.sunDirection.slice(), norme = Math.hypot(direction[0], Math.max(.12, direction[1]), direction[2]);
   const d = [direction[0] / norme, Math.max(.12, direction[1]) / norme, direction[2] / norme];
@@ -229,7 +260,8 @@ export function observationCiel() {
       night: atmosphere.night, phase: S.nature.ambiance.phase, skyTop: atmosphere.skyTop.slice(), skyBottom: atmosphere.skyBottom.slice() },
     projectionAstre: { ndc, devant: z > 0, centreDansCadre: z > 0 && Math.abs(ndc[0]) < 1 && Math.abs(ndc[1]) < 1,
       limite: 'Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD.' },
-    profil: J.profil.palier, qualitesPubliques: BITUME.graphismes.QUALITES.slice(), ombres: { ...J.scene.ombre }, glaces,
+    profil: profilComplet.palier, profilComplet, gpuModeste: J.gpuModeste,
+    qualitesPubliques: BITUME.graphismes.QUALITES.slice(), ombres: { ...J.scene.ombre }, glaces,
     route: S.seance ? { type: S.type, graine: S.seance.graine, graineCourse: S.course.graine, dateFixee: Date.now(),
       moment: S.nature.moment, fenetre: { ...S.c.sansFinFenetre }, theme: S.c.theme,
       soleilRoute: S.c.soleil?.slice(), midi: S.nature.ambiance.midi?.slice(),
@@ -395,6 +427,9 @@ export async function capturerCiel(o) {
     await envoyer('Runtime.enable'); await envoyer('Page.enable');
     await envoyer('Emulation.setDeviceMetricsOverride', { width: o.taille[0], height: o.taille[1], deviceScaleFactor: 1, mobile: false });
     await envoyer('Page.addScriptToEvaluateOnNewDocument', { source: horlogeCapture(31) });
+    // La première détection précède BITUME_JEU. Passer par le vrai bouton dès
+    // l'ouverture du panneau, avant navigation, sans changer l'horloge de capture.
+    await envoyer('Page.addScriptToEvaluateOnNewDocument', { source: '(' + installerPassageDetectionBanc.toString() + ')();' });
     const scenarios = scenariosCiel(o);
     const imageCadre = (lireToile = false) => evaluer(`(async () => {
       __BITUME_CAPTURE.avancer(1000 / 60);
@@ -407,7 +442,9 @@ export async function capturerCiel(o) {
       variante = nomVariante;
       await envoyer('Page.navigate', { url: pathToFileURL(o[variante]).href });
       await envoyer('Page.bringToFront');
-      await attendreDemarrage(evaluer, o.attendre);
+      rapport[variante].demarrage = await attendreDemarrage(evaluer, o.attendre);
+      await evaluer("globalThis.__BITUME_BANC_DETECTION__?.arreter('titre'); true");
+      rapport[variante].detection = await evaluer('(' + releverDetectionBanc.toString() + ')()');
       await evaluer('(async () => { await FPhysX.init(); if (!FPhysX.status().ready) throw new Error("PhysX absent"); return true; })()');
       rapport[variante].environnement = await evaluer(`(${environnementWebGPU.toString()})(BITUME_JEU.rendu)`);
       const environnement = rapport[variante].environnement;

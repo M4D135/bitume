@@ -2,9 +2,9 @@
 
 **Révision 6 — 29 novembre 2026.** Reconstitution visuelle procédurale originale d’une **Peugeot 205 GTI 1.9, référence 1989 / phase 1.5, conduite à gauche**, avec habitacle Ramier et six couleurs de carrosserie. La géométrie comprend carrosserie, vitrages, jantes à huit ouvertures, pneus, feux, badges et intérieur complet. Le rouge Vallelunga est la teinte par défaut.
 
-Aucun modèle tiers ni aucune photographie n’est intégré à l’asset. Les exports n’emploient aucune texture image. Le fichier Blender ajoute un grain de surface calculé par ses nœuds de matériaux ; les formats d’échange conservent les matériaux PBR et les recettes de ce grain, dont l’application dans un autre moteur reste à réaliser.
+Aucun modèle tiers ni aucune photographie n’est intégré à l’asset. Les exports n’emploient aucune texture image. Le fichier Blender ajoute un grain de surface calculé par ses nœuds de matériaux ; les formats d’échange conservent les matériaux PBR et les recettes de ce grain, dont l’application dans un autre moteur demande une adaptation de shader.
 
-**Le modèle est livré séparément du jeu.** Il n’est ajouté ni à son catalogue, ni à sa physique, ni à son rendu. Les roues, le volant et les six aiguilles ont leurs propres pivots. Deux niveaux de détail, un volume de collision et un clip de démonstration complètent la préparation décrite dans [INTEGRATION.md](INTEGRATION.md). Il s’agit d’une interprétation modélisée d’après références, pas d’un scan ni d’un modèle CAO constructeur.
+**Ce dossier conserve la livraison autonome r6.** Son commit de publication livrait le modèle séparément du jeu. L’intégration a ensuite avancé : l’[état de Bitume 0.2.369](#état-de-lintégration--bitume-02369) ci-dessous distingue les données autonomes et celles préparées pour le jeu. Les roues, le volant et les six aiguilles ont leurs propres pivots. Deux niveaux de détail, un volume de collision et un clip de démonstration complètent le contrat décrit dans [INTEGRATION.md](INTEGRATION.md). Il s’agit d’une interprétation modélisée d’après références, pas d’un scan ni d’un modèle CAO constructeur.
 
 **Révision 6 finalisée : exports, 16 vues et cinq planches contrôlés.** La [réception complète](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/README.md) réunit la concordance Blender/GLB/FERRO, les six couleurs, les LOD, la collision et les six instruments. Le [journal](../../docs/reprise/205-GTI-PROGRESSION-2026-11-28.json) enregistre le commit de publication et le résultat de sa qualification GitHub.
 
@@ -18,7 +18,7 @@ Le cuir, le plastique de planche et les commandes reçoivent des réglages PBR m
 
 Les six aiguilles sont séparées avant le regroupement des pièces fixes. Leurs axes, pivots et graduations sont documentés ; le clip de six secondes est fourni dans un GLB distinct, tandis que les fichiers principaux restent en pose de repos. Les deux LOD conservent les pivots et les six couleurs ; moulures, liserés GTI, plaques et badges sont protégés pendant la simplification. Le volume de collision séparé est une approximation convexe de la caisse peinte accompagnée de quatre cylindres de roues.
 
-La comparaison FERRO/GLB contrôle désormais chaque coin de triangle, l’ordre des sommets et les normales transformées, en plus des dimensions, groupes et matériaux. Le [workflow dédié](../../.github/workflows/qualification-205-gti.yml) est configuré pour exécuter les quatre validateurs, contrôler les deux LOD et relier les captures à leurs sources par SHA-256. Son résultat distant est distinct des contrôles locaux décrits ici. Les rendus enregistrent leur manifeste après chaque image pour permettre une reprise précise en cas d’interruption.
+La comparaison FERRO/GLB contrôle désormais chaque coin de triangle, l’ordre des sommets et les normales transformées, en plus des dimensions, groupes et matériaux. Le [workflow dédié](../../.github/workflows/qualification-205-gti.yml) exécute les quatre validateurs, contrôle les deux LOD et relie les captures à leurs sources par SHA-256. Il a [réussi sur le commit de publication r6](https://github.com/M4D135/bitume/actions/runs/46205815222). Les rendus enregistrent leur manifeste après chaque image pour permettre une reprise précise en cas d’interruption.
 
 ### Captures de la révision 6
 
@@ -30,7 +30,7 @@ Les captures proviennent des GLB réellement livrés, réimportés dans Blender 
 
 ![Comparatif r5 et r6 à paramètres identiques](apercus/comparaison-r5-r6.png)
 
-Les [preuves des LOD et des trois positions d’aiguilles](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/) complètent ces vues. Le LOD 2 est destiné à l’extérieur lointain : ses reflets et optiques sont plus facettés en gros plan. Le modèle détaillé reste la référence pour le cockpit.
+Les [preuves des LOD et des trois positions d’aiguilles](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/) complètent ces vues. Le LOD 2 autonome est destiné à l’extérieur lointain : ses reflets et optiques sont plus facettés en gros plan. Dans ce package, le modèle détaillé est la référence pour le cockpit ; Bitume utilise ses propres niveaux optimisés, décrits plus bas.
 
 ## Historique r5 — 29 novembre 2026 : aérateur conducteur et planche de bord
 
@@ -91,7 +91,7 @@ La révision 2, publiée le 28 novembre 2026 au commit [`644824b`](https://githu
 | `peugeot-205-gti.blend` | Scène Blender éditable, géométrie et grain procédural natif. |
 | `peugeot-205-gti.glb` | Export glTF 2.0 autonome, hiérarchie, PBR et six variantes `KHR_materials_variants`. |
 | `couleurs/*.glb` | Six GLB autonomes, chacun avec sa couleur déjà sélectionnée. |
-| `peugeot-205-gti.ferro.json.gz` | Échange géométrique destiné à une future adaptation FERRO : triangles, matériaux, recettes et transformations. |
+| `peugeot-205-gti.ferro.json.gz` | Échange géométrique autonome : triangles, matériaux, recettes et transformations ; source lue par `tools/preparer-205.mjs` pour le jeu. |
 | `generer.py` | Construction principale, roues, exports et rendus du GLB réimporté. |
 | `carrosserie.py` | Flancs, ailes, élargisseurs, capot, moulures et ouvrants inférieurs. |
 | `pavillon.py` | Pavillon, montants, vitrages, hayon, badges latéraux et soubassement. |
@@ -139,7 +139,7 @@ Les surfaces partagent des réglages PBR de couleur, rugosité, métallicité et
 
 `finitions.py` ajoute au **fichier `.blend` seulement** un microrelief calculé par `Noise Texture → Bump → Principled BSDF Normal`. Les recettes sont consignées dans `materiaux.json` : plastique moulé, cuir fin, fibres tissées, caoutchouc, alliage et très légère peau d’orange de peinture. Aucun fichier de texture n’est créé.
 
-Le **GLB conserve le PBR standard** et la recette dans `extras.procedural_finish`. Le réseau de nœuds Blender n’est pas un shader glTF portable : un lecteur glTF ne reproduit donc pas automatiquement ce microrelief. L’export FERRO transporte aussi la recette comme métadonnée ; son interprétation doit être raccordée au shader du moteur lors d’une future intégration.
+Le **GLB conserve le PBR standard** et la recette dans `extras.procedural_finish`. Le réseau de nœuds Blender n’est pas un shader glTF portable : un lecteur glTF ne reproduit donc pas automatiquement ce microrelief. L’export FERRO transporte aussi la recette comme métadonnée. Le [préparateur de Bitume](../../tools/preparer-205.mjs) associe les matériaux à des recettes du jeu ; il ne transpose pas ce réseau de nœuds Blender. La restitution du grain et du vernis doit être évaluée dans le chantier de matériaux du jeu.
 
 Les captures de `apercus/` sont des rendus du **GLB réellement exporté puis réimporté dans une scène vide**, avec son PBR standard. Le grain natif du `.blend` n’est pas réappliqué à ces captures. Elles permettent ainsi de juger la géométrie et les matériaux présents dans l’asset d’échange. Le manifeste `rendus.json` consigne les sources, caméras, exposition et réglages de rendu ; un éventuel débruitage des images réduit le bruit d’échantillonnage sans ajouter de détails au modèle.
 
@@ -173,7 +173,7 @@ Les dimensions nominales de caisse ne sont pas la boîte englobante de tous les 
 
 **Groupes et pivots.** `FL`, `FR`, `RL`, `RR` signifient avant gauche, avant droite, arrière gauche, arrière droite, vus depuis le poste de conduite.
 
-| Groupe | Parent | Pivot en glTF / FERRO : `[X, Y, Z]` | Mouvement à brancher |
+| Groupe | Parent | Pivot en glTF / FERRO : `[X, Y, Z]` | Mouvement prévu par le contrat |
 |---|---|---|---|
 | `peugeot_205_gti` | Aucun | `[0, 0, 0]` | Pose globale du véhicule. |
 | `steer_FL` | `peugeot_205_gti` | `[1.21, 0.2875, -0.68]` | Braquage autour de l’axe local `Y`. |
@@ -186,7 +186,7 @@ Les dimensions nominales de caisse ne sont pas la boîte englobante de tous les 
 
 Les coordonnées de ce tableau sont les pivots dans le repère du modèle en position de repos. Les translations **locales** des roues avant sont nulles : leur déplacement vient de `steer_FL` et `steer_FR`.
 
-`body`, `glazing` et `interior` regroupent les pièces fixes. Le volant possède une orientation locale inclinée : conserver cette orientation et lui composer une rotation autour de son axe local. Le clip fourni concerne les six aiguilles ; le braquage, le roulement, la suspension, les collisions et la conduite restent à raccorder au système du jeu. Pour le roulement idéal, l’angle parcouru vaut la distance divisée par le rayon nominal ; le signe dépend de la convention de rotation du moteur.
+`body`, `glazing` et `interior` regroupent les pièces fixes. Le volant possède une orientation locale inclinée : conserver cette orientation et lui composer une rotation autour de son axe local. Le clip autonome fourni concerne les six aiguilles ; chaque moteur pilote les autres mouvements à partir de sa simulation. Dans Bitume 0.2.369, le braquage, le roulement, le volant et les aiguilles sont déjà raccordés par [le modèle de rendu 205](../../src/voiture-205.js), avec une conduite et un corps physique propres à la voiture. Le proxy de collision livré dans ce dossier n’est pas utilisé par ce corps physique. Pour le roulement idéal, l’angle parcouru vaut la distance divisée par le rayon nominal ; le signe dépend de la convention de rotation du moteur.
 
 ### Vue conducteur
 
@@ -201,7 +201,7 @@ Le rendu `cockpit.png` emploie une focale Blender de 25 mm. Ce cadrage constitue
 
 ## Contrat de l’export FERRO
 
-Après décompression gzip, le JSON porte le format `bitume-procedural-mesh-1`. Il contient `groups`, `materials` et `shapes`. Il s’agit d’un format d’échange autonome ; aucun importeur n’a été ajouté au jeu.
+Après décompression gzip, le JSON porte le format `bitume-procedural-mesh-1`. Il contient `groups`, `materials` et `shapes`. Ce format d’échange autonome est lu hors exécution par [tools/preparer-205.mjs](../../tools/preparer-205.mjs), qui produit [src/voiture-205-data.js](../../src/voiture-205-data.js). Le jeu charge ces données préparées ; il ne décompresse pas directement cet export JSON pendant une partie.
 
 Chaque groupe contient un `name`, un `parent` et une `matrix` à 16 nombres, **rangée colonne par colonne** (*column-major*), relative au parent. Les translations sont aux indices `12`, `13`, `14`.
 
@@ -223,7 +223,7 @@ p_monde = W(groupe) × [p_groupe, 1]
 
 La division de la normale se fait composante par composante. Une normale monde se transforme ensuite par l’inverse transposée de la partie 3×3 de `W(groupe)`, puis se renormalise. Préserver l’ordre des trois sommets de chaque triangle.
 
-Lors d’une future adaptation au moteur, `FRender.forme(nom, triangles)` recevra les triangles normalisés ; l’instance utilisera la vraie `taille` et la position transformée de `centre`. Les formes doivent être enregistrées avant la création du renderer. Le shader FERRO applique déjà la correction de normale par la taille : ne pas la précalculer une seconde fois dans les triangles enregistrés. Les matériaux PBR (couleur, rugosité, métal, vernis) restent à associer aux recettes FERRO lors de l’intégration.
+Pour une adaptation directe au moteur, `FRender.forme(nom, triangles)` reçoit les triangles normalisés ; l’instance utilise la vraie `taille` et la position transformée de `centre`. Les formes doivent être enregistrées avant la création du renderer. Le shader FERRO applique déjà la correction de normale par la taille : ne pas la précalculer une seconde fois dans les triangles enregistrés. Le chemin actuel de Bitume passe d’abord par la réduction et la quantification du [préparateur](../../tools/preparer-205.mjs), puis par la reconstruction des formes dans [voiture-205.js](../../src/voiture-205.js). Les matériaux y sont associés aux recettes FERRO ; cette association ne reproduit pas automatiquement tous les paramètres PBR du GLB, notamment le vernis encore suivi dans G6.
 
 ## Reconstruire
 
@@ -296,7 +296,7 @@ python3 valide_glb.py lod/peugeot-205-gti-lod2.glb --output lod/validation-lod2.
 
 Le code retour est `0` si les contrôles passent, `1` en cas de défaut. Le premier contrôle les buffers embarqués, les indices, coordonnées, normales, triangles, hiérarchie et pivots. Le deuxième recompose indépendamment les matrices, dénormalise les formes et compare les exports globalement, puis par pièce et par matériau, jusqu’aux positions et normales de chaque coin de triangle : les deux matériaux d’un même phare sont ainsi vérifiés séparément. Le troisième lit les fichiers sans importer le générateur de couleurs : il contrôle la correspondance des six variantes, leurs valeurs PBR, l’identité des buffers géométriques, les pivots et la conservation des matériaux qui ne sont pas la peinture. Le quatrième contrôle le package dérivé et la géométrie réelle des aiguilles en mouvement. Les deux LOD passent également le premier validateur.
 
-### Mesures du candidat r6 qualifié localement — 29 novembre 2026
+### Mesures de la livraison r6 qualifiée — 29 novembre 2026
 
 Les rapports [GLB](validation.json), [FERRO](validation-ferro.json) et [intégration](validation-integration.json) sont valides, sans erreur ni avertissement. Le contrôle des [six couleurs](validation-couleurs.json) porte le statut `passed`. Les deux fichiers allégés ont également leurs rapports [LOD 1](lod/validation-lod1.json) et [LOD 2](lod/validation-lod2.json).
 
@@ -330,13 +330,19 @@ Le GLB partage certains maillages entre les quatre roues. Les nombres de triangl
 
 La [synthèse de qualification r6](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/synthese-validation.json) relie les exports, les neuf sources de construction et les contrôles de dégagement. Le [réexport du fichier Blender](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/concordance-blend-glb.json) produit exactement le même buffer géométrique et la même scène que le GLB principal, hors métadonnées de sélection des couleurs ; les six couleurs partagent également ce buffer. La [compression FERRO](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/compression-ferro.json) conserve exactement les octets JSON avant compression. Les [366 paires de maillages de l’habitacle contrôlées](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/degagements-interieur.json) ne présentent aucune intersection.
 
-Le [rapport d’intégration](validation-integration.json) vérifie les six aiguilles sur leur géométrie réelle, les variantes et pivots des deux LOD, ainsi que le volume de collision. Les nombres de triangles ci-dessus sont ceux des fichiers exportés, distincts des cibles de simplification. La qualification des exports est locale à ce stade ; elle ne remplace pas la réception finale des captures et le résultat du workflow sur le commit qui sera publié.
+Le [rapport d’intégration](validation-integration.json) vérifie les six aiguilles sur leur géométrie réelle, les variantes et pivots des deux LOD, ainsi que le volume de collision. Les nombres de triangles ci-dessus sont ceux des fichiers exportés, distincts des cibles de simplification. La [réception finale des captures](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/render-delivery.json) est terminée et le [workflow du commit r6 publié](https://github.com/M4D135/bitume/actions/runs/46205815222) a réussi. Ces preuves portent sur les exports autonomes r6.
 
 Les rapports et empreintes SHA-256 constituent la référence après chaque régénération. Ces contrôles valident la structure des assets et leur concordance, pas leur cadence en jeu ni une fidélité dimensionnelle issue d’un relevé physique.
 
-### État de l’intégration
+### État de l’intégration — Bitume 0.2.369
 
-Le modèle reste livré séparément de Bitume. Aucun catalogue de voiture, simulation, conduite ou shader du jeu n’est modifié. Les roues, le volant et les aiguilles disposent de leurs pivots ; deux LOD, un proxy de collision et un clip des instruments sont fournis. Le choix des seuils de LOD, le branchement des valeurs des instruments, les collisions physiques, la suspension, la conduite, les miroirs et les recettes de grain restent à raccorder et à mesurer dans le moteur cible. Le [contrat d’intégration](INTEGRATION.md) décrit précisément les données et leur portée.
+**État constaté le 29 novembre 2026 sur [`d45f7e3`](https://github.com/M4D135/bitume/commit/d45f7e3782911bcfcfeaedcecdc9de305f842b03).** Le [suivi G1 à G7](../../docs/reprise/205-GTI-LOTS-2026-11-28.md) décrit le travail du jeu réalisé après la publication autonome. La 205 est proposée dans le choix du véhicule, avec six teintes et un plateau composé de GTI. G4 a ajouté sa conduite de traction, son corps PhysX et son son de quatre-cylindres. Cette reprise documentaire ne modifie ni la géométrie ni le code du jeu.
+
+Le [préparateur](../../tools/preparer-205.mjs) réduit l’échange FERRO r6 dans [voiture-205-data.js](../../src/voiture-205-data.js), puis [voiture-205.js](../../src/voiture-205.js) construit le modèle de rendu, les roues, le volant et les six aiguilles. Les données préparées comptent **49 043 triangles de près, 19 784 à distance moyenne, 1 628 au loin et 31 503 pour la vue du siège**, quatre roues comprises selon leur manifeste ; les faces ouvertes sont doublées au chargement. Ces niveaux du jeu sont distincts des GLB autonomes à **432 198, 149 807 et 50 614 triangles** qualifiés dans ce dossier. Le proxy de collision de 496 triangles est livré, mais le jeu ne le lit pas encore.
+
+Les travaux restant dans le chantier du jeu comprennent l’aperçu tournant du menu (G1), les mécaniciens et montes au stand (suite G4), le conducteur, l’image du rétroviseur intérieur et le contrôle de visibilité cockpit (G5), ainsi que le vernis (G6). Pour G7, **le feu moteur est déjà raccordé aux foyers du capot depuis 0.2.364** : [voiture-205.js](../../src/voiture-205.js) fournit `foyersFeu`, [jeu.js](../../src/jeu.js) les transmet à la voiture de course et [feu-moteur.js](../../src/feu-moteur.js) les utilise. Les flammes d’échappement restent désactivées pour la 205 et demandent une adaptation distincte. Ce constat du code ne constitue pas une nouvelle réception visuelle du jeu.
+
+Le [contrat d’intégration](INTEGRATION.md) conserve les repères, pivots et mesures des exports autonomes. Leur qualification ne vaut pas mesure des performances des niveaux optimisés ni validation globale de la conduite en jeu.
 
 ## Références de construction
 

@@ -33,7 +33,7 @@
     "physique_205": "205-g1",
     "moteur": "FERRO 0.3.40 canonique (35 modules vérifiés)",
     "circuits": 9,
-    "statut": "candidate_c1_images_distantes_recues_qualification_ouverte",
+    "statut": "candidate_c1_images_et_banc_distants_recus_criteres_cadence_non_tenus",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
@@ -43,11 +43,13 @@
     "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
     "dernier_lot_clos": "G4 — conduite de la 205, 0.2.369, état repris de REPRISE.md",
     "lot_actif": "C1",
-    "prochaine_action": "Recevoir le banc 46258815796 (passage précoce de la détection et profil réel égal), puis qualifier cadence et ombres en mouvement sur le Mac de David. Conserver les réserves Cimes, Sierra, Ovale, 205 et partage ; sources sur branche tant que non qualifiées. Aucun déploiement ; N1 non commencé.",
+    "prochaine_action": "Qualifier cadence et stabilité temporelle des ombres sur le Mac de David à 1390×1295 ; traiter les réserves de visibilité/qualité. Banc distant reçu : 18 mesures valides, neuf paires comparables, aucun circuit aux seuils avant/après. Les profils GPU complets des anciennes captures ne sont pas certifiables. C1 reste sur branche, N1 non commencé, aucun déploiement.",
     "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json",
     "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md",
     "branche_courante": "main",
-    "runtime_main": "0.2.369"
+    "runtime_main": "0.2.369",
+    "publication_candidate": "https://github.com/M4D135/bitume/tree/candidat-c1-0.2.370",
+    "publication_images_commit": "7d5acf5b5d083489215e61dd69337ab88025b1e1"
   },
   "publication": {
     "version_signalee": "0.2.353",
@@ -62,7 +64,7 @@
   },
   "qualification": {
     "version": "0.2.370",
-    "statut": "images_distantes_neuf_circuits_recues_banc_compare_en_attente",
+    "statut": "reception_distante_terminee_qualification_c1_ouverte",
     "commit_sources": "d23c19847e67f13996d04670bd9d74bae618aed0",
     "build_octets": 20568961,
     "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
@@ -113,7 +115,8 @@
       "Cockpit 205 : pavillon/pare-soleil occultant aux témoins Karst ; modèle et caméra conservés.",
       "Partage haut/bas : soleil hors cadre J1 poursuite ; PNG J2 lus mais métrologie historique insuffisante pour son appariement numérique exact.",
       "Route : un seul relais reçu ; pixels autour des astres identiques à 0 s/6 s, sans mesure du streaming continu.",
-      "Les mires attestent une présentation WebGPU simple ; elles ne qualifient ni BITUME ni sa cadence."
+      "Les mires attestent une présentation WebGPU simple ; elles ne qualifient ni BITUME ni sa cadence.",
+      "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori."
     ],
     "diagnostic_graphique": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json",
     "recette_mac": "docs/reprise/rapports/ciel-c1-2026-11-29/RECETTE-MAC-0.2.370.md",
@@ -150,7 +153,10 @@
         "soleils_partiels": 4,
         "lunes_entieres": 17,
         "lunes_partielles": 1,
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-PRINCIPALES-MAC-0.2.370.json"
+        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-PRINCIPALES-MAC-0.2.370.json",
+        "profil_graphique_interne_historique_certifie": false,
+        "comparabilite": "Champs enregistrés concordants ; profil GPU interne complet absent des archives historiques.",
+        "observations_completes": false
       },
       "complementaires": {
         "circuits": 9,
@@ -159,7 +165,10 @@
         "png_toile_verifies": 342,
         "comparabilite_principale": true,
         "comparabilite_numerique_j2_historique": false,
-        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-COMPLEMENTAIRES-MAC-0.2.370.json"
+        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-COMPLEMENTAIRES-MAC-0.2.370.json",
+        "profil_graphique_interne_historique_certifie": false,
+        "comparabilite": "Champs enregistrés concordants ; profil GPU interne complet absent des archives historiques.",
+        "observations_completes": false
       },
       "banc": {
         "job": 141326173813,
@@ -197,11 +206,56 @@
         "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
         "run": 46258815796,
         "job": 141333531896,
-        "statut": "en_attente_runner",
-        "garde": "Passer réellement annulé et égalité complète du profil de rendu mesuré, en plus des autres contrôles."
+        "statut": "success_reception_terminee_criteres_cadence_non_tenus",
+        "garde": "Passer réellement annulé et égalité complète du profil de rendu mesuré, en plus des autres contrôles.",
+        "artifact": 15310240048,
+        "mesures_valides": 18,
+        "paires_comparables": 9,
+        "profils_distincts": 1,
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "duree_secondes": 20,
+        "chauffe_secondes": 1,
+        "circuits_aux_seuils_avant": 0,
+        "circuits_aux_seuils_apres": 0,
+        "dessins_par_seconde_avant": [
+          44.56,
+          59.3
+        ],
+        "dessins_par_seconde_apres": [
+          35.47,
+          57.15
+        ],
+        "circuits_apres_moins_rapides": [
+          0,
+          1,
+          3,
+          6
+        ],
+        "circuits_apres_plus_rapides": [
+          2,
+          4,
+          5,
+          7,
+          8
+        ],
+        "recu": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-BANC-MAC-0.2.370.json",
+        "analyse": "docs/reprise/rapports/ciel-c1-2026-11-29/BANC-MACOS-0.2.369-0.2.370.json",
+        "archive": "docs/reprise/rapports/ciel-c1-2026-11-29/BANC-MACOS-0.2.369-0.2.370.zip",
+        "archive_sha256": "c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e",
+        "limites": [
+          "Une passe par variante et circuit, VM différente du Mac de référence.",
+          "Profil high effectif modeste : MSAA0, échelle ombres1, sans PCSS ni reflets.",
+          "Trajectoires finales différentes, jusqu’à 21,43 m et 0,608 s de simulation sur l’Ovale ; comparaison descriptive, causalité non isolée.",
+          "Callbacks et dessins distincts : 1024/1023 aux Cimes avant."
+        ]
       }
     },
-    "controles_outils": "docs/reprise/rapports/ciel-c1-2026-11-29/CONTROLES-OUTILS-0.2.370.json"
+    "controles_outils": "docs/reprise/rapports/ciel-c1-2026-11-29/CONTROLES-OUTILS-0.2.370.json",
+    "fps_mac_distant_criteres_tenus": false
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -1132,7 +1186,7 @@
     ],
     "pivots": "quatre roues, braquage avant, volant et six aiguilles",
     "vue_conducteur": "ancrages locaux dans modele.json",
-    "integration_runtime": false,
+    "integration_runtime": true,
     "lod": {
       "triangles": [
         149807,
@@ -1169,12 +1223,22 @@
         "all_steps_passed": true
       }
     },
-    "suite": "Modèle r6 terminé. Intégration au jeu, conduite de traction et rendu moteur : chantier suivant décrit dans INTEGRATION.md et 205-GTI-LOTS.",
+    "suite": "Modèle autonome r6 terminé. Menu, six couleurs, plateau GTI, roues/volant/aiguilles, conduite de traction, PhysX et feu moteur avant déjà raccordés. Suite : conducteur, rétroviseur intérieur, vernis, échappements, aperçu tournant et adaptation des stands ; détails dans 205-GTI-LOTS-2026-11-28.md.",
     "ci_generale": "Run de livraison 46205815285 : Chrome WebGPU réussi, quatre lots Node encore en cours lors du reçu ; aucun résultat global vert revendiqué. Base 4935bc6 analysée auparavant : 214/263 suites Node réussies, 49 en échec.",
     "travail_en_cours": null,
     "collision": {
       "triangles": 496,
       "parties": 5
-    }
+    },
+    "integration_runtime_etat": {
+      "version_verifiee": "0.2.369",
+      "commit_verifie": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+      "statut": "partielle",
+      "modele_depuis": "0.2.361",
+      "conduite_depuis": "0.2.369",
+      "feu_moteur_avant_depuis": "0.2.364",
+      "proxy_collision_autonome_utilise": false
+    },
+    "reception_reprise": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json"
   }
 }

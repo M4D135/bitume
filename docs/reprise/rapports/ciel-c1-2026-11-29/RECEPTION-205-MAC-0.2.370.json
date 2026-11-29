@@ -82,7 +82,8 @@
     "Aucune vidéo ni mesure de stabilité temporelle : les PNG statiques ne prouvent pas l’absence de scintillement.",
     "Le HUD60FPS provient de l’horloge commandée ; aucune cadence n’est qualifiée ici.",
     "Ce Mac GitHub Actions est distinct du Mac de David.",
-    "Aucun runtime, maillage205, ancrage de caméra ou shader remplacé pour ces captures."
+    "Aucun runtime, maillage205, ancrage de caméra ou shader remplacé pour ces captures.",
+    "Les captures historiques enregistrent le palier public mais pas gpuModeste ni le profil graphique résolu complet. La comparaison porte sur les champs consignés ; égalité de tous les réglages GPU internes non certifiable."
   ],
   "images": [
     {
@@ -245,5 +246,6 @@
       "ombre": "Ombres longues vers la caméra, piste encore lisible",
       "reservation": "L’habitacle est plus sombre après le déplacement de la lumière ; la route reste visible à travers le pare-brise."
     }
-  ]
+  ],
+  "comparabiliteProfilInterneHistorique": false
 }

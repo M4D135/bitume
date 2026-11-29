@@ -1,0 +1,172 @@
+{
+  "format": "bitume-c1-reception-banc-comparable-v1",
+  "run": 46258815796,
+  "job": 141333531896,
+  "artifact": 15310240048,
+  "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
+  "archive": {
+    "fichier": "BANC-MACOS-0.2.369-0.2.370.zip",
+    "octets": 149900,
+    "sha256": "c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e",
+    "identiqueAuDigestGitHub": true
+  },
+  "controles": {
+    "archiveSHA256Conforme": true,
+    "piloteConserveOctetPourOctet": true,
+    "mireRecalculee": true,
+    "dixHuitRapportsEtMesures": true,
+    "neufPairesComparables": true,
+    "dixHuitPassagesParObservateur": true,
+    "dixHuitCachesInterrompusAnnules": true,
+    "dixHuitAdaptateursMaterielsApple": true,
+    "neufProfilsIdentiques": true,
+    "dixHuitTerminesJournal": true,
+    "contexteCommitExact": true,
+    "gardeReexecuteSurArchive": true
+  },
+  "bilan": {
+    "rapportsAttendus": 18,
+    "rapportsPresents": 18,
+    "mesuresChronometrees": 18,
+    "mesuresValides": 18,
+    "pairesComparables": 9,
+    "avant": {
+      "mesuresValides": 9,
+      "circuitsCriteresRafTenus": 0,
+      "circuitsCriteresRenduTenus": 0,
+      "criteresRafTousTenus": false,
+      "criteresRenduTousTenus": false,
+      "ipsRenduMin": 44.56,
+      "ipsRenduMax": 59.3
+    },
+    "apres": {
+      "mesuresValides": 9,
+      "circuitsCriteresRafTenus": 0,
+      "circuitsCriteresRenduTenus": 0,
+      "criteresRafTousTenus": false,
+      "criteresRenduTousTenus": false,
+      "ipsRenduMin": 35.47,
+      "ipsRenduMax": 57.15
+    }
+  },
+  "machine": {
+    "runner": "macos-15 standard",
+    "type": "VM distante GitHub Actions, différente du Mac de David",
+    "chrome": "Google Chrome 158.0.8127.37",
+    "node": "v24.22.3",
+    "macOS": "15.8.2",
+    "buildOS": "24H232",
+    "architecture": "arm64"
+  },
+  "profilsDistincts": 1,
+  "profilCommun": {
+    "gpuModeste": true,
+    "profil": {
+      "palier": "high",
+      "libelle": "Fine",
+      "qualite": "high",
+      "rendu": {
+        "msaa": 0,
+        "shadowMapScale": 1,
+        "vignette": 0.59,
+        "bloomThreshold": [
+          0.5,
+          0.8
+        ],
+        "resolution": 1,
+        "plafondPixels": null
+      },
+      "effets": {
+        "ombres": true,
+        "pcss": false,
+        "halo": true,
+        "reflets": false,
+        "retroImages": true
+      },
+      "optimisations": {
+        "foveal": true,
+        "raycast": true
+      },
+      "faune": "high",
+      "groundCover": {
+        "density": [
+          15,
+          32,
+          0.125
+        ],
+        "distance": [
+          35,
+          58
+        ]
+      },
+      "windStrength": 1,
+      "decor": {
+        "matieres": true,
+        "vegetation": true,
+        "vegetationQualite": "high",
+        "horizon": "complet",
+        "decorCinema": false,
+        "foule": true
+      },
+      "lod": {
+        "bascule": 760
+      },
+      "secondaires": {
+        "retroviseurs": {
+          "glaces": 2,
+          "hz": 30
+        },
+        "partage": {
+          "hz": 60
+        }
+      }
+    },
+    "palier": 1,
+    "ancre": "high"
+  },
+  "empreintesRapports": {
+    "mesures/avant-circuit-0.json": "be1037f37f30f64f2b9b5eade7d7e66b40ebe9446a597735cded10a05cc6b67c",
+    "mesures/apres-circuit-0.json": "1c0e6349508883ea67e8edcd791e02c735a6826eab90d533d00a32f32740ed2b",
+    "mesures/avant-circuit-1.json": "b02222612980c884e25b2ae3fee18ec805a00730e63152f7692da32a98ddca42",
+    "mesures/apres-circuit-1.json": "fd02a33ad45fe38ff8411209d7d26a4b53bdef3dc3818510a506bafcae7b6fe8",
+    "mesures/avant-circuit-2.json": "a430ca8b932750745336aedb78d2bac56b732c760510c587ef1feddd8f5264e3",
+    "mesures/apres-circuit-2.json": "27ee05b86e3e7c11d8d5fafb8cc7d22076ef8a6e322119b384e829c65ee4b724",
+    "mesures/avant-circuit-3.json": "5a9b332948033d9f316c529ee446a292772da7e365f59033d4edd2838613d3c3",
+    "mesures/apres-circuit-3.json": "5fdbb9e1a5eec824943595e697a8b6ed4d86078fb56a726484911b5be1c1cf9c",
+    "mesures/avant-circuit-4.json": "5a115431f69533a4a68764ca0ae8894f81e0a89410b18b10026d11529b462d74",
+    "mesures/apres-circuit-4.json": "3adab0eb475433b081d8675116cca2e6da3e12a21c3e68a27cf827d91216bbdb",
+    "mesures/avant-circuit-5.json": "4b646682f84fae703e274fc7d0813082ff035a25d02a805588bcd3150642cba2",
+    "mesures/apres-circuit-5.json": "66a17b4ecaa8424f4779acd602560ba1fd9b707fe1a39ba5eba86671cf3999e1",
+    "mesures/avant-circuit-6.json": "c3c6ea47247f0480d8769f6d71944aead8dc41ea65b029e18e83e916d6e42d33",
+    "mesures/apres-circuit-6.json": "24cb523dd2e7b9770bb07526373ff4680cde3cb7eb1770aa9ce72a94952dd95b",
+    "mesures/avant-circuit-7.json": "2aec56befe48dc0d42fb48fce1741b301f0119a387483c50b95cf859606eea19",
+    "mesures/apres-circuit-7.json": "ec7793fa157b06b3e8e3a953cd7e45fe95ab8d58939d524c6557ab229679fbe5",
+    "mesures/avant-circuit-8.json": "0a679daaced1f0bad532de893220aca73a3c4a7c549770f3145176f2320f63a4",
+    "mesures/apres-circuit-8.json": "54ac4d7b2b2ea766a484aa45cf5d27fdee3c5bade3205695acc45e99c0bdebef"
+  },
+  "logSHA256": "ae18207aab7639c5ee50dc642c3e12d2d09e28c8c25aca4ac09284626fd68998",
+  "limites": [
+    "Un seul passage par version et circuit, dans un ordre avant/après fixe ; pas de conclusion statistique sur les écarts ni de séparation de la charge de la VM et des caches du pilote.",
+    "Le même état initial est demandé ; la progression de simulation peut différer lorsque les longs intervalles sont bridés.",
+    "Jour, été et poursuite uniquement ; aucune qualification de cockpit, nuit, cycle complet ni Route sans fin.",
+    "Aucune cadence n’est tirée des campagnes de captures à horloge commandée."
+  ],
+  "conclusionCadence": "Critères p95 <= 16.7 ms et pire <= 29 ms non tenus sur chacun des neuf circuits, avant comme après, pour les callbacks rAF et les dessins effectifs. Les variations sur une passe par version sont descriptives, sans attribution causale à C1.",
+  "relectureIndependante": {
+    "dixHuitRapportsBrutsRecalcules": true,
+    "pairesProfilsParametresReferencesEgaux": 9,
+    "circuitsApresMoinsRapides": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "circuitsApresPlusRapides": [
+      2,
+      4,
+      5,
+      7,
+      8
+    ]
+  }
+}

@@ -6,7 +6,7 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
-**29 novembre — C1, candidate 0.2.370 : images des neuf circuits reçues, qualification encore ouverte.**
+**29 novembre — C1, candidate 0.2.370 : images et banc distant reçus, critères de cadence non tenus.**
 - **Sources** : branche `candidat-c1-0.2.370`, runtime inchangé depuis `d23c198`. `main` reste en **0.2.369** ;
   aucun déploiement. Version en ligne seulement signalée : 0.2.353.
 - **Fait** : midi à 18–20° et directions adaptées aux neuf parcours ; Larche distinct des Cimes,
@@ -27,14 +27,18 @@
   Ce contrôle ponctuel ne reçoit pas le streaming continu pendant une longue conduite.
 - **Campagne d’images** : [46256492391](https://github.com/M4D135/bitume/actions/runs/46256492391),
   commit `b19d95c4`. Les trois jobs d’images réussissent ; le job banc échoue avant navigation, donc le run global est rouge.
-- **Banc** : démarrage Chrome réparé dans `3479639`. Deux vraies mesures pilotes existent mais leurs profils
-  diffèrent (`gpuModeste`) ; le garde a correctement refusé la comparaison. `a4e8c2e` passe la détection avant
-  exposition du jeu et exige le profil réel identique. [Relance 46258815796](https://github.com/M4D135/bitume/actions/runs/46258815796) à recevoir.
-- **Outils** : inventaires et observations de capture renforcés, 9 tests ; passage précoce de détection, 7 tests.
-  Aucun changement du jeu, de l’horloge ou des seuils pour rendre le banc acceptable.
-- **Reprise concrète** : recevoir la relance du banc, puis qualifier cadence et ombres en mouvement sur le Mac
-  de David à la définition de référence. Ce Mac GitHub distant reste distinct. Les sources non qualifiées
-  restent sur branche selon `AGENTS.md`. **C1 ouvert ; N1 non commencé.**
+- **Banc comparable reçu** : [46258815796](https://github.com/M4D135/bitume/actions/runs/46258815796),
+  `a4e8c2e`, 18 mesures valides et neuf paires à profil complet identique ; 1280 × 720, 20 s réelles.
+  **0/9 circuits aux seuils p95 ≤ 16,7 ms et pire ≤ 29 ms avant comme après.** Dessins/s :
+  44,56–59,30 avant, 35,47–57,15 après. Cinq circuits plus rapides, quatre plus lents sur cette passe ;
+  pas d’attribution causale à C1. ZIP brut de 149 900 octets et tableaux rAF/dessins conservés.
+- **Limite des anciennes images** : palier, pose/caméra/heure/dimensions concordants, mais profil GPU interne
+  complet non consigné ; son égalité n’est pas certifiable. Les PNG restent des observations visuelles reçues.
+- **Outils** : 19 tests ciblés verts (12 capture + 7 observateur). Les nouvelles captures exigent le profil
+  résolu complet et passent la détection par le vrai bouton avant l’exposition du jeu.
+- **Reprise concrète** : qualifier cadence et ombres en mouvement sur le Mac de David à 1390 × 1295,
+  et traiter les réserves visuelles avant intégration. Ce Mac GitHub distant reste distinct. Les sources
+  non qualifiées restent sur branche selon `AGENTS.md`. **C1 ouvert ; N1 non commencé.**
 - **Preuves** : [réception Mac](docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-MAC-DISTANT-0.2.370.md),
   [rapport C1](docs/reprise/rapports/ciel-c1-2026-11-29/RAPPORT-CANDIDATE-0.2.370.md),
   [suite Linux](docs/reprise/rapports/ciel-c1-2026-11-29/SUITE-0.2.369-0.2.370-LINUX.json).
@@ -52,6 +56,14 @@
 - **Prochain pas** : baisser midi à 18–25° par thème dans `src/decor.js` (`THEMES[...].atmosphere.sunDirection`),
   choisir l'azimut par circuit d'après la colonne « meilleur azimut », puis vérifier ombres, lune, nuages et
   chaque vue. Le ciel lui-même est dans FERRO, verrouillé : toute retouche passe par `M4D135/FERRO`.
+
+**29 novembre — reprise de la livraison autonome 205 GTI r6.**
+- Modèle publié et qualifié en `1090927` : 16 scripts, 24 fichiers de livraison, 16 vues, cinq planches et sept
+  images techniques revérifiés par empreinte. [Reçu](docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json).
+- La documentation du modèle et son journal reflètent maintenant l'intégration déjà présente dans 0.2.369 :
+  menu et plateau 205 depuis 0.2.361, feu sous le capot depuis 0.2.364, conduite de traction depuis 0.2.369.
+  La [fiche des lots](docs/reprise/205-GTI-LOTS-2026-11-28.md) conserve les travaux ouverts.
+- Aucun modèle, rendu ou fichier du jeu régénéré ; la reprise générale C1 ci-dessus reste le lot actif.
 
 **29 novembre — conduite de la 205 GTI (lot G4) : 0.2.369, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 28/11 : « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit

@@ -19,6 +19,7 @@ pas déclaré terminé et n’est pas intégré au runtime de `main`.
 | Captures comparables avant/après sur les neuf parcours | Linux rejetées ; 54 paires principales + 171 complémentaires reçues, 12 Route en complément |
 | Disque, halo, teinte, lune et nuages effectivement visibles | Reçus aux poses Mac examinées ; 5 occultations partielles dans les principales, plus limites 205 et partage |
 | Crénelage et continuité des ombres en image | Pas de rupture nouvelle confirmée ; crénelage plus exposé sur l’Ovale, stabilité temporelle non reçue |
+| Banc réel sur Mac distant | **18 mesures valides, 9 paires comparables ; 0/9 circuits aux seuils avant comme après** |
 | 60 images/s sur le Mac de David, Chrome / WebGPU / Metal-3 | **Non mesurées dans cette session** |
 
 Les calculs de ce rapport ont été exécutés sous **Linux, Node v24.22.3**. Ils ne mesurent pas le rendu WebGPU.
@@ -42,7 +43,7 @@ SHA-256 des quatre sources runtime modifiées. Il ne contient aucun chemin absol
 
 Les résultats plus récents sont centralisés dans la [réception Mac distante](RECEPTION-MAC-DISTANT-0.2.370.md).
 Elle contient les PNG témoins, les réceptions détaillées et empreintes, la preuve du relais de Route,
-les échecs de démarrage du banc et le premier pilote réellement mesuré mais non comparable. Les résultats du Mac distant restent distincts de la qualification du Mac de David.
+les échecs de démarrage du banc et le premier pilote réellement mesuré mais non comparable, puis les dix-huit mesures comparables reçues. Les résultats du Mac distant restent distincts de la qualification du Mac de David. Les anciennes captures n’enregistraient que le palier public ; leurs profils GPU complets ne peuvent pas être certifiés identiques. Cette réserve ne concerne pas le banc corrigé, qui consigne et compare le profil complet.
 
 ## Qualification graphique Linux — première tentative rejetée
 
@@ -73,7 +74,7 @@ checkpoint de `main` met seulement le suivi à jour tant que la qualification re
   `c.soleil`, utilisé par Route sans fin, reste prioritaire et sa direction est copiée sans mutation du thème.
 - `profondeurOmbre` dans `src/jeu.js` utilise le sinus effectivement normalisé par FERRO. L'ancien plancher de
   0,25 tronquait le volume quand le cycle descendait sous 14,5°. La largeur de l'atlas reste identique.
-- Aucun fichier verrouillé de FERRO et aucun fichier du modèle 205 ne sont modifiés par ce lot.
+- Aucun fichier verrouillé de FERRO, asset ou source du modèle 205 n’est modifié par C1. La synchronisation documentaire de la PR #59 est conservée séparément dans cette reprise.
 
 ## Convention des angles et choix des neuf parcours
 

@@ -20,7 +20,7 @@
     "pngPagesInspectes": 108,
     "toilesSupplementairesInspectees": 1,
     "validateur": "verifierRapportCiel, option historique:true, campagne principale, depart:null, circuit explicite",
-    "comparabilite": "54 paires sur 54 acceptées ; observations complètes sur les neuf rapports.",
+    "comparabilite": "54 paires sur 54 acceptées pour les champs enregistrés ; observations historiques incomplètes sur les 9 rapports : profil résolu complet et gpuModeste absents.",
     "integrite": "Les neuf archives ZIP ont été vérifiées par le SHA256 GitHub ; les dimensions et empreintes pixel des 216 PNG page/toile correspondent aux rapports. Les PNG page/toile ont aussi un SHA256 de fichier conservé dans les réceptions.",
     "provenance": {
       "avantCommit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
@@ -104,6 +104,8 @@
       }
     ],
     "limites": [
+      "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+      "Les différences d’apparence observées ne peuvent pas toutes être attribuées au seul changement C1, faute de preuve d’égalité des profils internes. Les constats de visibilité des astres restent des observations directes des PNG.",
       "Mac distant GitHub Actions macos-15 standard, WebGPU Apple natif ; ne qualifie pas le Mac personnel du demandeur.",
       "Horloge rAF commandée : le 60 FPS affiché sur le HUD n’est pas une mesure de cadence.",
       "Lecture d’images fixes : aucune conclusion sur la stabilité temporelle, les saccades ou le scintillement.",
@@ -120,7 +122,7 @@
         "archiveSha256": "ac76fa161ab57fabd28447f5fe16a4c53146fa6150c9f99321bc4c75035b1ce9",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -132,9 +134,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Forêts du Pacifique : six paires lisibles. Le soleil entre dans le ciel cadré aux deux poses de jour et la lune apparaît dans les deux vues de nuit. Aucun astre après masqué par le HUD, un nuage opaque ou le décor dans les six captures. Les ombres des voitures sont plus longues ; les nuages restent distincts du fond."
+        "synthese": "Forêts du Pacifique : six paires lisibles. Le soleil entre dans le ciel cadré aux deux poses de jour et la lune apparaît dans les deux vues de nuit. Aucun astre après masqué par le HUD, un nuage opaque ou le décor dans les six captures. Les ombres des voitures sont plus longues ; les nuages restent distincts du fond.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 1,
@@ -144,7 +154,7 @@
         "archiveSha256": "fd373feb19b59180f7dd079cb9572fff40668eb0e451fedd286b41fdbf10f801",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -156,9 +166,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Marseille : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux captures après de nuit. Les disques sont distincts des lampadaires, et dégagés du HUD, des arbres et des bâtiments sur les poses examinées. Les longues ombres des voitures correspondent au nouvel éclairage ; aucune rupture statique manifeste relevée."
+        "synthese": "Marseille : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux captures après de nuit. Les disques sont distincts des lampadaires, et dégagés du HUD, des arbres et des bâtiments sur les poses examinées. Les longues ombres des voitures correspondent au nouvel éclairage ; aucune rupture statique manifeste relevée.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 2,
@@ -168,7 +186,7 @@
         "archiveSha256": "0aa80d11b1ca0cade8bb39778145bce711e3b2eb6e161f65d2e4c81fac6724d4",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -180,9 +198,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Karst et Lagon : six paires lisibles en monoplace. Soleil entier dans les quatre captures après de jour, lune entière dans les deux après de nuit. Les nuages restent différenciés du ciel et du halo ; aucune occultation par le paysage ni défaut statique bloquant repéré sur ces poses. Les ombres des voitures s’allongent vers la caméra."
+        "synthese": "Karst et Lagon : six paires lisibles en monoplace. Soleil entier dans les quatre captures après de jour, lune entière dans les deux après de nuit. Les nuages restent différenciés du ciel et du halo ; aucune occultation par le paysage ni défaut statique bloquant repéré sur ces poses. Les ombres des voitures s’allongent vers la caméra.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 3,
@@ -192,7 +218,7 @@
         "archiveSha256": "71fdea6516acc6606a78dc16d7931482233f9c636784921dc11ac38ef91df6fb",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -204,9 +230,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Sierra : six paires lisibles. Le soleil est entièrement visible après dans les deux vues de la première pose et dans la poursuite de la seconde pose ; au cockpit de la seconde pose, le panneau HUD supérieur gauche recouvre une partie du disque. La toile sans HUD confirme que l’astre n’est pas caché par l’arche ou le paysage. Les deux lunes de nuit sont dégagées. Les nuages restent lisibles et les ombres du décor et des voitures s’allongent."
+        "synthese": "Sierra : six paires lisibles. Le soleil est entièrement visible après dans les deux vues de la première pose et dans la poursuite de la seconde pose ; au cockpit de la seconde pose, le panneau HUD supérieur gauche recouvre une partie du disque. La toile sans HUD confirme que l’astre n’est pas caché par l’arche ou le paysage. Les deux lunes de nuit sont dégagées. Les nuages restent lisibles et les ombres du décor et des voitures s’allongent.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 4,
@@ -216,7 +250,7 @@
         "archiveSha256": "094c00e28c54a915d4b6ad442a0ed2527ca41979b7a6f1fe5056374da41e039d",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -228,9 +262,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Nord Atlantique : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux après de nuit, au-dessus des crêtes sur les poses choisies. Le nouvel éclairage rend les versants plus contrastés ; nuages, voitures et route restent lisibles. Ombres allongées des voitures et arbres, sans rupture statique manifeste repérée."
+        "synthese": "Nord Atlantique : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux après de nuit, au-dessus des crêtes sur les poses choisies. Le nouvel éclairage rend les versants plus contrastés ; nuages, voitures et route restent lisibles. Ombres allongées des voitures et arbres, sans rupture statique manifeste repérée.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 5,
@@ -240,7 +282,7 @@
         "archiveSha256": "2318c04d940728541568ae12c9441e8a8679621b50b44a752585d4ef8354c413",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -252,9 +294,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Route des Cimes : six paires lisibles. Soleil entier en poursuite p1 ; soleil partiellement caché par le rocher en cockpit p1 et par la crête dans les deux vues p2. Lune entière en poursuite ; son bord inférieur est caché par le rocher en cockpit. Les astres restent perceptibles dans les six captures après. Le nouvel éclairage projette les ombres du relief plus loin sur la chaussée."
+        "synthese": "Route des Cimes : six paires lisibles. Soleil entier en poursuite p1 ; soleil partiellement caché par le rocher en cockpit p1 et par la crête dans les deux vues p2. Lune entière en poursuite ; son bord inférieur est caché par le rocher en cockpit. Les astres restent perceptibles dans les six captures après. Le nouvel éclairage projette les ombres du relief plus loin sur la chaussée.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 6,
@@ -264,7 +314,7 @@
         "archiveSha256": "c150265105447934d99b42bb8f94bc630db6cf0cb4cdf8926b4822fc87cb15a0",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -276,9 +326,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Larche : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux après de nuit. Les disques sont dégagés des collines, conifères et panneaux HUD sur les poses choisies. Nuages lisibles ; ombres des voitures et conifères davantage allongées avec le nouvel azimut."
+        "synthese": "Larche : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux après de nuit. Les disques sont dégagés des collines, conifères et panneaux HUD sur les poses choisies. Nuages lisibles ; ombres des voitures et conifères davantage allongées avec le nouvel azimut.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 7,
@@ -288,7 +346,7 @@
         "archiveSha256": "49002415a98a46163783094ce7b2ddc401339b6a599ce7f04c1648b49a77f550",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -300,9 +358,17 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Baïkal : six paires lisibles. Quatre soleils entiers après de jour, deux lunes entières après de nuit. Aucune occultation par le HUD ou le décor sur les poses choisies. Nuages lisibles, ombres plus longues sur les voitures et le terrain ; aucune rupture statique manifeste repérée."
+        "synthese": "Baïkal : six paires lisibles. Quatre soleils entiers après de jour, deux lunes entières après de nuit. Aucune occultation par le HUD ou le décor sur les poses choisies. Nuages lisibles, ombres plus longues sur les voitures et le terrain ; aucune rupture statique manifeste repérée.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       },
       {
         "circuit": 8,
@@ -312,7 +378,7 @@
         "archiveSha256": "c67b4583b55e09d43b411e8fdb49764077aab98a9bbcebe4862fe2f57338118f",
         "comparabiliteHistorique": {
           "valide": true,
-          "observationsCompletes": true,
+          "observationsCompletes": false,
           "pairesAttendues": 6,
           "imagesAttendues": 12,
           "scenariosAttendus": [
@@ -324,24 +390,40 @@
             "nuit-cockpit"
           ],
           "erreurs": [],
-          "limites": []
+          "limites": [
+            "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+            "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+          ]
         },
-        "synthese": "Ovale des Forges : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux après de nuit, malgré l’inclinaison des vues sur le banking. Nuages visibles. Les ombres sont très allongées et restent présentes sur la piste inclinée ; leurs contours crénelés sont nettement plus étirés et saillants dans le cockpit p1, de jour comme de nuit."
+        "synthese": "Ovale des Forges : six paires lisibles. Soleil entier dans les quatre captures après de jour et lune entière dans les deux après de nuit, malgré l’inclinaison des vues sur le banking. Nuages visibles. Les ombres sont très allongées et restent présentes sur la piste inclinée ; leurs contours crénelés sont nettement plus étirés et saillants dans le cockpit p1, de jour comme de nuit.",
+        "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
       }
-    ]
+    ],
+    "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+    "observationsHistoriques": {
+      "images": 108,
+      "profilCompletPresent": 0,
+      "gpuModestePresent": 0,
+      "observationsCompletes": false,
+      "reexecutionCapture": false
+    }
   },
   "sourcesReceptionSHA256": {
-    "synthese": "d6535d0795c11f429b7dfffbd855bc68fed58443219982e01a6e69eab4d26f83",
+    "synthese": "efbf6dbe0facae09f2bb86a7e99c4d63ddffcf402ab67f6e2d605f2b4891e6df",
     "circuits": {
-      "0": "bdbf973b1aef649cfa41ab7a833b013214ee38e136f40f4ff2b82d5d9414352e",
-      "1": "2d4f03ac667ab5002243b52c12ca99cbdedbc527bc93eab619a4330a9cdd6f29",
-      "2": "abe441a59b553d3e1c6b7b8fcf68f1815c70dc8dbbae8f62703cb41cc78c77fd",
-      "3": "f56a783543c5f9391df633d7f4f0278d18e79abd878f574ba098ccc2eee8abd7",
-      "4": "fd4a0345234f4bc095de37d3c7ce3dd69404b80bc7b184c9a63d2a545637a43e",
-      "5": "563e0b6a0b0569928b49f7276ebf1df49e0c5ee51b7ad965b1bdde67365f41f8",
-      "6": "5684872b20eaba3728c8dad0e67f78b9ccba7243fa85156b70c6c9021f5a124e",
-      "7": "9811cb82054c9abdc71022eb0826c85d17a801931be07305548f70502ba02855",
-      "8": "396297cdae18cd7adeccdca2eb8285475b5c594ab790689f249af7faf0ee0664"
+      "0": "77fd2a94f69b226b5f33fe77321f80c950ed85e666dd917acf1d1a7494e6f2c3",
+      "1": "5a45cedb554bf85f9e84cc0072faf63098a741dfeb855eabede768248cf15ea0",
+      "2": "2ef87684382fd844ffc62388b1047d23e434b92db167d5d4e4d3087924646322",
+      "3": "2cfbd7a32f9e6d335df1630e163664f460e58f4010be06824778c0b047ddd58a",
+      "4": "ca4514c3343e404ddcb6811cfafad0e9db08bb1e459a8fa97e5183d072d829e7",
+      "5": "23bfc3d256bb3716c7555719c261c3d342eb39cb732538c6905f66350de522be",
+      "6": "f6039a82fb10186c62f71018600de179e7a64365a5b320b80d3af993a17f32fa",
+      "7": "92ff794c49d5aa2ae7ed9812b20ca85b5169d22929f07f6987b5ca8764274274",
+      "8": "98b6e8809649d683c6be1c1f0ded5eb67921e3ba774ac530b1fda21dc92190a2"
     }
   },
   "miresDistinctes": 1,
@@ -372,7 +454,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -384,7 +466,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -2925,14 +3014,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15308587259/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -2970,7 +3062,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -2982,7 +3074,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -5523,14 +5622,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15309045812/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -5568,7 +5670,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -5580,7 +5682,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -8121,14 +8230,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15308842059/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -8166,7 +8278,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -8178,7 +8290,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -10724,14 +10843,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15309260600/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -10769,7 +10891,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -10781,7 +10903,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -13323,14 +13452,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15309515279/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -13353,7 +13485,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -13365,7 +13497,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -15949,14 +16088,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15309230971/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -15994,7 +16136,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -16006,7 +16148,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -18585,14 +18734,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15308184481/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -18630,7 +18782,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -18642,7 +18794,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -21185,14 +21344,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15308637433/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     },
     {
       "format": "bitume-c1-reception-principale-v1",
@@ -21230,7 +21392,7 @@
       },
       "comparabiliteHistorique": {
         "valide": true,
-        "observationsCompletes": true,
+        "observationsCompletes": false,
         "pairesAttendues": 6,
         "imagesAttendues": 12,
         "scenariosAttendus": [
@@ -21242,7 +21404,14 @@
           "nuit-cockpit"
         ],
         "erreurs": [],
-        "limites": []
+        "limites": [
+          "jour-poursuite-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p1 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-poursuite-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "jour-cockpit-p2 : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-poursuite : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables.",
+          "nuit-cockpit : Réglages graphiques internes historiques incomplets (profil résolu complet, gpuModeste non consignés) : égalité intégrale non certifiable ; seuls les champs enregistrés sont comparables."
+        ]
       },
       "imagesIntegres": true,
       "avant": {
@@ -23798,14 +23967,17 @@
         "Mac distant GitHub Actions macos-15 standard ; ne qualifie pas le Mac personnel du demandeur.",
         "Images fixes avec rAF commandé : aucune mesure de FPS, de saccades ou de scintillement temporel.",
         "La visibilité est appréciée dans les PNG inspectés ; les projections seules ne prouvent pas un astre dégagé.",
-        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit."
+        "Deux poses de jour et une pose de nuit dans deux vues par circuit ; les résultats ne couvrent pas chaque mètre du circuit.",
+        "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable.",
+        "L’absence du profil interne empêche d’attribuer chaque différence de rendu, notamment de crénelage ou de reflets, au seul changement du soleil. Les constats de visibilité dans les PNG restent valables."
       ],
       "provenance": {
         "empreintesHtmlDeclareesConformes": true,
         "commitsDeclaresConformes": true,
         "preuve": "artefact-15309565478/CONTEXTE.json",
         "methode": "Empreintes et commits déclarés dans rapport.json et CONTEXTE.json comparés aux références attendues ; le HTML du jeu lui-même n’est pas reconstruit lors de cette réception."
-      }
+      },
+      "porteeComparabilite": "Les champs enregistrés sont comparables (circuit, véhicule, vue, pose, caméra, heure, dimensions et palier public). Les archives ne consignent ni profil résolu complet ni gpuModeste : l’égalité intégrale des réglages graphiques internes n’est pas certifiable."
     }
   ]
 }

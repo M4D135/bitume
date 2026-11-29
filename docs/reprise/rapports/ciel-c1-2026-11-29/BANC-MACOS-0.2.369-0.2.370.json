@@ -1,0 +1,6495 @@
+{
+  "format": "bitume-c1-banc-macos-v1",
+  "produitUTC": "2026-11-29T12:04:14.388203+00:00",
+  "provenance": {
+    "depot": "M4D135/bitume",
+    "run": 46258815796,
+    "job": 141333531896,
+    "artifact": 15310240048,
+    "urlRun": "https://github.com/M4D135/bitume/actions/runs/46258815796",
+    "urlJob": "https://github.com/M4D135/bitume/actions/runs/46258815796/job/141333531896",
+    "htmlAttendus": {
+      "avant": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+      "apres": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6"
+    },
+    "contexteCI": {
+      "run": "46258815796",
+      "avant": {
+        "commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+        "arbreSrc": "79c7623fa50b12adc5f55c32f9f003d5736c747f",
+        "htmlSha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902"
+      },
+      "apres": {
+        "commit": "a4e8c2eb4b2205490a9d9765c339a2e499d67720",
+        "arbreSrc": "d506ad5c9fa3fc7f813fbef2e680c9923398835b",
+        "htmlSha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6"
+      },
+      "resolutionDemandee": [
+        1280,
+        720
+      ],
+      "vue": "poursuite",
+      "qualite": "high",
+      "graine": 31,
+      "dureeSecondes": 20,
+      "chauffeSecondes": 1,
+      "ordre": "pilote circuit 0 avant/après ; circuits 1 à 8 uniquement si les deux mesures pilotes sont recevables ; même VM, séquentiel",
+      "horloge": "rAF natif et horloge réelle ; aucune injection de capture",
+      "machine": "Mac distant GitHub Actions macos-15 standard ; différent du Mac de David",
+      "limite": "La recevabilité du banc ne signifie pas que les seuils 60 images/s sont tenus. Elle ne qualifie pas le Mac de David."
+    }
+  },
+  "machine": {
+    "runner": "macos-15 standard",
+    "type": "VM distante GitHub Actions, différente du Mac de David",
+    "chrome": "Google Chrome 158.0.8127.37",
+    "node": "v24.22.3",
+    "macOS": "15.8.2",
+    "buildOS": "24H232",
+    "architecture": "arm64"
+  },
+  "sondePresentation": {
+    "valide": true,
+    "autoriseEssaiBitume": true,
+    "budgetMs": 45000,
+    "adaptateur": {
+      "vendor": "apple",
+      "architecture": "",
+      "device": "",
+      "description": "",
+      "logiciel": false
+    },
+    "visibilite": "visible",
+    "pixelsConformes": {
+      "page": 1,
+      "canvas": 1
+    },
+    "recevable": true,
+    "controles": {
+      "rapportPresent": true,
+      "presentationDeclareeValide": true,
+      "essaiBitumeAutorise": true,
+      "pageVisible": true,
+      "adaptateurNonLogiciel": true,
+      "sansErreur": true,
+      "peripheriqueConserve": true,
+      "pixels_page": true,
+      "pixels_canvas": true
+    },
+    "anomalies": []
+  },
+  "portee": {
+    "horloge": "réelle, callbacks requestAnimationFrame natifs ; aucune horloge commandée",
+    "vue": "poursuite",
+    "resolutionDemandee": [
+      1280,
+      720
+    ],
+    "qualite": "high",
+    "graine": 31,
+    "dureeSecondes": 20,
+    "chauffeSecondes": 1,
+    "repetitionsParVariante": 1,
+    "ordre": "circuits 0 à 8 ; avant puis après, séquentiellement sur la même VM",
+    "referenceQualification": "Mac de David à 1390×1295 ; ces mesures de VM 1280×720 ne le remplacent pas",
+    "interpretation": "p50/p95/pire du banc sont des intervalles de callbacks ; renduPrincipal compte les dessins effectifs. Les deux lectures restent séparées.",
+    "limites": [
+      "Un seul passage par version et circuit, dans un ordre avant/après fixe ; pas de conclusion statistique sur les écarts ni de séparation de la charge de la VM et des caches du pilote.",
+      "Le même état initial est demandé ; la progression de simulation peut différer lorsque les longs intervalles sont bridés.",
+      "Jour, été et poursuite uniquement ; aucune qualification de cockpit, nuit, cycle complet ni Route sans fin.",
+      "Aucune cadence n’est tirée des campagnes de captures à horloge commandée."
+    ]
+  },
+  "bilan": {
+    "rapportsAttendus": 18,
+    "rapportsPresents": 18,
+    "mesuresChronometrees": 18,
+    "mesuresValides": 18,
+    "pairesComparables": 9,
+    "avant": {
+      "mesuresValides": 9,
+      "circuitsCriteresRafTenus": 0,
+      "circuitsCriteresRenduTenus": 0,
+      "criteresRafTousTenus": false,
+      "criteresRenduTousTenus": false,
+      "ipsRenduMin": 44.56,
+      "ipsRenduMax": 59.3
+    },
+    "apres": {
+      "mesuresValides": 9,
+      "circuitsCriteresRafTenus": 0,
+      "circuitsCriteresRenduTenus": 0,
+      "criteresRafTousTenus": false,
+      "criteresRenduTousTenus": false,
+      "ipsRenduMin": 35.47,
+      "ipsRenduMax": 57.15
+    }
+  },
+  "diagnostic": {
+    "erreursFatalesObservees": {},
+    "erreursObservees": {},
+    "rapportsAbsents": [],
+    "sondePresentationRecevable": true
+  },
+  "paires": [
+    {
+      "circuit": 0,
+      "nom": "Circuit des Longues Ombres",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.3,
+          "p95": 48,
+          "pire": -434.9,
+          "ipsCalculees": -9.1
+        },
+        "renduPrincipal": {
+          "ips": -9.09,
+          "p95": 48,
+          "pire": -434.9
+        },
+        "simulationEcoulee": 0.208
+      }
+    },
+    {
+      "circuit": 1,
+      "nom": "Promenade de la Corniche",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.0,
+          "p95": 10.0,
+          "pire": 149.7,
+          "ipsCalculees": -4.5
+        },
+        "renduPrincipal": {
+          "ips": -4.5,
+          "p95": 10.0,
+          "pire": 149.7
+        },
+        "simulationEcoulee": -0.075
+      }
+    },
+    {
+      "circuit": 2,
+      "nom": "Boucle des Eaux Dormantes",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.0,
+          "p95": 1.5,
+          "pire": 188.7,
+          "ipsCalculees": 0.45
+        },
+        "renduPrincipal": {
+          "ips": 0.45,
+          "p95": 1.5,
+          "pire": 188.7
+        },
+        "simulationEcoulee": -0.117
+      }
+    },
+    {
+      "circuit": 3,
+      "nom": "Circuit du Second Écho",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": -0.1,
+          "p95": 5.4,
+          "pire": -380.8,
+          "ipsCalculees": -3.0
+        },
+        "renduPrincipal": {
+          "ips": -2.99,
+          "p95": 5.4,
+          "pire": -380.8
+        },
+        "simulationEcoulee": 0.017
+      }
+    },
+    {
+      "circuit": 4,
+      "nom": "Passe du Beau Temps",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.0,
+          "p95": -15.1,
+          "pire": 12.6,
+          "ipsCalculees": 5.37
+        },
+        "renduPrincipal": {
+          "ips": 5.36,
+          "p95": -15.1,
+          "pire": 12.6
+        },
+        "simulationEcoulee": 0.117
+      }
+    },
+    {
+      "circuit": 5,
+      "nom": "Lacets de l’Aiglière",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": -0.1,
+          "p95": -13.6,
+          "pire": 81.5,
+          "ipsCalculees": 2.92
+        },
+        "renduPrincipal": {
+          "ips": 2.97,
+          "p95": -13.6,
+          "pire": 81.5
+        },
+        "simulationEcoulee": 0.033
+      }
+    },
+    {
+      "circuit": 6,
+      "nom": "Descente des Freins Chauds",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.0,
+          "p95": 0,
+          "pire": 54.7,
+          "ipsCalculees": -0.25
+        },
+        "renduPrincipal": {
+          "ips": -0.25,
+          "p95": 0,
+          "pire": 54.7
+        },
+        "simulationEcoulee": -0.017
+      }
+    },
+    {
+      "circuit": 7,
+      "nom": "Circuit de la Glace Vive",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": -0.1,
+          "p95": -16.1,
+          "pire": 301.2,
+          "ipsCalculees": 7.85
+        },
+        "renduPrincipal": {
+          "ips": 7.84,
+          "p95": -16.1,
+          "pire": 301.2
+        },
+        "simulationEcoulee": 0.367
+      }
+    },
+    {
+      "circuit": 8,
+      "nom": "Autodrome des Alizés",
+      "comparable": true,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": true,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true,
+        "memeProfilRendu": true
+      },
+      "anomalies": [],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.0,
+          "p95": -13.3,
+          "pire": 32.2,
+          "ipsCalculees": 2.3
+        },
+        "renduPrincipal": {
+          "ips": 2.31,
+          "p95": -13.3,
+          "pire": 32.2
+        },
+        "simulationEcoulee": 0.608
+      }
+    }
+  ],
+  "resultats": [
+    {
+      "circuit": 0,
+      "circuitId": "forets-du-pacifique",
+      "nom": "Circuit des Longues Ombres",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-0.json",
+      "sha256RapportBrut": "be1037f37f30f64f2b9b5eade7d7e66b40ebe9446a597735cded10a05cc6b67c",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 0,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 0,
+        "circuitId": "forets-du-pacifique",
+        "graineCircuit": 11,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953218782,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.02,
+        "images": 892,
+        "p50": 16.7,
+        "p95": 35,
+        "pire": 1251.4,
+        "ipsCalculees": 44.56
+      },
+      "renduPrincipal": {
+        "images": 892,
+        "ips": 44.56,
+        "p95": 35,
+        "pire": 1251.4
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3930.3,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 17.49999999999922,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 972.1150451909652,
+            "d": 4.495690989182554,
+            "v": 67.49016161596631
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 0,
+      "circuitId": "forets-du-pacifique",
+      "nom": "Circuit des Longues Ombres",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-0.json",
+      "sha256RapportBrut": "1c0e6349508883ea67e8edcd791e02c735a6826eab90d533d00a32f32740ed2b",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 0,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 0,
+        "circuitId": "forets-du-pacifique",
+        "graineCircuit": 11,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953254645,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.02,
+        "images": 710,
+        "p50": 17,
+        "p95": 83,
+        "pire": 816.5,
+        "ipsCalculees": 35.46
+      },
+      "renduPrincipal": {
+        "images": 710,
+        "ips": 35.47,
+        "p95": 83,
+        "pire": 816.5
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 4546,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 17.70833333333254,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 986.2225973228433,
+            "d": 4.568573189617103,
+            "v": 67.95382123078107
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 1,
+      "circuitId": "marseille",
+      "nom": "Promenade de la Corniche",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-1.json",
+      "sha256RapportBrut": "b02222612980c884e25b2ae3fee18ec805a00730e63152f7692da32a98ddca42",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 1,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 1,
+        "circuitId": "marseille",
+        "graineCircuit": 313,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953291142,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1186,
+        "p50": 16.7,
+        "p95": 18.8,
+        "pire": 83.3,
+        "ipsCalculees": 59.3
+      },
+      "renduPrincipal": {
+        "images": 1186,
+        "ips": 59.3,
+        "p95": 18.8,
+        "pire": 83.3
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 2883.6,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 20.174999999999066,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1441.7334768099863,
+            "d": -1.4019041118595865,
+            "v": 35.026286988009595
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 1,
+      "circuitId": "marseille",
+      "nom": "Promenade de la Corniche",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-1.json",
+      "sha256RapportBrut": "fd02a33ad45fe38ff8411209d7d26a4b53bdef3dc3818510a506bafcae7b6fe8",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 1,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 1,
+        "circuitId": "marseille",
+        "graineCircuit": 313,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953321470,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1096,
+        "p50": 16.7,
+        "p95": 28.8,
+        "pire": 233,
+        "ipsCalculees": 54.8
+      },
+      "renduPrincipal": {
+        "images": 1096,
+        "ips": 54.8,
+        "p95": 28.8,
+        "pire": 233
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3533,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 20.09999999999907,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1439.1247955621002,
+            "d": -1.4018046659097565,
+            "v": 34.90491389934978
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 2,
+      "circuitId": "karst-et-lagon",
+      "nom": "Boucle des Eaux Dormantes",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-2.json",
+      "sha256RapportBrut": "a430ca8b932750745336aedb78d2bac56b732c760510c587ef1feddd8f5264e3",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 2,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 2,
+        "circuitId": "karst-et-lagon",
+        "graineCircuit": 131,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953354598,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1006,
+        "p50": 16.7,
+        "p95": 31.7,
+        "pire": 719.5,
+        "ipsCalculees": 50.3
+      },
+      "renduPrincipal": {
+        "images": 1006,
+        "ips": 50.3,
+        "p95": 31.7,
+        "pire": 719.5
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 4516.4,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.24999999999912,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1075.4447017116763,
+            "d": -1.8415288008923762,
+            "v": 28.362029628172547
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 2,
+      "circuitId": "karst-et-lagon",
+      "nom": "Boucle des Eaux Dormantes",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-2.json",
+      "sha256RapportBrut": "27ee05b86e3e7c11d8d5fafb8cc7d22076ef8a6e322119b384e829c65ee4b724",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 2,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 2,
+        "circuitId": "karst-et-lagon",
+        "graineCircuit": 131,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953388643,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1015,
+        "p50": 16.7,
+        "p95": 33.2,
+        "pire": 908.2,
+        "ipsCalculees": 50.75
+      },
+      "renduPrincipal": {
+        "images": 1015,
+        "ips": 50.75,
+        "p95": 33.2,
+        "pire": 908.2
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3441.3,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.13333333333246,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1072.1893939738638,
+            "d": -1.8293483418271752,
+            "v": 27.372057462310494
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 3,
+      "circuitId": "sierra",
+      "nom": "Circuit du Second Écho",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-3.json",
+      "sha256RapportBrut": "5a9b332948033d9f316c529ee446a292772da7e365f59033d4edd2838613d3c3",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 3,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 3,
+        "circuitId": "sierra",
+        "graineCircuit": 271,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953422088,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1005,
+        "p50": 16.8,
+        "p95": 32.5,
+        "pire": 968.6,
+        "ipsCalculees": 50.25
+      },
+      "renduPrincipal": {
+        "images": 1005,
+        "ips": 50.25,
+        "p95": 32.5,
+        "pire": 968.6
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 2981.6,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.13333333333246,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1100.7339968524648,
+            "d": 1.2002253514729315,
+            "v": 54.957941824955014
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 3,
+      "circuitId": "sierra",
+      "nom": "Circuit du Second Écho",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-3.json",
+      "sha256RapportBrut": "5fdbb9e1a5eec824943595e697a8b6ed4d86078fb56a726484911b5be1c1cf9c",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 3,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 3,
+        "circuitId": "sierra",
+        "graineCircuit": 271,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953453139,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.02,
+        "images": 946,
+        "p50": 16.7,
+        "p95": 37.9,
+        "pire": 587.8,
+        "ipsCalculees": 47.25
+      },
+      "renduPrincipal": {
+        "images": 946,
+        "ips": 47.26,
+        "p95": 37.9,
+        "pire": 587.8
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3408.5,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.149999999999125,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1101.648224011502,
+            "d": 1.1548400614538001,
+            "v": 55.0092777406248
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 4,
+      "circuitId": "nord-atlantique",
+      "nom": "Passe du Beau Temps",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-4.json",
+      "sha256RapportBrut": "5a115431f69533a4a68764ca0ae8894f81e0a89410b18b10026d11529b462d74",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 4,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 4,
+        "circuitId": "nord-atlantique",
+        "graineCircuit": 223,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953485980,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 955,
+        "p50": 16.7,
+        "p95": 34.3,
+        "pire": 1370.3,
+        "ipsCalculees": 47.75
+      },
+      "renduPrincipal": {
+        "images": 955,
+        "ips": 47.75,
+        "p95": 34.3,
+        "pire": 1370.3
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 5150.1,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 18.708333333332483,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 806.0483266005685,
+            "d": 4.709342620316831,
+            "v": 62.20194545261252
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 4,
+      "circuitId": "nord-atlantique",
+      "nom": "Passe du Beau Temps",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-4.json",
+      "sha256RapportBrut": "3adab0eb475433b081d8675116cca2e6da3e12a21c3e68a27cf827d91216bbdb",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 4,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 4,
+        "circuitId": "nord-atlantique",
+        "graineCircuit": 223,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953520133,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.01,
+        "images": 1063,
+        "p50": 16.7,
+        "p95": 19.2,
+        "pire": 1382.9,
+        "ipsCalculees": 53.12
+      },
+      "renduPrincipal": {
+        "images": 1063,
+        "ips": 53.11,
+        "p95": 19.2,
+        "pire": 1382.9
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3893.8,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 18.824999999999143,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 813.3248464708904,
+            "d": 4.71552253061199,
+            "v": 62.516659518994466
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 5,
+      "circuitId": "route-des-cimes",
+      "nom": "Lacets de l’Aiglière",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-5.json",
+      "sha256RapportBrut": "4b646682f84fae703e274fc7d0813082ff035a25d02a805588bcd3150642cba2",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 5,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953553283,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1024,
+        "p50": 16.8,
+        "p95": 33.3,
+        "pire": 637.5,
+        "ipsCalculees": 51.2
+      },
+      "renduPrincipal": {
+        "images": 1023,
+        "ips": 51.15,
+        "p95": 33.3,
+        "pire": 637.5
+      },
+      "rendusParCallback": 0.999,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3449,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.19166666666579,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1201.7327252169634,
+            "d": -2.53874817729547,
+            "v": 36.96726059255798
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 5,
+      "circuitId": "route-des-cimes",
+      "nom": "Lacets de l’Aiglière",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-5.json",
+      "sha256RapportBrut": "66a17b4ecaa8424f4779acd602560ba1fd9b707fe1a39ba5eba86671cf3999e1",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 5,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953585714,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.01,
+        "images": 1083,
+        "p50": 16.7,
+        "p95": 19.7,
+        "pire": 719,
+        "ipsCalculees": 54.12
+      },
+      "renduPrincipal": {
+        "images": 1083,
+        "ips": 54.12,
+        "p95": 19.7,
+        "pire": 719
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3321.2,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.22499999999912,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1202.9687144583222,
+            "d": -2.5053023336970304,
+            "v": 37.20473825395108
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 6,
+      "circuitId": "larche",
+      "nom": "Descente des Freins Chauds",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-6.json",
+      "sha256RapportBrut": "c3c6ea47247f0480d8769f6d71944aead8dc41ea65b029e18e83e916d6e42d33",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 6,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 6,
+        "circuitId": "larche",
+        "graineCircuit": 210,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 14336.3,
+          "fin": 15155.9
+        }
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953617252,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1148,
+        "p50": 16.7,
+        "p95": 19,
+        "pire": 180.7,
+        "ipsCalculees": 57.4
+      },
+      "renduPrincipal": {
+        "images": 1148,
+        "ips": 57.4,
+        "p95": 19,
+        "pire": 180.7
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 6386.5,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 20.083333333332405,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 339.6787051160791,
+            "d": 3.4812136780698095,
+            "v": 0.7303542880693634
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 6,
+      "circuitId": "larche",
+      "nom": "Descente des Freins Chauds",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-6.json",
+      "sha256RapportBrut": "24cb523dd2e7b9770bb07526373ff4680cde3cb7eb1770aa9ce72a94952dd95b",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 6,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 6,
+        "circuitId": "larche",
+        "graineCircuit": 210,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 14336.3,
+          "fin": 15155.9
+        }
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953652613,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 1143,
+        "p50": 16.7,
+        "p95": 19,
+        "pire": 235.4,
+        "ipsCalculees": 57.15
+      },
+      "renduPrincipal": {
+        "images": 1143,
+        "ips": 57.15,
+        "p95": 19,
+        "pire": 235.4
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 6651.4,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 20.06666666666574,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 339.68805565648654,
+            "d": 3.47364372195961,
+            "v": 0.6994899038048249
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 7,
+      "circuitId": "baikal",
+      "nom": "Circuit de la Glace Vive",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-7.json",
+      "sha256RapportBrut": "2aec56befe48dc0d42fb48fce1741b301f0119a387483c50b95cf859606eea19",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 7,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 7,
+        "circuitId": "baikal",
+        "graineCircuit": 179,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953688264,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.02,
+        "images": 929,
+        "p50": 16.8,
+        "p95": 35.3,
+        "pire": 867.7,
+        "ipsCalculees": 46.4
+      },
+      "renduPrincipal": {
+        "images": 929,
+        "ips": 46.41,
+        "p95": 35.3,
+        "pire": 867.7
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 3228.7,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 18.81666666666581,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 807.8939064066844,
+            "d": 1.3757709875853592,
+            "v": 38.80150211029199
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 7,
+      "circuitId": "baikal",
+      "nom": "Circuit de la Glace Vive",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-7.json",
+      "sha256RapportBrut": "ec7793fa157b06b3e8e3a953cd7e45fe95ab8d58939d524c6557ab229679fbe5",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 7,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 7,
+        "circuitId": "baikal",
+        "graineCircuit": 179,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953719844,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.02,
+        "images": 1086,
+        "p50": 16.7,
+        "p95": 19.2,
+        "pire": 1168.9,
+        "ipsCalculees": 54.25
+      },
+      "renduPrincipal": {
+        "images": 1086,
+        "ips": 54.25,
+        "p95": 19.2,
+        "pire": 1168.9
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 2991.5,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 19.183333333332456,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 822.5643811177579,
+            "d": 1.4812831711373464,
+            "v": 41.058855103830716
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 8,
+      "circuitId": "ovale-des-forges",
+      "nom": "Autodrome des Alizés",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-8.json",
+      "sha256RapportBrut": "0a679daaced1f0bad532de893220aca73a3c4a7c549770f3145176f2320f63a4",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 8,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 8,
+        "circuitId": "ovale-des-forges",
+        "graineCircuit": 347,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "1vohxp5",
+          "tentatives": 1,
+          "date": 1795953752529,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20,
+        "images": 981,
+        "p50": 16.7,
+        "p95": 32.8,
+        "pire": 1388.6,
+        "ipsCalculees": 49.05
+      },
+      "renduPrincipal": {
+        "images": 981,
+        "ips": 49.05,
+        "p95": 32.8,
+        "pire": 1388.6
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 2051.1,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 18.32499999999917,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1091.5564529930784,
+            "d": -0.9663115131353183,
+            "v": 36.049218743298766
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 8,
+      "circuitId": "ovale-des-forges",
+      "nom": "Autodrome des Alizés",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-8.json",
+      "sha256RapportBrut": "54ac4d7b2b2ea766a484aa45cf5d27fdee3c5bade3205695acc45e99c0bdebef",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 8,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 8,
+        "circuitId": "ovale-des-forges",
+        "graineCircuit": 347,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "detection": {
+        "demandee": "passer",
+        "observateur": {
+          "installe": true,
+          "actif": false,
+          "apparitions": 1,
+          "clics": 1,
+          "origines": [
+            "observateur"
+          ],
+          "arret": "titre"
+        },
+        "panneau": {
+          "visible": false,
+          "progression": 0,
+          "texte": "Préparation du test WebGPU…"
+        },
+        "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+        "cleCache": "bitume.detection.v1",
+        "cache": {
+          "revision": 7,
+          "statut": "interrompu",
+          "motif": "annule",
+          "empreinte": "eku1o7",
+          "tentatives": 1,
+          "date": 1795953782965,
+          "methode": "mini-webgpu"
+        },
+        "erreurCache": null,
+        "resultatExposeParCache": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        }
+      },
+      "profilBanc": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "profilAuTitre": {
+        "gpuModeste": true,
+        "profil": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "auto",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": "auto",
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": false
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 0,
+              "hz": 0
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "palier": 1,
+        "ancre": "high"
+      },
+      "raf": {
+        "duree": 20.02,
+        "images": 1028,
+        "p50": 16.7,
+        "p95": 19.5,
+        "pire": 1420.8,
+        "ipsCalculees": 51.35
+      },
+      "renduPrincipal": {
+        "images": 1028,
+        "ips": 51.36,
+        "p95": 19.5,
+        "pire": 1420.8
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 2428.9,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 18.93333333333247,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1112.9871791984506,
+            "d": -1.0922477748148525,
+            "v": 34.23049901969431
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    }
+  ]
+}

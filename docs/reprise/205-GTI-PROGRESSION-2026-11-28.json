@@ -1,6 +1,6 @@
 {
   "format": "bitume-205-gti-progress/v1",
-  "updated_at": "2026-11-29T01:22:04+01:00",
+  "updated_at": "2026-11-29T10:49:42+01:00",
   "task": "Terminer et publier la livraison autonome 205 GTI r6 : captures, six couleurs, LOD, collision et six aiguilles.",
   "status": "r6_published_and_qualified",
   "base_commit": "c988b310fe93d25b81115880f19bc5debc77006a",
@@ -143,10 +143,10 @@
   "known_issues": [
     "Reconstruction photographique : galbes et matières encore perfectibles ; pas un scan ni une certification de photoréalisme.",
     "LOD 2 destiné à la distance : facettisation des reflets et des optiques visible en gros plan. Conserver le modèle détaillé pour le cockpit.",
-    "Intégration au catalogue, conduite, physique et shaders du jeu à traiter séparément ; aucune cadence matérielle mesurée pour cet asset.",
-    "Qualification autonome 205 GTI réussie. La CI générale du jeu est distincte ; dernière base analysée 4935bc6 : 214 suites Node réussies et 49 en échec. Le relevé du run de publication figure dans ci-publication.json ; cette passe ne modifie aucun test ni source du jeu."
+    "Intégration partielle déjà présente dans Bitume 0.2.369 : catalogue, six teintes, plateau GTI, roues/volant/aiguilles, conduite et PhysX. Feu moteur à l’avant raccordé depuis 0.2.364. Restent notamment conducteur, rétroviseur intérieur, vernis et échappements ; le proxy de collision autonome n’est pas lu par le jeu. Voir 205-GTI-LOTS-2026-11-28.md.",
+    "Historique de publication r6 : Qualification autonome 205 GTI réussie. La CI générale du jeu est distincte ; dernière base analysée 4935bc6 : 214 suites Node réussies et 49 en échec. Le relevé du run de publication figure dans ci-publication.json ; cette passe ne modifie aucun test ni source du jeu. Consulter REPRISE.md pour l’état courant du jeu ; cette observation de CI ne décrit pas les commits ultérieurs."
   ],
-  "next_action": "Modèle autonome r6 livré et qualifié. Pour le prochain chantier, lire modeles/peugeot-205-gti/INTEGRATION.md et docs/reprise/205-GTI-LOTS-2026-11-28.md : branchement du catalogue, conduite de traction, physique et shaders à traiter séparément. Aucun rendu ni transfert r6 en attente.",
+  "next_action": "Livraison autonome r6 terminée : aucun export, rendu ou transfert en attente. La 205 est déjà intégrée depuis 0.2.361, sa conduite de traction depuis 0.2.369 et son feu moteur avant depuis 0.2.364. Poursuivre les seuls lots ouverts dans docs/reprise/205-GTI-LOTS-2026-11-28.md, en coordination avec le chantier général C1. Le présent journal suit le modèle autonome ; aucun nouveau travail runtime n’a été réalisé dans cette reprise.",
   "history": [
     {
       "at": "2026-11-28T23:16:43+01:00",
@@ -230,6 +230,12 @@
       "event": "R6 publiée sur main et récupérée : arbre e18647b identique au candidat. Qualification autonome du commit entièrement réussie, artefact de rapports conservé. Aucun calcul, transfert ni contrôle modèle en attente.",
       "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
       "ci_run": 46205815222
+    },
+    {
+      "at": "2026-11-29T10:49:42+01:00",
+      "event": "Reprise « Continuer la 205 GTI » : main et qualification GitHub r6 revérifiés ; 68 empreintes positives (16 scripts, 24 fichiers de livraison, 16 vues, cinq planches, sept images techniques). Notices, journal et état courant réconciliés avec l’intégration déjà présente en 0.2.369 ; aucune géométrie, image ou source du jeu modifiée.",
+      "reviewed_main": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+      "receipt": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json"
     }
   ],
   "last_checkpoint_commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
@@ -332,5 +338,17 @@
     "published_model_files": 52,
     "rendered_views": 16,
     "contact_sheets": 5
+  },
+  "current_integration": {
+    "reviewed_at": "2026-11-29T10:49:42+01:00",
+    "reviewed_commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+    "version": "0.2.369",
+    "status": "partially_integrated",
+    "model_in_game_since": "0.2.361",
+    "traction_in_game_since": "0.2.369",
+    "engine_fire_front_since": "0.2.364",
+    "tracking": "docs/reprise/205-GTI-LOTS-2026-11-28.md",
+    "receipt": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json",
+    "runtime_changed_in_this_reprise": false
   }
 }
