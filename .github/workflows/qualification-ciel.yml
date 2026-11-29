@@ -1,0 +1,141 @@
+name: Qualification C1 — ciel avant et après
+
+on:
+  push:
+    branches: [qualification-c1-20261129]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-ciel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  objet-construit:
+    name: Objet HTML immuable pour le commit final
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tools
+      - name: Reconstruire exactement la version candidate
+        shell: bash
+        run: |
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' 'c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6' 'dist/bitume.html' | sha256sum --check
+      - name: Créer uniquement le blob Git sans changer aucune référence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, urllib.request
+          html = pathlib.Path('dist/bitume.html').read_bytes()
+          sha256 = hashlib.sha256(html).hexdigest()
+          attendu = 'fde0f6266ad3db732bc2e878b41bd6f59c7bb780'
+          blob_local = hashlib.sha1(b'blob ' + str(len(html)).encode() + b'\0' + html).hexdigest()
+          if blob_local != attendu or len(html) != 20568961:
+              raise SystemExit('Objet HTML différent de la candidate revue')
+          # Une seule écriture : objet de contenu immuable. Aucune route trees,
+          # commits, refs ou contents n'est appelée et aucune branche ne bouge.
+          corps = json.dumps({'content': base64.b64encode(html).decode('ascii'), 'encoding': 'base64'}).encode()
+          requete = urllib.request.Request(
+              'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/git/blobs',
+              data=corps, method='POST', headers={
+                  'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                  'Accept': 'application/vnd.github+json',
+                  'Content-Type': 'application/json',
+                  'X-GitHub-Api-Version': '2022-11-28'})
+          with urllib.request.urlopen(requete, timeout=120) as reponse:
+              blob = json.load(reponse)
+          if blob['sha'] != attendu:
+              raise SystemExit('GitHub a renvoyé une empreinte inattendue')
+          dossier = pathlib.Path('objet-construit'); dossier.mkdir()
+          rapport = {'blob': blob['sha'], 'sha256': sha256, 'octets': len(html),
+                     'source': os.environ['GITHUB_SHA'], 'referenceModifiee': False,
+                     'version': json.loads(pathlib.Path('VERSION.json').read_text()),
+                     'taille': json.loads(pathlib.Path('SIZE.json').read_text())}
+          (dossier / 'objet.json').write_text(json.dumps(rapport, indent=2) + '\n')
+          print('Objet HTML immuable : ' + blob['sha'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-objet-construit-${{ github.sha }}
+          path: objet-construit/
+          if-no-files-found: error
+          retention-days: 14
+  captures:
+    name: Ciel · ${{ matrix.campagne }} · circuit ${{ matrix.circuit }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        campagne: [principale, complementaire]
+        circuit: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        include:
+          - campagne: route
+            circuit: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Préparer les deux pages exactes et le pilote logiciel
+        shell: bash
+        env:
+          BASE: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+        run: |
+          mkdir -p qualification-ciel
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git show "$BASE:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' 'c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6' 'dist/bitume.html' | sha256sum --check
+          sha256sum "$RUNNER_TEMP/bitume-avant.html" dist/bitume.html > qualification-ciel/HTML.sha256
+          google-chrome --version > qualification-ciel/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel/ENVIRONNEMENT.txt
+          uname -a >> qualification-ciel/ENVIRONNEMENT.txt
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+      - name: Capturer les mêmes vues et heures en fenêtre WebGPU
+        shell: bash
+        timeout-minutes: 18
+        env:
+          CHROME: google-chrome
+          CIRCUIT: ${{ matrix.circuit }}
+          CAMPAGNE: ${{ matrix.campagne }}
+        run: |
+          shopt -s nullglob
+          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
+          test "${#pilotes[@]}" -eq 1
+          export VK_DRIVER_FILES="${pilotes[0]}"
+          xvfb-run -a node tools/qualification/ciel-captures.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" \
+            --avant-commit d45f7e3782911bcfcfeaedcecdc9de305f842b03 \
+            --apres dist/bitume.html --sortie "qualification-ciel/${CAMPAGNE}-circuit-${CIRCUIT}" \
+            --circuit "$CIRCUIT" --campagne "$CAMPAGNE" --pilote vulkan-mesa --taille 960,540 --attendre 180000
+      - name: Conserver les images et diagnostics, même en cas d'échec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-${{ matrix.campagne }}-circuit-${{ matrix.circuit }}-${{ github.sha }}
+          path: qualification-ciel/
+          if-no-files-found: error
+          retention-days: 14

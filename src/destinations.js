@@ -4,6 +4,12 @@
 (function (B) {
   'use strict';
 
+  // C1 : même convention que decor.js, hauteur puis azimut FERRO en degrés ; calcul seulement au chargement.
+  function directionSoleil(hauteur, azimut) {
+    const h = hauteur * Math.PI / 180, a = azimut * Math.PI / 180;
+    return [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
+  }
+
   const CATALOGUE = Object.freeze([
     Object.freeze({ id: 'fjord', nom: 'Fjord-d’Argent', lieu: 'Norvège · fjord de granit et cascade', theme: 'fjord', graine: 223, longueur: 5100 }),
     Object.freeze({ id: 'carpates', nom: 'Crêtes-des-Carpates', lieu: 'Roumanie · col boisé et citadelle', theme: 'carpates', graine: 241, longueur: 5300 }),
@@ -17,7 +23,7 @@
     fjord: Object.freeze({
       atmosphere: Object.freeze({
         skyTop: [.13, .28, .48], skyBottom: [.58, .68, .76], fog: [.54, .64, .72],
-        sunDirection: [-.42, .56, -.36], sunColor: [1.22, 1.18, 1.10], ambient: [.30, .35, .42],
+        sunDirection: directionSoleil(19, 140), sunColor: [1.22, 1.18, 1.10], ambient: [.30, .35, .42],
         fogDensity: .00085, wind: .75, biome: 'montagne'
       }),
       herbe: [.17, .31, .16], herbeClaire: [.25, .40, .21], terre: [.26, .24, .21],
@@ -28,7 +34,7 @@
     carpates: Object.freeze({
       atmosphere: Object.freeze({
         skyTop: [.16, .34, .58], skyBottom: [.64, .73, .80], fog: [.58, .66, .72],
-        sunDirection: [.36, .64, -.32], sunColor: [1.30, 1.22, 1.04], ambient: [.31, .35, .37],
+        sunDirection: directionSoleil(18, 48), sunColor: [1.30, 1.22, 1.04], ambient: [.31, .35, .37],
         fogDensity: .00080, wind: .55, biome: 'montagne'
       }),
       herbe: [.20, .35, .14], herbeClaire: [.30, .45, .18], terre: [.31, .25, .17],
@@ -39,7 +45,7 @@
     ecosse: Object.freeze({
       atmosphere: Object.freeze({
         skyTop: [.20, .30, .44], skyBottom: [.62, .66, .70], fog: [.58, .62, .66],
-        sunDirection: [-.30, .48, .50], sunColor: [1.16, 1.14, 1.06], ambient: [.32, .35, .39],
+        sunDirection: directionSoleil(19, 211), sunColor: [1.16, 1.14, 1.06], ambient: [.32, .35, .39],
         fogDensity: .00120, wind: .90, biome: 'foret'
       }),
       herbe: [.22, .32, .17], herbeClaire: [.39, .26, .34], terre: [.28, .23, .18],
@@ -50,7 +56,7 @@
     sierra: Object.freeze({
       atmosphere: Object.freeze({
         skyTop: [.12, .32, .62], skyBottom: [.84, .70, .52], fog: [.72, .56, .40],
-        sunDirection: [.56, .62, -.28], sunColor: [1.40, 1.18, .86], ambient: [.38, .33, .28],
+        sunDirection: directionSoleil(20, 285), sunColor: [1.40, 1.18, .86], ambient: [.38, .33, .28],
         fogDensity: .00060, wind: .65, biome: 'desert'
       }),
       herbe: [.54, .36, .20], herbeClaire: [.68, .48, .27], terre: [.58, .31, .16],
@@ -61,7 +67,7 @@
     corail: Object.freeze({
       atmosphere: Object.freeze({
         skyTop: [.09, .44, .78], skyBottom: [.70, .86, .93], fog: [.66, .82, .89],
-        sunDirection: [.22, .74, -.30], sunColor: [1.38, 1.28, 1.04], ambient: [.35, .41, .44],
+        sunDirection: directionSoleil(20, 125), sunColor: [1.38, 1.28, 1.04], ambient: [.35, .41, .44],
         fogDensity: .00072, wind: .70, biome: 'cote'
       }),
       herbe: [.18, .44, .18], herbeClaire: [.28, .54, .23], terre: [.52, .46, .30],
@@ -72,7 +78,7 @@
     andes: Object.freeze({
       atmosphere: Object.freeze({
         skyTop: [.07, .24, .58], skyBottom: [.58, .70, .84], fog: [.58, .68, .80],
-        sunDirection: [-.32, .76, -.34], sunColor: [1.36, 1.28, 1.14], ambient: [.30, .35, .43],
+        sunDirection: directionSoleil(18, 317), sunColor: [1.36, 1.28, 1.14], ambient: [.30, .35, .43],
         fogDensity: .00062, wind: .85, biome: 'montagne'
       }),
       herbe: [.30, .36, .19], herbeClaire: [.42, .44, .24], terre: [.40, .31, .22],

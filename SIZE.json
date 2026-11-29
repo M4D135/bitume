@@ -1,8 +1,8 @@
 {
-  "version": "0.2.369",
-  "raw": 20567419,
-  "gzip": 6089873,
-  "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+  "version": "0.2.370",
+  "raw": 20568961,
+  "gzip": 6090396,
+  "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
@@ -34,7 +34,7 @@
     "larche-vinadio-decor.js": 56611,
     "marseille.js": 14511,
     "marseille-decor.js": 51729,
-    "destinations.js": 20963,
+    "destinations.js": 21319,
     "virages.js": 11606,
     "ferro/vehicle-dynamics.js": 3980,
     "pneus.js": 10317,
@@ -59,8 +59,8 @@
     "lieux.js": 61601,
     "herbier-wasm.js": 11016,
     "lagon.js": 8024,
-    "ovale-forges-decor.js": 14880,
-    "decor.js": 224429,
+    "ovale-forges-decor.js": 14998,
+    "decor.js": 225280,
     "physique.js": 31423,
     "faune.js": 30792,
     "aeriens.js": 30687,
@@ -120,7 +120,7 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 576703,
+    "jeu.js": 576920,
     "index.html": 86781,
     "style.css": 225507
   }

@@ -333,7 +333,9 @@
   // et au lever du cycle (rendreImage).
   function profondeurOmbre(sol, etendue) {
     const y = Math.max(.12, sol[1]), sinus = y / Math.hypot(sol[0], y, sol[2]);
-    return 2 * (etendue * Math.sqrt(Math.max(0, 1 - sinus * sinus)) / Math.max(.25, sinus) + 30);
+    // Le seuil .25 tronquait le volume sous 14,5° : le levant et le couchant perdaient leurs ombres.
+    // Garder le sinus effectivement normalisé par FERRO ; la largeur de l'atlas (et ses texels) ne change pas.
+    return 2 * (etendue * Math.sqrt(Math.max(0, 1 - sinus * sinus)) / Math.max(1e-6, sinus) + 30);
   }
   function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief) {
     // Le décor est bâti sur un palier « ancre » (voir « profils graphiques du menu ») : la même piste ne se
