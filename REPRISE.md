@@ -6,7 +6,13 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
-**29 novembre — C1, candidate 0.2.370 : reprise poussée, 36 nouvelles paires strictes reçues.**
+**29 novembre au soir — C1 mesuré sur le Mac M5 de David.**
+
+- Les neuf circuits dessinent 60 images/s en moyenne dans les deux versions en 1390 × 1295. Le p95 dépasse 16,7 ms dans les 18 mesures. Il atteint aussi 17,5 ms sur une page Chrome vide. Le pire intervalle de jeu est de 17,8 ms.
+- Les films avant/après de l’Ovale sont reçus de jour et au coucher. À pose identique, le bord en marches sous la voiture de droite devient doux lorsque le diagnostic coupe la simplification périphérique du rendu principal. FERRO 0.3.40 utilise une seule lecture de la carte d’ombres dans cette zone.
+- C1 reste sur sa branche de qualification. La suite porte sur le filtrage périphérique des ombres et le critère de cadence. [Mesures par circuit, comparatif visuel et résultats des tests](docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md).
+
+**29 novembre plus tôt — réception distante de 36 paires strictes sur C1.**
 - **Publication** : sources, HTML, outils et preuves sur `candidat-c1-0.2.370`. Le runtime est inchangé
   depuis `d23c198` ; `main` reste en **0.2.369** et reçoit le suivi documentaire. **Aucun déploiement.**
   Version en ligne seulement signalée : 0.2.353.

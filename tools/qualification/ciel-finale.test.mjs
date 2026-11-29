@@ -9,7 +9,15 @@ import { deflateSync } from 'node:zlib';
 import { DEPARTS_CIEL_CIBLES, TOLERANCE_DEPART_CIEL_METRES, recevoirCielCible } from './ciel-cible-macos.mjs';
 import { preuvePixels, scenariosCiel } from './ciel-captures.mjs';
 import { DUREE_CIEL_MOUVEMENT, PREPARATION_CIEL_MOUVEMENT, SCENES_CIEL_MOUVEMENT, verifierMouvementCiel,
-  memoriserHorlogeNativeCiel, horlogeNativeCielIntacte, preparerCanvasCiel } from './ciel-mouvement-macos.mjs';
+  memoriserHorlogeNativeCiel, horlogeNativeCielIntacte, preparerCanvasCiel, optionsCielMouvement } from './ciel-mouvement-macos.mjs';
+
+test('le film garde la définition historique par défaut et accepte celle du Mac de référence', () => {
+  const options = ['--avant', 'a', '--apres', 'b', '--avant-commit', 'a'.repeat(40),
+    '--avant-sha256', 'a'.repeat(64), '--apres-sha256', 'b'.repeat(64), '--sortie', 'films', '--scene', 'ovale'];
+  assert.deepEqual(optionsCielMouvement(options).taille, [1280, 720]);
+  assert.deepEqual(optionsCielMouvement([...options, '--taille', '1390,1295']).taille, [1390, 1295]);
+  assert.throws(() => optionsCielMouvement([...options, '--taille', '1390']), /taille/);
+});
 
 const contexte = {};
 vm.runInNewContext(readFileSync(new URL('../../src/graphismes.js', import.meta.url), 'utf8'), contexte);

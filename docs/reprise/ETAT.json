@@ -33,7 +33,7 @@
     "physique_205": "205-g1",
     "moteur": "FERRO 0.3.40 canonique (35 modules vérifiés)",
     "circuits": 9,
-    "statut": "candidate_c1_poussee_36_paires_strictes_recues_qualification_materielle_ouverte",
+    "statut": "candidate_c1_mesuree_mac_m5_qualification_ouverte",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
@@ -43,9 +43,9 @@
     "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
     "dernier_lot_clos": "G4 — conduite de la 205, 0.2.369, état repris de REPRISE.md",
     "lot_actif": "C1",
-    "prochaine_action": "Qualifier cadence et stabilité temporelle des ombres sur le Mac de David à 1390×1295, puis traiter le crénelage Ovale. 36 nouvelles paires strictes reçues, paire vidéo rejetée (trou avant de 1547 ms), coucher sauté. C1 sur branche, N1 non commencé, aucun déploiement.",
+    "prochaine_action": "Traiter le contour des ombres en périphérie et statuer sur le seuil p95 dépassé également par le navigateur à vide. C1 reste sur branche.",
     "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/PREUVES-GEOMETRIQUES-0.2.370.json",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md",
     "branche_courante": "main",
     "runtime_main": "0.2.369",
     "publication_candidate": "https://github.com/M4D135/bitume/tree/candidat-c1-0.2.370",
@@ -65,7 +65,7 @@
   },
   "qualification": {
     "version": "0.2.370",
-    "statut": "temoins_stricts_recus_qualification_materielle_et_temporelle_ouverte",
+    "statut": "c1_mac_m5_mesure_critere_p95_non_atteint",
     "commit_sources": "d23c19847e67f13996d04670bd9d74bae618aed0",
     "build_octets": 20568961,
     "build_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
@@ -119,7 +119,7 @@
       "Les mires attestent une présentation WebGPU simple ; elles ne qualifient ni BITUME ni sa cadence.",
       "Les anciens rapports enregistrent le palier de qualité (low/medium/high), mais ni gpuModeste ni le profil graphique résolu complet. La comparabilité certifiée porte sur les champs consignés ; l’égalité du MSAA, de la résolution de carte d’ombre et des reflets internes n’est pas certifiable a posteriori.",
       "Nouvelle réception : 36 paires à profils complets égaux ; cette certitude ne s’étend pas aux captures historiques. Cimes 2930 m dégagé, anciennes poses occultées conservées.",
-      "Deux films Ovale natifs reçus techniquement : après recevable, avant rejeté pour une lacune de 1547 ms. Paire rejetée et coucher sauté ; huit extraits lus, aucune qualification du scintillement.",
+      "Campagne GitHub distante. Deux films Ovale natifs reçus techniquement : après recevable, avant rejeté pour une lacune de 1547 ms. Paire rejetée et coucher sauté ; huit extraits lus, aucune qualification du scintillement.",
       "Les 72 toiles supplémentaires sont intègres et leurs pixels recontrôlés en CI, mais leur lecture visuelle n’a pas été faite via le connecteur ; les 72 pages ont été lues."
     ],
     "diagnostic_graphique": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-WEBGPU-LINUX.json",
@@ -292,7 +292,8 @@
       },
       "mac_de_david": false
     },
-    "diagnostic_cadence": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-CADENCE-C1-0.2.370.md"
+    "diagnostic_cadence": "docs/reprise/rapports/ciel-c1-2026-11-29/DIAGNOSTIC-CADENCE-C1-0.2.370.md",
+    "reception_mac_m5": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/recu-mac.json"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -449,10 +450,10 @@
   },
   "execution_autonome": {
     "lot_actif": "C1",
-    "statut": "reprise_poussee_qualification_mac_utilisateur_requise",
+    "statut": "c1_mac_mesure_ombres_et_seuil_p95_ouverts",
     "prochain_lot": "N1",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md",
+    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md",
     "priorite_utilisateur": "Soleil, lune et nuages visibles en jeu ; un lot à la fois avec preuves."
   },
   "recus_historiques": {

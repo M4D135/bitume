@@ -21,7 +21,7 @@ export const DUREE_CIEL_MOUVEMENT = 12;
 export const PREPARATION_CIEL_MOUVEMENT = 8;
 
 export function optionsCielMouvement(argv) {
-  const v = {}, connus = new Set(['avant', 'apres', 'avant-commit', 'avant-sha256', 'apres-sha256', 'sortie', 'scene', 'chrome']);
+  const v = {}, connus = new Set(['avant', 'apres', 'avant-commit', 'avant-sha256', 'apres-sha256', 'sortie', 'scene', 'chrome', 'taille']);
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || !connus.has(k) || v[k] !== undefined || !argv[i + 1]) throw Error('Option inconnue ou incomplète : ' + argv[i]);
@@ -31,9 +31,12 @@ export function optionsCielMouvement(argv) {
   if (!Object.hasOwn(SCENES_CIEL_MOUVEMENT, v.scene)) throw Error('Scène ovale ou cycle attendue');
   if (!/^[a-f0-9]{40}$/.test(v['avant-commit'])) throw Error('Commit avant complet requis');
   for (const k of ['avant-sha256', 'apres-sha256']) if (!/^[a-f0-9]{64}$/.test(v[k])) throw Error('SHA-256 complet requis : ' + k);
+  const taille = v.taille ? v.taille.split(/[x,]/).map(Number) : [...TAILLE_CIEL_CIBLE];
+  if (taille.length !== 2 || taille.some(n => !Number.isInteger(n) || n < 240 || n > 4096))
+    throw Error('--taille attend largeur,hauteur (240..4096 pixels)');
   return { avant: path.resolve(v.avant), apres: path.resolve(v.apres), avantCommit: v['avant-commit'],
     sha256Avant: v['avant-sha256'], sha256Apres: v['apres-sha256'], sortie: path.resolve(v.sortie),
-    scene: v.scene, spec: SCENES_CIEL_MOUVEMENT[v.scene], taille: [...TAILLE_CIEL_CIBLE], attendre: 180000,
+    scene: v.scene, spec: SCENES_CIEL_MOUVEMENT[v.scene], taille, attendre: 180000,
     chrome: v.chrome || process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' };
 }
 
@@ -342,7 +345,10 @@ async function filmerVariante(o, variante) {
     ws.close();
     try { process.kill(-processus.pid, 'SIGKILL'); } catch { processus.kill('SIGKILL'); }
     const recevoir = fileURLToPath(new URL('./recevoir-ciel-mouvement.py', import.meta.url));
-    try { execFileSync('python3', [recevoir, video, '--sortie', dossier, '--duree', String(DUREE_CIEL_MOUVEMENT)], { stdio: 'pipe', timeout: 180000 }); }
+    try {
+      execFileSync('python3', [recevoir, video, '--sortie', dossier, '--duree', String(DUREE_CIEL_MOUVEMENT),
+        '--largeur', String(o.taille[0]), '--hauteur', String(o.taille[1])], { stdio: 'pipe', timeout: 180000 });
+    }
     catch (e) { d.erreurs.push('Réception vidéo échouée : ' + (e.stderr?.toString().slice(-800) || e.message)); }
     if (existsSync(path.join(dossier, 'reception-video.json'))) d.receptionVideo = JSON.parse(readFileSync(path.join(dossier, 'reception-video.json'), 'utf8'));
   } catch (e) { d.fatal = e.stack || String(e); }

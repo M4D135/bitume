@@ -13,9 +13,7 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
   entiers après dans les deux vues des neuf circuits. Nouveau témoin Cimes dégagé à 2 930 m.
   Re-réception des mêmes PNG `040d16d` / run 46268363518 réussie ; dix tests verts. La tolérance
   demande→pose est corrigée à 1 mm pour la reprojection float32, sans modifier l’égalité avant/après.
-  **Réserves** : marches des ombres Ovale plus visibles ; paire vidéo rejetée pour un trou avant de 1 547 ms,
-  coucher sauté ; stabilité temporelle non qualifiée. Le dernier banc reste à 0/9 circuits aux seuils
-  avant/après ; Mac de David toujours à qualifier. Les 237 paires historiques, pilote et 205 sont conservés.
+  Sur le Mac M5, les neuf circuits rendent 60 images/s dans les deux versions. Le p95 dépasse les 16,7 ms de la recette, y compris sur une page Chrome vide. Les paires vidéo de l’Ovale sont reçues de jour et au coucher. Le diagnostic relie le bord en marches au filtrage périphérique des ombres. [Réception locale sur M5](rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md).
   Le runtime de `main` reste en **0.2.369** ; **C1 ouvert, N1 non commencé, aucun déploiement**.
   [Réception finale de la reprise](rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md).
 
@@ -46,7 +44,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
-| 8 | C1 | Soleil, lune et nuages visibles | En partie — candidate 0.2.370 poussée ; 8 contrôles géométriques, 36 nouvelles paires à profils complets égaux, 72 pages lues, 18 soleils/18 lunes entiers après. Cimes reçu à 2930 m ; ombres Ovale crénelées. Vidéo après recevable, paire rejetée pour trou avant de 1547 ms, coucher sauté. Cadence distante : 0/9 aux seuils avant/après ; Mac de David et stabilité temporelle à qualifier. Runtime main 0.2.369, aucun déploiement. `CIEL-C1-2026-11-29.md` |
+| 8 | C1 | Soleil, lune et nuages visibles | En qualification en 0.2.370. Soleil et lune entiers dans deux vues aux neuf témoins. Sur le M5 à 1390 × 1295, 9/9 à 60 images/s en moyenne et 0/9 au seuil p95, avant et après. Films Ovale jour et coucher reçus. Le filtrage périphérique marque le bord des ombres. [Rapport M5](rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
@@ -73,7 +71,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |
 | « pareil pour larche viandio » ; « surtout arrivé vinadio, il fait arriver sur la place du village , station parking bar hotels etc, les vrais go streetview » | À faire | V2 |
 | « santé neuve alors que la voiture est en feu ??? » | Fait 0.2.362 : « En feu · NN % », la santé suit la puissance perdue puis le brasier | B1 |
-| « on doit voir lune et soleil et nuages etc » | En partie, candidate 0.2.370 poussée : midi 18–20°, Larche distinct des Cimes, ombres basses. 36 nouvelles paires strictes reçues, soleil/lune entiers dans les deux vues aux neuf témoins ; Cimes 2930 m dégagé. Crénelage Ovale confirmé, paire vidéo rejetée, stabilité temporelle et Mac de David non qualifiés. Archives antérieures conservées ; aucune cadence déduite des fixes. `CIEL-C1-2026-11-29.md` | C1 — qualification ouverte |
+| « on doit voir lune et soleil et nuages etc » | Les 36 paires strictes montrent les astres dans deux vues aux neuf témoins. Les films du M5 couvrent le jour et le coucher. Le contour des ombres en périphérie et le seuil p95 restent ouverts. | C1 — [réception Mac M5](rapports/ciel-c1-2026-11-29/local-m5/RECEPTION-MAC-M5.md) |
 | « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
 | « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
 | « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |

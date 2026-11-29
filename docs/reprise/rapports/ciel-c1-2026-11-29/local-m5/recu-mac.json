@@ -1,0 +1,4810 @@
+{
+  "date": "2026-11-29",
+  "machine": {
+    "gpu": "Apple M5, 10 cœurs GPU",
+    "macOS": "27.2.1",
+    "chrome": "Google Chrome 158.0.8127.37",
+    "node": "v24.18.0"
+  },
+  "mire": {
+    "profil_ecran": {
+      "reussie": false,
+      "options": [
+        "--enable-gpu"
+      ],
+      "adaptateur": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "logiciel": false
+      },
+      "captures": {
+        "page": {
+          "sha256": "4fa5aeb1bb51ed1582ebe411adf3231a0949e9657ea0e85881118d610ecd7461",
+          "moyenneRGBA": [
+            234,
+            51,
+            247,
+            255
+          ],
+          "fractionConforme": 0,
+          "fractionOpaque": 1,
+          "tolerance": 3
+        },
+        "canvas": {
+          "sha256": "7c4e436ea3409350f132b8c339d172d3bb40c7b51e6db3c15099c995b252eb8e",
+          "moyenneRGBA": [
+            255,
+            0,
+            255,
+            255
+          ],
+          "fractionConforme": 1,
+          "fractionOpaque": 1,
+          "tolerance": 3
+        }
+      }
+    },
+    "srgb": {
+      "reussie": true,
+      "options": [
+        "--enable-gpu",
+        "--force-color-profile=srgb"
+      ],
+      "adaptateur": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "logiciel": false
+      },
+      "captures": {
+        "page": {
+          "sha256": "7dfc5743c8dfd7a4e6a7bdd2ae7b7c2e8c4715e84fe77ede2aff8c10aff2d1b1",
+          "moyenneRGBA": [
+            255,
+            0,
+            255,
+            255
+          ],
+          "fractionConforme": 1,
+          "fractionOpaque": 1,
+          "tolerance": 3
+        },
+        "canvas": {
+          "sha256": "7c4e436ea3409350f132b8c339d172d3bb40c7b51e6db3c15099c995b252eb8e",
+          "moyenneRGBA": [
+            255,
+            0,
+            255,
+            255
+          ],
+          "fractionConforme": 1,
+          "fractionOpaque": 1,
+          "tolerance": 3
+        }
+      }
+    }
+  },
+  "temoin": {
+    "temoin": "Page about:blank, requestAnimationFrame natif",
+    "visibilite": [
+      "visible"
+    ],
+    "fenetre": [
+      1390,
+      1295,
+      1
+    ],
+    "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "dureeMs": 20016.600000000002,
+    "images": 1201,
+    "ips": 60,
+    "p50": 16.7,
+    "p95": 17.5,
+    "pire": 17.8,
+    "intervallesMs": [
+      16.7,
+      16.5,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      15.8,
+      17.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.2,
+      17.2,
+      16.6,
+      16,
+      17.3,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      15.8,
+      17.6,
+      16.6,
+      15.9,
+      17.4,
+      16.7,
+      16.4,
+      16.9,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      15.9,
+      17.4,
+      16.7,
+      16.6,
+      16.8,
+      16.1,
+      17.2,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.5,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.6,
+      15.9,
+      16.7,
+      17.2,
+      17,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.3,
+      16.8,
+      16.8,
+      16.7,
+      16.7,
+      15.6,
+      16.7,
+      17.6,
+      16.7,
+      16,
+      17.4,
+      16.2,
+      17.2,
+      16.5,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.6,
+      15.9,
+      17.5,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.7,
+      16.5,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      15.7,
+      17.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16,
+      16.3,
+      16.8,
+      17.5,
+      16.8,
+      16.6,
+      16.7,
+      16.2,
+      16.4,
+      17.4,
+      16.3,
+      17,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      15.7,
+      17.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.4,
+      17,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      15.8,
+      16.7,
+      16.6,
+      17.6,
+      16.6,
+      15.7,
+      16.6,
+      17.7,
+      16.7,
+      16.6,
+      15.9,
+      17.5,
+      16.2,
+      17.1,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16,
+      17.4,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      15.8,
+      17.5,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      15.8,
+      16.7,
+      16.6,
+      17.3,
+      16.9,
+      16.7,
+      16.6,
+      16,
+      17.4,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.7,
+      16.1,
+      17.2,
+      16.7,
+      16.6,
+      15.7,
+      16.7,
+      17.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.1,
+      17.1,
+      16.7,
+      16,
+      17.3,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      15.8,
+      17.6,
+      16.7,
+      16.7,
+      15.9,
+      17.4,
+      16.6,
+      16.8,
+      16.6,
+      15.9,
+      17.4,
+      15.8,
+      16.5,
+      16.7,
+      17.7,
+      16.7,
+      15.8,
+      17.5,
+      16,
+      17.3,
+      16.7,
+      15.8,
+      17.5,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      15.7,
+      16.6,
+      17.7,
+      16.7,
+      16.7,
+      16.6,
+      15.8,
+      17.6,
+      16.6,
+      16.7,
+      15.6,
+      17.7,
+      15.7,
+      17.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16,
+      17.3,
+      16,
+      17.4,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.1,
+      17.3,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      15.7,
+      16.6,
+      17.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.5,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16,
+      16.7,
+      16.3,
+      17.6,
+      16.6,
+      16.7,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.2,
+      17.1,
+      15.8,
+      16.6,
+      16.6,
+      17.3,
+      16.1,
+      17.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      15.7,
+      16.7,
+      16.7,
+      17.5,
+      16.7,
+      16.7,
+      16.7,
+      15.9,
+      16.4,
+      17.4,
+      16.9,
+      16.7,
+      16.7,
+      16.7,
+      16.5,
+      16.8,
+      16.3,
+      16.9,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      15.8,
+      17.5,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.3,
+      17,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      15.6,
+      17.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      15.7,
+      17.6,
+      15.7,
+      16.7,
+      17.6,
+      16.6,
+      16.7,
+      16.7,
+      16.5,
+      16,
+      17.5,
+      16.4,
+      16,
+      17.6,
+      16.7,
+      16.6,
+      16.7,
+      15.9,
+      17.4,
+      15.7,
+      17.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      15.7,
+      17.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      15.8,
+      17.5,
+      15.8,
+      17.6,
+      16.7,
+      16.6,
+      16.7,
+      15.7,
+      16.6,
+      17.7,
+      16.6,
+      16.7,
+      15.7,
+      17.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.1,
+      17.1,
+      15.8,
+      17.6,
+      15.7,
+      17.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      15.8,
+      17.6,
+      16.6,
+      16.7,
+      15.7,
+      17.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      15.7,
+      17.4,
+      16.3,
+      17.2,
+      16.7,
+      16.7,
+      15.7,
+      17.6,
+      16.7,
+      16.6,
+      15.8,
+      16.6,
+      17.7,
+      16.6,
+      16.7,
+      16.6,
+      15.7,
+      17.7,
+      16.6,
+      16.7,
+      16.6,
+      15.8,
+      17.6,
+      16.7,
+      16.7,
+      16.6,
+      15.8,
+      17.5,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      15.7,
+      17.6,
+      15.8,
+      17.5,
+      16.7,
+      16.8,
+      15.6,
+      17.7,
+      15.6,
+      17.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      15.8,
+      17.6,
+      15.7,
+      17.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      15.7,
+      17.6,
+      15.6,
+      17.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      15.7,
+      17.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.3,
+      17.1,
+      15.8,
+      17.5,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      15.8,
+      17.5,
+      15.8,
+      17.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.1,
+      17.2,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.2,
+      17.2,
+      16.3,
+      16.7,
+      16.7,
+      16.9,
+      16.7,
+      15.6,
+      17.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      15.8,
+      17.5,
+      16.8,
+      16.6,
+      15.7,
+      17.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      15.9,
+      17.4,
+      16,
+      17.4,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.5,
+      16.7,
+      16.8,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.8,
+      16.5,
+      16.8,
+      16.6,
+      16.7,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      15.7,
+      17.7,
+      16.6,
+      16.8,
+      16.6,
+      16.7,
+      16.6,
+      16.7,
+      16.7,
+      16.7,
+      16.6,
+      16.6,
+      16.7,
+      16.7,
+      16.7
+    ]
+  },
+  "protocoles": {
+    "banc": "Chrome en fenêtre, profil sRGB, poursuite, qualité high, graine 31, 1 s de chauffe puis 20 s ; mesures alternées avant/après par circuit. Fenêtre et toile 1390 × 1295 à échelle 1.",
+    "seuils_ms": {
+      "p95": 16.7,
+      "pire": 29
+    },
+    "mesures_ecartees": [
+      {
+        "fichier": "apres-circuit-8.json",
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 1
+        },
+        "pire_ms": 30599.9
+      },
+      {
+        "fichier": "avant-circuit-7.json",
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 1
+        },
+        "pire_ms": 96816.6
+      },
+      {
+        "fichier": "avant-circuit-8.json",
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 1
+        },
+        "pire_ms": 57316.6
+      }
+    ]
+  },
+  "circuits": [
+    {
+      "id": "forets-du-pacifique",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 0,
+          "circuitId": "forets-du-pacifique",
+          "graineCircuit": 11,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1201,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.8,
+          "duree": 20.02,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1201,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.8
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 4.2000000000116415,
+          "simulation": 1.599999999976717,
+          "rendu": 1.8000000000465661,
+          "effets": 0.1000000000349246,
+          "hud": 0.20000000001164153,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 0,
+          "circuitId": "forets-du-pacifique",
+          "graineCircuit": 11,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 4.199999999953434,
+          "simulation": 1.6999999999534339,
+          "rendu": 1.8000000000465661,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "marseille",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 1,
+          "circuitId": "marseille",
+          "graineCircuit": 313,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.4,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.4,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.700000000069849,
+          "simulation": 1,
+          "rendu": 0.8000000000465661,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 1,
+          "circuitId": "marseille",
+          "graineCircuit": 313,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.3,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.3,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 4.5,
+          "simulation": 1.2000000000698492,
+          "rendu": 1,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "karst-et-lagon",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 2,
+          "circuitId": "karst-et-lagon",
+          "graineCircuit": 131,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.3,
+          "pire": 17.6,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.3,
+          "pire": 17.6
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 7.199999999953434,
+          "simulation": 2.299999999930151,
+          "rendu": 3.1000000000931323,
+          "effets": 0.10000000009313226,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 2,
+          "circuitId": "karst-et-lagon",
+          "graineCircuit": 131,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1201,
+          "p50": 16.7,
+          "p95": 17.5,
+          "pire": 17.8,
+          "duree": 20.02,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1201,
+          "ips": 60,
+          "p95": 17.5,
+          "pire": 17.8
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 4.700000000069849,
+          "simulation": 1.8999999999068677,
+          "rendu": 1.7000000000698492,
+          "effets": 0.09999999997671694,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "sierra",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 3,
+          "circuitId": "sierra",
+          "graineCircuit": 271,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1201,
+          "p50": 16.7,
+          "p95": 17.7,
+          "pire": 17.8,
+          "duree": 20.02,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1201,
+          "ips": 60,
+          "p95": 17.7,
+          "pire": 17.8
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.400000000023283,
+          "simulation": 1.099999999976717,
+          "rendu": 1.2000000000698492,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 3,
+          "circuitId": "sierra",
+          "graineCircuit": 271,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1201,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20.02,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1201,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.199999999953434,
+          "simulation": 1,
+          "rendu": 1.2000000000698492,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "nord-atlantique",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 4,
+          "circuitId": "nord-atlantique",
+          "graineCircuit": 223,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.700000000069849,
+          "simulation": 1.5,
+          "rendu": 1.3000000000465661,
+          "effets": 0.10000000009313226,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 4,
+          "circuitId": "nord-atlantique",
+          "graineCircuit": 223,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.900000000023283,
+          "simulation": 1.8000000000465661,
+          "rendu": 1.3000000000465661,
+          "effets": 0.10000000009313226,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "route-des-cimes",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 4,
+          "simulation": 1.400000000023283,
+          "rendu": 1.5,
+          "effets": 0.10000000009313226,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3,
+          "simulation": 1,
+          "rendu": 1.1000000000931323,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "larche",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 6,
+          "circuitId": "larche",
+          "graineCircuit": 210,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 14336.3,
+            "fin": 15155.9
+          }
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 2.5,
+          "simulation": 1.3000000000465661,
+          "rendu": 0.6000000000931323,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 6,
+          "circuitId": "larche",
+          "graineCircuit": 210,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 14336.3,
+            "fin": 15155.9
+          }
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 2.299999999930151,
+          "simulation": 1.2000000000698492,
+          "rendu": 0.5999999999767169,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "baikal",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 7,
+          "circuitId": "baikal",
+          "graineCircuit": 179,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.3,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.3,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.199999999953434,
+          "simulation": 1.1000000000931323,
+          "rendu": 1.1000000000931323,
+          "effets": 0.09999999997671694,
+          "hud": 0.10000000009313226,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 7,
+          "circuitId": "baikal",
+          "graineCircuit": 179,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1201,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.8,
+          "duree": 20.02,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1201,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.8
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 5.5,
+          "simulation": 2.099999999976717,
+          "rendu": 2.1000000000931323,
+          "effets": 0.09999999997671694,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      }
+    },
+    {
+      "id": "ovale-des-forges",
+      "avant": {
+        "html": {
+          "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "octets": 20567419
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.369",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 8,
+          "circuitId": "ovale-des-forges",
+          "graineCircuit": 347,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 3.8999999999068677,
+          "simulation": 1.5999999998603016,
+          "rendu": 1.1000000000931323,
+          "effets": 0.10000000009313226,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      },
+      "apres": {
+        "html": {
+          "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "octets": 20568961
+        },
+        "environnement": {
+          "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "gpu": "apple metal-3",
+          "backend": "webgpu",
+          "webgpu": true,
+          "logiciel": false,
+          "chronoGpu": true,
+          "version": "V0.2.370",
+          "gpuModeste": false,
+          "rendu": "apple metal-3",
+          "nonMasque": "apple metal-3",
+          "chronometrageGpu": true,
+          "resolution": [
+            1390,
+            1295
+          ],
+          "fenetre": [
+            1390,
+            1295,
+            1
+          ],
+          "visible": true,
+          "signature": true,
+          "liensSignature": 0
+        },
+        "profil": {
+          "gpuModeste": false,
+          "profil": {
+            "palier": "high",
+            "libelle": "Fine",
+            "qualite": "high",
+            "rendu": {
+              "msaa": 4,
+              "shadowMapScale": 2,
+              "vignette": 0.59,
+              "bloomThreshold": [
+                0.5,
+                0.8
+              ],
+              "resolution": 1,
+              "plafondPixels": null
+            },
+            "effets": {
+              "ombres": true,
+              "pcss": false,
+              "halo": true,
+              "reflets": true,
+              "retroImages": true
+            },
+            "optimisations": {
+              "foveal": true,
+              "raycast": true
+            },
+            "faune": "high",
+            "groundCover": {
+              "density": [
+                15,
+                32,
+                0.125
+              ],
+              "distance": [
+                35,
+                58
+              ]
+            },
+            "windStrength": 1,
+            "decor": {
+              "matieres": true,
+              "vegetation": true,
+              "vegetationQualite": "high",
+              "horizon": "complet",
+              "decorCinema": false,
+              "foule": true
+            },
+            "lod": {
+              "bascule": 760
+            },
+            "secondaires": {
+              "retroviseurs": {
+                "glaces": 2,
+                "hz": 30
+              },
+              "partage": {
+                "hz": 60
+              }
+            }
+          },
+          "palier": 0,
+          "ancre": "high"
+        },
+        "reference": {
+          "graine": 31,
+          "circuit": 8,
+          "circuitId": "ovale-des-forges",
+          "graineCircuit": 347,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 3,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 280,
+          "vitesse": 75,
+          "decor": "enrichi",
+          "tunnel": null
+        },
+        "visibilite": {
+          "debut": "visible",
+          "fin": "visible",
+          "masquages": 0
+        },
+        "erreurs": [],
+        "detection": {
+          "statut": "interrompu",
+          "motif": "annule",
+          "selection": null,
+          "methode": "mini-webgpu",
+          "performancesMesurees": null
+        },
+        "fenetre": "1390×1295",
+        "image": "1390×1295",
+        "rAF": {
+          "images": 1200,
+          "p50": 16.7,
+          "p95": 17.6,
+          "pire": 17.7,
+          "duree": 20,
+          "interrompu": false
+        },
+        "dessins": {
+          "images": 1200,
+          "ips": 60,
+          "p95": 17.6,
+          "pire": 17.7
+        },
+        "seuils_tenus": false,
+        "cpu_p95_fin_de_seance": {
+          "boucle": 5.800000000046566,
+          "simulation": 2.0999999998603016,
+          "rendu": 1.8999999999068677,
+          "effets": 0.10000000009313226,
+          "hud": 0.19999999995343387,
+          "son": 0
+        }
+      }
+    }
+  ],
+  "films": {
+    "ovale": {
+      "verification": {
+        "recevable": true,
+        "conditionsComparables": true,
+        "imagesSynchronisees": false,
+        "erreurs": [],
+        "inspectionVisuelle": "À effectuer sur les films pour qualifier les ombres en mouvement.",
+        "limite": "Deux trajectoires réellement avancées : aucun appariement image par image ni FPS déduit des films. Les seuils et résultats du banc précédent demeurent distincts."
+      },
+      "taille": [
+        1390,
+        1295
+      ],
+      "scene": {
+        "circuit": 8,
+        "depart": 620,
+        "vue": "arceau",
+        "moment": "jour",
+        "heureInitiale": 6
+      },
+      "variantes": {
+        "avant": {
+          "html_sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "video": {
+            "sha256": "96a20a05605a47963425b9c9c5463b39b0ac991a68e7bd776b4d4b8384dab9b0",
+            "octets": 28847985,
+            "recevable": true,
+            "pixelsToutesImages": {
+              "imagesDecodees": 349,
+              "imagesNoires": 0,
+              "fractionNoireMax": 0,
+              "moyenneRGBMin": 71.78515625,
+              "regionsDistinctes": 349,
+              "region": [
+                0.35,
+                0.3,
+                0.3,
+                0.25
+              ]
+            },
+            "echantillonnageFichier": {
+              "codec": "vp8",
+              "images": 349,
+              "dureeSecondes": 11.931,
+              "premierPTS": 0,
+              "dernierPTS": 11.931,
+              "intervalleP50Ms": 33.00000000000036,
+              "intervalleP95Ms": 35.00000000000014,
+              "intervalleMaxMs": 383,
+              "intervallesAuDelaDe100ms": [
+                {
+                  "debutPTS": 0.032,
+                  "finPTS": 0.415,
+                  "dureeMs": 383
+                }
+              ],
+              "lecture": "Cadence d’échantillonnage du fichier uniquement ; les intervalles longs limitent les détails temporels inspectables."
+            }
+          },
+          "temps_simules": [
+            14.058333333333088,
+            25.699999999999093
+          ],
+          "visible": [],
+          "duree_reelle_ms": 12006.100000000093
+        },
+        "apres": {
+          "html_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "video": {
+            "sha256": "aab4df6b4b031cd9e8549d1b5cb2b8720bce3b8a30a5164c9861ddadabaa52d4",
+            "octets": 28086676,
+            "recevable": true,
+            "pixelsToutesImages": {
+              "imagesDecodees": 333,
+              "imagesNoires": 0,
+              "fractionNoireMax": 0,
+              "moyenneRGBMin": 51.138346354166664,
+              "regionsDistinctes": 333,
+              "region": [
+                0.35,
+                0.3,
+                0.3,
+                0.25
+              ]
+            },
+            "echantillonnageFichier": {
+              "codec": "vp8",
+              "images": 333,
+              "dureeSecondes": 11.934,
+              "premierPTS": 0,
+              "dernierPTS": 11.934,
+              "intervalleP50Ms": 33.00000000000036,
+              "intervalleP95Ms": 36.00000000000001,
+              "intervalleMaxMs": 236.99999999999966,
+              "intervallesAuDelaDe100ms": [
+                {
+                  "debutPTS": 1.066,
+                  "finPTS": 1.201,
+                  "dureeMs": 135
+                },
+                {
+                  "debutPTS": 1.3,
+                  "finPTS": 1.499,
+                  "dureeMs": 199.00000000000006
+                },
+                {
+                  "debutPTS": 1.867,
+                  "finPTS": 2.1,
+                  "dureeMs": 233.00000000000009
+                },
+                {
+                  "debutPTS": 2.498,
+                  "finPTS": 2.735,
+                  "dureeMs": 236.99999999999966
+                }
+              ],
+              "lecture": "Cadence d’échantillonnage du fichier uniquement ; les intervalles longs limitent les détails temporels inspectables."
+            }
+          },
+          "temps_simules": [
+            14.058333333333088,
+            26.058333333332406
+          ],
+          "visible": [],
+          "duree_reelle_ms": 12000.699999999953
+        }
+      }
+    },
+    "cycle": {
+      "verification": {
+        "recevable": true,
+        "conditionsComparables": true,
+        "imagesSynchronisees": false,
+        "erreurs": [],
+        "inspectionVisuelle": "À effectuer sur les films pour qualifier les ombres en mouvement.",
+        "limite": "Deux trajectoires réellement avancées : aucun appariement image par image ni FPS déduit des films. Les seuils et résultats du banc précédent demeurent distincts."
+      },
+      "taille": [
+        1390,
+        1295
+      ],
+      "scene": {
+        "circuit": 8,
+        "depart": 620,
+        "vue": "arceau",
+        "moment": "cycle",
+        "heureInitiale": 123
+      },
+      "variantes": {
+        "avant": {
+          "html_sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+          "video": {
+            "sha256": "d801eb6f27ae396b813cf852f3a13216b6c5bed944125eab1ee200931d270c51",
+            "octets": 28323753,
+            "recevable": true,
+            "pixelsToutesImages": {
+              "imagesDecodees": 342,
+              "imagesNoires": 0,
+              "fractionNoireMax": 0,
+              "moyenneRGBMin": 34.022623697916664,
+              "regionsDistinctes": 342,
+              "region": [
+                0.35,
+                0.3,
+                0.3,
+                0.25
+              ]
+            },
+            "echantillonnageFichier": {
+              "codec": "vp8",
+              "images": 342,
+              "dureeSecondes": 11.933,
+              "premierPTS": 0,
+              "dernierPTS": 11.933,
+              "intervalleP50Ms": 33.00000000000036,
+              "intervalleP95Ms": 35.00000000000014,
+              "intervalleMaxMs": 201.99999999999994,
+              "intervallesAuDelaDe100ms": [
+                {
+                  "debutPTS": 5.968,
+                  "finPTS": 6.069,
+                  "dureeMs": 100.99999999999997
+                },
+                {
+                  "debutPTS": 6.335,
+                  "finPTS": 6.466,
+                  "dureeMs": 131.00000000000023
+                },
+                {
+                  "debutPTS": 7.666,
+                  "finPTS": 7.868,
+                  "dureeMs": 201.99999999999994
+                }
+              ],
+              "lecture": "Cadence d’échantillonnage du fichier uniquement ; les intervalles longs limitent les détails temporels inspectables."
+            }
+          },
+          "temps_simules": [
+            131.04166666666788,
+            143.04166666665697
+          ],
+          "visible": [],
+          "duree_reelle_ms": 12001.300000000047
+        },
+        "apres": {
+          "html_sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+          "video": {
+            "sha256": "61ef31a9659c76d97b2048abfa247ef299b24df8a3d14c795b44a74fe038bbdd",
+            "octets": 29528549,
+            "recevable": true,
+            "pixelsToutesImages": {
+              "imagesDecodees": 359,
+              "imagesNoires": 0,
+              "fractionNoireMax": 0,
+              "moyenneRGBMin": 33.734456380208336,
+              "regionsDistinctes": 359,
+              "region": [
+                0.35,
+                0.3,
+                0.3,
+                0.25
+              ]
+            },
+            "echantillonnageFichier": {
+              "codec": "vp8",
+              "images": 359,
+              "dureeSecondes": 11.932,
+              "premierPTS": 0,
+              "dernierPTS": 11.932,
+              "intervalleP50Ms": 33.00000000000036,
+              "intervalleP95Ms": 34.000000000000696,
+              "intervalleMaxMs": 35.99999999999959,
+              "intervallesAuDelaDe100ms": [],
+              "lecture": "Cadence d’échantillonnage du fichier uniquement ; les intervalles longs limitent les détails temporels inspectables."
+            }
+          },
+          "temps_simules": [
+            131.0500000000012,
+            143.0499999999903
+          ],
+          "visible": [],
+          "duree_reelle_ms": 12000.799999999814
+        }
+      }
+    }
+  },
+  "sources": {
+    "avant": {
+      "version": "0.2.369",
+      "commit_html_sur_main": "adcbe7d102642f95528ea23f0f536e37d37ecb3d",
+      "base_tests": "d45f7e3782911bcfcfeaedcecdc9de305f842b03"
+    },
+    "apres": {
+      "version": "0.2.370",
+      "commit_candidate": "c4b93a07fcd2dd01e6417939ddbc771cfeedc44a",
+      "arbre_src": "d506ad5c9fa3fc7f813fbef2e680c9923398835b"
+    }
+  },
+  "archive_locale": {
+    "nom": "Bitume-C1-Mac-preuves.zip",
+    "contenu": "WebM natifs, réceptions vidéo, PNG des huit toiles du diagnostic et mires.",
+    "sha256": "f725d2b5b5b90efdbeeef0a5584ea4e8b3f90313a980b39bcbed78f77db99a65"
+  },
+  "tests": {
+    "total": {
+      "avant": 272,
+      "apres": 273
+    },
+    "echecs": {
+      "avant": [
+        "arbres-lots.test.mjs",
+        "asie.test.mjs",
+        "baikal-decor.test.mjs",
+        "batiments-stands.test.mjs",
+        "captures-pierres.test.mjs",
+        "chaussee-preparation.test.mjs",
+        "chaussee-visuelle.test.mjs",
+        "cinema.test.mjs",
+        "decor-identite.test.mjs",
+        "decor-obstacles.test.mjs",
+        "desert.test.mjs",
+        "determinisme-simulation.test.mjs",
+        "eau-carrosserie-integration.test.mjs",
+        "effets-saison.test.mjs",
+        "envol-pneu.test.mjs",
+        "faune-vues-jeu.test.mjs",
+        "formes-libres.test.mjs",
+        "ia-attaque.test.mjs",
+        "integration-parallele.test.mjs",
+        "islande.test.mjs",
+        "larche-maisons-stura.test.mjs",
+        "meteo-couverts-physx.test.mjs",
+        "meteo.test.mjs",
+        "nature-integration.test.mjs",
+        "obstacles-degagement.test.mjs",
+        "ombres.test.mjs",
+        "pacifique.test.mjs",
+        "physique-stands.test.mjs",
+        "physx-stands.test.mjs",
+        "pierres-procedurales.test.mjs",
+        "pneus-service-visuel.test.mjs",
+        "pontons-ouies-126ck.test.mjs",
+        "prets-enligne.test.mjs",
+        "relief-vallee.test.mjs",
+        "reperes-virages.test.mjs",
+        "retroviseurs-reflexion.test.mjs",
+        "russie.test.mjs",
+        "saisons-circuits.test.mjs",
+        "saute-vent-carrosserie.test.mjs",
+        "signalisation-rubans.test.mjs",
+        "sols-proceduraux.test.mjs",
+        "son.test.mjs",
+        "strategie-stands-sortie-file.test.mjs",
+        "trace-explicite.test.mjs",
+        "virages.test.mjs",
+        "voiture-identite.test.mjs",
+        "voiture.test.mjs"
+      ],
+      "apres": [
+        "arbres-lots.test.mjs",
+        "asie.test.mjs",
+        "baikal-decor.test.mjs",
+        "batiments-stands.test.mjs",
+        "captures-pierres.test.mjs",
+        "chaussee-preparation.test.mjs",
+        "chaussee-visuelle.test.mjs",
+        "cinema.test.mjs",
+        "decor-identite.test.mjs",
+        "decor-obstacles.test.mjs",
+        "desert.test.mjs",
+        "determinisme-simulation.test.mjs",
+        "eau-carrosserie-integration.test.mjs",
+        "effets-saison.test.mjs",
+        "envol-pneu.test.mjs",
+        "faune-vues-jeu.test.mjs",
+        "formes-libres.test.mjs",
+        "ia-attaque.test.mjs",
+        "integration-parallele.test.mjs",
+        "islande.test.mjs",
+        "larche-maisons-stura.test.mjs",
+        "meteo-couverts-physx.test.mjs",
+        "meteo.test.mjs",
+        "nature-integration.test.mjs",
+        "obstacles-degagement.test.mjs",
+        "ombres.test.mjs",
+        "pacifique.test.mjs",
+        "physique-stands.test.mjs",
+        "physx-stands.test.mjs",
+        "pierres-procedurales.test.mjs",
+        "pneus-service-visuel.test.mjs",
+        "pontons-ouies-126ck.test.mjs",
+        "prets-enligne.test.mjs",
+        "relief-vallee.test.mjs",
+        "reperes-virages.test.mjs",
+        "retroviseurs-reflexion.test.mjs",
+        "russie.test.mjs",
+        "saisons-circuits.test.mjs",
+        "saute-vent-carrosserie.test.mjs",
+        "signalisation-rubans.test.mjs",
+        "sols-proceduraux.test.mjs",
+        "son.test.mjs",
+        "strategie-stands-sortie-file.test.mjs",
+        "trace-explicite.test.mjs",
+        "virages.test.mjs",
+        "voiture-identite.test.mjs",
+        "voiture.test.mjs"
+      ]
+    },
+    "nouveaux": [],
+    "corriges": [],
+    "ajoutes": [
+      {
+        "suite": "ciel-visible.test.mjs",
+        "code": 0
+      }
+    ],
+    "controles_internes_differents": [],
+    "suites_communes_avec_signature": 47
+  }
+}

@@ -21,7 +21,8 @@ const BUDGET_MS = 45000, LARGEUR = 660, HAUTEUR = 440;
 // Même contrat importé par ciel-captures.mjs. Ne pas confondre un nom de configuration avec l'adaptateur
 // effectivement choisi : le JSON de la sonde consigne GPUAdapter.info dans tous les cas.
 export function argumentsPresentationWebGPU(configuration) {
-  if (configuration === 'native') return [...argumentsWebGPU('native')];
+  // La mire compare des octets sRGB. Le compositeur de Chrome peut sinon exporter la page en Display P3.
+  if (configuration === 'native') return [...argumentsWebGPU('native'), '--force-color-profile=srgb'];
   if (configuration === 'vulkan-mesa-blit') return [...argumentsWebGPU('vulkan-mesa'), '--disable-vulkan-surface'];
   if (configuration === 'swiftshader-standard') return [...argumentsWebGPU('swiftshader')];
   if (configuration === 'swiftshader-vulkan-blit') return [...argumentsWebGPU('swiftshader'), '--ozone-platform=x11',
