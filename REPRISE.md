@@ -6,6 +6,40 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
+**29 novembre — pilote qui sort de sa voiture en feu (lot X3) : 0.2.367, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 29/11 : « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté'et
+  prend feu bref vraie scene de panique et realisme ».
+- **Fait** (`src/equipe-stands.js`, bloc « pilote qui sort de sa voiture en feu » ; `src/jeu.js`, `src/voiture.js`,
+  `src/feu-moteur.js`) :
+  - une voiture qui s'arrête au box avec un feu de 0,3 au moins : son pilote défait ses harnais (0,35 à 0,5 s), se
+    lève dans la cuve, enjambe le ponton et saute à terre (monoplace) ou sort accroupi par la portière (205), puis
+    s'écarte au trot côté garage, à 2,8 m de la voiture, devant le poste du pistolet avant, par un chemin qui évite la
+    colonne du flexible et le mât des feux ;
+  - il regarde la voiture brûler, les mains sur le casque puis sur les hanches ; il revient quand elle est éteinte
+    (1,2 s après la dernière flamme), au pas, plus vite s'il le faut, et se rassoit au plus tard 0,3 s avant la fin de
+    l'arrêt ;
+  - retour de flamme à partir d'un feu de 0,6 (chance 0,25 + 1,25 × (feu − 0,6), 75 % à feu plein) : pendant qu'il
+    enjambe, une boule de feu de 2,2 m part du moteur (la moitié de celle d'une voiture qui saute) ; il est projeté à
+    3,2 m vers le garage (0,75 s de vol, 80 cm de flèche), en feu, bras et jambes qui battent ; il tombe, se roule au
+    sol (1,6 s), ce qui éteint ses flammes, reste couché 0,8 s, se relève en passant accroupi, puis revient comme les
+    autres. Combinaison noircie, fumée, lampe orangée ; les mécaniciens proches reculent ; la boule de feu sonne et
+    secoue une caméra proche ;
+  - tant qu'il est dehors, la voiture n'a plus de pilote (vue principale, caméras embarquées, glaces) ; si c'est la
+    voiture suivie en vue cockpit ou embarquée, la vue passe en poursuite et revient quand il est rassis ;
+  - tirage fixé par l'arrêt (même arrêt, même scène) ; pose fonction du seul temps ; chaque geste part de la pose où
+    le précédent s'arrête (mains, jambes, cap et buste fondus) ; il s'écarte d'un mécanicien ou d'un corps couché.
+- **Hors du box** : sur la piste, une voiture qui saute est remplacée en 0,65 s (décision du 16/11), le pilote n'en
+  sort donc pas. À trancher par David s'il veut aussi le pilote éjecté en piste (il faudrait garder l'épave).
+- **Relecture des images** (course sur le circuit 8, un rival rentré en feu, au ralenti) : sortie par le ponton, mains
+  sur le casque ; boule de feu, pilote projeté en feu, roulé au sol, relevé ; vue cockpit qui passe en poursuite puis
+  revient, sans erreur. L'anneau net de l'onde de choc FERRO autour de la boule de feu est noté pour F1.
+- **Contrôle** : nouveau `pilote-en-feu` (8 contrôles : tirage sur 400 arrêts, 24 arrêts rejoués à 120 images/s,
+  côté du garage et obstacles, aucune pièce qui saute de plus de 20 cm d'une image à l'autre, retour de flamme, même
+  pose à 30 et à 120 images/s, voiture sans pilote et boule de feu plus petite, branchement) ; `mecaniciens-en-feu`
+  compte aussi les flammes et la lampe du pilote. Le contrôle a trouvé les raccords de gestes, corrigés avant livraison.
+- **Suite complète** : 268 fichiers, les mêmes 47 échecs connus qu'en 0.2.366 ; `pilote-en-feu`, `mecaniciens-en-feu` et
+  `feu-moteur` passent.
+
 **29 novembre — mécaniciens en feu au box (lot X2) : 0.2.366, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 29/11 : « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs lui
   ou et d'autres membre de la team » ; « vraie scene de panique et realisme ».

@@ -255,12 +255,15 @@
   // Seule partie du feu qui alloue : FEffects.build rend des objets neufs à chaque image, le temps de l'explosion
   // (2,4 s), pour un événement rare.
   const EXPLOSION = Object.freeze({ vie: 2.4, rayon: 4.2, hauteur: .8, max: 4 });
-  // (x, y, z) : la voiture ; t : horloge du dessin (celle des flammes) ; graine : le tirage de ses gerbes
-  function exploser(F, x, y, z, t, graine) {
+  // (x, y, z) : la voiture ; t : horloge du dessin (celle des flammes) ; graine : le tirage de ses gerbes ; rayon (m) :
+  // celui d'une voiture qui saute par défaut, plus petit pour le retour de flamme sur un pilote qui sort
+  // (src/equipe-stands.js)
+  function exploser(F, x, y, z, t, graine, rayon = EXPLOSION.rayon) {
     if (!F || ![x, y, z, t].every(Number.isFinite)) return null;
     const L = F.explosions;
     if (L.length >= EXPLOSION.max) L.shift();
-    const e = { x, y: y + EXPLOSION.hauteur, z, t0: t, age: 0, life: EXPLOSION.vie, radius: EXPLOSION.rayon, seed: graine | 0, id: graine | 0 };
+    const r = Number.isFinite(rayon) && rayon > 0 ? rayon : EXPLOSION.rayon;
+    const e = { x, y: y + EXPLOSION.hauteur, z, t0: t, age: 0, life: EXPLOSION.vie, radius: r, seed: graine | 0, id: graine | 0 };
     L.push(e);
     return e;
   }

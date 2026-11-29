@@ -111,6 +111,10 @@ for (let k = 0; ARRETS.length < 30 && k < 80; k++) {
         if (b.tPoudre < Infinity && b.tPoudre < b.t0 + tSol(b) - .15 - 1e-9) journal.poudreTot.push(b.tPoudre - b.t0);
         for (const p of eq.mecs) if (p.secours?.victime === m && t - b.t0 < I.reaction - 1e-9) journal.secoursTot.push(t - b.t0);
       }
+      // le pilote sorti de sa voiture en feu (verifications/pilote-en-feu.test.mjs) a ses flammes et sa lampe
+      const pilote = eq.pilote;
+      if (pilote.plan.dessine && pilote.brule.F > 0) feu++;
+      if (pilote.plan.dessine && pilote.brule.F > .01) vifs++;
       if (!feu && sortie.some(o => o.fxFire && o.alpha > 0)) journal.flammesSansFeu++;
       const L = [];
       if (E.lumieres(eq, t, L) !== vifs) journal.lampes++;

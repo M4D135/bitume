@@ -4197,7 +4197,7 @@
   // plus (onze rivaux, quatre humains) ; au-delà, les tableaux grandissent.
   const nouvellePose = () => ({ p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, rebond: null, v: 0, etatPneus: null, zonesDegats: null,
     pilote: { volant: 0, rapport: 1, rapportAvant: 1, passage: 1, regime: 0, kmh: 0, alat: 0, along: 0, v: 0, t: 0,
-      regard: 0, geste: null, gestePhase: 0, gesteCote: -1, gesteIntensite: 0, passageVisuel: null } });
+      regard: 0, geste: null, gestePhase: 0, gesteCote: -1, gesteIntensite: 0, passageVisuel: null, dehors: false } });
   const nouvellesOptions = () => ({ detail: 'complet', roues: undefined, casse: false, plafond: 'complet', rouesDetail: 0 });
   const POSES_RENDU = Array.from({ length: 16 }, nouvellePose), OPTIONS_POSE = Array.from({ length: 16 }, nouvellesOptions);
   const POSE_FANTOME = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0 };
@@ -4227,6 +4227,8 @@
     pilote.passage = voiture.tPassage === undefined ? 1 : clamp((S.tRendu - voiture.tPassage) / .36, 0, 1);
     pilote.alat = etatPilote.alat; pilote.along = etatPilote.along; pilote.v = etatPilote.v; pilote.t = S.tRendu;
     pilote.regime = etatPilote.regime; pilote.kmh = B.conduite.kmh(etatPilote);
+    // sorti de sa voiture en feu, au box (src/equipe-stands.js) : la voiture se pose sans lui, glaces comprises
+    pilote.dehors = !!S.equipeStands && S.equipeStands.piloteDehors === k;
     if (S.expressions) B.expressionsPilote.lire(S.expressions, k, pilote);
     return pilote;
   }
@@ -4472,6 +4474,19 @@
       }
       vue = 'poursuite';
     }
+    // Pilote sorti de sa voiture en feu, au box (src/equipe-stands.js) : les vues de bord passent dehors, en poursuite,
+    // le temps qu'il revienne ; même passage que le changement de vue (reglerVue).
+    const dehors = (vue === 'cockpit' || !!ANCRAGES_CAMERAS[vue]) && !!S.equipeStands && S.equipeStands.piloteDehors === suivie.id;
+    if (dehors !== !!S.vueDehors) {
+      S.vueDehors = dehors;
+      const pv = poses[suivie.id];
+      if (B.cameraTransition && S.camera && !S.reference && !S.regardArriere && S.type !== 'demo') {
+        const ct = S.camTransition || (S.camTransition = B.cameraTransition.creer());
+        B.cameraTransition.demander(ct, S.camera, { instantane: reglages.secousses === 0, carPos: [pv.x, pv.y, pv.z], carCap: pv.cap });
+      }
+      S.camCap = null; S.tete = null;
+    }
+    if (dehors) vue = 'poursuite';
     let ps = poses[suivie.id];
     if (B.cinema.VUES.includes(vue)) {
       cam = B.cinema.camera(S.cinema, S.planVu, poses, co, S.tRendu);
@@ -4663,6 +4678,15 @@
       const ctxEq = S.equipeStandsVue || (S.equipeStandsVue = creationTardive('contexteEquipeStands', { course: null, nuit: 0, cameraPos: null }));
       ctxEq.course = co; ctxEq.nuit = S.nature?.ambiance?.nuit || 0; ctxEq.cameraPos = cam.pos; ctxEq.visible = toutesVues; ctxEq.poses = poses;
       B.equipeStands.animer(eq, S.tRendu, ctxEq, sortie);
+      // retour de flamme sur le pilote qui sort : la boule de feu au moteur (plus petite que l'explosion d'une voiture
+      // qui saute), son bruit et la secousse, selon la distance de la caméra
+      const fl = eq.flash;
+      if (fl && !fl.fait) {
+        fl.fait = true;
+        if (S.feu) B.feuMoteur.exploser(S.feu, fl.x, fl.y, fl.z, fl.t, fl.graine, fl.rayon);
+        const proche = .6 * (1 - Math.hypot(fl.x - cam.pos[0], fl.y - cam.pos[1], fl.z - cam.pos[2]) / 150);
+        if (proche > 0) { if (son) son.evenement('explosion', { proche }); S.secousse = Math.max(S.secousse || 0, proche); }
+      }
     }
     // Animaux des abords : poses du cerveau interpolées à l'instant affiché des voitures (même horloge de course,
     // mêmes images à 30, 60 ou 120 images/s). Quelques animaux proches en Légère ; aucune pose

@@ -1698,6 +1698,9 @@
       sortie.push(objet);
     }
   }
+  // Voiture posée sans pilote : modèle qui n'en a pas (la 205), ou pilote sorti de sa voiture en feu au box
+  // (src/equipe-stands.js ; jeu.js le dit dans ev.pilote.dehors)
+  function sansPilote(mod, ev) { return !!mod.sansPilote || !!(ev && ev.pilote && ev.pilote.dehors); }
   // options = { simple, detail, rouesDetail, casse, roues, cockpit, overlay } ; rouesDetail : 0/1/2/3 = 96/64/32/16
   // segments, choisi par caméra avec detailRouesPour ; sans indication, suit le niveau de la voiture.
   // detail ('complet', 'moyen' ou 'simple', voir
@@ -1710,10 +1713,10 @@
     const t = tableDe(e, mod, li, (o.overlay ? 1 : 0) + (o.cockpit ? 2 : 0));
     const M = actualiserPose(e.pose, ev);
     const detailRoues = o.rouesDetail === undefined ? li === SIMPLES ? 3 : li === MOYENS ? 2 : 0 : Math.max(0, Math.min(3, o.rouesDetail | 0));
-    const pilote = !o.cockpit && !o.casse ? e.pilote : null;
+    const pilote = !o.cockpit && !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
-    poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, !!mod.sansPilote);
-    if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, !!mod.sansPilote);
+    poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
+    if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
     return imbriquee(e.M3, M);
   }
   // Rétroviseurs (jeu.js, majGlaces) : de la voiture suivie, vue de dehors, la glace ne garde que ce qui passe le
@@ -1727,10 +1730,10 @@
     if (mod.sansRetro) return imbriquee(e.M3, actualiserPose(e.pose, ev));
     const t = tableRetro(e, mod, o.casse ? EPAVE : CORPS);
     const M = actualiserPose(e.pose, ev);
-    const pilote = !o.casse ? e.pilote : null;
+    const pilote = !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
-    poserTable(t, M, ev, sortie, o.roues, true, o.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, o.rouesDetail | 0)), pilote ? pilote.tete : null, !!mod.sansPilote);
-    if (pilote) poserPiloteExterieur(pilote, 8, M, ev, sortie, true, !!mod.sansPilote);
+    poserTable(t, M, ev, sortie, o.roues, true, o.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, o.rouesDetail | 0)), pilote ? pilote.tete : null, sans);
+    if (pilote) poserPiloteExterieur(pilote, 8, M, ev, sortie, true, sans);
     return imbriquee(e.M3, M);
   }
   // Niveau de détail d'une voiture à l'écran. d2 : carré de sa distance horizontale à la caméra (m²) ; t : tangente du
@@ -1923,13 +1926,13 @@
     }
     if (ev.pilote) preparerPiloteExterieur(e.pilote, ev.pilote);
     poserTable(tableDe(e, mod, etat.casse ? EPAVE : CORPS, 3), M, ev, sortie, etat.roues, false,
-      etat.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, etat.rouesDetail | 0)), ev.pilote ? e.pilote.tete : null, !!mod.sansPilote);
+      etat.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, etat.rouesDetail | 0)), ev.pilote ? e.pilote.tete : null, sansPilote(mod, ev));
     const H = e.habitacle || (e.habitacle = construireHabitacle(mod));
     const articule = true;
-    H.sansPilote = !!mod.sansPilote;
+    H.sansPilote = sansPilote(mod, ev);
     if (H.piloteReel !== articule) { H.piloteReel = articule; H.pret = false; }
     habitacle(H, M, ev, sortie, etat);
-    poserPiloteExterieur(e.pilote, 10, M, ev, sortie, false, !!mod.sansPilote);
+    poserPiloteExterieur(e.pilote, 10, M, ev, sortie, false, H.sansPilote);
     return imbriquee(e.M3, M);
   }
 

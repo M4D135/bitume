@@ -2,7 +2,8 @@
    pompiers de plus attendent avec leurs extincteurs (David, 28/11 : « arrivé au stand on a des mécanos qui viennent
    éteindre avec des extincteurs ») : ils accourent quand la voiture arrive en feu (src/feu-moteur.js) et la poudre
    jaillit tant que st.poudre le dit. Les pompiers sont de tous les box depuis les feux des gros chocs ; un mécanicien
-   peut prendre feu quand la voiture arrive en feu (bloc « mécaniciens en feu »). */
+   peut prendre feu quand la voiture arrive en feu (bloc « mécaniciens en feu ») ; le pilote en sort, et un retour de
+   flamme peut le projeter (bloc « pilote qui sort de sa voiture en feu »). */
 (function (B) {
   'use strict';
   if(!B.mouvementsStand&&typeof module!=='undefined'&&module.exports)require('./mouvements-stand.js');
@@ -204,7 +205,10 @@
       arrivee:ancrage(c,box.s-.85,box.d+cote*1.53),lampes:null,
       // incendie au box : allumages prévus pour l'arrêt en cours, état, repère de calcul
       allumages:[{m:null,t:0,g:0,fait:true},{m:null,t:0,g:0,fait:true}],nAllumages:0,arretFeu:null,incendie:false,
-      visible:false,ravitaille:false,q:new Float64Array(4)};
+      visible:false,ravitaille:false,q:new Float64Array(4),
+      // pilote qui sort de sa voiture en feu : sa figure et son plan ; la voiture dont il est sorti (-1 : aucune) ;
+      // retour de flamme à faire sauter par src/jeu.js (fait : déjà parti)
+      pilote:creerPilote(),piloteDehors:-1,flash:{x:0,y:0,z:0,t:0,graine:0,rayon:0,fait:true}};
   }
   function pneuPorte(m,neuf,roue) {
     const liste=[],essieu=roue.x>0?'av':'ar', J=B.voiture?.JANTES_FORMES?.[essieu];
@@ -263,13 +267,17 @@
       m.flexible=p('cylinder',[.028,1,.028],gomme,7,1); m.lance=p('cylinder',[.045,1,.045],anthracite,7);
       // jet en matériau fumée de FERRO, éclairé par le soleil : la poudre moutonne en sortant de la lance
       m.jet=Array.from({length:BOUFFEES_JET},()=>({shape:'sphere',p:vec(),s:[.2,.3,.2],r:vec(),fx:true,fxSmoke:true,lit:true,alpha:0,color:poudreJet.slice(),emissive:0}));
+    }else if(m.role==='pilote'){
+      // le pilote sorti de sa voiture, sans outil : couleurs propres, celles de la livrée de la voiture servie (vetirPilote)
+      for(const o of parts){o.teinte=o.color===tissu?'combi':o===m.casquette?'casque':o===m.lisere||o===m.plastron?'couleur':null;o.color=o.color.slice();}
+      for(const l of m.membres)l.gant.teinte='couleur';
     }else{
       m.perche=p('cylinder',[.04,1,.04],acier,0); m.disque=p('cylinder',[.45,.055,.45],rouge.slice(),16);
       m.barre=p('bevel',[.021,.045,.29],ivoire,16,1);
     }
     // incendie au box (mécaniciens en feu, plus bas) : ceux qui peuvent prendre feu, les pompiers qui les secourent
     m.vise=vec();
-    if(m.role==='extincteur'||m.role==='essence'||m.role==='pistolet'&&m.coin>=2)preparerFeu(m);
+    if(m.role==='extincteur'||m.role==='essence'||m.role==='pistolet'&&m.coin>=2||m.role==='pilote')preparerFeu(m);
     if(m.role==='extincteur')m.secours={victime:null,t0:0,d0:0,n:0,P:new Float64Array(8),L:new Float64Array(4),longueur:0};
   }
   function cadrerCar(eq,v,pose,t) {
@@ -418,7 +426,7 @@
     }
     if(m.ampli)for(let k=0;k<4;k++)A[k]*=m.ampli;
     const roue=m.role==='pneu'||m.role==='pistolet',tablier=m.role==='essence';
-    const besoin=roue?1:m.role==='cric'?.59:tablier?.45:.06;
+    const besoin=roue||m.role==='pilote'?1:m.role==='cric'?.59:tablier?.45:.06;
     const flex=posture*besoin,taille=1+Math.sin(m.i*11.44)*.03,rythme=Math.sin(t*1.5+m.i*1.9);
     const genouMoyen=(Math.abs(Q[1])+Math.abs(Q[3]))*.5,hancheMoyenne=(Math.abs(Q[0])+Math.abs(Q[2]))*.5;
     const hautHanche=taille*(.92-flex*(.18+.63*(1-Math.cos(genouMoyen*.5))))-m.marche*.025;
@@ -475,10 +483,19 @@
         melanger(p1,p1,prise,portage||m.role==='chef'?1:Math.max(.20,pli));
       }
       // mains imposées (repère du corps : avant, hauteur sur la hanche, écart) : le mécanicien en feu ; coudes en dehors
-      const haut=m.mainsHaut;
-      if(haut){
+      // m.mainsPoids (pilote sorti de sa voiture) : de la pose libre (0) à la pose imposée (1), main et pôle du coude
+      const haut=m.mainsHaut,poids=haut?m.mainsPoids??1:0;
+      if(poids>=1){
         corps(p1,m,haut[3*j],hautHanche+haut[3*j+1],s*haut[3*j+2]);
         articulation(pt[2],p0,p1,-m.fx*.3-m.fz*s,.25,-m.fz*.3+m.fx*s,.305*taille,.285*taille);
+      }else if(poids>0){
+        const hx=p1[0],hy=p1[1],hz=p1[2];
+        corps(p1,m,haut[3*j],hautHanche+haut[3*j+1],s*haut[3*j+2]);
+        // la main passe devant la poitrine, jamais par l'épaule (le coude ne se retourne pas)
+        const bosse=.22*Math.sin(PI*poids)*clamp((p1[1]-hy)/.5);
+        xyz(p1,lerp(hx,p1[0],poids)+m.fx*bosse,lerp(hy,p1[1],poids),lerp(hz,p1[2],poids)+m.fz*bosse);
+        articulation(pt[2],p0,p1,lerp(-m.fx*.52-m.fz*s,-m.fx*.3-m.fz*s,poids),lerp(-.65,.25,poids),
+          lerp(-m.fz*.52+m.fx*s,-m.fz*.3+m.fx*s,poids),.305*taille,.285*taille);
       }else articulation(pt[2],p0,p1,-m.fx*.52-m.fz*s,-.65,-m.fz*.52+m.fx*s,.305*taille,.285*taille);
       segment(l.bras,pt[2],p0);segment(l.avantBras,p1,pt[2]);
       if(detail){orienter(l.gant,p1,m);l.gant.r[0]=.27;}
@@ -840,14 +857,17 @@
   function produit(C,A,Bm) {
     for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[3*i+j]=A[3*i]*Bm[j]+A[3*i+1]*Bm[3+j]+A[3*i+2]*Bm[6+j];
   }
-  function basculer(m,theta) {
-    const px=m.x+m.fx*.1,py=m.y+.2,pz=m.z+m.fz*.1;
-    matriceAxe(MR,m.fz,0,-m.fx,theta);   // l'axe du côté : la tête part vers l'avant
+  // rotation M (3 × 3) du corps posé autour du point (px, py, pz)
+  function tournerCorps(m,M,px,py,pz) {
     for(let i=0;i<m.nCorps;i++){
       const o=m.pieces[i],x=o.p[0]-px,y=o.p[1]-py,z=o.p[2]-pz;
-      o.p[0]=px+MR[0]*x+MR[1]*y+MR[2]*z;o.p[1]=py+MR[3]*x+MR[4]*y+MR[5]*z;o.p[2]=pz+MR[6]*x+MR[7]*y+MR[8]*z;
-      versMatrice(o.r,MO);produit(MN,MR,MO);versAngles(MN,o.r);
+      o.p[0]=px+M[0]*x+M[1]*y+M[2]*z;o.p[1]=py+M[3]*x+M[4]*y+M[5]*z;o.p[2]=pz+M[6]*x+M[7]*y+M[8]*z;
+      versMatrice(o.r,MO);produit(MN,M,MO);versAngles(MN,o.r);
     }
+  }
+  function basculer(m,theta) {
+    matriceAxe(MR,m.fz,0,-m.fx,theta);   // l'axe du côté : la tête part vers l'avant
+    tournerCorps(m,MR,m.x+m.fx*.1,m.y+.2,m.z+m.fz*.1);
   }
   // combinaison noircie par le feu, de sa couleur au charbon
   function noircir(m,t) {
@@ -891,11 +911,12 @@
       emettre(out,o);
     }
   }
-  // Fumée du corps : noire tant qu'il brûle, puis grise, qui s'éclaircit et s'éteint en INCENDIE.fumee secondes. Sous
-  // le toit de l'atelier (w au-delà de 2,95 m, sous-face à 3,42 m), elle s'étale sous la tôle et sort par l'avant.
-  function fumeeCorps(eq,m,t,out) {
-    const b=m.brule,apres=t-b.finFlammes,I=INCENDIE;
-    const dens=b.F>.005?.5+.4*b.F:apres<I.fumee?.6*(1-apres/I.fumee):0;
+  // Fumée du corps : noire tant qu'il brûle, puis grise, qui s'éclaircit et s'éteint en `duree` secondes (INCENDIE.fumee
+  // pour un mécanicien). Sous le toit de l'atelier (w au-delà de 2,95 m, sous-face à 3,42 m), elle s'étale sous la tôle et
+  // sort par l'avant.
+  function fumeeCorps(eq,m,t,out,duree=INCENDIE.fumee) {
+    const b=m.brule,apres=t-b.finFlammes;
+    const dens=b.F>.005?.5+.4*b.F:apres<duree?.6*(1-apres/duree):0;
     if(!(dens>.01))return;
     const noir=b.F>.005?1:Math.max(0,1-apres/3),base=m.torse.p,f=eq.fBox,q0=versBox(eq,m.x,m.z,eq.q)[1];
     const plafond=q0>2.95?f.y+f.pente*eq.q[0]+3.25:Infinity,sx=f.tz*eq.cote,sz=-f.tx*eq.cote;   // vers l'avant du box
@@ -1034,7 +1055,8 @@
     m.x=m.parc.x;m.y=m.parc.y;m.z=m.parc.z;m.marche=0;
     return 0;
   }
-  // Les voisins reculent quand un camarade s'embrase près d'eux (2,6 m) : jusqu'à 60 cm, une seconde et demie.
+  // Les voisins reculent quand un camarade s'embrase près d'eux (2,6 m) : jusqu'à 60 cm, une seconde et demie ; et quand
+  // le retour de flamme part du moteur (3,5 m) : jusqu'à 80 cm.
   function reculer(eq,m,t) {
     for(const v of eq.mecs){
       const b=v.brule;
@@ -1045,6 +1067,11 @@
       if(d>2.6||d<.05)continue;
       const e=.6*(1-d/2.6)*lisse(0,.25,tau)*(1-lisse(.7,1.6,tau));
       m.x+=dx/d*e;m.z+=dz/d*e;
+    }
+    const P=eq.pilote?.plan;
+    if(P?.actif&&P.flash){
+      const tau=t-P.t0-P.tFlash,dx=m.x-P.flashX,dz=m.z-P.flashZ,d=Math.hypot(dx,dz);
+      if(tau>=0&&tau<=1.6&&d<3.5&&d>=.05){const e=.8*(1-d/3.5)*lisse(0,.2,tau)*(1-lisse(.8,1.6,tau));m.x+=dx/d*e;m.z+=dz/d*e;}
     }
   }
   function incendieFini(eq,t) {
@@ -1064,18 +1091,363 @@
     }
     eq.incendie=false;eq.nAllumages=0;
   }
-  // Lampes des mécaniciens en feu (format des lumières de FERRO), au-dessus du torse ; rend le nombre poussé.
+  // Lampes des mécaniciens et du pilote en feu (format des lumières de FERRO), au-dessus du torse ; rend le nombre poussé.
+  function lampeCorps(m,t,sortie) {
+    const b=m.brule,l=b.lampe;copie(l.p,m.torse.p);l.p[1]+=.5;
+    l.power=11*b.F*(.85+.15*Math.sin(t*17+m.i)*Math.sin(t*7.3+2*m.i));
+    sortie.push(l);
+  }
   function lumieres(eq,t,sortie) {
-    if(!eq?.actif||!eq.incendie||!eq.visible||!sortie)return 0;
+    if(!eq?.actif||!eq.visible||!sortie)return 0;
     let n=0;
-    for(const m of eq.mecs){
+    if(eq.incendie)for(const m of eq.mecs){
       const b=m.brule;
       if(!b?.actif||!(b.F>.01))continue;
-      const l=b.lampe;copie(l.p,m.torse.p);l.p[1]+=.5;
-      l.power=11*b.F*(.85+.15*Math.sin(t*17+m.i)*Math.sin(t*7.3+2*m.i));
-      sortie.push(l);n++;
+      lampeCorps(m,t,sortie);n++;
     }
+    const p=eq.pilote;
+    if(p?.plan.dessine&&p.brule.F>.01){lampeCorps(p,t,sortie);n++;}
     return n;
+  }
+  // ------------------------------------------------------------------ pilote qui sort de sa voiture en feu
+  // David, 29/11 : « le pilote aussi sort du véhicule en feu s'il arrive, et si explosion, il est projeté et prend
+  // feu ; bref, vraie scène de panique et réalisme ». La voiture arrive en feu au box (feu de .3 au moins à l'arrêt) :
+  // le pilote défait ses harnais, se lève dans la cuve, enjambe le ponton du côté du garage et saute à terre (la 205 :
+  // il sort par la portière du côté du garage, celle du passager s'il le faut). Il s'écarte au trot vers l'avant de la
+  // voiture, loin du chemin des mécaniciens en feu (qui fuient vers le fond de l'atelier depuis l'arrière), et la
+  // regarde brûler, les mains sur le casque ; la dernière flamme éteinte, il revient au pas (plus vite si l'arrêt
+  // s'achève) et se rassoit. Au-delà de .6 de feu, un retour de flamme peut le cueillir pendant qu'il sort : boule de
+  // feu au moteur, il est projeté, retombe sur le dos, en feu, se roule au sol (la combinaison ignifugée étouffe les
+  // flammes), reste couché, se relève et revient. Dehors, il n'est plus dessiné dans la voiture (eq.piloteDehors, lu
+  // par src/jeu.js), dont les vues de bord passent dehors. Tout est fonction du temps depuis l'arrêt et le tirage est
+  // fixé par l'arrêt ; rien n'est alloué après l'habillage, sauf l'ancrage de l'arrêt.
+  const SORTIE = Object.freeze({
+    seuil: .3,                                  // feu à l'arrêt à partir duquel le pilote sort
+    flash: .6, chanceFlash: .25, chanceFlashFeu: 1.25,   // retour de flamme : chance .25 + 1.25 × (feu − .6)
+    depart: .35, departAlea: .15,               // s après l'arrêt : il défait ses harnais
+    lever: .45, enjamber: .4, sauter: .32,      // monoplace : debout dans la cuve, sur le ponton, à terre
+    portiere: .55,                              // 205 : hors de la portière, accroupi puis debout
+    trot: 2.8, marche: 1.5, presse: 4.2,        // m/s : il s'écarte au trot, revient au pas, plus vite s'il le faut
+    apres: 1.2,                                 // s après la dernière flamme de la voiture avant de revenir
+    remonter: 1.1, remonter205: .6,             // s pour se rasseoir
+    marge: .3,                                  // assis au plus tard .3 s avant la fin de l'arrêt
+    vol: .75, fleche: .8,                       // retour de flamme : vol (s), flèche de la trajectoire (m)
+    rouler: 1.6, couche: .8, relever: 1,        // s : il se roule au sol, reste couché, se relève
+    fumee: 4,                                   // s de fumée après ses dernières flammes
+    rayonFlash: 2.2                             // m : la boule de feu (src/feu-moteur.js, exploser)
+  });
+  // Points du pilote dans le repère de la voiture (x vers l'avant, hauteur, w vers le garage) : monoplace, pieds dans la
+  // cuve (assise à x = .68, POSTE_126CK de src/voiture.js), sur le ponton (dessus à .46 m), à terre ; 205, à la portière
+  // (œil à x = −.44, src/voiture-205-data.js), à terre. Il attend à w = 2,8, devant le poste du pistolet avant (premier x
+  // dont le trajet évite la colonne et le mât). Retour de flamme : point de chute des hanches (w = 3,2, premier x libre),
+  // puis un demi-tour roulé (rayon de 17 cm) vers l'avant, sinon vers l'arrière ; il se relève 80 cm en arrière.
+  const CUVE=[.68,.12],PONTON=[.55,.46,.55],SOL_MONO=[.5,1.2],PORTIERE=[-.2,.95],SOL_205=[-.2,1.45];
+  const COINS_X=[1.1,.9,1.35,.65,1.6],COIN_W=2.8,CHUTES_X=[1.15,.85,1.45],CHUTES_205=[.95,1.25,.75],CHUTE_W=3.2;
+  const ROULE=.17*PI,RELEVE=.8,FOYER_DEFAUT=[-.95,.64,-.05];
+  const MP=new Float64Array(9),MQ=new Float64Array(9);
+  function creerPilote() {
+    return {role:'pilote',coin:0,i:14,parc:null,pieces:null,
+      plan:{st:null,actif:false,v:-1,t0:0,g:0,type:'monoplace',ancre:null,foyer:FOYER_DEFAUT,
+        t1:0,tLeve:0,tPonton:0,tSol:0,tCoin:0,tFlash:Infinity,tVol:0,tRoule:0,tCouche:0,tPret:0,tRetour:0,tArrive:0,tAssis:0,
+        Lx:0,Lw:0,Sx:0,Sw:0,Wx:0,Ww:0,Dx:0,Dy:0,Dw:0,Gx:0,Gw:0,Rpx:0,Rpw:0,sensRoule:1,dSol:0,dE:0,dR:0,vR:0,
+        flash:false,flashFait:false,flashX:0,flashY:0,flashZ:0,dessine:false,
+        rot:0,theta:0,phi:0,qx:0,qy:0,qz:0,F:0,vx:0,vz:0,mains:new Float64Array(6)}};
+  }
+  // couleurs de la livrée : combinaison, casque, couleur de la voiture (gants, bande, plastron)
+  function vetirPilote(m,liv) {
+    for(let i=0;i<m.nCorps;i++){
+      const o=m.pieces[i],k=o.teinte;
+      const src=k==='combi'?liv?.combinaison||liv?.couleur:k==='casque'?liv?.casque||liv?.seconde:k==='couleur'?liv?.couleur:null;
+      if(src&&src.length>=3)copie(o.couleur0,src);
+      o.color=o.couleur0;
+    }
+  }
+  // repère de la voiture ↔ monde : point (x, w) au sol du box ; cap d'une direction (dx, dw)
+  function solVoiture(eq,x,w,p) {
+    const c=eq.car,f=eq.fBox,d=eq.cote*w;
+    p[0]=c.x+c.tx*x-c.tz*d;p[2]=c.z+c.tz*x+c.tx*d;p[1]=f.y+f.pente*((p[0]-f.x)*f.tx+(p[2]-f.z)*f.tz);
+    return p;
+  }
+  function capVoiture(eq,dx,dw) { const c=eq.car,d=eq.cote*dw;return Math.atan2(c.tz*dx+c.tx*d,c.tx*dx-c.tz*d); }
+  // au moment du plan : point (x, w) de la voiture arrêtée (ancrage a) dans le repère du box, et place libre
+  function boxPlan(eq,a,x,w) { const d=eq.cote*w;return versBox(eq,a.x+a.tx*x-a.tz*d,a.z+a.tz*x+a.tx*d,eq.q); }
+  function auLarge(eq,a,x,w,marge) {
+    const q=boxPlan(eq,a,x,w);
+    if(Math.abs(q[0])>FUITE_X)return false;
+    for(const ob of OBSTACLES_FUITE)if(Math.hypot(q[0]-ob[0],q[1]-ob[1])<ob[2]+marge)return false;
+    return true;
+  }
+  function trajetLibre(eq,a,x0,w0,x1,w1) {
+    for(let i=0;i<=8;i++)if(!auLarge(eq,a,lerp(x0,x1,i/8),lerp(w0,w1,i/8),.35))return false;
+    return true;
+  }
+  // Une fois par arrêt : sort-il, par où, attend-il où, un retour de flamme, et l'heure de chaque geste (secondes depuis
+  // l'arrêt). Il revient la voiture éteinte, assis au plus tard SORTIE.marge avant la fin de l'arrêt.
+  function prevoirSortie(eq,v,st,t) {
+    const m=eq.pilote,P=m.plan,S=SORTIE;
+    P.st=st;P.actif=false;P.flash=false;P.flashFait=false;P.tFlash=Infinity;
+    const feu=Math.min(1,st?.feuAvant||0);
+    if(!v||!(feu>=S.seuil)||!(st.duree>0))return false;
+    if(!m.pieces)habiller(m,rouesDefaut[0]);
+    const g=(Math.round((st.sService||0)*631)^Math.imul((v.id|0)+1,0x165667B1)^Math.round(feu*40503))>>>0;
+    const mono=v.livree?.vehicule!=='205';
+    P.v=v.id;P.t0=t-(st.t||0);P.g=g;P.type=mono?'monoplace':'205';
+    P.foyer=B.feuMoteur?.foyers?.(v)?.[0]||FOYER_DEFAUT;
+    const a=P.ancre=ancrage(eq.c,Number.isFinite(st.sService)?st.sService:eq.box.s,Number.isFinite(st.dService)?st.dService:eq.box.d);
+    const L=mono?SOL_MONO:SOL_205;
+    P.Lx=L[0];P.Lw=L[1];P.Sx=COINS_X[0];P.Sw=COIN_W;
+    for(const x of COINS_X)if(trajetLibre(eq,a,P.Lx,P.Lw,x,COIN_W)){P.Sx=x;break;}
+    P.t1=S.depart+S.departAlea*alea(g,1);
+    if(mono){P.tLeve=P.t1+S.lever;P.tPonton=P.tLeve+S.enjamber;P.tSol=P.tPonton+S.sauter;P.dSol=1.3;}
+    else{P.tLeve=P.tPonton=P.t1;P.tSol=P.t1+S.portiere;P.dSol=.5;}
+    P.dE=Math.hypot(P.Sx-P.Lx,P.Sw-P.Lw);
+    P.flash=feu>=S.flash&&alea(g,2)<S.chanceFlash+S.chanceFlashFeu*(feu-S.flash);
+    if(P.flash){
+      P.tFlash=mono?P.tLeve+.5*S.enjamber:P.t1+.3;
+      // départ du vol : là où la sortie l'a mené à cet instant (mêmes formules que posePilote)
+      if(mono){P.Dx=lerp(CUVE[0],PONTON[0],.5);P.Dy=lerp(CUVE[1],PONTON[1],.5)+.12;P.Dw=PONTON[2]*.5;}
+      else{const k=lisse(P.t1,P.tSol,P.tFlash);P.Dx=lerp(PORTIERE[0],SOL_205[0],k);P.Dy=0;P.Dw=lerp(PORTIERE[1],SOL_205[1],k);}
+      // point de chute, sens du roulé et place où il se relève : premiers libres
+      let pris=false;
+      for(const x of mono?CHUTES_X:CHUTES_205){
+        const dx=x-P.Dx,dw=CHUTE_W-P.Dw,l=Math.hypot(dx,dw);
+        for(const sens of [1,-1]){
+          const rx=x+sens*ROULE,px=rx-RELEVE*dx/l,pw=CHUTE_W-RELEVE*dw/l;
+          if(!auLarge(eq,a,x,CHUTE_W,.45)||!auLarge(eq,a,rx,CHUTE_W,.45)||!auLarge(eq,a,px,pw,.45)||!trajetLibre(eq,a,px,pw,P.Lx,P.Lw))continue;
+          P.Gx=x;P.sensRoule=sens;P.Rpx=px;P.Rpw=pw;pris=true;break;
+        }
+        if(pris)break;
+      }
+      if(!pris){const x=mono?CHUTES_X[0]:CHUTES_205[0],dx=x-P.Dx,dw=CHUTE_W-P.Dw,l=Math.hypot(dx,dw);
+        P.Gx=x;P.sensRoule=1;P.Rpx=x+ROULE-RELEVE*dx/l;P.Rpw=CHUTE_W-RELEVE*dw/l;}
+      P.Gw=CHUTE_W;
+      P.tVol=P.tFlash+S.vol;P.tRoule=P.tVol+S.rouler;P.tCouche=P.tRoule+S.couche;P.tPret=P.tCouche+S.relever;
+      P.Wx=P.Rpx;P.Ww=P.Rpw;
+      const fo=P.foyer;
+      P.flashX=a.x+a.tx*fo[0]-a.tz*fo[2];P.flashY=a.y+fo[1];P.flashZ=a.z+a.tz*fo[0]+a.tx*fo[2];
+    }else{
+      P.tCoin=P.tSol+P.dE/S.trot;P.tPret=P.tCoin;P.Wx=P.Sx;P.Ww=P.Sw;
+    }
+    // retour : la voiture éteinte (src/feu-moteur.js : la poudre part à `arrivee`, étouffe le feu en `eteindre` × feu)
+    const PF=B.feuMoteur?.PARAMS,eteint=(PF?.arrivee??1.2)+(PF?.eteindre??2.2)*feu;
+    const tRem=mono?S.remonter:S.remonter205,tMax=st.duree-S.marge,dR=P.dR=Math.hypot(P.Wx-P.Lx,P.Ww-P.Lw);
+    let tRetour=Math.max(eteint+S.apres,P.tPret),vR=S.marche;
+    if(tRetour+dR/vR+tRem>tMax){
+      vR=dR/Math.max(1e-3,tMax-tRem-tRetour);
+      if(!(vR<=S.presse)){vR=S.presse;tRetour=Math.max(P.tPret,tMax-tRem-dR/vR);}
+      vR=Math.max(vR,S.marche);
+    }
+    P.tRetour=tRetour;P.vR=vR;P.tArrive=tRetour+dR/vR;P.tAssis=P.tArrive+tRem;
+    vetirPilote(m,v.livree);
+    const b=m.brule;
+    b.F=0;b.vx=b.vz=0;b.tPoudre=Infinity;b.t0=P.t0+P.tFlash;b.finFlammes=P.flash?P.t0+P.tVol+.95*S.rouler:Infinity;
+    P.actif=true;
+    return true;
+  }
+  // Avant tout dessin, même caméra loin du box (la voiture se voit ailleurs, dans les glaces) : plan de chaque arrêt,
+  // pilote dehors ou dans sa voiture, retour de flamme à son heure (eq.flash, que src/jeu.js fait sauter).
+  function suivrePilote(eq,t,course) {
+    const P=eq.pilote.plan;
+    eq.piloteDehors=-1;
+    const v=cibleService(course),st=v?.etat.stands;
+    if(st?.phase!=='service'){P.actif=false;P.st=null;return;}
+    if(P.st!==st)prevoirSortie(eq,v,st,t);
+    if(!P.actif||P.v!==v.id)return;
+    const tau=t-P.t0;
+    if(tau>=P.t1&&tau<P.tAssis)eq.piloteDehors=v.id;
+    if(P.flash&&!P.flashFait&&tau>=P.tFlash){
+      const f=eq.flash;P.flashFait=true;
+      f.x=P.flashX;f.y=P.flashY;f.z=P.flashZ;f.t=P.t0+P.tFlash;f.graine=(P.g^0x2C1B3C6D)>>>0;f.rayon=SORTIE.rayonFlash;f.fait=false;
+    }
+  }
+  // Mains du pilote (repère du corps : avant, hauteur sur la hanche, écart). Chaque geste prend GESTE secondes.
+  const GESTE=.35;
+  function mainsSurCasque(M) { for(let j=0;j<2;j++){M[3*j]=.05;M[3*j+1]=.68;M[3*j+2]=.17;} return M; }
+  // e secondes après s'être arrêté pour regarder le feu : sur le casque, puis sur les hanches, puis libres. Remplit M et
+  // rend le poids de la pose imposée (m.mainsPoids).
+  function mainsAttente(M,e,flash) {
+    const T1=flash?3.2:2.2,T2=flash?4.4:3.8,k=lisse(T1-GESTE,T1,e);
+    // du casque aux hanches, les mains passent devant la poitrine
+    for(let j=0;j<2;j++){M[3*j]=lerp(.05,-.03,k)+.25*Math.sin(PI*k);M[3*j+1]=lerp(.68,.02,k);M[3*j+2]=lerp(.17,.28,k);}
+    return lisse(0,GESTE,e)*(1-lisse(T2-GESTE,T2,e));
+  }
+  function pencheAttente(P,e) { return lerp(P.flash?0:.08,P.flash?.07:.02,lisse(0,.4,e)); }
+  // cap du pilote qui attend : de là d'où il vient vers le feu, depuis sa place
+  function capAttente(eq,P,cible,pt,capVenu,e) {
+    solVoiture(eq,P.Wx,P.Ww,pt);
+    return virer(capVenu,Math.atan2(cible[2]-pt[2],cible[0]-pt[0]),lisse(0,.5,e));
+  }
+  // Le pilote à terre s'écarte d'un mécanicien à moins de 70 cm, d'un corps couché à moins d'un mètre (de l'un à l'autre
+  // à mesure qu'il tombe) ; poids : de 0 en l'air à 1 au sol. Rien n'est gardé d'une image à l'autre.
+  function ecarterPilote(eq,m,P,poids) {
+    const x=P.rot===1?P.qx:m.x,z=P.rot===1?P.qz:m.z;
+    let dx=0,dz=0;
+    for(const o of eq.mecs){
+      if(!o.pieces||!Number.isFinite(o.x))continue;
+      const c=o.brule?.actif?lisse(.6,1.1,o.brule.theta):0,ox=lerp(o.x,o.torse.p[0],c),oz=lerp(o.z,o.torse.p[2],c),r=.7+.3*c;
+      const ex=x-ox,ez=z-oz,d=Math.hypot(ex,ez);
+      if(d<r&&d>1e-6){dx+=ex/d*(r-d);dz+=ez/d*(r-d);}
+    }
+    dx*=poids;dz*=poids;
+    m.x+=dx;m.z+=dz;P.qx+=dx;P.qz+=dz;
+  }
+  // Pose du pilote à tau secondes de l'arrêt : pieds, cap, foulée et bras de la figure ; rotation du corps (P.rot : 0
+  // aucune ; 1 autour des hanches P.q, en vol, roulé, couché ; 2 autour des pieds, quand il se relève), feu du corps.
+  // Chaque geste part de la pose où le précédent s'arrête (aucun raccord d'une image à l'autre). Rend le pli des jambes.
+  function posePilote(eq,m,P,tau) {
+    const S=SORTIE,c=eq.car,pt=eq.points[8],cible=eq.points[7],M=P.mains,cote=eq.cote,mono=P.type==='monoplace';
+    m.veille=0;m.marche=0;m.ampli=0;m.foulee=0;m.penche=0;m.mainsHaut=null;m.mainsPoids=1;
+    P.rot=0;P.theta=0;P.phi=0;P.F=0;P.vx=0;P.vz=0;
+    const capAv=capVoiture(eq,1,0),capG=capVoiture(eq,0,1),capCar=capVoiture(eq,0,-1);
+    // le feu de la voiture, qu'il regarde
+    surCar(cible,c,P.foyer[0],P.foyer[1],P.foyer[2]);
+    let pli=0,cap=capG,sol=0,fx=1,fz=0,x0=0,y0=0,z0=0,x1=0,y1=0,z1=0;
+    if(P.flash){
+      // vol : des pieds au départ (plus 90 cm, les hanches) aux hanches couchées au point de chute (30 cm du sol)
+      if(mono)surCar(pt,c,P.Dx,P.Dy,cote*P.Dw);else solVoiture(eq,P.Dx,P.Dw,pt);
+      x0=pt[0];y0=pt[1]+.9;z0=pt[2];
+      solVoiture(eq,P.Gx,P.Gw,pt);
+      x1=pt[0];y1=pt[1]+.3;z1=pt[2];
+      const lf=Math.hypot(x1-x0,z1-z0)||1;fx=(x1-x0)/lf;fz=(z1-z0)/lf;
+    }
+    const capVenu=P.flash?Math.atan2(fz,fx):capVoiture(eq,P.Sx-P.Lx,P.Sw-P.Lw);
+    let fxR=fx,fzR=fz;
+    if(P.flash&&tau>=P.tFlash-1e-9){
+      // roulé : +φ autour de la direction du vol fait avancer le corps selon (−fz, fx)
+      const sg=P.sensRoule*(c.tx*-fz+c.tz*fx)>=0?1:-1,e=tau-P.tFlash;
+      // la sortie au moment du retour de flamme (mi-chemin du ponton ; à la portière), que le vol prolonge
+      const kS=mono?.5:lisse(P.t1,P.tSol,P.tFlash),d0=mono?.35:.5*kS;
+      if(tau<P.tVol){
+        const k=clamp(e/S.vol),kf=lisse(0,.12,e),cv=virer(capG,capVenu,kf);
+        P.qx=lerp(x0,x1,k);P.qy=lerp(y0,y1,k)+S.fleche*4*k*(1-k);P.qz=lerp(z0,z1,k);
+        P.theta=PI/2*lisse(0,1,k);P.phi=sg*PI*lisse(.15,1,k);P.rot=1;fxR=Math.cos(cv);fzR=Math.sin(cv);
+        // il court dans le vide, les jambes se figent avant le sol
+        m.marche=lerp(mono?.8:.5*Math.sin(PI*kS),.9,kf)*(1-lisse(.7,1,k));m.distance=d0+5*e;m.ampli=1+.5*kf;m.foulee=1;
+        m.mainsHaut=M;m.mainsPoids=kf;brasEnFeu(M,tau,P.g);
+        pli=(mono?.15:1-lisse(P.t1,P.tSol-.1,P.tFlash))*(1-kf);
+        P.F=kf;P.vx=(x1-x0)/S.vol;P.vz=(z1-z0)/S.vol;sol=lisse(.5,1,k);
+      }else if(tau<P.tRoule){
+        const k=(tau-P.tVol)/S.rouler,kr=lisse(0,1,k),kc=lisse(0,.25,tau-P.tVol);
+        solVoiture(eq,P.Gx+P.sensRoule*ROULE*kr,P.Gw,pt);
+        P.qx=pt[0];P.qy=pt[1]+.3;P.qz=pt[2];P.theta=PI/2;P.phi=sg*PI*(1+kr);P.rot=1;
+        // les bras qui battaient retombent sur le casque
+        brasEnFeu(M,P.tVol,P.g);
+        for(let j=0;j<2;j++){M[3*j]=lerp(M[3*j],.05,kc);M[3*j+1]=lerp(M[3*j+1],.68,kc);M[3*j+2]=lerp(M[3*j+2],.17,kc);}
+        m.mainsHaut=M;
+        P.F=1-lisse(.05,.95,k);sol=1;
+      }else if(tau<P.tCouche){
+        solVoiture(eq,P.Gx+P.sensRoule*ROULE,P.Gw,pt);
+        P.qx=pt[0];P.qy=pt[1]+.3+.008*Math.sin(tau*5.1);P.qz=pt[2];P.theta=PI/2;P.rot=1;
+        m.mainsHaut=mainsSurCasque(M);m.mainsPoids=1-lisse(0,GESTE,tau-P.tRoule);sol=1;
+      }else if(tau<P.tPret){
+        // il se relève : pieds plantés 80 cm en arrière des hanches, il se redresse en passant accroupi
+        const k=(tau-P.tCouche)/S.relever;
+        solVoiture(eq,P.Rpx,P.Rpw,pt);m.x=pt[0];m.y=pt[1];m.z=pt[2];
+        P.theta=PI/2*(1-lisse(.05,.75,k));P.rot=2;pli=.95*lisse(0,.3,k)*(1-lisse(.55,1,k));sol=1;
+      }
+      if(P.rot===1){m.x=P.qx;m.y=P.qy-.9;m.z=P.qz;}
+    }
+    if(P.rot){
+      m.fx=fxR;m.fz=fzR;
+    }else{
+      if(tau<P.tSol){
+        if(mono){
+          if(tau<P.tLeve){
+            // debout dans la cuve, de face puis tourné vers le garage
+            surCar(pt,c,CUVE[0],CUVE[1],0);
+            pli=1-lisse(P.t1,P.tLeve,tau);cap=virer(capAv,capG,lisse(P.t1+.15,P.tLeve,tau));
+          }else if(tau<P.tPonton){
+            const k=lisse(P.tLeve,P.tPonton,tau);
+            surCar(pt,c,lerp(CUVE[0],PONTON[0],k),lerp(CUVE[1],PONTON[1],k)+.12*Math.sin(PI*k),cote*PONTON[2]*k);
+            m.marche=.8*Math.sin(PI*k);m.distance=.7*k;pli=.15*Math.sin(PI*k);
+          }else{
+            // il saute du ponton
+            const k=clamp((tau-P.tPonton)/S.sauter);
+            surCar(pt,c,PONTON[0],PONTON[1],cote*PONTON[2]);
+            const ax=pt[0],ay=pt[1],az=pt[2];
+            solVoiture(eq,SOL_MONO[0],SOL_MONO[1],pt);
+            xyz(pt,lerp(ax,pt[0],k),lerp(ay,pt[1],k)+.25*Math.sin(PI*k),lerp(az,pt[2],k));
+            m.marche=.35*Math.sin(PI*k);m.distance=.7+.6*k;pli=.35*lisse(.65,1,k);sol=lisse(.5,1,k);
+          }
+        }else{
+          // hors de la portière, accroupi puis debout
+          const k=lisse(P.t1,P.tSol,tau);
+          solVoiture(eq,lerp(PORTIERE[0],SOL_205[0],k),lerp(PORTIERE[1],SOL_205[1],k),pt);
+          pli=1-lisse(P.t1,P.tSol-.1,tau);m.marche=.5*Math.sin(PI*k);m.distance=.5*k;sol=k;
+        }
+        m.x=pt[0];m.y=pt[1];m.z=pt[2];
+      }else if(!P.flash&&tau<P.tCoin){
+        // il s'écarte au trot
+        const s=Math.min(P.dE,S.trot*(tau-P.tSol)),k=P.dE>1e-6?s/P.dE:1;
+        solVoiture(eq,lerp(P.Lx,P.Sx,k),lerp(P.Lw,P.Sw,k),pt);m.x=pt[0];m.y=pt[1];m.z=pt[2];
+        cap=virer(capG,capVenu,lisse(0,.3,tau-P.tSol));
+        m.marche=Math.min(1,(tau-P.tSol)/.2)*(1-lisse(P.dE-.25,P.dE,s));m.distance=P.dSol+s;
+        m.ampli=1.15;m.foulee=1.3;m.penche=.08*lisse(0,.25,tau-P.tSol);pli=mono?.35*(1-lisse(0,.25,tau-P.tSol)):0;sol=1;
+      }else if(tau<P.tRetour){
+        // il regarde la voiture brûler, les mains sur le casque, puis sur les hanches
+        const e=tau-P.tPret;
+        cap=capAttente(eq,P,cible,pt,capVenu,e);
+        solVoiture(eq,P.Wx,P.Ww,pt);m.x=pt[0];m.y=pt[1];m.z=pt[2];
+        m.mainsHaut=M;m.mainsPoids=mainsAttente(M,e,P.flash);
+        m.veille=.6*lisse(.5,1.5,e);m.penche=pencheAttente(P,e);sol=1;
+      }else if(tau<P.tArrive){
+        // il revient : il quitte le feu des yeux, ses mains retombent
+        const eR=P.tRetour-P.tPret,u=tau-P.tRetour,kq=lisse(0,.3,u),presse=P.vR>2.2;
+        cap=virer(capAttente(eq,P,cible,pt,capVenu,eR),capVoiture(eq,P.Lx-P.Wx,P.Lw-P.Ww),kq);
+        const w=mainsAttente(M,eR,P.flash)*(1-lisse(0,GESTE,u));
+        if(w>0){m.mainsHaut=M;m.mainsPoids=w;}
+        const s=Math.min(P.dR,P.vR*u),k=P.dR>1e-6?s/P.dR:1;
+        solVoiture(eq,lerp(P.Wx,P.Lx,k),lerp(P.Ww,P.Lw,k),pt);m.x=pt[0];m.y=pt[1];m.z=pt[2];
+        m.marche=Math.min(1,u/.3)*(1-lisse(P.dR-.2,P.dR,s));m.distance=P.dSol+P.dE+s;
+        m.ampli=presse?1.15:0;m.foulee=presse?1.3:0;
+        m.penche=lerp(pencheAttente(P,eR),presse?.08:0,kq);m.veille=.6*lisse(.5,1.5,eR)*(1-kq);sol=1;
+      }else{
+        // il se rassoit
+        const e=tau-P.tArrive,capR=capVoiture(eq,P.Lx-P.Wx,P.Lw-P.Ww);
+        m.penche=(P.vR>2.2?.08:0)*(1-lisse(0,.2,e));
+        if(mono){
+          if(e<.35){
+            const k=e/.35;
+            solVoiture(eq,SOL_MONO[0],SOL_MONO[1],pt);const ax=pt[0],ay=pt[1],az=pt[2];
+            surCar(pt,c,PONTON[0],PONTON[1],cote*PONTON[2]);
+            xyz(pt,lerp(ax,pt[0],k),lerp(ay,pt[1],k)+.2*Math.sin(PI*k),lerp(az,pt[2],k));
+            cap=virer(capR,capCar,lisse(0,.2,e));pli=.3*Math.sin(PI*k);m.marche=.35*Math.sin(PI*k);
+            m.distance=P.dSol+P.dE+P.dR+.5*k;sol=1-lisse(0,.5,k);
+          }else if(e<.7){
+            const k=lisse(.35,.7,e);
+            surCar(pt,c,lerp(PONTON[0],CUVE[0],k),lerp(PONTON[1],CUVE[1],k)+.12*Math.sin(PI*k),cote*PONTON[2]*(1-k));
+            cap=virer(capCar,capAv,k);m.marche=.8*Math.sin(PI*k);m.distance=P.dSol+P.dE+P.dR+.5+.7*k;
+          }else{
+            surCar(pt,c,CUVE[0],CUVE[1],0);cap=capAv;pli=lisse(.7,S.remonter,e);
+          }
+        }else{
+          const k=lisse(P.tArrive,P.tAssis,tau);
+          solVoiture(eq,lerp(SOL_205[0],PORTIERE[0],k),lerp(SOL_205[1],PORTIERE[1],k),pt);
+          cap=virer(capR,capAv,lisse(0,.3,e));pli=k;m.marche=.4*Math.sin(PI*k);m.distance=P.dSol+P.dE+P.dR+.5*k;sol=1-k;
+        }
+        m.x=pt[0];m.y=pt[1];m.z=pt[2];
+      }
+      m.fx=Math.cos(cap);m.fz=Math.sin(cap);
+    }
+    if(sol>0)ecarterPilote(eq,m,P,sol);
+    return pli;
+  }
+  function dessinerPilote(eq,m,t,detail,out) {
+    const P=m.plan,tau=t-P.t0,b=m.brule;
+    const pli=posePilote(eq,m,P,tau);
+    for(let i=0;i<m.nCorps;i++){const r=m.pieces[i].r;r[0]=0;r[2]=0;}
+    mecanicien(eq,m,t,pli,detail,null);
+    if(P.rot){
+      // tangage (la tête vers l'avant) puis roulis autour de la direction du vol
+      matriceAxe(MR,m.fz,0,-m.fx,P.theta);matriceAxe(MP,m.fx,0,m.fz,P.phi);produit(MQ,MP,MR);
+      if(P.rot===1)tournerCorps(m,MQ,P.qx,P.qy,P.qz);else tournerCorps(m,MQ,m.x+m.fx*.1,m.y+.2,m.z+m.fz*.1);
+    }
+    const brule=P.flash&&tau>=P.tFlash;
+    b.F=brule?P.F:0;b.vx=P.vx;b.vz=P.vz;
+    if(brule){noircir(m,t);for(let i=0;i<m.nCorps;i++)m.pieces[i].color=m.pieces[i].couleurFeu;}
+    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];if(detail||!o.detailStand)emettre(out,o);}
+    if(brule){flammesCorps(m,t,out);fumeeCorps(eq,m,t,out,SORTIE.fumee);}
+    P.dessine=true;
   }
   function cibleService(course) {
     let v=null,meilleur=0;
@@ -1094,6 +1466,8 @@
   }
   function animer(eq,t,ctx,sortie) {
     if(!eq?.actif)return;
+    suivrePilote(eq,t,ctx?.course);
+    eq.pilote.plan.dessine=false;
     const f=eq.fBox,oeil=ctx?.cameraPos,out=eq.objets;
     const d2=oeil?(oeil[0]-f.x)**2+(oeil[1]-f.y)**2+(oeil[2]-f.z)**2:0;
     if(d2>190*190||ctx?.visible&&!ctx.visible(f.x,f.y+1.6,f.z,14)){
@@ -1129,6 +1503,7 @@
         allumer(eq,a.m,t-(st.t-a.t),a.g);
       }
     }
+    const P=eq.pilote.plan,flash=P.actif&&P.flash;
     for(const m of eq.mecs){
       m.ravitaille=ravitaille;
       m.perdue=!!v?.degats?.roues?.[m.coin];
@@ -1136,11 +1511,13 @@
       if(m.secours&&!m.secours.victime&&eq.incendie)chercherVictime(eq,m,t,st);
       let pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille||m.role==='extincteur'&&!eq.feu?-1:u);
       if(m.secours?.victime)pli=poseSecours(eq,m,t,pli);
-      else{m.cibleJet=null;if(eq.incendie)reculer(eq,m,t);}
+      else{m.cibleJet=null;if(eq.incendie||flash)reculer(eq,m,t);}
       const main=outils(eq,m,st,u,t,pli,detail,out,ancien,nouveau);
       mecanicien(eq,m,t,pli,detail,main);
       for(const o of m.pieces)if((detail||!o.detailStand)&&(!o.ravitaillement||m.ravitaille))emettre(out,o);
     }
+    // le pilote hors de sa voiture en feu, après l'équipe (il s'écarte d'elle)
+    if(eq.piloteDehors>=0&&v?.id===eq.piloteDehors)dessinerPilote(eq,eq.pilote,t,detail,out);
     if(!eq.lampes){
       const pied=ancrage(eq.c,eq.box.s+3.35,eq.box.d+eq.cote*2.42);
       eq.lampes=[piece('bevel',[.19,.53,.26],0,anthracite),piece('sphere',[.10,.14,.14],16,rouge),piece('sphere',[.10,.14,.14],16,vert),
@@ -1157,6 +1534,7 @@
     out.length=out.compte;
     if(sortie)for(const o of out)sortie.push(o);
   }
-  B.equipeStands={construireDecors,creer,animer,rouesDeposees,hauteurCric,lumieres,allumer,prevoirIncendie,INCENDIE};
+  B.equipeStands={construireDecors,creer,animer,rouesDeposees,hauteurCric,lumieres,allumer,prevoirIncendie,INCENDIE,
+    prevoirSortie,SORTIE};
 })(globalThis.BITUME=globalThis.BITUME||{});
 if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.BITUME.equipeStands;
