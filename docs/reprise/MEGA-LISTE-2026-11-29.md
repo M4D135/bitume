@@ -17,6 +17,7 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 - Version précédente : 0.2.369 (conduite de la 205 GTI) ; 0.2.368 = course musclée (`7078f78`) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
 - 10 h 45 : la session Claude s'est arrêtée à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), pendant la mesure du lot C1. Aucun code C1 écrit ; les mesures, les captures et le prompt de reprise pour ChatGPT sont poussés (`CIEL-C1-2026-11-29.md`, `PROMPT-CHATGPT-2026-11-29.md`).
+- Reprise « Continuer la 205 GTI » : livraison autonome r6 revérifiée, captures récupérées et suivi documentaire actualisé ; [reçu des empreintes](rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json). Modèle déjà intégré depuis 0.2.361, conduite depuis 0.2.369, feu moteur avant depuis 0.2.364 ; conducteur, rétroviseur intérieur, vernis et échappements restent dans les lots G5 à G7. Aucun changement du jeu dans cette reprise, C1 reste actif.
 - En ligne sur bitume.estrasse.fr : 0.2.353. Les versions 0.2.354 à 0.2.370 attendent un GO de David (`./deposer.sh`).
 - Le dépôt GitHub `M4D135/bitume` est **public** (vu le 29/11), alors que les documents le disent privé. À trancher
   par David ; personne ne change sa visibilité sans lui.
