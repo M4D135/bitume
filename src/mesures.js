@@ -186,7 +186,19 @@
 
   // Le chronomètre GPU du moteur : une ligne par draw, retenue seulement si toutes ses requêtes sont revenues.
   function lireGpu(rendu) {
-    if (!gpuVoulu || !rendu || typeof rendu.profile !== 'function') return arretGpu();
+    if (!gpuVoulu || !rendu) return arretGpu();
+    if (typeof rendu.setProfiling === 'function') {
+      const suivi = pilotagesGPU.get(rendu), stats = rendu.stats;
+      if (!stats?.gpuTimingAvailable || !suivi?.ouvert) return arretGpu();
+      // Après réouverture, stats.gpuTimeMs conserve le dernier résultat du relevé précédent.
+      if (!suivi.recu) suivi.recu = !!rendu.getProfiling().samples.length;
+      etat.gpu = true;
+      etat.gpuValide = suivi.recu && Number.isFinite(stats.gpuTimeMs) && stats.gpuTimeMs >= 0;
+      etat.gpuMs = etat.gpuValide ? stats.gpuTimeMs : null;
+      etat.gpuPasses = null; etat.descartees = 0; etat.enAttente = 0;
+      return;
+    }
+    if (typeof rendu.profile !== 'function') return arretGpu();
     const st = rendu.profile();
     if (!st || !st.gpu) return arretGpu();
     etat.gpu = true;
@@ -299,15 +311,33 @@
     const v = !!oui;
     etat.actif = v;
     if (typeof document !== 'undefined') { const n = element(); if (n) n.hidden = !v; }
-    if (rendu && typeof rendu.profile === 'function') rendu.profile(v && gpuVoulu ? {} : false);
+    reglerChrono(rendu,v && gpuVoulu);
     reinitialiser();
     dernier = -1;
     return lire(rendu);
   }
   // Coupe ou rouvre le chronomètre GPU ; volet ouvert, le moteur suit tout de suite si rendu est donné.
+  const pilotagesGPU = new WeakMap();
+  function reglerChrono(rendu, actif) {
+    if (!rendu) return;
+    if (typeof rendu.setProfiling !== 'function') { rendu.profile?.(actif ? {} : false); return; }
+    let suivi = pilotagesGPU.get(rendu);
+    if (!suivi) {
+      suivi = { voulu: false, ouvert: false, recu: false, commande: 0, occupe: Promise.resolve() };
+      pilotagesGPU.set(rendu, suivi);
+    }
+    if (suivi.voulu === actif) return;
+    suivi.voulu = actif; suivi.ouvert = false; suivi.recu = false;
+    const commande = ++suivi.commande;
+    suivi.occupe = suivi.occupe.then(async () => {
+      if (commande !== suivi.commande) return;
+      const profil = await rendu.setProfiling(actif);
+      if (commande === suivi.commande) suivi.ouvert = !!profil.enabled;
+    }).catch(() => { if (commande === suivi.commande) suivi.ouvert = false; });
+  }
   function chrono(oui, rendu) {
     gpuVoulu = !!oui;
-    if (etat.actif && rendu && typeof rendu.profile === 'function') rendu.profile(gpuVoulu ? {} : false);
+    if (etat.actif) reglerChrono(rendu,gpuVoulu);
     if (!gpuVoulu) arretGpu();
     return gpuVoulu;
   }

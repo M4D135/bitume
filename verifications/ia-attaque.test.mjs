@@ -53,13 +53,13 @@ check('la même capacité d attaque contre une autre IA (pas de convoi centré s
 });
 for (const mode of ['récupération', 'service']) check('une IA contourne une voiture en ' + mode + ' sans l’attaquer', () => {
   const co = course(23, 3, 2), garage = co.c.stands;
-  const s = (garage.garage0 + garage.garage1) / 2, d = garage.d;
+  const recupere = mode === 'récupération';
+  const s = recupere ? 800 : garage.sBox, d = recupere ? 0 : garage.dBox;
   placer(co, 0, 2400, 0, 30); placer(co, 2, 3100, 0, 30);
   const arret = co.voitures[3], suivi = co.voitures[1];
   placer(co, 3, s, d, 0);
   // Une récupération ne dure que 0,65 s. Le suiveur est déjà décalé dans le même couloir.
   // Le service dure plus longtemps et permet d'observer la manœuvre depuis 48 m.
-  const recupere = mode === 'récupération';
   placer(co, 1, s - (recupere ? 20 : 48), d - (recupere ? 2.15 : 1.6), 44);
   if (recupere) B.conduite.declencherAccident(arret.etat, {});
   else {

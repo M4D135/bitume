@@ -12,6 +12,10 @@
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {archiveDecor} from './helpers/oracles-decor.mjs';
+const archive = archiveDecor('index-axe');
 const require=createRequire(import.meta.url);
 for(const f of ['carene','circuit','decor'])require('../src/'+f+'.js');
 const B=globalThis.BITUME;
@@ -99,20 +103,34 @@ const expected=[
     "sha256LinuxX64": "9ed26752a12de33a6065e4588111fc0b009d95a63646151a4b9f58cf7736b768"
   }
 ];
-// Le tunnel de montagne (16/11/2026) est vérifié à part (tunnel.test.mjs) : ici, la géométrie historique sans lui.
+// Comparer la scène actuelle optimisée à la scène actuelle calculée avec l’index Map historique.
+// L’API dansRayon accélère certains appels récents. Son oracle parcourt l’ancienne grille.
+const fonction = archive.source.match(/  function indexAxe\(c\) \{[\s\S]*?\n  \}/)[0];
+const lente = fonction.replace('return interroger;', `
+    const lent = (x, z, rayon, sansHauteur) => {
+      const resultat = interroger(x, z, rayon);
+      if (sansHauteur) resultat.y = 0;
+      return resultat;
+    };
+    lent.dansRayon = (x, z, rayon, sortie) => {
+      const r = interroger(x, z, rayon);
+      sortie.i = r.d <= rayon ? r.i : -1;
+      sortie.d = sortie.i >= 0 ? r.d : Infinity;
+      return sortie;
+    };
+    return lent;`);
+const src = readFileSync(new URL('../src/decor.js', import.meta.url), 'utf8');
+const sansIndex = vm.runInNewContext(src.replace(/  function indexAxe\(c\) \{[\s\S]*?\n  \}/, () => lente) + '\nBITUME.decor;',
+  { BITUME: { ...B }, console, performance });
 for (const reference of expected) {
-  const { graine, theme, longueur } = reference, spec = { graine, theme, longueur };
-  const c = B.circuit.creer(graine, { ...spec, tunnel: false });
-  // Les cas sans empreinte Darwin distincte sont déjà identiques sur les deux références ARM.
+  const { graine, theme, longueur } = reference, spec = { graine, theme, longueur, tunnel: false };
   const ref = reference[champReference] ?? (champReference === 'sha256Darwin' ? reference.sha256 : undefined);
-  // Oracle du décor historique, sans les recettes ni la végétation du biome pilote ajoutés ensuite.
-  // Les empreintes restent celles des sources historiques ; vegetation.test.mjs et reperes-virages.test.mjs
-  // contrôlent les ajouts actifs et les solides. Les nouveaux repères visuels ne font pas partie de cet oracle.
-  // L'architecture détaillée est contrôlée dans batiments-stands.test.mjs ; aucune empreinte n'est remplacée.
-  const { railsVirages, ...decorHistorique } = B.decor.construire(c, { matieres: false, vegetation: false, reperesVirages: false, batiments: false });
-  // Les références de signalisation désignent les glissières déjà incluses dans les lots vérifiés.
-  const objets = new Set(decorHistorique.lots.flatMap(lot => lot.objets));
-  assert(railsVirages.every(troncon => objets.has(troncon.rail)));
-  assert.equal(digest(decorHistorique), ref, `${environnement} : ${JSON.stringify(spec)}`);
+  const ancien = archive.B.circuit.creer(graine, spec);
+  assert.equal(digest(archive.B.decor.construire(ancien)), ref, environnement + ' : ' + JSON.stringify(spec));
+  const c = B.circuit.creer(graine, spec), opts = { matieres: false, vegetation: false, reperesVirages: false, batiments: false };
+  const scene = B.decor.construire(c, opts), temoin = sansIndex.construire(c, opts);
+  const objets = new Set(scene.lots.flatMap(l => l.objets));
+  assert(scene.railsVirages.every(t => objets.has(t.rail)));
+  assert.equal(digest(scene), digest(temoin), 'topologie, couleurs et placement actuels : ' + JSON.stringify(spec));
 }
-console.log(`décor : 9 géométries de référence inchangées (${environnement})`);
+console.log('Neuf scènes historiques et neuf comparaisons de la grille dense à l’index Map vérifiées.');

@@ -411,7 +411,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const neige3D = !!(neigeVolume && organique && saison && saison.neige);
     if (neige3D) bandes.push(['congere-pied', -1], ['congere-talus', -1], ['congere-crete', -1], ['congere-pied', 1], ['congere-talus', 1], ['congere-crete', 1]);
     const coteStands = c.stands?.cote < 0 ? -1 : 1, intervalleStands = {};
-    if (c.rallye) for (const cote of [-1,1]) bandes.push(['terre-rallye',cote], ['herbe-exterieure',cote]);
+    // Deux ornières à l'écartement de la 205 et une couronne drainante entre elles.
+    // Les quatre bandes occupent les mêmes lots de chaussée et les mêmes faces PhysX.
+    const profilChemin = [0, .38, .5, .62, 1];
+    const profondeurChemin = [0, -.032, .012, -.032, 0];
+    const pigmentChemin = [1.12, .73, 1.03, .73, 1.12];
+    if (c.rallye) for (const cote of [-1, 1]) {
+      for (let q = 0; q < profilChemin.length - 1; q++) bandes.push(['terre-rallye', cote, q]);
+      bandes.push(['herbe-exterieure', cote]);
+    }
     if (c.stands) bandes.push(['voie-stands', coteStands]);
     if (c.stands?.detachee) bandes.push(['terre-plein-stands', coteStands]);
     if (pont) bandes.push(['intrados', 0]);
@@ -442,6 +450,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
       return part===0?teinter(th):part===1?teinter(paletteB):melange(teinter(th),teinter(paletteB),part);
     }
+    const reliefBords = [{}, {}];
     const premA = new Int32Array(bandes.length), premB = new Int32Array(bandes.length);
     const limiteBoucle = c.ouvert ? n - 1 : n;
     for (let debut = 0; debut < limiteBoucle; debut += LIGNES) {
@@ -458,7 +467,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const distante = c.stands?.detachee && f.s >= c.stands.debut && f.s <= c.stands.fin;
         const surPont = pont && Math.abs(B.circuit.ecart(c,pont.f.s,f.s)) <= pont.demi;
         const segmentPont = pont && Math.abs(B.circuit.ecart(c,pont.f.s,f.s - c.pas/2)) <= pont.demi;
-        const part=partPaysage(f);
+        const part=partPaysage(f), couleurEnrobe=asphalte(f.i);
         const branche = c.rallye && B.rallye.a(c, f.s);
         // Une rangée de transition de chaque côté garde la bande extérieure raccordée
         // à la bande d'herbe ordinaire, même si la sortie tombe entre deux rangées.
@@ -466,11 +475,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const vib = c.vibreur[f.i], tranche = Math.floor(f.i * c.pas / 4) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
+          if ((type === 'terre-rallye' || type === 'herbe-exterieure') && (branche || raccord)?.cote !== cote) {
+            premA[b] = -1;
+            continue;
+          }
           let d0, d1, y0, y1, mat = 8, col = null, colPied = null, colBordExt = null, n0 = no, n1 = no;
           if (type === 'voie-stands') {
             if (f.s < c.stands.debut-c.pas || f.s > c.stands.fin+c.pas) { premA[b] = -1; continue; }
             d0 = voie.min; d1 = voie.max; y0 = y1 = hauteurRoute(f,coteStands*w,w); n0 = n1 = hautY;
-            mat = matAsphalte; col = asphalte(f.i);
+            mat = matAsphalte; col = couleurEnrobe;
           } else if (type === 'terre-plein-stands') {
             if (!distante) { premA[b] = -1; continue; }
             const debutTerre = Math.min(w + largeurBord, procheStand), yBord = hauteurRoute(f,cote*w,w);
@@ -489,7 +502,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             // bande q sur `enrobe` : les bords partagés sont calculés par la même expression, sans fente ni recouvrement
             const q = bandes[b][2], de = 2 * w - .6;
             d0 = q === 0 ? -w + .3 : -w + .3 + de * q / enrobe; d1 = q === enrobe - 1 ? w - .3 : -w + .3 + de * (q + 1) / enrobe;
-            y0 = hauteurRoute(f, d0, w); y1 = hauteurRoute(f, d1, w); mat = matAsphalte; col = asphalte(f.i);
+            y0 = hauteurRoute(f, d0, w); y1 = hauteurRoute(f, d1, w); mat = matAsphalte; col = couleurEnrobe;
           }
           else {
             const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = hauteurRoute(f, bord * w, w);
@@ -504,12 +517,23 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const voisin = branche || raccord;
             const detour = voisin && voisin.cote === cote;
             const enneige = neige3D && !detour && !surPont && !surStandNeige && !(B.circuit.dansCouvert && B.circuit.dansCouvert(c, f.s, 8));
-            const ondLente = fbm(f.s / 16, cote * 4.3, c.graine + 911, 3), ondFine = bruit(f.s / 4.2, cote * 9.1, c.graine + 947);
-            const ondRafale = bruit(f.s / 9.5, cote * 6.7, c.graine + 983);
-            const hCongere = enneige ? .46 + .32 * ondLente + .15 * ondFine + .11 * Math.max(0, ondRafale - .35) : 0;
-            const hManteau = enneige ? .50 + .18 * fbm(f.s / 24, cote * 2.1, c.graine + 971, 2) : 0;
-            const sinuositePied = enneige ? (.28 * ondLente + .18 * ondFine - .18) : 0;
-            const penteLong = enneige ? (fbm((f.s + 2.2) / 9.5, cote * 4.3, c.graine + 911, 3) - fbm((f.s - 2.2) / 9.5, cote * 4.3, c.graine + 911, 3)) * .62 : 0;
+            // Les bandes adjacentes d'une même rive partagent les mêmes congères.
+            // Le terrain sec et les rives sans chemin ne consomment aucun bruit ici.
+            const relief = reliefBords[cote < 0 ? 0 : 1];
+            if (relief.rangee !== i) {
+              relief.rangee = i;
+              relief.fin = enneige || branche?.cote === cote ? bruit(f.s / 4.2, cote * 9.1, c.graine + 947) : 0;
+              if (enneige) {
+                const lent = fbm(f.s / 16, cote * 4.3, c.graine + 911, 3);
+                const rafale = bruit(f.s / 9.5, cote * 6.7, c.graine + 983);
+                relief.congere = .46 + .32 * lent + .15 * relief.fin + .11 * Math.max(0, rafale - .35);
+                relief.manteau = .50 + .18 * fbm(f.s / 24, cote * 2.1, c.graine + 971, 2);
+                relief.pied = .28 * lent + .18 * relief.fin - .18;
+                relief.pente = (fbm((f.s + 2.2) / 9.5, cote * 4.3, c.graine + 911, 3) - fbm((f.s - 2.2) / 9.5, cote * 4.3, c.graine + 911, 3)) * .62;
+              }
+            }
+            const ondFine = relief.fin, hCongere = enneige ? relief.congere : 0, hManteau = enneige ? relief.manteau : 0;
+            const sinuositePied = enneige ? relief.pied : 0, penteLong = enneige ? relief.pente : 0;
             if (type === 'congere-pied') {
               if (!enneige) { premA[b] = -1; continue; }
               d0 = bord * (w + .10 + Math.max(0, sinuositePied * .25));
@@ -563,9 +587,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
                 y1 = y0 + pente*(fin-bordHerbe); y0 += pente*(debut-bordHerbe);
                 d0 = bord*debut; d1 = bord*fin;
                 if (type === 'terre-rallye') {
-                  const grain = .8 + .22*ondFine, hiver = saison?.neige;
+                  const q = bandes[b][2], largeur = fin - debut, h = y0;
+                  const u = profilChemin[q], v = profilChemin[q + 1];
+                  const amplitude = Math.min(1, largeur / 4) * (.76 + .35 * ondFine);
+                  d0 = bord * (debut + u * largeur); d1 = bord * (debut + v * largeur);
+                  y0 = h + pente * u * largeur + amplitude * profondeurChemin[q];
+                  y1 = h + pente * v * largeur + amplitude * profondeurChemin[q + 1];
+                  // La normale et la pigmentation suivent les mêmes deux traces que la roue.
+                  const inclinaison = (y1 - y0) / (d1 - d0 || 1), inv = 1 / Math.hypot(1, inclinaison);
+                  n0 = n1 = [-f.r[0] * inclinaison * inv, inv, -f.r[2] * inclinaison * inv];
+                  const hiver = saison?.neige, grain = .82 + .23 * ondFine;
                   mat = hiver ? 25 : 9;
-                  col = hiver ? [.72*grain,.78*grain,.83*grain] : [.25*grain,.137*grain,.068*grain];
+                  const base = hiver ? [.72, .78, .83] : [.25, .137, .068];
+                  const g0 = grain * pigmentChemin[cote < 0 ? q + 1 : q], g1 = grain * pigmentChemin[cote < 0 ? q : q + 1];
+                  colPied = [base[0] * g0, base[1] * g0, base[2] * g0];
+                  colBordExt = [base[0] * g1, base[1] * g1, base[2] * g1];
                 }
               }
             } else {
@@ -2679,6 +2715,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // Les candidats historiques restent bornés et gardent leur hasard propre. Le champ de boisement
     // laisse des trouées, indépendamment du côté de route ; un arbre absent n'a pas de solide résiduel.
     const positionsArbres = [], sourcesFeuilles = [];
+    const saisonA = (x, z) => terrain.saisonSecondaire && terrain.partSecondaire?.(x, z) >= .5 ? terrain.saisonSecondaire : saison;
     const habitatArbre = {};
     // Moyenne et Fine : chaque arbre retenu est aussi rangé dans sa case d'arbres, qui deviendra son lot d'image
     // (voir lotsImage). Les lots historiques le gardent : solides et masques d'herbe n'en dépendent pas.
@@ -2697,7 +2734,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         l.loin.push({ shape: B.botanique.TRONC_LOINTAIN, p: tronc.p.slice(), s: tronc.s.slice(), r: tronc.r.slice(), mat: tronc.mat, color: tronc.color.slice() });
     }
     function saisonArbre(objets, loin, x, z, essence = th.essence, solSource = null) {
-      const saisonArbreLocale = terrain.saisonSecondaire && terrain.partSecondaire && terrain.partSecondaire(x,z) >= .5 ? terrain.saisonSecondaire : saison;
+      const saisonArbreLocale = saisonA(x, z);
       const pied = objets.find(o => o.collision === 'tronc'), h = pied.s[1] / .84, sol = pied.p[1] - h * .42 + .2;
       if (ecologie) ecologie.echantillonner(x, z, habitatArbre);
       // Forêt basse mêlée aux conifères : choix spatial stable, indépendant de la saison et du hasard
@@ -3119,15 +3156,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (!l.objets.length && !(bornerMobilier && l.loin.length)) continue;
       // Ces objets gardent exactement leur géométrie, leurs solides et leur répartition. La recette de surface
       // change seulement dans le biome pilote, dans les versions proches et lointaines du même lot.
-      if (th.matieres) for (const objets of [l.objets, l.loin]) for (const o of objets) {
-        if (o.mat === 3) o.mat = th.matieres.beton;
-        else if (o.mat === 9) o.mat = th.matieres.roche;
-      }
-      // Le candidat FERRO 23 est activé sur option explicite en Fine, indépendamment des sols procéduraux. Les versions
-      // proches et lointaines gardent leurs pigments, primitives et métadonnées physiques d'origine.
-      if (pierresProcedurales) for (const objets of [l.objets, l.loin]) for (const o of objets) {
-        const genre = o.solidePhysX?.genre;
-        if (o.mat === 9 && (PIERRES_MONTAGNE.has(genre) || genre === 'refuge-cimes' && o.partie === 'socle-refuge')) o.mat = MATIERES_PILOTES.roche;
+      if (th.matieres || pierresProcedurales) for (const objets of [l.objets, l.loin]) for (const o of objets) {
+        if (o.mat === 3 && th.matieres) o.mat = th.matieres.beton;
+        else if (o.mat === 9) {
+          const genre = o.solidePhysX?.genre;
+          const ouvrage = PIERRES_MONTAGNE.has(genre) || genre === 'refuge-cimes' && o.partie === 'socle-refuge';
+          const sculpte = (genre === 'roche-tunnel' || genre === 'portail-tunnel') && o.shape.startsWith('bitume-lieu-');
+          // Les ouvrages maçonnés suivent le choix Pierres. Les rochers naturels suivent le biome.
+          if (ouvrage ? pierresProcedurales || sculpte && th.matieres : th.matieres) o.mat = MATIERES_PILOTES.roche;
+        }
       }
       // Aucune portée propre : un lot se dessine jusqu'au plan lointain de la caméra, la brume fait la limite (un massif
       // qui surgit à 1 900 m se voit). La bascule vers la version allégée se fait là où un tronc tient en un pixel.
@@ -3166,6 +3203,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const decor = { mobilesPhysX, nappes: nappes.concat(terrain.liste), lots: lotsDessin, railsVirages, atmosphere, portique, obstacles, sol: terrain.sol, niveauEau: terrain.niveauEau, lagon: terrain.lagon, niveauEauA: terrain.niveauEauA, limites: lim, theme: th,
       arbres: positionsArbres,
       enceinte: amenagement.enceinte };
+    Object.defineProperty(decor, 'saisonA', { value: saisonA });
     Object.defineProperty(decor, 'maillageSol', { value: terrain.maillageSol });
     if (architecture) Object.defineProperty(decor, 'architecture', { value: architecture });
     if (lieuxCimes) decor.cimes = lieuxCimes;

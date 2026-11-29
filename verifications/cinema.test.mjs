@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 for (const f of ['moteur/renderer','circuit','couverts','route-des-cimes','route-des-cimes-decor','larche-vinadio-data','larche-vinadio','larche-vinadio-decor','marseille','marseille-decor','destinations','conduite','carene','botanique','ecologie','saisons','vegetation','bords','baikal','batiments','lieux','decor','obstacles','solides-physx','course','cinema','realisateur']) require('../src/'+f+'.js');
 const B = globalThis.BITUME, X = await chargerPhysX(), Cine = B.cinema, R = B.realisateur;
 const catalogue = vm.runInNewContext(readFileSync(new URL('../src/jeu.js',import.meta.url),'utf8').match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1], { B });
-const circuitsAttendus = ['forets-du-pacifique', 'marseille', 'karst-et-lagon', 'sierra', 'nord-atlantique', 'route-des-cimes', 'larche', 'baikal', 'ovale-des-forges'];
+const circuitsAttendus = ['forets-du-pacifique', 'marseille', 'karst-et-lagon', 'sierra', 'nord-atlantique', 'route-des-cimes', 'larche', 'baikal', 'ovale-des-forges', 'grand-huit'];
 let controles=0;
 const rapports=[];
 function verifier(nom,f) { f(); controles++; console.log('ok  '+nom); }

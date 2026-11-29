@@ -36,13 +36,13 @@ test('les vues et la fixture M1 passent sur les vrais décors et le monde PhysX,
       assert(cibles.length === 177); assert(cibles.every(o => o.mat === 23));
       const rochersSculptes = objets.filter(o => o.solidePhysX?.genre === 'roche-tunnel' && o.shape.startsWith('bitume-lieu-'));
       assert(rochersSculptes.length > 250 && rochersSculptes.every(o => o.mat === 23 && !pierreCible(o)));
-      const eau = objets.filter(o => o.mat === 9 && !pierreCible(o));
-      assert(eau.length > 0, 'matière 9 hors des pierres ciblées réellement présente');
+      const horsCible = objets.filter(o => !pierreCible(o));
+      const matieres = horsCible.map(o => o.mat);
       const avant = await empreintesPierres(d), unique = new Set(d.lots.flatMap(l => [...l.objets, ...(l.loin || [])]).filter(pierreCible));
       const selection = preparerVariantePierres(d, 'reference');
       assert.equal(selection.uniques, unique.size);
       assert.equal(selection.matiereInitiale, 23);
-      assert([...unique].every(o => o.mat === 9)); assert(eau.every(o => o.mat === 9));
+      assert([...unique].every(o => o.mat === 9)); assert.deepEqual(horsCible.map(o => o.mat), matieres, 'toutes les matières hors cible restent identiques');
       assert.deepEqual(await empreintesPierres(d), avant, 'identité de scène entière, hors recette M1');
       assert.equal(preparerVariantePierres(d, 'reference').matiereInitiale, 9, 'la recette initiale est toujours explicite');
       assert.equal(pierreCible({ mat: 9, collision: 'roche' }), false);

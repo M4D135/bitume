@@ -149,7 +149,7 @@ verifier('pneus : quatre signatures, adhérence silencieuse et deux auditeurs in
     const j = { v: 28, surface: 'piste', rapport: 2, contactPneus: true, deriveRelative: 0 };
     const j2 = { ...j, blocage: 1 }, e = { joueur: j, joueur2: j2 };
     s.mettreAJour(e);
-    const bandes = fa.sources.filter(n => n.connexions?.length === 2 && n.connexions.every(f => f.type === 'bandpass'))
+    const bandes = fa.sources.filter(n => n.connexions?.length === 3 && n.connexions.every(f => f.type === 'bandpass'))
       .map(n => n.connexions);
     assert.equal(bandes.length, 2);
     const [[lat, lon], [lat2, lon2]] = bandes, cible = p => p.cibles.at(-1)?.v ?? p.value, niveau = f => cible(f.suite.gain);
@@ -229,10 +229,13 @@ verifier('attribution stable puis fondu complet avant de réutiliser une voix ri
     assert.equal(affectations(), avant, 'changer l’ordre des rivaux ne réaffecte pas les voix');
     etat.rivaux = [4, 5, 6].map(id => ({ id, distance: id, regime: 6500, gaz: .5 }));
     s.mettreAJour(etat);
-    assert.equal(s.stats().fondus, 3); assert.equal(s.stats().rivaux, 0);
-    fa.contextes[0].currentTime += .1; s.mettreAJour(etat);
-    assert.equal(affectations(), avant, 'fréquence inchangée tant que l’ancienne voix décroît');
-    fa.contextes[0].currentTime += .03; s.mettreAJour(etat);
+    assert.equal(s.stats().fondus, 3); assert.equal(s.stats().rivaux, 3);
+    const sortantes = fa.oscillateurs.map(o => o.frequency.valeurs.length);
+    assert.equal(affectations(), avant+3, 'les trois rivaux entrants utilisent la réserve');
+    fa.contextes[0].currentTime += .07; s.mettreAJour(etat);
+    assert.deepEqual(fa.oscillateurs.map(o => o.frequency.valeurs.length), sortantes,
+      'aucune voix en cours de fondu ne change de fréquence');
+    fa.contextes[0].currentTime += .06; s.mettreAJour(etat);
     assert.equal(affectations(), avant + 3); assert.equal(s.stats().fondus, 0); assert.equal(s.stats().rivaux, 3);
     assert.ok(s.stats().voix <= s.stats().budget);
   } finally { delete globalThis.window; }

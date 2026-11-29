@@ -34,7 +34,7 @@
     return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
-  const peinte = p => p.mat === 17 && !p.pilote && !p.tetePilote && p.roue === undefined && !p.fx;
+  const peinte = p => (p.mat === 17 || p.mat === 17.125 || p.mat === 16.125) && !p.pilote && !p.tetePilote && p.roue === undefined && !p.fx;
 
   // Même cube unité et mêmes faces que geometry().box du renderer. Seule primitive peinte du modèle courant.
   function boite() {

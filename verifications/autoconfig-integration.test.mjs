@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 const require = createRequire(import.meta.url);
-require('../src/autoconfig.js'); require('../src/graphismes.js'); require('../src/ferro/surface.js');
+require('../src/autoconfig.js'); require('../src/graphismes.js'); require('../src/ferro/surface.js'); require('../src/ferro/backends.js');
 const B = globalThis.BITUME, A = B.autoconfig;
 const source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 function bloc(debut, fin) {
@@ -43,7 +43,7 @@ const orchestration = new Function('base', 'scenario', `
   const montrer = (visible = true) => { document.hidden = !visible; document.visibilityState = visible ? 'visible' : 'hidden';
     for (const f of [...(ecouteurs.get('visibilitychange') || [])]) f(); };
   const console = { warn() {}, error(e) { erreurs.push(e.message); } }, addEventListener = (t, f) => touches.set(t, f);
-  const canvas = { width: 1200, height: 800, style: { cssText: 'width: 390px; height: 844px' }, addEventListener() {} };
+  const location = { search: '' }; let canvas = { width: 1200, height: 800, style: { cssText: 'width: 390px; height: 844px' }, addEventListener() {} };
   const jeu = { dataset: { ecran: scenario.demarrage ? 'chargement' : 'reglages', partage: 'haut-bas' } };
   let ecran = jeu.dataset.ecran, detectionGraphiqueActive = false, annulerDetection = false, contexteRenduPerdu = false;
   let contexteFragile = false, restaurerDecorApresContexte = false, derniereDetection = null, gpuModeste = false;
@@ -59,10 +59,12 @@ const orchestration = new Function('base', 'scenario', `
   let rendu = scenario.demarrage ? null : renderer(), son = null, imageDemandee = null;
   const window = { devicePixelRatio: 3, screen: { width: 390, height: 844 }, HTMLCanvasElement: scenario.Canvas,
     FRenderWebGPU: { async create(c, options) { appels.push('renderer'); const r = renderer(); moteurs.push({ options, r }); if (scenario.creation) await scenario.creation(options, r); return r; } },
+    FRender: { create(c,o) { appels.push('webgl2'); if(scenario.echecGL) throw Error('WebGL2 indisponible'); return { ...renderer(), gpu:null, gl:{}, stats:{backend:'webgl2'} }; } },
+    FRenderBackends: { create(c,o,providers) { return globalThis.FRenderBackends.create(c,o,{supported:true,webgpu:(cc,oo)=>window.FRenderWebGPU.create(cc,oo), ...providers, replaceCanvas:cc=>cc}); } },
     FPhysX: scenario.physx === null ? null : { isReady() { appels.push('physx'); return scenario.physx !== false; } } };
   const interdit = nom => () => { appels.push(nom); throw Error(nom + ' interdit'); };
   let mesures = 0; const signaux = [];
-  const B = { ...base, autoconfig: { ...base.autoconfig,
+  const B = { ...base, sauteVentWebGPU: {preparerWebGL(){}}, autoconfig: { ...base.autoconfig,
     async mesurerWebGPU(io) {
       mesures++;
       signaux.push({ bonDevice: io.device === rendu.gpu.device, largeur: io.largeur, hauteur: io.hauteur,
@@ -127,8 +129,8 @@ for (const [nom, nav] of [['iPhone', iphone], ['iPad avec agent Mac', ipad], ['A
     assert.ok(h.appels.includes('boucle')); assert.equal(h.canvas.style.cssText, 'width: 390px; height: 844px');
     assert.equal(h.nodes.get('autodetection').hidden, true);
     assert.deepEqual(h.signaux, [{ bonDevice: true, largeur: 1200, hauteur: 800, modaleVisible: true, ongletVisible: true }]);
-    for (const cle of ['resolution', 'maxPixels', 'renderScale'])
-      assert.equal(Object.hasOwn(h.moteurs[0].options, cle), false, 'plafond Xbox absent sur mobile : ' + cle);
+    assert.equal(h.moteurs[0].options.maxPixels,960*540); assert.equal(h.moteurs[0].options.msaa,0);
+    assert.equal(h.moteurs[0].options.reflections,false);
   });
 }
 
@@ -375,29 +377,28 @@ test('perte du GPU : garder l’écran de reprise et éviter la même charge au 
   assert.equal(h.appels.includes('titre'), false); assert.equal(h.nodes.get('autodetection').hidden, true);
 });
 
-test('aucun adaptateur et échec du rendu donnent leur diagnostic avant toute initialisation PhysX', async () => {
-  for (const [cause, titre] of [['Aucun adaptateur WebGPU', 'Aucun adaptateur WebGPU disponible'],
-    ['Échec du pipeline', 'Le rendu WebGPU n’a pas pu démarrer']]) {
-    const h = orchestration(B, { demarrage: true, creation() { throw Error(cause); } });
+test('adaptateur absent et pipeline indisponible démarrent le menu en WebGL2', async () => {
+  for (const cause of ['Aucun adaptateur WebGPU','Échec du pipeline']) {
+    const h=orchestration(B,{demarrage:true,creation(){throw Error(cause);}});
     await h.demarrer();
-    assert.equal(h.appels.find(a => Array.isArray(a) && a[0] === 'erreur')[1], titre);
-    assert.ok(!h.appels.includes('physx') && !h.appels.includes('boucle') && !h.appels.includes('titre'));
+    assert.equal(h.ecran,'titre'); assert(h.appels.includes('webgl2'));
+    assert.equal(h.mesures,0); assert(h.appels.includes('boucle'));
+    assert.equal(h.stockage[A.CLE].methode,A.METHODE_PASSIVE);
+  }
+  const h=orchestration(B,{demarrage:true,echecGL:true,creation(){throw Error('adaptateur absent');}});
+  await h.demarrer();
+  assert.deepEqual(h.appels.find(a=>Array.isArray(a)),['erreur','Rendu 3D indisponible','WebGL2 indisponible']);
+  assert(!h.appels.includes('titre')&&!h.appels.includes('boucle'));
+});
+test('perte pendant la création WebGPU : nettoyage et repli avant le menu', async () => {
+  for (const rejeter of [false,true]) {
+    const h=orchestration(B,{demarrage:true,creation(o){o.onDeviceLost({message:'perdu'});if(rejeter)throw Error('interrompu');}});
+    await h.demarrer();
+    assert.equal(h.appels.includes('liberer-rendu'),!rejeter);
+    assert.equal(h.ecran,'titre'); assert(h.appels.includes('webgl2'));
+    assert(!h.appels.includes('perte-gpu'));assert.equal(h.mesures,0);
   }
 });
-
-test('perte notifiée pendant la création du renderer : abandonner avant la mesure ou le titre', async () => {
-  for (const rejeter of [false, true]) {
-    const h = orchestration(B, { demarrage: true, creation(options) {
-      options.onDeviceLost({ message: 'périphérique interrompu' });
-      if (rejeter) throw Error('échec secondaire de la préparation du rendu');
-    } });
-    await h.demarrer();
-    assert.equal(h.appels.includes('liberer-rendu'), !rejeter);
-    assert.ok(h.appels.includes('perte-gpu') && !h.appels.some(a => Array.isArray(a)));
-    assert.ok(!h.appels.includes('titre') && !h.appels.includes('boucle')); assert.equal(h.mesures, 0);
-  }
-});
-
 test('une détection manuelle interrompue par le GPU conserve les préférences et la mesure antérieure', async () => {
   const avant = orchestration(B, { selection: 'high' }); await avant.detecterGraphismes();
   const regles = { ...avant.reglages, qualite: 'medium', faune: 'off', fauneCoupeeManuellement: true };
@@ -423,7 +424,7 @@ test('changement de GPU : nouvelle mesure sur la même version ; commande manuel
   let liberer;
   const b = orchestration(B, { demarrage: true, stock: a.stockage, materiel: 'Carte B',
     durant: () => new Promise(resolve => { liberer = resolve; }) });
-  const chargement = b.demarrer(); await Promise.resolve();
+  const chargement = b.demarrer(); await new Promise(resolve=>setImmediate(resolve));
   assert.equal(b.actif, true); assert.equal(b.nodes.get('detection-progres').value, .5);
   assert.equal(b.nodes.get('detection-texte').textContent, 'Mesure hors écran');
   assert.equal(await b.detecterGraphismes(false), null); liberer(); await chargement;

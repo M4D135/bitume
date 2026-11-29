@@ -1,5 +1,15 @@
 # BITUME — reprise courte
 
+## 29 novembre 2026, qualification 0.2.374
+
+La 205 et sa teinte sont maintenant transmises entre l’hôte et les invités. Le garage et le dépôt de pluie sur le pare-brise ont été rejoués dans Safari du simulateur iPhone 17 avec WebGL2. Les trois chemins de chaque circuit rendent un contact terre dans PhysX, y compris le Grand Huit. Deux lancements de 205 à 80 et 105 km/h franchissent la route basse et retombent sur la branche supérieure.
+
+FERRO 0.3.42 ajoute le vernis des peintures métallisées et unies. Le rendu utilise la réflexion du ciel et le soleil dans la passe existante. Les 251 contrôles du moteur passent. EMPRISE atteint la conduite et charge cinq quartiers sur chacun des deux moteurs de rendu. La version est épinglée dans le verrou de Bitume.
+
+Sur le tracé forêt de 4,2 km, 6 333 points coûtent 6 333 racines carrées pour la projection physique, contre 89 531 auparavant, avec une empreinte identique des abscisses et déports. Le décodeur de la 205 économise un tampon temporaire de 24 octets par sommet et une table de normales. Les 94 823 triangles décodés ont exactement les mêmes positions et normales. Les bordures réutilisent leur relief par rangée. Sur la montagne testée, 106 080 évaluations du bruit ont disparu du chargement, sans changer les nappes. Les deux ornières et la couronne centrale des chemins de terre partagent les lots de chaussée et la géométrie parcourue.
+
+La comparaison avec 0.2.372 part de 47 fichiers de vérification en échec. Un premier passage complet du lot donne 259 fichiers verts sur 274. Les reprises ciblées se poursuivent. Site public toujours en 0.2.372.
+
 ## 29 novembre 2026, lot 0.2.373 en qualification
 
 La production sert la 0.2.372. Le lot en cours réunit le garage tournant, le pilote de la 205, la correction du volant de profil et des feux, le dépôt de pluie et de neige sur le verre, les réglages pour volant, pédales et levier, les chemins de terre et le Grand Huit. Les demandes moteur, matières et lumières figurent en tête de la [liste de suivi](docs/reprise/MEGA-LISTE-2026-11-29.md).

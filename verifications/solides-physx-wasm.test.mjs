@@ -28,6 +28,10 @@ for (const k of catalogue) {
         const q = B.circuit.echantillon(c, s), x = q.x - Math.sin(q.cap) * d, z = q.z + Math.cos(q.cap) * d;
         const sol = q.y - Math.max(-w, Math.min(w, d)) * Math.tan(q.devers);
         world.raycast([x, sol + 2, z], [0, -1, 0], 3, { mask: 1, staticOnly: true }, hit); rayons++;
+        if(c.croisement && s>c.croisement.envol+c.pas && s<c.croisement.reception-c.pas) {
+          assert(!hit.hit || hit.y < sol-.3, 'aucun appui sur le tablier ouvert du tremplin');
+          continue;
+        }
         assert.ok(hit.hit, `appui absent à s=${i * c.pas + .37}, d=${d}`);
         assert.ok(hit.y > sol - .3 && hit.ny > .6, 'appui incohérent avec les triangles visibles');
         assert.equal(montage.acteurs.get(hit.body)?.groupe, 1);

@@ -34,7 +34,7 @@
       const g = actif = { principal, rendu:null, modele:null, cle:null, objets:[], t:0, dessine:false };
       statut.textContent = 'Chargement du modèle…';
       const creerMoteur = principal.gpu ? window.FRenderWebGPU.create : (el, options) => Promise.resolve().then(() => window.FRender.create(el, options));
-      creerMoteur(toile, { sharedGpu: principal.gpu, indexRegisteredShapes: true, msaa: principal.plafondInitial && principal.plafondInitial <= 960*540 ? 0 : 4, maxPixels: 640*360, reflections: false, sea:false, allowSoftwareWebGPU: !!principal.gpu?.adapter?.info?.isFallbackAdapter })
+      creerMoteur(toile, { vehiclePaint: true, sharedGpu: principal.gpu, indexRegisteredShapes: true, msaa: principal.plafondInitial && principal.plafondInitial <= 960*540 ? 0 : 4, maxPixels: 640*360, reflections: false, sea:false, allowSoftwareWebGPU: !!principal.gpu?.adapter?.info?.isFallbackAdapter })
         .then(r => {
           if (actif !== g) { r.dispose(); return; }
           g.rendu = r; r.setWorld(decor,[],ambiance); statut.textContent = ''; prochaine=0;
@@ -42,7 +42,7 @@
       return g;
     }
     function image(t, visible, principal, vehicule, teinte) {
-      if (!visible || !principal?.gpu || document.hidden) { fermer(); return; }
+      if (!visible || !principal || document.hidden) { fermer(); return; }
       if (actif && actif.principal !== principal) fermer();
       const g = actif || ouvrir(principal);
       if (!g.rendu) return;

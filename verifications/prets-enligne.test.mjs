@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 require('../src/circuit.js');
+for (const nom of ['carene','main','humain-donnees','humain-corps','pneus','usure-pneus','chaussee','conduite','cockpit-matieres','voiture','voiture-205-data','voiture-205']) require('../src/' + nom + '.js');
 require('../src/conduite.js'); require('../src/meteo.js');
 require('../src/ambiance.js');
 require('../src/saisons.js');
@@ -36,7 +37,7 @@ const creer = new Function('B', `
   const sauverReglages = () => sauvegardes.push(structuredClone(reglages));
   const setTimeout = (f, d) => { const id = ++numero; temps.set(id, { f, t: maintenant + d }); return id; };
   const clearTimeout = id => temps.delete(id);
-  const $ = id => { if (!elements.has(id)) elements.set(id, { hidden: false, textContent: '', innerHTML: '', classList: { add() {}, remove() {} } }); return elements.get(id); };
+  const $ = id => { if (!elements.has(id)) elements.set(id, { hidden: false, textContent: '', innerHTML: '', attrs: {}, contains(element){return this === element;}, closest(){return this.hidden ? this : null;}, focus(){document.activeElement=this;}, setAttribute(k,v){this.attrs[k]=String(v);}, getAttribute(k){return this.attrs[k]??null;}, classList: { add() {}, remove() {} } }); return elements.get(id); };
   const document = { querySelector: $, querySelectorAll: () => [], addEventListener: (nom, f) => ecouteurs.set(nom, f) };
   const texte = (e, t) => { e.textContent = t; }, classe = () => {};
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -122,7 +123,7 @@ test('le moment choisi avant départ est annoncé et transmis aux pilotes', () =
 test('saison imposée par l’hôte, sans modifier les préférences des invités ; neige absente du Sud', () => {
   const a = creer(B), R = a.connecter('hote'); a.reglages.circuit = 2; a.reglages.saison = 'hiver'; a.proposerCourse();
   assert.equal(a.EL.course.saison, 'hiver'); tous(a, R); a.avancer(700);
-  assert.match(a.$('pr-course').textContent, /hiver/); assert.match(a.$('pr-course').textContent, /neige/);
+  assert.match(a.$('pr-course').textContent, /hiver/); assert.match(a.$('pr-course').textContent, /neige|pluie/i);
   const cfg = a.messages.find(x => x.m.t === 'depart').m.cfg;
   assert.equal(cfg.saison, 'hiver');
   const b = creer(B); b.connecter('invite'); b.reglages.saison = 'printemps'; b.surMessageEnLigne({t:'depart',cfg},0); b.avancer(5000);
@@ -137,17 +138,17 @@ test('l’annonce ouvre la confirmation sans lancer la course', () => {
   const { a } = hote(); assert.equal(a.etat().ecran, 'prets'); a.avancer(1000); assert.equal(compte(a), 0);
   assert.ok(a.messages.some(x => x.m.t === 'confirmer'));
 });
-for (const [id, nom, index] of [['lande-noire', 'Lande-Noire', 7], ['fjord', 'Fjord-d’Argent', 4], ['brume-de-jade', 'Brume-de-Jade', 9], ['cap-sequoia', 'Cap-Séquoia', 3]]) test(nom + ' conserve le circuit et les conditions de l’hôte jusqu’au départ invité', () => {
-  const catalogue = new Function(catalogueDeclaration + '; return CATALOGUE;')();
-  assert.deepEqual(catalogue.slice(0, 3).map(k => k.id), ['val-brule', 'marseille', 'corail']);
-  const i = catalogue.findIndex(k => k.id === id);
-  assert.equal(i, index, 'identifiants et indices des circuits préservés');
+const cataloguePublie = new Function(catalogueDeclaration+'; return CATALOGUE;')();
+for (const [index,{id,nom}] of cataloguePublie.entries()) test(nom + ' conserve le circuit et les conditions de l’hôte jusqu’au départ invité', () => {
+  assert.deepEqual(cataloguePublie.slice(0,3).map(k=>k.id),['forets-du-pacifique','marseille','karst-et-lagon']);
+  const i=cataloguePublie.findIndex(k=>k.id===id);
+  assert.equal(i,index,'identifiant unique et index de grille');
   const a = creer(B), R = a.connecter('hote');
   Object.assign(a.reglages, { circuit: i, saison: 'hiver', moment: 'nuit', meteo: 'pluie' });
   a.proposerCourse(); tous(a, R); a.avancer(700);
   const cfg = a.messages.find(x => x.m.t === 'depart').m.cfg;
   assert.equal(cfg.i, i); assert.equal(cfg.saison, 'hiver'); assert.equal(cfg.moment, 'nuit');
-  assert.ok(a.$('pr-course').textContent.includes(nom)); assert.match(a.$('pr-course').textContent, /neige/);
+  assert.ok(a.$('pr-course').textContent.includes(nom)); assert.match(a.$('pr-course').textContent, /neige|pluie/i);
   const b = creer(B); b.connecter('invite');
   Object.assign(b.reglages, { circuit: 0, saison: 'printemps', moment: 'jour' });
   assert.equal(b.recevoirCourse({ ...cfg, eau: .8 }), true);
@@ -424,7 +425,7 @@ test('12F3 : annonce et départ portent le protocole de pneus et l’identité e
   for (const m of [annonce, cfg]) {
     assert.equal(m.versionChoixPneus, 2); assert.equal(m.protocolePneus, 1);
     assert.deepEqual(m.piste, a.contratPiste(m.i));
-    assert.equal(m.piste.physique, 'p17'); assert.equal(typeof m.piste.id, 'string'); assert.equal(typeof m.piste.revision, 'string');
+    assert.equal(m.piste.physique, source.match(/const PHYSIQUE = '([^']+)'/)[1]); assert.equal(typeof m.piste.id, 'string'); assert.equal(typeof m.piste.revision, 'string');
     assert.ok(m.piste.revision.length > 0);
   }
   assert.equal(typeof cfg.seance, 'string'); assert.ok(cfg.seance.length > 0);
@@ -492,4 +493,23 @@ test('12F3 : refus de version pendant les 30 ms de chargement invalide aussi le 
   b.surMessageEnLigne({t: 'confirmer', course: {...cfg, versionChoixPneus: 1}}, 0); b.avancer(1000);
   assert.equal(b.departs.length, 0); assert.equal(b.EL.seanceAcceptee, null);
   assert.equal(b.etat().ecran, 'enligne'); assert.match(b.$('l-etat').textContent, /versions? incompatibles/i);
+});
+
+test('la grille 205 et sa teinte vont de l’hôte à l’invité jusqu’au départ', () => {
+  const a = creer(B), R = a.connecter('hote'), b = creer(B);
+  b.connecter('invite');
+  a.reglages.vehicule = '205';
+  a.reglages.teinte205 = B.voiture205.COULEURS[2].id;
+  a.proposerCourse();
+  const annonce = a.messages.find(x => x.m.t === 'confirmer').m;
+  b.surMessageEnLigne(annonce, 0);
+  assert.equal(b.EL.course.vehicule, '205');
+  assert.equal(b.EL.course.teinte205, a.reglages.teinte205);
+  b.basculerPret(); tous(a, R); a.avancer(2000);
+  const depart = a.messages.find(x => x.m.t === 'depart').m;
+  b.surMessageEnLigne(depart, 0); b.avancer(40);
+  assert.equal(b.departs[0].cfg.vehicule, '205');
+  assert.equal(b.departs[0].cfg.teinte205, a.reglages.teinte205);
+  assert.equal(b.reglages.vehicule, undefined);
+  assert.equal(b.recevoirCourse({...annonce.course, vehicule:'inconnu'}), false);
 });

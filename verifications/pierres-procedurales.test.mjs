@@ -19,7 +19,7 @@ const objets = (d, cle = 'objets') => d.lots.flatMap(l => l[cle] || []);
 const identitePierre = o => o.solidePhysX?.genre === 'refuge-cimes' ? o.partie : o.solidePhysX?.genre;
 function creer(id, options = {}) {
   // Deux circuits frais : le cache de l'herbier du témoin ne peut cacher un masque divergent.
-  const definition = CATALOGUE_SAISONS.find(d => d.id === id);
+  const definition = CATALOGUE_SAISONS.flatMap(d => [d, ...(d.troncons || [])]).find(d => d.id === id);
   assert.ok(definition, 'circuit du catalogue réel : ' + id);
   return B.decor.construire(creerCircuitSaisons(definition), { ...base, ...options });
 }
@@ -133,7 +133,7 @@ for (const id of Object.keys(PIERRES)) {
     }
   });
   test(id + ' : matieres:false désactive aussi les pierres', () => {
-    const ancien = creer(id, { pierresProcedurales: false });
+    const ancien = creer(id, { pierresProcedurales: false, matieres: false });
     comparerScenes(ancien, creer(id, { pierresProcedurales: true, matieres: false }));
   });
   test(id + ' : solsProceduraux reste indépendant des pierres', () => {

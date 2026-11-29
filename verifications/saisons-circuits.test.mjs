@@ -10,10 +10,13 @@ for (const qualite of ['low', 'medium', 'high']) for (const definition of CATALO
     const d = B.decor.construire(c, { qualite, vegetation: false, arbres: 220, saison });
     const m = observerSaisons(d); toutes.push(m); decors[saison] = d;
     assert.equal(m.caducs + m.persistants, m.arbres, 'chaque arbre déclare sa vraie essence');
-    assert.equal(m.sourcesFeuilles, saison === 'automne' ? m.caducs : 0, 'les feuilles viennent des seuls caducs présents');
+    const caducs = objetsSaisons(d).filter(o => o.collision === 'tronc' && o.essenceArbre === 'feuillu');
+    const climat = o => d.saisonA(o.p[0], o.p[2]);
+    const caducNu = o => saison === 'hiver' && !(definition.troncons && climat(o).theme === 'cote');
+    assert.equal(m.sourcesFeuilles, caducs.filter(o => climat(o).feuilles).length, 'les feuilles viennent des seuls caducs présents');
     for (const source of d.sourcesFeuilles) assert(Number.isFinite(source.x + source.y + source.z + source.sol) && source.y > source.sol + 2, 'source de feuilles au-dessus de son vrai sol');
-    assert.equal(m.branchesNues, saison === 'hiver' ? m.caducs : 0, 'un rameau permanent par arbre caduc en hiver');
-    if (saison === 'hiver') assert.equal(m.couronnesCaduques, 0, 'aucune boule de feuilles blanchie sur les caducs');
+    assert.equal(m.branchesNues, caducs.filter(caducNu).length, 'un rameau permanent par arbre caduc en hiver');
+    if (saison === 'hiver') assert.equal(objetsSaisons(d).filter(o => o.partieArbre === 'feuillage' && o.essenceArbre === 'feuillu' && caducNu(o)).length, 0, 'aucune boule de feuilles blanchie sur les caducs');
     if (m.persistants) assert(m.couronnesPersistantes >= m.persistants, 'les aiguilles restent présentes');
     for (const o of objetsSaisons(d)) if (o.essenceArbre) {
       assert(o.p.concat(o.s, o.color).every(Number.isFinite));
@@ -31,8 +34,8 @@ for (const qualite of ['low', 'medium', 'high']) for (const definition of CATALO
       assert.equal(presentes.size, attendues.size, 'aucun houppier perdu ou ajouté dans les lots d’image');
       for (const o of attendues) assert(presentes.has(o), 'même couronne dans l’herbier et le rendu');
       assert.equal([...presentes].filter(o => o.partieArbre === 'branches').length,
-        saison === 'hiver' ? m.caducs : 0, 'une silhouette nue par caduc à chaque LOD');
-      if (saison === 'hiver') assert(![...presentes].some(o => o.partieArbre === 'feuillage' && o.essenceArbre === 'feuillu'));
+        caducs.filter(caducNu).length, 'une silhouette nue par caduc à chaque LOD');
+      if (saison === 'hiver') assert(![...presentes].some(o => o.partieArbre === 'feuillage' && o.essenceArbre === 'feuillu' && caducNu(o)));
       assert([...presentes].filter(o => o.partieArbre === 'feuillage' && o.essenceArbre !== 'feuillu').length >= m.persistants,
         'les persistants gardent leurs aiguilles dans le vrai rendu lointain');
       // Le fût allégé de la case n'est ni un second arbre, ni un houppier persistant.

@@ -28,6 +28,8 @@
   const delta = (a, b, L) => { let d = b - a; if (d > L / 2) d -= L; if (d < -L / 2) d += L; return d; };
   const vec = () => [0, 0, 0];
   const roues = () => B.pneus.ROUES;
+  const AXE_X = [1, 0, 0], AXE_Y = [0, 1, 0], AXE_Z = [0, 0, 1];
+  const RAYON_SOL = Object.freeze({ mask: SOL, staticOnly: true });
   function tourner(q, v, out) {
     const x = v[0], y = v[1], z = v[2], qx = q[3], qy = q[4], qz = q[5], qw = q[6];
     const tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x);
@@ -42,7 +44,7 @@
       cy * sz * cx - sy * cz * sx, cy * cz * cx - sy * sz * sx];
   }
   function projeter(c, x, z, s, out) {
-    let best = Infinity, bestS = s, bestD = 0, centre = Math.floor(wrap(s, c.longueur) / c.pas);
+    let best = Infinity, bestS = s, numerateur = 0, norme2 = 0, centre = Math.floor(wrap(s, c.longueur) / c.pas);
     function cherche(radius) {
       for (let k = -radius; k <= radius; k++) {
         const i = c.ouvert ? centre + k : (centre + k + c.n) % c.n;
@@ -50,17 +52,17 @@
         const j = (i + 1) % c.n, dx = c.x[j] - c.x[i], dz = c.z[j] - c.z[i];
         const l2 = dx * dx + dz * dz, t = l2 > 0 ? clamp(((x - c.x[i]) * dx + (z - c.z[i]) * dz) / l2, 0, 1) : 0;
         const ex = x - c.x[i] - t * dx, ez = z - c.z[i] - t * dz, d2 = ex * ex + ez * ez;
-        if (d2 < best) { best = d2; bestS = (i + t) * c.pas; bestD = l2 > 0 ? (ez * dx - ex * dz) / Math.sqrt(l2) : 0; }
+        if (d2 < best) { best = d2; bestS = (i + t) * c.pas; numerateur = ez * dx - ex * dz; norme2 = l2; }
       }
     }
     cherche(12);
     if (best > 100 * 100) { centre = Math.floor(c.n / 2); cherche(Math.ceil(c.n / 2) - 1); }
-    out.s = wrap(bestS, c.longueur); out.d = bestD; return out;
+    out.s = wrap(bestS, c.longueur); out.d = norme2 > 0 ? numerateur / Math.sqrt(norme2) : 0; return out;
   }
   function lecture(ph, progression = true, synchroniser = true) {
     const { world, id, e, c } = ph;
     world.readPose(id, ph.pose); world.readVelocity(id, ph.velocity); world.readAngularVelocity(id, ph.angular);
-    tourner(ph.pose, [1, 0, 0], ph.forward); tourner(ph.pose, [0, 1, 0], ph.up); tourner(ph.pose, [0, 0, 1], ph.right);
+    tourner(ph.pose, AXE_X, ph.forward); tourner(ph.pose, AXE_Y, ph.up); tourner(ph.pose, AXE_Z, ph.right);
     monde(ph.pose, ph.cgLocal, ph.cg);
     const vv = ph.velocity, av = ph.angular, f = ph.forward, r = ph.right, u = ph.up;
     ph.u = vv[0] * f[0] + vv[1] * f[1] + vv[2] * f[2]; ph.w = vv[0] * r[0] + vv[1] * r[1] + vv[2] * r[2];
@@ -160,7 +162,7 @@
           forces: { avant: [0, 0], arriere: [0, 0], resistance: [0, 0], appui: 0 }, retenue: false, controle: false,
           airborne: 0, groundCount: 0, surface: 'piste', repositionnements: v.etat.repositionnements || 0, cap: 0,
           remote: new Float64Array(11), hasRemote: false };
-        R.forEach((roue, i) => ph.contacts.push({ i, roue, hit: {}, anchor: vec(), point: vec(), normal: [0, 1, 0], tangent: vec(), right: vec(), velocity: vec(),
+        R.forEach((roue, i) => ph.contacts.push({ i, roue, ancrageLocal: [roue.x, roue.r + prof.courseRepos, roue.z], hit: {}, anchor: vec(), point: vec(), normal: [0, 1, 0], tangent: vec(), right: vec(), velocity: vec(),
           shapePose: [roue.x, roue.r, roue.z, 0, 0, 0, 1], load: 0, capacity: 0, fx: 0, fy: 0, surface: 'herbe', distance: prof.courseMax + roue.r, k: mass * G * (i < 2 ? front : 1 - front) / 2 / (prof.courseLibre - prof.courseRepos) }));
         corps(ph, options.continuite?.[v.id]); p.voitures.push(ph); p.byId.set(ph.id, ph);
         Object.defineProperty(v.etat, '_physx', { value: ph, configurable: true, writable: true });
@@ -182,8 +184,8 @@
     const dir = ph.tmp; dir[0] = -ph.up[0]; dir[1] = -ph.up[1]; dir[2] = -ph.up[2];
     for (const w of ph.contacts) {
       const roue = w.roue;
-      monde(ph.pose, [roue.x, roue.r + PROFIL.courseRepos, roue.z], w.anchor);
-      const hit = ph.world.raycast(w.anchor, dir, roue.r + PROFIL.courseMax, { mask: SOL, staticOnly: true }, w.hit);
+      monde(ph.pose, w.ancrageLocal, w.anchor);
+      const hit = ph.world.raycast(w.anchor, dir, roue.r + PROFIL.courseMax, RAYON_SOL, w.hit);
       w.load = 0; w.capacity = 0; w.fx = 0; w.fy = 0; w.distance = hit.hit ? hit.distance : roue.r + PROFIL.courseMax;
       const incidence = hit.hit ? hit.nx * ph.up[0] + hit.ny * ph.up[1] + hit.nz * ph.up[2] : 1;
       const braquage = w.i < 2 ? ph.e.braquage || 0 : 0, cd = Math.cos(braquage), sd = Math.sin(braquage);
@@ -232,7 +234,9 @@
       }
       if (ph.distant) continue;
       if ((ph.e.repositionnements || 0) !== ph.repositionnements) replacer(ph);
-      lecture(ph, false); ph.beforeVelocity.splice(0, 3, ...ph.velocity); ph.retenue = retenue; ph.controle = false; ph.moteurEgal = false;
+      lecture(ph, false);
+      for (let k = 0; k < 3; k++) ph.beforeVelocity[k] = ph.velocity[k];
+      ph.retenue = retenue; ph.controle = false; ph.moteurEgal = false;
       ph.forces.avant.fill(0); ph.forces.arriere.fill(0); ph.forces.resistance.fill(0); ph.forces.appui = 0;
       suspensions(ph, dt);
     }

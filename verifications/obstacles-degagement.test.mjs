@@ -87,7 +87,7 @@ verifier('forêt enneigée, solveur de repli : le rival heurte le tronc, recule 
 });
 
 verifier('poche en U : deux essais infructueux rendent la main au secours existant, sans restaurer les pneus',()=>{
-  const c=B.circuit.creer(11,{theme:'foret',longueur:4200}),s=200,d=11,q=B.circuit.echantillon(c,s);
+  const c=B.circuit.creer(11,{theme:'foret',longueur:4200}),s=800,d=11,q=B.circuit.echantillon(c,s);
   const ca=Math.cos(q.cap),sa=Math.sin(q.cap),x=q.x-sa*d,z=q.z+ca*d;
   const murLocal=(avant,cote,hx,hz)=>({type:'box',x:x+ca*avant-sa*cote,z:z+sa*avant+ca*cote,
     angle:q.cap,hx,hz,ymin:q.y-10,ymax:q.y+20,genre:'muret'});

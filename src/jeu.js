@@ -670,8 +670,9 @@
     // séance ici, le décor vient d'être posé à son soleil de midi (carteOmbre ne sert qu'aux bascules)
     B.ombres.carte(rendu, gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
     // enl : course en ligne (même graine, mêmes réglages des deux côtés ; voir « jeu en ligne »)
-    // véhicule de toute la grille : la 205 roule avec sa conduite (lot G4) ; en ligne, les monoplaces de l'hôte
-    const vehicule = reglages.vehicule === '205' && B.voiture205 && !enl ? '205' : undefined;
+    // Toutes les machines simulent le véhicule et la livrée annoncés par l’hôte.
+    const grille = enl || reglages;
+    const vehicule = grille.vehicule === '205' && B.voiture205 ? '205' : undefined;
     const course = sansFin ? B.course.creer(c, {
       mode: 'sans-fin', rivaux: 0, difficulte: reglages.difficulte, graine: ++graineCourse,
       // départ lancé (David, 28/11 : « depart lancé pour course illimité c sympa ») : bridé jusqu'à la ligne, puis vert
@@ -686,8 +687,7 @@
     });
     if (auto) course.joueur.ia.hab = 0.965;
     if (demo) course.joueur.nom = PILOTE_DEMO;
-    // en ligne, la grille reste celle de l'hôte (monoplaces) tant que sa voiture n'est pas transmise
-    if (vehicule === '205') habillerGrille205(course.voitures, reglages.teinte205);
+    if (vehicule === '205') habillerGrille205(course.voitures, grille.teinte205);
     if (type === 'chrono') {
       const f = lireStock(CLE_FANTOME + cleCircuit(i, course.vehicule), null);
       // fantôme gardé : seulement pour le même tracé (la longueur change si le générateur change)
@@ -2133,9 +2133,14 @@
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
+  function voitureDeGrille(k) {
+    return k.vehicule === '205' && B.voiture205
+      ? { vehicule: '205', teinte205: B.voiture205.teinteDe(k.teinte205).id }
+      : { vehicule: 'monoplace' };
+  }
   function compatiblePneusReseau(k) {
     const piste = k && contratPiste(k.i);
-    return !!(piste && k.versionChoixPneus === VERSION_CHOIX_PNEUS && k.protocolePneus === VERSION_PNEUS_RESEAU &&
+    return !!(piste && (k.vehicule == null || k.vehicule === 'monoplace' || (k.vehicule === '205' && B.voiture205)) && k.versionChoixPneus === VERSION_CHOIX_PNEUS && k.protocolePneus === VERSION_PNEUS_RESEAU &&
       k.piste && k.piste.id === piste.id && k.piste.revision === piste.revision && k.piste.physique === piste.physique);
   }
   function identiteSeanceValide(s) { return typeof s === 'string' && s.length > 0 && s.length <= 128; }
@@ -2285,7 +2290,7 @@
     if (EL.role !== 'hote' || !EL.R) return;
     const conditions = conditionsCommunes(conditionsDuDepart());
     const prevue = meteoPourConditions(conditions, reglages.circuit, graineCourse + 1);
-    EL.course = { i: reglages.circuit, tours: reglages.tours, difficulte: reglages.difficulte, ...conditions, eau: B.conduite.eauSurPiste(prevue),
+    EL.course = { ...voitureDeGrille(reglages), i: reglages.circuit, tours: reglages.tours, difficulte: reglages.difficulte, ...conditions, eau: B.conduite.eauSurPiste(prevue),
       versionChoixPneus: VERSION_CHOIX_PNEUS, protocolePneus: VERSION_PNEUS_RESEAU, piste: contratPiste(reglages.circuit), schemaTroll: 1 };
     EL.R.envoyer(Object.assign({ t: 'course' }, EL.course));
     majCourseSalon();
@@ -2295,7 +2300,7 @@
     $('l-course').hidden = !(ouvert && k);
     if (!k) return;
     const conseil = B.conduite.pneusConseilles(surfaceAnnoncee(k)), meteo = nomMeteoCourse(k);
-    texte($('l-course-texte'), 'Prochaine course : ' + CATALOGUE[k.i].nom + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo + ' (pneus conseillés : ' + NOMS_PNEUS[conseil].toLowerCase() + ').');
+    texte($('l-course-texte'), 'Prochaine course : ' + CATALOGUE[k.i].nom + (k.vehicule === '205' ? ' · 205 GTI' : '') + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo + ' (pneus conseillés : ' + NOMS_PNEUS[conseil].toLowerCase() + ').');
     $('l-vers-prets').hidden = !EL.confirmation;
   }
   // Avant le départ (David, 16/11 : « un écran de confirmation quand tout le monde est prêt, pour régler ses options
@@ -2314,7 +2319,7 @@
     const k = EL.course, R = EL.R, C = EL.confirmation;
     if (!k || !R || !C) return;
     const meteo = nomMeteoCourse(k);
-    texte($('pr-course'), CATALOGUE[k.i].nom + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo);
+    texte($('pr-course'), CATALOGUE[k.i].nom + (k.vehicule === '205' ? ' · 205 GTI' : '') + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo);
     texte($('pr-pneus-conseil'), 'Conseillés pour cette chaussée : ' + NOMS_PNEUS[B.conduite.pneusConseilles(surfaceAnnoncee(k))].toLowerCase() + '.');
     majChoixPneus();
     for (const [nom, val] of [['boitePret', reglages.boite], ['vuePret', reglages.vue], ['vuePret2', reglages.vue2]]) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = r.value === val;
@@ -2382,7 +2387,7 @@
     if (!compatiblePneusReseau(m)) { refuserVersionPneus(); return false; }
     // nouvelle annonce : les pneus conseillés sont présélectionnés quand la météo change, le pilote peut changer
     const eau = clamp(+m.eau || 0, 0, 1), avant = EL.course;
-    EL.course = { i: m.i | 0, tours: clamp(m.tours | 0, 1, 99), difficulte: m.difficulte | 0, ...conditionsCommunes(m), eau,
+    EL.course = { ...voitureDeGrille(m), i: m.i | 0, tours: clamp(m.tours | 0, 1, 99), difficulte: m.difficulte | 0, ...conditionsCommunes(m), eau,
       versionChoixPneus: VERSION_CHOIX_PNEUS, protocolePneus: VERSION_PNEUS_RESEAU, piste: contratPiste(m.i), schemaTroll: m.schemaTroll === 1 ? 1 : 0 };
     if (!avant || avant.i !== EL.course.i || avant.saison !== EL.course.saison || Math.abs(avant.eau - eau) > .05) {
       appliquerConseilPneus(B.conduite.pneusConseilles(surfaceAnnoncee(EL.course))); envoyerPneus();
@@ -2625,7 +2630,7 @@
     const conseil = B.conduite.pneusConseilles(B.chaussee.lire(null, 0, meteoPourConditions(k, k.i, graine)));
     const T0 = Math.max(R.horloge() + 4000, EL.dernierDepart + 1);
     const seance = Date.now().toString(36) + '-' + (++EL.numeroSeance) + '-' + graine;
-    const cfg = { graine, i: k.i, tours: k.tours, difficulte: k.difficulte, ...conditionsCommunes(k), T0, dateDepart: Date.now() + 4000, humains,
+    const cfg = { ...voitureDeGrille(k), graine, i: k.i, tours: k.tours, difficulte: k.difficulte, ...conditionsCommunes(k), T0, dateDepart: Date.now() + 4000, humains,
       seance, versionChoixPneus: VERSION_CHOIX_PNEUS, protocolePneus: VERSION_PNEUS_RESEAU, arbitrageBox: 1, piste: contratPiste(k.i),
       pneus: humains.map(h => { const choix = h.machine === R.id ? choixPneusLocaux() : EL.pneusDe.get(h.machine); const p = choix && choix[h.local]; return B.pneus.estJouable(p) ? p : conseil; }) };
     cfg.troll = trollDepart(humains, { schema: 1, pilotes: humains.map(h => {
@@ -6028,7 +6033,7 @@
     $('o-teinte-205').hidden = reglages.vehicule !== '205';
   }
   function voitureMenu() {
-    return modePrepa === 'enligne' || reglages.vehicule !== '205' || !B.voiture205 ? 'Monoplace'
+    return reglages.vehicule !== '205' || !B.voiture205 ? 'Monoplace'
       : '205 GTI ' + B.voiture205.teinteDe(reglages.teinte205).nom;
   }
   function majBilanArcade() {
@@ -6315,7 +6320,7 @@
     if ($('p-vue-3')) $('p-vue-3').value = reglages.vue3; if ($('p-vue-4')) $('p-vue-4').value = reglages.vue4;
     for (const n of [0, 1, 2, 3]) for (const r of document.querySelectorAll('input[name="cmd' + n + '"]')) r.checked = commande(n) === r.value;
     for (const r of document.querySelectorAll('input[name="partage"]')) r.checked = (reglages.partage === 'cote' ? 'cote' : 'haut-bas') === r.value;
-    $('o-voiture').hidden = !B.voiture205 || modePrepa === 'enligne';
+    $('o-voiture').hidden = !B.voiture205;
     majChoixVoiture();
     $('o-tours').hidden = $('o-difficulte').hidden = modePrepa === 'chrono' || estSF;
     $('o-chrono').hidden = modePrepa !== 'chrono';
@@ -8106,7 +8111,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { indexRegisteredShapes: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, indexRegisteredShapes: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.

@@ -112,7 +112,7 @@ verifier('une demande au stand ne change pas l’image avant la fin effective du
   const avant = resume(dessiner(mod));
   assert.equal(B.course.demanderPneus(co, v, 'neige'), true);
   V.changerPneus(mod, e.pneus); assert.equal(resume(dessiner(mod)), avant);
-  Object.assign(e, { s: (c.stands.garage0 + c.stands.garage1) / 2, d: c.stands.d, v: 0 });
+  Object.assign(e, { s: (c.stands.garage0 + c.stands.garage1) / 2, d: c.stands.dBox, v: 0 });
   B.course.stands(co, v, dt, []); B.course.stands(co, v, dt, []); assert.equal(e.stands.phase, 'service');
   while (e.stands.t + dt < e.stands.duree) B.course.stands(co, v, dt, []);
   V.changerPneus(mod, e.pneus); assert.equal(resume(dessiner(mod)), avant);

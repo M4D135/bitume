@@ -256,8 +256,9 @@ for (const configuration of catalogue) test(`${configuration.nom} : les vrais vi
   const plan = planifier(c), suivi = {}, annonces = new Map();
   // Les huit circuits historiques gardent leur plafond ; le parcours dirigé de 9,7 km
   // conserve ses 20 vrais virages, sans en supprimer pour satisfaire le budget des circuits courts.
-  const maximum = c.ouvert ? Math.floor(c.arrivee / 14) : configuration.partition ? Math.ceil(c.longueur / 400) : 12;
-  assert.ok(plan.length >= 3 && plan.length <= maximum, `${plan.length} annonces pour ${c.longueur} m`);
+  const maximum = c.ouvert ? Math.floor(c.arrivee / 14) : configuration.partition || configuration.troncons ? Math.ceil(c.longueur / 400) : 12;
+  const minimum = c.croisement ? 2 : 3; // Les deux boucles du huit ont chacune un apex.
+  assert.ok(plan.length >= minimum && plan.length <= maximum, `${plan.length} annonces pour ${c.longueur} m`);
   assert.ok(plan.some(v => v.difficulte >= 2));
   for (const v of plan) {
     for (const champ of ['debut', 'sommet', 'fin']) assert.ok(v[champ] >= 0 && (c.ouvert ? v[champ] <= c.arrivee : v[champ] < c.longueur));

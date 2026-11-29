@@ -1,3 +1,4 @@
+import {comparerVibreurs} from './helpers/vibreurs-visuels.mjs';
 import { definitionHistorique, historiques } from './helpers/catalogue-historique.mjs';
 // Repères routiers : géométrie lisible, mêmes symboles en Légère/au loin, aucune incidence physique.
 // Oracle indépendant : sources de 0.2.53 au commit 510e6d43ae83f21334237310b2972b13ba68f228,
@@ -19,20 +20,12 @@ const B = globalThis.BITUME;
 const sourceReference = gunzipSync(readFileSync(new URL('./fixtures/decor-0253.js.gz', import.meta.url)));
 const sourceSha256 = 'f53449f4326d03a2e6385e8067ad2abc54cbe33d9bc39da86a098129b7651e41';
 assert.equal(createHash('sha256').update(sourceReference).digest('hex'), sourceSha256, 'fixture 0.2.53 altérée');
-// En 0.2.53, Baïkal n'avait pas de biome enregistré dans ecologie.js : il prenait la graine forêt
-// et l'ouverture générique des biomes inconnus. Le nom réservé ci-dessous retrouve ce comportement
-// sans retirer le biome 13B de production ; les huit empreintes anciennes restent l'oracle indépendant.
-const ecologieHistorique = { creer(graine, biome) {
-  const champ = B.ecologie.creer(graine, biome === 'baikal' ? 'baikal-avant-13b' : biome);
-  return Object.freeze({ ...champ, biome });
-} };
-const contexteHistorique = () => ({ BITUME: { ...B, ecologie: ecologieHistorique }, console, performance });
-const decorReference = vm.runInNewContext(sourceReference.toString('utf8') + '\nBITUME.decor;', contexteHistorique(), { filename: 'decor-0253.js' });
-const sourceActuelle = readFileSync(new URL('../src/decor.js', import.meta.url), 'utf8');
-const decorContratHistorique = vm.runInNewContext(sourceActuelle + '\nBITUME.decor;',
-  contexteHistorique(), { filename: 'decor-contrat-0253.js' });
-// Configuration de cette copie isolée seulement : le thème de production garde son lac et ses hameaux.
-decorContratHistorique.THEMES.baikal = structuredClone(decorReference.THEMES.baikal);
+// L’oracle utilise le catalogue physique et les dépendances de la génération 0.2.54.
+import {archiveDecor} from './helpers/oracles-decor.mjs';
+const archive = archiveDecor('reperes-0254').B;
+const decorContratHistorique = archive.decor;
+const decorReference = vm.runInNewContext(sourceReference.toString('utf8') + '\nBITUME.decor;',
+  { BITUME: { ...archive }, console, performance }, { filename: 'decor-0253.js' });
 const linuxX64 = process.platform === 'linux' && process.arch === 'x64';
 const CATALOGUE = vm.runInNewContext(readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8').match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1]);
 const HISTORIQUE = {
@@ -90,8 +83,10 @@ for (const k of circuitsHistoriques) {
   B.bords.limites(c, B.bords.planifier(c));
   const avant = tableaux(c), d = B.decor.construire(c, OPTIONS);
   const sansReperes = B.decor.construire(c, { ...OPTIONS, reperesVirages: false });
-  const compatible = decorContratHistorique.construire(c, OPTIONS_HISTORIQUES);
-  const historique = decorReference.construire(c, OPTIONS);
+  const ancien = archive.circuit.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom });
+  archive.bords.limites(ancien, archive.bords.planifier(ancien));
+  const compatible = decorContratHistorique.construire(ancien, OPTIONS_HISTORIQUES);
+  const historique = decorReference.construire(ancien, OPTIONS);
   const obstaclesReference = structuredClone(historique.obstacles), plan = B.virages.planifier(c), signs = panneaux(d);
   verifier(k.nom + ' : configuration historique, solides strictement identiques à 0.2.53, même ordre', () => {
     assert.deepEqual(structuredClone(compatible.obstacles), obstaclesReference, 'solides différents de la source 0.2.53 sur cette machine');
@@ -166,21 +161,7 @@ for (const k of circuitsHistoriques) {
     for (const [avec, sans] of [[compatible, historique], [d, sansReperes]]) {
       assert.deepEqual(structuredClone(avec.arbres), structuredClone(sans.arbres), 'consommation aléatoire déplacée');
       assert.deepEqual(structuredClone(avec.obstacles), structuredClone(sans.obstacles));
-      assert.equal(avec.nappes.length, sans.nappes.length);
-      let couleurs = 0;
-      for (let j = 0; j < avec.nappes.length; j++) {
-        const a = avec.nappes[j], b = sans.nappes[j];
-        assert.deepEqual(new Uint32Array(a.indices), new Uint32Array(b.indices));
-        assert.equal(a.sommets.length, b.sommets.length);
-        for (let i = 0; i < a.sommets.length; i += 13) {
-          for (let q = 0; q < 10; q++) assert.equal(a.sommets[i + q], b.sommets[i + q], 'géométrie ou matière de nappe modifiée');
-          if ([10, 11, 12].some(q => a.sommets[i + q] !== b.sommets[i + q])) {
-            assert.equal(a.surfaceType, 'accotement'); assert.equal(a.sommets[i + 9], 14);
-            assert.ok(Math.abs(b.sommets[i + 10] - .74) < 1e-6 || Math.abs(b.sommets[i + 10] - .90) < 1e-6, 'couleur hors vibreur');
-            couleurs++;
-          }
-        }
-      }
+      const couleurs = comparerVibreurs(avec, sans, avec === compatible ? 14 : 14.25);
       assert.ok(couleurs > 0, 'aucun vibreur renforcé');
       // Les petits panneaux historiques de ces mêmes virages ont cédé leur place aux grandes distances.
       const anciens = x => x.lots.flatMap(l => l.objets).filter(o => o.shape === 'box' && o.s[0] === .08 && o.s[1] === 1.5 && o.s[2] === 1.2).length;

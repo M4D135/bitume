@@ -19,7 +19,7 @@ function empreinte(x) { return createHash('sha256').update(JSON.stringify(x)).di
 function base(m) { return Math.floor(m); }
 function solides(d) { return d.lotsHerbier.flatMap(l => l.objets).map(o => o.solidePhysX || null); }
 function photographieVegetation(qualite, actif) {
-  const d = B.decor.construire(circuit(catalogue.find(k => k.id === 'val-brule')), { qualite, saison: 'printemps', matieres: true,
+  const d = B.decor.construire(circuit(catalogue.flatMap(k => [k, ...(k.troncons || [])]).find(k => k.id === 'val-brule')), { qualite, saison: 'printemps', matieres: true,
     vegetation: true, vegetationQualite: qualite, solsProceduraux: actif });
   assert.ok(d.vegetation, 'générateur de végétation non exercé');
   const hash = createHash('sha256'), json = x => hash.update(JSON.stringify(x)), donnees = x => hash.update(Buffer.from(x.buffer, x.byteOffset, x.byteLength));
@@ -59,7 +59,7 @@ function comparer(ancien, actif) {
       if (a.surfaceType === 'terrain') {
         assert.notEqual(b.sommets[k], 3, 'le terrain reçoit les joints du béton architectural');
         if (attendu[k] === 3) {
-          assert.ok(attendu[k + 1] > .9 && attendu[k + 2] > .9 && attendu[k + 3] > .9, 'le matériau 3 de terrain doit être la neige alpine');
+          assert.ok(attendu[k - 8] > 232 && attendu[k - 5] > .52, 'la neige alpine est en altitude sur une pente qui la retient');
           attendu[k] = 25; convertis++; neigeAlpine++; continue;
         }
         if (attendu[k] === 9) { attendu[k] = 23; convertis++; roches++; continue; }
@@ -119,7 +119,7 @@ for (const k of catalogue) for (const qualite of ['low', 'high']) {
   });
 }
 verifier('sans option explicite, le décor historique reste identique à solsProceduraux:false', () => {
-  const c = circuit(catalogue.find(k => k.id === 'val-brule')), options = { qualite: 'low', saison: 'ete', vegetation: false };
+  const c = circuit(catalogue.flatMap(k => [k, ...(k.troncons || [])]).find(k => k.id === 'val-brule')), options = { qualite: 'low', saison: 'ete', vegetation: false };
   const ancien = B.decor.construire(c, options), explicite = B.decor.construire(c, { ...options, solsProceduraux: false });
   assert.equal(empreinte(ancien), empreinte(explicite));
   assert.ok(ancien.nappes.some(n => n.sommets.some((x, i) => i % 13 === 9 && x === 8)));

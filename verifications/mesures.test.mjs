@@ -319,3 +319,23 @@ test('le retour de l’horloge à zéro rafraîchit immédiatement le volet', ()
   assert.notEqual(el.textContent, 'ancien relevé');
   assert.match(el.textContent, /son non démarré/);
 });
+
+test('WebGPU attend un horodatage de la séance ouverte, même après réactivation', async () => {
+  const { mesures: m } = horlogeControlee();
+  let samples = [], lectures = 0;
+  const rendu = {
+    stats: { gpuTimingAvailable: true, gpuTimeMs: 19 },
+    async setProfiling(enabled) { samples = []; return { enabled }; },
+    getProfiling() { lectures++; return { samples }; }
+  };
+  const attendre = () => new Promise(resolve => setImmediate(resolve));
+  m.chrono(true, rendu); await attendre();
+  assert.equal(m.lire(rendu).gpuMs, null);
+  samples.push(2.3); rendu.stats.gpuTimeMs = 2.3;
+  assert.equal(m.lire(rendu).gpuMs, 2.3);
+  const n = lectures;
+  assert.equal(m.lire(rendu).gpuMs, 2.3); assert.equal(lectures, n);
+  m.chrono(false, rendu); m.chrono(true, rendu); await attendre();
+  assert.equal(m.lire(rendu).gpuMs, null);
+  m.chrono(false, rendu); await attendre();
+});

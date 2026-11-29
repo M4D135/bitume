@@ -174,7 +174,7 @@ function verreDevantInstrument(verre, oeil, piece) {
   });
 }
 test('aucune nappe de verre entre les yeux et les trois cadrans ou les afficheurs', () => {
-  const h = modele.objetsRendu.habitacle, cadrans = h.planche.map(p => p.objet).filter(o => o.shape === V.FORMES['fond-cadran'].nom);
+  const h = modele.objetsRendu.habitacle, cadrans = h.planche.map(p => p.objet).filter(o => o.shape === 'cylinder' && o.s[0] >= .049 && o.s[0] === o.s[2] && o.s[1] < .006);
   assert.equal(cadrans.length, 3);
   const segments = [...h.vitesse.flat(), ...h.rapport].map(p => p.objet).filter(o => o.emissive);
   assert.equal(segments.length, 24, '288 km/h en troisième');

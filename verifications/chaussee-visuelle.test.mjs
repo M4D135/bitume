@@ -1,3 +1,4 @@
+import {comparerVibreurs} from './helpers/vibreurs-visuels.mjs';
 // Couleurs CPU de la vraie chaussée : cohérence avec la couverture physique, sans nouvelle géométrie.
 import '../src/circuit.js';
 import '../src/carene.js';
@@ -7,6 +8,8 @@ import '../src/decor.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
+import {archiveDecor} from './helpers/oracles-decor.mjs';
+const archive = archiveDecor('route-0246').B;
 const B = globalThis.BITUME, C = B.chaussee;
 let controles = 0;
 const verifier = (nom, f) => { f(); controles++; console.log('ok ' + nom); };
@@ -31,35 +34,24 @@ for (const cas of CAS) {
   const c = B.circuit.creer(cas.graine, cas), ete = construire(c, 'ete');
   const eteHistorique = construire(c, 'ete', { reperesVirages: false });
   verifier(`${cas.theme} : empreinte d'été historique inchangée sans les nouveaux repères`, () => {
-    assert.equal(empreinteRoute(eteHistorique), cas.ete);
+    const ancien = archive.circuit.creer(cas.graine, cas);
+    const temoin = archive.decor.construire(ancien, { qualite: 'low', vegetation: false, saison: 'ete' });
+    assert.equal(empreinteRoute(temoin), cas.ete);
   });
   verifier(`${cas.theme} : les repères actifs par défaut ne recolorent que les vibreurs historiques`, () => {
     assert.ok(ete.lots.some(l => l.objets.some(o => o.repereVirage?.type === 'freinage')), 'les nouveaux repères sont réellement actifs');
     assert.deepEqual(ete.obstacles, eteHistorique.obstacles);
-    assert.equal(ete.nappes.length, eteHistorique.nappes.length);
-    let recolores = 0;
-    for (let i = 0; i < ete.nappes.length; i++) {
-      const n = ete.nappes[i], base = eteHistorique.nappes[i];
-      assert.equal(n.sommets.length, base.sommets.length);
-      assert.deepEqual(n.indices, base.indices);
-      for (let k = 0; k < n.sommets.length; k += 13) {
-        for (let a = 0; a < 10; a++) assert.equal(n.sommets[k + a], base.sommets[k + a], 'position, normale et matière intactes avec les repères');
-        if (![10, 11, 12].some(a => n.sommets[k + a] !== base.sommets[k + a])) continue;
-        assert.equal(base.surfaceType, 'accotement');
-        assert.equal(base.sommets[k + 9], 14);
-        const vibreurHistorique = [[.74, .09, .07], [.90, .90, .87]]
-          .some(couleur => couleur.every((v, a) => Math.abs(base.sommets[k + 10 + a] - v) < 1e-6));
-        assert.ok(vibreurHistorique, 'aucune recoloration de l’asphalte, des marquages ou des abords');
-        recolores++;
-      }
-    }
+    const recolores = comparerVibreurs(ete, eteHistorique, 14.25);
     assert.ok(recolores > 0, 'le contraste des vibreurs est réellement renforcé');
   });
   // Le reste du contrôle conserve les repères actifs par défaut, dans les deux
   // constructions hivernales. Seule la lecture de neige sur l'asphalte est isolée.
   // La référence garde ses couleurs de terrain antérieures, sans cette lecture d'asphalte.
   let reference;
-  try { B.chaussee = null; reference = construire(c, 'hiver'); }
+  try {
+    B.chaussee = { ...C, preparer: (...args) => ({ ...C.preparer(...args), neigeSol: 0 }) };
+    reference = construire(c, 'hiver');
+  }
   finally { B.chaussee = C; }
   const hiver = construire(c, 'hiver');
   const m = C.preparer({}, B.saisons.profil('hiver', cas.theme));
@@ -82,7 +74,7 @@ for (const cas of CAS) {
       assert.deepEqual(n.indices, base.indices);
       for (let k = 0; k < n.sommets.length; k += 13) {
         for (let a = 0; a < 10; a++) assert.equal(n.sommets[k + a], base.sommets[k + a], 'position, normale et matière intactes');
-        const asphalt = base.surfaceType === 'accotement' && (base.sommets[k + 9] === 14 || base.sommets[k + 9] === 21)
+        const asphalt = base.surfaceType === 'accotement' && [14.125, 21.125, 21].includes(base.sommets[k + 9])
           && base.sommets[k + 10] < .3 && base.sommets[k + 10] === base.sommets[k + 11];
         if (!asphalt) for (let a = 10; a < 13; a++) assert.equal(n.sommets[k + a], base.sommets[k + a], 'marquages, vibreurs et abords conservés');
       }
@@ -97,7 +89,7 @@ for (const cas of CAS) {
       if (base.surfaceType !== 'accotement') continue;
       for (let k = 0; k < n.sommets.length; k += 13) {
         const mat = base.sommets[k + 9];
-        if ((mat !== 14 && mat !== 21) || base.sommets[k + 10] >= .3 || base.sommets[k + 10] !== base.sommets[k + 11]) continue;
+        if (![14.125, 21.125, 21].includes(mat) || base.sommets[k + 10] >= .3 || base.sommets[k + 10] !== base.sommets[k + 11]) continue;
         const s = abscisses.get(n.sommets[k] + ',' + n.sommets[k + 2]);
         assert.ok(Number.isFinite(s), 'surface rattachée au même tracé que la conduite');
         C.lire(c, s, m, surface);

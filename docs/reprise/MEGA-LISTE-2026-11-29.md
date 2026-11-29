@@ -143,7 +143,7 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Défaut | Où | Suite |
 |---|---|---|
 | Le flux vertical du vent sur la visière reste nul : le code lit `flux.fluxVentUp`, la fonction rend `fluxUp` | `src/jeu.js:1336` | Petit lot, à qualifier contre `verifications/fixtures/visiere-0357.json` |
-| Le chrono GPU appelle `rendu.profile()`, absent du moteur WebGPU | `src/mesures.js:190` | Passer par `rendu.setProfiling()` |
+| Le chrono GPU appelle `rendu.profile()`, absent du moteur WebGPU | `src/mesures.js:190` | Corrigé en qualification 0.2.374. Horodatage réel et réouverture du volet vérifiés. |
 | En ligne, la grille reste en monoplaces : la voiture de l'hôte n'est pas transmise | `src/jeu.js` (`habillerGrille205`, `!enl`) | Avec le réseau |
 | Au stand, les mécaniciens de la 205 se placent aux roues de la monoplace (`B.pneus.ROUES`), plus écartées que les siennes | `src/equipe-stands.js` | Petit lot, avec G5 à G7 |
 | La 205 garde les montes de la F1 (« SLICKS », pluie…) au HUD et au stand | `src/conduite.js` (`PNEUS`), `src/jeu.js` (HUD) | À décider : une monte « route » propre à la 205 |

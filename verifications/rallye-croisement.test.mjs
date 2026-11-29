@@ -40,3 +40,38 @@ try {
     assert(passage && hauteur>2.2 && maxAir>.25 && reception,'envol et réception sur la même branche');
   }
 } finally { B.physique.liberer(co); }
+
+// Une branche de chaque tiers se détache effectivement de la route, sur les circuits
+// composés comme sur la spéciale ouverte. Les rayons lisent les faces cuites.
+const { catalogueJeu, creerCircuitCatalogue } = await import('../tools/qualification/circuit-catalogue.mjs');
+for (const nom of ['bords','route-sans-fin','route-sans-fin-fenetre']) req('../src/'+nom+'.js');
+for (const entree of catalogueJeu) {
+  const circuit=creerCircuitCatalogue(B,entree);
+  assert(circuit.rallye.chemins.length >= 3,entree.id);
+  const decor=B.decor.construire(circuit,{qualite:'low',vegetation:false});
+  const co=B.course.creer(circuit,{mode:'chrono',vehicule:'205',rivaux:0}), p=B.physique.installer(co,decor);
+  try {
+    for (const route of circuit.rallye.chemins) {
+      for (const s of [route.debut,route.fin]) assert(Math.abs(B.rallye.axe(circuit,route,s))<circuit.largeur/2,entree.id);
+      for (const frac of [.22,.5,.78]) {
+        const s=route.debut+frac*route.longueur,d=B.rallye.axe(circuit,route,s);
+        assert(B.rallye.surTerre(circuit,s,d),entree.id);
+        const v=B.circuit.point(circuit,s,d), h=p.world.raycast([v[0],v[1]+15,v[2]],[0,-1,0],40,{mask:1,staticOnly:true});
+        assert(h.hit && B.solidesPhysX.surface(p.solids,h.body,h.faceIndex)==='terre',entree.id+' chemin '+route.id+' à '+frac+' : '+B.solidesPhysX.surface(p.solids,h.body,h.faceIndex));
+      }
+    }
+  } finally { B.physique.liberer(co); }
+  console.log(entree.id+' : trois chemins et neuf contacts PhysX');
+}
+const F=B.routeSansFinFenetre, f=F.creer(31,{devant:1600,derriere:650,maxSegments:7}), memoire=new Map();
+let recouvrements=0;
+for(let s=0;s<6500;s+=180) {
+  F.avancer(f,[s]);
+  for(const p of f.c.rallye.chemins) {
+    const raccord=p.debut+f.sOrigine;
+    if(memoire.has(p.id)){const a=memoire.get(p.id);assert(Math.abs(a[0]-raccord)<1e-7);assert.equal(a[1],p.cote);recouvrements++;}
+    else memoire.set(p.id,[raccord,p.cote]);
+    assert(Math.abs(B.rallye.axe(f.c,p,p.fin))<f.c.largeur/2);
+  }
+}
+assert(memoire.size>=9 && recouvrements>20);

@@ -6,7 +6,7 @@
    sur le modèle. Repère du modèle et du jeu : x vers l'avant, y vers le haut,
    z vers la droite ; origine au sol, au milieu de l'empattement.
    Le feu moteur prend à l'avant, sur le capot (FOYERS_FEU, 0.2.364).
-   Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : rétroviseur intérieur (G5) et vernis (G6). */
+   Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : rétroviseur intérieur (G5) et échappement (G7). */
 (function (B) {
   'use strict';
   const D = B.donnees205, V = B.voiture;
@@ -15,18 +15,19 @@
 
   // ---------------------------------------------------------------- formes
   function octets(b64) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64).buffer;
     const s = atob(b64), u = new Uint8Array(s.length);
     for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
     return u.buffer;
   }
   // normale codée en octaèdre (deux entiers de −32767 à 32767), rendue unitaire
-  function normale(a, b) {
+  function normale(a, b, sortie) {
     const u = a / 32767, v = b / 32767;
     let x = u, y = v;
     const z = 1 - Math.abs(u) - Math.abs(v);
     if (z < 0) { x = (1 - Math.abs(v)) * (u >= 0 ? 1 : -1); y = (1 - Math.abs(u)) * (v >= 0 ? 1 : -1); }
     const l = Math.hypot(x, y, z) || 1;
-    return [x / l, y / l, z / l];
+    sortie[0] = x / l; sortie[1] = y / l; sortie[2] = z / l;
   }
   // Une pièce des données en forme libre de FERRO : triangles [p0, p1, p2, n0, n1, n2] dans le cube [−0,5 ; 0,5]
   // (centre et taille rendus), normales multipliées par la taille puis unitaires (comme B.carene.normaliser), sommets
@@ -35,24 +36,31 @@
   // pivot du volant), pour tourner sur elle-même.
   function forme(nom, pc, roue, axe) {
     const q = new Uint16Array(octets(pc.p)), c = new Int16Array(octets(pc.n)), I = pc.i32 ? new Uint32Array(octets(pc.i)) : new Uint16Array(octets(pc.i));
-    const n = pc.sommets, P = new Float64Array(3 * n), N = new Array(n), lo = pc.lo, hi = pc.hi;
-    for (let v = 0; v < n; v++) {
-      const x = lo[0] + (hi[0] - lo[0]) * q[3 * v] / 65535, y = lo[1] + (hi[1] - lo[1]) * q[3 * v + 1] / 65535, z = lo[2] + (hi[2] - lo[2]) * q[3 * v + 2] / 65535;
-      const m = normale(c[2 * v], c[2 * v + 1]);
-      if (roue) { P[3 * v] = x; P[3 * v + 1] = z; P[3 * v + 2] = -y; N[v] = [m[0], m[2], -m[1]]; }
-      else { P[3 * v] = x; P[3 * v + 1] = y; P[3 * v + 2] = z; N[v] = m; }
+    const n = pc.sommets, lo = pc.lo, hi = pc.hi;
+    const minimum = [65535, 65535, 65535], maximum = [0, 0, 0];
+    // La quantification est monotone. Les bornes occupent six nombres par pièce.
+    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) {
+      const v = q[i + k];
+      if (v < minimum[k]) minimum[k] = v;
+      if (v > maximum[k]) maximum[k] = v;
     }
+    const position = (k, v) => lo[k] + (hi[k] - lo[k]) * v / 65535;
     const centre = [0, 0, 0], taille = [0, 0, 0];
     for (let k = 0; k < 3; k++) {
-      let a = Infinity, b = -Infinity;
-      for (let v = 0; v < n; v++) { const x = P[3 * v + k]; if (x < a) a = x; if (x > b) b = x; }
+      const source = roue && k !== 0 ? 3 - k : k, inverse = roue && k === 2;
+      const a = inverse ? -position(source, maximum[source]) : position(source, minimum[source]);
+      const b = inverse ? -position(source, minimum[source]) : position(source, maximum[source]);
       if (axe) taille[k] = Math.max(1e-4, 2 * Math.max(Math.abs(a), Math.abs(b)));
       else { centre[k] = (a + b) / 2; taille[k] = Math.max(1e-4, b - a); }
     }
-    const ps = new Array(n), ns = new Array(n);
+    const ps = new Array(n), ns = new Array(n), m = [0, 0, 0];
     for (let v = 0; v < n; v++) {
-      ps[v] = Object.freeze([(P[3 * v] - centre[0]) / taille[0], (P[3 * v + 1] - centre[1]) / taille[1], (P[3 * v + 2] - centre[2]) / taille[2]]);
-      const a = N[v][0] * taille[0], b = N[v][1] * taille[1], d = N[v][2] * taille[2], l = Math.hypot(a, b, d) || 1;
+      const x = position(0, q[3*v]), y = position(1, q[3*v+1]), z = position(2, q[3*v+2]);
+      ps[v] = Object.freeze([(x - centre[0]) / taille[0], ((roue ? z : y) - centre[1]) / taille[1],
+        ((roue ? -y : z) - centre[2]) / taille[2]]);
+      normale(c[2*v], c[2*v+1], m);
+      const a = m[0] * taille[0], b = (roue ? m[2] : m[1]) * taille[1], d = (roue ? -m[1] : m[2]) * taille[2];
+      const l = Math.hypot(a, b, d) || 1;
       ns[v] = Object.freeze([a / l, b / l, d / l]);
     }
     const nf = I.length / 3, nd = pc.doubles || 0, tri = new Array(nf + nd);
@@ -195,7 +203,7 @@
 
   // ---------------------------------------------------------------- modèle de rendu
   function modele(livree, piece) {
-    const peinture = peintureDe(livree), matPeinture = peinture.metal >= .5 ? LAQUE : PEINTURE;
+    const peinture = peintureDe(livree), matPeinture = (peinture.metal >= .5 ? LAQUE : PEINTURE) + .125;
     const P = (f, o, extra) => piece(f.nom, o || f.centre, f.taille, f.livree ? matPeinture : f.mat, f.livree ? peinture.couleur : f.couleur,
       Object.assign({}, f.livree ? { salissable: .68 } : null, f.fx ? { fx: true, alpha: f.alpha } : null, f.feuStop ? { feuStop: true } : null, extra));
     const fixes = (niveau, parties) => parties.flatMap(partie => (FORMES[niveau][partie] || []).map(f => P(f)));

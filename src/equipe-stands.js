@@ -280,8 +280,12 @@
     if(m.role==='extincteur'||m.role==='essence'||m.role==='pistolet'&&m.coin>=2||m.role==='pilote')preparerFeu(m);
     if(m.role==='extincteur')m.secours={victime:null,t0:0,d0:0,n:0,P:new Float64Array(8),L:new Float64Array(4),longueur:0};
   }
+  function rouesService(v) {
+    return v?.livree?.vehicule==='205' && B.physique?.ROUES_205 || B.pneus?.ROUES || rouesDefaut;
+  }
   function cadrerCar(eq,v,pose,t) {
     const c=eq.car,f=eq.fBox,e=v?.etat,st=e?.stands;
+    eq.rouesService=rouesService(v);
     let x=f.x,y=f.y,z=f.z,cap=f.cap,pitch=Math.atan(f.pente),roll=0;
     if(st?.phase==='service'){
       const poseValide=Number.isFinite(pose?.x),altitudeValide=poseValide&&Number.isFinite(pose.y);
@@ -363,7 +367,7 @@
   function orienter(o,p,m) { copie(o.p,p);xyz(o.r,0,-Math.atan2(m.fz,m.fx),0); }
   function placerCorps(o,m,a,y,z) { corps(o.p,m,a,y,z);o.r[1]=-Math.atan2(m.fz,m.fx); }
   function parcours(m,eq,u) {
-    const c=eq.car,roue=(B.pneus?.ROUES||rouesDefaut)[m.coin],side=Math.sign(roue.z),bout=Math.sign(roue.x);
+    const c=eq.car,roue=(eq.rouesService||rouesDefaut)[m.coin],side=Math.sign(roue.z),bout=Math.sign(roue.x);
     const ax=(m.parc.x-c.x)*c.tx+(m.parc.z-c.z)*c.tz,az=-(m.parc.x-c.x)*c.tz+(m.parc.z-c.z)*c.tx;
     const cric=m.role==='cric',carburant=m.role==='essence',chef=m.role==='chef',porteur=m.role==='pneu';
     const pompier=m.role==='extincteur';
@@ -502,7 +506,7 @@
     }
   }
   function outils(eq,m,st,u,t,pli,detail,out,typeAvant,typeApres) {
-    const c=eq.car,pt=eq.points,w=(B.pneus?.ROUES||rouesDefaut)[m.coin],side=Math.sign(w.z),bout=Math.sign(w.x);
+    const c=eq.car,pt=eq.points,w=(eq.rouesService||rouesDefaut)[m.coin],side=Math.sign(w.z),bout=Math.sign(w.x);
     const hub=eq.moyeux[m.coin],main=pt[9],a=pt[4],b=pt[5],d=pt[6],e=pt[7];
     const v=u-RETARD[m.coin],sortie=st?.phase==='sortie';
     if(m.role==='pistolet'){
@@ -669,7 +673,7 @@
   // (s'il ravitaille), serveur de pistolet d'une roue arrière 1.
   function poidsVictime(eq,m) {
     if(!m.brule||m.brule.actif)return 0;
-    const z=m.role==='essence'?1:Math.sign((B.pneus?.ROUES||rouesDefaut)[m.coin].z);
+    const z=m.role==='essence'?1:Math.sign((eq.rouesService||rouesDefaut)[m.coin].z);
     if(z*eq.cote<=0)return 0;
     return m.role==='extincteur'?3:m.role==='essence'?(eq.ravitaille?2:0):m.role==='pistolet'&&m.coin>=2?1:0;
   }
@@ -1476,7 +1480,7 @@
       out.length=0;eq.imageLointaine=null;eq.visible=false;return;
     }
     eq.visible=true;
-    const v=cibleService(ctx?.course),st=v?.etat.stands,u=progression(st),roues=B.pneus?.ROUES||rouesDefaut;
+    const v=cibleService(ctx?.course),st=v?.etat.stands,u=progression(st),roues=rouesService(v);
     const detail=d2<62*62||(st?.phase==='service'&&d2<98*98);
     const ancien=st?.pneusAvant||v?.etat.pneus||'slicks',nouveau=st?.pneus||v?.etat.pneusProchainArret||ancien;
     const reposLointain=d2>98*98&&(!st||st.phase==='voie')&&!eq.incendie,imageLointaine=reposLointain?Math.floor(t*8):null;
