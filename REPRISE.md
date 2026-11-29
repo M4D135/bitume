@@ -6,7 +6,9 @@
 **Grande liste de toutes les demandes de David, avec leur état et l'ordre des lots :
 [`docs/reprise/MEGA-LISTE-2026-11-29.md`](docs/reprise/MEGA-LISTE-2026-11-29.md). La tenir à jour à chaque lot.**
 
-**29 novembre — Bitume 0.2.372, retrait de la vignette du rival.**
+**29 novembre — Bitume 0.2.372 en production, vignette du rival retirée.**
+
+La page de jeu sert le commit `dd0b19a` de `main`. La course en poursuite, les deux rétroviseurs du cockpit et le salon ont été vérifiés sur le site. [Reçu de production](docs/reprise/rapports/retrait-vignette-0.2.372/PRODUCTION.json)
 
 Le classement solo en poursuite affiche les douze pilotes. Sur l’Ovale, Chrome WebGPU compte zéro rendu secondaire sur 152 images principales. En cockpit, les deux rétroviseurs ont produit 304 images. [Comparaison avec la 0.2.371](docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json)
 

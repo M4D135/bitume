@@ -27,8 +27,8 @@
   "etat_courant": {
     "version_courante": "0.2.372",
     "version_candidate": "0.2.371",
-    "version_publiee_signalee": "0.2.371",
-    "source_version_en_ligne": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/PRODUCTION.json",
+    "version_publiee_signalee": "0.2.372",
+    "source_version_en_ligne": "docs/reprise/rapports/retrait-vignette-0.2.372/PRODUCTION.json",
     "physique": "p56",
     "physique_205": "205-g1",
     "moteur": "FERRO 0.3.41 (35 modules vérifiés)",
@@ -53,15 +53,15 @@
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json"
   },
   "publication": {
-    "version_signalee": "0.2.371",
-    "source": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/PRODUCTION.json",
+    "version_signalee": "0.2.372",
+    "source": "docs/reprise/rapports/retrait-vignette-0.2.372/PRODUCTION.json",
     "statut": "deploie_et_verifie",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
-    "portee_autorisation": "0.2.371",
-    "commit_deploye": "85c82214e8f0fd80e531bf2744a0d31ad4436c9d",
-    "sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47"
+    "portee_autorisation": "0.2.372",
+    "commit_deploye": "dd0b19af8c83c623cd6a04f5a6d5c54a132a478d",
+    "sha256": "885c0e64028835c56ebf6890d3ea93ef48dff1548e0cecb345218b5cc4902071"
   },
   "qualification": {
     "version": "0.2.371",

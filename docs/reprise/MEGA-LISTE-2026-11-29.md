@@ -8,7 +8,7 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026 — reprise C1
 
-- **0.2.372.** Après la mesure sur M5, David demande de retirer la vignette du rival sous le classement (« vire le c inutile ») et autorise sa mise en ligne. La vue poursuite rend seulement la scène principale. Les rétroviseurs du cockpit fonctionnent. [Mesures sur l’Ovale](rapports/retrait-vignette-0.2.372/CONTROLES.json).
+- **0.2.372 en production** (`dd0b19a`). [Reçu du site](rapports/retrait-vignette-0.2.372/PRODUCTION.json). Après la mesure sur M5, David demande de retirer la vignette du rival sous le classement (« vire le c inutile ») et autorise sa mise en ligne. La vue poursuite rend seulement la scène principale. Les rétroviseurs du cockpit fonctionnent. [Mesures sur l’Ovale](rapports/retrait-vignette-0.2.372/CONTROLES.json).
 
 - **C1, correctif publié en 0.2.371.** Le filtre de FERRO 0.3.41 corrige le bord en marches sous la rivale de l’Ovale. Les témoins du ciel et les deux scènes filmées sont reçus sur le M5. Le p95 dépasse le seuil de 16,7 ms sur les neuf circuits. [Réception de la candidate](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md).
 - Réception antérieure de la **0.2.370 (C1)** poussée sur `candidat-c1-0.2.370` : code, HTML, outils et preuves.

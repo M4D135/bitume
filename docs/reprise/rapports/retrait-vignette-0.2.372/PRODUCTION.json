@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-29T21:55:12+01:00",
+  "url": "https://bitume.estrasse.fr/",
+  "version": "0.2.372",
+  "ferro": "0.3.41",
+  "branche": "main",
+  "commit_deploye": "dd0b19af8c83c623cd6a04f5a6d5c54a132a478d",
+  "sha256": "885c0e64028835c56ebf6890d3ea93ef48dff1548e0cecb345218b5cc4902071",
+  "octets": 20562076,
+  "version_precedente": "0.2.371",
+  "commit_precedent": "85c82214e8f0fd80e531bf2744a0d31ad4436c9d",
+  "version_precedente_disponible_sur_le_serveur": true,
+  "autorisation": "David, « Oui, déploie », pour la 0.2.372.",
+  "navigateur": {
+    "date": "2026-11-29T20:54:52.251Z",
+    "status": 200,
+    "octets": 20562076,
+    "sha256": "885c0e64028835c56ebf6890d3ea93ef48dff1548e0cecb345218b5cc4902071",
+    "ecran": "titre",
+    "version": "V0.2.372",
+    "backend": "webgpu",
+    "erreurs": []
+  },
+  "course_publique": [
+    {
+      "version": "0.2.372",
+      "vue": "poursuite",
+      "circuit": "ovale-des-forges",
+      "versionTitre": "V0.2.372",
+      "backend": "webgpu",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "hud": true,
+      "classees": 12,
+      "entete": "Tour 1/3",
+      "vignettes": 0,
+      "imagesPrincipales": 156,
+      "imagesSecondaires": 0,
+      "miroirsVisibles": [
+        false,
+        false
+      ],
+      "erreurs": []
+    },
+    {
+      "version": "0.2.372",
+      "vue": "cockpit",
+      "circuit": "ovale-des-forges",
+      "versionTitre": "V0.2.372",
+      "backend": "webgpu",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "hud": true,
+      "classees": 6,
+      "entete": "Tour 1/3",
+      "vignettes": 0,
+      "imagesPrincipales": 152,
+      "imagesSecondaires": 303,
+      "miroirsVisibles": [
+        true,
+        true
+      ],
+      "erreurs": []
+    }
+  ],
+  "salon": {
+    "url": "https://bitume.estrasse.fr/salon/sante",
+    "service": "active",
+    "reponse": "salon BITUME : 0 partie(s), 0 machine(s)"
+  },
+  "depart_depuis_le_menu_solo": {
+    "ecran": "course",
+    "voitures": 12,
+    "horloge": 0.2333333333333333,
+    "backend": "webgpu",
+    "adaptateur": "apple metal-3",
+    "triangles": 1602178
+  }
+}
