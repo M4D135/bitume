@@ -1,12 +1,13 @@
 # C1 — candidate 0.2.370 : cadrage du soleil, de la lune et profondeur des ombres
 
-Candidate : [`d23c198`](https://github.com/M4D135/bitume/commit/d23c19847e67f13996d04670bd9d74bae618aed0).
-
 Date : 29 novembre 2026. Référence : `d45f7e3782911bcfcfeaedcecdc9de305f842b03`, jeu 0.2.369.
 
-**Statut : candidate sauvegardée sur `candidat-c1-0.2.370`, réception graphique et Mac ouverte.** Les mesures ci-dessous établissent un cadrage géométrique
-possible et une couverture en profondeur des ombres. Elles ne constituent pas une preuve de pixels visibles,
-de contraste des nuages, d'absence de crénelage ou de 60 images/s. Le lot C1 n'est pas déclaré terminé.
+**Statut : candidate sauvegardée sur `candidat-c1-0.2.370`, images reçues sur Mac distant, qualification encore ouverte.**
+Les calculs géométriques ci-dessous sont complétés par 237 paires avant/après des neuf parcours
+et de Route, plus le pilote et quatre paires 205. La réception conserve les occultations
+Sierra/Cimes/205, le hors-champ J1 partagé et le crénelage accentué de l’Ovale. Ces images
+fixes ne prouvent pas les 60 images/s ni la stabilité temporelle des ombres. Le lot C1 n’est
+pas déclaré terminé et n’est pas intégré au runtime de `main`.
 
 ## État des contrôles
 
@@ -15,9 +16,10 @@ de contraste des nuages, d'absence de crénelage ou de 60 images/s. Le lot C1 n'
 | Nouveaux contrôles C1 dans Node | **8 réussites** |
 | Suite complète de référence, Linux / Node 24 | **272 fichiers : 223 réussites, 49 échecs**, dont un échec de seuil de temps |
 | Suite complète candidate 0.2.370, Linux / Node 24 | **273 fichiers : 223 réussites, 50 échecs**, dont deux seuils de temps |
-| Captures comparables avant/après sur les neuf parcours | **Bloquées sous Linux : images noires rejetées** |
-| Disque, halo, teinte, lune et nuages effectivement visibles | **À établir sur les nouvelles captures** |
-| Crénelage et continuité des ombres en image | **À établir sur les nouvelles captures** |
+| Captures comparables avant/après sur les neuf parcours | Linux rejetées ; 54 paires principales + 171 complémentaires reçues, 12 Route en complément |
+| Disque, halo, teinte, lune et nuages effectivement visibles | Reçus aux poses Mac examinées ; 5 occultations partielles dans les principales, plus limites 205 et partage |
+| Crénelage et continuité des ombres en image | Pas de rupture nouvelle confirmée ; crénelage plus exposé sur l’Ovale, stabilité temporelle non reçue |
+| Banc réel sur Mac distant | **18 mesures valides, 9 paires comparables ; 0/9 circuits aux seuils avant comme après** |
 | 60 images/s sur le Mac de David, Chrome / WebGPU / Metal-3 | **Non mesurées dans cette session** |
 
 Les calculs de ce rapport ont été exécutés sous **Linux, Node v24.22.3**. Ils ne mesurent pas le rendu WebGPU.
@@ -37,6 +39,12 @@ Preuves structurées : [PREUVES-GEOMETRIQUES-0.2.370.json](PREUVES-GEOMETRIQUES-
 les angles, vecteurs, 25 poses témoins, projections, bornes du cycle, directions de Route sans fin et empreintes
 SHA-256 des quatre sources runtime modifiées. Il ne contient aucun chemin absolu.
 
+## Réception Mac — état courant
+
+Les résultats plus récents sont centralisés dans la [réception Mac distante](RECEPTION-MAC-DISTANT-0.2.370.md).
+Elle contient les PNG témoins, les réceptions détaillées et empreintes, la preuve du relais de Route,
+les échecs de démarrage du banc et le premier pilote réellement mesuré mais non comparable, puis les dix-huit mesures comparables reçues. Les résultats du Mac distant restent distincts de la qualification du Mac de David. Les anciennes captures n’enregistraient que le palier public ; leurs profils GPU complets ne peuvent pas être certifiés identiques. Cette réserve ne concerne pas le banc corrigé, qui consigne et compare le profil complet.
+
 ## Qualification graphique Linux — première tentative rejetée
 
 La campagne [46250272455](https://github.com/M4D135/bitume/actions/runs/46250272455), sources `20bcd65`,
@@ -54,18 +62,9 @@ n’a fourni une présentation utilisable. [Diagnostic durable](DIAGNOSTIC-WEBGP
 
 La première tentative Route s’arrête également sur une assertion de l’outil à la fin du fondu :
 l’arrondi à six secondes laisse un résidu de quelques femtosecondes. La tolérance est corrigée uniquement
-pour le contrôle, pas pour le runtime. Une nouvelle capture comparable reste nécessaire. La [recette Mac](RECETTE-MAC-0.2.370.md) fournit les
+pour le contrôle, pas pour le runtime. Les douze paires Route ont depuis été reçues sur Mac distant ; voir la réception courante. La [recette Mac](RECETTE-MAC-0.2.370.md) fournit les
 commandes natives et le banc en fenêtre visible. Les sources et le HTML candidat restent sur branche ; le
-checkpoint de `main` met seulement le suivi à jour tant que cette réception manque.
-
-## Essai macOS distant en attente au checkpoint
-
-Un environnement distinct est également préparé : [run 46252811780](https://github.com/M4D135/bitume/actions/runs/46252811780),
-commit `9ea720f1`, branche `qualification-c1-mac-20261129`, runner standard `macos-15`.
-La mire native de 45 secondes doit réussir avant l’unique paire BITUME. Au checkpoint du 29 novembre,
-11 h 38 (Paris), le job attend encore son exécuteur ; aucune mesure ni image macOS n’a été reçue.
-Consulter ce résultat avant toute nouvelle tentative. Une attente de runner n’est pas un échec WebGPU.
-Même si cette mire réussit, le Mac distant reste distinct du matériel de référence de David.
+checkpoint de `main` met seulement le suivi à jour tant que la qualification reste ouverte.
 
 ## Changements examinés
 
@@ -75,7 +74,7 @@ Même si cette mire réussit, le Mac distant reste distinct du matériel de réf
   `c.soleil`, utilisé par Route sans fin, reste prioritaire et sa direction est copiée sans mutation du thème.
 - `profondeurOmbre` dans `src/jeu.js` utilise le sinus effectivement normalisé par FERRO. L'ancien plancher de
   0,25 tronquait le volume quand le cycle descendait sous 14,5°. La largeur de l'atlas reste identique.
-- Aucun fichier verrouillé de FERRO et aucun fichier du modèle 205 ne sont modifiés par ce lot.
+- Aucun fichier verrouillé de FERRO, asset ou source du modèle 205 n’est modifié par C1. La synchronisation documentaire de la PR #59 est conservée séparément dans cette reprise.
 
 ## Convention des angles et choix des neuf parcours
 

@@ -1,0 +1,553 @@
+﻿2026-11-29T11:53:15.0928490Z Current runner version: '2.338.2'
+2026-11-29T11:53:15.0952010Z ##[group]Runner Image Provisioner
+2026-11-29T11:53:15.0952760Z Hosted Compute Agent
+2026-11-29T11:53:15.0953150Z Version: 20261111.635
+2026-11-29T11:53:15.0953570Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T11:53:15.0954140Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T11:53:15.0954680Z Worker ID: {b05cd357-b7ff-4630-90fa-314fa3e10334}
+2026-11-29T11:53:15.0955160Z Region: westus
+2026-11-29T11:53:15.0955580Z Cloud: MacCloud
+2026-11-29T11:53:15.0955970Z ##[endgroup]
+2026-11-29T11:53:15.0956960Z ##[group]Operating System
+2026-11-29T11:53:15.0957720Z macOS
+2026-11-29T11:53:15.0958090Z 15.8.2
+2026-11-29T11:53:15.0958430Z 24H232
+2026-11-29T11:53:15.0958830Z ##[endgroup]
+2026-11-29T11:53:15.0959260Z ##[group]Runner Image
+2026-11-29T11:53:15.0959690Z Image: macos-15-arm64
+2026-11-29T11:53:15.0960150Z Version: 20261123.0558.1
+2026-11-29T11:53:15.0961130Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261123.0558/images/macos/macos-15-arm64-Readme.md
+2026-11-29T11:53:15.0962380Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261123.0558
+2026-11-29T11:53:15.0963190Z ##[endgroup]
+2026-11-29T11:53:15.0963990Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T11:53:15.0967330Z Contents: read
+2026-11-29T11:53:15.0967740Z Metadata: read
+2026-11-29T11:53:15.0968410Z ##[endgroup]
+2026-11-29T11:53:15.0971060Z Secret source: Actions
+2026-11-29T11:53:15.0971890Z Cache mode: write
+2026-11-29T11:53:15.0972420Z Prepare workflow directory
+2026-11-29T11:53:15.1335470Z Prepare all required actions
+2026-11-29T11:53:15.1389740Z Getting action download info
+2026-11-29T11:53:15.5497270Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-29T11:53:15.9422370Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-29T11:53:16.1753870Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T11:53:16.3895460Z Complete job name: Mac · pilote circuit 0 puis huit autres circuits
+2026-11-29T11:53:16.4491980Z ##[group]Run actions/checkout@v4
+2026-11-29T11:53:16.4492540Z with:
+2026-11-29T11:53:16.4492900Z   persist-credentials: false
+2026-11-29T11:53:16.4493350Z   fetch-depth: 2
+2026-11-29T11:53:16.4493690Z   sparse-checkout: src
+tools
+dist
+
+2026-11-29T11:53:16.4494070Z   repository: M4D135/bitume
+2026-11-29T11:53:16.4497410Z   token: ***
+2026-11-29T11:53:16.4497780Z   ssh-strict: true
+2026-11-29T11:53:16.4498180Z   ssh-user: git
+2026-11-29T11:53:16.4498550Z   clean: true
+2026-11-29T11:53:16.4498890Z   sparse-checkout-cone-mode: true
+2026-11-29T11:53:16.4499280Z   fetch-tags: false
+2026-11-29T11:53:16.4499610Z   show-progress: true
+2026-11-29T11:53:16.4499950Z   lfs: false
+2026-11-29T11:53:16.4500340Z   submodules: false
+2026-11-29T11:53:16.4500690Z   set-safe-directory: true
+2026-11-29T11:53:16.4501060Z   allow-unsafe-pr-checkout: false
+2026-11-29T11:53:16.4502010Z env:
+2026-11-29T11:53:16.4502490Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:53:16.4503150Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:53:16.4503740Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:53:16.4504560Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:53:16.4505200Z ##[endgroup]
+2026-11-29T11:53:16.8852440Z Syncing repository: M4D135/bitume
+2026-11-29T11:53:16.8853730Z ##[group]Getting Git version info
+2026-11-29T11:53:16.8854290Z Working directory is '/Users/runner/work/bitume/bitume'
+2026-11-29T11:53:16.8855140Z [command]/opt/homebrew/bin/git version
+2026-11-29T11:53:16.9086280Z git version 2.56.1
+2026-11-29T11:53:16.9097080Z ##[endgroup]
+2026-11-29T11:53:16.9103690Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/162a495f-e76f-4c78-93b7-1b602c03aecf/.gitconfig'
+2026-11-29T11:53:16.9109950Z Temporarily overriding HOME='/Users/runner/work/_temp/162a495f-e76f-4c78-93b7-1b602c03aecf' before making global git config changes
+2026-11-29T11:53:16.9111800Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T11:53:16.9113350Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/bitume/bitume
+2026-11-29T11:53:16.9216070Z Deleting the contents of '/Users/runner/work/bitume/bitume'
+2026-11-29T11:53:16.9218230Z ##[group]Initializing the repository
+2026-11-29T11:53:16.9221450Z [command]/opt/homebrew/bin/git init /Users/runner/work/bitume/bitume
+2026-11-29T11:53:16.9476090Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T11:53:16.9478100Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T11:53:16.9479110Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T11:53:16.9479680Z hint: call:
+2026-11-29T11:53:16.9480080Z hint:
+2026-11-29T11:53:16.9480780Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T11:53:16.9481370Z hint:
+2026-11-29T11:53:16.9482550Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T11:53:16.9483420Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T11:53:16.9484050Z hint:
+2026-11-29T11:53:16.9484550Z hint: 	git branch -m <name>
+2026-11-29T11:53:16.9484990Z hint:
+2026-11-29T11:53:16.9485530Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T11:53:16.9487460Z Initialized empty Git repository in /Users/runner/work/bitume/bitume/.git/
+2026-11-29T11:53:16.9500350Z [command]/opt/homebrew/bin/git remote add origin https://github.com/M4D135/bitume
+2026-11-29T11:53:16.9577530Z ##[endgroup]
+2026-11-29T11:53:16.9578280Z ##[group]Disabling automatic garbage collection
+2026-11-29T11:53:16.9579870Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-11-29T11:53:16.9642130Z ##[endgroup]
+2026-11-29T11:53:16.9642890Z ##[group]Setting up auth
+2026-11-29T11:53:16.9646820Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T11:53:16.9725970Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T11:53:17.0663180Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T11:53:17.0719770Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T11:53:17.1417110Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T11:53:17.1470780Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T11:53:17.2246730Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T11:53:17.2276860Z ##[endgroup]
+2026-11-29T11:53:17.2277690Z ##[group]Fetching the repository
+2026-11-29T11:53:17.2281480Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=2 origin +a4e8c2eb4b2205490a9d9765c339a2e499d67720:refs/remotes/origin/qualification-c1-banc-demarrage-20261129
+2026-11-29T11:53:17.7846390Z From https://github.com/M4D135/bitume
+2026-11-29T11:53:17.7856740Z  * [new ref]         a4e8c2eb4b2205490a9d9765c339a2e499d67720 -> origin/qualification-c1-banc-demarrage-20261129
+2026-11-29T11:53:17.7881660Z ##[endgroup]
+2026-11-29T11:53:17.7882490Z ##[group]Determining the checkout info
+2026-11-29T11:53:17.7883330Z ##[endgroup]
+2026-11-29T11:53:17.7884070Z ##[group]Setting up sparse checkout
+2026-11-29T11:53:17.7884900Z [command]/opt/homebrew/bin/git sparse-checkout set src tools dist
+2026-11-29T11:53:17.7923350Z ##[endgroup]
+2026-11-29T11:53:17.7924210Z ##[group]Checking out the ref
+2026-11-29T11:53:17.7925640Z [command]/opt/homebrew/bin/git checkout --progress --force -B qualification-c1-banc-demarrage-20261129 refs/remotes/origin/qualification-c1-banc-demarrage-20261129
+2026-11-29T11:53:20.0035700Z Updating files:   0% (1/272)
+2026-11-29T11:53:20.0037560Z Updating files:   1% (3/272)
+2026-11-29T11:53:20.0042890Z Updating files:   2% (6/272)
+2026-11-29T11:53:20.0047270Z Updating files:   3% (9/272)
+2026-11-29T11:53:20.0052980Z Updating files:   4% (11/272)
+2026-11-29T11:53:20.0486420Z Updating files:   5% (14/272)
+2026-11-29T11:53:20.0505540Z Updating files:   6% (17/272)
+2026-11-29T11:53:20.0516700Z Updating files:   7% (20/272)
+2026-11-29T11:53:20.0523360Z Updating files:   8% (22/272)
+2026-11-29T11:53:20.0531890Z Updating files:   9% (25/272)
+2026-11-29T11:53:20.0535920Z Updating files:  10% (28/272)
+2026-11-29T11:53:20.0543630Z Updating files:  11% (30/272)
+2026-11-29T11:53:20.0547810Z Updating files:  12% (33/272)
+2026-11-29T11:53:20.0652160Z Updating files:  13% (36/272)
+2026-11-29T11:53:20.0953720Z Updating files:  14% (39/272)
+2026-11-29T11:53:20.1054530Z Updating files:  15% (41/272)
+2026-11-29T11:53:20.1155620Z Updating files:  16% (44/272)
+2026-11-29T11:53:20.1256570Z Updating files:  17% (47/272)
+2026-11-29T11:53:20.1358300Z Updating files:  18% (49/272)
+2026-11-29T11:53:20.1417850Z Updating files:  19% (52/272)
+2026-11-29T11:53:20.1471300Z Updating files:  20% (55/272)
+2026-11-29T11:53:20.1496550Z Updating files:  21% (58/272)
+2026-11-29T11:53:20.1524430Z Updating files:  22% (60/272)
+2026-11-29T11:53:20.1553560Z Updating files:  23% (63/272)
+2026-11-29T11:53:20.1579910Z Updating files:  24% (66/272)
+2026-11-29T11:53:20.1584760Z Updating files:  25% (68/272)
+2026-11-29T11:53:20.1585250Z Updating files:  26% (71/272)
+2026-11-29T11:53:20.1585640Z Updating files:  27% (74/272)
+2026-11-29T11:53:20.1587740Z Updating files:  28% (77/272)
+2026-11-29T11:53:20.1588310Z Updating files:  29% (79/272)
+2026-11-29T11:53:20.1588940Z Updating files:  30% (82/272)
+2026-11-29T11:53:20.1589740Z Updating files:  31% (85/272)
+2026-11-29T11:53:20.1590160Z Updating files:  32% (88/272)
+2026-11-29T11:53:20.1590540Z Updating files:  33% (90/272)
+2026-11-29T11:53:20.1590900Z Updating files:  34% (93/272)
+2026-11-29T11:53:20.1591340Z Updating files:  35% (96/272)
+2026-11-29T11:53:20.1591750Z Updating files:  36% (98/272)
+2026-11-29T11:53:20.1592190Z Updating files:  37% (101/272)
+2026-11-29T11:53:20.1592570Z Updating files:  38% (104/272)
+2026-11-29T11:53:20.1592910Z Updating files:  39% (107/272)
+2026-11-29T11:53:20.1593270Z Updating files:  40% (109/272)
+2026-11-29T11:53:20.1593620Z Updating files:  41% (112/272)
+2026-11-29T11:53:20.1594040Z Updating files:  42% (115/272)
+2026-11-29T11:53:20.1594410Z Updating files:  43% (117/272)
+2026-11-29T11:53:20.1594760Z Updating files:  44% (120/272)
+2026-11-29T11:53:20.1595140Z Updating files:  45% (123/272)
+2026-11-29T11:53:20.1595570Z Updating files:  46% (126/272)
+2026-11-29T11:53:20.1596030Z Updating files:  47% (128/272)
+2026-11-29T11:53:20.1596390Z Updating files:  48% (131/272)
+2026-11-29T11:53:20.1596750Z Updating files:  49% (134/272)
+2026-11-29T11:53:20.1597210Z Updating files:  50% (136/272)
+2026-11-29T11:53:20.1597550Z Updating files:  51% (139/272)
+2026-11-29T11:53:20.1597910Z Updating files:  52% (142/272)
+2026-11-29T11:53:20.1598270Z Updating files:  53% (145/272)
+2026-11-29T11:53:20.1598730Z Updating files:  54% (147/272)
+2026-11-29T11:53:20.1599100Z Updating files:  55% (150/272)
+2026-11-29T11:53:20.1599460Z Updating files:  56% (153/272)
+2026-11-29T11:53:20.1599890Z Updating files:  57% (156/272)
+2026-11-29T11:53:20.1600220Z Updating files:  58% (158/272)
+2026-11-29T11:53:20.1600550Z Updating files:  59% (161/272)
+2026-11-29T11:53:20.1600880Z Updating files:  60% (164/272)
+2026-11-29T11:53:20.1601210Z Updating files:  61% (166/272)
+2026-11-29T11:53:20.1601540Z Updating files:  62% (169/272)
+2026-11-29T11:53:20.1602290Z Updating files:  63% (172/272)
+2026-11-29T11:53:20.1602630Z Updating files:  64% (175/272)
+2026-11-29T11:53:20.1602970Z Updating files:  65% (177/272)
+2026-11-29T11:53:20.1603330Z Updating files:  66% (180/272)
+2026-11-29T11:53:20.1603700Z Updating files:  67% (183/272)
+2026-11-29T11:53:20.1604110Z Updating files:  68% (185/272)
+2026-11-29T11:53:20.1604520Z Updating files:  69% (188/272)
+2026-11-29T11:53:20.1604870Z Updating files:  70% (191/272)
+2026-11-29T11:53:20.1605210Z Updating files:  71% (194/272)
+2026-11-29T11:53:20.1605540Z Updating files:  72% (196/272)
+2026-11-29T11:53:20.1605860Z Updating files:  73% (199/272)
+2026-11-29T11:53:20.1606210Z Updating files:  74% (202/272)
+2026-11-29T11:53:20.1606540Z Updating files:  75% (204/272)
+2026-11-29T11:53:20.1606890Z Updating files:  76% (207/272)
+2026-11-29T11:53:20.1607280Z Updating files:  77% (210/272)
+2026-11-29T11:53:20.1607690Z Updating files:  78% (213/272)
+2026-11-29T11:53:20.1608020Z Updating files:  79% (215/272)
+2026-11-29T11:53:20.1608440Z Updating files:  80% (218/272)
+2026-11-29T11:53:20.1608770Z Updating files:  81% (221/272)
+2026-11-29T11:53:20.1609140Z Updating files:  82% (224/272)
+2026-11-29T11:53:20.1609500Z Updating files:  83% (226/272)
+2026-11-29T11:53:20.1609830Z Updating files:  84% (229/272)
+2026-11-29T11:53:20.1610240Z Updating files:  85% (232/272)
+2026-11-29T11:53:20.1610660Z Updating files:  86% (234/272)
+2026-11-29T11:53:20.1611000Z Updating files:  87% (237/272)
+2026-11-29T11:53:20.1611350Z Updating files:  88% (240/272)
+2026-11-29T11:53:20.1611720Z Updating files:  89% (243/272)
+2026-11-29T11:53:20.1612050Z Updating files:  90% (245/272)
+2026-11-29T11:53:20.1612380Z Updating files:  91% (248/272)
+2026-11-29T11:53:20.1612700Z Updating files:  92% (251/272)
+2026-11-29T11:53:20.1613030Z Updating files:  93% (253/272)
+2026-11-29T11:53:20.1613350Z Updating files:  94% (256/272)
+2026-11-29T11:53:20.1613680Z Updating files:  95% (259/272)
+2026-11-29T11:53:20.1614060Z Updating files:  96% (262/272)
+2026-11-29T11:53:20.1614420Z Updating files:  97% (264/272)
+2026-11-29T11:53:20.1614890Z Updating files:  98% (267/272)
+2026-11-29T11:53:20.1615580Z Updating files:  99% (270/272)
+2026-11-29T11:53:20.1615900Z Updating files: 100% (272/272)
+2026-11-29T11:53:20.1616130Z Updating files: 100% (272/272), done.
+2026-11-29T11:53:20.1616460Z Switched to a new branch 'qualification-c1-banc-demarrage-20261129'
+2026-11-29T11:53:20.1617050Z branch 'qualification-c1-banc-demarrage-20261129' set up to track 'origin/qualification-c1-banc-demarrage-20261129'.
+2026-11-29T11:53:20.1618680Z ##[endgroup]
+2026-11-29T11:53:20.1675620Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-11-29T11:53:20.1740030Z a4e8c2eb4b2205490a9d9765c339a2e499d67720
+2026-11-29T11:53:20.1746600Z ##[group]Removing auth
+2026-11-29T11:53:20.1750010Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T11:53:20.1812310Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T11:53:20.2651010Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T11:53:20.2702420Z http.https://github.com/.extraheader
+2026-11-29T11:53:20.2707700Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T11:53:20.2766060Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T11:53:20.3509900Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T11:53:20.3570840Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T11:53:20.4322030Z ##[endgroup]
+2026-11-29T11:53:20.4539180Z ##[group]Run actions/setup-node@v4
+2026-11-29T11:53:20.4539460Z with:
+2026-11-29T11:53:20.4539600Z   node-version: 24
+2026-11-29T11:53:20.4539750Z   always-auth: false
+2026-11-29T11:53:20.4539910Z   check-latest: false
+2026-11-29T11:53:20.4542460Z   token: ***
+2026-11-29T11:53:20.4542650Z env:
+2026-11-29T11:53:20.4542900Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:53:20.4543260Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:53:20.4543640Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:53:20.4544100Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:53:20.4544430Z ##[endgroup]
+2026-11-29T11:53:20.5768800Z Found in cache @ /Users/runner/hostedtoolcache/node/24.22.3/arm64
+2026-11-29T11:53:20.5772020Z (node:5990) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T11:53:20.5772700Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T11:53:20.5773630Z ##[group]Environment details
+2026-11-29T11:53:21.3443240Z node: v24.22.3
+2026-11-29T11:53:21.3453050Z npm: 11.19.1
+2026-11-29T11:53:21.3472710Z yarn: 1.22.22
+2026-11-29T11:53:21.3482550Z ##[endgroup]
+2026-11-29T11:53:21.3591840Z ##[group]Run mkdir -p qualification-ciel-banc/mesures
+2026-11-29T11:53:21.3592350Z [36;1mmkdir -p qualification-ciel-banc/mesures[0m
+2026-11-29T11:53:21.3592630Z [36;1mtest -x "$CHROME"[0m
+2026-11-29T11:53:21.3592960Z [36;1m"$CHROME" --version > qualification-ciel-banc/ENVIRONNEMENT.txt[0m
+2026-11-29T11:53:21.3593400Z [36;1mnode --version >> qualification-ciel-banc/ENVIRONNEMENT.txt[0m
+2026-11-29T11:53:21.3593770Z [36;1msw_vers >> qualification-ciel-banc/ENVIRONNEMENT.txt[0m
+2026-11-29T11:53:21.3594140Z [36;1muname -m >> qualification-ciel-banc/ENVIRONNEMENT.txt[0m
+2026-11-29T11:53:21.3594490Z [36;1mnode tools/qualification/webgpu-presentation.mjs \[0m
+2026-11-29T11:53:21.3594870Z [36;1m  --chrome "$CHROME" --configuration native \[0m
+2026-11-29T11:53:21.3595180Z [36;1m  --sortie qualification-ciel-banc/mire-native[0m
+2026-11-29T11:53:21.3642820Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T11:53:21.3643120Z env:
+2026-11-29T11:53:21.3643460Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:53:21.3643830Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:53:21.3644210Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:53:21.3644710Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:53:21.3645090Z ##[endgroup]
+2026-11-29T11:53:27.3768300Z {"configuration":"native","valide":true,"autoriseEssaiBitume":true,"dureeMs":5571,"adaptateur":{"vendor":"apple","architecture":"","device":"","description":"","logiciel":false},"echec":null}
+2026-11-29T11:53:27.3926720Z ##[group]Run git fetch --no-tags --depth=1 origin "$BASE_C1"
+2026-11-29T11:53:27.3927530Z [36;1mgit fetch --no-tags --depth=1 origin "$BASE_C1"[0m
+2026-11-29T11:53:27.3928000Z [36;1mgit show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"[0m
+2026-11-29T11:53:27.3928440Z [36;1mpython3 construire.py[0m
+2026-11-29T11:53:27.3928920Z [36;1mgit diff --exit-code -- VERSION.json SIZE.json[0m
+2026-11-29T11:53:27.3929460Z [36;1mprintf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check[0m
+2026-11-29T11:53:27.3930140Z [36;1mprintf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check[0m
+2026-11-29T11:53:27.3930570Z [36;1mpython3 - <<'PY'[0m
+2026-11-29T11:53:27.3930890Z [36;1mimport json, os, pathlib, subprocess[0m
+2026-11-29T11:53:27.3931360Z [36;1mgit = lambda *args: subprocess.check_output(['git', *args], text=True).strip()[0m
+2026-11-29T11:53:27.3931820Z [36;1mcontexte = {[0m
+2026-11-29T11:53:27.3932220Z [36;1m    'run': os.environ['GITHUB_RUN_ID'],[0m
+2026-11-29T11:53:27.3933270Z [36;1m    'avant': {'commit': os.environ['BASE_C1'], 'arbreSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'htmlSha256': os.environ['SHA256_AVANT_C1']},[0m
+2026-11-29T11:53:27.3934120Z [36;1m    'apres': {'commit': os.environ['GITHUB_SHA'], 'arbreSrc': git('rev-parse', 'HEAD:src'), 'htmlSha256': os.environ['SHA256_APRES_C1']},[0m
+2026-11-29T11:53:27.3934850Z [36;1m    'resolutionDemandee': [1280, 720], 'vue': 'poursuite', 'qualite': 'high',[0m
+2026-11-29T11:53:27.3935360Z [36;1m    'graine': 31, 'dureeSecondes': 20, 'chauffeSecondes': 1,[0m
+2026-11-29T11:53:27.3936370Z [36;1m    'ordre': 'pilote circuit 0 avant/après ; circuits 1 à 8 uniquement si les deux mesures pilotes sont recevables ; même VM, séquentiel',[0m
+2026-11-29T11:53:27.3937510Z [36;1m    'horloge': 'rAF natif et horloge réelle ; aucune injection de capture',[0m
+2026-11-29T11:53:27.3938010Z [36;1m    'machine': 'Mac distant GitHub Actions macos-15 standard ; différent du Mac de David',[0m
+2026-11-29T11:53:27.3938630Z [36;1m    'limite': 'La recevabilité du banc ne signifie pas que les seuils 60 images/s sont tenus. Elle ne qualifie pas le Mac de David.'}[0m
+2026-11-29T11:53:27.3939320Z [36;1mpathlib.Path('qualification-ciel-banc/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')[0m
+2026-11-29T11:53:27.3939720Z [36;1mPY[0m
+2026-11-29T11:53:27.4066760Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T11:53:27.4067040Z env:
+2026-11-29T11:53:27.4067280Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:53:27.4067630Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:53:27.4067990Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:53:27.4068450Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:53:27.4068790Z ##[endgroup]
+2026-11-29T11:53:27.8208120Z From https://github.com/M4D135/bitume
+2026-11-29T11:53:27.8208740Z  * branch            d45f7e3782911bcfcfeaedcecdc9de305f842b03 -> FETCH_HEAD
+2026-11-29T11:53:29.4975550Z FERRO 0.3.40: 35 reference modules verified
+2026-11-29T11:53:30.6993860Z CONSTRUIT  /Users/runner/work/bitume/bitume/dist/bitume.html  version 0.2.370, 20568961 octets, 6090396 compressés, sha256 c93ecdb85f7941b6
+2026-11-29T11:53:30.9709220Z /Users/runner/work/_temp/bitume-avant.html: OK
+2026-11-29T11:53:31.0518330Z dist/bitume.html: OK
+2026-11-29T11:53:31.1028140Z ##[group]Run cat > "$RUNNER_TEMP/mesurer-banc-ciel.sh" <<'SH'
+2026-11-29T11:53:31.1028780Z [36;1mcat > "$RUNNER_TEMP/mesurer-banc-ciel.sh" <<'SH'[0m
+2026-11-29T11:53:31.1029100Z [36;1mset -uo pipefail[0m
+2026-11-29T11:53:31.1029400Z [36;1mstatut_banc_c1=0[0m
+2026-11-29T11:53:31.1029670Z [36;1mfor circuit_c1 in "$@"; do[0m
+2026-11-29T11:53:31.1029970Z [36;1m  for variante_c1 in avant apres; do[0m
+2026-11-29T11:53:31.1030280Z [36;1m    if [ "$variante_c1" = avant ]; then[0m
+2026-11-29T11:53:31.1030680Z [36;1m      page_c1="$RUNNER_TEMP/bitume-avant.html"[0m
+2026-11-29T11:53:31.1031060Z [36;1m    else[0m
+2026-11-29T11:53:31.1031290Z [36;1m      page_c1="$GITHUB_WORKSPACE/dist/bitume.html"[0m
+2026-11-29T11:53:31.1031590Z [36;1m    fi[0m
+2026-11-29T11:53:31.1031940Z [36;1m    sortie_c1="qualification-ciel-banc/mesures/${variante_c1}-circuit-${circuit_c1}"[0m
+2026-11-29T11:53:31.1032440Z [36;1m    if node tools/banc-navigateur.mjs \[0m
+2026-11-29T11:53:31.1033000Z [36;1m        --url "file://$page_c1" --mode banc --fenetre oui --angle native --chrome "$CHROME" \[0m
+2026-11-29T11:53:31.1033670Z [36;1m        --duree 20 --chauffe 1 --qualite high --vue poursuite --circuit "$circuit_c1" --graine 31 \[0m
+2026-11-29T11:53:31.1034210Z [36;1m        --taille 1280,720 --attendre 180000 --sortie "${sortie_c1}.json" \[0m
+2026-11-29T11:53:31.1034640Z [36;1m        > "${sortie_c1}.stdout.txt" 2>&1; then[0m
+2026-11-29T11:53:31.1035100Z [36;1m      printf 'Banc %s circuit %s terminé\n' "$variante_c1" "$circuit_c1"[0m
+2026-11-29T11:53:31.1035520Z [36;1m    else[0m
+2026-11-29T11:53:31.1036130Z [36;1m      printf 'Banc %s circuit %s en échec ; rapport conservé\n' "$variante_c1" "$circuit_c1"[0m
+2026-11-29T11:53:31.1036530Z [36;1m      statut_banc_c1=1[0m
+2026-11-29T11:53:31.1036770Z [36;1m    fi[0m
+2026-11-29T11:53:31.1036970Z [36;1m  done[0m
+2026-11-29T11:53:31.1037150Z [36;1mdone[0m
+2026-11-29T11:53:31.1037310Z [36;1mexit "$statut_banc_c1"[0m
+2026-11-29T11:53:31.1037620Z [36;1mSH[0m
+2026-11-29T11:53:31.1037910Z [36;1mcat > "$RUNNER_TEMP/controler-banc-ciel.py" <<'PY'[0m
+2026-11-29T11:53:31.1038250Z [36;1mimport json, math, os, pathlib, re, sys[0m
+2026-11-29T11:53:31.1038660Z [36;1mracine = pathlib.Path('qualification-ciel-banc')[0m
+2026-11-29T11:53:31.1038960Z [36;1msortie = racine / sys.argv[1][0m
+2026-11-29T11:53:31.1039300Z [36;1mcircuits = [int(n) for n in sys.argv[2:]][0m
+2026-11-29T11:53:31.1039640Z [36;1mproblemes, mesures, paires = [], [], [][0m
+2026-11-29T11:53:31.1039990Z [36;1mdef lire(path):[0m
+2026-11-29T11:53:31.1040200Z [36;1m    try:[0m
+2026-11-29T11:53:31.1040430Z [36;1m        return json.loads(path.read_text())[0m
+2026-11-29T11:53:31.1040840Z [36;1m    except (OSError, ValueError) as erreur:[0m
+2026-11-29T11:53:31.1041280Z [36;1m        problemes.append(path.name + ' absent ou illisible : ' + type(erreur).__name__)[0m
+2026-11-29T11:53:31.1041750Z [36;1m        return {}[0m
+2026-11-29T11:53:31.1042000Z [36;1mdef nombre(x):[0m
+2026-11-29T11:53:31.1042440Z [36;1m    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)[0m
+2026-11-29T11:53:31.1042920Z [36;1mmire = lire(racine / 'mire-native/rapport.json')[0m
+2026-11-29T11:53:31.1043340Z [36;1mobservation = mire.get('observation') or {}[0m
+2026-11-29T11:53:31.1043840Z [36;1mmire_ok = (mire.get('valide') is True and mire.get('autoriseEssaiBitume') is True[0m
+2026-11-29T11:53:31.1044300Z [36;1m    and observation.get('visibilite') == 'visible'[0m
+2026-11-29T11:53:31.1044680Z [36;1m    and (observation.get('adaptateur') or {}).get('logiciel') is False[0m
+2026-11-29T11:53:31.1045130Z [36;1m    and not mire.get('erreurs') and not observation.get('erreurs')[0m
+2026-11-29T11:53:31.1045630Z [36;1m    and not observation.get('perdu') and not mire.get('echec'))[0m
+2026-11-29T11:53:31.1045940Z [36;1mfor vue in ['page', 'canvas']:[0m
+2026-11-29T11:53:31.1046680Z [36;1m    pixels = ((mire.get('captures') or {}).get(vue) or {}).get('pixels') or {}[0m
+2026-11-29T11:53:31.1047220Z [36;1m    mire_ok = mire_ok and pixels.get('valide') is True and all([0m
+2026-11-29T11:53:31.1047620Z [36;1m        nombre(pixels.get(k)) and .995 <= pixels[k] <= 1[0m
+2026-11-29T11:53:31.1048070Z [36;1m        for k in ['fractionConforme', 'fractionOpaque'])[0m
+2026-11-29T11:53:31.1048400Z [36;1mif not mire_ok:[0m
+2026-11-29T11:53:31.1048750Z [36;1m    problemes.append('mire native non recevable')[0m
+2026-11-29T11:53:31.1049090Z [36;1mfor circuit in circuits:[0m
+2026-11-29T11:53:31.1049380Z [36;1m    rapports = {}[0m
+2026-11-29T11:53:31.1049690Z [36;1m    for variante in ['avant', 'apres']:[0m
+2026-11-29T11:53:31.1050040Z [36;1m        nom = f'{variante}-circuit-{circuit}.json'[0m
+2026-11-29T11:53:31.1050410Z [36;1m        d = rapports[variante] = lire(racine / 'mesures' / nom)[0m
+2026-11-29T11:53:31.1050790Z [36;1m        b = d.get('banc') or {}; rendu = b.get('renduPrincipal') or {}[0m
+2026-11-29T11:53:31.1051180Z [36;1m        env = d.get('environnement') or {}; ref = b.get('reference') or {}[0m
+2026-11-29T11:53:31.1051590Z [36;1m        param = d.get('parametres') or {}; vis = d.get('visibilite') or {}[0m
+2026-11-29T11:53:31.1052090Z [36;1m        detection = d.get('detection') or {}; observation_detection = detection.get('observateur') or {}[0m
+2026-11-29T11:53:31.1052800Z [36;1m        resultat_detection = detection.get('resultatExposeParCache') or {}; profil = d.get('profilBanc') or {}[0m
+2026-11-29T11:53:31.1053300Z [36;1m        controles = {[0m
+2026-11-29T11:53:31.1053620Z [36;1m            'mire': mire_ok,[0m
+2026-11-29T11:53:31.1054210Z [36;1m            'html': (d.get('build') or {}).get('sha256') == os.environ[f'SHA256_{variante.upper()}_C1'],[0m
+2026-11-29T11:53:31.1054770Z [36;1m            'sansErreur': not d.get('erreurs') and not d.get('fatal'),[0m
+2026-11-29T11:53:31.1055300Z [36;1m            'webgpuMateriel': env.get('backend') == 'webgpu' and env.get('webgpu') is True and env.get('logiciel') is False[0m
+2026-11-29T11:53:31.1055900Z [36;1m                and not re.search('swiftshader|llvmpipe|software', str(env.get('gpu', '')), re.I),[0m
+2026-11-29T11:53:31.1056470Z [36;1m            'mode': param.get('mode') == 'banc' and param.get('fenetre') is True and param.get('angle') == 'native',[0m
+2026-11-29T11:53:31.1057070Z [36;1m            'visible': vis.get('debut') == 'visible' and vis.get('fin') == 'visible' and vis.get('masquages') == 0,[0m
+2026-11-29T11:53:31.1057710Z [36;1m            'reference': ref.get('circuit') == circuit and ref.get('graine') == 31 and ref.get('vue') == 'poursuite'[0m
+2026-11-29T11:53:31.1058260Z [36;1m                and ref.get('qualite') == 'high' and b.get('qualite') == 'high',[0m
+2026-11-29T11:53:31.1058810Z [36;1m            'taille': param.get('taille') == [1280, 720] and b.get('fenetre') == '1280×720'[0m
+2026-11-29T11:53:31.1059360Z [36;1m                and bool(re.fullmatch(r'[1-9]\d*×[1-9]\d*', str(b.get('image', '')))),[0m
+2026-11-29T11:53:31.1059900Z [36;1m            'duree': param.get('duree') == 20 and param.get('chauffe') == 1 and nombre(b.get('duree')) and b['duree'] >= 20,[0m
+2026-11-29T11:53:31.1060470Z [36;1m            'course': b.get('interrompu') is False,[0m
+2026-11-29T11:53:31.1061010Z [36;1m            'detectionPassee': detection.get('demandee') == 'passer' and observation_detection.get('actif') is False[0m
+2026-11-29T11:53:31.1061740Z [36;1m                and observation_detection.get('arret') == 'titre' and observation_detection.get('clics', 0) > 0[0m
+2026-11-29T11:53:31.1062410Z [36;1m                and resultat_detection.get('statut') == 'interrompu' and resultat_detection.get('motif') == 'annule',[0m
+2026-11-29T11:53:31.1063090Z [36;1m            'profilMesure': isinstance(profil.get('gpuModeste'), bool) and (profil.get('profil') or {}).get('qualite') == 'high',[0m
+2026-11-29T11:53:31.1063770Z [36;1m            'callbacks': all(nombre(b.get(k)) and b[k] > 0 for k in ['images', 'p50', 'p95', 'pire']),[0m
+2026-11-29T11:53:31.1064690Z [36;1m            'dessins': all(nombre(rendu.get(k)) and rendu[k] > 0 for k in ['images', 'ips', 'p95', 'pire']),[0m
+2026-11-29T11:53:31.1065250Z [36;1m        }[0m
+2026-11-29T11:53:31.1065500Z [36;1m        erreurs = [k for k, v in controles.items() if not v][0m
+2026-11-29T11:53:31.1066000Z [36;1m        problemes.extend(nom + ' : ' + k for k in erreurs)[0m
+2026-11-29T11:53:31.1066530Z [36;1m        mesures.append({'fichier': nom, 'recevable': not erreurs, 'controles': controles,[0m
+2026-11-29T11:53:31.1067080Z [36;1m            'raf': {k: b.get(k) for k in ['duree', 'images', 'p50', 'p95', 'pire']}, 'renduPrincipal': rendu,[0m
+2026-11-29T11:53:31.1067570Z [36;1m            'profilBanc': profil, 'resultatDetection': resultat_detection})[0m
+2026-11-29T11:53:31.1067940Z [36;1m    a, b = rapports['avant'], rapports['apres'][0m
+2026-11-29T11:53:31.1068250Z [36;1m    ba, bb = a.get('banc') or {}, b.get('banc') or {}[0m
+2026-11-29T11:53:31.1068610Z [36;1m    ea, eb = a.get('environnement') or {}, b.get('environnement') or {}[0m
+2026-11-29T11:53:31.1069080Z [36;1m    comparable = bool(ba.get('reference')) and ba.get('reference') == bb.get('reference')[0m
+2026-11-29T11:53:31.1069660Z [36;1m    comparable = comparable and bool(a.get('parametres')) and a.get('parametres') == b.get('parametres')[0m
+2026-11-29T11:53:31.1070320Z [36;1m    comparable = comparable and all(ea.get(k) is not None and ea.get(k) == eb.get(k) for k in ['gpu', 'navigateur', 'gpuModeste'])[0m
+2026-11-29T11:53:31.1070980Z [36;1m    comparable = comparable and all(ba.get(k) is not None and ba.get(k) == bb.get(k) for k in ['fenetre', 'image'])[0m
+2026-11-29T11:53:31.1071820Z [36;1m    comparable = comparable and bool(a.get('profilBanc')) and a.get('profilBanc') == b.get('profilBanc')[0m
+2026-11-29T11:53:31.1072340Z [36;1m    comparable = comparable and all(m['recevable'] for m in mesures[-2:])[0m
+2026-11-29T11:53:31.1072770Z [36;1m    paires.append({'circuit': circuit, 'comparable': comparable})[0m
+2026-11-29T11:53:31.1073100Z [36;1m    if not comparable:[0m
+2026-11-29T11:53:31.1073400Z [36;1m        problemes.append(f'circuit {circuit} : paire non comparable')[0m
+2026-11-29T11:53:31.1073900Z [36;1mresultat = {'format': 'bitume-banc-ciel-controle-v1', 'run': os.environ['GITHUB_RUN_ID'],[0m
+2026-11-29T11:53:31.1074490Z [36;1m    'circuits': circuits, 'recevable': not problemes, 'mesures': mesures, 'paires': paires, 'problemes': problemes,[0m
+2026-11-29T11:53:31.1075190Z [36;1m    'limite': 'Contrôle de recevabilité ; les quantiles et dessins doivent être analysés séparément pour juger la cadence.'}[0m
+2026-11-29T11:53:31.1075770Z [36;1msortie.write_text(json.dumps(resultat, ensure_ascii=False, indent=2) + '\n')[0m
+2026-11-29T11:53:31.1076360Z [36;1mprint(json.dumps({'circuits': circuits, 'recevable': not problemes, 'problemes': problemes}, ensure_ascii=False))[0m
+2026-11-29T11:53:31.1076820Z [36;1msys.exit(1 if problemes else 0)[0m
+2026-11-29T11:53:31.1077050Z [36;1mPY[0m
+2026-11-29T11:53:31.1112620Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T11:53:31.1112890Z env:
+2026-11-29T11:53:31.1113160Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:53:31.1113510Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:53:31.1113900Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:53:31.1114380Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:53:31.1114720Z ##[endgroup]
+2026-11-29T11:53:31.1598570Z ##[group]Run bash "$RUNNER_TEMP/mesurer-banc-ciel.sh" 0
+2026-11-29T11:53:31.1599050Z [36;1mbash "$RUNNER_TEMP/mesurer-banc-ciel.sh" 0[0m
+2026-11-29T11:53:31.1642790Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T11:53:31.1643150Z env:
+2026-11-29T11:53:31.1643450Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:53:31.1643860Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:53:31.1644290Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:53:31.1645030Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:53:31.1645390Z ##[endgroup]
+2026-11-29T11:54:07.8239340Z Banc avant circuit 0 terminé
+2026-11-29T11:54:42.5089580Z Banc apres circuit 0 terminé
+2026-11-29T11:54:42.5432020Z ##[group]Run python3 "$RUNNER_TEMP/controler-banc-ciel.py" VALIDATION-PILOTE.json 0
+2026-11-29T11:54:42.5432720Z [36;1mpython3 "$RUNNER_TEMP/controler-banc-ciel.py" VALIDATION-PILOTE.json 0[0m
+2026-11-29T11:54:42.5699480Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T11:54:42.5699980Z env:
+2026-11-29T11:54:42.5700280Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:54:42.5700780Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:54:42.5701230Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:54:42.5701870Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:54:42.5702260Z ##[endgroup]
+2026-11-29T11:54:42.7072130Z {"circuits": [0], "recevable": true, "problemes": []}
+2026-11-29T11:54:42.7253130Z ##[group]Run actions/upload-artifact@v4
+2026-11-29T11:54:42.7253410Z with:
+2026-11-29T11:54:42.7253760Z   name: ciel-c1-mac-banc-pilote-a4e8c2eb4b2205490a9d9765c339a2e499d67720
+2026-11-29T11:54:42.7254240Z   path: qualification-ciel-banc/
+2026-11-29T11:54:42.7254440Z   if-no-files-found: error
+2026-11-29T11:54:42.7254810Z   retention-days: 14
+2026-11-29T11:54:42.7255830Z   compression-level: 6
+2026-11-29T11:54:42.7256130Z   overwrite: false
+2026-11-29T11:54:42.7256380Z   include-hidden-files: false
+2026-11-29T11:54:42.7256720Z env:
+2026-11-29T11:54:42.7257120Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:54:42.7257530Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:54:42.7258080Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:54:42.7258620Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:54:42.7259150Z ##[endgroup]
+2026-11-29T11:54:43.6651860Z (node:8329) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T11:54:43.6652720Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T11:54:43.6715830Z With the provided path, there will be 12 files uploaded
+2026-11-29T11:54:43.6717910Z Artifact name is valid!
+2026-11-29T11:54:43.6718760Z Root directory input is valid!
+2026-11-29T11:54:44.0924780Z Beginning upload of artifact content to blob storage
+2026-11-29T11:54:44.1066700Z (node:8329) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T11:54:44.4545290Z Uploaded bytes 28611
+2026-11-29T11:54:44.5359480Z Finished uploading artifact content to blob storage!
+2026-11-29T11:54:44.5364690Z SHA256 digest of uploaded artifact zip is bd486e22519f6530038526d355b3b4d5e972845d60d090db19cb4c4880c18ff4
+2026-11-29T11:54:44.5368030Z Finalizing artifact upload
+2026-11-29T11:54:44.9096200Z Artifact ciel-c1-mac-banc-pilote-a4e8c2eb4b2205490a9d9765c339a2e499d67720.zip successfully finalized. Artifact ID 15309875119
+2026-11-29T11:54:44.9098360Z Artifact ciel-c1-mac-banc-pilote-a4e8c2eb4b2205490a9d9765c339a2e499d67720 has been successfully uploaded! Final size is 28611 bytes. Artifact ID is 15309875119
+2026-11-29T11:54:44.9099620Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/46258815796/artifacts/15309875119
+2026-11-29T11:54:44.9196550Z ##[group]Run bash "$RUNNER_TEMP/mesurer-banc-ciel.sh" 1 2 3 4 5 6 7 8
+2026-11-29T11:54:44.9197100Z [36;1mbash "$RUNNER_TEMP/mesurer-banc-ciel.sh" 1 2 3 4 5 6 7 8[0m
+2026-11-29T11:54:44.9236910Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T11:54:44.9237190Z env:
+2026-11-29T11:54:44.9237470Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T11:54:44.9237830Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T11:54:44.9238230Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T11:54:44.9238700Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T11:54:44.9239050Z ##[endgroup]
+2026-11-29T11:55:16.6995190Z Banc avant circuit 1 terminé
+2026-11-29T11:55:48.0797010Z Banc apres circuit 1 terminé
+2026-11-29T11:56:22.9448630Z Banc avant circuit 2 terminé
+2026-11-29T11:56:55.6516180Z Banc apres circuit 2 terminé
+2026-11-29T11:57:27.9943270Z Banc avant circuit 3 terminé
+2026-11-29T11:57:59.8612410Z Banc apres circuit 3 terminé
+2026-11-29T11:58:34.7356580Z Banc avant circuit 4 terminé
+2026-11-29T11:59:07.4873010Z Banc apres circuit 4 terminé
+2026-11-29T11:59:39.5376110Z Banc avant circuit 5 terminé
+2026-11-29T12:00:11.9862770Z Banc apres circuit 5 terminé
+2026-11-29T12:00:46.7338040Z Banc avant circuit 6 terminé
+2026-11-29T12:01:22.3960000Z Banc apres circuit 6 terminé
+2026-11-29T12:01:54.7881540Z Banc avant circuit 7 terminé
+2026-11-29T12:02:26.4117400Z Banc apres circuit 7 terminé
+2026-11-29T12:02:57.8963320Z Banc avant circuit 8 terminé
+2026-11-29T12:03:28.9337930Z Banc apres circuit 8 terminé
+2026-11-29T12:03:28.9809350Z ##[group]Run python3 "$RUNNER_TEMP/controler-banc-ciel.py" VALIDATION-CAMPAGNE.json 0 1 2 3 4 5 6 7 8
+2026-11-29T12:03:28.9810200Z [36;1mpython3 "$RUNNER_TEMP/controler-banc-ciel.py" VALIDATION-CAMPAGNE.json 0 1 2 3 4 5 6 7 8[0m
+2026-11-29T12:03:29.0141010Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T12:03:29.0141440Z env:
+2026-11-29T12:03:29.0141820Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T12:03:29.0142390Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T12:03:29.0143280Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T12:03:29.0143980Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T12:03:29.0144700Z ##[endgroup]
+2026-11-29T12:03:29.1937280Z {"circuits": [0, 1, 2, 3, 4, 5, 6, 7, 8], "recevable": true, "problemes": []}
+2026-11-29T12:03:29.2071620Z ##[group]Run actions/upload-artifact@v4
+2026-11-29T12:03:29.2072070Z with:
+2026-11-29T12:03:29.2072490Z   name: ciel-c1-mac-banc-campagne-a4e8c2eb4b2205490a9d9765c339a2e499d67720
+2026-11-29T12:03:29.2072900Z   path: qualification-ciel-banc/
+2026-11-29T12:03:29.2073330Z   if-no-files-found: error
+2026-11-29T12:03:29.2073710Z   retention-days: 14
+2026-11-29T12:03:29.2076480Z   compression-level: 6
+2026-11-29T12:03:29.2076860Z   overwrite: false
+2026-11-29T12:03:29.2077180Z   include-hidden-files: false
+2026-11-29T12:03:29.2077440Z env:
+2026-11-29T12:03:29.2077900Z   CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+2026-11-29T12:03:29.2078470Z   BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+2026-11-29T12:03:29.2078900Z   SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+2026-11-29T12:03:29.2079510Z   SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+2026-11-29T12:03:29.2079930Z ##[endgroup]
+2026-11-29T12:03:29.7415210Z (node:21736) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T12:03:29.7417470Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T12:03:29.7531930Z With the provided path, there will be 45 files uploaded
+2026-11-29T12:03:29.7534800Z Artifact name is valid!
+2026-11-29T12:03:29.7535510Z Root directory input is valid!
+2026-11-29T12:03:30.1603950Z Beginning upload of artifact content to blob storage
+2026-11-29T12:03:30.2939900Z (node:21736) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T12:03:30.7789260Z Uploaded bytes 149900
+2026-11-29T12:03:30.8626930Z Finished uploading artifact content to blob storage!
+2026-11-29T12:03:30.8629550Z SHA256 digest of uploaded artifact zip is c4b5336f0f3193c8c186de829c480664ef00706ab2091d7cd1c4cb9ad1e6747e
+2026-11-29T12:03:30.8635770Z Finalizing artifact upload
+2026-11-29T12:03:31.2421230Z Artifact ciel-c1-mac-banc-campagne-a4e8c2eb4b2205490a9d9765c339a2e499d67720.zip successfully finalized. Artifact ID 15310240048
+2026-11-29T12:03:31.2424300Z Artifact ciel-c1-mac-banc-campagne-a4e8c2eb4b2205490a9d9765c339a2e499d67720 has been successfully uploaded! Final size is 149900 bytes. Artifact ID is 15310240048
+2026-11-29T12:03:31.2434990Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/46258815796/artifacts/15310240048
+2026-11-29T12:03:31.2705650Z Post job cleanup.
+2026-11-29T12:03:31.4790210Z (node:21749) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T12:03:31.4792500Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T12:03:31.5044710Z Post job cleanup.
+2026-11-29T12:03:31.6618080Z [command]/opt/homebrew/bin/git version
+2026-11-29T12:03:31.6917190Z git version 2.56.1
+2026-11-29T12:03:31.6935670Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/a457d44a-a2e9-4c86-b741-8bbd7f003351/.gitconfig'
+2026-11-29T12:03:31.6953520Z Temporarily overriding HOME='/Users/runner/work/_temp/a457d44a-a2e9-4c86-b741-8bbd7f003351' before making global git config changes
+2026-11-29T12:03:31.6956720Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T12:03:31.6962850Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/bitume/bitume
+2026-11-29T12:03:31.7110480Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T12:03:31.7207000Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T12:03:31.8794630Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T12:03:31.8885970Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T12:03:32.0393730Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T12:03:32.0456110Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T12:03:32.3084890Z Cleaning up orphan processes
+2026-11-29T12:03:33.0941370Z Terminate orphan process: pid (21473) (GoogleUpdater)
+2026-11-29T12:03:33.1592590Z Terminate orphan process: pid (21471) (GoogleUpdater)
+2026-11-29T12:03:34.8452230Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

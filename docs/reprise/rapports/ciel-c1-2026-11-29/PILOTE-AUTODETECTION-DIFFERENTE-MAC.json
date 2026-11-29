@@ -1,0 +1,727 @@
+{
+  "format": "bitume-c1-banc-macos-v1",
+  "produitUTC": "2026-11-29T11:36:48.595521+00:00",
+  "provenance": {
+    "depot": "M4D135/bitume",
+    "run": 46257910179,
+    "job": 141330681587,
+    "artifact": 15309350738,
+    "urlRun": "https://github.com/M4D135/bitume/actions/runs/46257910179",
+    "urlJob": "https://github.com/M4D135/bitume/actions/runs/46257910179/job/141330681587",
+    "htmlAttendus": {
+      "avant": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+      "apres": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6"
+    },
+    "contexteCI": {
+      "run": "46257910179",
+      "avant": {
+        "commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+        "arbreSrc": "79c7623fa50b12adc5f55c32f9f003d5736c747f",
+        "htmlSha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902"
+      },
+      "apres": {
+        "commit": "3479639e9551fe8f11c4664f9eda28582ddd5e31",
+        "arbreSrc": "d506ad5c9fa3fc7f813fbef2e680c9923398835b",
+        "htmlSha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6"
+      },
+      "resolutionDemandee": [
+        1280,
+        720
+      ],
+      "vue": "poursuite",
+      "qualite": "high",
+      "graine": 31,
+      "dureeSecondes": 20,
+      "chauffeSecondes": 1,
+      "ordre": "pilote circuit 0 avant/après ; circuits 1 à 8 uniquement si les deux mesures pilotes sont recevables ; même VM, séquentiel",
+      "horloge": "rAF natif et horloge réelle ; aucune injection de capture",
+      "machine": "Mac distant GitHub Actions macos-15 standard ; différent du Mac de David",
+      "limite": "La recevabilité du banc ne signifie pas que les seuils 60 images/s sont tenus. Elle ne qualifie pas le Mac de David."
+    }
+  },
+  "machine": {
+    "runner": "macos-15 standard",
+    "type": "VM distante GitHub Actions, différente du Mac de David",
+    "chrome": "Google Chrome 158.0.8127.37",
+    "node": "v24.22.3",
+    "macOS": "15.8.2",
+    "buildOS": "24H232",
+    "architecture": "arm64"
+  },
+  "sondePresentation": {
+    "valide": true,
+    "autoriseEssaiBitume": true,
+    "budgetMs": 45000,
+    "adaptateur": {
+      "vendor": "apple",
+      "architecture": "",
+      "device": "",
+      "description": "",
+      "logiciel": false
+    },
+    "visibilite": "visible",
+    "pixelsConformes": {
+      "page": 1,
+      "canvas": 1
+    },
+    "recevable": true,
+    "controles": {
+      "rapportPresent": true,
+      "presentationDeclareeValide": true,
+      "essaiBitumeAutorise": true,
+      "pageVisible": true,
+      "adaptateurNonLogiciel": true,
+      "sansErreur": true,
+      "peripheriqueConserve": true,
+      "pixels_page": true,
+      "pixels_canvas": true
+    },
+    "anomalies": []
+  },
+  "portee": {
+    "horloge": "réelle, callbacks requestAnimationFrame natifs ; aucune horloge commandée",
+    "vue": "poursuite",
+    "resolutionDemandee": [
+      1280,
+      720
+    ],
+    "qualite": "high",
+    "graine": 31,
+    "dureeSecondes": 20,
+    "chauffeSecondes": 1,
+    "repetitionsParVariante": 1,
+    "ordre": "circuits 0 à 8 ; avant puis après, séquentiellement sur la même VM",
+    "referenceQualification": "Mac de David à 1390×1295 ; ces mesures de VM 1280×720 ne le remplacent pas",
+    "interpretation": "p50/p95/pire du banc sont des intervalles de callbacks ; renduPrincipal compte les dessins effectifs. Les deux lectures restent séparées.",
+    "limites": [
+      "Un seul passage par version et circuit, dans un ordre avant/après fixe ; pas de conclusion statistique sur les écarts ni de séparation de la charge de la VM et des caches du pilote.",
+      "Le même état initial est demandé ; la progression de simulation peut différer lorsque les longs intervalles sont bridés.",
+      "Jour, été et poursuite uniquement ; aucune qualification de cockpit, nuit, cycle complet ni Route sans fin.",
+      "Aucune cadence n’est tirée des campagnes de captures à horloge commandée."
+    ]
+  },
+  "bilan": {
+    "rapportsAttendus": 18,
+    "rapportsPresents": 2,
+    "mesuresChronometrees": 2,
+    "mesuresValides": 2,
+    "pairesComparables": 0,
+    "avant": {
+      "mesuresValides": 1,
+      "circuitsCriteresRafTenus": 0,
+      "circuitsCriteresRenduTenus": 0,
+      "criteresRafTousTenus": false,
+      "criteresRenduTousTenus": false,
+      "ipsRenduMin": 43.2,
+      "ipsRenduMax": 43.2
+    },
+    "apres": {
+      "mesuresValides": 1,
+      "circuitsCriteresRafTenus": 0,
+      "circuitsCriteresRenduTenus": 0,
+      "criteresRafTousTenus": false,
+      "criteresRenduTousTenus": false,
+      "ipsRenduMin": 47.06,
+      "ipsRenduMax": 47.06
+    }
+  },
+  "diagnostic": {
+    "erreursFatalesObservees": {},
+    "erreursObservees": {},
+    "rapportsAbsents": [
+      "avant-circuit-1",
+      "apres-circuit-1",
+      "avant-circuit-2",
+      "apres-circuit-2",
+      "avant-circuit-3",
+      "apres-circuit-3",
+      "avant-circuit-4",
+      "apres-circuit-4",
+      "avant-circuit-5",
+      "apres-circuit-5",
+      "avant-circuit-6",
+      "apres-circuit-6",
+      "avant-circuit-7",
+      "apres-circuit-7",
+      "avant-circuit-8",
+      "apres-circuit-8"
+    ],
+    "sondePresentationRecevable": true
+  },
+  "paires": [
+    {
+      "circuit": 0,
+      "nom": "Circuit des Longues Ombres",
+      "comparable": false,
+      "controles": {
+        "mesuresValides": true,
+        "memesParametres": true,
+        "memeReferenceEffective": true,
+        "memeGPU": true,
+        "memeNavigateur": true,
+        "memeGPUmodeste": false,
+        "memesDimensionsFenetre": true,
+        "memesDimensionsRendu": true
+      },
+      "anomalies": [
+        "memeGPUmodeste"
+      ],
+      "deltaApresMoinsAvant": {
+        "raf": {
+          "p50": 0.0,
+          "p95": 1.2,
+          "pire": -1346.1,
+          "ipsCalculees": 3.85
+        },
+        "renduPrincipal": {
+          "ips": 3.86,
+          "p95": 1.2,
+          "pire": -1346.1
+        },
+        "simulationEcoulee": 2.408
+      }
+    },
+    {
+      "circuit": 1,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 2,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 3,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 4,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 5,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 6,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 7,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    },
+    {
+      "circuit": 8,
+      "comparable": false,
+      "anomalies": [
+        "paire incomplète"
+      ]
+    }
+  ],
+  "resultats": [
+    {
+      "circuit": 0,
+      "circuitId": "forets-du-pacifique",
+      "nom": "Circuit des Longues Ombres",
+      "variante": "avant",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "avant-circuit-0.json",
+      "sha256RapportBrut": "9ba0a92579c107b85d94e9d513e4cee8d54b2ce7961b65b08e678761db95f5c0",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+        "octets": 20567419
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 0,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 0,
+        "circuitId": "forets-du-pacifique",
+        "graineCircuit": 11,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.369",
+        "gpuModeste": false,
+        "resolution": [
+          1280,
+          720
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "raf": {
+        "duree": 20,
+        "images": 864,
+        "p50": 16.7,
+        "p95": 33.3,
+        "pire": 1731.6,
+        "ipsCalculees": 43.2
+      },
+      "renduPrincipal": {
+        "images": 864,
+        "ips": 43.2,
+        "p95": 33.3,
+        "pire": 1731.6
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 4941.3,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 16.441666666665945,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 902.0425782575312,
+            "d": 4.382223581831774,
+            "v": 65.00433159682464
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 0,
+      "circuitId": "forets-du-pacifique",
+      "nom": "Circuit des Longues Ombres",
+      "variante": "apres",
+      "present": true,
+      "mesureCommencee": true,
+      "fichierBrut": "apres-circuit-0.json",
+      "sha256RapportBrut": "85541a501dd18ac85bb794768ce0711f9a859c16584d520c7edaac94c4390001",
+      "statutJournalCI": "reussi",
+      "valide": true,
+      "controles": {
+        "mirePresentationValide": true,
+        "htmlAttendu": true,
+        "modeBanc": true,
+        "fenetreDemandee": true,
+        "piloteNatif": true,
+        "qualiteDemandee": true,
+        "qualiteMesuree": true,
+        "qualiteReference": true,
+        "graine31": true,
+        "circuitAttendu": true,
+        "vuePoursuite": true,
+        "dureeDemandee20s": true,
+        "chauffeDemandee1s": true,
+        "tailleDemandee1280x720": true,
+        "fenetreMesuree1280x720": true,
+        "dimensionsImageConnues": true,
+        "webgpu": true,
+        "adaptateurNonLogiciel": true,
+        "visibiliteContinue": true,
+        "courseNonInterrompue": true,
+        "sansErreur": true,
+        "mesure20sComplete": true,
+        "callbacksMesures": true,
+        "rendusMesures": true
+      },
+      "anomalies": [],
+      "build": {
+        "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+        "octets": 20568961
+      },
+      "parametres": {
+        "mode": "banc",
+        "duree": 20,
+        "chauffe": 1,
+        "taille": [
+          1280,
+          720
+        ],
+        "fenetre": true,
+        "angle": "native",
+        "referenceJeu": {
+          "graine": 31,
+          "circuit": 0,
+          "qualite": "high",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "decor": "enrichi",
+          "depart": 280,
+          "vitesse": 75
+        }
+      },
+      "referenceEffective": {
+        "graine": 31,
+        "circuit": 0,
+        "circuitId": "forets-du-pacifique",
+        "graineCircuit": 11,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 280,
+        "vitesse": 75,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "gpu": "apple",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": false,
+        "chronoGpu": false,
+        "version": "V0.2.370",
+        "gpuModeste": true,
+        "resolution": [
+          1024,
+          576
+        ],
+        "fenetre": [
+          1280,
+          720,
+          1
+        ],
+        "visible": true
+      },
+      "visibilite": {
+        "debut": "visible",
+        "fin": "visible",
+        "masquages": 0
+      },
+      "interrompu": false,
+      "raf": {
+        "duree": 20.02,
+        "images": 942,
+        "p50": 16.7,
+        "p95": 34.5,
+        "pire": 385.5,
+        "ipsCalculees": 47.05
+      },
+      "renduPrincipal": {
+        "images": 942,
+        "ips": 47.06,
+        "p95": 34.5,
+        "pire": 385.5
+      },
+      "rendusParCallback": 1.0,
+      "fenetreMesuree": "1280×720",
+      "imageMesuree": "1280×720",
+      "preparationMs": 2741.7,
+      "fin": {
+        "phase": "course",
+        "simulationEcoulee": 18.84999999999914,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 1065.131421941409,
+            "d": 4.5859493669832405,
+            "v": 70.16249638399225
+          }
+        ],
+        "visible": true,
+        "imagePrincipale": "1280×720"
+      },
+      "erreurs": [],
+      "fatal": null,
+      "nombreAvertissements": 1,
+      "criteresAGENTS": {
+        "rafP95AuPlus16_7": false,
+        "rafPireAuPlus29": false,
+        "renduP95AuPlus16_7": false,
+        "renduPireAuPlus29": false
+      }
+    },
+    {
+      "circuit": 1,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 1,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 2,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 2,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 3,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 3,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 4,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 4,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 5,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 5,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 6,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 6,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 7,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 7,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 8,
+      "variante": "avant",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    },
+    {
+      "circuit": 8,
+      "variante": "apres",
+      "present": false,
+      "valide": false,
+      "anomalies": [
+        "rapport absent"
+      ]
+    }
+  ]
+}
