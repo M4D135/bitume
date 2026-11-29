@@ -25,15 +25,15 @@
   },
   "date": "2026-11-29",
   "etat_courant": {
-    "version_courante": "0.2.369",
+    "version_courante": "0.2.371",
     "version_candidate": "0.2.371",
-    "version_publiee_signalee": "0.2.353",
-    "source_version_en_ligne": "Reprise de David du 29 novembre ; site non revérifié pendant C1",
+    "version_publiee_signalee": "0.2.371",
+    "source_version_en_ligne": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/PRODUCTION.json",
     "physique": "p56",
     "physique_205": "205-g1",
-    "moteur": "FERRO 0.3.40 sur main, 0.3.41 sur la candidate (35 modules vérifiés)",
+    "moteur": "FERRO 0.3.41 (35 modules vérifiés)",
     "circuits": 9,
-    "statut": "candidate_c1_ombres_corrigees_cadence_ouverte",
+    "statut": "c1_en_production_cadence_ouverte",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
@@ -47,20 +47,20 @@
     "preuve_candidate": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/mesures.json",
     "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",
     "branche_courante": "main",
-    "runtime_main": "0.2.369",
+    "runtime_main": "0.2.371",
     "publication_candidate": "https://github.com/M4D135/bitume/tree/candidat-c1-0.2.371",
     "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad"
   },
   "publication": {
-    "version_signalee": "0.2.353",
-    "source": "Prompt de reprise de David et MEGA-LISTE du 29 novembre",
-    "statut": "aucun_deploiement_pendant_c1",
-    "site_deploiement_verifie": false,
-    "versions_attendant_go": [
-      "0.2.354",
-      "0.2.371"
-    ],
-    "autorisation_deploiement": false
+    "version_signalee": "0.2.371",
+    "source": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/PRODUCTION.json",
+    "statut": "deploie_et_verifie",
+    "site_deploiement_verifie": true,
+    "versions_attendant_go": [],
+    "autorisation_deploiement": true,
+    "portee_autorisation": "0.2.371",
+    "commit_deploye": "85c82214e8f0fd80e531bf2744a0d31ad4436c9d",
+    "sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47"
   },
   "qualification": {
     "version": "0.2.371",
@@ -254,7 +254,7 @@
   },
   "execution_autonome": {
     "lot_actif": "C1",
-    "statut": "candidate_c1_ombres_corrigees_cadence_ouverte",
+    "statut": "c1_en_production_cadence_ouverte",
     "prochain_lot": "N1",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",

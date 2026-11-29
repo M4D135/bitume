@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-29T21:34:55+01:00",
+  "url": "https://bitume.estrasse.fr/",
+  "version": "0.2.371",
+  "ferro": "0.3.41",
+  "branche": "main",
+  "commit_deploye": "85c82214e8f0fd80e531bf2744a0d31ad4436c9d",
+  "sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47",
+  "octets": 20577459,
+  "version_precedente": "0.2.353",
+  "commit_precedent": "a7dca52f5a2dbe916e044e8edfa5761f989e071c",
+  "version_precedente_disponible_sur_le_serveur": true,
+  "autorisation": "David, « push deploy », pour 0.2.371.",
+  "navigateur": {
+    "date": "2026-11-29T20:34:47.161Z",
+    "status": 200,
+    "octets": 20577459,
+    "sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47",
+    "ecran": "titre",
+    "version": "V0.2.371",
+    "backend": "webgpu",
+    "erreurs": []
+  },
+  "salon": {
+    "url": "https://bitume.estrasse.fr/salon/sante",
+    "service": "active",
+    "reponse": "salon BITUME : 0 partie(s), 0 machine(s)"
+  },
+  "cadence_c1": "Ouverte, p95 mesuré sur M5 entre 17,2 et 17,7 ms pour 16,7 ms demandés."
+}
