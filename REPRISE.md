@@ -3,6 +3,37 @@
 <!-- bitume-reprise-actuelle-debut -->
 ## Par où reprendre
 
+**29 novembre (nuit) — 205 GTI dans le jeu : 0.2.361, non déployée. En ligne : toujours 0.2.353.**
+- **Demande** : David, 28/11 : « menu choix du vehicule », « si on choisit la gti […] que des gti » ; 29/11, sur la
+  révision 6 : « c ok modele gti terminé par chatgpt ».
+- **Fait** :
+  - modèle r6 réduit pour le jeu par `tools/preparer-205.mjs` (`tools/simplifier.mjs`) dans `src/voiture-205-data.js`
+    (1,85 Mo) : 49 043 triangles de près, 19 784 au niveau moyen, 1 628 au loin, 31 503 vu du siège, quatre roues
+    comprises. Les LOD GLB livrés (150 000 et 50 000 triangles) ne servent pas : trop lourds pour douze voitures ;
+  - double face : le modèle l'est (matériaux glTF), FERRO élimine les faces arrière. Les surfaces ouvertes (visière du
+    combiné, tôles et garnitures d'une épaisseur) sont doublées au chargement (`doubles` de chaque pièce), pas stockées ;
+  - cadrans : les six aiguilles tournent en vue cockpit selon la règle du modèle (`integration.py`,
+    `instrument_rotation`) ; inscriptions gardées à 0,2 mm, lisibles. Compte-tours : régime de la monoplace ramené à la
+    plage de la 205 (ralenti 900, zone rouge 6 200 tr/min) en attendant G4 ; la pression d'huile suit le régime ;
+    température d'huile 95 °C, eau 88 °C et essence aux trois quarts, fixes ;
+  - menu (lot G1) : onglet Pilotes, première page « Voiture » : Monoplace ou 205 GTI, teinte parmi les six du modèle,
+    gardées dans `bitume.reglages` (`vehicule`, `teinte205`). Toute la grille prend la voiture choisie : le joueur la
+    teinte choisie, les autres les cinq autres tour à tour. Récapitulatif : « Un pilote local · 205 GTI Gris Futura ».
+    En ligne, la page est masquée et la grille reste en monoplaces : la voiture de l'hôte n'est pas encore transmise ;
+  - flammes d'échappement et feu moteur coupés sur la 205 (placés sur l'arrière de la monoplace) ; pas encore de perles
+    de pluie sur sa carrosserie.
+- **Pas encore** : conduite d'une traction (G4 : la 205 roule avec la physique de la monoplace, 127 km/h en 2e),
+  conducteur et image du rétroviseur intérieur (G5), vernis (G6), feu moteur à l'avant (G7), aperçu tournant de la
+  voiture dans le menu. Fiche : [`205-GTI-LOTS`](docs/reprise/205-GTI-LOTS-2026-11-28.md).
+- **Contrôle** : `voiture-205.test.mjs` (5 contrôles : données à jour du modèle par sha256, surfaces doublées, listes
+  de rendu, aiguilles contre la règle du modèle réécrite en quaternions, vue du siège) ; `tools/captures-205.mjs`
+  (17 vues, dont `tableau-reference` au cadrage de `apercus/tableau.png`) ; course de référence en 205, cockpit et
+  poursuite, douze 205 de six teintes ; menu essayé dans le navigateur : choix à la souris et aux flèches, teinte, récapitulatif, rechargement.
+  Suite complète : 265 fichiers, les mêmes 47 échecs connus qu'en 0.2.360 ; le nouveau contrôle passe.
+  `regard-arriere.test.mjs` donne à sa séance simulée les modèles de voiture, que la caméra cockpit lit désormais
+  (œil du modèle suivi).
+- **Taille** : `dist/bitume.html` 20,46 Mo, 6,06 Mo compressés (+1,05 Mo compressé pour la 205).
+
 **29 novembre (nuit) — habillage télé de la course : 0.2.360, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, sur la photo d'une séance qualificative télévisée : « inspire toi de ce gui pour notre jeu ».
 - **Fait** :

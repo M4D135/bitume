@@ -111,7 +111,8 @@
       for (let i = 0; i < BRAISES; i++) objets.push(braise());
       lampes.push({ p: [0, 0, 0], color: LAMPE.couleur, power: 0, range: LAMPE.portee });
     }
-    return { n, objets, lampes, dessines: 0, explosions: [], etatFx: { explosions: null, time: 0, player: { x: 0, y: 0, z: 0 } } };
+    // sans[k] = 1 : voiture dont le feu n'est pas dessiné (la 205 : flammes placées sur l'arrière de la monoplace)
+    return { n, objets, lampes, sans: new Uint8Array(n), dessines: 0, explosions: [], etatFx: { explosions: null, time: 0, player: { x: 0, y: 0, z: 0 } } };
   }
   // point (x, y, z) de la caisse, dans le monde
   function caisse(q, p, x, y, z) {
@@ -133,7 +134,7 @@
     if (!F || !sortie || !voitures || !poses || !E) { if (F) F.dessines = 0; return 0; }
     let total = 0;
     for (let k = 0, n = Math.min(F.n, voitures.length, poses.length); k < n; k++) {
-      if (k === exclure) continue;
+      if (k === exclure || F.sans[k]) continue;
       const v = voitures[k], e = v && v.etat, feu = e ? e.feu : 0, p = poses[k];
       if (!(feu > 0) || !p) continue;
       E.attitudeDans(p.cap || 0, p.tangage || 0, p.roulis || 0, M);
@@ -207,7 +208,7 @@
     let n = 0;
     for (let k = 0, m = Math.min(F.n, voitures.length, poses.length); k < m; k++) {
       const v = voitures[k], e = v && v.etat, feu = e ? e.feu : 0, p = poses[k];
-      if (!(feu > 0) || !p) continue;
+      if (F.sans[k] || !(feu > 0) || !p) continue;
       E.attitudeDans(p.cap || 0, p.tangage || 0, p.roulis || 0, M);
       // au cœur des flammes : au-dessus du moteur à l'arrêt, derrière lui quand la vitesse les couche
       const b = foyers(v)[0], L = F.lampes[k], a = Math.atan2(Math.abs(e.v) || 0, 6), d = .5 + .6 * Math.min(1, feu);

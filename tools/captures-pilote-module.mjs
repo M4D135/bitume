@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RENDU = ['ferro/render-shared.js', 'ferro/webgpu-shaders.js', 'ferro/webgpu-renderer.js'];
-const MODULES = [...RENDU, 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+export const MODULES_PILOTE = [...RENDU, 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'];
 const empreinte = b => createHash('sha256').update(b).digest('hex');
 export const SCENARIOS_PILOTE = Object.freeze([
@@ -77,21 +77,22 @@ export async function scenePilote() {
   };
 }
 
-function sourcesBanc(ref) {
-  return MODULES.map(nom => {
+function sourcesBanc(ref, modules = MODULES_PILOTE) {
+  return modules.map(nom => {
     const source = ref && !RENDU.includes(nom) ? execFileSync('git', ['show', `${ref}:src/${nom}`], { cwd: racine, maxBuffer: 8 * 1024 * 1024 }) : readFileSync(path.join(racine, 'src', nom));
     return { nom: 'src/' + nom, source, sha256: empreinte(source) };
   });
 }
-function pageBanc(ref) {
-  const sources = sourcesBanc(ref);
+// banc : { modules, scene } (scène sérialisée, qui pose window.__PILOTE) ; par défaut le pilote de la monoplace
+function pageBanc(ref, banc = {}) {
+  const sources = sourcesBanc(ref, banc.modules), scene = banc.scene || scenePilote;
   const html = '<!doctype html><meta charset="utf-8"><title>BITUME — inspection du module pilote</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas width="960" height="640"></canvas>' +
     sources.map(s => '<script>' + s.source.toString('utf8').replace(/<\/script/gi, '<\\/script') + '</script>').join('\n') +
-    '<script>const environnementWebGPU = ' + environnementWebGPU.toString() + ';(' + scenePilote.toString() + ')().catch(e=>{window.__PILOTE_ERREUR=String(e.stack || e)})</script>';
+    '<script>const environnementWebGPU = ' + environnementWebGPU.toString() + ';(' + scene.toString() + ')().catch(e=>{window.__PILOTE_ERREUR=String(e.stack || e)})</script>';
   return { html, empreintes: Object.fromEntries(sources.map(s => [s.nom, s.sha256])) };
 }
 
-export async function capturerPilote(o, scenarios = SCENARIOS_PILOTE, format = 'bitume-pilote-module-1') {
+export async function capturerPilote(o, scenarios = SCENARIOS_PILOTE, format = 'bitume-pilote-module-1', banc = {}) {
   if (existsSync(path.join(o.sortie, 'rapport.json'))) throw new Error('Dossier déjà utilisé');
   mkdirSync(o.sortie, { recursive: true });
   const profil = mkdtempSync(path.join(tmpdir(), 'bitume-pilote-module-'));
@@ -128,7 +129,7 @@ export async function capturerPilote(o, scenarios = SCENARIOS_PILOTE, format = '
     await envoyer('Emulation.setDeviceMetricsOverride', { width: 960, height: 640, deviceScaleFactor: 1, mobile: false });
     for (const [nom, ref] of (o.reference ? [['reference', o.reference], ['candidat', null]] : [['candidat', null]])) {
       const dossier = path.join(o.sortie, nom); mkdirSync(dossier, { recursive: true });
-      const page = pageBanc(ref), fichier = path.join(dossier, 'banc.html'); writeFileSync(fichier, page.html);
+      const page = pageBanc(ref, banc), fichier = path.join(dossier, 'banc.html'); writeFileSync(fichier, page.html);
       const preuve = rapport.variantes[nom] = { empreintes: page.empreintes, htmlSha256: empreinte(page.html), images: [] };
       const url = pathToFileURL(fichier).href;
       await envoyer('Page.navigate', { url });

@@ -1,0 +1,191 @@
+/* BITUME — Peugeot 205 GTI 1.9 de 1989, conduite à gauche, garnissage Ramier : le modèle de David
+   (modeles/peugeot-205-gti/, révision 6, la définitive : « c ok modele gti terminé par chatgpt », 29/11), réduit pour
+   le jeu par tools/preparer-205.mjs dans src/voiture-205-data.js. Ce module en tire les formes FERRO et le modèle de
+   rendu que voiture.js compile et pose : vue du siège, niveaux complet, moyen et lointain, roues qui tournent et
+   braquent, volant et aiguilles des six cadrans qui tournent en vue cockpit, rétroviseurs et œil du conducteur relevés
+   sur le modèle. Repère du modèle et du jeu : x vers l'avant, y vers le haut,
+   z vers la droite ; origine au sol, au milieu de l'empattement.
+   Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : physique de traction (G4), conducteur et
+   rétroviseur intérieur (G5), vernis (G6), feu moteur à l'avant (G7). */
+(function (B) {
+  'use strict';
+  const D = B.donnees205, V = B.voiture;
+  if (!D || !V || !V.enregistrerVehicule) return;
+  const LAQUE = 16, PEINTURE = 17;
+
+  // ---------------------------------------------------------------- formes
+  function octets(b64) {
+    const s = atob(b64), u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u.buffer;
+  }
+  // normale codée en octaèdre (deux entiers de −32767 à 32767), rendue unitaire
+  function normale(a, b) {
+    const u = a / 32767, v = b / 32767;
+    let x = u, y = v;
+    const z = 1 - Math.abs(u) - Math.abs(v);
+    if (z < 0) { x = (1 - Math.abs(v)) * (u >= 0 ? 1 : -1); y = (1 - Math.abs(u)) * (v >= 0 ? 1 : -1); }
+    const l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  }
+  // Une pièce des données en forme libre de FERRO : triangles [p0, p1, p2, n0, n1, n2] dans le cube [−0,5 ; 0,5]
+  // (centre et taille rendus), normales multipliées par la taille puis unitaires (comme B.carene.normaliser), sommets
+  // partagés entre triangles (tableaux figés). roue : passage au repère du cylindre de voiture.js (ROUE_AXE porte y
+  // sur z : un point (x, y, z) du moyeu y devient (x, z, −y)). axe : forme centrée sur l'origine de son repère (moyeu,
+  // pivot du volant), pour tourner sur elle-même.
+  function forme(nom, pc, roue, axe) {
+    const q = new Uint16Array(octets(pc.p)), c = new Int16Array(octets(pc.n)), I = pc.i32 ? new Uint32Array(octets(pc.i)) : new Uint16Array(octets(pc.i));
+    const n = pc.sommets, P = new Float64Array(3 * n), N = new Array(n), lo = pc.lo, hi = pc.hi;
+    for (let v = 0; v < n; v++) {
+      const x = lo[0] + (hi[0] - lo[0]) * q[3 * v] / 65535, y = lo[1] + (hi[1] - lo[1]) * q[3 * v + 1] / 65535, z = lo[2] + (hi[2] - lo[2]) * q[3 * v + 2] / 65535;
+      const m = normale(c[2 * v], c[2 * v + 1]);
+      if (roue) { P[3 * v] = x; P[3 * v + 1] = z; P[3 * v + 2] = -y; N[v] = [m[0], m[2], -m[1]]; }
+      else { P[3 * v] = x; P[3 * v + 1] = y; P[3 * v + 2] = z; N[v] = m; }
+    }
+    const centre = [0, 0, 0], taille = [0, 0, 0];
+    for (let k = 0; k < 3; k++) {
+      let a = Infinity, b = -Infinity;
+      for (let v = 0; v < n; v++) { const x = P[3 * v + k]; if (x < a) a = x; if (x > b) b = x; }
+      if (axe) taille[k] = Math.max(1e-4, 2 * Math.max(Math.abs(a), Math.abs(b)));
+      else { centre[k] = (a + b) / 2; taille[k] = Math.max(1e-4, b - a); }
+    }
+    const ps = new Array(n), ns = new Array(n);
+    for (let v = 0; v < n; v++) {
+      ps[v] = Object.freeze([(P[3 * v] - centre[0]) / taille[0], (P[3 * v + 1] - centre[1]) / taille[1], (P[3 * v + 2] - centre[2]) / taille[2]]);
+      const a = N[v][0] * taille[0], b = N[v][1] * taille[1], d = N[v][2] * taille[2], l = Math.hypot(a, b, d) || 1;
+      ns[v] = Object.freeze([a / l, b / l, d / l]);
+    }
+    const nf = I.length / 3, nd = pc.doubles || 0, tri = new Array(nf + nd);
+    for (let f = 0; f < nf; f++) { const a = I[3 * f], b = I[3 * f + 1], d = I[3 * f + 2]; tri[f] = [ps[a], ps[b], ps[d], ns[a], ns[b], ns[d]]; }
+    // Surfaces ouvertes (les pc.doubles premières faces) : le modèle est à double face et FERRO élimine les faces
+    // arrière ; chacune est donc doublée, retournée, normales opposées (tools/preparer-205.mjs, facesOuvertes).
+    if (nd) {
+      const inv = new Array(n), oppose = v => inv[v] || (inv[v] = Object.freeze([-ns[v][0], -ns[v][1], -ns[v][2]]));
+      for (let f = 0; f < nd; f++) { const a = I[3 * f], b = I[3 * f + 1], d = I[3 * f + 2]; tri[nf + f] = [ps[a], ps[d], ps[b], oppose(a), oppose(d), oppose(b)]; }
+    }
+    const R = globalThis.window && globalThis.window.FRender;
+    if (R && R.forme) R.forme(nom, tri);
+    return { nom, centre, taille, triangles: tri.length, tri };
+  }
+  // FORMES[niveau][partie] : une forme par groupe de matière (niveaux cockpit, complet, moyen, simple ; parties caisse,
+  // vitres, habitacle, volant, roue)
+  const FORMES = {};
+  for (const pc of D.pieces) {
+    const propre = pc.partie === 'roue' || pc.partie === 'volant' || pc.partie.startsWith('aiguille_');   // tourne sur elle-même
+    const f = forme('bitume-205-' + pc.niveau + '-' + pc.partie + '-' + pc.groupe, pc, pc.partie === 'roue', propre);
+    Object.assign(f, { groupe: pc.groupe, mat: pc.mat, couleur: pc.couleur || null, livree: !!pc.livree, fx: !!pc.fx, alpha: pc.alpha, feuStop: !!pc.feuStop });
+    const niveau = FORMES[pc.niveau] || (FORMES[pc.niveau] = {});
+    (niveau[pc.partie] || (niveau[pc.partie] = [])).push(f);
+  }
+
+  // ---------------------------------------------------------------- cotes relevées sur le modèle
+  const arrondi = v => Math.round(v * 1e5) / 1e5;
+  const RAYON = D.roue.rayon;
+  // AVG, AVD, ARG, ARD : l'ordre de pneus.js (ROUES), que suivent suspensions, braquage et roues arrachées. Les roues de
+  // droite sont celle de gauche retournée d'un demi-tour autour de la verticale (le modèle aussi les construit ainsi) :
+  // même forme, repère AXE_RETOURNE, rayon négatif (voir compiler dans voiture.js).
+  const ROUES = [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([sx, sz]) => ({ o: [arrondi(sx * D.roue.x), arrondi(D.roue.y), arrondi(sz * Math.abs(D.roue.z))], droite: sz > 0 }));
+  const AXE = V.euler(Math.PI / 2, 0, 0);    // les nombres de ROUE_AXE (voiture.js)
+  const AXE_RETOURNE = [AXE[0].map(v => -v), AXE[1].map(v => -v), AXE[2].slice()];   // AXE · Rz(π)
+  const PHASES = [0, 2.1, 4.3, 1.2];   // rayons des jantes décalés d'une roue à l'autre
+  // Volant : pivot et repère de repos du nœud steering_wheel (son axe y suit la colonne, vers le conducteur)
+  const unitaire = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const VOLANT_O = D.volant.pivot.map(arrondi);
+  const VOLANT_M = (() => {
+    const x = unitaire(D.volant.m[0]), y0 = D.volant.m[1], d = x[0] * y0[0] + x[1] * y0[1] + x[2] * y0[2];
+    const y = unitaire([y0[0] - d * x[0], y0[1] - d * x[1], y0[2] - d * x[2]]);
+    const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+    return [x, y, z].map(c => c.map(v => Math.round(v * 1e6) / 1e6 + 0));
+  })();
+  // Direction à crémaillère sans assistance : 3,9 tours de butée à butée pour un braquage de 38° environ, soit un
+  // rapport de 18,5 ; butée à 1,95 tour.
+  const RAPPORT_DIRECTION = 18.5, BUTEE = 1.95 * 2 * Math.PI;
+  // Rétroviseurs extérieurs (glaces Mirror_silver) : gabarit de voiture.js (cadreGlace), relevé sur la glace de droite
+  const RD = D.retroviseurs.droit;
+  const GABARIT_RETRO = { x: RD.centre[0], y: RD.centre[1], z: RD.centre[2], l: RD.l, h: RD.h,
+    angle: Math.atan2(-RD.normale[2], -RD.normale[0]), inclinaison: Math.asin(Math.max(-1, Math.min(1, RD.normale[1]))) };
+  // conduite à gauche : seule la glace gauche est gardée entière dans le champ du cockpit
+  const GLACES = V.glacesDe(GABARIT_RETRO, [-1]);
+  // Œil du conducteur (repos) et inclinaison de son regard vers le point visé du modèle
+  const OEIL = D.oeil.slice(), INCLINAISON = Math.atan2(D.cible[1] - D.oeil[1], Math.hypot(D.cible[0] - D.oeil[0], D.cible[2] - D.oeil[2]));
+
+  // ---------------------------------------------------------------- aiguilles des cadrans (révision 6)
+  // Règle du modèle (integration.py, instrument_rotation) : l'aiguille tourne autour de son axe, sens direct, de
+  // projeté(angle visé) − projeté(angle de repos). L'angle imprimé se lit entre les graduations (linéaire, borné) ;
+  // projeté le ramène dans le vrai plan du cadran, que la planche penchée étire en hauteur (echelle).
+  const RAD = Math.PI / 180;
+  function angleImprime(a, v) {
+    const X = a.valeurs, Y = a.angles, n = X.length - 1;
+    if (!(v > X[0])) return Y[0];
+    for (let i = 0; i < n; i++) if (v <= X[i + 1]) return Y[i] + (v - X[i]) / (X[i + 1] - X[i]) * (Y[i + 1] - Y[i]);
+    return Y[n];
+  }
+  function projete(a, angle) {
+    const r = angle * RAD, p = Math.atan2(a.echelle * Math.sin(r), Math.cos(r)) / RAD;
+    return p + 360 * Math.round((angle - p) / 360);
+  }
+  const angleAiguille = (a, v) => (projete(a, angleImprime(a, v)) - projete(a, a.repos)) * RAD;
+  // Ce que lit chaque cadran dans l'état du cockpit (kmh, regime). En attendant sa mécanique (lot G4), la 205 roule
+  // avec celle de la monoplace : son compte-tours ramène le régime de celle-ci (du ralenti au haut du régime utile,
+  // conduite.js) sur le sien, du ralenti à 900 tr/min au début de la zone rouge de son cadran Veglia (6 200). Pression
+  // d'huile selon le régime ; températures et essence fixes, moteur chaud et réservoir aux trois quarts.
+  const RALENTI = 900, ZONE_ROUGE = 6200;
+  function regime205(r) {
+    const P = B.conduite && B.conduite.PARAMS, bas = P ? P.ralenti : 4000, haut = P ? P.maxUtile : 12800;
+    return RALENTI + (Math.max(bas, +r || 0) - bas) * (ZONE_ROUGE - RALENTI) / (haut - bas);
+  }
+  const LECTURES = {
+    speedometer: e => +e.kmh || 0,
+    tachometer: e => regime205(e.regime),
+    oil_pressure: e => { const u = Math.min(1, (regime205(e.regime) - RALENTI) / 2600); return 1.2 + 3.3 * u * u * (3 - 2 * u); },
+    oil_temperature: () => 95, water_temperature: () => 88, fuel: () => .75,
+  };
+  // o : pivot (repère de la voiture) ; m : repère de repos (colonnes, à plat) ; axe : unitaire, dans ce repère
+  const AIGUILLES = (D.aiguilles || []).filter(a => LECTURES[a.id] && FORMES.cockpit && FORMES.cockpit[a.partie]).map(a => Object.freeze({
+    id: a.id, partie: a.partie, unite: a.unite, valeurs: a.valeurs, angles: a.angles, repos: a.repos, echelle: a.echelle,
+    o: a.pivot.map(arrondi), m: Float64Array.from(a.m.flat()), axe: a.axe.slice(), lire: LECTURES[a.id] }));
+
+  // ---------------------------------------------------------------- couleurs
+  const srvb = l => l <= .0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - .055;
+  // couleur : albédo linéaire de la caisse ; srvb : la même pour l'interface (carte, classement)
+  const COULEURS = D.couleurs.map(c => Object.freeze({ id: c.id, nom: c.nom, couleur: Object.freeze(c.couleur.slice()), srvb: Object.freeze(c.couleur.map(srvb)), metal: c.metal }));
+  const teinteDe = id => COULEURS.find(c => c.id === id) || COULEURS.find(c => c.id === D.couleurDefaut) || COULEURS[0];
+  // livree : { vehicule: '205', teinte (id de couleurs.json) } ; ou couleur (linéaire) et metal donnés à la main
+  function peintureDe(livree) {
+    if (Array.isArray(livree.couleur) && !livree.teinte) return { couleur: livree.couleur, metal: +livree.metal || 0 };
+    const t = teinteDe(livree.teinte);
+    return { couleur: t.couleur.slice(), metal: t.metal };
+  }
+
+  // ---------------------------------------------------------------- modèle de rendu
+  function modele(livree, piece) {
+    const peinture = peintureDe(livree), matPeinture = peinture.metal >= .5 ? LAQUE : PEINTURE;
+    const P = (f, o, extra) => piece(f.nom, o || f.centre, f.taille, f.livree ? matPeinture : f.mat, f.livree ? peinture.couleur : f.couleur,
+      Object.assign({}, f.fx ? { fx: true, alpha: f.alpha } : null, f.feuStop ? { feuStop: true } : null, extra));
+    const fixes = (niveau, parties) => parties.flatMap(partie => (FORMES[niveau][partie] || []).map(f => P(f)));
+    const volant = niveau => (FORMES[niveau].volant || []).map(f => P(f, VOLANT_O, { m: VOLANT_M }));
+    const roues = niveau => ROUES.flatMap((w, i) => (FORMES[niveau].roue || []).map(f => P(f, w.o,
+      { m: w.droite ? AXE_RETOURNE : AXE, roue: i, tourne: w.droite ? -PHASES[i] : PHASES[i], rayon: w.droite ? -RAYON : RAYON })));
+    const coque = fixes('complet', ['caisse', 'vitres']), rouesMoyennes = roues('moyen');
+    const corps = [...coque, ...fixes('complet', ['habitacle', 'aiguilles']), ...volant('complet'), ...roues('complet')];
+    const moyens = [...fixes('moyen', ['caisse', 'vitres', 'habitacle']), ...volant('moyen'), ...rouesMoyennes];
+    const simples = [...fixes('simple', ['caisse']), ...roues('simple')];
+    // vue du siège : habitacle détaillé ; le volant y est posé à part (il tourne), les roues au niveau moyen (ombres)
+    const interieur = [...coque, ...fixes('cockpit', ['habitacle', 'inscriptions']), ...rouesMoyennes];
+    // après casse, la coque reste ; les roues sont des débris
+    const epave = corps.filter(p => p.roue === undefined);
+    const pieces = (FORMES.cockpit.volant || []).map(f => P(f, VOLANT_O));
+    // vue du siège : chaque aiguille posée à part, tournée de angle(etat) radians autour de son axe (voiture.js)
+    const aiguilles = AIGUILLES.map(a => ({ pieces: FORMES.cockpit[a.partie].map(f => P(f, a.o)), o: a.o, m: a.m, axe: a.axe,
+      angle: etat => angleAiguille(a, a.lire(etat)) }));
+    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, sansPilote: true, sansRetro: true,
+      oeil: OEIL, inclinaisonCockpit: INCLINAISON, glaces: GLACES,
+      volant: { pieces, o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE },
+      aiguilles };
+  }
+  V.enregistrerVehicule('205', modele);
+
+  B.voiture205 = { modele: livree => V.modele(Object.assign({}, livree, { vehicule: '205' })), COULEURS, teinteDe, FORMES, ROUES, AXE, AXE_RETOURNE,
+    VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, angleImprime, projete, angleAiguille, regime205,
+    source: D.source, triangles: D.triangles, dimensions: D.dimensions };
+})(globalThis.BITUME = globalThis.BITUME || {});

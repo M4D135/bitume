@@ -134,7 +134,9 @@
     const E = {
       n, graine: ((graine >>> 0) ^ SEL) >>> 0, libere: false, horloge: 0, dernier: -Infinity, dessines: 0,
       // dernier état lu de chaque voiture
-      vu: new Uint8Array(n), rapport: new Int8Array(n), vitesse: new Float32Array(n), regime: new Float32Array(n),
+      vu: new Uint8Array(n), rapport: new Int8Array(n),
+      // sans[k] = 1 : voiture sans flammes dessinées (la 205 : sorties placées sur l'arrière de la monoplace)
+      sans: new Uint8Array(n), vitesse: new Float32Array(n), regime: new Float32Array(n),
       gaz: new Float32Array(n), tGaz: new Float64Array(n).fill(-Infinity),
       // passage en attente : deux places par voiture (la détonation, puis le second claquement)
       attT: new Float64Array(n * 2).fill(Infinity), attF: new Float32Array(n * 2), attG: new Uint8Array(n * 2),
@@ -361,7 +363,7 @@
     if (!E || E.libere || !sortie || !poses) return 0;
     let total = 0;
     for (let k = 0, n = Math.min(E.n, poses.length); k < n; k++) {
-      if (k === exclure || !(t < E.finCar[k])) continue;
+      if (k === exclure || E.sans[k] || !(t < E.finCar[k])) continue;
       const p = poses[k];
       if (!p) continue;
       attitudeDans(p.cap || 0, p.tangage || 0, p.roulis || 0, M);

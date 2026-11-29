@@ -51,7 +51,7 @@ function manette(index = 0, arriere = 0, options = {}) {
 function preparer({ duo = false, locaux = [0, 1], commandes = ['auto', 'auto'], manettes, monde = null } = {}) {
   const voitures = Array.from({ length: Math.max(...locaux) + 2 }, (_, id) => ({ id, etat: B.conduite.creer(100, 0) }));
   const co = { c: { tunnel: null }, voitures, joueur: voitures[locaux[0]], physique: monde ? { world: monde } : null };
-  const S = { type: duo ? 'duo' : 'course', course: co, locaux, camCap: null, regardArriere: false, sortie: [], rouleVu: [], secousse: 0, tRendu: 1 };
+  const S = { type: duo ? 'duo' : 'course', course: co, locaux, camCap: null, regardArriere: false, sortie: [], rouleVu: [], secousse: 0, tRendu: 1, modeles: [] };
   if (duo) S.vueJ2 = Object.assign(Object.create(S), { camCap: null, regardArriere: false, sortie: [], rouleVu: [] });
   const poses = voitures.map((_, i) => ({ x: 0, y: 0, z: i * 20, cap: 0, tangage: 0, roulis: 0 }));
   const reglages = { commandes, manettes, manettesVersion: 3, boite: 'auto', aide: .35, vue: 'poursuite', vue2: 'poursuite' };

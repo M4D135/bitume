@@ -1,0 +1,164 @@
+// 205 GTI de David (modeles/peugeot-205-gti/, révision 6) : données du jeu à jour du modèle, listes de rendu, aiguilles
+// des six cadrans selon la règle du modèle (integration.py, instrument_rotation), vue du siège, monoplace inchangée.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const c = vm.createContext({ console, atob: s => Buffer.from(s, 'base64').toString('binary') });
+vm.runInContext('globalThis.window=globalThis;', c);
+for (const file of ['moteur/renderer.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+  'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js',
+  'voiture-205-data.js', 'voiture-205.js'])
+  vm.runInContext(fs.readFileSync(path.join(racine, 'src', file), 'utf8'), c, { filename: file });
+const B = c.BITUME, V = B.voiture, G = B.voiture205, D = B.donnees205;
+const dossier = path.join(racine, 'modeles', 'peugeot-205-gti');
+const meta = JSON.parse(fs.readFileSync(path.join(dossier, 'modele.json'), 'utf8'));
+
+const proche = (a, b, e, quoi) => assert(Math.abs(a - b) <= e, `${quoi} : ${a} au lieu de ${b} (± ${e})`);
+const ecartAngle = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const point = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+const unitaire = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+// angle dans le plan du cadran, compté depuis 3 h vers 12 h pour le conducteur (axe tourné vers lui) : la droite du
+// cadran est z (vers la droite de la voiture) rendu perpendiculaire à l'axe, le haut axe × droite
+function angleDansCadran(d, axe) {
+  const droite = unitaire([0, 1, 2].map(k => [0, 0, 1][k] - point([0, 0, 1], axe) * axe[k])), haut = croix(axe, droite);
+  return Math.atan2(point(d, haut), point(d, droite)) * 180 / Math.PI;
+}
+// règle du modèle écrite à part, en quaternions comme integration.py : projeté, puis rotation de l'axe local
+function rotationModele(a, valeur) {
+  const X = a.valeurs, Y = a.angles, v = Math.min(X[X.length - 1], Math.max(X[0], valeur));
+  let cible = Y[Y.length - 1];
+  for (let i = 0; i < X.length - 1; i++) if (v <= X[i + 1]) { cible = Y[i] + (v - X[i]) / (X[i + 1] - X[i]) * (Y[i + 1] - Y[i]); break; }
+  const projete = angle => { const r = angle * Math.PI / 180, p = Math.atan2(a.echelle * Math.sin(r), Math.cos(r)) * 180 / Math.PI; return p + 360 * Math.round((angle - p) / 360); };
+  const demi = (projete(cible) - projete(a.repos)) * Math.PI / 360, s = Math.sin(demi);
+  return { q: [a.axe[0] * s, a.axe[1] * s, a.axe[2] * s, Math.cos(demi)], cible, vrai: projete(cible) };
+}
+const tourner = (q, v) => {   // q · v · q⁻¹
+  const [x, y, z, w] = q, t = croix([x, y, z], v).map(u => 2 * u), u = croix([x, y, z], t);
+  return [0, 1, 2].map(k => v[k] + w * t[k] + u[k]);
+};
+// pointe de la lame au repos, dans le repère de l'aiguille : le sommet le plus loin du pivot
+function pointe(a) {
+  const f = G.FORMES.cockpit[a.partie].find(x => x.groupe === 'aiguilles');
+  assert(f, 'lame de ' + a.id);
+  let meilleur = null;
+  for (const tri of f.tri) for (let k = 0; k < 3; k++) {
+    const p = tri[k].map((x, i) => f.centre[i] + x * f.taille[i]);
+    if (!meilleur || Math.hypot(...p) > Math.hypot(...meilleur)) meilleur = p;
+  }
+  return meilleur;
+}
+
+test('données du jeu tirées du modèle présent dans le dépôt (relancer tools/preparer-205.mjs sinon)', () => {
+  const octets = fs.readFileSync(path.join(dossier, 'peugeot-205-gti.ferro.json.gz'));
+  assert.equal(D.source.fichier, 'modeles/peugeot-205-gti/peugeot-205-gti.ferro.json.gz');
+  assert.equal(D.source.sha256, createHash('sha256').update(octets).digest('hex'), 'src/voiture-205-data.js en retard sur le modèle');
+  assert.equal(D.source.revision, meta.asset_revision);
+  assert.equal(D.couleurs.length, 6);
+  for (const n of ['cockpit', 'complet', 'moyen', 'simple']) assert(D.triangles[n] > 0, 'niveau ' + n);
+  assert(D.triangles.simple < D.triangles.moyen && D.triangles.moyen < D.triangles.complet, 'niveaux décroissants');
+});
+
+test('surfaces ouvertes doublées au chargement : faces retournées, normales opposées', () => {
+  let doublees = 0;
+  for (const pc of D.pieces) {
+    if (!pc.doubles) continue;
+    const f = G.FORMES[pc.niveau][pc.partie].find(x => x.groupe === pc.groupe), quoi = pc.niveau + ' ' + pc.partie + ' ' + pc.groupe;
+    assert.equal(f.triangles, pc.triangles + pc.doubles, quoi);
+    for (const j of [0, pc.doubles - 1]) {
+      const a = f.tri[j], b = f.tri[pc.triangles + j];
+      assert(b[0] === a[0] && b[1] === a[2] && b[2] === a[1], quoi + ' : sens opposé');
+      for (const [k, l] of [[3, 3], [4, 5], [5, 4]]) for (let x = 0; x < 3; x++) assert.equal(b[k][x], -a[l][x], quoi + ' : normale opposée');
+    }
+    doublees += pc.doubles;
+  }
+  assert(doublees > 0, 'des surfaces ouvertes à doubler');
+  // vitres (leurs deux feuillets) et inscriptions (vues de face) restent simples
+  assert(!D.pieces.some(p => p.doubles && (p.partie === 'vitres' || p.partie === 'inscriptions')));
+});
+
+test('listes de rendu : aiguilles au repos vues du dehors, à part vues du siège', () => {
+  const mod = G.modele({ teinte: 'bleu-topaze' });
+  for (const liste of ['corps', 'moyens', 'simples', 'epave', 'interieur']) assert(mod[liste].length > 0, liste);
+  assert(mod.corps.some(p => p.shape.includes('-complet-aiguilles-')), 'aiguilles au repos dans la voiture vue de près');
+  assert(!mod.interieur.some(p => p.shape.includes('aiguille')), 'vue du siège : les aiguilles ne sont pas figées dans l’habitacle');
+  if (meta.asset_revision >= 6) {
+    // tableaux recopiés hors du contexte du jeu (prototypes différents)
+    assert.deepEqual(Array.from(mod.aiguilles, a => a.pieces.length), [2, 2, 2, 2, 2, 2], 'six aiguilles, lame et moyeu');
+    assert.deepEqual(Array.from(G.AIGUILLES, a => a.id).sort(), ['fuel', 'oil_pressure', 'oil_temperature', 'speedometer', 'tachometer', 'water_temperature']);
+  }
+  const monoplace = V.modele({ couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
+  assert.equal(monoplace.aiguilles, undefined, 'la monoplace garde son habitacle procédural');
+});
+
+test('aiguilles : repos du modèle, règle de rotation et sens des cadrans', () => {
+  assert.equal(G.AIGUILLES.length, meta.asset_revision >= 6 ? 6 : 0);
+  const M = new Float64Array(9);
+  for (const a of G.AIGUILLES) {
+    const d = pointe(a), I = meta.instruments.find(x => x.id === a.id);
+    assert(I, 'cadran décrit dans modele.json : ' + a.id);
+    assert.deepEqual([...a.valeurs], I.value_knots); assert.deepEqual([...a.angles], I.angle_knots_degrees);
+    proche(a.repos, I.rest_angle_degrees, 1e-9, 'repos ' + a.id);
+    // la lame, un triangle seul, fait face au conducteur (FERRO élimine les faces arrière)
+    const lame = G.FORMES.cockpit[a.partie].find(x => x.groupe === 'aiguilles'), [p0, p1, p2] = lame.tri[0].slice(0, 3).map(s => s.map((x, i) => x * lame.taille[i]));
+    assert(point(croix(p1.map((x, i) => x - p0[i]), p2.map((x, i) => x - p0[i])), a.axe) > 0, 'lame de ' + a.id + ' tournée vers le conducteur');
+    // la lame du modèle est posée à son angle de repos (projeté dans le plan du cadran)
+    assert(ecartAngle(angleDansCadran(d, a.axe), G.projete(a, a.repos)) < 2, `${a.id} : lame à ${angleDansCadran(d, a.axe).toFixed(1)}°, repos ${a.repos}°`);
+    for (let i = 0; i <= 8; i++) {
+      const v = a.valeurs[0] + (a.valeurs[a.valeurs.length - 1] - a.valeurs[0]) * i / 8, ref = rotationModele(a, v);
+      proche(G.angleImprime(a, v), ref.cible, 1e-9, a.id + ' imprimé à ' + v);
+      // même rotation que la règle du modèle, et la pointe tombe sur la graduation visée
+      V.matriceAiguille(M, a.m, a.axe, G.angleAiguille(a, v));
+      const p = [0, 1, 2].map(k => M[k] * d[0] + M[3 + k] * d[1] + M[6 + k] * d[2]), q = tourner(ref.q, d);
+      for (let k = 0; k < 3; k++) proche(p[k], q[k], 1e-9, a.id + ' rotation à ' + v);
+      assert(ecartAngle(angleDansCadran(p, a.axe), ref.vrai) < 2, `${a.id} à ${v} ${a.unite} : pointe à ${angleDansCadran(p, a.axe).toFixed(1)}°, graduation ${ref.vrai.toFixed(1)}°`);
+    }
+  }
+  if (!G.AIGUILLES.length) return;
+  // compteur : 0 en bas à gauche, 110 km/h en haut, 220 en bas à droite (sens des aiguilles d'une montre)
+  const compteur = G.AIGUILLES.find(a => a.id === 'speedometer'), d = pointe(compteur), dir = v => {
+    V.matriceAiguille(M, compteur.m, compteur.axe, G.angleAiguille(compteur, v));
+    return angleDansCadran([0, 1, 2].map(k => M[k] * d[0] + M[3 + k] * d[1] + M[6 + k] * d[2]), compteur.axe);
+  };
+  assert(ecartAngle(dir(0), 225) < 2 && ecartAngle(dir(110), 90) < 2 && ecartAngle(dir(220), -45) < 2, [dir(0), dir(110), dir(220)].join(' '));
+  assert(G.angleAiguille(compteur, 50) < 0, 'la vitesse fait tourner l’aiguille dans le sens des aiguilles d’une montre');
+  // compte-tours : ralenti de la monoplace au ralenti de la 205, haut du régime utile au début de la zone rouge
+  const P = B.conduite.PARAMS;
+  proche(G.regime205(P.ralenti), 900, 1e-9, 'ralenti'); proche(G.regime205(P.maxUtile), 6200, 1e-9, 'zone rouge');
+});
+
+test('vue du siège : chaque aiguille posée sur son pivot, tournée selon l’état du cockpit', () => {
+  if (!G.AIGUILLES.length) return;
+  const geometrie = c.FRender.shared.geometry(false), mod = G.modele({ teinte: 'rouge-vallelunga' });
+  const pose = { p: [10, 2, -3], cap: .7, tangage: .02, roulis: -.01, braquage: 0, roule: 0, v: 0 };
+  const etat = { regime: B.conduite.PARAMS.maxUtile, kmh: 110, volant: 0, braquage: 0, rapport: 3, casse: false };
+  const sortie = []; V.cockpit(mod, pose, sortie, etat);
+  const M = V.attitude(pose.cap, pose.tangage, pose.roulis);   // M[a] : axe a de la voiture dans le monde
+  for (const [i, a] of G.AIGUILLES.entries()) {
+    const objets = sortie.filter(o => mod.aiguilles[i].pieces.some(p => p.shape === o.shape));
+    assert.equal(objets.length, 2, 'lame et moyeu de ' + a.id);
+    const pivot = [0, 1, 2].map(k => pose.p[k] + point(a.o, [M[0][k], M[1][k], M[2][k]]));
+    for (const o of objets) for (let k = 0; k < 3; k++) proche(o.p[k], pivot[k], 1e-9, a.id + ' sur son pivot');
+    const lame = objets.find(o => o.shape.endsWith('-aiguilles')), r = geometrie.ranges[lame.shape], E = V.euler(...lame.r);
+    assert(r, 'lame enregistrée auprès de FERRO');
+    let loin = null;
+    for (let j = r.offset / 4; j < r.offset / 4 + r.count; j++) {
+      const n = geometrie.indices[j] * 6, l = Array.from(geometrie.vertices.slice(n, n + 3));
+      const p = [0, 1, 2].map(k => l.reduce((s, x, b) => s + x * lame.s[b] * E[b][k], 0));
+      if (!loin || Math.hypot(...p) > Math.hypot(...loin)) loin = p;
+    }
+    const attendu = G.projete(a, G.angleImprime(a, a.lire(etat)));
+    // angle lu dans le repère de la voiture : la pose du cockpit ne change rien au cadran
+    const local = [0, 1, 2].map(k => point(loin, [M[k][0], M[k][1], M[k][2]]));
+    assert(ecartAngle(angleDansCadran(local, a.axe), attendu) < 2, `${a.id} : ${angleDansCadran(local, a.axe).toFixed(1)}° au lieu de ${attendu.toFixed(1)}°`);
+  }
+  // casse : plus d'aiguilles (la voiture est une épave)
+  const epave = []; V.cockpit(mod, pose, epave, Object.assign({}, etat, { casse: true }));
+  assert(!epave.some(o => o.shape.includes('aiguille_')), 'épave sans aiguilles');
+});

@@ -66,7 +66,7 @@
   // Identifiants persistés : « poursuite » conserve son cadre historique à 7,4 m.
   const VUES_COURSE = Object.freeze(['aileron-avant', 'nez', 'cockpit', 'arceau', 'poursuite-proche', 'poursuite']);
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const DEFAUT = { vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
+  const DEFAUT = { vehicule: 'monoplace', teinte205: 'rouge-vallelunga', vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })() };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
@@ -76,6 +76,9 @@
   for (const cle of ['vue', 'vue2', 'vue3', 'vue4']) if (!VUES_COURSE.includes(reglages[cle])) reglages[cle] = DEFAUT[cle];
   // Lot C : un à quatre pilotes locaux. Une valeur écrite à la main hors de ce domaine revient à un seul pilote.
   reglages.joueursLocaux = [1, 2, 3, 4].includes(+reglages.joueursLocaux) ? +reglages.joueursLocaux : 1;
+  // 205 GTI (lot G1) : la voiture de toute la grille et la teinte du joueur. Valeur inconnue : monoplace, teinte du modèle.
+  if (!['monoplace', '205'].includes(reglages.vehicule)) reglages.vehicule = DEFAUT.vehicule;
+  if (B.voiture205) reglages.teinte205 = B.voiture205.teinteDe(reglages.teinte205).id;
   Object.assign(reglages, initialiserChoixPneus(reglagesEnregistres));
   reglages.trollPilotes = B.menuArcade.normaliserTroll(reglagesEnregistres);
   reglages.qualite = B.graphismes.normaliser(reglages.qualite);
@@ -499,6 +502,16 @@
   // Douze champs préalloués : vue principale et deux glaces par pilote local, jusqu'à quatre (lot C). Les six
   // derniers restent éteints tant que la séance n'a que deux cases. Les caméras de rendu
   // sont réutilisées ailleurs ; copier leurs nombres évite qu'une autre vue déplace ce champ.
+  // 205 GTI (David, 28/11) : la voiture choisie au menu pour toute la grille. La première voiture (le joueur) prend la
+  // teinte choisie, les suivantes les autres teintes du modèle, tour à tour. livree.couleur (linéaire) habille la
+  // caisse ; v.couleur, en sRVB, les points de la carte et l'interface.
+  function habillerGrille205(voitures, teinte) {
+    const C = B.voiture205.COULEURS, choisie = B.voiture205.teinteDe(teinte), autres = C.filter(c => c !== choisie);
+    voitures.forEach((v, i) => {
+      const t = i === 0 ? choisie : autres[(i - 1) % autres.length];
+      v.livree.vehicule = '205'; v.livree.teinte = t.id; v.livree.couleur = t.couleur.slice(); v.couleur = t.srvb.slice();
+    });
+  }
   function creerChampsFaune() {
     const champs = [];
     for (let i = 0; i < 12; i++) champs.push({ camera: { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 70 },
@@ -527,7 +540,7 @@
     return z + rayon > .01 && Math.abs(x * cr + y * sr) <= z * tan * aspect + rayon * (1 + tan * aspect)
       && Math.abs(y * cr - x * sr) <= z * tan + rayon * (1 + tan);
   }
-  function preparerChampsFaune(S, vue, cam, ps, P, acteurs, avecGlaces = glacesVives(S, vue), glaces) {
+  function preparerChampsFaune(S, vue, cam, ps, P, acteurs, avecGlaces = glacesVives(S, vue), glaces, mod) {
     const champs = S.champsFaune, premier = indexVue(S) * 3;
     if (acteurs) { acteurs.masque = 0; acteurs.indetermine = avecGlaces; }
     if (!champs) return;
@@ -547,7 +560,7 @@
     if (!glaces) {
       const ev = POSE_GLACES, J = ETATS_GLACES[premier ? 1 : 0];
       ev.p[0] = ps.x; ev.p[1] = ps.y; ev.p[2] = ps.z; ev.cap = ps.cap; ev.tangage = ps.tangage; ev.roulis = ps.roulis;
-      glaces = B.voiture.glacesCockpit(ev, J.glaces);
+      glaces = B.voiture.glacesCockpit(ev, J.glaces, mod);
     }
     // La vraie projection CSS utilise les dimensions de la surface affichée. Le champ
     // le plus large inclut aussi l'arrondi du tampon FERRO, même en écran partagé.
@@ -658,6 +671,8 @@
     });
     if (auto) course.joueur.ia.hab = 0.965;
     if (demo) course.joueur.nom = PILOTE_DEMO;
+    // en ligne, la grille reste celle de l'hôte (monoplaces) tant que sa voiture n'est pas transmise
+    if (reglages.vehicule === '205' && B.voiture205 && !enl) habillerGrille205(course.voitures, reglages.teinte205);
     if (type === 'chrono') {
       const f = lireStock(CLE_FANTOME + CATALOGUE[i].id, null);
       // fantôme gardé : seulement pour le même tracé (la longueur change si le générateur change)
@@ -710,8 +725,14 @@
     S.fauneSecondaires = [S.champsFaune[1], S.champsFaune[2]];
     // Toutes les montes sont préparées sous le voile : un service ne construit rien en pleine course.
     for (const modele of S.modeles) B.voiture.preparerPneusService(modele);
+    // perles de pluie de la carrosserie : surfaces de la monoplace (eau-carrosserie.js) ; la 205 n'en a pas encore
     if (B.eauCarrosserie) for (let k = 0; k < S.modeles.length; k++)
-      B.eauCarrosserie.preparer(S.modeles[k], (enl ? enl.graine : graineCourse) + k * 739);
+      if (!S.modeles[k].vehicule) B.eauCarrosserie.preparer(S.modeles[k], (enl ? enl.graine : graineCourse) + k * 739);
+    // flammes d'échappement et feu moteur : placés sur l'arrière de la monoplace (ARRIERE_126CK) ; coupés sur la 205
+    for (let k = 0; k < S.modeles.length; k++) if (S.modeles[k].vehicule) {
+      if (S.ech) S.ech.sans[k] = 1;
+      if (S.feu) S.feu.sans[k] = 1;
+    }
     // bâtis avec la scène (une fois par décor), repris ici de leurs places de départ : sous le voile de la préparation
     S.animaux = animauxDe(sc, S.nature);
     if (auto) {
@@ -2884,6 +2905,7 @@
       const ux = u0x * cr - r0x * sr, uy = u0y * cr - r0y * sr, uz = u0z * cr - r0z * sr;
       let besoin = tangente;
       for (let g = 0; g < glaces.length; g++) {
+        if (glaces[g].garantie === false) continue;   // glace côté passager d'une conduite à gauche : vue en tournant la tête
         const coins = glaces[g].coins;
         for (let i = 0; i < coins.length; i++) {
           const dx = coins[i][0] - cam.pos[0], dy = coins[i][1] - cam.pos[1], dz = coins[i][2] - cam.pos[2];
@@ -2901,7 +2923,7 @@
   }
   // La tête du pilote vit : poussée G franche à l'accélération, coup de fouet brutal au changement de rapport,
   // plongée au freinage, regard vers la corde, et vibrations viscérales du V12 + haute vitesse + vibreurs.
-  function cameraCockpit(S, p, et, t, dt) {
+  function cameraCockpit(S, p, et, t, dt, mod) {
     const T = S.tete || (S.tete = { lat: 0, lon: 0, regard: 0, chocRapport: 0, rapportPrev: et.rapport || 1 });
     const k = 1 - Math.exp(-dt * 8.5);
     const sec = reglages.secousses;
@@ -2919,7 +2941,8 @@
     T.lon += (clamp(et.along / 16, -1, 1) - T.lon) * k;
     T.regard += (clamp(et.volant, -1, 1) * clamp(et.v / 28, 0, 1) - T.regard) * (1 - Math.exp(-dt * 3.5));
 
-    const OE = B.voiture.OEIL, M = B.voiture.attitude(p.cap, p.tangage, p.roulis);
+    const OE = mod && mod.oeil || B.voiture.OEIL, M = B.voiture.attitude(p.cap, p.tangage, p.roulis);
+    const inclinaison = mod && Number.isFinite(mod.inclinaisonCockpit) ? mod.inclinaisonCockpit : INCLINAISON_COCKPIT;
     const PR = B.conduite.PARAMS;
     const rpmN = clamp(((et.regime || 0) - PR.ralenti) / Math.max(1, PR.maxUtile - PR.ralenti), 0, 1);
     const vitN = clamp((et.v || 0) / 82, 0, 1);
@@ -2946,7 +2969,7 @@
     const cam = {
       pos: [p.x + o[0], p.y + o[1] + oscY, p.z + o[2]],
       yaw: p.cap + Math.PI / 2 + T.regard * .07,
-      pitch: p.tangage * .85 + INCLINAISON_COCKPIT + pitchAcc,
+      pitch: p.tangage * .85 + inclinaison + pitchAcc,
       roll: -p.roulis * .85 + T.lat * .018 + oscRoll,
       fov: 60, near: .1, far: PORTEE_VUE
     };
@@ -2955,7 +2978,7 @@
       : (S.cadrageCockpit = { pose: { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0 }, glaces: null });
     C.pose.p[0] = p.x; C.pose.p[1] = p.y; C.pose.p[2] = p.z;
     C.pose.cap = p.cap; C.pose.tangage = p.tangage; C.pose.roulis = p.roulis;
-    C.glaces = B.voiture.glacesCockpit(C.pose, C.glaces);
+    C.glaces = B.voiture.glacesCockpit(C.pose, C.glaces, mod);
     const baseFov = champCockpit(canvas.clientWidth / Math.max(1, canvas.clientHeight), et.v, cam, C.glaces, M);
     // Effet puissance / vitesse en vue intérieure : élargissement dynamique du champ à l'accélération + coup de rapport
     const boostFov = (Math.max(0, T.lon) * 3.8 + Math.pow(vitN, 1.5) * 3.2 + Math.max(0, choc) * 2.6 + (et.turbo && et.turbo.reste > 0 ? 3.5 : 0)) * sec;
@@ -3707,7 +3730,7 @@
       }
     }
   }
-  function planifierGlaces(S, cam, ps, dtImage, glaces, voir, P) {
+  function planifierGlaces(S, cam, ps, dtImage, glaces, voir, P, mod) {
     // à deux, le joueur 2 a ses deux glaces, posées sur sa moitié
     if (!vueLourde(S)) return null;   // lot C : J3/J4 n'ont pas de glaces (jamais celles du voisin)
     const G = glacesDe(S !== session ? 'j2' : 'j1');
@@ -3733,7 +3756,7 @@
     if (!glaces) {
       const ev = POSE_GLACES;
       ev.p[0] = ps.x; ev.p[1] = ps.y; ev.p[2] = ps.z; ev.cap = ps.cap; ev.tangage = ps.tangage; ev.roulis = ps.roulis;
-      glaces = B.voiture.glacesCockpit(ev, J.glaces);
+      glaces = B.voiture.glacesCockpit(ev, J.glaces, mod);
     }
     J.toiles = toiles;
     let aRepeindre = 0;
@@ -4030,7 +4053,7 @@
   const nouvellesOptions = () => ({ detail: 'complet', roues: undefined, casse: false, plafond: 'complet', rouesDetail: 0 });
   const POSES_RENDU = Array.from({ length: 16 }, nouvellePose), OPTIONS_POSE = Array.from({ length: 16 }, nouvellesOptions);
   const POSE_FANTOME = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0 };
-  const ETAT_COCKPIT = { regime: 0, volant: 0, rapport: 0, kmh: 0, roues: undefined, casse: false, passage: 1, rapportAvant: undefined,
+  const ETAT_COCKPIT = { regime: 0, volant: 0, braquage: 0, rapport: 0, kmh: 0, roues: undefined, casse: false, passage: 1, rapportAvant: undefined,
     derriere: null, ciel: null, brume: null, glaceVive: false, rouesDetail: 0,
     regard: 0, geste: null, gestePhase: 0, gesteCote: -1, gesteIntensite: 0, passageVisuel: null };
   const SUIVEURS = [], RESERVE_SUIVEURS = Array.from({ length: 16 }, () => ({ x: 0, z: 0, couleur: null })), AUCUN_SUIVEUR = Object.freeze([]);
@@ -4304,7 +4327,7 @@
     else if (vue === 'sol') cam = cameraSol(S, suivie, ps);
     else if (CAMERAS_DEMO.has(vue)) cam = cameraDemo(S, ps, S.planVu, vue);
     else if (ANCRAGES_CAMERAS[vue]) cam = cameraEmbarquee(ps, suivie.etat, vue);
-    else cam = vue === 'cockpit' ? cameraCockpit(S, ps, suivie.etat, S.tRendu, dtImage) : cameraPoursuite(S, ps, suivie.etat, dtImage, vue);
+    else cam = vue === 'cockpit' ? cameraCockpit(S, ps, suivie.etat, S.tRendu, dtImage, S.modeles[suivie.id]) : cameraPoursuite(S, ps, suivie.etat, dtImage, vue);
     S.poseSuivie = ps;
     if (B.cameraTransition && S.camTransition && S.camTransition.actif && VUES_COURSE.includes(vue) && !S.regardArriere && !S.reference && S.type !== 'demo') {
       cam = B.cameraTransition.appliquer(S.camTransition, cam, dtImage, { solY: ps.y, carPos: [ps.x, ps.y, ps.z], carCap: ps.cap });
@@ -4351,7 +4374,7 @@
           if (!B.cinema.valider(S.cinema, cam, cam.cible || [ps.x, ps.y + .65, ps.z], S.planVu, S.tRendu, aspect)) {
             S.planVu = B.realisateur.replier(S.real, co, 'cockpit', suivie.id);
             S.camCap = null; S.tete = null;
-            vue = 'cockpit'; cam = cameraCockpit(S, ps, suivie.etat, S.tRendu, dtImage);
+            vue = 'cockpit'; cam = cameraCockpit(S, ps, suivie.etat, S.tRendu, dtImage, S.modeles[suivie.id]);
             const cibleCockpit = [ps.x + Math.cos(ps.cap) * 2.2, ps.y + .75, ps.z + Math.sin(ps.cap) * 2.2];
             if (!B.cinema.valider(S.cinema, cam, cibleCockpit, S.planVu, S.tRendu, aspect)) {
               S.secoursCamera = S.planVu;
@@ -4415,10 +4438,11 @@
     // Le cadrage du cockpit a déjà transformé les deux glaces de cette voiture. Le champ
     // réfléchi et la projection CSS lisent les mêmes coins, même pendant une transition de caméra.
     const glacesCockpit = vue === 'cockpit' && S.cadrageCockpit?.glaces;
-    const glacesMonde = preparerChampsFaune(S, vue, cam, ps, P, champsActeurs, avecGlaces, glacesCockpit) || glacesCockpit;
+    const modeleSuivi = S.modeles[suivie.id];
+    const glacesMonde = preparerChampsFaune(S, vue, cam, ps, P, champsActeurs, avecGlaces, glacesCockpit, modeleSuivi) || glacesCockpit;
     // La simulation de la faune conserve les deux champs. Pour le dessin de cette image,
     // seuls les rétros à repeindre ont besoin du décor animé, des voitures et des embruns.
-    const planGlaces = planifierGlaces(S, cam, ps, dtImage, glacesMonde, avecGlaces, P);
+    const planGlaces = planifierGlaces(S, cam, ps, dtImage, glacesMonde, avecGlaces, P, modeleSuivi);
     if (champsActeurs) {
       const actifs = planGlaces ? planGlaces.masque : 0;
       champsActeurs.indetermine = !!(actifs & ~champsActeurs.masque);
@@ -4557,7 +4581,7 @@
       if (k === suivie.id && vue === 'cockpit') {
         const et = suivie.etat, atm = S.nature ? S.nature.ambiance.atmosphere : scene.decor.atmosphere, glaceVive = avecGlaces;
         const etc = ETAT_COCKPIT;
-        etc.regime = et.regime; etc.volant = et.volant; etc.rapport = et.rapport; etc.kmh = B.conduite.kmh(et);
+        etc.regime = et.regime; etc.volant = et.volant; etc.braquage = et.braquage; etc.rapport = et.rapport; etc.kmh = B.conduite.kmh(et);
         etc.rouesDetail = rouesDetail;
         etc.roues = rouesRendues(co.voitures[k]); etc.casse = !!(et.degats && et.degats.casse);
         etc.passage = pilote.passage; etc.rapportAvant = pilote.rapportAvant;
@@ -5874,6 +5898,19 @@
     const notice = enLigne && typeof statutTrollEnLigne === 'function' ? statutTrollEnLigne() : '';
     for (const id of ['p-troll-etat', 'pr-troll-etat']) if ($(id)) texte($(id), (disponible ? '' : 'Aperçu sonore indisponible. ') + notice);
   }
+  // Lot G1 : choix de la voiture (toute la grille) et teinte de la 205 du joueur, les autres prenant les suivantes.
+  function majChoixVoiture() {
+    const sel = $('p-teinte-205');
+    if (!B.voiture205 || !sel) return;
+    if (!sel.options.length) for (const c of B.voiture205.COULEURS) sel.add(new Option(c.nom, c.id));
+    for (const r of document.querySelectorAll('input[name="vehicule"]')) r.checked = r.value === reglages.vehicule;
+    sel.value = reglages.teinte205;
+    $('o-teinte-205').hidden = reglages.vehicule !== '205';
+  }
+  function voitureMenu() {
+    return modePrepa === 'enligne' || reglages.vehicule !== '205' || !B.voiture205 ? 'Monoplace'
+      : '205 GTI ' + B.voiture205.teinteDe(reglages.teinte205).nom;
+  }
   function majBilanArcade() {
     const k = conditionsDuDepart(), cat = CATALOGUE[reglages.circuit], nombre = pilotesMenu();
     texte($('p-bilan-circuit'), modePrepa === 'sans-fin' ? 'Route sans fin' : cat.nom);
@@ -5883,7 +5920,7 @@
     texte($('p-bilan-course'), modePrepa === 'chrono' ? 'Contre-la-montre · fantôme personnel' : modePrepa === 'sans-fin' ? 'Plage → Plaine → Montagnes · checkpoints & stations-service' : reglages.tours + ' tours · rivaux ' + ['faciles', 'normaux', 'coriaces'][reglages.difficulte]);
     texte($('p-bilan-saison'), NOMS_SAISON[k.saison] + ' · ' + NOMS_MOMENT[k.moment]);
     texte($('p-bilan-meteo'), nomMeteoCourse({ ...k, i: reglages.circuit }));
-    texte($('p-bilan-joueurs'), (nombre === 1 ? 'Un pilote local' : nombre === 2 ? 'Deux pilotes locaux' : nombre === 3 ? 'Trois pilotes locaux' : 'Quatre pilotes locaux') + (modePrepa === 'enligne' ? ' · en ligne' : ''));
+    texte($('p-bilan-joueurs'), (nombre === 1 ? 'Un pilote local' : nombre === 2 ? 'Deux pilotes locaux' : nombre === 3 ? 'Trois pilotes locaux' : 'Quatre pilotes locaux') + (modePrepa === 'enligne' ? ' · en ligne' : '') + ' · ' + voitureMenu());
     const gestes = { majeur: 'doigt d’honneur', poing: 'poing levé', salut: 'salut' };
     const klaxons = { classique: 'classique', ancien: 'ancien', mariage: 'mariage' };
     const choix = choixTrollLocaux(), pneus = choixPneusLocaux(), lignesTroll = [];
@@ -6157,6 +6194,8 @@
     if ($('p-vue-3')) $('p-vue-3').value = reglages.vue3; if ($('p-vue-4')) $('p-vue-4').value = reglages.vue4;
     for (const n of [0, 1, 2, 3]) for (const r of document.querySelectorAll('input[name="cmd' + n + '"]')) r.checked = commande(n) === r.value;
     for (const r of document.querySelectorAll('input[name="partage"]')) r.checked = (reglages.partage === 'cote' ? 'cote' : 'haut-bas') === r.value;
+    $('o-voiture').hidden = !B.voiture205 || modePrepa === 'enligne';
+    majChoixVoiture();
     $('o-tours').hidden = $('o-difficulte').hidden = modePrepa === 'chrono' || estSF;
     $('o-chrono').hidden = modePrepa !== 'chrono';
     const zone = $('circuits');
@@ -6380,6 +6419,8 @@
       if (ecran === 'preparation') { remplirPreparation(); majBilanArcade(); }
     }
     if (t.name === 'partage') { reglages.partage = t.value === 'cote' ? 'cote' : 'haut-bas'; sauverReglages(); }
+    if (t.name === 'vehicule' && B.voiture205) { reglages.vehicule = t.value === '205' ? '205' : 'monoplace'; sauverReglages(); majChoixVoiture(); }
+    if (t.name === 'teinte205' && B.voiture205) { reglages.teinte205 = B.voiture205.teinteDe(t.value).id; sauverReglages(); majChoixVoiture(); }
     if (/^r?cmd[0-3]$/.test(t.name) && NOMS_COMMANDES[t.value]) {
       const n = +t.name.slice(-1);
       reglages.commandes = [0, 1, 2, 3].map(commande); reglages.commandes[n] = t.value; souris.active = false; sauverReglages();

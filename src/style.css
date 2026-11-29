@@ -910,8 +910,10 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
 .arcade-preparation .resume-depart { flex: 1; }
 .arcade-preparation .resume-course { font-size: 13px; }
 .arcade-preparation .record { font-size: 11px; }
-.choix-troll .select-arcade { display: grid; grid-template-columns: 70px minmax(0,1fr); align-items: center; gap: 10px; width: 100%; margin: 0 0 10px; }
-.choix-troll .select-arcade > span { min-width: 0; padding: 0; margin: 0; min-height: 0; border: 0; background: none; text-align: left; font: 500 13px/1.4 var(--f-texte); text-transform: none; }
+.choix-troll .select-arcade, #o-voiture .select-arcade { display: grid; grid-template-columns: 70px minmax(0,1fr); align-items: center; gap: 10px; width: 100%; margin: 0 0 10px; }
+#o-voiture .select-arcade { margin: 6px 0 0; }
+#o-voiture .select-arcade[hidden] { display: none; }
+.choix-troll .select-arcade > span, #o-voiture .select-arcade > span { min-width: 0; padding: 0; margin: 0; min-height: 0; border: 0; background: none; text-align: left; font: 500 13px/1.4 var(--f-texte); text-transform: none; }
 .select-arcade select { min-width: 0; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #54616d; border-radius: 3px; background: #1b2630; color: #f2ecdf; cursor: pointer; }
 .select-arcade select:focus-visible { outline: 3px solid #eab261; outline-offset: 2px; }
 .choix-troll .discret { font-size: 13px; padding: 8px 12px; }

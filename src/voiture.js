@@ -517,27 +517,32 @@
   const RETRO = { x: 1.13, y: .700, z: .390, l: .152, h: .062, angle: .295, inclinaison: .1120 };
   // Repère d'une glace (k = −1 à gauche, 1 à droite) : normale vers le pilote et le haut, droite, haut.
   // La glace et son boîtier s'inclinent ensemble ; un plan vertical renverrait les yeux sur le sol.
-  function cadreGlace(k) {
-    const a = k * RETRO.angle, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(RETRO.inclinaison), sb = Math.sin(RETRO.inclinaison);
+  function cadreGlace(k, R = RETRO) {
+    const a = k * R.angle, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(R.inclinaison), sb = Math.sin(R.inclinaison);
     const n = [-ca * cb, sb, -sa * cb], w = [-sa, 0, ca], u = [ca * sb, cb, sa * sb];
-    return { k, c: [RETRO.x, RETRO.y, k * RETRO.z], n, w, u, m: [[-n[0], -n[1], -n[2]], u, w] };
+    return { k, c: [R.x, R.y, k * R.z], n, w, u, m: [[-n[0], -n[1], -n[2]], u, w] };
   }
   // Coins des deux glaces dans le monde (haut gauche, haut droit, bas droit, bas gauche, vus du pilote), leur centre,
   // leur normale et leur droite : jeu.js y pose l'image réelle de la scène arrière. dest : le résultat d'un appel
   // précédent, réécrit en place (aucun tableau neuf par image) ; sans lui, un résultat neuf. Les coins dans le repère
-  // de la voiture ne dépendent que de RETRO : calculés une fois.
-  const GLACES = [-1, 1].map(k => {
-    // Face tournée vers le pilote du fond de glace : centre à +2 mm, demi-épaisseur de 1,5 mm.
-    const g = cadreGlace(k), coin = (dz, dy) => g.c.map((v, i) => v + g.w[i] * dz + g.u[i] * dy + g.n[i] * .0035), l = RETRO.l / 2, h = RETRO.h / 2;
-    return { k, coins: [coin(-l, h), coin(l, h), coin(l, -h), coin(-l, -h)], c: g.c, n: g.n, w: g.w };
-  });
+  // de la voiture ne dépendent que du gabarit (RETRO, ou celui d'un véhicule importé : mod.glaces) : calculés une fois.
+  // garanties : côtés (−1 gauche, 1 droite) que le champ du cockpit garde entiers à l'écran (jeu.js, champCockpit) ;
+  // la monoplace garde ses deux glaces, une voiture à conduite à gauche la sienne seulement.
+  function glacesDe(R, garanties = [-1, 1]) {
+    return [-1, 1].map(k => {
+      // Face tournée vers le pilote du fond de glace : centre à +2 mm, demi-épaisseur de 1,5 mm.
+      const g = cadreGlace(k, R), coin = (dz, dy) => g.c.map((v, i) => v + g.w[i] * dz + g.u[i] * dy + g.n[i] * .0035), l = R.l / 2, h = R.h / 2;
+      return { k, coins: [coin(-l, h), coin(l, h), coin(l, -h), coin(-l, -h)], c: g.c, n: g.n, w: g.w, garantie: garanties.includes(k) };
+    });
+  }
+  const GLACES = glacesDe(RETRO);
   function tourne(o, M, v) { o[0] = M[0] * v[0] + M[3] * v[1] + M[6] * v[2]; o[1] = M[1] * v[0] + M[4] * v[1] + M[7] * v[2]; o[2] = M[2] * v[0] + M[5] * v[1] + M[8] * v[2]; return o; }
-  function glacesCockpit(ev, dest) {
-    const M = attitudeDans(MS, ev), P = ev.p;
-    const glaces = dest || GLACES.map(G => ({ k: G.k, coins: [trois(), trois(), trois(), trois()], centre: trois(), normale: trois(), droite: trois() }));
+  function glacesCockpit(ev, dest, mod) {
+    const M = attitudeDans(MS, ev), P = ev.p, gabarit = mod && mod.glaces || GLACES;
+    const glaces = dest || gabarit.map(G => ({ k: G.k, coins: [trois(), trois(), trois(), trois()], centre: trois(), normale: trois(), droite: trois(), garantie: true }));
     for (let i = 0; i < 2; i++) {
-      const G = GLACES[i], q = glaces[i];
-      q.k = G.k;
+      const G = gabarit[i], q = glaces[i];
+      q.k = G.k; q.garantie = G.garantie;
       for (let j = 0; j < 4; j++) monde(q.coins[j], M, G.coins[j], P);
       monde(q.centre, M, G.c, P); tourne(q.normale, M, G.n); tourne(q.droite, M, G.w);
     }
@@ -1100,7 +1105,14 @@
   function piece(shape, o, s, mat, color, extra) { return Object.assign({ shape, o, s, mat, color }, extra || {}); }
 
   const STOP_ETEINT = [.15, .008, .012], STOP_ALLUME = [1, .014, .006];
+  // Véhicules importés (src/voiture-205.js) : fabrique(livree, piece) rend un modèle complet (listes corps, moyens,
+  // simples, epave, interieur ; vehicule, sansPilote, sansRetro, oeil, glaces, volant, aiguilles), compilé ici comme la
+  // monoplace. Sa vue du siège pose la liste interieur, son volant et ses aiguilles, sans habitacle ni pilote procéduraux.
+  const VEHICULES = {};
+  function enregistrerVehicule(id, fabrique) { VEHICULES[id] = fabrique; }
   function modele(livree) {
+    const fabrique = livree && livree.vehicule ? VEHICULES[livree.vehicule] : null;
+    if (fabrique) { const mod = fabrique(livree, piece); preparer(mod); return mod; }
     const c1 = livree.couleur, c2 = livree.seconde || BLANC, casque = livree.casque || c2, combi = livree.combinaison || c1.map(v => v * .7);
     const corps = [], simples = [], moyennes = new Set();
     const P = (shape, o, s, mat, color, extra) => {
@@ -1277,6 +1289,7 @@
   function preparer(mod) {
     const e = etatRendu(mod);
     for (const li of [CORPS, SIMPLES, EPAVE, MOYENS]) tableDe(e, mod, li, 0);
+    if (mod.vehicule) { for (const li of [INTERIEUR, EPAVE]) tableDe(e, mod, li, 3); return; }
     for (const li of [CORPS, EPAVE]) { tableDe(e, mod, li, 3); tableRetro(e, mod, li); }
     e.habitacle = construireHabitacle(mod);
     e.pilote = construirePiloteExterieur(mod, e.habitacle);
@@ -1329,7 +1342,8 @@
     };
     // Préparer aussi les variantes moins fréquentes (overlay, vue du siège sans overlay et leurs LOD) :
     // un changement de caméra après le service ne doit ni compiler ni retrouver les anciennes sculptures.
-    for (let li = 0; li < NOMS_LISTES.length; li++) {
+    // Les quatre listes de la monoplace (INTERIEUR n'appartient qu'aux véhicules importés, sans service de pneus).
+    for (let li = CORPS; li <= MOYENS; li++) {
       for (let variante = 0; variante < 4; variante++) lier(tableDe(e, mod, li, variante), !!(variante & 2));
       lier(tableRetro(e, mod, li), false);
     }
@@ -1383,12 +1397,13 @@
   // la pose suivante de la même voiture dans la même variante : deux poses de la même voiture dans la même variante,
   // dans une même liste, se recouvriraient. jeu.js dessine chaque liste (vue du joueur 2, vue du joueur 1, glace)
   // avant de reposer la même voiture.
-  const CORPS = 0, SIMPLES = 1, EPAVE = 2, MOYENS = 3, NOMS_LISTES = ['corps', 'simples', 'epave', 'moyens'];
+  // INTERIEUR : vue du siège d'un véhicule importé (la monoplace pose corps et son habitacle)
+  const CORPS = 0, SIMPLES = 1, EPAVE = 2, MOYENS = 3, INTERIEUR = 4, NOMS_LISTES = ['corps', 'simples', 'epave', 'moyens', 'interieur'];
   const SANS_OPTIONS = Object.freeze({}), MS = new Float64Array(9);   // MS : attitude de la pose en cours
   function etatRendu(mod) {
     let e = mod.objetsRendu;
     if (e === undefined) {
-      e = { M3: [trois(), trois(), trois()], tables: new Array(16).fill(null), retro: [null, null, null, null], habitacle: null, pilote: null,
+      e = { M3: [trois(), trois(), trois()], tables: new Array(4 * NOMS_LISTES.length).fill(null), retro: [null, null, null, null], habitacle: null, pilote: null,
         pose: { matrice: new Float64Array(9), epoque: 0, s: Float64Array.of(0, 0, 0, 0, 0, 0, NaN),
           suspension: false, courses: new Float64Array(4), moyeux: [], pieces: new WeakMap(),
           centresLOD: new Float64Array(12), epoqueLOD: -1, orientation: 0, rotationsRoues: [], rotationsFixes: [],
@@ -1464,7 +1479,7 @@
       const objet = { shape: pc.shape, p: trois(), s: pc.s, r: t.rotM, mat: pc.mat, color: pc.color, surface: 'object' };
       const formesNez=PIECES_NEZ.get(pc.shape);
       if(formesNez || pc.numeroNez)t.nez.push({i:t.n,pc,formes:formesNez});
-      if (pc.feuStop) t.feuStop = objet;
+      if (pc.feuStop) { t.feuStop = objet; t.stopEteint = pc.color; }
       if (pc.usureRoue) objet.color = pc.color.slice();
       if (pc.usureRoue === 5) objet.s = pc.s.slice();
       if (pc.fx) { objet.fx = true; objet.alpha = pc.alpha; }
@@ -1472,12 +1487,14 @@
       const roue = pc.roue === undefined ? -1 : pc.roue;
       let groupe = null, fixe = null;
       if (roue >= 0) {
-        const m = aplatir(pc.m), w = ROUES[roue];
-        groupe = t.groupes.find(g => g.roue === roue && Object.is(g.tourne, pc.tourne) && memes(g.m, m)) || null;
+        // rayon propre à la pièce (véhicule importé) ; négatif : roue retournée d'un demi-tour, son axe local pointe
+        // vers l'autre côté, elle tourne donc en sens inverse dans son repère
+        const m = aplatir(pc.m), w = ROUES[roue], rayon = pc.rayon || w.r;
+        groupe = t.groupes.find(g => g.roue === roue && Object.is(g.tourne, pc.tourne) && g.rayon === rayon && memes(g.m, m)) || null;
         if (!groupe) {
-          let commun = e.pose.rotationsRoues.find(g => g.roue === roue && Object.is(g.tourne, pc.tourne) && memes(g.m, m));
-          if (!commun) e.pose.rotationsRoues.push(commun = { roue, tourne: pc.tourne, m, orientation: -1, s: new Float64Array(2), R: new Float64Array(9), r: trois() });
-          t.groupes.push(groupe = { n: t.groupes.length, roue, avant: w.avant, rayon: w.r, tourne: pc.tourne, m, commun, R: commun.R, r: trois() });
+          let commun = e.pose.rotationsRoues.find(g => g.roue === roue && Object.is(g.tourne, pc.tourne) && g.rayon === rayon && memes(g.m, m));
+          if (!commun) e.pose.rotationsRoues.push(commun = { roue, tourne: pc.tourne, rayon, m, orientation: -1, s: new Float64Array(2), R: new Float64Array(9), r: trois() });
+          t.groupes.push(groupe = { n: t.groupes.length, roue, avant: w.avant, rayon, tourne: pc.tourne, m, commun, R: commun.R, r: trois() });
         }
         objet.r = groupe.r;
       } else if (pc.m) {
@@ -1597,7 +1614,7 @@
   function poserTable(t, M, ev, sortie, roues, retro, detailRoues = 0, tete = null, sansPilote = false) {
     const px = ev.p[0], py = ev.p[1], pz = ev.p[2], v = ev.v || 0, rebond = ev.rebond;
     if (t.feuStop) {
-      t.feuStop.color = ev.feuStop ? STOP_ALLUME : STOP_ETEINT;
+      t.feuStop.color = ev.feuStop ? STOP_ALLUME : t.stopEteint;
       t.feuStop.emissive = ev.feuStop ? 4.5 : 0;
     }
     preparerNez(t,ev.zonesDegats);
@@ -1705,7 +1722,10 @@
   // pour toute attitude, sans pousser puis retirer aussitôt le reste de la caisse ni calculer ses rotations.
   // options = { roues, casse }, comme pour poser.
   function poserRetro(mod, ev, sortie, options) {
-    const o = options || SANS_OPTIONS, e = etatRendu(mod), t = tableRetro(e, mod, o.casse ? EPAVE : CORPS);
+    const o = options || SANS_OPTIONS, e = etatRendu(mod);
+    // caisse fermée (véhicule importé) : rien de la voiture ne passe le filtre sans sa carrosserie, la glace n'en montre rien
+    if (mod.sansRetro) return imbriquee(e.M3, actualiserPose(e.pose, ev));
+    const t = tableRetro(e, mod, o.casse ? EPAVE : CORPS);
     const M = actualiserPose(e.pose, ev);
     const pilote = !o.casse ? e.pilote : null;
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
@@ -1895,6 +1915,12 @@
   //          ciel, brume (couleurs du jour, pour les glaces des rétroviseurs) }
   function cockpit(mod, ev, sortie, etat) {
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
+    if (mod.vehicule) {
+      poserTable(tableDe(e, mod, etat.casse ? EPAVE : INTERIEUR, 3), M, ev, sortie, etat.roues, false, 0, null, true);
+      if (mod.volant && !etat.casse) poserVolant(e, mod.volant, M, ev, sortie, etat);
+      if (mod.aiguilles && mod.aiguilles.length && !etat.casse) poserAiguilles(e, mod.aiguilles, M, ev, sortie, etat);
+      return imbriquee(e.M3, M);
+    }
     if (ev.pilote) preparerPiloteExterieur(e.pilote, ev.pilote);
     poserTable(tableDe(e, mod, etat.casse ? EPAVE : CORPS, 3), M, ev, sortie, etat.roues, false,
       etat.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, etat.rouesDetail | 0)), ev.pilote ? e.pilote.tete : null, !!mod.sansPilote);
@@ -1905,6 +1931,50 @@
     habitacle(H, M, ev, sortie, etat);
     poserPiloteExterieur(e.pilote, 10, M, ev, sortie, false, !!mod.sansPilote);
     return imbriquee(e.M3, M);
+  }
+
+  // Volant d'un véhicule importé (mod.volant = { pieces, o, m, rapport, butee }) : pièces dans le repère du volant,
+  // pivot o (repère de la voiture), repère de repos m (colonnes, à plat). Il tourne autour de son axe y, tourné vers le
+  // conducteur, de −braquage × rapport (rapport de direction) : vu du siège, dans le sens des aiguilles d'une montre
+  // pour un virage à droite. braquage : angle physique des roues avant (etat.braquage), à défaut le volant (−1 à 1)
+  // fois 0,38 rad (braquage mécanique de conduite.js). Ses objets sont créés une fois, à la première vue du siège.
+  const MV = new Float64Array(9), MV2 = new Float64Array(9);
+  function poserVolant(e, V, M, ev, sortie, etat) {
+    let objets = e.volant;
+    if (!objets) objets = e.volant = V.pieces.map(pc => ({ shape: pc.shape, p: trois(), s: pc.s, r: trois(), mat: pc.mat, color: pc.color, surface: 'object', overlay: true }));
+    const braquage = Number.isFinite(etat.braquage) ? etat.braquage : (+etat.volant || 0) * .38;
+    const phi = Math.max(-V.butee, Math.min(V.butee, -braquage * V.rapport)), c = Math.cos(phi), s = Math.sin(phi), m = V.m;
+    // MV = m · Ry(phi), puis MV2 = M · MV
+    for (let k = 0; k < 3; k++) { MV[k] = c * m[k] - s * m[6 + k]; MV[3 + k] = m[3 + k]; MV[6 + k] = s * m[k] + c * m[6 + k]; }
+    produitDans(MV2, M, MV);
+    for (const objet of objets) { anglesDans(objet.r, MV2); monde(objet.p, M, V.o, ev.p); sortie.push(objet); }
+  }
+
+  // Aiguilles d'un véhicule importé (mod.aiguilles = [{ pieces, o, m, axe, angle(etat) }]) : pièces dans le repère de
+  // l'aiguille, pivot o (repère de la voiture), repère de repos m (colonnes, à plat), axe unitaire dans ce repère. Chacune
+  // tourne de angle(etat) radians autour de son axe, sens direct (règle de rotation des aiguilles de la 205). Objets
+  // créés une fois, à la première vue du siège.
+  // matriceAiguille : o = m · R(axe, t), R par la formule de Rodrigues, colonne par colonne
+  function matriceAiguille(o, m, axe, t) {
+    const c = Math.cos(t), s = Math.sin(t), C = 1 - c, x = axe[0], y = axe[1], z = axe[2];
+    const r0 = c + x * x * C, r1 = y * x * C + z * s, r2 = z * x * C - y * s;
+    const r3 = x * y * C - z * s, r4 = c + y * y * C, r5 = z * y * C + x * s;
+    const r6 = x * z * C + y * s, r7 = y * z * C - x * s, r8 = c + z * z * C;
+    for (let k = 0; k < 3; k++) {
+      const a = m[k], b = m[3 + k], d = m[6 + k];
+      o[k] = a * r0 + b * r1 + d * r2; o[3 + k] = a * r3 + b * r4 + d * r5; o[6 + k] = a * r6 + b * r7 + d * r8;
+    }
+    return o;
+  }
+  const MA = new Float64Array(9), MA2 = new Float64Array(9);
+  function poserAiguilles(e, A, M, ev, sortie, etat) {
+    let objets = e.aiguilles;
+    if (!objets) objets = e.aiguilles = A.map(a => a.pieces.map(pc => ({ shape: pc.shape, p: trois(), s: pc.s, r: trois(), mat: pc.mat, color: pc.color, surface: 'object', overlay: true })));
+    for (let i = 0; i < A.length; i++) {
+      const a = A[i];
+      produitDans(MA2, M, matriceAiguille(MA, a.m, a.axe, a.angle(etat)));
+      for (const objet of objets[i]) { anglesDans(objet.r, MA2); monde(objet.p, M, a.o, ev.p); sortie.push(objet); }
+    }
   }
 
   // ---------------------------------------------------------------- habitacle de la vue cockpit
@@ -2893,5 +2963,5 @@
     for (let i = 0; i < F.objets.length; i++) { monde(F.objets[i].p, M, F.o[i], P); sortie.push(F.objets[i]); }
   }
 
-  B.voiture = { modele, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
+  B.voiture = { modele, enregistrerVehicule, matriceAiguille, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
 })(globalThis.BITUME = globalThis.BITUME || {});

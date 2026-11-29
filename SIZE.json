@@ -1,8 +1,8 @@
 {
-  "version": "0.2.360",
-  "raw": 18583126,
-  "gzip": 5000975,
-  "sha256": "6a8dd394bda176c4eb3d8063687c8ea57b39a6970df7f371094352f5ed786b74",
+  "version": "0.2.361",
+  "raw": 20455642,
+  "gzip": 6055142,
+  "sha256": "39de6084643b701628a363b78aa1dffbfd1624ff2fb295ab962160d39b420f53",
   "sources": {
     "ferro/surface.js": 3499,
     "ferro/render-shared.js": 82520,
@@ -85,12 +85,14 @@
     "public.js": 78727,
     "main.js": 33814,
     "cockpit-matieres.js": 1774,
-    "voiture.js": 208291,
+    "voiture.js": 213882,
+    "voiture-205-data.js": 1848112,
+    "voiture-205.js": 14401,
     "eau-carrosserie.js": 19420,
     "animaux.js": 174373,
     "traces.js": 61584,
-    "echappement.js": 30838,
-    "feu-moteur.js": 17354,
+    "echappement.js": 30996,
+    "feu-moteur.js": 17524,
     "expressions-pilote.js": 17062,
     "cinema.js": 23222,
     "realisateur.js": 14279,
@@ -118,8 +120,8 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 550629,
-    "index.html": 85986,
-    "style.css": 216780
+    "jeu.js": 553941,
+    "index.html": 86498,
+    "style.css": 216941
   }
 }
