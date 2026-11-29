@@ -17,8 +17,15 @@ jobs:
       - run: |
           mkdir -p mesures
           node --version
-          for i in 1 2 3 4 5; do node tools/chrono-cold.cjs "$PWD" >> mesures/froid.jsonl; done
-          node --cpu-prof --cpu-prof-interval=100 --cpu-prof-dir=mesures tools/chrono-cold.cjs "$PWD" > mesures/profil.jsonl
+          for n in avant essai2 essai3; do
+            cp tools/probe/$n.js src/decor.js
+            for i in 1 2 3; do node tools/chrono-cold.cjs "$PWD" >> "mesures/$n.jsonl"; done
+          done
+          cp tools/probe/avant.js src/decor.js
+          for n in "--max-semi-space-size=32" "--max-semi-space-size=64" "--maglev" "--no-concurrent-recompilation" "--no-lazy" "--always-sparkplug"; do
+            for i in 1 2 3; do node "$n" tools/chrono-cold.cjs "$PWD" >> "mesures/flags${n}.jsonl"; done
+          done
+          cp mesures/avant.jsonl mesures/froid.jsonl
           cat mesures/froid.jsonl
       - uses: actions/upload-artifact@v4
         with:
