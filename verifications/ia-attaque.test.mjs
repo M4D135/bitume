@@ -51,7 +51,7 @@ check('la même capacité d attaque contre une autre IA (pas de convoi centré s
   for (let k = 0; k < 1200 && !vise; k++) { B.course.pas(co, NEUTRE, DT); vise = co.voitures[4].ia.cible === 3 && co.voitures[4].ia.attaque; }
   assert.ok(vise, 'aucune IA ne s est engagée contre une autre IA');
 });
-for (const mode of ['récupération', 'service']) check('une IA contourne une voiture en ' + mode + ' sans l’attaquer', () => {
+for (const mode of ['récupération', 'service']) check(mode === 'service' ? 'une IA en piste passe un box occupé sans attaquer ni entrer dans les stands' : 'une IA contourne une voiture en récupération sans l’attaquer', () => {
   const co = course(23, 3, 2), garage = co.c.stands;
   const recupere = mode === 'récupération';
   const s = recupere ? 800 : garage.sBox, d = recupere ? 0 : garage.dBox;
@@ -59,8 +59,8 @@ for (const mode of ['récupération', 'service']) check('une IA contourne une vo
   const arret = co.voitures[3], suivi = co.voitures[1];
   placer(co, 3, s, d, 0);
   // Une récupération ne dure que 0,65 s. Le suiveur est déjà décalé dans le même couloir.
-  // Le service dure plus longtemps et permet d'observer la manœuvre depuis 48 m.
-  placer(co, 1, s - (recupere ? 20 : 48), d - (recupere ? 2.15 : 1.6), 44);
+  // Dans les stands séparés, le rival de course reste sur la chaussée principale.
+  placer(co, 1, s - (recupere ? 20 : 48), recupere ? d - 2.15 : garage.cote * (co.c.largeur / 2 - 1.6), 44);
   if (recupere) B.conduite.declencherAccident(arret.etat, {});
   else {
     arret.humain = true;
@@ -75,6 +75,10 @@ for (const mode of ['récupération', 'service']) check('une IA contourne une vo
       evite = true;
       assert.equal(suivi.ia.attaque, false, 'le contournement est classé comme attaque');
     }
+    if (!recupere) {
+      assert.notEqual(suivi.ia.cible, arret.id);
+      assert.ok(!B.course.dansLaVoie(co.c, suivi.etat, garage));
+    }
     if (!double && B.circuit.ecart(co.c, arret.etat.s, suivi.etat.s) >= 0) {
       double = true;
       assert.ok(B.course.horsService(arret.etat), 'la voiture doit encore être immobilisée au passage');
@@ -83,7 +87,8 @@ for (const mode of ['récupération', 'service']) check('une IA contourne une vo
     }
   }
   assert.equal(co.statsIa.attaques, 0, 'une voiture hors service a été attaquée');
-  assert.ok(evite && double && B.circuit.ecart(co.c, arret.etat.s, suivi.etat.s) > 10, 'le suiveur doit ressortir devant');
+  assert.equal(evite, recupere);
+  assert.ok(double && B.circuit.ecart(co.c, arret.etat.s, suivi.etat.s) > 10, 'le suiveur doit ressortir devant');
 });
 check('délai entre deux engagements : pas d enchaînement immédiat sur la même cible', () => {
   const co = duel(24, { id: 3, v: 34 }, { id: 4, v: 34 + 9, gap: 20 });

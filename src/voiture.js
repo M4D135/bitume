@@ -148,8 +148,8 @@
       }
     }
   }
-  function forme(nom, triangles) {
-    const n = C.normaliser(triangles), f = { nom: 'bitume-' + nom, centre: n.centre, taille: n.taille, triangles: n.triangles.length, tri: n.triangles };
+  function forme(nom, triangles, bornes) {
+    const n = C.normaliser(triangles, bornes), f = { nom: 'bitume-' + nom, centre: n.centre, taille: n.taille, triangles: n.triangles.length, tri: n.triangles };
     if (nom.startsWith('main-')) partagerCoordonneesMain(n.triangles);
     const R = globalThis.window && globalThis.window.FRender;
     if (R && R.forme) R.forme(f.nom, n.triangles);
@@ -312,10 +312,10 @@
 
   // La découpe garde ses proportions sur le dessus du ponton qui se resserre vers la roue arrière.
   // Les profondeurs suivent la peau, même sur la partie arrondie du plateau.
-  const PONTON_PRISE = [[-.97, .425], [-.735, .488], [-.735, .512], [-.97, .575]]
+  const PONTON_PRISE = [[-.855, .425], [-.64, .488], [-.64, .512], [-.855, .575]]
     .map(([x, z]) => [x, z * profilPonton(x).l / .72]);
   const hautPrise = PONTON_PRISE.map(([x, z]) => [x, dessusPonton(x, z), z]);
-  const basPrise = hautPrise.map(([x, y, z]) => [x, y - (.043 - .029 * (x + .97) / .235), z]);
+  const basPrise = hautPrise.map(([x, y, z]) => [x, y - (.043 - .029 * (x + .855) / .215), z]);
   const plancherDecoupe = Math.min(...basPrise.map(p => p[1])) - .015;
 
   const plansPrisme = (contour, axes, min, max) => {
@@ -398,7 +398,10 @@
     for (let i = 0; i < haut.length; i++) { const j = (i + 1) % haut.length;
       quad(parois, haut[i], haut[j], bas[j], bas[i], [milieuPrise[0] - (haut[i][0] + haut[j][0]) / 2, 0, milieuPrise[1] - (haut[i][2] + haut[j][2]) / 2]); }
     for (let i = 1; i + 1 < bas.length; i++) orientee(parois, bas[0], bas[i], bas[i + 1], [0, 1, 0]);
-    forme('pontons-conduits', deuxCotes(C.lisser(parois, 70)));
+    const conduits = deuxCotes(C.lisser(parois, 70)), bornesConduits = C.boite(conduits);
+    // Garder l’ancrage longitudinal commun aux poses, aux rétroviseurs et aux modèles distants.
+    bornesConduits.lo[0] = Math.min(-.97, bornesConduits.lo[0]);
+    forme('pontons-conduits', conduits, bornesConduits);
     // Montants de grille peints, réunis en un seul maillage. Aucun barreau au loin.
     const grille = [], joints = [];
     for (let i = 0; i < 22; i++) {

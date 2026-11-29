@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 // Même décor dans Node et dans la VM sans botanique. decor.js charge ces quatre dépendances
 // automatiquement en CommonJS ; la VM ne possède pas require et doit les recevoir explicitement.
 const MODULES = ['graphismes', 'carene', 'circuit', 'ecologie', 'saisons', 'vegetation',
-  'chaussee', 'virages', 'baikal', 'batiments', 'decor', 'botanique'];
+  'chaussee', 'virages', 'baikal', 'batiments', 'mouvements-stand-data', 'mouvements-stand', 'equipe-stands', 'decor', 'botanique'];
 for (const n of MODULES) require('../src/' + n + '.js');
 const B = globalThis.BITUME, D = B.decor;
 let controles = 0;
@@ -138,6 +138,9 @@ verifier('mobilier : bascules historiques conservées, seuils propres aux seuls 
         assert.equal(genres.size, 1, `${d.theme} ${q} : détails architecturaux mélangés au mobilier`);
         assert.equal(l.bascule, 180, `${d.theme} ${q} : détails des maisons/postes`);
         details++; detailsVerifies++;
+      } else if (genres.has('box-service')) {
+        assert([520,900].includes(l.bascule));
+        if(l.objets.some(o=>o.partie==='panneau-voie')) voiesVerifiees++;
       } else if (genres.has('voie-service')) {
         assert.equal(genres.size, 1, `${d.theme} ${q} : voie de service mélangée au mobilier`);
         assert.equal(l.bascule, 260, `${d.theme} ${q} : repères de la voie de service`);

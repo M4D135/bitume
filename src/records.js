@@ -6,7 +6,7 @@
    * L’ancien stockage enrichi reste lisible. Chaque nouvelle physique possède sa clé d’écriture.
    */
 
-  const VERSION_PHYSIQUE = 'p56';   // relief adouci du 28/11 (même clé que PHYSIQUE dans jeu.js)
+  const VERSION_PHYSIQUE = 'p57';   // mêmes tracés et solides que PHYSIQUE dans jeu.js
   const ARCHIVE_ENRICHIE = 'bitume.records.v2';
   const STORAGE_KEY = ARCHIVE_ENRICHIE + '.' + VERSION_PHYSIQUE;
 
@@ -175,7 +175,10 @@
   }
 
   function courants(table) {
-    return Object.fromEntries(Object.entries(table).filter(([cle]) => cle.endsWith(':' + VERSION_PHYSIQUE)));
+    return Object.fromEntries(Object.entries(table).filter(([cle]) => {
+      const physique = cle.slice(cle.lastIndexOf(':') + 1);
+      return physique === VERSION_PHYSIQUE || physique.startsWith(VERSION_PHYSIQUE + '-');
+    }));
   }
 
   function sauverTout(table, storage) {

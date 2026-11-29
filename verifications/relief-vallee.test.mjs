@@ -29,7 +29,7 @@ test('la couronne alpine se raccorde aux vrais sommets des tuiles et reste hors 
   const c = creerCircuitCatalogue(B,catalogueJeu.find(x=>x.id==='larche'));
   const d = B.decor.construire(c,{qualite:'low',saison:'ete',vegetation:false});
   const collines = d.nappes.filter(n=>n.surfaceType==='panorama');
-  assert(d.nappes.every(n => (n.vertexTint==='smooth') === ['terrain','panorama'].includes(n.surfaceType)));
+  assert(d.nappes.every(n => (n.vertexTint==='smooth') === ['accotement','terrain','panorama'].includes(n.surfaceType)));
   const terrain = new Map();
   for (const n of d.nappes.filter(n=>n.surfaceType==='terrain')) {
     for (let k=0;k<n.sommets.length;k+=13) terrain.set(n.sommets[k]+','+n.sommets[k+2],n.sommets.subarray(k,k+13));
@@ -83,7 +83,7 @@ test('la couronne alpine se raccorde aux vrais sommets des tuiles et reste hors 
   console.log(joints+' sommets de raccord et '+triangles+' triangles de panorama');
 });
 
-test('les bordures peintes utilisent le béton en détail enrichi et gardent le contact vibreur sur les onze circuits', () => {
+test('les bordures peintes gardent le matériau de vibreur et le contact correspondant sur chaque circuit', () => {
   for (const def of catalogueJeu) {
     const c=creerCircuitCatalogue(B,def), options={qualite:'low',saison:'ete',vegetation:false,organique:true};
     const route = mode => B.decor.construire(c,{...options,matieres:mode}).nappes.filter(n=>n.surfaceType==='accotement');
@@ -93,8 +93,10 @@ test('les bordures peintes utilisent le béton en détail enrichi et gardent le 
       const a=actuel[i], b=original[i];
       assert.deepEqual(a.indices,b.indices);
       assert.deepEqual(a.surfacesPhysX,b.surfacesPhysX);
-      for (let k=9;k<a.sommets.length;k+=13) if (a.sommets[k]===22) {
-        assert.equal(b.sommets[k],14);
+      for (let t=0;t<a.surfacesPhysX.length;t++) if (a.surfacesPhysX[t]===2) {
+        const k=13*a.indices[3*t+2]+9;
+        assert.equal(a.sommets[k],14.25);
+        assert.equal(b.sommets[k],14.25);
         convertis++;
       }
     }

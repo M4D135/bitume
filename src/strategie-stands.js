@@ -270,6 +270,9 @@
       const direction = (obstacle.d - axe) * cote > 2 ? -cote : cote;
       dVise = clamp(obstacle.d + direction * ecartement, dMin, dMax);
     }
+    // Les voitures devant réduisent le couloir admissible en marche avant. Garder
+    // à part les bords fixes pour juger un recul, avec sa propre garde arrière.
+    const bordReculMin = dMin, bordReculMax = dMax;
     // Les mêmes emprises que l'IA ordinaire : garder un intervalle réel avant de se rabattre ou d'avancer.
     for (let i = 0; i < V.length; i++) {
       const o = V[i]; if (o === v) continue;
@@ -310,7 +313,7 @@
     if (p.recul) {
       const parcouru = Math.max(0, -ecart(c, p.reculS, e.s));
       const vitesseRecul = Math.max(0, -e.v), distanceFreinage = vitesseRecul * vitesseRecul / 8;
-      const bordLibre = e.d > dMin+.25 && e.d < dMax-.25;
+      const bordLibre = e.d > bordReculMin+.25 && e.d < bordReculMax-.25;
       if (p.recul === 1 && (parcouru + distanceFreinage >= PARAMS.reculDistance ||
         maintenant - p.reculDebut >= PARAMS.reculDuree || espaceArriere < distanceFreinage + 2 || !bordLibre)) p.recul = 2;
       if (p.recul === 2 && e.v >= 0 && e.rapport !== -1) p.recul = 0;

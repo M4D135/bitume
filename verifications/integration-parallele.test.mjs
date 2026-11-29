@@ -34,7 +34,8 @@ function banc(type = 'duo', locaux = [3, 7], nombre = 8) {
   Object.defineProperty(contexte, 'webkitAudioContext', { get() { throw new Error('Le raccord crée un contexte audio'); } });
   for (const nom of ['expressions-pilote.js', 'son.js'])
     vm.runInContext(readFileSync(path.join(racine, 'src', nom), 'utf8'), contexte, { filename: nom });
-  vm.runInContext('var B = BITUME; var reglages = {}; var ecran = "course"; var son = null;', contexte);
+  // aucune scène ni moteur dans ce banc (raccord Troll/expressions) : le préchargement des lots de rendreImage reste inactif
+  vm.runInContext('var B = BITUME; var reglages = {}; var ecran = "course"; var son = null; var scene = null, rendu = null, retro = {}, curseurMaintien = 0, curseurMaintienRetro = 0;', contexte);
   vm.runInContext(extraire('configurerTrollLocaux') + '\n' + extraire('consommerTroll') + '\n' + imageProposee, contexte);
   const X = contexte.BITUME.expressionsPilote, appels = [], ordre = [], buffers = [];
   const sortieSon = { evenement(nom, audio) { ordre.push('son'); appels.push({ nom, ...copie(audio) }); buffers.push(audio); return true; } };
@@ -67,7 +68,10 @@ test('assemblage réel : un raccord unique avant J2/J1 et instruments communs', 
   const consommation = source.indexOf('consommerTroll(S, poses);', debutImage);
   const j2 = source.indexOf('rendreVue(S.vueJ2', debutImage);
   assert(actualiser < consommation && consommation < j2);
-  assert(!extraire('provoquer').includes('son'));
+  // provoquer ne joue aucun son lui-même (le son part de consommerTroll) ; on retire les commentaires
+  // pour ne pas confondre le module `son` avec le mot français « son » d'une phrase.
+  const provoquerCode = extraire('provoquer').replace(/\/\/[^\n]*/g, '');
+  assert(!/\bson\b/.test(provoquerCode) && !/activerSon/.test(provoquerCode), 'provoquer ne référence ni le module son ni activerSon');
   // Le cadrage réel et le champ sont couverts par cockpit-visibilite.test.mjs et
   // options-image.test.mjs ; le raccord Troll n'impose pas une inclinaison historique.
   assert(source.includes('pilote.regime = etatPilote.regime; pilote.kmh = B.conduite.kmh(etatPilote);'));
@@ -195,7 +199,7 @@ const creerReseau = new Function('B', `
   let conditionsPreparation=null,conditionsPreparationCle='';
   const messages=[],departs=[],elements=new Map(),temporisations=new Map();let numero=0;
   const setTimeout=(f,ms)=>{const id=++numero;temporisations.set(id,{f,ms});return id;},clearTimeout=id=>temporisations.delete(id);
-  const $=id=>{if(!elements.has(id))elements.set(id,{hidden:false,textContent:'',innerHTML:'',classList:{add(){},remove(){}}});return elements.get(id);};
+  const $=id=>{if(!elements.has(id))elements.set(id,{hidden:false,textContent:'',innerHTML:'',setAttribute(){},focus(){},classList:{add(){},remove(){}}});return elements.get(id);};
   const document={querySelector:$,querySelectorAll:()=>[]},texte=(e,t)=>e.textContent=t,classe=()=>{};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   ${source.match(/  const CATALOGUE = \[[\s\S]*?\n  \];/)[0]}

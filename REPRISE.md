@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, qualification 0.2.375
+
+Les 274 suites du jeu passent, dont les 47 en échec sur 0.2.372. Les neuf manœuvres en file aux stands passent avec les vrais obstacles. Les nouveaux obstacles et les itinéraires rallye ouvrent une génération physique p57. Deux replays PhysX indépendants ont produit les mêmes 54 empreintes. Les chronos enrichis de la 205 sont conservés au rechargement.
+
+Le garage, le pilote, les feux arrière, le volant, les chemins et le Grand Huit sont intégrés. FERRO 0.3.43 éclaire le toit, les flancs et le dessous des véhicules selon la répartition des couleurs du ciel et du sol. Le simulateur iPhone 17 affiche la 205 sous la pluie et rend 59,9 images/s sur l’Ovale en paysage, profil léger. [Mesures, résultats détaillés et limites](docs/reprise/rapports/205-rallye-0.2.375/QUALIFICATION.json).
+
 ## 29 novembre 2026, qualification 0.2.374
 
 La 205 et sa teinte sont maintenant transmises entre l’hôte et les invités. Le garage et le dépôt de pluie sur le pare-brise ont été rejoués dans Safari du simulateur iPhone 17 avec WebGL2. Les trois chemins de chaque circuit rendent un contact terre dans PhysX, y compris le Grand Huit. Deux lancements de 205 à 80 et 105 km/h franchissent la route basse et retombent sur la branche supérieure.

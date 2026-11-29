@@ -150,13 +150,15 @@ test('12F4 voiture derrière la file : recul sûr puis sortie quand elle libère
     v.etat.stands = {phase: 'voie', t: 0, repare: false};
     const depart = arriere.etat.s, replacements = arriere.etat.repositionnements || 0;
     let attenteObservee = false, reculHumain = false;
-    const resultat = quitter(co, 40, {
-      commandes: t => [NEUTRE, t < 8 ? NEUTRE : {...NEUTRE, marcheArriere: true}],
+    // Les huit secondes imposées au bloqueur s’ajoutent à la fenêtre de sortie des autres scénarios.
+    const attenteArriere = 8;
+    const resultat = quitter(co, attenteArriere + 40, {
+      commandes: t => [NEUTRE, t < attenteArriere ? NEUTRE : {...NEUTRE, marcheArriere: true}],
       observer(t, voiture) {
         assert.equal(arriere.etat.repositionnements || 0, replacements);
-        if (t < 8) {
+        if (t < attenteArriere) {
           assert.ok(Math.abs(B.circuit.ecart(co.c, depart, arriere.etat.s)) < .05, 'la voiture arrière attend à sa place');
-          if (t > 7) attenteObservee = Math.abs(voiture.etat.v) < .5;
+          if (t > attenteArriere - 1) attenteObservee = Math.abs(voiture.etat.v) < .5;
         } else reculHumain ||= B.circuit.ecart(co.c, depart, arriere.etat.s) < -8 && arriere.etat.v < -1;
       }
     });
@@ -232,8 +234,16 @@ test('12F4 joueur qui redémarre pendant le dégagement : restitution réelle à
       bloqueurMobile: true,
       commandes(t) {
         if (redemarrage === null && v.etat.v < -.5) redemarrage = t;
-        // Les commandes de conduite font partir le joueur et suivre la route ; aucun état reçu ou déplacement forcé.
-        return redemarrage === null ? NEUTRE : B.course.commandesIA(co, humain);
+        if (redemarrage === null) return NEUTRE;
+        // Le joueur suit l’allée jusqu’à la sortie du muret, puis roule sur la piste.
+        // Toutes ses actions passent par les mêmes commandes que le volant et les pédales.
+        const e = humain.etat;
+        if (e.s > S.fin + 8) return B.course.commandesIA(co, humain);
+        const regard = 6 + .6 * e.v, axe = B.circuit.axeStands(co.c, e.s + regard);
+        const cap = Math.atan2(axe - e.d, regard);
+        const k = B.circuit.echantillon(co.c,e.s).courbure + 2*(cap - e.psi) / regard;
+        const volant = e.v < 5 ? Math.atan(B.conduite.PARAMS.empattement*k) / B.conduite.PARAMS.braquageMeca : B.conduite.volantPour(e,k);
+        return {...NEUTRE, gaz: e.v < 15 ? .60 : 0, frein: e.v > 16 ? .3 : 0, volant: Math.max(-1,Math.min(1,volant))};
       },
       observer(t, voiture, ev) {
         assert.equal(humain.etat.repositionnements || 0, replacements, 'le joueur redémarre sans secours');

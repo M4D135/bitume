@@ -2224,10 +2224,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         if (masqueHerbe) for (const t of n.herbeTriangles || []) for (let j=0; j<3; j++) masqueHerbe[n.indices[t+j]] = 1;
         for (let v=0; v<n.sommets.length/13; v++) {
           const j=v*13;
-          const neigeRocher=saison.neige && th.montagnes && n.surfaceType==='terrain' && n.sommets[j+4]>.45;
+          const neigePlateau = saison.neige && th.aride && n.surfaceType === 'terrain' && n.sommets[j+4] > .65;
+          const neigeRocher = neigePlateau || (saison.neige && th.montagnes && n.surfaceType === 'terrain' && n.sommets[j+4] > .45);
           const partSaison=n.coefficientsSaison ? (masqueHerbe[v] || neigeRocher ? n.coefficientsSaison[v]/255 : 0)
             : n.surfaceType==='accotement' ? Number(n.sommets[j+9]===8)
-            : masqueHerbe[v] ? lisse(.47,.82,n.sommets[j+4])*(n.surfaceType==='terrain' && th.eau!==undefined ? lisse(th.eau+.7,th.eau+4,n.sommets[j+1]) : 1) : 0;
+            : masqueHerbe[v] || neigePlateau ? lisse(.47,.82,n.sommets[j+4])*(n.surfaceType==='terrain' && th.eau!==undefined ? lisse(th.eau+.7,th.eau+4,n.sommets[j+1]) : 1) : 0;
           if (!partSaison) continue;
           const k = v * 13, x = n.sommets[k], z = n.sommets[k + 2];
           if (ecologie) ecologie.echantillonner(x, z, habitat);
@@ -3113,7 +3114,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       return { marqueurs };
     }
     const lieuxDest = poserParPaysage(B.destinations);
-    if (organique && c.stands && B.equipeStands && B.equipeStands.construireDecors) {
+    if ((organique || architecture) && c.stands && B.equipeStands?.construireDecors) {
       B.equipeStands.construireDecors(c, terrain, (objets,loin,x,z)=>{
         for (const o of objets) emprisesVerifiees.add(o);
         for (const o of loin) emprisesVerifiees.add(o);

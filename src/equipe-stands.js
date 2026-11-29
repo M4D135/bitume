@@ -86,6 +86,8 @@
     function bloc(s,d,y,shape,sx,sy,sz,col,mat,lointain=false,partie='atelier') {
       const rep=ancrage(c,s,d),o=piece(shape,[sx,sy,sz],mat,col);
       xyz(o.p,rep.x,rep.y+y,rep.z); o.r[1]=-rep.cap; o.architecture='box-service'; o.partie=partie;
+      if (partie === 'pied-portique' || partie === 'fond' || partie === 'retour' || partie === 'poteau')
+        B.decor?.marquerSolide?.(o, 'box-' + partie);
       objets.push(o); if(lointain)loin.push(o); return o;
     }
     function garage(x,z,y,shape,sx,sy,sz,col,mat,loin=false,partie) {

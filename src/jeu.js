@@ -121,7 +121,8 @@
   // records et fantômes suivent la physique : ceux de l'essai 0.1 (avant le modèle à deux essieux) ne se comparent plus
   // p56 (28/11) : relief adouci (Larche sans marches ni contre-dévers, crêtes ≤ 0,4 g) — David, 18/11 : « records et
   // fantômes repartent à zéro avec le nouveau relief ».
-  const PHYSIQUE = 'p56', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p57 : tracés rallye, ornières, nouveau gabarit de la 205 et obstacles physiques des stands.
+  const PHYSIQUE = 'p57', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
   const PHYSIQUE_205 = 'g2';
   const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');
@@ -8111,7 +8112,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, indexRegisteredShapes: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.

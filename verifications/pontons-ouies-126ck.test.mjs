@@ -26,13 +26,13 @@ test('ouïes de flanc : passage libre à travers la peau puis fond réellement e
 });
 test('lèvres et rétrécissement vers l’avant sont maintenus dans les deux peaux',()=>{
  for(const nom of ['pontons','loin-caisse'])for(const k of [-1,1])for(const [x,y] of [[.08,.37],[.75,.40],[.32,.285],[.32,.45],[.67,.34]])
-  assert(coupe(mesh(nom),[x,y,k*.80],[x,y,k*.63]),`bord perdu ${nom} ${x}/${y}`);
+  assert(coupe(mesh(nom),[x,y,k*.80],[x,y,k*.38]),`bord perdu ${nom} ${x}/${y}`);
 });
 test('grille fine : montants réels et intervalles libres, sans masquer le fond',()=>{
  const grille=mesh('pontons-grilles');
  for(const k of [-1,1]){
-  for(const x of [.113,.227,.341,.455])assert(coupe(grille,[x,.37,k*.80],[x,.37,k*.66]),'montant absent');
-  for(const x of [.12725,.24125,.35525,.46925])assert(!coupe(grille,[x,.37,k*.80],[x,.37,k*.66]),'intervalle bouché');
+  for(const x of [.113,.227,.341,.455])assert(coupe(grille,[x,.37,k*.80],[x,.37,k*.59]),'montant absent');
+  for(const x of [.12725,.24125,.35525,.46925])assert(!coupe(grille,[x,.37,k*.80],[x,.37,k*.59]),'intervalle bouché');
  }
 });
 test('prises arrière sur le dessus : deux dépressions ouvertes avec leur rampe',()=>{
@@ -50,10 +50,10 @@ test('prises arrière sur le dessus : deux dépressions ouvertes avec leur rampe
  }
  for (const nom of ['pontons', 'loin-caisse']) for (const cote of [-1, 1]) {
   const peau = mesh(nom);
-  for (const [x, z] of [[-.94, .355], [-.94, .383], [-.94, .406], [-.87, .408]]) {
-   const interieur = hauteur(peau, x, cote * .315), exterieur = hauteur(peau, x, cote * .448);
+  for (const [x, z] of [[-.83, .332], [-.83, .354], [-.83, .369], [-.76, .364]]) {
+   const interieur = hauteur(peau, x, cote * .29), exterieur = hauteur(peau, x, cote * .423);
    assert(interieur != null && exterieur != null, 'plateau disparu autour de la prise');
-   const plateau = interieur + (exterieur - interieur) * (z - .315) / (.448 - .315);
+   const plateau = interieur + (exterieur - interieur) * (z - .29) / (.423 - .29);
    assert.equal(hauteur(peau, x, cote * z), null, 'toit non ouvert ' + nom);
    const rampe = hauteur(fond, x, cote * z);
    assert(rampe != null && rampe < plateau - .012 && rampe > plateau - .060, 'rampe hors du ponton ' + nom);

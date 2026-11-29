@@ -1,4 +1,6 @@
-# FERRO — référence commune 0.3.41
+# FERRO — référence commune 0.3.43
+
+La version 0.3.43 projette le ciel diffus sur les trois termes zonaux des harmoniques sphériques d’ordre deux. BITUME active cette lumière par `skyIrradiance` en course et au garage. Trois coefficients RVB partagés entre WebGPU et WebGL2 remplacent l’ambiant vertical dans le programme de monde existant.
 
 Décision de David du 16 novembre 2026 : entièrement procédural, aucun plafond de taille du code ni du build. Moteur prioritaire, atelier secondaire.
 

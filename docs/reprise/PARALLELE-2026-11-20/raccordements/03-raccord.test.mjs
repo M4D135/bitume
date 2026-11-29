@@ -25,10 +25,12 @@ const make = new Function('B', `
   const document = { querySelectorAll: () => buttons, addEventListener: (n,f) => ecouteurs.set(n,f) };
   let modePrepa='course',ecran='preparation',son=null,retire=0,sauve=0;
   const EL={R:null},reglages={circuit:0,tours:3,difficulte:1,trollPilotes:[{geste:'salut',klaxon:'ancien'},{geste:'poing',klaxon:'mariage'}]};
+  // lot C : pilotesMenu() suit le nombre réel de pilotes locaux (jeu.js) ; hors réseau partagé, un seul
+  const joueursLocaux = () => [1, 2, 3, 4].includes(+reglages.joueursLocaux) ? +reglages.joueursLocaux : 1;
   const CATALOGUE=[{nom:'Val-Brûlé'}], NOMS_SAISON={ete:'été'}, NOMS_MOMENT={jour:'jour'},NOMS_PNEUS={slicks:'Slicks',pluie:'Pluie'};
   const texte=(el,t)=>el.textContent=t, conditionsDuDepart=()=>({saison:'ete',moment:'jour'}),nomMeteoCourse=()=> 'soleil';
   const choixPneusLocaux=()=>['slicks','pluie'], retirerPret=()=>retire++,sauverReglages=()=>sauve++;
-  ${['pilotesMenu','choixTrollLocaux','majChoixTroll','majBilanArcade'].map(extraire).join('\n')}
+  ${['pilotesMenu','choixTrollLocaux','majChoixTroll','voitureMenu','majBilanArcade'].map(extraire).join('\n')}
   ${source.slice(eventDebut,eventFin)}
   return {EL,reglages,$,buttons,majChoixTroll,majBilanArcade,pilotesMenu,
     changer:(name,value)=>ecouteurs.get('change')({target:{name,value}}),
@@ -65,24 +67,30 @@ test('bilan : mode chrono et confirmation en ligne, pneus et Troll individuels',
 });
 const image = new Function('ecranInitial','temps','cache',`
   let ecran=ecranInitial, dernierGeste=0, tPrec=77, detectionGraphiqueActive=false, captureManette=null;
-  const elements=new Map(), $=id=>{if(!elements.has(id))elements.set(id,{hidden:false,textContent:''});return elements.get(id);};
+  const garage={image:(t,visible)=>appels.garage=visible};
+  const elements=new Map(), $=id=>{if(!elements.has(id))elements.set(id,{hidden:false,closest:()=>null,textContent:''});return elements.get(id);};
   const appels={raf:0,entrees:0,autres:0,oubli:0,apercus:[],demo:0};
   const document={hidden:cache},performance={now:()=>temps},ATTENTE_DEMO=5;
   const reglages={demo:'oui',circuit:0,qualite:'auto'},rendu={},session={},nbManettes=0,manettes=[],pad2={start:false};
   const prepa={voile:false,enCours:false,attente:false},souris={active:false},jeu={dataset:{}},gpuModeste=false,modePrepa='course';
+  // défauts d'état lus par majAttente : page d'accueil du titre, aucune panne physique ni de rendu
+  let pageTitre='accueil',erreurPhysique=null,contexteRenduPerdu=false;
+  // image() affiche le résumé des pilotes en préparation via pilotesMenu() (hors réseau : un seul pilote local)
+  const EL={R:null},joueursLocaux=()=>[1,2,3,4].includes(+reglages.joueursLocaux)?+reglages.joueursLocaux:1;
   const consoleXbox=false,dernierSignalManette=-Infinity,majEtatManettes=()=>{},entreeDe=()=> 'clavier';
   const requestAnimationFrame=()=>appels.raf++,lireManette=()=>appels.entrees++,lireAutresManettesMenu=()=>appels.autres++;
   const appliquerMessages=()=>{},enCourse=()=>false,texte=(el,t)=>el.textContent=t,style=()=>{},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const lancerDemo=()=>{appels.demo++; ecran='demo'; prepa.enCours=true;};
   const B={cadence:{oublier(){appels.oubli++;},image(){throw Error('cadence lourde interdite en menu');}}},cadence={};
   const menuArcade={image:(...args)=>appels.apercus.push(args)},menuOpaque=()=>['titre','preparation','reglages','enligne','prets'].includes(ecran);
+  ${extraire('pilotesMenu')}
   ${extraire('majAttente')}
   ${extraire('image')}
   image(temps);
   return {appels,tPrec,dernierGeste};
 `);
 for(const e of ['titre','preparation','reglages','enligne','prets'])test('menu opaque '+e+' : entrées vivantes, aucun rendu ni simulation',()=>{
-  const {appels,tPrec}=image(e,2000,false);assert.equal(appels.raf,1);assert.equal(appels.entrees,1);assert.equal(appels.autres,1);assert.equal(appels.oubli,1);assert.equal(tPrec,0);assert.equal(appels.apercus[0][1],e==='preparation');
+  const {appels,tPrec}=image(e,2000,false);assert.equal(appels.raf,1);assert.equal(appels.entrees,1);assert.equal(appels.autres,1);assert.equal(appels.oubli,1);assert.equal(appels.garage,e==='preparation');assert.equal(tPrec,0);assert.equal(appels.apercus[0][1],e==='preparation');
 });
 test('titre : départ auto démo conservé à 5 s même sans rendu de vitrine',()=>{const {appels}=image('titre',5100,false);assert.equal(appels.demo,1);assert.equal(appels.apercus[0][1],false);});
 test('titre caché : compte à rebours suspendu, pas de lancement démo',()=>{const {appels,dernierGeste}=image('titre',9000,true);assert.equal(appels.demo,0);assert.equal(dernierGeste,9000);});
@@ -102,6 +110,13 @@ test('autres manettes : boutons tenus connexion consommés, J1/J2 exclus et nouv
 test('changement écran par J1 : fronts J2 consommés sans acte différé, Start tenu connexion ne démarre pas',()=>{
   const a=autres(),p0=padTest(0),p1=padTest(1);a.pad.manette=p0;a.manettes.push(p0,p1);a.lire();
   p1.buttons[9]={pressed:true,value:1};a.lire(true);a.lire();assert.deepEqual(a.appels.at(-1).boutons,[]);
-  const b=autres(),q0=padTest(0),q1=padTest(1,[9]);b.ecran('titre');b.pad.manette=q0;b.manettes.push(q0,q1);b.lire();assert.equal(b.pad2.start,true);
+  // contrat actif (le drapeau interne pad2.start a été retiré au commit 247dcbe, remplacé par le suivi
+  // de fronts de suivisManettesMenu et le callback demarrer de naviguerManette) : une manette branchée avec
+  // Start déjà tenu ne produit aucun front (la course ne démarre pas), mais l'état tenu est bien mémorisé,
+  // si bien qu'un relâchement puis une nouvelle pression déclenche le démarrage.
+  const b=autres(),q0=padTest(0),q1=padTest(1,[9]);b.ecran('titre');b.pad.manette=q0;b.manettes.push(q0,q1);b.lire();
+  assert.deepEqual(b.appels.at(-1),{index:1,boutons:[]},'Start déjà tenu à la connexion : aucun front, la course ne démarre pas');
+  q1.buttons[9]={pressed:false,value:0};b.lire();q1.buttons[9]={pressed:true,value:1};b.lire();
+  assert.deepEqual(b.appels.at(-1).boutons,[9],'Start tenu à la connexion suivi : un nouveau front déclenche le démarrage');
 });
 console.log(JSON.stringify({tests,passes:tests,physicalController:false,webgl:false},null,2));

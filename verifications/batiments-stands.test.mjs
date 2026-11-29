@@ -7,6 +7,7 @@ for(const n of ['moteur/renderer','circuit','carene','botanique','ecologie','sai
 const B=globalThis.BITUME, A=B.batiments, geo=globalThis.FRender.shared.geometry();
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const physique=o=>!!(o.collision||o.solidePhysX);
+require('../src/equipe-stands.js');
 const solides=liste=>liste.filter(physique).map(o=>({shape:o.shape,p:o.p,s:o.s,r:o.r,genre:o.collision||o.solidePhysX.genre}));
 const tous=d=>(d.lotsHerbier||d.lots).flatMap(l=>l.objets);
 let controles=0;
@@ -120,7 +121,9 @@ for(const [graine,theme,longueur] of catalogue) {
   const avant=planRoute(c),options={qualite:'low',vegetation:false,saison:'ete'},ancien=B.decor.construire(c,{...options,batiments:false}),d=B.decor.construire(c,options);
   verifier(theme+' : architecture active, piste/terrain/arbres/zone de service inchangés',()=>{
     assert.equal(planRoute(c),avant);assert.equal(nappe(d),nappe(ancien));assert.deepEqual(d.arbres,ancien.arbres);
-    assert(d.architecture.stands.length>=3);assert(tous(d).some(o=>o.architecture==='stands'));
+    const box = tous(d).filter(o=>o.architecture==='box-service');
+    assert.equal(box.filter(o=>o.partie==='couverture').length,1);
+    assert.equal(box.filter(o=>o.partie==='panneau-voie').length,2);
     assert(tous(d).some(o=>o.architecture==='commissaires'));
     if(d.baikal)assert.deepEqual(d.baikal.maisons,ancien.baikal.maisons);
   });
@@ -128,40 +131,32 @@ for(const [graine,theme,longueur] of catalogue) {
     const S=c.stands;
     const nouveaux=tous(d).filter(o=>o.architecture);
     const corps=nouveaux.filter(physique);
-    for(let s=S.debut-6;s<=S.fin+6;s+=3)for(const d of [S.d-S.demi+.1,S.d,S.d+S.demi-.1])for(const h of [.25,1.15]) {
-      const q=B.circuit.echantillon(c,s),p=[q.x-Math.sin(q.cap)*d,q.y-d*Math.tan(q.devers)+h,q.z+Math.cos(q.cap)*d];
-      assert(!corps.some(o=>contient(o,p)),'passage occupé à '+s+' m, décalage '+d);
+    for(let s=S.debut;s<=S.fin;s+=3) {
+      const bande = B.circuit.bandeStands(c,s,{});
+      for(const lateral of [bande.min+.4,(bande.min+bande.max)/2,bande.max-.4]) for(const h of [.25,1.15]) {
+        const p=B.circuit.point(c,s,lateral); p[1]+=h;
+        assert(!corps.some(o=>contient(o,p)), 'passage occupé à '+s+' m, déport '+lateral);
+      }
     }
-    const peinture=nouveaux.filter(o=>o.architecture==='voie-service'&&!['panneau','numero','poteau-panneau'].includes(o.partie));
-    assert(peinture.length>20);
-    for(const o of peinture){const {s,d}=procheAxe(c,o.p);assert(s>=S.debut-1&&s<=S.fin+1);assert(d>=S.d-S.demi&&d<=S.d+S.demi);assert(!physique(o));}
-    assert(peinture.some(o=>o.partie==='limite-service')&&peinture.some(o=>o.partie==='arret'));
-    const panneau=nouveaux.find(o=>o.partie==='panneau'),normal=tourner(panneau.r,[0,0,-1]),cap=B.circuit.echantillon(c,S.debut+5).cap;
-    assert(normal[0]*Math.cos(cap)+normal[2]*Math.sin(cap)<-.99,'le panneau est face au pilote qui arrive');
+    const reperes=nouveaux.filter(o=>o.partie==='repere-arret');
+    assert.equal(reperes.length,4);
+    for(const o of reperes){
+      const local=procheAxe(c,o.p);
+      assert(Math.abs(B.circuit.ecart(c,local.s,S.sBox))<3.8 && Math.abs(local.d-S.dBox)<1.4);
+      assert(!physique(o),'la peinture est franchissable');
+    }
   });
-  verifier(theme+' : panneau et poteau sont en amont de la voie et derrière le muret réel',()=>{
-    const S=c.stands,q=B.circuit.echantillon(c,S.debut),ca=Math.cos(q.cap),sa=Math.sin(q.cap);
-    const signal=tous(d).filter(o=>o.architecture==='voie-service'&&['panneau','numero','poteau-panneau'].includes(o.partie));
-    const poteau=signal.find(o=>o.partie==='poteau-panneau'),panneau=signal.find(o=>o.partie==='panneau');
-    assert(poteau&&panneau&&physique(poteau),'signal visible avec son vrai poteau solide');
-    const local=p=>({s:(p[0]-q.x)*ca+(p[2]-q.z)*sa,d:-(p[0]-q.x)*sa+(p[2]-q.z)*ca});
-    const points=triangles(signal).flat(),poses=points.map(local);
-    const s0=Math.min(...poses.map(p=>p.s)),s1=Math.max(...poses.map(p=>p.s));
-    assert(s1 < -6,'l’ensemble laisse six mètres avant le début réel de la voie');
-    // Le muret dessiné fournit la frontière : on vérifie les triangles, pas une copie du retrait codé.
-    const murs=tous(d).filter(o=>o.architecture==='stands'&&['muret','lisse-muret'].includes(o.partie)).map(o=>triangles([o]).flat().map(local));
-    const devant=murs.filter(p=>Math.min(...p.map(v=>v.s))<=s0&&Math.max(...p.map(v=>v.s))>=s1);
-    assert(devant.length>0,'un vrai muret continu protège toute la largeur longitudinale du signal');
-    const exterieur=Math.max(...devant.flat().map(p=>p.d)),interieur=Math.min(...poses.map(p=>p.d));
-    assert(interieur>=exterieur+.19,'panneau complet et poteau restent derrière le muret avec leur marge');
-    for(const p of points) {
-      const axe=procheAxe(c,p);
-      assert(Math.abs(axe.d)>Math.max(c.largeur/2,S.d+S.demi)+1.01,'aucun sommet dans la route ou le dégagement latéral de la voie');
+  verifier(theme+' : les portiques surplombent la voie et leurs pieds physiques restent à l’extérieur',()=>{
+    const box=tous(d).filter(o=>o.architecture==='box-service');
+    const pieds=box.filter(o=>o.partie==='pied-portique'), panneaux=box.filter(o=>o.partie==='panneau-voie');
+    assert.equal(pieds.length,2); assert.equal(panneaux.length,2);
+    for(let i=0; i<2; i++) {
+      const o=pieds[i], sig=panneaux[i], local=procheAxe(c,o.p), haut=procheAxe(c,sig.p);
+      assert.equal(o.solidePhysX.genre,'box-pied-portique');
+      assert(!B.circuit.surVoieStands(c,local.s,local.d,.25));
+      assert(Math.abs(haut.d - B.circuit.axeStands(c, i === 0 ? c.stands.debut+2 : c.stands.fin-2)) < .6, 'panneau centré sur l’axe du raccord');
+      assert(sig.p[1]-sig.s[1]/2 > B.circuit.point(c,haut.s,haut.d)[1]+3.5);
     }
-    const index=B.obstacles.creer(d.obstacles);
-    const solide=index.objets.find(o=>o.genre==='pilier'&&Math.hypot(o.x-poteau.p[0],o.z-poteau.p[2])<1e-9&&Math.abs(o.ymin-(poteau.p[1]-poteau.s[1]/2))<1e-9);
-    assert(solide,'le déplacement conserve la collision du poteau au même endroit que le dessin');
-    assert(B.obstacles.tester({x:poteau.p[0],z:poteau.p[2],ymin:poteau.p[1]-.1,ymax:poteau.p[1]+.1,angle:0,hx:.1,hz:.1},solide),'le poteau déplacé répond toujours aux contacts');
   });
 }
 verifier('les nouveaux volumes solides sont acceptés par le vrai montage PhysX',()=>{

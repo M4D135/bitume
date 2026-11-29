@@ -6,7 +6,9 @@ Ce fichier est tenu à jour à chaque lot. C'est le point d'entrée pour reprend
 David, 29/11/2026 : « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » ; « assure un
 fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens ».
 
-## État au 29 novembre 2026 — reprise C1
+## État au 30 novembre 2026
+
+- **0.2.375 qualifiée.** Garage tournant, conducteur, géométrie du volant, feux et six teintes de la 205. Volant USB, pédales, embrayage et boîte en H configurables. Trois chemins de rallye par circuit, parcours infini à raccords, circuit en huit avec franchissement en vol. Les 274 suites du jeu et les 253 contrôles de FERRO sont verts. [Vérifications complètes](rapports/205-rallye-0.2.375/QUALIFICATION.json).
 
 - **29 novembre, moteur et direction artistique.** David demande de réduire le travail du CPU et du GPU, d’améliorer nettement le photoréalisme des matières et des lumières, et de reprendre les améliorations utiles recensées sur GitHub. Comparer des scènes de conduite identiques avant et après sur mobile et ordinateur. La priorité immédiate reste la qualification du lot 205, rallye et compatibilité iPhone.
 
@@ -69,10 +71,10 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
 | 12 | V1 | Marseille d'après les vrais lieux | À faire |
 | 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | À faire |
-| 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | À faire |
+| 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | A1 déjà présent (filtrage spéculaire). A2 et A3 en 0.2.375 (lumière diffuse du ciel et vernis). A4 et A5 ouverts. |
 | 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | À faire |
 | 16 | F1 | Fumée des pneus sans boules ; anneau de l'onde de choc des explosions (FERRO) | À faire |
-| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | En partie : feu sur le capot fait en 0.2.364 |
+| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | Conducteur, position du volant, vernis, garage et réseau en 0.2.375. Feu sur le capot en 0.2.364. Glace centrale et échappement encore ouverts |
 
 ## 1. Demandes du 29 novembre (nuit)
 

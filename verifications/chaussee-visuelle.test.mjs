@@ -90,7 +90,20 @@ for (const cas of CAS) {
       for (let k = 0; k < n.sommets.length; k += 13) {
         const mat = base.sommets[k + 9];
         if (![14.125, 21.125, 21].includes(mat) || base.sommets[k + 10] >= .3 || base.sommets[k + 10] !== base.sommets[k + 11]) continue;
-        const s = abscisses.get(n.sommets[k] + ',' + n.sommets[k + 2]);
+        const x = n.sommets[k], z = n.sommets[k + 2], cle = x + ',' + z;
+        let s = abscisses.get(cle);
+        if (s === undefined) {
+          // La bretelle et les bandes de dévers utilisent le même profil transversal que le bitume.
+          let min = Infinity;
+          for (let j=0; j<c.n; j++) {
+            const dx=x-c.x[j], dz=z-c.z[j];
+            if (dx*dx+dz*dz > 45*45) continue;
+            const distance = Math.abs(dx*Math.cos(c.cap[j])+dz*Math.sin(c.cap[j]));
+            if (distance < min) { min=distance; s=j*c.pas; }
+          }
+          assert(min < .002, 'sommet sur une section transversale de la chaussée');
+          abscisses.set(cle,s);
+        }
         assert.ok(Number.isFinite(s), 'surface rattachée au même tracé que la conduite');
         C.lire(c, s, m, surface);
         if (surface.neige > 0) {
