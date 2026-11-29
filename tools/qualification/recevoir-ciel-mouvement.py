@@ -50,7 +50,7 @@ def recevoir_video(fichier, sortie, duree=12, taille=(1280, 720), apercu=True):
         # centrale appartient au vrai canvas ; aucun HUD DOM ne peut la valider.
         proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-xerror', '-err_detect', 'explode', '-i', str(fichier), '-an', '-sn',
                                  '-vf', 'crop=iw*0.30:ih*0.25:iw*0.35:ih*0.30,scale=64:64',
-                                 '-vsync', '0', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
+                                 '-fps_mode', 'passthrough', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         n, noires, maximum_noir, minimum_moyenne, empreintes = 0, 0, 0., 255., set()
         longueur = 64*64*3
@@ -92,10 +92,10 @@ def recevoir_video(fichier, sortie, duree=12, taille=(1280, 720), apercu=True):
             indices = sorted({0, n//2, n-1})
             selection = '+'.join(f'eq(n\\,{i})' for i in indices)
             subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-err_detect', 'explode', '-y', '-i', str(fichier), '-vf', 'select='+selection,
-                            '-vsync', '0', str(sortie/'image-%03d.png')], check=True, capture_output=True)
+                            '-fps_mode', 'passthrough', str(sortie/'image-%03d.png')], check=True, capture_output=True)
             # Copie de consultation seulement : le WebM source reste conservé.
             subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-err_detect', 'explode', '-y', '-i', str(fichier), '-an', '-c:v', 'libx264',
-                            '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-vsync', '0',
+                            '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough',
                             '-movflags', '+faststart', str(sortie/'apercu.mp4')], check=True, capture_output=True)
             rapport['apercu'] = {'fichier': 'apercu.mp4', 'derive': True, 'original': fichier.name}
     except (OSError, ValueError, KeyError, subprocess.SubprocessError, RuntimeError) as e:

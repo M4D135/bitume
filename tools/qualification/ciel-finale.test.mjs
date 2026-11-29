@@ -8,8 +8,8 @@ import vm from 'node:vm';
 import { deflateSync } from 'node:zlib';
 import { DEPARTS_CIEL_CIBLES, recevoirCielCible } from './ciel-cible-macos.mjs';
 import { preuvePixels, scenariosCiel } from './ciel-captures.mjs';
-import { DUREE_CIEL_MOUVEMENT, SCENES_CIEL_MOUVEMENT, verifierMouvementCiel,
-  memoriserHorlogeNativeCiel, horlogeNativeCielIntacte } from './ciel-mouvement-macos.mjs';
+import { DUREE_CIEL_MOUVEMENT, PREPARATION_CIEL_MOUVEMENT, SCENES_CIEL_MOUVEMENT, verifierMouvementCiel,
+  memoriserHorlogeNativeCiel, horlogeNativeCielIntacte, preparerCanvasCiel } from './ciel-mouvement-macos.mjs';
 
 const contexte = {};
 vm.runInNewContext(readFileSync(new URL('../../src/graphismes.js', import.meta.url), 'utf8'), contexte);
@@ -57,12 +57,19 @@ function fixtureFilm(scene = 'ovale') {
   const o = { scene, spec, taille, sha256Avant: shaAvant, sha256Apres: shaApres };
   const r = { variantes: {} };
   for (const v of ['avant', 'apres']) {
-    const a = observation({ circuit: 'ovale-des-forges', depart: 620, moment: spec.moment, vue: spec.vue, t: spec.heureInitiale + 1, taille });
+    const initiale = observation({ circuit: 'ovale-des-forges', depart: 620, moment: spec.moment, vue: spec.vue, t: spec.heureInitiale, taille });
+    const a = clone(initiale); a.horloge += 8; a.tempsRendu += 8; a.joueur.s += 200;
+    const finPreparation = clone(a); finPreparation.tempsReelMs = 8000;
     const b = clone(a); b.horloge += 12; b.tempsRendu += 12; b.joueur.s += 300; b.tempsReelMs = 12000;
+    const livraison = { tempsReelMs: 1050, timecodeMs: 0, octets: 1000 };
     r.variantes[v] = { sha256: v === 'avant' ? shaAvant : shaApres, erreurs: [], detection: detection(), environnement: env(),
-      referenceInitiale: { reference: clone(a.reference), heureInitiale: spec.heureInitiale }, stabilisation: { dureeReelleMs: 1000 },
+      referenceInitiale: { reference: clone(a.reference), heureInitiale: spec.heureInitiale },
+      stabilisation: { dureeDemandee: 8, dureeReelleMs: 8000, attentePremiereObservationMs: 1000, limiteAttentePremiereObservationMs: 30000,
+        horlogeNative: true, visibilite: [], observations: [initiale, finPreparation] },
       film: { methode: 'HTMLCanvasElement.captureStream + MediaRecorder', horlogeNative: true, dureeDemandee: 12, dureeReelleMs: 12000,
-        mime: 'video/webm;codecs=vp9', visibilite: [], observations: [a, b], erreurs: [] },
+        mime: 'video/webm;codecs=vp8', encodagesDisponibles: ['video/webm;codecs=vp8', 'video/webm;codecs=vp9'],
+        debitDemande: 20000000, echantillonnageDemande: 30, visibilite: [], observations: [a, b], erreurs: [],
+        encodeur: { appelStartReelMs: 1, evenementStartReelMs: 5, premiereLivraisonBloc: clone(livraison), livraisonsBlocs: [clone(livraison)] } },
       video: { sha256: shaVideo, octets: 1000 }, receptionVideo: { recevable: true, sha256: shaVideo, octets: 1000,
         pixelsToutesImages: { imagesDecodees: 360, imagesNoires: 0, regionsDistinctes: 360 }, echantillonnageFichier: { intervalleMaxMs: 34 } } };
   }
@@ -74,8 +81,9 @@ test('périmètre borné à 36 paires et deux scènes natives de 12 s, Cimes 293
   assert.equal(DEPARTS_CIEL_CIBLES.reduce((n, depart, circuit) => n + scenariosCiel({ campagne: 'principale', depart, circuit }).length, 0), 36);
   assert.deepEqual(Object.keys(SCENES_CIEL_MOUVEMENT), ['ovale', 'cycle']);
   assert.equal(DUREE_CIEL_MOUVEMENT, 12);
+  assert.equal(PREPARATION_CIEL_MOUVEMENT, 8);
   assert.equal(SCENES_CIEL_MOUVEMENT.ovale.vue, 'arceau'); assert.equal(SCENES_CIEL_MOUVEMENT.ovale.depart, 620);
-  assert.equal(SCENES_CIEL_MOUVEMENT.cycle.heureInitiale, 127);
+  assert.equal(SCENES_CIEL_MOUVEMENT.cycle.heureInitiale, 123);
 });
 
 test('quatre paires fixes complètes, seize PNG liés et vrais réglages sont recevables', () => {
@@ -119,6 +127,13 @@ test('film sans progression, masqué, profil modifié, réception dissociée ou 
     d => { d.receptionVideo.pixelsToutesImages.imagesDecodees = 2; },
     d => { d.receptionVideo.echantillonnageFichier.intervalleMaxMs = 12000; },
     d => { d.stabilisation.dureeReelleMs = 0; },
+    d => { delete d.stabilisation.attentePremiereObservationMs; },
+    d => { d.stabilisation.visibilite.push({ t: 4000, etat: 'hidden' }); },
+    d => { d.stabilisation.observations[0].profilComplet.rendu.msaa = 4; },
+    d => { d.film.echantillonnageDemande = 60; },
+    d => { d.film.mime = 'video/webm;codecs=vp9'; },
+    d => { delete d.film.encodeur.premiereLivraisonBloc; },
+    d => { d.film.encodeur.premiereLivraisonBloc.tempsReelMs = 13000; },
   ]) {
     const f = fixtureFilm(); changer(f.r.variantes.apres); assert.equal(verifierMouvementCiel(f.r, f.o).recevable, false);
   }
@@ -139,4 +154,46 @@ test('la sonde d’horloge mémorise sans remplacement et détecte un rAF substi
   assert.equal(vm.runInContext('(' + horlogeNativeCielIntacte.toString() + ')()', c), true);
   c.requestAnimationFrame = () => 1;
   assert.equal(vm.runInContext('(' + horlogeNativeCielIntacte.toString() + ')()', c), false);
+});
+
+test('la préparation attend un état rendu valide puis observe huit secondes complètes', async () => {
+  let maintenant = 0, prochainId = 0, appels = 0;
+  const images = new Map(), minuteries = new Map(), ecoutes = new Set();
+  const S = {}, J = { session: S, ecran: 'course', rendu: { stats: { triangles: 100 } } };
+  const raf = fn => { const id = ++prochainId; images.set(id, fn); return id; };
+  const c = vm.createContext({ BITUME_JEU: J,
+    performance: { now: () => maintenant }, Date: { now: () => 1700000000000 + maintenant },
+    requestAnimationFrame: raf, cancelAnimationFrame: id => images.delete(id),
+    setTimeout: (fn, delai) => { const id = ++prochainId; minuteries.set(id, { fn, fin: maintenant + delai }); return id; },
+    clearTimeout: id => minuteries.delete(id),
+    document: { visibilityState: 'visible', addEventListener: (nom, fn) => ecoutes.add(fn), removeEventListener: (nom, fn) => ecoutes.delete(fn) } });
+  const avancerRaf = ms => {
+    maintenant += ms;
+    for (const [id, x] of [...minuteries]) if (x.fin <= maintenant) { minuteries.delete(id); x.fn(); }
+    const liste = [...images.values()]; images.clear(); for (const fn of liste) fn(maintenant);
+  };
+  const observer = () => {
+    appels++;
+    assert.ok(S.camera && Number.isFinite(S.camera.yaw) && Number.isFinite(S.tRendu), 'observation prématurée');
+    return { horloge: maintenant / 1000, profilComplet: clone(profil), gpuModeste: true };
+  };
+  const preparer = vm.runInContext('(' + preparerCanvasCiel.toString() + ')', c);
+  const promesse = preparer(8, observer, () => true);
+  assert.equal(appels, 0);
+  avancerRaf(1000); await Promise.resolve();
+  assert.equal(appels, 0, 'premier rAF sans caméra : attendre');
+  S.camera = { pos: [1, 2, 3], yaw: NaN, pitch: 0, fov: 60 }; S.tRendu = 2; S.vue = 'arceau';
+  avancerRaf(1000); await Promise.resolve();
+  assert.equal(appels, 0, 'caméra encore non finie : attendre');
+  S.camera.yaw = 0;
+  avancerRaf(1000); await Promise.resolve();
+  assert.equal(appels, 1, 'première observation après le rendu valide');
+  for (let i = 0; i < 8; i++) { avancerRaf(1000); await Promise.resolve(); }
+  const r = await promesse;
+  assert.equal(r.attentePremiereObservationMs, 3000);
+  assert.equal(r.dureeReelleMs, 8000);
+  assert.equal(r.observations[0].tempsReelMs, 0);
+  assert.equal(r.observations.at(-1).tempsReelMs, 8000);
+  assert.equal(c.requestAnimationFrame, raf);
+  assert.equal(images.size, 0); assert.equal(minuteries.size, 0); assert.equal(ecoutes.size, 0);
 });

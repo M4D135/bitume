@@ -15,9 +15,10 @@ import { adaptateurMateriel, detectionPassee, TAILLE_CIEL_CIBLE } from './ciel-c
 
 export const SCENES_CIEL_MOUVEMENT = Object.freeze({
   ovale: Object.freeze({ circuit: 8, depart: 620, vue: 'arceau', moment: 'jour', heureInitiale: 6 }),
-  cycle: Object.freeze({ circuit: 8, depart: 620, vue: 'arceau', moment: 'cycle', heureInitiale: 127 }),
+  cycle: Object.freeze({ circuit: 8, depart: 620, vue: 'arceau', moment: 'cycle', heureInitiale: 123 }),
 });
 export const DUREE_CIEL_MOUVEMENT = 12;
+export const PREPARATION_CIEL_MOUVEMENT = 8;
 
 export function optionsCielMouvement(argv) {
   const v = {}, connus = new Set(['avant', 'apres', 'avant-commit', 'avant-sha256', 'apres-sha256', 'sortie', 'scene', 'chrome']);
@@ -54,19 +55,85 @@ export function horlogeNativeCielIntacte() {
     !globalThis.__BITUME_CAPTURE);
 }
 
+// Observer la préparation sans faire avancer le jeu à la place du navigateur.
+// Ces huit secondes concernent le film ; la chauffe du banc reste indépendante.
+export async function preparerCanvasCiel(duree, observer, horlogeIntacte) {
+  const J = BITUME_JEU, S = J.session, debutAttente = performance.now();
+  if (!horlogeIntacte()) throw Error('Horloge remplacée avant la préparation');
+  // reference() crée la séance avant son premier rendu. Ne pas demander une
+  // observation tant que la caméra et le temps de cette séance n’existent pas.
+  const limiteAttentePremiereObservationMs = 30000;
+  await new Promise((resolve, reject) => {
+    let raf, minuterie;
+    const nettoyer = () => { cancelAnimationFrame(raf); clearTimeout(minuterie); };
+    const echouer = e => { nettoyer(); reject(e); };
+    const tour = () => {
+      try {
+        if (!horlogeIntacte()) throw Error('Horloge remplacée pendant l’attente du premier rendu');
+        if (J.session !== S || J.ecran !== 'course') throw Error('Séance interrompue avant la préparation');
+        if (performance.now() - debutAttente > limiteAttentePremiereObservationMs) throw Error('Premier état rendu indisponible après 30 s');
+        const c = S.camera, triangles = J.rendu?.stats?.triangles;
+        const pret = c?.pos?.length === 3 && Array.from(c.pos).every(Number.isFinite) &&
+          [c.yaw, c.pitch, c.fov, S.tRendu, triangles].every(Number.isFinite) &&
+          (c.roll === undefined || Number.isFinite(c.roll)) && triangles > 0 && typeof S.vue === 'string';
+        if (pret) { nettoyer(); resolve(); }
+        else raf = requestAnimationFrame(tour);
+      } catch (e) { echouer(e); }
+    };
+    minuterie = setTimeout(() => echouer(Error('Premier état rendu indisponible après 30 s')), limiteAttentePremiereObservationMs);
+    raf = requestAnimationFrame(tour);
+  });
+  const attentePremiereObservationMs = performance.now() - debutAttente;
+  const t0 = performance.now(), epoch0 = Date.now();
+  const observations = [], visibilite = [];
+  let raf, dernierReleve = t0;
+  const relever = () => {
+    if (!horlogeIntacte()) throw Error('Horloge remplacée pendant la préparation');
+    if (J.session !== S || J.ecran !== 'course') throw Error('Séance interrompue pendant la préparation');
+    return { tempsReelMs: performance.now() - t0, ...observer() };
+  };
+  const changement = () => visibilite.push({ t: performance.now() - t0, etat: document.visibilityState });
+  observations.push(relever());
+  document.addEventListener('visibilitychange', changement);
+  return await new Promise((resolve, reject) => {
+    const nettoyer = () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', changement); };
+    const tour = () => {
+      try {
+        const maintenant = performance.now(), termine = maintenant - t0 >= duree * 1000;
+        if (termine || maintenant - dernierReleve >= 250) { observations.push(relever()); dernierReleve = maintenant; }
+        if (!termine) { raf = requestAnimationFrame(tour); return; }
+        const intervalles = observations.slice(1).map((x, i) => x.tempsReelMs - observations[i].tempsReelMs);
+        const profil = JSON.stringify([observations[0].profilComplet, observations[0].gpuModeste]);
+        const resultat = { dureeDemandee: duree, dureeReelleMs: performance.now() - t0,
+          attentePremiereObservationMs, limiteAttentePremiereObservationMs,
+          debutEpochMs: epoch0, finEpochMs: Date.now(), heureDebut: observations[0].horloge, heureFin: observations.at(-1).horloge,
+          horlogeNative: horlogeIntacte(), observations, visibilite,
+          stabiliteObservee: { profilConstant: observations.every(x => JSON.stringify([x.profilComplet, x.gpuModeste]) === profil),
+            intervalleRelevesMaxMs: Math.max(...intervalles),
+            lacunesRelevesAuDelaDe1s: intervalles.flatMap((dt, i) => dt > 1000 ? [{ debutMs: observations[i].tempsReelMs, finMs: observations[i + 1].tempsReelMs, dureeMs: dt }] : []) },
+          limite: 'Préparation native de huit secondes après disponibilité du premier état observable. Le délai préalable n’est pas un horodatage de présentation du premier pixel. Les intervalles des relevés documentent la préparation ; ils ne mesurent pas les FPS du jeu.' };
+        nettoyer(); resolve(resultat);
+      } catch (e) { nettoyer(); reject(e); }
+    };
+    raf = requestAnimationFrame(tour);
+  });
+}
+
 // Sérialisée dans la page. Le film est créé par captureStream sur la vraie toile
 // WebGPU ; les fonctions du jeu, le rAF et les horloges demeurent ceux du navigateur.
 export async function enregistrerCanvasCiel(duree, observer, horlogeIntacte) {
   if (!horlogeIntacte()) throw Error('Horloge native absente ou remplacée');
   const J = BITUME_JEU, S = J.session, toile = document.getElementById('scene');
   if (document.visibilityState !== 'visible' || !toile?.captureStream || !globalThis.MediaRecorder) throw Error('Page visible et captureStream/MediaRecorder requis');
-  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const encodagesDisponibles = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].filter(t => MediaRecorder.isTypeSupported(t));
+  const mime = encodagesDisponibles[0];
   if (!mime) throw Error('Aucun encodeur WebM disponible');
-  const flux = toile.captureStream(60), piste = flux.getVideoTracks()[0];
+  const flux = toile.captureStream(30), piste = flux.getVideoTracks()[0];
   if (!piste || piste.readyState !== 'live') throw Error('Piste du vrai canvas absente');
   const encodeur = new MediaRecorder(flux, { mimeType: mime, videoBitsPerSecond: 20000000 });
-  const morceaux = [], observations = [], visibilite = [], erreurs = [];
+  const morceaux = [], observations = [], visibilite = [], erreurs = [], livraisonsBlocs = [];
   let raf, minuterie, octets = 0, dernierReleve = -Infinity, fini = false;
+  let appelStartReelMs = null, evenementStartReelMs = null;
   const t0 = performance.now(), epoch0 = Date.now();
   const changement = () => visibilite.push({ t: performance.now() - t0, etat: document.visibilityState });
   const relever = () => {
@@ -87,8 +154,12 @@ export async function enregistrerCanvasCiel(duree, observer, horlogeIntacte) {
       if (encodeur.state !== 'inactive') encodeur.stop();
       else { nettoyer(); reject(e); }
     };
+    encodeur.onstart = () => { evenementStartReelMs = performance.now() - t0; };
     encodeur.ondataavailable = e => {
-      if (e.data.size) { morceaux.push(e.data); octets += e.data.size; }
+      if (e.data.size) {
+        livraisonsBlocs.push({ tempsReelMs: performance.now() - t0, timecodeMs: Number.isFinite(e.timecode) ? e.timecode : null, octets: e.data.size });
+        morceaux.push(e.data); octets += e.data.size;
+      }
       if (octets > 100 * 1024 * 1024) arreterErreur(Error('Film au-delà du budget de 100 Mio'));
     };
     encodeur.onerror = e => arreterErreur(e.error || Error('Encodeur vidéo en erreur'));
@@ -98,11 +169,13 @@ export async function enregistrerCanvasCiel(duree, observer, horlogeIntacte) {
         const t1 = performance.now();
         globalThis.__CIEL_VIDEO_NATIVE = new Blob(morceaux, { type: encodeur.mimeType });
         const resultat = { methode: 'HTMLCanvasElement.captureStream + MediaRecorder',
-          mime: encodeur.mimeType, debitDemande: 20000000, echantillonnageDemande: 60,
+          mime: encodeur.mimeType, encodagesDisponibles, debitDemande: 20000000, echantillonnageDemande: 30,
           piste: piste.getSettings(), octets: globalThis.__CIEL_VIDEO_NATIVE.size,
           dureeDemandee: duree, dureeReelleMs: t1 - t0, debutEpochMs: epoch0, finEpochMs: Date.now(),
           horlogeNative: horlogeIntacte(), visibilite, observations, erreurs,
-          limite: '60 est le maximum demandé à captureStream, pas les FPS du jeu. Lecture GPU et encodage ont un coût ; les PTS du fichier décrivent seulement les images enregistrées.' };
+          encodeur: { appelStartReelMs, evenementStartReelMs, premiereLivraisonBloc: livraisonsBlocs[0] || null, livraisonsBlocs,
+            limite: 'dataavailable horodate la livraison d’un bloc au script, pas l’instant de son premier pixel ni celui du premier paquet encodé.' },
+          limite: 'Observation après huit secondes de préparation native. 30 est le maximum demandé à captureStream, pas les FPS du jeu. Lecture GPU et encodage ont un coût ; les PTS du fichier décrivent seulement les images enregistrées.' };
         nettoyer(); resolve(resultat);
       } catch (e) { nettoyer(); reject(e); }
     };
@@ -114,6 +187,7 @@ export async function enregistrerCanvasCiel(duree, observer, horlogeIntacte) {
       } catch (e) { arreterErreur(e); }
     };
     try {
+      appelStartReelMs = performance.now() - t0;
       encodeur.start(1000);
       raf = requestAnimationFrame(tour);
       minuterie = setTimeout(() => { if (encodeur.state !== 'inactive') encodeur.stop(); }, duree * 1000);
@@ -124,7 +198,7 @@ export async function enregistrerCanvasCiel(duree, observer, horlogeIntacte) {
 export function verifierMouvementCiel(r, o) {
   const erreurs = [], variantes = ['avant', 'apres'];
   for (const v of variantes) {
-    const d = r.variantes?.[v], film = d?.film, obs = film?.observations || [];
+    const d = r.variantes?.[v], film = d?.film, obs = film?.observations || [], preparation = d?.stabilisation;
     if (!d) { erreurs.push(v + ' : variante absente'); continue; }
     if (d.fatal || d.erreurs?.length || film?.erreurs?.length) erreurs.push(v + ' : erreur enregistrée');
     if (d.sha256 !== (v === 'avant' ? o.sha256Avant : o.sha256Apres)) erreurs.push(v + ' : mauvais HTML');
@@ -132,21 +206,33 @@ export function verifierMouvementCiel(r, o) {
     if (!detectionPassee(d.detection)) erreurs.push(v + ' : détection non passée');
     if (film?.horlogeNative !== true || film?.methode !== 'HTMLCanvasElement.captureStream + MediaRecorder') erreurs.push(v + ' : enregistrement natif absent');
     if (!(film?.dureeReelleMs >= DUREE_CIEL_MOUVEMENT * 1000) || film?.dureeDemandee !== DUREE_CIEL_MOUVEMENT) erreurs.push(v + ' : durée réelle insuffisante');
-    if (!(d.stabilisation?.dureeReelleMs >= 1000)) erreurs.push(v + ' : stabilisation native insuffisante');
+    if (!(preparation?.dureeReelleMs >= PREPARATION_CIEL_MOUVEMENT * 1000) || preparation?.dureeDemandee !== PREPARATION_CIEL_MOUVEMENT ||
+        preparation?.horlogeNative !== true || !(preparation?.observations?.length >= 2) ||
+        !Number.isFinite(preparation?.attentePremiereObservationMs) || preparation.attentePremiereObservationMs < 0 ||
+        preparation.attentePremiereObservationMs > 30000) erreurs.push(v + ' : préparation native insuffisante ou non consignée');
+    if (!Array.isArray(preparation?.visibilite) || preparation.visibilite.some(e => e.etat !== 'visible')) erreurs.push(v + ' : page masquée pendant la préparation');
     if (!Array.isArray(film?.visibilite) || film.visibilite.some(e => e.etat !== 'visible')) erreurs.push(v + ' : page masquée');
+    if (film?.echantillonnageDemande !== 30 || film?.debitDemande !== 20000000 || !Array.isArray(film?.encodagesDisponibles) ||
+        film.encodagesDisponibles[0] !== film.mime ||
+        (film.encodagesDisponibles.includes('video/webm;codecs=vp8') && film.mime !== 'video/webm;codecs=vp8')) erreurs.push(v + ' : protocole vidéo inattendu');
+    const livraison = film?.encodeur?.premiereLivraisonBloc;
+    if (!Number.isFinite(film?.encodeur?.appelStartReelMs) || !Number.isFinite(livraison?.tempsReelMs) ||
+        livraison.tempsReelMs < film.encodeur.appelStartReelMs || livraison.tempsReelMs > film.dureeReelleMs || !(livraison.octets > 0) ||
+        !isDeepStrictEqual(livraison, film.encodeur.livraisonsBlocs?.[0])) erreurs.push(v + ' : livraison du premier bloc non consignée');
     if (obs.length < 2) { erreurs.push(v + ' : observations absentes'); continue; }
     const a = obs[0], b = obs.at(-1);
     if (!(b.horloge > a.horloge) || !(b.tempsRendu > a.tempsRendu) || Math.abs(b.joueur?.s - a.joueur?.s) < 1) erreurs.push(v + ' : progression réelle absente');
     if (o.scene === 'cycle' && !(a.horloge < 134 && b.horloge >= 134)) erreurs.push(v + ' : horizon du coucher à 134 s non traversé');
-    for (let i = 0; i < obs.length; i++) {
-      const x = obs[i];
+    const tousReleves = [...(preparation?.observations || []), ...obs];
+    for (let i = 0; i < tousReleves.length; i++) {
+      const x = tousReleves[i];
       if (x.ecran !== 'course' || x.visibilitePage !== 'visible' || x.circuit !== 'ovale-des-forges' || x.vue !== o.spec.vue || x.vehicule !== 'monoplace') erreurs.push(v + ' : mauvaise scène au relevé ' + i);
       if (x.reference?.moment !== o.spec.moment || x.reference?.depart !== o.spec.depart || x.reference?.graine !== 31 || x.reference?.qualite !== 'high') erreurs.push(v + ' : référence inattendue');
       if (x.rendu?.deviceLost || x.rendu?.erreurs?.length || !(x.rendu?.triangles > 0)) erreurs.push(v + ' : rendu invalide');
       if (x.profilComplet?.effets?.ombres !== true || x.profilComplet?.qualite !== 'high') erreurs.push(v + ' : ombres ou qualité attendue absentes');
       if (!isDeepStrictEqual(x.tailleToile, o.taille)) erreurs.push(v + ' : définition du canvas inattendue');
       if (comparerObservationsCiel(x, x).ecarts.length) erreurs.push(v + ' : observation incomplète');
-      if (!isDeepStrictEqual(x.profilComplet, a.profilComplet) || x.gpuModeste !== a.gpuModeste) erreurs.push(v + ' : profil modifié pendant le film');
+      if (!isDeepStrictEqual(x.profilComplet, a.profilComplet) || x.gpuModeste !== a.gpuModeste) erreurs.push(v + ' : profil modifié pendant la préparation ou le film');
     }
     if (!d.receptionVideo?.recevable || !(d.receptionVideo?.pixelsToutesImages?.imagesDecodees >= 120) ||
         !(d.receptionVideo?.pixelsToutesImages?.regionsDistinctes >= 120) || d.receptionVideo.pixelsToutesImages.imagesNoires !== 0 ||
@@ -237,12 +323,7 @@ async function filmerVariante(o, variante) {
       return { reference: r, heureInitiale: J.session.course.horloge,
         joueur: { s: J.session.course.joueur.etat.s, d: J.session.course.joueur.etat.d, v: J.session.course.joueur.etat.v } };
     })()`);
-    d.stabilisation = await evaluer(`(async () => {
-      const debut = performance.now(), h0 = BITUME_JEU.session.course.horloge;
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      await new Promise(resolve => requestAnimationFrame(resolve));
-      return { dureeReelleMs: performance.now() - debut, heureDebut: h0, heureFin: BITUME_JEU.session.course.horloge };
-    })()`);
+    d.stabilisation = await evaluer('(' + preparerCanvasCiel.toString() + ')(' + PREPARATION_CIEL_MOUVEMENT + ',(' + observationCiel.toString() + '),(' + horlogeNativeCielIntacte.toString() + '))');
     d.film = await evaluer('(' + enregistrerCanvasCiel.toString() + ')(' + DUREE_CIEL_MOUVEMENT + ',(' + observationCiel.toString() + '),(' + horlogeNativeCielIntacte.toString() + '))');
     const video = path.join(dossier, 'canvas.webm'); writeFileSync(video, Buffer.alloc(0));
     if (!(d.film.octets > 0 && d.film.octets <= 100 * 1024 * 1024)) throw Error('Taille WebM invalide');
@@ -280,7 +361,7 @@ export async function filmerCielMouvement(o) {
   if (existsSync(path.join(o.sortie, 'rapport.json'))) throw Error('Dossier de film déjà utilisé');
   mkdirSync(o.sortie, { recursive: true });
   const r = { format: 'bitume-ciel-mouvement-v1', scene: o.scene, spec: o.spec, taille: o.taille,
-    avantCommit: o.avantCommit, dureeDemandee: DUREE_CIEL_MOUVEMENT, stabilisationDemandee: 1,
+    avantCommit: o.avantCommit, dureeDemandee: DUREE_CIEL_MOUVEMENT, stabilisationDemandee: PREPARATION_CIEL_MOUVEMENT,
     horloge: 'requestAnimationFrame, performance.now et Date.now natifs, jamais remplacés', variantes: {},
     limite: 'Le film observe les ombres en mouvement ; il ne remplace pas le banc de cadence déjà reçu.' };
   for (const variante of ['avant', 'apres']) {
