@@ -20,6 +20,14 @@
   choisir l'azimut par circuit d'après la colonne « meilleur azimut », puis vérifier ombres, lune, nuages et
   chaque vue. Le ciel lui-même est dans FERRO, verrouillé : toute retouche passe par `M4D135/FERRO`.
 
+**29 novembre — reprise de la livraison autonome 205 GTI r6.**
+- Modèle publié et qualifié en `1090927` : 16 scripts, 24 fichiers de livraison, 16 vues, cinq planches et sept
+  images techniques revérifiés par empreinte. [Reçu](docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json).
+- La documentation du modèle et son journal reflètent maintenant l'intégration déjà présente dans 0.2.369 :
+  menu et plateau 205 depuis 0.2.361, feu sous le capot depuis 0.2.364, conduite de traction depuis 0.2.369.
+  La [fiche des lots](docs/reprise/205-GTI-LOTS-2026-11-28.md) conserve les travaux ouverts.
+- Aucun modèle, rendu ou fichier du jeu régénéré ; la reprise générale C1 ci-dessus reste le lot actif.
+
 **29 novembre — conduite de la 205 GTI (lot G4) : 0.2.369, non déployée. En ligne : toujours 0.2.353.**
 - **Demande** : David, 28/11 : « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit
   rauque etc pour acuellir le modele 3d chatgpt » ; « c'est pas une F1, ça se conduit et réagit pas pareil ».

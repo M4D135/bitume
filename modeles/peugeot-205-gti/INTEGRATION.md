@@ -1,8 +1,16 @@
 # 205 GTI r6 — contrat du modèle autonome
 
-Ce dossier prépare l’asset à une intégration dans Bitume ou un autre moteur. Il fournit les géométries, les pivots, les matériaux et une démonstration d’instrumentation. Le branchement au catalogue de véhicules, à la conduite, à la physique et aux shaders du jeu reste une opération distincte. `integration.json` et `validation-integration.json` décrivent les fichiers effectivement livrés.
+Ce contrat décrit les fichiers de la livraison autonome r6 : géométries, pivots, matériaux et démonstration d’instrumentation. `integration.json` et `validation-integration.json` identifient ces exports et leurs contrôles. Leur publication précédait le branchement au jeu ; celui-ci a depuis avancé et possède des données optimisées distinctes, décrites ci-dessous.
 
 **État au 29 novembre 2026 : package, captures et preuves d’intégration terminés et qualifiés.** Les mesures et empreintes proviennent des exports r6 communs, dont le GLB principal compte **432 198 triangles**. La [synthèse r6](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/synthese-validation.json) et le [rapport d’intégration](validation-integration.json) documentent ces contrôles. Les empreintes et les vues techniques figurent dans la [réception finale](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/README.md). Le résultat de publication et la qualification GitHub sont suivis dans le [journal de progression](../../docs/reprise/205-GTI-PROGRESSION-2026-11-28.json).
+
+## État du jeu — Bitume 0.2.369
+
+Le 29 novembre 2026, sur [`d45f7e3`](https://github.com/M4D135/bitume/commit/d45f7e3782911bcfcfeaedcecdc9de305f842b03), le [suivi G1 à G7](../../docs/reprise/205-GTI-LOTS-2026-11-28.md) recense déjà le choix de la 205, ses six couleurs, une grille de GTI, les roues/volant/aiguilles animés et la conduite de traction avec son corps PhysX. [tools/preparer-205.mjs](../../tools/preparer-205.mjs) lit l’échange FERRO r6 et produit [src/voiture-205-data.js](../../src/voiture-205-data.js) ; [src/voiture-205.js](../../src/voiture-205.js) construit le modèle de rendu.
+
+Les données du jeu comptent **49 043 triangles de près, 19 784 à distance moyenne, 1 628 au loin et 31 503 pour le siège**, quatre roues comprises selon leur manifeste, avant doublage des faces ouvertes au chargement. Ce sont des niveaux préparés pour Bitume ; les deux GLB autonomes du présent contrat comptent **149 807 et 50 614 triangles**. Le proxy de collision est fourni mais n’est pas lu par le jeu.
+
+G5 reste partiel pour le conducteur, l’image du rétroviseur intérieur et la visibilité cockpit ; G6 reste partiel pour le vernis. Le feu moteur avant de G7 est déjà raccordé depuis 0.2.364 : les `foyersFeu` du [modèle](../../src/voiture-205.js) sont transmis par [jeu.js](../../src/jeu.js) et utilisés par [feu-moteur.js](../../src/feu-moteur.js). Les flammes d’échappement de la 205 restent à adapter. Le suivi des lots détaille aussi l’aperçu tournant et les travaux de stand. Cette reprise vérifie la documentation et la livraison autonome ; elle n’apporte pas de nouvelle modification ou réception visuelle du code en jeu.
 
 ## Choisir une géométrie
 
@@ -15,7 +23,7 @@ Ce dossier prépare l’asset à une intégration dans Bitume ou un autre moteur
 | `collision/peugeot-205-gti-collision.json` | Sommets et faces de la coque, centres, rayons et largeurs mesurés des roues. |
 | `integration/peugeot-205-gti-instruments-demo.glb` | Modèle détaillé avec un clip de six secondes pour les six aiguilles. |
 
-Les LOD sont des fichiers autonomes. Leurs nombres de triangles **après export** et leurs empreintes figurent dans `integration.json`. Les matériaux PBR, les six variantes `KHR_materials_variants`, les noms des groupes mobiles et leurs transformations de repos sont conservés. Les détails intérieurs sont simplifiés : utiliser le modèle détaillé pour le poste de conduite.
+Les LOD sont des fichiers autonomes. Leurs nombres de triangles **après export** et leurs empreintes figurent dans `integration.json`. Les matériaux PBR, les six variantes `KHR_materials_variants`, les noms des groupes mobiles et leurs transformations de repos sont conservés. Dans ce package, les détails intérieurs des LOD sont simplifiés : utiliser le modèle détaillé pour le poste de conduite. Le niveau « siège » propre à Bitume suit la préparation distincte décrite ci-dessus.
 
 ### Mesures du package r6
 
@@ -29,7 +37,7 @@ Les LOD sont des fichiers autonomes. Leurs nombres de triangles **après export*
 
 Les deux LOD passent les contrôles de triangles et de normales, sans triangle dégénéré : [LOD 1](lod/validation-lod1.json), [LOD 2](lod/validation-lod2.json). Leurs écarts maximaux de boîte englobante par rapport au modèle principal sont de **0,21 mm** et **0,8734 mm**. Cette mesure porte sur l’enveloppe ; elle ne mesure pas la fidélité de chaque surface simplifiée. Le [validateur d’intégration](validation-integration.json) confirme aussi les six variantes de couleur et la conservation des matrices des groupes mobiles.
 
-Les distances de changement de LOD ne sont pas imposées. Elles dépendent du champ de vision, de la résolution, de la taille projetée de la voiture et du matériel cible. La validation de l’asset mesure les réductions de géométrie, les enveloppes et les pivots ; elle ne mesure pas une cadence de rendu dans le jeu.
+Le package autonome n’impose pas de distances de changement de LOD. Elles dépendent du champ de vision, de la résolution, de la taille projetée de la voiture et du matériel cible. Le jeu décide de ses propres bascules de détail. La validation de l’asset mesure les réductions de géométrie, les enveloppes et les pivots ; elle ne mesure pas une cadence de rendu dans le jeu.
 
 ## Repère commun
 
@@ -78,7 +86,7 @@ Le clip `gti_instruments_sweep` suit la séquence repos → 0 % → 50 % → 100
 
 La coque est une enveloppe convexe conservatrice de la surface peinte mesurée. Elle remplit l’habitacle et les passages de roues. Les rétroviseurs et les petites garnitures ne possèdent pas de volumes séparés. Les quatre roues sont représentées par des cylindres circonscrits à leur géométrie, avec centres et dimensions dans le descripteur JSON.
 
-Ce proxy est séparé du modèle rendu. Le moteur doit créer ses propres formes physiques à partir de ces données et leur appliquer la pose du véhicule. Masse, inertie, suspension, friction, contact des pneus et collision des accessoires restent à configurer. Les cylindres ne sont pas des modèles de taches de contact.
+Ce proxy est séparé du modèle rendu. Bitume 0.2.369 possède déjà un corps physique et des paramètres de conduite propres à la 205, mais ne construit pas ce corps à partir du proxy livré ici. Pour utiliser le proxy dans un moteur, créer les formes physiques à partir de ses données et leur appliquer la pose du véhicule. Ce fichier ne définit pas la masse, l’inertie, la suspension, la friction, le contact des pneus ni la collision des accessoires ; ces réglages appartiennent au moteur. Les cylindres ne sont pas des modèles de taches de contact.
 
 ## Reconstruire et vérifier
 
@@ -102,4 +110,4 @@ python3 modeles/peugeot-205-gti/valide_integration.py /tmp/205-gti-r6 \
 
 La construction utilise Blender 4.3 ; les quatre validateurs utilisent Python standard. Le package dérivé enregistre les empreintes du GLB source et de ses propres outils. Après toute modification de géométrie ou de pivots, régénérer le package puis ses rapports. `--lod1` et `--lod2` permettent de modifier les cibles de simplification ; les chiffres de livraison sont toujours relus dans les GLB exportés.
 
-Le workflow [qualification-205-gti.yml](../../.github/workflows/qualification-205-gti.yml) est configuré pour exécuter les validations sans Blender, vérifier les empreintes des sources et des captures, puis conserver les rapports. Son résultat sur le commit publié doit être vérifié séparément. Les preuves locales de réexport Blender et la réception des rendus réels complètent cette qualification.
+Le workflow [qualification-205-gti.yml](../../.github/workflows/qualification-205-gti.yml) exécute les validations sans Blender, vérifie les empreintes des sources et des captures, puis conserve les rapports. Il a [réussi sur le commit de publication r6 `1090927`](https://github.com/M4D135/bitume/actions/runs/46205815222), avec les preuves locales de réexport Blender et la réception terminée des rendus réels. Pour une nouvelle génération du modèle, produire de nouveaux rapports et vérifier le workflow du nouveau commit : la qualification r6 reste attachée à ses exports figés.

@@ -1,0 +1,652 @@
+{
+  "format": "bitume-205-gti-reprise-receipt/v1",
+  "checked_at": "2026-11-29T10:48:35+01:00",
+  "scope": "Reprise de la livraison autonome r6 : identité des fichiers téléchargés, captures existantes et actualisation documentaire. Aucun rendu ni export régénéré ; aucun changement du jeu.",
+  "published_model_commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+  "reviewed_main_commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+  "reviewed_game_version": "0.2.369",
+  "model_tree_identical_before_documentation_changes": true,
+  "passed": true,
+  "counts": {
+    "contact_sheet": 5,
+    "delivered_artifact": 24,
+    "model_source": 16,
+    "rendered_view": 16,
+    "technical_image": 7
+  },
+  "checks": [
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/carrosserie.py",
+      "expected_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "actual_sha256": "404ebe1220748e148f92989e6c7ae841cc1b0ac811ce7923983fc7bfc6af0cba",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/compacter_ferro.py",
+      "expected_sha256": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f",
+      "actual_sha256": "02dc830f8bc14dbb40566e67def9355315f736a4e1046f195ddf5e3c9a5a2f0f",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/couleurs.py",
+      "expected_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "actual_sha256": "17e5400734bb47795f70afe232956f5ccac66a4df84fd5ba31b17f3964d59452",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/facades.py",
+      "expected_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "actual_sha256": "0d3d351fa5930289eb48b0a66d1b0945c676a3718cbd6e16d3bf8e64fb30021d",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/finir_apercus.py",
+      "expected_sha256": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4",
+      "actual_sha256": "91221249b5fa603c8ceb9824b17cec9ff4d671e72835311f96d24463883d7dc4",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/finitions.py",
+      "expected_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "actual_sha256": "baa65a2edb8423217f9b1e56c34e5537de9e5e5fc3dd4eea089a9a5b81496356",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/generer.py",
+      "expected_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "actual_sha256": "7059928be1d9688c75828d67b671d79c333adee0b184e8d9a9783edf94bf6837",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/integration.py",
+      "expected_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "actual_sha256": "56cd8eb347b82fa8c457310201af8a81b8f1a6bbf91d041f66e0b2864b8d25a1",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/interieur.py",
+      "expected_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "actual_sha256": "c330791a064a29309f8a9989022eb0335d62af6f8295db33247b215aa36edc40",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/pavillon.py",
+      "expected_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "actual_sha256": "03f1a1f452723da5988f539ff544bc7d313ef23cde62291529ed272fbdb9584f",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/preparer_integration.py",
+      "expected_sha256": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84",
+      "actual_sha256": "7e9538ef5cacad5a6a9fa21d7d2ec666143ac0c6ce696c1b755f5e5f3f940a84",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/retroviseurs.py",
+      "expected_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "actual_sha256": "74d5486b59aa894ca0b7651590ef146c05474774e35069892499356ba18dd456",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/valide_couleurs.py",
+      "expected_sha256": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de",
+      "actual_sha256": "73a0ed13169a04d5fbb6cafae582b7294cafbce556d3fcf300e86ddf945cb5de",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/valide_ferro.py",
+      "expected_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+      "actual_sha256": "fccdd8bb39caa73d3d4ba182596fa0f26b3e7ca8e550933df5c4e82b73175342",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/valide_glb.py",
+      "expected_sha256": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9",
+      "actual_sha256": "d93b08536bbeff1af0dc877252644f7bfb6360c77e98be622bacefcdcba0dcf9",
+      "passed": true
+    },
+    {
+      "kind": "model_source",
+      "file": "modeles/peugeot-205-gti/valide_integration.py",
+      "expected_sha256": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f",
+      "actual_sha256": "bbd7f9384bd4a5bf1ef7c75b86ec65d9ff0e5aad3b87a5d2f5eb38e8f8e3da1f",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/collision/peugeot-205-gti-collision.glb",
+      "expected_sha256": "1298e671a91b0424c79997db3220f29c5158ebeca3aca5d3550f7c0b39733cad",
+      "actual_sha256": "1298e671a91b0424c79997db3220f29c5158ebeca3aca5d3550f7c0b39733cad",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/collision/peugeot-205-gti-collision.json",
+      "expected_sha256": "539ee49c8dfcfa5599f43ca48b50da9846db78f939194d56feb0f528abd0608e",
+      "actual_sha256": "539ee49c8dfcfa5599f43ca48b50da9846db78f939194d56feb0f528abd0608e",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs/peugeot-205-gti-blanc-meije.glb",
+      "expected_sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
+      "actual_sha256": "c4beea350d5a5743b76b038088ec91b401e8aaecd5ba94876c6e0a228fc23007",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs/peugeot-205-gti-bleu-topaze.glb",
+      "expected_sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
+      "actual_sha256": "303ffb71525bfb87055aaacfb101bbfee868d2afcec453bd9422b92837270797",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs/peugeot-205-gti-gris-futura.glb",
+      "expected_sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
+      "actual_sha256": "1960a6451bcc5735ba25288289f0a375116a3408e081b0504e5388a0fd2f432c",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs/peugeot-205-gti-gris-graphite.glb",
+      "expected_sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
+      "actual_sha256": "8ae0409cee37218eb9b8e29be07b4626822885aaa6cfd6ad18a72290392bc77e",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs/peugeot-205-gti-noir.glb",
+      "expected_sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
+      "actual_sha256": "2f0cabd02fdf1d32032a875109574e937b56ef746c2beec660f3f80fd29ffbbf",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs/peugeot-205-gti-rouge-vallelunga.glb",
+      "expected_sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
+      "actual_sha256": "f5f1b0e03378ec5a331f48e33afb2f933b057e4511e7611af6b977bbdbc014de",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/couleurs.json",
+      "expected_sha256": "ca6a431eda362531270b8207035de8145fcf664afbd319c28e197b701a6a3424",
+      "actual_sha256": "ca6a431eda362531270b8207035de8145fcf664afbd319c28e197b701a6a3424",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/integration/peugeot-205-gti-instruments-demo.glb",
+      "expected_sha256": "a5c2a1aee74853d053df8619a53597cc5a16df35fa588028d6f49ad6b8c6a506",
+      "actual_sha256": "a5c2a1aee74853d053df8619a53597cc5a16df35fa588028d6f49ad6b8c6a506",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/integration.json",
+      "expected_sha256": "cf52dde6aeae1268f8cf3ff65be3c6b3b82f135fb24788dd6218ec5829c01a4d",
+      "actual_sha256": "cf52dde6aeae1268f8cf3ff65be3c6b3b82f135fb24788dd6218ec5829c01a4d",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/lod/peugeot-205-gti-lod1.glb",
+      "expected_sha256": "4955fb7eefab55f0d6df88108c793327a49ac0708dccabef86619ba813da1d99",
+      "actual_sha256": "4955fb7eefab55f0d6df88108c793327a49ac0708dccabef86619ba813da1d99",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/lod/peugeot-205-gti-lod2.glb",
+      "expected_sha256": "5c3e7394317fde32e78e74960c84fc56fa27c5f99516309e27b120abe89a73a8",
+      "actual_sha256": "5c3e7394317fde32e78e74960c84fc56fa27c5f99516309e27b120abe89a73a8",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/lod/validation-lod1.json",
+      "expected_sha256": "dbc31235d1c0d7a838d5a406c954260bdaff4df91ea51ed5652fea9a5e2df873",
+      "actual_sha256": "dbc31235d1c0d7a838d5a406c954260bdaff4df91ea51ed5652fea9a5e2df873",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/lod/validation-lod2.json",
+      "expected_sha256": "64a6af48f448a1ac11f6e376ce8c39962b1db721aa8b5a6899f5b096cf48b26e",
+      "actual_sha256": "64a6af48f448a1ac11f6e376ce8c39962b1db721aa8b5a6899f5b096cf48b26e",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/materiaux.json",
+      "expected_sha256": "3ed3b9874b040b2c13a05a04931d7d4fe25775e8ff2caa8c1ec90d1bac30649d",
+      "actual_sha256": "3ed3b9874b040b2c13a05a04931d7d4fe25775e8ff2caa8c1ec90d1bac30649d",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/modele.json",
+      "expected_sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+      "actual_sha256": "42cc5f5f50fc305bd2cf99d8b61be5af256d7d15bb00f93d980330099224645f",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/peugeot-205-gti.blend",
+      "expected_sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+      "actual_sha256": "8115f2f415c36fe5234bb3099f3f0b045b1c87213ed52e17928d44bdddadf5fd",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/peugeot-205-gti.ferro.json.gz",
+      "expected_sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+      "actual_sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/peugeot-205-gti.glb",
+      "expected_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "actual_sha256": "4cf57112fd9bbe71139467130ebba7541b33081278543aeaae836a17b4c17d8e",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/validation-couleurs.json",
+      "expected_sha256": "03522725654a2235230591e04e67c2d77381d30df6bd03095db0e37d38a4d515",
+      "actual_sha256": "03522725654a2235230591e04e67c2d77381d30df6bd03095db0e37d38a4d515",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/validation-ferro.json",
+      "expected_sha256": "82bd590707dd0a8c9bf7f7b0fef910603475f7128043459f9be3425b3f75eaf8",
+      "actual_sha256": "82bd590707dd0a8c9bf7f7b0fef910603475f7128043459f9be3425b3f75eaf8",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/validation-integration.json",
+      "expected_sha256": "d81e23572a1444bf2bcfe0a6daaefce9e0160910b72957668f359da222699215",
+      "actual_sha256": "d81e23572a1444bf2bcfe0a6daaefce9e0160910b72957668f359da222699215",
+      "passed": true
+    },
+    {
+      "kind": "delivered_artifact",
+      "file": "modeles/peugeot-205-gti/validation.json",
+      "expected_sha256": "d5e09319d322daa78dd41f9b51ae0de4a29f617c2fc098b16d01e7c8891dc97b",
+      "actual_sha256": "d5e09319d322daa78dd41f9b51ae0de4a29f617c2fc098b16d01e7c8891dc97b",
+      "passed": true
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/avant.png",
+      "expected_sha256": "5d7056aa86440045f997bb264ba698977359624555d2cf3b8db0c23a4a5818a4",
+      "actual_sha256": "5d7056aa86440045f997bb264ba698977359624555d2cf3b8db0c23a4a5818a4",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/arriere.png",
+      "expected_sha256": "d933b3eb4f507add7949f4a191809e472b8561c0f23dbe97f412f64abf2a7993",
+      "actual_sha256": "d933b3eb4f507add7949f4a191809e472b8561c0f23dbe97f412f64abf2a7993",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/profil.png",
+      "expected_sha256": "32a41caf7fd613a77079ebc6ba898ef04b785bb9c177c53414ebfb24cf2f1c5f",
+      "actual_sha256": "32a41caf7fd613a77079ebc6ba898ef04b785bb9c177c53414ebfb24cf2f1c5f",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/cockpit.png",
+      "expected_sha256": "d87804eede3e04c67be1c67f2beeb2c91e3c4ae197d3f355d2cc64bfe9c46efd",
+      "actual_sha256": "d87804eede3e04c67be1c67f2beeb2c91e3c4ae197d3f355d2cc64bfe9c46efd",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        900
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/aerateur.png",
+      "expected_sha256": "b3e841a2d3390627dd709c57a95659f04d08523d0082260f531175d1e109cd60",
+      "actual_sha256": "b3e841a2d3390627dd709c57a95659f04d08523d0082260f531175d1e109cd60",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        900
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/tableau.png",
+      "expected_sha256": "b291450a90c364546c88fd8f2d0fdb208f634db88ca0e5f20a19ef20e01983b9",
+      "actual_sha256": "b291450a90c364546c88fd8f2d0fdb208f634db88ca0e5f20a19ef20e01983b9",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        900
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/compteurs.png",
+      "expected_sha256": "1358b578a652f58401004608090b1ca1e8bbed013c0f38a507fcbab1d4870d1b",
+      "actual_sha256": "1358b578a652f58401004608090b1ca1e8bbed013c0f38a507fcbab1d4870d1b",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        900
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/sellerie.png",
+      "expected_sha256": "5bc0932b1eb5f83b47a48445d71dacd1162da0d935c65af0d615338fa7bc2305",
+      "actual_sha256": "5bc0932b1eb5f83b47a48445d71dacd1162da0d935c65af0d615338fa7bc2305",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        900
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/jante.png",
+      "expected_sha256": "99fe804137b9b357cf5c0d3b436e536084d7840fdd3f1436d5e615e9f2dfa497",
+      "actual_sha256": "99fe804137b9b357cf5c0d3b436e536084d7840fdd3f1436d5e615e9f2dfa497",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/optique.png",
+      "expected_sha256": "c040ac1dab7702ae42dac4c8592454788ffe76dc491c72bcf4a5651c66117df7",
+      "actual_sha256": "c040ac1dab7702ae42dac4c8592454788ffe76dc491c72bcf4a5651c66117df7",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/couleur-rouge-vallelunga.png",
+      "expected_sha256": "b2f58b211fe2243772f4d020e73af8760580f13c5a00e611f9276bd7bd7ae824",
+      "actual_sha256": "b2f58b211fe2243772f4d020e73af8760580f13c5a00e611f9276bd7bd7ae824",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/couleur-blanc-meije.png",
+      "expected_sha256": "1af227f33d301debcfab3eea66ddb94c2614a9b77b1f1dce4b1f34cd361bd305",
+      "actual_sha256": "1af227f33d301debcfab3eea66ddb94c2614a9b77b1f1dce4b1f34cd361bd305",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/couleur-noir.png",
+      "expected_sha256": "875b0de4a81309e203787ef0aeee7b49d07880380d635e700dca4acbfe0b4f7d",
+      "actual_sha256": "875b0de4a81309e203787ef0aeee7b49d07880380d635e700dca4acbfe0b4f7d",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/couleur-gris-graphite.png",
+      "expected_sha256": "080035c0f7d886d2c8a2bdf96d838408efcf379b874acc127e0f71b3bc8d94eb",
+      "actual_sha256": "080035c0f7d886d2c8a2bdf96d838408efcf379b874acc127e0f71b3bc8d94eb",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/couleur-gris-futura.png",
+      "expected_sha256": "a5816b54e27c5816e283c348dfc6e200b3a91ded0f804d5fab06f8309627494e",
+      "actual_sha256": "a5816b54e27c5816e283c348dfc6e200b3a91ded0f804d5fab06f8309627494e",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "rendered_view",
+      "file": "modeles/peugeot-205-gti/apercus/couleur-bleu-topaze.png",
+      "expected_sha256": "b14e972ffbe055ce015453b37402c0a748a403def27b9f604bf751899d9b7ab9",
+      "actual_sha256": "b14e972ffbe055ce015453b37402c0a748a403def27b9f604bf751899d9b7ab9",
+      "passed": true,
+      "dimensions_px": [
+        1600,
+        1040
+      ]
+    },
+    {
+      "kind": "contact_sheet",
+      "file": "modeles/peugeot-205-gti/apercus/six-couleurs.png",
+      "expected_sha256": "fa8b5aee6cd645510fb76add7760c19fb6f815f25d141e70b909608f01f0a731",
+      "actual_sha256": "fa8b5aee6cd645510fb76add7760c19fb6f815f25d141e70b909608f01f0a731",
+      "passed": true,
+      "dimensions_px": [
+        2392,
+        1316
+      ]
+    },
+    {
+      "kind": "contact_sheet",
+      "file": "modeles/peugeot-205-gti/apercus/habitacle.png",
+      "expected_sha256": "18350621dcaa19c141d56dca1b4ec385be9c27d0a50632b7241f26b7427adf63",
+      "actual_sha256": "18350621dcaa19c141d56dca1b4ec385be9c27d0a50632b7241f26b7427adf63",
+      "passed": true,
+      "dimensions_px": [
+        2004,
+        777
+      ]
+    },
+    {
+      "kind": "contact_sheet",
+      "file": "modeles/peugeot-205-gti/apercus/exterieur.png",
+      "expected_sha256": "9398dfd1645ba682d1c6533a3d58df15d27b678b7750025c3996e677caedc267",
+      "actual_sha256": "9398dfd1645ba682d1c6533a3d58df15d27b678b7750025c3996e677caedc267",
+      "passed": true,
+      "dimensions_px": [
+        2004,
+        861
+      ]
+    },
+    {
+      "kind": "contact_sheet",
+      "file": "modeles/peugeot-205-gti/apercus/cockpit-aerateur.png",
+      "expected_sha256": "f79506585504c04f88842bf88cb083f4eeb052a68857b7f43a92f48ca3409eb6",
+      "actual_sha256": "f79506585504c04f88842bf88cb083f4eeb052a68857b7f43a92f48ca3409eb6",
+      "passed": true,
+      "dimensions_px": [
+        2004,
+        777
+      ]
+    },
+    {
+      "kind": "contact_sheet",
+      "file": "modeles/peugeot-205-gti/apercus/comparaison-r5-r6.png",
+      "expected_sha256": "78cb9f1c5161b71155cafd0283bb59b77e89b97a574fd4cd185ea65b9fe86b10",
+      "actual_sha256": "78cb9f1c5161b71155cafd0283bb59b77e89b97a574fd4cd185ea65b9fe86b10",
+      "passed": true,
+      "dimensions_px": [
+        2004,
+        1576
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/aiguilles-techniques-0.png",
+      "expected_sha256": "46c9b419e484dc9c34bb3b63aeb74af15c6252e94907932786456b3d297409c9",
+      "actual_sha256": "46c9b419e484dc9c34bb3b63aeb74af15c6252e94907932786456b3d297409c9",
+      "passed": true,
+      "dimensions_px": [
+        800,
+        450
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/aiguilles-techniques-100.png",
+      "expected_sha256": "74a9b6238307ef14117c576fb877d44be96df7166213870f03ad935f77072bd8",
+      "actual_sha256": "74a9b6238307ef14117c576fb877d44be96df7166213870f03ad935f77072bd8",
+      "passed": true,
+      "dimensions_px": [
+        800,
+        450
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/aiguilles-techniques-50.png",
+      "expected_sha256": "907343f2c4e897c7b1bb7356d76c58ee093a960ccbc74da72a06b6239559dc22",
+      "actual_sha256": "907343f2c4e897c7b1bb7356d76c58ee093a960ccbc74da72a06b6239559dc22",
+      "passed": true,
+      "dimensions_px": [
+        800,
+        450
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/lod0.png",
+      "expected_sha256": "a88e318f946a0b9bc569480afd7627cae8d25ec0878ee7e66a0831eff64df8b4",
+      "actual_sha256": "a88e318f946a0b9bc569480afd7627cae8d25ec0878ee7e66a0831eff64df8b4",
+      "passed": true,
+      "dimensions_px": [
+        900,
+        585
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/lod1.png",
+      "expected_sha256": "d4d670d6b0c6a57738e702191a334bcd885ed9d3c55c2041f910cadcb48f74ba",
+      "actual_sha256": "d4d670d6b0c6a57738e702191a334bcd885ed9d3c55c2041f910cadcb48f74ba",
+      "passed": true,
+      "dimensions_px": [
+        900,
+        585
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/lod2.png",
+      "expected_sha256": "66d865245bbbeb9ba98342b5cba5d81465adcc4b4cca374890ab8fdf98bcd1ac",
+      "actual_sha256": "66d865245bbbeb9ba98342b5cba5d81465adcc4b4cca374890ab8fdf98bcd1ac",
+      "passed": true,
+      "dimensions_px": [
+        900,
+        585
+      ]
+    },
+    {
+      "kind": "technical_image",
+      "file": "docs/reprise/rapports/205-GTI-R6-2026-11-29/visuels-integration/lods-validation.png",
+      "expected_sha256": "e58a89496d2fa15b0890e1d386149140432f3f3b118d70e8320cef8fb1a23657",
+      "actual_sha256": "e58a89496d2fa15b0890e1d386149140432f3f3b118d70e8320cef8fb1a23657",
+      "passed": true,
+      "dimensions_px": [
+        1552,
+        549
+      ]
+    }
+  ],
+  "runtime_source_files_sha256": {
+    "src/voiture-205-data.js": "789c988a48b0c30d80aef85989f45fae2544d5891a920f6931b04e5312398d3a",
+    "src/voiture-205.js": "9c59d8cd44a8bf6868b093f318299ad0b4f801efa3c7ee6adae8e7a18eac27d9",
+    "tools/preparer-205.mjs": "e5b394bfdc8f7ea2198f62e7a71b595ce2769fafd63ef9f0a3167448f00a632b",
+    "src/jeu.js": "95c4d56a21798bcb9a861157e0b465905415fe86770a018053352d52f6998dad",
+    "src/feu-moteur.js": "c317fbbc1a6ba1536456952b55cbf171ba675729197f33fa840274f99252494e",
+    "src/physique.js": "6c3e07d33b97144f2a5fca239228b1278d0c2d443c9c15b2c1d170fef1232adc",
+    "src/conduite.js": "933a0686a25c20b38016b1fb4996dbc237aadecc0a1a44b3d480ff0cd008c89d"
+  },
+  "existing_ci": {
+    "run_id": 46205815222,
+    "commit": "1090927b5c9561e0e60c294fdd9b4c392720f429",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/M4D135/bitume/actions/runs/46205815222",
+    "rechecked_via_github": true
+  },
+  "integration_current": {
+    "model_in_game_since": "0.2.361",
+    "traction_in_game_since": "0.2.369",
+    "engine_fire_front_since": "0.2.364",
+    "model_data_uses_r6_ferro_sha256": "33b6fb68d6546d5ec21261c320f9a4e8d82af29ea0042566332ccdad4c3705b0",
+    "runtime_triangles": {
+      "close": 49043,
+      "medium": 19784,
+      "distant": 1628,
+      "cockpit": 31503
+    },
+    "separate_collision_proxy_in_use": false,
+    "remaining": [
+      "conducteur de la 205 et rétroviseur intérieur",
+      "vernis et adaptation des matières au moteur",
+      "flammes d’échappement de la 205",
+      "aperçu tournant du menu",
+      "mécaniciens et montes de pneus propres à la 205",
+      "ancrages des caméras embarquées autres que la vue du siège"
+    ],
+    "tracking": "docs/reprise/205-GTI-LOTS-2026-11-28.md"
+  },
+  "verification_limits": [
+    "La CI r6 est réutilisable pour les sources et les données inchangées ; les fichiers README et INTEGRATION sont corrigés dans cette reprise.",
+    "Les captures studio sont les rendus Blender des GLB livrés, distincts du rendu du jeu.",
+    "Aucun nouvel essai de conduite, mesure de cadence ou déploiement effectué dans cette reprise."
+  ],
+  "model_blob_files": 66
+}
