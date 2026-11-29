@@ -1,0 +1,93 @@
+name: Qualification C1 — ciel et pavillon de la 205
+
+on:
+  push:
+    branches: [qualification-c1-205-20261129]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-ciel-205-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+
+jobs:
+  captures:
+    name: Mac · 205 · jour et nuit · cockpit et poursuite
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Identifier le Mac et vérifier la présentation WebGPU
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          mkdir -p qualification-ciel-205
+          test -x "$CHROME"
+          "$CHROME" --version > qualification-ciel-205/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-205/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-205/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-205/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs \
+            --chrome "$CHROME" --configuration native \
+            --sortie qualification-ciel-205/mire-native
+      - name: Vérifier les deux HTML sans changer le modèle ni le runtime
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {
+              'run': os.environ['GITHUB_RUN_ID'],
+              'avant': {'commit': os.environ['BASE_C1'], 'arbreSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'htmlSha256': os.environ['SHA256_AVANT_C1']},
+              'apres': {'commit': os.environ['GITHUB_SHA'], 'arbreSrc': git('rev-parse', 'HEAD:src'), 'htmlSha256': os.environ['SHA256_APRES_C1']},
+              'vehicule': '205', 'circuit': 2, 'departMetres': 5429,
+              'vues': ['poursuite', 'cockpit'], 'moments': ['jour', 'nuit'],
+              'resolutionDemandee': [1280, 720], 'champCockpitDemande': 60,
+              'graine': 31, 'vitesseMetresSeconde': 30, 'qualite': 'high',
+              'horloge': 'rAF commandé, six images de stabilisation, aucune mesure FPS',
+              'camera': 'Ancrages du jeu et du modèle205, aucun déplacement libre ni modification du pavillon',
+              'machine': 'Mac distant GitHub Actions macos-15 standard ; différent du Mac de David',
+              'objet': 'Lire l’occultation réelle du soleil et de la lune par l’habitacle205, sans déduire une visibilité de la seule projection.'}
+          pathlib.Path('qualification-ciel-205/CONTEXTE.json').write_text(json.dumps(contexte, ensure_ascii=False, indent=2) + '\n')
+          PY
+      - name: Capturer la 205 au même endroit de jour et de nuit
+        shell: bash
+        timeout-minutes: 11
+        run: |
+          node tools/qualification/ciel-captures.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --avant-commit "$BASE_C1" \
+            --apres dist/bitume.html --sortie qualification-ciel-205/circuit-2 \
+            --vehicule 205 --circuit 2 --depart 5429 --campagne principale \
+            --configuration native --taille 1280,720 --attendre 180000
+      - name: Conserver les images et diagnostics même en cas d'échec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-205-circuit-2-${{ github.sha }}
+          path: qualification-ciel-205/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { environnementWebGPU, argumentsWebGPU } from './diagnostic-webgpu.mjs';
-// Banc navigateur de BITUME : ouvre la page construite dans Chrome sans interface, conduit le jeu par le protocole
+// Banc navigateur de BITUME : ouvre la page construite dans Chrome (sans interface par défaut), conduit le jeu par le protocole
 // DevTools, et rend un rapport JSON (banc, volet de mesures, erreurs de console, capture).
 //
 //   node tools/banc-navigateur.mjs --url file:///chemin/dist/bitume.html --duree 20 --qualite high --circuit 0
@@ -18,11 +18,16 @@ import { fileURLToPath } from 'node:url';
 import { controlerJeu, controlerStand } from './smoke-jeu.mjs';
 import { controlerCachePanorama } from './controle-cache-panorama.mjs';
 import { controlerCacheLRU } from './qualification/cache-lru.mjs';
+import { installerPassageDetectionBanc, releverDetectionBanc, releverProfilBanc } from './qualification/banc-detection.mjs';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const url = args.url;
-if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader]'); process.exit(2); }
+if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader] [--fenetre oui|non]'); process.exit(2); }
+if (Object.hasOwn(args, 'fenetre') && !['oui', 'non'].includes(args.fenetre)) {
+  console.error('--fenetre attend oui ou non'); process.exit(2);
+}
+const fenetre = args.fenetre === 'oui';
 const mode = args.mode || 'banc';
 const duree = Number(args.duree ?? 20), qualite = args.qualite || 'high', circuit = Number(args.circuit ?? 0);
 const chauffe = Number(args.chauffe ?? 1), attendre = Number(args.attendre ?? 20000);
@@ -65,9 +70,12 @@ async function evaluer(expression) {
 }
 
 const chromeArgs = [
-  '--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
+  ...(!fenetre ? ['--headless=new'] : []), '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
   '--remote-debugging-port=0', '--user-data-dir=' + profil,
-  '--window-size=' + taille.join(','), '--hide-scrollbars'
+  '--window-size=' + taille.join(','), '--hide-scrollbars',
+  // Un profil neuf en fenêtre doit ouvrir about:blank, sans rester dans l'accueil
+  // natif de Chrome (qui ne fournit pas de cible Page au protocole DevTools).
+  '--no-first-run', '--no-default-browser-check'
 ];
 // --angle native laisse Chrome choisir le backend matériel de la machine ; le défaut est explicitement logiciel.
 chromeArgs.push(...argumentsWebGPU(args.angle || 'swiftshader'));
@@ -75,9 +83,10 @@ chromeArgs.push('about:blank');
 // groupe détaché : le navigateur lance des processus enfants qu'un simple kill du père laisserait tourner,
 // et un rendu logiciel à 1000 % de CPU qui traîne fausse toutes les mesures suivantes
 const processus = spawn(chrome, chromeArgs, { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
-let stderr = '', lancementErreur = null;
+let stderr = '', lancementErreur = null, finProcessus = null;
 processus.stderr.on('data', d => { stderr += d.toString(); });
 processus.on('error', e => { lancementErreur = e; });
+processus.on('exit', (code, signal) => { finProcessus = { code, signal }; });
 
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const images = n => evaluer(`new Promise(resolve => { let restant = ${n}; function prochain() {
@@ -93,8 +102,8 @@ async function lirePort() {
   throw new Error('port DevTools introuvable\n' + stderr.slice(-800));
 }
 
-const rapport = { url, parametres: { mode, duree, chauffe, taille, angle: args.angle || 'swiftshader', referenceJeu },
-  environnement: {}, build: null, banc: null, mesures: null, erreurs: [], avertissements: [], limites: [] };
+const rapport = { url, parametres: { mode, duree, chauffe, taille, fenetre, angle: args.angle || 'swiftshader', referenceJeu },
+  environnement: {}, build: null, banc: null, mesures: null, erreurs: [], avertissements: [], limites: [], demarrageChrome: null };
 let code = 0;
 try {
   if (url.startsWith('file:')) {
@@ -102,9 +111,28 @@ try {
     rapport.build = { sha256: createHash('sha256').update(html).digest('hex'), octets: html.length };
   }
   const { port } = await lirePort();
-  const liste = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const cible = liste.find(t => t.type === 'page');
-  if (!cible) throw new Error('aucune cible de page : ' + stderr.slice(-400));
+  // En fenêtre, le port DevTools peut précéder la création du premier onglet.
+  let cible;
+  const demarrage = rapport.demarrageChrome = { pageTrouvee: false, tentatives: 0, typesCibles: [], processus: null };
+  try {
+    await attendreJusqua(async () => {
+      if (lancementErreur) throw new Error('Chrome non lancé : ' + (lancementErreur.code || 'erreur de lancement'));
+      if (finProcessus) throw new Error('Chrome arrêté avant la première cible de page');
+      demarrage.tentatives++;
+      const liste = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(Math.min(attendre, 5000)) })).json();
+      if (!Array.isArray(liste)) throw new Error('Liste des cibles DevTools invalide');
+      // Aucun titre, URL de page ou identifiant de session dans le diagnostic.
+      demarrage.typesCibles = [...new Set(liste.map(t => typeof t.type === 'string' ? t.type : 'inconnu'))].sort();
+      cible = liste.find(t => t.type === 'page' && typeof t.webSocketDebuggerUrl === 'string');
+      return !!cible;
+    }, Math.min(attendre, 10000), 'première cible de page');
+    demarrage.pageTrouvee = true;
+  } catch (e) {
+    throw new Error(e.message + ' ; types de cibles : ' + (demarrage.typesCibles.join(', ') || 'aucune') +
+      ' ; processus : ' + (finProcessus ? JSON.stringify(finProcessus) : lancementErreur ? 'non lancé' : 'actif'));
+  } finally {
+    demarrage.processus = { termine: !!finProcessus, ...(finProcessus || {}), erreurLancement: lancementErreur?.code || null };
+  }
   ws = new WebSocket(cible.webSocketDebuggerUrl);
   await new Promise((resoudre, rejeter) => { ws.onopen = resoudre; ws.onerror = () => rejeter(new Error('connexion DevTools refusée')); });
   ws.onmessage = e => {
@@ -119,14 +147,30 @@ try {
   };
   await envoyer('Runtime.enable'); await envoyer('Page.enable');
   await envoyer('Emulation.setDeviceMetricsOverride', { width: taille[0], height: taille[1], deviceScaleFactor: 1, mobile: false });
+  let scriptDetection = null;
+  if (args.detection !== 'oui') {
+    scriptDetection = (await envoyer('Page.addScriptToEvaluateOnNewDocument', {
+      source: '(' + installerPassageDetectionBanc.toString() + ')();'
+    })).identifier;
+  }
   await envoyer('Page.navigate', { url });
+  if (fenetre) await envoyer('Page.bringToFront');
   await attendreJusqua(() => evaluer('!!(window.BITUME && window.BITUME_JEU && window.BITUME_JEU.rendu)'), attendre, 'le jeu ne démarre pas');
-  // Premier lancement d'un profil neuf : la détection graphique tient le renderer et masque les écrans. Un banc lancé
-  // pendant qu'elle tourne était interrompu au bout de deux secondes. On la passe comme le bouton « Passer », puis
-  // on attend l'écran titre (--detection oui la laisse aller au bout).
+  // Le passage de la première détection se fait avant l'exposition de BITUME_JEU.
+  // Garder le contrôle du panneau en secours ; --detection oui conserve le vrai test complet.
   await attendreJusqua(() => evaluer(`(() => { const a = document.getElementById('autodetection');
-    if (a && !a.hidden) { ${args.detection === 'oui' ? '' : "document.getElementById('detection-annuler').click();"} return false; }
+    if (a && !a.hidden) { ${args.detection === 'oui' ? '' : "if (globalThis.__BITUME_BANC_DETECTION__) globalThis.__BITUME_BANC_DETECTION__.passer('repli'); else document.getElementById('detection-annuler')?.click();"} return false; }
     return window.BITUME_JEU.ecran === 'titre'; })()`), Math.max(attendre, 30000), 'écran titre jamais atteint');
+  await evaluer(`globalThis.__BITUME_BANC_DETECTION__?.arreter('titre'); true`);
+  if (scriptDetection) await envoyer('Page.removeScriptToEvaluateOnNewDocument', { identifier: scriptDetection });
+  rapport.detection = { demandee: args.detection === 'oui' ? 'complete' : 'passer',
+    ...await evaluer('(' + releverDetectionBanc.toString() + ')()') };
+  rapport.profilAuTitre = await evaluer('(' + releverProfilBanc.toString() + ')()');
+
+  if (fenetre) {
+    await envoyer('Page.bringToFront');
+    await attendreJusqua(() => evaluer('document.visibilityState === "visible"'), Math.min(attendre, 5000), 'fenêtre du banc masquée');
+  }
 
   rapport.environnement = await evaluer(`(() => { const r = BITUME_JEU.rendu, vue = (${environnementWebGPU.toString()})(r); return { ...vue, version: document.querySelector('.version-jeu')?.textContent || null, gpuModeste: BITUME_JEU.gpuModeste, rendu: vue.gpu, nonMasque: vue.gpu, chronometrageGpu: vue.chronoGpu, resolution: [r.gpu.context.canvas.width,r.gpu.context.canvas.height], fenetre: [innerWidth,innerHeight,devicePixelRatio], visible:!document.hidden, signature:!!document.querySelector('.signature'), liensSignature:document.querySelectorAll('.marque a').length }; })()`);
   rapport.titre = await evaluer(`(() => { const t = document.getElementById('titre'); return { visible: !t.hidden,
@@ -348,14 +392,20 @@ try {
     // Le banc restitue les menus avant de résoudre sa promesse. Relever les mesures dans cette microtâche :
     // un second appel CDP laisserait entre-temps une image de vitrine contaminer la fenêtre CPU/GPU.
     const releve = await evaluer(`(() => {
+      const visibilite = ${fenetre} ? { debut: document.visibilityState, fin: null, masquages: 0 } : null;
+      if (visibilite && visibilite.debut !== 'visible') throw Error('Fenêtre masquée avant le banc');
+      const releverVisibilite = () => { if (document.visibilityState !== 'visible') visibilite.masquages++; };
+      if (visibilite) document.addEventListener('visibilitychange', releverVisibilite);
       const longues=[], journal=${args.profil === 'oui'} && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')
         ? new PerformanceObserver(liste=>longues.push(...liste.getEntries().map(e=>e.toJSON()))) : null;
       journal?.observe({type:'long-animation-frame'});
       const appel=performance.now(), p = BITUME_JEU.banc(${JSON.stringify(optionsBanc)}), pret=performance.now(), S = BITUME_JEU.session, debutSimulation = S.course.horloge;
+      const profilBanc = (${releverProfilBanc.toString()})();
       const debutImages=[];
       if(journal)requestAnimationFrame(function debut(t){debutImages.push([t,performance.now()]);if(debutImages.length<4)requestAnimationFrame(debut);});
       const scene = BITUME_JEU.scene;
-      return p.then(banc => {const longuesImages=journal?[...longues,...journal.takeRecords().map(e=>e.toJSON())].sort((a,b)=>b.duration-a.duration).slice(0,8):null;journal?.disconnect();return { banc, ...(journal?{longues:longuesImages,appel,pret,debutImages}:{}), mesures: BITUME_JEU.mesures, finBanc: {
+      return p.then(banc => {if (visibilite) visibilite.fin = document.visibilityState;
+        const longuesImages=journal?[...longues,...journal.takeRecords().map(e=>e.toJSON())].sort((a,b)=>b.duration-a.duration).slice(0,8):null;journal?.disconnect();return { banc, profilBanc, ...(visibilite?{visibilite}:{}), ...(journal?{longues:longuesImages,appel,pret,debutImages}:{}), mesures: BITUME_JEU.mesures, finBanc: {
         prairies: scene.prairies?.map(v => v?.mesure),
         terrain: scene.decor.nappes.filter(n=>n.surfaceType==='terrain').reduce((s,n)=>{
           s.triangles+=n.indices.length/3; s.herbier+=n.herbeTriangles?.length || 0; s.horizon+=Number(!!n.horizon); return s;
@@ -365,9 +415,11 @@ try {
         phase: S.course.phase, simulationEcoulee: S.course.horloge-debutSimulation,
         joueurs: S.locaux.map(id => { const e=S.course.voitures[id].etat; return { id, s:e.s, d:e.d, v:e.v }; }),
         visible: !document.hidden, imagePrincipale: banc.image
-      } };});
+      } };}).finally(() => { if (visibilite) document.removeEventListener('visibilitychange', releverVisibilite); });
     })()`);
     Object.assign(rapport, releve);
+    if (fenetre && (releve.visibilite.fin !== 'visible' || releve.visibilite.masquages || releve.banc.interrompu))
+      throw new Error('Banc non qualifiable : fenêtre masquée ou course interrompue');
     rapport.mesuresPortee = {
       intervalles: 'Fenêtre chronométrée du banc après chauffe : p50/p95/pire dans banc, en millisecondes réelles.',
       cpu: 'Fenêtre des 240 images les plus récentes, pouvant inclure la chauffe si moins de 240 images ont été rendues.',
@@ -389,11 +441,15 @@ try {
   if (!rapport.environnement.chronometrageGpu) rapport.limites.push('Fonction timestamp-query absente : le temps GPU n est pas mesurable ici, le volet affiche N/D.');
   if (/swiftshader|llvmpipe|software/i.test(String(rapport.environnement.nonMasque || rapport.environnement.rendu)))
     rapport.limites.push('Rendu logiciel (SwiftShader) : ces chiffres ne qualifient les performances d aucun GPU réel, ni d un téléphone, ni d une Xbox Edge.');
-  rapport.limites.push('Une session Chrome sans interface ne prouve ni les manettes physiques, ni une vraie partie WebRTC sur plusieurs machines.');
+  rapport.limites.push('Ce banc Chrome ne prouve ni les manettes physiques, ni une vraie partie WebRTC sur plusieurs machines.');
   await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu.device.queue.onSubmittedWorkDone(); (${environnementWebGPU.toString()})(r); return true; })()`);
   if (rapport.erreurs.length) code = 1;
 } catch (e) {
   rapport.fatal = String(e && e.message || e);
+  if (ws && !rapport.detection) try {
+    rapport.detection = { demandee: args.detection === 'oui' ? 'complete' : 'passer',
+      ...await evaluer('(' + releverDetectionBanc.toString() + ')()') };
+  } catch { /* conserver la cause initiale si la page ne répond plus */ }
   rapport.erreurs = evenements.console.filter(x => x.type === 'error').concat(evenements.exceptions);
   if (args.capture && ws) try {
     const s = await envoyer('Page.captureScreenshot', { format: 'png' });

@@ -1,0 +1,646 @@
+name: Qualification C1 — témoins stricts et ombres en mouvement
+
+'on':
+  push:
+    branches:
+      - qualification-c1-finale-20261129
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-c1-finale-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  BASE_C1: d45f7e3782911bcfcfeaedcecdc9de305f842b03
+  SHA256_AVANT_C1: ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902
+  SHA256_APRES_C1: c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6
+
+jobs:
+  fixes:
+    name: Témoins stricts · neuf circuits séquentiels
+    runs-on: macos-15
+    permissions:
+      contents: write
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Vérifier les outils avant toute capture
+        shell: bash
+        run: |
+          node --test tools/qualification/ciel-finale.test.mjs
+          node --check tools/qualification/publier-preuves-ciel.mjs
+      - name: Recevoir la mire native du job séquentiel
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          mkdir -p qualification-ciel-finale
+          "$CHROME" --version > qualification-ciel-finale/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-finale/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-finale/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-finale/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs --chrome "$CHROME" \
+            --configuration native --sortie qualification-ciel-finale/mire-native
+      - name: Construire et identifier les deux HTML déjà reçus
+        id: preparation
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {'run': os.environ['GITHUB_RUN_ID'], 'job': os.environ['GITHUB_JOB'],
+              'avantCommit': os.environ['BASE_C1'], 'apresCommit': os.environ['GITHUB_SHA'],
+              'avantSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'apresSrc': git('rev-parse', 'HEAD:src'),
+              'htmlAvant': os.environ['SHA256_AVANT_C1'], 'htmlApres': os.environ['SHA256_APRES_C1'],
+              'portee': 'Quatre paires fixes par circuit ; observation visuelle, aucune mesure FPS.'}
+          pathlib.Path('qualification-ciel-finale/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Capturer et recevoir le circuit 0
+        id: circuit_0
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-0
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '0' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-0 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-0/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-0 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-0; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-0/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-0/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-0/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-0 --lot circuit-0
+          fi
+      - name: Conserver immédiatement le circuit 0
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-0-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-0/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 1
+        id: circuit_1
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-1
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '1' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-1 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-1/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-1 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-1; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-1/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-1/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-1/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-1 --lot circuit-1
+          fi
+      - name: Conserver immédiatement le circuit 1
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-1-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-1/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 2
+        id: circuit_2
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-2
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '2' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-2 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-2/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-2 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-2; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-2/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-2/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-2/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-2 --lot circuit-2
+          fi
+      - name: Conserver immédiatement le circuit 2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-2-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-2/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 3
+        id: circuit_3
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-3
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '3' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-3 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-3/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-3 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-3; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-3/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-3/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-3/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-3 --lot circuit-3
+          fi
+      - name: Conserver immédiatement le circuit 3
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-3-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-3/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 4
+        id: circuit_4
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-4
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '4' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-4 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-4/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-4 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-4; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-4/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-4/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-4/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-4 --lot circuit-4
+          fi
+      - name: Conserver immédiatement le circuit 4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-4-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-4/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 5
+        id: circuit_5
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-5
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '5' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-5 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-5/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-5 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-5; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-5/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-5/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-5/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-5 --lot circuit-5
+          fi
+      - name: Conserver immédiatement le circuit 5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-5-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-5/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 6
+        id: circuit_6
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-6
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '6' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-6 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-6/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-6 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-6; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-6/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-6/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-6/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-6 --lot circuit-6
+          fi
+      - name: Conserver immédiatement le circuit 6
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-6-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-6/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 7
+        id: circuit_7
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-7
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '7' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-7 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-7/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-7 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-7; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-7/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-7/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-7/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-7 --lot circuit-7
+          fi
+      - name: Conserver immédiatement le circuit 7
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-7-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-7/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capturer et recevoir le circuit 8
+        id: circuit_8
+        continue-on-error: true
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p qualification-ciel-finale/fixe-circuit-8
+          statut_capture=0
+          node tools/qualification/ciel-cible-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --circuit '8' --chrome "$CHROME" \
+            --sortie qualification-ciel-finale/fixe-circuit-8 || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-finale/fixe-circuit-8/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves circuit-8 dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-finale/fixe-circuit-8; then
+            cp qualification-ciel-finale/CONTEXTE.json qualification-ciel-finale/fixe-circuit-8/CONTEXTE.json
+            cp -R qualification-ciel-finale/mire-native qualification-ciel-finale/fixe-circuit-8/mire-native
+            python3 - qualification-ciel-finale/ENVIRONNEMENT.txt qualification-ciel-finale/fixe-circuit-8/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-finale/fixe-circuit-8 --lot circuit-8
+          fi
+      - name: Conserver immédiatement le circuit 8
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-fixe-8-${{ github.sha }}
+          path: |
+            qualification-ciel-finale/ENVIRONNEMENT.txt
+            qualification-ciel-finale/CONTEXTE.json
+            qualification-ciel-finale/mire-native/
+            qualification-ciel-finale/fixe-circuit-8/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Exiger les neuf réceptions strictes
+        if: ${{ always() && steps.preparation.outcome == 'success' }}
+        shell: bash
+        run: |
+          python3 - <<'PYVERIF'
+          import json
+          from pathlib import Path
+          resultats=[]
+          for circuit in range(9):
+              p=Path('qualification-ciel-finale')/f'fixe-circuit-{circuit}'/'reception-cible.json'
+              r=json.loads(p.read_text()) if p.exists() else {}
+              resultats.append({'circuit':circuit,'recevable':r.get('recevable') is True,'erreurs':r.get('erreurs',['Rapport absent'])})
+          print(json.dumps(resultats,ensure_ascii=False,indent=2))
+          if not all(r['recevable'] for r in resultats):
+              raise SystemExit(1)
+          PYVERIF
+
+  mouvement:
+    name: Ombres · Ovale et coucher · films natifs
+    runs-on: macos-15
+    permissions:
+      contents: write
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            tools
+            dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Vérifier les outils avant toute capture
+        shell: bash
+        run: |
+          node --test tools/qualification/ciel-finale.test.mjs
+          node --check tools/qualification/publier-preuves-ciel.mjs
+      - name: Vérifier les outils et la présentation du vrai canvas
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          mkdir -p qualification-ciel-mouvement
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            brew install ffmpeg
+          fi
+          "$CHROME" --version > qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          node --version >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          sw_vers >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          uname -m >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          ffmpeg -version >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          ffprobe -version >> qualification-ciel-mouvement/ENVIRONNEMENT.txt
+          node tools/qualification/webgpu-presentation.mjs --chrome "$CHROME" \
+            --configuration native --sortie qualification-ciel-mouvement/mire-native
+      - name: Construire les mêmes deux versions sans banc supplémentaire
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_C1"
+          git show "$BASE_C1:dist/bitume.html" > "$RUNNER_TEMP/bitume-avant.html"
+          python3 construire.py
+          git diff --exit-code -- VERSION.json SIZE.json
+          printf '%s  %s\n' "$SHA256_AVANT_C1" "$RUNNER_TEMP/bitume-avant.html" | shasum -a 256 --check
+          printf '%s  %s\n' "$SHA256_APRES_C1" 'dist/bitume.html' | shasum -a 256 --check
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args], text=True).strip()
+          contexte = {'run': os.environ['GITHUB_RUN_ID'], 'job': os.environ['GITHUB_JOB'],
+              'avantCommit': os.environ['BASE_C1'], 'apresCommit': os.environ['GITHUB_SHA'],
+              'avantSrc': git('rev-parse', os.environ['BASE_C1'] + ':src'), 'apresSrc': git('rev-parse', 'HEAD:src'),
+              'htmlAvant': os.environ['SHA256_AVANT_C1'], 'htmlApres': os.environ['SHA256_APRES_C1'],
+              'dureeNative': 12, 'stabilisationNative': 8, 'encodagePrefere': 'vp8', 'echantillonnageDemande': 30, 'sceneOvale': 'arceau, jour, départ 620 m',
+              'sceneCycle': 'arceau, départ 620 m, heure initiale 123 s, attente du premier rendu, préparation native de 8 s, puis progression franchissant 134 s',
+              'portee': 'Deux scènes avant/après. Capture et encodage perturbent le rendu ; aucune mesure FPS du jeu.'}
+          pathlib.Path('qualification-ciel-mouvement/CONTEXTE.json').write_text(json.dumps(contexte, indent=2) + '\n')
+          PY
+      - name: Filmer l’Ovale de jour et recevoir les deux WebM
+        id: ovale
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          mkdir -p qualification-ciel-mouvement/ovale
+          statut_capture=0
+          node tools/qualification/ciel-mouvement-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --scene ovale --chrome "$CHROME" --sortie qualification-ciel-mouvement/ovale || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-mouvement/ovale/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves scene-ovale dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-mouvement/ovale; then
+            cp qualification-ciel-mouvement/CONTEXTE.json qualification-ciel-mouvement/ovale/CONTEXTE.json
+            cp -R qualification-ciel-mouvement/mire-native qualification-ciel-mouvement/ovale/mire-native
+            python3 - qualification-ciel-mouvement/ENVIRONNEMENT.txt qualification-ciel-mouvement/ovale/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-mouvement/ovale --lot scene-ovale
+          fi
+      - name: Conserver le film Ovale avant le cycle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-mouvement-ovale-${{ github.sha }}
+          path: qualification-ciel-mouvement/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Filmer le coucher seulement après réception de l’Ovale
+        id: cycle
+        if: ${{ !cancelled() && steps.ovale.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 7
+        run: |
+          mkdir -p qualification-ciel-mouvement/cycle
+          statut_capture=0
+          node tools/qualification/ciel-mouvement-macos.mjs \
+            --avant "$RUNNER_TEMP/bitume-avant.html" --apres dist/bitume.html \
+            --avant-commit "$BASE_C1" --avant-sha256 "$SHA256_AVANT_C1" --apres-sha256 "$SHA256_APRES_C1" \
+            --scene cycle --chrome "$CHROME" --sortie qualification-ciel-mouvement/cycle || statut_capture=$?
+          python3 - "$statut_capture" "qualification-ciel-mouvement/cycle/EXECUTION.json" <<'PYEXEC'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'codeRetour':int(sys.argv[1]),'origine':'workflow natif; code de sortie de l’outil de capture'},ensure_ascii=False,indent=2)+'\n')
+          PYEXEC
+          exit "$statut_capture"
+      - name: Publier les preuves scene-cycle dans une nouvelle branche technique
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if test -d qualification-ciel-mouvement/cycle; then
+            cp qualification-ciel-mouvement/CONTEXTE.json qualification-ciel-mouvement/cycle/CONTEXTE.json
+            cp -R qualification-ciel-mouvement/mire-native qualification-ciel-mouvement/cycle/mire-native
+            python3 - qualification-ciel-mouvement/ENVIRONNEMENT.txt qualification-ciel-mouvement/cycle/ENVIRONNEMENT.json <<'PYENV'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({'texte':pathlib.Path(sys.argv[1]).read_text()},ensure_ascii=False,indent=2)+'\n')
+          PYENV
+            node tools/qualification/publier-preuves-ciel.mjs --source qualification-ciel-mouvement/cycle --lot scene-cycle
+          fi
+      - name: Conserver les deux scènes et leurs originaux
+        if: always() && steps.cycle.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciel-c1-finale-mouvement-complet-${{ github.sha }}
+          path: qualification-ciel-mouvement/
+          if-no-files-found: error
+          retention-days: 14

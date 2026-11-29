@@ -3,7 +3,8 @@
   'use strict';
   const theme = {
     atmosphere: { skyTop:[.10,.44,.74], skyBottom:[.78,.91,.93], fog:[.66,.84,.86],
-      sunDirection:[-.38,.76,-.44], sunColor:[1.32,1.21,1.02], ambient:[.36,.40,.41],
+      // C1 : hauteur 20°, azimut FERRO 310° ; le soleil éclaire la droite de biais.
+      sunDirection:[-.719846310393,.342020143326,-.604022773555], sunColor:[1.32,1.21,1.02], ambient:[.36,.40,.41],
       fogDensity:.0007, wind:.52, biome:'ovale' },
     herbe:[.23,.38,.16], herbeClaire:[.46,.57,.25], terre:[.44,.38,.22], sable:[.88,.80,.62], eau:-4, alizes:true,
     roche:[.42,.42,.40], relief:5, echelle:360, essence:null, densite:0, marge:680
