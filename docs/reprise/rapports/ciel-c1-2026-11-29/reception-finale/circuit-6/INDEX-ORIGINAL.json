@@ -1,0 +1,270 @@
+{
+  "format": "bitume-ciel-preuves-api-v1",
+  "date": "2026-11-29T13:34:03.453Z",
+  "repository": "M4D135/bitume",
+  "runId": "46267353178",
+  "runAttempt": "1",
+  "job": "fixes",
+  "sourceCommit": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+  "workflow": "Qualification C1 — témoins stricts et ombres en mouvement",
+  "runUrl": "https://github.com/M4D135/bitume/actions/runs/46267353178",
+  "lot": "circuit-6",
+  "branch": "preuves-ciel/run-46267353178-a1/fixes-circuit-6",
+  "files": [
+    {
+      "path": "CONTEXTE.json",
+      "bytes": 539,
+      "sha256": "de48ed06e96a6fb02c9e3ba787d188d5634fd2e87cdc2af3b1afc03c9fc5d4d0",
+      "gitBlobSha": "29a606203f7e896f6cf7f1ec8b3bd11ab9c6a579",
+      "mime": "application/json"
+    },
+    {
+      "path": "ENVIRONNEMENT.json",
+      "bytes": 140,
+      "sha256": "99b7e57f6826848c471f8485e20a1993dab405c38cb977be1e9669bc20691401",
+      "gitBlobSha": "f07ee8cc34195627823aff1f030f901fecaa9470",
+      "mime": "application/json"
+    },
+    {
+      "path": "EXECUTION.json",
+      "bytes": 93,
+      "sha256": "17e12a800e80be0d1583f863fb94d895b59cb50245d465f250a88fdea03b7be8",
+      "gitBlobSha": "31f5f270bdf4d948581ef2afd43ebcfdc9496fd2",
+      "mime": "application/json"
+    },
+    {
+      "path": "apres-jour-cockpit-p1-toile.png",
+      "bytes": 1390642,
+      "sha256": "b5cf51f531e78af167dfa5c339054b9ea8437efe4f0988cea95a47d47d74c1ad",
+      "gitBlobSha": "62e6cedb5122b24527e9f7df9a8ba5c9b977686d",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-jour-cockpit-p1.png",
+      "bytes": 898692,
+      "sha256": "e19e900d6a883a48685f9b8ca4182827fcc9b890b43abfaf709d9cc5cc8051e9",
+      "gitBlobSha": "7be49ceb62e796d8fbc15d72fdb5c9f3719985ed",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-jour-poursuite-p1-toile.png",
+      "bytes": 1292558,
+      "sha256": "7d58f0708ff59c73cae1425f368bb46d58e13fdaf33427c039b9ece5fa8054b4",
+      "gitBlobSha": "31e739b69e8fe89bda5c649246a75a69d5e0e4fc",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-jour-poursuite-p1.png",
+      "bytes": 797662,
+      "sha256": "21cf9fdad463e347f4c657d943251a0cd7fd77c400fbb3de4853827adacffe62",
+      "gitBlobSha": "73efb8ec4a588c823030a49eba91a7333e0a97ee",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-nuit-cockpit-toile.png",
+      "bytes": 1338247,
+      "sha256": "7c7e7c0f564e9817e90046b64c6aa8bf85aa4e36e562aa3fe5dfcf1c591b2681",
+      "gitBlobSha": "e020694a3b78b96e88f5029c33fdc52dec84542b",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-nuit-cockpit.png",
+      "bytes": 842991,
+      "sha256": "61a2c7a96fb46dffbee3d7217ab98bdb4072a4ecc1bf146412efe46bbf84328b",
+      "gitBlobSha": "9098604e3f11dfd42e0b8e9bb3d5bac64955fef5",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-nuit-poursuite-toile.png",
+      "bytes": 1263573,
+      "sha256": "898bd400dbfbaafab8110a563cfde9cbccb48893112cc8ce9864165364eacbca",
+      "gitBlobSha": "c422c92bed0cfca93e1fbda01832d433ddd960bc",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "apres-nuit-poursuite.png",
+      "bytes": 757726,
+      "sha256": "3866013eadb3dee181844e5796400a0782d0a04414f2d247ccd1f0d1f4c533f0",
+      "gitBlobSha": "3321716f245d5c05e36d8aea24c264879037acc2",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-jour-cockpit-p1-toile.png",
+      "bytes": 1425236,
+      "sha256": "50e7882688e4366ff16146e318338679538e6a376f7d3c92f71726228cbfdd85",
+      "gitBlobSha": "f8112f197d3b1888bc298f9344386b8006bd1920",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-jour-cockpit-p1.png",
+      "bytes": 931726,
+      "sha256": "3b2488dfe418e360f732f5984940fad23e94ba721ed139d90d502dd7dcfe9cd8",
+      "gitBlobSha": "198babd2e075a3f1b95b069def141294f04a008e",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-jour-poursuite-p1-toile.png",
+      "bytes": 1295862,
+      "sha256": "4cb070924d6d496c5b86da1c51ae4977042ab9674b9c7aeb48bb26cdc0015ea0",
+      "gitBlobSha": "93f041fb4a4a3eef0c535586e4cb67e7a7ee1ca4",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-jour-poursuite-p1.png",
+      "bytes": 799862,
+      "sha256": "03662b8a6807b4dc92c23ca4079830cbf07f813da62a705ca62c546aeb981812",
+      "gitBlobSha": "48a0e5c350f6959b3dd1ed9964286ed783d71183",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-nuit-cockpit-toile.png",
+      "bytes": 1350482,
+      "sha256": "79401cfdc8136e5a0ddb63cd209c5a33f0ee3cbe2bcc5928950d7ddff5a2fa29",
+      "gitBlobSha": "86040d8361708f5776eed03aa380999025ebc442",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-nuit-cockpit.png",
+      "bytes": 858713,
+      "sha256": "96176cdcaf3a7d4315869589ac9172ea4bd4468b964d1809696d407867a8ee1f",
+      "gitBlobSha": "d73fa3b17691e715b34da0eb499c5aca548ac6d5",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-nuit-poursuite-toile.png",
+      "bytes": 1262663,
+      "sha256": "80d521d41942a101f9a044f7807635eb6ee81cc04cf3f3c735149f58f75b2558",
+      "gitBlobSha": "e946943597ef233b448583ccde30cdf076383633",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "avant-nuit-poursuite.png",
+      "bytes": 755075,
+      "sha256": "bef81bf9bec19749dbcb0a4dfdfbf00141e0efa3d4e47dc6ef25833df5067b9c",
+      "gitBlobSha": "3e15f26c2b16a8629267a189bf1bef3d754da0cb",
+      "mime": "image/png",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "mire-native/canvas.png",
+      "bytes": 5778,
+      "sha256": "7c4e436ea3409350f132b8c339d172d3bb40c7b51e6db3c15099c995b252eb8e",
+      "gitBlobSha": "6bc32cb3b78b16a4f5e0149451af2462f61b8c3e",
+      "mime": "image/png",
+      "dimensions": [
+        600,
+        360
+      ]
+    },
+    {
+      "path": "mire-native/page.png",
+      "bytes": 5708,
+      "sha256": "6eef4a615235da5519534e68c269442f128fbb97f6b7fe9d5b32d5d00399234e",
+      "gitBlobSha": "aa6c8717919194c710c5a382722be5f408081288",
+      "mime": "image/png",
+      "dimensions": [
+        660,
+        440
+      ]
+    },
+    {
+      "path": "mire-native/rapport.json",
+      "bytes": 3003,
+      "sha256": "dae17e32b81fe105d17ba65b7583fc23e289792290b50f676f1b586ca4e6bb0e",
+      "gitBlobSha": "687637784ef057a173fb04fb69d768bb456fbd1a",
+      "mime": "application/json"
+    },
+    {
+      "path": "rapport-partiel.json",
+      "bytes": 60693,
+      "sha256": "bec1d2a60276699bb6cd3c405b6f51fea2a86a1e3db5dc9c40fab862be5419bf",
+      "gitBlobSha": "0a16aa606ea6344b8a978bd36ff31837c4d9f648",
+      "mime": "application/json"
+    },
+    {
+      "path": "rapport.json",
+      "bytes": 61457,
+      "sha256": "bbff91be10b28805352aa55a657ceb9bc79338a731b8e603f613593fa92f034a",
+      "gitBlobSha": "efadc123e8d120af3cf43aaecc7a47f82d61d067",
+      "mime": "application/json"
+    },
+    {
+      "path": "reception-cible.json",
+      "bytes": 9921,
+      "sha256": "d37cc19e35201fc992062d7887b338385c7a585e16e9c0a0d340712a3d400f18",
+      "gitBlobSha": "3991ff183b00a97692d29149271306c7ff8878ee",
+      "mime": "application/json"
+    }
+  ],
+  "videos": [],
+  "decodeurs": null,
+  "limites": [
+    "Transport de preuves ; aucun verdict de qualification ajoute aux rapports bruts.",
+    "PNG de capture intacts ; images des films decodees sans redimensionnement, indices et PTS conserves.",
+    "Les WebM complets restent dans les artefacts du job ; aucun FPS deduit des captures fixes.",
+    "Les images extraites ne remplacent pas la lecture continue du film pour juger un scintillement."
+  ]
+}

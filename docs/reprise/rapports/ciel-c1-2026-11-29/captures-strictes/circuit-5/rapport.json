@@ -1,0 +1,2415 @@
+{
+  "format": "bitume-ciel-c1-captures-v1",
+  "date": "2026-11-29T13:32:15.026Z",
+  "circuit": 5,
+  "id": "route-des-cimes",
+  "campagne": "principale",
+  "taille": [
+    1280,
+    720
+  ],
+  "pilote": "native",
+  "presentation": "standard",
+  "configuration": "native",
+  "qualificationMaterielle": false,
+  "horloge": "rAF commandé ; aucune mesure FPS",
+  "vehiculeDemande": "monoplace",
+  "avant": {
+    "commit": "d45f7e3782911bcfcfeaedcecdc9de305f842b03",
+    "sha256": "ef078b5d59e8148a751fc535cc25cf59b8c0a1eec5355cbd17bf4d0cec5a9902",
+    "octets": 20567419,
+    "demarrage": {
+      "pret": true,
+      "ecran": "titre",
+      "type": null,
+      "etape": null,
+      "preparation": false
+    },
+    "detection": {
+      "observateur": {
+        "installe": true,
+        "actif": false,
+        "apparitions": 1,
+        "clics": 1,
+        "origines": [
+          "observateur"
+        ],
+        "arret": "titre"
+      },
+      "panneau": {
+        "visible": false,
+        "progression": 0,
+        "texte": "Préparation du test WebGPU…"
+      },
+      "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+      "cleCache": "bitume.detection.v1",
+      "cache": {
+        "revision": 7,
+        "statut": "interrompu",
+        "motif": "annule",
+        "empreinte": "1vohxp5",
+        "tentatives": 1,
+        "date": 1700000003968,
+        "methode": "mini-webgpu"
+      },
+      "erreurCache": null,
+      "resultatExposeParCache": {
+        "statut": "interrompu",
+        "motif": "annule",
+        "selection": null,
+        "methode": "mini-webgpu",
+        "performancesMesurees": null
+      }
+    },
+    "environnement": {
+      "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "gpu": "apple",
+      "backend": "webgpu",
+      "webgpu": true,
+      "logiciel": false,
+      "chronoGpu": false
+    }
+  },
+  "apres": {
+    "commit": "4552c6f13a6daa02f889e3add61c6ea54bd9764c",
+    "sha256": "c93ecdb85f7941b693dbe046809af5f75f14a2adc324d83a547a4e03f460d1b6",
+    "octets": 20568961,
+    "demarrage": {
+      "pret": true,
+      "ecran": "titre",
+      "type": null,
+      "etape": null,
+      "preparation": false
+    },
+    "detection": {
+      "observateur": {
+        "installe": true,
+        "actif": false,
+        "apparitions": 1,
+        "clics": 1,
+        "origines": [
+          "observateur"
+        ],
+        "arret": "titre"
+      },
+      "panneau": {
+        "visible": false,
+        "progression": 0,
+        "texte": "Préparation du test WebGPU…"
+      },
+      "etatAffiche": "Détection passée. Vos réglages sont conservés.",
+      "cleCache": "bitume.detection.v1",
+      "cache": {
+        "revision": 7,
+        "statut": "interrompu",
+        "motif": "annule",
+        "empreinte": "eku1o7",
+        "tentatives": 1,
+        "date": 1700000003968,
+        "methode": "mini-webgpu"
+      },
+      "erreurCache": null,
+      "resultatExposeParCache": {
+        "statut": "interrompu",
+        "motif": "annule",
+        "selection": null,
+        "methode": "mini-webgpu",
+        "performancesMesurees": null
+      }
+    },
+    "environnement": {
+      "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "gpu": "apple",
+      "backend": "webgpu",
+      "webgpu": true,
+      "logiciel": false,
+      "chronoGpu": false
+    }
+  },
+  "images": [
+    {
+      "variante": "avant",
+      "scenario": "jour-poursuite-p1",
+      "fichier": "avant-jour-poursuite-p1.png",
+      "fichierToile": "avant-jour-poursuite-p1-toile.png",
+      "observation": {
+        "version": "V0.2.369",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "poursuite",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1174.0313536234262,
+            178.65887756347655,
+            -2109.0818348975054
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.12,
+          "roll": 0,
+          "fov": 66.07407407205032
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.3,
+            0.7,
+            -0.46
+          ],
+          "hauteurDeg": 51.88423456764126,
+          "azimutFerroDeg": 33.111341960372044,
+          "night": 0,
+          "phase": "jour",
+          "skyTop": [
+            0.05,
+            0.2,
+            0.54
+          ],
+          "skyBottom": [
+            0.48,
+            0.64,
+            0.82
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            -0.0150961392583342,
+            2.535300165085737
+          ],
+          "devant": true,
+          "centreDansCadre": false,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 166.69806340648307
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1446702,
+          "appels": 559,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 9304.595,
+        "finNodeMs": 11551.370958,
+        "cadresMs": [
+          1797.1763330000013,
+          174.27145800000108,
+          34.13179200000013,
+          26.33729200000016,
+          71.37783300000046,
+          143.4018329999999
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5123488976941898,
+        "empreinte": "80a1f828bad079f4fd3369f20527008849ae0b30001e4006f0ff1fd24d276c63",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5123488976941898,
+        "empreinte": "c8c70c737a4225d7ec976d889927c2b89ce65ae54e8ead2c5c54aa4c6483e4e8",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "avant",
+      "scenario": "jour-cockpit-p1",
+      "fichier": "avant-jour-cockpit-p1.png",
+      "fichierToile": "avant-jour-cockpit-p1-toile.png",
+      "observation": {
+        "version": "V0.2.369",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "cockpit",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "cockpit",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1178.5049746953835,
+            177.10758469132807,
+            -2115.684120641303
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.01608289284873661,
+          "roll": -0.022645711351412596,
+          "fov": 61.0588235288091
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.3,
+            0.7,
+            -0.46
+          ],
+          "hauteurDeg": 51.88423456764126,
+          "azimutFerroDeg": 33.111341960372044,
+          "night": 0,
+          "phase": "jour",
+          "skyTop": [
+            0.05,
+            0.2,
+            0.54
+          ],
+          "skyBottom": [
+            0.48,
+            0.64,
+            0.82
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            -0.0427412410972736,
+            2.2335227049703934
+          ],
+          "devant": true,
+          "centreDansCadre": false,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 166.69806340648307
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": true,
+            "rectangle": [
+              91.01142883300781,
+              503.3923034667969,
+              203.33741760253906,
+              88.40963745117188
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": true,
+            "rectangle": [
+              982.8611450195312,
+              505.965576171875,
+              202.00347900390625,
+              89.6885986328125
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1419962,
+          "appels": 618,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 13405.872083,
+        "finNodeMs": 14727.943833,
+        "cadresMs": [
+          977.0006670000002,
+          55.00395799999933,
+          28.867167000000336,
+          48.90466699999888,
+          27.32050000000163,
+          184.8953330000004
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5045323628018196,
+        "empreinte": "29dc222efc87934be79455169547757169f3e55272da2272f38422642e8642d0",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.5045323628018196,
+        "empreinte": "1c8997fd4ff53351a51d45a69f542886006e0d2b4d6c8dd191a0118db6b6ea10",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "avant",
+      "scenario": "nuit-poursuite",
+      "fichier": "avant-nuit-poursuite.png",
+      "fichierToile": "avant-nuit-poursuite-toile.png",
+      "observation": {
+        "version": "V0.2.369",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "poursuite",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "nuit",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1174.0313536234262,
+            178.65887756347655,
+            -2109.0818348975054
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.12,
+          "roll": 0,
+          "fov": 66.07407407205032
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.3,
+            0.7,
+            -0.46
+          ],
+          "hauteurDeg": 51.88423456764126,
+          "azimutFerroDeg": 33.111341960372044,
+          "night": 1,
+          "phase": "nuit",
+          "skyTop": [
+            0.0040000000000000036,
+            0.007999999999999993,
+            0.026999999999999996
+          ],
+          "skyBottom": [
+            0.025000000000000022,
+            0.046999999999999986,
+            0.10499999999999998
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            -0.0150961392583342,
+            2.535300165085737
+          ],
+          "devant": true,
+          "centreDansCadre": false,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 166.69806340648307
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1447998,
+          "appels": 560,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 16472.160333,
+        "finNodeMs": 16796.50575,
+        "cadresMs": [
+          48.90020899999945,
+          52.36175000000003,
+          49.129541999998764,
+          23.746875000000728,
+          21.710291999999754,
+          128.47462500000256
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.28129327005047383,
+        "empreinte": "98c339b44dbe7bb04c8af552739bd3c0b9365e05386ab643b47b02544236b4b1",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.28129327005047383,
+        "empreinte": "9c1564e1acb00a4bd246dc92e009951d83fdb7eafd61e6a3ec35af555d31e7f3",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "avant",
+      "scenario": "nuit-cockpit",
+      "fichier": "avant-nuit-cockpit.png",
+      "fichierToile": "avant-nuit-cockpit-toile.png",
+      "observation": {
+        "version": "V0.2.369",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "cockpit",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "nuit",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "cockpit",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1178.5049746953835,
+            177.10758469132807,
+            -2115.684120641303
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.01608289284873661,
+          "roll": -0.022645711351412596,
+          "fov": 61.0588235288091
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.3,
+            0.7,
+            -0.46
+          ],
+          "hauteurDeg": 51.88423456764126,
+          "azimutFerroDeg": 33.111341960372044,
+          "night": 1,
+          "phase": "nuit",
+          "skyTop": [
+            0.0040000000000000036,
+            0.007999999999999993,
+            0.026999999999999996
+          ],
+          "skyBottom": [
+            0.025000000000000022,
+            0.046999999999999986,
+            0.10499999999999998
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            -0.0427412410972736,
+            2.2335227049703934
+          ],
+          "devant": true,
+          "centreDansCadre": false,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 166.69806340648307
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": true,
+            "rectangle": [
+              91.01142883300781,
+              503.3923034667969,
+              203.33741760253906,
+              88.40963745117188
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": true,
+            "rectangle": [
+              982.8611450195312,
+              505.965576171875,
+              202.00347900390625,
+              89.6885986328125
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1423306,
+          "appels": 619,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 18292.305291,
+        "finNodeMs": 18632.560208,
+        "cadresMs": [
+          85.22937499999898,
+          29.670874999999796,
+          27.04645800000071,
+          22.82824999999866,
+          17.685958000001847,
+          157.68658399999913
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.2870513320170243,
+        "empreinte": "11c04724f974ca2424ad22312d0c4f833906f315db490e464a824421a6766032",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.2870513320170243,
+        "empreinte": "896e135843d45a311b11de4b72a06217d0bc74c03f4be048f023ccce344795a1",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "apres",
+      "scenario": "jour-poursuite-p1",
+      "fichier": "apres-jour-poursuite-p1.png",
+      "fichierToile": "apres-jour-poursuite-p1-toile.png",
+      "observation": {
+        "version": "V0.2.370",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "poursuite",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1174.0313536234262,
+            178.65887756347655,
+            -2109.0818348975054
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.12,
+          "roll": 0,
+          "fov": 66.07407407205032
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.7790598895575419,
+            0.3090169943749474,
+            -0.5455036073850148
+          ],
+          "hauteurDeg": 18,
+          "azimutFerroDeg": 55,
+          "night": 0,
+          "phase": "jour",
+          "skyTop": [
+            0.05,
+            0.2,
+            0.54
+          ],
+          "skyBottom": [
+            0.48,
+            0.64,
+            0.82
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            0.34996616734295616,
+            0.752341538723251
+          ],
+          "devant": true,
+          "centreDansCadre": true,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 478.56496105583443
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1439888,
+          "appels": 570,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 26636.86125,
+        "finNodeMs": 28560.036083,
+        "cadresMs": [
+          1555.3713749999988,
+          85.3427499999998,
+          34.39649999999892,
+          23.685874999999214,
+          56.68083299999853,
+          167.59141700000328
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.40563099176195544,
+        "empreinte": "117644b2edd1de5bf01c138bd7c53fc49e3c443e8f703a4b55eaf762c78add44",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.40563099176195544,
+        "empreinte": "0b193ed598eb7ac003e20fda5f8293a7dc570cec4ff695d5a8cf379e534f4937",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "apres",
+      "scenario": "jour-cockpit-p1",
+      "fichier": "apres-jour-cockpit-p1.png",
+      "fichierToile": "apres-jour-cockpit-p1-toile.png",
+      "observation": {
+        "version": "V0.2.370",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "cockpit",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "jour",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "cockpit",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1178.5049746953835,
+            177.10758469132807,
+            -2115.684120641303
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.01608289284873661,
+          "roll": -0.022645711351412596,
+          "fov": 61.0588235288091
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.7790598895575419,
+            0.3090169943749474,
+            -0.5455036073850148
+          ],
+          "hauteurDeg": 18,
+          "azimutFerroDeg": 55,
+          "night": 0,
+          "phase": "jour",
+          "skyTop": [
+            0.05,
+            0.2,
+            0.54
+          ],
+          "skyBottom": [
+            0.48,
+            0.64,
+            0.82
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            0.3611715953208053,
+            0.6358010650047772
+          ],
+          "devant": true,
+          "centreDansCadre": true,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 478.56496105583443
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": true,
+            "rectangle": [
+              91.01142883300781,
+              503.3923034667969,
+              203.33741760253906,
+              88.40963745117188
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": true,
+            "rectangle": [
+              982.8611450195312,
+              505.965576171875,
+              202.00347900390625,
+              89.6885986328125
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1424080,
+          "appels": 630,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 29972.066083,
+        "finNodeMs": 31118.748458,
+        "cadresMs": [
+          898.0746249999975,
+          32.05841700000019,
+          23.057667000000947,
+          22.96295900000041,
+          27.662500000002183,
+          142.83358399999997
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.38588674070662926,
+        "empreinte": "53488c1ff520b37a9bbcaef7b5cb219362206e49fcf84f8113041f2b4b37d7b7",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.38588674070662926,
+        "empreinte": "2533280f3e32d962b9edde9886f6271195d5496f36f8ff33fbbbfecce74fdedf",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "apres",
+      "scenario": "nuit-poursuite",
+      "fichier": "apres-nuit-poursuite.png",
+      "fichierToile": "apres-nuit-poursuite-toile.png",
+      "observation": {
+        "version": "V0.2.370",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "poursuite",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "nuit",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "poursuite",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1174.0313536234262,
+            178.65887756347655,
+            -2109.0818348975054
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.12,
+          "roll": 0,
+          "fov": 66.07407407205032
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.7790598895575419,
+            0.3090169943749474,
+            -0.5455036073850148
+          ],
+          "hauteurDeg": 18,
+          "azimutFerroDeg": 55,
+          "night": 1,
+          "phase": "nuit",
+          "skyTop": [
+            0.0040000000000000036,
+            0.007999999999999993,
+            0.026999999999999996
+          ],
+          "skyBottom": [
+            0.025000000000000022,
+            0.046999999999999986,
+            0.10499999999999998
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            0.34996616734295616,
+            0.752341538723251
+          ],
+          "devant": true,
+          "centreDansCadre": true,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 478.56496105583443
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1441184,
+          "appels": 571,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 32370.397,
+        "finNodeMs": 32677.235958,
+        "cadresMs": [
+          50.357874999997875,
+          49.15716699999757,
+          35.346832999999606,
+          26.453417000000627,
+          20.635042000001704,
+          124.83658300000025
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.23741302852661897,
+        "empreinte": "e81e23f936a86195856332a9d69f858619c7f5b1babd0f84dba5ea043a26ba7f",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.23741302852661897,
+        "empreinte": "31b25aeca1347f2ff8901bdea2b6cddac7ed1093c2459b8a21b9998cb0150b7a",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    },
+    {
+      "variante": "apres",
+      "scenario": "nuit-cockpit",
+      "fichier": "apres-nuit-cockpit.png",
+      "fichierToile": "apres-nuit-cockpit-toile.png",
+      "observation": {
+        "version": "V0.2.370",
+        "ecran": "course",
+        "visibilitePage": "visible",
+        "circuit": "route-des-cimes",
+        "vue": "cockpit",
+        "champDemande": 60,
+        "vehicule": "monoplace",
+        "vehiculeDemande": "monoplace",
+        "horloge": 6,
+        "tempsRendu": 5.991666666666666,
+        "reference": {
+          "graine": 31,
+          "circuit": 5,
+          "circuitId": "route-des-cimes",
+          "graineCircuit": 181,
+          "mode": "solo",
+          "qualite": "high",
+          "anticrenelage": "profil",
+          "ombres": "profil",
+          "vegetation": "profil",
+          "faune": "profil",
+          "horizon": "profil",
+          "definition": "profil",
+          "reflets": "profil",
+          "halo": "profil",
+          "optimisations": "profil",
+          "matieres": "profil",
+          "foule": "profil",
+          "moment": "nuit",
+          "saison": "ete",
+          "difficulte": 1,
+          "tours": 30,
+          "pilote": true,
+          "vue": "cockpit",
+          "vue2": "cockpit",
+          "partage": "haut-bas",
+          "retro": "oui",
+          "meteo": "soleil",
+          "forcePluie": "forte",
+          "mouille": 0,
+          "depart": 2930,
+          "vitesse": 30,
+          "decor": "enrichi",
+          "tunnel": {
+            "debut": 4276.56945810762,
+            "fin": 4581.28921322728
+          }
+        },
+        "joueur": {
+          "s": 2930.0000902152824,
+          "d": -0.000013113762811677352,
+          "v": 29.99999998292462
+        },
+        "camera": {
+          "pos": [
+            1178.5049746953835,
+            177.10758469132807,
+            -2115.684120641303
+          ],
+          "yaw": 0.5925651389876482,
+          "pitch": -0.01608289284873661,
+          "roll": -0.022645711351412596,
+          "fov": 61.0588235288091
+        },
+        "secondaires": [],
+        "atmosphere": {
+          "direction": [
+            0.7790598895575419,
+            0.3090169943749474,
+            -0.5455036073850148
+          ],
+          "hauteurDeg": 18,
+          "azimutFerroDeg": 55,
+          "night": 1,
+          "phase": "nuit",
+          "skyTop": [
+            0.0040000000000000036,
+            0.007999999999999993,
+            0.026999999999999996
+          ],
+          "skyBottom": [
+            0.025000000000000022,
+            0.046999999999999986,
+            0.10499999999999998
+          ]
+        },
+        "projectionAstre": {
+          "ndc": [
+            0.3611715953208053,
+            0.6358010650047772
+          ],
+          "devant": true,
+          "centreDansCadre": true,
+          "limite": "Projection géométrique seulement : ne détermine pas l’occultation par le décor, les nuages ou le HUD."
+        },
+        "profil": "high",
+        "profilComplet": {
+          "palier": "high",
+          "libelle": "Fine",
+          "qualite": "high",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.5,
+              0.8
+            ],
+            "resolution": 1,
+            "plafondPixels": null
+          },
+          "effets": {
+            "ombres": true,
+            "pcss": false,
+            "halo": true,
+            "reflets": false,
+            "retroImages": true
+          },
+          "optimisations": {
+            "foveal": true,
+            "raycast": true
+          },
+          "faune": "high",
+          "groundCover": {
+            "density": [
+              15,
+              32,
+              0.125
+            ],
+            "distance": [
+              35,
+              58
+            ]
+          },
+          "windStrength": 1,
+          "decor": {
+            "matieres": true,
+            "vegetation": true,
+            "vegetationQualite": "high",
+            "horizon": "complet",
+            "decorCinema": false,
+            "foule": true
+          },
+          "lod": {
+            "bascule": 760
+          },
+          "secondaires": {
+            "retroviseurs": {
+              "glaces": 2,
+              "hz": 30
+            },
+            "partage": {
+              "hz": 60
+            }
+          }
+        },
+        "gpuModeste": true,
+        "qualitesPubliques": [
+          "low",
+          "medium",
+          "high",
+          "auto"
+        ],
+        "ombres": {
+          "extent": 68,
+          "depth": 478.56496105583443
+        },
+        "glaces": [
+          {
+            "id": "glace-g",
+            "affichee": true,
+            "rectangle": [
+              91.01142883300781,
+              503.3923034667969,
+              203.33741760253906,
+              88.40963745117188
+            ]
+          },
+          {
+            "id": "glace-d",
+            "affichee": true,
+            "rectangle": [
+              982.8611450195312,
+              505.965576171875,
+              202.00347900390625,
+              89.6885986328125
+            ]
+          },
+          {
+            "id": "glace-g2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "glace-d2",
+            "affichee": false,
+            "rectangle": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "route": null,
+        "rendu": {
+          "triangles": 1427424,
+          "appels": 631,
+          "deviceLost": false,
+          "erreurs": []
+        },
+        "tailleToile": [
+          1280,
+          720
+        ],
+        "rectangleToile": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "coutStabilisation": {
+        "debutNodeMs": 33854.053333,
+        "finNodeMs": 34112.681333,
+        "cadresMs": [
+          57.00245800000266,
+          28.586957999999868,
+          20.416457999999693,
+          18.867582999999286,
+          18.428375000003143,
+          115.30449999999837
+        ],
+        "limite": "Coût mural de six rAF commandés, avec DevTools et attente de file GPU ; ce ne sont ni des FPS de jeu ni un banc temps réel."
+      },
+      "pixels": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.230814966559959,
+        "empreinte": "449d08bb878d1ed10137fc20aefd5444a1307b7ffb34bc6a562227db608a6276",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      },
+      "pixelsToile": {
+        "rectangle": {
+          "x": 448,
+          "y": 216,
+          "width": 384,
+          "height": 180
+        },
+        "dimensions": [
+          1280,
+          720
+        ],
+        "luminance": 0.230814966559959,
+        "empreinte": "b6e6d9cc41ee5ca838de30095c61ed3fc1ad87cbb049c1143a64bdfbda7cf1d9",
+        "fractionNoire": 0,
+        "rejetNoir": false
+      }
+    }
+  ],
+  "erreurs": [],
+  "avertissements": [],
+  "comparaison": [
+    {
+      "scenario": "jour-poursuite-p1",
+      "comparable": true,
+      "ecarts": [],
+      "limites": []
+    },
+    {
+      "scenario": "jour-cockpit-p1",
+      "comparable": true,
+      "ecarts": [],
+      "limites": []
+    },
+    {
+      "scenario": "nuit-poursuite",
+      "comparable": true,
+      "ecarts": [],
+      "limites": []
+    },
+    {
+      "scenario": "nuit-cockpit",
+      "comparable": true,
+      "ecarts": [],
+      "limites": []
+    }
+  ],
+  "bascules": [],
+  "limites": [
+    "Les PNG doivent être inspectés : une projection dans le cadre ne prouve pas que l’astre est dégagé.",
+    "Cette campagne de captures ne mesure aucune cadence. Les 60 images/s demandent un banc distinct en temps réel sur la machine de référence.",
+    "La campagne principale couvre deux vues et deux moments sur chaque circuit. Les cas complémentaires sont sélectionnables séparément.",
+    "La campagne route lance la vraie Route sans fin à graine 31 ; la physique et la cuisson sont avancées explicitement, sans mesure de cadence.",
+    "Photo n’est pas un palier public : B.graphismes expose low, medium, high et le mode auto. Les rétroviseurs visibles sont conservés dans les captures.",
+    "avant : adaptateur observé « apple », rendu natif, sans mesure de cadence dans cette campagne de captures.",
+    "apres : adaptateur observé « apple », rendu natif, sans mesure de cadence dans cette campagne de captures."
+  ],
+  "verification": {
+    "valide": true,
+    "observationsCompletes": true,
+    "pairesAttendues": 4,
+    "imagesAttendues": 8,
+    "scenariosAttendus": [
+      "jour-poursuite-p1",
+      "jour-cockpit-p1",
+      "nuit-poursuite",
+      "nuit-cockpit"
+    ],
+    "erreurs": [],
+    "limites": []
+  }
+}

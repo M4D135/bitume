@@ -8,13 +8,16 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 29 novembre 2026 — reprise C1
 
-- Candidate **0.2.370 (C1)** sauvegardée sur `candidat-c1-0.2.370` : sources, HTML, tests et preuves.
-  Midi à 18–20°, direction propre à Larche et couverture des ombres corrigée ; huit contrôles géométriques passent.
-  Les 48 échecs fonctionnels de la référence Linux restent identiques ; deux seuils de temps sont instables.
-  Les captures Linux ont été rejetées (présentation noire, également reproduite par une mire sans le jeu).
-  **237 paires d’images reçues sur Mac distant**, plus le pilote et quatre paires 205 ; réserves Cimes, Sierra, Ovale, partage et cockpit 205 détaillées dans le rapport.
-  Banc distant reçu : **18 mesures valides, neuf paires comparables, 0/9 circuits aux seuils avant comme après**. Les 60 images/s et les ombres en mouvement sur le Mac de David restent à qualifier. Profils GPU internes des anciennes captures non certifiables. Le runtime de `main` reste en 0.2.369.
-  Ce checkpoint met le suivi à jour ; aucun déploiement.
+- Candidate **0.2.370 (C1)** poussée sur `candidat-c1-0.2.370` : code, HTML, outils et preuves.
+  **36 nouvelles paires strictes reçues** : profils complets égaux, 72 pages lues, 18 soleils et 18 lunes
+  entiers après dans les deux vues des neuf circuits. Nouveau témoin Cimes dégagé à 2 930 m.
+  Re-réception des mêmes PNG `040d16d` / run 46268363518 réussie ; dix tests verts. La tolérance
+  demande→pose est corrigée à 1 mm pour la reprojection float32, sans modifier l’égalité avant/après.
+  **Réserves** : marches des ombres Ovale plus visibles ; paire vidéo rejetée pour un trou avant de 1 547 ms,
+  coucher sauté ; stabilité temporelle non qualifiée. Le dernier banc reste à 0/9 circuits aux seuils
+  avant/après ; Mac de David toujours à qualifier. Les 237 paires historiques, pilote et 205 sont conservés.
+  Le runtime de `main` reste en **0.2.369** ; **C1 ouvert, N1 non commencé, aucun déploiement**.
+  [Réception finale de la reprise](rapports/ciel-c1-2026-11-29/RECEPTION-FINALE-C1-0.2.370.md).
 
 - Version précédente : 0.2.369 (conduite de la 205 GTI) ; 0.2.368 = course musclée (`7078f78`) ; 0.2.367 = pilote qui sort de sa voiture en feu (`8a1e317`) ; 0.2.366 = mécaniciens en feu au box (`7145d8f`) ; 0.2.365 = image embarquée d'un rival sous la tour (`8fb6d15`) ; 0.2.364 = gros chocs qui sautent et brûlent (`bdabaef`) ; 0.2.363 = habillage télé, suite (`ba8a3eb`) ; 0.2.362 = santé en feu (`0a4563f`).
 - 10 h 45 : la session Claude s'est arrêtée à 6 h 34 sur sa limite hebdomadaire (retour le 2/12 à 15 h), pendant la mesure du lot C1. Aucun code C1 écrit ; les mesures, les captures et le prompt de reprise pour ChatGPT sont poussés (`CIEL-C1-2026-11-29.md`, `PROMPT-CHATGPT-2026-11-29.md`).
@@ -43,7 +46,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
-| 8 | C1 | Soleil, lune et nuages visibles | En partie — candidate 0.2.370 sur `candidat-c1-0.2.370` : code et 8 contrôles géométriques prêts ; suite sans nouvel échec fonctionnel. Captures Mac distantes : 54 paires principales, 171 complémentaires et 12 Route reçues, plus pilote et 205. Réserves : relief des Cimes, HUD Sierra, crénelage Ovale, cockpit 205, partage. Banc a4e8c2e reçu : 18 mesures valides/9 paires comparables, aucun circuit aux seuils avant/après. Profils GPU des anciennes images non certifiables ; Mac de David à qualifier. Runtime main toujours 0.2.369. `CIEL-C1-2026-11-29.md` |
+| 8 | C1 | Soleil, lune et nuages visibles | En partie — candidate 0.2.370 poussée ; 8 contrôles géométriques, 36 nouvelles paires à profils complets égaux, 72 pages lues, 18 soleils/18 lunes entiers après. Cimes reçu à 2930 m ; ombres Ovale crénelées. Vidéo après recevable, paire rejetée pour trou avant de 1547 ms, coucher sauté. Cadence distante : 0/9 aux seuils avant/après ; Mac de David et stabilité temporelle à qualifier. Runtime main 0.2.369, aucun déploiement. `CIEL-C1-2026-11-29.md` |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
@@ -70,7 +73,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |
 | « pareil pour larche viandio » ; « surtout arrivé vinadio, il fait arriver sur la place du village , station parking bar hotels etc, les vrais go streetview » | À faire | V2 |
 | « santé neuve alors que la voiture est en feu ??? » | Fait 0.2.362 : « En feu · NN % », la santé suit la puissance perdue puis le brasier | B1 |
-| « on doit voir lune et soleil et nuages etc » | En partie, candidate 0.2.370 sur `candidat-c1-0.2.370` : midi à 18–20°, Larche distinct des Cimes, ombres basses et tests. 237 paires reçues sur Mac distant pour neuf circuits et Route ; astres/nuages présents, réserves d’occultation Cimes/HUD/205 et de crénelage Ovale explicites. Cadence distante comparée mais critères non tenus avant/après ; Mac de David à qualifier. J2 et profils GPU internes historiques non certifiés numériquement. `CIEL-C1-2026-11-29.md` | C1 — réception ouverte |
+| « on doit voir lune et soleil et nuages etc » | En partie, candidate 0.2.370 poussée : midi 18–20°, Larche distinct des Cimes, ombres basses. 36 nouvelles paires strictes reçues, soleil/lune entiers dans les deux vues aux neuf témoins ; Cimes 2930 m dégagé. Crénelage Ovale confirmé, paire vidéo rejetée, stabilité temporelle et Mac de David non qualifiés. Archives antérieures conservées ; aucune cadence déduite des fixes. `CIEL-C1-2026-11-29.md` | C1 — qualification ouverte |
 | « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
 | « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
 | « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |

@@ -1,5 +1,15 @@
 # C1 — réception des images et mesures sur un Mac distant
 
+## Dernière réception de la reprise
+
+**36 paires strictes supplémentaires sont reçues**, profils complets égaux, 72 pages natives lues,
+18 soleils et 18 lunes entiers après aux neuf témoins. La réception des mêmes fichiers après correction
+justifiée du garde de pose réussit. Ovale : ombres crénelées, vidéo après recevable mais paire rejetée
+pour trou avant de 1547 ms ; coucher sauté. Aucun résultat de cadence modifié.
+
+[Réception finale, PNG et rapports conservés](RECEPTION-FINALE-C1-0.2.370.md).
+Les campagnes historiques ci-dessous gardent leurs limites ; C1 reste ouvert.
+
 29 novembre 2026. Candidate **0.2.370**, sources inchangées depuis `d23c198`.
 
 ## Premier résultat reçu
@@ -327,15 +337,15 @@ leurs sorties, le contexte, la mire et les contrôles du workflow.
 
 ## État du lot
 
-Les images des neuf circuits, les douze paires Route et les quatre paires 205 sont reçues,
-avec les réserves détaillées ci-dessus. Le pilote initial porte le total visuel de cette
-qualification à **242 paires et 484 images de page** ; les différentes campagnes ne sont
-pas confondues avec une mesure de fluidité.
+Les archives historiques couvrent **242 paires et 484 pages** en incluant pilote et 205.
+La nouvelle réception ajoute **36 paires et 72 pages** à profils complets égaux ; elle ne certifie
+pas rétroactivement les profils historiques. Les deux campagnes restent identifiées séparément.
 
-**C1 reste ouvert** : critères de cadence non tenus sur ce Mac distant, réception du Mac
-de référence encore requise, stabilité temporelle des ombres non qualifiée et limites
-visuelles conservées. L’égalité des profils internes des anciennes captures n’est pas certifiée. `main` reste en 0.2.369 ; le runtime candidat
-0.2.370 est sur branche. Aucun déploiement n’a été effectué et N1 n’a pas commencé.
+**C1 reste ouvert** : critères de cadence non tenus sur le Mac distant, Mac de David non mesuré,
+stabilité temporelle des ombres non qualifiée et crénelage Ovale confirmé. La paire vidéo reste rejetée
+pour le film avant ; le coucher n’a pas été lancé. `main` reste en 0.2.369 ; candidate 0.2.370 sur branche.
+La publication du code, des outils et des preuves est achevée jusqu’au push.
+Aucun déploiement et N1 non commencé. [Dernier reçu](RECEPTION-FINALE-C1-0.2.370.md).
 
 ### Synchronisation de la passation 205
 
