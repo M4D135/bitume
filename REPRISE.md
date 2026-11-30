@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.401 en production
+
+Les prochains décors de la Route sans fin sont envoyés au GPU avant le raccord, y compris pour les rétroviseurs. Au point de passage, les deux essais F1 comparés utilisent les tampons déjà prêts. Sur le PC Radeon, le départ de la 205 coûte aussi environ une demi-seconde de moins. [Raccords, départ, images et vérification du site](docs/reprise/rapports/raccords-0.2.401/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.400 en production
 
 Val-Brûlé prépare la chaussée, les arbres et le terrain en plusieurs images. Les fenêtres de la Route sans fin transfèrent aussi leurs données par lots. La circulation roule dans les deux sens et le poste propose trois compositions originales. La 205 utilise son propre échappement. Les mesures conservent les gels observés sur Mac et les temps à froid des six machines Linux. [Vérification de la publication](docs/reprise/rapports/route-0.2.400/PRODUCTION.json).

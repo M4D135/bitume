@@ -1,0 +1,427 @@
+{
+  "date": "2026-11-30",
+  "version": "0.2.401",
+  "sujet": "Passage des fenêtres WebGPU et départ de la 205",
+  "commit": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
+  "build_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+  "sha256_public": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+  "rapport": "docs/reprise/rapports/raccords-0.2.401/PRODUCTION.json",
+  "deploie_par_ce_lot": true,
+  "moteur": "FERRO 0.3.51",
+  "commit_moteur": "c22dd9c46ff1a3ba7dc71f505fd366cb96836a14",
+  "suite_ferro": 264,
+  "suites_bitume": 281,
+  "taille": {
+    "raw": 20789613,
+    "gzip": 6076823
+  },
+  "verifications": {
+    "linux": {
+      "conclusion": "success",
+      "headSha": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
+      "status": "completed",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46479155218"
+    },
+    "windows": {
+      "conclusion": "success",
+      "headSha": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
+      "status": "completed",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46479212706"
+    },
+    "ferro": {
+      "conclusion": "success",
+      "headSha": "c22dd9c46ff1a3ba7dc71f505fd366cb96836a14",
+      "status": "completed",
+      "url": "https://github.com/M4D135/FERRO/actions/runs/46479045369"
+    },
+    "profil_console": {
+      "conclusion": "success",
+      "headSha": "04b9e0be04556b0177026ac625dd6f541295d1d7",
+      "status": "completed",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46479711818"
+    }
+  },
+  "mac": {
+    "n": 17940,
+    "p50": 16.7,
+    "p95": 17.6,
+    "p99": 18.2,
+    "max": 60.3,
+    "plus50": 1,
+    "plus100": 0,
+    "ips": 60.005,
+    "cpuP95Median": 4.3,
+    "gpuP95Median": 11.273
+  },
+  "radeon": {
+    "n": 15245,
+    "p50": 16.7,
+    "p95": 17.5,
+    "p99": 18.4,
+    "max": 32.7,
+    "scenes": 64,
+    "ips": 59.8,
+    "plus50": 0,
+    "plus100": 0
+  },
+  "route_publique_f1": [
+    {
+      "metres": 1307.36,
+      "intervalle_ms": 20.6,
+      "max_adoption_depuis_le_debut_ms": 2
+    },
+    {
+      "metres": 1973.41,
+      "intervalle_ms": 19.2,
+      "max_adoption_depuis_le_debut_ms": 2
+    }
+  ],
+  "route_publique_205": [
+    {
+      "metres": 1306.85,
+      "intervalle_ms": 20.4,
+      "max_adoption_depuis_le_debut_ms": 1.7
+    },
+    {
+      "metres": 1971.82,
+      "intervalle_ms": 26.8,
+      "max_adoption_depuis_le_debut_ms": 4.7
+    }
+  ],
+  "depart_205_public": {
+    "version": "V0.2.401",
+    "vehicule": "205",
+    "id": "forets-du-pacifique",
+    "nom": "Circuit des Longues Ombres",
+    "erreurs": []
+  },
+  "salon": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "limites": [
+    "Le temps d’adoption est la durée CPU de l’installation du décor. Un intervalle d’image inclut aussi le reste de la simulation, le rendu et le navigateur.",
+    "La préparation des deux fenêtres nécessite temporairement 5,5 à 6,7 Mio supplémentaires de tampons sur les passages mesurés.",
+    "Au premier départ le jeu prépare encore un second renderer pour les rétroviseurs. Le temps de compilation des programmes WebGL2 reste mesurable.",
+    "Les premiers passages instrumentés ont enregistré 4,78 s à 1 548,3 m en F1 et 1,13 s à 1 293,3 m en 205. La répétition F1 a culminé à 21,3 ms et les deux passages du banc standard à 21,4 ms. La cause des gels initiaux reste indéterminée."
+  ],
+  "raccords_mac": {
+    "source": "MATRICE-MAC.json",
+    "mesures": {
+      "f1": {
+        "intervalles": {
+          "n": 907,
+          "p50": 16.7,
+          "p95": 20.1,
+          "p99": 84.9,
+          "max": 4777.4,
+          "plus50": 19,
+          "plus100": 8
+        },
+        "adoptions": [
+          {
+            "s": 1313.8,
+            "intervalleMs": 21.1,
+            "maximumCumuleInstallationMs": 1.9
+          },
+          {
+            "s": 1972.74,
+            "intervalleMs": 84.9,
+            "maximumCumuleInstallationMs": 31.8
+          }
+        ],
+        "incidents": [
+          {
+            "metres": 1510.86,
+            "intervalle_ms": 60.9
+          },
+          {
+            "metres": 1517.24,
+            "intervalle_ms": 89.7
+          },
+          {
+            "metres": 1541.29,
+            "intervalle_ms": 76.3
+          },
+          {
+            "metres": 1541.76,
+            "intervalle_ms": 353.8
+          },
+          {
+            "metres": 1548.32,
+            "intervalle_ms": 4777.4
+          },
+          {
+            "metres": 1554.91,
+            "intervalle_ms": 1262.1
+          },
+          {
+            "metres": 1561.53,
+            "intervalle_ms": 81.1
+          },
+          {
+            "metres": 1659.08,
+            "intervalle_ms": 382.7
+          },
+          {
+            "metres": 1666.1,
+            "intervalle_ms": 117.5
+          },
+          {
+            "metres": 1670.12,
+            "intervalle_ms": 59.8
+          },
+          {
+            "metres": 1802.13,
+            "intervalle_ms": 84.3
+          },
+          {
+            "metres": 1901.96,
+            "intervalle_ms": 136.5
+          },
+          {
+            "metres": 1904.29,
+            "intervalle_ms": 59.1
+          },
+          {
+            "metres": 1908.13,
+            "intervalle_ms": 63.3
+          },
+          {
+            "metres": 1960.01,
+            "intervalle_ms": 57.9
+          },
+          {
+            "metres": 1962.19,
+            "intervalle_ms": 227
+          },
+          {
+            "metres": 1963.77,
+            "intervalle_ms": 127.5
+          },
+          {
+            "metres": 1972.74,
+            "intervalle_ms": 84.9
+          },
+          {
+            "metres": 1974.06,
+            "intervalle_ms": 70
+          }
+        ]
+      },
+      "205": {
+        "intervalles": {
+          "n": 1929,
+          "p50": 16.7,
+          "p95": 18,
+          "p99": 27.9,
+          "max": 1127.1,
+          "plus50": 13,
+          "plus100": 9
+        },
+        "adoptions": [
+          {
+            "s": 1306.32,
+            "intervalleMs": 98.9,
+            "maximumCumuleInstallationMs": 23.1
+          },
+          {
+            "s": 1973.18,
+            "intervalleMs": 27.9,
+            "maximumCumuleInstallationMs": 23.1
+          }
+        ],
+        "incidents": [
+          {
+            "metres": 1287.2,
+            "intervalle_ms": 144.7
+          },
+          {
+            "metres": 1288.51,
+            "intervalle_ms": 61.6
+          },
+          {
+            "metres": 1290.25,
+            "intervalle_ms": 161.6
+          },
+          {
+            "metres": 1293.33,
+            "intervalle_ms": 1127.1
+          },
+          {
+            "metres": 1306.32,
+            "intervalle_ms": 98.9
+          },
+          {
+            "metres": 1309.52,
+            "intervalle_ms": 307.1
+          },
+          {
+            "metres": 1309.75,
+            "intervalle_ms": 321
+          },
+          {
+            "metres": 1312.98,
+            "intervalle_ms": 65.7
+          },
+          {
+            "metres": 1414.88,
+            "intervalle_ms": 197.7
+          },
+          {
+            "metres": 1415.16,
+            "intervalle_ms": 83.6
+          },
+          {
+            "metres": 1501.67,
+            "intervalle_ms": 119.8
+          },
+          {
+            "metres": 1507.76,
+            "intervalle_ms": 119.4
+          },
+          {
+            "metres": 1512.05,
+            "intervalle_ms": 150.7
+          }
+        ]
+      },
+      "f1-reprise": {
+        "intervalles": {
+          "n": 1379,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 18.2,
+          "max": 21.3,
+          "plus50": 0,
+          "plus100": 0
+        },
+        "adoptions": [
+          {
+            "s": 1308.39,
+            "intervalleMs": 21.3,
+            "maximumCumuleInstallationMs": 1.9
+          },
+          {
+            "s": 1973.37,
+            "intervalleMs": 20.3,
+            "maximumCumuleInstallationMs": 2.2
+          }
+        ],
+        "incidents": []
+      },
+      "simple-401-f1": {
+        "intervalles": {
+          "n": 1379,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 18.1,
+          "max": 21.4,
+          "plus50": 0,
+          "plus100": 0
+        },
+        "adoptions": [
+          {
+            "s": 1310.63,
+            "intervalleMs": null,
+            "maximumCumuleInstallationMs": 1.8
+          },
+          {
+            "s": 1970.52,
+            "intervalleMs": null,
+            "maximumCumuleInstallationMs": 2.2
+          }
+        ],
+        "incidents": []
+      },
+      "simple-401-205": {
+        "intervalles": {
+          "n": 2099,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 18,
+          "max": 21.4,
+          "plus50": 0,
+          "plus100": 0
+        },
+        "adoptions": [
+          {
+            "s": 1311.47,
+            "intervalleMs": null,
+            "maximumCumuleInstallationMs": 1.8
+          },
+          {
+            "s": 1977.74,
+            "intervalleMs": null,
+            "maximumCumuleInstallationMs": 2
+          }
+        ],
+        "incidents": []
+      }
+    }
+  },
+  "ios": {
+    "simulateur": "iPhone 17 Safari",
+    "largeur": 402,
+    "hauteur": 714
+  },
+  "profil_console": {
+    "version": "0.2.401",
+    "date": "2026-11-30",
+    "statut": "réussi",
+    "profil": "Xbox Series X / Edge simulé dans Chrome, manette virtuelle",
+    "machine": "GitHub Actions macos-15",
+    "execution": "https://github.com/M4D135/bitume/actions/runs/46479711818",
+    "commitJeu": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
+    "commitQualification": "04b9e0be04556b0177026ac625dd6f541295d1d7",
+    "htmlSha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+    "rapportOriginalSha256": "01cc9d294e443f251bf9fac1d92102cb819533bbd4fe4fc294b7343ee36300d4",
+    "controlesReussis": 15,
+    "controles": [
+      "Premier démarrage Xbox 4K avec détection WebGPU et framebuffer borné",
+      "Croix et A ouvrent la préparation, View revient, sans activation de pointeur",
+      "B annule la capture sans changer les affectations ni quitter les réglages",
+      "Menu permet de quitter une capture même si le stick ne revient pas au neutre",
+      "A ouvre la capture, X affecte Accélérer et le choix est sauvegardé",
+      "Quatre fiches de commandes lisibles sur 3840 pixels",
+      "Quatre fiches de commandes lisibles sur 1280 pixels",
+      "Quatre fiches de commandes lisibles sur 390 pixels",
+      "Affectation conservée après un vrai rechargement",
+      "Affectation rechargée réellement utilisée en course",
+      "Commandes par défaut restaurées : RT accélère",
+      "LT freine avec son intensité analogique",
+      "Pointeur et clic souris n’ajoutent pas de conduite parasite sur Xbox",
+      "Déconnexion neutralise les commandes et reconnexion sans pause fantôme",
+      "État de déconnexion lisible dans les réglages"
+    ],
+    "erreursJavaScript": 0,
+    "rendu": {
+      "adaptateurWebGPU": "apple",
+      "compositeur": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Version 15.8.2 (Build 24H232))",
+      "qualite": "high",
+      "ecranCSS": [
+        3840,
+        2160
+      ],
+      "framebuffer": [
+        1280,
+        720
+      ],
+      "toile": [
+        1280,
+        720
+      ],
+      "pixelsHorsHUD": 622080,
+      "fractionQuasiNoire": 0,
+      "luminanceMoyenne": 0.525674570647099
+    },
+    "captures": {
+      "titre-xbox-4k.png": "3a93b9f8c2202cfceebd94c6e5bcd7909442aa17157a3d3e03456380cc219a49",
+      "affectations-xbox.png": "74e232c8efbd12d2f0d84068a2b4bfae3f71f3ca80602d46e6c720bd3b951b01",
+      "affectations-1280x720.png": "7ae6afe04cc3755d8fddf47fe0db2f21368ac27eb927bfde5361f3e252b00a4d",
+      "affectations-390x844.png": "1f562b3ca07cfbb9772111aacef5d4f36f617a0135b4dd57c550e8f2133609cf",
+      "course-xbox-4k.png": "cd4cdf018e8e0c1a4f54d9c8fea3bbcf965b16a61bb0603407a593a43fb20385"
+    },
+    "limites": [
+      "Console et manette physiques à qualifier.",
+      "Horloge de simulation pilotée ; cadence matérielle non mesurée."
+    ]
+  }
+}

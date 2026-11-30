@@ -1,0 +1,208 @@
+{
+  "machine": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2)",
+  "chrome": "Chrome/158.0.8127.36",
+  "mesures": [
+    {
+      "serie": "A",
+      "passage": 1,
+      "html": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+      "maxIntervalleMs": 1204.3,
+      "totalMs": 5129.4,
+      "circuit": "Circuit des Longues Ombres",
+      "vehicule": "205",
+      "rendu": "webgl2",
+      "qualite": "medium"
+    },
+    {
+      "serie": "B",
+      "passage": 2,
+      "html": "ca3a1f0f9b6012f0599e22727fa678c360efc78345931152f028b26ea7c73818",
+      "maxIntervalleMs": 669.7,
+      "totalMs": 4557,
+      "circuit": "Circuit des Longues Ombres",
+      "vehicule": "205",
+      "rendu": "webgl2",
+      "qualite": "medium"
+    },
+    {
+      "serie": "B",
+      "passage": 3,
+      "html": "ca3a1f0f9b6012f0599e22727fa678c360efc78345931152f028b26ea7c73818",
+      "maxIntervalleMs": 669.5,
+      "totalMs": 4684.2,
+      "circuit": "Circuit des Longues Ombres",
+      "vehicule": "205",
+      "rendu": "webgl2",
+      "qualite": "medium"
+    },
+    {
+      "serie": "A",
+      "passage": 4,
+      "html": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+      "maxIntervalleMs": 1237.6,
+      "totalMs": 5086.8,
+      "circuit": "Circuit des Longues Ombres",
+      "vehicule": "205",
+      "rendu": "webgl2",
+      "qualite": "medium"
+    }
+  ],
+  "detail": [
+    {
+      "serie": "a",
+      "phases": [
+        [
+          "geometry",
+          618.6
+        ],
+        [
+          "indexPrim",
+          50.3
+        ],
+        [
+          "indexGround",
+          20
+        ],
+        [
+          "geometry",
+          709.9
+        ],
+        [
+          "indexPrim",
+          48.8
+        ],
+        [
+          "indexGround",
+          21.9
+        ]
+      ],
+      "retroCreer": 1129.2,
+      "nappesPrincipales": 18.2,
+      "nappesRetro": 13.8,
+      "attenteProgrammes": 278.6
+    },
+    {
+      "serie": "b",
+      "phases": [
+        [
+          "geometry",
+          140.9
+        ],
+        [
+          "indexPrim",
+          52.7
+        ],
+        [
+          "indexGround",
+          22.5
+        ],
+        [
+          "geometry",
+          171.8
+        ],
+        [
+          "indexPrim",
+          49.3
+        ],
+        [
+          "indexGround",
+          21.7
+        ]
+      ],
+      "retroCreer": 631.7,
+      "nappesPrincipales": 16.6,
+      "nappesRetro": 15.5,
+      "attenteProgrammes": 280.2
+    }
+  ],
+  "formesIdentiques": {
+    "2": {
+      "n": 1171,
+      "octets": 65807712,
+      "hashV": "ed6a9d7e05e79dfa179b221105255099b3b40c2f67722887c4d278df98e655b0",
+      "hashI": "88104fde1422ee8aa2934c55bfa9073d9b8352333598ef554b546b5cc9ab5b1a",
+      "hashPlages": "293701a49017000c8d8472b4409ebf01afbb76186f27861c143668f6078738ce",
+      "hashIndexe": "98e0a98568a641d9353b5d285c25bca64091f77a17ce9b604e629ed149cd9851",
+      "hashHerbe": "6efc18f271735636abf52b85cb77cc7ea9b8371a859f9f4effced8eb3c6cf845"
+    },
+    "false": {
+      "n": 1171,
+      "octets": 65848032,
+      "hashV": "a64f4bae6ec1ff8185a7c99c1129d0098d60550d6627b45563c6265751925d69",
+      "hashI": "9d8b053e75df53ba68c1f4b2685189713c06df3ef308457ea383080a3ac91872",
+      "hashPlages": "d9035ad32f91e53475ccb5d2c7887afe18b64b437315c3b977aedb247f5a7e2b",
+      "hashIndexe": "f894015e3872295eb9c9f47766221712e738ab32a6a6f9868faa0ea6ce77d021",
+      "hashHerbe": "b688ba9838d14b408f5a270af79232edc56baaa3e41f485f308d14db6b1433f0"
+    },
+    "true": {
+      "n": 1171,
+      "octets": 65816928,
+      "hashV": "10d186eebd5c10a6986143b1df918f4cbf64d4493d6a916c06041693112f4c05",
+      "hashI": "6706e63c3ae41f1a62ace1550f48062d940ab220e09ca9c272724709828fa4ae",
+      "hashPlages": "7a0f5f117d7d66d44f0878d98ed38733e1358aded9deffcc1aee2b07aff7552c",
+      "hashIndexe": "1b765809e1e914797d732985e1a7b6afc79e4cdc711d16039db0afcdffc2a548",
+      "hashHerbe": "95897ad11d7ac809f46bd7760eef70afcd9a357419d285908cad7d9a083a409c"
+    }
+  },
+  "pixels": {
+    "480-glace-c": {
+      "largeur": 468,
+      "hauteur": 142,
+      "pixelsIdentiquesPourcent": 99.05,
+      "ecartMoyenRGB": 0.0682,
+      "maximum": 173,
+      "couleursAvant": 8329,
+      "couleursApres": 8306
+    },
+    "480-glace-d": {
+      "largeur": 468,
+      "hauteur": 142,
+      "pixelsIdentiquesPourcent": 100.0,
+      "ecartMoyenRGB": 0.0,
+      "maximum": 0,
+      "couleursAvant": 1,
+      "couleursApres": 1
+    },
+    "480-glace-g": {
+      "largeur": 468,
+      "hauteur": 142,
+      "pixelsIdentiquesPourcent": 98.87,
+      "ecartMoyenRGB": 0.1101,
+      "maximum": 173,
+      "couleursAvant": 8016,
+      "couleursApres": 7996
+    },
+    "70-glace-c": {
+      "largeur": 468,
+      "hauteur": 142,
+      "pixelsIdentiquesPourcent": 98.99,
+      "ecartMoyenRGB": 0.0577,
+      "maximum": 170,
+      "couleursAvant": 6457,
+      "couleursApres": 6451
+    },
+    "70-glace-d": {
+      "largeur": 468,
+      "hauteur": 142,
+      "pixelsIdentiquesPourcent": 100.0,
+      "ecartMoyenRGB": 0.0,
+      "maximum": 0,
+      "couleursAvant": 1,
+      "couleursApres": 1
+    },
+    "70-glace-g": {
+      "largeur": 468,
+      "hauteur": 142,
+      "pixelsIdentiquesPourcent": 98.7,
+      "ecartMoyenRGB": 0.0676,
+      "maximum": 169,
+      "couleursAvant": 5977,
+      "couleursApres": 5981
+    }
+  },
+  "ecartEntrePositionsParRetro": {
+    "g": 33.536,
+    "c": 28.682,
+    "d": 0.0
+  }
+}

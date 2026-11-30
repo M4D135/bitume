@@ -1,0 +1,60 @@
+[
+  {
+    "backend": "webgpu",
+    "a": {
+      "pret": true,
+      "enJeu": true,
+      "dessins": 30,
+      "backend": "webgpu",
+      "draws": 2034,
+      "triangles": 3051216,
+      "perdu": false,
+      "erreurs": [],
+      "transition": null,
+      "chunks": 5
+    },
+    "z": {
+      "pret": true,
+      "enJeu": true,
+      "dessins": 174,
+      "backend": "webgpu",
+      "draws": 2035,
+      "triangles": 3112066,
+      "perdu": false,
+      "erreurs": [],
+      "transition": null,
+      "chunks": 5
+    },
+    "erreurs": [],
+    "ok": true
+  },
+  {
+    "backend": "webgl2",
+    "a": {
+      "pret": true,
+      "enJeu": true,
+      "dessins": 30,
+      "backend": "webgl2",
+      "draws": 2028,
+      "triangles": 3050308,
+      "perdu": false,
+      "erreurs": [],
+      "transition": null,
+      "chunks": 5
+    },
+    "z": {
+      "pret": true,
+      "enJeu": true,
+      "dessins": 174,
+      "backend": "webgl2",
+      "draws": 2029,
+      "triangles": 3111156,
+      "perdu": false,
+      "erreurs": [],
+      "transition": null,
+      "chunks": 5
+    },
+    "erreurs": [],
+    "ok": true
+  }
+]

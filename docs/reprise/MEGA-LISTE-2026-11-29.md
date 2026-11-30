@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.401 en production.** Les nappes et lots WebGPU se préparent avant la jonction pour le rendu principal et les rétros. La préparation des formes de la 205 au départ a été chronométrée sur Radeon. [Comparatifs et qualification](rapports/raccords-0.2.401/PRODUCTION.json).
+
 - **0.2.400 en production.** Chargement progressif de Val-Brûlé, transfert des raccords, circulation dans les deux sens, radio et échappement de la 205. [Mesures et limites](rapports/route-0.2.400/PRODUCTION.json).
 
 - **0.2.398 en production.** Recherche géométrique des positions, faune aux raccords, balais de 205 et ciel WebGL2. [Mesures et publication](rapports/moteur-0.2.398/PRODUCTION.json).

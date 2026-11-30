@@ -1,0 +1,295 @@
+{
+  "source": "FERRO WebGPU 0.3.50 avec anticipation des géométries, comparé à 0.3.50 sur Bitume 0.2.400",
+  "avant": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+  "portee": "tampons natifs libellés FERRO terrain et FERRO instances. La mémoire totale du GPU inclut aussi textures, pièces partagées et pilote.",
+  "essais": [
+    {
+      "phase": "avant-1",
+      "cadence": {
+        "n": 1379,
+        "p50": 16.7,
+        "p95": 17.4,
+        "p99": 17.8,
+        "max": 36.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "raccords": [
+        {
+          "metres": 1311.68,
+          "cpuMs": 13.6,
+          "nappesMs": 4.7,
+          "lotsMs": 1.2,
+          "preparationMs": 5.8,
+          "retroMs": 1.8,
+          "allocations": 359,
+          "octetsCrees": 4001536,
+          "octetsAvant": 6692608,
+          "octetsApres": 4721152
+        },
+        {
+          "metres": 1970.56,
+          "cpuMs": 18.9,
+          "nappesMs": 8.2,
+          "lotsMs": 1.3,
+          "preparationMs": 7.5,
+          "retroMs": 1.9,
+          "allocations": 513,
+          "octetsCrees": 5359616,
+          "octetsAvant": 11444480,
+          "octetsApres": 6079232
+        }
+      ]
+    },
+    {
+      "phase": "apres-1",
+      "cadence": {
+        "n": 1379,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18.1,
+        "max": 21.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "raccords": [
+        {
+          "metres": 1307.36,
+          "cpuMs": 1.9,
+          "nappesMs": 0.2,
+          "lotsMs": 1.1,
+          "preparationMs": 0.1,
+          "retroMs": 0.5,
+          "allocations": 0,
+          "octetsCrees": 0,
+          "octetsAvant": 12442624,
+          "octetsApres": 6469632
+        },
+        {
+          "metres": 1973.48,
+          "cpuMs": 2.8,
+          "nappesMs": 0.3,
+          "lotsMs": 1.6,
+          "preparationMs": 0,
+          "retroMs": 0.9,
+          "allocations": 0,
+          "octetsCrees": 0,
+          "octetsAvant": 18478336,
+          "octetsApres": 7753472
+        }
+      ]
+    },
+    {
+      "phase": "apres-2",
+      "cadence": {
+        "n": 1379,
+        "p50": 16.7,
+        "p95": 17.8,
+        "p99": 18.3,
+        "max": 23.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "raccords": [
+        {
+          "metres": 1313.86,
+          "cpuMs": 2.6,
+          "nappesMs": 0.4,
+          "lotsMs": 1.3,
+          "preparationMs": 0.1,
+          "retroMs": 0.7,
+          "allocations": 0,
+          "octetsCrees": 0,
+          "octetsAvant": 12442624,
+          "octetsApres": 6469632
+        },
+        {
+          "metres": 1972.7,
+          "cpuMs": 3,
+          "nappesMs": 0.6,
+          "lotsMs": 1.4,
+          "preparationMs": 0,
+          "retroMs": 0.9,
+          "allocations": 0,
+          "octetsCrees": 0,
+          "octetsAvant": 18478336,
+          "octetsApres": 7753472
+        }
+      ]
+    },
+    {
+      "phase": "avant-2",
+      "cadence": {
+        "n": 1379,
+        "p50": 16.7,
+        "p95": 17.8,
+        "p99": 18.4,
+        "max": 35.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "raccords": [
+        {
+          "metres": 1311.15,
+          "cpuMs": 12.2,
+          "nappesMs": 4.6,
+          "lotsMs": 1.1,
+          "preparationMs": 4.8,
+          "retroMs": 1.7,
+          "allocations": 359,
+          "octetsCrees": 4001536,
+          "octetsAvant": 6692608,
+          "octetsApres": 4721152
+        },
+        {
+          "metres": 1971.12,
+          "cpuMs": 16.9,
+          "nappesMs": 7.8,
+          "lotsMs": 1,
+          "preparationMs": 5.9,
+          "retroMs": 2.2,
+          "allocations": 513,
+          "octetsCrees": 5359616,
+          "octetsAvant": 11444480,
+          "octetsApres": 6079232
+        }
+      ]
+    }
+  ],
+  "rendu": {
+    "source": "vraie scène 205 Route sans fin",
+    "gpu": "webgpu",
+    "nappes": 69,
+    "lots": 45,
+    "annulationsParVue": 3,
+    "mesureAvant": {
+      "n": 1037,
+      "octets": 6665728
+    },
+    "finDeVie": {
+      "n": 1037,
+      "octets": 6665728
+    },
+    "mesureEnService": {
+      "n": 1366,
+      "octets": 10070016
+    },
+    "pixels": [
+      {
+        "etiquette": "pendant",
+        "pose": 0,
+        "differents": 0,
+        "maximum": 0,
+        "triangles": [
+          331235,
+          331235
+        ],
+        "appels": [
+          49,
+          49
+        ],
+        "ombres": [
+          2,
+          2
+        ],
+        "couleurs": 5321
+      },
+      {
+        "etiquette": "pendant",
+        "pose": 1,
+        "differents": 0,
+        "maximum": 0,
+        "triangles": [
+          341946,
+          341946
+        ],
+        "appels": [
+          46,
+          46
+        ],
+        "ombres": [
+          2,
+          2
+        ],
+        "couleurs": 4672
+      },
+      {
+        "etiquette": "pendant",
+        "pose": 2,
+        "differents": 0,
+        "maximum": 0,
+        "triangles": [
+          330843,
+          330843
+        ],
+        "appels": [
+          48,
+          48
+        ],
+        "ombres": [
+          2,
+          2
+        ],
+        "couleurs": 4730
+      },
+      {
+        "etiquette": "après",
+        "pose": 0,
+        "differents": 0,
+        "maximum": 0,
+        "triangles": [
+          1071893,
+          1071893
+        ],
+        "appels": [
+          128,
+          128
+        ],
+        "ombres": [
+          2,
+          2
+        ],
+        "couleurs": 7579
+      },
+      {
+        "etiquette": "après",
+        "pose": 1,
+        "differents": 0,
+        "maximum": 0,
+        "triangles": [
+          1428996,
+          1428996
+        ],
+        "appels": [
+          115,
+          115
+        ],
+        "ombres": [
+          2,
+          2
+        ],
+        "couleurs": 6353
+      },
+      {
+        "etiquette": "après",
+        "pose": 2,
+        "differents": 0,
+        "maximum": 0,
+        "triangles": [
+          1071501,
+          1071501
+        ],
+        "appels": [
+          127,
+          127
+        ],
+        "ombres": [
+          2,
+          2
+        ],
+        "couleurs": 6964
+      }
+    ],
+    "dureeMs": 740.2000000029802
+  }
+}

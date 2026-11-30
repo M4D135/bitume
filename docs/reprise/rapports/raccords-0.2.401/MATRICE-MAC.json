@@ -1,0 +1,460 @@
+{
+  "version": "0.2.401",
+  "sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+  "commit": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
+  "scenarios": 64,
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "apple metal-3",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": false,
+    "chronoGpu": true,
+    "version": "V0.2.401",
+    "gpuModeste": false,
+    "rendu": "apple metal-3",
+    "nonMasque": "apple metal-3",
+    "chronometrageGpu": true,
+    "resolution": [
+      960,
+      540
+    ],
+    "fenetre": [
+      960,
+      540,
+      1
+    ],
+    "visible": true,
+    "signature": true,
+    "liensSignature": 0
+  },
+  "principal": {
+    "n": 17940,
+    "p50": 16.7,
+    "p95": 17.6,
+    "p99": 18.2,
+    "max": 60.3,
+    "plus50": 1,
+    "plus100": 0,
+    "ips": 60.005,
+    "cpuP95Median": 4.3,
+    "gpuP95Median": 11.273
+  },
+  "traverseesEtNeige": [
+    {
+      "circuit": "route-des-cimes",
+      "voiture": "205",
+      "saison": "hiver",
+      "neige": true,
+      "precipitations": 0.75,
+      "distance": 290.31
+    },
+    {
+      "voiture": "205",
+      "conditions": "soleil",
+      "distance": 527.59,
+      "ancienne": {
+        "k0": 0,
+        "k1": 2,
+        "sOrigine": 0
+      },
+      "nouvelle": {
+        "k0": 0,
+        "k1": 4,
+        "sOrigine": 0
+      },
+      "adoptions": [
+        1310.66
+      ]
+    },
+    {
+      "voiture": "f1",
+      "conditions": "soleil",
+      "distance": 691.48,
+      "ancienne": {
+        "k0": 0,
+        "k1": 2,
+        "sOrigine": 0
+      },
+      "nouvelle": {
+        "k0": 0,
+        "k1": 5,
+        "sOrigine": 0
+      },
+      "adoptions": [
+        1313.27,
+        1972.29
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 0,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "max": 60.3,
+      "plus50": 1,
+      "plus100": 0
+    }
+  ],
+  "erreurs": [],
+  "avertissements": [],
+  "sourceCSV": "MATRICE-MAC.csv",
+  "sourceJSON": "MATRICE-MAC-DETAIL.json",
+  "raccordsCibles": {
+    "f1": {
+      "brut": "raccords/f1.json",
+      "intervalles": {
+        "n": 907,
+        "p50": 16.7,
+        "p95": 20.1,
+        "p99": 84.9,
+        "max": 4777.4,
+        "plus50": 19,
+        "plus100": 8
+      },
+      "adoptions": [
+        {
+          "s": 1313.8,
+          "intervalleMs": 21.1,
+          "maximumCumuleInstallationMs": 1.9
+        },
+        {
+          "s": 1972.74,
+          "intervalleMs": 84.9,
+          "maximumCumuleInstallationMs": 31.8
+        }
+      ],
+      "dureesParVue": [
+        {
+          "role": "principal",
+          "ms": 1.9,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "retro",
+          "ms": 0.7,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "principal",
+          "ms": 31.8,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "retro",
+          "ms": 4.1,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        }
+      ],
+      "incidents": [
+        {
+          "metres": 1510.86,
+          "intervalle_ms": 60.9
+        },
+        {
+          "metres": 1517.24,
+          "intervalle_ms": 89.7
+        },
+        {
+          "metres": 1541.29,
+          "intervalle_ms": 76.3
+        },
+        {
+          "metres": 1541.76,
+          "intervalle_ms": 353.8
+        },
+        {
+          "metres": 1548.32,
+          "intervalle_ms": 4777.4
+        },
+        {
+          "metres": 1554.91,
+          "intervalle_ms": 1262.1
+        },
+        {
+          "metres": 1561.53,
+          "intervalle_ms": 81.1
+        },
+        {
+          "metres": 1659.08,
+          "intervalle_ms": 382.7
+        },
+        {
+          "metres": 1666.1,
+          "intervalle_ms": 117.5
+        },
+        {
+          "metres": 1670.12,
+          "intervalle_ms": 59.8
+        },
+        {
+          "metres": 1802.13,
+          "intervalle_ms": 84.3
+        },
+        {
+          "metres": 1901.96,
+          "intervalle_ms": 136.5
+        },
+        {
+          "metres": 1904.29,
+          "intervalle_ms": 59.1
+        },
+        {
+          "metres": 1908.13,
+          "intervalle_ms": 63.3
+        },
+        {
+          "metres": 1960.01,
+          "intervalle_ms": 57.9
+        },
+        {
+          "metres": 1962.19,
+          "intervalle_ms": 227
+        },
+        {
+          "metres": 1963.77,
+          "intervalle_ms": 127.5
+        },
+        {
+          "metres": 1972.74,
+          "intervalle_ms": 84.9
+        },
+        {
+          "metres": 1974.06,
+          "intervalle_ms": 70
+        }
+      ]
+    },
+    "205": {
+      "brut": "raccords/205.json",
+      "intervalles": {
+        "n": 1929,
+        "p50": 16.7,
+        "p95": 18,
+        "p99": 27.9,
+        "max": 1127.1,
+        "plus50": 13,
+        "plus100": 9
+      },
+      "adoptions": [
+        {
+          "s": 1306.32,
+          "intervalleMs": 98.9,
+          "maximumCumuleInstallationMs": 23.1
+        },
+        {
+          "s": 1973.18,
+          "intervalleMs": 27.9,
+          "maximumCumuleInstallationMs": 23.1
+        }
+      ],
+      "dureesParVue": [
+        {
+          "role": "principal",
+          "ms": 23.1,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "retro",
+          "ms": 8,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "principal",
+          "ms": 3.6,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "retro",
+          "ms": 0.7,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        }
+      ],
+      "incidents": [
+        {
+          "metres": 1287.2,
+          "intervalle_ms": 144.7
+        },
+        {
+          "metres": 1288.51,
+          "intervalle_ms": 61.6
+        },
+        {
+          "metres": 1290.25,
+          "intervalle_ms": 161.6
+        },
+        {
+          "metres": 1293.33,
+          "intervalle_ms": 1127.1
+        },
+        {
+          "metres": 1306.32,
+          "intervalle_ms": 98.9
+        },
+        {
+          "metres": 1309.52,
+          "intervalle_ms": 307.1
+        },
+        {
+          "metres": 1309.75,
+          "intervalle_ms": 321
+        },
+        {
+          "metres": 1312.98,
+          "intervalle_ms": 65.7
+        },
+        {
+          "metres": 1414.88,
+          "intervalle_ms": 197.7
+        },
+        {
+          "metres": 1415.16,
+          "intervalle_ms": 83.6
+        },
+        {
+          "metres": 1501.67,
+          "intervalle_ms": 119.8
+        },
+        {
+          "metres": 1507.76,
+          "intervalle_ms": 119.4
+        },
+        {
+          "metres": 1512.05,
+          "intervalle_ms": 150.7
+        }
+      ]
+    },
+    "f1-reprise": {
+      "brut": "raccords/f1-reprise.json",
+      "intervalles": {
+        "n": 1379,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18.2,
+        "max": 21.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "adoptions": [
+        {
+          "s": 1308.39,
+          "intervalleMs": 21.3,
+          "maximumCumuleInstallationMs": 1.9
+        },
+        {
+          "s": 1973.37,
+          "intervalleMs": 20.3,
+          "maximumCumuleInstallationMs": 2.2
+        }
+      ],
+      "dureesParVue": [
+        {
+          "role": "principal",
+          "ms": 1.9,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "retro",
+          "ms": 0.4,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "principal",
+          "ms": 2.2,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        },
+        {
+          "role": "retro",
+          "ms": 0.8,
+          "allocationsTerrain": 0,
+          "allocationsLots": 0,
+          "allocationsRattrapage": 0
+        }
+      ],
+      "incidents": []
+    },
+    "simple-401-f1": {
+      "brut": "raccords/simple-401-f1.json",
+      "intervalles": {
+        "n": 1379,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18.1,
+        "max": 21.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "adoptions": [
+        {
+          "s": 1310.63,
+          "intervalleMs": null,
+          "maximumCumuleInstallationMs": 1.8
+        },
+        {
+          "s": 1970.52,
+          "intervalleMs": null,
+          "maximumCumuleInstallationMs": 2.2
+        }
+      ],
+      "dureesParVue": [],
+      "incidents": []
+    },
+    "simple-401-205": {
+      "brut": "raccords/simple-401-205.json",
+      "intervalles": {
+        "n": 2099,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18,
+        "max": 21.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "adoptions": [
+        {
+          "s": 1311.47,
+          "intervalleMs": null,
+          "maximumCumuleInstallationMs": 1.8
+        },
+        {
+          "s": 1977.74,
+          "intervalleMs": null,
+          "maximumCumuleInstallationMs": 2
+        }
+      ],
+      "dureesParVue": [],
+      "incidents": []
+    }
+  }
+}
