@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.389 prête pour la publication.** Menu et affichage de course allégés sur téléphone, légendes de démo au bas de la piste. Chaque démo tire la monoplace ou la 205 GTI, sur circuit comme sur la Route sans fin. Le garage conserve la sélection du joueur.
+
 - **0.2.388 en ligne.** F1 et 205 avec des gants communs et les branches de volant dégagées, rétroviseurs central et gauche vérifiés avec un suiveur, balais sur le verre, raccords de Route sans fin et environnement rapproché. [Réception](rapports/ordinateur-0.2.388/PRODUCTION.json).
 
 - **0.2.381 en ligne.** Les 30 chemins fixes et les douze fenêtres de Route sans fin testées sont dégagés à hauteur de voiture. L’aide de récupération laisse la 205 les emprunter jusqu’au raccord, avec une marge de dérive. À Marseille et Larche, le terrain dégage les bandes de terre. Les ornières prennent la terre locale, l’eau et la neige tassée. [Trajets de la 205, mesures et réception du site](rapports/205-rallye-0.2.381/PRODUCTION.json).

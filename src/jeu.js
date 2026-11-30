@@ -702,7 +702,9 @@
     // enl : course en ligne (même graine, mêmes réglages des deux côtés ; voir « jeu en ligne »)
     // Toutes les machines simulent le véhicule et la livrée annoncés par l’hôte.
     const grille = enl || reglages;
-    const vehicule = grille.vehicule === '205' && B.voiture205 ? '205' : undefined;
+    // Un seul tirage pour toute la grille de démo, y compris sur la Route sans fin.
+    const demande205 = demo ? hasardDemo() < 0.5 : grille.vehicule === '205';
+    const vehicule = demande205 && B.voiture205 ? '205' : undefined;
     const course = sansFin ? B.course.creer(c, {
       mode: 'sans-fin', rivaux: 0, difficulte: reglages.difficulte, graine: ++graineCourse,
       // départ lancé (David, 28/11 : « depart lancé pour course illimité c sympa ») : bridé jusqu'à la ligne, puis vert

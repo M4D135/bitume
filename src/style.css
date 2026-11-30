@@ -1347,6 +1347,62 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
   #titre .mode-fleche { grid-area: 1 / 3; }
 }
 
+/* Téléphones : les cartouches de démo ont leur propre rangée au pied de la piste.
+   L’écran entier conserve le geste de retour au titre. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 500px) {
+  body.tactile #titre.arcade-titre {
+    gap: 9px;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  body.tactile #titre .marque {
+    --t-marque: clamp(46px, min(15vw, 16dvh), 64px);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    margin: 0 0 5px; padding-bottom: .1em;
+  }
+  body.tactile #titre .version-jeu { margin: 0; font-size: 12px; border-width: 1px; }
+  body.tactile #titre .arcade-modes { gap: 7px; }
+  body.tactile #titre .mode-arcade {
+    grid-template: auto / 29px minmax(0,1fr) auto; align-items: center; gap: 9px;
+    min-height: 60px; padding: 8px 10px;
+  }
+  body.tactile #titre .mode-picto { max-width: 27px; max-height: 23px; }
+  body.tactile #titre .mode-libelle { grid-area: 1 / 2; font-size: 19px; }
+  body.tactile #titre .mode-fleche { grid-area: 1 / 3; font-size: 23px; }
+  body.tactile #titre .mode-arcade small { margin-top: 3px; font-size: 13px; }
+  body.tactile #titre :is(.attente, .pied-titre, .compteur-visites) { font-size: 13px; }
+  body.tactile #titre .signature { font-size: 14px; min-height: 44px; }
+  body.tactile #titre .signature-avatar { width: 19px; height: 19px; }
+
+  body.tactile #jeu { --carte-taille: 96px; }
+  body.tactile #jeu[data-carte-taille="petite"] { --carte-taille: 72px; }
+  body.tactile #jeu[data-carte-taille="grande"] { --carte-taille: 124px; }
+  body.tactile .case .grand { font-size: 22px; }
+  body.tactile .ligne-chrono .temps { font-size: 19px; }
+  body.tactile .vitesse b { font-size: 29px; }
+  body.tactile .rapport { font-size: 19px; }
+  body.tactile #jeu[data-ecran="demo"] .hud-haut { justify-content: flex-start; }
+  body.tactile #jeu[data-ecran="demo"] #hud .chronos { margin-top: 0; }
+  body.tactile #demo {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px;
+    padding: 0 max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  body.tactile #demo p { position: static; transform: none; max-width: 100%; }
+  body.tactile .demo-bandeau { gap: 7px; padding: 3px 8px 3px 3px; font-size: 10px; background: var(--nuit); }
+  body.tactile .demo-bandeau strong { padding: 4px 6px; font-size: 13px; }
+  body.tactile .demo-plan {
+    padding: 4px 8px; font-size: 11px; line-height: 1.2; letter-spacing: .06em;
+    text-align: center; white-space: normal; overflow-wrap: anywhere; background: var(--nuit);
+  }
+}
+@media (max-width: 600px) {
+  body.tactile #jeu[data-ecran="demo"] { --y-carte-tactile: 82px; }
+  body.tactile #jeu[data-ecran="demo"] .hud-haut { align-items: flex-start; gap: 2px; }
+  body.tactile #jeu[data-ecran="demo"] .compteurs { width: auto; display: flex; }
+  body.tactile #jeu[data-ecran="demo"] .case { min-width: 44px; }
+  body.tactile #jeu[data-ecran="demo"] .chronos { width: auto; min-height: 0; }
+}
+
 /* ------------------------------------------------------------------ habillage télé (David, 29/11/2026)
    « inspire toi de ce gui pour notre jeu », sur la photo d'une séance qualificative télévisée. Tour de classement en
    haut à gauche (plus haut), cartouche chrono de la voiture suivie en bas au centre : rang, couleur, nom et pneus en
