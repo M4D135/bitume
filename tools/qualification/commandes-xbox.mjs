@@ -119,8 +119,10 @@ export async function qualifierCommandesXbox(o) {
       'La démonstration automatique est désactivée en mémoire pour garder le parcours stable ; aucun profil graphique n’est préchargé.'
     ] };
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const navigateur = await chromium.launch({ executablePath: o.chrome, headless: true,
-    args: ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU('swiftshader')] });
+  const args = ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU('swiftshader')];
+  // Comme page-essai, laisser compiler le shader sur CPU, sous le délai global du job.
+  if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
+  const navigateur = await chromium.launch({ executablePath: o.chrome, headless: true, args });
   const contexte = await navigateur.newContext({ viewport: { width: 3840, height: 2160 }, deviceScaleFactor: 1,
     userAgent: UA_XBOX, hasTouch: false, locale: 'fr-FR' });
   // Une origine HTTPS stable donne au vrai localStorage la même portée après rechargement.
@@ -132,6 +134,9 @@ export async function qualifierCommandesXbox(o) {
   const page = await contexte.newPage();
   page.setDefaultTimeout(180000);
   page.on('pageerror', e => rapport.erreurs.push(e.message));
+  page.on('console', message => {
+    if (message.type() === 'error' || message.type() === 'warning') console.log('Chrome : ' + message.text());
+  });
   const noter = (nom, preuve = {}) => { rapport.controles.push({ nom, ...preuve }); console.log('OK ' + nom); };
   const lire = () => page.evaluate(releverXbox);
   const pas = async (n = 2, ms = 1000 / 60) => {
@@ -146,6 +151,8 @@ export async function qualifierCommandesXbox(o) {
     const fin = Date.now() + delai; let prochainReleve = Date.now() + 30000;
     while (Date.now() < fin) {
       if (await page.evaluate(predicat)) return;
+      if (await page.locator('#erreur').isVisible())
+        throw new Error(description + ' : ' + await page.locator('#erreur').innerText());
       await pas(1, ms); await new Promise(r => setTimeout(r, 5));
       if (Date.now() >= prochainReleve) {
         const q = await lire();
