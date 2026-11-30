@@ -1,7 +1,5 @@
 # Provenance du moteur de rendu
 
-BITUME 0.2.393 importe les 35 modules de FERRO 0.3.46 avec le verrou de l’installateur. Le rendu WebGL2 peut préparer les tampons du terrain et du décor pendant que la scène précédente est encore affichée. [Révision FERRO](https://github.com/M4D135/FERRO/commit/829d12ea0ee20a885ef23349fee76df90966cf32).
-
 BITUME 0.2.371 reçoit le filtre périphérique des ombres photo de FERRO 0.3.41 via l’installateur du moteur. Le verrou porte les empreintes des 35 modules installés.
 
 `renderer.js` vient du moteur de METAL 0.6, commit `950f743` du 12 novembre 2026. Ce commit est dans le dépôt du jeu,
