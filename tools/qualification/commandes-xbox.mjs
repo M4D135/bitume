@@ -18,7 +18,7 @@ export function optionsCommandesXbox(argv) {
   const o = {};
   for (let i = 0; i < argv.length; i += 2) {
     const cle = argv[i].replace(/^--/, '');
-    if (!argv[i].startsWith('--') || !['url', 'sortie', 'chrome'].includes(cle) ||
+    if (!argv[i].startsWith('--') || !['url', 'sortie', 'chrome', 'pilote'].includes(cle) ||
         !argv[i + 1] || argv[i + 1].startsWith('--') || o[cle]) throw new Error('Option invalide : ' + argv[i]);
     o[cle] = argv[i + 1];
   }
@@ -26,6 +26,8 @@ export function optionsCommandesXbox(argv) {
   if (new URL(o.url).protocol !== 'file:') throw new Error('Le HTML local exact est requis');
   o.sortie = path.resolve(o.sortie);
   o.chrome ||= process.env.CHROME || '/usr/bin/google-chrome';
+  o.pilote ||= 'swiftshader';
+  if (!['swiftshader', 'vulkan-mesa'].includes(o.pilote)) throw new Error('Pilote logiciel Xbox inconnu : ' + o.pilote);
   return o;
 }
 
@@ -80,6 +82,7 @@ export function releverXbox() {
     viewport: [innerWidth, innerHeight, devicePixelRatio], userAgent: navigator.userAgent,
     framebuffer: gpu ? [gpu.context.canvas.width, gpu.context.canvas.height] : null,
     toile: toile ? [toile.width, toile.height] : null,
+    adaptateur: gpu?.adapter?.info && [gpu.adapter.info.vendor, gpu.adapter.info.architecture, gpu.adapter.info.device, gpu.adapter.info.description].filter(Boolean).join(' / '),
     webgpu: J.rendu?.stats.backend === 'webgpu' && !!J.rendu.gpu?.device, physx: globalThis.FPhysX?.status?.().ready === true,
     lectures: trace.lectures, commandes: trace.commandes, commande: trace.derniereCommande,
     vitesse: S?.course?.joueur?.etat.v, pointeur: trace.pointeur, vibrations: trace.vibrations,
@@ -112,17 +115,17 @@ export async function qualifierCommandesXbox(o) {
   const hash = () => createHash('sha256').update(readFileSync(fileURLToPath(o.url))).digest('hex');
   const rapport = { format: 'bitume-commandes-xbox-1', statut: 'en_cours',
     commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    htmlSha256: hash(), controles: [], captures: [], erreurs: [], limites: [
-      'Chrome/SwiftShader avec identité Xbox Edge, écran CSS 4K et Gamepad API virtuels ; console et manette physiques non qualifiées.',
+    htmlSha256: hash(), pilote: o.pilote, controles: [], captures: [], erreurs: [], limites: [
+      'Chrome avec pilote logiciel ' + o.pilote + ', identité Xbox Edge, écran CSS 4K et Gamepad API virtuels ; console et manette physiques non qualifiées.',
       'Temps rAF commandé : aucune mesure ni promesse de FPS matériels.',
       'Les observateurs comptent les appels et copient les commandes ; les fonctions natives et leurs résultats restent exécutés.',
       'La démonstration automatique est désactivée en mémoire pour garder le parcours stable ; aucun profil graphique n’est préchargé.'
     ] };
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const args = ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU('swiftshader')];
+  const args = ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU(o.pilote)];
   // Comme page-essai, laisser compiler le shader sur CPU, sous le délai global du job.
   if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
-  const navigateur = await chromium.launch({ executablePath: o.chrome, headless: true, args });
+  const navigateur = await chromium.launch({ executablePath: o.chrome, headless: o.pilote !== 'vulkan-mesa', args });
   const contexte = await navigateur.newContext({ viewport: { width: 3840, height: 2160 }, deviceScaleFactor: 1,
     userAgent: UA_XBOX, hasTouch: false, locale: 'fr-FR' });
   // Une origine HTTPS stable donne au vrai localStorage la même portée après rechargement.
@@ -245,6 +248,12 @@ export async function qualifierCommandesXbox(o) {
   try {
     await page.goto(urlJeu, { waitUntil: 'load', timeout: 180000 }); await titrePret();
     let q = await lire(); verifierProfilXbox(q, true);
+    const diagnostic = await navigateur.newBrowserCDPSession();
+    const { gpu } = await diagnostic.send('SystemInfo.getInfo');
+    await diagnostic.detach();
+    rapport.adaptateur = { webgpu: q.adaptateur, gl: gpu.auxAttributes.glRenderer, devices: gpu.devices };
+    assert.match(JSON.stringify(rapport.adaptateur), o.pilote === 'vulkan-mesa' ? /llvmpipe|lavapipe/i : /swiftshader/i,
+      'adaptateur logiciel effectivement utilisé');
     noter('Premier démarrage Xbox 4K avec détection WebGPU et framebuffer borné', { observation: q });
     await capture('titre-xbox-4k');
 

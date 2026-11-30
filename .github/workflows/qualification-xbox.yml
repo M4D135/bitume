@@ -52,9 +52,17 @@ jobs:
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/bitume-xbox-browser" --no-save --ignore-scripts playwright@1.62.1 > qualification-xbox/installation.log 2>&1
-          NODE_PATH="$RUNNER_TEMP/bitume-xbox-browser/node_modules" timeout --signal=TERM --kill-after=20s 20m node tools/qualification/commandes-xbox.mjs \
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+          shopt -s nullglob
+          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
+          test "${#pilotes[@]}" -eq 1
+          export VK_DRIVER_FILES="${pilotes[0]}"
+          test -r "$VK_DRIVER_FILES"
+          echo "Pilote Mesa : $VK_DRIVER_FILES" >> qualification-xbox/ENVIRONNEMENT.txt
+          NODE_PATH="$RUNNER_TEMP/bitume-xbox-browser/node_modules" timeout --signal=TERM --kill-after=20s 20m xvfb-run -a -s '-screen 0 3840x2160x24' node tools/qualification/commandes-xbox.mjs \
             --url "file://$GITHUB_WORKSPACE/dist/bitume.html" --sortie qualification-xbox/images \
-            --chrome /usr/bin/google-chrome > qualification-xbox/parcours.log 2>&1
+            --pilote vulkan-mesa --chrome /usr/bin/google-chrome > qualification-xbox/parcours.log 2>&1
           sha256sum --check qualification-xbox/HTML-SHA256.txt
           sha256sum --check qualification-xbox/OUTILS-SHA256.txt
       - name: Conserver rapports et images meme en cas d'echec
