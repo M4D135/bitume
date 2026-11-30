@@ -127,9 +127,9 @@
     const i = Math.min(c.n-1,Math.max(0,Math.round(s/c.pas))), p = r.chemins[r.indices[i]-1];
     return p && s >= p.debut && s <= p.fin ? p : null;
   }
-  function surTerre(c, s, d) {
+  function surTerre(c, s, d, marge = 0) {
     const p = a(c,s);
-    return !!p && Math.abs(d) >= c.largeur/2 && Math.abs(d-axe(c,p,s)) <= p.largeur/2;
+    return !!p && Math.abs(d) >= c.largeur/2 && Math.abs(d-axe(c,p,s)) <= p.largeur/2 + marge;
   }
   function etatSol(chaussee) { return chaussee.neige > .15 ? 'neige' : chaussee.eau > .22 ? 'boue' : 'terre'; }
   function adherence(avant, chaussee) {

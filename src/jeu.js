@@ -2125,9 +2125,11 @@
       const coince = !et.recuperation && et.rapport >= 0 && et.v >= 0 && ((et.v < 1.5 && et.gaz > .5) || (Math.cos(et.psi) < -.5 && et.v < 3));
       S.bloque = coince ? S.bloque + DT : 0;
       if (S.bloque > 3) { replacer(); S.bloque = 0; }
-      // Sortie prolongée derrière une glissière/muret : retour automatique fiable sur la chaussée
+      // La tolérance de dérive se mesure depuis le bord de la voie empruntée.
       const demi = (co.c.largeur || 12) * 0.5;
-      const horsCircuit = !et.recuperation && !et.stands && Math.abs(et.d) > demi + 5.5;
+      const margeRetour = 5.5;
+      const horsCircuit = !et.recuperation && !et.stands && Math.abs(et.d) > demi + margeRetour &&
+        !(co.c.rallye && B.rallye.surTerre(co.c, et.s, et.d, margeRetour));
       S.horsPiste = horsCircuit ? (S.horsPiste || 0) + DT : 0;
       if (S.horsPiste > 2.2) { replacer(); S.horsPiste = 0; }
     }

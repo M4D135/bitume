@@ -1,8 +1,8 @@
 {
-  "version": "0.2.380",
-  "raw": 20972177,
-  "gzip": 6224852,
-  "sha256": "f492916aa698bbd3ea3bdc18b80f833e4941305d0ff523c6c1778a16765d325f",
+  "version": "0.2.381",
+  "raw": 20972292,
+  "gzip": 6224893,
+  "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 365233,
@@ -15,7 +15,7 @@
     "ferro/physx-runtime.js": 12063280,
     "ferro/physx.js": 29091,
     "circuit.js": 63928,
-    "rallye.js": 7307,
+    "rallye.js": 7326,
     "couverts.js": 13878,
     "circuit-raccords-data.js": 1016947,
     "circuit-raccords.js": 3744,
@@ -124,7 +124,7 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 567156,
+    "jeu.js": 567252,
     "index.html": 87466,
     "style.css": 223263
   }
