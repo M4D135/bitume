@@ -8,7 +8,8 @@ export function verifierCouloir(B, c, branche, physique) {
     let precedent;
     const debut = Math.max(0, branche.debut), fin = Math.min(c.longueur - 2, branche.fin);
     for (let s = debut; s <= fin; s += 2) {
-      const point = B.circuit.point(c, s, B.rallye.axe(c, branche, s) + decalage);
+      const q = B.rallye.point(c,branche,s);
+      const point = [q.x-Math.sin(q.cap)*decalage,q.y,q.z+Math.cos(q.cap)*decalage];
       const sol = physique.world.raycast([point[0], point[1] + 15, point[2]], [0,-1,0], 45, {mask: 1, staticOnly: true});
       assert(sol.hit, 'Sol absent au mètre ' + Math.round(s) + ' de ' + c.nom);
       point[1] = sol.y;

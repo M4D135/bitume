@@ -123,7 +123,8 @@
   // fantômes repartent à zéro avec le nouveau relief ».
   // p57 : tracés rallye, ornières, nouveau gabarit de la 205 et obstacles physiques des stands.
   // p58 : emprises de rallye dégagées dans la forêt, aux ouvrages et aux portiques.
-  const PHYSIQUE = 'p58', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p59 : tracés de terre autonomes, roues de la 205 et nouveaux contacts de caisse.
+  const PHYSIQUE = 'p59', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
   const PHYSIQUE_205 = 'g2';
   const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');
@@ -727,7 +728,10 @@
       const f = lireStock(CLE_FANTOME + cleCircuit(i, course.vehicule), null);
       // fantôme gardé : seulement pour le même tracé (la longueur change si le générateur change)
       if (f && f.b64 && f.n > 1 && f.temps > 0 && f.longueur === c.longueur) {
-        try { const d = deBase64(f.b64); if (d.length >= 4 * f.n) course.fantome = { meilleur: { donnees: d, n: f.n }, temps: f.temps }; } catch (e) { /* fantôme illisible : ignoré */ }
+        try {
+          const d=deBase64(f.b64), terre=f.terre ? deBase64(f.terre) : null;
+          if (d.length>=4*f.n) course.fantome={ meilleur:{donnees:d, n:f.n, terre:terre?.length%5===0 ? terre : null}, temps:f.temps };
+        } catch (e) { /* fantôme illisible : ignoré */ }
       }
     }
     const meteoInit = meteoPourConditions(conditions, i, enl ? enl.graine : graineCourse);
@@ -861,6 +865,7 @@
       p.x = e.x - sa * et.d; p.y = et.y; p.z = e.z + ca * et.d;
       p.cap = e.cap + et.psi + et.beta; p.tangage = et.tangage; p.roulis = et.roulis;
       if (et._physx && !v.distant) { p.x = et._physx.x; p.y = et._physx.y; p.z = et._physx.z; p.cap = et._physx.cap; }
+      else if (v.distant && et.xRallye != null) { p.x = et.xRallye; p.z = et.zRallye; }
       p.braquage = (et.braquage || 0) * (et._physx ? 1 : 2.2); p.roule = v.roule || 0;
       const rebond = p.rebond || (p.rebond = [0, 0, 0, 0]);
       for (let i = 0; i < 4; i++) rebond[i] = et._physx ? et._physx.offsets[i] : 0;
@@ -1776,11 +1781,12 @@
       if (v.humain) posesProches.push([wx, wy, wz]);
       const sEstime = clamp(v.etat.s - deltaOrig, 0, c.longueur);
       if (c !== ancienC) {
-        const proj = B.circuit.projeter ? B.circuit.projeter(c, wx, wz, sEstime) : null;
+        const surBranche = v.etat._physx?.rallye;
+        const proj = surBranche ? B.rallye.projeter(c,wx,wz,wy) : B.circuit.projeter?.(c,wx,wz,sEstime);
         const sNouveau = proj && Number.isFinite(proj.s) ? clamp(proj.s, 0, c.longueur) : sEstime;
         const decalS = sNouveau - v.etat.s;
         v.etat.s = sNouveau;
-        if (proj && Number.isFinite(proj.d)) v.etat.d = proj.d;
+        if (!surBranche && proj && Number.isFinite(proj.d)) v.etat.d = proj.d;
         if (co.sAvant && Number.isFinite(co.sAvant[v.id])) co.sAvant[v.id] = clamp(co.sAvant[v.id] + decalS, 0, c.longueur);
       }
     }
@@ -1788,8 +1794,9 @@
     if (Math.ceil(c.longueur / 10) + 2 > S.profil.length) S.profil = new Float32Array(Math.ceil(c.longueur / 10) + 2).fill(-1);
     // sens de marche de chaque pilote sur le nouveau tracé : la bascule ne prépare d'emblée que les lots qu'il regarde
     for (let k = 0, h = 0; k < co.voitures.length; k++) if (co.voitures[k].humain) {
-      const q = B.circuit.echantillon(c, co.voitures[k].etat.s), P = posesProches[h++];
-      if (P) { P[3] = Math.cos(q.cap); P[4] = Math.sin(q.cap); }
+      const e = co.voitures[k].etat, P = posesProches[h++];
+      const cap = e._physx?.cap ?? B.circuit.echantillon(c,e.s).cap;
+      if (P) { P[3] = Math.cos(cap); P[4] = Math.sin(cap); }
     }
     if (pret && pret.c === c) {
       const sc = installerPrepareSansFin(S.i, pret, posesProches);
@@ -2094,7 +2101,7 @@
       if (!S.essai && e.valide !== false && f.meilleur && f.temps === e.temps && (!garde || garde.longueur !== co.c.longueur || e.temps < garde.temps)) {
         const m = f.meilleur, temps = f.temps, longueur = co.c.longueur;
         fantomesGardes.set(id, { temps, longueur });
-        differerStock(CLE_FANTOME + id, () => ({ temps, n: m.n, longueur, b64: enBase64(m.donnees) }));
+        differerStock(CLE_FANTOME + id, () => ({ temps, n: m.n, longueur, b64: enBase64(m.donnees), terre: m.terre?.length ? enBase64(m.terre) : undefined }));
       }
       message(e.valide === false ? 'Tour non chronométré' : e.meilleur ? 'Meilleur tour' : chrono(e.temps), e.valide !== false && e.meilleur ? 'vert' : '', true);
     } else if (co.toursTotal - j.tours === 1) message('Dernier tour', 'ambre', false, qui);
@@ -2117,21 +2124,25 @@
     }
     // contresens et voiture coincée : retour sur la piste (aussi pendant le départ lancé, où l'on conduit déjà)
     if ((co.phase === 'course' || co.phase === 'lance') && !j.fini) {
-      const arriere = Math.cos(et.psi) < -.2 && et.v > 2;
+      const ph = et._physx, branche = ph?.rallye;
+      const sens = Math.cos(branche ? ph.cap - et.beta - branche.cap : et.psi);
+      const arriere = sens < -.2 && et.v > 2;
       S.contresens = arriere ? S.contresens + DT : Math.max(0, S.contresens - DT * 2);
       if (S.contresens > 1.2 && !S.avertiContresens) {
         if (!et.stands && !et.recuperation && !j.abandon) message('Contresens', 'rouge', true, 0);
         S.avertiContresens = true;
       }
       if (S.contresens < .2) S.avertiContresens = false;
-      const coince = !et.recuperation && et.rapport >= 0 && et.v >= 0 && ((et.v < 1.5 && et.gaz > .5) || (Math.cos(et.psi) < -.5 && et.v < 3));
+      const coince = !et.recuperation && et.rapport >= 0 && et.v >= 0 && ((et.v < 1.5 && et.gaz > .5) || (sens < -.5 && et.v < 3));
       S.bloque = coince ? S.bloque + DT : 0;
       if (S.bloque > 3) { replacer(); S.bloque = 0; }
       // La tolérance de dérive se mesure depuis le bord de la voie empruntée.
       const demi = (co.c.largeur || 12) * 0.5;
       const margeRetour = 5.5;
+      const surChemin = et._physx ? branche && Math.abs(branche.d) <= branche.largeur/2 + margeRetour
+        : co.c.rallye && B.rallye.surTerre(co.c, et.s, et.d, margeRetour);
       const horsCircuit = !et.recuperation && !et.stands && Math.abs(et.d) > demi + margeRetour &&
-        !(co.c.rallye && B.rallye.surTerre(co.c, et.s, et.d, margeRetour));
+        !surChemin;
       S.horsPiste = horsCircuit ? (S.horsPiste || 0) + DT : 0;
       if (S.horsPiste > 2.2) { replacer(); S.horsPiste = 0; }
     }
@@ -2861,14 +2872,19 @@
     const co = S.course, L = co.c.longueur, e = v.etat, tPas = S.enLigne.T0 + co.horloge * 1000, f = Math.exp(-dt / .12);
     const pred = B.reseau.prolonger(r.etat, (tPas - r.t) / 1000, co.c, EL.pred);
     let corr = EL.corr.get(v.id);
-    if (!corr) EL.corr.set(v.id, corr = { s: 0, d: 0, psi: 0, r });
+    if (!corr) EL.corr.set(v.id, corr = { s: 0, d: 0, psi: 0, x: 0, z: 0, r });
     else if (corr.r !== r) {
       const vieux = B.reseau.prolonger(corr.r.etat, (tPas - corr.r.t) / 1000, co.c, EL.vieux);
       let ds = vieux.s + corr.s * f - pred.s; if (ds > L / 2) ds -= L; else if (ds < -L / 2) ds += L;
       const dd = vieux.d + corr.d * f - pred.d;
       if (Math.abs(ds) < 8 && Math.abs(dd) < 4) { corr.s = ds; corr.d = dd; corr.psi = vieux.psi + corr.psi * f - pred.psi; } else corr.s = corr.d = corr.psi = 0;
+      const dx = vieux.xRallye - pred.xRallye + corr.x * f, dz = vieux.zRallye - pred.zRallye + corr.z * f;
+      if (vieux.xRallye != null && pred.xRallye != null && dx*dx + dz*dz < 64) { corr.x = dx; corr.z = dz; }
+      else corr.x = corr.z = 0;
       corr.r = r;
-    } else { corr.s *= f; corr.d *= f; corr.psi *= f; }
+    } else { corr.s *= f; corr.d *= f; corr.psi *= f; corr.x *= f; corr.z *= f; }
+    e.xRallye = pred.xRallye == null ? null : pred.xRallye + corr.x;
+    e.zRallye = pred.zRallye == null ? null : pred.zRallye + corr.z;
     e.s = ramener(pred.s + corr.s, L); e.d = pred.d + corr.d; e.psi = pred.psi + corr.psi;
     for (const k of ['v', 'beta', 'omega', 'y', 'tangage', 'roulis', 'regime', 'volant', 'rapport', 'gaz', 'frein', 'braquage']) e[k] = pred[k];
     if (e._physx) {
@@ -4727,10 +4743,10 @@
       const f = B.course.fantome(co, S.retardImage);
       if (f) {
         const e = B.circuit.echantillon(c, f.s), sa = Math.sin(e.cap), ca = Math.cos(e.cap);
-        const x = e.x - sa * f.d, z = e.z + ca * f.d, dx = x - pj.x, dz = z - pj.z;
+        const x = f.x ?? (e.x - sa * f.d), z = f.z ?? (e.z + ca * f.d), dx = x - pj.x, dz = z - pj.z;
         if (dx * dx + dz * dz > 9 || vue !== 'cockpit') {
           const g = POSE_FANTOME;
-          g.p[0] = x; g.p[1] = e.y - f.d * Math.tan(e.devers); g.p[2] = z; g.cap = e.cap + f.angle; g.tangage = Math.atan(e.pente); g.roulis = e.devers;
+          g.p[0] = x; g.p[1] = f.y ?? (e.y - f.d * Math.tan(e.devers)); g.p[2] = z; g.cap = f.cap ?? (e.cap + f.angle); g.tangage = Math.atan(e.pente); g.roulis = e.devers;
           B.voiture.fantome(g, sortie);
         }
       }
@@ -5294,6 +5310,9 @@
         const x = c.x[i], z = c.z[i];
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
       }
+      for (const branche of c.rallye?.chemins || []) for (const q of branche.trace) {
+        x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); z0=Math.min(z0,q.z); z1=Math.max(z1,q.z);
+      }
       b = { x0, x1, z0, z1 }; boitesCarte.set(c, b);
     }
     return b;
@@ -5356,7 +5375,7 @@
     const virages = B.virages && B.virages.planifier ? B.virages.planifier(c) : [];
     if (!virages.length) return;
     const u = f.u, corps = Math.max(8 * u, 7 * densite), ht = corps * .5, poses = [];
-    const pt = (s, o) => { const e = B.circuit.echantillon(c, s, ECH_CARTE); o[0] = f.ox + e.x * f.e; o[1] = f.oz + e.z * f.e; };
+    const pt = (s, o) => { const e = B.circuit.positionXZ(c, s, ECH_CARTE); o[0] = f.ox + e.x * f.e; o[1] = f.oz + e.z * f.e; };
     const a = [0, 0], b = [0, 0], d = [0, 0];
     ctx.font = '700 ' + corps.toFixed(1) + 'px ' + CARTE_POLICE;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -5376,30 +5395,33 @@
       ctx.fillStyle = CARTE_BLANC; ctx.fillText(t, X, Y);
     }
   }
-  function cheminsCarte(ctx, c, debut, fin, u, projeter) {
+  function cheminsCarte(ctx, c, debut, fin, u, projeterMonde) {
     if (!c.rallye) return;
-    ctx.lineWidth = Math.max(1, 2.1*u); ctx.strokeStyle = '#cf9565'; ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(1, 2.3*u); ctx.strokeStyle = '#cf9565'; ctx.lineCap = 'round';
     for (const p of c.rallye.chemins) {
       const tourMin = c.ouvert ? 0 : Math.ceil((debut-p.fin)/c.longueur);
       const tourMax = c.ouvert ? 0 : Math.floor((fin-p.debut)/c.longueur);
       for (let tour=tourMin; tour<=tourMax; tour++) {
-        const origine=tour*c.longueur, a=Math.max(p.debut,debut-origine), b=Math.min(p.fin,fin-origine);
+        const origine = tour*c.longueur, a = Math.max(p.debut,debut-origine), b = Math.min(p.fin,fin-origine);
         if (a>=b) continue;
-        ctx.beginPath();
-        for (let s=a;;s=Math.min(b,s+8)) {
-          const q=projeter(s,B.rallye.axe(c,p,s));
-          if (s===a) ctx.moveTo(q[0],q[1]); else ctx.lineTo(q[0],q[1]);
-          if (s===b) break;
+        // Une vraie branche peut traverser l’intérieur de la boucle. Projeter
+        // les positions monde de son ruban conserve les virages et le débouché.
+        const trace = p.trace;
+        let lo = 0, hi = trace.length-1;
+        while (hi-lo>1) { const m=(lo+hi)>>1; if (trace[m].s>a) hi=m; else lo=m; }
+        const entree = B.rallye.point(c,p,a,ECH_CARTE);
+        let xy = projeterMonde(entree.x,entree.z);
+        ctx.beginPath(); ctx.moveTo(xy[0],xy[1]);
+        for (let i=hi; i<trace.length && trace[i].s<b; i++) {
+          xy = projeterMonde(trace[i].x,trace[i].z); ctx.lineTo(xy[0],xy[1]);
         }
-        ctx.stroke();
+        const sortie = B.rallye.point(c,p,b,ECH_CARTE);
+        xy = projeterMonde(sortie.x,sortie.z); ctx.lineTo(xy[0],xy[1]); ctx.stroke();
       }
     }
   }
   function peindreFondCarte(ctx, c, f, W, H, densite) {
-    cheminsCarte(ctx,c,0,c.longueur,f.u,(s,d)=>{
-      const e=B.circuit.echantillon(c,s,ECH_CARTE);
-      return [f.ox+(e.x-Math.sin(e.cap)*d)*f.e, f.oz+(e.z+Math.cos(e.cap)*d)*f.e];
-    });
+    cheminsCarte(ctx,c,0,c.longueur,f.u,(x,z)=>[f.ox+x*f.e, f.oz+z*f.e]);
     const pas = Math.max(1, Math.floor(1.2 / Math.max(1e-6, f.e * c.pas)));
     ctx.beginPath();
     for (let i = 0; i < c.n; i += pas) {
@@ -5435,18 +5457,24 @@
     const canvas = x.h.carte, c = co.c, W = canvas.width || CARTE_REF, H = canvas.height || CARTE_REF;
     const taille = taillesCarte.get(canvas), densite = taille ? taille.densite : 1;
     const ctx = canvas.getContext('2d'), f = fondCarte(x, c, W, H, densite), u = f.u, P = PT_CARTE;
-    const pt = s => { const e = B.circuit.echantillon(c, s, ECH_CARTE); P[0] = f.ox + e.x * f.e; P[1] = f.oz + e.z * f.e; };
+    const pt = s => { const e = B.circuit.positionXZ(c, s, ECH_CARTE); P[0] = f.ox + e.x * f.e; P[1] = f.oz + e.z * f.e; };
     ctx.clearRect(0, 0, W, H);
     if (f.toile) ctx.drawImage(f.toile, 0, 0); else peindreFondCarte(ctx, c, f, W, H, densite);
     if (co.mode === 'chrono' && B.course && B.course.fantome) {
       const g = B.course.fantome(co, S && S.retardImage);
-      if (g && Number.isFinite(g.s)) { pt(g.s); fantomeCarte(ctx, P[0], P[1], u); }
+      if (g && Number.isFinite(g.s)) {
+        if (Number.isFinite(g.x)) { P[0]=f.ox+g.x*f.e; P[1]=f.oz+g.z*f.e; } else pt(g.s);
+        fantomeCarte(ctx,P[0],P[1],u);
+      }
     }
     // les pastilles cerclées passent par-dessus les autres
     for (let passe = 0; passe < 2; passe++) for (let k = co.voitures.length - 1; k >= 0; k--) {
       const v = co.voitures[k], cerclee = cercles ? !!v.humain : v === j;
       if (cerclee !== (passe === 1) || !Number.isFinite(v.etat.s)) continue;
-      pt(v.etat.s); pastilleCarte(ctx, P[0], P[1], (cerclee ? 4.6 : 3.4) * u, couleurCss(v), u, cerclee);
+      const ph = v.etat._physx;
+      if (ph && Number.isFinite(ph.x) && Number.isFinite(ph.z)) { P[0]=f.ox+ph.x*f.e; P[1]=f.oz+ph.z*f.e; }
+      else pt(v.etat.s);
+      pastilleCarte(ctx, P[0], P[1], (cerclee ? 4.6 : 3.4) * u, couleurCss(v), u, cerclee);
     }
   }
 
@@ -5469,12 +5497,16 @@
     const devant = clamp(170 + vitesse * 3, 220, 460), derriere = clamp(40 + vitesse * .4, 40, 90);
     const demi = c.ouvert ? Math.max(devant, derriere) : Math.min(Math.max(devant, derriere), L / 2);
     const ppm = (cy - 12 * u) / Math.max(90, demi);
-    const p0 = B.circuit.echantillon(c, centre, ECH_CARTE), x0 = p0.x, z0 = p0.z, ca = Math.cos(p0.cap), sa = Math.sin(p0.cap);
-    const P = PT_CARTE;
-    const proj = (s,d=0) => {
-      const e = B.circuit.echantillon(c, s, ECH_CARTE);
-      const dx = e.x - x0 - (d ? Math.sin(e.cap)*d : 0), dz = e.z - z0 + (d ? Math.cos(e.cap)*d : 0);
-      P[0] = cx + (-sa * dx + ca * dz) * ppm; P[1] = cy - (ca * dx + sa * dz) * ppm; return P;
+    const brancheSuivie = et._physx?.rallye?.chemin;
+    const p0 = brancheSuivie ? B.rallye.point(c,brancheSuivie,centre,ECH_CARTE) : B.circuit.echantillon(c,centre,ECH_CARTE);
+    const x0 = p0.x, z0 = p0.z, ca = Math.cos(p0.cap), sa = Math.sin(p0.cap), P = PT_CARTE;
+    const projeterMonde = (x,z) => {
+      const dx=x-x0, dz=z-z0;
+      P[0] = cx + (-sa*dx + ca*dz)*ppm; P[1] = cy - (ca*dx + sa*dz)*ppm; return P;
+    };
+    const proj = s => {
+      const e = B.circuit.positionXZ(c,s,ECH_CARTE);
+      return projeterMonde(e.x,e.z);
     };
     const dist = s => c.ouvert ? s - centre : B.circuit.ecart(c, centre, s);
     let debut, fin;
@@ -5491,7 +5523,7 @@
       }
     };
     const U = u * 1.25;
-    cheminsCarte(ctx,c,debut,fin,U,proj);
+    cheminsCarte(ctx,c,debut,fin,U,projeterMonde);
     chemin(debut, fin); tuberCarte(ctx, U);
     // virages serrés (ambre) et épingles (rouge) : l'âme du tube se teinte de l'entrée à la sortie
     if (B.virages && B.virages.planifier) {
@@ -5537,16 +5569,22 @@
     if (c.checkpointsSansFin?.length) for (const cp of c.checkpointsSansFin) repere(cp.s, '#ffd166', 'C', '#181204', 5);
     if (co.mode === 'chrono' && B.course?.fantome) {
       const g = B.course.fantome(co, S?.retardImage);
-      if (g && dansVue(g.s, 10)) { proj(g.s); fantomeCarte(ctx, P[0], P[1], U); }
+      if (g && dansVue(g.s, 10)) {
+        if (Number.isFinite(g.x)) projeterMonde(g.x,g.z); else proj(g.s);
+        if (aEcran()) fantomeCarte(ctx,P[0],P[1],U);
+      }
     }
     for (let k = co.voitures.length - 1; k >= 0; k--) {
       const v = co.voitures[k]; if (v === j || !Number.isFinite(v.etat.s)) continue;
       const rel = c.ouvert ? (v.etat.s - et.s) : ((v.progression ?? v.etat.s) - (j.progression ?? et.s));
       if (rel < -derriere - 10 || rel > devant + 10) continue;
-      proj(v.etat.s);
+      const ph = v.etat._physx;
+      if (ph && Number.isFinite(ph.x) && Number.isFinite(ph.z)) projeterMonde(ph.x,ph.z); else proj(v.etat.s);
+      if (!aEcran()) continue;
       pastilleCarte(ctx, P[0], P[1], 3.4 * u, couleurCss(v), u, !!(cercles && v.humain));
     }
-    pastilleCarte(ctx, cx, cy, 4.6 * u, couleurCss(j), u, !cercles || !!j.humain);
+    if (brancheSuivie) projeterMonde(et._physx.x,et._physx.z); else { P[0]=cx; P[1]=cy; }
+    pastilleCarte(ctx, P[0], P[1], 4.6 * u, couleurCss(j), u, !cercles || !!j.humain);
   }
   // Mode choisi une fois par course et par affichage ; la toile prend la taille relevée par le ResizeObserver.
   function dessinerCarte(x, S, co, j, cercles) {

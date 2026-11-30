@@ -150,3 +150,47 @@ test('prédictions historiques figées : aucun écart numérique sans extension 
     assert.deepEqual(historique(r), { ...original, s, d, psi }); assert.equal(r.physx, null);
   }
 });
+
+test('un chemin ajoute seulement la position monde des voitures engagées, correctement prédite puis effacée sur le bitume', () => {
+  const v=vehicule(7,physique()), rival=vehicule(3,physique()), base=R.emballer(100,[v,rival]);
+  Object.assign(v.etat._physx,{rallye:{},x:1e6+.0125,z:-25000.045});
+  const buf=R.emballer(100,[v,rival]), p=R.deballer(buf);
+  assert.equal(buf.byteLength,base.byteLength+20);
+  assert.deepEqual(Buffer.from(buf,0,base.byteLength),Buffer.from(base));
+  assert.equal(p.voitures[0].xRallye,v.etat._physx.x); assert.equal(p.voitures[0].zRallye,v.etat._physx.z);
+  assert.equal(p.voitures[1].xRallye,undefined); assert.deepEqual(p.voitures[1].physx,R.deballer(base).voitures[1].physx);
+  const out={}, e=p.voitures[0];
+  R.prolonger(e,.5,c,out);
+  proches(out.xRallye,e.xRallye+24*.35); proches(out.zRallye,e.zRallye-3*.35);
+  R.prolonger(p.voitures[1],.1,c,out); assert.equal(out.xRallye,null); assert.equal(out.zRallye,null);
+  for(const valeur of [null,NaN,1e300]) {
+    const mauvais=valeur===null ? buf.slice(0,-1) : buf.slice(0);
+    if(valeur!==null) new DataView(mauvais).setFloat64(base.byteLength+4,valeur,true);
+    assert.deepEqual(R.deballer(mauvais),R.deballer(base));
+  }
+});
+
+test('des pairs simultanés sur le canal direct et le relais reçoivent le format qu’ils ont annoncé', async t=>{
+  let socket;
+  const transmissions=[];
+  const original=globalThis.WebSocket;
+  t.after(()=>{globalThis.WebSocket=original;});
+  globalThis.WebSocket=class {
+    readyState=1; bufferedAmount=0;
+    constructor(){socket=this; queueMicrotask(()=>this.onopen());}
+    send(buf){if(typeof buf!=='string') transmissions.push(Buffer.from(buf));}
+    close(){}
+  };
+  const liaison=R.creer({url:'ws://test.invalid'}); await liaison.creerSalon();
+  try {
+    const directs=[];
+    const canal=id=>({readyState:'open',bufferedAmount:0,send:buf=>directs.push([id,Buffer.from(buf)])});
+    for(let id=1;id<=4;id++) liaison.pairs.set(id,{id,pret:true,relais:id>2,canal:canal(id)});
+    for(const de of [2,4]) socket.onmessage({data:JSON.stringify({t:'relais',de,m:{t:'capacites-etat',rallye:1}})});
+    const v=vehicule(7,physique()), base=Buffer.from(R.emballer(10,[v]));
+    Object.assign(v.etat._physx,{rallye:{},x:.54,z:152});
+    const paquet=R.emballer(10,[v]); liaison.envoyerEtat(paquet);
+    assert.deepEqual(directs,[[1,base],[2,Buffer.from(paquet)]]);
+    assert.deepEqual(transmissions,[Buffer.concat([Buffer.from([3]),base]),Buffer.concat([Buffer.from([4]),Buffer.from(paquet)])]);
+  } finally { liaison.fermer(); }
+});

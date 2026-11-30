@@ -71,6 +71,7 @@
 
   function preparerTrace(c, maximum = MAX_POINTS) {
     if (!c || !Number.isInteger(c.n) || c.n < 3 || !c.x || !c.z || c.x.length < c.n || c.z.length < c.n || (c.y && c.y.length < c.n)) throw new TypeError('Tracé de circuit incomplet');
+    const chemins = c.rallye?.chemins || [];
     c = parcoursChronometre(c);
     const n = Math.min(c.n, borner(Math.floor(maximum) || MAX_POINTS, 12, MAX_POINTS));
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -80,9 +81,15 @@
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
       y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
+    // Les itinéraires bis peuvent sortir de la boîte du bitume.
+    for (const p of chemins) for (const q of p.trace) {
+      x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); z0=Math.min(z0,q.z); z1=Math.max(z1,q.z);
+      y0=Math.min(y0,q.y); y1=Math.max(y1,q.y);
+    }
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     let rayon = 1;
     for (let i = 0; i < c.n; i++) rayon = Math.max(rayon, Math.hypot(c.x[i] - cx, c.z[i] - cz));
+    for (const p of chemins) for (const q of p.trace) rayon=Math.max(rayon,Math.hypot(q.x-cx,q.z-cz));
     const diametre = rayon * 2, points = new Float64Array(n * 3), indices = new Uint32Array(n);
     const courbures = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -103,7 +110,15 @@
     // Sommet (point le plus haut)
     let sommet = 0;
     for (let i = 1; i < n; i++) if (points[i*3+1] > points[sommet*3+1]) sommet = i;
-    return Object.freeze({ n, points, indices, diametre, centre: Object.freeze([cx, y0, cz]),
+    const pistesTerre = chemins.map(p => {
+      const taille = Math.min(64,p.trace.length), points = new Float64Array(taille*3);
+      for (let i=0;i<taille;i++) {
+        const q=p.trace[Math.round(i*(p.trace.length-1)/(taille-1))];
+        points[3*i]=(q.x-cx)/diametre; points[3*i+1]=(q.y-y0)/diametre; points[3*i+2]=(q.z-cz)/diametre;
+      }
+      return points;
+    });
+    return Object.freeze({ n, points, indices, pistesTerre, diametre, centre: Object.freeze([cx, y0, cz]),
       relief: (y1 - y0) / diametre, altitudeMin: y0, altitudeMax: y1, longueur: c.longueur || 0,
       ouvert: !!c.ouvert, courbures, sommet, theme: c.theme || 'foret',
       depart: 0 });
@@ -156,8 +171,8 @@
     else if (media && media.addListener) media.addListener(mouvement);
     const sol = new Float64Array(6), cadre = new Float64Array(3);
     let co = 1, si = 0;
-    function pointSol(x, z, offset) {
-      const rx = x * co - z * si, rz = x * si + z * co, y = -.035, p = cadre[2] + rz * .71 - y * .704;
+    function pointSol(x, z, offset, y = -.035) {
+      const rx = x * co - z * si, rz = x * si + z * co, p = cadre[2] + rz * .71 - y * .704;
       sol[offset] = largeur / 2 + rx * cadre[0] / p;
       sol[offset + 1] = cadre[1] + (rz * .704 - y * .71) * cadre[0] / p;
     }
@@ -263,6 +278,15 @@
       }
       ctx.stroke();
 
+      ctx.strokeStyle = '#d59a64'; ctx.lineWidth = Math.max(1.5, largeur/235);
+      for (const points of trace.pistesTerre) {
+        ctx.beginPath();
+        for (let k=0; k<points.length; k+=3) {
+          pointSol(points[k],points[k+2],0,points[k+1]);
+          if (k) ctx.lineTo(sol[0],sol[1]); else ctx.moveTo(sol[0],sol[1]);
+        }
+        ctx.stroke();
+      }
       // ── TRI PROFONDEUR ──
       ordre.sort(trier);
       ctx.lineCap = 'round';

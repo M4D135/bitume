@@ -117,6 +117,25 @@ verifier('contacts', () => {
   assert.equal(autres, 0, 'pas de second evenement dans les 0,3 s');
 });
 
+verifier('le fantôme suit la terre entre deux portions de piste et relit les anciens chronos', () => {
+  const co = B.course.creer(c,{mode:'chrono'});
+  const donnees = Float32Array.of(0,100,0,0, .05,110,0,0, .1,120,0,0, .15,130,0,0);
+  co.chronoParti = true; co.joueur.debutTour = 0; co.fantome = {temps:1,meilleur:{n:4,donnees}};
+  co.temps = .075;
+  const ancien = B.course.fantome(co);
+  assert.ok(Math.abs(ancien.s-115) < .001 && ancien.x === undefined);
+  const T = Float32Array.of(1,900,18,400,3.13, 2,920,22,360,-3.13);
+  co.fantome.meilleur.terre = T;
+  const terre = B.course.fantome(co);
+  assert.ok(Math.abs(terre.x-910)<.001 && Math.abs(terre.z-380)<.001 && Math.abs(terre.y-20)<.001);
+  assert.ok(Math.abs(Math.abs(terre.cap)-Math.PI)<.001);
+  for (const [t,s,k] of [[.025,100,0],[.125,130,5]]) {
+    co.temps = t;
+    const q = B.circuit.echantillon(c,s), f = B.course.fantome(co);
+    assert.ok(Math.abs(f.x-(q.x+T[k+1])/2)<.001 && Math.abs(f.z-(q.z+T[k+3])/2)<.001);
+  }
+});
+
 verifier('chrono fantome', () => {
   const course = B.course.creer(c, { mode: 'chrono', graine: 42, placeJoueur: 1 });
   let t = 0;

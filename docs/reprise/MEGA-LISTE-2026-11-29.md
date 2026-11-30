@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **Régularité de la conduite sur matériel ancien.** David demande une recherche de techniques et des bancs par circuit, véhicule et météo. Mesurer les intervalles entre images du rendu principal, les pires trames et les gels pendant les raccords, sur Mac et PC avec les deux moteurs disponibles.
+
 - **Vrais itinéraires bis de rallye.** David souhaite des chemins autonomes traversant le circuit et rejoignant une autre portion, y compris sur la Route sans fin. Vérifier bifurcations, retour sur piste, carte et conduite réelle sur les deux véhicules.
 - **Photoréalisme en conduite.** David demande de pousser le rendu des matières, de la météo et de la lumière au maximum sur PC et Mac. Comparer des images du jeu à cadrage identique et mesurer le coût.
 - **Raccord des zones.** David observe un effet de téléportation et un changement brusque de décor au chargement de la fenêtre suivante. Vérifier la continuité de la route, de la caméra et du paysage.

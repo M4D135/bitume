@@ -51,6 +51,24 @@ test('la 205 est un acteur PhysX de 955 kg, centre de gravité haut et avancé, 
   } finally { B.physique.liberer(s.co); }
 });
 
+test('les quatre formes mobiles de la 205 suivent leurs roues sans déplacer le pavillon', () => {
+  const s=fixture('205'), indices=new Set(), ecrire=s.p.world.setShapePose;
+  let appels=0;
+  s.p.world.setShapePose=function(id,i,pose) {
+    if(id===s.ph.id) {indices.add(i); appels++;}
+    return ecrire.call(this,id,i,pose);
+  };
+  try {
+    avancer(s,2,{...NEUTRE,frein:1});
+    assert.deepEqual([...indices].sort(),[2,3,4,5]);
+    appels=0;
+    avancer(s,1,{...NEUTRE,frein:1});
+    assert(appels<12,'quatre pneus immobiles déclenchent '+appels+' déplacements natifs en une seconde');
+    const corps=s.p.world._bodies.get(s.ph.id), toit=corps.shapes[1].getLocalPose().get_p();
+    near(toit.get_x(),-.40,1e-6);near(toit.get_y(),1.10,1e-6);near(toit.get_z(),0,1e-6);
+  } finally {B.physique.liberer(s.co);}
+});
+
 test('au repos, les quatre ressorts portent 955 kg, 62 % sur l’avant, caisse à sa hauteur', () => {
   const s = fixture('205');
   try {

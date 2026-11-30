@@ -510,6 +510,7 @@
     ];
 
     function immeubleProvencal(x, z, yaw, L, H, P, seed, detail) {
+      if (outils.surChemin?.(x,z,Math.hypot(L,P)*.5+.35)) return;
       const cos = Math.cos(-yaw), sin = Math.sin(-yaw);
       const demiL = L * 0.5, demiP = P * 0.5;
       const solAuCoin = (lx, lz) => terr.sol(x + cos * lx - sin * lz, z + sin * lx + cos * lz);

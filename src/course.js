@@ -190,7 +190,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       lance: departLance ? { ligne: null, reste: LANCE.ligne, vitesse: LANCE.vitesse } : null,
       voitures, joueur: voitures[humains ? humains.locaux[0] : 0], classement: ordre.map(v => v.id), enLigne: !!humains && !!humains.enLigne, duo,
       fantome: { meilleur: null, temps: null }, chronoParti: false,
-      enreg: { donnees: new Float32Array(4 * 2048), n: 0, prochain: 0 },
+      enreg: { donnees: new Float32Array(4 * 2048), terre: [], n: 0, prochain: 0 },
       termine: false, drapeau: null, finisseurs: 0, tempsReference: tRef, vref: L / tRef,
       contactsT: new Float64Array(nb * nb).fill(-1e9), sAvant: new Float64Array(nb), statsIa,
       // secteurs et boucles de chronométrage (src/chronometrage.js) : affichage seulement, circuits fermés
@@ -680,7 +680,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
     if (course.mode === 'chrono') {
       if (!course.chronoParti) {
-        course.chronoParti = true; v.debutTour = tPassage; v.tourValide = true; course.enreg.n = 0; course.enreg.prochain = 0;
+        course.chronoParti = true; v.debutTour = tPassage; v.tourValide = true; course.enreg.n = 0; course.enreg.prochain = 0; course.enreg.terre.length = 0;
         if (course.chronometrage) B.chronometrage.depart(course.chronometrage, v);
         return;
       }
@@ -695,8 +695,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     v.tourValide = true;
     if (course.mode === 'chrono') {
       // le fantôme est le meilleur tour connu : celui de la séance, ou celui chargé s'il reste meilleur
-      if (valide && (course.fantome.temps === null || temps < course.fantome.temps)) course.fantome = { meilleur: { donnees: course.enreg.donnees.slice(0, course.enreg.n * 4), n: course.enreg.n }, temps };
-      course.enreg.n = 0; course.enreg.prochain = 0;
+      if (valide && (course.fantome.temps === null || temps < course.fantome.temps)) course.fantome = { meilleur: { donnees: course.enreg.donnees.slice(0, course.enreg.n * 4), terre: course.enreg.terre.length ? Float32Array.from(course.enreg.terre) : null, n: course.enreg.n }, temps };
+      course.enreg.n = 0; course.enreg.prochain = 0; course.enreg.terre.length = 0;
     } else if (!v.fini && (v.tours >= course.toursTotal || course.drapeau !== null)) {
       v.fini = true; v.tempsFinal = tPassage; course.finisseurs++;
       if (course.drapeau === null) course.drapeau = tPassage;
@@ -711,6 +711,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if ((E.n + 1) * 4 > E.donnees.length) { const d = new Float32Array(E.donnees.length * 2); d.set(E.donnees); E.donnees = d; }
     const e = v.etat, k = E.n * 4;
     E.donnees[k] = tl; E.donnees[k + 1] = e.s; E.donnees[k + 2] = e.d; E.donnees[k + 3] = e.psi + e.beta;
+    const phys = e._physx;
+    if (phys?.rallye) E.terre.push(E.n,phys.x,phys.rallye.y,phys.z,phys.cap);
     E.n++; E.prochain += 0.05;
   }
 
@@ -1166,17 +1168,41 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if (!f || !course.chronoParti || f.n < 1) return null;
     const c = course.c, D = f.donnees, m = f.n, t = course.temps - retard - course.joueur.debutTour;
     if (t < 0 || t > course.fantome.temps) return null;
-    if (m === 1) return { s: D[1], d: D[2], angle: D[3] };
+    if (m === 1) {
+      const pose = { s: D[1], d: D[2], angle: D[3] };
+      const T = f.terre;
+      if (T?.[0] === 0) Object.assign(pose, { x: T[1], y: T[2], z: T[3], cap: T[4] });
+      return pose;
+    }
     let i = clamp(Math.floor(t / 0.05), 0, m - 2);
     while (i > 0 && D[4 * i] > t) i--;
     while (i < m - 2 && D[4 * (i + 1)] <= t) i++;
     const ta = D[4 * i], tb = D[4 * i + 4], u = tb > ta ? clamp((t - ta) / (tb - ta), 0, 1) : 0;
     const sa = D[4 * i + 1], sb = D[4 * i + 5];
-    return {
+    const pose = {
       s: ramener(sa + ecart(c, sa, sb) * u, c.longueur, c),
       d: D[4 * i + 2] + (D[4 * i + 6] - D[4 * i + 2]) * u,
       angle: D[4 * i + 3] + (D[4 * i + 7] - D[4 * i + 3]) * u
     };
+    // Les anciennes traces restent entièrement en coordonnées de la piste. Seuls
+    // les échantillons sur une branche autonome emportent leur position monde.
+    if (f.terre?.length) {
+      const T=f.terre;
+      let lo=0, hi=T.length/5;
+      while (lo<hi) { const mid=(lo+hi)>>1; if (T[mid*5]<i) lo=mid+1; else hi=mid; }
+      const ligne = lo*5;
+      if (T[ligne]===i || T[ligne]===i+1) {
+        function monde(index, k) {
+          if (T[k]===index) return {x:T[k+1], y:T[k+2], z:T[k+3], cap:T[k+4]};
+          const rang=index*4, q=B.circuit.echantillon(c,D[rang+1]), d=D[rang+2];
+          return {x:q.x-Math.sin(q.cap)*d,y:q.y-d*Math.tan(q.devers),z:q.z+Math.cos(q.cap)*d,cap:q.cap+D[rang+3]};
+        }
+        const a=monde(i,ligne), b=monde(i+1,T[ligne]===i ? ligne+5 : ligne);
+        pose.x=a.x+(b.x-a.x)*u; pose.y=a.y+(b.y-a.y)*u; pose.z=a.z+(b.z-a.z)*u;
+        pose.cap=a.cap+Math.atan2(Math.sin(b.cap-a.cap),Math.cos(b.cap-a.cap))*u;
+      }
+    }
+    return pose;
   }
 
   function etatPilotes(course) {

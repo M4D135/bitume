@@ -11,29 +11,34 @@ assert.equal(plan.chemins.length,3);
 const decor=B.decor.construire(c,{qualite:'low',vegetation:false}), dt=1/120;
 const co=B.course.creer(c,{mode:'chrono',vehicule:'205',rivaux:0,tours:2}), e=co.joueur.etat;
 const p=B.physique.installer(co,decor), ph=p.voitures[0];
-function sol(s,d) {
-  const q=B.circuit.point(c,s,d), h=p.world.raycast([q[0],18+q[1],q[2]],[0,-1,0],40,{mask:1,staticOnly:true});
+function sol(q) {
+  const h=p.world.raycast([q[0],18+q[1],q[2]],[0,-1,0],40,{mask:1,staticOnly:true});
   assert(h.hit); return {y:h.y,type:B.solidesPhysX.surface(p.solids,h.body,h.faceIndex)};
 }
 try {
   for (const b of plan.chemins) {
     assert(Math.abs(B.rallye.axe(c,b,b.debut))<c.largeur/2 && Math.abs(B.rallye.axe(c,b,b.fin))<c.largeur/2);
     for (const u of [.15,.3,.5,.7,.85]) {
-      const s=b.debut+b.longueur*u,d=B.rallye.axe(c,b,s);
-      assert.equal(sol(s,d).type,'terre','rayon natif sur le chemin '+b.id+' à '+u);
-      assert.equal(sol(s,0).type,'piste');
+      const s=b.debut+b.longueur*u,q=B.rallye.point(c,b,s);
+      assert.equal(sol([q.x,q.y,q.z]).type,'terre','rayon natif sur le chemin '+b.id+' à '+u);
+      assert.equal(sol(B.circuit.point(c,s,0)).type,'piste');
     }
   }
-  assert(Math.abs(sol(c.croisement.bas,0).y)<.25,'route inférieure dégagée');
-  for (const kmh of [80,105]) {
+  assert(Math.abs(sol(B.circuit.point(c,c.croisement.bas,0)).y)<.25,'route inférieure dégagée');
+  for (const kmh of [80,85,95,105]) {
     e.s=c.croisement.haut-53;e.d=e.psi=e.beta=0;e.v=kmh/3.6;e.rapport=3;
     B.physique.repositionner(co);
     let air=0, maxAir=0, hauteur=0, reception=false, passage=false;
     for (let i=0;i<780;i++) {
       B.physique.avant(co,dt,false);
       const cmd={gaz:.42,frein:0,volant:0,boite:'auto',aide:0};
-      B.conduite.pas(e,cmd,c,dt); B.physique.pas(co,dt);
-      if (!ph.groundCount) {air+=dt;maxAir=Math.max(maxAir,air);} else {if(air>.2 && e.s>c.croisement.reception) reception=true;air=0;}
+      B.conduite.pas(e,cmd,c,dt); B.physique.pas(co,dt,[]);
+      if (!ph.groundCount) {air+=dt;maxAir=Math.max(maxAir,air);} else {
+        // Le pneu avant atteint la lèvre avant le centre de la voiture. Vérifier
+        // le point de contact sur le tablier pour exclure une chute sur la route basse.
+        if(air>.2 && e.s>c.croisement.reception-ph.wheelbase && ph.contacts.some(w=>w.load>0 && w.surface==='piste' && w.point[1]>.75)) reception=true;
+        air=0;
+      }
       if (Math.abs(e.s-c.croisement.haut)<2) {passage=true;hauteur=Math.max(hauteur,ph.y);}
       if (e.s>c.croisement.haut+70) break;
     }
@@ -78,9 +83,9 @@ for (const entree of catalogueJeu) {
       assert(verifierCouloir(B, circuit, route, p) > 0);
       for (const s of [route.debut,route.fin]) assert(Math.abs(B.rallye.axe(circuit,route,s))<circuit.largeur/2,entree.id);
       for (const frac of [.22,.5,.78]) {
-        const s=route.debut+frac*route.longueur,d=B.rallye.axe(circuit,route,s);
-        assert(B.rallye.surTerre(circuit,s,d),entree.id);
-        const v=B.circuit.point(circuit,s,d), h=p.world.raycast([v[0],v[1]+15,v[2]],[0,-1,0],40,{mask:1,staticOnly:true});
+        const s=route.debut+frac*route.longueur,v=B.rallye.point(circuit,route,s);
+        assert.equal(B.rallye.projeter(circuit,v.x,v.z,v.y).chemin,route,entree.id);
+        const h=p.world.raycast([v.x,v.y+15,v.z],[0,-1,0],40,{mask:1,staticOnly:true});
         assert(h.hit && B.solidesPhysX.surface(p.solids,h.body,h.faceIndex)==='terre',entree.id+' chemin '+route.id+' à '+frac+' : '+B.solidesPhysX.surface(p.solids,h.body,h.faceIndex));
       }
     }
@@ -113,3 +118,10 @@ for (const graine of [17,31,71]) {
     } finally { B.physique.liberer(co); }
   }
 }
+
+// La première tribune de cette graine avait un pilier sur le chemin de la 205.
+const stade=F.creer(18496,{devant:1600,derriere:650,maxSegments:7}).c;
+const decorStade=B.decor.construire(stade,{...optionsDecor,saison:'hiver'});
+const coStade=B.course.creer(stade,{mode:'chrono',vehicule:'205',rivaux:0}), pStade=B.physique.installer(coStade,decorStade);
+try { assert(verifierCouloir(B,stade,stade.rallye.chemins[0],pStade)>0); }
+finally { B.physique.liberer(coStade); }

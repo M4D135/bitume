@@ -229,8 +229,12 @@ test('Route sans fin : crêtes occasionnelles sur les droites rapides de plaine 
 
 test('Route sans fin : la fenêtre porte chaque saut à l’abscisse exacte, l’IA y arrive lancée, quatre panneaux l’annoncent', () => {
   const flux = readFileSync(new URL('../src/route-sans-fin-flux.js', import.meta.url), 'utf8');
-  assert.ok(/preparerParcours\(c\);\n\s*c\.sauts = R\.sautsFenetre\(trace, c\);/.test(flux), 'l’ouvrier pose les sauts de la fenêtre');
+  const fonction = flux.match(/  function construireCircuitFenetre\([^\n]*\) \{[\s\S]*?\n  \}/)[0];
+  const construireOuvrier = Function('return (' + fonction + ')')();
   const { trace, c, z } = fenetre(1000, 7), j = trace.sauts.find(u => c.abscissesSource[u.iSommet] === z.sommet).iSommet;
+  const ouvrier = construireOuvrier(B, {graine:1000,k0:6,k1:9,sOrigine:Array.from({length:6},(_,k)=>R.pointsSegment(k,1000).profil.L).reduce((a,b)=>a+b,0)});
+  assert.ok(c.sauts.length > 0, 'le témoin doit réellement comporter un saut');
+  assert.deepEqual(ouvrier.sauts,c.sauts,'la fenêtre du Worker pose les mêmes crêtes que le tracé de référence');
   // rééchantillonnée au pas de la fenêtre, la crête (0,012 m⁻¹ sur des sommets tous les 2 m) perd au plus 1,2 cm
   assert.ok(Math.abs(B.circuit.echantillon(c, z.sommet).y - trace.points[j].y) < .015, 'crête décalée dans la fenêtre');
   for (let s = z.sommet - 60; s <= z.sommet + 130; s += c.pas) {

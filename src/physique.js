@@ -43,7 +43,7 @@
     return [cy * cz * sx + sy * sz * cx, sy * cz * cx + cy * sz * sx,
       cy * sz * cx - sy * cz * sx, cy * cz * cx - sy * sz * sx];
   }
-  function projeter(c, x, z, s, out) {
+  function projeter(c, x, z, s, out, y) {
     let best = Infinity, bestS = s, numerateur = 0, norme2 = 0, centre = Math.floor(wrap(s, c.longueur) / c.pas);
     function cherche(radius) {
       for (let k = -radius; k <= radius; k++) {
@@ -56,11 +56,32 @@
       }
     }
     cherche(12);
+    // Sur le bitume, l'axe local suffit. Une fois sorti du bord, le lacet voisin d'un chemin
+    // se projette dans le monde avant toute recherche globale : il peut être à plus de 100 m.
+    const demi = c.largeur * .5, precedent = out.rallye?.chemin;
+    if (c.rallye && B.rallye?.projeter && (precedent || best > demi*demi)) {
+      const p = B.rallye.projeter(c, x, z, y, out.projectionRallye || (out.projectionRallye = {}), 16);
+      if (p) {
+        const interieur = p.distance <= p.largeur * .5;
+        // Au milieu d'un chemin déjà engagé, un croisement avec le bitume ne change pas
+        // le compteur de distance. Aux bouches communes, la piste reprend le relais.
+        const continu = precedent === p.chemin && interieur && p.s > p.chemin.debut + 8 && p.s < p.chemin.fin - 8;
+        const coherent = Math.abs(delta(s, p.s, c.longueur)) < Math.max(45, c.pas * 16);
+        if (coherent && (continu || (best > demi*demi && p.distance*p.distance < best))) {
+          const q = out.axeRallye || (out.axeRallye = {});
+          B.circuit.echantillon(c, p.s, q);
+          out.s = p.s; out.d = (z-q.z)*Math.cos(q.cap) - (x-q.x)*Math.sin(q.cap);
+          out.rallye = p;
+          return out;
+        }
+      }
+    }
+    out.rallye = null;
     if (best > 100 * 100) { centre = Math.floor(c.n / 2); cherche(Math.ceil(c.n / 2) - 1); }
     out.s = wrap(bestS, c.longueur); out.d = norme2 > 0 ? numerateur / Math.sqrt(norme2) : 0; return out;
   }
   function lecture(ph, progression = true, synchroniser = true) {
-    const { world, id, e, c } = ph;
+    const { world, id, e, c } = ph, avantX = ph.x, avantZ = ph.z;
     world.readPose(id, ph.pose); world.readVelocity(id, ph.velocity); world.readAngularVelocity(id, ph.angular);
     tourner(ph.pose, AXE_X, ph.forward); tourner(ph.pose, AXE_Y, ph.up); tourner(ph.pose, AXE_Z, ph.right);
     monde(ph.pose, ph.cgLocal, ph.cg);
@@ -69,8 +90,9 @@
     ph.cap = Math.atan2(f[2], f[0]); ph.x = ph.pose[0]; ph.y = ph.pose[1]; ph.z = ph.pose[2];
     if (!synchroniser) return;
     const ancien = e.s;
-    projeter(c, ph.pose[0], ph.pose[2], e.s, ph.projection); e.s = ph.projection.s; e.d = ph.projection.d;
-    if (progression) e.distance += Math.abs(delta(ancien, e.s, c.longueur));
+    projeter(c, ph.x, ph.z, ancien, ph.projection, ph.y);
+    ph.rallye = ph.projection.rallye; e.s = ph.projection.s; e.d = ph.projection.d;
+    if (progression) e.distance += ph.rallye ? Math.hypot(ph.x - avantX, ph.z - avantZ) : Math.abs(delta(ancien, e.s, c.longueur));
     const q = B.circuit.echantillon(c, e.s, ph.echantillon), cap = ph.cap;
     const speed = Math.hypot(ph.u, ph.w), sign = ph.u < -.04 ? -1 : 1;
     e.v = sign * speed; e.beta = speed > .04 ? -Math.atan2(ph.w * sign, ph.u * sign) : 0;
@@ -121,6 +143,8 @@
       ? CAISSE_205.map(b => ({ type: 'box', half: b.half.slice(), pose: b.pose.slice(), friction: .15, restitution: .04 }))
       : [{ type: 'box', half: [1.98, .20, .69], pose: [-.12, .35, 0, 0, 0, 0, 1], friction: .15, restitution: .04 }];
     // Les contacts latéraux des roues peuvent soulever la caisse ; le contact normal roulant vient des ressorts.
+    ph.premiereRoue = shapes.length;
+    for (const w of ph.contacts) w.hauteurForme = w.braquageForme = NaN;
     for (const roue of ph.roues) {
       const vertices = [];
       for (const cote of [-1, 1]) for (let i = 0; i < 16; i++) {
@@ -182,21 +206,27 @@
     const PROFIL = ph.profil;
     let nb = 0, dominant = -1, surface = 'herbe';
     const dir = ph.tmp; dir[0] = -ph.up[0]; dir[1] = -ph.up[1]; dir[2] = -ph.up[2];
+    const braque = ph.e.braquage || 0, ca = Math.cos(braque), sa = Math.sin(braque);
     for (const w of ph.contacts) {
       const roue = w.roue;
       monde(ph.pose, w.ancrageLocal, w.anchor);
       const hit = ph.world.raycast(w.anchor, dir, roue.r + PROFIL.courseMax, RAYON_SOL, w.hit);
       w.load = 0; w.capacity = 0; w.fx = 0; w.fy = 0; w.distance = hit.hit ? hit.distance : roue.r + PROFIL.courseMax;
       const incidence = hit.hit ? hit.nx * ph.up[0] + hit.ny * ph.up[1] + hit.nz * ph.up[2] : 1;
-      const braquage = w.i < 2 ? ph.e.braquage || 0 : 0, cd = Math.cos(braquage), sd = Math.sin(braquage);
+      const braquage = w.i < 2 ? braque : 0, cd = w.i < 2 ? ca : 1, sd = w.i < 2 ? sa : 0;
       const axial = hit.hit ? hit.nx * (ph.right[0] * cd - ph.forward[0] * sd)
         + hit.ny * (ph.right[1] * cd - ph.forward[1] * sd) + hit.nz * (ph.right[2] * cd - ph.forward[2] * sd) : 0;
       const support = roue.r * Math.sqrt(Math.max(0, 1 - axial * axial)) + roue.l * .5 * Math.abs(axial);
       const rayon = hit.hit && incidence > .35 ? support / incidence : roue.r;
       ph.offsets[w.i] = ph.distant && ph.hasRemote ? ph.remote[6 + w.i] : clamp(PROFIL.courseRepos - (w.distance - rayon), -.085, .075);
-      if (ph.world.setShapePose) {
-        w.shapePose[1] = roue.r + ph.offsets[w.i]; w.shapePose[4] = -Math.sin(braquage / 2); w.shapePose[6] = Math.cos(braquage / 2);
-        ph.world.setShapePose(ph.id, w.i + 1, w.shapePose);
+      // Le contact roulant et le rendu gardent le débattement continu. Pour le volume
+      // de choc latéral, une variation inférieure au quart de millimètre reste sous
+      // la marge de contact native et évite de déplacer la forme dans la broad phase.
+      const hauteur = roue.r + ph.offsets[w.i];
+      if (ph.world.setShapePose && !(Math.abs(hauteur - w.hauteurForme) < .00025 && Math.abs(braquage - w.braquageForme) < .0007)) {
+        w.shapePose[1] = hauteur; w.shapePose[4] = -Math.sin(braquage / 2); w.shapePose[6] = Math.cos(braquage / 2);
+        ph.world.setShapePose(ph.id, ph.premiereRoue + w.i, w.shapePose);
+        w.hauteurForme = hauteur; w.braquageForme = braquage;
       }
       if (!hit.hit || incidence < .35 || ph.up[1] < .15 || hit.ny < .12 || ph.e.degats?.roues?.[w.i]) continue;
       const n = w.normal; n[0] = hit.nx; n[1] = hit.ny; n[2] = hit.nz;
@@ -242,12 +272,14 @@
     }
   }
   function replacer(ph) {
+    ph.projection.rallye = ph.rallye = null;
     const p = poseDepart(ph); ph.world.setPose(ph.id, p); ph.world.setVelocity(ph.id, [0, 0, 0]); ph.world.setAngularVelocity(ph.id, [0, 0, 0]);
     ph.course.placements++; lecture(ph, false);
   }
   function repositionner(co) {
     const p = co && co.physique; if (!p) return;
     for (const ph of p.voitures) {
+      ph.projection.rallye = ph.rallye = null;
       const pose = poseDepart(ph);
       ph.world.setPose(ph.id, pose);
       lancerSurSol(ph, pose, ph.e.v || 0);
@@ -258,7 +290,7 @@
   function appliquer(ph, dt) {
     const e = ph.e, F = ph.forces, world = ph.world, hold = ph.retenue || !!e.recuperation || (e.frein > .08 && Math.abs(e.v) < .45 && !e.gaz && e.rapport !== -1);
     const poids = ph.contacts.reduce((s, q) => s + q.load, 0);
-    const chaussee = hold ? B.chaussee.lire(ph.c, e.s) : null;
+    const chaussee = hold ? B.conduite.lireChaussee(e, ph.c, ph.chausseeFrein || (ph.chausseeFrein = {})) : null;
     for (const w of ph.contacts) {
       const charge = w.load; e.roues[w.i].charge = charge;
       if (!(charge > 0)) continue;
@@ -444,7 +476,8 @@
     for (const ph of p.voitures) {
       if (ph.distant) {
         const e = ph.e, s = B.circuit.echantillon(ph.c, e.s), cap = s.cap + e.psi + e.beta;
-        p.world.setKinematicTarget(ph.id, [s.x - Math.sin(s.cap) * e.d, e.y, s.z + Math.cos(s.cap) * e.d, ...quaternion(cap, e.tangage, e.roulis)]);
+        const x = e.xRallye ?? s.x - Math.sin(s.cap) * e.d, z = e.zRallye ?? s.z + Math.cos(s.cap) * e.d;
+        p.world.setKinematicTarget(ph.id, [x, e.y, z, ...quaternion(cap, e.tangage, e.roulis)]);
       } else {
         if ((ph.e.repositionnements || 0) !== ph.repositionnements) replacer(ph);
         appliquer(ph, dt);

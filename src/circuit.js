@@ -695,8 +695,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     const plat = creerDepuisTrace({unite:'m', points}), haut = plat.abscissesSource[N/8], bas = plat.abscissesSource[5*N/8];
     for (let i = 0; i < N; i++) {
       const d = plat.abscissesSource[i]-haut;
-      // Lèvre à -10 m, rampe parabolique à 16 %, réception en pente descendante.
-      if (d > -60 && d <= -10) points[i].y = .0016*(d+60)**2;
+      // Lèvre à −10 m, quatre mètres de haut. La pente se forme progressivement puis atteint 32 % à la lèvre.
+      if (d > -60 && d <= -10) points[i].y = 4*((d+60)/50)**4;
       if (d > -10 && d < 10) points[i].y = 4 - .05*(d+10);
       if (d >= 10 && d < 60) points[i].y = 3*((60-d)/50)**2;
     }
@@ -829,7 +829,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
   // Géométrie seulement : pas de largeur scalaire, de ligne idéale, de vitesse, de grille ni de stands inventés.
   // Les consommateurs de course/décor à largeur fixe, les croisements et couches restent à raccorder et qualifier.
   const CHAMPS_TRACE = Object.freeze(['x', 'y', 'z', 'largeurG', 'largeurD', 'devers', 'limiteG', 'limiteD']);
-  const CHAMPS_LECTURE_TRACE = Object.freeze([...CHAMPS_TRACE, 'courbure', 'pente']);
   function creerDepuisTrace(donnees, options = {}) {
     const erreur = message => { throw new RangeError('BITUME : tracé explicite — ' + message); };
     if (!donnees || donnees.unite !== 'm') erreur('unité locale métrique « m » requise');
@@ -948,21 +947,43 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     const f = ramener(c, s) / c.pas, entier = Math.floor(f), i = entier % c.n, j = (i + 1) % c.n;
     return c[champ][i] + (c[champ][j] - c[champ][i]) * (f - entier);
   }
+  // Les lecteurs de physique et de rendu réutilisent leur objet de sortie. Des accès
+  // nommés permettent au JIT de spécialiser les lectures des tableaux du circuit.
+  function interpoler(tableau, i, j, t) {
+    const debut = tableau[i];
+    return debut + (tableau[j] - debut) * t;
+  }
+  // La carte en plan ne demande que le centre de la chaussée. Le dernier point
+  // d'une spéciale reste celui de l'arrivée, y compris pour une abscisse au-delà.
+  function positionXZ(c, s, sortie) {
+    const f = ramener(c,s) / c.pas, entier = Math.floor(f);
+    const ouvert = c.type === 'trace-explicite' && c.ouvert;
+    const i = ouvert ? Math.min(entier,c.n-1) : entier % c.n;
+    const j = i+1 < c.n ? i+1 : ouvert ? i : 0;
+    const t = i===j ? 0 : f-entier;
+    sortie.x = interpoler(c.x,i,j,t);
+    sortie.z = interpoler(c.z,i,j,t);
+    return sortie;
+  }
   function echantillonTrace(c, s, sortie) {
     if (!sortie) sortie = {};
-    if (c.ouvert) {
-      const f = ramener(c, s) / c.pas, entier = Math.floor(f), i = Math.min(entier, c.n - 1), j = Math.min(i + 1, c.n - 1), t = i === j ? 0 : f - entier;
-      for (const k of CHAMPS_LECTURE_TRACE) sortie[k] = c[k][i] + (c[k][j] - c[k][i]) * t;
-      sortie.cap = c.cap[i] + angle(c.cap[j] - c.cap[i]) * t;
-      if (c.ligne) sortie.ligne = c.ligne[i] + (c.ligne[j] - c.ligne[i]) * t;
-      if (c.vitesse) sortie.vitesse = c.vitesse[i] + (c.vitesse[j] - c.vitesse[i]) * t;
-      return sortie;
-    }
-    const f = ramener(c, s) / c.pas, entier = Math.floor(f), i = entier % c.n, j = (i + 1) % c.n;
-    for (const k of CHAMPS_LECTURE_TRACE) sortie[k] = c[k][i] + (c[k][j] - c[k][i]) * (f - entier);
-    sortie.cap = c.cap[i] + angle(c.cap[j] - c.cap[i]) * (f - entier);
-    if (c.ligne) sortie.ligne = c.ligne[i] + (c.ligne[j] - c.ligne[i]) * (f - entier);
-    if (c.vitesse) sortie.vitesse = c.vitesse[i] + (c.vitesse[j] - c.vitesse[i]) * (f - entier);
+    const f = ramener(c, s) / c.pas, entier = Math.floor(f);
+    const i = c.ouvert ? Math.min(entier, c.n - 1) : entier % c.n;
+    const j = i + 1 < c.n ? i + 1 : c.ouvert ? i : 0;
+    const t = i === j ? 0 : f - entier;
+    sortie.x = interpoler(c.x,i,j,t);
+    sortie.y = interpoler(c.y,i,j,t);
+    sortie.z = interpoler(c.z,i,j,t);
+    sortie.largeurG = interpoler(c.largeurG,i,j,t);
+    sortie.largeurD = interpoler(c.largeurD,i,j,t);
+    sortie.devers = interpoler(c.devers,i,j,t);
+    sortie.limiteG = interpoler(c.limiteG,i,j,t);
+    sortie.limiteD = interpoler(c.limiteD,i,j,t);
+    sortie.courbure = interpoler(c.courbure,i,j,t);
+    sortie.pente = interpoler(c.pente,i,j,t);
+    sortie.cap = c.cap[i] + angle(c.cap[j] - c.cap[i]) * t;
+    if (c.ligne) sortie.ligne = interpoler(c.ligne,i,j,t);
+    if (c.vitesse) sortie.vitesse = interpoler(c.vitesse,i,j,t);
     return sortie;
   }
   // Demi-largeur gauche/droite ; le générateur historique reste à largeur constante.
@@ -1096,5 +1117,5 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     return pb;
   }
 
-  B.circuit = { creer, creerDepuisTrace, preparerParcours, adoucirRelief, poserSauts, bosseSaut, SAUT, vitessesTroncon, vitessesVehicule, LOIS_VEHICULES, preparerStands, abscisseGrille, axeStands, bandeStands, bordStands, surVoieStands, empriseStands, ramener, echantillon, point, repere, ecart, vibreurA, limiteA, largeurA, valider, dansTunnel, dansCouvert, choisirTunnel, PAS, LARGEUR };
+  B.circuit = { creer, creerDepuisTrace, preparerParcours, adoucirRelief, poserSauts, bosseSaut, SAUT, vitessesTroncon, vitessesVehicule, LOIS_VEHICULES, preparerStands, abscisseGrille, axeStands, bandeStands, bordStands, surVoieStands, empriseStands, ramener, echantillon, positionXZ, point, repere, ecart, vibreurA, limiteA, largeurA, valider, dansTunnel, dansCouvert, choisirTunnel, PAS, LARGEUR };
 })(globalThis.BITUME = globalThis.BITUME || {});

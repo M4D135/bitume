@@ -534,7 +534,7 @@
     }
     return false;
   }
-  function choisirPassage(c, secteur, fractionCible, courbureMax = .012, margeRallye = 0) {
+  function choisirPassage(c, secteur, fractionCible, courbureMax = .012, margeRallye = 42) {
     const n = secteur?.n ?? c.n, centre = Math.floor(fractionCible * n) % n, plage = Math.floor(n * .16);
     const surChemin = margeRallye && c.rallye && B.rallye.emprise(c);
     for (let off = 0; off < plage; off++) {
@@ -563,7 +563,7 @@
         if (Math.abs(B.circuit.ecart(c, 0, f.s)) < 320) continue;
         for (let d = distMin; d <= distMax; d += 12) {
           const x = f.x + f.r[0] * cote * d, z = f.z + f.r[2] * cote * d;
-          if (!librePiste(interroger, lim, x, z, rayon)) continue;
+          if (!librePiste(interroger, lim, x, z, rayon) || c.rallye && B.rallye.emprise(c)?.(x,z,rayon)) continue;
           const y = terrain.sol(x, z);
           if (eauMin !== undefined && y < eauMin) continue;
           return { x, y, z, i, f, cote, d };
@@ -580,7 +580,7 @@
       for (const cote of [-1, 1]) {
         for (let d = 55; d <= 165; d += 18) {
           const x = f.x + f.r[0] * cote * d, z = f.z + f.r[2] * cote * d;
-          if (!librePiste(interroger, lim, x, z, rayon)) continue;
+          if (!librePiste(interroger, lim, x, z, rayon) || c.rallye && B.rallye.emprise(c)?.(x,z,rayon)) continue;
           const y = terrain.sol(x, z);
           if (y < niveauEau - .8 && y > niveauEau - 16) return { x, y: niveauEau, z, i, f, cote, d };
         }

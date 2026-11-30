@@ -411,24 +411,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       ['ligne', 1], ['bord', 1], ['herbe', 1], ['jupe', 1]
     ];
     const neige3D = !!(neigeVolume && organique && saison && saison.neige);
+    const empriseNeige = neige3D && c.rallye && B.rallye.emprise(c);
     if (neige3D) bandes.push(['congere-pied', -1], ['congere-talus', -1], ['congere-crete', -1], ['congere-pied', 1], ['congere-talus', 1], ['congere-crete', 1]);
     const coteStands = c.stands?.cote < 0 ? -1 : 1, intervalleStands = {};
-    // Deux ornières à l'écartement de la 205 et une couronne drainante entre elles.
-    // Les quatre bandes occupent les mêmes lots de chaussée et les mêmes faces PhysX.
-    const profilChemin = [0, .38, .5, .62, 1];
-    const profondeurChemin = [0, -.032, .012, -.032, 0];
-    const pigmentChemin = [1.12, .61, 1.08, .61, 1.12];
-    // Le pigment vient du terrain local. Les deux ornières laissent transparaître
-    // la terre sous la neige tassée, les rives gardent leur couverture fraîche.
-    const pigmentTerre = melange(th.terre, [.24,.135,.072], .56);
-    const couleursChemin = pigmentChemin.map((pigment,i) => {
-      const neige = saison?.neige ? (i === 1 || i === 3 ? .48 : i === 2 ? .80 : .94) : 0;
-      return melange(pigmentTerre, [.86,.91,.97], neige).map(v => v * pigment);
-    });
-    if (c.rallye) for (const cote of [-1, 1]) {
-      for (let q = 0; q < profilChemin.length - 1; q++) bandes.push(['terre-rallye', cote, q]);
-      bandes.push(['herbe-exterieure', cote]);
-    }
     if (c.stands) bandes.push(['voie-stands', coteStands]);
     if (c.stands?.detachee) bandes.push(['terre-plein-stands', coteStands]);
     if (pont) bandes.push(['intrados', 0]);
@@ -505,18 +490,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const raccordEnrobe = organique ? lisse(.46,.53,usine) : 0;
         const ageG = organique ? bruit(distance/37, 11, c.graine+1031) : 0;
         const ageD = organique ? bruit(distance/45, 17, c.graine+1031) : 0;
-        const branche = c.rallye && B.rallye.a(c, f.s);
-        // Une rangée de transition de chaque côté garde la bande extérieure raccordée
-        // à la bande d'herbe ordinaire, même si la sortie tombe entre deux rangées.
-        const raccord = c.rallye && !branche && (B.rallye.a(c, f.s-c.pas) || B.rallye.a(c, f.s+c.pas));
-        const sediment = branche ? bruit(f.x*.11,f.z*.11,c.graine+571) : .5;
         const vib = c.vibreur[f.i], tranche = Math.floor(distance / 4) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
-          if ((type === 'terre-rallye' || type === 'herbe-exterieure') && (branche || raccord)?.cote !== cote) {
-            premA[b] = -1;
-            continue;
-          }
           let d0, d1, y0, y1, mat = 8, col = null, colPied = null, colBordExt = null, n0 = no, n1 = no;
           if (type === 'voie-stands') {
             if (f.s < c.stands.debut-c.pas || f.s > c.stands.fin+c.pas) { premA[b] = -1; continue; }
@@ -552,15 +528,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const dBordBank = fortExt ? Math.min(.85, largeurBord * penteExt * .75) : 0;
             const dHerbeBank = fortExt ? Math.min(.55, .35 * penteExt * Math.min(2.2, Math.max(0, ext - w - 1.2))) : 0;
             const surStandNeige = cote === coteStands && c.stands && f.s >= c.stands.debut - 14 && f.s <= c.stands.fin + 14;
-            const voisin = branche || raccord;
-            const detour = voisin && voisin.cote === cote;
-            const enneige = neige3D && !detour && !surPont && !surStandNeige && !(B.circuit.dansCouvert && B.circuit.dansCouvert(c, f.s, 8));
+            const relief = reliefBords[cote < 0 ? 0 : 1];
+            if (relief.rangee !== i && neige3D) {
+              const d = bord * (w + 2);
+              relief.ouverture = empriseNeige && empriseNeige(f.x + d*f.r[0], f.z + d*f.r[2], 3);
+            }
+            const enneige = neige3D && !relief.ouverture && !surPont && !surStandNeige && !(B.circuit.dansCouvert && B.circuit.dansCouvert(c, f.s, 8));
             // Les bandes adjacentes d'une même rive partagent les mêmes congères.
             // Le terrain sec et les rives sans chemin ne consomment aucun bruit ici.
-            const relief = reliefBords[cote < 0 ? 0 : 1];
             if (relief.rangee !== i) {
               relief.rangee = i;
-              relief.fin = enneige || branche?.cote === cote ? bruit(distance / 4.2, cote * 9.1, c.graine + 947) : 0;
+              relief.fin = enneige ? bruit(distance / 4.2, cote * 9.1, c.graine + 947) : 0;
               if (enneige) {
                 const lent = fbm(distance / 16, cote * 4.3, c.graine + 911, 3);
                 const rafale = bruit(distance / 9.5, cote * 6.7, c.graine + 983);
@@ -608,41 +586,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               if (avec) {
                 mat = 14.25; col = reperes && reperes.vibreurs[f.i] ? (tranche ? rougeVirage : blancVirage) : (tranche ? rouge : blancBordure);
               } else if (surPont) { mat = MATIERES_PILOTES.beton; col = betonPont; } else if (enneige) { mat = 25; col = [.62, .68, .76]; } else { mat = 8; }
-            } else if (type === 'herbe' || type === 'herbe-exterieure' || type === 'terre-rallye') {
-              if (!detour && type !== 'herbe') { premA[b] = -1; continue; }
+            } else if (type === 'herbe') {
               d0 = bord * (enneige ? Math.min(ext, w + largeurBord + 3.8) : w + 1.2); d1 = bord * ext;
               y0 = yBord - .015 + dBordBank + hManteau;
               y1 = (fortExt ? yBord - .015 + dBordBank + dHerbeBank : yBord - .015 + dBordBank - .02 * (ext - w - 1.2)) + hManteau;
               n0 = n1 = fortExt ? no : hautY;
               if (enneige) { mat = 25; col = [.90, .94, .99]; }
-              if (detour) {
-                const bordHerbe = w + 1.2, centre = branche ? Math.abs(B.rallye.axe(c, branche, f.s)) : ext;
-                const interieur = branche ? Math.max(bordHerbe, centre - branche.largeur/2) : ext;
-                const exterieur = branche ? Math.max(bordHerbe, centre + branche.largeur/2) : ext;
-                const debut = type === 'herbe' ? bordHerbe : type === 'terre-rallye' ? interieur : exterieur;
-                const fin = type === 'herbe' ? interieur : type === 'terre-rallye' ? exterieur : ext;
-                const pente = (y1-y0)/(ext-bordHerbe || 1);
-                y1 = y0 + pente*(fin-bordHerbe); y0 += pente*(debut-bordHerbe);
-                d0 = bord*debut; d1 = bord*fin;
-                if (type === 'terre-rallye') {
-                  const q = bandes[b][2], largeur = fin - debut, h = y0;
-                  const u = profilChemin[q], v = profilChemin[q + 1];
-                  const amplitude = Math.min(1, largeur / 4) * (.76 + .35 * ondFine);
-                  d0 = bord * (debut + u * largeur); d1 = bord * (debut + v * largeur);
-                  y0 = h + pente * u * largeur + amplitude * profondeurChemin[q];
-                  y1 = h + pente * v * largeur + amplitude * profondeurChemin[q + 1];
-                  // La normale et la pigmentation suivent les mêmes deux traces que la roue.
-                  const inclinaison = (y1 - y0) / (d1 - d0 || 1), inv = 1 / Math.hypot(1, inclinaison);
-                  n0 = n1 = [-f.r[0] * inclinaison * inv, inv, -f.r[2] * inclinaison * inv];
-                  // La recette de sol FERRO utilise le grain en coordonnées monde,
-                  // la rugosité humide et les creux du matériau sous les mêmes lumières que la piste.
-                  mat = 25.125;
-                  const grain = .65 + .20 * ondFine + .39 * sediment;
-                  const teinte0 = couleursChemin[cote < 0 ? q + 1 : q], teinte1 = couleursChemin[cote < 0 ? q : q + 1];
-                  colPied = [grain * teinte0[0], grain * teinte0[1], grain * teinte0[2]];
-                  colBordExt = [grain * teinte1[0], grain * teinte1[1], grain * teinte1[2]];
-                }
-              }
             } else {
               d0 = bord * ext; d1 = bord * (ext + 4);
               y0 = (fortExt ? yBord - .015 + dBordBank + dHerbeBank : yBord - .02 * (ext - w - 1.2)) + hManteau;
@@ -709,10 +658,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               };
               pa=reprendre(pa); pb=reprendre(pb);
             }
-            if (!segmentPont && !neige3D && (type === 'herbe' || type === 'herbe-exterieure' || type === 'jupe' || type === 'terre-plein-stands')) herbeTriangles.push(nap.i.length, nap.i.length + 3);
+            if (!segmentPont && !neige3D && (type === 'herbe' || type === 'jupe' || type === 'terre-plein-stands')) herbeTriangles.push(nap.i.length, nap.i.length + 3);
             if (type === 'intrados') nap.i.push(pa,ib,pb,pa,ia,ib);
             else nap.i.push(pa, pb, ib, pa, ib, ia);
-            const surface = type === 'terre-rallye' ? 4 : type === 'voie-stands' || type === 'asphalte' || type === 'ligne' ? 1 : type === 'bord' && (vib & (cote < 0 ? 1 : 2)) ? 2 : segmentPont ? 1 : 3;
+            const surface = type === 'voie-stands' || type === 'asphalte' || type === 'ligne' ? 1 : type === 'bord' && (vib & (cote < 0 ? 1 : 2)) ? 2 : segmentPont ? 1 : 3;
             surfacesPhysX.push(surface, surface);
           }
           premA[b] = ia; premB[b] = ib;
@@ -725,6 +674,96 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     return liste;
   }
 
+  // Le tracé du rallye a ses propres tangentes et son altitude. Ses deux rives
+  // restent à largeur constante à travers les épingles, indépendamment de l'axe routier.
+  function nappesChemins(c, th, lim, interroger, saison) {
+    const liste = [], piste = {}, w = c.largeur / 2, lignesParLot = 36;
+    const terre = melange(th.terre, [.24,.135,.072], .56);
+    const neige = [.86,.91,.97];
+    const couleurs = [1.07,1.12,.61,1.08,.61,1.12,1.07].map((pigment,k) =>
+      melange(terre, neige, saison?.neige ? [1,.94,.48,.80,.48,.94,1][k] : 0).map(v => v*pigment));
+    const profondeur = [0,0,-.009,.002,-.009,0,0];
+    for (const p of c.rallye?.chemins || []) {
+      const h = p.largeur / 2, offsets = [-h-3.2,-h,-.73,0,.73,h,h+3.2], n = offsets.length;
+      const trace = p.trace;
+      for (let debut = 0; debut < trace.length-1; debut += lignesParLot) {
+        const fin = Math.min(trace.length-1, debut+lignesParLot);
+        const nap = nappe((fin-debut+1)*n), surfaces = [];
+        for (let i = debut; i <= fin; i++) {
+          const q = trace[i], cos = Math.cos(q.cap), sin = Math.sin(q.cap);
+          const distBout = Math.min(q.s-p.debut,p.fin-q.s) * p.distance/p.longueur;
+          const largeur = .12 + .88*lisse(0,12,distBout);
+          const grain = .72 + .35*bruit(q.x*.11,q.z*.11,c.graine+571);
+          // Le dévers du goudron s'arrête au bord. Reprendre la vraie hauteur de
+          // l'accotement aux jonctions évite une marche, même sur un anneau incliné.
+          interroger.dansRayon(q.x,q.z,w+66,piste);
+          let route = null, limite = 0, dCentre = 0, lon = 0, bordRoulable = w+1.2;
+          if (piste.i >= 0) {
+            route = cadre(c,piste.i);
+            const dx = q.x-route.x, dz = q.z-route.z;
+            lon = dx*route.t[0]+dz*route.t[2];
+            dCentre = dx*route.r[0]+dz*route.r[2];
+            limite = (dCentre < 0 ? lim.G : lim.D)[piste.i] + 4;
+            if (c.stands && (dCentre<0) === (c.stands.cote<0)) {
+              const voie=B.circuit.bandeStands(c,route.s,{});
+              bordRoulable=Math.max(bordRoulable,Math.abs(voie.min),Math.abs(voie.max));
+            }
+          }
+          for (let k = 0; k < n; k++) {
+            const d = offsets[k]*largeur, dx = -sin*d, dz = cos*d;
+            let y = q.y + profondeur[k]*largeur;
+            if (route) {
+              const transversal = dCentre+dx*route.r[0]+dz*route.r[2], lateral = Math.abs(transversal);
+              const penteRoute = c.pente[piste.i];
+              const hautBord = hauteurRoute(route,transversal,w) + penteRoute*(lon+dx*route.t[0]+dz*route.t[2]);
+              const auSol = lisse(w-.3,w+.9,lateral);
+              const cible = hautBord - .065 + .165*auSol - .017*Math.max(0,lateral-bordRoulable);
+              const accord = Math.abs(cible-q.y)<9 || distBout<45 ? 1-lisse(limite,limite+32,lateral) : 0;
+              y += (cible+profondeur[k]*auSol-y)*accord;
+            }
+            const penteTrans = k===2 || k===4 ? 0 : k===1 ? -.018 : k===5 ? .018 : 0;
+            const inv = 1/Math.hypot(1,q.pente,penteTrans);
+            const normale = [(-q.pente*cos+penteTrans*sin)*inv,inv,(-q.pente*sin-penteTrans*cos)*inv];
+            const teinte = couleurs[k];
+            sommet(nap,[q.x+dx,y,q.z+dz],normale,25.125,[teinte[0]*grain,teinte[1]*grain,teinte[2]*grain]);
+          }
+          if (i===debut) continue;
+          const bas = (i-debut-1)*n;
+          for (let k = 0; k<n-1; k++) {
+            const a=bas+k, b=a+1;
+            nap.i.push(a,b,b+n,a,b+n,a+n);
+            const surface = k===0 || k===n-2 ? 3 : 4;
+            surfaces.push(surface,surface);
+          }
+        }
+        const fini = finir(nap);
+        Object.defineProperties(fini, { surfaceType:{value:'chemin'}, surfacesPhysX:{value:new Uint8Array(surfaces)} });
+        liste.push(fini);
+      }
+    }
+    return liste;
+  }
+
+  // Chaque rive rejoint le triangle du terrain effectivement dessiné. Sur les
+  // grilles grossières le versant peut être plusieurs mètres sous la plateforme.
+  function raccorderTalus(chemins, sol) {
+    for (const nap of chemins) {
+      const s = nap.sommets, n = 7;
+      let rayon = nap.rayon;
+      for (let i=0; i<s.length; i+=13*n) for (const cote of [-1,1]) {
+        const k=i+(cote<0 ? 0 : n-1)*13, bord=k-cote*13;
+        const x=s[k], z=s[k+2], terrain=sol(x,z);
+        if (!Number.isFinite(terrain)) continue;
+        const y=s[k+1]=Math.min(s[bord+1]-.02,terrain-.04);
+        const dx=x-s[bord], dz=z-s[bord+2], longueur=Math.hypot(dx,dz);
+        const pente=(y-s[bord+1])/Math.max(.01,longueur), inv=1/Math.hypot(1,pente);
+        s[k+3]=-pente*inv*dx/longueur; s[k+4]=inv; s[k+5]=-pente*inv*dz/longueur;
+        rayon=Math.max(rayon,Math.hypot(x-nap.centre[0],y-nap.centre[1],z-nap.centre[2]));
+      }
+      nap.rayon=rayon;
+    }
+  }
+
   // Terrain : grille autour du circuit, raccordée à la chaussée par une pondération continue des hauteurs de l'axe.
   // Un triangle de terre conservé au bord d'une maille de 18 ou 24 m peut passer
   // au-dessus du bas de l'anneau relevé ou d'une bretelle du paddock. Borner
@@ -732,6 +771,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // garantit la garde sur toute leur surface, quel que soit le choix de diagonale.
   function visiterGardeTerrain(nappes, x0, z0, pas, cheminsSeuls, rectangle) {
     for (const nap of nappes) {
+      if (cheminsSeuls && nap.surfaceType !== 'chemin') continue;
       const sommets = nap.sommets, indices = nap.indices;
       for (let k = 0; k < indices.length; k += 3) {
         const surface = nap.surfacesPhysX[k / 3];
@@ -746,7 +786,49 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
     }
   }
-  function degagerTerreOvale(nappes, H, x0, z0, nx, nz, pas, cheminsSeuls) {
+  // Déblai/remblai aux seules mailles voisines du ruban. La garde par triangle
+  // ci-dessous fixe ensuite le dégagement exact sous chaque roue.
+  function terrassementChemins(c,nappes,interroger,x0,z0,pas) {
+    const lignes=new Map(), rayon=pas*2.8+4, plateau=pas*1.45, r2=rayon*rayon, axe={};
+    for (const nap of nappes) {
+      if(nap.surfaceType!=='chemin') continue;
+      const v=nap.sommets;
+      for(let k=3*13;k<v.length;k+=7*13) {
+        const x=v[k], y=v[k+1], z=v[k+2];
+        const i0=Math.ceil((x-rayon-x0)/pas), i1=Math.floor((x+rayon-x0)/pas);
+        const j0=Math.ceil((z-rayon-z0)/pas), j1=Math.floor((z+rayon-z0)/pas);
+        for(let j=j0;j<=j1;j++) {
+          const dz=z0+j*pas-z;
+          let ligne=lignes.get(j);
+          if(!ligne) lignes.set(j,ligne=new Map());
+          for(let i=i0;i<=i1;i++){
+            const dx=x0+i*pas-x, d2=dx*dx+dz*dz;
+            if(d2>r2)continue;
+            const ancien=ligne.get(i);
+            if(!ancien || d2<ancien.d2) ligne.set(i,{d2,h:y-.60});
+          }
+        }
+      }
+    }
+    for(const [j,ligne] of lignes) for(const [i,v] of ligne){
+      const x=x0+i*pas,z=z0+j*pas;
+      v.poids=1-lisse(plateau,rayon,Math.sqrt(v.d2));
+      // Une cellule voisine peut aussi porter un lacet en contrebas : ne
+      // remblayer au-dessus d'aucun niveau de la chaussée principale.
+      const garde=c.largeur*.5+pas*Math.SQRT2+4;
+      interroger.dansRayon(x,z,garde,axe);
+      if(axe.i>=0) v.h=Math.min(v.h,c.y[axe.i]-c.largeur*.5*Math.abs(Math.tan(c.devers[axe.i]))-1.5);
+    }
+    return lignes;
+  }
+  function degagerTerreOvale(c,interroger,nappes, H, x0, z0, nx, nz, pas, cheminsSeuls) {
+    if(c.rallye) {
+      const lignes=terrassementChemins(c,nappes,interroger,x0,z0,pas);
+      for(const [j,ligne] of lignes) if(j>=0 && j<nz) for(const [i,v] of ligne) if(i>=0 && i<nx) {
+        const k=j*nx+i;
+        H[k]+=(v.h-H[k])*v.poids;
+      }
+    }
     visiterGardeTerrain(nappes,x0,z0,pas,cheminsSeuls,(i0,i1,j0,j1,h) => {
       for (let j=Math.max(0,j0); j<=Math.min(nz-1,j1); j++) {
         for (let i=Math.max(0,i0); i<=Math.min(nx-1,i1); i++) {
@@ -757,7 +839,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     });
   }
   // Les grilles de Marseille et Larche sont tuilées et partagent leurs sommets de bord.
-  function gardeCheminsTuiles(nappes,pas) {
+  function gardeCheminsTuiles(c,interroger,nappes,pas) {
+    const remblais=terrassementChemins(c,nappes,interroger,0,0,pas);
     const lignes=new Map();
     visiterGardeTerrain(nappes,0,0,pas,true,(i0,i1,j0,j1,h) => {
       for (let j=j0; j<=j1; j++) {
@@ -766,7 +849,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         for (let i=i0; i<=i1; i++) if (h<(ligne.get(i) ?? Infinity)) ligne.set(i,h);
       }
     });
-    return (x,z,h) => Math.min(h,lignes.get(z/pas)?.get(x/pas) ?? Infinity);
+    return (x,z,h) => {
+      const i=x/pas,j=z/pas,v=remblais.get(j)?.get(i);
+      return Math.min(v ? h+(v.h-h)*v.poids : h,lignes.get(j)?.get(i) ?? Infinity);
+    };
   }
   function sondeBaie(maillage, sol) {
     const baies = maillage?.baies;
@@ -823,7 +909,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     const modeHorizon = horizonMode || (decorCinema ? 'couloir' : 'complet');
     const etendu = modeHorizon === 'etendu';
-    const gardeTuiles = chausseesOvale && c.rallye ? pas => gardeCheminsTuiles(chausseesOvale,pas) : null;
+    const gardeTuiles = chausseesOvale && c.rallye ? pas => gardeCheminsTuiles(c,interroger,chausseesOvale,pas) : null;
     if (B.larcheDecor) {
       const vallee = B.larcheDecor.terrain(c, th, interroger, { saison, cachePanorama, corridor, decorCinema, neigeVolume, horizon: modeHorizon }, ecologie, organique, gardeTuiles);
       if (vallee) return vallee;
@@ -1022,7 +1108,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     if(cacheRelief) B.cacheRelief.grille(cacheRelief,nx,nz,x0,z0,pasT,[H,D,poidsSol,poidsPigments],calculerGrille);
     else calculerGrille();
-    if (chausseesOvale) degagerTerreOvale(chausseesOvale, H, x0, z0, nx, nz, pasT, c.partition !== 'ovale-des-forges' && !c.croisement);
+    if (chausseesOvale) degagerTerreOvale(c,interroger,chausseesOvale, H, x0, z0, nx, nz, pasT, c.partition !== 'ovale-des-forges' && !c.croisement);
     const lagon = secondaire?.theme === 'corail' && poidsSol
       ? B.lagon.construire(c, secteurs, interroger, { x0,z0,nx,nz,pas:pasT,H,D,poidsSol,alterne:organique }, { nappe,sommet,finir }) : null;
     const liste = [], TUILE = 14, habitat = {};
@@ -1847,6 +1933,16 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const avant=Math.max(-300,B.circuit.ecart(c,0,droite.debut)+40), apres=Math.min(260,B.circuit.ecart(c,0,droite.fin)-60);
     const enceinte = { debut:c.ouvert ? Math.max(0,avant-10) : avant-10, fin:c.ouvert ? Math.min(c.longueur,apres+50) : apres+50 };
     const candidats=[], gradins={ tribunes:[], stands:[], enceinte };
+    const chemin=c.rallye && B.rallye.emprise(c);
+    function coupeBati(f,d,longueur,profondeur) {
+      if (!chemin) return false;
+      const demi=longueur*.5, rayon=Math.hypot(2.5,profondeur*.5)+.4;
+      for(let s=-demi;s<=demi+5;s+=5) {
+        const a=Math.min(demi,s);
+        if(chemin(f.x+f.t[0]*a+f.r[0]*d,f.z+f.t[2]*a+f.r[2]*d,rayon)) return true;
+      }
+      return false;
+    }
     if (c.id!=='marseille') {
       const bandes=bandesStandsTribunes(c);
       const premier=avant+30;
@@ -1857,13 +1953,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         // Garder les 72 m d'intervalle et placer le premier toit entièrement sur la ligne droite.
         const s=position>=0 ? position+decalage : position;
         const f=cadreOuvrage(c,s/c.pas), t=decrireTribune(f,c.largeur/2,s);
-        const disponible=tribuneDisponible(c,t,bandes);
+        const profondeur=t.marches*t.profondeur+2.4;
+        const disponible=tribuneDisponible(c,t,bandes) && !coupeBati(f,t.recul+t.cote*t.marches*t.profondeur*.5,t.longueur+2,profondeur);
         candidats.push({ f, t, disponible });
         if (disponible) gradins.tribunes.push(t);
       }
       for (let s=avant+40;s<apres-20;s+=60) {
         if (c.stands && s+46>=c.stands.debut-4 && s-46<=c.stands.fin+4) continue;
-        gradins.stands.push({ s, cote:1, longueur:60 });
+        if (!coupeBati(cadreOuvrage(c,s/c.pas),c.largeur*.5+11,66,18)) gradins.stands.push({ s, cote:1, longueur:60 });
       }
     }
     return { candidats, gradins };
@@ -2392,11 +2489,16 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const neigeVolume = decorCinema || options.neigeVolume === true;
     const horizonMode = options.horizon || null;
     const nappes = nappesRoute(c, th, lim, qualite === 'low' ? null : ecologie, saison, reperes, pontFjord, organique, neigeVolume);
+    const chemins = nappesChemins(c, th, lim, interroger, saison);
+    nappes.push(...chemins);
     yield 'route';
     const terrain = nappesTerrain(c, th, interroger, g, qualite === 'low' ? null : ecologie, options.organique === true, saison, options.cachePanorama, pontFjord,
       c.partition === 'ovale-des-forges' || c.rallye || c.croisement ? nappes : null, options.decorProgressif === true, options.cacheRelief, decorCinema, neigeVolume, horizonMode);
+    raccorderTalus(chemins, terrain.solRendu || terrain.sol);
     yield 'terrain';
-    const maisonsBaikal = terrain.paysageBaikal ? B.baikal.habitations(c, terrain, interroger, terrain.paysageBaikal) : null;
+    const surChemin = c.rallye && B.rallye.emprise(c);
+    const maisonsBaikal = terrain.paysageBaikal ? B.baikal.habitations(c, terrain, interroger, terrain.paysageBaikal)
+      .filter(m => !surChemin?.(m.x,m.z,.5*Math.hypot(m.l,m.w)+.8)) : null;
     // Hasard architectural séparé ; le repli sert seulement à relire l'oracle historique du décor.
     const architecture = options.batiments !== false && B.batiments ? { maisons: [], stands: [] } : null;
     if (saison) {
@@ -2435,7 +2537,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     yield 'saison';
     // Réserver aussi les emprises de décor qui débordent par-dessus l’aire de service.
     const Sstand=c.stands, emprisesVerifiees=new Set();
-    const surChemin = c.rallye && B.rallye.emprise(c);
     let xMinStand=Infinity,xMaxStand=-Infinity,zMinStand=Infinity,zMaxStand=-Infinity;
     if (Sstand) for(let s=Sstand.debut;s<=Sstand.fin+c.pas;s+=c.pas) {
       const f=cadre(c,Math.round(s/c.pas)), marge=Math.abs(Sstand.dBox)+15;
@@ -2464,18 +2565,27 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (const o of loin) if (!o.mobilePhysX) l.loin.push(o);
     };
 
+    function panneauRallye(x,y,z,cap,cote,retour) {
+      const r=[0,-cap,0], t=[Math.cos(cap),Math.sin(cap)];
+      const pied={shape:'box',p:[x,y+.73,z],r,s:[.075,1.46,.075],mat:7,color:[.43,.31,.18]};
+      const fond={shape:'box',p:[x,y+1.35,z],r,s:[.06,.52,.88],mat:7,color:retour?[.88,.90,.83]:[.98,.60,.12],
+        repereRallye:retour?'retour':'sortie'};
+      const objets=[pied,fond];
+      for(const sens of [-1,1]) objets.push({shape:'box',p:[x-.047*t[0],y+1.35+sens*.064,z-.047*t[1]],
+        r:[sens*cote*.58,-cap,0],s:[.026,.075,.34],mat:7,color:[.09,.065,.035]});
+      ajouter(objets,objets,x,z);
+    }
     for (const p of c.rallye?.chemins || []) {
-      if (p.debut < 4 || p.debut >= c.longueur) continue;
-      const s = p.debut-4, e=B.circuit.echantillon(c,s), base=B.circuit.point(c,s,p.cote*(B.circuit.largeurA(c,s,p.cote)+2.5));
-      const poteau={shape:'box',p:[base[0],base[1]+.68,base[2]],r:[0,-e.cap,0],s:[.08,1.36,.08],mat:7,color:[.43,.31,.18]};
-      const panneau={shape:'box',p:[base[0],base[1]+1.32,base[2]],r:poteau.r,s:[.06,.42,.76],mat:7,color:[.98,.60,.12]};
-      const fleche=[];
-      for (const sens of [-1,1]) {
-        const q=B.circuit.point(c,s-.045,p.cote*(B.circuit.largeurA(c,s,p.cote)+2.53));
-        fleche.push({shape:'box',p:[q[0],base[1]+1.32+sens*.056,q[2]],r:[sens*p.cote*.57,-e.cap,0],
-          s:[.035,.054,.29],mat:7,color:[.09,.065,.035]});
-      }
-      const objets=[poteau,panneau,...fleche]; ajouter(objets,objets,base[0],base[2]);
+      // Annonce vue du goudron, puis rappel de convergence vu depuis la terre.
+      const s=p.debut-14, a=B.circuit.echantillon(c,s);
+      const d=B.circuit.largeurA(c,s,p.cote)+1.85;
+      let entree=B.circuit.point(c,s,p.cote*d);
+      if(surChemin(entree[0],entree[2],1)) entree=B.circuit.point(c,s-8,p.cote*d);
+      panneauRallye(entree[0],entree[1],entree[2],a.cap,p.cote,false);
+      const q=B.rallye.point(c,p,p.fin-22*p.longueur/p.distance), ecart=p.cote*(p.largeur/2+1.3);
+      const x=q.x-Math.sin(q.cap)*ecart, z=q.z+Math.cos(q.cap)*ecart;
+      const base=(terrain.solRendu || terrain.sol)(x,z);
+      panneauRallye(x,Math.max(base,q.y-.8),z,q.cap,-p.cote,true);
     }
     // Glissières à double lisse sur poteaux, posées à la limite de chaque côté.
     const railsVirages=[], sensVirage=new Int8Array(c.n);
@@ -2511,6 +2621,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const dir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], long = Math.hypot(...dir);
         const [ax, ay, az] = base(dir, [0, 1, 0]), rot = angles(ax, ay, az);
         const milieu = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
+        if (surChemin && (surChemin(milieu[0],milieu[2],.55) || surChemin(p0[0],p0[2],.55) || surChemin(p1[0],p1[2],.55))) continue;
         if (ovale && cote>0) {
           const modules=ovale.mur(milieu,long,rot,ay,az,f0.s);
           if (cote===coteLed) railsVirages.push({rail:modules[0],haut:ay,s:f0.s,cote,longueur:long});
@@ -2771,6 +2882,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const p = pointPlan(f, ext * (w + 3.2), yb), rot = capRot(f.a);
         const objets = [{ shape: 'box', p: [p[0], p[1] + 1.3, p[2]], s: [.08, 1.5, 1.2], r: rot, mat: 16, color: [.93, .93, .9] },
           { shape: 'cylinder', p: [p[0], p[1] + .3, p[2]], s: [.08, .6, .08], mat: 0, color: [.5, .5, .5] }];
+        if (surChemin?.(p[0],p[2],.85)) continue;
         marquerSolide(objets[0], 'repere-freinage'); marquerSolide(objets[1], 'repere-freinage');
         for (let b = 0; b < barres; b++) objets.push({ shape: 'box', p: [p[0] - f.t[0] * .05, p[1] + .85 + b * .38, p[2] - f.t[2] * .05], s: [.03, .18, 1.0], r: rot, mat: 16, color: [.07, .07, .08] });
         ajouter(objets, [objets[0]], p[0], p[2]);
@@ -2787,7 +2899,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           objets.push({ shape: 'cylinder', collision: 'pneus', p, s: [.74, .26, .74], mat: 7, color: [.05, .05, .055], detail: 2 });
           objets.push({ shape: 'cylinder', collision: 'pneus', p: [p[0] + f.t[0] * .8, p[1], p[2] + f.t[2] * .8], s: [.74, .26, .74], mat: 7, color: e === 2 ? [.9, .9, .88] : [.05, .05, .055], detail: 2 });
         }
-        ajouter(objets, [], objets[0].p[0], objets[0].p[2]);
+        if (!surChemin?.(objets[0].p[0],objets[0].p[2],1.25)) ajouter(objets, [], objets[0].p[0], objets[0].p[2]);
       }
     }
 
@@ -2798,6 +2910,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (s < 0) continue;
       const f = cadre(c, Math.round(s / c.pas)), cote = k % 2 ? 1 : -1, L = (cote < 0 ? lim.G : lim.D)[f.i];
       const p = pointPlan(f, cote * (L + 2.8), hauteurRoute(f, cote * w, w) - .02 * (L - w)), rot = capRot(f.a);
+      if (surChemin?.(p[0],p[2],2.1)) continue;
       ajouter([{ shape: 'box', collision: 'cabane', p: [p[0], p[1] + 1.1, p[2]], s: [2.2, 2.2, 2], r: rot, mat: 13.6, color: [.92, .9, .84] },
         { shape: 'box', collision: 'toit', p: [p[0], p[1] + 2.3, p[2]], s: [2.6, .2, 2.4], r: rot, mat: 16, color: [.9, .42, .06] },
         { shape: 'cylinder', collision: 'pilier', p: [p[0] + 1.3, p[1] + 2.2, p[2]], s: [.05, 4.4, .05], mat: 0, color: [.6, .6, .6] },
@@ -3110,7 +3223,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           if (y < th.eau - 9 || y > th.eau + 40) continue;
           const largeur = 4 + rocheR() * 8, profondeur = 3 + rocheR() * 8, h = 4 + rocheR() * 10, a = rocheR() * Math.PI;
           const q = interroger(x, z, 200), rayon = Math.hypot(largeur, profondeur) / 2;
-          if (q.i >= 0 && (q.d < w + 30 + rayon || (distanceDepart(q.i) < 330 && q.d < 108))) continue;
+          if (surChemin?.(x,z,rayon*1.5) || q.i >= 0 && (q.d < w + 30 + rayon || (distanceDepart(q.i) < 330 && q.d < 108))) continue;
           let bas = y - .7;
           for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
             bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .4);
@@ -3137,6 +3250,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const mx = x + (r() - .5) * 70, mz = z + (r() - .5) * 70, my = terrain.sol(mx, mz), lx = 7 + r() * 6, lz = 6 + r() * 4, h = 4 + r() * 3;
             const enduit = th.montagnes ? [.55, .42, .30] : [.88, .84, .76];
             const matMur = 13.1 + r() * .3;
+            if (surChemin?.(mx,mz,.5*Math.hypot(lx,lz)+3.2)) continue;
             if (organique) {
               // Ancrage réel sur pente (zéro chalet flottant sur les contreforts alpins).
               const c0 = terrain.sol(mx - lx * .5, mz - lz * .5), c1 = terrain.sol(mx + lx * .5, mz - lz * .5);
@@ -3171,6 +3285,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const shapeM = organique ? B.lieux.rocherPour('montagne', (g ^ Math.imul(k + 1, 1319)) >>> 0) : fM;
         const sx = t * (1 + r()), sz = t * (1 + r());
         const rx = r(), ry = r() * 6, rz = r();
+        if (surChemin?.(x,z,Math.hypot(sx,sz)*.5)) continue;
         if (organique) {
           const yBas = Math.min(y, terrain.sol(x - sx * .45, z - sz * .45), terrain.sol(x + sx * .45, z - sz * .45),
             terrain.sol(x - sx * .45, z + sz * .45), terrain.sol(x + sx * .45, z + sz * .45));
@@ -3205,7 +3320,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
                 color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
             }
           }
-          if (objets.length) ajouter(objets, objets, p[0], p[2]);
+          if (objets.length && !(surChemin && objets.some(coupeChemin))) ajouter(objets, objets, p[0], p[2]);
         }
       }
       // Grès érodé en poches : en mode organique, buttes et rochers asymétriques texturés (zéro pyramide symétrique).
@@ -3243,7 +3358,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
                 color: saison && saison.neige ? [.90, .93, .96] : th.sable });
             }
           }
-          if (objets.length) ajouter(objets, objets, p[0], p[2]);
+          if (objets.length && !(surChemin && objets.some(coupeChemin))) ajouter(objets, objets, p[0], p[2]);
         }
       }
 
@@ -3257,7 +3372,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const x = p[0] + (rocheR() - .5) * 38, z = p[2] + (rocheR() - .5) * 38;
             const q = interroger(x, z, 200), largeur = 3 + rocheR() * 5, profondeur = largeur * (.7 + rocheR() * .35), h = 7 + rocheR() * 15;
             const rayon = Math.hypot(largeur, profondeur) / 2;
-            if (q.i >= 0 && (q.d < w + 29 + rayon || (distanceDepart(q.i) < 330 && q.d < 105))) continue;
+            if (surChemin?.(x,z,rayon*1.5) || q.i >= 0 && (q.d < w + 29 + rayon || (distanceDepart(q.i) < 330 && q.d < 105))) continue;
             const a = rocheR() * Math.PI, couleur = varier(th.roche, rocheR, .28);
             let bas = terrain.sol(x, z) - .6;
             for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
@@ -3270,7 +3385,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             objets.push({ shape: formeCap, p: [x + largeur * .05, bas + h * .87, z], s: [largeur * .72, h * .24, profondeur * .69], r: [0, a, 0], mat: saison && saison.neige ? 3 : 8,
               color: saison && saison.neige ? [.90, .93, .96] : th.herbe });
           }
-          if (objets.length) ajouter(objets, objets, p[0], p[2]);
+          if (objets.length && !(surChemin && objets.some(coupeChemin))) ajouter(objets, objets, p[0], p[2]);
         }
       }
 
@@ -3296,9 +3411,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     yield 'rochers';
     // Bords de route (lot 22F) : posés après tout le reste, dans des lots à eux (clé préfixée « b ») ajoutés à la fin :
     // les lots et les solides historiques gardent leur contenu, leur ordre et leurs identifiants.
+    function coupeChemin(o) {
+      if (!surChemin || !o.p || !o.s || !(o.solidePhysX || o.collision)) return false;
+      const rayon=.5*Math.hypot(o.s[0],o.s[2]);
+      if (o.solidePhysX?.genre === 'publicite' || o.solidePhysX?.genre === 'support-publicite' || o.solidePhysX?.genre === 'repere-saut')
+        return surChemin(o.p[0],o.p[2],rayon+.25);
+      const q=B.rallye.projeter(c,o.p[0],o.p[2],o.p[1],{},rayon+.25);
+      return q && o.p[1]-Math.abs(o.s[1])*.5<q.y+2.4 && o.p[1]+Math.abs(o.s[1])*.5>q.y-.55;
+    }
     const poserBords = (circuit, plan, limites, paysage) => B.bords.poser(circuit, plan, { limites, qualite, organique, surChemin,
       saisonArbre: (objets, loin, x, z, essence) => saisonArbre(objets, loin, x, z, essence, terrain.sol(x, z), paysage),
       ajouter: (objets, loin, x, z) => {
+      if (surChemin && objets.some(coupeChemin)) return;
       const q = interroger(x, z, 300), proche = q.i >= 0 && q.d < 330;
       const cle = 'b' + (proche ? 'p' + Math.floor(q.i * c.pas / TRONCON) : 'l' + Math.floor(x / 420) + ',' + Math.floor(z / 420));
       let l = groupes.get(cle); if (!l) groupes.set(cle, l = { objets: [], loin: [], lointain: !proche });
@@ -3314,6 +3438,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // Les repères de freinage ne créent aucun solide. Leurs lots propres sont ajoutés après tous les lots physiques ; les
     // panneaux de saut y vont aussi, leurs poteaux et leur panneau sont solides (« repere-saut »).
     const ajouterRepere = (objets, loin, x, z) => {
+      if (surChemin && objets.some(coupeChemin)) return;
       const q = interroger(x, z, 80), cle = 'v' + Math.floor(q.i * c.pas / TRONCON);
       let l = groupes.get(cle); if (!l) groupes.set(cle, l = { objets: [], loin: [], lointain: false });
       l.objets.push(...objets); l.loin.push(...loin);
@@ -3324,7 +3449,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const lieuxCimes = B.cimesDecor && B.cimesDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema });
     const lieuxLarche = B.larcheDecor && B.larcheDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema, neigeVolume,
       decorProgressif: options.decorProgressif, basculeDetail: qualite === 'low' && organique ? 280 : 520 });
-    const lieuxMarseille = B.marseilleDecor && B.marseilleDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema });
+    const lieuxMarseille = B.marseilleDecor && B.marseilleDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema, surChemin });
     terrain.nappesRoute = nappes;
     const outilsLieux = { terrain, limites: lim, interroger, qualite, saison, ajouter, th, pontFjord };
     // Les repères prennent leur abscisse dans leur paysage d'origine. Le contrôle
