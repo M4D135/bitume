@@ -261,7 +261,20 @@
      raccorderTalus(chemins, terrain.solRendu || terrain.sol);
      yield 'terrain';
      const surChemin = c.rallye && B.rallye.emprise(c);
-@@ -2568,8 +2602,8 @@
+@@ -2514,7 +2548,12 @@
+     const architecture = options.batiments !== false && B.batiments ? { maisons: [], stands: [] } : null;
+     if (saison) {
+       const habitat = {}, couleur = [0, 0, 0], teinte = [0, 0, 0], autreTeinte = [0, 0, 0];
++      let limitePigments = cadence ? performance.now() + cadence.budget : 0;
+       for (const n of nappes.concat(terrain.liste)) {
++        if (cadence && performance.now() >= limitePigments) {
++          yield 'saison-pigments';
++          limitePigments = performance.now() + cadence.budget;
++        }
+         if (n.surfaceType === 'panorama') continue;
+         if (n.surfaceType!=='accotement' && n.surfaceType!=='terrain') continue;
+         // Le voile saisonnier ne touche que l'herbe véritable (mêmes triangles que la plantation
+@@ -2568,8 +2607,8 @@
        let l = groupes.get(cle); if (!l) groupes.set(cle, l = { objets: [], loin: [], lointain: i < 0 }); return l;
      };
      const mobilesPhysX = [];
@@ -272,7 +285,7 @@
        for (const o of objets) {
          if (o.mobilePhysX) mobilesPhysX.push(o); else l.objets.push(o);
        }
-@@ -2618,8 +2652,9 @@
+@@ -2618,8 +2657,9 @@
        let cumulCourbure = 0;
        if (sens) for (let j = 0; j < PAS_G; j++) cumulCourbure += c.courbure[(i + j) % c.n];
        const coteLed = sens && sens * cumulCourbure >= PAS_G / B.virages.RAYON_SERRE ? -sens : 0;
@@ -283,7 +296,7 @@
          const yAcc = (f, L) => {
            const yb = hauteurRoute(f, cote * w, w);
            if (!(cote > 0 && Math.abs(f.devers) > .12 && (-cote * Math.tan(f.devers)) > 0)) return yb - .02 * (L - w - 1.2);
-@@ -2630,7 +2665,7 @@
+@@ -2630,7 +2670,7 @@
          const y0 = yAcc(f0, L0), y1 = yAcc(f1, L1);
          const p0 = pointPlan(f0, cote * L0, y0), p1 = pointPlan(f1, cote * L1, y1);
          const dir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], long = Math.hypot(...dir);
@@ -292,7 +305,7 @@
          const milieu = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
          if (surChemin && (surChemin(milieu[0],milieu[2],.55) || surChemin(p0[0],p0[2],.55) || surChemin(p1[0],p1[2],.55))) continue;
          if (ovale && cote>0) {
-@@ -3062,11 +3097,14 @@
+@@ -3062,11 +3102,14 @@
        if (B.botanique && B.botanique.TRONC_LOINTAIN && tronc && tronc.mat === B.botanique.matiere('ecorce') && !loin.includes(tronc))
          l.loin.push({ shape: B.botanique.TRONC_LOINTAIN, p: tronc.p.slice(), s: tronc.s.slice(), r: tronc.r.slice(), mat: tronc.mat, color: tronc.color.slice() });
      }
@@ -310,7 +323,7 @@
        // Forêt basse mêlée aux conifères : choix spatial stable, indépendant de la saison et du hasard
        // historique. Le tronc solide conserve exactement sa position et ses dimensions. Au-dessus de
        // la bande basse, seuls les conifères historiques restent ; aucun arbre n'est ajouté au col.
-@@ -3090,6 +3128,17 @@
+@@ -3090,6 +3133,17 @@
          const detailNu = objets.some(o => o.collision !== 'tronc' && o.shape !== B.botanique.COURONNE_ALLEE && o.shape.startsWith('arbre-')) ? qualite : 'low';
          habiller(objets, loin, essence, detailNu, h, pied.r[0], pied.color, true);
        }
@@ -328,7 +341,7 @@
        const parties = new Set(objets.concat(loin));
        if (saisonArbreLocale) {
          for (const o of parties) if (!nu && couronneArbre(o) && o.color) {
-@@ -3108,7 +3157,7 @@
+@@ -3108,7 +3162,7 @@
          if (o.collision === 'tronc' && essence === 'feuillu') o.color = [.70, .72, .65];
        }
      }
@@ -337,7 +350,7 @@
        if (dansReserve(x,z,5)) return;
        if (surChemin) {
          const tronc = objets.find(o => o.collision === 'tronc');
-@@ -3124,8 +3173,8 @@
+@@ -3124,8 +3178,8 @@
        const milieu = paysage ? paysage.ecologie : ecologie;
        const richesse = milieu ? milieu.echantillonner(x, z, habitatArbre).boisement : 1;
        if (!(paysage?.th || th).pacifique && (richesse < .08 || hache(Math.round(x * 8), Math.round(z * 8), g + 337) > richesse)) return;
@@ -348,7 +361,7 @@
        if (casesArbres) rangerArbre(objets, loin, x, z);
      }
      const distanceDepart = i => c.sansFinFenetre ? c.sansFinFenetre.sOrigine + i*c.pas : Math.abs(B.circuit.ecart(c, 0, i*c.pas));
-@@ -3145,7 +3194,12 @@
+@@ -3145,7 +3199,12 @@
        const pasArbres = th.karstique ? Math.max(denseArbres ? 4 : 7, Math.ceil(c.n / (denseArbres ? 180 : 72))) : (denseArbres ? 4 : 7);
        const minDistArbre = denseArbres ? 19 : 30;
        const rayonDepartArbre = denseArbres ? 180 : 320, distDepartArbre = denseArbres ? 44 : 90;
@@ -361,7 +374,7 @@
          const f = cadre(c, i);
          for (const cote of [-1, 1]) {
            for (let essai = 0; essai < 3; essai++) {        // si la place est prise (eau, roche, tribunes), on tente une autre distance
-@@ -3162,28 +3216,34 @@
+@@ -3162,28 +3221,34 @@
              const objets = [], loin = [];
              const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
              arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
@@ -413,7 +426,7 @@
        }
  
        if (th.pacifique) {
-@@ -3496,6 +3556,7 @@
+@@ -3496,6 +3561,7 @@
      if (Sstand) {
        // Avec trois dimensions de 64 m au plus, rayon et couronne restent sous la garde de 64 m.
        const xmin=xMinStand-64, xmax=xMaxStand+64, zmin=zMinStand-64, zmax=zMaxStand+64;
@@ -421,7 +434,7 @@
        function libre(o) {
          if (!o.p || !o.s) return true;
          if ((o.p[0]<xmin || o.p[0]>xmax || o.p[2]<zmin || o.p[2]>zmax) &&
-@@ -3504,7 +3565,9 @@
+@@ -3504,7 +3570,9 @@
          let rayon=Math.hypot(o.s[0],o.s[2])*.5+.2;
          // Si la couronne d'un grand arbre mord sur les stands, retirer aussi son tronc (zéro poteau nu).
          if (organique && (o.collision === 'tronc' || o.partieArbre === 'tronc')) rayon = Math.max(rayon, o.s[1] * .55);
