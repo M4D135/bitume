@@ -135,6 +135,29 @@ verifier('voitures loin de celle que l\'on regarde : rien', () => {
   assert.equal(deLoin, 0);
 });
 
+verifier('la même réserve émet des mottes, des grains de neige puis des filets de pluie', () => {
+  const sc = scene(1), fx = T.creer(1, 7), et = sc.voitures[0].etat;
+  const eau = B.conduite.eauSurPiste;
+  B.conduite.eauSurPiste = () => .75;
+  try {
+    for (const sol of ['boue','neige',null]) {
+      et.solRallye = sol;
+      fx.prochainFilet = 0;
+      sc.avancer(fx, T.PAS);
+      const g = fx.filets[0], o = g.objet, sortie = [];
+      T.dessiner(fx,sortie,[sc.poses[0].x,1,sc.poses[0].z],.01);
+      assert.ok(sortie.includes(o));
+      if (sol) {
+        assert.ok(o.s[0]/o.s[1] >= 1.25 && o.s[0]/o.s[1] <= 1.90);
+        assert.deepEqual(o.color, sol === 'boue' ? [.22,.12,.065] : [.84,.89,.94]);
+      } else {
+        assert.ok(o.s[0]/o.s[1] > 4, 'la place recyclée retrouve son filet fin');
+        assert.deepEqual(o.color,[.88,.9,.94]);
+      }
+    }
+  } finally { B.conduite.eauSurPiste = eau; }
+});
+
 verifier('coût : au plus 0,3 ms par image à 60 Hz, tout plein', () => {
   const sc = scene(12, { mur: true }), fx = T.creer(12, 5), sortie = [];
   sc.avancer(fx, 30, i => i % 36 === 0 ? [{ type: 'contact', a: 3, b: 4, force: 5 }] : null);
@@ -289,7 +312,13 @@ for (const [nom, attendu] of Object.entries(NAISSANCES)) verifier(`naissance ${n
   const alpha = nom === 'fumees' ? .38 * Math.pow(7 / 8, 1.6) : nom === 'embruns' ? E.a0 * Math.pow(7 / 8, 1.6)
     : nom === 'filets' ? E.a0 * 7 / 8 : nom === 'etincelles' ? 7 / 8 : 1;
   proche(f.objet.alpha, alpha, 'opacité à un huitième de vie');
-  if (nom === 'fumees') { proche(f.objet.s[0], 1.359375, 'bouffée qui s’élargit'); proche(f.objet.s[1], 1.0875, 'bouffée aplatie'); }
+  if (nom === 'fumees') {
+    assert.equal(f.objet.fxSmoke, true, 'matière de fumée pour le pneu');
+    const largeur = 1.359375, tirageLateral = (E.vx-3)/1.6+.5;
+    proche(f.objet.s[0], largeur*1.15 + .75*(.8+.4*tirageLateral)*7/8, 'voile étiré dans le sillage');
+    proche(f.objet.s[1], largeur*(.36+.25/8), 'hauteur du voile au pneu');
+    proche(f.objet.s[2], largeur*(.65+.35/8), 'dispersion latérale du voile');
+  }
   if (nom === 'embruns') {
     // à un huitième de vie, la largeur a fait 1 − (7/8)² du chemin vers tailleMax ; l'étirement garde 1 − 0,35/8
     const w = E.taille + (E.tailleMax - E.taille) * (1 - 49 / 64);

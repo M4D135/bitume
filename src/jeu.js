@@ -829,7 +829,7 @@
       trollAudio: { klaxon: 'classique', gain: 0, pan: 0 },
       fx: B.traces.creer(course.voitures.length, graineCourse, course.physique.world),
       // flammes et détonations d'échappement (lot 20) : hasard propre, tiré de la graine de la course
-      ech: B.echappement ? B.echappement.creer(course.voitures.length, graineCourse) : null,
+      ech: B.echappement ? B.echappement.creer(course.voitures.length, enl ? enl.graine : graineCourse, vehicule) : null,
       // feu moteur de la Route sans fin (28/11) : flammes, braises, lampes et explosions préparées une fois
       feu: B.feuMoteur ? B.feuMoteur.creer(course.voitures.length) : null,
       meteo: meteoInit, conditions, eauCarrosserieTemps: 0, eauCarrosseriePoint: new Float64Array(3),
@@ -848,11 +848,9 @@
     // perles de pluie de la carrosserie : surfaces de la monoplace (eau-carrosserie.js) ; la 205 n'en a pas encore
     if (B.eauCarrosserie) for (let k = 0; k < S.modeles.length; k++)
       if (!S.modeles[k].vehicule) B.eauCarrosserie.preparer(S.modeles[k], (enl ? enl.graine : graineCourse) + k * 739);
-    // flammes d'échappement et feu moteur : placés sur l'arrière de la monoplace (ARRIERE_126CK). La 205 n'a pas encore
-    // ses flammes d'échappement ; son feu prend à l'avant, sur ses foyers du capot (src/voiture-205.js)
+    // Le moteur de la GTI prend feu sous le capot avant.
     for (let k = 0; k < S.modeles.length; k++) if (S.modeles[k].vehicule) {
       const m = S.modeles[k], v = course.voitures[k];
-      if (S.ech) S.ech.sans[k] = 1;
       if (m.foyersFeu && v) v.foyersFeu = m.foyersFeu;
       else if (S.feu) S.feu.sans[k] = 1;
     }
@@ -1379,26 +1377,28 @@
     if (!(dt > 0) || !Number.isFinite(dt)) return;
     S.eauCarrosserieTemps += dt;
     const neige = precipitationsNeige(S), dosage = reglages.gouttes;
-    const point = S.eauCarrosseriePoint;
+    const point = S.eauCarrosseriePoint, eau = Math.max(meteo.mouille || 0, meteo.pluie || 0);
     for (let k = 0; k < S.modeles.length; k++) {
       const p = poses[k], etat = S.modeles[k].eauCarrosserie;
       const verre = S.modeles[k].surfaceVerre;
       if ((!verre && !etat) || !p) continue;
       point[0] = p.x; point[1] = p.y + .65; point[2] = p.z;
       const voiture = S.course.voitures[k], vitesse = voiture.etat.v;
-      const eau = Math.max(meteo.mouille || 0, meteo.pluie || 0);
       const abri = sousLaVoute(S.course.c, point) || (eau > 0 && B.meteo.abriCouverts(S.course.c, point, S.course.physique));
       if (etat) B.eauCarrosserie.mettreAJour(etat, dt, meteo, vitesse, abri, S.eauCarrosserieTemps, p);
       if (!verre) continue;
-      const depot = abri ? 0 : Math.min(1, neige * dosage);
+      const depot = abri || !(dosage > 0) ? 0 : Math.min(1, neige * dosage);
       const avantNeige = verre.neige || 0;
-      verre.neige = dosage > 0 ? avantNeige + (depot - avantNeige) * -Math.expm1(-dt / (depot > avantNeige ? 1.8 : 7)) : 0;
+      verre.neige = dosage > 0 && depot !== avantNeige
+        ? avantNeige + (depot - avantNeige) * -Math.expm1(-dt / (depot > avantNeige ? 1.8 : 7)) : depot;
       const embruns = !abri && eau > 0 && !neige ? B.sillage?.exposition(S.sillage, point, eau, voiture.id) || 0 : 0;
       const pluie = neige > 0 || abri ? 0 : etat ? etat.pluie : meteo.pluie || 0;
       if (verre.pareBrise) B.voiture205?.avancerBalais?.(verre, dt, abri ? 0 : Math.max(pluie, neige, embruns));
       const cible = Math.min(1, dosage * (.72 * pluie + embruns) + Math.max(0, avantNeige - depot) * .45);
-      const tau = cible > verre.mouillage ? .45 : 5 / (1 + Math.abs(vitesse) / 45);
-      verre.mouillage += (cible - verre.mouillage) * -Math.expm1(-dt / tau);
+      if (cible !== verre.mouillage) {
+        const tau = cible > verre.mouillage ? .45 : 5 / (1 + Math.abs(vitesse) / 45);
+        verre.mouillage += (cible - verre.mouillage) * -Math.expm1(-dt / tau);
+      }
       if (!dosage || cible === 0 && verre.mouillage < .001) verre.mouillage = 0;
       verre.id = voiture.id; verre.vitesse = vitesse;
       B.sauteVentWebGPU.avancer(verre, dt, vitesse, pluie, abri);
@@ -3996,6 +3996,7 @@
   // autour de chaque pièce est conservative quelle que soit sa rotation en suspension.
   const FORMES_GLACE = new Set(Object.values(B.voiture.FORMES).map(f => f.nom));
   const FORMES_EFFETS_GLACE = new Set(['box', 'sphere', 'cylinder', ...Array.from(B.echappement?.FORMES || [], f => f.nom)]);
+  if (B.echappement?.FORME_GTI) FORMES_EFFETS_GLACE.add(B.echappement.FORME_GTI.nom);
   const BORNE_GLACE = {p:null,radius:0};
   function nouveauChampGlace() {
     return { axes: { right: [0,0,0], up: [0,0,0], forward: [0,0,0] }, camera: null,
@@ -7478,7 +7479,7 @@
     let dynamic = 0, overlay = 0, effects = 0;
     for (const o of liste) { if (o.fx) effects++; else if (o.overlay) overlay++; else dynamic++; }
     const betes = B.animaux && S.animaux ? B.animaux.BUDGETS[reglages.faune === 'ultra' ? 'ultra' : 'high'].objets : 0;
-    const flammes = B.echappement && S.ech ? S.course.voitures.length * B.echappement.OBJETS_PAR_VOITURE : 0;
+    const flammes = S.ech ? S.ech.objets.length : 0;
     // Le fondu des animaux reste dans le flux opaque ; les huit effets réservés
     // couvrent notamment les souffles, sans réserver une seconde fois leurs corps.
     return { dynamic: 2 * dynamic + betes, overlay: 2 * overlay, effects: 2 * effects + flammes + 8 };

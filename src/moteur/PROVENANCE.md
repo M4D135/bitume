@@ -1,5 +1,7 @@
 # Provenance du moteur de rendu
 
+Bitume 0.2.399 utilise les 35 modules verrouillés de FERRO 0.3.50. En WebGL2, le filtrage du grain de surface évite quatre hachages quand le détail a déjà atteint sa moyenne. [Révision FERRO](https://github.com/M4D135/FERRO/commit/063e91dae9a4085139932d9af408716e12181047).
+
 Bitume 0.2.398 utilise FERRO 0.3.49. Quand leur contribution est nulle, le ciel évite le calcul procédural des nuages et des étoiles. [Révision FERRO](https://github.com/M4D135/FERRO/commit/e537684ced3e5c0ccc2286435ec7c8e90b94b126).
 
 BITUME 0.2.395 importe FERRO 0.3.48. En 0.3.48, FERRO résout l’anticrénelage WebGL2 dans une cible RGBA compatible avant de présenter l’image. La prépasse du cockpit permet également de sauter les pixels de ciel et de monde masqués par les panneaux opaques. [Révision du moteur](https://github.com/M4D135/FERRO/commit/f3dc88da79f8265e058b201c1659ddf8bb1cf5ec).

@@ -14,7 +14,7 @@ const c = vm.createContext({ console, atob: s => Buffer.from(s, 'base64').toStri
 vm.runInContext('globalThis.window=globalThis;', c);
 for (const file of ['moteur/renderer.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js',
-  'voiture-205-data.js', 'voiture-205.js'])
+  'voiture-205-data.js', 'voiture-205.js', 'echappement.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', file), 'utf8'), c, { filename: file });
 const B = c.BITUME, V = B.voiture, G = B.voiture205, D = B.donnees205;
 const dossier = path.join(racine, 'modeles', 'peugeot-205-gti');
@@ -422,4 +422,48 @@ test('205 : les deux gants laissent passer les branches pendant le braquage et l
     }
   }
   assert.equal(poses,1134);
+});
+
+test("la GTI crache de son unique sortie à haut régime et réserve deux objets par voiture", () => {
+  const effet = B.echappement, bouche = G.SORTIE_ECHAPPEMENT;
+  const bord = new Set();
+  const metal = G.FORMES.complet.caisse.find(piece => piece.groupe === 'metal');
+  for (const triangle of metal.tri) {
+    for (const point of triangle.slice(0, 3)) {
+      const [x, y, z] = point.map((v, i) => metal.centre[i] + v * metal.taille[i]);
+      const rayon = Math.hypot(y - bouche.y, z - bouche.z);
+      if (Math.abs(x - bouche.x) < .002 && rayon > bouche.r && rayon < bouche.r + .011)
+        bord.add(Math.round(Math.atan2(y - bouche.y, z - bouche.z) * 16));
+    }
+  }
+  assert.ok(bord.size >= 6, "l'embouchure coïncide avec le maillage livré : " + bord.size);
+  function passages(regime) {
+    const etat = effet.creer(12, 35, '205');
+    assert.equal(etat.objets.length, 24);
+    assert.equal(etat.impT0.length, 12 * effet.IMPULSIONS);
+    assert.equal(etat.rapportDuree, B.conduite.PARAMS_205.rapportDuree);
+    const conduite = { regime, rapport: 2, gaz: 1, v: 29 };
+    const pose = { x: 0, y: 0, z: 0, cap: 0 };
+    let images = 0;
+    for (let pas = 0; pas < 1800; pas++) {
+      conduite.rapport = 2 + Math.floor(pas / 30) % 2;
+      const temps = pas / 120;
+      effet.pas(etat, [conduite], temps);
+      const liste = [];
+      effet.dessiner(etat, liste, [pose], temps);
+      if (!liste.length) continue;
+      images++;
+      assert.ok(liste.length <= 2);
+      for (const o of liste) {
+        assert.ok(o.p[0] <= bouche.x + .016 && o.p[0] > bouche.x - .25);
+        assert.ok(Math.abs(o.p[1] - bouche.y) < .08 && Math.abs(o.p[2] - bouche.z) < .05);
+      }
+      assert.equal(effet.dessiner(etat, [], [pose], temps, 0), 0);
+    }
+    return { images, sons: etat.son.n };
+  }
+  assert.deepEqual(passages(4500), { images: 0, sons: 0 });
+  const haut = passages(B.conduite.PARAMS_205.monteeAuto);
+  assert.ok(haut.images > 0 && haut.sons > 0 && haut.sons < 59);
+  assert.deepEqual(passages(B.conduite.PARAMS_205.monteeAuto), haut);
 });

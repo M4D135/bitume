@@ -231,6 +231,57 @@
     return paquets;
   }
 
+  // Ces listes de sommets et d’obstacles sont seulement utilisées une fois la fenêtre
+  // complète. Les envoyer avec les lots évite de cloner des milliers d’objets à la même image.
+  function listesGeometrie(res, retirer) {
+    const listes = [];
+    function prendre(objet, cle) {
+      if (!Array.isArray(objet?.[cle])) return;
+      listes.push(objet[cle]);
+      if (retirer) objet[cle] = [];
+    }
+    prendre(res.c, 'sourceTrace');
+    prendre(res.decorPur, 'obstacles');
+    // Les fenêtres voisines réutilisent les mêmes objets chemins dans le cache de l’ouvrier.
+    if (retirer && res.c.rallye) res.c.rallye.chemins = res.c.rallye.chemins.map(p => ({ ...p }));
+    for (const chemin of res.c.rallye?.chemins || []) prendre(chemin, 'trace');
+    return listes;
+  }
+
+  function empaqueterSommets(sommets, debut, fin) {
+    const plat = new Float64Array((fin - debut) * 8);
+    for (let i = debut, j = 0; i < fin; i++) {
+      const p = sommets[i];
+      plat[j++] = p.x; plat[j++] = p.y; plat[j++] = p.z;
+      plat[j++] = p.largeurG; plat[j++] = p.largeurD; plat[j++] = p.devers;
+      plat[j++] = p.limiteG; plat[j++] = p.limiteD;
+    }
+    return plat;
+  }
+
+  function repartirGeometrie(res, lots) {
+    const sommets = res.c.sourceTrace;
+    const listes = listesGeometrie(res, true);
+    const total = listes.reduce((n, liste) => n + liste.length, 0);
+    const nombre = Math.max(lots.length, Math.ceil(total / 512));
+    const taille = Math.ceil(total / Math.max(1, nombre));
+    const paquets = [];
+    let champ = 0, debut = 0;
+    for (let k = 0; k < nombre; k++) {
+      const geometrie = [];
+      let libre = taille;
+      while (champ < listes.length && libre > 0) {
+        const liste = listes[champ], fin = Math.min(liste.length, debut + libre);
+        if (fin > debut) geometrie.push([champ, liste === sommets ? empaqueterSommets(sommets, debut, fin) : liste.slice(debut, fin)]);
+        libre -= fin - debut;
+        debut = fin;
+        if (debut === liste.length) { champ++; debut = 0; }
+      }
+      paquets.push({ lots: lots[k] || [], geometrie });
+    }
+    return paquets;
+  }
+
   function creerWorkerBlob() {
     if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof document === 'undefined') return null;
     // ?ouvrier=non : la séance se passe d'ouvrier, comme un navigateur qui les refuserait (essai du repli au banc)
@@ -258,15 +309,20 @@
       'const executerPreparationCPU = ', executerPreparationCPU.toString(), ';\n',
       'const POIDS_PAQUET = ', String(POIDS_PAQUET), ';\n',
       'const decouperLots = ', decouperLots.toString(), ';\n',
+      'const listesGeometrie = ', listesGeometrie.toString(), ';\n',
+      'const empaqueterSommets = ', empaqueterSommets.toString(), ';\n',
+      'const repartirGeometrie = ', repartirGeometrie.toString(), ';\n',
       `self.onmessage = function (ev) {
         const msg = ev.data;
         if (!msg || msg.t !== 'preparer') return;
         try {
           const res = executerPreparationCPU(self.BITUME, msg.req, true);
-          const paquets = decouperLots(res.decorPur.lots);
+          const paquets = repartirGeometrie(res, decouperLots(res.decorPur.lots));
           res.decorPur.lots = null;
           const transferts = [], vus = new Set();
           const pousser = (buf, liste) => { if (buf instanceof ArrayBuffer && !vus.has(buf)) { vus.add(buf); (liste || transferts).push(buf); } };
+          for (const t of Object.values(res.c)) if (ArrayBuffer.isView(t)) pousser(t.buffer);
+          pousser(res.c.rallye?.indices?.buffer);
           for (const n of res.decorPur.nappes) { pousser(n.sommets?.buffer); pousser(n.indices?.buffer); }
           if (res.maillageSol?.H) pousser(res.maillageSol.H.buffer);
           if (res.maillageSol?.baies) pousser(res.maillageSol.baies.buffer);
@@ -280,8 +336,9 @@
           self.postMessage({ t: 'pret', id: msg.id, cle: msg.cle, station: msg.req.station, cleStation: msg.cleStation, res, paquets: paquets.length }, transferts);
           for (let k = 0; k < paquets.length; k++) {
             const tr = [];
-            for (const l of paquets[k]) pousser(l?.semisProgressif?.semis?.buffer, tr);
-            self.postMessage({ t: 'lots', id: msg.id, k, lots: paquets[k] }, tr);
+            for (const [, points] of paquets[k].geometrie) if (points.buffer) pousser(points.buffer, tr);
+            for (const l of paquets[k].lots) pousser(l?.semisProgressif?.semis?.buffer, tr);
+            self.postMessage({ t: 'lots', id: msg.id, k, ...paquets[k] }, tr);
           }
         } catch (err) {
           self.postMessage({ t: 'erreur', id: msg.id, cle: msg.cle, message: String(err && err.stack || err) });
@@ -426,12 +483,21 @@
     if (!m) return;
     if (m.t === 'pret') {
       if (!flux.enVol || m.id !== flux.enVol.id) return;   // préparation remplacée entre-temps
-      flux.recu = { m, params: flux.enVol.params, cle: m.cle, lots: [], attendus: m.paquets || 0, recus: 0 };
+      flux.recu = { m, params: flux.enVol.params, cle: m.cle, lots: [], geometrie: listesGeometrie(m.res, false), attendus: m.paquets || 0, recus: 0 };
       flux.enVol = null;
     } else if (m.t === 'lots') {
       const r = flux.recu;
       if (!r || r.m.id !== m.id) return;
       for (const l of m.lots) r.lots.push(l);
+      for (const [champ, points] of m.geometrie) {
+        const liste = r.geometrie[champ];
+        if (points instanceof Float64Array) {
+          for (let i = 0; i < points.length; i += 8) liste.push({
+            x: points[i], y: points[i+1], z: points[i+2], largeurG: points[i+3],
+            largeurD: points[i+4], devers: points[i+5], limiteG: points[i+6], limiteD: points[i+7],
+          });
+        } else for (const p of points) liste.push(p);
+      }
       r.recus++;
     } else if (m.t === 'erreur') {
       if (!(flux.enVol && flux.enVol.id === m.id) && !(flux.recu && flux.recu.m.id === m.id)) return;

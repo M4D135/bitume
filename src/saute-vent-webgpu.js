@@ -264,7 +264,8 @@ fn aspect(f:V)->Aspect {
     const pas=Number.isFinite(dt)&&dt>0?dt:0;
     verre.phase=(verre.phase||0)+pas*defilement(vitesse,averse);
     const ombre=abri?1:0;
-    verre.ombre=Number.isFinite(verre.ombre)?verre.ombre+(ombre-verre.ombre)*-Math.expm1(-pas/.18):ombre;
+    if (!Number.isFinite(verre.ombre)) verre.ombre=ombre;
+    else if (verre.ombre!==ombre) verre.ombre+=(ombre-verre.ombre)*-Math.expm1(-pas/.18);
     verre.abri=!!abri;
   }
   function signalerPerte(etat){etat.perdu=true;}

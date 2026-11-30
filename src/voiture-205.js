@@ -185,6 +185,9 @@
     id: a.id, partie: a.partie, unite: a.unite, valeurs: a.valeurs, angles: a.angles, repos: a.repos, echelle: a.echelle,
     o: a.pivot.map(arrondi), m: Float64Array.from(a.m.flat()), axe: a.axe.slice(), lire: LECTURES[a.id] }));
 
+  // Centre de la bouche « exhaust_dark_bore » (pavillon.py), dans les axes FERRO (+X avant, +Y haut, +Z droite).
+  const SORTIE_ECHAPPEMENT = Object.freeze({ x: -1.808, y: .225, z: -.49, r: .026, haut: false });
+
   // ---------------------------------------------------------------- couleurs
   const srvb = l => l <= .0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - .055;
   // couleur : albédo linéaire de la caisse ; srvb : la même pour l'interface (carte, classement)
@@ -382,7 +385,7 @@
   }
   V.enregistrerVehicule('205', modele);
 
-  B.voiture205 = { modele: livree => V.modele(Object.assign({}, livree, { vehicule: '205' })), COULEURS, teinteDe, FORMES, ROUES, AXE, AXE_RETOURNE,
+  B.voiture205 = { SORTIE_ECHAPPEMENT, modele: livree => V.modele(Object.assign({}, livree, { vehicule: '205' })), COULEURS, teinteDe, FORMES, ROUES, AXE, AXE_RETOURNE,
     avancerBalais, angleBalais, segmentBalai, BALAIS, DEPART_BALAI, COURSE_BALAI, LONG_VERRE, VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, FOYERS_FEU, angleImprime, projete, angleAiguille, regime205,
     pareBrise: FORMES.complet.vitres.find(f => f.groupe === 'pareBrise'), source: D.source, triangles: D.triangles, dimensions: D.dimensions };
 })(globalThis.BITUME = globalThis.BITUME || {});

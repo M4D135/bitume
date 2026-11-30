@@ -104,3 +104,74 @@ try {
 } finally {
   Object.defineProperty(globalThis, 'performance', performanceNative);
 }
+
+// Exécuter le Blob réellement envoyé au navigateur et cloner chaque message avec sa liste de transfert.
+const { readdirSync, readFileSync } = await import('node:fs');
+const { resolveObjectURL } = await import('node:buffer');
+const { createContext, runInContext } = await import('node:vm');
+const src = new URL('../src/', import.meta.url);
+const contexte = createContext({ performance, console });
+runInContext('globalThis.self = globalThis', contexte);
+const attendus = new Map();
+const sauveDocument = globalThis.document, sauveWorker = globalThis.Worker;
+try {
+  globalThis.document = { scripts: readdirSync(src, {recursive:true}).filter(f => f.endsWith('.js'))
+    .map(f => ({ textContent:'// ---- '+f+' ----\n'+readFileSync(new URL(f,src),'utf8') })) };
+  globalThis.Worker = class {
+    constructor(url) { this.code = resolveObjectURL(url).text(); }
+    postMessage(message) { this.message = message; }
+    terminate() {}
+  };
+  const F = B.routeSansFinFlux, f = F.creer({});
+  assert(f.worker);
+  runInContext(await f.worker.code, contexte);
+  const extraire = contexte.BITUME.solidesPhysX.extraire;
+  contexte.BITUME.solidesPhysX.extraire = (c,d) => {
+    attendus.set(f.worker.message.id, structuredClone({
+      source:c.sourceTrace, routes:c.rallye, obstacles:d.obstacles, abscisses:c.abscissesSource, x:c.x,
+    }));
+    return extraire(c,d);
+  };
+  contexte.postMessage = (m, transfer) => {
+    const data = structuredClone(m, {transfer});
+    if (m.t === 'erreur') throw Error(m.message);
+    if (m.t === 'pret') {
+      assert.equal(m.res.c.x.byteLength,0);
+      assert.equal(m.res.c.abscissesSource.byteLength,0);
+      assert.deepEqual(data.res.c.sourceTrace,[]);
+      assert.deepEqual(data.res.decorPur.obstacles,[]);
+    }
+    f.worker.onmessage({data});
+  };
+  const emettre = (demande) => {
+    F.demander(f,demande,params);
+    contexte.onmessage({ data:f.worker.message });
+    return f.worker.message.id;
+  };
+  const abandonne = emettre(cible);
+  F.avancerCadre(f); F.avancerCadre(f);
+  assert(f.recu && !f.cuisson);
+  const actif = emettre({...cible,cle:'avec-station',station:{
+    debutAbs:sOrigine+50,finAbs:sOrigine+200,garage0:sOrigine+70,garage1:sOrigine+95,cote:-1,
+  }});
+  assert.notEqual(abandonne,actif);
+  let paquets = 0;
+  while (f.boite.length) {
+    const m = f.boite[0].data;
+    if (m.t === 'lots' && m.id === actif) {
+      const points = m.geometrie.reduce((n,[,v]) => n+(v instanceof Float64Array ? v.length/8 : v.length),0);
+      assert(points <= 512);
+      paquets++;
+    }
+    F.avancerCadre(f);
+    if (f.boite.length) assert.equal(f.cuisson,null);
+  }
+  assert(paquets>1);
+  const recu = f.cuisson.brut;
+  assert.deepEqual({source:recu.c.sourceTrace,routes:recu.c.rallye,obstacles:recu.decorPur.obstacles,
+    abscisses:recu.c.abscissesSource,x:recu.c.x},attendus.get(actif));
+  F.detruire(f);
+} finally {
+  if (sauveDocument === undefined) delete globalThis.document; else globalThis.document = sauveDocument;
+  if (sauveWorker === undefined) delete globalThis.Worker; else globalThis.Worker = sauveWorker;
+}

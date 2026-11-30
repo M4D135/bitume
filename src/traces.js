@@ -103,7 +103,9 @@
       debris: Array.from({ length: DEBRIS }, () => former({ actif: false, age: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, sol: 0, spin: 0,
         rx: 0, ry: 0, rz: 0, corps: 0, repos: 0, pose: 0, ecrite: false, qx: 0, qy: 0, qz: 0, qw: 1, wx: 0, wy: 0, wz: 0,
         objet: { shape: 'box', p: [0, 0, 0], s: [1, 1, 1], r: [0, 0, 0], color: [0, 0, 0], mat: 7, fx: true, fxPriority: 'hazard', alpha: 1 } }, NOMBRES_PIECE)), prochainDebris: 0,
-      fumees: particules(FUMEES, 'sphere', FUMEE, 0), prochaineFumee: 0,
+      fumees: particules(FUMEES, 'sphere', FUMEE, 0).map(f => {
+        f.objet.fxSmoke = true; f.etire = 0; return former(f, ['etire']);
+      }), prochaineFumee: 0,
       // matériau fumée de FERRO, éclairé par le soleil (comme la fumée des explosions d'EMPRISE) : elle moutonne
       // etire, capEtire : longueur et direction de l'étirement le long de la course (traînée continue à toute vitesse)
       fumeesMoteur: particules(FUMEES_MOTEUR, 'sphere', FUMEE_CHAUDE, 0).map(f => {
@@ -118,7 +120,7 @@
         return former(f, ['etire', 'capEtire', 'tailleMax', 'haut', 'roulis']); }),
       prochainEmbrun: 0,
       // filets : vitesse au sol de la voiture qui les a lancés (vcx, vcz), qui oriente la trace
-      filets: particules(FILETS, 'sphere', FILET, 0).map(f => { f.vcx = 0; f.vcz = 0; return former(f, ['vcx', 'vcz']); }),
+      filets: particules(FILETS, 'sphere', FILET, 0).map(f => { f.vcx = 0; f.vcz = 0; f.longueurGrain = 0; return former(f, ['vcx', 'vcz', 'longueurGrain']); }),
       prochainFilet: 0,
       // PhysX (FERRO) : les pièces détachées deviennent des corps rigides qui roulent et rebondissent sur le sol
       monde: mondePartage || null, partage: !!mondePartage, sols: [], libere: false, pieces: new Int16Array(n),
@@ -267,6 +269,14 @@
       g.vy = (3 + 6 * TIR[7]) * (.4 + .6 * vit);
       g.vcx = VC[0]; g.vcz = VC[1];
       g.taille = .012 + .01 * TIR[2]; g.a0 = (.14 + .2 * eau) * (.5 + .5 * vit);
+      // L'eau laisse un trait de vitesse. La boue part en mottes et la neige en grains.
+      g.longueurGrain = 0;
+      if (pigment !== FILET) {
+        const boue = pigment === BOUE;
+        g.taille = (boue ? .045 : .024) * (.7 + .7 * TIR[2]);
+        g.longueurGrain = g.taille * (1.25 + .65 * TIR[3]);
+        g.a0 = (boue ? .65 : .42) * (.8 + .2 * TIR[6]);
+      }
     }
   }
 
@@ -363,6 +373,10 @@
     f.x = DEP[0]; f.y = DEP[1] + .2; f.z = DEP[2];
     f.vx = DEP[3] * .3 + (TIR[1] - .5) * 1.6; f.vy = .4 + .5 * TIR[2]; f.vz = DEP[5] * .3 + (TIR[3] - .5) * 1.6;
     f.taille = .7 + .5 * fort; f.a0 = (.18 + .2 * fort) * (couleur === POUSSIERE ? 1.2 : 1);
+    // Le premier voile reste bas dans le sillage du pneu, puis se disperse en largeur.
+    f.etire = Math.min(2.8, Math.sqrt(DEP[3] * DEP[3] + DEP[5] * DEP[5]) * .075) * (.8 + .4 * TIR[1]);
+    f.objet.r[1] = -Math.atan2(DEP[5], DEP[3]);
+    f.objet.r[0] = (TIR[3] - .5) * .46;
     f.objet.color[0] = couleur[0]; f.objet.color[1] = couleur[1]; f.objet.color[2] = couleur[2];
   }
 
@@ -874,8 +888,8 @@
       p[0] = g.x + g.vx * h; p[1] = g.y + (g.vy - 4.905 * h) * h; p[2] = g.z + g.vz * h;
       // trace d'un centième de seconde et demi, selon la vitesse par rapport à la voiture qui l'a lancée
       const rx = g.vx - g.vcx, ry = g.vy - 9.81 * h, rz = g.vz - g.vcz, plan = Math.sqrt(rx * rx + rz * rz);
-      const v = Math.sqrt(plan * plan + ry * ry);
-      o.s[0] = Math.max(.08, Math.min(.5, v * .012)); o.s[1] = o.s[2] = g.taille;
+      o.s[0] = g.longueurGrain || Math.max(.08, Math.min(.5, Math.sqrt(plan * plan + ry * ry) * .012));
+      o.s[1] = o.s[2] = g.taille;
       ANG[0] = Math.atan2(rz, rx); ANG[1] = Math.atan2(ry, plan); ANG[2] = 0; orienter(o.r);
       o.alpha = age <= 0 ? 0 : g.a0 * Math.max(0, 1 - age / g.vie);
       if (tri) {
@@ -945,7 +959,7 @@
       if (!f.actif) continue;
       const t = Math.min(1, (f.age + h) / f.vie), o = f.objet, p = o.p, d = f.taille * (.5 + 2.7 * (1 - (1 - t) * (1 - t)));
       p[0] = f.x + f.vx * h; p[1] = f.y + f.vy * h; p[2] = f.z + f.vz * h;
-      o.s[0] = d; o.s[1] = d * .8; o.s[2] = d;
+      o.s[0] = d * 1.15 + f.etire * (1 - t); o.s[1] = d * (.36 + .25 * t); o.s[2] = d * (.65 + .35 * t);
       o.alpha = f.a0 * Math.pow(1 - t, 1.6) * Math.min(1, t * 8);
       if (o.alpha > .004) {
         if (candidats) candidats[nombre++] = o;

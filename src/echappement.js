@@ -57,6 +57,10 @@
     recent: .6,                                  // s : pied à fond juste avant le lever, crépitements plus vifs
     vitessePassage: 4                            // m/s : en dessous, un changement de rapport ne claque pas
   });
+  // Le silencieux de la GTI laisse passer de petites détonations sous forte charge.
+  const PARAMS_205 = Object.freeze({ ...PARAMS, regimeFlamme: 5550, regimePlein: 6800,
+    regimeCrepitement: 6250, regimeMax: 6900, regimeRupteur: 6850, regimeRupteurSortie: 6500,
+    crepitementsMax: 3, crepitementDuree: .35 });
   const IMPULSIONS = 4;                          // flammes retenues par sortie, en anneau
   const OBJETS_PAR_SORTIE = 3, OBJETS_PAR_VOITURE = NS * OBJETS_PAR_SORTIE;
   const VIE_BOUFFEE = .16, RENTREE = .015;       // la flamme naît 1,5 cm dans le tube
@@ -87,8 +91,8 @@
   // (langue, cœur et bouffée la partagent : une voiture en feu reste un seul lot d'instances). Construits une fois et
   // enregistrés comme formes libres du moteur, avant FRender.create.
   const C = B.carene;
-  function fuseau(variante) {
-    const ANNEAUX = 16, COTES = 16, faces = [];
+  function fuseau(variante, anneauxLong, cotes) {
+    const faces = [];
     const profil = t => t <= .22 ? .5 * (.45 + .55 * Math.sin(t / .22 * Math.PI / 2))
       : .5 * Math.pow(Math.max(0, Math.cos((t - .22) / .78 * Math.PI / 2)), .85);
     const axe = t => variante === 2 ? [-t, .16 * t * t, .07 * Math.sin(2.6 * t)] : [-t, 0, 0];
@@ -102,41 +106,43 @@
       const mx = (a[0] + b[0] + c[0]) / 3 - dedans[0], my = (a[1] + b[1] + c[1]) / 3 - dedans[1], mz = (a[2] + b[2] + c[2]) / 3 - dedans[2];
       return nx * mx + ny * my + nz * mz < 0 ? [a, c, b] : [a, b, c];
     };
-    const ts = Array.from({ length: ANNEAUX }, (_, i) => .97 * i / (ANNEAUX - 1));
-    const anneaux = ts.map(t => Array.from({ length: COTES }, (_, j) => point(t, 2 * Math.PI * j / COTES)));
-    for (let i = 0; i + 1 < ANNEAUX; i++) {
+    const ts = Array.from({ length: anneauxLong }, (_, i) => .97 * i / (anneauxLong - 1));
+    const anneaux = ts.map(t => Array.from({ length: cotes }, (_, j) => point(t, 2 * Math.PI * j / cotes)));
+    for (let i = 0; i + 1 < anneauxLong; i++) {
       const A = anneaux[i], Bn = anneaux[i + 1], dedans = axe((ts[i] + ts[i + 1]) / 2);
-      for (let j = 0; j < COTES; j++) { const k = (j + 1) % COTES; faces.push(dehors(A[j], A[k], Bn[k], dedans), dehors(A[j], Bn[k], Bn[j], dedans)); }
+      for (let j = 0; j < cotes; j++) { const k = (j + 1) % cotes; faces.push(dehors(A[j], A[k], Bn[k], dedans), dehors(A[j], Bn[k], Bn[j], dedans)); }
     }
-    const pointe = axe(1), dernier = anneaux[ANNEAUX - 1], base = axe(0), presPointe = axe(.95), sousBase = [base[0] - .05, base[1], base[2]];
-    for (let j = 0; j < COTES; j++) {
-      const k = (j + 1) % COTES;
+    const pointe = axe(1), dernier = anneaux[anneauxLong - 1], base = axe(0), presPointe = axe(.95), sousBase = [base[0] - .05, base[1], base[2]];
+    for (let j = 0; j < cotes; j++) {
+      const k = (j + 1) % cotes;
       faces.push(dehors(dernier[j], dernier[k], pointe, presPointe), dehors(base, anneaux[0][j], anneaux[0][k], sousBase));
     }
     return C.lisser(faces, 70);
   }
-  const FORMES = [];
-  if (C) for (let v = 0; v < 3; v++) {
-    const n = C.normaliser(fuseau(v)), nom = 'bitume-flamme-' + v;
+  function enregistrerFlamme(nom, variante, anneaux, cotes) {
+    const n = C.normaliser(fuseau(variante, anneaux, cotes));
     const R = globalThis.window && globalThis.window.FRender;
     if (R && R.forme) R.forme(nom, n.triangles);
-    FORMES.push(Object.freeze({ nom, centre: Object.freeze(n.centre), taille: Object.freeze(n.taille), triangles: n.triangles.length, tri: n.triangles }));
+    return Object.freeze({ nom, centre: Object.freeze(n.centre), taille: Object.freeze(n.taille), triangles: n.triangles.length, tri: n.triangles });
   }
-  Object.freeze(FORMES);
-  const FORME_DEFAUT = FORMES.length ? FORMES[0] : Object.freeze({ nom: 'sphere', centre: [0, 0, 0], taille: [1, 1, 1], triangles: 0, tri: [] });
+  const FORMES = Object.freeze(C ? [0, 1, 2].map(v => enregistrerFlamme('bitume-flamme-' + v, v, 16, 16)) : []);
+  const FORME_DEFAUT = FORMES[0] || Object.freeze({ nom: 'sphere', centre: [0, 0, 0], taille: [1, 1, 1], triangles: 0, tri: [] });
+  const FORME_GTI = C ? enregistrerFlamme('bitume-flamme-205', 0, 5, 8) : FORME_DEFAUT;
 
   // ------------------------------------------------------------------ état
   function objet() { return { shape: FORME_DEFAUT.nom, p: [0, 0, 0], s: [1, 1, 1], r: [0, 0, 0], fx: true, alpha: 0, color: [1, 1, 1], emissive: 0 }; }
 
   // n voitures ; graine : celle de la course (jeu.js), mêlée à un sel propre
-  function creer(n, graine) {
-    const N = n * NS, K = IMPULSIONS;
+  function creer(n, graine, vehicule) {
+    const gti = vehicule === '205', sorties = gti ? [B.voiture205.SORTIE_ECHAPPEMENT] : SORTIES;
+    const N = n * sorties.length, K = IMPULSIONS, objetsParSortie = gti ? 2 : OBJETS_PAR_SORTIE;
     const E = {
-      n, graine: ((graine >>> 0) ^ SEL) >>> 0, libere: false, horloge: 0, dernier: -Infinity, dessines: 0,
+      n, sorties, gti, objetsParSortie, params: gti ? PARAMS_205 : PARAMS,
+      rapportDuree: gti ? B.conduite.PARAMS_205.rapportDuree : (B.conduite?.PARAMS.rapportDuree ?? .08),
+      graine: ((graine >>> 0) ^ SEL) >>> 0, libere: false, horloge: 0, dernier: -Infinity, dessines: 0,
       // dernier état lu de chaque voiture
       vu: new Uint8Array(n), rapport: new Int8Array(n),
-      // sans[k] = 1 : voiture sans flammes dessinées (la 205 : sorties placées sur l'arrière de la monoplace)
-      sans: new Uint8Array(n), vitesse: new Float32Array(n), regime: new Float32Array(n),
+      vitesse: new Float32Array(n), regime: new Float32Array(n),
       gaz: new Float32Array(n), tGaz: new Float64Array(n).fill(-Infinity),
       // passage en attente : deux places par voiture (la détonation, puis le second claquement)
       attT: new Float64Array(n * 2).fill(Infinity), attF: new Float32Array(n * 2), attG: new Uint8Array(n * 2),
@@ -154,7 +160,7 @@
       finCar: new Float64Array(n).fill(-Infinity), intensite: new Float32Array(n),
       // file des sons, circulaire : src/son.js la lit (echappement) et joue ce qui est nouveau
       son: { n: 0, taille: 64, horloge: 0, liste: Array.from({ length: 64 }, () => ({ voiture: -1, genre: '', t: 0, force: 0, variante: 0, hauteur: 1 })) },
-      objets: Array.from({ length: N * OBJETS_PAR_SORTIE }, objet),
+      objets: Array.from({ length: N * objetsParSortie }, objet),
       compte: { detonation: 0, crepitement: 0, rate: 0 }
     };
     return E;
@@ -176,7 +182,7 @@
     if (!E || E.libere || !voitures || !Number.isFinite(horloge)) return;
     if (horloge < E.dernier - 1e-9) reinitialiser(E);          // horloge reprise en arrière : nouvelle séance
     E.dernier = E.horloge = E.son.horloge = horloge;
-    const P = PARAMS, Pc = B.conduite && B.conduite.PARAMS, duree = Pc ? Pc.rapportDuree : .08;
+    const P = E.params, duree = E.rapportDuree;
     for (let k = 0, n = Math.min(E.n, voitures.length); k < n; k++) {
       const v = voitures[k];
       if (!v) continue;
@@ -221,7 +227,7 @@
   // Passage : la détonation suit presque toujours une montée à haut régime ; un rétrogradage claque moins souvent et
   // relance les crépitements, comme au freinage d'un vrai douze-cylindres.
   function passage(E, k, t, haut, regime, gaz, leve) {
-    const P = PARAMS;
+    const P = E.params;
     if (!haut && E.crEtat[k] === 1) { avancerCrepitements(E, k, t - 1e-9); E.crEtat[k] = 0; }
     if (!haut && leve) demarrerCrepitements(E, k, t, regime, true);
     if (regime < P.regimeFlamme) return;
@@ -238,14 +244,14 @@
   }
 
   function demarrerCrepitements(E, k, t, regime, recent) {
-    const P = PARAMS, c = cle(E, k, CREPITEMENT, t);
+    const P = E.params, c = cle(E, k, CREPITEMENT, t);
     E.crEtat[k] = 1; E.crT0[k] = t; E.crCle[k] = c; E.crK[k] = 0;
     E.crI0[k] = (.35 + .65 * borner((regime - P.regimeCrepitement) / (P.regimeMax - P.regimeCrepitement), 0, 1)) * (recent ? 1 : .7);
     E.crProchain[k] = t + .016 + .05 * tirage(c ^ EPISODE, 0);
   }
   // Claquements dus jusqu'à `limite` : espacés de 30 à 150 ms au début, de plus en plus rares et faibles.
   function avancerCrepitements(E, k, limite) {
-    const P = PARAMS;
+    const P = E.params;
     while (E.crEtat[k] === 1 && E.crProchain[k] <= limite) {
       const i = E.crK[k], c = E.crCle[k], t = E.crProchain[k], age = t - E.crT0[k];
       const force = E.crI0[k] * Math.exp(-age / .8) * (.4 + .6 * u(c, i, 2));
@@ -279,17 +285,23 @@
 
   // Un événement : une entrée de la file des sons et une flamme dans chaque sortie du masque.
   function emettre(E, k, genre, t, force, masque, c, i) {
+    if (E.gti) {
+      // Un seul conduit étouffé. Un claquement sur trois traverse le silencieux, sans boule de feu détachée.
+      if (u(c, i, 41) >= .33) return;
+      masque = 1;
+      force *= .48;
+    }
     const F = E.son, ev = F.liste[F.n % F.taille];
     F.n++;
     ev.voiture = k; ev.genre = GENRES[genre]; ev.t = t; ev.force = force;
     ev.variante = (u(c, i, 5) * 7) | 0; ev.hauteur = .9 + .2 * u(c, i, 6);
     E.compte[GENRES[genre]]++;
     const famille = u(c, i, 4), forme = Math.min(FORMES.length - 1, (u(c, i, 40) * FORMES.length) | 0);
-    for (let o = 0; o < NS; o++) if (masque & (1 << o)) impulsion(E, k, o, genre, t, force, c, i, famille, forme);
+    for (let o = 0; o < E.sorties.length; o++) if (masque & (1 << o)) impulsion(E, k, o, genre, t, force, c, i, famille, forme);
   }
 
   function impulsion(E, k, o, genre, t, force, c, i, famille, forme) {
-    const q = k * NS + o, j = q * IMPULSIONS + E.impProchain[q], m = 8 + o * 8, S = SORTIES[o];
+    const q = k * E.sorties.length + o, j = q * IMPULSIONS + E.impProchain[q], m = 8 + o * 8, S = E.sorties[o];
     E.impProchain[q] = (E.impProchain[q] + 1) % IMPULSIONS;
     const U0 = u(c, i, m), U1 = u(c, i, m + 1), U2 = u(c, i, m + 2), U7 = u(c, i, m + 7);
     let vie, long, large, teinte, bouffee, t0 = t;
@@ -306,7 +318,8 @@
       vie = .07 + .04 * U0; long = (.25 + .3 * force) * (.85 + .3 * U1); large = (.11 + .07 * force) * (.9 + .2 * U2);
       teinte = .85 + .15 * fract(U7 * 3.7); bouffee = U7 < .5 ? .6 * force : 0;
     }
-    if (!S.haut) { long *= .9; large *= .92; }
+    if (E.gti) { long *= .32; large = Math.min(large * .36, S.r * 2); bouffee = 0; }
+    else if (!S.haut) { long *= .9; large *= .92; }
     E.impT0[j] = t0; E.impVie[j] = vie; E.impForce[j] = force; E.impLong[j] = long; E.impLarge[j] = large;
     E.impGenre[j] = genre; E.impForme[j] = forme; E.impTeinte[j] = teinte; E.impBouffee[j] = bouffee;
     // la larme coudée garde son coude vers le haut ; les autres tournent librement sur leur axe
@@ -325,7 +338,7 @@
   // Intensité de flamme d'une voiture à l'instant t (0 à 1 environ) : la plus forte de ses sorties.
   function intensite(E, k, t) {
     let m = 0;
-    for (let j = k * NS * IMPULSIONS, fin = j + NS * IMPULSIONS; j < fin; j++) {
+    for (let j = k * E.sorties.length * IMPULSIONS, fin = j + E.sorties.length * IMPULSIONS; j < fin; j++) {
       const v = enveloppe(t - E.impT0[j], E.impVie[j]) * E.impForce[j];
       if (v > m) m = v;
     }
@@ -363,12 +376,12 @@
     if (!E || E.libere || !sortie || !poses) return 0;
     let total = 0;
     for (let k = 0, n = Math.min(E.n, poses.length); k < n; k++) {
-      if (k === exclure || E.sans[k] || !(t < E.finCar[k])) continue;
+      if (k === exclure || !(t < E.finCar[k])) continue;
       const p = poses[k];
       if (!p) continue;
       attitudeDans(p.cap || 0, p.tangage || 0, p.roulis || 0, M);
       const debut = sortie.length;
-      for (let o = 0; o < NS; o++) total += flammeSortie(E, k, o, p, t, E.vitesse[k], sortie);
+      for (let o = 0; o < E.sorties.length; o++) total += flammeSortie(E, k, o, p, t, E.vitesse[k], sortie);
       if (reflet && k === reflet.pilote) { reflet.debutPilote = debut; reflet.finPilote = sortie.length; }
     }
     if (reflet) reflet.fin = sortie.length;
@@ -391,7 +404,7 @@
   }
 
   function flammeSortie(E, k, o, p, t, vit, sortie) {
-    const q = k * NS + o, S = SORTIES[o];
+    const q = k * E.sorties.length + o, S = E.sorties[o];
     let j = -1, valeur = 0, env = 0, b = -1;
     for (let i = q * IMPULSIONS, fin = i + IMPULSIONS; i < fin; i++) {
       const a = t - E.impT0[i];
@@ -401,7 +414,7 @@
       if (E.impBouffee[i] > 0 && a < VIE_BOUFFEE && (b < 0 || E.impT0[i] > E.impT0[b])) b = i;
     }
     let n = 0;
-    const objs = E.objets, base = q * OBJETS_PAR_SORTIE, bx = S.x + RENTREE;
+    const objs = E.objets, base = q * E.objetsParSortie, bx = S.x + RENTREE;
     if (j >= 0 && valeur > .004) {
       const f = E.impForce[j], ph = E.impRoulis[j];
       // scintillement : deux battements rapides, fonction du seul temps (la même image à toute cadence)
@@ -410,7 +423,7 @@
       const L = E.impLong[j] * (.35 + .65 * env) * sc * Math.min(1.45, 1 + vit / 120), D = E.impLarge[j] * (.55 + .45 * env) * (1.12 - .12 * sc);
       eulerDans(ph, E.impLacet[j], E.impTangage[j] - .22 * (1 - Math.min(1, vit / 25)), MR);
       mulDans(M, MR, W);
-      const F = FORMES[E.impForme[j]] || FORME_DEFAUT, ol = objs[base + 1];
+      const F = E.gti ? FORME_GTI : FORMES[E.impForme[j]] || FORME_DEFAUT, ol = objs[base + 1];
       ol.shape = F.nom;
       ol.s[0] = F.taille[0] * L; ol.s[1] = F.taille[1] * D; ol.s[2] = F.taille[2] * D;
       placer(ol, p, bx, S.y, S.z, F.centre[0] * L, F.centre[1] * D, F.centre[2] * D);
@@ -466,7 +479,7 @@
 
   B.echappement = {
     creer, pas, dessiner, compter, liberer, intensite, enveloppe,
-    SORTIES, PARAMS, FORMES, GENRES, IMPULSIONS, OBJETS_PAR_VOITURE, VIE_BOUFFEE, RENTREE,
+    SORTIES, PARAMS, FORMES, FORME_GTI, GENRES, IMPULSIONS, OBJETS_PAR_VOITURE, VIE_BOUFFEE, RENTREE,
     // pour les vérifications
     cle, tirage, eulerDans, mulDans, attitudeDans, anglesDans
   };
