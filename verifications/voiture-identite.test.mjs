@@ -22,6 +22,8 @@
 // Les prises d’air arrière suivent le ponton resserré. Le recalage du fond change les bornes du seul
 // maillage pontons-conduits. Après neutralisation de sa position et de sa taille, les 134 groupes de
 // chaque configuration rendent la même empreinte qu’avant le recalage.
+// 0.2.396 : l’émail des panneaux emploie le matériau 17.125. En remettant
+// uniquement ce matériau à 17, les 268 groupes retrouvent la référence 0.2.388.
 //   node verifications/voiture-identite.test.mjs                  vérifier
 //   BITUME_FIGER=1 node verifications/voiture-identite.test.mjs   réécrire l'empreinte : seulement pour un changement
 //                                                                 d'image voulu, à dire dans le commit
@@ -35,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
 // Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0388.json');
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0396.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {

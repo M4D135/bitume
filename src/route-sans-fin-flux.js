@@ -563,7 +563,7 @@
           }
         } else if (q.etape === -1) {
           if (B.decor?.creerFluxDecor) Object.defineProperty(q.decor, 'fluxDecor', { value: B.decor.creerFluxDecor(q.decor.lots) });
-          try { q.preparationRendu = flux.callbacks.preparerRendu?.(q.c,q.decor,S); }
+          try { q.preparationRendu = flux.callbacks.preparerRendu?.(q.c,q.decor,S,q.cleStation); }
           catch (e) { console.warn('BITUME préparation du rendu:',e); }
           q.etape = -0.5;
         } else if (q.etape === -0.5) {

@@ -80,3 +80,31 @@ assert.notEqual(attente.glaces.liste,attente.principal.liste);
 attente.liberer();
 assert.equal(appels.filter(a=>a[2]==='libre').length,4);
 assert(attente.avancer(.5));
+
+// La future station détermine où ce monde sera réellement adopté. Sur cette graine,
+// la première fenêtre finit à 2806 m mais les stands restent visibles jusqu'à 1970 m.
+for (const m of ['circuit','route-sans-fin','route-sans-fin-fenetre','route-sans-fin-seance']) charger('../src/'+m+'.js');
+const piste = B.routeSansFinSeance.creer({graine:18496});
+B.routeSansFinSeance.avancer(piste,[0],1);
+const memeStation = B.routeSansFinSeance.anticiper(piste,[260]);
+const futureStation = B.routeSansFinSeance.anticiper(piste,[830]);
+assert.equal(memeStation.cleStation,piste.cleStation);
+assert.notEqual(futureStation.cleStation,piste.cleStation);
+
+function abscissesPreparees(courant,stationCible,positions) {
+  const abscisses = [];
+  moteurEnAttente.B = {...B,circuit:{echantillon:(c,s)=>{
+    abscisses.push(s);
+    return {x:s,z:0};
+  }}};
+  const session = {seance:courant,course:{c:courant.c,voitures:positions.map(s => ({humain:true,etat:{s}}))}};
+  const preparation = moteurEnAttente.preparerRenduSansFin({},decorFutur,session,stationCible);
+  preparation.liberer();
+  return abscisses;
+}
+assert.deepEqual(abscissesPreparees(piste,memeStation.cleStation,[830]),[1306]);
+assert.deepEqual(abscissesPreparees(piste,futureStation.cleStation,[830,430]),[1970,1570]);
+assert.deepEqual(abscissesPreparees(piste,null,[830]),[1970]);
+const decalee = {...piste,c:{...piste.c,sansFinFenetre:{sOrigine:900}}};
+assert.deepEqual(abscissesPreparees(decalee,futureStation.cleStation,[530,110]),[1070,650]);
+assert.deepEqual(abscissesPreparees({...decalee,station:null,cleStation:null},null,[530]),[1306]);

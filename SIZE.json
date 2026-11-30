@@ -1,8 +1,8 @@
 {
-  "version": "0.2.395",
-  "raw": 20755521,
-  "gzip": 6067025,
-  "sha256": "fb3c26440684cbe8a233dbadd5504a42a4e51f3594665cab2be01998bd4e41d1",
+  "version": "0.2.396",
+  "raw": 20755866,
+  "gzip": 6067155,
+  "sha256": "172e48b9045e787b9162343e69b4e81da80586a9aded59a13bdb9582b7c346a3",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 374441,
@@ -22,7 +22,7 @@
     "route-sans-fin.js": 22681,
     "route-sans-fin-fenetre.js": 8257,
     "route-sans-fin-seance.js": 11337,
-    "route-sans-fin-flux.js": 29858,
+    "route-sans-fin-flux.js": 29871,
     "alertes-route.js": 6707,
     "route-des-cimes.js": 25009,
     "route-des-cimes-decor.js": 10550,
@@ -87,7 +87,7 @@
     "public.js": 78727,
     "main.js": 142670,
     "cockpit-matieres.js": 1739,
-    "voiture.js": 220562,
+    "voiture.js": 220632,
     "voiture-205-data.js": 1478607,
     "voiture-205.js": 26227,
     "garage.js": 5220,
@@ -124,7 +124,7 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 577322,
+    "jeu.js": 577584,
     "index.html": 87623,
     "style.css": 227483
   }

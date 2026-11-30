@@ -1277,7 +1277,7 @@
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
     const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'arceau', 'arceau-renforts', 'plateau-arriere', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
-    const mod = { corps, simples, epave, email1, moyens: corps.filter(p => moyennes.has(p)), livree };
+    const mod = { corps, simples, epave, moyens: corps.filter(p => moyennes.has(p)), livree };
     Object.defineProperty(mod, 'surfaceVerre', { value: surfaceVerre });
     B.cockpitMatieres?.pilote(corps);
     preparer(mod);
@@ -2214,6 +2214,7 @@
   // change, par les mêmes opérations dans le même ordre : l'image ne dépend pas de ce qui a été gardé.
   function construireHabitacle(mod) {
     const liv = mod.livree, c1 = liv.couleur, c2 = liv.seconde || BLANC;
+    const email = mod.corps.find(p => p.shape === FORMES.fleche.nom)?.color || c1;
     const H = { rotM: trois(), epoque: 0, c2, pret: false, cle: new Float64Array(10), planche: [], lampe: null, alerte: null, aiguilles: [],
       rapport: null, diagonale: null, vitesse: [], volant: [], rJante: null, jante: null, branches: null, rCaches: null, caches: [], vis: [],
       ruban: null, moyeu: [], supportVolant: [], tige: null, pommeau: null, mains: null, glaces: [],
@@ -2360,7 +2361,7 @@
       pied[2] = k * (pied[2] - .006);
       const axe = pied.map((v, i) => v - attache[i]);
       const G = { k, c, n: nr, w, u, suiveurs: [],
-        boitier: dans(fb.nom, plus(c, [m[0], fb.centre[0]], [m[1], fb.centre[1]], [m[2], fb.centre[2]]), fb.taille, EMAIL_CAISSE, mod.email1, m),
+        boitier: dans(fb.nom, plus(c, [m[0], fb.centre[0]], [m[1], fb.centre[1]], [m[2], fb.centre[2]]), fb.taille, EMAIL_CAISSE, email, m),
         patte: dans('cylinder', attache.map((v, i) => (v + pied[i]) / 2), [.016, Math.hypot(axe[0], axe[1], axe[2]), .016], MAT, CARBONE, selonAxe(axe)),
         vive: dans('box', vers(-.002, 0, 0), [.003, GH, GL], LAQUE, [.05, .055, .06], m),
         ciel: dans('box', vers(-.002, GH * .25, 0), [.003, GH * .5, GL], LAQUE, trois(), m),

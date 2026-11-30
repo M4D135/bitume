@@ -479,11 +479,14 @@
   function noterBascule(nom, t0) { const ms = +(performance.now() - t0).toFixed(2); if (!(chronoBascule[nom] >= ms)) chronoBascule[nom] = ms; return performance.now(); }
   // Le nouveau monde est fabriqué pendant que le joueur voit encore l'ancien.
   // Les tampons de chaque vue lui appartiennent jusqu'à la bascule ou l'annulation.
-  function preparerRenduSansFin(c, decor, S) {
+  function preparerRenduSansFin(c, decor, S, cleStationCible) {
     if (!S?.seance || !rendu?.preparerNappesEnAttente) return null;
     const co = S.course, origine = co.c.sansFinFenetre.sOrigine;
-    const avance = Math.min(co.c.longueur - B.routeSansFinSeance.REPRISE_DECOR,
-      S.seance.station ? S.seance.station.finAbs + B.routeSansFinSeance.RECUL_STATION - origine : Infinity);
+    const bord = co.c.longueur - B.routeSansFinSeance.REPRISE_DECOR;
+    const finStation = S.seance.station
+      ? S.seance.station.finAbs + B.routeSansFinSeance.RECUL_STATION - origine : Infinity;
+    // Une fenêtre portant la prochaine station ne peut être adoptée qu'une fois la précédente dépassée.
+    const avance = S.seance.station && cleStationCible !== S.seance.cleStation ? finStation : Math.min(bord, finStation);
     const pilotes = co.voitures.filter(v => v.humain && !v.sansFin?.elimine);
     const premier = pilotes.reduce((s,v) => Math.max(s,v.etat.s),0);
     const centres = [];
