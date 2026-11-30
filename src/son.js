@@ -217,6 +217,15 @@
     arpege: [0, 1, 2, 3, 2, 1, 2, 3]              // degré de l'accord (3 : octave) à chaque double croche
   };
   const MELODIE_PAS = (() => { const t = new Array(128).fill(null); let k = 0; for (const [n, d] of THEME.melodie) { if (n) t[k] = [n, d]; k += d; } return t; })();
+  // Radio de la Route sans fin. Notes et rythmes originaux en doubles croches.
+  const RADIOS = Object.freeze([
+    { nom: 'Traversée de nuit', tempo: 108, timbre: 'triangle', racines: [38, 34, 41, 36],
+      basse: [0, 0, 7, 12, 0, 7, 12, 7], grosse: [0, 7, 10], motif: [0, null, 3, 7, null, 10, 7, 3] },
+    { nom: 'Ligne de crête', tempo: 126, timbre: 'sawtooth', racines: [33, 36, 38, 31],
+      basse: [0, 12, 0, 7, 0, 12, 7, 10], grosse: [0, 4, 8, 12], motif: [7, 12, null, 10, 7, 3, null, 5] },
+    { nom: 'Les feux du port', tempo: 96, timbre: 'sine', racines: [40, 38, 36, 35],
+      basse: [0, 7, 12, 7, 0, 3, 5, 7], grosse: [0, 6, 9], motif: [12, null, 7, null, 3, 5, 7, null] }
+  ]);
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
   // Genres attribués aux acteurs par le décor. Un autre solide, le terrain ou une voiture
@@ -274,7 +283,7 @@
 
   function creer() {
     let ctx = null, pret = false, enPause = false, coupFin = 0;
-    let musiqueOn = false, minuteur = null, pas = 0, prochain = 0, busMus = null, echo = null;
+    let musiqueOn = false, pisteRadio = null, minuteur = null, pas = 0, prochain = 0, busMus = null, echo = null;
     const vols = { general: 1, moteur: 1, effets: 1 };
     let maitre = null, busMot = null, busEff = null, bruit = null, m = null, m2 = null, vib = null, herbe = null, fouleNoeud = null, pluieNoeud = null;
     let deuxJoueurs = false, joueur2LibereA = 0;
@@ -570,7 +579,7 @@
       for (const k of ['general', 'moteur', 'effets']) if (o[k] != null) vols[k] = clamp(+o[k] || 0, 0, 1);
       if (!pret) return;
       const t = ctx.currentTime;
-      rampe(maitre.gain, vols.general * 0.8, t, 0.05); rampe(busMot.gain, vols.moteur * (musiqueOn ? SOUS_MUSIQUE : 1), t, 0.05); rampe(busEff.gain, vols.effets, t, 0.05);
+      rampe(maitre.gain, vols.general * 0.8, t, 0.05); rampe(busMot.gain, vols.moteur * (musiqueOn && !pisteRadio ? SOUS_MUSIQUE : 1), t, 0.05); rampe(busEff.gain, vols.effets, t, 0.05);
     }
 
     function reglerMoteur(moteur, j, t, silence, poids, pan) {
@@ -973,24 +982,45 @@
       const m = mesure >= 8 ? MELODIE_PAS[(mesure - 8) * 16 + k] : null;
       if (m) note(t, 'triangle', hz(m[0]), DOUBLE * m[1] * 0.95, 0.16, 3200, 0.012, true);
     }
+    function jouerRadio(i, t, duree) {
+      const piste = pisteRadio, mesure = Math.floor(i / 16), k = i % 16;
+      const racine = piste.racines[Math.floor(mesure / 2) % piste.racines.length];
+      if (piste.grosse.includes(k)) frappe(t, 'g');
+      if (k === 4 || k === 12) frappe(t, 'c');
+      if (k % 4 === 2) frappe(t, 'h');
+      if (k % 2) return;
+      const croche = k / 2;
+      note(t, 'triangle', hz(racine + piste.basse[croche]), duree * 1.5, .27, 780);
+      const melodie = piste.motif[(croche + (mesure % 2) * 2) % 8];
+      if (melodie !== null) note(t, piste.timbre, hz(racine + 24 + melodie), duree * 1.6, .10, 2400, .012, true);
+    }
     function tic() {
       if (!musiqueOn || !pret) return;
-      const maintenant = ctx.currentTime;
-      if (prochain < maintenant - 0.2) prochain = maintenant + 0.05;   // onglet ralenti : on reprend sans rafale
-      while (prochain < maintenant + 0.15) { jouerPas(pas, prochain); pas = (pas + 1) % 256; prochain += DOUBLE; }
+      const maintenant = ctx.currentTime, duree = pisteRadio ? 15 / pisteRadio.tempo : DOUBLE;
+      if (prochain < maintenant - 0.2) prochain = maintenant + 0.05;
+      while (prochain < maintenant + 0.15) {
+        if (pisteRadio) jouerRadio(pas, prochain, duree);
+        else jouerPas(pas, prochain);
+        pas = (pas + 1) % 256; prochain += duree;
+      }
     }
-    // Lance (true) ou coupe (false) le thème, en fondu. Sans effet avant le premier geste (demarrer).
-    function musique(active) {
+    function musique(titre, station = 0) {
       if (!pret) return;
-      const t = ctx.currentTime;
-      if (active && !musiqueOn) {
+      const piste = titre ? null : RADIOS[station - 1] || null;
+      const active = !!(titre || piste), t = ctx.currentTime;
+      if (active === musiqueOn && piste === pisteRadio) return;
+      pisteRadio = piste; musiqueOn = active;
+      if (active) {
         if (!busMus) initMusique();
-        musiqueOn = true; pas = 0; prochain = t + 0.06;
-        rampe(busMus.gain, 0.9, t, 0.6); rampe(busMot.gain, vols.moteur * SOUS_MUSIQUE, t, 0.6);
-        minuteur = setInterval(tic, 25); tic();
-      } else if (!active && musiqueOn) {
-        musiqueOn = false; clearInterval(minuteur); minuteur = null;
-        rampe(busMus.gain, 0, t, 0.5); rampe(busMot.gain, vols.moteur, t, 0.5);
+        pas = 0; prochain = t + .06;
+        echo.delayTime.value = (piste ? 15 / piste.tempo : DOUBLE) * 3;
+        rampe(busMus.gain, piste ? .30 : .9, t, piste ? .30 : .6);
+        rampe(busMot.gain, vols.moteur * (piste ? 1 : SOUS_MUSIQUE), t, .6);
+        if (minuteur === null) minuteur = setInterval(tic, 25);
+        tic();
+      } else {
+        clearInterval(minuteur); minuteur = null;
+        rampe(busMus.gain, 0, t, .5); rampe(busMot.gain, vols.moteur, t, .5);
       }
     }
 
@@ -1038,7 +1068,7 @@
       if (pret) for (const v of voixKlaxon) if (ctx.currentTime < v.finA) klaxonsActifs++;
       const joueurs = pret ? 1 + (deuxJoueurs || ctx.currentTime < joueur2LibereA ? 1 : 0) : 0;
       // les claquements d'échappement ont leur propre budget, à part de celui des moteurs
-      return { actif: pret, voix: joueurs + rivaux + fondus, joueurs, rivaux, fondus, budget: 2 + MAX_RIVAUX, musique: musiqueOn,
+      return { actif: pret, voix: joueurs + rivaux + fondus, joueurs, rivaux, fondus, budget: 2 + MAX_RIVAUX, musique: musiqueOn && !pisteRadio, radio: pisteRadio?.nom || null,
         echappement: { voix: pret ? voixEch.length : 0, actives, budget: ECH_VOIX, parImage: ECH_PAR_IMAGE, joues: echJoues, ignores: echIgnores },
         klaxons: { voix: pret ? voixKlaxon.length : 0, actives: klaxonsActifs, budget: KLAXON_VOIX, dureeMax: DUREES_KLAXON.mariage, joues: klaxonsJoues, ignores: klaxonsIgnores } };
     }
@@ -1046,7 +1076,7 @@
     return { demarrer, regler, mettreAJour, couperRaclements, evenement, echappement, klaxon, musique, foule, pluie, suspendre, reprendre, stats };
   }
 
-  B.son = { creer, creerRaclement, suivreRaclement, matiereRaclement, frequenceAllumage, frequenceCycle, spectreMoteur, coupure, gainDistance, doppler, panoramique, selectionnerRivaux, MAX_RIVAUX, THEME,
+  B.son = { creer, creerRaclement, suivreRaclement, matiereRaclement, frequenceAllumage, frequenceCycle, spectreMoteur, coupure, gainDistance, doppler, panoramique, selectionnerRivaux, MAX_RIVAUX, THEME, RADIOS,
     synthEchappement, NIVEAU_ECH, ECH_VOIX, ECH_PAR_IMAGE, ECH_LATENCE,
     KLAXONS, DUREES_KLAXON, KLAXON_VOIX, NIVEAU_KLAXON, normaliserKlaxon, synthKlaxons };
 })(globalThis.BITUME = globalThis.BITUME || {});

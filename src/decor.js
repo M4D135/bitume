@@ -51,8 +51,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const b = -Math.asin(Math.max(-1, Math.min(1, ax[2])));
     return [Math.atan2(ay[2], az[2]), b, Math.atan2(ax[1], ax[0])];
   }
-  function base(avant, haut) {
-    const la = Math.hypot(avant[0], avant[1], avant[2]) || 1, x = avant.map(v => v / la);
+  function base(avant, haut, longueur) {
+    const la = (longueur ?? Math.hypot(avant[0], avant[1], avant[2])) || 1, x = avant.map(v => v / la);
     const p = haut[0] * x[0] + haut[1] * x[1] + haut[2] * x[2];
     let y = [haut[0] - p * x[0], haut[1] - p * x[1], haut[2] - p * x[2]];
     const ly = Math.hypot(y[0], y[1], y[2]) || 1; y = y.map(v => v / ly);
@@ -379,7 +379,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     return out;
   }
 
-  function nappesRoute(c, th, lim, ecologie = null, saison = null, reperes = null, pont = null, organique = false, neigeVolume = false) {
+  function* nappesRouteEtapes(c, th, lim, ecologie, saison, reperes, pont, organique, neigeVolume, cadence) {
     const w = c.largeur / 2, n = c.n, LIGNES = 60, liste = [];
     const largeurBord = 1.2, hautVibreur = .05, basBord = -.015;
     const eclairage = B.chaussee?.creerNormalesRuban?.(c, largeurBord, hautVibreur - basBord);
@@ -450,7 +450,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const t=fbm((.82*x+.57*z)/91,(.82*z-.57*x)/91,c.graine+391,2);
       const fin=organique ? fbm(x/17,z/17,c.graine+733,2) : .5;
       const e=ecologie?.echantillonner(x,z,habitat);
-      function teinter(p) {
+      return part===0 ? teinter(paletteRoute,t,fin,e) : part===1 ? teinter(paletteB,t,fin,e) : melange(teinter(paletteRoute,t,fin,e),teinter(voisineRoute || paletteB,t,fin,e),part);
+    }
+    function teinter(p,t,fin,e) {
         let col=p.aride?melange(p.terre,p.sable,t):p.volcanique?melange(p.terre,p.herbe,lisse(.34,.78,t)):melange(p.herbe,p.herbeClaire,.19+.56*t);
         if (e) col=couleurPrairie(p,col,e);
         if (organique) {
@@ -459,8 +461,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         }
         return col;
       }
-      return part===0 ? teinter(paletteRoute) : part===1 ? teinter(paletteB) : melange(teinter(paletteRoute),teinter(voisineRoute || paletteB),part);
-    }
     function pigmentRoute(couleur, d, type, ageG, ageD, raccord) {
       const exposition = lisse(.38, 1, Math.abs(d) / w) * (d < 0 ? ageG : ageD);
       const ton = type === 'ligne' ? .94 - .21 * exposition : 1.10 - .27 * raccord + .115 * exposition;
@@ -469,12 +469,26 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const reliefBords = [{}, {}];
     const premA = new Int32Array(bandes.length), premB = new Int32Array(bandes.length);
     const limiteBoucle = c.ouvert ? n - 1 : n;
+    // Un lot possède ses propres tampons. Le chargement progressif peut rendre la main
+    // entre deux lots sans publier une chaussée partiellement construite.
+    let limiteTemps = cadence ? performance.now() + cadence.budget : 0;
     for (let debut = 0; debut < limiteBoucle; debut += LIGNES) {
+      construireLot(debut);
+      if (cadence && performance.now() >= limiteTemps) {
+        yield 'route-lots';
+        limiteTemps = performance.now() + cadence.budget;
+      }
+    }
+    return liste;
+
+    function construireLot(debut) {
       const fin = Math.min(limiteBoucle, debut + LIGNES);
-      const nap = nappe((fin - debut + 1) * bandes.length * 2), herbeTriangles = [], surfacesPhysX = [];
+      // Chaque changement de peinture peut répéter les deux sommets qui terminent la bordure.
+      const nap = nappe((fin - debut + 1) * (bandes.length + 2) * 2), herbeTriangles = [], surfacesPhysX = [];
       premA.fill(-1);
-      for (let i = debut; i <= fin; i++) {
-        const f = cadre(c, i), no = [Math.sin(f.devers) * f.r[0], Math.cos(f.devers), Math.sin(f.devers) * f.r[2]];
+      function emettreRangee(i) {
+        const f = cadre(c, i), sinDevers = Math.sin(f.devers), tanDevers = Math.tan(f.devers);
+        const no = [sinDevers * f.r[0], Math.cos(f.devers), sinDevers * f.r[2]];
         eclairage?.preparerRangee(f);
         const limG = lim.G[f.i], limD = lim.D[f.i];
         const voie = c.stands && B.circuit.bandeStands(c, f.s, intervalleStands);
@@ -490,6 +504,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const raccordEnrobe = organique ? lisse(.46,.53,usine) : 0;
         const ageG = organique ? bruit(distance/37, 11, c.graine+1031) : 0;
         const ageD = organique ? bruit(distance/45, 17, c.graine+1031) : 0;
+        let dernierBord = NaN, derniereCouleur;
         const vib = c.vibreur[f.i], tranche = Math.floor(distance / 4) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
@@ -516,15 +531,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             // bande q sur `enrobe` : les bords partagés sont calculés par la même expression, sans fente ni recouvrement
             const q = bandes[b][2], de = 2 * w - .6;
             d0 = q === 0 ? -w + .3 : -w + .3 + de * q / enrobe; d1 = q === enrobe - 1 ? w - .3 : -w + .3 + de * (q + 1) / enrobe;
-            y0 = hauteurRoute(f, d0, w); y1 = hauteurRoute(f, d1, w); mat = matAsphalte; col = couleurEnrobe;
+            y0 = (f.y - Math.max(-w,Math.min(w,d0)) * tanDevers); y1 = (f.y - Math.max(-w,Math.min(w,d1)) * tanDevers); mat = matAsphalte; col = couleurEnrobe;
           }
           else {
-            const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = hauteurRoute(f, bord * w, w);
+            const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = (f.y - bord * w * tanDevers);
             const ext = limite + (surPont ? 3.3 : 4);
             // Dévers fort (> 7°, anneau des Alizés) : côté extérieur haut, prolonger doucement la pente
             // sur la bordure et le dégagement (plafonné sous 1,5 m) pour supprimer l'arête vive de 40°.
-            const fortExt = bord > 0 && Math.abs(f.devers) > .12 && (-bord * Math.tan(f.devers)) > 0;
-            const penteExt = fortExt ? -bord * Math.tan(f.devers) : 0;
+            const fortExt = bord > 0 && Math.abs(f.devers) > .12 && (-bord * tanDevers) > 0;
+            const penteExt = fortExt ? -bord * tanDevers : 0;
             const dBordBank = fortExt ? Math.min(.85, largeurBord * penteExt * .75) : 0;
             const dHerbeBank = fortExt ? Math.min(.55, .35 * penteExt * Math.min(2.2, Math.max(0, ext - w - 1.2))) : 0;
             const surStandNeige = cote === coteStands && c.stands && f.s >= c.stands.debut - 14 && f.s <= c.stands.fin + 14;
@@ -578,7 +593,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               n1 = [bord * .24 * f.r[0], .97, bord * .24 * f.r[2]];
               mat = 25; colPied = [.96, .98, 1.0]; colBordExt = [.89, .94, .99];
               if (cote < 0) { const tmp = colPied; colPied = colBordExt; colBordExt = tmp; }
-            } else if (type === 'ligne') { d0 = bord * (w - .3); d1 = bord * w; y0 = hauteurRoute(f, d0, w); y1 = yBord; mat = 14.25; col = blanc; }
+            } else if (type === 'ligne') { d0 = bord * (w - .3); d1 = bord * w; y0 = (f.y - Math.max(-w,Math.min(w,d0)) * tanDevers); y1 = yBord; mat = 14.25; col = blanc; }
             else if (type === 'bord') {
               d0 = bord * w; d1 = bord * (w + largeurBord); y0 = yBord;
               const avec = cote < 0 ? (vib & 1) : (vib & 2);
@@ -629,7 +644,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             n0 = normaleG; n1 = normaleD;
           }
           const p0 = pointPlan(f, d0, y0), p1 = pointPlan(f, d1, y1);
-          let col0 = colPied || col || teinteBord(p0[0],p0[2],part), col1 = colBordExt || col || teinteBord(p1[0],p1[2],part);
+          let col0 = colPied || col || (d0 === dernierBord ? derniereCouleur : teinteBord(p0[0],p0[2],part));
+          let col1 = colBordExt || col;
+          if (!col1) {
+            col1 = teinteBord(p1[0],p1[2],part);
+            dernierBord = d1; derniereCouleur = col1;
+          }
           if (organique && (type === 'asphalte' || type === 'ligne')) {
             // Une réfection récente a moins de granulats mis à nu. La peinture
             // s’use différemment sur les deux rives et garde son contraste de nuit.
@@ -653,7 +673,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             // que le rouge se diffuse dans le blanc ou l'herbe, quel que soit le sommet provoquant.
             if (type==='bord' && (nap.s[pa*13+9]!==mat || col && nap.s[pa*13+10]!==Math.fround(col[0]))) {
               const reprendre=v=>{
-                const k=v*13, p=Array.from(nap.s.subarray(k,k+3)), n=Array.from(nap.s.subarray(k+3,k+6));
+                const k = v * 13, s = nap.s;
+                const p = [s[k], s[k+1], s[k+2]], n = [s[k+3], s[k+4], s[k+5]];
                 return sommet(nap,p,n,mat,col || teinteBord(p[0],p[2],part));
               };
               pa=reprendre(pa); pb=reprendre(pb);
@@ -667,11 +688,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           premA[b] = ia; premB[b] = ib;
         }
       }
+      for (let i = debut; i <= fin; i++) emettreRangee(i);
       const fini = finir(nap);
       Object.defineProperties(fini, { herbeTriangles: { value: herbeTriangles }, surfaceType: { value: 'accotement' }, surfacesPhysX: { value: new Uint8Array(surfacesPhysX) } });
       liste.push(fini);
     }
-    return liste;
   }
 
   // Le tracé du rallye a ses propres tangentes et son altitude. Ses deux rives
@@ -900,7 +921,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     return colonnes;
   }
-  function nappesTerrain(c, th, interroger, g, ecologie = null, organique = false, saison = null, cachePanorama = null, pont = null, chausseesOvale = null, corridor = false, cacheRelief = null, decorCinema = false, neigeVolume = false, horizonMode = null) {
+  function* nappesTerrainEtapes(c, th, interroger, g, ecologie = null, organique = false, saison = null, cachePanorama = null, pont = null, chausseesOvale = null, corridor = false, cacheRelief = null, decorCinema = false, neigeVolume = false, horizonMode = null, cadence = null) {
     const estSansFin = !!c.sansFinFenetre;
     if (estSansFin) {
       // Les caractéristiques propres aux circuits fixes (mer globale, massif centré
@@ -1101,13 +1122,23 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (pont) h = B.destinations.reliefPontFjord(c, pont, x, z, q, h);
       return { h, d };
     };
-    function calculerGrille() {
-      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    function calculerRangee(j) {
+      for (let i = 0; i < nx; i++) {
         const r = hauteur(x0 + i * pasT, z0 + j * pasT, j*nx+i); H[j * nx + i] = r.h; D[j * nx + i] = r.d;
       }
     }
-    if(cacheRelief) B.cacheRelief.grille(cacheRelief,nx,nz,x0,z0,pasT,[H,D,poidsSol,poidsPigments],calculerGrille);
-    else calculerGrille();
+    function* calculerGrille() {
+      let limiteTemps = cadence ? performance.now() + cadence.budget : 0;
+      for (let j = 0; j < nz; j++) {
+        calculerRangee(j);
+        if (cadence && performance.now() >= limiteTemps) {
+          yield 'terrain-altitudes';
+          limiteTemps = performance.now() + cadence.budget;
+        }
+      }
+    }
+    if (cacheRelief) yield* B.cacheRelief.grilleEtapes(cacheRelief,nx,nz,x0,z0,pasT,[H,D,poidsSol,poidsPigments],calculerGrille);
+    else yield* calculerGrille();
     if (chausseesOvale) degagerTerreOvale(c,interroger,chausseesOvale, H, x0, z0, nx, nz, pasT, c.partition !== 'ovale-des-forges' && !c.croisement);
     const lagon = secondaire?.theme === 'corail' && poidsSol
       ? B.lagon.construire(c, secteurs, interroger, { x0,z0,nx,nz,pas:pasT,H,D,poidsSol,alterne:organique }, { nappe,sommet,finir }) : null;
@@ -1241,7 +1272,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     } : null;
     const rayonProcheCinema = etendu ? 410 : 290, rayonJupeCinema = etendu ? 980 : 720;
     const coteTuile = TUILE + 1, indicesTuile = new Uint16Array(coteTuile * coteTuile);
-    for (let tj = 0; tj < nz - 1; tj += TUILE) for (let ti = 0; ti < nx - 1; ti += TUILE) {
+    function emettreTuile(ti, tj) {
       const finI = Math.min(nx - 1, ti + TUILE), finJ = Math.min(nz - 1, tj + TUILE);
       // Une tuile entièrement hors des abords n'alimente aucun semis. Garder son
       // relief comme horizon, sans envoyer sa géométrie dans la découpe de l'herbier.
@@ -1253,7 +1284,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           if (dist <= rayonProcheCinema || (lagon && lagon.contientCellule(i, j))) { dansProche = true; break; }
           if (dist <= rayonJupeCinema) dansJupe = true;
         }
-        if (!dansProche && !dansJupe) continue;
+        if (!dansProche && !dansJupe) return;
         if (!dansProche) { horizon = true; jupeCinema = true; }
       }
       if (!jupeCinema) for(let j=tj;horizon && j<=finJ;j++) for(let i=ti;i<=finI;i++) {
@@ -1349,27 +1380,30 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
       if (nap.i.length) {
         const fini = finir(nap), herbeTriangles = [];
-        for (let k = 0; !horizon && k < fini.indices.length; k += 3) {
-          let herbe = true;
-          for (let v = 0; v < 3; v++) {
-            const id = fini.indices[k + v] * 13;
-            if (fini.sommets[id + 9] !== 8 || fini.sommets[id + 4] < .7
-              || (th.eau !== undefined && fini.sommets[id + 1] < th.eau + 2.2)) herbe = false;
+        if (!horizon) {
+          const aptes = new Uint8Array(fini.sommets.length / 13);
+          for (let i = 0, off = 0; i < aptes.length; i++, off += 13) {
+            if (fini.sommets[off + 9] !== 8 || fini.sommets[off + 4] < .7
+              || (th.eau !== undefined && fini.sommets[off + 1] < th.eau + 2.2)) continue;
+            if (littoral && littoral.distance(fini.sommets[off], fini.sommets[off + 2]) > -26) continue;
+            if (lagon && Number.isFinite(lagon.niveauEauA(fini.sommets[off], fini.sommets[off + 2]))) continue;
+            aptes[i] = 1;
           }
-          if (herbe && littoral) for (let v=0; v<3; v++) {
-            const off=fini.indices[k+v]*13;
-            if (littoral.distance(fini.sommets[off],fini.sommets[off+2])>-26) { herbe=false; break; }
-          }
-          if (herbe && lagon) for (let v=0; v<3; v++) {
-            const off=fini.indices[k+v]*13;
-            if (Number.isFinite(lagon.niveauEauA(fini.sommets[off],fini.sommets[off+2]))) { herbe=false; break; }
-          }
-          if (herbe) herbeTriangles.push(k);
+          for (let k = 0; k < fini.indices.length; k += 3)
+            if (aptes[fini.indices[k]] && aptes[fini.indices[k + 1]] && aptes[fini.indices[k + 2]]) herbeTriangles.push(k);
         }
         Object.defineProperties(fini, { herbeTriangles: { value: herbeTriangles }, surfaceType: { value: jupeCinema ? 'panorama' : 'terrain' } });
         if(horizon) Object.defineProperty(fini,'horizon',{value:true});
         if (coefficientsSaison) Object.defineProperty(fini,'coefficientsSaison',{value:Uint8Array.from(coefficientsSaison),configurable:true});
         liste.push(fini);
+      }
+    }
+    let limiteTuiles = cadence ? performance.now() + cadence.budget : 0;
+    for (let tj = 0; tj < nz - 1; tj += TUILE) for (let ti = 0; ti < nx - 1; ti += TUILE) {
+      emettreTuile(ti, tj);
+      if (cadence && performance.now() >= limiteTuiles) {
+        yield 'terrain-tuiles';
+        limiteTuiles = performance.now() + cadence.budget;
       }
     }
     if (lagon) liste.push(lagon.eau);
@@ -2499,12 +2533,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const decorCinema = options.decorCinema === true;
     const neigeVolume = decorCinema || options.neigeVolume === true;
     const horizonMode = options.horizon || null;
-    const nappes = nappesRoute(c, th, lim, qualite === 'low' ? null : ecologie, saison, reperes, pontFjord, organique, neigeVolume);
+    const nappes = yield* nappesRouteEtapes(c, th, lim, qualite === 'low' ? null : ecologie, saison, reperes, pontFjord, organique, neigeVolume, cadence);
     const chemins = nappesChemins(c, th, lim, interroger, saison);
     nappes.push(...chemins);
     yield 'route';
-    const terrain = nappesTerrain(c, th, interroger, g, qualite === 'low' ? null : ecologie, options.organique === true, saison, options.cachePanorama, pontFjord,
-      c.partition === 'ovale-des-forges' || c.rallye || c.croisement ? nappes : null, options.decorProgressif === true, options.cacheRelief, decorCinema, neigeVolume, horizonMode);
+    const terrain = yield* nappesTerrainEtapes(c, th, interroger, g, qualite === 'low' ? null : ecologie, options.organique === true, saison, options.cachePanorama, pontFjord,
+      c.partition === 'ovale-des-forges' || c.rallye || c.croisement ? nappes : null, options.decorProgressif === true, options.cacheRelief, decorCinema, neigeVolume, horizonMode, cadence);
     raccorderTalus(chemins, terrain.solRendu || terrain.sol);
     yield 'terrain';
     const surChemin = c.rallye && B.rallye.emprise(c);
@@ -2514,7 +2548,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const architecture = options.batiments !== false && B.batiments ? { maisons: [], stands: [] } : null;
     if (saison) {
       const habitat = {}, couleur = [0, 0, 0], teinte = [0, 0, 0], autreTeinte = [0, 0, 0];
+      let limitePigments = cadence ? performance.now() + cadence.budget : 0;
       for (const n of nappes.concat(terrain.liste)) {
+        if (cadence && performance.now() >= limitePigments) {
+          yield 'saison-pigments';
+          limitePigments = performance.now() + cadence.budget;
+        }
         if (n.surfaceType === 'panorama') continue;
         if (n.surfaceType!=='accotement' && n.surfaceType!=='terrain') continue;
         // Le voile saisonnier ne touche que l'herbe véritable (mêmes triangles que la plantation
@@ -2568,8 +2607,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       let l = groupes.get(cle); if (!l) groupes.set(cle, l = { objets: [], loin: [], lointain: i < 0 }); return l;
     };
     const mobilesPhysX = [];
-    const ajouter = (objets, loin, x, z) => {
-      const q = interroger(x, z, 300, true), proche = q.i >= 0 && q.d < 330, l = lotDe(x, z, proche ? q.i : -1);
+    const ajouter = (objets, loin, x, z, procheConnu) => {
+      const q = procheConnu && procheConnu.d < 120 ? procheConnu : interroger(x, z, 300, true), proche = q.i >= 0 && q.d < 330, l = lotDe(x, z, proche ? q.i : -1);
       for (const o of objets) {
         if (o.mobilePhysX) mobilesPhysX.push(o); else l.objets.push(o);
       }
@@ -2618,8 +2657,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       let cumulCourbure = 0;
       if (sens) for (let j = 0; j < PAS_G; j++) cumulCourbure += c.courbure[(i + j) % c.n];
       const coteLed = sens && sens * cumulCourbure >= PAS_G / B.virages.RAYON_SERRE ? -sens : 0;
+      const f0 = cadre(c, i), f1 = cadre(c, i + PAS_G);
       for (const cote of [-1, 1]) {
-        const f0 = cadre(c, i), f1 = cadre(c, i + PAS_G), L0 = (cote < 0 ? lim.G : lim.D)[f0.i], L1 = (cote < 0 ? lim.G : lim.D)[f1.i];
+        const L0 = (cote < 0 ? lim.G : lim.D)[f0.i], L1 = (cote < 0 ? lim.G : lim.D)[f1.i];
         const yAcc = (f, L) => {
           const yb = hauteurRoute(f, cote * w, w);
           if (!(cote > 0 && Math.abs(f.devers) > .12 && (-cote * Math.tan(f.devers)) > 0)) return yb - .02 * (L - w - 1.2);
@@ -2630,7 +2670,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const y0 = yAcc(f0, L0), y1 = yAcc(f1, L1);
         const p0 = pointPlan(f0, cote * L0, y0), p1 = pointPlan(f1, cote * L1, y1);
         const dir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], long = Math.hypot(...dir);
-        const [ax, ay, az] = base(dir, [0, 1, 0]), rot = angles(ax, ay, az);
+        const [ax, ay, az] = base(dir, [0, 1, 0], long), rot = angles(ax, ay, az);
         const milieu = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
         if (surChemin && (surChemin(milieu[0],milieu[2],.55) || surChemin(p0[0],p0[2],.55) || surChemin(p1[0],p1[2],.55))) continue;
         if (ovale && cote>0) {
@@ -3062,11 +3102,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (B.botanique && B.botanique.TRONC_LOINTAIN && tronc && tronc.mat === B.botanique.matiere('ecorce') && !loin.includes(tronc))
         l.loin.push({ shape: B.botanique.TRONC_LOINTAIN, p: tronc.p.slice(), s: tronc.s.slice(), r: tronc.r.slice(), mat: tronc.mat, color: tronc.color.slice() });
     }
-    function saisonArbre(objets, loin, x, z, essence = th.essence, solSource = null, paysage = null) {
+    function saisonArbre(objets, loin, x, z, essence = th.essence, solSource = null, paysage = null, habitatLu = false) {
       const saisonArbreLocale = paysage ? paysage.saison : saisonA(x, z);
-      const pied = objets.find(o => o.collision === 'tronc'), h = pied.s[1] / .84, sol = pied.p[1] - h * .42 + .2;
+      let pied, h, sol;
+      if (saisonArbreLocale) {
+        pied = objets.find(o => o.collision === 'tronc'); h = pied.s[1] / .84; sol = pied.p[1] - h * .42 + .2;
+      }
       const milieu = paysage ? paysage.ecologie : ecologie;
-      if (milieu) milieu.echantillonner(x, z, habitatArbre);
+      if (milieu && !habitatLu) milieu.echantillonner(x, z, habitatArbre);
       // Forêt basse mêlée aux conifères : choix spatial stable, indépendant de la saison et du hasard
       // historique. Le tronc solide conserve exactement sa position et ses dimensions. Au-dessus de
       // la bande basse, seuls les conifères historiques restent ; aucun arbre n'est ajouté au col.
@@ -3090,6 +3133,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const detailNu = objets.some(o => o.collision !== 'tronc' && o.shape !== B.botanique.COURONNE_ALLEE && o.shape.startsWith('arbre-')) ? qualite : 'low';
         habiller(objets, loin, essence, detailNu, h, pied.r[0], pied.color, true);
       }
+      if (!saisonArbreLocale && !th.baikal) {
+        function marquer(o) {
+          if (o.collision === 'tronc' || couronneArbre(o)) {
+            Object.defineProperty(o, 'essenceArbre', {value:essence});
+            Object.defineProperty(o, 'partieArbre', {value:o.collision === 'tronc' ? 'tronc' : 'feuillage'});
+          }
+        }
+        for (const o of objets) marquer(o);
+        for (const o of loin) if (!o.partieArbre) marquer(o);
+        return;
+      }
       const parties = new Set(objets.concat(loin));
       if (saisonArbreLocale) {
         for (const o of parties) if (!nu && couronneArbre(o) && o.color) {
@@ -3108,7 +3162,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         if (o.collision === 'tronc' && essence === 'feuillu') o.color = [.70, .72, .65];
       }
     }
-    function retenirArbre(objets, loin, x, z, essence = th.essence, paysage = null) {
+    function retenirArbre(objets, loin, x, z, essence = th.essence, paysage = null, procheConnu = null) {
       if (dansReserve(x,z,5)) return;
       if (surChemin) {
         const tronc = objets.find(o => o.collision === 'tronc');
@@ -3124,8 +3178,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const milieu = paysage ? paysage.ecologie : ecologie;
       const richesse = milieu ? milieu.echantillonner(x, z, habitatArbre).boisement : 1;
       if (!(paysage?.th || th).pacifique && (richesse < .08 || hache(Math.round(x * 8), Math.round(z * 8), g + 337) > richesse)) return;
-      saisonArbre(objets, loin, x, z, essence, null, paysage);
-      ajouter(objets, loin, x, z); positionsArbres.push([x, z]);
+      saisonArbre(objets, loin, x, z, essence, null, paysage, true);
+      ajouter(objets, loin, x, z, procheConnu); positionsArbres.push([x, z]);
       if (casesArbres) rangerArbre(objets, loin, x, z);
     }
     const distanceDepart = i => c.sansFinFenetre ? c.sansFinFenetre.sOrigine + i*c.pas : Math.abs(B.circuit.ecart(c, 0, i*c.pas));
@@ -3145,7 +3199,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const pasArbres = th.karstique ? Math.max(denseArbres ? 4 : 7, Math.ceil(c.n / (denseArbres ? 180 : 72))) : (denseArbres ? 4 : 7);
       const minDistArbre = denseArbres ? 19 : 30;
       const rayonDepartArbre = denseArbres ? 180 : 320, distDepartArbre = denseArbres ? 44 : 90;
+      let limiteArbres = cadence ? performance.now() + cadence.budget : 0;
       for (let i = 0; i < c.n && nombre < MAX; i += pasArbres) {   // historique : un plan par 14 m de piste (8 m en mode dense)
+        if (cadence && performance.now() >= limiteArbres) {
+          yield 'arbres-bords';
+          limiteArbres = performance.now() + cadence.budget;
+        }
         const f = cadre(c, i);
         for (const cote of [-1, 1]) {
           for (let essai = 0; essai < 3; essai++) {        // si la place est prise (eau, roche, tribunes), on tente une autre distance
@@ -3162,28 +3221,34 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const objets = [], loin = [];
             const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
             arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
-            retenirArbre(objets, loin, jx, jz, essence, paysage); nombre++;
+            retenirArbre(objets, loin, jx, jz, essence, paysage, q); nombre++;
             break;
           }
         }
       }
       const [bx0, bz0, bx1, bz1] = bornes, PAS_A = denseArbres ? 9 : 11;
-      for (let z = bz0 + 40; z < bz1 - 40 && nombre < MAX; z += PAS_A) for (let x = bx0 + 40; x < bx1 - 40 && nombre < MAX; x += PAS_A) {
-        const jx = x + (hache(x, z, g) - .5) * PAS_A * .9, jz = z + (hache(z, x, g + 1) - .5) * PAS_A * .9;
-        const q = interroger(jx, jz, 120, true);
-        const dist = q.i < 0 ? 999 : q.d;
-        if (dist < minDistArbre || dist > 460 || (q.i >= 0 && dist < 48 && sousTunnel(q.i))) continue;
-        const tache = fbm(jx / 210, jz / 210, g + 21, 3);
-        const seuil = 1 - (denseArbres ? Math.min(.88, th.densite + .18) : th.densite) + lisse(minDistArbre, 60, dist) * -.08 + lisse(200, 460, dist) * .12;
-        if (tache < seuil) continue;
-        const y = terrain.sol(jx, jz);
-        if (th.eau !== undefined && y < th.eau + 2.5) continue;
-        if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
-        if (q.i >= 0 && distanceDepart(q.i) < rayonDepartArbre && dist < distDepartArbre) continue; // abords des tribunes et des stands
-        const objets = [], loin = [];
-        const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
-        arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
-        retenirArbre(objets, loin, jx, jz, essence, paysage); nombre++;
+      for (let z = bz0 + 40; z < bz1 - 40 && nombre < MAX; z += PAS_A) {
+        if (cadence && performance.now() >= limiteArbres) {
+          yield 'arbres-terrain';
+          limiteArbres = performance.now() + cadence.budget;
+        }
+        for (let x = bx0 + 40; x < bx1 - 40 && nombre < MAX; x += PAS_A) {
+          const jx = x + (hache(x, z, g) - .5) * PAS_A * .9, jz = z + (hache(z, x, g + 1) - .5) * PAS_A * .9;
+          const q = interroger(jx, jz, 120, true);
+          const dist = q.i < 0 ? 999 : q.d;
+          if (dist < minDistArbre || dist > 460 || (q.i >= 0 && dist < 48 && sousTunnel(q.i))) continue;
+          const tache = fbm(jx / 210, jz / 210, g + 21, 3);
+          const seuil = 1 - (denseArbres ? Math.min(.88, th.densite + .18) : th.densite) + lisse(minDistArbre, 60, dist) * -.08 + lisse(200, 460, dist) * .12;
+          if (tache < seuil) continue;
+          const y = terrain.sol(jx, jz);
+          if (th.eau !== undefined && y < th.eau + 2.5) continue;
+          if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
+          if (q.i >= 0 && distanceDepart(q.i) < rayonDepartArbre && dist < distDepartArbre) continue; // abords des tribunes et des stands
+          const objets = [], loin = [];
+          const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
+          arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
+          retenirArbre(objets, loin, jx, jz, essence, paysage, q); nombre++;
+        }
       }
 
       if (th.pacifique) {
@@ -3496,6 +3561,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     if (Sstand) {
       // Avec trois dimensions de 64 m au plus, rayon et couronne restent sous la garde de 64 m.
       const xmin=xMinStand-64, xmax=xMaxStand+64, zmin=zMinStand-64, zmax=zMaxStand+64;
+      const refuses = new Set();
       function libre(o) {
         if (!o.p || !o.s) return true;
         if ((o.p[0]<xmin || o.p[0]>xmax || o.p[2]<zmin || o.p[2]>zmax) &&
@@ -3504,7 +3570,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         let rayon=Math.hypot(o.s[0],o.s[2])*.5+.2;
         // Si la couronne d'un grand arbre mord sur les stands, retirer aussi son tronc (zéro poteau nu).
         if (organique && (o.collision === 'tronc' || o.partieArbre === 'tronc')) rayon = Math.max(rayon, o.s[1] * .55);
-        return !dansReserve(o.p[0],o.p[2],rayon);
+        if (refuses.has(o)) return false;
+        if (dansReserve(o.p[0],o.p[2],rayon)) {refuses.add(o); return false;}
+        emprisesVerifiees.add(o); return true;
       }
       function degager(liste) {
         let i=0;

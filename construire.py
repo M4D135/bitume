@@ -98,6 +98,7 @@ MODULES = [
     'effets-saison.js',
     'aurores.js',
     'carene.js',
+    'trafic-civil.js',  # circulation bidirectionnelle de la Route sans fin
     'humain-donnees.js',
     'humain-corps.js',
     'public-shaders.js',

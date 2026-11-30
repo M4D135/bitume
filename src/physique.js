@@ -37,11 +37,12 @@
     out[2] = z + qw * tz + qx * ty - qy * tx; return out;
   }
   function monde(p, local, out) { tourner(p, local, out); out[0] += p[0]; out[1] += p[1]; out[2] += p[2]; return out; }
-  function quaternion(cap, tangage, roulis) {
+  function quaternion(cap, tangage, roulis, sortie = [0,0,0,1]) {
     // Ry(-cap) Rz(tangage) Rx(roulis), mêmes axes que voiture.attitude.
     const cy = Math.cos(cap / 2), sy = -Math.sin(cap / 2), cz = Math.cos(tangage / 2), sz = Math.sin(tangage / 2), cx = Math.cos(roulis / 2), sx = Math.sin(roulis / 2);
-    return [cy * cz * sx + sy * sz * cx, sy * cz * cx + cy * sz * sx,
-      cy * sz * cx - sy * cz * sx, cy * cz * cx - sy * sz * sx];
+    sortie[0]=cy * cz * sx + sy * sz * cx; sortie[1]=sy * cz * cx + cy * sz * sx;
+    sortie[2]=cy * sz * cx - sy * cz * sx; sortie[3]=cy * cz * cx - sy * sz * sx;
+    return sortie;
   }
   // Distance au sommet témoin : si le point est à moins de la moitié de la
   // distance de tout segment écarté, l’inégalité triangulaire garantit que
@@ -524,6 +525,7 @@
         appliquer(ph, dt);
       }
     }
+    if (co.sansFin && co.c.sansFinFenetre) B.traficCivil?.actualiser(co);
     p.world.step(dt); p.pas++;
     for (const ph of p.voitures) {
       if (ph.distant) {

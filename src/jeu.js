@@ -69,7 +69,7 @@
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
-  const DEFAUT = { vehicule: 'monoplace', teinte205: 'rouge-vallelunga', vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
+  const DEFAUT = { stationRadio: 0, vehicule: 'monoplace', teinte205: 'rouge-vallelunga', vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })() };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
@@ -111,6 +111,7 @@
   }
   for (const [cle, valeurs] of Object.entries({ carte: ['oui', 'non'], cartePosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], carteTaille: ['petite', 'normale', 'grande'], annoncesVirages: ['non', 'ecran', 'voix'] }))
     if (!valeurs.includes(reglages[cle])) reglages[cle] = DEFAUT[cle];
+  if (!Number.isInteger(reglages.stationRadio) || reglages.stationRadio < 0 || reglages.stationRadio > B.son.RADIOS.length) reglages.stationRadio = 0;
   const sauverReglages = () => {
     // en course (changement de vue au clavier ou à la manette), l'écriture attend la file
     if (!session || !session.reglagesReference) {
@@ -1056,7 +1057,7 @@
 
   function boutonsAnnulationManette(p) {
     const tenu = i => !!(p.buttons[i]?.pressed || p.buttons[i]?.value > .5);
-    return Number(tenu(8)) | (Number(tenu(9)) << 1);
+    return Number(tenu(1)) | (Number(tenu(9)) << 1);
   }
   // Les deux manettes peuvent annuler. Seule celle du joueur choisi fournit la nouvelle affectation.
   function noterAnnulationManette(q, p) {
@@ -1150,6 +1151,7 @@
       if (toucheDe(3, 'vue').includes(e.code)) changerVue4();
       if (toucheDe(3, 'troll').includes(e.code)) provoquer(3);
     }
+    if (e.code === 'F8' && !e.repeat && session?.type === 'sans-fin') { e.preventDefault(); changerRadio(); }
     if (lettre === 'm') couperSon();
     if (lettre === 'r' && !aDeux()) replacer();
   });
@@ -1184,7 +1186,7 @@
     if (document.hidden) { arreterManettes(); relacherTactile(); viderStock(); suspendreAnnoncesVirages(); }   // un onglet masqué peut être tué sans autre avis
     if (pauseAuto && document.hidden && enCourse()) basculerPause(true);
     if (document.hidden && son) son.couperRaclements();
-    if (son) son.musique(!document.hidden && ecran === 'titre'); // onglet caché : le minuteur du thème serait bridé
+    musiqueEcran();
   });
   addEventListener('gamepaddisconnected', ev => {
     for (let n = 0; n < vibrations.length; n++) {
@@ -1289,6 +1291,11 @@
         if (nouvelleAction('bas')) impulsions.bas = true;
         if (nouvelleAction('vue')) changerVue();
         if (nouvelleAction('troll')) provoquer(0);
+        if (session?.type === 'sans-fin' && p.mapping === 'standard' && nouveau(15)) {
+          const occupe = Object.values(configurationsManettes[0]).some(liste =>
+            liste.some(liaison => liaison.type === 'bouton' && liaison.index === 15));
+          if (!occupe) changerRadio();
+        }
       }
       // Si J2 vient de changer d'écran, consommer aussi les fronts de J1 sans agir une seconde fois.
       if (ecran === ecranLecture) routerManette(nouveau, p);
@@ -1777,7 +1784,7 @@
   function activerSon() {
     if (!son || ecran === 'erreur') return;
     son.demarrer();
-    if (!sonActif) { sonActif = true; appliquerVolumes(); son.musique(ecran === 'titre'); }
+    if (!sonActif) { sonActif = true; appliquerVolumes(); musiqueEcran(); }
   }
   function appliquerVolumes() {
     if (muet || !(reglages.general * reglages.effets > 0)) voixVirages.annuler();
@@ -4673,6 +4680,7 @@
       ctxSig.visible = toutesVues;
       B.signalisationCourse.mettreAJour(sig, S.tRendu, ctxSig, sortie);
     }
+    if (co.sansFin) B.traficCivil?.dessiner(co.physique,toutesVues,sortie);
     if (co.physique) {
       for (const mobile of co.physique.solids.mobiles) {
         const point = mobile.objet.p;
@@ -6280,6 +6288,8 @@
     // Les menus opaques ne préparent pas une course invisible. La scène change au vrai départ.
     // en ligne, la pause n'arrête pas la course : pas de « Recommencer »
     if (nom === 'pause') {
+      const poste = $('b-poste-radio'); poste.hidden = session?.type !== 'sans-fin';
+      if (!poste.hidden) texte(poste, libelleRadio());
       $('b-recommencer').hidden = !!session?.enLigne; $('b-replacer').hidden = aDeux();
       if (precedent !== 'reglages' && typeof piloteStand !== 'undefined') piloteStand = 0;
       if (typeof ouvrirPagePause === 'function')
@@ -6307,7 +6317,7 @@
     if ($(nom) && B.navigationMenu) B.navigationMenu.initialiser($(nom));
     // Aucun moteur figé derrière un menu ; la musique du titre est commandée séparément.
     if (son) { if (nom !== 'course' && nom !== 'demo') son.suspendre(); else son.reprendre(); }
-    if (son) son.musique(nom === 'titre'); // seule musique du jeu : l'écran titre
+    musiqueEcran();
     appliquerVolumes();
     if (nom === 'course' || nom === 'demo') { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return; }
     const zone = $(nom);
@@ -6853,7 +6863,7 @@
       }
       html += '</tbody></table></div>';
     }
-    zone.innerHTML = html + '<p class="note-commandes">Manette : choisissez une action avec A, relâchez les commandes, puis pressez un bouton ou déplacez un stick. Select / View ou Menu / Start annule l’affectation. En course, Menu / Start met en pause. Maintenez le stick droit vers le bas pour regarder derrière dans les six vues, sauf si ce mouvement est affecté à une autre action. Les affectations sont propres à chaque joueur.</p>'
+    zone.innerHTML = html + '<p class="note-commandes">Manette : choisissez une action avec A, relâchez les commandes, puis pressez un bouton ou déplacez un stick. B ou Menu / Start annule l’affectation. En course, Menu / Start met en pause. Maintenez le stick droit vers le bas pour regarder derrière dans les six vues, sauf si ce mouvement est affecté à une autre action. Les affectations sont propres à chaque joueur.</p>'
       + '<p class="note-commandes">Clavier : choisissez une touche puis pressez la nouvelle ; Échap annule. Souris : choisissez explicitement « Souris » pour conduire avec le pointeur lorsqu’une manette est branchée. Pause : Échap ou P · son : M.</p>'
       + '<div class="actions-commandes"><button type="button" class="discret" id="r-touches-defaut">Clavier par défaut</button><button type="button" class="discret" id="r-pad-defaut">Manettes par défaut</button><button type="button" class="discret" id="r-pad-annuler"' + (captureManette || captureTouche ? '' : ' hidden') + '>Annuler l’affectation</button></div>';
     if (focus) { const suivant = zone.querySelector(focus); if (suivant && !suivant.hidden) suivant.focus({ preventScroll: true }); }
@@ -6934,7 +6944,7 @@
     prochaineMajManette = performance.now() + 150;
     const etat = $('r-manette-etat');
     if (etat) texte(etat, captureManette ? 'Joueur ' + (captureManette.n + 1) + ' · ' + NOMS_ACTIONS[captureManette.action] + ' : ' +
-      (captureManette.suivi.raison === 'deconnectee' ? 'manette non reçue. Rebranchez-la ou activez les commandes de jeu dans Edge.' : captureManette.suivi.pret ? 'actionnez la commande souhaitée. Select / View annule.' : 'relâchez tous les boutons et les sticks.') :
+      (captureManette.suivi.raison === 'deconnectee' ? 'manette non reçue. Rebranchez-la ou activez les commandes de jeu dans Edge.' : captureManette.suivi.pret ? 'actionnez la commande souhaitée. B ou Menu / Start annule.' : 'relâchez tous les boutons et les sticks.') :
       nbManettes ? nbManettes + ' manette' + (nbManettes > 1 ? 's reçues' : ' reçue') + ' · testez les pédales et le stick ci-dessous.' :
       consoleXbox ? 'Manette non reçue. Maintenez Menu ≡ pour passer aux commandes de jeu dans Edge, puis appuyez sur A.' : 'Appuyez sur un bouton de la manette pour la détecter.');
     for (const n of [0, 1, 2, 3]) {
@@ -7046,6 +7056,7 @@
     if (pagePause === 'accueil') basculerPause(); else ouvrirPagePause('accueil');
   }
   $('pause-vers-stands').addEventListener('click', () => ouvrirPagePause('stands'));
+  $('b-poste-radio').addEventListener('click', changerRadio);
   $('pause-vers-options').addEventListener('click', () => ouvrirPagePause('options'));
   $('pause-retour').addEventListener('click', retourPause);
   $('ps-choix-pilote').addEventListener('change', e => {
@@ -7661,10 +7672,24 @@
     }
   }
   // même règle que aller() : la vitrine des menus s'entend, une course arrêtée se tait ; musique au seul titre
+  function musiqueEcran() {
+    if (!son) return;
+    const visible = !document.hidden;
+    const station = visible && ecran === 'course' && session?.type === 'sans-fin' ? reglages.stationRadio : 0;
+    son.musique(visible && ecran === 'titre', station);
+  }
+  function libelleRadio() { return 'Radio · ' + (B.son.RADIOS[reglages.stationRadio - 1]?.nom || 'Éteinte'); }
+  function changerRadio() {
+    if (session?.type !== 'sans-fin') return;
+    reglages.stationRadio = (reglages.stationRadio + 1) % (1 + B.son.RADIOS.length);
+    texte($('b-poste-radio'), libelleRadio());
+    sauverReglages(); musiqueEcran();
+    if (enCourse()) message(libelleRadio(), 'ambre');
+  }
   function retablirSon() {
     if (!son) return;
     if (session && session.type !== 'vitrine' && ecran !== 'course' && ecran !== 'demo') son.suspendre(); else son.reprendre();
-    son.musique(ecran === 'titre' && !document.hidden);
+    musiqueEcran();
     appliquerVolumes();
   }
   // Une préparation plus récente, un lancement direct ou une perte de contexte arrêtent celle qui court : son jeton

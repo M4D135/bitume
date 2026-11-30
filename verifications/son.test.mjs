@@ -620,6 +620,32 @@ verifier('thème du titre : huit mesures de mélodie en la mineur sur huit accor
   assert.ok(T.arpege.length === 8 && T.arpege.every(d => d >= 0 && d <= 3));
 });
 
+verifier('poste de bord : trois morceaux originaux, un seul minuteur, arrêt de la musique en sortant', () => {
+  const fa = fauxAudio(); globalThis.window = { AudioContext: fa.Ctx };
+  const vrais = [globalThis.setInterval, globalThis.clearInterval];
+  let rappel, debuts = 0, arrets = 0;
+  globalThis.setInterval = f => { debuts++; rappel = f; return 1; };
+  globalThis.clearInterval = () => { arrets++; };
+  try {
+    const son = B.son.creer(); son.demarrer();
+    const ctx = fa.contextes[0], signatures = [];
+    for (let station = 1; station <= B.son.RADIOS.length; station++) {
+      const debut = fa.oscillateurs.length;
+      son.musique(false, station); son.musique(false, station);
+      for (let i = 0; i < 48; i++) { ctx.currentTime += .05; rappel(); }
+      signatures.push(fa.oscillateurs.slice(debut).map(o => o.type + ':' + o.frequency.value.toFixed(3)).join(','));
+      assert.equal(son.stats().radio, B.son.RADIOS[station - 1].nom);
+      assert.equal(son.stats().musique, false);
+    }
+    assert.equal(new Set(signatures).size, 3);
+    assert.equal(debuts, 1);
+    son.musique(true); assert.equal(son.stats().radio, null); assert.ok(son.stats().musique);
+    son.musique(false); assert.equal(arrets, 1);
+    const n = fa.oscillateurs.length; ctx.currentTime += 1; rappel();
+    assert.equal(fa.oscillateurs.length, n);
+  } finally { [globalThis.setInterval, globalThis.clearInterval] = vrais; delete globalThis.window; }
+});
+
 verifier('thème du titre : rien avant le premier geste, boucle entière, arrêt net, pas de rafale', function () {
   const fa = fauxAudio();
   globalThis.window = { AudioContext: fa.Ctx };

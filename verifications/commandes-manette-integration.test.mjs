@@ -71,6 +71,20 @@ for (const touche of [1, 9]) verifier('annuler avant armement malgré un stick d
   assert.equal(f.api.capture, null); assert.equal(f.api.screen, 'reglages');
   assert.equal(f.api.sauvegardes, 0); assert.deepEqual(f.api.actions, []);
 });
+for (const touche of [1, 9]) verifier('J1 peut annuler la capture de J2 avec le bouton ' + touche, () => {
+  const f = preparer({ duo: true }); f.api.clic('gaz', 1); neutre(f);
+  appuyer(f.p, 8); f.api.poll(); assert(f.api.capture, 'View de J1 ne prend pas la capture de J2');
+  appuyer(f.p, touche); f.api.poll(); f.api.poll();
+  assert.equal(f.api.capture, null); assert.equal(f.api.sauvegardes, 0); assert.deepEqual(f.api.actions, []);
+});
+verifier('View reste assignable à J2 et sa liaison survit au rechargement', () => {
+  const f = preparer({ duo: true }); f.api.clic('gaz', 1); neutre(f);
+  appuyer(f.q, 8); f.api.poll();
+  assert.deepEqual(f.reglages.manettes[1].gaz, [{ type: 'bouton', index: 8 }]);
+  const g = preparer({ duo: true, reglages: JSON.parse(JSON.stringify(f.reglages)) });
+  g.api.screenTo('course'); appuyer(g.q, 8, .9); g.api.poll();
+  assert.equal(g.api.commande2().gaz, .9); assert.equal(g.api.commande().gaz, 0);
+});
 verifier('le bouton utilisé pour affecter la vue ne valide pas le menu ni la première image de course', () => {
   const f = preparer(); f.api.clic('vue'); neutre(f); appuyer(f.p, 0); f.api.poll(); f.api.poll();
   assert.deepEqual(f.api.actions, []); f.api.screenTo('course'); f.api.poll(); assert.deepEqual(f.api.actions, []);

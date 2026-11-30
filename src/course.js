@@ -521,6 +521,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const la = recuperer ? 10 + 0.6 * vit : ((evite ? 5 : 8) + (evite ? 0.30 : 0.45) * vit) / (evite ? 1 : Math.pow(coefAdh, .7));
     const ligneLa = lire(c, c.ligne, e.s + la);
     let dVise = recuperer ? Math.sign(e.d) * (demi - 1.8) : clamp(ligneLa + ia.decal + ia.decalDep, -utile, utile);
+    if (course.sansFin && !recuperer && B.traficCivil) dVise = B.traficCivil.eviter(course,e,dVise);
     dVise = dMin > dMax ? e.d : clamp(dVise, dMin, dMax);
     const psiL = recuperer ? 0 : Math.atan2(ligneLa - lIci, la);
     const ouverture = recuperer ? .19 : Math.asin(Math.min(1, (evite ? 9 : 5 * coefAdh * coefAdh) / Math.max(vit, 1)));
