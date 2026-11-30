@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **Distribution 0.2.377.** Le premier téléchargement passe de 6,41–6,61 Mo à 4,67 Mo pour les navigateurs acceptant Brotli. Chrome sur Mac et Safari sur le simulateur ont lu le jeu depuis le site. Un retour avec le cache à jour reçoit une réponse HTTP 304. [Mesure des transferts et des sept variantes de requête](rapports/205-rallye-0.2.377/DISTRIBUTION.json).
+
 - **0.2.377 en ligne.** Sur le Grand Huit sur Mac M5, le générateur de décor occupe au plus 22 à 25 ms entre deux images, contre 195 à 207 ms précédemment. Le menu répond pendant cette étape de 350 à 353 ms et permet de changer de circuit. Les 274 suites passent du premier coup sur GitHub. [Mesures et vérification du site](rapports/205-rallye-0.2.377/PRODUCTION.json).
 
 - **0.2.376 en ligne.** Les 274 suites du HTML livré passent sur le Mac et sur GitHub. Les indices de terrain de trois circuits occupent deux fois moins de bande passante en WebGPU. Safari sur le simulateur iPhone 17 a rendu 722 images en 12,034 s sur les Alizés. Le chargement à froid sous Linux dépend encore du matériel. [Mesures et reçu](rapports/205-rallye-0.2.376/PRODUCTION.json).
@@ -79,6 +81,19 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | À faire |
 | 16 | F1 | Fumée des pneus sans boules ; anneau de l'onde de choc des explosions (FERRO) | À faire |
 | 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | Conducteur, position du volant, vernis, garage et réseau en 0.2.375. Feu sur le capot en 0.2.364. Glace centrale et échappement encore ouverts |
+
+## Chantiers moteur et image après la 0.2.377
+
+| Chantier | Changement à éprouver | Comment juger le résultat |
+|---|---|---|
+| Chargement à froid de Val-Brûlé | Attribuer le temps du premier passage aux nappes, aux arbres et à la chaussée sur une machine Linux où il dépasse 150 ms. Découper ensuite l’étape la plus longue. | Comparer plusieurs processus neufs sur le même CPU. Mesurer séparément la durée totale et la plus longue interruption du menu. |
+| Route sans fin | Préparer les lots graphiques de la prochaine fenêtre en arrière-plan et les activer au passage de la borne. | Rejouer plusieurs raccords avec une 205 sur la piste principale et sur un itinéraire bis. Relever le pire intervalle entre images, la mémoire maximale et la continuité des collisions. |
+| Forêts | Construire un platane de Marseille avec branches apparentes, trouées et feuilles traversées par le soleil. Comparer sa silhouette proche et lointaine avant d’étendre les espèces aux autres biomes. | Comparer à 5 et 50 m, à la même heure. Relever les triangles et le temps GPU sur le quai et en virage. [Étude des arbres](ARBRES-2026-11-28.md). |
+| Éclairage des tunnels | Adapter progressivement l’exposition entre le plein soleil, le portail et le tunnel. | Suivre la luminance du bitume et du tableau de bord sur un passage aller-retour, de jour et de nuit. [Plan lumière et rendu](ALLEGEMENT-2026-11-28.md). |
+| Matières et projections | Distinguer la terre humide, la boue profonde et la neige tassée par les pneus. Fondre les silhouettes des particules de fumée sous freinage. | Rejouer le même passage et frein à main par temps sec, sous le déluge et par temps de neige. Mesurer les pixels transparents et le temps GPU. |
+| Poste de conduite de la GTI | Équiper la glace centrale, rattacher les caméras de capot et de pavillon aux cotes de la Peugeot et distinguer les pneus routiers au stand. | Vérifier la voiture qui suit dans la glace, les cadrages en marche avant et arrière et le coût d’un reflet sur les profils mobiles. [Intégration de la 205](205-GTI-LOTS-2026-11-28.md). |
+| Circulation et ambiance | Introduire le trafic civil dans les deux sens en Route sans fin. Faire varier les rencontres avec la graine et raccorder la radio procédurale aux commandes de conduite. | Vérifier le sens des voies et la continuité aux raccords, la reproductibilité de la graine et la commande du poste à la manette. |
+| Matériel | Comparer le débit d’images du cockpit sur iPhone physique sous Safari et Chrome avec celui relevé dans Xcode. Essayer des pédales indépendantes et une boîte en H. | Une même course de douze GTI, mêmes conditions et même profil. Vérifier les axes, l’embrayage, la marche arrière et le retour au point mort. |
 
 ## 1. Demandes du 29 novembre (nuit)
 

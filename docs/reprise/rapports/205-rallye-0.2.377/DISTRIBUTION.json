@@ -1,0 +1,121 @@
+{
+  "version": "0.2.377",
+  "receptionUTC": "2026-11-30T00:16:51.769Z",
+  "commitDeploiement": "6c3a384a833492458e181c2a0f0aa176dd4ff734",
+  "commitSourcesDuJeu": "5d27fe4d809a779e1bbf1bb0b5ac6cce57decb11",
+  "sha256Html": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+  "receptionJeu": "PRODUCTION.json",
+  "site": "https://bitume.estrasse.fr/",
+  "avantOctets": {
+    "gzip": 6610353,
+    "zstd": 6409586
+  },
+  "apresOctets": {
+    "br": 4665411,
+    "gzip": 6211395,
+    "zstd": 6409586,
+    "identity": 20965526
+  },
+  "negociationEtCache": [
+    {
+      "accepte": "gzip, deflate, br, zstd",
+      "codage": "br",
+      "octets": 4665411,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br, gzip",
+      "codage": "br",
+      "octets": 4665411,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br",
+      "codage": "br",
+      "octets": 4665411,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    },
+    {
+      "accepte": "gzip",
+      "codage": "gzip",
+      "octets": 6211395,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br;q=0, gzip",
+      "codage": "gzip",
+      "octets": 6211395,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    },
+    {
+      "accepte": "zstd",
+      "codage": "zstd",
+      "octets": 6409586,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    },
+    {
+      "accepte": "identity",
+      "codage": "identity",
+      "octets": 20965526,
+      "decompresse": 20965526,
+      "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+      "revalidation": 304
+    }
+  ],
+  "chrome": {
+    "date": "2026-11-30T00:16:51.769Z",
+    "status": 200,
+    "octets": 20965526,
+    "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+    "ecran": "titre",
+    "version": "V0.2.377",
+    "backend": "webgpu",
+    "octetsReseau": 4665411,
+    "octetsDecodes": 20965526,
+    "erreurs": []
+  },
+  "safariSimulateur": {
+    "debut": {
+      "version": "V0.2.377",
+      "backend": "webgl2",
+      "url": "https://bitume.estrasse.fr/?reception-compression=safari-0.2.377",
+      "octetsReseau": 4668048,
+      "octetsDecodes": 20965526
+    },
+    "garage": {
+      "nom": "205 GTI 1.9",
+      "statut": "",
+      "largeur": 961
+    },
+    "course": {
+      "ecran": "course",
+      "vehicule": "205",
+      "perdu": false,
+      "backend": "webgl2"
+    }
+  },
+  "salon": [
+    "salon BITUME : 0 partie(s), 0 machine(s)",
+    "WebSocket du salon ouvert"
+  ],
+  "qualificationDeploiement": [
+    "Syntaxe du script Bash et du compresseur Node",
+    "Configuration adaptée par le binaire Caddy de production",
+    "Fichier tronqué refusé avant bascule dans un répertoire temporaire isolé",
+    "Deux publications concurrentes de la même archive puis reprise avec une variante manquante",
+    "Empreinte des fichiers comprimés contrôlée avant et après la bascule du site"
+  ],
+  "reponseDuNavigateur": "Safari WebKit déclare 4 668 048 octets dans Navigation Timing. La réponse HTTP Brotli brute pèse 4 665 411 octets."
+}
