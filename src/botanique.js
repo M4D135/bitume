@@ -111,6 +111,29 @@
   function branche(sortie, depart, dir, long, chute, N, rBas, rHaut, F, coiffes) {
     return tronc(sortie, courbe(depart, dir, long, chute), N, rBas, rHaut, F, coiffes);
   }
+  // Face externe et éclairage continu des bouquets proches, même au revers.
+  // Les pointes gardent une part de normale de face pour que les lobes restent distincts.
+  function lisserBouquet(triangles, debut) {
+    const sommes = new Map();
+    for (let j = debut; j < triangles.length; j++) {
+      const face = triangles[j], n = face[3];
+      for (let k = 0; k < 3; k++) {
+        let s = sommes.get(face[k]);
+        if (!s) { s = [0,0,0]; sommes.set(face[k], s); }
+        for (let a = 0; a < 3; a++) s[a] += n[a];
+      }
+    }
+    for (let j = debut; j < triangles.length; j++) {
+      const face = triangles[j], n = face[3];
+      for (let k = 0; k < 3; k++) {
+        const lisse = unite(sommes.get(face[k]));
+        const cos = lisse[0]*n[0] + lisse[1]*n[1] + lisse[2]*n[2];
+        // Aux plis les plus serrés, garder la normale à moins de 60° de sa face.
+        const poids = Math.max(.25, .58 * Math.sqrt(Math.max(0, 1 - cos*cos)) - cos);
+        face[3+k] = unite(lisse.map((v, a) => v + poids*n[a]));
+      }
+    }
+  }
   // Touffe de feuillage organique bombée et irrégulière (remplace le double cône cartoon).
   // haut et bas sont strictement identiques en proche et en loin (même cime, même emprise, loin < proche).
   function amas(sortie, c, r, F, exterieur = false) {
@@ -130,6 +153,7 @@
       return;
     }
     const seg = Math.max(F, 8);
+    const debut = sortie.length;
     const anneauBas = Array.from({ length: seg }, (_, j) => {
       const a = j * PI2 / seg, rr = r * onde(a);
       return [c[0] + rr * Math.cos(a), c[1] - r * .14 + r * .04 * Math.sin(2 * a + c[2] * 9), c[2] + rr * Math.sin(a)];
@@ -140,11 +164,12 @@
     });
     for (let j = 0; j < seg; j++) {
       const k = (j + 1) % seg;
-      triangle(sortie, anneauBas[j], anneauHaut[k], anneauHaut[j]);
-      triangle(sortie, anneauBas[j], anneauBas[k], anneauHaut[k]);
+      triangle(sortie, anneauBas[j], anneauHaut[j], anneauHaut[k]);
+      triangle(sortie, anneauBas[j], anneauHaut[k], anneauBas[k]);
       triangle(sortie, haut, anneauHaut[k], anneauHaut[j]);
       triangle(sortie, bas, anneauBas[j], anneauBas[k]);
     }
+    lisserBouquet(sortie, debut);
   }
   // Couronne de pin parasol volumétrique organique (épaisseur douce, contour ondulé, pas un disque plat).
   function plateau(sortie, c, r, F, giration, exterieur = false) {
@@ -163,6 +188,7 @@
       }
       return;
     }
+    const debut = sortie.length;
     const anneauBas = Array.from({ length: F }, (_, j) => {
       const a = giration + j * PI2 / F, rr = r * onde(a);
       return [c[0] + rr * Math.cos(a), c[1] - r * .05 + (j % 2 ? .03 : -.03) * r, c[2] + rr * Math.sin(a)];
@@ -173,11 +199,12 @@
     });
     for (let j = 0; j < F; j++) {
       const k = (j + 1) % F;
-      triangle(sortie, anneauBas[j], anneauHaut[k], anneauHaut[j]);
-      triangle(sortie, anneauBas[j], anneauBas[k], anneauHaut[k]);
+      triangle(sortie, anneauBas[j], anneauHaut[j], anneauHaut[k]);
+      triangle(sortie, anneauBas[j], anneauHaut[k], anneauBas[k]);
       triangle(sortie, haut, anneauHaut[k], anneauHaut[j]);
       triangle(sortie, bas, anneauBas[j], anneauBas[k]);
     }
+    lisserBouquet(sortie, debut);
   }
 
   // Le plan tire tout le hasard avant toute géométrie : proche et loin partagent pieds, extrémités et dimensions,
@@ -454,18 +481,44 @@
       pieds: 1, verticilles: b.verticilles, branches: b.verticilles * b.branches, amas: b.amas,
       pointes: b.verticilles * b.branches + 1 });
   }
+  // Houppier seul pour les alignements dont le tronc possède déjà son solide.
+  // Les sept bouquets partagent un maillage instancié et une seule matière.
+  const COURONNE_ALLEE = 'arbre-couronne-allee';
+  let couronneAllee;
+  function formeCouronneAllee() {
+    if (couronneAllee) return couronneAllee;
+    const triangles = [];
+    function bouquet(x, y, z, r) {
+      amas(triangles, [x, y, z], r, 8);
+    }
+    bouquet(0, .13, 0, .40);
+    for (let k = 0; k < 6; k++) {
+      const a = k * PI2 / 6 + .13 * Math.sin(k * 7);
+      bouquet(.30 * Math.cos(a), -.10 + .07 * Math.sin(2 * a), .28 * Math.sin(a), .28 + .04 * Math.cos(3 * a));
+    }
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const tri of triangles) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+      min[i] = Math.min(min[i], tri[j][i]); max[i] = Math.max(max[i], tri[j][i]);
+    }
+    const taille = max.map((v, i) => v - min[i]);
+    couronneAllee = triangles.map(t => t.map((p, j) => j < 3
+      ? p.map((v, i) => (v - min[i]) / taille[i] - .5)
+      : unite(p.map((v, i) => v * taille[i]))));
+    return couronneAllee;
+  }
   function installer(rendu) {
     if (!rendu || typeof rendu.forme !== 'function') return false;
     for (const essence of ESSENCES) for (const loin of [false, true]) for (const qualite of QUALITES)
       rendu.forme(nomForme(essence, loin, qualite), forme(essence, loin, qualite));
     for (const loin of [false, true]) for (const qualite of QUALITES)
       rendu.forme(nomFormeNue(loin, qualite), formeNue(loin, qualite));
+    rendu.forme(COURONNE_ALLEE, formeCouronneAllee());
     rendu.forme(TRONC_LOINTAIN, formeTroncLointain());
     return true;
   }
   const matiere = partie => MATIERES[partie];
 
-  B.botanique = { ESSENCES, QUALITES, BUDGETS, SILHOUETTE, MATIERES, TRONC_LOINTAIN, forme, nomForme, formeNue, nomFormeNue, formeTroncLointain,
+  B.botanique = { ESSENCES, QUALITES, BUDGETS, SILHOUETTE, MATIERES, TRONC_LOINTAIN, COURONNE_ALLEE, forme, nomForme, formeNue, nomFormeNue, formeTroncLointain,
     organes, installer, matiere };
   installer(typeof window !== 'undefined' ? window.FRender : globalThis.FRender);
 })(globalThis.BITUME = globalThis.BITUME || {});

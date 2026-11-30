@@ -1739,7 +1739,7 @@
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
     poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
     if (mod.conducteur && !sans && !o.casse && !o.cockpit && li !== SIMPLES)
-      poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0);
+      poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0, ev.pilote);
     if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
     return imbriquee(e.M3, M);
   }
@@ -1894,6 +1894,38 @@
       ({ x, y0: -r * e, y1: r * e, l: r * e, n: 2 })), { cotes: 48, pas: 2 }), [[0, 1, 0], [1, 0, 0], [0, 0, -1]]));
   }
   // Mains : le maillage de src/main.js (main droite, taille réelle, repère de la prise) et son miroir pour la gauche
+  // Patrons de combinaison, cuits une seule fois. L'axe y va du haut du bras
+  // vers son extrémité. Les plis obliques changent la normale sous l'éclairage.
+  function manchePilote(nom, profil, amplitude, cycles, N = 14, H = 12) {
+    const faces = [], anneaux = [];
+    const rayon = C.monotone(profil);
+    for (let j = 0; j <= H; j++) {
+      const t = j / H, ring = [];
+      for (let k = 0; k < N; k++) {
+        const a = 2 * Math.PI * k / N, bord = Math.sin(Math.PI * t);
+        const fronce = Math.cos(cycles * t * 2 * Math.PI + 1.6 * Math.sin(a) + .5 * Math.cos(2 * a));
+        const r = .49 * rayon(t * (profil.length - 1)) * (1 - amplitude * bord * (1 + fronce));
+        ring.push([r * Math.cos(a), t - .5, r * Math.sin(a) * (.92 + .04 * t)]);
+      }
+      anneaux.push(ring);
+      if (!j) continue;
+      const prev = anneaux[j - 1];
+      for (let k = 0; k < N; k++) {
+        const l = (k + 1) % N;
+        faces.push([prev[k], ring[k], ring[l]], [prev[k], ring[l], prev[l]]);
+      }
+    }
+    for (let k = 0; k < N; k++) {
+      const l = (k + 1) % N;
+      faces.push([[0, -.5, 0], anneaux[0][k], anneaux[0][l]],
+        [[0, .5, 0], anneaux[H][l], anneaux[H][k]]);
+    }
+    return forme(nom, C.lisser(faces, 62), { lo: [-.5,-.5,-.5], hi: [.5,.5,.5] }).nom;
+  }
+  const MANCHE_HAUT = manchePilote('manche-epaule', [.48,.88,1,.96,.89,.79,.68], .036, 2.5);
+  const MANCHE_BAS = manchePilote('manche-avant-bras', [.70,.95,1,.93,.82,.72,.64], .047, 3.2);
+  const MANCHE_PLI = manchePilote('manche-plis', [.86,.96,1,.92], .048, 1.2, 12, 5);
+
   const MAIN = B.main.construire(), MAIN_OUVERT = B.main.construire(true);
   for (const [cote, t] of [['d', x => x], ['g', C.miroir]]) for (const piece of ['gant', 'paume', 'garde', 'poignet', 'sangle', 'dos']) forme('main-' + piece + '-' + cote, t(MAIN[piece === 'gant' ? 'prise' : piece]));
   forme('main-gant-d-ouvert', MAIN_OUVERT.prise);                  // cockpit-3 : doigts ouverts pendant le trajet au pommeau
@@ -1944,7 +1976,7 @@
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
     if (mod.vehicule) {
       poserTable(tableDe(e, mod, etat.casse ? EPAVE : INTERIEUR, 3), M, ev, sortie, etat.roues, false, 0, null, sansPilote(mod, ev));
-      if (mod.conducteur && !etat.casse && !sansPilote(mod, ev)) poserBrasConduite(e, mod, M, ev, sortie, true, etat.braquage || 0);
+      if (mod.conducteur && !etat.casse && !sansPilote(mod, ev)) poserBrasConduite(e, mod, M, ev, sortie, true, etat.braquage ?? (etat.volant || 0) * .38, etat);
       if (mod.volant && !etat.casse) poserVolant(e, mod.volant, M, ev, sortie, etat);
       if (mod.aiguilles && mod.aiguilles.length && !etat.casse) poserAiguilles(e, mod.aiguilles, M, ev, sortie, etat);
       return imbriquee(e.M3, M);
@@ -1972,46 +2004,77 @@
   function poserSegmentBras(b, o, p, q, M, ev, sortie) {
     const dx = q[0]-p[0], dy = q[1]-p[1], dz = q[2]-p[2], longueur = Math.hypot(dx,dy,dz);
     for (let k = 0; k < 3; k++) b.local[k] = (p[k]+q[k])*.5;
-    monde(o.p,M,b.local,ev.p); o.s[1] = longueur + .067;
-    const xy = Math.hypot(dx,dy), R = b.rotation;
-    R[0]=dy/xy; R[1]=-dx/xy; R[2]=0; R[3]=dx/longueur; R[4]=dy/longueur; R[5]=dz/longueur;
-    R[6]=R[1]*R[5]; R[7]=-R[0]*R[5]; R[8]=xy/longueur;
-    produitDans(b.monde,M,R); anglesDans(o.r,b.monde); sortie.push(o);
-
+    monde(o.p, M, b.local, ev.p); o.s[1] = longueur + .022;
+    // Axe transversal stable : une manche presque verticale ne change pas brusquement de méridien.
+    const R = b.rotation, xy = Math.hypot(dx, dy);
+    R[0] = xy > 1e-8 ? dy / xy : 1; R[1] = xy > 1e-8 ? -dx / xy : 0; R[2] = 0;
+    R[3] = dx / longueur; R[4] = dy / longueur; R[5] = dz / longueur;
+    R[6] = R[1] * R[5]; R[7] = -R[0] * R[5]; R[8] = R[0] * R[4] - R[1] * R[3];
+    produitDans(b.monde, M, b.rotation); anglesDans(o.r, b.monde); sortie.push(o);
   }
-  function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage) {
+
+  function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage, etat) {
     const cle = overlay ? 'brasSiege' : 'brasExterieur', pilote = mod.conducteur;
     let bras = e[cle];
     if (!bras) {
-      const objet = (shape, color, s) => ({ shape, mat: 18, color, s, p: trois(), r: trois(), surface: 'object', overlay });
+      const objet = (shape, color, s, mat = B.cockpitMatieres?.tissu ?? TISSU) => ({ shape, mat, color, s, p: trois(), r: trois(), surface: 'object', overlay });
       bras = e[cle] = [-1, 1].map(cote => ({
-        haut: objet('sphere', pilote.tissu, [.113, 1, .12]), bas: objet('sphere', pilote.tissu, [.095, 1, .102]),
-        gants: pilote.mains.filter(p => p.cote === cote).map(p => ({ p, o: objet(p.shape, p.couleur, p.taille) })),
+        haut: objet(MANCHE_HAUT, pilote.tissu, [.132, 1, .135]),
+        bas: objet(MANCHE_BAS, pilote.tissu, [.104, 1, .111]),
+        gants: pilote.mains.filter(p => p.cote === cote).map(p => ({ p, o: objet(p.shape, p.couleur, p.taille, p.mat) })),
         epaule: [-.30, .965, mod.oeil[2] + cote * .17], coude: trois(), poignet: trois(), grip: trois(),
-        local: trois(), rotation: new Float64Array(9), monde: new Float64Array(9)
+        local: trois(), anglesGant: trois(), rotation: new Float64Array(9), gant: new Float64Array(9), monde: new Float64Array(9)
       }));
     }
-    // Sur une direction à plusieurs tours le pilote reprend la jante. Borner le
-    // débattement des bras évite de leur faire traverser le volant en butée.
-    const m = mod.volant.m, a = Math.max(-1.05, Math.min(1.05, -braquage * mod.volant.rapport)), c = Math.cos(a), s = Math.sin(a);
-    const x = m[3], y = m[4], z = m[5], u = 1-c;
+    const m = mod.volant.m, phi = -braquage * mod.volant.rapport;
+    const amplitude = Math.abs(phi);
+    const angle = amplitude <= .85 ? phi : Math.sign(phi) * (.85 + .36 * Math.tanh((amplitude - .85) / .36));
+    const passage = Math.min(1, Math.max(0, etat?.passage ?? 1));
+    // Prise du levier de la 205, centrée sur le dessus de son pommeau importé.
+    // La pose dépend du temps simulé, également dans les glaces et les vues extérieures.
+    const courseMain = Math.min(1, passage / .42, (1 - passage) / .42);
+    const levier = courseMain * courseMain * (3 - 2 * courseMain);
     for (let i = 0; i < 2; i++) {
-      const b = bras[i], cote = i * 2 - 1;
-      for (let k=0; k<3; k++) b.grip[k] = mod.volant.o[k] + .154 * cote * (c*m[k] - s*m[6+k]);
-      b.poignet[0] = b.grip[0] - .072; b.poignet[1] = b.grip[1]; b.poignet[2] = b.grip[2];
-      b.coude[0] = -.115; b.coude[1] = .75 + (b.grip[1]-mod.volant.o[1])*.32; b.coude[2] = mod.oeil[2] + cote * .205;
-      poserSegmentBras(b, b.haut, b.epaule, b.coude, M, ev, sortie);
-      poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
-      const R = b.rotation;
-      // Rotation du gant autour de l’axe réel de la colonne. Au repos son poignet regarde le siège.
+      const b = bras[i], cote = i * 2 - 1, prise = cote > 0 ? levier : 0;
+      const c = Math.cos(angle), s = Math.sin(angle), u = 1 - c;
+      for (let k = 0; k < 3; k++) b.grip[k] = mod.volant.o[k] + .154 * cote * (c*m[k] - s*m[6+k]);
+      const cible = pilote.pommeau;
+      for (let k = 0; k < 3; k++) b.grip[k] += (cible[k] - b.grip[k]) * prise;
+      b.grip[1] += .16 * prise * (1 - prise);
+      const x=m[3], y=m[4], z=m[5], R=b.gant;
       R[0]=-(c+x*x*u); R[1]=-(y*x*u+z*s); R[2]=-(z*x*u-y*s);
       R[3]=x*y*u-z*s; R[4]=c+y*y*u; R[5]=z*y*u+x*s;
       R[6]=-(x*z*u+y*s); R[7]=-(y*z*u-x*s); R[8]=-(c+z*z*u);
-      produitDans(b.monde,M,R);
+      if (prise) {
+        const roulis = -.95 * prise, cr = Math.cos(roulis), sr = Math.sin(roulis);
+        for (let k = 0; k < 9; k += 3) {
+          const haut = R[k+1], droite = R[k+2];
+          R[k+1] = haut * cr - droite * sr; R[k+2] = haut * sr + droite * cr;
+        }
+      }
+      const poignet = MAIN.points.poignet;
+      for (let k = 0; k < 3; k++)
+        b.poignet[k] = b.grip[k] + R[k]*poignet[0] + R[k+3]*poignet[1] + cote*R[k+6]*poignet[2];
+      // IK à deux os. Le coude reste du côté de la portière pour la gauche,
+      // du côté de la console pour la droite, et garde sa longueur pendant le geste.
+      const dx=b.poignet[0]-b.epaule[0], dy=b.poignet[1]-b.epaule[1], dz=b.poignet[2]-b.epaule[2];
+      const l=Math.max(.001, Math.hypot(dx,dy,dz)), ux=dx/l, uy=dy/l, uz=dz/l;
+      const proj=-uy+.38*cote*uz, px=-proj*ux, py=-1-proj*uy, pz=.38*cote-proj*uz;
+      const brasHaut=.30, avantBras=.27, axe=Math.min(brasHaut,(l*l+brasHaut*brasHaut-avantBras*avantBras)/(2*l));
+      const hauteur=Math.sqrt(Math.max(0,brasHaut*brasHaut-axe*axe))/Math.max(.001,Math.hypot(px,py,pz));
+      b.coude[0]=b.epaule[0]+ux*axe+px*hauteur;
+      b.coude[1]=b.epaule[1]+uy*axe+py*hauteur;
+      b.coude[2]=b.epaule[2]+uz*axe+pz*hauteur;
+      poserSegmentBras(b, b.haut, b.epaule, b.coude, M, ev, sortie);
+      poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
+      produitDans(b.monde,M,R); anglesDans(b.anglesGant,b.monde);
       for (const g of b.gants) {
-        const p=g.p.centre;
-        monde(b.local, R, p, b.grip);
-        monde(g.o.p,M,b.local,ev.p); anglesDans(g.o.r,b.monde); sortie.push(g.o);
+        const index = g.p.prises && Math.round(ETAPES_MAIN * (.75 * 4 * prise * (1 - prise) + .20 * prise));
+        const f = index ? g.p.prises[index] : g.p;
+        g.o.shape = f.shape; g.o.s = f.taille;
+        monde(b.local, R, f.centre, b.grip); monde(g.o.p,M,b.local,ev.p);
+        for (let k=0; k<3; k++) g.o.r[k]=b.anglesGant[k];
+        sortie.push(g.o);
       }
     }
   }
@@ -2131,8 +2194,9 @@
     L.push(posee('casquette', PLANCHE, cadre, MAT, NOIR));
     L.push(mettre('cylinder', sur(-.148, .016, .015), [.025, .008, .025], MAT, NOIR, rond));
     L.push(H.lampe = mettre('sphere', sur(-.148, .016, .021), [.018, .018, .018], 5, LAMPE_ETEINTE, null));
-    L.push(mettre('box', sur(-.133, -.039, .0085), [.004, .033, .026], LAQUE, [.012, .012, .014], plat));
-    L.push(mettre('box', sur(.120, -.039, .0085), [.004, .030, .068], LAQUE, [.012, .012, .014], plat));
+    const ligneAfficheurs = -.047, xRapport = -.125, xVitesse = .109;
+    L.push(mettre('box', sur(xRapport, ligneAfficheurs, .0085), [.004, .033, .026], LAQUE, [.012, .012, .014], plat));
+    L.push(mettre('box', sur(xVitesse, ligneAfficheurs, .0085), [.004, .030, .068], LAQUE, [.012, .012, .014], plat));
     // cadrans : lunette, fond, graduations, aiguille (place et repère recalculés), cache central
     const cadran = (a, b, d, fond) => {
       // Lunette sertie (disque métallique) puis fond mat : deux cylindres réels par cadran,
@@ -2150,7 +2214,7 @@
     aiguille(plus(tours, [PN, .0045]), .014, .037, .0036, .9);
     L.push(mettre('cylinder', plus(tours, [PN, .0045]), [.016, .009, .016], METAL_MAT, ARGENT, rond));
     for (const a of [-.089, .089]) {
-      const centre = cadran(a, .005, .055, [.02, .02, .022]);
+      const centre = cadran(a, .008, .055, [.02, .02, .022]);
       for (let g = 0; g < 5; g++) L.push(trait(centre, -1.2 + .6 * g, .0155, .005, .0022, TISSU, IVOIRE));
       aiguille(plus(centre, [PN, .0045]), .008, .017, .0026, .7);
       L.push(mettre('cylinder', plus(centre, [PN, .004]), [.008, .008, .008], METAL_MAT, ARGENT, rond));
@@ -2173,14 +2237,14 @@
         verticale(-l/2,-h/4), verticale(-l/2,h/4), horizontale(0)];
     };
     {
-      const centre = plus(PLANCHE, [WR, -.133], [PU, -.039]), h = .025, l = h * .56, t = h * .13;
+      const centre = sur(xRapport, ligneAfficheurs, 0), h = .025, l = h * .56, t = h * .13;
       H.rapport = chiffre(centre, h);
       // La patte du R a son propre logement, entre la traverse médiane et les LED du coin droit.
       const ax=-.55*t, ay=-.8*t, bx=l/2-t, by=-h/2+.85*t;
       const dx=bx-ax, dy=by-ay, long=Math.hypot(dx,dy);
       H.diagonale = barrette(centre,(ax+bx)/2,(ay+by)/2,dx/long,dy/long,long,.7*t,5,AMBRE,1.1);
     }
-    for (let k = 0; k < 3; k++) H.vitesse.push(chiffre(plus(PLANCHE, [WR, .100 + k * .020], [PU, -.039]), .020));
+    for (let k = 0; k < 3; k++) H.vitesse.push(chiffre(sur(xVitesse + (k - 1) * .020, ligneAfficheurs, 0), .020));
     // Volant, levier et mains : places et repères posés par majVolant
     const V = H.volant;
     H.rJante = libre(); H.rCaches = [];
@@ -2238,7 +2302,7 @@
         // ajustée au poignet, galbe plein de l'avant-bras, renflement d'olécrâne au coude. Le diamètre
         // maximal au coude reste celui de la base (.073) pour conserver tous les dégagements mesurés.
         const f = n / 6, d = (.046 + .018 * Math.sin(f * Math.PI * .55) + .009 * f * f * f * f * f * f) * ECHELLE,
-          tube = mettre('cylinder', null, [d, 0, d], TISSU, combi, libre()), boule = mettre('sphere', null, [d, d, d], TISSU, combi, null);
+          tube = mettre(MANCHE_PLI, null, [d, 0, d], TISSU, combi, libre()), boule = mettre('sphere', null, [d, d, d], TISSU, combi, null);
         tube.pilote = boule.pilote = true;
         main.tubes.push(tube); main.boules.push(boule); V.push(tube, boule);
       }

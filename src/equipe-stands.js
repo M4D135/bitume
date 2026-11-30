@@ -55,6 +55,9 @@
   const formeBassin=profil('bitume-stand-bassin',[[-.5,0,.38,.35],[-.23,-.025,.49,.46],[.13,0,.48,.50],[.5,0,.40,.42]]);
   const formeCuisse=profil('bitume-stand-cuisse',[[-.5,0,.37,.38],[-.22,-.02,.41,.42],[.18,.02,.50,.49],[.5,0,.45,.44]]);
   const formeManche=profil('bitume-stand-manche',[[-.5,0,.34,.37],[-.31,0,.39,.42],[.1,0,.48,.48],[.39,0,.50,.49],[.5,0,.43,.43]]);
+  // Gants de travail : doigts réunis vers l'outil et paume plus pleine que le poignet.
+  const formeGant=profil('bitume-stand-gant',[[-.5,.02,.22,.27],[-.40,.03,.37,.43],
+    [-.17,.04,.48,.48],[.09,.02,.47,.45],[.29,-.02,.37,.37],[.5,0,.32,.33]]);
   const formeBotte=profil('bitume-stand-bottine',[[-.5,.015,.485,.48],[-.28,.015,.49,.49],[.02,-.04,.43,.45],[.32,-.17,.29,.39],[.5,-.21,.23,.38]]);
   function ancrage(c,s,d) {
     const f=B.circuit.echantillon(c,s), tx=Math.cos(f.cap), tz=Math.sin(f.cap);
@@ -248,7 +251,7 @@
     for(const signe of [-1,1])m.membres.push({
       signe,cuisse:p(formeCuisse,[.186,.44,.173],tissu),tibia:p(formeManche,[.142,.43,.139],tissu),
       botte:p(formeBotte,[.265,.17,.138],cuir),bras:p(formeManche,[.135,.30,.143],tissu),
-      avantBras:p(formeManche,[.105,.27,.113],tissu),gant:p('bevel',[.093,.132,.093],ivoire,24,1)
+      avantBras:p(formeManche,[.105,.27,.113],tissu),gant:p(formeGant,[.093,.132,.093],ivoire,24,1)
     });
     m.nCorps=parts.length;   // pièces du corps, avant les outils
     if(m.role==='pistolet'){

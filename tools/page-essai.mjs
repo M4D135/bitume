@@ -9,7 +9,8 @@
 // Sert à compter (BITUME_JEU.rendu.stats), à regarder (--capture) et à vérifier un comportement dans le vrai rendu.
 // Ne sert pas à chronométrer : pour les intervalles d'image et les accrocs, voir tools/profil-accrocs.mjs.
 // Aucune dépendance : Node 22 et plus (WebSocket global).
-import { spawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, openSync, closeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -68,7 +69,7 @@ try {
       }
     })()` });
   }
-  await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : 'file://' + path.resolve(page) });
+  await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
   const fin = Date.now() + 60000;
   for (;;) {
     const e = await evaluer(`(() => { if (!(window.BITUME_JEU && BITUME_JEU.rendu)) return null; const a = document.getElementById('autodetection'); if (a && !a.hidden) { document.getElementById('detection-annuler').click(); return 'detection'; } return BITUME_JEU.ecran; })()`).catch(() => null);
@@ -83,5 +84,5 @@ try {
   if (opt('capture')) { const s = await envoyer('Page.captureScreenshot', { format: 'png' }); writeFileSync(opt('capture'), Buffer.from(s.data, 'base64')); }
   console.log(JSON.stringify({ valeur, erreurs }, null, 1));
 } catch (e) { console.log(JSON.stringify({ fatal: String(e && e.stack || e), erreurs }, null, 1)); code = 1; }
-finally { try { ws && ws.close(); } catch {} try { process.kill(-proc.pid, 'SIGKILL'); } catch {} rmSync(profil, { recursive: true, force: true }); }
+finally { try { ws && ws.close(); } catch {} try { if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F']); else process.kill(-proc.pid, 'SIGKILL'); } catch {} rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
 process.exit(code);

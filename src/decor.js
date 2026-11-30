@@ -2791,7 +2791,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // Les platanes de bord avaient une seule couronne simple, même en Fine : leurs rameaux restent
       // au budget de 72 triangles. La forêt détaillée conserve, elle, ses vraies branches détaillées.
       if (nu) {
-        const detailNu = objets.some(o => o.collision !== 'tronc' && o.shape.startsWith('arbre-')) ? qualite : 'low';
+        const detailNu = objets.some(o => o.collision !== 'tronc' && o.shape !== B.botanique.COURONNE_ALLEE && o.shape.startsWith('arbre-')) ? qualite : 'low';
         habiller(objets, loin, essence, detailNu, h, pied.r[0], pied.color, true);
       }
       const parties = new Set(objets.concat(loin));

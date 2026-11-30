@@ -343,8 +343,7 @@
           const echelleX = .85 + varier() * .3, echelleZ = .85 + varier() * .3;
           if (B.botanique && fine && resineux) {
             // Moyenne et Fine : la couronne procédurale et l'écorce des résineux du décor (decor.js, habiller), pour que
-            // l'allée ressemble à la forêt qui l'entoure ; le tronc garde sa taille, donc le même solide. Les feuillus
-            // gardent leur houppier simple : le modèle botanique y dessine son propre tronc à côté du nôtre
+            // l'allée ressemble à la forêt qui l'entoure ; le tronc garde son solide.
             const e = 'conifere', v = c.theme === 'pacifique' ? [.11, .22, .1] : [.10, .24, .11];
             tronc.mat = B.botanique.matiere('ecorce');
             objets.push({ shape: B.botanique.nomForme(e, false, outils.qualite), p: [p[0], p[1] + h * .5, p[2]], s: [h * echelleX, h, h * echelleZ], r: rotation, mat: B.botanique.matiere('feuillage'), color: v });
@@ -358,7 +357,11 @@
             loin.push({ shape: 'foliage', p: [p[0], p[1] + h * .56, p[2]], s: [h * .4 * echelleX, h * .8, h * .4 * echelleZ], r: rotation, mat: 11, color: vert });
           } else {
             const houppe = { shape: 'foliage', p: [p[0], p[1] + h * .8, p[2]], s: [h * .68 * echelleX, h * .4, h * .68 * echelleZ], r: rotation, mat: 11, color: [.16, .3, .11] };
-            objets.push(houppe); loin.push(houppe);
+            if (fine && B.botanique) {
+              tronc.mat = B.botanique.matiere('ecorce');
+              objets.push({ ...houppe, shape: B.botanique.COURONNE_ALLEE, mat: B.botanique.matiere('feuillage') });
+            } else objets.push(houppe);
+            loin.push(houppe);
           }
           // Même phénologie que la forêt, y compris pour les allées proches de la route.
           // Les troncs solides et bandes de peinture restent présents et à leurs places historiques.

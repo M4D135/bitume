@@ -152,7 +152,12 @@
       meilleur = proche;
       out.couvert = t; out.type = type(t); out.s = abscisse;
       out.d = decalage; out.sol = solProche; out.hauteur = hauteur; out.ouvert = t.ouvert || null;
-      out.abri = true; out.interieur = bloc.politique.interieur; out.echo = bloc.politique.echo; out.exposition = bloc.politique.exposition;
+      out.abri = true; out.interieur = bloc.politique.interieur; out.echo = bloc.politique.echo; out.exposition = 1;
+      if (out.interieur) {
+        const profondeur = Math.min(ramener(abscisse - t.debut, c.longueur), ramener(t.fin - abscisse, c.longueur));
+        const u = Math.min(1, profondeur / 30);
+        out.exposition += (bloc.politique.exposition - 1) * u * u * (3 - 2 * u);
+      }
     }
     return out.couvert ? out : null;
   }

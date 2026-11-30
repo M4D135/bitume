@@ -1,0 +1,29 @@
+// Essai de la page assemblée. La bascule doit réellement adopter le monde PhysX du Worker.
+(async () => {
+  const J = BITUME_JEU, B = BITUME;
+  J.reference({ graine: 18496, circuit: 8, qualite: 'low', vitesse: 0, pilote: false, vue: 'cockpit' });
+  const moteur = J.rendu.stats.backend;
+  J.reglages.vehicule = '205';
+  await J.preparer({ type: 'sans-fin', conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } });
+  const S = J.session, co = S.course, avant = S.c;
+  co.phase = 'course'; co.feux.vert = true;
+  const placer = s => {
+    const e = co.joueur.etat; e.s = s; e.d = e.psi = e.beta = e.v = 0;
+    B.physique.repositionner(co);
+  };
+  const attendre = async (condition, message) => {
+    const fin = performance.now() + 120000;
+    while (!condition()) {
+      if (performance.now() > fin) throw Error(message);
+      await new Promise(r => setTimeout(r, 40));
+    }
+  };
+  placer(avant.longueur - 2050);
+  await attendre(() => !!S.fluxSansFin.pret, 'La prochaine route ne termine pas sa préparation');
+  const prepare = S.fluxSansFin.pret;
+  placer(Math.max(avant.longueur - 1350, S.seance.station.finAbs - avant.sansFinFenetre.sOrigine + 15));
+  await attendre(() => S.c !== avant, 'Le pilote ne rejoint pas la fenêtre suivante');
+  if (S.c !== prepare.c || !S.fluxSansFin.worker || !J.rendu.stats.triangles)
+    throw Error('Le raccord a perdu sa préparation ou le rendu de course');
+  return { moteur, graine: S.seance.graine, mondePrepare: prepare.cle, triangles: J.rendu.stats.triangles };
+})()

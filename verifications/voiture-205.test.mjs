@@ -207,7 +207,7 @@ test('pilote assis à gauche, mains mobiles sur le volant, tête visible de deho
     else V.poser(mod, pose, sortie, {detail:'complet'});
     return sortie;
   }
-  assert(mod.oeil[2] < 0); assert.equal(pilote.mains.length, 8);
+  assert(mod.oeil[2] < 0); assert.equal(pilote.mains.length, 12);
   const profil = objets(false,0); assert(profil.some(o => o.shape === tete));
   assert(pilote.mains.every(main => profil.some(o => o.shape === main.shape)));
   const dedans = objets(true,0); assert(!dedans.some(o => o.shape === tete));
@@ -216,6 +216,32 @@ test('pilote assis à gauche, mains mobiles sur le volant, tête visible de deho
   assert(Math.hypot(...tourne.p.map((x,i) => x-neutre[i])) > .03);
   for (const cockpit of [true,false]) assert(!objets(cockpit,0,true).some(o => o.shape === gant || o.shape === tete));
   assert(!mod.epave.some(p => p.pilote));
+});
+
+test('205 : coude articulé, doigts déliés au passage et reprise du volant dans les deux vues', () => {
+  const mod = G.modele({teinte:'bleu-topaze'}), v = {p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:.04};
+  function poses(passage, cockpit) {
+    const objets = [], etat = { passage, braquage:.04, rapport:3, kmh:80 };
+    v.pilote = etat;
+    if (cockpit) V.cockpit(mod,v,objets,etat); else V.poser(mod,v,objets,{detail:'complet'});
+    const p = o => Array.from(o.p), ref = mod.conducteur.mains.find(m => m.prises);
+    return { g: p(objets.find(o => o.shape === mod.conducteur.mains[0].shape)),
+      d: p(objets.find(o => o.shape === ref.shape || ref.prises.some(f => f?.shape === o.shape))),
+      manches: objets.filter(o => o.shape.endsWith('manche-avant-bras')).map(o => o.s[1]) };
+  }
+  const dist = (a,b) => Math.hypot(...a.map((x,i)=>x-b[i]));
+  let avant;
+  for (let k=0; k<=100; k++) {
+    const t = k/100, vue = poses(t,true), ext = poses(t,false);
+    assert.deepEqual(vue,ext);
+    assert.equal(vue.manches.length,2);
+    assert(vue.manches.every(l => Math.abs(l - .292) < .012));
+    if (avant) assert(dist(vue.d,avant.d) < .031);
+    assert(dist(vue.g,poses(0,true).g) < 1e-8);
+    if (k===50) assert(dist(vue.d,mod.conducteur.pommeau)<.075);
+    if (k===100) assert(dist(vue.d,poses(0,true).d)<1e-8);
+    avant=vue;
+  }
 });
 
 test('la colonne garde son inclinaison et le motif du volant tourne en vues cockpit, complète et moyenne', () => {

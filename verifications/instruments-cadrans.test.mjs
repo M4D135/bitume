@@ -51,6 +51,12 @@ test('les six faces des cadrans ne masquent aucun segment allumé de vitesse ou 
   const H = model.objetsRendu.habitacle;
   const dials = H.planche.filter(e => e.objet.shape === 'cylinder' && e.objet.s[0] >= .049 && e.objet.s[2] >= .049);
   assert.equal(dials.length, 6, 'lunette et fond réellement affichés de chacun des trois cadrans');
+  const boitier = H.planche.map(e => e.objet).find(o => o.shape === 'box' &&
+    Math.abs(o.s[2] - .068 * V.K) < 1e-6 && Math.abs(o.s[1] - .030 * V.K) < 1e-6);
+  assert(boitier, 'boîtier véritable des trois chiffres');
+  const haut = V.euler(...boitier.r)[1];
+  const jeu = Math.min(...dials.map(e => dot(sub(e.objet.p, boitier.p), haut) - (e.objet.s[0] + boitier.s[1]) / 2));
+  assert(jeu > .005, 'au moins 5 mm de tôle visible entre le boîtier de vitesse et les lunettes : ' + jeu);
   const obstacles = dials.map(e => { assert(out.includes(e.objet)); return triangles(e.objet); });
   const displays = [...H.vitesse.map((pieces, i) => ({ name: 'vitesse-' + i, pieces })), { name: 'rapport', pieces: H.rapport }];
   const masked = []; let rays = 0, lit = 0;

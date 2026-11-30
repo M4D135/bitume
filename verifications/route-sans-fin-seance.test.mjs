@@ -106,4 +106,17 @@ verifier('un décalage de fenêtre ne fausse ni l’abscisse ni les checkpoints'
   assert.equal(v.sansFin.checkpoint, cp1, 'checkpoint perdu ou revalidé par un retour');
 });
 
+verifier('le monde préparé garde le dernier joueur et libère les anciens tronçons', () => {
+  const F = B.routeSansFinFenetre, f = F.creer(GRAINE), avant = [f.k0, f.k1, f.sOrigine];
+  const leader = 7300, dernier = 4100;
+  const solo = F.planifier(f, [leader + 950], leader);
+  const multi = F.planifier(f, [dernier + 950, leader + 950], dernier);
+  for (const [plan, arriere] of [[solo, leader], [multi, dernier]]) {
+    assert(plan.sOrigine <= arriere - f.derriere);
+    assert(plan.sOrigine + B.routeSansFin.pointsSegment(plan.k0, GRAINE).profil.L >= arriere - f.derriere);
+    assert(plan.sOrigine + plan.longueur >= leader + f.devant);
+  }
+  assert(multi.k0 < solo.k0);
+  assert.deepEqual([f.k0, f.k1, f.sOrigine], avant);
+});
 console.log(n + ' contrôles de séance sans fin passés');

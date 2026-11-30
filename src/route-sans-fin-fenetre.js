@@ -111,10 +111,10 @@
   }
 
   // Calcule sans allocation ni construction de tracé les bornes [k0, k1[ voulues pour `positions`.
-  function planifier(f, positions) {
+  function planifier(f, positions, dernierJoueur) {
     const vivantes = positions.filter(s => Number.isFinite(s));
     if (!vivantes.length) return { k0: f.k0, k1: f.k1, sOrigine: f.sOrigine, longueur: f.longueur, plafondSegments: f._plafondSegments ?? f.maxSegments, change: false };
-    const mini = Math.min(...vivantes), maxi = Math.max(...vivantes);
+    const mini = Math.min(dernierJoueur ?? Infinity, ...vivantes), maxi = Math.max(...vivantes);
     let k0 = f.k0, k1 = f.k1, sOrigine = f.sOrigine, longueur = f.longueur;
     const segs = Math.max(1, k1 - k0);
     const segMoyen = longueur > 0 ? longueur / segs : 1000;
@@ -133,7 +133,7 @@
     let libere = false;
     const frontStarved = () => sOrigine + longueur < maxi + f.devant + MARGE_SEG;
     while (k1 - k0 > 2 && mini - f.derriere > sOrigine + R.pointsSegment(k0, f.graine).profil.L
-        && (k1 - k0 > plafondSegments || frontStarved())) {
+        && (Number.isFinite(dernierJoueur) || k1 - k0 > plafondSegments || frontStarved())) {
       const L0 = R.pointsSegment(k0, f.graine).profil.L;
       sOrigine += L0;
       longueur -= L0;

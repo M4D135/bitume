@@ -1,0 +1,25 @@
+name: Cockpit et Route sans fin sur Windows
+on:
+  push:
+    branches: ['codex/desktop-raccords']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Vérifier la géométrie et les gestes du pilote
+        run: node --test verifications/instruments-cadrans.test.mjs verifications/pilote-poignets.test.mjs verifications/voiture-205.test.mjs verifications/couverts-multiples.test.mjs verifications/botanique.test.mjs
+      - name: Conduire sur deux fenêtres dans Chrome WebGPU logiciel
+        shell: pwsh
+        run: |
+          $env:CHROME = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+          node tools/page-essai.mjs dist/bitume.html verifications/ordinateur-cockpit.js --webgpu-logiciel swiftshader --taille 800,600

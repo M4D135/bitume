@@ -73,12 +73,17 @@
     return plat;
   }
 
-  function surfaceHerbeDepuisPlat(plat) {
+  function* surfaceHerbeDepuisPlat(plat, budgetMs) {
     if (!plat || !plat.length) return () => null;
     const nT = (plat.length / 19) | 0;
     const grille = new Map();
     const normales = new Array(nT), couleurs = new Array(nT);
+    let limite = maintenant() + budgetMs;
     for (let k = 0; k < nT; k++) {
+      if (k && !(k % 128) && maintenant() >= limite) {
+        yield;
+        limite = maintenant() + budgetMs;
+      }
       const o = k * 19;
       normales[k] = [plat[o + 9], plat[o + 10], plat[o + 11]];
       couleurs[k] = [plat[o + 12], plat[o + 13], plat[o + 14]];
@@ -400,12 +405,13 @@
     if (p?.montage?.world) flux.aLiberer.push(p.montage.world);
   }
 
-  function demander(flux, cible, params) {
+  function demander(flux, cible, params, session) {
     if (!flux || flux.detruit || !cible) return;
     if (flux.pret?.cle === cible.cle || flux.cuisson?.cle === cible.cle || flux.enVol?.cle === cible.cle
       || flux.recu?.cle === cible.cle || flux.repli?.cle === cible.cle) return;
+    // Garder le dernier monde prêt pendant la construction de son successeur.
     abandonnerCuisson(flux);
-    abandonnerPret(flux);
+    if (!params) params = flux.callbacks.parametres(session);
     flux.recu = null;
     flux.repli = null;
     const id = flux.prochainId++;
@@ -485,12 +491,15 @@
     const t0 = maintenant();
 
     // 1. Planification anticipée (950 m avant la limite du décor bâti ou 750 m avant sortie de station)
-    if (S?.seance && B.routeSansFinSeance?.anticiper) {
+    if (S?.seance && B.routeSansFinSeance?.anticiper &&
+        (flux.porteurPlanifie !== S.seance.cPorteur || !(t0 < flux.prochainePlanification))) {
+      flux.porteurPlanifie = S.seance.cPorteur;
+      flux.prochainePlanification = t0 + 100;
       const co = S.course, vivantes = [];
       for (const v of co.voitures) if (v.humain && !v.distant && v.sansFin && !v.sansFin.elimine) vivantes.push(v.etat.s);
       if (!vivantes.length) vivantes.push(co.joueur.etat.s);
       const cible = B.routeSansFinSeance.anticiper(S.seance, vivantes);
-      if (cible) demander(flux, cible, flux.callbacks.parametres(S));
+      if (cible) demander(flux, cible, null, S);
     }
 
     // 2. Une seule unité de travail par image : un message de l'ouvrier, une étape du repli ou une étape de cuisson
@@ -518,9 +527,13 @@
           q.decor = rehydraterDecor(q.c, q.brut, q.params);
           q.etape = -2;
         } else if (q.etape === -2) {
-          const surfaceFn = surfaceHerbeDepuisPlat(q.brut.herbierPlat);
-          Object.defineProperty(q.decor, 'surfaceHerbe', { value: (x, z, sortie) => surfaceFn(x, z, sortie) });
-          q.etape = -1;
+          if (!q.herbier) q.herbier = surfaceHerbeDepuisPlat(q.brut.herbierPlat, budgetMs);
+          const tranche = q.herbier.next();
+          if (tranche.done) {
+            Object.defineProperty(q.decor, 'surfaceHerbe', { value: tranche.value });
+            q.herbier = null;
+            q.etape = -1;
+          }
         } else if (q.etape === -1) {
           if (B.decor?.creerFluxDecor) Object.defineProperty(q.decor, 'fluxDecor', { value: B.decor.creerFluxDecor(q.decor.lots) });
           q.etape = -0.5;
@@ -546,6 +559,7 @@
           const carte = flux.callbacks.creerPlan ? flux.callbacks.creerPlan(q.c) : { fond: null, plan: null };
           q.fond = carte.fond; q.plan = carte.plan;
           flux.cuisson = null;
+          abandonnerPret(flux);
           flux.pret = {
             cle: q.cle,
             c: q.c,

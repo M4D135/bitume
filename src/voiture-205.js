@@ -191,14 +191,26 @@
       ajouter(tenue, 'sphere', [-.17, .49, z], [.56, .16, .16], 18, tissu);
       ajouter(tenue, 'sphere', [.16, .34, z], [.17, .34, .13], 18, tissu);
       const suffixe = cote > 0 ? 'd' : 'g';
-      for (const nom of ['gant', 'paume', 'dos', 'poignet']) {
+      const teintes = { gant: [.16,.18,.21], dos: [.22,.24,.27], garde: [.073,.068,.065],
+        paume: [.068,.061,.055], poignet: [.54,.52,.47], sangle: [.07,.075,.08] };
+      for (const nom of Object.keys(teintes)) {
         const f = V.FORMES['main-' + nom + '-' + suffixe];
         // L'axe x du gant sculpté va vers le poignet, celui de la voiture vers le capot.
         const centre = f.centre;
-        mains.push({ cote, centre, shape: f.nom, taille: f.taille, couleur: nom === 'poignet' ? [.72,.72,.69] : [.22,.24,.26] });
+        const matieres = B.cockpitMatieres;
+        const mat = nom === 'paume' || nom === 'garde' ? matieres?.cuir ?? 7 : matieres?.tissu ?? 18;
+        const main = { cote, centre, shape: f.nom, taille: f.taille, couleur: teintes[nom], mat };
+        if (cote > 0 && nom === 'gant') {
+          main.prises = [null];
+          for (let k = 1; k <= 12; k++) {
+            const variante = V.FORMES[k === 12 ? 'main-gant-d-ouvert' : 'main-gant-d-prise-' + k];
+            main.prises.push({ shape: variante.nom, centre: variante.centre, taille: variante.taille });
+          }
+        }
+        mains.push(main);
       }
     }
-    return { tenue, tete, mains, tissu };
+    return { tenue, tete, mains, tissu, pommeau: [-.04, .669, 0] };
   }
 
   // ---------------------------------------------------------------- modèle de rendu

@@ -60,7 +60,8 @@ verifier('triangles finis, non dégénérés, normés, tenus dans le cube unité
     assert.ok(aire > 1e-10, nom);
     for (let i = 3; i < 6; i++) {
       assert.ok(Math.abs(Math.hypot(...t[i]) - 1) < 1e-10, nom);
-      assert.ok(dot(n, t[i]) / aire > .999999, nom);
+      const plat = loin || t[3].every((v, k) => v === t[4][k] && v === t[5][k]);
+      assert.ok(dot(n, t[i]) / aire > (plat ? .999999 : .5), nom);
     }
   }
 });
@@ -103,7 +104,13 @@ verifier('installer enregistre les dix-huit arbres et le tronc lointain, et refu
   assert.equal(A.installer({}), false);
   const enregistrees = new Map();
   assert.equal(A.installer({ forme: (nom, tri) => enregistrees.set(nom, tri) }), true);
-  assert.equal(enregistrees.size, 25, 'formes historiques et six rameaux nus préchargés');
+  assert.equal(enregistrees.size, 26);
+  const couronne = enregistrees.get(A.COURONNE_ALLEE);
+  assert.equal(couronne.length, 224);
+  for (const t of couronne) {
+    assert(t.slice(0, 3).every(p => p.every(x => Math.abs(x) <= .500001)));
+    assert(t.slice(3).every(n => Math.abs(Math.hypot(...n) - 1) < 1e-6));
+  }
   for (const [e, loin, q] of COMBOS)
     assert.equal(enregistrees.get(A.nomForme(e, loin, q)), A.forme(e, loin, q));
   assert.equal(A.TRONC_LOINTAIN, 'arbre-tronc-loin');
@@ -114,17 +121,17 @@ verifier('installer enregistre les dix-huit arbres et le tronc lointain, et refu
 
 // Formes proches figées : nombres de triangles exacts et
 // empreintes des coordonnées arrondies au millionième, pour qu'un écart d'un bit d'une plateforme à l'autre ne
-// compte pas. La bascule ne doit rien changer à ce qu'on voit de près : ces neuf formes ne bougent pas.
+// compte pas. Référence 0.2.382 : mêmes sommets et triangles, peau des couronnes orientée vers l’extérieur.
 const PROCHES_HISTORIQUES = {
-  'feuillu-low': [534, 'a622314d103e3a82443249a8043f545659bd47c5570f7ccba333df45308abab2'],
-  'feuillu-medium': [1146, 'd07b792b3c6e860d95a3c1151242eec83e01ab018dc954ca4a4ffd2968260c6d'],
-  'feuillu-high': [2118, '39a994cf73892c08889b41fc46340ac17afaa1a8b0d263e23ea6f21d0b740cc8'],
-  'pin-low': [698, 'bb7617ad7cb498b825ea3d9634e32541104668338076b7fd108bcd38f4089ccb'],
-  'pin-medium': [1454, 'bc6e2f5fbf04d3b0633d482aba6b5cca443b01a066b6b0deb337c73b3735d338'],
-  'pin-high': [2634, 'db0c8dc262d9df4edc02fcb0bce2f474f96d0fcf5b30c390e35297c0d1ff808e'],
-  'conifere-low': [1238, 'efe857c5f8ad17b950b6f71ebc8968ffd7940467eb75232592807e643603c630'],
-  'conifere-medium': [2766, 'f7e5773ecddb00569b5a792626c54ed684b1292d809242b3b9027b247f4ac40b'],
-  'conifere-high': [5158, 'c343595ee8b3e78844143cd632b49a6b8dea36ce54921ff77b83385bad51323e'],
+  'feuillu-low': [534, '68a708099071f6f4d92afc22f5cf162bb683c756f98d19acd0291effc7eafcf5'],
+  'feuillu-medium': [1146, '766159a26bebc92c0ff3bc38c0cadfaedef01518519a022755d1b7f4688c8fcc'],
+  'feuillu-high': [2118, 'fef4f398bf58bc6740e60ee4a83267a13767368b67646557c0bc071752898da5'],
+  'pin-low': [698, '002badaa7829cba0d17e580962adfb41a9744b4f932a24380dd7518716568ca2'],
+  'pin-medium': [1454, '85d540f2d2bc698873c0887129f31a217e45b0c57020c4435fab7306150443ae'],
+  'pin-high': [2634, '522909aa50597f07902ffd42a9d6888f94161f8db0cf79df197f7416e6e5ddd2'],
+  'conifere-low': [1238, '762401ef3f2597b188455c7bd9b1753b9e703e8e01689f559f1d893026a568da'],
+  'conifere-medium': [2766, 'f86ed094f465c844a5dea6f5748b29c6b6a1fe1b714cb037f58613d842b9d8ce'],
+  'conifere-high': [5158, 'ad0b9b51bfda9abeb27f4a4112a63727e1d8da4f568a4ff78c4488b779c8e0ad'],
 };
 const arrondi = tri => tri.map(t => t.map(p => p.map(v => Math.round(v * 1e6) / 1e6)));
 verifier('formes proches figées (triangles et empreintes arrondies)', () => {

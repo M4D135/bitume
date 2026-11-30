@@ -4724,7 +4724,7 @@
     // Tunnel : l'œil s'adapte d'après la caméra, pas d'après la seule voiture suivie. En entrant, l'intérieur paraît
     // d'abord sombre puis s'éclaircit (0,8 s) ; en sortant, le jour éblouit un instant (0,3 s). Les lampes gardent
     // leur puissance : seules l'adaptation de l'œil et les contributions lissées de lampesTunnel changent.
-    const sousVoute = sousLaVoute(c, cam.pos, true), cibleLumiere = sousVoute ? 1.32 : 1;
+    const sousVoute = sousLaVoute(c, cam.pos, true), cibleLumiere = sousVoute ? abriCamera.lecture.exposition : 1;
     S.lumiere = S.lumiere ?? 1;
     S.lumiere += (cibleLumiere - S.lumiere) * (1 - Math.exp(-dtImage / (cibleLumiere > S.lumiere ? .8 : .3)));
     const LT = scene.decor.tunnelLampes;

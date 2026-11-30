@@ -1,3 +1,4 @@
+// 0.2.382 : disposition des afficheurs et manches plissées du pilote ; oracle précédent conservé.
 // Identité de la pose des voitures (src/voiture.js) : poser, cockpit, fantôme et glaces du cockpit, sur un jeu de
 // poses et d'états variés, en empreinte arrondie au nanomètre (1e-9), comparée à verifications/fixtures/voiture-identite.json.
 // L'empreinte a été figée avec src/voiture.js du commit 54e98c9, qui créait des objets neufs à chaque pose : ce que
@@ -32,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
 // Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0372.json');
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0382.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {

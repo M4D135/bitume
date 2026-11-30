@@ -321,7 +321,7 @@
     const fY0 = cubiqueMonotone(xs, y0s), fY1 = cubiqueMonotone(xs, y1s), fL = cubiqueMonotone(xs, ls), fN = cubiqueMonotone(xs, ns);
     const puiss = (c, e) => Math.sign(c) * Math.pow(Math.abs(c), e);
 
-    const nbX = 19, cotes = 28, anneaux = [];
+    const nbX = 25, cotes = 32, anneaux = [];
     const sTendons = [.0305, .0105, -.0100, -.0290];
     const sCreux = [.0205, .0002, -.0195];
     for (let i = 0; i < nbX; i++) {
@@ -352,7 +352,11 @@
           const conv = 1 - .38 * borner(x / .070, 0, 1);
           for (let t = 0; t < 4; t++) tendons += .00155 * gauss(z, sTendons[t] * conv, .0034);
           for (let c = 0; c < 3; c++) tendons -= .00050 * gauss(z, sCreux[c] * conv, .0032);
-          y += (archeAsym + tendons * envTendons + ondeFronces) * poidsDos;
+          // Panneau dorsal cousu en biais. Le creux des coutures se lit dans
+          // l'éclairage rasant, jusque sur les gants sombres de la 205.
+          const couture = .00110 * gauss(Math.abs(z - .10 * x), .022 - .055*x, .0032)
+            * gauss(x, .039, .031);
+          y += (archeAsym + tendons * envTendons + ondeFronces - couture) * poidsDos;
         }
         points.push([x, y, z]);
       }

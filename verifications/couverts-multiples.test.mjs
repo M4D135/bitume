@@ -52,6 +52,17 @@ verifier('abri à la hauteur réelle, galerie au jour, tunnel fermé avec écho'
     assert.equal(C.abri(c, p(s, 1.2, t.mur + .01)), false, 'caméra latérale dehors');
   }
 });
+verifier('la lumière du jour pénètre par les deux portails', () => {
+  const t = c.couverts[0], e = s => C.eclairage(c, p(s)).exposition;
+  assert.equal(e(t.debut - 1), 1);
+  for (const distance of [1, 8, 18, 29]) {
+    assert(e(t.debut + distance + .5) > e(t.debut + distance));
+    assert(Math.abs(e(t.debut + distance) - e(t.fin - distance)) < .001);
+  }
+  assert.equal(e(t.debut + 35), 1.32);
+  assert.equal(e(c.couverts[1].debut + 20), 1);
+  assert.equal(C.eclairage(c, p(t.debut + 35, t.hauteur + 1)).exposition, 1);
+});
 verifier('une lecture ne conserve aucun abri entre J1, J2 et les rétros', () => {
   const q = {}, s = c.couverts[0].debut + 20;
   assert.equal(C.position(c, p(s), q), q); assert.equal(q.abri, true);

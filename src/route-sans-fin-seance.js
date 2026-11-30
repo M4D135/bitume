@@ -52,7 +52,9 @@
     const projection = procheFinStation
       ? Math.max(maxAbs + 950, stActuelle.finAbs + 650)
       : maxAbs + 1050;
-    const plan = F.planifier(f, [Math.max(minAbs, projection - (maxAbs - minAbs)), projection]);
+    // La projection réserve la piste devant. Seul le dernier joueur réel autorise
+    // la libération des anciens tronçons : ne pas les recharger sur le GPU à chaque raccord.
+    const plan = F.planifier(f, [Math.max(minAbs, projection - (maxAbs - minAbs)), projection], minAbs);
     const k0 = plan.k0, k1 = plan.k1, sOrigine = plan.sOrigine, longueur = plan.longueur;
     const sCibleStation = procheFinStation ? Math.max(maxAbs, stActuelle.finAbs + 4) : maxAbs;
     const liste = R.stationsEntre(sOrigine, sOrigine + longueur + f.devant, seance.graine);
@@ -93,12 +95,13 @@
       const cleCourante = stCourante ? stCourante.debutAbs + ':' + stCourante.finAbs : null;
       const stationChangee = cleCourante !== seance.cleStation;
       const finStationProche = !!(stCourante && stCourante.finAbs >= maxAbs && stCourante.finAbs - maxAbs < 320 && edgeBati - maxAbs > 900);
+      const marge = edgeBati - maxAbs;
       const besoinBascule = (!finStationProche && (edgeBati - maxAbs < REPRISE_DECOR)) || stationChangee;
 
       const pret = asyncOpts.pret;
-      if (besoinBascule && pret?.c) {
+      if (besoinBascule && pret?.c && (pret.cleStation ?? null) === cleCourante) {
         const oP = pret.c.sansFinFenetre.sOrigine;
-        if (minAbs >= oP - 10 && maxAbs <= oP + pret.c.longueur - 450) {
+        if ((stationChangee || oP + pret.c.longueur > edgeBati + 1) && minAbs >= oP - 10 && maxAbs <= oP + pret.c.longueur - 450) {
           seance.c = F.appliquerPrepare(f, pret.c);
           seance.cPorteur = seance.c;
           seance.station = pret.station || null;
@@ -106,12 +109,10 @@
           return true;
         }
       }
-      // Tant que la marge de sécurité reste confortable (> 620 m), laisser l'ouvrier finir la cuisson sans gel !
-      if (edgeBati - maxAbs > 620) {
-        // Si seule la station a été dépassée et que le paquet fusionné arrive sous peu, ne pas bloquer pour elle
-        if (stationChangee && asyncOpts.enPreparation) return false;
-        if (!stationChangee) return false;
-      }
+      // Même si la cible a changé en pleine cuisson, rouler sur la chaussée encore disponible.
+      // Réserver le montage synchrone à la vraie fin du monde ou à une station sans préparation.
+      if (marge > 200 && asyncOpts.enPreparation) return false;
+      if (marge > 620 && !stationChangee) return false;
     }
 
     seance.c = F.avancer(f, abs);   // repli synchrone (tests Node ou urgence < 620 m)
