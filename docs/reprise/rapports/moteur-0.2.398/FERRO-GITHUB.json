@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-30T16:25:28Z",
+  "depot": "M4D135/FERRO",
+  "visibilite": "public",
+  "acces_github_anonyme_http": {
+    "source": 200,
+    "commit": 200,
+    "web": 200
+  },
+  "version": "0.3.49",
+  "commit": "e537684ced3e5c0ccc2286435ec7c8e90b94b126",
+  "qualification": {
+    "workflow": "Qualification FERRO",
+    "tentative": 2,
+    "url": "https://github.com/M4D135/FERRO/actions/runs/46456032270/attempts/2",
+    "resultat": "success",
+    "tests": 259,
+    "reussis": 259,
+    "echecs": 0,
+    "archive_reproductible_sha256": "4e8bec960a069d5ff7a01510c863087cb76bbc2ca3047500e64a8ac3ae9c517f",
+    "empreinte_identique_sur_mac": true
+  },
+  "bitume": {
+    "version": "0.2.398",
+    "modules_ferro_verifies": 35,
+    "sha256_public": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+    "salon_verifie": true
+  }
+}

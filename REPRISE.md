@@ -4,6 +4,8 @@
 
 La physique écarte jusqu’à 18 segments de piste quand un calcul de distance garantit la même projection. La faune des prochaines fenêtres se prépare en plusieurs images, les balais de la 205 conservent leur repère au repos et le ciel saute les calculs dont la contribution est nulle. Les gains par opération et les temps de trame sont consignés dans le [reçu de qualification](docs/reprise/rapports/moteur-0.2.398/PRODUCTION.json).
 
+FERRO est public. GitHub a exécuté les 259 tests de la 0.3.49 et reproduit l’archive distribuée. [Qualification du moteur](docs/reprise/rapports/moteur-0.2.398/FERRO-GITHUB.json).
+
 ## 30 novembre 2026, Bitume 0.2.397 en production
 
 Les caméras de démonstration suivent le peloton à la longue focale. Les peintures des F1 prennent le reflet du ciel. FERRO 0.3.48 corrige la présentation WebGL2 en qualité Auto et évite de dessiner le monde derrière le cockpit opaque.

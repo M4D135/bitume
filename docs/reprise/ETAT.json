@@ -80,9 +80,13 @@
     "limites": [
       "Mesures des rendus principaux dans le navigateur, 64 scénarios par machine, matériel différent pour WebGPU et WebGL2.",
       "Une comparaison de deux campagnes successives sur ordinateurs partagés ne suffit pas à attribuer un écart de fps global.",
-      "Les tâches de peuplement deviennent plus courtes mais leur durée cumulée peut augmenter.",
-      "Le runner GitHub du dépôt privé FERRO a été refusé pour un motif de facturation ou de plafond. Les tests FERRO et EMPRISE ont été exécutés localement."
-    ]
+      "Les tâches de peuplement deviennent plus courtes mais leur durée cumulée peut augmenter."
+    ],
+    "ferro_github": {
+      "statut": "validee",
+      "rapport": "docs/reprise/rapports/moteur-0.2.398/FERRO-GITHUB.json",
+      "url": "https://github.com/M4D135/FERRO/actions/runs/46456032270/attempts/2"
+    }
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
