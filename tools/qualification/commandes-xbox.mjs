@@ -170,6 +170,19 @@ export async function qualifierCommandesXbox(o) {
     throw new Error('Cible inaccessible à la croix : ' + selecteur);
   };
   const choisir = async selecteur => { await cibler(selecteur); await bouton(0); };
+  const pageCommandes = async selecteur => {
+    const compteur = page.locator('#r-commandes-panel .pages-reglages [aria-live]');
+    const total = Number((await compteur.textContent()).split('/').pop().trim());
+    for (let i = 0; i < total; i++) {
+      if (await page.locator(selecteur).first().isVisible()) return;
+      await bouton(7);
+    }
+    throw new Error('Page de commandes inaccessible avec RT : ' + selecteur);
+  };
+  const reglagesTitre = async () => {
+    if (await page.locator('#titre-section').isVisible()) await bouton(8);
+    await choisir('[data-aller="reglages"]');
+  };
   const ongletCommandes = async () => {
     for (let i = 0; i < 6; i++) {
       if (await page.evaluate(() => document.querySelector('[data-menu-tab="r-commandes-panel"]')?.getAttribute('aria-selected') === 'true')) return;
@@ -182,22 +195,25 @@ export async function qualifierCommandesXbox(o) {
     rapport.captures.push(nom + '.png');
   };
   const dispositionCommandes = async () => {
-    const q = await page.evaluate(() => {
-      const boites = [...document.querySelectorAll('.joueur-commandes')].map(el => {
-        const b = el.getBoundingClientRect(), t = el.querySelector('table').getBoundingClientRect();
-        return { x: b.x, y: b.y, droite: b.right, bas: b.bottom, tableDroite: t.right,
-          debordement: el.scrollWidth - el.clientWidth };
+    const boites = [];
+    for (let n = 0; n < 4; n++) {
+      const selecteur = 'button[data-pad-action="gaz"][data-n="' + n + '"]';
+      await pageCommandes(selecteur);
+      const boite = await page.locator(selecteur).evaluate(bouton => {
+        const el = bouton.closest('.joueur-commandes'), b = el.getBoundingClientRect();
+        const t = el.querySelector('table').getBoundingClientRect();
+        return { joueur: el.querySelector('h3').textContent, x: b.x, droite: b.right,
+          tableDroite: t.right, largeur: innerWidth, debordement: el.scrollWidth - el.clientWidth,
+          visibles: [...document.querySelectorAll('.joueur-commandes')].filter(j => j.getClientRects().length).length };
       });
-      return { largeur: innerWidth, boites };
-    });
-    assert.equal(q.boites.length, 2);
-    for (const b of q.boites) {
-      assert.ok(b.x >= 0 && b.droite <= q.largeur + 1, 'colonne dans la largeur de l’écran');
-      assert.ok(b.tableDroite <= b.droite + 1 && b.debordement <= 1, 'tableau de commandes sans débordement');
+      assert.equal(boite.joueur, 'Joueur ' + (n + 1));
+      assert.equal(boite.visibles, 1, 'une seule fiche joueur affichée à la fois');
+      assert.ok(boite.x >= 0 && boite.droite <= boite.largeur + 1, 'fiche dans la largeur de l’écran');
+      assert.ok(boite.tableDroite <= boite.droite + 1 && boite.debordement <= 1, 'tableau de commandes sans débordement');
+      boites.push(boite);
     }
-    const [a, b] = q.boites;
-    assert.ok(a.droite <= b.x + 1 || a.bas <= b.y + 1, 'commandes J1/J2 sans chevauchement');
-    noter('Colonnes de commandes lisibles sur ' + q.largeur + ' pixels', q);
+    await pageCommandes(gazUi);
+    noter('Quatre fiches de commandes lisibles sur ' + boites[0].largeur + ' pixels', { boites });
   };
   const titrePret = async () => {
     await attendre(() => {
@@ -223,6 +239,7 @@ export async function qualifierCommandesXbox(o) {
     await capture('titre-xbox-4k');
 
     const pointeurAvant = q.pointeur;
+    await choisir('[data-ouvrir-titre="solo"]');
     await choisir('[data-aller="course"]'); q = await lire();
     assert.equal(q.ecran, 'preparation'); assert.equal(q.etape, 0, 'A n’ouvre qu’une étape');
     assert.match(q.statutPreparation, /Joueur 1 : manette/, 'le solo Auto annonce la manette affectée à J1');
@@ -230,25 +247,25 @@ export async function qualifierCommandesXbox(o) {
     await bouton(8); assert.equal((await lire()).ecran, 'titre');
     noter('Croix et A ouvrent la préparation, View revient, sans activation de pointeur');
 
-    await choisir('[data-aller="reglages"]'); await ongletCommandes();
+    await reglagesTitre(); await ongletCommandes(); await pageCommandes(gazUi);
     q = await lire(); assert.ok(q.statutJoueur.trim(), 'état de connexion par joueur visible');
     const avantAnnulation = q.manettes;
     await choisir(gazUi); await pas(2);
     assert.equal((await lire()).annulerVisible, true, 'capture de bouton ouverte');
-    await bouton(8); q = await lire();
-    assert.equal(q.ecran, 'reglages', 'View annule la capture sans quitter les réglages');
+    await bouton(1); q = await lire();
+    assert.equal(q.ecran, 'reglages', 'B annule la capture sans quitter les réglages');
     assert.equal(q.annulerVisible, false); assert.deepEqual(q.manettes, avantAnnulation);
-    noter('View annule la capture sans changer les affectations ni quitter les réglages');
+    noter('B annule la capture sans changer les affectations ni quitter les réglages');
 
     await cibler(gazUi); await valeur(0, 1); await pas(1);
     await page.evaluate(() => { __BITUME_XBOX.pads[0].axes[0] = .4; });
     await valeur(0, 0); await pas(2);
     assert.equal((await lire()).annulerVisible, true, 'capture maintenue avec le stick décalé');
-    await bouton(8); q = await lire();
+    await bouton(9); q = await lire();
     assert.equal(q.annulerVisible, false); assert.equal(q.ecran, 'reglages');
     assert.deepEqual(q.manettes, avantAnnulation);
     await page.evaluate(() => { __BITUME_XBOX.pads[0].axes[0] = 0; }); await pas(2);
-    noter('View permet de quitter une capture même si le stick ne revient pas au neutre');
+    noter('Menu permet de quitter une capture même si le stick ne revient pas au neutre');
 
     await choisir(gazUi); await pas(2); await bouton(2); q = await lire();
     assert.equal(q.annulerVisible, false);
@@ -272,6 +289,7 @@ export async function qualifierCommandesXbox(o) {
     q = await lire(); verifierProfilXbox(q); assert.deepEqual(q.manettes, affectations);
     noter('Affectation conservée après un vrai rechargement', { affectations: q.manettes });
 
+    await choisir('[data-ouvrir-titre="solo"]');
     await choisir('[data-aller="course"]');
     for (let i = 0; i < 3; i++) await bouton(5);
     q = await lire(); assert.equal(q.etape, 3, 'bilan avant départ');
@@ -290,13 +308,14 @@ export async function qualifierCommandesXbox(o) {
     await valeur(7, 0);
 
     await bouton(9); assert.equal((await lire()).ecran, 'pause');
-    await choisir('#b-reglages-pause'); await ongletCommandes();
-    await choisir('#r-pad-defaut'); q = await lire();
+    await choisir('#pause-vers-options'); await choisir('#b-reglages-pause'); await ongletCommandes();
+    await pageCommandes('#r-pad-defaut'); await choisir('#r-pad-defaut'); q = await lire();
     assert.notDeepEqual(q.manettes?.[0]?.gaz, affectations[0].gaz, 'retour aux commandes par défaut');
-    await cibler('input[name="rcmd0"]'); await bouton(14);
+    await pageCommandes(gazUi); await cibler('input[name="rcmd0"]'); await bouton(14);
     assert.equal(await page.locator('input[name="rcmd0"][value="auto"]').isChecked(), true,
       'le mode Auto est choisi à la manette dans le menu');
     await bouton(8); assert.equal((await lire()).ecran, 'pause');
+    if (await page.locator('#pause-options').isVisible()) await bouton(8);
     await bouton(8); assert.equal((await lire()).ecran, 'course');
     q = await commandeFraiche(); const vitesseAvantRt = q.vitesse;
     await valeur(7, 1); q = await commandeFraiche(12);
@@ -336,9 +355,11 @@ export async function qualifierCommandesXbox(o) {
     await valeur(9, 0); await pas(2); await bouton(9);
     assert.equal((await lire()).ecran, 'pause', 'nouvel appui Start reconnu après reconnexion');
     noter('Déconnexion neutralise les commandes et reconnexion sans pause fantôme');
-    await choisir('#b-abandon'); assert.equal((await lire()).ecran, 'titre');
-    await choisir('[data-aller="reglages"]'); await ongletCommandes();
-    await page.evaluate(() => { __BITUME_XBOX.pads[0].connected = false; }); await pas(3);
+    await choisir('#pause-vers-options'); await choisir('#b-abandon'); assert.equal((await lire()).ecran, 'titre');
+    await reglagesTitre(); await ongletCommandes(); await pageCommandes(gazUi);
+    await page.evaluate(() => { __BITUME_XBOX.pads[0].connected = false; });
+    await attendre(() => document.getElementById('r-manette-joueur-0-status')?.textContent === 'Aucune manette affectée',
+      'actualisation de la fiche du joueur déconnecté', 50, 5000);
     q = await lire(); assert.match(q.statutJoueur, /aucune|déconnect|non détect|non branch|absente/i,
       'l’absence de manette est expliquée dans les commandes');
     noter('État de déconnexion lisible dans les réglages', { statut: q.statutJoueur });
