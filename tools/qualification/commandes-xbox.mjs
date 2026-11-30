@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Parcours natif du vrai HTML : profil Xbox/4K et Gamepad API simulés, sans banc FPS.
 // Les entrées et le temps sont prescrits ; ni commandes de conduite ni résultats de rendu ne le sont.
-import { argumentsWebGPU } from '../diagnostic-webgpu.mjs';
+import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
+import { preuvePixels } from './ciel-captures.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -122,7 +123,8 @@ export async function qualifierCommandesXbox(o) {
       'La démonstration automatique est désactivée en mémoire pour garder le parcours stable ; aucun profil graphique n’est préchargé.'
     ] };
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const args = ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU(o.pilote)];
+  const presentation = o.pilote === 'vulkan-mesa' ? 'vulkan-mesa-blit' : 'swiftshader-standard';
+  const args = ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsPresentationWebGPU(presentation)];
   // Comme page-essai, laisser compiler le shader sur CPU, sous le délai global du job.
   if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
   const navigateur = await chromium.launch({ executablePath: o.chrome, headless: o.pilote !== 'vulkan-mesa', args });
@@ -204,8 +206,12 @@ export async function qualifierCommandesXbox(o) {
     throw new Error('Onglet Commandes inaccessible avec RB');
   };
   const capture = async nom => {
-    await page.screenshot({ path: path.join(o.sortie, nom + '.png'), animations: 'disabled' });
+    const png = await page.screenshot({ path: path.join(o.sortie, nom + '.png'), animations: 'disabled' });
     rapport.captures.push(nom + '.png');
+    if (nom === 'course-xbox-4k') {
+      rapport.pixelsCourse = preuvePixels(png);
+      assert.equal(rapport.pixelsCourse.rejetNoir, false, 'la capture présente le monde 3D au centre, hors HUD');
+    }
   };
   const dispositionCommandes = async () => {
     const boites = [];
