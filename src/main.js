@@ -620,5 +620,5 @@
     return { gant: gant.concat(dos), prise: gant, dos, paume, garde, poignet, sangle, points };
   }
 
-  B.main = { construire, AUTOUR, JANTE, JEU, BRANCHE, AXE, DOIGTS, EFFILE, POUCE };
+  B.main = { couleurGant:Object.freeze([.40,.41,.395]), construire, AUTOUR, JANTE, JEU, BRANCHE, AXE, DOIGTS, EFFILE, POUCE };
 })(globalThis.BITUME = globalThis.BITUME || {});

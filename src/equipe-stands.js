@@ -251,7 +251,7 @@
     for(const signe of [-1,1])m.membres.push({
       signe,cuisse:p(formeCuisse,[.186,.44,.173],tissu),tibia:p(formeManche,[.142,.43,.139],tissu),
       botte:p(formeBotte,[.265,.17,.138],cuir),bras:p(formeManche,[.135,.30,.143],tissu),
-      avantBras:p(formeManche,[.105,.27,.113],tissu),gant:p(formeGant,[.093,.132,.093],ivoire,24,1)
+      avantBras:p(formeManche,[.105,.27,.113],tissu),gant:p(formeGant,[.093,.132,.093],B.main?.couleurGant || ivoire,B.cockpitMatieres?.tissu ?? 18,1)
     });
     m.nCorps=parts.length;   // pièces du corps, avant les outils
     if(m.role==='pistolet'){
@@ -275,7 +275,6 @@
     }else if(m.role==='pilote'){
       // le pilote sorti de sa voiture, sans outil : couleurs propres, celles de la livrée de la voiture servie (vetirPilote)
       for(const o of parts){o.teinte=o.color===tissu?'combi':o===m.casquette?'casque':o===m.lisere||o===m.plastron?'couleur':null;o.color=o.color.slice();}
-      for(const l of m.membres)l.gant.teinte='couleur';
     }else{
       m.perche=p('cylinder',[.04,1,.04],acier,0); m.disque=p('cylinder',[.45,.055,.45],rouge.slice(),16);
       m.barre=p('bevel',[.021,.045,.29],ivoire,16,1);
@@ -1162,7 +1161,7 @@
         flash:false,flashFait:false,flashX:0,flashY:0,flashZ:0,dessine:false,
         rot:0,theta:0,phi:0,qx:0,qy:0,qz:0,F:0,vx:0,vz:0,mains:new Float64Array(6)}};
   }
-  // couleurs de la livrée : combinaison, casque, couleur de la voiture (gants, bande, plastron)
+  // couleurs de la livrée : combinaison, casque, couleur de la voiture (bande, plastron)
   function vetirPilote(m,liv) {
     for(let i=0;i<m.nCorps;i++){
       const o=m.pieces[i],k=o.teinte;

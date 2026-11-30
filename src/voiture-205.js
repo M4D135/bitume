@@ -208,6 +208,74 @@
 
   // Les points sont dans le repère de la 205. Le casque est aligné sur l’œil du modèle,
   // la colonne et la jante fixent les deux poignets. Le passager reste libre.
+  // Une peau continue, de la manchette au bout des cinq doigts. Les poses partagent
+  // leurs indices. Points et plis de flexion sont précalculés à l’import, jamais en course.
+  const RAYON_PRISE = .1525;
+  function gants205() {
+    const base=new Int16Array(octets(D.gant.p)), ids=new Uint16Array(octets(D.gant.i));
+    const [milieu,ouvert]=D.gant.d.map(v=>new Int16Array(octets(v)));
+    function pose(cote,phase) {
+      const n=base.length/3,xyz=new Float64Array(base.length),normales=new Float64Array(base.length);
+      const lo=[1,1,1],hi=[-1,-1,-1];
+      for(let i=0;i<base.length;i++){
+        const d=phase<.5 ? 2*phase*milieu[i] : milieu[i]+(2*phase-1)*(ouvert[i]-milieu[i]);
+        const k=i%3,v=xyz[i]=(base[i]+d)*.0001*(k===2?cote:1);
+        lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v);
+      }
+      for(let t=0;t<ids.length;t+=3){
+        const a=3*ids[t],b=3*ids[t+1],c=3*ids[t+2];
+        const ax=xyz[b]-xyz[a],ay=xyz[b+1]-xyz[a+1],az=xyz[b+2]-xyz[a+2];
+        const bx=xyz[c]-xyz[a],by=xyz[c+1]-xyz[a+1],bz=xyz[c+2]-xyz[a+2];
+        const nx=cote*(ay*bz-az*by),ny=cote*(az*bx-ax*bz),nz=cote*(ax*by-ay*bx);
+        for(const v of [a,b,c]) {normales[v]+=nx;normales[v+1]+=ny;normales[v+2]+=nz;}
+      }
+      const taille=hi.map((h,k)=>h-lo[k]),centre=hi.map((h,k)=>(h+lo[k])*.5),points=[],axes=[],tri=[];
+      for(let i=0;i<n;i++) {
+        points.push(taille.map((s,k)=>(xyz[3*i+k]-centre[k])/s));
+        axes.push(unitaire(taille.map((s,k)=>normales[3*i+k]*s)));
+      }
+      for(let t=0;t<ids.length;t+=3) {
+        const a=ids[t],b=ids[t+(cote>0?1:2)],c=ids[t+(cote>0?2:1)];
+        tri.push([points[a],points[b],points[c],axes[a],axes[b],axes[c]]);
+      }
+      const shape='bitume-205-gant-'+(cote<0?'g':'d')+'-'+Math.round(phase*8);
+      globalThis.window?.FRender?.forme(shape,tri);
+      return {shape,taille,centre};
+    }
+    return [pose(-1,0),Array.from({length:9},(_,i)=>pose(1,i/8))];
+  }
+  // Patron souple sans joint transversal : les derniers 8 cm passent de l’axe
+  // de l’avant-bras à celui de la manchette. La rotation de la pièce oriente la flexion.
+  function manches205() {
+    const C=B.carene, noms=[],longueur=.285, profils=C.monotone([.038,.049,.052,.048,.041,.034,.028,.020]);
+    for(let deg=0;deg<=150;deg+=5) {
+      const angle=deg*Math.PI/180, sinus=Math.sin(angle), cosinus=Math.cos(angle);
+      const anneaux=[], faces=[], N=20,H=22;
+      for(let i=0;i<=H;i++) {
+        const t=i/H, h=Math.max(0,(t-.68)/.32), hermite=h*h*(h-1), derivee=h*(3*h-2);
+        const x=.32*hermite*sinus,y=t-.5+.32*hermite*(cosinus-1);
+        const dx=derivee*sinus,dy=1+derivee*(cosinus-1),l=Math.hypot(dx,dy);
+        const centre=[x,y,0], anneau=[];
+        for(let k=0;k<N;k++) {
+          const a=k*2*Math.PI/N,pli=1-.022*Math.sin(Math.PI*t)*(1+Math.cos(18*t+Math.sin(a)));
+          const r=profils(7*t)*pli/longueur, rayon=r*Math.cos(a);
+          anneau.push([x+dy/l*rayon,y-dx/l*rayon,.96*r*Math.sin(a)]);
+        }
+        anneaux.push(anneau);
+        for(let k=0;k<N;k++) {
+          const j=(k+1)%N;
+          if(i) {const prev=anneaux[i-1];faces.push([prev[k],anneau[k],anneau[j]],[prev[k],anneau[j],prev[j]]);}
+          if(i===0) faces.push([centre,anneau[k],anneau[j]]);
+          if(i===H) faces.push([centre,anneau[j],anneau[k]]);
+        }
+      }
+      const nom='bitume-205-manche-avant-bras-'+deg;
+      globalThis.window?.FRender?.forme(nom,C.lisser(faces,58));noms.push(nom);
+    }
+    return noms;
+  }
+  const MANCHES = manches205();
+  const GANTS = gants205();
   function conducteur(piece, livree) {
     const tissu = livree.combinaison || [.055, .08, .13], casque = livree.casque || [.85, .81, .70];
     const tenue = [], tete = [], mains = [];
@@ -228,27 +296,13 @@
       const z = OEIL[2] + cote * .115;
       ajouter(tenue, 'sphere', [-.17, .49, z], [.56, .16, .16], 18, tissu);
       ajouter(tenue, 'sphere', [.16, .34, z], [.17, .34, .13], 18, tissu);
-      const suffixe = cote > 0 ? 'd' : 'g';
-      const teintes = { gant: [.16,.18,.21], dos: [.22,.24,.27], garde: [.073,.068,.065],
-        paume: [.068,.061,.055], poignet: [.54,.52,.47], sangle: [.07,.075,.08] };
-      for (const nom of Object.keys(teintes)) {
-        const f = V.FORMES['main-' + nom + '-' + suffixe];
-        // L'axe x du gant sculpté va vers le poignet, celui de la voiture vers le capot.
-        const centre = f.centre;
-        const matieres = B.cockpitMatieres;
-        const mat = nom === 'paume' || nom === 'garde' ? matieres?.cuir ?? 7 : matieres?.tissu ?? 18;
-        const main = { cote, centre, shape: f.nom, taille: f.taille, couleur: teintes[nom], mat };
-        if (cote > 0 && nom === 'gant') {
-          main.prises = [null];
-          for (let k = 1; k <= 12; k++) {
-            const variante = V.FORMES[k === 12 ? 'main-gant-d-ouvert' : 'main-gant-d-prise-' + k];
-            main.prises.push({ shape: variante.nom, centre: variante.centre, taille: variante.taille });
-          }
-        }
-        mains.push(main);
-      }
+      const pose = cote>0 ? GANTS[1][0] : GANTS[0];
+      mains.push({...pose,cote,prises:cote>0 ? GANTS[1] : null,
+        couleur:B.main.couleurGant,mat:B.cockpitMatieres?.tissu ?? 18});
     }
-    return { tenue, tete, mains, tissu, epaules, pommeau: [-.04, .669, 0] };
+    // La manche se termine dans l’ouverture de la manchette, sur son axe fléchi.
+    const axeManche=[Math.cos(.64),-Math.sin(.64)], raccordManche=[.108*axeManche[0],.108*axeManche[1],-.027];
+    return { tenue, tete, mains, tissu, epaules, manches:MANCHES, raccordManche, axeManche, priseLevier:[-.91,.20,-.36, .35,.70,-.62], pommeau: [-.04,.647,-.004] };
   }
 
   // Tringlerie avant, réglée sur les deux pivots de pavillon.py. Les longueurs
@@ -300,7 +354,7 @@
     const P = (f, o, extra) => piece(f.nom, o || f.centre, f.taille, f.livree ? matPeinture : f.mat, f.livree ? peinture.couleur : f.couleur,
       Object.assign({}, f.livree ? { salissable: .68 } : null, f.fx ? { fx: true, alpha: f.alpha } : null, f.feuStop ? { feuStop: true } : null, extra));
     const fixes = (niveau, parties) => parties.flatMap(partie => (FORMES[niveau][partie] || []).map(f => P(f)));
-    const direction = { o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE };
+    const direction = { o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE, rayonPrise:RAYON_PRISE };
     const volant = niveau => (FORMES[niveau].volant || []).map(f => P(f, VOLANT_O, { direction }));
     const roues = niveau => ROUES.flatMap((w, i) => (FORMES[niveau].roue || []).map(f => P(f, w.o,
       { m: w.droite ? AXE_RETOURNE : AXE, roue: i, tourne: w.droite ? -PHASES[i] : PHASES[i], rayon: w.droite ? -RAYON : RAYON })));

@@ -1,3 +1,4 @@
+// 0.2.386 : teinte unie des gants dans toutes les poses ; référence 0.2.382 conservée.
 // 0.2.382 : disposition des afficheurs et manches plissées du pilote ; oracle précédent conservé.
 // Identité de la pose des voitures (src/voiture.js) : poser, cockpit, fantôme et glaces du cockpit, sur un jeu de
 // poses et d'états variés, en empreinte arrondie au nanomètre (1e-9), comparée à verifications/fixtures/voiture-identite.json.
@@ -33,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
 // Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0382.json');
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0386.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {
@@ -117,7 +118,7 @@ const ETATS = [
 ];
 const LIVREES = [
   { couleur: [.86, .1, .08], seconde: [.95, .93, .88], casque: [.95, .93, .88], combinaison: [.95, .93, .88], numero: 27, pneus: 'slicks' },
-  { couleur: [.92, .9, .84], seconde: [.1, .1, .12], numero: 1, pneus: 'pluie' },          // claire : gants sombres
+  { couleur: [.92, .9, .84], seconde: [.1, .1, .12], numero: 1, pneus: 'pluie' },          // livrée claire
   { couleur: [.1, .3, .8], numero: 108, pneus: 'inter' },                                   // sans seconde couleur
   { couleur: [.2, .6, .2], casque: [.9, .8, .1], pneus: 'neige' }                           // visuel préparé, hors choix p9, sans numéro
 ];

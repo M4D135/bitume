@@ -207,7 +207,7 @@ test('pilote assis à gauche, mains mobiles sur le volant, tête visible de deho
     else V.poser(mod, pose, sortie, {detail:'complet'});
     return sortie;
   }
-  assert(mod.oeil[2] < 0); assert.equal(pilote.mains.length, 12);
+  assert(mod.oeil[2] < 0); assert.equal(pilote.mains.length, 2);
   const profil = objets(false,0); assert(profil.some(o => o.shape === tete));
   assert(pilote.mains.every(main => profil.some(o => o.shape === main.shape)));
   const dedans = objets(true,0); assert(!dedans.some(o => o.shape === tete));
@@ -227,7 +227,7 @@ test('205 : coude articulé, doigts déliés au passage et reprise du volant dan
     const p = o => Array.from(o.p), ref = mod.conducteur.mains.find(m => m.prises);
     return { g: p(objets.find(o => o.shape === mod.conducteur.mains[0].shape)),
       d: p(objets.find(o => o.shape === ref.shape || ref.prises.some(f => f?.shape === o.shape))),
-      manches: objets.filter(o => o.shape.endsWith('manche-avant-bras')).map(o => o.s[1]) };
+      manches: objets.filter(o => o.shape.startsWith('bitume-205-manche-avant-bras-')).map(o => o.s[1]) };
   }
   const dist = (a,b) => Math.hypot(...a.map((x,i)=>x-b[i]));
   // Section des vrais triangles du thorax à la hauteur et à la largeur de chaque
@@ -249,7 +249,7 @@ test('205 : coude articulé, doigts déliés au passage et reprise du volant dan
     const t = k/100, vue = poses(t,true), ext = poses(t,false);
     assert.deepEqual(vue,ext);
     assert.equal(vue.manches.length,2);
-    assert(vue.manches.every(l => Math.abs(l - .307) < .012));
+    assert(vue.manches.every(l => Math.abs(l - .285) < .012));
     if (avant) assert(dist(vue.d,avant.d) < .031);
     assert(dist(vue.g,poses(0,true).g) < 1e-8);
     if (k===50) assert(dist(vue.d,mod.conducteur.pommeau)<.075);
@@ -314,4 +314,39 @@ test('deux balais sur leurs pivots, vitesse selon la précipitation, retour au r
     assert(intact && lots.some(v=>v.alpha<intact.alpha*.12));
     assert(lots.every(v=>v.overlay && v.p===vitre.p));
   }
+});
+
+
+test('205 : les deux peaux des gants partagent la même couleur et le même tissu', () => {
+  const pieces=G.modele({numero:7}).conducteur.mains;
+  assert.equal(pieces.length,2);
+  for(const p of pieces) {
+    assert.strictEqual(p.couleur,B.main.couleurGant);
+    assert.equal(p.mat,B.cockpitMatieres.tissu);
+  }
+});
+
+test('gant 205 : surface fermée d’un seul tenant, les quatre doigts pincent le cercle de cuir', () => {
+  const octets = b64 => Uint8Array.from(Buffer.from(b64,'base64')).buffer;
+  const p=new Int16Array(octets(D.gant.p)), indices=new Uint16Array(octets(D.gant.i)), n=p.length/3;
+  const parents=Array.from({length:n},(_,i)=>i), aretes=new Map(), contacts=[0,0,0,0];
+  function racine(i) {while(parents[i]!==i) i=parents[i]=parents[parents[i]];return i;}
+  for(let t=0;t<indices.length;t+=3) {
+    for(let k=0;k<3;k++) {
+      const a=indices[t+k],b=indices[t+(k+1)%3],cle=Math.min(a,b)*n+Math.max(a,b);
+      parents[racine(a)]=racine(b);
+      aretes.set(cle,1+(aretes.get(cle)||0));
+    }
+  }
+  assert.equal(new Set(parents.map(racine)).size,1);
+  assert([...aretes.values()].every(n=>n===2),'chaque arête appartient à deux triangles');
+  for(let j=0;j<p.length;j+=3) {
+    const x=p[j]*.0001,y=p[j+1]*.0001,z=p[j+2]*.0001;
+    const section=Math.hypot(x/.0165,(Math.hypot(y,z-.1525)-.1525)/.0175);
+    if(x<.003 && (section-1)*.0165<.002) {
+      assert((section-1)*.0165>-.001,'pénétration du cuir de la jante inférieure à 1 mm');
+      contacts[Math.max(0,Math.min(3,Math.floor((y+.04)/.02)))]++;
+    }
+  }
+  assert(contacts.every(n=>n>10),'les quatre doigts atteignent la face arrière de la jante');
 });

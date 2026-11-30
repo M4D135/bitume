@@ -27,7 +27,7 @@
     for (const piece of H.moyeu) piece.objet.mat = cuir;
     H.ruban.objet.mat = tissu;
     for (const main of H.mains) {
-      main.pieces.forEach((piece, i) => { piece.objet.mat = i === 1 || i === 2 ? cuir : tissu; });
+      for (const piece of main.pieces) piece.objet.mat = tissu;
       for (const piece of main.tubes) piece.objet.mat = tissu;
       for (const piece of main.boules) piece.objet.mat = tissu;
     }

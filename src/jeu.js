@@ -3701,6 +3701,12 @@
     if (scene.public) try { retro.vuePublic = B.public.vue(retro.rendu, scene.public, { niveauMin: 1, ombre: false }); } catch (e) { console.warn('BITUME : public des rétroviseurs indisponible', e); }
     retro.scene = scene;
   }
+  function presentationToile(moteur, source, cible) {
+    if (moteur.createPresentation) return moteur.createPresentation(cible);
+    // WebGL2 : copier avant de rendre la caméra suivante, pendant que le tampon est lisible.
+    const ctx=cible.getContext('2d',{alpha:false});
+    return {present() { ctx.drawImage(source,0,0,cible.width,cible.height); }};
+  }
   async function preparerGlaces(duo, controler) {
     const principal = rendu, cible = scene, moteur = await creerMoteurRetro(principal);
     if (controler) controler();
@@ -3716,7 +3722,7 @@
         if (!G.surfaces[i]) {
           t.width = source.width; t.height = source.height;
           t.style.width = source.clientWidth + 'px'; t.style.height = source.clientHeight + 'px';
-          G.surfaces[i] = moteur.createPresentation(t);
+          G.surfaces[i] = presentationToile(moteur,source,t);
         }
       }
       if (LT && LT.length) for (const k of ['lampes0', 'lampes1', 'lampes2']) if (!G[k] || G[k].rev !== cible.index || G[k].lampes !== LT) G[k] = nouvelEtatLampes(cible.index, LT);
@@ -7221,7 +7227,7 @@
       S.presentations = [null];
       if (duo) for (let k = 1; k < nbVues; k++) {
         const cible = $('scene' + (k + 1));
-        const P = cible ? rendu.createPresentation(cible) : null;
+        const P = cible ? presentationToile(rendu,canvas,cible) : null;
         S.presentations[k] = P;
         if (k === 1) S.presentationJ2 = P;
       }

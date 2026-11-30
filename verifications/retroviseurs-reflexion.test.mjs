@@ -148,7 +148,7 @@ test('le filtre du miroir conserve les pièces qui coupent le bord du champ et l
 
 test('une seule création WebGPU par périphérique, scène annulée et propriétaire remplacé pendant la compilation', async () => {
   const construction = source.slice(source.indexOf('  function libererRenduSecondaire()'), source.indexOf('  // Toile du moteur des glaces'));
-  const preparation = source.slice(source.indexOf('  async function preparerGlaces('), source.indexOf('  const glacesPretes ='));
+  const preparation = source.slice(source.indexOf('  function presentationToile('), source.indexOf('  const glacesPretes ='));
   const commandes = [], installations = [], toiles = {};
   const moteur = () => ({ libere: 0, surfaces: [], resize() {}, retain() {}, dispose() { this.libere++; },
     createPresentation(t) { this.surfaces.push(t.id); return { present() {} }; } });
