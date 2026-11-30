@@ -123,6 +123,9 @@ export async function qualifierCommandesXbox(o) {
     args: ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU('swiftshader')] });
   const contexte = await navigateur.newContext({ viewport: { width: 3840, height: 2160 }, deviceScaleFactor: 1,
     userAgent: UA_XBOX, hasTouch: false, locale: 'fr-FR' });
+  // Une origine HTTPS stable donne au vrai localStorage la même portée après rechargement.
+  const urlJeu = 'https://bitume.test/bitume.html';
+  await contexte.route(urlJeu, route => route.fulfill({ path: fileURLToPath(o.url), contentType: 'text/html; charset=utf-8' }));
   await contexte.addInitScript(horlogeCapture(17017));
   await contexte.addInitScript(instrumenterDemarrageMobile);
   await contexte.addInitScript(instrumenterXbox);
@@ -233,7 +236,7 @@ export async function qualifierCommandesXbox(o) {
   };
   const gazUi = 'button[data-pad-action="gaz"][data-n="0"]';
   try {
-    await page.goto(o.url, { waitUntil: 'load', timeout: 180000 }); await titrePret();
+    await page.goto(urlJeu, { waitUntil: 'load', timeout: 180000 }); await titrePret();
     let q = await lire(); verifierProfilXbox(q, true);
     noter('Premier démarrage Xbox 4K avec détection WebGPU et framebuffer borné', { observation: q });
     await capture('titre-xbox-4k');
@@ -286,7 +289,9 @@ export async function qualifierCommandesXbox(o) {
     await page.setViewportSize({ width: 3840, height: 2160 }); await pas(2);
 
     await page.reload({ waitUntil: 'load', timeout: 180000 }); await titrePret();
-    q = await lire(); verifierProfilXbox(q); assert.deepEqual(q.manettes, affectations);
+    q = await lire();
+    assert.ok(q.stockageInitial.includes('bitume.reglages'), 'réglages déjà présents à l’ouverture du document rechargé');
+    verifierProfilXbox(q); assert.deepEqual(q.manettes, affectations);
     noter('Affectation conservée après un vrai rechargement', { affectations: q.manettes });
 
     await choisir('[data-ouvrir-titre="solo"]');
