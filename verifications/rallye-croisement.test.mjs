@@ -48,11 +48,30 @@ const { catalogueJeu, creerCircuitCatalogue } = await import('../tools/qualifica
 for (const nom of ['bords','route-sans-fin','route-sans-fin-fenetre','couverts','route-des-cimes-decor','larche-relief','coniferes-alpins',
   'pietraporzio-data','argentera-data','pietraporzio','larche-vinadio-decor','marseille-decor','destinations','virages',
   'botanique','ecologie','saisons','vegetation','bosquets','baikal','batiments','lieux','lagon','ovale-forges-decor','signalisation-course','equipe-stands']) req('../src/'+nom+'.js');
+function verifierMatiere(decor, neige) {
+  let minimum = Infinity, maximum = 0, clair = 0, faces = 0;
+  for (const n of decor.nappes) {
+    if (!n.surfacesPhysX) continue;
+    for (let i=0; i<n.surfacesPhysX.length; i++) if (n.surfacesPhysX[i] === 4) {
+      faces++;
+      for (let j=0; j<3; j++) {
+        const k=n.indices[3*i+j]*13, s=n.sommets;
+        assert.equal(s[k+9],25.125);
+        minimum=Math.min(minimum,s[k+10]); maximum=Math.max(maximum,s[k+10]);
+        if (s[k+12] > .65) clair++;
+      }
+    }
+  }
+  assert(faces > 100 && maximum > 1.6*minimum, 'pigments distincts dans les ornières et sur la couronne');
+  assert.equal(clair > 0, neige, 'couverture de neige entre les traces');
+}
 const optionsDecor = {qualite:'high', organique:true, saison:'ete', vegetation:false};
 for (const entree of catalogueJeu) {
   const circuit=creerCircuitCatalogue(B,entree);
   assert(circuit.rallye.chemins.length >= 3,entree.id);
   const decor=B.decor.construire(circuit,optionsDecor);
+  verifierMatiere(decor,false);
+  if (entree.id === 'route-des-cimes') verifierMatiere(B.decor.construire(circuit,{...optionsDecor,saison:'hiver'}),true);
   const co=B.course.creer(circuit,{mode:'chrono',vehicule:'205',rivaux:0}), p=B.physique.installer(co,decor);
   try {
     for (const route of circuit.rallye.chemins) {

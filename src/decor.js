@@ -415,7 +415,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // Les quatre bandes occupent les mêmes lots de chaussée et les mêmes faces PhysX.
     const profilChemin = [0, .38, .5, .62, 1];
     const profondeurChemin = [0, -.032, .012, -.032, 0];
-    const pigmentChemin = [1.12, .73, 1.03, .73, 1.12];
+    const pigmentChemin = [1.12, .61, 1.08, .61, 1.12];
+    // Le pigment vient du terrain local. Les deux ornières laissent transparaître
+    // la terre sous la neige tassée, les rives gardent leur couverture fraîche.
+    const pigmentTerre = melange(th.terre, [.24,.135,.072], .56);
+    const couleursChemin = pigmentChemin.map((pigment,i) => {
+      const neige = saison?.neige ? (i === 1 || i === 3 ? .48 : i === 2 ? .80 : .94) : 0;
+      return melange(pigmentTerre, [.86,.91,.97], neige).map(v => v * pigment);
+    });
     if (c.rallye) for (const cote of [-1, 1]) {
       for (let q = 0; q < profilChemin.length - 1; q++) bandes.push(['terre-rallye', cote, q]);
       bandes.push(['herbe-exterieure', cote]);
@@ -472,6 +479,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         // Une rangée de transition de chaque côté garde la bande extérieure raccordée
         // à la bande d'herbe ordinaire, même si la sortie tombe entre deux rangées.
         const raccord = c.rallye && !branche && (B.rallye.a(c, f.s-c.pas) || B.rallye.a(c, f.s+c.pas));
+        const sediment = branche ? bruit(f.x*.11,f.z*.11,c.graine+571) : .5;
         const vib = c.vibreur[f.i], tranche = Math.floor(f.i * c.pas / 4) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
@@ -596,12 +604,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
                   // La normale et la pigmentation suivent les mêmes deux traces que la roue.
                   const inclinaison = (y1 - y0) / (d1 - d0 || 1), inv = 1 / Math.hypot(1, inclinaison);
                   n0 = n1 = [-f.r[0] * inclinaison * inv, inv, -f.r[2] * inclinaison * inv];
-                  const hiver = saison?.neige, grain = .82 + .23 * ondFine;
-                  mat = hiver ? 25 : 9;
-                  const base = hiver ? [.72, .78, .83] : [.25, .137, .068];
-                  const g0 = grain * pigmentChemin[cote < 0 ? q + 1 : q], g1 = grain * pigmentChemin[cote < 0 ? q : q + 1];
-                  colPied = [base[0] * g0, base[1] * g0, base[2] * g0];
-                  colBordExt = [base[0] * g1, base[1] * g1, base[2] * g1];
+                  // La recette de sol FERRO utilise le grain en coordonnées monde,
+                  // la rugosité humide et les creux du matériau sous les mêmes lumières que la piste.
+                  mat = 25.125;
+                  const grain = .65 + .20 * ondFine + .39 * sediment;
+                  const teinte0 = couleursChemin[cote < 0 ? q + 1 : q], teinte1 = couleursChemin[cote < 0 ? q : q + 1];
+                  colPied = [grain * teinte0[0], grain * teinte0[1], grain * teinte0[2]];
+                  colBordExt = [grain * teinte1[0], grain * teinte1[1], grain * teinte1[2]];
                 }
               }
             } else {

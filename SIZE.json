@@ -1,8 +1,8 @@
 {
-  "version": "0.2.379",
-  "raw": 20971492,
-  "gzip": 6224742,
-  "sha256": "0dc9b0041181c191aaad709799fc2e21351081bf50e23912848fafd1bff47776",
+  "version": "0.2.380",
+  "raw": 20972177,
+  "gzip": 6224852,
+  "sha256": "f492916aa698bbd3ea3bdc18b80f833e4941305d0ff523c6c1778a16765d325f",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 365233,
@@ -62,7 +62,7 @@
     "herbier-wasm.js": 11016,
     "lagon.js": 8024,
     "ovale-forges-decor.js": 14998,
-    "decor.js": 232252,
+    "decor.js": 232937,
     "physique.js": 32196,
     "faune.js": 30792,
     "aeriens.js": 30687,
