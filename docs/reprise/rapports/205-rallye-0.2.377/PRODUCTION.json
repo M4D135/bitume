@@ -1,0 +1,225 @@
+{
+  "version": "0.2.377",
+  "site": "https://bitume.estrasse.fr/",
+  "verificationUTC": "2026-11-30T00:11:51.730Z",
+  "commitDeploye": "5d27fe4d809a779e1bbf1bb0b5ac6cce57decb11",
+  "commitPrecedent": "1f469d00a16e76da71f729cf36c6971464d31233",
+  "ferro": "0.3.44",
+  "commitFerro": "bd75de28f437a2a0e3506d99f94a405d28561ba6",
+  "octets": 20965526,
+  "gzip": 6222826,
+  "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+  "siteChrome": {
+    "date": "2026-11-30T00:11:51.730Z",
+    "status": 200,
+    "octets": 20965526,
+    "sha256": "abdda2a805a0fd1a8ea67140f7a4d780601d041ffc563c164355f44905a25785",
+    "ecran": "titre",
+    "version": "V0.2.377",
+    "backend": "webgpu",
+    "erreurs": []
+  },
+  "salon": [
+    "salon BITUME : 0 partie(s), 0 machine(s)",
+    "WebSocket du salon ouvert"
+  ],
+  "garageEtMeteoChrome": {
+    "choix": {
+      "type": "205",
+      "teinte": "bleu-topaze",
+      "scene": "course",
+      "erreurs": []
+    },
+    "rows": [
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.500519986524074,
+          "mouillage": 0,
+          "neige": 0,
+          "phase": 0.0005241351977090389,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.500519986524074,
+            "mouillage": 0,
+            "neige": 0,
+            "phase": 0.0005241351977090389,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      },
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.534397320758242,
+          "mouillage": 0.7163324103033015,
+          "neige": 0,
+          "phase": -0.0038556782389369388,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.534397320758242,
+            "mouillage": 0.7163324103033015,
+            "neige": 0,
+            "phase": -0.0038556782389369388,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      },
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 11.222055946449816,
+          "mouillage": 0,
+          "neige": 0.6753475326416505,
+          "phase": 0.0003361084992424437,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 11.222055946449816,
+            "mouillage": 0,
+            "neige": 0.6753475326416505,
+            "phase": 0.0003361084992424437,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      }
+    ],
+    "errors": []
+  },
+  "safariPublic": {
+    "debut": {
+      "version": "V0.2.377",
+      "backend": "webgl2",
+      "url": "https://bitume.estrasse.fr/?verification-ios=0.2.377"
+    },
+    "garage": {
+      "nom": "205 GTI 1.9",
+      "statut": "",
+      "largeur": 961
+    },
+    "course": {
+      "ecran": "course",
+      "vehicule": "205",
+      "perdu": false,
+      "backend": "webgl2"
+    }
+  },
+  "suitesMac": 274,
+  "suitesLinux": 274,
+  "tentativesCI": 1,
+  "qualificationGitHub": "https://github.com/M4D135/bitume/actions/runs/46326436715",
+  "renduSafari": {
+    "machine": "Simulateur Xcode, iPhone 17, iOS 26.5, paysage",
+    "moteur": "webgl2",
+    "resolution": [
+      699,
+      234
+    ],
+    "qualite": "low",
+    "soleil": {
+      "images": 722,
+      "secondes": 12.035,
+      "ips": 59.99
+    },
+    "cockpit205SurLeSite": [
+      {
+        "meteo": "deluge",
+        "ecran": "course",
+        "circuit": "ovale-des-forges",
+        "voitures": 12,
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 36.72232198154695,
+          "mouillage": 0.9999708837632507,
+          "neige": 0,
+          "phase": -0.11254451212072566,
+          "ombre": 0,
+          "abri": false
+        },
+        "backend": "webgl2",
+        "erreurs": [],
+        "perdu": false,
+        "resolution": [
+          699,
+          234
+        ],
+        "images": 718,
+        "secondes": 11.98,
+        "ips": 59.84974958263773,
+        "p50": 17,
+        "p95": 18,
+        "p99": 21
+      },
+      {
+        "meteo": "neige",
+        "ecran": "course",
+        "circuit": "route-des-cimes",
+        "voitures": 12,
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 25.615064919259606,
+          "mouillage": 0,
+          "neige": 0.9997605259466206,
+          "phase": -0.03740540536639809,
+          "ombre": 0,
+          "abri": false
+        },
+        "backend": "webgl2",
+        "erreurs": [],
+        "perdu": false,
+        "resolution": [
+          699,
+          234
+        ],
+        "images": 717,
+        "secondes": 11.982000000000006,
+        "ips": 59.75630111834415,
+        "p50": 17,
+        "p95": 18,
+        "p99": 23
+      }
+    ]
+  },
+  "chargementFixeChrome": "chargement-chrome.json",
+  "qualificationMoteurEtGainsTerrain": "../205-rallye-0.2.376/PRODUCTION.json",
+  "limites": [
+    "Le simulateur utilise le GPU du Mac. Un essai sur iPhone physique, dans Chrome iOS et au volant USB reste ouvert.",
+    "Le chargement à froid de Val-Brûlé dépasse 150 ms sur certaines machines Linux. Le seuil du banc reste à 150 ms."
+  ]
+}

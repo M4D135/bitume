@@ -1,0 +1,426 @@
+{
+  "version": "0.2.376",
+  "ferro": "0.3.44",
+  "commitFerro": "bd75de28f437a2a0e3506d99f94a405d28561ba6",
+  "publicationUTC": "2026-11-30T00:05:00.028432+00:00",
+  "commitDeploye": "1f469d00a16e76da71f729cf36c6971464d31233",
+  "commitPrecedent": "dd0b19af8c83c623cd6a04f5a6d5c54a132a478d",
+  "octets": 20964474,
+  "gzip": 6222509,
+  "sha256": "619dae12fdcf4cd806d03958e9bb5e204136797dc66ce3c35bd806450ff0e526",
+  "site": "https://bitume.estrasse.fr/",
+  "siteChrome": {
+    "date": "2026-11-30T00:04:20.729Z",
+    "status": 200,
+    "octets": 20964474,
+    "sha256": "619dae12fdcf4cd806d03958e9bb5e204136797dc66ce3c35bd806450ff0e526",
+    "ecran": "titre",
+    "version": "V0.2.376",
+    "backend": "webgpu",
+    "erreurs": []
+  },
+  "salon": [
+    "salon BITUME : 0 partie(s), 0 machine(s)",
+    "WebSocket du salon ouvert"
+  ],
+  "suitesMac": 274,
+  "suitesLinux": 274,
+  "qualificationGitHub": "https://github.com/M4D135/bitume/actions/runs/46324875823",
+  "tentativesCI": [
+    {
+      "tentative": 1,
+      "ValBruleMs": [
+        178.1,
+        187.0
+      ],
+      "suitesEchouees": [
+        "decor-allocation",
+        "decor"
+      ]
+    },
+    {
+      "tentative": 2,
+      "etat": "274 sur 274, seuil identique"
+    }
+  ],
+  "testsFERRO": 254,
+  "emprise": [
+    {
+      "backend": "webgpu",
+      "ok": true,
+      "z": {
+        "pret": true,
+        "enJeu": true,
+        "dessins": 174,
+        "backend": "webgpu",
+        "draws": 2035,
+        "triangles": 3112066,
+        "perdu": false,
+        "erreurs": [],
+        "transition": null,
+        "chunks": 5
+      }
+    },
+    {
+      "backend": "webgl2",
+      "ok": true,
+      "z": {
+        "pret": true,
+        "enJeu": true,
+        "dessins": 174,
+        "backend": "webgl2",
+        "draws": 2029,
+        "triangles": 3111156,
+        "perdu": false,
+        "erreurs": [],
+        "transition": null,
+        "chunks": 5
+      }
+    }
+  ],
+  "indicesTerrainGPU": [
+    {
+      "circuit": "Autodrome des Alizés",
+      "backend": "webgpu",
+      "nappes": 71,
+      "standard": 661200,
+      "compact": 330600,
+      "transmis": 330600,
+      "tampons": 71,
+      "formats": {
+        "uint16": 1500
+      },
+      "erreurs": []
+    },
+    {
+      "circuit": "Le Grand Huit",
+      "backend": "webgpu",
+      "nappes": 77,
+      "standard": 434928,
+      "compact": 217464,
+      "transmis": 217464,
+      "tampons": 77,
+      "formats": {
+        "uint16": 1976
+      },
+      "erreurs": []
+    },
+    {
+      "circuit": "Passe du Beau Temps",
+      "backend": "webgpu",
+      "nappes": 427,
+      "standard": 2699472,
+      "compact": 1349736,
+      "transmis": 1349736,
+      "tampons": 427,
+      "formats": {
+        "uint16": 4519
+      },
+      "erreurs": []
+    }
+  ],
+  "simulationSafari": {
+    "machine": "Simulateur Xcode iPhone 17, iOS 26.5",
+    "circuit": "Autodrome des Alizés",
+    "qualite": "low",
+    "vue": "poursuite",
+    "meteo": "soleil",
+    "resolution": [
+      699,
+      234
+    ],
+    "backend": "webgl2",
+    "imagesRendues": 722,
+    "secondes": 12.034,
+    "ips": 59.99667608442745,
+    "garage": true,
+    "depotSurPareBrise": 1,
+    "limite": "iPhone physique, Chrome iOS et ensemble volant/pédales/boîte physiques à vérifier"
+  },
+  "chargementLinux": {
+    "source": "https://github.com/M4D135/bitume/actions/runs/46324717797",
+    "unite": "ms",
+    "parPlateforme": {
+      "macos-15": {
+        "foret": [
+          94.63,
+          123.03,
+          118.81,
+          115.66,
+          102.1
+        ],
+        "cote": [
+          87.66,
+          86.21,
+          96.44,
+          86.54,
+          89.13
+        ],
+        "montagne": [
+          81.55,
+          87.23,
+          99.72,
+          76.07,
+          108.4
+        ],
+        "cimes": [
+          105.67,
+          135.93,
+          88.23,
+          107.35,
+          91.77
+        ]
+      },
+      "ubuntu-24.04": {
+        "foret": [
+          100.49,
+          102.72,
+          99.48,
+          99.88,
+          100.88
+        ],
+        "cote": [
+          76.61,
+          82.23,
+          87.88,
+          78.67,
+          87.49
+        ],
+        "montagne": [
+          74.82,
+          70.86,
+          74.11,
+          95.82,
+          86.16
+        ],
+        "cimes": [
+          106.12,
+          98.39,
+          106.26,
+          106.1,
+          96.58
+        ]
+      },
+      "ubuntu-24.04-arm": {
+        "foret": [
+          134.11,
+          130.1,
+          127.77,
+          127.15,
+          133.88
+        ],
+        "cote": [
+          102.03,
+          96.79,
+          93.79,
+          98.32,
+          96.26
+        ],
+        "montagne": [
+          102.98,
+          110.88,
+          107.01,
+          116.11,
+          105.62
+        ],
+        "cimes": [
+          134.52,
+          131.38,
+          135.33,
+          131.23,
+          134.43
+        ]
+      }
+    },
+    "ubuntu26ValBruleMs": [
+      186.64,
+      189.93,
+      192.24,
+      179.02,
+      175.49
+    ]
+  },
+  "garagePublic": {
+    "choix": {
+      "type": "205",
+      "teinte": "bleu-topaze",
+      "scene": "course",
+      "erreurs": []
+    },
+    "rows": [
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.462693642872402,
+          "mouillage": 0,
+          "neige": 0,
+          "phase": 0.0005390651925785096,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.462693642872402,
+            "mouillage": 0,
+            "neige": 0,
+            "phase": 0.0005390651925785096,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      },
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.676481804442941,
+          "mouillage": 0.7150962324744453,
+          "neige": 0,
+          "phase": -0.0038002724391984046,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.676481804442941,
+            "mouillage": 0.7150962324744453,
+            "neige": 0,
+            "phase": -0.0038002724391984046,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      },
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.900347008565907,
+          "mouillage": 0,
+          "neige": 0.7054251716898927,
+          "phase": 0.0004628984994537681,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.900347008565907,
+            "mouillage": 0,
+            "neige": 0.7054251716898927,
+            "phase": 0.0004628984994537681,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      }
+    ],
+    "errors": []
+  },
+  "comparaisonM5WebGPU": [
+    {
+      "version": "V0.2.372",
+      "images": {
+        "images": 481,
+        "ips": 60,
+        "p95": 18.3,
+        "pire": 18.8
+      },
+      "image": "1280×740",
+      "interrompu": false,
+      "gpu": {
+        "n": 481,
+        "p50": 8.585216,
+        "p95": 10.092544
+      },
+      "backend": "webgpu"
+    },
+    {
+      "version": "V0.2.376",
+      "images": {
+        "images": 481,
+        "ips": 60,
+        "p95": 17.9,
+        "pire": 18.7
+      },
+      "image": "1280×740",
+      "interrompu": false,
+      "gpu": {
+        "n": 481,
+        "p50": 8.51968,
+        "p95": 11.403264
+      },
+      "backend": "webgpu"
+    },
+    {
+      "version": "V0.2.376",
+      "images": {
+        "images": 480,
+        "ips": 59.99,
+        "p95": 18.3,
+        "pire": 18.6
+      },
+      "image": "1280×740",
+      "interrompu": false,
+      "gpu": {
+        "n": 480,
+        "p50": 8.716288,
+        "p95": 10.944512
+      },
+      "backend": "webgpu"
+    },
+    {
+      "version": "V0.2.372",
+      "images": {
+        "images": 481,
+        "ips": 60,
+        "p95": 18.1,
+        "pire": 18.7
+      },
+      "image": "1280×740",
+      "interrompu": false,
+      "gpu": {
+        "n": 481,
+        "p50": 9.109504,
+        "p95": 10.289152
+      },
+      "backend": "webgpu"
+    }
+  ],
+  "safariPublic": {
+    "debut": {
+      "version": "V0.2.376",
+      "backend": "webgl2",
+      "url": "https://bitume.estrasse.fr/?verification-ios=0.2.376"
+    },
+    "garage": {
+      "nom": "205 GTI 1.9",
+      "statut": "",
+      "largeur": 961
+    },
+    "course": {
+      "ecran": "course",
+      "vehicule": "205",
+      "perdu": false,
+      "backend": "webgl2"
+    }
+  }
+}

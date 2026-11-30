@@ -8,6 +8,10 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.377 en ligne.** Sur le Grand Huit sur Mac M5, le générateur de décor occupe au plus 22 à 25 ms entre deux images, contre 195 à 207 ms précédemment. Le menu répond pendant cette étape de 350 à 353 ms et permet de changer de circuit. Les 274 suites passent du premier coup sur GitHub. [Mesures et vérification du site](rapports/205-rallye-0.2.377/PRODUCTION.json).
+
+- **0.2.376 en ligne.** Les 274 suites du HTML livré passent sur le Mac et sur GitHub. Les indices de terrain de trois circuits occupent deux fois moins de bande passante en WebGPU. Safari sur le simulateur iPhone 17 a rendu 722 images en 12,034 s sur les Alizés. Le chargement à froid sous Linux dépend encore du matériel. [Mesures et reçu](rapports/205-rallye-0.2.376/PRODUCTION.json).
+
 - **0.2.375 qualifiée.** Garage tournant, conducteur, géométrie du volant, feux et six teintes de la 205. Volant USB, pédales, embrayage et boîte en H configurables. Trois chemins de rallye par circuit, parcours infini à raccords, circuit en huit avec franchissement en vol. Les 274 suites du jeu et les 253 contrôles de FERRO sont verts. [Vérifications complètes](rapports/205-rallye-0.2.375/QUALIFICATION.json).
 
 - **29 novembre, moteur et direction artistique.** David demande de réduire le travail du CPU et du GPU, d’améliorer nettement le photoréalisme des matières et des lumières, et de reprendre les améliorations utiles recensées sur GitHub. Comparer des scènes de conduite identiques avant et après sur mobile et ordinateur. La priorité immédiate reste la qualification du lot 205, rallye et compatibilité iPhone.
@@ -64,7 +68,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 4 | X2 | Pompiers et membres de l'équipe qui prennent feu, paniquent, tombent | Fait 0.2.366 |
 | 5 | X3 | Pilote qui sort de la voiture en feu ; projeté par l'explosion, il prend feu | Fait 0.2.367 (au box ; en piste : attend David) |
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
-| 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens et montes de la 205 au stand : à faire) |
+| 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens à la bonne voie depuis 0.2.375, monte route à qualifier) |
 | 8 | C1 | Soleil, lune et nuages visibles | Publié en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | À faire |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
@@ -129,25 +133,25 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Demande | État d'après les fiches | Fiche |
 |---|---|---|
 | Monaco « ultra fidèle » (18/11) | En partie : les deux niveaux du portail Louis-II restent à séparer avant la mise en jeu | `12-PLAN-MAITRE-RUSSIE-MONACO-PNEUS.md`, `MONACO-*.md` |
-| Objectif de seize circuits (18/11) | En partie : neuf circuits et la Route sans fin | `22F-CIRCUITS-MEMORABLES.md` |
+| Objectif de seize circuits (18/11) | Dix circuits fixes, dont le Grand Huit, et la Route sans fin | `22F-CIRCUITS-MEMORABLES.md` |
 | Jeu en ligne « peer to peer », « pas avoir de gestion de serveur » (16 et 18/11) | En partie. Attend David : les adresses IP vues par les relais publics | lot 27 |
-| Conduite « la plus fidèle et la plus logique » et « ultra fun et arcade à la fois » (18/11, lot 17) | En partie : physique p56 | `FEUILLE-DE-ROUTE.md`, D1 |
+| Conduite « la plus fidèle et la plus logique » et « ultra fun et arcade à la fois » (18/11, lot 17) | En partie : physique p57 | `FEUILLE-DE-ROUTE.md`, D1 |
 | Photoréalisme : ombres, flaques, lumière, cockpit, voiture (18/11, lots 21, 23, 25) | En partie | P1 et suivants |
 | « plus de passage en tunnel, améliore eclairages dans tunnel, pas de clipping » (18/11) | En partie | lot 22 |
 | Voiture fidèle à la 126 CK de RenderBlade (21/11) | En partie | `MODELE-COMPLET-126CK-2026-11-21.md` |
 | Mains plus réalistes (21/11) | En partie | `MAINS-REALISME-2026-11-21.md` |
 | Xbox Edge : jeu lent, conflit manette et pointeur (21/11) | En partie : aucun essai sur la console | `XBOX-EDGE-COMMANDES-2026-11-21.md` |
 | Moteur natif C++ (22/11) | À faire, après cadrage | `PLAN-NATIF-CPP-MACOS-LINUX-WINDOWS-2026-11-22.md` |
-| Essai sur Safari | Attend David : essai à la main (pas d'automatisation de Safari sur ce Mac) | REPRISE, 0.2.351 |
+| Essai sur Safari | Safari du simulateur Xcode iPhone 17 vérifié. Essai manuel sur iPhone physique ouvert | REPRISE, 0.2.351 |
 
 ## 4. Défauts repérés en travaillant
 
 | Défaut | Où | Suite |
 |---|---|---|
-| Le flux vertical du vent sur la visière reste nul : le code lit `flux.fluxVentUp`, la fonction rend `fluxUp` | `src/jeu.js:1336` | Petit lot, à qualifier contre `verifications/fixtures/visiere-0357.json` |
+| Ancien dépôt sur la visière écran. La 205 projette désormais les précipitations sur le verre de la voiture | `src/jeu.js:1336` | Dépôts de pluie et de neige sur le pare-brise vérifiés sur le site |
 | Le chrono GPU appelle `rendu.profile()`, absent du moteur WebGPU | `src/mesures.js:190` | Corrigé en qualification 0.2.374. Horodatage réel et réouverture du volet vérifiés. |
-| En ligne, la grille reste en monoplaces : la voiture de l'hôte n'est pas transmise | `src/jeu.js` (`habillerGrille205`, `!enl`) | Avec le réseau |
-| Au stand, les mécaniciens de la 205 se placent aux roues de la monoplace (`B.pneus.ROUES`), plus écartées que les siennes | `src/equipe-stands.js` | Petit lot, avec G5 à G7 |
+| La grille en ligne suit le véhicule et la teinte de l’hôte | `src/jeu.js` (`habillerGrille205`) | Corrigé en 0.2.374 |
+| Au stand, les mécaniciens de la 205 suivent les quatre roues de la GTI | `src/equipe-stands.js` (`rouesService`) | Corrigé en 0.2.375 |
 | La 205 garde les montes de la F1 (« SLICKS », pluie…) au HUD et au stand | `src/conduite.js` (`PNEUS`), `src/jeu.js` (HUD) | À décider : une monte « route » propre à la 205 |
 | Le modèle de secours sans PhysX (`src/contacts.js`, tests Node) garde l'emprise de la monoplace (4,95 × 2,02 m) pour la 205 ; en jeu, les chocs passent par ses volumes PhysX | `src/contacts.js` | Seulement si ce modèle sert un jour en jeu |
 | Le feu (moteur ou choc) n'est pas transmis en ligne : les autres machines ne voient pas une voiture distante brûler | `src/reseau.js`, paquets d'état | Avec le réseau |

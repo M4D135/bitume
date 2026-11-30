@@ -1,8 +1,10 @@
 # BITUME — reprise courte
 
-## 30 novembre 2026, candidate 0.2.377
+## 30 novembre 2026, Bitume 0.2.377 en production
 
 Le chargement d’un circuit fixe passe la main au navigateur entre les étapes du générateur. Changer de course ou annuler ferme le générateur avant d’installer la scène. Sur le Grand Huit dans Chrome sur le M5, le travail de génération entre deux images est passé de 195–207 ms à 22–25 ms. La durée totale de l’étape décor est passée de 260–276 à 350–353 ms. Les douze véhicules atteignent la course dans les quatre essais. [Mesures et essai d’annulation](docs/reprise/rapports/205-rallye-0.2.377/chargement-chrome.json).
+
+Les 274 suites du HTML publié sont passées sur Mac et sur GitHub. Le garage, la course et le salon ont été reçus sur le site. Les mesures du cockpit sous le déluge et la neige figurent dans le [reçu de production](docs/reprise/rapports/205-rallye-0.2.377/PRODUCTION.json). La version précédente a son [reçu 0.2.376](docs/reprise/rapports/205-rallye-0.2.376/PRODUCTION.json).
 
 ## 30 novembre 2026, qualification 0.2.376
 
