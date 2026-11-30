@@ -10,7 +10,8 @@ import { gunzipSync } from 'node:zlib';
 const sha = v => createHash('sha256').update(v).digest('hex');
 const archives = {
   p16: ['c38a28c','6e3aaa184f6900f37b873a99acc7c59b9294e9e6878bac86267a2674d100c6fa'],
-  p57: ['da06e73','5a09bc8d43ba94f337bf376cd16c8e1f6f2c60c5f557cbce5793e993d94c3525']
+  p57: ['da06e73','5a09bc8d43ba94f337bf376cd16c8e1f6f2c60c5f557cbce5793e993d94c3525'],
+  p58: ['c8e0d1d','e129c36341f5a5018c9169715296064fdc3f68adb37d487aa5be411be9723749']
 };
 export function rejouerPhysiqueDeReference(physique) {
   const [commit, empreinte] = archives[physique];
