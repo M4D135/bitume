@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-for (const f of ['circuit', 'couverts', 'route-des-cimes', 'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor', 'marseille',
+for (const f of ['circuit', 'rallye', 'couverts', 'route-des-cimes', 'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor', 'marseille',
   'marseille-decor', 'circuit-raccords-data', 'circuit-raccords', 'obstacles', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bords',
   'carene', 'destinations', 'decor', 'route-sans-fin', 'route-sans-fin-fenetre']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, R = B.routeSansFin, F = B.routeSansFinFenetre;
@@ -41,7 +41,12 @@ verifier('toutes les fenêtres gardent ce soleil, même quand leur thème en a u
 verifier('l’ouvrier de la Route sans fin pose le même soleil sur ses fenêtres', () => {
   const src = readFileSync(new URL('../src/route-sans-fin-flux.js', import.meta.url), 'utf8');
   const corps = src.slice(src.indexOf('function construireCircuitFenetre('), src.indexOf('function* etapesPreparation('));
-  assert.ok(/c\.soleil = R\.soleil\(graine\);/.test(corps), 'construireCircuitFenetre ne pose pas c.soleil');
+  const construire = Function('return ('+corps.trim().slice(0,corps.lastIndexOf('}')+1).trim()+')')();
+  const req = { k0:1,k1:4,graine:GRAINE,sOrigine:R.pointsSegment(0,GRAINE).profil.L };
+  const c = construire(B,req), depart = F.construire(req);
+  assert.deepEqual(c.soleil,R.soleil(GRAINE));
+  assert.ok(c.rallye.chemins.length, 'itinéraires bis absents du paquet de l’ouvrier');
+  assert.deepEqual(c.rallye.chemins,depart.rallye.chemins);
   assert.ok(src.includes("'route-sans-fin.js'") && src.includes("'decor.js'") && src.includes("'destinations.js'"), 'modules de l’ouvrier');
 });
 
@@ -51,6 +56,29 @@ verifier('le décor d’une fenêtre lointaine prend le soleil de la route, sans
   assert.deepEqual(Array.from(d.atmosphere.sunDirection), c.soleil, 'atmosphère du décor');
   assert.deepEqual(Array.from(d.theme.atmosphere.sunDirection), c.soleil, 'thème du décor');
   assert.deepEqual(soleilNatif(c.theme), natif, 'le thème partagé a changé');
+});
+
+verifier('les mêmes crêtes, rives et accotements gardent leur altitude au retrait d’un tronçon', () => {
+  const f = F.creer(4242, { devant:1850, derriere:400, maxSegments:3 });
+  let avant = f.c, apres, s;
+  for (s=500; s<9000; s+=250) {
+    apres = F.avancer(f,[s]);
+    if (avant.sansFinFenetre.k0 !== apres.sansFinFenetre.k0) break;
+    avant = apres;
+  }
+  assert.ok(apres.sansFinFenetre.k0 > avant.sansFinFenetre.k0);
+  const options = { qualite:'low', vegetation:false, organique:true, saison:'ete' };
+  const a = B.decor.construire(avant,options), b = B.decor.construire(apres,options);
+  const debut = apres.sansFinFenetre.sOrigine + 350, fin = avant.sansFinFenetre.sOrigine + avant.longueur - 350;
+  assert.ok(fin-debut>600);
+  for (let abs=debut; abs<fin; abs+=65) {
+    const q = B.circuit.echantillon(apres,abs-apres.sansFinFenetre.sOrigine);
+    for (const d of [-270,-105,-12,0,40,170,280]) {
+      const x=q.x-Math.sin(q.cap)*d, z=q.z+Math.cos(q.cap)*d;
+      assert.ok(Math.abs(a.sol(x,z)-b.sol(x,z))<.0001, 'relief à '+abs+' m, écart latéral '+d);
+      assert.equal(a.niveauEauA(x,z), b.niveauEauA(x,z));
+    }
+  }
 });
 
 verifier('un circuit du catalogue garde le soleil de son thème', () => {

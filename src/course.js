@@ -78,7 +78,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const sansFin = o.mode === 'sans-fin';
     // le départ lancé n'est offert qu'à la Route sans fin, jouée sur une seule machine
     const departLance = sansFin && o.departLance === true && !(o.humains && o.humains.enLigne);
-    const sfReglage = sansFin ? Object.assign({ temps: 60, bonus: 35, conso: 20, reservoir: STANDS.reservoir }, o.sansFin || {}) : null;
+    // véhicule de toute la grille (lot G4) : la 205 a sa conduite, la monoplace celle de toujours (aucun champ posé)
+    const vehicule = o.vehicule === '205' ? '205' : null;
+    // Sur 1 500 m, le pilote IA de la 205 prend 1,49 fois le temps de la F1 au premier
+    // passage lancé, 1,59 fois départ arrêté et 1,66 fois sur les secteurs suivants.
+    const sfReglage = sansFin ? Object.assign({
+      temps: vehicule === '205' ? (departLance ? 90 : 95) : 60,
+      bonus: vehicule === '205' ? 58 : 35, conso: 20, reservoir: STANDS.reservoir
+    }, o.sansFin) : null;
     const sfCheckpoints = sansFin ? (o.checkpoints || []).map((cp, i) => ({ id: i, s: cp.s, nom: cp.nom || ('checkpoint ' + (i + 1)) })) : null;
     const L = c.longueur;
     const difficulte = clamp(Math.round(o.difficulte ?? 1), 0, 2);
@@ -141,8 +148,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
 
     if (!c.vitesse && B.circuit && B.circuit.preparerParcours) B.circuit.preparerParcours(c);
-    // véhicule de toute la grille (lot G4) : la 205 a sa conduite, la monoplace celle de toujours (aucun champ posé)
-    const vehicule = o.vehicule === '205' ? '205' : null;
     // grille : ordre des rivaux tiré de la graine, le joueur à sa place
     const ordre = voitures.slice(premierRival);
     for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
@@ -963,7 +968,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       while (s.checkpoint + 1 < sf.checkpoints.length && s.sMax >= sf.checkpoints[s.checkpoint + 1].s) {
         s.checkpoint++;
         s.restant += sf.bonus;
-        ev.push({ type: 'checkpoint', id: v.id, checkpoint: s.checkpoint, reste: s.restant });
+        ev.push({ type: 'checkpoint', id: v.id, checkpoint: s.checkpoint, bonus: sf.bonus, reste: s.restant });
       }
       // Panne sèche : réservoir vide, voiture arrêtée hors d'une station. Elle a pu finir en roue libre jusqu'à une
       // station ; arrêtée ailleurs, plus rien ne la remet en route, et la route finit là sans attendre le compte à

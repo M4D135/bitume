@@ -283,7 +283,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 #hud { position: absolute; inset: 0; pointer-events: none; padding: var(--marge); padding-top: max(var(--marge), env(safe-area-inset-top)); font-variant-numeric: tabular-nums; }
 #hud, #hud2, #hud3, #hud4 {
   container: affichage-course / size;
-  --verre-course: linear-gradient(155deg, rgba(47, 59, 70, .52), rgba(11, 19, 26, .46) 58%, rgba(12, 19, 25, .38));
+  --verre-course: linear-gradient(164deg, #536775c2, #16222bd6 38%, #101920c9 76%, #27333add);
   --reflet-course: inset 0 1px rgba(255, 255, 255, .26), inset 0 -1px rgba(255, 255, 255, .07);
   --texte-course: 0 1px 2px rgba(0, 0, 0, .92), 0 0 3px rgba(0, 0, 0, .55);
   /* charte des retransmissions (David, 29/11 : « inspire toi de ce gui pour notre jeu ») : bandeaux bleu nuit, pilote
@@ -1202,12 +1202,16 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
   justify-content: safe center; align-items: center; gap: clamp(10px, 1.8vh, 23px);
   padding: clamp(25px, 5vh, 70px) clamp(18px, 5vw, 82px);
   overflow: auto;
-  background: radial-gradient(ellipse at 82% 13%, #313444 0%, transparent 52%),
-    linear-gradient(118deg, #0b1118 17%, #18212a 64%, #131824);
+  background: radial-gradient(ellipse at 84% 2%, #40505b 0%, transparent 54%),
+    linear-gradient(118deg, #0a1015 15%, #1b2831 64%, #141d24);
 }
 #titre.arcade-titre::before {
-  opacity: .60;
-  background: linear-gradient(123deg, transparent 70%, #9f382e 70% 70.7%, transparent 70.7% 72%, #a67d46 72% 72.16%, transparent 72.16%);
+  /* Une épingle, son marquage et le double liseré du logo, peints une fois au titre. */
+  opacity: .85;
+  background: radial-gradient(ellipse 86% 88% at 104% 2%,
+    transparent 56%, #b9c9ca3d 56.1% 56.27%, #090e1540 56.4% 61%,
+    #e8ded359 61.1% 61.22%, #090e1540 61.35% 65.9%,
+    #e35c3f 66% 66.42%, #161d24 66.5% 67%, #e5a13c 67.05% 67.24%, transparent 67.35%);
 }
 #titre .marque { width: var(--paddock); --t-marque: clamp(74px, min(11vw, 15vh), 155px); margin: 0 0 clamp(14px, 2.8vh, 32px); }
 #titre .version-jeu { font-size: clamp(16px, 1.8vw, 23px); }
@@ -1218,8 +1222,9 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
   display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-items: end;
   gap: 14px 10px; min-height: clamp(116px, 17vh, 176px); padding: clamp(15px, 1.8vw, 26px);
   border: 1px solid #53606a; border-block-start: 4px solid var(--accent); border-radius: 4px 14px 4px 4px;
-  background: linear-gradient(136deg, var(--fond) 0%, #1b2530 77%); color: #fff3da;
-  box-shadow: inset 0 1px 0 #ffffff28; text-align: left;
+  background: linear-gradient(166deg, #eff8ff20, transparent 37%),
+    linear-gradient(130deg, color-mix(in srgb, var(--fond) 91%, transparent), #131c25ec 84%);
+  color: #fff3da; box-shadow: inset 0 1px #ffffff54, inset 0 -1px #ffffff15; text-align: left;
   transition: transform .16s ease, box-shadow .16s ease;
 }
 #titre [data-aller="championnat"] { --accent: #ffd35e; --fond: #51412b; }
@@ -1401,6 +1406,17 @@ body.tactile .demo-plan { top: calc(var(--hud-top) + var(--carte-presence) + 98p
   body.tactile #jeu[data-ecran="demo"] .compteurs { width: auto; display: flex; }
   body.tactile #jeu[data-ecran="demo"] .case { min-width: 44px; }
   body.tactile #jeu[data-ecran="demo"] .chronos { width: auto; min-height: 0; }
+}
+
+/* Le chronométrage garde le même verre fumé que les commandes du menu.
+   Les reflets sont peints dans le panneau, sans échantillonner la piste qui défile. */
+#jeu[data-ecran="demo"] .demo-bandeau, #jeu[data-ecran="demo"] .demo-plan {
+  background: linear-gradient(165deg, #425463ed, #131e28e6 48%, #18242ee6);
+  box-shadow: inset 0 1px #ffffff45, inset 0 -1px #ffffff19;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #hud, #hud2, #hud3, #hud4 { --verre-course: #15202a; --tele-fond: #10151e; --tele-fond-2: #1a2430; }
+  #jeu[data-ecran="demo"] :is(.demo-bandeau, .demo-plan), #titre .mode-arcade:not(.carte-speciale) { background: #16212b; }
 }
 
 /* ------------------------------------------------------------------ habillage télé (David, 29/11/2026)

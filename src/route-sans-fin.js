@@ -188,23 +188,48 @@
       iDebut: i0 - e, iSommet: i0, iFin: i0 + e });
   }
 
-  // État global au début du tronçon k : somme pure des déplacements des tronçons 0..k−1.
-  // Fonction pure de (graine, k) — mémoïsée, jamais dépendante de l'ordre des requêtes.
-  const memoire = new Map();
+  // La fenêtre avance d'ordinaire d'un tronçon. Sa dernière somme repart exactement
+  // des quatre flottants précédents. Les retours proches et les sauts lointains gardent
+  // des repères distincts ; quand les 64 repères sont pleins, on en garde un sur deux.
+  const ORIGINE = Object.freeze({ x: 0, y: 0, z: 0, cap: 0 });
+  const bordsParGraine = new Map(), NB_BORDS_PROCHES = 32, NB_JALONS = 64;
   function etatBord(k, graine) {
-    const cle = (graine >>> 0) + ':' + k;
-    const vu = memoire.get(cle);
-    if (vu) return vu;
-    let x = 0, y = 0, z = 0, cap = 0;
-    for (let j = 0; j < k; j++) {
+    const fin = k > 0 ? Math.ceil(k) : 0;
+    if (!fin) return ORIGINE;
+    const cle = graine >>> 0;
+    let cache = bordsParGraine.get(cle);
+    if (!cache) {
+      if (bordsParGraine.size === 4) bordsParGraine.delete(bordsParGraine.keys().next().value);
+      cache = { max: 0, dernier: ORIGINE, pas: NB_BORDS_PROCHES, jalons: [ORIGINE], proches: new Array(NB_BORDS_PROCHES) };
+      bordsParGraine.set(cle, cache);
+    }
+    if (fin === cache.max) return cache.dernier;
+    const place = fin % NB_BORDS_PROCHES, proche = cache.proches[place];
+    if (proche && proche.k === fin) return proche.etat;
+    let j = cache.max, depart = cache.dernier;
+    if (fin < j) {
+      const i = Math.floor(fin / cache.pas);
+      j = i * cache.pas; depart = cache.jalons[i];
+      for (const p of cache.proches) if (p && p.k > j && p.k <= fin) { j = p.k; depart = p.etat; }
+    }
+    let { x, y, z, cap } = depart;
+    while (j < fin) {
       const d = pointsSegment(j, graine).deplacement;
       const c = Math.cos(cap), s = Math.sin(cap);
       x += c * d.dx - s * d.dz; z += s * d.dx + c * d.dz; y += d.dy; cap += d.dcap;
+      j++;
+      if (j > cache.max && j % cache.pas === 0) {
+        if (j / cache.pas === NB_JALONS) {
+          for (let i = 1; i < NB_JALONS / 2; i++) cache.jalons[i] = cache.jalons[i * 2];
+          cache.jalons.length = NB_JALONS / 2; cache.pas *= 2;
+        }
+        cache.jalons[j / cache.pas] = Object.freeze({ x, y, z, cap });
+      }
     }
-    if (memoire.size > 8192) memoire.clear();
-    const e = { x, y, z, cap };
-    memoire.set(cle, e);
-    return e;
+    const etat = Object.freeze({ x, y, z, cap });
+    if (fin > cache.max) { cache.max = fin; cache.dernier = etat; }
+    cache.proches[place] = { k: fin, etat };
+    return etat;
   }
 
   // Trace explicite pour les tronçons [k0, k1[, repère du monde, prêt pour
@@ -230,11 +255,8 @@
       }
       total += seg.profil.L;
     }
-    // arrivee mesurée sur la polyligne en plan (corde ≤ arc), comme le veut le contrat ouvert
-    let mesure = 0;
-    for (let i = 1; i < points.length; i++) mesure += Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z);
     return { unite: 'm', topologie: 'ouvert', nom: options.nom || ('Route sans fin ' + k0 + '-' + k1),
-      depart: 0, arrivee: Math.min(total, mesure - 1e-6), pasMax: PAS, points, sauts };
+      depart: 0, arrivee: total, pasMax: PAS, pasSource: PAS, points, sauts };
   }
 
   // Sauts d'une fenêtre en abscisses de son circuit, tiré de creerTrace par B.circuit.creerDepuisTrace puis préparé

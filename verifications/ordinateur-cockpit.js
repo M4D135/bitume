@@ -32,9 +32,30 @@
   placer(avant.longueur - 2050);
   await attendre(() => !!S.fluxSansFin.pret, 'La prochaine route ne termine pas sa préparation', true);
   const prepare = S.fluxSansFin.pret;
-  placer(Math.max(avant.longueur - 1350, S.seance.station.finAbs - avant.sansFinFenetre.sOrigine + 15));
+  const passage = Math.max(avant.longueur - 1350, S.seance.station.finAbs - avant.sansFinFenetre.sOrigine + 15);
+  const centre = B.circuit.echantillon(avant, passage), terrain = [];
+  const avantDecor = J.scene.decor;
+  for (let x = -120; x <= 120; x += 30) for (let z = -150; z <= 150; z += 30) {
+    terrain.push([centre.x+x, centre.z+z, avantDecor.sol(centre.x+x, centre.z+z)]);
+  }
+  function objetsProches(decor, selection) {
+    const points = new Set();
+    for (const lot of decor.lots) for (const o of lot.objets || []) {
+      if (!o.p || !o.s || Math.hypot(o.p[0]-centre.x, o.p[2]-centre.z)>150) continue;
+      if (selection && o.collision!=='tronc' && o.collision!=='cabane' && o.solidePhysX?.genre!=='publicite') continue;
+      points.add([o.shape, ...o.p, ...o.s].join('/'));
+    }
+    return points;
+  }
+  const reperes = objetsProches(avantDecor, true);
+  placer(passage);
   await attendre(() => S.c !== avant, 'Le pilote ne rejoint pas la fenêtre suivante');
   if (S.c !== prepare.c || !S.fluxSansFin.worker || !J.rendu.stats.triangles)
     throw Error('Le raccord a perdu sa préparation ou le rendu de course');
-  return { moteur, graine: S.seance.graine, mondePrepare: prepare.cle, triangles: J.rendu.stats.triangles };
+  const apresDecor = J.scene.decor, presents = objetsProches(apresDecor, false);
+  if (!S.c.rallye?.chemins.length) throw Error('Les itinéraires bis ont disparu dans l’ouvrier');
+  const ecartSol = Math.max(...terrain.map(([x,z,y])=>Math.abs(apresDecor.sol(x,z)-y)));
+  if (ecartSol>.001 || !reperes.size || [...reperes].some(cle=>!presents.has(cle)))
+    throw Error('Le relief ou le mobilier a changé au raccord : '+JSON.stringify({ecartSol,reperes:reperes.size}));
+  return { moteur, reperes:reperes.size, ecartSol, graine: S.seance.graine, mondePrepare: prepare.cle, triangles: J.rendu.stats.triangles };
 })()

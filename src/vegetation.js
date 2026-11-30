@@ -420,7 +420,7 @@
     };
     let herbes = 0, fougeres = 0, fleurs = 0, taillis = 0;
     let tuiles = 0;
-    const stations = Math.max(1, Math.round(palier.stations * biome.stations));
+    const stations = Math.max(1, Math.round(palier.stations * biome.stations * (options.densiteTroncon ?? 1)));
     const pas = Math.max(1, Math.ceil(c.n / stations));
     function ajouter(i, d, famille, angle, taille, color, mat) {
       if (c.stands && B.circuit.empriseStands(c, i*c.pas, d, Math.max(taille[0],taille[2])*.5+.5)) return false;
@@ -601,7 +601,8 @@
       if (surfaces) {
         aireDisponible = surfaces.aire;
         // Le plafond est réparti sur toute la surface en cas de circuit exceptionnellement grand.
-        const sources = surfaces.triangles, saut = Math.max(1, Math.ceil(sources.length / tapis.maximum));
+        const sources = surfaces.triangles;
+        const saut = options.densiteTroncon ? 1 : Math.max(1, Math.ceil(sources.length / tapis.maximum));
         if (cadence) {
           // même semis, rendu la main dès que le budget de l'image est atteint (horloge lue toutes les 32 sources)
           for (let i = 0, compte = 0, t0 = horloge(); i < sources.length; i += saut) {
@@ -616,7 +617,7 @@
     // Fougères : générées sur leur propre maille, côté opposé aux herbes, avec leur terreau.
     if (!sousNeige && palier.fougeres && biome.familles.includes('fougères')) {
       const rf = hasard((c.graine ^ 0x2c1f9a17) >>> 0);
-      const stationsDenses = Math.max(1, Math.round(PALIERS.high.stations * biome.stations));
+      const stationsDenses = Math.max(1, Math.round(PALIERS.high.stations * biome.stations * (options.densiteTroncon ?? 1)));
       const stationsF = Math.max(1, Math.round(stationsDenses * .82 * biome.densite));
       const pasF = Math.max(1, Math.ceil(c.n / stationsF));
       const stationsRetenues = Math.max(1, Math.round(stations * .82 * biome.densite));

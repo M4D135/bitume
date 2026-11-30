@@ -70,6 +70,7 @@
   function construire(f) {
     const trace = R.creerTrace(f.k0, f.k1, f.graine);
     const c = B.circuit.creerDepuisTrace(trace, { topologie: 'ouvert' });
+    c.largeur = 12;   // La largeur commune de l'enrobé ne dépend pas du tronçon le plus étroit de la fenêtre.
     B.circuit.preparerParcours(c);
     c.sauts = R.sautsFenetre(trace, c);
     c.graine = f.graine;
@@ -155,5 +156,5 @@
     return f.c;
   }
 
-  B.routeSansFinFenetre = { creer, avancer, planifier, appliquerPrepare, sAbsolu, sFenetre, stationActive, DERRIERE, DEVANT };
+  B.routeSansFinFenetre = { creer, construire, avancer, planifier, appliquerPrepare, sAbsolu, sFenetre, stationActive, DERRIERE, DEVANT };
 })(globalThis.BITUME = globalThis.BITUME || {});

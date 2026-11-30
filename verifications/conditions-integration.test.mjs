@@ -276,12 +276,12 @@ test('neige observée est libellée neige hors côte, pluie à Port-Sable, indé
 });
 
 const renduConditions = extrait('    if (S.nature) {', '    if (B.meteo) B.meteo.actuel', source.indexOf('    const meteo = majMeteo(S, dtImage)'));
-const appliquer = new Function('B', 'S', 'rendu', 'reglages', 'Date', 'const co = S.course;\n' + renduConditions);
+const appliquer = new Function('B', 'S', 'rendu', 'reglages', 'Date', 'const co = S.course, meteo = S.meteo;\n' + renduConditions);
 test('lumière réseau suit dateDepart + horloge de simulation de l’hôte, avec rafraîchissement borné', () => {
   const times = [], environments = [], B = { ...production, conditionsCourse: { ...production.conditionsCourse,
     nuitReelle(ms, clock) { times.push(ms); return production.conditionsCourse.nuitReelle(ms, clock); } } };
   const base = { skyTop: [.2,.3,.5], skyBottom: [.7,.8,.8], fog: [.5,.6,.6], sunColor: [1,1,1], ambient: [.3,.3,.3] };
-  const S = { course: { horloge: 2 }, nature: { ambiance: B.ambiance.creer(base, false), horlogeReelle: snapshot().horlogeReelle, dateDepart: NOW + 4000, revisionRendu: -1 } };
+  const S = { course: { horloge: 2 }, meteo: { nuage: .12 }, nature: { ambiance: B.ambiance.creer(base, false), horlogeReelle: snapshot().horlogeReelle, dateDepart: NOW + 4000, revisionRendu: -1 } };
   const renderer = { setEnvironment(e) { environments.push(e); } }, wrongClock = { now: () => NOW + 8 * 3600000 };
   appliquer(B, S, renderer, {}, wrongClock); assert.deepEqual(times, [NOW + 6000]);
   S.course.horloge = 2.5; appliquer(B, S, renderer, {}, wrongClock); assert.equal(times.length, 1);

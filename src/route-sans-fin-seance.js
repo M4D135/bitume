@@ -8,6 +8,13 @@
   const REPRISE_DECOR = 1500, PAS_REPRISE = 300;         // où l'on reprend le décor, et à quel rythme
   const ANTICIPATION_DECOR = 2550, ANTICIPATION_STATION = 750;
 
+  // L'ancienne station reste visible dans les rétroviseurs après la sortie.
+  // La prochaine se monte encore loin devant, avant sa voie de décélération.
+  const RECUL_STATION = 450;
+  function stationVisible(position, liste) {
+    return R.stationActive(position - RECUL_STATION, liste);
+  }
+
   function creer(options = {}) {
     const graine = (options.graine ?? 1) >>> 0;
     const f = F.creer(graine, options);
@@ -44,21 +51,21 @@
     const minAbs = Math.min(...abs), maxAbs = Math.max(0, ...abs);
     const stActuelle = seance.station;
     const procheBord = edgeBati - maxAbs < ANTICIPATION_DECOR;
-    const procheFinStation = !!(stActuelle && stActuelle.finAbs - maxAbs < Math.max(ANTICIPATION_STATION, procheBord ? 1150 : 0));
+    const procheFinStation = !!(stActuelle && stActuelle.finAbs + RECUL_STATION - maxAbs < Math.max(ANTICIPATION_STATION, procheBord ? 1150 : 0));
     if (!procheBord && !procheFinStation) return null;
 
     // Si la sortie de la station active est proche du seuil de reprise du décor, viser d'emblée
     // la position au-delà de la station + 900 m pour fusionner les deux bascules en une seule.
     const projection = procheFinStation
-      ? Math.max(maxAbs + 950, stActuelle.finAbs + 650)
+      ? Math.max(maxAbs + 950, stActuelle.finAbs + RECUL_STATION + 650)
       : maxAbs + 1050;
     // La projection réserve la piste devant. Seul le dernier joueur réel autorise
     // la libération des anciens tronçons : ne pas les recharger sur le GPU à chaque raccord.
     const plan = F.planifier(f, [Math.max(minAbs, projection - (maxAbs - minAbs)), projection], minAbs);
     const k0 = plan.k0, k1 = plan.k1, sOrigine = plan.sOrigine, longueur = plan.longueur;
-    const sCibleStation = procheFinStation ? Math.max(maxAbs, stActuelle.finAbs + 4) : maxAbs;
+    const sCibleStation = procheFinStation ? Math.max(maxAbs, stActuelle.finAbs + RECUL_STATION + 4) : maxAbs;
     const liste = R.stationsEntre(sOrigine, sOrigine + longueur + f.devant, seance.graine);
-    const station = R.stationActive(sCibleStation, liste);
+    const station = stationVisible(sCibleStation, liste);
     const cleStation = station ? station.debutAbs + ':' + station.finAbs : null;
     if (k0 === bati.sansFinFenetre.k0 && k1 === bati.sansFinFenetre.k1 && cleStation === seance.cleStation) return null;
     return {
@@ -91,10 +98,10 @@
     // ou le dépassement de la station active.
     if (asyncOpts) {
       const listeCourante = R.stationsEntre(oBati, oBati + (bati?.longueur || 0) + f.devant, seance.graine);
-      const stCourante = R.stationActive(maxAbs, listeCourante);
+      const stCourante = stationVisible(maxAbs, listeCourante);
       const cleCourante = stCourante ? stCourante.debutAbs + ':' + stCourante.finAbs : null;
       const stationChangee = cleCourante !== seance.cleStation;
-      const finStationProche = !!(stCourante && stCourante.finAbs >= maxAbs && stCourante.finAbs - maxAbs < 320 && edgeBati - maxAbs > 900);
+      const finStationProche = !!(stCourante && stCourante.finAbs + RECUL_STATION >= maxAbs && stCourante.finAbs + RECUL_STATION - maxAbs < 320 && edgeBati - maxAbs > 900);
       const marge = edgeBati - maxAbs;
       const besoinBascule = (!finStationProche && (edgeBati - maxAbs < REPRISE_DECOR)) || stationChangee;
 
@@ -119,10 +126,10 @@
     // Si la station active du monde bâti change alors que ce monde arrive déjà près du seuil de reprise,
     // basculer tout de suite sur `seance.c` pour éviter deux reprises coup sur coup à quelques dizaines de mètres.
     const listeAvant = R.stationsEntre(oBati, oBati + (bati?.longueur || 0) + f.devant, seance.graine);
-    const stAvant = R.stationActive(maxAbs, listeAvant);
+    const stAvant = stationVisible(maxAbs, listeAvant);
     const cleAvant = stAvant ? stAvant.debutAbs + ':' + stAvant.finAbs : null;
     const fusionStation = cleAvant !== seance.cleStation && (edgeBati - maxAbs < REPRISE_DECOR + 450) && seance.c !== bati;
-    const finStationProcheSync = !!(stAvant && stAvant.finAbs >= maxAbs && stAvant.finAbs - maxAbs < 320 && edgeBati - maxAbs > 900);
+    const finStationProcheSync = !!(stAvant && stAvant.finAbs + RECUL_STATION >= maxAbs && stAvant.finAbs + RECUL_STATION - maxAbs < 320 && edgeBati - maxAbs > 900);
     // 1) le monde bâti n'est plus assez long devant le joueur : on bascule sur le monde en construction
     const bascule = ((!finStationProcheSync && (edgeBati - maxAbs < REPRISE_DECOR)) && seance.c !== bati) || fusionStation;
     if (bascule) {
@@ -132,7 +139,7 @@
     // 2) la station active du monde bâti, dans SON repère ; son changement impose de reposer les solides
     const b = seance.cPorteur, oB = b.sansFinFenetre.sOrigine;
     const liste = R.stationsEntre(oB, oB + b.longueur + f.devant, seance.graine);
-    const st = R.stationActive(maxAbs, liste);
+    const st = stationVisible(maxAbs, liste);
     const cle = st ? st.debutAbs + ':' + st.finAbs : null;
     if (cle !== seance.cleStation) {
       seance.cleStation = cle; seance.station = st;
@@ -156,13 +163,14 @@
   };
   const HORIZON_METEO = 1500, HYSTERESIS_METEO = 1200;
   function meteoCible(seance) {
-    const b = seance.cPorteur, f = seance.fenetre;
+    const b = seance.cPorteur;
     const s0 = b.sansFinFenetre.sOrigine, debut = Math.max(s0, seance.sJoueur ?? s0);
-    const fin = Math.min(s0 + b.longueur, debut + HORIZON_METEO);
+    const fin = debut + HORIZON_METEO;
     const longueurs = {};
-    // cumul propre : les tronçons du monde bâti commencent à son origine, dans l'ordre k0..k1
+    // Les 1 500 m de prévision dépendent de la route, même si la fin de cette
+    // fenêtre se trouve plus près. L'arrivée des nouveaux maillages ne change pas le ciel.
     let s = b.sansFinFenetre.sOrigine;
-    for (let k = b.sansFinFenetre.k0; k < b.sansFinFenetre.k1; k++) {
+    for (let k = b.sansFinFenetre.k0; s < fin; k++) {
       const L = R.pointsSegment(k, seance.graine).profil.L;
       const de = Math.max(s, debut), vers = Math.min(s + L, fin);
       if (vers > de) { const bi = R.biomePour(k); longueurs[bi] = (longueurs[bi] || 0) + (vers - de); }

@@ -19,9 +19,9 @@ function creerCourse(opts = {}) {
   B.circuit.preparerParcours(c);
   const checkpoints = opts.checkpoints || [{ s: 400 }, { s: 800 }, { s: 1200 }];
   const co = B.course.creer(c, {
-    mode: 'sans-fin', rivaux: 0, graine: 7, checkpoints,
+    mode: 'sans-fin', rivaux: 0, graine: 7, checkpoints, vehicule: opts.vehicule, departLance: opts.departLance,
     humains: { noms: ['A', 'B'], locaux: [0, 1], hote: true, enLigne: false },
-    sansFin: Object.assign({ temps: 20, bonus: 15 }, opts.sansFin || {}),
+    sansFin: opts.sansFin ?? { temps: 20, bonus: 15 },
   });
   return { c, co };
 }
@@ -36,6 +36,27 @@ function avancer(co, cmds, secondes, ev) {
     for (const e of rendus) ev.push(e);
   }
 }
+
+verifier('chrono propre au véhicule et au départ, bonus crédité à chaque pilote au passage', () => {
+  for (const [vehicule, departLance, sansFin, temps, bonus] of [
+    [undefined, false, {}, 60, 35], [undefined, true, {}, 60, 35],
+    ['205', true, {}, 90, 58], ['205', false, {}, 95, 58],
+    ['205', true, { temps: 42 }, 42, 58], ['205', false, { bonus: 0 }, 95, 0]
+  ]) {
+    const { co } = creerCourse({ vehicule, departLance, sansFin, checkpoints: [{ s: 400 }] });
+    const ev = [];
+    assert.ok(co.voitures.every(v => v.sansFin.restant === temps));
+    for (let i = 0; i < 120 * 45; i++) {
+      ev.push(...B.course.pas(co, [B.course.commandesIA(co, co.joueur), RIEN], DT));
+    }
+    const passages = ev.filter(e => e.type === 'checkpoint');
+    assert.deepEqual(passages.map(e => [e.id, e.bonus]), [[0, bonus]]);
+    for (const v of co.voitures) {
+      const credit = v.id === 0 ? bonus : 0;
+      assert.ok(Math.abs(v.sansFin.restant - (temps + credit - v.sansFin.temps)) < 1e-8);
+    }
+  }
+});
 
 verifier('le compte à rebours court pendant la course et pas avant', () => {
   const { co } = creerCourse();

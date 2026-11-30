@@ -26,6 +26,7 @@ import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import '../src/main.js';
 import { souder, simplifier, normales, ecart, retirerPetits, chercheur } from './simplifier.mjs';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -101,15 +102,15 @@ const MATERIAUX_ROUE = { Tire_and_seal_rubber: 'pneu', Recesses: 'creux', Steel:
 // Niveaux de chaque pièce. tolerance (m) : écart quadratique moyen admis par la réduction ; petits (m) : morceaux
 // retirés sous cette diagonale ; sans : matériaux omis. cockpit : la voiture du joueur vue de son siège.
 const NIVEAUX = {
-  caisse: { complet: { tolerance: .001 }, moyen: { petits: .02, tolerance: .005 }, simple: { enveloppe: true } },
+  caisse: { complet: { tolerance: .0018 }, moyen: { petits: .035, tolerance: .012 }, simple: { enveloppe: true } },
   optiquesArriere: { complet: { tolerance: .000055 }, moyen: { tolerance: .00035 } },
   vitres: { complet: { tolerance: .0005 }, moyen: { tolerance: .003 } },
-  habitacle: { cockpit: { sans: ['cabin_instrument_print'], tolerance: .001 }, complet: { petits: .012, tolerance: .006 }, moyen: { petits: .05, tolerance: .02 } },
+  habitacle: { cockpit: { sans: ['cabin_instrument_print'], tolerance: .0017 }, complet: { petits: .019, tolerance: .008 }, moyen: { petits: .05, tolerance: .02 } },
   // graduations et chiffres des cadrans vus du siège, à part et plus fins : à 1 mm, des caractères de 5 à 7 mm
   // devenaient illisibles (« Veglia » lu « Voz a ») ; à 0,2 mm, autant de triangles qu'avant, la face arrière en moins
   inscriptions: { cockpit: { tolerance: .0002 } },
   volant: { cockpit: { tolerance: .0005 }, complet: { tolerance: .002 }, moyen: { tolerance: .01 } },
-  roue: { complet: { tolerance: .002 }, moyen: { sans: ['Raised_tire_lettering'], tolerance: .006 },
+  roue: { complet: { tolerance: .003 }, moyen: { sans: ['Raised_tire_lettering'], tolerance: .010 },
     simple: { sans: ['Raised_tire_lettering', 'Steel', 'Brake_rotor'], petits: .05, tolerance: .03 } },
   // les six aiguilles au repos, avec l'habitacle vu de près (au-delà, trop petites pour l'écran) ; chacune vue du
   // siège : ajoutée après la lecture du modèle (aiguille_<cadran>, une lame et son moyeu, sans réduction)
@@ -562,6 +563,64 @@ function facesOuvertes(m) {
   return faces;
 }
 
+// Les normales FERRO du modèle r6 décrivent la courbure de la tôle entre les arches de roues.
+// Les recalculer sur les triangles réduits imprime leur diagonale dans le reflet du vernis.
+// Reporter aussi le galbe du verre et des jantes. Le transfert se fait dans le repère en mètres,
+// par matière, afin de ne jamais emprunter la normale d'un joint ou du pneu voisin.
+const SURFACES_REFLET = {
+  caisse: ['body', 'Carrosserie_peinture', ['peinture']],
+  vitres: ['glazing', 'Slight_green_glazing', ['vitre', 'pareBrise']],
+  roue: ['wheel_FL', 'Speedline_satin_alloy', ['jante']],
+};
+const sourcesReflet = new Map();
+function sourceReflet(partie) {
+  if (sourcesReflet.has(partie)) return sourcesReflet.get(partie);
+  const [groupe, matiere, recettes] = SURFACES_REFLET[partie];
+  const points = [], axes = [];
+  for (const f of modele.shapes.filter(s => s.group === groupe && s.material === matiere)) {
+    for (const tri of f.triangles) for (let coin = 0; coin < 3; coin++) {
+      const local = tri[coin].map((x, k) => f.centre[k] + x * f.taille[k]);
+      points.push(...(partie === 'roue' ? local : appliquer(monde(groupe), ...local)));
+      // Le format exprime la normale dans le cube normalisé. Les groupes de ces pièces
+      // ont une base identité, contrôlée à la lecture du modèle.
+      const n = tri[coin+3].map((x, k) => x / f.taille[k]), l = Math.hypot(...n);
+      axes.push(n.map(x => x / l));
+    }
+  }
+  const indices = Uint32Array.from({ length: axes.length }, (_, i) => i);
+  const source = { points, axes, proche: chercheur({ positions: points, indices }), groupes: new Set(recettes.map(n => INDICE_GROUPE.get(n))) };
+  sourcesReflet.set(partie, source);
+  return source;
+}
+function reporterReflets(partie, m, N) {
+  const source = sourceReflet(partie), P = m.positions, projections = new Map(), A = source.points;
+  const produit = (u, v) => u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
+  for (let c = 0; c < m.indices.length; c++) {
+    if (!source.groupes.has(m.matieres[Math.floor(c/3)])) continue;
+    const v = m.indices[c], n = 3*c, j = 3*v;
+    if (!projections.has(v)) {
+      const {face} = source.proche(P[j], P[j+1], P[j+2]), a = 9*face;
+      const u = [], w = [], t = [];
+      for (let k = 0; k < 3; k++) {
+        u.push(A[a+3+k]-A[a+k]); w.push(A[a+6+k]-A[a+k]); t.push(P[j+k]-A[a+k]);
+      }
+      const uu = produit(u,u), uw = produit(u,w), ww = produit(w,w), tu = produit(t,u), tw = produit(t,w);
+      const det = uu*ww-uw*uw;
+      let normale = null;
+      if (det > 1e-20) {
+        const b = Math.max(0, (tu*ww-tw*uw)/det), d = Math.max(0, (tw*uu-tu*uw)/det);
+        const premier = Math.max(0, 1-b-d), tri = 3*face;
+        normale = [0,1,2].map(k => premier*source.axes[tri][k] + b*source.axes[tri+1][k] + d*source.axes[tri+2][k]);
+        const l = Math.hypot(...normale); normale = l > 1e-8 ? normale.map(x => x/l) : null;
+      }
+      projections.set(v, normale);
+    }
+    const normale = projections.get(v);
+    // Face opposée d'une tôle mince ou arête franche : préférer la normale géométrique de ce côté.
+    if (normale && normale[0]*N[n] + normale[1]*N[n+1] + normale[2]*N[n+2] > .80)
+      N.set(normale, n);
+  }
+}
 // ---------------------------------------------------------------- niveaux
 const sortie = [], bilan = [], debut = performance.now();
 const origines = {};
@@ -583,6 +642,7 @@ for (const [partie, niveaux] of Object.entries(NIVEAUX)) {
       bilan.push({ partie, niveau, triangles: m.indices.length / 3, note: e ? `écart max ${(e.max * 1000).toFixed(1)} mm, moyen ${(e.moyenne * 1000).toFixed(2)} mm` : '' });
     }
     const N = normales(m, ARETE_VIVE[regle.enveloppe ? 'enveloppe' : partie.startsWith('aiguille_') ? 'aiguilles' : partie]);
+    if (SURFACES_REFLET[partie] && niveau !== 'simple') reporterReflets(partie, m, N);
     // double face : partout sauf les vitres (leurs deux feuillets sont gardés), les inscriptions (vues de face) et
     // l'enveloppe lointaine (fermée)
     const ouv = partie === 'vitres' || partie === 'inscriptions' || regle.enveloppe ? null : facesOuvertes(m);
@@ -600,13 +660,40 @@ for (const [partie, niveaux] of Object.entries(NIVEAUX)) {
 }
 
 // ---------------------------------------------------------------- fichier
+// Le niveau moyen garde le contour de chaque doigt et les neuf prises de la main de course.
+// Réduire la prise neutre une fois, puis rattacher chaque sommet réduit au sommet d'origine
+// le plus proche. Les autres poses retrouveront ainsi exactement le même point sur leur peau.
+function coinsDuGantMoyen() {
+  const {p, i} = globalThis.BITUME.main.donneesGant;
+  const octets = code => Uint8Array.from(Buffer.from(code, 'base64')).buffer;
+  const positions = Float64Array.from(new Int16Array(octets(p)), x => x * .0001);
+  const indices = new Uint16Array(octets(i)), premierCoin = [];
+  indices.forEach((v, coin) => { premierCoin[v] ??= coin; });
+  const reduit = simplifier({ positions, indices }, { tolerance: .002 });
+  const coins = [];
+  for (let j = 0; j < reduit.positions.length; j += 3) {
+    let minimum = Infinity, meilleur;
+    for (let k = 0; k < positions.length; k += 3) {
+      const d = (positions[k] - reduit.positions[j]) ** 2 + (positions[k+1] - reduit.positions[j+1]) ** 2 + (positions[k+2] - reduit.positions[j+2]) ** 2;
+      if (d < minimum) { minimum = d; meilleur = premierCoin[k/3]; }
+    }
+    coins.push(meilleur);
+  }
+  const triangles = [];
+  for (let j = 0; j < reduit.indices.length; j += 3) {
+    const a = coins[reduit.indices[j]], b = coins[reduit.indices[j+1]], c = coins[reduit.indices[j+2]];
+    if (a !== b && a !== c && b !== c) triangles.push(a, b, c);
+  }
+  return Buffer.from(Uint16Array.from(triangles).buffer).toString('base64');
+}
+
 // triangles dessinés : faces des données et leurs copies retournées au chargement (doubles)
 const total = niveau => sortie.filter(p => p.niveau === niveau).reduce((s, p) => s + (p.triangles + (p.doubles || 0)) * (p.partie === 'roue' ? 4 : 1), 0);
 const donnees = {
   source: { fichier: path.relative(RACINE, SOURCE).split(path.sep).join('/'), sha256: empreinte, revision: meta.asset_revision ?? null, nom: meta.name },
   dimensions: meta.nominal_dimensions_m,
   roue: { x: ROUE[0], y: ROUE[1], z: ROUE[2], rayon: meta.nominal_dimensions_m.tire_radius },
-  volant: VOLANT,
+  volant: VOLANT, coinsGantMoyen: coinsDuGantMoyen(),
   // aiguilles des cadrans (vide avant la révision 6) : la pièce aiguille_<cadran> du niveau cockpit tourne autour de axe
   aiguilles: AIGUILLES.map(({ groupe, ...a }) => a),
   oeil: meta.driver_eye_gltf, cible: meta.driver_target_gltf,

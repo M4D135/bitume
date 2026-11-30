@@ -107,7 +107,7 @@ verifier('installer enregistre les dix-huit arbres et le tronc lointain, et refu
   assert.equal(enregistrees.size, 27);
   assert(enregistrees.get(A.RAMURE_ALLEE).length < 720);
   const couronne = enregistrees.get(A.COURONNE_ALLEE);
-  assert.equal(couronne.length, 2560);
+  assert.equal(couronne.length, 2240);
   for (const t of couronne) {
     assert(t.slice(0, 3).every(p => p.every(x => Math.abs(x) <= .500001)));
     assert(t.slice(3).every(n => Math.abs(Math.hypot(...n) - 1) < 1e-6));
@@ -120,19 +120,40 @@ verifier('installer enregistre les dix-huit arbres et le tronc lointain, et refu
     assert.equal(enregistrees.get(A.nomFormeNue(loin, q)), A.formeNue(loin, q));
 });
 
+verifier('les deux triangles de chaque panneau du fût regardent vers l’extérieur', () => {
+  const grille = new Map(); A.installer({ forme: (nom, tri) => grille.set(nom, tri) });
+  const f = grille.get(A.RAMURE_ALLEE);
+  const normale = t => croix(sous(t[1], t[0]), sous(t[2], t[0]));
+  // Les trois premiers anneaux de la première branche, six panneaux par anneau.
+  for (let i = 0; i < 36; i += 2) {
+    const g = normale(f[i]), d = normale(f[i+1]);
+    assert.ok(dot(g, d) / (Math.hypot(...g) * Math.hypot(...d)) > .95, 'une diagonale ne retourne pas la moitié du bois');
+  }
+  // Toute gerbe a son attache à l’intérieur du cœur convexe : aucun losange flottant à contre-jour.
+  const c = grille.get(A.COURONNE_ALLEE);
+  for (let groupe = 0; groupe < c.length; groupe += 56) {
+    for (let j = 8; j < 56; j += 4) {
+      const attache = c[groupe+j][0];
+      for (let k = 0; k < 8; k++) {
+        const t = c[groupe+k]; assert.ok(dot(normale(t), sous(attache, t[0])) <= 1e-12);
+      }
+    }
+  }
+});
+
 // Formes proches figées : nombres de triangles exacts et
 // empreintes des coordonnées arrondies au millionième, pour qu'un écart d'un bit d'une plateforme à l'autre ne
-// compte pas. Référence 0.2.382 : mêmes sommets et triangles, peau des couronnes orientée vers l’extérieur.
+// compte pas. Référence 0.2.390 : fûts fermés vers l’extérieur, pointes du bois sans double face et normales lissées.
 const PROCHES_HISTORIQUES = {
-  'feuillu-low': [534, '68a708099071f6f4d92afc22f5cf162bb683c756f98d19acd0291effc7eafcf5'],
-  'feuillu-medium': [1146, '766159a26bebc92c0ff3bc38c0cadfaedef01518519a022755d1b7f4688c8fcc'],
-  'feuillu-high': [2118, 'fef4f398bf58bc6740e60ee4a83267a13767368b67646557c0bc071752898da5'],
-  'pin-low': [698, '002badaa7829cba0d17e580962adfb41a9744b4f932a24380dd7518716568ca2'],
-  'pin-medium': [1454, '85d540f2d2bc698873c0887129f31a217e45b0c57020c4435fab7306150443ae'],
-  'pin-high': [2634, '522909aa50597f07902ffd42a9d6888f94161f8db0cf79df197f7416e6e5ddd2'],
-  'conifere-low': [1238, '762401ef3f2597b188455c7bd9b1753b9e703e8e01689f559f1d893026a568da'],
-  'conifere-medium': [2766, 'f86ed094f465c844a5dea6f5748b29c6b6a1fe1b714cb037f58613d842b9d8ce'],
-  'conifere-high': [5158, 'ad0b9b51bfda9abeb27f4a4112a63727e1d8da4f568a4ff78c4488b779c8e0ad'],
+  'feuillu-low': [496, 'bbd144f55ffa8940ffd8fd9181019ebca2b3f23e6a79f6640598cbaf4c2bcf15'],
+  'feuillu-medium': [1080, '5efef46634112fed8a41df1afe4301341bd51b6b0b2d68deb18db66a192f336d'],
+  'feuillu-high': [2016, '947a7a27b18d4af098829edb87345d2fa09cc7425b8e6f257751652ca7344864'],
+  'pin-low': [656, '83a67fbfa0eaf0b6b6e34e1d2fffbaa67797959104d83de6ad7ad377bc34fbca'],
+  'pin-medium': [1384, '73091745c33ed2da717c77f4e61d0a0f7351d8620f325f990032686a53aa5580'],
+  'pin-high': [2528, '7356e695d58cf5f84138851cc039f5f0994973c272890e6e0615bb866370fd17'],
+  'conifere-low': [1168, 'c0265d4398b466e6d349ee3c43893b4937439b8a40465c812fa658517a0a704d'],
+  'conifere-medium': [2640, '4326bcb06cbc47a5d5fbda57b0825a11689ca281e1acd0a498dec0424f105e94'],
+  'conifere-high': [4960, '8fd0c4249ed0944cf93e395d135927911b383d6e9be882d8e068b4cdedf3bce6'],
 };
 const arrondi = tri => tri.map(t => t.map(p => p.map(v => Math.round(v * 1e6) / 1e6)));
 verifier('formes proches figées (triangles et empreintes arrondies)', () => {

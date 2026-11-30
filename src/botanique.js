@@ -72,10 +72,10 @@
 
   // Prisme le long d'une courbe P(t). La tangente est prise par différence finie à pas fixe : les anneaux de
   // pied et de tête sont donc calculés par les mêmes formules en proche et en loin, quel que soit le segmentage.
-  // coiffes.pied ferme le pied ; coiffes.tete pose la pointe, sur ses deux faces (2), sa face extérieure (1) ou
-  // pas du tout (0). La silhouette lointaine retire ce qui est sous terre ou caché dans un amas.
-  const COIFFES = Object.freeze({ pied: true, tete: 2 });
-  function tronc(sortie, P, N, rBas, rHaut, F, coiffes = COIFFES) {
+  // La pointe ferme le bois par sa face extérieure. Un second triangle orienté vers l'intérieur
+  // disparaît derrière cette enveloppe fermée, y compris sur la carte d'ombre.
+  const COIFFES = Object.freeze({ pied: true, tete: 1 });
+  function tronc(sortie, P, N, rBas, rHaut, F, coiffes = COIFFES, lisse = coiffes === COIFFES) {
     const tangente = t => unite(moins(P(Math.min(1, t + 1e-3)), P(Math.max(0, t - 1e-3))));
     const disque = t => {
       const c = P(t), a = tangente(t);
@@ -88,49 +88,55 @@
       return { c, a, anneau };
     };
     const disques = Array.from({ length: N + 1 }, (_, i) => disque(i / N));
+    const debut = sortie.length;
     for (let i = 0; i < N; i++) {
       const A = disques[i], C = disques[i + 1];
       for (let j = 0; j < F; j++) {
         const k = (j + 1) % F;
         triangle(sortie, A.anneau[j], C.anneau[k], C.anneau[j]);
-        triangle(sortie, A.anneau[j], C.anneau[k], A.anneau[k]);
+        triangle(sortie, A.anneau[j], A.anneau[k], C.anneau[k]);
       }
     }
+    // Arrondi longitudinal du fût. Les coiffes gardent leur arête et les prismes lointains leur éclairage plat.
+    if (lisse) lisserSurface(sortie, debut);
     const pied = disques[0], tete = disques[N];
     const pointe = tete.c.map((v, k) => v + tete.a[k] * rHaut * .9);
     for (let j = 0; j < F; j++) {
       const k = (j + 1) % F;
       if (coiffes.pied) triangle(sortie, pied.c, pied.anneau[k], pied.anneau[j]);
       // L'anneau tourne dans le sens direct autour de la tangente : (pointe, j, k) regarde vers l'extérieur.
-      if (coiffes.tete) triangle(sortie, pointe, tete.anneau[j], tete.anneau[k], coiffes.tete === 2);
+      if (coiffes.tete) triangle(sortie, pointe, tete.anneau[j], tete.anneau[k]);
     }
     return P(1);
   }
   const courbe = (depart, dir, long, chute) => t => [depart[0] + dir[0] * long * t,
     depart[1] + dir[1] * long * t - chute * t * t, depart[2] + dir[2] * long * t];
-  function branche(sortie, depart, dir, long, chute, N, rBas, rHaut, F, coiffes) {
-    return tronc(sortie, courbe(depart, dir, long, chute), N, rBas, rHaut, F, coiffes);
+  function branche(sortie, depart, dir, long, chute, N, rBas, rHaut, F, coiffes, lisse) {
+    return tronc(sortie, courbe(depart, dir, long, chute), N, rBas, rHaut, F, coiffes, lisse);
   }
-  // Face externe et éclairage continu des bouquets proches, même au revers.
-  // Les pointes gardent une part de normale de face pour que les lobes restent distincts.
-  function lisserBouquet(triangles, debut) {
-    const sommes = new Map();
+  // Une normale partagée par sommet sur les surfaces arrondies. Sur un pli fermé, la normale
+  // reste dans l'hémisphère visible de sa face, pour conserver le relief des bouquets.
+  function lisserSurface(triangles, debut) {
+    const normales = new Map();
     for (let j = debut; j < triangles.length; j++) {
-      const face = triangles[j], n = face[3];
+      const f = triangles[j], n = f[3];
       for (let k = 0; k < 3; k++) {
-        let s = sommes.get(face[k]);
-        if (!s) { s = [0,0,0]; sommes.set(face[k], s); }
+        let s = normales.get(f[k]);
+        if (!s) { s = [0, 0, 0]; normales.set(f[k], s); }
         for (let a = 0; a < 3; a++) s[a] += n[a];
       }
     }
+    for (const [p, s] of normales) normales.set(p, unite(s));
     for (let j = debut; j < triangles.length; j++) {
-      const face = triangles[j], n = face[3];
+      const f = triangles[j], n = f[3];
       for (let k = 0; k < 3; k++) {
-        const lisse = unite(sommes.get(face[k]));
+        const lisse = normales.get(f[k]);
         const cos = lisse[0]*n[0] + lisse[1]*n[1] + lisse[2]*n[2];
-        // Aux plis les plus serrés, garder la normale à moins de 60° de sa face.
-        const poids = Math.max(.25, .58 * Math.sqrt(Math.max(0, 1 - cos*cos)) - cos);
-        face[3+k] = unite(lisse.map((v, a) => v + poids*n[a]));
+        if (cos >= .62) f[3+k] = lisse;
+        else {
+          const poids = Math.max(.18, .60 * Math.sqrt(Math.max(0, 1 - cos*cos)) - cos);
+          f[3+k] = unite(lisse.map((v, a) => v + poids*n[a]));
+        }
       }
     }
   }
@@ -169,7 +175,7 @@
       triangle(sortie, haut, anneauHaut[k], anneauHaut[j]);
       triangle(sortie, bas, anneauBas[j], anneauBas[k]);
     }
-    lisserBouquet(sortie, debut);
+    lisserSurface(sortie, debut);
   }
   // Couronne de pin parasol volumétrique organique (épaisseur douce, contour ondulé, pas un disque plat).
   function plateau(sortie, c, r, F, giration, exterieur = false) {
@@ -204,7 +210,7 @@
       triangle(sortie, haut, anneauHaut[k], anneauHaut[j]);
       triangle(sortie, bas, anneauBas[j], anneauBas[k]);
     }
-    lisserBouquet(sortie, debut);
+    lisserSurface(sortie, debut);
   }
 
   // Le plan tire tout le hasard avant toute géométrie : proche et loin partagent pieds, extrémités et dimensions,
@@ -497,19 +503,35 @@
       const x = portee * Math.cos(angle), z = portee * Math.sin(angle), y = -.27 + .50 * niveau;
       for (let j = 0; j < 4; j++) {
         const a = angle + j * 1.58 + tirer() * .45;
-        const d = j ? .095 + tirer() * .052 : 0;
+        const d = j ? .108 + tirer() * .062 : 0;
         const c = [x + d * Math.cos(a), y + .085 * tirer(), z + d * Math.sin(a)];
-        const r = .147 + .055 * tirer();
-        amas(triangles, c, r, 8);
-        for (let k = 0; k < 8; k++) {
-          const az = k * PI2 / 8 + tirer() * .5, ca = Math.cos(az), sa = Math.sin(az);
-          const pied = [c[0] + ca*r*.69, c[1] + (tirer()-.28)*r*.32, c[2] + sa*r*.69];
-          const largeur = r * (.075 + .06*tirer()), long = r*(.28 + .25*tirer());
-          const gauche = [pied[0]+.46*long*ca-largeur*sa, pied[1]+r*.045, pied[2]+.46*long*sa+largeur*ca];
-          const droite = [pied[0]+.46*long*ca+largeur*sa, pied[1]+r*.026, pied[2]+.46*long*sa-largeur*ca];
-          const pointe = [pied[0]+long*ca, pied[1]-r*(.06+.15*tirer()), pied[2]+long*sa];
-          triangle(triangles, pied, gauche, droite, true);
-          triangle(triangles, gauche, pointe, droite, true);
+        const r = .155 + .055 * tirer();
+        // Un petit cœur fermé occulte les attaches. Les deux étages de gerbes formées
+        // de deux pans laissent passer le ciel entre les feuilles, aussi bien vus du dessous.
+        const coeur = .55 * r;
+        amas(triangles, c, coeur, 4, true);
+        for (let k = 0; k < 12; k++) {
+          const haut = k >= 6, az = a + k * 2.39996 + .31 * tirer();
+          const ca = Math.cos(az), sa = Math.sin(az);
+          const radial = (.04 + .05 * tirer()) * r;
+          const pied = [c[0] + ca * radial, c[1] + (haut ? .26 : .03) * r, c[2] + sa * radial];
+          const long = r * (haut ? .64 + .28 * tirer() : .75 + .26 * tirer());
+          const largeur = long * (.31 + .16 * tirer()), roulis = (tirer() - .5) * largeur;
+          const denivele = (haut ? .15 + .27 * tirer() : -.13 - .20 * tirer()) * r;
+          const mx = pied[0] + .55 * long * ca, mz = pied[2] + .55 * long * sa;
+          const my = pied[1] + .60 * denivele + largeur * .32;
+          const gauche = [mx - largeur * sa, my + roulis, mz + largeur * ca];
+          const droite = [mx + largeur * sa, my - roulis, mz - largeur * ca];
+          const pointe = [pied[0] + long * ca, pied[1] + denivele, pied[2] + long * sa];
+          const debut = triangles.length;
+          triangle(triangles, pied, gauche, pointe, true);
+          triangle(triangles, pied, pointe, droite, true);
+          // De part et d'autre de la nervure, le limbe se courbe sans cassure lumineuse.
+          const g = triangles[debut], enversG = triangles[debut+1];
+          const d = triangles[debut+2], enversD = triangles[debut+3];
+          const nervure = unite(g[3].map((v, i) => v + d[3][i])), envers = nervure.map(v => -v);
+          g[3] = g[5] = d[3] = d[4] = nervure;
+          enversG[3] = enversG[4] = enversD[3] = enversD[5] = envers;
         }
       }
     }
@@ -531,10 +553,10 @@
     for (let k = 0; k < 9; k++) {
       const a = k * 2.39996, y = -.44 + .049*k;
       const axe = t => [.36*t*Math.cos(a+.18*t), y+.42*t+.10*t*t, .36*t*Math.sin(a+.18*t)];
-      tronc(triangles, axe, 3, .027, .009, 6, SANS_COIFFE);
+      tronc(triangles, axe, 3, .027, .009, 6, SANS_COIFFE, true);
       for (const signe of [-1, 1]) {
         const origine = axe(.64), b = a + signe*.63;
-        branche(triangles, origine, direction(b,.55), .18, -.025, 2, .014, .004, 5, SANS_COIFFE);
+        branche(triangles, origine, direction(b,.55), .18, -.025, 2, .014, .004, 5, SANS_COIFFE, true);
       }
     }
     return (ramureAllee = triangles);

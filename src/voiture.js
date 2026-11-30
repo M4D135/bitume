@@ -1471,10 +1471,11 @@
       const formesNez=PIECES_NEZ.get(pc.shape);
       if(formesNez || pc.numeroNez)t.nez.push({i:t.n,pc,formes:formesNez});
       // Une teinte locale à la table évite de salir la livrée des autres voitures.
-      if (pc.salissable || (!pc.fx && !pc.usureRoue && pc.roue == null && pc.color?.length === 3 && (pc.mat === LAQUE || pc.mat === PEINTURE))) {
+      if (pc.salissable || (!pc.optique && !pc.fx && !pc.usureRoue && pc.roue == null && pc.color?.length === 3 && (pc.mat === LAQUE || pc.mat === PEINTURE))) {
         (t.salis || (t.salis = [])).push({ objet, base: pc.color, teinte: pc.color.slice(), prise: pc.salissable || .50 });
       }
       if (pc.feuStop) (t.feuxStop || (t.feuxStop = [])).push({ objet, repos: pc.color });
+      if (pc.optique) (t.optiques || (t.optiques = [])).push({ objet, profil: pc.optique, repos: pc.color, teinte: pc.color.slice(), emission: -1 });
       if (pc.usureRoue) objet.color = pc.color.slice();
       if (pc.usureRoue === 5) objet.s = pc.s.slice();
       if (pc.fx) { objet.fx = true; objet.alpha = pc.alpha; }
@@ -1627,6 +1628,20 @@
       feu.objet.color = ev.feuStop ? STOP_ALLUME : feu.repos;
       feu.objet.emissive = ev.feuStop ? 2.4 : 0;
     }
+    if (t.optiques) for (const feu of t.optiques) {
+      const p = feu.profil;
+      const emission = Math.max((p.veille || 0) * (ev.feuxRoute || 0), ev.feuStop && p.frein || 0, ev.marcheArriere && p.recul || 0);
+      if (emission === feu.emission && depot === feu.depot) continue;
+      feu.emission = emission; feu.depot = depot;
+      const couverture = Math.min(1, Math.abs(depot)/32)*.50, pigment = depot < 0 ? DEPOT_NEIGE : DEPOT_TERRE;
+      feu.objet.emissive = emission * (1-couverture);
+      const poids = Math.min(1, emission);
+      for (let k = 0; k < 3; k++) {
+        const propre = feu.repos[k] + poids * (p.couleur[k] - feu.repos[k]);
+        feu.teinte[k] = propre + couverture * (pigment[k] - propre);
+      }
+      feu.objet.color = emission || depot ? feu.teinte : feu.repos;
+    }
     preparerNez(t,ev.zonesDegats);
     const origines=t.profilNez?t.originesNez:t.o;
     preparerPneus(t, ev.etatPneus);
@@ -1726,9 +1741,9 @@
     const pilote = !o.cockpit && !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
     poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
-    if (mod.balais && !o.casse && !o.cockpit && li !== SIMPLES) poserBalais(e, mod, M, ev, sortie, !!o.overlay);
+    if (mod.balais && !o.casse && !o.cockpit && li !== SIMPLES) poserBalais(e, mod, M, ev, sortie, !!o.overlay, li === MOYENS);
     if (mod.conducteur && !sans && !o.casse && !o.cockpit && li !== SIMPLES)
-      poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0, ev.pilote);
+      poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0, ev.pilote, li === MOYENS);
     if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
     return imbriquee(e.M3, M);
   }
@@ -1988,16 +2003,17 @@
     produitDans(b.monde, M, b.rotation); anglesDans(o.r, b.monde); sortie.push(o);
   }
 
-  function poserBalais(e, mod, M, ev, sortie, overlay) {
-    const cle = overlay ? 'balaisSiege' : 'balaisMonde';
+  function poserBalais(e, mod, M, ev, sortie, overlay, moyen = false) {
+    const pieces = moyen ? mod.balaisMoyens : mod.balais;
+    const cle = overlay ? (moyen ? 'balaisSiegeMoyens' : 'balaisSiege') : (moyen ? 'balaisMondeMoyens' : 'balaisMonde');
     let jeu = e[cle];
-    if (!jeu) jeu = e[cle] = { objets:mod.balais.map(b => ({shape:'bevel',mat:7,color:b.couleur,
+    if (!jeu) jeu = e[cle] = { objets:pieces.map(b => ({shape:'bevel',mat:7,color:b.couleur,
       p:trois(),r:trois(),s:[b.largeur,0,b.epaisseur],overlay,surface:'object'})),
       a:trois(), b:trois(), axe:new Float64Array(4), centre:trois(), rotation:new Float64Array(9) };
     const angle = B.voiture205.angleBalais(mod.surfaceVerre.cycleBalais);
-    for (let i=0; i<mod.balais.length; i++) {
+    for (let i=0; i<pieces.length; i++) {
       const o=jeu.objets[i], a=jeu.a, b=jeu.b, R=jeu.rotation;
-      B.voiture205.segmentBalai(mod.balais[i],angle,a,b);
+      B.voiture205.segmentBalai(pieces[i],angle,a,b);
       for (let k=0;k<3;k++) { jeu.axe[k]=b[k]-a[k]; jeu.centre[k]=(a[k]+b[k])*.5; }
       const l=Math.hypot(jeu.axe[0],jeu.axe[1],jeu.axe[2]);
       for (let k=0;k<3;k++) R[3+k]=jeu.axe[k]/l;
@@ -2021,14 +2037,15 @@
     o.s[0]=o.s[1]=o.s[2]=l;monde(o.p,M,b.local,ev.p);
     anglesPiloteProduit(o.r,M,R);sortie.push(o);
   }
-  function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage, etat) {
-    const cle = overlay ? 'brasSiege' : 'brasExterieur', pilote = mod.conducteur;
+  function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage, etat, moyen = false) {
+    const cle = overlay ? (moyen ? 'brasSiegeMoyen' : 'brasSiege') : (moyen ? 'brasExterieurMoyen' : 'brasExterieur');
+    const pilote = mod.conducteur;
     let bras = e[cle];
     if (!bras) {
       const objet = (shape, color, s, mat = B.cockpitMatieres?.tissu ?? TISSU) => ({ shape, mat, color, s, p: trois(), r: trois(), surface: 'object', overlay });
       bras = e[cle] = [-1, 1].map(cote => ({
-        haut: objet(MANCHE_HAUT, pilote.tissu, [.132, 1, .135]),
-        bas: objet(pilote.manches[0],pilote.tissu,[1,1,1]), axeManche:trois(),
+        haut: objet(moyen ? 'sphere' : MANCHE_HAUT, pilote.tissu, [.132, 1, .135]),
+        bas: moyen ? objet('sphere', pilote.tissu, [.083, 1, .083]) : objet(pilote.manches[0],pilote.tissu,[1,1,1]), axeManche:trois(),
         gants: pilote.mains.filter(p => p.cote === cote).map(p => ({ p, o: objet(p.shape, p.couleur, p.taille, p.mat) })),
         epaule: pilote.epaules[cote > 0 ? 1 : 0], coude: trois(), poignet: trois(), grip: trois(),
         local: trois(), anglesGant: trois(), rotation: new Float64Array(9), gant: new Float64Array(9), monde: new Float64Array(9)
@@ -2093,12 +2110,15 @@
       b.coude[1]=b.epaule[1]+uy*axe+py*hauteur;
       b.coude[2]=b.epaule[2]+uz*axe+pz*hauteur;
       poserSegmentBras(b, b.haut, b.epaule, b.coude, M, ev, sortie);
-      poserAvantBras205(b,pilote.manches,M,ev,sortie);
+      // La manche éloignée suit les mêmes articulations. Les mains emploient
+      // le maillage réduit de la prise courante, y compris sur le levier.
+      if (moyen) poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
+      else poserAvantBras205(b,pilote.manches,M,ev,sortie);
       anglesPiloteProduit(b.anglesGant,M,R);
       for (const g of b.gants) {
         const index = g.p.prises && Math.round((g.p.prises.length-1) * ouverture);
         const f = index ? g.p.prises[index] : g.p;
-        g.o.shape = f.shape; g.o.s = f.taille;
+        g.o.shape = moyen ? f.moyen : f.shape; g.o.s = f.taille;
         monde(b.local, R, f.centre, b.grip); monde(g.o.p,M,b.local,ev.p);
         for (let k=0; k<3; k++) g.o.r[k]=b.anglesGant[k];
         sortie.push(g.o);

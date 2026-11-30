@@ -20,14 +20,13 @@
     for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
     return u.buffer;
   }
-  // normale codée en octaèdre (deux entiers de −32767 à 32767), rendue unitaire
+  // Direction octaédrique. La normalisation a lieu après le changement d’échelle du maillage.
   function normale(a, b, sortie) {
     const u = a / 32767, v = b / 32767;
     let x = u, y = v;
     const z = 1 - Math.abs(u) - Math.abs(v);
     if (z < 0) { x = (1 - Math.abs(v)) * (u >= 0 ? 1 : -1); y = (1 - Math.abs(u)) * (v >= 0 ? 1 : -1); }
-    const l = Math.hypot(x, y, z) || 1;
-    sortie[0] = x / l; sortie[1] = y / l; sortie[2] = z / l;
+    sortie[0] = x; sortie[1] = y; sortie[2] = z;
   }
   // Une pièce des données en forme libre de FERRO : triangles [p0, p1, p2, n0, n1, n2] dans le cube [−0,5 ; 0,5]
   // (centre et taille rendus), normales multipliées par la taille puis unitaires (comme B.carene.normaliser), sommets
@@ -242,7 +241,24 @@
     return noms;
   }
   const MANCHES = manches205();
-  const GANTS = [-1,1].map(cote=>Array.from({length:9},(_,i)=>B.main.peauCourse(cote,i/8)));
+  const coinsGant = new Uint16Array(octets(D.coinsGantMoyen));
+  function gant205(cote, phase) {
+    const f = B.main.peauCourse(cote, phase), moyen = f.shape + '-205-moyen', tri = [];
+    for (let i = 0; i < coinsGant.length; i += 3) {
+      const t = new Array(6);
+      for (let k = 0; k < 3; k++) {
+        // Les triangles de la main gauche ont aussi leur enroulement inversé.
+        const coin = coinsGant[i + (cote > 0 || k === 0 ? k : 3-k)];
+        const face = f.tri[Math.floor(coin/3)], n = coin%3;
+        const j = cote > 0 || n === 0 ? n : 3-n;
+        t[k] = face[j]; t[k+3] = face[j+3];
+      }
+      tri.push(t);
+    }
+    globalThis.window?.FRender?.forme(moyen, tri);
+    return { ...f, moyen };
+  }
+  const GANTS = [-1,1].map(cote=>Array.from({length:9},(_,i)=>gant205(cote,i/8)));
   function conducteur(piece, livree) {
     const tissu = livree.combinaison || [.055, .08, .13], casque = livree.casque || [.85, .81, .70];
     const tenue = [], tete = [], mains = [];
@@ -300,10 +316,12 @@
     [.50,.20,.014,.007,.008,.005],[.50,.80,.014,.007,.008,.005],
     [0,.33,.0035,.0035,.007,.004],[.33,.67,.0035,.0035,.007,.004],[.67,1,.0035,.0035,.007,.004]
   ];
-  function creerBalais() {
-    return BALAIS.flatMap(([pivot,r0,r1]) => PATRON_BALAI.map(([a,b,ha,hb,l,h],i) => ({
+  function creerBalais(moyen = false) {
+    // Du niveau moyen ne se distinguent que le bras et la lame. Ils balaient le même arc.
+    const patron = moyen ? [PATRON_BALAI[0], [0,1,.0035,.0035,.007,.004]] : PATRON_BALAI;
+    return BALAIS.flatMap(([pivot,r0,r1]) => patron.map(([a,b,ha,hb,l,h],i) => ({
       pivot, debut:a===null ? 0 : r0+a*(r1-r0), fin:r0+b*(r1-r0), ha,hb,
-      largeur:l, epaisseur:h, couleur:i<4 ? [.030,.034,.037] : [.012,.015,.016]
+      largeur:l, epaisseur:h, couleur:(moyen ? i===0 : i<4) ? [.030,.034,.037] : [.012,.015,.016]
     })));
   }
   function segmentBalai(piece, angle, a, b) {
@@ -315,11 +333,20 @@
     return DEPART_BALAI + COURSE_BALAI*(.5-.5*Math.cos(2*Math.PI*(cycle%1)));
   }
 
+  // L’ampoule, son cabochon et les prismes moulés réfléchissent encore la lumière
+  // ambiante lorsque le circuit est éteint. La veilleuse et le stop partagent la
+  // même optique rouge. La marche arrière et les projecteurs ont leur propre verre.
+  const OPTIQUES = {
+    stop: { veille: .36, frein: 1.65, couleur: [.77,.012,.017] },
+    striesStop: { veille: .61, frein: 2.8, couleur: [1,.026,.011] },
+    phare: { veille: 2.1, couleur: [1,.78,.40] },
+    recul: { recul: 1.9, couleur: [1,.91,.74] },
+  };
   // ---------------------------------------------------------------- modèle de rendu
   function modele(livree, piece) {
     const peinture = peintureDe(livree), matPeinture = (peinture.metal >= .5 ? LAQUE : PEINTURE) + .125;
     const P = (f, o, extra) => piece(f.nom, o || f.centre, f.taille, f.livree ? matPeinture : f.mat, f.livree ? peinture.couleur : f.couleur,
-      Object.assign({}, f.livree ? { salissable: .68 } : null, f.fx ? { fx: true, alpha: f.alpha } : null, f.feuStop ? { feuStop: true } : null, extra));
+      Object.assign({}, f.livree ? { salissable: .68 } : null, f.fx ? { fx: true, alpha: f.alpha } : null, OPTIQUES[f.groupe] ? { optique: OPTIQUES[f.groupe] } : null, extra));
     const fixes = (niveau, parties) => parties.flatMap(partie => (FORMES[niveau][partie] || []).map(f => P(f)));
     const direction = { o: VOLANT_O, m: Float64Array.from(VOLANT_M.flat()), rapport: RAPPORT_DIRECTION, butee: BUTEE, rayonPrise:RAYON_PRISE };
     const volant = niveau => (FORMES[niveau].volant || []).map(f => P(f, VOLANT_O, { direction }));
@@ -335,14 +362,20 @@
     const moyens = [...retroCentral, ...fixes('moyen', ['caisse', 'optiquesArriere', 'habitacle']), ...vitres('moyen'), ...pilote.tenue, ...pilote.tete, ...volant('moyen'), ...rouesMoyennes];
     const simples = [...fixes('simple', ['caisse']), ...roues('simple')];
     // vue du siège : habitacle détaillé ; le volant y est posé à part (il tourne), les roues au niveau moyen (ombres)
-    const interieur = [...coque, ...pilote.tenue, ...fixes('cockpit', ['habitacle', 'inscriptions']), ...rouesMoyennes];
+    // Les plaques, les optiques et leurs stries sont à l'extérieur du volume fermé, sous les baies.
+    // Leurs ombres sont déjà contenues dans celles de la caisse. Garder la peinture, les joints des
+    // vitres et les rétroviseurs de près, même lorsque le conducteur regarde de côté ou en arrière.
+    const caisseSiege = FORMES.complet.caisse.filter(f =>
+      f.groupe === 'peinture' || f.groupe === 'noir' || f.groupe === 'chrome').map(f => P(f));
+    const interieur = [...retroCentral, ...caisseSiege, ...vitres('complet'), ...pilote.tenue,
+      ...fixes('cockpit', ['habitacle', 'inscriptions']), ...rouesMoyennes];
     // après casse, la coque reste ; les roues sont des débris
     const epave = corps.filter(p => p.roue === undefined && !p.pilote);
     const pieces = (FORMES.cockpit.volant || []).map(f => P(f, VOLANT_O));
     // vue du siège : chaque aiguille posée à part, tournée de angle(etat) radians autour de son axe (voiture.js)
     const aiguilles = AIGUILLES.map(a => ({ pieces: FORMES.cockpit[a.partie].map(f => P(f, a.o)), o: a.o, m: a.m, axe: a.axe,
       angle: etat => angleAiguille(a, a.lire(etat)) }));
-    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, conducteur: pilote, surfaceVerre, balais:creerBalais(), sansRetro: true,
+    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, conducteur: pilote, surfaceVerre, balais:creerBalais(), balaisMoyens:creerBalais(true), sansRetro: true,
       oeil: OEIL, inclinaisonCockpit: INCLINAISON, glaces: GLACES, foyersFeu: FOYERS_FEU,
       volant: { ...direction, pieces },
       aiguilles };

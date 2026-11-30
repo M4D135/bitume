@@ -388,10 +388,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const habitat = {};
     const meteoRoute = B.chaussee ? B.chaussee.preparer({}, saison) : null, surfaceRoute = {};
     const neigeRoute = [.84, .87, .90];
+    const origine = c.sansFinFenetre?.sOrigine || 0;
     const asphalte = i => {
+      const distance = origine + i*c.pas;
       const v = organique
-        ? .064 + .020 * fbm(i * c.pas / 78, 3.7, c.graine + 5, 3) + .008 * fbm(i * c.pas / 19, 11.3, c.graine + 29, 2)
-        : .165 + .035 * fbm(i * c.pas / 90, 3.7, c.graine + 5, 2);
+        ? .064 + .020 * fbm(distance / 78, 3.7, c.graine + 5, 3) + .008 * fbm(distance / 19, 11.3, c.graine + 29, 2)
+        : .165 + .035 * fbm(distance / 90, 3.7, c.graine + 5, 2);
       const col = organique ? [v * .95, v * .98, v * 1.04] : [v, v, v * 1.04];
       // Même couverture initiale que la conduite, lue par portion pour garder le tunnel sec.
       // Couleurs des sommets seulement : géométrie, matériaux, marquages et tirages restent identiques.
@@ -433,10 +435,27 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const betonPont = [.38,.41,.42], basY = [0,-1,0];
     const hautY = [0, 1, 0];
     const secteurs=B.saisons?.secteurs?.(c);
-    const secondaire=secteurs?.plages.find(p=>p.theme!==c.theme);
+    const secondaire=!c.sansFinFenetre && secteurs?.plages.find(p=>p.theme!==c.theme);
+    const profilRoute = c.sansFinFenetre && c.tronconsThemes?.map((p,i) => {
+      function palette(k) {
+        const nom = B.routeSansFin.pointsSegment(Math.max(0,k), c.graine).profil.theme;
+        const base = THEMES[nom] || B.destinations?.THEMES?.[nom] || THEMES.foret;
+        return organique ? appliquerPalettePhoto(base, nom) : base;
+      }
+      const k = c.sansFinFenetre.k0 + i;
+      return {debut:p.debut, fin:p.fin, gauche:palette(k-1), centre:palette(k), droite:palette(k+1)};
+    });
+    let zone = 0, paletteRoute = th, voisineRoute;
+
     const paletteB=secondaire && (organique ? appliquerPalettePhoto(THEMES[secondaire.theme] || B.destinations?.THEMES[secondaire.theme], secondaire.theme) : (THEMES[secondaire.theme] || B.destinations?.THEMES[secondaire.theme]));
     const frontieres=paletteB ? secteurs.plages.filter((p,i,l)=>l[(i+l.length-1)%l.length].theme!==p.theme).map(p=>p.debut) : [];
     function partPaysage(f) {
+      if (profilRoute?.length) {
+        while (zone+1 < profilRoute.length && f.s >= profilRoute[zone].fin) zone++;
+        const p = profilRoute[zone], avant = f.s-p.debut, apres = p.fin-f.s;
+        paletteRoute = p.centre; voisineRoute = avant < apres ? p.gauche : p.droite;
+        return .5*(1-lisse(0,165,Math.min(avant,apres)));
+      }
       if (!paletteB) return 0;
       let distance=Infinity;
       for (const borne of frontieres) { const ds=Math.abs(f.s-borne); distance=Math.min(distance,ds,c.longueur-ds); }
@@ -455,7 +474,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         }
         return col;
       }
-      return part===0?teinter(th):part===1?teinter(paletteB):melange(teinter(th),teinter(paletteB),part);
+      return part===0 ? teinter(paletteRoute) : part===1 ? teinter(paletteB) : melange(teinter(paletteRoute),teinter(voisineRoute || paletteB),part);
+    }
+    function pigmentRoute(couleur, d, type, ageG, ageD, raccord) {
+      const exposition = lisse(.38, 1, Math.abs(d) / w) * (d < 0 ? ageG : ageD);
+      const ton = type === 'ligne' ? .94 - .21 * exposition : 1.10 - .27 * raccord + .115 * exposition;
+      return [couleur[0] * ton * (1 + .033 * exposition), couleur[1] * ton, couleur[2] * ton * (1 - .044 * exposition)];
     }
     const reliefBords = [{}, {}];
     const premA = new Int32Array(bandes.length), premB = new Int32Array(bandes.length);
@@ -474,13 +498,19 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const distante = c.stands?.detachee && f.s >= c.stands.debut && f.s <= c.stands.fin;
         const surPont = pont && Math.abs(B.circuit.ecart(c,pont.f.s,f.s)) <= pont.demi;
         const segmentPont = pont && Math.abs(B.circuit.ecart(c,pont.f.s,f.s - c.pas/2)) <= pont.demi;
-        const part=partPaysage(f), couleurEnrobe=asphalte(f.i);
+        const part=partPaysage(f), couleurEnrobe=asphalte(f.i), distance = origine + f.s;
+        // Reprises successives du tapis et délavage de rive. Calculés par rangée
+        // à la construction, ces pigments partagent les faces physiques existantes.
+        const usine = organique ? bruit(distance/197, 6.2, c.graine+1021) : .5;
+        const raccordEnrobe = organique ? lisse(.46,.53,usine) : 0;
+        const ageG = organique ? bruit(distance/37, 11, c.graine+1031) : 0;
+        const ageD = organique ? bruit(distance/45, 17, c.graine+1031) : 0;
         const branche = c.rallye && B.rallye.a(c, f.s);
         // Une rangée de transition de chaque côté garde la bande extérieure raccordée
         // à la bande d'herbe ordinaire, même si la sortie tombe entre deux rangées.
         const raccord = c.rallye && !branche && (B.rallye.a(c, f.s-c.pas) || B.rallye.a(c, f.s+c.pas));
         const sediment = branche ? bruit(f.x*.11,f.z*.11,c.graine+571) : .5;
-        const vib = c.vibreur[f.i], tranche = Math.floor(f.i * c.pas / 4) % 2;
+        const vib = c.vibreur[f.i], tranche = Math.floor(distance / 4) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
           if ((type === 'terre-rallye' || type === 'herbe-exterieure') && (branche || raccord)?.cote !== cote) {
@@ -530,14 +560,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const relief = reliefBords[cote < 0 ? 0 : 1];
             if (relief.rangee !== i) {
               relief.rangee = i;
-              relief.fin = enneige || branche?.cote === cote ? bruit(f.s / 4.2, cote * 9.1, c.graine + 947) : 0;
+              relief.fin = enneige || branche?.cote === cote ? bruit(distance / 4.2, cote * 9.1, c.graine + 947) : 0;
               if (enneige) {
-                const lent = fbm(f.s / 16, cote * 4.3, c.graine + 911, 3);
-                const rafale = bruit(f.s / 9.5, cote * 6.7, c.graine + 983);
+                const lent = fbm(distance / 16, cote * 4.3, c.graine + 911, 3);
+                const rafale = bruit(distance / 9.5, cote * 6.7, c.graine + 983);
                 relief.congere = .46 + .32 * lent + .15 * relief.fin + .11 * Math.max(0, rafale - .35);
-                relief.manteau = .50 + .18 * fbm(f.s / 24, cote * 2.1, c.graine + 971, 2);
+                relief.manteau = .50 + .18 * fbm(distance / 24, cote * 2.1, c.graine + 971, 2);
                 relief.pied = .28 * lent + .18 * relief.fin - .18;
-                relief.pente = (fbm((f.s + 2.2) / 9.5, cote * 4.3, c.graine + 911, 3) - fbm((f.s - 2.2) / 9.5, cote * 4.3, c.graine + 911, 3)) * .62;
+                relief.pente = (fbm((distance + 2.2) / 9.5, cote * 4.3, c.graine + 911, 3) - fbm((distance - 2.2) / 9.5, cote * 4.3, c.graine + 911, 3)) * .62;
               }
             }
             const ondFine = relief.fin, hCongere = enneige ? relief.congere : 0, hManteau = enneige ? relief.manteau : 0;
@@ -651,6 +681,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           }
           const p0 = pointPlan(f, d0, y0), p1 = pointPlan(f, d1, y1);
           let col0 = colPied || col || teinteBord(p0[0],p0[2],part), col1 = colBordExt || col || teinteBord(p1[0],p1[2],part);
+          if (organique && (type === 'asphalte' || type === 'ligne')) {
+            // Une réfection récente a moins de granulats mis à nu. La peinture
+            // s’use différemment sur les deux rives et garde son contraste de nuit.
+            col0 = pigmentRoute(col0, d0, type, ageG, ageD, raccordEnrobe);
+            col1 = pigmentRoute(col1, d1, type, ageG, ageD, raccordEnrobe);
+          }
           // Lot G : transition gravier/terre douce en rive d'enrobé (bord sans vibreur)
           if (organique && type === 'bord' && !col) {
             const gravier = [th.terre[0] * .95 + .04, th.terre[1] * .92 + .035, th.terre[2] * .88 + .025];
@@ -732,7 +768,59 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     });
     return (x,z,h) => Math.min(h,lignes.get(z/pas)?.get(x/pas) ?? Infinity);
   }
+  function sondeBaie(maillage, sol) {
+    const baies = maillage?.baies;
+    if (!baies) return;
+    return (x, z) => {
+      const colonne = (x - maillage.x0) / maillage.pas;
+      const i = Math.floor(colonne), j = 2 * i;
+      if (i < 0 || i + 1 >= maillage.nx) return;
+      const niveau = baies[j + 1];
+      if (!Number.isFinite(niveau) || !Number.isFinite(baies[j + 3])) return;
+      const rive = baies[j] + (baies[j + 2] - baies[j]) * (colonne - i);
+      if (z >= rive - 35 && z <= rive + 2000 && sol(x, z) < niveau) return niveau;
+    };
+  }
+  // La route progresse en x. Deux fenêtres qui se recouvrent retrouvent les
+  // mêmes vallées et les mêmes palettes à partir des bornes absolues du tronçon.
+  function colonnesSansFin(c, x0, nx, pas, organique) {
+    const R = B.routeSansFin, f = c.sansFinFenetre;
+    const troncons = [], amplitudes = { 'plage':18, 'plaine':38, 'petite-montagne':115, 'grande-montagne':240 };
+    for (let k = Math.max(0, f.k0 - 2); k <= f.k1 + 1; k++) {
+      const debut = R.etatBord(k, c.graine), fin = R.etatBord(k + 1, c.graine);
+      const profil = R.pointsSegment(k, c.graine).profil;
+      const theme = THEMES[profil.theme] || B.destinations?.THEMES?.[profil.theme] || THEMES.foret;
+      troncons.push({ debut, fin, profil, palette: organique ? appliquerPalettePhoto(theme, profil.theme) : theme });
+    }
+    const colonnes = [];
+    let index = 0;
+    for (let i = 0; i < nx; i++) {
+      const x = x0 + i * pas;
+      while (index + 1 < troncons.length && x >= troncons[index].fin.x) index++;
+      const a = troncons[index], u = Math.max(0, Math.min(1, (x-a.debut.x)/(a.fin.x-a.debut.x)));
+      const gauche = x-a.debut.x < a.fin.x-x;
+      const voisin = troncons[index + (gauche ? -1 : 1)] || a;
+      const distance = gauche ? x-a.debut.x : a.fin.x-x;
+      const part = .5 * (1-lisse(0, 165, distance));
+      const altitude = a.debut.y + (a.fin.y-a.debut.y)*u;
+      const milieuZ = a.debut.z + (a.fin.z-a.debut.z)*u;
+      const relief = amplitudes[a.profil.biome]*(1-part) + amplitudes[voisin.profil.biome]*part;
+      const plage = a.profil.biome === 'plage' ? 1-part : 0;
+      const littoral = plage + (voisin.profil.biome === 'plage' ? part : 0);
+      const mer = a.profil.biome === 'plage' ? a : voisin;
+      const niveau = Math.min(mer.debut.y, mer.fin.y)-9;
+      const rive = milieuZ + 180 + 68*Math.sin(x/237) + 72*bruit(x/111, 3, c.graine) + 520*(1-littoral);
+      colonnes.push({ altitude, milieuZ, relief, littoral, niveau, rive, palette:a.palette, voisine:voisin.palette, part });
+    }
+    return colonnes;
+  }
   function nappesTerrain(c, th, interroger, g, ecologie = null, organique = false, saison = null, cachePanorama = null, pont = null, chausseesOvale = null, corridor = false, cacheRelief = null, decorCinema = false, neigeVolume = false, horizonMode = null) {
+    const estSansFin = !!c.sansFinFenetre;
+    if (estSansFin) {
+      // Les caractéristiques propres aux circuits fixes (mer globale, massif centré
+      // sur ses bornes) ne décrivent pas une fenêtre mobile.
+      th = Object.assign({}, THEMES.foret, { atmosphere: th.atmosphere });
+    }
     const modeHorizon = horizonMode || (decorCinema ? 'couloir' : 'complet');
     const etendu = modeHorizon === 'etendu';
     const gardeTuiles = chausseesOvale && c.rallye ? pas => gardeCheminsTuiles(chausseesOvale,pas) : null;
@@ -746,16 +834,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < c.n; i++) { x0 = Math.min(x0, c.x[i]); x1 = Math.max(x1, c.x[i]); z0 = Math.min(z0, c.z[i]); z1 = Math.max(z1, c.z[i]); }
-    const estSansFin = !!c.sansFinFenetre;
     const marge = decorCinema ? Math.min(th.marge, etendu ? 1020 : 740) : estSansFin ? Math.min(th.marge, 420) : th.marge, pasT = estSansFin ? (organique ? 24 : 28) : (organique ? 18 : 24);
     x0 -= marge; z0 -= marge; x1 += marge; z1 += marge;
+    if (estSansFin) {
+      // Caler grille, diagonales et niveaux de détail des tuiles sur le monde.
+      const tuile = 14 * pasT;
+      x0 = Math.floor(x0 / tuile) * tuile; z0 = Math.floor(z0 / tuile) * tuile;
+    }
     const nx = Math.ceil((x1 - x0) / pasT) + 1, nz = Math.ceil((z1 - z0) / pasT) + 1;
     const H = new Float32Array(nx * nz), D = new Float32Array(nx * nz);
-    const secteurs = B.saisons?.secteurs?.(c);
-    const palettesSF = estSansFin && secteurs?.plages?.length > 1
-      ? secteurs.plages.map(p => { const base = THEMES[p.theme] || B.destinations?.THEMES?.[p.theme] || th; return organique ? appliquerPalettePhoto(base, p.theme) : base; }) : null;
-    const plageSolSF = palettesSF ? new Uint8Array(nx * nz) : null;
-    const secondaire = !palettesSF && secteurs?.plages.find(p => p.theme !== c.theme);
+    const colonnes = estSansFin ? colonnesSansFin(c, x0, nx, pasT, organique) : null;
+    const secteurs = !estSansFin && B.saisons?.secteurs?.(c);
+    const secondaire = secteurs && secteurs.plages.find(p => p.theme !== c.theme);
     const paletteB = secondaire && (organique ? appliquerPalettePhoto(THEMES[secondaire.theme] || B.destinations?.THEMES[secondaire.theme], secondaire.theme) : (THEMES[secondaire.theme] || B.destinations?.THEMES[secondaire.theme]));
     const poidsAxe = paletteB ? new Uint8Array(c.n) : null, poidsSol = paletteB ? new Uint8Array(nx*nz) : null;
     const poidsPigments = paletteB ? new Uint8Array(nx*nz) : null;
@@ -791,7 +881,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     // Champ continu au-delà du rayon local de indexAxe (mode organique ou Route-des-Cimes) :
     // supprime le mur vertical de 300 m à d = 230 m causé par le saut brutal q.i < 0 → d = 1e4 / yT = 0.
-    const champContinu = organique || c.id === 'route-des-cimes';
+    const champContinu = (!estSansFin && organique) || c.id === 'route-des-cimes';
     let loinX = null, loinY = null, loinZ = null, loinN = 0, yFond = 0;
     const pasLoin = Math.max(1, Math.round(18 / c.pas));
     if (champContinu) {
@@ -805,6 +895,20 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       yFond = Number.isFinite(yMinC) ? yMinC : 0;
     }
     const hauteur = (x, z, cellule) => {
+      if (colonnes) {
+        const col = colonnes[cellule % nx], q = interroger(x, z, 120);
+        // Loin de l'axe seule la géographie absolue intervient. L'ancien
+        // échantillonnage de toute la fenêtre déplaçait les crêtes au raccord.
+        const d = Math.min(q.d, 180), proche = 1-lisse(42, 115, d);
+        const reference = col.altitude + (q.y-col.altitude)*proche;
+        const cote = Math.abs(z-col.milieuZ);
+        const crete = 1-Math.abs(2*fbm(x/310, z/245, g+73, 3)-1);
+        const colline = (fbm(x/385, z/320, g, 4)-.43)*42 + col.relief*crete*crete*lisse(45, 470, cote);
+        let h = reference - .9*(1-lisse(26, 34, d)) + colline*lisse(27, 150, d);
+        if (col.littoral > 0) h += (col.niveau-7-h)*lisse(col.rive-35,col.rive+55,z)*lisse(55,110,d)*lisse(0,.48,col.littoral);
+        if (neigeVolume && organique && saison?.neige) h += .5*lisse(14,28,d);
+        return { h, d:q.d };
+      }
       const rayonQ = th.karstique ? 380 : 230;
       const q = interroger(x, z, rayonQ);
       let indiceAxe = q.i, d = q.i < 0 ? 1e4 : q.d, yT = q.i < 0 ? 0 : q.y;
@@ -814,7 +918,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const dx = loinX[k] - x, dz = loinZ[k] - z, d2 = dx * dx + dz * dz;
           if (d2 < d2min) {
             d2min = d2;
-            if ((poidsSol || plageSolSF) && q.i < 0) indiceAxe = k * pasLoin;
+            if (poidsSol && q.i < 0) indiceAxe = k * pasLoin;
           }
           const w = 1 / (d2 + 2500);
           sY += w * loinY[k]; sW += w;
@@ -901,7 +1005,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         } else h -= 34 * lisse(merDebut - 40, merDebut + 220, p) * lisse(60, 140, d);
       }
       if (B.cimesDecor) h = B.cimesDecor.relief(c, x, z, q, h);
-      if (plageSolSF) plageSolSF[cellule] = indiceAxe >= 0 ? secteurs.indices[Math.min(c.n - 1, indiceAxe)] : 0;
       if (poidsSol) {
         const da=Math.hypot(x-centres[0][0],z-centres[0][1]), db=Math.hypot(x-centres[1][0],z-centres[1][1]);
         const paysage=lisse(-280,280,da-db)*255, rive=indiceAxe>=0?poidsAxe[indiceAxe]:paysage;
@@ -1080,12 +1183,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const hx = H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)];
         const hz = H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i];
         const no = [-hx / (2 * pasT), 1, -hz / (2 * pasT)], l = Math.hypot(no[0], no[1], no[2]); no[0] /= l; no[1] /= l; no[2] /= l;
-        const thLocal = palettesSF ? (palettesSF[plageSolSF[cle]] || th) : (poidsSol && poidsSol[cle] >= 128 ? paletteB : th);
+        const colSF = colonnes && colonnes[i];
+        const thLocal = colSF ? colSF.palette : (poidsSol && poidsSol[cle] >= 128 ? paletteB : th);
         const mat=classeHabitat(thLocal,h,D[cle],no[1],x,z);
-        const part = poidsPigments ? poidsPigments[cle] / 255 : 0;
-        let [col, coefficient] = couleur(h, D[cle], no[1], x, z, palettesSF ? thLocal : (part === 1 ? paletteB : th));
+        const part = colSF ? colSF.part : poidsPigments ? poidsPigments[cle] / 255 : 0;
+        let [col, coefficient] = couleur(h, D[cle], no[1], x, z, colSF ? thLocal : (part === 1 ? paletteB : th));
         if (part > 0 && part < 1) {
-          const [autreCol, autreCoefficient] = couleur(h, D[cle], no[1], x, z, paletteB);
+          const [autreCol, autreCoefficient] = couleur(h, D[cle], no[1], x, z, colSF ? colSF.voisine : paletteB);
           col = melange(col, autreCol, part);
           coefficient += (autreCoefficient-coefficient)*part;
         }
@@ -1184,7 +1288,29 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     if (lagon) liste.push(lagon.eau);
     let eau = null;
-    if (littoral) eau=littoral.eau(nappe,sommet,finir);
+    const maillageSol = { x0, z0, nx, nz, pas:pasT, alterne:organique, H };
+
+    if (colonnes) {
+      // Une nappe horizontale par baie, au-delà du rivage. Ses deux extrémités
+      // rentrent dans le relief au passage à la plaine.
+      const mer = nappe(), col = [.034,.15,.215];
+      maillageSol.baies = new Float64Array(nx*2);
+      for (let i=0; i<nx; i++) {
+        maillageSol.baies[2*i] = colonnes[i].rive;
+        maillageSol.baies[2*i+1] = colonnes[i].littoral ? colonnes[i].niveau : NaN;
+      }
+      for (let i=0; i+1<nx; i++) {
+        const a = colonnes[i], b = colonnes[i+1];
+        if (!a.littoral || !b.littoral) continue;
+        const quad = [];
+        for (const [j,berge] of [[i,a],[i+1,b]]) {
+          const x = x0+j*pasT;
+          for (const z of [berge.rive-35, berge.rive+2000]) quad.push(sommet(mer, [x,berge.niveau,z], [0,1,0], 12, col));
+        }
+        mer.i.push(quad[0],quad[1],quad[2],quad[2],quad[1],quad[3]);
+      }
+      if (mer.i.length) eau = finir(mer);
+    } else if (littoral) eau=littoral.eau(nappe,sommet,finir);
     else if (th.eau !== undefined) {
       const nap = nappe(4), y = th.eau;
       const col = organique
@@ -1204,7 +1330,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const dxPont = pont && x-pont.f.x, dzPont = pont && z-pont.f.z;
       const dansGorge = pont && Math.abs(dxPont*pont.tx+dzPont*pont.tz) <= pont.demi+pasT &&
         Math.abs(dzPont*pont.tx-dxPont*pont.tz) <= 145+pasT;
-      if (littoral || dansGorge || lagon?.contientCellule(i,j)) {
+      if (estSansFin || littoral || dansGorge || lagon?.contientCellule(i,j)) {
         if (organique && ((i+j)&1)) return u+v<=1 ? h00+(h10-h00)*u+(h01-h00)*v
           : h11+(h01-h11)*(1-u)+(h10-h11)*(1-v);
         return u>=v ? h00+(h10-h00)*u+(h11-h10)*v : h00+(h11-h01)*u+(h01-h00)*v;
@@ -1218,7 +1344,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const u=Math.max(0,Math.min(1,fi-i)), v=Math.max(0,Math.min(1,fj-j));
       return ((poidsPigments[k]*(1-u)+poidsPigments[k+1]*u)*(1-v)+(poidsPigments[k+nx]*(1-u)+poidsPigments[k+nx+1]*u)*v)/255;
     });
-    return { liste: eau ? liste.concat([eau]) : liste, sol, lagon, niveauEauA: littoral?.niveauEauA || lagon?.niveauEauA, partSecondaire, saisonSecondaire: secondaire && saison && secondaire.profils[saison.id], maillageSol: { x0, z0, nx, nz, pas: pasT, alterne: organique, H }, bornes: [x0, z0, x1, z1], niveauEau: th.eau, paysageBaikal };
+    return { liste: eau ? liste.concat([eau]) : liste, sol, lagon, niveauEauA: sondeBaie(maillageSol,sol) || littoral?.niveauEauA || lagon?.niveauEauA, partSecondaire, saisonSecondaire: secondaire && saison && secondaire.profils[saison.id], maillageSol, bornes: [x0, z0, x1, z1], niveauEau: th.eau, paysageBaikal };
   }
 
   // Surface réellement disponible pour les plantes et la petite faune. Les polygones sont découpés
@@ -1299,8 +1425,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         MO.push(MX.length / 2); MBXl.push(x0, x1, z0, z1);
       };
       const w = c.largeur / 2;
-      for (let i = 0; i < c.n; i++) {
-        const j = (i + 1) % c.n, s = B.circuit.ecart(c, 0, i * c.pas);
+      // La dernière rangée d'une fenêtre ouverte ne rejoint pas le départ :
+      // ce faux masque retirait des hectares de prairie à chaque extension.
+      const nbBandes = c.sansFinFenetre ? c.n - 1 : c.n;
+      for (let i = 0; i < nbBandes; i++) {
+        const j = (i + 1) % c.n, s = c.sansFinFenetre ? c.sansFinFenetre.sOrigine + i*c.pas : B.circuit.ecart(c, 0, i * c.pas);
         const tunnel = B.circuit.dansCouvert && B.circuit.dansCouvert(c, i * c.pas, 25);
         const paddock = s > enceinte.debut - 20 && s < enceinte.fin + 20;
         const gauche = tunnel ? Math.max(lim.G[i], lim.G[j]) + 32 : w + 1.24;
@@ -2160,11 +2289,38 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     };
   }
 
+  // Les indices locaux des plantations sont ceux de leur tronçon d'origine. Une
+  // extension ou la libération de l'arrière ne décale ni leurs tirages ni leurs budgets.
+  function paysagesSansFin(c, organique, saison) {
+    if (!c.sansFinFenetre || !c.tronconsThemes?.length) return null;
+    return c.tronconsThemes.map((troncon, j) => {
+      const k = c.sansFinFenetre.k0 + j, debut = Math.round(troncon.debut / c.pas), fin = Math.round(troncon.fin / c.pas);
+      const theme = troncon.theme, graine = (c.graine ^ Math.imul(k + 1, 0x9e3779b1)) >>> 0;
+      const local = { theme, graine, n: fin - debut + 1, pas: c.pas, longueur: troncon.fin - troncon.debut, ouvert: true, largeur: c.largeur };
+      for (const champ of ['x','y','z','cap','courbure','devers','limiteG','limiteD']) local[champ] = c[champ].subarray(debut, fin + 1);
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (let i = 0; i < local.n; i++) {
+        x0 = Math.min(x0, local.x[i]); x1 = Math.max(x1, local.x[i]);
+        z0 = Math.min(z0, local.z[i]); z1 = Math.max(z1, local.z[i]);
+      }
+      if (c.stands && c.stands.fin >= troncon.debut && c.stands.debut <= troncon.fin) {
+        local.stands = { ...c.stands };
+        for (const champ of ['debut','fin','garage0','garage1','sBox','mur0','mur1']) local.stands[champ] -= troncon.debut;
+      }
+      local.sauts = (c.sauts || []).filter(s => s.sommet >= troncon.debut && s.sommet < troncon.fin)
+        .map(s => ({ debut: s.debut - troncon.debut, fin: s.fin - troncon.debut }));
+      const base = THEMES[theme] || B.destinations?.THEMES?.[theme] || THEMES.foret;
+      const th = organique ? appliquerPalettePhoto(base, theme) : base;
+      return { c: local, th, g: graine, r: alea(graine), debut, bornes: [x0-300,z0-300,x1+300,z1+300],
+        ecologie: B.ecologie?.creer(c.graine, theme), saison: saison && B.saisons.profil(saison.id, theme) };
+    });
+  }
+
   const HERBIERS = new WeakMap();
   function secteursDesLieux(c) {
-    const paysages = B.saisons?.secteurs?.(c)?.plages;
+    const paysages = c.sansFinFenetre ? c.tronconsThemes : B.saisons?.secteurs?.(c)?.plages;
     const portionsLieux = paysages?.map(p => ({ theme: p.theme, debut: p.debut, fin: p.fin }));
-    if (portionsLieux?.length > 1 && portionsLieux[0].theme === portionsLieux.at(-1).theme) {
+    if (!c.ouvert && portionsLieux?.length > 1 && portionsLieux[0].theme === portionsLieux.at(-1).theme) {
       // La première boucle peut traverser la ligne de départ.
       portionsLieux[0].debut = portionsLieux.pop().debut - c.longueur;
     }
@@ -2208,8 +2364,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const g = (c.graine * 7919 + 13) >>> 0, r = alea(g);
     const pierresProcedurales = c.theme === 'montagne' && qualite === 'high'
       && options.matieres !== false && options.pierresProcedurales === true;
-    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, c.theme) : null;
-    const saison = B.saisons ? B.saisons.profil(options.saison, c.theme) : null;
+    const themeReference = c.sansFinFenetre && B.routeSansFin ? B.routeSansFin.pointsSegment(0, c.graine).profil.theme : c.theme;
+    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeReference) : null;
+    const saison = B.saisons ? B.saisons.profil(options.saison, themeReference) : null;
     if ((c.theme === 'foret' || organique) && options.matieres !== false) th.matieres = MATIERES_PILOTES;
     // Les deux enrobés conservent le pigment du circuit et le film d'eau ; le palier léger omet le relief fin.
     th.asphalte = qualite!=='low' && options.matieres!==false ? MATIERES_PILOTES.asphalte : 14.125;
@@ -2224,7 +2381,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const portionsLieux = secteursDesLieux(c), secteurFjord = portionsLieux?.find(p => p.theme === 'fjord');
     const pontFjord = (!portionsLieux || secteurFjord) && B.destinations?.planPontFjord?.(c, secteurFjord);
     // bords de route (lot 22F) : plan tiré avec la graine propre de bords.js, jamais avec le hasard du décor
-    const planBords = B.bords ? B.bords.planifier(c) : null;
+    const paysages = paysagesSansFin(c, organique, saison);
+    const planBords = B.bords && !paysages ? B.bords.planifier(c) : null;
+    const origineSF = c.sansFinFenetre?.sOrigine || 0;
+    const indiceOrigine = Math.round(origineSF / c.pas);
     // Le repli false sert à relire l'oracle visuel historique, sans changer les empreintes de référence.
     const reperes = options.reperesVirages !== false && B.virages ? preparerReperes(c) : null;
     let tunnelLampes = null;   // positions des lampes du tunnel : le jeu en fait des lumières près de la caméra
@@ -2326,7 +2486,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     const PAS_G = c.ouvert ? 2 : 4, sousTunnel = i => B.circuit.dansTunnel && B.circuit.dansTunnel(c, i * c.pas, 6);
     const finG = c.ouvert ? c.n - PAS_G : c.n;
-    for (let i = 0; i < finG; i += PAS_G) {
+    let zoneBord = 0;
+    for (let i = (PAS_G - indiceOrigine % PAS_G) % PAS_G; i < finG; i += PAS_G) {
+      while (paysages && zoneBord + 1 < paysages.length && i >= paysages[zoneBord + 1].debut) zoneBord++;
       if (sousTunnel(i)) continue;
       if (c.croisement && (Math.abs((i + PAS_G/2)*c.pas-c.croisement.haut)<35 || Math.abs((i + PAS_G/2)*c.pas-c.croisement.bas)<35)) continue;
       // Un virage annoncé inclut ses raccords et parfois une portion droite entre deux sommets.
@@ -2367,8 +2529,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         }
         const loin = [objets[0]];
         // panneaux publicitaires sur les lignes droites (sauf front de mer marseillais)
-        if (c.id !== 'marseille' && Math.abs(f0.k) < 1 / 500 && (i / PAS_G) % 9 === 4 && r() < .7) {
-          const coul = PUBLICITES[Math.floor(r() * PUBLICITES.length)], coul2 = PUBLICITES[Math.floor(r() * PUBLICITES.length)];
+        const panneau = paysages ? alea(g ^ Math.imul(indiceOrigine+i, 18433) ^ cote) : r;
+        if (c.id !== 'marseille' && Math.abs(f0.k) < 1 / 500 && ((indiceOrigine+i) / PAS_G) % 9 === 4 && panneau() < .7) {
+          const coul = PUBLICITES[Math.floor(panneau() * PUBLICITES.length)], coul2 = PUBLICITES[Math.floor(panneau() * PUBLICITES.length)];
           const pp = [milieu[0] - az[0] * cote * .18, milieu[1] + 1.25, milieu[2] - az[2] * cote * .18];
           objets.push({ shape: 'box', p: pp, s: [long * .9, .9, .06], r: rot, mat: 16, color: coul });
           marquerSolide(objets[objets.length - 1], 'publicite');
@@ -2377,7 +2540,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         }
         // lot 22F : le parapet d'un vide, le muret ou les balises d'un fossé remplacent la glissière ; le hasard du décor
         // est déjà tiré et le lot est créé au même moment, l'ordre des lots ne change pas
-        if (planBords && B.bords.sansGlissiere(c, i, cote)) { objets.splice(0, 2); loin.splice(0, 1); }
+        const zone = paysages?.[zoneBord];
+        if (B.bords && B.bords.sansGlissiere(zone ? zone.c : c, zone ? i - zone.debut : i, cote)) { objets.splice(0, 2); loin.splice(0, 1); }
         else if (cote === coteLed) railsVirages.push({rail:objets[0],haut:ay,s:f0.s,cote,longueur:long});
         ajouter(objets, loin, milieu[0], milieu[2]);
       }
@@ -2628,7 +2792,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
 
     // Postes de commissaires, en alternance de côté.
-    for (let s = 220, k = 0; s < c.longueur - 150; s += 380 + r() * 160, k++) {
+    const poste = k => 220 + k * 460 + (hache(k, 11, g) - .5) * 80 - origineSF;
+    const premierPoste = Math.max(0, Math.floor((origineSF - 260) / 460));
+    for (let k = premierPoste, s = paysages ? poste(k) : 220; s < c.longueur - 150; k++, s = paysages ? poste(k) : s + 380 + r() * 160) {
+      if (s < 0) continue;
       const f = cadre(c, Math.round(s / c.pas)), cote = k % 2 ? 1 : -1, L = (cote < 0 ? lim.G : lim.D)[f.i];
       const p = pointPlan(f, cote * (L + 2.8), hauteurRoute(f, cote * w, w) - .02 * (L - w)), rot = capRot(f.a);
       ajouter([{ shape: 'box', collision: 'cabane', p: [p[0], p[1] + 1.1, p[2]], s: [2.2, 2.2, 2], r: rot, mat: 13.6, color: [.92, .9, .84] },
@@ -2669,8 +2836,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       objetsDepart.push({ shape: 'box', p: [p[0] + f0.t[0] * .05, p[1], p[2] + f0.t[2] * .05], s: [.12, .78, .78], r: rot0, mat: 7, color: [.03, .03, .035] });
       portique.feux.push([p[0] - f0.t[0] * .03, p[1], p[2] - f0.t[2] * .03]);
     }
-    for (const o of objetsDepart) lotDe(0, 0, 0).objets.push(o);
-    for (const o of loinDepart) lotDe(0, 0, 0).loin.push(o);
+    if (!origineSF) {
+      for (const o of objetsDepart) lotDe(0, 0, 0).objets.push(o);
+      for (const o of loinDepart) lotDe(0, 0, 0).loin.push(o);
+    } else portique.feux.length = 0;
     // Route sans fin : portiques 3D visibles aux checkpoints (style Hang-On / OutRun),
     // avec piliers ancrés au terrain réel, bandeau LED ambre/or et bande peinte sur la chaussée.
     if (c.checkpointsSansFin?.length) {
@@ -2706,12 +2875,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
     }
     // tribunes à gauche, stands à droite, le long de la ligne droite (absentes loin du départ en Route sans fin)
-    const estMarseille = c.id === 'marseille' || (!!c.sansFinFenetre && c.sansFinFenetre.k0 > 0);
+    const estMarseille = c.id === 'marseille';
     const { candidats, gradins: amenagement } = planGradins(c);
     if (ovale) ovale.asseoir(amenagement,terrain);
     // public.js : la description des gradins, pour y asseoir de vrais spectateurs (options.public)
-    const gradins = options.public ? amenagement : null;
-    if (!estMarseille) {
+    const gradins = options.public && !(c.sansFinFenetre?.k0 > 0) ? amenagement : null;
+    if (!estMarseille && !(c.sansFinFenetre?.k0 > 0)) {
       for (const { f, t, disponible } of candidats) {
         const objets = [], loin = [];
         // Le tirage des silhouettes reste identique pour les éléments suivants du décor.
@@ -2735,7 +2904,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
 
       // Passerelle au-dessus de la piste, sur une portion presque droite au milieu du tour.
       for (let essai = 0; !ovale && essai < 200; essai++) {
-        const i = Math.floor((.45 + essai * .002) * c.n);
+        const i = Math.floor((.45 + essai * .002) * (paysages ? paysages[0].c.n : c.n));
         if (Math.abs(c.courbure[i]) > 1 / 600) continue;
         const f = cadre(c, i), L = Math.min(lim.G[i], lim.D[i]) + 1, y = hauteurRoute(f, 0, w), rot = capRot(f.a), objets = [];
         for (const cote of [-1, 1]) { const p = pointPlan(f, cote * L, y); objets.push({ shape: 'box', collision: 'pilier', p: [p[0], y + 3.4, p[2]], s: [1.4, 6.8, 1.4], r: rot, mat: 3, color: [.7, .7, .68] }); }
@@ -2769,14 +2938,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (B.botanique && B.botanique.TRONC_LOINTAIN && tronc && tronc.mat === B.botanique.matiere('ecorce') && !loin.includes(tronc))
         l.loin.push({ shape: B.botanique.TRONC_LOINTAIN, p: tronc.p.slice(), s: tronc.s.slice(), r: tronc.r.slice(), mat: tronc.mat, color: tronc.color.slice() });
     }
-    function saisonArbre(objets, loin, x, z, essence = th.essence, solSource = null) {
-      const saisonArbreLocale = saisonA(x, z);
+    function saisonArbre(objets, loin, x, z, essence = th.essence, solSource = null, paysage = null) {
+      const saisonArbreLocale = paysage ? paysage.saison : saisonA(x, z);
       const pied = objets.find(o => o.collision === 'tronc'), h = pied.s[1] / .84, sol = pied.p[1] - h * .42 + .2;
-      if (ecologie) ecologie.echantillonner(x, z, habitatArbre);
+      const milieu = paysage ? paysage.ecologie : ecologie;
+      if (milieu) milieu.echantillonner(x, z, habitatArbre);
       // Forêt basse mêlée aux conifères : choix spatial stable, indépendant de la saison et du hasard
       // historique. Le tronc solide conserve exactement sa position et ses dimensions. Au-dessus de
       // la bande basse, seuls les conifères historiques restent ; aucun arbre n'est ajouté au col.
-      if (saisonArbreLocale && th.montagnes && B.botanique && sol < 120
+      if (saisonArbreLocale && (paysage?.th || th).montagnes && B.botanique && sol < 120
         && hache(Math.round(x * 8), Math.round(z * 8), g + 541) < .48 * (1 - lisse(70, 120, sol))) {
         essence = 'feuillu';
         const vert = [.17, .31, .09].map(v => v * (.90 + .20 * hache(Math.round(x), Math.round(z), g + 547)));
@@ -2814,7 +2984,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         if (o.collision === 'tronc' && essence === 'feuillu') o.color = [.70, .72, .65];
       }
     }
-    function retenirArbre(objets, loin, x, z, essence = th.essence) {
+    function retenirArbre(objets, loin, x, z, essence = th.essence, paysage = null) {
       if (dansReserve(x,z,5)) return;
       if (surChemin) {
         const tronc = objets.find(o => o.collision === 'tronc');
@@ -2827,272 +2997,283 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
       if (terrain.niveauEauA && Number.isFinite(terrain.niveauEauA(x,z))) return;
       if (maisonsBaikal && maisonsBaikal.some(m => Math.hypot(m.x - x, m.z - z) < 18)) return;
-      const richesse = ecologie ? ecologie.echantillonner(x, z, habitatArbre).boisement : 1;
-      if (!th.pacifique && (richesse < .08 || hache(Math.round(x * 8), Math.round(z * 8), g + 337) > richesse)) return;
-      saisonArbre(objets, loin, x, z, essence);
+      const milieu = paysage ? paysage.ecologie : ecologie;
+      const richesse = milieu ? milieu.echantillonner(x, z, habitatArbre).boisement : 1;
+      if (!(paysage?.th || th).pacifique && (richesse < .08 || hache(Math.round(x * 8), Math.round(z * 8), g + 337) > richesse)) return;
+      saisonArbre(objets, loin, x, z, essence, null, paysage);
       ajouter(objets, loin, x, z); positionsArbres.push([x, z]);
       if (casesArbres) rangerArbre(objets, loin, x, z);
     }
-    let nombre = 0;
-    const denseArbres = organique && qualite !== 'low' && options.arbres === undefined;
-    const baseMaxArbres = ovale || estMarseille || th.volcanique || th.aride || th.pacifique ? 0
-      : options.arbres === undefined ? (th.karstique ? (denseArbres ? 460 : 160) : (denseArbres ? 4400 : 2600)) : options.arbres;
-    const MAX = decorCinema && options.arbres === undefined ? Math.min(baseMaxArbres, th.karstique ? 260 : 1400) : baseMaxArbres;
-    // Le budget réduit du nouveau biome est distribué sur tout le tour, sans remplir seulement le départ.
-    const pasArbres = th.karstique ? Math.max(denseArbres ? 4 : 7, Math.ceil(c.n / (denseArbres ? 180 : 72))) : (denseArbres ? 4 : 7);
-    const minDistArbre = denseArbres ? 19 : 30;
-    const rayonDepartArbre = denseArbres ? 180 : 320, distDepartArbre = denseArbres ? 44 : 90;
-    for (let i = 0; i < c.n && nombre < MAX; i += pasArbres) {   // historique : un plan par 14 m de piste (8 m en mode dense)
-      const f = cadre(c, i);
-      for (const cote of [-1, 1]) {
-        for (let essai = 0; essai < 3; essai++) {        // si la place est prise (eau, roche, tribunes), on tente une autre distance
-          const t = hache(i * 3 + essai, cote + 5, g + 57), d = (denseArbres ? (decorCinema ? 20 : 21) : 40) + t * (decorCinema ? 82 : (denseArbres ? 135 : 150));
-          const glisse = (hache(i, cote + essai + 7, g + 71) - .5) * 12;
-          const p = pointPlan(f, cote * d, 0), jx = p[0] + f.t[0] * glisse, jz = p[2] + f.t[2] * glisse;
-          const q = interroger(jx, jz, 120, true);
-          const dist = q.i < 0 ? 999 : q.d;
-          if (dist < minDistArbre || (q.i >= 0 && dist < 48 && sousTunnel(q.i))) continue;
-          if (q.i >= 0 && Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < rayonDepartArbre && dist < distDepartArbre) continue;
-          const y = terrain.sol(jx, jz);
-          if (th.eau !== undefined && y < th.eau + 2.5) continue;
-          if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
-          const objets = [], loin = [];
-          const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
-          arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
-          retenirArbre(objets, loin, jx, jz, essence); nombre++;
+    const distanceDepart = i => c.sansFinFenetre ? c.sansFinFenetre.sOrigine + i*c.pas : Math.abs(B.circuit.ecart(c, 0, i*c.pas));
+    if (paysages) {
+      for (const p of paysages) yield* peupler(p.c, p.th, p.g, p.r, p.ecologie, p.bornes, p);
+    } else yield* peupler(c, th, g, r, ecologie, terrain.bornes, null);
+
+    function* peupler(c, th, g, r, ecologie, bornes, paysage) {
+      const arbresAvant = positionsArbres.length;
+      let nombre = 0;
+      const denseArbres = organique && qualite !== 'low' && options.arbres === undefined;
+      const baseMaxArbres = ovale || estMarseille || th.volcanique || th.aride || th.pacifique ? 0
+        : options.arbres === undefined ? (th.karstique ? (denseArbres ? 460 : 160) : (denseArbres ? 4400 : 2600)) : options.arbres;
+      const plafondArbres = decorCinema && options.arbres === undefined ? Math.min(baseMaxArbres, th.karstique ? 260 : 1400) : baseMaxArbres;
+      const MAX = paysage ? Math.min(plafondArbres, denseArbres ? 550 : 320) : plafondArbres;
+      // Le budget réduit du nouveau biome est distribué sur tout le tour, sans remplir seulement le départ.
+      const pasArbres = th.karstique ? Math.max(denseArbres ? 4 : 7, Math.ceil(c.n / (denseArbres ? 180 : 72))) : (denseArbres ? 4 : 7);
+      const minDistArbre = denseArbres ? 19 : 30;
+      const rayonDepartArbre = denseArbres ? 180 : 320, distDepartArbre = denseArbres ? 44 : 90;
+      for (let i = 0; i < c.n && nombre < MAX; i += pasArbres) {   // historique : un plan par 14 m de piste (8 m en mode dense)
+        const f = cadre(c, i);
+        for (const cote of [-1, 1]) {
+          for (let essai = 0; essai < 3; essai++) {        // si la place est prise (eau, roche, tribunes), on tente une autre distance
+            const t = hache(i * 3 + essai, cote + 5, g + 57), d = (denseArbres ? (decorCinema ? 20 : 21) : 40) + t * (decorCinema ? 82 : (denseArbres ? 135 : 150));
+            const glisse = (hache(i, cote + essai + 7, g + 71) - .5) * 12;
+            const p = pointPlan(f, cote * d, 0), jx = p[0] + f.t[0] * glisse, jz = p[2] + f.t[2] * glisse;
+            const q = interroger(jx, jz, 120, true);
+            const dist = q.i < 0 ? 999 : q.d;
+            if (dist < minDistArbre || (q.i >= 0 && dist < 48 && sousTunnel(q.i))) continue;
+            if (q.i >= 0 && distanceDepart(q.i) < rayonDepartArbre && dist < distDepartArbre) continue;
+            const y = terrain.sol(jx, jz);
+            if (th.eau !== undefined && y < th.eau + 2.5) continue;
+            if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
+            const objets = [], loin = [];
+            const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
+            arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
+            retenirArbre(objets, loin, jx, jz, essence, paysage); nombre++;
+            break;
+          }
+        }
+      }
+      const [bx0, bz0, bx1, bz1] = bornes, PAS_A = denseArbres ? 9 : 11;
+      for (let z = bz0 + 40; z < bz1 - 40 && nombre < MAX; z += PAS_A) for (let x = bx0 + 40; x < bx1 - 40 && nombre < MAX; x += PAS_A) {
+        const jx = x + (hache(x, z, g) - .5) * PAS_A * .9, jz = z + (hache(z, x, g + 1) - .5) * PAS_A * .9;
+        const q = interroger(jx, jz, 120, true);
+        const dist = q.i < 0 ? 999 : q.d;
+        if (dist < minDistArbre || dist > 460 || (q.i >= 0 && dist < 48 && sousTunnel(q.i))) continue;
+        const tache = fbm(jx / 210, jz / 210, g + 21, 3);
+        const seuil = 1 - (denseArbres ? Math.min(.88, th.densite + .18) : th.densite) + lisse(minDistArbre, 60, dist) * -.08 + lisse(200, 460, dist) * .12;
+        if (tache < seuil) continue;
+        const y = terrain.sol(jx, jz);
+        if (th.eau !== undefined && y < th.eau + 2.5) continue;
+        if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
+        if (q.i >= 0 && distanceDepart(q.i) < rayonDepartArbre && dist < distDepartArbre) continue; // abords des tribunes et des stands
+        const objets = [], loin = [];
+        const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
+        arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
+        retenirArbre(objets, loin, jx, jz, essence, paysage); nombre++;
+      }
+
+      if (th.pacifique) {
+        // Bosquets irréguliers de grands conifères, séparés par de vraies clairières. Un hasard dédié
+        // garde les barrières et les autres décors indépendants de ce budget ; aucune recherche par image.
+        const foretR = alea(g ^ 0x5d83e7a1);
+        const plafond = options.arbres === undefined ? (denseArbres ? 920 : 320) : Math.max(0, Math.min(320, Math.floor(options.arbres)));
+        const nbBosquets = denseArbres ? 220 : 100;
+        for (let bosquet = 0; bosquet < nbBosquets && positionsArbres.length - arbresAvant < plafond; bosquet++) {
+          const f = cadre(c, Math.floor(foretR() * c.n)), cote = foretR() < .5 ? -1 : 1;
+          const centre = pointPlan(f, cote * ((denseArbres ? 30 : 80) + foretR() * 320), 0);
+          const cx = centre[0] + (foretR() - .5) * 85, cz = centre[2] + (foretR() - .5) * 85;
+          if (ecologie && ecologie.echantillonner(cx, cz, habitatArbre).boisement < (denseArbres ? .10 : .19)) continue;
+          const orientation = foretR() * Math.PI, rx = 23 + foretR() * 38, rz = 18 + foretR() * 28;
+          const sujets = (denseArbres ? 12 : 9) + Math.floor(foretR() * 14);
+          for (let j = 0; j < sujets && positionsArbres.length - arbresAvant < plafond; j++) {
+            const a = foretR() * Math.PI * 2, rayon = Math.sqrt(foretR());
+            const u = Math.cos(a) * rx * rayon, v = Math.sin(a) * rz * rayon;
+            const x = cx + u * Math.cos(orientation) - v * Math.sin(orientation), z = cz + u * Math.sin(orientation) + v * Math.cos(orientation);
+            const q = interroger(x, z, 160);
+            if (q.i >= 0 && (q.d < (denseArbres ? 22 : 42) || (distanceDepart(q.i) < (denseArbres ? 190 : 330) && q.d < (denseArbres ? 46 : 108)))) continue;
+            const y = terrain.sol(x, z);
+            if (y < th.eau + 20 || Math.max(Math.abs(terrain.sol(x + 8, z) - terrain.sol(x - 8, z)),
+              Math.abs(terrain.sol(x, z + 8) - terrain.sol(x, z - 8))) > 9) continue;
+            if (positionsArbres.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) continue;
+            const objets = [], loin = [], pied = y - .35;
+            arbre(objets, loin, x, pied, z, 'conifere', foretR, qualite);
+            // Le tronc géant reste visible au loin : la couronne ne doit jamais flotter après la bascule de détail.
+            const tronc = objets.find(o => o.collision === 'tronc');
+            if (tronc) loin.push(tronc);
+            const taille = 2.8 + foretR() * .5;
+            // La silhouette et le tronc solide grandissent ensemble ; les LOD gardent la même emprise.
+            for (const o of new Set(objets.concat(loin))) {
+              o.p = [x + (o.p[0] - x) * taille, pied + (o.p[1] - pied) * taille, z + (o.p[2] - z) * taille];
+              o.s = o.s.map(v => v * taille);
+              if (o.collision === 'tronc') { o.s[0] *= 1.3; o.s[2] *= 1.3; o.color = [.34, .17, .085]; }
+              else if (o.color) o.color = [o.color[0] * .80, o.color[1] * .90, o.color[2] * 1.20];
+            }
+            retenirArbre(objets, loin, x, z, th.essence, paysage);
+          }
+        }
+        // Écueils et rochers côtiers irréguliers, enfouis sous toute leur emprise. Les falaises principales
+        // sont déjà dans les nappes ; ces quelques solides conservent leur silhouette au loin.
+        const rocheR = alea(g ^ 0x2fd76c89);
+        for (let k = 0; k < 90; k++) {
+          const f = cadre(c, Math.floor(rocheR() * c.n)), p = pointPlan(f, (rocheR() < .5 ? -1 : 1) * (95 + rocheR() * 390), 0);
+          const x = p[0], z = p[2], y = terrain.sol(x, z);
+          if (y < th.eau - 9 || y > th.eau + 40) continue;
+          const largeur = 4 + rocheR() * 8, profondeur = 3 + rocheR() * 8, h = 4 + rocheR() * 10, a = rocheR() * Math.PI;
+          const q = interroger(x, z, 200), rayon = Math.hypot(largeur, profondeur) / 2;
+          if (q.i >= 0 && (q.d < w + 30 + rayon || (distanceDepart(q.i) < 330 && q.d < 108))) continue;
+          let bas = y - .7;
+          for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
+            bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .4);
+          }
+          if (bas + h < th.eau + .6) continue;
+          const formePac = organique ? B.lieux.rocherPour('pacifique', (g ^ Math.imul(k + 1, 997)) >>> 0) : 'bevel';
+          const objets = [{ shape: formePac, collision: 'roche', p: [x, bas + h * .5, z], s: [largeur, h, profondeur], r: [0, a, 0], mat: 9, color: varier(th.roche, rocheR, .35) }];
+          ajouter(objets, objets, x, z);
+        }
+      }
+
+      yield 'arbres';
+      // Repères lointains selon le thème : phare et cabanons sur la côte, chalets en montagne, fermes en forêt.
+      const villages = ovale || estMarseille || th.volcanique || th.aride || th.karstique || th.pacifique ? 0 : paysage ? 1 : th.eau !== undefined ? 3 : 4;
+      for (let v = 0; v < villages; v++) {
+        for (let essai = 0; essai < 40; essai++) {
+          const x = bx0 + 200 + r() * (bx1 - bx0 - 400), z = bz0 + 200 + r() * (bz1 - bz0 - 400), q = interroger(x, z, 300);
+          if (q.i >= 0 && q.d < 140) continue;
+          const y = terrain.sol(x, z);
+          if (th.eau !== undefined && y < th.eau + 3) continue;
+          if (th.montagnes && y > 140) continue;
+          const objets = [], a = r() * Math.PI;
+          for (let m = 0; m < 6 + Math.floor(r() * 6); m++) {
+            const mx = x + (r() - .5) * 70, mz = z + (r() - .5) * 70, my = terrain.sol(mx, mz), lx = 7 + r() * 6, lz = 6 + r() * 4, h = 4 + r() * 3;
+            const enduit = th.montagnes ? [.55, .42, .30] : [.88, .84, .76];
+            const matMur = 13.1 + r() * .3;
+            if (organique) {
+              // Ancrage réel sur pente (zéro chalet flottant sur les contreforts alpins).
+              const c0 = terrain.sol(mx - lx * .5, mz - lz * .5), c1 = terrain.sol(mx + lx * .5, mz - lz * .5);
+              const c2 = terrain.sol(mx - lx * .5, mz + lz * .5), c3 = terrain.sol(mx + lx * .5, mz + lz * .5);
+              const yBas = Math.min(my, c0, c1, c2, c3), yHaut = Math.max(my, c0, c1, c2, c3);
+              if (yHaut - yBas > 3.6) continue;
+              const hSocle = Math.max(1.2, (my - yBas) + 1.1);
+              objets.push({ shape: 'box', p: [mx, my - hSocle * .5, mz], s: [lx + .3, hSocle, lz + .3], r: [0, a, 0], mat: 23, color: [.34, .33, .31] });
+            }
+            objets.push({ shape: 'box', p: [mx, my + h / 2 - .3, mz], s: [lx, h, lz], r: [0, a, 0], mat: matMur, color: enduit });
+            // deux pans de toit inclinés de 0,5 rad autour de l'axe long de la maison (rotation Ry(a)·Rx(±0,5))
+            const ez = [Math.sin(a), 0, Math.cos(a)];
+            for (const sens of [-1, 1]) objets.push({ shape: 'box', p: [mx + ez[0] * sens * lz * .25, my + h - .3 + lz * .14, mz + ez[2] * sens * lz * .25], s: [lx + .6, .22, lz * .6], r: [sens * .5, a, 0], mat: 1, color: th.montagnes ? [.30, .20, .14] : [.62, .26, .14] });
+            if (architecture) architecture.maisons.push({ x: mx, z: mz, sol: my - .3, a: -a, l: lx, w: lz, h, enduit, theme: c.theme, graine: c.graine });
+          }
+          if (th.eau !== undefined && v === 0) {
+            objets.push({ shape: 'cylinder', p: [x, y + 11, z], s: [3, 22, 3], mat: 16, color: [.94, .94, .9] });
+            for (let b = 0; b < 3; b++) objets.push({ shape: 'cylinder', p: [x, y + 4 + b * 7, z], s: [3.08, 2.2, 3.08], mat: 16, color: [.8, .1, .08] });
+            objets.push({ shape: 'cylinder', p: [x, y + 23, z], s: [2.2, 2, 2.2], mat: 5, color: [1, .8, .4], emissive: .5 });
+          }
+          for (const o of objets) marquerSolide(o, 'batiment-lointain');
+          const l = lotDe(x, z, -1); l.objets.push(...objets); l.loin.push(...objets);
           break;
         }
       }
-    }
-    const [bx0, bz0, bx1, bz1] = terrain.bornes, PAS_A = denseArbres ? 9 : 11;
-    for (let z = bz0 + 40; z < bz1 - 40 && nombre < MAX; z += PAS_A) for (let x = bx0 + 40; x < bx1 - 40 && nombre < MAX; x += PAS_A) {
-      const jx = x + (hache(x, z, g) - .5) * PAS_A * .9, jz = z + (hache(z, x, g + 1) - .5) * PAS_A * .9;
-      const q = interroger(jx, jz, 120, true);
-      const dist = q.i < 0 ? 999 : q.d;
-      if (dist < minDistArbre || dist > 460 || (q.i >= 0 && dist < 48 && sousTunnel(q.i))) continue;
-      const tache = fbm(jx / 210, jz / 210, g + 21, 3);
-      const seuil = 1 - (denseArbres ? Math.min(.88, th.densite + .18) : th.densite) + lisse(minDistArbre, 60, dist) * -.08 + lisse(200, 460, dist) * .12;
-      if (tache < seuil) continue;
-      const y = terrain.sol(jx, jz);
-      if (th.eau !== undefined && y < th.eau + 2.5) continue;
-      if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
-      if (q.i >= 0 && Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < rayonDepartArbre && dist < distDepartArbre) continue; // abords des tribunes et des stands
-      const objets = [], loin = [];
-      const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
-      arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
-      retenirArbre(objets, loin, jx, jz, essence); nombre++;
-    }
-
-    if (th.pacifique) {
-      // Bosquets irréguliers de grands conifères, séparés par de vraies clairières. Un hasard dédié
-      // garde les barrières et les autres décors indépendants de ce budget ; aucune recherche par image.
-      const foretR = alea(g ^ 0x5d83e7a1);
-      const plafond = options.arbres === undefined ? (denseArbres ? 920 : 320) : Math.max(0, Math.min(320, Math.floor(options.arbres)));
-      const nbBosquets = denseArbres ? 220 : 100;
-      for (let bosquet = 0; bosquet < nbBosquets && positionsArbres.length < plafond; bosquet++) {
-        const f = cadre(c, Math.floor(foretR() * c.n)), cote = foretR() < .5 ? -1 : 1;
-        const centre = pointPlan(f, cote * ((denseArbres ? 30 : 80) + foretR() * 320), 0);
-        const cx = centre[0] + (foretR() - .5) * 85, cz = centre[2] + (foretR() - .5) * 85;
-        if (ecologie && ecologie.echantillonner(cx, cz, habitatArbre).boisement < (denseArbres ? .10 : .19)) continue;
-        const orientation = foretR() * Math.PI, rx = 23 + foretR() * 38, rz = 18 + foretR() * 28;
-        const sujets = (denseArbres ? 12 : 9) + Math.floor(foretR() * 14);
-        for (let j = 0; j < sujets && positionsArbres.length < plafond; j++) {
-          const a = foretR() * Math.PI * 2, rayon = Math.sqrt(foretR());
-          const u = Math.cos(a) * rx * rayon, v = Math.sin(a) * rz * rayon;
-          const x = cx + u * Math.cos(orientation) - v * Math.sin(orientation), z = cz + u * Math.sin(orientation) + v * Math.cos(orientation);
-          const q = interroger(x, z, 160);
-          if (q.i >= 0 && (q.d < (denseArbres ? 22 : 42) || (Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < (denseArbres ? 190 : 330) && q.d < (denseArbres ? 46 : 108)))) continue;
-          const y = terrain.sol(x, z);
-          if (y < th.eau + 20 || Math.max(Math.abs(terrain.sol(x + 8, z) - terrain.sol(x - 8, z)),
-            Math.abs(terrain.sol(x, z + 8) - terrain.sol(x, z - 8))) > 9) continue;
-          if (positionsArbres.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) continue;
-          const objets = [], loin = [], pied = y - .35;
-          arbre(objets, loin, x, pied, z, 'conifere', foretR, qualite);
-          // Le tronc géant reste visible au loin : la couronne ne doit jamais flotter après la bascule de détail.
-          const tronc = objets.find(o => o.collision === 'tronc');
-          if (tronc) loin.push(tronc);
-          const taille = 2.8 + foretR() * .5;
-          // La silhouette et le tronc solide grandissent ensemble ; les LOD gardent la même emprise.
-          for (const o of new Set(objets.concat(loin))) {
-            o.p = [x + (o.p[0] - x) * taille, pied + (o.p[1] - pied) * taille, z + (o.p[2] - z) * taille];
-            o.s = o.s.map(v => v * taille);
-            if (o.collision === 'tronc') { o.s[0] *= 1.3; o.s[2] *= 1.3; o.color = [.34, .17, .085]; }
-            else if (o.color) o.color = [o.color[0] * .80, o.color[1] * .90, o.color[2] * 1.20];
-          }
-          retenirArbre(objets, loin, x, z);
+      // Rochers en montagne : en mode organique, ancrage sur le coin le plus bas pour zéro bloc flottant sur pente.
+      if (th.montagnes) for (let k = 0; k < 160; k++) {
+        const x = bx0 + r() * (bx1 - bx0), z = bz0 + r() * (bz1 - bz0), q = interroger(x, z, 200);
+        if (q.i >= 0 && q.d < 34) continue;
+        const y = terrain.sol(x, z), t = 2 + r() * 7;
+        const fM = r() < .5 ? 'octa' : 'sphere';
+        const shapeM = organique ? B.lieux.rocherPour('montagne', (g ^ Math.imul(k + 1, 1319)) >>> 0) : fM;
+        const sx = t * (1 + r()), sz = t * (1 + r());
+        const rx = r(), ry = r() * 6, rz = r();
+        if (organique) {
+          const yBas = Math.min(y, terrain.sol(x - sx * .45, z - sz * .45), terrain.sol(x + sx * .45, z - sz * .45),
+            terrain.sol(x - sx * .45, z + sz * .45), terrain.sol(x + sx * .45, z + sz * .45));
+          const teinteR = varier(th.roche, r, .35);
+          ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: 23, color: teinteR }], [], x, z);
+        } else {
+          ajouter([{ shape: shapeM, p: [x, y + t * .2, z], s: [sx, t, sz], r: [rx, ry, rz], mat: 9, color: th.roche }], [], x, z);
         }
       }
-      // Écueils et rochers côtiers irréguliers, enfouis sous toute leur emprise. Les falaises principales
-      // sont déjà dans les nappes ; ces quelques solides conservent leur silhouette au loin.
-      const rocheR = alea(g ^ 0x2fd76c89);
-      for (let k = 0; k < 90; k++) {
-        const f = cadre(c, Math.floor(rocheR() * c.n)), p = pointPlan(f, (rocheR() < .5 ? -1 : 1) * (95 + rocheR() * 390), 0);
-        const x = p[0], z = p[2], y = terrain.sol(x, z);
-        if (y < th.eau - 9 || y > th.eau + 40) continue;
-        const largeur = 4 + rocheR() * 8, profondeur = 3 + rocheR() * 8, h = 4 + rocheR() * 10, a = rocheR() * Math.PI;
-        const q = interroger(x, z, 200), rayon = Math.hypot(largeur, profondeur) / 2;
-        if (q.i >= 0 && (q.d < w + 30 + rayon || (Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < 330 && q.d < 108))) continue;
-        let bas = y - .7;
-        for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
-          bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .4);
-        }
-        if (bas + h < th.eau + .6) continue;
-        const formePac = organique ? B.lieux.rocherPour('pacifique', (g ^ Math.imul(k + 1, 997)) >>> 0) : 'bevel';
-        const objets = [{ shape: formePac, collision: 'roche', p: [x, bas + h * .5, z], s: [largeur, h, profondeur], r: [0, a, 0], mat: 9, color: varier(th.roche, rocheR, .35) }];
-        ajouter(objets, objets, x, z);
-      }
-    }
-
-    yield 'arbres';
-    // Repères lointains selon le thème : phare et cabanons sur la côte, chalets en montagne, fermes en forêt.
-    const villages = ovale || estMarseille || th.volcanique || th.aride || th.karstique || th.pacifique ? 0 : th.eau !== undefined ? 3 : 4;
-    for (let v = 0; v < villages; v++) {
-      for (let essai = 0; essai < 40; essai++) {
-        const x = bx0 + 200 + r() * (bx1 - bx0 - 400), z = bz0 + 200 + r() * (bz1 - bz0 - 400), q = interroger(x, z, 300);
-        if (q.i >= 0 && q.d < 140) continue;
-        const y = terrain.sol(x, z);
-        if (th.eau !== undefined && y < th.eau + 3) continue;
-        if (th.montagnes && y > 140) continue;
-        const objets = [], a = r() * Math.PI;
-        for (let m = 0; m < 6 + Math.floor(r() * 6); m++) {
-          const mx = x + (r() - .5) * 70, mz = z + (r() - .5) * 70, my = terrain.sol(mx, mz), lx = 7 + r() * 6, lz = 6 + r() * 4, h = 4 + r() * 3;
-          const enduit = th.montagnes ? [.55, .42, .30] : [.88, .84, .76];
-          const matMur = 13.1 + r() * .3;
-          if (organique) {
-            // Ancrage réel sur pente (zéro chalet flottant sur les contreforts alpins).
-            const c0 = terrain.sol(mx - lx * .5, mz - lz * .5), c1 = terrain.sol(mx + lx * .5, mz - lz * .5);
-            const c2 = terrain.sol(mx - lx * .5, mz + lz * .5), c3 = terrain.sol(mx + lx * .5, mz + lz * .5);
-            const yBas = Math.min(my, c0, c1, c2, c3), yHaut = Math.max(my, c0, c1, c2, c3);
-            if (yHaut - yBas > 3.6) continue;
-            const hSocle = Math.max(1.2, (my - yBas) + 1.1);
-            objets.push({ shape: 'box', p: [mx, my - hSocle * .5, mz], s: [lx + .3, hSocle, lz + .3], r: [0, a, 0], mat: 23, color: [.34, .33, .31] });
-          }
-          objets.push({ shape: 'box', p: [mx, my + h / 2 - .3, mz], s: [lx, h, lz], r: [0, a, 0], mat: matMur, color: enduit });
-          // deux pans de toit inclinés de 0,5 rad autour de l'axe long de la maison (rotation Ry(a)·Rx(±0,5))
-          const ez = [Math.sin(a), 0, Math.cos(a)];
-          for (const sens of [-1, 1]) objets.push({ shape: 'box', p: [mx + ez[0] * sens * lz * .25, my + h - .3 + lz * .14, mz + ez[2] * sens * lz * .25], s: [lx + .6, .22, lz * .6], r: [sens * .5, a, 0], mat: 1, color: th.montagnes ? [.30, .20, .14] : [.62, .26, .14] });
-          if (architecture) architecture.maisons.push({ x: mx, z: mz, sol: my - .3, a: -a, l: lx, w: lz, h, enduit, theme: c.theme, graine: c.graine });
-        }
-        if (th.eau !== undefined && v === 0) {
-          objets.push({ shape: 'cylinder', p: [x, y + 11, z], s: [3, 22, 3], mat: 16, color: [.94, .94, .9] });
-          for (let b = 0; b < 3; b++) objets.push({ shape: 'cylinder', p: [x, y + 4 + b * 7, z], s: [3.08, 2.2, 3.08], mat: 16, color: [.8, .1, .08] });
-          objets.push({ shape: 'cylinder', p: [x, y + 23, z], s: [2.2, 2, 2.2], mat: 5, color: [1, .8, .4], emissive: .5 });
-        }
-        for (const o of objets) marquerSolide(o, 'batiment-lointain');
-        const l = lotDe(x, z, -1); l.objets.push(...objets); l.loin.push(...objets);
-        break;
-      }
-    }
-    // Rochers en montagne : en mode organique, ancrage sur le coin le plus bas pour zéro bloc flottant sur pente.
-    if (th.montagnes) for (let k = 0; k < 160; k++) {
-      const x = bx0 + r() * (bx1 - bx0), z = bz0 + r() * (bz1 - bz0), q = interroger(x, z, 200);
-      if (q.i >= 0 && q.d < 34) continue;
-      const y = terrain.sol(x, z), t = 2 + r() * 7;
-      const fM = r() < .5 ? 'octa' : 'sphere';
-      const shapeM = organique ? B.lieux.rocherPour('montagne', (g ^ Math.imul(k + 1, 1319)) >>> 0) : fM;
-      const sx = t * (1 + r()), sz = t * (1 + r());
-      const rx = r(), ry = r() * 6, rz = r();
-      if (organique) {
-        const yBas = Math.min(y, terrain.sol(x - sx * .45, z - sz * .45), terrain.sol(x + sx * .45, z - sz * .45),
-          terrain.sol(x - sx * .45, z + sz * .45), terrain.sol(x + sx * .45, z + sz * .45));
-        const teinteR = varier(th.roche, r, .35);
-        ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: 23, color: teinteR }], [], x, z);
-      } else {
-        ajouter([{ shape: shapeM, p: [x, y + t * .2, z], s: [sx, t, sz], r: [rx, ry, rz], mat: 9, color: th.roche }], [], x, z);
-      }
-    }
-    // Basalte en poches irrégulières : silhouettes conservées au loin, une seule construction par circuit.
-    if (th.volcanique) {
-      const rocheR = alea(g ^ 0x6a41b391);
-      for (let k = 0; k < 120; k++) {
-        const f = cadre(c, Math.floor(rocheR() * c.n)), cote = rocheR() < .5 ? -1 : 1;
-        const p = pointPlan(f, cote * (46 + rocheR() * 210), 0), objets = [], nombre = 2 + Math.floor(rocheR() * 4);
-        for (let j = 0; j < nombre; j++) {
-          const x = p[0] + (rocheR() - .5) * 22, z = p[2] + (rocheR() - .5) * 22;
-          const q = interroger(x, z, 160), largeur = 1.6 + rocheR() * 4.2, hauteur = 2 + rocheR() * 7;
-          // Vérifier aussi l'autre côté d'une épingle et les stands, pas seulement le décalage du candidat.
-          if (q.i >= 0 && (q.d < 35 + largeur || (Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < 330 && q.d < 100))) continue;
-          const y = terrain.sol(x, z), a = rocheR() * Math.PI, couleur = varier(th.roche, rocheR, .5), mousse = .38 + rocheR() * .4;
-          if (organique) {
-            const formeV = B.lieux.rocherPour('islande', (g ^ Math.imul(k * 7 + j + 1, 2654435761)) >>> 0);
-            const lOrg = largeur * 1.35, hOrg = hauteur * .82;
-            objets.push({ shape: formeV, collision: 'roche', p: [x, y + hOrg * .38, z], s: [lOrg, hOrg, lOrg * .86], r: [0, a, 0], mat: 23, color: couleur });
-            objets.push({ shape: 'bitume-lieu-rocher-volcan', p: [x, y + hOrg * .68, z], s: [lOrg * .82, hOrg * .32, lOrg * .72], r: [0, a + .4, 0], mat: saison && saison.neige ? 3 : 25,
-              color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
-          } else {
-            objets.push({ shape: 'box', collision: 'roche', p: [x, y + hauteur * .44, z], s: [largeur, hauteur, largeur * .78], r: [0, a, 0], mat: 9, color: couleur });
-            // Un sommet bas, moussu ou enneigé, laisse les flancs de basalte noirs même en hiver.
-            objets.push({ shape: 'box', p: [x, y + hauteur * .94 + .035, z], s: [largeur, .07, largeur * .78], r: [0, a, 0], mat: saison && saison.neige ? 3 : 8,
-              color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
-          }
-        }
-        if (objets.length) ajouter(objets, objets, p[0], p[2]);
-      }
-    }
-    // Grès érodé en poches : en mode organique, buttes et rochers asymétriques texturés (zéro pyramide symétrique).
-    if (th.aride) {
-      const rocheR = alea(g ^ 0xa5139d6b);
-      for (let k = 0; k < 64; k++) {
-        const f = cadre(c, Math.floor(rocheR() * c.n)), cote = rocheR() < .5 ? -1 : 1;
-        const p = pointPlan(f, cote * (58 + rocheR() * 240), 0), objets = [], nombre = 1 + Math.floor(rocheR() * 3);
-        for (let j = 0; j < nombre; j++) {
-          const x = p[0] + (rocheR() - .5) * 36, z = p[2] + (rocheR() - .5) * 36;
-          const q = interroger(x, z, 200), largeur = 5 + rocheR() * 10, profondeur = largeur * (.55 + rocheR() * .30);
-          const rayon = Math.hypot(largeur, profondeur) / 2;
-          if (q.i >= 0 && (q.d < w + 28 + rayon || (Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < 330 && q.d < 105))) continue;
-          const a = rocheR() * Math.PI, niveaux = 2 + Math.floor(rocheR() * 2), h = 2.2 + rocheR() * 2.8;
-          // Enfouir le socle sous le point le plus bas de son emprise évite un bloc suspendu sur les pentes.
-          let bas = terrain.sol(x, z) - .5;
-          for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
-            bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .25);
-          }
-          if (organique) {
-            const gr = (g ^ Math.imul(k * 11 + j + 1, 1597334677)) >>> 0;
-            const estButte = (k % 3 === 0) && j === 0;
-            const couleur = melange(th.roche, estButte ? th.sable : th.terre, .42 + rocheR() * .25);
-            const hOrg = estButte ? largeur * .72 : h * niveaux * .78;
-            const formeD = B.lieux.rocherPour(estButte ? 'montagne' : 'desert', gr);
-            const tiltX = (rocheR() - .5) * .16, tiltZ = (rocheR() - .5) * .16;
-            objets.push({ shape: formeD, collision: 'roche', p: [x, bas + hOrg * .46, z], s: [largeur * (estButte ? 1.45 : 1.15), hOrg, profondeur * (estButte ? 1.35 : 1.15)], r: [tiltX, a, tiltZ], mat: 23, color: couleur });
-          } else {
-            for (let etage = 0; etage < niveaux; etage++) {
-              const taille = 1 - etage * .16, couleur = melange(th.roche, etage % 2 ? th.sable : th.terre, .38 + rocheR() * .25);
-              objets.push({ shape: 'box', collision: 'roche', p: [x, bas + h * (etage + .5), z], s: [largeur * taille, h, profondeur * taille], r: [0, a, 0], mat: 9, color: couleur });
+      // Basalte en poches irrégulières : silhouettes conservées au loin, une seule construction par circuit.
+      if (th.volcanique) {
+        const rocheR = alea(g ^ 0x6a41b391);
+        for (let k = 0; k < 120; k++) {
+          const f = cadre(c, Math.floor(rocheR() * c.n)), cote = rocheR() < .5 ? -1 : 1;
+          const p = pointPlan(f, cote * (46 + rocheR() * 210), 0), objets = [], nombre = 2 + Math.floor(rocheR() * 4);
+          for (let j = 0; j < nombre; j++) {
+            const x = p[0] + (rocheR() - .5) * 22, z = p[2] + (rocheR() - .5) * 22;
+            const q = interroger(x, z, 160), largeur = 1.6 + rocheR() * 4.2, hauteur = 2 + rocheR() * 7;
+            // Vérifier aussi l'autre côté d'une épingle et les stands, pas seulement le décalage du candidat.
+            if (q.i >= 0 && (q.d < 35 + largeur || (distanceDepart(q.i) < 330 && q.d < 100))) continue;
+            const y = terrain.sol(x, z), a = rocheR() * Math.PI, couleur = varier(th.roche, rocheR, .5), mousse = .38 + rocheR() * .4;
+            if (organique) {
+              const formeV = B.lieux.rocherPour('islande', (g ^ Math.imul(k * 7 + j + 1, 2654435761)) >>> 0);
+              const lOrg = largeur * 1.35, hOrg = hauteur * .82;
+              objets.push({ shape: formeV, collision: 'roche', p: [x, y + hOrg * .38, z], s: [lOrg, hOrg, lOrg * .86], r: [0, a, 0], mat: 23, color: couleur });
+              objets.push({ shape: 'bitume-lieu-rocher-volcan', p: [x, y + hOrg * .68, z], s: [lOrg * .82, hOrg * .32, lOrg * .72], r: [0, a + .4, 0], mat: saison && saison.neige ? 3 : 25,
+                color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
+            } else {
+              objets.push({ shape: 'box', collision: 'roche', p: [x, y + hauteur * .44, z], s: [largeur, hauteur, largeur * .78], r: [0, a, 0], mat: 9, color: couleur });
+              // Un sommet bas, moussu ou enneigé, laisse les flancs de basalte noirs même en hiver.
+              objets.push({ shape: 'box', p: [x, y + hauteur * .94 + .035, z], s: [largeur, .07, largeur * .78], r: [0, a, 0], mat: saison && saison.neige ? 3 : 8,
+                color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
             }
-            const sommet = 1 - (niveaux - 1) * .16;
-            objets.push({ shape: 'box', p: [x, bas + h * niveaux + .035, z], s: [largeur * sommet, .07, profondeur * sommet], r: [0, a, 0], mat: saison && saison.neige ? 3 : 9,
-              color: saison && saison.neige ? [.90, .93, .96] : th.sable });
           }
+          if (objets.length) ajouter(objets, objets, p[0], p[2]);
         }
-        if (objets.length) ajouter(objets, objets, p[0], p[2]);
       }
-    }
+      // Grès érodé en poches : en mode organique, buttes et rochers asymétriques texturés (zéro pyramide symétrique).
+      if (th.aride) {
+        const rocheR = alea(g ^ 0xa5139d6b);
+        for (let k = 0; k < 64; k++) {
+          const f = cadre(c, Math.floor(rocheR() * c.n)), cote = rocheR() < .5 ? -1 : 1;
+          const p = pointPlan(f, cote * (58 + rocheR() * 240), 0), objets = [], nombre = 1 + Math.floor(rocheR() * 3);
+          for (let j = 0; j < nombre; j++) {
+            const x = p[0] + (rocheR() - .5) * 36, z = p[2] + (rocheR() - .5) * 36;
+            const q = interroger(x, z, 200), largeur = 5 + rocheR() * 10, profondeur = largeur * (.55 + rocheR() * .30);
+            const rayon = Math.hypot(largeur, profondeur) / 2;
+            if (q.i >= 0 && (q.d < w + 28 + rayon || (distanceDepart(q.i) < 330 && q.d < 105))) continue;
+            const a = rocheR() * Math.PI, niveaux = 2 + Math.floor(rocheR() * 2), h = 2.2 + rocheR() * 2.8;
+            // Enfouir le socle sous le point le plus bas de son emprise évite un bloc suspendu sur les pentes.
+            let bas = terrain.sol(x, z) - .5;
+            for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
+              bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .25);
+            }
+            if (organique) {
+              const gr = (g ^ Math.imul(k * 11 + j + 1, 1597334677)) >>> 0;
+              const estButte = (k % 3 === 0) && j === 0;
+              const couleur = melange(th.roche, estButte ? th.sable : th.terre, .42 + rocheR() * .25);
+              const hOrg = estButte ? largeur * .72 : h * niveaux * .78;
+              const formeD = B.lieux.rocherPour(estButte ? 'montagne' : 'desert', gr);
+              const tiltX = (rocheR() - .5) * .16, tiltZ = (rocheR() - .5) * .16;
+              objets.push({ shape: formeD, collision: 'roche', p: [x, bas + hOrg * .46, z], s: [largeur * (estButte ? 1.45 : 1.15), hOrg, profondeur * (estButte ? 1.35 : 1.15)], r: [tiltX, a, tiltZ], mat: 23, color: couleur });
+            } else {
+              for (let etage = 0; etage < niveaux; etage++) {
+                const taille = 1 - etage * .16, couleur = melange(th.roche, etage % 2 ? th.sable : th.terre, .38 + rocheR() * .25);
+                objets.push({ shape: 'box', collision: 'roche', p: [x, bas + h * (etage + .5), z], s: [largeur * taille, h, profondeur * taille], r: [0, a, 0], mat: 9, color: couleur });
+              }
+              const sommet = 1 - (niveaux - 1) * .16;
+              objets.push({ shape: 'box', p: [x, bas + h * niveaux + .035, z], s: [largeur * sommet, .07, profondeur * sommet], r: [0, a, 0], mat: saison && saison.neige ? 3 : 9,
+                color: saison && saison.neige ? [.90, .93, .96] : th.sable });
+            }
+          }
+          if (objets.length) ajouter(objets, objets, p[0], p[2]);
+        }
+      }
 
-    // Petits éperons calcaires entre les bosquets, distincts des grandes pointes déjà sculptées dans le terrain.
-    if (th.karstique) {
-      const rocheR = alea(g ^ 0x37a9bd25);
-      for (let k = 0; k < 54; k++) {
-        const f = cadre(c, Math.floor(rocheR() * c.n)), cote = rocheR() < .5 ? -1 : 1;
-        const p = pointPlan(f, cote * (65 + rocheR() * 230), 0), objets = [], nombre = 1 + Math.floor(rocheR() * 3);
-        for (let j = 0; j < nombre; j++) {
-          const x = p[0] + (rocheR() - .5) * 38, z = p[2] + (rocheR() - .5) * 38;
-          const q = interroger(x, z, 200), largeur = 3 + rocheR() * 5, profondeur = largeur * (.7 + rocheR() * .35), h = 7 + rocheR() * 15;
-          const rayon = Math.hypot(largeur, profondeur) / 2;
-          if (q.i >= 0 && (q.d < w + 29 + rayon || (Math.abs(B.circuit.ecart(c, 0, q.i * c.pas)) < 330 && q.d < 105))) continue;
-          const a = rocheR() * Math.PI, couleur = varier(th.roche, rocheR, .28);
-          let bas = terrain.sol(x, z) - .6;
-          for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
-            bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .6);
+      // Petits éperons calcaires entre les bosquets, distincts des grandes pointes déjà sculptées dans le terrain.
+      if (th.karstique) {
+        const rocheR = alea(g ^ 0x37a9bd25);
+        for (let k = 0; k < 54; k++) {
+          const f = cadre(c, Math.floor(rocheR() * c.n)), cote = rocheR() < .5 ? -1 : 1;
+          const p = pointPlan(f, cote * (65 + rocheR() * 230), 0), objets = [], nombre = 1 + Math.floor(rocheR() * 3);
+          for (let j = 0; j < nombre; j++) {
+            const x = p[0] + (rocheR() - .5) * 38, z = p[2] + (rocheR() - .5) * 38;
+            const q = interroger(x, z, 200), largeur = 3 + rocheR() * 5, profondeur = largeur * (.7 + rocheR() * .35), h = 7 + rocheR() * 15;
+            const rayon = Math.hypot(largeur, profondeur) / 2;
+            if (q.i >= 0 && (q.d < w + 29 + rayon || (distanceDepart(q.i) < 330 && q.d < 105))) continue;
+            const a = rocheR() * Math.PI, couleur = varier(th.roche, rocheR, .28);
+            let bas = terrain.sol(x, z) - .6;
+            for (const dx of [-largeur / 2, largeur / 2]) for (const dz of [-profondeur / 2, profondeur / 2]) {
+              bas = Math.min(bas, terrain.sol(x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)) - .6);
+            }
+            // Pieds enfouis sous toute leur emprise ; la boîte de collision englobe aussi le sommet végétalisé.
+            const formeK = organique ? 'bitume-lieu-rocher-calcaire' : 'bevel';
+            const formeCap = organique ? 'bitume-lieu-galet-b' : 'bevel';
+            objets.push({ shape: formeK, collision: 'roche', p: [x, bas + h * .5, z], s: [largeur * (organique ? 1.25 : 1), h, profondeur * (organique ? 1.25 : 1)], r: [0, a, 0], mat: 9, color: couleur });
+            objets.push({ shape: formeCap, p: [x + largeur * .05, bas + h * .87, z], s: [largeur * .72, h * .24, profondeur * .69], r: [0, a, 0], mat: saison && saison.neige ? 3 : 8,
+              color: saison && saison.neige ? [.90, .93, .96] : th.herbe });
           }
-          // Pieds enfouis sous toute leur emprise ; la boîte de collision englobe aussi le sommet végétalisé.
-          const formeK = organique ? 'bitume-lieu-rocher-calcaire' : 'bevel';
-          const formeCap = organique ? 'bitume-lieu-galet-b' : 'bevel';
-          objets.push({ shape: formeK, collision: 'roche', p: [x, bas + h * .5, z], s: [largeur * (organique ? 1.25 : 1), h, profondeur * (organique ? 1.25 : 1)], r: [0, a, 0], mat: 9, color: couleur });
-          objets.push({ shape: formeCap, p: [x + largeur * .05, bas + h * .87, z], s: [largeur * .72, h * .24, profondeur * .69], r: [0, a, 0], mat: saison && saison.neige ? 3 : 8,
-            color: saison && saison.neige ? [.90, .93, .96] : th.herbe });
+          if (objets.length) ajouter(objets, objets, p[0], p[2]);
         }
-        if (objets.length) ajouter(objets, objets, p[0], p[2]);
       }
+
     }
 
     // Le hameau boréal reste dans les deux niveaux de détail ; fondations calculées sur les quatre coins.
@@ -3115,8 +3296,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     yield 'rochers';
     // Bords de route (lot 22F) : posés après tout le reste, dans des lots à eux (clé préfixée « b ») ajoutés à la fin :
     // les lots et les solides historiques gardent leur contenu, leur ordre et leurs identifiants.
-    if (planBords) B.bords.poser(c, planBords, { limites: lim, qualite, organique, surChemin,
-      saisonArbre: (objets, loin, x, z, essence) => saisonArbre(objets, loin, x, z, essence, terrain.sol(x, z)),
+    const poserBords = (circuit, plan, limites, paysage) => B.bords.poser(circuit, plan, { limites, qualite, organique, surChemin,
+      saisonArbre: (objets, loin, x, z, essence) => saisonArbre(objets, loin, x, z, essence, terrain.sol(x, z), paysage),
       ajouter: (objets, loin, x, z) => {
       const q = interroger(x, z, 300), proche = q.i >= 0 && q.d < 330;
       const cle = 'b' + (proche ? 'p' + Math.floor(q.i * c.pas / TRONCON) : 'l' + Math.floor(x / 420) + ',' + Math.floor(z / 420));
@@ -3124,6 +3305,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (const o of objets) l.objets.push(o);
       for (const o of loin) l.loin.push(o);
     } });
+
+    if (planBords) poserBords(c, planBords, lim, null);
+    if (paysages && B.bords) for (const p of paysages) {
+      poserBords(p.c, B.bords.planifier(p.c), { G: p.c.limiteG, D: p.c.limiteD }, p);
+    }
 
     // Les repères de freinage ne créent aucun solide. Leurs lots propres sont ajoutés après tous les lots physiques ; les
     // panneaux de saut y vont aussi, leurs poteaux et leur panneau sont solides (« repere-saut »).
@@ -3238,7 +3424,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       else obstacles.push(Object.assign(commun, { type: 'box', angle: o.empriseStand?.angle ?? -(o.r ? o.r[1] : 0), hx: o.s[0]/2, hz: o.s[2]/2 }));
     }
     const lotsDessin = casesArbres ? lotsImage(lots, casesArbres, objetsArbres, bornerMobilier) : lots;
-    const atmosphereBase = Object.assign({ outdoorZones: [{ x: 0, z: 0, w: 1e7, d: 1e7 }] }, th.atmosphere, estMarseille ? { fogDensity: .00046 } : c.id === 'larche' ? { fogDensity: .00022 } : null);
+    const ciel = c.sansFinFenetre ? Object.assign({}, (THEMES[themeReference] || B.destinations?.THEMES?.[themeReference] || th).atmosphere, { sunDirection: soleil }) : th.atmosphere;
+    const atmosphereBase = Object.assign({ outdoorZones: [{ x: 0, z: 0, w: 1e7, d: 1e7 }] }, ciel, estMarseille ? { fogDensity: .00046 } : c.id === 'larche' ? { fogDensity: .00022 } : null);
     const atmosphere = saison ? B.saisons.atmosphere(saison, atmosphereBase) : atmosphereBase;
     // enceinte : portion de la ligne droite bordée de tribunes et de stands (abscisses comptées depuis la ligne) ; une
     // caméra de bord de piste s'y place devant eux, pas derrière la glissière où elle serait dans les gradins.
@@ -3267,8 +3454,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         // Lot 28C : une autre saison ne change que les couleurs du sol ; l'herbier gardé prête sa découpe quand la
         // géométrie lue est la même (creerHerbier compare les empreintes), sinon tout se refait.
         herbier = cadenceHerbier
-          ? yield* creerHerbierEtapes(c, decor.nappes, lots, lim, decor.enceinte, terrain.niveauEau, entree && entree.herbier, options.herbierWasm !== false, cadenceHerbier)
-          : creerHerbier(c, decor.nappes, lots, lim, decor.enceinte, terrain.niveauEau, entree && entree.herbier, options.herbierWasm !== false);
+          ? yield* creerHerbierEtapes(c, decor.nappes, lots, lim, decor.enceinte, c.sansFinFenetre ? undefined : terrain.niveauEau, entree && entree.herbier, options.herbierWasm !== false, cadenceHerbier)
+          : creerHerbier(c, decor.nappes, lots, lim, decor.enceinte, c.sansFinFenetre ? undefined : terrain.niveauEau, entree && entree.herbier, options.herbierWasm !== false);
         // Garder une seule palette par clé évite d'accumuler quatre grands caches de sol par circuit.
         cache.set(cle, { saison: couleurSaison, herbier });
       }
@@ -3311,7 +3498,46 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         *surfacesEtapes() { return prairie ? yield* ouvrirHerbierEtapes(cadence) : null; },
         cadence,
         ecologie };
-      const v = B.vegetation.construireEtapes ? yield* B.vegetation.construireEtapes(c, optionsPlantes) : B.vegetation.construire(c, optionsPlantes);
+      let v;
+      if (paysages && B.vegetation.construireEtapes) {
+        let prairies;
+        function* partagerPrairies() {
+          if (prairies) return;
+          prairies = paysages.map(() => ({ triangles: [], aire: 0 }));
+          const herbier = yield* ouvrirHerbierEtapes(cadence);
+          // L'axe de la Route sans fin avance toujours en x. Chaque triangle
+          // appartient à un seul tronçon, même quand il borde deux fenêtres.
+          const voisin = {};
+          let compte = 0, limite = cadence ? performance.now() + cadence.budget : 0;
+          for (const t of herbier.triangles) {
+            if (cadence && !(++compte % 512) && performance.now() >= limite) {
+              yield 'prairie'; limite = performance.now() + cadence.budget;
+            }
+            const x = (t.points[0][0] + t.points[1][0] + t.points[2][0]) / 3;
+            const z = (t.points[0][2] + t.points[1][2] + t.points[2][2]) / 3;
+            // La végétation organique ne plante que dans les 100 m autour de la route.
+            // Les tuiles distantes ajoutées en avant ne changent pas son échantillonnage.
+            if (organique && t.type !== 'accotement' && interroger.dansRayon(x,z,100,voisin).i < 0) continue;
+            if (terrain.niveauEauA && Number.isFinite(terrain.niveauEauA(x,z))) continue;
+            let k = 0;
+            while (k + 1 < paysages.length && x >= paysages[k + 1].c.x[0]) k++;
+            prairies[k].triangles.push(t);
+            prairies[k].aire += t.aire;
+          }
+        }
+        v = { lots: [], qualite: vegetationQualite };
+        for (let k = 0; k < paysages.length; k++) {
+          const p = paysages[k], local = p.c;
+          const plantes = yield* B.vegetation.construireEtapes(local, {
+            limites: { G: local.limiteG, D: local.limiteD }, qualite: vegetationQualite,
+            organique, saison: p.saison, ecologie: p.ecologie, cadence, densiteTroncon: local.longueur / 4500,
+            interroger(x,z,rayon) { const q = interroger(x,z,rayon); q.i -= p.debut; return q; },
+            *surfacesEtapes() { yield* partagerPrairies(); return prairies[k]; }
+          });
+          for (const lot of plantes.lots) v.lots.push(lot);
+          for (const cle in plantes) if (typeof plantes[cle] === 'number') v[cle] = (v[cle] || 0) + plantes[cle];
+        }
+      } else v = B.vegetation.construireEtapes ? yield* B.vegetation.construireEtapes(c, optionsPlantes) : B.vegetation.construire(c, optionsPlantes);
       yield 'plantes';
       if (saison) {
         const habitat = {};
@@ -3373,6 +3599,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     return decor;
   }
 
-  B.decor = { construire, construireEtapes, THEMES, angles, base, limites, hauteurRoute, cadre, planGradins, marquerSolide, CASE_ARBRES, BASCULE_ARBRES, PIXELS_BASCULE,
+  B.decor = { construire, construireEtapes, sondeBaie, THEMES, angles, base, limites, hauteurRoute, cadre, planGradins, marquerSolide, CASE_ARBRES, BASCULE_ARBRES, PIXELS_BASCULE,
     ARBRES_EPARS, CASE_EPARSE, basculeArbres, lotsSecondMoteur, creerFluxDecor, comptesHerbier: COMPTES_HERBIER };
 })(globalThis.BITUME = globalThis.BITUME || {});

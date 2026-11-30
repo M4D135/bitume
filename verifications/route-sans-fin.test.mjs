@@ -1,6 +1,7 @@
 // Route sans fin : cycle obligatoire, raccords sans bosse ni trou, déterminisme indépendant
 // de l'ordre de chargement, bornes de pente et de courbure par biome.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -31,12 +32,41 @@ verifier('la somme des déplacements reproduit l’état de bord', () => {
   let x = 0, y = 0, z = 0, cap = 0;
   for (let k = 0; k < 12; k++) {
     const e = R.etatBord(k, GRAINE);
-    assert.ok(Math.abs(e.x - x) < 1e-9 && Math.abs(e.y - y) < 1e-9 && Math.abs(e.z - z) < 1e-9, 'bord ' + k);
-    assert.ok(Math.abs(((cap - e.cap + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) < 1e-9, 'cap ' + k);
+    assert.deepEqual(e, { x, y, z, cap }, 'quatre coordonnées identiques au bit, bord ' + k);
     const d = R.pointsSegment(k, GRAINE).deplacement;
     const c = Math.cos(cap), s = Math.sin(cap);
     x += c * d.dx - s * d.dz; z += s * d.dx + c * d.dz; y += d.dy; cap += d.dcap;
   }
+});
+
+verifier('la progression longue intègre chaque tronçon une fois et les retours restituent la somme exacte', () => {
+  // Isoler le pliage des bords pour franchir plusieurs doublements de l’intervalle entre jalons sans
+  // construire les millions de points de chaussée. Le test précédent utilise les vrais tronçons.
+  let appels = 0;
+  const deplacement = (k, g) => ({ dx: 2200 + (k + g) % 163, dz: Math.sin(k / 11) * 270, dy: (k % 19) / 11, dcap: Math.cos(k % 97) / 13 });
+  const source = readFileSync(path.join(ROOT, 'src/route-sans-fin.js'), 'utf8');
+  const signature = 'function pointsSegment(k, graine) {';
+  assert.ok(source.includes(signature));
+  const outil = new Function('globalThis', 'segment', source.replace(signature, signature + ' return segment(k, graine);') + '\nreturn globalThis.BITUME.routeSansFin;');
+  const route = outil({}, (k, g) => { appels++; return { deplacement: deplacement(k, g) }; });
+  const fin = 12050, g = 37, attendu = [{ x: 0, y: 0, z: 0, cap: 0 }];
+  let x = 0, y = 0, z = 0, cap = 0;
+  for (let k = 0; k < fin; k++) {
+    const d = deplacement(k, g), c = Math.cos(cap), s = Math.sin(cap);
+    x += c * d.dx - s * d.dz; z += s * d.dx + c * d.dz; y += d.dy; cap += d.dcap;
+    const e = { x, y, z, cap }; attendu.push(e);
+    assert.deepEqual(route.etatBord(k+1, g), e);
+  }
+  assert.equal(appels, fin);
+  for (let k = fin; k > fin-32; k--) assert.deepEqual(route.etatBord(k, g), attendu[k]);
+  assert.equal(appels, fin, 'les fenêtres récentes se recouvrent');
+  for (const k of [1, 7631, 2048, 355, 10700, 9001, 6134, fin]) {
+    const avant = appels;
+    assert.deepEqual(route.etatBord(k, g), attendu[k]);
+    assert.ok(appels - avant <= 256, 'retour depuis un jalon à ' + k);
+  }
+  for (let graine = 0; graine < 8; graine++) route.etatBord(10, graine);
+  assert.deepEqual(route.etatBord(fin, g), attendu[fin], 'retour après éviction de la graine');
 });
 
 verifier('la trace est identique quel que soit l’ordre de chargement', () => {

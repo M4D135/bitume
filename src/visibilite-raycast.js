@@ -48,7 +48,7 @@
 
     for (let i = 0; i < nNappes; i++) {
       const N = nappes[i] || {};
-      const elig = (N.surfaceType === 'terrain' && !N.horizon) ? 1 : 0;
+      if (N.surfaceType !== 'terrain' || N.horizon) continue;
       let cx = 0, cy = 0, cz = 0, rr = 0, yTop = 0;
 
       const hasCentre = N.centre && N.centre.length >= 3 &&
@@ -87,13 +87,16 @@
 
       nappeCx[i] = cx; nappeCy[i] = cy; nappeCz[i] = cz;
       nappeRayon[i] = rr; nappeYTop[i] = yTop;
-      nappeEligible[i] = elig;
+      nappeEligible[i] = 1;
     }
 
     return {
       NB_RAYONS,
       PAS_DIST,
       pentes: new Float32Array(NB_RAYONS * N_PAS),
+      profondeurRayon: new Uint8Array(NB_RAYONS),
+      directionX: new Float64Array(NB_RAYONS),
+      directionZ: new Float64Array(NB_RAYONS),
       fovea: new Float32Array([0.5, 0.52, 0.20, 0.64]),
       directionRegard: new Float32Array([0, -1]),
       cible: { x: 0, y: 0, z: 0, cap: 0, pente: 0, devers: 0, courbure: 0 },
@@ -225,29 +228,32 @@
     const sousCouvert = !!(options && options.sousCouvert);
     const sol = etat.sol;
 
-    let rayonsLances = false;
-    let azCentre = 0, demiAz = 0;
-    const pentes = etat.pentes;
+    const rayonsLances = typeof sol === 'function' && !sousCouvert && oy < sol(ox, oz) + 85;
+    const azCentre = rayonsLances ? Math.atan2(fx, -fz) : 0;
+    const demiAz = rayonsLances ? Math.min(1.42, Math.atan(tanDemi * asp) + 0.20) : 0;
+    const pasAz = (2 * demiAz) / NB_RAYONS;
+    const avantX = Math.sin(azCentre), avantZ = -Math.cos(azCentre), tanAz = Math.tan(demiAz);
+    const { pentes, profondeurRayon, directionX, directionZ } = etat;
+    profondeurRayon.fill(0);
 
-    if (typeof sol === 'function' && !sousCouvert && oy < sol(ox, oz) + 85) {
-      azCentre = Math.atan2(fx, -fz);
-      demiAz = Math.min(1.42, Math.atan(tanDemi * asp) + 0.20);
-      const pasAz = (2 * demiAz) / NB_RAYONS;
-
-      for (let b = 0; b < NB_RAYONS; b++) {
-        const az = azCentre - demiAz + (b + 0.5) * pasAz;
-        const dxR = Math.sin(az);
-        const dzR = -Math.cos(az);
-        let maxP = -Infinity;
-        for (let s = 0; s < N_PAS; s++) {
-          const d = PAS_DIST[s];
-          const h = sol(ox + dxR * d, oz + dzR * d) - 3.0;
-          const pente = (h - oy) / d;
-          if (s === 0 || pente > maxP) maxP = pente;
-          pentes[b * N_PAS + s] = maxP;
+    // Les objets d'une même tranche angulaire partagent leur horizon. Ne parcourir le
+    // terrain que jusqu’au dernier échantillon nécessaire, une seule fois par vue.
+    function penteHorizon(b, fin) {
+      const base = b * N_PAS, n = profondeurRayon[b];
+      if (n <= fin) {
+        if (!n) {
+          const az = azCentre - demiAz + (b + 0.5) * pasAz;
+          directionX[b] = Math.sin(az); directionZ[b] = -Math.cos(az);
         }
+        let pente = n ? pentes[base + n - 1] : -Infinity;
+        for (let k = n; k <= fin; k++) {
+          const d = PAS_DIST[k], h = sol(ox + directionX[b] * d, oz + directionZ[b] * d);
+          pente = Math.max(pente, (h - 3.0 - oy) / d);
+          pentes[base + k] = pente;
+        }
+        profondeurRayon[b] = fin + 1;
       }
-      rayonsLances = true;
+      return pentes[base + fin];
     }
 
     etat._rayonsLances = rayonsLances;
@@ -256,10 +262,8 @@
 
     function testSphere(cx, cy, cz, r, yTop) {
       const dx = cx - ox, dy = cy - oy, dz = cz - oz;
-      const distXZ = Math.hypot(dx, dz);
-      const distProche = distXZ - r;
-
-      if (distProche < 96) return 0;
+      const distance2 = dx * dx + dz * dz, proche = 96 + r;
+      if (distance2 < proche * proche) return 0;
 
       const czCam = dx * fx + dy * fy + dz * fz;
       if (czCam + r <= 0) return 0;
@@ -274,6 +278,11 @@
       }
 
       if (!rayonsLances) return 0;
+      // L’intervalle angulaire entier doit tenir dans le cône : si le centre est
+      // déjà dehors, éviter la racine et les deux fonctions trigonométriques.
+      const avant = dx * avantX + dz * avantZ;
+      if (Math.abs(dx * avantZ - dz * avantX) > avant * tanAz) return 0;
+      const distXZ = Math.sqrt(distance2), distProche = distXZ - r;
 
       let s = -1;
       for (let k = N_PAS - 1; k >= 0; k--) {
@@ -294,15 +303,11 @@
       const b0 = Math.max(0, u0 | 0);
       const b1 = Math.min(NB_RAYONS - 1, u1 | 0);
 
-      let minPenteHorizon = Infinity;
-      for (let b = b0; b <= b1; b++) {
-        const p = pentes[b * N_PAS + s];
-        if (p < minPenteHorizon) minPenteHorizon = p;
-      }
-
       const penteSommetObjet = (yTop + 4.0 - oy) / distProche;
-      if (penteSommetObjet < minPenteHorizon) return 1;
-      return 0;
+      for (let b = b0; b <= b1; b++) {
+        if (!(penteSommetObjet < penteHorizon(b, s))) return 0;
+      }
+      return 1;
     }
 
     const lotCx = etat.lotCx, lotCy = etat.lotCy, lotCz = etat.lotCz;

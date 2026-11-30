@@ -198,6 +198,49 @@ test('optique arrière de la 205 : les freins allument les cabochons et leurs st
   }
 });
 
+test('veilleuses, stop et recul suivent leurs circuits et laissent les prismes visibles', () => {
+  const mod = G.modele({teinte:'rouge-vallelunga'});
+  const ev = {p:[0,0,0], cap:0, tangage:0, roulis:0, roule:0, braquage:0};
+  for (const detail of ['complet','moyen']) {
+    const poser = (route, frein, recul) => {
+      Object.assign(ev, {feuxRoute:route, feuStop:frein, marcheArriere:recul});
+      const o = []; V.poser(mod, ev, o, {detail});
+      return Object.fromEntries(o.filter(x => /^bitume-205-(complet|moyen)-(optiquesArriere|caisse)-/.test(x.shape))
+        .map(x => [x.shape.split('-').pop(), x.emissive || 0]));
+    };
+    const repos = poser(0,false,false), nuit = poser(1,false,false);
+    const frein = poser(1,true,false), recul = poser(0,false,true);
+    assert.equal(repos.stop + repos.phare + repos.recul, 0);
+    assert(nuit.phare > 1 && nuit.stop > 0 && nuit.striesStop > nuit.stop && !nuit.recul);
+    assert(frein.striesStop > frein.stop && frein.stop > nuit.striesStop && !frein.antibrouillard);
+    assert(recul.recul > 1 && !recul.stop && !recul.phare && !recul.clignotantArriere);
+    ev.salissure = .9;
+    assert(poser(1,true,false).stop < frein.stop, 'la boue masque une partie de la lumière');
+    ev.salissure = 0;
+    assert.deepEqual(poser(0,false,false), repos);
+  }
+});
+
+test('la prise de volant réduite garde une surface fermée dans les deux mains', () => {
+  const lire = x => new Uint16Array(Uint8Array.from(Buffer.from(x, 'base64')).buffer);
+  const base = lire(B.main.donneesGant.i), coins = lire(D.coinsGantMoyen);
+  assert(coins.length < base.length/4);
+  const aretes = new Map();
+  for (let t = 0; t < coins.length; t += 3) for (let k = 0; k < 3; k++) {
+    const a = base[coins[t+k]], b = base[coins[t+(k+1)%3]];
+    assert.notEqual(a,b);
+    const cle = Math.min(a,b)*65536+Math.max(a,b);
+    aretes.set(cle,(aretes.get(cle)||0)+1);
+  }
+  assert([...aretes.values()].every(n => n===2));
+  const mod = G.modele({}), ev = {p:[0,0,0],cap:0,roule:0,tangage:0,roulis:0,braquage:.22};
+  for (const detail of ['moyen', 'complet', 'moyen']) {
+    const o = []; V.poser(mod,ev,o,{detail});
+    assert.equal(o.filter(p=>p.shape.startsWith('bitume-main-gant-')).length,2);
+    assert.equal(o.filter(p=>p.shape.endsWith('-205-moyen')).length, detail==='moyen' ? 2 : 0);
+  }
+});
+
 test('pilote assis à gauche, mains mobiles sur le volant, tête visible de dehors et habitacle vide après évacuation', () => {
   const mod = G.modele({teinte:'rouge-vallelunga'}), pilote = mod.conducteur;
   const pose = {p:[0,0,0], cap:0, tangage:0, roulis:0, roule:0, braquage:0};

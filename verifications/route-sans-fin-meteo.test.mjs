@@ -66,4 +66,16 @@ verifier('la neige des hautes montagnes descend jusqu’à l’ambiance', () => 
   assert.ok(B.meteo.ambiance(Ss.meteo, {}).pluie > .5, 'plus de gouttes sans neige ?');
 });
 
+
+verifier('le relief au-delà du décor déjà cuit entre dans la même prévision', () => {
+  const a = S.creer({ graine: 10 }), b = S.creer({ graine: 10 });
+  const route = B.routeSansFin, origine = route.pointsSegment(0,10).profil.L;
+  // Les derniers 100 m de plage sont suivis de 1 400 m de plaine.
+  a.sJoueur = b.sJoueur = origine - 100;
+  a.cPorteur = B.routeSansFinFenetre.construire({graine:10,k0:0,k1:1,sOrigine:0});
+  b.cPorteur = B.routeSansFinFenetre.construire({graine:10,k0:0,k1:3,sOrigine:0});
+  assert.equal(S.meteoCible(a).phase,'clair');
+  assert.deepEqual(S.meteoCible(a),S.meteoCible(b));
+});
+
 console.log(n + ' contrôles de météo sans fin passés');

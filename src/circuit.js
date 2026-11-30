@@ -853,11 +853,16 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     });
     const m = source.length - 1;
     if (!ouvert && !champs.every(k => source[0][k] === source[m][k])) erreur('boucle non fermée : dernier point et profils différents du premier');
+    // Les tronçons procéduraux fournissent des points à pas d'arc constant. Garder cette
+    // grille évite de déplacer tous les sommets du monde quand on prolonge la route.
+    const pasSource = donnees.pasSource;
+    if (pasSource !== undefined && (!ouvert || !Number.isFinite(pasSource) || pasSource <= 0 || pasSource > pasMax || m < 7)) erreur('pas de la grille source invalide');
     const abscisses = new Float64Array(m + 1);
     for (let i = 0; i < m; i++) {
       const a = source[i], b = source[i + 1], ds = Math.hypot(b.x - a.x, b.z - a.z);
       if (!Number.isFinite(ds) || ds <= 1e-9) erreur('segment ' + i + ' nul, vertical ou non fini');
-      abscisses[i + 1] = abscisses[i] + ds;
+      if (pasSource !== undefined && Math.abs(ds - pasSource) > .001 * pasSource) erreur('point hors de la grille source');
+      abscisses[i + 1] = pasSource === undefined ? abscisses[i] + ds : (i + 1) * pasSource;
       if (!Number.isFinite(abscisses[i + 1]) || abscisses[i + 1] <= abscisses[i]) erreur('longueur non représentable');
     }
     for (let i = ouvert ? 1 : 0; i < m; i++) {
@@ -866,7 +871,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
       const lu = Math.hypot(ux, uz), lv = Math.hypot(vx, vz);
       if (Math.hypot(ux / lu + vx / lv, uz / lu + vz / lv) < 1e-8) erreur('demi-tour ponctuel au sommet ' + i);
     }
-    const L = abscisses[m], n = Math.max(8, Math.ceil(L / pasMax));
+    const L = abscisses[m], n = pasSource === undefined ? Math.max(8, Math.ceil(L / pasMax)) : m + 1;
     if (!Number.isSafeInteger(n) || n > 250000) erreur('résolution supérieure à 250 000 échantillons');
     const pas = ouvert ? L / (n - 1) : L / n;
     const c = { type: 'trace-explicite', formatTrace: 1, unite: 'm', pretPourCourse: false,

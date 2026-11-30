@@ -138,38 +138,13 @@
       if (alterne && ((i + j) & 1)) {
         return u + v <= 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
       }
-      return h00 * (1 - u) * (1 - v) + h10 * u * (1 - v) + h01 * (1 - u) * v + h11 * u * v;
+      return u >= v ? h00 + (h10-h00)*u + (h11-h10)*v : h00 + (h11-h01)*u + (h01-h00)*v;
     };
   }
 
   function construireCircuitFenetre(BRef, req) {
-    const R = BRef.routeSansFin;
-    const { graine, k0, k1, sOrigine, station } = req;
-    const trace = R.creerTrace(k0, k1, graine);
-    const c = BRef.circuit.creerDepuisTrace(trace, { topologie: 'ouvert' });
-    BRef.circuit.preparerParcours(c);
-    c.sauts = R.sautsFenetre(trace, c);
-    c.graine = graine;
-    c.theme = R.pointsSegment(k0, graine).profil.theme;
-    c.soleil = R.soleil(graine);   // un seul soleil pour toute la route (src/route-sans-fin.js)
-    const tronconsThemes = [];
-    let sAcc = 0, sBrut = 0;
-    for (let k = k0; k < k1; k++) sBrut += R.pointsSegment(k, graine).profil.L;
-    const echelle = sBrut > 0 ? c.longueur / sBrut : 1;
-    for (let k = k0; k < k1; k++) {
-      const p = R.pointsSegment(k, graine).profil, dL = p.L * echelle;
-      tronconsThemes.push({ theme: p.theme, biome: p.biome, debut: sAcc, fin: Math.min(c.longueur, sAcc + dL) });
-      sAcc += dL;
-    }
-    if (tronconsThemes.length) tronconsThemes[tronconsThemes.length - 1].fin = c.longueur;
-    c.tronconsThemes = tronconsThemes;
-    const pasCp = 1500, cps = [];
-    const premierCp = Math.max(1, Math.ceil((sOrigine + 10) / pasCp));
-    for (let m = premierCp; m * pasCp <= sOrigine + c.longueur - 10; m++) {
-      cps.push({ s: m * pasCp - sOrigine, sAbs: m * pasCp, numero: m });
-    }
-    c.checkpointsSansFin = cps;
-    c.sansFinFenetre = { k0, k1, sOrigine };
+    const { station, sOrigine } = req;
+    const c = BRef.routeSansFinFenetre.construire(req);
     if (station) {
       c.stands = {
         debut: station.debutAbs - sOrigine, fin: station.finAbs - sOrigine,
@@ -213,6 +188,7 @@
         sommets: n.sommets,
         indices: n.indices,
         vertexTint: n.vertexTint,
+        horizon: n.horizon === true,
         surfaceType: n.surfaceType || null
       })),
       // les lots progressifs des bosquets partent avec leur semis, sans leurs fonctions de préparation
@@ -229,7 +205,10 @@
       tunnelLampes: decor.tunnelLampes || null,
       vegetation: decor.vegetation || null
     };
-    return { c, decorPur, maillageSol, saisonId, sourcesFeuilles, qualite, herbierPlat, extraitPhysX, grilleAnimaux };
+    // Le GPU recrée le champ de densité et le profil saisonnier de cette même
+    // recette, même après le déchargement du tronçon où la séance a commencé.
+    const themeNature = decor.ecologie?.biome || decor.saison?.theme || c.theme;
+    return { c, decorPur, maillageSol, saisonId, themeNature, sourcesFeuilles, qualite, herbierPlat, extraitPhysX, grilleAnimaux };
   }
   function executerPreparationCPU(BRef, req, pourOuvrier) {
     const g = etapesPreparation(BRef, req, pourOuvrier);
@@ -289,6 +268,7 @@
           const pousser = (buf, liste) => { if (buf instanceof ArrayBuffer && !vus.has(buf)) { vus.add(buf); (liste || transferts).push(buf); } };
           for (const n of res.decorPur.nappes) { pousser(n.sommets?.buffer); pousser(n.indices?.buffer); }
           if (res.maillageSol?.H) pousser(res.maillageSol.H.buffer);
+          if (res.maillageSol?.baies) pousser(res.maillageSol.baies.buffer);
           if (res.herbierPlat) pousser(res.herbierPlat.buffer);
           for (const n of res.extraitPhysX.nappes) { pousser(n.vertices?.buffer); pousser(n.indices?.buffer); pousser(n.surfaces?.buffer); }
           if (res.grilleAnimaux) {
@@ -326,16 +306,16 @@
   // Réhydratation légère du décor reçu : tout sauf la grille de l'herbier et le flux du décor,
   // construits chacun dans leur propre étape de cuisson.
   function rehydraterDecor(c, brut, optionsAtmosphere) {
-    const { decorPur: decor, maillageSol, saisonId, sourcesFeuilles, qualite, grilleAnimaux } = brut;
+    const { decorPur: decor, maillageSol, saisonId, themeNature, sourcesFeuilles, qualite, grilleAnimaux } = brut;
     for (const n of decor.nappes) {
       if (n.surfaceType) Object.defineProperty(n, 'surfaceType', { value: n.surfaceType, enumerable: false });
     }
     if (B.bosquets && B.bosquets.rehydrater) for (const l of decor.lots || []) if (l && l.semisProgressif) B.bosquets.rehydrater(l);
     decor.sol = creerSolDepuisMaillage(maillageSol);
-    decor.niveauEauA = undefined;
+    decor.niveauEauA = B.decor.sondeBaie(maillageSol, decor.sol);
     decor.lagon = undefined;
-    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, c.theme) : null;
-    const saison = saisonId && B.saisons ? B.saisons.profil(saisonId, c.theme) : null;
+    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeNature) : null;
+    const saison = saisonId && B.saisons ? B.saisons.profil(saisonId, themeNature) : null;
     if (grilleAnimaux && maillageSol) grilleAnimaux.T = maillageSol;
     Object.defineProperties(decor, {
       maillageSol: { value: maillageSol },

@@ -140,3 +140,21 @@ test('5. calculerFovea suit virage à droite + zéro allocation', () => {
   assert.equal(etat.masqueLots, masqueRef, 'masqueLots garde la même référence (zéro allocation)');
   assert.equal(etat.fovea, foveaRef, 'fovea garde la même référence (zéro allocation)');
 });
+
+test('une vue qui tourne ne sonde que les reliefs dans sa direction et partage les rayons', () => {
+  let appels = 0;
+  const lot = { centre: [0, 10, 195], rayon: 8 };
+  const creerVue = lots => creer({ lots, nappes: [], sol: () => { appels++; return 0; } });
+  const une = creerVue([lot]), deux = creerVue([lot, lot]);
+  occulter(une, cam, 1.77, { actif: true });
+  assert.equal(appels, 1);
+  appels = 0;
+  const retour = { ...cam, yaw: Math.PI };
+  occulter(une, retour, 1.77, { actif: true });
+  const cout = appels;
+  assert.ok(cout > 1 && cout < 64);
+  appels = 0;
+  occulter(deux, retour, 1.77, { actif: true });
+  assert.equal(appels, cout);
+  assert.deepEqual([...deux.masqueLots], [0,0]);
+});

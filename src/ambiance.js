@@ -132,7 +132,10 @@
       axeOuest = h > 1e-6 ? [-s[2] / h, 0, s[0] / h] : [1, 0, 0];
       atmosphere.sunDirection = midi.slice();
     }
-    return { montagne: !!montagne, jour, atmosphere, nuit: 0, revision: 0, valeur: -1, phase: 'jour', midi, axeMidi, axeOuest,
+    const heure = { ...atmosphere };
+    for (const cle of CHAMPS) heure[cle] = atmosphere[cle].slice();
+    return { montagne: !!montagne, jour, atmosphere, heure, nuit: 0, revision: 0, revisionHeure: 0,
+      heurePubliee: -1, nuagePublie: -1, valeur: -1, phase: 'jour', midi, axeMidi, axeOuest,
       brume: base.fogDensity, relais: null };
   }
 
@@ -146,7 +149,7 @@
   }
 
   function poserSoleil(etat, angle) {
-    const d = etat.atmosphere.sunDirection, m = etat.midi;
+    const d = etat.heure.sunDirection, m = etat.midi;
     if (!m || !d) return;
     if (angle === 0) { d[0] = m[0]; d[1] = m[1]; d[2] = m[2]; return; }
     const N = etat.axeMidi, W = etat.axeOuest, c = Math.cos(angle), s = Math.sin(angle);
@@ -161,17 +164,17 @@
 
   // temps : l'horloge de la course. Pendant un relais, tout se recalcule à chaque image, sans allocation ; sans
   // horloge, le relais tombe et le nouveau ciel s'applique d'un coup.
-  function appliquer(etat, mode, temps, taux) {
+  function appliquerMoment(etat, mode, temps, taux) {
     mode = mode === 'reel' ? 'reel' : normaliser(mode);
     const r = etat.relais;
     if (!r) return appliquerSeul(etat, mode, temps, taux);
-    if (!Number.isFinite(temps)) { etat.relais = null; etat.atmosphere.fogDensity = etat.brume; etat.valeur = NaN; return appliquerSeul(etat, mode, temps, taux); }
+    if (!Number.isFinite(temps)) { etat.relais = null; etat.heure.fogDensity = etat.brume; etat.valeur = NaN; return appliquerSeul(etat, mode, temps, taux); }
     if (r.debut === null) r.debut = temps;
-    const u = (temps - r.debut) / r.duree, d = etat.atmosphere;
+    const u = (temps - r.debut) / r.duree, d = etat.heure;
     etat.valeur = NaN;
     appliquerSeul(etat, mode, temps, taux);
     if (!(u < 1)) { etat.relais = null; d.fogDensity = etat.brume; return etat; }
-    const a = appliquer(r.ancien, mode, temps, taux).atmosphere, m = lisser(u);
+    const a = appliquerMoment(r.ancien, mode, temps, taux).heure, m = lisser(u);
     for (const cle of CHAMPS) for (let i = 0; i < 3; i++) d[cle][i] = a[cle][i] + (d[cle][i] - a[cle][i]) * m;
     if (Number.isFinite(a.fogDensity) && Number.isFinite(etat.brume)) d.fogDensity = a.fogDensity + (etat.brume - a.fogDensity) * m;
     return etat;
@@ -204,27 +207,27 @@
     const depart = ta === COUCHER[0] || ta === NUIT_FIN, arrivee = tb === NUIT_DEBUT || tb === LEVER[1];
     const m = depart && arrivee ? lisser(u) : depart ? u * u : arrivee ? 1 - (1 - u) * (1 - u) : u;
     for (const cle of CHAMPS) for (let i = 0; i < 3; i++)
-      etat.atmosphere[cle][i] = a[cle][i] + (b[cle][i] - a[cle][i]) * m;
+      etat.heure[cle][i] = a[cle][i] + (b[cle][i] - a[cle][i]) * m;
     // De la bascule du soir à celle du matin, l'astre est la lune : sa lumière garde la couleur de la nuit, jamais
     // l'orangé du ciel qui l'entoure.
     if (t >= BASCULE_SOIR && t < BASCULE_MATIN) {
       const lune = palette(etat, 'nuit').sunColor;
-      for (let i = 0; i < 3; i++) etat.atmosphere.sunColor[i] = lune[i];
+      for (let i = 0; i < 3; i++) etat.heure.sunColor[i] = lune[i];
     }
     const force = forceAstre(t);
-    if (force !== 1) for (let i = 0; i < 3; i++) etat.atmosphere.sunColor[i] *= force;
+    if (force !== 1) for (let i = 0; i < 3; i++) etat.heure.sunColor[i] *= force;
     const nuit = nuitCycle(t);
-    etat.nuit = nuit; etat.atmosphere.night = nuit;
+    etat.nuit = nuit; etat.heure.night = nuit;
     etat.phase = phaseCycle(t);
     poserSoleil(etat, angleSoleil(t));
-    etat.revision++;
+    etat.revisionHeure++;
     return etat;
   }
 
   // Horloge réelle : le taux vient de la course (de l’hôte en ligne), sans accélération du temps. L'horloge de la
   // course (temps) ne sert qu'au fondu d'un relais.
-  function appliquerReel(etat, taux, temps) {
-    return appliquer(etat, 'reel', temps, taux);
+  function appliquerReel(etat, taux, temps, nuage) {
+    return appliquer(etat, 'reel', temps, taux, nuage);
   }
 
   function appliquerTaux(etat, taux) {
@@ -238,10 +241,49 @@
     const n = valeur / 512, debut = n <= .5 ? etat.jour : crepuscule, fin = n <= .5 ? crepuscule : cielNuit;
     const melange = lisser(n <= .5 ? n * 2 : (n - .5) * 2);
     for (const cle of CHAMPS) for (let i = 0; i < 3; i++)
-      etat.atmosphere[cle][i] = debut[cle][i] + (fin[cle][i] - debut[cle][i]) * melange;
-    etat.atmosphere.night = n;
+      etat.heure[cle][i] = debut[cle][i] + (fin[cle][i] - debut[cle][i]) * melange;
+    etat.heure.night = n;
     etat.phase = n < .15 ? 'jour' : n > .85 ? 'nuit' : 'crepuscule';
     poserSoleil(etat, 0);
+    etat.revisionHeure++;
+    return etat;
+  }
+
+  // La couche nuageuse diffuse la lumière directe dans le ciel entier. FERRO atténue déjà le soleil
+  // et applique la brume de pluie. Ici on règle leur couleur et la lumière diffuse reçue par la piste.
+  // Le ciel de l'heure reste intact pour le fondu entre deux tronçons et pour les éclaircies.
+  const ZENITH = [.52, .84, 1.16], HORIZON = [.94, 1.03, 1.08];
+  const SOLEIL = [1.16, 1.07, .99], OMBRE = [.96, 1.06, 1.18];
+  const CIEL_COUVERT = [.30, .37, .45], HORIZON_COUVERT = [.72, .76, .79];
+  const DIFFUS = [.145, .168, .19], AIR = [.69, .73, .77];
+  const OR_DIRECT = [.27, .045, -.10], BLEU_DIFFUS = [-.12, .035, .28];
+
+  function appliquer(etat, mode, temps, taux, nuage) {
+    appliquerMoment(etat, mode, temps, taux);
+    const niveau = etat.nuit === 1 || !Number.isFinite(nuage) ? -1 : Math.round(lisser((nuage - .25) / .66) * 96);
+    if (etat.heurePubliee === etat.revisionHeure && etat.nuagePublie === niveau) return etat;
+    etat.heurePubliee = etat.revisionHeure; etat.nuagePublie = niveau;
+    const h = etat.heure, a = etat.atmosphere;
+    a.night = h.night; a.fogDensity = h.fogDensity;
+    if (niveau < 0) {
+      for (const cle of CHAMPS) for (let i = 0; i < 3; i++) a[cle][i] = h[cle][i];
+    } else {
+      const jour = 1 - etat.nuit, couvert = niveau / 96 * jour;
+      // Les teintes de l'heure pilotent la transition au lever et au coucher, y compris aux deux bascules de l'astre.
+      const midi = etat.jour.sunColor;
+      const or = lisser((h.sunColor[0] * midi[2] - h.sunColor[2] * midi[0]) / .72) * (1 - couvert) * jour;
+      if (Number.isFinite(h.fogDensity)) a.fogDensity = h.fogDensity * (1 - .34 * jour + .52 * couvert + .22 * or);
+      const intensite = Math.min(1, .2126 * h.sunColor[0] + .7152 * h.sunColor[1] + .0722 * h.sunColor[2]);
+      for (let i = 0; i < 3; i++) {
+        const zenith = h.skyTop[i] * (1 + (ZENITH[i] - 1) * jour);
+        const horizon = h.skyBottom[i] * (1 + (HORIZON[i] - 1) * jour);
+        a.skyTop[i] = zenith + (CIEL_COUVERT[i] * intensite - zenith) * couvert * .88;
+        a.skyBottom[i] = horizon + (HORIZON_COUVERT[i] * intensite - horizon) * couvert * .78;
+        a.fog[i] = h.fog[i] + (AIR[i] * intensite - h.fog[i]) * couvert * .66;
+        a.sunColor[i] = h.sunColor[i] * (1 + (SOLEIL[i] - 1) * jour + OR_DIRECT[i] * or) * (1 - .52 * couvert);
+        a.ambient[i] = h.ambient[i] * (1 + (OMBRE[i] - 1) * jour + BLEU_DIFFUS[i] * or) + DIFFUS[i] * intensite * couvert;
+      }
+    }
     etat.revision++;
     return etat;
   }

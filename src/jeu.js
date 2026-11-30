@@ -360,10 +360,10 @@
       etapes.return();
     }
   }
-  function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief, progression = null) {
+  function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief, progression = null, v = voeuDecor(saisonDemandee)) {
     // Le décor est bâti sur un palier « ancre » (voir « profils graphiques du menu ») : la même piste ne se
     // reconstruit pas à chaque fluctuation du gouverneur, seulement quand l'ancre ou l'enrichissement change.
-    const v = voeuDecor(saisonDemandee), { ancre, veut, vegetationQualite, saison } = v;
+    const { ancre, veut, vegetationQualite, saison } = v;
     if (!cFourni && sceneEnPlace(i, saisonDemandee, v)) return scene;
     const matieresActives = decorEnrichi && veut.matieres;
     const fouleActive = decorEnrichi && v.foule !== false && !!B.public;
@@ -415,13 +415,14 @@
       // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
-      scene = { index: i, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, prairies: [] };
+      scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, prairies: [] };
       return scene;
     }
   }
   function parametresFluxSansFin(S) {
     const saisonDemandee = S ? S.conditions.saison : reglages.saison;
-    const v = voeuDecor(saisonDemandee), { ancre, veut, vegetationQualite, saison } = v;
+    // La recette cuite au départ vaut pour toute la route, y compris si l'Auto change de palier en roulant.
+    const v = S?.sc?.voeuDecor ?? voeuDecor(saisonDemandee), { ancre, veut, vegetationQualite, saison } = v;
     const matieresActives = decorEnrichi && veut.matieres;
     const brumeMin = v.horizon === 'complet' ? .00062 : v.horizon === 'etendu' ? .00105 : .00145;
     return {
@@ -442,7 +443,7 @@
         solsProceduraux: true,
         pierresProcedurales: matieresActives,
         organique: true,
-        public: false,
+        public: decorEnrichi && v.foule !== false && !!B.public,
       }
     };
   }
@@ -499,17 +500,19 @@
       }
     }
     t = noterBascule('preparer', t);
-    if (scene && scene.vuePublic) scene.vuePublic.liberer();
+    // Les spectateurs du départ ont déjà leurs poses monde et leurs tampons pour les deux vues.
+    const gardePublic = c.sansFinFenetre.k0 === 0 && !!scene?.public;
+    if (!gardePublic) scene?.vuePublic?.liberer();
     const prairies = scene?.prairies || [];
     for (const prairie of prairies) prairie?.changerDecor?.(decor);
     t = noterBascule('prairie', t);
     const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
     const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
     scene = {
-      index: i, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon,
-      matieres: matieresActives, foule: false, echelleBascule: v.echelleBascule, c, decor,
+      index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon,
+      matieres: matieresActives, foule: params.decorOptions.public, echelleBascule: v.echelleBascule, c, decor,
       fond: pret.fond, plan: pret.plan, ombre, detailPeripherique: pret.detailPeripherique,
-      visibilite: pret.visibilite, public: null, vuePublic: null, prairies
+      visibilite: pret.visibilite, public: gardePublic ? scene.public : null, vuePublic: gardePublic ? scene.vuePublic : null, prairies
     };
     if (retro.rendu) {
       retro.rendu.setWorld([], [], decor.atmosphere);
@@ -531,7 +534,7 @@
           }
         }
       }
-      if (retro.vuePublic) { retro.vuePublic.liberer(); retro.vuePublic = null; }
+      if (!gardePublic && retro.vuePublic) { retro.vuePublic.liberer(); retro.vuePublic = null; }
       retro.scene = scene;
       t = noterBascule('retro', t);
     }
@@ -1744,18 +1747,15 @@
   function rebaserAmbiance(S, sc, c) {
     if (!S.nature) return;
     const ancienne = S.nature.ambiance;
-    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne');
+    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, ancienne?.montagne ?? (c.theme === 'montagne'));
     if (ancienne) B.ambiance.relayer(S.nature.ambiance, ancienne);
     S.nature.revisionRendu = -1;
   }
-  // Démo de la Route sans fin : le contrôle des caméras (src/cinema.js) repart du nouveau décor et du nouveau monde
-  // physique ; les postes au bord de la route sont replacés, et un plan pris au bord de l'ancienne route coupe.
-  function recadrerDemo(S, sc) {
-    if (S.type !== 'demo') return;
-    if (S.cinema) S.cinema = B.cinema.preparer(S.c, sc.decor, S.animaux, S.course.physique.world, true);
-    S.tele.poste = null; S.sol = null; S.secoursCamera = null;
-    const p = S.real && S.real.plan;
-    if (p && (p.vue === 'tele' || p.vue === 'sol')) p.fin = S.course.horloge;
+  // Le poste télé et la caméra au sol gardent leur pose monde. Seule l'abscisse
+  // du poste change de repère. Les contrôles habituels vérifient sa visibilité.
+  function recadrerDemo(S, sc, deltaOrig) {
+    if (S.tele.poste) S.tele.poste.s -= deltaOrig;
+    if (S.type === 'demo' && S.cinema) S.cinema = B.cinema.preparer(S.c, sc.decor, S.animaux, S.course.physique.world, true);
   }
   function reinstallerSansFin(S, pret = null) {
     const ancienC = S.c, c = S.seance.cPorteur;
@@ -1805,23 +1805,19 @@
           carteOmbre(sc);
         } catch (e) { console.warn('sans-fin: ombre différée', e); }
       }, 48);
-      if (S.meteo) {
-        const c2 = B.routeSansFinSeance.meteoCible(S.seance);
-        S.meteo.cible = c2.phase; S.meteo.precipitationsNeige = c2.neige;
-      }
       const ancienMonde = B.physique.detacher ? B.physique.detacher(co) : null;
       if (!ancienMonde) B.physique.liberer(co);
       else B.routeSansFinFlux?.recyclerMonde(S.fluxSansFin, ancienMonde);
       B.physique.installer(co, sc.decor, { continuite, montagePrepare: pret.montage });
-      recadrerDemo(S, sc);
+      recadrerDemo(S, sc, deltaOrig);
       if (S.fx && B.traces.changerMonde) B.traces.changerMonde(S.fx, co.physique.world);
       else { if (S.fx) B.traces.liberer(S.fx); S.fx = B.traces.creer(co.voitures.length, co.graine, co.physique.world); }
-      remplirPoses(S.cour, co); remplirPoses(S.prec, co);
+      remplirPoses(S.cour, co);
       return;
     }
 
     const besoinDecor = S.cDecor !== c || S.cleStationDecor !== S.seance.cleStation;
-    const sc = besoinDecor ? installer(S.i, B.saisons.normaliser(S.conditions.saison), null, true, c) : S.sc;
+    const sc = besoinDecor ? installer(S.i, B.saisons.normaliser(S.conditions.saison), null, true, c, null, null, S.sc.voeuDecor) : S.sc;
     if (besoinDecor) {
       S.cDecor = c; S.sc = sc; S.cleStationDecor = S.seance.cleStation;
       installerRetro();
@@ -1838,16 +1834,12 @@
         } catch (e) { console.warn('sans-fin: décor différé', e); }
       }, 0);
     }
-    if (S.meteo) {
-      const c2 = B.routeSansFinSeance.meteoCible(S.seance);
-      S.meteo.cible = c2.phase; S.meteo.precipitationsNeige = c2.neige;
-    }
     B.physique.liberer(co);
     B.physique.installer(co, sc.decor, { continuite });
-    recadrerDemo(S, sc);
+    recadrerDemo(S, sc, deltaOrig);
     if (S.fx && B.traces.changerMonde) B.traces.changerMonde(S.fx, co.physique.world);
     else { if (S.fx) B.traces.liberer(S.fx); S.fx = B.traces.creer(co.voitures.length, co.graine, co.physique.world); }
-    remplirPoses(S.cour, co); remplirPoses(S.prec, co);
+    remplirPoses(S.cour, co);
   }
 
   function pasSimulation(S, pilote) {
@@ -1916,6 +1908,10 @@
       const candidatPret = S.fluxSansFin ? S.fluxSansFin.pret : null;
       const asyncOpts = S.fluxSansFin ? { pret: candidatPret, enPreparation: B.routeSansFinFlux.enPreparation(S.fluxSansFin) } : null;
       const aBouge = B.routeSansFinSeance.avancer(S.seance, vivantes, DT, asyncOpts);
+      if (S.meteo && S.seance.tDepuisGlissement === 0) {
+        const cible = B.routeSansFinSeance.meteoCible(S.seance);
+        S.meteo.cible = cible.phase; S.meteo.precipitationsNeige = cible.neige;
+      }
       if (co.sansFin && S.seance.checkpoints.length > co.sansFin.checkpoints.length) {
         for (let k = co.sansFin.checkpoints.length; k < S.seance.checkpoints.length; k++) {
           const cp = S.seance.checkpoints[k];
@@ -2025,7 +2021,7 @@
           if (n < 0) break;
           const vCp = co.voitures[e.id], qui = co.duo ? n : undefined;
           if (n === 0 && son) son.evenement('tour', { meilleur: true });
-          message('Checkpoint +' + Math.round(co.sansFin?.bonus || 35) + ' s', 'vert', true, qui);
+          message('Checkpoint +' + Math.round(e.bonus) + ' s', 'vert', true, qui);
           sousMessage(((vCp?.sansFin?.sMax || 0) / 1000).toFixed(2).replace('.', ',') + ' km · ' + Math.max(0, e.reste || 0).toFixed(1).replace('.', ',') + ' s', qui);
           break;
         }
@@ -2960,7 +2956,8 @@
   // plongée au freinage, regard vers la corde, et vibrations viscérales du V12 + haute vitesse + vibreurs.
   function cameraCockpit(S, p, et, t, dt, mod) {
     const T = S.tete || (S.tete = { lat: 0, lon: 0, regard: 0, chocRapport: 0, rapportPrev: et.rapport || 1 });
-    const k = 1 - Math.exp(-dt * 8.5);
+    const gti = et.vehicule === '205';
+    const k = 1 - Math.exp(-dt * (gti ? 6 : 8.5));
     const sec = reglages.secousses;
     // Détection directe du changement de rapport (auto ou manuel) : coup de bélier sec de boîte F1
     const rap = et.rapport || 1;
@@ -2969,7 +2966,7 @@
       else if (rap > 0 && rap < T.rapportPrev) T.chocRapport = -0.68;
     }
     T.rapportPrev = rap;
-    T.chocRapport *= Math.exp(-dt * 12.5);
+    T.chocRapport *= Math.exp(-dt * (gti ? 9 : 12.5));
     if (Math.abs(T.chocRapport) < 1e-4) T.chocRapport = 0;
 
     T.lat += (clamp(et.alat / 24, -1, 1) - T.lat) * k;
@@ -2982,7 +2979,9 @@
     const rpmN = clamp(((et.regime || 0) - PR.ralenti) / Math.max(1, PR.maxUtile - PR.ralenti), 0, 1);
     const vitN = clamp((et.v || 0) / 82, 0, 1);
     const gaz = et.gaz || 0;
-    const choc = T.chocRapport * sec;
+    // Dans la GTI, la reprise de couple se sent surtout en charge ; le siège
+    // amortit le changement de rapport plus longtemps que le baquet de la monoplace.
+    const choc = T.chocRapport * sec * (gti ? .28 + .32 * gaz : 1);
 
     // Recul net dans le baquet à l'accélération + à-coup brutal de rapport ; avancée franche au freinage
     const depLon = T.lon * (T.lon > 0 ? .058 : .036) * sec + choc * .048;
@@ -2991,11 +2990,16 @@
 
     // Vibrations viscérales cockpit : régime V12 en charge + vitesse + vibreurs + coup de rapport
     const vibSurface = et.surface === 'vibreur' ? .011 : et.surface === 'herbe' ? .008 * Math.min(1, et.v / 18) : 0;
-    const vibMoteur = .0040 * Math.pow(rpmN, 2.0) * (0.30 + 0.70 * gaz) * (et.v > 1 || gaz > 0.1 ? 1 : 0);
+    const vibMoteur = (gti ? .0015 : .0040) * rpmN * rpmN * (0.30 + 0.70 * gaz) * (et.v > 1 || gaz > 0.1 ? 1 : 0);
     const vibVitesse = .0042 * Math.pow(vitN, 1.8);
     const vibRapport = Math.abs(choc) * .013;
     const vibTot = (vibSurface + vibMoteur + vibVitesse + vibRapport) * sec;
-    const oscY = (Math.sin(t * 73) * 0.65 + Math.sin(t * 127) * 0.35) * vibTot;
+    // Ondulations du chemin liées aux mètres parcourus. Le pare-brise se calme
+    // à l'arrêt ; une couche meuble de boue ou de neige amortit les petites bosses.
+    const terre = gti && sec > 0 && et.surface === 'terre' && Number.isFinite(et.s);
+    const relief = terre ? Math.sin(et.s * 1.7) * Math.min(1, Math.abs(et.v) / 9) * sec *
+      (et.solRallye === 'boue' || et.solRallye === 'neige' ? .002 : .0045) : 0;
+    const oscY = (Math.sin(t * 73) * 0.65 + Math.sin(t * 127) * 0.35) * vibTot + relief;
     const oscLat = Math.cos(t * 97) * vibTot * 0.45;
     const oscRoll = Math.sin(t * 89) * (vibMoteur + vibVitesse + vibRapport) * 0.38 * sec;
 
@@ -4305,8 +4309,8 @@
           nature.nuitReelle = B.conditionsCourse.nuitReelle(ms, nature.horlogeReelle); nature.prochaineLumiereReelle = ms + 1000;
         }
       }
-      const ambiance = nature.horlogeReelle ? B.ambiance.appliquerReel(nature.ambiance, nature.nuitReelle, co.horloge)
-        : B.ambiance.appliquer(nature.ambiance, nature.moment || reglages.moment, co.horloge);
+      const ambiance = nature.horlogeReelle ? B.ambiance.appliquerReel(nature.ambiance, nature.nuitReelle, co.horloge, meteo.nuage)
+        : B.ambiance.appliquer(nature.ambiance, nature.moment || reglages.moment, co.horloge, undefined, meteo.nuage);
       if (nature.revisionRendu !== ambiance.revision) {
         if (rendu.setEnvironment) rendu.setEnvironment(ambiance.atmosphere);
         // au coucher et au lever, le soleil descend jusqu'à 7° : le volume de son ombre s'allonge avec lui
@@ -4671,6 +4675,11 @@
       B.voiture.changerPneus(S.modeles[k], monteVisible);
       const etatsPneus = co.voitures[k].distant && S.pneusVisuels ? S.pneusVisuels[k] : co.voitures[k].etat.etatPneus;
       const ev = poseRendu(k, p, RV[k], co.voitures[k].etat, etatsPneus);
+      if (S.modeles[k].vehicule === '205') {
+        const lumiere = Math.max(S.nature?.ambiance?.nuit || 0, Math.min(1, (meteo.pluie || 0) * 2 + (meteo.neige || 0)));
+        ev.feuxRoute = lumiere < 1 && B.couverts.dansTunnel(c, etRoue.s) && B.couverts.interieur(c, ev.p) ? 1 : lumiere;
+        ev.marcheArriere = etRoue.rapport < 0;
+      }
       const pilote = remplirPilote(S, k, ev);
       // Hystérésis propre à cette vue : ni la seconde moitié d'écran ni les deux miroirs ne la réécrivent.
       const rouesDetail = S.detailsRoues[k] = B.voiture.detailRouesPour(B.voiture.distanceRoues2(ev, cam.pos, S.modeles[k]), tanDemi, hauteur, S.detailsRoues[k]);

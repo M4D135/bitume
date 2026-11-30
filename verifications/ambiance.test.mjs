@@ -55,6 +55,25 @@ verifier('tampons partagés entre vues et actualisation de lumière bornée', ()
   A.appliquer(e,'cycle',NaN);assert.ok(Number.isFinite(e.nuit));
 });
 
+verifier('ciel couvert, éclaircie et nuit gardent les couleurs de l’heure et les buffers de rendu', () => {
+  const e = A.creer(base, false), a = e.atmosphere, ambiant = a.ambient;
+  const jour = c => A.appliquer(e, 'jour', 10, undefined, c);
+  jour(.12);
+  const clair = JSON.stringify(a), soleilClair = a.sunColor[0], cielClair = a.ambient[2], brumeClaire = a.fogDensity;
+  const v = e.revision;
+  jour(.20); assert.equal(e.revision, v, 'les petits nuages ne republient pas la lumière');
+  jour(.9);
+  assert.ok(a.sunColor[0] < soleilClair * .60 && a.ambient[2] > cielClair, 'moins de lumière directe, plus de lumière du ciel');
+  assert.ok(a.fogDensity > brumeClaire && a.skyTop[2] / a.skyTop[0] < 2, 'horizon brumeux, zénith désaturé');
+  assert.strictEqual(a.ambient, ambiant);
+  jour(.12); assert.equal(JSON.stringify(a), clair, 'aucune dérive après une éclaircie');
+  A.appliquer(e, 'nuit', 10, undefined, 0); const nuit = JSON.stringify(a), vNuit = e.revision;
+  A.appliquer(e, 'nuit', 10, undefined, 1); assert.equal(JSON.stringify(a), nuit); assert.equal(e.revision, vNuit);
+  A.appliquer(e, 'cycle', 119, undefined, .12);
+  assert.ok(a.sunColor[0] / a.sunColor[2] > e.heure.sunColor[0] / e.heure.sunColor[2]);
+  assert.ok(a.ambient[2] / a.ambient[0] > e.heure.ambient[2] / e.heure.ambient[0]);
+});
+
 // Cycle de David (28/11) : « lever soleil, jour, coucher soleil, nuit ».
 const CHAMPS = ['skyTop', 'skyBottom', 'fog', 'sunColor', 'ambient'];
 // Hauteur du soleil telle que FERRO la rend (render-shared.js, environmentInfo : y tenu à .12 au moins, puis normé).
