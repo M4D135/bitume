@@ -1,8 +1,8 @@
 {
-  "version": "0.2.386",
-  "raw": 21228715,
-  "gzip": 6338651,
-  "sha256": "c77d965c1ae32d8c707a822cf87f41b657b2aba8dc6a7b2f90659fa5d20ee0ff",
+  "version": "0.2.387",
+  "raw": 21242523,
+  "gzip": 6344897,
+  "sha256": "58ddf054a67ad4ffb1dd8875ec2e539067835e5ac1218df4d793380207ee658b",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 365233,
@@ -88,7 +88,7 @@
     "main.js": 34141,
     "cockpit-matieres.js": 1739,
     "voiture.js": 225811,
-    "voiture-205-data.js": 2132723,
+    "voiture-205-data.js": 2146531,
     "voiture-205.js": 25946,
     "garage.js": 5196,
     "eau-carrosserie.js": 19747,

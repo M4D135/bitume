@@ -1,7 +1,7 @@
 // Peau fermée du gant de conduite. Le repère est celui de la prise à droite :
 // X vers le pilote, Y tangent à la jante vers le haut, Z vers le moyeu (mètres).
 const rayon = .1525, epaisseur = .017;
-const lignes = [[.032,.0096,263],[.011,.0101,277],[-.010,.0094,265],[-.029,.0083,242]];
+const lignes = [[.032,.0096,296],[.011,.0101,311],[-.010,.0094,300],[-.029,.0083,275]];
 const borne = (x,a,b) => Math.max(a,Math.min(b,x));
 const longueur = d => Math.sqrt(d[0]**2+d[1]**2+d[2]**2);
 const moins = (a,b) => a.map((v,k)=>v-b[k]);
@@ -15,14 +15,18 @@ function doigts(ouverture) {
       return [d*Math.cos(a),(rayon+exterieur)*Math.sin(psi),rayon-(rayon+exterieur)*Math.cos(psi)];
     };
     const points=[[.026,ord*.8-.004,-.030],autour(97,.0345),
-      ...[137,180,219,fin].map((a,j)=>autour(a,epaisseur+r*(1-.07*j)))];
+      ...[.00,.21,.44,.65,.84,1].map((t,j)=>{
+        const p=autour(133+(fin-133)*t,epaisseur+r*(1-.044*j));
+        p[1]-=(i-.8)*.0017*t*t;
+        return p;
+      })];
     const repos=points.map(p=>p.slice());
     for(let j=2;j<points.length;j++){
       const d=moins(repos[j],repos[j-1]),l=longueur(d);
-      const axe=melange(d.map(v=>v/l),[-.98,.085-i*.045,.15],ouverture*(.42+.13*(j-2)));
+      const axe=melange(d.map(v=>v/l),[-.98,.085-i*.045,.15],ouverture*(.42+.083*(j-2)));
       const f=l/longueur(axe);points[j]=points[j-1].map((v,k)=>v+f*axe[k]);
     }
-    return {points,rayons:[r*1.15,r*1.05,r,r*.93,r*.85,r*.77]};
+    return {points,rayons:[r*1.15,r*1.05,r,r*.98,r*.93,r*.87,r*.80,r*.70]};
   });
   const points=[[.057,.005,-.027],[.036,.022,-.018],[.023,.032,-.004],[.021,.041,.008],[.016,.047,.015]];
   for(let i=2;i<points.length;i++) {points[i][1]+=ouverture*(i-1)*.005;points[i][0]+=ouverture*(i-1)*.002;}
