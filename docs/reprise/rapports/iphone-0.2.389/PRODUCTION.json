@@ -1,0 +1,468 @@
+{
+  "date": "2026-11-30",
+  "version": "0.2.389",
+  "commit": "089cbaecf38e467397bb8a962465f41685fc7dd3",
+  "sha256": "d392b64ff45a0902e0f342f06443d98cff2c68ed55e4bd1845805335a7c12dc6",
+  "site": "https://bitume.estrasse.fr/",
+  "qualification_github": "https://github.com/M4D135/bitume/actions/runs/46407010199",
+  "simulateur": "iPhone 17, Safari, iOS 26.5",
+  "mobile": {
+    "origine-portrait": {
+      "w": 402,
+      "h": 714,
+      "version": "V0.2.388",
+      "ecran": "titre",
+      "titre": {
+        ".marque h1": [
+          12,
+          114,
+          251,
+          60
+        ],
+        ".version-jeu": [
+          274,
+          140,
+          103,
+          26
+        ],
+        ".mode-arcade:not([hidden])": [
+          12,
+          208,
+          378,
+          76
+        ],
+        "#titre .signature": [
+          12,
+          576,
+          378,
+          24
+        ],
+        "#titre .mode-libelle": [
+          62,
+          224,
+          297,
+          47
+        ]
+      },
+      "demo": {
+        ".demo-bandeau": [
+          93,
+          176,
+          216,
+          39
+        ],
+        ".demo-plan": [
+          12,
+          216,
+          378,
+          22
+        ],
+        "#zone-carte": [
+          8,
+          134,
+          110,
+          110
+        ],
+        ".hud-bas": [
+          339,
+          134,
+          55,
+          59
+        ],
+        ".chronos": [
+          8,
+          78,
+          334,
+          32
+        ],
+        ".compteurs": [
+          8,
+          8,
+          386,
+          46
+        ],
+        "#h-fps": [
+          286,
+          8,
+          104,
+          17
+        ],
+        "#h-vitesse": [
+          342,
+          127,
+          19,
+          47
+        ]
+      }
+    },
+    "livraison-portrait": {
+      "w": 402,
+      "h": 714,
+      "version": "V0.2.389",
+      "ecran": "titre",
+      "titre": {
+        ".marque h1": [
+          16,
+          159,
+          204,
+          49
+        ],
+        ".version-jeu": [
+          232,
+          174,
+          78,
+          18
+        ],
+        ".mode-arcade:not([hidden])": [
+          16,
+          223,
+          370,
+          60
+        ],
+        "#titre .signature": [
+          16,
+          515,
+          370,
+          44
+        ],
+        "#titre .mode-libelle": [
+          65,
+          236,
+          291,
+          37
+        ]
+      },
+      "demo": {
+        ".demo-bandeau": [
+          110,
+          652,
+          182,
+          27
+        ],
+        ".demo-plan": [
+          23,
+          683,
+          356,
+          21
+        ],
+        "#zone-carte": [
+          8,
+          90,
+          96,
+          96
+        ],
+        ".hud-bas": [
+          326,
+          90,
+          69,
+          52
+        ],
+        ".chronos": [
+          8,
+          53,
+          108,
+          27
+        ],
+        ".compteurs": [
+          8,
+          8,
+          105,
+          43
+        ],
+        "#h-fps": [
+          276,
+          8,
+          114,
+          17
+        ],
+        "#h-vitesse": [
+          329,
+          84,
+          33,
+          40
+        ]
+      }
+    },
+    "livraison-paysage": {
+      "w": 874,
+      "h": 292,
+      "version": "V0.2.389",
+      "ecran": "titre",
+      "titre": {
+        ".marque h1": [
+          62,
+          16,
+          158,
+          38
+        ],
+        ".version-jeu": [
+          232,
+          26,
+          78,
+          18
+        ],
+        ".mode-arcade:not([hidden])": [
+          62,
+          70,
+          245,
+          90
+        ],
+        "#titre .signature": [
+          62,
+          258,
+          750,
+          44
+        ],
+        "#titre .mode-libelle": [
+          111,
+          90,
+          166,
+          53
+        ]
+      },
+      "demo": {
+        ".demo-bandeau": [
+          343,
+          220,
+          188,
+          27
+        ],
+        ".demo-plan": [
+          259,
+          251,
+          356,
+          21
+        ],
+        "#zone-carte": [
+          62,
+          58,
+          96,
+          96
+        ],
+        ".hud-bas": [
+          744,
+          60,
+          69,
+          52
+        ],
+        ".chronos": [
+          177,
+          11,
+          61,
+          34
+        ],
+        ".compteurs": [
+          62,
+          9,
+          105,
+          39
+        ],
+        "#h-fps": [
+          698,
+          8,
+          114,
+          17
+        ],
+        "#h-vitesse": [
+          747,
+          54,
+          33,
+          40
+        ]
+      }
+    },
+    "public-portrait": {
+      "w": 402,
+      "h": 714,
+      "version": "V0.2.389",
+      "ecran": "titre",
+      "titre": {
+        ".marque h1": [
+          16,
+          159,
+          204,
+          49
+        ],
+        ".version-jeu": [
+          232,
+          174,
+          78,
+          18
+        ],
+        ".mode-arcade:not([hidden])": [
+          16,
+          223,
+          370,
+          60
+        ],
+        "#titre .signature": [
+          16,
+          515,
+          370,
+          44
+        ],
+        "#titre .mode-libelle": [
+          65,
+          236,
+          291,
+          37
+        ]
+      },
+      "demo": {
+        ".demo-bandeau": [
+          110,
+          652,
+          182,
+          27
+        ],
+        ".demo-plan": [
+          42,
+          683,
+          319,
+          21
+        ],
+        "#zone-carte": [
+          8,
+          90,
+          96,
+          96
+        ],
+        ".hud-bas": [
+          326,
+          90,
+          69,
+          52
+        ],
+        ".chronos": [
+          8,
+          53,
+          108,
+          27
+        ],
+        ".compteurs": [
+          8,
+          8,
+          105,
+          43
+        ],
+        "#h-fps": [
+          276,
+          8,
+          114,
+          17
+        ],
+        "#h-vitesse": [
+          329,
+          84,
+          33,
+          40
+        ]
+      }
+    }
+  },
+  "formats_complementaires": {
+    "formats": [
+      {
+        "w": 320,
+        "h": 460,
+        "carteAvant": 94,
+        "carteApres": 60,
+        "largeurLogo": 163
+      },
+      {
+        "w": 375,
+        "h": 610,
+        "carteAvant": 75,
+        "carteApres": 60,
+        "largeurLogo": 191
+      },
+      {
+        "w": 393,
+        "h": 625,
+        "carteAvant": 76,
+        "carteApres": 60,
+        "largeurLogo": 200
+      },
+      {
+        "w": 430,
+        "h": 745,
+        "carteAvant": 79,
+        "carteApres": 60,
+        "largeurLogo": 217
+      },
+      {
+        "w": 667,
+        "h": 275,
+        "carteAvant": 86,
+        "carteApres": 60,
+        "largeurLogo": 156
+      },
+      {
+        "w": 852,
+        "h": 302,
+        "carteAvant": 151,
+        "carteApres": 75,
+        "largeurLogo": 164
+      }
+    ],
+    "bureau": "identique à 1440 × 900"
+  },
+  "essai_chrome": {
+    "valeur": {
+      "demos": [
+        {
+          "parcours": "circuit",
+          "famille": "monoplace",
+          "grille": 12
+        },
+        {
+          "parcours": "circuit",
+          "famille": "monoplace",
+          "grille": 12
+        },
+        {
+          "parcours": "circuit",
+          "famille": "205",
+          "grille": 12
+        },
+        {
+          "parcours": "route sans fin",
+          "famille": "monoplace",
+          "grille": 1
+        },
+        {
+          "parcours": "route sans fin",
+          "famille": "205",
+          "grille": 1
+        }
+      ],
+      "garage": "monoplace",
+      "courseSuivante": "monoplace"
+    },
+    "erreurs": []
+  },
+  "enchainement_automatique": {
+    "valeur": {
+      "garage": "monoplace",
+      "series": [
+        {
+          "circuit": 1,
+          "vehicule": "monoplace"
+        },
+        {
+          "circuit": 2,
+          "vehicule": "monoplace"
+        },
+        {
+          "circuit": 7,
+          "vehicule": "monoplace"
+        },
+        {
+          "circuit": 5,
+          "vehicule": "205"
+        }
+      ]
+    },
+    "erreurs": []
+  }
+}

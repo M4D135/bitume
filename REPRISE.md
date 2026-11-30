@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.389 en production
+
+Sur iPhone, les cartes du menu passent de 76 à 60 pixels sur le simulateur en portrait. Le badge de version garde sa place à côté du logo. En démo, le bandeau et le nom du circuit se lisent au pied de la piste en portrait et en paysage. Les commandes tactiles gardent au moins 44 pixels de côté sur les six formats testés.
+
+Chaque démo tire au hasard la F1 ou la 205 GTI. Le tirage vaut pour la séance entière, y compris sur la Route sans fin. En course, le garage conserve la voiture du joueur. [Vérifications de la version publiée](docs/reprise/rapports/iphone-0.2.389/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.388 en production
 
 La F1 et la 205 utilisent les mêmes gants gris. Les deux branches latérales de la F1 passent sous la prise. Sur la 205, le pilote desserre les doigts pour laisser filer les branches pendant les grands braquages. Les tests de collision sur les surfaces affichées couvrent 380 poses de la F1 et 1 134 poses de la 205. En cockpit, le rétroviseur central vise la voie arrière et le gauche montre le dépassement. Les deux balais dégagent la pluie et la neige sur le verre, en WebGPU et en WebGL2.

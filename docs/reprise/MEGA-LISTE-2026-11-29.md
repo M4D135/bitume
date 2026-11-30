@@ -8,7 +8,7 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
-- **0.2.389 prête pour la publication.** Menu et affichage de course allégés sur téléphone, légendes de démo au bas de la piste. Chaque démo tire la monoplace ou la 205 GTI, sur circuit comme sur la Route sans fin. Le garage conserve la sélection du joueur.
+- **0.2.389 en ligne.** Menu et affichage de course allégés sur téléphone, légendes de démo au bas de la piste. Chaque démo tire la monoplace ou la 205 GTI, sur circuit comme sur la Route sans fin. Le garage conserve la sélection du joueur. [Réception](rapports/iphone-0.2.389/PRODUCTION.json).
 
 - **0.2.388 en ligne.** F1 et 205 avec des gants communs et les branches de volant dégagées, rétroviseurs central et gauche vérifiés avec un suiveur, balais sur le verre, raccords de Route sans fin et environnement rapproché. [Réception](rapports/ordinateur-0.2.388/PRODUCTION.json).
 
