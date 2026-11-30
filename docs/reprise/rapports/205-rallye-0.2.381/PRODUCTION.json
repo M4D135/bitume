@@ -1,0 +1,588 @@
+{
+  "parcoursDansLeNavigateur": {
+    "depart": 266.6311253594411,
+    "cible": 517.381366628918,
+    "replacements": 0,
+    "sol": "piste",
+    "temps": 42.70833333333155,
+    "terre": 30.6749999999989,
+    "horsPisteMax": 0,
+    "ecartMax": 0.7259355273505541,
+    "chocs": [],
+    "s": 517.3825472079234,
+    "fini": true,
+    "modele": "205",
+    "sali": 0.40928664847824686,
+    "erreurs": [],
+    "version": "V0.2.381",
+    "url": "https://bitume.estrasse.fr/?parcours=381"
+  },
+  "version": "0.2.381",
+  "site": "https://bitume.estrasse.fr/",
+  "verificationUTC": "2026-11-30T00:57:51.237Z",
+  "commitDeploye": "04a2b87f30146eac0ff6f1cc006eab6deba67282",
+  "versionPrecedente": "0.2.377",
+  "ferro": "0.3.44",
+  "physique": "p58",
+  "octets": 20972292,
+  "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+  "octetsTransmis": {
+    "br": 4666341,
+    "gzip": 6214182,
+    "zstd": 6362186,
+    "identity": 20972292
+  },
+  "suitesMac": 274,
+  "suitesLinux": 274,
+  "qualificationGitHub": "https://github.com/M4D135/bitume/actions/runs/46330928949",
+  "replayPhysX": {
+    "temoin": "c8e0d1d4f1cc97a2747e29b34f0ffd5a8624d469",
+    "scenes": 3,
+    "empreintes": 54
+  },
+  "couloirs": {
+    "fixes": {
+      "decors": 10,
+      "branchesEchantillonnees": 30,
+      "rayonsHorizontaux": 25182,
+      "obstaclesDetectes": 0
+    },
+    "infini": {
+      "decors": 12,
+      "branchesEchantillonnees": 138,
+      "rayonsHorizontaux": 107994,
+      "obstaclesDetectes": 0
+    }
+  },
+  "terreEtRelief": "La chaussée et les terrains spécialisés de Marseille et Larche utilisent les mêmes plafonds aux raccords de tuiles. Le test de catalogue contrôle trois contacts terre par branche et suit le sol tous les deux mètres avec trois lignes de contrôle à deux hauteurs.",
+  "essaisConduite": {
+    "avantSurSec": [
+      {
+        "vehicule": "205",
+        "chemin": 0,
+        "meteo": "sec",
+        "duree": 90,
+        "secondesSurTerre": 84.26,
+        "salissureMax": 0.273,
+        "erreurMax": 0.69,
+        "raccord": false,
+        "chocs": [
+          "tronc"
+        ]
+      }
+    ],
+    "apresSurSec": [
+      {
+        "vehicule": "205",
+        "chemin": 0,
+        "meteo": "sec",
+        "duree": 42.04,
+        "secondesSurTerre": 30.03,
+        "salissureMax": 0.413,
+        "erreurMax": 0.69,
+        "raccord": true,
+        "chocs": []
+      },
+      {
+        "vehicule": "f1",
+        "chemin": 0,
+        "meteo": "sec",
+        "duree": 41.07,
+        "secondesSurTerre": 28.93,
+        "salissureMax": 0.404,
+        "erreurMax": 0.34,
+        "raccord": true,
+        "chocs": []
+      }
+    ],
+    "pluieNeige205": [
+      {
+        "vehicule": "205",
+        "chemin": 0,
+        "meteo": "boue",
+        "duree": 65.51,
+        "secondesSurTerre": 46.61,
+        "salissureMax": 1,
+        "erreurMax": 0.55,
+        "raccord": true,
+        "chocs": []
+      },
+      {
+        "vehicule": "205",
+        "chemin": 0,
+        "meteo": "neige",
+        "duree": 43.94,
+        "secondesSurTerre": 31.97,
+        "salissureMax": 0.418,
+        "erreurMax": 2.06,
+        "raccord": true,
+        "chocs": []
+      }
+    ],
+    "pluieNeigeF1": [
+      {
+        "vehicule": "f1",
+        "chemin": 0,
+        "meteo": "boue",
+        "duree": 200.24,
+        "secondesSurTerre": 167.68,
+        "salissureMax": 0.879,
+        "erreurMax": 23.23,
+        "raccord": true,
+        "chocs": []
+      },
+      {
+        "vehicule": "f1",
+        "chemin": 0,
+        "meteo": "neige",
+        "duree": 249.68,
+        "secondesSurTerre": 169.01,
+        "salissureMax": 0.133,
+        "erreurMax": 18.98,
+        "raccord": true,
+        "chocs": []
+      }
+    ],
+    "protocole": "205 et F1 dans PhysX, itinéraire 0 du Grand Huit, 120 pas/s. Le pilote de mesure corrige le volant vers le centre du chemin. Sous la pluie et la neige, la consigne de vitesse et les limites de gaz peuvent différer entre voitures. Les écarts latéraux sont en mètres. Ces passages ne constituent pas une comparaison chronométrique de pilotes."
+  },
+  "matiereChemins": {
+    "avant": "roche",
+    "apres": "sol FERRO microrelief, terre locale, neige compactée",
+    "protocoleBanc": "Deux passages alternés par version sous Chrome WebGPU sur M5. Même caméra immobilisée au-dessus du chemin, 240 images par passage, 1280 × 740. La comparaison isole le changement de matière entre les candidates 0.2.379 et 0.2.380.",
+    "bancChromeMarseille": [
+      {
+        "version": "V0.2.379",
+        "vehicule": "205",
+        "solInitial": "terre",
+        "solFinal": "piste",
+        "backend": "webgpu",
+        "ips": 60.003000150007495,
+        "p95ImageMs": 17.800000000000182,
+        "gpu": {
+          "nombre": 240,
+          "p50": 7.012352,
+          "p95": 10.027008
+        }
+      },
+      {
+        "version": "V0.2.380",
+        "vehicule": "205",
+        "solInitial": "terre",
+        "solFinal": "piste",
+        "backend": "webgpu",
+        "ips": 60.00300015000749,
+        "p95ImageMs": 17.900000000000546,
+        "gpu": {
+          "nombre": 240,
+          "p50": 7.53664,
+          "p95": 10.027008
+        }
+      },
+      {
+        "version": "V0.2.380",
+        "vehicule": "205",
+        "solInitial": "terre",
+        "solFinal": "piste",
+        "backend": "webgpu",
+        "ips": 60.01650453874816,
+        "p95ImageMs": 17.899999999999636,
+        "gpu": {
+          "nombre": 240,
+          "p50": 7.143424,
+          "p95": 10.354688
+        }
+      },
+      {
+        "version": "V0.2.379",
+        "vehicule": "205",
+        "solInitial": "terre",
+        "solFinal": "piste",
+        "backend": "webgpu",
+        "ips": 60.00300015000751,
+        "p95ImageMs": 17.5,
+        "gpu": {
+          "nombre": 240,
+          "p50": 6.815744,
+          "p95": 10.289152
+        }
+      }
+    ]
+  },
+  "siteChrome": {
+    "date": "2026-11-30T00:57:51.237Z",
+    "status": 200,
+    "octets": 20972292,
+    "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+    "ecran": "titre",
+    "version": "V0.2.381",
+    "backend": "webgpu",
+    "erreurs": []
+  },
+  "garageEtMeteoChrome": {
+    "choix": {
+      "type": "205",
+      "teinte": "bleu-topaze",
+      "scene": "course",
+      "erreurs": []
+    },
+    "rows": [
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.481557335989509,
+          "mouillage": 0,
+          "neige": 0,
+          "phase": 0.0005294732984144121,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.481557335989509,
+            "mouillage": 0,
+            "neige": 0,
+            "phase": 0.0005294732984144121,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      },
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.568748868224969,
+          "mouillage": 0.7160315577621852,
+          "neige": 0,
+          "phase": -0.003843421447829028,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.568748868224969,
+            "mouillage": 0.7160315577621852,
+            "neige": 0,
+            "phase": -0.003843421447829028,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      },
+      {
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 10.900347008565907,
+          "mouillage": 0,
+          "neige": 0.7054251716898927,
+          "phase": 0.0004628984994537681,
+          "ombre": 0,
+          "abri": false
+        },
+        "vues": {
+          "j1": {
+            "id": 0,
+            "pareBrise": true,
+            "vitesse": 10.900347008565907,
+            "mouillage": 0,
+            "neige": 0.7054251716898927,
+            "phase": 0.0004628984994537681,
+            "ombre": 0,
+            "abri": false
+          },
+          "j2": null
+        },
+        "erreurs": [],
+        "perdu": false
+      }
+    ],
+    "errors": []
+  },
+  "cheminsDansChrome": [
+    {
+      "id": "marseille",
+      "saison": "ete",
+      "meteo": "soleil",
+      "s": 1120.526204921537,
+      "d": 30.57413175051399,
+      "surface": "terre",
+      "modele": "205",
+      "backend": "webgpu",
+      "erreurs": []
+    },
+    {
+      "id": "grand-huit",
+      "saison": "ete",
+      "meteo": "soleil",
+      "s": 389.1514621432484,
+      "d": 26.740974160042846,
+      "surface": "terre",
+      "modele": "205",
+      "backend": "webgpu",
+      "erreurs": []
+    },
+    {
+      "id": "grand-huit",
+      "saison": "ete",
+      "meteo": "pluie",
+      "s": 389.1517099787843,
+      "d": 26.73878782549522,
+      "surface": "terre",
+      "modele": "205",
+      "backend": "webgpu",
+      "erreurs": []
+    },
+    {
+      "id": "route-des-cimes",
+      "saison": "hiver",
+      "meteo": "pluie",
+      "s": 1685.1645877029805,
+      "d": -29.40768998049388,
+      "surface": "terre",
+      "modele": "205",
+      "backend": "webgpu",
+      "erreurs": []
+    }
+  ],
+  "safariPublic": {
+    "debut": {
+      "version": "V0.2.381",
+      "backend": "webgl2",
+      "url": "https://bitume.estrasse.fr/?verification-ios=0.2.381"
+    },
+    "garage": {
+      "nom": "205 GTI 1.9",
+      "statut": "",
+      "largeur": 961
+    },
+    "course": {
+      "ecran": "course",
+      "vehicule": "205",
+      "perdu": false,
+      "backend": "webgl2"
+    }
+  },
+  "renduSafariSimulateurIPhone17": {
+    "debut": {
+      "version": "V0.2.381",
+      "backend": "webgl2",
+      "url": "https://bitume.estrasse.fr/?mesure-meteo-ios=0.2.381"
+    },
+    "observations": [
+      {
+        "meteo": "deluge",
+        "ecran": "course",
+        "circuit": "ovale-des-forges",
+        "voitures": 12,
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 36.69237631932595,
+          "mouillage": 0.9999724445107705,
+          "neige": 0,
+          "phase": -0.11264510988922666,
+          "ombre": 0,
+          "abri": false
+        },
+        "backend": "webgl2",
+        "erreurs": [],
+        "perdu": false,
+        "resolution": [
+          699,
+          234
+        ],
+        "images": 716,
+        "secondes": 11.983,
+        "ips": 59.66786280564133,
+        "p50": 17,
+        "p95": 18,
+        "p99": 21
+      },
+      {
+        "meteo": "neige",
+        "ecran": "course",
+        "circuit": "route-des-cimes",
+        "voitures": 12,
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 25.52778509234462,
+          "mouillage": 0,
+          "neige": 0.9997578320307,
+          "phase": -0.037559839209880604,
+          "ombre": 0,
+          "abri": false
+        },
+        "backend": "webgl2",
+        "erreurs": [],
+        "perdu": false,
+        "resolution": [
+          699,
+          234
+        ],
+        "images": 716,
+        "secondes": 11.983,
+        "ips": 59.66786280564133,
+        "p50": 17,
+        "p95": 18,
+        "p99": 23
+      }
+    ]
+  },
+  "renduSafariSurTerre": {
+    "debut": {
+      "version": "V0.2.381",
+      "backend": "webgl2",
+      "url": "https://bitume.estrasse.fr/?rallye-ios=0.2.381"
+    },
+    "observations": [
+      {
+        "meteo": "deluge",
+        "sol": "terre",
+        "deport": 24.75507603439935,
+        "ecran": "course",
+        "circuit": "grand-huit",
+        "voitures": 12,
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 0.02495838084856051,
+          "mouillage": 0.7199999999999976,
+          "neige": 0,
+          "phase": 0.0654083350214013,
+          "ombre": 0,
+          "abri": false
+        },
+        "backend": "webgl2",
+        "erreurs": [],
+        "perdu": false,
+        "resolution": [
+          699,
+          234
+        ],
+        "images": 717,
+        "secondes": 11.998,
+        "ips": 59.6766127687948,
+        "p50": 17,
+        "p95": 18.00000000000182,
+        "p99": 23
+      },
+      {
+        "meteo": "neige",
+        "sol": "terre",
+        "deport": -27.399730342403306,
+        "ecran": "course",
+        "circuit": "route-des-cimes",
+        "voitures": 12,
+        "modele": "205",
+        "verre": {
+          "id": 0,
+          "pareBrise": true,
+          "vitesse": 0.031094595914544138,
+          "mouillage": 0,
+          "neige": 0.9997636474663824,
+          "phase": 0.06205405266312841,
+          "ombre": 0,
+          "abri": false
+        },
+        "backend": "webgl2",
+        "erreurs": [],
+        "perdu": false,
+        "resolution": [
+          699,
+          234
+        ],
+        "images": 719,
+        "secondes": 11.999,
+        "ips": 59.83831985998833,
+        "p50": 17,
+        "p95": 18,
+        "p99": 22.999999999996362
+      }
+    ]
+  },
+  "salon": [
+    "salon BITUME : 0 partie(s), 0 machine(s)",
+    "WebSocket du salon ouvert"
+  ],
+  "negociationHTTP": [
+    {
+      "accepte": "gzip, deflate, br, zstd",
+      "codage": "br",
+      "octets": 4666341,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br, gzip",
+      "codage": "br",
+      "octets": 4666341,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br",
+      "codage": "br",
+      "octets": 4666341,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    },
+    {
+      "accepte": "gzip",
+      "codage": "gzip",
+      "octets": 6214182,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br;q=0, gzip",
+      "codage": "gzip",
+      "octets": 6214182,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    },
+    {
+      "accepte": "zstd",
+      "codage": "zstd",
+      "octets": 6362186,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    },
+    {
+      "accepte": "identity",
+      "codage": "identity",
+      "octets": 20972292,
+      "decompresse": 20972292,
+      "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
+      "revalidation": 304
+    }
+  ],
+  "limites": [
+    "Trois graines et douze fenêtres mesurées sur la Route sans fin.",
+    "Les essais Safari iPhone utilisent le simulateur Xcode du Mac. Les mesures sur iPhone physique, Chrome iOS et le test avec un volant USB restent ouverts."
+  ]
+}

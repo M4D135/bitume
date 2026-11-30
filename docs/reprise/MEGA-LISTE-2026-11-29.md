@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.381 en ligne.** Les 30 chemins fixes et les douze fenêtres de Route sans fin testées sont dégagés à hauteur de voiture. L’aide de récupération laisse la 205 les emprunter jusqu’au raccord, avec une marge de dérive. À Marseille et Larche, le terrain dégage les bandes de terre. Les ornières prennent la terre locale, l’eau et la neige tassée. [Trajets de la 205, mesures et réception du site](rapports/205-rallye-0.2.381/PRODUCTION.json).
+
 - **Distribution 0.2.377.** Le premier téléchargement passe de 6,41–6,61 Mo à 4,67 Mo pour les navigateurs acceptant Brotli. Chrome sur Mac et Safari sur le simulateur ont lu le jeu depuis le site. Un retour avec le cache à jour reçoit une réponse HTTP 304. [Mesure des transferts et des sept variantes de requête](rapports/205-rallye-0.2.377/DISTRIBUTION.json).
 
 - **0.2.377 en ligne.** Sur le Grand Huit sur Mac M5, le générateur de décor occupe au plus 22 à 25 ms entre deux images, contre 195 à 207 ms précédemment. Le menu répond pendant cette étape de 350 à 353 ms et permet de changer de circuit. Les 274 suites passent du premier coup sur GitHub. [Mesures et vérification du site](rapports/205-rallye-0.2.377/PRODUCTION.json).
@@ -150,7 +152,7 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Monaco « ultra fidèle » (18/11) | En partie : les deux niveaux du portail Louis-II restent à séparer avant la mise en jeu | `12-PLAN-MAITRE-RUSSIE-MONACO-PNEUS.md`, `MONACO-*.md` |
 | Objectif de seize circuits (18/11) | Dix circuits fixes, dont le Grand Huit, et la Route sans fin | `22F-CIRCUITS-MEMORABLES.md` |
 | Jeu en ligne « peer to peer », « pas avoir de gestion de serveur » (16 et 18/11) | En partie. Attend David : les adresses IP vues par les relais publics | lot 27 |
-| Conduite « la plus fidèle et la plus logique » et « ultra fun et arcade à la fois » (18/11, lot 17) | En partie : physique p57 | `FEUILLE-DE-ROUTE.md`, D1 |
+| Conduite « la plus fidèle et la plus logique » et « ultra fun et arcade à la fois » (18/11, lot 17) | En partie : physique p58 | `FEUILLE-DE-ROUTE.md`, D1 |
 | Photoréalisme : ombres, flaques, lumière, cockpit, voiture (18/11, lots 21, 23, 25) | En partie | P1 et suivants |
 | « plus de passage en tunnel, améliore eclairages dans tunnel, pas de clipping » (18/11) | En partie | lot 22 |
 | Voiture fidèle à la 126 CK de RenderBlade (21/11) | En partie | `MODELE-COMPLET-126CK-2026-11-21.md` |

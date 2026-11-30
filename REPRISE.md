@@ -1,5 +1,13 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.381 en production
+
+Sur le Grand Huit, la 205 restait arrêtée contre un tronc au milieu du premier chemin. Elle rejoint maintenant la piste en 42 s sur le sec, 66 s dans la boue et 44 s sur la neige avec le pilote de mesure. Les corrections couvrent aussi les portiques, les rochers et les arches. À Marseille et Larche, la grille du terrain dégage la bande de terre aux raccords de tuiles.
+
+Les chemins prennent la couleur de la terre locale. Leur grain réagit à la pluie et la terre transparaît dans la neige tassée sous les roues. La géométrie des ornières est partagée par le rendu et les collisions. Les chronos p57 restent consultables et les nouveaux temps sont enregistrés en p58. L’aide au retour reconnaît la marge de dérive de la voie empruntée. La 205 a rejoint l’asphalte depuis la sortie du Grand Huit avec l’ensemble de la boucle de jeu actif dans Chrome.
+
+Les 274 suites ont passé la qualification du HTML sur Mac et Linux. Les tests de collision couvrent les 30 chemins fixes et 12 fenêtres de Route sans fin. [Mesures et réception du site](docs/reprise/rapports/205-rallye-0.2.381/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.377 en production
 
 Depuis le commit `6c3a384`, un navigateur compatible télécharge 4,67 Mo au premier accès au site. Les réponses publiques pesaient 6,41 Mo en Zstandard et 6,61 Mo en gzip. Les sept combinaisons HTTP contrôlées, y compris une visite avec cache, restituent la page qualifiée. Safari sur le simulateur Xcode a lancé la 205 depuis le garage après ce dépôt. [Réception du téléchargement](docs/reprise/rapports/205-rallye-0.2.377/DISTRIBUTION.json).
