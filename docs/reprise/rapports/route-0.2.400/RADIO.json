@@ -1,0 +1,42 @@
+{
+  "cible": "https://bitume.estrasse.fr/",
+  "version": "V0.2.400",
+  "log": [
+    {
+      "ecran": "course",
+      "piste": null,
+      "titre": false,
+      "nom": "Radio · Éteinte",
+      "active": true
+    },
+    {
+      "ecran": "course",
+      "piste": "Traversée de nuit",
+      "titre": false,
+      "nom": "Radio · Traversée de nuit",
+      "active": true
+    },
+    {
+      "ecran": "course",
+      "piste": "Ligne de crête",
+      "titre": false,
+      "nom": "Radio · Ligne de crête",
+      "active": true
+    },
+    {
+      "ecran": "course",
+      "piste": "Les feux du port",
+      "titre": false,
+      "nom": "Radio · Les feux du port",
+      "active": true
+    },
+    {
+      "ecran": "course",
+      "piste": null,
+      "titre": false,
+      "nom": "Radio · Éteinte",
+      "active": true
+    }
+  ],
+  "erreurs": []
+}

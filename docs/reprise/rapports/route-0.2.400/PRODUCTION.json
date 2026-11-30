@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-30",
+  "version": "0.2.400",
+  "sujet": "Chargement des circuits, raccords de route, circulation et radio",
+  "commit": "28cc885339a2f19d9330c793f05ccfaf3f320580",
+  "commit_qualification": "afbb8b09902f7d5fe51d53979ea289ecef63d5dd",
+  "build_sha256": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+  "sha256_public": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+  "rapport": "docs/reprise/rapports/route-0.2.400/PRODUCTION.json",
+  "deploie_par_ce_lot": true,
+  "moteur": "FERRO 0.3.50",
+  "qualification": [
+    {
+      "controle": "linux",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46475650771",
+      "commit": "afbb8b09902f7d5fe51d53979ea289ecef63d5dd"
+    },
+    {
+      "controle": "windows",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46473765556",
+      "commit": "28cc885339a2f19d9330c793f05ccfaf3f320580"
+    },
+    {
+      "controle": "xbox",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46473765899",
+      "commit": "28cc885339a2f19d9330c793f05ccfaf3f320580"
+    }
+  ],
+  "suites_node": 281,
+  "circuit": "Deux liaisons du Circuit des Longues Ombres sous la pluie en F1 et 205. Larche entre 380 et 450 m sur trois traversées.",
+  "mac": {
+    "n": 17835,
+    "p50": 16.7,
+    "p95": 18.5,
+    "p99": 19.8,
+    "max": 1313.3,
+    "plus50": 9,
+    "plus100": 1,
+    "ips": 59.648,
+    "cpuP95Median": 8.0,
+    "gpuP95Median": 9.306
+  },
+  "radeon": {
+    "n": 15241,
+    "p50": 16.7,
+    "p95": 17.5,
+    "p99": 18.4,
+    "max": 60.4,
+    "scenes": 64,
+    "ips": 59.77,
+    "plus50": 3,
+    "plus100": 0
+  },
+  "conduite_205": {
+    "modele": "205",
+    "sol": "piste",
+    "temps": 60.42499999999721,
+    "terre": 54.47499999999755,
+    "s": 631.0145212719649,
+    "cible": 631,
+    "replacements": 0,
+    "erreursPage": []
+  },
+  "salon": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "taille": {
+    "raw": 20786207,
+    "gzip": 6075697
+  },
+  "limites": [
+    "Le temps de chargement complet dépasse encore 150 ms sur certains EPYC 7763. La découpe progressive a tenu des pauses individuelles bien plus brèves.",
+    "Un intervalle de 1,313 s à 1 904 m en Route sans fin F1 sur Mac. Le raccord de cette course est situé à 1 314 m.",
+    "Profil Xbox qualifié dans le navigateur avec une manette virtuelle."
+  ],
+  "controle_infini": {
+    "texte": "Deux nouvelles traversées en fenêtre au premier plan ont donné 16,7 et 16,2 ms au même endroit. La pointe isolée reste inexpliquée. Raccords réellement franchis : 42,3 / 73,9 ms au premier, 56,2 / 57,2 ms au second.",
+    "commit": "28cc885339a2f19d9330c793f05ccfaf3f320580",
+    "traces": "REPRISES-INFINI.json"
+  },
+  "ios": {
+    "simulateur": "iPhone 17, Safari",
+    "largeur": 402,
+    "hauteur": 714
+  }
+}

@@ -1,0 +1,5 @@
+essai,version,circuit,modele,quality,clickCourseMs,nPas,routeMs,terrainMs,horsVegetationMs,maxDecorMs,etapeDecor,maxMenuMs
+1-399,V0.2.399,forets-du-pacifique,205,medium,4613.1,121,69.6,145.6,145.6,145.6,terrain,1136.6
+2-400,V0.2.400,forets-du-pacifique,205,medium,4906.5,163,12.8,15.5,15.5,55,herbier-lecture,1054.1
+3-400,V0.2.400,forets-du-pacifique,205,medium,5184,160,12.1,16.2,16.2,71.1,herbier-lecture,1203.7
+4-399,V0.2.399,forets-du-pacifique,205,medium,4744.2,129,70.3,148.4,148.4,148.4,terrain,1020.1

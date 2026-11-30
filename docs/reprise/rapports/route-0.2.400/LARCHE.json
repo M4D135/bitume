@@ -1,0 +1,159 @@
+{
+  "sha256": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+  "essais": [
+    {
+      "modele": "205",
+      "meteo": "pluie",
+      "secteur": [
+        380.0965118767708,
+        449.76946601179225
+      ],
+      "pas": 314,
+      "appuisMin": 4,
+      "sols": [
+        "piste"
+      ],
+      "dySolMax": 0.0106201171875,
+      "dyCaisseMax": 0.010498046875,
+      "dsMax": 0.2602694036322646,
+      "dsMin": 0.2022463766988949,
+      "margeCaisseSol": [
+        -0.0052490234375,
+        0.0037841796875
+      ],
+      "replacements": 0,
+      "recuperations": 0,
+      "evenements": [],
+      "vitesseKmh": [
+        88.74137806231523,
+        103.21992743910366
+      ],
+      "point416a420": {
+        "pas": 18,
+        "appuisMin": 4,
+        "dyCaisseMax": 0.0103759765625,
+        "dySolMax": 0.0106201171875
+      },
+      "cadence": {
+        "n": 534,
+        "p50": 16.6,
+        "p95": 18.5,
+        "p99": 19.6,
+        "max": 75.9,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "ancreBiomes": {
+        "s": 566.7272310578701,
+        "phase": "pluie",
+        "pluie": 0.75,
+        "neigeSaison": false,
+        "theme": "montagne",
+        "fenetre": null
+      }
+    },
+    {
+      "modele": "f1",
+      "meteo": "pluie",
+      "secteur": [
+        380.1725242469256,
+        449.68733982928825
+      ],
+      "pas": 204,
+      "appuisMin": 4,
+      "sols": [
+        "piste"
+      ],
+      "dySolMax": 0.01611328125,
+      "dyCaisseMax": 0.01611328125,
+      "dsMax": 0.3964696821276448,
+      "dsMin": 0.3077917101836647,
+      "margeCaisseSol": [
+        -0.0106201171875,
+        -0.00390625
+      ],
+      "replacements": 0,
+      "recuperations": 0,
+      "evenements": [],
+      "vitesseKmh": [
+        136.40604209357653,
+        157.67539183958598
+      ],
+      "point416a420": {
+        "pas": 12,
+        "appuisMin": 4,
+        "dyCaisseMax": 0.015869140625,
+        "dySolMax": 0.0159912109375
+      },
+      "cadence": {
+        "n": 540,
+        "p50": 16.6,
+        "p95": 18.4,
+        "p99": 19.7,
+        "max": 29.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ancreBiomes": {
+        "s": 704.7267320000683,
+        "phase": "pluie",
+        "pluie": 0.75,
+        "neigeSaison": false,
+        "theme": "montagne",
+        "fenetre": null
+      }
+    },
+    {
+      "modele": "205",
+      "meteo": "variable",
+      "secteur": [
+        380.0916417531989,
+        449.7991338751017
+      ],
+      "pas": 345,
+      "appuisMin": 4,
+      "sols": [
+        "piste"
+      ],
+      "dySolMax": 0.009765625,
+      "dyCaisseMax": 0.009765625,
+      "dsMax": 0.25086387066403404,
+      "dsMin": 0.16597049760457594,
+      "margeCaisseSol": [
+        -0.0040283203125,
+        -0.0008544921875
+      ],
+      "replacements": 0,
+      "recuperations": 0,
+      "evenements": [],
+      "vitesseKmh": [
+        75.95724513148313,
+        96.12524496308112
+      ],
+      "point416a420": {
+        "pas": 20,
+        "appuisMin": 4,
+        "dyCaisseMax": 0.0096435546875,
+        "dySolMax": 0.009765625
+      },
+      "cadence": {
+        "n": 539,
+        "p50": 16.7,
+        "p95": 17.9,
+        "p99": 18.7,
+        "max": 20.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ancreBiomes": {
+        "s": 544.0744945168262,
+        "phase": "orage",
+        "pluie": 0.9863294163130728,
+        "neigeSaison": false,
+        "theme": "montagne",
+        "fenetre": null
+      }
+    }
+  ],
+  "commit": "28cc885339a2f19d9330c793f05ccfaf3f320580"
+}

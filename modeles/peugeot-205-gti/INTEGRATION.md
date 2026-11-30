@@ -4,6 +4,10 @@ Ce contrat décrit les fichiers de la livraison autonome r6 : géométries, pivo
 
 **État au 29 novembre 2026 : package, captures et preuves d’intégration terminés et qualifiés.** Les mesures et empreintes proviennent des exports r6 communs, dont le GLB principal compte **432 198 triangles**. La [synthèse r6](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/synthese-validation.json) et le [rapport d’intégration](validation-integration.json) documentent ces contrôles. Les empreintes et les vues techniques figurent dans la [réception finale](../../docs/reprise/rapports/205-GTI-R6-2026-11-29/README.md). Le résultat de publication et la qualification GitHub sont suivis dans le [journal de progression](../../docs/reprise/205-GTI-PROGRESSION-2026-11-28.json).
 
+## État en production le 30 novembre 2026
+
+Le conducteur, les gants et les branches du volant ont été revus. Les rétroviseurs intérieur et gauche montrent la scène arrière. Depuis la 0.2.400, la sortie de flamme et le son suivent le silencieux de la 205. [Vérification des rétroviseurs](../../docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json) · [Réception de la 0.2.400](../../docs/reprise/rapports/route-0.2.400/PRODUCTION.json).
+
 ## État du jeu — Bitume 0.2.369
 
 Le 29 novembre 2026, sur [`d45f7e3`](https://github.com/M4D135/bitume/commit/d45f7e3782911bcfcfeaedcecdc9de305f842b03), le [suivi G1 à G7](../../docs/reprise/205-GTI-LOTS-2026-11-28.md) recense déjà le choix de la 205, ses six couleurs, une grille de GTI, les roues/volant/aiguilles animés et la conduite de traction avec son corps PhysX. [tools/preparer-205.mjs](../../tools/preparer-205.mjs) lit l’échange FERRO r6 et produit [src/voiture-205-data.js](../../src/voiture-205-data.js) ; [src/voiture-205.js](../../src/voiture-205.js) construit le modèle de rendu.

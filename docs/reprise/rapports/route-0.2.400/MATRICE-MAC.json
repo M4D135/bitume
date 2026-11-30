@@ -1,0 +1,170 @@
+{
+  "version": "0.2.400",
+  "sha256": "57d9a9f8cfce732ce2dc4df425afa6d986719206b51b38bb27aaa58b7272b28d",
+  "commit": "28cc885339a2f19d9330c793f05ccfaf3f320580",
+  "scenarios": 64,
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "apple metal-3",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": false,
+    "chronoGpu": true,
+    "version": "V0.2.400",
+    "gpuModeste": false,
+    "rendu": "apple metal-3",
+    "nonMasque": "apple metal-3",
+    "chronometrageGpu": true,
+    "resolution": [
+      960,
+      540
+    ],
+    "fenetre": [
+      960,
+      540,
+      1
+    ],
+    "visible": true,
+    "signature": true,
+    "liensSignature": 0
+  },
+  "principal": {
+    "n": 17835,
+    "p50": 16.7,
+    "p95": 18.5,
+    "p99": 19.8,
+    "max": 1313.3,
+    "plus50": 9,
+    "plus100": 1,
+    "ips": 59.648,
+    "cpuP95Median": 8.0,
+    "gpuP95Median": 9.306
+  },
+  "traverseesEtNeige": [
+    {
+      "circuit": "route-des-cimes",
+      "voiture": "205",
+      "saison": "hiver",
+      "neige": true,
+      "precipitations": 0.75,
+      "distance": 290.36
+    },
+    {
+      "voiture": "205",
+      "conditions": "soleil",
+      "distance": 527.48,
+      "ancienne": {
+        "k0": 0,
+        "k1": 2,
+        "sOrigine": 0
+      },
+      "nouvelle": {
+        "k0": 0,
+        "k1": 4,
+        "sOrigine": 0
+      },
+      "adoptions": [
+        1313.02
+      ]
+    },
+    {
+      "voiture": "f1",
+      "conditions": "soleil",
+      "distance": 620.12,
+      "ancienne": {
+        "k0": 0,
+        "k1": 2,
+        "sOrigine": 0
+      },
+      "nouvelle": {
+        "k0": 0,
+        "k1": 4,
+        "sOrigine": 0
+      },
+      "adoptions": [
+        1314.41
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "low",
+        "depart": 0,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "max": 83,
+      "plus50": 2,
+      "plus100": 0
+    },
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 0,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "max": 1313.3,
+      "plus50": 2,
+      "plus100": 1
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "max": 55.8,
+      "plus50": 2,
+      "plus100": 0
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "max": 64.4,
+      "plus50": 2,
+      "plus100": 0
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "max": 71.5,
+      "plus50": 1,
+      "plus100": 0
+    }
+  ],
+  "erreurs": [],
+  "avertissements": [],
+  "sourceCSV": "Bitume-regularite-WebGPU-399-400.csv",
+  "sourceJSON": "Bitume-regularite-WebGPU-399-400.json"
+}

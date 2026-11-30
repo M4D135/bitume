@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.400 en production
+
+Val-Brûlé prépare la chaussée, les arbres et le terrain en plusieurs images. Les fenêtres de la Route sans fin transfèrent aussi leurs données par lots. La circulation roule dans les deux sens et le poste propose trois compositions originales. La 205 utilise son propre échappement. Les mesures conservent les gels observés sur Mac et les temps à froid des six machines Linux. [Vérification de la publication](docs/reprise/rapports/route-0.2.400/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.398 en production
 
 La physique écarte jusqu’à 18 segments de piste quand un calcul de distance garantit la même projection. La faune des prochaines fenêtres se prépare en plusieurs images, les balais de la 205 conservent leur repère au repos et le ciel saute les calculs dont la contribution est nulle. Les gains par opération et les temps de trame sont consignés dans le [reçu de qualification](docs/reprise/rapports/moteur-0.2.398/PRODUCTION.json).

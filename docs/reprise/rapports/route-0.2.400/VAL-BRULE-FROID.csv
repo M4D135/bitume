@@ -1,0 +1,241 @@
+run_github,runner,processeur,mode,mesure,version,duree_totale_ms,pire_etape_ms,nappes
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,1,base,154.094,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,2,candidat,137.897,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,3,candidat,133.797,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,4,base,157.521,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,5,base,151.528,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,6,candidat,133.797,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,7,candidat,135.483,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,8,base,153.841,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,9,base,157.186,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,10,candidat,137.348,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,11,candidat,139.394,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,12,base,150.157,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,13,base,162.738,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,14,candidat,136.793,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,15,candidat,136.281,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,16,base,159.725,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,17,base,149.698,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,18,candidat,138.637,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,19,candidat,141.137,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,direct,20,base,158.976,,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,1,base,162.726,43.144,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,2,candidat,152.354,18.496,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,3,candidat,137.33,12.622,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,4,base,151.577,43.249,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,5,base,158.406,41.454,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,6,candidat,136.011,13.988,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,7,candidat,138.545,12.069,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,8,base,158.294,50.437,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,9,base,157.088,43.773,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,10,candidat,137.148,14.823,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,11,candidat,135.623,12.37,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,12,base,166.909,53.336,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,13,base,158.906,49.217,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,14,candidat,141.36,12.983,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,15,candidat,138.423,13.44,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,16,base,150.223,41.208,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,17,base,153.596,42.905,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,18,candidat,139.47,13.499,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,19,candidat,138.694,12.745,117
+46472992302,val-brule-froid-1,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,20,base,156.557,47.295,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,1,base,124.549,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,2,candidat,133.748,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,3,candidat,112.798,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,4,base,123.967,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,5,base,131.39,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,6,candidat,111.458,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,7,candidat,110.568,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,8,base,126.51,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,9,base,132.255,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,10,candidat,112.25,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,11,candidat,112.994,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,12,base,126.565,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,13,base,126.566,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,14,candidat,111.763,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,15,candidat,113.247,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,16,base,123.508,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,17,base,131.636,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,18,candidat,113.598,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,19,candidat,113.685,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,direct,20,base,124.591,,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,1,base,142.043,45.746,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,2,candidat,108.52,10.234,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,3,candidat,115.991,10.256,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,4,base,135.253,44.265,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,5,base,128.932,35.104,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,6,candidat,115.312,11.649,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,7,candidat,117.373,10.642,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,8,base,136.281,43.149,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,9,base,127.794,41.099,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,10,candidat,111.535,11.25,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,11,candidat,111.918,11.478,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,12,base,127.653,41.63,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,13,base,123.385,34.399,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,14,candidat,111.09,10.281,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,15,candidat,113.318,10.133,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,16,base,119.878,32.635,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,17,base,129.731,42.536,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,18,candidat,109.469,9.959,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,19,candidat,112.454,11.118,117
+46472992302,val-brule-froid-2,INTEL(R) XEON(R) PLATINUM 8573C,par_etapes,20,base,120.649,32.807,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,1,base,199.052,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,2,candidat,107.512,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,3,candidat,116.846,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,4,base,127.995,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,5,base,125.384,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,6,candidat,110.64,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,7,candidat,108.01,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,8,base,125.211,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,9,base,124.945,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,10,candidat,112.715,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,11,candidat,105.025,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,12,base,134.026,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,13,base,122.938,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,14,candidat,107.677,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,15,candidat,113.602,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,16,base,122.698,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,17,base,120.913,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,18,candidat,113.886,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,19,candidat,108.738,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,direct,20,base,137.449,,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,1,base,131.831,36.992,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,2,candidat,109.216,10.205,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,3,candidat,117.335,10.987,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,4,base,128.83,36.248,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,5,base,128.306,38.906,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,6,candidat,107.712,10.014,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,7,candidat,108.727,10.06,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,8,base,135.422,41.971,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,9,base,126.264,32.427,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,10,candidat,116.052,10.451,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,11,candidat,110.946,9.452,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,12,base,127.481,38.435,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,13,base,125.706,34.632,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,14,candidat,111.345,10.354,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,15,candidat,112.029,9.943,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,16,base,124.464,33.123,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,17,base,124.734,32.645,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,18,candidat,111.795,10.403,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,19,candidat,107.548,12.276,117
+46472992302,val-brule-froid-3,AMD EPYC 9V74 80-Core Processor,par_etapes,20,base,128.093,34.585,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,1,base,194.559,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,2,candidat,165.634,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,3,candidat,156.626,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,4,base,183.465,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,5,base,168.671,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,6,candidat,154.528,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,7,candidat,167.453,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,8,base,183.557,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,9,base,177.402,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,10,candidat,155.818,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,11,candidat,170.442,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,12,base,176.064,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,13,base,177.31,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,14,candidat,161.113,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,15,candidat,153.017,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,16,base,178.161,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,17,base,192.554,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,18,candidat,166.109,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,19,candidat,160.632,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,direct,20,base,195.728,,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,1,base,227.952,53.014,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,2,candidat,158.736,13.736,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,3,candidat,159.802,16.375,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,4,base,175.766,43.723,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,5,base,185.335,57.756,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,6,candidat,164.924,15.67,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,7,candidat,155.502,15.326,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,8,base,197.599,52.746,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,9,base,181.208,50.139,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,10,candidat,161.786,15.184,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,11,candidat,165.995,15.603,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,12,base,180.109,48.216,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,13,base,182.11,43.865,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,14,candidat,170.363,15.817,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,15,candidat,173.372,15.394,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,16,base,178.237,46.535,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,17,base,177.524,54.25,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,18,candidat,158.485,13.794,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,19,candidat,163.846,15.174,117
+46473777480,val-brule-froid-1,AMD EPYC 7763 64-Core Processor,par_etapes,20,base,196.104,60.759,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,1,base,194.088,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,2,candidat,159.422,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,3,candidat,145.718,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,4,base,179.511,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,5,base,181.222,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,6,candidat,150.341,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,7,candidat,156.789,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,8,base,169.459,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,9,base,175.614,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,10,candidat,150.388,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,11,candidat,149.119,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,12,base,157.954,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,13,base,176.164,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,14,candidat,149.632,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,15,candidat,147.077,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,16,base,169.234,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,17,base,178.039,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,18,candidat,147.664,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,19,candidat,145.695,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,direct,20,base,168.272,,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,1,base,220.965,61.365,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,2,candidat,158.52,15.721,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,3,candidat,145.523,12.948,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,4,base,172.703,48.488,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,5,base,165.54,44.684,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,6,candidat,153.043,14.851,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,7,candidat,158.972,14.482,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,8,base,184.741,58.212,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,9,base,172.803,55.322,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,10,candidat,155.923,13.542,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,11,candidat,154.648,15.409,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,12,base,167.942,47.271,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,13,base,158.532,47.007,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,14,candidat,157.854,14.183,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,15,candidat,155.982,14.605,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,16,base,163.626,48.103,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,17,base,179.529,56.091,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,18,candidat,154.269,16.386,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,19,candidat,151.607,12.992,117
+46473777480,val-brule-froid-2,AMD EPYC 7763 64-Core Processor,par_etapes,20,base,172.501,56.729,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,1,base,186.269,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,2,candidat,150.712,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,3,candidat,143.235,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,4,base,162.814,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,5,base,160.279,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,6,candidat,147.221,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,7,candidat,140.182,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,8,base,165.938,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,9,base,162.447,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,10,candidat,141.075,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,11,candidat,152.888,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,12,base,167.224,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,13,base,161.087,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,14,candidat,140.078,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,15,candidat,147.755,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,16,base,156.994,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,17,base,163.895,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,18,candidat,144.068,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,19,candidat,143.012,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,direct,20,base,174.0,,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,1,base,170.435,50.631,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,2,candidat,144.018,14.2,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,3,candidat,146.969,13.206,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,4,base,163.967,42.68,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,5,base,177.834,58.469,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,6,candidat,152.201,11.979,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,7,candidat,138.832,13.785,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,8,base,177.688,52.127,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,9,base,159.521,46.69,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,10,candidat,141.034,12.703,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,11,candidat,138.879,12.425,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,12,base,163.462,51.188,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,13,base,157.651,44.084,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,14,candidat,145.463,13.581,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,15,candidat,154.261,12.958,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,16,base,156.665,46.007,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,17,base,165.957,44.014,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,18,candidat,144.257,13.426,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,19,candidat,149.405,13.797,117
+46473777480,val-brule-froid-3,AMD EPYC 7763 64-Core Processor,par_etapes,20,base,163.118,43.925,117

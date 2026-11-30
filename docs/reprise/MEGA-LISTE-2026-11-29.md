@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.400 en production.** Chargement progressif de Val-Brûlé, transfert des raccords, circulation dans les deux sens, radio et échappement de la 205. [Mesures et limites](rapports/route-0.2.400/PRODUCTION.json).
+
 - **0.2.398 en production.** Recherche géométrique des positions, faune aux raccords, balais de 205 et ciel WebGL2. [Mesures et publication](rapports/moteur-0.2.398/PRODUCTION.json).
 
 - **0.2.397 en production.** Démonstrations F1 au téléobjectif, peinture automobile, masquage du cockpit sur Radeon et deux corrections de chargement sur la Route sans fin. [Bancs Mac et Radeon, vérification du site](rapports/television-0.2.397/PRODUCTION.json).
@@ -93,15 +95,15 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 6 | D1 | Conduite musclée et caméra arcade dynamique | Fait 0.2.368 (rivaux combatifs, fautes de freinage, meute, rivaux en feu au box ; caméra en 0.2.356) |
 | 7 | G4 | 205 : conduite d'une traction (masse, répartition, châssis, hauteur), son rauque | Fait 0.2.369 (traction avant, châssis PhysX, IA recalée, son de quatre-cylindres ; mécaniciens à la bonne voie depuis 0.2.375, monte route à qualifier) |
 | 8 | C1 | Soleil, lune et nuages visibles | Publié en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
-| 9 | N1 | Voitures PNJ dans les deux sens | À faire |
-| 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | À faire |
+| 9 | N1 | Voitures PNJ dans les deux sens | Livré en 0.2.400 |
+| 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | Trois morceaux, livré en 0.2.400 |
 | 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
 | 12 | V1 | Marseille d'après les vrais lieux | À faire |
 | 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | À faire |
 | 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | A1 déjà présent (filtrage spéculaire). A2 et A3 en 0.2.375 (lumière diffuse du ciel et vernis). A4 et A5 ouverts. |
 | 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | À faire |
 | 16 | F1 | Fumée des pneus sans boules ; anneau de l'onde de choc des explosions (FERRO) | À faire |
-| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | Conducteur, position du volant, vernis, garage et réseau en 0.2.375. Feu sur le capot en 0.2.364. Glace centrale et échappement encore ouverts |
+| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | Conducteur, position du volant, vernis, garage et réseau en 0.2.375. Feu sur le capot en 0.2.364. Glace centrale et rétro gauche qualifiés en 0.2.388. Échappement à la sortie réelle du silencieux livré en 0.2.400 |
 
 ## Chantiers moteur et image après la 0.2.377
 
@@ -134,8 +136,8 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « santé neuve alors que la voiture est en feu ??? » | Fait 0.2.362 : « En feu · NN % », la santé suit la puissance perdue puis le brasier | B1 |
 | « on doit voir lune et soleil et nuages etc » | 36 paires sur les neuf circuits et deux scènes filmées, jour et coucher, en 0.2.371. Le contour corrigé est visible sur l’Ovale. Qualification de cadence ouverte. | C1 — [réception Mac M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md) |
 | « ajoute tous les effets graphiques possibles afin de faire gerer ça au gpu mais fais tout pour rendre ce jeu bien qu'arcade, simulation photorealiste pour son look et environnement graphique decor etc, un film » | En partie (AgX, halo, reflets d'écran, ombres douces) | P1 et suivants |
-| « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | À faire | R1 |
-| « et voitures pnj aussi » ; « dans les deux sens » | À faire | N1 |
+| « petite musique a la outrun avec poste et changement zik possible en mode infini ? » | Fait en 0.2.400 | R1 |
+| « et voitures pnj aussi » ; « dans les deux sens » | Fait en 0.2.400 | N1 |
 | « assure un fichier suivi regulier sur le github pour continuer le boulot en cas de panne de tokens » | Fait : ce fichier, mis à jour et poussé à chaque lot | — |
 | « la gti arrive , prepare nouvelle conduite poids etc chassi repartition hauteur bruit rauque etc pour acuellir le modele 3d chatgpt et aussi faire un le un menu selection des vehicules » | Menu : Fait 0.2.361. Conduite, poids, châssis, répartition, hauteur et son rauque : Fait 0.2.369 | G4 |
 | « modele gti ok dispo sur le github » ; « c ok modele gti terminé par chatgpt » | Fait 0.2.361 : le modèle r6 roule dans le jeu, toute la grille en 205 | G4 à G7 |
@@ -146,7 +148,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | Demande de David | État | Lot |
 |---|---|---|
 | « la minimap aussi prend l'exemple des capture que je t'avais envoyées de la minimap de la tv » ; « que la map et les points des adversaire pas les noms » ; « pour les maps longues, il faudra faire un systeme de zoom sur zone pour permettre d'anticiper les virages » ; « ecris pas virage, juste les numeros mm le 1 » | Fait 0.2.359 | — |
-| « ces ronds de fumées c'est nase ça fait vieille 3D » | Fait 0.2.358 pour les gerbes d'eau. La fumée des pneus reste en boules | F1 |
+| « ces ronds de fumées c'est nase ça fait vieille 3D » | Fait 0.2.358 pour les gerbes d'eau. La fumée des pneus et les projections de terre, de boue et de neige ont été reprises en 0.2.400 | F1 |
 | « pas d'arc en ciel ça fait lgbt, reste plus sobre » (vignettes du menu) | Fait 0.2.356 : vignette sobre | — |
 | « ça fait trop quadrillage regulier les gouttes sur ecran, faudra rendre ça plus realiste random » | Fait 0.2.357 | — |
 | « pluie plus intense il faut au moins 3 niveauw de pluie dont un vraiment enervé et aussi de la grele avec grelons visibles en l'air et au sol . fonte aussi en eau au bout d'un certain temps, s'appliquer sur le climat lenjour nuit les saisons et vegetation faune flore, environnement impressionant et massifs, effet wahou a chaque circuit » ; « oui tu fais genre les 4 saisons avec un climat différent selon saison etc » | Déluge : Fait 0.2.357 (M1). Grêle et climat par saison : À faire | M2, S1 |

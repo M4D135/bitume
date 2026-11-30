@@ -1,0 +1,230 @@
+{
+  "definition": "Comparaison alternée ancienne/nouvelle dans des processus Node 24 neufs sur chaque machine. La série finale utilise le décor publié, la série précédente le même calcul de Val-Brûlé avant l’ajout des pauses entre les pigments saisonniers. Le total inclut tout le décor. En mode progressif la mesure est la plus longue étape individuelle.",
+  "seuil_total_ms": 150,
+  "essais": [
+    {
+      "url": "https://github.com/M4D135/bitume/actions/runs/46472992302",
+      "machines": [
+        {
+          "modele": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "runner": "val-brule-froid-1",
+          "temps": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 155.64,
+              "max_ms": 162.74,
+              "plus_150_ms": 9
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 137.07,
+              "max_ms": 141.14,
+              "plus_150_ms": 0
+            }
+          },
+          "progressif": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 43.51,
+              "max_ms": 53.34,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 13.21,
+              "max_ms": 18.5,
+              "plus_150_ms": 0
+            }
+          }
+        },
+        {
+          "modele": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "runner": "val-brule-froid-2",
+          "temps": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 126.54,
+              "max_ms": 132.25,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 112.9,
+              "max_ms": 133.75,
+              "plus_150_ms": 0
+            }
+          },
+          "progressif": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 41.36,
+              "max_ms": 45.75,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 10.46,
+              "max_ms": 11.65,
+              "plus_150_ms": 0
+            }
+          }
+        },
+        {
+          "modele": "AMD EPYC 9V74 80-Core Processor",
+          "runner": "val-brule-froid-3",
+          "temps": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 125.3,
+              "max_ms": 199.05,
+              "plus_150_ms": 1
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 109.69,
+              "max_ms": 116.85,
+              "plus_150_ms": 0
+            }
+          },
+          "progressif": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 35.44,
+              "max_ms": 41.97,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 10.28,
+              "max_ms": 12.28,
+              "plus_150_ms": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/M4D135/bitume/actions/runs/46473777480",
+      "machines": [
+        {
+          "modele": "AMD EPYC 7763 64-Core Processor",
+          "runner": "val-brule-froid-1",
+          "temps": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 180.81,
+              "max_ms": 195.73,
+              "plus_150_ms": 10
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 160.87,
+              "max_ms": 170.44,
+              "plus_150_ms": 10
+            }
+          },
+          "progressif": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 51.44,
+              "max_ms": 60.76,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 15.36,
+              "max_ms": 16.38,
+              "plus_150_ms": 0
+            }
+          }
+        },
+        {
+          "modele": "AMD EPYC 7763 64-Core Processor",
+          "runner": "val-brule-froid-2",
+          "temps": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 175.89,
+              "max_ms": 194.09,
+              "plus_150_ms": 10
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 149.38,
+              "max_ms": 159.42,
+              "plus_150_ms": 4
+            }
+          },
+          "progressif": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 51.91,
+              "max_ms": 61.36,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 14.54,
+              "max_ms": 16.39,
+              "plus_150_ms": 0
+            }
+          }
+        },
+        {
+          "modele": "AMD EPYC 7763 64-Core Processor",
+          "runner": "val-brule-froid-3",
+          "temps": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 163.35,
+              "max_ms": 186.27,
+              "plus_150_ms": 10
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 143.65,
+              "max_ms": 152.89,
+              "plus_150_ms": 2
+            }
+          },
+          "progressif": {
+            "base": {
+              "n": 10,
+              "mediane_ms": 46.35,
+              "max_ms": 58.47,
+              "plus_150_ms": 0
+            },
+            "candidat": {
+              "n": 10,
+              "mediane_ms": 13.32,
+              "max_ms": 14.2,
+              "plus_150_ms": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "geometrie_du_catalogue_ete_hiver": [
+    "forets-du-pacifique ete 340 40332cdc5e17c76cd4ec2f0bbad749970f47079b2b3b0a0539cef0740d454ca9",
+    "forets-du-pacifique hiver 340 017b5a49df2e9a97d67d7e4521996b9b2ceeeccefb3338113a2c96cb8b895d89",
+    "marseille ete 256 ff5e622f09b99fbdccebe94cf48dafcc75bfcf3d7cfe76afb11ed037b10b7cd3",
+    "marseille hiver 256 1c2db02944b8d8f7e2f104098eaf5b5368d7b390ad62fa500a1fbd07cf3703e1",
+    "karst-et-lagon ete 355 3e583a249e12584fba9ef3288fdaf100cdd540a5d54ec04ff4da5d47b2ebf5bb",
+    "karst-et-lagon hiver 355 e3129f2e8293fe6c80919133be07779e724f31ce381ccc110f8e22cc20b14c47",
+    "sierra ete 206 3377a67cfae3c7bed4f0167eceba8db2f266ca098f4479f3bc6d2ffb43772d92",
+    "sierra hiver 206 031eaaef2559fc479a3d86cb97f9aa36b5091c9f42a4327c0c0caff9d42cdb2c",
+    "nord-atlantique ete 353 8d82fe03d54a85d6c8c0259b669627319a93c7dfdb6faf7be4534e17d53bcc85",
+    "nord-atlantique hiver 353 07682f64cc5090a16722e8f496892dad126ea0e8d2face842e7aaab4029bfc73",
+    "route-des-cimes ete 335 5c8ab7fc75e5b9cb478862dcac74c277e83f4d5417722492b7c7e711402ce14a",
+    "route-des-cimes hiver 335 1242e7432376110af8513ebf8eba50eb8aab0a4bd08cf554fb160d540ced3480",
+    "larche ete 1484 85cf5397d18bc433a3a9a6eb229fa529c5084977390f25f21ad900416dd953b6",
+    "larche hiver 1484 474f28594ed1a1e86e1c89390f33026e19029596e4912fd8b817fbbc3831e7bb",
+    "baikal ete 220 58993b6b7c4c2fd72f17183174365ec68983bde50f14bd71d7e354a6933c2d15",
+    "baikal hiver 220 b21ff3527dfe624bf70cb52bd5fb2f6913638abe94151f2a96e5e4affdb1da8b",
+    "ovale-des-forges ete 83 f0c710dc837277634819380bde86b14e0f551eb34661ca5118d6a6712ca98208",
+    "ovale-des-forges hiver 83 ac8751b658ce71960e331c6b9019e4ab3fce61cc734dcc0ba9ad5f31daba6c54",
+    "grand-huit ete 81 ccff664da1a99cae57b61ec5e195c91e0f1d3c41b9e0982fbd4d2fbfeb544e2c",
+    "grand-huit hiver 81 1edf65518b88a7dbf46eaf3b9d7f920caa721271e35d035c5b7a6f60b08ac18c"
+  ]
+}

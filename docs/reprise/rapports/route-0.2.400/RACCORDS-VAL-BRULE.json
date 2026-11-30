@@ -1,0 +1,78 @@
+{
+  "version": "V0.2.400",
+  "rs": [
+    {
+      "vehicule": "205",
+      "id": "forets-du-pacifique",
+      "route": {
+        "debut": 2117.5751553432683,
+        "fin": 2483.138311383238
+      },
+      "dep": 2060,
+      "cible": 2510,
+      "arrivee": 2510.2064588441244,
+      "duree": 12.733333333333333,
+      "deltaSMax": 0.7028329275126453,
+      "deltaYMax": 0.023162007331848145,
+      "vitesseMin": 28.719684270313717,
+      "replacements": 0,
+      "ecartMax": 4.621191852776744,
+      "sol": null
+    },
+    {
+      "vehicule": "205",
+      "id": "forets-du-pacifique",
+      "route": {
+        "debut": 7477.3121761064285,
+        "fin": 7845.3633913341
+      },
+      "dep": 7420,
+      "cible": 7890,
+      "arrivee": 7890.206182497495,
+      "duree": 12.966666666666667,
+      "deltaSMax": 0.7045826795838366,
+      "deltaYMax": 0.016813278198242188,
+      "vitesseMin": 29.03359924715501,
+      "replacements": 0,
+      "ecartMax": 4.509391061355218,
+      "sol": null
+    },
+    {
+      "vehicule": "monoplace",
+      "id": "forets-du-pacifique",
+      "route": {
+        "debut": 2117.5751553432683,
+        "fin": 2483.138311383238
+      },
+      "dep": 2060,
+      "cible": 2510,
+      "arrivee": 2511.0260513859084,
+      "duree": 8.083333333333334,
+      "deltaSMax": 1.123456556299061,
+      "deltaYMax": 0.03522849082946777,
+      "vitesseMin": 39.96945096615817,
+      "replacements": 0,
+      "ecartMax": 4.966587400978162,
+      "sol": null
+    },
+    {
+      "vehicule": "monoplace",
+      "id": "forets-du-pacifique",
+      "route": {
+        "debut": 7477.3121761064285,
+        "fin": 7845.3633913341
+      },
+      "dep": 7420,
+      "cible": 7890,
+      "arrivee": 7890.891207982753,
+      "duree": 8.35,
+      "deltaSMax": 1.1206841129023815,
+      "deltaYMax": 0.029659748077392578,
+      "vitesseMin": 39.98844917517171,
+      "replacements": 0,
+      "ecartMax": 4.772919350515331,
+      "sol": null
+    }
+  ],
+  "erreurs": []
+}
