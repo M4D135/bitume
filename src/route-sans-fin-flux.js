@@ -586,8 +586,22 @@
           q.visibilite = B.visibiliteRaycast ? B.visibiliteRaycast.creer(q.decor) : null;
           q.etape = 3;
         } else if (q.etape === 3) {
-          q.animaux = flux.callbacks.creerAnimaux ? flux.callbacks.creerAnimaux(q.c, q.decor, S) : null;
-          q.etape = 4;
+          if (!q.peuplement) q.peuplement = flux.callbacks.creerAnimauxEtapes?.(q.c, q.decor, S);
+          if (q.peuplement) {
+            let pas;
+            do { pas = q.peuplement.next(); }
+            while (!pas.done && maintenant() - te < budgetMs);
+            q.coutPeuplement = (q.coutPeuplement || 0) + maintenant() - te;
+            if (pas.done) {
+              q.animaux = pas.value;
+              q.animaux.dureeCreation = q.coutPeuplement;
+              q.peuplement = null;
+              q.etape = 4;
+            }
+          } else {
+            q.animaux = flux.callbacks.creerAnimaux?.(q.c, q.decor, S) || null;
+            q.etape = 4;
+          }
         } else if (q.etape === 4) {
           const carte = flux.callbacks.creerPlan ? flux.callbacks.creerPlan(q.c) : { fond: null, plan: null };
           q.fond = carte.fond; q.plan = carte.plan;

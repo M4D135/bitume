@@ -54,3 +54,53 @@ B.routeSansFinFlux.recyclerMonde(retrait,{dispose(){finaux++;}});
 B.routeSansFinFlux.detruire(retrait);
 assert.equal(vivants,0);
 assert.equal(finaux,2);
+
+// Le peuplement consomme seulement son temps CPU et supporte le remplacement de la cible
+// entre deux tirages. Une longue attente avant l'image suivante ne fait pas avancer le générateur.
+const performanceNative = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+let horloge = 0;
+try {
+  Object.defineProperty(globalThis, 'performance', { configurable:true, value:{ now:() => horloge } });
+  let appels = 0, ouvertures = 0;
+  const faune = { dureeCreation:0 };
+  const nouveauFlux = () => {
+    const f = B.routeSansFinFlux.creer({
+      creerAnimauxEtapes() {
+        ouvertures++;
+        return (function* () {
+          appels++; horloge += 2; yield;
+          appels++; horloge += 3; yield;
+          appels++; horloge += 1; return faune;
+        })();
+      },
+    });
+    f.cuisson = { etape:3, c:{}, decor:{} };
+    return f;
+  };
+  const f = nouveauFlux();
+  for (const cout of [2,3,1]) {
+    const avant = horloge;
+    B.routeSansFinFlux.avancerCadre(f,null,1);
+    assert.equal(horloge-avant,cout);
+    horloge += 500;
+  }
+  assert.equal(ouvertures,1);
+  assert.equal(appels,3);
+  assert.equal(f.cuisson.etape,4);
+  assert.equal(f.cuisson.animaux,faune);
+  assert.equal(faune.dureeCreation,6);
+  B.routeSansFinFlux.detruire(f);
+
+  const remplace = nouveauFlux();
+  let libere = 0;
+  remplace.cuisson.montage = {world:{dispose(){libere++;}}};
+  B.routeSansFinFlux.avancerCadre(remplace,null,1);
+  assert.equal(remplace.cuisson.etape,3);
+  B.routeSansFinFlux.demander(remplace,{...cible,cle:'autre'},params);
+  assert.equal(remplace.cuisson,null);
+  B.routeSansFinFlux.detruire(remplace);
+  assert.equal(libere,1);
+  assert.equal(appels,4);
+} finally {
+  Object.defineProperty(globalThis, 'performance', performanceNative);
+}

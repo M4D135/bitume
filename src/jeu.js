@@ -453,7 +453,7 @@
     return B.routeSansFinFlux.creer({
       parametres: S => parametresFluxSansFin(S || session),
       preparerRendu: preparerRenduSansFin,
-      creerAnimaux: (c, decor, S) => {
+      creerAnimauxEtapes: (c, decor, S) => {
         if (!B.animaux || reglages.faune === 'off' || !S?.nature) return null;
         const nature = S.nature;
         const reelle = nature.horlogeReelle && B.conditionsCourse && B.conditionsCourse.nuitReelle;
@@ -461,7 +461,7 @@
           saison: B.saisons.normaliser(S.conditions.saison), moment: nature.moment,
           nuit: reelle ? B.conditionsCourse.nuitReelle(nature.dateDepart != null ? nature.dateDepart : Date.now(), nature.horlogeReelle) : undefined
         };
-        return B.animaux.creer(c, decor, options);
+        return B.animaux.creerEtapes(c, decor, options);
       },
       creerPlan: c => {
         const fond = document.createElement('canvas'); fond.width = fond.height = 220;

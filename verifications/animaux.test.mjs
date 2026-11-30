@@ -390,4 +390,23 @@ verifier('course reprise du départ : mêmes bêtes, mêmes trajets', () => {
   assert.equal(a.k, nuit.k); assert.deepEqual(Array.from(a.cour), Array.from(nuit.cour)); assert.deepEqual(Array.from(a.cer), Array.from(nuit.cer));
 });
 
+verifier('deux peuplements entrelacés gardent les groupes, poses, couleurs et graines du départ', () => {
+  const { c, decor } = circuit('cote', 'hiver');
+  const prepare = Object.create(decor);
+  Object.defineProperty(prepare, 'grilleAnimaux', { value: A.grille(c, decor) });
+  const options = [{ saison:'hiver', graine:18496 }, { saison:'hiver', graine:1321 }];
+  const reference = options.map(o => A.creer(c, prepare, o));
+  const etapes = options.map(o => A.creerEtapes(c, prepare, o));
+  const pas = etapes.map(travail => travail.next());
+  assert(pas.every(p => !p.done));
+  while (pas.some(p => !p.done)) {
+    for (let i = 0; i < pas.length; i++) if (!pas[i].done) pas[i] = etapes[i].next();
+  }
+  for (let i = 0; i < pas.length; i++) {
+    const { dureeCreation: mesure, ...a } = reference[i];
+    const { dureeCreation: ecoulee, ...b } = pas[i].value;
+    assert.deepEqual(b, a);
+  }
+});
+
 console.log(controles + ' contrôles animaux');

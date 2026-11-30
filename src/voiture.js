@@ -2017,18 +2017,27 @@
     let jeu = e[cle];
     if (!jeu) jeu = e[cle] = { objets:pieces.map(b => ({shape:'bevel',mat:7,color:b.couleur,
       p:trois(),r:trois(),s:[b.largeur,0,b.epaisseur],overlay,surface:'object'})),
-      a:trois(), b:trois(), axe:new Float64Array(4), centre:trois(), rotation:new Float64Array(9) };
+      reperes:pieces.map(() => ({centre:trois(), rotation:new Float64Array(9)})),
+      angle:NaN, a:trois(), b:trois(), axe:new Float64Array(3) };
     const angle = B.voiture205.angleBalais(mod.surfaceVerre.cycleBalais);
+    // À l’arrêt du balai, son repère sur le pare-brise reste fixe pendant que la caisse roule.
+    if (angle !== jeu.angle) {
+      for (let i=0; i<pieces.length; i++) {
+        const a=jeu.a, b=jeu.b, repere=jeu.reperes[i], R=repere.rotation;
+        B.voiture205.segmentBalai(pieces[i],angle,a,b);
+        for (let k=0;k<3;k++) { jeu.axe[k]=b[k]-a[k]; repere.centre[k]=(a[k]+b[k])*.5; }
+        const l=Math.hypot(jeu.axe[0],jeu.axe[1],jeu.axe[2]);
+        for (let k=0;k<3;k++) R[3+k]=jeu.axe[k]/l;
+        const nx=-.80*R[5],ny=.60*R[5],nz=.80*R[3]-.60*R[4],n=Math.hypot(nx,ny,nz);
+        R[0]=nx/n; R[1]=ny/n; R[2]=nz/n;
+        R[6]=R[1]*R[5]-R[2]*R[4]; R[7]=R[2]*R[3]-R[0]*R[5]; R[8]=R[0]*R[4]-R[1]*R[3];
+        jeu.objets[i].s[1]=l+.001;
+      }
+      jeu.angle=angle;
+    }
     for (let i=0; i<pieces.length; i++) {
-      const o=jeu.objets[i], a=jeu.a, b=jeu.b, R=jeu.rotation;
-      B.voiture205.segmentBalai(pieces[i],angle,a,b);
-      for (let k=0;k<3;k++) { jeu.axe[k]=b[k]-a[k]; jeu.centre[k]=(a[k]+b[k])*.5; }
-      const l=Math.hypot(jeu.axe[0],jeu.axe[1],jeu.axe[2]);
-      for (let k=0;k<3;k++) R[3+k]=jeu.axe[k]/l;
-      const nx=-.80*R[5],ny=.60*R[5],nz=.80*R[3]-.60*R[4],n=Math.hypot(nx,ny,nz);
-      R[0]=nx/n; R[1]=ny/n; R[2]=nz/n;
-      R[6]=R[1]*R[5]-R[2]*R[4]; R[7]=R[2]*R[3]-R[0]*R[5]; R[8]=R[0]*R[4]-R[1]*R[3];
-      monde(o.p,M,jeu.centre,ev.p); anglesPiloteProduit(o.r,M,R); o.s[1]=l+.001;
+      const o=jeu.objets[i], repere=jeu.reperes[i];
+      monde(o.p,M,repere.centre,ev.p); anglesPiloteProduit(o.r,M,repere.rotation);
       sortie.push(o);
     }
   }

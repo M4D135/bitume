@@ -43,19 +43,60 @@
     return [cy * cz * sx + sy * sz * cx, sy * cz * cx + cy * sz * sx,
       cy * sz * cx - sy * cz * sx, cy * cz * cx - sy * sz * sx];
   }
+  // Distance au sommet témoin : si le point est à moins de la moitié de la
+  // distance de tout segment écarté, l’inégalité triangulaire garantit que
+  // le sommet est plus proche. Les sept segments conservés contiennent ce sommet.
+  const rayonsProjection = new WeakMap();
+  function rayonProjection2(c, sommet) {
+    let rayons = rayonsProjection.get(c);
+    if (!rayons) { rayons = new Float64Array(c.n); rayonsProjection.set(c, rayons); }
+    if (rayons[sommet] !== 0) return rayons[sommet];
+    const x = c.x[sommet], z = c.z[sommet];
+    const debut = c.ouvert ? Math.max(0, sommet - 12) : sommet - 12;
+    const fin = c.ouvert ? Math.min(c.n - 2, sommet + 12) : sommet + 12;
+    let distance2 = Infinity, echelle = 1;
+    for (let k = debut; k <= fin; k++) {
+      if (k >= sommet - 3 && k <= sommet + 3) continue;
+      const i = (k + c.n) % c.n, j = i + 1 === c.n ? 0 : i + 1;
+      const ax = c.x[i] - x, bx = c.x[j] - x, az = c.z[i] - z, bz = c.z[j] - z;
+      // Le rectangle du segment donne une borne inférieure, même dans une épingle.
+      const dx = Math.max(0, Math.min(ax, bx), -Math.max(ax, bx));
+      const dz = Math.max(0, Math.min(az, bz), -Math.max(az, bz));
+      distance2 = Math.min(distance2, dx * dx + dz * dz);
+      echelle = Math.max(echelle, Math.abs(ax), Math.abs(bx), Math.abs(az), Math.abs(bz));
+    }
+    const marge = 1e-6 + 1e-12 * (echelle + Math.abs(x) + Math.abs(z));
+    const rayon = .5 * Math.sqrt(distance2) - marge;
+    return rayons[sommet] = rayon > 0 ? rayon * rayon : -1;
+  }
   function projeter(c, x, z, s, out, y) {
     let best = Infinity, bestS = s, numerateur = 0, norme2 = 0, centre = Math.floor(wrap(s, c.longueur) / c.pas);
+    // Le sommet au voisinage de la dernière abscisse fait partie de la recherche.
+    // Sa distance de Manhattan majore la distance à la piste. La marge de 1 m
+    // garde aussi les segments aux limites numériques du carré.
+    const sommet = clamp(centre, 0, c.n - 1);
+    const marge = Math.abs(x - c.x[sommet]) + Math.abs(z - c.z[sommet]) + 1;
+    const xmin = x - marge, xmax = x + marge, zmin = z - marge, zmax = z + marge;
     function cherche(radius) {
-      for (let k = -radius; k <= radius; k++) {
-        const i = c.ouvert ? centre + k : (centre + k + c.n) % c.n;
-        if (c.ouvert && (i < 0 || i >= c.n - 1)) continue;
-        const j = (i + 1) % c.n, dx = c.x[j] - c.x[i], dz = c.z[j] - c.z[i];
-        const l2 = dx * dx + dz * dz, t = l2 > 0 ? clamp(((x - c.x[i]) * dx + (z - c.z[i]) * dz) / l2, 0, 1) : 0;
-        const ex = x - c.x[i] - t * dx, ez = z - c.z[i] - t * dz, d2 = ex * ex + ez * ez;
+      const n = c.n;
+      const debut = c.ouvert ? Math.max(0, centre - radius) : centre - radius;
+      const fin = c.ouvert ? Math.min(n - 2, centre + radius) : centre + radius;
+      for (let k = debut; k <= fin; k++) {
+        const i = k >= 0 && k < n ? k : (k + n) % n;
+        const j = i + 1 === n ? 0 : i + 1;
+        const ax = c.x[i], az = c.z[i], bx = c.x[j], bz = c.z[j];
+        if ((ax < xmin && bx < xmin) || (ax > xmax && bx > xmax) ||
+            (az < zmin && bz < zmin) || (az > zmax && bz > zmax)) continue;
+        const dx = bx - ax, dz = bz - az, rx = x - ax, rz = z - az;
+        const l2 = dx * dx + dz * dz, t = l2 > 0 ? clamp((rx * dx + rz * dz) / l2, 0, 1) : 0;
+        const ex = rx - t * dx, ez = rz - t * dz, d2 = ex * ex + ez * ez;
         if (d2 < best) { best = d2; bestS = (i + t) * c.pas; numerateur = ez * dx - ex * dz; norme2 = l2; }
       }
     }
-    cherche(12);
+    const dxSommet = x - c.x[sommet], dzSommet = z - c.z[sommet];
+    const certifie = c.n > 25 && centre === sommet &&
+      dxSommet * dxSommet + dzSommet * dzSommet < rayonProjection2(c, sommet);
+    cherche(certifie ? 3 : 12);
     // Sur le bitume, l'axe local suffit. Une fois sorti du bord, le lacet voisin d'un chemin
     // se projette dans le monde avant toute recherche globale : il peut être à plus de 100 m.
     const demi = c.largeur * .5, precedent = out.rallye?.chemin;

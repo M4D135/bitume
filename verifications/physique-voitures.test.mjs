@@ -37,6 +37,38 @@ function avancer(s, secondes, cmd = NEUTRE, observer) {
 }
 function test(nom, f) { try { f(); n++; console.log('ok  ' + nom); } catch (e) { console.error('KO  ' + nom); throw e; } }
 
+test('projection sur une épingle ouverte : bras voisins, ex æquo et corde nulle', () => {
+  const x = [...Array.from({ length: 16 }, (_, i) => i * 2),
+    ...Array.from({ length: 16 }, (_, i) => 30 - i * 2)];
+  const z = x.map((_, i) => i < 16 ? 0 : 4);
+  x.splice(18, 0, x[18]); z.splice(18, 0, z[18]); // deux sommets successifs confondus
+  const c = { x, z, n: x.length, pas: 2, longueur: x.length * 2, largeur: 8, ouvert: true };
+  const borner = (p, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), p));
+  // Oracle pour ce tracé orthogonal : la projection sur un segment se calcule
+  // en bornant chaque coordonnée séparément, sans produit scalaire.
+  function attendu(px, pz, centre) {
+    let minimum = Infinity, s, d;
+    for (let i = Math.max(0, centre - 12); i <= Math.min(c.n - 2, centre + 12); i++) {
+      const dx = x[i+1] - x[i], dz = z[i+1] - z[i];
+      const qx = borner(px, x[i], x[i+1]), qz = borner(pz, z[i], z[i+1]);
+      const distance2 = (px-qx)**2 + (pz-qz)**2;
+      if (distance2 >= minimum) continue; // l'ordre de parcours départage l'égalité
+      minimum = distance2;
+      const t = dx ? (qx-x[i])/dx : dz ? (qz-z[i])/dz : 0;
+      s = (i+t)*c.pas;
+      d = dx ? Math.sign(dx)*(pz-qz) : dz ? -Math.sign(dz)*(px-qx) : 0;
+    }
+    return [s, d || 0];
+  }
+  for (const centre of [0, 8, 12, 15, 18, 21, 26, c.n-1]) {
+    for (const px of [-1, 0, 17, 23, 26, 30, 31]) for (const pz of [0, 2-1e-9, 2, 2+1e-9, 4]) {
+      const q = B.physique.projeter(c, px, pz, centre*c.pas, {});
+      const [s,d] = attendu(px,pz,centre);
+      near(q.s,s,1e-12,'abscisse'); near(q.d,d,1e-12,'écart signé');
+    }
+  }
+});
+
 test('les voitures sont des acteurs dynamiques natifs de 600 kg, avec centre de masse et inertie', () => {
   const s = fixture();
   try {

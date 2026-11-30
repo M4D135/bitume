@@ -1432,9 +1432,10 @@
     const d0 = e.famille === 'echassier' ? Math.max(hab.d[0], D_MIN + 10 + hab.rayon) : hab.d[0];
     return [d0, Math.max(d0 + 25, Math.min(hab.d[1], e.fuite * 1.45))];
   }
-  function choisirDomaine(etat, e, cle, rnd, hab, bande, debut, fin) {
+  function* choisirDomaine(etat, e, cle, rnd, hab, bande, debut, fin) {
     const c = etat.c, G = etat.G;
     for (let essai = 0; essai < 700; essai++) {
+      if ((essai & 127) === 0) yield;
       const relache = essai >= 450, hb = relache ? hab.relache : hab, serre = bande && essai < 300, b = serre ? bande : hab.d;
       const i = Math.floor(debut + rnd() * (fin - debut)), cote = rnd() < .5 ? -1 : 1;
       const bord = cote > 0 ? (c.largeurD ? c.largeurD[i] : c.largeur / 2 || 5) : (c.largeurG ? c.largeurG[i] : c.largeur / 2 || 5);
@@ -1560,7 +1561,7 @@
     v.stats.vues = v.nombre;
     return v.nombre;
   }
-  function peupler(etat, theme, debutCourse, finCourse, rnd) {
+  function* peupler(etat, theme, debutCourse, finCourse, rnd) {
     const { c, saison } = etat;
     const longueur = finCourse - debutCourse;
     const terrestres = BIOMES[theme].filter(cle => AU_SOL.has(ESPECES[cle].famille)
@@ -1583,7 +1584,7 @@
           const secteur = g * terrestres.length + terrestres.indexOf(cle);
           const debut = Math.min(c.n - 1, Math.max(c.tronconsThemes ? Math.ceil(debutCourse / c.pas) : 0, Math.floor((debutCourse + secteur * pasSecteur) / c.pas)));
           const fin = Math.min(c.n, Math.ceil((debutCourse + (secteur + 1) * pasSecteur) / c.pas));
-          const dom = choisirDomaine(etat, e, cle, rnd, hab, g === 0 ? bandeDe(e, hab) : null, debut, fin);
+          const dom = yield* choisirDomaine(etat, e, cle, rnd, hab, g === 0 ? bandeDe(e, hab) : null, debut, fin);
           if (!dom) continue;
           const n = Math.min(6, e.effectif[0] + Math.floor(rnd() * (e.effectif[1] - e.effectif[0] + 1)));
           const grp = { e, cle, md, famille: e.famille, hx: dom.x, hz: dom.z, s: dom.s, hr: hab.rayon, dAxe: dom.d, hab: dom.hab, rx: dom.x, rz: dom.z, refuge: false, debut: 0, n, index: etat.groupes.length,
@@ -1597,13 +1598,19 @@
         if (!places) etat.absentes.push({ cle, raison: 'habitat' });
       } else {
         const nombre = e.famille === 'migrateur' || e.famille === 'marin' ? 2 : Math.max(2, Math.round(longueur / 650));
-        const v = placerVolants(etat, e, cle, md, nombre, rnd, debutCourse, finCourse);
+        const v = yield* placerVolants(etat, e, cle, md, nombre, rnd, debutCourse, finCourse);
         etat.especes.push({ cle, groupes: v });
         if (!v) etat.absentes.push({ cle, raison: 'habitat' });
       }
     }
   }
-  function creer(c, decor, options = {}) {
+  function creer(c, decor, options) {
+    const etapes = creerEtapes(c, decor, options);
+    let pas;
+    do { pas = etapes.next(); } while (!pas.done);
+    return pas.value;
+  }
+  function* creerEtapes(c, decor, options = {}) {
     const t0 = (globalThis.performance && performance.now) ? performance.now() : 0;
     const theme = c.id === 'marseille' ? 'marseille' : BIOMES[c.theme] ? c.theme : 'foret', saison = (B.saisons && B.saisons.normaliser) ? B.saisons.normaliser(options.saison) : (options.saison || 'ete');
     const graine = ((options.graine === undefined ? (c.graine || 1) : options.graine) ^ hacher('animaux:' + theme)) >>> 0, rnd = generateur(graine);
@@ -1616,9 +1623,10 @@
     if (secteurs) {
       for (const plage of secteurs.plages) {
         const debut = Math.max(plage.debut, debutCourse), fin = Math.min(plage.fin, finCourse);
-        if (fin - debut >= c.pas) peupler(etat, BIOMES[plage.theme] ? plage.theme : theme, debut, fin, rnd);
+        if (fin - debut >= c.pas) yield* peupler(etat, BIOMES[plage.theme] ? plage.theme : theme, debut, fin, rnd);
       }
-    } else peupler(etat, theme, debutCourse, finCourse, rnd);
+    } else yield* peupler(etat, theme, debutCourse, finCourse, rnd);
+    yield;
     // membres : positions en tournesol autour du centre, sexe, âge, taille, robe ; activités décalées
     let total = 0;
     for (const g of etat.groupes) { g.debut = total; total += g.n; }
@@ -1626,6 +1634,7 @@
     etat.prec = new Float64Array(total * NP); etat.cour = new Float64Array(total * NP); etat.cer = new Float64Array(total * NC);
     etat.gs = new Float64Array(etat.groupes.length * NG); etat.graines = new Uint32Array(etat.groupes.length);
     for (const g of etat.groupes) {
+      if ((g.index & 7) === 0) yield;
       const e = g.e, o = g.index * NG, jeunes = e.jeunes && e.jeunes.saisons.includes(saison);
       etat.graines[g.index] = (graine ^ Math.imul(g.index + 1, 0x9E3779B1)) >>> 0;
       etat.gs[o + GHAB] = 1; etat.gs[o + GDMIN] = 1e9; etat.gs[o + GCX] = g.hx; etat.gs[o + GCZ] = g.hz; etat.gs[o + GRETOUR] = 16 + rnd() * 14;
@@ -1668,7 +1677,7 @@
     etat.volParOiseau = new Uint16Array(entites - total);
     etat.volants.forEach((f, index) => etat.volParOiseau.fill(index, f.premier, f.premier + f.n));
     etat.vues = [];
-    for (let v = 0; v < MAX_VUES; v++) etat.vues.push(creerVue(entites));
+    for (let v = 0; v < MAX_VUES; v++) { yield; etat.vues.push(creerVue(entites)); }
     etat.visibilite = { nombre: 0, champs: new Float64Array(MAX_CHAMPS * NB_CHAMP),
       actifs: new Uint8Array(etat.groupes.length), horloges: new Float64Array(etat.groupes.length),
       reveil: new Float64Array(etat.groupes.length).fill(-Infinity),
@@ -1687,7 +1696,7 @@
 
   // Volants : trajectoires fermées, fonctions du seul temps (planeurs en thermique, côtiers en boucle au-dessus de
   // l'eau, oies en V qui traversent le ciel, baleines qui sondent au large).
-  function placerVolants(etat, e, cle, md, nG, rnd, debutCourse, finCourse) {
+  function* placerVolants(etat, e, cle, md, nG, rnd, debutCourse, finCourse) {
     const c = etat.c, G = etat.G;
     let places = 0;
     for (let g = 0; g < nG; g++) {
@@ -1706,6 +1715,7 @@
         if (baie && (baie.s < debutCourse + g*secteur || baie.s >= debutCourse+(g+1)*secteur || !baie.mouillage)) continue;
         let trouve = null;
         for (let essai = 0; essai < 900 && !trouve; essai++) {
+          if ((essai & 127) === 0) yield;
           const i = point(), cote = rnd() < .5 ? -1 : 1, d = marin ? 55 + rnd() * 65 : 24 + rnd() * 48;
           const angle=baie && essai ? rnd()*TAU : 0, rayon=baie && essai ? rnd()*32 : 0;
           const x = baie ? baie.mouillage.x+Math.cos(angle)*rayon : c.x[i]-Math.sin(c.cap[i])*cote*d;
@@ -2359,6 +2369,6 @@
   }
 
   B.animaux = { PAS, MAX_VUES, D_MIN, QUALITES, BUDGETS, ESPECES, BIOMES, MODELES, FORMES, NOMS_ETATS, PIECES_MAX: MAX_PIECES,
-    BANDES_ABORDS, GARDE_BORD, PORTEE_VUES, MAX_CHAMPS, selectionnerVues, creer, grille, grilleEtapes, repartir, pas, dessiner, qualite, stats, planche, solExact, praticable, cellule, nuitA, poseVolant, poseAnimal,
+    BANDES_ABORDS, GARDE_BORD, PORTEE_VUES, MAX_CHAMPS, selectionnerVues, creer, creerEtapes, grille, grilleEtapes, repartir, pas, dessiner, qualite, stats, planche, solExact, praticable, cellule, nuitA, poseVolant, poseAnimal,
     get trianglesFormes() { return trianglesFormes; }, dureeChargement };
 })(globalThis.BITUME = globalThis.BITUME || {});
