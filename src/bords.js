@@ -359,6 +359,8 @@
             const houppe = { shape: 'foliage', p: [p[0], p[1] + h * .8, p[2]], s: [h * .68 * echelleX, h * .4, h * .68 * echelleZ], r: rotation, mat: 11, color: [.16, .3, .11] };
             if (fine && B.botanique) {
               tronc.mat = B.botanique.matiere('ecorce');
+              objets.push({ shape: B.botanique.RAMURE_ALLEE, p: [p[0], p[1] + h*.69, p[2]],
+                s: [h*.68*echelleX, h*.4, h*.68*echelleZ], r: rotation, mat: tronc.mat, color: tronc.color });
               objets.push({ ...houppe, shape: B.botanique.COURONNE_ALLEE, mat: B.botanique.matiere('feuillage') });
             } else objets.push(houppe);
             loin.push(houppe);

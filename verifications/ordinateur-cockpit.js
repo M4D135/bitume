@@ -14,10 +14,17 @@
   const attendre = async (condition, message) => {
     const fin = performance.now() + 120000;
     while (!condition()) {
-      if (performance.now() > fin) throw Error(message);
+      if (performance.now() > fin) {
+        const f = S.fluxSansFin;
+        throw Error(message + ' ' + JSON.stringify({ ecran:J.ecran, phase:co.phase, graine:S.seance.graine,
+          horloge:co.horloge, s:co.joueur.etat.s, station:S.seance.cleStation, fenetre:S.c.sansFinFenetre,
+          worker:!!f.worker, cible:f.enVol?.cle, boite:f.boite.length, etape:f.cuisson?.etape, stats:f.stats }));
+      }
       await new Promise(r => setTimeout(r, 40));
     }
   };
+  // Laisser le premier pas de la séance installer sa station avant de placer le pilote.
+  await attendre(() => !!S.seance.station, 'Station initiale absente');
   placer(avant.longueur - 2050);
   await attendre(() => !!S.fluxSansFin.pret, 'La prochaine route ne termine pas sa préparation');
   const prepare = S.fluxSansFin.pret;

@@ -104,9 +104,10 @@ verifier('installer enregistre les dix-huit arbres et le tronc lointain, et refu
   assert.equal(A.installer({}), false);
   const enregistrees = new Map();
   assert.equal(A.installer({ forme: (nom, tri) => enregistrees.set(nom, tri) }), true);
-  assert.equal(enregistrees.size, 26);
+  assert.equal(enregistrees.size, 27);
+  assert(enregistrees.get(A.RAMURE_ALLEE).length < 720);
   const couronne = enregistrees.get(A.COURONNE_ALLEE);
-  assert.equal(couronne.length, 224);
+  assert.equal(couronne.length, 2560);
   for (const t of couronne) {
     assert(t.slice(0, 3).every(p => p.every(x => Math.abs(x) <= .500001)));
     assert(t.slice(3).every(n => Math.abs(Math.hypot(...n) - 1) < 1e-6));

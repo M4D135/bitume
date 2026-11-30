@@ -482,19 +482,36 @@
       pointes: b.verticilles * b.branches + 1 });
   }
   // Houppier seul pour les alignements dont le tronc possède déjà son solide.
-  // Les sept bouquets partagent un maillage instancié et une seule matière.
+  // Les bouquets et leurs extrémités partagent un maillage instancié.
   const COURONNE_ALLEE = 'arbre-couronne-allee';
   let couronneAllee;
   function formeCouronneAllee() {
     if (couronneAllee) return couronneAllee;
     const triangles = [];
-    function bouquet(x, y, z, r) {
-      amas(triangles, [x, y, z], r, 8);
-    }
-    bouquet(0, .13, 0, .40);
-    for (let k = 0; k < 6; k++) {
-      const a = k * PI2 / 6 + .13 * Math.sin(k * 7);
-      bouquet(.30 * Math.cos(a), -.10 + .07 * Math.sin(2 * a), .28 * Math.sin(a), .28 + .04 * Math.cos(3 * a));
+    const tirer = hasard(0x706c6174);
+    // Les charpentières portent plusieurs groupes de feuilles, avec du ciel entre les extrémités.
+    // Un seul maillage partagé. Les petites gerbes cassent le contour même à contre-jour.
+    for (let branche = 0; branche < 10; branche++) {
+      const angle = branche * 2.39996, niveau = branche / 9;
+      const portee = .38 * Math.sqrt(1 - niveau * niveau);
+      const x = portee * Math.cos(angle), z = portee * Math.sin(angle), y = -.27 + .50 * niveau;
+      for (let j = 0; j < 4; j++) {
+        const a = angle + j * 1.58 + tirer() * .45;
+        const d = j ? .095 + tirer() * .052 : 0;
+        const c = [x + d * Math.cos(a), y + .085 * tirer(), z + d * Math.sin(a)];
+        const r = .147 + .055 * tirer();
+        amas(triangles, c, r, 8);
+        for (let k = 0; k < 8; k++) {
+          const az = k * PI2 / 8 + tirer() * .5, ca = Math.cos(az), sa = Math.sin(az);
+          const pied = [c[0] + ca*r*.69, c[1] + (tirer()-.28)*r*.32, c[2] + sa*r*.69];
+          const largeur = r * (.075 + .06*tirer()), long = r*(.28 + .25*tirer());
+          const gauche = [pied[0]+.46*long*ca-largeur*sa, pied[1]+r*.045, pied[2]+.46*long*sa+largeur*ca];
+          const droite = [pied[0]+.46*long*ca+largeur*sa, pied[1]+r*.026, pied[2]+.46*long*sa-largeur*ca];
+          const pointe = [pied[0]+long*ca, pied[1]-r*(.06+.15*tirer()), pied[2]+long*sa];
+          triangle(triangles, pied, gauche, droite, true);
+          triangle(triangles, gauche, pointe, droite, true);
+        }
+      }
     }
     const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
     for (const tri of triangles) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
@@ -506,19 +523,36 @@
       : unite(p.map((v, i) => v * taille[i]))));
     return couronneAllee;
   }
+  const RAMURE_ALLEE = 'ramure-allee';
+  let ramureAllee;
+  function formeRamureAllee() {
+    if (ramureAllee) return ramureAllee;
+    const triangles = [];
+    for (let k = 0; k < 9; k++) {
+      const a = k * 2.39996, y = -.44 + .049*k;
+      const axe = t => [.36*t*Math.cos(a+.18*t), y+.42*t+.10*t*t, .36*t*Math.sin(a+.18*t)];
+      tronc(triangles, axe, 3, .027, .009, 6, SANS_COIFFE);
+      for (const signe of [-1, 1]) {
+        const origine = axe(.64), b = a + signe*.63;
+        branche(triangles, origine, direction(b,.55), .18, -.025, 2, .014, .004, 5, SANS_COIFFE);
+      }
+    }
+    return (ramureAllee = triangles);
+  }
   function installer(rendu) {
     if (!rendu || typeof rendu.forme !== 'function') return false;
     for (const essence of ESSENCES) for (const loin of [false, true]) for (const qualite of QUALITES)
       rendu.forme(nomForme(essence, loin, qualite), forme(essence, loin, qualite));
     for (const loin of [false, true]) for (const qualite of QUALITES)
       rendu.forme(nomFormeNue(loin, qualite), formeNue(loin, qualite));
+    rendu.forme(RAMURE_ALLEE, formeRamureAllee());
     rendu.forme(COURONNE_ALLEE, formeCouronneAllee());
     rendu.forme(TRONC_LOINTAIN, formeTroncLointain());
     return true;
   }
   const matiere = partie => MATIERES[partie];
 
-  B.botanique = { ESSENCES, QUALITES, BUDGETS, SILHOUETTE, MATIERES, TRONC_LOINTAIN, COURONNE_ALLEE, forme, nomForme, formeNue, nomFormeNue, formeTroncLointain,
+  B.botanique = { ESSENCES, QUALITES, BUDGETS, SILHOUETTE, MATIERES, TRONC_LOINTAIN, COURONNE_ALLEE, RAMURE_ALLEE, forme, nomForme, formeNue, nomFormeNue, formeTroncLointain,
     organes, installer, matiere };
   installer(typeof window !== 'undefined' ? window.FRender : globalThis.FRender);
 })(globalThis.BITUME = globalThis.BITUME || {});
