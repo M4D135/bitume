@@ -1,0 +1,34 @@
+name: Banc Val-Brûlé à froid
+on:
+  push:
+    branches: ['bench/val-brule-400']
+permissions:
+  contents: read
+jobs:
+  mesurer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Alterner des processus Node neufs sur la même machine
+        run: |
+          mkdir -p mesures
+          node --version > mesures/environnement.txt
+          lscpu >> mesures/environnement.txt
+          cp src/decor.js "$RUNNER_TEMP/temoin.js"
+          for groupe in 1 2 3 4 5; do
+            for forme in base candidat candidat base; do
+              cp "$RUNNER_TEMP/temoin.js" src/decor.js
+              if [ "$forme" = candidat ]; then git apply banc-froid/candidat.patch; fi
+              node banc-froid/mesure.cjs "$forme" >> mesures/temps.jsonl
+            done
+          done
+          cat mesures/temps.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: val-brule-froid
+          path: mesures/

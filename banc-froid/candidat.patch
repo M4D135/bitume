@@ -1,0 +1,145 @@
+--- a/src/decor.js
++++ b/src/decor.js
+@@ -51,8 +51,8 @@
+     const b = -Math.asin(Math.max(-1, Math.min(1, ax[2])));
+     return [Math.atan2(ay[2], az[2]), b, Math.atan2(ax[1], ax[0])];
+   }
+-  function base(avant, haut) {
+-    const la = Math.hypot(avant[0], avant[1], avant[2]) || 1, x = avant.map(v => v / la);
++  function base(avant, haut, longueur) {
++    const la = (longueur ?? Math.hypot(avant[0], avant[1], avant[2])) || 1, x = avant.map(v => v / la);
+     const p = haut[0] * x[0] + haut[1] * x[1] + haut[2] * x[2];
+     let y = [haut[0] - p * x[0], haut[1] - p * x[1], haut[2] - p * x[2]];
+     const ly = Math.hypot(y[0], y[1], y[2]) || 1; y = y.map(v => v / ly);
+@@ -471,10 +471,12 @@
+     const limiteBoucle = c.ouvert ? n - 1 : n;
+     for (let debut = 0; debut < limiteBoucle; debut += LIGNES) {
+       const fin = Math.min(limiteBoucle, debut + LIGNES);
+-      const nap = nappe((fin - debut + 1) * bandes.length * 2), herbeTriangles = [], surfacesPhysX = [];
++      // Chaque changement de peinture peut répéter les deux sommets qui terminent la bordure.
++      const nap = nappe((fin - debut + 1) * (bandes.length + 2) * 2), herbeTriangles = [], surfacesPhysX = [];
+       premA.fill(-1);
+-      for (let i = debut; i <= fin; i++) {
+-        const f = cadre(c, i), no = [Math.sin(f.devers) * f.r[0], Math.cos(f.devers), Math.sin(f.devers) * f.r[2]];
++      function emettreRangee(i) {
++        const f = cadre(c, i), sinDevers = Math.sin(f.devers), tanDevers = Math.tan(f.devers);
++        const no = [sinDevers * f.r[0], Math.cos(f.devers), sinDevers * f.r[2]];
+         eclairage?.preparerRangee(f);
+         const limG = lim.G[f.i], limD = lim.D[f.i];
+         const voie = c.stands && B.circuit.bandeStands(c, f.s, intervalleStands);
+@@ -516,15 +518,15 @@
+             // bande q sur `enrobe` : les bords partagés sont calculés par la même expression, sans fente ni recouvrement
+             const q = bandes[b][2], de = 2 * w - .6;
+             d0 = q === 0 ? -w + .3 : -w + .3 + de * q / enrobe; d1 = q === enrobe - 1 ? w - .3 : -w + .3 + de * (q + 1) / enrobe;
+-            y0 = hauteurRoute(f, d0, w); y1 = hauteurRoute(f, d1, w); mat = matAsphalte; col = couleurEnrobe;
++            y0 = (f.y - Math.max(-w,Math.min(w,d0)) * tanDevers); y1 = (f.y - Math.max(-w,Math.min(w,d1)) * tanDevers); mat = matAsphalte; col = couleurEnrobe;
+           }
+           else {
+-            const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = hauteurRoute(f, bord * w, w);
++            const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = (f.y - bord * w * tanDevers);
+             const ext = limite + (surPont ? 3.3 : 4);
+             // Dévers fort (> 7°, anneau des Alizés) : côté extérieur haut, prolonger doucement la pente
+             // sur la bordure et le dégagement (plafonné sous 1,5 m) pour supprimer l'arête vive de 40°.
+-            const fortExt = bord > 0 && Math.abs(f.devers) > .12 && (-bord * Math.tan(f.devers)) > 0;
+-            const penteExt = fortExt ? -bord * Math.tan(f.devers) : 0;
++            const fortExt = bord > 0 && Math.abs(f.devers) > .12 && (-bord * tanDevers) > 0;
++            const penteExt = fortExt ? -bord * tanDevers : 0;
+             const dBordBank = fortExt ? Math.min(.85, largeurBord * penteExt * .75) : 0;
+             const dHerbeBank = fortExt ? Math.min(.55, .35 * penteExt * Math.min(2.2, Math.max(0, ext - w - 1.2))) : 0;
+             const surStandNeige = cote === coteStands && c.stands && f.s >= c.stands.debut - 14 && f.s <= c.stands.fin + 14;
+@@ -578,7 +580,7 @@
+               n1 = [bord * .24 * f.r[0], .97, bord * .24 * f.r[2]];
+               mat = 25; colPied = [.96, .98, 1.0]; colBordExt = [.89, .94, .99];
+               if (cote < 0) { const tmp = colPied; colPied = colBordExt; colBordExt = tmp; }
+-            } else if (type === 'ligne') { d0 = bord * (w - .3); d1 = bord * w; y0 = hauteurRoute(f, d0, w); y1 = yBord; mat = 14.25; col = blanc; }
++            } else if (type === 'ligne') { d0 = bord * (w - .3); d1 = bord * w; y0 = (f.y - Math.max(-w,Math.min(w,d0)) * tanDevers); y1 = yBord; mat = 14.25; col = blanc; }
+             else if (type === 'bord') {
+               d0 = bord * w; d1 = bord * (w + largeurBord); y0 = yBord;
+               const avec = cote < 0 ? (vib & 1) : (vib & 2);
+@@ -667,6 +669,7 @@
+           premA[b] = ia; premB[b] = ib;
+         }
+       }
++      for (let i = debut; i <= fin; i++) emettreRangee(i);
+       const fini = finir(nap);
+       Object.defineProperties(fini, { herbeTriangles: { value: herbeTriangles }, surfaceType: { value: 'accotement' }, surfacesPhysX: { value: new Uint8Array(surfacesPhysX) } });
+       liste.push(fini);
+@@ -1241,7 +1244,7 @@
+     } : null;
+     const rayonProcheCinema = etendu ? 410 : 290, rayonJupeCinema = etendu ? 980 : 720;
+     const coteTuile = TUILE + 1, indicesTuile = new Uint16Array(coteTuile * coteTuile);
+-    for (let tj = 0; tj < nz - 1; tj += TUILE) for (let ti = 0; ti < nx - 1; ti += TUILE) {
++    function emettreTuile(ti, tj) {
+       const finI = Math.min(nx - 1, ti + TUILE), finJ = Math.min(nz - 1, tj + TUILE);
+       // Une tuile entièrement hors des abords n'alimente aucun semis. Garder son
+       // relief comme horizon, sans envoyer sa géométrie dans la découpe de l'herbier.
+@@ -1253,7 +1256,7 @@
+           if (dist <= rayonProcheCinema || (lagon && lagon.contientCellule(i, j))) { dansProche = true; break; }
+           if (dist <= rayonJupeCinema) dansJupe = true;
+         }
+-        if (!dansProche && !dansJupe) continue;
++        if (!dansProche && !dansJupe) return;
+         if (!dansProche) { horizon = true; jupeCinema = true; }
+       }
+       if (!jupeCinema) for(let j=tj;horizon && j<=finJ;j++) for(let i=ti;i<=finI;i++) {
+@@ -1349,22 +1352,17 @@
+       }
+       if (nap.i.length) {
+         const fini = finir(nap), herbeTriangles = [];
+-        for (let k = 0; !horizon && k < fini.indices.length; k += 3) {
+-          let herbe = true;
+-          for (let v = 0; v < 3; v++) {
+-            const id = fini.indices[k + v] * 13;
+-            if (fini.sommets[id + 9] !== 8 || fini.sommets[id + 4] < .7
+-              || (th.eau !== undefined && fini.sommets[id + 1] < th.eau + 2.2)) herbe = false;
++        if (!horizon) {
++          const aptes = new Uint8Array(fini.sommets.length / 13);
++          for (let i = 0, off = 0; i < aptes.length; i++, off += 13) {
++            if (fini.sommets[off + 9] !== 8 || fini.sommets[off + 4] < .7
++              || (th.eau !== undefined && fini.sommets[off + 1] < th.eau + 2.2)) continue;
++            if (littoral && littoral.distance(fini.sommets[off], fini.sommets[off + 2]) > -26) continue;
++            if (lagon && Number.isFinite(lagon.niveauEauA(fini.sommets[off], fini.sommets[off + 2]))) continue;
++            aptes[i] = 1;
+           }
+-          if (herbe && littoral) for (let v=0; v<3; v++) {
+-            const off=fini.indices[k+v]*13;
+-            if (littoral.distance(fini.sommets[off],fini.sommets[off+2])>-26) { herbe=false; break; }
+-          }
+-          if (herbe && lagon) for (let v=0; v<3; v++) {
+-            const off=fini.indices[k+v]*13;
+-            if (Number.isFinite(lagon.niveauEauA(fini.sommets[off],fini.sommets[off+2]))) { herbe=false; break; }
+-          }
+-          if (herbe) herbeTriangles.push(k);
++          for (let k = 0; k < fini.indices.length; k += 3)
++            if (aptes[fini.indices[k]] && aptes[fini.indices[k + 1]] && aptes[fini.indices[k + 2]]) herbeTriangles.push(k);
+         }
+         Object.defineProperties(fini, { herbeTriangles: { value: herbeTriangles }, surfaceType: { value: jupeCinema ? 'panorama' : 'terrain' } });
+         if(horizon) Object.defineProperty(fini,'horizon',{value:true});
+@@ -1372,6 +1370,7 @@
+         liste.push(fini);
+       }
+     }
++    for (let tj = 0; tj < nz - 1; tj += TUILE) for (let ti = 0; ti < nx - 1; ti += TUILE) emettreTuile(ti, tj);
+     if (lagon) liste.push(lagon.eau);
+     let eau = null;
+     const maillageSol = { x0, z0, nx, nz, pas:pasT, alterne:organique, H };
+@@ -2618,8 +2617,9 @@
+       let cumulCourbure = 0;
+       if (sens) for (let j = 0; j < PAS_G; j++) cumulCourbure += c.courbure[(i + j) % c.n];
+       const coteLed = sens && sens * cumulCourbure >= PAS_G / B.virages.RAYON_SERRE ? -sens : 0;
++      const f0 = cadre(c, i), f1 = cadre(c, i + PAS_G);
+       for (const cote of [-1, 1]) {
+-        const f0 = cadre(c, i), f1 = cadre(c, i + PAS_G), L0 = (cote < 0 ? lim.G : lim.D)[f0.i], L1 = (cote < 0 ? lim.G : lim.D)[f1.i];
++        const L0 = (cote < 0 ? lim.G : lim.D)[f0.i], L1 = (cote < 0 ? lim.G : lim.D)[f1.i];
+         const yAcc = (f, L) => {
+           const yb = hauteurRoute(f, cote * w, w);
+           if (!(cote > 0 && Math.abs(f.devers) > .12 && (-cote * Math.tan(f.devers)) > 0)) return yb - .02 * (L - w - 1.2);
+@@ -2630,7 +2630,7 @@
+         const y0 = yAcc(f0, L0), y1 = yAcc(f1, L1);
+         const p0 = pointPlan(f0, cote * L0, y0), p1 = pointPlan(f1, cote * L1, y1);
+         const dir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], long = Math.hypot(...dir);
+-        const [ax, ay, az] = base(dir, [0, 1, 0]), rot = angles(ax, ay, az);
++        const [ax, ay, az] = base(dir, [0, 1, 0], long), rot = angles(ax, ay, az);
+         const milieu = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
+         if (surChemin && (surChemin(milieu[0],milieu[2],.55) || surChemin(p0[0],p0[2],.55) || surChemin(p1[0],p1[2],.55))) continue;
+         if (ovale && cote>0) {
