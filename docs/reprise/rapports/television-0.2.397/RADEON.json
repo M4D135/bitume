@@ -1,0 +1,133 @@
+{
+  "version": "0.2.397",
+  "sha256HTML": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+  "scenarios": 64,
+  "valides": 64,
+  "all": {
+    "n": 15248,
+    "p50": 16.7,
+    "p95": 17.5,
+    "p99": 18.4,
+    "max": 56.1,
+    "scenes": 64,
+    "ips": 59.81,
+    "plus50": 1,
+    "plus100": 0
+  },
+  "parVoiture": {
+    "f1": {
+      "n": 7622,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 18.6,
+      "max": 33.1,
+      "scenes": 32,
+      "ips": 59.8,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "205": {
+      "n": 7626,
+      "p50": 16.7,
+      "p95": 17.5,
+      "p99": 18,
+      "max": 56.1,
+      "scenes": 32,
+      "ips": 59.82,
+      "plus50": 1,
+      "plus100": 0
+    }
+  },
+  "parMeteo": {
+    "soleil": {
+      "n": 5243,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 18.5,
+      "max": 33.1,
+      "scenes": 22,
+      "ips": 59.81,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "pluie": {
+      "n": 4762,
+      "p50": 16.7,
+      "p95": 17.5,
+      "p99": 18.3,
+      "max": 56.1,
+      "scenes": 20,
+      "ips": 59.79,
+      "plus50": 1,
+      "plus100": 0
+    },
+    "variable": {
+      "n": 4765,
+      "p50": 16.7,
+      "p95": 17.5,
+      "p99": 18.1,
+      "max": 30.1,
+      "scenes": 20,
+      "ips": 59.83,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "neige": {
+      "n": 478,
+      "p50": 16.7,
+      "p95": 17.3,
+      "p99": 17.8,
+      "max": 19.4,
+      "scenes": 2,
+      "ips": 59.86,
+      "plus50": 0,
+      "plus100": 0
+    }
+  },
+  "infini": [
+    {
+      "id": "infini-205-soleil",
+      "fenetre": true,
+      "ouvrier": true,
+      "temps": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.3,
+        "p99": 20.5,
+        "max": 23.2,
+        "plus50": 0,
+        "plus100": 0
+      }
+    },
+    {
+      "id": "infini-f1-soleil",
+      "fenetre": true,
+      "ouvrier": true,
+      "temps": {
+        "n": 238,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18.5,
+        "max": 27.6,
+        "plus50": 0,
+        "plus100": 0
+      }
+    }
+  ],
+  "neige": [
+    {
+      "id": "hiver-205-pluie",
+      "neige": true,
+      "neigeSol": 0.75,
+      "precipitations": 0.75,
+      "reel": false
+    },
+    {
+      "id": "hiver-f1-pluie",
+      "neige": true,
+      "neigeSol": 0.75,
+      "precipitations": 0.75,
+      "reel": false
+    }
+  ]
+}

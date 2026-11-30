@@ -1,0 +1,43 @@
+{
+  "backend": "WebGPU FERRO, GPUDevice de test des commandes",
+  "fenetre": {
+    "k0": 0,
+    "k1": 5,
+    "sOrigine": 0
+  },
+  "vue": [
+    {
+      "s": 1975.55,
+      "avant": {
+        "triangles": 129910,
+        "appels": 248
+      },
+      "apres": {
+        "triangles": 27428,
+        "appels": 51
+      }
+    },
+    {
+      "s": 2100,
+      "avant": {
+        "triangles": 129910,
+        "appels": 248
+      },
+      "apres": {
+        "triangles": 29252,
+        "appels": 54
+      }
+    },
+    {
+      "s": 2400,
+      "avant": {
+        "triangles": 129910,
+        "appels": 248
+      },
+      "apres": {
+        "triangles": 32010,
+        "appels": 55
+      }
+    }
+  ]
+}

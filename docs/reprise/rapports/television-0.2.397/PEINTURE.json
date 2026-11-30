@@ -1,0 +1,51 @@
+{
+  "avant": {
+    "n": 320,
+    "p50": 21.87156,
+    "p95": 22.04552,
+    "p99": 22.14384,
+    "mean": 21.843151374999998
+  },
+  "apres": {
+    "n": 320,
+    "p50": 21.95036,
+    "p95": 22.1406,
+    "p99": 22.20948,
+    "mean": 21.91483087500001
+  },
+  "deltasParGroupe": {
+    "n": 80,
+    "p50": 0.06955999999999918,
+    "p95": 0.14325000000000188,
+    "p99": 0.1865799999999993,
+    "mean": 0.07167949999999959
+  },
+  "pixels": 33619,
+  "abandons": 0,
+  "erreurGL": 0,
+  "backend": "webgl2",
+  "pose": {
+    "n": 1572,
+    "geo": "7d5221a41a681faf7bda2dc1362c29254974aff6e41859dfd88fc21f6c2a68ca",
+    "camera": "8bf9b7ab5de2b2cebb954044a4a8ce51c105229c14e8d84c6a800cab43778d04",
+    "vehicules": 12,
+    "vue": "tele",
+    "triangles": 1105667,
+    "draws": 569,
+    "taille": [
+      1248,
+      668
+    ],
+    "backend": "webgl2",
+    "fxTime": 0.12499999999999573
+  },
+  "changementsMatiere": 99,
+  "IC95groupesMs": [
+    0.0611743276351649,
+    0.08218467236483473
+  ],
+  "sources": {
+    "avant": "3acd98fa83d113d63fe5e6eaed1de0f52204a6539f60754e5acf1125ca48cf29",
+    "apres": "4a714fb1b00556a8ad842b1b60b6cd38bd5ec0c2f8fe6f2ec94db7c3952fc053"
+  }
+}

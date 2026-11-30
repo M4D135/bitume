@@ -1,0 +1,68 @@
+{
+  "graine": 18496,
+  "future": {
+    "k0": 0,
+    "k1": 5,
+    "sOrigine": 0
+  },
+  "vertices": 106531,
+  "depasse": 0,
+  "vues": [
+    {
+      "s": 1975,
+      "direction": 1,
+      "fov": 66,
+      "far": 1200,
+      "ancienne": {
+        "nappes": 246,
+        "triangles": 129910
+      },
+      "bornes": {
+        "nappes": 49,
+        "triangles": 27428
+      }
+    },
+    {
+      "s": 1975,
+      "direction": -1,
+      "fov": 50,
+      "far": 600,
+      "ancienne": {
+        "nappes": 246,
+        "triangles": 129910
+      },
+      "bornes": {
+        "nappes": 21,
+        "triangles": 12670
+      }
+    },
+    {
+      "s": 2100,
+      "direction": 1,
+      "fov": 66,
+      "far": 1200,
+      "ancienne": {
+        "nappes": 246,
+        "triangles": 129910
+      },
+      "bornes": {
+        "nappes": 52,
+        "triangles": 29252
+      }
+    },
+    {
+      "s": 2400,
+      "direction": 1,
+      "fov": 66,
+      "far": 1200,
+      "ancienne": {
+        "nappes": 246,
+        "triangles": 129910
+      },
+      "bornes": {
+        "nappes": 53,
+        "triangles": 32010
+      }
+    }
+  ]
+}

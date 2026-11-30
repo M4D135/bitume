@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-30",
+  "version": "0.2.397",
+  "commit": "ce3f3740dd2d62aedbbf4190b567ce97f8c4280a",
+  "sujet": "Caméra télé du peloton, émail des monoplaces, GPU du cockpit et raccords de la Route sans fin",
+  "build_sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+  "sha256_public": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+  "rapport": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
+  "deploie_par_ce_lot": true,
+  "ferro": "0.3.48",
+  "url": "https://bitume.estrasse.fr/",
+  "qualification": [
+    "https://github.com/M4D135/bitume/actions/runs/46449814917",
+    "https://github.com/M4D135/bitume/actions/runs/46449965749"
+  ],
+  "salon": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "mac": {
+    "n": 17944,
+    "p50": 16.7,
+    "p95": 18.2,
+    "p99": 18.8,
+    "max": 45.9,
+    "plus50": 0,
+    "plus100": 0,
+    "ips": 60.0,
+    "cpuP95Median": 4.25,
+    "gpuP95Median": 9.568
+  },
+  "radeon": {
+    "n": 15248,
+    "p50": 16.7,
+    "p95": 17.5,
+    "p99": 18.4,
+    "max": 56.1,
+    "scenes": 64,
+    "ips": 59.81,
+    "plus50": 1,
+    "plus100": 0
+  },
+  "physique": "p59",
+  "replay_physx": 54,
+  "taille": {
+    "raw": 20755916,
+    "gzip": 6067165
+  },
+  "suites_node": 280,
+  "verification_terrain": {
+    "materiel": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2 Mesa 26.0.8-1ubuntu0.3)",
+    "pixels": 2500992,
+    "pixels_differents": 0,
+    "poses_m": [
+      1975.55,
+      2100,
+      2400
+    ],
+    "triangles_economises": [
+      85846,
+      82306,
+      81092
+    ]
+  },
+  "visibilite_github": {
+    "etat": "public",
+    "motif": "En privé, GitHub a refusé de démarrer les deux runners hébergés pour un motif de facturation ou de plafond. David a autorisé le retour en public pour conserver les workflows.",
+    "qualification_privee_linux": 46449250636,
+    "qualification_privee_windows": 46449368956
+  },
+  "conduite_publique": {
+    "circuit": "grand-huit",
+    "vehicule": "205",
+    "meteo": "soleil",
+    "distance_depart_m": 302,
+    "distance_arrivee_m": 631.0145212719649,
+    "terre_s": 54.47499999999755,
+    "surface_arrivee": "piste",
+    "replacements": 0,
+    "erreurs": []
+  },
+  "limites": {
+    "mesure": "Intervalles entre entrées du rendu principal en navigateur. Profils et durées conservés dans les relevés.",
+    "maximum_matrice_ms": {
+      "mac": 45.9,
+      "radeon": 56.1
+    },
+    "ralentissement_cpu_x4": {
+      "finale-397": {
+        "n": 3210,
+        "p50": 16.6,
+        "p95": 19.6,
+        "p99": 27.9,
+        "max": 616.1,
+        "plus50": 6,
+        "plus100": 2
+      },
+      "reprise-397": {
+        "n": 3299,
+        "p50": 16.7,
+        "p95": 17.8,
+        "p99": 18.4,
+        "max": 28,
+        "plus50": 0,
+        "plus100": 0
+      }
+    },
+    "chronologie": "Vers 795 m, deux pauses de 158,6 et 616,1 ms au premier passage alors que le décor était prêt. Trace navigateur sans cause certaine.",
+    "materiel": "Deux GPU matériels. La 205 en qualité Auto sous la pluie sur Radeon peut dépasser le budget de 16,7 ms."
+  },
+  "ios": {
+    "appareil": "iPhone 17 simulé, Safari",
+    "fenetre": [
+      402,
+      714
+    ],
+    "controle": "Accueil, HUD de démonstration et absence de chevauchement des affichages."
+  }
+}

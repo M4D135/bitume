@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.397 en production.** Démonstrations F1 au téléobjectif, peinture automobile, masquage du cockpit sur Radeon et deux corrections de chargement sur la Route sans fin. [Bancs Mac et Radeon, vérification du site](rapports/television-0.2.397/PRODUCTION.json).
+
 - **Régularité de la conduite sur matériel ancien.** David demande une recherche de techniques et des bancs par circuit, véhicule et météo. Mesurer les intervalles entre images du rendu principal, les pires trames et les gels pendant les raccords, sur Mac et PC avec les deux moteurs disponibles.
 
 - **Vrais itinéraires bis de rallye.** David souhaite des chemins autonomes traversant le circuit et rejoignant une autre portion, y compris sur la Route sans fin. Vérifier bifurcations, retour sur piste, carte et conduite réelle sur les deux véhicules.

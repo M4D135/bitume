@@ -1,0 +1,907 @@
+{
+  "FERRO": "0.3.48",
+  "commitFERRO": "f3dc88d",
+  "machine": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2 Mesa 26.0.8-1ubuntu0.3)",
+  "chrome": "Chrome/158.0.8127.36",
+  "méthode": "Entrées réelles Solo → garage → course, douze véhicules. Conditions manuelles. Pour chaque course, blocs de douze images en A/B/B/A/B/A/A/B, aucune autre fenêtre de mesure, EXT_disjoint_timer_query_webgl2 autour du dessin principal. Les intervalles de présentation incluent la cadence du navigateur. Le témoin possède déjà le correctif MSAA pour comparer deux images valides. True Auto et réglages Léger sélectionnés dans le menu. Comparaisons RGBA sous trois angles à pose figée.",
+  "lecturesGPU": 5381,
+  "pixelsComparés": 16399152,
+  "erreursGL": 0,
+  "canauxMismatches": 0,
+  "scénarios": [
+    {
+      "scenario": "auto-205-pluie",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "205",
+      "distanceM": 300.8500903461427,
+      "qualite": "auto",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        1248,
+        668
+      ],
+      "echantillonsGPU": [
+        243,
+        240
+      ],
+      "gpuMs": {
+        "p50": [
+          26.96,
+          21.44
+        ],
+        "p95": [
+          32.03,
+          22.5
+        ],
+        "p99": [
+          32.58,
+          22.76
+        ],
+        "max": [
+          33.22,
+          22.9
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          32.2,
+          30.2
+        ],
+        "p95": [
+          34.1,
+          34
+        ],
+        "p99": [
+          35.3,
+          34.6
+        ],
+        "max": [
+          50.4,
+          36.5
+        ]
+      },
+      "pixelsComparés": 2500992,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "2": [
+          {
+            "n": 60,
+            "p50": 26.24476,
+            "p95": 26.58608,
+            "p99": 26.6004,
+            "max": 27.92008,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 26.26673733333333
+          },
+          {
+            "n": 49,
+            "p50": 21.86188,
+            "p95": 22.1194,
+            "p99": 22.19408,
+            "max": 22.2584,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 21.871102857142855
+          }
+        ],
+        "3": [
+          {
+            "n": 57,
+            "p50": 24.88036,
+            "p95": 25.84348,
+            "p99": 26.1652,
+            "max": 26.32292,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 24.867078596491226
+          },
+          {
+            "n": 71,
+            "p50": 20.99368,
+            "p95": 21.23316,
+            "p99": 21.28744,
+            "max": 21.35228,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 20.901634929577465
+          }
+        ],
+        "4": [
+          {
+            "n": 126,
+            "p50": 30.95728,
+            "p95": 32.223,
+            "p99": 32.64331,
+            "max": 33.22304,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 30.428919841269835
+          },
+          {
+            "n": 120,
+            "p50": 21.63994,
+            "p95": 22.71076,
+            "p99": 22.81045,
+            "max": 22.8961,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 21.353483083333327
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "auto-205-soleil",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "205",
+      "distanceM": 307.2715845746934,
+      "qualite": "auto",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        1248,
+        668
+      ],
+      "echantillonsGPU": [
+        274,
+        276
+      ],
+      "gpuMs": {
+        "p50": [
+          23.93,
+          18.73
+        ],
+        "p95": [
+          30.98,
+          20.08
+        ],
+        "p99": [
+          31.81,
+          20.62
+        ],
+        "max": [
+          32.29,
+          20.88
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          25.7,
+          20.2
+        ],
+        "p95": [
+          33.7,
+          33.7
+        ],
+        "p99": [
+          34.4,
+          33.8
+        ],
+        "max": [
+          44.8,
+          34
+        ]
+      },
+      "pixelsComparés": 2500992,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "1": [
+          {
+            "n": 60,
+            "p50": 28.41572,
+            "p95": 29.23228,
+            "p99": 29.60092,
+            "max": 32.28863,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 28.5649765
+          },
+          {
+            "n": 48,
+            "p50": 19.28668,
+            "p95": 19.54512,
+            "p99": 19.66412,
+            "max": 19.79868,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 19.3107475
+          }
+        ],
+        "2": [
+          {
+            "n": 60,
+            "p50": 23.00452,
+            "p95": 23.94604,
+            "p99": 24.01564,
+            "max": 24.56184,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 23.115574000000006
+          },
+          {
+            "n": 78,
+            "p50": 18.85008,
+            "p95": 19.58792,
+            "p99": 19.65144,
+            "max": 19.65692,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 18.89162974358974
+          }
+        ],
+        "3": [
+          {
+            "n": 81,
+            "p50": 21.43304,
+            "p95": 23.62404,
+            "p99": 23.71872,
+            "max": 23.92632,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 21.778477530864198
+          },
+          {
+            "n": 66,
+            "p50": 17.0676,
+            "p95": 18.52296,
+            "p99": 18.67224,
+            "max": 18.70824,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 17.299769696969697
+          }
+        ],
+        "4": [
+          {
+            "n": 73,
+            "p50": 29.41293,
+            "p95": 31.68569,
+            "p99": 31.873,
+            "max": 32.02801,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 29.36919534246576
+          },
+          {
+            "n": 84,
+            "p50": 18.72832,
+            "p95": 20.50216,
+            "p99": 20.76116,
+            "max": 20.87902,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 18.66161595238095
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "auto-monoplace-pluie",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "monoplace",
+      "distanceM": 477.89072097992903,
+      "qualite": "auto",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        1248,
+        668
+      ],
+      "echantillonsGPU": [
+        252,
+        243
+      ],
+      "gpuMs": {
+        "p50": [
+          23.96,
+          20.25
+        ],
+        "p95": [
+          26.29,
+          21.44
+        ],
+        "p99": [
+          26.69,
+          21.93
+        ],
+        "max": [
+          27.97,
+          22.44
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          32.2,
+          25.9
+        ],
+        "p95": [
+          34.2,
+          34.3
+        ],
+        "p99": [
+          35.9,
+          36.3
+        ],
+        "max": [
+          48,
+          46.2
+        ]
+      },
+      "pixelsComparés": 2500992,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "2": [
+          {
+            "n": 60,
+            "p50": 24.05012,
+            "p95": 24.3922,
+            "p99": 24.49692,
+            "max": 24.55332,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 24.036977999999994
+          },
+          {
+            "n": 50,
+            "p50": 20.8634,
+            "p95": 21.2716,
+            "p99": 21.43136,
+            "max": 21.4424,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 20.909073599999992
+          }
+        ],
+        "3": [
+          {
+            "n": 60,
+            "p50": 22.87956,
+            "p95": 26.21192,
+            "p99": 26.33796,
+            "max": 26.6882,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 23.43268266666666
+          },
+          {
+            "n": 75,
+            "p50": 19.8798,
+            "p95": 21.5722,
+            "p99": 21.79828,
+            "max": 22.15028,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 19.94651520000001
+          }
+        ],
+        "4": [
+          {
+            "n": 132,
+            "p50": 24.1797,
+            "p95": 26.35864,
+            "p99": 26.87321,
+            "max": 27.9724,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 23.48220500000001
+          },
+          {
+            "n": 118,
+            "p50": 19.9215,
+            "p95": 21.49636,
+            "p99": 21.93452,
+            "max": 22.43655,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 19.098301355932204
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "auto-monoplace-soleil",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "monoplace",
+      "distanceM": 470.15922046964624,
+      "qualite": "auto",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        1248,
+        668
+      ],
+      "echantillonsGPU": [
+        252,
+        256
+      ],
+      "gpuMs": {
+        "p50": [
+          22.77,
+          18.4
+        ],
+        "p95": [
+          24.39,
+          20.15
+        ],
+        "p99": [
+          25.85,
+          25.36
+        ],
+        "max": [
+          26.75,
+          29.92
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          30.3,
+          26.8
+        ],
+        "p95": [
+          34.6,
+          34
+        ],
+        "p99": [
+          38.1,
+          34.9
+        ],
+        "max": [
+          47.3,
+          36.9
+        ]
+      },
+      "pixelsComparés": 2500992,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "2": [
+          {
+            "n": 60,
+            "p50": 23.9136,
+            "p95": 24.39208,
+            "p99": 24.61248,
+            "max": 24.6654,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 23.936859333333327
+          },
+          {
+            "n": 55,
+            "p50": 19.8998,
+            "p95": 20.1824,
+            "p99": 20.24972,
+            "max": 20.3076,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 19.84748800000001
+          }
+        ],
+        "3": [
+          {
+            "n": 66,
+            "p50": 22.669,
+            "p95": 23.04632,
+            "p99": 23.12764,
+            "max": 23.20524,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 22.613793333333327
+          },
+          {
+            "n": 77,
+            "p50": 18.3368,
+            "p95": 18.922,
+            "p99": 18.94772,
+            "max": 19.03224,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 18.384835324675326
+          }
+        ],
+        "4": [
+          {
+            "n": 126,
+            "p50": 20.90937,
+            "p95": 24.93151,
+            "p99": 25.91205,
+            "max": 26.7484,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 20.668244523809523
+          },
+          {
+            "n": 124,
+            "p50": 16.3926,
+            "p95": 20.33197,
+            "p99": 26.82757,
+            "max": 29.92242,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 16.612709274193545
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "eco-205-pluie",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "205",
+      "distanceM": 303.0566018310019,
+      "qualite": "low",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        998,
+        534
+      ],
+      "echantillonsGPU": [
+        418,
+        420
+      ],
+      "gpuMs": {
+        "p50": [
+          13.79,
+          9.06
+        ],
+        "p95": [
+          15.19,
+          9.92
+        ],
+        "p99": [
+          15.5,
+          10.29
+        ],
+        "max": [
+          15.64,
+          14.83
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          16.7,
+          16.7
+        ],
+        "p95": [
+          17.6,
+          17.4
+        ],
+        "p99": [
+          18.1,
+          18.6
+        ],
+        "max": [
+          28.2,
+          22.8
+        ]
+      },
+      "pixelsComparés": 1598796,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "low": [
+          {
+            "n": 418,
+            "p50": 13.79327,
+            "p95": 15.19066,
+            "p99": 15.50368,
+            "max": 15.64251,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 13.632488014354069
+          },
+          {
+            "n": 420,
+            "p50": 9.05515,
+            "p95": 9.91693,
+            "p99": 10.28903,
+            "max": 14.82588,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 8.855852261904763
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "eco-205-soleil",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "205",
+      "distanceM": 307.1112839637826,
+      "qualite": "low",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        998,
+        534
+      ],
+      "echantillonsGPU": [
+        418,
+        420
+      ],
+      "gpuMs": {
+        "p50": [
+          13.4,
+          8.98
+        ],
+        "p95": [
+          14.66,
+          9.62
+        ],
+        "p99": [
+          14.79,
+          9.82
+        ],
+        "max": [
+          14.98,
+          12.36
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          16.7,
+          16.7
+        ],
+        "p95": [
+          17.7,
+          17.7
+        ],
+        "p99": [
+          18.2,
+          18.6
+        ],
+        "max": [
+          20.5,
+          28
+        ]
+      },
+      "pixelsComparés": 1598796,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "low": [
+          {
+            "n": 418,
+            "p50": 13.40207,
+            "p95": 14.65525,
+            "p99": 14.79066,
+            "max": 14.97887,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 13.304036602870815
+          },
+          {
+            "n": 420,
+            "p50": 8.97855,
+            "p95": 9.62242,
+            "p99": 9.81626,
+            "max": 12.36288,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 8.811465714285713
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "eco-monoplace-pluie",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "monoplace",
+      "distanceM": 304.17951473435096,
+      "qualite": "low",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        998,
+        534
+      ],
+      "echantillonsGPU": [
+        411,
+        420
+      ],
+      "gpuMs": {
+        "p50": [
+          10.48,
+          8.19
+        ],
+        "p95": [
+          12.15,
+          9.87
+        ],
+        "p99": [
+          12.56,
+          12.68
+        ],
+        "max": [
+          21.01,
+          20.57
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          16.7,
+          16.7
+        ],
+        "p95": [
+          17.5,
+          17.9
+        ],
+        "p99": [
+          17.9,
+          23.2
+        ],
+        "max": [
+          19.3,
+          44
+        ]
+      },
+      "pixelsComparés": 1598796,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "low": [
+          {
+            "n": 411,
+            "p50": 10.48297,
+            "p95": 12.15234,
+            "p99": 12.55982,
+            "max": 21.01273,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 10.500717445255477
+          },
+          {
+            "n": 420,
+            "p50": 8.19074,
+            "p95": 9.87008,
+            "p99": 12.68224,
+            "max": 20.5727,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 8.307483404761907
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "eco-monoplace-soleil",
+      "moteur": "webgl2",
+      "version": "V0.2.394",
+      "ecran": "course",
+      "phase": "course",
+      "voitures": 12,
+      "vehicule": "monoplace",
+      "distanceM": 462.5694577441245,
+      "qualite": "low",
+      "palierFinal": "low",
+      "viewport": [
+        1248,
+        668
+      ],
+      "tamponFinal": [
+        998,
+        534
+      ],
+      "echantillonsGPU": [
+        418,
+        420
+      ],
+      "gpuMs": {
+        "p50": [
+          9.19,
+          6.88
+        ],
+        "p95": [
+          11.13,
+          8.76
+        ],
+        "p99": [
+          11.63,
+          9.1
+        ],
+        "max": [
+          12.24,
+          9.19
+        ]
+      },
+      "intervallesDessinsMs": {
+        "p50": [
+          16.7,
+          16.7
+        ],
+        "p95": [
+          17.4,
+          17.4
+        ],
+        "p99": [
+          17.9,
+          17.8
+        ],
+        "max": [
+          19.7,
+          27.6
+        ]
+      },
+      "pixelsComparés": 1598796,
+      "octetsRGBADifferents": 0,
+      "erreursGL": 0,
+      "parPalier": {
+        "low": [
+          {
+            "n": 418,
+            "p50": 9.18727,
+            "p95": 11.13021,
+            "p99": 11.62569,
+            "max": 12.23628,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 9.20090636363636
+          },
+          {
+            "n": 420,
+            "p50": 6.87805,
+            "p95": 8.764,
+            "p99": 9.0988,
+            "max": 9.19297,
+            "gel50": 0,
+            "gel100": 0,
+            "moy": 6.88276535714286
+          }
+        ]
+      }
+    }
+  ]
+}

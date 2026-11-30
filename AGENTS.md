@@ -25,8 +25,10 @@ Une seule page HTML, moteur FERRO (rendu WebGPU et shaders WGSL), tout est calcu
 - Textes du jeu en français. Interface et design : Claude. Le Spark écrit des premiers jets, relus avant intégration.
 - Le moteur `src/moteur/renderer.js` ne se retouche qu'avec la marque « BITUME » et une ligne dans
   `src/moteur/PROVENANCE.md`.
-- Commits limités aux fichiers de la tâche ; dépôt GitHub privé `M4D135/bitume`. Aucune mise en ligne sans demande
-  de David (voir « Mettre en ligne »).
+- Limiter les commits aux fichiers de la tâche. Mettre le jeu en ligne à la demande de David (voir « Mettre en ligne »).
+- Visibilité de `M4D135/bitume` (décision de David, 30 novembre 2026). David préfère le dépôt privé si les workflows
+  nécessaires fonctionnent sur son compte gratuit. GitHub ayant refusé de lancer les qualifications Linux et Windows
+  en privé, le dépôt reste public tant que cette contrainte s’applique.
 
 ## Structure
 
@@ -157,7 +159,7 @@ Seulement à la demande de David : `./deposer.sh`, depuis le Mac. Le script refu
 diffère de celle du commit. Sur amiga (compte `ddd`, sans root), il dépose `~/apps/bitume/releases/<commit>/index.html`,
 contrôle l'empreinte, bascule le lien `current` d'un coup et garde 3 versions. Il repose le vhost dans
 `~/apps/caddy-shared/vhosts.d/` si `deploiement/bitume.estrasse.fr.Caddyfile` a changé, puis vérifie que la page
-servie a la même empreinte. Aucun timer : le VPS n'a pas accès au dépôt privé. Le retour arrière est en tête du script.
+servie a la même empreinte. Le Mac envoie la page au VPS à chaque publication manuelle. Le retour arrière est en tête du script.
 
 Le salon du jeu en ligne part avec la page : `serveur/salon.mjs` dans `~/apps/bitume/salon/`, service utilisateur
 `bitume-salon` (`deploiement/bitume-salon.service`, 127.0.0.1:8790), servi par Caddy sous `/salon` (WebSocket,

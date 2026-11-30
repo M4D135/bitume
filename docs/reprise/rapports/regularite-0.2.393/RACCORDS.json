@@ -1,0 +1,124 @@
+{
+  "392": {
+    "sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
+    "ralentissement_cpu": 4,
+    "vehicule": "205",
+    "profil": "low",
+    "graine": 18496,
+    "positions_m": [
+      224.99999318522532,
+      2517.265437516473
+    ],
+    "duree_ms": 55000.39999999851,
+    "rendu_ms": {
+      "n": 3293,
+      "p50": 16.6,
+      "p95": 18.7,
+      "p99": 19.3,
+      "max": 62.6,
+      "plus50": 2,
+      "plus100": 0
+    },
+    "ips": 59.89897391402577,
+    "gpu_ms": {
+      "n": 3294,
+      "p50": 6.382,
+      "p95": 6.857,
+      "p99": 7.045,
+      "max": 11.722,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "metre_adoption": 1975.5526044823855,
+    "installation_ms": {
+      "nappes": 11,
+      "lots": 5.6,
+      "preparer": 21.8,
+      "prairie": 0,
+      "total": 38.9
+    },
+    "temps_adoption_ms": 62.6,
+    "images_longues": [
+      {
+        "m": 1975.5526044823855,
+        "ms": 62.599999994039536,
+        "phase": "adoption"
+      },
+      {
+        "m": 1977.3479806344221,
+        "ms": 54.80000000447035,
+        "phase": "conduite"
+      }
+    ],
+    "etalon_deja_prepare": {
+      "n": 898,
+      "p50": 16.6,
+      "p95": 18.7,
+      "p99": 19.7,
+      "max": 42,
+      "plus50": 0,
+      "plus100": 0
+    }
+  },
+  "393": {
+    "sha256": "36b8cdcd3b7266f119276a33b7a8c9145efe5d22aa71152b2728aafb5618276c",
+    "ralentissement_cpu": 4,
+    "vehicule": "205",
+    "profil": "low",
+    "graine": 18496,
+    "positions_m": [
+      224.99999318522532,
+      2517.265437516473
+    ],
+    "duree_ms": 55000.10000000149,
+    "rendu_ms": {
+      "n": 3294,
+      "p50": 16.6,
+      "p95": 18.7,
+      "p99": 19.2,
+      "max": 50.9,
+      "plus50": 2,
+      "plus100": 0
+    },
+    "ips": 59.91770864786146,
+    "gpu_ms": {
+      "n": 3295,
+      "p50": 6.382,
+      "p95": 6.847,
+      "p99": 6.985,
+      "max": 8.566,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "metre_adoption": 1975.5526044823855,
+    "installation_ms": {
+      "nappes": 1,
+      "lots": 4.7,
+      "preparer": 9.7,
+      "prairie": 0,
+      "total": 15.4
+    },
+    "temps_adoption_ms": 36.9,
+    "images_longues": [
+      {
+        "m": 854.9243875890534,
+        "ms": 50.70000000298023,
+        "phase": "réception"
+      },
+      {
+        "m": 1976.7662840900484,
+        "ms": 50.899999998509884,
+        "phase": "conduite"
+      }
+    ],
+    "etalon_deja_prepare": {
+      "n": 898,
+      "p50": 16.6,
+      "p95": 18.5,
+      "p99": 19.3,
+      "max": 42.5,
+      "plus50": 0,
+      "plus100": 0
+    }
+  }
+}

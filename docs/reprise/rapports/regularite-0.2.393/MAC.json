@@ -1,0 +1,2963 @@
+{
+  "machine": "Apple M5, Chrome 158, Metal WebGPU, 960 × 540",
+  "metrique": "Entrées dans le rendu principal ; p95/p99 sur tous les intervalles mesurés en course.",
+  "scenarios": [
+    {
+      "scenario": {
+        "circuit": "baikal",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.0,
+        533.91
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.5,
+        "p99": 18.2,
+        "max": 19.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.03516704345642,
+      "cpu": {
+        "n": 240,
+        "p50": 2.9,
+        "p95": 3.8,
+        "p99": 4.5,
+        "max": 6.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 7.143,
+        "p95": 12.583,
+        "p99": 13.238,
+        "max": 13.697,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "baikal",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        366.27,
+        532.64
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "max": 18.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01556889228127,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 4.1,
+        "p99": 4.4,
+        "max": 4.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.913,
+        "p95": 13.238,
+        "p99": 14.221,
+        "max": 14.549,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "baikal",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        366.4,
+        526.05
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.5,
+        "p99": 17.8,
+        "max": 18.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.018583159616924,
+      "cpu": {
+        "n": 240,
+        "p50": 3,
+        "p95": 3.9,
+        "p99": 4.4,
+        "max": 4.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.978,
+        "p95": 13.566,
+        "p99": 14.09,
+        "max": 14.352,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "baikal",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        351.81,
+        478.98
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.9,
+        "max": 18.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00351485021982,
+      "cpu": {
+        "n": 240,
+        "p50": 2.3,
+        "p95": 3,
+        "p99": 3.3,
+        "max": 3.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 11.207,
+        "p95": 12.845,
+        "p99": 13.369,
+        "max": 14.025,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "baikal",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        351.84,
+        477.93
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.8,
+        "p99": 18.1,
+        "max": 18.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01255492780916,
+      "cpu": {
+        "n": 240,
+        "p50": 2.6,
+        "p95": 3.3,
+        "p99": 3.7,
+        "max": 4.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 11.272,
+        "p95": 12.845,
+        "p99": 13.697,
+        "max": 13.894,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "baikal",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        351.43,
+        472.47
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.6,
+        "p99": 17.8,
+        "max": 18,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.011048059034444,
+      "cpu": {
+        "n": 240,
+        "p50": 2.5,
+        "p95": 3.2,
+        "p99": 3.5,
+        "max": 3.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.093,
+        "p95": 13.304,
+        "p99": 14.025,
+        "max": 14.418,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "hiver",
+        "qualite": "medium",
+        "depart": 2100,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "positions": [
+        2149.35,
+        2439.7
+      ],
+      "principal": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 18.2,
+        "p99": 18.7,
+        "max": 21.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.004538719268275,
+      "cpu": {
+        "n": 900,
+        "p50": 3.1,
+        "p95": 4.5,
+        "p99": 5.1,
+        "max": 6.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 900,
+        "p50": 6.554,
+        "p95": 10.224,
+        "p99": 11.272,
+        "max": 11.928,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": true,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "low",
+        "depart": 1800,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "positions": [
+        1894.62,
+        2161.11
+      ],
+      "principal": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 18.2,
+        "p99": 18.7,
+        "max": 20.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01455302841987,
+      "cpu": {
+        "n": 900,
+        "p50": 3.6,
+        "p95": 5,
+        "p99": 5.6,
+        "max": 6.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 900,
+        "p50": 4.063,
+        "p95": 5.177,
+        "p99": 5.571,
+        "max": 5.833,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "low",
+        "depart": 0,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "positions": [
+        1286.11,
+        1832.08
+      ],
+      "principal": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 19,
+        "max": 36.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.016956960054856,
+      "cpu": {
+        "n": 900,
+        "p50": 3.5,
+        "p95": 5.1,
+        "p99": 5.9,
+        "max": 25.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 900,
+        "p50": 4.915,
+        "p95": 7.668,
+        "p99": 7.799,
+        "max": 7.995,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 0,
+        "chauffe": 2,
+        "duree": 15
+      },
+      "positions": [
+        1286.1,
+        2110.42
+      ],
+      "principal": {
+        "n": 899,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 18.8,
+        "max": 33.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00093438609885,
+      "cpu": {
+        "n": 900,
+        "p50": 3.1,
+        "p95": 5,
+        "p99": 5.9,
+        "max": 25.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 900,
+        "p50": 4.85,
+        "p95": 7.406,
+        "p99": 7.995,
+        "max": 8.323,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        353.76,
+        457.6
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 18.7,
+        "max": 18.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.018583159616924,
+      "cpu": {
+        "n": 240,
+        "p50": 3.3,
+        "p95": 4.3,
+        "p99": 5.1,
+        "max": 6.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.095,
+        "p95": 9.044,
+        "p99": 9.437,
+        "max": 9.83,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        354.42,
+        458.42
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.2,
+        "p99": 18.5,
+        "max": 18.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.03818327978771,
+      "cpu": {
+        "n": 240,
+        "p50": 3.4,
+        "p95": 4.5,
+        "p99": 5,
+        "max": 5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.357,
+        "p95": 9.306,
+        "p99": 9.634,
+        "max": 9.699,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        355.97,
+        419.57
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.3,
+        "p99": 18.6,
+        "max": 19.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00351485021982,
+      "cpu": {
+        "n": 240,
+        "p50": 3.6,
+        "p95": 4.7,
+        "p99": 5.3,
+        "max": 5.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.423,
+        "p95": 9.306,
+        "p99": 9.961,
+        "max": 10.289,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        346.7,
+        406.92
+      ],
+      "principal": {
+        "n": 240,
+        "p50": 16.7,
+        "p95": 18.5,
+        "p99": 18.9,
+        "max": 20,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.013503038273036,
+      "cpu": {
+        "n": 241,
+        "p50": 3,
+        "p95": 4.2,
+        "p99": 4.7,
+        "max": 4.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 241,
+        "p50": 6.816,
+        "p95": 10.158,
+        "p99": 11.207,
+        "max": 11.469,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        346.25,
+        405.06
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.2,
+        "p99": 18.8,
+        "max": 19.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.011048059034444,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 4.1,
+        "p99": 4.4,
+        "max": 4.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.947,
+        "p95": 10.486,
+        "p99": 11.01,
+        "max": 11.796,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "forets-du-pacifique",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        346.41,
+        406.61
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 18.5,
+        "p99": 18.7,
+        "max": 18.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.03064325727247,
+      "cpu": {
+        "n": 240,
+        "p50": 1.8,
+        "p95": 2.2,
+        "p99": 2.8,
+        "max": 3.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.964,
+        "p95": 9.241,
+        "p99": 9.699,
+        "max": 10.289,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "grand-huit",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 160,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        204.73,
+        338.65
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 18.7,
+        "max": 18.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01255492780916,
+      "cpu": {
+        "n": 240,
+        "p50": 3.3,
+        "p95": 4.4,
+        "p99": 4.8,
+        "max": 5.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 7.537,
+        "p95": 10.879,
+        "p99": 11.207,
+        "max": 11.403,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "grand-huit",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 160,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        205.57,
+        342.18
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 19,
+        "max": 19,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.018583159729225,
+      "cpu": {
+        "n": 240,
+        "p50": 3.4,
+        "p95": 4.5,
+        "p99": 5.5,
+        "max": 6.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 7.602,
+        "p95": 11.272,
+        "p99": 11.862,
+        "max": 12.059,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "grand-huit",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 160,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        204.59,
+        342.1
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.5,
+        "p99": 18.9,
+        "max": 19.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.991465649260626,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 4.2,
+        "p99": 4.7,
+        "max": 5.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 7.274,
+        "p95": 10.945,
+        "p99": 11.862,
+        "max": 12.255,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "grand-huit",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 160,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        191.15,
+        285.09
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.3,
+        "p99": 18.7,
+        "max": 19.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.964372632115136,
+      "cpu": {
+        "n": 240,
+        "p50": 2.9,
+        "p95": 4.5,
+        "p99": 4.8,
+        "max": 5.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.126,
+        "p95": 11.862,
+        "p99": 12.583,
+        "max": 12.911,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "grand-huit",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 160,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        191.16,
+        272.22
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.3,
+        "p99": 18.5,
+        "max": 19.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.96738175887592,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 4.5,
+        "p99": 5.2,
+        "max": 5.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 9.961,
+        "p95": 12.845,
+        "p99": 13.238,
+        "max": 13.828,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "grand-huit",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 160,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        191.18,
+        273.77
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.5,
+        "p99": 19,
+        "max": 19.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01556889239356,
+      "cpu": {
+        "n": 240,
+        "p50": 3,
+        "p95": 4.3,
+        "p99": 4.7,
+        "max": 5.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.486,
+        "p95": 12.78,
+        "p99": 13.107,
+        "max": 13.238,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "karst-et-lagon",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.3,
+        515.01
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.1,
+        "p99": 18.7,
+        "max": 20.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.026120152679965,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 4.3,
+        "p99": 5,
+        "max": 7.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.505,
+        "p95": 8.913,
+        "p99": 9.503,
+        "max": 9.699,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "karst-et-lagon",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.76,
+        513.38
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 18.5,
+        "p99": 18.9,
+        "max": 20,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.03969151161062,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 4.5,
+        "p99": 4.9,
+        "max": 6.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.16,
+        "p95": 9.503,
+        "p99": 9.896,
+        "max": 10.355,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "karst-et-lagon",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.83,
+        501.09
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.5,
+        "p99": 19.3,
+        "max": 19.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01255492780916,
+      "cpu": {
+        "n": 240,
+        "p50": 3.6,
+        "p95": 4.6,
+        "p99": 5.8,
+        "max": 6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.75,
+        "p95": 9.568,
+        "p99": 10.224,
+        "max": 10.42,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "karst-et-lagon",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        351.95,
+        466.46
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.3,
+        "p99": 18.9,
+        "max": 19.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00351485021982,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 4.2,
+        "p99": 4.6,
+        "max": 5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.16,
+        "p95": 9.175,
+        "p99": 9.699,
+        "max": 9.765,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "karst-et-lagon",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        352.48,
+        465.14
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.5,
+        "p99": 19,
+        "max": 19.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.98845410504521,
+      "cpu": {
+        "n": 240,
+        "p50": 3.3,
+        "p95": 4.4,
+        "p99": 4.9,
+        "max": 5.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.554,
+        "p95": 9.765,
+        "p99": 10.355,
+        "max": 10.551,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "karst-et-lagon",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        352.57,
+        459.05
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.5,
+        "p99": 17.8,
+        "max": 18,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01255492780916,
+      "cpu": {
+        "n": 240,
+        "p50": 2.4,
+        "p95": 3.5,
+        "p99": 4,
+        "max": 4.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.389,
+        "p95": 10.355,
+        "p99": 11.403,
+        "max": 11.469,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        355.27,
+        530.09
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.5,
+        "p99": 18,
+        "max": 18.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.011048059034444,
+      "cpu": {
+        "n": 240,
+        "p50": 2.7,
+        "p95": 3.5,
+        "p99": 4.2,
+        "max": 4.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.374,
+        "p95": 10.027,
+        "p99": 10.748,
+        "max": 10.879,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        356.24,
+        525.99
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.4,
+        "p99": 17.7,
+        "max": 18.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.0140618722603,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 3.9,
+        "p99": 4.1,
+        "max": 4.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 7.143,
+        "p95": 11.338,
+        "p99": 12.386,
+        "max": 12.648,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        355.78,
+        460.38
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.4,
+        "p99": 17.6,
+        "max": 18.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.997489644784736,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 3.9,
+        "p99": 4.1,
+        "max": 4.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.046,
+        "p95": 10.551,
+        "p99": 11.403,
+        "max": 11.731,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        344.12,
+        446.81
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.7,
+        "p99": 18.5,
+        "max": 18.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.002008435496144,
+      "cpu": {
+        "n": 240,
+        "p50": 2.9,
+        "p95": 3.6,
+        "p99": 3.9,
+        "max": 4.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.636,
+        "p95": 11.338,
+        "p99": 12.059,
+        "max": 12.321,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        343.6,
+        443.08
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.9,
+        "max": 18,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.023105128378845,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 3.8,
+        "p99": 4,
+        "max": 4.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.355,
+        "p95": 12.059,
+        "p99": 12.452,
+        "max": 13.894,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "larche",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        346.4,
+        434.83
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18.1,
+        "max": 18.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.99297153476048,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 3.7,
+        "p99": 4.1,
+        "max": 4.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.158,
+        "p95": 12.19,
+        "p99": 12.911,
+        "max": 13.435,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "marseille",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.04,
+        570.83
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 19.2,
+        "max": 20.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01255492780916,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 3.6,
+        "p99": 6.4,
+        "max": 6.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 4.719,
+        "p95": 8.389,
+        "p99": 8.52,
+        "max": 8.585,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "marseille",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        366.77,
+        573.2
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18,
+        "p99": 18.4,
+        "max": 18.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.018583159729225,
+      "cpu": {
+        "n": 240,
+        "p50": 3.5,
+        "p95": 3.9,
+        "p99": 4.2,
+        "max": 4.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.439,
+        "p95": 9.11,
+        "p99": 9.568,
+        "max": 9.896,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "marseille",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        367.02,
+        573.14
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.2,
+        "p99": 18.6,
+        "max": 19.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00351485021982,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 3.6,
+        "p99": 3.8,
+        "max": 4.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.308,
+        "p95": 8.978,
+        "p99": 9.568,
+        "max": 10.093,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "marseille",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        350.63,
+        480.33
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 18,
+        "p99": 18.6,
+        "max": 18.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.036675123625855,
+      "cpu": {
+        "n": 240,
+        "p50": 2.4,
+        "p95": 2.9,
+        "p99": 3.1,
+        "max": 3.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.177,
+        "p95": 8.913,
+        "p99": 9.241,
+        "max": 9.372,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "marseille",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        350.64,
+        480.49
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 18.4,
+        "p99": 18.6,
+        "max": 18.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.005021340697965,
+      "cpu": {
+        "n": 240,
+        "p50": 2.3,
+        "p95": 2.7,
+        "p99": 2.9,
+        "max": 3.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.833,
+        "p95": 9.372,
+        "p99": 10.355,
+        "max": 10.486,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "marseille",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        350.19,
+        480.96
+      ],
+      "principal": {
+        "n": 240,
+        "p50": 16.7,
+        "p95": 18.2,
+        "p99": 18.9,
+        "max": 19.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01650453877052,
+      "cpu": {
+        "n": 241,
+        "p50": 3.7,
+        "p95": 4.3,
+        "p99": 4.5,
+        "max": 5.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 241,
+        "p50": 6.029,
+        "p95": 9.699,
+        "p99": 10.486,
+        "max": 10.879,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "nord-atlantique",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        353.88,
+        418.23
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.4,
+        "p99": 17.9,
+        "max": 20.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.0080345486037,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 4.1,
+        "p99": 4.7,
+        "max": 7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 7.995,
+        "p95": 13.369,
+        "p99": 14.025,
+        "max": 14.549,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "nord-atlantique",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        354.3,
+        418.04
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.4,
+        "p99": 17.9,
+        "max": 18.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.02159772963717,
+      "cpu": {
+        "n": 240,
+        "p50": 3.4,
+        "p95": 4.1,
+        "p99": 4.3,
+        "max": 4.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.748,
+        "p95": 13.763,
+        "p99": 14.811,
+        "max": 15.204,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "nord-atlantique",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        355.28,
+        408.52
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 18.2,
+        "max": 18.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01707598821463,
+      "cpu": {
+        "n": 240,
+        "p50": 3.3,
+        "p95": 4.2,
+        "p99": 4.7,
+        "max": 5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 9.83,
+        "p95": 13.763,
+        "p99": 14.287,
+        "max": 14.746,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "nord-atlantique",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        347.05,
+        408.06
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.7,
+        "max": 17.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.99447749586269,
+      "cpu": {
+        "n": 240,
+        "p50": 2.3,
+        "p95": 3.2,
+        "p99": 3.8,
+        "max": 3.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 12.517,
+        "p95": 13.828,
+        "p99": 14.68,
+        "max": 14.811,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "nord-atlantique",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        346.57,
+        407.56
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.8,
+        "p99": 18.3,
+        "max": 18.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.018583159616924,
+      "cpu": {
+        "n": 240,
+        "p50": 2.8,
+        "p95": 3.5,
+        "p99": 3.6,
+        "max": 3.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 11.6,
+        "p95": 13.959,
+        "p99": 14.615,
+        "max": 15.073,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "nord-atlantique",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        346.39,
+        404.37
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.6,
+        "p99": 17.9,
+        "max": 17.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01255492780916,
+      "cpu": {
+        "n": 240,
+        "p50": 2.7,
+        "p95": 3.5,
+        "p99": 3.8,
+        "max": 4.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 11.731,
+        "p95": 13.894,
+        "p99": 14.746,
+        "max": 14.942,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "ovale-des-forges",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        356.24,
+        500.63
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.3,
+        "p99": 18.6,
+        "max": 18.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.03365903893661,
+      "cpu": {
+        "n": 240,
+        "p50": 3,
+        "p95": 4,
+        "p99": 4.3,
+        "max": 4.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.702,
+        "p95": 8.913,
+        "p99": 9.372,
+        "max": 10.289,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "ovale-des-forges",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        359.47,
+        500.98
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 18.7,
+        "max": 19,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.026120152679965,
+      "cpu": {
+        "n": 240,
+        "p50": 3.4,
+        "p95": 4.4,
+        "p99": 5.3,
+        "max": 5.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.095,
+        "p95": 9.634,
+        "p99": 10.748,
+        "max": 11.207,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "ovale-des-forges",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        358.45,
+        485.98
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.6,
+        "p99": 18.9,
+        "max": 19.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.986948446318266,
+      "cpu": {
+        "n": 240,
+        "p50": 3.4,
+        "p95": 4.2,
+        "p99": 4.7,
+        "max": 5.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.488,
+        "p95": 9.961,
+        "p99": 10.813,
+        "max": 10.879,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "ovale-des-forges",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        345.95,
+        439.62
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 18.5,
+        "p99": 19.3,
+        "max": 19.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.047233807413804,
+      "cpu": {
+        "n": 240,
+        "p50": 2.9,
+        "p95": 4.4,
+        "p99": 4.8,
+        "max": 5.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.095,
+        "p95": 9.765,
+        "p99": 10.682,
+        "max": 10.748,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "ovale-des-forges",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        345.47,
+        436.29
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.4,
+        "p99": 18.7,
+        "max": 19,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.99297153476048,
+      "cpu": {
+        "n": 240,
+        "p50": 2.8,
+        "p95": 4.2,
+        "p99": 4.7,
+        "max": 5.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.291,
+        "p95": 9.961,
+        "p99": 10.748,
+        "max": 11.796,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "ovale-des-forges",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        344.69,
+        427.32
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 18.5,
+        "p99": 18.8,
+        "max": 19.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.03365903904896,
+      "cpu": {
+        "n": 240,
+        "p50": 3.3,
+        "p95": 4.8,
+        "p99": 5.2,
+        "max": 5.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 6.75,
+        "p95": 10.748,
+        "p99": 11.928,
+        "max": 12.386,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.37,
+        579.08
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 18,
+        "max": 18.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00954126593044,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 4,
+        "p99": 4.7,
+        "max": 5.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.289,
+        "p95": 12.714,
+        "p99": 13.107,
+        "max": 13.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        366.59,
+        580.6
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.6,
+        "p99": 17.9,
+        "max": 18,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.02762777847545,
+      "cpu": {
+        "n": 240,
+        "p50": 3.6,
+        "p95": 4.3,
+        "p99": 4.7,
+        "max": 5.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.813,
+        "p95": 12.059,
+        "p99": 12.976,
+        "max": 13.697,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        365.86,
+        583.29
+      ],
+      "principal": {
+        "n": 240,
+        "p50": 16.7,
+        "p95": 17.5,
+        "p99": 17.6,
+        "max": 18.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.99250093738283,
+      "cpu": {
+        "n": 241,
+        "p50": 3.6,
+        "p95": 4.4,
+        "p99": 4.9,
+        "max": 4.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 241,
+        "p50": 10.748,
+        "p95": 13.107,
+        "p99": 13.697,
+        "max": 14.156,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        352.56,
+        480.66
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.3,
+        "p99": 17.6,
+        "max": 18.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.99297153476048,
+      "cpu": {
+        "n": 240,
+        "p50": 3,
+        "p95": 3.5,
+        "p99": 4,
+        "max": 4.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 11.338,
+        "p95": 13.042,
+        "p99": 13.631,
+        "max": 14.418,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        352.57,
+        480.86
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.2,
+        "p99": 17.4,
+        "max": 17.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.997489644784736,
+      "cpu": {
+        "n": 240,
+        "p50": 2.8,
+        "p95": 3.6,
+        "p99": 3.8,
+        "max": 4.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 9.765,
+        "p95": 12.648,
+        "p99": 13.173,
+        "max": 13.435,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "route-des-cimes",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        352.09,
+        480.73
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.2,
+        "p99": 17.5,
+        "max": 18.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.01104805914671,
+      "cpu": {
+        "n": 240,
+        "p50": 3,
+        "p95": 3.8,
+        "p99": 4,
+        "max": 4.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 10.551,
+        "p95": 12.714,
+        "p99": 13.173,
+        "max": 14.09,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "sierra",
+        "voiture": "f1",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        364.99,
+        574.1
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.2,
+        "p99": 18.1,
+        "max": 18.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00200843538391,
+      "cpu": {
+        "n": 240,
+        "p50": 2.7,
+        "p95": 3.7,
+        "p99": 4.3,
+        "max": 4.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 5.898,
+        "p95": 9.503,
+        "p99": 9.765,
+        "max": 9.83,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "sierra",
+        "voiture": "f1",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        371.32,
+        580.81
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.2,
+        "p99": 17.5,
+        "max": 17.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00050209629674,
+      "cpu": {
+        "n": 240,
+        "p50": 3.2,
+        "p95": 3.9,
+        "p99": 4.1,
+        "max": 4.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.258,
+        "p95": 10.289,
+        "p99": 10.813,
+        "max": 11.141,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "sierra",
+        "voiture": "f1",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        371.47,
+        575.98
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.2,
+        "p99": 17.5,
+        "max": 17.9,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 59.99447749586269,
+      "cpu": {
+        "n": 240,
+        "p50": 3.1,
+        "p95": 3.9,
+        "p99": 4.9,
+        "max": 5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.978,
+        "p95": 9.896,
+        "p99": 10.682,
+        "max": 10.945,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    },
+    {
+      "scenario": {
+        "circuit": "sierra",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        350.93,
+        482.49
+      ],
+      "principal": {
+        "n": 240,
+        "p50": 16.6,
+        "p95": 17.3,
+        "p99": 17.5,
+        "max": 17.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00900135022489,
+      "cpu": {
+        "n": 241,
+        "p50": 2.5,
+        "p95": 3.5,
+        "p99": 4,
+        "max": 4.2,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 241,
+        "p50": 9.11,
+        "p95": 10.486,
+        "p99": 11.076,
+        "max": 12.714,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "clair"
+    },
+    {
+      "scenario": {
+        "circuit": "sierra",
+        "voiture": "205",
+        "meteo": "pluie",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        350.94,
+        481.96
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.7,
+        "p95": 17.2,
+        "p99": 17.9,
+        "max": 18.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.00351485021982,
+      "cpu": {
+        "n": 240,
+        "p50": 2.7,
+        "p95": 4,
+        "p99": 4.4,
+        "max": 5.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 9.175,
+        "p95": 11.01,
+        "p99": 12.124,
+        "max": 12.321,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "pluie"
+    },
+    {
+      "scenario": {
+        "circuit": "sierra",
+        "voiture": "205",
+        "meteo": "variable",
+        "saison": "ete",
+        "qualite": "medium",
+        "depart": 320,
+        "chauffe": 1,
+        "duree": 4
+      },
+      "positions": [
+        350.94,
+        482.15
+      ],
+      "principal": {
+        "n": 239,
+        "p50": 16.6,
+        "p95": 17.3,
+        "p99": 17.7,
+        "max": 19.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "ips": 60.006527906824026,
+      "cpu": {
+        "n": 240,
+        "p50": 2.5,
+        "p95": 3.8,
+        "p99": 4.7,
+        "max": 5.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpu": {
+        "n": 240,
+        "p50": 8.978,
+        "p95": 10.682,
+        "p99": 11.141,
+        "max": 11.534,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "neige": false,
+      "phaseFinale": "orage"
+    }
+  ],
+  "principal": {
+    "n": 17940,
+    "p50": 16.7,
+    "p95": 18.1,
+    "p99": 18.7,
+    "max": 36.7,
+    "plus50": 0,
+    "plus100": 0,
+    "ips": 60.01
+  },
+  "cpuP95median": 4.05,
+  "gpuP95median": 10.518,
+  "plan": "10 circuits, 2 véhicules et 3 météos ; 4 passages supplémentaires dont neige saisonnière et Route sans fin."
+}

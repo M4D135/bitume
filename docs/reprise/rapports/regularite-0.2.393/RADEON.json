@@ -1,0 +1,101 @@
+{
+  "gpu": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2 Mesa 26.0.8-1ubuntu0.3)",
+  "html_sha256": "36b8cdcd3b7266f119276a33b7a8c9145efe5d22aa71152b2728aafb5618276c",
+  "depart_solo": {
+    "fenetre_px": [
+      1248,
+      668
+    ],
+    "profil": "medium",
+    "course": "Forêts du Pacifique",
+    "meteo": "soleil",
+    "saison": "ete",
+    "grille": [
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205",
+      "205"
+    ],
+    "vue": "cockpit",
+    "duree_simulee_s": 15.98,
+    "rendu_principal_ms": {
+      "n": 459,
+      "p50": 34.5,
+      "p95": 40,
+      "p99": 42.7,
+      "max": 57.4,
+      "gel50": 1,
+      "gel100": 0,
+      "moy": 34.863
+    },
+    "rappels_navigateur_ms": {
+      "n": 771,
+      "p50": 16.7,
+      "p95": 33.5,
+      "p99": 33.5,
+      "max": 50.2,
+      "gel50": 5,
+      "gel100": 0,
+      "moy": 20.764
+    },
+    "ips_rendu": 28.68,
+    "erreurs_gpu": [],
+    "contexte_perdu": false
+  },
+  "raccord": {
+    "scenario": {
+      "circuit": "sans-fin",
+      "voiture": "205",
+      "saison": "ete",
+      "meteo": "soleil",
+      "qualite": "medium",
+      "depart": 250,
+      "chauffe": 2,
+      "duree": 10,
+      "diagnostic": true
+    },
+    "graine": 18496,
+    "fenetre_px": [
+      1248,
+      668
+    ],
+    "depart_mesure_m": 1286.7231725557986,
+    "fin_mesure_m": 1625.502248426019,
+    "methode": "Mise en place 20 m avant une adoption déjà préparée, puis pilotage.",
+    "rendu_principal_ms": {
+      "n": 381,
+      "p50": 26.1,
+      "p95": 28.3,
+      "p99": 37.4,
+      "max": 42,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "ips_rendu": 38.28,
+    "gpu_ms": {
+      "n": 382,
+      "p50": 24.564,
+      "p95": 25.538,
+      "p99": 25.83,
+      "max": 26.138,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "adoption_ms": {
+      "nappes": 0.3,
+      "lots": 4,
+      "preparer": 0.2,
+      "prairie": 0.1,
+      "retro": 0.8,
+      "total": 5.4
+    }
+  }
+}

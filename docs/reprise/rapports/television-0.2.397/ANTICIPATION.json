@@ -1,0 +1,26 @@
+{
+  "graine": 18496,
+  "fenetre": {
+    "k0": 0,
+    "k1": 5,
+    "sOrigine": 0
+  },
+  "stationAvant": "1312:1520",
+  "stationApres": "3562:3770",
+  "reference": {
+    "centreM": 1306,
+    "lots": 154,
+    "anticipes": 40,
+    "requis": 13,
+    "manquants": 10,
+    "instancesManquantes": 994
+  },
+  "correction": {
+    "centreM": 1970,
+    "lots": 154,
+    "anticipes": 52,
+    "requis": 13,
+    "manquants": 0,
+    "instancesManquantes": 0
+  }
+}

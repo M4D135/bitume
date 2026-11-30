@@ -16,68 +16,96 @@
   },
   "dernier_lot_verifie": {
     "date": "2026-11-30",
-    "version": "0.2.389",
-    "sujet": "Interface tactile compacte et tirage du véhicule des démos sur circuit et Route sans fin",
-    "build_sha256": "d392b64ff45a0902e0f342f06443d98cff2c68ed55e4bd1845805335a7c12dc6",
-    "rapport": "docs/reprise/rapports/iphone-0.2.389/PRODUCTION.json",
-    "banc_mac": "Simulateur Xcode iPhone 17 en portrait et paysage, Chrome sur Mac",
-    "deploie_par_ce_lot": true
+    "version": "0.2.397",
+    "sujet": "Caméra télé du peloton, émail des monoplaces, GPU du cockpit et raccords de la Route sans fin",
+    "build_sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "rapport": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
+    "deploie_par_ce_lot": true,
+    "banc_mac": "Mac M5, Radeon 680M et suites Windows/Linux"
   },
   "date": "2026-11-30",
   "etat_courant": {
-    "version_courante": "0.2.392",
-    "version_candidate": "0.2.393",
-    "version_publiee_signalee": "0.2.392",
-    "source_version_en_ligne": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "version_courante": "0.2.397",
+    "version_candidate": null,
+    "version_publiee_signalee": "0.2.397",
+    "source_version_en_ligne": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
     "physique": "p59",
     "physique_205": "205-g2",
-    "moteur": "FERRO 0.3.45 (35 modules vérifiés)",
+    "moteur": "FERRO 0.3.48 (35 modules vérifiés)",
     "circuits": 10,
     "statut": "publication_verifiee",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
+    "commit_base": "ce3f3740dd2d62aedbbf4190b567ce97f8c4280a",
     "commit_sources_candidate": null,
     "branche_candidate": null,
-    "build_sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
-    "dernier_lot_clos": "Vrais itinéraires bis, route continue, chrono, rendu et suspensions de la 205",
-    "lot_actif": "Régularité CPU/GPU et préchargement du prochain décor en WebGL2",
-    "prochaine_action": "Qualifier les intervalles de rendu durant toute la préparation et adopter les ressources validées.",
+    "build_sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "dernier_lot_clos": "Caméra télé du peloton, émail des monoplaces, GPU du cockpit et raccords de la Route sans fin",
+    "lot_actif": null,
+    "prochaine_action": "Mesurer les prochaines modifications sur les mêmes parcours et conserver les premières traversées et les intervalles extrêmes.",
     "preuve_candidate": null,
-    "rapport": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
     "branche_courante": "main",
-    "runtime_main": "0.2.392",
+    "runtime_main": "0.2.397",
     "publication_candidate": null,
     "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json"
   },
   "publication": {
-    "version_signalee": "0.2.392",
-    "source": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "version_signalee": "0.2.397",
+    "source": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
     "portee_autorisation": "Lot moteur et rendu, mise en production après vérification demandée par David",
-    "commit_deploye": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
-    "sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4"
+    "commit_deploye": "ce3f3740dd2d62aedbbf4190b567ce97f8c4280a",
+    "sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874"
   },
   "qualification": {
-    "version": "0.2.392",
+    "version": "0.2.397",
     "statut": "validee",
-    "commit_sources": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
-    "moteur": "FERRO 0.3.44",
+    "commit_sources": "ce3f3740dd2d62aedbbf4190b567ce97f8c4280a",
+    "moteur": "FERRO 0.3.48",
     "moteur_modules_verifies": 35,
-    "build_octets": 20731532,
-    "build_sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
+    "build_octets": 20755916,
+    "build_sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
     "reconstruction_identique": true,
-    "rapport": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
     "github": [
-      "https://github.com/M4D135/bitume/actions/runs/46427635896",
-      "https://github.com/M4D135/bitume/actions/runs/46428805820"
+      "https://github.com/M4D135/bitume/actions/runs/46449814917",
+      "https://github.com/M4D135/bitume/actions/runs/46449965749"
     ],
-    "limites": "Temps de trame traités dans le lot suivant."
+    "limites": {
+      "mesure": "Intervalles entre entrées du rendu principal en navigateur. Profils et durées conservés dans les relevés.",
+      "maximum_matrice_ms": {
+        "mac": 45.9,
+        "radeon": 56.1
+      },
+      "ralentissement_cpu_x4": {
+        "finale-397": {
+          "n": 3210,
+          "p50": 16.6,
+          "p95": 19.6,
+          "p99": 27.9,
+          "max": 616.1,
+          "plus50": 6,
+          "plus100": 2
+        },
+        "reprise-397": {
+          "n": 3299,
+          "p50": 16.7,
+          "p95": 17.8,
+          "p99": 18.4,
+          "max": 28,
+          "plus50": 0,
+          "plus100": 0
+        }
+      },
+      "chronologie": "Vers 795 m, deux pauses de 158,6 et 616,1 ms au premier passage alors que le décor était prêt. Trace navigateur sans cause certaine.",
+      "materiel": "Deux GPU matériels. La 205 en qualité Auto sous la pluie sur Radeon peut dépasser le budget de 16,7 ms."
+    }
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -1297,10 +1325,10 @@
   },
   "derniere_publication": {
     "date": "2026-11-30",
-    "version": "0.2.392",
-    "sujet": "Vrais itinéraires bis, route continue, chrono, rendu et suspensions de la 205",
-    "build_sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
-    "rapport": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "version": "0.2.397",
+    "sujet": "Caméra télé du peloton, émail des monoplaces, GPU du cockpit et raccords de la Route sans fin",
+    "build_sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "rapport": "docs/reprise/rapports/television-0.2.397/PRODUCTION.json",
     "deploie_par_ce_lot": true
   }
 }

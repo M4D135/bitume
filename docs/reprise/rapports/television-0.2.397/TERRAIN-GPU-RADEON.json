@@ -1,0 +1,145 @@
+{
+  "version": "V0.2.397",
+  "moteur": "webgl2",
+  "seed": 18496,
+  "fenetre": {
+    "k0": 0,
+    "k1": 5,
+    "sOrigine": 0
+  },
+  "station": "3562:3770",
+  "lotsAvant": 532,
+  "nappes": 163,
+  "avecBornes": 163,
+  "vues": [
+    {
+      "s": 1975.55,
+      "ab": {
+        "pixels": 0,
+        "composantes": 0,
+        "max": 0
+      },
+      "aa": {
+        "pixels": 0,
+        "composantes": 0,
+        "max": 0
+      },
+      "avant": {
+        "triangles": 554611,
+        "appels": 437,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "apres": {
+        "triangles": 468765,
+        "appels": 436,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "temoin": {
+        "triangles": 554611,
+        "appels": 437,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "niveaux": 192,
+      "pose": [
+        1902.132367850298,
+        5.773054265420001,
+        -249.70887956557942
+      ],
+      "largeur": 1248,
+      "hauteur": 668
+    },
+    {
+      "s": 2100,
+      "ab": {
+        "pixels": 0,
+        "composantes": 0,
+        "max": 0
+      },
+      "aa": {
+        "pixels": 0,
+        "composantes": 0,
+        "max": 0
+      },
+      "avant": {
+        "triangles": 560090,
+        "appels": 391,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "apres": {
+        "triangles": 477784,
+        "appels": 391,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "temoin": {
+        "triangles": 560090,
+        "appels": 391,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "niveaux": 170,
+      "pose": [
+        2010.1550696249988,
+        3.3747958875022555,
+        -189.1124782170094
+      ],
+      "largeur": 1248,
+      "hauteur": 668
+    },
+    {
+      "s": 2400,
+      "ab": {
+        "pixels": 0,
+        "composantes": 0,
+        "max": 0
+      },
+      "aa": {
+        "pixels": 0,
+        "composantes": 0,
+        "max": 0
+      },
+      "avant": {
+        "triangles": 507718,
+        "appels": 364,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "apres": {
+        "triangles": 426626,
+        "appels": 363,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "temoin": {
+        "triangles": 507718,
+        "appels": 364,
+        "nappes": 0,
+        "erreur": 0
+      },
+      "niveaux": 191,
+      "pose": [
+        2290.868238309306,
+        5.446021530412734,
+        -198.12698402442876
+      ],
+      "largeur": 1248,
+      "hauteur": 668
+    }
+  ],
+  "rendererGL": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2 Mesa 26.0.8-1ubuntu0.3)",
+  "chrome": "Chrome/158.0.8127.36",
+  "evenements": [
+    [
+      "warning",
+      "['BITUME : public indisponible', 'Error: Public : p\u00e9riph\u00e9rique WebGPU indisponible\\n    at Object.vue (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:94712:37)\\n    at poser (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:113382:43)\\n    at file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:113364:14\\n    at async preparerSeance (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:120772:9)\\n    at async <anonymous>:7:2']"
+    ],
+    [
+      "warning",
+      "['BITUME : public indisponible', 'Error: Public : p\u00e9riph\u00e9rique WebGPU indisponible\\n    at Object.vue (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:94712:37)\\n    at poser (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:113382:43)\\n    at installer (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:113366:12)\\n    at lancer (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:113737:16)\\n    at preparerSeance (file:///tmp/bitume-nappes-397/bitume.html?moteur=webgl2:120789:17)\\n    at async <anonymous>:7:2']"
+    ]
+  ]
+}

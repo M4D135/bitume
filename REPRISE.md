@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.397 en production
+
+Les caméras de démonstration suivent le peloton à la longue focale. Les peintures des F1 prennent le reflet du ciel. FERRO 0.3.48 corrige la présentation WebGL2 en qualité Auto et évite de dessiner le monde derrière le cockpit opaque.
+
+À la sortie de station de la graine 18496, les 49 lots appelés sont déjà en mémoire. Dans la vue avant de référence, le terrain visible passe de 129 910 à 27 428 triangles soumis. Sur 64 scénarios par machine, le p99 des images atteint 18,8 ms sur Mac M5 WebGPU et 18,4 ms sur Radeon 680M WebGL2. Les pointes et les conditions restent dans le [reçu de publication](docs/reprise/rapports/television-0.2.397/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.392 en production
 
 Les dix circuits comportent 32 véritables itinéraires bis. Le détour des Forêts du Pacifique remplace 2,36 km d’asphalte par 1,64 km de terre. Les itinéraires générés de la Route sans fin retrouvent la route en aval. Le classement, le fantôme, la carte et le jeu en ligne suivent la voiture en dehors de l’axe principal. Les nouveaux chronos utilisent la physique p59.
