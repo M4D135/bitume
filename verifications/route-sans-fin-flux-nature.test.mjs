@@ -19,6 +19,10 @@ assert.equal(q.c.theme,'montagne');
 assert.equal(direct.saison.theme,'cote');
 q.brut = structuredClone(q.brut);
 B.routeSansFinFlux.avancerCadre(flux);
+// Le centre est en coordonnées monde, y compris dans cette fenêtre dont k0 vaut 3.
+// Les moteurs utilisent les bornes originales dès la première image après le raccord.
+assert.ok(direct.nappes.some(n => n.centre && n.rayon > 0));
+assert.deepEqual(q.decor.nappes.map(n => [n.centre,n.rayon]),direct.nappes.map(n => [n.centre,n.rayon]));
 assert.deepEqual(q.decor.saison,direct.saison);
 assert.equal(q.decor.ecologie.biome,direct.ecologie.biome);
 for (const [x,z] of [[20,40],[610,90],[2200,-50]]) {

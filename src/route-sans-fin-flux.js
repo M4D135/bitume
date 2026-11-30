@@ -186,6 +186,8 @@
       nappes: (decor.nappes || []).map(n => ({
         sommets: n.sommets,
         indices: n.indices,
+        centre: n.centre,
+        rayon: n.rayon,
         vertexTint: n.vertexTint,
         horizon: n.horizon === true,
         surfaceType: n.surfaceType || null

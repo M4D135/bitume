@@ -1,8 +1,8 @@
 {
-  "version": "0.2.396",
-  "raw": 20755866,
-  "gzip": 6067155,
-  "sha256": "172e48b9045e787b9162343e69b4e81da80586a9aded59a13bdb9582b7c346a3",
+  "version": "0.2.397",
+  "raw": 20755916,
+  "gzip": 6067165,
+  "sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 374441,
@@ -22,7 +22,7 @@
     "route-sans-fin.js": 22681,
     "route-sans-fin-fenetre.js": 8257,
     "route-sans-fin-seance.js": 11337,
-    "route-sans-fin-flux.js": 29871,
+    "route-sans-fin-flux.js": 29921,
     "alertes-route.js": 6707,
     "route-des-cimes.js": 25009,
     "route-des-cimes-decor.js": 10550,
