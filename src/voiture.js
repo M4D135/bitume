@@ -218,8 +218,8 @@
     [.640, .522, .088, .158], [.670, .515, .077, .173], [.690, .499, .060, .090],
     [.714, .486, .055, .064], [.744, .515, .055, .064]
   ];
-  function thoraxPilote(cotes, pas) {
-    const sections = SECTIONS_THORAX.map(([y, x, profondeur, largeur]) =>
+  function thoraxPilote(cotes, pas, profil = SECTIONS_THORAX) {
+    const sections = profil.map(([y, x, profondeur, largeur]) =>
       ({ x: y, y0: x - profondeur, y1: x + profondeur, l: largeur, n: 2 }));
     const tourner = p => [p[1], p[0], p[2]];
     return C.carene(sections, { cotes, pas, bouts: true, vif: 70 }).map(t =>
@@ -228,6 +228,14 @@
   forme('pilote-buste', thoraxPilote(32, 2));
   forme('pilote-buste-moyen', thoraxPilote(20, 1));
   forme('pilote-buste-simple', thoraxPilote(12, 1));
+  // Assise droite de la berline : bassin dans le baquet, épaules devant le dossier,
+  // trapèzes rejoignant le col sous le casque. Toutes les cotes sont en mètres.
+  forme('pilote-buste-205', thoraxPilote(28, 2, [
+    [.44,-.30,.095,.131], [.51,-.32,.121,.151], [.62,-.35,.113,.141],
+    [.72,-.36,.127,.157], [.82,-.37,.145,.177], [.90,-.377,.132,.203],
+    [.932,-.381,.105,.211], [.951,-.391,.088,.192], [.977,-.405,.078,.124],
+    [.997,-.422,.067,.071], [1.055,-.441,.059,.064]
+  ]));
   // Les peaux de carrosserie avaient un fond plein sous le pilote. Retirer uniquement la cavité
   // intérieure, sous le jonc, laisse la vraie silhouette extérieure et ses normales intactes.
   // Découpe exacte des faces (pas un filtrage par leur centre) : aucune grande face ne traverse le siège.
@@ -2022,7 +2030,7 @@
         haut: objet(MANCHE_HAUT, pilote.tissu, [.132, 1, .135]),
         bas: objet(MANCHE_BAS, pilote.tissu, [.104, 1, .111]),
         gants: pilote.mains.filter(p => p.cote === cote).map(p => ({ p, o: objet(p.shape, p.couleur, p.taille, p.mat) })),
-        epaule: [-.30, .965, mod.oeil[2] + cote * .17], coude: trois(), poignet: trois(), grip: trois(),
+        epaule: pilote.epaules[cote > 0 ? 1 : 0], coude: trois(), poignet: trois(), grip: trois(),
         local: trois(), anglesGant: trois(), rotation: new Float64Array(9), gant: new Float64Array(9), monde: new Float64Array(9)
       }));
     }
@@ -2060,7 +2068,7 @@
       const dx=b.poignet[0]-b.epaule[0], dy=b.poignet[1]-b.epaule[1], dz=b.poignet[2]-b.epaule[2];
       const l=Math.max(.001, Math.hypot(dx,dy,dz)), ux=dx/l, uy=dy/l, uz=dz/l;
       const proj=-uy+.38*cote*uz, px=-proj*ux, py=-1-proj*uy, pz=.38*cote-proj*uz;
-      const brasHaut=.30, avantBras=.27, axe=Math.min(brasHaut,(l*l+brasHaut*brasHaut-avantBras*avantBras)/(2*l));
+      const brasHaut=.32, avantBras=.285, axe=Math.min(brasHaut,(l*l+brasHaut*brasHaut-avantBras*avantBras)/(2*l));
       const hauteur=Math.sqrt(Math.max(0,brasHaut*brasHaut-axe*axe))/Math.max(.001,Math.hypot(px,py,pz));
       b.coude[0]=b.epaule[0]+ux*axe+px*hauteur;
       b.coude[1]=b.epaule[1]+uy*axe+py*hauteur;

@@ -230,12 +230,26 @@ test('205 : coude articulé, doigts déliés au passage et reprise du volant dan
       manches: objets.filter(o => o.shape.endsWith('manche-avant-bras')).map(o => o.s[1]) };
   }
   const dist = (a,b) => Math.hypot(...a.map((x,i)=>x-b[i]));
+  // Section des vrais triangles du thorax à la hauteur et à la largeur de chaque
+  // épaule. Les deux articulations doivent se trouver à l’intérieur du tissu.
+  const thorax = V.FORMES['pilote-buste-205'];
+  for (const [x,y,z] of mod.conducteur.epaules) {
+    const coupes = [];
+    for (const t of thorax.tri) {
+      const [a,b,c] = t.slice(0,3).map(p => p.map((v,i) => v*thorax.taille[i] + thorax.centre[i]));
+      const dy = y-a[1], dz = z-mod.oeil[2]-a[2], by = b[1]-a[1], bz=b[2]-a[2], cy=c[1]-a[1], cz=c[2]-a[2];
+      const det=by*cz-bz*cy; if(Math.abs(det)<1e-10) continue;
+      const u=(dy*cz-dz*cy)/det, v=(by*dz-bz*dy)/det;
+      if(u>=0 && v>=0 && u+v<=1) coupes.push(a[0]+u*(b[0]-a[0])+v*(c[0]-a[0]));
+    }
+    assert(coupes.length>=2 && Math.min(...coupes)<x-.018 && x+.018<Math.max(...coupes));
+  }
   let avant;
   for (let k=0; k<=100; k++) {
     const t = k/100, vue = poses(t,true), ext = poses(t,false);
     assert.deepEqual(vue,ext);
     assert.equal(vue.manches.length,2);
-    assert(vue.manches.every(l => Math.abs(l - .292) < .012));
+    assert(vue.manches.every(l => Math.abs(l - .307) < .012));
     if (avant) assert(dist(vue.d,avant.d) < .031);
     assert(dist(vue.g,poses(0,true).g) < 1e-8);
     if (k===50) assert(dist(vue.d,mod.conducteur.pommeau)<.075);

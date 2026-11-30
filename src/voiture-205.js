@@ -176,8 +176,9 @@
     const tenue = [], tete = [], mains = [];
     const ajouter = (liste, forme, centre, taille, mat, couleur, extra = {}) =>
       liste.push(piece(forme, centre, taille, mat, couleur, { pilote: true, ...extra }));
-    const torse = V.FORMES['pilote-buste-moyen'];
-    ajouter(tenue, torse.nom, [-.41, .78, OEIL[2]], [.27, .49, .425], 18, tissu);
+    const torse = V.FORMES['pilote-buste-205'];
+    const epaules = [-1,1].map(cote => [-.366, .922, OEIL[2] + cote*.162]);
+    ajouter(tenue, torse.nom, [torse.centre[0], torse.centre[1], OEIL[2]], torse.taille, B.cockpitMatieres?.tissu ?? 18, tissu);
     for (const [nom, mat, couleur] of [['casque', LAQUE, casque], ['bande', LAQUE, [.55, .06, .035]],
       ['visage', 7, [.55, .29, .18]], ['visiere', 0, [.055, .08, .11]]]) {
       const f = V.FORMES['pilote-' + nom];
@@ -210,7 +211,7 @@
         mains.push(main);
       }
     }
-    return { tenue, tete, mains, tissu, pommeau: [-.04, .669, 0] };
+    return { tenue, tete, mains, tissu, epaules, pommeau: [-.04, .669, 0] };
   }
 
   // ---------------------------------------------------------------- modèle de rendu

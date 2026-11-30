@@ -11,7 +11,7 @@
     const e = co.joueur.etat; e.s = s; e.d = e.psi = e.beta = e.v = 0;
     B.physique.repositionner(co);
   };
-  const attendre = async (condition, message) => {
+  const attendre = async (condition, message, preparer = false) => {
     const fin = performance.now() + 120000;
     while (!condition()) {
       if (performance.now() > fin) {
@@ -20,13 +20,17 @@
           horloge:co.horloge, s:co.joueur.etat.s, station:S.seance.cleStation, fenetre:S.c.sansFinFenetre,
           worker:!!f.worker, cible:f.enVol?.cle, boite:f.boite.length, etape:f.cuisson?.etape, stats:f.stats }));
       }
+      // En rastérisation logicielle, le rendu peut prendre plusieurs secondes.
+      // Donner des tranches supplémentaires au même flux de préparation entre deux dessins.
+      if (preparer) for (let i = 0; i < 6 && !S.fluxSansFin.pret; i++)
+        B.routeSansFinFlux.avancerCadre(S.fluxSansFin, S, 1.5);
       await new Promise(r => setTimeout(r, 40));
     }
   };
   // Laisser le premier pas de la séance installer sa station avant de placer le pilote.
   await attendre(() => !!S.seance.station, 'Station initiale absente');
   placer(avant.longueur - 2050);
-  await attendre(() => !!S.fluxSansFin.pret, 'La prochaine route ne termine pas sa préparation');
+  await attendre(() => !!S.fluxSansFin.pret, 'La prochaine route ne termine pas sa préparation', true);
   const prepare = S.fluxSansFin.pret;
   placer(Math.max(avant.longueur - 1350, S.seance.station.finAbs - avant.sansFinFenetre.sOrigine + 15));
   await attendre(() => S.c !== avant, 'Le pilote ne rejoint pas la fenêtre suivante');

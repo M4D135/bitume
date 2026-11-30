@@ -22,4 +22,4 @@ jobs:
         shell: pwsh
         run: |
           $env:CHROME = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
-          node tools/page-essai.mjs dist/bitume.html verifications/ordinateur-cockpit.js --webgpu-logiciel swiftshader --taille 800,600
+          node tools/page-essai.mjs dist/bitume.html verifications/ordinateur-cockpit.js --webgpu-logiciel swiftshader --taille 640,400
