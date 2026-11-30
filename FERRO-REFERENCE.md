@@ -1,4 +1,6 @@
-# FERRO — référence commune 0.3.43
+# FERRO — référence commune 0.3.46
+
+BITUME 0.2.393 utilise la préparation anticipée des lots et du terrain WebGL2. La vue principale et les rétroviseurs possèdent chacun leurs tampons. Une annulation les libère et une bascule les transmet à la nouvelle scène. [Source FERRO 0.3.46](https://github.com/M4D135/FERRO/commit/829d12ea0ee20a885ef23349fee76df90966cf32).
 
 La version 0.3.43 projette le ciel diffus sur les trois termes zonaux des harmoniques sphériques d’ordre deux. BITUME active cette lumière par `skyIrradiance` en course et au garage. Trois coefficients RVB partagés entre WebGPU et WebGL2 remplacent l’ambiant vertical dans le programme de monde existant.
 

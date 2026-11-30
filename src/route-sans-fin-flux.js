@@ -376,12 +376,14 @@
   function abandonnerCuisson(flux) {
     const q = flux.cuisson;
     flux.cuisson = null;
+    q?.preparationRendu?.liberer();
     if (q?.montage?.world) flux.aLiberer.push(q.montage.world);
   }
 
   function abandonnerPret(flux) {
     const p = flux.pret;
     flux.pret = null;
+    p?.preparationRendu?.liberer();
     if (p?.montage?.world) flux.aLiberer.push(p.montage.world);
   }
 
@@ -482,6 +484,20 @@
       if (cible) demander(flux, cible, null, S);
     }
 
+    // Remplissage du nouveau contexte de dessin, indépendant de la scène active.
+    // Conserver un créneau pour la cuisine PhysX et la réception du Worker.
+    const enAttente = flux.cuisson?.preparationRendu ? flux.cuisson : flux.pret;
+    if (enAttente?.preparationRendu && !enAttente.renduPret) {
+      const avant = maintenant();
+      try { enAttente.renduPret = enAttente.preparationRendu.avancer(budgetMs * .5); }
+      catch (e) {
+        enAttente.preparationRendu.liberer(); enAttente.preparationRendu=null;
+        console.warn('BITUME préparation du rendu:',e);
+      }
+      const duree = maintenant()-avant;
+      flux.stats.preparationRendu = Math.max(flux.stats.preparationRendu || 0,duree);
+      budgetMs = Math.max(.25,budgetMs-duree);
+    }
     // 2. Une seule unité de travail par image : un message de l'ouvrier, une étape du repli ou une étape de cuisson
     if (flux.boite.length) { recevoir(flux); return; }
     if (flux.repli) {
@@ -516,6 +532,8 @@
           }
         } else if (q.etape === -1) {
           if (B.decor?.creerFluxDecor) Object.defineProperty(q.decor, 'fluxDecor', { value: B.decor.creerFluxDecor(q.decor.lots) });
+          try { q.preparationRendu = flux.callbacks.preparerRendu?.(q.c,q.decor,S); }
+          catch (e) { console.warn('BITUME préparation du rendu:',e); }
           q.etape = -0.5;
         } else if (q.etape === -0.5) {
           const X = globalThis.FPhysX;
@@ -543,7 +561,7 @@
           flux.pret = {
             cle: q.cle,
             c: q.c,
-            decor: q.decor,
+            decor: q.decor, preparationRendu: q.preparationRendu, renduPret: q.renduPret,
             station: q.station,
             cleStation: q.cleStation,
             montage: { world: q.montage.world, solids: q.montage },

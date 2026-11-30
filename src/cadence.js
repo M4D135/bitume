@@ -86,7 +86,7 @@
       suite: 0, suiteN: 0, suiteMin: SUITE, desaccords: 0, reestimations: 0, fine: 0, brideDebut: 0, confirmer: 0,
       rConnue: 0, rPrecis: 0, kAvant: 1, cadenceBride: 0,
       // temps de jeu : pas entiers en attente, phase (fraction de pas, l'alpha rendu), instant recalé précédent
-      attente: 0, phase: PHASE, tCale: NaN, dtCumul: 0, dette: 0, verrou: false, pasSync: 1, abandon: 0,
+      attente: 0, anticipes: 0, phase: PHASE, tCale: NaN, dtCumul: 0, dette: 0, verrou: false, pasSync: 1, abandon: 0,
       // diviseur et décisions
       k: 1, kStable: 1, depuis: 0, tRendu: NaN, intervalleMs: 0, actif: false,
       fT: new Float64Array(CAP), fD: new Uint8Array(CAP), fR: new Uint8Array(CAP),
@@ -524,7 +524,8 @@
     S.travail = C.travailVu ? C.travailMs / 1000 : 0;
     return S;
   }
-  // À chaque rappel de requestAnimationFrame. rendre faux : ni simulation ni dessin, l'image précédente reste.
+  // À chaque rappel d’animation, rendre indique si une nouvelle image est due. Une course peut aussi
+  // demander les pas de simulation déjà échus entre deux images.
   function image(C, t, contexte) {
     const S = C.sortie;
     S.rendre = false; S.pas = 0; S.dt = 0; S.intervalle = 0; S.rate = false;
@@ -581,12 +582,22 @@
     // pas d'opérateur ternaire entre t et phi : V8 emballerait phi dans un nombre du tas à chaque rappel
     if (C.grille) C.tCale = C.phi; else C.tCale = t;
     if (n > 0) C.depuis += n;
-    if (n > 0 && C.grille && C.depuis < C.k) return finir(C);
+    if (n > 0 && C.grille && C.depuis < C.k) {
+      // Entre deux images du limiteur, le processeur peut déjà exécuter les pas dus.
+      // La prochaine image garde le même état et la même phase d'interpolation.
+      if (actif && contexte?.simulationIntercalee) {
+        S.pas = Math.min(2, C.attente, C.maxPas - C.anticipes);
+        C.attente -= S.pas; C.anticipes += S.pas;
+      }
+      return finir(C);
+    }
     const dN = n < 0 ? 0 : C.depuis;
     C.depuis = 0;
     // pas fixes : rattrapage borné par maxPas, l'excédent est abandonné et la phase gardée
     let pas = C.attente;
-    if (pas > C.maxPas) { C.abandon += pas - C.maxPas; pas = C.maxPas; }
+    const budget = C.maxPas - C.anticipes;
+    if (pas > budget) { C.abandon += pas - budget; pas = budget; }
+    C.anticipes = 0;
     C.attente = 0;
     const rate = n > 0 && C.grille && dN >= C.k + 1;
     S.rendre = true; S.pas = pas; S.alpha = C.phase;
@@ -616,7 +627,7 @@
   }
   // Après un chargement, un retour d'onglet ou une pause : l'intervalle suivant n'est ni une image ratée ni du
   // temps à rattraper. Le compte des essais ratés de la séance est gardé.
-  function oublier(C) { C.reprise = true; annulerEssai(C); }
+  function oublier(C) { C.anticipes = 0; C.reprise = true; annulerEssai(C); }
   // Nouvelle séance : trois essais de retour permis de nouveau ; le diviseur atteint est gardé, les essais le
   // ramèneront si la machine tient mieux.
   function nouvelleSeance(C) {

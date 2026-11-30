@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { environnementWebGL2, mesurerRegularite } from './qualification/regularite.mjs';
 import { environnementWebGPU, argumentsWebGPU } from './diagnostic-webgpu.mjs';
 // Banc navigateur de BITUME : ouvre la page construite dans Chrome (sans interface par défaut), conduit le jeu par le protocole
 // DevTools, et rend un rapport JSON (banc, volet de mesures, erreurs de console, capture).
@@ -23,11 +24,14 @@ import { installerPassageDetectionBanc, releverDetectionBanc, releverProfilBanc 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const url = args.url;
-if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader] [--fenetre oui|non]'); process.exit(2); }
+if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader] [--fenetre oui|non] [--cpu facteur CDP] [--mode regularite --serie tableau-JSON]'); process.exit(2); }
 if (Object.hasOwn(args, 'fenetre') && !['oui', 'non'].includes(args.fenetre)) {
   console.error('--fenetre attend oui ou non'); process.exit(2);
 }
 const fenetre = args.fenetre === 'oui';
+const ralentissementCPU = Number(args.cpu ?? 1);
+if (!Number.isFinite(ralentissementCPU) || ralentissementCPU < 1 || ralentissementCPU > 20)
+  throw Error('--cpu attend un facteur entre 1 et 20');
 const mode = args.mode || 'banc';
 const duree = Number(args.duree ?? 20), qualite = args.qualite || 'high', circuit = Number(args.circuit ?? 0);
 const chauffe = Number(args.chauffe ?? 1), attendre = Number(args.attendre ?? 20000);
@@ -147,6 +151,7 @@ try {
   };
   await envoyer('Runtime.enable'); await envoyer('Page.enable');
   await envoyer('Emulation.setDeviceMetricsOverride', { width: taille[0], height: taille[1], deviceScaleFactor: 1, mobile: false });
+  if(ralentissementCPU!==1)await envoyer('Emulation.setCPUThrottlingRate',{rate:ralentissementCPU});
   let scriptDetection = null;
   if (args.detection !== 'oui') {
     scriptDetection = (await envoyer('Page.addScriptToEvaluateOnNewDocument', {
@@ -172,7 +177,10 @@ try {
     await attendreJusqua(() => evaluer('document.visibilityState === "visible"'), Math.min(attendre, 5000), 'fenêtre du banc masquée');
   }
 
-  rapport.environnement = await evaluer(`(() => { const r = BITUME_JEU.rendu, vue = (${environnementWebGPU.toString()})(r); return { ...vue, version: document.querySelector('.version-jeu')?.textContent || null, gpuModeste: BITUME_JEU.gpuModeste, rendu: vue.gpu, nonMasque: vue.gpu, chronometrageGpu: vue.chronoGpu, resolution: [r.gpu.context.canvas.width,r.gpu.context.canvas.height], fenetre: [innerWidth,innerHeight,devicePixelRatio], visible:!document.hidden, signature:!!document.querySelector('.signature'), liensSignature:document.querySelectorAll('.marque a').length }; })()`);
+  const repliWebGL = mode==='regularite' && new URL(url).searchParams.get('moteur')==='webgl2';
+  const verifierMoteur = repliWebGL ? environnementWebGL2 : environnementWebGPU;
+  rapport.parametres.ralentissementCPU = ralentissementCPU;
+  rapport.environnement = await evaluer(`(() => { const r = BITUME_JEU.rendu, vue = (${verifierMoteur.toString()})(r); return { ...vue, version: document.querySelector('.version-jeu')?.textContent || null, gpuModeste: BITUME_JEU.gpuModeste, rendu: vue.gpu, nonMasque: vue.gpu, chronometrageGpu: vue.chronoGpu, resolution: [(r.gl?.canvas||r.gpu.context.canvas).width,(r.gl?.canvas||r.gpu.context.canvas).height], fenetre: [innerWidth,innerHeight,devicePixelRatio], visible:!document.hidden, signature:!!document.querySelector('.signature'), liensSignature:document.querySelectorAll('.marque a').length }; })()`);
   rapport.titre = await evaluer(`(() => { const t = document.getElementById('titre'); return { visible: !t.hidden,
     marque: (document.querySelector('.marque h1') || {}).textContent, signature: (document.querySelector('.signature') || {}).textContent || null }; })()`);
 
@@ -189,7 +197,16 @@ try {
       else {const creer=B.vegetation.construire; B.vegetation.construire=(...a)=>{const v=creer(...a);v.lots=v.lots.filter(l=>k==='tapis'?!l.tapis:l.tapis);return v;};}
       return true;})()`);
   }
-  if (mode === 'prairie') {
+  if (mode === 'regularite') {
+    rapport.regularite = [];
+    const serie = JSON.parse(args.serie);
+    if(!Array.isArray(serie) || !serie.length) throw Error('Série de régularité vide');
+    for(const scenario of serie) {
+      const ligne = await evaluer('('+mesurerRegularite.toString()+')('+JSON.stringify(scenario)+')');
+      rapport.regularite.push(ligne);
+      if(args.sortie) writeFileSync(args.sortie,JSON.stringify(rapport));
+    }
+  } else if (mode === 'prairie') {
     // Vue rasante reproduisible sur une vraie surface herbeuse, sans superposition du cockpit.
     await evaluer(`BITUME_JEU.reference(${JSON.stringify({...referenceJeu, vue:'poursuite', vegetation:'ultra', retro:'non'})}); true`);
     rapport.pointPrairie = await evaluer(`(() => {
@@ -442,7 +459,7 @@ try {
   if (/swiftshader|llvmpipe|software/i.test(String(rapport.environnement.nonMasque || rapport.environnement.rendu)))
     rapport.limites.push('Rendu logiciel (SwiftShader) : ces chiffres ne qualifient les performances d aucun GPU réel, ni d un téléphone, ni d une Xbox Edge.');
   rapport.limites.push('Ce banc Chrome ne prouve ni les manettes physiques, ni une vraie partie WebRTC sur plusieurs machines.');
-  await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu.device.queue.onSubmittedWorkDone(); (${environnementWebGPU.toString()})(r); return true; })()`);
+  await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu?.device.queue.onSubmittedWorkDone(); (${verifierMoteur.toString()})(r); return true; })()`);
   if (rapport.erreurs.length) code = 1;
 } catch (e) {
   rapport.fatal = String(e && e.message || e);

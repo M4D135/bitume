@@ -701,6 +701,21 @@ verifier('démo : les toutes premières images non bridées ne deviennent pas un
   }
   // 60 demandé sur écran 144 Hz donne 72 réellement rendus : aucun écrêtage de l’indicateur.
 });
+verifier('les pas intercalés conservent exactement pas, phase et plafond à chaque image affichée', () => {
+  for(const hz of [60,120,144]) {
+    const normal=K.creer({mode:'30',maxPas:7}), intercale=K.creer({mode:'30',maxPas:7});
+    let t=0, cumul=0, deplaces=0;
+    for(let i=0;i<3200;i++) {
+      t+=(i%431===340 ? 98 : i%73===21 ? 2000/hz : 1000/hz);
+      const a=K.image(normal,t,{actif:true}), b=K.image(intercale,t,{actif:true,simulationIntercalee:true});
+      assert.equal(a.rendre,b.rendre); cumul+=b.pas;
+      if(!b.rendre){assert(b.pas<=2);deplaces+=b.pas; continue;}
+      assert.equal(cumul,a.pas);assert.equal(b.alpha,a.alpha);assert.equal(b.dt,a.dt);cumul=0;
+    }
+    assert(deplaces>300);
+    assert.equal(K.etat(intercale).pasAbandonnes,K.etat(normal).pasAbandonnes);
+  }
+});
 // Boucle du jeu (src/jeu.js, image) : hors ligne, elle fait les pas que la cadence a comptés et garde leur phase. Un
 // S.acc négatif vient d'un outil d'essai qui fige la boucle pour avancer pas à pas (scripts de captures) : aucun pas
 // alors, l'état précédent montré (alpha nul), comme avec l'ancien accumulateur.

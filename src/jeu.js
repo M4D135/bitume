@@ -452,6 +452,7 @@
     if (!B.routeSansFinFlux) return null;
     return B.routeSansFinFlux.creer({
       parametres: S => parametresFluxSansFin(S || session),
+      preparerRendu: preparerRenduSansFin,
       creerAnimaux: (c, decor, S) => {
         if (!B.animaux || reglages.faune === 'off' || !S?.nature) return null;
         const nature = S.nature;
@@ -476,15 +477,77 @@
   // Pires durées (ms) des sections de la bascule Route sans fin, lues par le banc (tools/banc-navigateur.mjs --mode sans-fin).
   const chronoBascule = {};
   function noterBascule(nom, t0) { const ms = +(performance.now() - t0).toFixed(2); if (!(chronoBascule[nom] >= ms)) chronoBascule[nom] = ms; return performance.now(); }
+  // Le nouveau monde est fabriqué pendant que le joueur voit encore l'ancien.
+  // Les tampons de chaque vue lui appartiennent jusqu'à la bascule ou l'annulation.
+  function preparerRenduSansFin(c, decor, S) {
+    if (!S?.seance || !rendu?.preparerNappesEnAttente) return null;
+    const co = S.course, origine = co.c.sansFinFenetre.sOrigine;
+    const avance = Math.min(co.c.longueur - B.routeSansFinSeance.REPRISE_DECOR,
+      S.seance.station ? S.seance.station.finAbs + B.routeSansFinSeance.RECUL_STATION - origine : Infinity);
+    const pilotes = co.voitures.filter(v => v.humain && !v.sansFin?.elimine);
+    const premier = pilotes.reduce((s,v) => Math.max(s,v.etat.s),0);
+    const centres = [];
+    for (const v of pilotes) {
+      const e = v.etat, ph = e._physx;
+      const s = e.s + Math.max(0,avance-premier);
+      const branche = ph?.rallye?.chemin;
+      centres.push(branche && s < branche.fin ? B.rallye.point(co.c,branche,s) : B.circuit.echantillon(co.c,s));
+      if (ph) centres.push(ph);
+    }
+    const files = [], vues = [];
+    function vue(moteur, liste, distance) {
+      const v = {moteur,liste};
+      vues.push(v);
+      v.nappes = moteur.preparerNappesEnAttente(decor.nappes);
+      v.lots = moteur.preparerLotsEnAttente(liste,decor.atmosphere);
+      const proches = [];
+      for (let i=0;i<liste.length;i++) {
+        const lot = liste[i], p = lot?.centre;
+        if (!p) continue;
+        let d2 = Infinity;
+        for (const q of centres) d2 = Math.min(d2,(q.x-p[0])**2+(q.z-p[2])**2);
+        if (d2 <= (distance+(lot.rayon||0))**2) proches.push({i,d2});
+      }
+      proches.sort((a,b)=>a.d2-b.d2);
+      files.push({handle:v.lots,indices:proches.map(l=>l.i),n:proches.length,i:0},
+        {handle:v.nappes,n:decor.nappes.length,i:0});
+      return v;
+    }
+    function liberer() {
+      files.length=0;
+      for (const v of vues) { v.nappes?.liberer(); v.lots?.liberer(); }
+    }
+    try {
+      const principal = vue(rendu,decor.lots,540);
+      const glaces = retro.rendu?.preparerNappesEnAttente ? vue(retro.rendu,lotsGlaces(decor),400) : null;
+      let actif=0;
+      return {principal,glaces,liberer,avancer(budget) {
+        const limite=performance.now()+budget;
+        do {
+          if (!files.length) return true;
+          const f=files[actif];
+          if (f.i<f.n) {
+            const index=f.indices ? f.indices[f.i] : f.i;
+            f.i++; f.handle.preparer(index);
+          }
+          if (f.i>=f.n) files.splice(actif,1); else actif++;
+          if (actif>=files.length) actif=0;
+        } while (performance.now()<limite);
+        return !files.length;
+      }};
+    } catch (e) { liberer(); throw e; }
+  }
   function installerPrepareSansFin(i, pret, posesProches) {
-    const { c, decor, params } = pret;
+    const { c, decor, params, preparationRendu } = pret;
+    const principal = preparationRendu?.principal;
+    const glaces = preparationRendu?.glaces?.moteur === retro.rendu ? preparationRendu?.glaces : null;
     const { v, ancre, vegetationQualite, saison, matieresActives } = params;
     const tDebut = performance.now();
     let t = tDebut;
     rendu.setWorld([], [], decor.atmosphere);
-    rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
+    rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: principal?.nappes });
     t = noterBascule('nappes', t);
-    rendu.setLots(decor.lots, { staticBounds: true, progressif: true });
+    rendu.setLots(decor.lots, { staticBounds: true, progressif: true, preparation: principal?.lots });
     t = noterBascule('lots', t);
     curseurMaintien = 0;
     if (posesProches?.length && rendu.preparerLot) {
@@ -517,10 +580,10 @@
     };
     if (retro.rendu) {
       retro.rendu.setWorld([], [], decor.atmosphere);
-      retro.rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
-      const lotsRetro = lotsGlaces(decor);
+      retro.rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: glaces?.nappes });
+      const lotsRetro = glaces?.liste || lotsGlaces(decor);
       retro.nLots = lotsRetro.length;
-      retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: true });
+      retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: true, preparation: glaces?.lots });
       curseurMaintienRetro = 0;
       if (posesProches?.length && retro.rendu.preparerLot) {
         for (let k = 0; k < lotsRetro.length; k++) {
@@ -1799,7 +1862,9 @@
       if (P) { P[3] = Math.cos(cap); P[4] = Math.sin(cap); }
     }
     if (pret && pret.c === c) {
-      const sc = installerPrepareSansFin(S.i, pret, posesProches);
+      let sc;
+      try { sc = installerPrepareSansFin(S.i, pret, posesProches); }
+      finally { pret.preparationRendu?.liberer(); }
       S.cDecor = c; S.sc = sc; S.cleStationDecor = S.seance.cleStation;
       sc.animaux = pret.animaux; S.animaux = pret.animaux;
       if (S.nature) S.nature.secteurs = B.saisons.secteurs(c);
@@ -7927,8 +7992,20 @@
     ctxCadence.qualiteReductible = actif && reglages.qualite === 'auto' && palier.n < PALIERS;
     // démo : un choc passe au ralenti (réalisateur) ; la cadence compte alors moins de pas par image
     ctxCadence.echelle = tourne && S.type === 'demo' && !S.enLigne ? B.realisateur.vitesse(S.real, S.course) : 1;
+    ctxCadence.simulationIntercalee = actif && !S.enLigne && S.type === 'course' && S.acc >= 0;
     const f = imageCadence = B.cadence.image(cadence, t, ctxCadence);
-    if (!S || !rendu || !f.rendre) return;
+    if (!S || !rendu) return;
+    if (!f.rendre) {
+      if (f.pas) {
+        const debut = performance.now();
+        selectionnerChampsFaune(S);
+        for (let k=0; k<f.pas; k++) pasSimulation(S,false);
+        S.travailIntercale = (S.travailIntercale || 0) + performance.now() - debut;
+      }
+      return;
+    }
+    const travailIntercale = S.travailIntercale || 0;
+    S.travailIntercale = 0;
     const tMes = B.mesures.imageDebut();
     const tBrut = tPrec ? (t - tPrec) / 1000 : DT;   // intervalle réellement subi depuis l'image rendue précédente
     const dtReel = f.dt;                             // temps de jeu de l'image, borné comme les pas (14 au plus)
@@ -7960,7 +8037,7 @@
       }
     } else if (horlogeReelle - (S.imageFigee || 0) < .25) return; // image arrêtée : quatre images par seconde suffisent
     else alpha = clamp(S.acc / DT, 0, 1);
-    if (B.mesures.actif) B.mesures.section('simulation', performance.now() - tSim);
+    if (B.mesures.actif) B.mesures.section('simulation', performance.now() - tSim + travailIntercale);
     if (tourne) majVibrations(S, dtReel, t);
     S.imageFigee = horlogeReelle;
     if (S.type === 'vitrine') S.suiviRang = Math.floor(horlogeReelle / 18) % 4;
@@ -8008,11 +8085,11 @@
       mesuresCadence.periode = etatCadence.grille ? etatCadence.periodeMs : null;
       mesuresCadence.diviseur = etatCadence.diviseur; mesuresCadence.verrouille = etatCadence.verrouille;
       B.mesures.cadence(mesuresCadence);
-      B.mesures.imageFin(tMes, tBrut); B.mesures.majAffichage(rendu, horlogeReelle);
+      B.mesures.imageFin(tMes - travailIntercale, tBrut); B.mesures.majAffichage(rendu, horlogeReelle);
     }
     // travail du fil principal pour cette image : la cadence ne tente un diviseur plus bas que s'il laisse de la marge,
     // et la qualité Auto ne remonte que sur lui. Une image qui a chargé la séance suivante (démo) ne compte pas.
-    if (session === S) B.cadence.travail(cadence, performance.now() - tMes);
+    if (session === S) B.cadence.travail(cadence, performance.now() - tMes + travailIntercale);
   }
 
   // ---------------------------------------------------------------- démarrage

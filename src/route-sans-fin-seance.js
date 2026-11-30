@@ -201,5 +201,5 @@
     return { biome: 'plage', label: 'Plage', theme: 'cote' };
   }
 
-  B.routeSansFinSeance = { creer, avancer, anticiper, meteoCible, biomeA, PAS_CHECKPOINT, AVANCE_FENETRE, REPRISE_DECOR, PAS_REPRISE };
+  B.routeSansFinSeance = { creer, avancer, anticiper, meteoCible, biomeA, PAS_CHECKPOINT, AVANCE_FENETRE, REPRISE_DECOR, PAS_REPRISE, RECUL_STATION };
 })(globalThis.BITUME = globalThis.BITUME || {});
