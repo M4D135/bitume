@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.376 en ligne.** Les 274 suites du HTML livré passent sur le Mac et sur GitHub. Les indices de terrain de trois circuits occupent deux fois moins de bande passante en WebGPU. Safari sur le simulateur iPhone 17 a rendu 722 images en 12,034 s sur les Alizés. Le chargement à froid sous Linux dépend encore du matériel. [Mesures et reçu](rapports/205-rallye-0.2.376/PRODUCTION.json).
+
 - **0.2.375 qualifiée.** Garage tournant, conducteur, géométrie du volant, feux et six teintes de la 205. Volant USB, pédales, embrayage et boîte en H configurables. Trois chemins de rallye par circuit, parcours infini à raccords, circuit en huit avec franchissement en vol. Les 274 suites du jeu et les 253 contrôles de FERRO sont verts. [Vérifications complètes](rapports/205-rallye-0.2.375/QUALIFICATION.json).
 
 - **29 novembre, moteur et direction artistique.** David demande de réduire le travail du CPU et du GPU, d’améliorer nettement le photoréalisme des matières et des lumières, et de reprendre les améliorations utiles recensées sur GitHub. Comparer des scènes de conduite identiques avant et après sur mobile et ordinateur. La priorité immédiate reste la qualification du lot 205, rallye et compatibilité iPhone.
@@ -129,7 +131,7 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Demande | État d'après les fiches | Fiche |
 |---|---|---|
 | Monaco « ultra fidèle » (18/11) | En partie : les deux niveaux du portail Louis-II restent à séparer avant la mise en jeu | `12-PLAN-MAITRE-RUSSIE-MONACO-PNEUS.md`, `MONACO-*.md` |
-| Objectif de seize circuits (18/11) | En partie : neuf circuits et la Route sans fin | `22F-CIRCUITS-MEMORABLES.md` |
+| Objectif de seize circuits (18/11) | Dix circuits fixes, dont le Grand Huit, et la Route sans fin | `22F-CIRCUITS-MEMORABLES.md` |
 | Jeu en ligne « peer to peer », « pas avoir de gestion de serveur » (16 et 18/11) | En partie. Attend David : les adresses IP vues par les relais publics | lot 27 |
 | Conduite « la plus fidèle et la plus logique » et « ultra fun et arcade à la fois » (18/11, lot 17) | En partie : physique p56 | `FEUILLE-DE-ROUTE.md`, D1 |
 | Photoréalisme : ombres, flaques, lumière, cockpit, voiture (18/11, lots 21, 23, 25) | En partie | P1 et suivants |
@@ -138,7 +140,7 @@ registre est dans `FEUILLE-DE-ROUTE-2026-11-22.md` ; les mots exacts de David so
 | Mains plus réalistes (21/11) | En partie | `MAINS-REALISME-2026-11-21.md` |
 | Xbox Edge : jeu lent, conflit manette et pointeur (21/11) | En partie : aucun essai sur la console | `XBOX-EDGE-COMMANDES-2026-11-21.md` |
 | Moteur natif C++ (22/11) | À faire, après cadrage | `PLAN-NATIF-CPP-MACOS-LINUX-WINDOWS-2026-11-22.md` |
-| Essai sur Safari | Attend David : essai à la main (pas d'automatisation de Safari sur ce Mac) | REPRISE, 0.2.351 |
+| Essai sur Safari | Safari du simulateur Xcode iPhone 17 vérifié. Essai manuel sur iPhone physique ouvert | REPRISE, 0.2.351 |
 
 ## 4. Défauts repérés en travaillant
 

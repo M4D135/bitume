@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.376 en production
+
+Le site sert le commit `1f469d00`. Les 274 suites passent sur Mac et Linux avec le HTML livré. Le garage, le choix de teinte, la course et la projection de la météo sur le verre ont été vérifiés dans le navigateur. Le salon répond. [Reçu de production](docs/reprise/rapports/205-rallye-0.2.376/PRODUCTION.json)
+
 ## 30 novembre 2026, qualification 0.2.376
 
 FERRO 0.3.44 divise par deux les transferts d’indices de terrain mesurés sur l’Autodrome des Alizés, le Grand Huit et la Passe du Beau Temps. Les parcours et triangles restent identiques. Le contrôle instrumente les écritures WebGPU et le format employé pendant le dessin. Les 254 tests du moteur passent. EMPRISE a chargé cinq quartiers dans Chrome sur chacun des deux moteurs de rendu.
