@@ -6,6 +6,9 @@ permissions:
   contents: read
 jobs:
   mesurer:
+    strategy:
+      matrix:
+        essai: [1, 2, 3]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,5 +33,5 @@ jobs:
           cat mesures/temps.jsonl
       - uses: actions/upload-artifact@v4
         with:
-          name: val-brule-froid
+          name: val-brule-froid-${{ matrix.essai }}
           path: mesures/
