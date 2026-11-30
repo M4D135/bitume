@@ -15,3 +15,18 @@ test('relief : la copie persistée précède le creusement ; grille et pigments 
   C.grille({bloc:bloc.slice(0,-1),rapport:{}},3,2,-350,42,18,plans(),()=>calculs++);
   assert.equal(calculs,3,'une grille tronquée ou déplacée impose le calcul');
 });
+
+test('un départ Solo prépare puis recharge le relief du circuit avec ses vrais tampons', async () => {
+  for (const nom of ['circuit','couverts','ecologie','saisons','destinations','decor']) {
+    await import('../src/'+nom+'.js');
+  }
+  const B = globalThis.BITUME;
+  const c = B.circuit.creer(11,{theme:'foret',longueur:4200});
+  const cacheRelief = {rapport:{}};
+  const options = {qualite:'low',vegetation:false,saison:'ete',cacheRelief};
+  const froid = B.decor.construire(c,options);
+  assert.ok(cacheRelief.bloc);
+  const chaud = B.decor.construire(c,options);
+  assert.equal(cacheRelief.rapport.source,'indexeddb');
+  assert.deepEqual(chaud.maillageSol.H,froid.maillageSol.H);
+});

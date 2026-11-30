@@ -1020,7 +1020,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const r = hauteur(x0 + i * pasT, z0 + j * pasT, j*nx+i); H[j * nx + i] = r.h; D[j * nx + i] = r.d;
       }
     }
-    if(cacheRelief) B.cacheRelief.grille(cacheRelief,nx,nz,x0,z0,pasT,[H,D,poidsSol,poidsPigments,plageSolSF],calculerGrille);
+    if(cacheRelief) B.cacheRelief.grille(cacheRelief,nx,nz,x0,z0,pasT,[H,D,poidsSol,poidsPigments],calculerGrille);
     else calculerGrille();
     if (chausseesOvale) degagerTerreOvale(chausseesOvale, H, x0, z0, nx, nz, pasT, c.partition !== 'ovale-des-forges' && !c.croisement);
     const lagon = secondaire?.theme === 'corail' && poidsSol
