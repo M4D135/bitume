@@ -4895,7 +4895,7 @@
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
       if (!rendu.gpu && vue === 'cockpit') B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
-      rendu.draw(cam, sortie, { time: horlogeReelle, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: opt.raycast ? vis?.masqueLots : null, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit' && P.palier === 'medium' && S.modeles[suivie.id]?.vehicule === '205', surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: opt.raycast ? vis?.masqueLots : null, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -8300,7 +8300,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cameraRelativeOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.

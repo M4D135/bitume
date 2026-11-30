@@ -81,9 +81,9 @@ check(argumentsOverlay.length === 6 && argumentsOverlay.every((v, i) =>
 // Exécuter les vrais appels de rendu avec une frontière instrumentée : le tampon
 // de météo et les sources de sillage doivent être communs à la scène et aux miroirs.
 const appelsRendu=[],rendu={draw:(cam,objets,fx)=>appelsRendu.push(fx)};
-const contexte={B,S:{lumiere:1,sillage:{sources:[{id:0}]}},meteo:{pluie:1,nuage:1,eclair:0,mouille:.8,ventX:2,ventZ:.3},
-  cam:{},camR:{},ps:{},suivie:{},vue:'cockpit',sortie:[],objets:[],rendu,retro:{rendu},horlogeReelle:2,
-  P:{rendu:{msaa:4,shadowMapScale:2},qualite:'high'},avecOmbres:()=>true,avecReflets:()=>false,
+const contexte={B,S:{lumiere:1,sillage:{sources:[{id:0}]},modeles:[{vehicule:'monoplace'},{vehicule:'205'}]},meteo:{pluie:1,nuage:1,eclair:0,mouille:.8,ventX:2,ventZ:.3},
+  cam:{},camR:{},ps:{},suivie:{id:1},vue:'cockpit',sortie:[],objets:[],rendu,retro:{rendu},horlogeReelle:2,
+  P:{rendu:{msaa:4,shadowMapScale:2},palier:'medium',qualite:'medium'},avecOmbres:()=>true,avecReflets:()=>false,
   haloInt:true,lampes:[],dureeImage:16,eclair:0,scene:{decor:{tunnelLampes:[]},index:0},
   // locales du chemin d'image lu par la ligne rendu.draw : scène sans visibilité ni enrichissement,
   // profil sans optimisations → fovea null, opt par défaut, vis et couverture absents.
@@ -104,7 +104,14 @@ for(const expression of [/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m,/^\s*retro\.re
   const appelRendu=source.match(expression)?.[0];check(!!appelRendu,'appel de production disponible');
   vm.runInNewContext(appelRendu,contexte);
 }
+check(appelsRendu[0].prepassOpaqueOverlay===true&&!appelsRendu[1].prepassOpaqueOverlay,'prépasse sur la 205 suivie en cockpit moyen, y compris le second pilote, glace classique');
 check(appelsRendu.length===2&&appelsRendu.every(fx=>fx.weather===tampon&&fx.windSources===contexte.S.sillage.sources),'même ambiance et sillage dans la scène et les miroirs');
+const dessinerVue=source.match(/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m)[0];
+for(const [id,vue,palier] of [[0,'cockpit','medium'],[1,'poursuite','medium'],[1,'cockpit','high'],[1,'cockpit','low']]){
+  contexte.suivie.id=id;contexte.vue=vue;contexte.P.palier=palier;
+  vm.runInNewContext(dessinerVue,contexte);
+  check(appelsRendu.at(-1).prepassOpaqueOverlay===false,'prépasse réservée au cockpit moyen de la 205');
+}
 contexte.meteo.pluie=0;vm.runInNewContext(preparation,contexte);
 check(contexte.S.ambianceImage===tampon&&tampon.pluie<.72,'tampon conservé et actualisé à l’image suivante');
 check(contexte.tardives.length===1&&contexte.tardives[0]==='ambiance','tampon né une seule fois, compté comme création tardive');

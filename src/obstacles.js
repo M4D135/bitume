@@ -76,8 +76,17 @@
   }
 
   function creer(liste) {
+    return creerEtapes(liste).next().value;
+  }
+
+  function* creerEtapes(liste, parTranche = 0) {
     const objets = [], grille = new Map(), cellules = new Map(), boites = [];
+    let restants = parTranche;
     for (const source of liste || []) {
+      if (parTranche && restants-- === 0) {
+        yield;
+        restants = parTranche - 1;
+      }
       if (!source || !['box','circle','prism'].includes(source.type)) continue;
       let o, xmin,xmax,zmin,zmax;
       if(source.type==='prism') {
@@ -324,5 +333,5 @@
       }
     }
   }
-  B.obstacles={creer,avant,pas,tester,sommetProche};
+  B.obstacles={creer,creerEtapes,avant,pas,tester,sommetProche};
 })(globalThis.BITUME=globalThis.BITUME||{});

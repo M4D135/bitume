@@ -5,6 +5,7 @@
 (function (B) {
   'use strict';
 
+  const PAS_PHYSX = 1 / 120;
   const MODULES_WORKER = [
     'moteur/renderer.js',
     'circuit.js',
@@ -29,7 +30,6 @@
     'destinations.js',
     'virages.js',
     'chaussee.js',
-    'obstacles.js',
     'botanique.js',
     'ecologie.js',
     'saisons.js',
@@ -165,7 +165,6 @@
       ? yield* BRef.decor.construireEtapes(c, req.decorOptions, pourOuvrier ? null : { budget: 6 })
       : BRef.decor.construire(c, req.decorOptions);
     yield 'decor';
-    if (BRef.obstacles) c.obstacles = BRef.obstacles.creer(decor.obstacles);
     const vegetationQualite = req.decorOptions.vegetationQualite;
     const besoinHerbier = req.decorOptions.vegetation !== false && vegetationQualite !== 'off' && vegetationQualite !== 'low';
     const herbierPlat = besoinHerbier ? empaqueterHerbier(decor.herbier) : null;
@@ -271,6 +270,7 @@
           if (res.maillageSol?.baies) pousser(res.maillageSol.baies.buffer);
           if (res.herbierPlat) pousser(res.herbierPlat.buffer);
           for (const n of res.extraitPhysX.nappes) { pousser(n.vertices?.buffer); pousser(n.indices?.buffer); pousser(n.surfaces?.buffer); }
+          res.extraitPhysX.statiques = self.BITUME.solidesPhysX.empaqueterStatiques(res.extraitPhysX.statiques, pousser);
           if (res.grilleAnimaux) {
             for (const k of ['premier', 'fin', 'lignes', 'd', 'bords', 'h', 'ny', 'arbres', 'drap', 'eauLocale'])
               if (res.grilleAnimaux[k]?.buffer) pousser(res.grilleAnimaux[k].buffer);
@@ -472,6 +472,25 @@
     if (!flux || flux.detruit) return;
     const t0 = maintenant();
 
+    // Le monde retiré ne participe plus aux collisions. Libérer quelques acteurs
+    // à chaque image évite de faire tomber tout le coût de destruction après le raccord.
+    if (flux.aLiberer.length) {
+      const ancien = flux.aLiberer[0], limite = t0 + budgetMs * .35;
+      let fini = false;
+      try {
+        if (ancien.disposeStep) {
+          do { fini = ancien.disposeStep(32); }
+          while (!fini && maintenant() < limite);
+        } else { ancien.dispose(); fini = true; }
+      } catch (e) {
+        console.warn('BITUME libération PhysX :', e);
+        try { ancien.dispose(); } catch (_) {}
+        fini = true;
+      }
+      if (fini) flux.aLiberer.shift();
+      budgetMs = Math.max(.25, budgetMs - (maintenant() - t0));
+    }
+
     // 1. Planification anticipée (950 m avant la limite du décor bâti ou 750 m avant sortie de station)
     if (S?.seance && B.routeSansFinSeance?.anticiper &&
         (flux.porteurPlanifie !== S.seance.cPorteur || !(t0 < flux.prochainePlanification))) {
@@ -521,7 +540,19 @@
       try {
         if (q.etape === -3) {
           q.decor = rehydraterDecor(q.c, q.brut, q.params);
-          q.etape = -2;
+          // Le décor apporte déjà chaque solide. Refaire son index spatial en tranches
+          // garde les cellules et les prismes hors du gros message de l’ouvrier.
+          q.indexObstacles = B.obstacles?.creerEtapes(q.decor.obstacles, 16);
+          q.etape = q.indexObstacles ? -2.5 : -2;
+        } else if (q.etape === -2.5) {
+          let tranche;
+          do { tranche = q.indexObstacles.next(); }
+          while (!tranche.done && maintenant() - te < budgetMs);
+          if (tranche.done) {
+            q.c.obstacles = tranche.value;
+            q.indexObstacles = null;
+            q.etape = -2;
+          }
         } else if (q.etape === -2) {
           if (!q.herbier) q.herbier = surfaceHerbeDepuisPlat(q.brut.herbierPlat, budgetMs);
           const tranche = q.herbier.next();
@@ -538,12 +569,14 @@
         } else if (q.etape === -0.5) {
           const X = globalThis.FPhysX;
           if (!X || !X.isReady()) { abandonnerCuisson(flux); return; }
-          const world = X.createWorld({ fixedStep: 1 / 120, maxSubSteps: 8, ccdMaxPasses: 8, contacts: true, maxContactPoints: 512 });
+          const world = X.createWorld({ fixedStep: PAS_PHYSX, maxSubSteps: 8, ccdMaxPasses: 8, contacts: true, maxContactPoints: 512 });
           q.montage = B.solidesPhysX.creerMontage(world, !!(q.decor.mobilesPhysX && q.decor.mobilesPhysX.length));
           q.brut = null;
           q.etape = 0;
         } else if (q.etape === 0) {
-          if (B.solidesPhysX.insererTranche(q.montage, q.extraitPhysX, q.curseurPhysX, budgetMs)) q.etape = 1;
+          if (B.solidesPhysX.insererTranche(q.montage, q.extraitPhysX, q.curseurPhysX, budgetMs, PAS_PHYSX)) {
+            q.extraitPhysX = null; q.etape = 1;
+          }
         } else if (q.etape === 1) {
           q.detailPeripherique = B.detailPeripherique ? B.detailPeripherique.creer(q.decor.lots) : null;
           q.etape = 2;
@@ -581,11 +614,7 @@
       return;
     }
 
-    // 3. Si aucune cuisson ne tourne et qu'il reste du budget, libérer un ancien monde PhysX retraité
-    if (flux.aLiberer.length && maintenant() - t0 < 0.6) {
-      const w = flux.aLiberer.shift();
-      try { w.dispose(); } catch (_) {}
-    }
+
   }
 
   function consommerPret(flux, seance, positionsRel) {

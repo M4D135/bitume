@@ -26,4 +26,27 @@ for (const [x,z] of [[20,40],[610,90],[2200,-50]]) {
 }
 const ciel = B.graphismes.atmosphere(direct.atmosphere);
 assert.deepEqual(q.decor.atmosphere,{...ciel,fogDensity:Math.max(ciel.fogDensity||.0006,params.brumeMin)});
+assert.equal(q.brut.c.obstacles, undefined);
+const indexDirect = B.obstacles.creer(direct.obstacles);
+assert.ok(indexDirect.objets.length > 0);
+while (q.etape === -2.5) B.routeSansFinFlux.avancerCadre(flux, null, .1);
+assert.deepEqual(q.c.obstacles, indexDirect);
 B.routeSansFinFlux.detruire(flux);
+
+// Un prochain décor peut déjà être demandé pendant le retrait. Une sortie de course
+// doit aussi finir un monde à moitié libéré et tous ceux encore en attente.
+const retrait = B.routeSansFinFlux.creer({});
+let vivants = 96, partiels = 0, finaux = 0;
+const monde = {
+  disposeStep(n) { partiels++; vivants -= Math.min(vivants,n); return vivants === 0; },
+  dispose() { finaux++; vivants = 0; },
+};
+B.routeSansFinFlux.recyclerMonde(retrait,monde);
+B.routeSansFinFlux.avancerCadre(retrait,null,0);
+assert.equal(vivants,64);
+assert.equal(partiels,1);
+assert.equal(finaux,0);
+B.routeSansFinFlux.recyclerMonde(retrait,{dispose(){finaux++;}});
+B.routeSansFinFlux.detruire(retrait);
+assert.equal(vivants,0);
+assert.equal(finaux,2);

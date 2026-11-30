@@ -238,6 +238,52 @@
     return { nappes: nappesOut, statiques, mobilesModeles: decor.mobilesPhysX || [], statistiques };
   }
 
+  // Transport du Worker : valeurs doubles pour les poses, sommets Float32 tels que cuits.
+  // Les indices canoniques appartiennent à FERRO et servent encore à la fenêtre suivante.
+  // Chaque table d'indices distincte reçoit donc une copie privée, partagée par ses instances.
+  function empaqueterStatiques(statiques, transferer) {
+    const n = statiques.length, poses = new Float64Array(n * 10), references = new Uint32Array(n * 5);
+    const familles = [], codesFamilles = new Map(), indices = [], codesIndices = new Map();
+    let taille = 0;
+    for (const { g } of statiques) taille += g.vertices?.length || 0;
+    const sommets = new Float32Array(taille);
+    let debut = 0;
+    for (let i = 0; i < n; i++) {
+      const { g, info } = statiques[i], p = i * 10, r = i * 5;
+      poses.set(g.pos, p); poses.set(g.quaternion, p + 3);
+      if (g.half) poses.set(g.half, p + 7);
+      else {
+        let code = codesIndices.get(g.indices);
+        if (code === undefined) {
+          code = indices.push(g.indices.slice()); // zéro désigne une boîte
+          codesIndices.set(g.indices, code);
+        }
+        references[r + 2] = debut; references[r + 3] = g.vertices.length; references[r + 4] = code;
+        sommets.set(g.vertices, debut); debut += g.vertices.length;
+      }
+      const cle = JSON.stringify([info.genre, info.groupe, info.source, Object.hasOwn(info, 'surface'), typeof info.surface, info.surface]);
+      let famille = codesFamilles.get(cle);
+      if (famille === undefined) {
+        const modele = { ...info }; delete modele.index;
+        famille = familles.push(modele) - 1; codesFamilles.set(cle, famille);
+      }
+      references[r] = famille; references[r + 1] = info.index;
+    }
+    for (const t of [poses, references, sommets, ...indices]) if (t.buffer) transferer(t.buffer);
+    return { longueur: n, poses, references, sommets, indices, familles };
+  }
+
+  // Une seule primitive est décodée à son tour de cuisson. Les sommets restent une vue du paquet.
+  function lireStatique(paquet, i) {
+    const p = i * 10, r = i * 5, a = paquet.poses, refs = paquet.references;
+    const g = { pos: [a[p], a[p+1], a[p+2]], quaternion: [a[p+3], a[p+4], a[p+5], a[p+6]] };
+    if (refs[r + 4]) {
+      g.vertices = paquet.sommets.subarray(refs[r + 2], refs[r + 2] + refs[r + 3]);
+      g.indices = paquet.indices[refs[r + 4] - 1];
+    } else g.half = [a[p+7], a[p+8], a[p+9]];
+    return { g, info: { ...paquet.familles[refs[r]], index: refs[r + 1] } };
+  }
+
   function creerMontage(world, avecMobiles = false) {
     return {
       world, ids: [], mobiles: [], acteurs: new Map(), libere: false, avecMobiles: !!avecMobiles,
@@ -246,9 +292,21 @@
   }
 
   // Insère par tranches bornées en temps (ms) un extrait préparé dans `montage` ; rend true quand tout est cuit.
-  function insererTranche(montage, extrait, curseur, budgetMs = 1.6) {
+  function insererTranche(montage, extrait, curseur, budgetMs = 1.6, pasStatique = 0) {
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const world = montage.world;
+    const statiques = extrait.statiques, compact = !Array.isArray(statiques);
+    const nombre = compact ? statiques.longueur : statiques.length;
+    // Le monde de relève est encore entièrement statique. Consacrer une image à chaque mise
+    // à jour du broadphase, avant que le premier véhicule ou obstacle mobile puisse y entrer.
+    const chauds = curseur.statiquesChauds || 0;
+    const n = curseur.iNappe + curseur.iStatique;
+    const seuil = pasStatique > 0 ? Math.min(chauds + 144, extrait.nappes.length + nombre) : Infinity;
+    if (curseur.iMobile === 0 && n > chauds && n >= seuil) {
+      world.step(pasStatique);
+      curseur.statiquesChauds = n;
+      return false;
+    }
     const masqueSup = (montage.avecMobiles || extrait.mobilesModeles?.length) ? GROUPES.obstacles : 0;
     const ajouter = (g, info) => {
       const groupe = info.groupe, options = {
@@ -266,15 +324,16 @@
     while (curseur.iNappe < extrait.nappes.length) {
       const n = extrait.nappes[curseur.iNappe++];
       ajouter({ vertices: n.vertices, indices: n.indices }, { ...n.info, surfaces: n.surfaces });
-      if ((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 >= budgetMs) return false;
+      if (curseur.iNappe + curseur.iStatique >= seuil || (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 >= budgetMs) return false;
     }
-    while (curseur.iStatique < extrait.statiques.length) {
-      const fin = Math.min(extrait.statiques.length, curseur.iStatique + 48);
+    while (curseur.iStatique < nombre) {
+      const fin = Math.min(nombre, curseur.iStatique + 48);
       while (curseur.iStatique < fin) {
-        const s = extrait.statiques[curseur.iStatique++];
+        const i = curseur.iStatique++;
+        const s = compact ? lireStatique(statiques, i) : statiques[i];
         ajouter(s.g, s.info);
       }
-      if ((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 >= budgetMs) return false;
+      if (curseur.iNappe + curseur.iStatique >= seuil || (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 >= budgetMs) return false;
     }
     while (curseur.iMobile < (extrait.mobilesModeles?.length || 0)) {
       const modele = extrait.mobilesModeles[curseur.iMobile++];
@@ -286,5 +345,5 @@
     return true;
   }
 
-  B.solidesPhysX = { installer, extraire, creerMontage, insererTranche, lireMobiles, liberer, surface, GROUPES };
+  B.solidesPhysX = { installer, extraire, empaqueterStatiques, creerMontage, insererTranche, lireMobiles, liberer, surface, GROUPES };
 })(globalThis.BITUME = globalThis.BITUME || {});

@@ -1,4 +1,6 @@
-# FERRO — référence commune 0.3.46
+# FERRO — référence commune 0.3.47
+
+En 0.3.47, la prépasse de profondeur des surfaces opaques du cockpit est activée pour la 205 en qualité moyenne sous WebGL2. PhysX expose aussi `disposeStep` pour libérer les acteurs d’un ancien monde entre les images. [Source FERRO 0.3.47](https://github.com/M4D135/FERRO/commit/865a8b9bba03a444f3b87bebcad6f89a147c39c2).
 
 BITUME 0.2.393 utilise la préparation anticipée des lots et du terrain WebGL2. La vue principale et les rétroviseurs possèdent chacun leurs tampons. Une annulation les libère et une bascule les transmet à la nouvelle scène. [Source FERRO 0.3.46](https://github.com/M4D135/FERRO/commit/829d12ea0ee20a885ef23349fee76df90966cf32).
 
