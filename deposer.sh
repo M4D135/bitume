@@ -33,16 +33,47 @@ propre || { echo "La page construite diffère de celle du commit : committer dis
 page="$depot/dist/bitume.html"
 empreinte=$(shasum -a 256 "$page" | cut -d' ' -f1)
 
-ssh -o BatchMode=yes "$hote" "install -d -m 755 $racine/releases && rm -rf -- $racine/releases/.tmp-$commit && install -d -m 755 $racine/releases/.tmp-$commit"
-scp -q -o BatchMode=yes "$page" "$hote:$racine/releases/.tmp-$commit/index.html"
-ssh -o BatchMode=yes "$hote" bash -s -- "$racine" "$commit" "$empreinte" <<'DISTANT'
+# Préparer les variantes une fois sur le Mac. Le répertoire n'est visible qu'après
+# vérification des trois empreintes sur le serveur.
+paquet=$(mktemp -d)
+temp_distante=
+nettoyer() {
+  rm -rf -- "$paquet"
+  if [[ "$temp_distante" == "$racine/releases/.tmp-$commit."* ]]; then
+    ssh -o BatchMode=yes "$hote" "rm -rf -- '$temp_distante'" || true
+  fi
+}
+trap nettoyer EXIT
+cp "$page" "$paquet/index.html"
+node "$depot/deploiement/precompresser.mjs" "$paquet/index.html"
+(cd "$paquet" && shasum -a 256 index.html index.html.br index.html.gz > SHA256SUMS)
+temp_distante=$(ssh -o BatchMode=yes "$hote" "install -d -m 755 '$racine/releases' && mktemp -d '$racine/releases/.tmp-$commit.XXXXXXXX'")
+[[ "$temp_distante" == "$racine/releases/.tmp-$commit."* ]]
+scp -q -o BatchMode=yes "$paquet"/{index.html,index.html.br,index.html.gz,SHA256SUMS} "$hote:$temp_distante/"
+ssh -o BatchMode=yes "$hote" bash -s -- "$racine" "$commit" "$temp_distante" <<'DISTANT'
 set -euo pipefail
-racine=$1 commit=$2 empreinte=$3
-tmp=$racine/releases/.tmp-$commit
-echo "$empreinte  $tmp/index.html" | sha256sum -c --quiet -
-chmod -R u=rwX,go=rX "$tmp"
-rm -rf -- "${racine:?}/releases/$commit"
-mv "$tmp" "$racine/releases/$commit"
+racine=$1 commit=$2 tmp=$3
+(cd "$tmp" && sha256sum -c --quiet SHA256SUMS)
+exec 9>"$racine/.publication.lock"
+flock 9
+if [ -d "$racine/releases/$commit" ]; then
+  # La page reste lisible pendant une reprise, y compris depuis une ancienne
+  # livraison sans précompression ou avec une autre version du compresseur.
+  cmp "$tmp/index.html" "$racine/releases/$commit/index.html"
+  for extension in br gz; do
+    cible="$racine/releases/$commit/index.html.$extension"
+    if ! cmp -s "$tmp/index.html.$extension" "$cible"; then
+      chmod 644 "$tmp/index.html.$extension"
+      mv -f "$tmp/index.html.$extension" "$cible"
+    fi
+  done
+  rm -rf -- "$tmp"
+else
+  rm "$tmp/SHA256SUMS"
+  chmod -R u=rwX,go=rX "$tmp"
+  mv "$tmp" "$racine/releases/$commit"
+fi
+touch "$racine/releases/$commit"
 ln -sfn "releases/$commit" "$racine/current.new"
 mv -T "$racine/current.new" "$racine/current"
 echo "version en ligne : $commit"
@@ -51,6 +82,7 @@ ls -1t | tail -n +4 | while read -r ancienne; do
   [ "$ancienne" = "$commit" ] || { rm -rf -- "$ancienne" && echo "version retirée : $ancienne"; }
 done
 DISTANT
+temp_distante=
 
 # Salon du jeu en ligne : posé et relancé s'il a changé (fichier ou unité)
 salon_local="$depot/serveur/salon.mjs"
@@ -82,6 +114,13 @@ for essai in $(seq 1 30); do
   sleep 2
 done
 [ "$servie" = "$empreinte" ] || { echo "La page servie par $url n'est pas celle déposée (sha256 attendu ${empreinte:0:16})." >&2; exit 1; }
+for format in br gzip; do
+  extension=$format
+  if [ "$format" = gzip ]; then extension=gz; fi
+  attendue=$(shasum -a 256 "$paquet/index.html.$extension" | cut -d' ' -f1)
+  servie=$(curl -fsS --retry 2 --max-time 30 -H "Accept-Encoding: $format" "$url" | shasum -a 256 | cut -d' ' -f1)
+  [ "$servie" = "$attendue" ] || { echo "Réponse publique $format différente du fichier déposé." >&2; exit 1; }
+done
 echo "EN LIGNE  $url  commit ${commit:0:7}, sha256 ${empreinte:0:16}"
 for essai in $(seq 1 30); do
   sante=$(curl -fsS -m 10 "${url}salon/sante" 2>/dev/null || true)

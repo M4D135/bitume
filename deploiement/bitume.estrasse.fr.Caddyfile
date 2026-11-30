@@ -15,6 +15,8 @@ bitume.estrasse.fr {
 		root * /home/ddd/apps/bitume/current
 		encode zstd gzip
 		header Cache-Control "no-cache"
-		file_server
+		file_server {
+			precompressed br gzip
+		}
 	}
 }
