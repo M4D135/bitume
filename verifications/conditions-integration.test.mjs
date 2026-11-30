@@ -15,6 +15,7 @@ const reseau = extrait('  const EL = ', '  function envoyerEtats(');
 const preparation = extrait('  function annulerConditions()', "  $('p-actualiser-conditions').addEventListener");
 // Le bilan des conditions et les transitions utilisent maintenant les vrais raccords du menu arcade.
 const ecrans = extrait('  const menuArcade = ', "  document.addEventListener('click'");
+const radio = extrait('  function musiqueEcran()', '  function retablirSon()');
 const retour = extrait('  function retour()', "  $('r-retour').addEventListener");
 const pneus = extrait('  function initialiserChoixPneus(', '  function majPreparation()');
 const demarrer = extrait('  function demarrerSeance(', '  function basculerPause(');
@@ -69,6 +70,7 @@ const fabriquer = new Function('B', 'options', `
   ${preparation}
   ${pneus}
   ${retour}
+  ${radio}
   ${ecrans}
   ${demarrer}
   ${departBouton}

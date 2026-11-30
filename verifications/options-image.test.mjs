@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
+require('../src/son.js');
 require('../src/graphismes.js');
 require('../src/detail-peripherique.js');
 require('../src/pneus.js');

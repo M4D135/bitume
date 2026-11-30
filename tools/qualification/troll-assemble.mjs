@@ -123,6 +123,7 @@ function creerFabrique(modules) {
   }).join('\n');
   const fabriquer = vm.runInContext(`(function(course, reglages, son, audio) {
     let session = null, ecran = 'course', dernierGeste = 0, sonActif = false, muet = false;
+    const document = {hidden:false};
     const B = BITUME, graineCourse = 19, joue = true, scene = null, rendu = null, retro = {};
     const enCourse = () => ecran === 'course', voixVirages = { annuler() {} };
     const changerVue = () => {}, changerVue2 = () => {}, retour = () => {}, couperSon = () => {};
@@ -133,7 +134,7 @@ function creerFabrique(modules) {
     ${maths}
     ${declarations}
     ${ecouteurs}
-    ${['choixTrollLocaux', 'activerSon', 'appliquerVolumes', 'consommerTroll', 'melange', 'remplirPilote'].map(n => fonction(source, n)).join('\n')}
+    ${['choixTrollLocaux', 'activerSon', 'musiqueEcran', 'appliquerVolumes', 'consommerTroll', 'melange', 'remplirPilote'].map(n => fonction(source, n)).join('\n')}
     const S = session = { type: 'duo', course, expressions: ${creation}, trollEvenement: ${sortieEvenement}, trollAudio: ${sortieAudio} };
     ${initLocaux}
     const poses = course.voitures.map(v => ({ x: v.progression, y: 0, z: 0, cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, rebond: [0,0,0,0] }));

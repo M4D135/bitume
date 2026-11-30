@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+require('../src/son.js');
 for (const nom of ['graphismes', 'pneus', 'ambiance', 'saisons', 'chaussee', 'meteo', 'conditions-course', 'championnat', 'cadence', 'circuit', 'conduite', 'saute-vent-webgpu', 'sillage']) require('../src/' + nom + '.js');
 // Dépendance réelle de la lecture commune des réglages avant les contrôles de la vitre.
 require('../src/menu-arcade.js');

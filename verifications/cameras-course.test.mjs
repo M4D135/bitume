@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {test} from 'node:test';
 import vm from 'node:vm';
 const require = createRequire(import.meta.url);
+require('../src/son.js');
 for (const f of ['graphismes','pneus','ambiance','saisons','chaussee','meteo','conditions-course','cadence','menu-arcade','championnat',
   'carene','main','ferro/vehicle-dynamics','usure-pneus','conduite','voiture']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');

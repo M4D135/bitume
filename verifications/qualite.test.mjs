@@ -236,6 +236,7 @@ const integration = new Function('B', `
   const stockage = {}, lireStock = (k, d) => stockage[k] ?? d, ecrireStock = (k, v) => { stockage[k] = JSON.parse(JSON.stringify(v)); };
   let empreinte = 'machine';
   const empreinteDetection = () => empreinte;
+  ${bloc('  function musiqueEcran()', '  function libelleRadio()')}
   ${bloc('  function majPneusStands(', '  function preselectionnerPneus(')}
   ${bloc('  const palier = ', '  // effets permis par le profil résolu')}
   ${bloc('  function retour()', "  $('r-retour').addEventListener")}
