@@ -1,4 +1,6 @@
-# FERRO — référence commune 0.3.48
+# FERRO — référence commune 0.3.51
+
+Les prochains décors WebGPU de la Route sans fin se préparent pendant la conduite. Le moteur écrit aussi les 1 171 formes procédurales de Bitume dans les tampons définitifs à la création des vues. Sur les deux raccords F1 testés, les allocations de nappes et de lots au franchissement passent de 359 et 513 à zéro. [Révision du moteur](https://github.com/M4D135/FERRO/commit/c22dd9c46ff1a3ba7dc71f505fd366cb96836a14).
 
 En 0.3.48, FERRO résout l’anticrénelage WebGL2 dans une cible RGBA compatible avant de présenter l’image. La prépasse du cockpit permet également de sauter les pixels de ciel et de monde masqués par les panneaux opaques. [Révision du moteur](https://github.com/M4D135/FERRO/commit/f3dc88da79f8265e058b201c1659ddf8bb1cf5ec).
 
