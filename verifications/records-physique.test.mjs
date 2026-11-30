@@ -13,6 +13,7 @@ test('une installation p15 retrouve son historique et réserve les nouveaux reco
   const mem = new Map([
     ['bitume.records.p15', JSON.stringify({ 'val-brule': { tour: 78.26, mode: 'chrono' } })],
     ['bitume.fantome.p15.val-brule', JSON.stringify({ b64: 'ancien', n: 6 })],
+    ['bitume.records.v2.p57',JSON.stringify({'bitume:val-brule:normal:chrono:auto:p57':{meilleurTourMs:86300,meilleureCourseMs:null}})],
     ['bitume.records.v2.p54',JSON.stringify({'bitume:val-brule:normal:chrono:auto:p54':{meilleurTourMs:90100,meilleureCourseMs:null}})],
     ['bitume.records.v2', JSON.stringify(enrichi)]
   ]);
@@ -21,6 +22,7 @@ test('une installation p15 retrouve son historique et réserve les nouveaux reco
   const table = records.lireTout(stock, catalogue);
   assert.equal(records.VERSION_PHYSIQUE, PHYSIQUE);
   assert.equal(records.STORAGE_KEY,'bitume.records.v2.'+PHYSIQUE);
+  assert.equal(records.meilleurCircuit(table,'val-brule','p57').meilleurTourMs,86300);
   assert.equal(records.meilleurCircuit(table,'val-brule','p54').meilleurTourMs,90100);
   assert.equal(records.meilleur(table, { ...contexte, versionPhysique: 'p15' }).meilleurTourMs, 78260);
   assert.equal(records.meilleur(table, contexte), null);

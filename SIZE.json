@@ -1,8 +1,8 @@
 {
-  "version": "0.2.378",
+  "version": "0.2.379",
   "raw": 20971492,
-  "gzip": 6224748,
-  "sha256": "151384fa315963b84f49c9fe27cba30ee4c69157858cf4479c8dabb2d1356096",
+  "gzip": 6224742,
+  "sha256": "0dc9b0041181c191aaad709799fc2e21351081bf50e23912848fafd1bff47776",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 365233,
