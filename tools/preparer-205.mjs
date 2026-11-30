@@ -26,7 +26,6 @@ import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { cuireGant } from './gant-205.mjs';
 import { souder, simplifier, normales, ecart, retirerPetits, chercheur } from './simplifier.mjs';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -604,7 +603,6 @@ for (const [partie, niveaux] of Object.entries(NIVEAUX)) {
 // triangles dessinés : faces des données et leurs copies retournées au chargement (doubles)
 const total = niveau => sortie.filter(p => p.niveau === niveau).reduce((s, p) => s + (p.triangles + (p.doubles || 0)) * (p.partie === 'roue' ? 4 : 1), 0);
 const donnees = {
-  gant: cuireGant(),
   source: { fichier: path.relative(RACINE, SOURCE).split(path.sep).join('/'), sha256: empreinte, revision: meta.asset_revision ?? null, nom: meta.name },
   dimensions: meta.nominal_dimensions_m,
   roue: { x: ROUE[0], y: ROUE[1], z: ROUE[2], rayon: meta.nominal_dimensions_m.tire_radius },

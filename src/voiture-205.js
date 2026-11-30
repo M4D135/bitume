@@ -211,39 +211,6 @@
   // Une peau continue, de la manchette au bout des cinq doigts. Les poses partagent
   // leurs indices. Points et plis de flexion sont précalculés à l’import, jamais en course.
   const RAYON_PRISE = .1525;
-  function gants205() {
-    const base=new Int16Array(octets(D.gant.p)), ids=new Uint16Array(octets(D.gant.i));
-    const [milieu,ouvert]=D.gant.d.map(v=>new Int16Array(octets(v)));
-    function pose(cote,phase) {
-      const n=base.length/3,xyz=new Float64Array(base.length),normales=new Float64Array(base.length);
-      const lo=[1,1,1],hi=[-1,-1,-1];
-      for(let i=0;i<base.length;i++){
-        const d=phase<.5 ? 2*phase*milieu[i] : milieu[i]+(2*phase-1)*(ouvert[i]-milieu[i]);
-        const k=i%3,v=xyz[i]=(base[i]+d)*.0001*(k===2?cote:1);
-        lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v);
-      }
-      for(let t=0;t<ids.length;t+=3){
-        const a=3*ids[t],b=3*ids[t+1],c=3*ids[t+2];
-        const ax=xyz[b]-xyz[a],ay=xyz[b+1]-xyz[a+1],az=xyz[b+2]-xyz[a+2];
-        const bx=xyz[c]-xyz[a],by=xyz[c+1]-xyz[a+1],bz=xyz[c+2]-xyz[a+2];
-        const nx=cote*(ay*bz-az*by),ny=cote*(az*bx-ax*bz),nz=cote*(ax*by-ay*bx);
-        for(const v of [a,b,c]) {normales[v]+=nx;normales[v+1]+=ny;normales[v+2]+=nz;}
-      }
-      const taille=hi.map((h,k)=>h-lo[k]),centre=hi.map((h,k)=>(h+lo[k])*.5),points=[],axes=[],tri=[];
-      for(let i=0;i<n;i++) {
-        points.push(taille.map((s,k)=>(xyz[3*i+k]-centre[k])/s));
-        axes.push(unitaire(taille.map((s,k)=>normales[3*i+k]*s)));
-      }
-      for(let t=0;t<ids.length;t+=3) {
-        const a=ids[t],b=ids[t+(cote>0?1:2)],c=ids[t+(cote>0?2:1)];
-        tri.push([points[a],points[b],points[c],axes[a],axes[b],axes[c]]);
-      }
-      const shape='bitume-205-gant-'+(cote<0?'g':'d')+'-'+Math.round(phase*8);
-      globalThis.window?.FRender?.forme(shape,tri);
-      return {shape,taille,centre};
-    }
-    return [pose(-1,0),Array.from({length:9},(_,i)=>pose(1,i/8))];
-  }
   // Patron souple sans joint transversal : les derniers 8 cm passent de l’axe
   // de l’avant-bras à celui de la manchette. La rotation de la pièce oriente la flexion.
   function manches205() {
@@ -275,7 +242,7 @@
     return noms;
   }
   const MANCHES = manches205();
-  const GANTS = gants205();
+  const GANTS = [-1,1].map(cote=>Array.from({length:9},(_,i)=>B.main.peauCourse(cote,i/8)));
   function conducteur(piece, livree) {
     const tissu = livree.combinaison || [.055, .08, .13], casque = livree.casque || [.85, .81, .70];
     const tenue = [], tete = [], mains = [];
@@ -296,8 +263,8 @@
       const z = OEIL[2] + cote * .115;
       ajouter(tenue, 'sphere', [-.17, .49, z], [.56, .16, .16], 18, tissu);
       ajouter(tenue, 'sphere', [.16, .34, z], [.17, .34, .13], 18, tissu);
-      const pose = cote>0 ? GANTS[1][0] : GANTS[0];
-      mains.push({...pose,cote,prises:cote>0 ? GANTS[1] : null,
+      const prises=GANTS[cote>0?1:0], pose=prises[0];
+      mains.push({...pose,cote,prises,
         couleur:B.main.couleurGant,mat:B.cockpitMatieres?.tissu ?? 18});
     }
     // La manche se termine dans l’ouverture de la manchette, sur son axe fléchi.

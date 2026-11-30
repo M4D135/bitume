@@ -1,3 +1,4 @@
+// 0.2.388 : peau unique commune, prises et branches du volant des deux cockpits.
 // 0.2.386 : teinte unie des gants dans toutes les poses ; référence 0.2.382 conservée.
 // 0.2.382 : disposition des afficheurs et manches plissées du pilote ; oracle précédent conservé.
 // Identité de la pose des voitures (src/voiture.js) : poser, cockpit, fantôme et glaces du cockpit, sur un jeu de
@@ -34,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
 // Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0386.json');
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0388.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {

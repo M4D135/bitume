@@ -10,7 +10,7 @@ const observation = instant => ({ type: 'course', ecran: 'course', gpuErreur: nu
   sansPilote: false, obstructionStatique: false, camera: { pos: [1, 2, 3], yaw: 0, pitch: 0, roll: 0, fov: 35, near: .1 },
   pose: { x: 0, y: 0, z: 0, cap: 0 }, volant: 0, rapport: 3, passage: 1, expression: { geste: null, gesteIntensite: 0 },
   instant: instant.nom, ageRendu: instant.age, viewportMains: { largeur: 1280, hauteur: 960 },
-  mains: [0, 1].map(cote => ({ cote, pieces: 7, formeDoigts: 'gant-' + cote,
+  mains: [0, 1].map(cote => ({ cote, pieces: 1, formeDoigts: 'gant-' + cote,
     cadre: { x: 500 + cote * 200, y: 400, profondeur: 1, diametreEnveloppePx: 100 } })),
   piecesModele: ['volant', 'levier', 'pommeau', 'planche', 'support-volant-0'].map(r => piece(r)).concat(
     ['goutte', 'cuve', 'assise-pilote', 'arceau'].map(n => piece('coque:' + n, 'bitume-' + n)), [piece('gant-0-0', 'main', true)]) });
@@ -40,7 +40,7 @@ tester('un rapport natif complet est accepté', () => assert.deepEqual(verifierM
 tester('une main absente ou trop petite est refusée', () => {
   const r = rapport(); r.images[0].observation.mains[0].pieces = 0;
   assert.ok(verifierMains(r, s).includes('Les deux mains réellement rendues sont requises'));
-  r.images[0].observation.mains[0].pieces = 7; r.images[0].observation.mains[0].cadre.diametreEnveloppePx = 10;
+  r.images[0].observation.mains[0].pieces = 1; r.images[0].observation.mains[0].cadre.diametreEnveloppePx = 10;
   assert.ok(verifierMains(r, s).some(e => e.startsWith('Main trop petite')));
 });
 tester('un centre hors champ est refusé', () => {

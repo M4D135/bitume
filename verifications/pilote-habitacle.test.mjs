@@ -309,7 +309,7 @@ test('un rapport interrompt le geste sans téléporter les poignets ni traverser
     const reference = dessiner(modele, ev), obstacles = coque(reference.sortie);
     for (const p of reference.pieces.filter(p => p.role === 'planche' || p.role === 'casquette' || p.role.startsWith('support-volant-') || p.role.startsWith('moyeu-')))
       obstacles.push({ nom: p.role, arbre: build(triangles(p.objet)) });
-    const jante = build(triangles(reference.pieces.find(p => p.role === 'volant').objet));
+    const jante = build(['volant','branches'].flatMap(role=>triangles(reference.pieces.find(p=>p.role===role).objet)));
     let avant = Array.from(modele.objetsRendu.habitacle.articulations);
     const debut = .5 + 1e-5;
     s.co.voitures[0].etat.rapport = 4; s.co.voitures[0].tPassage = debut;
@@ -362,7 +362,7 @@ test('le contrôleur distingue traversée, séparation et simple proximité', ()
   assert.equal(crossing([[[2, 2, 0], [3, 2, 0], [2, 3, 0]]], build([t])), null);
 });
 
-test('les surfaces de tous les éléments des mains se dégagent de la jante pendant le passage', () => {
+test('les deux gants se dégagent de la jante et des trois branches pendant le passage', () => {
   const modele = creer(), ev = pose();
   // Dépliage, retrait, trajet, prise et retour : les transitions de doigts sont contrôlées avant le recul.
   const phases = [0, .04, .08, .10, .12, .14, .20, .24, .3, .4, .5, .7, .8, .86, .90, .92, .94, .97, 1];
@@ -371,13 +371,15 @@ test('les surfaces de tous les éléments des mains se dégagent de la jante pen
     ev.pilote.volant = volant;
     V.cockpit(modele, ev, [], { ...ev.pilote, regime: 9000, kmh: 140 });
     cacheTriangles = new WeakMap();
-    const H = modele.objetsRendu.habitacle, arbre = build(triangles(H.jante.objet));
+    const H = modele.objetsRendu.habitacle, arbre = build(triangles(H.jante.objet)), branches = build(triangles(H.branches.objet));
     for (const [rapportAvant, rapport] of [[2, 3], [4, 5], [6, 5], [-1, 0]]) for (const passage of phases) {
       Object.assign(ev.pilote, { rapportAvant, rapport, passage });
       V.cockpit(modele, ev, [], { ...ev.pilote, regime: 9000, kmh: 140 });
       cacheTriangles = new WeakMap(); cacheBoites = new WeakMap();
-      for (const main of H.mains) for (const piece of main.pieces)
+      for (const main of H.mains) for (const piece of main.pieces) {
+        assert.ok(!traversee(piece.objet, branches), `branches : volant=${volant}, ${rapportAvant}→${rapport}, passage=${passage}, main=${main.k}`);
         assert.ok(!traversee(piece.objet, arbre), `${piece.objet.shape}/jante : volant=${volant}, ${rapportAvant}→${rapport}, passage=${passage}, main=${main.k}`);
+      }
       poses++;
     }
   }

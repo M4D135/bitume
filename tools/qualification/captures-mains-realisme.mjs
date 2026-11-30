@@ -123,7 +123,7 @@ export function verifierMains(r, s) {
     if (q.instant !== instant.nom || !fini(q.ageRendu) || Math.abs(q.ageRendu - instant.age) > 1e-7)
       erreurs.push('Phase temporelle différente : ' + i);
     if (q.volant !== (s.volant || 0)) erreurs.push('Braquage différent de la consigne');
-    if (!Array.isArray(q.mains) || q.mains.length !== 2 || q.mains.some((m, cote) => m.cote !== cote || m.pieces < 6 || !m.formeDoigts))
+    if (!Array.isArray(q.mains) || q.mains.length !== 2 || q.mains.some((m, cote) => m.cote !== cote || m.pieces !== 1 || !m.formeDoigts))
       erreurs.push('Les deux mains réellement rendues sont requises');
     for (const m of q.mains || []) {
       const c = m.cadre, v = q.viewportMains;

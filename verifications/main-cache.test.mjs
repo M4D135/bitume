@@ -1,7 +1,6 @@
 // Partage effectif des états identiques : aucun doublon de géométrie à préparer
 // pour l'instant où un geste commence depuis la main ouverte.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -9,47 +8,30 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const avantPartage = new WeakMap(), preuvesPartage = new Map();
-function empreinteTriangles(triangles) {
-  const h = createHash('sha256'), nombres = new Float64Array(18), octets = new Uint8Array(nombres.buffer);
-  for (const t of triangles) {
-    for (let i = 0; i < 6; i++) for (let k = 0; k < 3; k++) nombres[i * 3 + k] = t[i][k];
-    h.update(octets);
-  }
-  return h.digest('hex');
-}
 const registres = new Map(), contexte = vm.createContext({ console,
   window: { FRender: { forme(nom, triangles) {
     assert.ok(!registres.has(nom), 'forme enregistrée une seule fois : ' + nom);
     registres.set(nom, triangles);
-    if (nom.startsWith('bitume-main-')) preuvesPartage.set(nom, {
-      avant: avantPartage.get(triangles), apres: empreinteTriangles(triangles)
-    });
   } } }
 });
 for (const nom of ['carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js']) {
-  if (nom === 'voiture.js') {
-    // La normalisation commune reste la référence indépendante. Comparer les
-    // Float64 avant enregistrement, y compris -0, exclut une soudure approchée.
-    const normaliser = contexte.BITUME.carene.normaliser;
-    contexte.BITUME.carene.normaliser = triangles => {
-      const n = normaliser(triangles);
-      avantPartage.set(n.triangles, empreinteTriangles(n.triangles));
-      return n;
-    };
-  }
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', nom), 'utf8'), contexte, { filename: nom });
 }
 const { main: M, voiture: V } = contexte.BITUME;
 const modele = V.modele({ couleur: [.8, .12, .1], combinaison: [.9, .85, .7], numero: 27 });
 
-test('le partage réduit les tableaux retenus sans changer les triangles ni les zéros signés', () => {
+test('la F1 dessine le maillage des gants de la 205 avec des sommets partagés immuables', () => {
   let references = 0, uniques = 0;
-  assert.ok(preuvesPartage.size > 90, 'tous les états des deux mains sont contrôlés');
-  for (const [nom, preuve] of preuvesPartage) {
-    assert.equal(preuve.apres, preuve.avant, nom + ' : mêmes coordonnées Float64 dans le même ordre');
-    const triangles = registres.get(nom), points = new Set(triangles.flat());
+  const mains = [...registres].filter(([nom]) => nom.startsWith('bitume-main-'));
+  assert.equal(mains.length, 98);
+  for (const [nom, triangles] of mains) {
+    const points = new Set(triangles.flat());
+    assert.equal(V.FORMES[nom.slice(7)].tri, triangles, 'même surface dans la F1 et dans le moteur');
+    const cote = nom.includes('-g') && /-g(?:$|-)/.test(nom) ? -1 : 1;
+    if (nom === 'bitume-main-gant-' + (cote < 0 ? 'g' : 'd')) {
+      assert.equal(triangles, M.peauCourse(cote,0).tri, 'la 205 réutilise cet objet de géométrie');
+    }
     references += triangles.length * 6; uniques += points.size;
     assert.ok([...points].every(Object.isFrozen), nom + ' : les coordonnées partagées sont immuables');
   }

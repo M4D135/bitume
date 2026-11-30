@@ -242,12 +242,14 @@ verifier('mains : aucun sommet des gants dans les branches de 3 h et 9 h, volant
     const phi = volant * course, u = wu.map((v, k) => v * Math.cos(phi) + wr[k] * Math.sin(phi)), r = wu.map((v, k) => -v * Math.sin(phi) + wr[k] * Math.cos(phi));
     const axe = C.map((v, i) => v - .004 * wn[i]), sc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const pieces = bord({ volant }).filter(m => m.shape.startsWith('bitume-main-'));
-    assert.equal(pieces.length, 12, 'six pièces par main (avec dos de gant R4b)');
+    assert.equal(pieces.length, 2, 'une surface continue par main');
     for (const m of pieces) {
-      const dir = m.shape.endsWith('-d') ? r : r.map(v => -v);
+      const cote=m.shape.endsWith('-d')?1:-1;
+      const dir=r.map((v,i)=>cote*v*Math.cos(.30)-u[i]*Math.sin(.30));
+      const tangente=u.map((v,i)=>v*Math.cos(.30)+cote*r[i]*Math.sin(.30));
       const dedans = sommets(m).map(apparent).filter(p => {
         const q = p.map((v, i) => v - axe[i]), c = sc(q, dir);
-        return c > .028 * e && c < .98 * R && Math.abs(sc(q, u)) < .0135 * e && Math.abs(sc(q, wn)) < .003;
+        return c > .028 * e && c < .98 * R && Math.abs(sc(q, tangente)) < .0135 * e && Math.abs(sc(q, wn)) < .003;
       });
       assert.equal(dedans.length, 0, `${m.shape}, volant ${volant} : ${dedans.length} sommets dans la branche`);
     }
@@ -594,15 +596,15 @@ verifier('trajet au pommeau : les doigts ne traversent ni la jante ni la branche
   for (let t = 0; t <= 1.0001; t += .01) {
     const sortie = bord({ volant: 0, passage: t, rapportAvant: 2 });
     const pieces = sortie.filter(m => /^bitume-main-.*-d(-ouvert|-prise-\d+)?$/.test(m.shape));
-    assert.equal(pieces.length, 6, 'six pièces à la main droite (avec dos de gant R4b)');
+    assert.equal(pieces.length, 1, 'une surface continue à la main droite');
     const cBoule = apparent(sortie.find(m => m.shape === 'sphere' && Math.abs(m.s[0] - .040 * V.K) < 1e-9).p);
     for (const m of pieces) for (const q0 of sommets(m)) {
       const q = apparent(q0);
       const v = q.map((x, i) => x - C[i]), h = sc(v, wn), rho = Math.hypot(...v.map((x, i) => x - h * wn[i]));
       const d = Math.hypot(rho - R, h);
       if (d < rtube) { dansTore++; pireTore = Math.max(pireTore, rtube - d); }
-      const w = q.map((x, i) => x - axe[i]), c = sc(w, r);
-      if (c > .028 * e && c < .98 * R && Math.abs(sc(w, u)) < .0135 * e && Math.abs(sc(w, wn)) < .003) dansBranche++;
+      const w = q.map((x, i) => x - axe[i]), c = sc(w,r)*Math.cos(.30)-sc(w,u)*Math.sin(.30);
+      if (c > .028 * e && c < .98 * R && Math.abs(sc(w,u)*Math.cos(.30)+sc(w,r)*Math.sin(.30)) < .0135 * e && Math.abs(sc(w, wn)) < .003) dansBranche++;
       // Rayon réel de la boule : 0,040 / 2 = 0,020 en unités de construction (cf. ligne 226).
       if (Math.hypot(...q.map((x, i) => x - cBoule[i])) < .020) dansBoule++;
     }

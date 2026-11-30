@@ -126,31 +126,8 @@
   // Volumes lisses bâtis une fois au chargement (src/carene.js) et enregistrés comme formes libres du moteur. Une pièce
   // de carène porte le centre et la taille de sa forme (repère de la voiture) ; sa couleur est celle de la livrée.
   const C = B.carene, FORMES = {};
-  // Les variantes de doigts répètent leurs sommets entre triangles voisins.
-  // Partager seulement les triplets strictement identiques réduit le stockage
-  // JavaScript sans changer un triangle, une normale ni le tampon FERRO.
-  // Le hachage porte sur les bits Float64 ; même une collision de hachage
-  // exige ensuite l'égalité exacte, zéros signés compris. Aucun arrondi.
-  function partagerCoordonneesMain(triangles) {
-    const uniques = new Map(), nombres = new Float64Array(3), mots = new Uint32Array(nombres.buffer);
-    for (const triangle of triangles) for (let i = 0; i < 6; i++) {
-      const p = triangle[i]; nombres.set(p);
-      let cle = 2166136261;
-      for (let k = 0; k < 6; k++) cle = Math.imul(cle ^ mots[k], 16777619);
-      const candidats = uniques.get(cle);
-      let existant;
-      if (candidats) for (const q of candidats)
-        if (Object.is(p[0], q[0]) && Object.is(p[1], q[1]) && Object.is(p[2], q[2])) { existant = q; break; }
-      if (existant) triangle[i] = existant;
-      else {
-        Object.freeze(p);
-        if (candidats) candidats.push(p); else uniques.set(cle, [p]);
-      }
-    }
-  }
   function forme(nom, triangles, bornes) {
     const n = C.normaliser(triangles, bornes), f = { nom: 'bitume-' + nom, centre: n.centre, taille: n.taille, triangles: n.triangles.length, tri: n.triangles };
-    if (nom.startsWith('main-')) partagerCoordonneesMain(n.triangles);
     const R = globalThis.window && globalThis.window.FRender;
     if (R && R.forme) R.forme(f.nom, n.triangles);
     return (FORMES[nom] = f);
@@ -1840,10 +1817,10 @@
   // en mètres, autour de l'ancrage du volant dans la cellule. Les deux vues posent ces mêmes coordonnées.
   const K = .9, VOLANT_MONDE = POSTE_126CK.volant;
   // Géométrie de construction de la jante, avant conversion commune en mètres. Le haut s'écarte du pilote ;
-  // mains à 9 h et 3 h sur les branches, avec l'axe de prise perpendiculaire à la jante.
+  // mains légèrement au-dessus des deux branches latérales, avec l'axe de prise perpendiculaire à la jante.
   // Le cadrage depuis le siège se règle dans jeu.js, jamais en déformant ces pièces.
   // La face regarde vers le pilote et légèrement vers le haut ; la colonne descend vers la crémaillère.
-  const VOLANT = { centre: [.88, -.244, 0], rayon: .14, inclinaison: .12, course: 1.6, prise: Math.PI / 2 };
+  const VOLANT = { centre: [.88, -.244, 0], rayon: .14, inclinaison: .12, course: 1.6, prise: Math.PI / 2 - .15 };
   const ORIGINE_HABITACLE = VOLANT_MONDE.map((v, i) => v - K * VOLANT.centre[i]);
   // La planche a son propre ancrage métrique : avancer/abaisser la direction ne doit ni la rapprocher des yeux
   // ni l'entraîner sous l'écran. Les trois vues utilisent la même conversion dans le repère de construction.
@@ -1898,7 +1875,7 @@
       { x: .070 * e, y0: -.003, y1: .003, l: .014 * e, n: 4 },
       { x: R * .98, y0: -.003, y1: .003, l: .0115 * e, n: 4 }], { cotes: 12, pas: 2 });
     const autourY = a => [[Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)]];
-    forme('branches', [].concat(...[-Math.PI / 2, Math.PI / 2, Math.PI].map(a => C.transformer(branche, autourY(a)))));
+    forme('branches', [].concat(...[-Math.PI / 2 - .30, Math.PI / 2 + .30, Math.PI].map(a => C.transformer(branche, autourY(a)))));
     // Coussin circulaire épais, distinct du petit moyeu métallique de la variante RenderBlade.
     // La révolution en 48 côtés évite une tête hexagonale ; face centrale sobre, sans emblème importé.
     const coussin = [[-.010, .031], [-.004, .039], [.005, .040], [.018, .0385], [.026, .030]];
@@ -1937,30 +1914,17 @@
   const MANCHE_HAUT = manchePilote('manche-epaule', [.48,.88,1,.96,.89,.79,.68], .036, 2.5);
   const MANCHE_PLI = manchePilote('manche-plis', [.86,.96,1,.92], .048, 1.2, 12, 5);
 
-  const MAIN = B.main.construire(), MAIN_OUVERT = B.main.construire(true);
-  for (const [cote, t] of [['d', x => x], ['g', C.miroir]]) for (const piece of ['gant', 'paume', 'garde', 'poignet', 'sangle', 'dos']) forme('main-' + piece + '-' + cote, t(MAIN[piece === 'gant' ? 'prise' : piece]));
-  forme('main-gant-d-ouvert', MAIN_OUVERT.prise);                  // cockpit-3 : doigts ouverts pendant le trajet au pommeau
-  // Treize états préparés, avec moins de subdivisions longitudinales hors prise :
-  // transitions plus fines sans calcul de maillage ni allocation en course.
-  const ETAPES_MAIN = 12, PRISES_MAIN = ['main-gant-d'], PRISES_GAUCHE = ['main-gant-g'];
-  for (let n = 1; n <= ETAPES_MAIN; n++) {
-    const gant = n === ETAPES_MAIN ? MAIN_OUVERT.prise : B.main.construire(n / ETAPES_MAIN).prise;
-    const droite = n === ETAPES_MAIN ? 'main-gant-d-ouvert' : 'main-gant-d-prise-' + n, gauche = 'main-gant-g-prise-' + n;
-    if (n < ETAPES_MAIN) forme(droite, gant);
-    forme(gauche, C.miroir(gant)); PRISES_MAIN.push(droite); PRISES_GAUCHE.push(gauche);
+  const ETAPES_MAIN = 12;
+  function patronGant(cote,phase,geste=0) {
+    const f=B.main.peauCourse(cote,phase,geste),nom=f.shape.slice('bitume-'.length);
+    if(!FORMES[nom]) FORMES[nom]={nom:f.shape,centre:f.centre,taille:f.taille,tri:f.tri,triangles:f.tri.length};
+    return nom;
   }
-  // Les trois gestes partent exactement de la main ouverte. Partager ce même
-  // maillage conserve leurs treize états et évite six copies CPU/GPU inutiles.
-  const GESTES_MAIN = {};
-  for (const geste of ['majeur', 'poing', 'salut']) GESTES_MAIN[geste] = {
-    d: [PRISES_MAIN[ETAPES_MAIN]], g: [PRISES_GAUCHE[ETAPES_MAIN]]
-  };
-  for (const geste of ['majeur', 'poing', 'salut']) for (let n = 1; n <= ETAPES_MAIN; n++) {
-    const gant = B.main.construire(1, { geste, progression: n / ETAPES_MAIN }).prise;
-    for (const cote of ['d', 'g']) {
-      const nom = 'main-geste-' + geste + '-' + cote + '-' + n;
-      forme(nom, cote === 'd' ? gant : C.miroir(gant)); GESTES_MAIN[geste][cote].push(nom);
-    }
+  const prises = cote => Array.from({length:ETAPES_MAIN+1},(_,n)=>patronGant(cote,n/ETAPES_MAIN));
+  const PRISES_MAIN=prises(1), PRISES_GAUCHE=prises(-1), GESTES_MAIN={};
+  for(const [geste,id] of [['majeur',1],['poing',2],['salut',3]]) {
+    const poses=cote=>Array.from({length:ETAPES_MAIN+1},(_,n)=>patronGant(cote,n/ETAPES_MAIN,id));
+    GESTES_MAIN[geste]={d:poses(1),g:poses(-1)};
   }
   const FORMES_EXPRESSIONS = [...new Set([...PRISES_MAIN, ...PRISES_GAUCHE, ...Object.values(GESTES_MAIN).flatMap(g => [...g.d, ...g.g])])];
   // Appel sous le voile : les sommets sont déjà dans le buffer GPU global, mais chaque packer d'instances
@@ -1969,11 +1933,10 @@
     const mat = B.cockpitMatieres ? B.cockpitMatieres.tissu : TISSU;
     for (const nom of FORMES_EXPRESSIONS) for (const overlay of [false, true]) {
       const f = FORMES[nom];
-      sortie.push({ shape: f.nom, p: Array.from(p), s: f.taille.map(v => v * .9 * ECHELLE), r: [0, 0, 0], mat, color: IVOIRE, surface: 'object', overlay });
+      sortie.push({ shape: f.nom, p: Array.from(p), s: f.taille.map(v => v * K * ECHELLE_GANT), r: [0, 0, 0], mat, color: B.main.couleurGant, surface: 'object', overlay });
     }
     return FORMES_EXPRESSIONS.length * 2;
   }
-  const ecart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   // Courbes de l'habitacle, écrites en place dans habitacle et majVolant (aucun appel par pose) : borner(x, a, b) vaut
   // x < a ? a : x > b ? b : x ; lisse(a, b, x) vaut u·u·(3 − 2u), u = borner((x − a) / (b − a), 0, 1). Position du
   // pommeau selon le rapport n, grille en H (impairs vers l'avant, pairs vers l'arrière ; 1-2 à gauche) : pour n > 0,
@@ -2071,29 +2034,38 @@
         local: trois(), anglesGant: trois(), rotation: new Float64Array(9), gant: new Float64Array(9), monde: new Float64Array(9)
       }));
     }
-    const m = mod.volant.m, phi = -braquage * mod.volant.rapport;
+    const m = mod.volant.m, phi = Math.max(-mod.volant.butee,Math.min(mod.volant.butee,-braquage*mod.volant.rapport));
     const amplitude = Math.abs(phi);
     const angle = amplitude <= .85 ? phi : Math.sign(phi) * (.85 + .36 * Math.tanh((amplitude - .85) / .36));
     const passage = Math.min(1, Math.max(0, etat?.passage ?? 1));
     // Prise du levier de la 205, centrée sur le dessus de son pommeau importé.
     // La pose dépend du temps simulé, également dans les glaces et les vues extérieures.
-    const courseMain = Math.min(1, passage / .42, (1 - passage) / .42);
-    const levier = courseMain * courseMain * (3 - 2 * courseMain);
+    const temps=Math.min(passage,1-passage);
+    const levier=portionGeste(temps,.14,.46);
     for (let i = 0; i < 2; i++) {
       const b = bras[i], cote = i * 2 - 1, prise = cote > 0 ? levier : 0;
       // À 9 h 30 / 2 h 30, les phalanges passent au-dessus des branches de la GTI.
       // Dans le repère importé du volant, X pointe à droite, Y vers le pilote et −Z vers le haut.
       const theta = angle + cote * .235, c = Math.cos(theta), s = Math.sin(theta), R=b.gant;
+      // Les mains accompagnent la jante au début du braquage puis la laissent
+      // glisser. Desserrer les doigts au passage des branches importées.
+      const relatif=theta-phi+(cote<0?Math.PI:0), haut=Math.sin(relatif);
+      const proximite=Math.max(.9272*Math.abs(Math.cos(relatif))-.3746*haut,-haut);
+      const glisse=portionGeste(proximite,.818,.90);
+      const lache=cote>0?portionGeste(temps,0,.09):0;
+      const ouverture=Math.max(glisse,lache)*(1-prise)+.20*prise;
+      const dehors=.024*Math.max(glisse,cote>0?portionGeste(temps,.09,.14):0);
       for (let k=0;k<3;k++) {
         const rayon = c*m[k] - s*m[6+k];
-        b.grip[k] = mod.volant.o[k] + mod.volant.rayonPrise * cote * rayon;
+        b.grip[k] = mod.volant.o[k] + (mod.volant.rayonPrise+dehors) * cote * rayon;
         R[k] = m[3+k];
         R[3+k] = -s*m[k] - c*m[6+k];
         R[6+k] = -rayon;
       }
       const cible = pilote.pommeau;
       for (let k = 0; k < 3; k++) b.grip[k] += (cible[k] - b.grip[k]) * prise;
-      b.grip[1] += .085 * prise * (1 - prise);
+      b.grip[1] += .12 * prise * (1 - prise);
+      for (let k=0;k<3;k++) b.grip[k]+=.085*R[k]*4*prise*(1-prise);
       if (prise) {
         // Le pommeau a sa propre prise, identique quel que soit le braquage d’entrée.
         // Interpoler deux axes et rétablir une base orthonormale pendant le trajet.
@@ -2124,7 +2096,7 @@
       poserAvantBras205(b,pilote.manches,M,ev,sortie);
       anglesPiloteProduit(b.anglesGant,M,R);
       for (const g of b.gants) {
-        const index = g.p.prises && Math.round((g.p.prises.length-1) * (.75 * 4 * prise * (1 - prise) + .20 * prise));
+        const index = g.p.prises && Math.round((g.p.prises.length-1) * ouverture);
         const f = index ? g.p.prises[index] : g.p;
         g.o.shape = f.shape; g.o.s = f.taille;
         monde(b.local, R, f.centre, b.grip); monde(g.o.p,M,b.local,ev.p);
@@ -2183,11 +2155,10 @@
   const WN = [-Math.cos(TAU), Math.sin(TAU), 0], WU = [Math.sin(TAU), Math.cos(TAU), 0], WR = [0, 0, 1];
   const PN = [-Math.cos(PENTE_PLANCHE), Math.sin(PENTE_PLANCHE), 0], PU = [Math.sin(PENTE_PLANCHE), Math.cos(PENTE_PLANCHE), 0];
   const BRANCHES = CV.map((v, k) => v + WN[k] * -.004);
-  const PIED = [LEVIER[0], LEVIER[1] - .14, LEVIER[2] + .012], ECHELLE = RV / B.main.JANTE.R, PIECES_MAIN = ['gant', 'paume', 'garde', 'poignet', 'sangle', 'dos'];
-  const PIVOT_MAIN = MAIN.points.poignet.map((v, i) => (v - MAIN.points.axe[i] * .088) * ECHELLE);
-  // La manchette part 4 mm plus bas sur l'axe du poignet : son bord glisse sous le gant au lieu de
-  // laisser un jour au raccord, dans les deux vues et aux trois niveaux de détail.
-  const VERS_A = MAIN.points.poignet.map((v, i) => v + MAIN.points.axe[i] * .008), VERS_B = MAIN.points.poignet.map((v, i) => v + MAIN.points.axe[i] * .03);
+  const PIED = [LEVIER[0], LEVIER[1] - .14, LEVIER[2] + .012], ECHELLE = RV / B.main.JANTE.R, ECHELLE_GANT = RV/.1525;
+  // Raccord et direction de la manche dans le patron commun, ramenés aux unités de localDans.
+  const VERS_A=[.108*Math.cos(.64),-.108*Math.sin(.64),-.027].map(v=>v*ECHELLE_GANT/ECHELLE);
+  const VERS_B=[.132*Math.cos(.64),-.132*Math.sin(.64),-.027].map(v=>v*ECHELLE_GANT/ECHELLE);
   const LAMPE_ALLUMEE = [1, .13, .04], LAMPE_ETEINTE = [.20, .03, .02], ALERTE = [1, .14, .05], TEMOIN_ETEINT = [.2, .03, .02];
   const CIEL = [.66, .77, .88], BRUME = [.62, .70, .76], PERSONNE = Object.freeze([]);
   // Segments allumés d'un caractère des afficheurs : bit s pour le segment LETTRES[s]
@@ -2332,28 +2303,20 @@
     V.push(H.tige = mettre('cylinder', null, [.011, 0, .011], METAL_MAT, ARGENT, libre()));
     V.push(H.pommeau = mettre('sphere', null, [.040, .040, .040], METAL_MAT, [.80, .81, .83], null));
     const combi = liv.combinaison || c1.map(v => v * .7), gant = B.main.couleurGant;
-    const variante = nom => { const fo = FORMES[nom]; return { nom: fo.nom, c: fo.centre.map(v => v * ECHELLE), s: reduite(fo.taille.map(v => v * ECHELLE)) }; };
+    const variante = nom => {const fo=FORMES[nom];return {nom:fo.nom,c:fo.centre.map(v=>v*ECHELLE_GANT),s:reduite(fo.taille.map(v=>v*ECHELLE_GANT))};};
     H.mains = [-1, 1].map(k => {
-      const cote = k > 0 ? 'd' : 'g', rep = libre(), repPaume = libre(), main = { k, rep, repPaume, prise: trois(), originePaume: trois(), pieces: [], tubes: [], boules: [], coude: Float64Array.of(COUDE[0], COUDE[1], k * COUDE[2]) };
-      PIECES_MAIN.forEach(nom => {
-        const ferme = variante('main-' + nom + '-' + cote), e = emplacement(ferme.nom, ferme.s, TISSU, gant, ['paume', 'garde', 'poignet', 'sangle', 'dos'].includes(nom) ? repPaume : rep, undefined);
-        e.ferme = ferme; e.ouvert = k > 0 && nom === 'gant' ? variante('main-gant-d-ouvert') : ferme;
-        e.prises = nom === 'gant' ? (k > 0 ? PRISES_MAIN : PRISES_GAUCHE).map(variante) : null;
-        e.gestes = nom === 'gant' ? [null, GESTES_MAIN.majeur[cote].map(variante), GESTES_MAIN.poing[cote].map(variante), GESTES_MAIN.salut[cote].map(variante)] : null;
-        e.pilote = true; main.pieces.push(e); V.push(e);
-      });
-      const c = main.pieces[3].ferme.c;
-      main.longueurPaume = K * Math.hypot(c[0] - PIVOT_MAIN[0], c[1] - PIVOT_MAIN[1], c[2] - k * PIVOT_MAIN[2]);
-      // Éminence du pouce : son extrémité reste dans la prise, sa racine suit
-      // la paume. Cette pièce ferme le raccord pendant la rotation du poignet.
-      const pouce = emplacement('sphere', trois(), TISSU, gant, libre());
-      pouce.pilote = true; pouce.raccordPouce = true; main.pieces.push(pouce); V.push(pouce);
+      const cote=k>0?'d':'g', rep=libre(), liste=(k>0?PRISES_MAIN:PRISES_GAUCHE).map(variante);
+      const ferme=liste[0], peau=emplacement(ferme.nom,ferme.s,TISSU,gant,rep,undefined);
+      peau.ferme=ferme;peau.ouvert=liste[ETAPES_MAIN];peau.prises=liste;peau.pilote=true;
+      peau.gestes=[null,...['majeur','poing','salut'].map(g=>GESTES_MAIN[g][cote].map(variante))];
+      V.push(peau);
+      const main={k,rep,pivot:VERS_A.map((v,i)=>v*ECHELLE*(i===2?k:1)),poignet:trois(),pieces:[peau],tubes:[],boules:[],coude:Float64Array.of(COUDE[0],COUDE[1],k*COUDE[2])};
       for (let n = 1; n <= 6; n++) {
         // Profil anatomique de la manche, fixé à la construction (aucun calcul par pose) : manchette
         // ajustée au poignet, galbe plein de l'avant-bras, renflement d'olécrâne au coude. Le diamètre
         // maximal au coude reste celui de la base (.073) pour conserver tous les dégagements mesurés.
         const f = n / 6, d = (.046 + .018 * Math.sin(f * Math.PI * .55) + .009 * f * f * f * f * f * f) * ECHELLE,
-          tube = mettre(MANCHE_PLI, null, [d, 0, d], TISSU, combi, libre()), boule = mettre('sphere', null, [d, d, d], TISSU, combi, null);
+          tube = mettre(MANCHE_PLI, null, [d, 0, d], TISSU, combi, libre()), boule = mettre('sphere', null, n===1 ? [d*.89,d*.89,d*.89] : [d,d,d], TISSU, combi, null);
         tube.pilote = boule.pilote = true;
         main.tubes.push(tube); main.boules.push(boule); V.push(tube, boule);
       }
@@ -2482,8 +2445,7 @@
           const o = objet('sphere', tissuPilote, combi); o.s[0] = o.s[1] = o.s[2] = .050; o.r = V.rotM;
           V.pieces.push({ role: 'epaule-' + h, joint: j, objet: o });
         }
-        for (let q = 0; q < main.pieces.length; q++) if (niveau === 0 || q === 0 || q === 5 || q === 6)
-          ajouter('gant-' + h + '-' + q, main.pieces[q], niveau === 2 ? 'sphere' : null);
+        ajouter('gant-'+h+'-0',main.pieces[0],null);
         {
           const o = objet('sphere', tissuPilote, combi); o.s[0] = o.s[2] = .075;
           V.pieces.push({ role: 'bras-' + h, de: j, a: j + 3,
@@ -2544,11 +2506,11 @@
     // R partage directement les tableaux de l'habitacle : changer de vue ne peut pas inverser les coudes.
   }
 
-  function articulationPilote(H, h, prise = false) {
+  function articulationPilote(H, h) {
     const A = H.articulations, j = h * 9, cote = h === 0 ? -1 : 1;
     // Os constants de 27 et 29 cm, raccordés aux épaules du thorax assis. Le poignet est celui du gant
     // réellement posé sur la commande ; le coude est construit sur le cercle exact de l'IK à deux segments.
-    const main = H.mains[h], poignet = prise ? main.prise : main.pieces[3].o, haut = .27, avant = .29 + (prise ? main.longueurPaume : 0);
+    const main = H.mains[h], poignet = main.poignet, haut = .27, avant = .29;
     A[j] = PILOTE_EPAULES[0]; A[j + 1] = PILOTE_EPAULES[1]; A[j + 2] = cote * PILOTE_EPAULES[2];
     for (let k = 0; k < 3; k++) A[j + 6 + k] = poignet[k];
     const dx = A[j + 6] - A[j], dy = A[j + 7] - A[j + 1], dz = A[j + 8] - A[j + 2];
@@ -2738,7 +2700,7 @@
   // Volant (braquage phi), levier (passage t, grille de départ gA et d'arrivée gB) et mains, d'après H.cle = (phi, t,
   // gAx, gAy, gBx, gBy). lisse(a, b, x) et borner(x, a, b) (voir plus haut) y sont écrits en place, mêmes opérations.
   // Volant : jante gainée, trois branches d'aluminium ajourées, flasque, cache et vis, ruban blanc en haut de la jante.
-  // Mains : un seul maillage par main (src/main.js), fixe dans le repère de la jante, à 9 h et 3 h sur les branches,
+  // Mains : un seul maillage par main (src/main.js), fixe dans le repère de la jante, au-dessus des deux branches latérales,
   // comme dans vroom-unreal : doigts serrés autour du tube, pouce couché le long de la jante. La manche de la
   // combinaison sort de la manchette dans l'axe de la main, puis descend vers le coude articulé dans la cuve.
   // L'ancien cadrage isolé conserve son coude sous l'image. Pendant un changement de rapport, la main droite
@@ -2801,13 +2763,12 @@
         pPom1 = pPom1 < 0 ? 0 : pPom1 > 1 ? 1 : pPom1; pPom2 = pPom2 < 0 ? 0 : pPom2 > 1 ? 1 : pPom2;
         const prisePommeau = pPom1 * pPom1 * (3 - 2 * pPom1) * (1 - pPom2 * pPom2 * (3 - 2 * pPom2));
         ecart = H.piloteReel ? ouverture * (1 - .32 * prisePommeau) : Math.min(t, 1 - t) / .02; ecart = ecart < 0 ? 0 : ecart > 1 ? 1 : ecart;
-        const mouvement = H.piloteReel ? retrait : ecart, dehors = H.piloteReel ? radial : ecart, degagement = H.piloteReel ? .025 : .016, reculPrise = H.piloteReel ? .080 : .016;
+        const mouvement = H.piloteReel ? retrait : ecart, dehors = H.piloteReel ? radial : ecart, degagement = H.piloteReel ? .022 : .016, reculPrise = H.piloteReel ? .084 : .016;
         // Le recul supplémentaire contourne aussi le pommeau par le haut :
         // garder sa hauteur initiale ferait passer la manchette sur la boule.
-        const leveePrise = H.piloteReel ? .032 : 0;
-        gx = gx + EX[0] * degagement * dehors + (WN[0] * reculPrise + WU[0] * leveePrise) * mouvement;
-        gy = gy + EX[1] * degagement * dehors + (WN[1] * reculPrise + WU[1] * leveePrise) * mouvement;
-        gz = gz + EX[2] * degagement * dehors + (WN[2] * reculPrise + WU[2] * leveePrise) * mouvement;
+        gx = gx + EX[0] * degagement * dehors + WN[0] * reculPrise * mouvement;
+        gy = gy + EX[1] * degagement * dehors + WN[1] * reculPrise * mouvement;
+        gz = gz + EX[2] * degagement * dehors - (H.piloteReel ? .022*Math.max(0,sp)*mouvement : 0) + WN[2] * reculPrise * mouvement;
         // Point de contrôle surélevé du Bézier : la main contourne le pommeau avant de s'y poser.
         // Le cadrage isolé garde sa courbe historique ; le pilote commun porte cette courbe au poignet.
         // Quand la prise droite est sous le moyeu, contourner la jante par l'arrière au retour du levier.
@@ -2816,7 +2777,7 @@
         const reculTrajet = H.piloteReel ? .125 * Math.max(0, sp) : 0, hauteurTrajet = H.piloteReel ? .23 : .15;
         // Courbe du poignet, puis pose du gant autour de ce poignet. La courbe de l'ancien cadrage portait
         // le point de prise : le pivot du gant emportait alors la manchette au travers du pommeau.
-        const poignet = main.pieces[3].ferme.c;
+        const poignet = main.pivot;
         let cibleX = ciX, cibleY = ciY, cibleZ = ciZ;
         if (H.piloteReel) {
           const wx = F[0] * poignet[0] + F[3] * poignet[1] + F[6] * poignet[2], wy = F[1] * poignet[0] + F[4] * poignet[1] + F[7] * poignet[2], wz = F[2] * poignet[0] + F[5] * poignet[1] + F[8] * poignet[2];
@@ -2831,7 +2792,7 @@
         // Au neutre, le poignet rentre de 13,5 mm au milieu du trajet pour passer à l'intérieur du jonc.
         // Cette rentrée s'efface quand la prise tourne vers le bas de la jante, dont il faut rester écarté.
         // Les deux extrémités (prise de jante et paume sur le pommeau) restent inchangées.
-        const soZ = cibleZ + WU[2] * hauteurTrajet + WN[2] * reculTrajet - (H.piloteReel ? .030 * cp * cp : 0);
+        const soZ = cibleZ + WU[2] * hauteurTrajet + WN[2] * reculTrajet - (H.piloteReel ? .030 * cp * cp + .060*Math.max(0,sp) : 0);
         gx = gx * (1 - vl) ** 2 + soX * 2 * vl * (1 - vl) + cibleX * vl ** 2; gy = gy * (1 - vl) ** 2 + soY * 2 * vl * (1 - vl) + cibleY * vl ** 2; gz = gz * (1 - vl) ** 2 + soZ * 2 * vl * (1 - vl) + cibleZ * vl ** 2;
         // cockpit-4 : le repère de départ porte déjà −phi ; sans le +phi, la paume restait tournée du braquage au
         // pommeau (91,5° du bas volant à fond)
@@ -2847,17 +2808,21 @@
           gy -= F[1] * poignet[0] + F[4] * poignet[1] + F[7] * poignet[2];
           gz -= F[2] * poignet[0] + F[5] * poignet[1] + F[8] * poignet[2];
         }
+        // Le poignet s’oriente vers le coude autour de la poignée. La paume
+        // reste couchée sur le pommeau tout au long de son déplacement.
+        AXE[0]=0; AXE[1]=1; AXE[2]=0; ANGLE[0]=-.98*vl;
+        tournerColonnes(F,AXE,ANGLE);
       }
       if (cle[6] && k === cle[7] && cle[8] > 0) {
-        const intensite = cle[8], mouvement = portionGeste(intensite, .42, 1), dehors = portionGeste(intensite, .06, .26), recul = portionGeste(intensite, .20, .44);
+        const intensite = cle[8], mouvement = portionGeste(intensite, .42, 1), dehors = portionGeste(intensite, .16, .26), recul = portionGeste(intensite, .26, .44);
         const releve = portionGeste(intensite, .36, .54);
         ecart = portionGeste(intensite, 0, .16);
         // Depuis la jante abaissée et avancée, dégager le poignet vers le haut et vers le pilote
         // avant le geste latéral ; la manche franchit le jonc avec la même portée physique des os.
-        gx += EX[0] * .020 * dehors + (WN[0] * .105 + WU[0] * .045) * recul - .050 / K * releve;
-        gy += EX[1] * .020 * dehors + (WN[1] * .105 + WU[1] * .045) * recul + .080 / K * releve;
-        gz += EX[2] * .020 * dehors + (WN[2] * .105 + WU[2] * .045) * recul;
-        const poignet = main.pieces[3].ferme.c;
+        gx += EX[0] * .032 * dehors + (WN[0] * .105 + WU[0] * .045) * recul - .050 / K * releve;
+        gy += EX[1] * .032 * dehors + (WN[1] * .105 + WU[1] * .045) * recul + .080 / K * releve;
+        gz += EX[2] * .032 * dehors + (WN[2] * .105 + WU[2] * .045) * recul;
+        const poignet = main.pivot;
         let wx = gx + F[0] * poignet[0] + F[3] * poignet[1] + F[6] * poignet[2];
         let wy = gy + F[1] * poignet[0] + F[4] * poignet[1] + F[7] * poignet[2];
         let wz = gz + F[2] * poignet[0] + F[5] * poignet[1] + F[8] * poignet[2];
@@ -2886,92 +2851,18 @@
         gz = wz - F[2] * poignet[0] - F[5] * poignet[1] - F[8] * poignet[2];
         if (intensite >= .48) doigtsGeste = Math.min(ETAPES_MAIN, Math.floor(portionGeste(intensite, .48, 1) * ETAPES_MAIN + 1e-8));
       }
-      // Le contact des doigts ne tourne pas avec le poignet. L'IK vise d'abord
-      // les jointures avec la longueur avant-bras + paume, puis aligne la paume
-      // et sa manchette sur cette chaîne. Le relâchement rejoint continûment la
-      // prise libre du levier ou du geste, qui conserve son trajet propre.
-      const FP = main.repPaume.m, GP = main.originePaume;
-      for (let i = 0; i < 9; i++) FP[i] = F[i];
-      GP[0] = gx; GP[1] = gy; GP[2] = gz;
-      const naturel = H.piloteReel ? 1 - Math.max(k > 0 ? ouverture : 0,
-        cle[6] && k === cle[7] ? portionGeste(cle[8], 0, .16) : 0) : 0;
-      if (naturel > 0) {
-        const lx = PIVOT_MAIN[0], ly = PIVOT_MAIN[1], lz = k * PIVOT_MAIN[2];
-        // La base des doigts reste devant le dos de la main : cette réserve
-        // évite que le bord de la paume inclinée entre dans le tube du volant.
-        const reculPaume = .018 * naturel / K;
-        const px = gx + F[0] * (lx + reculPaume) + F[3] * ly + F[6] * lz,
-          py = gy + F[1] * (lx + reculPaume) + F[4] * ly + F[7] * lz,
-          pz = gz + F[2] * (lx + reculPaume) + F[5] * ly + F[8] * lz;
-        main.prise[0] = px; main.prise[1] = py; main.prise[2] = pz; versVoiture(main.prise);
-        articulationPilote(H, h, true);
-        const c = main.pieces[3].ferme.c, dx = c[0] - lx, dy = c[1] - ly, dz = c[2] - lz,
-          a0 = F[0] * dx + F[3] * dy + F[6] * dz,
-          a1 = F[1] * dx + F[4] * dy + F[7] * dz,
-          a2 = F[2] * dx + F[5] * dy + F[8] * dz,
-          b0 = co[0] - px, b1 = co[1] - py, b2 = co[2] - pz;
-        AXE[0] = a1 * b2 - a2 * b1; AXE[1] = a2 * b0 - a0 * b2; AXE[2] = a0 * b1 - a1 * b0; hypotDans(AXE, 3);
-        const sinus = AXE[3];
-        if (sinus > 1e-12) {
-          AXE[0] /= sinus; AXE[1] /= sinus; AXE[2] /= sinus;
-          ANGLE[0] = naturel * Math.atan2(sinus, a0 * b0 + a1 * b1 + a2 * b2);
-          tournerColonnes(FP, AXE, ANGLE);
-          // Pronation/supination anatomique de l'avant-bras : le radius absorbe une fraction de la torsion au braquage
-          // autour de l'axe longitudinal poignet-coude, sans modifier l'angle poignet/avant-bras ni le pivot des jointures.
-          AXE[0] = b0; AXE[1] = b1; AXE[2] = b2; hypotDans(AXE, 3);
-          if (AXE[3] > 1e-9 && phi !== 0) {
-            AXE[0] /= AXE[3]; AXE[1] /= AXE[3]; AXE[2] /= AXE[3];
-            ANGLE[0] = -.022 * phi * naturel;
-            tournerColonnes(FP, AXE, ANGLE);
-          }
-          GP[0] = px - FP[0] * lx - FP[3] * ly - FP[6] * lz;
-          GP[1] = py - FP[1] * lx - FP[4] * ly - FP[7] * lz;
-          GP[2] = pz - FP[2] * lx - FP[5] * ly - FP[8] * lz;
-        }
-        if (k > 0) {
-          // Le poignet se remet dans l'axe après avoir quitté le pommeau. Son
-          // enveloppe suit ce dégagement, commun aux vues, jusqu'à la jante.
-          const wx = ORIGINE_HABITACLE[0] + K * (GP[0] + FP[0] * c[0] + FP[3] * c[1] + FP[6] * c[2]),
-            wy = ORIGINE_HABITACLE[1] + K * (GP[1] + FP[1] * c[0] + FP[4] * c[1] + FP[7] * c[2]),
-            wz = ORIGINE_HABITACLE[2] + K * (GP[2] + FP[2] * c[0] + FP[5] * c[1] + FP[8] * c[2]);
-          // Enveloppe de toute la grille : la prise retrouvée sur le volant
-          // reste identique quel que soit le rapport finalement engagé.
-          const dx = wx - Math.max(PILOTE_LEVIER[0] - .024 * K, Math.min(PILOTE_LEVIER[0] + .024 * K, wx)),
-            dy = wy - PILOTE_LEVIER[1],
-            dz = wz - Math.max(PILOTE_LEVIER[2] - .017 * K, Math.min(PILOTE_LEVIER[2] + .017 * K, wz)),
-            distance = Math.sqrt(dx * dx + dy * dy + dz * dz),
-            garde = .033 * ECHELLE * K + H.pommeau.objet.s[0] / 2 + .001;
-          if (distance > 1e-9 && distance < garde) {
-            const d = (garde - distance) / (distance * K);
-            GP[0] += dx * d; GP[1] += dy * d; GP[2] += dz * d;
-          }
-        }
-      }
-      for (let q = 0; q < main.pieces.length; q++) {
-        const e = main.pieces[q]; if (e.raccordPouce) continue;
-        const fo = doigtsGeste >= 0 && e.gestes ? e.gestes[cle[6]][doigtsGeste]
-          : H.piloteReel && e.prises ? e.prises[Math.min(ETAPES_MAIN, Math.floor(ecart * ETAPES_MAIN + 1e-8))] : ecart >= .25 ? e.ouvert : e.ferme, c = fo.c, o = e.objet, p = e.o;
-        const P = e.rep === main.repPaume ? GP : null, M = e.rep.m;
-        p[0] = (((P ? P[0] : gx) + M[0] * c[0]) + M[3] * c[1]) + M[6] * c[2]; p[1] = (((P ? P[1] : gy) + M[1] * c[0]) + M[4] * c[1]) + M[7] * c[2]; p[2] = (((P ? P[2] : gz) + M[2] * c[0]) + M[5] * c[1]) + M[8] * c[2]; versVoiture(p);
-        if (o.shape !== fo.nom) { o.shape = fo.nom; o.s = fo.s; }
-      }
-      {
-        const e = main.pieces[6], rayon = .014 * ECHELLE;
-        GC[0] = gx; GC[1] = gy; GC[2] = gz;
-        localDans(BOUT, F, GC, MAIN.points.pouce[0], k);
-        localDans(ICI, FP, GP, MAIN.points.pouce[0], k);
-        e.o[0] = (BOUT[0] + ICI[0]) / 2; e.o[1] = (BOUT[1] + ICI[1]) / 2; e.o[2] = (BOUT[2] + ICI[2]) / 2; versVoiture(e.o);
-        AXE[0] = ICI[0] - BOUT[0]; AXE[1] = ICI[1] - BOUT[1]; AXE[2] = ICI[2] - BOUT[2]; hypotDans(AXE, 3);
-        e.objet.s[0] = e.objet.s[2] = 2 * rayon * K; e.objet.s[1] = (AXE[3] + 2 * rayon) * K;
-        if (AXE[3] < 1e-9) { AXE[0] = 0; AXE[1] = 1; AXE[2] = 0; }
-        selonAxeDans(e.rep.m, AXE);
-      }
+      const peau=main.pieces[0],pose=doigtsGeste>=0 ? peau.gestes[cle[6]][doigtsGeste]
+        : peau.prises[Math.min(ETAPES_MAIN,Math.round(ecart*ETAPES_MAIN))];
+      GC[0]=gx;GC[1]=gy;GC[2]=gz;
+      monde(peau.o,F,pose.c,GC);versVoiture(peau.o);
+      peau.objet.shape=pose.nom;peau.objet.s=pose.s;
+      localDans(BOUT,F,GC,VERS_A,k);localDans(ICI,F,GC,VERS_B,k);
+      for(let j=0;j<3;j++)main.poignet[j]=BOUT[j];
+      versVoiture(main.poignet);
       if (H.piloteReel) articulationPilote(H, h);
       else { co[0] = COUDE[0]; co[1] = COUDE[1]; co[2] = k * COUDE[2]; }
-      // Manche commune aux deux vues : du même poignet au même coude, plié dans la cuve.
-      GC[0] = GP[0]; GC[1] = GP[1]; GC[2] = GP[2];
-      localDans(BOUT, FP, GC, VERS_A, k); localDans(ICI, FP, GC, VERS_B, k);
-      AXE[0] = ICI[0] - BOUT[0]; AXE[1] = ICI[1] - BOUT[1]; AXE[2] = ICI[2] - BOUT[2]; hypotDans(AXE, 3);
+      AXE[0]=ICI[0]-BOUT[0];AXE[1]=ICI[1]-BOUT[1];AXE[2]=ICI[2]-BOUT[2];hypotDans(AXE,3);
+      const naturel=H.piloteReel?1-Math.max(k>0?ouverture:0,cle[6]&&k===cle[7]?portionGeste(cle[8],0,.16):0):0;
       const l = AXE[3] || 1, f8 = .08 * ECHELLE, d0 = AXE[0] / l, d1 = AXE[1] / l, d2 = AXE[2] / l;
       const creuxManche = -.019 * (1 - naturel);
       for (let i = 0; i < 3; i++) {
@@ -3007,7 +2898,12 @@
       for (let n = 1; n <= 6; n++) {
         const f = n / 6, tube = main.tubes[n - 1], o = tube.o, ob = main.boules[n - 1].o;
         for (let i = 0; i < 3; i++) ICI[i] = (1 - f) ** 3 * BOUT[i] + 3 * (1 - f) ** 2 * f * P2[i] + 3 * (1 - f) * f * f * P1[i] + f ** 3 * co[i];
-        if (H.piloteReel && k > 0 && n < 6) {
+        // Le premier tronçon pénètre la manchette dans son axe, avant la courbe vers le coude.
+        if(n===1) {
+          const distance=.017;
+          ICI[0]=BOUT[0]+d0*distance; ICI[1]=BOUT[1]+d1*distance; ICI[2]=BOUT[2]+d2*distance;
+        }
+        if (H.piloteReel && k > 0 && n > 1 && n < 6) {
           const wx = ORIGINE_HABITACLE[0] + K * ICI[0], wy = ORIGINE_HABITACLE[1] + K * ICI[1], wz = ORIGINE_HABITACLE[2] + K * ICI[2];
           const lx = Math.max(PILOTE_LEVIER[0] - .024 * K, Math.min(PILOTE_LEVIER[0] + .024 * K, wx));
           const lz = Math.max(PILOTE_LEVIER[2] - .017 * K, Math.min(PILOTE_LEVIER[2] + .017 * K, wz));

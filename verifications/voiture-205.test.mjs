@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import {surface, trianglesObjet, pointsIntersections} from '../tools/qualification/pilote-surfaces.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const c = vm.createContext({ console, atob: s => Buffer.from(s, 'base64').toString('binary') });
@@ -212,7 +213,7 @@ test('pilote assis à gauche, mains mobiles sur le volant, tête visible de deho
   assert(pilote.mains.every(main => profil.some(o => o.shape === main.shape)));
   const dedans = objets(true,0); assert(!dedans.some(o => o.shape === tete));
   const neutre = [...dedans.find(o => o.shape === gant).p];
-  const tourne = objets(true,.18).find(o => o.shape === gant);
+  const tourne = objets(true,.18).find(o => pilote.mains[0].prises.some(f=>f.shape===o.shape));
   assert(Math.hypot(...tourne.p.map((x,i) => x-neutre[i])) > .03);
   for (const cockpit of [true,false]) assert(!objets(cockpit,0,true).some(o => o.shape === gant || o.shape === tete));
   assert(!mod.epave.some(p => p.pilote));
@@ -224,8 +225,8 @@ test('205 : coude articulé, doigts déliés au passage et reprise du volant dan
     const objets = [], etat = { passage, braquage:.04, rapport:3, kmh:80 };
     v.pilote = etat;
     if (cockpit) V.cockpit(mod,v,objets,etat); else V.poser(mod,v,objets,{detail:'complet'});
-    const p = o => Array.from(o.p), ref = mod.conducteur.mains.find(m => m.prises);
-    return { g: p(objets.find(o => o.shape === mod.conducteur.mains[0].shape)),
+    const p = o => Array.from(o.p), ref = mod.conducteur.mains.find(m => m.cote>0);
+    return { g: p(objets.find(o => mod.conducteur.mains[0].prises.some(f=>f.shape===o.shape))),
       d: p(objets.find(o => o.shape === ref.shape || ref.prises.some(f => f?.shape === o.shape))),
       manches: objets.filter(o => o.shape.startsWith('bitume-205-manche-avant-bras-')).map(o => o.s[1]) };
   }
@@ -328,7 +329,7 @@ test('205 : les deux peaux des gants partagent la même couleur et le même tiss
 
 test('gant 205 : surface fermée d’un seul tenant, les quatre doigts pincent le cercle de cuir', () => {
   const octets = b64 => Uint8Array.from(Buffer.from(b64,'base64')).buffer;
-  const p=new Int16Array(octets(D.gant.p)), indices=new Uint16Array(octets(D.gant.i)), n=p.length/3;
+  const p=new Int16Array(octets(B.main.donneesGant.p)), indices=new Uint16Array(octets(B.main.donneesGant.i)), n=p.length/3;
   const parents=Array.from({length:n},(_,i)=>i), aretes=new Map(), contacts=[0,0,0,0];
   function racine(i) {while(parents[i]!==i) i=parents[i]=parents[parents[i]];return i;}
   for(let t=0;t<indices.length;t+=3) {
@@ -349,4 +350,33 @@ test('gant 205 : surface fermée d’un seul tenant, les quatre doigts pincent l
     }
   }
   assert(contacts.every(n=>n>10),'les quatre doigts atteignent la face arrière de la jante');
+});
+
+
+test('205 : les deux gants laissent passer les branches pendant le braquage et le passage au levier',()=>{
+  const mod=G.modele({teinte:'bleu-topaze'}), formes=new Map(), volant=G.FORMES.cockpit.volant;
+  for(const f of volant) {
+    // Les branches rejoignent le moyeu à l'intérieur du rayon de la couronne.
+    // Conserver leurs faces entières, y compris leurs extrémités à la jante.
+    const branches=f.tri.filter(t=>t.slice(0,3).some(p=>Math.hypot(
+      f.centre[0]+p[0]*f.taille[0], f.centre[2]+p[2]*f.taille[2])<.129));
+    formes.set(f.nom,branches.map(t=>t.slice(0,3)));
+  }
+  for(const main of mod.conducteur.mains) for(const f of main.prises) formes.set(f.shape,f.tri.map(t=>t.slice(0,3)));
+  let poses=0;
+  for(let i=-40;i<=40;i++) {
+    const braquage=i*.014,ev={p:[0,0,0],cap:0,tangage:0,roulis:0,roule:0,braquage};
+    let branches;
+    for(const passage of [0,.05,.08,.10,.13,.16,.18,.21,.24,.30,.42,.80,.94,1]) {
+      const etat={passage,braquage,regime:4000,rapport:3,kmh:70},sortie=[];
+      ev.pilote=etat; V.cockpit(mod,ev,sortie,etat);
+      branches ||= surface(sortie.filter(o=>volant.some(f=>f.nom===o.shape)).flatMap(o=>trianglesObjet(o,formes,V)));
+      const gants=sortie.filter(o=>o.shape.startsWith('bitume-main-gant-'));
+      assert.equal(gants.length,2);
+      for(const o of gants) assert.equal(pointsIntersections(trianglesObjet(o,formes,V),branches.arbre).length,0,
+        o.shape+' dans une branche : '+JSON.stringify({braquage,passage}));
+      poses++;
+    }
+  }
+  assert.equal(poses,1134);
 });
