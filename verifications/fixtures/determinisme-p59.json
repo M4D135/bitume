@@ -703,5 +703,9 @@
     "determinisme-p57.json": "57493220242f0455f13d04db90a7c60c9f632467a0750fa40e1efc4bdc2cfa0b",
     "determinisme-p58.json": "f19889a87edf2be56c1d0b84cb52cdb3ec654ac136f056a5bd6089ef3d34d92e"
   },
-  "explication": "WASM PhysX réel, 120 Hz, décor et statiques de production. SHA-256 chaque seconde : états de course, poses/quaternions, vitesses linéaires et angulaires natives, suspensions, événements et contacts ordonnés. Float64LE sans arrondi ; aucun pointeur ou identifiant natif. Scène et simulation complètes ; archives des physiques précédentes conservées séparément."
+  "explication": "WASM PhysX réel, 120 Hz, décor et statiques de production. SHA-256 chaque seconde : états de course, poses/quaternions, vitesses linéaires et angulaires natives, suspensions, événements et contacts ordonnés. Float64LE sans arrondi ; aucun pointeur ou identifiant natif. Scène et simulation complètes ; archives des physiques précédentes conservées séparément.",
+  "temoin": "503afe8f08b1512587c23281d0f60666dfdca960",
+  "plateforme": "darwin",
+  "architecture": "arm64",
+  "v8": "13.6.233.17-node.50"
 }
