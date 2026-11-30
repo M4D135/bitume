@@ -8,6 +8,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 
 ## État au 30 novembre 2026
 
+- **0.2.398 en production.** Recherche géométrique des positions, faune aux raccords, balais de 205 et ciel WebGL2. [Mesures et publication](rapports/moteur-0.2.398/PRODUCTION.json).
+
 - **0.2.397 en production.** Démonstrations F1 au téléobjectif, peinture automobile, masquage du cockpit sur Radeon et deux corrections de chargement sur la Route sans fin. [Bancs Mac et Radeon, vérification du site](rapports/television-0.2.397/PRODUCTION.json).
 
 - **Régularité de la conduite sur matériel ancien.** David demande une recherche de techniques et des bancs par circuit, véhicule et météo. Mesurer les intervalles entre images du rendu principal, les pires trames et les gels pendant les raccords, sur Mac et PC avec les deux moteurs disponibles.

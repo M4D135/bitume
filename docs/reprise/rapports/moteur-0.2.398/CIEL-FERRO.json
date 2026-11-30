@@ -1,0 +1,141 @@
+{
+  "version": "0.3.49",
+  "commit": "e537684ced3e5c0ccc2286435ec7c8e90b94b126",
+  "tests_locaux": 259,
+  "emprise": [
+    {
+      "backend": "webgpu",
+      "a": {
+        "pret": true,
+        "enJeu": true,
+        "dessins": 34,
+        "backend": "webgpu",
+        "draws": 2034,
+        "triangles": 3051216,
+        "perdu": false,
+        "erreurs": [],
+        "transition": null,
+        "chunks": 5
+      },
+      "z": {
+        "pret": true,
+        "enJeu": true,
+        "dessins": 179,
+        "backend": "webgpu",
+        "draws": 2035,
+        "triangles": 3112066,
+        "perdu": false,
+        "erreurs": [],
+        "transition": null,
+        "chunks": 5
+      },
+      "erreurs": [],
+      "ok": true
+    },
+    {
+      "backend": "webgl2",
+      "a": {
+        "pret": true,
+        "enJeu": true,
+        "dessins": 35,
+        "backend": "webgl2",
+        "draws": 2028,
+        "triangles": 3050308,
+        "perdu": false,
+        "erreurs": [],
+        "transition": null,
+        "chunks": 5
+      },
+      "z": {
+        "pret": true,
+        "enJeu": true,
+        "dessins": 179,
+        "backend": "webgl2",
+        "draws": 2029,
+        "triangles": 3111156,
+        "perdu": false,
+        "erreurs": [],
+        "transition": null,
+        "chunks": 5
+      },
+      "erreurs": [],
+      "ok": true
+    }
+  ],
+  "ciel_metal": {
+    "gpu": "apple",
+    "format": "rgba16float",
+    "cas": 70,
+    "pixels": 5752320,
+    "differents": 0
+  },
+  "ciel_radeon": {
+    "gpu": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2)",
+    "erreur": 0,
+    "largeur": 412,
+    "hauteur": 236,
+    "cas": 70,
+    "borne": 16,
+    "pixels": 6806240,
+    "differents": 0,
+    "max": 0,
+    "echantillons": [],
+    "valide": {
+      "etoiles": 64,
+      "lune": 537,
+      "nuages": 3260,
+      "eclair": 97232
+    }
+  },
+  "temps_gpu_radeon_ms": [
+    {
+      "scene": "marseille:320",
+      "avant": {
+        "n": 189,
+        "med": 18.51848,
+        "p95": 19.4124,
+        "m": 18.591094920634916
+      },
+      "apres": {
+        "n": 187,
+        "med": 18.36384,
+        "p95": 19.37744,
+        "m": 18.437442459893045
+      }
+    },
+    {
+      "scene": "larche:1800",
+      "avant": {
+        "n": 196,
+        "med": 17.793,
+        "p95": 19.13532,
+        "m": 17.93657632653061
+      },
+      "apres": {
+        "n": 198,
+        "med": 17.54788,
+        "p95": 18.65384,
+        "m": 17.653917171717158
+      }
+    },
+    {
+      "scene": "forets-du-pacifique:620",
+      "avant": {
+        "n": 181,
+        "med": 19.2504,
+        "p95": 20.39784,
+        "m": 19.395560662983428
+      },
+      "apres": {
+        "n": 180,
+        "med": 19.03752,
+        "p95": 20.1296,
+        "m": 19.16936872222223
+      }
+    }
+  ],
+  "qualification_github": {
+    "run": 46456032270,
+    "resultat": "Compte privé, runner refusé par GitHub avant le démarrage pour un motif de facturation ou de plafond."
+  }
+}

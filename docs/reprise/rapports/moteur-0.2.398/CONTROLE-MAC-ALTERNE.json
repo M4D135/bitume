@@ -1,0 +1,261 @@
+[
+  {
+    "passage": 1,
+    "version": "V0.2.397",
+    "sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "scenario": {
+      "circuit": "ovale-des-forges",
+      "voiture": "205",
+      "meteo": "pluie",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 320,
+      "chauffe": 1,
+      "duree": 4
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 239,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 17.9,
+      "max": 21.8,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 5.8,
+    "gpuP95": 12.78,
+    "soumissionP95": 1.2,
+    "adoptions": [],
+    "incidents": []
+  },
+  {
+    "passage": 1,
+    "version": "V0.2.397",
+    "sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "scenario": {
+      "circuit": "sans-fin",
+      "voiture": "f1",
+      "meteo": "soleil",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 0,
+      "chauffe": 2,
+      "duree": 15
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 899,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 18.2,
+      "max": 33.1,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 3.8,
+    "gpuP95": 8.782,
+    "soumissionP95": 0.9,
+    "adoptions": [
+      1313.6276900207213,
+      1982.473881004682
+    ],
+    "incidents": []
+  },
+  {
+    "passage": 2,
+    "version": "V0.2.398",
+    "sha256": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+    "scenario": {
+      "circuit": "ovale-des-forges",
+      "voiture": "205",
+      "meteo": "pluie",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 320,
+      "chauffe": 1,
+      "duree": 4
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 239,
+      "p50": 16.7,
+      "p95": 17.2,
+      "p99": 17.6,
+      "max": 19.7,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 4.1,
+    "gpuP95": 11.272,
+    "soumissionP95": 1,
+    "adoptions": [],
+    "incidents": []
+  },
+  {
+    "passage": 2,
+    "version": "V0.2.398",
+    "sha256": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+    "scenario": {
+      "circuit": "sans-fin",
+      "voiture": "f1",
+      "meteo": "soleil",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 0,
+      "chauffe": 2,
+      "duree": 15
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 899,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 18.1,
+      "max": 48.8,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 6.3,
+    "gpuP95": 12.452,
+    "soumissionP95": 1.3,
+    "adoptions": [
+      1308.8098399312403,
+      1973.4144440532673
+    ],
+    "incidents": []
+  },
+  {
+    "passage": 3,
+    "version": "V0.2.398",
+    "sha256": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+    "scenario": {
+      "circuit": "ovale-des-forges",
+      "voiture": "205",
+      "meteo": "pluie",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 320,
+      "chauffe": 1,
+      "duree": 4
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 239,
+      "p50": 16.6,
+      "p95": 17.5,
+      "p99": 17.7,
+      "max": 19.4,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 4.8,
+    "gpuP95": 12.78,
+    "soumissionP95": 1.1,
+    "adoptions": [],
+    "incidents": []
+  },
+  {
+    "passage": 3,
+    "version": "V0.2.398",
+    "sha256": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+    "scenario": {
+      "circuit": "sans-fin",
+      "voiture": "f1",
+      "meteo": "soleil",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 0,
+      "chauffe": 2,
+      "duree": 15
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 898,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 18,
+      "max": 41.7,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 5,
+    "gpuP95": 11.01,
+    "soumissionP95": 1.2,
+    "adoptions": [
+      1307.2380333814472,
+      1985.6442494843232
+    ],
+    "incidents": []
+  },
+  {
+    "passage": 4,
+    "version": "V0.2.397",
+    "sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "scenario": {
+      "circuit": "ovale-des-forges",
+      "voiture": "205",
+      "meteo": "pluie",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 320,
+      "chauffe": 1,
+      "duree": 4
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 239,
+      "p50": 16.7,
+      "p95": 17.5,
+      "p99": 17.9,
+      "max": 20.5,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "cpuP95": 4.5,
+    "gpuP95": 9.175,
+    "soumissionP95": 1.1,
+    "adoptions": [],
+    "incidents": []
+  },
+  {
+    "passage": 4,
+    "version": "V0.2.397",
+    "sha256": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "scenario": {
+      "circuit": "sans-fin",
+      "voiture": "f1",
+      "meteo": "soleil",
+      "saison": "ete",
+      "qualite": "medium",
+      "depart": 0,
+      "chauffe": 2,
+      "duree": 15
+    },
+    "profil": "medium",
+    "intervalles": {
+      "n": 896,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 18.3,
+      "max": 55,
+      "plus50": 1,
+      "plus100": 0
+    },
+    "cpuP95": 7.2,
+    "gpuP95": 7.733,
+    "soumissionP95": 1.6,
+    "adoptions": [
+      1308.3100087433859,
+      1972.4306867071064
+    ],
+    "incidents": [
+      {
+        "intervalle": 55,
+        "phaseFlux": null,
+        "position": 1308.3100087433859,
+        "cpuSoumission": 8.599999994039536
+      }
+    ]
+  }
+]

@@ -1,0 +1,737 @@
+{
+  "date": "2026-11-30",
+  "version": "0.2.398",
+  "sujet": "Projection exacte de la voiture, préparation de la faune, essuie-glaces et ciel WebGL2",
+  "commit": "06e0a9a5b005e0a25656ba0b43a50125fb03b991",
+  "build_sha256": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+  "sha256_public": "47ee3de2ec997f65f139a4a1d6b0e9ef88972871c75e840d18eec168e364af48",
+  "rapport": "docs/reprise/rapports/moteur-0.2.398/PRODUCTION.json",
+  "deploie_par_ce_lot": true,
+  "moteur": "FERRO 0.3.49",
+  "qualification": [
+    "https://github.com/M4D135/bitume/actions/runs/46456270093",
+    "https://github.com/M4D135/bitume/actions/runs/46456142273"
+  ],
+  "suites_node": 280,
+  "salon": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "conduite_205": {
+    "modele": "205",
+    "sol": "piste",
+    "temps": 60.42499999999721,
+    "terre": 54.47499999999755,
+    "s": 631.0145212719649,
+    "cible": 631,
+    "replacements": 0,
+    "erreurs": [],
+    "erreursPage": []
+  },
+  "visibilite_github": "PUBLIC",
+  "taille": {
+    "raw": 20760508,
+    "gzip": 6068293
+  },
+  "mac": {
+    "n": 17928,
+    "p50": 16.7,
+    "p95": 17.7,
+    "p99": 18.5,
+    "max": 89.9,
+    "plus50": 3,
+    "plus100": 0,
+    "ips": 59.971,
+    "cpuP95Median": 7.4,
+    "gpuP95Median": 10.78
+  },
+  "radeon": {
+    "n": 15246,
+    "p50": 16.7,
+    "p95": 17.5,
+    "p99": 18.3,
+    "max": 61.6,
+    "scenes": 64,
+    "ips": 59.8,
+    "plus50": 1,
+    "plus100": 0
+  },
+  "details_mac": {
+    "traverseesEtNeige": [
+      {
+        "circuit": "route-des-cimes",
+        "voiture": "205",
+        "saison": "hiver",
+        "neige": true,
+        "precipitations": 0.75,
+        "distance": 290.35
+      },
+      {
+        "voiture": "205",
+        "conditions": "soleil",
+        "distance": 545.97,
+        "ancienne": {
+          "k0": 0,
+          "k1": 2,
+          "sOrigine": 0
+        },
+        "nouvelle": {
+          "k0": 0,
+          "k1": 4,
+          "sOrigine": 0
+        },
+        "adoptions": [
+          1306.14
+        ]
+      },
+      {
+        "voiture": "f1",
+        "conditions": "soleil",
+        "distance": 822.98,
+        "ancienne": {
+          "k0": 0,
+          "k1": 2,
+          "sOrigine": 0
+        },
+        "nouvelle": {
+          "k0": 0,
+          "k1": 5,
+          "sOrigine": 0
+        },
+        "adoptions": [
+          1310.37,
+          1976.46
+        ]
+      }
+    ],
+    "incidents": [
+      {
+        "scenario": {
+          "circuit": "sans-fin",
+          "voiture": "f1",
+          "meteo": "soleil",
+          "saison": "ete",
+          "qualite": "medium",
+          "depart": 0,
+          "chauffe": 2,
+          "duree": 15
+        },
+        "max": 89.9,
+        "plus50": 2,
+        "plus100": 0
+      },
+      {
+        "scenario": {
+          "circuit": "ovale-des-forges",
+          "voiture": "205",
+          "meteo": "pluie",
+          "saison": "ete",
+          "qualite": "medium",
+          "depart": 320,
+          "chauffe": 1,
+          "duree": 4
+        },
+        "max": 60.6,
+        "plus50": 1,
+        "plus100": 0
+      }
+    ],
+    "scenarios": 64
+  },
+  "details_radeon": {
+    "infini": [
+      {
+        "id": "infini-205-soleil",
+        "fenetre": true,
+        "ouvrier": true,
+        "temps": {
+          "n": 238,
+          "p50": 16.7,
+          "p95": 17.3,
+          "p99": 17.7,
+          "max": 21.8,
+          "plus50": 0,
+          "plus100": 0
+        }
+      },
+      {
+        "id": "infini-f1-soleil",
+        "fenetre": true,
+        "ouvrier": true,
+        "temps": {
+          "n": 237,
+          "p50": 16.7,
+          "p95": 17.7,
+          "p99": 27.9,
+          "max": 34.9,
+          "plus50": 0,
+          "plus100": 0
+        }
+      }
+    ],
+    "neige": [
+      {
+        "id": "hiver-205-pluie",
+        "neige": true,
+        "neigeSol": 0.75,
+        "precipitations": 0.75,
+        "reel": false
+      },
+      {
+        "id": "hiver-f1-pluie",
+        "neige": true,
+        "neigeSol": 0.75,
+        "precipitations": 0.75,
+        "reel": false
+      }
+    ],
+    "parVoiture": {
+      "f1": {
+        "n": 7621,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 18.6,
+        "max": 61.6,
+        "scenes": 32,
+        "ips": 59.78,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "205": {
+        "n": 7625,
+        "p50": 16.7,
+        "p95": 17.4,
+        "p99": 18,
+        "max": 36.3,
+        "scenes": 32,
+        "ips": 59.82,
+        "plus50": 0,
+        "plus100": 0
+      }
+    },
+    "plusGrandsEcarts": [
+      {
+        "id": "forets-du-pacifique-f1-soleil",
+        "gap": 61.6,
+        "frame": 190,
+        "frames": 236,
+        "p95": 17.8,
+        "cpuP95": 5.4,
+        "cpuMax": 8,
+        "gpuP95": 7.054,
+        "gpuMax": 9.792,
+        "submit": 0.6999999992549419,
+        "position": 432.2867945506241,
+        "zone": [],
+        "adoption": null,
+        "longue": {
+          "debut": 8768.699999999255,
+          "ms": 61.69999999925494,
+          "bloque": 0,
+          "scripts": []
+        },
+        "phase": "clair"
+      },
+      {
+        "id": "route-des-cimes-205-soleil",
+        "gap": 36.3,
+        "frame": 116,
+        "frames": 238,
+        "p95": 17.6,
+        "cpuP95": 3.8,
+        "cpuMax": 7.7,
+        "gpuP95": 8.758,
+        "gpuMax": 8.949,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      },
+      {
+        "id": "infini-f1-soleil",
+        "gap": 34.9,
+        "frame": 23,
+        "frames": 237,
+        "p95": 17.7,
+        "cpuP95": 5.4,
+        "cpuMax": 16.5,
+        "gpuP95": 13.806,
+        "gpuMax": 24.836,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      },
+      {
+        "id": "grand-huit-205-pluie",
+        "gap": 32.7,
+        "frame": 197,
+        "frames": 238,
+        "p95": 17.5,
+        "cpuP95": 3.6,
+        "cpuMax": 5,
+        "gpuP95": 9.205,
+        "gpuMax": 9.481,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      },
+      {
+        "id": "baikal-f1-soleil",
+        "gap": 30.7,
+        "frame": 81,
+        "frames": 237,
+        "p95": 17.7,
+        "cpuP95": 5.2,
+        "cpuMax": 8.4,
+        "gpuP95": 7.878,
+        "gpuMax": 8.144,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      },
+      {
+        "id": "sierra-f1-soleil",
+        "gap": 29.1,
+        "frame": 59,
+        "frames": 238,
+        "p95": 17.8,
+        "cpuP95": 5.2,
+        "cpuMax": 7,
+        "gpuP95": 7.618,
+        "gpuMax": 9.781,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      },
+      {
+        "id": "nord-atlantique-f1-pluie",
+        "gap": 28.6,
+        "frame": 37,
+        "frames": 238,
+        "p95": 17.8,
+        "cpuP95": 5.9,
+        "cpuMax": 7.7,
+        "gpuP95": 9.29,
+        "gpuMax": 9.637,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      },
+      {
+        "id": "larche-f1-soleil",
+        "gap": 28,
+        "frame": 2,
+        "frames": 238,
+        "p95": 17.8,
+        "cpuP95": 5.7,
+        "cpuMax": 8.1,
+        "gpuP95": 6.684,
+        "gpuMax": 7.018,
+        "submit": null,
+        "position": null,
+        "zone": [],
+        "adoption": null,
+        "longue": null,
+        "phase": null
+      }
+    ]
+  },
+  "limites": [
+    "Mesures des rendus principaux dans le navigateur, 64 scénarios par machine, matériel différent pour WebGPU et WebGL2.",
+    "Une comparaison de deux campagnes successives sur ordinateurs partagés ne suffit pas à attribuer un écart de fps global.",
+    "Les tâches de peuplement deviennent plus courtes mais leur durée cumulée peut augmenter.",
+    "Le runner GitHub du dépôt privé FERRO a été refusé pour un motif de facturation ou de plafond. Les tests FERRO et EMPRISE ont été exécutés localement."
+  ],
+  "stress_cpu_x4": [
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "depart": 0,
+        "chauffe": 2,
+        "qualite": "low",
+        "diagnostic": true,
+        "duree": 55,
+        "parcours": "preparation"
+      },
+      "principal": {
+        "n": 3246,
+        "p50": 16.7,
+        "p95": 19.6,
+        "p99": 25.8,
+        "max": 74.2,
+        "plus50": 2,
+        "plus100": 0
+      },
+      "ips": 59.04093941665107,
+      "zones": [
+        {
+          "t": 41020.79999999702,
+          "position": 1309.4081900992032,
+          "intervalle": 49.3999999910593,
+          "pasFixes": 2,
+          "cpuSoumission": 6.5,
+          "flux": {
+            "etapes": {
+              "0": 20.9,
+              "1": 0.2,
+              "2": 0,
+              "3": 2,
+              "4": 2.1,
+              "-3": 1.7,
+              "-2.5": 2.3,
+              "-2": 3.4,
+              "-1": 5.1,
+              "-0.5": 7.5
+            },
+            "messages": 288,
+            "reception": 32.7,
+            "preparationRendu": 3.1000000089406967,
+            "bascule": {
+              "nappes": 2.7,
+              "lots": 12.4,
+              "preparer": 0.1,
+              "prairie": 0.1,
+              "total": 15.3
+            },
+            "pret": false,
+            "enVol": false,
+            "cuisson": 0
+          }
+        },
+        {
+          "t": 55992.79999999702,
+          "position": 1974.9718243266016,
+          "intervalle": 37,
+          "pasFixes": 2,
+          "cpuSoumission": 7,
+          "flux": {
+            "etapes": {
+              "0": 20.9,
+              "1": 0.4,
+              "2": 0.6,
+              "3": 2.1,
+              "4": 2.7,
+              "-3": 1.7,
+              "-2.5": 2.3,
+              "-2": 3.4,
+              "-1": 5.1,
+              "-0.5": 7.5
+            },
+            "messages": 288,
+            "reception": 32.7,
+            "preparationRendu": 3.1000000089406967,
+            "bascule": {
+              "nappes": 2.7,
+              "lots": 12.4,
+              "preparer": 0.7,
+              "prairie": 0.1,
+              "total": 15.3
+            },
+            "pret": false,
+            "enVol": false,
+            "cuisson": null
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "intervalle": 50.8999999910593,
+          "t": 32690.79999999702,
+          "phaseFlux": "réception",
+          "position": 908.37565346375,
+          "phase": "clair",
+          "avant": {
+            "t": 32639.90000000596,
+            "s": 906.812867515207,
+            "temps": 19.80833333333285,
+            "v": 46.47106506251221,
+            "cam": [
+              871.8446867441992,
+              -0.11513857815400115,
+              -222.18872373927047
+            ],
+            "x": 872.3382568359375,
+            "z": -221.8856201171875,
+            "raf": 32617.1,
+            "visibilite": "visible"
+          },
+          "apres": {
+            "t": 32690.79999999702,
+            "s": 908.37565346375,
+            "temps": 19.841666666666182,
+            "v": 46.4873171762732,
+            "cam": [
+              873.3741175501264,
+              -0.12236148647453725,
+              -222.44174453077935
+            ],
+            "x": 873.8670654296875,
+            "z": -222.13685607910156,
+            "raf": 32633.8,
+            "visibilite": "visible"
+          },
+          "pasFixes": 4,
+          "rafPrecedent": 32617.1,
+          "dernierRaf": 32633.8,
+          "fenetre": {
+            "k0": 0,
+            "k1": 2,
+            "sOrigine": 0
+          },
+          "flux": {
+            "etapes": {
+              "0": 16.8,
+              "1": 0.2,
+              "2": 0,
+              "3": 2,
+              "4": 2.1,
+              "-3": 1.7,
+              "-2.5": 2.1,
+              "-2": 2.6,
+              "-1": 4.5,
+              "-0.5": 2.1
+            },
+            "messages": 181,
+            "reception": 32.7,
+            "preparationRendu": 3.1000000089406967,
+            "bascule": {},
+            "pret": true,
+            "enVol": false,
+            "cuisson": null
+          },
+          "cpuSoumission": 3.4000000059604645
+        },
+        {
+          "intervalle": 74.20000000298023,
+          "t": 41095,
+          "phaseFlux": "cuisson 0",
+          "position": 1311.871906245463,
+          "phase": "clair",
+          "avant": {
+            "t": 41020.79999999702,
+            "s": 1309.4081900992032,
+            "temps": 28.158333333332376,
+            "v": 49.219565654578865,
+            "cam": [
+              1268.2025654346753,
+              0.3061243670551468,
+              -186.04223351550345
+            ],
+            "x": 1268.57275390625,
+            "z": -185.60914611816406,
+            "raf": 40966.8,
+            "visibilite": "visible"
+          },
+          "apres": {
+            "t": 41095,
+            "s": 1311.871906245463,
+            "temps": 28.208333333332373,
+            "v": 49.23066791075266,
+            "cam": [
+              1270.6046676174158,
+              0.31966598274345764,
+              -185.50590759059108
+            ],
+            "x": 1270.974853515625,
+            "z": -185.0725860595703,
+            "raf": 40983.5,
+            "visibilite": "visible"
+          },
+          "pasFixes": 6,
+          "rafPrecedent": 40966.8,
+          "dernierRaf": 40983.5,
+          "fenetre": {
+            "k0": 0,
+            "k1": 4,
+            "sOrigine": 0
+          },
+          "flux": {
+            "etapes": {
+              "0": 20.9,
+              "1": 0.2,
+              "2": 0,
+              "3": 2,
+              "4": 2.1,
+              "-3": 1.7,
+              "-2.5": 2.3,
+              "-2": 3.4,
+              "-1": 5.1,
+              "-0.5": 7.5
+            },
+            "messages": 288,
+            "reception": 32.7,
+            "preparationRendu": 3.1000000089406967,
+            "bascule": {
+              "nappes": 2.7,
+              "lots": 12.4,
+              "preparer": 0.1,
+              "prairie": 0.1,
+              "total": 15.3
+            },
+            "pret": false,
+            "enVol": false,
+            "cuisson": 0
+          },
+          "cpuSoumission": 3.7999999970197678
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "circuit": "sans-fin",
+        "voiture": "205",
+        "meteo": "soleil",
+        "saison": "ete",
+        "depart": 0,
+        "chauffe": 2,
+        "qualite": "low",
+        "diagnostic": true,
+        "duree": 15
+      },
+      "principal": {
+        "n": 827,
+        "p50": 16.9,
+        "p95": 26.4,
+        "p99": 39.7,
+        "max": 55.7,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "ips": 55.23312117228418,
+      "zones": [
+        {
+          "t": 87417.79999999702,
+          "position": 1313.0246071929932,
+          "intervalle": 44.29999999701977,
+          "pasFixes": 2,
+          "cpuSoumission": 6.299999997019768,
+          "flux": {
+            "etapes": {
+              "0": 18.1,
+              "1": 0.9,
+              "2": 0.7,
+              "3": 2,
+              "4": 1.6,
+              "-3": 0.9,
+              "-2.5": 2.1,
+              "-2": 2,
+              "-1": 3.6,
+              "-0.5": 2.3
+            },
+            "messages": 103,
+            "reception": 15.8,
+            "preparationRendu": 2.5,
+            "bascule": {
+              "nappes": 2.7,
+              "lots": 12.4,
+              "preparer": 0.7,
+              "prairie": 0.1,
+              "total": 15.3
+            },
+            "pret": false,
+            "enVol": true,
+            "cuisson": null
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "intervalle": 55.70000000298023,
+          "t": 88371.29999999702,
+          "phaseFlux": null,
+          "position": 1340.4967682933348,
+          "phase": "clair",
+          "avant": {
+            "t": 88315.59999999404,
+            "s": 1339.0354419749765,
+            "temps": 12.29166666666661,
+            "v": 29.162692037735813,
+            "cam": [
+              1297.1085909494477,
+              0.49407767705455835,
+              -179.62053076497244
+            ],
+            "x": 1297.483642578125,
+            "z": -179.19747924804688,
+            "raf": 88264.9,
+            "visibilite": "visible"
+          },
+          "apres": {
+            "t": 88371.29999999702,
+            "s": 1340.4967682933348,
+            "temps": 12.341666666666606,
+            "v": 29.253408195353657,
+            "cam": [
+              1298.5317712843678,
+              0.5031024091694586,
+              -179.29086005995399
+            ],
+            "x": 1298.9061279296875,
+            "z": -178.86495971679688,
+            "raf": 88298.3,
+            "visibilite": "visible"
+          },
+          "pasFixes": 6,
+          "rafPrecedent": 88264.9,
+          "dernierRaf": 88298.3,
+          "fenetre": {
+            "k0": 0,
+            "k1": 4,
+            "sOrigine": 0
+          },
+          "flux": {
+            "etapes": {
+              "0": 18.1,
+              "1": 0.9,
+              "2": 0.7,
+              "3": 2,
+              "4": 1.6,
+              "-3": 0.9,
+              "-2.5": 2.1,
+              "-2": 2,
+              "-1": 3.6,
+              "-0.5": 2.3
+            },
+            "messages": 104,
+            "reception": 29.4,
+            "preparationRendu": 2.5,
+            "bascule": {
+              "nappes": 2.7,
+              "lots": 12.4,
+              "preparer": 0.7,
+              "prairie": 0.1,
+              "total": 15.3
+            },
+            "pret": false,
+            "enVol": false,
+            "cuisson": null
+          },
+          "cpuSoumission": 4
+        }
+      ]
+    }
+  ],
+  "ios": {
+    "appareil": "iPhone 17 simulé, Safari",
+    "largeur": 402,
+    "hauteur": 714,
+    "accueil_et_demo": "vérifiés"
+  }
+}

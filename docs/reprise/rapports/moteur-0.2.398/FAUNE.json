@@ -1,0 +1,250 @@
+[
+  {
+    "mesure": "avant",
+    "sha": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "cpuRalentissement": 4,
+    "phase": {
+      "s": 2517.265456865489,
+      "phase": "clair",
+      "pluie": 0,
+      "neigeSaison": false,
+      "theme": "foret",
+      "fenetre": {
+        "k0": 0,
+        "k1": 5,
+        "sOrigine": 0
+      }
+    },
+    "ouvrier": true,
+    "mondes": [
+      {
+        "cle": "18496:0:4:1312:1520",
+        "episodes": 1,
+        "travailMs": 21.2,
+        "pireTrancheMs": 21.2,
+        "p95TrancheMs": 21.2,
+        "pretM": 576.8,
+        "margeM": null,
+        "margeMs": null,
+        "faune": {
+          "nombre": 153,
+          "h": 909401238,
+          "groupes": 29
+        }
+      },
+      {
+        "cle": "18496:0:5:3562:3770",
+        "episodes": 1,
+        "travailMs": 10.1,
+        "pireTrancheMs": 10.1,
+        "p95TrancheMs": 10.1,
+        "pretM": 1181.2,
+        "margeM": 793.8,
+        "margeMs": 17611,
+        "faune": {
+          "nombre": 212,
+          "h": 730873867,
+          "groupes": 40
+        }
+      }
+    ],
+    "cadence": {
+      "n": 3299,
+      "p50": 16.7,
+      "p95": 17.9,
+      "p99": 18.7,
+      "max": 33.2,
+      "plus50": 0,
+      "plus100": 0
+    },
+    "physxMaxMs": 17,
+    "gpuP99": 11.176
+  },
+  {
+    "mesure": "apres",
+    "sha": "a672b620985d42226c3ac8e6a7e6edb028013d359f389079bc3c7f7d40375d0b",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "cpuRalentissement": 4,
+    "phase": {
+      "s": 2517.2651326260766,
+      "phase": "clair",
+      "pluie": 0,
+      "neigeSaison": false,
+      "theme": "foret",
+      "fenetre": {
+        "k0": 0,
+        "k1": 5,
+        "sOrigine": 0
+      }
+    },
+    "ouvrier": true,
+    "mondes": [
+      {
+        "cle": "18496:0:4:1312:1520",
+        "episodes": 20,
+        "travailMs": 36.6,
+        "pireTrancheMs": 3,
+        "p95TrancheMs": 2.7,
+        "pretM": 634.7,
+        "margeM": 675.5,
+        "margeMs": 14492,
+        "faune": {
+          "nombre": 153,
+          "h": 909401238,
+          "groupes": 29
+        }
+      },
+      {
+        "cle": "18496:0:5:3562:3770",
+        "episodes": 14,
+        "travailMs": 24.3,
+        "pireTrancheMs": 2.1,
+        "p95TrancheMs": 2.1,
+        "pretM": 1389.2,
+        "margeM": 586.3,
+        "margeMs": 13388,
+        "faune": {
+          "nombre": 212,
+          "h": 730873867,
+          "groupes": 40
+        }
+      }
+    ],
+    "cadence": {
+      "n": 3242,
+      "p50": 16.7,
+      "p95": 18.9,
+      "p99": 30.2,
+      "max": 82.1,
+      "plus50": 2,
+      "plus100": 0
+    },
+    "physxMaxMs": 28.8,
+    "gpuP99": 10.052
+  },
+  {
+    "mesure": "apres2",
+    "sha": "a672b620985d42226c3ac8e6a7e6edb028013d359f389079bc3c7f7d40375d0b",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "cpuRalentissement": 4,
+    "phase": {
+      "s": 2513.055022118533,
+      "phase": "clair",
+      "pluie": 0,
+      "neigeSaison": false,
+      "theme": "foret",
+      "fenetre": {
+        "k0": 0,
+        "k1": 5,
+        "sOrigine": 0
+      }
+    },
+    "ouvrier": true,
+    "mondes": [
+      {
+        "cle": "18496:0:4:1312:1520",
+        "episodes": 22,
+        "travailMs": 40.0,
+        "pireTrancheMs": 3,
+        "p95TrancheMs": 2.9,
+        "pretM": 667.2,
+        "margeM": null,
+        "margeMs": null,
+        "faune": {
+          "nombre": 153,
+          "h": 909401238,
+          "groupes": 29
+        }
+      },
+      {
+        "cle": "18496:0:5:3562:3770",
+        "episodes": 7,
+        "travailMs": 11.8,
+        "pireTrancheMs": 2.2,
+        "p95TrancheMs": 2.2,
+        "pretM": 1284.8,
+        "margeM": 690.2,
+        "margeMs": 15512,
+        "faune": {
+          "nombre": 212,
+          "h": 730873867,
+          "groupes": 40
+        }
+      }
+    ],
+    "cadence": {
+      "n": 3223,
+      "p50": 16.7,
+      "p95": 19.6,
+      "p99": 27.8,
+      "max": 241,
+      "plus50": 6,
+      "plus100": 2
+    },
+    "physxMaxMs": 23.7,
+    "gpuP99": 10.729
+  },
+  {
+    "mesure": "avant2",
+    "sha": "47f03384066780401b24999ff2191fd3647b477d28fe5b970fc202d22150c874",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "cpuRalentissement": 4,
+    "phase": {
+      "s": 2517.2651326260766,
+      "phase": "clair",
+      "pluie": 0,
+      "neigeSaison": false,
+      "theme": "foret",
+      "fenetre": {
+        "k0": 0,
+        "k1": 5,
+        "sOrigine": 0
+      }
+    },
+    "ouvrier": true,
+    "mondes": [
+      {
+        "cle": "18496:0:4:1312:1520",
+        "episodes": 1,
+        "travailMs": 29.5,
+        "pireTrancheMs": 29.5,
+        "p95TrancheMs": 29.5,
+        "pretM": 696.7,
+        "margeM": 613.6,
+        "margeMs": 13038,
+        "faune": {
+          "nombre": 153,
+          "h": 909401238,
+          "groupes": 29
+        }
+      },
+      {
+        "cle": "18496:0:5:3562:3770",
+        "episodes": 1,
+        "travailMs": 19.3,
+        "pireTrancheMs": 19.3,
+        "p95TrancheMs": 19.3,
+        "pretM": 1386.7,
+        "margeM": 588.8,
+        "margeMs": 13415,
+        "faune": {
+          "nombre": 212,
+          "h": 730873867,
+          "groupes": 40
+        }
+      }
+    ],
+    "cadence": {
+      "n": 3152,
+      "p50": 16.7,
+      "p95": 22.9,
+      "p99": 35.3,
+      "max": 70.2,
+      "plus50": 5,
+      "plus100": 0
+    },
+    "physxMaxMs": 43.4,
+    "gpuP99": 10.675
+  }
+]
