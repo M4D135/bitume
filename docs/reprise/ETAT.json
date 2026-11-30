@@ -25,58 +25,59 @@
   },
   "date": "2026-11-30",
   "etat_courant": {
-    "version_courante": "0.2.389",
-    "version_candidate": null,
-    "version_publiee_signalee": "0.2.389",
-    "source_version_en_ligne": "docs/reprise/rapports/iphone-0.2.389/PRODUCTION.json",
-    "physique": "p58",
+    "version_courante": "0.2.392",
+    "version_candidate": "0.2.393",
+    "version_publiee_signalee": "0.2.392",
+    "source_version_en_ligne": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "physique": "p59",
     "physique_205": "205-g2",
-    "moteur": "FERRO 0.3.44 (35 modules vérifiés)",
+    "moteur": "FERRO 0.3.45 (35 modules vérifiés)",
     "circuits": 10,
     "statut": "publication_verifiee",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "089cbaecf38e467397bb8a962465f41685fc7dd3",
+    "commit_base": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
     "commit_sources_candidate": null,
     "branche_candidate": null,
-    "build_sha256": "d392b64ff45a0902e0f342f06443d98cff2c68ed55e4bd1845805335a7c12dc6",
-    "dernier_lot_clos": "Interface tactile compacte et tirage du véhicule des démos sur circuit et Route sans fin",
-    "lot_actif": null,
-    "prochaine_action": "Mesurer les transitions de la Route sans fin en roulant, le chargement à froid de Val-Brûlé et le cockpit sur iPhone physique.",
+    "build_sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
+    "dernier_lot_clos": "Vrais itinéraires bis, route continue, chrono, rendu et suspensions de la 205",
+    "lot_actif": "Régularité CPU/GPU et préchargement du prochain décor en WebGL2",
+    "prochaine_action": "Qualifier les intervalles de rendu durant toute la préparation et adopter les ressources validées.",
     "preuve_candidate": null,
-    "rapport": "docs/reprise/rapports/iphone-0.2.389/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
     "branche_courante": "main",
-    "runtime_main": "0.2.389",
+    "runtime_main": "0.2.392",
     "publication_candidate": null,
     "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json"
   },
   "publication": {
-    "version_signalee": "0.2.389",
-    "source": "docs/reprise/rapports/iphone-0.2.389/PRODUCTION.json",
+    "version_signalee": "0.2.392",
+    "source": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
-    "portee_autorisation": "Interface iPhone et démos, confirmation de David le 30 novembre",
-    "commit_deploye": "089cbaecf38e467397bb8a962465f41685fc7dd3",
-    "sha256": "d392b64ff45a0902e0f342f06443d98cff2c68ed55e4bd1845805335a7c12dc6"
+    "portee_autorisation": "Lot moteur et rendu, mise en production après vérification demandée par David",
+    "commit_deploye": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
+    "sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4"
   },
   "qualification": {
-    "version": "0.2.389",
+    "version": "0.2.392",
     "statut": "validee",
-    "commit_sources": "089cbaecf38e467397bb8a962465f41685fc7dd3",
+    "commit_sources": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
     "moteur": "FERRO 0.3.44",
     "moteur_modules_verifies": 35,
-    "build_octets": 21095689,
-    "build_sha256": "d392b64ff45a0902e0f342f06443d98cff2c68ed55e4bd1845805335a7c12dc6",
+    "build_octets": 20731532,
+    "build_sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
     "reconstruction_identique": true,
-    "rapport": "docs/reprise/rapports/iphone-0.2.389/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
     "github": [
-      "https://github.com/M4D135/bitume/actions/runs/46407010199"
+      "https://github.com/M4D135/bitume/actions/runs/46427635896",
+      "https://github.com/M4D135/bitume/actions/runs/46428805820"
     ],
-    "limites": "Interface vérifiée sur simulateur iPhone et dans Chrome."
+    "limites": "Temps de trame traités dans le lot suivant."
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -1293,5 +1294,13 @@
       "proxy_collision_autonome_utilise": false
     },
     "reception_reprise": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json"
+  },
+  "derniere_publication": {
+    "date": "2026-11-30",
+    "version": "0.2.392",
+    "sujet": "Vrais itinéraires bis, route continue, chrono, rendu et suspensions de la 205",
+    "build_sha256": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
+    "rapport": "docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json",
+    "deploie_par_ce_lot": true
   }
 }

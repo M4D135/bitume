@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-30",
+  "version": "0.2.392",
+  "commit": "9b1ce0a43168ba88efc72786ca800e147ff4fb6e",
+  "sha256_public": "8859c5aa7e0dab670967fe70f920c2799737f5bbefa8b9205f6996164a83f5e4",
+  "url": "https://bitume.estrasse.fr/",
+  "salon": "accessible",
+  "ferro": "0.3.45",
+  "physique": "p59",
+  "qualification": {
+    "suites_node": 279,
+    "chrome_webgpu_solo": "réussi",
+    "ci_linux": "https://github.com/M4D135/bitume/actions/runs/46427635896",
+    "ci_windows": "https://github.com/M4D135/bitume/actions/runs/46428805820",
+    "replay_physx": "54 empreintes contre le témoin archivé"
+  },
+  "chemins": {
+    "circuits_fixes": 10,
+    "nombre": 32,
+    "minimum_par_circuit": 3,
+    "max_m": 4661,
+    "forets_du_pacifique": {
+      "asphalte_evite_m": 2363,
+      "terre_m": 1642,
+      "essai_205_boue_m": 1657
+    },
+    "grand_huit_sec_chrome": {
+      "temps": 60.42499999999721,
+      "terre": 54.47499999999755,
+      "replacements": 0,
+      "sol": "piste",
+      "erreurs": []
+    },
+    "infini_18496_hiver_205": {
+      "distance_avec_raccords_m": 642,
+      "pas_4_contacts_terre": 8044
+    },
+    "verification": "Rayons natifs et dégagement des surfaces sur le catalogue et les fenêtres générées, essai moteur sur sol meuble et retour à l’asphalte."
+  },
+  "route_sans_fin": {
+    "chrono_205_lance_s": 90,
+    "chrono_205_arrete_s": 95,
+    "checkpoint_205_s": 58,
+    "checkpoint_f1_s": 35,
+    "espacement_m": 1500
+  },
+  "kos_391_corriges": [
+    "Test de création du décor avec arguments par défaut",
+    "Test dynamique des crêtes et du Worker, décor Val-Brûlé sous le seuil de 150 ms sur le runner .392"
+  ],
+  "campagne_temps_de_trame": "en cours sur la version suivante"
+}

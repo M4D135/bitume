@@ -17,6 +17,8 @@ fichier suivi regulier sur le github pour continuer le boulot en cas de panne de
 - **Route sans fin.** Adapter le temps au départ et aux checkpoints à la conduite de la 205 GTI et de la monoplace.
 - **Moteur et identité de Bitume.** Optimisation CPU/GPU et adaptation au matériel, économie de rendu par la perception, lumière et mouvement crédibles, interface vitrée lisible. Mesurer les gains sur les mêmes scènes.
 
+- **0.2.392 en ligne.** 32 chemins autonomes sur dix circuits, itinéraires générés en Route sans fin, relief et collisions qualifiés. Conduite p59, chrono de la 205 adapté, raccords et éclairages revus. Le chantier de régularité CPU/GPU continue. [Vérification publique](rapports/rallye-0.2.392/PRODUCTION.json).
+
 - **0.2.389 en ligne.** Menu et affichage de course allégés sur téléphone, légendes de démo au bas de la piste. Chaque démo tire la monoplace ou la 205 GTI, sur circuit comme sur la Route sans fin. Le garage conserve la sélection du joueur. [Réception](rapports/iphone-0.2.389/PRODUCTION.json).
 
 - **0.2.388 en ligne.** F1 et 205 avec des gants communs et les branches de volant dégagées, rétroviseurs central et gauche vérifiés avec un suiveur, balais sur le verre, raccords de Route sans fin et environnement rapproché. [Réception](rapports/ordinateur-0.2.388/PRODUCTION.json).

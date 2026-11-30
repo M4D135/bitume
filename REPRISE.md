@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.392 en production
+
+Les dix circuits comportent 32 véritables itinéraires bis. Le détour des Forêts du Pacifique remplace 2,36 km d’asphalte par 1,64 km de terre. Les itinéraires générés de la Route sans fin retrouvent la route en aval. Le classement, le fantôme, la carte et le jeu en ligne suivent la voiture en dehors de l’axe principal. Les nouveaux chronos utilisent la physique p59.
+
+Le sol et les objets proches gardent leur repère lors du changement de zone. Le chrono de la Route sans fin et les suspensions tiennent compte de la 205. Le projet inclut aussi l’allègement des modèles, FERRO 0.3.45 et les retouches de lumière et de végétation. Les 279 suites, le départ dans Chrome WebGPU et la qualification Windows passent. [Réception du site et traversées](docs/reprise/rapports/rallye-0.2.392/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.389 en production
 
 Sur iPhone, les cartes du menu passent de 76 à 60 pixels sur le simulateur en portrait. Le badge de version garde sa place à côté du logo. En démo, le bandeau et le nom du circuit se lisent au pied de la piste en portrait et en paysage. Les commandes tactiles gardent au moins 44 pixels de côté sur les six formats testés.
