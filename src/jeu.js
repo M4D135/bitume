@@ -341,14 +341,32 @@
     // Garder le sinus effectivement normalisé par FERRO ; la largeur de l'atlas (et ses texels) ne change pas.
     return 2 * (etendue * Math.sqrt(Math.max(0, 1 - sinus * sinus)) / Math.max(1e-6, sinus) + 30);
   }
-  function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief) {
+  // Les étapes du même générateur peuvent rendre la main au navigateur pendant le chargement.
+  // Aucun tampon de la scène active n’est remplacé pendant qu’une nouvelle scène est incomplète.
+  async function construireDecorParImages(c, options, attendre) {
+    const budget = 6, etapes = B.decor.construireEtapes(c, options, { budget });
+    let debut = performance.now();
+    try {
+      for (;;) {
+        const resultat = etapes.next();
+        if (resultat.done) return resultat.value;
+        if (performance.now() - debut >= budget) {
+          await attendre();
+          debut = performance.now();
+        }
+      }
+    } finally {
+      etapes.return();
+    }
+  }
+  function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief, progression = null) {
     // Le décor est bâti sur un palier « ancre » (voir « profils graphiques du menu ») : la même piste ne se
     // reconstruit pas à chaque fluctuation du gouverneur, seulement quand l'ancre ou l'enrichissement change.
     const v = voeuDecor(saisonDemandee), { ancre, veut, vegetationQualite, saison } = v;
     if (!cFourni && sceneEnPlace(i, saisonDemandee, v)) return scene;
     const matieresActives = decorEnrichi && veut.matieres;
     const fouleActive = decorEnrichi && v.foule !== false && !!B.public;
-    const c = cFourni || circuit(i), decor = B.decor.construire(c, {
+    const c = cFourni || circuit(i), options = {
       decorCinema: decorEnrichi ? veut.decorCinema !== false : false,
       horizon: decorEnrichi ? v.horizon : null,
       neigeVolume: decorEnrichi,
@@ -366,32 +384,39 @@
       pierresProcedurales: matieresActives,
       organique: true,
       public: fouleActive,
+    };
+    if (progression) return construireDecorParImages(c, options, progression.attendre).then(decor => {
+      progression.controler();
+      return poser(decor);
     });
-    decor.atmosphere = B.graphismes.atmosphere(decor.atmosphere);
-    const brumeMin = v.horizon === 'complet' ? .00062 : v.horizon === 'etendu' ? .00105 : .00145;
-    decor.atmosphere = Object.assign({}, decor.atmosphere, { fogDensity: Math.max(decor.atmosphere.fogDensity || .0006, brumeMin) });
-    if (B.obstacles) c.obstacles = B.obstacles.creer(decor.obstacles);
-    rendu.setWorld([], [], decor.atmosphere);
-    rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
-    rendu.setLots(decor.lots, { staticBounds: true, progressif: !!decor.fluxDecor });
-    for (let k = 0; k < decor.lots.length; k++) rendu.preparerLot?.(k, false);
-    // Le public (public.js) : de vrais spectateurs à la place des boîtes des gradins, dessinés par le point d'accroche
-    // « foule » du moteur. Bâti au palier ancre, comme le décor ; la vue de l'ancienne scène rend ses tampons.
-    if (scene && scene.vuePublic) scene.vuePublic.liberer();
-    if (scene) for (const prairie of scene.prairies || []) prairie?.liberer();
-    const pub = decor.gradins && fouleActive ? B.public.creer(c, decor, { qualite: ancre, saison }) : null;
-    let vuePublic = null;
-    if (pub) try { vuePublic = B.public.vue(rendu, pub); } catch (e) { console.warn('BITUME : public indisponible', e); }
-    // plan du circuit pour l'affichage de course, dessiné une fois
-    const fond = document.createElement('canvas'); fond.width = fond.height = 220;
-    const trace = B.menuArcade.parcoursChronometre(c);
-    const p = plan(trace, 220, 220, 16), ctx = fond.getContext('2d');
-    dessinerTrace(ctx, trace, p, 9, 'rgba(10,12,15,.9)'); dessinerTrace(ctx, trace, p, 4.5, '#d9d2c3');
-    // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
-    const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
-    const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
-    scene = { index: i, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, prairies: [] };
-    return scene;
+    return poser(B.decor.construire(c, options));
+    function poser(decor) {
+      decor.atmosphere = B.graphismes.atmosphere(decor.atmosphere);
+      const brumeMin = v.horizon === 'complet' ? .00062 : v.horizon === 'etendu' ? .00105 : .00145;
+      decor.atmosphere = Object.assign({}, decor.atmosphere, { fogDensity: Math.max(decor.atmosphere.fogDensity || .0006, brumeMin) });
+      if (B.obstacles) c.obstacles = B.obstacles.creer(decor.obstacles);
+      rendu.setWorld([], [], decor.atmosphere);
+      rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
+      rendu.setLots(decor.lots, { staticBounds: true, progressif: !!decor.fluxDecor });
+      for (let k = 0; k < decor.lots.length; k++) rendu.preparerLot?.(k, false);
+      // Le public (public.js) : de vrais spectateurs à la place des boîtes des gradins, dessinés par le point d'accroche
+      // « foule » du moteur. Bâti au palier ancre, comme le décor ; la vue de l'ancienne scène rend ses tampons.
+      if (scene && scene.vuePublic) scene.vuePublic.liberer();
+      if (scene) for (const prairie of scene.prairies || []) prairie?.liberer();
+      const pub = decor.gradins && fouleActive ? B.public.creer(c, decor, { qualite: ancre, saison }) : null;
+      let vuePublic = null;
+      if (pub) try { vuePublic = B.public.vue(rendu, pub); } catch (e) { console.warn('BITUME : public indisponible', e); }
+      // plan du circuit pour l'affichage de course, dessiné une fois
+      const fond = document.createElement('canvas'); fond.width = fond.height = 220;
+      const trace = B.menuArcade.parcoursChronometre(c);
+      const p = plan(trace, 220, 220, 16), ctx = fond.getContext('2d');
+      dessinerTrace(ctx, trace, p, 9, 'rgba(10,12,15,.9)'); dessinerTrace(ctx, trace, p, 4.5, '#d9d2c3');
+      // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
+      const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
+      const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
+      scene = { index: i, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, prairies: [] };
+      return scene;
+    }
   }
   function parametresFluxSansFin(S) {
     const saisonDemandee = S ? S.conditions.saison : reglages.saison;
@@ -7613,10 +7638,10 @@
         await etape('physique', true);
         try { await preparerPhysique(); } finally { controler(); }
       }
-      // 2. décor, s'il change (le seul travail synchrone indivisible : B.decor.construire)
+      // 2. Décor fixe construit par étapes ; un changement de course ou une annulation interrompt la préparation.
       await etape('decor', aBatir);
       if (aBatir) {
-        installer(i, saison, panorama, type !== 'vitrine', null, relief);
+        await installer(i, saison, panorama, type !== 'vitrine', null, relief, { attendre: suite, controler });
         if (panorama?.choisi) R.cachePanorama = panorama.rapport;
         if (relief?.choisi) R.cacheRelief=relief.rapport;
       }

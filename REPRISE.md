@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, candidate 0.2.377
+
+Le chargement d’un circuit fixe passe la main au navigateur entre les étapes du générateur. Changer de course ou annuler ferme le générateur avant d’installer la scène. Sur le Grand Huit dans Chrome sur le M5, le travail de génération entre deux images est passé de 195–207 ms à 22–25 ms. La durée totale de l’étape décor est passée de 260–276 à 350–353 ms. Les douze véhicules atteignent la course dans les quatre essais. [Mesures et essai d’annulation](docs/reprise/rapports/205-rallye-0.2.377/chargement-chrome.json).
+
 ## 30 novembre 2026, qualification 0.2.376
 
 FERRO 0.3.44 divise par deux les transferts d’indices de terrain mesurés sur l’Autodrome des Alizés, le Grand Huit et la Passe du Beau Temps. Les parcours et triangles restent identiques. Le contrôle instrumente les écritures WebGPU et le format employé pendant le dessin. Les 254 tests du moteur passent. EMPRISE a chargé cinq quartiers dans Chrome sur chacun des deux moteurs de rendu.

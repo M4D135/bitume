@@ -1,0 +1,101 @@
+{
+  "machine": "Mac M5, Chrome, WebGPU",
+  "ordre": "avant-après-après-avant",
+  "mesures": [
+    {
+      "version": "0.2.376",
+      "circuit": "Le Grand Huit",
+      "voitures": 12,
+      "tempsEtapeDecorMs": 260.4,
+      "travailDuGenerateurParImageMs": [
+        206.5
+      ],
+      "erreurs": []
+    },
+    {
+      "version": "0.2.377",
+      "circuit": "Le Grand Huit",
+      "voitures": 12,
+      "tempsEtapeDecorMs": 352.5,
+      "travailDuGenerateurParImageMs": [
+        10.2,
+        14,
+        8.0,
+        11.0,
+        9.5,
+        18.0,
+        9.3,
+        7.5,
+        9.4,
+        7.3,
+        17.5,
+        24.1,
+        16.7,
+        7.5,
+        6.2,
+        6.4,
+        6.1,
+        6.1,
+        6.7
+      ],
+      "erreurs": []
+    },
+    {
+      "version": "0.2.377",
+      "circuit": "Le Grand Huit",
+      "voitures": 12,
+      "tempsEtapeDecorMs": 349.8,
+      "travailDuGenerateurParImageMs": [
+        10.2,
+        14.4,
+        7.9,
+        10.3,
+        8.9,
+        18.2,
+        9.1,
+        7.3,
+        9.5,
+        7.5,
+        17.4,
+        21.9,
+        18.3,
+        7.4,
+        6.2,
+        6.1,
+        6.1,
+        6.1,
+        6.8
+      ],
+      "erreurs": []
+    },
+    {
+      "version": "0.2.376",
+      "circuit": "Le Grand Huit",
+      "voitures": 12,
+      "tempsEtapeDecorMs": 275.5,
+      "travailDuGenerateurParImageMs": [
+        195.2
+      ],
+      "erreurs": []
+    }
+  ],
+  "annulation": {
+    "result": {
+      "version": "V0.2.377",
+      "premierAnnule": true,
+      "secondAnnule": false,
+      "poses": [
+        "Autodrome des Alizés"
+      ],
+      "fermetures": [
+        "Le Grand Huit",
+        "Autodrome des Alizés"
+      ],
+      "etapes": 36,
+      "circuit": "Autodrome des Alizés",
+      "ecran": "course",
+      "nb": 12
+    },
+    "errs": []
+  }
+}

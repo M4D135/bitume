@@ -192,4 +192,24 @@ verifier('voile : opaque sans transition, étape et barre, annoncé poliment, mo
   for (const nom of ['voile', 'decor', 'retro', 'circuit', 'seance', 'creations', 'rendu', 'code', 'zero', 'image'])
     assert.ok(new RegExp(nom + ": '[A-ZÀ-Ý][^']+'").test(source), 'texte français de l’étape ' + nom);
 });
+// Le menu étale le travail du générateur de production. Une annulation au milieu
+// d’une tranche doit fermer le générateur avant de soumettre le moindre lot.
+{
+  const code = section('  async function construireDecorParImages(', '  function installer(');
+  const resultat = {}, temoin = {}, c = {}, options = {};
+  let temps = 0, images = 0, passages = 0, fermetures = 0;
+  const B = { decor: { *construireEtapes(piste, configuration, cadence) {
+    assert.equal(piste,c); assert.equal(configuration,options); assert.ok(cadence.budget > 0);
+    try {
+      for (let i=0;i<3;i++) { temps += cadence.budget; passages++; yield i; }
+      return resultat;
+    } finally { fermetures++; }
+  } } };
+  const construire = new Function('B','performance',code+'; return construireDecorParImages;')(B,{now:()=>temps});
+  assert.equal(await construire(c,options,async()=>{images++;}),resultat);
+  assert.deepEqual([images,passages,fermetures],[3,3,1]);
+  await assert.rejects(construire(c,options,async()=>{throw temoin;}),e=>e===temoin);
+  assert.deepEqual([passages,fermetures],[4,2]);
+  controles++; console.log('ok  décor par images, résultat intact et annulation avant la pose');
+}
 console.log(`${controles} contrôles de la préparation des séances réussis.`);
