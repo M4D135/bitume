@@ -50,7 +50,7 @@
       if (g.cle !== cle) {
         const couleur = B.course.LIVREE_JOUEUR;
         const livree = {vehicule, teinte, couleur:couleur[0],seconde:couleur[1],casque:couleur[2],combinaison:couleur[1],numero:1};
-        g.modele = B.voiture.modele(livree); g.cle=cle; g.objets.length=0;
+        g.modele = B.voiture.modele(livree, { peintureSRVB: true }); g.cle=cle; g.objets.length=0;
         B.voiture.poser(g.modele,ev,g.objets,{detail:'complet'});
         nom.textContent = vehicule === '205' ? '205 GTI 1.9' : 'Monoplace';
         toile.setAttribute('aria-label', 'Vue 3D · '+nom.textContent);

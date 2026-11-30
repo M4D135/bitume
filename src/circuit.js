@@ -233,14 +233,30 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
     const d = new Float64Array(n), borne = Math.max(.2, largeur / 2 - 1.4);
     const rx = new Float64Array(n), rz = new Float64Array(n);
     for (let i = 0; i < n; i++) { rx[i] = -Math.sin(cap[i]); rz[i] = Math.cos(cap[i]); }
-    for (const [h, tours] of [[24, 140], [12, 140], [6, 120], [3, 100], [1, 80]]) {
-      const i0 = ouvert ? 1 : 0, i1 = ouvert ? n - 1 : n;
-      for (let t = 0; t < tours; t++) for (let i = i0; i < i1; i++) {
-        const a = ouvert ? Math.max(0, i - h) : (i - h + n) % n;
-        const b = ouvert ? Math.min(n - 1, i + h) : (i + h) % n;
-        const mx = (x[a] + rx[a] * d[a] + x[b] + rx[b] * d[b]) / 2, mz = (z[a] + rz[a] * d[a] + z[b] + rz[b] * d[b]) / 2;
+    // Sur une boucle, les indices des deux voisins avancent de un entre deux
+    // raccords. Les trois plages conservent l’ordre de relaxation de la trajectoire.
+    function lisser(debut, fin, a, b) {
+      for (let i = debut; i < fin; i++, a++, b++) {
+        const mx = (x[a] + rx[a] * d[a] + x[b] + rx[b] * d[b]) / 2;
+        const mz = (z[a] + rz[a] * d[a] + z[b] + rz[b] * d[b]) / 2;
         const cible = (mx - x[i]) * rx[i] + (mz - z[i]) * rz[i];
         d[i] = borner(d[i] + .55 * (cible - d[i]), -borne, borne);
+      }
+    }
+    for (const [h, tours] of [[24, 140], [12, 140], [6, 120], [3, 100], [1, 80]]) {
+      if (!ouvert && 2 * h <= n) {
+        for (let t = 0; t < tours; t++) {
+          lisser(0, h, n - h, h);
+          lisser(h, n - h, 0, 2 * h);
+          lisser(n - h, n, n - 2 * h, 0);
+        }
+      } else {
+        const debut = ouvert ? 1 : 0, fin = ouvert ? n - 1 : n;
+        for (let t = 0; t < tours; t++) for (let i = debut; i < fin; i++) {
+          const a = ouvert ? Math.max(0, i - h) : (i - h + n) % n;
+          const b = ouvert ? Math.min(n - 1, i + h) : (i + h) % n;
+          lisser(i, i + 1, a, b);
+        }
       }
     }
     return d;

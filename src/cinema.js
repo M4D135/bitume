@@ -344,6 +344,32 @@
     const p = poses[plan.sujet], cible = cam.cible || (p && [p.x, p.y + .65, p.z]);
     return valider(C, final, cible, plan, t, aspect) ? final : cam;
   }
+  // Poste fixe de retransmission. Seules les voitures proches qui courent dans le même sens
+  // contribuent au cadre. Leur poids décroît aux limites du groupe et devant l'objectif.
+  function telePeloton(poste, sujet, poses, vitesse, aspect, portee) {
+    const ax = sujet.x-poste[0], az = sujet.z-poste[2], distance = Math.hypot(ax,az) || 1;
+    const ux = ax/distance, uz = az/distance, tx = Math.cos(sujet.cap), tz = Math.sin(sujet.cap);
+    let masse=2, decX=0, decY=0, decZ=0, largeur=0;
+    for (const q of poses) {
+      if (!q || q===sujet) continue;
+      const dx=q.x-sujet.x, dz=q.z-sujet.z, dy=q.y-sujet.y;
+      const ecart=dx*dx+dz*dz;
+      if (ecart>=36*36 || Math.abs(dy)>5) continue;
+      const profondeur=distance+dx*ux+dz*uz;
+      const poids=(1-lisse((ecart-10*10)/(36*36-10*10))) * lisse((profondeur-3)/12)
+        * lisse(Math.cos(q.cap-sujet.cap));
+      if (!(poids>0)) continue;
+      decX+=poids*dx; decY+=poids*dy; decZ+=poids*dz; masse+=poids;
+      largeur=Math.max(largeur,poids*Math.abs(dx*uz-dz*ux)*distance/profondeur);
+    }
+    // Laisser de l'air du côté où va la monoplace, en préservant sa place dans le cadre.
+    const avance=Math.min(2.3,Math.max(0,vitesse)*.045), part=Math.min(1,3.2/(Math.hypot(decX,decZ)/masse || 1));
+    const dx=ax+avance*tx+part*decX/masse, dz=az+avance*tz+part*decZ/masse;
+    const dy=sujet.y+.60+part*decY/masse-poste[1];
+    const demiLargeur=5.1+Math.min(7.5,largeur*.77);
+    const fov=clamp(2*Math.atan(demiLargeur/(distance*Math.max(1,aspect)))*180/Math.PI,8,55);
+    return {pos:poste.slice(),yaw:Math.atan2(dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz)),roll:0,fov,near:.1,far:portee};
+  }
   function camera(C, plan, poses, co, t) {
     if (!C || !plan || !VUES.includes(plan.vue)) return null;
     const p = poses[plan.sujet]; if (!p) return null;
@@ -376,5 +402,5 @@
     C.poseVue.x = cam.pos[0]; C.poseVue.y = cam.pos[1]; C.poseVue.z = cam.pos[2];
     return cam;
   }
-  B.cinema = { VUES, NATURE, preparer, regler, choisir, disponible, camera, libre, viser, valider, poursuite, souffle, secours };
+  B.cinema = { VUES, NATURE, preparer, regler, choisir, disponible, camera, telePeloton, libre, viser, valider, poursuite, souffle, secours };
 })(globalThis.BITUME = globalThis.BITUME || {});

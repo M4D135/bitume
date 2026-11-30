@@ -142,4 +142,17 @@ verifier('le cadre du peloton reste continu aux limites de participation des riv
     assert(Math.abs(a.yaw - b.yaw) < .001);
   }
 });
+verifier('le poste télé garde le sujet, ouvre au passage et cadre le peloton latéral', () => {
+  const poste=[55,3,9], pilote={x:0,y:0,z:0,cap:0}, aspect=16/9;
+  const cadre=(sujet,autres=[])=>C.telePeloton(poste,sujet,[sujet,...autres],34,aspect,1850);
+  const seul=cadre(pilote), groupe=cadre(pilote,[{...pilote,z:-8}]);
+  assert.deepEqual(groupe.pos,poste);
+  assert.equal(groupe.far,1850);
+  assert(groupe.fov>seul.fov+2, 'la deuxième voiture doit entrer dans le champ');
+  const passage={...pilote,x:47}, proche=cadre(passage);
+  assert(proche.fov>seul.fov+12, 'le cadre accompagne le passage devant la caméra');
+  assert.deepEqual(cadre(passage,[{...pilote,x:60,z:12}]),proche, 'une auto derrière le poste ne détourne pas le cadre');
+  assert.deepEqual(cadre(pilote,[{...pilote,z:-8,cap:Math.PI}]),seul, 'la branche opposée du huit garde son propre cadre');
+});
+
 console.log(controles + ' vérifications réussies');

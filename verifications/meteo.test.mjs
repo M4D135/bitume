@@ -110,7 +110,7 @@ const dessinerVue=source.match(/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m)[0];
 for(const [id,vue,palier] of [[0,'cockpit','medium'],[1,'poursuite','medium'],[1,'cockpit','high'],[1,'cockpit','low']]){
   contexte.suivie.id=id;contexte.vue=vue;contexte.P.palier=palier;
   vm.runInNewContext(dessinerVue,contexte);
-  check(appelsRendu.at(-1).prepassOpaqueOverlay===false,'prépasse réservée au cockpit moyen de la 205');
+  check(appelsRendu.at(-1).prepassOpaqueOverlay===(vue==='cockpit'),'prépasse selon la vue, pour les deux véhicules et tous les paliers');
 }
 contexte.meteo.pluie=0;vm.runInNewContext(preparation,contexte);
 check(contexte.S.ambianceImage===tampon&&tampon.pluie<.72,'tampon conservé et actualisé à l’image suivante');

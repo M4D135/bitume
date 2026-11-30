@@ -54,7 +54,19 @@ test('cuir, tissu, métal brossé et peinture restent distincts dans les objets 
   }
   const capot=m.corps.find(p=>p.shape===V.FORMES.fleche.nom);
   const casque=m.corps.find(p=>p.shape===V.FORMES['pilote-casque'].nom);
-  assert.equal(capot.mat,17);assert.equal(casque.mat,16);
+  assert.equal(capot.mat,17.125);assert.equal(casque.mat,16);
+});
+
+test('la peinture des livrées du catalogue suit le même rouge au garage et aux trois distances',()=>{
+  const livree={couleur:[.86,.10,.08],seconde:[.95,.93,.88],numero:1};
+  const modele=V.modele(livree,{peintureSRVB:true});
+  const attendu=livree.couleur.map(v=>((v+.055)/1.055)**2.4);
+  for(const [liste,nom] of [[modele.corps,'fleche'],[modele.moyens,'goutte'],[modele.simples,'loin-caisse']]) {
+    const panneau=liste.find(p=>p.shape===V.FORMES[nom].nom);
+    assert.equal(panneau.mat,17.125);
+    assert.deepEqual(Array.from(panneau.color),attendu);
+  }
+  assert.deepEqual(livree.couleur,[.86,.10,.08]);
 });
 
 test('toutes les poses et enveloppes sont identiques avant/après, cockpit et trois LOD',()=>{

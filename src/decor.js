@@ -2093,6 +2093,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     for (i++; i<objets.length; i++) if (!arbres.has(objets[i])) gardes.push(objets[i]);
     return gardes;
   }
+  function etendreRayon(rayon, p, s, mx, my, mz) {
+    const dx = p[0]-mx, dy = p[1]-my, dz = p[2]-mz, sx = s[0], sy = s[1], sz = s[2];
+    // La somme des demi-axes majore la seconde norme. Garder les hypot d'origine aux limites d'arrondi.
+    const interieur = rayon - .5*(Math.abs(sx)+Math.abs(sy)+Math.abs(sz)) - 1e-12*Math.max(1,rayon);
+    if (interieur > 0 && dx*dx+dy*dy+dz*dz < interieur*interieur) return rayon;
+    return Math.max(rayon, Math.hypot(dx,dy,dz) + Math.hypot(sx,sy,sz)/2);
+  }
   function lotsImage(lots, cases, objetsArbres, borner) {
     const sortie = [];
     for (const l of lots) {
@@ -2118,14 +2125,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     for (const c of groupes) {
       // Centre de la boîte des positions (et non leur moyenne) : la sphère la plus juste décide de la bascule.
-      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-      for (const o of c.objets) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], o.p[k]); max[k] = Math.max(max[k], o.p[k]); }
-      const mx = (min[0] + max[0]) / 2, my = (min[1] + max[1]) / 2, mz = (min[2] + max[2]) / 2;
-      let rayon = 0, hauteur = 0;
+      let xmin=Infinity, ymin=Infinity, zmin=Infinity, xmax=-Infinity, ymax=-Infinity, zmax=-Infinity, hauteur=0;
+      for (const o of c.objets) {
+        const p=o.p;
+        xmin=Math.min(xmin,p[0]); ymin=Math.min(ymin,p[1]); zmin=Math.min(zmin,p[2]);
+        xmax=Math.max(xmax,p[0]); ymax=Math.max(ymax,p[1]); zmax=Math.max(zmax,p[2]);
+        // Le tronc porte 84 % de la hauteur de son arbre, géants compris.
+        if (o.collision==='tronc') hauteur=Math.max(hauteur,o.s[1]/.84);
+      }
+      const mx=(xmin+xmax)/2, my=(ymin+ymax)/2, mz=(zmin+zmax)/2;
+      let rayon=0;
       for (let modele=0; modele<2; modele++) for (const o of (modele ? c.loin : c.objets))
-        rayon = Math.max(rayon, Math.hypot(o.p[0] - mx, o.p[1] - my, o.p[2] - mz) + Math.hypot(o.s[0], o.s[1], o.s[2]) / 2);
-      // Le tronc porte 84 % de la hauteur de son arbre (arbre(), géants compris).
-      for (const o of c.objets) if (o.collision === 'tronc') hauteur = Math.max(hauteur, o.s[1] / .84);
+        rayon = etendreRayon(rayon,o.p,o.s,mx,my,mz);
       sortie.push({ objets: c.objets, loin: c.loin, centre: [mx, my, mz], rayon, portee: Infinity, bascule: basculeCase(hauteur),
         lodReferenceFov: 60, lodReferenceHeight: 1080, arbres: true, hauteurArbres: hauteur });
     }
@@ -3483,16 +3494,24 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
 
     if (Sstand) {
+      // Avec trois dimensions de 64 m au plus, rayon et couronne restent sous la garde de 64 m.
+      const xmin=xMinStand-64, xmax=xMaxStand+64, zmin=zMinStand-64, zmax=zMaxStand+64;
       function libre(o) {
-        if (emprisesVerifiees.has(o) || !o.p || !o.s) return true;
+        if (!o.p || !o.s) return true;
+        if ((o.p[0]<xmin || o.p[0]>xmax || o.p[2]<zmin || o.p[2]>zmax) &&
+            Math.abs(o.s[0])<=64 && Math.abs(o.s[2])<=64 && o.s[1]<=64) return true;
+        if (emprisesVerifiees.has(o)) return true;
         let rayon=Math.hypot(o.s[0],o.s[2])*.5+.2;
         // Si la couronne d'un grand arbre mord sur les stands, retirer aussi son tronc (zéro poteau nu).
         if (organique && (o.collision === 'tronc' || o.partieArbre === 'tronc')) rayon = Math.max(rayon, o.s[1] * .55);
         return !dansReserve(o.p[0],o.p[2],rayon);
       }
       function degager(liste) {
-        let n=0;
-        for (const objet of liste) if(libre(objet)) liste[n++]=objet;
+        let i=0;
+        while (i<liste.length && libre(liste[i])) i++;
+        if (i===liste.length) return;
+        let n=i;
+        for (++i; i<liste.length; i++) if (libre(liste[i])) liste[n++]=liste[i];
         liste.length=n;
       }
       for (const l of groupes.values()) { degager(l.objets); degager(l.loin); }
@@ -3533,7 +3552,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         lot.centre = [mx,my,mz];
         for (const o of l.objets) {
           const s = o.s || [1, 1, 1];
-          lot.rayon = Math.max(lot.rayon, Math.hypot(o.p[0]-mx,o.p[1]-my,o.p[2]-mz) + Math.hypot(s[0],s[1],s[2])/2);
+          lot.rayon = etendreRayon(lot.rayon,o.p,s,mx,my,mz);
         }
       }
       lots.push(lot);

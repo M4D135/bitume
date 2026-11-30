@@ -1,4 +1,6 @@
-# FERRO — référence commune 0.3.47
+# FERRO — référence commune 0.3.48
+
+En 0.3.48, FERRO résout l’anticrénelage WebGL2 dans une cible RGBA compatible avant de présenter l’image. La prépasse du cockpit permet également de sauter les pixels de ciel et de monde masqués par les panneaux opaques. [Révision du moteur](https://github.com/M4D135/FERRO/commit/f3dc88da79f8265e058b201c1659ddf8bb1cf5ec).
 
 En 0.3.47, la prépasse de profondeur des surfaces opaques du cockpit est activée pour la 205 en qualité moyenne sous WebGL2. PhysX expose aussi `disposeStep` pour libérer les acteurs d’un ancien monde entre les images. [Source FERRO 0.3.47](https://github.com/M4D135/FERRO/commit/865a8b9bba03a444f3b87bebcad6f89a147c39c2).
 

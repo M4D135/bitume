@@ -1,5 +1,7 @@
 # Provenance du moteur de rendu
 
+BITUME 0.2.395 importe FERRO 0.3.48. En 0.3.48, FERRO résout l’anticrénelage WebGL2 dans une cible RGBA compatible avant de présenter l’image. La prépasse du cockpit permet également de sauter les pixels de ciel et de monde masqués par les panneaux opaques. [Révision du moteur](https://github.com/M4D135/FERRO/commit/f3dc88da79f8265e058b201c1659ddf8bb1cf5ec).
+
 BITUME 0.2.394 importe FERRO 0.3.47. Une prépasse de profondeur de l’habitacle opaque de la 205 réduit la charge des matériaux en WebGL2. Les mondes PhysX retirés peuvent libérer leurs acteurs progressivement. [Révision FERRO](https://github.com/M4D135/FERRO/commit/865a8b9bba03a444f3b87bebcad6f89a147c39c2).
 
 BITUME 0.2.393 utilise les 35 modules verrouillés de FERRO 0.3.46. Le rendu WebGL2 peut préparer les tampons du terrain et du décor pendant que la scène précédente est affichée. [Révision FERRO](https://github.com/M4D135/FERRO/commit/829d12ea0ee20a885ef23349fee76df90966cf32).

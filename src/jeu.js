@@ -811,7 +811,7 @@
     try {
     B.physique.installer(course, sc.decor);
     S = {
-      type, i, course, c, seance, fluxSansFin: sansFin ? creerFluxSansFinSeance() : null, cDecor: c, sc, cleStationDecor: seance ? seance.cleStation : null, multi: duo, conditions, modeles: course.voitures.map(v => B.voiture.modele(v.livree)),
+      type, i, course, c, seance, fluxSansFin: sansFin ? creerFluxSansFinSeance() : null, cDecor: c, sc, cleStationDecor: seance ? seance.cleStation : null, multi: duo, conditions, modeles: course.voitures.map(v => B.voiture.modele(v.livree, { peintureSRVB: true })),
       prec: [], cour: [], sortie: [], acc: 0, tele: { poste: null, alea: graine32(course.voitures.length * 7 + i) },
       camCap: null, regardArriere: false, profil: new Float32Array(Math.ceil(c.longueur / 10) + 2).fill(-1), profilMeilleur: null,
       distances: new Float64Array(course.voitures.length).fill(-1), vRel: new Float64Array(course.voitures.length),
@@ -3249,10 +3249,11 @@
   // caméra de télévision : postes au bord de la piste, en avant de la voiture suivie
   function cameraTele(S, v, p) {
     const c = S.course.c, T = S.tele, s = v.etat.s, cin = !S.reference && S.cinema ? S.cinema : null;
+    const retransmission = cin && S.type === 'demo';
     const cibleVoiture = [p.x, p.y + .65, p.z];
     const tropPres = T.poste && cin && Math.hypot(p.x - T.poste.pos[0], p.z - T.poste.pos[2]) < 3.2;
     const masqueVitrine = T.poste && cin && S.type === 'vitrine' && !B.cinema.libre(cin, T.poste.pos, cibleVoiture);
-    if (!T.poste || B.circuit.ecart(c, T.poste.s, s) > (cin ? 14 : 18) || B.circuit.ecart(c, T.poste.s, s) < -200 || tropPres || masqueVitrine) {
+    if (!T.poste || B.circuit.ecart(c, T.poste.s, s) > (retransmission ? 25 : cin ? 14 : 18) || B.circuit.ecart(c, T.poste.s, s) < -200 || tropPres || masqueVitrine) {
       const zone = scene.decor.enceinte, tirage = T.alea();
       const construirePoste = (avance, inversionCote) => {
         let sp = ramener(s + avance, c.longueur);
@@ -3268,12 +3269,12 @@
         const sa = Math.sin(e.cap), ca = Math.cos(e.cap), x = e.x - sa * d, z = e.z + ca * d;
         const sol = scene.decor.sol ? scene.decor.sol(x, z) : e.y;
         const baseSol = Math.max(e.y, isFinite(sol) ? sol : e.y);
-        const h = serre ? 1.35 + tirage * .9 : 1.55 + tirage * 1.25;
+        const h = retransmission && !serre ? 2.2 + tirage * 1.0 : serre ? 1.35 + tirage * .9 : 1.55 + tirage * 1.25;
         return { s: sp, pos: [x, Math.min(baseSol + 3.2, baseSol + h), z] };
       };
       let choisi = null;
       if (cin) {
-        const avances = [48 + tirage * 18, 32 + tirage * 12, 68 + tirage * 16, 22 + tirage * 8];
+        const avances = [retransmission ? 74 + tirage * 23 : 48 + tirage * 18, 32 + tirage * 12, 68 + tirage * 16, 22 + tirage * 8];
         for (let a = 0; a < avances.length && !choisi; a++) {
           for (const inv of [false, true]) {
             const cand = construirePoste(avances[a], inv);
@@ -3289,6 +3290,7 @@
       if (!choisi) return cameraPoursuite(S, p, v.etat, 0);
       T.poste = choisi;
     }
+    if (retransmission) return B.cinema.telePeloton(T.poste.pos,p,tampons.poses,v.etat.v,canvas.clientWidth/Math.max(1,canvas.clientHeight),PORTEE_VUE);
     const q = T.poste.pos, dx = p.x - q[0], dy = p.y + .55 - q[1], dz = p.z - q[2], dist = Math.hypot(dx, dy, dz) || 1;
     return { pos: q.slice(), yaw: Math.atan2(dx, -dz), pitch: Math.asin(clamp(dy / dist, -1, 1)), roll: 0, fov: clamp(2 * Math.atan(7.8 / dist) * 180 / Math.PI, cin ? 15 : 10, 50), near: .1, far: PORTEE_VUE };
   }
@@ -4895,7 +4897,7 @@
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
       if (!rendu.gpu && vue === 'cockpit') B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
-      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit' && P.palier === 'medium' && S.modeles[suivie.id]?.vehicule === '205', surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: opt.raycast ? vis?.masqueLots : null, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit', surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: opt.raycast ? vis?.masqueLots : null, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -8300,7 +8302,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.

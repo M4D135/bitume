@@ -1,9 +1,9 @@
 // Le calcul de référence et le jeu utilisent la même plateforme, avec des sources complètes indépendantes.
-// Les trois fichiers PhysX communs sont volumineux et déjà fournis par la distribution verrouillée.
+// Le runtime et la dynamique viennent de la distribution verrouillée. L’adaptateur de ces quatre témoins est archivé.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -26,10 +26,12 @@ export function rejouerPhysiqueDeReference(physique) {
       mkdirSync(path.dirname(cible),{recursive:true}); writeFileSync(cible,source);
     }
     for (const [nom,empreinte] of Object.entries(reference.communs)) {
-      const source = new URL('../../'+nom, import.meta.url);
-      assert.equal(sha(readFileSync(source)),empreinte,nom+' diffère du canon du témoin '+reference.commit);
+      const source = nom === 'src/ferro/physx.js'
+        ? gunzipSync(readFileSync(new URL('../fixtures/physx-adaptateur-b273c4dd.js.gz', import.meta.url)))
+        : readFileSync(new URL('../../'+nom, import.meta.url));
+      assert.equal(sha(source),empreinte,nom+' diffère du canon du témoin '+reference.commit);
       const cible = path.join(dossier,nom);
-      mkdirSync(path.dirname(cible),{recursive:true}); copyFileSync(source,cible);
+      mkdirSync(path.dirname(cible),{recursive:true}); writeFileSync(cible,source);
     }
     const environnement = {...process.env};
     delete environnement.BITUME_PHYSX_ADAPTER;

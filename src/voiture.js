@@ -106,6 +106,8 @@
   ];
 
   const LAQUE = 16, PEINTURE = 17, MAT = 7, METAL_MAT = 0, TISSU = 18;
+  // Émail uni : le reflet du ciel suit la courbure des panneaux dans la passe de peinture FERRO.
+  const EMAIL_CAISSE = PEINTURE + .125;
   // Le catalogue commun peut être absent des outils qui chargent seulement le modèle.
   const PNEUS_TYPES = B.pneus ? B.pneus.CATALOGUE : { slicks: { cercle: [.95, .76, .08] }, inter: { cercle: [.16, .72, .30] }, pluie: { cercle: [.16, .46, .90] }, neige: { cercle: [.82, .85, .89] } };
   const PNEU = [.035, .035, .04], FOND_JANTE = [.11, .11, .12], JANTE = [.32, .33, .34], NOIR = [.03, .03, .035],
@@ -1101,10 +1103,16 @@
   // monoplace. Sa vue du siège pose la liste interieur, son volant et ses aiguilles, sans habitacle ni pilote procéduraux.
   const VEHICULES = {};
   function enregistrerVehicule(id, fabrique) { VEHICULES[id] = fabrique; }
-  function modele(livree) {
+  // Les pastilles du catalogue sont en sRVB. Le modèle accepte aussi directement
+  // des couleurs linéaires (atelier, outils de capture et véhicules importés).
+  function modele(livree, { peintureSRVB = false } = {}) {
     const fabrique = livree && livree.vehicule ? VEHICULES[livree.vehicule] : null;
     if (fabrique) { const mod = fabrique(livree, piece); preparer(mod); return mod; }
     const c1 = livree.couleur, c2 = livree.seconde || BLANC, casque = livree.casque || c2, combi = livree.combinaison || c1.map(v => v * .7);
+    const pigment = couleur => peintureSRVB
+      ? couleur.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+      : couleur;
+    const email1 = pigment(c1), email2 = pigment(c2);
     const corps = [], simples = [], moyennes = new Set();
     const P = (shape, o, s, mat, color, extra) => {
       const origine = extra && (extra.pilote || extra.tetePilote) ? originePilote(o, !!extra.tetePilote) : o;
@@ -1120,24 +1128,24 @@
     // Carrosserie : quille de nez, épaules distinctes des pontons ouverts, carénage du cockpit en goutte sur
     // l'axe, capot moteur, saute-vent en bulle teintée. Filet et bande basse de la seconde couleur.
     const L = (nom, mat, color, extra) => P(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, mat, color, extra);
-    Moy(L('quille', PEINTURE, c1));
-    Moy(L('fleche', PEINTURE, c1));
-    Moy(L('pontons', PEINTURE, c1));
+    Moy(L('quille', EMAIL_CAISSE, email1));
+    Moy(L('fleche', EMAIL_CAISSE, email1));
+    Moy(L('pontons', EMAIL_CAISSE, email1));
     Moy(L('pontons-conduits', MAT, [.025, .027, .030]));
     L('pontons-radiateurs', METAL_MAT, [.12, .13, .14]);
-    Moy(L('pontons-grilles', PEINTURE, c1));
+    Moy(L('pontons-grilles', EMAIL_CAISSE, email1));
     L('pontons-joints', MAT, [.07, .055, .05]);
-    Moy(L('bande', PEINTURE, c2));
-    L('filet', PEINTURE, c2);
-    Moy(L('goutte', PEINTURE, c1));
+    Moy(L('bande', EMAIL_CAISSE, email2));
+    L('filet', EMAIL_CAISSE, email2);
+    Moy(L('goutte', EMAIL_CAISSE, email1));
     L('goutte-dedans', MAT, c1.map(v => v * .22));
     L('jonc', MAT, NOIR);
     const surfaceVerre = { id: livree.numero || 0, vitesse: 0, mouillage: 0 };
     Moy(L('bulle', METAL_MAT, [.30, .50, .86], { fx: true, alpha: .3, surfaceVerre }));
     Moy(L('fond-plat', MAT, CARBONE));
-    Moy(L('moteur', PEINTURE, c1, AR()));
+    Moy(L('moteur', EMAIL_CAISSE, email1, AR()));
     Moy(L('moteur-dedans', MAT, [.08, .075, .07], AR()));
-    L('capot-bord', PEINTURE, c1, AR());
+    L('capot-bord', EMAIL_CAISSE, email1, AR());
     Moy(L('arceau', METAL_MAT, ARGENT, AR()));
     Moy(L('arceau-renforts', METAL_MAT, ARGENT, AR()));
     Moy(L('plateau-arriere', METAL_MAT, [.58, .60, .63], AR()));
@@ -1251,7 +1259,7 @@
     });
 
     // Version lointaine : trois carènes à huit côtés, les ailerons, le casque et les quatre roues
-    const loin = nom => piece(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, PEINTURE, c1);
+    const loin = nom => piece(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, EMAIL_CAISSE, email1);
     const casqueSimple = FORMES['pilote-casque'] || { centre: [.018, .914, 0], taille: [.272, .33, .276] };
     simples.push(loin('loin-caisse'), loin('loin-dessus'), loin('loin-quille'),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
@@ -1260,7 +1268,7 @@
       piece(FORMES['siege-dossier'].nom, FORMES['siege-dossier'].centre, FORMES['siege-dossier'].taille, TISSU, [.23, .035, .027]),
       piece(FORMES['siege-supports'].nom, FORMES['siege-supports'].centre, FORMES['siege-supports'].taille, METAL_MAT, [.12, .125, .13]),
       piece(FORMES['aileron-avant-simple'].nom, FORMES['aileron-avant-simple'].centre, FORMES['aileron-avant-simple'].taille, METAL_MAT, ARGENT),
-      piece(FORMES.moteur.nom, FORMES.moteur.centre, FORMES.moteur.taille, PEINTURE, c1, AR()),
+      piece(FORMES.moteur.nom, FORMES.moteur.centre, FORMES.moteur.taille, EMAIL_CAISSE, email1, AR()),
       piece(FORMES['arriere-metal-simple'].nom, FORMES['arriere-metal-simple'].centre, FORMES['arriere-metal-simple'].taille, METAL_MAT, ARGENT, AR()),
       piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
     ROUES.forEach((w, i) => {
@@ -1269,7 +1277,7 @@
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
     const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'arceau', 'arceau-renforts', 'plateau-arriere', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
-    const mod = { corps, simples, epave, moyens: corps.filter(p => moyennes.has(p)), livree };
+    const mod = { corps, simples, epave, email1, moyens: corps.filter(p => moyennes.has(p)), livree };
     Object.defineProperty(mod, 'surfaceVerre', { value: surfaceVerre });
     B.cockpitMatieres?.pilote(corps);
     preparer(mod);
@@ -1471,7 +1479,7 @@
       const formesNez=PIECES_NEZ.get(pc.shape);
       if(formesNez || pc.numeroNez)t.nez.push({i:t.n,pc,formes:formesNez});
       // Une teinte locale à la table évite de salir la livrée des autres voitures.
-      if (pc.salissable || (!pc.optique && !pc.fx && !pc.usureRoue && pc.roue == null && pc.color?.length === 3 && (pc.mat === LAQUE || pc.mat === PEINTURE))) {
+      if (pc.salissable || (!pc.optique && !pc.fx && !pc.usureRoue && pc.roue == null && pc.color?.length === 3 && (pc.mat === LAQUE || pc.mat === PEINTURE || pc.mat === EMAIL_CAISSE))) {
         (t.salis || (t.salis = [])).push({ objet, base: pc.color, teinte: pc.color.slice(), prise: pc.salissable || .50 });
       }
       if (pc.feuStop) (t.feuxStop || (t.feuxStop = [])).push({ objet, repos: pc.color });
@@ -2352,7 +2360,7 @@
       pied[2] = k * (pied[2] - .006);
       const axe = pied.map((v, i) => v - attache[i]);
       const G = { k, c, n: nr, w, u, suiveurs: [],
-        boitier: dans(fb.nom, plus(c, [m[0], fb.centre[0]], [m[1], fb.centre[1]], [m[2], fb.centre[2]]), fb.taille, PEINTURE, c1, m),
+        boitier: dans(fb.nom, plus(c, [m[0], fb.centre[0]], [m[1], fb.centre[1]], [m[2], fb.centre[2]]), fb.taille, EMAIL_CAISSE, mod.email1, m),
         patte: dans('cylinder', attache.map((v, i) => (v + pied[i]) / 2), [.016, Math.hypot(axe[0], axe[1], axe[2]), .016], MAT, CARBONE, selonAxe(axe)),
         vive: dans('box', vers(-.002, 0, 0), [.003, GH, GL], LAQUE, [.05, .055, .06], m),
         ciel: dans('box', vers(-.002, GH * .25, 0), [.003, GH * .5, GL], LAQUE, trois(), m),
