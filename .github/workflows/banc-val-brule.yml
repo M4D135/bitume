@@ -28,6 +28,7 @@ jobs:
               cp "$RUNNER_TEMP/temoin.js" src/decor.js
               if [ "$forme" = candidat ]; then git apply banc-froid/candidat.patch; fi
               node banc-froid/mesure.cjs "$forme" >> mesures/temps.jsonl
+              node banc-froid/mesure.cjs "$forme" progressif >> mesures/progressif.jsonl
             done
           done
           cat mesures/temps.jsonl
