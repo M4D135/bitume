@@ -553,7 +553,7 @@
   }
   function creerChampsFaune() {
     const champs = [];
-    for (let i = 0; i < 12; i++) champs.push({ camera: { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 70 },
+    for (let i = 0; i < 14; i++) champs.push({ camera: { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 70 },
       qualite: 'off', aspect: 16 / 9, hauteur: 720, valide: false });
     return champs;
   }
@@ -587,6 +587,8 @@
     // Lot C : les cases 3 et 4 n'ont pas de champ de faune propre (effets indexés par vue réservés aux deux
     // premières) ; leurs champs restent éteints, aucune caméra voisine ne leur est prêtée.
     if (premier >= 6) return;
+    const central = champs[12 + premier/3];
+    central.qualite = 'off';
     const animaux = reglages.faune !== 'off' && B.animaux;
     const qualite = animaux ? B.animaux.qualite(reglages.faune, P.palier) : 'off';
     const aspect = canvas.width / Math.max(1, canvas.height);
@@ -605,9 +607,9 @@
     // le plus large inclut aussi l'arrondi du tampon FERRO, même en écran partagé.
     const aspectGlaces = Math.max(aspect, (canvas.clientWidth || 0) / Math.max(1, canvas.clientHeight || 0));
     if (acteurs) acteurs.indetermine = false;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < glaces.length; i++) {
       if (!glaceVisibleFaune(glaces[i], cam, aspectGlaces)) continue;
-      const champ = champs[premier + 1 + i];
+      const champ = i === 2 ? central : champs[premier + 1 + i];
       cameraReflet(glaces[i], cam, ps, retro.l, retro.h, champ.camera);
       champ.qualite = qualite; champ.aspect = retro.l / retro.h; champ.hauteur = source.height; champ.valide = true;
       if (acteurs) {
@@ -630,9 +632,10 @@
       const premier = j * 3;
       champs[premier].qualite = champs[premier].valide ? q : 'off';
       const glaces = q !== 'off' && V && glacesVives(V, V.vue);
+      if (!glaces) champs[12+j].qualite = 'off';
       for (let i = 1; i < 3; i++) if (!glaces) champs[premier + i].qualite = 'off';
     }
-    B.animaux.selectionnerVues(S.animaux, champs, 6);
+    B.animaux.selectionnerVues(S.animaux, champs, champs[12].qualite !== 'off' || champs[13].qualite !== 'off' ? 14 : 6);
   }
   // Animaux des abords (src/animaux.js) : bâtis une fois par scène, comme le décor qu'ils habitent (12 à 90 ms mesurés
   // dans la page, une saccade si chaque course de la démo les recréait), puis repris de leurs places de départ à
@@ -742,7 +745,7 @@
       distances: new Float64Array(course.voitures.length).fill(-1), vRel: new Float64Array(course.voitures.length),
       visibiliteActeurs: creerVisibiliteActeurs(),
       detailsRoues: new Int8Array(course.voitures.length).fill(-1),
-      detailsRouesGlaces: [new Int8Array(course.voitures.length).fill(-1), new Int8Array(course.voitures.length).fill(-1)],
+      detailsRouesGlaces: Array.from({length:3}, () => new Int8Array(course.voitures.length).fill(-1)),
       contresens: 0, bloque: 0, finA: null, resultats: false, derniereJauge: -9, positionPrec: 0, tempsAffiche: null,
       real: demo ? B.realisateur.creer(graineCourse) : null, cinema: null, planVu: null, suivie: 0, enchaine: false,
       expressions: B.expressionsPilote ? B.expressionsPilote.creer(course.voitures.length, graineCourse, { ia: joue }) : null,
@@ -764,7 +767,7 @@
       // créations tardives : objets nés dans le chemin d'une image au lieu de la préparation (doit rester à zéro)
       tardives: { n: 0, sousVoile: 0, noms: {} },
     };
-    S.fauneSecondaires = [S.champsFaune[1], S.champsFaune[2]];
+    S.fauneSecondaires = [S.champsFaune[1], S.champsFaune[2], S.champsFaune[12]];
     // Toutes les montes sont préparées sous le voile : un service ne construit rien en pleine course.
     for (const modele of S.modeles) B.voiture.preparerPneusService(modele);
     // perles de pluie de la carrosserie : surfaces de la monoplace (eau-carrosserie.js) ; la 205 n'en a pas encore
@@ -805,11 +808,11 @@
         distances: new Float64Array(course.voitures.length).fill(-1), vRel: new Float64Array(course.voitures.length),
         visibiliteActeurs: creerVisibiliteActeurs(),
         detailsRoues: new Int8Array(course.voitures.length).fill(-1),
-        detailsRouesGlaces: [new Int8Array(course.voitures.length).fill(-1), new Int8Array(course.voitures.length).fill(-1)],
+        detailsRouesGlaces: Array.from({length:3}, () => new Int8Array(course.voitures.length).fill(-1)),
         suivie: (joueursLocauxVoitures[n] || joueursLocauxVoitures[0] || course.voitures[0]).id, vue: reglages[n === 1 ? 'vue2' : n === 2 ? 'vue3' : 'vue4'], positionPrec: 0, derniereJauge: -9, prochainClassement: 0, profilMeilleur: null, fauneVue: null, saisonVue: null, auroresVue: null, vitreContexte: null, animauxVue: null,
         // Les effets lourds par vue (faune, pluie de lentille, vitre, rétroviseurs) restent aux deux premières cases :
         // J3/J4 rendent le monde sans lire l'image d'une case voisine (lot C, réservé à la qualification Mac).
-        fauneSecondaires: n === 1 ? [S.champsFaune[4], S.champsFaune[5]] : n === 2 ? [S.champsFaune[7], S.champsFaune[8]] : [S.champsFaune[10], S.champsFaune[11]] });
+        fauneSecondaires: n === 1 ? [S.champsFaune[4], S.champsFaune[5], S.champsFaune[13]] : n === 2 ? [S.champsFaune[7], S.champsFaune[8]] : [S.champsFaune[10], S.champsFaune[11]] });
       S.vueJ2 = creerVue(1);
       S.vueJ3 = nbLocaux >= 3 ? creerVue(2) : null;
       S.vueJ4 = nbLocaux >= 4 ? creerVue(3) : null;
@@ -1316,6 +1319,7 @@
       verre.neige = dosage > 0 ? avantNeige + (depot - avantNeige) * -Math.expm1(-dt / (depot > avantNeige ? 1.8 : 7)) : 0;
       const embruns = !abri && eau > 0 && !neige ? B.sillage?.exposition(S.sillage, point, eau, voiture.id) || 0 : 0;
       const pluie = neige > 0 || abri ? 0 : etat ? etat.pluie : meteo.pluie || 0;
+      if (verre.pareBrise) B.voiture205?.avancerBalais?.(verre, dt, abri ? 0 : Math.max(pluie, neige, embruns));
       const cible = Math.min(1, dosage * (.72 * pluie + embruns) + Math.max(0, avantNeige - depot) * .45);
       const tau = cible > verre.mouillage ? .45 : 5 / (1 + Math.abs(vitesse) / 45);
       verre.mouillage += (cible - verre.mouillage) * -Math.expm1(-dt / tau);
@@ -3474,7 +3478,7 @@
   }
   // état de départ d'une caméra sans rien réallouer : toutes les lampes éteintes, comme un état neuf
   function remettreLampes(porteur) {
-    for (const cle of ['lampesTunnel', 'lampes0', 'lampes1']) {
+    for (const cle of ['lampesTunnel', 'lampes0', 'lampes1', 'lampes2']) {
       const e = Object.prototype.hasOwnProperty.call(porteur, cle) && porteur[cle];
       if (e && e.p) { e.p.fill(0); e.actifs.length = e.suivants.length = 0; }
     }
@@ -3706,6 +3710,7 @@
     tailleGlaces(source);
     for (const cle of duo ? ['j1', 'j2'] : ['j1']) {
       const G = glacesDe(cle);
+      if (reglages.vehicule === '205' && !G.toiles[2]) G.toiles.push($(cle === 'j2' ? 'glace-c2' : 'glace-c'));
       for (let i = 0; i < G.toiles.length; i++) {
         const t = G.toiles[i];
         if (!G.surfaces[i]) {
@@ -3714,12 +3719,12 @@
           G.surfaces[i] = moteur.createPresentation(t);
         }
       }
-      if (LT && LT.length) for (const k of ['lampes0', 'lampes1']) if (!G[k] || G[k].rev !== cible.index || G[k].lampes !== LT) G[k] = nouvelEtatLampes(cible.index, LT);
+      if (LT && LT.length) for (const k of ['lampes0', 'lampes1', 'lampes2']) if (!G[k] || G[k].rev !== cible.index || G[k].lampes !== LT) G[k] = nouvelEtatLampes(cible.index, LT);
     }
     return true;
   }
   const glacesPretes = G => !!retro.rendu && retro.principal === rendu && !retro.rendu.stats.deviceLost
-    && retro.scene === scene && !!G?.surfaces[0] && !!G.surfaces[1];
+    && retro.scene === scene && !!G?.surfaces[0] && !!G.surfaces[1] && (reglages.vehicule !== '205' || !!G.surfaces[2]);
   const glacesVives = (S, vue) => vueLourde(S) && retroVoulu(S, vue) && glacesPretes(S !== session ? retro.j2 : retro.j1);
   // Homographie du carré unité vers le quadrilatère Q (images de (0,0), (1,0), (1,1), (0,1), rangées x0, y0, … x3, y3),
   // pour une toile de l × h pixels CSS : v reçoit les seize valeurs de la matrix3d CSS. Faux si elle n'existe pas
@@ -3753,8 +3758,9 @@
     for (const J of ETATS_GLACES) {
       if (!J.aPoser) continue;
       J.aPoser = false;
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < J.toiles.length; i++) {
         const t = J.toiles[i], P = J.poses[i];
+        if (!P) continue;
         if (P.visible !== P.ok) { t.style.visibility = P.ok ? '' : 'hidden'; P.visible = P.ok; }
         if (P.ok && P.ecrite !== P.chaine) { t.style.transform = P.chaine; P.ecrite = P.chaine; }
         if (P.brume !== b) { P.brume = b; t.style.filter = filtre; }
@@ -3766,7 +3772,10 @@
     if (!vueLourde(S)) return null;   // lot C : J3/J4 n'ont pas de glaces (jamais celles du voisin)
     const G = glacesDe(S !== session ? 'j2' : 'j1');
     const toiles = G.toiles, J = ETATS_GLACES[S !== session ? 1 : 0];
-    for (const t of toiles) if (t.hidden === voir) t.hidden = !voir;
+    for (let i = 0; i < toiles.length; i++) {
+      const visible = voir && i < (mod?.glaces?.length || 2);
+      if (toiles[i].hidden === visible) toiles[i].hidden = !visible;
+    }
     // nouvelle séance (course, référence) : les glaces repartent comme à leur premier affichage
     if (!voir || J.seance !== session) { J.vu = false; J.seance = session; }
     if (!voir) return null;
@@ -3791,7 +3800,9 @@
     }
     J.toiles = toiles;
     let aRepeindre = 0;
-    for (let i = 0; i < 2; i++) {
+    const nombre = Math.min(glaces.length, toiles.length);
+    if (nombre === 3 && !J.poses[2]) { J.poses[2] = nouvellePoseCss(); J.ecoule[2] = 0; }
+    for (let i = 0; i < nombre; i++) {
       // Chaque glace reste visible dès qu'une partie de son rectangle projeté entre dans la vue.
       const g = glaces[i], PC = J.poses[i], v = PC.v;
       const ok = projeterCoin(g.coins[1], 0, Q) && projeterCoin(g.coins[0], 1, Q)
@@ -3813,6 +3824,23 @@
     const rMode = modeRetroEffectif();
     const hz = rMode === 'eco' ? 15 : rMode === 'ultra' ? 60 : P.secondaires.retroviseurs.hz;
     if (!(hz > 0)) return null;
+    if (nombre === 3) {
+      // Même budget de passes que la F1. Choisir d’abord la glace visible la plus ancienne.
+      const dt = Math.max(0, dtImage || 0), intervalle = 1 / (2 * hz);
+      J.dette = J.vu ? Math.min(2*intervalle,J.dette+dt) : 2*intervalle;
+      for (let i=0; i<3; i++) J.ecoule[i] = aRepeindre & (1<<i) ? Math.max(1,J.ecoule[i]) : J.ecoule[i]+dt;
+      const budget = !J.vu || rMode === 'ultra' ? 2 : 1;
+      aRepeindre=0;
+      for (let n=0; n<budget && J.dette>=intervalle-dt/2; n++) {
+        let choix=-1;
+        for (let i=0; i<3; i++) if (J.poses[i].ok && !(aRepeindre & (1<<i)) &&
+          (choix<0 || J.ecoule[i]>J.ecoule[choix])) choix=i;
+        if (choix<0) break;
+        aRepeindre |= 1<<choix; J.dette-=intervalle;
+      }
+      J.vu=true; J.masque=aRepeindre; J.geometrie=glaces;
+      return aRepeindre ? J : null;
+    }
     const intervalle = 1 / (2 * hz), dt = Math.max(0, dtImage || 0), dejaVu = J.vu;
     if (!dejaVu) { J.vu = true; J.dette = 2 * intervalle; J.ecoule[0] = J.ecoule[1] = 0; }
     else J.dette = Math.min(J.dette + dt, 2 * intervalle);
@@ -3836,12 +3864,12 @@
   function peindreGlacesPlanifiees(S, plan, cam, ps, sortie, ambiance, suivie, P) {
     if (!plan) return;
     const G = glacesDe(S !== session ? 'j2' : 'j1'), source = $('retro-rendu');
-    for (let i=0; i<2; i++) {
+    for (let i=0; i<plan.geometrie.length; i++) {
       if (!(plan.masque & (1 << i))) continue;
       const dtGlace = plan.ecoule[i];
       plan.ecoule[i] = 0;
       peindreGlace(S, G, i, plan.geometrie[i], cam, ps, sortie, ambiance, suivie, P, source,
-        retro.l, retro.h, dtGlace, i === 0 && plan.masque === 3);
+        retro.l, retro.h, dtGlace, (plan.masque >> (i+1)) !== 0);
     }
   }
   // quelque valeur de la matrice a-t-elle changé depuis la dernière chaîne ? (mémorise les valeurs)
@@ -3858,9 +3886,9 @@
     const d00 = g.centre[0] - cam.pos[0], d01 = g.centre[1] - cam.pos[1], d02 = g.centre[2] - cam.pos[2], dn = Math.hypot(d00, d01, d02) || 1;
     const dv0 = d00 / dn, dv1 = d01 / dn, dv2 = d02 / dn, n = g.normale;
     const pn = dv0 * n[0] + dv1 * n[1] + dv2 * n[2], rf0 = dv0 - 2 * pn * n[0], rf1 = dv1 - 2 * pn * n[1], rf2 = dv2 - 2 * pn * n[2];
-    const ouvre = g.k * .16, co = Math.cos(ouvre), so = Math.sin(ouvre), rx = rf0 * co - rf2 * so, rz = rf0 * so + rf2 * co;
-    camR.pos[0] = g.centre[0]; camR.pos[1] = g.centre[1] + .1; camR.pos[2] = g.centre[2];
-    camR.yaw = Math.atan2(rx, -rz); camR.pitch = Math.asin(clamp(rf1, -1, 1)) + .06; camR.roll = ps.roulis * .85;
+    const ouvre = g.reglee ? 0 : g.k * .16, co = Math.cos(ouvre), so = Math.sin(ouvre), rx = rf0 * co - rf2 * so, rz = rf0 * so + rf2 * co;
+    camR.pos[0] = g.centre[0]; camR.pos[1] = g.centre[1] + (g.reglee ? 0 : .1); camR.pos[2] = g.centre[2];
+    camR.yaw = Math.atan2(rx, -rz); camR.pitch = Math.asin(clamp(rf1, -1, 1)) + (g.reglee ? 0 : .06); camR.roll = ps.roulis * .85;
     const rMode = modeRetroEffectif();
     camR.fov = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / l) * 180 / Math.PI; camR.near = .3;
     camR.far = rMode === 'eco' ? 150 : rMode === 'ultra' ? 360 : 210;
@@ -3896,13 +3924,13 @@
   const POINT_ACTEUR = [0,0,0];
   function creerVisibiliteActeurs() {
     // Ces deux fonctions, leurs cônes et leurs repères sont créés une fois par joueur.
-    const etat = { principal: null, indetermine: false, masque: 0, reflets: [nouveauChampGlace(), nouveauChampGlace()] };
+    const etat = { principal: null, indetermine: false, masque: 0, reflets: [nouveauChampGlace(), nouveauChampGlace(), nouveauChampGlace()] };
     etat.reflete = (x,y,z,rayon) => {
       if (etat.indetermine) return true;
       if (!etat.masque) return false;
       POINT_ACTEUR[0]=x; POINT_ACTEUR[1]=y; POINT_ACTEUR[2]=z;
       BORNE_GLACE.p=POINT_ACTEUR; BORNE_GLACE.radius=rayon;
-      for (let i=0; i<2; i++) {
+      for (let i=0; i<etat.reflets.length; i++) {
         const reflet=etat.reflets[i];
         if ((etat.masque & 1<<i) && visibleDansGlace(BORNE_GLACE, reflet.camera, reflet)) return true;
       }
@@ -3968,7 +3996,7 @@
       retro.ambianceSource = S.nature.ambiance; retro.ambianceRevision = S.nature.ambiance.revision;
     }
     const foveaRetro = P.optimisations?.foveal !== false ? (retro.fovea || (retro.fovea = new Float32Array([.5, .5, .26, .82]))) : null;
-    retro.rendu.draw(camR, objets, { time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
+    retro.rendu.draw(camR, objets, { time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
     if (B.mesures.actif) B.mesures.vue('retro', retro.rendu);
     G.surfaces[i].present();
   }

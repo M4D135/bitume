@@ -6,7 +6,7 @@
    sur le modèle. Repère du modèle et du jeu : x vers l'avant, y vers le haut,
    z vers la droite ; origine au sol, au milieu de l'empattement.
    Le feu moteur prend à l'avant, sur le capot (FOYERS_FEU, 0.2.364).
-   Pas encore (lots suivants, docs/reprise/205-GTI-LOTS-2026-11-28.md) : rétroviseur intérieur (G5) et échappement (G7). */
+   Les trois miroirs disposent de leur propre champ réfléchi. */
 (function (B) {
   'use strict';
   const D = B.donnees205, V = B.voiture;
@@ -107,14 +107,51 @@
   })();
   // Direction à crémaillère sans assistance : essai Autopista 1444, rapport 22,1 et 3,85 tours de butée à butée.
   const RAPPORT_DIRECTION = 22.1, BUTEE = 3.85 * Math.PI;
-  // Rétroviseurs extérieurs (glaces Mirror_silver) : gabarit de voiture.js (cadreGlace), relevé sur la glace de droite
-  const RD = D.retroviseurs.droit;
-  const GABARIT_RETRO = { x: RD.centre[0], y: RD.centre[1], z: RD.centre[2], l: RD.l, h: RD.h,
-    angle: Math.atan2(-RD.normale[2], -RD.normale[0]), inclinaison: Math.asin(Math.max(-1, Math.min(1, RD.normale[1]))) };
-  // conduite à gauche : seule la glace gauche est gardée entière dans le champ du cockpit
-  const GLACES = V.glacesDe(GABARIT_RETRO, [-1]);
   // Œil du conducteur (repos) et inclinaison de son regard vers le point visé du modèle
   const OEIL = D.oeil.slice(), INCLINAISON = Math.atan2(D.cible[1] - D.oeil[1], Math.hypot(D.cible[0] - D.oeil[0], D.cible[2] - D.oeil[2]));
+
+  const RD = D.retroviseurs.droit;
+  const GABARIT_RETRO = { x:RD.centre[0], y:RD.centre[1], z:RD.centre[2], l:RD.l, h:RD.h,
+    angle:Math.atan2(-RD.normale[2],-RD.normale[0]), inclinaison:Math.asin(RD.normale[1]) };
+  // Les coins épousent le verre importé. Le réglage optique vise la même voie au
+  // centre et le côté de dépassement dans chaque glace de portière.
+  const GLACES = ['gauche','droit','interieur'].map((nom, i) => {
+    const R = D.retroviseurs[nom], k = [-1,1,0][i];
+    const modele = { x:R.centre[0], y:R.centre[1], z:Math.abs(R.centre[2]),
+      l:R.l*.94, h:R.h*.89, angle:Math.atan2(-Math.sign(k)*R.normale[2],-R.normale[0]),
+      inclinaison:Math.asin(R.normale[1]) };
+    const glace = V.glacesDe(modele, k === -1 ? [-1] : [])[k < 0 ? 0 : 1];
+    glace.k = k;
+    const vers = cible => unitaire(cible.map((v,j) => v - glace.c[j]));
+    const oeil = vers(OEIL), route = vers([-18,1.02,k*3.4]);
+    glace.optique = unitaire(oeil.map((v,j) => v + route[j]));
+    return glace;
+  });
+
+  // La coque, la lèvre et la face argentée pivotent ensemble autour du pied d’origine.
+  const miroirCentral = GLACES[2], nRetro = miroirCentral.optique;
+  const droiteRetro = unitaire([nRetro[2],0,-nRetro[0]]);
+  const hautRetro = [nRetro[1]*droiteRetro[2],nRetro[2]*droiteRetro[0]-nRetro[0]*droiteRetro[2],-nRetro[1]*droiteRetro[0]];
+  const repereRetro = [nRetro.map(v=>-v),hautRetro,droiteRetro];
+  miroirCentral.w = droiteRetro;
+  const pointRetro = (largeur, hauteur, profondeur) => miroirCentral.c.map((v,k)=>
+    v+droiteRetro[k]*largeur+hautRetro[k]*hauteur-nRetro[k]*profondeur);
+  miroirCentral.coins = [[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,y])=>pointRetro(x*.102,y*.026,-.0015));
+  function coqueRetro(nom, profils) {
+    const C = B.carene;
+    const tri = C.transformer(C.carene(profils.map(([x,l,h])=>({x,l,y0:-h,y1:h,n:7})),
+      {cotes:48,pas:2}),repereRetro,miroirCentral.c);
+    const f = C.normaliser(tri), shape='bitume-205-retro-'+nom;
+    globalThis.window?.FRender?.forme(shape,f.triangles);
+    return {shape,o:f.centre,s:f.taille};
+  }
+  const CADRE_RETRO = coqueRetro('cadre',[[0,.107,.030],[.003,.112,.034],[.011,.114,.035],[.024,.109,.031],[.032,.086,.022]]);
+  const FACE_RETRO = coqueRetro('face',[[-.00125,.1035,.02675],[0,.104,.0273]]);
+  function garnitureRetro(piece) {
+    return [piece(CADRE_RETRO.shape,CADRE_RETRO.o,CADRE_RETRO.s,7,[.020,.023,.026]),
+      piece(FACE_RETRO.shape,FACE_RETRO.o,FACE_RETRO.s,0,[.24,.29,.31]),
+      piece('bevel',pointRetro(0,-.035,.012),[.019,.009,.034],7,[.026,.029,.030])];
+  }
 
   // ---------------------------------------------------------------- aiguilles des cadrans (révision 6)
   // Règle du modèle (integration.py, instrument_rotation) : l'aiguille tourne autour de son axe, sens direct, de
@@ -214,6 +251,49 @@
     return { tenue, tete, mains, tissu, epaules, pommeau: [-.04, .669, 0] };
   }
 
+  // Tringlerie avant, réglée sur les deux pivots de pavillon.py. Les longueurs
+  // sont mesurées dans le plan développé du verre, puis plaquées sur son galbe.
+  const BALAIS = [[-.3421,.135,.535],[.2565,.102,.421]];
+  const DEPART_BALAI = .10, COURSE_BALAI = 1.72, LONG_VERRE = .73;
+  function avancerBalais(e, dt, intensite) {
+    if (!(dt > 0)) return;
+    const t = e.cycleBalais || 0, frequence = .56 + .89*Math.min(1,intensite);
+    if (intensite > .025) {
+      e.cycleBalais = t + dt*frequence; e.secBalais = 0;
+    } else if (t % 1 > 1e-8) e.cycleBalais = Math.min(Math.ceil(t), t + dt*.96);
+    else if ((e.secBalais = (e.secBalais || 0) + dt) > 5) e.cycleBalais = 0;
+  }
+  function verreAvant(p, z, hauteur, ecart) {
+    const v = .065 + hauteur/LONG_VERRE, t = Math.max(0,(v-.82)/.18);
+    const montee = v<=.82 ? v : .82+.18*(t+t*t-t*t*t);
+    const u = -z/(.718-.096*montee+.004*Math.sin(Math.PI*montee)), u2 = u*u;
+    const pied = .896 + .025*(1-u2);
+    const sommet = 1.303 + .038*(Math.sqrt(Math.max(0,1-.99975*u2*u2))-.0158)/.9842;
+    p[0]=.765-.590*v+(.020+.005*Math.sin(Math.PI*v))*(1-u2)+ecart*.60;
+    p[1]=pied+montee*(sommet-pied)+ecart*.80;
+    p[2]=z;
+  }
+  const PATRON_BALAI = [
+    // Rayon de départ/arrivée (fraction entre les deux bouts de la lame), déport du verre, largeur et épaisseur.
+    [null,.44,.008,.020,.012,.007],[.44,.50,.020,.014,.015,.009],
+    [.50,.20,.014,.007,.008,.005],[.50,.80,.014,.007,.008,.005],
+    [0,.33,.0035,.0035,.007,.004],[.33,.67,.0035,.0035,.007,.004],[.67,1,.0035,.0035,.007,.004]
+  ];
+  function creerBalais() {
+    return BALAIS.flatMap(([pivot,r0,r1]) => PATRON_BALAI.map(([a,b,ha,hb,l,h],i) => ({
+      pivot, debut:a===null ? 0 : r0+a*(r1-r0), fin:r0+b*(r1-r0), ha,hb,
+      largeur:l, epaisseur:h, couleur:i<4 ? [.030,.034,.037] : [.012,.015,.016]
+    })));
+  }
+  function segmentBalai(piece, angle, a, b) {
+    const c=Math.cos(angle), s=Math.sin(angle);
+    verreAvant(a,piece.pivot+piece.debut*c,piece.debut*s,piece.ha);
+    verreAvant(b,piece.pivot+piece.fin*c,piece.fin*s,piece.hb);
+  }
+  function angleBalais(cycle) {
+    return DEPART_BALAI + COURSE_BALAI*(.5-.5*Math.cos(2*Math.PI*(cycle%1)));
+  }
+
   // ---------------------------------------------------------------- modèle de rendu
   function modele(livree, piece) {
     const peinture = peintureDe(livree), matPeinture = (peinture.metal >= .5 ? LAQUE : PEINTURE) + .125;
@@ -225,12 +305,13 @@
     const roues = niveau => ROUES.flatMap((w, i) => (FORMES[niveau].roue || []).map(f => P(f, w.o,
       { m: w.droite ? AXE_RETOURNE : AXE, roue: i, tourne: w.droite ? -PHASES[i] : PHASES[i], rayon: w.droite ? -RAYON : RAYON })));
     const pilote = conducteur(piece, livree);
-    const surfaceVerre = { id: livree.numero || 0, pareBrise: true, vitesse: 0, mouillage: 0, neige: 0 };
+    const surfaceVerre = { cycleBalais:0, id: livree.numero || 0, pareBrise: true, vitesse: 0, mouillage: 0, neige: 0 };
     const vitres = niveau => FORMES[niveau].vitres.map(f => f.groupe === 'pareBrise'
       ? P(FORMES.complet.vitres.find(g => g.groupe === 'pareBrise'), null, { surfaceVerre }) : P(f));
-    const coque = [...fixes('complet', ['caisse', 'optiquesArriere']), ...vitres('complet')], rouesMoyennes = roues('moyen');
+    const retroCentral = garnitureRetro(piece);
+    const coque = [...retroCentral, ...fixes('complet', ['caisse', 'optiquesArriere']), ...vitres('complet')], rouesMoyennes = roues('moyen');
     const corps = [...coque, ...pilote.tenue, ...pilote.tete, ...fixes('complet', ['habitacle', 'aiguilles']), ...volant('complet'), ...roues('complet')];
-    const moyens = [...fixes('moyen', ['caisse', 'optiquesArriere', 'habitacle']), ...vitres('moyen'), ...pilote.tenue, ...pilote.tete, ...volant('moyen'), ...rouesMoyennes];
+    const moyens = [...retroCentral, ...fixes('moyen', ['caisse', 'optiquesArriere', 'habitacle']), ...vitres('moyen'), ...pilote.tenue, ...pilote.tete, ...volant('moyen'), ...rouesMoyennes];
     const simples = [...fixes('simple', ['caisse']), ...roues('simple')];
     // vue du siège : habitacle détaillé ; le volant y est posé à part (il tourne), les roues au niveau moyen (ombres)
     const interieur = [...coque, ...pilote.tenue, ...fixes('cockpit', ['habitacle', 'inscriptions']), ...rouesMoyennes];
@@ -240,7 +321,7 @@
     // vue du siège : chaque aiguille posée à part, tournée de angle(etat) radians autour de son axe (voiture.js)
     const aiguilles = AIGUILLES.map(a => ({ pieces: FORMES.cockpit[a.partie].map(f => P(f, a.o)), o: a.o, m: a.m, axe: a.axe,
       angle: etat => angleAiguille(a, a.lire(etat)) }));
-    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, conducteur: pilote, surfaceVerre, sansRetro: true,
+    return { vehicule: '205', corps, moyens, simples, epave, interieur, livree, conducteur: pilote, surfaceVerre, balais:creerBalais(), sansRetro: true,
       oeil: OEIL, inclinaisonCockpit: INCLINAISON, glaces: GLACES, foyersFeu: FOYERS_FEU,
       volant: { ...direction, pieces },
       aiguilles };
@@ -248,6 +329,6 @@
   V.enregistrerVehicule('205', modele);
 
   B.voiture205 = { modele: livree => V.modele(Object.assign({}, livree, { vehicule: '205' })), COULEURS, teinteDe, FORMES, ROUES, AXE, AXE_RETOURNE,
-    VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, FOYERS_FEU, angleImprime, projete, angleAiguille, regime205,
+    avancerBalais, angleBalais, segmentBalai, BALAIS, DEPART_BALAI, COURSE_BALAI, LONG_VERRE, VOLANT_O, VOLANT_M, GABARIT_RETRO, OEIL, INCLINAISON, RAYON, RAPPORT_DIRECTION, AIGUILLES, FOYERS_FEU, angleImprime, projete, angleAiguille, regime205,
     pareBrise: FORMES.complet.vitres.find(f => f.groupe === 'pareBrise'), source: D.source, triangles: D.triangles, dimensions: D.dimensions };
 })(globalThis.BITUME = globalThis.BITUME || {});

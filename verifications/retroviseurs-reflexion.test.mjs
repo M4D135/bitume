@@ -155,6 +155,7 @@ test('une seule création WebGPU par périphérique, scène annulée et proprié
   const principal = () => ({ gpu: {}, stats: { deviceLost: false } });
   const rig = new Function('commandes', 'installations', 'toiles', `
     let rendu, scene;
+    const reglages = {vehicule:"monoplace"};
     const retro = { principal:null, rendu:null, attente:null }, ETATS_GLACES=[];
     const $ = id => toiles[id] ??= { id, style:{}, width:0, height:0 };
     const window = { FRenderWebGPU: { create:(canvas, options)=>new Promise((resolve,reject)=>commandes.push({canvas, options, resolve,reject})) } };
@@ -163,7 +164,7 @@ test('une seule création WebGPU par périphérique, scène annulée et proprié
     const tailleGlaces = () => {}, libererVerre = () => {};
     ${construction}
     ${preparation}
-    return { regler:(p,c)=>{rendu=p;scene=c;}, libererRenduSecondaire, preparerGlaces };
+    return { reglages, regler:(p,c)=>{rendu=p;scene=c;}, libererRenduSecondaire, preparerGlaces };
   `)(commandes, installations,toiles);
   const a = principal(), b = principal(), premier = { decor:{} }, second = { decor:{} };
   rig.regler(a,premier);
@@ -178,8 +179,11 @@ test('une seule création WebGPU par périphérique, scène annulée et proprié
   assert.equal(commandes.length,2); assert.equal(commandes[1].options.sharedGpu,b.gpu);
   const final = moteur(); commandes[1].resolve(final);
   assert.equal(await actuel,true); assert.deepEqual(final.surfaces,['j1G','j1D','j2G','j2D']);
+  rig.reglages.vehicule='205';
+  assert.equal(await rig.preparerGlaces(true),true);
+  assert.deepEqual(final.surfaces.slice(4),['glace-c','glace-c2']);
   const annulee = rig.preparerGlaces(false,()=>{throw Error('annulée');});
   await assert.rejects(annulee,/annulée/);
-  assert.deepEqual(installations,[second]);assert.equal(commandes.length,2);
+  assert.deepEqual(installations,[second,second]);assert.equal(commandes.length,2);
   rig.libererRenduSecondaire();assert.equal(final.libere,1);
 });

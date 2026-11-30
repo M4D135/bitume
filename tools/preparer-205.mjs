@@ -183,6 +183,36 @@ function partiesDe(forme) {
   if (PARTIE_AIGUILLE.has(g)) return ['aiguilles', PARTIE_AIGUILLE.get(g)];
   throw new Error('groupe sans pièce : ' + g);
 }
+// Les quatre éléments mobiles du modèle r6 sont soudés par matériau à la caisse.
+// Séparer leurs composantes connexes entières avant la réduction préserve les pivots et la baie.
+function balaisImportes(forme) {
+  if (forme.group !== 'body' || forme.material !== 'Anthracite_mouldings') return null;
+  const sommets = new Map(), parents = new Map(), candidats = [];
+  const racine = t => { while (parents.get(t) !== t) t = parents.get(t); return t; };
+  for (const t of forme.triangles) {
+    const points = t.slice(0,3).map(p => p.map((v,k) => forme.centre[k]+v*forme.taille[k]));
+    if (!points.every(([x,y]) => x>.59 && x<.80 && y>.90 && y<1.09)) continue;
+    parents.set(t,t); candidats.push([t,points]);
+    for (const p of t.slice(0,3)) {
+      const cle = p.join(',');
+      if (sommets.has(cle)) parents.set(racine(t),racine(sommets.get(cle))); else sommets.set(cle,t);
+    }
+  }
+  const groupes = new Map(), resultat = new Set();
+  for (const [t,pts] of candidats) {
+    const cle=racine(t); let g=groupes.get(cle);
+    if (!g) groupes.set(cle,g={tri:[],lo:Infinity,hi:-Infinity});
+    g.tri.push(t); for (const p of pts) {g.lo=Math.min(g.lo,p[2]);g.hi=Math.max(g.hi,p[2]);}
+  }
+  const cibles=[[-.516,-.340],[-.613,-.322],[.068,.258],[-.029,.268]];
+  for (const [lo,hi] of cibles) {
+    const matches=[...groupes.values()].filter(g => Math.abs(g.lo-lo)<.005 && Math.abs(g.hi-hi)<.005);
+    if (matches.length!==1) throw Error('Bras ou lame avant de la 205 non identifié');
+    for (const t of matches[0].tri) resultat.add(t);
+  }
+  return resultat;
+}
+
 const pieces = {};
 const inconnus = new Set();
 for (const forme of modele.shapes) for (const partie of partiesDe(forme)) {
@@ -193,9 +223,16 @@ for (const forme of modele.shapes) for (const partie of partiesDe(forme)) {
   const propre = partie === 'roue' || partie === 'volant' || partie.startsWith('aiguille_');   // dans le repère du groupe
   const w = propre ? null : monde(forme.group);
   const c = forme.centre, t = forme.taille, axe = AXE_AIGUILLE.get(forme.group);
+  const balais = balaisImportes(forme);
   for (const tri of forme.triangles) {
+    if (balais?.has(tri)) continue;
     // tri : trois positions puis trois normales (que la préparation recalcule)
     const base = q.P.length / 3, L = [0, 1, 2].map(k => [c[0] + t[0] * tri[k][0], c[1] + t[1] * tri[k][1], c[2] + t[2] * tri[k][2]]);
+    // Le boîtier et le verre du miroir intérieur sont reposés ensemble sur la rotule.
+    // Le pied d’origine reste relié au pavillon.
+    if (forme.group === 'interior' && (forme.material === 'Mirror_silver' ||
+        (forme.material === 'cabin_satin_switches' && L.every(([x,y,z]) =>
+          x>.207 && x<.265 && y>1.119 && y<1.21 && Math.abs(z)<.115)))) continue;
     // Lames des aiguilles : un triangle seul, que le modèle montre des deux côtés (Blender, glTF). FERRO élimine les
     // faces arrière : tournées vers le conducteur (sens de l'axe du cadran), sinon quatre lames sur six disparaissent.
     // Le repère du groupe est orthonormé direct : retourner ici, c'est retourner dans la voiture.

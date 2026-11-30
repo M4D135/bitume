@@ -551,11 +551,14 @@
   function glacesCockpit(ev, dest, mod) {
     const M = attitudeDans(MS, ev), P = ev.p, gabarit = mod && mod.glaces || GLACES;
     const glaces = dest || gabarit.map(G => ({ k: G.k, coins: [trois(), trois(), trois(), trois()], centre: trois(), normale: trois(), droite: trois(), garantie: true }));
-    for (let i = 0; i < 2; i++) {
-      const G = gabarit[i], q = glaces[i];
+    glaces.length = gabarit.length;
+    for (let i = 0; i < gabarit.length; i++) {
+      const G = gabarit[i], q = glaces[i] || (glaces[i] = { coins: [trois(),trois(),trois(),trois()],
+        centre:trois(), normale:trois(), droite:trois() });
+      q.reglee = !!G.optique;
       q.k = G.k; q.garantie = G.garantie;
       for (let j = 0; j < 4; j++) monde(q.coins[j], M, G.coins[j], P);
-      monde(q.centre, M, G.c, P); tourne(q.normale, M, G.n); tourne(q.droite, M, G.w);
+      monde(q.centre, M, G.c, P); tourne(q.normale, M, G.optique || G.n); tourne(q.droite, M, G.w);
     }
     return glaces;
   }
@@ -1746,6 +1749,7 @@
     const pilote = !o.cockpit && !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
     poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
+    if (mod.balais && !o.casse && !o.cockpit && li !== SIMPLES) poserBalais(e, mod, M, ev, sortie, !!o.overlay);
     if (mod.conducteur && !sans && !o.casse && !o.cockpit && li !== SIMPLES)
       poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0, ev.pilote);
     if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
@@ -1984,6 +1988,7 @@
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
     if (mod.vehicule) {
       poserTable(tableDe(e, mod, etat.casse ? EPAVE : INTERIEUR, 3), M, ev, sortie, etat.roues, false, 0, null, sansPilote(mod, ev));
+      if (mod.balais && !etat.casse) poserBalais(e, mod, M, ev, sortie, true);
       if (mod.conducteur && !etat.casse && !sansPilote(mod, ev)) poserBrasConduite(e, mod, M, ev, sortie, true, etat.braquage ?? (etat.volant || 0) * .38, etat);
       if (mod.volant && !etat.casse) poserVolant(e, mod.volant, M, ev, sortie, etat);
       if (mod.aiguilles && mod.aiguilles.length && !etat.casse) poserAiguilles(e, mod.aiguilles, M, ev, sortie, etat);
@@ -2021,6 +2026,26 @@
     produitDans(b.monde, M, b.rotation); anglesDans(o.r, b.monde); sortie.push(o);
   }
 
+  function poserBalais(e, mod, M, ev, sortie, overlay) {
+    const cle = overlay ? 'balaisSiege' : 'balaisMonde';
+    let jeu = e[cle];
+    if (!jeu) jeu = e[cle] = { objets:mod.balais.map(b => ({shape:'bevel',mat:7,color:b.couleur,
+      p:trois(),r:trois(),s:[b.largeur,0,b.epaisseur],overlay,surface:'object'})),
+      a:trois(), b:trois(), axe:new Float64Array(4), centre:trois(), rotation:new Float64Array(9) };
+    const angle = B.voiture205.angleBalais(mod.surfaceVerre.cycleBalais);
+    for (let i=0; i<mod.balais.length; i++) {
+      const o=jeu.objets[i], a=jeu.a, b=jeu.b, R=jeu.rotation;
+      B.voiture205.segmentBalai(mod.balais[i],angle,a,b);
+      for (let k=0;k<3;k++) { jeu.axe[k]=b[k]-a[k]; jeu.centre[k]=(a[k]+b[k])*.5; }
+      const l=Math.hypot(jeu.axe[0],jeu.axe[1],jeu.axe[2]);
+      for (let k=0;k<3;k++) R[3+k]=jeu.axe[k]/l;
+      const nx=-.80*R[5],ny=.60*R[5],nz=.80*R[3]-.60*R[4],n=Math.hypot(nx,ny,nz);
+      R[0]=nx/n; R[1]=ny/n; R[2]=nz/n;
+      R[6]=R[1]*R[5]-R[2]*R[4]; R[7]=R[2]*R[3]-R[0]*R[5]; R[8]=R[0]*R[4]-R[1]*R[3];
+      monde(o.p,M,jeu.centre,ev.p); anglesPiloteProduit(o.r,M,R); o.s[1]=l+.001;
+      sortie.push(o);
+    }
+  }
   function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage, etat) {
     const cle = overlay ? 'brasSiege' : 'brasExterieur', pilote = mod.conducteur;
     let bras = e[cle];

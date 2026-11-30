@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '24'
       - name: Vérifier la géométrie et les gestes du pilote
-        run: node --test verifications/instruments-cadrans.test.mjs verifications/pilote-poignets.test.mjs verifications/voiture-205.test.mjs verifications/couverts-multiples.test.mjs verifications/botanique.test.mjs
+        run: node --test verifications/instruments-cadrans.test.mjs verifications/pilote-poignets.test.mjs verifications/voiture-205.test.mjs verifications/retroviseurs-reflexion.test.mjs verifications/couverts-multiples.test.mjs verifications/botanique.test.mjs
       - name: Conduire sur deux fenêtres dans Chrome WebGPU logiciel
         shell: pwsh
         run: |

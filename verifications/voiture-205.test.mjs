@@ -274,3 +274,44 @@ test('la colonne garde son inclinaison et le motif du volant tourne en vues cock
     }
   }
 });
+
+test('rétroviseurs 205 : le suiveur plein axe et celui qui dépasse à gauche se projettent au centre de leur glace', () => {
+  const mod = G.modele({numero: 7}), pose = {p:[0,0,0],cap:0}, glaces = V.glacesCockpit(pose,null,mod);
+  assert.deepEqual(Array.from(glaces,g=>g.k),[-1,1,0]);
+  for (const g of glaces) {
+    const incident = unitaire(Array.from(g.centre,(v,k)=>v-G.OEIL[k]));
+    const projection = point(incident,g.normale);
+    const rayon = incident.map((v,k)=>v-2*projection*g.normale[k]);
+    const suiveur = unitaire([-18,1.02,g.k*3.4].map((v,k)=>v-g.centre[k]));
+    assert(point(rayon,suiveur)>.99999);
+  }
+  assert.strictEqual(V.glacesCockpit(pose,glaces).length,2);
+  assert.strictEqual(V.glacesCockpit(pose,glaces,mod).length,3);
+});
+
+test('deux balais sur leurs pivots, vitesse selon la précipitation, retour au repos et dépôts localisés en WebGL2', () => {
+  const mod = G.modele({numero:7}), e=mod.surfaceVerre, lent={}, rapide={};
+  G.avancerBalais(e,.2,0);assert.equal(e.cycleBalais,0);
+  G.avancerBalais(lent,.2,.15);G.avancerBalais(rapide,.2,.95);
+  assert(rapide.cycleBalais>lent.cycleBalais);
+  const points=(i,t)=>{const a=[],b=[];G.segmentBalai(mod.balais[i],G.angleBalais(t),a,b);return [a,b];};
+  for(const i of [0,7]) {
+    assert.deepEqual(points(i,0)[0],points(i,.5)[0]);
+    assert(points(i+6,.5)[1][1]>points(i+6,0)[1][1]+.15);
+    for(let t=0;t<=1;t+=.025) for(const p of points(i+6,t)) {
+      assert(Math.abs(p[2])<.72 && p[1]<1.35 && p[1]>.89);
+    }
+  }
+  G.avancerBalais(e,.3,1);G.avancerBalais(e,1,0);assert.equal(G.angleBalais(e.cycleBalais),G.angleBalais(0));
+  vm.runInContext(fs.readFileSync(path.join(racine,'src/saute-vent-webgpu.js'),'utf8'),c);
+  const W=B.sauteVentWebGPU;W.preparerWebGL();
+  e.cycleBalais=.26;e.mouillage=e.neige=1;
+  const vitre={surfaceVerre:e,p:[0,0,0],r:[0,0,0],s:[1,1,1],overlay:true}, sortie=[vitre];
+  W.ajouterWebGL(sortie,e);
+  for(const mat of [7,19]){
+    const lots=sortie.filter(v=>v.mat===mat);assert(lots.length>=5);
+    const intact=lots.find(v=>v.secteur===-1);
+    assert(intact && lots.some(v=>v.alpha<intact.alpha*.12));
+    assert(lots.every(v=>v.overlay && v.p===vitre.p));
+  }
+});
