@@ -15,20 +15,20 @@
     "priorite": "0.2.343 déployé et vérifié en production sur https://bitume.estrasse.fr/ (7ba24a0, sha256 7f7a028fa7bd4ac6..., salon actif)."
   },
   "dernier_lot_verifie": {
-    "date": "2026-11-26",
-    "version": "0.2.343",
-    "sujet": "Décor cinéma (couloir 3D borné), enveloppe géométrique constante 9 circuits, zéro survol caméra (démo incluse), neige 3D ~50 cm et déploiement VPS",
-    "build_sha256": "7f7a028fa7bd4ac63f523bda51fd769ca8545d2fb80298bbb02038ba110e1797",
-    "rapport": "docs/reprise/rapports/ENVELOPPE-CINEMA-0343-MAC.json",
-    "banc_mac": "Metal-3 WebGPU, 9 circuits 1920x1080 Fine pluie + démo + neige 50 cm : 59,97–60,17 dessins/s, p95 17,2–17,7 ms, pire 17,5–19,2 ms, midRaceCreations 0 ; Retina 2880x1800 Ultra MSAA 4x : 59,97–59,99 FPS Forêts, 30,0–57,5 FPS Larche km 18",
+    "date": "2026-11-30",
+    "version": "0.2.388",
+    "sujet": "Raccords de Route sans fin, tunnels et feuillus rapprochés, instruments, gants et branches de la F1 et de la 205, rétroviseurs et balais de la 205",
+    "build_sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+    "rapport": "docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json",
+    "banc_mac": "Chrome WebGPU et WebGL2 sur Mac M5",
     "deploie_par_ce_lot": true
   },
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "etat_courant": {
-    "version_courante": "0.2.381",
+    "version_courante": "0.2.388",
     "version_candidate": null,
-    "version_publiee_signalee": "0.2.381",
-    "source_version_en_ligne": "docs/reprise/rapports/205-rallye-0.2.381/PRODUCTION.json",
+    "version_publiee_signalee": "0.2.388",
+    "source_version_en_ligne": "docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json",
     "physique": "p58",
     "physique_205": "205-g2",
     "moteur": "FERRO 0.3.44 (35 modules vérifiés)",
@@ -37,68 +37,48 @@
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "04a2b87f30146eac0ff6f1cc006eab6deba67282",
+    "commit_base": "af05dd6c865d3e4a69cc9d97e266e81478b1a2e6",
     "commit_sources_candidate": null,
     "branche_candidate": null,
-    "build_sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b",
-    "dernier_lot_clos": "Chemins de rallye dégagés et contacts terre sur les dix circuits, contrôle natif de la Route sans fin",
+    "build_sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+    "dernier_lot_clos": "Raccords de Route sans fin, tunnels et feuillus rapprochés, instruments, gants et branches de la F1 et de la 205, rétroviseurs et balais de la 205",
     "lot_actif": null,
     "prochaine_action": "Mesurer les transitions de la Route sans fin en roulant, le chargement à froid de Val-Brûlé et le cockpit sur iPhone physique.",
     "preuve_candidate": null,
-    "rapport": "docs/reprise/rapports/205-rallye-0.2.381/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json",
     "branche_courante": "main",
-    "runtime_main": "0.2.381",
+    "runtime_main": "0.2.388",
     "publication_candidate": null,
     "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json"
   },
   "publication": {
-    "version_signalee": "0.2.381",
-    "source": "docs/reprise/rapports/205-rallye-0.2.381/PRODUCTION.json",
-    "statut": "deploie_et_verifie",
+    "version_signalee": "0.2.388",
+    "source": "docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json",
+    "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
-    "portee_autorisation": "Lot 205, garage, météo et rallye après vérification.",
-    "commit_deploye": "04a2b87f30146eac0ff6f1cc006eab6deba67282",
-    "sha256": "a6add007a999db6d14d2349f9cc89e39a4004b5f6ebae864780962151f323a1b"
+    "portee_autorisation": "Lot ordinateur, modèle et cockpit de la 205, après vérification",
+    "commit_deploye": "af05dd6c865d3e4a69cc9d97e266e81478b1a2e6",
+    "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c"
   },
   "qualification": {
-    "version": "0.2.371",
-    "statut": "ombres_corrigees_criteres_cadence_non_atteints",
-    "commit_sources": "67c5b8c3d99cd7fab6baea5b707f76292354e243",
-    "moteur": "FERRO 0.3.41",
-    "moteur_commit": "09fa26ce60231e07bebfcf9babe4052999e6ad31",
-    "build_octets": 20577459,
-    "build_sha256": "7fc0c99a47700799ae68e071502a77264da96b647bc5e958b06b78536f712e47",
-    "reconstruction_identique": true,
+    "version": "0.2.388",
+    "statut": "validee",
+    "commit_sources": "af05dd6c865d3e4a69cc9d97e266e81478b1a2e6",
+    "moteur": "FERRO 0.3.44",
     "moteur_modules_verifies": 35,
-    "geometrie": {
-      "paires_ciel_recevables": 36,
-      "circuits": 9
-    },
-    "fps_mac_qualifies": false,
-    "p95_ms": [
-      17.2,
-      17.7
+    "build_octets": 21092358,
+    "build_sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+    "reconstruction_identique": true,
+    "rapport": "docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json",
+    "suites_mac": 274,
+    "github": [
+      "https://github.com/M4D135/bitume/actions/runs/46392508071",
+      "https://github.com/M4D135/bitume/actions/runs/46392508154"
     ],
-    "pire_ms": 17.8,
-    "circuits_aux_seuils": 0,
-    "essai_utilisateur_valide": false,
-    "suite_mac": {
-      "fichiers": 273,
-      "reussis": 226,
-      "echecs": 47,
-      "nouveaux": [],
-      "corriges": []
-    },
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",
-    "reception_mac_m5": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/mesures.json",
-    "limites": [
-      "Stabilité temporelle examinée sur deux films de douze secondes de l’Ovale.",
-      "Le témoin de présentation dépasse lui aussi le seuil de cadence.",
-      "Les réserves sur les poses supplémentaires, le partage et la 205 restent consignées dans la réception 0.2.370."
-    ]
+    "limites": "Runner Windows 2025, Chrome et SwiftShader. Pas de mesure de cadence sur carte graphique de PC."
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",

@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 30 novembre 2026, Bitume 0.2.388 en production
+
+La F1 et la 205 utilisent les mêmes gants gris. Les deux branches latérales de la F1 passent sous la prise. Sur la 205, le pilote desserre les doigts pour laisser filer les branches pendant les grands braquages. Les tests de collision sur les surfaces affichées couvrent 380 poses de la F1 et 1 134 poses de la 205. En cockpit, le rétroviseur central vise la voie arrière et le gauche montre le dépassement. Les deux balais dégagent la pluie et la neige sur le verre, en WebGPU et en WebGL2.
+
+La prochaine fenêtre de Route sans fin se prépare pendant la conduite. La transition lumineuse des tunnels s’étale autour des portails et les feuillus proches montrent leurs rameaux. Dans la monoplace, le compteur digital est espacé des manomètres. Les 274 suites Mac et la qualification Linux et Windows sont passées. [Réception de la production et mesures](docs/reprise/rapports/ordinateur-0.2.388/PRODUCTION.json).
+
 ## 30 novembre 2026, Bitume 0.2.381 en production
 
 Sur le Grand Huit, la 205 restait arrêtée contre un tronc au milieu du premier chemin. Elle rejoint maintenant la piste en 42 s sur le sec, 66 s dans la boue et 44 s sur la neige avec le pilote de mesure. Les corrections couvrent aussi les portiques, les rochers et les arches. À Marseille et Larche, la grille du terrain dégage la bande de terre aux raccords de tuiles.

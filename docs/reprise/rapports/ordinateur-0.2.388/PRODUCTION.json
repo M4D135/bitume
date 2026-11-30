@@ -1,0 +1,655 @@
+{
+  "version": "0.2.388",
+  "verificationUTC": "2026-11-30T10:06:12+00:00",
+  "commitDeploye": "af05dd6c865d3e4a69cc9d97e266e81478b1a2e6",
+  "site": "https://bitume.estrasse.fr/",
+  "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+  "octetsHTML": 21092358,
+  "versionPrecedente": "0.2.381",
+  "reconstructionIdentique": true,
+  "FERRO": "0.3.44",
+  "qualification": {
+    "suitesMac": 274,
+    "erreursMac": 0,
+    "github": [
+      {
+        "nom": "Cockpit et Route sans fin sur Windows",
+        "id": 46392508071,
+        "url": "https://github.com/M4D135/bitume/actions/runs/46392508071",
+        "etat": "completed",
+        "resultat": "success",
+        "jobs": [
+          [
+            "windows",
+            "completed",
+            "success",
+            141758204945
+          ]
+        ]
+      },
+      {
+        "nom": "Qualification BITUME",
+        "id": 46392508154,
+        "url": "https://github.com/M4D135/bitume/actions/runs/46392508154",
+        "etat": "completed",
+        "resultat": "success",
+        "jobs": [
+          [
+            "Suites Node · lot 2/4",
+            "completed",
+            "success",
+            141766491293
+          ],
+          [
+            "Suites Node · lot 3/4",
+            "completed",
+            "success",
+            141766493617
+          ],
+          [
+            "Suites Node · lot 4/4",
+            "completed",
+            "success",
+            141766494383
+          ],
+          [
+            "Suites Node · lot 1/4",
+            "completed",
+            "success",
+            141766494835
+          ],
+          [
+            "Démarrage du jeu publié dans Chrome WebGPU",
+            "completed",
+            "success",
+            141766574822
+          ],
+          [
+            "qualification",
+            "completed",
+            "success",
+            141770955837
+          ]
+        ]
+      }
+    ],
+    "machineMac": "MacBook Air M5, Chrome",
+    "windows": "Runner Windows 2025, Chrome et SwiftShader. Pas de mesure de cadence sur carte graphique de PC.",
+    "budgetDecoration": {
+      "seuilMs": 150,
+      "premierEssai": {
+        "plateforme": "Ubuntu x64",
+        "circuit": "Val-Brûlé",
+        "ms": 175.3,
+        "fichier": "verifications/nappes-decor.test.mjs",
+        "suitesParLot": [
+          {
+            "nom": "Suites Node · lot 3/4",
+            "conclusion": "success"
+          },
+          {
+            "nom": "Suites Node · lot 1/4",
+            "conclusion": "success"
+          },
+          {
+            "nom": "Suites Node · lot 4/4",
+            "conclusion": "success"
+          },
+          {
+            "nom": "Suites Node · lot 2/4",
+            "conclusion": "failure"
+          },
+          {
+            "nom": "Démarrage du jeu publié dans Chrome WebGPU",
+            "conclusion": "success"
+          },
+          {
+            "nom": "qualification",
+            "conclusion": "failure"
+          }
+        ]
+      },
+      "mesureIndependanteMemeCommit": {
+        "plateforme": "linux",
+        "architecture": "x64",
+        "node": "v24.22.3",
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
+        "mesures": [
+          {
+            "nom": "Val-Brûlé",
+            "ms": 105.3,
+            "nappes": 117
+          },
+          {
+            "nom": "Port-Sable",
+            "ms": 79.8,
+            "nappes": 104
+          },
+          {
+            "nom": "Haut-Col",
+            "ms": 90.2,
+            "nappes": 176
+          },
+          {
+            "nom": "Route-des-Cimes",
+            "ms": 109.7,
+            "nappes": 277
+          }
+        ]
+      },
+      "relance": "Même commit et même budget de 150 ms."
+    }
+  },
+  "receptionHTTP": [
+    {
+      "accepte": "gzip, deflate, br, zstd",
+      "codage": "br",
+      "octets": 4714498,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br, gzip",
+      "codage": "br",
+      "octets": 4714498,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br",
+      "codage": "br",
+      "octets": 4714498,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    },
+    {
+      "accepte": "gzip",
+      "codage": "gzip",
+      "octets": 6272321,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    },
+    {
+      "accepte": "br;q=0, gzip",
+      "codage": "gzip",
+      "octets": 6272321,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    },
+    {
+      "accepte": "zstd",
+      "codage": "zstd",
+      "octets": 6547693,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    },
+    {
+      "accepte": "identity",
+      "codage": "identity",
+      "octets": 21092358,
+      "decompresse": 21092358,
+      "sha256": "07481366cc67ee5f0a57066d85b1a65bdde7e10f4f8f0f2fc33934a09998ad7c",
+      "revalidation": 304
+    }
+  ],
+  "salonWebSocket": "ouvert",
+  "miroirsEtEssuieGlaces": {
+    "public388": {
+      "centre": {
+        "moteur": "webgpu",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 0,
+        "eau": 0,
+        "neige": 0
+      },
+      "gauche": {
+        "moteur": "webgpu",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 0,
+        "eau": 0,
+        "neige": 0
+      },
+      "libre": {
+        "moteur": "webgpu",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 0,
+        "eau": 0,
+        "neige": 0
+      },
+      "pluie": {
+        "moteur": "webgpu",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 1.48625,
+        "eau": 0.6461915344607081,
+        "neige": 0
+      },
+      "neige": {
+        "moteur": "webgpu",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 1.3291666666666668,
+        "eau": 0,
+        "neige": 0.39905944486217304
+      }
+    },
+    "public388-gl": {
+      "centre": {
+        "moteur": "webgl2",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 0,
+        "eau": 0,
+        "neige": 0
+      },
+      "gauche": {
+        "moteur": "webgl2",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 0,
+        "eau": 0,
+        "neige": 0
+      },
+      "libre": {
+        "moteur": "webgl2",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 0,
+        "eau": 0,
+        "neige": 0
+      },
+      "pluie": {
+        "moteur": "webgl2",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 1.48625,
+        "eau": 0.6461915344607081,
+        "neige": 0
+      },
+      "neige": {
+        "moteur": "webgl2",
+        "retroGauche": [
+          353,
+          549,
+          90,
+          40
+        ],
+        "retroInterieur": [
+          964,
+          383,
+          208,
+          50
+        ],
+        "phaseEssuieGlaces": 1.3291666666666668,
+        "eau": 0,
+        "neige": 0.39905944486217304
+      }
+    }
+  },
+  "gantCommunF1Et205": {
+    "n": 1454,
+    "tri": 2936,
+    "composantes": 1,
+    "aretesAnormales": 0
+  },
+  "controleDesBranches": {
+    "monoplacePoses": 380,
+    "balayageMonoplaceComplementaire": {
+      "poses": 2091,
+      "directions": 41,
+      "phasesLevier": 51,
+      "passage": "2 vers 3",
+      "intersections": 0
+    },
+    "positions205": 1134,
+    "mainsParPose": 2,
+    "intersectionsMesurees": 0,
+    "capturesProduction": [
+      {
+        "id": "205",
+        "label": "droit",
+        "mains": [
+          {
+            "forme": "bitume-main-gant-g",
+            "position": [
+              -424.37838542131516,
+              2.9335370575873707,
+              -659.7314663567789
+            ]
+          },
+          {
+            "forme": "bitume-main-gant-d",
+            "position": [
+              -424.2056937721146,
+              2.9321900236578093,
+              -659.459921630189
+            ]
+          }
+        ]
+      },
+      {
+        "id": "205",
+        "label": "braquage",
+        "mains": [
+          {
+            "forme": "bitume-main-gant-g",
+            "position": [
+              -424.34461736212,
+              2.787950418190346,
+              -659.671873465825
+            ]
+          },
+          {
+            "forme": "bitume-main-gant-d-prise-3",
+            "position": [
+              -424.1849773109376,
+              3.058883161499644,
+              -659.5884854322659
+            ]
+          }
+        ]
+      },
+      {
+        "id": "205",
+        "label": "rapport",
+        "mains": [
+          {
+            "forme": "bitume-main-gant-g",
+            "position": [
+              -424.265677221861,
+              2.8924616072365925,
+              -659.8026799028559
+            ]
+          },
+          {
+            "forme": "bitume-main-gant-d-prise-6",
+            "position": [
+              -424.2562956211416,
+              2.7191535841249785,
+              -659.2143357701493
+            ]
+          }
+        ]
+      },
+      {
+        "id": "monoplace",
+        "label": "droit",
+        "mains": [
+          {
+            "forme": "bitume-main-gant-g",
+            "position": [
+              -423.48322641183694,
+              2.6880163623732223,
+              -659.865426304194
+            ]
+          },
+          {
+            "forme": "bitume-main-gant-d",
+            "position": [
+              -423.3398684832177,
+              2.687025251452919,
+              -659.6398366015858
+            ]
+          }
+        ]
+      },
+      {
+        "id": "monoplace",
+        "label": "braquage",
+        "mains": [
+          {
+            "forme": "bitume-main-gant-g",
+            "position": [
+              -423.4060356840529,
+              2.810425627869603,
+              -659.8076519150641
+            ]
+          },
+          {
+            "forme": "bitume-main-gant-d",
+            "position": [
+              -423.39118752624285,
+              2.5627986899444024,
+              -659.7081349630149
+            ]
+          }
+        ]
+      },
+      {
+        "id": "monoplace",
+        "label": "rapport",
+        "mains": [
+          {
+            "forme": "bitume-main-gant-g",
+            "position": [
+              -423.4539665104709,
+              2.7132436356431975,
+              -659.8800606933223
+            ]
+          },
+          {
+            "forme": "bitume-main-gant-d-prise-16",
+            "position": [
+              -423.46737288590856,
+              2.6077949011663235,
+              -659.5591910144122
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "raccords": {
+    "banc": "Graine 18496, trois changements de fenêtre accélérés sur le Mac M5. pire et p95 en millisecondes.",
+    "temoinAvant": [
+      {
+        "graine": 18496,
+        "ori": 0,
+        "oriApres": 0,
+        "worker": true,
+        "pire": 432.39999999999964,
+        "p95": 17.600000000000364,
+        "bascule": {},
+        "phase": "course",
+        "surface": "piste",
+        "corps": true
+      },
+      {
+        "graine": 18496,
+        "ori": 0,
+        "oriApres": 0,
+        "worker": true,
+        "pire": 33.39999999999782,
+        "p95": 17.600000000002183,
+        "bascule": {
+          "nappes": 5.2,
+          "lots": 1,
+          "preparer": 3.9,
+          "prairie": 0,
+          "retro": 1.6,
+          "total": 11.7
+        },
+        "phase": "course",
+        "surface": "piste",
+        "corps": true
+      },
+      {
+        "graine": 18496,
+        "ori": 0,
+        "oriApres": 0,
+        "worker": true,
+        "pire": 34.30000000000291,
+        "p95": 17.69999999999709,
+        "bascule": {
+          "nappes": 6.8,
+          "lots": 2.1,
+          "preparer": 3.9,
+          "prairie": 0,
+          "retro": 1.8,
+          "total": 12.8
+        },
+        "phase": "course",
+        "surface": "piste",
+        "corps": true
+      }
+    ],
+    "sitePublie": [
+      {
+        "graine": 18496,
+        "ori": 0,
+        "oriApres": 0,
+        "worker": true,
+        "pire": 18.800000000000182,
+        "p95": 18.100000000000364,
+        "bascule": {
+          "nappes": 4,
+          "lots": 0.1,
+          "preparer": 1.3,
+          "prairie": 0,
+          "retro": 0.7,
+          "total": 6.1
+        },
+        "phase": "course",
+        "surface": "piste",
+        "corps": true
+      },
+      {
+        "graine": 18496,
+        "ori": 0,
+        "oriApres": 1578,
+        "worker": true,
+        "pire": 31.900000000001455,
+        "p95": 18.200000000000728,
+        "bascule": {
+          "nappes": 4.8,
+          "lots": 1.3,
+          "preparer": 4.3,
+          "prairie": 0,
+          "retro": 1.2,
+          "total": 11.6
+        },
+        "phase": "course",
+        "surface": "piste",
+        "corps": true
+      },
+      {
+        "graine": 18496,
+        "ori": 1578,
+        "oriApres": 5382,
+        "worker": true,
+        "pire": 18.700000000000728,
+        "p95": 18.399999999997817,
+        "bascule": {
+          "nappes": 6.3,
+          "lots": 1.3,
+          "preparer": 4.3,
+          "prairie": 0,
+          "retro": 1.5,
+          "total": 11.6
+        },
+        "phase": "course",
+        "surface": "piste",
+        "corps": true
+      }
+    ]
+  }
+}
