@@ -9,13 +9,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: commandes-xbox-${{ github.ref }}
+  group: commandes-xbox-macos-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   xbox:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capture-xbox]')
-    runs-on: ubuntu-latest
+    runs-on: macos-15
+    env:
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -31,14 +33,14 @@ jobs:
           mkdir -p qualification-xbox
           git rev-parse HEAD > qualification-xbox/COMMIT.txt
           node --version > qualification-xbox/ENVIRONNEMENT.txt
-          google-chrome --version >> qualification-xbox/ENVIRONNEMENT.txt
+          "$CHROME" --version >> qualification-xbox/ENVIRONNEMENT.txt
           python3 construire.py > qualification-xbox/reconstruction-1.log 2>&1
-          sha256sum dist/bitume.html > qualification-xbox/HTML-SHA256.txt
+          shasum -a 256 dist/bitume.html > qualification-xbox/HTML-SHA256.txt
           git diff --exit-code -- src/ construire.py VERSION.json SIZE.json dist/ FERRO.lock.json
           python3 construire.py > qualification-xbox/reconstruction-2.log 2>&1
-          sha256sum --check qualification-xbox/HTML-SHA256.txt
+          shasum -a 256 --check qualification-xbox/HTML-SHA256.txt
           git diff --exit-code -- src/ construire.py VERSION.json SIZE.json dist/ FERRO.lock.json
-          sha256sum tools/controle-visuel.mjs tools/qualification/demarrage-mobile.mjs tools/qualification/commandes-xbox.mjs > qualification-xbox/OUTILS-SHA256.txt
+          shasum -a 256 tools/controle-visuel.mjs tools/qualification/demarrage-mobile.mjs tools/qualification/commandes-xbox.mjs > qualification-xbox/OUTILS-SHA256.txt
       - name: Verifier les commandes et les parcours PC conserves
         shell: bash
         run: |
@@ -49,22 +51,15 @@ jobs:
           done
       - name: Parcourir le vrai jeu avec le profil Xbox 4K et la manette virtuelle
         shell: bash
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/bitume-xbox-browser" --no-save --ignore-scripts playwright@1.62.1 > qualification-xbox/installation.log 2>&1
-          sudo apt-get -qq update
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
-          shopt -s nullglob
-          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
-          test "${#pilotes[@]}" -eq 1
-          export VK_DRIVER_FILES="${pilotes[0]}"
-          test -r "$VK_DRIVER_FILES"
-          echo "Pilote Mesa : $VK_DRIVER_FILES" >> qualification-xbox/ENVIRONNEMENT.txt
-          NODE_PATH="$RUNNER_TEMP/bitume-xbox-browser/node_modules" timeout --signal=TERM --kill-after=20s 20m xvfb-run -a -s '-screen 0 3840x2160x24' node tools/qualification/commandes-xbox.mjs \
+          NODE_PATH="$RUNNER_TEMP/bitume-xbox-browser/node_modules" node tools/qualification/commandes-xbox.mjs \
             --url "file://$GITHUB_WORKSPACE/dist/bitume.html" --sortie qualification-xbox/images \
-            --pilote vulkan-mesa --chrome /usr/bin/google-chrome > qualification-xbox/parcours.log 2>&1
-          sha256sum --check qualification-xbox/HTML-SHA256.txt
-          sha256sum --check qualification-xbox/OUTILS-SHA256.txt
+            --pilote native --chrome "$CHROME" > qualification-xbox/parcours.log 2>&1
+          shasum -a 256 --check qualification-xbox/HTML-SHA256.txt
+          shasum -a 256 --check qualification-xbox/OUTILS-SHA256.txt
       - name: Conserver rapports et images meme en cas d'echec
         if: always()
         uses: actions/upload-artifact@v4

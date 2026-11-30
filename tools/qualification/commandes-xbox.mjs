@@ -28,7 +28,7 @@ export function optionsCommandesXbox(argv) {
   o.sortie = path.resolve(o.sortie);
   o.chrome ||= process.env.CHROME || '/usr/bin/google-chrome';
   o.pilote ||= 'swiftshader';
-  if (!['swiftshader', 'vulkan-mesa'].includes(o.pilote)) throw new Error('Pilote logiciel Xbox inconnu : ' + o.pilote);
+  if (!['swiftshader', 'vulkan-mesa', 'native'].includes(o.pilote)) throw new Error('Pilote Xbox inconnu : ' + o.pilote);
   return o;
 }
 
@@ -117,13 +117,13 @@ export async function qualifierCommandesXbox(o) {
   const rapport = { format: 'bitume-commandes-xbox-1', statut: 'en_cours',
     commit: execFileSync('git', ['-C', racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     htmlSha256: hash(), pilote: o.pilote, controles: [], captures: [], erreurs: [], limites: [
-      'Chrome avec pilote logiciel ' + o.pilote + ', identité Xbox Edge, écran CSS 4K et Gamepad API virtuels ; console et manette physiques non qualifiées.',
+      'Chrome avec pilote ' + o.pilote + ', identité Xbox Edge, écran CSS 4K et Gamepad API virtuels ; console et manette physiques non qualifiées.',
       'Temps rAF commandé : aucune mesure ni promesse de FPS matériels.',
       'Les observateurs comptent les appels et copient les commandes ; les fonctions natives et leurs résultats restent exécutés.',
       'La démonstration automatique est désactivée en mémoire pour garder le parcours stable ; aucun profil graphique n’est préchargé.'
     ] };
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const presentation = o.pilote === 'vulkan-mesa' ? 'vulkan-mesa-blit' : 'swiftshader-standard';
+  const presentation = { native: 'native', 'vulkan-mesa': 'vulkan-mesa-blit', swiftshader: 'swiftshader-standard' }[o.pilote];
   const args = ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsPresentationWebGPU(presentation)];
   // Comme page-essai, laisser compiler le shader sur CPU, sous le délai global du job.
   if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
@@ -258,8 +258,12 @@ export async function qualifierCommandesXbox(o) {
     const { gpu } = await diagnostic.send('SystemInfo.getInfo');
     await diagnostic.detach();
     rapport.adaptateur = { webgpu: q.adaptateur, gl: gpu.auxAttributes.glRenderer, devices: gpu.devices };
-    assert.match(JSON.stringify(rapport.adaptateur), o.pilote === 'vulkan-mesa' ? /llvmpipe|lavapipe/i : /swiftshader/i,
-      'adaptateur logiciel effectivement utilisé');
+    if (o.pilote === 'native') {
+      assert.match(q.adaptateur, /apple/i, 'adaptateur WebGPU Apple du runner macOS');
+    } else {
+      assert.match(JSON.stringify(rapport.adaptateur), o.pilote === 'vulkan-mesa' ? /llvmpipe|lavapipe/i : /swiftshader/i,
+        'adaptateur logiciel effectivement utilisé');
+    }
     noter('Premier démarrage Xbox 4K avec détection WebGPU et framebuffer borné', { observation: q });
     await capture('titre-xbox-4k');
 
