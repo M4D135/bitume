@@ -235,7 +235,7 @@
     return [r, g, b];
   }
 
-  function terrain(c, th, interroger, g, ecologie, organique) {
+  function terrain(c, th, interroger, g, ecologie, organique, gardeTuiles) {
     if (!c || c.id !== 'marseille') return null;
     const saison = (g && typeof g === 'object' && g.saison) || null;
     const decorCinema = !!(g && typeof g === 'object' && g.decorCinema);
@@ -245,6 +245,11 @@
     const TILE = 192;
     const RANGE = horizonMode === 'couloir' ? 360 : 420;
     const gr = _buildGrilleRoute(c);
+    const limiter = gardeTuiles?.(G);
+    const sommetGrille = (x,z) => {
+      const h = _H(x,z,gr,c);
+      return limiter ? limiter(x,z,h) : h;
+    };
     const liste = [];
 
     const tuilesActives = new Map(), solParTuile = new Map();
@@ -296,7 +301,7 @@
 
       for (let k = 0; k < N_SIDE; k++) {
         for (let j = 0; j < N_SIDE; j++) {
-          const wy = _H(tileX0 + j * G, tileZ0 + k * G, gr, c);
+          const wy = sommetGrille(tileX0 + j * G, tileZ0 + k * G);
           hArr[k * N_SIDE + j] = wy;
           if (wy < nyMin) nyMin = wy;
           if (wy > nyMax) nyMax = wy;
@@ -314,10 +319,10 @@
           const idx = k * N_SIDE + j;
           const wx = tileX0 + j * G, wz = tileZ0 + k * G;
           const wy = hArr[idx];
-          const hL = j > 0 ? hArr[idx - 1] : _H(wx - G, wz, gr, c);
-          const hR = j < N_SIDE - 1 ? hArr[idx + 1] : _H(wx + G, wz, gr, c);
-          const hD = k > 0 ? hArr[idx - N_SIDE] : _H(wx, wz - G, gr, c);
-          const hU = k < N_SIDE - 1 ? hArr[idx + N_SIDE] : _H(wx, wz + G, gr, c);
+          const hL = j > 0 ? hArr[idx - 1] : sommetGrille(wx - G, wz);
+          const hR = j < N_SIDE - 1 ? hArr[idx + 1] : sommetGrille(wx + G, wz);
+          const hD = k > 0 ? hArr[idx - N_SIDE] : sommetGrille(wx, wz - G);
+          const hU = k < N_SIDE - 1 ? hArr[idx + N_SIDE] : sommetGrille(wx, wz + G);
           let dnx = hL - hR, dny = 2 * G, dnz = hD - hU;
           const nl = Math.hypot(dnx, dny, dnz) || 1;
           dnx /= nl; dny /= nl; dnz /= nl;

@@ -30,21 +30,36 @@
       }
     } else {
       const debut = c.ouvert ? c.depart : 0, fin = c.ouvert ? c.arrivee : c.longueur, tiers = (fin - debut) / 3;
+      // Une épingle peut repasser devant le flanc d'une galerie plusieurs
+      // centaines de mètres plus loin sur l'itinéraire principal.
+      const massif = [];
+      for (const t of c.couverts || (c.tunnel ? [c.tunnel] : [])) {
+        for (let s = t.debut - 22; s <= t.fin + 22; s += 16) massif.push(B.circuit.point(c, s, 0));
+      }
       for (let k = 0; k < 3; k++) {
         const l = Math.min(tiers * .43, 245 + 110 * hasard(seed, k));
         let meilleur, penalite = Infinity;
         for (let j = 0; j < 20; j++) {
           const s = debut + k * tiers + tiers * (.08 + .5 * j / 20);
           for (const cote of [1,-1]) {
+            const candidat = chemin(seed, k, s, l, cote);
             let cout = hasard(seed + k, j + cote) * .6;
             for (let d = 0; d <= l + 10; d += 10) {
               const a = s + d, i = Math.min(c.n-1, Math.floor(a / c.pas)), courbe = c.courbure[i];
+              if (massif.length) {
+                const q = B.circuit.point(c, a, axe(c, candidat, a));
+                if (massif.some(m => (m[0]-q[0])**2 + (m[2]-q[2])**2 < 60*60 && q[1] < m[1]+36)) cout += 100;
+              }
               cout += Math.abs(c.devers[i]) + Math.max(0, courbe * cote) * 10;
-              if (courbe * cote > .013 || B.circuit.dansCouvert(c, a, 12) ||
+              // Les roches des portails dépassent la couverture. Le bassin du
+              // Vieux-Port et l’enceinte de départ accueillent des ouvrages fixes.
+              if (courbe * cote > .013 || B.circuit.dansCouvert(c, a, 70) ||
+                  (c.id === 'marseille' && a < 830) ||
+                  (c.stands && Math.abs(B.circuit.ecart(c, 0, a)) < 300) ||
                   (c.stands && a > c.stands.debut-25 && a < c.stands.fin+25 && cote === (c.stands.cote || 1)) ||
                   c.croisement && (Math.abs(a-c.croisement.haut)<85 || Math.abs(a-c.croisement.bas)<55)) cout += 100;
             }
-            if (cout < penalite) { penalite = cout; meilleur = chemin(seed, k, s, l, cote); }
+            if (cout < penalite) { penalite = cout; meilleur = candidat; }
           }
         }
         chemins.push(meilleur);
@@ -60,6 +75,51 @@
     }
     c.rallye = { chemins, indices };
     return c.rallye;
+  }
+  // Emprise réelle des rubans auxiliaires dans le plan monde. La projection sur la
+  // grande route seule peut sélectionner l'autre bras d'un huit ou une épingle.
+  const emprises = new WeakMap();
+  function emprise(c) {
+    if (!c.rallye?.chemins.length) return null;
+    if (emprises.has(c.rallye)) return emprises.get(c.rallye);
+    const taille = 32, cellules = new Map();
+    for (const p of c.rallye.chemins) {
+      const debut = Math.max(0, p.debut), fin = Math.min(c.longueur, p.fin);
+      if (fin <= debut) continue;
+      const point = s => B.circuit.point(c, s, axe(c, p, s));
+      let a = point(debut);
+      for (let s = debut; s < fin;) {
+        s = Math.min(fin, s + c.pas);
+        const b = point(s), dx = b[0] - a[0], dz = b[2] - a[2], largeur = p.largeur * .5;
+        const segment = { x: a[0], z: a[2], dx, dz, longueur2: dx*dx + dz*dz, largeur };
+        const x0 = Math.floor((Math.min(a[0], b[0]) - largeur) / taille), x1 = Math.floor((Math.max(a[0], b[0]) + largeur) / taille);
+        const z0 = Math.floor((Math.min(a[2], b[2]) - largeur) / taille), z1 = Math.floor((Math.max(a[2], b[2]) + largeur) / taille);
+        for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+          const cle = x + ',' + z;
+          let liste = cellules.get(cle);
+          if (!liste) cellules.set(cle, liste = []);
+          liste.push(segment);
+        }
+        a = b;
+      }
+    }
+    const touche = (x, z, rayon) => {
+      const x0 = Math.floor((x - rayon) / taille), x1 = Math.floor((x + rayon) / taille);
+      const z0 = Math.floor((z - rayon) / taille), z1 = Math.floor((z + rayon) / taille);
+      for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+        const liste = cellules.get(ix + ',' + iz);
+        if (!liste) continue;
+        for (const q of liste) {
+          const dx = x - q.x, dz = z - q.z;
+          const t = q.longueur2 > 0 ? Math.max(0, Math.min(1, (dx*q.dx + dz*q.dz) / q.longueur2)) : 0;
+          const ex = dx - t*q.dx, ez = dz - t*q.dz, limite = q.largeur + rayon;
+          if (ex*ex + ez*ez <= limite*limite) return true;
+        }
+      }
+      return false;
+    };
+    emprises.set(c.rallye, touche);
+    return touche;
   }
   function a(c, s) {
     const r = c.rallye;
@@ -77,5 +137,5 @@
     const mouille = sec + (humide-sec)*Math.min(1, chaussee.eau*1.6);
     return mouille + (neige-mouille)*chaussee.neige;
   }
-  B.rallye = { installer, axe, a, surTerre, etatSol, adherence };
+  B.rallye = { installer, axe, emprise, a, surTerre, etatSol, adherence };
 })(globalThis.BITUME = globalThis.BITUME || {});

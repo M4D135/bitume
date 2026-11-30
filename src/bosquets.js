@@ -329,7 +329,7 @@
         const ux=V[b]-V[a], uz=V[b+2]-V[a+2], vx=V[d]-V[a], vz=V[d+2]-V[a+2];
         const det=ux*vz-uz*vx;
         const rayon=Math.min(genre==='lande'?3.8:9.2,Math.abs(det)/(2.5*Math.max(Math.hypot(ux,uz),Math.hypot(vx,vz),Math.hypot(vx-ux,vz-uz))));
-        if (!(rayon>1.3) || q.d<c.largeur/2+margeRoute+rayon || occupe(x,z,rayon)) continue;
+        if (!(rayon>1.3) || q.d<c.largeur/2+margeRoute+rayon || occupe(x,z,rayon) || options?.surChemin?.(x,z,rayon)) continue;
         if(Math.abs(B.circuit.ecart(c,0,s))<(leger?320:185) && q.d<(leger?100:34)) continue;
         if(c.id==='marseille') {
           const cote=-(x-c.x[q.i])*Math.sin(c.cap[q.i])+(z-c.z[q.i])*Math.cos(c.cap[q.i]);

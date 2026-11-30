@@ -123,12 +123,17 @@
     return true;
   }
 
-  function trouverLigneDroite(c, secteur, fraction, demiPortee = 0) {
+  function trouverLigneDroite(c, secteur, fraction, demiPortee = 0, margeRallye = 0) {
+    const surChemin = margeRallye && c.rallye && B.rallye.emprise(c);
     let bestS = -1, bestK = Infinity;
     const secteurs = secteur && B.saisons?.secteurs?.(c);
     for (let k = 0; k < 36; k++) {
       const s = secteur ? secteur.position(fraction, k * 115) : (c.longueur * fraction + k * 115) % c.longueur;
       if (!horsZoneDepart(c, s)) continue;
+      if (surChemin) {
+        const site = B.circuit.echantillon(c, s);
+        if (surChemin(site.x, site.z, margeRallye)) continue;
+      }
       if (B.circuit.dansCouvert && B.circuit.dansCouvert(c, s, 45)) continue;
       let ak = 0, libre = true;
       for (let d = -demiPortee; d <= demiPortee; d += 8) {
@@ -140,7 +145,7 @@
       if (!libre) continue;
       if (ak < bestK) { bestK = ak; bestS = s; }
     }
-    if (bestS < 0 && (secteur || demiPortee)) return null;
+    if (bestS < 0 && (secteur || demiPortee || surChemin)) return null;
     if (bestS < 0) bestS = Math.max(400, Math.min(c.longueur - 400, c.longueur * 0.45));
     return { ...B.circuit.echantillon(c, bestS), s: bestS };
   }
@@ -292,7 +297,7 @@
       marquer('Château des Highlands', site.x, site.y + 14, site.z, 105, 42);
     } else if (theme === 'sierra') {
       // Grande Arche de Grès Naturelle au-dessus d'une droite HORS zone départ/stands
-      const f = trouverLigneDroite(c, outils.secteur, 0.45);
+      const f = trouverLigneDroite(c, outils.secteur, 0.45, 0, 65);
       if (!f) return compte;
       if (!B.lieux) return compte;
       const repere = D.cadre(c, Math.round(f.s / c.pas));

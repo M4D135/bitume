@@ -1,6 +1,7 @@
 // Géométrie visible et collisions du circuit en huit, du tremplin et de ses itinéraires bis.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {verifierCouloir} from './helpers/couloir-rallye.mjs';
 import {chargerPhysX} from './helpers/physx-runtime.mjs';
 const req = createRequire(import.meta.url);
 for (const f of ['circuit','rallye','conduite','degats','contacts','obstacles','course','solides-physx','physique','carene','decor']) req('../src/'+f+'.js');
@@ -44,14 +45,18 @@ try {
 // Une branche de chaque tiers se détache effectivement de la route, sur les circuits
 // composés comme sur la spéciale ouverte. Les rayons lisent les faces cuites.
 const { catalogueJeu, creerCircuitCatalogue } = await import('../tools/qualification/circuit-catalogue.mjs');
-for (const nom of ['bords','route-sans-fin','route-sans-fin-fenetre']) req('../src/'+nom+'.js');
+for (const nom of ['bords','route-sans-fin','route-sans-fin-fenetre','couverts','route-des-cimes-decor','larche-relief','coniferes-alpins',
+  'pietraporzio-data','argentera-data','pietraporzio','larche-vinadio-decor','marseille-decor','destinations','virages',
+  'botanique','ecologie','saisons','vegetation','bosquets','baikal','batiments','lieux','lagon','ovale-forges-decor','signalisation-course','equipe-stands']) req('../src/'+nom+'.js');
+const optionsDecor = {qualite:'high', organique:true, saison:'ete', vegetation:false};
 for (const entree of catalogueJeu) {
   const circuit=creerCircuitCatalogue(B,entree);
   assert(circuit.rallye.chemins.length >= 3,entree.id);
-  const decor=B.decor.construire(circuit,{qualite:'low',vegetation:false});
+  const decor=B.decor.construire(circuit,optionsDecor);
   const co=B.course.creer(circuit,{mode:'chrono',vehicule:'205',rivaux:0}), p=B.physique.installer(co,decor);
   try {
     for (const route of circuit.rallye.chemins) {
+      assert(verifierCouloir(B, circuit, route, p) > 0);
       for (const s of [route.debut,route.fin]) assert(Math.abs(B.rallye.axe(circuit,route,s))<circuit.largeur/2,entree.id);
       for (const frac of [.22,.5,.78]) {
         const s=route.debut+frac*route.longueur,d=B.rallye.axe(circuit,route,s);
@@ -75,3 +80,17 @@ for(let s=0;s<6500;s+=180) {
   }
 }
 assert(memoire.size>=9 && recouvrements>20);
+
+for (const graine of [17,31,71]) {
+  const fenetre = F.creer(graine,{devant:1600,derriere:650,maxSegments:7});
+  for (let distance = 0; distance <= 10500; distance += 3500) {
+    F.avancer(fenetre,[distance]);
+    const c = fenetre.c, decor = B.decor.construire(c,optionsDecor);
+    const co = B.course.creer(c,{mode:'chrono',vehicule:'205',rivaux:0}), p = B.physique.installer(co,decor);
+    try {
+      let rayons = 0;
+      for (const branche of c.rallye.chemins) rayons += verifierCouloir(B,c,branche,p);
+      assert(rayons > 0);
+    } finally { B.physique.liberer(co); }
+  }
+}

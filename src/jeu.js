@@ -122,7 +122,8 @@
   // p56 (28/11) : relief adouci (Larche sans marches ni contre-dévers, crêtes ≤ 0,4 g) — David, 18/11 : « records et
   // fantômes repartent à zéro avec le nouveau relief ».
   // p57 : tracés rallye, ornières, nouveau gabarit de la 205 et obstacles physiques des stands.
-  const PHYSIQUE = 'p57', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p58 : emprises de rallye dégagées dans la forêt, aux ouvrages et aux portiques.
+  const PHYSIQUE = 'p58', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
   const PHYSIQUE_205 = 'g2';
   const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');

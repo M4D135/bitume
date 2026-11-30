@@ -685,7 +685,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // au-dessus du bas de l'anneau relevé ou d'une bretelle du paddock. Borner
   // les quatre sommets des mailles couvertes par les vrais triangles roulables
   // garantit la garde sur toute leur surface, quel que soit le choix de diagonale.
-  function degagerTerreOvale(nappes, H, x0, z0, nx, nz, pas, cheminsSeuls) {
+  function visiterGardeTerrain(nappes, x0, z0, pas, cheminsSeuls, rectangle) {
     for (const nap of nappes) {
       const sommets = nap.sommets, indices = nap.indices;
       for (let k = 0; k < indices.length; k += 3) {
@@ -695,26 +695,44 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const ax = sommets[a], az = sommets[a+2], bx = sommets[b], bz = sommets[b+2], cx = sommets[c], cz = sommets[c+2];
         if ((bx-ax)*(cz-az) === (bz-az)*(cx-ax)) continue;
         const hauteur = Math.min(sommets[a+1], sommets[b+1], sommets[c+1]) - .35;
-        const i0 = Math.max(0, Math.floor((Math.min(ax,bx,cx)-x0)/pas));
-        const i1 = Math.min(nx-1, 1 + Math.floor((Math.max(ax,bx,cx)-x0)/pas));
-        const j0 = Math.max(0, Math.floor((Math.min(az,bz,cz)-z0)/pas));
-        const j1 = Math.min(nz-1, 1 + Math.floor((Math.max(az,bz,cz)-z0)/pas));
-        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-          const index = j*nx+i;
-          if (H[index] > hauteur) H[index] = hauteur;
-        }
+        const i0 = Math.floor((Math.min(ax,bx,cx)-x0)/pas), i1 = 1 + Math.floor((Math.max(ax,bx,cx)-x0)/pas);
+        const j0 = Math.floor((Math.min(az,bz,cz)-z0)/pas), j1 = 1 + Math.floor((Math.max(az,bz,cz)-z0)/pas);
+        rectangle(i0,i1,j0,j1,hauteur);
       }
     }
+  }
+  function degagerTerreOvale(nappes, H, x0, z0, nx, nz, pas, cheminsSeuls) {
+    visiterGardeTerrain(nappes,x0,z0,pas,cheminsSeuls,(i0,i1,j0,j1,h) => {
+      for (let j=Math.max(0,j0); j<=Math.min(nz-1,j1); j++) {
+        for (let i=Math.max(0,i0); i<=Math.min(nx-1,i1); i++) {
+          const index=j*nx+i;
+          if (H[index]>h) H[index]=h;
+        }
+      }
+    });
+  }
+  // Les grilles de Marseille et Larche sont tuilées et partagent leurs sommets de bord.
+  function gardeCheminsTuiles(nappes,pas) {
+    const lignes=new Map();
+    visiterGardeTerrain(nappes,0,0,pas,true,(i0,i1,j0,j1,h) => {
+      for (let j=j0; j<=j1; j++) {
+        let ligne=lignes.get(j);
+        if (!ligne) lignes.set(j,ligne=new Map());
+        for (let i=i0; i<=i1; i++) if (h<(ligne.get(i) ?? Infinity)) ligne.set(i,h);
+      }
+    });
+    return (x,z,h) => Math.min(h,lignes.get(z/pas)?.get(x/pas) ?? Infinity);
   }
   function nappesTerrain(c, th, interroger, g, ecologie = null, organique = false, saison = null, cachePanorama = null, pont = null, chausseesOvale = null, corridor = false, cacheRelief = null, decorCinema = false, neigeVolume = false, horizonMode = null) {
     const modeHorizon = horizonMode || (decorCinema ? 'couloir' : 'complet');
     const etendu = modeHorizon === 'etendu';
+    const gardeTuiles = chausseesOvale && c.rallye ? pas => gardeCheminsTuiles(chausseesOvale,pas) : null;
     if (B.larcheDecor) {
-      const vallee = B.larcheDecor.terrain(c, th, interroger, { saison, cachePanorama, corridor, decorCinema, neigeVolume, horizon: modeHorizon }, ecologie, organique);
+      const vallee = B.larcheDecor.terrain(c, th, interroger, { saison, cachePanorama, corridor, decorCinema, neigeVolume, horizon: modeHorizon }, ecologie, organique, gardeTuiles);
       if (vallee) return vallee;
     }
     if (B.marseilleDecor) {
-      const coteMarseille = B.marseilleDecor.terrain(c, th, interroger, (decorCinema || neigeVolume || horizonMode) ? { saison, decorCinema, neigeVolume, horizon: modeHorizon } : g, ecologie, organique);
+      const coteMarseille = B.marseilleDecor.terrain(c, th, interroger, (decorCinema || neigeVolume || horizonMode) ? { saison, decorCinema, neigeVolume, horizon: modeHorizon } : g, ecologie, organique, gardeTuiles);
       if (coteMarseille) return coteMarseille;
     }
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -2248,6 +2266,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     yield 'saison';
     // Réserver aussi les emprises de décor qui débordent par-dessus l’aire de service.
     const Sstand=c.stands, emprisesVerifiees=new Set();
+    const surChemin = c.rallye && B.rallye.emprise(c);
     let xMinStand=Infinity,xMaxStand=-Infinity,zMinStand=Infinity,zMaxStand=-Infinity;
     if (Sstand) for(let s=Sstand.debut;s<=Sstand.fin+c.pas;s+=c.pas) {
       const f=cadre(c,Math.round(s/c.pas)), marge=Math.abs(Sstand.dBox)+15;
@@ -2650,17 +2669,24 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         if (!(cp.s > 8 && cp.s < c.longueur - 8)) continue;
         const fc = cadre(c, Math.round(cp.s / c.pas)), rotC = capRot(fc.a), yC = hauteurRoute(fc, 0, w);
         const lotCp = lotDe(fc.x, fc.z, fc.i), ob = [], ln = [];
+        const pieds = [];
         for (const cote of [-1, 1]) {
-          const p = pointPlan(fc, cote * (w + 1.8), yC);
+          let distance = w + 1.8, p = pointPlan(fc, cote * distance, yC);
+          while (surChemin && surChemin(p[0], p[2], .65)) {
+            distance += 1;
+            p = pointPlan(fc, cote * distance, yC);
+          }
+          pieds.push(cote * distance);
           const ySol = terrain ? Math.min(yC, terrain.sol(p[0], p[2])) - .4 : yC - .4;
           const haut = (yC + 6.8) - ySol;
           const pil = { shape: 'box', collision: 'pilier', p: [p[0], ySol + haut / 2, p[2]], s: [.55, haut, .55], r: rotC, mat: 0, color: [.16, .19, .23] };
           const bague = { shape: 'box', p: [p[0], yC + 2.6, p[2]], s: [.66, .42, .66], r: rotC, mat: 16, color: [.98, .72, .12] };
           ob.push(pil, bague); ln.push(pil, bague);
         }
-        const poutreCp = { shape: 'box', collision: 'poutre', p: [fc.x, yC + 6.9, fc.z], s: [.78, 1.05, 2 * w + 4.3], r: rotC, mat: 0, color: [.11, .14, .18] };
-        const ledAv = { shape: 'box', p: [fc.x - fc.t[0] * .42, yC + 6.9, fc.z - fc.t[2] * .42], s: [.06, .62, 2 * w + 3.8], r: rotC, mat: 16, color: [.98, .74, .14] };
-        const ledAr = { shape: 'box', p: [fc.x + fc.t[0] * .42, yC + 6.9, fc.z + fc.t[2] * .42], s: [.06, .62, 2 * w + 3.8], r: rotC, mat: 16, color: [.24, .92, .56] };
+        const portee = pieds[1] - pieds[0], centre = pointPlan(fc, (pieds[0] + pieds[1]) / 2, yC + 6.9);
+        const poutreCp = { shape: 'box', collision: 'poutre', p: centre, s: [.78, 1.05, portee + .7], r: rotC, mat: 0, color: [.11, .14, .18] };
+        const ledAv = { shape: 'box', p: [centre[0] - fc.t[0] * .42, centre[1], centre[2] - fc.t[2] * .42], s: [.06, .62, portee + .2], r: rotC, mat: 16, color: [.98, .74, .14] };
+        const ledAr = { shape: 'box', p: [centre[0] + fc.t[0] * .42, centre[1], centre[2] + fc.t[2] * .42], s: [.06, .62, portee + .2], r: rotC, mat: 16, color: [.24, .92, .56] };
         ob.push(poutreCp, ledAv, ledAr); ln.push(poutreCp, ledAv);
         for (let k = 0; k < 10; k++) {
           const d = -w + .4 + (k + .5) * (2 * w - .8) / 10;
@@ -2779,6 +2805,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     function retenirArbre(objets, loin, x, z, essence = th.essence) {
       if (dansReserve(x,z,5)) return;
+      if (surChemin) {
+        const tronc = objets.find(o => o.collision === 'tronc');
+        if (tronc && surChemin(x, z, .5 + Math.max(tronc.s[0], tronc.s[2]) / 2)) return;
+      }
       if (pontFjord) {
         const dx = x-pontFjord.f.x, dz = z-pontFjord.f.z;
         if (Math.abs(dx*pontFjord.tx+dz*pontFjord.tz) < pontFjord.demi+10 &&
@@ -3074,7 +3104,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     yield 'rochers';
     // Bords de route (lot 22F) : posés après tout le reste, dans des lots à eux (clé préfixée « b ») ajoutés à la fin :
     // les lots et les solides historiques gardent leur contenu, leur ordre et leurs identifiants.
-    if (planBords) B.bords.poser(c, planBords, { limites: lim, qualite, organique,
+    if (planBords) B.bords.poser(c, planBords, { limites: lim, qualite, organique, surChemin,
       saisonArbre: (objets, loin, x, z, essence) => saisonArbre(objets, loin, x, z, essence, terrain.sol(x, z)),
       ajouter: (objets, loin, x, z) => {
       const q = interroger(x, z, 300), proche = q.i >= 0 && q.d < 330;
@@ -3259,7 +3289,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // Les bosquets sont réservés au décor enrichi du jeu. Rassembler uniquement
     // les emprises du mobilier, avant que les lots d'herbe ne soient ajoutés.
     const bosquets = organique && options.vegetation === true && B.bosquets && vegetationQualite !== 'off'
-      ? B.bosquets.construire(c, terrain, lots, interroger, ecologie, saison, vegetationQualite, { progressif: options.decorProgressif === true, decorCinema, horizon: horizonMode }) : [];
+      ? B.bosquets.construire(c, terrain, lots, interroger, ecologie, saison, vegetationQualite, { progressif: options.decorProgressif === true, decorCinema, horizon: horizonMode, surChemin }) : [];
     yield 'bosquets';
     if (B.vegetation && options.vegetation !== false && vegetationQualite !== 'off') {
       // Les biomes sans implantation sortent avant de demander la découpe des prairies.

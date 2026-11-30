@@ -395,7 +395,7 @@ function degagerChaussee(c, pas, gr) {
 /* ──────────────────────────────────────────────
    FONCTION PRINCIPALE terrain()
    ────────────────────────────────────────────── */
-function terrain(c, th, interroger, g, ecologie, organique) {
+function terrain(c, th, interroger, g, ecologie, organique, gardeTuiles) {
   if (!c || c.id !== 'larche') return null;
   const saison = (g && typeof g === 'object' && g.saison) || null;
   const decorCinema = !!(g && typeof g === 'object' && g.decorCinema);
@@ -413,9 +413,13 @@ function terrain(c, th, interroger, g, ecologie, organique) {
 
   const gr = _buildGrilleRoute(c);
   const sommetGrille = degagerChaussee(c, G, gr);
+  const limiter = gardeTuiles?.(G);
   const hauteurSommet = (x,z) => {
     const v = sommetGrille(x/G,z/G);
-    return v.h - v.retrait;
+    let h = v.h - v.retrait;
+    if (neigeVolume && saison?.neige && v.absD > 9)
+      h += (.50 + .22 * _fbm(x * .04, z * .04, 2)) * _smoothstep(9, 20, v.absD) * (1 - _smoothstep(220, 280, v.absD));
+    return limiter ? limiter(x,z,h) : h;
   };
   const maillages = new Map(), liste = [];
 
@@ -457,12 +461,7 @@ function terrain(c, th, interroger, g, ecologie, organique) {
       for (let k = 0; k < N_LON; k++) {
         for (let j = 0; j < N_LAT; j++) {
           const wx = tileX0 + j * G, wz = tileZ0 + k * G;
-          let hv = hauteurSommet(wx, wz);
-          if (neigeVolume && saison?.neige) {
-            const qr = _queryRoute(gr, wx, wz);
-            if (qr.absD > 9) hv += (.50 + .22 * _fbm(wx * .04, wz * .04, 2)) * _smoothstep(9, 20, qr.absD) * (1 - _smoothstep(220, 280, qr.absD));
-          }
-          hArr[k * N_LAT + j] = hv;
+          hArr[k * N_LAT + j] = hauteurSommet(wx, wz);
         }
       }
 
