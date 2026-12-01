@@ -1,0 +1,34 @@
+name: Importer les commits Bitume 0.2.402
+on:
+  push:
+    branches: ['transfert/bitume-0.2.402-89d7091']
+permissions:
+  contents: write
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: .bitume-transfert
+      - name: Vérifier et importer les deux commits qualifiés
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '2bcdc9abf52523cd73827e5f0e6cfafd3a91768f8fa35cafdbbd40e7c1fc9a3b  .bitume-transfert/bitume-0.2.402.bundle' | sha256sum --check -
+          git cat-file -e 2e865fd65322f18c4547bccb8ccdbf331015c5b3^{commit}
+          git bundle verify .bitume-transfert/bitume-0.2.402.bundle
+          git fetch --no-tags .bitume-transfert/bitume-0.2.402.bundle refs/heads/fix/circuit8-terre-arbres-20261201:refs/heads/bitume-import
+          test "$(git rev-parse bitume-import)" = 89d70919139bc1e1ac0e1297a47bc69e5041eef2
+          git merge-base --is-ancestor 2e865fd65322f18c4547bccb8ccdbf331015c5b3 bitume-import
+          test "$(git rev-parse bitume-import^)" = 76e6c7c15e0d6817a9a21231a2f2e394c85d15e2
+          cible=refs/heads/livraison/bitume-0.2.402-89d7091
+          existant=$(git ls-remote --heads origin "$cible" | cut -f1)
+          if [ -n "$existant" ]; then
+            test "$existant" = 89d70919139bc1e1ac0e1297a47bc69e5041eef2
+          else
+            git push --force-with-lease="$cible:" origin 89d70919139bc1e1ac0e1297a47bc69e5041eef2:"$cible"
+          fi
+          git ls-remote --heads origin "$cible"
