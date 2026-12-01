@@ -413,7 +413,7 @@ function terrain(c, th, interroger, g, ecologie, organique, gardeTuiles) {
 
   const gr = _buildGrilleRoute(c);
   const sommetGrille = degagerChaussee(c, G, gr);
-  const limiter = gardeTuiles?.(G);
+  const limiter = gardeTuiles?.(G,(x,z) => _H(x,z,gr,c));
   const hauteurSommet = (x,z) => {
     const v = sommetGrille(x/G,z/G);
     let h = v.h - v.retrait;

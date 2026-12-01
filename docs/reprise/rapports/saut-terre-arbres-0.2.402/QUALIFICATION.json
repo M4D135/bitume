@@ -1,0 +1,240 @@
+{
+  "version": "0.2.402",
+  "physique": "p60",
+  "statut": "qualification_en_cours",
+  "base": "2e865fd65322f18c4547bccb8ccdbf331015c5b3",
+  "date": "2026-12-01",
+  "deploiement_effectue": false,
+  "demande": {
+    "grand_huit": "Bâtiment suspendu et bas du tremplin ouvert",
+    "terre": "Chemins en plateformes ou crevasses artificielles",
+    "arbres": "Arbres détaillés, ramifiés et feuillus avec des feuilles individuelles"
+  },
+  "saut": {
+    "cause": "Cabane calée sur la branche haute, 4,084 m au-dessus du terrain à son emplacement ; fronts des rampes ouverts et flancs à profondeur fixe.",
+    "correction": "Poste déplacé hors du croisement et fondation ancrée sur le sol ; fronts fermés et flancs raccordés aux vrais triangles, profil roulant conservé.",
+    "rayons_physx": 358,
+    "postes_controles": 6,
+    "passages": [
+      {
+        "vehicule": "f1",
+        "kmh": 80,
+        "vol": 1.333333333333331,
+        "hauteur": 5.488391399383545,
+        "reception": true
+      },
+      {
+        "vehicule": "f1",
+        "kmh": 105,
+        "vol": 1.7499999999999962,
+        "hauteur": 6.064988613128662,
+        "reception": true
+      },
+      {
+        "vehicule": "205",
+        "kmh": 80,
+        "vol": 1.033333333333332,
+        "hauteur": 4.974634170532227,
+        "reception": true
+      },
+      {
+        "vehicule": "205",
+        "kmh": 105,
+        "vol": 1.6249999999999967,
+        "hauteur": 5.944250106811523,
+        "reception": true
+      }
+    ]
+  },
+  "terre": {
+    "cause": "Hauteurs héritées de la route principale puis terrassement forcé ; min des triangles utilisé pour rabattre des mailles entières en pente.",
+    "correction": "Hauteur issue du relief naturel avant terrassement, raccords aux extrémités, talus rejoignant les triangles réels, pigments interpolés et vertexTint smooth.",
+    "pente_catalogue_max": 0.18,
+    "limite_pente": "18 % sur le catalogue contrôlé ; le repli mathématique reste prévu pour un futur tracé dont les extrémités imposeraient une pente supérieure.",
+    "recouvrements_sans_fin_testes": 26,
+    "revision_independante": {
+      "pieds_talus": 12514,
+      "retrait_prevu_m": 0.015,
+      "erreur_max_m": 0.000219,
+      "erreur_altitude_recouvrement_m": 0,
+      "erreur_abscisse_recouvrement_m": 1.82e-12
+    },
+    "cimes_premier_chemin_u_048": {
+      "avant_y_m": 29.201131706,
+      "apres_y_m": 113.055992,
+      "ecart_centre_sol_avant_m": 1.106,
+      "ecart_centre_sol_apres_m": 0.37366,
+      "sommet_m": 133.028,
+      "explication": "Sur ce versant, le chemin remonte de 83,8549 m. Son ancienne cote creusait artificiellement la montagne. Les vues de comparaison suivent le même tronçon à sa nouvelle altitude."
+    },
+    "revision_jouabilite": "Les traversées complètes ont démontré un blocage F1/sec et 205/boue à 24 %. À 18 %, les trois cas contrôlés rejoignent l'asphalte sans replacement ; la F1 reste lente dans la grande montée.",
+    "rives_m": {
+      "cimes_moyenne_avant": 1.344,
+      "cimes_moyenne_apres": 0.679,
+      "cimes_maximum_apres": 4.59,
+      "grand_huit_moyenne_avant": 0.824,
+      "grand_huit_moyenne_apres": 0.42
+    },
+    "traversees_cimes": [
+      {
+        "voiture": "205",
+        "conditions": "sec",
+        "secondes": 180.67,
+        "distance_m": 1814.24,
+        "ecart_lateral_max_m": 0.066,
+        "vitesse_min_m_s": 6.02
+      },
+      {
+        "voiture": "f1",
+        "conditions": "sec",
+        "secondes": 311.86,
+        "distance_m": 1814.21,
+        "ecart_lateral_max_m": 0.095,
+        "vitesse_min_m_s": 1.17
+      },
+      {
+        "voiture": "205",
+        "conditions": "boue / pneus pluie",
+        "secondes": 308.73,
+        "distance_m": 1814.24,
+        "ecart_lateral_max_m": 0.056,
+        "vitesse_min_m_s": 5.15
+      }
+    ],
+    "traversees_sans_correction": {
+      "secteurs": 20,
+      "replacements": 0,
+      "chocs": 0,
+      "setPose": 0,
+      "setVelocity": 0,
+      "setAngularVelocity": 0,
+      "depart_asphalte_m_avant": 20,
+      "retour_asphalte_m_apres": 20
+    }
+  },
+  "captures": {
+    "backend": "WebGL2",
+    "gpu": "SwiftShader logiciel",
+    "dimensions": [
+      1280,
+      800
+    ],
+    "horloge": "commandee",
+    "mesure_fps_materiel": false,
+    "webgpu": "Sur le HTML401 de référence, ce navigateur logiciel perd le périphérique lors du premier rendu haute qualité. La réception visuelle locale emploie WebGL2.",
+    "comparaison": "Saut et arbres : poses de caméra identiques ; terre : même u=.48 du chemin, caméra relative à la chaussée et au terrain qui changent d’altitude.",
+    "vues_finales": 8,
+    "erreurs_js": 0,
+    "pertes_contexte": 0,
+    "manifest": "captures.json",
+    "outil": "tools/qualification/capturer-saut-terre-arbres.mjs",
+    "cout_scenes_arbres": [
+      {
+        "vue": "proches",
+        "avant": {
+          "drawCalls": 810,
+          "triangles": 1739292
+        },
+        "apres": {
+          "drawCalls": 1099,
+          "triangles": 4396155
+        }
+      },
+      {
+        "vue": "ramure",
+        "avant": {
+          "drawCalls": 787,
+          "triangles": 1633832
+        },
+        "apres": {
+          "drawCalls": 1076,
+          "triangles": 3866507
+        }
+      }
+    ]
+  },
+  "validation": {
+    "python_visiere_png": {
+      "tests": 8,
+      "statut": "PASS"
+    },
+    "node": {
+      "suites": 285,
+      "statut": "PASS",
+      "determinisme_p60": "temoin_a_creer",
+      "rapport": "tests-locaux.json"
+    }
+  },
+  "limites": [
+    "Les captures à horloge commandée ne qualifient pas le débit GPU matériel.",
+    "La fidélité photographique globale et le vent hiérarchique des branches restent hors de cette correction géométrique.",
+    "Le détail géométrique augmente le coût : dans les deux vues d’arbres, 2,37 à 2,53 fois plus de triangles soumis, passes de rendu comprises ; aucun débit matériel déduit de ces compteurs."
+  ],
+  "build": {
+    "version": "0.2.402",
+    "raw": 20788425,
+    "gzip": 6078878,
+    "sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6"
+  },
+  "moteur": {
+    "nom": "FERRO",
+    "version": "0.3.51",
+    "modules_verifies": 35,
+    "modifie": false
+  },
+  "arbres": {
+    "refonte": "Fût et charpentières lissés, rameaux et feuilles individuelles répartis en trois dimensions, deux pigments proches, bois distinct, versions persistantes et caduques.",
+    "variantes_par_essence": 3,
+    "feuillu_high": {
+      "feuilles": 3132,
+      "branches": 144,
+      "triangles_proche": 18261,
+      "triangles_loin": 1635
+    },
+    "pin_high": {
+      "feuilles": 2322,
+      "branches": 144,
+      "triangles_proche": 11889,
+      "triangles_loin": 1635
+    },
+    "conifere_high": {
+      "feuilles": 4428,
+      "branches": 378,
+      "triangles_proche": 22986,
+      "triangles_loin": 2337
+    },
+    "instances": {
+      "arbre_proche": 3,
+      "arbre_loin": 2,
+      "bosquet_de_cinq": 2
+    },
+    "couverture_projectee": {
+      "reference_comparaison": "candidat v2 rejeté, pas la version publiée401",
+      "feuillu_high_proche_min": 0.301,
+      "feuillu_high_proche_max": 0.344,
+      "feuillu_high_loin_min": 0.348,
+      "feuillu_high_loin_max": 0.404
+    },
+    "collisions": {
+      "reference": "2e865fd65322f18c4547bccb8ccdbf331015c5b3",
+      "cas": 16,
+      "extractions_physx_identiques": true,
+      "rapport": "arbres-physique-base401.json",
+      "portee": "Comparaison du lot arbres isolé à la base 0.2.401, terrain et ouvrages inchangés ; la scène intégrée inclut les corrections physiques séparées du terrain et du saut."
+    },
+    "hiver": "Même squelette nu pour les feuillus, pins et conifères persistants ; teintes de bouleau et séquoia conservées.",
+    "limite": "Détail géométrique reçu dans le vrai moteur ; fidélité photographique globale et FPS matériel non qualifiés."
+  },
+  "references_visuelles": [
+    "https://www.meshy.ai/fr/tags/tree",
+    "https://www.turbosquid.com/3d-models/european-oak-01-539381",
+    "https://www.turbosquid.com/3d-models/arbre-realiste-herbe-3d-model-2110275",
+    "https://www.turbosquid.com/3d-models/brass-tree-988773",
+    "https://www.turbosquid.com/3d-models/bare-tree-3d-2583944"
+  ],
+  "chronos": {
+    "generation": "p60",
+    "historiques_conserves": true,
+    "raison": "Le relief réellement parcouru et les appuis des ouvrages ont changé. Les nouveaux records et fantômes utilisent leur propre génération."
+  }
+}

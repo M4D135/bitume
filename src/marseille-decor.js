@@ -245,7 +245,7 @@
     const TILE = 192;
     const RANGE = horizonMode === 'couloir' ? 360 : 420;
     const gr = _buildGrilleRoute(c);
-    const limiter = gardeTuiles?.(G);
+    const limiter = gardeTuiles?.(G,(x,z) => Math.max(_H(x,z,gr,c),NIVEAU_MER+.4));
     const sommetGrille = (x,z) => {
       const h = _H(x,z,gr,c);
       return limiter ? limiter(x,z,h) : h;
@@ -968,10 +968,10 @@
             : estPin
               ? [0.15 + h2 * 0.06, 0.33 + h3 * 0.07, 0.12 + h1 * 0.04]
               : [0.18 + h2 * 0.06, 0.36 + h3 * 0.06, 0.14 + h1 * 0.04];
-          const tronc = { shape: 'cylinder', p: [wx, wy + taille * 0.22 - 0.55, wz], s: [0.42, taille * 0.52 + 1.1, 0.42], r: [0, 0, 0], mat: 26, color: [0.34, 0.22, 0.14] };
-          const oProche = { shape: B.botanique.nomForme(essence, false, qArbre), p: [wx, wy + taille * 0.62 - 0.4, wz], s: [rL, taille * 0.72, rL], r: [0, h1 * PI * 2, 0], mat: 27, color: col };
-          const oLoin = { shape: B.botanique.nomForme(essence, true, qArbre), p: [wx, wy + taille * 0.62 - 0.4, wz], s: [rL, taille * 0.72, rL], r: [0, h1 * PI * 2, 0], mat: 27, color: col };
-          ajouter([tronc, oProche], [oLoin], wx, wz);
+          const modeles = B.botanique.modeles(essence, qArbre, {
+            p: [wx, wy + taille * .5, wz], s: [rL, taille, rL], r: [0, h1 * PI * 2, 0],
+          }, {couleur:col, ecorce:[.34,.22,.14], variante:Math.floor(h2*B.botanique.VARIANTES)});
+          ajouter(modeles.proche, modeles.loin, wx, wz);
         }
       }
     }

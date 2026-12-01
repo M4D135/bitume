@@ -1,5 +1,5 @@
 // Lots d'arbres de Moyenne et Fine : cases de CASE_ARBRES mètres qui basculent sur la taille projetée de leurs
-// arbres. L'image change de découpage, pas de contenu : chaque objet proche dans un seul lot, un tronc par arbre,
+// arbres. L'image change de découpage, pas de contenu : chaque objet proche dans un seul lot, un squelette visible par arbre,
 // solides (dans le même ordre) et positions d'arbres identiques au palier Légère, dont les lots restent
 // historiques. Vrais décors, sans WebGL.
 import { createRequire } from 'node:module';
@@ -43,13 +43,16 @@ verifier('solides et positions des arbres identiques à Légère, dans le même 
     assert.deepEqual(d[q].arbres, d.low.arbres, `${d.theme} ${q} : positions des arbres`);
   }
 });
-verifier('chaque objet proche une seule fois ; aucun tronc hors des cases ; un tronc par position d\'arbre', () => {
+verifier('chaque objet proche une seule fois ; un bois visible et un solide par position d\'arbre', () => {
   for (const d of DECORS) for (const q of ['medium', 'high']) {
     const tous = d[q].lots.flatMap(l => l.objets), uniques = new Set(tous);
     assert.equal(uniques.size, tous.length, `${d.theme} ${q} : objet partagé entre deux lots`);
     for (const l of d[q].lots) if (l.arbres !== true)
       assert.ok(!l.objets.some(o => o.collision === 'tronc'), `${d.theme} ${q} : tronc resté dans un lot de mobilier`);
-    const troncs = cases(d[q]).flatMap(l => l.objets.filter(o => o.collision === 'tronc'));
+    const troncs = cases(d[q]).flatMap(l => l.objets.filter(o => o.boisArbre));
+    const solides = d[q].lotsHerbier.flatMap(l => l.objets.filter(o => o.collision === 'tronc'));
+    assert.equal(solides.length, troncs.length, 'les solides restent dans le décor physique');
+    assert(tous.every(o => o.collision !== 'tronc'), 'aucun cylindre doublé dans le dessin');
     assert.equal(troncs.length, d[q].arbres.length, `${d.theme} ${q} : troncs`);
     assert.equal(troncs.length, d[q].obstacles.filter(o => o.genre === 'tronc').length, `${d.theme} ${q} : solides de tronc`);
   }
@@ -63,7 +66,7 @@ verifier('cases denses de 60 m, cases éparses de 120 m, aucun carré partagé, 
     assert.ok(cases(d[q]).length > 0, `${d.theme} ${q} : aucune case`);
     const proprietaire = new Map(), grandsCarres = new Set();
     for (const l of cases(d[q])) {
-      const troncs = l.objets.filter(o => o.collision === 'tronc');
+      const troncs = l.objets.filter(o => o.boisArbre);
       assert.ok(troncs.length > 0, `${d.theme} ${q} : case sans arbre`);
       const parCarre = new Map();
       for (const o of troncs) parCarre.set(carre(o, D.CASE_ARBRES), (parCarre.get(carre(o, D.CASE_ARBRES)) || 0) + 1);
@@ -92,9 +95,9 @@ verifier('cases denses de 60 m, cases éparses de 120 m, aucun carré partagé, 
 verifier('bascule par taille projetée : au moins BASCULE_ARBRES, reculée pour les grands arbres, sans portée', () => {
   let geants = 0;
   for (const d of DECORS) for (const q of ['medium', 'high']) for (const l of cases(d[q])) {
-    const hauteur = Math.max(...l.objets.filter(o => o.collision === 'tronc').map(o => o.s[1] / .84));
-    assert.equal(l.hauteurArbres, hauteur, d.theme);
-    assert.equal(l.bascule, Math.max(D.BASCULE_ARBRES, recul(hauteur)), d.theme);
+    const hauteur = Math.max(...l.objets.filter(o => o.boisArbre).map(o => o.s[1]));
+    assert(Math.abs(l.hauteurArbres-hauteur)<1e-10, d.theme);
+    assert(Math.abs(l.bascule-Math.max(D.BASCULE_ARBRES,recul(hauteur)))<1e-10, d.theme);
     // À la bascule, l'arbre le plus haut de la case tient au plus PIXELS_BASCULE pixels sur 1 080 à 60°.
     assert.ok(hauteur * 1080 / (2 * Math.tan(Math.PI / 6) * l.bascule) <= D.PIXELS_BASCULE + 1e-9, d.theme);
     assert.equal(l.portee, Infinity, d.theme);
@@ -109,9 +112,9 @@ verifier('version lointaine : silhouette de la même essence et tronc allégé, 
   for (const d of DECORS) for (const q of ['medium', 'high']) for (const l of cases(d[q])) {
     for (const o of l.objets) {
       if (/^arbre-.*-proche-/.test(o.shape)) {
-        const nom = o.shape.replace('-proche-', '-loin-');
+        const nom = o.shape.replace('-proche-', '-loin-').replace(/-(feuillage|clair)$/, '');
         assert.ok(l.loin.some(x => x.shape === nom && memePose(x, o) && x.mat === o.mat
-          && JSON.stringify(x.color) === JSON.stringify(o.color)), `${d.theme} ${q} : couronne lointaine absente`);
+          && (!o.boisArbre || JSON.stringify(x.color) === JSON.stringify(o.color))), `${d.theme} ${q} : couronne lointaine absente`);
       } else if (o.collision === 'tronc') {
         // Le tronc d'un géant de Cap-Séquoia est déjà dans la version lointaine historique ; les autres troncs
         // d'écorce y reçoivent le prisme allégé, même matière, même couleur.

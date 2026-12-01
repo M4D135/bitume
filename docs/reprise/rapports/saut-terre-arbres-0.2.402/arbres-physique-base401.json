@@ -1,0 +1,459 @@
+{
+  "date": "2026-12-01T22:03:05.147Z",
+  "baseCommit": "2e865fd65322f18c4547bccb8ccdbf331015c5b3",
+  "sources": {
+    "base": {
+      "botanique": "75d45eff7dfb8818a4fc167a328acba2d200195a91763ddcf2ceae4217e4ee71",
+      "bosquets": "4c9430bf0cd642cb4af0174471f2a1bc4d1c3b015e07dc337933b7bb6cb14041",
+      "bords": "425794d0fc7629f26acc0d878f7e5aa8eec9f6bd6b4ef70a1ccd04b87c667a9a",
+      "decor": "d694fed314f4b3b13bd03874071c5ac62e5d379d0d53641de9fbf6b3a87b6fcb",
+      "marseille-decor": "f9fe38dbbcc15f64579399557ef3496804e425f75eabc4dd2a1870a1b397e1ca"
+    },
+    "candidat": {
+      "botanique": "2fa609a2170036448bdd72c3b15aabdce5f9f956ae8c7aa315ca3361dd3a8d7d",
+      "bosquets": "faa379455c4ccb53803f4ad4565a59e56639663221d0bc72f99fd0d05e5578c5",
+      "bords": "be7cde33139e2e3c384f9f665fa803688a64ff6f6e006a316e6925f593fdb956",
+      "decor": "925beabb3e6702367087e4e372295d86be6cd14a6c080feaf22c33fdfbd6f2c8",
+      "marseille-decor": "f382b58a7815ca104deff9a2afea7e4e29ef3217aeacf468f285d56d38b868a9"
+    }
+  },
+  "methode": "Extraction réelle B.solidesPhysX.extraire : sommets Float32, indices Uint32, surfaces, poses/quaternions, primitives, descriptions et statistiques ; empreinte canonique incluant chaque octet des tableaux typés.",
+  "graine": 179,
+  "longueur": 2400,
+  "arbres": 80,
+  "complete": true,
+  "resultats": [
+    {
+      "theme": "foret",
+      "qualite": "low",
+      "saison": "ete",
+      "basePhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "candidatPhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 58
+    },
+    {
+      "theme": "foret",
+      "qualite": "low",
+      "saison": "hiver",
+      "basePhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "candidatPhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 58
+    },
+    {
+      "theme": "foret",
+      "qualite": "high",
+      "saison": "ete",
+      "basePhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "candidatPhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 58
+    },
+    {
+      "theme": "foret",
+      "qualite": "high",
+      "saison": "hiver",
+      "basePhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "candidatPhysX": "b28abab43eea6dfbc7a6f7207a6f12b78283ff4072a4a07b0ce9b84aa087124c",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 111,
+        "obstaclesHistoriques": 976,
+        "complements": 1562,
+        "trianglesSol": 55118,
+        "trianglesObstacles": 37760,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 58
+    },
+    {
+      "theme": "pacifique",
+      "qualite": "low",
+      "saison": "ete",
+      "basePhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "candidatPhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 93
+    },
+    {
+      "theme": "pacifique",
+      "qualite": "low",
+      "saison": "hiver",
+      "basePhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "candidatPhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 93
+    },
+    {
+      "theme": "pacifique",
+      "qualite": "high",
+      "saison": "ete",
+      "basePhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "candidatPhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 93
+    },
+    {
+      "theme": "pacifique",
+      "qualite": "high",
+      "saison": "hiver",
+      "basePhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "candidatPhysX": "85506b919d6716ea48ab83aae56f91923f7416480948d22c2324630ebef320b3",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 177,
+        "obstaclesHistoriques": 743,
+        "complements": 1330,
+        "trianglesSol": 78958,
+        "trianglesObstacles": 33824,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 93
+    },
+    {
+      "theme": "baikal",
+      "qualite": "low",
+      "saison": "ete",
+      "basePhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "candidatPhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 59
+    },
+    {
+      "theme": "baikal",
+      "qualite": "low",
+      "saison": "hiver",
+      "basePhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "candidatPhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 59
+    },
+    {
+      "theme": "baikal",
+      "qualite": "high",
+      "saison": "ete",
+      "basePhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "candidatPhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 59
+    },
+    {
+      "theme": "baikal",
+      "qualite": "high",
+      "saison": "hiver",
+      "basePhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "candidatPhysX": "bd46d42bfc5fb5e5b0116674d5521f82061327c3c9eeb6b652b8f0ee8d0b2f8b",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1090,
+        "complements": 1531,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 39456,
+        "trianglesEauIgnores": 2
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 59
+    },
+    {
+      "theme": "montagne",
+      "qualite": "low",
+      "saison": "ete",
+      "basePhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "candidatPhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 18
+    },
+    {
+      "theme": "montagne",
+      "qualite": "low",
+      "saison": "hiver",
+      "basePhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "candidatPhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 18
+    },
+    {
+      "theme": "montagne",
+      "qualite": "high",
+      "saison": "ete",
+      "basePhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "candidatPhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 18
+    },
+    {
+      "theme": "montagne",
+      "qualite": "high",
+      "saison": "hiver",
+      "basePhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "candidatPhysX": "b4637709c9b3bf994b6dfe5903e9b97e86c871d2fdfb6df805f2e7606ddeefa6",
+      "identiques": true,
+      "obstaclesIdentiques": true,
+      "statistiquesBase": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "statistiquesCandidat": {
+        "nappes": 165,
+        "obstaclesHistoriques": 1003,
+        "complements": 1853,
+        "trianglesSol": 73680,
+        "trianglesObstacles": 47000,
+        "trianglesEauIgnores": 0
+      },
+      "cylindresRendus": 0,
+      "troncsPhysiques": 18
+    }
+  ]
+}

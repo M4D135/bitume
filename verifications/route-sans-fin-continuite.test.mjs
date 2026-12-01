@@ -9,19 +9,34 @@ const B = globalThis.BITUME, F = B.routeSansFinFenetre, graine = 4242;
 const f = F.creer(graine, { maxSegments: 4 });
 
 function objetsProches(decor, p) {
-  const objets = { troncs: [], panneaux: [], cabanes: [], plantes: [] };
-  for (const lot of decor.lots) for (const o of lot.objets) {
-    if (!o.p || Math.hypot(o.p[0]-p.x,o.p[2]-p.z) >= 150) continue;
-    const famille = o.collision === 'tronc' ? 'troncs' : o.solidePhysX?.genre === 'publicite' ? 'panneaux'
-      : o.collision === 'cabane' ? 'cabanes' : o.shape?.endsWith('-val') ? 'plantes' : null;
-    if (famille) objets[famille].push([o.shape,...o.p,...o.s,...(o.r || [])].map(x => typeof x === 'number' ? x.toFixed(3) : x).join(','));
+  const objets = { troncs: [], bois: [], panneaux: [], cabanes: [], plantes: [] };
+  const proche = o => o.p && Math.hypot(o.p[0]-p.x,o.p[2]-p.z) < 150;
+  const signature = o => [o.shape,...o.p,...o.s,...(o.r || [])]
+    .map(x => typeof x === 'number' ? x.toFixed(3) : x).join(',');
+  const pied = o => [o.p[0],o.p[2]].map(x => x.toFixed(3)).join(',');
+  const piedsSolides = [], piedsVisibles = [];
+  // Le cylindre historique est conservé dans le décor physique, tandis que le rendu
+  // ne reçoit que le squelette effilé. Contrôler les deux continuités séparément.
+  assert.ok(decor.lotsHerbier, 'lots physiques présents après séparation du dessin');
+  for (const lot of decor.lotsHerbier) for (const o of lot.objets) {
+    if (o.collision !== 'tronc' || !proche(o)) continue;
+    objets.troncs.push(signature(o)); piedsSolides.push(pied(o));
   }
+  for (const lot of decor.lots) for (const o of lot.objets) {
+    if (!proche(o)) continue;
+    assert.notEqual(o.collision, 'tronc', 'le cylindre physique ne double pas le bois visible');
+    const famille = o.boisArbre ? 'bois' : o.solidePhysX?.genre === 'publicite' ? 'panneaux'
+      : o.collision === 'cabane' ? 'cabanes' : o.shape?.endsWith('-val') ? 'plantes' : null;
+    if (famille) objets[famille].push(signature(o));
+    if (o.boisArbre) piedsVisibles.push(pied(o));
+  }
+  assert.deepEqual(piedsVisibles.sort(),piedsSolides.sort(),'un bois visible pour chaque tronc physique, au même pied');
   for (const liste of Object.values(objets)) liste.sort();
   return objets;
 }
 const construire = c => B.decor.construire(c, { qualite:'low', organique:true, saison:'ete', vegetation:true });
 let ancienDecor = construire(f.c), extensions = 0, retraits = 0;
-const comptes = { troncs: 0, panneaux: 0, cabanes: 0, plantes: 0 };
+const comptes = { troncs: 0, bois: 0, panneaux: 0, cabanes: 0, plantes: 0 };
 for (let s = 0; s < 8000; s += 140) {
   const ancien = f.c, c = F.avancer(f,[s]);
   if (ancien === c) continue;

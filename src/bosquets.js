@@ -1,4 +1,4 @@
-// Une instance opaque réunit cinq houppiers. Les modèles proche et lointain
+// Deux instances (bois, feuillage) réunissent cinq arbres. Les modèles proche et lointain
 // partagent les mêmes pieds, hauteurs et directions, y compris dans les glaces.
 (function (B) {
   'use strict';
@@ -22,8 +22,8 @@
   // x, z, hauteur et rayon dans l'enveloppe normalisée, identique pour les deux LOD.
   const sujets = [[-.27,-.14,.72,.125],[.01,-.25,.84,.12],[.26,-.04,.62,.135],
     [-.15,.20,.96,.145],[.13,.22,.74,.13]];
-  const VARIANTES = 16;
-  function forme(espece, loin, variante) {
+  const VARIANTES = 6;
+  function formeHistorique(espece, loin, variante) {
     const triangles = [];
     // Normales organiques lissées (sortantes + légèrement vers le ciel) autour du centre de chaque houppier :
     // supprime totalement l'aspect « cristal / diamant facetté » en gardant 5 arbres par instance GPU.
@@ -90,12 +90,29 @@
     }
     return triangles;
   }
-  // La lande utilise les variantes rondes, aplaties par la taille de l'instance.
-  // Les formes sont disponibles au chargement pour la course et les rétroviseurs.
+  function forme(espece, loin, variante, bois=false) {
+    if(!B.botanique)return formeHistorique(espece,loin,variante);
+    const e=espece==='sapin'?'conifere':espece==='pin'?'pin':'feuillu', tri=[];
+    for(let sujet=0;sujet<sujets.length;sujet++) {
+      const [x,z,hauteur,rayon]=sujets[sujet], angle=bruit(variante,sujet,17)*2*Math.PI;
+      const echelle=.82+.22*bruit(variante,sujet,63), h=Math.min(.98,hauteur*echelle);
+      const r=rayon*echelle/.36,co=Math.cos(angle),si=Math.sin(angle);
+      const source=B.botanique.formeMassif(e,loin,(variante+sujet)%B.botanique.VARIANTES,bois?'bois':'toutes');
+      for(const t of source)tri.push(t.map((v,k)=>{
+        if(k<3)return [x+r*(v[0]*co-v[2]*si),-.5+(v[1]+.5)*h,z+r*(v[0]*si+v[2]*co)];
+        const n=[(v[0]*co-v[2]*si)/r,v[1]/h,(v[0]*si+v[2]*co)/r],L=Math.hypot(...n);
+        return n.map(a=>a/L);
+      }));
+    }
+    return tri;
+  }
+  // Deux matières par groupe de cinq arbres ; jamais une instance par feuille.
   const rendu = globalThis.FRender;
-  if (rendu?.forme) for (const e of ['sapin','rond']) {
+  if (rendu?.forme) for (const e of ['sapin','rond','pin']) {
     for (let variante=0; variante<VARIANTES; variante++) for (const loin of [false,true]) {
-      rendu.forme('bosquet-'+e+'-'+variante+(loin?'-loin':''),forme(e,loin,variante));
+      const base='bosquet-'+e+'-'+variante;
+      rendu.forme(base+(loin?'-loin':''),forme(e,loin,variante));
+      if(B.botanique)rendu.forme(base+'-bois'+(loin?'-loin':''),forme(e,loin,variante,true));
     }
   }
 
@@ -182,14 +199,23 @@
     const profondeur=largeurLocale*(.78+.22*t);
     return {shape,p,r:B.decor.angles(tourneX,axeY,tourneZ),s:[largeurLocale,h,profondeur],color,mat};
   }
-  function ajouterInstance(lot, site, leger, x, z, t, p, largeur, h, axes, loinSeul = false) {
+  function instances(site, distant, x, z, t, p, largeur, h, axes) {
     const teinte=site.couleur.map(v=>v*(.74+.42*t));
-    const color=site.saison ? B.saisons.teinte(site.saison,site.genre==='lande'?'herbe':'feuillage-persistant',teinte,x,z) : teinte;
-    const o=instance(site,leger||loinSeul,p,largeur,h,axes,color,t,leger?11:27);
-    if (loinSeul) { lot.loin.push(o); return; }
-    lot.objets.push(o);
-    // En Légère, le modèle unique est déjà le lointain.
-    if (!leger) lot.loin.push({...o,shape:o.shape+'-loin'});
+    const caduc=site.essence==='feuillu' && site.genre!=='lande';
+    const color=site.saison ? B.saisons.teinte(site.saison,site.genre==='lande'?'herbe':caduc?'feuillage-caduque':'feuillage-persistant',teinte,x,z) : teinte;
+    const o=instance(site,distant,p,largeur,h,axes,color,t,B.botanique?27:11);
+    if(!B.botanique)return [o];
+    const nu=caduc&&site.saison?.id==='hiver';
+    const bois={...o,shape:o.shape.replace(/(-loin)?$/, '-bois$1'),mat:26,color:[.24+.05*t,.17+.035*t,.10+.025*t],
+      essenceArbre:site.essence,partieArbre:nu?'branches':'bois',boisArbre:true};
+    o.essenceArbre=site.essence;o.partieArbre='feuillage';
+    return nu?[bois]:[bois,o];
+  }
+  function ajouterInstance(lot, site, leger, x, z, t, p, largeur, h, axes, loinSeul = false) {
+    const objets=instances(site,leger||loinSeul,x,z,t,p,largeur,h,axes);
+    if(loinSeul){lot.loin.push(...objets);return;}
+    lot.objets.push(...objets);
+    if(!leger)for(const o of objets)lot.loin.push({...o,shape:o.shape+'-loin'});
   }
 
   // Une graine conserve le centre exact et les bases numériques. Le terrain,
@@ -204,7 +230,7 @@
         axes[j][0]=semis[a]; axes[j][1]=semis[a+1]; axes[j][2]=semis[a+2];
       }
       const p=[semis[k],semis[k+1],semis[k+2]], site=palettes[semis[k+8]];
-      if (ombres) ombres.push(instance(site,true,p,semis[k+3],semis[k+4],axes,site.couleur,semis[k+7]));
+      if (ombres) ombres.push(...instances(site,true,semis[k+5],semis[k+6],semis[k+7],p,semis[k+3],semis[k+4],axes));
       else ajouterInstance(lot,site,leger,semis[k+5],semis[k+6],semis[k+7],p,semis[k+3],semis[k+4],axes,loinSeul);
     }
   }
@@ -214,7 +240,7 @@
   function nouveauGroupe(progressif, leger, palettes) {
     const lot={objets:[],loin:[],centre:[0,0,0],rayon:0,portee:Infinity,bascule:110,
       lodReferenceFov:60,lodReferenceHeight:1080,arbres:true,bosquets:true};
-    const groupe={lot,semis:progressif?[]:null,largeurs:progressif?null:[]};
+    const groupe={lot,semis:progressif?[]:null,enveloppes:progressif?null:[]};
     if (progressif) {
       lot.detailLointain=!leger;
       attacherPreparation(lot,groupe,palettes,leger);
@@ -269,7 +295,7 @@
     const sp=lot && lot.semisProgressif;
     if (!sp) return lot;
     delete lot.semisProgressif;
-    attacherPreparation(lot,{lot,semis:sp.semis,largeurs:null},sp.palettes,sp.leger);
+    attacherPreparation(lot,{lot,semis:sp.semis,enveloppes:null},sp.palettes,sp.leger);
     return lot;
   }
 
@@ -280,7 +306,8 @@
       const espece=especes[id] || especes[theme];
       if (!espece) return null;
       const [genre,hauteur,couleur]=espece;
-      const palette={ genre,couleur,graine:c.graine | 0,forme:'bosquet-'+(genre==='lande'?'rond':genre),
+      const essence=genre==='sapin'?'conifere':(id==='marseille'||theme==='cote')?'pin':'feuillu';
+      const palette={ genre,essence,couleur,graine:c.graine | 0,forme:'bosquet-'+(genre==='sapin'?'sapin':essence==='pin'?'pin':'rond'),
         saison:theme===c.theme || !saison ? saison : B.saisons.profil(saison.id,theme) };
       return {genre,hauteur,palette,indice:palettes.push(palette)-1,
         ecologie:theme===c.theme ? ecologie : B.ecologie?.creer(c.graine,theme)};
@@ -364,7 +391,7 @@
           for (const axe of axes) groupe.semis.push(axe[0],axe[1],axe[2]);
         } else {
           ajouterInstance(lot,site.palette,leger,x,z,t,p,largeur,h,axes);
-          groupe.largeurs.push(largeur);
+          groupe.enveloppes.push([p,largeur,h]);
         }
         for(let axe=0;axe<3;axe++) lot.centre[axe]+=p[axe];
         secteurs[secteur]++;
@@ -375,7 +402,7 @@
       const l=groupe.lot;
       // Même moyenne et même sphère dans le même ordre : la distance de bascule
       // reste exacte même si la première vue à atteindre le lot est une glace.
-      const n=progressif ? groupe.semis.length/PAS_SEMIS : l.objets.length;
+      const n=progressif ? groupe.semis.length/PAS_SEMIS : groupe.enveloppes.length;
       for (let k=0;k<3;k++) l.centre[k]/=n;
       if (progressif) {
         const g=groupe.semis=Float64Array.from(groupe.semis);
@@ -384,13 +411,13 @@
       } else {
         // Garder l’enveloppe du semis progressif avant la variation d’échelle.
         for (let k=0;k<n;k++) {
-          const o=l.objets[k], largeur=groupe.largeurs[k];
-          l.rayon=Math.max(l.rayon,Math.hypot(o.p[0]-l.centre[0],o.p[1]-l.centre[1],o.p[2]-l.centre[2])+Math.hypot(largeur,o.s[1],largeur)/2);
+          const [p,largeur,h]=groupe.enveloppes[k];
+          l.rayon=Math.max(l.rayon,Math.hypot(p[0]-l.centre[0],p[1]-l.centre[1],p[2]-l.centre[2])+Math.hypot(largeur,h,largeur)/2);
         }
       }
       resultat.push(l);
     }
     return resultat;
   }
-  B.bosquets={construire,serialiser,rehydrater};
+  B.bosquets={construire,serialiser,rehydrater,forme,VARIANTES};
 })(globalThis.BITUME=globalThis.BITUME||{});

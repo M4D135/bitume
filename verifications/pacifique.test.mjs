@@ -58,9 +58,9 @@ function memeGeometrie(a, b) {
   assert.equal(a.niveauEau, b.niveauEau);
 }
 function verifierTroncsLointains(d) {
-  const cle = o => o.p.join(','), proches = new Map(), lointains = new Map();
+  const cle = o => [o.p[0], o.p[2]].join(','), proches = new Map(), lointains = new Map();
   for (const lot of d.lots) {
-    const pres = lot.objets.filter(o => o.collision === 'tronc'), loin = lot.loin.filter(o => o.collision === 'tronc');
+    const pres = lot.objets.filter(o => o.collision === 'tronc' || o.boisArbre), loin = lot.loin.filter(o => o.collision === 'tronc' || o.boisArbre);
     assert.equal(pres.length, loin.length, 'chaque lot garde ses troncs au changement de détail');
     for (const [liste, index] of [[pres, proches], [loin, lointains]]) for (const o of liste) {
       assert.ok(!index.has(cle(o)), 'un seul tronc par arbre et par niveau de détail');
@@ -70,12 +70,12 @@ function verifierTroncsLointains(d) {
   assert.equal(proches.size, d.arbres.length); assert.equal(lointains.size, d.arbres.length);
   const solides = d.obstacles.filter(o => o.genre === 'tronc');
   assert.equal(solides.length, proches.size, 'le tronc lointain ne crée pas une seconde collision');
-  const collisions = new Set(solides.map(o => o.p ? o.p.join(',') : [o.x, (o.ymin + o.ymax) / 2, o.z].join(',')));
+  const collisions = new Set(solides.map(o => o.p ? [o.p[0],o.p[2]].join(',') : [o.x,o.z].join(',')));
   assert.equal(collisions.size, proches.size, 'une seule collision à chaque position de tronc');
   for (const [position, proche] of proches) {
     const loin = lointains.get(position);
     assert.ok(loin && collisions.has(position), 'tronc proche, lointain et solide au même endroit');
-    assert.equal(loin.shape, proche.shape);
+    assert.equal(loin.shape, proche.shape.replace('-proche-', '-loin-'));
     assert.deepEqual(loin.p, proche.p); assert.deepEqual(loin.s, proche.s); assert.deepEqual(loin.r, proche.r);
     assert.ok(proche.s[1] <= 50, 'le tronc partagé ne doit pas être agrandi deux fois');
   }
@@ -157,8 +157,8 @@ verifier('la vraie botanique garde aussi les troncs proches et lointains identiq
   assert.ok(prod.baikal && prod.batiments && decor.architecture, 'mêmes modules de décor dans Node et la VM');
   assert.equal(JSON.stringify(decor.architecture), JSON.stringify(ete.architecture), 'mêmes sites architecturaux avec/sans botanique');
   const pres = prod.botanique.nomForme('conifere', false, 'high'), loin = prod.botanique.nomForme('conifere', true, 'high');
-  assert.equal(decor.lots.reduce((n, l) => n + l.objets.filter(o => o.shape === pres).length, 0), decor.arbres.length);
-  assert.equal(decor.lots.reduce((n, l) => n + l.loin.filter(o => o.shape === loin).length, 0), decor.arbres.length);
+  assert.equal(decor.lots.reduce((n, l) => n + l.objets.filter(o => o.shape.startsWith(pres) && o.boisArbre).length, 0), decor.arbres.length);
+  assert.equal(decor.lots.reduce((n, l) => n + l.loin.filter(o => o.shape.startsWith(loin) && o.boisArbre).length, 0), decor.arbres.length);
   mesures.troncsLodBotanique = verifierTroncsLointains(decor);
   assert.equal(empreinte(decor.obstacles), empreinte(ete.obstacles), 'la botanique ne change ni la taille ni les collisions');
 });

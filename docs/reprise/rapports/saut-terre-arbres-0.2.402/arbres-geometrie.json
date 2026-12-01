@@ -1,0 +1,6447 @@
+{
+  "date": "2026-12-01T22:02:01.136Z",
+  "methode": {
+    "pixelsParUnite": 480,
+    "angles": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150
+    ],
+    "projection": "orthographique horizontale; union de toutes les faces des feuilles; bois exclu du score",
+    "boite": "commune par essence et angle : union de toutes qualités, variantes, LOD et sources ; arrondie vers extérieur",
+    "limites": "mesure géométrique de surface, indépendante des shaders, de la lumière et de l’antialiasing ; ne remplace pas la réception 3D"
+  },
+  "bornes": {
+    "feuillu/0": [
+      -0.3645833333333333,
+      -0.2125,
+      0.4125,
+      0.5
+    ],
+    "feuillu/30": [
+      -0.3854166666666667,
+      -0.2125,
+      0.3875,
+      0.5
+    ],
+    "feuillu/60": [
+      -0.37916666666666665,
+      -0.2125,
+      0.35,
+      0.5
+    ],
+    "feuillu/90": [
+      -0.4166666666666667,
+      -0.2125,
+      0.33958333333333335,
+      0.5
+    ],
+    "feuillu/120": [
+      -0.37916666666666665,
+      -0.2125,
+      0.35208333333333336,
+      0.5
+    ],
+    "feuillu/150": [
+      -0.4125,
+      -0.2125,
+      0.3645833333333333,
+      0.5
+    ],
+    "pin/0": [
+      -0.3770833333333333,
+      0.00625,
+      0.35,
+      0.5
+    ],
+    "pin/30": [
+      -0.34791666666666665,
+      0.00625,
+      0.3375,
+      0.5
+    ],
+    "pin/60": [
+      -0.34375,
+      0.00625,
+      0.3375,
+      0.5
+    ],
+    "pin/90": [
+      -0.3541666666666667,
+      0.00625,
+      0.32083333333333336,
+      0.5
+    ],
+    "pin/120": [
+      -0.3645833333333333,
+      0.00625,
+      0.33958333333333335,
+      0.5
+    ],
+    "pin/150": [
+      -0.35,
+      0.00625,
+      0.35625,
+      0.5
+    ],
+    "conifere/0": [
+      -0.28958333333333336,
+      -0.41875,
+      0.3145833333333333,
+      0.5
+    ],
+    "conifere/30": [
+      -0.31875,
+      -0.41875,
+      0.32708333333333334,
+      0.5
+    ],
+    "conifere/60": [
+      -0.3145833333333333,
+      -0.41875,
+      0.3458333333333333,
+      0.5
+    ],
+    "conifere/90": [
+      -0.30625,
+      -0.41875,
+      0.3125,
+      0.5
+    ],
+    "conifere/120": [
+      -0.30833333333333335,
+      -0.41875,
+      0.29791666666666666,
+      0.5
+    ],
+    "conifere/150": [
+      -0.30416666666666664,
+      -0.41875,
+      0.3,
+      0.5
+    ]
+  },
+  "baseline": {
+    "source": "/workspace/scratch/8598667489cc/qa/arbres-audit-v2/botanique.js",
+    "sha256": "a6fb1e4cd3f88a7ec6eeb8a49a8a803549115e58693ff3cab3645f917f146998",
+    "violationsEnveloppe": 0,
+    "amplitudeMax": 0.5,
+    "resume": {
+      "feuillu/low": {
+        "couvertureProche": [
+          0.005952668632094469,
+          0.007652464494569758
+        ],
+        "couvertureLoin": [
+          0.007297858972500121,
+          0.009331662489557226
+        ],
+        "ratioSurfaceLoin": [
+          1.0524433849821215,
+          1.4335483870967742
+        ],
+        "intersectionSurUnion": [
+          0.2453351762266759,
+          0.29178082191780824
+        ],
+        "trianglesProche": [
+          824,
+          824
+        ],
+        "trianglesLoin": [
+          398,
+          398
+        ]
+      },
+      "feuillu/medium": {
+        "couvertureProche": [
+          0.014267124468902373,
+          0.016382623224728488
+        ],
+        "couvertureLoin": [
+          0.011499929448285593,
+          0.01608603655387281
+        ],
+        "ratioSurfaceLoin": [
+          0.7935483870967742,
+          1.0270709258256632
+        ],
+        "intersectionSurUnion": [
+          0.2043321299638989,
+          0.2512187195320117
+        ],
+        "trianglesProche": [
+          2853,
+          2853
+        ],
+        "trianglesLoin": [
+          1147,
+          1147
+        ]
+      },
+      "feuillu/high": {
+        "couvertureProche": [
+          0.04017528181490366,
+          0.045087719298245614
+        ],
+        "couvertureLoin": [
+          0.013044228085853597,
+          0.01684410456340281
+        ],
+        "ratioSurfaceLoin": [
+          0.320616570327553,
+          0.380146644106035
+        ],
+        "intersectionSurUnion": [
+          0.13910586671098554,
+          0.17506072874493928
+        ],
+        "trianglesProche": [
+          14990,
+          14990
+        ],
+        "trianglesLoin": [
+          1717,
+          1717
+        ]
+      },
+      "pin/low": {
+        "couvertureProche": [
+          0.005488859066893959,
+          0.007097463145283117
+        ],
+        "couvertureLoin": [
+          0.005670209036064464,
+          0.007140538786108407
+        ],
+        "ratioSurfaceLoin": [
+          0.9284403669724771,
+          1.0533333333333332
+        ],
+        "intersectionSurUnion": [
+          0.21446700507614214,
+          0.2977602108036891
+        ],
+        "trianglesProche": [
+          1080,
+          1080
+        ],
+        "trianglesLoin": [
+          475,
+          475
+        ]
+      },
+      "pin/medium": {
+        "couvertureProche": [
+          0.011134888107069021,
+          0.013713080168776372
+        ],
+        "couvertureLoin": [
+          0.008886148489354756,
+          0.011625956463954373
+        ],
+        "ratioSurfaceLoin": [
+          0.734,
+          0.878167641325536
+        ],
+        "intersectionSurUnion": [
+          0.19715302491103204,
+          0.245014245014245
+        ],
+        "trianglesProche": [
+          3544,
+          3544
+        ],
+        "trianglesLoin": [
+          1309,
+          1309
+        ]
+      },
+      "pin/high": {
+        "couvertureProche": [
+          0.014411277550082816,
+          0.017437620461530447
+        ],
+        "couvertureLoin": [
+          0.010494118215999904,
+          0.012697296452570714
+        ],
+        "ratioSurfaceLoin": [
+          0.6772151898734177,
+          0.7639450282942603
+        ],
+        "intersectionSurUnion": [
+          0.1781055019852524,
+          0.22749326145552562
+        ],
+        "trianglesProche": [
+          6718,
+          6718
+        ],
+        "trianglesLoin": [
+          2143,
+          2143
+        ]
+      },
+      "conifere/low": {
+        "couvertureProche": [
+          0.0029256707940799875,
+          0.003896174735644544
+        ],
+        "couvertureLoin": [
+          0.004261474704824459,
+          0.0061092019854906456
+        ],
+        "ratioSurfaceLoin": [
+          1.339066339066339,
+          1.691566265060241
+        ],
+        "intersectionSurUnion": [
+          0.2625994694960212,
+          0.3658008658008658
+        ],
+        "trianglesProche": [
+          1152,
+          1152
+        ],
+        "trianglesLoin": [
+          625,
+          625
+        ]
+      },
+      "conifere/medium": {
+        "couvertureProche": [
+          0.004995976885377807,
+          0.005750753909811347
+        ],
+        "couvertureLoin": [
+          0.005443607516613375,
+          0.0067715516905502175
+        ],
+        "ratioSurfaceLoin": [
+          1.0532786885245902,
+          1.2028571428571428
+        ],
+        "intersectionSurUnion": [
+          0.2502210433244916,
+          0.30119453924914674
+        ],
+        "trianglesProche": [
+          2960,
+          2960
+        ],
+        "trianglesLoin": [
+          1237,
+          1237
+        ]
+      },
+      "conifere/high": {
+        "couvertureProche": [
+          0.008161834660257373,
+          0.009574200050390527
+        ],
+        "couvertureLoin": [
+          0.006480871918659937,
+          0.00785049652044726
+        ],
+        "ratioSurfaceLoin": [
+          0.7478849407783418,
+          0.858281665190434
+        ],
+        "intersectionSurUnion": [
+          0.20250148898153664,
+          0.25403466826060966
+        ],
+        "trianglesProche": [
+          7418,
+          7418
+        ],
+        "trianglesLoin": [
+          2053,
+          2053
+        ]
+      }
+    },
+    "lignes": [
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.006733769186146779,
+        "couvertureLoin": 0.00804289544235925,
+        "ratioSurfaceLoin": 1.1944121071012805,
+        "intersectionSurUnion": 0.2625586068318821,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.007116848725587554,
+        "couvertureLoin": 0.008346337541968127,
+        "ratioSurfaceLoin": 1.1727574750830565,
+        "intersectionSurUnion": 0.2658064516129032,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.007652464494569758,
+        "couvertureLoin": 0.009331662489557226,
+        "ratioSurfaceLoin": 1.2194323144104804,
+        "intersectionSurUnion": 0.27781269641734757,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.007330079100414028,
+        "couvertureLoin": 0.00867526944081968,
+        "ratioSurfaceLoin": 1.1835164835164835,
+        "intersectionSurUnion": 0.26964856230031947,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.006964229186451409,
+        "couvertureLoin": 0.008388730610952834,
+        "ratioSurfaceLoin": 1.2045454545454546,
+        "intersectionSurUnion": 0.24949152542372882,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.006467240487277174,
+        "couvertureLoin": 0.007886113854788894,
+        "ratioSurfaceLoin": 1.2193939393939395,
+        "intersectionSurUnion": 0.2541095890410959,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.006459401407898657,
+        "couvertureLoin": 0.007666619632190396,
+        "ratioSurfaceLoin": 1.1868932038834952,
+        "intersectionSurUnion": 0.2453351762266759,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.006651849750161567,
+        "couvertureLoin": 0.007487271638215035,
+        "ratioSurfaceLoin": 1.1255924170616114,
+        "intersectionSurUnion": 0.26874115983026875,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.007009189640768588,
+        "couvertureLoin": 0.0073767752715121135,
+        "ratioSurfaceLoin": 1.0524433849821215,
+        "intersectionSurUnion": 0.2643171806167401,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.006766226861920642,
+        "couvertureLoin": 0.007297858972500121,
+        "ratioSurfaceLoin": 1.0785714285714285,
+        "intersectionSurUnion": 0.2679738562091503,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.007097515869445694,
+        "couvertureLoin": 0.00826377434564569,
+        "ratioSurfaceLoin": 1.164319248826291,
+        "intersectionSurUnion": 0.2708476912474156,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.006812159979931957,
+        "couvertureLoin": 0.008129125315522946,
+        "ratioSurfaceLoin": 1.193325661680092,
+        "intersectionSurUnion": 0.26225165562913905,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.006420206011006067,
+        "couvertureLoin": 0.008638665475126601,
+        "ratioSurfaceLoin": 1.3455433455433456,
+        "intersectionSurUnion": 0.25884665792922673,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.006131681404769786,
+        "couvertureLoin": 0.007518796992481203,
+        "ratioSurfaceLoin": 1.2262210796915167,
+        "intersectionSurUnion": 0.2596363636363636,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.006299081035923141,
+        "couvertureLoin": 0.007360066833751044,
+        "ratioSurfaceLoin": 1.1684350132625996,
+        "intersectionSurUnion": 0.2664601084430674,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.005952668632094469,
+        "couvertureLoin": 0.007756995795273307,
+        "ratioSurfaceLoin": 1.3031123139377536,
+        "intersectionSurUnion": 0.2806621519939804,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.0064560737075356955,
+        "couvertureLoin": 0.009255094050415687,
+        "ratioSurfaceLoin": 1.4335483870967742,
+        "intersectionSurUnion": 0.29178082191780824,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.006381010614113478,
+        "couvertureLoin": 0.008826803380211029,
+        "ratioSurfaceLoin": 1.3832923832923834,
+        "intersectionSurUnion": 0.27631578947368424,
+        "trianglesProche": 824,
+        "trianglesLoin": 398
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.014964802533590456,
+        "couvertureLoin": 0.014494457770879389,
+        "ratioSurfaceLoin": 0.9685699319015191,
+        "intersectionSurUnion": 0.23293963254593175,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.014935136583597358,
+        "couvertureLoin": 0.01435191752967324,
+        "ratioSurfaceLoin": 0.9609498680738786,
+        "intersectionSurUnion": 0.23742923742923744,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.016382623224728488,
+        "couvertureLoin": 0.0158312447786132,
+        "ratioSurfaceLoin": 0.9663437021927588,
+        "intersectionSurUnion": 0.24146812620734062,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.015957018349362848,
+        "couvertureLoin": 0.015513991590546615,
+        "ratioSurfaceLoin": 0.9722362443210499,
+        "intersectionSurUnion": 0.24824281150159744,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.0159860715416271,
+        "couvertureLoin": 0.01608603655387281,
+        "ratioSurfaceLoin": 1.0062532569046378,
+        "intersectionSurUnion": 0.2512187195320117,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.014964802533590456,
+        "couvertureLoin": 0.014478779612122352,
+        "ratioSurfaceLoin": 0.9675222629649031,
+        "intersectionSurUnion": 0.23147540983606557,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.014267124468902373,
+        "couvertureLoin": 0.013930044055626107,
+        "ratioSurfaceLoin": 0.9763736263736263,
+        "intersectionSurUnion": 0.22764505119453926,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.014769628473699973,
+        "couvertureLoin": 0.013626834381551363,
+        "ratioSurfaceLoin": 0.9226254002134472,
+        "intersectionSurUnion": 0.22259925347811332,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.015822890559732666,
+        "couvertureLoin": 0.014519632414369257,
+        "ratioSurfaceLoin": 0.9176346356916578,
+        "intersectionSurUnion": 0.2341148487937479,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.015457606366697275,
+        "couvertureLoin": 0.014611828008957196,
+        "ratioSurfaceLoin": 0.945284002084419,
+        "intersectionSurUnion": 0.24641068447412354,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.015711167757951384,
+        "couvertureLoin": 0.015802802352509956,
+        "ratioSurfaceLoin": 1.0058324496288442,
+        "intersectionSurUnion": 0.2485148514851485,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.014478779612122352,
+        "couvertureLoin": 0.014870733581048241,
+        "ratioSurfaceLoin": 1.0270709258256632,
+        "intersectionSurUnion": 0.23727693324520818,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.014306319865794961,
+        "couvertureLoin": 0.011499929448285593,
+        "ratioSurfaceLoin": 0.8038356164383562,
+        "intersectionSurUnion": 0.21386430678466076,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.014659289733768384,
+        "couvertureLoin": 0.0116328557242162,
+        "ratioSurfaceLoin": 0.7935483870967742,
+        "intersectionSurUnion": 0.2043321299638989,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.01606516290726817,
+        "couvertureLoin": 0.013032581453634085,
+        "ratioSurfaceLoin": 0.8112324492979719,
+        "intersectionSurUnion": 0.23204810753448885,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.015409276174826413,
+        "couvertureLoin": 0.013121647092938959,
+        "ratioSurfaceLoin": 0.8515420805018296,
+        "intersectionSurUnion": 0.2273042273042273,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.015236333949784242,
+        "couvertureLoin": 0.013636893753852818,
+        "ratioSurfaceLoin": 0.8950246036085292,
+        "intersectionSurUnion": 0.22257495590828924,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.014337676183309032,
+        "couvertureLoin": 0.012354389100544032,
+        "ratioSurfaceLoin": 0.861673045379989,
+        "intersectionSurUnion": 0.22570194384449244,
+        "trianglesProche": 2853,
+        "trianglesLoin": 1147
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.04062994841885769,
+        "couvertureLoin": 0.013334274022858755,
+        "ratioSurfaceLoin": 0.3281883079297704,
+        "intersectionSurUnion": 0.14714214297617065,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.04214151731530083,
+        "couvertureLoin": 0.014083952018410806,
+        "ratioSurfaceLoin": 0.33420609687675334,
+        "intersectionSurUnion": 0.15008866677414154,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.045087719298245614,
+        "couvertureLoin": 0.015304928989139516,
+        "ratioSurfaceLoin": 0.3394478413933667,
+        "intersectionSurUnion": 0.15960859801090793,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.04317497140463648,
+        "couvertureLoin": 0.014974304447988659,
+        "ratioSurfaceLoin": 0.34682835820895525,
+        "intersectionSurUnion": 0.16154465004022525,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.04388464037586844,
+        "couvertureLoin": 0.014894786824611386,
+        "ratioSurfaceLoin": 0.33940774487471526,
+        "intersectionSurUnion": 0.14993481095176012,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.04068482197450731,
+        "couvertureLoin": 0.013044228085853597,
+        "ratioSurfaceLoin": 0.320616570327553,
+        "intersectionSurUnion": 0.13910586671098554,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.04182148848439239,
+        "couvertureLoin": 0.015348917423137827,
+        "ratioSurfaceLoin": 0.3670103092783505,
+        "intersectionSurUnion": 0.16968724939855653,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.04181050109550606,
+        "couvertureLoin": 0.01538437288189026,
+        "ratioSurfaceLoin": 0.36795475966069746,
+        "intersectionSurUnion": 0.16859903381642513,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.04428571428571428,
+        "couvertureLoin": 0.01633249791144528,
+        "ratioSurfaceLoin": 0.36879833993586114,
+        "intersectionSurUnion": 0.17506072874493928,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.042627229230100046,
+        "couvertureLoin": 0.015957018349362848,
+        "ratioSurfaceLoin": 0.37433862433862436,
+        "intersectionSurUnion": 0.16966870376326793,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.04430949167791273,
+        "couvertureLoin": 0.01684410456340281,
+        "ratioSurfaceLoin": 0.380146644106035,
+        "intersectionSurUnion": 0.17474795967354778,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.041343304642302806,
+        "couvertureLoin": 0.015537055328222254,
+        "ratioSurfaceLoin": 0.3758058399696625,
+        "intersectionSurUnion": 0.17297122534755902,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.04117084489597542,
+        "couvertureLoin": 0.014808020946020099,
+        "ratioSurfaceLoin": 0.3596725057121097,
+        "intersectionSurUnion": 0.16397718011409942,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.0424725335350956,
+        "couvertureLoin": 0.015597169023186898,
+        "ratioSurfaceLoin": 0.36722954165893484,
+        "intersectionSurUnion": 0.1739961759082218,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.044126984126984126,
+        "couvertureLoin": 0.016165413533834588,
+        "ratioSurfaceLoin": 0.3663385081408557,
+        "intersectionSurUnion": 0.17330515363355553,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.04129009392167287,
+        "couvertureLoin": 0.015006524575902565,
+        "ratioSurfaceLoin": 0.3634412797502926,
+        "intersectionSurUnion": 0.1640572951365756,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.04228520017993702,
+        "couvertureLoin": 0.015444594391962814,
+        "ratioSurfaceLoin": 0.36524822695035464,
+        "intersectionSurUnion": 0.16607773851590105,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.04017528181490366,
+        "couvertureLoin": 0.014706112914099368,
+        "ratioSurfaceLoin": 0.36604878048780487,
+        "intersectionSurUnion": 0.17054004347099147,
+        "trianglesProche": 14990,
+        "trianglesLoin": 1717
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.005706479029898565,
+        "couvertureLoin": 0.0058636490031796695,
+        "ratioSurfaceLoin": 1.027542372881356,
+        "intersectionSurUnion": 0.21446700507614214,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.006258576686801842,
+        "couvertureLoin": 0.006361176304618265,
+        "ratioSurfaceLoin": 1.0163934426229508,
+        "intersectionSurUnion": 0.24714828897338403,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.006903314881482342,
+        "couvertureLoin": 0.00660653685854011,
+        "ratioSurfaceLoin": 0.9570093457943926,
+        "intersectionSurUnion": 0.28151774785801714,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.007097463145283117,
+        "couvertureLoin": 0.006589571287180289,
+        "ratioSurfaceLoin": 0.9284403669724771,
+        "intersectionSurUnion": 0.2801461632155907,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.006903353057199211,
+        "couvertureLoin": 0.0064164981399645465,
+        "ratioSurfaceLoin": 0.9294755877034359,
+        "intersectionSurUnion": 0.2732696897374702,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.006721182928195363,
+        "couvertureLoin": 0.006360230511681167,
+        "ratioSurfaceLoin": 0.9462962962962963,
+        "intersectionSurUnion": 0.23792697290930506,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.0059120089949584705,
+        "couvertureLoin": 0.006069178968239575,
+        "ratioSurfaceLoin": 1.0265848670756645,
+        "intersectionSurUnion": 0.22800495662949194,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.00620727687789363,
+        "couvertureLoin": 0.005963602785579624,
+        "ratioSurfaceLoin": 0.9607438016528925,
+        "intersectionSurUnion": 0.25862068965517243,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.0063871791894088955,
+        "couvertureLoin": 0.0063226622278997145,
+        "ratioSurfaceLoin": 0.98989898989899,
+        "intersectionSurUnion": 0.2977602108036891,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.007097463145283117,
+        "couvertureLoin": 0.006928165859248841,
+        "ratioSurfaceLoin": 0.9761467889908257,
+        "intersectionSurUnion": 0.2775800711743772,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.00682845230070157,
+        "couvertureLoin": 0.007140538786108407,
+        "ratioSurfaceLoin": 1.0457038391224862,
+        "intersectionSurUnion": 0.26727066817667045,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.006534483402412158,
+        "couvertureLoin": 0.00688298918387414,
+        "ratioSurfaceLoin": 1.0533333333333332,
+        "intersectionSurUnion": 0.23482245131729668,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.005488859066893959,
+        "couvertureLoin": 0.005670209036064464,
+        "ratioSurfaceLoin": 1.0330396475770924,
+        "intersectionSurUnion": 0.23560910307898258,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.00620727687789363,
+        "couvertureLoin": 0.006386826209072371,
+        "ratioSurfaceLoin": 1.0289256198347108,
+        "intersectionSurUnion": 0.25255102040816324,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.006245241874088698,
+        "couvertureLoin": 0.006348469012503387,
+        "ratioSurfaceLoin": 1.0165289256198347,
+        "intersectionSurUnion": 0.2593548387096774,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.006524456946397875,
+        "couvertureLoin": 0.006563525550867323,
+        "ratioSurfaceLoin": 1.0059880239520957,
+        "intersectionSurUnion": 0.2851662404092072,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.006341597383466907,
+        "couvertureLoin": 0.006366564302299454,
+        "ratioSurfaceLoin": 1.0039370078740157,
+        "intersectionSurUnion": 0.27728983688833125,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.006185977620950176,
+        "couvertureLoin": 0.006297997336420099,
+        "ratioSurfaceLoin": 1.0181086519114688,
+        "intersectionSurUnion": 0.26641414141414144,
+        "trianglesProche": 1080,
+        "trianglesLoin": 475
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.011134888107069021,
+        "couvertureLoin": 0.008886148489354756,
+        "ratioSurfaceLoin": 0.7980456026058632,
+        "intersectionSurUnion": 0.19739696312364424,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.012683877752555372,
+        "couvertureLoin": 0.01055493568286458,
+        "ratioSurfaceLoin": 0.8321536905965622,
+        "intersectionSurUnion": 0.208,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.013238880501683892,
+        "couvertureLoin": 0.011625956463954373,
+        "ratioSurfaceLoin": 0.878167641325536,
+        "intersectionSurUnion": 0.2266072565245067,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.013556805750898578,
+        "couvertureLoin": 0.011499192582174298,
+        "ratioSurfaceLoin": 0.8482228626320846,
+        "intersectionSurUnion": 0.2357096981374438,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.012907897036426735,
+        "couvertureLoin": 0.01049858936908596,
+        "ratioSurfaceLoin": 0.8133462282398453,
+        "intersectionSurUnion": 0.21832358674463936,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.011811856664550738,
+        "couvertureLoin": 0.00938476282936908,
+        "ratioSurfaceLoin": 0.7945205479452054,
+        "intersectionSurUnion": 0.2112375533428165,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.01140086806185243,
+        "couvertureLoin": 0.008934508481133559,
+        "ratioSurfaceLoin": 0.7836691410392365,
+        "intersectionSurUnion": 0.19715302491103204,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.012542803278057789,
+        "couvertureLoin": 0.009657189026970875,
+        "ratioSurfaceLoin": 0.7699386503067485,
+        "intersectionSurUnion": 0.20375521557719053,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.012825971948025136,
+        "couvertureLoin": 0.010542071510600137,
+        "ratioSurfaceLoin": 0.8219315895372233,
+        "intersectionSurUnion": 0.20813875917278185,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.013713080168776372,
+        "couvertureLoin": 0.011108506537479815,
+        "ratioSurfaceLoin": 0.8100664767331434,
+        "intersectionSurUnion": 0.23846653671215073,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.012483459416273438,
+        "couvertureLoin": 0.009899383317104837,
+        "ratioSurfaceLoin": 0.793,
+        "intersectionSurUnion": 0.22640218878248974,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.01212302254085608,
+        "couvertureLoin": 0.009534122449995644,
+        "ratioSurfaceLoin": 0.7864476386036962,
+        "intersectionSurUnion": 0.20582120582120583,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.011896557977585143,
+        "couvertureLoin": 0.008886148489354756,
+        "ratioSurfaceLoin": 0.7469512195121951,
+        "intersectionSurUnion": 0.19874476987447698,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.013132751080502224,
+        "couvertureLoin": 0.010272786733869416,
+        "ratioSurfaceLoin": 0.7822265625,
+        "intersectionSurUnion": 0.2264784946236559,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.012400160002064543,
+        "couvertureLoin": 0.010154969741545053,
+        "ratioSurfaceLoin": 0.8189386056191468,
+        "intersectionSurUnion": 0.245014245014245,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.01304891389279575,
+        "couvertureLoin": 0.01001458561233526,
+        "ratioSurfaceLoin": 0.7674650698602794,
+        "intersectionSurUnion": 0.23586880669923238,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.012695678226350086,
+        "couvertureLoin": 0.009362594562205078,
+        "ratioSurfaceLoin": 0.7374631268436578,
+        "intersectionSurUnion": 0.22453222453222454,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.012446635052213634,
+        "couvertureLoin": 0.009135830128324807,
+        "ratioSurfaceLoin": 0.734,
+        "intersectionSurUnion": 0.223712067748765,
+        "trianglesProche": 3544,
+        "trianglesLoin": 1309
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.014773977488423826,
+        "couvertureLoin": 0.010627108193391608,
+        "ratioSurfaceLoin": 0.7193126022913257,
+        "intersectionSurUnion": 0.19715099715099715,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.016313339232811357,
+        "couvertureLoin": 0.011888730714478088,
+        "ratioSurfaceLoin": 0.7287735849056604,
+        "intersectionSurUnion": 0.20427163198247536,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.0172389321152531,
+        "couvertureLoin": 0.012451773571271887,
+        "ratioSurfaceLoin": 0.7223053892215568,
+        "intersectionSurUnion": 0.20724029380902415,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.017437620461530447,
+        "couvertureLoin": 0.012124290253685471,
+        "ratioSurfaceLoin": 0.6952949962658701,
+        "intersectionSurUnion": 0.2217438105489774,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.016103662646992735,
+        "couvertureLoin": 0.011534716500636656,
+        "ratioSurfaceLoin": 0.7162790697674418,
+        "intersectionSurUnion": 0.20719738276990185,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.015782333246206887,
+        "couvertureLoin": 0.011077505196470135,
+        "ratioSurfaceLoin": 0.7018927444794952,
+        "intersectionSurUnion": 0.2028985507246377,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.014411277550082816,
+        "couvertureLoin": 0.010699648181059809,
+        "ratioSurfaceLoin": 0.7424496644295302,
+        "intersectionSurUnion": 0.1781055019852524,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.015864465904864504,
+        "couvertureLoin": 0.012119579854565042,
+        "ratioSurfaceLoin": 0.7639450282942603,
+        "intersectionSurUnion": 0.20552486187845304,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.016426018400237424,
+        "couvertureLoin": 0.012167898940631493,
+        "ratioSurfaceLoin": 0.7407698350353495,
+        "intersectionSurUnion": 0.21358159912376778,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.016682294108454447,
+        "couvertureLoin": 0.012697296452570714,
+        "ratioSurfaceLoin": 0.7611241217798594,
+        "intersectionSurUnion": 0.22077922077922077,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.015454522757346515,
+        "couvertureLoin": 0.011771902229545852,
+        "ratioSurfaceLoin": 0.7617124394184168,
+        "intersectionSurUnion": 0.21639709983268265,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.015234681303909488,
+        "couvertureLoin": 0.011177078276887843,
+        "ratioSurfaceLoin": 0.7336601307189542,
+        "intersectionSurUnion": 0.20090548953027731,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.015076227437041336,
+        "couvertureLoin": 0.010494118215999904,
+        "ratioSurfaceLoin": 0.6960705693664796,
+        "intersectionSurUnion": 0.1875350926445817,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.016005540379362086,
+        "couvertureLoin": 0.011786131096661665,
+        "ratioSurfaceLoin": 0.7363782051282052,
+        "intersectionSurUnion": 0.20791527313266445,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.01700667105382005,
+        "couvertureLoin": 0.01237435321746087,
+        "ratioSurfaceLoin": 0.7276176024279211,
+        "intersectionSurUnion": 0.22749326145552562,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.01725530030733969,
+        "couvertureLoin": 0.0122545189352503,
+        "ratioSurfaceLoin": 0.7101886792452831,
+        "intersectionSurUnion": 0.2215633423180593,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.015878960377499814,
+        "couvertureLoin": 0.011409881906473922,
+        "ratioSurfaceLoin": 0.7185534591194969,
+        "intersectionSurUnion": 0.216471897607123,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.015732546705998034,
+        "couvertureLoin": 0.010654319604694871,
+        "ratioSurfaceLoin": 0.6772151898734177,
+        "intersectionSurUnion": 0.20317820658342792,
+        "trianglesProche": 6718,
+        "trianglesLoin": 2143
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.003244976151380092,
+        "couvertureLoin": 0.005489092188599578,
+        "ratioSurfaceLoin": 1.691566265060241,
+        "intersectionSurUnion": 0.29132947976878615,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.003145344159169044,
+        "couvertureLoin": 0.005317826055153244,
+        "ratioSurfaceLoin": 1.6906976744186046,
+        "intersectionSurUnion": 0.3073446327683616,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.0033620177829281027,
+        "couvertureLoin": 0.00554375272716868,
+        "ratioSurfaceLoin": 1.648936170212766,
+        "intersectionSurUnion": 0.3372717508055854,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.003771654565305359,
+        "couvertureLoin": 0.005863624911243959,
+        "ratioSurfaceLoin": 1.5546558704453441,
+        "intersectionSurUnion": 0.3658008658008658,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.0037325353967474733,
+        "couvertureLoin": 0.006093617286548067,
+        "ratioSurfaceLoin": 1.6325678496868476,
+        "intersectionSurUnion": 0.32597266035751843,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.0034560950817108453,
+        "couvertureLoin": 0.00573930721713973,
+        "ratioSurfaceLoin": 1.660633484162896,
+        "intersectionSurUnion": 0.31986531986531985,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.0031824223942450544,
+        "couvertureLoin": 0.005012119790444913,
+        "ratioSurfaceLoin": 1.574938574938575,
+        "intersectionSurUnion": 0.28431372549019607,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.0029624753127057276,
+        "couvertureLoin": 0.0048131080389144905,
+        "ratioSurfaceLoin": 1.6246913580246913,
+        "intersectionSurUnion": 0.3371069182389937,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.0029256707940799875,
+        "couvertureLoin": 0.0048141233359800285,
+        "ratioSurfaceLoin": 1.645476772616137,
+        "intersectionSurUnion": 0.33251231527093594,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.00362659092817823,
+        "couvertureLoin": 0.005642211991418341,
+        "ratioSurfaceLoin": 1.5557894736842106,
+        "intersectionSurUnion": 0.33847850055126794,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.003896174735644544,
+        "couvertureLoin": 0.0061092019854906456,
+        "ratioSurfaceLoin": 1.568,
+        "intersectionSurUnion": 0.3182751540041068,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.0035968410352646804,
+        "couvertureLoin": 0.005473453749315818,
+        "ratioSurfaceLoin": 1.5217391304347827,
+        "intersectionSurUnion": 0.30337078651685395,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.0031824223942450544,
+        "couvertureLoin": 0.004261474704824459,
+        "ratioSurfaceLoin": 1.339066339066339,
+        "intersectionSurUnion": 0.2625994694960212,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.0031380294053105114,
+        "couvertureLoin": 0.004352278545826933,
+        "ratioSurfaceLoin": 1.386946386946387,
+        "intersectionSurUnion": 0.29129886506935687,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.0033047919483250713,
+        "couvertureLoin": 0.004635292602845555,
+        "ratioSurfaceLoin": 1.4025974025974026,
+        "intersectionSurUnion": 0.3422007255139057,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.0037258449956862655,
+        "couvertureLoin": 0.005527688067370607,
+        "ratioSurfaceLoin": 1.4836065573770492,
+        "intersectionSurUnion": 0.3392265193370166,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.0035533113589078244,
+        "couvertureLoin": 0.005439059930959784,
+        "ratioSurfaceLoin": 1.530701754385965,
+        "intersectionSurUnion": 0.3264367816091954,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.0032918914692313707,
+        "couvertureLoin": 0.004785362420830401,
+        "ratioSurfaceLoin": 1.4536817102137767,
+        "intersectionSurUnion": 0.2961104140526976,
+        "trianglesProche": 1152,
+        "trianglesLoin": 625
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.005090311986863711,
+        "couvertureLoin": 0.005966064586754242,
+        "ratioSurfaceLoin": 1.1720430107526882,
+        "intersectionSurUnion": 0.2502210433244916,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.0050252359008119375,
+        "couvertureLoin": 0.005822544071391998,
+        "ratioSurfaceLoin": 1.1586608442503639,
+        "intersectionSurUnion": 0.2675213675213675,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.005136018655622081,
+        "couvertureLoin": 0.005994406174667554,
+        "ratioSurfaceLoin": 1.1671309192200556,
+        "intersectionSurUnion": 0.27645611156685806,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.005390259358513326,
+        "couvertureLoin": 0.006253006253006253,
+        "ratioSurfaceLoin": 1.160056657223796,
+        "intersectionSurUnion": 0.30119453924914674,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.005197497097349822,
+        "couvertureLoin": 0.0060702402381342,
+        "ratioSurfaceLoin": 1.1679160419790104,
+        "intersectionSurUnion": 0.2841918294849023,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.005027758229728673,
+        "couvertureLoin": 0.005942606927828603,
+        "ratioSurfaceLoin": 1.181959564541213,
+        "intersectionSurUnion": 0.263963963963964,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.005551645945734616,
+        "couvertureLoin": 0.006372664008131988,
+        "ratioSurfaceLoin": 1.147887323943662,
+        "intersectionSurUnion": 0.26556016597510373,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.0053543998244459075,
+        "couvertureLoin": 0.005968839148562651,
+        "ratioSurfaceLoin": 1.1147540983606556,
+        "intersectionSurUnion": 0.2616136919315403,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.0052433170955027645,
+        "couvertureLoin": 0.005994406174667554,
+        "ratioSurfaceLoin": 1.1432469304229196,
+        "intersectionSurUnion": 0.27516233766233766,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.005344449788894233,
+        "couvertureLoin": 0.0064286096032127775,
+        "ratioSurfaceLoin": 1.2028571428571428,
+        "intersectionSurUnion": 0.285,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.005735169210868769,
+        "couvertureLoin": 0.0067715516905502175,
+        "ratioSurfaceLoin": 1.1807065217391304,
+        "intersectionSurUnion": 0.2881219903691814,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.00570803033857221,
+        "couvertureLoin": 0.006661975134881539,
+        "ratioSurfaceLoin": 1.167123287671233,
+        "intersectionSurUnion": 0.25855210819411295,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.005191961842208148,
+        "couvertureLoin": 0.005747126436781609,
+        "ratioSurfaceLoin": 1.1069277108433735,
+        "intersectionSurUnion": 0.253584229390681,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.004995976885377807,
+        "couvertureLoin": 0.005464121132323897,
+        "ratioSurfaceLoin": 1.0937042459736457,
+        "intersectionSurUnion": 0.27450980392156865,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.005057333133042912,
+        "couvertureLoin": 0.005443607516613375,
+        "ratioSurfaceLoin": 1.0763790664780764,
+        "intersectionSurUnion": 0.27652173913043476,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.0055887674935293985,
+        "couvertureLoin": 0.005886529696053505,
+        "ratioSurfaceLoin": 1.0532786885245902,
+        "intersectionSurUnion": 0.29457364341085274,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.005750753909811347,
+        "couvertureLoin": 0.0061793331307322475,
+        "ratioSurfaceLoin": 1.0745257452574526,
+        "intersectionSurUnion": 0.290893760539629,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.005536007506450856,
+        "couvertureLoin": 0.006185002736726875,
+        "ratioSurfaceLoin": 1.1172316384180792,
+        "intersectionSurUnion": 0.27033898305084747,
+        "trianglesProche": 2960,
+        "trianglesLoin": 1237
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.008624599264993354,
+        "couvertureLoin": 0.0067010712330909375,
+        "ratioSurfaceLoin": 0.7769718948322756,
+        "intersectionSurUnion": 0.20467117393976644,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.008353448906444298,
+        "couvertureLoin": 0.006480871918659937,
+        "ratioSurfaceLoin": 0.7758318739054291,
+        "intersectionSurUnion": 0.22686025408348456,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.008161834660257373,
+        "couvertureLoin": 0.006645350043277038,
+        "ratioSurfaceLoin": 0.8141980718667835,
+        "intersectionSurUnion": 0.22994652406417113,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.009032120143231254,
+        "couvertureLoin": 0.007138657932308726,
+        "ratioSurfaceLoin": 0.790363482671175,
+        "intersectionSurUnion": 0.2335468841001747,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.008797562553085381,
+        "couvertureLoin": 0.007550786637679127,
+        "ratioSurfaceLoin": 0.858281665190434,
+        "intersectionSurUnion": 0.25403466826060966,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.008632418484635234,
+        "couvertureLoin": 0.007154585972319962,
+        "ratioSurfaceLoin": 0.8288043478260869,
+        "intersectionSurUnion": 0.20250148898153664,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.008929548831026663,
+        "couvertureLoin": 0.0068183595277191335,
+        "ratioSurfaceLoin": 0.7635726795096323,
+        "intersectionSurUnion": 0.222829386763813,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.008324189891010168,
+        "couvertureLoin": 0.006597907980396459,
+        "ratioSurfaceLoin": 0.7926186291739895,
+        "intersectionSurUnion": 0.21573301549463647,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.008612488107756246,
+        "couvertureLoin": 0.007045930885498258,
+        "ratioSurfaceLoin": 0.8181063122923588,
+        "intersectionSurUnion": 0.23463056965595036,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.009574200050390527,
+        "couvertureLoin": 0.00773418233735694,
+        "ratioSurfaceLoin": 0.8078149920255183,
+        "intersectionSurUnion": 0.2401531728665208,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.009553420451800422,
+        "couvertureLoin": 0.007504032540851392,
+        "ratioSurfaceLoin": 0.7854812398042414,
+        "intersectionSurUnion": 0.23812217194570134,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.009242317616701853,
+        "couvertureLoin": 0.006912190163421691,
+        "ratioSurfaceLoin": 0.7478849407783418,
+        "intersectionSurUnion": 0.20960187353629978,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.008882633513175385,
+        "couvertureLoin": 0.007467354757995152,
+        "ratioSurfaceLoin": 0.840669014084507,
+        "intersectionSurUnion": 0.22423887587822014,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.008572891522200279,
+        "couvertureLoin": 0.006927071904030429,
+        "ratioSurfaceLoin": 0.8080204778156996,
+        "intersectionSurUnion": 0.2391812865497076,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.008662560713033899,
+        "couvertureLoin": 0.0067598017124831005,
+        "ratioSurfaceLoin": 0.7803468208092486,
+        "intersectionSurUnion": 0.22989161437535655,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.009230628278247326,
+        "couvertureLoin": 0.007283721569435855,
+        "ratioSurfaceLoin": 0.7890818858560794,
+        "intersectionSurUnion": 0.2317767653758542,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.009420950510788508,
+        "couvertureLoin": 0.007566371336621705,
+        "ratioSurfaceLoin": 0.8031430934656741,
+        "intersectionSurUnion": 0.23934053439454236,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.009179763859566816,
+        "couvertureLoin": 0.00785049652044726,
+        "ratioSurfaceLoin": 0.8551959114139693,
+        "intersectionSurUnion": 0.22566122678671918,
+        "trianglesProche": 7418,
+        "trianglesLoin": 2053
+      }
+    ]
+  },
+  "candidat": {
+    "source": "/workspace/scratch/8598667489cc/bitume-arbres/src/botanique.js",
+    "sha256": "066693ed61e33d2d8afb3d5cb9d01bdfa5584aabb092bd0fbf99af9981bbd05d",
+    "violationsEnveloppe": 0,
+    "amplitudeMax": 0.5,
+    "resume": {
+      "feuillu/low": {
+        "couvertureProche": [
+          0.15814558738221784,
+          0.19289082154579232
+        ],
+        "couvertureLoin": [
+          0.16457363247260243,
+          0.2311024474767165
+        ],
+        "ratioSurfaceLoin": [
+          0.9820565907522429,
+          1.2233400402414487
+        ],
+        "intersectionSurUnion": [
+          0.462953280226371,
+          0.573091765321473
+        ],
+        "trianglesProche": [
+          1180,
+          1180
+        ],
+        "trianglesLoin": [
+          480,
+          480
+        ]
+      },
+      "feuillu/medium": {
+        "couvertureProche": [
+          0.23877051879027328,
+          0.27304947400641183
+        ],
+        "couvertureLoin": [
+          0.276650073300791,
+          0.3318671798203962
+        ],
+        "ratioSurfaceLoin": [
+          1.072268305782658,
+          1.2660953500603285
+        ],
+        "intersectionSurUnion": [
+          0.5240101431623505,
+          0.6011070545283241
+        ],
+        "trianglesProche": [
+          4872,
+          4872
+        ],
+        "trianglesLoin": [
+          1107,
+          1107
+        ]
+      },
+      "feuillu/high": {
+        "couvertureProche": [
+          0.30076979759497047,
+          0.3441604010025063
+        ],
+        "couvertureLoin": [
+          0.34775618291010546,
+          0.4042668399393546
+        ],
+        "ratioSurfaceLoin": [
+          1.1300227930442799,
+          1.2853691680507322
+        ],
+        "intersectionSurUnion": [
+          0.5916378094138771,
+          0.6646840148698885
+        ],
+        "trianglesProche": [
+          18261,
+          18261
+        ],
+        "trianglesLoin": [
+          1635,
+          1635
+        ]
+      },
+      "pin/low": {
+        "couvertureProche": [
+          0.18325180787374135,
+          0.2336693233317706
+        ],
+        "couvertureLoin": [
+          0.20143145575665253,
+          0.29380892847840806
+        ],
+        "ratioSurfaceLoin": [
+          0.9490202779676464,
+          1.3144412820195521
+        ],
+        "intersectionSurUnion": [
+          0.4751250215554406,
+          0.6155307938153235
+        ],
+        "trianglesProche": [
+          1180,
+          1180
+        ],
+        "trianglesLoin": [
+          480,
+          480
+        ]
+      },
+      "pin/medium": {
+        "couvertureProche": [
+          0.24740971794034794,
+          0.28879082310739496
+        ],
+        "couvertureLoin": [
+          0.2967852695465042,
+          0.36396774274086835
+        ],
+        "ratioSurfaceLoin": [
+          1.146341463414634,
+          1.371328946076024
+        ],
+        "intersectionSurUnion": [
+          0.580666982344585,
+          0.6546955478727158
+        ],
+        "trianglesProche": [
+          4872,
+          4872
+        ],
+        "trianglesLoin": [
+          1107,
+          1107
+        ]
+      },
+      "pin/high": {
+        "couvertureProche": [
+          0.2594312535889946,
+          0.29215860849817415
+        ],
+        "couvertureLoin": [
+          0.33017784386976656,
+          0.39761421055373236
+        ],
+        "ratioSurfaceLoin": [
+          1.2146955477471868,
+          1.370315515461604
+        ],
+        "intersectionSurUnion": [
+          0.6287740940632228,
+          0.6785318513046106
+        ],
+        "trianglesProche": [
+          11889,
+          11889
+        ],
+        "trianglesLoin": [
+          1635,
+          1635
+        ]
+      },
+      "conifere/low": {
+        "couvertureProche": [
+          0.10520969691767348,
+          0.1187583079208695
+        ],
+        "couvertureLoin": [
+          0.10691975715017189,
+          0.1800422345341344
+        ],
+        "ratioSurfaceLoin": [
+          1.0020566257626653,
+          1.5460020073603211
+        ],
+        "intersectionSurUnion": [
+          0.33524727577535623,
+          0.41555632796508707
+        ],
+        "trianglesProche": [
+          1398,
+          1398
+        ],
+        "trianglesLoin": [
+          483,
+          483
+        ]
+      },
+      "conifere/medium": {
+        "couvertureProche": [
+          0.14274742154926487,
+          0.16467276565798733
+        ],
+        "couvertureLoin": [
+          0.17079218784287908,
+          0.19959229483039007
+        ],
+        "ratioSurfaceLoin": [
+          1.1238007558871983,
+          1.3128505008867373
+        ],
+        "intersectionSurUnion": [
+          0.36207354895879484,
+          0.39826561747229805
+        ],
+        "trianglesProche": [
+          5720,
+          5720
+        ],
+        "trianglesLoin": [
+          1335,
+          1335
+        ]
+      },
+      "conifere/high": {
+        "couvertureProche": [
+          0.2302481455252974,
+          0.25040715025987487
+        ],
+        "couvertureLoin": [
+          0.3068978128885963,
+          0.35416373445930094
+        ],
+        "ratioSurfaceLoin": [
+          1.2761430655082757,
+          1.4205425748784695
+        ],
+        "intersectionSurUnion": [
+          0.39038447237302,
+          0.4247017032516623
+        ],
+        "trianglesProche": [
+          22986,
+          22986
+        ],
+        "trianglesLoin": [
+          2337,
+          2337
+        ]
+      }
+    },
+    "lignes": [
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.16358590847090917,
+        "couvertureLoin": 0.1747957919821896,
+        "ratioSurfaceLoin": 1.068525972781292,
+        "intersectionSurUnion": 0.46588786633612933,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.17130089374379345,
+        "couvertureLoin": 0.16822717170284202,
+        "ratioSurfaceLoin": 0.9820565907522429,
+        "intersectionSurUnion": 0.47463544875744507,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.18659147869674186,
+        "couvertureLoin": 0.20288220551378447,
+        "ratioSurfaceLoin": 1.0873069173942242,
+        "intersectionSurUnion": 0.4936562860438293,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.17744429945386883,
+        "couvertureLoin": 0.2088025389460796,
+        "ratioSurfaceLoin": 1.176721594262109,
+        "intersectionSurUnion": 0.5057622860731669,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.19289082154579232,
+        "couvertureLoin": 0.2311024474767165,
+        "ratioSurfaceLoin": 1.1980997624703087,
+        "intersectionSurUnion": 0.5281630937368642,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.1649655864415283,
+        "couvertureLoin": 0.18370098615618582,
+        "ratioSurfaceLoin": 1.11357156434138,
+        "intersectionSurUnion": 0.5140415971678524,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.1697160685449101,
+        "couvertureLoin": 0.17147202232569808,
+        "ratioSurfaceLoin": 1.0103464203233257,
+        "intersectionSurUnion": 0.4768416409351566,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.18000189152125598,
+        "couvertureLoin": 0.19744329376901373,
+        "ratioSurfaceLoin": 1.0968956609308638,
+        "intersectionSurUnion": 0.4795328864036578,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.1857560568086884,
+        "couvertureLoin": 0.20557226399331663,
+        "ratioSurfaceLoin": 1.106678659770632,
+        "intersectionSurUnion": 0.5349477340498738,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.17387592028740353,
+        "couvertureLoin": 0.20225379794757786,
+        "ratioSurfaceLoin": 1.1632076345779672,
+        "intersectionSurUnion": 0.5635882668095366,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.17422235550890522,
+        "couvertureLoin": 0.19842221889005515,
+        "ratioSurfaceLoin": 1.138902170794683,
+        "intersectionSurUnion": 0.5113010574681577,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.15814558738221784,
+        "couvertureLoin": 0.16457363247260243,
+        "ratioSurfaceLoin": 1.040646376524239,
+        "intersectionSurUnion": 0.46604465652932586,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.17635576877851464,
+        "couvertureLoin": 0.19651004186068388,
+        "ratioSurfaceLoin": 1.1142819042539005,
+        "intersectionSurUnion": 0.462953280226371,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.1624816758878328,
+        "couvertureLoin": 0.1800649422297883,
+        "ratioSurfaceLoin": 1.1082169188979434,
+        "intersectionSurUnion": 0.4974848401323043,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.1831328320802005,
+        "couvertureLoin": 0.21131161236424395,
+        "ratioSurfaceLoin": 1.1538707175767529,
+        "intersectionSurUnion": 0.5637212691263165,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.1793372319688109,
+        "couvertureLoin": 0.20812591625988755,
+        "ratioSurfaceLoin": 1.1605282069708946,
+        "intersectionSurUnion": 0.573091765321473,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.18151980140284235,
+        "couvertureLoin": 0.20231252394995086,
+        "ratioSurfaceLoin": 1.1145479577787976,
+        "intersectionSurUnion": 0.5151594870108517,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.16363294294718028,
+        "couvertureLoin": 0.20017873100983022,
+        "ratioSurfaceLoin": 1.2233400402414487,
+        "intersectionSurUnion": 0.4875,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.26846495147609867,
+        "couvertureLoin": 0.32986846024802846,
+        "ratioSurfaceLoin": 1.2287207638625282,
+        "intersectionSurUnion": 0.5240101431623505,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.2641351807190933,
+        "couvertureLoin": 0.2832237827272584,
+        "ratioSurfaceLoin": 1.072268305782658,
+        "intersectionSurUnion": 0.5852906936930767,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.26687552213868004,
+        "couvertureLoin": 0.2882372598162072,
+        "ratioSurfaceLoin": 1.080043825324777,
+        "intersectionSurUnion": 0.5825235781651901,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.24713643613165145,
+        "couvertureLoin": 0.276650073300791,
+        "ratioSurfaceLoin": 1.1194224438577622,
+        "intersectionSurUnion": 0.5899943761156075,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.25803468785924927,
+        "couvertureLoin": 0.3086086536378934,
+        "ratioSurfaceLoin": 1.195996771589992,
+        "intersectionSurUnion": 0.5881995843937519,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.2533825627518304,
+        "couvertureLoin": 0.32080648448646193,
+        "ratioSurfaceLoin": 1.2660953500603285,
+        "intersectionSurUnion": 0.5344506127579345,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.25414295345154664,
+        "couvertureLoin": 0.2912374770706928,
+        "ratioSurfaceLoin": 1.1459592843923505,
+        "intersectionSurUnion": 0.5464568329332267,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.26668873441465296,
+        "couvertureLoin": 0.29282325310130675,
+        "ratioSurfaceLoin": 1.0979963354808204,
+        "intersectionSurUnion": 0.5542176587779407,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.26172096908939013,
+        "couvertureLoin": 0.30615705931495407,
+        "ratioSurfaceLoin": 1.1697842185903984,
+        "intersectionSurUnion": 0.6011070545283241,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.24705588581186666,
+        "couvertureLoin": 0.3003882525413626,
+        "ratioSurfaceLoin": 1.2158716703074566,
+        "intersectionSurUnion": 0.5866601298034272,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.27137168657636496,
+        "couvertureLoin": 0.3318671798203962,
+        "ratioSurfaceLoin": 1.2229248526522594,
+        "intersectionSurUnion": 0.5639834992764735,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.260249596287412,
+        "couvertureLoin": 0.3153818415565276,
+        "ratioSurfaceLoin": 1.2118437302328384,
+        "intersectionSurUnion": 0.5375965826999184,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.23877051879027328,
+        "couvertureLoin": 0.29803395889186773,
+        "ratioSurfaceLoin": 1.2482025017236285,
+        "intersectionSurUnion": 0.5278106244840588,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.2504374142904431,
+        "couvertureLoin": 0.2924449488501127,
+        "ratioSurfaceLoin": 1.1677366565961733,
+        "intersectionSurUnion": 0.5304050301050901,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.2660066833751044,
+        "couvertureLoin": 0.3057393483709273,
+        "ratioSurfaceLoin": 1.1493671681165794,
+        "intersectionSurUnion": 0.5632252169940613,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.27304947400641183,
+        "couvertureLoin": 0.2982939442269586,
+        "ratioSurfaceLoin": 1.0924538320844888,
+        "intersectionSurUnion": 0.582199420031229,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.26798953699538497,
+        "couvertureLoin": 0.30864197530864196,
+        "ratioSurfaceLoin": 1.1516941249611439,
+        "intersectionSurUnion": 0.5456758144831744,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.24458711568913347,
+        "couvertureLoin": 0.30204756753366885,
+        "ratioSurfaceLoin": 1.2349283676805232,
+        "intersectionSurUnion": 0.5548172757475083,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.30076979759497047,
+        "couvertureLoin": 0.3716664314942853,
+        "ratioSurfaceLoin": 1.2357172643869891,
+        "intersectionSurUnion": 0.6091393411870638,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.307742627007771,
+        "couvertureLoin": 0.34775618291010546,
+        "ratioSurfaceLoin": 1.1300227930442799,
+        "intersectionSurUnion": 0.6207299725237251,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.3441604010025063,
+        "couvertureLoin": 0.40404344193817876,
+        "ratioSurfaceLoin": 1.1739974754830567,
+        "intersectionSurUnion": 0.6646840148698885,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.3075169558423147,
+        "couvertureLoin": 0.38830892658643856,
+        "ratioSurfaceLoin": 1.262723629410378,
+        "intersectionSurUnion": 0.6161041682256978,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.32190400026657334,
+        "couvertureLoin": 0.4042668399393546,
+        "ratioSurfaceLoin": 1.2558614978520781,
+        "intersectionSurUnion": 0.6495912497161457,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.31363372685511814,
+        "couvertureLoin": 0.3851574871047144,
+        "ratioSurfaceLoin": 1.228048689044965,
+        "intersectionSurUnion": 0.6208815186559022,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.3065785554144521,
+        "couvertureLoin": 0.3665475126601132,
+        "ratioSurfaceLoin": 1.1956071492495333,
+        "intersectionSurUnion": 0.6209155261915998,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.31638057407670117,
+        "couvertureLoin": 0.3682713071988146,
+        "ratioSurfaceLoin": 1.1640136511969708,
+        "intersectionSurUnion": 0.5916378094138771,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.3283291562238931,
+        "couvertureLoin": 0.3948454469507101,
+        "ratioSurfaceLoin": 1.2025902648787563,
+        "intersectionSurUnion": 0.6487124790492153,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.30295780774249675,
+        "couvertureLoin": 0.3780870910057513,
+        "ratioSurfaceLoin": 1.2479859615538007,
+        "intersectionSurUnion": 0.6313697493584425,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.31803035604205193,
+        "couvertureLoin": 0.4019259925692674,
+        "ratioSurfaceLoin": 1.263797574455824,
+        "intersectionSurUnion": 0.6116850663881844,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.3013577285483593,
+        "couvertureLoin": 0.37766332721885143,
+        "ratioSurfaceLoin": 1.2532060453138412,
+        "intersectionSurUnion": 0.6253236762112058,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3645833333333333,
+          -0.2125,
+          0.4125,
+          0.5
+        ],
+        "couvertureProche": 0.3153818415565276,
+        "couvertureLoin": 0.39425081918379506,
+        "ratioSurfaceLoin": 1.250074567508451,
+        "intersectionSurUnion": 0.5926564506764721,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.3854166666666667,
+          -0.2125,
+          0.3875,
+          0.5
+        ],
+        "couvertureProche": 0.3130152425087877,
+        "couvertureLoin": 0.3707539288472754,
+        "ratioSurfaceLoin": 1.1844596636116427,
+        "intersectionSurUnion": 0.6363259147491512,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.3254302422723475,
+        "couvertureLoin": 0.3790643274853801,
+        "ratioSurfaceLoin": 1.1648097756327978,
+        "intersectionSurUnion": 0.6523238498314915,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.4166666666666667,
+          -0.2125,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.3190034314436228,
+        "couvertureLoin": 0.3765163597699483,
+        "ratioSurfaceLoin": 1.1802893720172714,
+        "intersectionSurUnion": 0.6499656042192158,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.37916666666666665,
+          -0.2125,
+          0.35208333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.3191549624298162,
+        "couvertureLoin": 0.3900967994535246,
+        "ratioSurfaceLoin": 1.2222802255168093,
+        "intersectionSurUnion": 0.6319411167123498,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "feuillu",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.4125,
+          -0.2125,
+          0.3645833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.31150933634353983,
+        "couvertureLoin": 0.4004044964959315,
+        "ratioSurfaceLoin": 1.2853691680507322,
+        "intersectionSurUnion": 0.6073059360730594,
+        "trianglesProche": 18261,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.1941532769939429,
+        "couvertureLoin": 0.2358154099113803,
+        "ratioSurfaceLoin": 1.2145837225231957,
+        "intersectionSurUnion": 0.4792446551867565,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.22325676836853783,
+        "couvertureLoin": 0.24493093763225732,
+        "ratioSurfaceLoin": 1.0970818014705883,
+        "intersectionSurUnion": 0.524386170035076,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.21534471412534356,
+        "couvertureLoin": 0.2437708873662886,
+        "ratioSurfaceLoin": 1.1320031158247947,
+        "intersectionSurUnion": 0.4988415687265681,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.22055529509819244,
+        "couvertureLoin": 0.28036932854091784,
+        "ratioSurfaceLoin": 1.271197449220595,
+        "intersectionSurUnion": 0.5003120368203448,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.2099343370034704,
+        "couvertureLoin": 0.26969265722917135,
+        "ratioSurfaceLoin": 1.2846524350359756,
+        "intersectionSurUnion": 0.5410934178332197,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.18325180787374135,
+        "couvertureLoin": 0.21016143285662722,
+        "ratioSurfaceLoin": 1.146845072335801,
+        "intersectionSurUnion": 0.5367561260210035,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.21225200391715934,
+        "couvertureLoin": 0.20143145575665253,
+        "ratioSurfaceLoin": 0.9490202779676464,
+        "intersectionSurUnion": 0.4751250215554406,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.20458363792594872,
+        "couvertureLoin": 0.2188449848024316,
+        "ratioSurfaceLoin": 1.0697091273821464,
+        "intersectionSurUnion": 0.5006590609517749,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2153576175176454,
+        "couvertureLoin": 0.2384546897379321,
+        "ratioSurfaceLoin": 1.1072498502097063,
+        "intersectionSurUnion": 0.5402470000875886,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.21220763660988695,
+        "couvertureLoin": 0.2682971297598583,
+        "ratioSurfaceLoin": 1.2643142068119055,
+        "intersectionSurUnion": 0.6104491292392301,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.22039547599430753,
+        "couvertureLoin": 0.2783936284423139,
+        "ratioSurfaceLoin": 1.2631549136222033,
+        "intersectionSurUnion": 0.5381298841282673,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.2084189039493173,
+        "couvertureLoin": 0.23129581917528597,
+        "ratioSurfaceLoin": 1.109764108689161,
+        "intersectionSurUnion": 0.47525786110995116,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.21022088426244967,
+        "couvertureLoin": 0.2463216181253249,
+        "ratioSurfaceLoin": 1.1717276282493674,
+        "intersectionSurUnion": 0.5516292065579159,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.20551985943852358,
+        "couvertureLoin": 0.2624113475177305,
+        "ratioSurfaceLoin": 1.2768174726989079,
+        "intersectionSurUnion": 0.5594973499743546,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2085446263822759,
+        "couvertureLoin": 0.2741196660602072,
+        "ratioSurfaceLoin": 1.3144412820195521,
+        "intersectionSurUnion": 0.6155307938153235,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.2336693233317706,
+        "couvertureLoin": 0.29380892847840806,
+        "ratioSurfaceLoin": 1.2573705623362872,
+        "intersectionSurUnion": 0.5893894208130592,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.20280628167677828,
+        "couvertureLoin": 0.23017002471724965,
+        "ratioSurfaceLoin": 1.1349255201280315,
+        "intersectionSurUnion": 0.5579911957595903,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.19146658700820232,
+        "couvertureLoin": 0.22120159814794071,
+        "ratioSurfaceLoin": 1.1553013066371969,
+        "intersectionSurUnion": 0.5327539179880727,
+        "trianglesProche": 1180,
+        "trianglesLoin": 480
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.2626552053486151,
+        "couvertureLoin": 0.31736244604838415,
+        "ratioSurfaceLoin": 1.2082853855005753,
+        "intersectionSurUnion": 0.6313588139281828,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2652713118643633,
+        "couvertureLoin": 0.32057250586741565,
+        "ratioSurfaceLoin": 1.2084703152194933,
+        "intersectionSurUnion": 0.6180794162445539,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.28879082310739496,
+        "couvertureLoin": 0.34775932592678616,
+        "ratioSurfaceLoin": 1.204191054912649,
+        "intersectionSurUnion": 0.6283337734354371,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.2820753242694171,
+        "couvertureLoin": 0.35191696619263424,
+        "ratioSurfaceLoin": 1.2475992613111726,
+        "intersectionSurUnion": 0.6261816481277349,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.25418820063415976,
+        "couvertureLoin": 0.3485756372806032,
+        "ratioSurfaceLoin": 1.371328946076024,
+        "intersectionSurUnion": 0.6168837692127381,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.2549693190445963,
+        "couvertureLoin": 0.34284256251322454,
+        "ratioSurfaceLoin": 1.3446424212838664,
+        "intersectionSurUnion": 0.6156485468245425,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.26489185496838463,
+        "couvertureLoin": 0.33087906375055914,
+        "ratioSurfaceLoin": 1.249109995435874,
+        "intersectionSurUnion": 0.6147191821220264,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2784681877060008,
+        "couvertureLoin": 0.33548792530747823,
+        "ratioSurfaceLoin": 1.2047621240731359,
+        "intersectionSurUnion": 0.6094674556213018,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2727648098685144,
+        "couvertureLoin": 0.32449450960657555,
+        "ratioSurfaceLoin": 1.1896494630777237,
+        "intersectionSurUnion": 0.6121695517397513,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.2776866177006824,
+        "couvertureLoin": 0.36151482002396207,
+        "ratioSurfaceLoin": 1.3018805984148571,
+        "intersectionSurUnion": 0.6160076383630197,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.2811899233515592,
+        "couvertureLoin": 0.36396774274086835,
+        "ratioSurfaceLoin": 1.2943840177580466,
+        "intersectionSurUnion": 0.6127129750982963,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.2736019317177601,
+        "couvertureLoin": 0.35237668496322017,
+        "ratioSurfaceLoin": 1.2879173869529614,
+        "intersectionSurUnion": 0.6041912538675003,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.24740971794034794,
+        "couvertureLoin": 0.2967852695465042,
+        "ratioSurfaceLoin": 1.1995699765441752,
+        "intersectionSurUnion": 0.5913735195333215,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2802636810177882,
+        "couvertureLoin": 0.32127787823990356,
+        "ratioSurfaceLoin": 1.146341463414634,
+        "intersectionSurUnion": 0.6546955478727158,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.25806784603672306,
+        "couvertureLoin": 0.30292003767790554,
+        "ratioSurfaceLoin": 1.1738,
+        "intersectionSurUnion": 0.6351737625996691,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.28210137000573005,
+        "couvertureLoin": 0.35004167317810075,
+        "ratioSurfaceLoin": 1.2408364878589235,
+        "intersectionSurUnion": 0.6259462718563676,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.2708910693331336,
+        "couvertureLoin": 0.3447556986992235,
+        "ratioSurfaceLoin": 1.272672811059908,
+        "intersectionSurUnion": 0.622856954819178,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.26156603562226954,
+        "couvertureLoin": 0.32011500690788247,
+        "ratioSurfaceLoin": 1.22384011420414,
+        "intersectionSurUnion": 0.580666982344585,
+        "trianglesProche": 4872,
+        "trianglesLoin": 1107
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.27109402391401594,
+        "couvertureLoin": 0.343634011582218,
+        "ratioSurfaceLoin": 1.2675823930785355,
+        "intersectionSurUnion": 0.6461408961408961,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2803406307311505,
+        "couvertureLoin": 0.3505957190309466,
+        "ratioSurfaceLoin": 1.250606157646736,
+        "intersectionSurUnion": 0.6367023754075454,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.29215860849817415,
+        "couvertureLoin": 0.363049845804462,
+        "ratioSurfaceLoin": 1.2426464093277978,
+        "intersectionSurUnion": 0.6763948497854078,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.288196072302964,
+        "couvertureLoin": 0.36275199249882795,
+        "ratioSurfaceLoin": 1.2586985991866244,
+        "intersectionSurUnion": 0.6785318513046106,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.2594312535889946,
+        "couvertureLoin": 0.34282076248970117,
+        "ratioSurfaceLoin": 1.3214320084688673,
+        "intersectionSurUnion": 0.6512304480268337,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.27290492015483614,
+        "couvertureLoin": 0.3542810201262089,
+        "ratioSurfaceLoin": 1.298184803429718,
+        "intersectionSurUnion": 0.6705344118817133,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.2649523049581082,
+        "couvertureLoin": 0.35340272992153593,
+        "ratioSurfaceLoin": 1.3338352726443075,
+        "intersectionSurUnion": 0.634788723390654,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2896130711913098,
+        "couvertureLoin": 0.3614969284239416,
+        "ratioSurfaceLoin": 1.2482065361792578,
+        "intersectionSurUnion": 0.6578715344675571,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2811649182570098,
+        "couvertureLoin": 0.3646111562729842,
+        "ratioSurfaceLoin": 1.2967875172097292,
+        "intersectionSurUnion": 0.6587782970402042,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.2826092618638329,
+        "couvertureLoin": 0.37659530134916913,
+        "ratioSurfaceLoin": 1.3325653195705267,
+        "intersectionSurUnion": 0.6458787189074947,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.281227373729808,
+        "couvertureLoin": 0.37389209297680576,
+        "ratioSurfaceLoin": 1.3295010653409092,
+        "intersectionSurUnion": 0.6461417816813049,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.29051690875371844,
+        "couvertureLoin": 0.3820370162926453,
+        "ratioSurfaceLoin": 1.315025063193522,
+        "intersectionSurUnion": 0.6450512984443024,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.3770833333333333,
+          0.00625,
+          0.35,
+          0.5
+        ],
+        "couvertureProche": 0.27181942379069796,
+        "couvertureLoin": 0.33017784386976656,
+        "ratioSurfaceLoin": 1.2146955477471868,
+        "intersectionSurUnion": 0.6437130690258476,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.34791666666666665,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.27896836084285587,
+        "couvertureLoin": 0.3483385274389853,
+        "ratioSurfaceLoin": 1.2486667892607577,
+        "intersectionSurUnion": 0.6428091623564184,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.34375,
+          0.00625,
+          0.3375,
+          0.5
+        ],
+        "couvertureProche": 0.2843262493709596,
+        "couvertureLoin": 0.3893340559233022,
+        "ratioSurfaceLoin": 1.3693215339233038,
+        "intersectionSurUnion": 0.6462130289462067,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.3541666666666667,
+          0.00625,
+          0.32083333333333336,
+          0.5
+        ],
+        "couvertureProche": 0.2901625253945929,
+        "couvertureLoin": 0.39761421055373236,
+        "ratioSurfaceLoin": 1.370315515461604,
+        "intersectionSurUnion": 0.6287740940632228,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.3645833333333333,
+          0.00625,
+          0.33958333333333335,
+          0.5
+        ],
+        "couvertureProche": 0.2866701620353032,
+        "couvertureLoin": 0.3842034304546476,
+        "ratioSurfaceLoin": 1.3402281832433374,
+        "intersectionSurUnion": 0.6349061482765964,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "pin",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.35,
+          0.00625,
+          0.35625,
+          0.5
+        ],
+        "couvertureProche": 0.27148600375888376,
+        "couvertureLoin": 0.35586174277784,
+        "ratioSurfaceLoin": 1.310792224463598,
+        "intersectionSurUnion": 0.6369393653989802,
+        "trianglesProche": 11889,
+        "trianglesLoin": 1635
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.1187583079208695,
+        "couvertureLoin": 0.12524826022362967,
+        "ratioSurfaceLoin": 1.0546484066368185,
+        "intersectionSurUnion": 0.4003141126318151,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.10670031453441592,
+        "couvertureLoin": 0.10691975715017189,
+        "ratioSurfaceLoin": 1.0020566257626653,
+        "intersectionSurUnion": 0.34524851444101523,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.10520969691767348,
+        "couvertureLoin": 0.1392376088185011,
+        "ratioSurfaceLoin": 1.3234294261626325,
+        "intersectionSurUnion": 0.40931210821511055,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.11471479725447979,
+        "couvertureLoin": 0.16081449414782747,
+        "ratioSurfaceLoin": 1.401863560732113,
+        "intersectionSurUnion": 0.3610922531492796,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.11016044447561384,
+        "couvertureLoin": 0.16586795084585954,
+        "ratioSurfaceLoin": 1.5056942774280258,
+        "intersectionSurUnion": 0.38690732547668455,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.11625615763546798,
+        "couvertureLoin": 0.16308546407068575,
+        "ratioSurfaceLoin": 1.4028114070486952,
+        "intersectionSurUnion": 0.4048920523811396,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.11500508249276722,
+        "couvertureLoin": 0.12676518883415436,
+        "ratioSurfaceLoin": 1.1022572749524069,
+        "intersectionSurUnion": 0.3569140299293457,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.11033574720210665,
+        "couvertureLoin": 0.12270499597688538,
+        "ratioSurfaceLoin": 1.1121055422964732,
+        "intersectionSurUnion": 0.33524727577535623,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.11279212000257516,
+        "couvertureLoin": 0.13847936651001094,
+        "ratioSurfaceLoin": 1.2277397260273972,
+        "intersectionSurUnion": 0.3957008900190718,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.11842537239362637,
+        "couvertureLoin": 0.16141765348114553,
+        "ratioSurfaceLoin": 1.3630326864805622,
+        "intersectionSurUnion": 0.41555632796508707,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.11426701264698319,
+        "couvertureLoin": 0.15773273799783372,
+        "ratioSurfaceLoin": 1.3803873431533007,
+        "intersectionSurUnion": 0.3943436925780938,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.11594338884979279,
+        "couvertureLoin": 0.14308390022675738,
+        "ratioSurfaceLoin": 1.2340841650930672,
+        "intersectionSurUnion": 0.3975868033582247,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.11656892642114317,
+        "couvertureLoin": 0.12348893580420674,
+        "ratioSurfaceLoin": 1.0593640998121814,
+        "intersectionSurUnion": 0.34801317233809004,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.10616633750274303,
+        "couvertureLoin": 0.11060639309487236,
+        "ratioSurfaceLoin": 1.0418216894033347,
+        "intersectionSurUnion": 0.3525170005933093,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.10525261629362576,
+        "couvertureLoin": 0.12709857865333304,
+        "ratioSurfaceLoin": 1.2075574282995787,
+        "intersectionSurUnion": 0.3849236803956681,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.1171503393725616,
+        "couvertureLoin": 0.16434946593676752,
+        "ratioSurfaceLoin": 1.4028936392075078,
+        "intersectionSurUnion": 0.38126100475780167,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.11645666284841542,
+        "couvertureLoin": 0.1800422345341344,
+        "ratioSurfaceLoin": 1.5460020073603211,
+        "intersectionSurUnion": 0.3765284711670646,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "low",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.11267495503948706,
+        "couvertureLoin": 0.16439127375087967,
+        "ratioSurfaceLoin": 1.4589868147120055,
+        "intersectionSurUnion": 0.3835461325211823,
+        "trianglesProche": 1398,
+        "trianglesLoin": 483
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.154812729689577,
+        "couvertureLoin": 0.17933380248651185,
+        "ratioSurfaceLoin": 1.1583918379716147,
+        "intersectionSurUnion": 0.367488,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.1430473264574647,
+        "couvertureLoin": 0.17079218784287908,
+        "ratioSurfaceLoin": 1.1939558191859276,
+        "intersectionSurUnion": 0.3770581249799403,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.14619054772276943,
+        "couvertureLoin": 0.1836663161584297,
+        "ratioSurfaceLoin": 1.2563487791750256,
+        "intersectionSurUnion": 0.36207354895879484,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.14885056154897425,
+        "couvertureLoin": 0.18774288615558457,
+        "ratioSurfaceLoin": 1.2612843660237998,
+        "intersectionSurUnion": 0.36328777289875686,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.15980550295719662,
+        "couvertureLoin": 0.19522952365367682,
+        "ratioSurfaceLoin": 1.2216695923542031,
+        "intersectionSurUnion": 0.38230029428718787,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.16137305496911408,
+        "couvertureLoin": 0.1813511611541168,
+        "ratioSurfaceLoin": 1.1238007558871983,
+        "intersectionSurUnion": 0.3725496336193399,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.1573148799749785,
+        "couvertureLoin": 0.19718508092892328,
+        "ratioSurfaceLoin": 1.2534420199811125,
+        "intersectionSurUnion": 0.3809204715055892,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.1440348182283666,
+        "couvertureLoin": 0.1866505742081779,
+        "ratioSurfaceLoin": 1.2958712101975522,
+        "intersectionSurUnion": 0.3806920563173808,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.14923782341538086,
+        "couvertureLoin": 0.19592695122212922,
+        "ratioSurfaceLoin": 1.3128505008867373,
+        "intersectionSurUnion": 0.3823301916521042,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.15436297975980515,
+        "couvertureLoin": 0.19959229483039007,
+        "ratioSurfaceLoin": 1.2930062320704323,
+        "intersectionSurUnion": 0.3857420415483485,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.1601171969360482,
+        "couvertureLoin": 0.19727111921515456,
+        "ratioSurfaceLoin": 1.2320420478878722,
+        "intersectionSurUnion": 0.366626936829559,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.16467276565798733,
+        "couvertureLoin": 0.19655954335757292,
+        "ratioSurfaceLoin": 1.1936372269705604,
+        "intersectionSurUnion": 0.3744496013328573,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.1527640941434045,
+        "couvertureLoin": 0.18764563296583,
+        "ratioSurfaceLoin": 1.2283359778881098,
+        "intersectionSurUnion": 0.39826561747229805,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.14274742154926487,
+        "couvertureLoin": 0.17730963353083168,
+        "ratioSurfaceLoin": 1.242121445042275,
+        "intersectionSurUnion": 0.38640684410646386,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.14821491162185169,
+        "couvertureLoin": 0.1841885018991824,
+        "ratioSurfaceLoin": 1.2427123552123551,
+        "intersectionSurUnion": 0.3782885955806021,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.15347732808050268,
+        "couvertureLoin": 0.18867434740450614,
+        "ratioSurfaceLoin": 1.2293304148840911,
+        "intersectionSurUnion": 0.3867863221414204,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.15243394035735713,
+        "couvertureLoin": 0.1848189447600346,
+        "ratioSurfaceLoin": 1.2124527144463757,
+        "intersectionSurUnion": 0.37935430410810467,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "medium",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.15713503792321526,
+        "couvertureLoin": 0.18612870435530535,
+        "ratioSurfaceLoin": 1.1845143312101911,
+        "intersectionSurUnion": 0.38695817009983574,
+        "trianglesProche": 5720,
+        "trianglesLoin": 1335
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.24764250527797327,
+        "couvertureLoin": 0.32599890530925013,
+        "ratioSurfaceLoin": 1.3164093334596318,
+        "intersectionSurUnion": 0.405906251197731,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.23433545461195232,
+        "couvertureLoin": 0.3127057274522712,
+        "ratioSurfaceLoin": 1.3344362592083905,
+        "intersectionSurUnion": 0.39038447237302,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.2304198230291065,
+        "couvertureLoin": 0.3094987732211707,
+        "ratioSurfaceLoin": 1.3431950825779213,
+        "intersectionSurUnion": 0.3938101305560172,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.24288997304870322,
+        "couvertureLoin": 0.31076448536766,
+        "ratioSurfaceLoin": 1.2794455096972936,
+        "intersectionSurUnion": 0.39768324884837036,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.24575511762551527,
+        "couvertureLoin": 0.31361868917097196,
+        "ratioSurfaceLoin": 1.2761430655082757,
+        "intersectionSurUnion": 0.41300710587957407,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 0,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.241480960200172,
+        "couvertureLoin": 0.3266322621002424,
+        "ratioSurfaceLoin": 1.3526211831752097,
+        "intersectionSurUnion": 0.4113990442519134,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.24931581828133553,
+        "couvertureLoin": 0.35416373445930094,
+        "ratioSurfaceLoin": 1.4205425748784695,
+        "intersectionSurUnion": 0.40760532555170526,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.23826347743398435,
+        "couvertureLoin": 0.33381610708799647,
+        "ratioSurfaceLoin": 1.4010376692352562,
+        "intersectionSurUnion": 0.4247017032516623,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.23268024349592623,
+        "couvertureLoin": 0.3180826484116254,
+        "ratioSurfaceLoin": 1.3670376291195279,
+        "intersectionSurUnion": 0.40825620953286756,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.24298159218794138,
+        "couvertureLoin": 0.32346900600868855,
+        "ratioSurfaceLoin": 1.331249018067557,
+        "intersectionSurUnion": 0.41041385472311465,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.24838893174681098,
+        "couvertureLoin": 0.32009413158161315,
+        "ratioSurfaceLoin": 1.288681139415234,
+        "intersectionSurUnion": 0.4043929389570139,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 1,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.2494722026741731,
+        "couvertureLoin": 0.3373602314489014,
+        "ratioSurfaceLoin": 1.3522958783889671,
+        "intersectionSurUnion": 0.4157439022089755,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 0,
+        "boite": [
+          -0.28958333333333336,
+          -0.41875,
+          0.3145833333333333,
+          0.5
+        ],
+        "couvertureProche": 0.248440065681445,
+        "couvertureLoin": 0.3378684807256236,
+        "ratioSurfaceLoin": 1.3599597142227677,
+        "intersectionSurUnion": 0.411790179243862,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 30,
+        "boite": [
+          -0.31875,
+          -0.41875,
+          0.32708333333333334,
+          0.5
+        ],
+        "couvertureProche": 0.23198741862336333,
+        "couvertureLoin": 0.3068978128885963,
+        "ratioSurfaceLoin": 1.322907141731042,
+        "intersectionSurUnion": 0.4044074194101836,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 60,
+        "boite": [
+          -0.3145833333333333,
+          -0.41875,
+          0.3458333333333333,
+          0.5
+        ],
+        "couvertureProche": 0.2302481455252974,
+        "couvertureLoin": 0.3073957237995093,
+        "ratioSurfaceLoin": 1.3350627563066981,
+        "intersectionSurUnion": 0.4040124782844227,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 90,
+        "boite": [
+          -0.30625,
+          -0.41875,
+          0.3125,
+          0.5
+        ],
+        "couvertureProche": 0.244165006069768,
+        "couvertureLoin": 0.3215984485825756,
+        "ratioSurfaceLoin": 1.3171357098186367,
+        "intersectionSurUnion": 0.4166475491320639,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 120,
+        "boite": [
+          -0.30833333333333335,
+          -0.41875,
+          0.29791666666666666,
+          0.5
+        ],
+        "couvertureProche": 0.25040715025987487,
+        "couvertureLoin": 0.3266786668848525,
+        "ratioSurfaceLoin": 1.3045900108915514,
+        "intersectionSurUnion": 0.41808363970588236,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      },
+      {
+        "essence": "conifere",
+        "qualite": "high",
+        "variante": 2,
+        "angle": 150,
+        "boite": [
+          -0.30416666666666664,
+          -0.41875,
+          0.3,
+          0.5
+        ],
+        "couvertureProche": 0.24987098287590898,
+        "couvertureLoin": 0.3366643209007741,
+        "ratioSurfaceLoin": 1.347352609838528,
+        "intersectionSurUnion": 0.40432462791350743,
+        "trianglesProche": 22986,
+        "trianglesLoin": 2337
+      }
+    ]
+  }
+}

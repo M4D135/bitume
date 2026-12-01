@@ -1,5 +1,13 @@
 # BITUME — reprise courte
 
+## 1er décembre 2026, candidate Bitume 0.2.402 — saut, terre et arbres
+
+Le poste du Grand Huit repose sur une fondation au sol. Les fronts et les flancs du tremplin sont fermés, et la route basse reste dégagée. Les chemins suivent le relief avec des raccords conservés et une pente de 18 % au plus sur le catalogue contrôlé. Les pigments rejoignent ceux du terrain et les grands chevrons de couleur disparaissent.
+
+Les arbres ont des branches et des feuilles individuelles, avec une couronne fournie, du bois lissé, des variantes et des modèles simplifiés au loin. Le feuillu en qualité Fine comporte 3 132 feuilles. Le lot arbres conserve les collisions de la 0.2.401, vérifié isolément sur 16 cas ; le terrain et les ouvrages du candidat ont leur propre géométrie corrigée. Les nouveaux chronos et fantômes utilisent p60 ; les archives précédentes restent conservées.
+
+La qualification complète du candidat est en cours. Les essais PhysX du saut F1/205 et les traversées des Cimes sur sec et boue passent. La version publiée reste la 0.2.401 ; aucune mise en ligne demandée dans ce lot. [Réception et limites](docs/reprise/rapports/saut-terre-arbres-0.2.402/QUALIFICATION.json).
+
 ## 30 novembre 2026, Bitume 0.2.401 en production
 
 Les prochains décors de la Route sans fin sont envoyés au GPU avant le raccord, y compris pour les rétroviseurs. Au point de passage, les deux essais F1 comparés utilisent les tampons déjà prêts. Sur le PC Radeon, le départ de la 205 coûte aussi environ une demi-seconde de moins. [Raccords, départ, images et vérification du site](docs/reprise/rapports/raccords-0.2.401/PRODUCTION.json).

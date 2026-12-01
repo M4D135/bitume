@@ -1,0 +1,257 @@
+{
+  "html": "dist/bitume.html",
+  "scenario": "saut",
+  "backend": "webgl2",
+  "errors": [],
+  "frames": [
+    {
+      "name": "saut-ensemble",
+      "file": "avant-saut-saut-ensemble.png",
+      "pose": {
+        "pos": [
+          41.99999999999999,
+          24.5,
+          47.99999999999999
+        ],
+        "yaw": -0.7188299996216245,
+        "pitch": -0.33215187527515594,
+        "fov": 55,
+        "roll": 0
+      },
+      "state": {
+        "ecran": "course",
+        "stats": {
+          "drawCalls": 814,
+          "triangles": 1998639,
+          "instances": 4852,
+          "contextLost": false,
+          "webglVersion": 2,
+          "backend": "webgl2",
+          "engine": "ferro-reference",
+          "bloom": true,
+          "shadows": true,
+          "shadowMapSize": 2048,
+          "shadowTileSize": 1024,
+          "msaa": 4,
+          "reflections": false,
+          "primitiveIndex": {
+            "shapes": 7,
+            "references": 2352,
+            "vertices": 618,
+            "restored": 0,
+            "registered": {
+              "shapes": 1077,
+              "references": 2741316,
+              "reused": 1479477
+            }
+          },
+          "groundCoverIndex": {
+            "shapes": 37,
+            "indexBytes": 15091344,
+            "additionalIndexBytes": 4116672
+          },
+          "creations": 44,
+          "ombresPhoto": {
+            "contacts": 0,
+            "tuile": true,
+            "loin": true,
+            "penombre": "meteo",
+            "loinTaille": 2048
+          },
+          "pbrLayers": 0,
+          "lotVertexArrays": {
+            "residentes": 36,
+            "reutilisations": 49,
+            "replis": 345
+          },
+          "requestedBackend": "webgl2",
+          "fallbackReason": null,
+          "renderScale": 1,
+          "pixelRatio": 1,
+          "width": 1280,
+          "height": 800,
+          "staticTotal": 0,
+          "biome": "foret",
+          "worldRevision": 0,
+          "nappeTriangles": 39382,
+          "lots": 274,
+          "actorsCulled": 19,
+          "actorsConsidered": 48,
+          "actorFilterMode": "camera-and-shadow-frusta",
+          "actorFilterVolumes": 2,
+          "composition": false,
+          "windSources": 0,
+          "windCandidates": 0,
+          "windUpdates": 3,
+          "windStrength": 1,
+          "groundCover": true,
+          "sunLotInstancesCulled": 385,
+          "lotDistanceTests": 177,
+          "lotInstanceTests": 995,
+          "viewDistance": 64,
+          "cache": {
+            "viewFrames": 3,
+            "viewRebuilds": 0,
+            "torchRebuilds": 0,
+            "sunRebuilds": 0,
+            "marginDistance": 1,
+            "marginAngle": 4
+          },
+          "staticSuperset": 0,
+          "staticVisible": 0,
+          "staticCulled": 0,
+          "dynamicLights": 0,
+          "blackoutLights": 0,
+          "overlayCulled": 0,
+          "overlayPrepassDrawCalls": 81,
+          "shadowMaps": 1,
+          "shadowMode": "sun-atlas",
+          "uploadBytes": 69632,
+          "fxInstances": 1,
+          "sunCastersCulled": 573,
+          "crowdInstances": 0,
+          "pdrLotInstances": 0,
+          "reflectionSteps": 0,
+          "lotsOccultes": 0,
+          "nappesOccultees": 0,
+          "worldOverlayMaskDrawCalls": 81,
+          "backgroundWater": 0,
+          "backgroundDrawCalls": 0,
+          "lotsVisibles": 86
+        }
+      }
+    },
+    {
+      "name": "saut-dessous",
+      "file": "avant-saut-saut-dessous.png",
+      "pose": {
+        "pos": [
+          43.38261814341228,
+          1.5,
+          -45.68313083647923
+        ],
+        "yaw": -2.382018124118101,
+        "pitch": 0.015871682991790047,
+        "fov": 60,
+        "roll": 0
+      },
+      "state": {
+        "ecran": "course",
+        "stats": {
+          "drawCalls": 557,
+          "triangles": 1711222,
+          "instances": 3787,
+          "contextLost": false,
+          "webglVersion": 2,
+          "backend": "webgl2",
+          "engine": "ferro-reference",
+          "bloom": true,
+          "shadows": true,
+          "shadowMapSize": 2048,
+          "shadowTileSize": 1024,
+          "msaa": 4,
+          "reflections": false,
+          "primitiveIndex": {
+            "shapes": 7,
+            "references": 2352,
+            "vertices": 618,
+            "restored": 0,
+            "registered": {
+              "shapes": 1077,
+              "references": 2741316,
+              "reused": 1479477
+            }
+          },
+          "groundCoverIndex": {
+            "shapes": 37,
+            "indexBytes": 15091344,
+            "additionalIndexBytes": 4116672
+          },
+          "creations": 80,
+          "ombresPhoto": {
+            "contacts": 0,
+            "tuile": true,
+            "loin": true,
+            "penombre": "meteo",
+            "loinTaille": 2048
+          },
+          "pbrLayers": 0,
+          "lotVertexArrays": {
+            "residentes": 72,
+            "reutilisations": 91,
+            "replis": 278
+          },
+          "requestedBackend": "webgl2",
+          "fallbackReason": null,
+          "renderScale": 1,
+          "pixelRatio": 1,
+          "width": 1280,
+          "height": 800,
+          "staticTotal": 0,
+          "biome": "foret",
+          "worldRevision": 0,
+          "nappeTriangles": 39382,
+          "lots": 274,
+          "actorsCulled": 32,
+          "actorsConsidered": 49,
+          "actorFilterMode": "camera-and-shadow-frusta",
+          "actorFilterVolumes": 2,
+          "composition": false,
+          "windSources": 0,
+          "windCandidates": 11,
+          "windUpdates": 6,
+          "windStrength": 1,
+          "groundCover": true,
+          "sunLotInstancesCulled": 524,
+          "lotDistanceTests": 181,
+          "lotInstanceTests": 911,
+          "viewDistance": 64,
+          "cache": {
+            "viewFrames": 6,
+            "viewRebuilds": 0,
+            "torchRebuilds": 0,
+            "sunRebuilds": 0,
+            "marginDistance": 16,
+            "marginAngle": 12
+          },
+          "staticSuperset": 0,
+          "staticVisible": 0,
+          "staticCulled": 0,
+          "dynamicLights": 0,
+          "blackoutLights": 0,
+          "overlayCulled": 217,
+          "overlayPrepassDrawCalls": 0,
+          "shadowMaps": 1,
+          "shadowMode": "sun-atlas",
+          "uploadBytes": 62464,
+          "fxInstances": 1,
+          "sunCastersCulled": 42,
+          "crowdInstances": 0,
+          "pdrLotInstances": 0,
+          "reflectionSteps": 0,
+          "lotsOccultes": 0,
+          "nappesOccultees": 0,
+          "worldOverlayMaskDrawCalls": 0,
+          "backgroundWater": 0,
+          "backgroundDrawCalls": 0,
+          "lotsVisibles": 77
+        }
+      }
+    }
+  ],
+  "software": true,
+  "performanceMeasured": false,
+  "environment": {
+    "version": "V0.2.401",
+    "backend": "webgl2",
+    "renderer": "WebKit WebGL",
+    "circuit": "grand-huit",
+    "croisement": {
+      "haut": 220.4928865058876,
+      "bas": 987.063495585459,
+      "envol": 210.4928865058876,
+      "reception": 230.4928865058876
+    }
+  },
+  "sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b"
+}

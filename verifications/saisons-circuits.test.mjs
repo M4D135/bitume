@@ -79,24 +79,25 @@ for (const qualite of ['low', 'medium', 'high']) for (const definition of CATALO
 test('les rameaux nus gardent leur repère et toutes leurs attaches ; budgets proches/lointains bornés', () => {
   const A = B.botanique;
   for (const q of A.QUALITES) {
-    const reference = A.forme('feuillu', false, q), nus = A.formeNue(false, q), loin = A.formeNue(true, q);
+    const bois = A.forme('feuillu', false, q, 'bois'), reference = bois.concat(A.forme('feuillu', false, q)),
+      nus = A.formeNue(false, q), loin = A.formeNue(true, q);
     assert.equal(A.formeNue(false, q), nus, 'forme préconstruite et partagée');
-    assert(nus.length <= reference.length && loin.length <= A.forme('feuillu', true, q).length);
+    assert(nus.length <= reference.length && loin.length <= A.forme('feuillu', true, q).length + A.forme('feuillu', true, q, 'bois').length);
     for (const t of nus.concat(loin)) for (const p of t.slice(0, 3)) assert(p.every(x => Number.isFinite(x) && Math.abs(x) <= .50000001));
     const pied = forme => Math.min(...forme.flatMap(t => t.slice(0, 3).map(p => p[1])));
     assert.equal(pied(nus), pied(reference), 'pas de recentrage du squelette lorsque les feuilles tombent');
     assert.equal(pied(loin), pied(reference), 'pied identique à la bascule');
-    if (q === 'low') assert.equal(nus.length, 72, 'le budget de la couronne lointaine historique');
-    else assert.deepEqual(nus, reference.slice(0, nus.length), 'chaque triangle du bois détaillé conserve ses sommets et normales d’été');
+    assert(nus.length < 3000 && loin.length < 1100, 'bois hivernal borné, indépendant du nombre de feuilles');
+    assert.deepEqual(nus, bois, 'chaque triangle du bois détaillé conserve ses sommets et normales d’été');
   }
 });
 
-test('Fine : un seul houppier ou rameau par caduc, même repère entre été/hiver et aucun feuillage nu au loin', () => {
+test('Fine : un squelette partagé par caduc entre été/hiver et aucun feuillage nu au loin', () => {
   const c = creerCircuitSaisons(CATALOGUE_SAISONS.find(k => k.id === 'route-des-cimes'));
   const ete = B.decor.construire(c, { qualite: 'high', vegetation: false, arbres: 220, saison: 'ete' });
   const hiver = B.decor.construire(c, { qualite: 'high', vegetation: false, arbres: 220, saison: 'hiver' });
   for (const distant of [false, true]) {
-    const a = objetsSaisons(ete, distant).filter(o => o.essenceArbre === 'feuillu' && o.partieArbre === 'feuillage');
+    const a = objetsSaisons(ete, distant).filter(o => o.essenceArbre === 'feuillu' && o.boisArbre);
     const b = objetsSaisons(hiver, distant).filter(o => o.partieArbre === 'branches');
     assert(a.length > 0); assert.equal(a.length, b.length);
     for (let i = 0; i < a.length; i++) {

@@ -1,0 +1,257 @@
+{
+  "html": "dist/bitume.html",
+  "scenario": "arbres",
+  "backend": "webgl2",
+  "errors": [],
+  "frames": [
+    {
+      "name": "arbres-proches",
+      "file": "avant-arbres-arbres-proches.png",
+      "pose": {
+        "pos": [
+          -18.196551285079707,
+          2.880583154234948,
+          9.36610194472596
+        ],
+        "yaw": -0.7853981633974483,
+        "pitch": 0.027502267300373782,
+        "fov": 60,
+        "roll": 0
+      },
+      "state": {
+        "ecran": "course",
+        "stats": {
+          "drawCalls": 810,
+          "triangles": 1739292,
+          "instances": 3764,
+          "contextLost": false,
+          "webglVersion": 2,
+          "backend": "webgl2",
+          "engine": "ferro-reference",
+          "bloom": true,
+          "shadows": true,
+          "shadowMapSize": 2048,
+          "shadowTileSize": 1024,
+          "msaa": 4,
+          "reflections": false,
+          "primitiveIndex": {
+            "shapes": 7,
+            "references": 2352,
+            "vertices": 618,
+            "restored": 0,
+            "registered": {
+              "shapes": 1077,
+              "references": 2741316,
+              "reused": 1479477
+            }
+          },
+          "groundCoverIndex": {
+            "shapes": 37,
+            "indexBytes": 15091344,
+            "additionalIndexBytes": 4116672
+          },
+          "creations": 44,
+          "ombresPhoto": {
+            "contacts": 0,
+            "tuile": true,
+            "loin": true,
+            "penombre": "meteo",
+            "loinTaille": 2048
+          },
+          "pbrLayers": 0,
+          "lotVertexArrays": {
+            "residentes": 36,
+            "reutilisations": 48,
+            "replis": 316
+          },
+          "requestedBackend": "webgl2",
+          "fallbackReason": null,
+          "renderScale": 1,
+          "pixelRatio": 1,
+          "width": 1280,
+          "height": 800,
+          "staticTotal": 0,
+          "biome": "foret",
+          "worldRevision": 0,
+          "nappeTriangles": 39382,
+          "lots": 274,
+          "actorsCulled": 23,
+          "actorsConsidered": 49,
+          "actorFilterMode": "camera-and-shadow-frusta",
+          "actorFilterVolumes": 2,
+          "composition": false,
+          "windSources": 0,
+          "windCandidates": 0,
+          "windUpdates": 3,
+          "windStrength": 1,
+          "groundCover": true,
+          "sunLotInstancesCulled": 310,
+          "lotDistanceTests": 148,
+          "lotInstanceTests": 1085,
+          "viewDistance": 64,
+          "cache": {
+            "viewFrames": 3,
+            "viewRebuilds": 0,
+            "torchRebuilds": 0,
+            "sunRebuilds": 0,
+            "marginDistance": 1,
+            "marginAngle": 4
+          },
+          "staticSuperset": 0,
+          "staticVisible": 0,
+          "staticCulled": 0,
+          "dynamicLights": 0,
+          "blackoutLights": 0,
+          "overlayCulled": 0,
+          "overlayPrepassDrawCalls": 81,
+          "shadowMaps": 1,
+          "shadowMode": "sun-atlas",
+          "uploadBytes": 82432,
+          "fxInstances": 1,
+          "sunCastersCulled": 7,
+          "crowdInstances": 0,
+          "pdrLotInstances": 0,
+          "reflectionSteps": 0,
+          "lotsOccultes": 0,
+          "nappesOccultees": 0,
+          "worldOverlayMaskDrawCalls": 81,
+          "backgroundWater": 0,
+          "backgroundDrawCalls": 0,
+          "lotsVisibles": 69
+        }
+      }
+    },
+    {
+      "name": "arbres-ramure",
+      "file": "avant-arbres-arbres-ramure.png",
+      "pose": {
+        "pos": [
+          -26.196551285079707,
+          4.773455740425649,
+          1.3661019447259601
+        ],
+        "yaw": -0.7853981633974483,
+        "pitch": -0.039701385812720626,
+        "fov": 60,
+        "roll": 0
+      },
+      "state": {
+        "ecran": "course",
+        "stats": {
+          "drawCalls": 787,
+          "triangles": 1633832,
+          "instances": 3680,
+          "contextLost": false,
+          "webglVersion": 2,
+          "backend": "webgl2",
+          "engine": "ferro-reference",
+          "bloom": true,
+          "shadows": true,
+          "shadowMapSize": 2048,
+          "shadowTileSize": 1024,
+          "msaa": 4,
+          "reflections": false,
+          "primitiveIndex": {
+            "shapes": 7,
+            "references": 2352,
+            "vertices": 618,
+            "restored": 0,
+            "registered": {
+              "shapes": 1077,
+              "references": 2741316,
+              "reused": 1479477
+            }
+          },
+          "groundCoverIndex": {
+            "shapes": 37,
+            "indexBytes": 15091344,
+            "additionalIndexBytes": 4116672
+          },
+          "creations": 80,
+          "ombresPhoto": {
+            "contacts": 0,
+            "tuile": true,
+            "loin": true,
+            "penombre": "meteo",
+            "loinTaille": 2048
+          },
+          "pbrLayers": 0,
+          "lotVertexArrays": {
+            "residentes": 72,
+            "reutilisations": 89,
+            "replis": 252
+          },
+          "requestedBackend": "webgl2",
+          "fallbackReason": null,
+          "renderScale": 1,
+          "pixelRatio": 1,
+          "width": 1280,
+          "height": 800,
+          "staticTotal": 0,
+          "biome": "foret",
+          "worldRevision": 0,
+          "nappeTriangles": 39382,
+          "lots": 274,
+          "actorsCulled": 23,
+          "actorsConsidered": 49,
+          "actorFilterMode": "camera-and-shadow-frusta",
+          "actorFilterVolumes": 2,
+          "composition": false,
+          "windSources": 3,
+          "windCandidates": 11,
+          "windUpdates": 6,
+          "windStrength": 1,
+          "groundCover": true,
+          "sunLotInstancesCulled": 807,
+          "lotDistanceTests": 148,
+          "lotInstanceTests": 859,
+          "viewDistance": 64,
+          "cache": {
+            "viewFrames": 6,
+            "viewRebuilds": 0,
+            "torchRebuilds": 0,
+            "sunRebuilds": 0,
+            "marginDistance": 5.83,
+            "marginAngle": 4
+          },
+          "staticSuperset": 0,
+          "staticVisible": 0,
+          "staticCulled": 0,
+          "dynamicLights": 0,
+          "blackoutLights": 0,
+          "overlayCulled": 0,
+          "overlayPrepassDrawCalls": 81,
+          "shadowMaps": 1,
+          "shadowMode": "sun-atlas",
+          "uploadBytes": 82432,
+          "fxInstances": 1,
+          "sunCastersCulled": 7,
+          "crowdInstances": 0,
+          "pdrLotInstances": 0,
+          "reflectionSteps": 0,
+          "lotsOccultes": 0,
+          "nappesOccultees": 0,
+          "worldOverlayMaskDrawCalls": 81,
+          "backgroundWater": 0,
+          "backgroundDrawCalls": 0,
+          "lotsVisibles": 66
+        }
+      }
+    }
+  ],
+  "software": true,
+  "performanceMeasured": false,
+  "environment": {
+    "version": "V0.2.401",
+    "backend": "webgl2",
+    "renderer": "WebKit WebGL",
+    "circuit": "grand-huit",
+    "croisement": {
+      "haut": 220.4928865058876,
+      "bas": 987.063495585459,
+      "envol": 210.4928865058876,
+      "reception": 230.4928865058876
+    }
+  },
+  "sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b"
+}

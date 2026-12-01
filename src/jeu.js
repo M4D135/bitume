@@ -125,7 +125,8 @@
   // p57 : tracés rallye, ornières, nouveau gabarit de la 205 et obstacles physiques des stands.
   // p58 : emprises de rallye dégagées dans la forêt, aux ouvrages et aux portiques.
   // p59 : tracés de terre autonomes, roues de la 205 et nouveaux contacts de caisse.
-  const PHYSIQUE = 'p59', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p60 : chemins de terre raccordés au terrain et appuis du tremplin/commissaires corrigés.
+  const PHYSIQUE = 'p60', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
   const PHYSIQUE_205 = 'g2';
   const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');

@@ -186,7 +186,8 @@
       if(tronconsRecents.size>40) tronconsRecents.delete(tronconsRecents.keys().next().value);
     }
     const delta=t.debut-entree.debut;
-    if(!delta) return entree.chemins;
+    // Le cache garde le tracé source. Chaque fenêtre possède ses hauteurs : la
+    // préparation en arrière-plan ne peut pas déplacer les traces déjà en course.
     return entree.chemins.map(p=>({...p,debut:p.debut+delta,fin:p.fin+delta,
       trace:p.trace.map(q=>({...q,s:q.s+delta}))}));
   }
@@ -235,6 +236,64 @@
       for(let i=Math.max(0,Math.floor(p.debut/c.pas));i<=Math.min(c.n-1,Math.ceil(p.fin/c.pas));i++) indices[i]=k+1;
     }
     return c.rallye={chemins,indices};
+  }
+  // Le dessin en plan reste indépendant du relief. Sa hauteur se prépare depuis
+  // le champ naturel avant de terrasser : jamais depuis la plateforme déjà remblayée.
+  // Garder les cotes d'origine rend la préparation idempotente (cache, saisons, LOD).
+  function suivreTerrain(c, sol) {
+    for (const p of c.rallye?.chemins || []) {
+      const t=p.trace, n=t.length, longueurs=new Float64Array(n), cibles=new Float64Array(n);
+      for (let i=0;i<n;i++) {
+        const q=t[i];
+        if(q.yTrace===undefined) q.yTrace=q.y;
+        if(i) longueurs[i]=longueurs[i-1]+Math.hypot(q.x-t[i-1].x,q.z-t[i-1].z);
+        cibles[i]=sol(q.x,q.z)+.08;
+        if(!Number.isFinite(cibles[i])) cibles[i]=q.yTrace;
+      }
+      const total=longueurs[n-1], hauteurs=new Float64Array(n);
+      // 18 % borne le catalogue courant : la montée témoin des Cimes reste
+      // franchissable par la F1 sur sec et la 205 dans la boue. Si deux raccords imposent à eux seuls
+      // une pente supérieure, garder leurs cotes exige de relever cette borne :
+      // la valeur de repli n'est donc pas une promesse de 18 % pour tout tracé futur.
+      const penteMax=Math.max(.18,Math.abs(t[n-1].yTrace-t[0].yTrace)/Math.max(1,total)+.01);
+      // Lissage spatial, puis raccords sur 36 m qui conservent les deux extrémités
+      // et la pente du goudron. Les ornières restent ajoutées après cette assiette.
+      let a=0,b=0,somme=0;
+      for(let i=0;i<n;i++) {
+        while(b<n && longueurs[b]<=longueurs[i]+14) somme+=cibles[b++];
+        while(a<b && longueurs[a]<longueurs[i]-14) somme-=cibles[a++];
+        const d=Math.min(longueurs[i],total-longueurs[i]), u=borner(d/36,0,1), poids=u*u*(3-2*u);
+        const naturel=Math.min(cibles[i],somme/Math.max(1,b-a));
+        const raccord=t[i].yTrace+(naturel-t[i].yTrace)*poids;
+        // Une enveloppe inférieure commence la descente assez tôt : elle ne
+        // remonte pas un fond de vallée pour conserver la cote du goudron voisin.
+        const acces=Math.max(t[0].yTrace-penteMax*longueurs[i],t[n-1].yTrace-penteMax*(total-longueurs[i]));
+        hauteurs[i]=Math.max(acces,raccord);
+      }
+      // Le filtre de pente empêche une descente brute de vallée de devenir un mur
+      // infranchissable. Deux passages avec bornes fixes gardent les raccords exacts.
+      for(let i=1;i<n;i++) {
+        const dy=penteMax*(longueurs[i]-longueurs[i-1]);
+        hauteurs[i]=Math.min(hauteurs[i],hauteurs[i-1]+dy);
+      }
+      hauteurs[n-1]=t[n-1].yTrace;
+      for(let i=n-2;i>=0;i--) {
+        const dy=penteMax*(longueurs[i+1]-longueurs[i]);
+        hauteurs[i]=Math.min(hauteurs[i],hauteurs[i+1]+dy);
+      }
+      let distance=0;
+      for(let i=0;i<n;i++) {
+        t[i].y=hauteurs[i];
+        if(i) distance+=Math.hypot(longueurs[i]-longueurs[i-1],hauteurs[i]-hauteurs[i-1]);
+        t[i].s=distance;
+      }
+      p.distance=distance;
+      for(let i=0;i<n;i++) {
+        const a=Math.max(0,i-1),b=Math.min(n-1,i+1);
+        t[i].pente=(hauteurs[b]-hauteurs[a])/Math.max(.01,longueurs[b]-longueurs[a]);
+        t[i].s=p.debut+p.longueur*t[i].s/distance;
+      }
+    }
   }
   // s indique le classement sur le grand parcours. La répartition suit la longueur réellement roulée.
   function point(c,p,s,out={}) {
@@ -323,5 +382,5 @@
     const mouille = sec + (humide-sec)*Math.min(1, chaussee.eau*1.6);
     return mouille + (neige-mouille)*chaussee.neige;
   }
-  B.rallye = { installer, point, projeter, axe, emprise, a, surTerre, etatSol, adherence };
+  B.rallye = { installer, suivreTerrain, point, projeter, axe, emprise, a, surTerre, etatSol, adherence };
 })(globalThis.BITUME = globalThis.BITUME || {});

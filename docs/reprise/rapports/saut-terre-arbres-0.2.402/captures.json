@@ -1,0 +1,102 @@
+{
+  "captures": [
+    {
+      "fichier": "avant-saut-saut-ensemble.png",
+      "sha256": "b2ac4c12dfbf9accc15b07a6b5ae196565609f52a40a53eceec3e70ee5768719",
+      "html_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+      "scenario": "avant-saut",
+      "vue": "saut-ensemble"
+    },
+    {
+      "fichier": "avant-saut-saut-dessous.png",
+      "sha256": "32ae8e6f7b36d26b0c42d3fdd0b0400c4f89aac0df3b95bab56cf5d32417ad09",
+      "html_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+      "scenario": "avant-saut",
+      "vue": "saut-dessous"
+    },
+    {
+      "fichier": "avant-arbres-arbres-proches.png",
+      "sha256": "7545562d18ade5b5d016fff44d0524104915ad23c0b88a06be8479d26a50bbd1",
+      "html_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+      "scenario": "avant-arbres",
+      "vue": "arbres-proches"
+    },
+    {
+      "fichier": "avant-arbres-arbres-ramure.png",
+      "sha256": "21634bbf2058312d0cc9c9521ae021b5fc31a82244dce5f42808bb80f47b0942",
+      "html_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+      "scenario": "avant-arbres",
+      "vue": "arbres-ramure"
+    },
+    {
+      "fichier": "avant-terre-terre-ensemble.png",
+      "sha256": "90c4acebda706b594a8fdc83ac37e7f1c89c630acd93982ce184473487607248",
+      "html_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+      "scenario": "avant-terre",
+      "vue": "terre-ensemble"
+    },
+    {
+      "fichier": "avant-terre-terre-roulage.png",
+      "sha256": "fb6dbbedf3b8d7661fd1db1214b2bb2adcab72136e184170325eaa744694f8e0",
+      "html_sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b",
+      "scenario": "avant-terre",
+      "vue": "terre-roulage"
+    },
+    {
+      "fichier": "apres-saut-saut-ensemble.png",
+      "sha256": "a01ec18f397111c756273b6bc916e061dd7f50ed9ad8f908ca342fa985a5afc5",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-saut",
+      "vue": "saut-ensemble"
+    },
+    {
+      "fichier": "apres-saut-saut-dessous.png",
+      "sha256": "d103383b608982847e37e0b2bbba509b8d98af5f5ffe9b638698e78f23554cb3",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-saut",
+      "vue": "saut-dessous"
+    },
+    {
+      "fichier": "apres-arbres-arbres-proches.png",
+      "sha256": "3438a75d135cd4237fe2334b8bd0d85dfa6d0bbc26c9e15c4cd3d68860b0cbff",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-arbres",
+      "vue": "arbres-proches"
+    },
+    {
+      "fichier": "apres-arbres-arbres-ramure.png",
+      "sha256": "f5cba703302292586ece8b0132cf72c3f560f156d863442c471cac7ade71e96e",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-arbres",
+      "vue": "arbres-ramure"
+    },
+    {
+      "fichier": "apres-terre-terre-ensemble.png",
+      "sha256": "939a19d9939ec2512f37f03d0cf2c95b3828b4aaff1bca52531624b9967fc431",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-terre",
+      "vue": "terre-ensemble"
+    },
+    {
+      "fichier": "apres-terre-terre-roulage.png",
+      "sha256": "75e057045d49a306db2bda93082d3310aed4f4e7347f9490b2010850cb33cfa0",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-terre",
+      "vue": "terre-roulage"
+    },
+    {
+      "fichier": "apres-arbres-hiver-arbres-proches.png",
+      "sha256": "4ebe32414a7ab6bd6352a785cf77c829b24db33bdf82a37efb9bccba49f767fb",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-arbres-hiver",
+      "vue": "arbres-proches"
+    },
+    {
+      "fichier": "apres-arbres-hiver-arbres-ramure.png",
+      "sha256": "662ce219a89f22aa68b8150f14e841c26725e0b9204327d2e458f76b3db01391",
+      "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "scenario": "apres-arbres-hiver",
+      "vue": "arbres-ramure"
+    }
+  ]
+}

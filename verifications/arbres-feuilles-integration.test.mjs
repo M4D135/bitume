@@ -1,0 +1,58 @@
+// Le décor rendu doit encore se cuire dans PhysX et traverser le transport des bosquets.
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {chargerPhysX} from './helpers/physx-runtime.mjs';
+const require=createRequire(import.meta.url);
+for(const f of ['ferro/render-shared','solides-physx','circuit','couverts','carene','botanique','ecologie','saisons','vegetation','bosquets','bords','decor'])require('../src/'+f+'.js');
+const B=globalThis.BITUME, X=await chargerPhysX();
+let controles=0;
+const ok=(n,f)=>{f();controles++;console.log('ok '+n);};
+const c=B.circuit.creer(11,{theme:'foret',longueur:2400});
+const base={qualite:'high',organique:true,vegetation:true,vegetationQualite:'medium',arbres:40,saison:'ete'};
+const direct=B.decor.construire(c,base),progressif=B.decor.construire(c,{...base,decorProgressif:true});
+const arbre=o=>o.collision==='tronc';
+ok('les troncs solides gardent la primitive FERRO connue de PhysX, les organes restent visuels',()=>{
+  const monde=X.createWorld({fixedStep:1/120,maxSubSteps:1,contacts:true});
+  const montage=B.solidesPhysX.installer(monde,c,direct);
+  assert(montage.ids.length>0);
+  const objets=direct.lotsHerbier.flatMap(l=>l.objets);
+  const troncs=objets.filter(arbre);assert(troncs.length>0);assert(troncs.every(o=>o.shape==='cylinder'));
+  const feuilles=objets.filter(o=>o.boisArbre||o.partieArbre==='feuillage');assert(feuilles.length>0);
+  assert(feuilles.every(o=>!o.collision&&!o.solidePhysX));
+  monde.step(1/120);
+  const p=B.circuit.echantillon(c,600),hit=monde.raycast([p.x,p.y+2,p.z],[0,-1,0],4,{mask:1,staticOnly:true});
+  assert(hit.hit,'la chaussée demeure interrogeable après cuisson du décor détaillé');
+  B.solidesPhysX.liberer(montage);assert.equal(monde._bodies.size,0);monde.dispose();
+});
+const bosquets=d=>d.lots.filter(l=>l.bosquets);
+const copie=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!['tampon','tamponLoin','paquet','paquetLoin'].includes(k)));
+ok('les groupes conservent bois et feuilles dans le transport et la préparation différée',()=>{
+  const a=bosquets(direct),b=bosquets(progressif);assert(a.length>0);assert.equal(a.length,b.length);
+  for(let k=0;k<a.length;k++) {
+    const transport=structuredClone(B.bosquets.serialiser(b[k]));
+    const rendu=B.bosquets.rehydrater(transport);assert.equal(rendu.objets.length,0);
+    const ombre=rendu.objetsOmbreLointaine().map(copie);rendu.preparerLoin();
+    assert.deepEqual(rendu.loin.map(copie),a[k].loin.map(copie));assert.deepEqual(ombre,rendu.loin.map(copie));
+    rendu.preparerDetail();assert.deepEqual(rendu.objets.map(copie),a[k].objets.map(copie));
+    assert.deepEqual(rendu.centre,a[k].centre);assert.equal(rendu.rayon,a[k].rayon);
+    assert.equal(rendu.objets.filter(o=>o.boisArbre).length,rendu.objets.filter(o=>!o.boisArbre).length);
+  }
+});
+ok('en hiver les bosquets caducs gardent leur bois aux mêmes poses, sans feuilles',()=>{
+  const hiver=B.decor.construire(c,{...base,saison:'hiver'}),a=bosquets(direct).flatMap(l=>l.objets),b=bosquets(hiver).flatMap(l=>l.objets);
+  assert(b.length>0);assert(b.every(o=>o.boisArbre));
+  assert.deepEqual(b.map(o=>[o.shape,o.p,o.s,o.r]),a.filter(o=>o.boisArbre).map(o=>[o.shape,o.p,o.s,o.r]));
+});
+ok('tous les modèles et leurs variantes sont enregistrés, les bosquets restent dans leur enveloppe',()=>{
+  const formes=globalThis.FRender.shared.shapes;
+  for(const d of [direct,progressif])for(const l of d.lots)for(const o of l.objets.concat(l.loin||[]))
+    if(o.shape.startsWith('arbre-')||o.shape.startsWith('bosquet-'))assert(formes.has(o.shape),o.shape);
+  for(const e of ['rond','sapin','pin'])for(let v=0;v<B.bosquets.VARIANTES;v++)for(const loin of [false,true]) {
+    let n=0;
+    for(const bois of [false,true])for(const t of B.bosquets.forme(e,loin,v,bois)) {
+      n++;for(const p of t.slice(0,3))assert(p.every(x=>Number.isFinite(x)&&Math.abs(x)<=.500001),`${e}/${v}/${loin}`);
+    }
+    assert(n<(loin?1500:6000),'budget de cinq arbres dans un bosquet');
+  }
+});
+console.log(JSON.stringify({controles,bosquets:bosquets(direct).length}));

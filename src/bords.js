@@ -341,29 +341,19 @@
           const varier = alea(graineBords(c) ^ Math.imul(xCm, 0x9e3779b1) ^ Math.imul(zCm, 0x85ebca6b));
           const rotation = [0, varier() * 2 * Math.PI, 0];
           const echelleX = .85 + varier() * .3, echelleZ = .85 + varier() * .3;
-          if (B.botanique && fine && resineux) {
-            // Moyenne et Fine : la couronne procédurale et l'écorce des résineux du décor (decor.js, habiller), pour que
-            // l'allée ressemble à la forêt qui l'entoure ; le tronc garde son solide.
-            const e = 'conifere', v = c.theme === 'pacifique' ? [.11, .22, .1] : [.10, .24, .11];
+          if (B.botanique) {
+            const essence = resineux ? 'conifere' : 'feuillu';
+            const vert = resineux ? (c.theme === 'pacifique' ? [.11, .22, .1] : [.10, .24, .11]) : [.16, .30, .11];
             tronc.mat = B.botanique.matiere('ecorce');
-            objets.push({ shape: B.botanique.nomForme(e, false, outils.qualite), p: [p[0], p[1] + h * .5, p[2]], s: [h * echelleX, h, h * echelleZ], r: rotation, mat: B.botanique.matiere('feuillage'), color: v });
-            loin.push({ shape: B.botanique.nomForme(e, true, outils.qualite), p: [p[0], p[1] + h * .5, p[2]], s: [h * echelleX, h, h * echelleZ], r: rotation, mat: B.botanique.matiere('feuillage'), color: v });
-          } else if (resineux) {
-            const vert = c.theme === 'pacifique' ? [.11, .22, .1] : [.10, .24, .11];
-            for (let e = 0; e < 3; e++) {
-              const largeur = h * (.42 - e * .1);
-              objets.push({ shape: 'foliage', p: [p[0], p[1] + h * (.38 + e * .22), p[2]], s: [largeur * echelleX, h * .34, largeur * echelleZ], r: rotation, mat: 11, color: vert.map(q => q * (1 - e * .06)) });
-            }
-            loin.push({ shape: 'foliage', p: [p[0], p[1] + h * .56, p[2]], s: [h * .4 * echelleX, h * .8, h * .4 * echelleZ], r: rotation, mat: 11, color: vert });
+            const modeles = B.botanique.modeles(essence, outils.qualite, {
+              p: [p[0], p[1] + h * .5, p[2]], s: [h * echelleX * (resineux ? 1 : .8), h, h * echelleZ * (resineux ? 1 : .8)], r: rotation,
+            }, {couleur:vert, ecorce:tronc.color, variante:Math.floor(varier()*B.botanique.VARIANTES)});
+            objets.push(...modeles.proche); loin.push(...modeles.loin);
           } else {
-            const houppe = { shape: 'foliage', p: [p[0], p[1] + h * .8, p[2]], s: [h * .68 * echelleX, h * .4, h * .68 * echelleZ], r: rotation, mat: 11, color: [.16, .3, .11] };
-            if (fine && B.botanique) {
-              tronc.mat = B.botanique.matiere('ecorce');
-              objets.push({ shape: B.botanique.RAMURE_ALLEE, p: [p[0], p[1] + h*.69, p[2]],
-                s: [h*.68*echelleX, h*.4, h*.68*echelleZ], r: rotation, mat: tronc.mat, color: tronc.color });
-              objets.push({ ...houppe, shape: B.botanique.COURONNE_ALLEE, mat: B.botanique.matiere('feuillage') });
-            } else objets.push(houppe);
-            loin.push(houppe);
+            const houppe = { shape: 'foliage', p: [p[0], p[1] + h * .8, p[2]],
+              s: [h * .68 * echelleX, h * .4, h * .68 * echelleZ], r: rotation, mat: 11,
+              color: resineux ? [.10, .24, .11] : [.16, .30, .11] };
+            objets.push(houppe); loin.push(houppe);
           }
           // Même phénologie que la forêt, y compris pour les allées proches de la route.
           // Les troncs solides et bandes de peinture restent présents et à leurs places historiques.
