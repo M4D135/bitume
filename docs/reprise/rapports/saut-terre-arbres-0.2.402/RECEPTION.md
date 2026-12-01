@@ -69,3 +69,11 @@ Les huit vues finales proviennent de ce fichier HTML, en WebGL2, dans Chromium 1
 L’horloge de capture est commandée : le « 60 FPS » du HUD ne mesure pas les performances d’une carte graphique. Les deux vues d’arbres soumettent de 2,37 à 2,53 fois plus de triangles, passes de rendu comprises. Les modèles lointains limitent ce coût, mais aucune mesure de débit matériel n’est revendiquée.
 
 Le WebGPU local perdait déjà le périphérique lors du premier rendu haute qualité avec le HTML 0.2.401 de référence. Cette limite du navigateur logiciel est conservée dans le dossier ; la qualification GitHub vérifie séparément le démarrage WebGPU.
+
+## Qualification GitHub
+
+La [qualification du commit livré](https://github.com/M4D135/bitume/actions/runs/46760579355) est validée : 286 suites Node sur 286, huit contrôles Python, démarrage du jeu dans Chrome WebGPU et reconstruction du même HTML. [Reçu et étapes](GITHUB.json).
+
+Le premier passage a donné 284 suites réussies et deux dépassements du budget de construction à froid de 150 ms : Val-Brûlé à 155 ms et les Cimes à 159,6 ms. Le lot concerné et son bilan ont été rejoués une seule fois, avec le même code et les mêmes seuils ; les deux contrôles passent alors. Les autres lots et WebGPU ont conservé leurs résultats. Les journaux des deux tentatives sont archivés.
+
+La [comparaison locale des versions 0.2.401 et 0.2.402](decor-froid-comparaison-401-402.json) utilise cinq processus neufs par version. Elle ne reproduit pas les dépassements. Ses médianes passent de 76,3 à 77,3 ms sur Val-Brûlé et de 86,3 à 93,7 ms sur les Cimes, avec des plages qui se recouvrent. Le matériel diffère du runner GitHub ; cette mesure ne prouve pas l’absence de toute régression. Le script `tools/qualification/comparer-decor-froid.mjs` reproduit ce contrôle sur deux checkouts. Ces budgets historiques ne construisent ni les chemins de rallye ni les modèles botaniques détaillés.

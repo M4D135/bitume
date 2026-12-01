@@ -33,7 +33,7 @@
     "physique_205": "205-g2",
     "moteur": "FERRO 0.3.51 (35 modules vérifiés)",
     "circuits": 10,
-    "statut": "qualification_locale_validee",
+    "statut": "livre_sur_main_qualifie",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
@@ -41,23 +41,26 @@
     "commit_sources_candidate": "76e6c7c15e0d6817a9a21231a2f2e394c85d15e2",
     "branche_candidate": "fix/circuit8-terre-arbres-20261201",
     "build_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
-    "dernier_lot_clos": "Passage des fenêtres WebGPU et départ de la 205",
-    "lot_actif": "Grand Huit, relief des chemins et arbres détaillés",
-    "prochaine_action": "Pousser les deux commits sur main et suivre la qualification GitHub.",
+    "dernier_lot_clos": "Saut du Grand Huit, relief des chemins, feuilles individuelles",
+    "lot_actif": "Aucun lot en cours — saut, terre et géométrie des arbres livrés",
+    "prochaine_action": "Lot livré et qualifié ; reprendre les demandes ouvertes de la grande liste. Aucune mise en ligne effectuée pour 0.2.402.",
     "preuve_candidate": "docs/reprise/rapports/saut-terre-arbres-0.2.402/QUALIFICATION.json",
     "rapport": "docs/reprise/rapports/saut-terre-arbres-0.2.402/QUALIFICATION.json",
-    "branche_courante": "fix/circuit8-terre-arbres-20261201",
-    "runtime_main": "0.2.401",
+    "branche_courante": "main",
+    "runtime_main": "0.2.402",
     "publication_candidate": null,
     "commit_outils_reception": "040d16d6e1a6f49808560b9fd7777f53d5ba22ad",
-    "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json"
+    "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json",
+    "commit_livre": "89d70919139bc1e1ac0e1297a47bc69e5041eef2"
   },
   "publication": {
     "version_signalee": "0.2.401",
     "source": "docs/reprise/rapports/raccords-0.2.401/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
-    "versions_attendant_go": [],
+    "versions_attendant_go": [
+      "0.2.402"
+    ],
     "autorisation_deploiement": true,
     "portee_autorisation": "Lot moteur et rendu, mise en production après vérification demandée par David",
     "commit_deploye": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
@@ -65,7 +68,7 @@
   },
   "qualification": {
     "version": "0.2.402",
-    "statut": "validee_localement",
+    "statut": "validee",
     "commit_sources": "76e6c7c15e0d6817a9a21231a2f2e394c85d15e2",
     "moteur": "FERRO 0.3.51",
     "moteur_modules_verifies": 35,
@@ -75,12 +78,18 @@
     "node_suites": 286,
     "python_tests": 8,
     "rapport": "docs/reprise/rapports/saut-terre-arbres-0.2.402/QUALIFICATION.json",
-    "github": [],
+    "github": [
+      "https://github.com/M4D135/bitume/actions/runs/46760579355"
+    ],
     "limites": [
       "Les captures à horloge commandée ne qualifient pas le débit GPU matériel.",
       "La fidélité photographique globale et le vent hiérarchique des branches restent hors de cette correction géométrique.",
       "Le détail géométrique augmente le coût : dans les deux vues d’arbres, 2,37 à 2,53 fois plus de triangles soumis, passes de rendu comprises ; aucun débit matériel déduit de ces compteurs."
-    ]
+    ],
+    "github_statut": "success",
+    "github_tentative": 2,
+    "demarrage_webgpu": "PASS",
+    "github_rapport": "docs/reprise/rapports/saut-terre-arbres-0.2.402/GITHUB.json"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -168,8 +177,8 @@
     "ancien_contact_manche_pommeau_R4b": "Résolu en .79 ; conserver les contrôles de contact."
   },
   "suite": {
-    "lot": "C1",
-    "statut": "en_cours",
+    "lot": "Saut, terre et arbres (1er décembre)",
+    "statut": "livre_qualifie",
     "fiche": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "apres": [
       "N1",
@@ -182,7 +191,7 @@
       "F1",
       "G5–G7"
     ],
-    "prochaine_priorite": "Terminer la qualification C1 avant N1 ; aucune mise en ligne sans GO de David."
+    "prochaine_priorite": "Reprendre la grande liste ; réalisme des matières, vent hiérarchique et imposteurs des arbres restent ouverts."
   },
   "catalogue": {
     "jouables": 9,
@@ -236,12 +245,12 @@
     "programme": "docs/reprise/FILE-TRAVAIL.json"
   },
   "execution_autonome": {
-    "lot_actif": "C1",
-    "statut": "c1_en_production_cadence_ouverte",
-    "prochain_lot": "N1",
+    "lot_actif": "Saut, terre et arbres (1er décembre)",
+    "statut": "lot_livre_qualifie",
+    "prochain_lot": "Demandes ouvertes de la grande liste, notamment arbres T2/T3 et matières",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md",
-    "priorite_utilisateur": "Soleil, lune et nuages visibles en jeu ; un lot à la fois avec preuves."
+    "rapport": "docs/reprise/rapports/saut-terre-arbres-0.2.402/QUALIFICATION.json",
+    "priorite_utilisateur": "Corriger le saut et les pistes de terre ; arbres détaillés feuille par feuille."
   },
   "recus_historiques": {
     "etat_complet_avant_reconciliation": "docs/reprise/archives/ETAT-AVANT-MAINS-2026-11-21.json",
@@ -1308,8 +1317,9 @@
   },
   "lot_terrain_arbres_2026_12_01": {
     "version": "0.2.402",
-    "statut": "qualification_locale_validee",
+    "statut": "livre_sur_main_qualifie",
     "rapport": "docs/reprise/rapports/saut-terre-arbres-0.2.402/QUALIFICATION.json",
-    "mise_en_ligne_demandee": false
+    "mise_en_ligne_demandee": false,
+    "commit_livre": "89d70919139bc1e1ac0e1297a47bc69e5041eef2"
   }
 }

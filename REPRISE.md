@@ -1,12 +1,12 @@
 # BITUME — reprise courte
 
-## 1er décembre 2026, Bitume 0.2.402 qualifiée localement — saut, terre et arbres
+## 1er décembre 2026, Bitume 0.2.402 sur main — saut, terre et arbres
 
 Le poste du Grand Huit repose sur une fondation au sol. Les fronts et les flancs du tremplin sont fermés, et la route basse reste dégagée. Les chemins suivent le relief avec des raccords conservés et une pente de 18 % au plus sur le catalogue contrôlé. Les pigments rejoignent ceux du terrain et les grands chevrons de couleur disparaissent.
 
 Les arbres ont des branches et des feuilles individuelles, avec une couronne fournie, du bois lissé, des variantes et des modèles simplifiés au loin. Le feuillu en qualité Fine comporte 3 132 feuilles. Le lot arbres conserve les collisions de la 0.2.401, vérifié isolément sur 16 cas ; le terrain et les ouvrages du candidat ont leur propre géométrie corrigée. Les nouveaux chronos et fantômes utilisent p60 ; les archives précédentes restent conservées.
 
-Les 286 suites Node et les 8 contrôles Python passent. Le témoin indépendant p60 reproduit les 54 empreintes PhysX et le HTML se reconstruit à l’identique. Les huit captures finales passent sans erreur ; elles ne constituent pas une mesure de FPS matériel. Les essais du saut F1/205 et les traversées des Cimes sur sec et boue passent. La version publiée reste la 0.2.401 ; aucune mise en ligne demandée dans ce lot. [Captures, réception et limites](docs/reprise/rapports/saut-terre-arbres-0.2.402/RECEPTION.md).
+Les 286 suites Node et les 8 contrôles Python passent. Le témoin indépendant p60 reproduit les 54 empreintes PhysX et le HTML se reconstruit à l’identique. Les huit captures finales passent sans erreur ; elles ne constituent pas une mesure de FPS matériel. Les essais du saut F1/205 et les traversées des Cimes sur sec et boue passent. Les commits `76e6c7c` et `89d7091` sont sur main. GitHub valide les 286 suites Node, les 8 contrôles Python, le démarrage WebGPU et la reconstruction identique. Un seul lot a été rejoué après deux dépassements du budget à froid de 150 ms ; code et seuils inchangés, premières mesures conservées. Le site reste signalé en 0.2.401 ; aucune mise en ligne demandée dans ce lot. [Captures, réception et limites](docs/reprise/rapports/saut-terre-arbres-0.2.402/RECEPTION.md).
 
 ## 30 novembre 2026, Bitume 0.2.401 en production
 

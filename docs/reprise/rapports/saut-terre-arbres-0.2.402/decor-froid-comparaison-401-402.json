@@ -1,0 +1,593 @@
+{
+  "schema": 1,
+  "objet": "Comparaison des budgets froids du décor 0.2.401 et 0.2.402",
+  "dateUTC": "2026-12-01T22:40:24.080Z",
+  "machine": {
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpus": 9,
+    "plateforme": "linux",
+    "architecture": "x64",
+    "kernel": "6.18.64"
+  },
+  "sources": {
+    "401": {
+      "worktree": "/workspace/scratch/8598667489cc/bitume-perf-401",
+      "commit": "2e865fd65322f18c4547bccb8ccdbf331015c5b3",
+      "empreintes": {
+        "src/circuit.js": "fcfb98464aff819f536b333275b8107f1f5cb4e4e72fe9e5f694698ab815058a",
+        "src/decor.js": "d694fed314f4b3b13bd03874071c5ac62e5d379d0d53641de9fbf6b3a87b6fcb",
+        "verifications/decor-allocation.test.mjs": "8ca0ff73231961f1697cfb4369724a867b75d574c4ae651b1c3c6af5ab74e304",
+        "verifications/decor.test.mjs": "a676c24abe914cbfdff66452e0cf330da9dc8797ead7a30e00cea9f4cc162a1c",
+        "tools/qualification/temps-decor.mjs": "b0787fe9a81023aaab77064988b5440156846934a96f434aa61bcbe85bbae3c3"
+      }
+    },
+    "402": {
+      "worktree": "/workspace/scratch/8598667489cc/bitume-perf-402",
+      "commit": "89d70919139bc1e1ac0e1297a47bc69e5041eef2",
+      "empreintes": {
+        "src/circuit.js": "fcfb98464aff819f536b333275b8107f1f5cb4e4e72fe9e5f694698ab815058a",
+        "src/decor.js": "31eb92147f24911272fd8ad4b615f0ac1c8ec80a87712b7bb5916924fa8d1289",
+        "verifications/decor-allocation.test.mjs": "8ca0ff73231961f1697cfb4369724a867b75d574c4ae651b1c3c6af5ab74e304",
+        "verifications/decor.test.mjs": "a676c24abe914cbfdff66452e0cf330da9dc8797ead7a30e00cea9f4cc162a1c",
+        "tools/qualification/temps-decor.mjs": "b0787fe9a81023aaab77064988b5440156846934a96f434aa61bcbe85bbae3c3"
+      }
+    }
+  },
+  "protocole": {
+    "mesure": "tools/qualification/temps-decor.mjs inchangé",
+    "commande": "node tools/qualification/temps-decor.mjs",
+    "processus": "Un processus Node neuf par répétition et par version, exécutions strictement séquentielles",
+    "repetitionsParVersion": 5,
+    "ordre": "401 puis 402 aux répétitions 0,2,4 ; 402 puis 401 aux répétitions 1,3",
+    "circuits": "Même ordre dans chaque processus : Val-Brûlé, Port-Sable, Haut-Col, Route-des-Cimes",
+    "definitions": "Le processus est neuf, mais Cimes reste la quatrième construction comme dans le helper et decor-allocation ; aucune chauffe artificielle préalable",
+    "testsExacts": [
+      "node verifications/decor-allocation.test.mjs",
+      "node verifications/decor.test.mjs"
+    ],
+    "repetitionsParTestEtVersion": 3,
+    "seuilMs": 150,
+    "seuilModifie": false,
+    "runtimeModifie": false,
+    "modulesDesTests": {
+      "rallyeCharge": false,
+      "botaniqueCharge": false
+    },
+    "scriptOrchestration": "/workspace/scratch/8598667489cc/qa/decor-froid-402.mjs"
+  },
+  "statistiques": [
+    {
+      "nom": "Val-Brûlé",
+      "versions": {
+        "401": {
+          "valeursMs": [
+            110.8,
+            76.3,
+            72.7,
+            70,
+            78.4
+          ],
+          "minimumMs": 70,
+          "medianeMs": 76.3,
+          "maximumMs": 110.8
+        },
+        "402": {
+          "valeursMs": [
+            78,
+            85.7,
+            75.6,
+            74.2,
+            77.3
+          ],
+          "minimumMs": 74.2,
+          "medianeMs": 77.3,
+          "maximumMs": 85.7
+        }
+      },
+      "deltaMedianesMs": 1
+    },
+    {
+      "nom": "Port-Sable",
+      "versions": {
+        "401": {
+          "valeursMs": [
+            75.2,
+            52.3,
+            54.8,
+            46.7,
+            59.8
+          ],
+          "minimumMs": 46.7,
+          "medianeMs": 54.8,
+          "maximumMs": 75.2
+        },
+        "402": {
+          "valeursMs": [
+            61.6,
+            70.5,
+            54.5,
+            52.4,
+            52.6
+          ],
+          "minimumMs": 52.4,
+          "medianeMs": 54.5,
+          "maximumMs": 70.5
+        }
+      },
+      "deltaMedianesMs": -0.3
+    },
+    {
+      "nom": "Haut-Col",
+      "versions": {
+        "401": {
+          "valeursMs": [
+            112.5,
+            95.3,
+            125.6,
+            63.6,
+            71.2
+          ],
+          "minimumMs": 63.6,
+          "medianeMs": 95.3,
+          "maximumMs": 125.6
+        },
+        "402": {
+          "valeursMs": [
+            112.5,
+            110.3,
+            62.6,
+            57.5,
+            56.7
+          ],
+          "minimumMs": 56.7,
+          "medianeMs": 62.6,
+          "maximumMs": 112.5
+        }
+      },
+      "deltaMedianesMs": -32.7
+    },
+    {
+      "nom": "Route-des-Cimes",
+      "versions": {
+        "401": {
+          "valeursMs": [
+            112.6,
+            86.1,
+            93.2,
+            63.2,
+            86.3
+          ],
+          "minimumMs": 63.2,
+          "medianeMs": 86.3,
+          "maximumMs": 112.6
+        },
+        "402": {
+          "valeursMs": [
+            99.2,
+            108.9,
+            88.4,
+            93.7,
+            84.6
+          ],
+          "minimumMs": 84.6,
+          "medianeMs": 93.7,
+          "maximumMs": 108.9
+        }
+      },
+      "deltaMedianesMs": 7.4
+    }
+  ],
+  "mesures": [
+    {
+      "version": "401",
+      "repetition": 0,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 110.8,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 75.2,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 112.5,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 112.6,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "402",
+      "repetition": 0,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 78,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 61.6,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 112.5,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 99.2,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "402",
+      "repetition": 1,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 85.7,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 70.5,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 110.3,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 108.9,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "401",
+      "repetition": 1,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 76.3,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 52.3,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 95.3,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 86.1,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "401",
+      "repetition": 2,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 72.7,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 54.8,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 125.6,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 93.2,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "402",
+      "repetition": 2,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 75.6,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 54.5,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 62.6,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 88.4,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "402",
+      "repetition": 3,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 74.2,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 52.4,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 57.5,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 93.7,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "401",
+      "repetition": 3,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 70,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 46.7,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 63.6,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 63.2,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "401",
+      "repetition": 4,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 78.4,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 59.8,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 71.2,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 86.3,
+          "nappes": 277
+        }
+      ]
+    },
+    {
+      "version": "402",
+      "repetition": 4,
+      "code": 0,
+      "plateforme": "linux",
+      "architecture": "x64",
+      "node": "v24.22.3",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mesures": [
+        {
+          "nom": "Val-Brûlé",
+          "ms": 77.3,
+          "nappes": 117
+        },
+        {
+          "nom": "Port-Sable",
+          "ms": 52.6,
+          "nappes": 104
+        },
+        {
+          "nom": "Haut-Col",
+          "ms": 56.7,
+          "nappes": 176
+        },
+        {
+          "nom": "Route-des-Cimes",
+          "ms": 84.6,
+          "nappes": 277
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "version": "401",
+      "repetition": 0,
+      "test": "decor-allocation",
+      "code": 0,
+      "sortie": "decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.\n"
+    },
+    {
+      "version": "402",
+      "repetition": 0,
+      "test": "decor-allocation",
+      "code": 0,
+      "sortie": "decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.\n"
+    },
+    {
+      "version": "401",
+      "repetition": 0,
+      "test": "decor",
+      "code": 0,
+      "sortie": "forêt : 18 vérifications passées\n"
+    },
+    {
+      "version": "402",
+      "repetition": 0,
+      "test": "decor",
+      "code": 0,
+      "sortie": "forêt : 18 vérifications passées\n"
+    },
+    {
+      "version": "402",
+      "repetition": 1,
+      "test": "decor-allocation",
+      "code": 0,
+      "sortie": "decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.\n"
+    },
+    {
+      "version": "401",
+      "repetition": 1,
+      "test": "decor-allocation",
+      "code": 0,
+      "sortie": "decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.\n"
+    },
+    {
+      "version": "402",
+      "repetition": 1,
+      "test": "decor",
+      "code": 0,
+      "sortie": "forêt : 18 vérifications passées\n"
+    },
+    {
+      "version": "401",
+      "repetition": 1,
+      "test": "decor",
+      "code": 0,
+      "sortie": "forêt : 18 vérifications passées\n"
+    },
+    {
+      "version": "401",
+      "repetition": 2,
+      "test": "decor-allocation",
+      "code": 0,
+      "sortie": "decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.\n"
+    },
+    {
+      "version": "402",
+      "repetition": 2,
+      "test": "decor-allocation",
+      "code": 0,
+      "sortie": "decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.\n"
+    },
+    {
+      "version": "401",
+      "repetition": 2,
+      "test": "decor",
+      "code": 0,
+      "sortie": "forêt : 18 vérifications passées\n"
+    },
+    {
+      "version": "402",
+      "repetition": 2,
+      "test": "decor",
+      "code": 0,
+      "sortie": "forêt : 18 vérifications passées\n"
+    }
+  ],
+  "bilan": {
+    "mesuresCompletees": 10,
+    "testsCompletes": 12,
+    "testsReussis": 12,
+    "echecs": 0,
+    "conclusion": "Aucun dépassement du seuil sur cette machine. Médianes Val-Brûlé +1,0 ms et Cimes +7,4 ms ; la dispersion est supérieure à ces écarts. Une régression significative n’est pas établie par cet échantillon.",
+    "limites": [
+      "Matériel local AMD EPYC 9V45 et noyau Linux différents du runner GitHub ubuntu-24.04 ; les temps ne prédisent pas le prochain passage CI.",
+      "Cinq répétitions seulement ; processus neufs, mais aucun contrôle sur la charge de l’hôte partagé.",
+      "Les deux tests n’activent ni rallye ni botanique. Le nouveau profil/raccord des chemins et la génération des modèles détaillés ne sont pas exécutés dans ce protocole.",
+      "Le filtrage des objets d’arbre est présent même sans botanique ; son coût n’a pas été isolé. Profilage supplémentaire arrêté à la demande du parent."
+    ]
+  },
+  "journaux": "/workspace/scratch/8598667489cc/qa/decor-froid-402"
+}

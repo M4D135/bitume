@@ -1,7 +1,7 @@
 {
   "version": "0.2.402",
   "physique": "p60",
-  "statut": "qualification_locale_validee",
+  "statut": "validee_localement_et_github",
   "base": "2e865fd65322f18c4547bccb8ccdbf331015c5b3",
   "date": "2026-12-01",
   "deploiement_effectue": false,
@@ -275,7 +275,33 @@
   },
   "commit_sources": "76e6c7c15e0d6817a9a21231a2f2e394c85d15e2",
   "github": {
-    "statut": "a_pousser",
-    "branche_cible": "main"
+    "statut": "success",
+    "branche": "main",
+    "commit": "89d70919139bc1e1ac0e1297a47bc69e5041eef2",
+    "qualification": "https://github.com/M4D135/bitume/actions/runs/46760579355",
+    "transfert_commits": {
+      "statut": "success",
+      "workflow": "https://github.com/M4D135/bitume/actions/runs/46760473761",
+      "sha256_bundle": "2bcdc9abf52523cd73827e5f0e6cfafd3a91768f8fa35cafdbbd40e7c1fc9a3b",
+      "commits_et_arbre_identiques": true
+    },
+    "premier_passage": {
+      "lot2": "Deux dépassements du budget à froid, tous les autres tests de ce lot passent.",
+      "decor_allocation_cimes_ms": 159.6,
+      "decor_val_brule_ms": 155,
+      "seuil_ms": 150,
+      "journal": "github-lot2-tentative1.log",
+      "comparaison_locale": "decor-froid-comparaison-401-402.json",
+      "reserve": "La comparaison locale ne reproduit pas ces dépassements ; son matériel diffère du runner GitHub.",
+      "reprise": "PASS à la seconde tentative du workflow : seul le lot 2 et son bilan dépendant ont été rejoués, code et seuils inchangés.",
+      "outil_comparaison": "tools/qualification/comparer-decor-froid.mjs"
+    },
+    "tentative": 2,
+    "reprises_ciblees": 1,
+    "rapport": "GITHUB.json",
+    "node_suites": 286,
+    "python_tests": 8,
+    "demarrage_webgpu": "PASS",
+    "reconstruction_identique": true
   }
 }
