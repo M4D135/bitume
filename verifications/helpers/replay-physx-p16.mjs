@@ -1,5 +1,5 @@
 // Le calcul de référence et le jeu utilisent la même plateforme, avec des sources complètes indépendantes.
-// Le runtime et la dynamique viennent de la distribution verrouillée. L’adaptateur de ces quatre témoins est archivé.
+// Le runtime et la dynamique viennent de la distribution verrouillée. L’adaptateur de chaque témoin est archivé.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,6 +9,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 const sha = v => createHash('sha256').update(v).digest('hex');
 const archives = {
+  p60: ['76e6c7c','d8e99540c445fa40fe7a3c8ca4f2a590f3c1dbc1746a95a6b769307e452700be'],
   p16: ['c38a28c','6e3aaa184f6900f37b873a99acc7c59b9294e9e6878bac86267a2674d100c6fa'],
   p57: ['da06e73','5a09bc8d43ba94f337bf376cd16c8e1f6f2c60c5f557cbce5793e993d94c3525'],
   p59: ['503afe8','46ee6932213ab3cdda7238c261f0193459baeaeb57d25187cded38d912f8028e'],

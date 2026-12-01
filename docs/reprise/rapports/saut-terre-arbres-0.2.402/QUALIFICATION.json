@@ -1,7 +1,7 @@
 {
   "version": "0.2.402",
   "physique": "p60",
-  "statut": "qualification_en_cours",
+  "statut": "qualification_locale_validee",
   "base": "2e865fd65322f18c4547bccb8ccdbf331015c5b3",
   "date": "2026-12-01",
   "deploiement_effectue": false,
@@ -159,10 +159,16 @@
       "statut": "PASS"
     },
     "node": {
-      "suites": 285,
+      "suites": 286,
       "statut": "PASS",
-      "determinisme_p60": "temoin_a_creer",
+      "determinisme_p60": "PASS",
       "rapport": "tests-locaux.json"
+    },
+    "journaux": {
+      "fichier": "journaux-locaux.tar.gz",
+      "sha256": "9396e94326daf1b52eb6a8c99259faa6f2d39582e95402913e7765a8175f8579",
+      "fichiers": 327,
+      "tentatives_initiales_conservees": true
     }
   },
   "limites": [
@@ -174,7 +180,8 @@
     "version": "0.2.402",
     "raw": 20788425,
     "gzip": 6078878,
-    "sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6"
+    "sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+    "reconstruction_identique": true
   },
   "moteur": {
     "nom": "FERRO",
@@ -235,6 +242,40 @@
   "chronos": {
     "generation": "p60",
     "historiques_conserves": true,
-    "raison": "Le relief réellement parcouru et les appuis des ouvrages ont changé. Les nouveaux records et fantômes utilisent leur propre génération."
+    "raison": "Le relief réellement parcouru et les appuis des ouvrages ont changé. Les nouveaux records et fantômes utilisent leur propre génération.",
+    "determinisme": {
+      "statut_creation": "PASS",
+      "temoin": "76e6c7c15e0d6817a9a21231a2f2e394c85d15e2",
+      "archive": "verifications/fixtures/replay-physx-76e6c7c.json.gz",
+      "archive_sources": 46,
+      "archive_sha256_decompresse": "d8e99540c445fa40fe7a3c8ca4f2a590f3c1dbc1746a95a6b769307e452700be",
+      "fixture": "verifications/fixtures/determinisme-p60.json",
+      "fixture_sha256": "0efec050985efd9af34f77b9cd22ca67dc74391e466fcbb00ab9b2f42895e772",
+      "empreintes_identiques": 54,
+      "creation": {
+        "processusIndependants": 2,
+        "empreintesIdentiques": 54,
+        "relectureApresEcriture": true
+      },
+      "plateforme": "linux",
+      "architecture": "x64",
+      "v8": "13.6.233.17-node.63",
+      "archives_conservees": {
+        "determinisme-p14.json": "d8dfa60fc2d237c8dbc2b3d23689f2d81fe1562e1b14b30eda608fcd4f46d655",
+        "determinisme-scenes-0260.json": "0d1b02464feac1c4bfe8c4ef2357bc72ee1f2e1f27142f6dcb57c78d06ca2069",
+        "determinisme-p15.json": "7f65117fb5d8fc531fa9bac69e0bcd6655847ae2ea68091cc721b1ea8bb4a4b4",
+        "determinisme-p16.json": "aadb4676e9e714f3ac2a451a76e17debc026e5483e2943802faba7a41c79af7c",
+        "determinisme-p56.json": "dfc4121e841b532ce8861a19ccdca7cbc9fa7c87ed8463765b922acfc5113c19",
+        "determinisme-p57.json": "57493220242f0455f13d04db90a7c60c9f632467a0750fa40e1efc4bdc2cfa0b",
+        "determinisme-p58.json": "f19889a87edf2be56c1d0b84cb52cdb3ec654ac136f056a5bd6089ef3d34d92e",
+        "determinisme-p59.json": "6314a5c964979fda5cf66de6e248daeeac6a2872cf2c84c66c3b22ced5cd608d"
+      },
+      "verification_sans_ecriture": "PASS"
+    }
+  },
+  "commit_sources": "76e6c7c15e0d6817a9a21231a2f2e394c85d15e2",
+  "github": {
+    "statut": "a_pousser",
+    "branche_cible": "main"
   }
 }

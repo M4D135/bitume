@@ -1,0 +1,712 @@
+{
+  "format": "bitume-determinisme-physx-1",
+  "physique": "p60",
+  "node": "v24.22.3",
+  "moteur": {
+    "backend": "PhysX",
+    "version": "5.12.0"
+  },
+  "sources": {
+    "circuit.js": "fcfb98464aff819f536b333275b8107f1f5cb4e4e72fe9e5f694698ab815058a",
+    "route-des-cimes.js": "41816816729f5d4a973d4de61ccc3e51a45b8817829b7546f0bf38856724eaa3",
+    "conduite.js": "bd8840a3363a7db1805ecf9436c03d9693d1c214991ca3d7b8c5b4076bb878cf",
+    "degats.js": "bf3a64d697cf5302b4633f110e0ad4f3a4e3b9b58664c7030472fdd003e5fbdd",
+    "contacts.js": "0792963ce7d5bf7dfff8f2d39efcce59292d7b457415421dc4d4d889daec8a9c",
+    "obstacles.js": "f22fe4dde819756f82cf19159852b9b6a657a7d80e6a24a28854b34f41218334",
+    "botanique.js": "2fa609a2170036448bdd72c3b15aabdce5f9f956ae8c7aa315ca3361dd3a8d7d",
+    "ecologie.js": "58644fac938125f85432dddc0a1b7fd0a81acb1e402dfc94553f737cb2e9a95e",
+    "saisons.js": "e6db1c4d1058342ac6e43ea736a1f432c2a0fc0fa49270da6111966887b8bb7d",
+    "vegetation.js": "7b4ebdfdf364fc0453f8d620e62a56f1a09867b5de985c1f1e67845d6c8a7111",
+    "bords.js": "be7cde33139e2e3c384f9f665fa803688a64ff6f6e006a316e6925f593fdb956",
+    "carene.js": "5f117aa8cbc211f524f454b77084c6570c2568af2a1d7e586daf19e9044cc040",
+    "decor.js": "31eb92147f24911272fd8ad4b615f0ac1c8ec80a87712b7bb5916924fa8d1289",
+    "meteo.js": "008ebb9a50696dea25552286dd516f939d7f66b160937c3cf84ee939d63e6b7e",
+    "strategie-stands.js": "a5e983a0a4cdeda0534196308c970683ea6a9989b34f60e981cdb173a50e8a10",
+    "course.js": "692ff1a4b7649dae09de7b2c57f59423fe9a1a4ff10be9920294001c14492d32",
+    "solides-physx.js": "03d08cdec465e6584b45a03eb08611b21b427ddb7a621bdf9c3ce610d0c143de",
+    "physique.js": "59821fd496a6346aad3ff1e94a5adee67b0f885fbc9e79fb07ff0e1b00966200",
+    "rallye.js": "00dfd343fb8429e00616a1bc3b56bc2f228874cd8beb1a03b246225628a16381",
+    "equipe-stands.js": "8d8a7f48f01c26d877e464dd51e7bb4f52455e731fe9389bff4adb295aff28ea",
+    "baikal.js": "73672affded94528fd96cf41da6d4bcc5238878d6dde79cd7c56766ae6936083",
+    "batiments.js": "67fd03ce58096e60aee06f31160ec849bf950fb6d500c8731a62a1bb08938025",
+    "jeu.js": "85e6d724c65bb2769704f8d6fb767f1d6b5b732ce345fa1a8ca4e9d01742b9ef",
+    "moteur/renderer.js": "4ce67df2c395f25148d264d1b00131794c37c53ade0c605790e0d561faffc5e5",
+    "ferro/physx.js": "3497e278b9949d964a49b23d9c0abcad53c4eadc25ad84c1740e71ae952ce8f3",
+    "ferro/physx-runtime.js": "0234e97848df3e50d296d6e099d9340abf7f857beaa275276eb9c8c2974c7010"
+  },
+  "cas": {
+    "val-brule-sec-12": {
+      "secondes": 18,
+      "configuration": {
+        "nom": "val-brule-sec-12",
+        "circuit": "val-brule",
+        "graine": 1401,
+        "saison": "ete",
+        "pneus": "slicks",
+        "secondes": 18,
+        "meteo": {
+          "pluie": 0,
+          "mouille": 0,
+          "neigeSol": 0,
+          "fixe": true,
+          "precipitationsNeige": false
+        }
+      },
+      "scene": {
+        "statistiques": {
+          "nappes": 145,
+          "obstaclesHistoriques": 2180,
+          "complements": 2550,
+          "trianglesSol": 78400,
+          "trianglesObstacles": 113336,
+          "trianglesEauIgnores": 0
+        },
+        "empreinte": "dcfccaa662c1e52ea82b22991e97989e21112da9274da07171584f0118b2d619"
+      },
+      "resume": {
+        "phase": "course",
+        "horloge": 17.99999999999962,
+        "temps": 11.708333333333309,
+        "voitures": 12,
+        "pasPhysX": 2160,
+        "vitesseMax": 59.202757065409,
+        "deplacements": [
+          428.53579198255113,
+          391.15653262629064,
+          391.19909228170627,
+          433.32855328510993,
+          429.36155114752444,
+          415.4090031310833,
+          408.33281183130913,
+          445.21448722441244,
+          395.40477030915224,
+          442.9751854308981,
+          416.3602564232132,
+          387.63137875291335
+        ],
+        "contactsNatifs": 3824,
+        "evenements": {
+          "contact": 3,
+          "feu": 5,
+          "rapport": 60,
+          "rupteur": 659,
+          "vert": 1
+        },
+        "replacements": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pneus": [
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks",
+          "slicks"
+        ]
+      },
+      "empreintes": [
+        "1aa9632772b1664917b3c5173d392cf4cea63da378f52dd13854b322ce1f31e7",
+        "3a614407ba3bb4f342d6c3bef539a6c015e33b9a41c0529bebfb3bdd8f04256b",
+        "3c3ee257c18d13dd677aef5b6ad3fc6bfd5faff79a03fcf17f6fc71b0b9a1823",
+        "4353ac31309078611581232d45b861462ba84be1853b07c988e6f27171baa2f4",
+        "bab678ba4ca1801762bb7d4be90ed0eff7b716ee89d2569963d20da8c4a22606",
+        "acc54e33e5708f00ede288766bf3643ca81a155a7fe5cbc33920affa0af6a647",
+        "68e9ed8da46a04b443575f19bb9b183743d89ca41ee391b7f64b36e62b52e140",
+        "31b5b723aa2fa1953826b892f6261799f6ee0ce3d700f29dbded464ec695dc79",
+        "ccc19b645c116b83432d2c621687d52924bbe2e9f43d470269d65a08e7c48baa",
+        "81fbfa8574aeff8d559d22306a3a48257496e6d14ecefffb522b79865764927a",
+        "83adc2ccc13b5ce7e0cbfbdab5556dcade1fe5da3dd11d3a3556dfbefc01570a",
+        "7f70217c5de22545c4602750782c8d665b6718b3b8e3b4b225941d35e1537edd",
+        "7d0306122996c6fdd108cfbd882da636baf69abfa8ab6cc04273a4b70bda270c",
+        "60a3b72538c8d30bc7bf4860101d4b1a3f771f03329543ace0637e45f4c63f7b",
+        "69cf442a2542cfb69627b45fcb2749684cfbc19e7ea0e66240663e9f5537117c",
+        "f3bfaaddcac69189324b7c3186a3bd4155701881bc82a8347c92ae6764fb664f",
+        "e440e5024908730eecb6025143476eb832aac3395e080552fc5e62449535a243",
+        "ed573ca0b407effa6762e13b527919d0775486ea1e6acd92c44eb1d3eeb0fa84"
+      ],
+      "couches": [
+        {
+          "etat": "582ebcea4760d61e773be9c2dd9fc6acd6b0d3b7e58bae7fa3ec73248b22aace",
+          "natif": "4c10977f0d7551fd57cb9048154c774c55513140edce58af305acea78baf93bf",
+          "evenements": "a19e195812231be82a99b7a20abe4bce1cf550f76974619fa5c5d2928b1bea81",
+          "contacts": "dfb703b1b9b2c836026310dab9dcbf06a34580907d1f4e1e98659352a9a226da"
+        },
+        {
+          "etat": "6b8be1aba949f917a00fa22256fa9e9bd505b44b4e88bc166846495e68a914b8",
+          "natif": "3addebfa17e7b136da8cf4bdfb4fd2bb472af757ca08b868d1243fa45c97ea83",
+          "evenements": "2396e814aeff71d22d7ec5140fef657fc0fa4bb883c9759ac526a5d4560bcffb",
+          "contacts": "05a9161da4d008cd09e32e73df5d73f1ccf369a450a52dfd6dacf436db9a5ef8"
+        },
+        {
+          "etat": "6234f2d3e45c5f0bbd7ab97a8a571719c69bc5a7026a58cb4d4bc71a406655a8",
+          "natif": "316bf28f01581303c0c41254dd919a5b521716367458f304afb64abee35adf34",
+          "evenements": "1d1151382a4957006df3754dfd726ac4c530285721d4165ffb17ea4978da1892",
+          "contacts": "a1dbc6408cdadefef5d486d022a9496dde9479da7c0c647e61bd27b4654d47e2"
+        },
+        {
+          "etat": "ac002efc0be33295f9c731b049bea430d82d6a91dc7dd4c26bb8d1cfa61c69bd",
+          "natif": "b6ccfadc432ae2ee4999b7deb578cf72660102e99d88d7ceacf6a30df7b4975f",
+          "evenements": "8138a655f3d1751259ea3653bedb63eb859e85e8f385a840fa1ba29dcf8656a9",
+          "contacts": "5367248c27dc5bc9afca2be5682a0632c5b3efc4cfeeccf1323b8703f90e5008"
+        },
+        {
+          "etat": "4cd799527d0e2161a991894fa41981d5dd722966b68dd95335ccc8d917a07035",
+          "natif": "4160e87de8e2d496dd72826f9359ef3f832642b36ed4f785fba19095a021762a",
+          "evenements": "dae47fde179f3c4c8b24c33e553937e8ae94420f3abe493b61684606d837bfe7",
+          "contacts": "6e5944c14577f666fbbc1381765adb505592da7aa4ceae9ae2d004ea4ca06910"
+        },
+        {
+          "etat": "7f4933e007c8900d476f892bfef196cb5034348254f5cbf22c905a37e0a6e5bc",
+          "natif": "bd0d28542f78dc4d9546cb78091f7f6bab5a623860b02ae56e0686457ccad18c",
+          "evenements": "9cb782fb5aa59b00786252dd9db1c4dc35a77975997a1cb927d5756b46f306dc",
+          "contacts": "73f4b88b6ae04e79a049a27ae32f4db0ffed93d23643f2d7250bceee98230f7c"
+        },
+        {
+          "etat": "a587bf00ec7ff310d07efd03e44d89eb19a8e3caf12f9840d4adb0f4d1c13072",
+          "natif": "2600eb432f446ac08c948471775a1f65eb6ffd896ad508c7952cd99d9ddb6af1",
+          "evenements": "280cb5ef884b220c2d094d41164a39a6f52a87f7e467e809d5698180465c76fb",
+          "contacts": "1191e6e620690ae019fb953025bb96895f0283c1ede17b467fd9428ed7e2b3f7"
+        },
+        {
+          "etat": "032d77eb8fb94aa67a80731f706af782a2a0d223140b7acb6702b6fc8d74dcd5",
+          "natif": "6b00858d0b0ba05ea3d06e261ad6ca16526ee47399fa93bb2c258ccb08140796",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "abe4661301726c9132f0d9ad0bfa591baff91c9a143a9f58a873eb08677654a7"
+        },
+        {
+          "etat": "0904df6b4ef3562ab4c707257c0cb275139e5dd12496a0fbbe8708397bd4c4a7",
+          "natif": "a6c94059af39cdfe64a4fea6abec528affcdf7c7273c907efe82b9f4d6edd9f7",
+          "evenements": "1025e53134c927fc7bb680ac2d2aa5b89b1ed4260fe7ef74d67f6b65eddad882",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "d233ce8704bafbd4bc8aadbc9f2692a42ebaa58bc1e3df70a0f2078284c26e87",
+          "natif": "48a9d6043ed46768c9ea718fd19e61f276e99c70e70bbf40578e44a5f9a691a8",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "7f7a27bbb8b889b22da8f1323b0edb11d5bcd49ce872388f55b87afe67a06395",
+          "natif": "47b3a36f2da1d99bdde481b5b392a52334edab8991a8776d3c1dcf76d41257e7",
+          "evenements": "99f81aed9f4ba33c2dc6d57fb25454e0e1e012683495f29da7895938577a6b26",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "96d653a7c9f607eb281832e8a0b3fb355bcaec2bfd90628ead823da32b8f5349",
+          "natif": "b56057769901e2442d75fd7a6430f20b58b0eae5b7493a1a519bfbcf425ed244",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "8ff8c9a55a1cfc0b1ca968046c7e01c47e774e7b2e2acd84b32212c828f0675f",
+          "natif": "3604fe13e0de76fe736f7fc728bb1c6cc0f1303d8ecdc60f8a04c1c50c59fd52",
+          "evenements": "9c6e4309b0024cf787d76fdd6ce3ee1bc88a931783720ac436666d6d36b03320",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "62d00fac68ce4f0613669102efa7ef0b010970b47f800e6f12a98ab02a4996a3",
+          "natif": "9d720b1c4c82752baff130b1c1f6a15e756a04ac4edfb68c7d46fe164d7e270e",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "17b4075318f27e2851d6b585f13727c760b6c15161688d1b018fef767b73097b",
+          "natif": "563a648fbb7ec66e7154acfa42c61ce58e71d6123180af1437d72e3abb29ea28",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "54959a2d15ea57b288a88d1c2cd06e1401f9797a07bf030ce181098712fd8419",
+          "natif": "94e1138c48532fa4fd2ecb77c57bdb14e655d6878bb9a9ddda93ff434c146c49",
+          "evenements": "e6731c240cb08f4857abde7655ca59387b170d73a2370ada0f89838283b40beb",
+          "contacts": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008"
+        },
+        {
+          "etat": "9dc1804fc982fd24f5a46da16d149d9ed0575503cab0f08275117936929e643b",
+          "natif": "87c89d4d422347e562ebe4d3a5d4cdfd7ff5de824b20bae9b9315eab6da586d7",
+          "evenements": "7915ac748615d9eb50528debc5f3dbe5c2f1f2ce25ddc3de41fd479a5c5bcf61",
+          "contacts": "bd10a9107222f5cc02b405903229c7c995cdcc4775d47cf678e82c4eae063a58"
+        },
+        {
+          "etat": "b901032978dadc91c8b361082f689c65dcfac1df56c10320032d5deff9c74419",
+          "natif": "1c5348f705f5226b21acb64b6944af4233c17dfe6df377332ecd57b8a3ff2bc0",
+          "evenements": "0c8a0ce826ebbb465e89057e6cf93855374c5dd75610fd3ecb5cdd4c163e2a7c",
+          "contacts": "0d9f06a2615937aaae00f022e1c15ba212a424c842d9abbcaca7e51644beb581"
+        }
+      ]
+    },
+    "port-sable-pluie-12": {
+      "secondes": 18,
+      "configuration": {
+        "nom": "port-sable-pluie-12",
+        "circuit": "port-sable",
+        "graine": 1402,
+        "saison": "automne",
+        "pneus": "pluie",
+        "secondes": 18,
+        "meteo": {
+          "pluie": 1,
+          "mouille": 1,
+          "neigeSol": 0,
+          "fixe": true,
+          "precipitationsNeige": false
+        }
+      },
+      "scene": {
+        "statistiques": {
+          "nappes": 133,
+          "obstaclesHistoriques": 1427,
+          "complements": 2218,
+          "trianglesSol": 72138,
+          "trianglesObstacles": 65560,
+          "trianglesEauIgnores": 2
+        },
+        "empreinte": "0f8bb27db60a70daca68cd1ed01704638c8e56f11756778893d70db288b94703"
+      },
+      "resume": {
+        "phase": "course",
+        "horloge": 17.99999999999962,
+        "temps": 11.766666666666639,
+        "voitures": 12,
+        "pasPhysX": 2160,
+        "vitesseMax": 57.78383950500339,
+        "deplacements": [
+          419.58127269595184,
+          96.80264113086669,
+          97.36863743331793,
+          149.405729587445,
+          210.21472743852982,
+          102.99605520475501,
+          244.45570061024893,
+          404.7440554610469,
+          406.75449249295247,
+          411.367610868457,
+          144.55453270666314,
+          404.69587807115585
+        ],
+        "contactsNatifs": 36359,
+        "evenements": {
+          "contact": 4,
+          "feu": 5,
+          "rapport": 29,
+          "retour": 2,
+          "rupteur": 539,
+          "vert": 1
+        },
+        "replacements": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pneus": [
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie",
+          "pluie"
+        ]
+      },
+      "empreintes": [
+        "4db3c8e4522f86714a379b89524ed62258947c8c739ddde1a23b298eb011e877",
+        "ebbfda9472ef50f51c36209ae7e6378ea8898796d60490873454031961c6629f",
+        "b703360ea0e68d55f6a5b675e2e55a7ecac3c93282b9b5c34aaf98652bea9b51",
+        "4a3518cc7017a4a6036540f1e95ba44d42fc9e34e0c5a517ef42f26f6147af0c",
+        "9537be86740f1518337722eb461b7aee4f31243cc02ed2fa0ca8a344db9d6a6e",
+        "191d62a5c6ce66154d4a259c959c0f40990d399561f8b43872197de465c110ec",
+        "0c83dbdb0e4d3e422bd9c863ca00bc92636c75270a598d95092b386bea4e96db",
+        "0ff379934eb932c2db2621647ce8bcabc35a4d5aca4107b4fc0133b6cea0e815",
+        "50dce42d1ab4527226f7dd9370f94161c84b253b6b6d75dfe2c0c92e11b029ea",
+        "857d8151953d897567d0a84285350d20e2f29fa1cf805b7fb072f8c23fb57c88",
+        "d67ca90e60c7759119190ca4edba57f9f58aa525a5986db3f27ee66b28b4a280",
+        "87ef5d9c496a098e46a09bc5b94458f103e331c2939be4e957475a7e3746fb67",
+        "069e6e7d670b82919569a0fc4077d9818e10f8493dc46abd03debf4c826b7333",
+        "ea44427deabf431c6b987327c95bbdd45ab6f7f420f95a9b3c738b9f2a268bdc",
+        "3b5472fba5ab24eb9184c7177dfb874757aff72e6dcfab30b3f4a835b7713855",
+        "cbae28624aa75525de7e02fd368cf271ca787c0603b6d4ffee828d09d432e965",
+        "bf22cb0072c2b540ab9845b092fee11c425f903da1e55661bf907d8e93ed61b9",
+        "af3c8f3dd441f84b89ef98e51ed13c22fedddfb5306f3cfc9b73cc0a51d36b92"
+      ],
+      "couches": [
+        {
+          "etat": "bb6a186dfa61f4a08dd997692b63f74e1f7a526facde27e54e5a61bf01cf0c96",
+          "natif": "50b07068951104a8c06d8a61a2ce43652617953a7a1bd03ceb6629cd282441c7",
+          "evenements": "d15d9a63c6d7ac47fea1ffc8eac9a21bb374f80fa7a64f77ec72f6cde1c09e2b",
+          "contacts": "3758f1e15272e4946032cb2698c78fcfd8934d134b0e61dc36dd4ce2cd7712ea"
+        },
+        {
+          "etat": "eaa2cbe94473347b4acb9ba7f1973aa76b0f0d58819c99703f1b2f9bb3beacb4",
+          "natif": "fae03a1a5ba59af893a47c13d974df207c2ddba4449efdf56e31f2de4d56cf4a",
+          "evenements": "9c5bb3df03629858b7d4bf7b35c1e268835afca65a5848a6f2a17e16921d1391",
+          "contacts": "86d599a7df2f2cb73efb4ff3c1349b94a963b350a9d81f31fc5abe5b664d4b48"
+        },
+        {
+          "etat": "100e81b0ad54a49743de879aca5916c3d0c0e3d5fc943e39d9253e73a9f7d0c5",
+          "natif": "cb1db90dbce720d483ab172e253443021e243d0d5926a4dfcc217cdf29a5486d",
+          "evenements": "dde2f55838324bec4c9c53942ce558d07fa5e88d96add0a27b193899717414f3",
+          "contacts": "c5caf4a3a3d2df8db62305d827b46298fb51f1bf705e884e38395572974063ad"
+        },
+        {
+          "etat": "b869a6d4618f2c5d5768b5923b1c4f1a085153bdff947852bfd0d696be9a294b",
+          "natif": "c7468c10daee0ed90337d668a77c5856a2047d4b3ff4cb2ee1dc1ae889680ed3",
+          "evenements": "8bd8302f0df7230c4c9e25a4c49e97f4d32d2d34f01ee27f64933784653210e5",
+          "contacts": "5e466136ab78f8af389aed542b407c636711ef2301931b68182800f5d5521152"
+        },
+        {
+          "etat": "22268d798b79de908dff6d25a920ce02a6bcb694fca53f21582459bb6555ac01",
+          "natif": "560b853eb81378024973a8321a7f25ae4bdb091118eacfba04cebf9ac077cef4",
+          "evenements": "b622e74c6461902cc1f0a68b17cc332f3df7ae925a4fa787868ccfb31bd285fd",
+          "contacts": "7d1a2c2c401ab915cb8d23f5c9abf567c4d96a91eef8709cc92804e17348033d"
+        },
+        {
+          "etat": "893bacec76740758c0378d9d9d58ba819b98183db0281a3827fd1d53a9bcf7fb",
+          "natif": "bc58863860c8468fb58651ffe39e91ad9a2148ce46911fd0560dab43091c9163",
+          "evenements": "44f0e48fb44e561e9fad9efd99a62fdd77314260ed9bf9724b53b10b42fdb332",
+          "contacts": "7054452cb9873ec226ab6295bceab2996101916ef339b859631b47322e455388"
+        },
+        {
+          "etat": "de5958a1fce708e9f0a2eeefd36849096e8e3588ca26c94d92f33daf05172bd2",
+          "natif": "3b442d3b51ccf70d105a51d068d62625cf6317b49fdc158d789e9ba6358b6f8c",
+          "evenements": "2ecbb2adfb0280bcf4d2410933e1f3e6ace8bc420eb40854a60a457ce0b13960",
+          "contacts": "a4874e9af74cd622285d0f4c48cedf28f744a731ad9e4314a0bfa8e5980bae81"
+        },
+        {
+          "etat": "0580058773f05a704b69e949fe0f41cd575d4c5a53ee79a6394d1c63f151ffe9",
+          "natif": "12c4308d8a15962a668da5e9beeb32f81011f3155867ef14ada1731849ca15d7",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "a9b5faae45b6065125ad0535b8906d8576559f5aa3be43f5d9c66daab8521540"
+        },
+        {
+          "etat": "165828cc6870fec254036f694305402a9094a31dcdc9c8601534da939500810f",
+          "natif": "995504eb20da8235d163eee8c04dc7881928c1a4b73a754c5b1be6e66479a262",
+          "evenements": "a1ddd55cfe6aa94b75b754ae851780527294b8ff1b60e7910ae11cf352be8f32",
+          "contacts": "a6e0efdef4e3a203bfb85eaa5bb522402371bb44774c216fb4d324ec4761c308"
+        },
+        {
+          "etat": "a679a0cbab0ae7f71108d30846adbd3002c107df73097fcb31e52d1e434bc764",
+          "natif": "2465db015cadec32570d23841926d495b19ea61c72276bd260fc45d39da018ba",
+          "evenements": "773c2aab37f10a266a0189ab595a21e1f630d82eda6985fdadb51f7e7fd5e80f",
+          "contacts": "229f60c3cf00e87018904416818aa742fc851e6e20f491d08c57815eb9db1ca1"
+        },
+        {
+          "etat": "4852c7e826c8dbeaf67b76c5e715f5da465abf2dad41ccdff1cd75c478675dcd",
+          "natif": "9f7afe05145c1c83d881595f7b5686bcfebced2c3215c039a936d5457a2882f5",
+          "evenements": "efedc6e805f938b411cb614cafab03d0b511db421c4ce818a5afc57efdaca94a",
+          "contacts": "09928b2bfa1fd2214270dcf30f576b19de06aab7ec0149ddde14da564d8610fc"
+        },
+        {
+          "etat": "77f5355f53bc82863f96bd982db1efa54c6f057cee7121f0502af5e8af351e47",
+          "natif": "b5f148df29e3599b1c0bfef8a6ca6b5dba498539dcb0d817b99e486a7150b8aa",
+          "evenements": "0397cdcc0d4ebdd96383a6b49e31c1171ba7967157bfd2f4fa24fe587b11daaa",
+          "contacts": "b0b74106c25b291399cb6f2e0e72caf2ba75851702308ef04443b4ba1a44530f"
+        },
+        {
+          "etat": "c8e4cb12410fac7f957254aed4138f19c9ba67c0fba17915f7704056037f251b",
+          "natif": "1d7812d6806a452b62362a7406a0d570be9876392774a5f55e30809881ae04a3",
+          "evenements": "a0058f505777b1cc5ab7df5e69680a0c752c87a1ba2b2d527ec234ed0970ed32",
+          "contacts": "313c262a0a8dc341a2335808fbd24df9116d7a776e28d9dbc63b28d433bbec36"
+        },
+        {
+          "etat": "d4e0ddc31b85901281d2896b51fec16507866fdb42d6b69284473fe6434489d3",
+          "natif": "5c51fa259fd82392900f5057f35cea124d0271be4a34f588fd4b3bb34d5ca20e",
+          "evenements": "eea53344d4758e05333001e63bba3d4d27e31ff86922d596e9a150c92e6b485e",
+          "contacts": "0f1ddd712e2cf026bbdb2858f5b805a9c8c042f0bb4785370bb121a7ed983d5d"
+        },
+        {
+          "etat": "8b9a80eee897b8857863829aa1375e8ba59e0bf633f1e41a9486887fed4fac70",
+          "natif": "12440928d773be0c6a8cc8b69329ca31522af85659563e4ceb5d1b2fd43a5c77",
+          "evenements": "31cb242992ff90c6b3efab43487c7ea4b49896b089430426d37aa7e2a22301e0",
+          "contacts": "46f5ba596be74a77772e7b64f3a4e702424401b85cd877e26f5a88b246343572"
+        },
+        {
+          "etat": "48d66f2bd10e0c4b0acf642a500fcf6c826d76544486e38dca81815057482a80",
+          "natif": "71893ece721eb00be8abed46d672758d94cad3c195c483f9e6899821863c8dee",
+          "evenements": "1367038571db412f69e863e78e458b26b6699479b288819d45c3be0c1aa845a8",
+          "contacts": "5f1557757736ca6f31906e380d387f40e8f6a7d2221b7535c43f20146af3fbd8"
+        },
+        {
+          "etat": "adde45496ddffd0c15a1904377b9081c29495c61bdf2569a20a18a731fadd889",
+          "natif": "09ac31127c4986078a26dc08c275efb5a9e7aa204a6cdeec4da46f084d04a403",
+          "evenements": "f687fbf530c88e110bc7b43e39bec5ba45923cd84d67395a0323825c9f60d66e",
+          "contacts": "5bbd4d259034d9920b079a94f39ca162bd94320a9adefd671c1b5294f96d759b"
+        },
+        {
+          "etat": "ff3c75567a900d9ae4fc288551273e3d7a521af5be3c198a1c7d9fafc4e503ff",
+          "natif": "27602a29f90583458a31df8ce07d848cd0ccc85659987b04329796b890bde2e9",
+          "evenements": "242e00c8dccf3beefde4771b5a54c9cc97dfa94f3816a9a31cd75a09069aed21",
+          "contacts": "71a5a3f67ccdbb81ffa1a31be7dceb984d0511b2cce181b09df9d51b6a6b4e40"
+        }
+      ]
+    },
+    "baikal-neige-12": {
+      "secondes": 18,
+      "configuration": {
+        "nom": "baikal-neige-12",
+        "circuit": "baikal",
+        "graine": 1403,
+        "saison": "hiver",
+        "pneus": "neige",
+        "secondes": 18,
+        "meteo": {
+          "pluie": 0.8,
+          "mouille": 0,
+          "neigeSol": 0.8,
+          "precipitationsNeige": true,
+          "fixe": true
+        }
+      },
+      "scene": {
+        "statistiques": {
+          "nappes": 222,
+          "obstaclesHistoriques": 1897,
+          "complements": 3258,
+          "trianglesSol": 112352,
+          "trianglesObstacles": 77956,
+          "trianglesEauIgnores": 2
+        },
+        "empreinte": "5925d2c666736ae596da30b927368e601673504ea8dc4ec3ac52b9c05f12cfac"
+      },
+      "resume": {
+        "phase": "course",
+        "horloge": 17.99999999999962,
+        "temps": 11.758333333333306,
+        "voitures": 12,
+        "pasPhysX": 2160,
+        "vitesseMax": 63.39154503678376,
+        "deplacements": [
+          466.1181197221687,
+          51.2162580248803,
+          50.78941337708538,
+          451.18764463587684,
+          207.6462912026184,
+          452.0835549916207,
+          456.59705413308876,
+          72.88744032754786,
+          450.4891736854949,
+          86.52104634099994,
+          400.9495687929176,
+          353.05552370432787
+        ],
+        "contactsNatifs": 50930,
+        "evenements": {
+          "contact": 3,
+          "feu": 5,
+          "rapport": 31,
+          "retour": 2,
+          "rupteur": 636,
+          "vert": 1
+        },
+        "replacements": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pneus": [
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige",
+          "neige"
+        ]
+      },
+      "empreintes": [
+        "e50aa9adaf6a74b8af8d2deb8d1e65771f253c7c4f5e8c258832d0beb804ce1a",
+        "90c50f837d2591f912459fa0129dd5d101fbe26e74ebdfe07fa7e123ce54972f",
+        "1d4e735d62a7d34ce3326783d85f3a96ae9e796ce7ac7cd1465520e6682c7555",
+        "fa8f8be7521f8715f8025d24a8376a8819a1151ca2c9ef2cd6b47c6078f5f6d9",
+        "d0b7b247eb8d5902e5557449c62334d5f91705783a9dbb38b128965817d03010",
+        "108f3117b14750a47fede849eac81c3697b18c6e6071eb583f4ff63359d8ed38",
+        "5aca713aef78b014997f582e4da4dd67fa1808ab5d46c6f2836fe81e4c7e4433",
+        "fdb7e174ddbd8dcb4221c4386539f7d510d21ea28fcd49fbb7f6e99f292f24f0",
+        "bf9ac64f474f29b9d2b79043fcef17bf52ec3ba5d4352439f6b2668469500460",
+        "1f09d85fd19c4d9a15135b88480082db0de0357f87dbec43b2f73d0a9f986381",
+        "f2e819d1df979785aa0ead726f598f39786db7aaec8d054191a4eaac6aa85350",
+        "e60c08e3ec9d8341513fc4009a6c4d3d9b3d24b9be53121101a4b3c57fd39b42",
+        "119190a6f3beae79811a784d5abd69d38fc76af8e777640f770f21c75e36c1ef",
+        "bb88629f6ee990864c5728abe5602d8452b4362d8e096e72ca1bae964ab60ed9",
+        "58240c62cc61b13ca38b79e2bb3637c944e8c7dc243feb2fb4fc0e7d74908f5d",
+        "7553a7a5c26198aebcf1b1d25f116527e2671881d4f83d24787fa0bb24f3cf5b",
+        "8bad846802ecebea9074ab5c62f4fc654435a30502a12d14a6e2827ed85be384",
+        "6109562417186f64019cfc82e7e4306ec0549d0b31da1233a996be9a39fc43d2"
+      ],
+      "couches": [
+        {
+          "etat": "1f9a9ab00f1d32503046b2926ec961b9617563f3f80ce2f00c17f19f6fb87971",
+          "natif": "a908bef5c3d0a0160977a332b2f12a40acdec1a6124a5a897d996c2102bb83ea",
+          "evenements": "fc92176551a4403e9aa106d15b04c5e96fa76d8f699750eb08301a8a995628f8",
+          "contacts": "3b2ca8fa0027ea8b91798844ecc27dcd1512db919936669e37a2c3dca7e0c868"
+        },
+        {
+          "etat": "138ab34c710068b51f8994d195727a89c13a5bbd9e6e3ee5e677a6e5d36bdb66",
+          "natif": "88a9b5b4447efe3ab2cb89bd512b9c40a1d62a9d6dff5e9d2ed6e1088972a9ec",
+          "evenements": "5a47862c2885e3f382e0acc88282b0049832e352849d3bbbfcb74670dda276e8",
+          "contacts": "b7856f594f17f88d6ff25657832b6eb188e2a7dfea5bd2ca847366d30731c1a0"
+        },
+        {
+          "etat": "492d692d89bbb7900d92735c50a243d758ed0484a4e3036884ac0471555d15a3",
+          "natif": "2352e889c9814a0a219ac0fdaef339b3dbcd77d3b98ca2e87857802fe55a0c07",
+          "evenements": "4eb25d2a5b357fb18037a2bdef685254d5d404322385dae6337d1ae4000c04a4",
+          "contacts": "76fea8e6b7ee7f6e5f2168288f853baab157b7e8ea8b0b9fc90f6b17cb3bfafb"
+        },
+        {
+          "etat": "b6fb0170dc825324bd122aefab5a3f726c58aaf1d2adc915476be5ecb9e89851",
+          "natif": "685af4412762e0ff519795526b60d391fd178094d31c340be038656be28eb0be",
+          "evenements": "a6254884250d4b32f977fcc081560c17441b033904b517e5d56d73e50968caec",
+          "contacts": "a88a36ee8c2ab6ce86c269349fd6369cef7c53f863451662ed9817cb7d276021"
+        },
+        {
+          "etat": "ad846f707d0d0108bd27e467eedb068148eb0861c18a1abc00af3cbc470a9821",
+          "natif": "d84c0b361ef408ae81cec17f91ae8a565c5bed87d8eec101e9aed3d99de06ed8",
+          "evenements": "3a0759357e66e828b5c56a0ca8d8be0309ac87ecd05cee0b901227ee80cec5db",
+          "contacts": "f6375e20230fa2c526acad8944819f4ade0e9bfe9222f8fb778a68dddd7d0e3a"
+        },
+        {
+          "etat": "9ecd95470ebda17ae6b17031c127f1df06064a8d394c80166745bdfecbfd0d02",
+          "natif": "544b58cac478ecd68f0260d5d58ba92411c5c7c20bd9f70213f58e9e819d623c",
+          "evenements": "5de5ed1462ccd2658319a20f09d3989c444e33b7a7f5cf5444992106ee0f7a0f",
+          "contacts": "4c2c178e82583da69e7a86be0a5b82d58c73da15e1558db7ea4c0e918af7ca42"
+        },
+        {
+          "etat": "482497249f1da3551e9b5e9c662bddcd5b64d42f01fd068bfb1b15c0e0dcab08",
+          "natif": "fc73251c8895c22dbc2bafce2d74d1a2850709f40f5f29aad9e3bb7cd4806c82",
+          "evenements": "4f7f6f71c4a691c5fb5f4c99186bc4d85a496cdaf1fa5d87df06b9cd1785c463",
+          "contacts": "e7fc7855e33163003332597a7042cccd39d2308ba154c7a5fa2cceb97a44d506"
+        },
+        {
+          "etat": "de79f43848de0bb49dd0bcefa6de578eb02ae9cdebe992149f398a58f9b86329",
+          "natif": "fb8a2ab7d59112d00e4e77c3aa65551a1cde1954bb64280de108e677f28f0d56",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "f34e620827d4fb88d719b7a4dce492955e251a90f31a4708811e7c530f48ee89"
+        },
+        {
+          "etat": "01f3fd33601e9faf1e3cc401fc80de2ad0a3b6afde1d0b29a8dd2b0e397405ea",
+          "natif": "b2a0302b6a2c3121c2cb9e5bd6d3d721534cbc253ed69c7779c7ed84deef3f6e",
+          "evenements": "d027a5a2b49d155492fd5a8e698c1a859b8b399a5607c38f902a96dc1b012008",
+          "contacts": "9f0de31fa4e63ccd92ff379429a2a52b1f88997d02974329bc9feaa903fbe7e9"
+        },
+        {
+          "etat": "735b446242cf76856b44d3a45e9e0fe5795708e0ca19e0c67d75af663e4687f1",
+          "natif": "b30eabc246bfdcbcaca401f93dd1c28eec7d4fbef0648ac3ee9aa7dc36ec3c18",
+          "evenements": "1332f88b892b066ff9a89c28a5cf09b6d60be59f2d9588b287769484482c75a3",
+          "contacts": "002b7e93377456e38cc5026d38e49b4d400425cddc9104fc93a561a76517d5f6"
+        },
+        {
+          "etat": "b8c5b77b2247ac041cccaa30ddca10b93d6347214e66bb7c9892afe40dd1bab4",
+          "natif": "4620addf5801eb557ff219f82e787e9083175990ed39d38b7d3dcfa9e6acec7e",
+          "evenements": "23756d285c9d36c17e98703106fc33b4483e0ffaa0e5331189f26b9bb908a76c",
+          "contacts": "e99aff10599a0495d1798ca3502e6e5b2dded838c443c319422da1c118aaf617"
+        },
+        {
+          "etat": "e8153f5d3e67d7360ac24177156c744f47cccd4a888e9f0aad577f553b2c4a4b",
+          "natif": "0697cde46e1655b36340238b1ceb2a149a49c958980bcc321de60c90262cc2a2",
+          "evenements": "d9e9573ae1d31c6baaefaa3c7a6c6e346c661534c6440b48eda5bea817a265b4",
+          "contacts": "03ca5b992e304dc7978595cc2166451a822b4262c54420c58b00f2e3ee03c507"
+        },
+        {
+          "etat": "c9ef351fe861cdb68eae777820c418f06d2cbc6f27c54987daf0521e54f317df",
+          "natif": "cfa78cac1101ee4e07f8718dddb868fca63de71111886b3749d891627a24cc21",
+          "evenements": "8079b85fd4c0ef2a996daa68f68b5431be3ec48e35db6ffa64b195fefc68b6dd",
+          "contacts": "8ccee77a7c887d4c0c490d3de7a834841175eb0c52ef250797ac9af5cc49caa7"
+        },
+        {
+          "etat": "3d2e3865690446c705cf2de714c42591f48ed33f44faab38fa1a7069465b4cba",
+          "natif": "b4ae31e04197a296722941ecd0d5e6ba470594cfc53e76fe2cf9aeb1145d605e",
+          "evenements": "61dc7181dbf926d5990dcfdca25b010f8c435e07898704562678d9c10f50a8c5",
+          "contacts": "fb3db2a9d8fc85ea2b7701a214ac086920e4c0a5b258cbe7a00f01757b89dac5"
+        },
+        {
+          "etat": "dd5c931b693474a7e6d4a6decae6365739fa9660644b70e3ef9b12ab5b330d2b",
+          "natif": "03134e4bdcbe1d182bf0204ce96a8d5649a5af7b5e864c898d0a490bf194958e",
+          "evenements": "1b08de950bbc75b6bd9819f6b151ecf1b5739fca9522258428c3d70b334275c8",
+          "contacts": "7dcf66231b1d57fc06dd7d298c219ac237f611582243f1dfa0b0f14eb6710d40"
+        },
+        {
+          "etat": "80955d3c4ae98ac5d2966739ec6b08b6b47465e4be98d21cebb2659c1ac28607",
+          "natif": "1cec4d203160861435ffc9402093026cd7aaeea03afad98e7c4c99802c0285f4",
+          "evenements": "77c3750054bbd21c8a0633793f7349260fe74b38a8b37e13ee191904ec237134",
+          "contacts": "fb757d44a48b57a64d3d1d746e22551c0189750bfe7e49043764f42f177bc42c"
+        },
+        {
+          "etat": "5438d1dc6efcf31d3f9ce1acdb3a3373f8c2b5642f49541f299edf6c15b5e768",
+          "natif": "23a1c990d003c5ed9abf61478ac28ebc5b7306ad60109749b9521853f6fa7485",
+          "evenements": "337200ef2012a1ca22bb28c99f9ad8e1a6b9f8a1981b7844963f2956a6237c46",
+          "contacts": "7ba0d72fe3fbe9f9e19314a58ef0d4c89d0516df905b2ab8552e46e4f676faf9"
+        },
+        {
+          "etat": "5486cd33311830160a6e643eaf273d628f3f2c7ee353f6e39fe8e4073c422722",
+          "natif": "a40473cfc0e1c74ee8c7eb933f18f23a7f21616c40a2f9069d6bc8ee2955447b",
+          "evenements": "8ceedd949710cca4c0f9875fe2252e0405d0dd2e53efa32685adf2c883d4f74c",
+          "contacts": "42ab0aaa74ca571831ad6c1a969d6fc46b53343ed22e3641870512645681cf97"
+        }
+      ]
+    }
+  },
+  "creation": {
+    "processusIndependants": 2,
+    "empreintesIdentiques": 54,
+    "relectureApresEcriture": true
+  },
+  "temoin": "76e6c7c15e0d6817a9a21231a2f2e394c85d15e2",
+  "plateforme": "linux",
+  "architecture": "x64",
+  "v8": "13.6.233.17-node.63",
+  "archivesConservees": {
+    "determinisme-p14.json": "d8dfa60fc2d237c8dbc2b3d23689f2d81fe1562e1b14b30eda608fcd4f46d655",
+    "determinisme-scenes-0260.json": "0d1b02464feac1c4bfe8c4ef2357bc72ee1f2e1f27142f6dcb57c78d06ca2069",
+    "determinisme-p15.json": "7f65117fb5d8fc531fa9bac69e0bcd6655847ae2ea68091cc721b1ea8bb4a4b4",
+    "determinisme-p16.json": "aadb4676e9e714f3ac2a451a76e17debc026e5483e2943802faba7a41c79af7c",
+    "determinisme-p56.json": "dfc4121e841b532ce8861a19ccdca7cbc9fa7c87ed8463765b922acfc5113c19",
+    "determinisme-p57.json": "57493220242f0455f13d04db90a7c60c9f632467a0750fa40e1efc4bdc2cfa0b",
+    "determinisme-p58.json": "f19889a87edf2be56c1d0b84cb52cdb3ec654ac136f056a5bd6089ef3d34d92e",
+    "determinisme-p59.json": "6314a5c964979fda5cf66de6e248daeeac6a2872cf2c84c66c3b22ced5cd608d"
+  },
+  "explication": "WASM PhysX réel, 120 Hz, décor et statiques de production. SHA-256 chaque seconde : états de course, poses/quaternions, vitesses linéaires et angulaires natives, suspensions, événements et contacts ordonnés. Float64LE sans arrondi ; aucun pointeur ou identifiant natif. Scène et simulation complètes ; archives des physiques précédentes conservées séparément."
+}

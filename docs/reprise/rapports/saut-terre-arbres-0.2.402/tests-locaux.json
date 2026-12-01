@@ -1,8 +1,7 @@
 {
   "statut": "PASS",
-  "suites": 285,
-  "suites_attendues_avec_temoin_p60": 286,
-  "determinisme_p60": "a_creer_apres_commit_sources",
+  "suites": 286,
+  "determinisme_p60": "PASS",
   "html_sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
   "environnement": {
     "systeme": "Linux-6.18.64-x86_64-with-glibc2.41",
@@ -548,6 +547,12 @@
       "exit": 0,
       "seconds": 0.115,
       "tentative": "passage-complet"
+    },
+    {
+      "suite": "determinisme-simulation.test.mjs",
+      "exit": 0,
+      "tentative": "fixture_p60_creee_et_temoin_archive",
+      "journal": "determinisme-p60-final.log"
     },
     {
       "suite": "devers-alizes.test.mjs",
