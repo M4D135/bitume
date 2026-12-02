@@ -156,10 +156,14 @@
     for(const h of preparation.habitats) {
       const jour=h.abeilles+h.insectes, nuit=preparation.montagne?h.lucioles:0;
       if(!jour&&!nuit)continue;
-      ajouter(indice,{x:h.x,y:Math.max(...h.sols)+h.hauteurHerbe+.9,z:h.z,graine:h.graine,jour,nuit});
+      // Sur la route sans fin, le couvert de la prairie peut changer à la jointure.
+      // Un essaim supplémentaire par habitat actif absorbe cette variation locale.
+      const mobile=!!preparation.circuit?.sansFinFenetre;
+      const jourPlace=jour+(mobile&&jour>0?1:0), nuitPlace=nuit+(mobile&&nuit>0?1:0);
+      ajouter(indice,{x:h.x,y:Math.max(...h.sols)+h.hauteurHerbe+.9,z:h.z,graine:h.graine,jour:jourPlace,nuit:nuitPlace});
       indice.reference+=jour+nuit;
+      indice.population+=INSECTES*(jourPlace+nuitPlace);
     }
-    indice.population=indice.reference*INSECTES;
     return indice;
   }
 

@@ -33,6 +33,11 @@ if (opt('webgpu-logiciel')) {
   if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
 }
 const journal = opt('journal-chrome');
+const debut = Date.now();
+function jalon(etape) {
+  if (journal) console.error('[BITUME ' + ((Date.now() - debut) / 1000).toFixed(1) + ' s] ' + etape);
+}
+
 if (journal) args.push('--enable-logging=stderr');
 args.push('about:blank');
 const fdJournal = journal ? openSync(journal, 'w') : null;
@@ -50,9 +55,11 @@ try {
   const cible = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page');
   ws = new WebSocket(cible.webSocketDebuggerUrl);
   await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
+  jalon('Chrome connecté');
   ws.onmessage = e => { const m = JSON.parse(e.data);
     if (m.id && req.has(m.id)) { const q = req.get(m.id); req.delete(m.id); m.error ? q.ko(new Error(m.error.message)) : q.ok(m.result); }
     else if (m.method === 'Runtime.exceptionThrown') erreurs.push(String(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 500));
+    else if (m.method === 'Runtime.consoleAPICalled' && m.params.args?.[0]?.value === '[BITUME qualification]') jalon(m.params.args[1]?.value);
     else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') erreurs.push((m.params.args || []).map(a => a.value ?? a.description).join(' ').slice(0, 500)); };
   await envoyer('Runtime.enable'); await envoyer('Page.enable');
   if (!fenetre || opt('dpr')) await envoyer('Emulation.setDeviceMetricsOverride', { width: taille[0], height: taille[1], deviceScaleFactor: Number(opt('dpr') || 1), mobile: false });
@@ -69,6 +76,7 @@ try {
       }
     })()` });
   }
+  jalon('Ouverture du jeu');
   await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
   const fin = Date.now() + 60000;
   for (;;) {
@@ -77,7 +85,7 @@ try {
       const message = await evaluer("document.querySelector('#erreur:not([hidden])')?.textContent");
       if (message) throw new Error(message);
     }
-    if (e === 'titre') break; if (Date.now() > fin) throw new Error('écran titre jamais atteint'); await dormir(100);
+    if (e === 'titre') { jalon('Titre prêt'); break; } if (Date.now() > fin) throw new Error('écran titre jamais atteint'); await dormir(100);
   }
   await evaluer('BITUME_JEU.pauseAuto = false; true');
   const valeur = await evaluer(readFileSync(fichier, 'utf8'));

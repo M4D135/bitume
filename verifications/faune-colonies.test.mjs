@@ -55,6 +55,10 @@ test('essaims uniquement au-dessus des habitats de prairie, avec cycle jour/nuit
   const formes=out.map(o=>o.shape), positions=out.map(o=>o.p.slice());
   out.length=0;C.dessiner(e,.17,ctx,out);assert.notDeepEqual(out.map(o=>o.p),positions);assert.notDeepEqual(out.map(o=>o.shape),formes);
   ctx.nuit=1;out.length=0;C.dessiner(e,.17,ctx,out);assert.equal(out.length,6);assert(out.every(o=>o.emissive>0));
+  const mobile=C.insectes({circuit:{sansFinFenetre:{}},montagne:true,habitats:[h]});
+  assert.equal(mobile.reference,11);assert.equal(mobile.population,13*99);
+  const eteint=C.insectes({circuit:{sansFinFenetre:{}},montagne:false,habitats:[{...h,abeilles:0,insectes:0}]});
+  assert.equal(eteint.population,0);assert.equal(eteint.sites.length,0);
   const plaine=C.insectes({montagne:false,habitats:[h]});out.length=0;C.dessiner(plaine,2,ctx,out);assert.equal(out.length,0);
 });
 test('brouteurs au sol par biome, sans recouvrement, en sommeil hors vue et plafonnés en duo',()=>{

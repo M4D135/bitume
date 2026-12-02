@@ -1,8 +1,8 @@
 {
-  "version": "0.2.404",
-  "raw": 20843758,
-  "gzip": 6098538,
-  "sha256": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+  "version": "0.2.405",
+  "raw": 20844101,
+  "gzip": 6098685,
+  "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 375380,
@@ -67,7 +67,7 @@
     "decor.js": 269912,
     "physique.js": 37072,
     "faune.js": 30826,
-    "faune-colonies.js": 13871,
+    "faune-colonies.js": 14214,
     "aeriens.js": 30687,
     "signalisation-course.js": 16456,
     "mouvements-stand-data.js": 3740,

@@ -1,5 +1,6 @@
 // Exécuté par tools/page-essai.mjs, qui attend le titre dans un profil Chrome neuf.
 (async () => {
+  const jalon = texte => console.info('[BITUME qualification]', texte);
   const jeu = window.BITUME_JEU;
   const moteur = jeu.rendu;
   if (moteur.stats.backend !== 'webgpu' || !moteur.gpu?.device) throw new Error('Moteur WebGPU absent');
@@ -17,8 +18,10 @@
     }
   };
   await attendre(() => jeu.ecran === 'preparation' && !depart.disabled, 'Départ indisponible');
+  jalon('Départ disponible');
   depart.click();
   await attendre(() => jeu.ecran === 'course' && jeu.session?.course, 'Course inaccessible');
+  jalon('Course ouverte');
   const course = jeu.session.course;
   if (course.voitures.length !== 12) throw new Error('Grille de départ incomplète');
   const debut = course.horloge;
@@ -26,7 +29,9 @@
   const classement = document.getElementById('classement');
   if (!classement.querySelector('.tour-entete')) throw new Error('Classement absent au départ');
   if (classement.querySelector('canvas')) throw new Error('Caméra secondaire dans le classement');
+  jalon('Simulation avancée, attente du GPU');
   await moteur.gpu.device.queue.onSubmittedWorkDone();
+  jalon('Commandes GPU terminées');
   if (moteur.stats.errorEvents.length) throw new Error(moteur.stats.errorEvents.join(' / '));
   if (window.contextesWebGLDemandes?.length) throw new Error('Le jeu a demandé un contexte WebGL');
   if (moteur.stats.triangles < 1) throw new Error('Aucun triangle dessiné');

@@ -87,7 +87,7 @@ const contexte={B,S:{lumiere:1,sillage:{sources:[{id:0}]},modeles:[{vehicule:'mo
   haloInt:true,lampes:[],dureeImage:16,eclair:0,scene:{decor:{tunnelLampes:[]},index:0},
   // locales du chemin d'image lu par la ligne rendu.draw : scène sans visibilité ni enrichissement,
   // profil sans optimisations → fovea null, opt par défaut, vis et couverture absents.
-  vis:undefined,opt:{foveal:true,raycast:true},fovea:null,couverture:undefined,
+  vis:undefined,opt:{foveal:true,raycast:true},fovea:null,couverture:undefined,masquePrairie:undefined,
   foveaRetro:new Float32Array([.5,.5,.26,.82]),
   G:{},i:0,dtImage:1/60,dtGlace:1/30,lampesTunnel:()=>[],ombresVue:{},planGlaces:{},optionsVisibilite:{},verrePourVue:()=>null,
   // filet du chemin d'image (jeu.js) : le tampon manquant naît ici et compte comme création tardive
