@@ -2,7 +2,7 @@
 
 Avec --temoin HTML, les versions alternent par paires et l’ordre de chaque paire est inversé
 lors de sa répétition. Les quatre passages de chaque HTML durent chacun 12 s après 3 s de chauffe. Un fichier conserve toutes les
-observations de chaque passage, avec les échecs. CHROME permet de choisir le navigateur.
+observations de chaque passage, avec les échecs. --retro oui ou non limite la série à ce mode. CHROME permet de choisir le navigateur.
 """
 import argparse
 import hashlib
@@ -13,13 +13,15 @@ import subprocess
 DEPOT = Path(__file__).resolve().parents[2]
 
 
-def chronometrer(html, sortie, libelle, temoin=None):
+def chronometrer(html, sortie, libelle, temoin=None, filtre_retro=None):
     sortie.mkdir(parents=True, exist_ok=True)
     programme = [(html, retro) for retro in ("non", "oui", "oui", "non")]
     if temoin:
         programme = [(version, retro) for retro, ordre in [("non", (temoin, html)), ("oui", (temoin, html)),
                                                           ("non", (html, temoin)), ("oui", (html, temoin))]
                      for version in ordre]
+    if filtre_retro is not None:
+        programme = [(version, retro) for version, retro in programme if retro == filtre_retro]
     empreintes = {page: hashlib.sha256(page.read_bytes()).hexdigest() for page in {version for version, _ in programme}}
     lignes = []
     for numero, (page, retro) in enumerate(programme, 1):
@@ -61,6 +63,7 @@ if __name__ == "__main__":
     parser.add_argument("sortie", type=Path)
     parser.add_argument("libelle", help="Préfixe de fichier, par exemple v404.")
     parser.add_argument("--temoin", type=Path, help="Fichier HTML témoin pour huit mesures entrelacées.")
+    parser.add_argument("--retro", choices=("oui", "non"), help="Sélectionner un seul mode de rétroviseurs.")
     args = parser.parse_args()
     chronometrer(args.html.resolve(), args.sortie.resolve(), args.libelle,
-                 args.temoin.resolve() if args.temoin else None)
+                 args.temoin.resolve() if args.temoin else None, args.retro)

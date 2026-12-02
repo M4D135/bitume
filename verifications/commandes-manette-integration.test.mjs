@@ -24,7 +24,7 @@ const fabriquer = new Function('B', 'navigator', 'reglages', 'session', `
   const texte = (el, v) => { el.textContent = v; }, majCommandes = () => {};
   const sauverReglages = () => { sauvegardes++; }, activerSon = () => {}, enCourse = () => ecran === 'course';
   const basculerPause = () => { actions.push('pause'); ecran = ecran === 'course' ? 'pause' : 'course'; };
-  const changerVue = () => actions.push('vue1'), changerVue2 = () => actions.push('vue2');
+  const changerVue = (n = 0) => actions.push('vue' + (n + 1));
   const naviguerManette = nouveau => { for (const i of [0, 1, 9, 12, 13, 14, 15]) if (nouveau(i)) actions.push('menu' + i); };
   const sortirDemo = () => { ecran = 'titre'; };
   ${declarations}

@@ -23,12 +23,13 @@ assert(css, 'taille de la vraie toile des rétroviseurs');
 const l = +css[1].match(/\bwidth:\s*([\d.]+)px/)[1], h = +css[1].match(/\bheight:\s*([\d.]+)px/)[1];
 const start = source.indexOf('  function peindreGlace('), end = source.indexOf('\n  }', start);
 const refletStart = source.indexOf('  function cameraReflet('), refletEnd = source.indexOf('\n  }', refletStart);
+const porteeStart = source.indexOf('  function porteeGlace(');
 assert(start >= 0 && end > start, 'fonction réelle de rendu du reflet');
 assert(refletStart >= 0 && refletEnd > refletStart, 'caméra réfléchie commune au rendu et à la faune');
 const triStart = source.indexOf('  const FORMES_GLACE'), triEnd = source.indexOf('  // Une glace : la caméra', triStart);
 assert(triStart >= 0 && triEnd > triStart, 'filtre des pièces dans le reflet');
 const captures = [];
-const { paint, filtrer, champ } = new Function('B', 'captures', 'window', `
+const { paint, filtrer, champ, mode } = new Function('B', 'captures', 'window', `
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const CAM_GLACE = { pos: [0, 0, 0], sun: { center: [0, 0, 0] } }, PORTEE_VUE = 6000;
   const scene = { ombre: { extent: 100, depth: 100 }, decor: { tunnelLampes: [] }, index: null };
@@ -37,11 +38,12 @@ const { paint, filtrer, champ } = new Function('B', 'captures', 'window', `
   const listeGlace = () => [], lampesTunnel = () => [], verrePourVue = () => null;
   // Mode des glaces réellement actif quand une glace est peinte : le réglage par défaut « auto » sur
   // bureau non tactile donne « oui » (reglages.retro = 'auto', estTactile = false dans Node).
-  const modeRetroEffectif = () => 'oui';
+  let reglage='oui';const modeRetroEffectif = () => reglage;
+  ${porteeStart>=0?source.slice(porteeStart,refletStart):''}
   ${source.slice(refletStart, refletEnd + 4)}
   ${source.slice(triStart, triEnd)}
   ${source.slice(start, end + 4)}
-  return {paint: peindreGlace, filtrer: ecarterPiecesHorsGlace, champ: champGlace};
+  return {paint: peindreGlace, mode: m=>{reglage=m;}, filtrer: ecarterPiecesHorsGlace, champ: champGlace};
 `)(B, captures, c);
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -128,6 +130,29 @@ test('le centre d’une voiture à 10, 20 ou 30 m derrière reste dans le champ 
         `centre du suiveur à ${distance} m dans la zone centrale, glace ${i}, œil ${eye}, projection ${p}`);
     }
   }
+});
+
+test('les deux glaces gardent le suiveur et coupent lots et relief au même plan', () => {
+  const R=c.FRender.shared;
+  try {
+    for(const [reglage,portee] of [['eco',150],['oui',180],['ultra',180]]){
+      mode(reglage);
+      for(let i=0;i<2;i++){
+        const camera=reflected(i),vue=champ(camera,l,h),axe=vue.axes.forward;
+        assert.equal(camera.far,portee);
+        const point=d=>camera.pos.map((v,k)=>v+axe[k]*d);
+        const distances=[30,portee-.1,portee+1,portee+12];
+        const lots=distances.map((d,k)=>({centre:point(d),rayon:k===3?4:2,portee:Infinity}));
+        const accepte=b=>R.visible(b,camera.pos,vue.axes,vue.horizontal,vue.vertical,camera.far,vue.rayons);
+        const spatial=R.lotViewState();spatial.reset(lots,true);spatial.prepare(lots,camera.pos,vue.vertical,h);
+        const objets=spatial.candidates(accepte).filter(e=>e.distance<=camera.far&&accepte(e.bounds)).map(e=>e.index);
+        assert.deepEqual(Array.from(objets),[0,1,2],'un houppier à cheval sur le plan reste visible');
+        const terrain=R.terrainViewState();terrain.reset(lots,true);
+        const n=terrain.select(camera.pos,vue.axes,vue.horizontal,vue.vertical,camera.far,vue.rayons);
+        assert.deepEqual(Array.from(terrain.indices.slice(0,n)),[0,1,2],'les nappes suivent le même plan de coupe');
+      }
+    }
+  }finally{mode('oui');}
 });
 
 test('le filtre du miroir conserve les pièces qui coupent le bord du champ et les formes sans borne connue', () => {

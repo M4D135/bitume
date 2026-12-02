@@ -881,6 +881,7 @@
     const joueursLocauxVoitures = course.voitures.filter(v => v.joueur);
     if (duo) {
       const creerVue = n => Object.assign(Object.create(S), { indexVue: n, raclement: B.son.creerRaclement(n), camCap: null, regardArriere: false, tete: null, secousse: 0, eclair: 0, lumiere: 1, sol: null, tele: { poste: null, alea: graine32(31 + n + i) },
+        camTransition: B.cameraTransition?.creer() || null,
         distances: new Float64Array(course.voitures.length).fill(-1), vRel: new Float64Array(course.voitures.length),
         visibiliteActeurs: creerVisibiliteActeurs(),
         detailsRoues: new Int8Array(course.voitures.length).fill(-1),
@@ -1137,20 +1138,20 @@
     if (estMulti && (commande(1) === 'auto' || commande(1) === 'clavier')) {
       if (toucheDe(1, 'haut').includes(e.code)) impulsions2.haut = true;
       if (toucheDe(1, 'bas').includes(e.code)) impulsions2.bas = true;
-      if (toucheDe(1, 'vue').includes(e.code)) changerVue2();
+      if (toucheDe(1, 'vue').includes(e.code)) changerVue(1);
       if (toucheDe(1, 'troll').includes(e.code)) provoquer(1);
     }
     // Lot C : J3 (IJKL) et J4 (rangée 4-9) n'existent qu'au-delà de deux pilotes locaux.
     if (estMulti && (session.locaux?.length || 0) >= 3 && (commande(2) === 'auto' || commande(2) === 'clavier')) {
       if (toucheDe(2, 'haut').includes(e.code)) impulsions3.haut = true;
       if (toucheDe(2, 'bas').includes(e.code)) impulsions3.bas = true;
-      if (toucheDe(2, 'vue').includes(e.code)) changerVue3();
+      if (toucheDe(2, 'vue').includes(e.code)) changerVue(2);
       if (toucheDe(2, 'troll').includes(e.code)) provoquer(2);
     }
     if (estMulti && (session.locaux?.length || 0) >= 4 && (commande(3) === 'auto' || commande(3) === 'clavier')) {
       if (toucheDe(3, 'haut').includes(e.code)) impulsions4.haut = true;
       if (toucheDe(3, 'bas').includes(e.code)) impulsions4.bas = true;
-      if (toucheDe(3, 'vue').includes(e.code)) changerVue4();
+      if (toucheDe(3, 'vue').includes(e.code)) changerVue(3);
       if (toucheDe(3, 'troll').includes(e.code)) provoquer(3);
     }
     if (e.code === 'F8' && !e.repeat && session?.type === 'sans-fin') { e.preventDefault(); changerRadio(); }
@@ -1545,7 +1546,7 @@
     if (ecran === 'course' && !nouveau(9)) {
       if (nouvelleAction('haut')) impulsions2.haut = true;
       if (nouvelleAction('bas')) impulsions2.bas = true;
-      if (nouvelleAction('vue')) changerVue2();
+      if (nouvelleAction('vue')) changerVue(1);
       if ((commande(1) === 'auto' || commande(1) === 'manette') && nouvelleAction('troll')) provoquer(1);
     }
     routerManette(nouveau, p);
@@ -1583,7 +1584,7 @@
     if (ecran === 'course' && !nouveau(9)) {
       if (nouvelleAction('haut')) imp.haut = true;
       if (nouvelleAction('bas')) imp.bas = true;
-      if (nouvelleAction('vue')) reglerVue(n, VUES_COURSE[(VUES_COURSE.indexOf(reglages[n === 2 ? 'vue3' : 'vue4']) + 1) % VUES_COURSE.length]);
+      if (nouvelleAction('vue')) changerVue(n);
       if ((commande(n) === 'auto' || commande(n) === 'manette') && nouvelleAction('troll')) provoquer(n);
     }
     routerManette(nouveau, p);
@@ -1729,7 +1730,7 @@
       for (const [el, id] of captures) { el.classList.remove('appuye'); if (el.hasPointerCapture(id)) el.releasePointerCapture(id); }
     };
     addEventListener('resize', relacherTactile);
-    $('t-vue').addEventListener('click', changerVue);
+    $('t-vue').addEventListener('click', () => changerVue(0));
     $('t-troll').addEventListener('click', () => provoquer(0));
     $('b-pause').addEventListener('click', () => basculerPause());
   })();
@@ -1747,17 +1748,10 @@
     if (sourisPour(n, duo) && (c === 'souris' || !m)) morceaux.push('souris');
     return morceaux.join(' ou ') || 'rien';
   }
-  function changerVue2() {
-    reglerVue(1, VUES_COURSE[(VUES_COURSE.indexOf(reglages.vue2) + 1) % VUES_COURSE.length]);
-  }
-  function changerVue3() {
-    reglerVue(2, VUES_COURSE[(VUES_COURSE.indexOf(reglages.vue3) + 1) % VUES_COURSE.length]);
-  }
-  function changerVue4() {
-    reglerVue(3, VUES_COURSE[(VUES_COURSE.indexOf(reglages.vue4) + 1) % VUES_COURSE.length]);
-  }
-  function changerVue() {
-    reglerVue(0, VUES_COURSE[(VUES_COURSE.indexOf(reglages.vue) + 1) % VUES_COURSE.length]);
+  function changerVue(n = 0) {
+    if (n > 0 && !session?.vuesJoueurs?.[n] && !(n === 1 && session?.vueJ2)) return;
+    const vue = reglages[n === 0 ? 'vue' : 'vue' + (n + 1)];
+    reglerVue(n, VUES_COURSE[(VUES_COURSE.indexOf(vue) + 1) % VUES_COURSE.length]);
   }
   function reglerVue(n, vue) {
     if (!VUES_COURSE.includes(vue)) return false;
@@ -3124,15 +3118,22 @@
     const t = Math.tan(f * Math.PI / 360);
     return 2 * Math.atan(Math.hypot(t, t * 16 / 9) / Math.hypot(1, a)) * 180 / Math.PI;
   }
-  // Supports de caméra dans le repère de l'unique voiture 126 CK : x vers le nez.
-  // L'arceau culmine à 1,05 m ; les deux supports avant sont devant l'essieu x = 1,35.
+  // Supports de caméra dans le repère de la 126 CK : x vers le nez.
+  // L’arceau culmine à 1,05 m. Le support axial domine le nez ; la caméra d’aileron dépasse les roues.
   const ANCRAGES_CAMERAS = Object.freeze({
     arceau: Object.freeze({ p: Object.freeze([.20, 1.18, 0]), inclinaison: -.14, champ: 66 }),
-    nez: Object.freeze({ p: Object.freeze([1.78, .48, 0]), inclinaison: -.025, champ: 70 }),
+    nez: Object.freeze({ p: Object.freeze([1.10, .90, 0]), inclinaison: -.07, champ: 70 }),
     'aileron-avant': Object.freeze({ p: Object.freeze([1.98, .26, .56]), inclinaison: 0, champ: 72 })
   });
+  // 205 : capot devant le pare-brise, siège arrière derrière le conducteur et face avant.
+  const ANCRAGES_205 = Object.freeze({
+    arceau: { p: [-.94, 1.19, -.02], inclinaison: -.10, champ: 66 },
+    nez: { p: [.86, 1.15, 0], inclinaison: -.055, champ: 67 },
+    'aileron-avant': { p: [1.93, .40, 0], inclinaison: 0, champ: 72 }
+  });
+  const REGARD_F1 = Object.freeze([.20, 1.20, 0]), REGARD_205 = Object.freeze([-1.90, 1.39, 0]);
   function cameraEmbarquee(p, et, vue) {
-    const A = ANCRAGES_CAMERAS[vue], M = B.voiture.attitude(p.cap, p.tangage, p.roulis), q = B.voiture.mul(M, A.p);
+    const A = (et.vehicule === '205' ? ANCRAGES_205 : ANCRAGES_CAMERAS)[vue], M = B.voiture.attitude(p.cap, p.tangage, p.roulis), q = B.voiture.mul(M, A.p);
     return { pos: [p.x + q[0], p.y + q[1], p.z + q[2]], yaw: p.cap + Math.PI / 2,
       pitch: p.tangage + A.inclinaison, roll: -p.roulis,
       fov: champAdapte(A.champ + 4 * clamp(et.v / 85, 0, 1)), near: .04, far: PORTEE_VUE };
@@ -3210,26 +3211,14 @@
     return S.regardArriere;
   }
   const RAYON_REGARD = { origine: [0, 0, 0], direction: [0, 0, 0], hit: {} };
-  function cameraRegardArriere(S, p, cam, vue = 'poursuite') {
-    // La caméra normale est calculée avant le regard arrière : les filtres continuent,
-    // sans demi-tour à rattraper au relâchement, ni modification du choix mémorisé.
-    if (vue !== 'poursuite' && vue !== 'poursuite-proche') {
-      const A = ANCRAGES_CAMERAS[vue];
-      if (vue === 'nez' || vue === 'aileron-avant') {
-        // Les lentilles basses ont leur pendant au-delà de l'aileron arrière, pour voir
-        // le poursuivant sans traverser la coque. Le modèle reste entier à sa vraie place.
-        const q = B.voiture.mul(B.voiture.attitude(p.cap, p.tangage, p.roulis), [-2.34, A.p[1], A.p[2]]);
-        cam.pos[0] = p.x + q[0]; cam.pos[1] = p.y + q[1]; cam.pos[2] = p.z + q[2];
-      }
-      cam.yaw += Math.PI; cam.pitch = A ? -p.tangage + A.inclinaison : -cam.pitch;
-      cam.roll = -(cam.roll || 0); cam.regardArriere = true;
-      return cam;
-    }
-    const cap = S.camCap ?? p.cap, ca = Math.cos(cap), sa = Math.sin(cap), pos = cam.pos;
-    const proche = vue === 'poursuite-proche', dist = proche ? 4.65 : 7.4, hauteur = proche ? 1.65 : 2.45;
-    pos[0] = p.x + ca * dist; pos[2] = p.z + sa * dist;
-    const sol = scene.decor.sol ? scene.decor.sol(pos[0], pos[2]) : p.y;
-    pos[1] = Math.max(p.y + hauteur, (Number.isFinite(sol) ? sol : p.y) + (proche ? 1 : 1.4));
+  function cameraRegardArriere(S, p, cam, et) {
+    // Une seule lentille arrière pour les six positions de conduite. La vue
+    // avant a déjà avancé ses ressorts et reprend immédiatement au relâchement.
+    const ancre = et.vehicule === '205' ? REGARD_205 : REGARD_F1;
+    const q = B.voiture.mul(B.voiture.attitude(p.cap, p.tangage, p.roulis), ancre), pos = cam.pos;
+    pos[0] = p.x + q[0]; pos[1] = p.y + q[1]; pos[2] = p.z + q[2];
+    const sol = scene.decor.sol?.(pos[0], pos[2]);
+    if (Number.isFinite(sol)) pos[1] = Math.max(pos[1], sol + .20);
     const monde = S.course.physique?.world;
     if (monde?.raycast) {
       const origine = RAYON_REGARD.origine, direction = RAYON_REGARD.direction;
@@ -3244,9 +3233,8 @@
         for (let k = 0; k < 3; k++) pos[k] = origine[k] + direction[k] * libre;
       }
     }
-    cam.yaw = cap - Math.PI / 2;
-    cam.pitch = -Math.atan2(pos[1] - p.y - .6, Math.hypot(pos[0] - p.x, pos[2] - p.z) + 5);
-    cam.roll = 0; cam.regardArriere = true;
+    cam.yaw = p.cap - Math.PI / 2; cam.pitch = -p.tangage - .035; cam.roll = p.roulis;
+    cam.fov = champAdapte(66); cam.near = .06; cam.regardArriere = true;
     return cam;
   }
   // hélicoptère (diagnostic / banc aérien) : en arrière et au-dessus de la voiture suivie, cap lissé ; vise devant elle
@@ -3675,7 +3663,7 @@
   const ETATS_GLACES = [0, 1].map(() => ({ vu: false, seance: null, dette: 0, masque: 0, geometrie: null, ecoule: [0, 0], glaces: [nouvelleGlace(), nouvelleGlace()],
     poses: [nouvellePoseCss(), nouvellePoseCss()], toiles: null, aPoser: false }));
   // Caméra des glaces et objets de sa liste, réutilisés d'une glace à l'autre (le moteur relit tout à chaque draw)
-  const CAM_GLACE = { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 34, near: .3, far: 6000, allStatic: true, sun: { center: [0, 0, 0], extent: 0, depth: 0 } };
+  const CAM_GLACE = { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 34, near: .3, allStatic: true, sun: { center: [0, 0, 0], extent: 0, depth: 0 } };
   const POSE_GLACES = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0 }, OPTIONS_RETRO = { roues: undefined, casse: false, rouesDetail: 0 };
   const OPTIONS_GLACE = [], AXE_GLACE = [0, 0, 0], AXE_VUE = [0, 0, 0], COINS_ECRAN = new Float64Array(8);
   // caméra principale pour projeter les coins des glaces (axes comme le moteur, cameraAxes), réécrite à chaque image
@@ -3985,6 +3973,10 @@
     for (let i = 0; i < 16; i++) if (w[i] !== v[i]) { w[i] = v[i]; diff = true; }
     return diff;
   }
+  // À 300 km/h, 180 m couvrent un poursuivant à un peu plus de deux secondes.
+  function porteeGlace() {
+    return modeRetroEffectif() === 'eco' ? 150 : 180;
+  }
   // Même caméra réfléchie pour le rendu de la glace et la sélection de sa faune.
   function cameraReflet(g, cam, ps, l, h, camR) {
     // Comme un vrai rétroviseur réglé par le pilote, le regard est ouvert de 9° vers l'extérieur et passe un peu
@@ -3995,9 +3987,8 @@
     const ouvre = g.reglee ? 0 : g.k * .16, co = Math.cos(ouvre), so = Math.sin(ouvre), rx = rf0 * co - rf2 * so, rz = rf0 * so + rf2 * co;
     camR.pos[0] = g.centre[0]; camR.pos[1] = g.centre[1] + (g.reglee ? 0 : .1); camR.pos[2] = g.centre[2];
     camR.yaw = Math.atan2(rx, -rz); camR.pitch = Math.asin(clamp(rf1, -1, 1)) + (g.reglee ? 0 : .06); camR.roll = ps.roulis * .85;
-    const rMode = modeRetroEffectif();
     camR.fov = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / l) * 180 / Math.PI; camR.near = .3;
-    camR.far = rMode === 'eco' ? 150 : rMode === 'ultra' ? 360 : 210;
+    camR.far = porteeGlace();
     return camR;
   }
   // Les carènes normalisées par BITUME tiennent dans leur cube unité. Une sphère
@@ -4582,7 +4573,7 @@
         }
       }
     }
-    if (regardArriereVoulu(S, suivie, vue)) cam = cameraRegardArriere(S, ps, cam, vue);
+    if (regardArriereVoulu(S, suivie, vue)) cam = cameraRegardArriere(S, ps, cam, suivie.etat);
     const porteeActive = typeof porteeVueActive === 'function' ? porteeVueActive(S) : PORTEE_VUE;
     if (cameraEssai) cam = Object.assign({ roll: 0, near: .1, far: porteeActive, fov: 40 }, cameraEssai(pj, cam));
     else if (cam) cam.far = porteeActive;
@@ -4764,6 +4755,8 @@
     S.iVoitures0 = sortie.length;   // repères de la liste pour celle des glaces (listeGlace)
     let ombreDebut = 0, ombreFin = 0; // objets de la voiture filmée dans sortie : sa tuile d'ombre (src/ombres.js)
     for (let k = 0; k < co.voitures.length; k++) {
+      // La lentille arrière classique filme la piste et les poursuivants.
+      if (cam.regardArriere && k === suivie.id) continue;
       const p = poses[k], dx = p.x - cam.pos[0], dz = p.z - cam.pos[2], d2 = dx * dx + dz * dz;
       const rayon = rayonMonoplace(p);
       const visible = k === suivie.id || !acteurVisible || acteurVisible(p.x, p.y, p.z, rayon);
@@ -4917,8 +4910,8 @@
       if (detail && opt.foveal && suivie?.etat) {
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
-      if (!rendu.gpu && vue === 'cockpit') B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
-      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit', surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      if (!rendu.gpu && vue === 'cockpit' && !cam.regardArriere) B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
+      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -7537,7 +7530,7 @@
     }
     if (manqueR.length) {
       const ps = tampons.poses[S.locaux && S.locaux.length ? S.locaux[0] : 0];
-      const camR = { pos: [ps.x, ps.y + 1, ps.z], yaw: ps.cap - Math.PI / 2, pitch: 0, roll: 0, fov: 34, near: .3, far: PORTEE_VUE };
+      const camR = { pos: [ps.x, ps.y + 1, ps.z], yaw: ps.cap - Math.PI / 2, pitch: 0, roll: 0, fov: 34, near: .3, far: porteeGlace() };
       camR.sun = Object.assign({ center: [ps.x, ps.y, ps.z] }, scene.ombre);
       if (S.nature && (retro.ambianceSource !== S.nature.ambiance || retro.ambianceRevision !== S.nature.ambiance.revision)) {
         if (retro.rendu.setEnvironment) retro.rendu.setEnvironment(S.nature.ambiance.atmosphere);

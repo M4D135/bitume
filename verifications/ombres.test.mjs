@@ -84,6 +84,22 @@ function forces(etat, poses) {
   return f;
 }
 
+await verifier('regard arrière : le contact du joueur disparaît à la pression et celui du poursuivant demeure', () => {
+  const etat = O.creer(), cam = camera(), poses = [devant(1), devant(8)];
+  const image = () => O.preparer(etat, FINE, cam, poses, poses.length, 0, 10, 20, -1, 0);
+  image();
+  assert.ok(forces(etat, poses).every(force => force > 0) && etat.ombreProche);
+  cam.regardArriere = true;
+  image();
+  const [joueur, poursuivant] = forces(etat, poses);
+  assert.equal(joueur, 0);
+  assert.ok(poursuivant > 0);
+  assert.equal(etat.ombreProche, null);
+  cam.regardArriere = false;
+  image();
+  assert.ok(forces(etat, poses).every(force => force > 0) && etat.ombreProche);
+});
+
 await verifier('preparer : une image sans allocation (douze voitures en mouvement, trois paliers, journal)', async () => {
   const etat = O.creer(), cam = camera(), n = 12, poses = [];
   for (let k = 0; k < n; k++) poses.push(pose(.5, .5, .5, .01, .02, .5));

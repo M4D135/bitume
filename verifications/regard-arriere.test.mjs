@@ -36,7 +36,7 @@ const fabrique = new Function('navigator', 'B', 'session', 'reglages', 'poses', 
   const cameraCockpit = () => ({ pos: [0, 1, 0], yaw: 0, pitch: 0, roll: 0, fov: 60 });
   const cameraTele = cameraCockpit, cameraHelico = cameraCockpit, cameraSol = cameraCockpit, cameraDemo = cameraCockpit;
   ${declarations}
-  ${['lireManette', 'lireManette2', 'commandesJoueur', 'commandesJoueur2', 'changerVue', 'changerVue2', 'reglerVue', 'champAdapte', 'cameraEmbarquee', 'cameraPoursuite', 'regardArriereVoulu', 'cameraRegardArriere'].map(extraire).join('\n')}
+  ${['lireManette', 'lireManette2', 'commandesJoueur', 'commandesJoueur2', 'changerVue', 'reglerVue', 'champAdapte', 'cameraEmbarquee', 'cameraPoursuite', 'regardArriereVoulu', 'cameraRegardArriere'].map(extraire).join('\n')}
   ${source.slice(source.indexOf('  const ANCRAGES_CAMERAS ='), source.indexOf('  function cameraEmbarquee('))}
   ${['RAYON_REGARD', 'VUES_COURSE', 'VUES_DEHORS', 'DANS_LA_ROCHE', 'CAMERAS_DEMO'].map(ligne).join('\n')}
   ${raccord}
@@ -76,9 +76,21 @@ for (const vue of ['cockpit', 'arceau', 'nez', 'aileron-avant', 'poursuite-proch
   const f = preparer(), p = manette(); f.navigator.pads = [p]; f.api.poll(); f.reglages.vue = vue;
   const avant = f.api.camera(f.S, vue); p.axes[3] = 1; f.api.poll();
   const derriere = f.api.camera(f.S, vue); assert(arriere(derriere));
-  assert(Math.cos(derriere.yaw - avant.yaw) < -.999, 'axe retourné');
+  assert(Math.cos(derriere.yaw-(f.poses[0].cap-Math.PI/2))>.99999,'regard centré sur l’axe réel de la voiture');
+  assert.deepEqual(derriere.pos,[.20,1.20,0]);assert.equal(derriere.fov,66);
   p.axes[3] = 0; f.api.poll(); assert.deepEqual(f.api.camera(f.S, vue), avant);
   assert.equal(f.reglages.vue, vue);
+});
+verifier('le regard arrière de la 205 se fixe hors du hayon, dans les six vues, en pente et en dévers',()=>{
+  const f=preparer(),p=manette(0,1);f.navigator.pads=[p];f.api.poll();
+  f.S.course.joueur.etat.vehicule='205';
+  const pose=Object.assign(f.poses[0],{x:2,y:5,z:7,cap:.77,tangage:.09,roulis:-.14});
+  const q=B.voiture.mul(B.voiture.attitude(pose.cap,pose.tangage,pose.roulis),[-1.90,1.39,0]);
+  const pos=[pose.x+q[0],pose.y+q[1],pose.z+q[2]];
+  for(const vue of ['cockpit','arceau','nez','aileron-avant','poursuite-proche','poursuite']){
+    const cam=f.api.camera(f.S,vue);assert.deepEqual(cam.pos,pos);
+    assert.equal(cam.yaw,pose.cap-Math.PI/2);assert.equal(cam.roll,pose.roulis);assert.equal(cam.fov,66);
+  }
 });
 verifier('Y parcourt les six vues indépendamment pour chaque manette', () => {
   const f = preparer({ duo: true }), p1 = manette(0), p2 = manette(1);
@@ -170,7 +182,7 @@ verifier('déconnexion, API refusée et changement de manette neutralisent le ma
 verifier('pose rendue en saut et terrain relevé : caméra finie au-dessus du terrain', () => {
   const f = preparer(); f.navigator.pads = [manette(0, 1)]; f.api.poll();
   Object.assign(f.poses[0], { y: 12, cap: .8, tangage: .3, roulis: -.2 }); f.api.setSol(() => 15);
-  const cam = f.api.camera(); assert(cam.pos[1] >= 16.4); assert(cam.pos.concat([cam.yaw, cam.pitch, cam.fov]).every(Number.isFinite));
+  const cam = f.api.camera(); assert(cam.pos[1] >= 15.20); assert(cam.pos.concat([cam.yaw, cam.pitch, cam.fov]).every(Number.isFinite));
   assert.equal(f.poses[0].y, 12);
 });
 const X = await chargerPhysX();

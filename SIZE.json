@@ -1,8 +1,8 @@
 {
-  "version": "0.2.407",
-  "raw": 20868944,
-  "gzip": 6105234,
-  "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+  "version": "0.2.408",
+  "raw": 20868917,
+  "gzip": 6105321,
+  "sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 375380,
@@ -126,10 +126,10 @@
     "commandes-volant.js": 3974,
     "commandes-manette.js": 8814,
     "vibrations.js": 10282,
-    "ombres.js": 13390,
+    "ombres.js": 13647,
     "visites.js": 7590,
-    "jeu.js": 580668,
-    "index.html": 87798,
+    "jeu.js": 580344,
+    "index.html": 87838,
     "style.css": 227483
   }
 }

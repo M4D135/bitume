@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const require = createRequire(import.meta.url);
 require('../src/son.js');
 for (const f of ['graphismes','pneus','ambiance','saisons','chaussee','meteo','conditions-course','cadence','menu-arcade','championnat',
-  'carene','main','ferro/vehicle-dynamics','usure-pneus','conduite','voiture']) require('../src/' + f + '.js');
+  'camera-transition','carene','main','ferro/vehicle-dynamics','usure-pneus','conduite','voiture']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
 function bloc(a,b) { const i=source.indexOf(a), j=source.indexOf(b,i); assert(i>=0 && j>i); return source.slice(i,j); }
@@ -35,9 +35,9 @@ const fabriquer = new Function('B','reglages','session',`
   ${['VUES_COURSE','INCLINAISON_COCKPIT','CAMERAS_DEMO'].map(ligne).join('\n')}
   ${bloc('  const ANCRAGES_CAMERAS =', '  function cameraEmbarquee(')}
   ${['champCockpit','cameraCockpit','champAdapte','cameraEmbarquee','cameraPoursuite','cameraDemo','retroVoulu',
-    'reglerVue','changerVue','changerVue2'].map(extraire).join('\n')}
+    'reglerVue','changerVue'].map(extraire).join('\n')}
   return {cockpit:cameraCockpit,embarquee:cameraEmbarquee,poursuite:cameraPoursuite,demo:cameraDemo,retro:retroVoulu,
-    cycle:changerVue,cycle2:changerVue2,choisir:reglerVue,canvas,ancrages:ANCRAGES_CAMERAS,
+    cycle:changerVue,choisir:reglerVue,canvas,ancrages:ANCRAGES_CAMERAS,
     get sauvegardes(){return sauvegardes;},get vuesDemo(){return [...CAMERAS_DEMO];}};
 `);
 function jeu(options={}) {
@@ -60,24 +60,68 @@ test('un cycle complet et un choix direct changent seulement le joueur concerné
   const {api,reglages,S}=jeu();S.camCap=.7;S.vueJ2.camCap=1.1;
   const idx0 = vues.indexOf('cockpit');
   for(const vue of vues.slice(idx0+1).concat(vues.slice(0,idx0+1))){api.cycle();assert.equal(reglages.vue,vue);assert.equal(reglages.vue2,'poursuite');assert.equal(S.vueJ2.camCap,1.1);}
-  api.cycle2();assert.equal(reglages.vue2,'aileron-avant');assert.equal(reglages.vue,'cockpit');
+  api.cycle(1);assert.equal(reglages.vue2,'aileron-avant');assert.equal(reglages.vue,'cockpit');
   assert(api.choisir(1,'nez'));assert.equal(reglages.vue2,'nez');assert.equal(api.sauvegardes,8);
   assert(!api.choisir(0,'tele'));assert.equal(reglages.vue,'cockpit');assert.equal(api.sauvegardes,8);
 });
-test('les six choix sont accessibles pour chacun dans préparation, prêts et réglages',()=>{
+test('changer la vue d’un pilote laisse la transition des autres à son point de départ',()=>{
+  const {api,S,reglages}=jeu({secousses:.5,vue3:'poursuite',vue4:'poursuite'});
+  S.champsFaune=[];S.camTransition=B.cameraTransition.creer();
+  const creer=new Function('B','S','reglages',`
+    const i=0, joueursLocauxVoitures=[0,1,2,3].map(id=>({id})), course={voitures:joueursLocauxVoitures};
+    const graine32=v=>v, creerVisibiliteActeurs=()=>({});
+    ${bloc('      const creerVue = n =>','      S.vueJ2 = creerVue(1);')}
+    return creerVue;
+  `)(B,S,reglages);
+  const vuesJoueurs=S.vuesJoueurs=[S,creer(1),creer(2),creer(3)];
+  for(const [n,V] of vuesJoueurs.entries())V.camera={pos:[10*n,2,0],yaw:0,fov:64};
+  for(const n of [1,3,2,0]){
+    api.cycle(n);
+    assert.deepEqual(vuesJoueurs.map(V=>V.camTransition.actif),vuesJoueurs.map((_,k)=>k===n));
+    assert.deepEqual(vuesJoueurs[n].camTransition.de.pos,[10*n,2,0]);
+    vuesJoueurs[n].camTransition.actif=false;
+  }
+});
+test('les six cadrages ont les mêmes noms et le même ordre dans chaque menu',()=>{
+  const noms = ['Aileron avant','Capot','Pilote','Derrière le pilote','Poursuite proche','Poursuite éloignée'];
+  const choix = vues.map((vue,i)=>[vue,noms[i]]);
   for(const nom of ['vue','vue2','vuePret','vuePret2']){
-    const ids=[...html.matchAll(new RegExp('name="'+nom+'" value="([^"]+)"','g'))].map(m=>m[1]);assert.deepEqual(ids,vues,nom);
+    const radios = new RegExp('name="'+nom+'" value="([^"]+)"><span>([^<]+)</span>', 'g');
+    assert.deepEqual([...html.matchAll(radios)].map(m=>m.slice(1)),choix,nom);
   }
-  for(const nom of ['vueDepart','vueDepart2']){
+  for(const nom of ['vueDepart','vueDepart2','vueDepart3','vueDepart4']){
     const select=html.match(new RegExp('<select[^>]+name="'+nom+'"[^>]*>([\\s\\S]*?)</select>'));assert(select,nom);
-    assert.deepEqual([...select[1].matchAll(/value="([^"]+)"/g)].map(m=>m[1]),vues);
+    assert.deepEqual([...select[1].matchAll(/value="([^"]+)">([^<]+)<\/option>/g)].map(m=>m.slice(1)),choix,nom);
   }
+});
+test('la 126 CK et la 205 gardent les six vues pour chaque joueur, même après rechargement',()=>{
+  for (const vehicule of ['monoplace','205']) {
+    const cles=['vue','vue2','vue3','vue4'];
+    const {api,S,reglages} = jeu({vehicule,...Object.fromEntries(cles.map(c=>[c,'poursuite']))});
+    S.vuesJoueurs=[S,S.vueJ2,{},{}];
+    for (const [n,cle] of cles.entries()) for (const vue of vues) {
+      api.cycle(n);
+      assert.deepEqual(cles.map(c=>reglages[c]),cles.map(c=>c===cle?vue:'poursuite'));
+      const p=prefs(B,reglages); p.sauver();
+      assert.equal(prefs(B,JSON.parse(p.stock['bitume.reglages'])).reglages[cle],vue);
+    }
+  }
+  const {reglages}=prefs(B,{vue:'tele',vue2:'arriere',vue3:'orbite',vue4:'roue'});
+  assert.deepEqual([reglages.vue,reglages.vue2,reglages.vue3,reglages.vue4],['cockpit','poursuite','poursuite','poursuite']);
+});
+test('le bouton tactile cycle J1 avec un véritable événement DOM',()=>{
+  const {api,reglages}=jeu({vue:'poursuite',vue2:'cockpit'}), bouton=new EventTarget();
+  const ecouteur=source.match(/^    \$\('t-vue'\)\.addEventListener\([^\n]+;/m);
+  assert(ecouteur);
+  new Function('$','changerVue',ecouteur[0])(id=>id==='t-vue'?bouton:null,api.cycle);
+  for(const vue of vues){bouton.dispatchEvent(new Event('click'));assert.equal(reglages.vue,vue);assert.equal(reglages.vue2,'cockpit');}
 });
 test('supports embarqués hors de la coque, portés par la vraie attitude avec modèle inchangé',()=>{
   const {api,S}=jeu(), geometrie=JSON.stringify([B.voiture.OEIL,B.voiture.POSTE_126CK,B.voiture.ARRIERE_126CK,B.voiture.FORMES]);
   const p={x:23,y:8,z:-17,cap:.71,tangage:.18,roulis:-.24},M=B.voiture.attitude(p.cap,p.tangage,p.roulis);
   assert(api.ancrages.arceau.p[0]<B.voiture.ARRIERE_126CK.arceauX);assert(api.ancrages.arceau.p[1]>1.05);
-  assert(api.ancrages.nez.p[0]>B.voiture.ROUES[0].x+B.voiture.ROUES[0].r);
+  const [xNez,yNez,zNez]=api.ancrages.nez.p;
+  assert(xNez >= .98 && xNez < B.voiture.ROUES[0].x && yNez > B.voiture.POSTE_126CK.planche[1] + .20 && zNez === 0, 'le support laisse passer le regard au-dessus de la planche et de la tôle du nez');
   assert(api.ancrages['aileron-avant'].p[0]>B.voiture.ROUES[0].x+B.voiture.ROUES[0].r);
   assert(api.ancrages['aileron-avant'].p[2]>.46, 'support hors du nez');
   for(const vue of ['arceau','nez','aileron-avant']){
@@ -87,6 +131,31 @@ test('supports embarqués hors de la coque, portés par la vraie attitude avec m
   }
   const cam=api.cockpit(S,pose,etat,0,1/60);assert.deepEqual(cam.pos,B.voiture.OEIL);assert(Math.abs(cam.fov-70)<1e-10);
   assert.equal(JSON.stringify([B.voiture.OEIL,B.voiture.POSTE_126CK,B.voiture.ARRIERE_126CK,B.voiture.FORMES]),geometrie);
+});
+test('205 : pare-chocs dégagé, tôle du capot au premier plan et pilote visible depuis l’épaule',()=>{
+  require('../src/voiture-205-data.js');
+  const {pieces,oeil,dimensions}=B.donnees205, {api}=jeu(), et={...etat,vehicule:'205'};
+  const complet=pieces.filter(p=>p.niveau==='complet'), caisse=complet.filter(p=>p.partie==='caisse');
+  const vitre=complet.find(p=>p.groupe==='pareBrise'), peinture=caisse.find(p=>p.groupe==='peinture');
+  const capot=api.embarquee(pose,et,'nez'), pareChocs=api.embarquee(pose,et,'aileron-avant'), epaule=api.embarquee(pose,et,'arceau');
+  assert(capot.pos[0]>vitre.hi[0]+.05 && capot.pos[0]<vitre.hi[0]+.25,'capot juste devant le verre et ses balais');
+  assert(pareChocs.pos[0]>Math.max(...caisse.map(p=>p.hi[0])) && Math.abs(pareChocs.pos[2])<.05 && pareChocs.pos[1]<.5);
+  assert(epaule.pos[0]<oeil[0]-.25 && epaule.pos[2]>oeil[2]+.15 && epaule.pos[1]<dimensions.roof_height-.08);
+  const xp=oeil[0]-epaule.pos[0], yp=oeil[1]-epaule.pos[1], zp=oeil[2]-epaule.pos[2];
+  const profondeurPilote=xp*Math.cos(epaule.pitch)+yp*Math.sin(epaule.pitch);
+  const abscissePilote=.5+.5*zp/(profondeurPilote*(1280/720)*Math.tan(epaule.fov*Math.PI/360));
+  assert(abscissePilote>.12 && abscissePilote<.36,'le pilote entre dans la partie gauche du cadre');
+  // Reprojeter les sommets peints du capot près de son axe dans la vraie caméra de jeu.
+  const q=Buffer.from(peinture.p,'base64'), sin=Math.sin(capot.pitch), cos=Math.cos(capot.pitch);
+  let bordLointain=Infinity;
+  for(let i=0;i<q.length;i+=6){
+    const [x,y,z]=peinture.lo.map((lo,k)=>lo+(peinture.hi[k]-lo)*q.readUInt16LE(i+2*k)/65535);
+    if(x<=capot.pos[0]+capot.near || Math.abs(z)>.2)continue;
+    const dx=x-capot.pos[0], dy=y-capot.pos[1], profondeur=dx*cos+dy*sin;
+    const ligne=.5-.5*(dy*cos-dx*sin)/(profondeur*Math.tan(capot.fov*Math.PI/360));
+    bordLointain=Math.min(bordLointain,ligne);
+  }
+  assert(bordLointain>.66 && bordLointain<.84,'la tôle doit rester visible dans le bas du cadre : '+bordLointain);
 });
 test('les deux poursuites restent distinctes, l’ancien cadre et le format partagé sont conservés',()=>{
   const {api,S}=jeu();const loin=api.poursuite(S,pose,etat,0),pres=api.poursuite(S,pose,etat,0,'poursuite-proche');

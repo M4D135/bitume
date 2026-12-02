@@ -101,9 +101,11 @@
     const forces = O.forces;
     forces.fill(0, n);
     const sc = O.score, pris = O.pris, rang = O.rang, A = O.axes, b = O.contacts.boites;
+    const masquee = cam.regardArriere ? suivie : -1;
     const ex = cam.pos[0], ey = cam.pos[1], ez = cam.pos[2], vx = Math.sin(cam.yaw || 0), vz = -Math.cos(cam.yaw || 0);
     for (let k = 0; k < n; k++) {
       const p = poses[k]; pris[k] = 0;
+      if (k === masquee) { sc[k] = Infinity; continue; }
       if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) { sc[k] = Infinity; continue; }
       const dx = p.x - ex, dy = p.y - ey, dz = p.z - ez, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       const a = borne01(d > 1e-6 ? -2 * (dx * vx + dz * vz) / d : 0);
@@ -126,6 +128,8 @@
     for (let i = 0; i < n + retenues && nombre < PLACES; i++) {
       const dejaVisible = i < n;
       const k = dejaVisible ? i : rang[i - n];
+      // Une autre vue peut voir cette voiture au même instant. Elle conserve son fondu.
+      if (k === masquee) continue;
       const retenue = pris[k] !== 0;
       if (dejaVisible ? forces[k] === 0 : !retenue) continue;
       pris[k] = 0;
@@ -148,7 +152,7 @@
     c.exposant += (r[2] - c.exposant) * alpha;
     c.nombre = nombre; c.ambiance = r[0]; c.marge = r[3];
 
-    const ps = ombres && suivie >= 0 && fin > debut ? poses[suivie] : null;
+    const ps = ombres && suivie >= 0 && suivie !== masquee && fin > debut ? poses[suivie] : null;
     if (ps && Number.isFinite(ps.x)) {
       const As = O.axesSuivie;
       if (!axesSuivieCalcules) axes(As, ps);

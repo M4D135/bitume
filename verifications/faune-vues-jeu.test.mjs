@@ -26,7 +26,7 @@ function banc() {
     } }
   });
   c.glacesVives = (S, vue) => c.reglages.retro === 'oui' && !S.regardArriere && (vue === 'cockpit' || vue === 'arceau');
-  for (const nom of ['modeRetroEffectif', 'creerChampsFaune', 'copierChampFaune', 'glaceVisibleFaune', 'cameraReflet', 'preparerChampsFaune', 'selectionnerChampsFaune'])
+  for (const nom of ['modeRetroEffectif', 'creerChampsFaune', 'copierChampFaune', 'glaceVisibleFaune', 'porteeGlace', 'cameraReflet', 'preparerChampsFaune', 'selectionnerChampsFaune'])
     vm.runInContext(fonction(nom), c);
   const S = c.session = { type: 'duo', vue: 'cockpit', animaux: { id: 1 }, champsFaune: c.creerChampsFaune() };
   S.vueJ2 = Object.assign(Object.create(S), { vue: 'cockpit' });

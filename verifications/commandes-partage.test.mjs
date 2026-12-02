@@ -9,6 +9,7 @@ const source = readFileSync(process.argv[2] || join(root, 'src/jeu.js'), 'utf8')
 const { B, CD, DT, circuit, commande } = await import(pathToFileURL(join(root, 'verifications/phase2/outils.mjs')).href);
 await import(pathToFileURL(join(root, 'src/expressions-pilote.js')).href);
 await import(pathToFileURL(join(root, 'src/commandes-manette.js')).href);
+await import(pathToFileURL(join(root, 'src/commandes-volant.js')).href);
 await import(pathToFileURL(join(root, 'src/autoconfig.js')).href);
 function extraire(nom) {
   const debut = source.indexOf(`  function ${nom}(`);
@@ -28,7 +29,7 @@ const fabrique = new Function('navigator', 'B', 'session', 'reglages', `
   const compteurVisites = null; // Le compteur du titre est hors du contexte isolé de commandes.
   const nomTouche = c => c;
   const actions = [], enCourse = () => ecran === 'course', activerSon = () => {};
-  const changerVue = () => actions.push('vue1'), changerVue2 = () => actions.push('vue2');
+  const changerVue = (n = 0) => actions.push('vue' + (n + 1));
   const basculerPause = () => { actions.push('pause'); ecran = ecran === 'course' ? 'pause' : 'course'; };
   const sortirDemo = () => { ecran = 'titre'; }, retour = () => {}, couperSon = () => actions.push('son');
   const naviguerManette = nouveau => { for (const i of [0, 1, 12, 13, 14, 15]) if (nouveau(i)) actions.push('menu' + i); };
@@ -78,6 +79,22 @@ function test(nom, verifier) {
   catch (e) { echecs.push(nom); console.error('KO ' + nom + ': ' + e.message); }
 }
 
+test('chaque raccourci de vue s’adresse à son pilote et un maintien ne répète pas le cycle', () => {
+  const {api}=preparer({locaux:[0,1,2,3]});
+  for (const code of ['KeyC','NumpadEnter','KeyN','Minus']) {
+    api.event('keydown',{code});api.event('keydown',{code,repeat:true});api.event('keyup',{code});
+  }
+  assert.deepEqual(api.actions,['vue1','vue2','vue3','vue4']);
+});
+test('le bouton du volant J2 commande une vue de J2 par appui', () => {
+  const liaison={id:'Volant USB',rang:0,type:'bouton',index:0,debut:0,fin:1};
+  const {api,navigator}=preparer({reglages:{commandes:['clavier','volant'],volants:[{},{vue:liaison}]}});
+  const volant=manette(0,{},0,'Volant USB');navigator.pads=[volant];api.poll();
+  for(let i=0;i<6;i++){
+    volant.buttons[0]=1;api.poll();api.poll();volant.buttons[0]=0;api.poll();
+  }
+  assert.deepEqual(api.actions,Array(6).fill('vue2'));
+});
 for (const choixJ2 of ['auto', 'souris']) test('clavier J1 Auto et souris J2 ' + choixJ2 + ' simultanés', () => {
   const { api } = preparer({ reglages: { commandes: ['auto', choixJ2] } });
   activerSouris(api); api.touches.add('KeyW');
