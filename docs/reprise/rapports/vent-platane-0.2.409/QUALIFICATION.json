@@ -1,0 +1,28 @@
+{
+  "version": "0.2.409",
+  "commit_jeu": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+  "branche": "main",
+  "html_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+  "octets": 20877524,
+  "gzip": 6107453,
+  "reconstruction_identique": true,
+  "ferro": "0.3.52",
+  "commit_ferro": "6cb49bcab2a4da0fad4dd1058907da38dc7d6318",
+  "ferro_github": "https://github.com/M4D135/FERRO/actions/runs/46921390497",
+  "modules_ferro": 35,
+  "github": "https://github.com/M4D135/bitume/actions/runs/46924063270",
+  "github_tentative": 1,
+  "suites_node": 291,
+  "tests_python": 8,
+  "rejeu_p61": 54,
+  "physique": "p61",
+  "physique_205": "205-g2",
+  "version_site": "0.2.409",
+  "deploiement": true,
+  "rapport_production": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
+  "limites": [
+    "Les mesures matérielles WebGPU portent sur le Grand Huit et le MacBook Air M5. Un deuxième GPU (Radeon) reste à mesurer.",
+    "Le vent hiérarchique déforme les sommets par hauteur et porte-à-faux radial continu ; les gros plans des feuillus de qualité moyenne gardent des limbes assez grands.",
+    "Les imposteurs octaédriques lointains (T3) restent un lot séparé à comparer aux dominants actuels."
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "candidat": {
+    "fichier": "bitume.html",
+    "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+    "version": "BITUME"
+  },
+  "temoin": {
+    "fichier": "BITUME-0.2.408.html",
+    "sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
+    "version": "BITUME"
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "resolution": [
+    1120,
+    700,
+    1
+  ],
+  "horlogePilotee": true,
+  "notePerformance": "Captures à horloge commandée : les compteurs ne constituent pas une mesure de débit FPS.",
+  "plataneMarseille": {
+    "sVoiture": 5213,
+    "positionPied": [
+      -62.73962534317673,
+      8.937967151560025,
+      3222.6427876422244
+    ],
+    "hauteurM": 11.211868594126715,
+    "ecartPiedEteHiverM": 0,
+    "ecorceClaire": [
+      0.5452945885645667,
+      0.5235756595589107,
+      0.46817112781953585
+    ],
+    "formeEte": "arbre-feuillu-proche-high-bois",
+    "formeHiver": "arbre-feuillu-nu-proche-high",
+    "vuesEte": {
+      "cockpit": {
+        "fichier": "platane-ete-cockpit.jpg",
+        "triangles": 1750644,
+        "drawCalls": 883,
+        "windStrength": 1
+      },
+      "ensemble": {
+        "fichier": "platane-ete-ensemble.jpg",
+        "triangles": 1968770,
+        "drawCalls": 797,
+        "windStrength": 1
+      },
+      "detail": {
+        "fichier": "platane-ete-detail.jpg",
+        "triangles": 2147443,
+        "drawCalls": 743,
+        "windStrength": 1
+      }
+    },
+    "vuesHiver": {
+      "cockpit": {
+        "fichier": "platane-hiver-cockpit.jpg",
+        "triangles": 1586212,
+        "drawCalls": 827,
+        "windStrength": 1
+      },
+      "ensemble": {
+        "fichier": "platane-hiver-ensemble.jpg",
+        "triangles": 1760786,
+        "drawCalls": 740,
+        "windStrength": 1
+      },
+      "detail": {
+        "fichier": "platane-hiver-detail.jpg",
+        "triangles": 1869204,
+        "drawCalls": 690,
+        "windStrength": 1
+      }
+    }
+  },
+  "ventBranches": {
+    "ventImpose": 1.6,
+    "instantsSecondes": [
+      1,
+      2.62
+    ],
+    "temoin408HiverBoisSeul": {
+      "dimensions": [
+        1120,
+        700
+      ],
+      "pixelsHouppierModifies": 377,
+      "pixelsPiedModifies": 0,
+      "ecartMoyenHouppier": 0.129,
+      "fichiers": []
+    },
+    "candidat409HiverBoisSeul": {
+      "dimensions": [
+        1120,
+        700
+      ],
+      "pixelsHouppierModifies": 90261,
+      "pixelsPiedModifies": 1760,
+      "ecartMoyenHouppier": 40.832,
+      "fichiers": [
+        "vent-hiver-t1.jpg",
+        "vent-hiver-t2.jpg",
+        "vent-hiver-mouvement.jpg"
+      ]
+    },
+    "candidat409EteBoisEtFeuilles": {
+      "dimensions": [
+        1120,
+        700
+      ],
+      "pixelsHouppierModifies": 191177,
+      "pixelsPiedModifies": 2178,
+      "ecartMoyenHouppier": 64.537,
+      "fichiers": [
+        "vent-ete-t1.jpg",
+        "vent-ete-t2.jpg",
+        "vent-ete-mouvement.jpg"
+      ]
+    }
+  },
+  "planches": [
+    "platane-ete-hiver.jpg",
+    "vent-branches.jpg"
+  ]
+}

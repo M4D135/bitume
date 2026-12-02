@@ -1,0 +1,196 @@
+{
+  "html": "bitume.html",
+  "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+  "conditions": {
+    "graine": 18496,
+    "circuit": 9,
+    "circuitId": "grand-huit",
+    "graineCircuit": 359,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "ete",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "cockpit",
+    "vue2": "cockpit",
+    "partage": "haut-bas",
+    "retro": "oui",
+    "meteo": "soleil",
+    "forcePluie": "forte",
+    "mouille": 0,
+    "depart": 160,
+    "vitesse": 44,
+    "decor": "enrichi",
+    "tunnel": null
+  },
+  "fenetre": [
+    1280,
+    800,
+    1
+  ],
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "passages": [
+    {
+      "fichier": "408-409-chrono-1-oui.json",
+      "html": "BITUME-0.2.408.html",
+      "sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
+      "version": "V0.2.408",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 567,
+        "p50": 20.2,
+        "p95": 28.1,
+        "p99": 35.5,
+        "max": 50.4,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 568,
+        "p50": 13.8,
+        "p95": 23.6,
+        "p99": 28.2,
+        "max": 36.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 401,
+        "p50": 15.794,
+        "p95": 19.857,
+        "p99": 21.037,
+        "max": 22.282,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 167,
+      "retrosRendus": 670
+    },
+    {
+      "fichier": "408-409-chrono-2-oui.json",
+      "html": "bitume.html",
+      "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+      "version": "V0.2.409",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 514,
+        "p50": 22.6,
+        "p95": 30.6,
+        "p99": 34.2,
+        "max": 60.4,
+        "plus50": 2,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 515,
+        "p50": 14.8,
+        "p95": 25.4,
+        "p99": 29,
+        "max": 35.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 371,
+        "p50": 17.891,
+        "p95": 22.151,
+        "p99": 23.134,
+        "max": 23.855,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 144,
+      "retrosRendus": 639
+    },
+    {
+      "fichier": "408-409-chrono-3-oui.json",
+      "html": "bitume.html",
+      "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+      "version": "V0.2.409",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 516,
+        "p50": 22.5,
+        "p95": 30.6,
+        "p99": 36.3,
+        "max": 51.8,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 517,
+        "p50": 15.6,
+        "p95": 28.3,
+        "p99": 32.1,
+        "max": 38,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 390,
+        "p50": 16.974,
+        "p95": 21.365,
+        "p99": 22.741,
+        "max": 23.462,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 127,
+      "retrosRendus": 610
+    },
+    {
+      "fichier": "408-409-chrono-4-oui.json",
+      "html": "BITUME-0.2.408.html",
+      "sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
+      "version": "V0.2.408",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 546,
+        "p50": 20.8,
+        "p95": 29.7,
+        "p99": 42.5,
+        "max": 57.7,
+        "plus50": 3,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 547,
+        "p50": 15.6,
+        "p95": 25.5,
+        "p99": 29.6,
+        "max": 35.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 388,
+        "p50": 16.318,
+        "p95": 20.447,
+        "p99": 21.365,
+        "max": 21.955,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 159,
+      "retrosRendus": 667
+    }
+  ],
+  "limites": "GPU principal mesuré par timestamps. L’intervalle entre images et la boucle CPU comprennent les rétros. Série courte sur document visible ; les pointes dépendent aussi de la charge du poste."
+}

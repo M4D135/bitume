@@ -16,79 +16,79 @@
   },
   "dernier_lot_verifie": {
     "date": "2026-12-02",
-    "version": "0.2.408",
-    "sujet": "Six vues de conduite, regard arrière dégagé et portée des rétroviseurs",
-    "build_sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
-    "rapport": "docs/reprise/rapports/cameras-0.2.408/QUALIFICATION.json",
+    "version": "0.2.409",
+    "sujet": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
+    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
     "deploie_par_ce_lot": true,
     "banc": "Chrome sur Apple M5, captures WebGL2 Metal et chronométrage WebGPU Metal. Qualification GitHub Ubuntu."
   },
   "date": "2026-12-02",
   "etat_courant": {
-    "version_courante": "0.2.408",
-    "version_candidate": "0.2.408",
-    "version_publiee_signalee": "0.2.408",
-    "source_version_en_ligne": "docs/reprise/rapports/cameras-0.2.408/PRODUCTION.json",
+    "version_courante": "0.2.409",
+    "version_candidate": "0.2.409",
+    "version_publiee_signalee": "0.2.409",
+    "source_version_en_ligne": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
     "physique": "p61",
     "physique_205": "205-g2",
-    "moteur": "FERRO 0.3.51 (35 modules vérifiés)",
+    "moteur": "FERRO 0.3.52 (35 modules vérifiés)",
     "circuits": 10,
     "statut": "en_production_verifie",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "37da83c1fbb359f62eaa28138cfe149715741df8",
-    "commit_sources_candidate": "02e83f674b2fead0f1a395eeccc125423eb23f9e",
+    "commit_base": "af1e433257d5380e932c6d42a1d34fc8eabd6d1f",
+    "commit_sources_candidate": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
     "branche_candidate": "main",
-    "build_sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
-    "dernier_lot_clos": "Six vues de conduite, regard arrière dégagé et portée des rétroviseurs",
+    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+    "dernier_lot_clos": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
     "lot_actif": "Aucun",
-    "prochaine_action": "Reproduire le trajet du Grand Huit sur Radeon, puis qualifier le vent des branches et le platane de Marseille en été et en hiver.",
-    "preuve_candidate": "docs/reprise/rapports/cameras-0.2.408/QUALIFICATION.json",
-    "rapport": "docs/reprise/rapports/cameras-0.2.408/RECEPTION.md",
+    "prochaine_action": "Comparer au loin les dominants actuels à des imposteurs octaédriques générés au chargement (lot T3) et mesurer le parcours de référence sur Radeon.",
+    "preuve_candidate": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
+    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/RECEPTION.md",
     "branche_courante": "main",
-    "runtime_main": "0.2.408",
+    "runtime_main": "0.2.409",
     "publication_candidate": null,
-    "commit_outils_reception": "add685e175baa9f73de9fbf007363433769ede39",
+    "commit_outils_reception": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json",
-    "commit_livre": "add685e175baa9f73de9fbf007363433769ede39"
+    "commit_livre": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc"
   },
   "publication": {
-    "version_signalee": "0.2.408",
-    "source": "docs/reprise/rapports/cameras-0.2.408/PRODUCTION.json",
+    "version_signalee": "0.2.409",
+    "source": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
     "portee_autorisation": "Décision permanente de David du 02/12/2026 : « go push deploy dès que tu finis, toujours » — pousser sur main et publier via ./deposer.sh dès la fin de la qualification de chaque lot.",
-    "commit_deploye": "af1e433257d5380e932c6d42a1d34fc8eabd6d1f",
-    "sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c"
+    "commit_deploye": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+    "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89"
   },
   "qualification": {
-    "version": "0.2.408",
+    "version": "0.2.409",
     "statut": "validee",
-    "commit_sources": "02e83f674b2fead0f1a395eeccc125423eb23f9e",
-    "moteur": "FERRO 0.3.51",
+    "commit_sources": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+    "moteur": "FERRO 0.3.52",
     "moteur_modules_verifies": 35,
-    "build_octets": 20868917,
-    "build_sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
+    "build_octets": 20877524,
+    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
     "reconstruction_identique": true,
-    "node_suites": 290,
+    "node_suites": 291,
     "python_tests": 8,
-    "rapport": "docs/reprise/rapports/cameras-0.2.408/QUALIFICATION.json",
+    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
     "github": [
-      "https://github.com/M4D135/bitume/actions/runs/46902711240"
+      "https://github.com/M4D135/bitume/actions/runs/46924063270"
     ],
     "limites": [
-      "Les temps de conduite portent sur le Grand Huit et le MacBook Air M5. Les valeurs sont sensibles à la charge de la machine.",
-      "Les commandes en jeu ont été exercées avec l’API Gamepad de Chrome. Une manette physique et un deuxième GPU restent à contrôler.",
-      "La commande temporaire existante de regard arrière concerne le pilote solo et les deux premiers joueurs en écran partagé."
+      "Les mesures matérielles WebGPU portent sur le Grand Huit et le MacBook Air M5. Un deuxième GPU (Radeon) reste à mesurer.",
+      "Le vent hiérarchique déforme les sommets par hauteur et porte-à-faux radial continu ; les gros plans des feuillus de qualité moyenne gardent des limbes assez grands.",
+      "Les imposteurs octaédriques lointains (T3) restent un lot séparé à comparer aux dominants actuels."
     ],
     "github_statut": "success",
     "github_tentative": 1,
     "demarrage_webgpu": "PASS",
-    "github_rapport": "docs/reprise/rapports/cameras-0.2.408/GITHUB.json",
-    "commit_qualification": "add685e175baa9f73de9fbf007363433769ede39"
+    "github_rapport": "docs/reprise/rapports/vent-platane-0.2.409/GITHUB.json",
+    "commit_qualification": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -177,7 +177,7 @@
     "banc_materiel": "Apple M5, Chrome WebGPU Metal, séance Grand Huit 1280 × 800, avec et sans rétros. Détails et dispersion dans le rapport."
   },
   "suite": {
-    "lot": "Six vues de conduite, regard arrière dégagé et portée des rétroviseurs",
+    "lot": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
     "statut": "livre_qualifie",
     "fiche": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "apres": [
@@ -191,7 +191,7 @@
       "F1",
       "G5–G7"
     ],
-    "prochaine_priorite": "Reproduire le trajet du Grand Huit sur Radeon, puis qualifier le vent des branches et le platane de Marseille en été et en hiver."
+    "prochaine_priorite": "Comparer au loin les dominants actuels à des imposteurs octaédriques générés au chargement (lot T3) et mesurer le parcours de référence sur Radeon."
   },
   "catalogue": {
     "jouables": 9,
@@ -245,12 +245,12 @@
     "programme": "docs/reprise/FILE-TRAVAIL.json"
   },
   "execution_autonome": {
-    "lot_actif": "Six vues de conduite, regard arrière dégagé et portée des rétroviseurs",
+    "lot_actif": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
     "statut": "lot_livre_qualifie",
-    "prochain_lot": "Reproduire le trajet du Grand Huit sur Radeon, puis qualifier le vent des branches et le platane de Marseille en été et en hiver.",
+    "prochain_lot": "Comparer au loin les dominants actuels à des imposteurs octaédriques générés au chargement (lot T3) et mesurer le parcours de référence sur Radeon.",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/cameras-0.2.408/QUALIFICATION.json",
-    "priorite_utilisateur": "Six vues de conduite, regard arrière placé derrière l’arceau et rétroviseurs à courte portée."
+    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
+    "priorite_utilisateur": "Vent hiérarchique des arbres et platane de Marseille été/hiver, poussés et déployés."
   },
   "recus_historiques": {
     "etat_complet_avant_reconciliation": "docs/reprise/archives/ETAT-AVANT-MAINS-2026-11-21.json",
@@ -1309,10 +1309,10 @@
   },
   "derniere_publication": {
     "date": "2026-12-02",
-    "version": "0.2.408",
-    "sujet": "Six vues de conduite, regard arrière dégagé et portée des rétroviseurs",
-    "build_sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
-    "rapport": "docs/reprise/rapports/cameras-0.2.408/PRODUCTION.json",
+    "version": "0.2.409",
+    "sujet": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
+    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
     "deploie_par_ce_lot": true
   },
   "lot_terrain_arbres_2026_12_01": {
@@ -1348,5 +1348,13 @@
     "rapport": "docs/reprise/rapports/cameras-0.2.408/RECEPTION.md",
     "production": "docs/reprise/rapports/cameras-0.2.408/PRODUCTION.json",
     "commit_deploye": "af1e433257d5380e932c6d42a1d34fc8eabd6d1f"
+  },
+  "lot_vent_platane_2026_12_02": {
+    "version": "0.2.409",
+    "ferro": "0.3.52",
+    "commit_ferro": "6cb49bcab2a4da0fad4dd1058907da38dc7d6318",
+    "commit": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/RECEPTION.md",
+    "production": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json"
   }
 }

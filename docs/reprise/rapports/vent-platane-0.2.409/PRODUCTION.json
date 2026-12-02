@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "version": "0.2.409",
+  "sujet": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
+  "commit_deploye": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+  "url": "https://bitume.estrasse.fr/",
+  "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+  "sha256_public_identity": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+  "reponses_http": {
+    "br_octets": 4579554,
+    "gzip_octets": 6096696,
+    "identity_octets": 20877524,
+    "brotli_verifie": true,
+    "gzip_verifie": true
+  },
+  "salon_url": "https://bitume.estrasse.fr/salon/sante",
+  "salon": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "moteur": "FERRO 0.3.52",
+  "commit_moteur": "6cb49bcab2a4da0fad4dd1058907da38dc7d6318",
+  "ferro_github": "https://github.com/M4D135/FERRO/actions/runs/46921390497",
+  "modules_ferro": 35,
+  "physique": "p61",
+  "physique_205": "205-g2",
+  "github_qualification": "https://github.com/M4D135/bitume/actions/runs/46924063270",
+  "suites_node": 291,
+  "tests_python": 8,
+  "rejeu_p61": 54,
+  "deploie_par_ce_lot": true,
+  "rapport_qualification": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json"
+}
