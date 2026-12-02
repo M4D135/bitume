@@ -67,11 +67,12 @@
   "physique_205": "205-g2",
   "ferro": "0.3.51",
   "modules_ferro": 35,
-  "version_site": "0.2.401",
-  "deploiement": false,
+  "version_site": "0.2.408",
+  "deploiement": true,
   "limites": [
     "Les temps de conduite portent sur le Grand Huit et le MacBook Air M5. Les valeurs sont sensibles à la charge de la machine.",
     "Les commandes en jeu ont été exercées avec l’API Gamepad de Chrome. Une manette physique et un deuxième GPU restent à contrôler.",
     "La commande temporaire existante de regard arrière concerne le pilote solo et les deux premiers joueurs en écran partagé."
-  ]
+  ],
+  "rapport_production": "docs/reprise/rapports/cameras-0.2.408/PRODUCTION.json"
 }

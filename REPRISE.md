@@ -1,8 +1,8 @@
 # BITUME — reprise courte
 
-## 2 décembre 2026, BITUME 0.2.408 sur main
+## 2 décembre 2026, BITUME 0.2.408 en production
 
-La F1 et la 205 proposent six vues de conduite. Leur vue arrière temporaire cadre la route, et les glaces portent à 150 ou 180 m. Les douze retours de caméra ont été exercés en course sur le Grand Huit. [Captures, performances et qualification](docs/reprise/rapports/cameras-0.2.408/RECEPTION.md).
+La F1 et la 205 proposent six vues de conduite. Leur vue arrière temporaire cadre la route, et les glaces portent à 150 ou 180 m. Les douze retours de caméra ont été exercés en course sur le Grand Huit. La page est déployée sur `bitume.estrasse.fr` (4,58 Mo en Brotli, salon actif), regroupant les lots 0.2.402 à 0.2.408. [Captures, performances et qualification](docs/reprise/rapports/cameras-0.2.408/RECEPTION.md) · [Reçu de production](docs/reprise/rapports/cameras-0.2.408/PRODUCTION.json).
 
 ## 2 décembre 2026, BITUME 0.2.407 sur main
 

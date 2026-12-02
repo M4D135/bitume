@@ -564,3 +564,7 @@ qu'ils fixent :
 - **Ciel et image** : « on doit voir lune et soleil et nuages » ; « ajoute tous les effets graphiques possibles afin
   de faire gerer ça au gpu », « simulation photorealiste », « un film » (lots C1, P1 et suivants).
 - **Défaut** : « santé neuve alors que la voiture est en feu ??? » (lot B1).
+
+## Décision de David — 2 décembre 2026, push et déploiement systématiques
+
+- « go push deploy dès que tu finis, toujours » : dès qu’un lot est terminé et qualifié (reconstruction identique, contrôles et qualification GitHub validés), pousser sur `main` puis mettre en ligne immédiatement avec `./deposer.sh` et vérifier la page servie et `/salon/sante`, sans attendre un nouveau « go ». Cette consigne actualise l’ancienne attente d’une demande au cas par cas dans « Mettre en ligne ».

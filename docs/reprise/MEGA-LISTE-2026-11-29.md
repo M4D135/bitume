@@ -1,8 +1,8 @@
 # BITUME — grande liste des demandes de David
 
-## 2 décembre · Caméras et portée des rétroviseurs
+## 2 décembre · Caméras et portée des rétroviseurs (0.2.408 en production)
 
-Les six vues ont leur cadrage sur chaque voiture. Le stick droit cadre les poursuivants avec l’axe dégagé. Les glaces écartent les véhicules et le décor au-delà de 150 m en Éco et 180 m en normal et Ultra. [Photos des deux voitures et mesures](rapports/cameras-0.2.408/RECEPTION.md).
+Les six vues ont leur cadrage sur chaque voiture. Le stick droit cadre les poursuivants avec l’axe dégagé. Les glaces écartent les véhicules et le décor au-delà de 150 m en Éco et 180 m en normal et Ultra. Déployé en production sur `bitume.estrasse.fr`. [Photos des deux voitures et mesures](rapports/cameras-0.2.408/RECEPTION.md) · [Production](rapports/cameras-0.2.408/PRODUCTION.json).
 
 ## 2 décembre · Modèles d’arbres sur tous les circuits
 
