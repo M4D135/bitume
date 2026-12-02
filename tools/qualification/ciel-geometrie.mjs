@@ -75,7 +75,7 @@ export function chargerCiel(racine = RACINE) {
     const modeRetroEffectif=()=> 'normal';
     ${constante(jeu, 'INCLINAISON_COCKPIT')}
     ${entre(jeu, '  const ANCRAGES_CAMERAS =', '  function cameraEmbarquee(')}
-    ${['champCockpit', 'cameraCockpit', 'champAdapte', 'cameraEmbarquee', 'cameraPoursuite', 'cameraReflet'].map(n => fonction(jeu, n)).join('\n')}
+    ${['champCockpit', 'cameraCockpit', 'champAdapte', 'cameraEmbarquee', 'cameraPoursuite', 'porteeGlace', 'cameraReflet'].map(n => fonction(jeu, n)).join('\n')}
     return {cameraCockpit,cameraEmbarquee,cameraPoursuite,cameraReflet,session,canvas,reglages};
   `)(B);
   const profondeurOmbre = new Function(fonction(jeu, 'profondeurOmbre') + '\nreturn profondeurOmbre;')();
