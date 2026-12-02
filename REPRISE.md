@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 2 décembre 2026, BITUME 0.2.408 sur main
+
+La F1 et la 205 proposent six vues de conduite. Leur vue arrière temporaire cadre la route, et les glaces portent à 150 ou 180 m. Les douze retours de caméra ont été exercés en course sur le Grand Huit. [Captures, performances et qualification](docs/reprise/rapports/cameras-0.2.408/RECEPTION.md).
+
 ## 2 décembre 2026, BITUME 0.2.407 sur main
 
 Les dix circuits et la Route sans fin utilisent les nouveaux modèles d’arbres. Les 36 vues de conduite reproduisent exactement l’image obtenue après la reprise des modèles. Les rétroviseurs ont leur propre géométrie forestière. Sur le Grand Huit, avec les rétroviseurs, le p95 des temps d’image passe de 30,6–33,3 ms en 0.2.405 à 26,4–28,1 ms en 0.2.407. Sans rétros, il passe de 27,2–32,7 à 31,1–35,5 ms. Le banc couvre deux répétitions par version et réglage sur le MacBook Air M5. [Captures, performances et qualification](docs/reprise/rapports/arbres-circuits-0.2.407/RECEPTION.md).

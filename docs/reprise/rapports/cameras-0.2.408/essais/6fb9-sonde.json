@@ -1,0 +1,753 @@
+{
+  "html": "cameras-408-essai.html",
+  "sha256": "6fb9ef8e2a886a6d09ee174afe086289d4ad2e4012bab5d97fb8ca4719487281",
+  "vehicules": [
+    {
+      "vehicule": "monoplace",
+      "seance": {
+        "type": "course",
+        "vehicule": "monoplace",
+        "circuit": "grand-huit",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "saison": "ete",
+        "qualite": "high",
+        "glaces": "oui"
+      },
+      "poses": [
+        {
+          "vue": "cockpit",
+          "avant": {
+            "rendu": {
+              "piecesCarrosseriePropre": 93,
+              "piecesMains": 2,
+              "overlays": 214,
+              "contactVoiture": 0.9992236495018005,
+              "ombreProche": true,
+              "prepassHabitacle": true
+            },
+            "oeil": [
+              243.18380159362934,
+              0.8859959327604157,
+              31.1121111235044
+            ],
+            "oeilVoiture": [
+              0.594999999999769,
+              0.8860000003577808,
+              4.3243186809149847e-13
+            ],
+            "directionVoiture": [
+              0.9993875626512482,
+              -0.034992850955550596,
+              2.315975883293575e-09
+            ],
+            "fov": 74.24869320961221,
+            "near": 0.1,
+            "far": 3600,
+            "yaw": 0.1208413260540937,
+            "pitch": -0.03500002068766465,
+            "roll": -5.62570464590817e-08,
+            "vue": "cockpit",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "grille",
+            "reference": false,
+            "banc": false,
+            "glaces": [
+              "g",
+              "d"
+            ]
+          },
+          "arriere": {
+            "rendu": {
+              "piecesCarrosseriePropre": 0,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9995948076248169,
+              "ombreProche": false,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.1361853852523,
+              1.199997252382341,
+              31.504230605192635
+            ],
+            "oeilVoiture": [
+              0.19999999999953988,
+              1.1999999996424486,
+              -1.5117074259052288e-13
+            ],
+            "directionVoiture": [
+              -0.9993875625234753,
+              -0.03499285460471737,
+              2.571193244427228e-09
+            ],
+            "fov": 66,
+            "near": 0.06,
+            "far": 3600,
+            "yaw": -3.0207513275356996,
+            "pitch": -0.034999972768160935,
+            "roll": 7.347755666599159e-08,
+            "vue": "cockpit",
+            "arriere": true,
+            "camArriere": true,
+            "s": 571.9999992373478,
+            "phase": "grille",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "retour": {
+            "rendu": {
+              "piecesCarrosseriePropre": 93,
+              "piecesMains": 2,
+              "overlays": 214,
+              "contactVoiture": 0.9997512102127075,
+              "ombreProche": true,
+              "prepassHabitacle": true
+            },
+            "oeil": [
+              243.18380159651934,
+              0.8859990602785084,
+              31.112111122160755
+            ],
+            "oeilVoiture": [
+              0.5950000000004451,
+              0.8859999997612819,
+              3.8154202020024286e-13
+            ],
+            "directionVoiture": [
+              0.9993875626611877,
+              -0.03499285067168399,
+              2.422889971986919e-09
+            ],
+            "fov": 74.24869321151368,
+            "near": 0.1,
+            "far": 3600,
+            "yaw": 0.12084132605409348,
+            "pitch": -0.03500002230153797,
+            "roll": -5.885401363403781e-08,
+            "vue": "cockpit",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "grille",
+            "reference": false,
+            "banc": false,
+            "glaces": [
+              "g",
+              "d"
+            ]
+          }
+        },
+        {
+          "vue": "arceau",
+          "avant": {
+            "rendu": {
+              "piecesCarrosseriePropre": 97,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999986886978149,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.13618536272168,
+              1.1800000265742059,
+              31.504230616189147
+            ],
+            "oeilVoiture": [
+              0.20000000000040102,
+              1.179999999999932,
+              -8.778359983363515e-13
+            ],
+            "directionVoiture": [
+              0.9902159962125897,
+              -0.13954311464457328,
+              7.93896368089797e-09
+            ],
+            "fov": 66.00000000117757,
+            "near": 0.04,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.14000001614057178,
+            "roll": -5.6891808308844904e-08,
+            "vue": "arceau",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "grille",
+            "reference": false,
+            "banc": false,
+            "glaces": [
+              "g",
+              "d"
+            ]
+          },
+          "arriere": {
+            "rendu": {
+              "piecesCarrosseriePropre": 0,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999992847442627,
+              "ombreProche": false,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.13618536290912,
+              1.2000000265858994,
+              31.5042306159574
+            ],
+            "oeilVoiture": [
+              0.20000000000009152,
+              1.199999999999985,
+              1.1038114866579463e-12
+            ],
+            "directionVoiture": [
+              -0.9993875625234914,
+              -0.03499285460426049,
+              1.962205772865211e-09
+            ],
+            "fov": 66,
+            "near": 0.06,
+            "far": 3600,
+            "yaw": -3.0207513275356987,
+            "pitch": -0.034999983917894946,
+            "roll": 5.6075395604500846e-08,
+            "vue": "arceau",
+            "arriere": true,
+            "camArriere": true,
+            "s": 571.9999992373478,
+            "phase": "grille",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "retour": {
+            "rendu": {
+              "piecesCarrosseriePropre": 97,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999995827674866,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.1361853623097,
+              1.1800000265643584,
+              31.504230616080594
+            ],
+            "oeilVoiture": [
+              0.20000000000021245,
+              1.1799999999999637,
+              -1.2943222882366712e-12
+            ],
+            "directionVoiture": [
+              0.9902159962126119,
+              -0.1395431146444159,
+              7.889102163205486e-09
+            ],
+            "fov": 66.00000000163874,
+            "near": 0.04,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.14000001618980934,
+            "roll": -5.6534140488288276e-08,
+            "vue": "arceau",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "grille",
+            "reference": false,
+            "banc": false,
+            "glaces": [
+              "g",
+              "d"
+            ]
+          }
+        },
+        {
+          "vue": "poursuite-proche",
+          "avant": {
+            "rendu": {
+              "piecesCarrosseriePropre": 85,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              242.55153020689946,
+              1.6500000298023223,
+              36.31886232936467
+            ],
+            "oeilVoiture": [
+              -4.65000002689536,
+              1.6499999242039787,
+              -9.211109630591352e-08
+            ],
+            "directionVoiture": [
+              0.9928086378052013,
+              -0.11971219110592093,
+              6.682922285006221e-09
+            ],
+            "fov": 60,
+            "near": 0.1,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.12,
+            "roll": 0,
+            "vue": "poursuite-proche",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "arriere": {
+            "rendu": {
+              "piecesCarrosseriePropre": 0,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": false,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.13618536320817,
+              1.2000000265588875,
+              31.504230615830455
+            ],
+            "oeilVoiture": [
+              0.20000000000020188,
+              1.1999999999999664,
+              -1.262927262768443e-12
+            ],
+            "directionVoiture": [
+              -0.9993875625234946,
+              -0.0349928546041673,
+              1.970485538627109e-09
+            ],
+            "fov": 66,
+            "near": 0.06,
+            "far": 3600,
+            "yaw": -3.0207513275356987,
+            "pitch": -0.0349999837828354,
+            "roll": 5.6310029780178945e-08,
+            "vue": "poursuite-proche",
+            "arriere": true,
+            "camArriere": true,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "retour": {
+            "rendu": {
+              "piecesCarrosseriePropre": 85,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              242.55153020689946,
+              1.6500000298023223,
+              36.31886232936467
+            ],
+            "oeilVoiture": [
+              -4.650000026482173,
+              1.6499999253684146,
+              -9.356326058362896e-08
+            ],
+            "directionVoiture": [
+              0.9928086377752234,
+              -0.11971219135453641,
+              6.788280951242065e-09
+            ],
+            "fov": 60,
+            "near": 0.1,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.12,
+            "roll": 0,
+            "vue": "poursuite-proche",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          }
+        },
+        {
+          "vue": "poursuite",
+          "avant": {
+            "rendu": {
+              "piecesCarrosseriePropre": 85,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              242.22002474526448,
+              2.4500000298023226,
+              39.04880813998183
+            ],
+            "oeilVoiture": [
+              -7.40000004003726,
+              2.449999879071122,
+              -1.3648192742632403e-07
+            ],
+            "directionVoiture": [
+              0.9928086378101719,
+              -0.11971219106469888,
+              6.668796848074976e-09
+            ],
+            "fov": 64,
+            "near": 0.1,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.12,
+            "roll": 0,
+            "vue": "poursuite",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "arriere": {
+            "rendu": {
+              "piecesCarrosseriePropre": 0,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": false,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.1361853623594,
+              1.2000000265025619,
+              31.504230615386952
+            ],
+            "oeilVoiture": [
+              0.19999999999963372,
+              1.2000000000000608,
+              6.3501287561607e-13
+            ],
+            "directionVoiture": [
+              -0.999387562523478,
+              -0.03499285460464075,
+              1.9443013032915957e-09
+            ],
+            "fov": 66,
+            "near": 0.06,
+            "far": 3600,
+            "yaw": -3.0207513275356987,
+            "pitch": -0.03499998350120794,
+            "roll": 5.5563347272006804e-08,
+            "vue": "poursuite",
+            "arriere": true,
+            "camArriere": true,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "retour": {
+            "rendu": {
+              "piecesCarrosseriePropre": 85,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              242.22002474526448,
+              2.4500000298023226,
+              39.04880813998183
+            ],
+            "oeilVoiture": [
+              -7.400000039341129,
+              2.4499998811737234,
+              -1.3660310627106043e-07
+            ],
+            "directionVoiture": [
+              0.9928086377761575,
+              -0.11971219134679083,
+              6.6747179172654825e-09
+            ],
+            "fov": 64,
+            "near": 0.1,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.12,
+            "roll": 0,
+            "vue": "poursuite",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          }
+        },
+        {
+          "vue": "aileron-avant",
+          "avant": {
+            "rendu": {
+              "piecesCarrosseriePropre": 97,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.90667599098413,
+              0.25999996577471385,
+              29.804717721160937
+            ],
+            "oeilVoiture": [
+              1.9800000000000175,
+              0.2600000000002711,
+              0.5599999999998083
+            ],
+            "directionVoiture": [
+              1,
+              -7.340780966055405e-14,
+              -4.163336342344337e-17
+            ],
+            "fov": 72.00000000084094,
+            "near": 0.04,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -1.6301864766606238e-08,
+            "roll": -5.6696278281342254e-08,
+            "vue": "aileron-avant",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "arriere": {
+            "rendu": {
+              "piecesCarrosseriePropre": 0,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": false,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.13618536261933,
+              1.2000000265880533,
+              31.504230615935228
+            ],
+            "oeilVoiture": [
+              0.1999999999999359,
+              1.2000000000000108,
+              9.757368524265786e-13
+            ],
+            "directionVoiture": [
+              -0.9993875625234867,
+              -0.03499285460439143,
+              1.9537427509153105e-09
+            ],
+            "fov": 66,
+            "near": 0.06,
+            "far": 3600,
+            "yaw": -3.0207513275356987,
+            "pitch": -0.03499998392866493,
+            "roll": 5.5833428642632765e-08,
+            "vue": "aileron-avant",
+            "arriere": true,
+            "camArriere": true,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "retour": {
+            "rendu": {
+              "piecesCarrosseriePropre": 97,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.90667599093663,
+              0.2599999659964819,
+              29.804717721171436
+            ],
+            "oeilVoiture": [
+              1.9799999999999949,
+              0.2599999999996426,
+              0.5600000000001728
+            ],
+            "directionVoiture": [
+              1,
+              1.7943648430732465e-14,
+              -5.551115123125783e-17
+            ],
+            "fov": 72.0000000022825,
+            "near": 0.04,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -1.6239757572180146e-08,
+            "roll": -5.651985721840015e-08,
+            "vue": "aileron-avant",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          }
+        },
+        {
+          "vue": "nez",
+          "avant": {
+            "rendu": {
+              "piecesCarrosseriePropre": 97,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.32665027777907,
+              0.48000000125756764,
+              29.935752665986726
+            ],
+            "oeilVoiture": [
+              1.7800000000000566,
+              0.47999999999977927,
+              -5.658529200758267e-13
+            ],
+            "directionVoiture": [
+              0.9996875162756995,
+              -0.0249973959148363,
+              1.412727795857549e-09
+            ],
+            "fov": 70.00000000104959,
+            "near": 0.04,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.025000016036378622,
+            "roll": -5.651385016040633e-08,
+            "vue": "nez",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "arriere": {
+            "rendu": {
+              "piecesCarrosseriePropre": 0,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": false,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.13618536236402,
+              1.2000000265787654,
+              31.50423061584809
+            ],
+            "oeilVoiture": [
+              0.1999999999998895,
+              1.2000000000000184,
+              7.810072033542781e-13
+            ],
+            "directionVoiture": [
+              -0.9993875625234856,
+              -0.034992854604427796,
+              1.9460513339675245e-09
+            ],
+            "fov": 66,
+            "near": 0.06,
+            "far": 3600,
+            "yaw": -3.0207513275356987,
+            "pitch": -0.03499998388222537,
+            "roll": 5.561346635651296e-08,
+            "vue": "nez",
+            "arriere": true,
+            "camArriere": true,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          },
+          "retour": {
+            "rendu": {
+              "piecesCarrosseriePropre": 97,
+              "piecesMains": 0,
+              "overlays": 0,
+              "contactVoiture": 0.9999998211860657,
+              "ombreProche": true,
+              "prepassHabitacle": false
+            },
+            "oeil": [
+              243.3266502776438,
+              0.48000000141845384,
+              29.935752666014
+            ],
+            "oeilVoiture": [
+              1.7800000000000757,
+              0.4799999999997245,
+              3.061162434647713e-13
+            ],
+            "directionVoiture": [
+              0.9996875162756989,
+              -0.024997395914867028,
+              1.40586095542794e-09
+            ],
+            "fov": 70.00000000135026,
+            "near": 0.04,
+            "far": 3600,
+            "yaw": 0.12084132605409437,
+            "pitch": -0.02500001594599311,
+            "roll": -5.624091283739613e-08,
+            "vue": "nez",
+            "arriere": false,
+            "camArriere": false,
+            "s": 571.9999992373478,
+            "phase": "feux",
+            "reference": false,
+            "banc": false,
+            "glaces": []
+          }
+        }
+      ]
+    }
+  ],
+  "erreurs": []
+}

@@ -1,5 +1,9 @@
 # BITUME — grande liste des demandes de David
 
+## 2 décembre · Caméras et portée des rétroviseurs
+
+Les six vues ont leur cadrage sur chaque voiture. Le stick droit cadre les poursuivants avec l’axe dégagé. Les glaces écartent les véhicules et le décor au-delà de 150 m en Éco et 180 m en normal et Ultra. [Photos des deux voitures et mesures](rapports/cameras-0.2.408/RECEPTION.md).
+
 ## 2 décembre · Modèles d’arbres sur tous les circuits
 
 La 0.2.407 réduit le coût des rétroviseurs. Les 36 vues principales conservent leurs couleurs et leur géométrie. [Réception du correctif](rapports/arbres-circuits-0.2.407/RECEPTION.md).

@@ -1,0 +1,29 @@
+{
+  "seuil": 0.3,
+  "vues": [
+    {
+      "fichier": "monoplace-nez-normal.jpg",
+      "rectanglePixels": [
+        403,
+        112,
+        716,
+        252
+      ],
+      "pixels": 43820,
+      "pixelsBleusClairs": 27326,
+      "proportion": 0.6235965312642628
+    },
+    {
+      "fichier": "205-nez-normal.jpg",
+      "rectanglePixels": [
+        403,
+        112,
+        716,
+        252
+      ],
+      "pixels": 43820,
+      "pixelsBleusClairs": 26817,
+      "proportion": 0.6119808306709266
+    }
+  ]
+}

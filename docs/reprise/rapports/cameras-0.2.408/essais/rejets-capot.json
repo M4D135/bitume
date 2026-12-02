@@ -1,0 +1,38 @@
+[
+  {
+    "html": "cameras-408-final.html",
+    "sha256": "6c2b1a5eb4f77543f763e13d1e62dc8f51227324c7015e96a4e0ab9fdcc767f3",
+    "parcours": "grand-huit",
+    "vehicule": "monoplace",
+    "vue": "nez",
+    "oeilLocal": [
+      1.1000000000000767,
+      0.6099999999998637,
+      -6.904476990143849e-13
+    ],
+    "directionLocale": [
+      0.997551000253271,
+      -0.06994284733765642,
+      3.9528199879956816e-09
+    ],
+    "diagnostic": "instrumentation"
+  },
+  {
+    "html": "cameras-408-corrige.html",
+    "sha256": "15e719c5e8c34ed6a8205ab19d7834fe68ff7cfac78601303cefe0bcd9eb5b09",
+    "parcours": "grand-huit",
+    "vehicule": "monoplace",
+    "vue": "nez",
+    "oeilLocal": [
+      1.5400000000000653,
+      0.519999999999809,
+      -5.9821592124365e-13
+    ],
+    "directionLocale": [
+      0.99638967450228,
+      -0.08489768280253951,
+      4.7979925310581706e-09
+    ],
+    "diagnostic": "coque rouge"
+  }
+]

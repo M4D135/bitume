@@ -1,0 +1,658 @@
+{
+  "html": "cameras-408-haut.html",
+  "sha256": "d43c3c3f79a8c3fb935a7e3694f73bb94b41ef0d16d8bd94403ec3ad2d5f858c",
+  "scenes": [
+    {
+      "id": "grand-huit",
+      "depart": 572,
+      "disposition": {
+        "depart": 305,
+        "ecartsSurRoute": [
+          28,
+          165,
+          196,
+          245
+        ]
+      },
+      "cockpit": "grand-huit-oui-cockpit.jpg",
+      "soumissions": [
+        {
+          "far": 180,
+          "oeil": [
+            59.6434089293823,
+            0.8000128450109864,
+            61.45850477996628
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.959233800443275,
+              "profondeur": 27.860892748635408,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.91994943129038,
+              "profondeur": 164.05953927136753,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.90298780280523,
+              "profondeur": 194.80756938089078,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.71047915836834,
+              "profondeur": 242.5977174310833,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 180,
+          "oeil": [
+            60.18334637832592,
+            0.8000632372409997,
+            60.89559503078457
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.838409050217518,
+              "profondeur": 27.484806469097382,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.8083028145434,
+              "profondeur": 162.75716643114714,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.79391881956118,
+              "profondeur": 193.44493781790237,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.65243403110472,
+              "profondeur": 242.58293262139807,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 180,
+          "oeil": [
+            59.64340089725644,
+            0.7999926140612318,
+            61.45849731363914
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.7750370354186,
+              "profondeur": 27.67804343504396,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.736877345257,
+              "profondeur": 163.8769294782129,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.72000934037533,
+              "profondeur": 194.62567802654388,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.59262429024466,
+              "profondeur": 242.48327988114573,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 180,
+          "oeil": [
+            60.18333867594676,
+            0.8000469359115093,
+            60.895587556400024
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.647394485561865,
+              "profondeur": 27.294980371117994,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.61873922896393,
+              "profondeur": 162.57100844477335,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.60440979414386,
+              "profondeur": 193.25786390773817,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.53303690969992,
+              "profondeur": 242.462202962908,
+              "piecesSoumises": 0
+            }
+          ]
+        }
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "s": 304.999970225741,
+      "reglage": "oui",
+      "compteurs": {
+        "images": 33,
+        "drawCalls": 160.63636363636363,
+        "triangles": 298485,
+        "rendusParImage": 1.03125,
+        "drawCallsParImage": 165.65625,
+        "trianglesParImage": 307812.65625
+      },
+      "glaces": [
+        {
+          "cote": "g",
+          "visible": true,
+          "position": {
+            "x": 166.4930419921875,
+            "y": 527.9073486328125,
+            "width": 175.61264038085938,
+            "height": 77.71954345703125,
+            "top": 527.9073486328125,
+            "right": 342.1056823730469,
+            "bottom": 605.6268920898438,
+            "left": 166.4930419921875
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1066,
+          "fichier": "grand-huit-oui-glace-g.png"
+        },
+        {
+          "cote": "d",
+          "visible": true,
+          "position": {
+            "x": 938.6838989257812,
+            "y": 526.3504028320312,
+            "width": 175.89532470703125,
+            "height": 76.67376708984375,
+            "top": 526.3504028320312,
+            "right": 1114.5792236328125,
+            "bottom": 603.024169921875,
+            "left": 938.6838989257812
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1091,
+          "fichier": "grand-huit-oui-glace-d.png"
+        }
+      ]
+    },
+    {
+      "id": "grand-huit",
+      "depart": 572,
+      "disposition": {
+        "depart": 305,
+        "ecartsSurRoute": [
+          28,
+          165,
+          196,
+          245
+        ]
+      },
+      "cockpit": "grand-huit-eco-cockpit.jpg",
+      "soumissions": [
+        {
+          "far": 150,
+          "oeil": [
+            59.64342251836192,
+            0.8000552234832697,
+            61.45851155925526
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 28.288177699494646,
+              "profondeur": 28.187628933075167,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 165.24684878540688,
+              "profondeur": 164.38533245703573,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 196.22968581550006,
+              "profondeur": 195.13197182692926,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.93689375150683,
+              "profondeur": 242.81748507295003,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 150,
+          "oeil": [
+            60.183358268818466,
+            0.8000992573315421,
+            60.89560560674128
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 28.100219258990858,
+              "profondeur": 27.744635407206022,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 165.06817694878447,
+              "profondeur": 163.01273640824576,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 196.05367897538827,
+              "profondeur": 193.7017912187208,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.82587385041288,
+              "profondeur": 242.75836474754925,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 150,
+          "oeil": [
+            59.6434089293823,
+            0.8000128450109864,
+            61.45850477996628
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.959233800443275,
+              "profondeur": 27.860892748635408,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.91994943129038,
+              "profondeur": 164.05953927136753,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.90298780280523,
+              "profondeur": 194.80756938089078,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.71047915836834,
+              "profondeur": 242.5977174310833,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 150,
+          "oeil": [
+            60.18334248058186,
+            0.8000540045802996,
+            60.89559138648323
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.744547414300037,
+              "profondeur": 27.391562533394175,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.71515021893939,
+              "profondeur": 162.66565426125726,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.70079406420965,
+              "profondeur": 193.35297083470198,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.59309969968083,
+              "profondeur": 242.52293251020538,
+              "piecesSoumises": 0
+            }
+          ]
+        }
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "s": 304.999970225741,
+      "reglage": "eco",
+      "compteurs": {
+        "images": 17,
+        "drawCalls": 140.47058823529412,
+        "triangles": 237338.64705882352,
+        "rendusParImage": 0.53125,
+        "drawCallsParImage": 74.625,
+        "trianglesParImage": 126086.15625
+      },
+      "glaces": [
+        {
+          "cote": "g",
+          "visible": true,
+          "position": {
+            "x": 166.4930419921875,
+            "y": 527.9073486328125,
+            "width": 175.61264038085938,
+            "height": 77.71954345703125,
+            "top": 527.9073486328125,
+            "right": 342.1056823730469,
+            "bottom": 605.6268920898438,
+            "left": 166.4930419921875
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1067,
+          "fichier": "grand-huit-eco-glace-g.png"
+        },
+        {
+          "cote": "d",
+          "visible": true,
+          "position": {
+            "x": 938.6838989257812,
+            "y": 526.3504028320312,
+            "width": 175.89532470703125,
+            "height": 76.67376708984375,
+            "top": 526.3504028320312,
+            "right": 1114.5792236328125,
+            "bottom": 603.024169921875,
+            "left": 938.6838989257812
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1081,
+          "fichier": "grand-huit-eco-glace-d.png"
+        }
+      ]
+    },
+    {
+      "id": "grand-huit",
+      "depart": 572,
+      "disposition": {
+        "depart": 305,
+        "ecartsSurRoute": [
+          28,
+          165,
+          196,
+          245
+        ]
+      },
+      "cockpit": "grand-huit-ultra-cockpit.jpg",
+      "soumissions": [
+        {
+          "far": 180,
+          "oeil": [
+            60.18334248058186,
+            0.8000540045802996,
+            60.89559138648323
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.744547414300037,
+              "profondeur": 27.391562533394175,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.71515021893939,
+              "profondeur": 162.66565426125726,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.70079406420965,
+              "profondeur": 193.35297083470198,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.59309969968083,
+              "profondeur": 242.52293251020538,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 180,
+          "oeil": [
+            59.64340089725644,
+            0.7999926140612318,
+            61.45849731363914
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.7750370354186,
+              "profondeur": 27.67804343504396,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.736877345257,
+              "profondeur": 163.8769294782129,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.72000934037533,
+              "profondeur": 194.62567802654388,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.59262429024466,
+              "profondeur": 242.48327988114573,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 180,
+          "oeil": [
+            60.18333867594676,
+            0.8000469359115093,
+            60.895587556400024
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.647394485561865,
+              "profondeur": 27.294980371117994,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.61873922896393,
+              "profondeur": 162.57100844477335,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.60440979414386,
+              "profondeur": 193.25786390773817,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.53303690969992,
+              "profondeur": 242.462202962908,
+              "piecesSoumises": 0
+            }
+          ]
+        },
+        {
+          "far": 180,
+          "oeil": [
+            59.64339709267864,
+            0.7999855653956093,
+            61.45849348361307
+          ],
+          "cibles": [
+            {
+              "id": 1,
+              "recul": 28,
+              "distance": 27.678025894765522,
+              "profondeur": 27.581787129573243,
+              "piecesSoumises": 52
+            },
+            {
+              "id": 2,
+              "recul": 165,
+              "distance": 164.6404503555105,
+              "profondeur": 163.78068314632594,
+              "piecesSoumises": 17
+            },
+            {
+              "id": 3,
+              "recul": 196,
+              "distance": 195.62362268773757,
+              "profondeur": 194.5297866314222,
+              "piecesSoumises": 0
+            },
+            {
+              "id": 4,
+              "recul": 245,
+              "distance": 244.53259066600188,
+              "profondeur": 242.42497427548366,
+              "piecesSoumises": 0
+            }
+          ]
+        }
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "s": 304.999970225741,
+      "reglage": "ultra",
+      "compteurs": {
+        "images": 64,
+        "drawCalls": 160.90625,
+        "triangles": 299604.625,
+        "rendusParImage": 2,
+        "drawCallsParImage": 321.8125,
+        "trianglesParImage": 599209.25
+      },
+      "glaces": [
+        {
+          "cote": "g",
+          "visible": true,
+          "position": {
+            "x": 166.4930419921875,
+            "y": 527.9073486328125,
+            "width": 175.61264038085938,
+            "height": 77.71954345703125,
+            "top": 527.9073486328125,
+            "right": 342.1056823730469,
+            "bottom": 605.6268920898438,
+            "left": 166.4930419921875
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1066,
+          "fichier": "grand-huit-ultra-glace-g.png"
+        },
+        {
+          "cote": "d",
+          "visible": true,
+          "position": {
+            "x": 938.6838989257812,
+            "y": 526.3504028320312,
+            "width": 175.89532470703125,
+            "height": 76.67376708984375,
+            "top": 526.3504028320312,
+            "right": 1114.5792236328125,
+            "bottom": 603.024169921875,
+            "left": 938.6838989257812
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1095,
+          "fichier": "grand-huit-ultra-glace-d.png"
+        }
+      ]
+    }
+  ],
+  "erreurs": []
+}

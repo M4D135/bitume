@@ -1,0 +1,675 @@
+Suites Node · lot 3/4	UNKNOWN STEP	﻿2026-12-02T13:48:32.2229573Z Current runner version: '2.338.2'
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2246862Z ##[group]Runner Image Provisioner
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2247492Z Hosted Compute Agent
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2247968Z Version: 20261111.635
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2248410Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2248932Z Build Date: 2026-11-11T01:49:01Z
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2249464Z Worker ID: {126b1f48-2c38-4cb7-8b9a-c679d3a99da6}
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2249943Z Region: us-west-2
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2250357Z Cloud: AWS
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2250722Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2251631Z ##[group]Operating System
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2252332Z Ubuntu
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2252704Z 24.04.5
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2253073Z LTS
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2253471Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2254068Z ##[group]Runner Image
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2254550Z Image: ubuntu-24.04
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2255013Z Version: 20261122.23.1
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2255993Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2257027Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2257762Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2258504Z ##[group]GITHUB_TOKEN Permissions
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2260137Z Contents: read
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2260534Z Metadata: read
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2260941Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2262890Z Secret source: Actions
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2263576Z Cache mode: write
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2264112Z Prepare workflow directory
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2607818Z Prepare all required actions
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.2659870Z Getting action download info
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:32.7172962Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:33.9402605Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.1094676Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4079042Z Complete job name: Suites Node · lot 3/4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4762111Z ##[group]Run actions/checkout@v4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4763300Z with:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4764009Z   persist-credentials: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4764836Z   repository: M4D135/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4770753Z   token: ***
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4771466Z   ssh-strict: true
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4772305Z   ssh-user: git
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4772997Z   clean: true
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4773751Z   sparse-checkout-cone-mode: true
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4774589Z   fetch-depth: 1
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4775418Z   fetch-tags: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4776183Z   show-progress: true
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4776931Z   lfs: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4777615Z   submodules: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4778372Z   set-safe-directory: true
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4779211Z   allow-unsafe-pr-checkout: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4780219Z env:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4780861Z   LOT: 3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4781524Z   NOMBRE_LOTS: 4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4782383Z   LC_ALL: C
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:34.4783052Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.2197705Z Syncing repository: M4D135/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.2199112Z ##[group]Getting Git version info
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.2199484Z Working directory is '/home/runner/work/bitume/bitume'
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.2200125Z [command]/usr/bin/git version
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.4770507Z git version 2.56.1
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.4784369Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.4794776Z Temporarily overriding HOME='/home/runner/work/_temp/c2c59ec5-9e75-4348-a9ec-8f1d2f603b87' before making global git config changes
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.4795413Z Adding repository directory to the temporary git global config as a safe directory
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.4798844Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5144826Z Deleting the contents of '/home/runner/work/bitume/bitume'
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5147579Z ##[group]Initializing the repository
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5150588Z [command]/usr/bin/git init /home/runner/work/bitume/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5275405Z hint: Using 'master' as the name for the initial branch. This default branch name
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5276032Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5276459Z hint: to use in all of your new repositories, which will suppress this warning,
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5276844Z hint: call:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5277046Z hint:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5277425Z hint: 	git config --global init.defaultBranch <name>
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5277787Z hint:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5278062Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5278473Z hint: 'development'. The just-created branch can be renamed via this command:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5278804Z hint:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5279095Z hint: 	git branch -m <name>
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5279435Z hint:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5279817Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5280843Z Initialized empty Git repository in /home/runner/work/bitume/bitume/.git/
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5288039Z [command]/usr/bin/git remote add origin https://github.com/M4D135/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5327985Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5328499Z ##[group]Disabling automatic garbage collection
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5330636Z [command]/usr/bin/git config --local gc.auto 0
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5352884Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5353355Z ##[group]Setting up auth
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5357240Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.5380917Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.8820242Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.8845658Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.8986667Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.9009924Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.9145399Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.9170136Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.9170526Z ##[group]Fetching the repository
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:37.9187861Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +02e83f674b2fead0f1a395eeccc125423eb23f9e:refs/remotes/origin/main
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0596064Z From https://github.com/M4D135/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0596523Z  * [new ref]         02e83f674b2fead0f1a395eeccc125423eb23f9e -> origin/main
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0618458Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0619346Z ##[group]Determining the checkout info
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0619921Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0620304Z [command]/usr/bin/git sparse-checkout disable
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0693268Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0695633Z ##[group]Checking out the ref
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:51.0700447Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.0937190Z Updating files:  87% (5068/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.1598377Z Updating files:  88% (5069/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2031699Z Updating files:  89% (5127/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2173074Z Updating files:  90% (5184/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2293776Z Updating files:  91% (5242/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2329976Z Updating files:  92% (5300/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2362549Z Updating files:  93% (5357/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2394650Z Updating files:  94% (5415/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2449249Z Updating files:  95% (5472/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2499711Z Updating files:  96% (5530/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2529518Z Updating files:  97% (5588/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2561571Z Updating files:  98% (5645/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2599077Z Updating files:  99% (5703/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2599847Z Updating files: 100% (5760/5760)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2603156Z Updating files: 100% (5760/5760), done.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2654451Z Switched to a new branch 'main'
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2670926Z branch 'main' set up to track 'origin/main'.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2719019Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2763133Z [command]/usr/bin/git log -1 --format=%H
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2784178Z 02e83f674b2fead0f1a395eeccc125423eb23f9e
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2791015Z ##[group]Removing auth
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2794578Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2822784Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2968244Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2988806Z http.https://github.com/.extraheader
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.2993580Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3015204Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3154689Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3174777Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3312219Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3504673Z ##[group]Run actions/setup-node@v4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3504966Z with:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3505303Z   node-version: 24
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3505564Z   always-auth: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3505781Z   check-latest: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3507484Z   token: ***
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3507767Z env:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3507957Z   LOT: 3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3508169Z   NOMBRE_LOTS: 4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3508421Z   LC_ALL: C
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.3508606Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.5940204Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.5944167Z (node:2252) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.5945234Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:52.5946612Z ##[group]Environment details
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6426085Z node: v24.22.3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6426453Z npm: 11.19.1
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6426698Z yarn: 1.22.22
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6427529Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6532883Z ##[group]Run mkdir -p qualification
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6533351Z ^[[36;1mmkdir -p qualification^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6533709Z ^[[36;1m# Le bilan compare cette empreinte au HTML reconstruit.^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6534082Z ^[[36;1mexport BITUME_HTML="$GITHUB_WORKSPACE/dist/bitume.html"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6534467Z ^[[36;1msha256sum dist/bitume.html > "qualification/html-lot-${LOT}.sha256"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6534832Z ^[[36;1mresultats="qualification/lot-${LOT}.tsv"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6535114Z ^[[36;1m: > "$resultats"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6535381Z ^[[36;1mshopt -s nullglob^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6535635Z ^[[36;1msuites=(verifications/*.test.mjs)^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6535914Z ^[[36;1mtest "${#suites[@]}" -ge "$NOMBRE_LOTS"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6536189Z ^[[36;1mechoue=0^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6536461Z ^[[36;1mfor ((i=LOT-1; i<${#suites[@]}; i+=NOMBRE_LOTS)); do^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6536741Z ^[[36;1m  suite="${suites[i]}"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6537266Z ^[[36;1m  journal="qualification/$(basename "$suite" .test.mjs).log"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6537724Z ^[[36;1m  if node "$suite" > "$journal" 2>&1; then^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6538042Z ^[[36;1m    statut=PASS^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6538271Z ^[[36;1m  else^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6538520Z ^[[36;1m    statut=FAIL^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6538744Z ^[[36;1m    echoue=1^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6538965Z ^[[36;1m    tail -n 60 "$journal"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6539245Z ^[[36;1m  fi^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6539522Z ^[[36;1m  printf '%s\t%s\n' "$statut" "$suite" | tee -a "$resultats"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6539806Z ^[[36;1mdone^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.6540016Z ^[[36;1mexit "$echoue"^[[0m
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.9491421Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.9492148Z env:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.9492409Z   LOT: 3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.9492598Z   NOMBRE_LOTS: 4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.9492846Z   LC_ALL: C
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:56.9493043Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:57.0938857Z PASS	verifications/aide-recuperation.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:48:58.9981753Z PASS	verifications/animaux-proximite-visibilite.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:03.7769605Z PASS	verifications/arbres-lots.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:03.8403616Z PASS	verifications/aurores.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:07.4671499Z PASS	verifications/backlog-0286.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:12.5982407Z PASS	verifications/batiments-stands.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:13.6673980Z PASS	verifications/botanique.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:16.9096646Z PASS	verifications/cameras-course.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:16.9495838Z PASS	verifications/captures-mains-realisme.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:16.9978763Z PASS	verifications/captures-pluie-abris.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:19.0687797Z PASS	verifications/carrosserie-126ck.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:22.8648493Z PASS	verifications/chaussee-visuelle.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8359043Z <anonymous_script>:190
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8359469Z     camR.far = porteeGlace();
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8359839Z     ^
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8360003Z 
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8360433Z ReferenceError: porteeGlace is not defined
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8361273Z     at Object.cameraReflet (eval at chargerCiel (file:///home/runner/work/bitume/bitume/tools/qualification/ciel-geometrie.mjs:69:19), <anonymous>:190:5)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8362236Z     at file:///home/runner/work/bitume/bitume/tools/qualification/ciel-geometrie.mjs:127:37
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8362805Z     at Array.map (<anonymous>)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8363421Z     at vues (file:///home/runner/work/bitume/bitume/tools/qualification/ciel-geometrie.mjs:127:26)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8364224Z     at analyserCircuit (file:///home/runner/work/bitume/bitume/tools/qualification/ciel-geometrie.mjs:157:44)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8364947Z     at file:///home/runner/work/bitume/bitume/tools/qualification/ciel-geometrie.mjs:212:43
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8365384Z     at Array.map (<anonymous>)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8365855Z     at analyserCiel (file:///home/runner/work/bitume/bitume/tools/qualification/ciel-geometrie.mjs:212:29)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8366714Z     at file:///home/runner/work/bitume/bitume/verifications/ciel-visible.test.mjs:7:17
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8367192Z     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8367420Z 
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8367646Z Node.js v24.22.3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:23.8368015Z FAIL	verifications/ciel-visible.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:44.4869960Z PASS	verifications/cinema.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:59.7048052Z PASS	verifications/cockpit-visibilite.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:49:59.7596488Z PASS	verifications/commandes-partage.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:03.6873266Z PASS	verifications/conduite-205.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:03.7538806Z PASS	verifications/controle-visuel.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:04.6687755Z PASS	verifications/couverts-multiples.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:07.1897773Z PASS	verifications/decor-cinema-et-neige.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:07.7813432Z PASS	verifications/degagement-equipe-stands.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:08.1900173Z PASS	verifications/depart-lance.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:24.2172765Z PASS	verifications/determinisme-simulation.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:25.2723510Z PASS	verifications/ecologie.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:27.9668672Z PASS	verifications/envol-pneu.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:28.0090953Z PASS	verifications/faune-vues-jeu.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:29.2573928Z PASS	verifications/formes-libres.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:33.6169969Z PASS	verifications/grand-huit-ancrages.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:50:57.1340960Z PASS	verifications/herbier-identite.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:10.2661496Z PASS	verifications/ia-attaque.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:10.3478786Z PASS	verifications/ia.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:13.7726648Z PASS	verifications/larche-chaussee-terrain.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:14.6968069Z PASS	verifications/larche-vinadio-sources.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:17.0295782Z PASS	verifications/main-cache.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:17.1526677Z PASS	verifications/marseille-metadonnees.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:18.5414748Z PASS	verifications/menu-arcade.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:18.6063080Z PASS	verifications/meteo-reelle.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:19.8971091Z PASS	verifications/monaco-altimetrie.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:22.4014166Z PASS	verifications/monaco-revue-cartographie.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:22.4534897Z PASS	verifications/moteur-emprise.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:22.5249144Z PASS	verifications/navigation-menu.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:23.5776186Z PASS	verifications/options-image.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:25.6708621Z PASS	verifications/physique-205.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:32.7597772Z PASS	verifications/physique-stands.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:33.0231765Z PASS	verifications/physx-cycle-vie.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:49.7988261Z PASS	verifications/physx-stands.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:51:54.9193139Z PASS	verifications/pilote-commun.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:52:24.8758024Z PASS	verifications/pilote-gestes-extremes.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:52:28.2080845Z PASS	verifications/pilote-thorax.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:52:28.2571173Z PASS	verifications/pneus-reseau.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:52:28.3958981Z PASS	verifications/prairie-proche.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:52:52.2349429Z PASS	verifications/rallye-croisement.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:52:52.2773981Z PASS	verifications/records-physique.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:00.3329020Z PASS	verifications/relief-vallee.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:00.3745412Z PASS	verifications/resultats-course.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:01.3396755Z PASS	verifications/route-des-cimes-decor.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:02.4745343Z PASS	verifications/route-sans-fin-course.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:03.2922903Z PASS	verifications/route-sans-fin-meteo.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:03.5586317Z PASS	verifications/route-sans-fin-stations.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:34.2654706Z PASS	verifications/saisons-circuits.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:38.1514019Z PASS	verifications/signalisation-rubans.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:39.2854983Z PASS	verifications/solides-physx-transport.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:40.0462619Z PASS	verifications/son.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:40.2069836Z PASS	verifications/strategie-stands-decisions.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:41.0452924Z PASS	verifications/terrain-corrections.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:41.8219643Z PASS	verifications/trafic-civil.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:42.0784026Z PASS	verifications/tunnel-transitions.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:43.1998745Z PASS	verifications/usure-visuelle.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:43.7682737Z PASS	verifications/virages.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:43.9019504Z PASS	verifications/visites-serveur.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:43.9518091Z PASS	verifications/vitre-integration.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7237975Z PASS	verifications/voiture-identite.test.mjs
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7257349Z ##[error]Process completed with exit code 1.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7334113Z ##[group]Run actions/upload-artifact@v4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7334442Z with:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7334652Z   name: rapports-lot-3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7334878Z   path: qualification/
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7335114Z   if-no-files-found: error
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7335340Z   overwrite: true
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7335573Z   retention-days: 1
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7335788Z   compression-level: 6
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7336345Z   include-hidden-files: false
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7336604Z env:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7336822Z   LOT: 3
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7337139Z   NOMBRE_LOTS: 4
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7337357Z   LC_ALL: C
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.7337587Z ##[endgroup]
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.8568856Z (node:3144) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.8569979Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:49.8674502Z With the provided path, there will be 74 files uploaded
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:50.2519020Z Artifact name is valid!
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:50.2519469Z Root directory input is valid!
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:50.8166692Z Beginning upload of artifact content to blob storage
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:50.8689719Z (node:3144) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:51.3751800Z Uploaded bytes 43427
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:51.4675825Z Finished uploading artifact content to blob storage!
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:51.4676530Z SHA256 digest of uploaded artifact zip is 8dea623797b5269b8b67811b2492857375e2db32ebe50c773f33c2b313aabbcb
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:51.4677017Z Finalizing artifact upload
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.0437482Z Artifact rapports-lot-3.zip successfully finalized. Artifact ID 15611144142
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.0438186Z Artifact rapports-lot-3 has been successfully uploaded! Final size is 43427 bytes. Artifact ID is 15611144142
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.0452300Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/46895457721/artifacts/15611144142
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.0604839Z Post job cleanup.
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1242974Z [command]/usr/bin/git version
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1270890Z git version 2.56.1
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1327729Z Temporarily overriding HOME='/home/runner/work/_temp/8da9d667-1ec5-4e53-b592-1c416adf51e7' before making global git config changes
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1328953Z Adding repository directory to the temporary git global config as a safe directory
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1330603Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1358906Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1384334Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1532887Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1554631Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1735366Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.1754671Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.2036843Z Cleaning up orphan processes
+Suites Node · lot 3/4	UNKNOWN STEP	2026-12-02T13:53:52.2278654Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Suites Node · lot 2/4	UNKNOWN STEP	﻿2026-12-02T13:48:31.6052497Z Current runner version: '2.338.2'
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6079441Z ##[group]Runner Image Provisioner
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6080337Z Hosted Compute Agent
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6080938Z Version: 20261111.635
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6081646Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6082467Z Build Date: 2026-11-11T01:49:01Z
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6083204Z Worker ID: {d92957b0-7e2f-41ca-b18d-bbfd236d1ac8}
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6083943Z Region: eastus
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6084840Z Cloud: Azure
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6085506Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6087064Z ##[group]Operating System
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6088192Z Ubuntu
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6088768Z 24.04.5
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6089296Z LTS
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6089878Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6090525Z ##[group]Runner Image
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6091180Z Image: ubuntu-24.04
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6091773Z Version: 20261129.29.1
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6093101Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6095106Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6096282Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6097376Z ##[group]GITHUB_TOKEN Permissions
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6099751Z Contents: read
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6100380Z Metadata: read
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6100935Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6103160Z Secret source: Actions
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6104123Z Cache mode: write
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6105533Z Prepare workflow directory
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6636329Z Prepare all required actions
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:31.6707936Z Getting action download info
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.0060251Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.1436479Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.2348249Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.4457687Z Complete job name: Suites Node · lot 2/4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5392593Z ##[group]Run actions/checkout@v4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5393590Z with:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5394100Z   persist-credentials: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5394854Z   repository: M4D135/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5399112Z   token: ***
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5399587Z   ssh-strict: true
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5400062Z   ssh-user: git
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5400536Z   clean: true
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5401028Z   sparse-checkout-cone-mode: true
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5401673Z   fetch-depth: 1
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5402171Z   fetch-tags: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5402684Z   show-progress: true
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5403182Z   lfs: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5403639Z   submodules: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5404149Z   set-safe-directory: true
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5404843Z   allow-unsafe-pr-checkout: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5405712Z env:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5406179Z   LOT: 2
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5406626Z   NOMBRE_LOTS: 4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5407134Z   LC_ALL: C
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.5407580Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.7898266Z Syncing repository: M4D135/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.7901298Z ##[group]Getting Git version info
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.7902315Z Working directory is '/home/runner/work/bitume/bitume'
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.7904665Z [command]/usr/bin/git version
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.7978984Z git version 2.56.1
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8006203Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8037351Z Temporarily overriding HOME='/home/runner/work/_temp/7fbd9577-53a3-45a0-b1e7-be6da8932fc3' before making global git config changes
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8039156Z Adding repository directory to the temporary git global config as a safe directory
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8043644Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8102040Z Deleting the contents of '/home/runner/work/bitume/bitume'
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8107856Z ##[group]Initializing the repository
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8113858Z [command]/usr/bin/git init /home/runner/work/bitume/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8236493Z hint: Using 'master' as the name for the initial branch. This default branch name
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8238664Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8245524Z hint: to use in all of your new repositories, which will suppress this warning,
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8247268Z hint: call:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8248245Z hint:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8249432Z hint: 	git config --global init.defaultBranch <name>
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8250819Z hint:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8252051Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8254558Z hint: 'development'. The just-created branch can be renamed via this command:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8256843Z hint:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8258374Z hint: 	git branch -m <name>
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8259745Z hint:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8261426Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8263777Z Initialized empty Git repository in /home/runner/work/bitume/bitume/.git/
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8269406Z [command]/usr/bin/git remote add origin https://github.com/M4D135/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8333270Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8334163Z ##[group]Disabling automatic garbage collection
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8339214Z [command]/usr/bin/git config --local gc.auto 0
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8391020Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8392931Z ##[group]Setting up auth
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8397643Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8444777Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8826691Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.8878529Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.9125101Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.9172571Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.9403703Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.9456507Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.9469518Z ##[group]Fetching the repository
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:32.9471299Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +02e83f674b2fead0f1a395eeccc125423eb23f9e:refs/remotes/origin/main
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0846582Z From https://github.com/M4D135/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0847509Z  * [new ref]         02e83f674b2fead0f1a395eeccc125423eb23f9e -> origin/main
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0853834Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0854687Z ##[group]Determining the checkout info
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0855806Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0860420Z [command]/usr/bin/git sparse-checkout disable
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0928889Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0971301Z ##[group]Checking out the ref
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:43.0977083Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.1204983Z Updating files:  81% (4673/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.1245610Z Updating files:  82% (4724/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.1440373Z Updating files:  83% (4781/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.1497586Z Updating files:  84% (4839/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.1662601Z Updating files:  85% (4896/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.1799693Z Updating files:  86% (4954/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.2881606Z Updating files:  87% (5012/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.3542283Z Updating files:  88% (5069/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4015018Z Updating files:  89% (5127/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4182461Z Updating files:  90% (5184/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4325672Z Updating files:  91% (5242/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4378476Z Updating files:  92% (5300/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4426913Z Updating files:  93% (5357/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4475873Z Updating files:  94% (5415/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4548998Z Updating files:  95% (5472/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4625213Z Updating files:  96% (5530/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4670991Z Updating files:  97% (5588/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4721691Z Updating files:  98% (5645/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4777043Z Updating files:  99% (5703/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4777719Z Updating files: 100% (5760/5760)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4846332Z Updating files: 100% (5760/5760), done.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4846767Z Switched to a new branch 'main'
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4855466Z branch 'main' set up to track 'origin/main'.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.4951408Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5017705Z [command]/usr/bin/git log -1 --format=%H
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5058823Z 02e83f674b2fead0f1a395eeccc125423eb23f9e
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5082915Z ##[group]Removing auth
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5095846Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5132024Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5377620Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5415260Z http.https://github.com/.extraheader
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5425409Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5478004Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5732731Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.5786003Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6050812Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6420054Z ##[group]Run actions/setup-node@v4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6420361Z with:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6420561Z   node-version: 24
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6420778Z   always-auth: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6420995Z   check-latest: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6423392Z   token: ***
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6423601Z env:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6423788Z   LOT: 2
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6423978Z   NOMBRE_LOTS: 4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6424180Z   LC_ALL: C
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.6424580Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.8020928Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.8026407Z (node:2525) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.8027325Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:44.8029516Z ##[group]Environment details
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.1877629Z node: v24.22.3
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.1878069Z npm: 11.19.1
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.1878438Z yarn: 1.22.22
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.1879278Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2028930Z ##[group]Run mkdir -p qualification
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2029333Z ^[[36;1mmkdir -p qualification^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2029713Z ^[[36;1m# Le bilan compare cette empreinte au HTML reconstruit.^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2030154Z ^[[36;1mexport BITUME_HTML="$GITHUB_WORKSPACE/dist/bitume.html"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2030632Z ^[[36;1msha256sum dist/bitume.html > "qualification/html-lot-${LOT}.sha256"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2031074Z ^[[36;1mresultats="qualification/lot-${LOT}.tsv"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2031378Z ^[[36;1m: > "$resultats"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2031620Z ^[[36;1mshopt -s nullglob^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2031889Z ^[[36;1msuites=(verifications/*.test.mjs)^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2032400Z ^[[36;1mtest "${#suites[@]}" -ge "$NOMBRE_LOTS"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2032690Z ^[[36;1mechoue=0^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2032976Z ^[[36;1mfor ((i=LOT-1; i<${#suites[@]}; i+=NOMBRE_LOTS)); do^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2033316Z ^[[36;1m  suite="${suites[i]}"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2033700Z ^[[36;1m  journal="qualification/$(basename "$suite" .test.mjs).log"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2034098Z ^[[36;1m  if node "$suite" > "$journal" 2>&1; then^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2034906Z ^[[36;1m    statut=PASS^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2035161Z ^[[36;1m  else^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2035369Z ^[[36;1m    statut=FAIL^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2035597Z ^[[36;1m    echoue=1^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2035822Z ^[[36;1m    tail -n 60 "$journal"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2036069Z ^[[36;1m  fi^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2036369Z ^[[36;1m  printf '%s\t%s\n' "$statut" "$suite" | tee -a "$resultats"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2036717Z ^[[36;1mdone^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2036918Z ^[[36;1mexit "$echoue"^[[0m
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2126007Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2126368Z env:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2126571Z   LOT: 2
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2126761Z   NOMBRE_LOTS: 4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2126967Z   LC_ALL: C
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.2127254Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:47.3716789Z PASS	verifications/aeriens-anticipation.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:54.6860709Z PASS	verifications/animaux-catalogue.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:48:58.8179268Z PASS	verifications/arbres-feuilles-integration.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:00.0915344Z PASS	verifications/aspiration-physx.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:00.1693042Z PASS	verifications/autoconfig.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:00.2236756Z PASS	verifications/banc-horloge.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:02.0979065Z PASS	verifications/botanique-couronne.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:03.3783651Z PASS	verifications/cadence.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:03.9013991Z PASS	verifications/captures-habitacle.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:19.3885965Z PASS	verifications/captures-pierres.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:19.4911390Z PASS	verifications/carene.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:19.5664520Z PASS	verifications/chaussee-preparation.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:25.4450452Z PASS	verifications/chronometrage.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:34.2749024Z PASS	verifications/cinema-trajectoires.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:37.7655607Z PASS	verifications/cockpit-mecanique.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:37.8192373Z PASS	verifications/commandes-manette.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:37.9261667Z PASS	verifications/conditions-integration.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:38.1054273Z PASS	verifications/contacts.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:38.9711923Z PASS	verifications/couverts-joints-courbes.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2599432Z node:internal/modules/run_main:107
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2600108Z     triggerUncaughtException(
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2600631Z     ^
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2600889Z 
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2602260Z AssertionError [ERR_ASSERTION]: Val-Brûlé : durée construction 159.6 ms < 150 ms
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2603906Z     at file:///home/runner/work/bitume/bitume/verifications/decor-allocation.test.mjs:26:10
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2605162Z     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2605890Z     at async node:internal/modules/esm/loader:647:26
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2607232Z     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2608046Z   generatedMessage: false,
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2608485Z   code: 'ERR_ASSERTION',
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2608952Z   actual: false,
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2609398Z   expected: true,
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2609773Z   operator: '==',
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2610151Z   diff: 'simple'
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2610519Z }
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2610706Z 
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2610881Z Node.js v24.22.3
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.2612474Z FAIL	verifications/decor-allocation.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.5420513Z FAIL Val-Brûlé : décor construit en moins de 150 ms: 156 ms
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:39.5433604Z FAIL	verifications/decor.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:40.0532042Z PASS	verifications/demos-course-virages.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:40.1526680Z PASS	verifications/determinisme-scenes.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:45.5135393Z PASS	verifications/echappement.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:45.5515831Z PASS	verifications/embruns.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:45.6402686Z PASS	verifications/faune-visibilite.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:49.4828720Z PASS	verifications/forets-parcelles.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:49.5389951Z PASS	verifications/glissiere-rebond.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:49.9097157Z PASS	verifications/herbe-gpu.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:50.1015209Z PASS	verifications/hud-pneus.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:50.2735381Z PASS	verifications/ia-reprise.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:58.2466455Z PASS	verifications/islande.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:49:59.3936895Z PASS	verifications/larche-maisons-stura.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:01.9258130Z PASS	verifications/main-articulations.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:04.0498059Z PASS	verifications/marseille-et-stands.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:06.1248831Z PASS	verifications/mecaniciens-en-feu.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:13.0907333Z PASS	verifications/meteo-couverts-traits.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:13.4788109Z PASS	verifications/minimap-zoom.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:13.6257894Z PASS	verifications/monaco-portail.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:16.6337728Z PASS	verifications/monaco-voirie.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:18.8550622Z PASS	verifications/nature-preparation.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:22.7489030Z PASS	verifications/ombres.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:22.8341193Z PASS	verifications/perte-rendu-webgpu.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:28.5007793Z PASS	verifications/physique-rallye.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:57.0272840Z PASS	verifications/physx-circuits.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:57.1241170Z PASS	verifications/physx-reseau.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:50:58.5674055Z PASS	verifications/pietraporzio-bdtre.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:26.6053683Z PASS	verifications/pilote-exterieur.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:26.6681848Z PASS	verifications/pilote-surfaces.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:26.8143266Z PASS	verifications/pneus-reseau-integration.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:28.5759532Z PASS	verifications/pontons-ouies-126ck.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:28.6584848Z PASS	verifications/qualite.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:34.2942529Z PASS	verifications/realisateur.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:35.7182375Z PASS	verifications/relectures-phase2.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:35.8014783Z PASS	verifications/reprise-recul.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:37.5391153Z PASS	verifications/roues-detail.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:43.2809704Z PASS	verifications/route-sans-fin-continuite.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:49.5950034Z PASS	verifications/route-sans-fin-flux-nature.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:51:54.5684682Z PASS	verifications/route-sans-fin-soleil.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:19.9619963Z PASS	verifications/saisons-cache.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:23.5033100Z PASS	verifications/saute-vent-carrosserie.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:42.0957819Z PASS	verifications/solides-physx-geometrie.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:42.5951210Z PASS	verifications/son-aspiration.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:53.4297000Z PASS	verifications/stands.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:53.5140384Z PASS	verifications/survol-obstacles.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:56.5749819Z PASS	verifications/traces.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:57.4321680Z PASS	verifications/troncs.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:57.6855373Z PASS	verifications/usure-pneus.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:57.7656889Z PASS	verifications/vibrations.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:57.8990095Z PASS	verifications/visites-navigateur.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:52:58.0637423Z PASS	verifications/vitre-impacts.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4215696Z PASS	verifications/voiture-205.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4585621Z PASS	verifications/xbox-pointeur.test.mjs
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4604772Z ##[error]Process completed with exit code 1.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4701071Z ##[group]Run actions/upload-artifact@v4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4701383Z with:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4701585Z   name: rapports-lot-2
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4701814Z   path: qualification/
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4702043Z   if-no-files-found: error
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4702460Z   overwrite: true
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4702672Z   retention-days: 1
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4702889Z   compression-level: 6
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4703120Z   include-hidden-files: false
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4703356Z env:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4703539Z   LOT: 2
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4703726Z   NOMBRE_LOTS: 4
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4703940Z   LC_ALL: C
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.4704134Z ##[endgroup]
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.6450774Z (node:3377) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.6451614Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.6658735Z With the provided path, there will be 75 files uploaded
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.7958812Z Artifact name is valid!
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.7959905Z Root directory input is valid!
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:22.9884518Z Beginning upload of artifact content to blob storage
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.0751941Z (node:3377) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.1374058Z Uploaded bytes 51107
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.1558802Z Finished uploading artifact content to blob storage!
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.1560185Z SHA256 digest of uploaded artifact zip is a1cc0d64f533ce7203356d1b78dba6a594dc7d8c682ead37da3cc9adb76e5b54
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.1561220Z Finalizing artifact upload
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.5024869Z Artifact rapports-lot-2.zip successfully finalized. Artifact ID 15611059189
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.5026052Z Artifact rapports-lot-2 has been successfully uploaded! Final size is 51107 bytes. Artifact ID is 15611059189
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.5031967Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/46895457721/artifacts/15611059189
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.5277684Z Post job cleanup.
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6149300Z [command]/usr/bin/git version
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6195329Z git version 2.56.1
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6241996Z Temporarily overriding HOME='/home/runner/work/_temp/a34ebb78-c934-4a9b-bf39-3161d8088c92' before making global git config changes
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6243740Z Adding repository directory to the temporary git global config as a safe directory
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6246564Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6290471Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6330678Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6631895Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6685025Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.6965441Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.7013827Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.7471410Z Cleaning up orphan processes
+Suites Node · lot 2/4	UNKNOWN STEP	2026-12-02T13:53:23.7879402Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+qualification	Vérifier le total, les journaux et les empreintes des lots	﻿2026-12-02T14:00:33.5785086Z ##[group]Run suites=(verifications/*.test.mjs)
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5785755Z ^[[36;1msuites=(verifications/*.test.mjs)^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5786317Z ^[[36;1mprintf '%s\n' "${suites[@]}" > qualification/SUITES-ATTENDUES.txt^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5786900Z ^[[36;1mresultats=qualification/RESULTATS.tsv^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5787310Z ^[[36;1m: > "$resultats"^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5787773Z ^[[36;1mincomplet=0^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5788137Z ^[[36;1mfor lot in 1 2 3 4; do^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5788784Z ^[[36;1m  cat "qualification/lot-${lot}.tsv" >> "$resultats" || incomplet=1^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5789478Z ^[[36;1m  cmp qualification/SHA256SUMS.txt "qualification/html-lot-${lot}.sha256" || incomplet=1^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5790119Z ^[[36;1mdone^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5790671Z ^[[36;1mdiff -u qualification/SUITES-ATTENDUES.txt <(cut -f2 "$resultats" | sort) || incomplet=1^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5791255Z ^[[36;1mfor suite in "${suites[@]}"; do^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5791763Z ^[[36;1m  journal="qualification/$(basename "$suite" .test.mjs).log"^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5792493Z ^[[36;1m  if [[ ! -f "$journal" ]]; then echo "Journal manquant : $suite"; incomplet=1; fi^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5793022Z ^[[36;1mdone^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5793436Z ^[[36;1mawk -F '\t' -v prevues="${#suites[@]}" '^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5793955Z ^[[36;1m  $1 == "PASS" { ok++ } $1 == "FAIL" { ko++ }^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5794378Z ^[[36;1m  END {^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5795018Z ^[[36;1m    printf "Suites prévues : %d\nRésultats reçus : %d\nSuites réussies : %d\nSuites en échec : %d\n", prevues, NR, ok, ko^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5795719Z ^[[36;1m    exit !(NR == prevues && ok == prevues)^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5796204Z ^[[36;1m  }' "$resultats" | tee qualification/RESUME.txt || incomplet=1^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5796965Z ^[[36;1mcat qualification/RESUME.txt >> "$GITHUB_STEP_SUMMARY"^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5797470Z ^[[36;1mexit "$incomplet"^[[0m
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5819621Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5820186Z env:
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5820527Z   LC_ALL: C
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:33.5820877Z ##[endgroup]
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:34.3906276Z Suites prévues : 290
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:34.3907097Z Résultats reçus : 290
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:34.3907840Z Suites réussies : 287
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:34.3908840Z Suites en échec : 3
+qualification	Vérifier le total, les journaux et les empreintes des lots	2026-12-02T14:00:34.3947248Z ##[error]Process completed with exit code 1.

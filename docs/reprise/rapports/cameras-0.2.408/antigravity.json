@@ -1,0 +1,17 @@
+{
+  "outil": "Antigravity CLI",
+  "modele": "gemini-4-hydrogen-low",
+  "effort": "low",
+  "objet": "Examiner le repère du regard arrière et les obstacles propres aux deux modèles. Placement, intégration et essais effectués dans BITUME.",
+  "conversation_id": "1b0ab465-b933-4960-be19-610fd48a3c23",
+  "status": "SUCCESS",
+  "duration_seconds": 22.162623,
+  "num_turns": 1,
+  "usage": {
+    "input_tokens": 12786,
+    "output_tokens": 1297,
+    "thinking_tokens": 652,
+    "cache_read_tokens": 0,
+    "total_tokens": 14083
+  }
+}
