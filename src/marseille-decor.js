@@ -958,21 +958,26 @@
           const hD = terr ? terr.sol(wx, wz - 4) : wy, hU = terr ? terr.sol(wx, wz + 4) : wy;
           if (Math.hypot((hL - hR) / 8, (hD - hU) / 8) > 0.65) continue;
 
-          const estCypres = h3 > 0.76;
-          const estPin = !estCypres && h3 > 0.42;
+          const estPrado = s > 4950 && dist < 44;
+          const estCypres = estPrado ? false : h3 > 0.76;
+          const estPin = estPrado ? false : (!estCypres && h3 > 0.42);
           const essence = estCypres ? 'conifere' : estPin ? 'pin' : 'feuillu';
           const taille = (estCypres ? 11.0 : estPin ? 11.5 : 9.8) + h2 * 5.2;
-          const rL = taille * (estCypres ? 0.36 : estPin ? 0.92 : 0.88);
+          const rL = taille * (estCypres ? 0.36 : estPin ? 0.92 : 0.92);
           const col = estCypres
             ? [0.10 + h2 * 0.04, 0.24 + h3 * 0.05, 0.09 + h1 * 0.03]
             : estPin
               ? [0.15 + h2 * 0.06, 0.33 + h3 * 0.07, 0.12 + h1 * 0.04]
-              : [0.18 + h2 * 0.06, 0.36 + h3 * 0.06, 0.14 + h1 * 0.04];
+              : [0.19 + h2 * 0.06, 0.38 + h3 * 0.06, 0.13 + h1 * 0.04];
+          const ecorce = essence === 'feuillu'
+            ? [0.54 + h1 * 0.06, 0.51 + h2 * 0.05, 0.42 + h3 * 0.05]
+            : [.34, .22, .14];
           const modeles = B.botanique.modeles(essence, qArbre, {
             p: [wx, wy + taille * .5, wz], s: [rL, taille, rL], r: [0, h1 * PI * 2, 0],
           }, {couleur:saison && B.saisons ? B.saisons.teinte(saison, essence === 'feuillu' ? 'feuillage-caduque' : 'feuillage-persistant', col, wx, wz) : col,
-            nu:essence === 'feuillu' && saison?.id === 'hiver', ecorce:[.34,.22,.14], variante:Math.floor(h2*B.botanique.VARIANTES)});
+            nu:essence === 'feuillu' && saison?.id === 'hiver', ecorce, variante:Math.floor(h2*B.botanique.VARIANTES)});
           modeles.proche[0].hauteurArbre = taille;
+          modeles.proche[0].especeMarseille = essence === 'feuillu' ? 'platane' : estCypres ? 'cypres' : 'pin';
           (outils.ajouterArbre || ajouter)(modeles.proche, modeles.loin, wx, wz);
         }
       }

@@ -19,9 +19,10 @@ const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
 const browser=await chromium.launch({executablePath:process.env.BITUME_CHROMIUM||process.env.CHROME,headless:true,args:['--enable-gpu','--disable-gpu-watchdog']});
 mkdirSync(destination,{recursive:true});
+const saisonDemandee=process.env.BITUME_SAISON||'ete';
 const rapport={html:basename(html),sha256:createHash('sha256').update(readFileSync(html)).digest('hex'),temoin:avant?.sha256,
-  resolution:[1120,700,1],conditions:'WebGL2, été, soleil, jour, qualité Fine, F1, horloge rAF pilotée, vue cockpit puis deux caméras libres. Les compteurs couvrent toutes les passes de la dernière image.',
-  circuits:[],erreurs:[]};
+  resolution:[1120,700,1],conditions:`WebGL2, ${saisonDemandee}, soleil, jour, qualité Fine, F1, horloge rAF pilotée, vue cockpit puis deux caméras libres. Les compteurs couvrent toutes les passes de la dernière image.`,
+  circuits:[],erreurs:[],saison:saisonDemandee};
 const garder=()=>writeFileSync(join(destination,'rapport.json'),JSON.stringify(rapport,null,2)+'\n');
 async function ouvrir(){
   const page=await browser.newPage({viewport:{width:1120,height:700},deviceScaleFactor:1});
@@ -88,19 +89,19 @@ try {
   for(const id of liste.filter(v=>!filtre||filtre.split(',').includes(v))){
     const page=await ouvrir(),ancien=avant?.circuits.find(r=>r.id===id);
     try {
-      await page.evaluate(async({id})=>{
+      await page.evaluate(async({id,saisonDemandee})=>{
         await FPhysX.init();
         const J=BITUME_JEU;
         J.pauseAuto=false;J.reglages.vehicule='monoplace';J.reglages.demo='non';
         // La séance ouverte restaure les réglages précédant reference() pendant son chargement.
-        if(id==='sans-fin')Object.assign(J.reglages,{qualite:'high',meteo:'soleil',saison:'ete',moment:'jour',
+        if(id==='sans-fin')Object.assign(J.reglages,{qualite:'high',meteo:'soleil',saison:saisonDemandee,moment:'jour',
           saisonMode:'manuel',meteoMode:'manuel',momentMode:'manuel',vue:'cockpit',retro:'non'});
-        J.reference({circuit:Math.max(0,J.CATALOGUE.findIndex(c=>c.id===id)),graine:31,meteo:'sec',moment:'jour',saison:'ete',qualite:'high',vue:'cockpit',retro:'non',pilote:false,vitesse:0,depart:160});
+        J.reference({circuit:Math.max(0,J.CATALOGUE.findIndex(c=>c.id===id)),graine:31,meteo:'sec',moment:'jour',saison:saisonDemandee,qualite:'high',vue:'cockpit',retro:'non',pilote:false,vitesse:0,depart:160});
         if(id==='sans-fin'){
           window.finPrepa=null;
-          J.preparer({type:'sans-fin',conditions:{meteo:'soleil',moment:'jour',saison:'ete'}}).then(()=>{window.finPrepa=true;}).catch(e=>{window.finPrepa=String(e);});
+          J.preparer({type:'sans-fin',conditions:{meteo:'soleil',moment:'jour',saison:saisonDemandee}}).then(()=>{window.finPrepa=true;}).catch(e=>{window.finPrepa=String(e);});
         }
-      },{id});
+      },{id,saisonDemandee});
       if(id==='sans-fin'){
         const limite=Date.now()+180000;
         while(!await page.evaluate(()=>window.finPrepa)&&Date.now()<limite){await page.evaluate(()=>__BITUME_CAPTURE.avancer(16));await page.waitForTimeout(20);}
@@ -118,10 +119,14 @@ try {
           vegetation:{reglage:J.reglages.vegetation,palier:S.sc.palier,qualite:S.sc.vegetationQualite},
           ref:S.reference,reglages:{vue:J.reglages.vue,qualite:J.reglages.qualite,saison:J.reglages.saison,meteo:J.reglages.meteo,moment:J.reglages.moment,phase:S.meteo?.phase,saisonLocale:S.saisonLocale?.id||S.nature?.saison?.id},semence:c.graine,fenetre:c.sansFinFenetre||null,render:gl.getParameter(r?r.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};
       },{s:sujet.s,id});
-      assert.equal(circuit.reglages.qualite,'high');assert.equal(circuit.reglages.saison,'ete');
+      assert.equal(circuit.reglages.qualite,'high');assert.equal(circuit.reglages.saison,saisonDemandee);
       assert.equal(circuit.reglages.phase,'clair');
       if(ancien){
-        assert.deepEqual(circuit.reglages,ancien.reglages);
+        if(ancien.reglages.saison!==saisonDemandee){
+          assert.deepEqual({...circuit.reglages,saison:ancien.reglages.saison,saisonLocale:ancien.reglages.saisonLocale},ancien.reglages);
+        }else{
+          assert.deepEqual(circuit.reglages,ancien.reglages);
+        }
         assert.equal(circuit.semence,ancien.semence);
         assert.deepEqual(circuit.fenetre,ancien.fenetre);
       }
