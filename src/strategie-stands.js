@@ -52,7 +52,7 @@
     if (!eligible(co, v)) return false;
     const p = v.ia.stand;
     const x = ecart(co.c, co.c.stands.debut, v.etat.s);
-    return p.phase === 'approche' && x >= 0 && co.phase === 'course' && co.drapeau == null ||
+    return p.phase === 'approche' && x >= 0 && (v.arriveeApresStand || co.phase === 'course' && co.drapeau == null) ||
       p.phase === 'voie' || p.phase === 'service' ||
       p.phase === 'sortie' && !!v.etat.stands;
   }
@@ -140,7 +140,7 @@
     }
     if (p.phase === 'repos' && !engager(co, v, p, S, SURFACE, maintenant)) return null;
     const st = e.stands;
-    if (!st && p.phase === 'approche' && (co.drapeau != null || co.phase !== 'course')) p.phase = 'degager';
+    if (!st && !v.arriveeApresStand && p.phase === 'approche' && (co.drapeau != null || co.phase !== 'course')) p.phase = 'degager';
     if (st && p.phase !== 'degager') {
       p.vuStand = true;
       if (st.phase === 'voie') p.phase = 'voie';

@@ -3,8 +3,8 @@
    arrivé au stand, on a des mécanos qui viennent éteindre avec des extincteurs ».
    - Simulation (src/course.js, à chaque pas, pour la voiture d'un joueur sur la Route sans fin) : la chauffe monte pied
      au plancher (du froid au feu en 50 s), redescend pied levé et à l'arrêt. Au plein, le feu prend : petite flamme,
-     puis brasier en une vingtaine de secondes ; il coûte jusqu'à 45 % de la puissance, et un brasier tenu 15 s perd la
-     voiture. Rien ne l'éteint sur la route : à l'arrêt au box, les mécaniciens arrivent avec leurs extincteurs, la
+     puis brasier en une vingtaine de secondes. La puissance tombe d'abord à 55 %, puis l'intégrité continue à baisser.
+     Sur la Route sans fin, un plein brasier tenu 15 s perd la voiture. Rien ne l'éteint sur la route : à l'arrêt au box, les mécaniciens arrivent avec leurs extincteurs, la
      poudre l'étouffe en un peu plus de 2 s, puis le moteur refroidit pendant le service.
    - Dessin (src/jeu.js, à chaque image) : langues de flamme au-dessus du moteur, une de plus à chaque palier du feu,
      couchées par le vent de la course et vacillantes, fonction du seul temps de l'image (la même flamme à 30, 60 ou

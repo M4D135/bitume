@@ -11,14 +11,14 @@ import { chargerPhysX } from './helpers/physx-runtime.mjs';
 
 const require = createRequire(import.meta.url);
 for (const f of ['circuit', 'route-des-cimes', 'conduite', 'degats', 'contacts', 'obstacles', 'botanique', 'ecologie', 'saisons',
-  'vegetation', 'bords', 'carene', 'decor', 'meteo', 'strategie-stands', 'course', 'solides-physx', 'physique']) require('../src/' + f + '.js');
+  'vegetation', 'bords', 'carene', 'decor', 'meteo', 'feu-moteur', 'strategie-stands', 'course', 'solides-physx', 'physique']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, X = globalThis.FPhysX = await chargerPhysX(), DT = 1 / 120;
 const NEUTRE = Object.freeze({ gaz: 0, frein: 0, volant: 0, derive: false, haut: false, bas: false, boite: 'auto', aide: 0 });
 const FREIN = Object.freeze({ ...NEUTRE, frein: 1 }), GAZ = Object.freeze({ ...NEUTRE, gaz: 1 });
 const src = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const CATALOGUE = new Function(src.match(/  const CATALOGUE = \[[\s\S]*?\n  \];/)[0] + '; return CATALOGUE;')();
 const resultats = [], circuits = new Map();
-const fichiers = ['src/route-des-cimes.js', 'src/course.js', 'src/strategie-stands.js', 'src/physique.js', 'src/conduite.js', 'src/solides-physx.js',
+const fichiers = ['src/route-des-cimes.js', 'src/feu-moteur.js', 'src/course.js', 'src/strategie-stands.js', 'src/physique.js', 'src/conduite.js', 'src/solides-physx.js',
   'src/circuit.js', 'src/decor.js', 'src/bords.js', 'src/ferro/physx-runtime.js',
   'verifications/physx-stands.test.mjs', 'verifications/helpers/physx-runtime.mjs'];
 const empreintes = Object.fromEntries(fichiers.map(f => [f, createHash('sha256').update(readFileSync(new URL('../' + f, import.meta.url))).digest('hex')]));
@@ -191,6 +191,62 @@ for (const id of ['val-brule', 'route-des-cimes']) for (const meteo of ['sec', '
     assert.deepEqual(calls, { pose: 0, vitesse: 0, rotation: 0 });
     return { meteo, dureeTrajet: co.horloge - debut, dureeService: fin - service.t, dureeDemandee: service.duree,
       maxMouvementService, monteApres: e.pneus, vitesseFinale: e.v, ecritures: calls };
+  } finally { B.physique.liberer(co); B.meteo.actuel = null; }
+});
+
+verifier('PhysX : IA en feu sur pneus neufs au dernier tour, extinction et réparation au vrai box', () => {
+  const { co, v, e } = reelle('val-brule', 'sec', 8, true), ecritures = surveillerEcritures(co);
+  try {
+    v.tours = co.toursTotal - 1;
+    for (const roue of e.etatPneus) roue.usure = 0;
+    B.feuMoteur.enflammer(e, B.feuMoteur.PARAMS.chocFeu);
+    let poudre = false, ligne = null, entree = null, reparation = null, arrivees = 0;
+    avancer(co, 120, FREIN, ev => {
+      for (const x of ev) if (x.id === v.id) {
+        if (x.type === 'tour') ligne = co.temps;
+        if (x.type === 'arrivee') { arrivees++; assert(reparation !== null); }
+        if (x.type !== 'stand') continue;
+        if (x.phase === 'entree') { entree = co.temps; assert.equal(v.ia.stand.motif, 'feu'); }
+        if (x.phase === 'repare') reparation = co.temps;
+        assert.notEqual(x.phase, 'annule');
+      }
+      poudre ||= !!e.stands?.poudre;
+      if (e.stands?.phase === 'service' && (e.feu > 0 || e.stands.poudre)) assert.equal(e.carburant, e.stands.carburantAvant);
+      if (v.fini) return false;
+    });
+    assert(ligne !== null && entree !== null && poudre && reparation > ligne, JSON.stringify({ ligne, entree, poudre, reparation, phase: v.ia.stand.phase }));
+    assert.equal(arrivees, 1); assert.equal(v.fini, true); assert.equal(v.tempsFinal, reparation);
+    assert.equal(e.feu, 0); assert.equal(B.feuMoteur.puissance(e), 1); assert.equal(e.servicePneus, 1);
+    assert.deepEqual(ecritures, { pose: 0, vitesse: 0, rotation: 0 });
+    return { ligne, entree, reparation, tempsFinal: v.tempsFinal, poudre, ecritures };
+  } finally { B.physique.liberer(co); B.meteo.actuel = null; }
+});
+
+for (const feu of [false, true]) verifier('PhysX : classement à la fermeture de course, IA ' + (feu ? 'en feu en approche' : 'saine'), () => {
+  const { co, v, e } = reelle('val-brule', 'sec', 8, true);
+  try {
+    v.tours = co.toursTotal - 1;
+    for (const roue of e.etatPneus) roue.usure = 0;
+    if (feu) B.feuMoteur.enflammer(e, B.feuMoteur.PARAMS.chocFeu);
+    let ligne = null, arrivees = 0;
+    avancer(co, 120, FREIN, ev => {
+      for (const x of ev) if (x.id === v.id) {
+        if (x.type === 'arrivee') arrivees++;
+        if (x.type === 'tour') {
+          ligne = co.temps;
+          if (!feu) { assert(v.fini); continue; }
+          assert(v.arriveeApresStand && !v.fini);
+          // La ligne vient d’être franchie. Le délai des autres pilotes expire avant le service.
+          co.joueur.fini = true; co.joueur.tempsFinal = co.drapeau = co.temps - 8;
+          co.phase = 'arrivee';
+        }
+      }
+      if (v.fini) return false;
+    });
+    assert(ligne !== null); assert.equal(arrivees, 1); assert.equal(v.fini, true); assert.equal(e.servicePneus, 0);
+    if (feu) { assert(co.termine && e.feu > 0); assert(v.tempsFinal > ligne); }
+    else assert(Math.abs(v.tempsFinal - ligne) < DT);
+    return { ligne, tempsFinal: v.tempsFinal, service: e.servicePneus, feu: e.feu || 0 };
   } finally { B.physique.liberer(co); B.meteo.actuel = null; }
 });
 

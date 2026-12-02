@@ -657,6 +657,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
   }
 
+  function arretFeuEngage(v) {
+    const plan = v.ia?.stand;
+    return (v.etat.feu > 0 || v.etat.integriteMoteur < 1) && plan?.motif === 'feu' &&
+      (plan.phase === 'approche' || plan.phase === 'voie' || plan.phase === 'service');
+  }
+  function classerArrivee(course, v, tPassage, ev) {
+    delete v.arriveeApresStand;
+    v.fini = true; v.tempsFinal = tPassage; course.finisseurs++;
+    if (course.drapeau === null) course.drapeau = tPassage;
+    ev.push({ type: 'arrivee', id: v.id, position: course.finisseurs });
+    if (v.joueur) course.phase = 'arrivee';
+  }
   function passageLigne(course, v, tPassage, ev) {
     if (v.abandon) return;
     if (course.c.ouvert) {
@@ -699,10 +711,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       if (valide && (course.fantome.temps === null || temps < course.fantome.temps)) course.fantome = { meilleur: { donnees: course.enreg.donnees.slice(0, course.enreg.n * 4), terre: course.enreg.terre.length ? Float32Array.from(course.enreg.terre) : null, n: course.enreg.n }, temps };
       course.enreg.n = 0; course.enreg.prochain = 0; course.enreg.terre.length = 0;
     } else if (!v.fini && (v.tours >= course.toursTotal || course.drapeau !== null)) {
-      v.fini = true; v.tempsFinal = tPassage; course.finisseurs++;
-      if (course.drapeau === null) course.drapeau = tPassage;
-      ev.push({ type: 'arrivee', id: v.id, position: course.finisseurs });
-      if (v.joueur) course.phase = 'arrivee';
+      if (!v.distant && ((!v.joueur && !v.humain) || v.reprise) && arretFeuEngage(v)) {
+        // Certains stands sont juste après la ligne. L'IA a déjà engagé son arrêt ;
+        // laisser le corps rouler jusqu'au box et compter le temps de réparation.
+        v.arriveeApresStand = true;
+      } else classerArrivee(course, v, tPassage, ev);
     }
   }
 
@@ -863,7 +876,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
     const st = e.stands;
     if (!st) {
-      if (course.phase !== 'course' || course.temps < 5 || e.recuperation || e.accident || e.saut) return;
+      if ((course.phase !== 'course' && !v.arriveeApresStand) || course.temps < 5 || e.recuperation || e.accident || e.saut) return;
       // on ne reprend pas un deuxième arrêt sans être sorti de la voie : sinon la voiture tournerait en boucle
       // « réparée, re-entrée » tant qu'elle traîne le long du garage
       if (e.standsSortie) { if (!dansLaVoie(course.c, e, S)) e.standsSortie = false; return; }
@@ -1102,7 +1115,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const x = ev[k], w = x.type === 'casse' ? V[x.id] : null;
       if (w && !w.distant && B.feuMoteur.enflammer(w.etat, x.force)) ev.push({ type: 'explosion', id: x.id, choc: true, force: x.force });
     }
-    if (!retenue) for (let i = 0; i < V.length; i++) stands(course, V[i], dt, ev);
+    if (!retenue) for (const v of V) {
+      stands(course, v, dt, ev);
+      if (v.arriveeApresStand && !v.fini && !v.abandon && !arretFeuEngage(v)) classerArrivee(course, v, t0 + dt, ev);
+    }
     if (!retenue && !lance) course.temps = t0 + dt;
 
     // Franchissements de ligne (interpolés dans le pas) et progression continue
@@ -1150,7 +1166,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       let humains = 0, enPiste = false, arrivee = j.fini ? j.tempsFinal : -Infinity;
       for (let i = 0; i < V.length; i++) { const v = V[i]; if (v.humain) { humains++; if (!v.fini && !v.abandon) enPiste = true; else if (v.fini) arrivee = Math.max(arrivee, v.tempsFinal); } }
       const attendre = humains > 0 && enPiste && course.temps - course.drapeau < 2 * delai;
-      if (!attendre && ((arrivee > -Infinity && course.temps - arrivee >= 8) || course.temps - course.drapeau >= delai)) course.termine = true;
+      if (!attendre && ((arrivee > -Infinity && course.temps - arrivee >= 8) || course.temps - course.drapeau >= delai)) {
+        // La fermeture du classement ne prolonge pas la course. Une IA ayant déjà
+        // passé la ligne garde son arrivée, même si le box est resté inaccessible.
+        for (const v of V) if (v.arriveeApresStand && !v.fini && !v.abandon) classerArrivee(course, v, course.temps, ev);
+        course.termine = true;
+        majClassement(course);
+      }
     }
     return ev;
   }
