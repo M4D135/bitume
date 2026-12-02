@@ -2511,6 +2511,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const distances = new Float64Array(lots.length), visites = new Uint32Array(lots.length);
     let passage = 0, curseur = 0;
     for (let i = 0; i < lots.length; i++) {
+      if (lots[i].foret) continue; // Le BVH de chaque vue ouvre la forêt dans son propre champ.
       const {centre, rayon} = lots[i];
       if (!centre || !Number.isFinite(rayon) || rayon > taille * 2) { grands.push(i); continue; }
       const x0 = Math.floor((centre[0] - rayon) / taille), x1 = Math.floor((centre[0] + rayon) / taille);
@@ -3539,18 +3540,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
       // Rochers en montagne : en mode organique, ancrage sur le coin le plus bas pour zéro bloc flottant sur pente.
       if (th.montagnes) for (let k = 0; k < 160; k++) {
-        const x = bx0 + r() * (bx1 - bx0), z = bz0 + r() * (bz1 - bz0), q = interroger(x, z, 200);
+        // Une fenêtre peut gagner des arbres ou des maisons sur son autre extrémité.
+        // Chaque roche garde donc sa propre graine absolue sur la Route sans fin.
+        const tirerRoche=paysage?alea(g ^ Math.imul(k+1, 0x134ac5b)):r;
+        const x = bx0 + tirerRoche() * (bx1 - bx0), z = bz0 + tirerRoche() * (bz1 - bz0), q = interroger(x, z, 200);
         if (q.i >= 0 && q.d < 34) continue;
-        const y = terrain.sol(x, z), t = 2 + r() * 7;
-        const fM = r() < .5 ? 'octa' : 'sphere';
+        const y = terrain.sol(x, z), t = 2 + tirerRoche() * 7;
+        const fM = tirerRoche() < .5 ? 'octa' : 'sphere';
         const shapeM = organique ? B.lieux.rocherPour('montagne', (g ^ Math.imul(k + 1, 1319)) >>> 0) : fM;
-        const sx = t * (1 + r()), sz = t * (1 + r());
-        const rx = r(), ry = r() * 6, rz = r();
+        const sx = t * (1 + tirerRoche()), sz = t * (1 + tirerRoche());
+        const rx = tirerRoche(), ry = tirerRoche() * 6, rz = tirerRoche();
         if (surChemin?.(x,z,Math.hypot(sx,sz)*.5)) continue;
         if (organique) {
           const yBas = Math.min(y, terrain.sol(x - sx * .45, z - sz * .45), terrain.sol(x + sx * .45, z - sz * .45),
             terrain.sol(x - sx * .45, z + sz * .45), terrain.sol(x + sx * .45, z + sz * .45));
-          const teinteR = varier(th.roche, r, .35);
+          const teinteR = varier(th.roche, tirerRoche, .35);
           ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: 23, color: teinteR }], [], x, z);
         } else {
           ajouter([{ shape: shapeM, p: [x, y + t * .2, z], s: [sx, t, sz], r: [rx, ry, rz], mat: 9, color: th.roche }], [], x, z);
@@ -3895,6 +3899,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const bosquets = organique && options.vegetation === true && B.bosquets && vegetationQualite !== 'off'
       ? B.bosquets.construire(c, terrain, lots, interroger, ecologie, saison, vegetationQualite, { progressif: options.decorProgressif === true, decorCinema, horizon: horizonMode, surChemin }) : [];
     yield 'bosquets';
+    if (B.forets && organique && options.vegetation === true && vegetationQualite !== 'off') {
+      const forets = yield* B.forets.construireEtapes(c,terrain,lots,interroger,saison,{surChemin,vegetationQualite},cadence);
+      for (const lot of forets) bosquets.push(lot);
+    }
     if (B.vegetation && options.vegetation !== false && vegetationQualite !== 'off') {
       // Les biomes sans implantation sortent avant de demander la découpe des prairies.
       const prairie = vegetationQualite !== 'low' && !(!organique && (th.volcanique || th.aride || th.karstique || th.pacifique)) && !(organique && th.aride);
@@ -3969,6 +3977,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         brinsAccotements: v.brinsAccotements, brinsTerrain: v.brinsTerrain,
         aireAccotements: v.aireAccotements, aireTerrain: v.aireTerrain,
         aireNue: v.aireNue, aireRiche: v.aireRiche, brinsRiches: v.brinsRiches };
+      if(organique){
+        const semis=B.vegetation.divisionsSemis ** 2;
+        decor.vegetation.population={brins:v.brins*(1+semis), fougeres:v.fougeres*(1+semis),
+          taillis:v.taillis*(1+semis), fleurs:v.fleurs*(1+semis)};
+      }
     }
     yield 'vegetation';
     // Les solides PhysX et l'herbier conservent leurs listes ; aucune instance de

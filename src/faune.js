@@ -181,7 +181,7 @@
   // d'une préparation de la même scène et ne crée que l'état de la séance (pools des deux vues, lissages communs).
   function creer(c, decor, preparation) {
     const p = preparationDe(preparation, c, decor) ? preparation : preparer(c, decor);
-    return { habitats: p.habitats, index: p.index, montagne: p.montagne, activite: p.activite, preparation: p,
+    return { colonies:B.colonies?.insectes(p), habitats: p.habitats, index: p.index, montagne: p.montagne, activite: p.activite, preparation: p,
       vues: [vue(p.habitats.length), vue(p.habitats.length)], temps: null, nuit: 0, pluie: 0 };
   }
   function renseignerChamp(v, contexte, offset) {

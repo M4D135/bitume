@@ -1674,6 +1674,7 @@
     // vues : réserves d'objets et tampons de tri, allouées une fois pour le palier le plus riche
     const entites = total + etat.volants.reduce((s, v) => s + v.n, 0);
     etat.nEntites = entites;
+    if(B.colonies)etat.colonies=yield* B.colonies.oiseauxEtapes(etat);
     etat.volParOiseau = new Uint16Array(entites - total);
     etat.volants.forEach((f, index) => etat.volParOiseau.fill(index, f.premier, f.premier + f.n));
     etat.vues = [];
@@ -2115,6 +2116,34 @@
     if (reglage === 'profil' || !QUALITE_DE[reglage]) return QUALITE_DE[palier] || 'medium';
     return reglage;
   }
+  function appuyerAuSol(T,md,ps) {
+      const L = (md.q ? md.q.L : md.o.corps.long) * ps.echelle * .5, W = (md.q ? md.q.W : md.o.corps.rayon) * ps.echelle * 1.2;
+      const c = Math.cos(ps.cap), s = Math.sin(ps.cap);
+      PTS[0] = ps.x; PTS[1] = ps.z; PTS[2] = ps.x + c * L; PTS[3] = ps.z + s * L; PTS[4] = ps.x - c * L; PTS[5] = ps.z - s * L;
+      PTS[6] = ps.x - s * W; PTS[7] = ps.z + c * W; PTS[8] = ps.x + s * W; PTS[9] = ps.z - c * W; solPoints(T, 5);
+      const hF = HTS[1], hB = HTS[2], hR = HTS[3], hL = HTS[4];
+      ps.y = HTS[0]; ps.tangage = clamp(Math.atan2(hF - hB, 2 * L), -.45, .45); ps.roulis = clamp(Math.atan2(hL - hR, 2 * W), -.3, .3);
+  }
+  // Les pâturages utilisent le même squelette, les mêmes robes et les mêmes appuis
+  // que les groupes simulés. Seuls les membres d'une cellule retenue sont préparés.
+  function poserBrouteur(etat,site,indice,x,z,temps,lod,calme,reserve,debut) {
+    const groupe=site.groupe, an=etat.animaux[groupe.debut+indice%groupe.n];
+    let membre=site.appuis[indice];
+    if(!membre) {
+      PS.x=x; PS.z=z;
+      PS.echelle=an.echelle*(.90+.15*hasard(site.graine+indice));
+      PS.cap=site.phase+1.6*hasard(site.graine+indice+137);
+      appuyerAuSol(etat.G.T,groupe.md,PS);
+      membre=site.appuis[indice]={x:PS.x,y:PS.y,z:PS.z,echelle:PS.echelle,cap:PS.cap,
+        tangage:PS.tangage,roulis:PS.roulis};
+    }
+    const phase=site.phase+indice*2.7;
+    Object.assign(PS,membre);PS.cornes=an.cornes;PS.v=PS.phase=PS.debout=PS.couche=PS.enfoui=PS.lueur=0;
+    PS.cou=(-.76+.18*Math.sin(.82*temps+phase))*calme+.45*(1-calme);
+    PS.regard=.24*Math.sin(.46*temps+phase);PS.queue=.30*Math.sin(temps*1.7+phase);
+    while(reserve.length<debut+MAX_PIECES[lod])reserve.push(objetVide());
+    return poserQuadrupede(PS,groupe.e,groupe.md,lod,reserve,debut,an.couleurs);
+  }
   function poseSol(etat, A, Bc, i, ps) {
     const b = i * NP, an = etat.animaux[i], grp = etat.groupes[an.g], T = etat.G.T, t = IMG[0], temps = IMG[1], nuit = IMG[2], ex = IMG[3], ez = IMG[4];
     ps.x = A[b + PX] + (Bc[b + PX] - A[b + PX]) * t; ps.z = A[b + PZ] + (Bc[b + PZ] - A[b + PZ]) * t;
@@ -2130,12 +2159,7 @@
       PTS[0] = ps.x; PTS[1] = ps.z; solPoints(T, 1);
       ps.y = HTS[0] + ps.alt; ps.tangage = A[b + PTANG] + (Bc[b + PTANG] - A[b + PTANG]) * t; ps.roulis = A[b + PROUL] + (Bc[b + PROUL] - A[b + PROUL]) * t;
     } else { // pente sous le corps : tangage et roulis bornés, le sol rendu reste sous les sabots
-      const md = grp.md, L = (md.q ? md.q.L : md.o.corps.long) * an.echelle * .5, W = (md.q ? md.q.W : md.o.corps.rayon) * an.echelle * 1.2;
-      const c = Math.cos(ps.cap), s = Math.sin(ps.cap);
-      PTS[0] = ps.x; PTS[1] = ps.z; PTS[2] = ps.x + c * L; PTS[3] = ps.z + s * L; PTS[4] = ps.x - c * L; PTS[5] = ps.z - s * L;
-      PTS[6] = ps.x - s * W; PTS[7] = ps.z + c * W; PTS[8] = ps.x + s * W; PTS[9] = ps.z - c * W; solPoints(T, 5);
-      const hF = HTS[1], hB = HTS[2], hR = HTS[3], hL = HTS[4];
-      ps.y = HTS[0]; ps.tangage = clamp(Math.atan2(hF - hB, 2 * L), -.45, .45); ps.roulis = clamp(Math.atan2(hL - hR, 2 * W), -.3, .3);
+      appuyerAuSol(T,grp.md,ps);
     }
     ps.queue = .38 * Math.sin(temps * (1.7 + an.graine) + an.graine * 40) * (1 - clamp(ps.v * .5, 0, 1));
     ps.lueur = 0;
@@ -2369,6 +2393,6 @@
   }
 
   B.animaux = { PAS, MAX_VUES, D_MIN, QUALITES, BUDGETS, ESPECES, BIOMES, MODELES, FORMES, NOMS_ETATS, PIECES_MAX: MAX_PIECES,
-    BANDES_ABORDS, GARDE_BORD, PORTEE_VUES, MAX_CHAMPS, selectionnerVues, creer, creerEtapes, grille, grilleEtapes, repartir, pas, dessiner, qualite, stats, planche, solExact, praticable, cellule, nuitA, poseVolant, poseAnimal,
+    ecrireChamp, dansChamp, dansChamps, poserBrouteur, CASE, BANDES_ABORDS, GARDE_BORD, PORTEE_VUES, MAX_CHAMPS, selectionnerVues, creer, creerEtapes, grille, grilleEtapes, repartir, pas, dessiner, qualite, stats, planche, solExact, praticable, cellule, nuitA, poseVolant, poseAnimal,
     get trianglesFormes() { return trianglesFormes; }, dureeChargement };
 })(globalThis.BITUME = globalThis.BITUME || {});

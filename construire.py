@@ -72,7 +72,9 @@ MODULES = [
     'ecologie.js',
     'saisons.js',
     'vegetation.js',
+    'prairie-proche.js',
     'bosquets.js',
+    'forets.js',
     # bords de route du lot 22F (publicités en séries, bords dangereux) : lu par decor.js et jeu.js s'il est présent
     'bords.js',
     'baikal.js',  # décor boréal préparé avant la construction des nappes
@@ -84,6 +86,7 @@ MODULES = [
     'decor.js',
     'physique.js',
     'faune.js',
+    'faune-colonies.js',
     'aeriens.js',
     'signalisation-course.js',
     'mouvements-stand-data.js',

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 const sha = v => createHash('sha256').update(v).digest('hex');
 const archives = {
+  p61: ['f6b2d9a','20d95d3e2606fc9b214901bdd9c665dcfaed9aff5705547da3746c5dd4515768'],
   p60: ['76e6c7c','d8e99540c445fa40fe7a3c8ca4f2a590f3c1dbc1746a95a6b769307e452700be'],
   p16: ['c38a28c','6e3aaa184f6900f37b873a99acc7c59b9294e9e6878bac86267a2674d100c6fa'],
   p57: ['da06e73','5a09bc8d43ba94f337bf376cd16c8e1f6f2c60c5f557cbce5793e993d94c3525'],

@@ -87,9 +87,28 @@ verifier('plan nature puis retour course : bonne pose et pools J1/J2 conservés'
   assert.equal(crees,creationsAvant);assert.equal(tardives.length,tardivesAvant,'aucun nouveau pool ni habitat au raccord');
 });
 
+verifier('les bandes, essaims et pâturages suivent le même champ et les mêmes glaces que les modèles historiques',()=>{
+  const appels=[];
+  const groupes=session.animaux={colonies:{patures:{}}};
+  session.nature.faune.colonies={};session.tRendu=7;
+  const miroir={qualite:'high',camera:{pos:[1,2,3],fov:66}};
+  session.fauneSecondaires=[miroir];
+  ctx.S=session;ctx.reglages.faune='high';ctx.P=Grap.melange('high',0);
+  B.colonies={dessiner:(...args)=>appels.push(args)};
+  B.animaux={dessiner(){},qualite:()=> 'high'};
+  vm.runInNewContext(faune,ctx);
+  const troupeaux=section('    if (!S.animaux && reglages.faune', '    if (vueLourde(S) && S.nature && B.effetsSaison');
+  vm.runInNewContext(troupeaux,ctx);
+  assert.deepEqual(appels.map(a=>a[0]),[session.nature.faune.colonies,groupes.colonies,groupes.colonies.patures]);
+  for(const a of appels){assert.strictEqual(a[2].camera,ctx.cam);assert.strictEqual(a[2].vuesSecondaires,session.fauneSecondaires);assert.strictEqual(a[3],ctx.sortie);}
+  assert.deepEqual(appels.map(a=>a[1]),[ctx.horlogeReelle,7,7]);
+  assert.strictEqual(appels[2][4],groupes);
+});
+
 verifier('faune et lumière chargées avant la coque et réglages restaurables',()=>{
   const build=readFileSync(new URL('../construire.py',import.meta.url),'utf8');
-  assert.ok(build.indexOf("'faune.js'")<build.indexOf("'jeu.js'"));
+  assert.ok(build.indexOf("'faune.js'")<build.indexOf("'faune-colonies.js'"));
+  assert.ok(build.indexOf("'faune-colonies.js'")<build.indexOf("'jeu.js'"));
   assert.ok(build.indexOf("'ambiance.js'")<build.indexOf("'jeu.js'"));
   const html=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
   for(const mode of A.MODES) assert.ok(html.includes(`name="momentDepart" value="${mode}"`));

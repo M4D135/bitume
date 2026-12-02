@@ -402,8 +402,8 @@
       if (B.obstacles) c.obstacles = B.obstacles.creer(decor.obstacles);
       rendu.setWorld([], [], decor.atmosphere);
       rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
-      rendu.setLots(decor.lots, { staticBounds: true, progressif: !!decor.fluxDecor });
-      for (let k = 0; k < decor.lots.length; k++) rendu.preparerLot?.(k, false);
+      rendu.setLots(B.prairieProche?.avecLots(decor,decor.lots)||decor.lots, { staticBounds: true, progressif: !!decor.fluxDecor });
+      for (let k = 0; k < decor.lots.length; k++) if (!decor.lots[k].foret) rendu.preparerLot?.(k, false);
       // Le public (public.js) : de vrais spectateurs à la place des boîtes des gradins, dessinés par le point d'accroche
       // « foule » du moteur. Bâti au palier ancre, comme le décor ; la vue de l'ancienne scène rend ses tampons.
       if (scene && scene.vuePublic) scene.vuePublic.liberer();
@@ -509,7 +509,7 @@
       const proches = [];
       for (let i=0;i<liste.length;i++) {
         const lot = liste[i], p = lot?.centre;
-        if (!p) continue;
+        if (!p || lot.foret || lot.prairieProche) continue;
         let d2 = Infinity;
         for (const q of centres) d2 = Math.min(d2,(q.x-p[0])**2+(q.z-p[2])**2);
         if (d2 <= (distance+(lot.rayon||0))**2) proches.push({i,d2});
@@ -524,7 +524,7 @@
       for (const v of vues) { v.nappes?.liberer(); v.lots?.liberer(); }
     }
     try {
-      const principal = vue(rendu,decor.lots,540);
+      const principal = vue(rendu,B.prairieProche?.avecLots(decor,decor.lots)||decor.lots,540);
       const glaces = retro.rendu?.preparerNappesEnAttente ? vue(retro.rendu,lotsGlaces(decor),400) : null;
       let actif=0;
       return {principal,glaces,liberer,avancer(budget) {
@@ -553,13 +553,13 @@
     rendu.setWorld([], [], decor.atmosphere);
     rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: principal?.nappes });
     t = noterBascule('nappes', t);
-    rendu.setLots(decor.lots, { staticBounds: true, progressif: true, preparation: principal?.lots });
+    rendu.setLots(B.prairieProche?.avecLots(decor,decor.lots)||decor.lots, { staticBounds: true, progressif: true, preparation: principal?.lots });
     t = noterBascule('lots', t);
     curseurMaintien = 0;
     if (posesProches?.length && rendu.preparerLot) {
       for (let k = 0; k < decor.lots.length; k++) {
         const l = decor.lots[k], lc = l?.centre;
-        if (!lc) continue;
+        if (!lc || l.foret || l.prairieProche) continue;
         const lim = 380 + (l.rayon || 0);
         for (let p = 0; p < posesProches.length; p++) {
           const q = posesProches[p], dx = lc[0] - q[0], dz = lc[2] - q[2];
@@ -588,13 +588,13 @@
       retro.rendu.setWorld([], [], decor.atmosphere);
       retro.rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: glaces?.nappes });
       const lotsRetro = glaces?.liste || lotsGlaces(decor);
-      retro.nLots = lotsRetro.length;
+      retro.lots = lotsRetro; retro.nLots = lotsRetro.length;
       retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: true, preparation: glaces?.lots });
       curseurMaintienRetro = 0;
       if (posesProches?.length && retro.rendu.preparerLot) {
         for (let k = 0; k < lotsRetro.length; k++) {
           const l = lotsRetro[k], lc = l?.centre;
-          if (!lc) continue;
+          if (!lc || l.foret || l.prairieProche) continue;
           const lim = 260 + (l.rayon || 0);
           for (let p = 0; p < posesProches.length; p++) {
             const q = posesProches[p], dx = lc[0] - q[0], dz = lc[2] - q[2];
@@ -3714,7 +3714,7 @@
   function lotsGlaces(decor) {
     const lots = [];
     for (const l of decor.lots) if (!l.vegetation) lots.push(Object.assign({}, l, { tampon: null, tamponLoin: null, paquet: null, paquetLoin: null }));
-    return lots;
+    return B.prairieProche?.avecLots(decor,lots,true)||lots;
   }
   // Axe du regard (vecteur unité) d'une caméra, comme le moteur (cameraAxes)
   function axeCamera(cam, axe) {
@@ -3795,7 +3795,7 @@
     const d = scene.decor;
     retro.rendu.setWorld([], [], d.atmosphere);
     retro.rendu.setNappes(d.nappes, { staticBounds: true, immutable: true });
-    const lotsRetro = lotsGlaces(d); retro.nLots = lotsRetro.length; retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: !!d.fluxDecor }); for (let k = 0; k < lotsRetro.length; k++) retro.rendu.preparerLot?.(k, false);
+    const lotsRetro = lotsGlaces(d); retro.lots = lotsRetro; retro.nLots = lotsRetro.length; retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: !!d.fluxDecor }); for (let k = 0; k < lotsRetro.length; k++) if (!lotsRetro[k].foret && !lotsRetro[k].prairieProche) retro.rendu.preparerLot?.(k, false);
     // le public dans les glaces : ses propres ressources WebGPU, sans le niveau proche ni les ombres (glace sans ombre)
     if (retro.vuePublic) retro.vuePublic.liberer();
     retro.vuePublic = null;
@@ -4097,6 +4097,8 @@
     const champ = prepare || champGlace(camR, source.width, source.height);
     const objets = listeGlace(S, camR, sortie, suivie, source.height, i, champ, P.palier, secondeGlace);
     ecarterPiecesHorsGlace(objets, camR, champ, retro.debutEffets, G.opaque ? retro.finEffets : 0);
+    const masquePrairie=B.prairieProche?.masque(scene.decor,camR,source.width/source.height,
+      scene.enrichi&&modeRetroEffectif()!=='eco'?P.decor.vegetationQualite:'off',true,G.prairie||(G.prairie={}));
     const rMode = modeRetroEffectif();
     retro.foulePublic = publicVisible && rMode !== 'eco' && P.decor.foule !== false && retro.vuePublic ? retro.vuePublic.fx : null;
     if (S.nature && (retro.ambianceSource !== S.nature.ambiance || retro.ambianceRevision !== S.nature.ambiance.revision)) {
@@ -4104,7 +4106,7 @@
       retro.ambianceSource = S.nature.ambiance; retro.ambianceRevision = S.nature.ambiance.revision;
     }
     const foveaRetro = P.optimisations?.foveal !== false ? (retro.fovea || (retro.fovea = new Float32Array([.5, .5, .26, .82]))) : null;
-    retro.rendu.draw(camR, objets, { time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
+    retro.rendu.draw(camR, objets, { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
     if (B.mesures.actif) B.mesures.vue('retro', retro.rendu);
     G.surfaces[i].present();
   }
@@ -4347,11 +4349,11 @@
     const cadenceDouce = S.type === 'sans-fin' || !!S.seance;   // Route sans fin, jouée ou en démo
     if (scene?.decor?.lots?.length && rendu?.preparerLot) {
       const nL = scene.decor.lots.length, pasL = Math.min(cadenceDouce ? 6 : 32, nL);
-      for (let k = 0; k < pasL; k++) { rendu.preparerLot(curseurMaintien, false); curseurMaintien = (curseurMaintien + 1) % nL; }
+      for (let k = 0; k < pasL; k++) { if (!scene.decor.lots[curseurMaintien].foret) rendu.preparerLot(curseurMaintien, false); curseurMaintien = (curseurMaintien + 1) % nL; }
     }
     if (retro.rendu?.preparerLot && retro.scene === scene && retro.nLots > 0) {
       const nR = retro.nLots, pasR = Math.min(cadenceDouce ? 3 : 16, nR);
-      for (let k = 0; k < pasR; k++) { retro.rendu.preparerLot(curseurMaintienRetro, false); curseurMaintienRetro = (curseurMaintienRetro + 1) % nR; }
+      for (let k = 0; k < pasR; k++) { if (!retro.lots[curseurMaintienRetro].foret && !retro.lots[curseurMaintienRetro].prairieProche) retro.rendu.preparerLot(curseurMaintienRetro, false); curseurMaintienRetro = (curseurMaintienRetro + 1) % nR; }
     }
     appliquerCarte();
     const co = S.course, j = co.joueur;
@@ -4652,7 +4654,9 @@
       contexte.qualite = P.faune; contexte.nuit = nature.ambiance.nuit; contexte.pluie = meteo.pluie || 0; contexte.pose = cam.sujetNature ? S.cinema.poseVue : ps;
       contexte.activite = saisonLocale ? saisonLocale.faune : 1;
       contexte.camera = cam; contexte.aspect = canvas.width / Math.max(1, canvas.height); contexte.vuesSecondaires = S.fauneSecondaires;
+      contexte.hauteur = canvas.height;
       B.faune.dessiner(nature.faune, horlogeReelle, contexte, sortie);
+      B.colonies?.dessiner(nature.faune.colonies, horlogeReelle, contexte, sortie);
     }
     // Hélicoptère TV & drones métal de tournage : suivi peloton de tête + balayage vers le dernier,
     // survol haut anti-tunnel, anti-arbres et anti-décor (ZÉRO couplage au cap du joueur).
@@ -4720,6 +4724,8 @@
       contexte.vuesSecondaires = S.fauneSecondaires;
       contexte.nuit = S.nature ? S.nature.ambiance.nuit : 0; contexte.pluie = meteo.pluie || 0;
       B.animaux.dessiner(S.animaux, S.tRendu, contexte, sortie);
+      B.colonies?.dessiner(S.animaux.colonies, S.tRendu, contexte, sortie);
+      B.colonies?.dessiner(S.animaux.colonies?.patures, S.tRendu, contexte, sortie, S.animaux);
     }
     if (vueLourde(S) && S.nature && B.effetsSaison && saisonLocale && (S.nature.effetsSaison || saisonLocale.feuilles || saisonLocale.neige || meteo.neige)) {
       const nature = S.nature;
@@ -4898,6 +4904,8 @@
       S.foulePublic = prairie.preparer(S.foulePublic, S.sillage?.sources, meteo, herbe, opt.foveal ? vis?.directionRegard : null, vue === 'cockpit');
       couverture = herbe === 'ultra' ? B.graphismes.prairieCombineeUltra : B.graphismes.prairieCombinee;
     }
+    const masquePrairie=B.prairieProche?.masque(scene.decor,cam,aspectVue,
+      herbeActive&&scene.enrichi&&!saisonLocale?.neige?herbe:'off',false,S.prairieProche||(S.prairieProche={}),opt.raycast?vis?.masqueLots:null);
     const ombresVue = B.ombres.preparer(etatOmbres, P, cam, poses, co.voitures.length, suivie.id, ombreDebut, ombreFin, (S.banc ? S.banc.qualite : reglages.qualite) === 'auto' ? palier.n : -1, horlogeReelle);
     const tDraw = B.mesures.actif ? performance.now() : 0;
     // adaptive: false partout : le gouverneur du moteur baissait la taille de l'image au fil des images lentes, en
@@ -4911,7 +4919,7 @@
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
       if (!rendu.gpu && vue === 'cockpit') B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
-      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit', surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: opt.raycast ? vis?.masqueLots : null, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit', surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -6001,13 +6009,17 @@
     const etatEssence = x.essence && x.essence.voiture === j ? x.essence.etat : 'ok';
     classe(H['h-carburant'], 'bas', etatEssence === 'prochaine'); classe(H['h-carburant'], 'vide', etatEssence === 'insuffisant' || etatEssence === 'vide');
     const box = H['h-box'];
-    box.hidden = !st;
+    const moteurAReparer = enFeu || et.integriteMoteur < 1;
+    box.hidden = !st && !moteurAReparer;
     if (st) {
       let consigne;
       if (st.phase === 'service') {
         const u = st.t / st.duree;
-        const geste = u < .22 ? 'Mise sur crics' : u < .625 ? 'Changement des roues'
-          : u < .72 && st.carburantAvant != null ? 'Ravitaillement' : u < .88 ? 'Fin du service' : 'Équipe en retrait';
+        const roues = B.equipeStands.cycleRoues(st);
+        const geste = st.poudre > 0 ? 'Extinction du moteur' : roues < .27 ? 'Mise sur crics'
+          : roues < .75 ? 'Changement des roues'
+          : st.carburantAvant != null && u >= B.course.STANDS.branchement && u < B.course.STANDS.debranchement ? 'Ravitaillement'
+          : moteurAReparer ? 'Réparation du moteur' : 'Équipe en retrait';
         consigne = geste + ' · ' + Math.max(0, st.duree - st.t).toFixed(1).replace('.', ',') + ' s';
       } else if (st.phase === 'sortie') consigne = 'Feu vert · Suivez la voie de sortie';
       else {
@@ -6020,6 +6032,9 @@
       }
       texte(box, consigne);
       attr(box, 'data-phase', st.phase);
+    } else if (moteurAReparer) {
+      texte(box, S.seance ? 'Rejoignez la station pour réparer' : 'Rentrez au stand pour réparer');
+      attr(box, 'data-phase', 'entree');
     }
     style(H['h-sante-barre'], '--f', s01.toFixed(2));
     attr(H['c-sante'], 'data-sante', enFeu ? 'feu' : s01 > .999 ? 'neuve' : s01 > .55 ? 'abimee' : 'grave');

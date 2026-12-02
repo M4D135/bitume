@@ -35,6 +35,7 @@
     'saisons.js',
     'vegetation.js',
     'bosquets.js',
+    'forets.js',
     'bords.js',
     'baikal.js',
     'batiments.js',

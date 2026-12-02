@@ -186,12 +186,15 @@
   const ACCOURIR=1.1,ACCOURIR_LOIN=1.6;
   const rouesDefaut=[{x:1.35,z:-.85,r:.29,l:.28},{x:1.35,z:.85,r:.29,l:.28},{x:-1.35,z:-.8075,r:.335,l:.46},{x:-1.35,z:.8075,r:.335,l:.46}];
   function progression(st) { return st && st.phase==='service' && st.duree>0 ? clamp(st.t/st.duree) : -1; }
+  function cycleRoues(st) {
+    return st?.phase==='service'&&st.duree>0 ? clamp(st.t/Math.min(st.duree,7)) : -1;
+  }
   function hauteurCric(st) {
-    const u=progression(st);
+    const u=cycleRoues(st);
     return .11*lisse(.27,.34,u)*(1-lisse(.69,.75,u));
   }
   function rouesDeposees(st,out,perdues) {
-    const u=progression(st);
+    const u=cycleRoues(st);
     for(let i=0;i<4;i++){
       const p=u-RETARD[i];
       out[i]=p<REPOSE&&(p>=DEPOSE||!!perdues?.[i]);
@@ -285,11 +288,11 @@
     if(m.role==='extincteur')m.secours={victime:null,t0:0,d0:0,n:0,P:new Float64Array(8),L:new Float64Array(4),longueur:0};
   }
   function rouesService(v) {
-    return v?.livree?.vehicule==='205' && B.physique?.ROUES_205 || B.pneus?.ROUES || rouesDefaut;
+    return (v?.livree?.vehicule==='205'||v?.etat?.vehicule==='205') && B.physique?.ROUES_205 || B.pneus?.ROUES || rouesDefaut;
   }
   function cadrerCar(eq,v,pose,t) {
     const c=eq.car,f=eq.fBox,e=v?.etat,st=e?.stands;
-    eq.rouesService=rouesService(v);
+    eq.rouesService=rouesService(st?.phase==='service'?v:eq.derniereVoiture||v);
     let x=f.x,y=f.y,z=f.z,cap=f.cap,pitch=Math.atan(f.pente),roll=0;
     if(st?.phase==='service'){
       const poseValide=Number.isFinite(pose?.x),altitudeValide=poseValide&&Number.isFinite(pose.y);
@@ -327,25 +330,46 @@
     }
     c.x=x;c.y=y;c.z=z;c.tx=Math.cos(cap);c.tz=Math.sin(cap);c.cp=Math.cos(pitch);c.sp=Math.sin(pitch);c.cr=Math.cos(roll);c.sr=Math.sin(roll);
     c.rebond=pose?.rebond||e?._physx?.offsets;
+    if(st?.phase==='service') {
+      if(eq.arretActif!==st){
+        eq.rouesPerdues=0;
+        for(let i=0;i<4;i++)if(v.degats?.roues?.[i])eq.rouesPerdues|=1<<i;
+      }
+      eq.derniereVoiture=v;eq.arretActif=st;eq.tempsRetour=0;eq.imageRetour=null;eq.voieLibre=false;
+      Object.assign(eq.repereSortie||(eq.repereSortie={}),c);
+    } else if(eq.repereSortie&&eq.derniereVoiture) {
+      // Garder le repère du service, même si la voiture démarre ou si la caméra change.
+      Object.assign(c,eq.repereSortie);
+    }
+  }
+  function viserMoteur(p,eq){
+    const cible=B.feuMoteur?.foyers(eq.derniereVoiture)[0]||FOYER_DEFAUT;
+    return surCar(p,eq.car,cible[0],cible[1],cible[2]);
   }
   function surCar(p,c,x,y,z) {
     const h=y*c.cr-z*c.sr,l=y*c.sr+z*c.cr,a=x*c.cp-h*c.sp;
     return xyz(p,c.x+c.tx*a-c.tz*l,c.y+x*c.sp+h*c.cp,c.z+c.tz*a+c.tx*l);
   }
-  function rouesMobiles(jeu,type,detail) {
+  function rouesMobiles(jeu,type,detail,w) {
     const niveau=detail?1:3;
-    if(jeu.type===type&&jeu.niveau===niveau)return;
+    if(jeu.type===type&&jeu.niveau===niveau&&jeu.roueService===w)return;
+    const source=(B.pneus?.ROUES||rouesDefaut)[w.x>0?0:2],rayon=w.r/source.r,largeur=w.l/source.l;
     const roues=B.voiture?.ROUES_FORMES?.[jeu.essieu],jantes=B.voiture?.JANTES_FORMES?.[jeu.essieu];
     const couleur=B.pneus?.lire(type).cercle||ivoire;
     for(const o of jeu.liste){
       const f=o.cle==='pneu'?roues?.[type]?.[niveau]:jantes?.[o.cle]?.[niveau];
-      if(f){o.shape=f.nom;copie(o.s,f.taille);o.centre=f.centre;}
+      if(f){
+        o.shape=f.nom;xyz(o.s,f.taille[0]*rayon,f.taille[1]*largeur,f.taille[2]*rayon);
+        o.centre=o.centre||vec();xyz(o.centre,f.centre[0]*rayon,f.centre[1]*largeur,f.centre[2]*rayon);
+      }else if(o.cle==='pneu')xyz(o.s,2*w.r,w.l,2*w.r);
+      else if(o.cle==='fut')xyz(o.s,.34*rayon,w.l+.008,.34*rayon);
+      else if(o.cle==='bague')xyz(o.s,1.72*w.r,.045,1.72*w.r);
       if(o.cle==='bague')o.color=couleur;
     }
-    jeu.type=type;jeu.niveau=niveau;
+    jeu.type=type;jeu.niveau=niveau;jeu.roueService=w;
   }
-  function poserPneu(jeu,p,c,type,detail,out) {
-    rouesMobiles(jeu,type,detail);
+  function poserPneu(jeu,p,c,type,detail,out,w) {
+    rouesMobiles(jeu,type,detail,w);
     for(const o of jeu.liste){
       if(!detail&&(o.cle==='bague'||o.cle==='rayons'))continue;
       // Axe Y des roues enregistrées orienté sur l'essieu ; le centre de normalisation
@@ -376,11 +400,16 @@
     const cric=m.role==='cric',carburant=m.role==='essence',chef=m.role==='chef',porteur=m.role==='pneu';
     const pompier=m.role==='extincteur';
     // le pompier se poste à un mètre du flanc, à hauteur du moteur
-    const bx=cric?bout*3.25:chef?2.45:carburant?-.64:pompier?-.95:roue.x+(porteur?bout*.60:0);
-    const bz=cric?.05:chef?eq.cote*2.65:carburant?1.19:pompier?roue.z+side*.95:roue.z+side*(porteur?.88:.65);
+    const bx=cric?bout*3.25:chef?2.45:carburant?-.64:pompier?-.95:roue.x+bout*(porteur?1.12:-.36);
+    const bz=cric?.05:chef?eq.cote*2.65:carburant?1.19:pompier?roue.z+side*.95:roue.z+side*(porteur?1.32:.79);
     const retard=carburant||chef||cric||pompier?0:RETARD[m.coin];
     const accourir=pompier?(side*eq.cote<0?ACCOURIR_LOIN:ACCOURIR)/Math.max(1,eq.duree||10):.276;
-    const arrive=lisse(.005+retard,accourir+retard,u),retour=lisse(.73+retard,.988,u);
+    const arrive=lisse(.005+retard,accourir+retard,u);
+    // Avant le vert, chacun recule du côté où il travaille. Seuls les crics doivent
+    // quitter l'axe de la voiture. La traversée vers l'atelier a lieu après son départ.
+    const repli=lisse(.76,.97,u);
+    const abriZ=cric?eq.cote*2.35:bz+(chef?0:(carburant?1:side)*.58);
+    const retour=u<0?0:eq.retour||0;
     const av=arrive*(1-retour);
     // Un couloir devant le nez ou derrière la boîte de vitesses dessert le côté opposé.
     // Les intervenants proches du garage ont leur propre trajet direct. Longueurs réelles
@@ -400,9 +429,22 @@
       const k=clamp((distance-d0-etape1)/Math.max(.001,d2));
       x=lerp(lx,bx,k);z=lerp(lz,bz,k);dx=bx-lx;dz=bz-lz;
     }
+    if(m.role==='pistolet'){
+      // Le porteur sort la roue dans l’axe du moyeu. Le desserreur lui cède
+      // cet espace avec ses pieds comme avec la douille, puis revient au serrage.
+      const echange=lisse(DEPOSE-.055,DEPOSE,u-retard)*(1-lisse(REPOSE,REPOSE+.055,u-retard));
+      z+=side*.68*echange;
+    }
+    if(repli>0) {
+      // Le chemin de retour part de l'abri. Les postes de l'autre côté gardent
+      // leur déport latéral jusqu'au couloir de contournement.
+      const poids=repli*(contour?lisse(d0,d0+etape1,distance):av);
+      z+=(abriZ-bz)*poids;
+    }
     const depart=(arrive>0&&arrive<1)||(retour>0&&retour<1);
     m.marche=depart?Math.min(lisse(0,.12,av),1-lisse(.88,1,av)):0;
-    m.distance=retour>0?(2-av)*total:distance;
+    m.distance=(retour>0?(2-av)*total:distance)+repli*Math.abs(abriZ-bz);
+    if(repli>0&&repli<1)m.marche=Math.sin(PI*repli);
     // Regarder l'écrou, la vanne ou le pilote au poste ; pendant la marche, tourner vers le trajet.
     const cibleX=chef?-1:cric?-bout:carburant?.16:pompier?0:roue.x-bx,cibleZ=chef?-.45*eq.cote:cric?0:carburant?-1:pompier?-side:roue.z-bz;
     const f=eq.fBox,delta=retour>0?-1:1,capTravail=Math.atan2(cibleZ,cibleX),capPas=Math.atan2(dz*delta,dx*delta);
@@ -516,26 +558,37 @@
     if(m.role==='pistolet'){
       corps(main,m,.34,.92,0);
       // L'outil à choc est posé sur l'écrou pendant les deux serrages. Pas d'étincelles de meuleuse.
-      xyz(a,hub[0]-c.tz*side*(w.l*.5+.13),hub[1]+.045,hub[2]+c.tx*side*(w.l*.5+.13));
+      xyz(a,hub[0]-c.tz*side*(w.l*.5+.225),hub[1]-.023,hub[2]+c.tx*side*(w.l*.5+.225));
       const choc=((v>.30&&v<DEPOSE)||(v>REPOSE&&v<.71))?Math.sin(83*t+m.i)*.004:0;
-      a[1]+=choc; melanger(main,main,a,pli);
-      orienter(m.pistolet,main,m);
+      // Pendant l'échange, le pistolet et sa douille sortent du passage du pneu.
+      const ecrou=1-lisse(DEPOSE-.045,DEPOSE,v)+lisse(REPOSE,REPOSE+.055,v);
+      const appui=pli*ecrou;
+      a[1]+=choc; melanger(main,main,a,appui);
+      const cap=virer(Math.atan2(m.fz,m.fx),Math.atan2(-c.tx*side,c.tz*side),appui);
+      const fx=Math.cos(cap),fz=Math.sin(cap);
+      copie(m.pistolet.p,main);xyz(m.pistolet.r,0,-cap,0);
       if(detail){
-        xyz(a,main[0]+m.fx*.09,main[1]+.023,main[2]+m.fz*.09);
-        xyz(b,a[0]+m.fx*.135,a[1],a[2]+m.fz*.135);segment(m.douille,a,b);
+        xyz(a,main[0]+fx*.09,main[1]+.023,main[2]+fz*.09);
+        xyz(b,a[0]+fx*.135,a[1],a[2]+fz*.135);segment(m.douille,a,b);
         xyz(m.poignee.p,main[0]-m.fx*.045,main[1]-.085,main[2]-m.fz*.045);m.poignee.r[1]=m.pistolet.r[1];
       }
     }else if(m.role==='pneu'){
       const deployee=st?.phase==='service',apres=deployee&&v>=REPOSE;
-      corps(a,m,.30,.70-pli*.27,0); // l'enveloppe sur l'avant du corps
-      melanger(b,a,hub,deployee?lisse(.483,REPOSE,v):0);
-      const monte=lisse(DEPOSE,.495,v),repris=lisse(.64,.74,v);
-      // L'ancien train est d'abord posé debout au côté de la caisse. La main libérée
-      // reprend ensuite cette roue pour rentrer ; la nouvelle disparaît au point exact de montage.
-      xyz(d,hub[0]+c.tx*bout*.47-c.tz*side*.77,m.y+w.r,hub[2]+c.tz*bout*.47+c.tx*side*.77);
-      melanger(e,hub,d,monte);melanger(e,e,a,repris);
-      if(!apres&&!sortie)poserPneu(m.neuf,b,c,typeApres,detail,out);
-      if(!m.perdue&&(deployee&&v>=DEPOSE||sortie))poserPneu(m.use,sortie?a:e,c,typeAvant,detail,out);
+      corps(a,m,.67,.70-pli*.27,0); // l'enveloppe sur l'avant du corps
+      // Sortir d'abord le pneu suivant l'axe du moyeu. Le neuf attend devant
+      // l'essieu, l'ancien se range derrière : leurs enveloppes ne se croisent pas.
+      xyz(d,hub[0]-c.tz*side*.73,hub[1],hub[2]+c.tx*side*.73);
+      const avance=bout*(2*w.r+.25),lateral=side*.51;
+      xyz(e,hub[0]+c.tx*avance-c.tz*lateral,hub[1]+.06,hub[2]+c.tz*avance+c.tx*lateral);
+      melanger(b,a,e,deployee?lisse(.20,.30,v):0);
+      if(deployee)melanger(b,b,d,lisse(.49,.555,v));
+      if(deployee)melanger(b,b,hub,lisse(.555,REPOSE,v));
+      melanger(e,hub,d,lisse(DEPOSE,.445,v));
+      xyz(d,d[0]-c.tx*bout*(2*w.r+.15),m.y+w.r,d[2]-c.tz*bout*(2*w.r+.15));
+      melanger(e,e,d,lisse(.445,.49,v));
+      melanger(e,e,a,lisse(REPOSE+.015,.76,v));
+      if(!apres&&!sortie)poserPneu(m.neuf,b,c,typeApres,detail,out,w);
+      if(!m.perdue&&(deployee&&v>=DEPOSE||sortie))poserPneu(m.use,sortie?a:e,c,typeAvant,detail,out,w);
       const tientAncien=!m.perdue&&deployee&&v>=DEPOSE&&(v<.485||apres);
       copie(main,sortie?a:tientAncien?e:b);
       main[1]+=.14;
@@ -569,7 +622,7 @@
       xyz(a,main[0],main[1]-.29,main[2]);copie(m.bouteille.p,a);xyz(m.bouteille.r,0,0,0);
       xyz(m.tete.p,main[0],main[1]-.02,main[2]);
       // le moteur, ou le camarade en feu qu'il arrose (m.cibleJet, poseSecours)
-      if(m.cibleJet)copie(d,m.cibleJet);else surCar(d,c,-.95,.72,0);
+      if(m.cibleJet)copie(d,m.cibleJet);else viserMoteur(d,eq);
       const jet=m.cibleJet?m.marche<.05:eq.feu&&st?.phase==='service'&&st.poudre>0&&m.marche<.05;
       let dx=d[0]-main[0],dy=d[1]-main[1],dz=d[2]-main[2];
       const L=Math.max(.001,Math.hypot(dx,dy,dz));dx/=L;dy/=L;dz/=L;
@@ -739,7 +792,7 @@
     const b=m.brule,W=b.points,P=b.chemin,L=b.cumul,q=eq.q,pt=eq.points[0];
     versBox(eq,m.x,m.z,q);
     const x0=q[0],w0=q[1];
-    surCar(pt,eq.car,-.95,.72,0);versBox(eq,pt[0],pt[2],q);
+    viserMoteur(pt,eq);versBox(eq,pt[0],pt[2],q);
     const ux=x0-q[0];
     let sens=Math.abs(ux)>.25?Math.sign(ux):alea(g,6)<.5?-1:1;
     for(const o of eq.mecs)if(o!==m&&o.brule?.actif){sens=-o.brule.sens;break;}
@@ -1294,7 +1347,12 @@
       if(!o.pieces||!Number.isFinite(o.x))continue;
       const c=o.brule?.actif?lisse(.6,1.1,o.brule.theta):0,ox=lerp(o.x,o.torse.p[0],c),oz=lerp(o.z,o.torse.p[2],c),r=.7+.3*c;
       const ex=x-ox,ez=z-oz,d=Math.hypot(ex,ez);
-      if(d<r&&d>1e-6){dx+=ex/d*(r-d);dz+=ez/d*(r-d);}
+      if(d<r){
+        // Deux trajectoires presque superposées ne doivent pas inverser d'un coup
+        // le déport latéral du pilote évacué.
+        const force=1-lisse(0,r,d);
+        dx+=ex*force;dz+=ez*force;
+      }
     }
     dx*=poids;dz*=poids;
     m.x+=dx;m.z+=dz;P.qx+=dx;P.qz+=dz;
@@ -1484,7 +1542,7 @@
       out.length=0;eq.imageLointaine=null;eq.visible=false;return;
     }
     eq.visible=true;
-    const v=cibleService(ctx?.course),st=v?.etat.stands,u=progression(st),roues=rouesService(v);
+    const v=cibleService(ctx?.course),st=v?.etat.stands,u=progression(st);
     const detail=d2<62*62||(st?.phase==='service'&&d2<98*98);
     const ancien=st?.pneusAvant||v?.etat.pneus||'slicks',nouveau=st?.pneus||v?.etat.pneusProchainArret||ancien;
     const reposLointain=d2>98*98&&(!st||st.phase==='voie')&&!eq.incendie,imageLointaine=reposLointain?Math.floor(t*8):null;
@@ -1495,10 +1553,31 @@
     }
     eq.imageLointaine=imageLointaine;eq.entree=entree;eq.monteAttente=nouveau;
     cadrerCar(eq,v,ctx?.poses?.[v?.id],t);
+    const servie=eq.derniereVoiture;
+    // Un instantané réseau remplace l'objet « service » par un nouvel objet de
+    // sortie. La même voiture garde la priorité, même si son arrêt est interrompu.
+    const finie=!!servie&&(servie.etat.stands?.phase!=='service'||servie.etat.stands.interrompu);
+    eq.retour=0;
+    if(finie) {
+      const origine=eq.sArret ?? eq.box.s;
+      const avance=B.circuit.ecart(eq.c,origine,servie.etat.s);
+      const libre=avance>8 && !(servie.etat.v<-.35);
+      // Si le pilote revient sur ses pas, rejoindre le côté où l’on travaillait.
+      // L’animation repart de la pose courante, même après un instantané réseau.
+      const dt=eq.imageRetour==null?0:Math.max(0,t-eq.imageRetour);
+      if(!libre)eq.tempsRetour=Math.max(0,eq.tempsRetour-2*dt);
+      else if(eq.voieLibre)eq.tempsRetour=Math.min(2.1,eq.tempsRetour+dt);
+      eq.imageRetour=t;eq.voieLibre=libre;eq.retour=lisse(0,2.1,eq.tempsRetour);
+      if(eq.retour===1){eq.derniereVoiture=null;eq.repereSortie=null;}
+    } else if(st?.phase==='service')eq.sArret=st.sService ?? eq.box.s;
+    const roues=eq.rouesService;
     for(let i=0;i<4;i++){const w=roues[i];surCar(eq.moyeux[i],eq.car,w.x,w.r+(eq.car.rebond?.[i]||0),w.z);}
     out.compte=0;
     const ravitaille=Number.isFinite(st?.carburantAvant)&&st.carburantAvant<(B.course?.STANDS?.reservoir??72)-.001;
-    eq.feu=st?.feuAvant>0; eq.duree=st?.duree||10; eq.ravitaille=ravitaille;
+    if(!finie){
+      eq.feu=st?.feuAvant>0;eq.ravitaille=ravitaille;
+    }
+    eq.duree=st?.duree||10;
     for(const m of eq.mecs)if(!m.pieces)habiller(m,roues[m.coin]);
     // incendie au box : décidé une fois par arrêt d'une voiture en feu ; chaque allumage à son heure (st.t)
     if(st?.phase==='service'){
@@ -1512,15 +1591,18 @@
       }
     }
     const P=eq.pilote.plan,flash=P.actif&&P.flash;
+    const rouesU=cycleRoues(st);
     for(const m of eq.mecs){
-      m.ravitaille=ravitaille;
-      m.perdue=!!v?.degats?.roues?.[m.coin];
+      m.ravitaille=eq.ravitaille;
+      m.perdue=eq.derniereVoiture?!!(eq.rouesPerdues&(1<<m.coin)):!!v?.degats?.roues?.[m.coin];
       if(m.brule?.actif){dessinerBrule(eq,m,st,u,t,detail,out);continue;}
       if(m.secours&&!m.secours.victime&&eq.incendie)chercherVictime(eq,m,t,st);
-      let pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille||m.role==='extincteur'&&!eq.feu?-1:u);
+      const rapide=m.role==='pistolet'||m.role==='pneu'||m.role==='cric';
+      const phase=finie&&eq.derniereVoiture?1:rapide?rouesU:u;
+      let pli=parcours(m,eq,m.role==='essence'&&!m.ravitaille||m.role==='extincteur'&&!eq.feu?-1:phase);
       if(m.secours?.victime)pli=poseSecours(eq,m,t,pli);
       else{m.cibleJet=null;if(eq.incendie||flash)reculer(eq,m,t);}
-      const main=outils(eq,m,st,u,t,pli,detail,out,ancien,nouveau);
+      const main=outils(eq,m,st,phase,t,pli,detail,out,ancien,nouveau);
       mecanicien(eq,m,t,pli,detail,main);
       for(const o of m.pieces)if((detail||!o.detailStand)&&(!o.ravitaillement||m.ravitaille))emettre(out,o);
     }
@@ -1542,7 +1624,7 @@
     out.length=out.compte;
     if(sortie)for(const o of out)sortie.push(o);
   }
-  B.equipeStands={construireDecors,creer,animer,rouesDeposees,hauteurCric,lumieres,allumer,prevoirIncendie,INCENDIE,
+  B.equipeStands={construireDecors,creer,animer,cycleRoues,rouesDeposees,hauteurCric,lumieres,allumer,prevoirIncendie,INCENDIE,
     prevoirSortie,SORTIE};
 })(globalThis.BITUME=globalThis.BITUME||{});
 if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.BITUME.equipeStands;

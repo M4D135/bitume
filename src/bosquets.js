@@ -284,6 +284,7 @@
   // avec son semis (tampon transférable) et ses palettes ; rehydrater rattache, à l'arrivée,
   // la même préparation différée, servie image par image par le flux du décor.
   function serialiser(lot) {
+    if(lot?.foret)return B.forets.serialiser(lot);
     const etat=lot && typeof lot.preparerDetail==='function' ? ETATS_PROGRESSIFS.get(lot.preparerDetail) : null;
     if (!etat) return lot;
     const {preparerLoin,preparerDetail,objetsOmbreLointaine,...donnees}=lot;
@@ -294,6 +295,7 @@
   function rehydrater(lot) {
     const sp=lot && lot.semisProgressif;
     if (!sp) return lot;
+    if(sp.foret)return B.forets.rehydrater(lot);
     delete lot.semisProgressif;
     attacherPreparation(lot,{lot,semis:sp.semis,enveloppes:null},sp.palettes,sp.leger);
     return lot;
@@ -419,5 +421,5 @@
     }
     return resultat;
   }
-  B.bosquets={construire,serialiser,rehydrater,forme,VARIANTES};
+  B.bosquets={zonesProtegees,foretStura,construire,serialiser,rehydrater,forme,VARIANTES};
 })(globalThis.BITUME=globalThis.BITUME||{});

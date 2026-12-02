@@ -696,7 +696,7 @@
       aireNue: Math.max(0, aireDisponible - aireAccotements - aireTerrain), aireRiche, brinsRiches, tuiles, objetsHerbe: herbes, qualite };
   }
 
-  B.vegetation = { FORMES, FORMES_AJOUT, FORMES_PRAIRIE, BRINS_FORMES, BRINS_PRAIRIE, BUDGET, PALIERS, TAPIS, LOT_TAPIS, BRINS_TUILE, BIOMES, JEU_FORMES, forme, installer, construire, construireEtapes };
+  B.vegetation = { divisionsSemis: 10, FORMES, FORMES_AJOUT, FORMES_PRAIRIE, BRINS_FORMES, BRINS_PRAIRIE, BUDGET, PALIERS, TAPIS, LOT_TAPIS, BRINS_TUILE, BIOMES, JEU_FORMES, forme, installer, construire, construireEtapes };
   // La page enregistre d'emblée toutes les formes : un changement de palier ne doit pas demander
   // d'ajouter une forme après FRender.create. Le registre du palier bas reste les quatre formes historiques.
   installer(typeof window !== 'undefined' ? window.FRender : globalThis.FRender, 'high');
