@@ -14,7 +14,7 @@
       pin: Object.freeze({branches:5,secondaires:2,rameaux:2,feuilles:6}),
       conifere: Object.freeze({etages:4,branches:3,rameaux:1,feuilles:7}) }),
     medium: Object.freeze({ segments: Object.freeze({proche:3,loin:1}),
-      feuillu: Object.freeze({branches:7,secondaires:3,rameaux:3,feuilles:11}),
+      feuillu: Object.freeze({branches:7,secondaires:3,rameaux:4,feuilles:13}),
       pin: Object.freeze({branches:7,secondaires:3,rameaux:3,feuilles:11}),
       conifere: Object.freeze({etages:6,branches:4,rameaux:2,feuilles:9}) }),
     high: Object.freeze({ segments: Object.freeze({proche:4,loin:1}),
@@ -49,13 +49,20 @@
       const r=br.r0*(1-t)+br.r1*t;
       const directions=Array.from({length:F},(_,j)=>plus(u.map(x=>x*Math.cos(j*PI2/F)),v,Math.sin(j*PI2/F)));
       anneaux.push(directions.map((d,j)=>{
-        const pied=br.empattement ? 1+(1-t)**5*(.28+.18*Math.cos(3*j*PI2/F+br.empattement)) : 1;
+        const a=j*PI2/F;
+        const rainure=br.ecorce && F>=8 ? .08*Math.cos(5*a+br.ecorce+.9*t)+.035*Math.sin(3*a-.7*t) : 0;
+        const pied=1+rainure+(br.empattement && F>=8?(1-t)**4*(.28+.18*Math.cos(3*a+br.empattement)):0);
         const sommet=plus(p,d,r*pied);
         if(br.empattement && i===0)sommet[1]=br.a[1];
         return sommet;
       }));
       const pente=(br.r0-br.r1)/Math.max(.001,Math.hypot(...moins(br.b,br.a)));
-      normales.push(directions.map(d=>unite(plus(d,axe,pente))));
+      normales.push(directions.map((d,j)=>{
+        if(!br.ecorce || F<8)return unite(plus(d,axe,pente));
+        const a=j*PI2/F, tangente=plus(u.map(x=>-x*Math.sin(a)),v,Math.cos(a));
+        const sillon=.18*Math.sin(5*a+br.ecorce+.9*t)-.08*Math.cos(3*a-.7*t);
+        return unite(plus(plus(d,tangente,sillon),axe,pente));
+      }));
     }
     for(let i=0;i<N;i++)for(let j=0;j<F;j++) {
       const k=(j+1)%F, a=anneaux[i][j],b=anneaux[i][k],c=anneaux[i+1][j],d=anneaux[i+1][k];
@@ -69,20 +76,28 @@
   // Un limbe plié autour de sa nervure, attaché au rameau par son point de départ.
   // Aucune face ne ferme les trous entre les feuilles. Les deux faces sont nécessaires dans les glaces et ombres.
   function feuille(l,f,loin,regroupement=2) {
-    const facteur=loin?(f.br.feuillu ? .9 : 1)*Math.sqrt((f.br.feuilles[1]-f.br.feuilles[0])/regroupement):1;
+    const facteur=loin?(f.br.feuillu ? .92 : f.br.aiguillesLarges ? .95 : 1)*Math.sqrt((f.br.feuilles[1]-f.br.feuilles[0])/regroupement):1;
     const longueur=f.longueur*facteur, largeur=f.largeur*facteur;
     const axe=f.axe, cote=unite(croix(axe,f.normale)), n=unite(croix(cote,axe));
-    const a=f.a, b=plus(a,axe,longueur);
-    const g=plus(plus(plus(a,axe,longueur*.43),cote,largeur),n,-largeur*.16),
-      d=plus(plus(plus(a,axe,longueur*.55),cote,-largeur),n,-largeur*.16);
-    // Les courtes pousses près de la cime gardent le même point d'attache, sans franchir
-    // l'enveloppe FERRO lorsque plusieurs limbes deviennent un petit bouquet au loin.
-    // Les limbes externes ont deux épaules arrondies et une pointe retombante.
-    // Les deux ailes du limbe intérieur forment le pli à moindre coût.
-    const epaule=f.br.feuillu&&!loin&&f.clair&&f.rang%3===0;
-    const c=epaule?plus(plus(plus(a,axe,longueur*.74),cote,largeur*.73),n,-largeur*.24):null;
-    const e=epaule?plus(plus(plus(a,axe,longueur*.78),cote,-largeur*.67),n,-largeur*.29):null;
-    const contour=epaule?[b,g,d,c,e]:[b,g,d];
+    const a=f.a, b=plus(plus(a,axe,longueur),n,f.br.feuillu ? -largeur*.34 : 0);
+    // Deux aiguilles en V, chacune avec sa propre pointe orientée dans le volume du rameau.
+    if(!f.br.feuillu&&!loin) {
+      for(const signe of [-1,1]) {
+        const pointe=plus(plus(a,axe,longueur*.92),cote,signe*largeur*.93);
+        const talon=plus(plus(a,cote,signe*largeur*.92),n,largeur*(signe>0?.39:-.46));
+        for(const sommet of [pointe,talon])for(let k=0;k<3;k++)sommet[k]=Math.max(-.5,Math.min(.5,sommet[k]));
+        if(signe>0)triangle(l,a,talon,pointe,true);
+        else triangle(l,a,pointe,talon,true);
+      }
+      return;
+    }
+    function bord(t,largeurRelative,pli) {
+      return plus(plus(plus(a,axe,longueur*t),cote,largeur*largeurRelative),n,largeur*pli);
+    }
+    const ovale=f.br.feuillu&&!loin;
+    const g=bord(ovale?.25:.42,ovale?.86:1,-.38),d=bord(ovale?.29:.54,ovale?-.94:-1,-.44);
+    const c=ovale?bord(.68,.85,-.56):null,e=ovale?bord(.73,-.73,-.64):null;
+    const contour=ovale?[b,g,d,c,e]:[b,g,d];
     let echelle=1;
     for(const p of contour)for(let k=0;k<3;k++) {
       const delta=p[k]-a[k];
@@ -90,11 +105,10 @@
       else if(delta<0)echelle=Math.min(echelle,(-.5-a[k])/delta);
     }
     if(echelle<1)for(const p of contour)for(let k=0;k<3;k++)p[k]=a[k]+(p[k]-a[k])*echelle;
-    if(epaule) {
-      triangle(l,a,g,b,true);triangle(l,g,c,b,true);
-      triangle(l,a,b,d,true);triangle(l,d,b,e,true);
+    triangle(l,a,g,b,true);triangle(l,a,b,d,true);
+    if(ovale) {
+      triangle(l,g,c,b,true);triangle(l,d,b,e,true);
     }
-    else {triangle(l,a,g,b,true);triangle(l,a,b,d,true);}
   }
   // Sur un feuillu les limbes d'une pousse se déploient alternativement de chaque côté.
   // Une inclinaison commune par pousse donne des plages de lumière dans la couronne.
@@ -102,14 +116,14 @@
     const debut=feuilles.length, tangent=unite(moins(br.b,br.a));
     br.feuillu=true;
     const az=Math.atan2(tangent[2],tangent[0]), roulis=(r()-.5)*1.3, pente=(r()-.5)*.8;
-    const taille=qualite==='high'?.0285:qualite==='medium'?.049:.085;
+    const taille=qualite==='high'?.0299:qualite==='medium'?.035:.073;
     for(let j=0;j<nb;j++) {
       const t=.04+.93*(j+.15+.65*r())/nb, a=point(br,t);
       const cote=j%2?1:-1, angle=az+cote*(.72+.65*r())+(t-.5)*roulis;
-      const axe=unite([Math.cos(angle),pente+cote*roulis+.55*t-.35+.50*(r()-.5),Math.sin(angle)]);
+      const axe=unite([Math.cos(angle),pente+cote*roulis+.46*t-.42+.46*(r()-.5),Math.sin(angle)]);
       const rotation=az+roulis+cote*.8+(r()-.5)*1.5;
       const normale=unite([Math.cos(rotation),.22+.58*r(),Math.sin(rotation)]);
-      const longueur=taille*(.74+.46*r()), largeur=longueur*(.39+.13*r());
+      const longueur=taille*(.78+.38*r()), largeur=longueur*((qualite==='high'?.475:.455)+.14*r());
       const exposition=Math.hypot(a[0],a[2])*2.4+a[1]*.85;
       feuilles.push({a,axe,normale,longueur,largeur,br,t,rang:j,clair:exposition+.30*r()>.79});
     }
@@ -118,22 +132,26 @@
 
   function ramifierFeuillu(fut,budget,variante,qualite,r,ajouter,feuilles) {
     const phase=.65+variante*OR, penche=[Math.cos(phase),0,Math.sin(phase)];
-    fut.b=plus([0,.27,0],penche,.055);
-    fut.c=plus([0,0,0],penche,-.034);
-    fut.r0=.030;fut.r1=.0022;fut.empattement=phase;
+    fut.b=plus([0,.30,0],penche,.045+.012*variante);
+    fut.c=plus([0,0,0],penche,-.038);
+    fut.r0=.033;fut.r1=.0022;fut.empattement=phase;fut.ecorce=phase;
+    const charpentieres=[];
     for(let i=0;i<budget.branches;i++) {
       const niveau=(i+.25)/budget.branches, az=phase+i*OR+(r()-.5)*.62;
       const t=.34+.59*niveau+.033*(r()-.5), a=point(fut,t);
-      const portee=(.23+.065*Math.sin(niveau*Math.PI))*(.86+.25*r())*(1-.82*niveau**2.5);
-      const haut=.02+.34*niveau+.04*(r()-.5);
+      // Charpentières étalées sur les flancs et plus dressées en haut.
+      // Les premières forment des fourches, puis les rameaux reviennent vers la lumière.
+      const portee=(.267+.085*Math.sin(niveau*Math.PI))*(.83+.24*r())*(1-.80*niveau**2);
+      const haut=.067+.286*niveau+.065*(r()-.5)+.027*Math.cos(az-phase);
       const b=[a[0]+portee*Math.cos(az),haut,a[2]+portee*Math.sin(az)];
-      const arc=.12*portee;
-      const br=ajouter(a,b,[arc*Math.cos(az+.8),-.15*portee,arc*Math.sin(az+.8)],
-        .018*(1-.61*niveau),.0025,1,fut,t);
+      const arc=.17*portee;
+      const br=ajouter(a,b,[arc*Math.cos(az+.8),-.20*portee,arc*Math.sin(az+.8)],
+        .022*(1-.68*niveau),.0032,1,fut,t);
+      charpentieres.push(br);
       for(let k=0;k<budget.secondaires;k++) {
         const u=k===budget.secondaires-1?1:.24+.62*(k+.3+.38*r())/(budget.secondaires-1), base=point(br,u);
         const az2=az+(k%2?1:-1)*(u===1?.36:.75)*(.74+.86*r()), L=(u===1?.077:.105)+.032*r();
-        const montee=-.20+1.16*r();
+        const montee=-.12+1.18*r();
         const secondaire=ajouter(base,plus(base,[Math.cos(az2),montee,Math.sin(az2)],L),
           [0,-.013,0],.006*(1-.40*u),.0011,2,br,u);
         for(let j=0;j<budget.rameaux;j++) {
@@ -141,6 +159,7 @@
           const angle=az2+j*OR+.8*(r()-.5), elevation=1.1*(1-2*(j+.45)/budget.rameaux)+.3*(r()-.5);
           const pousse=ajouter(depart,plus(depart,[Math.cos(angle),elevation,Math.sin(angle)],.068+.039*r()),
             [0,.009,0],.0018,.00025,3,secondaire,v);
+          if(pousse.b[1]>.40)pousse.b[1]=.40+.25*(pousse.b[1]-.40);
           pousse.pointeFine=true;
           pousse.bouquetUnique=qualite==='high';
           garnirFeuillu(pousse,budget.feuilles,r,feuilles,qualite);
@@ -148,6 +167,12 @@
         garnirFeuillu(secondaire,Math.max(3,budget.feuilles-4),r,feuilles,qualite);
       }
     }
+    // Reparamétrer le tronc courbe jusqu'à la dernière fourche conserve
+    // exactement les attaches des branches et supprime la flèche nue.
+    const fin=charpentieres[charpentieres.length-1].t;
+    fut.b=point(fut,fin);
+    fut.c=fut.c.map(x=>x*fin*fin);
+    for(const br of charpentieres)br.t/=fin;
   }
 
   const PLANS=new Map();
@@ -161,9 +186,17 @@
     };
     // Le squelette se déploie dans plusieurs couronnes qui se recouvrent en trois dimensions.
     // Les pousses terminales tournent autour de leur axe, au lieu de faire des rangées de feuilles plates.
-    const hauteurFut=essence==='conifere'?.45:essence==='pin'?.31:.23;
+    // Chez le pin parasol, la flèche aboutit à la dernière fourche portant des aiguilles.
+    const hauteurFut=essence==='conifere'?.45:essence==='pin'?-.02+.22*(budget.branches-.75)/budget.branches:.23;
     const fut=ajouter([0,-.5,0],[0,hauteurFut,0],[0,0,0],essence==='conifere'?.032:.025,.0012,0);
+    if(essence!=='feuillu') {
+      const phase=.8+variante*OR, penche=essence==='pin'?.052:.012;
+      fut.b[0]=penche*Math.cos(phase);fut.b[2]=penche*Math.sin(phase);
+      fut.c=[-fut.b[2]*.55,0,fut.b[0]*.55];
+      fut.empattement=phase;fut.ecorce=phase;
+    }
     function garnir(br,az,nb) {
+      br.aiguillesLarges=qualite==='low';
       const debut=feuilles.length, tangent=unite(moins(br.b,br.a));
       const u=unite(croix(tangent,Math.abs(tangent[1])<.9?[0,1,0]:[1,0,0])),v=croix(tangent,u);
       for(let j=0;j<nb;j++) {
@@ -173,8 +206,8 @@
         // Roulis varié : la canopée garde de la surface vue depuis le siège, sans uniformiser l'éclairage.
         const normale=unite([r()-.5,r()-.5,r()-.5]);
         const facteur=qualite==='high'?1:qualite==='medium'?1.45:2.55;
-        const longueur=(essence==='conifere'?.023:essence==='pin'?.028:.026)*(.8+.4*r())*facteur;
-        feuilles.push({a,axe,normale,longueur,largeur:longueur*(essence==='conifere'?.26:essence==='pin'?.34:.48),
+        const longueur=(essence==='conifere'?.029:essence==='pin'?.029:.026)*(.8+.4*r())*facteur;
+        feuilles.push({a,axe,normale,longueur,largeur:longueur*(essence==='conifere'?.34:essence==='pin'?.39:.48),
           br,t,rang:j,clair:r()>.64});
       }
       br.feuilles=[debut,feuilles.length];
@@ -183,15 +216,18 @@
       ramifierFeuillu(fut,budget,variante,qualite,r,ajouter,feuilles);
     } else if(essence==='conifere') {
       for(let e=0;e<budget.etages;e++) {
-        const niveau=e/Math.max(1,budget.etages-1), y=-.27+.68*niveau;
+        const niveau=e/Math.max(1,budget.etages-1), y=-.25+.68*niveau;
         for(let i=0;i<budget.branches;i++) {
-          const az=e*OR+i*PI2/budget.branches+(r()-.5)*.28;
-          const portee=(.28-.235*niveau)*(.88+.18*r()), a=[0,y,0];
-          const b=[Math.cos(az)*portee,y-.018-portee*.18,Math.sin(az)*portee];
-          const br=ajouter(a,b,[0,-.018*(1-niveau),0],.009*(1-.7*niveau),.0012,1,fut,(y+.5)/.97);
+          const az=e*OR+i*PI2/budget.branches+(r()-.5)*.54;
+          const portee=(.30-.278*niveau)*(.80+.31*r());
+          const decalage=(.040-.017*niveau)*Math.sin(az*2.7+e*1.3);
+          const t=(y+decalage+.5)/(hauteurFut+.5),a=point(fut,t);
+          const pente=-.08+.31*Math.sin(az+.6*e)+.48*niveau;
+          const b=plus(a,[Math.cos(az),pente,Math.sin(az)],portee);
+          const br=ajouter(a,b,[0,-(.13+.05*Math.cos(az))*portee,0],.010*(1-.7*niveau),.0012,1,fut,t);
           for(let k=0;k<budget.rameaux;k++)for(const signe of [-1,1]) {
             const t=.22+.69*(k+.4)/budget.rameaux, racine=point(br,t), az2=az+signe*(.65+r()*.45);
-            const long=portee*(.48-.16*t), remontee=(k%2?-.18:.32);
+            const long=portee*(.50-.14*t), remontee=-.72+.65*t+.38*Math.sin(az2+e*.72);
             const rameau=ajouter(racine,plus(racine,[Math.cos(az2),remontee,Math.sin(az2)],long),[0,.005,0],.0024,.0003,2,br,t);
             garnir(rameau,az2,budget.feuilles);
           }
@@ -202,15 +238,16 @@
       for(let i=0;i<budget.branches;i++) {
         const niveau=(i+.25)/budget.branches, az=i*OR+variante*.7+(r()-.5)*.38;
         const y=-.02+.22*niveau;
-        const portee=.235*(1-.28*niveau)*(.9+.18*r());
-        const a=[0,y,0], b=[Math.cos(az)*portee,.22+.13*niveau,Math.sin(az)*portee];
-        const br=ajouter(a,b,[Math.cos(az+.7)*.015,-.026,Math.sin(az+.7)*.015],.015*(1-.45*niveau),.0028,1,fut,(y+.5)/.97);
+        const portee=.295*(1-.50*niveau)*(.85+.20*r());
+        const t=(y+.5)/(hauteurFut+.5),a=point(fut,t);
+        const b=[a[0]+Math.cos(az)*portee,.23+.105*niveau,a[2]+Math.sin(az)*portee];
+        const br=ajouter(a,b,[Math.cos(az+.7)*.022,-.045,Math.sin(az+.7)*.022],.017*(1-.45*niveau),.0028,1,fut,t);
         for(let k=0;k<budget.secondaires;k++) {
-          const t=.38+.55*(k+.4)/budget.secondaires, racine=point(br,t), az2=az+(k%2?-.85:.85)+(r()-.5)*.6;
+          const t=k===budget.secondaires-1?1:.38+.55*(k+.4)/budget.secondaires, racine=point(br,t), az2=az+(k%2?-.85:.85)+(r()-.5)*.6;
           const long=.10*(1-.18*niveau), montee=(k%3===0?.72:k%3===1?-.20:.25);
           const secondaire=ajouter(racine,plus(racine,[Math.cos(az2),montee*.45,Math.sin(az2)],long),[0,.009,0],.004,.0008,2,br,t);
           for(let j=0;j<budget.rameaux;j++) {
-            const u=.27+.70*(j+.4)/budget.rameaux, base=point(secondaire,u), az3=az2+j*OR+.4*r();
+            const u=j===budget.rameaux-1?1:.27+.70*(j+.4)/budget.rameaux, base=point(secondaire,u), az3=az2+j*OR+.4*r();
             const haut=1-2*(j+.45)/budget.rameaux, horizontal=Math.sqrt(Math.max(0,1-haut*haut));
             const L=.08*(.85+.25*r()), direction=[Math.cos(az3)*horizontal,haut*.4+.12,Math.sin(az3)*horizontal];
             const rameau=ajouter(base,plus(base,direction,L),[0,.007,0],.0017,.00025,3,secondaire,u);
@@ -233,11 +270,14 @@
       const bois=[],feuillage=[],clair=[];
       for(const br of p.branches) {
         if(loin&&br.niveau>=(essence==='pin'?3:2))continue;
-        const F=loin?(essence==='feuillu'&&br.niveau===1?4:3):br.niveau===0?(qualite==='high'?10:qualite==='medium'?8:6):br.niveau>1?3:qualite==='high'?6:4;
+        const F=loin?(essence!=='conifere'&&br.niveau===1?4:3):br.niveau===0?(qualite==='high'?16:qualite==='medium'?12:8):br.niveau>1?3:qualite==='high'?6:4;
         const N=loin?2:essence==='conifere'&&br.niveau>1?1:br.niveau>1?2:essence==='conifere'&&br.niveau===1&&qualite==='high'?3:BUDGETS[qualite].segments.proche;
-        tube(bois,br,br.pointeFine?1:N,F);
+        tube(bois,br,!loin&&br.niveau===0?N+3:br.pointeFine?1:N,F);
       }
       for(const f of p.feuilles) {
+        // En Fine, alterner les deux côtés du rameau sur des paires successives.
+        // Le budget libéré arrondit et plie le limbe entier de chaque feuille visible.
+        if(!loin && essence==='feuillu' && qualite==='high' && (f.rang+Math.floor(f.rang/2))%2 && (f.rang+f.br.feuilles[0])%7)continue;
         // Deux bouquets par rameau à distance, aux mêmes attaches, surface foliaire conservée.
         const groupement=f.br.bouquetUnique||essence==='conifere'&&qualite==='high'?1:2;
         if(loin) {
@@ -259,7 +299,7 @@
   const nomFormeNue=(loin,q,variante=0)=>'arbre-feuillu-nu-'+(loin?'loin':'proche')+'-'+q+(variante?'-v'+variante:'');
   // Un seul objet par matière, pas un objet JS / draw call par feuille.
   function modeles(essence,qualite,pose,options={}) {
-    const q=QUALITES.includes(qualite)?qualite:'low',variante=((options.variante|0)%VARIANTES+VARIANTES)%VARIANTES;
+    const q=qualite==='ultra'?'high':QUALITES.includes(qualite)?qualite:'low',variante=((options.variante|0)%VARIANTES+VARIANTES)%VARIANTES;
     const couleur=options.couleur||[.15,.28,.09],ecorce=options.ecorce||[.27,.19,.12];
     const ombre=essence==='feuillu'?[.81,.86,.81]:[1,1,1];
     const lumiere=essence==='feuillu'?[1.17,1.12,.91]:[1.12,1.08,.91];
@@ -272,23 +312,39 @@
     }));
     return {proche:objets(false),loin:objets(true)};
   }
-  // Bosquets : mêmes cinq sujets instanciés, avec des rameaux ajourés au loin.
-  // Le modèle lointain omet le petit bois sous-pixel et conserve une feuille par ramille.
+  // Un massif reprend les attaches du modèle Fine. Les deux distances gardent
+  // les mêmes charpentières et sélectionnent des pousses sur toute la couronne.
   const MASSIFS=new Map();
   function formeMassif(e,loin,variante=0,partie='toutes') {
     const cle=e+'|'+loin+'|'+variante+'|'+partie;
     if(MASSIFS.has(cle))return MASSIFS.get(cle);
-    if(!loin&&e!=='conifere')return forme(e,false,'low',partie,variante);
-    const p=plan(e,'low',variante),tri=[];
+    const p=plan(e,'high',variante),tri=[];
     if(partie==='bois') {
-      for(const br of p.branches)if(!loin||br.niveau<2)tube(tri,br,1,3);
+      let primaire=0,secondaire=0;
+      for(const br of p.branches) {
+        if(br.niveau===0)tube(tri,br,loin?1:3,loin?5:7);
+        else if(br.niveau===1) {
+          const pas=e==='conifere'?(loin?5:2):1;
+          if(primaire++%pas===0)tube(tri,br,loin?1:2,3);
+        } else if(!loin && br.niveau===2 && e!=='conifere' && secondaire++%3===0) {
+          tube(tri,br,1,3);
+        }
+      }
     } else {
-      for(const f of p.feuilles) {
-        if(loin){if(f.rang===0)feuille(tri,f,true,1);continue;}
-        const n=f.br.feuilles[1]-f.br.feuilles[0];
-        if(n>5&&f.rang===n-1)continue;
-        const k=n>5?Math.sqrt(n/(n-1)):1;
-        feuille(tri,{...f,longueur:f.longueur*k,largeur:f.largeur*k},false);
+      const pousses=p.branches.filter(br=>br.feuilles);
+      const nombre=loin?(e==='conifere'?37:48):(e==='conifere'?186:206);
+      const total=loin?1.12:1,representes=p.feuilles.length/nombre;
+      for(let k=0;k<nombre;k++) {
+        // Répartition stratifiée sur le squelette pour éviter une même face de
+        // chaque verticille et conserver les trouées propres à chaque variante.
+        const position=(k+.5)*pousses.length/nombre,br=pousses[Math.floor(position)];
+        const [debut,fin]=br.feuilles;
+        const rang=Math.floor((.19+(k*.61803398875+variante*.21)%1*.76)*(fin-debut));
+        const f=p.feuilles[debut+rang];
+        if(partie==='clair'&&!f.clair || partie==='feuillage'&&f.clair)continue;
+        // La surface moyenne d'un bouquet représente les limbes retirés. Les
+        // deux plis recto-verso restent attachés au véritable point de pousse.
+        feuille(tri,f,true,(fin-debut)/(representes*total));
       }
     }
     MASSIFS.set(cle,tri);return tri;

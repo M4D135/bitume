@@ -55,4 +55,34 @@ ok('tous les modèles et leurs variantes sont enregistrés, les bosquets restent
     assert(n<(loin?1500:6000),'budget de cinq arbres dans un bosquet');
   }
 });
+ok('au premier plan le réglage de végétation sélectionne le modèle botanique indépendamment des collisions',()=>{
+  const arbresRendus=d=>d.lots.flatMap(l=>l.objets).filter(o=>o.boisArbre&&o.shape.startsWith('arbre-'));
+  const leger=B.decor.construire(c,{...base,qualite:'low',vegetationQualite:'low'});
+  const fin=B.decor.construire(c,{...base,qualite:'low',vegetationQualite:'ultra'});
+  assert(arbresRendus(leger).some(o=>o.shape.includes('-proche-low')));
+  assert(arbresRendus(fin).some(o=>o.shape.includes('-proche-high')));
+  assert.deepEqual(fin.obstacles.filter(o=>o.genre==='tronc'),leger.obstacles.filter(o=>o.genre==='tronc'));
+  const lots=leger.lots.filter(l=>l.bosquets);
+  assert(lots.length>0);
+  for(const l of lots){
+    assert(l.objets.length && l.loin.length);
+    assert(l.objets.every(o=>!o.shape.endsWith('-loin')));
+    assert(l.loin.every(o=>o.shape.endsWith('-loin')));
+  }
+});
+ok('les palmes, les stipes et les arbustes ont deux maillages ouverts et des normales sortantes',()=>{
+  require('../src/ovale-forges-decor.js');
+  const formes=globalThis.FRender.shared.shapes;
+  for(const nom of ['alizes-palmes','alizes-stipe','alizes-arbuste']) {
+    const proche=formes.get(nom),loin=formes.get(nom+'-loin');
+    assert(proche.length>3*loin.length && loin.length>0);
+    for(const t of proche.concat(loin)){
+      for(const p of t.slice(0,3))assert(p.every(v=>Number.isFinite(v)&&Math.abs(v)<=.500001));
+      for(const n of t.slice(3))assert(Math.abs(Math.hypot(...n)-1)<1e-8);
+      if(nom==='alizes-stipe')assert(t[0][0]*t[3][0]+t[0][2]*t[3][2]>0);
+    }
+  }
+  assert(formes.get('alizes-palmes').length+formes.get('alizes-stipe').length<=3000);
+  assert(formes.get('alizes-palmes-loin').length+formes.get('alizes-stipe-loin').length<=600);
+});
 console.log(JSON.stringify({controles,bosquets:bosquets(direct).length}));

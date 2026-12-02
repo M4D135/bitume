@@ -71,9 +71,11 @@ test('les conifères du bâtiment public et du commerce sont écartés sur le ra
   assert.equal(B.pietraporzio.recouvre(11500,9440,10),false);
   let arbres=0;
   B.larcheDecor.poser(c,{terrain:{sol:()=>100},qualite:'high',saison:{id:'ete'},ajouter(proche) {
-    for(const o of proche)if(o.shape.startsWith('arbre-alpin-')){
+    const arbre=proche.find(o=>o.essenceAlpine);
+    if(arbre){
       arbres++;
-      assert.equal(B.pietraporzio.recouvre(o.p[0],o.p[2],o.s[0]/2),false);
+      const taille=arbre.hauteurArbre/.98,rayon=taille*(arbre.essenceAlpine==='sapin'?.68:.85)/2;
+      assert.equal(B.pietraporzio.recouvre(arbre.p[0],arbre.p[2],rayon),false);
     }
   }});
   assert.ok(arbres>100);

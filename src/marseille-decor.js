@@ -936,7 +936,7 @@
 
     // 8. PINS PARASOLS & CYPRÈS MÉDITERRANÉENS (collines, Parc Valmer, Promenade du Prado — strictement sur terre y > 1.8 m)
     if (B.botanique && typeof B.botanique.nomForme === 'function' && ajouter) {
-      const qArbre = qualite === 'low' ? 'low' : qualite === 'high' || qualite === 'ultra' ? 'high' : 'medium';
+      const qArbre = outils.qualiteArbres || qualite || 'medium';
       const pasArbre = isLow ? 72 : 34;
       for (let s = 780; s < c.longueur - 80; s += pasArbre) {
         const p = getPos(s);
@@ -970,8 +970,10 @@
               : [0.18 + h2 * 0.06, 0.36 + h3 * 0.06, 0.14 + h1 * 0.04];
           const modeles = B.botanique.modeles(essence, qArbre, {
             p: [wx, wy + taille * .5, wz], s: [rL, taille, rL], r: [0, h1 * PI * 2, 0],
-          }, {couleur:col, ecorce:[.34,.22,.14], variante:Math.floor(h2*B.botanique.VARIANTES)});
-          ajouter(modeles.proche, modeles.loin, wx, wz);
+          }, {couleur:saison && B.saisons ? B.saisons.teinte(saison, essence === 'feuillu' ? 'feuillage-caduque' : 'feuillage-persistant', col, wx, wz) : col,
+            nu:essence === 'feuillu' && saison?.id === 'hiver', ecorce:[.34,.22,.14], variante:Math.floor(h2*B.botanique.VARIANTES)});
+          modeles.proche[0].hauteurArbre = taille;
+          (outils.ajouterArbre || ajouter)(modeles.proche, modeles.loin, wx, wz);
         }
       }
     }

@@ -1,145 +1,170 @@
-/* BITUME — rameaux de sapin et de mélèze pour la vallée de la Stura. */
-(function (B) {
+/* BITUME — sapins persistants et mélèzes caducs de la vallée de la Stura. */
+(function(B) {
   'use strict';
-  const especes = ['sapin', 'meleze'];
-  const nom = (espece, detail) => 'arbre-alpin-' + espece + '-' + detail;
-  const unite = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  if(!B.botanique && typeof require==='function')require('./botanique.js');
+  const TAU=2*Math.PI, VARIANTES=3;
+  const unite=v=>{const longueur=Math.hypot(...v);return v.map(x=>x/longueur);};
+  const croix=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const difference=(a,b)=>a.map((v,k)=>v-b[k]);
+  const nom=(detail,variante,partie)=>'arbre-alpin-meleze-'+detail+'-v'+variante+'-'+partie;
 
-  function normale(a, b, c) {
-    const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2];
-    const u = c[0] - a[0], v = c[1] - a[1], w = c[2] - a[2];
-    return unite([y*w-z*v, z*u-x*w, x*v-y*u]);
-  }
-
-  // Quatre faces sur chaque côté d'une courte ramille. Les arêtes courbes
-  // captent la lumière sans déposer de carte transparente dans le feuillage.
-  function ramille(tri, a, b, droite, gauche, dessus, dessous, simple) {
-    if (simple) {
-      for (const [u, v, w] of [[a, droite, b], [a, b, gauche], [a, gauche, droite], [b, droite, gauche]]) {
-        const n = normale(u, v, w);
-        tri.push([u, v, w, n, n, n]);
-      }
-      return;
-    }
-    const bord = [a, droite, b, gauche];
-    for (const [axe, sens] of [[dessus, 1], [dessous, -1]]) {
-      const faces = bord.map((p, i) => normale(axe, sens > 0 ? p : bord[(i + 1) % 4], sens > 0 ? bord[(i + 1) % 4] : p));
-      const sommet = unite(faces.reduce((s, n) => s.map((x, k) => x + n[k]), [0, 0, 0]));
-      const contour = faces.map((n, i) => unite(n.map((x, k) => x + faces[(i + 3) % 4][k])));
-      for (let i = 0; i < 4; i++) {
-        const j = (i + 1) % 4, u = sens > 0 ? i : j, v = sens > 0 ? j : i;
-        tri.push([axe, bord[u], bord[v], sommet, contour[u], contour[v]]);
-      }
-    }
-  }
-
-  function rameau(tri, point, amplitude, tombant, detail) {
-    // Axe étroit, prolongé par une pointe relevée. Les pousses secondaires
-    // partent de l'axe et retombent de chaque côté, en laissant paraître le ciel.
-    const rayon = detail === 'loin' ? amplitude * .75 : amplitude * .30;
-    ramille(tri, point(0,0,0), point(1,0,0), point(.45,rayon,-tombant*.49),
-      point(.57,-rayon,-tombant*.44), point(.38,0,tombant*.25), point(.50,0,-tombant*.75), detail !== 'proche');
-    if (detail === 'loin') return;
-    const rangs = detail === 'proche' ? [.14,.39,.62] : [.26];
-    for (const t of rangs) for (const cote of [-1,1]) {
-      if (t === .62 && cote < 0) continue;
-      const u = cote > 0 ? t : t+.065;
-      const bout = Math.min(1, u+.35), portee = amplitude * (1.12-.78*u), creux = tombant * (1.05-.62*u);
-      const milieu = (u+bout)*.5, centre = cote*portee*.48;
-      const l = amplitude*(.23-.12*u);
-      ramille(tri, point(u,0,0), point(bout,cote*portee,-creux),
-        point(milieu,centre+l,-creux*.51), point(milieu+.07,centre-l,-creux*.62),
-        point(milieu,centre,-creux*.21), point(milieu,centre,-creux*.85), detail !== 'proche');
-    }
-  }
-
-  // Les aiguilles de l'intérieur masquent une partie du tronc, en touffes
-  // imbriquées. Le contour extérieur reste formé de rameaux séparés.
-  function coeur(tri, meleze, detail) {
-    let bas;
-    const n = detail === 'proche' ? 9 : 6, couches = detail === 'proche' ? 11 : 6;
-    for (let i = 0; i <= couches; i++) {
-      const t = i/couches, y = -.44 + .93*t;
-      const r = (meleze ? .19 : .25) * Math.pow(1-t, .82) * (i === 0 ? .42 : 1);
-      const haut = Array.from({ length:n }, (_,j) => {
-        const a = 2*Math.PI*j/n + .12*Math.sin(i*1.6+j*.4);
-        const rayon = r*(.8+.2*Math.sin(i*2.7+j*3.1));
-        return [rayon*Math.cos(a), y+(i && i<couches ? .03*Math.sin(i+j*2) : 0), rayon*Math.sin(a)];
-      });
-      if (bas) for (let j=0;j<n;j++) {
-        const k=(j+1)%n, a=bas[j], b=bas[k], c=haut[j], d=haut[k];
-        const no=normale(a,c,b);
-        tri.push([a,c,b,no,no,no]);
-        if (i<couches) { const nn=normale(c,d,b); tri.push([c,d,b,nn,nn,nn]); }
-      }
-      bas=haut;
-    }
-  }
-
-  // Fût et branches nues sont des prismes effilés ; leur faible diamètre est
-  // donné en fraction de hauteur. Ils restent reliés jusqu’à la pointe en hiver.
-  function bois(tri, a, b, r0, r1, faces) {
-    const axe = unite(b.map((v,k) => v-a[k]));
-    const i = Math.abs(axe[1]) > .95 ? [1,0,0] : unite([-axe[2],0,axe[0]]);
-    const j = unite([axe[1]*i[2]-axe[2]*i[1],axe[2]*i[0]-axe[0]*i[2],axe[0]*i[1]-axe[1]*i[0]]);
-    const n = Array.from({length:faces}, (_,k) => {
-      const t=k*2*Math.PI/faces;
-      return i.map((x,m)=>x*Math.cos(t)+j[m]*Math.sin(t));
+  // Fût cannelé et branches effilées. Les pointes n'ont pas d'anneau invisible.
+  function bois(tri,a,b,r0,r1,faces) {
+    const axe=unite(difference(b,a));
+    const i=Math.abs(axe[1])>.95?[1,0,0]:unite([-axe[2],0,axe[0]]);
+    const j=croix(axe,i);
+    const n=Array.from({length:faces},(_,k)=>{
+      const t=k*TAU/faces;return i.map((v,m)=>v*Math.cos(t)+j[m]*Math.sin(t));
     });
-    const bas = n.map(dir=>a.map((x,m)=>x+r0*dir[m])), haut = n.map(dir=>b.map((x,m)=>x+r1*dir[m]));
-    for (let k=0;k<faces;k++) {
+    const bas=n.map(u=>a.map((v,k)=>v+r0*u[k])),haut=n.map(u=>b.map((v,k)=>v+r1*u[k]));
+    for(let k=0;k<faces;k++){
       const l=(k+1)%faces;
-      if (r1 === 0) {
-        // La pointe éloignée d’un rameau nu fait moins d’un pixel. Chaque
-        // face atteint son extrémité exacte, sans second anneau ni face cachée.
-        const pointe = unite(n[k].map((x,m)=>x+n[l][m]));
-        tri.push([bas[k],bas[l],b,n[k],n[l],pointe]);
-      } else {
-        tri.push([bas[k],bas[l],haut[k],n[k],n[l],n[k]], [haut[k],bas[l],haut[l],n[k],n[l],n[l]]);
-      }
+      if(r1===0)tri.push([bas[k],bas[l],b,n[k],n[l],unite(n[k].map((v,m)=>v+n[l][m]))]);
+      else tri.push([bas[k],bas[l],haut[k],n[k],n[l],n[k]], [haut[k],bas[l],haut[l],n[k],n[l],n[l]]);
     }
   }
 
-  function construire(espece, detail) {
-    const loin = detail === 'loin';
-    const nu = espece === 'meleze-nu', meleze = espece !== 'sapin', tri = [];
-    let etat = meleze ? 51541 : 62851;
-    const hasard = () => { etat = (Math.imul(etat,1664525)+1013904223)>>>0; return etat/4294967296; };
-    const etages = meleze ? 10 : 9;
-    bois(tri, [0,-.5,0], [0,.5,0], nu ? .019 : .012, .001, loin ? 4 : 6);
-    if (!nu) coeur(tri, meleze, detail);
-    let angle = hasard()*Math.PI;
-    for (let etage=0; etage<etages; etage++) {
-      const t=etage/(etages-1), nb=(meleze?6:7)-Math.round(t*3);
-      angle += 2.4 + (hasard()-.5)*.8;
-      for (let b=0;b<nb;b++) {
-        const az=angle+2*Math.PI*(b+(hasard()-.5)*.32)/nb;
-        const along=Math.cos(az), across=Math.sin(az);
-        const y=(meleze?-.34:-.33)+t*(meleze?.80:.79)+(hasard()-.5)*.055*(1-t);
-        const longueur=(.055+.42*Math.pow(1-t, .76))*(.82+.18*hasard());
-        const pente=longueur*((meleze?-.05:-.16)+t*.28+(hasard()-.5)*.20);
-        const vrille=(hasard()-.5)*.24*longueur;
-        const largeur=longueur*(meleze?.25:.41)*(.82+.23*hasard());
-        const chute=longueur*(meleze?.16:.23)*(.83+.25*hasard());
-        const point=(u,v,h) => {
-          const tangente=v+vrille*u*u;
-          return [along*longueur*u-across*tangente, y+pente*u - .26*longueur*u*(1-u)+h, across*longueur*u+along*tangente];
+  // Lames fuselées autour du court rameau porteur. Les deux côtés s'amincissent
+  // vers le même sommet courbe ; l'orientation de chaque lame suit le bois.
+  function lance(tri,base,axe,largeur,longueur,retombee) {
+    const cote=unite(croix(axe,Math.abs(axe[1])>.9?[1,0,0]:[0,1,0]));
+    const milieu=base.map((v,k)=>v+axe[k]*longueur*.36+(k===1?longueur*.075:0));
+    const a=milieu.map((v,k)=>v+cote[k]*largeur),b=milieu.map((v,k)=>v-cote[k]*largeur);
+    const bout=base.map((v,k)=>v+axe[k]*longueur-(k===1?retombee:0));
+    for(const [u,v] of [[a,bout],[bout,b]]){
+      const n=unite(croix(difference(u,base),difference(v,base))),dos=n.map(x=>-x);
+      tri.push([base,u,v,n,n,n],[base,v,u,dos,dos,dos]);
+    }
+  }
+  function rosette(tri,point,u,v,y,du,dv,dy,portee,phase,nombre) {
+    const base=point(u,v,y),avant=unite(difference(point(u+du,v+dv,y+dy),base));
+    const cote=unite(croix(avant,[0,1,0])),haut=unite(croix(cote,avant));
+    for(let i=0;i<nombre;i++){
+      const angle=phase+i*2.399963,versant=Math.sin(angle),horizontal=Math.cos(angle);
+      const axe=unite(avant.map((v,k)=>v*(.64+.16*versant)+cote[k]*horizontal*.83+haut[k]*(.32+.45*versant)));
+      const l=portee*(.82+.14*Math.cos(i*1.9+phase));
+      lance(tri,base,axe,l*(.048+.015*(1+versant)),l,l*(.12+.05*horizontal));
+    }
+  }
+
+  function ramure(detail,variante) {
+    const tronc=[],aiguilles=[],loin=detail==='loin',proche=detail==='proche',moyen=detail==='moyen';
+    let etat=51541+variante*9049;
+    const hasard=()=>{etat=(Math.imul(etat,1664525)+1013904223)>>>0;return etat/4294967296;};
+    bois(tronc,[0,-.5,0],[0,.5,0],.019,.001,loin?4:proche?9:6);
+    let angle=hasard()*TAU;
+    for(let etage=0;etage<10;etage++){
+      const t=etage/9,nb=7-Math.round(t*3);
+      angle+=2.4+(hasard()-.5)*.8;
+      for(let b=0;b<nb;b++){
+        const az=angle+TAU*(b+(hasard()-.5)*.32)/nb, est=Math.cos(az),nord=Math.sin(az);
+        const y=-.265+t*.725+(hasard()-.5)*.093*(1-t);
+        const longueur=(.055+.40*(1-t)**.76)*(.82+.18*hasard());
+        const pente=longueur*(-.05+t*.28+(hasard()-.5)*.20);
+        const vrille=(hasard()-.5)*.24*longueur,largeur=longueur*.25*(.82+.23*hasard());
+        const chute=longueur*.16*(.83+.25*hasard());
+        const point=(u,v,h)=>{
+          const lat=v+vrille*u*u;
+          return [est*longueur*u-nord*lat,y+pente*u-.26*longueur*u*(1-u)+h,nord*longueur*u+est*lat];
         };
-        if (nu) {
-          bois(tri, point(0,0,0), point(1,0,.019), .0045*(1-t)+.001, loin ? 0 : .0007, 3);
-          if (detail === 'proche') for (const signe of [-1,1]) {
-            bois(tri, point(.48,0,.008), point(.83,signe*largeur,-chute*.55), .0021, .0004, 3);
+        const diametre=.0062*(1-t)+.001;
+        if(!loin||(etage+b)%2===0){
+          // Le bois suit la même courbe que ses pousses. Un seul segment à distance.
+          const segments=proche?4:moyen?2:1;
+          for(let k=0;k<segments;k++){
+            const t0=k/segments,t1=(k+1)/segments;
+            bois(tronc,point(t0,0,0),point(t1,0,0),diametre*(1-.89*t0),
+              k+1===segments?0:diametre*(1-.89*t1),3);
           }
-        } else rameau(tri, point, largeur, chute, detail);
+        }
+        if(loin){
+          // Une seule gerbe effilée de part et d'autre d'une nervure, autour du même axe.
+          for(const signe of [-1,1]){
+            const base=point(.10+signe*.055,0,0),bout=point(.85+signe*.105,signe*largeur*.92,-chute);
+            const direction=difference(bout,base);
+            lance(aiguilles,base,unite(direction),largeur*.53,Math.hypot(...direction),chute*.37);
+          }
+          continue;
+        }
+        // Une courte pousse est attachée dans la pente de sa charpentière.
+        // Les rosettes se succèdent le long du bois, y compris au centre de la couronne.
+        for(let rang=0;rang<3;rang++)for(const signe of [-1,1]){
+          if(!proche&&(rang===1||rang===0&&signe===1))continue;
+          const u=.16+rang*.235+(signe===1?.035:0),v=signe*largeur*(1.12-.63*u),h=-chute*(1-.46*u);
+          const du=.28-.04*u;
+          if(proche||moyen)bois(tronc,point(u,0,0),point(u+du,v,h),.0038*(1-t)+.0007,0,3);
+          const sites=proche?3:moyen?2:1;
+          for(let j=0;j<sites;j++){
+            const along=(j+.55)/sites, x=u+along*du, z=along*v, y=along*h;
+            rosette(aiguilles,point,x,z,y,du*.1,v*.1,h*.1,longueur*(proche?.245:moyen?.32:.48),
+              az+rang*1.61+j*2.7+signe*.73,proche?(j===1?2:3):moyen?3:2);
+          }
+        }
+        const attaches=proche?5:moyen?3:2;
+        for(let j=0;j<attaches;j++){
+          const u=.12+j*.82/(attaches-1);
+          rosette(aiguilles,point,u,0,0,.02,0,0,longueur*(proche?.23:moyen?.28:.34),az+j*2.15,proche?3:2);
+        }
       }
     }
-    return tri;
+    return {bois:tronc,toutes:aiguilles};
   }
 
-  // Prototype commun à toute la vallée. On enregistre avant FRender.create(), une seule fois.
-  const rendu = globalThis.FRender;
-  if (rendu) for (const espece of [...especes, 'meleze-nu']) for (const detail of ['proche','leger','loin']) {
-    rendu.forme(nom(espece, detail), construire(espece, detail));
+  // Conserver l'enveloppe sur chaque côté du pied évite une variation de largeur
+  // au passage de la rosette détaillée à sa gerbe lointaine. Le pied reste à zéro.
+  function limites(g) {
+    const b=[0,0,0,0];
+    for(const partie of [g.bois,g.toutes])for(const face of partie)for(let k=0;k<3;k++){
+      const p=face[k];
+      b[0]=Math.min(b[0],p[0]);b[1]=Math.max(b[1],p[0]);b[2]=Math.min(b[2],p[2]);b[3]=Math.max(b[3],p[2]);
+    }
+    return b;
   }
-  B.coniferesAlpins = { nom, construire };
-})(globalThis.BITUME = globalThis.BITUME || {});
+  const bornesProches=[];
+  function construire(detail,variante) {
+    const g=ramure(detail,variante),b=limites(g);
+    if(detail==='proche'){bornesProches[variante]=b;return g;}
+    const reference=bornesProches[variante]||(bornesProches[variante]=limites(ramure('proche',variante)));
+    const ratio=b.map((v,k)=>reference[k]/v),copies=new Map();
+    for(const partie of [g.bois,g.toutes])for(const face of partie)for(let k=0;k<3;k++){
+      const p=face[k],sx=ratio[p[0]<0?0:1],sz=ratio[p[2]<0?2:3],n=face[k+3];
+      let position=copies.get(p);
+      if(!position){position=[p[0]*sx,p[1],p[2]*sz];copies.set(p,position);}
+      face[k]=position;face[k+3]=unite([n[0]/sx,n[1],n[2]/sz]);
+    }
+    return g;
+  }
+
+  function modeles(essence,qualite,pose,couleur,ecorce,variante,neige) {
+    const q=qualite==='ultra'?'high':qualite,nu=essence==='meleze-nu';
+    let resultat;
+    if(essence==='sapin'){
+      // La largeur de la silhouette détaillée reste dans l'emprise de la couronne alpine.
+      const taille=[pose.s[0]*1.35,pose.s[1],pose.s[2]*1.35];
+      resultat=B.botanique.modeles('conifere',q,{...pose,s:taille},{couleur,ecorce,variante});
+      if(neige){
+        // Les bouquets exposés portent la neige. L'écorce et les aiguilles abritées restent visibles.
+        resultat.proche.find(o=>o.mat===27&&o.shape.endsWith('-clair')).color=[.78,.84,.88];
+        const couronne=resultat.loin.find(o=>o.mat===27);
+        couronne.color=couronne.color.map((v,i)=>.67*v+.33*[.78,.84,.88][i]);
+      }
+    }else{
+      const detail=q==='high'?'proche':q==='medium'?'moyen':'leger';
+      const objet=(niveau,partie)=>({...pose,shape:nom(niveau,variante,partie),mat:partie==='bois'?26:27,
+        boisArbre:partie==='bois',color:partie==='bois'?ecorce:couleur});
+      const surface=(niveau,parties)=>parties.map(partie=>objet(niveau,partie));
+      resultat={proche:surface(detail,nu?['bois']:['bois','toutes']),
+        loin:surface('loin',nu?['bois']:['bois','toutes'])};
+    }
+    resultat.proche[0].essenceAlpine=essence;
+    resultat.proche[0].hauteurArbre=pose.s[1];
+    return resultat;
+  }
+
+  if(globalThis.FRender?.forme)for(let v=0;v<VARIANTES;v++)for(const detail of ['proche','moyen','leger','loin']){
+    const maillages=construire(detail,v);
+    for(const partie of ['bois','toutes'])
+      globalThis.FRender.forme(nom(detail,v,partie),maillages[partie]);
+  }
+  B.coniferesAlpins={nom,construire,modeles,VARIANTES};
+})(globalThis.BITUME=globalThis.BITUME||{});

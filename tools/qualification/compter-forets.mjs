@@ -1,11 +1,12 @@
-// node tools/qualification/compter-forets.mjs HTML|sources [high|medium|low|ultra] [circuit|sans-fin]
+// node tools/qualification/compter-forets.mjs HTML|sources [high|medium|low|ultra] [circuit|sans-fin] [--physique]
 // Compte chaque pied une fois, indépendamment des matières, des ombres et du niveau de détail.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {runInThisContext} from 'node:vm';
 import {fileURLToPath} from 'node:url';
-const [entree,qualite='high',filtre]=process.argv.slice(2);
+const verifierPhysique=process.argv.includes('--physique');
+const [entree,qualite='high',filtre]=process.argv.slice(2).filter(a=>a!=='--physique');
 if(!entree)throw Error('Indiquer un HTML du jeu ou sources');
 const racine=fileURLToPath(new URL('../../src/',import.meta.url));
 const html=entree==='sources'?null:readFileSync(entree,'utf8');
@@ -25,6 +26,22 @@ const conditions={organique:true,qualite:ancre,vegetation:true,vegetationQualite
   decorProgressif:true,decorCinema:true,neigeVolume:true,solsProceduraux:true,matieres:true,
   horizon:ancre==='high'?'complet':ancre==='low'?'couloir':'etendu'};
 const rapport={sha256:html?createHash('sha256').update(html).digest('hex'):null,conditions,circuits:[]};
+// Les nappes et les géométries cuites sont de grands tableaux typés. Le hachage
+// conserve leur représentation binaire, le type et l’ordre des objets physiques.
+function empreinte(v) {
+  const h=createHash('sha256');
+  function ajouter(x) {
+    if(ArrayBuffer.isView(x)) {
+      h.update(x.constructor.name+':'+x.byteLength+':');
+      h.update(Buffer.from(x.buffer,x.byteOffset,x.byteLength));
+    } else if(Array.isArray(x)) {
+      h.update('[');for(const valeur of x)ajouter(valeur);h.update(']');
+    } else if(x&&typeof x==='object') {
+      h.update('{');for(const k of Object.keys(x).sort()){h.update(JSON.stringify(k));ajouter(x[k]);}h.update('}');
+    } else h.update(JSON.stringify(x)??'undefined');
+  }
+  ajouter(v);return h.digest('hex');
+}
 for(const def of [...catalogue,{id:'sans-fin',graine:18496}]){
   if(filtre&&filtre!==def.id)continue;
   const c=def.id==='sans-fin'?B.routeSansFinFenetre.creer(def.graine).c:fabrique(B,[def],[]);
@@ -32,7 +49,7 @@ for(const def of [...catalogue,{id:'sans-fin',graine:18496}]){
   let arbresDeBord=0,alpins=0,anciensBosquets=0,parcelles=0,adultes=0,jeunes=0;
   for(const l of decor.lotsHerbier)for(const o of l.objets){
     if(o.collision==='tronc')arbresDeBord++;
-    if(o.shape.startsWith('arbre-alpin-'))alpins++;
+    if(o.essenceAlpine||/^arbre-alpin-(?:sapin|meleze(?:-nu)?)-(?:proche|leger)$/.test(o.shape))alpins++;
   }
   for(const l of decor.lots){
     if(l.bosquets){
@@ -52,8 +69,13 @@ for(const def of [...catalogue,{id:'sans-fin',graine:18496}]){
     assert.equal(total,base*(1+(B.prairieProche?.brinsParSubdivision||0)),def.id+' '+famille);
     populationsPlantes[famille]={base,ajout:total-base,total};
   }
+  let physique;
+  if(verifierPhysique) {
+    const {statiques,nappes,mobilesModeles}=B.solidesPhysX.extraire(c,decor);
+    physique={statiques:empreinte(statiques),terrain:empreinte(nappes),mobiles:empreinte(mobilesModeles)};
+  }
   const historique=arbresDeBord+alpins+anciensBosquets*5;
-  rapport.circuits.push({id:def.id,graine:def.graine,arbresDeBord,alpins,anciensBosquets,historique,
+  rapport.circuits.push({id:def.id,graine:def.graine,physique,arbresDeBord,alpins,anciensBosquets,historique,
     parcelles,adultes,jeunes,total:historique+adultes+jeunes,
     brinsPrairie,jeunesBrins:populationsPlantes.brins.ajout,brinsTotaux:populationsPlantes.brins.total,populationsPlantes,
     ...(c.sansFinFenetre?{fenetre:c.sansFinFenetre}: {})});

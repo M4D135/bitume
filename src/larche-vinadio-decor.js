@@ -1091,7 +1091,7 @@ function poser(c, outils) {
 
   // 7. Forêts alpines de mélèzes et conifères le long de la Valle Stura (dès s > 2200 m, ancrées sur terr.sol)
   if (B.coniferesAlpins && ajouter) {
-    const detail = qualite === 'high' || qualite === 'ultra' ? 'proche' : 'leger';
+    const qualiteArbres = outils.qualiteArbres || qualite, ajouterArbre = outils.ajouterArbre || ajouter;
     const pasArbre = isLow ? (outils.decorCinema ? 70 : 65) : (outils.decorCinema ? 44 : 28);
     const grF = _buildGrilleRoute(c);
     for (let s = 2200; s < c.longueur - 180; s += pasArbre) {
@@ -1125,12 +1125,14 @@ function poser(c, outils) {
         const col = nu ? bois : estMeleze
           ? (saison?.id === 'automne' ? [0.56, 0.35, 0.095] : [0.22 + h1*.07, 0.34 + h2*.08, 0.16 + h3*.04])
           : [0.10 + h2*.055, 0.19 + h3*.075, 0.14 + h1*.045];
-        if ((outils.decorCinema || outils.neigeVolume) && saison?.neige && !nu) { col[0] = .82; col[1] = .88; col[2] = .94; }
-        const tronc = { shape: 'cylinder', p: [wx, wy + taille * 0.18 - 0.6, wz], s: [0.42, taille * 0.44 + 1.2, 0.42], r: [0, 0, 0], mat: 26, color: bois };
-        // Le pied du fût partagé par les deux silhouettes pénètre le sol de 50 cm.
-        const oProche = { shape: B.coniferesAlpins.nom(essence, detail), p: [wx, wy + taille * 0.49 - 0.5, wz], s: [rL, taille * 0.98, rL], r: [0, ang, 0], mat: nu ? 26 : 27, color: col };
-        const oLoin = { ...oProche, shape: B.coniferesAlpins.nom(essence, 'loin') };
-        ajouter([tronc, oProche], [oLoin], wx, wz);
+        const neige = (outils.decorCinema || outils.neigeVolume) && saison?.neige;
+        const pose = { p: [wx, wy + taille * .49 - .5, wz], s: [rL, taille * .98, rL], r: [0, ang, 0] };
+        const variante = Math.floor(h1 * B.coniferesAlpins.VARIANTES) % B.coniferesAlpins.VARIANTES;
+        const arbre = B.coniferesAlpins.modeles(essence,qualiteArbres,pose,col,bois,variante,neige);
+        // Ce diamètre historique écarte les animaux du pied. Il n'avait aucun solide PhysX.
+        arbre.proche[0].empriseFaune = { shape: 'cylinder', p: [wx, wy + taille * .18 - .6, wz],
+          s: [.42, taille * .44 + 1.2, .42] };
+        ajouterArbre(arbre.proche,arbre.loin,wx,wz);
       }
     }
   }

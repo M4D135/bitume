@@ -26,57 +26,119 @@
     const h=(adulte?.62:.12)+(adulte?.36:.44)*bruit(i,v,503);
     return {x:x-.5,z:z-.5,h,angle:bruit(i,v,611)*Math.PI*2};
   }
-  const unite=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);};
-  function forme(type,variante,loin,bois) {
-    const triangles=[];
-    function face(a,b,c,origine) {
-      // Normales radiales adoucies pour que des arbres de quelques pixels gardent leur volume.
-      const u=b.map((n,k)=>n-a[k]),v=c.map((n,k)=>n-a[k]);
-      const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-      const ns=[a,b,c].map(p=>unite([p[0]-origine[0],(p[1]-origine[1])*.35,p[2]-origine[2]]));
-      if(n.reduce((s,t,k)=>s+t*ns[0][k],0)<0)triangles.push([a,c,b,ns[0],ns[2],ns[1]]);
-      else triangles.push([a,b,c,...ns]);
-    }
-    // Un fût et ses fourches se rejoignent également dans la version dénudée.
-    function tige(a,b,r,angle) {
-      const centre=a.map((n,k)=>(n+b[k])*.5);
-      const pied=Array.from({length:3},(_,k)=>[a[0]+r*Math.cos(angle+k*2.0944),a[1],a[2]+r*Math.sin(angle+k*2.0944)]);
-      for(let k=0;k<3;k++)face(pied[k],pied[(k+1)%3],b,centre);
-    }
-    for(let i=0;i<(loin?ADULTES:SUJETS);i++){
-      const {x,z,h,angle}=sujet(i,variante),adulte=i<ADULTES;
-      const r=h*(type==='sapin'?.096:type==='pin'?.135:.116);
-      const essence=type==='sapin'?'conifere':type;
-      const largeur=h*(type==='pin'?.42:.48), co=Math.cos(angle),si=Math.sin(angle);
-      if(bois && (loin||!adulte)){
-        tige([x,-.5,z],[x+.013*h,-.5+h*.86,z],r*.14,angle);
-        if(type==='feuillu'&&adulte)for(let k=0;k<2;k++){
-          const phase=angle+k*2.7;
-          tige([x,-.5+h*(.38+.10*k),z],[x+Math.cos(phase)*r*.73,-.5+h*.72,z+Math.sin(phase)*r*.73],r*.095,phase);
-        }
-        continue;
-      }
-      // Les adultes comme les jeunes utilisent les vrais limbes de l'essence.
-      // Quatre triangles forment les deux ailes recto-verso d'un limbe du massif lointain.
-      const modele=B.botanique.formeMassif(essence,true,(i+variante)%3,bois?'bois':'toutes');
-      const facteur=adulte?(loin?1.22:1):1.55;
-      for(let k=0;k<modele.length;k++){
-        const limbe=Math.floor(k/4);
-        if(!adulte && (limbe+i)%6!==0 || loin && limbe%3===1)continue;
-        const t=modele[k],attache=modele[limbe*4][0];
-        triangles.push(t.map((point,j)=>{
-          const p=facteur!==1&&j<3?point.map((n,k)=>attache[k]+(n-attache[k])*facteur):point;
-          const a=p[0]*co-p[2]*si,b=p[2]*co+p[0]*si;
-          return j<3?[x+largeur*a,-.5+h*(p[1]+.5),z+largeur*b]:unite([a/largeur,p[1]/h,b/largeur]);
-        }));
-      }
-    }
-    return triangles;
+  const ESSENCES=['feuillu','pin','conifere'];
+  const EPAISSEUR=[.87,.91,.65];
+  const ECORCE=[[.23,.16,.105],[.32,.19,.095],[.19,.145,.105]];
+  const unite=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d);};
+  const produit=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const avancer=(a,b,t)=>a.map((x,k)=>x+b[k]*t);
+  const entre=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t);
+  const nom=(type,v,age,bois)=>'futaie-'+type+'-'+v+'-'+age+(bois?'-bois':'');
+  function triangle(l,a,b,c,double){
+    const n=unite(produit(b.map((v,k)=>v-a[k]),c.map((v,k)=>v-a[k])));
+    l.push([a,b,c,n,n,n]);
+    if(double){const r=n.map(x=>-x);l.push([a,c,b,r,r,r]);}
   }
-  const nom=(type,v,loin,bois)=>'futaie-'+type+'-'+v+(loin?'-loin':'')+(bois?'-bois':'');
-  if(B.botanique&&globalThis.FRender?.forme)for(const type of TYPES)for(let v=0;v<VARIANTES;v++)
-    for(const loin of [false,true])for(const bois of [false,true])
-      globalThis.FRender.forme(nom(type,v,loin,bois),forme(type,v,loin,bois));
+  // Jeunes arbres en mètres normalisés. Chaque feuille ou gerbe d'aiguilles naît
+  // au bout d'un bras de bois ; les pousses ont leurs propres fourches et verticilles.
+  function jeune(type,v,grand){
+    const bois=[],feuilles=[],g=37*v+73*TYPES.indexOf(type),angle=bruit(g,3,571)*Math.PI*2;
+    const cime=[.045*Math.cos(angle),.48,.045*Math.sin(angle)],pied=[0,-.5,0];
+    const coude=[-.025*Math.cos(angle),type==='pin'?.08:-.16,-.025*Math.sin(angle)];
+    function tige(a,b,r,s){
+      const d=unite(b.map((x,k)=>x-a[k]));
+      const u=unite(produit(d,Math.abs(d[1])>.85?[1,0,0]:[0,1,0])),w=produit(d,u);
+      const points=[];
+      for(let j=0;j<3;j++){
+        const theta=angle+j*Math.PI*2/3,n=u.map((x,k)=>x*Math.cos(theta)+w[k]*Math.sin(theta));
+        points.push([avancer(a,n,r),avancer(b,n,s)]);
+      }
+      for(let j=0;j<3;j++){
+        const [A,B]=points[j],[C,D]=points[(j+1)%3];
+        triangle(bois,A,C,B,false);if(s>0)triangle(bois,C,D,B,false);
+      }
+    }
+    function limbe(a,az,longueur,largeur,montee,retombe){
+      const co=Math.cos(az),si=Math.sin(az),axe=[co,0,si],cote=[-si,0,co];
+      const m=avancer(a,axe,longueur*.47);m[1]+=montee*.65+.12*largeur;
+      const pointe=avancer(a,axe,longueur);pointe[1]+=montee-retombe;
+      const gauche=avancer(m,cote,largeur),droite=avancer(m,cote,-largeur*.79);
+      gauche[1]-=.43*largeur;droite[1]-=.22*largeur;
+      triangle(feuilles,a,gauche,pointe,true);triangle(feuilles,a,pointe,droite,true);
+    }
+    tige(pied,coude,.023,.013);tige(coude,cime,.014,0);
+    const sapin=type==='sapin',pin=type==='pin';
+    const nb=sapin?(grand?11:7):(grand?7:4);
+    for(let i=0;i<nb;i++){
+      const rang=(i+.45)/nb,az=angle+i*2.39996323+.35*bruit(i,g,215);
+      const niveau=sapin?.19+.72*rang:pin?.50+.38*rang:.31+.55*rang;
+      const a=niveau<(coude[1]+.5)?entre(pied,coude,niveau/(coude[1]+.5)):entre(coude,cime,(niveau-coude[1]-.5)/(.48-coude[1]));
+      const largeur=sapin?.34*(1-.82*rang):pin?.24+.075*Math.sin(rang*2.8):.19+.105*Math.sin(rang*2.9);
+      const bout=[a[0]+Math.cos(az)*largeur,a[1]+(sapin?-.055:pin?.055:.13),a[2]+Math.sin(az)*largeur];
+      tige(a,bout,grand?.011:.008,0);
+      if(sapin){
+        // Éventails d'aiguilles courts, alternés de part et d'autre du rameau.
+        const n=grand?4:3,w=.043*(1-.5*rang);
+        for(let j=0;j<n;j++){
+          const signe=j%2?1:-1,b=entre(a,bout,.25+j*.63/(n-1));
+          limbe(b,az+signe*(.66-.1*j),largeur*(.60-.04*j),w,-.007,.043);
+        }
+      }else{
+        const n=grand?5:4,taille=pin?.12:.115,w=pin?.029:.045;
+        for(let j=0;j<n;j++){
+          const signe=j%2?1:-1,b=entre(a,bout,.24+j*.75/(n-1));
+          const dir=az+signe*(.68+.54*(1-j/n));
+          limbe(b,dir,taille*(.85+.22*bruit(i,j,g+813)),w,pin?.115:.064,.012);
+        }
+        // Une courte fourche porte la grappe terminale, à hauteur différente.
+        if(grand){
+          const b=entre(a,bout,.72),az2=az+1.12;
+          const c=[b[0]+.09*Math.cos(az2),b[1]+.081,b[2]+.09*Math.sin(az2)];
+          tige(b,c,.005,0);
+          limbe(c,az2+.5,taille*.88,w*.8,.057,.013);
+        }
+      }
+    }
+    for(let j=0;j<(grand?4:3);j++)limbe(entre(coude,cime,.88),angle+j*2.16,.085,.032,.075,.009);
+    return {bois,feuilles};
+  }
+  // Les adultes proches emploient directement les trois matières du modèle botanique
+  // Moyen. Au loin demeurent des bouquets recto-verso issus du même arbre.
+  function feuillageForestier(essence,v,lisiere){
+    // Le modèle de lisière contient déjà les bouquets de 186 à 206 rameaux
+    // du plan Fine. Leurs attaches et leurs plis restent lisibles à mi-distance.
+    const src=B.botanique.formeMassif(essence,!lisiere,v,'toutes'),n=src.length/4;
+    const nombre=Math.min(lisiere?112:17,n),resultat=[];
+    for(let j=0;j<nombre;j++){
+      const k=4*Math.floor((j+.35)*n/nombre);
+      const [a,g,b]=src[k],d=src[k+2][2];
+      if(lisiere){
+        for(let f=0;f<4;f++)resultat.push(src[k+f].map((p,t)=>t<3?entre(a,p,.94):p));
+      }else{
+        // Chaque très grand limbe de l’horizon devient deux pointes séparées,
+        // sans ajouter de triangles ni fermer le vide entre les deux.
+        const b1=entre(g,b,.74),b2=entre(d,b,.65),centre=entre(a,b,.39);
+        triangle(resultat,a,entre(centre,g,.80),b1,true);
+        triangle(resultat,entre(a,centre,.18),b2,entre(centre,d,.84),true);
+      }
+    }
+    return resultat;
+  }
+  if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<TYPES.length;type++)for(let v=0;v<VARIANTES;v++){
+    const t=TYPES[type],e=ESSENCES[type];
+    globalThis.FRender.forme(nom(t,v,'loin',false),feuillageForestier(e,v,false));
+    globalThis.FRender.forme(nom(t,v,'lisiere',false),feuillageForestier(e,v,true));
+    globalThis.FRender.forme(nom(t,v,'lisiere',true),B.botanique.formeMassif(e,true,v,'bois'));
+    // À l'horizon seule la base du tronc se détache sous le houppier d'été.
+    // Les branches dénudées d'hiver gardent le bois entier.
+    const fut=B.botanique.formeTroncLointain(true).map(tri=>tri.map((p,j)=>j<3?[p[0]*.072,(p[1]+.5)*.81-.5,p[2]*.072]:unite([p[0]/.072,p[1]/.81,p[2]/.072])));
+    globalThis.FRender.forme(nom(t,v,'loin',true),fut);
+    for(const grand of [false,true]){
+      const mode=grand?'jeune':'pousse',m=jeune(t,v,grand);
+      globalThis.FRender.forme(nom(t,v,mode,true),m.bois);
+      globalThis.FRender.forme(nom(t,v,mode,false),m.feuilles);
+    }
+  }
 
   // Les axes en 3D suivent le plan du sol. Le triangle rectangle local est inscrit dans le
   // triangle oblique de FERRO, même sur un versant ; tout son semis hérite du même contact.
@@ -104,22 +166,53 @@
     return {largeur,profondeur,centre,ay,rotation:B.decor.angles(ax,ay,az)};
   }
 
+  const REPARTITIONS=Array.from({length:VARIANTES},(_,v)=>Array.from({length:SUJETS},(_,i)=>({
+    ...sujet(i,v),teinte:.84+.29*bruit(i,v,719),largeur:.88+.21*bruit(i,v,7193)
+  })));
   const DIFFERES=new WeakMap();
   function attacher(lot,semis) {
-    const type=TYPES[lot.typeForet],v=lot.varianteForet;
-    function ouvrir(loin) {
-      const objets=loin?lot.loin:lot.objets;
-      if(objets.length)return objets;
-      const bois=nom(type,v,loin,true),feuillage=nom(type,v,loin,false);
-      for(let i=0;i<semis.length;i+=PAS){
-        const p=Array.from(semis.subarray(i,i+3)),r=Array.from(semis.subarray(i+3,i+6)),s=Array.from(semis.subarray(i+6,i+9));
-        objets.push({shape:bois,p,r,s,mat:26,color:[.21,.15,.09]});
-        if(!lot.nu) objets.push({shape:feuillage,p,r,s,mat:27,color:Array.from(semis.subarray(i+9,i+12))});
+    const type=lot.typeForet,t=TYPES[type],e=ESSENCES[type],v=lot.varianteForet;
+    let cacheLoin,cacheProche;
+    function ouvrir(loin){
+      const existant=(loin?cacheLoin:cacheProche)?.deref();
+      if(existant)return existant;
+      const objets=[];
+      for(let n=0;n<semis.length;n+=PAS){
+        const [rx,ry,rz]=semis.subarray(n+3,n+6),cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+        const largeur=semis[n+6],hauteur=semis[n+7],profondeur=semis[n+8];
+        const ax=[cy*cz,cy*sz,-sy], ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx],az=[cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx];
+        const base=ay.map((y,k)=>semis[n+k]-y*hauteur*.5), col=Array.from(semis.subarray(n+9,n+12));
+        const matiere=(shape,p,r,s,mat,color)=>objets.push({shape,p,r,s,mat,color});
+        for(let i=0;i<(loin?ADULTES:SUJETS);i++){
+          const a=REPARTITIONS[v][i],h=hauteur*a.h,w=h*EPAISSEUR[type]*a.largeur;
+          const p=base.map((x,k)=>x+ax[k]*(a.x*largeur)+az[k]*(a.z*profondeur));
+          p[1]+=h*.5;
+          const r=[0,a.angle,0],s=[w,h,w];
+          const adulte=i<ADULTES;
+          if(adulte&&!loin){
+            const q=lot.leger?'low':'medium';
+            const forme=partie=>B.botanique.nomForme(e,false,q,partie,v);
+            matiere(lot.nu?B.botanique.nomFormeNue(false,q,v):forme('bois'),p,r,s,26,ECORCE[type]);
+            if(!lot.nu){
+              matiere(forme('feuillage'),p,r,s,27,col.map(x=>x*a.teinte*.84));
+              matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)));
+            }
+          }else{
+            const age=adulte?(lot.lisiere?'lisiere':'loin'):a.h>.44?'jeune':'pousse';
+            matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,26,ECORCE[type]);
+            if(!lot.nu)matiere(nom(t,v,age,false),p,r,s,27,col.map(x=>x*a.teinte*(adulte?1:.92)));
+          }
+        }
+      }
+      // Le moteur possède ses buffers. Le passage sur toutes les forêts d'une
+      // longue étape ne doit pas épingler plusieurs millions d'objets JavaScript.
+      if(typeof WeakRef==='function'){
+        if(loin)cacheLoin=new WeakRef(objets);else cacheProche=new WeakRef(objets);
       }
       return objets;
     }
-    lot.preparerDetail=()=>{ouvrir(false);ouvrir(true);return lot;};
     lot.preparerLoin=()=>ouvrir(true);
+    lot.preparerDetail=()=>({objets:ouvrir(false),loin:ouvrir(true)});
     lot.objetsOmbreLointaine=lot.preparerLoin;
     DIFFERES.set(lot.preparerDetail,semis);
     return lot;
@@ -175,32 +268,44 @@
         const milieu=MILIEUX[theme]||MILIEUX[c.id];if(!milieu)continue;
         const [type,stature]=milieu;
         const sol=inscrire(V,a,b,d);if(!sol)continue;
-        const cle=caseSite+','+type;
+        // La variante et le biome restent ceux de la maille historique de 100 m.
+        // Les petits lots de rendu limitent le détail Moyen aux véritables premiers plans.
+        const variante=Math.floor(bruit(gx,gz,g)*VARIANTES);
+        const lisiere=interroger.dansRayon(x,z,70,voisin).i>=0;
+        const taille=lisiere?42:MAILLE;
+        const cle=taille+','+Math.floor(x/taille)+','+Math.floor(z/taille)+','+type+','+variante;
         let cellule=cellules.get(cle);
         if(!cellule){
           cellule={semis:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity],
-            type,v:Math.floor(bruit(gx,gz,g)*VARIANTES)};cellules.set(cle,cellule);
+            type,v:variante,lisiere};cellules.set(cle,cellule);
         }
         const h=stature*(.66+.48*hasard),p=sol.centre.map((t,j)=>t+sol.ay[j]*h*.5);
         let col=PALETTES[type];
         if(saison)col=B.saisons.teinte(B.saisons.profil(saison.id,theme),type===0?'feuillage-caduque':'feuillage-persistant',col,x,z);
         const ton=.55+.47*hasard;
         cellule.semis.push(...p,...sol.rotation,sol.largeur,h,sol.profondeur,...col.map(t=>t*ton));
-        const R=Math.hypot(sol.largeur,h,sol.profondeur)*.54;
-        for(let j=0;j<3;j++){cellule.min[j]=Math.min(cellule.min[j],p[j]-R);cellule.max[j]=Math.max(cellule.max[j],p[j]+R);}
+        // Les racines occupent le triangle. Les arbres poussent à la verticale.
+        // Limiter la borne à ces hauteurs évite d'ouvrir en Moyen tout un grand
+        // lot à flanc de coteau à cause d'une marge verticale de largeur du sol.
+        const couronne=.71*h*EPAISSEUR[type]*1.09+.4;
+        for(let j=0;j<3;j++){
+          const bas=Math.min(V[a+j],V[b+j],V[d+j]),haut=Math.max(V[a+j],V[b+j],V[d+j]);
+          cellule.min[j]=Math.min(cellule.min[j],bas-(j===1?.4:couronne));
+          cellule.max[j]=Math.max(cellule.max[j],haut+(j===1?h+.4:couronne));
+        }
       }
       if(cadence&&performance.now()>=echeance){yield 'parcelles boisées';echeance=performance.now()+cadence.budget;}
     }
     const resultat=[];
     for(const c0 of cellules.values()){
       const centre=c0.min.map((n,j)=>(n+c0.max[j])*.5);
-      const lot={foret:true,typeForet:c0.type,varianteForet:c0.v,nu:froid&&c0.type===0,
+      const lot={foret:true,lisiere:c0.lisiere,typeForet:c0.type,varianteForet:c0.v,nu:froid&&c0.type===0,
         population:c0.semis.length/PAS*SUJETS,parcelles:c0.semis.length/PAS,
         objets:[],loin:[],detailLointain:true,centre,rayon:Math.hypot(...centre.map((v,k)=>v-c0.min[k])),
-        portee:leger?330:620,bascule:leger?12:38,lodReferenceFov:60,lodReferenceHeight:1080};
+        leger,portee:leger?330:620,bascule:c0.lisiere?(leger?17:36):4,lodReferenceFov:60,lodReferenceHeight:1080};
       resultat.push(attacher(lot,Float32Array.from(c0.semis)));
     }
     return resultat;
   }
-  B.forets={construireEtapes,serialiser,rehydrater,sujet,SUJETS,ADULTES,VARIANTES,forme};
+  B.forets={construireEtapes,serialiser,rehydrater,sujet,SUJETS,ADULTES,VARIANTES};
 })(globalThis.BITUME=globalThis.BITUME||{});

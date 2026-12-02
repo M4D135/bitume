@@ -157,4 +157,28 @@ verifier('un tracé de génération 3 déclare ses bords : ils sont repris tels 
   for (const b of plan.bandeaux) for (const t of c.ponts) assert.ok(b.i * c.pas < t.debut - 20 || b.i * c.pas > t.fin + 20, 'bandeau sur un pont');
 });
 
+verifier('le tronçon choisit la silhouette des allées, le profil des arbres choisit le détail, les cylindres p61 sont identiques',()=>{
+  require('../src/botanique.js');require('../src/saisons.js');
+  const c=creer(CATALOGUE[0]),plan=B.bords.planifier(c);
+  const portion={type:'arbres',debut:650,fin:1000,cote:1};
+  const decoupage={...plan,dangers:[portion]};
+  function relever(qualiteArbres){
+    const arbres=[];
+    B.bords.poser(c,decoupage,{qualite:'low',qualiteArbres,ajouter(objets,loin){
+      const pied=objets.find(o=>o.collision==='tronc');
+      if(pied)arbres.push({pied,forme:objets.find(o=>o.boisArbre).shape,loin:loin.find(o=>o.boisArbre).shape});
+    }});
+    return arbres;
+  }
+  const platanes=relever('high');
+  c.tronconsThemes=[{debut:0,fin:830,theme:'foret'},{debut:830,fin:c.longueur,theme:'pacifique'}];
+  const melange=relever('high'),legers=relever('low');
+  assert(platanes.length>8);assert(platanes.every(a=>a.forme.includes('feuillu')));
+  assert(melange.some(a=>a.forme.includes('feuillu'))&&melange.some(a=>a.forme.includes('conifere')));
+  assert(melange.every(a=>a.forme.includes('proche-high')&&a.loin.includes('loin-high')));
+  assert(legers.every(a=>a.forme.includes('proche-low')&&a.loin.includes('loin-low')));
+  assert.deepEqual(platanes.map(a=>a.pied),melange.map(a=>a.pied));
+  assert.deepEqual(legers.map(a=>a.pied),melange.map(a=>a.pied));
+});
+
 console.log(`${n} vérifications des bords de route`);

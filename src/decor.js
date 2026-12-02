@@ -1739,7 +1739,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const a = -(o.r ? o.r[1] : 0), co = Math.cos(a), si = Math.sin(a);
         const hx = o.s[0] / 2 + .10, hz = o.s[2] / 2 + .10;
         const points = [];
-        if (o.shape === 'cylinder' || o.shape === 'sphere' || o.shape === 'octa') {
+        if (o.masqueHerbier === 'cylinder' || o.shape === 'cylinder' || o.shape === 'sphere' || o.shape === 'octa') {
           for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4; points.push([o.p[0] + Math.cos(t) * hx * 1.08, 0, o.p[2] + Math.sin(t) * hz * 1.08]); }
         } else for (const [x, z] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]]) points.push([o.p[0] + co * x - si * z, 0, o.p[2] + si * x + co * z]);
         masquer(points);
@@ -2062,6 +2062,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const v = varier(vert, r, .35), h = (essence === 'pin' ? 9 : essence === 'conifere' ? 11 : 7) * (.75 + r() * .55);
     const penche = (r() - .5) * .12;
     liste.push({ shape: 'cylinder', collision: 'tronc', p: [x, y + h * .42, z], s: [h * .045, h * .84, h * .045], r: [penche, 0, penche * .7], mat: 10, color: tronc, detail: 1 });
+    if (B.botanique && qualite) {
+      // Même suite de tirages que les anciennes couronnes. Les rochers, les
+      // obstacles et le prochain arbre gardent ainsi exactement leurs poses.
+      const tirages = essence === 'pin' ? 2 : essence === 'conifere' ? 3 : 5;
+      for (let k=0; k<tirages; k++) r();
+      habiller(liste, loin, essence, qualite, h, penche, v);
+      return;
+    }
     if (essence === 'pin') {
       liste.push({ shape: 'foliage', p: [x + penche * h * .4, y + h * .92, z], s: [h * .78, h * .26, h * .78], r: [0, r() * 6, 0], mat: 11, color: v });
       liste.push({ shape: 'foliage', p: [x + penche * h * .4 + 1, y + h * .82, z - .8], s: [h * .5, h * .2, h * .5], r: [0, r() * 6, 0], mat: 11, color: v.map(q => q * .9) });
@@ -2075,7 +2083,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       liste.push({ shape: 'foliage', p: [x + (r() - .5) * 2, y + h * .66, z + (r() - .5) * 2], s: [couronne * .7, couronne * .6, couronne * .7], r: [0, r() * 6, 0], mat: 11, color: v.map(q => q * .88) });
       loin.push({ shape: 'foliage', p: [x, y + h * .8, z], s: [couronne * 1.05, couronne * .9, couronne * 1.05], mat: 11, color: v });
     }
-    if (qualite) habiller(liste, loin, essence, qualite, h, penche, v);
   }
 
   // Une marche de 64 m est longue dans le sens de la piste, et mesure seulement
@@ -2314,7 +2321,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const groupes = [], eparses = new Map();
     for (const [cle, c] of cases) {
       let troncs=0;
-      for (const o of c.objets) if (o.collision==='tronc' && ++troncs>=ARBRES_EPARS) break;
+      for (const o of c.objets) if ((o.collision==='tronc' || o.hauteurArbre>0) && ++troncs>=ARBRES_EPARS) break;
       if (troncs>=ARBRES_EPARS) { groupes.push(c); continue; }
       const [i, j] = cle.split(',').map(Number), grande = Math.floor(i / 2) + ',' + Math.floor(j / 2);
       let e = eparses.get(grande);
@@ -2330,6 +2337,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         xmax=Math.max(xmax,p[0]); ymax=Math.max(ymax,p[1]); zmax=Math.max(zmax,p[2]);
         // Le tronc porte 84 % de la hauteur de son arbre, géants compris.
         if (o.collision==='tronc') hauteur=Math.max(hauteur,o.s[1]/.84);
+        else if (o.hauteurArbre>hauteur) hauteur=o.hauteurArbre;
       }
       const mx=(xmin+xmax)/2, my=(ymin+ymax)/2, mz=(zmin+zmax)/2;
       let rayon=0;
@@ -2659,6 +2667,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     if (c.stands && c.stands.dBox === undefined) B.circuit.preparerStands(c);
     const baseTheme = THEMES[c.theme] || (B.destinations && B.destinations.THEMES && B.destinations.THEMES[c.theme]) || THEMES.foret;
     const qualite = normaliserQualite(options.qualite);
+    // Le réglage de végétation choisit les maillages indépendamment du palier
+    // de construction qui fixe le placement et les cylindres de collision.
+    const palierArbres = ['low','medium','high','ultra'].includes(options.vegetationQualite)
+      ? options.vegetationQualite : options.qualite;
+    const qualiteArbres = palierArbres === 'ultra' ? 'high' : normaliserQualite(palierArbres);
     const organique = options.organique === true && !!B.lieux;
     const thBrut = organique ? appliquerPalettePhoto(baseTheme, c.theme) : Object.assign({}, baseTheme);
     // Route sans fin : son soleil fixe reste prioritaire, relief et carte d'ombre compris. Larche a son propre
@@ -3279,7 +3292,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const habitatArbre = {};
     // Moyenne et Fine : chaque arbre retenu est aussi rangé dans sa case d'arbres, qui deviendra son lot d'image
     // (voir lotsImage). Les lots historiques le gardent : solides et masques d'herbe n'en dépendent pas.
-    const casesArbres = qualite === 'low' ? null : new Map(), objetsArbres = new Set();
+    const casesArbres = qualite === 'low' && qualiteArbres === 'low' ? null : new Map(), objetsArbres = new Set();
     function rangerArbre(objets, loin, x, z) {
       const cle = Math.floor(x / CASE_ARBRES) + ',' + Math.floor(z / CASE_ARBRES);
       let l = casesArbres.get(cle); if (!l) casesArbres.set(cle, l = { objets: [], loin: [] });
@@ -3308,14 +3321,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         && hache(Math.round(x * 8), Math.round(z * 8), g + 541) < .48 * (1 - lisse(70, 120, sol))) {
         essence = 'feuillu';
         const vert = [.17, .31, .09].map(v => v * (.90 + .20 * hache(Math.round(x), Math.round(z), g + 547)));
-        habiller(objets, loin, essence, qualite, h, pied.r[0], vert);
+        habiller(objets, loin, essence, qualiteArbres, h, pied.r[0], vert);
       }
       const nu = !!(saisonArbreLocale && saisonArbreLocale.id === 'hiver' && !(terrain.saisonSecondaire && saisonArbreLocale.theme === 'cote') && essence === 'feuillu' && B.botanique);
       // La chute des feuilles conserve le même squelette et la même pose, y compris dans les allées.
       if (nu) {
         const fourche = objets.findIndex(o => o.shape === B.botanique.RAMURE_ALLEE);
         if (fourche >= 0) objets.splice(fourche, 1);
-        const detailNu = objets.some(o => o.collision !== 'tronc' && o.shape !== B.botanique.COURONNE_ALLEE && o.shape.startsWith('arbre-')) ? qualite : 'low';
+        const detailNu = objets.some(o => o.collision !== 'tronc' && o.shape !== B.botanique.COURONNE_ALLEE && o.shape.startsWith('arbre-')) ? qualiteArbres : 'low';
         habiller(objets, loin, essence, detailNu, h, pied.r[0], pied.color, true);
       }
       if (!saisonArbreLocale && !th.baikal) {
@@ -3405,7 +3418,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             if (th.montagnes && y > (denseArbres ? 310 : 160)) continue;
             const objets = [], loin = [];
             const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
-            arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
+            arbre(objets, loin, jx, y - .2, jz, essence, r, qualiteArbres);
             retenirArbre(objets, loin, jx, jz, essence, paysage, q); nombre++;
             break;
           }
@@ -3431,7 +3444,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           if (q.i >= 0 && distanceDepart(q.i) < rayonDepartArbre && dist < distDepartArbre) continue; // abords des tribunes et des stands
           const objets = [], loin = [];
           const essence = th.baikal ? B.baikal.essence(terrain.paysageBaikal, jx, jz) : th.essence;
-          arbre(objets, loin, jx, y - .2, jz, essence, r, qualite);
+          arbre(objets, loin, jx, y - .2, jz, essence, r, qualiteArbres);
           retenirArbre(objets, loin, jx, jz, essence, paysage, q); nombre++;
         }
       }
@@ -3460,7 +3473,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               Math.abs(terrain.sol(x, z + 8) - terrain.sol(x, z - 8))) > 9) continue;
             if (positionsArbres.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) continue;
             const objets = [], loin = [], pied = y - .35;
-            arbre(objets, loin, x, pied, z, 'conifere', foretR, qualite);
+            arbre(objets, loin, x, pied, z, 'conifere', foretR, qualiteArbres);
             // Le tronc géant reste visible au loin : la couronne ne doit jamais flotter après la bascule de détail.
             const tronc = objets.find(o => o.collision === 'tronc');
             if (tronc) loin.push(tronc);
@@ -3684,7 +3697,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const q=B.rallye.projeter(c,o.p[0],o.p[2],o.p[1],{},rayon+.25);
       return q && o.p[1]-Math.abs(o.s[1])*.5<q.y+2.4 && o.p[1]+Math.abs(o.s[1])*.5>q.y-.55;
     }
-    const poserBords = (circuit, plan, limites, paysage) => B.bords.poser(circuit, plan, { limites, qualite, organique, surChemin,
+    const poserBords = (circuit, plan, limites, paysage) => B.bords.poser(circuit, plan, { limites, qualite, qualiteArbres, organique, surChemin,
       saisonArbre: (objets, loin, x, z, essence) => saisonArbre(objets, loin, x, z, essence, terrain.sol(x, z), paysage),
       ajouter: (objets, loin, x, z) => {
       if (surChemin && objets.some(coupeChemin)) return;
@@ -3711,10 +3724,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     if (reperes) poserReperes(c, reperes, lim, interroger, ajouterRepere);
     if (c.sauts && c.sauts.length) poserSignauxSauts(c, lim, interroger, ajouterRepere);
 
+    function ajouterArbreLocal(objets, loin, x, z) {
+      ajouter(objets, loin, x, z);
+      if (casesArbres) rangerArbre(objets, loin, x, z);
+    }
     const lieuxCimes = B.cimesDecor && B.cimesDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema });
-    const lieuxLarche = B.larcheDecor && B.larcheDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema, neigeVolume,
+    const lieuxLarche = B.larcheDecor && B.larcheDecor.poser(c, { terrain, limites: lim, qualite, qualiteArbres, saison, ajouter, ajouterArbre: ajouterArbreLocal, decorCinema, neigeVolume,
       decorProgressif: options.decorProgressif, basculeDetail: qualite === 'low' && organique ? 280 : 520 });
-    const lieuxMarseille = B.marseilleDecor && B.marseilleDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema, surChemin });
+    const lieuxMarseille = B.marseilleDecor && B.marseilleDecor.poser(c, { terrain, limites: lim, qualite, qualiteArbres, saison, ajouter, ajouterArbre: ajouterArbreLocal, decorCinema, surChemin });
     terrain.nappesRoute = nappes;
     const outilsLieux = { terrain, limites: lim, interroger, qualite, saison, ajouter, th, pontFjord };
     // Les repères prennent leur abscisse dans leur paysage d'origine. Le contrôle
@@ -3891,7 +3908,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // Végétation basse : générateur et lots indépendants. Le décor historique et ses solides restent identiques ;
     // vegetation:false permet une comparaison avant/après avec exactement les mêmes obstacles. Le module choisit
     // lui-même les biomes qu'il sait habiller et retourne des lots vides pour les autres. La densité nommée
-    // vegetationQualite surcharge seulement les plantes : ni les arbres, ni leurs collisions, ni leurs matières.
+    // La végétation supplémentaire utilise ce palier pour ses plantations et ses niveaux de détail.
     const vegetationQualite = ['off', 'low', 'medium', 'high', 'ultra'].includes(options.vegetationQualite)
       ? options.vegetationQualite : qualite;
     // Les bosquets sont réservés au décor enrichi du jeu. Rassembler uniquement

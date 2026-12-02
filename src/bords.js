@@ -215,7 +215,9 @@
   const norme = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   function poser(c, plan, outils) {
     const D = B.decor, w = c.largeur / 2, lim = outils.limites || { G: c.limiteG, D: c.limiteD };
-    // Légère : panneaux sans emblème ni lettrage, arbres en volumes simples ; Moyenne et Fine : arbres de la botanique
+    const secteurs = B.saisons?.secteurs(c);
+    const qualiteArbres = outils.qualiteArbres || outils.qualite;
+    // La qualité historique des panneaux pilote uniquement le mobilier.
     const legere = outils.qualite !== 'medium' && outils.qualite !== 'high', fine = !legere, stats = { bandeaux: 0, affiches: 0, passerelles: 0, dangers: plan.dangers.length, objets: 0, solides: 0 };
     const angles = D.angles, base = D.base, cadre = D.cadre, hauteur = D.hauteurRoute;
     const marquer = D.marquerSolide || (o => o); // les outils d'oracle anciens ne construisent pas de monde PhysX
@@ -330,8 +332,10 @@
           // un tronc tous les 16 m environ, à 2,6 à 6 m du bord : on le touche dès qu'on élargit. Résineux en montagne,
           // en Islande et sur le Pacifique (sapins, séquoias), grands feuillus ailleurs (l'allée de platanes) ; le
           // même nombre de tirages dans les deux cas
-          const resineux = c.theme === 'montagne' || c.theme === 'pacifique' || c.theme === 'islande' || c.theme === 'baikal';
-          const dd = cote * (w + 2.6 + ra() * 3.4), h = (resineux ? 17 : 14) + ra() * 8, p = pointPlan(f, dd, hauteur(f, dd, w) - .3);
+          const resineuxHistorique = c.theme === 'montagne' || c.theme === 'pacifique' || c.theme === 'islande' || c.theme === 'baikal';
+          const theme = secteurs?.plages[secteurs.indices[f.i]]?.theme || c.theme;
+          const resineux = theme === 'montagne' || theme === 'pacifique' || theme === 'islande' || theme === 'baikal';
+          const dd = cote * (w + 2.6 + ra() * 3.4), h = (resineuxHistorique ? 17 : 14) + ra() * 8, p = pointPlan(f, dd, hauteur(f, dd, w) - .3);
           if (outils.surChemin?.(p[0], p[2], .5 + h * .0225)) continue;
           const tronc = { shape: 'cylinder', collision: 'tronc', p: [p[0], p[1] + h * .42, p[2]], s: [h * .045, h * .84, h * .045], r: [0, 0, 0], mat: 10, color: [.30, .22, .15], detail: 1 };
           objets.push(tronc, { shape: 'cylinder', p: [p[0], p[1] + 1.1, p[2]], s: [h * .047, .45, h * .047], mat: 16, color: [.95, .95, .92] });
@@ -343,9 +347,9 @@
           const echelleX = .85 + varier() * .3, echelleZ = .85 + varier() * .3;
           if (B.botanique) {
             const essence = resineux ? 'conifere' : 'feuillu';
-            const vert = resineux ? (c.theme === 'pacifique' ? [.11, .22, .1] : [.10, .24, .11]) : [.16, .30, .11];
+            const vert = resineux ? (theme === 'pacifique' ? [.11, .22, .1] : [.10, .24, .11]) : [.16, .30, .11];
             tronc.mat = B.botanique.matiere('ecorce');
-            const modeles = B.botanique.modeles(essence, outils.qualite, {
+            const modeles = B.botanique.modeles(essence, qualiteArbres, {
               p: [p[0], p[1] + h * .5, p[2]], s: [h * echelleX * (resineux ? 1 : .8), h, h * echelleZ * (resineux ? 1 : .8)], r: rotation,
             }, {couleur:vert, ecorce:tronc.color, variante:Math.floor(varier()*B.botanique.VARIANTES)});
             objets.push(...modeles.proche); loin.push(...modeles.loin);

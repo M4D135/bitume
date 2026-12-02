@@ -17,13 +17,21 @@ for(let v=0;v<F.VARIANTES;v++){
   }
   assert.equal(racines.size,128);
 }
+const tailles=[];
 for(const type of ['feuillu','pin','sapin']){
-  const proche=R.shapes.get('futaie-'+type+'-0'),loin=R.shapes.get('futaie-'+type+'-0-loin');
-  assert(proche.length>loin.length*3);
-  assert(loin.some(t=>t.some(p=>p[0]<-.1)));
-  for(const tri of proche.concat(loin)){
-    assert.equal(tri.length,6);
-    for(const p of tri)assert(p.every(Number.isFinite));
+  const e=type==='sapin'?'conifere':type;
+  const adulte=['bois','feuillage','clair'].reduce((n,k)=>n+R.shapes.get(B.botanique.nomForme(e,false,'medium',k,0)).length,0);
+  const compte=age=>['','-bois'].reduce((n,s)=>n+R.shapes.get('futaie-'+type+'-0-'+age+s).length,0);
+  assert(compte('loin')<=100);assert(compte('lisiere')>compte('loin')*4);
+  assert(compte('lisiere')<adulte/3);
+  assert(compte('pousse')<compte('jeune'));assert(compte('jeune')<250);
+  tailles.push({type,adulte,lisiere:compte('lisiere'),loin:compte('loin'),jeune:compte('jeune'),pousse:compte('pousse')});
+  for(const age of ['pousse','jeune','lisiere','loin'])for(const fin of ['','-bois']){
+    const tri=R.shapes.get('futaie-'+type+'-0-'+age+fin);
+    for(const t of tri){
+      assert.equal(t.length,6);assert(t.every(p=>p.every(Number.isFinite)));
+      assert(t.slice(3).every(n=>Math.abs(Math.hypot(...n)-1)<1e-6));
+    }
   }
 }
 // Une parcelle sur un triangle oblique. Trois bandes voisines sont protégées
@@ -42,24 +50,78 @@ const batiments=[{objets:[{p:[670,0,215],s:[125,5,320],collision:'cabane'}]}];
 const axe=()=>({i:-1});axe.dansRayon=(x,z,r)=>({i:x+r>850?0:-1});
 const circuit={theme:'foret',largeur:12,graine:37};
 const creer=saison=>F.construireEtapes(circuit,sol,batiments,axe,saison,{vegetationQualite:'high'},null).next().value;
+// Boîte locale mesurée sur les vrais sommets. Une borne de lot trop courte
+// ferait disparaître le haut d'un arbre encore visible au bord du champ.
+const formes=new Map();
+function enveloppe(shape){
+  if(formes.has(shape))return formes.get(shape);
+  const min=[Infinity,Infinity,Infinity],max=min.map(x=>-x);
+  for(const tri of R.shapes.get(shape))for(const p of tri.slice(0,3))for(let k=0;k<3;k++){
+    min[k]=Math.min(min[k],p[k]);max[k]=Math.max(max[k],p[k]);
+  }
+  const coins=[];
+  for(const x of [min[0],max[0]])for(const y of [min[1],max[1]])for(const z of [min[2],max[2]])coins.push([x,y,z]);
+  formes.set(shape,coins);return coins;
+}
+function verifierEnveloppe(l){
+  const detail=l.preparerDetail();
+  for(const o of [...detail.objets,...detail.loin]){
+    const c=Math.cos(o.r[1]),s=Math.sin(o.r[1]);
+    for(const [x,y,z] of enveloppe(o.shape)){
+      const dx=o.p[0]-l.centre[0]+c*x*o.s[0]+s*z*o.s[2];
+      const dy=o.p[1]-l.centre[1]+y*o.s[1];
+      const dz=o.p[2]-l.centre[2]-s*x*o.s[0]+c*z*o.s[2];
+      assert(Math.hypot(dx,dy,dz)<=l.rayon+1e-5,'houppier hors du volume '+o.shape);
+    }
+  }
+}
 const peuple=creer(B.saisons.profil('ete','foret'));
 assert(peuple.length>0);
-for(const l of peuple)for(const o of l.preparerLoin().filter(o=>o.mat===26)){
-  const [rx,ry,rz]=o.r, cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
-  const ax=[cy*cz,cy*sz,-sy], ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx],az=[cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx];
-  for(let i=0;i<F.SUJETS;i++){
-    const p=F.sujet(i,l.varianteForet);
-    const [x,y,z]=o.p.map((n,k)=>n+p.x*o.s[0]*ax[k]-.5*o.s[1]*ay[k]+p.z*o.s[2]*az[k]);
-    assert(Math.abs(y-.2*x-.14*z)<.0001);
-    const dx=x-Math.floor(x/60)*60,dz=z-Math.floor(z/60)*60;
-    const u=(16*dx-2*dz)/222,v=(14*dz-dx)/222;
-    assert(u>=0&&v>=0&&u+v<=1);
-    assert(x<850&&(x<280||x>490));
-    assert(Math.abs(x-670)>125/2||Math.abs(z-215)>160);
+for(const l of peuple){
+  verifierEnveloppe(l);
+  const detail=l.preparerDetail(),semis=F.serialiser(l).semisProgressif.semis;
+  const arbres=detail.objets.filter(o=>o.mat===26),loin=detail.loin.filter(o=>o.mat===26);
+  assert.equal(arbres.length,l.parcelles*128);assert.equal(loin.length,l.parcelles*5);
+  for(let parcelle=0;parcelle<l.parcelles;parcelle++){
+    const n=parcelle*12,[rx,ry,rz]=semis.subarray(n+3,n+6),cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+    const ax=[cy*cz,cy*sz,-sy], ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx],az=[cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx];
+    for(let i=0;i<F.SUJETS;i++){
+      const a=F.sujet(i,l.varianteForet),o=arbres[parcelle*128+i],h=o.s[1],[x,,z]=o.p,y=o.p[1]-h*.5;
+      const racine=ay.map((_,k)=>semis[n+k]+a.x*semis[n+6]*ax[k]-.5*semis[n+7]*ay[k]+a.z*semis[n+8]*az[k]);
+      assert(Math.hypot(x-racine[0],y-racine[1],z-racine[2])<1e-7);
+      assert(Math.abs(y-.2*x-.14*z)<.0001);
+      const dx=x-Math.floor(x/60)*60,dz=z-Math.floor(z/60)*60;
+      const u=(16*dx-2*dz)/222,v=(14*dz-dx)/222;
+      assert(u>=0&&v>=0&&u+v<=1);
+      assert(x<850&&(x<280||x>490));
+      assert(Math.abs(x-670)>125/2||Math.abs(z-215)>160);
+      assert.equal(o.r[0],0);assert.equal(o.r[2],0);assert.equal(o.s[0],o.s[2]);
+      assert(Math.abs(h-semis[n+7]*a.h)<1e-9);
+      if(i<F.ADULTES){
+        assert.equal(o.shape,B.botanique.nomForme('feuillu',false,'medium','bois',l.varianteForet));
+        assert.deepEqual(loin[parcelle*5+i].p,o.p);assert.deepEqual(loin[parcelle*5+i].s,o.s);
+        assert.equal(detail.objets.filter(m=>m.p===o.p&&m.mat===27).length,2);
+      }
+    }
   }
 }
 const nus=creer(B.saisons.profil('hiver','foret'));
 assert(nus.every(l=>l.nu&&l.preparerDetail().objets.every(o=>o.mat===26)));
+
+// Toutes les espèces rejoignent le même chemin de pose. Les persistants gardent
+// leurs aiguilles en hiver, y compris au niveau de détail économique.
+for(const [theme,type,essence] of [['cote',1,'pin'],['pacifique',2,'conifere']]){
+  for(const q of ['low','high']){
+    const lots=F.construireEtapes({...circuit,theme},sol,batiments,axe,B.saisons.profil('hiver',theme),
+      {vegetationQualite:q},null).next().value;
+    assert(lots.length);
+    assert(lots.every(l=>l.typeForet===type&&!l.nu));
+    const l=lots[0],o=l.preparerDetail().objets;
+    assert.equal(o[0].shape,B.botanique.nomForme(essence,false,q==='low'?'low':'medium','bois',l.varianteForet));
+    assert.deepEqual(o.slice(0,3).map(x=>x.mat),[26,27,27]);
+    verifierEnveloppe(l);
+  }
+}
 
 const options={organique:true,qualite:'low',vegetation:true,vegetationQualite:'low',saison:'ete',decorProgressif:true};
 const jeu=readFileSync(new URL('../src/jeu.js',import.meta.url),'utf8');
@@ -90,13 +152,11 @@ assert.equal(miroirSeul.loin.length,0);
 const graines=B.bosquets.serialiser(miroirSeul);
 const copie=B.bosquets.rehydrater(structuredClone(graines));
 assert.deepEqual(copie.preparerLoin(),miroirSeul.preparerLoin());
-assert.deepEqual(copie.preparerDetail().objets,miroirSeul.preparerDetail().objets);
-assert.equal(copie.objets.length,2*copie.parcelles);
+const A=copie.preparerDetail(),B0=miroirSeul.preparerDetail();assert.deepEqual(A,B0);
+assert.equal(A.objets.filter(o=>o.mat===26).length,128*copie.parcelles);
 const procheDabord=B.bosquets.rehydrater(structuredClone(graines));
-procheDabord.preparerDetail();assert(procheDabord.loin.length);
-assert.deepEqual(copie.objets.map(o=>o.p),copie.loin.map(o=>o.p));
-assert.deepEqual(copie.objets.map(o=>o.s),copie.loin.map(o=>o.s));
-assert.deepEqual(copie.objetsOmbreLointaine(),copie.loin);
+assert(procheDabord.preparerDetail().loin.length);
+assert.deepEqual(copie.objetsOmbreLointaine(),A.loin);
 assert(bois.some(l=>!l.loin.length&&!l.objets.length));
 
 const fenetre=B.routeSansFinFenetre.creer(4242,{maxSegments:4});
@@ -124,4 +184,5 @@ for(let s=0;s<8000;s+=140){
   dernier=courant;
 }
 assert(extensions>=2&&retraits>=2);
+console.log('Triangles par âge et essence',tailles);
 console.log('Forêt, parcelles visibles avant/glace',avant.length,glace.length,'; parcelles communes vérifiées aux raccords',total);

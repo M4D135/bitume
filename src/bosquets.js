@@ -318,6 +318,7 @@
     const troncons=(c.tronconsThemes || []).map(t=>({debut:t.debut,fin:t.fin,milieu:milieu(t.id,t.theme)}));
     if (!principal && !troncons.some(t=>t.milieu)) return [];
     const leger=qualite==='low', dense=qualite==='ultra';
+    const loinSeul=leger && !B.botanique;
     // Lot H : forêts et lisières denses multi-échelles (1 instance = 5 houppiers -> coût GPU tenu à 60 FPS).
     const pas=leger?39:qualite==='medium'?7:dense?3:4;
     const cinema=options&&options.decorCinema===true;
@@ -386,13 +387,17 @@
         const p=[x+axes[1][0]*h*.5,y+axes[1][1]*h*.5-.08,z+axes[1][2]*h*.5];
         const i=Math.floor(x/100), j=Math.floor(z/100), key=cle(i,j);
         let groupe=groupes.get(key);
-        if(!groupe) groupes.set(key,groupe=nouveauGroupe(progressif,leger,palettes));
+        if(!groupe) {
+          groupe=nouveauGroupe(progressif,loinSeul,palettes);
+          if(leger)groupe.lot.bascule=28;
+          groupes.set(key,groupe);
+        }
         const lot=groupe.lot;
         if (progressif) {
           groupe.semis.push(p[0],p[1],p[2],largeur,h,x,z,t,site.indice);
           for (const axe of axes) groupe.semis.push(axe[0],axe[1],axe[2]);
         } else {
-          ajouterInstance(lot,site.palette,leger,x,z,t,p,largeur,h,axes);
+          ajouterInstance(lot,site.palette,loinSeul,x,z,t,p,largeur,h,axes);
           groupe.enveloppes.push([p,largeur,h]);
         }
         for(let axe=0;axe<3;axe++) lot.centre[axe]+=p[axe];

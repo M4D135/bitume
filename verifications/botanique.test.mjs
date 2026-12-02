@@ -91,6 +91,15 @@ verifier('le feuillu Fine concentre le détail dans les pousses et le pigment cl
     assert(peripherie>interieur+.1,'les pousses éclairées occupent les zones exposées');
   }
 });
+verifier('la flèche du fût finit à une fourche du houppier en Fine',()=>{
+  const facesFut=16,segments=A.BUDGETS.high.segments.proche+3,flancs=2*facesFut*segments;
+  for(const essence of ['feuillu','pin'])for(let variante=0;variante<A.VARIANTES;variante++){
+    const bois=A.forme(essence,false,'high','bois',variante);
+    const sommet=bois[flancs][0],branches=bois.slice(flancs+facesFut);
+    assert(branches.some(t=>t.slice(0,3).some(p=>Math.hypot(...sous(p,sommet))<.011)),
+      essence+' : la dernière charpentière rejoint le sommet du tronc');
+  }
+});
 verifier('instances regroupées par matière, même pose, même squelette en hiver et deux pigments',()=>{
   const pose={p:[17,3,-11],s:[8,10,8],r:[0,.42,0]},options={variante:2,couleur:[.13,.27,.11],ecorce:[.31,.20,.12]};
   const ete=A.modeles('feuillu','high',pose,options),hiver=A.modeles('feuillu','high',pose,{...options,nu:true});

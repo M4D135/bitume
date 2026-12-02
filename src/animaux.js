@@ -1307,7 +1307,8 @@
       }
     };
     const m = MARGE_OBST + CASE * .5;
-    for (const lot of decor.lots || []) for (const o of lot.objets || []) {
+    for (const lot of decor.lots || []) for (const modele of lot.objets || []) {
+      const o = modele?.empriseFaune || modele;
       if (!o || !(FORMES_DECOR.has(o.shape) || o.collision === 'roche' || typeof o.shape === 'string' && o.shape.startsWith('bitume-lieu-')) || o.mat === 11 || o.groundCover || !o.s || !o.p) continue;
       const sx = o.s[0], sz = o.s[2]; if (Math.max(sx, sz) < .35) continue;
       if (o.p[0] < x0 - 20 || o.p[2] < z0 - 20 || o.p[0] > x0 + nx * CASE + 20 || o.p[2] > z0 + nz * CASE + 20) continue;
