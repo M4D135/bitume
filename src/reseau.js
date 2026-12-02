@@ -197,7 +197,34 @@
   const MONTE_STAND = ['slicks', 'inter', 'pluie', 'neige'];
   const millilitres = x => x == null ? -1 : Math.round(x * 1000);
   const litres = x => x < 0 ? null : x / 1000;
+  // L'état du moteur suit l'autorité de chaque voiture dans le même instantané fiable.
+  // Un pair antérieur ignore ce champ. Aucune charge supplémentaire avant le premier feu.
+  function joindreMoteurs(paquet,co) {
+    if (!paquet.voitures.some(([id])=>{const e=co.voitures[id].etat;return e.feu>0 || e.integriteMoteur!==undefined;})) return;
+    paquet.moteurs=paquet.voitures.map(([id])=>{
+      const e=co.voitures[id].etat,st=e.stands;
+      if (!(e.feu>0) && e.integriteMoteur===undefined) return null;
+      return [e.feu||0,e.integriteMoteur??1,e.brasier||0,e.chauffe||0,Number(!!e.feuChoc),
+        st?.feuAvant||0,st?.finFeu??null,Number(!!st?.poudre)];
+    });
+  }
+  function lireMoteurs(paquet,co,recus) {
+    const lignes=paquet.moteurs;
+    if (!Array.isArray(lignes) || lignes.length!==paquet.voitures.length) return;
+    const unite=x=>Number.isFinite(x) && x>=0 && x<=1;
+    for (let i=0;i<lignes.length;i++) {
+      const id=paquet.voitures[i][0],a=lignes[i];
+      if (!recus.includes(id) || !Array.isArray(a) || a.length!==8) continue;
+      const [feu,integriteMoteur,brasier,chauffe,choc,avant,fin,poudre]=a;
+      if (![feu,integriteMoteur,chauffe,avant].every(unite) || !Number.isFinite(brasier) || brasier<0 || brasier>15 ||
+          !(choc===0 || choc===1) || !(poudre===0 || poudre===1) || !(fin===null || Number.isFinite(fin) && fin>=0 && fin<=120)) continue;
+      const e=co.voitures[id].etat;
+      Object.assign(e,{feu,integriteMoteur,brasier,chauffe,feuChoc:!!choc});
+      if (e.stands?.phase==='service') Object.assign(e.stands,{feuAvant:avant,finFeu:fin,poudre});
+    }
+  }
   function joindreStands(paquet, co) {
+    joindreMoteurs(paquet,co);
     if (!co.c.stands) return;
     paquet.box = [Math.round(co.horloge * 1000)];
     for (const [id] of paquet.voitures) {
@@ -215,13 +242,14 @@
     st.t = Math.max(0, co.horloge - st.origineDistante);
     if (st.phase !== 'service') return;
     st.t = Math.min(st.t, st.duree);
-    if (st.carburantAvant == null) return;
+    if (st.carburantAvant == null || e.feu>0 || st.poudre) return;
     const p = B.course.STANDS, fraction = Math.max(0, Math.min(st.t/st.duree, p.debranchement) - p.branchement);
     e.carburant = Math.max(st.carburantConfirme, Math.min(p.reservoir, st.carburantAvant + fraction * st.duree * p.debit));
   }
   function lireStands(paquet, co, recus) {
     const box = paquet.box, S = co.c.stands;
-    if (!S || !Array.isArray(box) || box.length !== paquet.voitures.length + 1 ||
+    if (!S) {lireMoteurs(paquet,co,recus); return;}
+    if (!Array.isArray(box) || box.length !== paquet.voitures.length + 1 ||
         !Number.isSafeInteger(box[0]) || box[0] < 0) return;
     const maximum = B.course.STANDS.reservoir * 1000;
     const niveauValide = x => Number.isInteger(x) && x >= -1 && x <= maximum;
@@ -252,8 +280,10 @@
         st.pneus = MONTE_STAND[a[7]]; st.carburantAvant = litres(a[8]); st.revisionPneus = a[9];
         st.carburantConfirme = e.carburant; e.pneusProchainArret = st.pneus;
       }
-      e.stands = st; avancerStand(co, e);
+      e.stands = st;
     }
+    lireMoteurs(paquet,co,recus);
+    for (const id of recus) avancerStand(co,co.voitures[id].etat);
   }
   function reprendreStand(co, v) {
     const st = v.etat.stands, plan = v.ia?.stand;

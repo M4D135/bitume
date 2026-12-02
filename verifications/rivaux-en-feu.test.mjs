@@ -37,12 +37,10 @@ test('une IA en feu rentre au box, pneus neufs ou pas ; elle garde sa monte', ()
   assert.equal(e.pneusProchainArret, 'slicks');
 });
 
-test('sans feu, ou sous le seuil, des pneus neufs ne programment rien', () => {
-  for (const feu of [0, .1]) {
-    const { co, v } = preparer({ feu });
-    assert.equal(observer(co, v, 3), null, 'feu ' + feu);
-    assert.equal(v.ia.stand.phase, 'repos');
-  }
+test('pneus neufs : la première flamme déclenche la rentrée ; sans feu elle continue', () => {
+  const sain=preparer(), faible=preparer({feu:.01});
+  assert.equal(observer(sain.co,sain.v,3),null);
+  assert.ok(observer(faible.co,faible.v,3));
 });
 
 test('juste après un arrêt, un nouveau feu n’attend ni le délai ni le passage suivant', () => {
@@ -55,10 +53,10 @@ test('juste après un arrêt, un nouveau feu n’attend ni le délai ni le passa
   assert.equal(p.motif, 'feu');
 });
 
-test('dans le dernier tour, elle finit en flammes ; trop près ou trop vite de l’entrée, elle attend le tour suivant', () => {
+test('dans le dernier tour, elle rentre aussi ; trop près ou trop vite de l’entrée, elle attend le tour suivant', () => {
   const dernier = preparer({ feu: .8, tours: 3 });
   dernier.v.tours = 2;
-  assert.equal(observer(dernier.co, dernier.v, 3), null);
+  assert.ok(observer(dernier.co, dernier.v, 3));
   const proche = preparer({ feu: .8 });
   proche.e.s = modulo(proche.c.stands.debut - 20, proche.c.longueur);
   assert.equal(observer(proche.co, proche.v, 3), null);

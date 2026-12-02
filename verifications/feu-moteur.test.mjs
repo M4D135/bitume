@@ -55,8 +55,8 @@ verifier('le feu grandit de la petite flamme au brasier, coûte de la puissance,
   rouler(e, 1, 50, 40, t => { if (plein < 0 && e.feu >= 1) plein = t; });
   const attendu = (1 - P.feuInitial) / P.feuCroit;
   assert.ok(Math.abs(plein - attendu) < .1, 'brasier à ' + plein.toFixed(2) + ' s au lieu de ' + attendu.toFixed(2));
-  assert.ok(Math.abs(e.brasier - (40 - attendu)) < .1, 'brasier compté : ' + e.brasier.toFixed(2));
-  assert.ok(Math.abs(F.puissance(e) - (1 - P.perte)) < 1e-9);
+  assert.ok(Math.abs(e.brasier - P.brasier) < .1, 'brasier compté : ' + e.brasier.toFixed(2));
+  assert.ok(Math.abs(F.puissance(e) - P.secours) < 1e-9);
   assert.equal(F.noire(e), true);
   // pied levé, il grandit moins vite, et la chauffe reste au plus haut
   const l = { chauffe: 1, feu: .2, brasier: 0 };
@@ -235,17 +235,20 @@ verifier('en course : au box, le feu s’éteint et le moteur refroidit pendant 
   e.chauffe = 1; e.feu = .7; e.brasier = 0;
   const ev = [];
   let service = null, poudre = false;
-  for (let i = 0; i < Math.round(40 / DT); i++) {
+  for (let i = 0; i < Math.round(100 / DT); i++) {
     const reste = B.circuit.ecart(co.c, e.s, S.sBox);
     for (const x of B.course.pas(co, [service || reste <= 1.2 ? FREIN : GAZ], DT)) {
       ev.push(x);
       if (x.type === 'stand' && x.phase === 'service') service = x;
     }
     poudre ||= !!e.stands?.poudre;
-    if (service && !e.stands) break;
+    if (e.stands?.phase==='service' && (e.feu>0 || e.stands.poudre))
+      assert.equal(e.carburant,e.stands.carburantAvant,'pas de plein pendant les flammes ou la poudre');
+    if (e.stands?.repare) break;
   }
   assert.ok(service, 'pas de service');
   assert.ok(poudre, 'les extincteurs n’ont rien craché');
+  assert.ok(e.stands?.repare,'service mené au feu vert');assert.equal(F.puissance(e),1);
   assert.equal(e.feu, 0, 'feu après le service : ' + e.feu);
   assert.ok(e.chauffe < .05, 'chauffe après le service : ' + e.chauffe.toFixed(3));
   assert.equal(v.sansFin.elimine, false);
@@ -325,29 +328,18 @@ verifier('gros choc : la casse met le feu, plus grand quand le choc est plus vio
   assert.equal(F.enflammer({ feu: 0 }, NaN), false);
 });
 
-verifier('feu d’un choc : il baisse seul, sans brasier, en 30 s au plus ; la chauffe attend ; la voiture n’est jamais perdue', () => {
-  const e = { chauffe: .4, feu: 0, brasier: 0 };
-  F.enflammer(e, P.chocExplosion);
-  let t = 0;
-  while (e.feu > 0 && t < 60) {
-    F.chauffer(e, 1, 60, DT); F.bruler(e, DT); t += DT;
-    assert.equal(e.brasier, 0);
-    assert.ok(F.sante(e) >= 1 - P.perte - 1e-12, 'santé ' + F.sante(e));
-  }
-  assert.ok(Math.abs(t - 1 / P.eteintChoc) < .05, 'éteint en ' + t.toFixed(2) + ' s');
-  assert.equal(e.feuChoc, false);
-  assert.equal(e.chauffe, .4, 'la chauffe a bougé pendant le feu du choc');
-  // le feu éteint, le moteur chauffe de nouveau pied au plancher
-  F.chauffer(e, 1, 60, 1); assert.ok(e.chauffe > .4);
-  // bruler ne touche pas un feu moteur
-  const m = { chauffe: 1, feu: .5, brasier: 0 };
-  F.bruler(m, 1); assert.equal(m.feu, .5);
-  // au box, la poudre l'éteint comme un feu moteur
-  const b = { chauffe: .3, feu: 0, brasier: 0 };
-  F.enflammer(b, P.chocExplosion);
-  const st = { t: 0, feuAvant: b.feu };
-  for (let i = 0; i < Math.round(5 / DT); i++) { st.t += DT; F.eteindre(b, st, DT); }
-  assert.equal(b.feu, 0); assert.equal(b.feuChoc, false);
+verifier('à l’arrêt hors du box, le feu du choc gagne ; la poudre seule ne répare pas le moteur', () => {
+  const e={};F.enflammer(e,P.chocFeu);
+  const debut=e.feu, puissance=F.puissance(e);
+  for(let i=0;i<10/DT;i++) F.bruler(e,DT,0);
+  assert.ok(e.feu>debut && F.puissance(e)<puissance);
+  for(let i=0;i<45/DT;i++) F.bruler(e,DT,0);
+  assert.equal(e.feu,1);assert.ok(Math.abs(F.puissance(e)-P.secours)<1e-10);
+  const st={t:0,feuAvant:e.feu};
+  for(let i=0;i<6/DT;i++){st.t+=DT;F.eteindre(e,st,DT);}
+  assert.equal(e.feu,0);assert.equal(e.feuChoc,false);
+  assert.ok(Math.abs(F.puissance(e)-P.secours)<1e-10,'une intervention interrompue garde la perte de puissance');
+  F.reparer(e);assert.equal(F.puissance(e),1);
 });
 
 // course ordinaire sur un circuit fermé, grille et feux passés
@@ -365,7 +357,7 @@ function droitAuRail(co, v, secondes = 1) {
   for (let i = 0; i < Math.round(secondes / DT); i++) for (const x of B.course.pas(co, [GAZ], DT)) ev.push(x);
   return ev;
 }
-verifier('en course : un gros choc au rail met le feu et fait sauter la voiture ; le feu coûte de la puissance, puis s’éteint seul', () => {
+verifier('en course : un gros choc au rail met le feu et fait sauter la voiture ; le feu coûte de la puissance, et persiste à l’arrêt', () => {
   const co = courseOrdinaire(0), v = co.joueur, e = v.etat;
   const ev = droitAuRail(co, v);
   const casse = ev.find(x => x.type === 'casse' && x.id === v.id);
@@ -379,9 +371,8 @@ verifier('en course : un gros choc au rail met le feu et fait sauter la voiture 
   for (let i = 0; i < Math.round(2 / DT); i++) B.course.pas(co, [GAZ], DT);
   assert.ok(!e.recuperation, 'toujours en récupération');
   assert.ok(e.feu > 0 && v._commandeFeu && v._commandeFeu.gaz < 1 - P.perte * .8, 'gaz ' + (v._commandeFeu && v._commandeFeu.gaz));
-  // une demi-minute plus tard, il est éteint, sans perte de la voiture (arrêtée : sans volant, elle retournerait au rail)
-  for (let i = 0; i < Math.round(30 / DT) && e.feu > 0; i++) B.course.pas(co, [FREIN], DT);
-  assert.equal(e.feu, 0); assert.equal(e.feuChoc, false); assert.equal(e.brasier || 0, 0);
+  for (let i=0;i<30/DT;i++) B.course.pas(co,[FREIN],DT);
+  assert.equal(e.feu,1);assert.ok(Math.abs(F.puissance(e)-P.secours)<1e-9);
   assert.equal(v.abandon, false);
 });
 
@@ -392,6 +383,22 @@ verifier('en course : la voiture que mène l’ordinateur brûle aussi après un
   assert.ok(e.feu > 0 && e.feuChoc);
   for (let i = 0; i < Math.round(2 / DT); i++) B.course.pas(co, [FREIN], DT);
   assert.ok(r._commandeFeu && r._commandeFeu.gaz <= (1 - P.perte * e.feu) + 1e-9, 'gaz ' + (r._commandeFeu && r._commandeFeu.gaz));
+});
+
+verifier('le pair reçoit le feu du propriétaire et reprend le même moteur dégradé après sa déconnexion', () => {
+  charger('reseau.js');
+  const envoyer=B.reseau.stands.joindre, lire=B.reseau.stands.lire;
+  const source=courseOrdinaire(1), cible=courseOrdinaire(1), e=source.voitures[1].etat, distant=cible.voitures[1].etat;
+  F.enflammer(e,P.chocFeu);F.bruler(e,1,1);
+  const packet={voitures:[[0],[1]]};envoyer(packet,source);
+  lire(packet,cible,[0]);assert.equal(distant.feu,undefined,'une ligne non autorisée ne déclenche pas de feu');
+  lire(packet,cible,[1]);assert.equal(distant.feu,e.feu);assert.equal(distant.integriteMoteur,e.integriteMoteur);
+  assert.equal(distant.feuChoc,true);
+  F.bruler(e,DT,0);F.bruler(distant,DT,0);assert.equal(F.puissance(e),F.puissance(distant));
+  const malforme=structuredClone(packet);malforme.moteurs[1][1]=NaN;
+  lire(malforme,cible,[1]);assert.ok(Number.isFinite(distant.integriteMoteur));
+  e.feu=0;e.feuChoc=false;F.reparer(e);envoyer(packet,source);lire(packet,cible,[1]);
+  assert.equal(distant.feu,0);assert.equal(F.puissance(distant),1);
 });
 
 console.log(n + ' contrôles du feu moteur passés');

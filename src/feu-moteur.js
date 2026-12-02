@@ -17,9 +17,8 @@
      l'explosion de FERRO (src/ferro/effects.js : boule de feu, onde de choc, fumée, braises, éclair et lumière).
    - Gros chocs (David, 29/11 : « lors de gros crash aussi ça doit péter bruler etc ») : la casse franche d'une voiture,
      quelle qu'elle soit et dans tous les modes (src/degats.js, 30 m/s), met le feu ; plus le choc est violent, plus
-     le feu est grand, et le plus violent fait sauter la voiture. Ce feu-là brûle ce qui a fui du réservoir et des
-     durites : il coûte de la puissance, ne gagne pas, et s'éteint seul en une demi-minute au plus ; au box, la poudre
-     l'éteint comme un feu moteur. Il ne perd pas la voiture : le choc lui a déjà coûté son tour.
+     le feu est grand, et le plus violent fait sauter la voiture. Une fois pris, tout feu gagne hors du box, même à l’arrêt. Sur circuit,
+     un moteur endommagé garde une puissance de secours pour rentrer ; seul le service terminé le répare.
    Logique pure, testée dans Node (verifications/feu-moteur.test.mjs). */
 (function (B) {
   'use strict';
@@ -41,20 +40,15 @@
     // feu d'un gros choc : de feuChoc à la violence chocFeu (m/s, la casse de src/degats.js) au plein feu à
     // chocExplosion, où la voiture saute
     chocFeu: 30, chocExplosion: 36, feuChoc: .35,
-    eteintChoc: 1 / 30      // par seconde : un plein feu de choc s'éteint seul en 30 s
+    secours: .25            // puissance résiduelle pour rejoindre le box sur circuit
   });
   const P = PARAMS;
   const borne = (x, a, b) => x < a ? a : x > b ? b : x;
 
   // Un pas de chauffe, sur la route (pas pendant le service au box). gaz : accélérateur appliqué, 0 à 1 ; vitesse en m/s.
   function chauffer(e, gaz, vitesse, dt) {
-    if (!(dt > 0) || e.feuChoc) return;   // le feu d'un choc suit sa propre loi (bruler) ; la chauffe attend
-    if (e.feu > 0) {
-      e.chauffe = 1;
-      e.feu = Math.min(1, e.feu + dt * P.feuCroit * (gaz >= P.mi ? 1 : P.feuLent));
-      if (e.feu >= 1) e.brasier = (e.brasier || 0) + dt;
-      return;
-    }
+    if (!(dt > 0)) return;
+    if (e.feu > 0) { bruler(e, dt, gaz, true); return; }
     const g = borne(+gaz || 0, 0, 1);
     let c = e.chauffe || 0;
     if (g >= P.plein) c += dt * P.monte;
@@ -90,18 +84,23 @@
     e.feu = Math.max(e.feu || 0, feu);
     return explose;
   }
-  // Un pas du feu d'un choc, hors du service au box (eteindre) : il baisse seul, sans brasier ni voiture perdue.
-  function bruler(e, dt) {
-    if (!e || !e.feuChoc || !(dt > 0)) return;
-    e.feu = Math.max(0, (e.feu || 0) - dt * P.eteintChoc);
-    if (e.feu === 0) { e.feuChoc = false; e.brasier = 0; }
+  // L’intégrité mémorisée survit à la poudre, à un replacement et à un service interrompu.
+  const sante = e => Math.min(e.integriteMoteur ?? 1, e.feu > 0 ?
+    borne((1 - P.perte*Math.min(1,e.feu)) * (1 - (e.brasier || 0)/P.brasier), 0, 1) : 1);
+  const puissance = e => Math.max(P.secours, sante(e));
+  function bruler(e, dt, gaz=0, sansFin=false) {
+    if (!(e?.feu > 0) || !(dt > 0)) return;
+    e.chauffe = 1;
+    e.feu = Math.min(1, e.feu + dt * P.feuCroit * (gaz >= P.mi ? 1 : P.feuLent));
+    if (e.feu >= 1) {
+      const limite = sansFin ? P.brasier : P.brasier * (1 - P.secours/(1-P.perte));
+      e.brasier = Math.min(limite, (e.brasier || 0) + dt);
+    }
+    e.integriteMoteur = sante(e);
   }
-  // Part de l'accélérateur que le moteur rend encore
-  const puissance = e => e.feu > 0 ? 1 - P.perte * Math.min(1, e.feu) : 1;
-  // Santé du moteur, 1 sans feu (David, 29/11 : « santé neuve alors que la voiture est en feu ??? »). Elle se lit dans
-  // le même état que la puissance perdue et que la voiture perdue : le feu retire ce qu'il coûte en puissance, puis le
-  // brasier la mène à 0 en P.brasier secondes, quand la voiture est perdue. La chauffe seule n'abîme rien.
-  const sante = e => e.feu > 0 ? borne(puissance(e) * (1 - (e.brasier || 0) / P.brasier), 0, 1) : 1;
+  function reparer(e) {
+    if (e.integriteMoteur !== undefined) e.integriteMoteur=1;
+  }
   // 0 : rien ; sinon la force de la fumée, 0 à 1 (claire quand il chauffe, noire avec le feu : voir `noire`)
   function fumee(e) {
     if (e.feu > 0) return .45 + .55 * Math.min(1, e.feu);
@@ -300,6 +299,6 @@
     return l.length;
   }
 
-  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
+  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, reparer, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
     eclair, lumieresExplosions, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION };
 })(globalThis.BITUME = globalThis.BITUME || {});

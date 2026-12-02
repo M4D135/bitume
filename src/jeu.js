@@ -126,7 +126,8 @@
   // p58 : emprises de rallye dégagées dans la forêt, aux ouvrages et aux portiques.
   // p59 : tracés de terre autonomes, roues de la 205 et nouveaux contacts de caisse.
   // p60 : chemins de terre raccordés au terrain et appuis du tremplin/commissaires corrigés.
-  const PHYSIQUE = 'p60', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p61 : le feu réduit durablement la puissance et exige une réparation au box.
+  const PHYSIQUE = 'p61', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
   const PHYSIQUE_205 = 'g2';
   const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');
@@ -5993,7 +5994,7 @@
     // compteur monté pour le seul affichage. Le stand y ajoute son fil : voie, service avec le temps restant, sortie.
     // Un moteur en feu l'entame aussi (B.feuMoteur.sante : puissance perdue, puis brasier jusqu'à la voiture perdue).
     const av = et.degats, st = et.stands, enFeu = et.feu > 0 && !!B.feuMoteur;
-    const s01 = B.degats.sante(av) * (enFeu ? B.feuMoteur.sante(et) : 1);
+    const s01 = B.degats.sante(av) * (B.feuMoteur ? B.feuMoteur.sante(et) : 1);
     texte(H['h-sante'], enFeu ? 'En feu · ' + Math.round(s01 * 100) + ' %' : s01 > .999 ? 'Neuve' : Math.round(s01 * 100) + ' %');
     H['h-carburant'].hidden = et.carburant == null;
     if (et.carburant != null) texte(H['h-carburant'], 'Essence ' + Math.ceil(et.carburant) + ' L');

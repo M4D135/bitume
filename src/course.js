@@ -832,7 +832,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const litres = v.etat.carburant == null ? 0 : STANDS.reservoir - v.etat.carburant;
     const tempsEssence = litres / (STANDS.debit * (STANDS.debranchement - STANDS.branchement));
     // Les allers-retours des mécaniciens, le levage et les quatre écrous font partie du temps payé.
-    return Math.max(12 + B.degats.chiffrerService(v.degats) - 2.5, tempsEssence);
+    // Le branchement du carburant attend la fin de la poudre, aussi sur un réservoir presque plein.
+    const P=B.feuMoteur?.PARAMS;
+    const tempsExtinction = P && v.etat.feu>0 && v.etat.carburant!=null ?
+      (P.arrivee + v.etat.feu*P.eteindre + P.poudre) / STANDS.branchement : 0;
+    return Math.max(12 + B.degats.chiffrerService(v.degats) - 2.5, tempsEssence, tempsExtinction);
   }
   function serviceImmobile(c, e, S, st) {
     return !!S && dansLaVoie(c, e, S) && dansLeGarage(c, e, S) && Number.isFinite(e.v) && Math.abs(e.v) < STANDS.arret &&
@@ -898,7 +902,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       e.gaz = 0; e.frein = 1;
       // extincteurs et refroidissement (src/feu-moteur.js)
       if (B.feuMoteur && (st.feuAvant > 0 || e.chauffe > 0)) B.feuMoteur.eteindre(e, st, dt);
-      if (st.carburantAvant != null) {
+      if (st.carburantAvant != null && !(e.feu>0) && !st.poudre) {
         const branche = clamp(st.t / st.duree, STANDS.branchement, STANDS.debranchement) - STANDS.branchement;
         e.carburant = Math.min(STANDS.reservoir, st.carburantAvant + branche * st.duree * STANDS.debit);
       }
@@ -909,6 +913,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         }
         if (monteAvant !== e.pneus) v.livree.pneus = e.pneus;
         B.degats.reparer(v.degats);
+        B.feuMoteur?.reparer(e);
         st.phase = 'sortie'; st.repare = true;
         ev.push({ type: 'stand', id: v.id, phase: 'repare', pneus: e.pneus, servicePneus: e.servicePneus });
       }
@@ -1061,15 +1066,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         const morte = v._commandeEpave || (v._commandeEpave = {});
         cmd = Object.assign(morte, cmd, { gaz: 0, frein: 1, derive: false, marcheArriere: false });
       }
-      // Route sans fin : le moteur chauffe pied au plancher et peut prendre feu (src/feu-moteur.js). Seulement la voiture
-      // qu'un joueur conduit lui-même (pas celle que mène l'ordinateur). Le feu d'un gros choc, lui, peut prendre sur
-      // toutes les voitures et dans tous les modes ; il baisse seul hors du box. Un feu, quel qu'il soit, coûte de la
-      // puissance.
+      // La surchauffe spontanée reste propre à la Route sans fin. Une fois allumé,
+      // le feu progresse dans tous les modes jusqu’au véritable service au box.
       if (B.feuMoteur) {
         const moteur = course.sansFin && !retenue && (v.joueur || v.humain) && !course.sansFin.essenceLibre;
-        if (moteur && !v.fini && !v.abandon && !e.recuperation && service?.phase !== 'service') B.feuMoteur.chauffer(e, e.gaz || 0, e.v, dt);
-        if (e.feuChoc && service?.phase !== 'service') B.feuMoteur.bruler(e, dt);
-        if (e.feu > 0 && (moteur || e.feuChoc)) {
+        if (!v.fini && !v.abandon && service?.phase !== 'service') {
+          if (e.feu > 0) B.feuMoteur.bruler(e,dt,e.gaz || 0,!!v.sansFin);
+          else if (moteur && !e.recuperation) B.feuMoteur.chauffer(e,e.gaz || 0,e.v,dt);
+        }
+        if ((e.feu > 0 || e.integriteMoteur < 1) && service?.phase !== 'service') {
           const reduite = v._commandeFeu || (v._commandeFeu = {});
           cmd = Object.assign(reduite, cmd, { gaz: (+cmd.gaz || 0) * B.feuMoteur.puissance(e) });
         }
