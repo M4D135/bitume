@@ -1,4 +1,15 @@
 # BITUME — reprise courte
+
+## 2 décembre 2026, BITUME 0.2.407 sur main
+
+Les dix circuits et la Route sans fin utilisent les nouveaux modèles d’arbres. Les 36 vues de conduite reproduisent exactement l’image obtenue après la reprise des modèles. Les rétroviseurs ont leur propre géométrie forestière. Sur le Grand Huit, avec les rétroviseurs, le p95 des temps d’image passe de 30,6–33,3 ms en 0.2.405 à 26,4–28,1 ms en 0.2.407. Sans rétros, il passe de 27,2–32,7 à 31,1–35,5 ms. Le banc couvre deux répétitions par version et réglage sur le MacBook Air M5. [Captures, performances et qualification](docs/reprise/rapports/arbres-circuits-0.2.407/RECEPTION.md).
+
+## 2 décembre 2026, BITUME 0.2.406 sur main
+
+Les dix circuits et la Route sans fin emploient les nouveaux arbres. Au volant, les parcelles proches présentent des sujets entiers, verticaux sur la pente. Larche distingue ses sapins et ses mélèzes. Marseille garde ses pins, cyprès et platanes. L’ovale des Alizés a des palmiers à folioles et un sous-bois tropical. Les troncs des pins et des feuillus se terminent à leur dernière fourche. [36 vues aux mêmes poses](docs/reprise/rapports/arbres-circuits-0.2.406/CAPTURES.md).
+
+La population Fine reste de 15 753 366 arbres sur les dix circuits et de 299 095 dans la fenêtre de Route sans fin mesurée. Les empreintes des terrains, statiques et mobiles sont identiques au témoin 0.2.405 sur les onze scènes. Le fichier public vérifié le 2 décembre correspond à la 0.2.401. [Réception et mesures sur Mac M5](docs/reprise/rapports/arbres-circuits-0.2.406/RECEPTION.md).
+
 ## 2 décembre 2026, BITUME 0.2.405 sur main
 
 Sur les dix circuits en qualité Fine, le peuplement passe de 77 334 à 15 753 366 arbres, adultes et jeunes compris. Les prairies, fleurs, fougères et taillis atteignent 101 fois leur effectif. Les vertébrés passent de 2 545 à 263 183 et les insectes de 13 595 à 1 359 500. La caméra principale et les rétros sélectionnent chacun les parcelles et les habitats visibles. Le feuillu proche a davantage de ramifications et sa variante de référence descend de 18 261 à 15 232 triangles. Les raccords peints des chemins des Cimes retrouvent la couleur du terrain. [Feuillu avant/après et traversées en F1 et 205](docs/reprise/rapports/feuillu-0.2.403/RECEPTION.md).

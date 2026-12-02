@@ -1,0 +1,86 @@
+{
+  "version": "0.2.406",
+  "sha256_html": "6b150ba16bd4c73b42643f6ad3a65d1e202e58af5a7c82f3466a9b20e915a3a7",
+  "commit_jeu": "e0f6f5f751c732d92fb7d1effa8abbe4edd4c870",
+  "physique": "p61",
+  "physique_205": "205-g2",
+  "mesures": "chronos/comparaison-m5.json",
+  "node_mac": {
+    "arbres-feuilles-integration.test.mjs": {
+      "code": 0,
+      "s": 5.82
+    },
+    "arbres-lots.test.mjs": {
+      "code": 0,
+      "s": 11.27
+    },
+    "bords.test.mjs": {
+      "code": 0,
+      "s": 1.39
+    },
+    "botanique-couronne.test.mjs": {
+      "code": 0,
+      "s": 2.69
+    },
+    "botanique.test.mjs": {
+      "code": 0,
+      "s": 2.54
+    },
+    "decor-cinema-et-neige.test.mjs": {
+      "code": 0,
+      "s": 4.12
+    },
+    "degagement-equipe-stands.test.mjs": {
+      "code": 0,
+      "s": 0.89
+    },
+    "determinisme-simulation.test.mjs": {
+      "code": 0,
+      "s": 28.92
+    },
+    "forets-parcelles.test.mjs": {
+      "code": 0,
+      "s": 5.52
+    },
+    "larche-coniferes-alpins.test.mjs": {
+      "code": 0,
+      "s": 1.19
+    },
+    "pietraporzio-bdtre.test.mjs": {
+      "code": 0,
+      "s": 1.6
+    },
+    "pneus-service-visuel.test.mjs": {
+      "code": 0,
+      "s": 2.76
+    },
+    "route-sans-fin-ancre.test.mjs": {
+      "code": 0,
+      "s": 0.11
+    },
+    "solides-physx-geometrie.test.mjs": {
+      "code": 0,
+      "s": 24.9
+    },
+    "solides-physx-transport.test.mjs": {
+      "code": 0,
+      "s": 1.11
+    }
+  },
+  "python_mac": 8,
+  "empreintes_rejeu_p61": 54,
+  "captures_webgl2": 36,
+  "captures_sans_erreur": true,
+  "physique_par_circuit": "populations-physique.json",
+  "physique_et_faune_par_saison": "physique-locale.json",
+  "github": "GITHUB.json",
+  "echec": "Lot 4, nappes-decor.test.mjs, Route-des-Cimes à froid 150,2 ms contre une limite stricte de 150 ms.",
+  "ferro": "0.3.51 — 35 modules",
+  "outil_palmiers": {
+    "service": "Antigravity CLI",
+    "modele": "gemini-4-hydrogen-low",
+    "conversation": "1083c012-c794-4c7c-b284-a058ad9cfba0",
+    "resultat": "Ébauche géométrique des palmes, stipe et arbustes, puis retouches et essais en jeu."
+  },
+  "publication_site": false
+}

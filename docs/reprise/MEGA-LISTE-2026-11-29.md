@@ -1,5 +1,12 @@
 # BITUME — grande liste des demandes de David
 
+## 2 décembre · Modèles d’arbres sur tous les circuits
+
+La 0.2.407 réduit le coût des rétroviseurs. Les 36 vues principales conservent leurs couleurs et leur géométrie. [Réception du correctif](rapports/arbres-circuits-0.2.407/RECEPTION.md).
+
+- **0.2.406.** Les parcelles de premier plan utilisent le modèle botanique de leur espèce. Les allées suivent le biome, et les plantations de Marseille, de Larche et de l’ovale emploient des modèles détaillés. Le banc couvre les dix circuits et la Route sans fin depuis le cockpit, à distance et en gros plan. [Réception](rapports/arbres-circuits-0.2.406/RECEPTION.md).
+
+
 ## 2 décembre · Densité, stands et incendie
 
 - **0.2.403**. Le feuillu Fine gagne des fourches et des variations de feuillage pour moins de triangles ; les rives en terre rejoignent la teinte du sol aux marques de piste. [Images et chronométrage](rapports/feuillu-0.2.403/RECEPTION.md).
@@ -114,7 +121,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 8 | C1 | Soleil, lune et nuages visibles | Publié en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | Livré en 0.2.400 |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | Trois morceaux, livré en 0.2.400 |
-| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | Feuilles et ramures 0.2.402–403, populations et LOD 0.2.405. T2 et réception T3/T4 ouverts. |
+| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | Peuplement 0.2.405, modèles de toutes les routes et réception de douze sujets en 0.2.406. T2 (vent), réception saisonnière du platane et validation sur deuxième GPU ouvertes. |
 | 12 | V1 | Marseille d'après les vrais lieux | À faire |
 | 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | À faire |
 | 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | A1 déjà présent (filtrage spéculaire). A2 et A3 en 0.2.375 (lumière diffuse du ciel et vernis). A4 et A5 ouverts. |

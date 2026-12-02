@@ -1,0 +1,79 @@
+{
+  "captures": [
+    {
+      "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+      "id": "sans-fin",
+      "position": [
+        700.939086832818,
+        4.814485085287475,
+        -76.96244714536908
+      ],
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "vegetation": {
+        "reglage": "medium",
+        "palier": "high",
+        "qualite": "medium"
+      },
+      "forme": "arbre-feuillu-proche-high-v2-bois"
+    },
+    {
+      "sha256": "f431e5df1d7dd83691c98d51d2628ce08673a8014518e6e6a3ba3bd4495d7508",
+      "id": "sans-fin",
+      "position": [
+        700.939086832818,
+        4.814485085287475,
+        -76.96244714536908
+      ],
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "vegetation": {
+        "reglage": "medium",
+        "palier": "high",
+        "qualite": "medium"
+      },
+      "forme": "arbre-feuillu-proche-medium-v2-bois"
+    }
+  ],
+  "controleLod5827": {
+    "methode": "Copie de travail instrumentée sur la passe couleur de la caméra rapprochée pour lire le lot au moment de sa soumission",
+    "lot": {
+      "distance": -44.19446375951622,
+      "proche": true,
+      "bascule": 520,
+      "groupes": [
+        "box",
+        "cylinder",
+        "arbre-feuillu-proche-medium-bois",
+        "arbre-feuillu-proche-medium-feuillage",
+        "arbre-feuillu-proche-medium-clair",
+        "arbre-feuillu-proche-medium-v1-bois",
+        "arbre-feuillu-proche-medium-v1-feuillage",
+        "arbre-feuillu-proche-medium-v1-clair",
+        "arbre-feuillu-proche-medium-v2-bois",
+        "arbre-feuillu-proche-medium-v2-feuillage",
+        "arbre-feuillu-proche-medium-v2-clair"
+      ],
+      "formes": [
+        "cylinder",
+        "arbre-feuillu-proche-medium-v2-bois",
+        "arbre-feuillu-proche-medium-v2-feuillage",
+        "arbre-feuillu-proche-medium-v2-clair"
+      ]
+    }
+  }
+}

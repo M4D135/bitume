@@ -1,0 +1,416 @@
+{
+  "sha256": "8f26a9b544d8ae5c528718515dff4526daa4c19dd36637a216c89a426445b21a",
+  "temoin": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "planche": "8f26-comparaison.jpg",
+  "erreurs": [],
+  "circuits": [
+    {
+      "id": "larche",
+      "sujet": {
+        "famille": "alpin-sapin",
+        "forme": "arbre-alpin-sapin-proche",
+        "position": [
+          8982.827422290076,
+          471.882340390594,
+          8491.877909574281
+        ],
+        "echelle": [
+          12.759019748987173,
+          18.387999050010926,
+          12.759019748987173
+        ],
+        "hauteur": 18.387999050010926,
+        "sol": 462.68834086558854,
+        "note": 0.17662940245798353,
+        "s": 15659,
+        "route": [
+          8959.89406021204,
+          466.9107607720262,
+          8454.835181763177
+        ],
+        "formeApres": "arbre-conifere-proche-high-bois",
+        "familleApres": "alpin-sapin",
+        "ecartAuSujet": 0
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "ecran": "course",
+          "perdu": false,
+          "s": 15659.000262951326,
+          "d": -0.0004488845513463758,
+          "v": 0.03746100149670327,
+          "triangles": 2307724,
+          "appels": 1871,
+          "backend": "webgl2",
+          "trianglesTemoin": 2600357,
+          "appelsTemoin": 1406
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              8982.697059120268,
+              466.3659406755907,
+              8461.905754627165
+            ],
+            "yaw": 3.137243204977237,
+            "pitch": 0.2056403671368575,
+            "fov": 49,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 15659.000616281017,
+          "d": 0.005234431812090804,
+          "v": 0.1675741464588525,
+          "triangles": 2106304,
+          "appels": 629,
+          "backend": "webgl2",
+          "trianglesTemoin": 1567367,
+          "appelsTemoin": 460
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              8979.340238655042,
+              471.33070041909366,
+              8479.487686826626
+            ],
+            "yaw": 2.8672432049773113,
+            "pitch": 0.31745873525463236,
+            "fov": 44,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 15659.005597145071,
+          "d": 0.01247588283221051,
+          "v": 0.0891244023431699,
+          "triangles": 2296035,
+          "appels": 733,
+          "backend": "webgl2",
+          "trianglesTemoin": 1785607,
+          "appelsTemoin": 545
+        }
+      ]
+    },
+    {
+      "id": "baikal",
+      "sujet": {
+        "famille": "conifere",
+        "forme": "arbre-conifere-proche-high-v1-bois",
+        "position": [
+          913.4564415690403,
+          70.07380798262231,
+          -46.97147538856588
+        ],
+        "echelle": [
+          19.191285692215608,
+          17.03525000810623,
+          17.739029442632315
+        ],
+        "hauteur": 17.03525000810623,
+        "sol": 61.5561829785692,
+        "note": 0.8691420278068999,
+        "s": 3179,
+        "route": [
+          935.8197294475815,
+          62.713676994015835,
+          -78.45598490593989
+        ],
+        "formeApres": "arbre-conifere-proche-high-v1-bois",
+        "familleApres": "conifere",
+        "ecartAuSujet": 0
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "ecran": "course",
+          "perdu": false,
+          "s": 3178.999536350013,
+          "d": 0.00011360513236544675,
+          "v": 0.014601486488563692,
+          "triangles": 2477590,
+          "appels": 1073,
+          "backend": "webgl2",
+          "trianglesTemoin": 2440289,
+          "appelsTemoin": 1007
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              938.9972919347715,
+              64.96323298019044,
+              -57.86627503534338
+            ],
+            "yaw": -1.9739906967638745,
+            "pitch": 0.20564036713685135,
+            "fov": 49,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 3178.9978163973065,
+          "d": 2.5155667144887496e-05,
+          "v": 0.02677059596233453,
+          "triangles": 2526155,
+          "appels": 848,
+          "backend": "webgl2",
+          "trianglesTemoin": 2705228,
+          "appelsTemoin": 808
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              922.7795580611227,
+              69.56275048237913,
+              -54.4063508324464
+            ],
+            "yaw": -2.2439906967638716,
+            "pitch": 0.3174587352546296,
+            "fov": 44,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 3178.995151403844,
+          "d": 0.0009460509658603256,
+          "v": 0.09143692880975361,
+          "triangles": 2576882,
+          "appels": 859,
+          "backend": "webgl2",
+          "trianglesTemoin": 2625457,
+          "appelsTemoin": 815
+        }
+      ]
+    },
+    {
+      "id": "ovale-des-forges",
+      "sujet": {
+        "famille": "palmes",
+        "forme": "alizes-palmes",
+        "position": [
+          -221.19881164518733,
+          8.695977814971455,
+          -113.0522291353033
+        ],
+        "echelle": [
+          8.3,
+          4.1,
+          8.3
+        ],
+        "hauteur": 10.318859207621458,
+        "sol": -0.6228813926500028,
+        "note": 5.20603444645397,
+        "s": 1283,
+        "route": [
+          -198.0377342037809,
+          1.35,
+          -151.03773420378093
+        ],
+        "formeApres": "alizes-palmes",
+        "familleApres": "palmes",
+        "ecartAuSujet": 0
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "ecran": "course",
+          "perdu": false,
+          "s": 1282.9999992184294,
+          "d": 7.815706624114682e-07,
+          "v": 3.0494479422463586e-09,
+          "triangles": 1466050,
+          "appels": 623,
+          "backend": "webgl2",
+          "trianglesTemoin": 1229407,
+          "appelsTemoin": 589
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              -206.2276982651124,
+              1.4408904488742889,
+              -120.71835168399937
+            ],
+            "yaw": -2.044046075346457,
+            "pitch": 0.20564036713685088,
+            "fov": 49,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 1282.9999992184294,
+          "d": 7.815706624114682e-07,
+          "v": 6.420342530962747e-07,
+          "triangles": 1227049,
+          "appels": 347,
+          "backend": "webgl2",
+          "trianglesTemoin": 1161523,
+          "appelsTemoin": 329
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              -214.51301030593322,
+              6.600320052685017,
+              -119.19692489933618
+            ],
+            "yaw": -2.3140460753464565,
+            "pitch": 0.27679815863198975,
+            "fov": 44,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 1282.9999992184294,
+          "d": 7.815706624114682e-07,
+          "v": 0.00010004274517158156,
+          "triangles": 1931665,
+          "appels": 366,
+          "backend": "webgl2",
+          "trianglesTemoin": 1339998,
+          "appelsTemoin": 336
+        }
+      ]
+    },
+    {
+      "id": "grand-huit",
+      "sujet": {
+        "famille": "feuillu",
+        "forme": "arbre-feuillu-proche-high-v1-bois",
+        "position": [
+          255.31258960273175,
+          7.581689742207527,
+          20.91399157089013
+        ],
+        "echelle": [
+          13.253856553108813,
+          15.763379484415054,
+          11.756089202455989
+        ],
+        "hauteur": 15.763379484415054,
+        "sol": -0.2999999999999998,
+        "note": 1.3292858407930894,
+        "s": 551,
+        "route": [
+          239.65609495836517,
+          1.35,
+          52.40878463398144
+        ],
+        "formeApres": "arbre-feuillu-proche-high-v1-bois",
+        "familleApres": "feuillu",
+        "ecartAuSujet": 0
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "ecran": "course",
+          "perdu": false,
+          "s": 550.9999984287424,
+          "d": 2.851377218242986e-06,
+          "v": 0.00016749250664857684,
+          "triangles": 4750882,
+          "appels": 1130,
+          "backend": "webgl2",
+          "trianglesTemoin": 4521087,
+          "appelsTemoin": 1076
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              233.53559358665493,
+              2.852675896883011,
+              34.55070440322364
+            ],
+            "yaw": 1.0113359432606206,
+            "pitch": 0.20564036713685116,
+            "fov": 49,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 550.9999971767202,
+          "d": -7.494341175182678e-05,
+          "v": 0.014241549550693546,
+          "triangles": 6565348,
+          "appels": 792,
+          "backend": "webgl2",
+          "trianglesTemoin": 6586523,
+          "appelsTemoin": 756
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              247.86137090606758,
+              7.108788357675075,
+              29.052576521090256
+            ],
+            "yaw": 0.7413359432606199,
+            "pitch": 0.31745873525463125,
+            "fov": 44,
+            "roll": 0
+          },
+          "ecran": "course",
+          "perdu": false,
+          "s": 550.9999939438244,
+          "d": -8.985579363016611e-05,
+          "v": 0.015415847188850576,
+          "triangles": 7502060,
+          "appels": 751,
+          "backend": "webgl2",
+          "trianglesTemoin": 7644458,
+          "appelsTemoin": 711
+        }
+      ]
+    }
+  ]
+}

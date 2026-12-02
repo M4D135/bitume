@@ -1,0 +1,17 @@
+...tools/qualification/visiere-png.py:230: RuntimeWarning: divide by zero encountered in matmul
+  distances = np.maximum(0, np.sum(lot * lot, axis=1)[:, None] + norme_b[None, :] - 2 * lot @ b.T)
+tools/qualification/visiere-png.py:230: RuntimeWarning: overflow encountered in matmul
+  distances = np.maximum(0, np.sum(lot * lot, axis=1)[:, None] + norme_b[None, :] - 2 * lot @ b.T)
+tools/qualification/visiere-png.py:230: RuntimeWarning: invalid value encountered in matmul
+  distances = np.maximum(0, np.sum(lot * lot, axis=1)[:, None] + norme_b[None, :] - 2 * lot @ b.T)
+....tools/qualification/visiere-png.py:230: RuntimeWarning: divide by zero encountered in matmul
+  distances = np.maximum(0, np.sum(lot * lot, axis=1)[:, None] + norme_b[None, :] - 2 * lot @ b.T)
+tools/qualification/visiere-png.py:230: RuntimeWarning: overflow encountered in matmul
+  distances = np.maximum(0, np.sum(lot * lot, axis=1)[:, None] + norme_b[None, :] - 2 * lot @ b.T)
+tools/qualification/visiere-png.py:230: RuntimeWarning: invalid value encountered in matmul
+  distances = np.maximum(0, np.sum(lot * lot, axis=1)[:, None] + norme_b[None, :] - 2 * lot @ b.T)
+.
+----------------------------------------------------------------------
+Ran 8 tests in 0.729s
+
+OK

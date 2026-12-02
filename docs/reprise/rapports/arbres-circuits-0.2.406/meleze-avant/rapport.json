@@ -1,0 +1,151 @@
+{
+  "html": "final-405.html",
+  "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "resolution": [
+    1120,
+    700,
+    1
+  ],
+  "conditions": "WebGL2, été, soleil, jour, qualité Fine, F1, horloge rAF pilotée, vue cockpit puis deux caméras libres. Les compteurs couvrent toutes les passes de la dernière image.",
+  "circuits": [
+    {
+      "id": "larche",
+      "nom": "Descente des Freins Chauds",
+      "ref": {
+        "graine": 31,
+        "circuit": 6,
+        "circuitId": "larche",
+        "graineCircuit": 210,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 14336.3,
+          "fin": 15155.9
+        }
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 210,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "alpin-meleze",
+        "forme": "arbre-alpin-meleze-proche",
+        "position": [
+          7661.915248205566,
+          560.9633004207806,
+          7590.552479087297
+        ],
+        "echelle": [
+          13.230328207500433,
+          15.253790168647557,
+          13.230328207500433
+        ],
+        "hauteur": 15.253790168647557,
+        "sol": 553.3364053364568,
+        "note": 0.38943534037413474,
+        "s": 13691,
+        "route": [
+          7628.645126145393,
+          558.3434392677882,
+          7604.069004409344
+        ]
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "larche-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 13691.000253505306,
+          "d": -0.0030996000366688026,
+          "v": 0.17523717206843134,
+          "triangles": 2756025,
+          "appels": 1114,
+          "backend": "webgl2"
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              7647.369599060689,
+              556.3871633701863,
+              7610.717462930421
+            ],
+            "yaw": 0.6248997714759106,
+            "pitch": 0.2056403671368537,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "larche-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 13690.999849032334,
+          "d": -0.012856845203961086,
+          "v": 0.09858610643025323,
+          "triangles": 1792512,
+          "appels": 562,
+          "backend": "webgl2"
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              7651.297409189904,
+              560.5056867157211,
+              7591.681093612704
+            ],
+            "yaw": 1.4648997714758987,
+            "pitch": 0.31745873525462975,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "larche-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 13691.002025436188,
+          "d": -0.01930017280597858,
+          "v": 0.08927368608240586,
+          "triangles": 2206464,
+          "appels": 647,
+          "backend": "webgl2"
+        }
+      ]
+    }
+  ],
+  "erreurs": []
+}

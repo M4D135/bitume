@@ -1,0 +1,1051 @@
+{
+  "temoin": "6b150ba16bd4c73b42643f6ad3a65d1e202e58af5a7c82f3466a9b20e915a3a7",
+  "candidate": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+  "vues": [
+    {
+      "circuit": "forets-du-pacifique",
+      "famille": "conifere",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1923,
+        "sha256": "678746c6d96b4b57d48b7b2277a944f58bacfb780bbe4ae6e001476c56fa7342"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1923,
+        "sha256": "678746c6d96b4b57d48b7b2277a944f58bacfb780bbe4ae6e001476c56fa7342"
+      },
+      "rgbaIdentique": true,
+      "triangles": 5945121,
+      "appels": 3523,
+      "jpegAvant": "47ea3424eb16788a0844aeb10a381e20eb995c2531d6fccf769e26a67c569200",
+      "jpegApres": "b39bcd7df243efd07594798fd840e63e68fe16909601423ce490269843dd2bf6",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 358,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 5,
+        "ecartMoyenParCanal": 0.000628
+      }
+    },
+    {
+      "circuit": "forets-du-pacifique",
+      "famille": "conifere",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1796,
+        "sha256": "789217b46a5c5cf7cafc727bcbce6ee3be24d7bd9c33e8bd9a77fd856c554569"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1796,
+        "sha256": "789217b46a5c5cf7cafc727bcbce6ee3be24d7bd9c33e8bd9a77fd856c554569"
+      },
+      "rgbaIdentique": true,
+      "triangles": 5892123,
+      "appels": 3397,
+      "jpegAvant": "7ace10f1ee1a54f01d6d03d554734350b40d2c99648555a744e0fa53e8cabf8c",
+      "jpegApres": "7ace10f1ee1a54f01d6d03d554734350b40d2c99648555a744e0fa53e8cabf8c",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "forets-du-pacifique",
+      "famille": "conifere",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1929,
+        "sha256": "baece7d7dbab005074c31902437af60484ae9971d253492f21897c4991bc1a4c"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1929,
+        "sha256": "baece7d7dbab005074c31902437af60484ae9971d253492f21897c4991bc1a4c"
+      },
+      "rgbaIdentique": true,
+      "triangles": 4596027,
+      "appels": 1993,
+      "jpegAvant": "838bee58ca034b1e498696a08b14dc97edb225eec86a9052739dc120ddde62a1",
+      "jpegApres": "838bee58ca034b1e498696a08b14dc97edb225eec86a9052739dc120ddde62a1",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "marseille",
+      "famille": "pin",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1991,
+        "sha256": "f709d6e0a8d15acf1c8123ef6cc4d66d4675dfcf92344ee8305691061f6a350e"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1991,
+        "sha256": "f709d6e0a8d15acf1c8123ef6cc4d66d4675dfcf92344ee8305691061f6a350e"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2099829,
+      "appels": 1327,
+      "jpegAvant": "0c0165f0169241d1b9cb3dee894e81647024d656d137c63adf45f2c4bbae80ae",
+      "jpegApres": "0c0165f0169241d1b9cb3dee894e81647024d656d137c63adf45f2c4bbae80ae",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "marseille",
+      "famille": "pin",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1982,
+        "sha256": "ad6d4a6d935ca2161410afcb60305b64bf42e11a7863b2cd3e61bdc5c1c3b9cc"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1982,
+        "sha256": "ad6d4a6d935ca2161410afcb60305b64bf42e11a7863b2cd3e61bdc5c1c3b9cc"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2621471,
+      "appels": 1293,
+      "jpegAvant": "de176236395bc83da377a1d49c137f9a0ae3741f0315662b8950fb631a9a8aca",
+      "jpegApres": "de176236395bc83da377a1d49c137f9a0ae3741f0315662b8950fb631a9a8aca",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "marseille",
+      "famille": "pin",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2070,
+        "sha256": "653b92398d8c78cacc8ca80c1794d09bff898dbf0404bb66f783add1f355c179"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2070,
+        "sha256": "653b92398d8c78cacc8ca80c1794d09bff898dbf0404bb66f783add1f355c179"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2774407,
+      "appels": 1014,
+      "jpegAvant": "a5bd85b0b63087b56aeb88f227be8851e1b4d247cc216ed58f81bd5f1a824203",
+      "jpegApres": "a5bd85b0b63087b56aeb88f227be8851e1b4d247cc216ed58f81bd5f1a824203",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "karst-et-lagon",
+      "famille": "feuillu",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1816,
+        "sha256": "aac258e60297bcb7012576f27fc52f342f6e5bbe6aa1428973ddad4b1a90793b"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1816,
+        "sha256": "aac258e60297bcb7012576f27fc52f342f6e5bbe6aa1428973ddad4b1a90793b"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2477001,
+      "appels": 1769,
+      "jpegAvant": "e2b4589d56c99ae9c4edcc458963391159eba04d5360b78c058973eaef412b4c",
+      "jpegApres": "3f4338c280b5c48eb3367f5a6bdb3005b6a411298b55f0958be00f6cdb773ce3",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 175,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 2,
+        "ecartMoyenParCanal": 0.000251
+      }
+    },
+    {
+      "circuit": "karst-et-lagon",
+      "famille": "feuillu",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1522,
+        "sha256": "0331c044eb6d5563866c4ce09d21e1fe970b3318feab959e8f4267d528fce617"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1522,
+        "sha256": "0331c044eb6d5563866c4ce09d21e1fe970b3318feab959e8f4267d528fce617"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1827290,
+      "appels": 1283,
+      "jpegAvant": "ff14141fece3ca17b04b3a3a55a14b4124c9e8ce2be655e625c8b5f0fac46352",
+      "jpegApres": "ff14141fece3ca17b04b3a3a55a14b4124c9e8ce2be655e625c8b5f0fac46352",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "karst-et-lagon",
+      "famille": "feuillu",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2135,
+        "sha256": "3050288c5d214d28df67dfd8a7221e6b18eb52155040032c31d4aa564984e6c1"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2135,
+        "sha256": "3050288c5d214d28df67dfd8a7221e6b18eb52155040032c31d4aa564984e6c1"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1269166,
+      "appels": 795,
+      "jpegAvant": "370738738e8121898c04c1ae4553d480806bf3fbbcf02d13ee583e62df2a7460",
+      "jpegApres": "370738738e8121898c04c1ae4553d480806bf3fbbcf02d13ee583e62df2a7460",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "sierra",
+      "famille": "feuillu",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1883,
+        "sha256": "1b762d26e5dd5f9c553d81c10523d1aef4914c8e8cff14a1829638c8376747e1"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1883,
+        "sha256": "1b762d26e5dd5f9c553d81c10523d1aef4914c8e8cff14a1829638c8376747e1"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2805494,
+      "appels": 1220,
+      "jpegAvant": "161aa6530807b2a5783ed9f871c50e27dae7aa3c268e30abdeeb85c73f1cab15",
+      "jpegApres": "c417cad0040dffe5da3ac3961682416fc38c8be15a92792ff494207095a04b4c",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 292,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 3,
+        "ecartMoyenParCanal": 0.000476
+      }
+    },
+    {
+      "circuit": "sierra",
+      "famille": "feuillu",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1972,
+        "sha256": "0dbe027dac91af9ecb7ca911751aa781067bf3bd66ba3ba36639b31f6d7d339b"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1972,
+        "sha256": "0dbe027dac91af9ecb7ca911751aa781067bf3bd66ba3ba36639b31f6d7d339b"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2508581,
+      "appels": 1091,
+      "jpegAvant": "8f6ba9a10287794c823d4fe8a37e91d1e4519ce9834e31781a936b00bf0c6d3c",
+      "jpegApres": "8f6ba9a10287794c823d4fe8a37e91d1e4519ce9834e31781a936b00bf0c6d3c",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "sierra",
+      "famille": "feuillu",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2202,
+        "sha256": "f900847007670138563dbd0a585c6c9a174d9c15d933c07908655931b94ff361"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2202,
+        "sha256": "f900847007670138563dbd0a585c6c9a174d9c15d933c07908655931b94ff361"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2116861,
+      "appels": 692,
+      "jpegAvant": "19f4fea89c412995ccd6f23980ce326d3be7c6037f05d9c713448184d118378d",
+      "jpegApres": "19f4fea89c412995ccd6f23980ce326d3be7c6037f05d9c713448184d118378d",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "nord-atlantique",
+      "famille": "conifere",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1893,
+        "sha256": "c247e5f535d707e8e1f61c93addb5ffa9ddc050b863e10705b704ffbfccb8e69"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1893,
+        "sha256": "c247e5f535d707e8e1f61c93addb5ffa9ddc050b863e10705b704ffbfccb8e69"
+      },
+      "rgbaIdentique": true,
+      "triangles": 3541274,
+      "appels": 2209,
+      "jpegAvant": "b44d8263301120fccdf6d77195dd17248333d0d92e928cd358f72e6f57cec0e5",
+      "jpegApres": "c6e16f9e9bddfa70ff5faef2831cb6d54001b1c0837e5f3c2d115add0040f5c2",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 233,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 5,
+        "ecartMoyenParCanal": 0.000541
+      }
+    },
+    {
+      "circuit": "nord-atlantique",
+      "famille": "conifere",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1808,
+        "sha256": "6262b3d7262781317cb980af34ac01fa8cc8861d621e0064432a7de747ef401f"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1808,
+        "sha256": "6262b3d7262781317cb980af34ac01fa8cc8861d621e0064432a7de747ef401f"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2406227,
+      "appels": 1234,
+      "jpegAvant": "0dcca5c77463a3cb5c25dc561bafd9db2d9429e50b9a4378741fbaabf17ea4b4",
+      "jpegApres": "0dcca5c77463a3cb5c25dc561bafd9db2d9429e50b9a4378741fbaabf17ea4b4",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "nord-atlantique",
+      "famille": "conifere",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2007,
+        "sha256": "11cb5819817e8526d30309bc6d90ca0634f1ee5406dd2054f2d066a44bd5896e"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2007,
+        "sha256": "11cb5819817e8526d30309bc6d90ca0634f1ee5406dd2054f2d066a44bd5896e"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2365106,
+      "appels": 1067,
+      "jpegAvant": "5d32e7ae089cd9bbc703a2e1aa5d9aff6a87472d31458dc40a7256ccc8de5163",
+      "jpegApres": "5d32e7ae089cd9bbc703a2e1aa5d9aff6a87472d31458dc40a7256ccc8de5163",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "route-des-cimes",
+      "famille": "conifere",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1996,
+        "sha256": "7fa39f5ed72ace0ed4c0184b3a85a622394380ae7bd3ae76fd66312c3954ff97"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1996,
+        "sha256": "7fa39f5ed72ace0ed4c0184b3a85a622394380ae7bd3ae76fd66312c3954ff97"
+      },
+      "rgbaIdentique": true,
+      "triangles": 3272681,
+      "appels": 1372,
+      "jpegAvant": "51d2a35f8506e961999279bb5b689288ceafb8d440905d876ba4f1ae9ee5222d",
+      "jpegApres": "b6406e5646bc0f9d46677fd459f216cb416f77ae5009b7b7831dceb2228c2621",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 455,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 6,
+        "ecartMoyenParCanal": 0.000773
+      }
+    },
+    {
+      "circuit": "route-des-cimes",
+      "famille": "conifere",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2005,
+        "sha256": "ecb1fa20051ec901358e61d5039e4792d776b8fdd599453f09480dd40b766b01"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2005,
+        "sha256": "ecb1fa20051ec901358e61d5039e4792d776b8fdd599453f09480dd40b766b01"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1927084,
+      "appels": 525,
+      "jpegAvant": "753982a865897893697caf340e721c1f5a5e174f88dc270f83dd736a3d9390f1",
+      "jpegApres": "753982a865897893697caf340e721c1f5a5e174f88dc270f83dd736a3d9390f1",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "route-des-cimes",
+      "famille": "conifere",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2171,
+        "sha256": "19c7525df9d6f45b4d53eea4652c20f46e8e320f4782f85a9da4b07df1a8ac47"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2171,
+        "sha256": "19c7525df9d6f45b4d53eea4652c20f46e8e320f4782f85a9da4b07df1a8ac47"
+      },
+      "rgbaIdentique": true,
+      "triangles": 3035591,
+      "appels": 1063,
+      "jpegAvant": "7cac3667138040cceb9fbe0a26a372efa7e1a8f853ec93570553ef4fb1aff68b",
+      "jpegApres": "7cac3667138040cceb9fbe0a26a372efa7e1a8f853ec93570553ef4fb1aff68b",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "larche",
+      "famille": "alpin-sapin",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2116,
+        "sha256": "42654803edbb4791e72d3f96e15160adf2380a5b463a34871c85094b88af9e67"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2116,
+        "sha256": "42654803edbb4791e72d3f96e15160adf2380a5b463a34871c85094b88af9e67"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2412789,
+      "appels": 1872,
+      "jpegAvant": "597a5f265afa49dd0df83013b35a4aa26bbcea5f5a3eaa0fa45575b172efb1bc",
+      "jpegApres": "597a5f265afa49dd0df83013b35a4aa26bbcea5f5a3eaa0fa45575b172efb1bc",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "larche",
+      "famille": "alpin-sapin",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1694,
+        "sha256": "2cf08e302dce3ca6a2f9e26ce243de4010e49d0c186770884e3cf7c5592d1bad"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1694,
+        "sha256": "2cf08e302dce3ca6a2f9e26ce243de4010e49d0c186770884e3cf7c5592d1bad"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1361503,
+      "appels": 588,
+      "jpegAvant": "fc904f0131b03f0b3934aec3d6e89f79290d47ca146686e3aa0d6864b4b67010",
+      "jpegApres": "fc904f0131b03f0b3934aec3d6e89f79290d47ca146686e3aa0d6864b4b67010",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "larche",
+      "famille": "alpin-sapin",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1900,
+        "sha256": "81de51e3aa3aaad63687ee3eeaa80983c4da57a9538730fa95f57b9a81dd580e"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1900,
+        "sha256": "81de51e3aa3aaad63687ee3eeaa80983c4da57a9538730fa95f57b9a81dd580e"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1605180,
+      "appels": 701,
+      "jpegAvant": "9e306388549dda96ad48445b6125e02324b8011ba4161a95e6f3ca27542f1162",
+      "jpegApres": "9e306388549dda96ad48445b6125e02324b8011ba4161a95e6f3ca27542f1162",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "baikal",
+      "famille": "conifere",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1886,
+        "sha256": "4aaf6f5206036fa4cb782263c92e5e1a163510fe80072f5409b3080475d2a906"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1886,
+        "sha256": "4aaf6f5206036fa4cb782263c92e5e1a163510fe80072f5409b3080475d2a906"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2439668,
+      "appels": 1055,
+      "jpegAvant": "9413995bc232727bd57588a50c0505c4e351422ba1a125b8a8a12a19019dd9a1",
+      "jpegApres": "2263157b262efaa86e5cffb7f8edf7ec68221e41e67d8c20b2b8c65c065fa4a6",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 385,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 5,
+        "ecartMoyenParCanal": 0.000563
+      }
+    },
+    {
+      "circuit": "baikal",
+      "famille": "conifere",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1946,
+        "sha256": "26f2f818f87ef83f1e6142a230a6e82fc6ff03c227e242fe12e42a07a37a0440"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1946,
+        "sha256": "26f2f818f87ef83f1e6142a230a6e82fc6ff03c227e242fe12e42a07a37a0440"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2487523,
+      "appels": 836,
+      "jpegAvant": "c00fb07f369cc171017c0dea00f3e3a4a868cb3bd49cf2f7aa46cd5a0ddfd29f",
+      "jpegApres": "c00fb07f369cc171017c0dea00f3e3a4a868cb3bd49cf2f7aa46cd5a0ddfd29f",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "baikal",
+      "famille": "conifere",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1999,
+        "sha256": "f3f02fb508398483b20ff84830400010bb421c28780e4998f394d4e91a14a878"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1999,
+        "sha256": "f3f02fb508398483b20ff84830400010bb421c28780e4998f394d4e91a14a878"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2549680,
+      "appels": 845,
+      "jpegAvant": "1d77627e5209025f9bedd45ce921612e49acc764e3947027a16929cf61c3134b",
+      "jpegApres": "1d77627e5209025f9bedd45ce921612e49acc764e3947027a16929cf61c3134b",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "ovale-des-forges",
+      "famille": "palmes",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1845,
+        "sha256": "fd79fa7d756221e78a283892c0ec24b69535fe5ec0526b900dd731e0834d6517"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1845,
+        "sha256": "fd79fa7d756221e78a283892c0ec24b69535fe5ec0526b900dd731e0834d6517"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1344780,
+      "appels": 619,
+      "jpegAvant": "07a24fcd40282454fd64596905ab846e9762678453d01cd951e9c25f30710204",
+      "jpegApres": "88f1b744407f1c9ac318e14330966b0510db421548fcb857b7c8d11d20d15d94",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 245,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 5,
+        "ecartMoyenParCanal": 0.000448
+      }
+    },
+    {
+      "circuit": "ovale-des-forges",
+      "famille": "palmes",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1808,
+        "sha256": "1845c2561318a289d350fb82203d2aa06cc24e23e85df90af1907ec1756ac2e5"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1808,
+        "sha256": "1845c2561318a289d350fb82203d2aa06cc24e23e85df90af1907ec1756ac2e5"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1156797,
+      "appels": 344,
+      "jpegAvant": "4859f2b647b17bbbe12c447e359ede04b52b57d009aa14e1ff892f72068fed36",
+      "jpegApres": "4859f2b647b17bbbe12c447e359ede04b52b57d009aa14e1ff892f72068fed36",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "ovale-des-forges",
+      "famille": "palmes",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1796,
+        "sha256": "93cb84eda06b572632b755ba8a2807af5846cb58c2fef99809722c575ee005a8"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1796,
+        "sha256": "93cb84eda06b572632b755ba8a2807af5846cb58c2fef99809722c575ee005a8"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1267671,
+      "appels": 343,
+      "jpegAvant": "b9de2a49c4e4b9c32314d8f4ecbed309581a1e4efba40182a03f3cd5dce1c88a",
+      "jpegApres": "b9de2a49c4e4b9c32314d8f4ecbed309581a1e4efba40182a03f3cd5dce1c88a",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "grand-huit",
+      "famille": "feuillu",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2006,
+        "sha256": "aa7b3c51dd131659a6eed380f064975ad3cc96ad2fa01b6c2d440453ae59abeb"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2006,
+        "sha256": "aa7b3c51dd131659a6eed380f064975ad3cc96ad2fa01b6c2d440453ae59abeb"
+      },
+      "rgbaIdentique": true,
+      "triangles": 4706106,
+      "appels": 1122,
+      "jpegAvant": "3973d45c350c9985d01a3734af29b80b80690c3d5e036515b062eb40a39f738c",
+      "jpegApres": "3973d45c350c9985d01a3734af29b80b80690c3d5e036515b062eb40a39f738c",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "grand-huit",
+      "famille": "feuillu",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1896,
+        "sha256": "5736248873759faf311992fddc8c3e9992663c53589dcd0e160a97c133caf6a5"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1896,
+        "sha256": "5736248873759faf311992fddc8c3e9992663c53589dcd0e160a97c133caf6a5"
+      },
+      "rgbaIdentique": true,
+      "triangles": 6975514,
+      "appels": 796,
+      "jpegAvant": "9c67d0e46b16409b7245331852d9dd5a21bb4c9bb79b920f1860bc0998ef3ded",
+      "jpegApres": "9c67d0e46b16409b7245331852d9dd5a21bb4c9bb79b920f1860bc0998ef3ded",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "grand-huit",
+      "famille": "feuillu",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2145,
+        "sha256": "e3b80d2a3e51d560fe6ef0832ea07677230a4328ab0ed0fa7bbaae84463b0406"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2145,
+        "sha256": "e3b80d2a3e51d560fe6ef0832ea07677230a4328ab0ed0fa7bbaae84463b0406"
+      },
+      "rgbaIdentique": true,
+      "triangles": 8302046,
+      "appels": 776,
+      "jpegAvant": "5652e49ed92f393e19c3143237e9d46c862082bac83da0795b17c60a86ae3214",
+      "jpegApres": "5652e49ed92f393e19c3143237e9d46c862082bac83da0795b17c60a86ae3214",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "sans-fin",
+      "famille": "feuillu",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2147,
+        "sha256": "968e82b5e8546ce01265e3854aaec5b65c9b24a51dd3162fe54083c7f4d9b558"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2147,
+        "sha256": "968e82b5e8546ce01265e3854aaec5b65c9b24a51dd3162fe54083c7f4d9b558"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1354467,
+      "appels": 966,
+      "jpegAvant": "ccac114a4cbbfce13c7747245c589f41ef86679aa1dd39a4453f779c4484606a",
+      "jpegApres": "ccac114a4cbbfce13c7747245c589f41ef86679aa1dd39a4453f779c4484606a",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "sans-fin",
+      "famille": "feuillu",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2150,
+        "sha256": "3d6c66d388095e1f8e7dfbd79ec168a1ee9b501bd150b8a9bb6853196620cd65"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2150,
+        "sha256": "3d6c66d388095e1f8e7dfbd79ec168a1ee9b501bd150b8a9bb6853196620cd65"
+      },
+      "rgbaIdentique": true,
+      "triangles": 974091,
+      "appels": 396,
+      "jpegAvant": "bf89e797fcfec4beb950055725559507af1cc0cd5431981e514b44650990ac8c",
+      "jpegApres": "bf89e797fcfec4beb950055725559507af1cc0cd5431981e514b44650990ac8c",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "sans-fin",
+      "famille": "feuillu",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2240,
+        "sha256": "12f96bfcdbbf11f0bc3f58c0c24a2b32e44216ebf4462b8f4e59a659ad3f0807"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2240,
+        "sha256": "12f96bfcdbbf11f0bc3f58c0c24a2b32e44216ebf4462b8f4e59a659ad3f0807"
+      },
+      "rgbaIdentique": true,
+      "triangles": 1280762,
+      "appels": 713,
+      "jpegAvant": "c7e0ee7dba174ea28c549a587189b1ba98cc7268a2ee119dc9f931504bd03fcb",
+      "jpegApres": "c7e0ee7dba174ea28c549a587189b1ba98cc7268a2ee119dc9f931504bd03fcb",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "larche",
+      "famille": "alpin-meleze",
+      "pose": "cockpit",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2002,
+        "sha256": "6cf227cc38034f09e7eb38abf96987f679e950c58a7666da21547d6dcbe4e7a2"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2002,
+        "sha256": "6cf227cc38034f09e7eb38abf96987f679e950c58a7666da21547d6dcbe4e7a2"
+      },
+      "rgbaIdentique": true,
+      "triangles": 3386470,
+      "appels": 1592,
+      "jpegAvant": "749b5b07b0a937fca9ffdc006754ab7ae046e2b72cbff520ed1be98a95a9826f",
+      "jpegApres": "749b5b07b0a937fca9ffdc006754ab7ae046e2b72cbff520ed1be98a95a9826f",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "larche",
+      "famille": "alpin-meleze",
+      "pose": "contrechamp",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1587,
+        "sha256": "3eccd451be46a44612e4cabfbb235f49037448c685a0e6b3e268898d81a7fd75"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 1587,
+        "sha256": "3eccd451be46a44612e4cabfbb235f49037448c685a0e6b3e268898d81a7fd75"
+      },
+      "rgbaIdentique": true,
+      "triangles": 2689461,
+      "appels": 729,
+      "jpegAvant": "5f4fd74673c16f136ae5318d62ea6f29a97abf74bc70f7b1f38e9a10280e1008",
+      "jpegApres": "5f4fd74673c16f136ae5318d62ea6f29a97abf74bc70f7b1f38e9a10280e1008",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    },
+    {
+      "circuit": "larche",
+      "famille": "alpin-meleze",
+      "pose": "detail",
+      "imagePrincipaleAvant": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2200,
+        "sha256": "50a77a82008e6ab8a20d3b473554c918f288ab0b3a13cbb4bdd1ed823404ba58"
+      },
+      "imagePrincipaleApres": {
+        "largeur": 1120,
+        "hauteur": 700,
+        "couleursEchantillonnees": 2200,
+        "sha256": "50a77a82008e6ab8a20d3b473554c918f288ab0b3a13cbb4bdd1ed823404ba58"
+      },
+      "rgbaIdentique": true,
+      "triangles": 3030880,
+      "appels": 1028,
+      "jpegAvant": "30e244d9e75d7729cd1b973f1d544e1bdb6572654c623c7e34b6f5eb6095b4ac",
+      "jpegApres": "30e244d9e75d7729cd1b973f1d544e1bdb6572654c623c7e34b6f5eb6095b4ac",
+      "composite": {
+        "pixels": 784000,
+        "pixelsDifferents": 0,
+        "pixelsAuDelaDe16Sur255": 0,
+        "ecartMax": 0,
+        "ecartMoyenParCanal": 0.0
+      }
+    }
+  ],
+  "methode": "WebGL2 ANGLE Metal. Les valeurs RGBA sont lues à la sortie du rendu avant composition HTML. Les JPEG comparent les captures archivées aux prises finales composées par Chrome. Les poses, triangles et appels sont comparés au rapport archivé."
+}

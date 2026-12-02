@@ -1,0 +1,380 @@
+{
+  "html": "arbres-407-candidat.html",
+  "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+  "conditions": {
+    "graine": 18496,
+    "circuit": 9,
+    "circuitId": "grand-huit",
+    "graineCircuit": 359,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "ete",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "cockpit",
+    "vue2": "cockpit",
+    "partage": "haut-bas",
+    "retro": "oui",
+    "meteo": "soleil",
+    "forcePluie": "forte",
+    "mouille": 0,
+    "depart": 160,
+    "vitesse": 44,
+    "decor": "enrichi",
+    "tunnel": null
+  },
+  "fenetre": [
+    1280,
+    800,
+    1
+  ],
+  "navigateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "passages": [
+    {
+      "fichier": "405-407-chrono-1-non.json",
+      "html": "final-405.html",
+      "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+      "version": "V0.2.405",
+      "gpu": "apple metal-3",
+      "retro": "non",
+      "intervalleMs": {
+        "n": 636,
+        "p50": 17.1,
+        "p95": 32.7,
+        "p99": 40.6,
+        "max": 52.1,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 637,
+        "p50": 8.9,
+        "p95": 15,
+        "p99": 21.4,
+        "max": 28,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 482,
+        "p50": 15.794,
+        "p95": 21.496,
+        "p99": 25.1,
+        "max": 30.081,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 155,
+      "retrosRendus": 0,
+      "sDebut": 281.2842271649097,
+      "sFin": 703.5355787617905,
+      "trianglesParRenduPrincipal": 6210224.515306123,
+      "appelsParRenduPrincipal": 1224.3163265306123
+    },
+    {
+      "fichier": "405-407-chrono-2-non.json",
+      "html": "arbres-407-candidat.html",
+      "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+      "version": "V0.2.407",
+      "gpu": "apple metal-3",
+      "retro": "non",
+      "intervalleMs": {
+        "n": 625,
+        "p50": 17.1,
+        "p95": 35.5,
+        "p99": 45.3,
+        "max": 51,
+        "plus50": 2,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 626,
+        "p50": 8.7,
+        "p95": 16.6,
+        "p99": 24.9,
+        "max": 31.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 455,
+        "p50": 15.925,
+        "p95": 22.413,
+        "p99": 25.494,
+        "max": 27.722,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 171,
+      "retrosRendus": 0,
+      "sDebut": 281.2842271649097,
+      "sFin": 703.5355787617905,
+      "trianglesParRenduPrincipal": 6496000.33844189,
+      "appelsParRenduPrincipal": 1267.006385696041
+    },
+    {
+      "fichier": "405-407-chrono-3-oui.json",
+      "html": "final-405.html",
+      "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+      "version": "V0.2.405",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 489,
+        "p50": 23.7,
+        "p95": 33.3,
+        "p99": 47.9,
+        "max": 64.2,
+        "plus50": 3,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 490,
+        "p50": 15.7,
+        "p95": 24.1,
+        "p99": 31.9,
+        "max": 41.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 358,
+        "p50": 15.598,
+        "p95": 21.955,
+        "p99": 24.052,
+        "max": 27.984,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 132,
+      "retrosRendus": 592,
+      "sDebut": 276.9560544346052,
+      "sFin": 699.820610289451,
+      "trianglesParRenduPrincipal": 6301249.613065327,
+      "appelsParRenduPrincipal": 1231.892797319933
+    },
+    {
+      "fichier": "405-407-chrono-4-oui.json",
+      "html": "arbres-407-candidat.html",
+      "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+      "version": "V0.2.407",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 587,
+        "p50": 19.7,
+        "p95": 28.1,
+        "p99": 32.2,
+        "max": 55.2,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 588,
+        "p50": 9.6,
+        "p95": 17,
+        "p99": 20.9,
+        "max": 27.6,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 433,
+        "p50": 15.27,
+        "p95": 20.382,
+        "p99": 22.872,
+        "max": 24.969,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 155,
+      "retrosRendus": 715,
+      "sDebut": 281.2842271649097,
+      "sFin": 703.5355787617905,
+      "trianglesParRenduPrincipal": 6515519.607192255,
+      "appelsParRenduPrincipal": 1275.6791147994468
+    },
+    {
+      "fichier": "405-407-chrono-5-non.json",
+      "html": "arbres-407-candidat.html",
+      "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+      "version": "V0.2.407",
+      "gpu": "apple metal-3",
+      "retro": "non",
+      "intervalleMs": {
+        "n": 631,
+        "p50": 16.9,
+        "p95": 31.1,
+        "p99": 41.1,
+        "max": 53.4,
+        "plus50": 1,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 632,
+        "p50": 8.4,
+        "p95": 15.3,
+        "p99": 21.5,
+        "max": 25.4,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 503,
+        "p50": 14.877,
+        "p95": 21.496,
+        "p99": 24.052,
+        "max": 25.821,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 129,
+      "retrosRendus": 0,
+      "sDebut": 282.9937912258954,
+      "sFin": 705.2457169371364,
+      "trianglesParRenduPrincipal": 6495926.414852753,
+      "appelsParRenduPrincipal": 1266.316261203585
+    },
+    {
+      "fichier": "405-407-chrono-6-non.json",
+      "html": "final-405.html",
+      "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+      "version": "V0.2.405",
+      "gpu": "apple metal-3",
+      "retro": "non",
+      "intervalleMs": {
+        "n": 674,
+        "p50": 16.7,
+        "p95": 27.2,
+        "p99": 37.6,
+        "max": 42.5,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 675,
+        "p50": 7.8,
+        "p95": 14.3,
+        "p99": 18.6,
+        "max": 22.8,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 574,
+        "p50": 14.352,
+        "p95": 19.792,
+        "p99": 22.479,
+        "max": 23.855,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 101,
+      "retrosRendus": 0,
+      "sDebut": 282.1424514570515,
+      "sFin": 704.4187647810213,
+      "trianglesParRenduPrincipal": 6174700.927971189,
+      "appelsParRenduPrincipal": 1226.3001200480192
+    },
+    {
+      "fichier": "405-407-chrono-7-oui.json",
+      "html": "arbres-407-candidat.html",
+      "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+      "version": "V0.2.407",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 580,
+        "p50": 20.7,
+        "p95": 26.4,
+        "p99": 30.4,
+        "max": 42.1,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 581,
+        "p50": 10.9,
+        "p95": 18.1,
+        "p99": 23.7,
+        "max": 30.7,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 434,
+        "p50": 15.466,
+        "p95": 18.678,
+        "p99": 20.054,
+        "max": 21.168,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 147,
+      "retrosRendus": 720,
+      "sDebut": 282.1424514570515,
+      "sFin": 703.8635623494151,
+      "trianglesParRenduPrincipal": 6578269.685517241,
+      "appelsParRenduPrincipal": 1277.2551724137932
+    },
+    {
+      "fichier": "405-407-chrono-8-oui.json",
+      "html": "final-405.html",
+      "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+      "version": "V0.2.405",
+      "gpu": "apple metal-3",
+      "retro": "oui",
+      "intervalleMs": {
+        "n": 543,
+        "p50": 21,
+        "p95": 30.6,
+        "p99": 46.8,
+        "max": 57.8,
+        "plus50": 5,
+        "plus100": 0
+      },
+      "cpuBoucleMs": {
+        "n": 544,
+        "p50": 11.4,
+        "p95": 23,
+        "p99": 28.3,
+        "max": 33.3,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "gpuPrincipalMs": {
+        "n": 401,
+        "p50": 14.811,
+        "p95": 19.53,
+        "p99": 20.644,
+        "max": 21.496,
+        "plus50": 0,
+        "plus100": 0
+      },
+      "requetesGpuPerdues": 143,
+      "retrosRendus": 656,
+      "sDebut": 280.99865904398143,
+      "sFin": 703.2569002689816,
+      "trianglesParRenduPrincipal": 6148657.703030303,
+      "appelsParRenduPrincipal": 1231.0757575757575
+    }
+  ],
+  "limites": "GPU principal mesuré par timestamps. L’intervalle entre images et la boucle CPU comprennent les rétros. Série courte sur document visible ; les pointes dépendent aussi de la charge du poste.",
+  "finDeSerie": {
+    "alimentation": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=24051811)\t20%; discharging; 0:46 remaining present: true\n",
+    "thermique": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+  }
+}

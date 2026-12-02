@@ -16,17 +16,17 @@
   },
   "dernier_lot_verifie": {
     "date": "2026-12-02",
-    "version": "0.2.405",
-    "sujet": "Nature par vue, techniciens des stands et incendie persistant",
-    "build_sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
-    "rapport": "docs/reprise/rapports/nature-stands-0.2.405/QUALIFICATION.json",
+    "version": "0.2.407",
+    "sujet": "Modèles botaniques sur tous les circuits et réduction du coût des rétroviseurs",
+    "build_sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+    "rapport": "docs/reprise/rapports/arbres-circuits-0.2.407/QUALIFICATION.json",
     "deploie_par_ce_lot": false,
-    "banc": "MacBook Air M5, Chrome WebGPU Metal et WebGL2 Metal, qualification GitHub Ubuntu"
+    "banc": "Chrome sur Apple M5, captures WebGL2 Metal et chronométrage WebGPU Metal. Qualification GitHub Ubuntu."
   },
   "date": "2026-12-02",
   "etat_courant": {
-    "version_courante": "0.2.405",
-    "version_candidate": "0.2.405",
+    "version_courante": "0.2.407",
+    "version_candidate": "0.2.407",
     "version_publiee_signalee": "0.2.401",
     "source_version_en_ligne": "docs/reprise/rapports/raccords-0.2.401/PRODUCTION.json",
     "physique": "p61",
@@ -37,21 +37,21 @@
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "5d2046482c3e01c3dae2fadfb38ed78fb13d8881",
-    "commit_sources_candidate": "dae62a17f0a4d7a272d8d72166e4e53bebb1130e",
+    "commit_base": "2c6ef735d4f4cfcd32886aca4104679e51325714",
+    "commit_sources_candidate": "37da83c1fbb359f62eaa28138cfe149715741df8",
     "branche_candidate": "main",
-    "build_sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
-    "dernier_lot_clos": "Nature par vue, techniciens des stands et incendie persistant",
+    "build_sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+    "dernier_lot_clos": "Modèles botaniques sur tous les circuits et réduction du coût des rétroviseurs",
     "lot_actif": "Aucun",
-    "prochaine_action": "Comparer le vent des branches et le LOD des essences par biome. Poursuivre les mesures de temps de trame rétros activés sur les autres GPU.",
-    "preuve_candidate": "docs/reprise/rapports/nature-stands-0.2.405/QUALIFICATION.json",
-    "rapport": "docs/reprise/rapports/nature-stands-0.2.405/RECEPTION.md",
+    "prochaine_action": "Mesurer le trajet de référence sur Radeon. Continuer le vent des branches et la comparaison saisonnière du platane à Marseille.",
+    "preuve_candidate": "docs/reprise/rapports/arbres-circuits-0.2.407/QUALIFICATION.json",
+    "rapport": "docs/reprise/rapports/arbres-circuits-0.2.407/RECEPTION.md",
     "branche_courante": "main",
-    "runtime_main": "0.2.405",
+    "runtime_main": "0.2.407",
     "publication_candidate": null,
-    "commit_outils_reception": "548db9b6371d66d2b68f400e598bfaf03000b32d",
+    "commit_outils_reception": "e0f6f5f751c732d92fb7d1effa8abbe4edd4c870",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json",
-    "commit_livre": "dae62a17f0a4d7a272d8d72166e4e53bebb1130e"
+    "commit_livre": "37da83c1fbb359f62eaa28138cfe149715741df8"
   },
   "publication": {
     "version_signalee": "0.2.401",
@@ -61,38 +61,39 @@
     "versions_attendant_go": [
       "0.2.402",
       "0.2.403",
-      "0.2.405"
+      "0.2.405",
+      "0.2.406",
+      "0.2.407"
     ],
     "autorisation_deploiement": true,
-    "portee_autorisation": "Lot moteur et rendu, mise en production après vérification demandée par David",
+    "portee_autorisation": "Autorisation historique du lot publié en 0.2.401. Les lots suivants sont livrés sur GitHub.",
     "commit_deploye": "5e4c30aa9761058518e6beaa17c91c819a7fefac",
     "sha256": "0f0a86d1ae8182975ecf592974ab98431eb86850edccdaff434531a0a822b41b"
   },
   "qualification": {
-    "version": "0.2.405",
+    "version": "0.2.407",
     "statut": "validee",
-    "commit_sources": "dae62a17f0a4d7a272d8d72166e4e53bebb1130e",
+    "commit_sources": "37da83c1fbb359f62eaa28138cfe149715741df8",
     "moteur": "FERRO 0.3.51",
     "moteur_modules_verifies": 35,
-    "build_octets": 20844101,
-    "build_sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+    "build_octets": 20868944,
+    "build_sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
     "reconstruction_identique": true,
     "node_suites": 290,
     "python_tests": 8,
-    "rapport": "docs/reprise/rapports/nature-stands-0.2.405/QUALIFICATION.json",
+    "rapport": "docs/reprise/rapports/arbres-circuits-0.2.407/QUALIFICATION.json",
     "github": [
-      "https://github.com/M4D135/bitume/actions/runs/46867919927"
+      "https://github.com/M4D135/bitume/actions/runs/46890371163"
     ],
     "limites": [
-      "Sur le Grand Huit avec rétros, le p95 entre images passe de 25,2–26,9 ms à 26,4–28,4 ms sur le M5. La pointe de la série 405 atteint 51,5 ms. Les résultats matériels portent sur cette machine, ce profil et ce trajet.",
-      "Le lot à froid a dépassé 150 ms sur deux circuits au premier passage de main. Un relevé distinct du runner de Chrome atteint 168,9 ms sur les Cimes.",
-      "Les comptes forestiers incluent les adultes et les jeunes tiges. Les comptages Route sans fin portent sur les fenêtres et les graines documentées.",
-      "Les silhouettes restent stylisées. Le vent des branches et le niveau de détail lointain restent à poursuivre. Certaines poches de prairie laissent lire leur triangle de terrain."
+      "La définition des deux rétroviseurs rend certains bouquets plus anguleux à taille native.",
+      "Les mesures matérielles portent sur le Grand Huit, sur un Mac M5 ; le deuxième GPU reste à mesurer.",
+      "Les gros plans des feuillus de moyenne qualité gardent des feuilles assez grandes. Le vent des branches reste ouvert."
     ],
     "github_statut": "success",
     "github_tentative": 2,
     "demarrage_webgpu": "PASS",
-    "github_rapport": "docs/reprise/rapports/nature-stands-0.2.405/GITHUB.json"
+    "github_rapport": "docs/reprise/rapports/arbres-circuits-0.2.407/GITHUB.json"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -181,7 +182,7 @@
     "banc_materiel": "Apple M5, Chrome WebGPU Metal, séance Grand Huit 1280 × 800, avec et sans rétros. Détails et dispersion dans le rapport."
   },
   "suite": {
-    "lot": "Nature par vue, techniciens des stands et incendie persistant",
+    "lot": "Modèles botaniques sur tous les circuits et réduction du coût des rétroviseurs",
     "statut": "livre_qualifie",
     "fiche": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "apres": [
@@ -195,7 +196,7 @@
       "F1",
       "G5–G7"
     ],
-    "prochaine_priorite": "Comparer le vent des branches et le LOD des essences par biome. Poursuivre les mesures de temps de trame rétros activés sur les autres GPU."
+    "prochaine_priorite": "Mesurer le trajet de référence sur Radeon. Continuer le vent des branches et la comparaison saisonnière du platane à Marseille."
   },
   "catalogue": {
     "jouables": 9,
@@ -249,12 +250,12 @@
     "programme": "docs/reprise/FILE-TRAVAIL.json"
   },
   "execution_autonome": {
-    "lot_actif": "Nature par vue, techniciens des stands et incendie persistant",
+    "lot_actif": "Modèles botaniques sur tous les circuits et réduction du coût des rétroviseurs",
     "statut": "lot_livre_qualifie",
-    "prochain_lot": "Comparer le vent des branches et le LOD des essences par biome. Poursuivre les mesures de temps de trame rétros activés sur les autres GPU.",
+    "prochain_lot": "Mesurer le trajet de référence sur Radeon. Continuer le vent des branches et la comparaison saisonnière du platane à Marseille.",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/nature-stands-0.2.405/QUALIFICATION.json",
-    "priorite_utilisateur": "Multiplier arbres, végétation et faune, traiter le rendu par vue, le mouvement des mécaniciens et les dégâts du moteur en feu."
+    "rapport": "docs/reprise/rapports/arbres-circuits-0.2.407/QUALIFICATION.json",
+    "priorite_utilisateur": "Afficher les modèles détaillés sur tous les circuits, avec sélection par vue."
   },
   "recus_historiques": {
     "etat_complet_avant_reconciliation": "docs/reprise/archives/ETAT-AVANT-MAINS-2026-11-21.json",
@@ -1337,5 +1338,12 @@
     "reference_conservee": "p60",
     "commit_livre": "dae62a17f0a4d7a272d8d72166e4e53bebb1130e",
     "rapport": "docs/reprise/rapports/nature-stands-0.2.405/RECEPTION.md"
+  },
+  "lot_arbres_circuits_2026_12_02": {
+    "version": "0.2.407",
+    "modeles": "0.2.406",
+    "miroirs": "0.2.407",
+    "commit": "37da83c1fbb359f62eaa28138cfe149715741df8",
+    "rapport": "docs/reprise/rapports/arbres-circuits-0.2.407/RECEPTION.md"
   }
 }

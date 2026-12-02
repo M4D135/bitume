@@ -1,0 +1,1628 @@
+{
+  "html": "arbres-406-final.html",
+  "sha256": "6b150ba16bd4c73b42643f6ad3a65d1e202e58af5a7c82f3466a9b20e915a3a7",
+  "temoin": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "resolution": [
+    1120,
+    700,
+    1
+  ],
+  "conditions": "WebGL2, été, soleil, jour, qualité Fine, F1, horloge rAF pilotée, vue cockpit puis deux caméras libres. Les compteurs couvrent toutes les passes de la dernière image.",
+  "circuits": [
+    {
+      "id": "forets-du-pacifique",
+      "nom": "Circuit des Longues Ombres",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 0,
+        "circuitId": "forets-du-pacifique",
+        "graineCircuit": 11,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 11,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "feuillu",
+        "forme": "arbre-feuillu-proche-high-v2-bois",
+        "position": [
+          1505.666463406278,
+          19.8019466364197,
+          656.5544939351438
+        ],
+        "echelle": [
+          13.24842616730497,
+          14.956846268847585,
+          10.546350445224705
+        ],
+        "hauteur": 14.956846268847585,
+        "sol": 12.323523501995908,
+        "note": 0.6434254464762116,
+        "s": 6479,
+        "route": [
+          1540.240487961389,
+          13.810807124413618,
+          654.5837205825454
+        ],
+        "formeApres": "arbre-conifere-proche-high-v2-bois",
+        "familleApres": "conifere",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "forets-du-pacifique-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 6479.00000423719,
+          "d": -0.000021388386328435438,
+          "v": 0.0054445907682909795,
+          "triangles": 5945121,
+          "appels": 3523,
+          "backend": "webgl2",
+          "trianglesTemoin": 5371229,
+          "appelsTemoin": 3467
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              1527.1422271786482,
+              15.314892755765424,
+              668.0939637557995
+            ],
+            "yaw": -1.0777362713064844,
+            "pitch": 0.20564036713685158,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "forets-du-pacifique-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 6478.999413235973,
+          "d": 0.0001310799384831637,
+          "v": 0.009982662085950878,
+          "triangles": 5892123,
+          "appels": 3397,
+          "backend": "webgl2",
+          "trianglesTemoin": 5537646,
+          "appelsTemoin": 3342
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              1515.8768675936712,
+              19.353241248354273,
+              658.8705679801452
+            ],
+            "yaw": -1.3477362713064833,
+            "pitch": 0.31745873525463314,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "forets-du-pacifique-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 6478.998082539627,
+          "d": 0.0003483100094521604,
+          "v": 0.021640121146396882,
+          "triangles": 4596027,
+          "appels": 1993,
+          "backend": "webgl2",
+          "trianglesTemoin": 4271427,
+          "appelsTemoin": 1923
+        }
+      ]
+    },
+    {
+      "id": "marseille",
+      "nom": "Promenade de la Corniche",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 1,
+        "circuitId": "marseille",
+        "graineCircuit": 313,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 313,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "pin",
+        "forme": "arbre-pin-proche-high-v1-bois",
+        "position": [
+          -1094.1982279574645,
+          19.642765929856612,
+          2292.5642114854318
+        ],
+        "echelle": [
+          12.185194092358088,
+          13.244776187345748,
+          12.185194092358088
+        ],
+        "hauteur": 13.244776187345748,
+        "sol": 13.020377836183737,
+        "note": 1.6192600541317,
+        "s": 3683,
+        "route": [
+          -1123.5566711425781,
+          15.135411596298217,
+          2296.2535400390625
+        ],
+        "formeApres": "arbre-pin-proche-high-v1-bois",
+        "familleApres": "pin",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "marseille-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 3682.9996452362866,
+          "d": 0.00004169419533463772,
+          "v": 0.011507786183414219,
+          "triangles": 2099829,
+          "appels": 1327,
+          "backend": "webgl2",
+          "trianglesTemoin": 5246364,
+          "appelsTemoin": 1246
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              -1113.8667160384175,
+              15.669333073652886,
+              2283.662815081289
+            ],
+            "yaw": 1.9957866237126942,
+            "pitch": 0.20564036713685152,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "marseille-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 3682.998766330609,
+          "d": -0.0025222529441811404,
+          "v": 0.0392288656564399,
+          "triangles": 2621471,
+          "appels": 1293,
+          "backend": "webgl2",
+          "trianglesTemoin": 5253580,
+          "appelsTemoin": 1180
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              -1103.3584359620959,
+              19.24542264423624,
+              2291.1329894635915
+            ],
+            "yaw": 1.7257866237127155,
+            "pitch": 0.3174587352546277,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "marseille-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 3682.9982198295857,
+          "d": -0.0027940549895357084,
+          "v": 0.015320915536593881,
+          "triangles": 2774407,
+          "appels": 1014,
+          "backend": "webgl2",
+          "trianglesTemoin": 4406775,
+          "appelsTemoin": 984
+        }
+      ]
+    },
+    {
+      "id": "karst-et-lagon",
+      "nom": "Boucle des Eaux Dormantes",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 2,
+        "circuitId": "karst-et-lagon",
+        "graineCircuit": 131,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 131,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "feuillu",
+        "forme": "arbre-feuillu-proche-high-v1-bois",
+        "position": [
+          341.5909515683903,
+          10.07251601195183,
+          -646.505779722864
+        ],
+        "echelle": [
+          8.459080115018878,
+          8.459080115018878,
+          8.459080115018878
+        ],
+        "hauteur": 8.459080115018878,
+        "sol": 5.842975954442391,
+        "note": 6.0656470926857935,
+        "s": 1859,
+        "route": [
+          374.55872793124144,
+          8.034930003854827,
+          -606.4102316132501
+        ],
+        "formeApres": "arbre-feuillu-proche-high-v1-bois",
+        "familleApres": "feuillu",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "karst-et-lagon-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1858.9999963781247,
+          "d": -0.000044825952468080994,
+          "v": 0.0038144359089134494,
+          "triangles": 2477001,
+          "appels": 1769,
+          "backend": "webgl2",
+          "trianglesTemoin": 1973175,
+          "appelsTemoin": 1719
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              343.48974934501337,
+              7.569587898925821,
+              -632.8488474138052
+            ],
+            "yaw": -0.13814981162475967,
+            "pitch": 0.20322078963060125,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "karst-et-lagon-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1858.9994780047728,
+          "d": -0.00023656814666750444,
+          "v": 0.018701104056030877,
+          "triangles": 1827290,
+          "appels": 1283,
+          "backend": "webgl2",
+          "trianglesTemoin": 1453566,
+          "appelsTemoin": 1239
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              343.9412076711668,
+              9.818743608501263,
+              -641.0708230456132
+            ],
+            "yaw": -0.40814981162476466,
+            "pitch": 0.3174587352546322,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "karst-et-lagon-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1858.9986417212167,
+          "d": -0.00016142346215261113,
+          "v": 0.01854305600609091,
+          "triangles": 1269166,
+          "appels": 795,
+          "backend": "webgl2",
+          "trianglesTemoin": 1091802,
+          "appelsTemoin": 775
+        }
+      ]
+    },
+    {
+      "id": "sierra",
+      "nom": "Circuit du Second Écho",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 3,
+        "circuitId": "sierra",
+        "graineCircuit": 271,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 271,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "feuillu",
+        "forme": "arbre-feuillu-proche-high-v2-bois",
+        "position": [
+          -0.6987540482222592,
+          10.526333721636837,
+          -847.681577652665
+        ],
+        "echelle": [
+          16.881827628252477,
+          18.814595704898238,
+          13.13384835480035
+        ],
+        "hauteur": 18.814595704898238,
+        "sol": 1.1190358691877176,
+        "note": 29.07718842970089,
+        "s": 815,
+        "route": [
+          -41.29471086347557,
+          2.8579456525745863,
+          -860.6582309063683
+        ],
+        "formeApres": "arbre-feuillu-proche-high-v2-bois",
+        "familleApres": "feuillu",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "sierra-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 815.0000555789074,
+          "d": -0.0000031526767490536483,
+          "v": 0.0018774237941539137,
+          "triangles": 2805494,
+          "appels": 1220,
+          "backend": "webgl2",
+          "trianglesTemoin": 2497820,
+          "appelsTemoin": 1180
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              -20.721768971020687,
+              4.881955010167365,
+              -870.9107032961059
+            ],
+            "yaw": 2.4301852288296146,
+            "pitch": 0.20564036713685124,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "sierra-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 815.0002086158356,
+          "d": -0.00010314948618817139,
+          "v": 0.0034403085824893207,
+          "triangles": 2508581,
+          "appels": 1091,
+          "backend": "webgl2",
+          "trianglesTemoin": 2341532,
+          "appelsTemoin": 1051
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              -13.738988069843678,
+              9.961895850489888,
+              -845.835795348235
+            ],
+            "yaw": 1.4301852288296169,
+            "pitch": 0.31745873525463114,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "sierra-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 815.0005192509834,
+          "d": -0.00023326396549587717,
+          "v": 0.009951006391766963,
+          "triangles": 2116861,
+          "appels": 692,
+          "backend": "webgl2",
+          "trianglesTemoin": 2110882,
+          "appelsTemoin": 672
+        }
+      ]
+    },
+    {
+      "id": "nord-atlantique",
+      "nom": "Passe du Beau Temps",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 4,
+        "circuitId": "nord-atlantique",
+        "graineCircuit": 223,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 223,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "conifere",
+        "forme": "arbre-conifere-proche-high-bois",
+        "position": [
+          -684.8881673216985,
+          13.125407503260362,
+          378.42486547041574
+        ],
+        "echelle": [
+          14.237307088554374,
+          14.237307088554374,
+          14.237307088554374
+        ],
+        "hauteur": 14.237307088554374,
+        "sol": 6.006753958983175,
+        "note": 1.654212788708732,
+        "s": 8867,
+        "route": [
+          -705.5256284780841,
+          8.350516387998352,
+          410.8641614538475
+        ],
+        "formeApres": "arbre-conifere-proche-high-bois",
+        "familleApres": "conifere",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "nord-atlantique-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 8866.999939657071,
+          "d": -0.000030236119040944457,
+          "v": 0.0023941667438370055,
+          "triangles": 3541274,
+          "appels": 2209,
+          "backend": "webgl2",
+          "trianglesTemoin": 3458790,
+          "appelsTemoin": 2129
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              -705.7421664639767,
+              8.85421537669405,
+              388.606553733128
+            ],
+            "yaw": 1.116603544559866,
+            "pitch": 0.2056403671368513,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "nord-atlantique-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 8867.000134009304,
+          "d": 0.0001206402939825943,
+          "v": 0.02116253558159255,
+          "triangles": 2406227,
+          "appels": 1234,
+          "backend": "webgl2",
+          "trianglesTemoin": 2343538,
+          "appelsTemoin": 1178
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              -692.3531309876832,
+              12.698288290603731,
+              385.0277258279494
+            ],
+            "yaw": 0.8466035445598687,
+            "pitch": 0.317458735254631,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "nord-atlantique-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 8867.000678508739,
+          "d": 0.00015998024694955574,
+          "v": 0.016689079767075666,
+          "triangles": 2365106,
+          "appels": 1067,
+          "backend": "webgl2",
+          "trianglesTemoin": 2336637,
+          "appelsTemoin": 1027
+        }
+      ]
+    },
+    {
+      "id": "route-des-cimes",
+      "nom": "Lacets de l’Aiglière",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 181,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "conifere",
+        "forme": "arbre-conifere-proche-high-v2-bois",
+        "position": [
+          795.148344634119,
+          33.41470782725126,
+          -612.2680689741326
+        ],
+        "echelle": [
+          20.42444910969088,
+          23.677974162623286,
+          26.74544650821768
+        ],
+        "hauteur": 23.677974162623286,
+        "sol": 21.57572074593962,
+        "note": 0.7689002302111168,
+        "s": 1139,
+        "route": [
+          815.3092173752062,
+          21.259426360655297,
+          -562.089263906089
+        ],
+        "formeApres": "arbre-conifere-proche-high-v2-bois",
+        "familleApres": "conifere",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "route-des-cimes-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1138.997452669093,
+          "d": 0.00011077392384893166,
+          "v": 0.031615158598348396,
+          "triangles": 3272681,
+          "appels": 1372,
+          "backend": "webgl2",
+          "trianglesTemoin": 3272288,
+          "appelsTemoin": 1304
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              826.3625108115456,
+              26.311315578464278,
+              -589.5687868135313
+            ],
+            "yaw": -0.9420404740385574,
+            "pitch": 0.2056403671368512,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "route-des-cimes-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1138.9951523190466,
+          "d": 0.002332966772618609,
+          "v": 0.13928803792139463,
+          "triangles": 1927084,
+          "appels": 525,
+          "backend": "webgl2",
+          "trianglesTemoin": 1842753,
+          "appelsTemoin": 483
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              788.420780323465,
+              32.70436860237256,
+              -597.1202425932789
+            ],
+            "yaw": 0.4179595259614441,
+            "pitch": 0.3174587352546303,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "route-des-cimes-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1138.9936433397124,
+          "d": 0.002041658905855865,
+          "v": 0.03760652273847366,
+          "triangles": 3035591,
+          "appels": 1063,
+          "backend": "webgl2",
+          "trianglesTemoin": 3057106,
+          "appelsTemoin": 1001
+        }
+      ]
+    },
+    {
+      "id": "larche",
+      "nom": "Descente des Freins Chauds",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 6,
+        "circuitId": "larche",
+        "graineCircuit": 210,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 14336.3,
+          "fin": 15155.9
+        }
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 210,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "alpin-sapin",
+        "forme": "arbre-alpin-sapin-proche",
+        "position": [
+          8982.827422290076,
+          471.882340390594,
+          8491.877909574281
+        ],
+        "echelle": [
+          12.759019748987173,
+          18.387999050010926,
+          12.759019748987173
+        ],
+        "hauteur": 18.387999050010926,
+        "sol": 462.68834086558854,
+        "note": 0.17662940245798353,
+        "s": 15659,
+        "route": [
+          8959.89406021204,
+          466.9107607720262,
+          8454.835181763177
+        ],
+        "formeApres": "arbre-conifere-proche-high-bois",
+        "familleApres": "alpin-sapin",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "larche-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 15659.000262951326,
+          "d": -0.0004488845513463758,
+          "v": 0.03746100149670327,
+          "triangles": 2412789,
+          "appels": 1872,
+          "backend": "webgl2",
+          "trianglesTemoin": 2600357,
+          "appelsTemoin": 1406
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              8982.697059120268,
+              466.3659406755907,
+              8461.905754627165
+            ],
+            "yaw": 3.137243204977237,
+            "pitch": 0.2056403671368575,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "larche-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 15659.000616281017,
+          "d": 0.005234431812090804,
+          "v": 0.1675741464588525,
+          "triangles": 1361503,
+          "appels": 588,
+          "backend": "webgl2",
+          "trianglesTemoin": 1567367,
+          "appelsTemoin": 460
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              8979.340238655042,
+              471.33070041909366,
+              8479.487686826626
+            ],
+            "yaw": 2.8672432049773113,
+            "pitch": 0.31745873525463236,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "larche-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 15659.005597145071,
+          "d": 0.01247588283221051,
+          "v": 0.0891244023431699,
+          "triangles": 1605180,
+          "appels": 701,
+          "backend": "webgl2",
+          "trianglesTemoin": 1785607,
+          "appelsTemoin": 545
+        }
+      ]
+    },
+    {
+      "id": "baikal",
+      "nom": "Circuit de la Glace Vive",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 7,
+        "circuitId": "baikal",
+        "graineCircuit": 179,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 179,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "conifere",
+        "forme": "arbre-conifere-proche-high-v1-bois",
+        "position": [
+          913.4564415690403,
+          70.07380798262231,
+          -46.97147538856588
+        ],
+        "echelle": [
+          19.191285692215608,
+          17.03525000810623,
+          17.739029442632315
+        ],
+        "hauteur": 17.03525000810623,
+        "sol": 61.5561829785692,
+        "note": 0.8691420278068999,
+        "s": 3179,
+        "route": [
+          935.8197294475815,
+          62.713676994015835,
+          -78.45598490593989
+        ],
+        "formeApres": "arbre-conifere-proche-high-v1-bois",
+        "familleApres": "conifere",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "baikal-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 3178.999536350013,
+          "d": 0.00011360513236544675,
+          "v": 0.014601486488563692,
+          "triangles": 2439668,
+          "appels": 1055,
+          "backend": "webgl2",
+          "trianglesTemoin": 2440289,
+          "appelsTemoin": 1007
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              938.9972919347715,
+              64.96323298019044,
+              -57.86627503534338
+            ],
+            "yaw": -1.9739906967638745,
+            "pitch": 0.20564036713685135,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "baikal-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 3178.9978163973065,
+          "d": 0.000025155667144887496,
+          "v": 0.02677059596233453,
+          "triangles": 2487523,
+          "appels": 836,
+          "backend": "webgl2",
+          "trianglesTemoin": 2705228,
+          "appelsTemoin": 808
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              922.7795580611227,
+              69.56275048237913,
+              -54.4063508324464
+            ],
+            "yaw": -2.2439906967638716,
+            "pitch": 0.3174587352546296,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "baikal-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 3178.995151403844,
+          "d": 0.0009460509658603256,
+          "v": 0.09143692880975361,
+          "triangles": 2549680,
+          "appels": 845,
+          "backend": "webgl2",
+          "trianglesTemoin": 2625457,
+          "appelsTemoin": 815
+        }
+      ]
+    },
+    {
+      "id": "ovale-des-forges",
+      "nom": "Autodrome des Alizés",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 8,
+        "circuitId": "ovale-des-forges",
+        "graineCircuit": 347,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 347,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "palmes",
+        "forme": "alizes-palmes",
+        "position": [
+          -221.19881164518733,
+          8.695977814971455,
+          -113.0522291353033
+        ],
+        "echelle": [
+          8.3,
+          4.1,
+          8.3
+        ],
+        "hauteur": 10.318859207621458,
+        "sol": -0.6228813926500028,
+        "note": 5.20603444645397,
+        "s": 1283,
+        "route": [
+          -198.0377342037809,
+          1.35,
+          -151.03773420378093
+        ],
+        "formeApres": "alizes-palmes",
+        "familleApres": "palmes",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "ovale-des-forges-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1282.9999992184294,
+          "d": 7.815706624114682e-7,
+          "v": 3.0494479422463586e-9,
+          "triangles": 1344780,
+          "appels": 619,
+          "backend": "webgl2",
+          "trianglesTemoin": 1229407,
+          "appelsTemoin": 589
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              -206.2276982651124,
+              1.4408904488742889,
+              -120.71835168399937
+            ],
+            "yaw": -2.044046075346457,
+            "pitch": 0.20564036713685088,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "ovale-des-forges-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1282.9999992184294,
+          "d": 7.815706624114682e-7,
+          "v": 6.420342530962747e-7,
+          "triangles": 1156797,
+          "appels": 344,
+          "backend": "webgl2",
+          "trianglesTemoin": 1161523,
+          "appelsTemoin": 329
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              -214.51301030593322,
+              6.600320052685017,
+              -119.19692489933618
+            ],
+            "yaw": -2.3140460753464565,
+            "pitch": 0.27679815863198975,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "ovale-des-forges-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 1282.9999992184294,
+          "d": 7.815706624114682e-7,
+          "v": 0.00010004274517158156,
+          "triangles": 1267671,
+          "appels": 343,
+          "backend": "webgl2",
+          "trianglesTemoin": 1339998,
+          "appelsTemoin": 336
+        }
+      ]
+    },
+    {
+      "id": "grand-huit",
+      "nom": "Le Grand Huit",
+      "vegetation": {
+        "reglage": "profil",
+        "palier": "high",
+        "qualite": "high"
+      },
+      "ref": {
+        "graine": 31,
+        "circuit": 9,
+        "circuitId": "grand-huit",
+        "graineCircuit": 359,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 359,
+      "fenetre": null,
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "feuillu",
+        "forme": "arbre-feuillu-proche-high-v1-bois",
+        "position": [
+          255.31258960273175,
+          7.581689742207527,
+          20.91399157089013
+        ],
+        "echelle": [
+          13.253856553108813,
+          15.763379484415054,
+          11.756089202455989
+        ],
+        "hauteur": 15.763379484415054,
+        "sol": -0.2999999999999998,
+        "note": 1.3292858407930894,
+        "s": 551,
+        "route": [
+          239.65609495836517,
+          1.35,
+          52.40878463398144
+        ],
+        "formeApres": "arbre-feuillu-proche-high-v1-bois",
+        "familleApres": "feuillu",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "grand-huit-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 550.9999984287424,
+          "d": 0.000002851377218242986,
+          "v": 0.00016749250664857684,
+          "triangles": 4706106,
+          "appels": 1122,
+          "backend": "webgl2",
+          "trianglesTemoin": 4521087,
+          "appelsTemoin": 1076
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              233.53559358665493,
+              2.852675896883011,
+              34.55070440322364
+            ],
+            "yaw": 1.0113359432606206,
+            "pitch": 0.20564036713685116,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "grand-huit-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 550.9999971767202,
+          "d": -0.00007494341175182678,
+          "v": 0.014241549550693546,
+          "triangles": 6975514,
+          "appels": 796,
+          "backend": "webgl2",
+          "trianglesTemoin": 6586523,
+          "appelsTemoin": 756
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              247.86137090606758,
+              7.108788357675075,
+              29.052576521090256
+            ],
+            "yaw": 0.7413359432606199,
+            "pitch": 0.31745873525463125,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "grand-huit-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 550.9999939438244,
+          "d": -0.00008985579363016611,
+          "v": 0.015415847188850576,
+          "triangles": 8302046,
+          "appels": 776,
+          "backend": "webgl2",
+          "trianglesTemoin": 7644458,
+          "appelsTemoin": 711
+        }
+      ]
+    },
+    {
+      "id": "sans-fin",
+      "nom": "Route sans fin",
+      "vegetation": {
+        "reglage": "medium",
+        "palier": "high",
+        "qualite": "medium"
+      },
+      "reglages": {
+        "vue": "cockpit",
+        "qualite": "high",
+        "saison": "ete",
+        "meteo": "soleil",
+        "moment": "jour",
+        "phase": "clair",
+        "saisonLocale": "ete"
+      },
+      "semence": 31,
+      "fenetre": {
+        "k0": 0,
+        "k1": 3,
+        "sOrigine": 0
+      },
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "sujet": {
+        "famille": "feuillu",
+        "forme": "arbre-feuillu-proche-high-v2-bois",
+        "position": [
+          700.939086832818,
+          4.814485085287475,
+          -76.96244714536908
+        ],
+        "echelle": [
+          13.873725713968799,
+          16.476955320686102,
+          11.998152238131341
+        ],
+        "hauteur": 16.476955320686102,
+        "sol": -3.4239925750555757,
+        "note": 1.115480793505236,
+        "s": 683,
+        "route": [
+          664.48286126632,
+          -1.7469818139725226,
+          -89.28034916472399
+        ],
+        "formeApres": "arbre-feuillu-proche-medium-v2-bois",
+        "familleApres": "feuillu",
+        "ecartAuSujet": 0
+      },
+      "vues": [
+        {
+          "nom": "cockpit",
+          "pose": null,
+          "fichier": "sans-fin-cockpit.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 682.9999271606821,
+          "d": 0.000007080005055479398,
+          "v": 0.0033511468349669005,
+          "triangles": 1354467,
+          "appels": 966,
+          "backend": "webgl2",
+          "trianglesTemoin": 1367810,
+          "appelsTemoin": 955
+        },
+        {
+          "nom": "contrechamp",
+          "pose": {
+            "pos": [
+              683.7408501053484,
+              -0.12860151091835537,
+              -97.59113069406959
+            ],
+            "yaw": 2.4466350700887007,
+            "pitch": 0.20564036713685116,
+            "fov": 49,
+            "roll": 0
+          },
+          "fichier": "sans-fin-contrechamp.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 683.0004127712918,
+          "d": -0.00004392054180549056,
+          "v": 0.007494558041652378,
+          "triangles": 974091,
+          "appels": 396,
+          "backend": "webgl2",
+          "trianglesTemoin": 1079045,
+          "appelsTemoin": 395
+        },
+        {
+          "nom": "detail",
+          "pose": {
+            "pos": [
+              691.4579611281043,
+              4.320176425666892,
+              -83.53042880832783
+            ],
+            "yaw": 2.176635070088698,
+            "pitch": 0.31745873525463014,
+            "fov": 44,
+            "roll": 0
+          },
+          "fichier": "sans-fin-detail.jpg",
+          "ecran": "course",
+          "perdu": false,
+          "s": 683.0010237689721,
+          "d": -0.00006973290783543534,
+          "v": 0.018179050707877877,
+          "triangles": 1280762,
+          "appels": 713,
+          "backend": "webgl2",
+          "trianglesTemoin": 1334020,
+          "appelsTemoin": 708
+        }
+      ]
+    }
+  ],
+  "erreurs": []
+}

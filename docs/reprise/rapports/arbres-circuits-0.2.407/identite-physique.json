@@ -1,0 +1,107 @@
+{
+  "temoin": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "livraison": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+  "identite_de_tous_les_champs": true,
+  "circuits": [
+    {
+      "id": "forets-du-pacifique",
+      "total": 2417424,
+      "physique": {
+        "statiques": "5751333aac2a2d2f557df1e5e4a6b28747af177ac2c8eae5c092e3392f766f67",
+        "terrain": "b2537c01f6802c4dbad44863af5f49e689856bf78093c36df36008c7bb639585",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "marseille",
+      "total": 1074238,
+      "physique": {
+        "statiques": "e41054f08a26fa79f5b8f4092aa358b27e1fa4d1d30841ba8d005c3d3d72ab8f",
+        "terrain": "aed604267f818fa6d8bcc56f5b9defe8bcd69ce3e2913aa63906392ac192bf74",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "karst-et-lagon",
+      "total": 2148435,
+      "physique": {
+        "statiques": "253cf6481dfee09344c25d618bd567f854d5b15fb6b3b65edbc3350469860d85",
+        "terrain": "60f65c1610a5e61d6f68b2fe34864951e396c1b0ce948d95c2e5b6e6c097c44b",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "sierra",
+      "total": 1294142,
+      "physique": {
+        "statiques": "c44ba19fd196c894bbf9234dc778549eb99c3450222c9339598cdc566968bc4a",
+        "terrain": "212c5c297913483d9125eac1281f0185f6722826f4a19d4fb434b3324bc30441",
+        "mobiles": "86c9c0be76e0daec95fe1226a28079c4c7a4bd178772dc83f676e558481bd8cf"
+      }
+    },
+    {
+      "id": "nord-atlantique",
+      "total": 1709300,
+      "physique": {
+        "statiques": "985b2150c465e9ad8d9a2d9f4f234259cf45344874ddf2db942e9772eb6f4c88",
+        "terrain": "1b9e9901bee7df8ccf1af664e777697d04672c278ad9c67a314b054439e23712",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "route-des-cimes",
+      "total": 411509,
+      "physique": {
+        "statiques": "13a0c4394ac985ada3a0f647454cbbde45e96ca2f8f42e6e4e9f28c2c44bea3a",
+        "terrain": "73e7a8b10d4eb5a126450b718cae70a7579ef71d30a576c8b5d90bba15f0b922",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "larche",
+      "total": 4602910,
+      "physique": {
+        "statiques": "5164aac5402314dfe6b45d06086a53734ee383d1e0d361fd3eb9e123b90b6992",
+        "terrain": "ebdd28434e309acca0a799d9af7edbd948fa66b052a72cef3cdc70f189a38c4b",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "baikal",
+      "total": 1235596,
+      "physique": {
+        "statiques": "a3f558fb2a50e88bd8b60e4772b58467bb77810fbcf76a7bf4aa47c5ce278965",
+        "terrain": "e0cd08168c75547edc18cf1ebf770e93186990efc39911d63326a84fdbcaa005",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "ovale-des-forges",
+      "total": 379473,
+      "physique": {
+        "statiques": "6c20110af6a9edc41192851e2aab1803d8958a6071bf0417d7d9ca826c1026c6",
+        "terrain": "5e7d14bbffcaf93c1084faea9ba85a37b634fc83785ff936cd0d24b64f9d5d95",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "grand-huit",
+      "total": 480339,
+      "physique": {
+        "statiques": "2e0993198e45d481c4c9999074687a32b3dcf8e8ede330a10033bc655c82ee65",
+        "terrain": "74967a1896930359dbc6dcfa18707f1498df25c4e71490176d8a1d495ccc6d35",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    {
+      "id": "sans-fin",
+      "total": 299095,
+      "physique": {
+        "statiques": "1ed3471faecd2c3d7bb2179bd76b90f144b4c347907c443e7a0a1307f02d2e57",
+        "terrain": "e0ac61ac5fff8092b05207b9657ae10a941be9b8a7129663cafe65fcfdbfd401",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  ],
+  "comptage_detaille": "../arbres-circuits-0.2.406/populations-physique.json"
+}

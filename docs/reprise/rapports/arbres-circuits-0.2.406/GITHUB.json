@@ -1,0 +1,47 @@
+{
+  "attempt": 1,
+  "conclusion": "failure",
+  "databaseId": 46888181196,
+  "headBranch": "main",
+  "headSha": "e0f6f5f751c732d92fb7d1effa8abbe4edd4c870",
+  "jobs": [
+    {
+      "name": "Démarrage du jeu publié dans Chrome WebGPU",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46888181196/job/143484788484",
+      "databaseId": 143484788484
+    },
+    {
+      "name": "Suites Node · lot 1/4",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46888181196/job/143484789030",
+      "databaseId": 143484789030
+    },
+    {
+      "name": "Suites Node · lot 4/4",
+      "conclusion": "failure",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46888181196/job/143484789050",
+      "databaseId": 143484789050
+    },
+    {
+      "name": "Suites Node · lot 3/4",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46888181196/job/143484789053",
+      "databaseId": 143484789053
+    },
+    {
+      "name": "Suites Node · lot 2/4",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46888181196/job/143484789056",
+      "databaseId": 143484789056
+    },
+    {
+      "name": "qualification",
+      "conclusion": "failure",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46888181196/job/143490456641",
+      "databaseId": 143490456641
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/M4D135/bitume/actions/runs/46888181196"
+}

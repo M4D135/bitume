@@ -1,0 +1,207 @@
+{
+  "temoin": {
+    "version": "0.2.405",
+    "html": "final-405.html",
+    "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9"
+  },
+  "candidat": {
+    "version": "0.2.406",
+    "html": "arbres-406-final.html",
+    "sha256": "6b150ba16bd4c73b42643f6ad3a65d1e202e58af5a7c82f3466a9b20e915a3a7"
+  },
+  "physique": "p61",
+  "conditions": {
+    "organique": true,
+    "qualite": "high",
+    "vegetation": true,
+    "vegetationQualite": "high",
+    "saison": "ete",
+    "decorProgressif": true,
+    "decorCinema": true,
+    "neigeVolume": true,
+    "solsProceduraux": true,
+    "matieres": true,
+    "horizon": "complet"
+  },
+  "saisons": [
+    "ete",
+    "hiver"
+  ],
+  "methode": [
+    "Construction depuis les modules des deux HTML, les définitions du catalogue et B.decor.construire.",
+    "Extraction exacte par B.solidesPhysX.extraire(c, decor), incluant statiques, tableaux typés des nappes et modèles mobiles.",
+    "Pour les arbres alpins, liste triée des pieds (centre X, base Y, centre Z et lacet), puis contrôle du nombre injecté dans les lots visuels.",
+    "Masque drap de la grille de B.animaux.creer et nombres de vertébrés historiques, petits oiseaux en bandes et brouteurs.",
+    "SHA-256 récursif. Tableaux typés encodés en octets natifs avec leur nom de constructeur, autres objets par clés triées et primitives JSON."
+  ],
+  "cas": [
+    {
+      "circuit": "forets-du-pacifique",
+      "saison": "ete",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 7806,
+        "statiquesHash": "e8fca053e292d48795207e6873606c0766fb2fa8b3a3821928ae25f6fab9318b",
+        "terrainHash": "49442a1fa478efd105d1be8503223d26d81982753fb10763d3ec67be6025e32c",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 0,
+        "shaPieds": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "habitats": "eae6099c4a37ef55762636ca635b91d26fc47725b588de3a18cf759c3d295e96",
+        "animauxHistoriques": 324,
+        "petitsOiseaux": 32076,
+        "brouteurs": 1922
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 0
+      }
+    },
+    {
+      "circuit": "forets-du-pacifique",
+      "saison": "hiver",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 7806,
+        "statiquesHash": "463faebcbc890528e35e729f932aeda4990ac14e9863f3dcf8ff4674eea20cf2",
+        "terrainHash": "437adb9b35cc23b17c0c790c057e4618a5044a3b6a75ab1130aea7794e67a2f0",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 0,
+        "shaPieds": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "habitats": "a8895359650a8d146b498fef918c1178f80cc054a1927acf5c0a525486f83a4d",
+        "animauxHistoriques": 324,
+        "petitsOiseaux": 32076,
+        "brouteurs": 1922
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 0
+      }
+    },
+    {
+      "circuit": "route-des-cimes",
+      "saison": "ete",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 7418,
+        "statiquesHash": "e8ce3c9dbe467bcb5fdd828232a8d7155da6fc9905704749aa691ce122ec69ca",
+        "terrainHash": "9b18988bbcf01dc16ce1c5f99cbf750c44775f197f70990657514a5a9f4eac47",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 0,
+        "shaPieds": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "habitats": "c0f9e82596ad77cbea9bfded25e53026f69ead9919b5c2ee792212e1d8c91ed2",
+        "animauxHistoriques": 229,
+        "petitsOiseaux": 22671,
+        "brouteurs": 80
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 0
+      }
+    },
+    {
+      "circuit": "route-des-cimes",
+      "saison": "hiver",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 7418,
+        "statiquesHash": "a4a84f5273b1b5f8a734083c9678429208a58b4fb57a3294deaab1ee6d5a6426",
+        "terrainHash": "95f78152f99282b71b6cd4ee1994a0070c47be05cde7acec5b7e6b166d486c02",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 0,
+        "shaPieds": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "habitats": "428c9547a9589ebfc6313d5be6958da985774dad9a647438b864af9fa245b13d",
+        "animauxHistoriques": 163,
+        "petitsOiseaux": 16137,
+        "brouteurs": 114
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 0
+      }
+    },
+    {
+      "circuit": "larche",
+      "saison": "ete",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 21427,
+        "statiquesHash": "73b25657c488396a98192d4c8697eec65af4fe998b81d7de728e17dd07a06223",
+        "terrainHash": "b0183212cf8ae51765326ca54eb78040329c085f310e767616cb4f1be469c34a",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 2447,
+        "shaPieds": "593fd89d649ad279d4041bcc285a5e170bf1892788fd9970293c71bab30917b4",
+        "habitats": "3e0330eec3142f91149114ea4fa47c6977978bf2197b010f420c6eeb203dc175",
+        "animauxHistoriques": 823,
+        "petitsOiseaux": 81477,
+        "brouteurs": 1350
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 2447
+      }
+    },
+    {
+      "circuit": "larche",
+      "saison": "hiver",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 21319,
+        "statiquesHash": "89a035d8849b07d0ae6b0422f183f7845e75de2ef3dc03a924511e25e5681307",
+        "terrainHash": "3662b7e8f2328aa15046992d65f2b83db38fea8cb67df5dae9fe87281deffa8b",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 2448,
+        "shaPieds": "80880e473741d7d991a8b0dc0f60e19832c236ce66e616b4a7f736d28bc20b3b",
+        "habitats": "60a5a0b7456207ba95883412bd5b09abde03f13925c036cd6d74a4fac8959c30",
+        "animauxHistoriques": 640,
+        "petitsOiseaux": 63360,
+        "brouteurs": 1643
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 2448
+      }
+    },
+    {
+      "circuit": "baikal",
+      "saison": "ete",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 4714,
+        "statiquesHash": "5d8f2517bcab6027cb68afdce3e1c41ca7bd226ce3d04d1d4140b9c335edd883",
+        "terrainHash": "59ae3f74396cbbcd33f6da9d86f7f465baa016d2c1f0bc0fead38c4916c3ec5e",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 0,
+        "shaPieds": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "habitats": "5f130bff07c6abce8facbe0a32d2210af62d04bb7ed4ea281b5883d91232e444",
+        "animauxHistoriques": 183,
+        "petitsOiseaux": 18117,
+        "brouteurs": 324
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 0
+      }
+    },
+    {
+      "circuit": "baikal",
+      "saison": "hiver",
+      "identiques": true,
+      "valeursCommunes": {
+        "statiques": 4714,
+        "statiquesHash": "afa5d053f610e9b781a3d0ab09b6a0f6e2506b26bffa6a6fbaf5887338d929a2",
+        "terrainHash": "c666afef46c6aa9cd0b2bb9c82d9bb6b36bad3537fb4bc5a16c3e5f7ad7fb13e",
+        "mobilesHash": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "posesAlpines": 0,
+        "shaPieds": "a89ab0d186c122dcd07ff699273f06a26ca1ebd231de6138a3d4c8a2338c2105",
+        "habitats": "d306fc76d8b6f12662b2c3cc6836b07fcb133cb1f08ec305f0a15c645071ac15",
+        "animauxHistoriques": 171,
+        "petitsOiseaux": 16929,
+        "brouteurs": 324
+      },
+      "sujetsAlpinsEnLotsArbres": {
+        "temoin": 0,
+        "candidat": 0
+      }
+    }
+  ]
+}

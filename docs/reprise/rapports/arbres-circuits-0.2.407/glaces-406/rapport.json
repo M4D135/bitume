@@ -1,0 +1,115 @@
+{
+  "html": "arbres-406-final.html",
+  "sha256": "6b150ba16bd4c73b42643f6ad3a65d1e202e58af5a7c82f3466a9b20e915a3a7",
+  "scenes": [
+    {
+      "id": "grand-huit",
+      "depart": 572,
+      "cockpit": "grand-huit-cockpit.jpg",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "s": 571.9999359616481,
+      "reglage": "oui",
+      "compteurs": {
+        "images": 33,
+        "drawCalls": 172.36363636363637,
+        "triangles": 846928.5757575758,
+        "rendusParImage": 1.03125,
+        "drawCallsParImage": 177.75,
+        "trianglesParImage": 873395.09375
+      },
+      "glaces": [
+        {
+          "cote": "g",
+          "visible": true,
+          "position": {
+            "x": 166.49659729003906,
+            "y": 527.9120483398438,
+            "width": 175.61109924316406,
+            "height": 77.72216796875,
+            "top": 527.9120483398438,
+            "right": 342.1076965332031,
+            "bottom": 605.6342163085938,
+            "left": 166.49659729003906
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 2072,
+          "fichier": "grand-huit-glace-g.png"
+        },
+        {
+          "cote": "d",
+          "visible": true,
+          "position": {
+            "x": 938.6859130859375,
+            "y": 526.345703125,
+            "width": 175.896484375,
+            "height": 76.67095947265625,
+            "top": 526.345703125,
+            "right": 1114.5823974609375,
+            "bottom": 603.0166625976562,
+            "left": 938.6859130859375
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 2179,
+          "fichier": "grand-huit-glace-d.png"
+        }
+      ]
+    },
+    {
+      "id": "forets-du-pacifique",
+      "depart": 283,
+      "cockpit": "forets-du-pacifique-cockpit.jpg",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "s": 283.0000200346876,
+      "reglage": "oui",
+      "compteurs": {
+        "images": 33,
+        "drawCalls": 119.54545454545455,
+        "triangles": 200645.18181818182,
+        "rendusParImage": 1.03125,
+        "drawCallsParImage": 123.28125,
+        "trianglesParImage": 206915.34375
+      },
+      "glaces": [
+        {
+          "cote": "g",
+          "visible": true,
+          "position": {
+            "x": 165.43321228027344,
+            "y": 526.3521728515625,
+            "width": 176.01353454589844,
+            "height": 76.80328369140625,
+            "top": 526.3521728515625,
+            "right": 341.4467468261719,
+            "bottom": 603.1554565429688,
+            "left": 165.43321228027344
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1521,
+          "fichier": "forets-du-pacifique-glace-g.png"
+        },
+        {
+          "cote": "d",
+          "visible": true,
+          "position": {
+            "x": 938.0269165039062,
+            "y": 527.90673828125,
+            "width": 175.49249267578125,
+            "height": 77.58990478515625,
+            "top": 527.90673828125,
+            "right": 1113.5194091796875,
+            "bottom": 605.4966430664062,
+            "left": 938.0269165039062
+          },
+          "largeur": 468,
+          "hauteur": 142,
+          "couleurs": 1722,
+          "fichier": "forets-du-pacifique-glace-d.png"
+        }
+      ]
+    }
+  ],
+  "erreurs": []
+}

@@ -1,0 +1,55 @@
+{
+  "version": "0.2.407",
+  "commit_jeu": "37da83c1fbb359f62eaa28138cfe149715741df8",
+  "commit_modeles": "e0f6f5f751c732d92fb7d1effa8abbe4edd4c870",
+  "base": "2c6ef735d4f4cfcd32886aca4104679e51325714",
+  "html_sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
+  "octets": 20868944,
+  "gzip": 6105234,
+  "branche": "main",
+  "site": "0.2.401",
+  "deploiement": false,
+  "rendu": "FERRO 0.3.51, 35 modules",
+  "physique": "p61",
+  "physique_205": "205-g2",
+  "rejeu_p61": 54,
+  "suites_node": 290,
+  "tests_python": 8,
+  "github": "https://github.com/M4D135/bitume/actions/runs/46890371163",
+  "tentative": 2,
+  "incident_webgpu_initial": "La tentative 1 a atteint les six minutes pendant le téléchargement du pilote Mesa par apt. Le jeu ne s’était pas encore lancé. Voir essais/webgpu-tentative-1.txt.",
+  "mac_local": {
+    "arbres-lots.test.mjs": {
+      "code": 0,
+      "s": 6.39
+    },
+    "determinisme-simulation.test.mjs": {
+      "code": 0,
+      "s": 33.99
+    },
+    "forets-parcelles.test.mjs": {
+      "code": 0,
+      "s": 4.92
+    },
+    "nappes-decor.test.mjs": {
+      "code": 1,
+      "s": 0.33
+    },
+    "route-sans-fin-ancre.test.mjs": {
+      "code": 0,
+      "s": 0.14
+    }
+  },
+  "contre_epreuve_decor_mac": "nappes-decor.test.mjs passe sur les quatre circuits à CPU libre, contrôle indépendant de 34,7 à 52,0 ms (temps-decor-mac.json).",
+  "identite_physique": "identite-physique.json",
+  "premier_decor_mac": "Val-Brûlé à froid 157,8 ms pendant les autres vérifications, seuil 150 ms.",
+  "empreintes_webgl2": "identite-36-vues.json",
+  "webgpu_huit_passages": "chronos/comparaison-m5.json",
+  "dix_circuits": 15753366,
+  "fenetre_sans_fin": 299095,
+  "contraintes_et_limites": [
+    "La définition des deux rétroviseurs rend certains bouquets plus anguleux à taille native.",
+    "Les mesures matérielles portent sur le Grand Huit, sur un Mac M5 ; le deuxième GPU reste à mesurer.",
+    "Les gros plans des feuillus de moyenne qualité gardent des feuilles assez grandes. Le vent des branches reste ouvert."
+  ]
+}

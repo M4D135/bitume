@@ -1,6 +1,7 @@
 // node tools/qualification/arbres-circuits.mjs HTML SORTIE [rapport.json témoin] [ids de circuits séparés par des virgules] [famille exigée pour un circuit]
 // Captures du vrai cockpit et des arbres en place. Playwright local ou CODEX_PRIMARY_RUNTIME_NODE_MODULES,
 // Chrome via BITUME_CHROMIUM ou CHROME. JPEG compacts, compteurs de la dernière image et poses rejouables.
+// BITUME_EMPREINTE_IMAGE=oui ajoute une empreinte RGBA du rendu principal avant composition HTML.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -166,7 +167,33 @@ try {
           J.camera=()=>p;return p;
         },{nom,t:sujet,poseAvant:ancien?.vues.find(v=>v.nom===nom)?.pose});
         await page.evaluate(n=>{for(const id of ['hud','retroviseurs']){const e=document.getElementById(id);if(e)e.style.visibility=n==='cockpit'?'':'hidden';}},nom);
+        // Pour une comparaison stricte du jeu, lire la dernière image au retour du draw,
+        // avant composition des calques HTML (HUD, transitions) par Chrome.
+        if(process.env.BITUME_EMPREINTE_IMAGE==='oui')await page.evaluate(()=>{
+          const moteur=BITUME_JEU.rendu,draw=moteur.draw;
+          let restantes=5;window.empreinteArbre=null;
+          moteur.draw=function(...args){
+            const r=draw.apply(this,args);
+            if(--restantes===0){
+              moteur.draw=draw;
+              const gl=this.gl,largeur=gl.drawingBufferWidth,hauteur=gl.drawingBufferHeight;
+              const pixels=new Uint8Array(largeur*hauteur*4);
+              gl.readPixels(0,0,largeur,hauteur,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+              const couleurs=new Set();
+              for(let i=0;i<pixels.length;i+=4*313)couleurs.add(pixels[i]*65536+pixels[i+1]*256+pixels[i+2]);
+              window.empreinteArbre=crypto.subtle.digest('SHA-256',pixels).then(o=>({
+                largeur,hauteur,couleursEchantillonnees:couleurs.size,
+                sha256:Array.from(new Uint8Array(o),n=>n.toString(16).padStart(2,'0')).join('')}));
+            }
+            return r;
+          };
+        });
         for(let i=0;i<5;i++){await page.evaluate(()=>__BITUME_CAPTURE.avancer(1000/60));await page.waitForTimeout(35);}
+        let imagePrincipale;
+        if(process.env.BITUME_EMPREINTE_IMAGE==='oui'){
+          imagePrincipale=await page.evaluate(()=>window.empreinteArbre);
+          assert(imagePrincipale?.couleursEchantillonnees>32,'Image principale vide ou non lue');
+        }
         const etat=await page.evaluate(()=>{
           const J=BITUME_JEU,stats=J.rendu.stats,e=J.session.course.joueur.etat;
           return {ecran:J.ecran,perdu:J.rendu.gl.isContextLost(),s:e.s,d:e.d,v:e.v,triangles:stats.triangles,appels:stats.drawCalls,
@@ -180,7 +207,7 @@ try {
           etat.trianglesTemoin=temoin.triangles;etat.appelsTemoin=temoin.appels;
         }
         const fichier=id+'-'+nom+'.jpg';await page.screenshot({path:join(destination,fichier),quality:84});
-        circuit.vues.push({nom,pose,fichier,...etat});
+        circuit.vues.push({nom,pose,fichier,...etat,imagePrincipale});
       }
       garder();console.log(id,sujet.forme,circuit.vues.map(v=>v.triangles).join('/'));
     } finally {await page.close();}
