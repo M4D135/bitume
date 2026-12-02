@@ -105,8 +105,52 @@ for(const l of peuple){
     }
   }
 }
+// Dans les glaces, le centre de la base des trois faces d'un tronc groupé
+// retombe sur la racine du sujet principal, y compris si le sol est incliné.
+function positionMonde(o,local){
+  const [rx,ry,rz]=o.r,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+  const ax=[cy*cz,cy*sz,-sy], ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx],az=[cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx];
+  return o.p.map((p,k)=>p+local[0]*o.s[0]*ax[k]+local[1]*o.s[1]*ay[k]+local[2]*o.s[2]*az[k]);
+}
+let groupesVerifies=0,piedsMiroir=0;
+const carree=F.serialiser(peuple[0]);carree.lisiere=false;
+const reg=carree.semisProgressif.semis;
+for(let n=0;n<reg.length;n+=12)reg[n+8]=reg[n+6];
+for(const lot of [...peuple,F.rehydrater(carree)]){
+  const glace=F.lotMiroir(lot);assert.notEqual(glace,lot);
+  assert.deepEqual([glace.centre,glace.rayon,glace.portee,glace.bascule],[lot.centre,lot.rayon,lot.portee,lot.bascule]);
+  const original=lot.preparerDetail(),miroir=glace.preparerDetail(),futs=miroir.loin.filter(o=>o.mat===26);
+  assert.deepEqual(miroir.objets.map(o=>[o.p,o.r,o.s]).filter((o,i)=>miroir.objets[i].mat===26),
+    original.objets.filter(o=>o.mat===26).map(o=>[o.p,o.r,o.s]));
+  const adultes=original.loin.filter(o=>o.mat===26);
+  assert(new Set(miroir.loin.map(o=>o.shape)).size<=2,'deux appels par lot de miroir');
+  assert(miroir.loin.every(o=>R.shapes.has(o.shape)));
+  if(futs[0].shape.includes('parcelle')){
+    groupesVerifies++;assert.equal(futs.length*5,adultes.length);
+    futs.forEach((g,n)=>{
+      const geo=R.shapes.get(g.shape),pas=geo.length/F.ADULTES;
+      for(let i=0;i<F.ADULTES;i++){
+        const pied=[0,0,0];
+        for(let j=0;j<3;j++)for(let k=0;k<3;k++)pied[k]+=geo[pas*i+j][0][k]/3;
+        const racine=positionMonde(g,pied),a=adultes[n*5+i];
+        assert(Math.hypot(racine[0]-a.p[0],racine[1]-(a.p[1]-a.s[1]/2),racine[2]-a.p[2])<1e-4);
+        piedsMiroir++;
+      }
+    });
+  }else{
+    assert.deepEqual(futs.map(o=>[o.p,o.r,o.s]),adultes.map(o=>[o.p,o.r,o.s]));
+  }
+  assert.deepEqual(miroir.loin,glace.preparerLoin());
+  assert.deepEqual(miroir.loin,F.lotMiroir(F.rehydrater(F.serialiser(lot))).preparerLoin());
+}
+assert(groupesVerifies>0&&piedsMiroir>=5);
+const pente=F.serialiser(peuple[0]);pente.lisiere=false;pente.semisProgressif.semis[3]=.81;
+const escarpe=F.rehydrater(pente),refPente=F.lotMiroir(escarpe).preparerLoin().filter(o=>o.mat===26);
+assert(refPente.every(o=>o.r[0]===0&&o.r[2]===0&&!o.shape.includes('parcelle')));
+assert.deepEqual(refPente.map(o=>o.p),escarpe.preparerLoin().filter(o=>o.mat===26).map(o=>o.p));
 const nus=creer(B.saisons.profil('hiver','foret'));
 assert(nus.every(l=>l.nu&&l.preparerDetail().objets.every(o=>o.mat===26)));
+assert(nus.every(l=>F.lotMiroir(l).preparerLoin().every(o=>o.mat===26)));
 
 // Toutes les espèces rejoignent le même chemin de pose. Les persistants gardent
 // leurs aiguilles en hiver, y compris au niveau de détail économique.

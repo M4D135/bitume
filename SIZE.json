@@ -1,8 +1,8 @@
 {
-  "version": "0.2.406",
-  "raw": 20862468,
-  "gzip": 6103536,
-  "sha256": "6b150ba16bd4c73b42643f6ad3a65d1e202e58af5a7c82f3466a9b20e915a3a7",
+  "version": "0.2.407",
+  "raw": 20868944,
+  "gzip": 6105234,
+  "sha256": "c48fbd1544ea9c5f3006e10c7176593f9f014f41951161173323bdbeda0cc81a",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 375380,
@@ -56,7 +56,7 @@
     "vegetation.js": 45713,
     "prairie-proche.js": 12954,
     "bosquets.js": 23407,
-    "forets.js": 17367,
+    "forets.js": 23374,
     "bords.js": 32252,
     "baikal.js": 7784,
     "batiments.js": 14306,
@@ -64,7 +64,7 @@
     "herbier-wasm.js": 11016,
     "lagon.js": 8024,
     "ovale-forges-decor.js": 20787,
-    "decor.js": 271059,
+    "decor.js": 271616,
     "physique.js": 37072,
     "faune.js": 30826,
     "faune-colonies.js": 14214,
@@ -128,7 +128,7 @@
     "vibrations.js": 10282,
     "ombres.js": 13390,
     "visites.js": 7590,
-    "jeu.js": 580756,
+    "jeu.js": 580668,
     "index.html": 87798,
     "style.css": 227483
   }

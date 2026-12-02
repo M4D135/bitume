@@ -3712,8 +3712,7 @@
   // Lots du décor pour le moteur des glaces : copies sans les tampons du moteur principal (chaque moteur range les
   // siens dans le lot). Tapis et touffes basses sont réservés à la vue principale.
   function lotsGlaces(decor) {
-    const lots = [];
-    for (const l of decor.lots) if (!l.vegetation) lots.push(Object.assign({}, l, { tampon: null, tamponLoin: null, paquet: null, paquetLoin: null }));
+    const lots = B.decor.lotsSecondMoteur(decor,{glaces:true,arbresLointains:true});
     return B.prairieProche?.avecLots(decor,lots,true)||lots;
   }
   // Axe du regard (vecteur unité) d'une caméra, comme le moteur (cameraAxes)

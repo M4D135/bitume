@@ -140,6 +140,56 @@
     }
   }
 
+  // À la résolution d'une glace, des bouquets ouverts représentent les groupes
+  // de rameaux d'une même essence. Leurs centres et leurs dimensions viennent
+  // du houppier botanique, avec des vides entre eux et des normales en volume.
+  function silhouetteGlace(type,v){
+    const bois=[],feuilles=[],source=B.botanique.formeMassif(ESSENCES[type],false,v,'toutes');
+    const points=[];
+    for(let i=0;i<source.length;i+=4)points.push(entre(source[i][0],source[i][2],.54));
+    const milieu=points.reduce((s,p)=>s+p[1],0)/points.length,groupes=Array.from({length:6},()=>[]);
+    for(const p of points){
+      const angle=(Math.atan2(p[2],p[0])+Math.PI*2+v*.63)%(Math.PI*2);
+      groupes[(p[1]>=milieu?3:0)+Math.floor(3*angle/(2*Math.PI))].push(p);
+    }
+    function tige(a,b,r){
+      const anneau=Array.from({length:3},(_,k)=>[a[0]+r*Math.cos(k*2.0944),a[1],a[2]+r*Math.sin(k*2.0944)]);
+      for(let j=0;j<3;j++)triangle(bois,anneau[j],b,anneau[(j+1)%3],false);
+    }
+    tige([0,-.5,0],[.012,type===2?.44:.30,.013],type===0?.033:.026);
+    for(let i=0;i<6;i++){
+      const g=groupes[i];if(!g.length)continue;
+      const c=[0,0,0],lo=[1,1,1],hi=[-1,-1,-1];
+      for(const p of g)for(let k=0;k<3;k++){
+        c[k]+=p[k]/g.length;lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k]);
+      }
+      const haut=[c[0]+.013,hi[1],c[2]],bas=[c[0]-.012,lo[1],c[2]+.02],anneau=[];
+      for(let j=0;j<3;j++){
+        const angle=i*2.4+v*.6+j*Math.PI*2/3;
+        anneau.push([c[0]+(hi[0]-lo[0])*.48*Math.cos(angle),c[1]+.016*Math.sin(angle*2),
+          c[2]+(hi[2]-lo[2])*.48*Math.sin(angle)]);
+      }
+      for(let j=0;j<3;j++){
+        const a=anneau[j],b=anneau[(j+1)%3];
+        triangle(feuilles,a,haut,b,false);triangle(feuilles,a,b,bas,false);
+      }
+      if(i<3)tige([0,type===1?.06:-.14+i*.046,0],c,type===2?.008:.012);
+    }
+    return {bois,feuilles};
+  }
+  const LARGEUR_GLACE=[.31,.53,.88]; // largeur du houppier relativement au sol du semis
+  function geometrieParcelle(triangles,type,v,facteur){
+    const out=[];
+    for(const a of REPARTITIONS[v].slice(0,ADULTES)){
+      const co=Math.cos(a.angle),si=Math.sin(a.angle),w=a.h*EPAISSEUR[type]*a.largeur*facteur;
+      for(const t of triangles)out.push(t.map((p,j)=>{
+        const x=p[0]*co+p[2]*si,z=-p[0]*si+p[2]*co;
+        return j<3?[a.x+x*w,-.5+(p[1]+.5)*a.h,a.z+z*w]:unite([x/w,p[1]/a.h,z/w]);
+      }));
+    }
+    return out;
+  }
+
   // Les axes en 3D suivent le plan du sol. Le triangle rectangle local est inscrit dans le
   // triangle oblique de FERRO, même sur un versant ; tout son semis hérite du même contact.
   function inscrire(V,A,B0,C) {
@@ -170,6 +220,71 @@
     ...sujet(i,v),teinte:.84+.29*bruit(i,v,719),largeur:.88+.21*bruit(i,v,7193)
   })));
   const DIFFERES=new WeakMap();
+  if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<TYPES.length;type++)for(let v=0;v<VARIANTES;v++){
+    const m=silhouetteGlace(type,v);
+    for(const bois of [true,false]){
+      const triangles=bois?m.bois:m.feuilles;
+      globalThis.FRender.forme(nom(TYPES[type],v,'glace',bois),triangles);
+      for(let j=0;j<LARGEUR_GLACE.length;j++)
+        globalThis.FRender.forme(nom(TYPES[type],v,'glace-parcelle'+j,bois),geometrieParcelle(triangles,type,v,LARGEUR_GLACE[j]));
+    }
+  }
+  function lotMiroir(lot){
+    const semis=DIFFERES.get(lot.preparerDetail);
+    if(!semis)return {...lot,tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
+    const type=lot.typeForet,v=lot.varianteForet,essence=TYPES[type];
+    const copie={...lot,objets:[],loin:[],tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
+    let proche,loin,groupe;
+    // Un seul modèle de bois et de feuillage par cellule évite des appels de
+    // dessin supplémentaires quand les hauteurs des parcelles y varient.
+    function largeurGroupe(){
+      if(groupe!==undefined)return groupe;
+      groupe=-1;if(lot.lisiere)return groupe;
+      let min=Infinity,max=0;
+      for(let n=0;n<semis.length;n+=PAS){
+        const rx=semis[n+3],ry=semis[n+4],rz=semis[n+5],L=semis[n+6],H=semis[n+7],D=semis[n+8];
+        const verticale=Math.sin(rz)*Math.sin(ry)*Math.sin(rx)+Math.cos(rz)*Math.cos(rx);
+        if(verticale<.965 || L/D<.74 || L/D>1.35)return groupe;
+        const f=H/Math.sqrt(L*D);min=Math.min(min,f);max=Math.max(max,f);
+      }
+      const m=(min+max)*.5,j=m<.42?0:m<.70?1:2;
+      if(min/LARGEUR_GLACE[j]>.63 && max/LARGEUR_GLACE[j]<1.4)groupe=j;
+      return groupe;
+    }
+    function ouvrir(detail){
+      const existant=(detail?proche:loin)?.deref();if(existant)return existant;
+      const objets=[],j=detail?-1:largeurGroupe();
+      for(let n=0;n<semis.length;n+=PAS){
+        const p=Array.from(semis.subarray(n,n+3)),r=Array.from(semis.subarray(n+3,n+6));
+        const [L,H,D]=semis.subarray(n+6,n+9),col=Array.from(semis.subarray(n+9,n+12));
+        const [rx,ry,rz]=r,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+        const ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx];
+        function poser(age,position,rotation,echelle,teinte){
+          objets.push({shape:nom(essence,v,age,true),p:position,r:rotation,s:echelle,mat:26,color:ECORCE[type]});
+          if(!lot.nu)objets.push({shape:nom(essence,v,age,false),p:position,r:rotation,s:echelle,mat:27,color:teinte});
+        }
+        // Racines exactes au sol. Sur une forte pente le bois doit rester
+        // vertical ; idem quand la maille rectangulaire étirerait la couronne.
+        if(j>=0){
+          poser('glace-parcelle'+j,p,r,[L,H,D],col);
+          continue;
+        }
+        const ax=[cy*cz,cy*sz,-sy],az=[cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx];
+        const racine=ay.map((y,k)=>p[k]-y*H*.5);
+        for(let i=0;i<(detail?SUJETS:ADULTES);i++){
+          const a=REPARTITIONS[v][i],h=H*a.h,w=h*EPAISSEUR[type]*a.largeur;
+          const pied=racine.map((x,k)=>x+ax[k]*(a.x*L)+az[k]*(a.z*D));pied[1]+=h*.5;
+          poser('glace',pied,[0,a.angle,0],[w,h,w],col.map(x=>x*a.teinte*(i<ADULTES?1:.92)));
+        }
+      }
+      if(typeof WeakRef==='function'){if(detail)proche=new WeakRef(objets);else loin=new WeakRef(objets);}
+      return objets;
+    }
+    copie.preparerLoin=()=>ouvrir(false);
+    copie.preparerDetail=()=>({objets:ouvrir(true),loin:ouvrir(false)});
+    copie.objetsOmbreLointaine=copie.preparerLoin;
+    return copie;
+  }
   function attacher(lot,semis) {
     const type=lot.typeForet,t=TYPES[type],e=ESSENCES[type],v=lot.varianteForet;
     let cacheLoin,cacheProche;
@@ -307,5 +422,5 @@
     }
     return resultat;
   }
-  B.forets={construireEtapes,serialiser,rehydrater,sujet,SUJETS,ADULTES,VARIANTES};
+  B.forets={construireEtapes,serialiser,rehydrater,lotMiroir,sujet,SUJETS,ADULTES,VARIANTES};
 })(globalThis.BITUME=globalThis.BITUME||{});

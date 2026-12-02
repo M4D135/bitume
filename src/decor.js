@@ -2362,8 +2362,22 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // Lots pour un second moteur (rétroviseurs) : copies sans tampons, comme celles que jeu.js donne à la glace. Avec
   // { arbresLointains: true }, chaque lot d'arbres ne garde que sa version lointaine, à toute distance.
   function lotsSecondMoteur(decor, options = {}) {
-    return (decor && decor.lots || []).map(l => Object.assign({}, l, { tampon: null, tamponLoin: null, paquet: null, paquetLoin: null },
-      options.arbresLointains && l.arbres === true ? { objets: l.loin } : null));
+    const lots=[];
+    for(const l of decor?.lots || []) {
+      if(options.glaces && l.vegetation)continue;
+      if(options.glaces && l.foret && B.forets?.lotMiroir) {
+        lots.push(B.forets.lotMiroir(l));continue;
+      }
+      const copie={...l,tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
+      if(options.arbresLointains && (l.arbres || l.foret) && (l.loin?.length || l.detailLointain)) {
+        copie.objets=l.loin;
+        if(l.preparerLoin)copie.preparerDetail=()=>({objets:l.preparerLoin(),loin:[]});
+        // Un seul tampon par contexte suffit à toute distance dans la petite image du miroir.
+        if(options.glaces){copie.loin=[];copie.detailLointain=false;delete copie.preparerLoin;}
+      }
+      lots.push(copie);
+    }
+    return lots;
   }
 
   // Repères de conduite : plan visuel indépendant des anciens maxima qui placent les murs de pneus.

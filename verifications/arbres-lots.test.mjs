@@ -185,6 +185,22 @@ verifier('lotsSecondMoteur : copies sans tampons ; version lointaine seule pour 
   }
   assert.deepEqual(D.lotsSecondMoteur(null), []);
 });
+verifier('les rétroviseurs ouvrent uniquement le bois et le feuillage lointains des bosquets progressifs',()=>{
+  let details=0,lointains=0;
+  const arbres=[{shape:'rameaux-lointains'}],detail=[{shape:'feuilles-proches'}];
+  const lot={arbres:true,bosquets:true,centre:[3,0,2],rayon:20,bascule:80,objets:[],loin:[],detailLointain:true,
+    preparerDetail(){details++;return {objets:detail,loin:arbres};},
+    preparerLoin(){lointains++;return arbres;}};
+  const arbreLeger={arbres:true,objets:detail,loin:[],detailLointain:false};
+  const mobilier={objets:detail,loin:arbres};
+  const miroir=D.lotsSecondMoteur({lots:[lot,{vegetation:true},arbreLeger,mobilier]},{glaces:true,arbresLointains:true});
+  assert.equal(miroir.length,3);assert.equal(lointains,0);
+  assert.deepEqual(miroir[0].preparerDetail(),{objets:arbres,loin:[]});assert.equal(lointains,1);assert.equal(details,0);
+  assert.equal(miroir[0].detailLointain,false);assert.equal(miroir[0].preparerLoin,undefined);
+  assert.deepEqual(miroir[0].centre,lot.centre);assert.equal(miroir[0].rayon,lot.rayon);
+  assert.equal(miroir[1].objets,detail);assert.equal(miroir[2].loin,arbres);
+  assert.equal(lot.detailLointain,true);assert.equal(lot.preparerDetail().objets,detail);
+});
 verifier('massifs de végétation basse ajoutés à la fin, après les cases ; solides inchangés', () => {
   const [g, th, L] = CIRCUITS[0];
   const avecVegetation = construire(g, th, L, 'medium', { vegetation: undefined });
