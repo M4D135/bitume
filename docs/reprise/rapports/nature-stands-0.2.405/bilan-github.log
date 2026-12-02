@@ -1,0 +1,26 @@
+https://github.com/M4D135/bitume/actions/runs/46867919927/job/143420968512
+2026-12-02T11:07:06.3097532Z Pilote Mesa : /usr/share/vulkan/icd.d/lvp_icd.json
+2026-12-02T11:07:08.8412205Z [BITUME 2.0 s] Chrome connecté
+2026-12-02T11:07:09.0285629Z [BITUME 2.2 s] Ouverture du jeu
+2026-12-02T11:07:25.7709677Z [BITUME 18.9 s] Titre prêt
+2026-12-02T11:07:25.9602420Z [BITUME 19.1 s] Départ disponible
+2026-12-02T11:07:44.5241570Z [BITUME 37.7 s] Course ouverte
+2026-12-02T11:07:50.1655443Z [BITUME 43.3 s] Simulation avancée, attente du GPU
+2026-12-02T11:11:51.8927860Z [BITUME 285.0 s] Commandes GPU terminées
+2026-12-02T11:11:51.8932737Z   "ecran": "course",
+2026-12-02T11:11:51.8933215Z   "voitures": 12,
+2026-12-02T11:11:51.8934617Z   "horloge": 5.341666666666722,
+2026-12-02T11:11:51.8935143Z   "backend": "webgpu",
+2026-12-02T11:11:51.8935621Z   "adaptateur": "google swiftshader",
+2026-12-02T11:11:51.8936983Z   "triangles": 466206
+2026-12-02T11:11:51.8938611Z  "erreurs": []
+2026-12-02T11:11:52.8229051Z {"plateforme":"linux","architecture":"x64","node":"v24.22.3","cpu":"INTEL(R) XEON(R) PLATINUM 8573C","mesures":[{"nom":"Val-Brûlé","ms":145.8,"nappes":117},{"nom":"Port-Sable","ms":111.7,"nappes":104},{"nom":"Haut-Col","ms":123.6,"nappes":176},{"nom":"Route-des-Cimes","ms":168.9,"nappes":277}]}
+
+https://github.com/M4D135/bitume/actions/runs/46867919927/job/143422927354
+2026-12-02T11:22:26.7044260Z CONSTRUIT  /home/runner/work/bitume/bitume/dist/bitume.html  version 0.2.405, 20844101 octets, 6098685 compressés, sha256 e523253ab121d188
+2026-12-02T11:22:33.6805595Z Ran 8 tests in 0.980s
+2026-12-02T11:22:33.6806037Z OK
+2026-12-02T11:22:35.8724315Z Suites prévues : 290
+2026-12-02T11:22:35.8724664Z Résultats reçus : 290
+2026-12-02T11:22:35.8724930Z Suites réussies : 290
+2026-12-02T11:22:35.8725196Z Suites en échec : 0

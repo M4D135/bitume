@@ -1,0 +1,13 @@
+evalmachine.<anonymous>:48
+    rendu.setLots(B.prairieProche.avecLots(decor,decor.lots), { staticBounds: true, progressif: true, preparation: principal?.lots });
+                                  ^
+
+TypeError: Cannot read properties of undefined (reading 'avecLots')
+    at Object.installerPrepareSansFin (evalmachine.<anonymous>:48:35)
+    at avancer (verifications/route-sans-fin-ancre.test.mjs:35:20)
+    at verifications/route-sans-fin-ancre.test.mjs:38:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.18.0

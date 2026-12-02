@@ -1,0 +1,28 @@
+✖ PhysX : IA en feu sur pneus neufs au dernier tour, extinction et réparation au vrai box (1095.987917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1296.256084
+
+✖ failing tests:
+
+test at verifications/physx-stands.test.mjs:28:3
+✖ PhysX : IA en feu sur pneus neufs au dernier tour, extinction et réparation au vrai box (1095.987917ms)
+  AssertionError [ERR_ASSERTION]: {"entree":false,"poudre":false,"reparation":false,"heure":80.19166666667762,"course":"course","s":1600.8027826209163,"d":4.739530885138195,"v":29.654321236493317,"stands":null,"feu":0.6103409090908815,"plan":{"phase":"approche","motif":"feu","pneus":"slicks","candidat":"","dureeCandidat":0,"prochaineDecision":30.5,"derniereDecision":30,"attendre":0,"passageAttente":-2,"debut":30,"revision":0,"vuStand":false,"reussi":false,"admission":true,"recul":0,"reculS":0,"reculD":0,"reculDebut":0,"reculEssais":0,"contourne":false,"bloqueur":-1,"commande":{"gaz":0,"frein":0,"volant":0,"derive":false,"haut":false,"bas":false,"boite":"auto","aide":0.35,"guidage":0,"marcheArriere":false}},"box":94,"dernier":99,"fini":true}
+      at file://verifications/physx-stands.test.mjs:215:5
+      at TestContext.<anonymous> (file://verifications/physx-stands.test.mjs:30:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

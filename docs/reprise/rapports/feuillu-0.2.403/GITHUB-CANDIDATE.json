@@ -1,0 +1,61 @@
+{
+  "attempt": 1,
+  "conclusion": "success",
+  "createdAt": "2026-12-02T10:01:08Z",
+  "databaseId": 46856862851,
+  "headBranch": "codex/feuillu-densite-20261202",
+  "headSha": "b6b9ea7e9dbbc235b955dd3ea100b6a0b07c2603",
+  "jobs": [
+    {
+      "name": "Démarrage du jeu publié dans Chrome WebGPU",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46856862851/job/143375554513",
+      "startedAt": "2026-12-02T10:01:11Z",
+      "completedAt": "2026-12-02T10:02:43Z"
+    },
+    {
+      "name": "Suites Node · lot 1/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46856862851/job/143375554813",
+      "startedAt": "2026-12-02T10:01:11Z",
+      "completedAt": "2026-12-02T10:09:51Z"
+    },
+    {
+      "name": "Suites Node · lot 2/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46856862851/job/143375554885",
+      "startedAt": "2026-12-02T10:01:11Z",
+      "completedAt": "2026-12-02T10:05:06Z"
+    },
+    {
+      "name": "Suites Node · lot 3/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46856862851/job/143375554922",
+      "startedAt": "2026-12-02T10:01:12Z",
+      "completedAt": "2026-12-02T10:05:19Z"
+    },
+    {
+      "name": "Suites Node · lot 4/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46856862851/job/143375555075",
+      "startedAt": "2026-12-02T10:01:11Z",
+      "completedAt": "2026-12-02T10:06:03Z"
+    },
+    {
+      "name": "qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46856862851/job/143380665001",
+      "startedAt": "2026-12-02T10:09:53Z",
+      "completedAt": "2026-12-02T10:10:49Z"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-02T10:10:50Z",
+  "url": "https://github.com/M4D135/bitume/actions/runs/46856862851"
+}

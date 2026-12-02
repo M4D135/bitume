@@ -1,0 +1,21 @@
+ok pied au plancher, le moteur fume vers 40 s et prend feu vers 50 s
+ok pied levé, la chauffe retombe ; à l’arrêt, plus vite ; mi-gaz, elle tient
+ok le feu grandit de la petite flamme au brasier, coûte de la puissance, puis la voiture est perdue
+ok au box : les mécaniciens arrivent, la poudre éteint, puis le moteur refroidit
+ok dessin : rien sans feu, une langue (et son cœur) de plus par palier, objets réutilisés
+ok braises : elles montent au-dessus du moteur et, lancées, filent vers l’arrière
+ok lampe du feu : une par voiture en feu, plus forte avec le brasier, objets réutilisés
+ok explosion de FERRO : boule de feu, éclair, lumière, puis plus rien après 2,4 s
+ok en course : moteur froid au départ, feu au plein de chauffe, puissance réduite
+ok en course : la voiture que mène l’ordinateur ne chauffe pas
+ok en course : un brasier tenu trop longtemps perd la voiture (cause « feu »)
+ok en course : au box, le feu s’éteint et le moteur refroidit pendant le service
+ok foyers : ceux de la voiture, sinon ceux de la monoplace, même pour une liste vide
+ok traînée du brasier lancé à fond : la réserve ne recycle aucune bouffée encore en vie
+ok santé : 1 sans feu, la chauffe seule n’abîme rien ; le feu l’entame comme la puissance, le brasier la mène à 0
+ok gros choc : la casse met le feu, plus grand quand le choc est plus violent ; le plus violent fait sauter la voiture
+ok à l’arrêt hors du box, le feu du choc gagne ; la poudre seule ne répare pas le moteur
+ok en course : un gros choc au rail met le feu et fait sauter la voiture ; le feu coûte de la puissance, et persiste à l’arrêt
+ok en course : la voiture que mène l’ordinateur brûle aussi après un gros choc, et ralentit
+ok le pair reçoit le feu du propriétaire et reprend le même moteur dégradé après sa déconnexion
+20 contrôles du feu moteur passés

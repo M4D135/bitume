@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-02T10:15:04.965Z",
+  "node": "v24.18.0",
+  "runtime": {
+    "ready": true,
+    "version": "5.12.0",
+    "worlds": 0,
+    "queryCount": 535747
+  },
+  "adaptateur": "src/ferro/physx.js",
+  "dt": 0.008333333333333333,
+  "tests": 17,
+  "reussis": 17,
+  "empreintes": {
+    "src/route-des-cimes.js": "41816816729f5d4a973d4de61ccc3e51a45b8817829b7546f0bf38856724eaa3",
+    "src/feu-moteur.js": "e645754b37aceec43868f0e7065b1dcd70b75537ab49e0f90808d9d8564d5027",
+    "src/course.js": "501548ad515936d0cd2765e361b010943d015284e41aa4cfd714c20b5770a3f8",
+    "src/strategie-stands.js": "8df3ff50be1f2bdd22e36796680f69811ddd85a8edc7777b0c7ace2ff4df5ecb",
+    "src/physique.js": "59821fd496a6346aad3ff1e94a5adee67b0f885fbc9e79fb07ff0e1b00966200",
+    "src/conduite.js": "bd8840a3363a7db1805ecf9436c03d9693d1c214991ca3d7b8c5b4076bb878cf",
+    "src/solides-physx.js": "03d08cdec465e6584b45a03eb08611b21b427ddb7a621bdf9c3ce610d0c143de",
+    "src/circuit.js": "fcfb98464aff819f536b333275b8107f1f5cb4e4e72fe9e5f694698ab815058a",
+    "src/decor.js": "38d2885565a66932c69a47da6e1f4f7485946f84761439918d4b84abe436db88",
+    "src/bords.js": "be7cde33139e2e3c384f9f665fa803688a64ff6f6e006a316e6925f593fdb956",
+    "src/ferro/physx-runtime.js": "0234e97848df3e50d296d6e099d9340abf7f857beaa275276eb9c8c2974c7010",
+    "verifications/physx-stands.test.mjs": "9dd9804160309ce6aca4127c2ea08644b34626bd6eeae1571b6db7492d7d0c92",
+    "verifications/helpers/physx-runtime.mjs": "7503d286787cd0bcf04d0d14abeece417419c85f2ce32b619506f08087cc5741",
+    "adaptateurPhysX": "3497e278b9949d964a49b23d9c0abcad53c4eadc25ad84c1740e71ae952ce8f3"
+  },
+  "resultats": [
+    {
+      "nom": "PhysX : le limiteur ralentit réellement la voiture, même accélérateur tenu",
+      "reussi": true,
+      "mesures": {
+        "limite": 10,
+        "vitesseMin": 9.903404522850872,
+        "vitesseMaxStabilisee": 9.908951658477756,
+        "fin": 9.903732769412626,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 72.30641699999998
+    },
+    {
+      "nom": "PhysX : service immobile complet, quatre pneus changés ensemble seulement à son terme",
+      "reussi": true,
+      "mesures": {
+        "dureeDemandee": 12,
+        "dureeObservee": 12.00833333333265,
+        "distanceMax": 6.572410623552349e-10,
+        "servicePneus": 1,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 52.01908300000002
+    },
+    {
+      "nom": "PhysX : une impulsion pendant le service l’annule et garde les pneus usés",
+      "reussi": true,
+      "mesures": {
+        "annule": true,
+        "servicePneus": 0,
+        "vitesseApresImpulsion": 2.999875068435566,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 2.5596669999999904
+    },
+    {
+      "nom": "PhysX : val-brule, trajet IA complet vers le vrai garage puis sortie sous sec",
+      "reussi": true,
+      "mesures": {
+        "meteo": "sec",
+        "dureeTrajet": 52.09166666667913,
+        "dureeService": 12.00833333333265,
+        "dureeDemandee": 12,
+        "maxMouvementService": 0.0013005824180517599,
+        "monteApres": "slicks",
+        "vitesseFinale": 25.841088512427465,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 1136.432833
+    },
+    {
+      "nom": "PhysX : val-brule, trajet IA complet vers le vrai garage puis sortie sous pluie",
+      "reussi": true,
+      "mesures": {
+        "meteo": "pluie",
+        "dureeTrajet": 54.09166666668072,
+        "dureeService": 12.008333333334043,
+        "dureeDemandee": 12,
+        "maxMouvementService": 0.002605457780577575,
+        "monteApres": "pluie",
+        "vitesseFinale": 25.52738467701219,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 650.632791
+    },
+    {
+      "nom": "PhysX : val-brule, trajet IA complet vers le vrai garage puis sortie sous neige",
+      "reussi": true,
+      "mesures": {
+        "meteo": "neige",
+        "dureeTrajet": 57.21666666668321,
+        "dureeService": 12.008333333336694,
+        "dureeDemandee": 12,
+        "maxMouvementService": 0.005936924034341441,
+        "monteApres": "neige",
+        "vitesseFinale": 24.52471259130406,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 662.067959
+    },
+    {
+      "nom": "PhysX : route-des-cimes, trajet IA complet vers le vrai garage puis sortie sous sec",
+      "reussi": true,
+      "mesures": {
+        "meteo": "sec",
+        "dureeTrajet": 51.441666666678614,
+        "dureeService": 12.00833333333265,
+        "dureeDemandee": 12,
+        "maxMouvementService": 0.0011370101797645046,
+        "monteApres": "slicks",
+        "vitesseFinale": 17.803840104022658,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 1273.68325
+    },
+    {
+      "nom": "PhysX : route-des-cimes, trajet IA complet vers le vrai garage puis sortie sous pluie",
+      "reussi": true,
+      "mesures": {
+        "meteo": "pluie",
+        "dureeTrajet": 53.308333333346766,
+        "dureeService": 12.008333333333972,
+        "dureeDemandee": 12,
+        "maxMouvementService": 0.004608442048063303,
+        "monteApres": "pluie",
+        "vitesseFinale": 17.799462168177612,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 711.4183330000001
+    },
+    {
+      "nom": "PhysX : route-des-cimes, trajet IA complet vers le vrai garage puis sortie sous neige",
+      "reussi": true,
+      "mesures": {
+        "meteo": "neige",
+        "dureeTrajet": 56.41666666668257,
+        "dureeService": 12.008333333336658,
+        "dureeDemandee": 12,
+        "maxMouvementService": 0.005821509248232694,
+        "monteApres": "neige",
+        "vitesseFinale": 17.78713814845064,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 721.6670000000004
+    },
+    {
+      "nom": "PhysX : IA en feu sur pneus neufs au dernier tour, extinction et réparation au vrai box",
+      "reussi": true,
+      "mesures": {
+        "ligne": 40.19166666666609,
+        "entree": 45.2916666666658,
+        "reparation": 65.79166666666616,
+        "tempsFinal": 65.79166666666616,
+        "poudre": true,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 502.69237500000054
+    },
+    {
+      "nom": "PhysX : classement à la fermeture de course, IA saine",
+      "reussi": true,
+      "mesures": {
+        "ligne": 37.11666666666626,
+        "tempsFinal": 37.111597058348785,
+        "service": 0,
+        "feu": 0
+      },
+      "dureeExecutionMs": 306.66191700000036
+    },
+    {
+      "nom": "PhysX : classement à la fermeture de course, IA en feu en approche",
+      "reussi": true,
+      "mesures": {
+        "ligne": 40.19166666666609,
+        "tempsFinal": 40.19999999999942,
+        "service": 0,
+        "feu": 0.610511363636336
+      },
+      "dureeExecutionMs": 346.7831249999999
+    },
+    {
+      "nom": "PhysX : file à 8 m, val-brule, sec, retour en course sans contact ni replacement",
+      "reussi": true,
+      "mesures": {
+        "circuit": "val-brule",
+        "meteo": "sec",
+        "distanceInitiale": 8,
+        "duree": 34.558333333331845,
+        "recul": 10.541666666666709,
+        "minEcart": 3.937790411532379,
+        "maxMouvementHumain": 0,
+        "vitesseFinale": 9.251871170816356,
+        "servicePneus": 0,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 479.9637910000001
+    },
+    {
+      "nom": "PhysX : file à 10 m, val-brule, sec, retour en course sans contact ni replacement",
+      "reussi": true,
+      "mesures": {
+        "circuit": "val-brule",
+        "meteo": "sec",
+        "distanceInitiale": 10,
+        "duree": 30.01666666666496,
+        "recul": 5.275000000000052,
+        "minEcart": 3.9636605827838083,
+        "maxMouvementHumain": 0,
+        "vitesseFinale": 9.254303122608446,
+        "servicePneus": 0,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 437.4153329999999
+    },
+    {
+      "nom": "PhysX : file à 8 m, val-brule, pluie, retour en course sans contact ni replacement",
+      "reussi": true,
+      "mesures": {
+        "circuit": "val-brule",
+        "meteo": "pluie",
+        "distanceInitiale": 8,
+        "duree": 34.283333333331626,
+        "recul": 10.541666666666709,
+        "minEcart": 3.9728095000510555,
+        "maxMouvementHumain": 0,
+        "vitesseFinale": 9.258558221402048,
+        "servicePneus": 0,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 441.9360830000005
+    },
+    {
+      "nom": "PhysX : file à 8 m, val-brule, neige, retour en course sans contact ni replacement",
+      "reussi": true,
+      "mesures": {
+        "circuit": "val-brule",
+        "meteo": "neige",
+        "distanceInitiale": 8,
+        "duree": 34.291666666664966,
+        "recul": 10.591666666666706,
+        "minEcart": 4.215472523843407,
+        "maxMouvementHumain": 0,
+        "vitesseFinale": 9.240665568946183,
+        "servicePneus": 0,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 439.98012499999913
+    },
+    {
+      "nom": "PhysX : file à 8 m, haut-col, sec, retour en course sans contact ni replacement",
+      "reussi": true,
+      "mesures": {
+        "circuit": "haut-col",
+        "meteo": "sec",
+        "distanceInitiale": 8,
+        "duree": 36.55833333333344,
+        "recul": 10.383333333333384,
+        "minEcart": 3.9480226528164546,
+        "maxMouvementHumain": 0,
+        "vitesseFinale": 17.774054379633164,
+        "servicePneus": 0,
+        "ecritures": {
+          "pose": 0,
+          "vitesse": 0,
+          "rotation": 0
+        }
+      },
+      "dureeExecutionMs": 870.1184170000015
+    }
+  ]
+}

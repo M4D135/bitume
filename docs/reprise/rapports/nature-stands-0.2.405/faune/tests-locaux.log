@@ -1,0 +1,127 @@
+forets-du-pacifique 26 groupes au sol, 7 volées, 5 secteurs kilométriques, 37/51 vues légères, 161573 cases
+marseille 33 groupes au sol, 9 volées, 6 secteurs kilométriques, 46/64 vues légères, 180795 cases
+karst-et-lagon 26 groupes au sol, 7 volées, 5 secteurs kilométriques, 37/51 vues légères, 146130 cases
+sierra 22 groupes au sol, 8 volées, 5 secteurs kilométriques, 41/56 vues légères, 191095 cases
+nord-atlantique 26 groupes au sol, 7 volées, 5 secteurs kilométriques, 34/51 vues légères, 148780 cases
+route-des-cimes 49 groupes au sol, 15 volées, 10 secteurs kilométriques, 68/108 vues légères, 296156 cases
+larche 186 groupes au sol, 50 volées, 33 secteurs kilométriques, 262/359 vues légères, 1132618 cases
+baikal 30 groupes au sol, 10 volées, 6 secteurs kilométriques, 42/61 vues légères, 201558 cases
+ovale-des-forges 5 groupes au sol, 2 volées, 2 secteurs kilométriques, 10/18 vues légères, 38179 cases
+grand-huit 7 groupes au sol, 2 volées, 2 secteurs kilométriques, 13/18 vues légères, 32738 cases
+✔ verifications/animaux-catalogue.test.mjs (6882.486875ms)
+ok chaque biome du catalogue possède une bande proche finie
+ok abords : chaque animal reste proche du vrai bord, hors du dégagement
+ok aucune vue au départ : cerveau et hasard restent immobiles
+ok sélection avant simulation : seuls les groupes du champ avancent
+ok sommeil long puis réveil : aucun rattrapage, aucun saut de position
+ok union J1/J2 et glaces : une vraie vue arrière compte, le booléen seul ne compte plus
+ok frustum vertical et distance : aucune pose détaillée hors champ
+ok Légère garde les animaux proches dans les budgets
+ok portées low/high : le fondu garde la matière et la géométrie dans la passe opaque FERRO
+ok fondu : une glace utile garde l’animal et les pools J1/J2 restent indépendants
+ok baleine : le souffle conserve son alpha FX, suit le fondu et ne survit pas au changement de détail
+ok même séquence de vues : simulation déterministe à 30/60/120 images par seconde
+12 contrôles animaux proximité/visibilité
+✔ verifications/animaux-proximite-visibilite.test.mjs (2167.351ms)
+   204 formes, 54084 triangles, bâties en 171 ms
+ok formes bâties au chargement : finies, dans le cube unité, faces dans le sens des normales, noms propres
+   foret : 25 groupes, 127 bêtes au sol, 7 volants, 12 refuges, créé en 145 ms (119 ms de processeur)
+   cote : 3 groupes, 17 bêtes au sol, 0 volants, 3 refuges, créé en 38 ms (46 ms de processeur)
+   montagne : 27 groupes, 113 bêtes au sol, 8 volants, 8 refuges, créé en 84 ms (123 ms de processeur)
+   islande : 26 groupes, 121 bêtes au sol, 12 volants, 18 refuges, créé en 26 ms (27 ms de processeur)
+   desert : 27 groupes, 104 bêtes au sol, 18 volants, 17 refuges, créé en 41 ms (33 ms de processeur)
+   asie : 28 groupes, 115 bêtes au sol, 11 volants, 10 refuges, créé en 28 ms (29 ms de processeur)
+   pacifique : 22 groupes, 128 bêtes au sol, 11 volants, 14 refuges, créé en 34 ms (58 ms de processeur)
+ok sept circuits : habitats proches admissibles, absence explicite sinon ; placement reproductible, sans Math.random ni retouche du décor
+   foret : plus près de l’axe 24.5 m ; échantillons en fuite 671, en vol 0 ; cerveau 76 ms pour 240 s (74 ms de processeur)
+   cote : plus près de l’axe 27.8 m ; échantillons en fuite 169, en vol 0 ; cerveau 16 ms pour 240 s (21 ms de processeur)
+   montagne : plus près de l’axe 24.7 m ; échantillons en fuite 379, en vol 0 ; cerveau 88 ms pour 240 s (71 ms de processeur)
+   islande : plus près de l’axe 25.6 m ; échantillons en fuite 770, en vol 0 ; cerveau 171 ms pour 240 s (82 ms de processeur)
+   desert : plus près de l’axe 25.1 m ; échantillons en fuite 641, en vol 0 ; cerveau 151 ms pour 240 s (76 ms de processeur)
+   asie : plus près de l’axe 24.9 m ; échantillons en fuite 2313, en vol 5926 ; cerveau 144 ms pour 240 s (85 ms de processeur)
+   pacifique : plus près de l’axe 25.5 m ; échantillons en fuite 440, en vol 0 ; cerveau 101 ms pour 240 s (96 ms de processeur)
+ok 240 s de course : aucune bête sur la route, son dégagement, l’enceinte ou le tunnel ; volants bas loin de la piste
+   cerfs : 26 m vers le refuge en 8 s, calme retrouvé 40 s après le passage
+ok fuite devant une voiture, refuge, puis retour au domaine ; accoutumance
+ok mêmes images à 30, 60 et 120 images par seconde ; le dessin ne touche pas au cerveau
+   galop à 11.0 m/s ; dans chaque dixième de seconde, pas d’image le plus court 83 % du plus long
+ok mouvement continu en pleine fuite : ni double pas ni arrêt aux pas du cerveau
+ok réserve réutilisée : mêmes objets d’une image à l’autre, dans le même ordre
+   octets par image à 60 i/s (deux vues, 60 objets par vue) : harnais seul 385, dessin 417, cerveau et dessin 612
+ok sans allocation en course : le dessin n’alloue rien, le cerveau presque rien
+   objets à 20/60/180/320 m : {"off":[0,0,0,0],"low":[9,3,0,0],"medium":[24,14,9,8],"high":[62,44,9,8],"ultra":[69,54,9,33]}
+ok budgets par palier : rien en off, Légère privilégie quelques silhouettes proches
+ok saisons : marmottes, moutons et oies absents l’hiver ; cerfs sans bois au printemps ; jeunes et robes d’hiver
+   bêtes au repos : 19 % le jour, 89 % la nuit
+ok nuit et averse : diurnes couchés, marmottes au terrier, rapaces posés
+ok sol exact : la hauteur suit les triangles du maillage rendu
+ok course reprise du départ : mêmes bêtes, mêmes trajets
+ok deux peuplements entrelacés gardent les groupes, poses, couleurs et graines du départ
+14 contrôles animaux
+✔ verifications/animaux.test.mjs (11793.008708ms)
+✔ population de bandes explicite, domaines distincts et enveloppes dégagées (8.111417ms)
+✔ les épaules, ailes et corps des membres tiennent dans le volume de culling (11.434167ms)
+✔ caméra et miroir sélectionnent les cellules avant toute animation et partagent leurs bandes (1.076208ms)
+✔ essaims uniquement au-dessus des habitats de prairie, avec cycle jour/nuit et budgets (0.6045ms)
+✔ brouteurs au sol par biome, sans recouvrement, en sommeil hors vue et plafonnés en duo (844.093666ms)
+ok habitats des insectes limités aux vrais abords, sans prairies lointaines
+ok hors champ : pas de trajectoire ni objet détaillé ; retour visible stable
+ok rotation seule, regard vers le ciel et glaces réelles changent les habitats utiles
+ok J1/J2 utilisent des pools distincts, Off ne sélectionne rien
+4 contrôles faune visibilité
+✔ verifications/faune-visibilite.test.mjs (87.2695ms)
+✔ avant la première image, aucune fausse caméra ne réveille les animaux (1.232417ms)
+✔ chaque joueur conserve sa caméra et ses deux champs réfléchis réels (1.287042ms)
+✔ glaces hors écran, coupées ou sans cadence n’activent aucune faune arrière (0.56575ms)
+✔ Faune désactivée et sortie du duo enlèvent immédiatement leurs champs (0.513084ms)
+ok habitats et trajectoires déterministes, sans hasard de simulation ni mutation du circuit
+ok aucun habitat inventé sans herbe réellement admissible
+ok groundCover reconnaît une prairie sans dépendre du nom de forme ou du lot
+ok abeilles avec corps et ailes animées le jour ; lucioles exclusivement dans Haut-Col la nuit
+ok budgets off/low/medium/high/ultra croissants, 256 lucioles et au plus 512 objets
+ok vols en 3D au-dessus de la prairie, hors chaussée/eau/roche/tunnel/paddock
+ok halos mondiaux bornés, cœur émissif, aucune lumière et aucune taille imposée en pixels
+ok deux vues utilisent des objets distincts, même temps absolu, sans accélérer le cycle
+ok animation et fondus indépendants de la fréquence de dessin
+ok pools et tableaux réutilisés ; aucune lecture de terrain pendant 2000 images
+ok crépuscule et pluie réduisent progressivement l’activité, qualité légère et retour à off effectifs
+ok poches écologiques vides et riches, abeilles liées aux fleurs et populations locales différentes
+ok trajectoires, hauteurs, ailes et éclats déphasés, continus à temps absolu
+ok activité saisonnière : hiver sans faune, facteur de saison et modulation explicite avec fondu
+ok vrais circuits sans végétation : secteurs vides et foyers vivants sur le sol réel
+faune : 15 contrôles passés
+✔ verifications/faune.test.mjs (2628.581542ms)
+ok lumière commune aux deux joueurs et rétroviseurs sans rebâtir le monde
+ok faune inactive sans construction ; habitats partagés et pools propres aux vues
+ok plan nature puis retour course : bonne pose et pools J1/J2 conservés
+ok les bandes, essaims et pâturages suivent le même champ et les mêmes glaces que les modèles historiques
+ok faune et lumière chargées avant la coque et réglages restaurables
+5 contrôles intégration nature réussis.
+✔ verifications/nature-integration.test.mjs (65.842292ms)
+ok faune : préparation reprise telle quelle, mêmes images qu’une création complète
+ok faune : préparation d’une autre scène refusée, préparation par tranches identique
+ok effets de saison : préparation partagée entre séances et vues, mêmes feuilles et flocons
+ok aurores : rubans préparés une fois, refusés pour un autre circuit
+préparations de la nature : 4 contrôles passés
+✔ verifications/nature-preparation.test.mjs (1915.8675ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11801.420708
+✔ population de bandes explicite, domaines distincts et enveloppes dégagées (35.942042ms)
+✔ les épaules, ailes et corps des membres tiennent dans le volume de culling (247.69475ms)
+✔ caméra et miroir sélectionnent les cellules avant toute animation et partagent leurs bandes (4.039333ms)
+✔ essaims uniquement au-dessus des habitats de prairie, avec cycle jour/nuit et budgets (1.151708ms)
+✔ brouteurs au sol par biome, sans recouvrement, en sommeil hors vue et plafonnés en duo (2652.974958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5659.486208

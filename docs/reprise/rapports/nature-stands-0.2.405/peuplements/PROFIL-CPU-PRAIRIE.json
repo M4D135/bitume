@@ -1,0 +1,88 @@
+{
+  "objet": "Coût de sélection des lots du Grand Huit, étude du 2 décembre 2026",
+  "versionRetenue": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+  "varianteEcartee": "df8b73f31de3a0ac0d0eb4eeea5c7439278b14e0364ae7aa1477d09e4df1b732",
+  "protocole": "Chrome sur le Mac M5, WebGPU matériel, Grand Huit, cockpit 1280 × 800, été, soleil, départ s=160, 44 m/s, Fin, rétros activés. Échantillonnage V8 CDP à 250 µs pendant les 10 s de conduite qui suivent 3 s de chauffe. Les temps inclusifs des piles sont divisés par le nombre d’images et se recouvrent.",
+  "resultatsProfilCPU": {
+    "dd": {
+      "dureeProfilMs": 10414,
+      "images": 573,
+      "inclMsParImage": {
+        "renderLots": 0.4085,
+        "candidates": 0.1807,
+        "peindreGlace": 0.3749,
+        "masque": 0.0159
+      },
+      "p95Ms": {
+        "principal": 20.6,
+        "cpuBoucle": 4.6,
+        "gpuPrincipal": 15.598
+      },
+      "retro": {
+        "images": 747,
+        "drawCalls": 198.22088353413653,
+        "triangles": 1292238.9625167337,
+        "rendusParImage": 1,
+        "drawCallsParImage": 192.88333333333333,
+        "trianglesParImage": 944834.55
+      }
+    },
+    "econome": {
+      "dureeProfilMs": 10471,
+      "images": 564,
+      "inclMsParImage": {
+        "renderLots": 0.6305,
+        "candidates": 0.2602,
+        "peindreGlace": 0.514,
+        "masque": 0.0373
+      },
+      "p95Ms": {
+        "principal": 21.6,
+        "cpuBoucle": 6.8,
+        "gpuPrincipal": 15.925
+      },
+      "retro": {
+        "images": 739,
+        "drawCalls": 197.84438430311232,
+        "triangles": 1385635.6589986468,
+        "rendusParImage": 1,
+        "drawCallsParImage": 192.81666666666666,
+        "trianglesParImage": 1105728.0916666666
+      }
+    }
+  },
+  "lecture": "La variante réduit le nombre de descriptions de prairie du miroir. Ces deux profils et le banc apparié ne montrent pas de gain de temps par image pour cette variante.",
+  "aFroid": {
+    "protocole": "Node V8 sur le Mac, un passage par HTML, Grand Huit Fin. Tas JS avant et après GC forcé pour les descriptions applicatives. Les mesures excluent l’allocation GPU des buffers FERRO. Les inscriptions des formes partagées ont été mesurées séparément après chargement de la botanique et du moteur.",
+    "404": {
+      "slotsPrairiePrincipaux": 4842,
+      "slotsPrairieRetro": 4842,
+      "constructionPrincipaleMs": 66.3,
+      "constructionRetroMs": 1.6,
+      "tasJSPrincipalMio": 16.06,
+      "tasJSRetroMio": 2.09
+    },
+    "varianteEcartee": {
+      "slotsPrairiePrincipaux": 4842,
+      "slotsPrairieRetro": 680,
+      "constructionPrincipaleMs": 55.0,
+      "constructionRetroMs": 13.4,
+      "tasJSPrincipalMio": 16.06,
+      "tasJSRetroMio": 2.03
+    },
+    "formes404": {
+      "forets": {
+        "formes": 36,
+        "triangles": 40137,
+        "inscriptionMs": 186.9,
+        "tasJSMio": 20.5
+      },
+      "prairieProche": {
+        "formes": 14,
+        "triangles": 18950,
+        "inscriptionMs": 32.9,
+        "tasJSMio": 3.9
+      }
+    }
+  }
+}

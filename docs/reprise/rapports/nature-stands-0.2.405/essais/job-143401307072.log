@@ -1,0 +1,3 @@
+2026-12-02T10:45:00.5377752Z [36;1mecho "Pilote Mesa : $VK_DRIVER_FILES"[0m
+2026-12-02T10:45:09.1977761Z Pilote Mesa : /usr/share/vulkan/icd.d/lvp_icd.json
+2026-12-02T10:50:59.9804297Z ##[error]The operation was canceled.

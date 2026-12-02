@@ -1,0 +1,1162 @@
+{
+  "adherence-chaussee.test.mjs": {
+    "code": 0,
+    "s": 0.09
+  },
+  "aeriens-anticipation.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "aide-recuperation.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "alertes-route.test.mjs": {
+    "code": 0,
+    "s": 0.03
+  },
+  "ambiance.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "animaux-catalogue.test.mjs": {
+    "code": 0,
+    "s": 2.58
+  },
+  "animaux-proximite-visibilite.test.mjs": {
+    "code": 0,
+    "s": 0.99
+  },
+  "animaux.test.mjs": {
+    "code": 0,
+    "s": 6.98
+  },
+  "appui-objets-cimes.test.mjs": {
+    "code": 0,
+    "s": 1.68
+  },
+  "arbres-feuilles-integration.test.mjs": {
+    "code": 0,
+    "s": 1.45
+  },
+  "arbres-lots.test.mjs": {
+    "code": 0,
+    "s": 3.31
+  },
+  "arriere-126ck.test.mjs": {
+    "code": 0,
+    "s": 0.55
+  },
+  "asie.test.mjs": {
+    "code": 0,
+    "s": 4.37
+  },
+  "aspiration-physx.test.mjs": {
+    "code": 0,
+    "s": 0.41
+  },
+  "aurores.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "autoconfig-integration.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "autoconfig-passive.test.mjs": {
+    "code": 0,
+    "s": 0.03
+  },
+  "autoconfig.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  },
+  "backlog-0286.test.mjs": {
+    "code": 0,
+    "s": 2.55
+  },
+  "baikal-decor.test.mjs": {
+    "code": 0,
+    "s": 3.3
+  },
+  "banc-configuration.test.mjs": {
+    "code": 0,
+    "s": 0.5
+  },
+  "banc-horloge.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  },
+  "batiments-stands.test.mjs": {
+    "code": 0,
+    "s": 3.26
+  },
+  "bords-integration.test.mjs": {
+    "code": 0,
+    "s": 1.89
+  },
+  "bords.test.mjs": {
+    "code": 0,
+    "s": 0.55
+  },
+  "botanique-couronne.test.mjs": {
+    "code": 0,
+    "s": 0.76
+  },
+  "botanique.test.mjs": {
+    "code": 0,
+    "s": 0.9
+  },
+  "cache-panorama.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  },
+  "cache-relief.test.mjs": {
+    "code": 0,
+    "s": 0.36
+  },
+  "cadence.test.mjs": {
+    "code": 0,
+    "s": 0.73
+  },
+  "cameras-course.test.mjs": {
+    "code": 0,
+    "s": 2.23
+  },
+  "captures-couverts.test.mjs": {
+    "code": 0,
+    "s": 1.09
+  },
+  "captures-demo.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "captures-habitacle.test.mjs": {
+    "code": 0,
+    "s": 0.27
+  },
+  "captures-mains-realisme.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  },
+  "captures-meteo.test.mjs": {
+    "code": 0,
+    "s": 0.1
+  },
+  "captures-modele-126ck.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  },
+  "captures-pierres.test.mjs": {
+    "code": 0,
+    "s": 7.36
+  },
+  "captures-pluie-abris.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "captures-saisons.test.mjs": {
+    "code": 0,
+    "s": 4.45
+  },
+  "captures-troll.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "carene.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "carrosserie-126ck.test.mjs": {
+    "code": 0,
+    "s": 1.58
+  },
+  "championnat-saison.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  },
+  "chargement.test.mjs": {
+    "code": 0,
+    "s": 1.18
+  },
+  "chaussee-preparation.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "chaussee-visuelle.test.mjs": {
+    "code": 0,
+    "s": 3.11
+  },
+  "chaussee.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "choix-pneus-integration.test.mjs": {
+    "code": 0,
+    "s": 0.09
+  },
+  "chronometrage.test.mjs": {
+    "code": 0,
+    "s": 2.8
+  },
+  "ciel-visible.test.mjs": {
+    "code": 0,
+    "s": 3.7
+  },
+  "cinema-lieux-sol.test.mjs": {
+    "code": 0,
+    "s": 2.27
+  },
+  "cinema-raccords.test.mjs": {
+    "code": 0,
+    "s": 0.12
+  },
+  "cinema-trajectoires.test.mjs": {
+    "code": 0,
+    "s": 4.4
+  },
+  "cinema.test.mjs": {
+    "code": 0,
+    "s": 17.26
+  },
+  "circuit.test.mjs": {
+    "code": 0,
+    "s": 0.62
+  },
+  "cockpit-matieres.test.mjs": {
+    "code": 0,
+    "s": 19.15
+  },
+  "cockpit-mecanique.test.mjs": {
+    "code": 0,
+    "s": 3.58
+  },
+  "cockpit-visibilite.test.mjs": {
+    "code": 0,
+    "s": 28.16
+  },
+  "collisions-orientees.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "commandes-manette-integration.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "commandes-manette.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "commandes-partage.test.mjs": {
+    "code": 0,
+    "s": 0.11
+  },
+  "commandes-volant.test.mjs": {
+    "code": 0,
+    "s": 0.1
+  },
+  "conditions-course.test.mjs": {
+    "code": 0,
+    "s": 0.25
+  },
+  "conditions-integration.test.mjs": {
+    "code": 0,
+    "s": 0.2
+  },
+  "conduite-205.test.mjs": {
+    "code": 0,
+    "s": 6.79
+  },
+  "conduite-criteres.test.mjs": {
+    "code": 0,
+    "s": 2.75
+  },
+  "conduite.test.mjs": {
+    "code": 0,
+    "s": 0.34
+  },
+  "contacts.test.mjs": {
+    "code": 0,
+    "s": 0.16
+  },
+  "controle-visuel.test.mjs": {
+    "code": 0,
+    "s": 0.13
+  },
+  "course-musclee.test.mjs": {
+    "code": 0,
+    "s": 4.5
+  },
+  "course.test.mjs": {
+    "code": 0,
+    "s": 3.9
+  },
+  "couverts-joints-courbes.test.mjs": {
+    "code": 0,
+    "s": 0.42
+  },
+  "couverts-multiples.test.mjs": {
+    "code": 0,
+    "s": 0.77
+  },
+  "couverts-physx.test.mjs": {
+    "code": 0,
+    "s": 1.26
+  },
+  "crash.test.mjs": {
+    "code": 0,
+    "s": 1.23
+  },
+  "decor-allocation.test.mjs": {
+    "code": 0,
+    "s": 0.67
+  },
+  "decor-cinema-et-neige.test.mjs": {
+    "code": 0,
+    "s": 2.08
+  },
+  "decor-identite.test.mjs": {
+    "code": 0,
+    "s": 13.87
+  },
+  "decor-obstacles.test.mjs": {
+    "code": 0,
+    "s": 0.47
+  },
+  "decor.test.mjs": {
+    "code": 0,
+    "s": 0.37
+  },
+  "degagement-equipe-stands.test.mjs": {
+    "code": 0,
+    "s": 0.45
+  },
+  "deluge.test.mjs": {
+    "code": 0,
+    "s": 0.42
+  },
+  "demo-sac.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "demos-course-virages.test.mjs": {
+    "code": 0,
+    "s": 0.33
+  },
+  "depart-lance.test.mjs": {
+    "code": 0,
+    "s": 0.34
+  },
+  "desert.test.mjs": {
+    "code": 0,
+    "s": 1.76
+  },
+  "detail-peripherique.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "determinisme-scenes.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "determinisme-simulation.test.mjs": {
+    "code": 0,
+    "s": 10.9
+  },
+  "devers-alizes.test.mjs": {
+    "code": 0,
+    "s": 0.31
+  },
+  "eau-carrosserie-integration.test.mjs": {
+    "code": 0,
+    "s": 3.22
+  },
+  "echappement.test.mjs": {
+    "code": 0,
+    "s": 2.77
+  },
+  "ecologie.test.mjs": {
+    "code": 0,
+    "s": 0.78
+  },
+  "effets-allocation.test.mjs": {
+    "code": 0,
+    "s": 12.97
+  },
+  "effets-saison.test.mjs": {
+    "code": 0,
+    "s": 2.22
+  },
+  "embruns.test.mjs": {
+    "code": 0,
+    "s": 0.07
+  },
+  "envol-pneu.test.mjs": {
+    "code": 0,
+    "s": 6.94
+  },
+  "expressions-pilote.test.mjs": {
+    "code": 0,
+    "s": 0.14
+  },
+  "faune-colonies.test.mjs": {
+    "code": 0,
+    "s": 1.79
+  },
+  "faune-visibilite.test.mjs": {
+    "code": 0,
+    "s": 0.1
+  },
+  "faune-vues-jeu.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "faune.test.mjs": {
+    "code": 0,
+    "s": 4.84
+  },
+  "feu-moteur.test.mjs": {
+    "code": 0,
+    "s": 2.88
+  },
+  "forets-parcelles.test.mjs": {
+    "code": 0,
+    "s": 4.16
+  },
+  "formes-libres.test.mjs": {
+    "code": 0,
+    "s": 1.9
+  },
+  "galerie-portails-physx.test.mjs": {
+    "code": 0,
+    "s": 2.17
+  },
+  "glissiere-etats.test.mjs": {
+    "code": 0,
+    "s": 0.12
+  },
+  "glissiere-rebond.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "grand-huit-ancrages.test.mjs": {
+    "code": 0,
+    "s": 6.64
+  },
+  "graphismes.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "habitacle-monde.test.mjs": {
+    "code": 0,
+    "s": 14.74
+  },
+  "herbe-gpu.test.mjs": {
+    "code": 0,
+    "s": 0.74
+  },
+  "herbier-identite.test.mjs": {
+    "code": 0,
+    "s": 72.92
+  },
+  "herbier-saisons.test.mjs": {
+    "code": 0,
+    "s": 62.3
+  },
+  "herbier-wasm.test.mjs": {
+    "code": 0,
+    "s": 0.76
+  },
+  "hud-pneus.test.mjs": {
+    "code": 0,
+    "s": 0.69
+  },
+  "ia-attaque.test.mjs": {
+    "code": 0,
+    "s": 76.1
+  },
+  "ia-epaves.test.mjs": {
+    "code": 0,
+    "s": 0.2
+  },
+  "ia-pont-larche.test.mjs": {
+    "code": 0,
+    "s": 5.66
+  },
+  "ia-reprise.test.mjs": {
+    "code": 0,
+    "s": 0.22
+  },
+  "ia.test.mjs": {
+    "code": 0,
+    "s": 0.19
+  },
+  "instruments-cadrans.test.mjs": {
+    "code": 0,
+    "s": 5.87
+  },
+  "integration-parallele.test.mjs": {
+    "code": 0,
+    "s": 5.29
+  },
+  "islande.test.mjs": {
+    "code": 0,
+    "s": 12.01
+  },
+  "larche-chaussee-terrain.test.mjs": {
+    "code": 0,
+    "s": 7.4
+  },
+  "larche-coniferes-alpins.test.mjs": {
+    "code": 0,
+    "s": 0.37
+  },
+  "larche-corridor-herbier.test.mjs": {
+    "code": 0,
+    "s": 2.26
+  },
+  "larche-maisons-stura.test.mjs": {
+    "code": 0,
+    "s": 0.77
+  },
+  "larche-vinadio-sources.test.mjs": {
+    "code": 0,
+    "s": 1.98
+  },
+  "lieux-organiques.test.mjs": {
+    "code": 0,
+    "s": 6.24
+  },
+  "lieux-traces.test.mjs": {
+    "code": 0,
+    "s": 0.94
+  },
+  "main-articulations.test.mjs": {
+    "code": 0,
+    "s": 3.21
+  },
+  "main-cache.test.mjs": {
+    "code": 0,
+    "s": 4.55
+  },
+  "main.test.mjs": {
+    "code": 0,
+    "s": 0.2
+  },
+  "manette.test.mjs": {
+    "code": 0,
+    "s": 0.18
+  },
+  "marseille-et-stands.test.mjs": {
+    "code": 0,
+    "s": 2.35
+  },
+  "marseille-metadonnees.test.mjs": {
+    "code": 0,
+    "s": 0.22
+  },
+  "marseille-sources.test.mjs": {
+    "code": 0,
+    "s": 0.42
+  },
+  "marseille-voirie.test.mjs": {
+    "code": 0,
+    "s": 2.22
+  },
+  "mecaniciens-en-feu.test.mjs": {
+    "code": 0,
+    "s": 3.41
+  },
+  "menu-arcade.test.mjs": {
+    "code": 0,
+    "s": 2.4
+  },
+  "mesures.test.mjs": {
+    "code": 0,
+    "s": 0.11
+  },
+  "meteo-couverts-physx.test.mjs": {
+    "code": 0,
+    "s": 5.22
+  },
+  "meteo-couverts-traits.test.mjs": {
+    "code": 0,
+    "s": 12.1
+  },
+  "meteo-reelle.test.mjs": {
+    "code": 0,
+    "s": 0.23
+  },
+  "meteo-toile.test.mjs": {
+    "code": 0,
+    "s": 0.28
+  },
+  "meteo.test.mjs": {
+    "code": 0,
+    "s": 0.2
+  },
+  "minimap-zoom.test.mjs": {
+    "code": 0,
+    "s": 0.53
+  },
+  "monaco-altimetrie.test.mjs": {
+    "code": 0,
+    "s": 5.82
+  },
+  "monaco-louis-ii.test.mjs": {
+    "code": 0,
+    "s": 0.36
+  },
+  "monaco-mesures.test.mjs": {
+    "code": 0,
+    "s": 2.96
+  },
+  "monaco-portail.test.mjs": {
+    "code": 0,
+    "s": 0.41
+  },
+  "monaco-revue-cartographie.test.mjs": {
+    "code": 0,
+    "s": 6.56
+  },
+  "monaco-revue.test.mjs": {
+    "code": 0,
+    "s": 4.58
+  },
+  "monaco-sources.test.mjs": {
+    "code": 0,
+    "s": 0.55
+  },
+  "monaco-voirie.test.mjs": {
+    "code": 0,
+    "s": 4.39
+  },
+  "moteur-emprise.test.mjs": {
+    "code": 0,
+    "s": 0.09
+  },
+  "nappes-decor.test.mjs": {
+    "code": 0,
+    "s": 0.59
+  },
+  "nature-integration.test.mjs": {
+    "code": 0,
+    "s": 0.06
+  },
+  "nature-preparation.test.mjs": {
+    "code": 0,
+    "s": 4.2
+  },
+  "navigation-menu.test.mjs": {
+    "code": 0,
+    "s": 0.16
+  },
+  "obstacles-degagement.test.mjs": {
+    "code": 0,
+    "s": 4.1
+  },
+  "obstacles.test.mjs": {
+    "code": 0,
+    "s": 0.85
+  },
+  "ombres.test.mjs": {
+    "code": 0,
+    "s": 10.11
+  },
+  "options-image.test.mjs": {
+    "code": 0,
+    "s": 1.15
+  },
+  "pacifique.test.mjs": {
+    "code": 0,
+    "s": 50.18
+  },
+  "parcours-ouvert.test.mjs": {
+    "code": 0,
+    "s": 2.62
+  },
+  "perte-rendu-webgpu.test.mjs": {
+    "code": 0,
+    "s": 0.17
+  },
+  "physique-205.test.mjs": {
+    "code": 0,
+    "s": 7.39
+  },
+  "physique-cycle-seances.test.mjs": {
+    "code": 0,
+    "s": 20.17
+  },
+  "physique-rallye-cimes.test.mjs": {
+    "code": 0,
+    "s": 15.65
+  },
+  "physique-rallye.test.mjs": {
+    "code": 0,
+    "s": 9.56
+  },
+  "physique-stands.test.mjs": {
+    "code": 0,
+    "s": 9.46
+  },
+  "physique-voitures.test.mjs": {
+    "code": 0,
+    "s": 2.21
+  },
+  "physx-autorite-reseau.test.mjs": {
+    "code": 0,
+    "s": 0.37
+  },
+  "physx-circuits.test.mjs": {
+    "code": 0,
+    "s": 28.7
+  },
+  "physx-cycle-vie.test.mjs": {
+    "code": 0,
+    "s": 0.45
+  },
+  "physx-degagement.test.mjs": {
+    "code": 0,
+    "s": 1.18
+  },
+  "physx-monde.test.mjs": {
+    "code": 0,
+    "s": 2.36
+  },
+  "physx-reseau.test.mjs": {
+    "code": 0,
+    "s": 0.17
+  },
+  "physx-stands.test.mjs": {
+    "code": 0,
+    "s": 31.91
+  },
+  "pieces.test.mjs": {
+    "code": 0,
+    "s": 1.81
+  },
+  "pierres-procedurales.test.mjs": {
+    "code": 0,
+    "s": 26.59
+  },
+  "pietraporzio-bdtre.test.mjs": {
+    "code": 0,
+    "s": 0.54
+  },
+  "pilote-commun.test.mjs": {
+    "code": 0,
+    "s": 4.54
+  },
+  "pilote-en-feu.test.mjs": {
+    "code": 0,
+    "s": 4.26
+  },
+  "pilote-expressions.test.mjs": {
+    "code": 0,
+    "s": 3.2
+  },
+  "pilote-exterieur.test.mjs": {
+    "code": 0,
+    "s": 25.23
+  },
+  "pilote-gestes-extremes.test.mjs": {
+    "code": 0,
+    "s": 41.97
+  },
+  "pilote-habitacle.test.mjs": {
+    "code": 0,
+    "s": 66.82
+  },
+  "pilote-poignets.test.mjs": {
+    "code": 0,
+    "s": 3.27
+  },
+  "pilote-surfaces.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "pilote-thorax.test.mjs": {
+    "code": 0,
+    "s": 4.25
+  },
+  "pistes-fluides-sauts.test.mjs": {
+    "code": 0,
+    "s": 4.73
+  },
+  "pneus-pilotes.test.mjs": {
+    "code": 0,
+    "s": 0.05
+  },
+  "pneus-reseau-integration.test.mjs": {
+    "code": 0,
+    "s": 0.12
+  },
+  "pneus-reseau.test.mjs": {
+    "code": 0,
+    "s": 0.07
+  },
+  "pneus-service-visuel.test.mjs": {
+    "code": 0,
+    "s": 2.1
+  },
+  "pneus.test.mjs": {
+    "code": 0,
+    "s": 0.08
+  },
+  "pontons-ouies-126ck.test.mjs": {
+    "code": 0,
+    "s": 1.33
+  },
+  "prairie-proche.test.mjs": {
+    "code": 0,
+    "s": 0.18
+  },
+  "prets-enligne.test.mjs": {
+    "code": 0,
+    "s": 1.35
+  },
+  "public.test.mjs": {
+    "code": 0,
+    "s": 5.08
+  },
+  "qualite.test.mjs": {
+    "code": 0,
+    "s": 0.09
+  },
+  "rallye-croisement.test.mjs": {
+    "code": 0,
+    "s": 70.17
+  },
+  "rallye-relief.test.mjs": {
+    "code": 0,
+    "s": 22.13
+  },
+  "rallye-traces.test.mjs": {
+    "code": 0,
+    "s": 4.05
+  },
+  "realisateur.test.mjs": {
+    "code": 0,
+    "s": 15.82
+  },
+  "records-physique.test.mjs": {
+    "code": 0,
+    "s": 0.09
+  },
+  "recul-physx.test.mjs": {
+    "code": 0,
+    "s": 1.61
+  },
+  "regard-arriere.test.mjs": {
+    "code": 0,
+    "s": 6.97
+  },
+  "relectures-phase2.test.mjs": {
+    "code": 0,
+    "s": 4.55
+  },
+  "relief-vallee.test.mjs": {
+    "code": 0,
+    "s": 45.79
+  },
+  "rendu-halo.test.mjs": {
+    "code": 0,
+    "s": 0.16
+  },
+  "reperes-virages.test.mjs": {
+    "code": 0,
+    "s": 417.98
+  },
+  "reprise-recul.test.mjs": {
+    "code": 0,
+    "s": 0.22
+  },
+  "resultats-course.test.mjs": {
+    "code": 0,
+    "s": 0.09
+  },
+  "retroviseurs-reflexion.test.mjs": {
+    "code": 0,
+    "s": 6.34
+  },
+  "rivaux-en-feu.test.mjs": {
+    "code": 0,
+    "s": 0.59
+  },
+  "roues-detail.test.mjs": {
+    "code": 0,
+    "s": 5.08
+  },
+  "route-des-cimes-decor.test.mjs": {
+    "code": 0,
+    "s": 4.83
+  },
+  "route-des-cimes.test.mjs": {
+    "code": 0,
+    "s": 3.92
+  },
+  "route-sans-fin-ancre.test.mjs": {
+    "code": 0,
+    "s": 0.14
+  },
+  "route-sans-fin-continuite.test.mjs": {
+    "code": 0,
+    "s": 8.35
+  },
+  "route-sans-fin-course.test.mjs": {
+    "code": 0,
+    "s": 1.54
+  },
+  "route-sans-fin-essence.test.mjs": {
+    "code": 0,
+    "s": 0.57
+  },
+  "route-sans-fin-fenetre.test.mjs": {
+    "code": 0,
+    "s": 1.1
+  },
+  "route-sans-fin-flux-nature.test.mjs": {
+    "code": 0,
+    "s": 13.2
+  },
+  "route-sans-fin-meteo.test.mjs": {
+    "code": 0,
+    "s": 3.79
+  },
+  "route-sans-fin-multi.test.mjs": {
+    "code": 0,
+    "s": 1.82
+  },
+  "route-sans-fin-seance.test.mjs": {
+    "code": 0,
+    "s": 4.35
+  },
+  "route-sans-fin-soleil.test.mjs": {
+    "code": 0,
+    "s": 11.53
+  },
+  "route-sans-fin-stations.test.mjs": {
+    "code": 0,
+    "s": 0.83
+  },
+  "route-sans-fin.test.mjs": {
+    "code": 0,
+    "s": 0.25
+  },
+  "russie.test.mjs": {
+    "code": 0,
+    "s": 26.51
+  },
+  "saisons-cache.test.mjs": {
+    "code": 0,
+    "s": 32.43
+  },
+  "saisons-circuits.test.mjs": {
+    "code": 0,
+    "s": 66.41
+  },
+  "saisons.test.mjs": {
+    "code": 0,
+    "s": 8.47
+  },
+  "salon-protocole.test.mjs": {
+    "code": 0,
+    "s": 4.71
+  },
+  "saute-vent-carrosserie.test.mjs": {
+    "code": 0,
+    "s": 4.92
+  },
+  "signalisation-rubans.test.mjs": {
+    "code": 0,
+    "s": 7.62
+  },
+  "sillage.test.mjs": {
+    "code": 0,
+    "s": 0.1
+  },
+  "simulation-sorties.test.mjs": {
+    "code": 0,
+    "s": 10.4
+  },
+  "solides-physx-geometrie.test.mjs": {
+    "code": 0,
+    "s": 21.17
+  },
+  "solides-physx-transport.test.mjs": {
+    "code": 0,
+    "s": 2.38
+  },
+  "solides-physx-wasm.test.mjs": {
+    "code": 0,
+    "s": 13.87
+  },
+  "sols-proceduraux.test.mjs": {
+    "code": 0,
+    "s": 320.38
+  },
+  "son-aspiration.test.mjs": {
+    "code": 0,
+    "s": 0.73
+  },
+  "son.test.mjs": {
+    "code": 0,
+    "s": 1.3
+  },
+  "split-screen.test.mjs": {
+    "code": 0,
+    "s": 0.22
+  },
+  "stands-pneus.test.mjs": {
+    "code": 0,
+    "s": 0.3
+  },
+  "stands.test.mjs": {
+    "code": 0,
+    "s": 12.67
+  },
+  "strategie-stands-decisions.test.mjs": {
+    "code": 0,
+    "s": 0.43
+  },
+  "strategie-stands-sortie-file.test.mjs": {
+    "code": 0,
+    "s": 5.36
+  },
+  "strategie-stands.test.mjs": {
+    "code": 0,
+    "s": 24.91
+  },
+  "survol-obstacles.test.mjs": {
+    "code": 0,
+    "s": 0.14
+  },
+  "terrain-corrections.test.mjs": {
+    "code": 0,
+    "s": 1.29
+  },
+  "titre-signature.test.mjs": {
+    "code": 0,
+    "s": 0.11
+  },
+  "trace-explicite.test.mjs": {
+    "code": 0,
+    "s": 2.13
+  },
+  "traces.test.mjs": {
+    "code": 0,
+    "s": 3.91
+  },
+  "trafic-civil.test.mjs": {
+    "code": 0,
+    "s": 1.59
+  },
+  "troll-assemble.test.mjs": {
+    "code": 0,
+    "s": 60.47
+  },
+  "troll-pilote.test.mjs": {
+    "code": 0,
+    "s": 0.49
+  },
+  "troncs.test.mjs": {
+    "code": 0,
+    "s": 1.06
+  },
+  "tunnel-transitions.test.mjs": {
+    "code": 0,
+    "s": 0.48
+  },
+  "tunnel.test.mjs": {
+    "code": 0,
+    "s": 0.75
+  },
+  "usure-integration.test.mjs": {
+    "code": 0,
+    "s": 0.55
+  },
+  "usure-pneus.test.mjs": {
+    "code": 0,
+    "s": 0.35
+  },
+  "usure-visuelle.test.mjs": {
+    "code": 0,
+    "s": 2.0
+  },
+  "vegetation.test.mjs": {
+    "code": 0,
+    "s": 17.32
+  },
+  "vibrations-signatures.test.mjs": {
+    "code": 0,
+    "s": 0.12
+  },
+  "vibrations.test.mjs": {
+    "code": 0,
+    "s": 0.12
+  },
+  "virages.test.mjs": {
+    "code": 0,
+    "s": 1.02
+  },
+  "visibilite-raycast.test.mjs": {
+    "code": 0,
+    "s": 0.1
+  },
+  "visiere-optique.test.mjs": {
+    "code": 0,
+    "s": 0.47
+  },
+  "visites-navigateur.test.mjs": {
+    "code": 0,
+    "s": 0.61
+  },
+  "visites-serveur.test.mjs": {
+    "code": 0,
+    "s": 1.1
+  },
+  "vitre-cadence.test.mjs": {
+    "code": 0,
+    "s": 0.56
+  },
+  "vitre-flux.test.mjs": {
+    "code": 0,
+    "s": 0.1
+  },
+  "vitre-impacts.test.mjs": {
+    "code": 0,
+    "s": 0.18
+  },
+  "vitre-integration.test.mjs": {
+    "code": 0,
+    "s": 0.11
+  },
+  "vitre-meteo.test.mjs": {
+    "code": 0,
+    "s": 4.98
+  },
+  "vitre.test.mjs": {
+    "code": 0,
+    "s": 3.2
+  },
+  "voiture-205.test.mjs": {
+    "code": 0,
+    "s": 27.35
+  },
+  "voiture-identite.test.mjs": {
+    "code": 0,
+    "s": 8.28
+  },
+  "voiture-permanents.test.mjs": {
+    "code": 0,
+    "s": 25.19
+  },
+  "voiture.test.mjs": {
+    "code": 0,
+    "s": 10.69
+  },
+  "xbox-pointeur.test.mjs": {
+    "code": 0,
+    "s": 0.04
+  }
+}

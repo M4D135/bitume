@@ -1,5 +1,11 @@
 # Lot 26 — animaux des abords
 
+## Population et visibilité en 0.2.405 — 2 décembre 2026
+
+Les dix circuits fixes accueillent 263 183 vertébrés et 1 359 500 insectes sur le décor estival Élevé, contre 2 545 et 13 595 en 0.2.402. Les nouveaux membres se répartissent en pâturages de trois à six brouteurs, bandes de neuf petits oiseaux et essaims de 99 insectes. Le jeu sélectionne les cellules du cockpit et des rétroviseurs avant de préparer leurs poses. Le suivi inclut les populations par circuit, le travail réellement soumis par vue et les mêmes prises en conduite et au pâturage sur les deux versions. [Réception 0.2.405](rapports/nature-stands-0.2.405/faune/RECEPTION.md)
+
+## Historique du lot 26
+
 David, 18/11 : « fais aussi des animaux PNJ pour décorer, ils font leur vie, bougent etc ; selon le biome animaux
 différents pour marquer l endroit, identité etc ». En plus de la petite faune de `src/faune.js` (insectes, lucioles),
 des bêtes visibles, propres à chaque biome, qui vivent leur vie hors de la chaussée et réagissent au peloton.

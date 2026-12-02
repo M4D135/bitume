@@ -1,0 +1,7 @@
+ok  replay indépendant p61 : 54 empreintes identiques sur darwin/arm64
+ok  val-brule-sec-12 : 18 empreintes exactes, 12 corps dynamiques, 78400 triangles de sol
+ok  port-sable-pluie-12 : 18 empreintes exactes, 12 corps dynamiques, 72138 triangles de sol
+ok  baikal-neige-12 : 18 empreintes exactes, 12 corps dynamiques, 112352 triangles de sol
+ok  référence native intégrale : scène, configurations, états, contacts, événements et bilans comparés sans substitution
+ok  sensibilité : un ulp sur pose, vitesse, usure ou événement change le hachage ; −0 distinct de +0
+ok  déterminisme p61 : 3 cas PhysX réels, 54 empreintes, aucune fixture historique modifiée

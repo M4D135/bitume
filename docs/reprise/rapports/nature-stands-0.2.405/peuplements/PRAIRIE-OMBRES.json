@@ -1,0 +1,47 @@
+{
+  "objet": "Diagnostic comparatif des ombres des brins. Poses identiques et ombres activées, HTML de travail avant le gel. Les mesures de la version finale se trouvent dans le rapport général.",
+  "avantLotsStatiques": {
+    "sha256": "5a8614197cb53ad657fd5dc40e739c9572fc38f4ac992e68f214548da67bf00e",
+    "backend": "webgl2",
+    "images": [
+      {
+        "nom": "feuillu-ensemble",
+        "triangles": 4481496,
+        "drawCalls": 1127,
+        "instances": 6460,
+        "lotsVisibles": 112,
+        "lotsOccultes": 0
+      }
+    ]
+  },
+  "apresRegroupement": {
+    "sha256": "06157f0ac1757c48973c3f0b392a9fb5afe0256c2ed30ef4b5efe5b9b30b0c92",
+    "backend": "webgl2",
+    "images": [
+      {
+        "nom": "feuillu-detail",
+        "triangles": 3683828,
+        "drawCalls": 955,
+        "instances": 6242,
+        "lotsVisibles": 116,
+        "lotsOccultes": 1690
+      },
+      {
+        "nom": "feuillu-ensemble",
+        "triangles": 4580724,
+        "drawCalls": 1124,
+        "instances": 6524,
+        "lotsVisibles": 120,
+        "lotsOccultes": 1813
+      },
+      {
+        "nom": "feuillu-cockpit",
+        "triangles": 5100136,
+        "drawCalls": 1401,
+        "instances": 8527,
+        "lotsVisibles": 156,
+        "lotsOccultes": 2296
+      }
+    ]
+  }
+}

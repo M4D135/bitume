@@ -1,5 +1,11 @@
 # Lot 4 : santé de la voiture et arrêts aux stands
 
+## 2 décembre 2026 · Techniciens et véhicule en feu
+
+La version livrée en 0.2.405 sépare la durée de l’échange des quatre pneus de celle des réparations et du plein. Le desserreur recule avec sa douille pour laisser le porteur retirer la roue dans l’axe. L’ancien pneu est rangé à l’écart du neuf. Une fois la voie libre, les mécaniciens attendent sur le côté. Le retour au garage commence quand la voiture a parcouru huit mètres depuis l’arrêt.
+
+Un incendie pris sur piste gagne même au ralenti et à l’arrêt. La voiture perd de la puissance ; le service complet au box rétablit l’intégrité du moteur. Sur circuit, un quart de la puissance reste disponible pour rentrer. En Route sans fin, le brasier peut entraîner la perte du véhicule. Les pompiers visent le capot de la 205 ou le moteur arrière de la F1. [Réception du stand](rapports/nature-stands-0.2.405/RECEPTION.md).
+
 Statut : **terminé** le 17 novembre 2026 (client 0.2.24). Rapport complet : `rapports/LOT4-2026-11-17.md`.
 
 Retenu : la santé vient de `B.degats.sante` (adhérence, traînée, roues, caisse) — pas d'un compteur d'affichage ; la

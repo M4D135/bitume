@@ -1,0 +1,61 @@
+{
+  "attempt": 1,
+  "conclusion": "success",
+  "createdAt": "2026-12-02T10:11:49Z",
+  "databaseId": 46858670616,
+  "headBranch": "main",
+  "headSha": "b6b9ea7e9dbbc235b955dd3ea100b6a0b07c2603",
+  "jobs": [
+    {
+      "name": "Démarrage du jeu publié dans Chrome WebGPU",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46858670616/job/143381830067",
+      "startedAt": "2026-12-02T10:11:51Z",
+      "completedAt": "2026-12-02T10:17:18Z"
+    },
+    {
+      "name": "Suites Node · lot 4/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46858670616/job/143381830578",
+      "startedAt": "2026-12-02T10:11:51Z",
+      "completedAt": "2026-12-02T10:18:34Z"
+    },
+    {
+      "name": "Suites Node · lot 1/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46858670616/job/143381830645",
+      "startedAt": "2026-12-02T10:11:51Z",
+      "completedAt": "2026-12-02T10:20:53Z"
+    },
+    {
+      "name": "Suites Node · lot 2/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46858670616/job/143381830657",
+      "startedAt": "2026-12-02T10:11:51Z",
+      "completedAt": "2026-12-02T10:16:03Z"
+    },
+    {
+      "name": "Suites Node · lot 3/4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46858670616/job/143381830786",
+      "startedAt": "2026-12-02T10:11:52Z",
+      "completedAt": "2026-12-02T10:15:54Z"
+    },
+    {
+      "name": "qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/M4D135/bitume/actions/runs/46858670616/job/143387232738",
+      "startedAt": "2026-12-02T10:20:55Z",
+      "completedAt": "2026-12-02T10:21:49Z"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-02T10:21:49Z",
+  "url": "https://github.com/M4D135/bitume/actions/runs/46858670616"
+}

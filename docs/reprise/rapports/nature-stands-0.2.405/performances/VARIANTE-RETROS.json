@@ -1,0 +1,32 @@
+[
+  {
+    "essai": "passages/ref402-debut-chrono-1-oui.json",
+    "version": "V0.2.402",
+    "sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+    "p95ImageMs": 22.8,
+    "pireImageMs": 28.4,
+    "p95CpuMs": 9.1,
+    "p95GpuPrincipalMs": 15.598,
+    "requetesGpuPerdues": 58
+  },
+  {
+    "essai": "passages/eco-df8b-chrono-1-oui.json",
+    "version": "V0.2.404",
+    "sha256": "df8b73f31de3a0ac0d0eb4eeea5c7439278b14e0364ae7aa1477d09e4df1b732",
+    "p95ImageMs": 24.9,
+    "pireImageMs": 30.3,
+    "p95CpuMs": 11.8,
+    "p95GpuPrincipalMs": 17.236,
+    "requetesGpuPerdues": 110
+  },
+  {
+    "essai": "passages/ref402-fin-chrono-1-oui.json",
+    "version": "V0.2.402",
+    "sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+    "p95ImageMs": 23.4,
+    "pireImageMs": 30.3,
+    "p95CpuMs": 13.9,
+    "p95GpuPrincipalMs": 15.466,
+    "requetesGpuPerdues": 77
+  }
+]

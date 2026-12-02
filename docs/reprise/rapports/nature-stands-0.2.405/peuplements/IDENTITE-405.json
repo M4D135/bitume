@@ -1,0 +1,103 @@
+{
+  "objet": "Identité du peuplement forestier et de la végétation basse des HTML livrés",
+  "html": {
+    "0.2.404": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+    "0.2.405": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9"
+  },
+  "modules": {
+    "forets.js": {
+      "role": "semis forestier, racines et LOD",
+      "sha256Commun": "e7bbfeba1098c6cf4677e5b7d40d427d099420af7f9e6b0af80ca5aa2db19002"
+    },
+    "bosquets.js": {
+      "role": "bosquets et emprises",
+      "sha256Commun": "29da7ac74cf77939bf191c615405dc7339eeba1795578630db57a70f4dfbaef0"
+    },
+    "botanique.js": {
+      "role": "formes botaniques",
+      "sha256Commun": "bd2ab440fa781e87f423f68422c56143b690cab24ee5187f817e022207671956"
+    },
+    "vegetation.js": {
+      "role": "semis de départ et densité",
+      "sha256Commun": "e939e08d63baf81471b3f26e55ff0db4ccc921cfa5d7b71689d8d8d3925e0d6c"
+    },
+    "prairie-proche.js": {
+      "role": "rangs de brins, fougères, fleurs, taillis, secteurs et masques",
+      "sha256Commun": "1550c393a595f9d8eb07fe841cc680eef6f4da1a8b415e9901347a85dca73ada"
+    },
+    "decor.js": {
+      "role": "production des lots, terrain et cultures",
+      "sha256Commun": "13db9f4074f4379029cb4678a0bec31853334edfa17395e03a8b37c135363426"
+    },
+    "route-sans-fin-flux.js": {
+      "role": "transport des lots entre fenêtres",
+      "sha256Commun": "44bf87b9ca38051283067aac6c727cca43ee189550214724be3024bc6a494677"
+    },
+    "route-sans-fin-fenetre.js": {
+      "role": "fenêtres",
+      "sha256Commun": "0e2a670cd40f597f94d526e8a5b99fc1dd2c4fb67da1f48f5ab1480cabdd5a5d"
+    },
+    "saisons.js": {
+      "role": "habitats et pigments mixtes",
+      "sha256Commun": "e6db1c4d1058342ac6e43ea736a1f432c2a0fc0fa49270da6111966887b8bb7d"
+    },
+    "visibilite-raycast.js": {
+      "role": "masques par caméra",
+      "sha256Commun": "6bd7f73a51cf8b8fd1972c05b37015abcf0f70f551933541066091f930923696"
+    },
+    "moteur/renderer.js": {
+      "role": "instanciation et sélection du champ FERRO/WebGL2",
+      "sha256Commun": "4ce67df2c395f25148d264d1b00131794c37c53ade0c605790e0d561faffc5e5"
+    },
+    "ferro/webgpu-renderer.js": {
+      "role": "instanciation et visibilité WebGPU",
+      "sha256Commun": "ec4dd55d52cf3ca13eb23ccfefd4e2cdd667330911ecfd0eed0603b2404e3342"
+    },
+    "graphismes.js": {
+      "role": "profils et seuils",
+      "sha256Commun": "9b2605cd4cecf4b1527821e6c60de6b2f74e68db1b7fb44515745a9253e01e85"
+    }
+  },
+  "comparaison": {
+    "modulesParHTML": 125,
+    "identiquesOctetPourOctet": 123,
+    "differents": [
+      "faune-colonies.js",
+      "jeu.js"
+    ],
+    "jeu.js": {
+      "sha256_404": "78531c730fc6ffe65e048afb4f13debc3c9eaa77392eb4997541651cf1d2f6dc",
+      "sha256_405": "1311d4f27d205e34dd01e6dc735dfbb4dc767d30aafefeb1dccb36e89185cf5a",
+      "seuleDifference": "Valeur littérale de REVISION_PISTES",
+      "identiteApresRemplacementDuLitteral": true
+    },
+    "faune-colonies.js": "Ajustement des essaims diurnes et nocturnes en Route sans fin. Aucune intervention sur les plantations, leurs poses ou les lots de rendu."
+  },
+  "recensementConserve": {
+    "low": {
+      "couplesCircuitProfil": 11,
+      "arbres": 15772199,
+      "brins": 828099,
+      "minimumArbresParRapportAuTemoin402": 619.2788
+    },
+    "medium": {
+      "couplesCircuitProfil": 11,
+      "arbres": 18505063,
+      "brins": 1728070004,
+      "minimumArbresParRapportAuTemoin402": 214.7732
+    },
+    "high": {
+      "couplesCircuitProfil": 11,
+      "arbres": 16052461,
+      "brins": 3693667566,
+      "minimumArbresParRapportAuTemoin402": 119.4511
+    },
+    "ultra": {
+      "couplesCircuitProfil": 11,
+      "arbres": 19747201,
+      "brins": 5663821541,
+      "minimumArbresParRapportAuTemoin402": 106.5253
+    }
+  },
+  "portee": "Dix tracés du catalogue et fenêtre initiale de Route sans fin à graine 18496, par profil. Les 44 cas de 0.2.404 sont reportés par identité démontrée du code et des données."
+}

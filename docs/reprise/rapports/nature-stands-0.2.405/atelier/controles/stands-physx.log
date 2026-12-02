@@ -1,0 +1,25 @@
+✔ PhysX : le limiteur ralentit réellement la voiture, même accélérateur tenu (72.721125ms)
+✔ PhysX : service immobile complet, quatre pneus changés ensemble seulement à son terme (52.108041ms)
+✔ PhysX : une impulsion pendant le service l’annule et garde les pneus usés (2.640708ms)
+✔ PhysX : val-brule, trajet IA complet vers le vrai garage puis sortie sous sec (1136.523791ms)
+✔ PhysX : val-brule, trajet IA complet vers le vrai garage puis sortie sous pluie (650.745875ms)
+✔ PhysX : val-brule, trajet IA complet vers le vrai garage puis sortie sous neige (662.181042ms)
+✔ PhysX : route-des-cimes, trajet IA complet vers le vrai garage puis sortie sous sec (1273.81825ms)
+✔ PhysX : route-des-cimes, trajet IA complet vers le vrai garage puis sortie sous pluie (711.519875ms)
+✔ PhysX : route-des-cimes, trajet IA complet vers le vrai garage puis sortie sous neige (721.78725ms)
+✔ PhysX : IA en feu sur pneus neufs au dernier tour, extinction et réparation au vrai box (502.854291ms)
+✔ PhysX : classement à la fermeture de course, IA saine (306.757917ms)
+✔ PhysX : classement à la fermeture de course, IA en feu en approche (346.882375ms)
+✔ PhysX : file à 8 m, val-brule, sec, retour en course sans contact ni replacement (480.044167ms)
+✔ PhysX : file à 10 m, val-brule, sec, retour en course sans contact ni replacement (437.492542ms)
+✔ PhysX : file à 8 m, val-brule, pluie, retour en course sans contact ni replacement (442.018875ms)
+✔ PhysX : file à 8 m, val-brule, neige, retour en course sans contact ni replacement (440.070833ms)
+✔ PhysX : file à 8 m, haut-col, sec, retour en course sans contact ni replacement (870.220833ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9118.454417

@@ -1,0 +1,615 @@
+{
+  "machine": "MacBook Air M5, 10 cœurs GPU, macOS 27.2.1 / 26B131, Google Chrome 158.0.8127.37",
+  "methode": "Chrome headless avec rendu WebGPU matériel Apple Metal et document visible. Horloge réelle, 2 passages par réglage, 3 s de chauffe et 12 s de mesure par passage. Les timestamps GPU portent sur le rendu principal ; l’intervalle entre images et la boucle CPU comprennent les rétros. Prélèvements GPU incomplets indiqués dans chaque ligne. Les plages courtes décrivent ces trajets et la charge concurrente du poste peut affecter les pointes.",
+  "scene": "Grand Huit graine de circuit 359, séance 18496, F1 IA, cockpit 1280×800 DPR 1, high (Fine), été, soleil, départ s=160 à 44 m/s",
+  "versions": {
+    "temoin": {
+      "version": "V0.2.402",
+      "sha256": "568a12e41587fe9fb36b20fc173fc9eb9a711292f0277c7178d1fad4391725c6",
+      "passages": [
+        {
+          "essai": "temoin-chrono-1-non.json",
+          "retro": "non",
+          "gpu": {
+            "n": 720,
+            "p50": 12.648,
+            "p95": 14.877,
+            "p99": 16.187,
+            "max": 17.498,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 720,
+            "p50": 2.3,
+            "p95": 3.3,
+            "p99": 4.1,
+            "max": 5.1,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 719,
+            "p50": 16.6,
+            "p95": 17.5,
+            "p99": 17.8,
+            "max": 18.4,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 0,
+          "trajet": [
+            282.9949456865545,
+            705.19195404325
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 899,
+              "drawCalls": 1039.5016685205785,
+              "triangles": 6241886.491657397,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1028.9666666666667,
+              "trianglesParImage": 4933503.875
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            }
+          },
+          "erreurs": []
+        },
+        {
+          "essai": "temoin-chrono-2-oui.json",
+          "retro": "oui",
+          "gpu": {
+            "n": 637,
+            "p50": 11.076,
+            "p95": 14.483,
+            "p99": 16.056,
+            "max": 16.646,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 694,
+            "p50": 5.8,
+            "p95": 9.5,
+            "p99": 12.7,
+            "max": 16.6,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 693,
+            "p50": 16.9,
+            "p95": 20.4,
+            "p99": 22,
+            "max": 22.4,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 57,
+          "trajet": [
+            282.9949456865545,
+            705.19195404325
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 871,
+              "drawCalls": 1044.0642939150403,
+              "triangles": 6185041.732491389,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1030.7541666666666,
+              "trianglesParImage": 4939148.575
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 867,
+              "drawCalls": 181.3910034602076,
+              "triangles": 1410263.6562860438,
+              "rendusParImage": 1,
+              "drawCallsParImage": 185.04583333333332,
+              "trianglesParImage": 1208254.9333333333
+            }
+          },
+          "erreurs": []
+        },
+        {
+          "essai": "temoin-chrono-3-oui.json",
+          "retro": "oui",
+          "gpu": {
+            "n": 624,
+            "p50": 10.224,
+            "p95": 15.073,
+            "p99": 16.318,
+            "max": 17.17,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 690,
+            "p50": 5.1,
+            "p95": 7.9,
+            "p99": 9.4,
+            "max": 11.2,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 689,
+            "p50": 16.9,
+            "p95": 20.9,
+            "p99": 22.8,
+            "max": 24.1,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 66,
+          "trajet": [
+            282.427730204083,
+            705.19195404325
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 864,
+              "drawCalls": 1044.0555555555557,
+              "triangles": 6140401.355324074,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1030.75,
+              "trianglesParImage": 4939149.508333334
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 859,
+              "drawCalls": 182.13853317811407,
+              "triangles": 1414432.3899883586,
+              "rendusParImage": 1,
+              "drawCallsParImage": 185.04583333333332,
+              "trianglesParImage": 1208254.9333333333
+            }
+          },
+          "erreurs": []
+        },
+        {
+          "essai": "temoin-chrono-4-non.json",
+          "retro": "non",
+          "gpu": {
+            "n": 685,
+            "p50": 13.435,
+            "p95": 17.957,
+            "p99": 19.268,
+            "max": 21.496,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 709,
+            "p50": 3.6,
+            "p95": 7.5,
+            "p99": 9.8,
+            "max": 11.6,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 708,
+            "p50": 16.7,
+            "p95": 18.8,
+            "p99": 32.9,
+            "max": 36.1,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 24,
+          "trajet": [
+            282.9949456865545,
+            705.19195404325
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 888,
+              "drawCalls": 1040.2533783783783,
+              "triangles": 6200622.036036036,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1029,
+              "trianglesParImage": 4933574.008333334
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            }
+          },
+          "erreurs": []
+        }
+      ],
+      "plages": {
+        "non": {
+          "intervalleP95": [
+            17.5,
+            18.8
+          ],
+          "pointe": [
+            18.4,
+            36.1
+          ],
+          "cpuP95": [
+            3.3,
+            7.5
+          ],
+          "gpuP95": [
+            14.877,
+            17.957
+          ],
+          "rendusRetro": [
+            0,
+            0
+          ]
+        },
+        "oui": {
+          "intervalleP95": [
+            20.4,
+            20.9
+          ],
+          "pointe": [
+            22.4,
+            24.1
+          ],
+          "cpuP95": [
+            7.9,
+            9.5
+          ],
+          "gpuP95": [
+            14.483,
+            15.073
+          ],
+          "rendusRetro": [
+            867,
+            859
+          ]
+        }
+      }
+    },
+    "v403": {
+      "version": "V0.2.403",
+      "sha256": "259d214ded1c129054da22b862a74b9766a640ff0db019e99d334e4ed134db52",
+      "passages": [
+        {
+          "essai": "v403-chrono-1-non.json",
+          "retro": "non",
+          "gpu": {
+            "n": 720,
+            "p50": 13.435,
+            "p95": 14.418,
+            "p99": 15.139,
+            "max": 17.76,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 720,
+            "p50": 3,
+            "p95": 4.8,
+            "p99": 6.3,
+            "max": 7.9,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 719,
+            "p50": 16.6,
+            "p95": 18.1,
+            "p99": 18.6,
+            "max": 20.8,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 0,
+          "trajet": [
+            283.8469526367476,
+            706.0650757187923
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 901,
+              "drawCalls": 1039.5948945615983,
+              "triangles": 5325790.534961155,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1028.4708333333333,
+              "trianglesParImage": 4195741.470833333
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            }
+          },
+          "erreurs": []
+        },
+        {
+          "essai": "v403-chrono-2-oui.json",
+          "retro": "oui",
+          "gpu": {
+            "n": 720,
+            "p50": 10.682,
+            "p95": 12.976,
+            "p99": 13.828,
+            "max": 14.877,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 720,
+            "p50": 3.2,
+            "p95": 4.6,
+            "p99": 6.5,
+            "max": 8.3,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 719,
+            "p50": 16.6,
+            "p95": 18.1,
+            "p99": 18.6,
+            "max": 19,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 0,
+          "trajet": [
+            283.56072348592124,
+            705.7906551443575
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 900,
+              "drawCalls": 1041.9922222222222,
+              "triangles": 5334398.073333333,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1030.5458333333333,
+              "trianglesParImage": 4213013.570833334
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 894,
+              "drawCalls": 182.82662192393735,
+              "triangles": 1229683.4194630873,
+              "rendusParImage": 1,
+              "drawCallsParImage": 185.275,
+              "trianglesParImage": 1037500.1458333334
+            }
+          },
+          "erreurs": []
+        },
+        {
+          "essai": "v403-chrono-3-oui.json",
+          "retro": "oui",
+          "gpu": {
+            "n": 718,
+            "p50": 10.355,
+            "p95": 12.517,
+            "p99": 13.763,
+            "max": 14.877,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 718,
+            "p50": 3.1,
+            "p95": 4.5,
+            "p99": 5.6,
+            "max": 10.4,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 717,
+            "p50": 16.6,
+            "p95": 18.5,
+            "p99": 19.5,
+            "max": 35.9,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 0,
+          "trajet": [
+            283.56072348592124,
+            705.7906551443575
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 897,
+              "drawCalls": 1041.823857302118,
+              "triangles": 5330272.969899666,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1030.5333333333333,
+              "trianglesParImage": 4213012.170833333
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 892,
+              "drawCalls": 182.7847533632287,
+              "triangles": 1228245.441704036,
+              "rendusParImage": 1,
+              "drawCallsParImage": 185.275,
+              "trianglesParImage": 1037500.1458333334
+            }
+          },
+          "erreurs": []
+        },
+        {
+          "essai": "v403-chrono-4-non.json",
+          "retro": "non",
+          "gpu": {
+            "n": 720,
+            "p50": 12.583,
+            "p95": 13.894,
+            "p99": 14.811,
+            "max": 16.843,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "cpu": {
+            "n": 720,
+            "p50": 3.1,
+            "p95": 4.8,
+            "p99": 6.1,
+            "max": 7.9,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "intervalle": {
+            "n": 719,
+            "p50": 16.6,
+            "p95": 18.3,
+            "p99": 18.7,
+            "max": 19.5,
+            "plus50": 0,
+            "plus100": 0
+          },
+          "requetesGPUperdues": 0,
+          "trajet": [
+            283.56072348592124,
+            705.7906551443575
+          ],
+          "vuesDepuisChauffe": {
+            "principale": {
+              "images": 900,
+              "drawCalls": 1039.5677777777778,
+              "triangles": 5331433.144444444,
+              "rendusParImage": 1,
+              "drawCallsParImage": 1028.8458333333333,
+              "trianglesParImage": 4207725.520833333
+            },
+            "joueur2": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            },
+            "retro": {
+              "images": 0,
+              "drawCalls": 0,
+              "triangles": 0,
+              "rendusParImage": 0,
+              "drawCallsParImage": 0,
+              "trianglesParImage": 0
+            }
+          },
+          "erreurs": []
+        }
+      ],
+      "plages": {
+        "non": {
+          "intervalleP95": [
+            18.1,
+            18.3
+          ],
+          "pointe": [
+            19.5,
+            20.8
+          ],
+          "cpuP95": [
+            4.8,
+            4.8
+          ],
+          "gpuP95": [
+            13.894,
+            14.418
+          ],
+          "rendusRetro": [
+            0,
+            0
+          ]
+        },
+        "oui": {
+          "intervalleP95": [
+            18.1,
+            18.5
+          ],
+          "pointe": [
+            19,
+            35.9
+          ],
+          "cpuP95": [
+            4.5,
+            4.6
+          ],
+          "gpuP95": [
+            12.517,
+            12.976
+          ],
+          "rendusRetro": [
+            894,
+            892
+          ]
+        }
+      }
+    }
+  }
+}

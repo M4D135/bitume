@@ -1,0 +1,73 @@
+{
+  "html404": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+  "html405": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "methode": "Comparaison stricte des observations des mêmes scènes. La totalité des poses, événements, textes, commandes de service et distances est identique. Les empreintes des JPEG ci-dessous identifient chaque prise.",
+  "prises": [
+    {
+      "prise": "f1/01-echange.jpg",
+      "sha256Image404": "aac8446a17baae064340719bb6b641690bfe2b0a9792784f7e7a340a5a70cbeb",
+      "sha256Image405": "aac8446a17baae064340719bb6b641690bfe2b0a9792784f7e7a340a5a70cbeb",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "f1/02-vert-immobile.jpg",
+      "sha256Image404": "f48b81ecbe099ca627a19224e898e7dd5af9de2e36b75687cb9259fd8d3ee8a4",
+      "sha256Image405": "046d4324e828749b6e97311d9af960eca367f7cd8328c215a6e163e8d35b3e85",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "f1/03-voiture-partie.jpg",
+      "sha256Image404": "4942a636c5e437f16da479aec03dbefe75262e1ea29971365c07c12590da9ae8",
+      "sha256Image405": "dfe11ba1a9e9377ce7f4161ae6b4bfdd9b5f1224b7c70201078a18a316a24a26",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "205/00-extincteurs-205.jpg",
+      "sha256Image404": "0dfa5759d8b10664a7e5adf356e2eb93626c71401bbfa162995349d82082c908",
+      "sha256Image405": "db03aca07df6df51777e450f7e0f88b3be6ed317cbb868ff6d2b1a29633e4b7f",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "205/01-echange.jpg",
+      "sha256Image404": "d10d02620dff78b4177ae82735cb6f6dcf38a88137092e4762b1b4c8bd2931e5",
+      "sha256Image405": "b3167b3465243b16372fa1a623ec62a91e3b1950ff062ac4b271374775861ca9",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "205/02-vert-immobile.jpg",
+      "sha256Image404": "6c8f8ce707a5da0e68b9bb4e1d004a2960bca727541eba7449675159da3b3372",
+      "sha256Image405": "2493fe229462684632de500f378ff85ef041ae044687aa442870661d4d87244e",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "205/03-voiture-partie.jpg",
+      "sha256Image404": "9c995915fbdc2943aa5906c34b85b7a90e86e9f6ad506e05066c34fa02e07521",
+      "sha256Image405": "f6ca28367a76d90287729c65174c6abfd511782f5d81da3f16922d39c98b3b46",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "205/00-alerte-piste.jpg",
+      "sha256Image404": "f28e318472b7ac5c5c3cbc6cf2ed3fc43aac607f4e9ad35e8954b83edffff053",
+      "sha256Image405": "7186fc8618304968074e1e32d0005b031bb21bbb6db5f6b5fa24c20eea72cd27",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "longues-ombres/01-echange.jpg",
+      "sha256Image404": "0e8c0f4241c9ddfb42e6e039e7599d08f4adf693159c3ccb0da72593ad7ba9c4",
+      "sha256Image405": "763d475958b66693b409f2e32f4f6157b26777738e84b69695d561063108c4d8",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "longues-ombres/02-vert-immobile.jpg",
+      "sha256Image404": "2e1f3724f82f94184d37e0dc2527ebe27ce855d9d32cbb18a53ca59da9bd5795",
+      "sha256Image405": "cb6a646ef33e66b3efab75af2bf7a007e7a676f446e87d87f9b0c1cbd5cbaf61",
+      "mesuresIdentiques": true
+    },
+    {
+      "prise": "longues-ombres/03-voiture-partie.jpg",
+      "sha256Image404": "371e225d9931c4a6d8913deaf490a043358521b76f88b1e58b16dfd1641c65b4",
+      "sha256Image405": "aa1f2efea87fdc3906822c8d33f7fc172140bce792730db4a1824eeae3e94ab6",
+      "mesuresIdentiques": true
+    }
+  ]
+}

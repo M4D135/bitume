@@ -1,0 +1,9 @@
+ok essences, variantes et formes mémoïsées ; couleurs et bois restent indépendants
+ok toutes les faces sont finies, unitaires, orientées et dans le cube de culling
+ok les feuilles sont de petits organes à deux faces, avec plis et orientations variées
+ok le bois est orienté vers l’extérieur et se subdivise sans couronne opaque
+ok coûts de détail bornés, LOD allégé et pieds/cimes inchangés
+ok le feuillu Fine concentre le détail dans les pousses et le pigment clair en périphérie
+ok instances regroupées par matière, même pose, même squelette en hiver et deux pigments
+ok installation complète, sans formes absentes ni réévaluation en course
+{"controles":8,"comptes":{"feuillu":{"low":{"pieds":1,"branches":35,"rameaux":30,"feuilles":150,"pointes":36,"proche":1104,"loin":355},"medium":{"pieds":1,"branches":91,"rameaux":84,"feuilles":840,"pointes":92,"proche":4837,"loin":827},"high":{"pieds":1,"branches":225,"rameaux":216,"feuilles":2880,"pointes":226,"proche":15232,"loin":1203}},"pin":{"low":{"pieds":1,"branches":35,"rameaux":30,"feuilles":150,"pointes":36,"proche":1180,"loin":480},"medium":{"pieds":1,"branches":91,"rameaux":84,"feuilles":840,"pointes":92,"proche":4872,"loin":1107},"high":{"pieds":1,"branches":144,"rameaux":135,"feuilles":2322,"pointes":145,"proche":11889,"loin":1635}},"conifere":{"low":{"pieds":1,"branches":36,"rameaux":36,"feuilles":228,"pointes":37,"proche":1398,"loin":483},"medium":{"pieds":1,"branches":120,"rameaux":120,"feuilles":1032,"pointes":121,"proche":5720,"loin":1335},"high":{"pieds":1,"branches":378,"rameaux":378,"feuilles":4428,"pointes":379,"proche":22986,"loin":2337}}}}

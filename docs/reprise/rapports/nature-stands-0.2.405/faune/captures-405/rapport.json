@@ -1,0 +1,344 @@
+{
+  "sha256": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "scenes": [
+    {
+      "id": "cockpit",
+      "pose": null,
+      "repere": {
+        "depart": 5750,
+        "cible": [
+          -1933.9700210908054,
+          2.25666920495929,
+          1680
+        ],
+        "espece": "islandais",
+        "individus": 6,
+        "distance": 65.83792360560025
+      },
+      "reference": {
+        "graine": 31,
+        "circuit": 4,
+        "circuitId": "nord-atlantique",
+        "graineCircuit": 223,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "high",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 5750,
+        "vitesse": 18,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false,
+        "vitesse": 17.747367411200738,
+        "s": 5751.935258653284,
+        "oiseaux": {
+          "cases": 135,
+          "sites": 16,
+          "groupes": 37,
+          "individus": 333,
+          "triangles": 1764,
+          "objets": 37
+        },
+        "brouteurs": {
+          "cases": 99,
+          "sites": 11,
+          "groupes": 5,
+          "individus": 24,
+          "triangles": 17760,
+          "objets": 144
+        },
+        "insectes": {
+          "cases": 0,
+          "sites": 0,
+          "groupes": 0,
+          "individus": 0,
+          "triangles": 0,
+          "objets": 0
+        },
+        "triangles": 2033701
+      }
+    },
+    {
+      "id": "pature",
+      "pose": {
+        "pos": [
+          -1924.4363000839276,
+          2.3860987080949747,
+          1668.4194920766395
+        ],
+        "yaw": -2.4528312904122735,
+        "pitch": -0.008628419408482434,
+        "fov": 48,
+        "roll": 0
+      },
+      "repere": {
+        "depart": 5750,
+        "cible": [
+          -1933.9700210908054,
+          2.25666920495929,
+          1680
+        ],
+        "espece": "islandais",
+        "individus": 6,
+        "distance": 65.83792360560025
+      },
+      "reference": {
+        "graine": 31,
+        "circuit": 4,
+        "circuitId": "nord-atlantique",
+        "graineCircuit": 223,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "high",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 5750,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false,
+        "vitesse": -0.04565015133407081,
+        "s": 5749.997292158841,
+        "oiseaux": {
+          "cases": 41,
+          "sites": 8,
+          "groupes": 19,
+          "individus": 171,
+          "triangles": 4788,
+          "objets": 19
+        },
+        "brouteurs": {
+          "cases": 29,
+          "sites": 3,
+          "groupes": 3,
+          "individus": 14,
+          "triangles": 21248,
+          "objets": 116
+        },
+        "insectes": {
+          "cases": 0,
+          "sites": 0,
+          "groupes": 0,
+          "individus": 0,
+          "triangles": 0,
+          "objets": 0
+        },
+        "triangles": 1389628
+      }
+    },
+    {
+      "id": "bande",
+      "pose": {
+        "pos": [
+          155.2355010870099,
+          4.234878717921674,
+          -232.5
+        ],
+        "yaw": -0.9272952180016122,
+        "pitch": -0.039978687123290044,
+        "fov": 48,
+        "roll": 0
+      },
+      "repere": null,
+      "reference": {
+        "graine": 31,
+        "circuit": 9,
+        "circuitId": "grand-huit",
+        "graineCircuit": 359,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "high",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 822,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false,
+        "vitesse": 0.00024005382464508,
+        "s": 821.9999963348364,
+        "oiseaux": {
+          "cases": 14,
+          "sites": 1,
+          "groupes": 4,
+          "individus": 36,
+          "triangles": 1008,
+          "objets": 4
+        },
+        "brouteurs": {
+          "cases": 10,
+          "sites": 0,
+          "groupes": 0,
+          "individus": 0,
+          "triangles": 0,
+          "objets": 0
+        },
+        "insectes": {
+          "cases": 0,
+          "sites": 0,
+          "groupes": 0,
+          "individus": 0,
+          "triangles": 0,
+          "objets": 0
+        },
+        "triangles": 2053976
+      }
+    },
+    {
+      "id": "prairie",
+      "pose": {
+        "pos": [
+          -70.93491706095273,
+          1.0851803340559179,
+          110.17750967552995
+        ],
+        "yaw": -0.9272952180016115,
+        "pitch": -0.12435499454676127,
+        "fov": 48,
+        "roll": 0
+      },
+      "repere": null,
+      "reference": {
+        "graine": 31,
+        "circuit": 9,
+        "circuitId": "grand-huit",
+        "graineCircuit": 359,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "high",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 822,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false,
+        "vitesse": 0.00024005382464508,
+        "s": 821.9999963348364,
+        "oiseaux": {
+          "cases": 25,
+          "sites": 2,
+          "groupes": 9,
+          "individus": 81,
+          "triangles": 2268,
+          "objets": 9
+        },
+        "brouteurs": {
+          "cases": 15,
+          "sites": 0,
+          "groupes": 0,
+          "individus": 0,
+          "triangles": 0,
+          "objets": 0
+        },
+        "insectes": {
+          "cases": 1,
+          "sites": 1,
+          "groupes": 11,
+          "individus": 1089,
+          "triangles": 13068,
+          "objets": 11
+        },
+        "triangles": 4481702
+      }
+    }
+  ],
+  "erreurs": []
+}

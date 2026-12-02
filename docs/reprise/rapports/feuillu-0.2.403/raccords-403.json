@@ -1,0 +1,308 @@
+{
+  "html": "feuillu-403.html",
+  "sha256": "259d214ded1c129054da22b862a74b9766a640ff0db019e99d334e4ed134db52",
+  "scenes": [
+    {
+      "vue": "entree",
+      "pose": {
+        "pos": [
+          370.50595212577485,
+          2.049914235041898,
+          -14.350688019156028
+        ],
+        "yaw": 1.1534753682239505,
+        "pitch": -0.017394867988098302,
+        "fov": 66,
+        "roll": 0
+      },
+      "repere": {
+        "s": 388.6385003113344,
+        "target": [
+          413.9312597563529,
+          1.223539466483798,
+          -33.60386545056227
+        ],
+        "terminal": {
+          "x": 385.49034221130944,
+          "y": 0.8599405332671203,
+          "z": -19.14439750519606,
+          "cap": -0.34091696159603063,
+          "pente": 0.0051869846120193575,
+          "s": 388.6385003113344,
+          "courbure": -0.007907809869105898,
+          "yTrace": 0.8599405332671203
+        }
+      },
+      "reference": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 800,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false
+      }
+    },
+    {
+      "vue": "sortie",
+      "pose": {
+        "pos": [
+          967.4836857925242,
+          56.7576692723382,
+          -1479.2765087939695
+        ],
+        "yaw": 1.3199346549016704,
+        "pitch": 0.03359558661446321,
+        "fov": 66,
+        "roll": 0
+      },
+      "repere": {
+        "s": 2136.2687400373716,
+        "target": [
+          1002.9100077501006,
+          57.9867571341577,
+          -1488.354857205275
+        ],
+        "terminal": {
+          "x": 982.7279337717724,
+          "y": 56.394008952426354,
+          "z": -1484.0308008102859,
+          "cap": -0.2883900094534896,
+          "pente": 0.04668574022324288,
+          "s": 2136.2687400373716,
+          "courbure": 0.0017387823847272753,
+          "yTrace": 56.394008952426354
+        }
+      },
+      "reference": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 800,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false
+      }
+    },
+    {
+      "vue": "entree-survol",
+      "pose": {
+        "pos": [
+          444.18593773947106,
+          34.66935672430947,
+          2.409643621634828
+        ],
+        "yaw": -0.16579073591488563,
+        "pitch": -0.5536813222069977,
+        "fov": 66,
+        "roll": 0
+      },
+      "repere": {
+        "s": 388.6385003113344,
+        "target": [
+          435.10916256060415,
+          0.6693567243094726,
+          -51.836205550005076
+        ],
+        "terminal": {
+          "x": 385.49034221130944,
+          "y": 0.8599405332671203,
+          "z": -19.14439750519606,
+          "cap": -0.34091696159603063,
+          "pente": 0.0051869846120193575,
+          "s": 388.6385003113344,
+          "courbure": -0.007907809869105898,
+          "yTrace": 0.8599405332671203
+        }
+      },
+      "reference": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 800,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false
+      }
+    },
+    {
+      "vue": "sortie-survol",
+      "pose": {
+        "pos": [
+          973.652918633216,
+          87.29768712218046,
+          -1436.2020684428346
+        ],
+        "yaw": -1.0388163126706915,
+        "pitch": -0.5536813222069975,
+        "fov": 66,
+        "roll": 0
+      },
+      "repere": {
+        "s": 2136.2687400373716,
+        "target": [
+          926.2536757138931,
+          53.297687122180456,
+          -1464.1003080051264
+        ],
+        "terminal": {
+          "x": 982.7279337717724,
+          "y": 56.394008952426354,
+          "z": -1484.0308008102859,
+          "cap": -0.2883900094534896,
+          "pente": 0.04668574022324288,
+          "s": 2136.2687400373716,
+          "courbure": 0.0017387823847272753,
+          "yTrace": 56.394008952426354
+        }
+      },
+      "reference": {
+        "graine": 31,
+        "circuit": 5,
+        "circuitId": "route-des-cimes",
+        "graineCircuit": 181,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "soleil",
+        "forcePluie": "forte",
+        "mouille": 0,
+        "depart": 800,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": {
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728
+        }
+      },
+      "render": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "etat": {
+        "ecran": "course",
+        "perdu": false
+      }
+    }
+  ],
+  "erreurs": [],
+  "horloge": "commandée, aucune mesure de débit"
+}

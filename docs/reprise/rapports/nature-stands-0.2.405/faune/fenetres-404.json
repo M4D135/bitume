@@ -1,0 +1,738 @@
+{
+  "sha256": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+  "conditions": {
+    "organique": true,
+    "qualite": "high",
+    "vegetation": true,
+    "vegetationQualite": "high",
+    "saison": "ete",
+    "decorProgressif": true,
+    "decorCinema": true,
+    "neigeVolume": true,
+    "solsProceduraux": true,
+    "matieres": true,
+    "horizon": "complet"
+  },
+  "circuits": [
+    {
+      "id": "sans-fin",
+      "graine": 31,
+      "fenetre": {
+        "abscisse": 0,
+        "k0": 0,
+        "k1": 3
+      },
+      "vertebres": 34907,
+      "vertebresHistoriques": 108,
+      "brouteurs": 527,
+      "patures": 121,
+      "oiseauxColoniaux": 34272,
+      "cellulesOiseaux": 476,
+      "insectesAnimes": 357,
+      "insectesColoniaux": 35343,
+      "insectes": 35700,
+      "stations": 43,
+      "maxBandes": 40,
+      "maxEssaims": 2,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 81,
+      "maxObjets": 172,
+      "maxTriangles": 23796,
+      "posesMoyennes": 50.27906976744186,
+      "preparationColoniesCpuMs": {
+        "p50": 0.213,
+        "p95": 0.708
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 31,
+      "fenetre": {
+        "abscisse": 2400,
+        "k0": 0,
+        "k1": 4
+      },
+      "vertebres": 47242,
+      "vertebresHistoriques": 169,
+      "brouteurs": 849,
+      "patures": 194,
+      "oiseauxColoniaux": 46224,
+      "cellulesOiseaux": 642,
+      "insectesAnimes": 662,
+      "insectesColoniaux": 65538,
+      "insectes": 66200,
+      "stations": 60,
+      "maxBandes": 40,
+      "maxEssaims": 2,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 81,
+      "maxObjets": 184,
+      "maxTriangles": 23888,
+      "posesMoyennes": 51.93333333333333,
+      "preparationColoniesCpuMs": {
+        "p50": 0.191,
+        "p95": 0.71
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 31,
+      "fenetre": {
+        "abscisse": 5400,
+        "k0": 0,
+        "k1": 6
+      },
+      "vertebres": 76179,
+      "vertebresHistoriques": 272,
+      "brouteurs": 1027,
+      "patures": 233,
+      "oiseauxColoniaux": 74880,
+      "cellulesOiseaux": 1040,
+      "insectesAnimes": 823,
+      "insectesColoniaux": 81477,
+      "insectes": 82300,
+      "stations": 93,
+      "maxBandes": 40,
+      "maxEssaims": 2,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 81,
+      "maxObjets": 184,
+      "maxTriangles": 24560,
+      "posesMoyennes": 49.806451612903224,
+      "preparationColoniesCpuMs": {
+        "p50": 0.104,
+        "p95": 0.281
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 31,
+      "fenetre": {
+        "abscisse": 10800,
+        "k0": 0,
+        "k1": 10
+      },
+      "vertebres": 125296,
+      "vertebresHistoriques": 444,
+      "brouteurs": 1876,
+      "patures": 421,
+      "oiseauxColoniaux": 122976,
+      "cellulesOiseaux": 1708,
+      "insectesAnimes": 1110,
+      "insectesColoniaux": 109890,
+      "insectes": 111000,
+      "stations": 151,
+      "maxBandes": 40,
+      "maxEssaims": 2,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 90,
+      "maxObjets": 208,
+      "maxTriangles": 25806,
+      "posesMoyennes": 50.854304635761586,
+      "preparationColoniesCpuMs": {
+        "p50": 0.091,
+        "p95": 0.376
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 31,
+      "fenetre": {
+        "abscisse": 20000,
+        "k0": 10,
+        "k1": 16
+      },
+      "vertebres": 80747,
+      "vertebresHistoriques": 275,
+      "brouteurs": 1560,
+      "patures": 346,
+      "oiseauxColoniaux": 78912,
+      "cellulesOiseaux": 1096,
+      "insectesAnimes": 886,
+      "insectesColoniaux": 87714,
+      "insectes": 88600,
+      "stations": 93,
+      "maxBandes": 40,
+      "maxEssaims": 9,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 97,
+      "maxObjets": 210,
+      "maxTriangles": 29420,
+      "posesMoyennes": 54.03225806451613,
+      "preparationColoniesCpuMs": {
+        "p50": 0.08,
+        "p95": 0.128
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 31,
+      "fenetre": {
+        "abscisse": 32000,
+        "k0": 20,
+        "k1": 24
+      },
+      "vertebres": 54154,
+      "vertebresHistoriques": 182,
+      "brouteurs": 1124,
+      "patures": 250,
+      "oiseauxColoniaux": 52848,
+      "cellulesOiseaux": 734,
+      "insectesAnimes": 291,
+      "insectesColoniaux": 28809,
+      "insectes": 29100,
+      "stations": 65,
+      "maxBandes": 40,
+      "maxEssaims": 1,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 82,
+      "maxObjets": 208,
+      "maxTriangles": 25468,
+      "posesMoyennes": 55.10769230769231,
+      "preparationColoniesCpuMs": {
+        "p50": 0.058,
+        "p95": 0.086
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 359,
+      "fenetre": {
+        "abscisse": 0,
+        "k0": 0,
+        "k1": 2
+      },
+      "vertebres": 26722,
+      "vertebresHistoriques": 86,
+      "brouteurs": 428,
+      "patures": 95,
+      "oiseauxColoniaux": 26208,
+      "cellulesOiseaux": 364,
+      "insectesAnimes": 349,
+      "insectesColoniaux": 34551,
+      "insectes": 34900,
+      "stations": 31,
+      "maxBandes": 40,
+      "maxEssaims": 0,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 80,
+      "maxObjets": 208,
+      "maxTriangles": 24780,
+      "posesMoyennes": 50.32258064516129,
+      "preparationColoniesCpuMs": {
+        "p50": 0.045,
+        "p95": 0.069
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 359,
+      "fenetre": {
+        "abscisse": 2400,
+        "k0": 0,
+        "k1": 4
+      },
+      "vertebres": 53436,
+      "vertebresHistoriques": 170,
+      "brouteurs": 994,
+      "patures": 225,
+      "oiseauxColoniaux": 52272,
+      "cellulesOiseaux": 726,
+      "insectesAnimes": 562,
+      "insectesColoniaux": 55638,
+      "insectes": 56200,
+      "stations": 61,
+      "maxBandes": 40,
+      "maxEssaims": 12,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 88,
+      "maxObjets": 208,
+      "maxTriangles": 26232,
+      "posesMoyennes": 54.31147540983606,
+      "preparationColoniesCpuMs": {
+        "p50": 0.056,
+        "p95": 0.097
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 359,
+      "fenetre": {
+        "abscisse": 5400,
+        "k0": 0,
+        "k1": 6
+      },
+      "vertebres": 81915,
+      "vertebresHistoriques": 265,
+      "brouteurs": 1658,
+      "patures": 375,
+      "oiseauxColoniaux": 79992,
+      "cellulesOiseaux": 1111,
+      "insectesAnimes": 837,
+      "insectesColoniaux": 82863,
+      "insectes": 83700,
+      "stations": 94,
+      "maxBandes": 40,
+      "maxEssaims": 12,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 86,
+      "maxObjets": 208,
+      "maxTriangles": 27456,
+      "posesMoyennes": 55.808510638297875,
+      "preparationColoniesCpuMs": {
+        "p50": 0.063,
+        "p95": 0.085
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 359,
+      "fenetre": {
+        "abscisse": 10800,
+        "k0": 0,
+        "k1": 10
+      },
+      "vertebres": 132781,
+      "vertebresHistoriques": 409,
+      "brouteurs": 2412,
+      "patures": 539,
+      "oiseauxColoniaux": 129960,
+      "cellulesOiseaux": 1805,
+      "insectesAnimes": 1340,
+      "insectesColoniaux": 132660,
+      "insectes": 134000,
+      "stations": 154,
+      "maxBandes": 40,
+      "maxEssaims": 12,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 86,
+      "maxObjets": 208,
+      "maxTriangles": 33638,
+      "posesMoyennes": 53.9025974025974,
+      "preparationColoniesCpuMs": {
+        "p50": 0.061,
+        "p95": 0.106
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 359,
+      "fenetre": {
+        "abscisse": 20000,
+        "k0": 10,
+        "k1": 16
+      },
+      "vertebres": 79852,
+      "vertebresHistoriques": 275,
+      "brouteurs": 1529,
+      "patures": 337,
+      "oiseauxColoniaux": 78048,
+      "cellulesOiseaux": 1084,
+      "insectesAnimes": 647,
+      "insectesColoniaux": 64053,
+      "insectes": 64700,
+      "stations": 91,
+      "maxBandes": 40,
+      "maxEssaims": 11,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 92,
+      "maxObjets": 208,
+      "maxTriangles": 27582,
+      "posesMoyennes": 53.67032967032967,
+      "preparationColoniesCpuMs": {
+        "p50": 0.049,
+        "p95": 0.065
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 359,
+      "fenetre": {
+        "abscisse": 32000,
+        "k0": 20,
+        "k1": 25
+      },
+      "vertebres": 62362,
+      "vertebresHistoriques": 215,
+      "brouteurs": 947,
+      "patures": 213,
+      "oiseauxColoniaux": 61200,
+      "cellulesOiseaux": 850,
+      "insectesAnimes": 423,
+      "insectesColoniaux": 41877,
+      "insectes": 42300,
+      "stations": 76,
+      "maxBandes": 40,
+      "maxEssaims": 7,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 76,
+      "maxObjets": 168,
+      "maxTriangles": 23964,
+      "posesMoyennes": 50.026315789473685,
+      "preparationColoniesCpuMs": {
+        "p50": 0.054,
+        "p95": 0.184
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "fenetre": {
+        "abscisse": 0,
+        "k0": 0,
+        "k1": 2
+      },
+      "vertebres": 26454,
+      "vertebresHistoriques": 89,
+      "brouteurs": 85,
+      "patures": 17,
+      "oiseauxColoniaux": 26280,
+      "cellulesOiseaux": 365,
+      "insectesAnimes": 144,
+      "insectesColoniaux": 14256,
+      "insectes": 14400,
+      "stations": 30,
+      "maxBandes": 40,
+      "maxEssaims": 0,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 66,
+      "maxObjets": 152,
+      "maxTriangles": 20958,
+      "posesMoyennes": 39.06666666666667,
+      "preparationColoniesCpuMs": {
+        "p50": 0.024,
+        "p95": 0.049
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "fenetre": {
+        "abscisse": 2400,
+        "k0": 0,
+        "k1": 4
+      },
+      "vertebres": 48307,
+      "vertebresHistoriques": 164,
+      "brouteurs": 407,
+      "patures": 91,
+      "oiseauxColoniaux": 47736,
+      "cellulesOiseaux": 663,
+      "insectesAnimes": 301,
+      "insectesColoniaux": 29799,
+      "insectes": 30100,
+      "stations": 57,
+      "maxBandes": 40,
+      "maxEssaims": 0,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 71,
+      "maxObjets": 190,
+      "maxTriangles": 24738,
+      "posesMoyennes": 44.91228070175438,
+      "preparationColoniesCpuMs": {
+        "p50": 0.026,
+        "p95": 0.081
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "fenetre": {
+        "abscisse": 5400,
+        "k0": 0,
+        "k1": 6
+      },
+      "vertebres": 72926,
+      "vertebresHistoriques": 253,
+      "brouteurs": 601,
+      "patures": 136,
+      "oiseauxColoniaux": 72072,
+      "cellulesOiseaux": 1001,
+      "insectesAnimes": 675,
+      "insectesColoniaux": 66825,
+      "insectes": 67500,
+      "stations": 88,
+      "maxBandes": 40,
+      "maxEssaims": 1,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 74,
+      "maxObjets": 190,
+      "maxTriangles": 24760,
+      "posesMoyennes": 44.69318181818182,
+      "preparationColoniesCpuMs": {
+        "p50": 0.036,
+        "p95": 0.087
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "fenetre": {
+        "abscisse": 10800,
+        "k0": 0,
+        "k1": 10
+      },
+      "vertebres": 119044,
+      "vertebresHistoriques": 418,
+      "brouteurs": 1338,
+      "patures": 305,
+      "oiseauxColoniaux": 117288,
+      "cellulesOiseaux": 1629,
+      "insectesAnimes": 1353,
+      "insectesColoniaux": 133947,
+      "insectes": 135300,
+      "stations": 144,
+      "maxBandes": 40,
+      "maxEssaims": 5,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 87,
+      "maxObjets": 213,
+      "maxTriangles": 26394,
+      "posesMoyennes": 47.451388888888886,
+      "preparationColoniesCpuMs": {
+        "p50": 0.026,
+        "p95": 0.075
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "fenetre": {
+        "abscisse": 20000,
+        "k0": 10,
+        "k1": 17
+      },
+      "vertebres": 98184,
+      "vertebresHistoriques": 354,
+      "brouteurs": 702,
+      "patures": 158,
+      "oiseauxColoniaux": 97128,
+      "cellulesOiseaux": 1349,
+      "insectesAnimes": 1017,
+      "insectesColoniaux": 100683,
+      "insectes": 101700,
+      "stations": 111,
+      "maxBandes": 40,
+      "maxEssaims": 8,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 72,
+      "maxObjets": 208,
+      "maxTriangles": 29028,
+      "posesMoyennes": 45.9009009009009,
+      "preparationColoniesCpuMs": {
+        "p50": 0.028,
+        "p95": 0.048
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "fenetre": {
+        "abscisse": 32000,
+        "k0": 20,
+        "k1": 25
+      },
+      "vertebres": 66264,
+      "vertebresHistoriques": 185,
+      "brouteurs": 199,
+      "patures": 44,
+      "oiseauxColoniaux": 65880,
+      "cellulesOiseaux": 915,
+      "insectesAnimes": 532,
+      "insectesColoniaux": 52668,
+      "insectes": 53200,
+      "stations": 76,
+      "maxBandes": 40,
+      "maxEssaims": 8,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 62,
+      "maxObjets": 124,
+      "maxTriangles": 17196,
+      "posesMoyennes": 41.03947368421053,
+      "preparationColoniesCpuMs": {
+        "p50": 0.023,
+        "p95": 0.043
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 4294967295,
+      "fenetre": {
+        "abscisse": 0,
+        "k0": 0,
+        "k1": 2
+      },
+      "vertebres": 31906,
+      "vertebresHistoriques": 102,
+      "brouteurs": 556,
+      "patures": 126,
+      "oiseauxColoniaux": 31248,
+      "cellulesOiseaux": 434,
+      "insectesAnimes": 249,
+      "insectesColoniaux": 24651,
+      "insectes": 24900,
+      "stations": 35,
+      "maxBandes": 40,
+      "maxEssaims": 0,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 87,
+      "maxObjets": 208,
+      "maxTriangles": 27264,
+      "posesMoyennes": 51.285714285714285,
+      "preparationColoniesCpuMs": {
+        "p50": 0.046,
+        "p95": 0.065
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 4294967295,
+      "fenetre": {
+        "abscisse": 2400,
+        "k0": 0,
+        "k1": 4
+      },
+      "vertebres": 54686,
+      "vertebresHistoriques": 199,
+      "brouteurs": 1135,
+      "patures": 250,
+      "oiseauxColoniaux": 53352,
+      "cellulesOiseaux": 741,
+      "insectesAnimes": 539,
+      "insectesColoniaux": 53361,
+      "insectes": 53900,
+      "stations": 64,
+      "maxBandes": 40,
+      "maxEssaims": 2,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 87,
+      "maxObjets": 208,
+      "maxTriangles": 28776,
+      "posesMoyennes": 52.375,
+      "preparationColoniesCpuMs": {
+        "p50": 0.054,
+        "p95": 0.086
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 4294967295,
+      "fenetre": {
+        "abscisse": 5400,
+        "k0": 0,
+        "k1": 6
+      },
+      "vertebres": 84831,
+      "vertebresHistoriques": 299,
+      "brouteurs": 1660,
+      "patures": 363,
+      "oiseauxColoniaux": 82872,
+      "cellulesOiseaux": 1151,
+      "insectesAnimes": 856,
+      "insectesColoniaux": 84744,
+      "insectes": 85600,
+      "stations": 97,
+      "maxBandes": 40,
+      "maxEssaims": 12,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 87,
+      "maxObjets": 208,
+      "maxTriangles": 27264,
+      "posesMoyennes": 53.30927835051546,
+      "preparationColoniesCpuMs": {
+        "p50": 0.038,
+        "p95": 0.051
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 4294967295,
+      "fenetre": {
+        "abscisse": 10800,
+        "k0": 0,
+        "k1": 10
+      },
+      "vertebres": 141443,
+      "vertebresHistoriques": 439,
+      "brouteurs": 2188,
+      "patures": 482,
+      "oiseauxColoniaux": 138816,
+      "cellulesOiseaux": 1928,
+      "insectesAnimes": 1122,
+      "insectesColoniaux": 111078,
+      "insectes": 112200,
+      "stations": 158,
+      "maxBandes": 40,
+      "maxEssaims": 12,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 90,
+      "maxObjets": 208,
+      "maxTriangles": 28524,
+      "posesMoyennes": 50.91139240506329,
+      "preparationColoniesCpuMs": {
+        "p50": 0.04,
+        "p95": 0.077
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 4294967295,
+      "fenetre": {
+        "abscisse": 20000,
+        "k0": 10,
+        "k1": 16
+      },
+      "vertebres": 86210,
+      "vertebresHistoriques": 290,
+      "brouteurs": 1680,
+      "patures": 375,
+      "oiseauxColoniaux": 84240,
+      "cellulesOiseaux": 1170,
+      "insectesAnimes": 550,
+      "insectesColoniaux": 54450,
+      "insectes": 55000,
+      "stations": 95,
+      "maxBandes": 40,
+      "maxEssaims": 14,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 91,
+      "maxObjets": 216,
+      "maxTriangles": 30978,
+      "posesMoyennes": 54.83157894736842,
+      "preparationColoniesCpuMs": {
+        "p50": 0.047,
+        "p95": 0.06
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 4294967295,
+      "fenetre": {
+        "abscisse": 32000,
+        "k0": 20,
+        "k1": 24
+      },
+      "vertebres": 51820,
+      "vertebresHistoriques": 170,
+      "brouteurs": 458,
+      "patures": 101,
+      "oiseauxColoniaux": 51192,
+      "cellulesOiseaux": 711,
+      "insectesAnimes": 611,
+      "insectesColoniaux": 60489,
+      "insectes": 61100,
+      "stations": 65,
+      "maxBandes": 40,
+      "maxEssaims": 6,
+      "maxBrouteurs": 24,
+      "maxCellulesOccupeesTestees": 66,
+      "maxObjets": 166,
+      "maxTriangles": 23964,
+      "posesMoyennes": 45.52307692307692,
+      "preparationColoniesCpuMs": {
+        "p50": 0.035,
+        "p95": 0.062
+      }
+    }
+  ]
+}

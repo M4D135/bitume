@@ -1,0 +1,3 @@
+2026-12-02T10:46:08.5080542Z ReferenceError: masquePrairie is not defined
+2026-12-02T10:46:08.5083144Z FAIL	verifications/meteo.test.mjs
+2026-12-02T10:51:42.8750841Z ##[error]Process completed with exit code 1.

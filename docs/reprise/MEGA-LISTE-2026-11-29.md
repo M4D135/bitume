@@ -1,5 +1,10 @@
 # BITUME — grande liste des demandes de David
 
+## 2 décembre · Densité, stands et incendie
+
+- **0.2.403**. Le feuillu Fine gagne des fourches et des variations de feuillage pour moins de triangles ; les rives en terre rejoignent la teinte du sol aux marques de piste. [Images et chronométrage](rapports/feuillu-0.2.403/RECEPTION.md).
+- **0.2.405**. Arbres, végétation basse et faune multipliés sur les circuits et la Route sans fin, avec détail choisi selon chaque vue. Techniciens plus rapides, pneus séparés au moyeu, voie libérée avant le vert et retour après le départ. Incendie persistant jusqu’au passage au box. [Réception et limites](rapports/nature-stands-0.2.405/RECEPTION.md).
+
 Ce fichier est tenu à jour à chaque lot. C'est le point d'entrée pour reprendre le travail si une session s'arrête
 (panne de jetons, coupure) : lire ce fichier, puis le haut de `REPRISE.md`.
 
@@ -109,7 +114,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 8 | C1 | Soleil, lune et nuages visibles | Publié en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | Livré en 0.2.400 |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | Trois morceaux, livré en 0.2.400 |
-| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | À faire |
+| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | Feuilles et ramures 0.2.402–403, populations et LOD 0.2.405. T2 et réception T3/T4 ouverts. |
 | 12 | V1 | Marseille d'après les vrais lieux | À faire |
 | 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | À faire |
 | 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | A1 déjà présent (filtrage spéculaire). A2 et A3 en 0.2.375 (lumière diffuse du ciel et vernis). A4 et A5 ouverts. |
@@ -140,7 +145,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs », « lui ou et d'autres membre de la team » | Fait 0.2.366 : une voiture qui arrive en feu au box peut enflammer un ou deux mécaniciens (pompier le plus exposé) ; fuite en panique au fond du garage, chute, corps qui ne bouge plus, combinaison noircie, fumée ; le pompier libre accourt et l'arrose une fois à terre. Pompiers à tous les box | X2 |
 | « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté'et prend feu bref vrai scene de panique et realisme » | Fait 0.2.367 au box : feu de 0,3 au moins à l'arrêt, le pilote sort (ponton ou portière), s'écarte côté garage, regarde, revient la voiture éteinte ; retour de flamme dès 0,6 (75 % à feu plein) : boule de feu, pilote projeté en feu, roulé au sol qui l'éteint, relevé ; voiture sans pilote, vue cockpit en poursuite le temps de la sortie. Attend David : le pilote éjecté aussi en piste ? (la voiture qui saute y est remplacée en 0,65 s, décision du 16/11 ; il faudrait garder l'épave) | X3 |
 | « le coté arcade du jeu avec conduite musclee et caméra arcade dynamique » | Fait 0.2.368 : combativité par niveau (faciles 0, normaux 0,6, coriaces 1) ; rivaux qui attaquent plus près et plus souvent, plongent au freinage, font des fautes (freinent trop tard, partent large), recollent en meute ; rivaux en feu qui rentrent au box. Mesuré : +28 % de dépassements et +26 % de duels (circuit 8), contacts presque inchangés. Caméra de poursuite vivante en 0.2.356 | D1 |
-| « ensuite il faudra vraiment travailler les arbres que je veux beaucoup plus denses et massifs et detaillé comme dit plus haut » ; « prend pour les arbres les modeles unreal'gratuitsnet procedure les pour generer les meme , photo realistes et plusieurs varietés selon biome biensur et saison etc » | À faire. Étude : `ARBRES-2026-11-28.md` | T1 à T4 |
+| « ensuite il faudra vraiment travailler les arbres que je veux beaucoup plus denses et massifs et detaillé comme dit plus haut » ; « prend pour les arbres les modeles unreal'gratuitsnet procedure les pour generer les meme , photo realistes et plusieurs varietés selon biome biensur et saison etc » | Ramures, feuillage et populations livrés en 0.2.402–405. Suite T2/T3/T4 dans la [fiche arbres](ARBRES-2026-11-28.md). | T1 à T4 |
 | « tu vas d'ailleurs faire une mega liste de tout ce que j'ai demandé et tout faire » | Fait : ce fichier | — |
 | « tu prends en compte tout ce que je demande là ? » | Oui : tout est dans cette liste | — |
 | « la map marseille on peut enorment mieux faire avec google map streetview etc pour voir les lieux , là rien à voir.. » | À faire | V1 |

@@ -1,0 +1,32 @@
+[
+  {
+    "essai": "passages/contre-herbe-a-chrono-1-oui.json",
+    "version": "V0.2.404",
+    "sha256": "5a8614197cb53ad657fd5dc40e739c9572fc38f4ac992e68f214548da67bf00e",
+    "p95ImageMs": 19.9,
+    "pireImageMs": 22.8,
+    "p95CpuMs": 4.9,
+    "p95GpuPrincipalMs": 15.139,
+    "requetesGpuPerdues": 53
+  },
+  {
+    "essai": "passages/contre-dd-b-chrono-1-oui.json",
+    "version": "V0.2.404",
+    "sha256": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+    "p95ImageMs": 20.5,
+    "pireImageMs": 24.4,
+    "p95CpuMs": 5.2,
+    "p95GpuPrincipalMs": 15.598,
+    "requetesGpuPerdues": 55
+  },
+  {
+    "essai": "passages/contre-herbe-c-chrono-1-oui.json",
+    "version": "V0.2.404",
+    "sha256": "5a8614197cb53ad657fd5dc40e739c9572fc38f4ac992e68f214548da67bf00e",
+    "p95ImageMs": 22.4,
+    "pireImageMs": 27.7,
+    "p95CpuMs": 12,
+    "p95GpuPrincipalMs": 15.86,
+    "requetesGpuPerdues": 55
+  }
+]

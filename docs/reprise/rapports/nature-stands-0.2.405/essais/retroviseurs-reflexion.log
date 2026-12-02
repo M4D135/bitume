@@ -1,0 +1,42 @@
+reflets — sources voiture.js:93f6cc2d2278b75947fcd780844f2258b713e6aeb64b354ab3c266b56923217e jeu.js:91a40f413774991d27a51b5a9aeb3f83b525fba2044ef35282b93f6a65ec8e7d style.css:b03c9d82fb033b3cdcc754daf6af1c69ea70fe16975b2834b3979cf8ab3f9912
+✔ glace, boîtier et coins partagent le vrai plan incliné vers les yeux (12.032292ms)
+✖ peindreGlace conserve un horizon utile au milieu des deux reflets (0.87225ms)
+✖ le centre d’une voiture à 10, 20 ou 30 m derrière reste dans le champ utile (0.200208ms)
+✔ le filtre du miroir conserve les pièces qui coupent le bord du champ et les formes sans borne connue (161.019792ms)
+✔ une seule création WebGPU par périphérique, scène annulée et propriétaire remplacé pendant la compilation (1.960583ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.79
+
+✖ failing tests:
+
+test at verifications/retroviseurs-reflexion.test.mjs:107:1
+✖ peindreGlace conserve un horizon utile au milieu des deux reflets (0.87225ms)
+  TypeError: Cannot read properties of undefined (reading 'masque')
+      at peindreGlace (eval at <anonymous> (verifications/retroviseurs-reflexion.test.mjs:31:35), <anonymous>:121:41)
+      at reflected (verifications/retroviseurs-reflexion.test.mjs:62:3)
+      at TestContext.<anonymous> (verifications/retroviseurs-reflexion.test.mjs:109:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at verifications/retroviseurs-reflexion.test.mjs:122:1
+✖ le centre d’une voiture à 10, 20 ou 30 m derrière reste dans le champ utile (0.200208ms)
+  TypeError: Cannot read properties of undefined (reading 'masque')
+      at peindreGlace (eval at <anonymous> (verifications/retroviseurs-reflexion.test.mjs:31:35), <anonymous>:121:41)
+      at reflected (verifications/retroviseurs-reflexion.test.mjs:62:3)
+      at TestContext.<anonymous> (verifications/retroviseurs-reflexion.test.mjs:126:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)

@@ -1,0 +1,15 @@
+{
+  "html404": "ddf8ad62951bb639153e33540e6fde1f802b8751b69ebba2e4d816c71b214532",
+  "html405": "e523253ab121d18870789fd8441fdec5130cc8451c08c7269c2c58017a91d6f9",
+  "source404": "c4ad6be81cc27b6fdb863be8468e2ceaaba0aa81515936198bb99903c3dd1ec1",
+  "source405": "bd9492e0d92e3476a4578ca5ee4f0a3a5d4ec46df45cb1504fc5678aa3fb6ec8",
+  "horsInsectesIdentique": true,
+  "etatsHabitatFermeIdentiques": 2106,
+  "attributsVerifies": [
+    "cases",
+    "sites",
+    "population",
+    "reference"
+  ],
+  "ajoutsFenetreParPeriodeActive": 99
+}

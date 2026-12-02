@@ -1,0 +1,18 @@
+ok lumière commune aux deux joueurs et rétroviseurs sans rebâtir le monde
+evalmachine.<anonymous>:10
+      B.colonies.dessiner(nature.faune.colonies, horlogeReelle, contexte, sortie);
+                 ^
+
+TypeError: Cannot read properties of undefined (reading 'dessiner')
+    at evalmachine.<anonymous>:10:18
+    at Script.runInContext (node:vm:149:12)
+    at Script.runInNewContext (node:vm:154:17)
+    at Object.runInNewContext (node:vm:310:38)
+    at verifications/nature-integration.test.mjs:56:6
+    at verifier (verifications/nature-integration.test.mjs:34:26)
+    at verifications/nature-integration.test.mjs:52:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.18.0

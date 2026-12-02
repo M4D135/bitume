@@ -1,0 +1,72 @@
+[
+  {
+    "circuit": "forets-du-pacifique",
+    "maillages": 396,
+    "triangles": 200822,
+    "sha256": "686f2d7b40f35cab610f31953a626f549e526e9fb1ee19a3c49a1d7624e5426c",
+    "sha256Profils": "40fe36ab8f91633fdf02b5543ebe8cf7669187bc763d6d0c584e59a18cd2b1e1"
+  },
+  {
+    "circuit": "marseille",
+    "maillages": 275,
+    "triangles": 75960,
+    "sha256": "e9eac0f4aa95f2f0a62c8916e31d9b5a32052ddbabd629f886e3e16d0fb23644",
+    "sha256Profils": "2b615f55096fde61b27f57ab8c7cc4614509543cdda96d98ecda6165237c0c8b"
+  },
+  {
+    "circuit": "karst-et-lagon",
+    "maillages": 540,
+    "triangles": 260560,
+    "sha256": "08e1a7e319bdfc401bace2a3369035bfe4ad2dcdeb02e9661b9bdfe7981538ff",
+    "sha256Profils": "0b57aaad7efda2bff05ef3a64c663aca3b8fbd2b0232c9e9158af1724699577f"
+  },
+  {
+    "circuit": "sierra",
+    "maillages": 315,
+    "triangles": 146372,
+    "sha256": "0d1c34b5cb773b566d1a69683b2f820c85923cb2c43ee6b867820bfc69050305",
+    "sha256Profils": "2ed19f171bf4dcbd61599024b484a00cc9ff55d932e69d75e53a525a8ee7e170"
+  },
+  {
+    "circuit": "nord-atlantique",
+    "maillages": 485,
+    "triangles": 245128,
+    "sha256": "db9dca81d48111768a358b8d4e37f3bda013bd76ea9b011b40f1c02cd1543605",
+    "sha256Profils": "0becdf8e260b71a0e329f8c666e61c6653e2bc6aa3257dae7df7b18cfdfab016"
+  },
+  {
+    "circuit": "route-des-cimes",
+    "maillages": 497,
+    "triangles": 243314,
+    "sha256": "90b8ea99ec09f61ed92aeff1828183a5daf1c56be0ed120eb5a9983b3c1e6c3f",
+    "sha256Profils": "686e97921574bc4076680df35b7ee08b43eb1a2cacb02915862c9c612317155a"
+  },
+  {
+    "circuit": "larche",
+    "maillages": 1087,
+    "triangles": 339340,
+    "sha256": "9e9b6a9bc9b47c8145fca84ff564cd622fce87cc1890036dc1968cf92d12bf20",
+    "sha256Profils": "d56c52cfa56156df664bb72f7149ecdb672deb598e365d17b143ec7f428b4011"
+  },
+  {
+    "circuit": "baikal",
+    "maillages": 317,
+    "triangles": 150548,
+    "sha256": "3778268c86e6784f4fd159c3efe4104755f59ce4d7324551f4ffd6988c4605ff",
+    "sha256Profils": "5ca821bd17c530c0817de4c4108a715bea6e8de11e6964077996c340a82d283e"
+  },
+  {
+    "circuit": "ovale-des-forges",
+    "maillages": 83,
+    "triangles": 55944,
+    "sha256": "03fe4664e4816c4d8f97c1686266f11517fd484ccd355ed267768fba40d1c8fc",
+    "sha256Profils": "a7dc49ec90f319c36f0c1e96013b740cbd9c4e3e01c55881b4a1f2615ae85d1c"
+  },
+  {
+    "circuit": "grand-huit",
+    "maillages": 95,
+    "triangles": 42314,
+    "sha256": "b33de6bf18626da9dbf7e7c7b920e05a2cc20582716385994d674e9c83c3afb9",
+    "sha256Profils": "f981f26f7233797c33fe60a074912ce8ec77b82b25682f47d3932c63e00ccb11"
+  }
+]

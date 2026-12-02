@@ -1,0 +1,27 @@
+forets-du-pacifique : relief, raccords, qualité et rechargement
+marseille : relief, raccords, qualité et rechargement
+karst-et-lagon : relief, raccords, qualité et rechargement
+sierra : relief, raccords, qualité et rechargement
+nord-atlantique : relief, raccords, qualité et rechargement
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: aucune dent de peinture au milieu du passage
+
+14.25 !== 25.125
+
+    at verifierSortieCimes (verifications/rallye-relief.test.mjs:70:13)
+    at verifications/rallye-relief.test.mjs:97:35
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 14.25,
+  expected: 25.125,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

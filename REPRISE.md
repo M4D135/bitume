@@ -1,4 +1,13 @@
 # BITUME — reprise courte
+## 2 décembre 2026, BITUME 0.2.405 sur main
+
+Sur les dix circuits en qualité Fine, le peuplement passe de 77 334 à 15 753 366 arbres, adultes et jeunes compris. Les prairies, fleurs, fougères et taillis atteignent 101 fois leur effectif. Les vertébrés passent de 2 545 à 263 183 et les insectes de 13 595 à 1 359 500. La caméra principale et les rétros sélectionnent chacun les parcelles et les habitats visibles. Le feuillu proche a davantage de ramifications et sa variante de référence descend de 18 261 à 15 232 triangles. Les raccords peints des chemins des Cimes retrouvent la couleur du terrain. [Feuillu avant/après et traversées en F1 et 205](docs/reprise/rapports/feuillu-0.2.403/RECEPTION.md).
+
+Le train de pneus neuf et les outils dégagent désormais la roue déposée. Les techniciens terminent la séquence des pneus et des crics en sept secondes au plus. Ils laissent passer la voiture avant de retourner au garage, même quand le pilote attend au vert. Un incendie continue d’endommager le moteur en roue libre et à l’arrêt. Sur circuit, le mode dégradé permet de rallier le stand et l’intégrité revient à la fin du service. La physique passe en p61, la 205 conserve sa génération 205-g2. [Photos et essais du stand](docs/reprise/rapports/nature-stands-0.2.405/atelier/RECEPTION.md).
+
+Avec les rétros, le p95 des temps entre images au Grand Huit sur le Mac M5 passe de 25,2–26,9 ms en 0.2.402 à 26,4–28,4 ms en 0.2.405. Sans rétros, les plages se recouvrent. La suite du chantier porte sur le vent des branches et le lointain, avec une mesure du coût des vues sur un deuxième GPU. Le dernier déploiement consigné reste la 0.2.401. [Conditions, captures, populations, incidents et suite](docs/reprise/rapports/nature-stands-0.2.405/RECEPTION.md).
+
+Le commit du jeu `dae62a1` passe les 290 suites Node, les huit contrôles Python, la reconstruction du HTML et le départ WebGPU sur main. Le lot des budgets de décor à froid a nécessité une reprise. La référence p61 reproduit 54 empreintes PhysX. Le commit d’outillage `548db9b` permet de refaire le comparatif entrelacé du Mac. [Qualification GitHub](https://github.com/M4D135/bitume/actions/runs/46867919927) · [Empreintes et vérifications](docs/reprise/rapports/nature-stands-0.2.405/QUALIFICATION.json).
 
 ## 1er décembre 2026, Bitume 0.2.402 sur main — saut, terre et arbres
 
