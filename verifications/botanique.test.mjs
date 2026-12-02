@@ -72,6 +72,25 @@ verifier('coûts de détail bornés, LOD allégé et pieds/cimes inchangés',()=
   }
   for(const e of A.ESSENCES)assert(total(e,false,'low')<total(e,false,'medium')&&total(e,false,'medium')<total(e,false,'high'));
 });
+verifier('le feuillu Fine concentre le détail dans les pousses et le pigment clair en périphérie',()=>{
+  const richesse=A.organes('feuillu','high');
+  assert(richesse.rameaux>=210&&richesse.feuilles>=2800);
+  function exposition(triangles) {
+    let somme=0;
+    for(const [a,b,c] of triangles){
+      const x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3, z=(a[2]+b[2]+c[2])/3;
+      somme+=2.4*Math.hypot(x,z)+.85*y;
+    }
+    return somme/triangles.length;
+  }
+  for(let v=0;v<A.VARIANTES;v++) {
+    assert(total('feuillu',false,'high',v)<=16000);
+    assert(total('feuillu',true,'high',v)<=1250);
+    const interieur=exposition(A.forme('feuillu',false,'high','feuillage',v));
+    const peripherie=exposition(A.forme('feuillu',false,'high','clair',v));
+    assert(peripherie>interieur+.1,'les pousses éclairées occupent les zones exposées');
+  }
+});
 verifier('instances regroupées par matière, même pose, même squelette en hiver et deux pigments',()=>{
   const pose={p:[17,3,-11],s:[8,10,8],r:[0,.42,0]},options={variante:2,couleur:[.13,.27,.11],ecorce:[.31,.20,.12]};
   const ete=A.modeles('feuillu','high',pose,options),hiver=A.modeles('feuillu','high',pose,{...options,nu:true});

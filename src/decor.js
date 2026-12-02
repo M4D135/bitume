@@ -742,11 +742,41 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
   }
 
+  const terreChemin = th => melange(th.terre,[.24,.135,.072],.56);
+  // La terre recouvre ligne et vibreur là où les roues entrent ou sortent du chemin.
+  // Les marquages ont déjà leurs sommets dupliqués aux joints rouge/blanc. Intervenir sur
+  // leurs attributs visuels après le recalage du chemin laisse la cuisson PhysX identique.
+  function patinerMarquagesChemins(c,nappes,th,saison) {
+    const chemins=c.rallye?.chemins;
+    if (!chemins?.length) return;
+    const portee=100, marge=1.5, sonde={};
+    const bouts=chemins.flatMap(p=>[p.trace[0],p.trace[p.trace.length-1]].map(q=>({
+      x:q.x,z:q.z,rayon:portee+p.largeur/2+marge
+    })));
+    const terre=terreChemin(th), teinte=saison?.neige ? melange(terre,[.86,.91,.97],.80) : terre;
+    for (const nap of nappes) {
+      if (nap.surfaceType!=='accotement') continue;
+      const [x,,z]=nap.centre;
+      if (!bouts.some(q=>Math.hypot(x-q.x,z-q.z)<=nap.rayon+q.rayon)) continue;
+      const v=nap.sommets;
+      for (let k=0; k<v.length; k+=13) {
+        if (v[k+9]!==14.25) continue;
+        const q=B.rallye.projeter(c,v[k],v[k+2],v[k+1],sonde,marge);
+        if (!q || Math.abs(q.y-v[k+1])>1) continue;
+        const p=q.chemin, distBout=Math.min(q.s-p.debut,p.fin-q.s)*p.distance/p.longueur;
+        if (distBout>portee) continue;
+        const poids=1-lisse(q.largeur/2,q.largeur/2+marge,q.distance);
+        const grain=.72+.35*bruit(v[k]*.11,v[k+2]*.11,c.graine+571);
+        if (poids>.5) v[k+9]=25.125;
+        for (let j=0; j<3; j++) v[k+10+j]+=(teinte[j]*grain-v[k+10+j])*poids;
+      }
+    }
+  }
   // Le tracé du rallye a ses propres tangentes et son altitude. Ses deux rives
   // restent à largeur constante à travers les épingles, indépendamment de l'axe routier.
   function nappesChemins(c, th, lim, interroger, saison) {
     const liste = [], piste = {}, w = c.largeur / 2, lignesParLot = 36;
-    const terre = melange(th.terre, [.24,.135,.072], .56);
+    const terre = terreChemin(th);
     const neige = [.86,.91,.97];
     const couleurs = [1.07,1.12,.61,1.08,.61,1.12,1.07].map((pigment,k) =>
       melange(terre, neige, saison?.neige ? [1,.94,.48,.80,.48,.94,1][k] : 0).map(v => v*pigment));
@@ -2677,6 +2707,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     yield 'route';
     const terrain = yield* nappesTerrainEtapes(c, th, interroger, g, qualite === 'low' ? null : ecologie, options.organique === true, saison, options.cachePanorama, pontFjord,
       c.partition === 'ovale-des-forges' || c.rallye || c.croisement ? nappes : null, options.decorProgressif === true, options.cacheRelief, decorCinema, neigeVolume, horizonMode, cadence, preparerChemins);
+    patinerMarquagesChemins(c,nappes,th,saison);
     raccorderTalus(chemins, terrain.solRendu || terrain.sol,c,interroger);
     raccorderTremplin(c, nappes, terrain.solRendu || terrain.sol);
     yield 'terrain';

@@ -17,7 +17,7 @@ const decor=B.decor.construire(c,{qualite:'high',organique:true,saison:'ete',veg
 c.obstacles=B.obstacles.creer(decor.obstacles);
 const chemin=c.rallye.chemins[0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 try {
- for(const [vehicule,pluie,pneus,vise] of [['f1',0,'slicks',10],['205',.75,'pluie',6]]){
+ for(const [vehicule,pluie,pneus,vise] of [['f1',0,'slicks',10],['205',0,'slicks',10],['205',.75,'pluie',6]]){
   B.meteo={actuel:{pluie}};
   const co=B.course.creer(c,{mode:'chrono',vehicule,rivaux:0}),e=co.joueur.etat;
   co.phase='course';Object.assign(e,B.pneus.creerEtat(pneus,{seance:31,voiture:co.joueur.id}));

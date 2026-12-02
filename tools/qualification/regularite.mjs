@@ -24,7 +24,7 @@ export async function mesurerRegularite(scenario) {
   document.querySelector('input[name="cadence"][value="ecran"]')?.click();
   const avant = performance.now();
   const ref = J.reference({...conditions,circuit,qualite:scenario.qualite,depart:scenario.depart,
-    vitesse:scenario.voiture === '205' ? 28 : 44,vue:'cockpit',retro:'oui',pilote:true,graine:18496});
+    vitesse:scenario.voiture === '205' ? 28 : 44,vue:'cockpit',retro:scenario.retro ?? 'oui',pilote:true,graine:18496});
   let franchir = null;
   if (infini) {
     await J.preparer({type:'sans-fin',conditions});
@@ -216,6 +216,7 @@ export async function mesurerRegularite(scenario) {
     const principales=stats(dt), canvas=moteur.gl?.canvas || moteur.gpu.context.canvas;
     return {scenario,version:document.querySelector('.version-jeu')?.textContent,modele,phaseDebut,initiale,finale,
       dureeMs:fin-debut,preparationMs:debutPreparations,principal:principales,ips:1000*dt.length/(frames.at(-1)-frames[0]),
+      vuesDepuisChauffe:J.mesures.vues,
       cpuBoucle:stats(cpu),cpuSoumission:stats(soumissions),gpuPrincipal:stats(gpu?.samples || []),requetesGpuPerdues:gpu?.dropped??null,
       phasesFlux:traversee?Object.fromEntries([...groupes].map(([phase,g])=>[phase,{premierMetre:g.premierMetre,
         intervalles:stats(g.intervalles),cpuFlux:stats(g.cpuFlux),gpu:stats(g.gpu)}])):null,

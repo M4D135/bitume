@@ -53,6 +53,29 @@ function pigments(d,id){
   }
  }
 }
+// À la sortie du premier chemin des Cimes, les triangles restent des vibreurs pour les
+// roues. Les bandes rouges/blanches s'arrêtent aux endroits réellement couverts de terre.
+function verifierSortieCimes(c,decor) {
+ const chemin=c.rallye.chemins[0], fin=chemin.trace.at(-1), sonde={};
+ let couverts=0, exterieurs=0;
+ for (const n of decor.nappes.filter(n=>n.surfaceType==='accotement')) {
+  const v=n.sommets;
+  for (let i=0;i<n.indices.length;i+=3) {
+   if (n.surfacesPhysX[i/3]!==2) continue;
+   for (const indice of n.indices.subarray(i,i+3)) {
+    const k=indice*13, x=v[k], z=v[k+2];
+    if (Math.hypot(x-fin.x,z-fin.z)>75) continue;
+    const q=B.rallye.projeter(c,x,z,v[k+1],sonde,2);
+    if (q && q.chemin===chemin && q.distance<chemin.largeur/2 && Math.abs(q.y-v[k+1])<.7) {
+     assert.equal(v[k+9],25.125,'aucune dent de peinture au milieu du passage');couverts++;
+    } else if (!q) {
+     assert.equal(v[k+9],14.25,'peinture conservée de part et d’autre du passage');exterieurs++;
+    }
+   }
+  }
+ }
+ assert(couverts>20 && exterieurs>20,'vibreurs présents dans le passage et de part et d’autre');
+}
 // Une route haute n'impose plus sa cote à une piste de terre traversant la plaine.
 const test={rallye:{chemins:[{debut:0,fin:400,longueur:400,largeur:6.7,
  trace:Array.from({length:81},(_,i)=>({x:i*5,y:8,z:0,cap:0,pente:0,courbure:0,s:i*5}))}]}};
@@ -71,6 +94,7 @@ for(let i=1;i<t.length;i++)assert(Math.abs(t[i].y-t[i-1].y)<=.385001*(t[i].x-t[i
 for(const entree of catalogueJeu){
  const c=creerCircuitCatalogue(B,entree),d=B.decor.construire(c,terrain), reference=profil(c);
  pente(c);pigments(d,entree.id+' été');
+ if(entree.id==='route-des-cimes')verifierSortieCimes(c,d);
  if(!d.niveauEauA && Number.isFinite(d.niveauEau)) for(const p of c.rallye.chemins)for(const q of p.trace)
   assert(q.y>d.niveauEau+.1,entree.id+' : la terre reste émergée');
  if(d.niveauEauA) for(const p of c.rallye.chemins)for(const q of p.trace){
