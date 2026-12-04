@@ -402,11 +402,12 @@
       if (B.obstacles) c.obstacles = B.obstacles.creer(decor.obstacles);
       rendu.setWorld([], [], decor.atmosphere);
       rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
-      rendu.setLots(B.prairieProche?.avecLots(decor,decor.lots)||decor.lots, { staticBounds: true, progressif: !!decor.fluxDecor });
+      rendu.setLots(lotsPrincipaux(decor), { staticBounds: true, progressif: !!decor.fluxDecor });
       for (let k = 0; k < decor.lots.length; k++) if (!decor.lots[k].foret) rendu.preparerLot?.(k, false);
       // Le public (public.js) : de vrais spectateurs à la place des boîtes des gradins, dessinés par le point d'accroche
       // « foule » du moteur. Bâti au palier ancre, comme le décor ; la vue de l'ancienne scène rend ses tampons.
       if (scene && scene.vuePublic) scene.vuePublic.liberer();
+      for (const vue of scene?.octas || []) vue?.liberer();
       if (scene) for (const prairie of scene.prairies || []) prairie?.liberer();
       const pub = decor.gradins && fouleActive ? B.public.creer(c, decor, { qualite: ancre, saison }) : null;
       let vuePublic = null;
@@ -419,7 +420,7 @@
       // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
-      scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, prairies: [] };
+      scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
       return scene;
     }
   }
@@ -524,7 +525,7 @@
       for (const v of vues) { v.nappes?.liberer(); v.lots?.liberer(); }
     }
     try {
-      const principal = vue(rendu,B.prairieProche?.avecLots(decor,decor.lots)||decor.lots,540);
+      const principal = vue(rendu,lotsPrincipaux(decor),540);
       const glaces = retro.rendu?.preparerNappesEnAttente ? vue(retro.rendu,lotsGlaces(decor),400) : null;
       let actif=0;
       return {principal,glaces,liberer,avancer(budget) {
@@ -553,7 +554,7 @@
     rendu.setWorld([], [], decor.atmosphere);
     rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: principal?.nappes });
     t = noterBascule('nappes', t);
-    rendu.setLots(B.prairieProche?.avecLots(decor,decor.lots)||decor.lots, { staticBounds: true, progressif: true, preparation: principal?.lots });
+    rendu.setLots(lotsPrincipaux(decor), { staticBounds: true, progressif: true, preparation: principal?.lots });
     t = noterBascule('lots', t);
     curseurMaintien = 0;
     if (posesProches?.length && rendu.preparerLot) {
@@ -582,7 +583,7 @@
       index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon,
       matieres: matieresActives, foule: params.decorOptions.public, echelleBascule: v.echelleBascule, c, decor,
       fond: pret.fond, plan: pret.plan, ombre, detailPeripherique: pret.detailPeripherique,
-      visibilite: pret.visibilite, public: gardePublic ? scene.public : null, vuePublic: gardePublic ? scene.vuePublic : null, prairies
+      visibilite: pret.visibilite, public: gardePublic ? scene.public : null, vuePublic: gardePublic ? scene.vuePublic : null, octas: scene?.octas || [], prairies
     };
     if (retro.rendu) {
       retro.rendu.setWorld([], [], decor.atmosphere);
@@ -3699,6 +3700,10 @@
   }
   // Lots du décor pour le moteur des glaces : copies sans les tampons du moteur principal (chaque moteur range les
   // siens dans le lot). Tapis et touffes basses sont réservés à la vue principale.
+  function lotsPrincipaux(decor) {
+    const lots = B.prairieProche?.avecLots(decor, decor.lots) || decor.lots;
+    return rendu.gpu && B.foretsOcta ? B.foretsOcta.lotsPrincipaux(decor, lots) : lots;
+  }
   function lotsGlaces(decor) {
     const lots = B.decor.lotsSecondMoteur(decor,{glaces:true,arbresLointains:true});
     return B.prairieProche?.avecLots(decor,lots,true)||lots;
@@ -4896,8 +4901,14 @@
       S.foulePublic = prairie.preparer(S.foulePublic, S.sillage?.sources, meteo, herbe, opt.foveal ? vis?.directionRegard : null, vue === 'cockpit');
       couverture = herbe === 'ultra' ? B.graphismes.prairieCombineeUltra : B.graphismes.prairieCombinee;
     }
-    const masquePrairie=B.prairieProche?.masque(scene.decor,cam,aspectVue,
+    let masquePrairie=B.prairieProche?.masque(scene.decor,cam,aspectVue,
       herbeActive&&scene.enrichi&&!saisonLocale?.neige?herbe:'off',false,S.prairieProche||(S.prairieProche={}),opt.raycast?vis?.masqueLots:null);
+    if (scene.enrichi && rendu.gpu?.device && B.foretsOcta) {
+      const i = indexVue(S);
+      const octa = scene.octas[i] ||= B.foretsOcta.creer(rendu);
+      masquePrairie = octa.preparer(scene.decor, cam, canvas.width, canvas.height, masquePrairie, S.foulePublic, S.ambianceImage, P.windStrength, haloInt);
+      S.foulePublic = octa.fx;
+    }
     const ombresVue = B.ombres.preparer(etatOmbres, P, cam, poses, co.voitures.length, suivie.id, ombreDebut, ombreFin, (S.banc ? S.banc.qualite : reglages.qualite) === 'auto' ? palier.n : -1, horlogeReelle);
     const tDraw = B.mesures.actif ? performance.now() : 0;
     // adaptive: false partout : le gouverneur du moteur baissait la taille de l'image au fil des images lentes, en

@@ -1,0 +1,9 @@
+PASS	verifications/forets-octa-matieres.test.mjs
+PASS	verifications/forets-parcelles.test.mjs
+PASS	verifications/arbres-feuilles-integration.test.mjs
+PASS	verifications/arbres-lots.test.mjs
+PASS	verifications/botanique-couronne.test.mjs
+PASS	verifications/botanique.test.mjs
+PASS	verifications/vent-arbres-marseille.test.mjs
+PASS	verifications/retroviseurs-reflexion.test.mjs
+PASS	verifications/saisons.test.mjs

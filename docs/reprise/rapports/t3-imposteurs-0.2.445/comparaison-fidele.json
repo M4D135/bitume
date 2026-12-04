@@ -1,0 +1,1880 @@
+{
+  "rectangleCentre": [
+    450,
+    335,
+    824,
+    462
+  ],
+  "rectanglesDetailsEte": {
+    "avant-seuil": [
+      [
+        617,
+        412,
+        626,
+        418
+      ],
+      [
+        614,
+        391,
+        644,
+        405
+      ]
+    ],
+    "apres-seuil": [
+      [
+        617,
+        412,
+        626,
+        418
+      ],
+      [
+        614,
+        391,
+        644,
+        405
+      ]
+    ],
+    "lointain": [
+      [
+        626,
+        408,
+        633,
+        412
+      ],
+      [
+        626,
+        396,
+        640,
+        404
+      ]
+    ],
+    "rotation-44": [
+      [
+        638,
+        407,
+        645,
+        411
+      ],
+      [
+        631,
+        398,
+        646,
+        405
+      ]
+    ],
+    "rotation-46": [
+      [
+        638,
+        407,
+        645,
+        411
+      ],
+      [
+        631,
+        398,
+        646,
+        405
+      ]
+    ],
+    "contrechamp": [
+      [
+        640,
+        408,
+        647,
+        412
+      ],
+      [
+        638,
+        398,
+        649,
+        404
+      ]
+    ]
+  },
+  "cas": {
+    "ete": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 71,
+            "arbres": 6770,
+            "triangles": 13540,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                218,
+                554,
+                288,
+                574
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                990,
+                556,
+                1060,
+                576
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 46,
+            "arbres": 5455,
+            "triangles": 10910,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 4516,
+            "MAE_RGB": 0.750277204654231
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 5280,
+            "triangles": 10560,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 56.833333333333336,
+              "lumaCouronne": 116.23571428571428,
+              "ecartTypeCouronne": 19.171262241134997
+            },
+            {
+              "contrasteTronc": 56.833333333333336,
+              "lumaCouronne": 116.23571428571428,
+              "ecartTypeCouronne": 19.171262241134997
+            }
+          ]
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 5855,
+            "MAE_RGB": 1.019495557707693
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 4995,
+            "triangles": 9990,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 53,
+              "lumaCouronne": 116.43095238095238,
+              "ecartTypeCouronne": 19.383780506186568
+            },
+            {
+              "contrasteTronc": 53.166666666666664,
+              "lumaCouronne": 115.01428571428572,
+              "ecartTypeCouronne": 17.844828134685514
+            }
+          ]
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 13471,
+            "MAE_RGB": 1.9711636981206226
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 3965,
+            "triangles": 7930,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 32.5,
+              "lumaCouronne": 123.23214285714286,
+              "ecartTypeCouronne": 13.774317550412148
+            },
+            {
+              "contrasteTronc": 32.5,
+              "lumaCouronne": 123.86607142857143,
+              "ecartTypeCouronne": 15.212480505747761
+            }
+          ]
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 10730,
+            "MAE_RGB": 1.443036198015355
+          },
+          "octa": {
+            "lots": 65,
+            "arbres": 4800,
+            "triangles": 9600,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 47,
+              "lumaCouronne": 129.71428571428572,
+              "ecartTypeCouronne": 13.280644193866587
+            },
+            {
+              "contrasteTronc": 47,
+              "lumaCouronne": 132.38095238095238,
+              "ecartTypeCouronne": 13.54314513122234
+            }
+          ]
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 10802,
+            "MAE_RGB": 1.4508891602453438
+          },
+          "octa": {
+            "lots": 66,
+            "arbres": 4930,
+            "triangles": 9860,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 26.75,
+              "lumaCouronne": 128.22857142857143,
+              "ecartTypeCouronne": 14.100494515378957
+            },
+            {
+              "contrasteTronc": 26.75,
+              "lumaCouronne": 131.59047619047618,
+              "ecartTypeCouronne": 15.065378308650816
+            }
+          ]
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 10677,
+            "MAE_RGB": 1.2717026681825199
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 4015,
+            "triangles": 8030,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 19.5,
+              "lumaCouronne": 108.87878787878788,
+              "ecartTypeCouronne": 12.15370644490575
+            },
+            {
+              "contrasteTronc": 19.5,
+              "lumaCouronne": 104.01515151515152,
+              "ecartTypeCouronne": 8.696032575422022
+            }
+          ]
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 2461,
+            "MAE_RGB": 0.37067525650202815
+          },
+          "octa": {
+            "lots": 73,
+            "arbres": 5330,
+            "triangles": 10660,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        }
+      },
+      "variationAvantApresSeuil": [
+        {
+          "contrasteTronc": -3.8333333333333357,
+          "lumaCouronne": 0.19523809523809632,
+          "ecartTypeCouronne": 0.21251826505157112
+        },
+        {
+          "contrasteTronc": -3.6666666666666714,
+          "lumaCouronne": -1.2214285714285609,
+          "ecartTypeCouronne": -1.326434106449483
+        }
+      ]
+    },
+    "automne": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 71,
+            "arbres": 6770,
+            "triangles": 13540,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                218,
+                554,
+                288,
+                574
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                990,
+                556,
+                1060,
+                576
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 46,
+            "arbres": 5455,
+            "triangles": 10910,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 5474,
+            "MAE_RGB": 0.8139711145732452
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 5280,
+            "triangles": 10560,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 7276,
+            "MAE_RGB": 1.1138363720577709
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 4995,
+            "triangles": 9990,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 14704,
+            "MAE_RGB": 2.184281443429197
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 3965,
+            "triangles": 7930,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 12552,
+            "MAE_RGB": 1.5557356800988111
+          },
+          "octa": {
+            "lots": 65,
+            "arbres": 4800,
+            "triangles": 9600,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 12653,
+            "MAE_RGB": 1.5597288306876078
+          },
+          "octa": {
+            "lots": 66,
+            "arbres": 4930,
+            "triangles": 9860,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 10799,
+            "MAE_RGB": 1.3167782503122938
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 4015,
+            "triangles": 8030,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 2959,
+            "MAE_RGB": 0.43056549749463136
+          },
+          "octa": {
+            "lots": 73,
+            "arbres": 5330,
+            "triangles": 10660,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        }
+      }
+    },
+    "hiver": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                218,
+                555,
+                288,
+                575
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                991,
+                555,
+                1061,
+                575
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 0,
+            "octets": 3538944,
+            "rayons": []
+          }
+        }
+      }
+    },
+    "printemps": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 71,
+            "arbres": 6770,
+            "triangles": 13540,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                218,
+                554,
+                288,
+                574
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                990,
+                556,
+                1060,
+                576
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 46,
+            "arbres": 5455,
+            "triangles": 10910,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 6637,
+            "MAE_RGB": 0.9563139500610551
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 5280,
+            "triangles": 10560,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 8065,
+            "MAE_RGB": 1.2084438643030584
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 4995,
+            "triangles": 9990,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 15291,
+            "MAE_RGB": 2.352632391539293
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 3965,
+            "triangles": 7930,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 13117,
+            "MAE_RGB": 1.6626454447204795
+          },
+          "octa": {
+            "lots": 65,
+            "arbres": 4800,
+            "triangles": 9600,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 12841,
+            "MAE_RGB": 1.6508344210984323
+          },
+          "octa": {
+            "lots": 66,
+            "arbres": 4930,
+            "triangles": 9860,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 10819,
+            "MAE_RGB": 1.396774601035833
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 4015,
+            "triangles": 8030,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 2484,
+            "MAE_RGB": 0.3682611197664463
+          },
+          "octa": {
+            "lots": 73,
+            "arbres": 5330,
+            "triangles": 10660,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        }
+      }
+    },
+    "marseille": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 6,
+            "MAE_RGB": 0.0006386233806335705
+          },
+          "octa": {
+            "lots": 26,
+            "arbres": 1680,
+            "triangles": 3360,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                219,
+                556,
+                289,
+                576
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                991,
+                554,
+                1061,
+                574
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 0,
+            "arbres": 0,
+            "triangles": 0,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 5,
+            "MAE_RGB": 6.316055412859488e-05
+          },
+          "octa": {
+            "lots": 2,
+            "arbres": 10,
+            "triangles": 20,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 432,
+            "MAE_RGB": 0.04271758810897301
+          },
+          "octa": {
+            "lots": 3,
+            "arbres": 15,
+            "triangles": 30,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 1315,
+            "MAE_RGB": 0.14018134096874255
+          },
+          "octa": {
+            "lots": 9,
+            "arbres": 200,
+            "triangles": 400,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 1651,
+            "MAE_RGB": 0.09961822953948939
+          },
+          "octa": {
+            "lots": 24,
+            "arbres": 655,
+            "triangles": 1310,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 1159,
+            "MAE_RGB": 0.09401097590073967
+          },
+          "octa": {
+            "lots": 24,
+            "arbres": 660,
+            "triangles": 1320,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 2063,
+            "MAE_RGB": 0.2527966089800272
+          },
+          "octa": {
+            "lots": 42,
+            "arbres": 1840,
+            "triangles": 3680,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 131,
+            "MAE_RGB": 0.02354485101127065
+          },
+          "octa": {
+            "lots": 25,
+            "arbres": 1090,
+            "triangles": 2180,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.637,
+              0.575,
+              0.698,
+              0.537,
+              0.645,
+              0.547
+            ]
+          }
+        }
+      }
+    },
+    "nord-atlantique": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 6845,
+            "MAE_RGB": 0.4654301233736157
+          },
+          "octa": {
+            "lots": 56,
+            "arbres": 4045,
+            "triangles": 8090,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                218,
+                555,
+                288,
+                575
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                991,
+                555,
+                1061,
+                575
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 46,
+            "arbres": 3870,
+            "triangles": 7740,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 3315,
+            "triangles": 6630,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 54,
+            "arbres": 3325,
+            "triangles": 6650,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 15,
+            "arbres": 1825,
+            "triangles": 3650,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 9825,
+            "MAE_RGB": 1.3717770572796049
+          },
+          "octa": {
+            "lots": 52,
+            "arbres": 4045,
+            "triangles": 8090,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 10023,
+            "MAE_RGB": 1.4049433660364647
+          },
+          "octa": {
+            "lots": 51,
+            "arbres": 4020,
+            "triangles": 8040,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 8812,
+            "MAE_RGB": 0.7754080873580642
+          },
+          "octa": {
+            "lots": 45,
+            "arbres": 3570,
+            "triangles": 7140,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 2398,
+            "MAE_RGB": 0.380619534857608
+          },
+          "octa": {
+            "lots": 49,
+            "arbres": 4530,
+            "triangles": 9060,
+            "couches": 12,
+            "octets": 42467328,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504,
+              0.574,
+              0.561,
+              0.524,
+              0.555,
+              0.599,
+              0.573
+            ]
+          }
+        }
+      }
+    },
+    "pluie": {
+      "versions": [
+        "V0.2.409",
+        "V0.2.445"
+      ],
+      "sha256": [
+        "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+        "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+      ],
+      "vues": {
+        "cockpit": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 71,
+            "arbres": 6770,
+            "triangles": 13540,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "glaces": {
+            "glace-g": {
+              "rectangle": [
+                218,
+                555,
+                288,
+                575
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            },
+            "glace-d": {
+              "rectangle": [
+                990,
+                556,
+                1060,
+                576
+              ],
+              "nouveau": {
+                "pixelsModifies": 0,
+                "MAE_RGB": 0.0
+              }
+            }
+          }
+        },
+        "proche": {
+          "centre": {
+            "pixelsModifies": 0,
+            "MAE_RGB": 0.0
+          },
+          "octa": {
+            "lots": 46,
+            "arbres": 5455,
+            "triangles": 10910,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        },
+        "avant-seuil": {
+          "centre": {
+            "pixelsModifies": 4024,
+            "MAE_RGB": 0.16265246255982707
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 5280,
+            "triangles": 10560,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 6.666666666666667,
+              "lumaCouronne": 122.72142857142858,
+              "ecartTypeCouronne": 3.812388060138725
+            },
+            {
+              "contrasteTronc": 6.666666666666667,
+              "lumaCouronne": 122.72380952380952,
+              "ecartTypeCouronne": 3.810374904927433
+            }
+          ]
+        },
+        "apres-seuil": {
+          "centre": {
+            "pixelsModifies": 5202,
+            "MAE_RGB": 0.21578452426067063
+          },
+          "octa": {
+            "lots": 53,
+            "arbres": 4995,
+            "triangles": 9990,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 5.166666666666667,
+              "lumaCouronne": 123.04523809523809,
+              "ecartTypeCouronne": 3.593029122710253
+            },
+            {
+              "contrasteTronc": 5.166666666666667,
+              "lumaCouronne": 123.30238095238096,
+              "ecartTypeCouronne": 2.6594833095776993
+            }
+          ]
+        },
+        "lointain": {
+          "centre": {
+            "pixelsModifies": 11986,
+            "MAE_RGB": 0.30188639521664073
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 3965,
+            "triangles": 7930,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 2.25,
+              "lumaCouronne": 138.82142857142858,
+              "ecartTypeCouronne": 2.0494523907720836
+            },
+            {
+              "contrasteTronc": 2.25,
+              "lumaCouronne": 139.63392857142858,
+              "ecartTypeCouronne": 1.931854843862679
+            }
+          ]
+        },
+        "rotation-44": {
+          "centre": {
+            "pixelsModifies": 9212,
+            "MAE_RGB": 0.21250017544598368
+          },
+          "octa": {
+            "lots": 65,
+            "arbres": 4800,
+            "triangles": 9600,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 4.75,
+              "lumaCouronne": 140.0952380952381,
+              "ecartTypeCouronne": 1.6762986978049634
+            },
+            {
+              "contrasteTronc": 4.75,
+              "lumaCouronne": 140.59047619047618,
+              "ecartTypeCouronne": 1.6312147859814843
+            }
+          ]
+        },
+        "rotation-46": {
+          "centre": {
+            "pixelsModifies": 9278,
+            "MAE_RGB": 0.21468272348309403
+          },
+          "octa": {
+            "lots": 66,
+            "arbres": 4930,
+            "triangles": 9860,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 3,
+              "lumaCouronne": 140.03809523809525,
+              "ecartTypeCouronne": 1.7398621156304073
+            },
+            {
+              "contrasteTronc": 3,
+              "lumaCouronne": 140.59047619047618,
+              "ecartTypeCouronne": 1.6312147859814843
+            }
+          ]
+        },
+        "contrechamp": {
+          "centre": {
+            "pixelsModifies": 9399,
+            "MAE_RGB": 0.23182730500933374
+          },
+          "octa": {
+            "lots": 70,
+            "arbres": 4015,
+            "triangles": 8030,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          },
+          "details": [
+            {
+              "contrasteTronc": 2.5,
+              "lumaCouronne": 137.13636363636363,
+              "ecartTypeCouronne": 1.5848368966491144
+            },
+            {
+              "contrasteTronc": 2.5,
+              "lumaCouronne": 137.03030303030303,
+              "ecartTypeCouronne": 1.3922915160803244
+            }
+          ]
+        },
+        "plongee": {
+          "centre": {
+            "pixelsModifies": 1862,
+            "MAE_RGB": 0.03839459907083807
+          },
+          "octa": {
+            "lots": 73,
+            "arbres": 5330,
+            "triangles": 10660,
+            "couches": 6,
+            "octets": 21233664,
+            "rayons": [
+              0.56,
+              0.518,
+              0.566,
+              0.527,
+              0.546,
+              0.504
+            ]
+          }
+        }
+      },
+      "conditions": {
+        "graine": 18496,
+        "circuit": 9,
+        "circuitId": "grand-huit",
+        "graineCircuit": 359,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": false,
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "meteo": "pluie",
+        "forcePluie": "forte",
+        "mouille": 0.75,
+        "depart": 160,
+        "vitesse": 0,
+        "decor": "enrichi",
+        "tunnel": null
+      },
+      "variationAvantApresSeuil": [
+        {
+          "contrasteTronc": -1.5,
+          "lumaCouronne": 0.32380952380951555,
+          "ecartTypeCouronne": -0.2193589374284719
+        },
+        {
+          "contrasteTronc": -1.5,
+          "lumaCouronne": 0.5785714285714363,
+          "ecartTypeCouronne": -1.1508915953497336
+        }
+      ]
+    }
+  },
+  "ecartsProcheGlacesEtHiver": []
+}

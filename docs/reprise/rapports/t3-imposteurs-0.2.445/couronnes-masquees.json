@@ -1,0 +1,1721 @@
+{
+ "ete": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "ete",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 38997,
+    "blocs": 890,
+    "maillage": {
+     "L": 92.25,
+     "sigma": 38.2,
+     "vert": 1.79,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 95.3,
+     "sigma": 38.73,
+     "vert": 2.15,
+     "ecartLocal": 46.19,
+     "biaisLocal": 8.88
+    }
+   },
+   "proche": {
+    "pixels": 48629,
+    "blocs": 1073,
+    "maillage": {
+     "L": 115.58,
+     "sigma": 24.28,
+     "vert": 15.48,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 117.05,
+     "sigma": 24.82,
+     "vert": 12.95,
+     "ecartLocal": 5.59,
+     "biaisLocal": 3.0
+    }
+   },
+   "avant-seuil": {
+    "pixels": 28968,
+    "blocs": 327,
+    "maillage": {
+     "L": 129.2,
+     "sigma": 18.76,
+     "vert": 14.53,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 129.5,
+     "sigma": 18.29,
+     "vert": 11.91,
+     "ecartLocal": 4.18,
+     "biaisLocal": 1.44
+    }
+   },
+   "apres-seuil": {
+    "pixels": 31123,
+    "blocs": 411,
+    "maillage": {
+     "L": 127.99,
+     "sigma": 19.22,
+     "vert": 15.21,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 128.55,
+     "sigma": 18.34,
+     "vert": 12.77,
+     "ecartLocal": 5.12,
+     "biaisLocal": 1.61
+    }
+   },
+   "lointain": {
+    "pixels": 31192,
+    "blocs": 250,
+    "maillage": {
+     "L": 121.7,
+     "sigma": 22.68,
+     "vert": 15.94,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 120.97,
+     "sigma": 21.73,
+     "vert": 14.24,
+     "ecartLocal": 4.1,
+     "biaisLocal": -0.42
+    }
+   },
+   "rotation-44": {
+    "pixels": 37456,
+    "blocs": 226,
+    "maillage": {
+     "L": 127.3,
+     "sigma": 21.94,
+     "vert": 18.52,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 126.78,
+     "sigma": 21.53,
+     "vert": 16.91,
+     "ecartLocal": 3.85,
+     "biaisLocal": 0.59
+    }
+   },
+   "rotation-46": {
+    "pixels": 37388,
+    "blocs": 243,
+    "maillage": {
+     "L": 127.44,
+     "sigma": 22.07,
+     "vert": 18.38,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 126.87,
+     "sigma": 21.57,
+     "vert": 16.73,
+     "ecartLocal": 4.04,
+     "biaisLocal": -0.12
+    }
+   },
+   "contrechamp": {
+    "pixels": 24891,
+    "blocs": 134,
+    "maillage": {
+     "L": 110.89,
+     "sigma": 18.89,
+     "vert": 13.13,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 110.58,
+     "sigma": 18.09,
+     "vert": 11.59,
+     "ecartLocal": 4.28,
+     "biaisLocal": -1.69
+    }
+   },
+   "plongee": {
+    "pixels": 51696,
+    "blocs": 262,
+    "maillage": {
+     "L": 115.41,
+     "sigma": 19.65,
+     "vert": 15.27,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 113.19,
+     "sigma": 19.0,
+     "vert": 13.92,
+     "ecartLocal": 4.6,
+     "biaisLocal": -1.43
+    }
+   }
+  }
+ },
+ "automne": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "automne",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 38796,
+    "blocs": 874,
+    "maillage": {
+     "L": 89.44,
+     "sigma": 37.34,
+     "vert": 0.3,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 92.2,
+     "sigma": 37.76,
+     "vert": 0.67,
+     "ecartLocal": 43.62,
+     "biaisLocal": 8.12
+    }
+   },
+   "proche": {
+    "pixels": 52525,
+    "blocs": 1510,
+    "maillage": {
+     "L": 119.61,
+     "sigma": 24.9,
+     "vert": 2.84,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 119.85,
+     "sigma": 24.98,
+     "vert": 3.11,
+     "ecartLocal": 4.65,
+     "biaisLocal": 0.82
+    }
+   },
+   "avant-seuil": {
+    "pixels": 35911,
+    "blocs": 875,
+    "maillage": {
+     "L": 132.32,
+     "sigma": 18.34,
+     "vert": 0.94,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 131.07,
+     "sigma": 17.92,
+     "vert": 1.65,
+     "ecartLocal": 3.34,
+     "biaisLocal": -0.83
+    }
+   },
+   "apres-seuil": {
+    "pixels": 38424,
+    "blocs": 1000,
+    "maillage": {
+     "L": 130.49,
+     "sigma": 19.27,
+     "vert": 0.71,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 129.67,
+     "sigma": 18.29,
+     "vert": 1.45,
+     "ecartLocal": 4.03,
+     "biaisLocal": -0.23
+    }
+   },
+   "lointain": {
+    "pixels": 39462,
+    "blocs": 719,
+    "maillage": {
+     "L": 124.9,
+     "sigma": 21.49,
+     "vert": 1.01,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 123.53,
+     "sigma": 20.63,
+     "vert": 2.05,
+     "ecartLocal": 3.49,
+     "biaisLocal": -0.99
+    }
+   },
+   "rotation-44": {
+    "pixels": 49582,
+    "blocs": 963,
+    "maillage": {
+     "L": 130.41,
+     "sigma": 21.12,
+     "vert": 1.5,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 129.45,
+     "sigma": 20.61,
+     "vert": 2.17,
+     "ecartLocal": 3.03,
+     "biaisLocal": -0.84
+    }
+   },
+   "rotation-46": {
+    "pixels": 49190,
+    "blocs": 941,
+    "maillage": {
+     "L": 130.6,
+     "sigma": 21.21,
+     "vert": 1.48,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 129.6,
+     "sigma": 20.69,
+     "vert": 2.13,
+     "ecartLocal": 3.34,
+     "biaisLocal": -1.03
+    }
+   },
+   "contrechamp": {
+    "pixels": 27756,
+    "blocs": 316,
+    "maillage": {
+     "L": 115.39,
+     "sigma": 19.72,
+     "vert": 4.12,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 113.47,
+     "sigma": 18.39,
+     "vert": 4.87,
+     "ecartLocal": 3.76,
+     "biaisLocal": -2.2
+    }
+   },
+   "plongee": {
+    "pixels": 71470,
+    "blocs": 876,
+    "maillage": {
+     "L": 116.19,
+     "sigma": 19.88,
+     "vert": 2.19,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 114.09,
+     "sigma": 19.58,
+     "vert": 2.79,
+     "ecartLocal": 4.03,
+     "biaisLocal": -1.27
+    }
+   }
+  }
+ },
+ "printemps": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "printemps",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 38466,
+    "blocs": 881,
+    "maillage": {
+     "L": 90.43,
+     "sigma": 38.24,
+     "vert": 1.34,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 93.36,
+     "sigma": 38.82,
+     "vert": 1.64,
+     "ecartLocal": 44.57,
+     "biaisLocal": 8.3
+    }
+   },
+   "proche": {
+    "pixels": 48939,
+    "blocs": 1142,
+    "maillage": {
+     "L": 127.33,
+     "sigma": 30.83,
+     "vert": 10.79,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 125.95,
+     "sigma": 30.16,
+     "vert": 9.5,
+     "ecartLocal": 6.03,
+     "biaisLocal": -1.19
+    }
+   },
+   "avant-seuil": {
+    "pixels": 33123,
+    "blocs": 596,
+    "maillage": {
+     "L": 141.12,
+     "sigma": 23.07,
+     "vert": 8.8,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 137.87,
+     "sigma": 22.36,
+     "vert": 7.71,
+     "ecartLocal": 5.52,
+     "biaisLocal": -3.53
+    }
+   },
+   "apres-seuil": {
+    "pixels": 35237,
+    "blocs": 681,
+    "maillage": {
+     "L": 139.02,
+     "sigma": 24.06,
+     "vert": 9.92,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 136.39,
+     "sigma": 22.76,
+     "vert": 8.82,
+     "ecartLocal": 5.97,
+     "biaisLocal": -3.02
+    }
+   },
+   "lointain": {
+    "pixels": 35886,
+    "blocs": 483,
+    "maillage": {
+     "L": 131.15,
+     "sigma": 26.01,
+     "vert": 11.67,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 128.38,
+     "sigma": 24.74,
+     "vert": 10.86,
+     "ecartLocal": 5.62,
+     "biaisLocal": -3.67
+    }
+   },
+   "rotation-44": {
+    "pixels": 46690,
+    "blocs": 769,
+    "maillage": {
+     "L": 138.99,
+     "sigma": 26.02,
+     "vert": 11.57,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 136.75,
+     "sigma": 25.25,
+     "vert": 11.13,
+     "ecartLocal": 4.55,
+     "biaisLocal": -3.22
+    }
+   },
+   "rotation-46": {
+    "pixels": 46542,
+    "blocs": 816,
+    "maillage": {
+     "L": 139.33,
+     "sigma": 26.07,
+     "vert": 11.31,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 137.06,
+     "sigma": 25.29,
+     "vert": 10.85,
+     "ecartLocal": 4.82,
+     "biaisLocal": -3.29
+    }
+   },
+   "contrechamp": {
+    "pixels": 29870,
+    "blocs": 348,
+    "maillage": {
+     "L": 122.55,
+     "sigma": 22.95,
+     "vert": 7.65,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 119.19,
+     "sigma": 21.31,
+     "vert": 7.16,
+     "ecartLocal": 5.72,
+     "biaisLocal": -5.03
+    }
+   },
+   "plongee": {
+    "pixels": 68941,
+    "blocs": 926,
+    "maillage": {
+     "L": 124.26,
+     "sigma": 25.18,
+     "vert": 8.27,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 121.17,
+     "sigma": 24.84,
+     "vert": 8.07,
+     "ecartLocal": 4.82,
+     "biaisLocal": -2.71
+    }
+   }
+  }
+ },
+ "hiver": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "hiver",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 26198,
+    "blocs": 807,
+    "maillage": {
+     "L": 98.39,
+     "sigma": 38.83,
+     "vert": -2.65,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 105.19,
+     "sigma": 42.94,
+     "vert": -2.52,
+     "ecartLocal": 43.33,
+     "biaisLocal": 11.48
+    }
+   },
+   "proche": {
+    "pixels": 12039,
+    "blocs": 26,
+    "maillage": {
+     "L": 134.58,
+     "sigma": 26.98,
+     "vert": -2.77,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 134.37,
+     "sigma": 26.93,
+     "vert": -2.75,
+     "ecartLocal": 15.77,
+     "biaisLocal": -8.91
+    }
+   },
+   "avant-seuil": {
+    "pixels": 4029,
+    "blocs": 1,
+    "maillage": {
+     "L": 149.22,
+     "sigma": 18.95,
+     "vert": -2.26,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 149.3,
+     "sigma": 18.87,
+     "vert": -2.27,
+     "ecartLocal": 0.41,
+     "biaisLocal": 0.41
+    }
+   },
+   "apres-seuil": {
+    "pixels": 3870,
+    "blocs": 3,
+    "maillage": {
+     "L": 149.24,
+     "sigma": 18.61,
+     "vert": -2.38,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 149.13,
+     "sigma": 18.73,
+     "vert": -2.4,
+     "ecartLocal": 5.36,
+     "biaisLocal": -5.36
+    }
+   },
+   "lointain": {
+    "pixels": 7662,
+    "blocs": 3,
+    "maillage": {
+     "L": 140.46,
+     "sigma": 26.86,
+     "vert": -2.69,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 141.04,
+     "sigma": 27.46,
+     "vert": -2.67,
+     "ecartLocal": 11.3,
+     "biaisLocal": -11.3
+    }
+   },
+   "rotation-44": {
+    "pixels": 9899,
+    "blocs": 5,
+    "maillage": {
+     "L": 147.25,
+     "sigma": 19.98,
+     "vert": -2.99,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 147.92,
+     "sigma": 19.88,
+     "vert": -2.97,
+     "ecartLocal": 3.91,
+     "biaisLocal": -2.81
+    }
+   },
+   "rotation-46": {
+    "pixels": 9437,
+    "blocs": 2,
+    "maillage": {
+     "L": 146.67,
+     "sigma": 20.53,
+     "vert": -2.95,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 147.29,
+     "sigma": 20.7,
+     "vert": -2.92,
+     "ecartLocal": 12.13,
+     "biaisLocal": -12.13
+    }
+   },
+   "contrechamp": {
+    "pixels": 7232,
+    "blocs": 0,
+    "maillage": {
+     "L": 146.51,
+     "sigma": 21.54,
+     "vert": -2.84,
+     "ecartLocal": null,
+     "biaisLocal": null
+    },
+    "octa": {
+     "L": 146.28,
+     "sigma": 21.02,
+     "vert": -2.85,
+     "ecartLocal": null,
+     "biaisLocal": null
+    }
+   },
+   "plongee": {
+    "pixels": 4883,
+    "blocs": 12,
+    "maillage": {
+     "L": 148.0,
+     "sigma": 19.18,
+     "vert": -2.93,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 148.81,
+     "sigma": 19.8,
+     "vert": -2.91,
+     "ecartLocal": 8.84,
+     "biaisLocal": -1.89
+    }
+   }
+  }
+ },
+ "marseille": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 1,
+   "circuitId": "marseille",
+   "graineCircuit": 313,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "ete",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 18447,
+    "blocs": 398,
+    "maillage": {
+     "L": 85.47,
+     "sigma": 40.99,
+     "vert": -1.64,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 83.13,
+     "sigma": 42.53,
+     "vert": -1.4,
+     "ecartLocal": 38.81,
+     "biaisLocal": -3.35
+    }
+   },
+   "proche": {
+    "pixels": 35006,
+    "blocs": 146,
+    "maillage": {
+     "L": 120.6,
+     "sigma": 25.17,
+     "vert": 12.39,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 122.01,
+     "sigma": 22.13,
+     "vert": 10.62,
+     "ecartLocal": 14.87,
+     "biaisLocal": 5.08
+    }
+   },
+   "avant-seuil": {
+    "pixels": 48504,
+    "blocs": 67,
+    "maillage": {
+     "L": 100.9,
+     "sigma": 29.58,
+     "vert": 18.57,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 100.91,
+     "sigma": 30.11,
+     "vert": 18.64,
+     "ecartLocal": 6.47,
+     "biaisLocal": 5.17
+    }
+   },
+   "apres-seuil": {
+    "pixels": 49355,
+    "blocs": 53,
+    "maillage": {
+     "L": 100.26,
+     "sigma": 29.87,
+     "vert": 18.3,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 100.29,
+     "sigma": 30.26,
+     "vert": 18.38,
+     "ecartLocal": 6.77,
+     "biaisLocal": 5.53
+    }
+   },
+   "lointain": {
+    "pixels": 37774,
+    "blocs": 22,
+    "maillage": {
+     "L": 100.59,
+     "sigma": 23.86,
+     "vert": 16.63,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 100.67,
+     "sigma": 24.32,
+     "vert": 16.64,
+     "ecartLocal": 4.33,
+     "biaisLocal": 3.32
+    }
+   },
+   "rotation-44": {
+    "pixels": 10667,
+    "blocs": 12,
+    "maillage": {
+     "L": 114.92,
+     "sigma": 26.39,
+     "vert": 15.18,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 115.44,
+     "sigma": 26.95,
+     "vert": 15.09,
+     "ecartLocal": 6.72,
+     "biaisLocal": 6.56
+    }
+   },
+   "rotation-46": {
+    "pixels": 10788,
+    "blocs": 14,
+    "maillage": {
+     "L": 113.9,
+     "sigma": 26.44,
+     "vert": 15.14,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 114.52,
+     "sigma": 26.99,
+     "vert": 14.97,
+     "ecartLocal": 5.95,
+     "biaisLocal": 5.13
+    }
+   },
+   "contrechamp": {
+    "pixels": 6093,
+    "blocs": 20,
+    "maillage": {
+     "L": 126.38,
+     "sigma": 11.56,
+     "vert": 9.07,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 128.12,
+     "sigma": 9.66,
+     "vert": 8.28,
+     "ecartLocal": 4.24,
+     "biaisLocal": -0.27
+    }
+   },
+   "plongee": {
+    "pixels": 7134,
+    "blocs": 8,
+    "maillage": {
+     "L": 116.58,
+     "sigma": 17.99,
+     "vert": 12.01,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 116.61,
+     "sigma": 17.02,
+     "vert": 11.03,
+     "ecartLocal": 6.65,
+     "biaisLocal": -3.69
+    }
+   }
+  }
+ },
+ "nord-atlantique": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 4,
+   "circuitId": "nord-atlantique",
+   "graineCircuit": 223,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "ete",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 86561,
+    "blocs": 1323,
+    "maillage": {
+     "L": 98.0,
+     "sigma": 41.74,
+     "vert": 3.05,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 98.07,
+     "sigma": 41.69,
+     "vert": 2.89,
+     "ecartLocal": 22.96,
+     "biaisLocal": -1.23
+    }
+   },
+   "proche": {
+    "pixels": 108534,
+    "blocs": 688,
+    "maillage": {
+     "L": 97.89,
+     "sigma": 25.48,
+     "vert": 16.28,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 99.73,
+     "sigma": 25.26,
+     "vert": 14.82,
+     "ecartLocal": 7.99,
+     "biaisLocal": 4.49
+    }
+   },
+   "avant-seuil": {
+    "pixels": 5465,
+    "blocs": 82,
+    "maillage": {
+     "L": 61.0,
+     "sigma": 11.19,
+     "vert": 3.91,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 61.16,
+     "sigma": 10.18,
+     "vert": 3.94,
+     "ecartLocal": 7.48,
+     "biaisLocal": 2.57
+    }
+   },
+   "apres-seuil": {
+    "pixels": 6468,
+    "blocs": 92,
+    "maillage": {
+     "L": 61.66,
+     "sigma": 8.35,
+     "vert": 3.92,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 60.73,
+     "sigma": 9.08,
+     "vert": 3.95,
+     "ecartLocal": 8.92,
+     "biaisLocal": -2.05
+    }
+   },
+   "lointain": {
+    "pixels": 2653,
+    "blocs": 0,
+    "maillage": {
+     "L": 72.94,
+     "sigma": 16.21,
+     "vert": 12.37,
+     "ecartLocal": null,
+     "biaisLocal": null
+    },
+    "octa": {
+     "L": 71.63,
+     "sigma": 18.96,
+     "vert": 11.67,
+     "ecartLocal": null,
+     "biaisLocal": null
+    }
+   },
+   "rotation-44": {
+    "pixels": 38192,
+    "blocs": 270,
+    "maillage": {
+     "L": 111.64,
+     "sigma": 26.65,
+     "vert": 13.29,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 113.85,
+     "sigma": 26.6,
+     "vert": 12.48,
+     "ecartLocal": 6.11,
+     "biaisLocal": 4.52
+    }
+   },
+   "rotation-46": {
+    "pixels": 38676,
+    "blocs": 252,
+    "maillage": {
+     "L": 111.5,
+     "sigma": 26.47,
+     "vert": 13.24,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 113.81,
+     "sigma": 26.38,
+     "vert": 12.43,
+     "ecartLocal": 6.1,
+     "biaisLocal": 4.61
+    }
+   },
+   "contrechamp": {
+    "pixels": 40698,
+    "blocs": 251,
+    "maillage": {
+     "L": 98.72,
+     "sigma": 21.02,
+     "vert": 9.97,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 99.23,
+     "sigma": 21.1,
+     "vert": 9.28,
+     "ecartLocal": 4.92,
+     "biaisLocal": 4.01
+    }
+   },
+   "plongee": {
+    "pixels": 30392,
+    "blocs": 81,
+    "maillage": {
+     "L": 107.97,
+     "sigma": 19.0,
+     "vert": 11.2,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 107.39,
+     "sigma": 16.98,
+     "vert": 10.19,
+     "ecartLocal": 7.96,
+     "biaisLocal": -1.89
+    }
+   }
+  }
+ },
+ "pluie": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "jour",
+   "saison": "ete",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "pluie",
+   "forcePluie": "forte",
+   "mouille": 0.75,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "cockpit": {
+    "pixels": 34264,
+    "blocs": 536,
+    "maillage": {
+     "L": 89.59,
+     "sigma": 33.65,
+     "vert": 0.23,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 89.99,
+     "sigma": 33.76,
+     "vert": 0.45,
+     "ecartLocal": 31.4,
+     "biaisLocal": 2.99
+    }
+   },
+   "proche": {
+    "pixels": 15597,
+    "blocs": 196,
+    "maillage": {
+     "L": 130.05,
+     "sigma": 21.08,
+     "vert": 4.98,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 132.16,
+     "sigma": 22.06,
+     "vert": 4.1,
+     "ecartLocal": 3.37,
+     "biaisLocal": 2.55
+    }
+   },
+   "avant-seuil": {
+    "pixels": 3981,
+    "blocs": 23,
+    "maillage": {
+     "L": 145.61,
+     "sigma": 12.96,
+     "vert": 3.28,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 147.91,
+     "sigma": 14.29,
+     "vert": 2.61,
+     "ecartLocal": 3.3,
+     "biaisLocal": 3.3
+    }
+   },
+   "apres-seuil": {
+    "pixels": 5136,
+    "blocs": 34,
+    "maillage": {
+     "L": 140.19,
+     "sigma": 14.87,
+     "vert": 4.3,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 142.4,
+     "sigma": 15.87,
+     "vert": 3.64,
+     "ecartLocal": 3.58,
+     "biaisLocal": 3.04
+    }
+   },
+   "lointain": {
+    "pixels": 705,
+    "blocs": 0,
+    "maillage": {
+     "L": 132.17,
+     "sigma": 17.89,
+     "vert": 4.42,
+     "ecartLocal": null,
+     "biaisLocal": null
+    },
+    "octa": {
+     "L": 131.8,
+     "sigma": 17.37,
+     "vert": 4.09,
+     "ecartLocal": null,
+     "biaisLocal": null
+    }
+   },
+   "rotation-44": {
+    "pixels": 921,
+    "blocs": 0,
+    "maillage": {
+     "L": 134.38,
+     "sigma": 18.61,
+     "vert": 4.77,
+     "ecartLocal": null,
+     "biaisLocal": null
+    },
+    "octa": {
+     "L": 134.54,
+     "sigma": 18.81,
+     "vert": 4.92,
+     "ecartLocal": null,
+     "biaisLocal": null
+    }
+   },
+   "rotation-46": {
+    "pixels": 968,
+    "blocs": 2,
+    "maillage": {
+     "L": 135.64,
+     "sigma": 18.84,
+     "vert": 4.44,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 135.07,
+     "sigma": 18.43,
+     "vert": 4.72,
+     "ecartLocal": 10.97,
+     "biaisLocal": -10.97
+    }
+   },
+   "contrechamp": {
+    "pixels": 736,
+    "blocs": 0,
+    "maillage": {
+     "L": 133.76,
+     "sigma": 13.97,
+     "vert": 3.59,
+     "ecartLocal": null,
+     "biaisLocal": null
+    },
+    "octa": {
+     "L": 133.82,
+     "sigma": 13.57,
+     "vert": 3.34,
+     "ecartLocal": null,
+     "biaisLocal": null
+    }
+   },
+   "plongee": {
+    "pixels": 1222,
+    "blocs": 1,
+    "maillage": {
+     "L": 139.68,
+     "sigma": 13.22,
+     "vert": 1.86,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 135.68,
+     "sigma": 13.25,
+     "vert": 1.87,
+     "ecartLocal": 10.09,
+     "biaisLocal": -10.09
+    }
+   }
+  }
+ },
+ "nuit": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "nuit",
+   "saison": "ete",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "proche": {
+    "pixels": 29596,
+    "blocs": 422,
+    "maillage": {
+     "L": 57.82,
+     "sigma": 15.37,
+     "vert": 14.27,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 57.14,
+     "sigma": 14.42,
+     "vert": 11.17,
+     "ecartLocal": 2.89,
+     "biaisLocal": -0.13
+    }
+   },
+   "apres-seuil": {
+    "pixels": 18506,
+    "blocs": 101,
+    "maillage": {
+     "L": 63.42,
+     "sigma": 12.29,
+     "vert": 14.69,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 62.09,
+     "sigma": 11.67,
+     "vert": 11.77,
+     "ecartLocal": 4.22,
+     "biaisLocal": 0.81
+    }
+   },
+   "lointain": {
+    "pixels": 16617,
+    "blocs": 53,
+    "maillage": {
+     "L": 61.52,
+     "sigma": 12.43,
+     "vert": 14.6,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 59.38,
+     "sigma": 11.74,
+     "vert": 12.42,
+     "ecartLocal": 3.1,
+     "biaisLocal": -1.25
+    }
+   },
+   "rotation-44": {
+    "pixels": 20899,
+    "blocs": 53,
+    "maillage": {
+     "L": 64.54,
+     "sigma": 12.17,
+     "vert": 16.05,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 62.71,
+     "sigma": 11.89,
+     "vert": 13.95,
+     "ecartLocal": 3.02,
+     "biaisLocal": -0.98
+    }
+   },
+   "contrechamp": {
+    "pixels": 9904,
+    "blocs": 2,
+    "maillage": {
+     "L": 54.26,
+     "sigma": 12.39,
+     "vert": 11.82,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 52.54,
+     "sigma": 10.99,
+     "vert": 10.18,
+     "ecartLocal": 3.16,
+     "biaisLocal": -3.16
+    }
+   },
+   "plongee": {
+    "pixels": 31581,
+    "blocs": 88,
+    "maillage": {
+     "L": 58.11,
+     "sigma": 12.3,
+     "vert": 13.9,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 54.6,
+     "sigma": 11.95,
+     "vert": 12.27,
+     "ecartLocal": 4.54,
+     "biaisLocal": -2.85
+    }
+   }
+  }
+ },
+ "crepuscule": {
+  "version": "V0.2.445",
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "referenceJeu": {
+   "graine": 18496,
+   "circuit": 9,
+   "circuitId": "grand-huit",
+   "graineCircuit": 359,
+   "mode": "solo",
+   "qualite": "high",
+   "anticrenelage": "profil",
+   "ombres": "profil",
+   "vegetation": "profil",
+   "faune": "profil",
+   "horizon": "profil",
+   "definition": "profil",
+   "reflets": "profil",
+   "halo": "profil",
+   "optimisations": "profil",
+   "matieres": "profil",
+   "foule": "profil",
+   "moment": "crepuscule",
+   "saison": "ete",
+   "difficulte": 1,
+   "tours": 3,
+   "pilote": false,
+   "vue": "cockpit",
+   "vue2": "cockpit",
+   "partage": "haut-bas",
+   "retro": "oui",
+   "meteo": "soleil",
+   "forcePluie": "forte",
+   "mouille": 0,
+   "depart": 160,
+   "vitesse": 0,
+   "decor": "enrichi",
+   "tunnel": null
+  },
+  "poses": {
+   "proche": {
+    "pixels": 35432,
+    "blocs": 721,
+    "maillage": {
+     "L": 92.53,
+     "sigma": 18.28,
+     "vert": 9.3,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 95.22,
+     "sigma": 19.62,
+     "vert": 6.17,
+     "ecartLocal": 7.4,
+     "biaisLocal": 5.8
+    }
+   },
+   "apres-seuil": {
+    "pixels": 20618,
+    "blocs": 162,
+    "maillage": {
+     "L": 100.58,
+     "sigma": 14.99,
+     "vert": 9.35,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 101.68,
+     "sigma": 14.93,
+     "vert": 6.67,
+     "ecartLocal": 5.35,
+     "biaisLocal": 3.5
+    }
+   },
+   "lointain": {
+    "pixels": 16627,
+    "blocs": 69,
+    "maillage": {
+     "L": 96.53,
+     "sigma": 15.34,
+     "vert": 10.08,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 96.29,
+     "sigma": 14.28,
+     "vert": 8.26,
+     "ecartLocal": 2.37,
+     "biaisLocal": -0.54
+    }
+   },
+   "rotation-44": {
+    "pixels": 18642,
+    "blocs": 37,
+    "maillage": {
+     "L": 100.75,
+     "sigma": 15.23,
+     "vert": 11.46,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 100.25,
+     "sigma": 14.36,
+     "vert": 9.72,
+     "ecartLocal": 2.6,
+     "biaisLocal": -0.42
+    }
+   },
+   "contrechamp": {
+    "pixels": 12146,
+    "blocs": 25,
+    "maillage": {
+     "L": 89.51,
+     "sigma": 13.56,
+     "vert": 8.35,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 89.78,
+     "sigma": 12.57,
+     "vert": 6.54,
+     "ecartLocal": 2.6,
+     "biaisLocal": -0.58
+    }
+   },
+   "plongee": {
+    "pixels": 25174,
+    "blocs": 53,
+    "maillage": {
+     "L": 94.47,
+     "sigma": 14.56,
+     "vert": 9.99,
+     "ecartLocal": 0.0,
+     "biaisLocal": 0.0
+    },
+    "octa": {
+     "L": 91.38,
+     "sigma": 13.91,
+     "vert": 8.43,
+     "ecartLocal": 4.97,
+     "biaisLocal": -2.68
+    }
+   }
+  }
+ }
+}

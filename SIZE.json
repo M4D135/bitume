@@ -1,8 +1,8 @@
 {
-  "version": "0.2.409",
-  "raw": 20877524,
-  "gzip": 6107453,
-  "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+  "version": "0.2.445",
+  "raw": 20904222,
+  "gzip": 6117925,
+  "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 375987,
@@ -57,6 +57,7 @@
     "prairie-proche.js": 12954,
     "bosquets.js": 23407,
     "forets.js": 23374,
+    "forets-octa.js": 26104,
     "bords.js": 32252,
     "baikal.js": 7784,
     "batiments.js": 14306,
@@ -128,7 +129,7 @@
     "vibrations.js": 10282,
     "ombres.js": 13647,
     "visites.js": 7590,
-    "jeu.js": 580344,
+    "jeu.js": 580891,
     "index.html": 87838,
     "style.css": 227483
   }

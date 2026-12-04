@@ -75,6 +75,7 @@ MODULES = [
     'prairie-proche.js',
     'bosquets.js',
     'forets.js',
+    'forets-octa.js',
     # bords de route du lot 22F (publicités en séries, bords dangereux) : lu par decor.js et jeu.js s'il est présent
     'bords.js',
     'baikal.js',  # décor boréal préparé avant la construction des nappes

@@ -1,0 +1,73 @@
+{
+ "version": "0.2.445",
+ "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+ "outil": "tools/qualification/t3-octa-cuisson.mjs",
+ "conditions": "Chrome 158 WebGPU, Apple M5 (Metal 3), navigateur neuf à chaque essai, Grand Huit en été, F1 au cockpit, rétros, 1280 × 800, qualité haute. Une autre session chargeait le Mac.",
+ "atlas": {
+  "couches": 6,
+  "vues": 81,
+  "case_px": 64,
+  "cote_px": 576,
+  "niveaux": 4,
+  "octets": 21233664
+ },
+ "lecture": "premierAppelMs : CPU du premier preparer, qui cuit l'atlas ; finGpuApresEnvoiMs : délai entre l'envoi de l'encodeur « T3 • cuisson » et la fin du travail soumis, file d'attente du démarrage comprise (borne haute).",
+ "essais": [
+  {
+   "essai": 1,
+   "version": "V0.2.445",
+   "premierAppelMs": 5.2,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 1.3,
+   "finGpuApresEnvoiMs": 360.2
+  },
+  {
+   "essai": 2,
+   "version": "V0.2.445",
+   "premierAppelMs": 4.8,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 1.2,
+   "finGpuApresEnvoiMs": 43.8
+  },
+  {
+   "essai": 3,
+   "version": "V0.2.445",
+   "premierAppelMs": 4.5,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 1.2,
+   "finGpuApresEnvoiMs": 39.9
+  },
+  {
+   "essai": 4,
+   "version": "V0.2.413 (même page, autre numéro)",
+   "premierAppelMs": 4.3,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 1.3,
+   "finGpuApresEnvoiMs": 88.2
+  },
+  {
+   "essai": 5,
+   "version": "V0.2.413 (même page, autre numéro)",
+   "premierAppelMs": 4.6,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 1.4,
+   "finGpuApresEnvoiMs": 50.2
+  },
+  {
+   "essai": 6,
+   "version": "V0.2.413 (même page, autre numéro)",
+   "premierAppelMs": 4.2,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 1.2,
+   "finGpuApresEnvoiMs": 64.0
+  },
+  {
+   "essai": 7,
+   "version": "V0.2.413 (même page, autre numéro)",
+   "premierAppelMs": 11.5,
+   "medianeAppelsSuivantsMs": 0.1,
+   "encodageMs": 2.6,
+   "finGpuApresEnvoiMs": 106.6
+  }
+ ]
+}
