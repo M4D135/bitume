@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-04",
+  "version": "0.2.445",
+  "sujet": "Imposteurs octaédriques des houppiers lointains (T3)",
+  "commit_deploye": "6bd57f70d5b57d750eef89db3016605389b4f234",
+  "url": "https://bitume.estrasse.fr/",
+  "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "sha256_public_identity": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+  "reponses_http": {
+    "br_octets": 4587314,
+    "gzip_octets": 6106472,
+    "identity_octets": 20904222,
+    "brotli_verifie": true,
+    "gzip_verifie": true
+  },
+  "salon_url": "https://bitume.estrasse.fr/salon/sante",
+  "salon": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "moteur": "FERRO 0.3.52",
+  "modules_ferro": 35,
+  "physique": "p61",
+  "physique_205": "205-g2",
+  "github_qualification": "https://github.com/M4D135/bitume/actions/runs/47421417815",
+  "suites_node": 292,
+  "tests_python": 8,
+  "deploie_par_ce_lot": true,
+  "retour_arriere": "ssh amiga 'ln -sfn releases/ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc ~/apps/bitume/current.new && mv -T ~/apps/bitume/current.new ~/apps/bitume/current'",
+  "rapport_qualification": "docs/reprise/rapports/t3-imposteurs-0.2.445/QUALIFICATION.json"
+}

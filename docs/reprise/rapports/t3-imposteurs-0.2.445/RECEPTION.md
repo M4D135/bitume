@@ -92,4 +92,4 @@ node --max-old-space-size=8192 tools/qualification/compter-forets.mjs dist/bitum
 node --test verifications/forets-octa-matieres.test.mjs
 ```
 
-Les 379 captures complètes (352 Mo) restent hors du dépôt, sur le Mac, dans `work/preuves-t3-fidele`.
+Les 361 captures de la passe finale (378 Mo, dont les 63 témoins 0.2.409) restent hors du dépôt, sur le Mac, dans `work/preuves-t3-fidele/final`. La qualification GitHub du commit livré `6bd57f7` est verte ([run 47421417815](https://github.com/M4D135/bitume/actions/runs/47421417815)) ; la première tentative sur `8ca54bb` avait trouvé deux bacs à sable de test à compléter, corrigés par `6bd57f7` sans toucher au jeu.

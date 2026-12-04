@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 4 décembre 2026, BITUME 0.2.445 en production
+
+Au-delà de 135 à 151 m, le feuillage des dominants devient un imposteur octaédrique cuit sur le GPU au chargement. Le bois garde ses maillages FERRO. Au cockpit du Grand Huit sur le Mac M5, le rendu principal passe de 12,06 à 10,75 ms en médiane GPU, et de 5 398 855 à 4 895 035 triangles. Le proche, les glaces et l’hiver restent identiques au pixel près à la 0.2.409. Le feuillage lointain garde son grain, que la 0.2.412 refusée le 3 décembre perdait. Le numéro 0.2.445 suit les candidats locaux du 3 décembre, numérotés de 0.2.410 à 0.2.444 et dont aucun n’est publié. Déployé sur `bitume.estrasse.fr` (4,59 Mo en Brotli, salon actif). [Réception, planches et banc M5](docs/reprise/rapports/t3-imposteurs-0.2.445/RECEPTION.md) · [Reçu de production](docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json).
+
 ## 2 décembre 2026, BITUME 0.2.409 en production
 
 FERRO 0.3.52 anime conjointement le fût, les charpentières et les rameaux (`26`) avec le feuillage (`27`), y compris sur les arbres nus d’hiver et dans la passe d’ombre. À Marseille, l’alignement du Prado plante des platanes à écorce claire provençale, feuillés en été et nus en hiver au même pied. Déployé sur `bitume.estrasse.fr` (4,58 Mo en Brotli, salon actif). [Captures été/hiver, vent des branches et banc M5](docs/reprise/rapports/vent-platane-0.2.409/RECEPTION.md) · [Reçu de production](docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json).

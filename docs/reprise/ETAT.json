@@ -15,20 +15,20 @@
     "priorite": "0.2.343 déployé et vérifié en production sur https://bitume.estrasse.fr/ (7ba24a0, sha256 7f7a028fa7bd4ac6..., salon actif)."
   },
   "dernier_lot_verifie": {
-    "date": "2026-12-02",
-    "version": "0.2.409",
-    "sujet": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
-    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
-    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
+    "date": "2026-12-04",
+    "version": "0.2.445",
+    "sujet": "Imposteurs octaédriques des houppiers lointains (T3)",
+    "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+    "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/QUALIFICATION.json",
     "deploie_par_ce_lot": true,
-    "banc": "Chrome sur Apple M5, captures WebGL2 Metal et chronométrage WebGPU Metal. Qualification GitHub Ubuntu."
+    "banc": "Chrome 158 sur Apple M5 : captures et banc WebGPU Metal. Qualification GitHub Ubuntu."
   },
-  "date": "2026-12-02",
+  "date": "2026-12-04",
   "etat_courant": {
-    "version_courante": "0.2.409",
-    "version_candidate": "0.2.409",
-    "version_publiee_signalee": "0.2.409",
-    "source_version_en_ligne": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
+    "version_courante": "0.2.445",
+    "version_candidate": "0.2.445",
+    "version_publiee_signalee": "0.2.445",
+    "source_version_en_ligne": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
     "physique": "p61",
     "physique_205": "205-g2",
     "moteur": "FERRO 0.3.52 (35 modules vérifiés)",
@@ -38,31 +38,31 @@
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
     "commit_base": "af1e433257d5380e932c6d42a1d34fc8eabd6d1f",
-    "commit_sources_candidate": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+    "commit_sources_candidate": "6bd57f70d5b57d750eef89db3016605389b4f234",
     "branche_candidate": "main",
-    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
-    "dernier_lot_clos": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
+    "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+    "dernier_lot_clos": "Imposteurs octaédriques des houppiers lointains (T3)",
     "lot_actif": "Aucun",
-    "prochaine_action": "Comparer au loin les dominants actuels à des imposteurs octaédriques générés au chargement (lot T3) et mesurer le parcours de référence sur Radeon.",
-    "preuve_candidate": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
-    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/RECEPTION.md",
+    "prochaine_action": "Mesurer T3 et le parcours de référence sur un second GPU ; essayer Safari en WebGPU ; lot T4 de la fiche arbres.",
+    "preuve_candidate": "docs/reprise/rapports/t3-imposteurs-0.2.445/QUALIFICATION.json",
+    "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/RECEPTION.md",
     "branche_courante": "main",
-    "runtime_main": "0.2.409",
+    "runtime_main": "0.2.445",
     "publication_candidate": null,
-    "commit_outils_reception": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
+    "commit_outils_reception": "6bd57f70d5b57d750eef89db3016605389b4f234",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json",
-    "commit_livre": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc"
+    "commit_livre": "6bd57f70d5b57d750eef89db3016605389b4f234"
   },
   "publication": {
-    "version_signalee": "0.2.409",
-    "source": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
+    "version_signalee": "0.2.445",
+    "source": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
     "portee_autorisation": "Décision permanente de David du 02/12/2026 : « go push deploy dès que tu finis, toujours » — pousser sur main et publier via ./deposer.sh dès la fin de la qualification de chaque lot.",
-    "commit_deploye": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
-    "sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89"
+    "commit_deploye": "6bd57f70d5b57d750eef89db3016605389b4f234",
+    "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
   },
   "qualification": {
     "version": "0.2.409",
@@ -1308,11 +1308,11 @@
     "reception_reprise": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json"
   },
   "derniere_publication": {
-    "date": "2026-12-02",
-    "version": "0.2.409",
-    "sujet": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
-    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
-    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json",
+    "date": "2026-12-04",
+    "version": "0.2.445",
+    "sujet": "Imposteurs octaédriques des houppiers lointains (T3)",
+    "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
+    "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
     "deploie_par_ce_lot": true
   },
   "lot_terrain_arbres_2026_12_01": {
@@ -1356,5 +1356,13 @@
     "commit": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
     "rapport": "docs/reprise/rapports/vent-platane-0.2.409/RECEPTION.md",
     "production": "docs/reprise/rapports/vent-platane-0.2.409/PRODUCTION.json"
+  },
+  "lot_t3_imposteurs_2026_12_04": {
+    "version": "0.2.445",
+    "ferro": "0.3.52",
+    "commit": "6bd57f70d5b57d750eef89db3016605389b4f234",
+    "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/RECEPTION.md",
+    "production": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
+    "numerotation": "0.2.410 à 0.2.444 sont réservés par des candidats locaux du 3 décembre, non publiés ; 0.2.413 porte 27ef061."
   }
 }
