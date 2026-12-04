@@ -21,7 +21,7 @@ const env = vm.createContext({ B, rendu, retro: { rendu, vuePublic:vue() }, lots
   reglages:{ qualite:'auto', saison:'ete', vegetation:'off' }, etatProfils:{ decor:'low' },
   capacitesRendu:{}, decorEnrichi:true, scene:null, OMBRE:32, profondeurOmbre:()=>0,
   noterBascule:()=>0, performance, curseurMaintien:0, curseurMaintienRetro:0 });
-vm.runInContext(['voeuDecor','parametresFluxSansFin','installerPrepareSansFin'].map(extraire).join('\n'),env);
+vm.runInContext(['voeuDecor','parametresFluxSansFin','installerPrepareSansFin','lotsPrincipaux'].map(extraire).join('\n'),env);
 const initial = env.voeuDecor('ete'), publicDepart = {}, vueDepart = vue();
 const session = { conditions:{saison:'ete'}, sc:env.scene = {voeuDecor:initial, public:publicDepart, vuePublic:vueDepart} };
 const depart = env.parametresFluxSansFin(session);
@@ -64,7 +64,7 @@ const decorFutur = {lots:source, nappes:[{},{},{}], atmosphere:{}};
 const b = {routeSansFinSeance:{REPRISE_DECOR:1500,RECUL_STATION:450},circuit:{echantillon:(_c,s)=>({x:s,z:0})}};
 const moteurEnAttente = vm.createContext({B:b,rendu:principal,retro:{rendu:miroir},
   performance:{now:()=>++temps},lotsGlaces:d=>d.lots.slice()});
-vm.runInContext(extraire('preparerRenduSansFin'),moteurEnAttente);
+vm.runInContext(['preparerRenduSansFin','lotsPrincipaux'].map(extraire).join('\n'),moteurEnAttente);
 const seance = {seance:{},course:{c:{longueur:1550,sansFinFenetre:{sOrigine:0}},
   voitures:[{humain:true,etat:{s:20,_physx:{x:20,z:0}}}]}};
 const attente = moteurEnAttente.preparerRenduSansFin({},decorFutur,seance);

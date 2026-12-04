@@ -60,6 +60,7 @@ const executer = new Function('B', 'stockage', `
   capacitesRendu = B.graphismes.capacites({ msaa: 4, shadowMapScale: 2 }, false, 1);
   B.graphismes.stabiliser(etatProfils, reglages.qualite, 0, 0);
   ${bloc('  const PORTEE_VUE = ', '  // ---------------------------------------------------------------- séances')}
+  ${bloc('  function lotsPrincipaux(', '  function lotsGlaces(')}
   function lancer(type, i) {
     restaurerReference();
     const sc = installer(i), joueur = { id: 0, joueur: true, etat: { s: 0, d: 0, v: 0 } };
