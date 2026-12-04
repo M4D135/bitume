@@ -46,13 +46,13 @@
       if (actif && actif.principal !== principal) fermer();
       const g = actif || ouvrir(principal);
       if (!g.rendu) return;
-      const cle = vehicule === '205' ? '205/'+teinte : 'monoplace';
+      const cle = 'monoplace/'+teinte;
       if (g.cle !== cle) {
         const couleur = B.course.LIVREE_JOUEUR;
         const livree = {vehicule, teinte, couleur:couleur[0],seconde:couleur[1],casque:couleur[2],combinaison:couleur[1],numero:1};
         g.modele = B.voiture.modele(livree, { peintureSRVB: true }); g.cle=cle; g.objets.length=0;
         B.voiture.poser(g.modele,ev,g.objets,{detail:'complet'});
-        nom.textContent = vehicule === '205' ? '205 GTI 1.9' : 'Monoplace';
+        nom.textContent = 'Monoplace';
         toile.setAttribute('aria-label', 'Vue 3D · '+nom.textContent);
         g.dessine=false; prochaine=0;
       }
@@ -63,7 +63,7 @@
       prochaine=t+1000/30;
       if (!prise && !reduire.matches && g.t) angle+=Math.min(.1,(t-g.t)/1000)*.31;
       g.t=t; g.largeur=largeur; g.hauteur=hauteur;
-      const distance=Math.max(4.6, 9.7*hauteur/largeur), cible=vehicule==='205'?.66:.47;
+      const distance=Math.max(4.6, 9.7*hauteur/largeur), cible=.47;
       camera.pos[0]=Math.cos(angle)*distance; camera.pos[1]=cible+distance*.28; camera.pos[2]=-Math.sin(angle)*distance;
       camera.yaw=Math.atan2(-camera.pos[0],camera.pos[2]); camera.pitch=-Math.atan(.28);
       fx.time=t*.001; g.rendu.draw(camera,g.objets,fx); g.dessine=true;
