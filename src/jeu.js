@@ -612,16 +612,6 @@
   // Douze champs préalloués : vue principale et deux glaces par pilote local, jusqu'à quatre (lot C). Les six
   // derniers restent éteints tant que la séance n'a que deux cases. Les caméras de rendu
   // sont réutilisées ailleurs ; copier leurs nombres évite qu'une autre vue déplace ce champ.
-  // 205 GTI (David, 28/11) : la voiture choisie au menu pour toute la grille. La première voiture (le joueur) prend la
-  // teinte choisie, les suivantes les autres teintes du modèle, tour à tour. livree.couleur (linéaire) habille la
-  // caisse ; v.couleur, en sRVB, les points de la carte et l'interface.
-  function habillerGrille205(voitures, teinte) {
-    const C = B.voiture205.COULEURS, choisie = B.voiture205.teinteDe(teinte), autres = C.filter(c => c !== choisie);
-    voitures.forEach((v, i) => {
-      const t = i === 0 ? choisie : autres[(i - 1) % autres.length];
-      v.livree.vehicule = '205'; v.livree.teinte = t.id; v.livree.couleur = t.couleur.slice(); v.couleur = t.srvb.slice();
-    });
-  }
   function creerChampsFaune() {
     const champs = [];
     for (let i = 0; i < 14; i++) champs.push({ camera: { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 70 },
@@ -774,25 +764,22 @@
     // Toutes les machines simulent le véhicule et la livrée annoncés par l’hôte.
     const grille = enl || reglages;
     // Un seul tirage pour toute la grille de démo, y compris sur la Route sans fin.
-    const demande205 = demo ? hasardDemo() < 0.5 : grille.vehicule === '205';
-    const vehicule = demande205 && B.voiture205 ? '205' : undefined;
     const course = sansFin ? B.course.creer(c, {
       mode: 'sans-fin', rivaux: 0, difficulte: reglages.difficulte, graine: ++graineCourse,
       // départ lancé (David, 28/11 : « depart lancé pour course illimité c sympa ») : bridé jusqu'à la ligne, puis vert
-      checkpoints: seance.checkpoints, sansFin: {}, departLance: true, vehicule,
+      checkpoints: seance.checkpoints, sansFin: {}, departLance: true,
       humains: { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false }
     }) : B.course.creer(c, {
       mode: type === 'chrono' ? 'chrono' : 'course', tours: enl ? enl.tours : type === 'vitrine' ? 99 : demo ? TOURS_DEMO : reglages.tours,
       difficulte: enl ? enl.difficulte : auto ? 2 : reglages.difficulte, rivaux: 11, graine: enl ? enl.graine : ++graineCourse, placeJoueur: type === 'vitrine' ? 5 : demo ? 6 : 8,
       // course musclée (lot D1) : rivaux propres en « faciles », combatifs en « normaux », roue contre roue en « coriaces »
-      combativite: COMBATIVITE[enl ? enl.difficulte : auto ? 2 : reglages.difficulte] ?? 0, vehicule,
+      combativite: COMBATIVITE[enl ? enl.difficulte : auto ? 2 : reglages.difficulte] ?? 0,
       humains: enl ? { noms: enl.humains.map(h => h.nom), locaux: enl.locaux, hote: enl.role === 'hote', enLigne: true } : duo ? { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false } : null
     });
     if (auto) course.joueur.ia.hab = 0.965;
     if (demo) course.joueur.nom = PILOTE_DEMO;
-    if (vehicule === '205') habillerGrille205(course.voitures, grille.teinte205);
     if (type === 'chrono') {
-      const f = lireStock(CLE_FANTOME + cleCircuit(i, course.vehicule), null);
+      const f = lireStock(CLE_FANTOME + cleCircuit(i), null);
       // fantôme gardé : seulement pour le même tracé (la longueur change si le générateur change)
       if (f && f.b64 && f.n > 1 && f.temps > 0 && f.longueur === c.longueur) {
         try {
@@ -830,7 +817,7 @@
       trollAudio: { klaxon: 'classique', gain: 0, pan: 0 },
       fx: B.traces.creer(course.voitures.length, graineCourse, course.physique.world),
       // flammes et détonations d'échappement (lot 20) : hasard propre, tiré de la graine de la course
-      ech: B.echappement ? B.echappement.creer(course.voitures.length, enl ? enl.graine : graineCourse, vehicule) : null,
+      ech: B.echappement ? B.echappement.creer(course.voitures.length, enl ? enl.graine : graineCourse) : null,
       // feu moteur de la Route sans fin (28/11) : flammes, braises, lampes et explosions préparées une fois
       feu: B.feuMoteur ? B.feuMoteur.creer(course.voitures.length) : null,
       meteo: meteoInit, conditions, eauCarrosserieTemps: 0, eauCarrosseriePoint: new Float64Array(3),
@@ -846,15 +833,9 @@
     S.fauneSecondaires = [S.champsFaune[1], S.champsFaune[2], S.champsFaune[12]];
     // Toutes les montes sont préparées sous le voile : un service ne construit rien en pleine course.
     for (const modele of S.modeles) B.voiture.preparerPneusService(modele);
-    // perles de pluie de la carrosserie : surfaces de la monoplace (eau-carrosserie.js) ; la 205 n'en a pas encore
+    // perles de pluie de la carrosserie : surfaces de la monoplace (eau-carrosserie.js).
     if (B.eauCarrosserie) for (let k = 0; k < S.modeles.length; k++)
-      if (!S.modeles[k].vehicule) B.eauCarrosserie.preparer(S.modeles[k], (enl ? enl.graine : graineCourse) + k * 739);
-    // Le moteur de la GTI prend feu sous le capot avant.
-    for (let k = 0; k < S.modeles.length; k++) if (S.modeles[k].vehicule) {
-      const m = S.modeles[k], v = course.voitures[k];
-      if (m.foyersFeu && v) v.foyersFeu = m.foyersFeu;
-      else if (S.feu) S.feu.sans[k] = 1;
-    }
+      B.eauCarrosserie.preparer(S.modeles[k], (enl ? enl.graine : graineCourse) + k * 739);
     // bâtis avec la scène (une fois par décor), repris ici de leurs places de départ : sous le voile de la préparation
     S.animaux = animauxDe(sc, S.nature);
     if (auto) {
