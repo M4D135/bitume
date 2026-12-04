@@ -79,9 +79,6 @@
   for (const cle of ['vue', 'vue2', 'vue3', 'vue4']) if (!VUES_COURSE.includes(reglages[cle])) reglages[cle] = DEFAUT[cle];
   // Lot C : un à quatre pilotes locaux. Une valeur écrite à la main hors de ce domaine revient à un seul pilote.
   reglages.joueursLocaux = [1, 2, 3, 4].includes(+reglages.joueursLocaux) ? +reglages.joueursLocaux : 1;
-  // 205 GTI (lot G1) : la voiture de toute la grille et la teinte du joueur. Valeur inconnue : monoplace, teinte du modèle.
-  if (!['monoplace', '205'].includes(reglages.vehicule)) reglages.vehicule = DEFAUT.vehicule;
-  if (B.voiture205) reglages.teinte205 = B.voiture205.teinteDe(reglages.teinte205).id;
   Object.assign(reglages, initialiserChoixPneus(reglagesEnregistres));
   reglages.trollPilotes = B.menuArcade.normaliserTroll(reglagesEnregistres);
   reglages.qualite = B.graphismes.normaliser(reglages.qualite);
@@ -3809,8 +3806,7 @@
     tailleGlaces(source);
     for (const cle of duo ? ['j1', 'j2'] : ['j1']) {
       const G = glacesDe(cle);
-      if (reglages.vehicule === '205' && !G.toiles[2]) G.toiles.push($(cle === 'j2' ? 'glace-c2' : 'glace-c'));
-      for (let i = 0; i < G.toiles.length; i++) {
+        for (let i = 0; i < G.toiles.length; i++) {
         const t = G.toiles[i];
         if (!G.surfaces[i]) {
           t.width = source.width; t.height = source.height;
@@ -3823,7 +3819,7 @@
     return true;
   }
   const glacesPretes = G => !!retro.rendu && retro.principal === rendu && !retro.rendu.stats.deviceLost
-    && retro.scene === scene && !!G?.surfaces[0] && !!G.surfaces[1] && (reglages.vehicule !== '205' || !!G.surfaces[2]);
+      && retro.scene === scene && !!G?.surfaces[0] && !!G.surfaces[1];
   const glacesVives = (S, vue) => vueLourde(S) && retroVoulu(S, vue) && glacesPretes(S !== session ? retro.j2 : retro.j1);
   // Homographie du carré unité vers le quadrilatère Q (images de (0,0), (1,0), (1,1), (0,1), rangées x0, y0, … x3, y3),
   // pour une toile de l × h pixels CSS : v reçoit les seize valeurs de la matrix3d CSS. Faux si elle n'existe pas
@@ -6234,19 +6230,6 @@
     const notice = enLigne && typeof statutTrollEnLigne === 'function' ? statutTrollEnLigne() : '';
     for (const id of ['p-troll-etat', 'pr-troll-etat']) if ($(id)) texte($(id), (disponible ? '' : 'Aperçu sonore indisponible. ') + notice);
   }
-  // Lot G1 : choix de la voiture (toute la grille) et teinte de la 205 du joueur, les autres prenant les suivantes.
-  function majChoixVoiture() {
-    const sel = $('p-teinte-205');
-    if (!B.voiture205 || !sel) return;
-    if (!sel.options.length) for (const c of B.voiture205.COULEURS) sel.add(new Option(c.nom, c.id));
-    for (const r of document.querySelectorAll('input[name="vehicule"]')) r.checked = r.value === reglages.vehicule;
-    sel.value = reglages.teinte205;
-    $('o-teinte-205').hidden = reglages.vehicule !== '205';
-  }
-  function voitureMenu() {
-    return reglages.vehicule !== '205' || !B.voiture205 ? 'Monoplace'
-      : '205 GTI ' + B.voiture205.teinteDe(reglages.teinte205).nom;
-  }
   function majBilanArcade() {
     const k = conditionsDuDepart(), cat = CATALOGUE[reglages.circuit], nombre = pilotesMenu();
     texte($('p-bilan-circuit'), modePrepa === 'sans-fin' ? 'Route sans fin' : cat.nom);
@@ -6533,8 +6516,6 @@
     if ($('p-vue-3')) $('p-vue-3').value = reglages.vue3; if ($('p-vue-4')) $('p-vue-4').value = reglages.vue4;
     for (const n of [0, 1, 2, 3]) for (const r of document.querySelectorAll('input[name="cmd' + n + '"]')) r.checked = commande(n) === r.value;
     for (const r of document.querySelectorAll('input[name="partage"]')) r.checked = (reglages.partage === 'cote' ? 'cote' : 'haut-bas') === r.value;
-    $('o-voiture').hidden = !B.voiture205;
-    majChoixVoiture();
     $('o-tours').hidden = $('o-difficulte').hidden = modePrepa === 'chrono' || estSF;
     $('o-chrono').hidden = modePrepa !== 'chrono';
     const zone = $('circuits');
@@ -6720,7 +6701,7 @@
       const recSF = lireStock('bitume-sans-fin-record', 0) || 0;
       $('p-record').innerHTML = recSF > 0 ? 'Votre record en Route sans fin : <b>' + (recSF / 1000).toFixed(1).replace('.', ',') + ' km</b>' : 'Pas encore de record en Route sans fin.';
     } else {
-      const r = records[cleCircuit(reglages.circuit, reglages.vehicule === '205' && B.voiture205 ? '205' : null)];
+      const r = records[cleCircuit(reglages.circuit, null)];
       $('p-record').innerHTML = r ? 'Votre record sur ' + CATALOGUE[reglages.circuit].nom + ' : <b>' + chrono(r.tour) + '</b>' : 'Pas encore de temps sur ' + CATALOGUE[reglages.circuit].nom + '.';
     }
   }
@@ -6758,8 +6739,6 @@
       if (ecran === 'preparation') { remplirPreparation(); majBilanArcade(); }
     }
     if (t.name === 'partage') { reglages.partage = t.value === 'cote' ? 'cote' : 'haut-bas'; sauverReglages(); }
-    if (t.name === 'vehicule' && B.voiture205) { reglages.vehicule = t.value === '205' ? '205' : 'monoplace'; sauverReglages(); majChoixVoiture(); }
-    if (t.name === 'teinte205' && B.voiture205) { reglages.teinte205 = B.voiture205.teinteDe(t.value).id; sauverReglages(); majChoixVoiture(); }
     if (/^transmission[0-3]$/.test(t.name) && ['auto','palettes','h'].includes(t.value)) {
       postes[+t.name.slice(-1)].mode = t.value; captureVolant = null; reglages.volants = postes;
       sauverReglages(); majCommandes(); return;
@@ -8011,14 +7990,13 @@
       for (let n = 0; n < nbp; n++) resume += (n ? ' · ' : '') + 'Joueur ' + (n + 1) + ' : ' + entreeDe(n, nbp > 1, nbp);
       texte($('p-manettes'), resume + '.');
     }
-    const garageVisible = ecran === 'preparation' && !$('p-pilotes').hidden && !$('o-voiture').hidden &&
-      !$('o-voiture').closest('[data-page-inactive]') && !prepa.voile;
+    const garageVisible = ecran === 'preparation' && !$('p-pilotes').hidden && !prepa.voile;
     if (garageVisible && !garage) {
       garage = B.garage.creer($('garage-modele'), $('garage-nom'), $('garage-statut'));
       $('garage-gauche').addEventListener('click', () => garage.tourner(-Math.PI / 8));
       $('garage-droite').addEventListener('click', () => garage.tourner(Math.PI / 8));
     }
-    garage?.image(t, garageVisible, rendu, reglages.vehicule, reglages.teinte205);
+    garage?.image(t, garageVisible, rendu, 'monoplace', null);
     menuArcade.image(t, ecran === 'preparation', gpuModeste || reglages.qualite === 'low');
     // Aucune simulation ni image de course derrière les écrans opaques ; les entrées et le compte à rebours restent actifs.
     if (menuOpaque()) { tPrec = 0; B.cadence.oublier(cadence); return; }
