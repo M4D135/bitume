@@ -75,6 +75,8 @@ def lire_fiche(chemin):
 
 
 def extrait(designation):
+    # Le Spark recopie souvent les désignations entre accents graves, comme la consigne les montre.
+    designation = designation.strip().strip('`').strip()
     m = re.fullmatch(r'(?P<p>[^:]+)(?::(?:(?P<a>\d+)-(?P<b>\d+)|/(?P<motif>.+)/\+(?P<n>\d+)))?', designation)
     if not m:
         raise SystemExit(f'désignation illisible : {designation}')
