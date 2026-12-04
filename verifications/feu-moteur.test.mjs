@@ -254,11 +254,11 @@ verifier('en course : au box, le feu s’éteint et le moteur refroidit pendant 
   assert.equal(v.sansFin.elimine, false);
 });
 
-verifier('foyers : ceux de la voiture, sinon ceux de la monoplace, même pour une liste vide', () => {
+verifier('foyers : toujours ceux de la monoplace, même avec une liste propre', () => {
   assert.equal(F.foyers({}), F.FOYERS_MONOPLACE);
   assert.equal(F.foyers({ foyersFeu: [] }), F.FOYERS_MONOPLACE);
   const avant = [[1.55, .62, 0]];
-  assert.equal(F.foyers({ foyersFeu: avant }), avant);
+  assert.equal(F.foyers({ foyersFeu: avant }), F.FOYERS_MONOPLACE);
   const Fd = F.creer(1), sortie = [];
   assert.equal(F.dessiner(Fd, sortie, [{ etat: { feu: 1, v: 20 }, foyersFeu: [] }], [{ x: 0, y: 0, z: 0, cap: 0 }], 1), F.OBJETS_PAR_VOITURE);
   assert.ok(sortie.every(o => o.p.every(Number.isFinite)));

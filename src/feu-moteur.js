@@ -116,9 +116,8 @@
   const FOYERS_MONOPLACE = Object.freeze([
     [-.95, .64, -.05], [-1.12, .62, .17], [-.74, .69, -.15], [-1.30, .59, -.19], [-.58, .73, .11], [-1.22, .63, .02]
   ].map(a => Object.freeze(a)));
-  // Foyers d'une voiture : les siens (v.foyersFeu, une 205 les aura à l'avant), sinon ceux de la monoplace ; une liste
-  // vide vaut l'absence de liste.
-  const foyers = v => v && v.foyersFeu && v.foyersFeu.length ? v.foyersFeu : FOYERS_MONOPLACE;
+  // Foyers d'une voiture : ceux de la monoplace, une liste par voiture.
+  const foyers = () => FOYERS_MONOPLACE;
   // Par voiture : deux objets par langue (enveloppe et cœur), puis les braises.
   const LANGUES = 6, BRAISES = 5, OBJETS_PAR_VOITURE = 2 * LANGUES + BRAISES;
   // Lampe du feu (EMPRISE : 24 × la chaleur, sur 9 m, orange) : plus faible quand le feu naît.
@@ -140,7 +139,7 @@
       for (let i = 0; i < BRAISES; i++) objets.push(braise());
       lampes.push({ p: [0, 0, 0], color: LAMPE.couleur, power: 0, range: LAMPE.portee });
     }
-    // sans[k] = 1 : voiture dont le feu n'est pas dessiné (la 205 : flammes placées sur l'arrière de la monoplace)
+    // sans[k] = 1 : voiture dont le feu n'est pas dessiné.
     return { n, objets, lampes, sans: new Uint8Array(n), dessines: 0, explosions: [], etatFx: { explosions: null, time: 0, player: { x: 0, y: 0, z: 0 } } };
   }
   // point (x, y, z) de la caisse, dans le monde
