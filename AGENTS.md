@@ -568,3 +568,10 @@ qu'ils fixent :
 ## Décision de David — 2 décembre 2026, push et déploiement systématiques
 
 - « go push deploy dès que tu finis, toujours » : dès qu’un lot est terminé et qualifié (reconstruction identique, contrôles et qualification GitHub validés), pousser sur `main` puis mettre en ligne immédiatement avec `./deposer.sh` et vérifier la page servie et `/salon/sante`, sans attendre un nouveau « go ». Cette consigne actualise l’ancienne attente d’une demande au cas par cas dans « Mettre en ligne ».
+
+## Décisions et constats de David — 4 décembre 2026, après la mise en ligne de 0.2.445
+
+- « vire les 205 et choix vehicule, c nase on reste sur des F1 » : la Peugeot 205 GTI et tout choix de véhicule sortent du jeu ; BITUME reste un jeu de F1. Remplace la consigne du 28 novembre sur la 205 et la R5.
+- « de gros bugs de texture ici toujours, on voit le dessous du circuit pas de mur, bref un massacre » (capture de nuit en vue cockpit, 12e sur 12, tour 1/2, virages 9 et 10 d'un circuit à 20 virages ; les rétroviseurs montrent une piste normale).
+- « trop de clipping sur la lumière de la vegetation, on la voit arriver ».
+- « go full spark pour le faire bosser en mode méga projet sur l'amélioration continue pendant le temps necessaire de notre projet bitume » : le Spark mène les lots de `docs/reprise/SPARK-MEGA-2026-12-04.md` par `tools/spark/autonome.py`, sur la branche locale `spark/mega-20261204` ; ses commits « Spark : … » sont des brouillons, relus et jugés sur image avant toute intégration.

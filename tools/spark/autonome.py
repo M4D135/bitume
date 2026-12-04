@@ -4,7 +4,8 @@ sans jetons Claude. David, 18/11/2026 : « continue fais tout on a le spark pour
 
     python3 tools/spark/autonome.py LOTS.json --sortie DOSSIER [--essai]
 
-LOTS.json : liste de lots { nom, arbre, plan, titre, texte, fichiers, filet }. « arbre » : l'arbre de travail où coder,
+LOTS.json : liste de lots { nom, arbre, plan, titre, texte, fichiers, filet, jeu }. « jeu » : vrai si le lot
+doit toucher src/jeu.js. « arbre » : l'arbre de travail où coder,
 sur sa propre branche spark/… ; « plan » et « titre » : le document et le début du ou des titres de section qui
 décrivent le lot ; « texte » : la consigne ; « fichiers » : les sources dont le Spark reçoit la carte ; « filet » :
 expression régulière des suites de verifications/ lancées en filet après chaque fiche. Un seul passage, sans minuterie.
@@ -86,7 +87,8 @@ def lot(L, sortie, essai):
     proches = [s for s in suites if L.get('filet') and re.search(L['filet'], s)]
     filet = [f'node verifications/{s}' for s in proches]
     texte = (L.get('texte', '') + '\n\n' + (section(arbre / L['plan'], L['titre']) if L.get('plan') else '')).strip()
-    demande = (FORMAT + f"\n=== LOT {L['nom']} ===\n{texte}\n\n=== SUITES EXISTANTES PROCHES (verifications/) ===\n{' '.join(proches)}\n\n"
+    regles = FORMAT.replace('ne touche ni à src/jeu.js ni à\nsrc/index.html ; ', 'touche src/jeu.js et src/index.html\nseulement aux lignes que la consigne cite ; ') if L.get('jeu') else FORMAT
+    demande = (regles + f"\n=== LOT {L['nom']} ===\n{texte}\n\n=== SUITES EXISTANTES PROCHES (verifications/) ===\n{' '.join(proches)}\n\n"
                f"=== CARTE DU CODE (numéro de ligne : définition) ===\n{carte(arbre, L.get('fichiers', []))}\n")
     dire(L['nom'], f'demande de découpe : {len(demande)} caractères, filet de {len(filet)} suite(s)')
     (d / 'decoupe.demande.txt').write_text(demande, encoding='utf-8')
