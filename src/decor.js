@@ -163,6 +163,32 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const t = Math.min(1, (a - demi) / margeTalus);
     return fond + (naturel - fond) * (t * t * (3 - 2 * t));
   }
+
+  // Longueur du tracé : somme des segments du polygone (même compte que dans controle-bords.js),
+  // route ouverte = n - 1 segments. Aucune allocation, aucun tirage aléatoire.
+  function longueurRoute(c) {
+    const n = c.n, fin = c.ouvert ? n - 1 : n;
+    let L = 0;
+    for (let i = 0; i < fin; i++) {
+      const j = (i + 1) % n;
+      const dx = c.x[j] - c.x[i], dz = c.z[j] - c.z[i];
+      L += Math.sqrt(dx * dx + dz * dz);
+    }
+    return L;
+  }
+
+  const recouvrementNappe = 0.05;  // m de superposition à chaque jointure
+
+  // Mètres de dépassement du bord arrière de la nappe i : deux nappes consécutives se recouvrent
+  // au lieu de se toucher pile, ce qui supprime les fêlures visibles en jointure. Borné par un
+  // quart de l'arc moyen, pour ne jamais déborder sur le joint suivant.
+  function avanceNappe(c, i) {
+    const n = c.n;
+    if (i >= n - 1) return 0;                       // pas de dépassement après l'arrivée
+    const L = longueurRoute(c);                      // longueur totale du tracé, en mètres
+    const seg = L / n;                               // arc moyen d'une nappe
+    return Math.min(recouvrementNappe, seg * 0.25);
+  }
   // Chaussée vrillée (David, 28/11 : « dans certains circuits surtout le ring […] des routes bosselées, irregulieres »).
   // Entre deux rangées dont le dévers tourne, le quad d'enrobé n'est pas plan : ses deux triangles s'écartent de la
   // surface réglée de largeur·|Δtan(dévers)|/4 en son centre, un pli diagonal que les roues PhysX sentent (10,6 cm
@@ -293,8 +319,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   }
 
   // ---------------------------------------------------------------- nappes
-  function nappe(nombreSommets) {
-    return { s: new Float32Array(nombreSommets * 13), ns: 0, i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+  // L'émission de la route appelle nappe(nombreSommets, avanceNappe(c, i)) : le décalage porté par
+  // l'objet nappe est celui que l'émissor ajoute, via pointPlan et cadre, en avant du bord arrière
+  // de chaque nappe. La surface roulante visible et le tracé restent ceux du plan ; seul le bord
+  // arrière se prolonge, de sorte que deux nappes consécutives se recouvrent de 5 cm au plus.
+  function nappe(nombreSommets, recouvrement) {
+    return { s: new Float32Array(nombreSommets * 13), ns: 0, i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity], recouvrement: recouvrement > 0 ? recouvrement : 0 };
   }
   function sommet(n, p, no, mat, col) {
     // Les sommets ne sont relus qu'une fois la nappe finie : leur stockage Float32 est déjà celui
