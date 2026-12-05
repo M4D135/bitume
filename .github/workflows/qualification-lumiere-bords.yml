@@ -8,6 +8,7 @@ on:
       - 'src/decor.js'
       - 'src/solides-physx.js'
       - 'tools/qualification/lumiere-bords-captures.mjs'
+      - 'tools/controle-visuel.mjs'
       - '.github/workflows/qualification-lumiere-bords.yml'
   workflow_dispatch:
 
@@ -62,8 +63,12 @@ jobs:
           mkdir -p ../preuves
           git rev-parse HEAD > ../preuves/CANDIDAT.txt
           git -C ../temoin rev-parse HEAD > ../preuves/TEMOIN.txt
-          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs ../temoin/dist/bitume.html "../preuves/$CAS-avant" "$CAS"
-          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs dist/bitume.html "../preuves/$CAS-apres" "$CAS"
+          retour_avant=0
+          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs ../temoin/dist/bitume.html "../preuves/$CAS-avant" "$CAS" || retour_avant=$?
+          retour_apres=0
+          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs dist/bitume.html "../preuves/$CAS-apres" "$CAS" || retour_apres=$?
+          test "$retour_avant" -eq 0
+          test "$retour_apres" -eq 0
       - name: Conserver captures, poses et erreurs éventuelles
         if: always()
         uses: actions/upload-artifact@v4

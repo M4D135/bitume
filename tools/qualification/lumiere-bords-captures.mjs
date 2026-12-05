@@ -1,22 +1,25 @@
 // Rejoue les deux défauts du 4 décembre à poses et horloge imposées.
 // Usage : node tools/qualification/lumiere-bords-captures.mjs HTML SORTIE vegetation|bords
 // PILOTE_WEBGPU=native pour une inspection matérielle ; vulkan-mesa dans GitHub Actions.
+// Sous Linux sans écran, préfixer la commande par xvfb-run -a.
 // Ce scénario ne mesure ni les FPS ni la limite de coût sur le Mac M5.
 import assert from 'node:assert/strict';
+import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {optionsCapture, capturer} from '../controle-visuel.mjs';
 import {catalogueJeu} from './circuit-catalogue.mjs';
 import {installerPassageDetectionBanc} from './banc-detection.mjs';
+import {preuvePixels} from './ciel-captures.mjs';
 
 const [html, sortie, cas] = process.argv.slice(2);
 assert(html && sortie && ['vegetation', 'bords'].includes(cas), 'Usage : HTML SORTIE vegetation|bords');
 const vegetation = cas === 'vegetation';
 const circuit = catalogueJeu.findIndex(c => c.id === (vegetation ? 'grand-huit' : 'route-des-cimes'));
 assert(circuit >= 0, 'Circuit de référence absent');
-const distances = [220, 180, 160, 150, 144, 140, 136, 135, 134, 130, 126, 122, 110, 90];
+const ecarts = [-30, -12, -6, 0, 6, 12, 30];
 const prises = vegetation
-  ? ['octa', 'maillage', 'octa-sans-ombres-ferro'].flatMap(mode => distances.map(distance => ({mode, distance})))
+  ? ['octa', 'maillage', 'octa-sans-ombres-ferro'].flatMap(mode => ecarts.map(ecart => ({mode, ecart})))
   : ['versant', 'sous-chaussee', 'virage-9', 'virage-10'].map(pose => ({pose}));
 const o = optionsCapture(['--url', pathToFileURL(resolve(html)).href + '?moteur=webgpu', '--sortie', sortie,
   '--scenario', 'piste', '--taille', '960,600', '--circuit', String(circuit), '--qualite', 'high',
@@ -25,6 +28,9 @@ const o = optionsCapture(['--url', pathToFileURL(resolve(html)).href + '?moteur=
   '--images', String(prises.length), '--pas', String(1 / 60), '--attendre', '240000']);
 o.angle = process.env.PILOTE_WEBGPU || 'swiftshader';
 assert(['native', 'swiftshader', 'vulkan-mesa'].includes(o.angle), 'Pilote WebGPU inconnu');
+o.sansInterface = false;
+o.configurationPresentation = {native: 'native', swiftshader: 'swiftshader-vulkan-blit', 'vulkan-mesa': 'vulkan-mesa-blit'}[o.angle];
+o.captureToile = true;
 o.referenceJeu.pilote = false;
 o.avantNavigation = ({envoyer}) => envoyer('Page.addScriptToEvaluateOnNewDocument', {
   source: '(' + installerPassageDetectionBanc.toString() + ')()'
@@ -53,10 +59,13 @@ o.initialiser = async ({evaluer}) => {
       const l = lots[0]; return {centre: l.centre.slice(), rayon: l.rayon, variante: l.varianteForet};
     })()`);
     const b = 10 * Math.PI / 180;
-    return {sujet, prises: prises.map(p => ({...p, camera: {
-      pos: sujet.centre.map((v, k) => v + (p.distance + sujet.rayon) * [0, Math.sin(b), Math.cos(b)][k]),
-      yaw: 0, pitch: -b, fov: 60, roll: 0
-    }}))};
+    return {sujet, prises: prises.map(p => {
+      const distance = 135 + 8 * sujet.variante + p.ecart;
+      return {...p, distance, camera: {
+        pos: sujet.centre.map((v, k) => v + (distance + sujet.rayon) * [0, Math.sin(b), Math.cos(b)][k]),
+        yaw: 0, pitch: -b, fov: 60, roll: 0
+      }};
+    })};
   }
   const cibles = await evaluer(`(() => {
     const c = BITUME_JEU.session.c, e9 = BITUME.circuit.echantillon(c, 2942), e10 = BITUME.circuit.echantillon(c, 3359);
@@ -97,10 +106,17 @@ o.observer = async ({evaluer, i, rapport}) => ({...rapport.initialisation.prises
     erreurs: r.stats.errorEvents.slice()};
 })()`)});
 const rapport = await capturer(o);
+for (const im of rapport.images) {
+  im.preuvePixels = preuvePixels(readFileSync(resolve(sortie, im.fichier)));
+  im.preuveToile = im.fichierToile ? preuvePixels(readFileSync(resolve(sortie, im.fichierToile))) : null;
+}
+writeFileSync(resolve(sortie, 'rapport.json'), JSON.stringify(rapport, null, 2) + '\n');
 assert(!rapport.fatal, rapport.fatal);
 assert.deepEqual(rapport.erreurs, []);
 assert.equal(rapport.images.length, prises.length);
 assert(rapport.images.every(im => im.observation.erreurs.length === 0), 'Erreur WebGPU pendant les captures');
+assert(rapport.images.every(im => !im.preuvePixels.rejetNoir && im.preuveToile && !im.preuveToile.rejetNoir),
+  'Présentation noire : les compteurs WebGPU ne valident pas les pixels');
 if (vegetation) assert(rapport.images.some(im => im.observation.octa?.arbres > 0), 'Aucun imposteur réellement dessiné');
 console.log(JSON.stringify({cas, images: rapport.images.length, environnement: rapport.environnement,
   build: rapport.build, limites: rapport.limites}, null, 2));

@@ -8,7 +8,7 @@ Correctifs écrits et **17 suites ciblées réussies**, dont les régressions v�
 
 Le test supplémentaire `nappes-decor` n'est pas vert sur cette machine. Trois paires intercalées sur le même cas Cimes dépassent aussi 150 ms dans la référence ; les durées sont dispersées. Ce cas ancien n'a pas d'identifiant `route-des-cimes` et ne construit aucun nouveau soutènement : il ne mesure donc pas le coût de nos parois. Les seuils restent inchangés et aucun gain n'est revendiqué ; [BORDS.md](BORDS.md) et [les mesures brutes](budget-cimes-intercale.json) détaillent le protocole.
 
-Le Chromium disponible dans l'environnement local est un lanceur dont le binaire manque ; le téléchargement du navigateur de test est refusé par le réseau. La PR lance donc un scénario WebGPU avant/après dans GitHub Actions, avec les poses et les erreurs enregistrées. Les résultats des captures seront consignés après leur exécution. Aucun gain de FPS, aucune validation Apple M5 et aucune transition visuellement invisible ne sont encore revendiqués.
+Le Chromium disponible dans l'environnement local est un lanceur dont le binaire manque ; le téléchargement du navigateur de test est refusé par le réseau. La PR lance donc un scénario WebGPU avant/après dans GitHub Actions, avec les poses et les erreurs enregistrées. Le premier essai (`bf460968`, [Actions 47500712890](https://github.com/M4D135/bitume/actions/runs/47500712890)) a produit huit PNG B intégralement noirs, témoin et candidat, malgré des compteurs WebGPU actifs. Ces images sont rejetées : le succès du processus ne qualifie pas les pixels. Le lanceur reprend désormais le chemin avec fenêtre et copie de présentation déjà prévu dans le dépôt, conserve aussi l'export immédiat de la toile et rejette explicitement une page ou une toile noire. Les résultats du nouvel essai seront examinés avant tout verdict visuel. Aucun gain de FPS, aucune validation Apple M5 et aucune transition visuellement invisible ne sont encore revendiqués.
 
 ## A — « trop de clipping sur la lumière de la vegetation, on la voit arriver »
 
@@ -25,10 +25,11 @@ Les lignes de diagnostic ci-dessous désignent la base `a8bc9d4`.
 
 ### Correctif proposé
 
-`src/forets-octa.js` conserve la bascule T3 comme centre et introduit un raccord lissé sur 24 m. La représentation maillée décroît tandis que l'imposteur croît. Le détail proche reste prioritaire et les critères de champ, de portée, de saison, d'occlusion et de diagnostic demeurent actifs. Les maillages de transition empruntent le flux public `fx.lots` de FERRO, branché à l'appel de rendu de `src/jeu.js`. Les paquets sont créés au premier passage dans la bande et réutilisés ; aucun maillage supplémentaire n'est envoyé hors de celle-ci.
+`src/forets-octa.js` conserve le seuil T3 comme centre et échelonne le relais sur 24 m. Dans chaque lot, un ordre déterministe distribue les arbres entre les deux représentations : chaque couronne est soit un maillage entier, soit un imposteur entier. La parcelle entière ne change plus sur la même image. Le détail proche reste prioritaire et les critères de champ, de portée, de saison, d'occlusion et de diagnostic demeurent actifs. Les maillages temporaires empruntent le flux public `fx.lots` de FERRO, branché à l'appel de rendu de `src/jeu.js`.
 
-L'ombre des lots source reste entière. Le shader utilise le complément du grain d'opacité du moteur sur le point reconstruit dans l'atlas. **Ce point est une approximation : le complément n'est pas garanti pixel à pixel entre un vrai maillage et un imposteur.** Une éventuelle perte de densité au milieu de la bande constitue un critère de rejet à contrôler sur les captures, particulièrement vers 135 m. Le coût inclut les maillages de transition soumis aussi à la passe d'ombre et des instances d'imposteur de 64 octets au lieu de 48. Le plafond de +5 % sur Mac M5 demandé dans la mission Spark ne peut pas être certifié sur un rendu logiciel Linux.
+La première proposition de fondu par grain, commit `bf460968`, est retirée après relecture : les points reconstruits par l'atlas ne coïncident pas exactement avec les feuilles du maillage, donc les masques ne garantissent pas une couverture complète au milieu de la bande. Le relais par arbres entiers ne diminue pas l'opacité et rétablit le format d'instance T3 de 48 octets. Il ne constitue pas un fondu pixel par pixel : une couronne isolée peut encore changer de teinte à son propre seuil. Le shader T3 et sa limitation d'ombres restent inchangés.
 
+L'ombre des lots source reste entière. Les maillages temporaires passent aussi dans la passe d'ombre ; le plafond de +5 % sur Mac M5 demandé dans la mission Spark ne peut pas être certifié sur un rendu logiciel Linux.
 Voir [VEGETATION.md](VEGETATION.md) pour les lignes du candidat, les tests de sélection réelle et les limites détaillées.
 
 ## B — « on voit le dessous du circuit pas de mur »
@@ -66,8 +67,8 @@ Le workflow général reconstruit désormais les sources d'une PR avant le déma
 Le workflow `qualification-lumiere-bords.yml` reconstruit la base et la proposition, puis lance :
 
 ```sh
-PILOTE_WEBGPU=vulkan-mesa node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF vegetation
-PILOTE_WEBGPU=vulkan-mesa node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF bords
+PILOTE_WEBGPU=vulkan-mesa xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF vegetation
+PILOTE_WEBGPU=vulkan-mesa xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF bords
 ```
 
-Végétation : 14 distances de 220 à 90 m, trois modes (T3 normal, maillage, T3 sans cartes d'ombres FERRO), phase graphique fixe, caméra identique. Le dernier mode conserve l'ombre propre de l'imposteur ; il ne signifie pas absence de tout ombrage. Bords : quatre vues nocturnes du versant et des V9/V10. Les rapports consignent les caméras, le nombre de triangles, les transitions actives et les erreurs WebGPU. Ces captures ne sont pas un banc de performances matériel.
+Végétation : sept distances autour du seuil propre à la variante (−30, −12, −6, 0, +6, +12 et +30 m), trois modes (T3 normal, maillage, T3 sans cartes d'ombres FERRO), phase graphique fixe, caméra identique. Le dernier mode conserve l'ombre propre de l'imposteur ; il ne signifie pas absence de tout ombrage. Bords : quatre vues nocturnes du versant et des V9/V10. Les rapports consignent les caméras, le nombre de triangles, les transitions actives et les erreurs WebGPU. Ces captures ne sont pas un banc de performances matériel.

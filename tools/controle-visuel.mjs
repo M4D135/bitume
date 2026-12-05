@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { catalogueJeu } from './qualification/circuit-catalogue.mjs';
 import { environnementWebGPU, argumentsWebGPU } from './diagnostic-webgpu.mjs';
+import { argumentsPresentationWebGPU } from './qualification/webgpu-presentation.mjs';
 // Captures déterministes de BITUME et contrôle temporel, hors du jeu et sans dépendance npm.
 // node tools/controle-visuel.mjs --url file:///chemin/dist/bitume.html --sortie /tmp/bitume-visuel --scenario tunnel
 // Ajouter --reference /tmp/avant/rapport.json pour comparer un autre build avec les mêmes réglages.
@@ -156,15 +157,20 @@ export async function capturer(o) {
       'Le son, les manettes physiques et une partie WebRTC entre machines ne sont pas qualifiés.',
       'Les zones rectangulaires suivent les toiles visibles ; les éléments de HUD superposés peuvent masquer un défaut local.'
     ] };
+  if (o.configurationPresentation || o.captureToile || o.sansInterface === false) Object.assign(rapport.parametres, {
+    sansInterface: o.sansInterface !== false, configurationPresentation: o.configurationPresentation || null, captureToile: !!o.captureToile
+  });
   if (o.images < 3) rapport.limites.push('Deux images : aucun contrôle de variation fugitive sur trois images.');
   if (o.url.startsWith('file:')) {
     const html = readFileSync(fileURLToPath(o.url));
     rapport.build = { sha256: createHash('sha256').update(html).digest('hex'), octets: html.length };
   }
   const profil = mkdtempSync(path.join(tmpdir(), 'bitume-visuel-'));
-  const argumentsChrome = ['--headless=new', '--enable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox', '--remote-debugging-port=0', '--user-data-dir=' + profil,
+  const argumentsChrome = [...(o.sansInterface === false ? [] : ['--headless=new']), '--enable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox', '--remote-debugging-port=0', '--user-data-dir=' + profil,
     '--window-size=' + o.taille.join(','), '--hide-scrollbars'];
-  argumentsChrome.push(...argumentsWebGPU(o.angle || 'native'));
+  // Les captures WebGPU sous Xvfb peuvent demander le chemin de présentation déjà sondé par la mire.
+  argumentsChrome.push(...(o.configurationPresentation ? argumentsPresentationWebGPU(o.configurationPresentation) : argumentsWebGPU(o.angle || 'native')));
+  if (o.sansInterface === false) argumentsChrome.push('--disable-gpu-watchdog');
   argumentsChrome.push('about:blank');
   const navigateur = spawn(o.chrome, argumentsChrome, { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   let erreurLancement = null, stderr = '', ws = null, identifiant = 0, ferme = false;
@@ -220,6 +226,7 @@ export async function capturer(o) {
     await envoyer('Page.addScriptToEvaluateOnNewDocument', { source: horlogeCapture(o.referenceJeu.graine) });
     if (o.avantNavigation) await o.avantNavigation({ evaluer, envoyer, rapport });
     await envoyer('Page.navigate', { url: o.url });
+    if (o.sansInterface === false) await envoyer('Page.bringToFront');
     rapport.demarrage = await attendreDemarrage(evaluer, o.attendre, dormir);
     if (!await evaluer('typeof BITUME_JEU.reference === "function"')) throw new Error('Ce build doit exposer BITUME_JEU.reference(options) pour les captures reproductibles');
     // L'initialisation PhysX se fait en arrière-plan dans le jeu. Une capture ne doit pas changer de moteur
@@ -244,7 +251,11 @@ export async function capturer(o) {
     for (let i = 0; i < o.chauffe; i++) await evaluer(`__BITUME_CAPTURE.avancer(${o.pas * 1000})`);
     for (let i = 0; i < o.images; i++) {
       if (o.avantImage) await o.avantImage({ evaluer, envoyer, rapport, i });
-      const horloge = await evaluer(`__BITUME_CAPTURE.avancer(${o.pas * 1000})`);
+      const { horloge, toile } = await evaluer(`(() => {
+        const horloge = __BITUME_CAPTURE.avancer(${o.pas * 1000});
+        // Exporter dans la tâche qui soumet l'image : la texture courante WebGPU peut expirer ensuite.
+        return { horloge, toile: ${!!o.captureToile} ? document.getElementById('scene').toDataURL('image/png') : null };
+      })()`);
       const etat = await evaluer(`(() => { const S = BITUME_JEU.session, zones = {}; const ids = ['scene','scene2','glace-g','glace-d','glace-g2','glace-d2'];
         for (const id of ids) { const e = document.getElementById(id); if (!e) continue; const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           if (r.width > 1 && r.height > 1 && !e.hidden && s.display !== 'none' && s.visibility !== 'hidden' && r.right > 0 && r.bottom > 0 && r.x < innerWidth && r.y < innerHeight)
@@ -257,13 +268,20 @@ export async function capturer(o) {
       if (!(o.ecrans || ['course']).includes(etat.ecran) || !['course', 'arrivee'].includes(etat.phase)) throw new Error('La séquence a quitté la course : ' + etat.ecran + '/' + etat.phase);
       if (!etat.zones.scene) throw new Error('Toile principale absente de la capture');
       if (o.referenceJeu.mode === 'duo' && !etat.zones.scene2) throw new Error('Toile J2 absente de la capture duo');
+      if (o.captureToile) await dormir(100);
       const capture = await envoyer('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
       const png = Buffer.from(capture.data, 'base64'), image = decoderPng(png), vues = {};
       for (const [vue, zone] of Object.entries(etat.zones)) vues[vue] = mesurerImage(image, zone);
       const fichier = String(i).padStart(4, '0') + '.png';
       writeFileSync(path.join(o.sortie, fichier), png);
+      let fichierToile;
+      if (o.captureToile) {
+        if (!toile?.startsWith('data:image/png;base64,')) throw new Error('Export de la toile WebGPU absent');
+        fichierToile = String(i).padStart(4, '0') + '-toile.png';
+        writeFileSync(path.join(o.sortie, fichierToile), Buffer.from(toile.split(',')[1], 'base64'));
+      }
       const observation = o.observer ? await o.observer({ evaluer, envoyer, rapport, i }) : undefined;
-      rapport.images.push({ fichier, temps: (horloge.temps - 1000) / 1000, etat, vues, observation });
+      rapport.images.push({ fichier, ...(fichierToile ? { fichierToile } : {}), temps: (horloge.temps - 1000) / 1000, etat, vues, observation });
       if (i % 8 === 0 || i === o.images - 1) process.stderr.write(`capture ${i + 1}/${o.images}\n`);
     }
     await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu.device.queue.onSubmittedWorkDone(); (${environnementWebGPU.toString()})(r); return true; })()`);

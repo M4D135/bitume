@@ -2,7 +2,7 @@
 
 ## 5 décembre 2026, proposition ChatGPT — lumière et bords
 
-Branche `chatgpt/lumiere-bords-20261205`, depuis `a8bc9d4` (0.2.446). Deux correctifs proposés : raccord progressif maillage/imposteur des houppiers et soutènements sous les branches empilées des Lacets de l'Aiglière. La physique est conservée ; FERRO reste verrouillé. [Diagnostic, preuves et réserves](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/RAPPORT.md). Les anciens brouillons Spark S2/S3 sont relus et écartés ; la nouvelle branche Spark ne contient encore que sa mission au dernier contrôle.
+Branche `chatgpt/lumiere-bords-20261205`, depuis `a8bc9d4` (0.2.446). Deux correctifs proposés : relais maillage/imposteur échelonné par arbre entier sur 24 m et soutènements sous les branches empilées des Lacets de l'Aiglière. La physique est conservée ; FERRO reste verrouillé. [Diagnostic, preuves et réserves](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/RAPPORT.md). Les anciens brouillons Spark S2/S3 sont relus et écartés ; la nouvelle branche Spark ne contient encore que sa mission au dernier contrôle.
 
 Livraison demandée ici : sources et tests dans une PR, **sans fusion ni déploiement** et sans `dist/`, `VERSION.json` ou `SIZE.json` dans les commits. La CI reconstruit donc les sources proposées avant ses tests. Les captures WebGPU avant/après et le coût sur le Mac M5 restent à recevoir avant validation visuelle ; les tests de géométrie seuls ne la remplacent pas.
 
