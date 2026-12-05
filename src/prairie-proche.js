@@ -185,7 +185,12 @@
     return resultat;
   }
   const mondes=new WeakMap();
-  function avecLots(decor,originaux,glace=false){
+// La prairie bascule au même endroit que les dominants : centre 143 m (variante médiane
+// de la règle des arbres) et même bande de 20 m, pour ne pas voir deux apparitions d'un coup.
+const CENTRE_PRAIRIE = 143, BANDE_PRAIRIE = 20;
+function seuilPrairie() { return CENTRE_PRAIRIE; }
+function poidsLointain(d) { const t = (d - CENTRE_PRAIRIE) / BANDE_PRAIRIE + .5; return t < 0 ? 0 : t > 1 ? 1 : t; }
+function avecLots(decor,originaux,glace=false){
     let monde=mondes.get(decor);
     if(!monde){monde={};mondes.set(decor,monde);}
     const cle=glace?'retro':'principal';
@@ -228,6 +233,7 @@
       if(occlus?.[p.parent])continue;
       const x=p.centre[0]-eye[0],y=p.centre[1]-eye[1],z=p.centre[2]-eye[2],d2=x*x+y*y+z*z;
       const r=p.rayon,portee=glace?Math.min(p.portee,p.type===0?5:17):p.portee;
+      if(Math.sqrt(d2)>seuilPrairie())continue;
       if(d2>(portee+r)**2)continue;
       const avant=x*axes.forward[0]+y*axes.forward[1]+z*axes.forward[2];
       if(avant < -r||Math.abs(x*axes.right[0]+y*axes.right[1]+z*axes.right[2])>avant*h+r*radii.horizontal
@@ -246,10 +252,11 @@
       for(const e of vue.candidats[type]){
         const charge=src.plans[e.i].charge;
         if(total&&total+charge>plafond)continue;
-        total+=charge;m[monde.debut+e.i]=0;vue.selection.push(e.i);
+        const eI=src.plans[e.i],ex=eI.centre[0]-eye[0],ey=eI.centre[1]-eye[1],ez=eI.centre[2]-eye[2];
+        total+=charge*poidsLointain(Math.sqrt(ex*ex+ey*ey+ez*ez));m[monde.debut+e.i]=0;vue.selection.push(e.i);
       }
     }
     return m;
   }
-  B.prairieProche={avecLots,masque,brinsParSubdivision:DIVISIONS**2};
+  B.prairieProche={avecLots,masque,seuilPrairie,poidsLointain,brinsParSubdivision:DIVISIONS**2};
 })(globalThis.BITUME=globalThis.BITUME||{});

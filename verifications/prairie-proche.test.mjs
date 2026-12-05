@@ -22,6 +22,16 @@ const tuiles=proches.flatMap(l=>l.preparerDetail().objets);
 assert(proches.every(l=>l.loin.length),'le premier chargement proche fournit les deux buffers WebGPU');
 assert.equal(tuiles.length,100);
 assert.equal(tuiles.reduce((s,o)=>s+o.brins,0),12800);
+import '../src/forets-octa.js';
+const {seuilPrairie,poidsLointain}=BITUME.prairieProche;
+assert.equal(seuilPrairie(),143);
+assert.equal(poidsLointain(133),0);
+assert.equal(poidsLointain(143),0.5);
+assert.equal(poidsLointain(153),1);
+assert.equal(poidsLointain(0),0);
+assert.equal(poidsLointain(500),1);
+{let prec=-Infinity;for(let d=0;d<=300;d+=.5){const v=poidsLointain(d);assert(v>=prec&&v>=0&&v<=1,`monotonie/plage à d=${d}`);prec=v;}}
+{for(let d=120;d<=170;d+=.5)assert.ok(Math.abs(poidsLointain(d)-BITUME.foretsOcta.lumiere.poidsImposteur(d,1))<1e-12,`alignement arbres à d=${d}`);}
 const pieds=new Set();
 for(const tile of tuiles){
   const tri=FRender.shared.shapes.get(tile.shape);
