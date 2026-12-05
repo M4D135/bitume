@@ -243,17 +243,6 @@ fn aspect(f:V)->Aspect {
   // Le fond réfracté est lu en radiance dans la copie de la scène : il revient en valeur affichée pour le mélange.
   return melange(a.couleur.rgb*a.couleur.a+affiche(fond)*part,1.-a.couleur.a-part);
 }`;
-  function sommetUnique(gpu, triangles) {
-    const donnees=new Float32Array(triangles.length*18);
-    let offset=0;
-    for(const t of triangles)for(let k=0;k<3;k++){
-      donnees.set(t[k],offset);donnees.set(t[k+3],offset+3);offset+=6;
-    }
-    const buffer=gpu.device.createBuffer({label:'BITUME · géométrie saute-vent',size:donnees.byteLength,
-      usage:GPUBufferUsage.VERTEX,mappedAtCreation:true});
-    new Float32Array(buffer.getMappedRange()).set(donnees);buffer.unmap();
-    return buffer;
-  }
   const bornes=(v,a,b)=>Math.max(a,Math.min(b,v));
   function defilement(vitesse,averse) {
     return .0038-bornes((vitesse||0)/72,-1,1)*(.020+.011*bornes(averse||0,0,1));
@@ -273,8 +262,15 @@ fn aspect(f:V)->Aspect {
   function creer(gpu, triangles, rendu, pareBrise) {
     if(!gpu?.device || !triangles?.length)return null;
     const device=gpu.device, nombre=triangles.length*3;
-    const geometrie=sommetUnique(gpu,triangles), module=device.createShaderModule({label:'BITUME · verre de la monoplace',code:shader});
-    const vitre205=pareBrise?.length ? sommetUnique(gpu,pareBrise) : null;
+    const donnees=new Float32Array(triangles.length*18);
+    let offset=0;
+    for(const t of triangles)for(let k=0;k<3;k++){
+      donnees.set(t[k],offset);donnees.set(t[k+3],offset+3);offset+=6;
+    }
+    const geometrie=device.createBuffer({label:'BITUME · géométrie saute-vent',size:donnees.byteLength,
+      usage:GPUBufferUsage.VERTEX,mappedAtCreation:true});
+    new Float32Array(geometrie.getMappedRange()).set(donnees);geometrie.unmap();
+    const module=device.createShaderModule({label:'BITUME · verre de la monoplace',code:shader});
     const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform'}}]});
     const layoutScene=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'float'}},
       {binding:1,visibility:GPUShaderStage.FRAGMENT,sampler:{type:'filtering'}}]});
@@ -330,7 +326,7 @@ fn aspect(f:V)->Aspect {
     }
     function collecter(mesh){
       const e=mesh?.surfaceVerre;
-      return !!e && (!e.pareBrise || !!vitre205) && ajouter(mesh,e.vitesse,e.id,!!mesh.overlay,e.mouillage,e.phase,e.ombre??Number(!!e.abri));
+      return !!e && !e.pareBrise && ajouter(mesh,e.vitesse,e.id,!!mesh.overlay,e.mouillage,e.phase,e.ombre??Number(!!e.abri));
     }
     function dessiner(pass,v,overlay){
       const vue=vues[overlay?1:0],n=vue.n;
@@ -366,9 +362,8 @@ fn aspect(f:V)->Aspect {
         m[k+4]=cz*sy*sx-sz*cx;m[k+5]=sz*sy*sx+cz*cx;m[k+6]=cy*sx;m[k+7]=e.air;
         m[k+8]=cz*sy*cx+sz*sx;m[k+9]=sz*sy*cx-cz*sx;m[k+10]=cy*cx;m[k+11]=e.phase;
         m[k+12]=p[0]-o[0];m[k+13]=p[1]-o[1];m[k+14]=p[2]-o[2];m[k+15]=e.ombre;
-        m[k+16]=s[0];m[k+17]=s[1];m[k+18]=s[2];m[k+19]=e.id;const verre=mesh.surfaceVerre, centre=verre?.pareBrise && B.voiture205?.pareBrise?.centre;
-        m[k+20]=verre?.neige||0;m[k+21]=centre ? (verre.cycleBalais||0) : -1;
-        m[k+22]=centre ? centre[0] : 0;m[k+23]=centre ? centre[2] : 0;
+        m[k+16]=s[0];m[k+17]=s[1];m[k+18]=s[2];m[k+19]=e.id;
+        m[k+20]=mesh.surfaceVerre?.neige||0;m[k+21]=-1;m[k+22]=0;m[k+23]=0;
       }
       device.queue.writeBuffer(vue.buffer,0,m,0,n*24);
       const avecScene=!!v.sceneCouleur;
@@ -382,20 +377,13 @@ fn aspect(f:V)->Aspect {
         pass.setBindGroup(1,vue.groupeScene);
       }else{vue.vueScene=vue.groupeScene=null;}
       pass.setVertexBuffer(1,vue.buffer);
-      let drawCalls=0, triangles=0;
-      for(let debut=0;debut<n;) {
-        const avant205=!!vue.ordre[debut].mesh.surfaceVerre?.pareBrise;
-        let fin=debut+1;
-        while(fin<n && !!vue.ordre[fin].mesh.surfaceVerre?.pareBrise===avant205) fin++;
-        const sommets=avant205 ? pareBrise.length*3 : nombre;
-        pass.setVertexBuffer(0,avant205 ? vitre205 : geometrie);
-        pass.draw(sommets,fin-debut,0,debut); drawCalls++; triangles+=(fin-debut)*sommets/3;
-        debut=fin;
-      }
+      pass.setVertexBuffer(0,geometrie);
+      pass.draw(nombre,n,0,0);
+      const drawCalls=1, triangles=n;
       return {drawCalls,instances:n,triangles};
     }
     function liberer(){
-      if(libere)return;libere=true;geometrie.destroy();vitre205?.destroy();
+      if(libere)return;libere=true;geometrie.destroy();
       for(const vue of vues){vue.camera.destroy();vue.buffer?.destroy();vue.elements.length=vue.ordre.length=0;vue.vueScene=vue.groupeScene=null;vue.n=0;}
       histoire.clear();pipelines.clear();
     }
@@ -407,13 +395,6 @@ fn aspect(f:V)->Aspect {
   // Découpage construit une seule fois. La monoplace conserve son lot unique.
   const secteursGL = [[],[]];
   function phaseBalai(x,z) {
-    const hauteur=((.765+.024*(1-(z/.69)**2)-x)/.590-.065)*.73;
-    for(const [pivot,interieur,exterieur] of B.voiture205.BALAIS) {
-      const dz=z-pivot, rayon=Math.hypot(dz,hauteur);
-      const t=(Math.atan2(hauteur,dz)-B.voiture205.DEPART_BALAI)/B.voiture205.COURSE_BALAI;
-      if (rayon>=interieur && rayon<=exterieur && t>=0 && t<=1)
-        return Math.min(7,Math.floor(8*Math.acos(1-2*t)/Math.PI));
-    }
     return -1;
   }
   function retentionGL(secteur,cycle) {
@@ -426,7 +407,7 @@ fn aspect(f:V)->Aspect {
   }
   const pluieGL = [.62,.77,.87], neigeGL = [.91,.95,.99];
   function preparerWebGL() {
-    const formes = [B.voiture?.FORMES.bulle, B.voiture205?.pareBrise];
+    const formes = [B.voiture?.FORMES.bulle];
     for (const [index, forme] of formes.entries()) {
       if (!forme || peauxPreparees.has(index)) continue;
       const faces = index ? forme.tri.filter(t => t[3][0]+t[4][0]+t[5][0] > 0) : forme.tri.slice(0,forme.tri.length/2);
