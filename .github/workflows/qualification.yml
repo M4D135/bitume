@@ -25,6 +25,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Construire les sources proposées par la pull request
+        if: github.event_name == 'pull_request'
+        run: python3 construire.py
       - name: Ouvrir le HTML du commit et partir depuis le menu Solo
         env:
           CHROME: google-chrome
@@ -72,6 +75,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Construire les sources proposées par la pull request
+        if: github.event_name == 'pull_request'
+        run: python3 construire.py
       - name: Exécuter les suites du lot en série
         shell: bash
         timeout-minutes: 50
@@ -131,10 +137,21 @@ jobs:
           python3 --version >> qualification/ENVIRONNEMENT.txt
       - name: Reconstruire et contrôler le HTML publié
         shell: bash
+        env:
+          EVENEMENT: ${{ github.event_name }}
         run: |
           python3 construire.py 2>&1 | tee qualification/build.log
           sha256sum dist/bitume.html > qualification/SHA256SUMS.txt
-          git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          if [ "$EVENEMENT" = pull_request ]; then
+            # Une proposition peut ne versionner que ses sources. Tous les lots
+            # exercent alors le même HTML reconstruit, vérifié par leurs empreintes.
+            git diff --exit-code -- src/ construire.py FERRO.lock.json
+            sha256sum VERSION.json SIZE.json dist/bitume.html > qualification/RECONSTRUCTION.sha256
+            python3 construire.py >> qualification/build.log 2>&1
+            sha256sum --check qualification/RECONSTRUCTION.sha256
+          else
+            git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          fi
       - name: Vérifier les mesures de trajectoire dans les pixels
         if: ${{ !cancelled() }}
         shell: bash
@@ -185,6 +202,7 @@ jobs:
           path: |
             qualification/
             dist/bitume.html
+            VERSION.json
             SIZE.json
           if-no-files-found: error
           overwrite: true

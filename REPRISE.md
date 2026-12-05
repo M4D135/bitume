@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 5 décembre 2026, proposition ChatGPT — lumière et bords
+
+Branche `chatgpt/lumiere-bords-20261205`, depuis `a8bc9d4` (0.2.446). Deux correctifs proposés : relais maillage/imposteur échelonné par arbre entier sur 24 m et soutènements sous les branches empilées des Lacets de l'Aiglière. La physique est conservée ; FERRO reste verrouillé. [Diagnostic, preuves et réserves](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/RAPPORT.md). Les anciens brouillons Spark S2/S3 sont relus et écartés ; la nouvelle branche Spark ne contient encore que sa mission au dernier contrôle.
+
+Livraison demandée ici : sources et tests dans une PR, **sans fusion ni déploiement** et sans `dist/`, `VERSION.json` ou `SIZE.json` dans les commits. La CI reconstruit donc les sources proposées avant ses tests. Les captures WebGPU avant/après et le coût sur le Mac M5 restent à recevoir avant validation visuelle ; les tests de géométrie seuls ne la remplacent pas.
+
 ## 5 décembre 2026, BITUME 0.2.446 en production
 
 F1 seule côté joueur (David, 4 décembre : « vire les 205 et choix vehicule, c nase on reste sur des F1 ») : plus de page « Voiture » ni de choix de véhicule, toute la grille roule en monoplace, garage et foyers de feu sans 205 ; budgets du décor mesurés à la médiane de trois constructions. Commit `ead78fb`, qualification GitHub verte, déployé sur `bitume.estrasse.fr` (sha256 `2b669a4c8632e96a`, salon actif) ; retour arrière vers 0.2.445 (`6bd57f7`) et 0.2.409 (`ec90fca`), gardées sur amiga. Le code, les modules et les données de la 205 sont encore dans la page : le Spark les retire sur `spark/f1-fin-20261205` (brouillons à relire). Brouillons S2 (lumière de la végétation), S3 (bords des circuits) et S5 (profil GPU) du Spark non relus, sur `spark/mega-20261204`. Relais et travail restant : [MISSION-RELAIS-2026-12-05](docs/reprise/MISSION-RELAIS-2026-12-05.md).

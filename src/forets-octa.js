@@ -8,6 +8,9 @@
 (function (B) {
   'use strict';
   const grille = 9, casePx = 64, dimension = grille * casePx, niveaux = 4;
+  // La bande est centrée sur la bascule T3 : le coût du maillage ne recule que de 12 m.
+  // Les arbres se relaient un par un, selon un rang permanent : jamais deux représentations du même arbre.
+  const largeurRelais = 24, flottantsInstance = 12;
   const bases = `
 const CASE=${casePx}.;
 fn hemiDecoder(e:vec2f)->vec3f {
@@ -259,11 +262,36 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       liberer() { if (--this.vues > 0) return; A.destroy(); Bt.destroy(); atlasDecors.delete(decor); }};
     atlasDecors.set(decor, resultat); return resultat;
   }
+  function empreinte(position, graine) {
+    let h = graine;
+    for (let k = 0; k < 3; k++) h = Math.imul(h ^ Math.round(position[k] * 1000), 16777619);
+    h = Math.imul(h ^ (h >>> 16), 2246822519);
+    return (h ^ (h >>> 13)) >>> 0;
+  }
   function preparerLot(lot, places, rayons) {
-    const arbres = lot.preparerLoin().filter(o => o.mat === 27), instances = new Float32Array(12 * arbres.length);
+    const arbres = lot.preparerLoin().filter(o => o.mat === 27), instances = new Float32Array(flottantsInstance * arbres.length);
     const place = places.get(couche(lot)), rayon = rayons.get(couche(lot));
-    arbres.forEach((o, i) => instances.set([...o.p, o.s[0], o.s[1], Math.cos(o.r[1]), Math.sin(o.r[1]), place, ...o.color, rayon], 12 * i));
-    return instances;
+    arbres.forEach((o, i) => instances.set([...o.p, o.s[0], o.s[1], Math.cos(o.r[1]), Math.sin(o.r[1]), place, ...o.color, rayon], flottantsInstance * i));
+    // Une permutation stable répartit les relais sur toute la bande, sans paquets de seuils voisins.
+    // La phase distingue les parcelles. Les coordonnées seules fixent l'ordre, jamais la caméra ni le temps.
+    const graine = 2166136261 ^ couche(lot), cles = arbres.map(o => empreinte(o.p, graine));
+    const ordre = Array.from({length: arbres.length}, (_, i) => i).sort((a, b) => cles[a] - cles[b] || a - b);
+    const phase = .25 + .5 * empreinte(lot.centre, graine) / 4294967296, rangs = new Float32Array(arbres.length);
+    ordre.forEach((i, rang) => { rangs[i] = (rang + phase) / arbres.length; });
+    return {instances, rangs, selection: new Uint8Array(arbres.length), maillage: null, ordreMaillage: null};
+  }
+  function preparerMaillage(bloc, lot, environnement) {
+    if (bloc.maillage) return;
+    const arbres = lot.preparerLoin().filter(o => o.mat === 27), parForme = new Map();
+    arbres.forEach((o, i) => {
+      let indices = parForme.get(o.shape);
+      if (!indices) parForme.set(o.shape, indices = []);
+      indices.push(i);
+    });
+    // Le packer regroupe les formes : rattacher ses rangs à ceux des arbres, même si plusieurs formes coexistent.
+    bloc.maillage = FRender.shared.pack(arbres, environnement);
+    bloc.ordreMaillage = new Uint32Array(bloc.maillage.values.length / 16);
+    for (const groupe of bloc.maillage.groups) bloc.ordreMaillage.set(parForme.get(groupe.name), groupe.offset / 64);
   }
   // Le bois conserve le matériau 26, le vent et les profondeurs de FERRO.
   // Les indices historiques restent ceux de la prairie et du masque d'occlusion.
@@ -290,10 +318,14 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     const {device} = rendu.gpu, m = materiel(rendu.gpu), u = new Float32Array(56);
     const uniform = device.createBuffer({size: u.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
     const shared = FRender.shared, index = shared.lotViewState(), rang = new WeakMap(), retenus = [];
-    let instances = new WeakMap(), ancien, atlas, groupe, lots, masque, precedent, taille = 0, donnees, tampon, conditions, meteo, forceVent, photo;
+    let instances = new WeakMap(), ancien, atlas, groupe, lots, masque, precedent, taille = 0, donnees, tampon, conditions, meteo, forceVent, photo, environnement;
+    const raccords = [], groupesRaccord = [], lotsTransition = [];
+    const paquetRaccord = {values: new Float32Array(0), groups: [], version: 0};
+    let donneesRaccord = new Float32Array(0);
     const base = {};
-    const mesure = {lots: 0, arbres: 0, triangles: 0, couches: 0, octets: 0};
+    const mesure = {lots: 0, arbres: 0, triangles: 0, couches: 0, octets: 0, lotsTransition: 0, arbresTransition: 0};
     const fx = {
+      lotsTransition,
       gpuShadow(p, v) { return precedent?.gpuShadow?.(p, v); },
       gpuColor(p, v) {
         const autre = precedent?.gpuColor?.(p, v); if (!mesure.arbres) return autre;
@@ -305,15 +337,17 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         u.set(meteo.sunColor, 24); u[27] = meteo.values[0]; u.set(ciel.c0, 28); u.set(meteo.fog, 32); u[35] = meteo.fogDensity;
         u.set(ciel.c1, 36); u[39] = photo; u.set(ciel.c2, 40); u[43] = 1 / Math.max(1, v.focale);
         u.set(meteo.ambient, 44); u.set(meteo.skyTop, 48); u.set(meteo.skyBottom, 52);
-        device.queue.writeBuffer(uniform, 0, u); device.queue.writeBuffer(tampon, 0, donnees, 0, mesure.arbres * 12);
+        device.queue.writeBuffer(uniform, 0, u); device.queue.writeBuffer(tampon, 0, donnees, 0, mesure.arbres * flottantsInstance);
         p.setPipeline(m.pipeline(v.msaa || 1)); p.setBindGroup(0, groupe); p.setVertexBuffer(0, tampon); p.draw(4, mesure.arbres);
         return {appels: (autre?.appels || 0) + 1, triangles: (autre?.triangles || 0) + mesure.triangles, instances: (autre?.instances || 0) + mesure.arbres};
       }
     };
     return {mesure, fx, preparer(decor, cam, largeur, hauteur, entree, pub, ambiance, vent, halo) {
       precedent = pub; conditions = ambiance; forceVent = vent ?? 1; photo = halo ? 1 : 0;
+      raccords.length = lotsTransition.length = 0; mesure.lotsTransition = mesure.arbresTransition = 0;
       if (ancien !== decor) {
         ancien = decor; lots = decor.lots.filter((l, i) => { if (!l.foret || l.nu) return false; rang.set(l, i); return true; });
+        environnement = shared.environmentInfo(decor.atmosphere);
         index.reset(lots, true);
         atlas?.liberer(); atlas = atlasDecor(rendu.gpu, decor); instances = new WeakMap();
         groupe = device.createBindGroup({layout: m.layout, entries: [{binding: 0, resource: {buffer: uniform}},
@@ -342,9 +376,18 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       index.prepare(lots, cam.pos, v, hauteur); retenus.length = 0; let compte = 0;
       for (const e of index.candidates(null, axes, h, v, far)) {
         const l = e.lot, i = rang.get(l);
-        if (masque[i] || e.near || e.distance < seuil + 8 * l.varianteForet || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
+        const debut = Math.max(seuil + 8 * l.varianteForet - largeurRelais / 2, shared.lotDetailDistance(l, v, hauteur));
+        if (masque[i] || e.near || e.distance <= debut || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
         let bloc = instances.get(l); if (!bloc) { bloc = preparerLot(l, atlas.places, atlas.rayons); instances.set(l, bloc); }
-        masque[division.couronnes.get(i)] = 1; e.bloc = bloc; retenus.push(e); compte += bloc.length;
+        const t = Math.min(1, (e.distance - debut) / largeurRelais), n = bloc.rangs.length;
+        e.nombreOcta = t === 1 ? n : 0;
+        if (t < 1) for (let j = 0; j < n; j++) e.nombreOcta += (bloc.selection[j] = Number(t >= bloc.rangs[j]));
+        if (!e.nombreOcta) continue;
+        masque[division.couronnes.get(i)] = 1; e.bloc = bloc; retenus.push(e); compte += e.nombreOcta * flottantsInstance;
+        if (e.nombreOcta < n && mode !== 'sans-couronnes') {
+          // N'ouvrir le flux maillage que pour un lot réellement partagé entre les deux représentations.
+          preparerMaillage(bloc, l, environnement); raccords.push(e);
+        }
       }
       if (compte > taille) {
         taille = 2 ** Math.ceil(Math.log2(compte)); donnees = new Float32Array(taille); tampon?.destroy();
@@ -354,8 +397,40 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       // écarte les fragments cachés. En mono-échantillon, le mélange alpha veut l'ordre inverse.
       const msaa = (rendu.gpu.samples || 1) > 1;
       retenus.sort((a, b) => msaa ? a.distance - b.distance : b.distance - a.distance);
-      let offset = 0; for (const e of retenus) { donnees.set(e.bloc, offset); offset += e.bloc.length; }
-      mesure.lots = retenus.length; mesure.arbres = mode === 'sans-couronnes' ? 0 : compte / 12; mesure.triangles = 2 * mesure.arbres;
+      let offset = 0;
+      for (const e of retenus) {
+        const bloc = e.bloc;
+        if (e.nombreOcta === bloc.rangs.length) { donnees.set(bloc.instances, offset); offset += bloc.instances.length; }
+        else for (let i = 0; i < bloc.rangs.length; i++) if (bloc.selection[i]) {
+          for (let k = 0; k < flottantsInstance; k++) donnees[offset++] = bloc.instances[i * flottantsInstance + k];
+        }
+      }
+      // Les arbres pas encore relayés gardent exactement leurs instances FERRO, à pleine opacité.
+      // Les ensembles maillage et imposteur sont disjoints ; aucun masque fractionnaire ne réduit la couverture.
+      // Les lots d'origine continuent de projeter l'ombre entière de chaque arbre, indépendamment de ce relais.
+      const nombre = raccords.reduce((n, e) => n + (e.bloc.rangs.length - e.nombreOcta) * 16, 0);
+      if (nombre) {
+        if (nombre > donneesRaccord.length) donneesRaccord = new Float32Array(2 ** Math.ceil(Math.log2(nombre)));
+        let at = 0, g = 0;
+        for (const e of raccords) {
+          const bloc = e.bloc, p = bloc.maillage;
+          for (const origine of p.groups) {
+            const debut = at;
+            for (let i = origine.offset / 64; i < origine.offset / 64 + origine.count; i++) if (!bloc.selection[bloc.ordreMaillage[i]]) {
+              for (let k = 0; k < 16; k++) donneesRaccord[at++] = p.values[i * 16 + k];
+            }
+            if (at === debut) continue;
+            const groupe = groupesRaccord[g] ||= {name: '', offset: 0, count: 0};
+            groupe.name = origine.name; groupe.offset = debut * 4; groupe.count = (at - debut) / 16;
+            paquetRaccord.groups[g++] = groupe;
+          }
+        }
+        paquetRaccord.groups.length = g;
+        if (paquetRaccord.values.buffer !== donneesRaccord.buffer || paquetRaccord.values.length !== nombre) paquetRaccord.values = donneesRaccord.subarray(0, nombre);
+        paquetRaccord.version++; lotsTransition.push(paquetRaccord);
+        mesure.lotsTransition = raccords.length; mesure.arbresTransition = nombre / 16;
+      }
+      mesure.lots = retenus.length; mesure.arbres = mode === 'sans-couronnes' ? 0 : compte / flottantsInstance; mesure.triangles = 2 * mesure.arbres;
       return masque;
     }, liberer() { tampon?.destroy(); uniform.destroy(); atlas?.liberer(); atlas = null; ancien = null; }};
   }

@@ -1,0 +1,44 @@
+[
+  {
+    "qualite": "low",
+    "saison": "ete",
+    "organique": false,
+    "empreinte": "8956b566d9fc6c831ef3b2d7b6001469fa4044f7badc1bbfbaf8d193f6545c1a",
+    "statistiques": {
+      "nappes": 346,
+      "obstaclesHistoriques": 1085,
+      "complements": 6367,
+      "trianglesSol": 185378,
+      "trianglesObstacles": 70796,
+      "trianglesEauIgnores": 0
+    }
+  },
+  {
+    "qualite": "high",
+    "saison": "ete",
+    "organique": true,
+    "empreinte": "7960f2f2416afce14bb2cdd476831f51028f977bd4e22eff5f6cac4464f9990a",
+    "statistiques": {
+      "nappes": 497,
+      "obstaclesHistoriques": 915,
+      "complements": 6265,
+      "trianglesSol": 243314,
+      "trianglesObstacles": 49808,
+      "trianglesEauIgnores": 0
+    }
+  },
+  {
+    "qualite": "high",
+    "saison": "hiver",
+    "organique": true,
+    "empreinte": "0e556472adfefa382129affb725fde5405a56d74f234eda11a46f60768e161b9",
+    "statistiques": {
+      "nappes": 497,
+      "obstaclesHistoriques": 915,
+      "complements": 6265,
+      "trianglesSol": 294494,
+      "trianglesObstacles": 49808,
+      "trianglesEauIgnores": 0
+    }
+  }
+]

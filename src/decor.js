@@ -381,6 +381,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
 
   function* nappesRouteEtapes(c, th, lim, ecologie, saison, reperes, pont, organique, neigeVolume, cadence) {
     const w = c.largeur / 2, n = c.n, LIGNES = 60, liste = [];
+    const lacets = c.id === 'route-des-cimes' && c.lieux?.find(l => l.n === 3);
     const largeurBord = 1.2, hautVibreur = .05, basBord = -.015;
     const eclairage = B.chaussee?.creerNormalesRuban?.(c, largeurBord, hautVibreur - basBord);
     const normaleG = [0, 1, 0], normaleD = [0, 1, 0];
@@ -486,6 +487,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // Chaque changement de peinture peut répéter les deux sommets qui terminent la bordure.
       const nap = nappe((fin - debut + 1) * (bandes.length + 2) * 2), herbeTriangles = [], surfacesPhysX = [];
       const tremplin = c.croisement && { talus: [], fronts: [] };
+      const rivesSoutenement = lacets ? [] : null;
       premA.fill(-1);
       function emettreRangee(i) {
         const f = cadre(c, i), sinDevers = Math.sin(f.devers), tanDevers = Math.tan(f.devers);
@@ -690,6 +692,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             if (!segmentPont && !neige3D && (type === 'herbe' || type === 'jupe' || type === 'terre-plein-stands')) herbeTriangles.push(nap.i.length, nap.i.length + 3);
             if (type === 'intrados') nap.i.push(pa,ib,pb,pa,ia,ib);
             else nap.i.push(pa, pb, ib, pa, ib, ia);
+            // Garder l'arête réellement émise, après tous les raccords du ruban.
+            // L'habillage des lacets sera construit quand le terrain sera connu.
+            if (rivesSoutenement && type === 'jupe' && f.s-c.pas >= lacets.debut && f.s <= lacets.fin)
+              rivesSoutenement.push({ a: cote < 0 ? pa : pb, b: cote < 0 ? ia : ib, debut: f.s-c.pas, fin: f.s, cote });
             const surface = type === 'voie-stands' || type === 'asphalte' || type === 'ligne' ? 1 : type === 'bord' && (vib & (cote < 0 ? 1 : 2)) ? 2 : segmentPont ? 1 : 3;
             surfacesPhysX.push(surface, surface);
           }
@@ -700,8 +706,75 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const fini = finir(nap);
       Object.defineProperties(fini, { herbeTriangles: { value: herbeTriangles }, surfaceType: { value: 'accotement' }, surfacesPhysX: { value: new Uint8Array(surfacesPhysX) } });
       if (tremplin && (tremplin.talus.length || tremplin.fronts.length)) Object.defineProperty(fini, 'raccordsTremplin', { value: tremplin });
+      if (rivesSoutenement?.length) Object.defineProperty(fini, 'rivesSoutenement', { value: rivesSoutenement });
       liste.push(fini);
     }
+  }
+
+  // Les branches empilées des Lacets ont un versant continu, plus bas que leurs
+  // jupes de 2,6 m. Fermer uniquement ces vides par de la pierre, en conservant
+  // les sommets du ruban, le relief, les obstacles et toutes les surfaces PhysX.
+  function soutenementsLacets(c, nappes, terrain, interroger) {
+    if (c.id !== 'route-des-cimes' || !terrain.maillageSol || !terrain.solRendu) return [];
+    const grille = terrain.maillageSol, liste = [], pierre = [.38, .36, .32];
+    const ouvrages = [...(c.couverts || []), ...(c.ponts || []), ...(c.sauts || [])];
+    const surChemin = c.rallye && B.rallye?.emprise(c);
+    const melanger = (a,b,t) => a.map((v,k) => v+(b[k]-v)*t);
+    // Une face de terrain est plane. Couper la rive à chaque ligne et diagonale
+    // de sa grille raccorde exactement le pied, même au pli d'une maille.
+    function decouper(a,b) {
+      const u0=(a[0]-grille.x0)/grille.pas, v0=(a[2]-grille.z0)/grille.pas;
+      const du=(b[0]-a[0])/grille.pas, dv=(b[2]-a[2])/grille.pas, ts=[0,1];
+      for (const [origine,pente] of [[u0,du],[v0,dv]]) if (Math.abs(pente)>1e-9) {
+        const fin=origine+pente;
+        for(let k=Math.floor(Math.min(origine,fin))+1;k<Math.max(origine,fin);k++) ts.push((k-origine)/pente);
+      }
+      ts.sort((a,b)=>a-b);
+      const lignes=ts.slice();
+      for(let k=1;k<lignes.length;k++) {
+        const t0=lignes[k-1],t1=lignes[k],t=(t0+t1)/2;
+        const i=Math.floor(u0+du*t),j=Math.floor(v0+dv*t),signe=grille.alterne && ((i+j)&1) ? 1 : -1;
+        const pente=du+signe*dv, origine=u0+signe*v0, cible=signe===1 ? i+j+1 : i-j;
+        if(Math.abs(pente)<1e-9) continue;
+        const coupe=(cible-origine)/pente;
+        if(coupe>t0+1e-8 && coupe<t1-1e-8) ts.push(coupe);
+      }
+      return ts.sort((a,b)=>a-b).filter((t,k,tableau)=>!k || t-tableau[k-1]>1e-8);
+    }
+    for (const source of nappes) {
+      if (!source.rivesSoutenement) continue;
+      const nap=nappe(), plages=[];
+      for (const rive of source.rivesSoutenement) {
+        if (ouvrages.some(o => rive.fin>o.debut-c.pas && rive.debut<o.fin+c.pas)) continue;
+        const a=Array.from(source.sommets.subarray(13*rive.a,13*rive.a+3));
+        const b=Array.from(source.sommets.subarray(13*rive.b,13*rive.b+3));
+        const dx=b[0]-a[0],dz=b[2]-a[2],longueur=Math.hypot(dx,dz);
+        if(longueur<1e-6) continue;
+        // Une autre branche ne doit jamais être traversée par un habillage.
+        // La marge inclut la bordure et un pas de l'axe échantillonné.
+        if ([a,melanger(a,b,.5),b].some(p=>interroger(p[0],p[2],60,true).d < c.largeur/2+3.2 || surChemin?.(p[0],p[2],1))) continue;
+        const normale=[-rive.cote*dz/longueur,0,rive.cote*dx/longueur], ts=decouper(a,b);
+        for(let k=1;k<ts.length;k++) {
+          const hautA=melanger(a,b,ts[k-1]),hautB=melanger(a,b,ts[k]);
+          const solA=terrain.solRendu(hautA[0],hautA[2]),solB=terrain.solRendu(hautB[0],hautB[2]);
+          if(!Number.isFinite(solA) || !Number.isFinite(solB) || (hautA[1]<=solA && hautB[1]<=solB)) continue;
+          const basA=[hautA[0],Math.min(hautA[1],solA-.06),hautA[2]];
+          const basB=[hautB[0],Math.min(hautB[1],solB-.06),hautB[2]];
+          const ids=[hautA,hautB,basB,basA].map(p=>sommet(nap,p,normale,9,pierre));
+          const triangle=(a,b,c)=>rive.cote<0 ? nap.i.push(ids[a],ids[b],ids[c]) : nap.i.push(ids[a],ids[c],ids[b]);
+          if(hautB[1]-basB[1]>1e-6) triangle(0,1,2);
+          if(hautA[1]-basA[1]>1e-6) triangle(0,2,3);
+          plages.push({ debut:rive.debut+(rive.fin-rive.debut)*ts[k-1], fin:rive.debut+(rive.fin-rive.debut)*ts[k], cote:rive.cote });
+        }
+      }
+      if(!nap.i.length) continue;
+      const fini=finir(nap);
+      Object.defineProperties(fini, {
+        surfaceType:{value:'soutenement'}, cellulesHerbier:{value:new Uint32Array(0)}, plagesSoutenement:{value:plages}
+      });
+      fini.vertexTint='smooth'; liste.push(fini);
+    }
+    return liste;
   }
 
   // Le ruban routier est ouvert au milieu du huit. Ses deux lèvres sont des
@@ -4046,6 +4119,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         }
       }
     }
+    // À la fin : les indices des nappes physiques restent les mêmes, y compris
+    // dans les mondes préparés en Worker. Aucun semis sur ces faces verticales.
+    decor.nappes.push(...soutenementsLacets(c,nappes,terrain,interroger));
     return decor;
   }
 
