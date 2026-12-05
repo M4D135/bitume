@@ -170,7 +170,8 @@ export async function capturer(o) {
     '--window-size=' + o.taille.join(','), '--hide-scrollbars'];
   // Les captures WebGPU sous Xvfb peuvent demander le chemin de présentation déjà sondé par la mire.
   argumentsChrome.push(...(o.configurationPresentation ? argumentsPresentationWebGPU(o.configurationPresentation) : argumentsWebGPU(o.angle || 'native')));
-  if (o.sansInterface === false) argumentsChrome.push('--disable-gpu-watchdog');
+  if (o.sansInterface === false) argumentsChrome.push('--no-first-run', '--no-default-browser-check', '--disable-gpu-watchdog',
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows');
   argumentsChrome.push('about:blank');
   const navigateur = spawn(o.chrome, argumentsChrome, { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   let erreurLancement = null, stderr = '', ws = null, identifiant = 0, ferme = false;
