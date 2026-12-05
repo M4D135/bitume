@@ -6220,7 +6220,7 @@
     texte($('p-bilan-course'), modePrepa === 'chrono' ? 'Contre-la-montre · fantôme personnel' : modePrepa === 'sans-fin' ? 'Plage → Plaine → Montagnes · checkpoints & stations-service' : reglages.tours + ' tours · rivaux ' + ['faciles', 'normaux', 'coriaces'][reglages.difficulte]);
     texte($('p-bilan-saison'), NOMS_SAISON[k.saison] + ' · ' + NOMS_MOMENT[k.moment]);
     texte($('p-bilan-meteo'), nomMeteoCourse({ ...k, i: reglages.circuit }));
-    texte($('p-bilan-joueurs'), (nombre === 1 ? 'Un pilote local' : nombre === 2 ? 'Deux pilotes locaux' : nombre === 3 ? 'Trois pilotes locaux' : 'Quatre pilotes locaux') + (modePrepa === 'enligne' ? ' · en ligne' : '') + ' · ' + voitureMenu());
+    texte($('p-bilan-joueurs'), (nombre === 1 ? 'Un pilote local' : nombre === 2 ? 'Deux pilotes locaux' : nombre === 3 ? 'Trois pilotes locaux' : 'Quatre pilotes locaux') + (modePrepa === 'enligne' ? ' · en ligne' : '') + ' · ' + 'Monoplace');
     const gestes = { majeur: 'doigt d’honneur', poing: 'poing levé', salut: 'salut' };
     const klaxons = { classique: 'classique', ancien: 'ancien', mariage: 'mariage' };
     const choix = choixTrollLocaux(), pneus = choixPneusLocaux(), lignesTroll = [];
@@ -7971,7 +7971,8 @@
       for (let n = 0; n < nbp; n++) resume += (n ? ' · ' : '') + 'Joueur ' + (n + 1) + ' : ' + entreeDe(n, nbp > 1, nbp);
       texte($('p-manettes'), resume + '.');
     }
-    const garageVisible = ecran === 'preparation' && !$('p-pilotes').hidden && !prepa.voile;
+    // F1 seule (David, 4 décembre 2026) : la page « Voiture » n'existe plus, la vitrine du garage ne se dessine plus.
+    const garageVisible = false;
     if (garageVisible && !garage) {
       garage = B.garage.creer($('garage-modele'), $('garage-nom'), $('garage-statut'));
       $('garage-gauche').addEventListener('click', () => garage.tourner(-Math.PI / 8));
