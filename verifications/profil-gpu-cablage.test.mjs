@@ -21,3 +21,25 @@ test('la sonde est bien exposee par src/probeGpu.js', async () => {
   assert.equal(typeof P.demarrer, 'function');
   assert.equal(P.mode(), 'aucun');
 });
+
+test('mesures.js arrete le profilage via la sonde', () => {
+  assert.equal(source.includes('if (probe) { probe.arreter(); }'), true);
+});
+
+test('mesures.js reinitialise la sonde', () => {
+  assert.equal(source.includes('if (B.probeGpu) { B.probeGpu.reinitialiser(); }'), true);
+});
+
+test('la sonde sait s arreter et se reinitialiser', async () => {
+  await import('../src/probeGpu.js');
+  const P = globalThis.BITUME.probeGpu;
+  let dernier = null;
+  const rendu = { setProfiling(v) { dernier = v; } };
+  P.reinitialiser();
+  P.demarrer(rendu);
+  assert.equal(P.arreter(), false);
+  assert.equal(dernier, false);
+  P.reinitialiser();
+  assert.equal(P.mode(), 'aucun');
+  assert.equal(P.sonde.appels, 0);
+});

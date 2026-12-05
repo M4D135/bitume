@@ -224,8 +224,10 @@
     etat.gpuPasses = passes;
   }
   function arretGpu() {
+    const probe = B.probeGpu;
     etat.gpu = false; etat.gpuValide = false; etat.gpuMs = null; etat.gpuPasses = null;
     etat.descartees = etat.enAttente = 0;
+    if (probe) { probe.arreter(); }
   }
 
   function lire(rendu) {
@@ -261,6 +263,7 @@
   }
 
   function reinitialiser() {
+    if (B.probeGpu) { B.probeGpu.reinitialiser(); }
     for (const n of SECTIONS) cercles[n].fill(NaN);
     for (const k of VUES) {
       const c = cumulVues[k]; c.drawCalls = c.triangles = c.images = 0;
@@ -318,6 +321,10 @@
     reglerChrono(rendu,v && gpuVoulu);
     reinitialiser();
     dernier = -1;
+    if (!v) {
+      const probe = B.probeGpu;
+      if (probe) { probe.arreter(); }
+    }
     return lire(rendu);
   }
   // Coupe ou rouvre le chronomètre GPU ; volet ouvert, le moteur suit tout de suite si rendu est donné.
