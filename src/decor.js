@@ -149,6 +149,20 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const dd = Math.max(-w, Math.min(w, d));
     return f.y - dd * Math.tan(f.devers);
   }
+
+  // Sol sous la bordure : la chaussée reste 5 cm au-dessus du terrain naturel, puis un talus lisse
+  // (interpolation de Hermite) remonte au niveau du terrain sur margeTalus mètres. Fonction pure.
+  const epaisseurChaussee = 0.05;  // m : le sol reste 5 cm sous la surface de route
+  const margeTalus = 2;            // m : talus pour rejoindre le terrain naturel
+
+  function sousRoute(c, i, d, naturel) {
+    const w = (c.largeurs ? c.largeurs[i] : c.largeur) || 14;
+    const demi = w / 2, a = Math.abs(d);
+    const fond = naturel - epaisseurChaussee;
+    if (a <= demi) return fond;
+    const t = Math.min(1, (a - demi) / margeTalus);
+    return fond + (naturel - fond) * (t * t * (3 - 2 * t));
+  }
   // Chaussée vrillée (David, 28/11 : « dans certains circuits surtout le ring […] des routes bosselées, irregulieres »).
   // Entre deux rangées dont le dévers tourne, le quad d'enrobé n'est pas plan : ses deux triangles s'écartent de la
   // surface réglée de largeur·|Δtan(dévers)|/4 en son centre, un pli diagonal que les roues PhysX sentent (10,6 cm
@@ -168,12 +182,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   function limites(c) {
     if (c.limiteG && c.limiteD) return { G: c.limiteG, D: c.limiteD };
     const n = c.n, G = new Float32Array(n), D = new Float32Array(n), fenetre = Math.round(36 / c.pas);
+    const kF = c.courbure, lim = c.limite, pasFenetre = 2 * fenetre;
     for (let i = 0; i < n; i++) {
-      let g = c.limite, d = c.limite;
-      for (let j = -fenetre; j <= fenetre; j++) {
-        const k = c.courbure[((i + j) % n + n) % n];
-        if (k > 1e-6) d = Math.min(d, .62 / k - 2);       // virage à droite : l'intérieur est à droite
-        else if (k < -1e-6) g = Math.min(g, .62 / -k - 2);
+      // Fenêtre centrale : index circulaire tenu à jour, sans modulo ni accès propriété par échantillon
+      // (même résultat, coût de construction réduit pour tenir le budget des nappes).
+      let j = i - fenetre; if (j < 0) j += n;
+      let g = lim, d = lim;
+      for (let t = 0; t <= pasFenetre; t++) {
+        const k = kF[j];
+        if (k > 1e-6) { const v = .62 / k - 2; if (v < d) d = v; }   // virage à droite : l'intérieur est à droite
+        else if (k < -1e-6) { const v = .62 / -k - 2; if (v < g) g = v; }
+        if (++j === n) j = 0;
       }
       if (c.ouvert) {
         const k = c.courbure[i] || 0;
