@@ -3,6 +3,7 @@ import test from 'node:test';
 import '../src/botanique.js';
 import '../src/forets.js';
 import '../src/forets-octa.js';
+import '../src/ombres.js';
 
 const {foretsOcta} = globalThis.BITUME;
 const L = foretsOcta.lumiere;
@@ -81,4 +82,32 @@ test('WGSL_POIDS et assemblerPoids', () => {
     'fn poids(d: f32, seuil: f32) -> f32 { return clamp((d - seuil) / 20.0 + 0.5, 0.0, 1.0); }');
   assert.equal(L.assemblerPoids(1), L.WGSL_POIDS);
   assert.ok(L.assemblerPoids(0).includes('select(0.0, 1.0, d >= seuil)'));
+});
+
+const {ombres} = globalThis.BITUME;
+
+test('porteeOmbre — valeurs ponctuelles et bornage', () => {
+  assert.equal(ombres.porteeOmbre(0), 155);
+  assert.equal(ombres.porteeOmbre(1), 163);
+  assert.equal(ombres.porteeOmbre(2), 171);
+  assert.equal(ombres.porteeOmbre(-4), 155);
+  assert.equal(ombres.porteeOmbre(7), 171);
+});
+
+test('porteeOmbre — alignement avec seuilImposteur + 20', () => {
+  for (let v = 0; v <= 2; v++) {
+    assert.equal(ombres.porteeOmbre(v), L.seuilImposteur(v) + 20);
+  }
+});
+
+test('porteeVegetation — cas limites et sélection', () => {
+  assert.equal(ombres.porteeVegetation([]), 0);
+  assert.equal(ombres.porteeVegetation(null), 0);
+  assert.equal(ombres.porteeVegetation([{mat: 27}]), 0);
+  assert.equal(ombres.porteeVegetation([{typeForet: 0, varianteForet: 2}, {typeForet: 2, varianteForet: 0}]), 171);
+  assert.equal(ombres.porteeVegetation([{typeForet: 1, varianteForet: 1}]), 163);
+});
+
+test('reglages.gainImposteur', () => {
+  assert.equal(ombres.reglages.gainImposteur, 0.94);
 });

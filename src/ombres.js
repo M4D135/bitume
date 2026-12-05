@@ -38,12 +38,17 @@
   // jeu ne fait compiler le bloc PCSS par FERRO que dans ce cas (ombresPhoto.pcss, src/jeu.js) ; sinon FERRO rend la
   // part météo. Contact en Légère : voir docs/reprise/rapports/photo-ombres-2026-11-18 ; coupé ici si une machine
   // modeste le paie trop cher.
-  const reglages = { pcssFine: false, contactLegere: true };
+  const reglages = { pcssFine: false, contactLegere: true, gainImposteur: .94 }; // l'ombre cuite de l'imposteur est ~6 % plus forte que l'ombre PCSS du moteur : on l'égalise
   // Journal du gouverneur : les 64 derniers changements de niveau ou d'ombres.
   const JOURNAL = 64;
 
   const lisse = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const borne01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+
+  // Portée des ombres de la végétation : calée sur la bascule FERMO ⇄ imposteur.
+  function porteeOmbre(variante) { const v = variante < 0 ? 0 : variante > 2 ? 2 : variante; return 135 + 8 * v + 20; }
+  function porteeVegetation(lots) { let p = 0; if (!lots) return 0; for (let i = 0; i < lots.length; i++) { const l = lots[i]; if (l && l.typeForet !== undefined) { const q = porteeOmbre(l.varianteForet); if (q > p) p = q; } } return p; }
+
   let dernier = null;
 
   function creer() {
@@ -209,5 +214,5 @@
     return etatCarte.rapport;
   }
 
-  B.ombres = { creer, preparer, carte, ombresPossibles, journal, axes, reglages, PLACES, PLACES_LEGERE, PORTEE, TUILE, DEMANDE_CARTE };
+  B.ombres = { creer, porteeOmbre, porteeVegetation, preparer, carte, ombresPossibles, journal, axes, reglages, PLACES, PLACES_LEGERE, PORTEE, TUILE, DEMANDE_CARTE };
 })(globalThis.BITUME = globalThis.BITUME || {});
