@@ -2014,7 +2014,6 @@
     if (angle !== jeu.angle) {
       for (let i=0; i<pieces.length; i++) {
         const a=jeu.a, b=jeu.b, repere=jeu.reperes[i], R=repere.rotation;
-        B.voiture205.segmentBalai(pieces[i],angle,a,b);
         for (let k=0;k<3;k++) { jeu.axe[k]=b[k]-a[k]; repere.centre[k]=(a[k]+b[k])*.5; }
         const l=Math.hypot(jeu.axe[0],jeu.axe[1],jeu.axe[2]);
         for (let k=0;k<3;k++) R[3+k]=jeu.axe[k]/l;
@@ -2062,23 +2061,19 @@
     const amplitude = Math.abs(phi);
     const angle = amplitude <= .85 ? phi : Math.sign(phi) * (.85 + .36 * Math.tanh((amplitude - .85) / .36));
     const passage = Math.min(1, Math.max(0, etat?.passage ?? 1));
-    // Prise du levier de la 205, centrée sur le dessus de son pommeau importé.
     // La pose dépend du temps simulé, également dans les glaces et les vues extérieures.
     const temps=Math.min(passage,1-passage);
-    const levier=portionGeste(temps,.14,.46);
     for (let i = 0; i < 2; i++) {
-      const b = bras[i], cote = i * 2 - 1, prise = cote > 0 ? levier : 0;
-      // À 9 h 30 / 2 h 30, les phalanges passent au-dessus des branches de la GTI.
-      // Dans le repère importé du volant, X pointe à droite, Y vers le pilote et −Z vers le haut.
+      const b = bras[i], cote = i * 2 - 1;
+      // Dans le repère du volant, X pointe à droite, Y vers le pilote et −Z vers le haut.
       const theta = angle + cote * .235, c = Math.cos(theta), s = Math.sin(theta), R=b.gant;
       // Les mains accompagnent la jante au début du braquage puis la laissent
       // glisser. Desserrer les doigts au passage des branches importées.
       const relatif=theta-phi+(cote<0?Math.PI:0), haut=Math.sin(relatif);
       const proximite=Math.max(.9272*Math.abs(Math.cos(relatif))-.3746*haut,-haut);
       const glisse=portionGeste(proximite,.818,.90);
-      const lache=cote>0?portionGeste(temps,0,.09):0;
-      const ouverture=Math.max(glisse,lache)*(1-prise)+.20*prise;
-      const dehors=.024*Math.max(glisse,cote>0?portionGeste(temps,.09,.14):0);
+      const ouverture=glisse;
+      const dehors=0;
       for (let k=0;k<3;k++) {
         const rayon = c*m[k] - s*m[6+k];
         b.grip[k] = mod.volant.o[k] + (mod.volant.rayonPrise+dehors) * cote * rayon;
@@ -2086,27 +2081,14 @@
         R[3+k] = -s*m[k] - c*m[6+k];
         R[6+k] = -rayon;
       }
-      const cible = pilote.pommeau;
-      for (let k = 0; k < 3; k++) b.grip[k] += (cible[k] - b.grip[k]) * prise;
-      b.grip[1] += .12 * prise * (1 - prise);
-      for (let k=0;k<3;k++) b.grip[k]+=.085*R[k]*4*prise*(1-prise);
-      if (prise) {
-        // Le pommeau a sa propre prise, identique quel que soit le braquage d’entrée.
-        // Interpoler deux axes et rétablir une base orthonormale pendant le trajet.
-        const levier=pilote.priseLevier;
-        for(let k=0;k<6;k++) R[k]+=(levier[k]-R[k])*prise;
-        const a=Math.hypot(R[0],R[1],R[2]);for(let k=0;k<3;k++)R[k]/=a;
-        const d=R[0]*R[3]+R[1]*R[4]+R[2]*R[5];for(let k=0;k<3;k++)R[3+k]-=d*R[k];
-        const h=Math.hypot(R[3],R[4],R[5]);for(let k=0;k<3;k++)R[3+k]/=h;
-        R[6]=R[1]*R[5]-R[2]*R[4];R[7]=R[2]*R[3]-R[0]*R[5];R[8]=R[0]*R[4]-R[1]*R[3];
-      }
+      // Les deux mains restent sur la jante : aucun levier importé à saisir.
       const poignet = pilote.raccordManche;
       for (let k = 0; k < 3; k++) {
         b.axeManche[k] = R[k]*pilote.axeManche[0]+R[3+k]*pilote.axeManche[1];
         b.poignet[k] = b.grip[k] + R[k]*poignet[0] + R[k+3]*poignet[1] + cote*R[k+6]*poignet[2];
       }
-      // IK à deux os. Le coude reste du côté de la portière pour la gauche,
-      // du côté de la console pour la droite, et garde sa longueur pendant le geste.
+      // IK à deux os. Sur la monoplace, le coude reste vers l’extérieur pour la main
+      // gauche et vers l’intérieur pour la main droite, en gardant sa longueur.
       const dx=b.poignet[0]-b.epaule[0], dy=b.poignet[1]-b.epaule[1], dz=b.poignet[2]-b.epaule[2];
       const l=Math.max(.001, Math.hypot(dx,dy,dz)), ux=dx/l, uy=dy/l, uz=dz/l;
       const p0=b.axeManche[0],p1=b.axeManche[1]-.20,p2=b.axeManche[2]+.15*cote;
@@ -2118,9 +2100,9 @@
       b.coude[2]=b.epaule[2]+uz*axe+pz*hauteur;
       poserSegmentBras(b, b.haut, b.epaule, b.coude, M, ev, sortie);
       // La manche éloignée suit les mêmes articulations. Les mains emploient
-      // le maillage réduit de la prise courante, y compris sur le levier.
+      // le maillage réduit de la prise courante.
       if (moyen) poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
-      else poserAvantBras205(b,pilote.manches,M,ev,sortie);
+      else poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
       anglesPiloteProduit(b.anglesGant,M,R);
       for (const g of b.gants) {
         const index = g.p.prises && Math.round((g.p.prises.length-1) * ouverture);
