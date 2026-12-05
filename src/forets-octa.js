@@ -152,6 +152,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let pigment=.5+(pigBrut-.5)*v.rayon.w;
   let mouille=clamp(u.direct.w,0.,1.)*(.24+.76*max(n.y,0.));
   let base=v.pigment.rgb*mix(vec3f(.72,.85,.61),vec3f(1.1,1.07,.77),pigment)*(.83+.17*top)*(1.-mouille*.12);
+  B.foretsOcta.lumiere.appliquerTeinte(base, lot.varianteForet);
   let rugosite=mix(.735,.32,mouille*.78);
   let transmission=(.26+.16*pigment)*(.65+.35*top);
   var ciel=u.ambiance.rgb*(.72+.28*max(n.y,0.));
