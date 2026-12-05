@@ -48,6 +48,8 @@
   // Portée des ombres de la végétation : calée sur la bascule FERMO ⇄ imposteur.
   function porteeOmbre(variante) { const v = variante < 0 ? 0 : variante > 2 ? 2 : variante; return 135 + 8 * v + 20; }
   function porteeVegetation(lots) { let p = 0; if (!lots) return 0; for (let i = 0; i < lots.length; i++) { const l = lots[i]; if (l && l.typeForet !== undefined) { const q = porteeOmbre(l.varianteForet); if (q > p) p = q; } } return p; }
+  // Portée courante, mémorisée : on ne redresse l’étendue que si la liste de lots change.
+  function porteeCourante(etat, lots) { if (etat.lots === lots && etat.portee !== undefined) return etat.portee; const p = porteeVegetation(lots); etat.lots = lots; etat.portee = p; return p; }
 
   let dernier = null;
 
@@ -57,7 +59,7 @@
       proche: { centre: [0, 0, 0], etendue: TUILE, debut: 0, fin: 0, axe: [1, 0, 0] },
       ombreProche: null, penombre: null,
       score: new Float64Array(16), pris: new Uint8Array(16), rang: new Int32Array(PLACES + 1), axes: new Float64Array(6),
-      axesSuivie: new Float64Array(6),
+      axesSuivie: new Float64Array(6), porteeCourante,
       forces: new Float32Array(16),
       journal: { niveau: new Int8Array(JOURNAL), ombres: new Uint8Array(JOURNAL), t: new Float64Array(JOURNAL), tete: 0, compte: 0, cle: null },
       carte: null,
@@ -207,6 +209,9 @@
       if (etatCarte.rapport) rendu.precalculerOmbre(null);
       etatCarte.lots = etatCarte.rapport = null;
     } else if (!(lots && etatCarte.lots === lots && etatCarte.rapport)) {
+      // Portée des lots de végétation ; à 0 (aucun lot dans la liste), l'étendue en cours reste inchangée.
+      const etendue = porteeCourante(etatCarte, lots);
+      if (etendue) etatCarte.etendue = etendue;
       etatCarte.rapport = rendu.precalculerOmbre(DEMANDE_CARTE);
       etatCarte.lots = etatCarte.rapport ? lots || null : null;
     }

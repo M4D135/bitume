@@ -297,6 +297,23 @@ await verifier('carte lointaine : une passe par décor, libérée sans ombres po
   assert.equal(O.carte(null, false, lotsA), null);
 });
 
+await verifier('porteeCourante : portée mémorisée, recalculée seulement quand la liste de lots change', async () => {
+  const porteeCourante = O.porteeCourante || O.creer().porteeCourante;
+  const e = {lots: null, rapport: null};
+  assert.equal(porteeCourante(e, []), 0);
+  assert.equal(e.portee, 0);
+  const a = [{typeForet:0, varianteForet:2}];
+  assert.equal(porteeCourante(e, a), 171);
+  assert.equal(e.lots, a);
+  e.portee = -1;
+  assert.equal(porteeCourante(e, a), -1, 'même liste : aucun recalcul');
+  const b = [{typeForet:1, varianteForet:1}];
+  assert.equal(porteeCourante(e, b), 163);
+  assert.equal(e.lots, b);
+  assert.equal(porteeCourante(e, null), 0);
+  assert.equal(e.rapport, null, 'la carte n’est pas touchée par ces appels');
+});
+
 await verifier('ombres possibles : la carte ne sert qu\'aux paliers qui ont des ombres du soleil (pas en Légère)', async () => {
   const G = B.graphismes, ouvertes = G.capacites({ msaa: 4, shadowMapScale: 2 }, false, 1);
   const garde = (options, capacites = ouvertes, decor = 'high') => ({ decor, capacites, options: G.normaliserOptions(options) });
