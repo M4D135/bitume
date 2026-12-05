@@ -207,14 +207,6 @@
   forme('pilote-buste', thoraxPilote(32, 2));
   forme('pilote-buste-moyen', thoraxPilote(20, 1));
   forme('pilote-buste-simple', thoraxPilote(12, 1));
-  // Assise droite de la berline : bassin dans le baquet, épaules devant le dossier,
-  // trapèzes rejoignant le col sous le casque. Toutes les cotes sont en mètres.
-  forme('pilote-buste-205', thoraxPilote(28, 2, [
-    [.44,-.30,.095,.131], [.51,-.32,.121,.151], [.62,-.35,.113,.141],
-    [.72,-.36,.127,.157], [.82,-.37,.145,.177], [.90,-.377,.132,.203],
-    [.932,-.381,.105,.211], [.951,-.391,.088,.192], [.977,-.405,.078,.124],
-    [.997,-.422,.067,.071], [1.055,-.441,.059,.064]
-  ]));
   // Les peaux de carrosserie avaient un fond plein sous le pilote. Retirer uniquement la cavité
   // intérieure, sous le jonc, laisse la vraie silhouette extérieure et ses normales intactes.
   // Découpe exacte des faces (pas un filtrage par leur centre) : aucune grande face ne traverse le siège.
@@ -1098,9 +1090,6 @@
   function piece(shape, o, s, mat, color, extra) { return Object.assign({ shape, o, s, mat, color }, extra || {}); }
 
   const STOP_ETEINT = [.15, .008, .012], STOP_ALLUME = [1, .014, .006];
-  // Véhicules importés (src/voiture-205.js) : fabrique(livree, piece) rend un modèle complet (listes corps, moyens,
-  // simples, epave, interieur ; vehicule, sansPilote, sansRetro, oeil, glaces, volant, aiguilles), compilé ici comme la
-  // monoplace. Sa vue du siège pose la liste interieur, son volant et ses aiguilles, sans habitacle ni pilote procéduraux.
   const VEHICULES = {};
   function enregistrerVehicule(id, fabrique) { VEHICULES[id] = fabrique; }
   // Les pastilles du catalogue sont en sRVB. Le modèle accepte aussi directement
