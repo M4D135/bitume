@@ -10,6 +10,12 @@ Le test supplémentaire `nappes-decor` n'est pas vert sur cette machine. Trois p
 
 Le Chromium disponible dans l'environnement local est un lanceur dont le binaire manque ; le téléchargement du navigateur de test est refusé par le réseau. La PR lance donc un scénario WebGPU avant/après dans GitHub Actions, avec les poses et les erreurs enregistrées. Le premier essai (`bf460968`, [Actions 47500712890](https://github.com/M4D135/bitume/actions/runs/47500712890)) a produit huit PNG B intégralement noirs, témoin et candidat, malgré des compteurs WebGPU actifs. Ces images sont rejetées : le succès du processus ne qualifie pas les pixels. Le lanceur reprend désormais le chemin avec fenêtre et copie de présentation déjà prévu dans le dépôt, conserve aussi l'export immédiat de la toile et rejette explicitement une page ou une toile noire. Les résultats du nouvel essai seront examinés avant tout verdict visuel. Aucun gain de FPS, aucune validation Apple M5 et aucune transition visuellement invisible ne sont encore revendiqués.
 
+### Réception du navigateur logiciel
+
+Le candidat `4fb150b` [démarre jusqu'à la course en Chrome WebGPU](https://github.com/M4D135/bitume/actions/runs/47502695843/job/145620103764), avec l'adaptateur réel Google SwiftShader. La [nouvelle série B](https://github.com/M4D135/bitume/actions/runs/47502695865) produit toutefois des images noires pour les deux versions, à la fois sur la page et dans l'export immédiat de la toile ; le contrôle de pixels les rejette. Ce n'est pas une réception visuelle du correctif. Un essai intermédiaire a également mis en évidence les options manquantes de premier lancement de Chrome avec fenêtre, désormais reprises des autres bancs du dépôt.
+
+La configuration demandait jusque-là la présentation Vulkan/Mesa, alors que l'adaptateur WebGPU observé était SwiftShader. Cette divergence est une piste de diagnostic, pas une cause prouvée. Le workflow impose désormais la configuration complète `swiftshader-vulkan-blit`, sans forçage de l'ICD Mesa, et commence par la mire WebGPU indépendante du jeu. Mire et captures partagent le même affichage Xvfb. Une mire noire bloque la suite ; aucun résultat noir ne peut être accepté comme preuve des murs ou de la végétation.
+
 ## A — « trop de clipping sur la lumière de la vegetation, on la voit arriver »
 
 ### Causes probables classées
@@ -67,8 +73,8 @@ Le workflow général reconstruit désormais les sources d'une PR avant le déma
 Le workflow `qualification-lumiere-bords.yml` reconstruit la base et la proposition, puis lance :
 
 ```sh
-PILOTE_WEBGPU=vulkan-mesa xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF vegetation
-PILOTE_WEBGPU=vulkan-mesa xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF bords
+PILOTE_WEBGPU=swiftshader xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF vegetation
+PILOTE_WEBGPU=swiftshader xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs PAGE_HTML DOSSIER_NEUF bords
 ```
 
 Végétation : sept distances autour du seuil propre à la variante (−30, −12, −6, 0, +6, +12 et +30 m), trois modes (T3 normal, maillage, T3 sans cartes d'ombres FERRO), phase graphique fixe, caméra identique. Le dernier mode conserve l'ombre propre de l'imposteur ; il ne signifie pas absence de tout ombrage. Bords : quatre vues nocturnes du versant et des V9/V10. Les rapports consignent les caméras, le nombre de triangles, les transitions actives et les erreurs WebGPU. Ces captures ne sont pas un banc de performances matériel.

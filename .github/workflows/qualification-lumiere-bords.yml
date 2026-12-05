@@ -54,21 +54,21 @@ jobs:
         env:
           CAS: ${{ matrix.cas }}
           CHROME: google-chrome
-          PILOTE_WEBGPU: vulkan-mesa
+          PILOTE_WEBGPU: swiftshader
         run: |
-          shopt -s nullglob
-          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
-          test "${#pilotes[@]}" -eq 1
-          export VK_DRIVER_FILES="${pilotes[0]}"
           mkdir -p ../preuves
           git rev-parse HEAD > ../preuves/CANDIDAT.txt
           git -C ../temoin rev-parse HEAD > ../preuves/TEMOIN.txt
+          # La mire et les deux jeux utilisent le même affichage et une seule pile logicielle.
+          xvfb-run -a bash -e <<'CAPTURES'
+          node tools/qualification/webgpu-presentation.mjs --chrome "$CHROME" --sortie "../preuves/mire-$CAS" --configuration swiftshader-vulkan-blit
           retour_avant=0
-          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs ../temoin/dist/bitume.html "../preuves/$CAS-avant" "$CAS" || retour_avant=$?
+          node tools/qualification/lumiere-bords-captures.mjs ../temoin/dist/bitume.html "../preuves/$CAS-avant" "$CAS" || retour_avant=$?
           retour_apres=0
-          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs dist/bitume.html "../preuves/$CAS-apres" "$CAS" || retour_apres=$?
+          node tools/qualification/lumiere-bords-captures.mjs dist/bitume.html "../preuves/$CAS-apres" "$CAS" || retour_apres=$?
           test "$retour_avant" -eq 0
           test "$retour_apres" -eq 0
+          CAPTURES
       - name: Conserver captures, poses et erreurs éventuelles
         if: always()
         uses: actions/upload-artifact@v4
