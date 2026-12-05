@@ -186,6 +186,7 @@
 
   // Le chronomètre GPU du moteur : une ligne par draw, retenue seulement si toutes ses requêtes sont revenues.
   function lireGpu(rendu) {
+    const probe = B.probeGpu;
     if (!gpuVoulu || !rendu) return arretGpu();
     if (typeof rendu.setProfiling === 'function') {
       const suivi = pilotagesGPU.get(rendu), stats = rendu.stats;
@@ -199,7 +200,10 @@
       return;
     }
     if (typeof rendu.profile !== 'function') return arretGpu();
-    const st = rendu.profile();
+    // La sonde demarre le relevé du GPU ; sans sonde chargee, la garde la laisse passer.
+    if (probe) { probe.demarrer(rendu); }
+    const profil = rendu.profile;
+    const st = profil();
     if (!st || !st.gpu) return arretGpu();
     etat.gpu = true;
     etat.descartees = st.discarded || 0; etat.enAttente = st.pending || 0;
