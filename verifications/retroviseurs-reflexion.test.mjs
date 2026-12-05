@@ -204,9 +204,10 @@ test('une seule création WebGPU par périphérique, scène annulée et proprié
   assert.equal(commandes.length,2); assert.equal(commandes[1].options.sharedGpu,b.gpu);
   const final = moteur(); commandes[1].resolve(final);
   assert.equal(await actuel,true); assert.deepEqual(final.surfaces,['j1G','j1D','j2G','j2D']);
+  // F1 seule (David, 4 décembre 2026) : un ancien réglage « 205 » retombe sur la monoplace, sans glace centrale.
   rig.reglages.vehicule='205';
   assert.equal(await rig.preparerGlaces(true),true);
-  assert.deepEqual(final.surfaces.slice(4),['glace-c','glace-c2']);
+  assert.deepEqual(final.surfaces.slice(4),[]);
   const annulee = rig.preparerGlaces(false,()=>{throw Error('annulée');});
   await assert.rejects(annulee,/annulée/);
   assert.deepEqual(installations,[second,second]);assert.equal(commandes.length,2);

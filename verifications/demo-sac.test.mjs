@@ -53,25 +53,10 @@ verifier('l’ordre change d’une ouverture de la page à l’autre, et la Rout
   assert.ok(premieres.size >= 6, 'trop peu de premières démos différentes : ' + premieres.size);
 });
 
-verifier('une famille tirée pour la démo, choix du garage en solo et de l’hôte en ligne', () => {
+verifier('F1 seule : la démo ne tire plus de famille de voiture', () => {
+  // David, 4 décembre 2026 : « vire les 205 et choix vehicule, c nase on reste sur des F1 ».
   const selection = extraire('    const grille = enl || reglages;', '    const course = sansFin');
-  function famille(demo, garage, hote, tirage, modele205 = true) {
-    let appels = 0;
-    const reglages = Object.freeze({ vehicule: garage });
-    const ctx = { demo, reglages, enl: hote && { vehicule: hote }, B: { voiture205: modele205 },
-      hasardDemo() { appels++; return tirage; } };
-    const v = vm.runInNewContext(selection + '\nvehicule', ctx);
-    assert.equal(appels, demo ? 1 : 0);
-    return v || 'monoplace';
-  }
-  for (const garage of ['monoplace', '205']) {
-    assert.equal(famille(true, garage, null, 0.1), '205');
-    assert.equal(famille(true, garage, null, 0.9), 'monoplace');
-    assert.equal(famille(false, garage, null, 0.1), garage);
-    assert.equal(famille(false, garage, '205', 0.9), '205');
-    assert.equal(famille(false, garage, 'monoplace', 0.1), 'monoplace');
-  }
-  assert.equal(famille(true, '205', null, 0, false), 'monoplace');
+  assert.ok(!/vehicule|205|hasardDemo/.test(selection), selection);
 });
 
 console.log(n + ' contrôles du sac des démos');

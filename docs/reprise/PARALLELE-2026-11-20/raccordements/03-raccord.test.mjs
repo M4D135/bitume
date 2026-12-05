@@ -30,7 +30,7 @@ const make = new Function('B', `
   const CATALOGUE=[{nom:'Val-Brûlé'}], NOMS_SAISON={ete:'été'}, NOMS_MOMENT={jour:'jour'},NOMS_PNEUS={slicks:'Slicks',pluie:'Pluie'};
   const texte=(el,t)=>el.textContent=t, conditionsDuDepart=()=>({saison:'ete',moment:'jour'}),nomMeteoCourse=()=> 'soleil';
   const choixPneusLocaux=()=>['slicks','pluie'], retirerPret=()=>retire++,sauverReglages=()=>sauve++;
-  ${['pilotesMenu','choixTrollLocaux','majChoixTroll','voitureMenu','majBilanArcade'].map(extraire).join('\n')}
+  ${['pilotesMenu','choixTrollLocaux','majChoixTroll','majBilanArcade'].map(extraire).join('\n')}
   ${source.slice(eventDebut,eventFin)}
   return {EL,reglages,$,buttons,majChoixTroll,majBilanArcade,pilotesMenu,
     changer:(name,value)=>ecouteurs.get('change')({target:{name,value}}),
@@ -89,8 +89,9 @@ const image = new Function('ecranInitial','temps','cache',`
   image(temps);
   return {appels,tPrec,dernierGeste};
 `);
+// F1 seule (David, 4 décembre 2026) : plus de page « Voiture », la vitrine du garage ne se dessine sur aucun écran.
 for(const e of ['titre','preparation','reglages','enligne','prets'])test('menu opaque '+e+' : entrées vivantes, aucun rendu ni simulation',()=>{
-  const {appels,tPrec}=image(e,2000,false);assert.equal(appels.raf,1);assert.equal(appels.entrees,1);assert.equal(appels.autres,1);assert.equal(appels.oubli,1);assert.equal(appels.garage,e==='preparation');assert.equal(tPrec,0);assert.equal(appels.apercus[0][1],e==='preparation');
+  const {appels,tPrec}=image(e,2000,false);assert.equal(appels.raf,1);assert.equal(appels.entrees,1);assert.equal(appels.autres,1);assert.equal(appels.oubli,1);assert.equal(appels.garage,false);assert.equal(tPrec,0);assert.equal(appels.apercus[0][1],e==='preparation');
 });
 test('titre : départ auto démo conservé à 5 s même sans rendu de vitrine',()=>{const {appels}=image('titre',5100,false);assert.equal(appels.demo,1);assert.equal(appels.apercus[0][1],false);});
 test('titre caché : compte à rebours suspendu, pas de lancement démo',()=>{const {appels,dernierGeste}=image('titre',9000,true);assert.equal(appels.demo,0);assert.equal(dernierGeste,9000);});
