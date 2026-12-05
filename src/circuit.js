@@ -267,13 +267,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
   const MU = 1.55, AERO = .00155, VMAX = 86, FREIN = 16;
   const poussee = u => Math.max(.05, Math.min(12, 15.59 - .2592 * u + .000899 * u * u));
   const LOI_MONOPLACE = Object.freeze({ mu: MU, aero: AERO, vmax: VMAX, frein: FREIN, poussee });
-  // Lois des autres véhicules (lot G4). La 205 GTI : 0,83 g en virage (sa limite est à 0,85 g), aucun appui, pointe de
-  // 58 m/s, freinage à 7,5 m/s², poussée à fond mesurée sur conduite.js (cinq rapports, boîte auto, de 4,4 m/s² en
-  // première à presque rien à 205 km/h).
-  const LOIS_VEHICULES = Object.freeze({
-    '205': Object.freeze({ mu: .83, aero: 0, vmax: 58, frein: 7.5,
-      poussee: u => Math.max(.05, Math.min(4.4, 5.314 - .1043 * u + .000163 * u * u)) })
-  });
+  const LOIS_VEHICULES = Object.freeze({});
   function vitesses(x, z, cap, ligne, n, pas = PAS, ouvert = false, arrivee = Infinity, loi = LOI_MONOPLACE) {
     const { mu: MU, aero: AERO, vmax: VMAX } = loi;
     const px = new Float64Array(n), pz = new Float64Array(n), v = new Float64Array(n);
