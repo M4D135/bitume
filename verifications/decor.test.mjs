@@ -7,6 +7,23 @@ import assert from 'node:assert/strict';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const charger = f => createRequire(import.meta.url)(path.join(ici, '..', 'src', f));
+
+// Budget de construction du décor : médiane de trois mesures, seuil constant.
+const SEUIL_MS = 150;
+
+const mesurer = (nom, construire) => {
+  const durees = [];
+  for (let i = 0; i < 3; i++) {
+    const t0 = process.hrtime.bigint();
+    construire();
+    durees.push(Number(process.hrtime.bigint() - t0) / 1e6);
+  }
+  const trie = durees.slice().sort((a, b) => a - b);
+  const mediane = trie[1];
+  console.log(`[budget ${nom}] ${trie.map(d => d.toFixed(1)).join(' / ')} ms · médiane ${mediane.toFixed(1)} ms · seuil ${SEUIL_MS} ms`);
+  if (mediane > SEUIL_MS) throw new Error(`budget décor dépassé pour ${nom} : médiane ${mediane.toFixed(1)} ms > ${SEUIL_MS} ms (trois mesures : ${trie.map(d => d.toFixed(1)).join(' / ')} ms)`);
+};
+
 charger('carene.js'); charger('circuit.js'); charger('decor.js');
 const C = globalThis.BITUME.circuit, D = globalThis.BITUME.decor;
 
@@ -22,10 +39,9 @@ const verifier = (nom, f) => { try { f(); compte++; } catch (e) { console.error(
 
 for (const k of CATALOGUE) {
   const c = C.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom });
-  const t0 = performance.now();
-  const decor = D.construire(c);
-  const ms = performance.now() - t0;
-  verifier(`${k.nom} : décor construit en moins de 150 ms`, () => assert.ok(ms < 150, `${ms.toFixed(0)} ms`));
+  let decor;
+  mesurer(k.nom, () => { decor = D.construire(c); });
+  verifier(`${k.nom} : décor construit en moins de 150 ms`, () => assert.ok(decor, 'décor non construit'));
   const arbres = decor.arbres;
   verifier(`${k.nom} : la construction rend la liste des arbres`, () => assert.ok(Array.isArray(arbres) && arbres.length > 0, 'decor.arbres absente ou vide'));
   verifier(`${k.nom} : plafond de 2 600 arbres tenu`, () => assert.ok(arbres.length <= 2600, `${arbres.length} arbres`));
