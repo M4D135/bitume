@@ -1,6 +1,8 @@
 # BITUME — reprise courte
 
-## 5 décembre 2026, BITUME 0.2.446 en production
+## 5 décembre 2026, BITUME 0.2.446 retirée, 0.2.445 remise en ligne
+
+David a remis 0.2.445 (`6bd57f7`) en ligne le 5 décembre au matin, juste après la mise en ligne de 0.2.446 ; la raison n'est pas encore connue. Lui demander avant toute nouvelle mise en ligne. Ce qui suit décrit 0.2.446.
 
 F1 seule côté joueur (David, 4 décembre : « vire les 205 et choix vehicule, c nase on reste sur des F1 ») : plus de page « Voiture » ni de choix de véhicule, toute la grille roule en monoplace, garage et foyers de feu sans 205 ; budgets du décor mesurés à la médiane de trois constructions. Commit `ead78fb`, qualification GitHub verte, déployé sur `bitume.estrasse.fr` (sha256 `2b669a4c8632e96a`, salon actif) ; retour arrière vers 0.2.445 (`6bd57f7`) et 0.2.409 (`ec90fca`), gardées sur amiga. Le code, les modules et les données de la 205 sont encore dans la page : le Spark les retire sur `spark/f1-fin-20261205` (brouillons à relire). Brouillons S2 (lumière de la végétation), S3 (bords des circuits) et S5 (profil GPU) du Spark non relus, sur `spark/mega-20261204`. Relais et travail restant : [MISSION-RELAIS-2026-12-05](docs/reprise/MISSION-RELAIS-2026-12-05.md).
 
