@@ -359,5 +359,19 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       return masque;
     }, liberer() { tampon?.destroy(); uniform.destroy(); atlas?.liberer(); atlas = null; ancien = null; }};
   }
-  B.foretsOcta = {creer, lotsPrincipaux, mode: 'octa'};
+// Bascule FERMO ⇄ imposteur : une seule règle de distance, pure, sans état.
+const BANDE = 20;         // largeur du fondu, en mètres
+const SEUIL_BASE = 135;   // mètres pour la variante 0 (feuillu, printemps)
+const PAS_VARIANTE = 8;   // mètres par variante (0, 1, 2)
+const TEINTES = [[3.4, 4.6, 3.4], [2.7, 3.45, 2.7], [2, 2.3, 2]]; // 1/255 ajoutés à l'imposteur : R, V, B
+const WGSL_POIDS = 'fn poids(d: f32, seuil: f32) -> f32 { return clamp((d - seuil) / ' + BANDE.toFixed(1) + ' + 0.5, 0.0, 1.0); }';
+const WGSL_DUR = '\nfn poidsDur(d: f32, seuil: f32) -> f32 { return select(0.0, 1.0, d >= seuil); }';
+function seuilImposteur(variante) { return SEUIL_BASE + PAS_VARIANTE * variante; }
+function poidsImposteur(d, variante) { const t = (d - seuilImposteur(variante)) / BANDE + .5; return t < 0 ? 0 : t > 1 ? 1 : t; }
+function poidsRendu(d, variante, msaa) { return msaa ? poidsImposteur(d, variante) : (d >= seuilImposteur(variante) ? 1 : 0); }
+function compensationTeinte(variante) { return TEINTES[variante] || TEINTES[2]; }
+function appliquerTeinte(c, variante) { const t = compensationTeinte(variante); c[0] += t[0] / 255; c[1] += t[1] / 255; c[2] += t[2] / 255; for (let i = 0; i < 3; i++) c[i] = c[i] < 0 ? 0 : c[i] > 1 ? 1 : c[i]; return c; }
+function assemblerPoids(trame) { return WGSL_POIDS + (trame ? '' : WGSL_DUR); }
+
+B.foretsOcta = {creer, lotsPrincipaux, mode: 'octa', lumiere: {BANDE, SEUIL_BASE, PAS_VARIANTE, TEINTES, WGSL_POIDS, seuilImposteur, poidsImposteur, poidsRendu, compensationTeinte, appliquerTeinte, assemblerPoids}};
 })(globalThis.BITUME = globalThis.BITUME || {});
