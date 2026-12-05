@@ -8,6 +8,9 @@
 (function (B) {
   'use strict';
   const grille = 9, casePx = 64, dimension = grille * casePx, niveaux = 4;
+  // La bande est centrée sur la bascule T3 : le coût du maillage ne recule que de 12 m.
+  // Les deux représentations partagent un fondu spatial, indépendant du temps et de la vue précédente.
+  const largeurFondu = 24, flottantsInstance = 16;
   const bases = `
 const CASE=${casePx}.;
 fn hemiDecoder(e:vec2f)->vec3f {
@@ -62,8 +65,9 @@ struct Vue {vp:mat4x4f,oeil:vec4f,soleil:vec4f,direct:vec4f,c0:vec4f,brume:vec4f
 @group(0) @binding(3) var filtre:sampler;
 struct V { @builtin(position) pos:vec4f,@location(0) local:vec3f,@location(1) @interpolate(flat) grille:vec2f,
   @location(2) @interpolate(flat) pigment:vec4f,@location(3) @interpolate(flat) rotation:vec4f,
-  @location(4) @interpolate(flat) rayon:vec4f,@location(5) @interpolate(flat) vue:vec3f,@location(6) @interpolate(flat) demi:f32 };
-@vertex fn vs(@builtin(vertex_index) j:u32,@location(0) centre:vec4f,@location(1) forme:vec4f,@location(2) couleur:vec4f)->V {
+  @location(4) @interpolate(flat) rayon:vec4f,@location(5) @interpolate(flat) vue:vec3f,@location(6) @interpolate(flat) demi:f32,
+  @location(7) @interpolate(flat) raccord:vec4f };
+@vertex fn vs(@builtin(vertex_index) j:u32,@location(0) centre:vec4f,@location(1) forme:vec4f,@location(2) couleur:vec4f,@location(3) raccord:vec4f)->V {
   let sens=u.oeil.xyz-centre.xyz;let c=forme.y;let s=forme.z;
   let dir=normalize(vec3f(c*sens.x-s*sens.z,sens.y*centre.w/forme.x,s*sens.x+c*sens.z));
   // Quadrilatère et case à la mesure de la sphère englobante du houppier (couleur.w), pas du cube entier.
@@ -77,7 +81,7 @@ struct V { @builtin(position) pos:vec4f,@location(0) local:vec3f,@location(1) @i
   var v:V;v.pos=u.vp*vec4f(monde,1.);v.pos.z=(v.pos.z+v.pos.w)*.5;
   let distance=length(sens);
   v.local=p;v.grille=(hemiEncoder(dir)+1.)*4.;v.pigment=vec4f(couleur.rgb,forme.w);v.demi=couleur.w;
-  v.rotation=vec4f(c,s,distance,centre.w/forme.x);v.vue=sens/max(distance,.001);
+  v.rotation=vec4f(c,s,distance,centre.w/forme.x);v.vue=sens/max(distance,.001);v.raccord=raccord;
   // Bruit de pigment intégré vers sa moyenne comme surfaceNoise (empan d'un pixel en mètres à cette distance) ;
   // le signe retourne le motif d'un arbre sur deux pour que les voisins de même modèle diffèrent.
   let detail=1.-smoothstep(.35,.9,distance*u.c2.w*3.2);
@@ -120,6 +124,14 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let net=clamp((couverture-.5)/max(fwidth(couverture),.0001)+.5,0.,1.);
   let alpha=mix(net,couverture,clamp(log2(max(texels,.0001))+.5,0.,1.));
   if(alpha<.008){discard;}
+  // Complément du grain d'opacité de FERRO, ancré au point local reconstruit dans le houppier.
+  // L'atlas approche cette surface : les silhouettes restent à contrôler sur les captures de la bande.
+  // Tous les calculs de dérivées précèdent ce rejet, comme le test de couverture ci-dessus.
+  if(v.raccord.x>0.){
+    let cellule=floor((v.local+v.rayon.xyz*avancee)*max(v.raccord.yzw,vec3f(.001))*64.);
+    let grain=fract(52.982918*fract(dot(cellule.xz,vec2f(.06711056,.00583715))+cellule.y*.0137));
+    if(grain<v.raccord.x){discard;}
+  }
   let inverse=1./max(couverture,.0001);
   // Trois vues voisines montrent des feuilles différentes : leur moyenne resserre les normales et le pigment
   // (plus clair de face, plus terne à contre-jour). On garde leur écart autour de la normale d'un niveau
@@ -193,7 +205,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       fragment: {module: moduleReduction, entryPoint: 'fs', targets: [{format: 'rgba8unorm'}]}});
     const m = {layout, sampler, cuire, reduire, pipeline(count) {
       if (!pipelines.has(count)) pipelines.set(count, device.createRenderPipeline({layout: device.createPipelineLayout({bindGroupLayouts: [layout]}),
-        vertex: {module, entryPoint: 'vs', buffers: [{arrayStride: 48, stepMode: 'instance', attributes: [0, 1, 2].map(i => ({shaderLocation: i, offset: i * 16, format: 'float32x4'}))}]},
+        vertex: {module, entryPoint: 'vs', buffers: [{arrayStride: flottantsInstance * 4, stepMode: 'instance', attributes: [0, 1, 2, 3].map(i => ({shaderLocation: i, offset: i * 16, format: 'float32x4'}))}]},
         // L'alpha du fragment choisit les échantillons couverts. L'alpha de la
         // cible FERRO sert de réflectivité SSR : une feuille sèche y est sous le seuil.
         fragment: {module, entryPoint: 'fs', targets: [{format, blend: {
@@ -260,10 +272,10 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     atlasDecors.set(decor, resultat); return resultat;
   }
   function preparerLot(lot, places, rayons) {
-    const arbres = lot.preparerLoin().filter(o => o.mat === 27), instances = new Float32Array(12 * arbres.length);
+    const arbres = lot.preparerLoin().filter(o => o.mat === 27), instances = new Float32Array(flottantsInstance * arbres.length);
     const place = places.get(couche(lot)), rayon = rayons.get(couche(lot));
-    arbres.forEach((o, i) => instances.set([...o.p, o.s[0], o.s[1], Math.cos(o.r[1]), Math.sin(o.r[1]), place, ...o.color, rayon], 12 * i));
-    return instances;
+    arbres.forEach((o, i) => instances.set([...o.p, o.s[0], o.s[1], Math.cos(o.r[1]), Math.sin(o.r[1]), place, ...o.color, rayon, 0, ...o.s], flottantsInstance * i));
+    return {instances, maillage: null};
   }
   // Le bois conserve le matériau 26, le vent et les profondeurs de FERRO.
   // Les indices historiques restent ceux de la prairie et du masque d'occlusion.
@@ -290,10 +302,14 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     const {device} = rendu.gpu, m = materiel(rendu.gpu), u = new Float32Array(56);
     const uniform = device.createBuffer({size: u.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
     const shared = FRender.shared, index = shared.lotViewState(), rang = new WeakMap(), retenus = [];
-    let instances = new WeakMap(), ancien, atlas, groupe, lots, masque, precedent, taille = 0, donnees, tampon, conditions, meteo, forceVent, photo;
+    let instances = new WeakMap(), ancien, atlas, groupe, lots, masque, precedent, taille = 0, donnees, tampon, conditions, meteo, forceVent, photo, environnement;
+    const raccords = [], groupesRaccord = [], lotsTransition = [];
+    const paquetRaccord = {values: new Float32Array(0), groups: [], version: 0};
+    let donneesRaccord = new Float32Array(0);
     const base = {};
-    const mesure = {lots: 0, arbres: 0, triangles: 0, couches: 0, octets: 0};
+    const mesure = {lots: 0, arbres: 0, triangles: 0, couches: 0, octets: 0, lotsTransition: 0, arbresTransition: 0};
     const fx = {
+      lotsTransition,
       gpuShadow(p, v) { return precedent?.gpuShadow?.(p, v); },
       gpuColor(p, v) {
         const autre = precedent?.gpuColor?.(p, v); if (!mesure.arbres) return autre;
@@ -305,15 +321,17 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         u.set(meteo.sunColor, 24); u[27] = meteo.values[0]; u.set(ciel.c0, 28); u.set(meteo.fog, 32); u[35] = meteo.fogDensity;
         u.set(ciel.c1, 36); u[39] = photo; u.set(ciel.c2, 40); u[43] = 1 / Math.max(1, v.focale);
         u.set(meteo.ambient, 44); u.set(meteo.skyTop, 48); u.set(meteo.skyBottom, 52);
-        device.queue.writeBuffer(uniform, 0, u); device.queue.writeBuffer(tampon, 0, donnees, 0, mesure.arbres * 12);
+        device.queue.writeBuffer(uniform, 0, u); device.queue.writeBuffer(tampon, 0, donnees, 0, mesure.arbres * flottantsInstance);
         p.setPipeline(m.pipeline(v.msaa || 1)); p.setBindGroup(0, groupe); p.setVertexBuffer(0, tampon); p.draw(4, mesure.arbres);
         return {appels: (autre?.appels || 0) + 1, triangles: (autre?.triangles || 0) + mesure.triangles, instances: (autre?.instances || 0) + mesure.arbres};
       }
     };
     return {mesure, fx, preparer(decor, cam, largeur, hauteur, entree, pub, ambiance, vent, halo) {
       precedent = pub; conditions = ambiance; forceVent = vent ?? 1; photo = halo ? 1 : 0;
+      raccords.length = lotsTransition.length = 0; mesure.lotsTransition = mesure.arbresTransition = 0;
       if (ancien !== decor) {
         ancien = decor; lots = decor.lots.filter((l, i) => { if (!l.foret || l.nu) return false; rang.set(l, i); return true; });
+        environnement = shared.environmentInfo(decor.atmosphere);
         index.reset(lots, true);
         atlas?.liberer(); atlas = atlasDecor(rendu.gpu, decor); instances = new WeakMap();
         groupe = device.createBindGroup({layout: m.layout, entries: [{binding: 0, resource: {buffer: uniform}},
@@ -342,9 +360,17 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       index.prepare(lots, cam.pos, v, hauteur); retenus.length = 0; let compte = 0;
       for (const e of index.candidates(null, axes, h, v, far)) {
         const l = e.lot, i = rang.get(l);
-        if (masque[i] || e.near || e.distance < seuil + 8 * l.varianteForet || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
+        const debut = Math.max(seuil + 8 * l.varianteForet - largeurFondu / 2, shared.lotDetailDistance(l, v, hauteur));
+        if (masque[i] || e.near || e.distance <= debut || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
         let bloc = instances.get(l); if (!bloc) { bloc = preparerLot(l, atlas.places, atlas.rayons); instances.set(l, bloc); }
-        masque[division.couronnes.get(i)] = 1; e.bloc = bloc; retenus.push(e); compte += bloc.length;
+        const t = Math.min(1, (e.distance - debut) / largeurFondu);
+        e.fondu = t * t * (3 - 2 * t);
+        masque[division.couronnes.get(i)] = 1; e.bloc = bloc.instances; retenus.push(e); compte += e.bloc.length;
+        if (e.fondu < 1 && mode !== 'sans-couronnes') {
+          // N'ouvrir le flux maillage que pour un lot réellement entré dans la bande.
+          bloc.maillage ||= shared.pack(l.preparerLoin().filter(o => o.mat === 27), environnement);
+          e.maillage = bloc.maillage; raccords.push(e);
+        }
       }
       if (compte > taille) {
         taille = 2 ** Math.ceil(Math.log2(compte)); donnees = new Float32Array(taille); tampon?.destroy();
@@ -354,8 +380,35 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       // écarte les fragments cachés. En mono-échantillon, le mélange alpha veut l'ordre inverse.
       const msaa = (rendu.gpu.samples || 1) > 1;
       retenus.sort((a, b) => msaa ? a.distance - b.distance : b.distance - a.distance);
-      let offset = 0; for (const e of retenus) { donnees.set(e.bloc, offset); offset += e.bloc.length; }
-      mesure.lots = retenus.length; mesure.arbres = mode === 'sans-couronnes' ? 0 : compte / 12; mesure.triangles = 2 * mesure.arbres;
+      let offset = 0;
+      for (const e of retenus) {
+        donnees.set(e.bloc, offset);
+        for (let i = offset + 12; i < offset + e.bloc.length; i += flottantsInstance) donnees[i] = 1 - e.fondu;
+        offset += e.bloc.length;
+      }
+      // La bande réutilise le pipeline et les matières FERRO par son flux d'instances public.
+      // Les lots d'origine restent les seuls nécessaires à l'ombre ; leurs géométries entières
+      // couvrent déjà ces mêmes triangles lorsqu'ils sont soumis une seconde fois avec une opacité partielle.
+      const nombre = raccords.reduce((n, e) => n + e.maillage.values.length, 0);
+      if (nombre) {
+        if (nombre > donneesRaccord.length) donneesRaccord = new Float32Array(2 ** Math.ceil(Math.log2(nombre)));
+        let at = 0, g = 0;
+        for (const e of raccords) {
+          const p = e.maillage; donneesRaccord.set(p.values, at);
+          for (let i = at + 15; i < at + p.values.length; i += 16) donneesRaccord[i] = 3 - e.fondu;
+          for (const origine of p.groups) {
+            const groupe = groupesRaccord[g] ||= {name: '', offset: 0, count: 0};
+            groupe.name = origine.name; groupe.offset = at * 4 + origine.offset; groupe.count = origine.count;
+            paquetRaccord.groups[g++] = groupe;
+          }
+          at += p.values.length;
+        }
+        paquetRaccord.groups.length = g;
+        if (paquetRaccord.values.buffer !== donneesRaccord.buffer || paquetRaccord.values.length !== nombre) paquetRaccord.values = donneesRaccord.subarray(0, nombre);
+        paquetRaccord.version++; lotsTransition.push(paquetRaccord);
+        mesure.lotsTransition = raccords.length; mesure.arbresTransition = nombre / 16;
+      }
+      mesure.lots = retenus.length; mesure.arbres = mode === 'sans-couronnes' ? 0 : compte / flottantsInstance; mesure.triangles = 2 * mesure.arbres;
       return masque;
     }, liberer() { tampon?.destroy(); uniform.destroy(); atlas?.liberer(); atlas = null; ancien = null; }};
   }

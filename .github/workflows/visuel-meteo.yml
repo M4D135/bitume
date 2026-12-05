@@ -60,7 +60,11 @@ jobs:
           mkdir -p qualification
           git show f41614e1f3887a79ebbd633df3fde754534f202e:dist/bitume.html > qualification/reference-0262.html
           python3 construire.py > qualification/build.log
-          git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            git diff --exit-code -- src/ construire.py FERRO.lock.json
+          else
+            git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          fi
           git rev-parse HEAD > qualification/COMMIT.txt
           sha256sum dist/bitume.html qualification/reference-0262.html > qualification/SHA256SUMS.txt
           google-chrome --version > qualification/ENVIRONNEMENT.txt

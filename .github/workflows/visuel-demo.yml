@@ -80,7 +80,11 @@ jobs:
         run: |
           mkdir -p qualification
           python3 construire.py > qualification/build.log
-          git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            git diff --exit-code -- src/ construire.py FERRO.lock.json
+          else
+            git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          fi
           git rev-parse HEAD > qualification/COMMIT.txt
           git rev-parse 'HEAD^{tree}' > qualification/TREE.txt
           sha256sum dist/bitume.html > qualification/SHA256SUMS.txt

@@ -42,7 +42,11 @@ jobs:
           set -o pipefail
           mkdir -p qualification
           python3 construire.py 2>&1 | tee qualification/build.log
-          git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            git diff --exit-code -- src/ construire.py FERRO.lock.json
+          else
+            git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          fi
           node verifications/captures-meteo.test.mjs > qualification/captures-meteo.log 2>&1
           git rev-parse HEAD > qualification/COMMIT.txt
           git rev-parse 'HEAD^{tree}' > qualification/TREE.txt

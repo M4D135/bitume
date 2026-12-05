@@ -1,0 +1,86 @@
+{
+  "base": "a8bc9d4014c8e4f70b81f7a4a1bb583f3bc398f2",
+  "creation": "C.creer(73, {theme:'cimes', longueur:9700, nom:'Route-des-Cimes'}); D.construire(c)",
+  "processus": "Processus Node distinct pour chaque entrée ; trois créations consécutives par processus ; ordre référence puis candidat pour chaque paire.",
+  "series": [
+    {
+      "paire": 1,
+      "version": "reference",
+      "versionNode": "v24.22.3",
+      "id": null,
+      "nbSoutenements": 0,
+      "dureesMs": [
+        304.06585,
+        288.143956,
+        183.985062
+      ],
+      "medianeMs": 288.143956
+    },
+    {
+      "paire": 1,
+      "version": "candidat",
+      "versionNode": "v24.22.3",
+      "id": null,
+      "nbSoutenements": 0,
+      "dureesMs": [
+        236.522645,
+        286.67576,
+        166.078178
+      ],
+      "medianeMs": 236.522645
+    },
+    {
+      "paire": 2,
+      "version": "reference",
+      "versionNode": "v24.22.3",
+      "id": null,
+      "nbSoutenements": 0,
+      "dureesMs": [
+        251.0505,
+        274.237188,
+        170.66543
+      ],
+      "medianeMs": 251.0505
+    },
+    {
+      "paire": 2,
+      "version": "candidat",
+      "versionNode": "v24.22.3",
+      "id": null,
+      "nbSoutenements": 0,
+      "dureesMs": [
+        206.438632,
+        324.715035,
+        180.804185
+      ],
+      "medianeMs": 206.438632
+    },
+    {
+      "paire": 3,
+      "version": "reference",
+      "versionNode": "v24.22.3",
+      "id": null,
+      "nbSoutenements": 0,
+      "dureesMs": [
+        213.922775,
+        179.528913,
+        145.013097
+      ],
+      "medianeMs": 179.528913
+    },
+    {
+      "paire": 3,
+      "version": "candidat",
+      "versionNode": "v24.22.3",
+      "id": null,
+      "nbSoutenements": 0,
+      "dureesMs": [
+        212.164018,
+        184.292114,
+        158.267268
+      ],
+      "medianeMs": 184.292114
+    }
+  ],
+  "amorcage": "Cimes seule : les trois autres circuits qui précèdent dans nappes-decor ne sont pas créés auparavant ; les durées incluent donc un démarrage à froid du générateur."
+}

@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-05T09:40:20.439253+01:00",
+  "base": "a8bc9d4014c8e4f70b81f7a4a1bb583f3bc398f2",
+  "node": "v24.22.3",
+  "sources_sha256": {
+    "src/decor.js": "5cdbb29a773ffb85019fee964679c22ccf17195057920868820a56f671c1e42b",
+    "src/forets-octa.js": "2bb8d9ccc3a9cf4bc1f30d33c4ca6336682a56f070b294d8f3207a1be62928c0",
+    "src/jeu.js": "ffefc70849dd0fc80c2c29dc9e32c1fb4a7ad0bf297d423aae700dad2302a222",
+    "src/solides-physx.js": "468aeea9e09b9104740d3b816cd6740f0ad7acc6f91c1dc306041d939ba194f0",
+    "verifications/forets-octa-transition.test.mjs": "4ce8b4768289431fd483a8e2fb32238e31135bb781edeaa5cbb3ed8146ca3e95",
+    "verifications/soutenements-lacets.test.mjs": "b2455850a85e1bcefcc1d5e09dd4155edef6713f70bca1c703c46e35f9073e0f"
+  },
+  "suites": [
+    {
+      "suite": "bords.test.mjs",
+      "code": 0,
+      "secondes": 1.119
+    },
+    {
+      "suite": "bords-integration.test.mjs",
+      "code": 0,
+      "secondes": 3.596
+    },
+    {
+      "suite": "route-des-cimes.test.mjs",
+      "code": 0,
+      "secondes": 1.318
+    },
+    {
+      "suite": "route-des-cimes-decor.test.mjs",
+      "code": 0,
+      "secondes": 1.324
+    },
+    {
+      "suite": "terrain-corrections.test.mjs",
+      "code": 0,
+      "secondes": 1.123
+    },
+    {
+      "suite": "solides-physx-geometrie.test.mjs",
+      "code": 0,
+      "secondes": 17.543
+    },
+    {
+      "suite": "solides-physx-transport.test.mjs",
+      "code": 0,
+      "secondes": 1.322
+    },
+    {
+      "suite": "grand-huit-ancrages.test.mjs",
+      "code": 0,
+      "secondes": 6.839
+    },
+    {
+      "suite": "rallye-relief.test.mjs",
+      "code": 0,
+      "secondes": 14.211
+    },
+    {
+      "suite": "physique-rallye-cimes.test.mjs",
+      "code": 0,
+      "secondes": 12.27
+    },
+    {
+      "suite": "physx-circuits.test.mjs",
+      "code": 0,
+      "secondes": 24.245
+    },
+    {
+      "suite": "forets-octa-matieres.test.mjs",
+      "code": 0,
+      "secondes": 0.115
+    },
+    {
+      "suite": "forets-octa-transition.test.mjs",
+      "code": 0,
+      "secondes": 0.115
+    },
+    {
+      "suite": "soutenements-lacets.test.mjs",
+      "code": 0,
+      "secondes": 5.038
+    },
+    {
+      "suite": "forets-parcelles.test.mjs",
+      "code": 0,
+      "secondes": 3.023
+    },
+    {
+      "suite": "prairie-proche.test.mjs",
+      "code": 0,
+      "secondes": 0.215
+    },
+    {
+      "suite": "ombres.test.mjs",
+      "code": 0,
+      "secondes": 3.326
+    }
+  ],
+  "limite": "Contrôles Node et géométriques ; compilation WebGPU et inspection visuelle séparées."
+}

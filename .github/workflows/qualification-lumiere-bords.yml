@@ -1,0 +1,74 @@
+name: Captures lumière et bords
+
+on:
+  pull_request:
+    paths:
+      - 'src/forets-octa.js'
+      - 'src/jeu.js'
+      - 'src/decor.js'
+      - 'src/solides-physx.js'
+      - 'tools/qualification/lumiere-bords-captures.mjs'
+      - '.github/workflows/qualification-lumiere-bords.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lumiere-bords-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  captures:
+    name: Avant et après · ${{ matrix.cas }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cas: [vegetation, bords]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidat
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          path: temoin
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Préparer le rendu WebGPU logiciel
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+      - name: Construire les deux versions depuis leurs sources
+        run: |
+          python3 temoin/construire.py
+          python3 candidat/construire.py
+      - name: Capturer les mêmes poses sur les deux versions
+        working-directory: candidat
+        env:
+          CAS: ${{ matrix.cas }}
+          CHROME: google-chrome
+          PILOTE_WEBGPU: vulkan-mesa
+        run: |
+          shopt -s nullglob
+          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
+          test "${#pilotes[@]}" -eq 1
+          export VK_DRIVER_FILES="${pilotes[0]}"
+          mkdir -p ../preuves
+          git rev-parse HEAD > ../preuves/CANDIDAT.txt
+          git -C ../temoin rev-parse HEAD > ../preuves/TEMOIN.txt
+          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs ../temoin/dist/bitume.html "../preuves/$CAS-avant" "$CAS"
+          xvfb-run -a node tools/qualification/lumiere-bords-captures.mjs dist/bitume.html "../preuves/$CAS-apres" "$CAS"
+      - name: Conserver captures, poses et erreurs éventuelles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumiere-bords-${{ matrix.cas }}-${{ github.sha }}
+          path: preuves/
+          if-no-files-found: warn
+          retention-days: 7
