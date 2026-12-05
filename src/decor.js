@@ -71,6 +71,29 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     return objet;
   }
 
+  const moduleGlissiere = 4;      // m de rail
+  const jointGlissiere = 0.02;    // m entre deux modules
+
+  // Découpe les tronçons relevés par le contrôle en modules de glissière à poser. present(arc, cote)
+  // rend vrai là où une glissière ou un mur existe déjà : seuls des garnissages neufs sont proposés.
+  // Fonction pure, aucun état global, ne pose rien elle-même (la boucle de pose garde base/marquerSolide).
+  function garnitureGlissiere(a, present) {
+    const sortie = [];
+    const src = a && a.sansBord ? a.sansBord : [];
+    for (let t = 0; t < src.length; t++) {
+      const tr = src[t];
+      let s = tr.debut;
+      while (s < tr.fin - 1e-9) {
+        if (!present(s, tr.cote)) {
+          const fin = Math.min(tr.fin, s + moduleGlissiere);
+          sortie.push({ debut: s, fin: fin, cote: tr.cote });
+        }
+        s = Math.min(tr.fin, s + moduleGlissiere + jointGlissiere);
+      }
+    }
+    return sortie;
+  }
+
   // ---------------------------------------------------------------- thèmes
   // C1 : hauteur au-dessus de l'horizon, azimut de la caméra FERRO (0° vers -z, 90° vers +x).
   // Calculé une fois par thème : soleil et lune restent dans le champ de conduite, sans suivre la caméra.
