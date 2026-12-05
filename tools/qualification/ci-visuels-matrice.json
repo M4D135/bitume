@@ -1,0 +1,2797 @@
+{
+  "format": "bitume-matrice-35-controles-v1",
+  "temoin": "a8bc9d4014c8e4f70b81f7a4a1bb583f3bc398f2",
+  "candidat": "7f2827e637b128c462223191b1cc86605920512a",
+  "mergeTesteOriginel": "457ab56807ac8663a6d9ef03eb50cac2313d2342",
+  "nombreControles": 35,
+  "gabarits": {
+    "page": "URL file: absolue du dist/bitume.html construit dans le checkout de la version testée",
+    "sortie": "Dossier absolu neuf, dédié à ce cas et cette version",
+    "chrome": "Même binaire Chrome pour les deux versions; ancien /usr/bin/google-chrome",
+    "reference0262": "URL file: du fichier extrait par git show f41614e1f3887a79ebbd633df3fde754534f202e:dist/bitume.html; même contenu dans les deux versions"
+  },
+  "regles": [
+    "Exécuter depuis chaque checkout avec ses propres outils figés; ne pas mélanger outils et sources du candidat et du témoin.",
+    "Construire chaque version; enregistrer SHA256 HTML, commit, arbre et versions Chrome/Node.",
+    "Les options non présentes restent les défauts du script de cette version; aucune injection de mode graphique ou horloge supplémentaire.",
+    "Pour les sept lignes météo, extraire aussi le témoin historique 0.2.62; les cinq échecs FERRO WebGPU requis proviennent de ce témoin, pas du main moderne.",
+    "Conserver code de sortie, stdout/stderr complets, rapport racine, rapports des passages et PNG.",
+    "Comparer les scénarios effectivement exécutés et les messages fatals sans la pile; une erreur différente sur main ne prouve pas le même échec.",
+    "Ne pas convertir absence de rapport ou timeout en preuve de même échec.",
+    "Un rouge prouvé préexistant reste un rouge; ce banc ne doit pas rendre verts les contrôles originaux."
+  ],
+  "cas": [
+    {
+      "id": "saisons-high-6-8",
+      "famille": "saisons",
+      "groupe": "high-6-8",
+      "workflow": ".github/workflows/visuel-saisons.yml",
+      "nomWorkflow": "Images saisons des circuits du menu",
+      "jobOriginal": 145622199821,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393702/job/145622199821",
+      "nomJobOriginal": "images (high-6-8, high, 6,7,8)",
+      "etapeOriginale": "Capturer les saisons et les deux vues alpines en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-saisons.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--circuits",
+        "6,7,8",
+        "--alpin",
+        "oui",
+        "--qualite",
+        "high"
+      ],
+      "variablesOriginales": {
+        "CIRCUITS_SAISONS": "6,7,8",
+        "QUALITE_SAISONS": "high",
+        "ALPIN_SAISONS": "oui"
+      },
+      "sortieOriginale": "qualification/visuel-saisons",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes"
+      ],
+      "artefactOriginal": 15925861778,
+      "rapportsOriginaux": [
+        {
+          "rapport": "larche-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "8708e7c19ab1146a49d72d79015751b32959cec8bd17add2e5f0f0dc1ef8f8cf",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 12,
+      "passagesOriginaux": [
+        {
+          "dossier": "larche-printemps",
+          "scenario": "larche-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "saisons-low-cimes",
+      "famille": "saisons",
+      "groupe": "low-cimes",
+      "workflow": ".github/workflows/visuel-saisons.yml",
+      "nomWorkflow": "Images saisons des circuits du menu",
+      "jobOriginal": 145622199969,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393702/job/145622199969",
+      "nomJobOriginal": "images (low-cimes, low, 5)",
+      "etapeOriginale": "Capturer les saisons et les deux vues alpines en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-saisons.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--circuits",
+        "5",
+        "--alpin",
+        "oui",
+        "--qualite",
+        "low"
+      ],
+      "variablesOriginales": {
+        "CIRCUITS_SAISONS": "5",
+        "QUALITE_SAISONS": "low",
+        "ALPIN_SAISONS": "oui"
+      },
+      "sortieOriginale": "qualification/visuel-saisons",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "artefactOriginal": 15925223149,
+      "rapportsOriginaux": [
+        {
+          "rapport": "route-des-cimes-alpin-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-alpin-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "7b2744637ff27dc28eb8201de2c0726143d357fe8665e30cd9d64d76db868683",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 6,
+      "passagesOriginaux": [
+        {
+          "dossier": "route-des-cimes-printemps",
+          "scenario": "route-des-cimes-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-ete",
+          "scenario": "route-des-cimes-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-automne",
+          "scenario": "route-des-cimes-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-hiver",
+          "scenario": "route-des-cimes-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-alpin-ete",
+          "scenario": "route-des-cimes-alpin-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-alpin-hiver",
+          "scenario": "route-des-cimes-alpin-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "saisons-high-3-5",
+      "famille": "saisons",
+      "groupe": "high-3-5",
+      "workflow": ".github/workflows/visuel-saisons.yml",
+      "nomWorkflow": "Images saisons des circuits du menu",
+      "jobOriginal": 145622199991,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393702/job/145622199991",
+      "nomJobOriginal": "images (high-3-5, high, 3,4,5)",
+      "etapeOriginale": "Capturer les saisons et les deux vues alpines en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-saisons.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--circuits",
+        "3,4,5",
+        "--alpin",
+        "oui",
+        "--qualite",
+        "high"
+      ],
+      "variablesOriginales": {
+        "CIRCUITS_SAISONS": "3,4,5",
+        "QUALITE_SAISONS": "high",
+        "ALPIN_SAISONS": "oui"
+      },
+      "sortieOriginale": "qualification/visuel-saisons",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "artefactOriginal": 15925468847,
+      "rapportsOriginaux": [
+        {
+          "rapport": "sierra-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "nord-atlantique-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "nord-atlantique-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "sierra-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "sierra-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "sierra-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "nord-atlantique-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "nord-atlantique-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "route-des-cimes-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "2906e38f925aeea65b5b64dae52d27c56760499342b06f54c6389dc5d16afe1f",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 14,
+      "passagesOriginaux": [
+        {
+          "dossier": "sierra-printemps",
+          "scenario": "sierra-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "sierra-ete",
+          "scenario": "sierra-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "sierra-automne",
+          "scenario": "sierra-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "sierra-hiver",
+          "scenario": "sierra-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "nord-atlantique-printemps",
+          "scenario": "nord-atlantique-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "nord-atlantique-ete",
+          "scenario": "nord-atlantique-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "nord-atlantique-automne",
+          "scenario": "nord-atlantique-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "nord-atlantique-hiver",
+          "scenario": "nord-atlantique-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-printemps",
+          "scenario": "route-des-cimes-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-ete",
+          "scenario": "route-des-cimes-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-automne",
+          "scenario": "route-des-cimes-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "route-des-cimes-hiver",
+          "scenario": "route-des-cimes-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "saisons-high-0-2",
+      "famille": "saisons",
+      "groupe": "high-0-2",
+      "workflow": ".github/workflows/visuel-saisons.yml",
+      "nomWorkflow": "Images saisons des circuits du menu",
+      "jobOriginal": 145622200043,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393702/job/145622200043",
+      "nomJobOriginal": "images (high-0-2, high, 0,1,2)",
+      "etapeOriginale": "Capturer les saisons et les deux vues alpines en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-saisons.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--circuits",
+        "0,1,2",
+        "--alpin",
+        "oui",
+        "--qualite",
+        "high"
+      ],
+      "variablesOriginales": {
+        "CIRCUITS_SAISONS": "0,1,2",
+        "QUALITE_SAISONS": "high",
+        "ALPIN_SAISONS": "oui"
+      },
+      "sortieOriginale": "qualification/visuel-saisons",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "artefactOriginal": 15925268154,
+      "rapportsOriginaux": [
+        {
+          "rapport": "forets-du-pacifique-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "karst-et-lagon-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "karst-et-lagon-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "karst-et-lagon-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "marseille-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "karst-et-lagon-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "marseille-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "marseille-automne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "forets-du-pacifique-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "forets-du-pacifique-printemps/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "forets-du-pacifique-ete/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "marseille-hiver/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "cf187448714800b8b157cb0416c91bed3a8847e8c501ace37977dc19ba6ab0b6",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 12,
+      "passagesOriginaux": [
+        {
+          "dossier": "forets-du-pacifique-printemps",
+          "scenario": "forets-du-pacifique-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "forets-du-pacifique-ete",
+          "scenario": "forets-du-pacifique-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "forets-du-pacifique-automne",
+          "scenario": "forets-du-pacifique-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "forets-du-pacifique-hiver",
+          "scenario": "forets-du-pacifique-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "marseille-printemps",
+          "scenario": "marseille-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "marseille-ete",
+          "scenario": "marseille-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "marseille-automne",
+          "scenario": "marseille-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "marseille-hiver",
+          "scenario": "marseille-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "karst-et-lagon-printemps",
+          "scenario": "karst-et-lagon-printemps",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "karst-et-lagon-ete",
+          "scenario": "karst-et-lagon-ete",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "karst-et-lagon-automne",
+          "scenario": "karst-et-lagon-automne",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "karst-et-lagon-hiver",
+          "scenario": "karst-et-lagon-hiver",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "demo-forets-du-pacifique",
+      "famille": "demo",
+      "groupe": "forets-du-pacifique",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199694,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199694",
+      "nomJobOriginal": "images (forets-du-pacifique, route-forets-du-pacifique,trace-forets-du-pacifique,lieu-forets-du-p...",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-forets-du-pacifique,trace-forets-du-pacifique,lieu-forets-du-pacifique"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Error: Error: Ancre de circuit absente : panorama"
+      ],
+      "artefactOriginal": 15925632777,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/route-forets-du-pacifique/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "apres/trace-forets-du-pacifique/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "fc0fcdaff88a140f37374761f26a9a5d4f1d6a584cd127104082ab7e82a3b912",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-forets-du-pacifique",
+        "trace-forets-du-pacifique",
+        "lieu-forets-du-pacifique"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-forets-du-pacifique",
+          "scenario": "route-forets-du-pacifique",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-forets-du-pacifique",
+          "scenario": "trace-forets-du-pacifique",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-baikal",
+      "famille": "demo",
+      "groupe": "baikal",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199889,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199889",
+      "nomJobOriginal": "images (baikal, route-baikal,trace-baikal,lieu-baikal)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-baikal,trace-baikal,lieu-baikal"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15925721769,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/trace-baikal/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        },
+        {
+          "rapport": "apres/route-baikal/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "75fe30caddb7f0630117ecb4fb26c782476d58b02ccd32015e3b4f8ad402b51b",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-baikal",
+        "trace-baikal",
+        "lieu-baikal"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-baikal",
+          "scenario": "route-baikal",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-baikal",
+          "scenario": "trace-baikal",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-nord-atlantique",
+      "famille": "demo",
+      "groupe": "nord-atlantique",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199900,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199900",
+      "nomJobOriginal": "images (nord-atlantique, route-nord-atlantique,trace-nord-atlantique,lieu-nord-atlantique)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-nord-atlantique,trace-nord-atlantique,lieu-nord-atlantique"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15925857144,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/trace-nord-atlantique/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        },
+        {
+          "rapport": "apres/route-nord-atlantique/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "eca39d9e7718c4ed8c143f0722f23df1552c246ca99560710f5ac0e4f3f1ae4d",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-nord-atlantique",
+        "trace-nord-atlantique",
+        "lieu-nord-atlantique"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-nord-atlantique",
+          "scenario": "route-nord-atlantique",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-nord-atlantique",
+          "scenario": "trace-nord-atlantique",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-marseille",
+      "famille": "demo",
+      "groupe": "marseille",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199916,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199916",
+      "nomJobOriginal": "images (marseille, route-marseille,trace-marseille,lieu-marseille)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-marseille,trace-marseille,lieu-marseille"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Error: Error: Ancre de circuit absente : panorama"
+      ],
+      "artefactOriginal": 15925297529,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/route-marseille/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "apres/trace-marseille/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "e96e9fba5b0847b45846f46dfbe4c3f7c81d24ecd377619b24a758017a831fc4",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-marseille",
+        "trace-marseille",
+        "lieu-marseille"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-marseille",
+          "scenario": "route-marseille",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-marseille",
+          "scenario": "trace-marseille",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-route-des-cimes",
+      "famille": "demo",
+      "groupe": "route-des-cimes",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199917,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199917",
+      "nomJobOriginal": "images (route-des-cimes, route-route-des-cimes,trace-route-des-cimes,lieu-route-des-cimes)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-route-des-cimes,trace-route-des-cimes,lieu-route-des-cimes"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15926235110,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/trace-route-des-cimes/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        },
+        {
+          "rapport": "apres/route-route-des-cimes/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "1f1a44599d6b0f4c9eba2af62f5315e0ca6692bc875b941098b49d2bf63c0e42",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-route-des-cimes",
+        "trace-route-des-cimes",
+        "lieu-route-des-cimes"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-route-des-cimes",
+          "scenario": "route-route-des-cimes",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-route-des-cimes",
+          "scenario": "trace-route-des-cimes",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-ovale-des-forges",
+      "famille": "demo",
+      "groupe": "ovale-des-forges",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199920,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199920",
+      "nomJobOriginal": "images (ovale-des-forges, route-ovale-des-forges,trace-ovale-des-forges,lieu-ovale-des-forges)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-ovale-des-forges,trace-ovale-des-forges,lieu-ovale-des-forges"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15925362651,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/trace-ovale-des-forges/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        },
+        {
+          "rapport": "apres/route-ovale-des-forges/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "45ddc0ab7c5a9f6fadd802946a69eec0248330b58da6ae129d5b415b19a61438",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-ovale-des-forges",
+        "trace-ovale-des-forges",
+        "lieu-ovale-des-forges"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-ovale-des-forges",
+          "scenario": "route-ovale-des-forges",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-ovale-des-forges",
+          "scenario": "trace-ovale-des-forges",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-karst-et-lagon",
+      "famille": "demo",
+      "groupe": "karst-et-lagon",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199964,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199964",
+      "nomJobOriginal": "images (karst-et-lagon, route-karst-et-lagon,trace-karst-et-lagon,lieu-karst-et-lagon)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-karst-et-lagon,trace-karst-et-lagon,lieu-karst-et-lagon"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Error: Error: Ancre de circuit absente : panorama"
+      ],
+      "artefactOriginal": 15925139286,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/route-karst-et-lagon/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "apres/trace-karst-et-lagon/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "af3924f9526c5b86dbe83450244d20056332c23ee1ea1522affb74617bbb1ef8",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-karst-et-lagon",
+        "trace-karst-et-lagon",
+        "lieu-karst-et-lagon"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-karst-et-lagon",
+          "scenario": "route-karst-et-lagon",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-karst-et-lagon",
+          "scenario": "trace-karst-et-lagon",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-sierra",
+      "famille": "demo",
+      "groupe": "sierra",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622199976,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622199976",
+      "nomJobOriginal": "images (sierra, route-sierra,trace-sierra,lieu-sierra)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-sierra,trace-sierra,lieu-sierra"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15925228092,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/trace-sierra/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        },
+        {
+          "rapport": "apres/route-sierra/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "bcce02f0e663db97c0ab4284b00a2564947b546191679f876a2619756d6bf7a8",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-sierra",
+        "trace-sierra",
+        "lieu-sierra"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-sierra",
+          "scenario": "route-sierra",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-sierra",
+          "scenario": "trace-sierra",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-larche",
+      "famille": "demo",
+      "groupe": "larche",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622200015,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622200015",
+      "nomJobOriginal": "images (larche, route-larche,trace-larche,lieu-larche)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-larche,trace-larche,lieu-larche"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Error: Error: Ancre de circuit absente : panorama"
+      ],
+      "artefactOriginal": 15925248154,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/route-larche/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "apres/trace-larche/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "e72d705995cb4a38a44dba0bee23d60c58169553d2af61b4ee992c2d1fe7361a",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-larche",
+        "trace-larche",
+        "lieu-larche"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-larche",
+          "scenario": "route-larche",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/trace-larche",
+          "scenario": "trace-larche",
+          "variante": "apres",
+          "fatal": "Error: Error: Ancre de circuit absente : panorama"
+        }
+      ]
+    },
+    {
+      "id": "demo-securite",
+      "famille": "demo",
+      "groupe": "securite",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622200024,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622200024",
+      "nomJobOriginal": "images (securite, tele-montagne,helico-montagne)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "tele-montagne,helico-montagne"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15925293135,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/helico-montagne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        },
+        {
+          "rapport": "apres/tele-montagne/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": true
+        }
+      ],
+      "sha256JournalOriginal": "d45b7df1b3773d48d6c12d2ffa4934f38f7728cd97a1fb9d0b3e595c0137ea83",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "tele-montagne",
+        "helico-montagne"
+      ],
+      "nombrePassagesAttendu": 2,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/tele-montagne",
+          "scenario": "tele-montagne",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        },
+        {
+          "dossier": "apres/helico-montagne",
+          "scenario": "helico-montagne",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "demo-meteo",
+      "famille": "demo",
+      "groupe": "meteo",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622200051,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622200051",
+      "nomJobOriginal": "images (meteo, pluie-cockpit,pluie-poursuite-sillage,pluie-aerien)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "pluie-cockpit,pluie-poursuite-sillage,pluie-aerien"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15926201266,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/pluie-cockpit/rapport.json",
+          "scenario": "pluie",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "3da625e8ebaf7cf5123539f44ec33cc6ff4f6a4977c61af6927617a60780c483",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "pluie-cockpit",
+        "pluie-poursuite-sillage",
+        "pluie-aerien"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/pluie-cockpit",
+          "scenario": "pluie-cockpit",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "demo-grand-huit",
+      "famille": "demo",
+      "groupe": "grand-huit",
+      "workflow": ".github/workflows/visuel-demo.yml",
+      "nomWorkflow": "Images demos des circuits",
+      "jobOriginal": 145622200087,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393603/job/145622200087",
+      "nomJobOriginal": "images (grand-huit, route-grand-huit,trace-grand-huit,lieu-grand-huit)",
+      "etapeOriginale": "Capturer le montage reel en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/qualification/faune-demos.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "route-grand-huit,trace-grand-huit,lieu-grand-huit"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-demo",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": 15925109855,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/route-grand-huit/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "e0f7af30b1d72e4d8ed47990fab83ac2e5308b05c54c5d3cd56a84fa36db8947",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "route-grand-huit",
+        "trace-grand-huit",
+        "lieu-grand-huit"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/route-grand-huit",
+          "scenario": "route-grand-huit",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "eau-cameras-sillage300-portrait-poursuite",
+      "famille": "eau-cameras",
+      "groupe": "sillage300-portrait-poursuite",
+      "workflow": ".github/workflows/visuel-eau-cameras.yml",
+      "nomWorkflow": "Images eau portrait et deux cameras",
+      "jobOriginal": 145622199494,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393578/job/145622199494",
+      "nomJobOriginal": "images (sillage300-portrait-poursuite)",
+      "etapeOriginale": "Capturer le portrait et les cameras independantes",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "sillage300-portrait-poursuite"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-eau-cameras",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": 15925034785,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/sillage300-portrait-poursuite/rapport.json",
+          "scenario": "pluie",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "ce31d4b6ef80ce469f2e99485069a0e0e2018c762f9f791e876ac9e9a4b0088c",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "sillage300-portrait-poursuite"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/sillage300-portrait-poursuite",
+          "scenario": "sillage300-portrait-poursuite",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "eau-cameras-duo-vues",
+      "famille": "eau-cameras",
+      "groupe": "duo-vues",
+      "workflow": ".github/workflows/visuel-eau-cameras.yml",
+      "nomWorkflow": "Images eau portrait et deux cameras",
+      "jobOriginal": 145622199707,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393578/job/145622199707",
+      "nomJobOriginal": "images (duo-vues)",
+      "etapeOriginale": "Capturer le portrait et les cameras independantes",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "duo-vues"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-eau-cameras",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": 15925272701,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/duo-vues/rapport.json",
+          "scenario": "duo",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "534052e4ffb18f995a16ec4d58cc64b753b627945ab5b4827aed2dbee4053057",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "duo-vues"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/duo-vues",
+          "scenario": "duo-vues",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "eau-cameras-sillage300-portrait-cockpit",
+      "famille": "eau-cameras",
+      "groupe": "sillage300-portrait-cockpit",
+      "workflow": ".github/workflows/visuel-eau-cameras.yml",
+      "nomWorkflow": "Images eau portrait et deux cameras",
+      "jobOriginal": 145622199721,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393578/job/145622199721",
+      "nomJobOriginal": "images (sillage300-portrait-cockpit)",
+      "etapeOriginale": "Capturer le portrait et les cameras independantes",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "sillage300-portrait-cockpit"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-eau-cameras",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": 15925049580,
+      "rapportsOriginaux": [
+        {
+          "rapport": "apres/sillage300-portrait-cockpit/rapport.json",
+          "scenario": "pluie",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "9998884562665b350b0c37bf87d214196c6e827a5a809c4028a2d676dd428f9f",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "sillage300-portrait-cockpit"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/sillage300-portrait-cockpit",
+          "scenario": "sillage300-portrait-cockpit",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "couverts-cimes-galerie",
+      "famille": "couverts",
+      "groupe": "cimes-galerie",
+      "workflow": ".github/workflows/visuel-couverts.yml",
+      "nomWorkflow": "Images tunnels, galeries et portails",
+      "jobOriginal": 145622199503,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393581/job/145622199503",
+      "nomJobOriginal": "images (cimes-galerie)",
+      "etapeOriginale": "Capturer et contrôler les vrais portails et les flux météo",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-couverts.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "cimes-galerie"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-couverts",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "543befdf5bb2d3ef5807b55f5bce1872d5af33764899ee43f61693d4b2c9ea46",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "cimes-galerie"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "cimes-galerie",
+          "scenario": "cimes-galerie",
+          "variante": null,
+          "fatal": "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+        }
+      ]
+    },
+    {
+      "id": "couverts-cimes-deux-vues",
+      "famille": "couverts",
+      "groupe": "cimes-deux-vues",
+      "workflow": ".github/workflows/visuel-couverts.yml",
+      "nomWorkflow": "Images tunnels, galeries et portails",
+      "jobOriginal": 145622199701,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393581/job/145622199701",
+      "nomJobOriginal": "images (cimes-deux-vues)",
+      "etapeOriginale": "Capturer et contrôler les vrais portails et les flux météo",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-couverts.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "cimes-deux-vues"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-couverts",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "2d8cf75f3db5145979b41fee074dc1f2b435d46ea966f5127a0600be8192383d",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "cimes-deux-vues"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "cimes-deux-vues",
+          "scenario": "cimes-deux-vues",
+          "variante": null,
+          "fatal": "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+        }
+      ]
+    },
+    {
+      "id": "couverts-cimes-dessus-toit",
+      "famille": "couverts",
+      "groupe": "cimes-dessus-toit",
+      "workflow": ".github/workflows/visuel-couverts.yml",
+      "nomWorkflow": "Images tunnels, galeries et portails",
+      "jobOriginal": 145622199710,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393581/job/145622199710",
+      "nomJobOriginal": "images (cimes-dessus-toit)",
+      "etapeOriginale": "Capturer et contrôler les vrais portails et les flux météo",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-couverts.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "cimes-dessus-toit"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-couverts",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "71197e3ddf855178f5ad265d7dd60e4b0e50790d720888b632795b21c0d920b1",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "cimes-dessus-toit"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "cimes-dessus-toit",
+          "scenario": "cimes-dessus-toit",
+          "variante": null,
+          "fatal": "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+        }
+      ]
+    },
+    {
+      "id": "couverts-cimes-rocher",
+      "famille": "couverts",
+      "groupe": "cimes-rocher",
+      "workflow": ".github/workflows/visuel-couverts.yml",
+      "nomWorkflow": "Images tunnels, galeries et portails",
+      "jobOriginal": 145622199716,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393581/job/145622199716",
+      "nomJobOriginal": "images (cimes-rocher)",
+      "etapeOriginale": "Capturer et contrôler les vrais portails et les flux météo",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-couverts.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "cimes-rocher"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-couverts",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "e58e087cd494812894aff192cc839353c1fefd7b7d64bb09ebd1ede7e327ef18",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "cimes-rocher"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "cimes-rocher",
+          "scenario": "cimes-rocher",
+          "variante": null,
+          "fatal": "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+        }
+      ]
+    },
+    {
+      "id": "couverts-cimes-echelles",
+      "famille": "couverts",
+      "groupe": "cimes-echelles",
+      "workflow": ".github/workflows/visuel-couverts.yml",
+      "nomWorkflow": "Images tunnels, galeries et portails",
+      "jobOriginal": 145622199779,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393581/job/145622199779",
+      "nomJobOriginal": "images (cimes-echelles)",
+      "etapeOriginale": "Capturer et contrôler les vrais portails et les flux météo",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-couverts.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "cimes-echelles"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-couverts",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : route-des-cimes",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "29096ebe338e78368cec192fa4961787e326f099d7c14371275af3aa0a6ad49b",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "cimes-echelles"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "cimes-echelles",
+          "scenario": "cimes-echelles",
+          "variante": null,
+          "fatal": "Error: Error: Catalogue chargé différent du scénario : route-des-cimes"
+        }
+      ]
+    },
+    {
+      "id": "couverts-haut-col-portails",
+      "famille": "couverts",
+      "groupe": "haut-col-portails",
+      "workflow": ".github/workflows/visuel-couverts.yml",
+      "nomWorkflow": "Images tunnels, galeries et portails",
+      "jobOriginal": 145622199885,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393581/job/145622199885",
+      "nomJobOriginal": "images (haut-col-portails)",
+      "etapeOriginale": "Capturer et contrôler les vrais portails et les flux météo",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-couverts.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "haut-col-portails"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-couverts",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : haut-col"
+      ],
+      "erreursOriginales": [
+        "Error: Error: Catalogue chargé différent du scénario : haut-col",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "754f775aa4b3c144afd274783a42132c4ebf7f6cfce01d34b76dcf0c7a7d27ab",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "haut-col-portails"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "haut-col-portails",
+          "scenario": "haut-col-portails",
+          "variante": null,
+          "fatal": "Error: Error: Catalogue chargé différent du scénario : haut-col"
+        }
+      ]
+    },
+    {
+      "id": "pierres-route-des-cimes-refuge",
+      "famille": "pierres",
+      "groupe": "route-des-cimes-refuge",
+      "workflow": ".github/workflows/visuel-pierres.yml",
+      "nomWorkflow": "Images des pierres de montagne",
+      "jobOriginal": 145622200367,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393884/job/145622200367",
+      "nomJobOriginal": "images (route-des-cimes-refuge)",
+      "etapeOriginale": "Comparer les pierres et mesurer le dessin en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 1500,
+      "argv": [
+        "node",
+        "tools/captures-pierres.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--vues",
+        "route-des-cimes-refuge",
+        "--saisons",
+        "ete,hiver"
+      ],
+      "variablesOriginales": {
+        "VUE_PIERRES": "route-des-cimes-refuge"
+      },
+      "sortieOriginale": "qualification/visuel-pierres",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes"
+      ],
+      "artefactOriginal": 15925257804,
+      "rapportsOriginaux": [
+        {
+          "rapport": "route-des-cimes-refuge-ete-reference/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "fbf19531223508be0bcbba590153351065acc10ebf394bb18a33dd0c92ae89db",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 4,
+      "passagesOriginaux": [
+        {
+          "dossier": "route-des-cimes-refuge-ete-reference",
+          "scenario": "route-des-cimes-refuge-ete-reference",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "pierres-route-des-cimes-pont",
+      "famille": "pierres",
+      "groupe": "route-des-cimes-pont",
+      "workflow": ".github/workflows/visuel-pierres.yml",
+      "nomWorkflow": "Images des pierres de montagne",
+      "jobOriginal": 145622200617,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393884/job/145622200617",
+      "nomJobOriginal": "images (route-des-cimes-pont)",
+      "etapeOriginale": "Comparer les pierres et mesurer le dessin en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 1500,
+      "argv": [
+        "node",
+        "tools/captures-pierres.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--vues",
+        "route-des-cimes-pont",
+        "--saisons",
+        "ete,hiver"
+      ],
+      "variablesOriginales": {
+        "VUE_PIERRES": "route-des-cimes-pont"
+      },
+      "sortieOriginale": "qualification/visuel-pierres",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes"
+      ],
+      "artefactOriginal": 15926056369,
+      "rapportsOriginaux": [
+        {
+          "rapport": "route-des-cimes-pont-ete-reference/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "3528ccb6f2122b96c50dfc20605c3bb6d88a13158e6f7d68980eaa9091daa5b7",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 4,
+      "passagesOriginaux": [
+        {
+          "dossier": "route-des-cimes-pont-ete-reference",
+          "scenario": "route-des-cimes-pont-ete-reference",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "pierres-route-des-cimes-arche",
+      "famille": "pierres",
+      "groupe": "route-des-cimes-arche",
+      "workflow": ".github/workflows/visuel-pierres.yml",
+      "nomWorkflow": "Images des pierres de montagne",
+      "jobOriginal": 145622200681,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393884/job/145622200681",
+      "nomJobOriginal": "images (route-des-cimes-arche)",
+      "etapeOriginale": "Comparer les pierres et mesurer le dessin en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 1500,
+      "argv": [
+        "node",
+        "tools/captures-pierres.mjs",
+        "--url",
+        "{page}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--vues",
+        "route-des-cimes-arche",
+        "--saisons",
+        "ete,hiver"
+      ],
+      "variablesOriginales": {
+        "VUE_PIERRES": "route-des-cimes-arche"
+      },
+      "sortieOriginale": "qualification/visuel-pierres",
+      "referenceAncienne": null,
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes"
+      ],
+      "artefactOriginal": 15925428559,
+      "rapportsOriginaux": [
+        {
+          "rapport": "route-des-cimes-arche-ete-reference/rapport.json",
+          "scenario": "piste",
+          "fatal": "Error: La séquence a quitté la course : erreur/course",
+          "gpuPerdu": false
+        }
+      ],
+      "sha256JournalOriginal": "1d06725ac584f92c8ccc8e10b782d260efa39cd6df5d29cae1492a485b402c59",
+      "preuveMainHistorique": false,
+      "nombrePassagesAttendu": 4,
+      "passagesOriginaux": [
+        {
+          "dossier": "route-des-cimes-arche-ete-reference",
+          "scenario": "route-des-cimes-arche-ete-reference",
+          "variante": null,
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "meteo-pluie-spray",
+      "famille": "meteo",
+      "groupe": "pluie-spray",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199483,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199483",
+      "nomJobOriginal": "images (pluie-spray, pluie-spray235)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "pluie-spray235"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Nombre de captures incomplet",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "fc7a4035776188d523e8ef1aa889c13d66dc8312d9aad7fac14b85c394c5f7a5",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "pluie-spray235"
+      ],
+      "nombrePassagesAttendu": 2,
+      "passagesOriginaux": [
+        {
+          "dossier": "avant/pluie-spray235",
+          "scenario": "pluie-spray235",
+          "variante": "avant",
+          "fatal": "Error: Error: FERRO WebGPU requis"
+        },
+        {
+          "dossier": "apres/pluie-spray235",
+          "scenario": "pluie-spray235",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "meteo-pluie-grille",
+      "famille": "meteo",
+      "groupe": "pluie-grille",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199555,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199555",
+      "nomJobOriginal": "images (pluie-grille, pluie-grille)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "pluie-grille"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Nombre de captures incomplet",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "7ecdd2b42a2e9fc8a95f81fe1d470f11a5a10f50f4a35fc5ef1d31e22984a6ae",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "pluie-grille"
+      ],
+      "nombrePassagesAttendu": 2,
+      "passagesOriginaux": [
+        {
+          "dossier": "avant/pluie-grille",
+          "scenario": "pluie-grille",
+          "variante": "avant",
+          "fatal": "Error: Error: FERRO WebGPU requis"
+        },
+        {
+          "dossier": "apres/pluie-grille",
+          "scenario": "pluie-grille",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "meteo-pluie-tunnel",
+      "famille": "meteo",
+      "groupe": "pluie-tunnel",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199567,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199567",
+      "nomJobOriginal": "images (pluie-tunnel, tunnel)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "tunnel"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: TypeError: Cannot read properties of undefined (reading 'debut')"
+      ],
+      "erreursOriginales": [
+        "Error: TypeError: Cannot read properties of undefined (reading 'debut')",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "30b4e843ab0ed1d77b99c86fa300870544ccf1bd47c4ef85e688f58d7567faa1",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "tunnel"
+      ],
+      "nombrePassagesAttendu": 1,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/tunnel",
+          "scenario": "tunnel",
+          "variante": "apres",
+          "fatal": "Error: TypeError: Cannot read properties of undefined (reading 'debut')"
+        }
+      ]
+    },
+    {
+      "id": "meteo-sillage-vues",
+      "famille": "meteo",
+      "groupe": "sillage-vues",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199593,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199593",
+      "nomJobOriginal": "images (sillage-vues, sillage300-poursuite,sillage300-helico)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "sillage300-poursuite,sillage300-helico"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "3621aa78c089bb249a87a30af00b8dd9660c66562a77c644d860bbf927d530fd",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "sillage300-poursuite",
+        "sillage300-helico"
+      ],
+      "nombrePassagesAttendu": 2,
+      "passagesOriginaux": [
+        {
+          "dossier": "apres/sillage300-poursuite",
+          "scenario": "sillage300-poursuite",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "meteo-sillage-cockpit",
+      "famille": "meteo",
+      "groupe": "sillage-cockpit",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199600,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199600",
+      "nomJobOriginal": "images (sillage-cockpit, sillage300,sillage300-sec)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "sillage300,sillage300-sec"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Nombre de captures incomplet",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "c0c290a697eb431668af4b336e58a4afa6dfb453437d77d5a604dddab4e1955e",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "sillage300",
+        "sillage300-sec"
+      ],
+      "nombrePassagesAttendu": 3,
+      "passagesOriginaux": [
+        {
+          "dossier": "avant/sillage300",
+          "scenario": "sillage300",
+          "variante": "avant",
+          "fatal": "Error: Error: FERRO WebGPU requis"
+        },
+        {
+          "dossier": "apres/sillage300",
+          "scenario": "sillage300",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "meteo-neige",
+      "famille": "meteo",
+      "groupe": "neige",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199614,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199614",
+      "nomJobOriginal": "images (neige, neige45,pause-reprise,legere)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "neige45,pause-reprise,legere"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Nombre de captures incomplet",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "cdfebb6529a745efaf7c9de3f7056f60465666215f9be225626b4cbcf6d06187",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "neige45",
+        "pause-reprise",
+        "legere"
+      ],
+      "nombrePassagesAttendu": 4,
+      "passagesOriginaux": [
+        {
+          "dossier": "avant/neige45",
+          "scenario": "neige45",
+          "variante": "avant",
+          "fatal": "Error: Error: FERRO WebGPU requis"
+        },
+        {
+          "dossier": "apres/neige45",
+          "scenario": "neige45",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    },
+    {
+      "id": "meteo-vues",
+      "famille": "meteo",
+      "groupe": "vues",
+      "workflow": ".github/workflows/visuel-meteo.yml",
+      "nomWorkflow": "Images Haut-Col, meteo et sillage",
+      "jobOriginal": 145622199652,
+      "urlJobOriginal": "https://github.com/M4D135/bitume/actions/runs/47503393567/job/145622199652",
+      "nomJobOriginal": "images (vues, duo,sec,faune-haut-col-ete,faune-haut-col-hiver)",
+      "etapeOriginale": "Capturer et controler les scenes en raster logiciel",
+      "runner": "ubuntu-latest",
+      "node": "24",
+      "chrome": "/usr/bin/google-chrome",
+      "delaiCommandeSecondes": 2100,
+      "argv": [
+        "node",
+        "tools/captures-meteo.mjs",
+        "--url",
+        "{page}",
+        "--avant",
+        "{reference0262}",
+        "--sortie",
+        "{sortie}",
+        "--chrome",
+        "{chrome}",
+        "--cas",
+        "duo,sec,faune-haut-col-ete,faune-haut-col-hiver"
+      ],
+      "variablesOriginales": {},
+      "sortieOriginale": "qualification/visuel-meteo",
+      "referenceAncienne": {
+        "commit": "f41614e1f3887a79ebbd633df3fde754534f202e",
+        "fichier": "dist/bitume.html",
+        "destination": "qualification/reference-0262.html"
+      },
+      "construction": [
+        "python3",
+        "construire.py"
+      ],
+      "codeSortieOriginal": 1,
+      "signaturesFatalesOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "erreursOriginales": [
+        "Error: Error: FERRO WebGPU requis",
+        "Nombre de captures incomplet",
+        "Error: La séquence a quitté la course : erreur/course"
+      ],
+      "artefactOriginal": null,
+      "rapportsOriginaux": [],
+      "sha256JournalOriginal": "b537d3b8540449f2a10a0d543dfbc977296efc1430bafd9699ae43e2ac6a630f",
+      "preuveMainHistorique": false,
+      "scenariosApresAttendus": [
+        "duo",
+        "sec",
+        "faune-haut-col-ete",
+        "faune-haut-col-hiver"
+      ],
+      "nombrePassagesAttendu": 6,
+      "passagesOriginaux": [
+        {
+          "dossier": "avant/faune-haut-col-ete",
+          "scenario": "faune-haut-col-ete",
+          "variante": "avant",
+          "fatal": "Error: Error: FERRO WebGPU requis"
+        },
+        {
+          "dossier": "apres/duo",
+          "scenario": "duo",
+          "variante": "apres",
+          "fatal": "Error: La séquence a quitté la course : erreur/course"
+        }
+      ]
+    }
+  ]
+}

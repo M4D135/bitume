@@ -2,7 +2,13 @@
 
 Base examinée : `a8bc9d4014c8e4f70b81f7a4a1bb583f3bc398f2`, BITUME 0.2.446. Demande de David : « trop de clipping sur la lumière de la vegetation, on la voit arriver ».
 
-## Causes classées
+## Réception Mac reçue après ce diagnostic
+
+Le [Spark, commit `72804d2`](https://github.com/M4D135/bitume/blob/72804d2/docs/reprise/rapports/spark-lumiere-bords-2026-12-05/RAPPORT.md), a comparé `main` et `7f2827e` sur Apple Metal-3 : écart global de luminance maillage/imposteur de 0,05 à 0,18/255, bénéfice visuel marginal du relais au Grand Huit et persistance du motif répété et aplati. Le relais fonctionne mais ne corrige pas la qualité de l'atlas. La variation par arbre est traitée séparément sur la branche Spark.
+
+À sa pose cockpit, le rendu octa médian est de 9,3716 ms des deux côtés, avec cinq lots et 37 arbres en transition. Le surcoût GPU est donc sous la résolution de mesure de ce protocole. Les réserves de coût Linux ci-dessous décrivent l'état avant cette réception ; aucune généralisation à tous les circuits ni aux coûts CPU/mémoire n'en découle.
+
+## Causes initialement classées
 
 1. **Bascule instantanée de toute une parcelle : défaut confirmé dans le code.** Dans la base, `src/forets-octa.js:341–347` remplace toutes les couronnes d'un lot en une image lorsque la distance à sa sphère englobante dépasse le seuil. À 60° et 800 pixels de hauteur, ce seuil vaut 135, 143 ou 151 m selon la variante. Ce n'est pas la distance au centre de chaque arbre. Le maillage disparaît du masque couleur et l'imposteur apparaît sans état intermédiaire.
 2. **Recettes d'ombrage différentes : différence confirmée, contribution visuelle à mesurer.** La base `src/forets-octa.js:139–149` reconstruit seulement l'ombre propre du houppier depuis sa vue cuite. Le maillage lit les ombres FERRO ; l'imposteur ne lit ni leur atlas solaire ni leur carte statique lointaine. Le rapport T3 0.2.445 documente déjà cette limite. Une bonne luminance moyenne dans une pose fixe ne prouve pas l'absence de saut pendant le déplacement.

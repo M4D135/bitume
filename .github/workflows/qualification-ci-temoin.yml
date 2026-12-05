@@ -1,0 +1,107 @@
+name: Diagnostic comparé des 35 contrôles visuels
+
+on:
+  pull_request:
+    paths:
+      - 'tools/qualification/ci-visuels-temoins.mjs'
+      - 'tools/qualification/ci-visuels-matrice.json'
+      - 'verifications/ci-visuels-temoins.test.mjs'
+      - '.github/workflows/qualification-ci-temoin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnostic-ci-temoin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inventaire:
+    runs-on: ubuntu-latest
+    outputs:
+      matrice: ${{ steps.matrice.outputs.matrice }}
+      temoin: ${{ steps.matrice.outputs.temoin }}
+      candidat: ${{ steps.matrice.outputs.candidat }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: matrice
+        name: Conserver exactement les 35 configurations signalées
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const m = JSON.parse(readFileSync('tools/qualification/ci-visuels-matrice.json', 'utf8'));
+          if (m.cas.length !== 35 || new Set(m.cas.map(c => c.id)).size !== 35) throw new Error('Inventaire des 35 contrôles incomplet');
+          appendFileSync(process.env.GITHUB_OUTPUT, `matrice=${JSON.stringify({ include: m.cas.map(c => ({ cas: c.id, famille: c.famille })) })}\ntemoin=${m.temoin}\ncandidat=${m.candidat}\n`);
+          JS
+      - name: Vérifier les règles de comparaison
+        run: node --test verifications/ci-visuels-temoins.test.mjs
+
+  reproductions:
+    name: Témoin main · ${{ matrix.cas }}
+    needs: inventaire
+    runs-on: ubuntu-latest
+    # Deux commandes conservent chacune leur délai d'origine (jusqu'à 35 min).
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.inventaire.outputs.matrice) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: outillage
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.inventaire.outputs.temoin }}
+          path: temoin
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.inventaire.outputs.candidat }}
+          path: candidat
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Construire les sources figées des deux versions
+        shell: bash
+        run: |
+          mkdir -p preuves/construction
+          python3 temoin/construire.py > preuves/construction/temoin.log
+          python3 candidat/construire.py > preuves/construction/candidat.log
+          git -C temoin diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          git -C temoin diff --exit-code -- src/ construire.py FERRO.lock.json
+          git -C candidat diff --exit-code -- src/ construire.py FERRO.lock.json
+      - name: Reprendre aussi l'ancienne référence du scénario météo
+        if: matrix.famille == 'meteo'
+        shell: bash
+        run: |
+          # Ce témoin historique appartient au scénario d'origine ; il ne remplace pas main.
+          git -C temoin fetch --depth=1 origin f41614e1f3887a79ebbd633df3fde754534f202e
+          git -C candidat fetch --depth=1 origin f41614e1f3887a79ebbd633df3fde754534f202e
+          mkdir -p temoin/qualification candidat/qualification
+          git -C temoin show f41614e1f3887a79ebbd633df3fde754534f202e:dist/bitume.html > temoin/qualification/reference-0262.html
+          git -C candidat show f41614e1f3887a79ebbd633df3fde754534f202e:dist/bitume.html > candidat/qualification/reference-0262.html
+      - name: Rejouer les deux commandes sans modifier leurs options
+        shell: bash
+        env:
+          CAS: ${{ matrix.cas }}
+        run: |
+          node outillage/tools/qualification/ci-visuels-temoins.mjs \
+            --cas "$CAS" --temoin temoin --candidat candidat \
+            --sortie "preuves/$CAS" --chrome /usr/bin/google-chrome
+      - name: Conserver les preuves, y compris les résultats divergents
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-ci-${{ matrix.cas }}-${{ github.sha }}
+          path: preuves/
+          if-no-files-found: error
+          retention-days: 14

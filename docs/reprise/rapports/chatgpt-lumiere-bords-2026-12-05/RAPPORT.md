@@ -4,11 +4,21 @@ Base examinée : `a8bc9d4014c8e4f70b81f7a4a1bb583f3bc398f2`, `main`, BITUME 0.2.
 
 ## État de réception
 
+### Réception Mac et demande de contrôle de la CI
+
+Le [rapport du Spark au commit `72804d2`](https://github.com/M4D135/bitume/blob/72804d2/docs/reprise/rapports/spark-lumiere-bords-2026-12-05/RAPPORT.md) reçoit le candidat `7f2827e` sur Mac, Chrome 158, WebGPU matériel Apple Metal-3. Les parois ferment le vide aux deux poses proches. Au cockpit du Grand Huit, la médiane GPU du mode octa est **9,3716 ms sur les deux versions**, avec 37 arbres en transition côté candidat. C'est un surcoût non mesurable dans ce protocole, pas une promesse de coût nul sur toutes les machines et toutes les scènes.
+
+Le diagnostic du bug A est précisé : les images maillage et imposteurs concordent déjà en luminance globale (écart 0,05 à 0,18/255). Le relais par arbre fonctionne, mais son gain visuel est marginal sur ce parcours. La répétition du motif cuit et les contours plats/flous expliquent mieux le « rideau vert » décrit. Le Spark poursuit la variation des imposteurs sur sa branche ; aucun changement concurrent de leur atlas n'est ajouté ici.
+
+La [qualification générale de `7f2827e`](https://github.com/M4D135/bitume/actions/runs/47503393601) et les [deux campagnes ciblées A/B](https://github.com/M4D135/bitume/actions/runs/47503393729) ont finalement réussi. Les échecs de présentation ci-dessous restent consignés comme historique. **35 autres contrôles sont rouges** : leur inventaire individuel et le protocole témoin sont dans [CI-35.md](CI-35.md), et les changements de workflow sont expliqués dans [WORKFLOWS.md](WORKFLOWS.md). La PR reste en brouillon ; rien n'est fusionné ni mis en ligne.
+
+### Contrôles de la première proposition
+
 Correctifs écrits et **17 suites ciblées réussies**, dont les régressions végétation, géométrie, transport PhysX, rallye, Grand Huit et ombres. [Résultats et empreintes des sources](TESTS-INTEGRATION.json). La reconstruction du témoin reproduit le HTML de la 0.2.446, SHA-256 `2b669a4c8632e96a…`. Deux reconstructions successives du candidat donnent les mêmes HTML, VERSION et SIZE. Les 35 modules du verrou FERRO sont vérifiés.
 
 Le test supplémentaire `nappes-decor` n'est pas vert sur cette machine. Trois paires intercalées sur le même cas Cimes dépassent aussi 150 ms dans la référence ; les durées sont dispersées. Ce cas ancien n'a pas d'identifiant `route-des-cimes` et ne construit aucun nouveau soutènement : il ne mesure donc pas le coût de nos parois. Les seuils restent inchangés et aucun gain n'est revendiqué ; [BORDS.md](BORDS.md) et [les mesures brutes](budget-cimes-intercale.json) détaillent le protocole.
 
-Le Chromium disponible dans l'environnement local est un lanceur dont le binaire manque ; le téléchargement du navigateur de test est refusé par le réseau. La PR lance donc un scénario WebGPU avant/après dans GitHub Actions, avec les poses et les erreurs enregistrées. Le premier essai (`bf460968`, [Actions 47500712890](https://github.com/M4D135/bitume/actions/runs/47500712890)) a produit huit PNG B intégralement noirs, témoin et candidat, malgré des compteurs WebGPU actifs. Ces images sont rejetées : le succès du processus ne qualifie pas les pixels. Le lanceur reprend désormais le chemin avec fenêtre et copie de présentation déjà prévu dans le dépôt, conserve aussi l'export immédiat de la toile et rejette explicitement une page ou une toile noire. Les résultats du nouvel essai seront examinés avant tout verdict visuel. Aucun gain de FPS, aucune validation Apple M5 et aucune transition visuellement invisible ne sont encore revendiqués.
+Le Chromium disponible dans l'environnement local est un lanceur dont le binaire manque ; le téléchargement du navigateur de test est refusé par le réseau. La PR lance donc un scénario WebGPU avant/après dans GitHub Actions, avec les poses et les erreurs enregistrées. Le premier essai (`bf460968`, [Actions 47500712890](https://github.com/M4D135/bitume/actions/runs/47500712890)) a produit huit PNG B intégralement noirs, témoin et candidat, malgré des compteurs WebGPU actifs. Ces images sont rejetées : le succès du processus ne qualifie pas les pixels. Le lanceur reprend désormais le chemin avec fenêtre et copie de présentation déjà prévu dans le dépôt, conserve aussi l'export immédiat de la toile et rejette explicitement une page ou une toile noire. Le dernier essai et le rapport Mac cité plus haut remplacent l'état initial « réception à compléter » ; aucun gain de FPS ni transition invisible sur tous les circuits n'est revendiqué.
 
 ### Réception du navigateur logiciel
 
@@ -18,9 +28,9 @@ La configuration demandait jusque-là la présentation Vulkan/Mesa, alors que l'
 
 ## A — « trop de clipping sur la lumière de la vegetation, on la voit arriver »
 
-### Causes probables classées
+### Causes probables initiales, précisées par les mesures Mac
 
-Les lignes de diagnostic ci-dessous désignent la base `a8bc9d4`.
+Les lignes de diagnostic ci-dessous désignent la base `a8bc9d4`. Cette analyse structurelle a précédé les captures Mac. La répétition et la silhouette de l'atlas constituent désormais la piste principale du défaut perçu ; la différence de recette d'ombres existe dans le code, mais les captures du Grand Huit ne montrent pas de saut significatif de luminance à la bascule.
 
 | Rang | Constat | Lignes en cause | Interprétation |
 |---|---|---|---|
@@ -35,7 +45,7 @@ Les lignes de diagnostic ci-dessous désignent la base `a8bc9d4`.
 
 La première proposition de fondu par grain, commit `bf460968`, est retirée après relecture : les points reconstruits par l'atlas ne coïncident pas exactement avec les feuilles du maillage, donc les masques ne garantissent pas une couverture complète au milieu de la bande. Le relais par arbres entiers ne diminue pas l'opacité et rétablit le format d'instance T3 de 48 octets. Il ne constitue pas un fondu pixel par pixel : une couronne isolée peut encore changer de teinte à son propre seuil. Le shader T3 et sa limitation d'ombres restent inchangés.
 
-L'ombre des lots source reste entière. Les maillages temporaires passent aussi dans la passe d'ombre ; le plafond de +5 % sur Mac M5 demandé dans la mission Spark ne peut pas être certifié sur un rendu logiciel Linux.
+L'ombre des lots source reste entière. Les maillages temporaires passent aussi dans la passe d'ombre. Le banc matériel du Spark, reçu après les tests Linux, mesure 0,00 % d'écart de médiane GPU à sa pose du Grand Huit, dans la limite de +5 % demandée ; cette seule pose ne mesure pas toutes les scènes.
 Voir [VEGETATION.md](VEGETATION.md) pour les lignes du candidat, les tests de sélection réelle et les limites détaillées.
 
 ## B — « on voit le dessous du circuit pas de mur »
@@ -62,7 +72,7 @@ Les parois sont ajoutées à la fin de la liste des nappes, sans déplacer ni mo
 
 [REVUE-SPARK.md](REVUE-SPARK.md) détaille les commits et les lignes examinés. Les anciens S2 et S3 ne sont pas repris : WGSL invalide, règles non raccordées, faux fondu de prairie pour S2 ; fonctions de réparation jamais appelées et tests qui recopient leurs calculs pour S3.
 
-Au dernier contrôle, `spark/lumiere-bords-20261205` est toujours à `36cfa67`, qui ne contient que la nouvelle mission. La branche est à vérifier de nouveau avant le compte rendu final ; tout nouveau correctif publié pendant la session sera relu séparément.
+Le rapport `72804d2` a été lu intégralement. Le commit `389ae3d` reprend notre correctif sous le travail du Spark ; `8a8ef65` ajoute sa mission de variation des imposteurs. Les anciens S2/S3 rejetés ne sont pas confondus avec cette nouvelle vérification indépendante. Le code de variation reste au Spark et sera relu lorsqu'il sera publié.
 
 ## Qualification reproductible
 
