@@ -1,0 +1,65 @@
+{
+  "format": "bitume-revue-manuelle-ci-v1",
+  "cas": "demo-baikal",
+  "artefact": 15958345480,
+  "comparaisonAutomatiqueConservee": {
+    "etat": "inconclusif",
+    "motif": "Les deux versions n’ont pas exécuté les mêmes scènes ; les messages communs ne suffisent pas.",
+    "code": 1,
+    "controleOriginalToujoursRouge": true,
+    "limite": "Banc de diagnostic : les contrôles originaux restent rouges. Une reproduction ne qualifie ni les pixels ni les performances."
+  },
+  "codes": [
+    1,
+    1
+  ],
+  "nombrePassages": [
+    2,
+    1
+  ],
+  "communsRelus": [
+    {
+      "scenarioTemoin": "route-baikal",
+      "scenarioCandidat": "route-baikal",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        0
+      ],
+      "gpuPerdu": [
+        true,
+        null
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958345480/demo-baikal/temoin/captures/apres/route-baikal/rapport.json",
+        "artifacts/15958345480/demo-baikal/candidat/captures/apres/route-baikal/rapport.json"
+      ],
+      "sha256": [
+        "c83265353e9f5f50a59346c8d6dce7d3d9d92b0db116af2dd64a28ea95a6bec7",
+        "1cfd78dec60cb8a06315bb75bf5222cd9fcb13b55e34dcf2b3ebe6fb4e1040db"
+      ]
+    }
+  ],
+  "supplementairesTemoin": [
+    {
+      "scenario": "trace-baikal",
+      "fatal": "Error: Error: Ancre de circuit absente : panorama",
+      "images": 0,
+      "erreursPage": []
+    }
+  ],
+  "supplementairesCandidat": [],
+  "constat": "Même premier arrêt fatal original erreur/course, mêmes paramètres, référence de course, initialisation, environnement hors version et diagnostics JavaScript. Le témoin produit un PNG avec gpuPerdu:true avant le fatal ; le candidat zéro PNG, gpuPerdu non relevé. La campagne du témoin continue au scénario suivant ; celle du candidat s’arrête.",
+  "limite": "Verdict automatique inconclusif conservé : la couverture complète diffère. La revue atteste seulement le premier arrêt original partagé, aux mêmes conditions, et décrit le passage supplémentaire sur main. Elle ne prouve pas une campagne complète identique ni un rendu valide.",
+  "correctifNecessaireObserve": false,
+  "fatalSupplementaire": "Sur main seulement, trace-baikal échoue avec Ancre de circuit absente : panorama, déjà présente dans le contrôle original. Ce scénario n’est pas atteint par le candidat. Aucun nouveau fatal candidat."
+}

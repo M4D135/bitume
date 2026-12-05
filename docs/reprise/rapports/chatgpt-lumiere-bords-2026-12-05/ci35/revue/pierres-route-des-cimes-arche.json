@@ -1,0 +1,98 @@
+{
+  "format": "bitume-revue-manuelle-ci-v1",
+  "cas": "pierres-route-des-cimes-arche",
+  "artefact": 15958720438,
+  "comparaisonAutomatiqueConservee": {
+    "etat": "inconclusif",
+    "motif": "Les deux versions n’ont pas exécuté les mêmes scènes ; les messages communs ne suffisent pas.",
+    "code": 1,
+    "controleOriginalToujoursRouge": true,
+    "limite": "Banc de diagnostic : les contrôles originaux restent rouges. Une reproduction ne qualifie ni les pixels ni les performances."
+  },
+  "codes": [
+    1,
+    1
+  ],
+  "nombrePassages": [
+    2,
+    1
+  ],
+  "communsRelus": [
+    {
+      "scenarioTemoin": "route-des-cimes-arche-ete-reference",
+      "scenarioCandidat": "route-des-cimes-arche-ete-reference",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        0
+      ],
+      "gpuPerdu": [
+        true,
+        null
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": false,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958720438/pierres-route-des-cimes-arche/temoin/captures/route-des-cimes-arche-ete-reference/rapport.json",
+        "artifacts/15958720438/pierres-route-des-cimes-arche/candidat/captures/route-des-cimes-arche-ete-reference/rapport.json"
+      ],
+      "sha256": [
+        "d94a4c87a5ed4f5627b88b788e20022be74e146e898ee755a72074e3ff4bf506",
+        "7f2aae525cc798e2a09fb9240375a03048be6eb3d9e993cf2b685662708c1f71"
+      ]
+    }
+  ],
+  "supplementairesTemoin": [
+    {
+      "scenario": "route-des-cimes-arche-ete-procedurale",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 0,
+      "erreursPage": []
+    }
+  ],
+  "supplementairesCandidat": [],
+  "constat": "Le premier arrêt fatal original erreur/course survient sur route-des-cimes-arche-ete-reference pour main et le candidat. Paramètres, référence de course, caméra, visée et activation des matières identiques. Main produit un PNG avec gpuPerdu:true avant le fatal, puis poursuit été/procédurale ; le candidat zéro PNG, gpuPerdu non relevé, et s’arrête comme le contrôle original. Aucun nouveau fatal ni erreur de page du candidat.",
+  "activationPierres": {
+    "identique": true,
+    "valeurs": {
+      "uniques": 177,
+      "proches": 177,
+      "lointaines": 177,
+      "genres": {
+        "refuge-cimes": 1,
+        "arche-cimes": 44,
+        "tympan-cimes": 44,
+        "rive-pont-cimes": 88
+      },
+      "matiereInitiale": 23,
+      "matiere": 9
+    },
+    "methodeIdentique": true,
+    "cameraIdentique": true,
+    "viseeIdentique": true
+  },
+  "differenceInitialisation": {
+    "cle": "empreintes.nappes",
+    "temoin": "259f6acc461ae105c97745d45d16c28986dca0555cf723920b71facc5f98f22d",
+    "candidat": "79d661b65a3061aad6f2841e3f58226f4ab215ae5374d797a8599201967f0d70",
+    "autresEmpreintesIdentiques": true,
+    "initialisationCandidatIdentiqueAuControleOriginal": true,
+    "explication": "Le correctif ajoute des nappes de soutènement à decor.nappes, à la fin de src/decor.js. Le hash de toutes les nappes change donc entre main et la PR. Le diff du correctif confirme cet ajout ; la recette de pierre, les lots, les solides, obstacles et racines conservent leurs empreintes. Cette différence attendue n’est pas masquée dans la revue."
+  },
+  "lectureCPU": {
+    "moduleCaptureIdentique": "tools/captures-pierres.mjs blob db049e5fb3bd7856773a29533e5612e2fbe6fe6b sur main et 7f2827e",
+    "moduleLectureIdentique": "tools/lecture-presentation-gpu.mjs blob f8e2f73833c4f0ea2adc5842849de3f4e5c6ed54 sur main et 7f2827e",
+    "declenchement": "observerAvecCoutPierres appelle la mesure seulement à i=1 (deuxième image), lignes 209–215 ; la boucle observerPierres exige 22 remplacements de balise et 16 mesures retenues.",
+    "etat": "Aucune des deux versions n’atteint cette deuxième image. Le seul PNG main observe cout:null ; le candidat n’a aucune observation. Les avertissements de mesure/lecture absente résultent de cette absence, pas d’une exception nouvelle de lecture CPU capturée.",
+    "limite": "Le fonctionnement du readback et le coût de dessin restent non qualifiés ; aucun résultat ni ratio de performance ne peut être tiré de cet essai."
+  },
+  "limite": "Verdict automatique inconclusif conservé : deux passages main contre un candidat. La revue prouve le premier arrêt original aux mêmes paramètres et activation des pierres, avec différence attendue du hash des nappes explicitée. Elle ne prouve ni campagne complète identique ni rendu ou lecture CPU valides.",
+  "correctifNecessaireObserve": false
+}

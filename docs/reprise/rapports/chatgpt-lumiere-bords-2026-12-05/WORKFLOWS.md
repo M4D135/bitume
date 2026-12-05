@@ -65,7 +65,7 @@ Un échec n'est déclaré préexistant que si sa signature est effectivement rep
 
 Une réussite du **comparateur** peut signifier « le même défaut est démontré des deux côtés ». Elle ne signifie alors ni que les captures réussissent, ni que le défaut est réparé. Les 35 contrôles originaux restent actifs et bloquants : aucune matrice réduite, aucun `continue-on-error` ajouté à leur qualification, aucun seuil assoupli. Ce diagnostic ne doit pas servir à annoncer une CI de rendu verte.
 
-À la rédaction de cet audit, les résultats des 35 replays ne sont pas encore reçus. Le tableau de réception doit fournir les preuves effectives et garder toute ligne non comparable ou en attente comme telle. Aucun échec sur main n'est revendiqué ici par anticipation.
+La réception est maintenant complète : [CI-35-RECEPTION.md](CI-35-RECEPTION.md) conserve les 35 preuves d'exécution. Les premiers blocages originaux sont présents sur main dans les 35 cas. Le comparateur strict donne 28 parcours concordants et 7 résultats inconclusifs parce que les campagnes ne poursuivent pas les mêmes scènes après un fatal. Les sept relectures indépendantes attestent le premier arrêt partagé, sans changer les verdicts automatiques. Le workflow de diagnostic reste donc rouge ; aucun assouplissement après résultat n'a été introduit.
 
 ### Précaution particulière pour la campagne météo
 

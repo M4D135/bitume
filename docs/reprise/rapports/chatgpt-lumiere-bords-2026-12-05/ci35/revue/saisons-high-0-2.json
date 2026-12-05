@@ -1,0 +1,244 @@
+{
+  "format": "bitume-revue-manuelle-ci-v1",
+  "cas": "saisons-high-0-2",
+  "artefact": 15958016975,
+  "comparaisonAutomatiqueConservee": {
+    "etat": "inconclusif",
+    "motif": "Les deux versions n’ont pas exécuté les mêmes scènes ; les messages communs ne suffisent pas.",
+    "code": 1,
+    "controleOriginalToujoursRouge": true,
+    "limite": "Banc de diagnostic : les contrôles originaux restent rouges. Une reproduction ne qualifie ni les pixels ni les performances."
+  },
+  "codes": [
+    1,
+    1
+  ],
+  "nombrePassages": [
+    12,
+    6
+  ],
+  "communsRelus": [
+    {
+      "scenarioTemoin": "forets-du-pacifique-printemps",
+      "scenarioCandidat": "forets-du-pacifique-printemps",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958016975/saisons-high-0-2/temoin/captures/forets-du-pacifique-printemps/rapport.json",
+        "artifacts/15958016975/saisons-high-0-2/candidat/captures/forets-du-pacifique-printemps/rapport.json"
+      ],
+      "sha256": [
+        "2a791f6f43ad7e17117ba4d0fea4eaecbbc7b3fd37aa0d757aa371f9a9ffdc34",
+        "704f8b844d435b5fbfafd305658a980957cada60129886c92746d74c30b34574"
+      ]
+    },
+    {
+      "scenarioTemoin": "forets-du-pacifique-ete",
+      "scenarioCandidat": "forets-du-pacifique-ete",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958016975/saisons-high-0-2/temoin/captures/forets-du-pacifique-ete/rapport.json",
+        "artifacts/15958016975/saisons-high-0-2/candidat/captures/forets-du-pacifique-ete/rapport.json"
+      ],
+      "sha256": [
+        "f889305bc798c943249c548c687256396cd2a8efe64b9bf32840c5c293fae2d4",
+        "532bc6373e12ddb932c395380ace0b438c814ac903b80e078b3160d9f2363d52"
+      ]
+    },
+    {
+      "scenarioTemoin": "forets-du-pacifique-automne",
+      "scenarioCandidat": "forets-du-pacifique-automne",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958016975/saisons-high-0-2/temoin/captures/forets-du-pacifique-automne/rapport.json",
+        "artifacts/15958016975/saisons-high-0-2/candidat/captures/forets-du-pacifique-automne/rapport.json"
+      ],
+      "sha256": [
+        "8ac86ef5200e10a9e6ad19b2ea05380f25023e35e38d50f1975aa94febcf44ef",
+        "070e94c567592a843cfae4b615bbc76d3e59cb33ba337561e5eb72595fec131e"
+      ]
+    },
+    {
+      "scenarioTemoin": "forets-du-pacifique-hiver",
+      "scenarioCandidat": "forets-du-pacifique-hiver",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958016975/saisons-high-0-2/temoin/captures/forets-du-pacifique-hiver/rapport.json",
+        "artifacts/15958016975/saisons-high-0-2/candidat/captures/forets-du-pacifique-hiver/rapport.json"
+      ],
+      "sha256": [
+        "5d76e5177808d6d9a71b15e7f43959e37aaaeb948b7ea86f6c68c4a0c9d95ce4",
+        "8de543b35e19ffcfce52be60b66326cfba492b820df7abcfbb774b7381b3d948"
+      ]
+    },
+    {
+      "scenarioTemoin": "marseille-printemps",
+      "scenarioCandidat": "marseille-printemps",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958016975/saisons-high-0-2/temoin/captures/marseille-printemps/rapport.json",
+        "artifacts/15958016975/saisons-high-0-2/candidat/captures/marseille-printemps/rapport.json"
+      ],
+      "sha256": [
+        "4120d716eec8fe8975eeefc4b17aca27eae555dea7eddeb2cb9eac419aadec44",
+        "f40ea573de78120d1a0551700014d1b2f050fb9490bbfe10d6fa65dda4ddf6b3"
+      ]
+    },
+    {
+      "scenarioTemoin": "marseille-ete",
+      "scenarioCandidat": "marseille-ete",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        0
+      ],
+      "gpuPerdu": [
+        true,
+        null
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15958016975/saisons-high-0-2/temoin/captures/marseille-ete/rapport.json",
+        "artifacts/15958016975/saisons-high-0-2/candidat/captures/marseille-ete/rapport.json"
+      ],
+      "sha256": [
+        "ac5761082b8b459dc4c25c91fbb3bf23049d93482d0b279c6bdd01d80de3d0d6",
+        "6f9ca14bfb808f8db5940b48a6e43b51601899225f0bd384565fb343c6853519"
+      ]
+    }
+  ],
+  "supplementairesTemoin": [
+    {
+      "scenario": "marseille-automne",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "marseille-hiver",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "karst-et-lagon-printemps",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "karst-et-lagon-ete",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "karst-et-lagon-automne",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "karst-et-lagon-hiver",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    }
+  ],
+  "supplementairesCandidat": [],
+  "constat": "Les six scènes communes échouent sur le même fatal original erreur/course avec les mêmes paramètres, référence de course, initialisation, environnement hors version et diagnostics JavaScript. Les cinq premières produisent un PNG de chaque côté avec perte GPU observée ; Marseille été produit un PNG sur main, zéro sur le candidat, ce qui arrête le groupe candidat. Main continue six scènes, toutes arrêtées sur erreur/course, sans erreur JavaScript nouvelle.",
+  "limite": "Verdict automatique inconclusif conservé : douze passages main contre six candidat. La revue prouve le premier arrêt original et les six passages communs ; elle ne qualifie pas les six scènes non atteintes par le candidat ni des pixels valides.",
+  "correctifNecessaireObserve": false
+}

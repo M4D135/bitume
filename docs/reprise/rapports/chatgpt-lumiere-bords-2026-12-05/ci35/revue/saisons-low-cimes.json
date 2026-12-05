@@ -1,0 +1,189 @@
+{
+  "format": "bitume-revue-manuelle-ci-v1",
+  "cas": "saisons-low-cimes",
+  "artefact": 15957867382,
+  "comparaisonAutomatiqueConservee": {
+    "etat": "inconclusif",
+    "motif": "Les deux versions n’ont pas exécuté les mêmes scènes ; les messages communs ne suffisent pas.",
+    "code": 1,
+    "controleOriginalToujoursRouge": true,
+    "limite": "Banc de diagnostic : les contrôles originaux restent rouges. Une reproduction ne qualifie ni les pixels ni les performances."
+  },
+  "codes": [
+    1,
+    1
+  ],
+  "nombrePassages": [
+    6,
+    5
+  ],
+  "communsRelus": [
+    {
+      "scenarioTemoin": "route-des-cimes-printemps",
+      "scenarioCandidat": "route-des-cimes-printemps",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "differences": {},
+      "fichiers": [
+        "artifacts/15957867382/saisons-low-cimes/temoin/captures/route-des-cimes-printemps/rapport.json",
+        "artifacts/15957867382/saisons-low-cimes/candidat/captures/route-des-cimes-printemps/rapport.json"
+      ],
+      "sha256": [
+        "bbd4954f7bb231aa15ca654b7fb18d624322857b2e5e4a653d35cb95ae745062",
+        "e743675dd2cffbedd58157aee2d7198721424fb69f778106daa64042349a7e99"
+      ]
+    },
+    {
+      "scenarioTemoin": "route-des-cimes-ete",
+      "scenarioCandidat": "route-des-cimes-ete",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "differences": {},
+      "fichiers": [
+        "artifacts/15957867382/saisons-low-cimes/temoin/captures/route-des-cimes-ete/rapport.json",
+        "artifacts/15957867382/saisons-low-cimes/candidat/captures/route-des-cimes-ete/rapport.json"
+      ],
+      "sha256": [
+        "ff157381f16bb6aa61517d9d3b9a6b957f7840dcfc44f9f02322304522be0206",
+        "81f299e76f6fdae4624c24b182762dd2744f07adc51d1b90e1aee5a2c54dc3cf"
+      ]
+    },
+    {
+      "scenarioTemoin": "route-des-cimes-automne",
+      "scenarioCandidat": "route-des-cimes-automne",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "differences": {},
+      "fichiers": [
+        "artifacts/15957867382/saisons-low-cimes/temoin/captures/route-des-cimes-automne/rapport.json",
+        "artifacts/15957867382/saisons-low-cimes/candidat/captures/route-des-cimes-automne/rapport.json"
+      ],
+      "sha256": [
+        "5416a2315f33655f9b35c5ed53d10be4aa2d79a22ca0c9bf94ad80e1bf10f604",
+        "365ba0834d07c33a5bd0275eb4f52dfa31adaf01d43c9c09d6a612ad2cc004bc"
+      ]
+    },
+    {
+      "scenarioTemoin": "route-des-cimes-hiver",
+      "scenarioCandidat": "route-des-cimes-hiver",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        1
+      ],
+      "gpuPerdu": [
+        true,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "differences": {},
+      "fichiers": [
+        "artifacts/15957867382/saisons-low-cimes/temoin/captures/route-des-cimes-hiver/rapport.json",
+        "artifacts/15957867382/saisons-low-cimes/candidat/captures/route-des-cimes-hiver/rapport.json"
+      ],
+      "sha256": [
+        "a0376b0f7639c19b7d928bb120be78f47e121af58989d7ac31bb806e30baa361",
+        "40558bf0acf7a3d48a49e8a6458ae7aa3c618face8483db8ec738d59f626165e"
+      ]
+    },
+    {
+      "scenarioTemoin": "route-des-cimes-alpin-ete",
+      "scenarioCandidat": "route-des-cimes-alpin-ete",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        0
+      ],
+      "gpuPerdu": [
+        true,
+        null
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "differences": {},
+      "fichiers": [
+        "artifacts/15957867382/saisons-low-cimes/temoin/captures/route-des-cimes-alpin-ete/rapport.json",
+        "artifacts/15957867382/saisons-low-cimes/candidat/captures/route-des-cimes-alpin-ete/rapport.json"
+      ],
+      "sha256": [
+        "94d4c0a6df030475997194d1fbae78506c472ae3c4c193d704d218993c754ef8",
+        "60b02759a0c91e0e0f9af5473bb48e177cc987c484f90bc262ffc777cf4fc5b7"
+      ]
+    }
+  ],
+  "supplementairesTemoin": [
+    {
+      "scenario": "route-des-cimes-alpin-hiver",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    }
+  ],
+  "supplementairesCandidat": [],
+  "constat": "Le premier arrêt fatal original est reproduit sur main et le candidat avec les mêmes paramètres, référence de course et initialisation. Aucun fatal nouveau ni erreur de page nouvelle dans les rapports reçus.",
+  "limite": "La couverture complète diffère : le nombre de PNG avant le fatal commande la poursuite du groupe. Le verdict automatique reste inconclusif ; cette revue atteste seulement le premier arrêt partagé et les passages communs relus. Elle ne prouve pas une campagne complète identique ni un rendu valide.",
+  "correctifNecessaireObserve": false
+}

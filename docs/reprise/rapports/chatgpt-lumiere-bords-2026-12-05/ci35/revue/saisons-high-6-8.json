@@ -1,0 +1,89 @@
+{
+  "format": "bitume-revue-manuelle-ci-v1",
+  "cas": "saisons-high-6-8",
+  "artefact": 15958011550,
+  "comparaisonAutomatiqueConservee": {
+    "etat": "inconclusif",
+    "motif": "Les deux versions n’ont pas exécuté les mêmes scènes ; les messages communs ne suffisent pas.",
+    "code": 1,
+    "controleOriginalToujoursRouge": true,
+    "limite": "Banc de diagnostic : les contrôles originaux restent rouges. Une reproduction ne qualifie ni les pixels ni les performances."
+  },
+  "codes": [
+    1,
+    1
+  ],
+  "nombrePassages": [
+    1,
+    6
+  ],
+  "communsRelus": [
+    {
+      "scenarioTemoin": "larche-printemps",
+      "scenarioCandidat": "larche-printemps",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        0,
+        1
+      ],
+      "gpuPerdu": [
+        null,
+        true
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "differences": {},
+      "fichiers": [
+        "artifacts/15958011550/saisons-high-6-8/temoin/captures/larche-printemps/rapport.json",
+        "artifacts/15958011550/saisons-high-6-8/candidat/captures/larche-printemps/rapport.json"
+      ],
+      "sha256": [
+        "038f9bd18cb7e8303dfedd51c7f35478e53d359a6393807ccd83674684c87753",
+        "dad5a688d814027cc8f2cdd3d7eee6f3643c8cb3c1d76af8459a5557a9b4a429"
+      ]
+    }
+  ],
+  "supplementairesTemoin": [],
+  "supplementairesCandidat": [
+    {
+      "scenario": "larche-ete",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "larche-automne",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "larche-hiver",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "baikal-printemps",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 1,
+      "erreursPage": []
+    },
+    {
+      "scenario": "baikal-ete",
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "images": 0,
+      "erreursPage": []
+    }
+  ],
+  "constat": "Le premier arrêt fatal original est reproduit sur main et le candidat avec les mêmes paramètres, référence de course et initialisation. Aucun fatal nouveau ni erreur de page nouvelle dans les rapports reçus.",
+  "limite": "La couverture complète diffère : le nombre de PNG avant le fatal commande la poursuite du groupe. Le verdict automatique reste inconclusif ; cette revue atteste seulement le premier arrêt partagé et les passages communs relus. Elle ne prouve pas une campagne complète identique ni un rendu valide.",
+  "correctifNecessaireObserve": false
+}

@@ -1,0 +1,65 @@
+{
+  "format": "bitume-revue-manuelle-ci-v1",
+  "cas": "demo-grand-huit",
+  "artefact": 15957707869,
+  "comparaisonAutomatiqueConservee": {
+    "etat": "inconclusif",
+    "motif": "Les deux versions n’ont pas exécuté les mêmes scènes ; les messages communs ne suffisent pas.",
+    "code": 1,
+    "controleOriginalToujoursRouge": true,
+    "limite": "Banc de diagnostic : les contrôles originaux restent rouges. Une reproduction ne qualifie ni les pixels ni les performances."
+  },
+  "codes": [
+    1,
+    1
+  ],
+  "nombrePassages": [
+    2,
+    1
+  ],
+  "communsRelus": [
+    {
+      "scenarioTemoin": "route-grand-huit",
+      "scenarioCandidat": "route-grand-huit",
+      "fatalTemoin": "Error: La séquence a quitté la course : erreur/course",
+      "fatalCandidat": "Error: La séquence a quitté la course : erreur/course",
+      "images": [
+        1,
+        0
+      ],
+      "gpuPerdu": [
+        true,
+        null
+      ],
+      "identique": {
+        "parametres": true,
+        "referenceJeu": true,
+        "initialisation": true,
+        "erreurs": true,
+        "avertissements": true
+      },
+      "environnementIdentiqueHorsVersion": true,
+      "fichiers": [
+        "artifacts/15957707869/demo-grand-huit/temoin/captures/apres/route-grand-huit/rapport.json",
+        "artifacts/15957707869/demo-grand-huit/candidat/captures/apres/route-grand-huit/rapport.json"
+      ],
+      "sha256": [
+        "f92dcdf471f1a523daee1d3be2338ec2583511af2d192dbdf490e1a07329fc73",
+        "65aab2dedcb1a55c4137f1f5df1f503cf0bca3c732524fe5a22aa1dbe6de8c80"
+      ]
+    }
+  ],
+  "supplementairesTemoin": [
+    {
+      "scenario": "trace-grand-huit",
+      "fatal": "Error: Error: Ancre de circuit absente : panorama",
+      "images": 0,
+      "erreursPage": []
+    }
+  ],
+  "supplementairesCandidat": [],
+  "constat": "Le premier arrêt erreur/course de route-grand-huit est strictement le fatal original, aux mêmes conditions et initialisation, sur main et le candidat. Main produit un PNG d’erreur puis poursuit vers trace-grand-huit ; le candidat zéro PNG et s’arrête comme le job initial.",
+  "fatalSupplementaire": "Sur main seulement, trace-grand-huit échoue avec Ancre de circuit absente : panorama. Ce scénario n’avait pas été atteint dans le job original et n’est pas atteint par le candidat. Le code de main construit le cinéma avec courseSeule=true et des ancres panorama vides. Ce constat supplémentaire sur main ne révèle pas une nouvelle erreur du candidat.",
+  "limite": "Verdict automatique inconclusif conservé : la couverture complète diffère. Revue limitée à la reproduction du premier arrêt original et à l’analyse du passage supplémentaire sur main. Aucune validation des pixels.",
+  "correctifNecessaireObserve": false
+}

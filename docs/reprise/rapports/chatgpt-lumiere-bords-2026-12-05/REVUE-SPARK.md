@@ -1,5 +1,13 @@
 # Relecture des branches du Spark — lumière et bords
 
+## Réception indépendante reçue le 5 décembre, en soirée
+
+Le [rapport `72804d2`](https://github.com/M4D135/bitume/blob/72804d2/docs/reprise/rapports/spark-lumiere-bords-2026-12-05/RAPPORT.md) a été lu intégralement après sa vérification de la PR #60 sur Mac. Ses résultats précisent notre diagnostic : les parois rejoignent le terrain, la médiane GPU du rendu octa reste à 9,3716 ms au cockpit du Grand Huit, et le relais n'apporte qu'un bénéfice visuel marginal sur cette scène. La répétition du motif cuit et les contours plats/flous des imposteurs expliquent mieux le « rideau vert » que la luminance globale, déjà concordante à 0,05–0,18/255.
+
+Le commit `389ae3d` reprend notre correctif sous son travail ; `8a8ef65` ajoute la mission d'amélioration des imposteurs. Le Spark conserve ce chantier de variation par arbre. Notre audit des 35 contrôles rouges ne modifie ni son atlas ni le relais reçu. Les verdicts S2/S3 ci-dessous concernent exclusivement les anciens brouillons de `spark/mega-20261204`, pas cette nouvelle réception.
+
+## Historique de la première relecture
+
 État relevé le **5 décembre 2026 à 09 h 27, heure de Paris**. Relecture indépendante du code et des tests ; aucune validation visuelle du candidat Spark n'est revendiquée.
 
 ## Références examinées

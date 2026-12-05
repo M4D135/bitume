@@ -1,0 +1,598 @@
+{
+  "format": "bitume-reception-verification-v1",
+  "run": 47579650149,
+  "nombre": 35,
+  "resultatsStricts": {
+    "echec_identique_prouve": 28,
+    "inconclusif": 7
+  },
+  "controle": [
+    {
+      "cas": "saisons-high-6-8",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016145",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958011550",
+      "sha256Zip": "261f7a7b1c6f0e4ee4a059d5f58fa7da94cc8919eb7ecda3a123b2e0eab748e4",
+      "revueIndependante": "revue/saisons-high-6-8.json"
+    },
+    {
+      "cas": "saisons-low-cimes",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016097",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957867382",
+      "sha256Zip": "afd93c9d89e5c7b83d0d4abd159e7c34f691847a28073d642eddbe8fdacd8525",
+      "revueIndependante": "revue/saisons-low-cimes.json"
+    },
+    {
+      "cas": "saisons-high-3-5",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016057",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958285029",
+      "sha256Zip": "b8ef7aaf63b53fa6f6805e25e8d91d03318dcbfe9a7a971a48ebc6f051354e89",
+      "revueIndependante": "revue/saisons-high-3-5.json"
+    },
+    {
+      "cas": "saisons-high-0-2",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016095",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958016975",
+      "sha256Zip": "6ae0cf7e2e0c1c8d113234ac9f257ab25e8ce7169d9171f9d738418517634581",
+      "revueIndependante": "revue/saisons-high-0-2.json"
+    },
+    {
+      "cas": "demo-forets-du-pacifique",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016053",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957732211",
+      "sha256Zip": "f6f26850869d00c390d2dbe7941a1c7cf8f01503fb0391d69a57880c682abc16",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-baikal",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016061",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958345480",
+      "sha256Zip": "5bbd5c8b0ba28d4a4dfa23803a0aa2b876eb5bbbb3a4704586da93f5c183d53c",
+      "revueIndependante": "revue/demo-baikal.json"
+    },
+    {
+      "cas": "demo-nord-atlantique",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016051",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958390081",
+      "sha256Zip": "95c8633586c8f40308cd0ed66682dff3445507a0635a44c3db1f546c03ef2142",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-marseille",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016044",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958465262",
+      "sha256Zip": "68c1ec775cfd77f9b071e0f818b48e33333c1045bf58ee32c5ed3f5aca4b1b07",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-route-des-cimes",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016035",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957034715",
+      "sha256Zip": "b053a3b394546f4a0fd442f05c4a9553bdbb8e98e0cb813e4f506d5aaf38ada8",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-ovale-des-forges",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016092",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958185955",
+      "sha256Zip": "6787c9e8d1c10e1531648c6a627e7c1cb48b6eabd04f5c0d6d87a18bba4640fc",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-karst-et-lagon",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016083",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958146018",
+      "sha256Zip": "5ef8035f1bde7621dab596895fcda54f88c1a5f8d79f1b3361e5990b6480dc79",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-sierra",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016039",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957976607",
+      "sha256Zip": "f23196802f49e72268509717f03bf9332455b48f726d4a7858463e39acf8afb0",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-larche",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016087",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957951878",
+      "sha256Zip": "373bf4414e44727f4152db2ea66e8add8ddb7efad48c1deba8252e9427f19947",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-securite",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016069",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957184167",
+      "sha256Zip": "c4eeac1352e0cb53de10940f56fed2eb3e667a0ac005ea7a6dbc2ca43ec2d6a0",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-meteo",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016043",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958630249",
+      "sha256Zip": "666fea2cbaf41b023dfd735e96560f62660fe9654d604d6784683db5c94582d2",
+      "revueIndependante": null
+    },
+    {
+      "cas": "demo-grand-huit",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016049",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957707869",
+      "sha256Zip": "a2947c33f78aaeb70ad8b5c66cf5216ae8adff974441b04fb8d59807df582027",
+      "revueIndependante": "revue/demo-grand-huit.json"
+    },
+    {
+      "cas": "eau-cameras-sillage300-portrait-poursuite",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016108",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957912188",
+      "sha256Zip": "e008251ffb80792f9c6605c76b049685016d1a229e825241b0b72484f8c490e2",
+      "revueIndependante": null
+    },
+    {
+      "cas": "eau-cameras-duo-vues",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861016062",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957603431",
+      "sha256Zip": "e4ba05c9e09de4ca093dfb7bac3eb61242d84f84ab797cecf64d262a8fc21f52",
+      "revueIndependante": null
+    },
+    {
+      "cas": "eau-cameras-sillage300-portrait-cockpit",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017225",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958151497",
+      "sha256Zip": "4b4df759e586918ade3147130e5a08136e43c29ef91cee4246b24fa35cf69101",
+      "revueIndependante": null
+    },
+    {
+      "cas": "couverts-cimes-galerie",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017243",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957508671",
+      "sha256Zip": "f312e1958f1f87173e0588e8394b47ca14576a4c0c767f82454ff730142dd2bc",
+      "revueIndependante": null
+    },
+    {
+      "cas": "couverts-cimes-deux-vues",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017268",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958770321",
+      "sha256Zip": "0c38889a33955228ae5bc2262212c4735ff196622e8dace54d0c753ddebb5fa8",
+      "revueIndependante": null
+    },
+    {
+      "cas": "couverts-cimes-dessus-toit",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017299",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958146665",
+      "sha256Zip": "6bbb0f022788d78c4ca20c955cc8a26c350474479f3eb1f8cde7125261f758e2",
+      "revueIndependante": null
+    },
+    {
+      "cas": "couverts-cimes-rocher",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017320",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958071747",
+      "sha256Zip": "21c0ab038f939e499acef987f4f8d55fe233d199d920a9459bc5a7564598157c",
+      "revueIndependante": null
+    },
+    {
+      "cas": "couverts-cimes-echelles",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017416",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957708132",
+      "sha256Zip": "89eb5ed8991dd7b17c35a03fa8c3ea7ac4eede4fa5db43aa16c5fa44f1837597",
+      "revueIndependante": null
+    },
+    {
+      "cas": "couverts-haut-col-portails",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017341",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958191663",
+      "sha256Zip": "a7ba897ba20da625e4c7b0cc9c1c5b78d11348fbbcc2b620b0cd0c8676486bcc",
+      "revueIndependante": null
+    },
+    {
+      "cas": "pierres-route-des-cimes-refuge",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017399",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957818368",
+      "sha256Zip": "67e0e27cb5561612ebaf5b720ebf4a8cbc45d86f3a37c822f5dcc340ec0f8ab2",
+      "revueIndependante": null
+    },
+    {
+      "cas": "pierres-route-des-cimes-pont",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017421",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958446634",
+      "sha256Zip": "233b56dc5911831043fcfd2fb6ca2340048570034d5ba714986879c2b522712c",
+      "revueIndependante": null
+    },
+    {
+      "cas": "pierres-route-des-cimes-arche",
+      "verdictStrict": "inconclusif",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861017474",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958720438",
+      "sha256Zip": "3ee01c12b14772e8562f9c9f52907395fc9cecb191965d9538c2c82cd92b5a12",
+      "revueIndependante": "revue/pierres-route-des-cimes-arche.json"
+    },
+    {
+      "cas": "meteo-pluie-spray",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018283",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957779400",
+      "sha256Zip": "6377aaeed06b9a6a769c912af3303de63d0f434ffd6a43f3d2519e95ca59409d",
+      "revueIndependante": null
+    },
+    {
+      "cas": "meteo-pluie-grille",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018338",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958132000",
+      "sha256Zip": "5ecdf995f2080d9632101be1ecb196f88953bfdb657f1056608b17f4147adc25",
+      "revueIndependante": null
+    },
+    {
+      "cas": "meteo-pluie-tunnel",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018314",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958102079",
+      "sha256Zip": "29c6143246b61a5c086d1d756f9f72b2679b5ff69c07727eb591d4470d376ef4",
+      "revueIndependante": null
+    },
+    {
+      "cas": "meteo-sillage-vues",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018421",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15957319277",
+      "sha256Zip": "fb379d69a9d8c11aae41fe4c652fdbd961dc7e0cbbd49ec679c0f8ab36c63409",
+      "revueIndependante": null
+    },
+    {
+      "cas": "meteo-sillage-cockpit",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018438",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958142100",
+      "sha256Zip": "affed3fe56d963b32db43456dfc9565edccd0fdc9b131ab655be0171f59baa5f",
+      "revueIndependante": null
+    },
+    {
+      "cas": "meteo-neige",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018427",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958181612",
+      "sha256Zip": "5d4766a7724e3958b71b5983b7bdc1860277910537dee78fa0d1b954552aab41",
+      "revueIndependante": null
+    },
+    {
+      "cas": "meteo-vues",
+      "verdictStrict": "echec_identique_prouve",
+      "codes": [
+        1,
+        1
+      ],
+      "identitesExactes": true,
+      "outilsInchanges": true,
+      "rapportsValides": true,
+      "premierFatalCourantOriginalCommun": true,
+      "urlJob": "https://github.com/M4D135/bitume/actions/runs/47579650149/job/145861018487",
+      "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/47579650149/artifacts/15958226595",
+      "sha256Zip": "27d99511e05932769909d15dd6c814daad6eaf790ba0a0daabd18f68ad9618a6",
+      "revueIndependante": null
+    }
+  ],
+  "fichiers": [
+    {
+      "nom": "preuves-compactes.json",
+      "sha256": "698e675da159185d298612f4ab2cd0db2854540837d983d732ee4acd8bd76e87",
+      "octets": 455404
+    },
+    {
+      "nom": "resultats.json",
+      "sha256": "b4e791d33256976631372e6372ef0a84e39bdc407801667e0ec8657d410229e1",
+      "octets": 2262370
+    },
+    {
+      "nom": "resultats.md",
+      "sha256": "b3ab0c3c112dc09de51a70f8646bca3070de47aa44a09143fa5ae8229101d0c2",
+      "octets": 8986
+    },
+    {
+      "nom": "jobs.json",
+      "sha256": "ae05dac6987436f83d17af71a721fb69146b995b2bac655b209373aacc2ae2b5",
+      "octets": 173133
+    },
+    {
+      "nom": "artefacts.json",
+      "sha256": "15ea717d991a90fc828c24fc424e01eb4cf6dd0bae7c5be64ab1c9aa471df9e9",
+      "octets": 32183
+    }
+  ]
+}
