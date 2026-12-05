@@ -1727,6 +1727,7 @@
   // segments, choisi par caméra avec detailRouesPour ; sans indication, suit le niveau de la voiture.
   // detail ('complet', 'moyen' ou 'simple', voir
   // detailPour) l'emporte sur simple quand il est donné. Rend l'attitude de la caisse (valable jusqu'à la pose
+  // Voiture posée sans pilote : pilote sorti de sa voiture en feu au box.
   // suivante de cette voiture).
   function poser(mod, ev, sortie, options) {
     const o = options || SANS_OPTIONS, e = etatRendu(mod);
