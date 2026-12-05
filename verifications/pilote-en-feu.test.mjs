@@ -76,7 +76,7 @@ test('le tirage : seuil, retour de flamme selon le feu, heures, assis avant la f
       const eteint = PF.arrivee + PF.eteindre * feu;
       if (P.tRetour < eteint + S.apres - 1e-9) assert.ok(P.vR > S.presse - 1e-9, 'il ne revient avant la fin du feu que pressé par l’arrêt');
       assert.ok(P.vR >= S.marche - 1e-9 && P.vR <= S.presse + 1e-9, 'allure du retour : ' + P.vR);
-      assert.equal(P.type, k % 2 ? '205' : 'monoplace');
+      assert.equal(P.type, 'monoplace');
     }
     assert.ok(Math.abs(flashs / 400 - attendu) < .08, 'retour de flamme ' + flashs / 400 + ' pour ' + attendu);
   }

@@ -1251,26 +1251,23 @@
     if(!v||!(feu>=S.seuil)||!(st.duree>0))return false;
     if(!m.pieces)habiller(m,rouesDefaut[0]);
     const g=(Math.round((st.sService||0)*631)^Math.imul((v.id|0)+1,0x165667B1)^Math.round(feu*40503))>>>0;
-    const mono=v.livree?.vehicule!=='205';
-    P.v=v.id;P.t0=t-(st.t||0);P.g=g;P.type=mono?'monoplace':'205';
+    P.v=v.id;P.t0=t-(st.t||0);P.g=g;P.type='monoplace';
     P.foyer=B.feuMoteur?.foyers?.(v)?.[0]||FOYER_DEFAUT;
     const a=P.ancre=ancrage(eq.c,Number.isFinite(st.sService)?st.sService:eq.box.s,Number.isFinite(st.dService)?st.dService:eq.box.d);
-    const L=mono?SOL_MONO:SOL_205;
+    const L=SOL_MONO;
     P.Lx=L[0];P.Lw=L[1];P.Sx=COINS_X[0];P.Sw=COIN_W;
     for(const x of COINS_X)if(trajetLibre(eq,a,P.Lx,P.Lw,x,COIN_W)){P.Sx=x;break;}
     P.t1=S.depart+S.departAlea*alea(g,1);
-    if(mono){P.tLeve=P.t1+S.lever;P.tPonton=P.tLeve+S.enjamber;P.tSol=P.tPonton+S.sauter;P.dSol=1.3;}
-    else{P.tLeve=P.tPonton=P.t1;P.tSol=P.t1+S.portiere;P.dSol=.5;}
+    P.tLeve=P.t1+S.lever;P.tPonton=P.tLeve+S.enjamber;P.tSol=P.tPonton+S.sauter;P.dSol=1.3;
     P.dE=Math.hypot(P.Sx-P.Lx,P.Sw-P.Lw);
     P.flash=feu>=S.flash&&alea(g,2)<S.chanceFlash+S.chanceFlashFeu*(feu-S.flash);
     if(P.flash){
-      P.tFlash=mono?P.tLeve+.5*S.enjamber:P.t1+.3;
-      // départ du vol : là où la sortie l'a mené à cet instant (mêmes formules que posePilote)
-      if(mono){P.Dx=lerp(CUVE[0],PONTON[0],.5);P.Dy=lerp(CUVE[1],PONTON[1],.5)+.12;P.Dw=PONTON[2]*.5;}
-      else{const k=lisse(P.t1,P.tSol,P.tFlash);P.Dx=lerp(PORTIERE[0],SOL_205[0],k);P.Dy=0;P.Dw=lerp(PORTIERE[1],SOL_205[1],k);}
+      P.tFlash=P.tLeve+.5*S.enjamber;
+      // départ du vol : là où la sortie l’a mené à cet instant (mêmes formules que posePilote)
+      P.Dx=lerp(CUVE[0],PONTON[0],.5);P.Dy=lerp(CUVE[1],PONTON[1],.5)+.12;P.Dw=PONTON[2]*.5;
       // point de chute, sens du roulé et place où il se relève : premiers libres
       let pris=false;
-      for(const x of mono?CHUTES_X:CHUTES_205){
+      for(const x of CHUTES_X){
         const dx=x-P.Dx,dw=CHUTE_W-P.Dw,l=Math.hypot(dx,dw);
         for(const sens of [1,-1]){
           const rx=x+sens*ROULE,px=rx-RELEVE*dx/l,pw=CHUTE_W-RELEVE*dw/l;
@@ -1279,7 +1276,7 @@
         }
         if(pris)break;
       }
-      if(!pris){const x=mono?CHUTES_X[0]:CHUTES_205[0],dx=x-P.Dx,dw=CHUTE_W-P.Dw,l=Math.hypot(dx,dw);
+      if(!pris){const x=CHUTES_X[0],dx=x-P.Dx,dw=CHUTE_W-P.Dw,l=Math.hypot(dx,dw);
         P.Gx=x;P.sensRoule=1;P.Rpx=x+ROULE-RELEVE*dx/l;P.Rpw=CHUTE_W-RELEVE*dw/l;}
       P.Gw=CHUTE_W;
       P.tVol=P.tFlash+S.vol;P.tRoule=P.tVol+S.rouler;P.tCouche=P.tRoule+S.couche;P.tPret=P.tCouche+S.relever;
@@ -1291,7 +1288,7 @@
     }
     // retour : la voiture éteinte (src/feu-moteur.js : la poudre part à `arrivee`, étouffe le feu en `eteindre` × feu)
     const PF=B.feuMoteur?.PARAMS,eteint=(PF?.arrivee??1.2)+(PF?.eteindre??2.2)*feu;
-    const tRem=mono?S.remonter:S.remonter205,tMax=st.duree-S.marge,dR=P.dR=Math.hypot(P.Wx-P.Lx,P.Ww-P.Lw);
+    const tRem=S.remonter,tMax=st.duree-S.marge,dR=P.dR=Math.hypot(P.Wx-P.Lx,P.Ww-P.Lw);
     let tRetour=Math.max(eteint+S.apres,P.tPret),vR=S.marche;
     if(tRetour+dR/vR+tRem>tMax){
       vR=dR/Math.max(1e-3,tMax-tRem-tRetour);
@@ -1381,8 +1378,8 @@
     if(P.flash&&tau>=P.tFlash-1e-9){
       // roulé : +φ autour de la direction du vol fait avancer le corps selon (−fz, fx)
       const sg=P.sensRoule*(c.tx*-fz+c.tz*fx)>=0?1:-1,e=tau-P.tFlash;
-      // la sortie au moment du retour de flamme (mi-chemin du ponton ; à la portière), que le vol prolonge
-      const kS=mono?.5:lisse(P.t1,P.tSol,P.tFlash),d0=mono?.35:.5*kS;
+      // la sortie au moment du retour de flamme (mi-chemin du ponton), que le vol prolonge
+      const kS=.5,d0=.35;
       if(tau<P.tVol){
         const k=clamp(e/S.vol),kf=lisse(0,.12,e),cv=virer(capG,capVenu,kf);
         P.qx=lerp(x0,x1,k);P.qy=lerp(y0,y1,k)+S.fleche*4*k*(1-k);P.qz=lerp(z0,z1,k);
@@ -1435,11 +1432,6 @@
             xyz(pt,lerp(ax,pt[0],k),lerp(ay,pt[1],k)+.25*Math.sin(PI*k),lerp(az,pt[2],k));
             m.marche=.35*Math.sin(PI*k);m.distance=.7+.6*k;pli=.35*lisse(.65,1,k);sol=lisse(.5,1,k);
           }
-        }else{
-          // hors de la portière, accroupi puis debout
-          const k=lisse(P.t1,P.tSol,tau);
-          solVoiture(eq,lerp(PORTIERE[0],SOL_205[0],k),lerp(PORTIERE[1],SOL_205[1],k),pt);
-          pli=1-lisse(P.t1,P.tSol-.1,tau);m.marche=.5*Math.sin(PI*k);m.distance=.5*k;sol=k;
         }
         m.x=pt[0];m.y=pt[1];m.z=pt[2];
       }else if(!P.flash&&tau<P.tCoin){
@@ -1486,10 +1478,6 @@
           }else{
             surCar(pt,c,CUVE[0],CUVE[1],0);cap=capAv;pli=lisse(.7,S.remonter,e);
           }
-        }else{
-          const k=lisse(P.tArrive,P.tAssis,tau);
-          solVoiture(eq,lerp(SOL_205[0],PORTIERE[0],k),lerp(SOL_205[1],PORTIERE[1],k),pt);
-          cap=virer(capR,capAv,lisse(0,.3,e));pli=k;m.marche=.4*Math.sin(PI*k);m.distance=P.dSol+P.dE+P.dR+.5*k;sol=1-k;
         }
         m.x=pt[0];m.y=pt[1];m.z=pt[2];
       }
