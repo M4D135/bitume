@@ -353,7 +353,7 @@
           for (let t = 0; t < 4; t++) tendons += .00155 * gauss(z, sTendons[t] * conv, .0034);
           for (let c = 0; c < 3; c++) tendons -= .00050 * gauss(z, sCreux[c] * conv, .0032);
           // Panneau dorsal cousu en biais. Le creux des coutures se lit dans
-          // l'éclairage rasant, jusque sur les gants sombres de la 205.
+          // l'éclairage rasant, jusque sur les gants sombres du pilote.
           const couture = .00110 * gauss(Math.abs(z - .10 * x), .022 - .055*x, .0032)
             * gauss(x, .039, .031);
           y += (archeAsym + tendons * envTendons + ondeFronces - couture) * poidsDos;
