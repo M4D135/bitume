@@ -135,7 +135,8 @@
     try {
       for (let i = 0; i < decor.nappes.length; i++) {
         const source = decor.nappes[i];
-        if (source.surfaceType === 'panorama') continue;
+        // Habillages hors chaussée : fermeture visuelle, contacts existants conservés.
+        if (source.surfaceType === 'panorama' || source.surfaceType === 'soutenement') continue;
         const g = nappe(source);
         montage.statistiques.trianglesEauIgnores += g.eauIgnoree;
         if (!g.indices.length) continue;
@@ -199,7 +200,8 @@
     const statistiques = { nappes: 0, obstaclesHistoriques: 0, complements: 0, trianglesSol: 0, trianglesObstacles: 0, trianglesEauIgnores: 0 };
     for (let i = 0; i < decor.nappes.length; i++) {
       const source = decor.nappes[i];
-      if (source.surfaceType === 'panorama') continue;
+      // Même exclusion que l'installation directe, avant le transfert au Worker.
+      if (source.surfaceType === 'panorama' || source.surfaceType === 'soutenement') continue;
       const g = nappe(source);
       statistiques.trianglesEauIgnores += g.eauIgnoree;
       if (!g.indices.length) continue;
