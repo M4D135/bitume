@@ -49,7 +49,7 @@ function evenement(p, e) {
 }
 function geometrieDecor(decor) {
   // Ni couleurs ni grain du shader dans cet oracle physique : uniquement les entrées des solides.
-  const nappes = decor.nappes.map(n => {
+  const nappes = decor.nappes.filter(n => n.surfaceType !== 'soutenement').map(n => {
     const positions = [], indices = [], surfaces = [];
     for (let i = 0; i < n.sommets.length; i += 13) positions.push(n.sommets[i], n.sommets[i + 1], n.sommets[i + 2]);
     for (let i = 0; i < n.indices.length; i += 3) {
