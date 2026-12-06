@@ -3,8 +3,11 @@
    hémi-octaédrique : du zénith à l'horizon, une vue plus basse reprend celle de l'horizon. Seules les essences
    du décor sont cuites. L'atlas A garde la normale et la couverture ; l'atlas B le bruit de pigment des
    feuilles, la profondeur et la hauteur locale, prémultipliés par la couverture. L'affichage mêle les trois
-   vues voisines recalées par leur profondeur sans resserrer l'écart de leurs normales, ombre le houppier par sa
-   vue cuite la plus proche du soleil et éclaire comme le feuillage de FERRO (matière 27, recette 7). */
+   vues voisines recalées par leur profondeur sans resserrer l'écart de leurs normales, ombre le houppier par sa vue cuite la plus proche du
+   soleil et éclaire comme le feuillage de FERRO (matière 27, recette 7). Un « séisme de feuilles » procédural
+   (deux bruits de valeur décalés par arbre, amplitude abattue quand le grain passerait sous trois pixels)
+   rend au houppier cuit la granularité d'ombre que les niveaux réduits lissent, sans toucher à la géométrie
+   ni à la couverture : le maillage la garde par ses triangles, l'imposteur la prend par le bruit. */
 (function (B) {
   'use strict';
   const grille = 9, casePx = 64, dimension = grille * casePx, niveaux = 4;
@@ -26,6 +29,11 @@ fn repere(n:vec3f)->mat3x3f {
   var r=vec3f(1.,0.,0.);
   if(dot(n.xz,n.xz)>.00001){r=normalize(vec3f(n.z,0.,-n.x));}
   return mat3x3f(r,cross(n,r),n);
+}
+fn hachage(p:vec2f)->f32 { var p3=fract(vec3f(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+fn bruit(p:vec2f)->f32 {
+  let a=floor(p); var b=fract(p); b=b*b*(3.-2.*b);
+  return mix(mix(hachage(a),hachage(a+vec2f(1.,0.)),b.x),mix(hachage(a+vec2f(0.,1.)),hachage(a+vec2f(1.,1.)),b.x),b.y);
 }`;
   // Bruit de valeur de FERRO (hash, noise) : le pigment d'une feuille suit surfaceNoise(leafUV, 3.2).
   const cuisson = bases + `
@@ -36,11 +44,6 @@ struct Sortie { @builtin(position) pos:vec4f, @location(0) normale:vec3f, @locat
   let tile=vec2f(f32(i%9u),f32(i/9u));let base=repere(hemiDecoder(tile*.25-1.));
   let q=transpose(base)*p/(2.*c.dims.w); let uv=(tile+.5+q.xy*vec2f(1.,-1.))/9.;
   var o:Sortie;o.pos=vec4f(uv*vec2f(2.,-2.)+vec2f(-1.,1.),.5-q.z,1.);o.normale=n;o.local=p;o.prof=.5+q.z;return o;
-}
-fn hachage(p:vec2f)->f32 { var p3=fract(vec3f(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-fn bruit(p:vec2f)->f32 {
-  let a=floor(p); var b=fract(p); b=b*b*(3.-2.*b);
-  return mix(mix(hachage(a),hachage(a+vec2f(1.,0.)),b.x),mix(hachage(a+vec2f(0.,1.)),hachage(a+vec2f(1.,1.)),b.x),b.y);
 }
 struct Cibles { @location(0) a:vec4f, @location(1) b:vec4f };
 @fragment fn fs(v:Sortie)->Cibles{
@@ -65,7 +68,8 @@ struct Vue {vp:mat4x4f,oeil:vec4f,soleil:vec4f,direct:vec4f,c0:vec4f,brume:vec4f
 @group(0) @binding(3) var filtre:sampler;
 struct V { @builtin(position) pos:vec4f,@location(0) local:vec3f,@location(1) @interpolate(flat) grille:vec2f,
   @location(2) @interpolate(flat) pigment:vec4f,@location(3) @interpolate(flat) rotation:vec4f,
-  @location(4) @interpolate(flat) rayon:vec4f,@location(5) @interpolate(flat) vue:vec3f,@location(6) @interpolate(flat) demi:f32 };
+  @location(4) @interpolate(flat) rayon:vec4f,@location(5) @interpolate(flat) vue:vec3f,@location(6) @interpolate(flat) demi:f32,
+  @location(7) @interpolate(flat) graine:vec2f };
 @vertex fn vs(@builtin(vertex_index) j:u32,@location(0) centre:vec4f,@location(1) forme:vec4f,@location(2) couleur:vec4f)->V {
   let sens=u.oeil.xyz-centre.xyz;let c=forme.y;let s=forme.z;
   let dir=normalize(vec3f(c*sens.x-s*sens.z,sens.y*centre.w/forme.x,s*sens.x+c*sens.z));
@@ -85,6 +89,11 @@ struct V { @builtin(position) pos:vec4f,@location(0) local:vec3f,@location(1) @i
   // le signe retourne le motif d'un arbre sur deux pour que les voisins de même modèle diffèrent.
   let detail=1.-smoothstep(.35,.9,distance*u.c2.w*3.2);
   let retourne=fract(sin(dot(centre.xz,vec2f(12.9898,78.233)))*43758.5453)>.5;
+  // Graine du séisme de feuilles : la position de l'arbre décale son motif de bruit, comme leafUV+vAnchor.xz
+  // chez FERRO. Deux arbres voisins ne montrent jamais la même agitation de houppier.
+  let g1=fract(sin(dot(centre.xz,vec2f(93.989,67.345)))*28001.987);
+  let g2=fract(sin(dot(centre.xz,vec2f(12.578,41.236)))*19642.349);
+  v.graine=vec2f(g1,g2);
   v.rayon=vec4f(dir,select(detail,-detail,retourne));return v;
 }
 fn fresnelSchlick(cosinus:f32,f0:vec3f)->vec3f { let q=1.-clamp(cosinus,0.,1.); let q2=q*q; return f0+(1.-f0)*q2*q2*q; }
@@ -103,7 +112,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let cote=2.*v.demi;
   let texels=max(length(dpdx(v.local)),length(dpdy(v.local)))*CASE/cote;
   let niveau=clamp(log2(texels),0.,3.);let marge=.5*exp2(niveau)/CASE;
-  var A=vec4f(0.);var Bc=vec4f(0.);var dominant=vec2f(0.);var plus=0.;var avancee=0.;
+  var A=vec4f(0.);var Bc=vec4f(0.);var dominant=vec2f(0.);var domUV=vec2f(0.);var plus=0.;var avancee=0.;
   for(var k=0;k<3;k++){
     let t=select(select(a0+1.,a0+milieu,k==1),a0,k==0);
     let base=transpose(repere(hemiDecoder(t*.25-1.)));
@@ -116,7 +125,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     A+=poids[k]*textureSampleLevel(atlasA,filtre,(t+uv)/9.,couche,niveau);
     Bc+=poids[k]*textureSampleLevel(atlasB,filtre,(t+uv)/9.,couche,niveau);
     avancee+=poids[k]*avance;
-    if(poids[k]>plus){plus=poids[k];dominant=(t+uv)/9.;}
+    if(poids[k]>plus){plus=poids[k];dominant=(t+uv)/9.;domUV=uv;}
   }
   // Bord net quand la case est agrandie (test alpha antialiasé), couverture moyenne quand elle est réduite.
   let couverture=A.a;
@@ -137,7 +146,17 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let accord=min(1.,length(nCube));
   let rot=v.rotation;
   let axe=vec3f(rot.x*nCube.x+rot.y*nCube.z,nCube.y*rot.w,-rot.y*nCube.x+rot.x*nCube.z);
-  let n=axe/max(length(axe),.0001);
+  // Séisme de feuilles : deux bruits de valeur à l'échelle d'une grappe (une demi-douzaine de texels de case),
+  // décalés par arbre et par position de surface. Le maillage garde cette texture par ses triangles ; les
+  // niveaux réduits de l'atlas lissent le houppier cuit, on le lui rend sans toucher à la géométrie.
+  let np=domUV*20.+v.graine*61.7;
+  let p1=bruit(np)-.5;
+  let p2=bruit(np+vec2f(23.17,9.43))-.5;
+  // Le grain ne doit jamais passer sous 3 pixels : au-delà, on abat l'amplitude (lointain = houppier petit,
+  // agitation fine = scintillement). La position reste fixée à la surface, seule l'amplitude varie.
+  let dnp=max(length(dpdx(np)),length(dpdy(np)));
+  let seisme=.30*clamp(.30/max(dnp,.0001),0.,1.);
+  let n=normalize(axe/max(length(axe),.0001)+vec3f(p1,p2,p1*.37-p2*.61)*seisme);
   let vue=v.vue;let soleil=u.soleil.xyz;
   // Ombre propre du houppier, à la place de l'ombre lointaine de FERRO que reçoit le maillage : la vue cuite la
   // plus proche du soleil sert de carte d'ombre, lue au niveau 1 de l'atlas. Le point vu, trouvé par le recalage,
@@ -151,12 +170,12 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let derriere=(carte.g/max(carte.a,.0001)-.5)*cote-ps.z;
   let eclaire=1.-carte.a*smoothstep(0.,.1,derriere);
   // Feuillage FERRO : pigment, sommet du houppier, pluie, cavité et transmission.
-  let top=smoothstep(0.,.9,clamp(Bc.b*inverse,0.,1.));
+  let top=clamp(smoothstep(0.,.9,clamp(Bc.b*inverse,0.,1.))+p2*.15,0.,1.);
   let pigment=.5+(pigBrut-.5)*v.rayon.w;
   let mouille=clamp(u.direct.w,0.,1.)*(.24+.76*max(n.y,0.));
   let base=v.pigment.rgb*mix(vec3f(.72,.85,.61),vec3f(1.1,1.07,.77),pigment)*(.83+.17*top)*(1.-mouille*.12);
   let rugosite=mix(.735,.32,mouille*.78);
-  let transmission=(.26+.16*pigment)*(.65+.35*top);
+  let transmission=(.26+.16*pigment)*(.65+.35*top)*(1.+p1*.30);
   var ciel=u.ambiance.rgb*(.72+.28*max(n.y,0.));
   if(u.c0.w>0.){ciel=max(vec3f(0.),u.c0.rgb+n.y*u.c1.rgb+(1.5*n.y*n.y-.5)*u.c2.rgb);}
   var lumiere=ciel*(.79+.21*top)+u.direct.rgb*max(dot(n,soleil),0.)*eclaire;

@@ -14,6 +14,7 @@ if (!html || !sortie) { console.error('usage : node suite-lumiere.mjs HTML SORTI
 const opt = (n, def) => { const i = reste.indexOf('--' + n); return i < 0 || (reste[i + 1] || '').startsWith('--') ? def : reste[i + 1]; };
 const mode = opt('mode', 'octa');
 const ombres = opt('ombres', 'oui');
+const halo = opt('halo', 'profil'); // « off » : diagnostic sans la branche photo des imposteurs
 const saison = opt('saison', 'ete');
 const moment = opt('moment', 'jour');
 const circuits = { 'grand-huit': [9, 0], 'marseille': [1, 1], 'nord-atlantique': [4, 2] };
@@ -89,8 +90,9 @@ o.initialiser = async ({ evaluer }) => {
     });
   }
   await evaluer('BITUME.foretsOcta.mode=' + JSON.stringify(mode) + ';' +
-    'BITUME_JEU.reglages.ombres=' + JSON.stringify(ombres === 'oui' ? 'profil' : 'off') + ';true');
-  return { sujet, voitures, seuil: 135 + 8 * sujet.v, distances, elevation: EL, posesCamera, mode, ombres };
+    'BITUME_JEU.reglages.ombres=' + JSON.stringify(ombres === 'oui' ? 'profil' : 'off') + ';' +
+    'BITUME_JEU.reglages.halo=' + JSON.stringify(halo) + ';true');
+  return { sujet, voitures, seuil: 135 + 8 * sujet.v, distances, elevation: EL, posesCamera, mode, ombres, halo };
 };
 o.avantImage = async ({ evaluer, i }) => {
   const cam = posesCamera[i];
