@@ -320,10 +320,10 @@
     const leger=qualite==='low', dense=qualite==='ultra';
     const loinSeul=leger && !B.botanique;
     // Lot H : forêts et lisières denses multi-échelles (1 instance = 5 houppiers -> coût GPU tenu à 60 FPS).
-    const pas=leger?39:qualite==='medium'?7:dense?3:4;
+    const pas=leger?39:qualite==='medium'?7:dense?2:3;
     const cinema=options&&options.decorCinema===true;
     const horizonMode=(options&&options.horizon)||(cinema?'couloir':'complet');
-    const baseQuota=leger?2:qualite==='medium'?16:dense?42:28;
+    const baseQuota=leger?2:qualite==='medium'?16:dense?66:45;
     const quota=horizonMode==='couloir'?Math.max(2,Math.ceil(baseQuota*.55)):horizonMode==='etendu'?Math.max(2,Math.ceil(baseQuota*.8)):baseQuota;
     const porteeAxe=horizonMode==='couloir'?145:horizonMode==='etendu'?225:(leger?240:380);
     const margeRoute=leger?27:22;

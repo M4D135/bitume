@@ -117,11 +117,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     },
     pacifique: {
       atmosphere: { skyTop: [.12, .32, .54], skyBottom: [.73, .82, .85], fog: [.59, .70, .73], sunDirection: directionSoleil(20, 55), sunColor: [1.36, 1.19, .93], ambient: [.31, .37, .40], fogDensity: .00048, wind: .95, biome: 'pacifique' },
-      herbe: [.40, .39, .21], herbeClaire: [.62, .55, .32], terre: [.37, .29, .20], roche: [.40, .36, .31], sable: [.23, .27, .27],
+      // Vertical pour la forêt côtière (mission du 6 décembre 2026) : g > r × 1,08 et g > b × 1,25
+      // franchement, pour que le sol organicSoil (25.125) ouvre ses brins accordés au tapis GPU.
+      herbe: [.30, .40, .16], herbeClaire: [.44, .56, .20], terre: [.37, .29, .20], roche: [.40, .36, .31], sable: [.23, .27, .27],
       relief: 31, echelle: 410, essence: 'conifere', densite: .35, marge: 1120, eau: -58, pacifique: true
     }
   };
   const PUBLICITES = [[.86, .12, .08], [.98, .78, .10], [.10, .28, .70], [.06, .52, .30], [.95, .95, .92], [.08, .08, .09], [.92, .40, .06], [.40, .14, .55]];
+  // Anti-cartoon (mode organique, mission du 6 décembre 2026) : les couleurs des panneaux et des spectateurs
+  // vieillissent vers des pigments d'affiche délavés par le soleil (45 % vers la luminance). L'oracle historique
+  // et les témoins gélés gardent leurs couleurs saturées : la fanaison ne vaut qu'en jeu.
+  function pubFanee(b, organique) {
+    if (!organique) return b;
+    const lum = (b[0] + b[1] + b[2]) / 3;
+    return [b[0] + (lum - b[0]) * .45, b[1] + (lum - b[1]) * .45, b[2] + (lum - b[2]) * .45];
+  }
   // Recettes FERRO du pilote Val-Brûlé, dont la roche est aussi utilisée par M1 en montagne. Les marquages
   // de piste gardent leur matière historique et les glissières leur métal galvanisé ; 24 est une tôle peinte.
   const MATIERES_PILOTES = Object.freeze({ asphalte: 21, beton: 22, roche: 23, metalPeint: 24 });
@@ -403,8 +413,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       }
       return col;
     };
-    const blanc = [.86, .86, .83], rouge = [.74, .09, .07], blancBordure = [.90, .90, .87];
-    const rougeVirage = [.82, .025, .02], blancVirage = [.98, .99, .96];
+    // Anti-cartoon (mission du 6 décembre 2026, mode organique) : peintures désaturées vers de vrais pigments
+    // routiers — blanc zinc et rouge oxyde au lieu du rouge d'affiche. L'oracle historique garde ses aplats.
+    const blanc = organique ? [.70, .69, .63] : [.86, .86, .83], rouge = organique ? [.55, .10, .075] : [.74, .09, .07], blancBordure = organique ? [.76, .75, .69] : [.90, .90, .87];
+    const rougeVirage = organique ? [.60, .045, .04] : [.82, .025, .02], blancVirage = organique ? [.82, .82, .76] : [.98, .99, .96];
     const enrobe = bandesEnrobe(c, 2 * w - .6);
     const bandes = [
       ['jupe', -1], ['herbe', -1], ['bord', -1], ['ligne', -1], ...Array.from({ length: enrobe }, (_, q) => ['asphalte', 0, q]),
@@ -448,15 +460,20 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     function teinteBord(x,z,part) {
       const t=fbm((.82*x+.57*z)/91,(.82*z-.57*x)/91,c.graine+391,2);
       const fin=organique ? fbm(x/17,z/17,c.graine+733,2) : .5;
+      // Seconde échelle organique (mission du 6 décembre 2026) : les taches d'humidité et les clairières
+      // se lisent à 25 m comme à 250 m ; hors mode organique, repli constant, couleurs d'oracle intactes.
+      const fin2=organique ? fbm(x/61+.31,z/61-.17,c.graine+734,2) : .5;
       const e=ecologie?.echantillonner(x,z,habitat);
-      return part===0 ? teinter(paletteRoute,t,fin,e) : part===1 ? teinter(paletteB,t,fin,e) : melange(teinter(paletteRoute,t,fin,e),teinter(voisineRoute || paletteB,t,fin,e),part);
+      return part===0 ? teinter(paletteRoute,t,fin,e,fin2) : part===1 ? teinter(paletteB,t,fin,e,fin2) : melange(teinter(paletteRoute,t,fin,e,fin2),teinter(voisineRoute || paletteB,t,fin,e,fin2),part);
     }
-    function teinter(p,t,fin,e) {
+    function teinter(p,t,fin,e,fin2) {
         let col=p.aride?melange(p.terre,p.sable,t):p.volcanique?melange(p.terre,p.herbe,lisse(.34,.78,t)):melange(p.herbe,p.herbeClaire,.19+.56*t);
         if (e) col=couleurPrairie(p,col,e);
         if (organique) {
-          const nu = .84 + .32 * fin;
+          const nu = (.82 + .22 * fin) * (.92 + .16 * (fin2 === undefined ? .5 : fin2));
           col = [col[0] * nu, col[1] * nu, col[2] * nu];
+          // Poches humides : l'herbe riche fonce et verdit, comme sur le vrai terrain.
+          if (e && e.herbe > .55) col = [col[0] * .94, col[1] * 1.03, col[2] * .92];
         }
         return col;
       }
@@ -533,6 +550,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const q = bandes[b][2], de = 2 * w - .6;
             d0 = q === 0 ? -w + .3 : -w + .3 + de * q / enrobe; d1 = q === enrobe - 1 ? w - .3 : -w + .3 + de * (q + 1) / enrobe;
             y0 = (f.y - Math.max(-w,Math.min(w,d0)) * tanDevers); y1 = (f.y - Math.max(-w,Math.min(w,d1)) * tanDevers); mat = matAsphalte; col = couleurEnrobe;
+            // Gomme de la trajectoire idéale (mission du 6 décembre 2026, mode organique) : l'asphalte fonce
+            // là où les pneus passent, ligne de circuit.js. Hors mode organique, la chaussée reste uniforme.
+            if (organique && c.ligne) {
+              const g = Math.exp(-((((d0 + d1) / 2 - c.ligne[f.i]) / 1.7) ** 2));
+              if (g > .02) { const l = 1 - .26 * g; col = [col[0] * l, col[1] * l * .99, col[2] * l * .97]; }
+            }
           }
           else {
             const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = (f.y - bord * w * tanDevers);
@@ -597,6 +620,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               y1 = yBord + (avec ? hautVibreur : basBord) + dBordBank;
               if (avec) {
                 mat = 14.25; col = reperes && reperes.vibreurs[f.i] ? (tranche ? rougeVirage : blancVirage) : (tranche ? rouge : blancBordure);
+                // Patine organique : poussière de gomme et salissure qui montent le long des tranches,
+                // jamais sur l'oracle historique.
+                if (organique) { const salissure = .86 + .26 * bruit(distance / 11, 23, c.graine + 1049); col = [col[0] * salissure, col[1] * salissure * .985, col[2] * salissure * .94]; }
               } else if (surPont) { mat = MATIERES_PILOTES.beton; col = betonPont; } else if (enneige) { mat = 25; col = [.62, .68, .76]; } else { mat = 8; }
             } else if (type === 'herbe') {
               d0 = bord * (enneige ? Math.min(ext, w + largeurBord + 3.8) : w + 1.2); d1 = bord * ext;
@@ -1989,7 +2015,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     return { candidats, gradins };
   }
-  function tribune(liste, loin, f, site, r, avecPublic) {
+  function tribune(liste, loin, f, site, r, avecPublic, organique) {
     // Gradins face à la piste, côté gauche (cote −1) ou droit (+1), alignés sur la ligne droite.
     const { recul, cote, longueur, marches, profondeur, haut, y:y0 } = site, rot = capRot(f.a);
     const vers = (d, h, l = 0) => [f.x + f.r[0] * d + f.t[0] * l, y0 + h, f.z + f.r[2] * d + f.t[2] * l];
@@ -2004,7 +2030,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // mais les boîtes ne sont pas posées.
       for (let k = -longueur / 2 + .6; k < longueur / 2 - .4; k += .62) {
         if (r() < .22) continue;
-        const silhouette = { shape: 'box', p: vers(d + cote * .1, (m + 1) * haut + .34, k), s: [.42, .68, .36], r: rot, mat: 18, color: PUBLICITES[Math.floor(r() * PUBLICITES.length)].map(v => v * (.6 + r() * .4)) };
+        const silhouette = { shape: 'box', p: vers(d + cote * .1, (m + 1) * haut + .34, k), s: [.42, .68, .36], r: rot, mat: 18, color: pubFanee(PUBLICITES[Math.floor(r() * PUBLICITES.length)], organique).map(v => v * (.6 + r() * .4)) };
         if (!avecPublic) liste.push(silhouette);
       }
       // au loin, la marche et sa foule en un bloc ; avec le public, la marche seule (les silhouettes restent des corps)
@@ -2024,7 +2050,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (k===-longueur/2 || k+12>longueur/2) loin.push(pilier);
     }
     // bandeau coloré sous le toit
-    const teinte = PUBLICITES[Math.floor(r() * 4)];
+    const teinte = pubFanee(PUBLICITES[Math.floor(r() * 4)], organique);
     liste.push({ shape: 'box', p: vers(recul - cote * .9, hToit-.5, 0), s: [longueur + 2, .9, .12], r: rot, mat: 16, color: teinte });
   }
 
@@ -2664,24 +2690,31 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           continue;
         }
         if (ovale && Sstand && f0.s<Sstand.fin+c.pas*PAS_G && f0.s+c.pas*PAS_G>Sstand.debut-c.pas*PAS_G) continue;
+        // Patine du galvanisé (mode organique, mission du 6 décembre 2026) : le zinc fonce et la rouille
+        // passe en traînes selon le tronçon ; l'oracle historique garde son métal clair.
+        const patine = organique ? .80 + .30 * bruit(f0.s / 29, 31, c.graine + 1061) : 1;
         const objets = [
-          { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: 0, color: [.74, .76, .78], detail: 1 },
-          { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: 0, color: [.5, .52, .54], detail: 2 }
+          { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: 0, color: [.74 * patine, .76 * patine * .99, .78 * patine * .95], detail: 1 },
+          { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: 0, color: [.5 * patine, .52 * patine * .97, .54 * patine * .92], detail: 2 }
         ];
         marquerSolide(objets[0], 'glissiere'); marquerSolide(objets[1], 'poteau-glissiere');
         if (reperes && reperes.glissieres[f0.i] === cote) {
-          objets[0].color = Math.floor(f0.s / 16) % 2 ? [.82, .025, .02] : [.98, .99, .96];
+          const vif = Math.floor(f0.s / 16) % 2;
+          objets[0].color = organique ? (vif ? [.60, .045, .04] : [.82, .82, .76]) : (vif ? [.82, .025, .02] : [.98, .99, .96]);
           objets[0].repereVirage = { type: 'glissiere', s: f0.s, cote };
         }
         const loin = [objets[0]];
         // panneaux publicitaires sur les lignes droites (sauf front de mer marseillais)
         const panneau = paysages ? alea(g ^ Math.imul(indiceOrigine+i, 18433) ^ cote) : r;
         if (c.id !== 'marseille' && Math.abs(f0.k) < 1 / 500 && ((indiceOrigine+i) / PAS_G) % 9 === 4 && panneau() < .7) {
-          const coul = PUBLICITES[Math.floor(panneau() * PUBLICITES.length)], coul2 = PUBLICITES[Math.floor(panneau() * PUBLICITES.length)];
+          // Tôle peinte patinée (mission du 6 décembre 2026) : matière 24 ; le blanc pur des affiches
+          // devient un ivoire délavé en mode organique. L'oracle historique garde la matière 16.
+          const pubTeinte = () => { const b = PUBLICITES[Math.floor(panneau() * PUBLICITES.length)]; return organique && b[0] > .9 && b[1] > .9 && b[2] > .85 ? [.78, .77, .71] : b; };
+          const coul = pubFanee(pubTeinte(), organique), coul2 = pubFanee(pubTeinte(), organique);
           const pp = [milieu[0] - az[0] * cote * .18, milieu[1] + 1.25, milieu[2] - az[2] * cote * .18];
-          objets.push({ shape: 'box', p: pp, s: [long * .9, .9, .06], r: rot, mat: 16, color: coul });
+          objets.push({ shape: 'box', p: pp, s: [long * .9, .9, .06], r: rot, mat: organique ? 24 : 16, color: coul });
           marquerSolide(objets[objets.length - 1], 'publicite');
-          objets.push({ shape: 'box', p: [pp[0] - az[0] * cote * .04, pp[1] + .12, pp[2] - az[2] * cote * .04], s: [long * .55, .26, .03], r: rot, mat: 16, color: coul2 });
+          objets.push({ shape: 'box', p: [pp[0] - az[0] * cote * .04, pp[1] + .12, pp[2] - az[2] * cote * .04], s: [long * .55, .26, .03], r: rot, mat: organique ? 24 : 16, color: coul2 });
           loin.push(objets[objets.length - 2]);
         }
         // lot 22F : le parapet d'un vide, le muret ou les balises d'un fossé remplacent la glissière ; le hasard du décor
@@ -2915,7 +2948,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (const [metres, barres] of (nouveauRepere ? [] : [[150, 3], [100, 2], [50, 1]])) {
         const f = cadre(c, Math.round((entree * c.pas - metres) / c.pas)), yb = hauteurRoute(f, ext * w, w);
         const p = pointPlan(f, ext * (w + 3.2), yb), rot = capRot(f.a);
-        const objets = [{ shape: 'box', p: [p[0], p[1] + 1.3, p[2]], s: [.08, 1.5, 1.2], r: rot, mat: 16, color: [.93, .93, .9] },
+        // Tôle peinte patinée (mission du 6 décembre 2026) : matière 24 et ivoire délavé au lieu du
+        // blanc aveuglant, en mode organique ; l'oracle historique garde la matière 16 et son blanc pur.
+        const objets = [{ shape: 'box', p: [p[0], p[1] + 1.3, p[2]], s: [.08, 1.5, 1.2], r: rot, mat: organique ? 24 : 16, color: organique ? [.78, .77, .72] : [.93, .93, .9] },
           { shape: 'cylinder', p: [p[0], p[1] + .3, p[2]], s: [.08, .6, .08], mat: 0, color: [.5, .5, .5] }];
         marquerSolide(objets[0], 'repere-freinage'); marquerSolide(objets[1], 'repere-freinage');
         for (let b = 0; b < barres; b++) objets.push({ shape: 'box', p: [p[0] - f.t[0] * .05, p[1] + .85 + b * .38, p[2] - f.t[2] * .05], s: [.03, .18, 1.0], r: rot, mat: 16, color: [.07, .07, .08] });
@@ -3046,7 +3081,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (const { f, t, disponible } of candidats) {
         const objets = [], loin = [];
         // Le tirage des silhouettes reste identique pour les éléments suivants du décor.
-        tribune(objets, loin, f, t, r, !!gradins);
+        tribune(objets, loin, f, t, r, !!gradins, organique);
         if (!disponible) continue;
         if (Sstand) {
           for (const o of objets) emprisesVerifiees.add(o);
@@ -3058,7 +3093,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const f = cadre(c, Math.round(s / c.pas)), objets = [], loin = [];
         if (architecture) {
           const site = { x: f.x, z: f.z, sol: hauteurRoute(f, w, w) - .2, a: f.a, demiRoute: w, longueur: 60, graine: c.graine, s };
-          const batiment = B.batiments.stands(site, { detail: qualite !== 'low' });
+          const batiment = B.batiments.stands(site, { detail: qualite !== 'low', patine: organique });
           objets.push(...batiment.objets); loin.push(...batiment.loin); architecture.stands.push(site);
         } else batimentStands(objets, loin, f, w, 1, 60, th.matieres);
         const l = lotDe(f.x, f.z, f.i); l.objets.push(...objets); l.loin.push(...loin);
@@ -3071,7 +3106,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const f = cadre(c, i), L = Math.min(lim.G[i], lim.D[i]) + 1, y = hauteurRoute(f, 0, w), rot = capRot(f.a), objets = [];
         for (const cote of [-1, 1]) { const p = pointPlan(f, cote * L, y); objets.push({ shape: 'box', collision: 'pilier', p: [p[0], y + 3.4, p[2]], s: [1.4, 6.8, 1.4], r: rot, mat: 3, color: [.7, .7, .68] }); }
         objets.push({ shape: 'box', collision: 'poutre', p: [f.x, y + 7.2, f.z], s: [2.6, 1.0, 2 * L + 1.4], r: rot, mat: 3, color: [.74, .74, .72] });
-        const coul = PUBLICITES[Math.floor(r() * PUBLICITES.length)];
+        const coul = pubFanee(PUBLICITES[Math.floor(r() * PUBLICITES.length)], organique);
         for (const sens of [-1, 1]) objets.push({ shape: 'box', p: [f.x + f.t[0] * sens * 1.32, y + 7.2, f.z + f.t[2] * sens * 1.32], s: [.05, .8, 2 * L], r: rot, mat: 16, color: coul });
         const l = lotDe(f.x, f.z, i); l.objets.push(...objets); l.loin.push(...objets);
         break;
@@ -3467,7 +3502,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     if (architecture) {
       // Les détails ont leurs petits lots et leur propre bascule ; ils ne retardent pas le LOD d'une forêt.
       for (let i = 0; i < architecture.maisons.length; i++) {
-        const batiment = B.batiments.maison(architecture.maisons[i], { detail: qualite !== 'low', neige: !!(saison && saison.neige) });
+        const batiment = B.batiments.maison(architecture.maisons[i], { detail: qualite !== 'low', neige: !!(saison && saison.neige), patine: organique });
         groupes.set('architecture' + i, { objets: batiment.objets, loin: batiment.loin, bascule: 180 });
       }
       const voie = c.stands?.dBox === undefined ? B.batiments.voieService(c) : {objets:[]};
@@ -3506,7 +3541,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       ajouter(objets, loin, x, z);
       if (casesArbres) rangerArbre(objets, loin, x, z);
     }
-    const lieuxCimes = B.cimesDecor && B.cimesDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema });
+    const lieuxCimes = B.cimesDecor && B.cimesDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema, pierresProcedurales });
     const lieuxLarche = B.larcheDecor && B.larcheDecor.poser(c, { terrain, limites: lim, qualite, qualiteArbres, saison, ajouter, ajouterArbre: ajouterArbreLocal, decorCinema, neigeVolume,
       decorProgressif: options.decorProgressif, basculeDetail: qualite === 'low' && organique ? 280 : 520 });
     const lieuxMarseille = B.marseilleDecor && B.marseilleDecor.poser(c, { terrain, limites: lim, qualite, qualiteArbres, saison, ajouter, ajouterArbre: ajouterArbreLocal, decorCinema });
@@ -3803,7 +3838,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const veg=options.vegetation===true, matSol=veg ? 25.125 : 25;
       for(let k=9;k<n.sommets.length;k+=13) {
         const m=n.sommets[k];
-        if (!veg && n.surfaceType==='terrain' && (m===9 || m===23)) {
+        if (n.surfaceType==='terrain' && (m===9 || m===23)) {
           n.sommets[k] = 23;
         } else if (m===8 || m===8.125 || m===25.125 || !veg && n.surfaceType!=='accotement' && (m===3 || m===9 || m===23 || m===25)) {
           n.sommets[k]=matSol;

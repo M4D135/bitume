@@ -23,7 +23,7 @@
     foule: Object.freeze(['profil', 'off', 'on']),
   });
   const PLAFONDS_DEFINITION = Object.freeze({ '720p': 1280 * 720, '1080p': 1920 * 1080, '1440p': 2560 * 1440, native: 0 });
-  const ECHELLE_HORIZON = Object.freeze({ couloir: .75, etendu: 1.15, complet: 1.6 });
+  const ECHELLE_HORIZON = Object.freeze({ couloir: .75, etendu: 1.15, complet: 1.8 });
 
   // Brins proches → sous-ensemble grossier → prairie peinte par le champ écologique sur les nappes existantes.
   // Les portées sont nominales (projection 60°/1080 px) : au loin, aucune géométrie de brin n'est nécessaire.
@@ -32,8 +32,10 @@
   const PRAIRIE = Object.freeze({
     low: Object.freeze({ density: Object.freeze([6, 14, .125]), distance: Object.freeze([18, 32]) }),
     medium: Object.freeze({ density: Object.freeze([10, 22, .125]), distance: Object.freeze([26, 44]) }),
-    high: Object.freeze({ density: Object.freeze([15, 32, .125]), distance: Object.freeze([35, 58]) }),
-    ultra: Object.freeze({ density: Object.freeze([19, 40, .125]), distance: Object.freeze([44, 72]) }),
+    // Flore ×2 à ×3 en Fine et Extra (mission du 6 décembre 2026) : densité et portées du tapis peinte
+    // augmentent ; Moyenne et Légère gardent leurs nombres, le Mac en Moyenne doit tenir soixante images.
+    high: Object.freeze({ density: Object.freeze([26, 44, .2]), distance: Object.freeze([58, 92]) }),
+    ultra: Object.freeze({ density: Object.freeze([32, 52, .2]), distance: Object.freeze([72, 115]) }),
   });
 
   // ---------------------------------------------------------------- bornes du moteur (à ne pas dépasser)
@@ -102,8 +104,9 @@
       },
       effets: { ombres: true, halo: true, reflets: true, retroImages: true },
       decor: { matieres: true, vegetation: true },
-      lod: { bascule: 760 },  // au-delà de 760 m une canopée de 6 m tombe sous ~8 px au champ de 60° : la version
-                              // allégée ne se distingue plus ; en deçà la silhouette compte, Fine la garde
+      lod: { bascule: 1250 },  // Fine pousse le maillage jusqu'à 1 250 m (mission du 6 décembre 2026) : la
+                              // silhouette compte jusqu'au bout, le relais maillage → imposteurs des massifs
+                              // prend le relais au-delà et le gouverneur de triangles peut le redescendre sous charge
       secondaires: {
         retroviseurs: { glaces: 2, hz: 30 }, // les deux glaces réelles à pleine cadence (David, 16/11)
         partage: { hz: 60 },                 // le second joueur rendu à chaque image
@@ -224,7 +227,9 @@
     const ombresActives = options.ombres === 'profil' ? veut(p.effets.ombres, 'ombres') : options.ombres !== 'off' && !!c.ombres;
     const effets = {
       ombres: ombresActives,
-      pcss: options.ombres === 'ultra' && ombresActives,
+      // PCSS en Fine (mission du 6 décembre 2026) : pénombre variable pour les ombres de contact douces
+      // des « Longues Ombres » ; Extra la garde, un choix explicite medium/high de la menu la coupe.
+      pcss: (options.ombres === 'ultra' || (options.ombres === 'profil' && p.palier === 'high')) && ombresActives,
       halo,
       // Le moteur n'allume les reflets d'écran que si la capacité est ouverte ET avec le bloom
       // (wantReflections, renderer.js:2216), et le jeu les refuse par défaut sur un GPU modeste (jeu.js:1320).
@@ -378,8 +383,8 @@
   B.graphismes = {
     // Le tapis statique garde sa portée. Les brins GPU animés fournissent déjà
     // le détail de proximité : alléger progressivement la seconde couche au-delà de 5 m.
-    prairieCombinee: Object.freeze({density:Object.freeze([5,16,.125]),distance:PRAIRIE.high.distance}),
-    prairieCombineeUltra: Object.freeze({density:Object.freeze([6,18,.125]),distance:Object.freeze([84,138])}),
+    prairieCombinee: Object.freeze({density:Object.freeze([11,28,.2]),distance:PRAIRIE.high.distance}),
+    prairieCombineeUltra: Object.freeze({density:Object.freeze([14,32,.2]),distance:Object.freeze([115,170])}),
     PALIERS, QUALITES, OPTIONS, PROFILS, PRAIRIE, TABLE_GOUVERNEUR, NIVEAU_MAX, RESOLUTION_PALIER_4, STABILISATION, RECONSTRUCTION,
     normaliser, normaliserOptions, estPalier, profil, resoudre, capacites, melange, budget, budgets, stabiliser, etatStable,
     atmosphere, BRUME,

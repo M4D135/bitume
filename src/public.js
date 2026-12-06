@@ -101,7 +101,10 @@
   const PALIERS = Object.freeze({
     low: Object.freeze({ nom: 'low', cible: 300, glissieres: .12, debout: .25, bande0: [Infinity, Infinity], bande1: [Infinity, Infinity], plafond0: 0, plafond1: 0, ombre: false, niveauMin: 2 }),
     medium: Object.freeze({ nom: 'medium', cible: 450, glissieres: .15, debout: .5, bande0: [Infinity, Infinity], bande1: [19, 25], plafond0: 0, plafond1: 220, ombre: true, niveauMin: 1 }),
-    high: Object.freeze({ nom: 'high', cible: 1000, glissieres: .16, debout: 1, bande0: [84, 106], bande1: [16, 21], plafond0: 48, plafond1: 360, ombre: true, niveauMin: 0 }),
+    // Public ×10 en Fine (mission du 6 décembre 2026) : les gradins se densifient, debout compris ; la cible
+    // reste bornée par MAX_SPECTATEURS et par les places réelles des tribunes du circuit. La part des
+    // glissières baisse d'autant : leurs appuis sont comptés au circuit, la densification va aux gradins.
+    high: Object.freeze({ nom: 'high', cible: 4500, glissieres: .09, debout: 1, bande0: [84, 106], bande1: [16, 21], plafond0: 64, plafond1: 560, ombre: true, niveauMin: 0 }),
   });
   const palierDe = q => PALIERS[q === 'ultra' ? 'high' : q] || PALIERS.high;
 

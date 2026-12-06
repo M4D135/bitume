@@ -8,14 +8,16 @@
 (function (B) {
   'use strict';
   const TAU = Math.PI * 2, MAX_VUES = 2, MAX_HABITATS = 1536, ANCRES = 48, ECHANTILLONS = 32;
-  const PORTEE = 90, DEBUT_FONDU = 55, PORTEE_JOUR = 38, CELLULE = 48, MAX_OBJETS = 512, MAX_EMPLACEMENTS = 256;
+  const PORTEE = 90, DEBUT_FONDU = 55, PORTEE_JOUR = 38, CELLULE = 48, MAX_OBJETS = 768, MAX_EMPLACEMENTS = 256;
   const PREPARATION = 'faune';
   const BUDGETS = Object.freeze({
     off: Object.freeze({ abeilles: 0, insectes: 0, lucioles: 0, objetsJour: 0, objetsNuit: 0 }),
     low: Object.freeze({ abeilles: 2, insectes: 0, lucioles: 6, objetsJour: 10, objetsNuit: 12 }),
     medium: Object.freeze({ abeilles: 5, insectes: 3, lucioles: 16, objetsJour: 34, objetsNuit: 32 }),
-    high: Object.freeze({ abeilles: 12, insectes: 8, lucioles: 64, objetsJour: 84, objetsNuit: 128 }),
-    ultra: Object.freeze({ abeilles: 32, insectes: 16, lucioles: 256, objetsJour: 208, objetsNuit: 512 }),
+    // Faune ×10 en Fine et Extra (mission du 6 décembre 2026) : objetsJour = abeilles × 5 + insectes × 3,
+    // objetsNuit = lucioles × 2 ; les réserves par vue et MAX_OBJETS couvrent l'Extra.
+    high: Object.freeze({ abeilles: 50, insectes: 30, lucioles: 160, objetsJour: 340, objetsNuit: 320 }),
+    ultra: Object.freeze({ abeilles: 80, insectes: 40, lucioles: 300, objetsJour: 520, objetsNuit: 600 }),
   });
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const lisse = (a, b, n) => { const t = clamp((n - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -174,7 +176,7 @@
     return { champs: new Float64Array(3 * 16), nombreChamps: 0, champsModifies: false, dernierTemps: null, selectionTemps: -Infinity, x: Infinity, z: Infinity, nombre: 0, generation: 0, epoque: 0,
       indices: new Int32Array(ANCRES).fill(-1), distances: new Float64Array(ANCRES), proprietaires: new Int32Array(nombreHabitats * 8).fill(-1),
       ecrits: new Int32Array(MAX_EMPLACEMENTS), nEcrits: 0,
-      abeilles: pool('abeille', 32, 5), insectes: pool('insecte', 16, 3), lucioles: pool('luciole', MAX_EMPLACEMENTS, 2),
+      abeilles: pool('abeille', 96, 5), insectes: pool('insecte', 48, 3), lucioles: pool('luciole', 300, 2),
       stats: { abeilles: 0, insectes: 0, lucioles: 0, objets: 0, habitats: 0, requetes: 0, horsChamp: 0 } };
   }
   // creer(c, decor) seul prépare puis crée ; creer(c, decor, preparation) reprend les habitats
@@ -240,13 +242,15 @@
     p.population = 0;
     // Une poche possède sa population propre. Le réglage est un plafond, il ne remplit
     // pas artificiellement les zones pauvres et ne crée jamais d'individus hors habitat.
+    // Vingt foyers au plus par espece et par vue (mission du 6 décembre 2026, faune ×10 en Fine) :
+    // les budgets high et ultra puisent dans plus de poches, sans jamais inventer d'individus.
     for (let individu = 0; individu < 8; individu++) {
       let foyers = 0;
       for (let j = 0; j < v.nombre; j++) {
         if (v.distances[j] >= p.portee * p.portee) break;
         const id = v.indices[j], h = etat.habitats[id];
         if (!h[p.capacite]) continue;
-        if (p.especes !== 'luciole' && ++foyers > 8) break;
+        if (p.especes !== 'luciole' && ++foyers > 20) break;
         if (individu >= h[p.capacite]) continue;
         p.disponibles[p.population++] = id * 8 + individu;
         if (p.population === p.slots.length) return;

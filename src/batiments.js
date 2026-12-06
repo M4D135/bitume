@@ -3,6 +3,20 @@
 (function (B) {
   'use strict';
   const gris = [.45, .48, .49], acier = [.34, .38, .40], vitre = [.12, .23, .27], noir = [.075, .08, .085];
+  // Patina (mode organique, mission du 6 décembre 2026) : l'acier fonce, le verre perd son bleu plastiques,
+  // le béton se patine volume par volume. Les couleurs vives (enseignes d'équipe, marquages) sont épargnées ;
+  // l'oracle historique et les témoins gélés gardent leurs teintes neuves. Hasard déterministe, jamais
+  // Math.random : la reproductibilité stricte du décor est tenue par verifications/lieux-organiques.test.mjs.
+  function patiner(objets, hasard) {
+    for (const o of objets) {
+      const c = o.color;
+      if (!c || !c.length) continue;
+      const sat = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+      if (sat > .14) continue;
+      const f = .84 + .24 * hasard(Math.round(o.p[0] * 7 + o.p[2] * 13));
+      o.color = [c[0] * f, c[1] * f * .995, c[2] * f * .96];
+    }
+  }
   const MURET = Object.freeze({ recul: 6.2, epaisseur: .5, epaisseurLisse: .54 });
   function hache(n) { n = Math.imul(n ^ n >>> 16, 0x45d9f3b); n = Math.imul(n ^ n >>> 16, 0x45d9f3b); return ((n ^ n >>> 16) >>> 0) / 4294967296; }
   function chantier(site, genre, detail) {
@@ -122,6 +136,7 @@
     // en seconde voie de service. Le pilote s'arrête toujours dans c.stands, sur le bord de la chaussée.
     boite(0,.55,w+MURET.recul,[l+30,1.1,MURET.epaisseur],[.82,.82,.8],3,'muret','muret',true);
     boite(0,1.2,w+MURET.recul,[l+30,.2,MURET.epaisseurLisse],[.86,.12,.08],16,'lisse-muret','muret',true);
+    if (options.patine) patiner(t.proche, t.hasard);
     return { objets:t.proche, loin:t.loin };
   }
 
@@ -170,6 +185,7 @@
       for(const cote of [-1,1])tube([porteX+cote*1.02,bas,-w/2-1.35],[porteX+cote*1.02,2.5,-w/2-1.35],.14,bois,10,'poteau-porche','pilier');
       auvent(porteX,2.48,-w/2-.65,2.6,profondeur,options.neige?[.84,.87,.89]:bois,'toit');
     }
+    if (options.patine) patiner(t.proche, t.hasard);
     return {objets:t.proche,loin:t.loin};
   }
 

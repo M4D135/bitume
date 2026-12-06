@@ -3395,11 +3395,20 @@
   // plus nette d'un coup. En pleine conduite, le changement attend donc un arrêt — grille et feux, pause, résultats,
   // séance suivante (resolutionDifferee, appliquée par la boucle) ; les autres effets du palier suivent à l'image.
   let resolutionMoteur = null, plafondMoteur = null, resolutionDifferee = false;
+  // Fine (palier high) en définition « profil » : la définition Native 4K/Retina s'applique (décision David,
+  // 6 décembre 2026) — aucun plafond de pixels sur une machine de bureau. Xbox, mobile et GPU modeste gardent
+  // leur budget borné, et tout choix manuel de définition (720p, 1080p, 1440p, native) reste prioritaire.
+  function plafondPixelsProfil(P) {
+    if (P.rendu.plafondPixels !== null) return P.rendu.plafondPixels;
+    // Les suites évaluent des blocs de jeu isolés : consoleXbox peut y être absent, typeof le protège.
+    const xbox = typeof consoleXbox !== 'undefined' && consoleXbox;
+    return P.palier === 'high' && !xbox && !gpuModeste ? 0 : (rendu?.plafondInitial || 0);
+  }
   function appliquerPalier() {
     if (!rendu) return;
     const P = profilDe(session);
     resolutionMoteur = P.rendu.resolution;
-    const plafond = P.rendu.plafondPixels === null ? (rendu.plafondInitial || 0) : P.rendu.plafondPixels;
+    const plafond = plafondPixelsProfil(P);
     plafondMoteur = plafond;
     resolutionDifferee = false;
     if (rendu.setMaxPixels) rendu.setMaxPixels(plafond);
@@ -3411,7 +3420,7 @@
   }
   function appliquerPalierEnCourse(S) {
     const P = profilDe(session);
-    const plafond = P.rendu.plafondPixels === null ? (rendu?.plafondInitial || 0) : P.rendu.plafondPixels;
+    const plafond = plafondPixelsProfil(P);
     if (rendu && conduiteEnCours(S) && (P.rendu.resolution !== resolutionMoteur || plafond !== plafondMoteur)) { resolutionDifferee = true; return; }
     appliquerPalier();
   }
@@ -4664,6 +4673,7 @@
       contexte.hauteur = canvas.height; contexte.aspect = canvas.width / Math.max(1, canvas.height);
       contexte.vuesSecondaires = S.fauneSecondaires;
       contexte.nuit = S.nature ? S.nature.ambiance.nuit : 0; contexte.pluie = meteo.pluie || 0;
+      contexte.charge = B.budgetTriangles ? B.budgetTriangles.facteur() : 1;
       B.animaux.dessiner(S.animaux, S.tRendu, contexte, sortie);
       B.colonies?.dessiner(S.animaux.colonies, S.tRendu, contexte, sortie);
       B.colonies?.dessiner(S.animaux.colonies?.patures, S.tRendu, contexte, sortie, S.animaux);
@@ -4834,21 +4844,44 @@
     const fovea = vis && opt.foveal ? B.visibiliteRaycast.calculerFovea(vis, c, suivie?.etat, cam, aspectVue) : null;
     if (vis && opt.raycast) B.visibiliteRaycast.occulter(vis, cam, aspectVue, { vue, sousCouvert: sousVoute });
     const herbe = P.decor.vegetationQualite;
-    let herbeActive = true, couverture = P.groundCover;
+    let herbeActive = true, couverture = P.groundCover, tapisGPU = false;
     if (scene.decor.saison && scene.decor.saison.neige) { herbeActive = false; couverture = { density: [0, 1, 0], distance: [0, 1] }; }
     if (herbeActive && scene.enrichi && !saisonLocale?.neige && (herbe === 'ultra' || (herbe === 'high' && P.palier === 'high')) && rendu.gpu?.device) {
       const i = indexVue(S);
       const prairie = scene.prairies[i] || (scene.prairies[i] = B.herbeGPU.creer(rendu, scene.decor));
       S.foulePublic = prairie.preparer(S.foulePublic, S.sillage?.sources, meteo, herbe, opt.foveal ? vis?.directionRegard : null, vue === 'cockpit');
-      couverture = herbe === 'ultra' ? B.graphismes.prairieCombineeUltra : B.graphismes.prairieCombinee;
+      // Le tapis GPU seul dessine les brins en Fine et Extra (mission du 6 décembre 2026) : les brins
+      // maillés redondants sont coupés et prairieProche ne garde que le sous-bois par-dessus le tapis.
+      tapisGPU = true;
+      couverture = { density: [0, 1, 0], distance: [0, 1] };
     }
     let masquePrairie=B.prairieProche?.masque(scene.decor,cam,aspectVue,
-      herbeActive&&scene.enrichi&&!saisonLocale?.neige?herbe:'off',false,S.prairieProche||(S.prairieProche={}),opt.raycast?vis?.masqueLots:null);
+      herbeActive&&scene.enrichi&&!saisonLocale?.neige?herbe:'off',false,S.prairieProche||(S.prairieProche={}),opt.raycast?vis?.masqueLots:null,tapisGPU);
     if (scene.enrichi && rendu.gpu?.device && B.foretsOcta) {
       const i = indexVue(S);
+      // Recul massif de la bascule maillage → imposteurs en Fine (mission du 6 décembre 2026) : le maillage
+      // tient jusqu'à 420 m au lieu de 170 m ; le gouverneur de triangles peut le redescendre sous surcharge.
+      B.foretsOcta.etat.facteurRelais = (P.palier === 'high' ? 420 : 170) * (B.budgetTriangles ? B.budgetTriangles.facteur() : 1);
       const octa = scene.octas[i] ||= B.foretsOcta.creer(rendu);
       masquePrairie = octa.preparer(scene.decor, cam, canvas.width, canvas.height, masquePrairie, S.foulePublic, S.ambianceImage, P.windStrength, haloInt);
       S.foulePublic = octa.fx;
+    }
+    // Gouverneur spatial d'équilibrage des triangles (mission du 6 décembre 2026) : pèse le budget soumis à
+    // cette position (vue principale et deux glaces), lisse les pics et enrichit les secteurs creux par un
+    // facteur de densité que lisent l'herbe GPU, les animaux et le relais des forêts. Seule la session
+    // principale gouverne ; l'écran partagé J2 hérite de son gouverneur.
+    if (S === session && B.budgetTriangles) {
+      const gouv = S.gouv || (S.gouv = B.budgetTriangles.creer());
+      const iGouv = indexVue(S);
+      B.budgetTriangles.peser(gouv, {
+        palier: P.palier,
+        herbe: scene.prairies?.[iGouv]?.mots || 0,
+        publicN: scene.public?.n || 0,
+        animaux: S.animaux && reglages.faune !== 'off' && B.animaux ? (B.animaux.stats(S.animaux, iGouv)?.vue?.objets || 0) : 0,
+        vues: 1 + (glacesVives(S, vue) ? 2 : 0),
+      });
+      B.budgetTriangles.activer(gouv);
+      B.budgetTriangles.regler(gouv, Math.min(.25, dtImage || 0), (dtImage || 0) * 1000);
     }
     const ombresVue = B.ombres.preparer(etatOmbres, P, cam, poses, co.voitures.length, suivie.id, ombreDebut, ombreFin, (S.banc ? S.banc.qualite : reglages.qualite) === 'auto' ? palier.n : -1, horlogeReelle);
     const tDraw = B.mesures.actif ? performance.now() : 0;
@@ -8169,6 +8202,7 @@
         if (interruption()) throw { motif: interruption() };
         if (!rendu.gpu) throw { motif: 'rendu_webgl2' };
         const essai = await A.mesurerWebGPU({ device: rendu.gpu.device, largeur: canvas.width, hauteur: canvas.height,
+          plafond: A.plafondPour(appareil),
           annule: () => !!interruption(), progression(texte, fraction) {
             if (interruption()) return;
             if (Number.isFinite(fraction)) jauge.value = clamp(fraction, 0, 1);
@@ -8463,7 +8497,9 @@
     });
   }
   const outilsJeu = { get session() { return session; }, get rendu() { return rendu; }, get ecran() { return ecran; }, reglages, CATALOGUE, avancer, banc, reference, detecterGraphismes,
-    get terrainGlaces() {return {octetsPartages:retro.rendu?.stats.nappeSharedBytes||0,triangles:retro.rendu?.stats.nappeTriangles||0};},
+    // trianglesTotal : tous les triangles soumis au GPU par la dernière glace dessinée (scène, voitures et
+    // passes fx confondus) ; le profil de carte (tools/qualification) les compte pour les deux glaces.
+    get terrainGlaces() {return {octetsPartages:retro.rendu?.stats.nappeSharedBytes||0,triangles:retro.rendu?.stats.nappeTriangles||0,trianglesTotal:retro.rendu?.stats.triangles||0};},
     // ce que le banc et le contrôle visuel vérifient sans toucher au jeu : la scène installée et le profil résolu
     get menuArcade() { return menuArcade.stats(); },
     get scene() { return scene; }, get profil() { return profilDe(session); }, get ancre() { return etatProfils.decor; },

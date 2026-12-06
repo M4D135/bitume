@@ -35,13 +35,15 @@
   const PALIERS_DENSE = Object.freeze({
     low: PALIERS.low,
     medium: Object.freeze({ stations: 220, herbes: 4, fougeres: 2, fleurs: 0, taillis: 1.15, mat: 27, sol: 25, groupes: 16, familles: ['herbes', 'fougères', 'taillis'] }),
-    high: Object.freeze({ stations: 380, herbes: 5, fougeres: 3, fleurs: 4, taillis: 1.65, mat: 27, sol: 25, groupes: 16, familles: ['herbes', 'fougères', 'fleurs', 'taillis'] }),
-    ultra: Object.freeze({ stations: 460, herbes: 6, fougeres: 4, fleurs: 5, taillis: 2.0, mat: 27, sol: 25, groupes: 16, familles: ['herbes', 'fougères', 'fleurs', 'taillis'] }),
+    // Flore ×2 à ×3 en Fine et Extra (mission du 6 décembre 2026) : sous-bois, fougères, fleurs et
+    // lisières franchement denses ; Moyenne et Légère gardent leurs nombres pour le Mac en Moyenne.
+    high: Object.freeze({ stations: 560, herbes: 7, fougeres: 5, fleurs: 6, taillis: 2.2, mat: 27, sol: 25, groupes: 16, familles: ['herbes', 'fougères', 'fleurs', 'taillis'] }),
+    ultra: Object.freeze({ stations: 700, herbes: 9, fougeres: 6, fleurs: 7, taillis: 2.8, mat: 27, sol: 25, groupes: 16, familles: ['herbes', 'fougères', 'fleurs', 'taillis'] }),
   });
   const TAPIS_DENSE = Object.freeze({
     medium: Object.freeze({ densite: 22, terrain: .35, maximum: 22000, maillages: [8, 128, 512], variantes: 2, plafonner: true }),
-    high: Object.freeze({ densite: 44, terrain: .65, maximum: 30000, maillages: [8, 128, 512], variantes: 2, plafonner: true }),
-    ultra: Object.freeze({ densite: 64, terrain: .90, maximum: 36000, maillages: [8, 128, 512, 1024], variantes: 2, plafonner: true }),
+    high: Object.freeze({ densite: 80, terrain: 1.2, maximum: 55000, maillages: [8, 128, 512], variantes: 2, plafonner: true }),
+    ultra: Object.freeze({ densite: 120, terrain: 1.7, maximum: 80000, maillages: [8, 128, 512, 1024], variantes: 2, plafonner: true }),
   });
 
   // Biomes réellement dessinés par le décor (mêmes noms que THEMES de decor.js). Un biome absent retourne des lots vides.
@@ -446,7 +448,7 @@
       const sol = bord - .015 + u * (.015 - .02 * (ext - w - 1.2));
       const objet = { shape: famille + '-val', p: [x, sol + taille[1] / 2 - .025, z], s: taille,
         r: [0, angle, 0], mat, color };
-      if (qualite !== 'low' && famille === 'herbes') objet.windResponsive = true;
+      if (qualite !== 'low' && famille === 'herbes') { objet.windResponsive = true; if (organique) objet.groundCover = true; }
       const cle = Math.floor(i * c.pas / 420);
       let lot = groupes.get(cle); if (!lot) groupes.set(cle, lot = { objets: [], loin: [] });
       lot.objets.push(objet); lot.loin.push({ ...objet, shape: famille + '-val-loin' });

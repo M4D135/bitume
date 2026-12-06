@@ -3,7 +3,9 @@
 (function (B) {
   'use strict';
   const TAU = Math.PI * 2, MAILLE = 32, OISEAUX = 9, INSECTES = 99;
-  const BUDGETS = {off:[0,0,0],low:[6,2,4],medium:[18,6,12],high:[40,16,24],ultra:[64,32,40]};
+  // Faune des colonies ×10 en Fine et Extra (mission du 6 décembre 2026) : oiseaux, insectes et
+  // troupeaux le long de tous les tracés ; Moyenne et Légère gardent leurs nombres.
+  const BUDGETS = {off:[0,0,0],low:[6,2,4],medium:[18,6,12],high:[180,60,120],ultra:[260,80,160]};
   const cle = (i,j) => (i+1048576)*2097152+j+1048576;
   function bruit(x) {
     x=Math.imul(x^x>>>16,0x7feb352d); x=Math.imul(x^x>>>15,0x846ca68b);

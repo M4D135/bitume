@@ -219,6 +219,10 @@
     const qualiteArbres = outils.qualiteArbres || outils.qualite;
     // La qualité historique des panneaux pilote uniquement le mobilier.
     const legere = outils.qualite !== 'medium' && outils.qualite !== 'high', fine = !legere, stats = { bandeaux: 0, affiches: 0, passerelles: 0, dangers: plan.dangers.length, objets: 0, solides: 0 };
+    // Tôle patinée en mode organique (mission du 6 décembre 2026) : matière 24 pour les bornes, chevrons,
+    // panneaux de danger et bandes de tronc ; le blanc aveuglant devient un ivoire patiné. L'oracle historique
+    // garde la matière 16 et ses blancs purs.
+    const peint = outils.organique === true, ivoire = peint ? [.78, .77, .71] : [.95, .95, .92];
     const angles = D.angles, base = D.base, cadre = D.cadre, hauteur = D.hauteurRoute;
     const marquer = D.marquerSolide || (o => o); // les outils d'oracle anciens ne construisent pas de monde PhysX
     const pointPlan = (f, d, y) => [f.x + f.r[0] * d, y, f.z + f.r[2] * d];
@@ -309,9 +313,9 @@
         const f = cadre(c, i0 - Math.round(120 / c.pas)), Lc = limiteA(f, cote) + 1.4, y = hauteur(f, cote * w, w) - .02 * (Lc - w - 1.2);
         const p = pointPlan(f, cote * Lc, y), objets = [{ shape: 'cylinder', p: [p[0], y + 1.1, p[2]], s: [.08, 2.2, .08], mat: 0, color: [.55, .56, .57] }];
         marquer(objets[0], 'panneau-danger');
-        for (const [haut, demi, couleur, avance] of [[1.0, .58, [.86, .12, .08], 0], [.62, .36, [.95, .95, .92], .03]]) for (const sg of [-1, 1]) {
+        for (const [haut, demi, couleur, avance] of [[1.0, .58, [.86, .12, .08], 0], [.62, .36, ivoire, .03]]) for (const sg of [-1, 1]) {
           const x = f.r.map(v => v * sg), z = croix(x, [0, 1, 0]), cy = y + 2.35 + (1 - haut) * .25;
-          objets.push({ shape: 'wedge', p: [p[0] + x[0] * demi / 2 - f.t[0] * avance, cy + haut / 2 - .5 + .5 * (1 - haut), p[2] + x[2] * demi / 2 - f.t[2] * avance], s: [demi, haut, .05], r: angles(x, [0, 1, 0], z), mat: 16, color: couleur });
+          objets.push({ shape: 'wedge', p: [p[0] + x[0] * demi / 2 - f.t[0] * avance, cy + haut / 2 - .5 + .5 * (1 - haut), p[2] + x[2] * demi / 2 - f.t[2] * avance], s: [demi, haut, .05], r: angles(x, [0, 1, 0], z), mat: peint ? 24 : 16, color: couleur });
           if (haut === 1) marquer(objets[objets.length - 1], 'panneau-danger');
         }
         ajouter(objets, [objets[1], objets[2]], p);
@@ -327,7 +331,7 @@
           const mur = marquer({ shape: 'box', p: m, s: [long, h, .5], r: angles(ax, ay, az), mat: 3, color: d.type === 'vide' ? [.56, .54, .5] : [.9, .9, .88] }, d.type === 'vide' ? 'parapet' : 'muret');
           objets.push(mur); loin.push(mur);
           // balise rouge et blanche tous les 8 m sur le parapet, bande peinte sur le muret
-          if (!legere) objets.push({ shape: 'box', p: [m[0], m[1] + h / 2 + .25, m[2]], s: [.12, .5, .12], r: angles(ax, ay, az), mat: 16, color: k % 2 ? [.86, .12, .08] : [.95, .95, .92] });
+          if (!legere) objets.push({ shape: 'box', p: [m[0], m[1] + h / 2 + .25, m[2]], s: [.12, .5, .12], r: angles(ax, ay, az), mat: peint ? 24 : 16, color: k % 2 ? [.86, .12, .08] : ivoire });
         } else if (d.type === 'arbres' && k % 2 === 0) {
           // un tronc tous les 16 m environ, à 2,6 à 6 m du bord : on le touche dès qu'on élargit. Résineux en montagne,
           // en Islande et sur le Pacifique (sapins, séquoias), grands feuillus ailleurs (l'allée de platanes) ; le
@@ -337,7 +341,7 @@
           const resineux = theme === 'montagne' || theme === 'pacifique' || theme === 'islande' || theme === 'baikal';
           const dd = cote * (w + 2.6 + ra() * 3.4), h = (resineuxHistorique ? 17 : 14) + ra() * 8, p = pointPlan(f, dd, hauteur(f, dd, w) - .3);
           const tronc = { shape: 'cylinder', collision: 'tronc', p: [p[0], p[1] + h * .42, p[2]], s: [h * .045, h * .84, h * .045], r: [0, 0, 0], mat: 10, color: [.30, .22, .15], detail: 1 };
-          objets.push(tronc, { shape: 'cylinder', p: [p[0], p[1] + 1.1, p[2]], s: [h * .047, .45, h * .047], mat: 16, color: [.95, .95, .92] });
+          objets.push(tronc, { shape: 'cylinder', p: [p[0], p[1] + 1.1, p[2]], s: [h * .047, .45, h * .047], mat: peint ? 24 : 16, color: ivoire });
           loin.push(tronc);
           // Même variation du houppier de près et de loin, sans consommer de tirage de pose.
           const xCm = Math.round(p[0] * 100), zCm = Math.round(p[2] * 100);
@@ -376,7 +380,7 @@
           const p = pointPlan(f, dd, sol - .3);
           const formeRoc = outils.organique && B.lieux ? B.lieux.rocherPour(c.theme, (c.graine || 1) ^ Math.imul(i, 73856093)) : 'bevel';
           const taille = t * e;
-          const roc = { shape: formeRoc, collision: 'roche', p: [p[0], p[1] + taille * .3, p[2]], s: [taille * 1.5, taille, taille * 1.15], r: [0, a, 0], mat: 9, color: roche.map(v => Math.min(1, v * e)) };
+          const roc = { shape: formeRoc, collision: 'roche', p: [p[0], p[1] + taille * .3, p[2]], s: [taille * 1.5, taille, taille * 1.15], r: [0, a, 0], mat: peint ? 23 : 9, color: roche.map(v => Math.min(1, v * e)) };
           objets.push(roc); loin.push(roc);
         } else if (d.type === 'fosse') {
           // fossé d'eau juste au-delà de la limite (w + 2,5) : on ne creuse pas le terrain ; une eau sombre affleure le
@@ -393,7 +397,7 @@
           objets.push(eau, marquer(bande(2.7, .2, 1, -.46, 9, [.26, .2, .13]), 'berge-fosse', 1, 'herbe'),
             marquer(bande(4.5, .2, 1, -.46, 9, [.26, .2, .13]), 'berge-fosse', 1, 'herbe')); loin.push(eau);
           const pb = pointPlan(f, cote * (w + 2.6), y);
-          objets.push({ shape: 'box', p: [pb[0], y + .5, pb[2]], s: [.12, 1.0, .12], mat: 16, color: [.95, .95, .92] }, { shape: 'box', p: [pb[0], y + .85, pb[2]], s: [.13, .12, .13], mat: 16, color: [.86, .12, .08] });
+          objets.push({ shape: 'box', p: [pb[0], y + .5, pb[2]], s: [.12, 1.0, .12], mat: peint ? 24 : 16, color: ivoire }, { shape: 'box', p: [pb[0], y + .85, pb[2]], s: [.13, .12, .13], mat: peint ? 24 : 16, color: [.86, .12, .08] });
           marquer(objets[objets.length - 2], 'balise-fosse');
         }
         if (objets.length) ajouter(objets, loin, objets[0].p);
@@ -401,10 +405,10 @@
       // chevrons à l'extérieur, au début de la portion, sur les vides et les murets
       if (!B.signalisationCourse && (d.type === 'vide' || d.type === 'muret')) for (let k = 0; k < 3; k++) {
         const f = cadre(c, i0 + k * 6), Lc = limiteA(f, cote) + .9, y = hauteur(f, cote * w, w), p = pointPlan(f, cote * Lc, y);
-        const ax = f.t, rot = angles(ax, [0, 1, 0], f.r), objets = [{ shape: 'box', p: [p[0], y + 1.4, p[2]], s: [1.2, .8, .05], r: rot, mat: 16, color: [.08, .08, .09] }];
+        const ax = f.t, rot = angles(ax, [0, 1, 0], f.r), objets = [{ shape: 'box', p: [p[0], y + 1.4, p[2]], s: [1.2, .8, .05], r: rot, mat: peint ? 24 : 16, color: [.08, .08, .09] }];
         marquer(objets[0], 'chevron-bord');
         // un chevron blanc (deux bandes inclinées) pointé dans le sens du virage
-        for (const sg of [-1, 1]) { const ca = Math.cos(.8), sa = Math.sin(.8) * sg; objets.push({ shape: 'box', p: [p[0] - f.r[0] * cote * .04, y + 1.4 + sg * .14, p[2] - f.r[2] * cote * .04], s: [.46, .1, .03], r: angles([ca * ax[0], sa, ca * ax[2]], [-sa * ax[0], ca, -sa * ax[2]], f.r), mat: 16, color: [.95, .95, .92] }); }
+        for (const sg of [-1, 1]) { const ca = Math.cos(.8), sa = Math.sin(.8) * sg; objets.push({ shape: 'box', p: [p[0] - f.r[0] * cote * .04, y + 1.4 + sg * .14, p[2] - f.r[2] * cote * .04], s: [.46, .1, .03], r: angles([ca * ax[0], sa, ca * ax[2]], [-sa * ax[0], ca, -sa * ax[2]], f.r), mat: peint ? 24 : 16, color: ivoire }); }
         ajouter(objets, [objets[0]], p);
       }
     }

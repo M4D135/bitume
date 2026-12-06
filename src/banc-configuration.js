@@ -111,9 +111,13 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     return somme;
   }
 
-  async function mesurer({ device, largeur, hauteur, annule = () => false, progression = () => {} }) {
+  async function mesurer({ device, largeur, hauteur, plafond = null, annule = () => false, progression = () => {} }) {
     const debut = performance.now(), mesures = [];
     let selection = 'low', texture, sommets, parametres, timer;
+    // Plafond (mission du 6 décembre 2026) : un Apple Silicon s'arrête à Moyenne, la mesure ne juge que ce
+    // que la machine peut tenir. Sans plafond, les quatre épreuves coursent comme avant.
+    const rang = { low: 0, medium: 1, high: 2, extreme: 3 };
+    const chargesJugees = plafond === null || !Number.isFinite(rang[plafond]) ? charges : charges.filter(c => rang[c.profil] <= rang[plafond]);
     function verifier() {
       if (annule()) throw Object.assign(new Error('Test interrompu'), { motif: 'annule' });
       if (performance.now() - debut >= delai) throw Object.assign(new Error('Temps de mesure écoulé'), { motif: 'delai' });
@@ -162,8 +166,8 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       // Une file déjà chargée et la première activation du pipeline restent hors mesure.
       await attendre(device.queue.onSubmittedWorkDone());
       calculVoitures(500);
-      for (const [i, charge] of charges.entries()) {
-        progression('Mesure de la configuration ' + B.autoconfig.profils[charge.profil].nom.toLowerCase() + '…', (i + .2) / charges.length);
+      for (const [i, charge] of chargesJugees.entries()) {
+        progression('Mesure de la configuration ' + B.autoconfig.profils[charge.profil].nom.toLowerCase() + '…', (i + .2) / chargesJugees.length);
         device.queue.writeBuffer(parametres, 0, new Float32Array([.8, charge.iterations, charge.echelle, 1]));
         const chauffe = await epreuve(charge, 1);
         const images = Math.min(6, Math.max(1, Math.floor(12 / Math.max(.25, chauffe))));

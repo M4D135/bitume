@@ -14,12 +14,18 @@
   const BANDES_ABORDS = Object.freeze({ foret: 38, cote: 50, montagne: 42, islande: 42, desert: 42, asie: 38, pacifique: 42, baikal: 42, fjord: 42, sierra: 42, corail: 45, marseille: 40, ovale: 46 });
   const GARDE_BORD = 4, PORTEE_VUES = 360, MAX_CHAMPS = 6;
   const QUALITES = Object.freeze(['off', 'low', 'medium', 'high', 'ultra']);
+  // Réserve du gouverneur de triangles (mission du 6 décembre 2026) : contexte.charge module les nombres à
+  // la volée sans allouer ; les seuils de distance ne bougent pas, seule la sélection s'éclaircit ou se densifie.
+  const BUDCharge = { individus: 0, proches: 0, moyens: 0, objets: 0, seuilProche: Infinity, seuilMoyen: Infinity, seuilMin: Infinity, lointainsSeuls: false };
   const BUDGETS = Object.freeze({
     off: Object.freeze({ individus: 0, proches: 0, moyens: 0, objets: 0, seuilProche: Infinity, seuilMoyen: Infinity, seuilMin: Infinity, lointainsSeuls: false }),
     low: Object.freeze({ individus: 10, proches: 0, moyens: 0, objets: 10, seuilProche: Infinity, seuilMoyen: Infinity, seuilMin: .9, lointainsSeuls: true }),
     medium: Object.freeze({ individus: 400, proches: 5, moyens: 36, objets: 700, seuilProche: 48, seuilMoyen: 9, seuilMin: .8, lointainsSeuls: false }),
-    high: Object.freeze({ individus: 400, proches: 14, moyens: 90, objets: 1400, seuilProche: 30, seuilMoyen: 6, seuilMin: .7, lointainsSeuls: false }),
-    ultra: Object.freeze({ individus: 400, proches: 28, moyens: 170, objets: 2400, seuilProche: 22, seuilMoyen: 4.5, seuilMin: .6, lointainsSeuls: false }),
+    // Faune ×10 en Fine et Extra (mission du 6 décembre 2026) : beaucoup plus d'individus simulés et d'objets
+    // rendus, seuils de proximité étendus. Moyenne et Légère gardent leurs nombres : le Mac en Moyenne doit
+    // tenir soixante images par seconde. Les réserves sont préallouées sur ultra, la borne haute.
+    high: Object.freeze({ individus: 2000, proches: 50, moyens: 360, objets: 7000, seuilProche: 38, seuilMoyen: 8, seuilMin: .7, lointainsSeuls: false }),
+    ultra: Object.freeze({ individus: 2600, proches: 64, moyens: 450, objets: 9000, seuilProche: 28, seuilMoyen: 6, seuilMin: .6, lointainsSeuls: false }),
   });
   const clamp = (n, a, b) => n < a ? a : n > b ? b : n;
   const lisse = (a, b, n) => { const t = clamp((n - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -2232,7 +2238,17 @@
   // Le booléen historique arriere ne réactive plus la moitié arrière du monde.
   function dessiner(etat, temps, contexte, sortie) {
     if (!etat || !contexte || !sortie) return 0;
-    const V = etat.vues[(contexte.vue | 0) % MAX_VUES], S = V.stats, q = QUALITE_DE[contexte.qualite] || 'off', bud = BUDGETS[q];
+    const V = etat.vues[(contexte.vue | 0) % MAX_VUES], S = V.stats, q = QUALITE_DE[contexte.qualite] || 'off';
+    const bud0 = BUDGETS[q];
+    let bud = bud0;
+    const charge = contexte.charge;
+    if (typeof charge === 'number' && charge > 0 && Math.abs(charge - 1) > 1e-6) {
+      bud = BUDCharge;
+      bud.individus = Math.round(bud0.individus * charge); bud.proches = Math.round(bud0.proches * charge);
+      bud.moyens = Math.round(bud0.moyens * charge); bud.objets = Math.round(bud0.objets * charge);
+      bud.seuilProche = bud0.seuilProche; bud.seuilMoyen = bud0.seuilMoyen; bud.seuilMin = bud0.seuilMin;
+      bud.lointainsSeuls = bud0.lointainsSeuls;
+    }
     S.qualite = q; S.animaux = S.proches = S.moyens = S.lointains = S.objets = S.horsChamp = S.minuscules = S.coupes = S.triangles = 0;
     if (!bud.objets || !contexte.camera || !contexte.camera.pos) return 0;
     const cam = contexte.camera, ex = cam.pos[0], ey = cam.pos[1], ez = cam.pos[2];

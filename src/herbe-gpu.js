@@ -2,7 +2,9 @@
    La surface découpée du décor fait autorité : même point d'échantillonnage sur CPU et GPU. */
 (function (B) {
   'use strict';
-  const N = 256, PAS = .45;
+  // Mission du 6 décembre 2026 : le tore passe à 512 × 512 cases (230 m) pour que la bande lointaine
+  // de Fine atteigne 110 m sans que le repli toroïdal du shader ne lise une mauvaise case.
+  const N = 512, MASQUE = N - 1, TUILES = (N >> 3) * (N >> 3), PAS = .45;
   function graine(x, z) {
     let h = Math.imul(x, 0x9e3779b1) ^ Math.imul(z, 0x85ebca77);
     h = Math.imul(h ^ h >>> 16, 0x7feb352d);
@@ -19,10 +21,11 @@
   // nouveau décor y donnent la même herbe à 99,7 % près (relevé en jeu du 28/11), et les cases sont rééchantillonnées
   // dans le nouveau, de la tuile la plus proche de l'œil à la plus lointaine.
   const BUDGET = 3072, AU_MOINS = 4, RAFRAICHIR = 1024;
-  // Tuiles 8 × 8 autour de celle de l'œil, de la plus proche à la plus lointaine (33 × 33, calculé une fois).
+  // Tuiles 8 × 8 autour de celle de l'œil, de la plus proche à la plus lointaine (65 × 65, calculé une fois) :
+  // la spire couvre tout le tore de 512 cases pour qu'aucune tuile ne garde l'ancien décor après une bascule.
   const SPIRALE = (() => {
     const t = [];
-    for (let dz = -16; dz <= 16; dz++) for (let dx = -16; dx <= 16; dx++) t.push([dx, dz, dx * dx + dz * dz]);
+    for (let dz = -32; dz <= 32; dz++) for (let dx = -32; dx <= 32; dx++) t.push([dx, dz, dx * dx + dz * dz]);
     t.sort((p, q) => p[2] - q[2] || p[1] - q[1] || p[0] - q[0]);
     const s = new Int8Array(2 * t.length);
     t.forEach((p, i) => { s[2 * i] = p[0]; s[2 * i + 1] = p[1]; });
@@ -34,11 +37,15 @@
   function clipmap(decorInit, envoyer) {
     let decor = decorInit;
     const rect = new Int32Array(4), tampon = new Float32Array(4096 * 8);
-    const occupe = new Uint8Array(N*N), comptes = new Uint8Array(1024);
-    const bas = new Float32Array(1024), haut = new Float32Array(1024);
-    const marque = new Uint8Array(1024), ordre = new Int8Array(4), score = new Float64Array(4);
+    const occupe = new Uint8Array(N*N), comptes = new Uint8Array(TUILES);
+    const bas = new Float32Array(TUILES), haut = new Float32Array(TUILES);
+    const marque = new Uint8Array(TUILES), ordre = new Int8Array(4), score = new Float64Array(4);
     const ext = new Float64Array(4), etendue = new Int32Array(4), cible = new Int32Array(4), plancher = new Int32Array(4);
     let generation = 0, aRafraichir = false;
+    // Portée du rectangle en cases par côté : 128 (57,6 m) en Légère et Moyenne comme autrefois ; Fine et Extra
+    // montent à 240 (108 m) pour que le tapis de 110 m ait des cases sous les pieds. La moitié du tore (128 m)
+    // n'est jamais franchie : le repli toroïdal du shader ne servirait qu'au-delà, hors de toute bande.
+    let limite = 128;
     // L'eau littorale peut avoir une découpe supplémentaire hors des triangles :
     // dans ce cas garder la racine au point précisément interrogé.
     let sonde = decor.niveauEauA ? {} : {rayonPied:0};
@@ -46,15 +53,15 @@
     let echantillons = 0;
     function remplir(x0, z0, x1, z1) {
       for (let x = x0; x < x1;) {
-        const px = x & 255, w = Math.min(x1 - x, N - px);
+        const px = x & MASQUE, w = Math.min(x1 - x, N - px);
         for (let z = z0; z < z1;) {
-          const pz = z & 255, h = Math.min(z1 - z, N - pz, Math.floor(4096 / w));
+          const pz = z & MASQUE, h = Math.min(z1 - z, N - pz, Math.floor(4096 / w));
           let i = 0;
           for (let b = z; b < z + h; b++) for (let a = x; a < x + w; a++, i += 8) {
             const g = graine(a, b);
             const X = (a + ((g & 255) + .5) / 256) * PAS, Z = (b + (((g >>> 8) & 255) + .5) / 256) * PAS;
             const s = decor.surfaceHerbe(X, Z, sonde);
-            const cellule = (b&255)*256+(a&255), tuile=((b&255)>>3)*32+((a&255)>>3);
+            const cellule = (b & MASQUE) * N + (a & MASQUE), tuile = ((b & MASQUE) >> 3) * (N >> 3) + ((a & MASQUE) >> 3);
             comptes[tuile] -= occupe[cellule]; occupe[cellule] = 0;
             if (!s) { tampon[i + 7] = 0; continue; }
             tampon[i] = s.y; tampon[i + 1] = s.normal[0]; tampon[i + 2] = s.rayonPied || 0; tampon[i + 3] = s.normal[2];
@@ -81,9 +88,9 @@
       const smax = dansArc(t, demi, Math.PI / 2) ? 1 : Math.max(s0, s1), smin = dansArc(t, demi, -Math.PI / 2) ? -1 : Math.min(s0, s1);
       ext[0] = Math.max(0, -cmin); ext[1] = Math.max(0, -smin); ext[2] = Math.max(0, cmax); ext[3] = Math.max(0, smax);
     }
-    // Étendues visées pour un rayon R (cases) : jamais en deçà de l'existant ni au-delà de la fenêtre de 128 cases.
+    // Étendues visées pour un rayon R (cases) : jamais en deçà de l'existant ni au-delà de la fenêtre de la porté.
     function viser(R) {
-      for (let k = 0; k < 4; k++) cible[k] = Math.max(etendue[k], Math.min(128, Math.ceil(ext[k] * R) + 2));
+      for (let k = 0; k < 4; k++) cible[k] = Math.max(etendue[k], Math.min(limite, Math.ceil(ext[k] * R) + 2));
       return (cible[0] + cible[2]) * (cible[1] + cible[3]);
     }
     // Plus grand rayon dont les étendues visées tiennent dans le budget (dichotomie sur des aires exactes).
@@ -96,8 +103,8 @@
     // (ax, az) : direction de la vue au sol ; demi : demi-angle horizontal de la caméra (radians). Tous deux facultatifs.
     function maj(x, z, ax = 0, az = 0, demi = 1.05) {
       const cx = Math.floor(x / PAS), cz = Math.floor(z / PAS);
-      let a = Math.max(rect[0], cx - 128), b = Math.max(rect[1], cz - 128);
-      let c = Math.min(rect[2], cx + 128), d = Math.min(rect[3], cz + 128);
+      let a = Math.max(rect[0], cx - limite), b = Math.max(rect[1], cz - limite);
+      let c = Math.min(rect[2], cx + limite), d = Math.min(rect[3], cz + limite);
       echantillons = 0;
       let budget = BUDGET;
       if (cx < a || cz < b || cx >= c || cz >= d) {
@@ -120,7 +127,7 @@
         for (let k = 0; k < 4; k++) { plancher[k] = etendue[k] + AU_MOINS; etendue[k] = cible[k]; ext[k] = 1; }
         const aire2 = (cible[0] + cible[2]) * (cible[1] + cible[3]);
         viser(rayon(aire2, budget - depense));
-        for (let k = 0; k < 4; k++) cible[k] = Math.min(128, Math.max(cible[k], plancher[k]));
+        for (let k = 0; k < 4; k++) cible[k] = Math.min(limite, Math.max(cible[k], plancher[k]));
       }
       // côtés dans l'ordre du regard ; chacun s'étend sur la largeur déjà atteinte par les précédents
       score[0] = -ax; score[1] = -az; score[2] = ax; score[3] = az;
@@ -148,7 +155,7 @@
       const na = Math.hypot(ax, az), dirige = na > 1e-6;
       for (let passe = 0; passe < 2; passe++) {
         for (let i = 0; i < SPIRALE.length; i += 2) {
-          const X = tx + SPIRALE[i], Z = tz + SPIRALE[i + 1], k = (Z & 31) * 32 + (X & 31);
+          const X = tx + SPIRALE[i], Z = tz + SPIRALE[i + 1], k = (Z & 63) * 64 + (X & 63);
           if (marque[k] === generation) continue;
           if (Math.max(8 * X, r0) >= Math.min(8 * X + 8, r2) || Math.max(8 * Z, r1) >= Math.min(8 * Z + 8, r3)) continue;
           if (passe === 0 && dirige) {
@@ -157,7 +164,7 @@
           }
           if (budget <= 0) return;
           for (let j = -1; j <= 1; j++) for (let h = -1; h <= 1; h++) {
-            const X2 = X + 32 * h, Z2 = Z + 32 * j;
+            const X2 = X + 64 * h, Z2 = Z + 64 * j;
             const x0 = Math.max(8 * X2, r0), x1 = Math.min(8 * X2 + 8, r2), z0 = Math.max(8 * Z2, r1), z1 = Math.min(8 * Z2 + 8, r3);
             if (x0 >= x1 || z0 >= z1) continue;
             remplir(x0, z0, x1, z1); budget -= (x1 - x0) * (z1 - z0);
@@ -169,15 +176,18 @@
     }
     // Un descripteur pour 64 pieds. L'enveloppe englobe aussi les pointes couchées ;
     // une ancienne altitude dans une tuile recyclée ne peut que la rendre plus conservative.
-    function visibles(v, ultra, liste) {
+    // `d2out` (facultatif) reçoit le carré de la distance tuile/œil de chaque entrée, pour le tri fovéal de
+    // gpuColor ; `grand` (facultatif) porte la bande du tapis à 512 cases (110 m) en Fine et Extra.
+    function visibles(v, ultra, liste, d2out, grand) {
       const m=v.vp, ex=v.oeil[0], ez=v.oeil[2];
       let n=0;
+      const f0=grand?512:256;
       for(let z=rect[1]>>3;z<=(rect[3]-1)>>3;z++) for(let x=rect[0]>>3;x<=(rect[2]-1)>>3;x++){
-        const k=(z&31)*32+(x&31);
+        const k=(z&63)*64+(x&63);
         if (!comptes[k]) continue;
         const X=(8*x+4)*PAS, Z=(8*z+4)*PAS, Y=(bas[k]+haut[k])*.5;
         const dx=Math.max(0,Math.abs(X-ex)-2.2), dz=Math.max(0,Math.abs(Z-ez)-2.2), d2=dx*dx+dz*dz;
-        if(d2>(256*.215)**2) continue;
+        if(d2>(f0*.215)**2) continue;
         const hy=(haut[k]-bas[k])*.5+.8;
         const w=m[3]*X+m[7]*Y+m[11]*Z+m[15];
         let visible=true;
@@ -190,8 +200,10 @@
         // Les mêmes feuilles mondiales qu'en .334. Les bandes partagent leur portée
         // avec le fondu WGSL et non avec un seuil en pixels dépendant du rétroviseur.
         for(let f=0;f<(ultra?15:11);f++){
-          const taille=f===0?256:f>=3&&f<=10?64:128;
+          const taille=f===0?f0:f>=3&&f<=10?64:128;
           if(d2>(taille*.215)**2) continue;
+          if(n+4>liste.length) break;
+          if(d2out) d2out[n>>2]=d2;
           liste[n++]=x*8; liste[n++]=z*8; liste[n++]=f; liste[n++]=taille;
         }
       }
@@ -210,7 +222,10 @@
       if (++generation > 255) { generation = 1; marque.fill(0); }
       aRafraichir = true;
     }
-    return { maj, visibles, reinitialiser, changer, get echantillons() { return echantillons; },
+    return { maj, visibles, reinitialiser, changer,
+      // Fenêtre de cases de chaque côté de l'œil (128 = 57,6 m autrefois ; 240 = 108 m en Fine et Extra).
+      fixerPortee(n) { limite = Math.max(16, Math.min(248, n | 0)); },
+      get echantillons() { return echantillons; },
       get enRafraichissement() { return aRafraichir; } };
   }
 
@@ -262,7 +277,7 @@ fn ombrage(r:vec3f)->f32 {
   let cell=tuile.xy+vec2i(i32(cellIdx&7u),i32(cellIdx>>3u));
   var v:V; v.p=vec4f(0.,0.,2.,1.); v.couleur=vec3f(0.);
   if(any(cell<vec2i(u.rect.xy))||any(cell>=vec2i(u.rect.zw))){return v;}
-  let phys=(cell&vec2i(255))*vec2i(2,1);
+  let phys=(cell&vec2i(511))*vec2i(2,1);
   let teinte=textureLoad(sol,phys+vec2i(1,0),0);
   if(teinte.w<=.001){return v;}
   let rnd=alea(hash(cell+vec2i(feuille*139+17,43+sousBrin*67)));
@@ -291,8 +306,10 @@ fn ombrage(r:vec3f)->f32 {
     souffle-=s.flux.xy*force; couche=max(couche,force);
   }
   let t=f32(vi>>1u)/2.;
-  let largeur=(1.-.72*t*t)*(.027+.031*rnd.y)*fade;
-  let hauteur=(.15+.27*rnd.y+.10*length(groupe))*(.62+.38*teinte.w)*fade;
+  // Brins plus fins et plus effilés (mission du 6 décembre 2026, chantier 1) : contre-pied de l'aplat cartoon,
+  // même budget de sommets, soixante-dix-huit pour cent de la lame concentrée vers la racine.
+  let largeur=(1.-.72*t*t)*max(.032+.036*rnd.y,dist*u.ecran.x*.95)*fade;
+  let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w)*fade;
   let pointe=groupe*.72+dir*.5+souffle;
   // Bézier quadratique : pied fixe, contrôle presque vertical, pointe libre.
   let centre=racine+n*hauteur*(t*(1.-.52*couche)-.22*t*t)+
@@ -304,9 +321,11 @@ fn ombrage(r:vec3f)->f32 {
   let normale=normalize(n+vec3f(dir.x,0.,dir.y)*(.20+.48*t)+vec3f(cote.x,0.,cote.y)*(sb*.22));
   let l=u.soleil.xyz; let ombre=ombrage(racine); let vue=vers/max(.01,dist);
   let transmission=pow(max(0.,dot(-vue,l)),3.)*(.25+.75*t)*.36;
-  let pigment=mix(teinte.rgb*.88,teinte.rgb*vec3f(1.38,1.15,.70),t*(.35+.65*rnd.y));
+  // Accord sol/herbe (mission du 6 décembre 2026) : ombre douce au pied et pointe éclairée tout en gardant
+  // la radiance moyenne calée sur la teinte verte du sol pour fondre sans couture à 110 m.
+  let pigment=mix(teinte.rgb*.82,teinte.rgb*vec3f(1.24,1.14,.88),t*(.38+.62*rnd.y));
   let eclairage=u.ambiance.rgb+ombre*u.direct.rgb*(max(.0,dot(normale,l))+vec3f(1.,.78,.41)*transmission);
-  let lin=mix(pigment*eclairage*mix(.58,1.18,t),u.brume.rgb,min(.86,1.-exp(-dist*u.brume.w)));
+  let lin=mix(pigment*eclairage*mix(.38,1.32,t),u.brume.rgb,min(.86,1.-exp(-dist*u.brume.w)));
   // FERRO 0.3.39 : la scène WebGPU est en radiance linéaire ; courbe d'affichage et vignettage se font une seule fois
   // dans post.wgsl. L'herbe rend donc sa radiance, brume comprise.
   v.couleur=max(lin,vec3f(0.));
@@ -316,17 +335,76 @@ fn ombrage(r:vec3f)->f32 {
   return vec4f(v.couleur,1.);
 }
 `;
+  // ——— Sélection fovéal (mission du 6 décembre 2026, zéro pop) ———
+  // Les tuiles sont triées par distance au œil (seaux de 8 m jusqu'à 256 m, zéro allocation par image) puis
+  // distribuées par couches : le tapis continu d'abord, du plus proche au plus lointain, puis les bandes de
+  // surdensité dans le cône du regard. Garantie : aucune tuile du tapis à moins de 35 m devant la caméra (cône
+  // large de 72°) n'est privée de sa couche, quel que soit le budget — c'est la ligne de pop du 6 décembre que
+  // cette garantie supprime. Exportée pour les tests.
+  const BACS = 33, PAS_BAC2 = 512, NEAR2 = 35*35, GARDE = 900, COS_GARDE = .30;
+  const tri = {compte:new Int32Array(BACS), debut:new Int32Array(BACS), ordre:new Int32Array(8192), pris:new Uint8Array(8192)};
+  function selectionner(liste, d2, mots, max, sortie, ox, oz, gx, gz, cosF3, cosF4, ultra) {
+    const n = mots >> 2;
+    if (!n) return 0;
+    const {compte, debut, ordre, pris} = tri;
+    compte.fill(0, 0, BACS); pris.fill(0, 0, n);
+    for (let i = 0; i < n; i++) { let b = (d2[i] / PAS_BAC2) | 0; if (b > 32) b = 32; compte[b]++; }
+    let s = 0;
+    for (let b = 0; b < BACS; b++) { debut[b] = s; s += compte[b]; }
+    compte.fill(0, 0, BACS);
+    for (let i = 0; i < n; i++) { let b = (d2[i] / PAS_BAC2) | 0; if (b > 32) b = 32; ordre[debut[b] + compte[b]++] = i; }
+    const avecRegard = gx !== 0 || gz !== 0;
+    let ec = 0;
+    const dansCone = (i, seuilCos, distMin2) => {
+      if (!avecRegard) return true;
+      const dx = (liste[i*4] + 4) * PAS - ox, dz = (liste[i*4+1] + 4) * PAS - oz, d2c = dx*dx + dz*dz;
+      if (d2c <= distMin2) return true;
+      return (dx*gx + dz*gz) / Math.sqrt(d2c) >= seuilCos;
+    };
+    const ajoute = (i) => {
+      sortie[ec*4] = liste[i*4]; sortie[ec*4+1] = liste[i*4+1]; sortie[ec*4+2] = liste[i*4+2]; sortie[ec*4+3] = liste[i*4+3];
+      pris[i] = 1; ec++;
+    };
+    // 1) le tapis garanti : chaque tuile f0 à moins de 35 m devant le regard, dans la limite de sûreté GARDE.
+    //    Le balayage est complet (pas d'arrêt sur seuil) : les seaux ne trient que la distance au moyen d'un
+    //    entier, l'ordre exact à l'intérieur d'un seau n'est pas garanti.
+    for (let j = 0; j < n && ec < GARDE; j++) {
+      const i = ordre[j];
+      if (liste[i*4+2] !== 0 || d2[i] > NEAR2) continue;
+      if (dansCone(i, COS_GARDE, 0)) ajoute(i);
+    }
+    // 2) le reste du tapis, du plus proche au plus lointain, jusqu'au budget.
+    for (let j = 0; j < n && ec < max; j++) {
+      const i = ordre[j];
+      if (liste[i*4+2] === 0 && !pris[i]) ajoute(i);
+    }
+    // 3) les bandes de surdensité, toujours du plus proche au plus lointain, dans le cône du pilote.
+    for (let j = 0; j < n && ec < max; j++) {
+      const i = ordre[j]; const f = liste[i*4+2];
+      if (pris[i]) continue;
+      if (f === 1) { if (dansCone(i, .48, 144)) ajoute(i); }
+      else if (f === 3) { if (dansCone(i, cosF3, 49)) ajoute(i); }
+      else if (ultra && f === 4) { if (dansCone(i, cosF4, 36)) ajoute(i); }
+    }
+    return ec * 4;
+  }
+
   function creer(rendu, decor) {
     const {device, format, depthFormat} = rendu.gpu;
-    const texture = device.createTexture({label:'Herbier toroïdal', size:[512,256], format:'rgba32float',
+    // Herbier 1024 × 512 texels (8 Mio) : deux texels par case, tore de 512 × 512 cases.
+    const texture = device.createTexture({label:'Herbier toroïdal', size:[1024,512], format:'rgba32float',
       usage:GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST});
     const vueSol = texture.createView(), u = new Float32Array(64 + 16 * 8);
     const uniform = device.createBuffer({size:u.byteLength, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-    // Carrés englobants des trois disques + une tuile de marge de chaque côté.
-    const liste = new Int32Array(4*(34*34+6*18*18+8*10*10));
-    // Second tableau préalloué : le tri par priorité (premier plan d'abord) se fait
-    // sans aucune allocation par image, à coût d'enveloppe strictement constant.
+    // Carrés englobants des disques de bandes + une tuile de marge de chaque côté, au maximum du tore de 512 :
+    // 64 × 64 tuiles de tapis (fenêtre de 240 cases par côté), 20 × 20 par bande intermédiaire, 12 × 12 par bande
+    // courte. 8 192 descripteurs couvrent le pire cas (5 600 tuiles en Extra) sans allocation par image.
+    const CAPACITE = 8192;
+    const liste = new Int32Array(4*CAPACITE);
+    // Second tableau préalloué : la sélection fovéal se fait sans aucune allocation par image, à coût
+    // d'enveloppe strictement constant. `dists` garde le carré de la distance de chaque descripteur.
     const listeTriee = new Int32Array(liste.length);
+    const dists = new Float32Array(CAPACITE);
     const tuiles = device.createBuffer({size:liste.byteLength, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
     const map = clipmap(decor, (x,z,w,h,t) => device.queue.writeTexture({texture, origin:[x*2,z]}, t,
       {bytesPerRow:w*32}, [w*2,h]));
@@ -345,7 +423,7 @@ fn ombrage(r:vec3f)->f32 {
       if (!pipelines.has(count)) pipelines.set(count,device.createRenderPipeline({...desc,multisample:{count}}));
       return pipelines.get(count);
     }
-    let publicFx, sources, meteo, parPied, ombre, groupe, regard, enCockpit;
+    let publicFx, sources, meteo, parPied, ombre, groupe, regard, enCockpit, grand, extra;
     const compte = {}, mesure = {images:0,candidats:0,totalCandidats:0,picCandidats:0,echantillons:0};
     const fx = {
       gpuShadow(pass,v) { return publicFx?.gpuShadow?.(pass,v); },
@@ -354,27 +432,21 @@ fn ombrage(r:vec3f)->f32 {
         // demi-angle horizontal de l'image : la prairie grandit d'abord dans ce que la caméra voit
         const r = map.maj(v.oeil[0],v.oeil[2],v.avant ? v.avant[0] : 0,v.avant ? v.avant[2] : 0,
           Math.atan((v.tangente || .77) * (v.largeur || 16) / Math.max(1, v.hauteur || 9)));
-        let mots=map.visibles(v,parPied===3,liste);
-        // Rendu fovéal de la prairie : le tapis continu (f=0 à 55 m) habille symétriquement les deux rives,
-        // tandis que la surdensité (f=1 à 27 m, f=3..4 à 14 m) se concentre dans le cône du regard du pilote.
-        const maxTuiles=parPied===3?188:148;
+        let mots=map.visibles(v,parPied===3,liste,dists,grand);
+        // Rendu fovéal de la prairie (mission du 6 décembre 2026) : tapis continu trié du plus proche au plus
+        // lointain, surdensité dans le cône du pilote ensuite ; aucune tuile à moins de 35 m devant la caméra
+        // n'est privée de sa couche. Fenêtre de 240 cases (108 m) sous les pieds. Budget ×10 : 4 200 tuiles
+        // en Fine, 5 600 en Extra, trois sous-brins par pied. Le gouverneur de triangles (budget-triangles.js)
+        // module ce plafond en continu selon la position : jamais sous la moitié, au plus quart supérieur,
+        // par pas de 1/16, sans pop.
+        const gouv = B.budgetTriangles;
+        const maxTuiles=Math.max(24,Math.round((grand?(extra?5600:4200):148)*(gouv?gouv.facteur():1)));
         if (mots>0) {
-          let ec=0;
-          const ox=v.oeil[0], oz=v.oeil[2], avecRegard=!!regard;
-          const gx=avecRegard?regard[0]:0, gz=avecRegard?regard[1]:-1;
-          const dansCone=(i,seuilCos,distMin2)=>{
-            if(!avecRegard)return true;
-            const dx=(liste[i]+4)*PAS-ox, dz=(liste[i+1]+4)*PAS-oz, d2=dx*dx+dz*dz;
-            if(d2<=distMin2)return true;
-            const dotG=(dx*gx+dz*gz)/Math.sqrt(d2);
-            return dotG>=seuilCos;
-          };
-          for(let i=0;i<mots && ec<maxTuiles;i+=4){if(liste[i+2]===0){listeTriee.set(liste.subarray(i,i+4),ec*4);ec++;}}
-          for(let i=0;i<mots && ec<maxTuiles;i+=4){if(liste[i+2]===1 && dansCone(i,.48,144)){listeTriee.set(liste.subarray(i,i+4),ec*4);ec++;}}
-          for(let i=0;i<mots && ec<maxTuiles;i+=4){if(liste[i+2]===3 && dansCone(i,enCockpit?.78:.70,49)){listeTriee.set(liste.subarray(i,i+4),ec*4);ec++;}}
-          if(parPied===3){for(let i=0;i<mots && ec<maxTuiles;i+=4){if(liste[i+2]===4 && dansCone(i,enCockpit?.82:.74,36)){listeTriee.set(liste.subarray(i,i+4),ec*4);ec++;}}}
-          liste.set(listeTriee.subarray(0,ec*4),0); mots=ec*4;
+          mots=selectionner(liste,dists,mots,maxTuiles,listeTriee,v.oeil[0],v.oeil[2],
+            regard?regard[0]:0,regard?regard[1]:0,enCockpit?.78:.70,enCockpit?.82:.74,parPied===3);
+          liste.set(listeTriee.subarray(0,mots),0);
         }
+        map.mots=mots; api.mots=mots;
         const k=mots*64;
         mesure.images++; mesure.candidats=k; mesure.totalCandidats+=k;
         mesure.picCandidats=Math.max(mesure.picCandidats,k); mesure.echantillons=map.echantillons;
@@ -407,9 +479,13 @@ fn ombrage(r:vec3f)->f32 {
         compte.instances=(publicVu?.instances || 0)+k; return compte;
       }
     };
-    return {mesure, preparer(pub,s,m,q,reg,cockpit) { publicFx=pub; sources=s; meteo=m; parPied=q==='ultra'?3:2; regard=reg||null; enCockpit=!!cockpit; return fx; },
+    const api = {mesure,       preparer(pub,s,m,q,reg,cockpit) { publicFx=pub; sources=s; meteo=m; parPied=(q==='high'||q==='ultra')?3:2;
+      grand=q==='high'||q==='ultra'; extra=q==='ultra'; map.fixerPortee(grand?240:128); regard=reg||null; enCockpit=!!cockpit; return fx; },
       changerDecor(nd) { if (nd) map.changer(nd); },
       liberer() { uniform.destroy(); texture.destroy(); tuiles.destroy(); pipelines.clear(); } };
+    // Le compte de descripteurs sélectionnés à la dernière image voyage sur l'API : c'est ce que le
+    // gouverneur de triangles (src/jeu.js) pèse à chaque position de la carte.
+    return api;
   }
-  B.herbeGPU = {creer,clipmap};
+  B.herbeGPU = {creer,clipmap,selectionner};
 })(globalThis.BITUME = globalThis.BITUME || {});

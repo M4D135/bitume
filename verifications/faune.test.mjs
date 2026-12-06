@@ -64,7 +64,7 @@ verifier('abeilles avec corps et ailes animées le jour ; lucioles exclusivement
     assert.equal(nuit.stats.lucioles, theme === 'montagne' ? F.BUDGETS.high.lucioles : 0);
   }
 });
-verifier('budgets off/low/medium/high/ultra croissants, 256 lucioles et au plus 512 objets', () => {
+verifier('budgets off/low/medium/high/ultra croissants, 300 lucioles en Extra et au plus 768 objets', () => {
   const q = fixture(); let avantJour = -1, avantNuit = -1;
   for (const qualite of ['off', 'low', 'medium', 'high', 'ultra']) {
     const j = stabiliser(F.creer(q.c, q.decor), contexte(0, qualite));
@@ -132,7 +132,7 @@ verifier('crépuscule et pluie réduisent progressivement l’activité, qualit�
   const initial = out.find(o => o.faune === 'abeille'), taille = initial.s[0]; ctx.nuit = 1; out.length = 0;
   F.dessiner(e, 3 + 1 / 60, ctx, out); assert(out.includes(initial)); assert(initial.s[0] > taille * .9);
   for (let n = 1; n <= 240; n++) { out.length = 0; F.dessiner(e, 3 + n / 60, ctx, out); assert(out.length <= F.MAX_OBJETS); }
-  assert.equal(e.vues[0].stats.abeilles, 0); assert.equal(e.vues[0].stats.lucioles, 256);
+  assert.equal(e.vues[0].stats.abeilles, 0); assert.equal(e.vues[0].stats.lucioles, F.BUDGETS.ultra.lucioles);
   ctx.pluie = 1; ctx.qualite = 'low';
   for (let n = 1; n <= 240; n++) { out.length = 0; F.dessiner(e, 7 + n / 60, ctx, out); }
   assert(e.vues[0].stats.lucioles > 0 && e.vues[0].stats.lucioles <= 6); assert(out.length <= 12);
@@ -183,7 +183,7 @@ verifier('activité saisonnière : hiver sans faune, facteur de saison et modula
   }
   q.decor.saison = { id: 'automne', faune: .5 };
   const ctx = contexte(0, 'ultra'), e = F.creer(q.c, q.decor), out = stabiliser(e, ctx).sortie;
-  assert.equal(e.vues[0].stats.abeilles, 16); assert.equal(e.vues[0].stats.insectes, 8);
+  assert.equal(e.vues[0].stats.abeilles, F.BUDGETS.ultra.abeilles * .5); assert.equal(e.vues[0].stats.insectes, F.BUDGETS.ultra.insectes * .5);
   const objet = out[0], taille = objet.s[0]; ctx.activite = 0; out.length = 0;
   F.dessiner(e, 3 + 1 / 60, ctx, out); assert(out.includes(objet)); assert(objet.s[0] > taille * .9);
   for (let j = 2; j <= 240; j++) { out.length = 0; F.dessiner(e, 3 + j / 60, ctx, out); }
@@ -208,7 +208,7 @@ verifier('vrais circuits sans végétation : secteurs vides et foyers vivants su
       if (B.circuit.dansTunnel(c, s, 30)) continue;
       ctx.pose = pose;
       for (let j = 0; j < 90; j++) { out.length = 0; F.dessiner(e, temps += 1 / 30, ctx, out); }
-      assert(e.vues[0].stats.abeilles <= 32 && e.vues[0].stats.insectes <= 16, theme + ' plafond');
+      assert(e.vues[0].stats.abeilles <= F.BUDGETS.ultra.abeilles && e.vues[0].stats.insectes <= F.BUDGETS.ultra.insectes, theme + ' plafond');
       controles++; if (!out.length) vides++; else riches++;
       for (const o of out) {
         const sol = decor.surfaceHerbe(o.p[0], o.p[2], sonde);

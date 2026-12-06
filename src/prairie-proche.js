@@ -3,6 +3,9 @@
 (function(B){
   'use strict';
   const DIVISIONS=B.vegetation.divisionsSemis, MAILLE=24;
+  // Décalage déterministe d'une sous-parcelle (mission du 6 décembre 2026) : brise le damier parfait
+  // qui alignait les brins en rangs diagonaux. Même couple (i, j), même sortie, jamais de hasard tiré.
+  const grille=(i,j)=>{const n=(Math.imul(i+1,7349)^Math.imul(j+1,233)^0x9e3779b9)>>>0;return ((n^(n>>>13))>>>0)/4294967296;};
   const brins=B.vegetation.BRINS_FORMES;
   const indices=new WeakMap(),geometries=new WeakMap();
   const niveaux=[8,32,128,512,1024,4096];
@@ -24,7 +27,7 @@
     const source=B.vegetation.forme('prairie-val-4096-a'),faces=[];
     for(let i=0;i<4096;i++){
       const [a,b]=source[i*6],c=source[i*6+4][2].slice();
-      const dx=(b[0]-a[0])*2.2,dz=(b[2]-a[2])*2.2;
+      const dx=(b[0]-a[0])*1.15,dz=(b[2]-a[2])*1.15;
       const A=[a[0]-dx,a[1],a[2]-dz],D=[b[0]+dx,b[1],b[2]+dz];
       for(const p of [A,D]){
         p[0]=Math.max(-.5,Math.min(.5,p[0]));
@@ -46,7 +49,7 @@
     if(source)for(const rangs of [2,6]){
       const faces=[];
       for(let j=0;j<DIVISIONS;j++)for(let i=0;i+j<DIVISIONS;i++)for(let face=0;face<(i+j<DIVISIONS-1?2:1);face++){
-        const signe=face?-1:1, u=(i+.5)/DIVISIONS-.5, v=(j+.5)/DIVISIONS-.5;
+        const signe=face?-1:1, u=(i+.5+(grille(i,j)-.5)*.7)/DIVISIONS-.5, v=(j+.5+(grille(j,i)-.5)*.7)/DIVISIONS-.5;
         for(let rang=0;rang<rangs;rang++){
           const [a,b,c,n]=source[2*((rang+i+2*j+face)%8)];
           const mx=(a[0]+b[0])/2,mz=(a[2]+b[2])/2;
@@ -55,7 +58,7 @@
             const z=Math.max(-.5,Math.min(-x,mz+(p[2]-mz)*epaisseur));
             return [u+signe*x/DIVISIONS,p[1],v+signe*z/DIVISIONS];
           };
-          const A=local(a,7),D=local(b,7),C=local(c,1);
+          const A=local(a,2),D=local(b,2),C=local(c,1);
           garderCellule([A,D,C],u+signe*mx/DIVISIONS,v+signe*mz/DIVISIONS);
           const N=[signe*n[0],n[1],signe*n[2]],R=N.map(x=>-x);
           faces.push([A,D,C,N,N,N],[A,C,D,R,R,R]);
@@ -126,7 +129,7 @@
     if(source)return source;
     const plans=[],cases=new Map(),cellules=new Map();
     function ajouter(p){
-      const maille=p.type===0?10:20, maximum=p.type===0?64000:p.type===1?15000:2000;
+      const maille=p.type===0?10:20, maximum=p.type===0?130000:p.type===1?30000:2000;
       const charge=p.type===0?25*p.g.brins:p.type===1?600:100;
       const cle=[p.type,p.parent,Math.floor(p.centre[0]/maille),Math.floor(p.centre[2]/maille)].join('/');
       let groupe=cellules.get(cle);
@@ -202,7 +205,9 @@
     monde[cle]={lots,debut};
     return lots;
   }
-  function masque(decor,cam,aspect,qualite,glace,vue,occlus){
+  // seulsSousBois : le tapis GPU dessine déjà les brins d'herbe (mission du 6 décembre 2026) ; seules
+  // les espèces irrégulières (fougères, fleurs, taillis) restent ouvertes par-dessus le tapis.
+  function masque(decor,cam,aspect,qualite,glace,vue,occlus,seulsSousBois){
     const monde=mondes.get(decor)?.[glace?'retro':'principal'];
     if(!monde)return occlus;
     const src=sources(decor);
@@ -221,11 +226,15 @@
     const radii=vue.rayons||(vue.rayons={});FRender.shared.setFrustumRadii(radii,h,v);
     const voisins=src.cases.get(Math.floor(eye[0]/MAILLE)+','+Math.floor(eye[2]/MAILLE));
     if(!voisins)return m;
-    const budget=glace?[1,2,1]:qualite==='ultra'?[4,6,4]:qualite==='high'?[3,5,3]:qualite==='medium'?[2,4,2]:[1,2,1];
+    // Finesse ×10 (mission du 6 décembre) : en Fine et Extra, beaucoup plus de sous-parcelles ouvertes et un
+    // plafond de charge dix fois plus grand ; Moyenne et Légère gardent leurs nombres, le Mac en Moyenne doit
+    // rester à soixante images.
+    const budget=glace?[1,2,1]:qualite==='ultra'?[8,10,8]:qualite==='high'?[6,8,6]:qualite==='medium'?[2,4,2]:[1,2,1];
     // Insertion dans trois listes de taille bornée. Aucun balayage des autres secteurs.
     for(const i of voisins){
       const p=src.plans[i];
       if(occlus?.[p.parent])continue;
+      if(seulsSousBois&&p.type!==2)continue;
       const x=p.centre[0]-eye[0],y=p.centre[1]-eye[1],z=p.centre[2]-eye[2],d2=x*x+y*y+z*z;
       const r=p.rayon,portee=glace?Math.min(p.portee,p.type===0?5:17):p.portee;
       if(d2>(portee+r)**2)continue;
@@ -242,7 +251,7 @@
     }
     for(let type=0;type<3;type++){
       let total=0;
-      const plafond=type===0?(glace?12000:qualite==='ultra'?100000:qualite==='high'?49000:qualite==='medium'?30000:8000):Infinity;
+      const plafond=type===0?(glace?12000:qualite==='ultra'?400000:qualite==='high'?200000:qualite==='medium'?30000:8000):Infinity;
       for(const e of vue.candidats[type]){
         const charge=src.plans[e.i].charge;
         if(total&&total+charge>plafond)continue;

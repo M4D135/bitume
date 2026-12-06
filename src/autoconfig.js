@@ -8,8 +8,11 @@
   // qui tient Moyenne à 60 images par seconde). Révision 3 : rafales d'images en vol, simulation comprise. Révision 4 :
   // fil principal mesuré une image par rappel, comme en course ; palier proche de la limite mesuré deux ou trois fois,
   // refus de peu provisoire. Révision 5 : Xbox déclarée par le navigateur,
-  // recommandation prudente sans mesure. Révision 6 : silhouettes proches sur le profil léger.
-  const REVISION = 7, CLE = 'bitume.detection.v1', METHODE = 'rafales';
+  // recommandation prudente sans mesure. Révision 6 : silhouettes proches sur le profil léger. Révision 8 (mission du
+  // 6 décembre 2026) : un Apple Silicon est classé Moyenne — le Mac doit tourner en moyenne configuration, jamais
+  // au-dessus ; une NVIDIA RTX 5060/5070 est classée Puissante, une 5080/5090 Extra puissante. Monter la révision
+  // refait une fois les détections enregistrées : toute la flotte repasse par la nouvelle classification.
+  const REVISION = 8, CLE = 'bitume.detection.v1', METHODE = 'rafales';
   const METHODE_PASSIVE = 'capacites-declarees', METHODE_WEBGPU = 'mini-webgpu';
   const CLES = Object.freeze(['qualite', 'anticrenelage', 'ombres', 'vegetation', 'faune', 'retro']);
   // Noms courts des options, pour dire dans l'onglet Image lesquelles le joueur a gardées.
@@ -151,8 +154,24 @@
     const logiciel = /swiftshader|llvmpipe|software|microsoft basic/i.test(gpu);
     const integre = /intel|uhd|iris|hd graphics|mali|adreno|powervr|radeon\(tm\) graphics|vega [0-9]+ graphics/i.test(gpu);
     const incomplet = !coeurs && !memoire;
-    const selection = xbox || mobile || logiciel || integre || incomplet || (coeurs && coeurs <= 4) || (memoire && memoire <= 4) ? 'low' : 'medium';
-    return { selection, mobile, console: xbox ? 'xbox' : null, xbox, coeurs, memoire, logiciel, integre, incomplet };
+    // Mission du 6 décembre 2026. Un Apple Silicon (MacBook Air/Pro M…) reste en Moyenne : le jeu doit y tenir
+    // soixante images par seconde en moyenne configuration, les paliers au-dessus étant réservés aux grosses
+    // cartes. Une NVIDIA RTX 5060 ou 5070 ouvre Puissante, une 5080 ou 5090 Extra puissante : le nom seul ne
+    // promet pas un débit d'images, mais il borne la recommandation passive sans aucun banc au démarrage ; le
+    // joueur garde la main et le test de l'onglet Image reste disponible. Les conditions prudentes (console,
+    // mobile, rendu logiciel, carte intégrée, capacités absentes ou modestes) passent avant : une RTX 5090 dans
+    // une machine aux capacités déclarées pauvres reste Légère.
+    const apple = /apple\s*m[i]?[0-9]/i.test(gpu);
+    const modele50 = gpu.match(/\b50(60|70|80|90)\b/);
+    const rtx50 = modele50 && /nvidia|geforce|rtx/i.test(gpu) ? (modele50[1] === '80' || modele50[1] === '90' ? 'extreme' : 'high') : null;
+    const selection = xbox || mobile || logiciel || integre || incomplet || (coeurs && coeurs <= 4) || (memoire && memoire <= 4)
+      ? 'low' : rtx50 || 'medium';
+    return { selection, mobile, console: xbox ? 'xbox' : null, xbox, coeurs, memoire, logiciel, integre, incomplet, apple, rtx50 };
+  }
+  // Plafond que le banc de mesure doit respecter : un Apple Silicon ne dépasse jamais Moyenne (mission du
+  // 6 décembre 2026). Null ailleurs : la mesure juge seule.
+  function plafondPour(appareil) {
+    return appareil && appareil.apple === true ? 'medium' : null;
   }
   function passive(capacites, cle) {
     const appareil = recommander(capacites);
@@ -463,7 +482,7 @@
       return { revision: REVISION, statut: 'interrompu', motif: e && e.motif || 'erreur', empreinte: cle, mesures, methode: METHODE };
     }
   }
-  B.autoconfig = { REVISION, CLE, CLES, NOMS, METHODE, METHODE_PASSIVE, METHODE_WEBGPU, mesurerWebGPU: options => B.bancConfiguration.mesurer(options), recommander, passive, BUDGET, FRACTION, LIMITE, IMAGES_SEULES, COURSE_PROCESSEUR, PART_PROCESSEUR,
+  B.autoconfig = { REVISION, CLE, CLES, NOMS, METHODE, METHODE_PASSIVE, METHODE_WEBGPU, mesurerWebGPU: options => B.bancConfiguration.mesurer(options), recommander, plafondPour, passive, BUDGET, FRACTION, LIMITE, IMAGES_SEULES, COURSE_PROCESSEUR, PART_PROCESSEUR,
     LIMITE_PROCESSEUR, GRIS_BAS, GRIS_HAUT, SERIES_MAX, PART_GLACES, EXTREME, ESPOIR, ESPOIR_VITE, SONDE_MS, COURSE_SIMULATION, TENTATIVES,
     DUREE_MAX, DELAI, PREPARATION_MAX, profils, empreinte, reglages, cacheValide, tentatives, reference, referenceProbable, fusionner, marquer,
     bilanRafales, zone, combiner, limiteProfil, choisir, peutEssayerExtreme, executer };

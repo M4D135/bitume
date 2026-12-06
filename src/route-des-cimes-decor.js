@@ -58,13 +58,17 @@
   }
   function poser(c, outils) {
     const p = planifier(c); if (!p) return null;
-    const D = B.decor, { terrain, ajouter, qualite } = outils;
+    const D = B.decor, { terrain, ajouter, qualite, pierresProcedurales } = outils;
     const objets = [], loin = [], pierre = [.49, .46, .40];
+    // Pierre stratifiée du Pont de la Gorge sous la recette M1 (pierresProcedurales, activée en jeu
+    // quand les matières sont en place) : la weatheredStone (23) remplace la matière historique 9.
+    // Le vrai défaut garde 9 — le contrat M1 de captures-pierres l'exige.
+    const pierreMat = pierresProcedurales ? 23 : 9;
     const metrique = (s, d = 0, dy = 0) => {
       const f = B.circuit.echantillon(c, s);
       return [f.x - Math.sin(f.cap) * d, f.y - Math.sin(f.devers) * d + dy, f.z + Math.cos(f.cap) * d];
     };
-    function poutre(a, b, epaisseur, largeur, genre, teinte, mat = 9) {
+    function poutre(a, b, epaisseur, largeur, genre, teinte, mat = pierreMat) {
       const u = b.map((x, i) => x - a[i]), l = Math.hypot(...u);
       const o = { shape: 'bevel', p: a.map((x, i) => (x + b[i]) / 2), s: [l + .035, epaisseur, largeur],
         r: D.angles(...D.base(u, [0, 1, 0])), mat, color: teinte, lieuCimes: 'Pont de la Gorge', partie: genre };
@@ -85,7 +89,7 @@
       const haut = f.y - .4, hauteur = haut - fond;
       if (hauteur > .15) {
         const o = { shape: 'bevel', p: [f.x, (haut + fond) / 2, f.z], s: [(pont.fin - pont.debut) / N + .03, hauteur, 14.55],
-          r: [0, -f.cap, 0], mat: 9, color: pierre.map(v => v * (nuance - .04)), lieuCimes: 'Pont de la Gorge', partie: 'tympan-cimes' };
+          r: [0, -f.cap, 0], mat: pierreMat, color: pierre.map(v => v * (nuance - .04)), lieuCimes: 'Pont de la Gorge', partie: 'tympan-cimes' };
         D.marquerSolide(o, 'tympan-cimes', 2); objets.push(o); loin.push(o);
       }
       // Corniche fine au bord du tablier : la glissière déjà présente garde le corridor de collision.
@@ -142,7 +146,7 @@
       const maison = B.batiments.maison(site, { detail: qualite !== 'low', neige: !!outils.saison?.neige });
       const point = (dx, dy, dz) => [x + co * dx - si * dz, sol + dy, z + si * dx + co * dz];
       const enveloppe = [
-        { shape: 'bevel', p: point(0, .15 - hauteurSocle / 2, 0), s: [longueurSocle, hauteurSocle, largeurSocle], r: [0, -f.cap, 0], mat: 9, color: pierre, partie: 'socle-refuge' }
+        { shape: 'bevel', p: point(0, .15 - hauteurSocle / 2, 0), s: [longueurSocle, hauteurSocle, largeurSocle], r: [0, -f.cap, 0], mat: pierreMat, color: pierre, partie: 'socle-refuge' }
       ];
       for (const cote of [-1,1]) {
         enveloppe.push({ shape: 'bevel', p: point(0,site.h/2,cote*(site.w/2-.17)), s: [site.l,site.h,.34], r:[0,-f.cap,0], mat:13.2,color:site.enduit,partie:'mur-refuge' });

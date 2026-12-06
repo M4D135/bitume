@@ -487,7 +487,10 @@ function terrain(c, th, interroger, g, ecologie, organique) {
           sommets[off] = wx; sommets[off + 1] = wy; sommets[off + 2] = wz;
           sommets[off + 3] = dnx; sommets[off + 4] = dny; sommets[off + 5] = dnz;
           sommets[off + 6] = 0; sommets[off + 7] = 0; sommets[off + 8] = 0;
-          sommets[off + 9] = 25; // organicSoil unifié
+          // organicSoil unifié ; 25.125 active la projection monde et les brins de sol FERRO
+          // quand les matières procédurales sont en place (mission du 6 décembre 2026).
+          // th peut être absent (appels de sonde et suites sans thème) : le repli garde 25.
+          sommets[off + 9] = th && th.matieres ? 25.125 : 25;
 
           // couleur
           const point = sommetGrille(wx/G,wz/G);

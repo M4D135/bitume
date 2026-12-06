@@ -26,15 +26,15 @@ test('clipmap : ancrage sur la surface masquée, bandes sans doublons et cut de 
     }, ecologie:{echantillonner(x,z,h){h.herbe=.75;return h;}}
   };
   const clip=BITUME.herbeGPU.clipmap(decor,(px,pz,w,h,data)=>{
-    assert.ok(px>=0 && pz>=0 && px+w<=256 && pz+h<=256);
+    assert.ok(px>=0 && pz>=0 && px+w<=512 && pz+h<=512);
     for(let j=0;j<h;j++) for(let i=0;i<w;i++){
       const n=8*(j*w+i);
-      cellules.set((pz+j)*256+px+i,data[n+7]===0?null:data[n]);
+      cellules.set((pz+j)*512+px+i,data[n+7]===0?null:data[n]);
     }
   });
   function comparer(r) {
     for(let b=r[1];b<r[3];b++) for(let a=r[0];a<r[2];a++){
-      const y=echantillons.get(a+','+b), valeur=cellules.get((b&255)*256+(a&255));
+      const y=echantillons.get(a+','+b), valeur=cellules.get((b&511)*512+(a&511));
       if(y===null) assert.equal(valeur,null); else assert.ok(Math.abs(valeur-y)<.001);
     }
   }
@@ -95,11 +95,60 @@ test('une F1 lancée à 30 images par seconde garde toute son herbe devant elle'
   assert.ok(pire>=54.9,'portée tombée à '+pire.toFixed(1)+' m');
 });
 
+test('zéro pop (mission du 6 décembre) : le tapis garanti, le tri fovéal et la bande de 110 m', () => {
+  // vp qui ne rabote rien : w = 1 et chaque plan vaut -1, donc toute tuile passe.
+  const vpTout=[0,0,0,0, 0,0,0,0, 0,0,0,0, -1,-1,-1,1];
+  const clip=BITUME.herbeGPU.clipmap(plat,()=>{});
+  for(let k=0;k<80;k++) clip.maj(0,0,1,0,DEMI);
+  const dists=new Float32Array(7000), liste=new Int32Array(4*7000);
+  const n=clip.visibles({oeil:[0,0,0],vp:vpTout},false,liste,dists,false);
+  assert.ok(n>0,'aucune tuile visible');
+  const entrees=n/4;
+  // sans regard (gx=gz=0) : le tapis garanti prend TOUTES les tuiles f0 à moins de 35 m, même avec un budget minuscule.
+  const sortie=new Int32Array(4*7000);
+  const mots=BITUME.herbeGPU.selectionner(liste,dists,n,3,sortie,0,0,0,0,.7,.7,false);
+  const vues=new Set();
+  for(let i=0;i<mots;i+=4) vues.add(sortie[i]+','+sortie[i+1]);
+  for(let i=0;i<entrees;i++){
+    if(liste[i*4+2]!==0 || dists[i]>35*35) continue;
+    assert.ok(vues.has(liste[i*4]+','+liste[i*4+1]),'tuile '+liste[i*4]+','+liste[i*4+1]+' privée de tapis à '+Math.sqrt(dists[i]).toFixed(1)+' m');
+  }
+  // les couches restent dans l'ordre : tout le tapis avant les bandes de surdensité.
+  let vuDensite=false;
+  for(let i=0;i<mots;i+=4){
+    const f=sortie[i+2];
+    if(f!==0) vuDensite=true;
+    else assert.ok(!vuDensite,'une bande de densité avant la fin du tapis');
+  }
+  // budget respecté hors garantie : au plus GARDE + max descripteurs.
+  assert.ok(mots/4<=900+3,'dépassement de la sécurité : '+(mots/4));
+  // sans troncature, chaque entrée sélectionnable est reprise exactement une fois (les bandes f2 et f5..10 ne
+  // sont pas dessinées, comme avant : seules f0, f1, f3 et, en Extra, f4 le sont).
+  const tout=new Int32Array(4*7000);
+  const complet=BITUME.herbeGPU.selectionner(liste,dists,n,1e9,tout,0,0,0,0,.7,.7,false);
+  let attendus=0;
+  for(let i=0;i<entrees;i++){const f=liste[i*4+2]; if(f===0||f===1||f===3) attendus++;}
+  assert.equal(complet,attendus*4,'descripteurs perdus sans troncature');
+  // bande de 110 m en Fine et Extra : au-delà de 55 m, seules les tuiles du grand tapis existent.
+  clip.fixerPortee(240);
+  const lg=new Int32Array(4*7000);
+  const ng=clip.visibles({oeil:[0,0,0],vp:vpTout},false,lg,dists,true);
+  assert.ok(ng>n,'la bande de 110 m n\'a pas ajouté de tuiles');
+  let auDelà=0;
+  for(let i=0;i<ng/4;i++) if(lg[i*4+2]===0 && dists[i]>(256*.215)**2) auDelà++;
+  assert.ok(auDelà>0,'aucune tuile de tapis au-delà de 55 m en Fine');
+  // en Légère et Moyenne, la fenêtre reste bornée comme autrefois.
+  clip.fixerPortee(128);
+  const lp=new Int32Array(4*7000);
+  const np=clip.visibles({oeil:[0,0,0],vp:vpTout},false,lp,dists,false);
+  for(let i=0;i<np/4;i++) assert.ok(dists[i]<=(256*.215+.01)**2,'tuile au-delà de 55 m en Moyenne');
+});
+
 test('bascule de décor : la prairie reste, puis se refait du plus proche au plus lointain', () => {
   const cellules=new Map();
   const decor=y=>({surfaceHerbe:(x,z,s)=>Object.assign(s,{y,normal:[0,1,0],color:[.2,.4,.2]})});
   const clip=BITUME.herbeGPU.clipmap(decor(0),(px,pz,w,h,data)=>{
-    for(let j=0;j<h;j++) for(let i=0;i<w;i++) cellules.set((pz+j)*256+px+i,data[8*(j*w+i)]);
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++) cellules.set((pz+j)*512+px+i,data[8*(j*w+i)]);
   });
   let r;
   for(let k=0;k<40;k++) r=clip.maj(10,10,1,0);
@@ -107,7 +156,7 @@ test('bascule de décor : la prairie reste, puis se refait du plus proche au plu
   clip.changer(decor(1));
   r=clip.maj(10,10,1,0);
   assert.deepEqual([...r],avant,'le rectangle a été vidé');
-  const valeur=(a,b)=>cellules.get((b&255)*256+(a&255));
+  const valeur=(a,b)=>cellules.get((b&511)*512+(a&511));
   const ex=Math.floor(10/.45), ez=Math.floor(10/.45);
   assert.equal(valeur(ex,ez),1,'la tuile de l’œil n’est pas refaite en premier');
   assert.equal(valeur(r[0],r[1]),0,'un coin lointain refait avant les tuiles proches');

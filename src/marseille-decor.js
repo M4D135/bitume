@@ -338,7 +338,10 @@
           sommets[off] = wx; sommets[off + 1] = wy; sommets[off + 2] = wz;
           sommets[off + 3] = dnx; sommets[off + 4] = dny; sommets[off + 5] = dnz;
           sommets[off + 6] = 0; sommets[off + 7] = 0; sommets[off + 8] = 0;
-          sommets[off + 9] = 25; // organicSoil unifié FERRO
+          // organicSoil unifié FERRO ; 25.125 active la projection monde et les brins de sol
+          // quand les matières procédurales sont en place (mission du 6 décembre 2026).
+          // th peut être absent (appels de sonde et suites sans thème) : le repli garde 25.
+          sommets[off + 9] = th && th.matieres ? 25.125 : 25;
           sommets[off + 10] = col[0] * (1 - .25 * omb);
           sommets[off + 11] = col[1] * (1 - .21 * omb);
           sommets[off + 12] = col[2] * (1 - .12 * omb);

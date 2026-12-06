@@ -10,6 +10,9 @@
    ni à la couverture : le maillage la garde par ses triangles, l'imposteur la prend par le bruit. */
 (function (B) {
   'use strict';
+  // État du relais maillage → imposteurs (mission du 6 décembre 2026) : facteurRelais est le coefficient de la
+  // distance bascule projetée, 170 la valeur historique du jeu ; 420 en Fine, posé par src/jeu.js selon le palier.
+  const etat = { facteurRelais: 170 };
   const grille = 9, casePx = 64, dimension = grille * casePx, niveaux = 4;
   // La bande est centrée sur la bascule T3 : le coût du maillage ne recule que de 12 m.
   // Les arbres se relaient un par un, selon un rang permanent : jamais deux représentations du même arbre.
@@ -391,7 +394,10 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         mesure.lots = mesure.arbres = mesure.triangles = 0; return masque;
       }
       const v = Math.tan((cam.fov || 60) * Math.PI / 360), h = v * largeur / hauteur, axes = shared.cameraAxes(cam), far = cam.far || 180;
-      const seuil = Math.max(135, 170 * hauteur / 1080 * Math.tan(Math.PI / 6) / v);
+      // Recul massif de la bascule maillage → imposteurs (mission du 6 décembre 2026) : le facteur passe de 170 à
+      // 420 en Fine, posé par src/jeu.js selon le palier ; le gouverneur de triangles (src/budget-triangles.js)
+      // peut le redescendre sous surcharge. Le repli 170 garde la bascule projetée des témoins gélés.
+      const seuil = Math.max(135, etat.facteurRelais * hauteur / 1080 * Math.tan(Math.PI / 6) / v);
       index.prepare(lots, cam.pos, v, hauteur); retenus.length = 0; let compte = 0;
       for (const e of index.candidates(null, axes, h, v, far)) {
         const l = e.lot, i = rang.get(l);
@@ -453,5 +459,5 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       return masque;
     }, liberer() { tampon?.destroy(); uniform.destroy(); atlas?.liberer(); atlas = null; ancien = null; }};
   }
-  B.foretsOcta = {creer, lotsPrincipaux, mode: 'octa'};
+  B.foretsOcta = {creer, lotsPrincipaux, mode: 'octa', etat};
 })(globalThis.BITUME = globalThis.BITUME || {});

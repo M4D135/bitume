@@ -133,6 +133,7 @@ MODULES = [
     # cadence d'affichage : période de l'écran, pas fixes verrouillés, diviseur d'images (lue par la boucle de jeu.js)
     'cadence.js',
     'graphismes.js',
+    'budget-triangles.js',  # gouverneur d'équilibrage des triangles par position (mission du 6 décembre 2026)
     'detail-peripherique.js',
     'visibilite-raycast.js',
     'ambiance.js',

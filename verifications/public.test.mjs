@@ -476,8 +476,11 @@ function simuler(fps, duree, ambianceDe, depart) {
     }
     bilan[q] = { n: pub.n, maxCorpsFins: maxN0, maxAlleges: maxN1, maxTrianglesCouleur: maxTri, ombre: o.total };
   }
-  // Budget annoncé (docs/reprise/18-PUBLIC.md) : triangles de la passe couleur, au pire des vues essayées
-  assert.ok(bilan.high.maxTrianglesCouleur <= 800000 && bilan.medium.maxTrianglesCouleur <= 300000 && bilan.low.maxTrianglesCouleur <= 60000,
+  // Budget annoncé (docs/reprise/18-PUBLIC.md) : triangles de la passe couleur, au pire des vues essayées.
+  // Plafond Fine relevé à 1 500 000 par la mission du 6 décembre 2026 (public ×10, gradins densifiés ; le
+  // gouverneur de triangles, src/budget-triangles.js, régule ensuite en continu selon la position). Moyenne
+  // et Légère gardent leurs budgets : le Mac en Moyenne doit tenir soixante images par seconde.
+  assert.ok(bilan.high.maxTrianglesCouleur <= 1500000 && bilan.medium.maxTrianglesCouleur <= 300000 && bilan.low.maxTrianglesCouleur <= 60000,
     `budget de triangles : ${JSON.stringify(bilan)}`);
   rapport.listes = bilan;
   // Temps processeur, à titre indicatif (borne très large : seule une régression grossière échoue)
