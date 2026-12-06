@@ -259,7 +259,7 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     return resultat;
   };
   const a = lancer();
-  const commitTemoin = {p61:'f6b2d9aba5ef416c84086684128fa74ce7a2fc7c',p60:'76e6c7c15e0d6817a9a21231a2f2e394c85d15e2',p59:'503afe8f08b1512587c23281d0f60666dfdca960',p16:'c38a28c34921447e9025b55457587ac92476c795',p57:'da06e73a5c163ed403259436302f9e31071cdbca',p58:'c8e0d1d4f1cc97a2747e29b34f0ffd5a8624d469'}[physique];
+  const commitTemoin = {p62:'3c9089f53c1766eecb983f15069b399da5b22f54',p61:'f6b2d9aba5ef416c84086684128fa74ce7a2fc7c',p60:'76e6c7c15e0d6817a9a21231a2f2e394c85d15e2',p59:'503afe8f08b1512587c23281d0f60666dfdca960',p16:'c38a28c34921447e9025b55457587ac92476c795',p57:'da06e73a5c163ed403259436302f9e31071cdbca',p58:'c8e0d1d4f1cc97a2747e29b34f0ffd5a8624d469'}[physique];
   if (commitTemoin) {
     const temoin = rejouerPhysiqueDeReference(physique);
     comparer(temoin, a, 'Témoin indépendant '+commitTemoin+' sur '+process.platform+'/'+process.arch);
