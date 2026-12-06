@@ -1,0 +1,589 @@
+{
+ "suites": [
+  {
+   "nom": "octa",
+   "lignes": [
+    {
+     "image": 0,
+     "pixelsCouronnes": 7868,
+     "luminanceMoyenne": 142.23,
+     "luminanceEcartsType": 18.38
+    },
+    {
+     "image": 1,
+     "pixelsCouronnes": 7595,
+     "luminanceMoyenne": 141.05,
+     "luminanceEcartsType": 18.78
+    },
+    {
+     "image": 2,
+     "pixelsCouronnes": 7769,
+     "luminanceMoyenne": 140.49,
+     "luminanceEcartsType": 19.11
+    },
+    {
+     "image": 3,
+     "pixelsCouronnes": 7213,
+     "luminanceMoyenne": 141.58,
+     "luminanceEcartsType": 18.61
+    },
+    {
+     "image": 4,
+     "pixelsCouronnes": 7804,
+     "luminanceMoyenne": 139.23,
+     "luminanceEcartsType": 19.85
+    },
+    {
+     "image": 5,
+     "pixelsCouronnes": 7249,
+     "luminanceMoyenne": 140.47,
+     "luminanceEcartsType": 18.79
+    },
+    {
+     "image": 6,
+     "pixelsCouronnes": 7648,
+     "luminanceMoyenne": 138.68,
+     "luminanceEcartsType": 19.27
+    },
+    {
+     "image": 7,
+     "pixelsCouronnes": 6053,
+     "luminanceMoyenne": 136.48,
+     "luminanceEcartsType": 18.86
+    },
+    {
+     "image": 8,
+     "pixelsCouronnes": 5984,
+     "luminanceMoyenne": 133.52,
+     "luminanceEcartsType": 20.09
+    },
+    {
+     "image": 9,
+     "pixelsCouronnes": 4051,
+     "luminanceMoyenne": 133.85,
+     "luminanceEcartsType": 19.68
+    },
+    {
+     "image": 10,
+     "pixelsCouronnes": 3910,
+     "luminanceMoyenne": 134.09,
+     "luminanceEcartsType": 21.44
+    },
+    {
+     "image": 11,
+     "pixelsCouronnes": 4062,
+     "luminanceMoyenne": 134.11,
+     "luminanceEcartsType": 20.21
+    },
+    {
+     "image": 12,
+     "pixelsCouronnes": 3630,
+     "luminanceMoyenne": 135.56,
+     "luminanceEcartsType": 19.76
+    },
+    {
+     "image": 13,
+     "pixelsCouronnes": 3356,
+     "luminanceMoyenne": 136.76,
+     "luminanceEcartsType": 19.81
+    }
+   ],
+   "pas": [
+    {
+     "entre": [
+      0,
+      1
+     ],
+     "couronnes": 16.66,
+     "image": 13.05
+    },
+    {
+     "entre": [
+      1,
+      2
+     ],
+     "couronnes": 16.6,
+     "image": 13.74
+    },
+    {
+     "entre": [
+      2,
+      3
+     ],
+     "couronnes": 16.84,
+     "image": 12.67
+    },
+    {
+     "entre": [
+      3,
+      4
+     ],
+     "couronnes": 17.59,
+     "image": 10.8
+    },
+    {
+     "entre": [
+      4,
+      5
+     ],
+     "couronnes": 18.09,
+     "image": 10.67
+    },
+    {
+     "entre": [
+      5,
+      6
+     ],
+     "couronnes": 18.9,
+     "image": 11.1
+    },
+    {
+     "entre": [
+      6,
+      7
+     ],
+     "couronnes": 19.71,
+     "image": 4.3
+    },
+    {
+     "entre": [
+      7,
+      8
+     ],
+     "couronnes": 20.5,
+     "image": 3.32
+    },
+    {
+     "entre": [
+      8,
+      9
+     ],
+     "couronnes": 21.61,
+     "image": 4.53
+    },
+    {
+     "entre": [
+      9,
+      10
+     ],
+     "couronnes": 22.87,
+     "image": 8.74
+    },
+    {
+     "entre": [
+      10,
+      11
+     ],
+     "couronnes": 22.79,
+     "image": 12.57
+    },
+    {
+     "entre": [
+      11,
+      12
+     ],
+     "couronnes": 22.53,
+     "image": 15.87
+    },
+    {
+     "entre": [
+      12,
+      13
+     ],
+     "couronnes": 21.36,
+     "image": 17.55
+    }
+   ]
+  },
+  {
+   "nom": "maillage",
+   "lignes": [
+    {
+     "image": 0,
+     "pixelsCouronnes": 7868,
+     "luminanceMoyenne": 136.69,
+     "luminanceEcartsType": 18.59
+    },
+    {
+     "image": 1,
+     "pixelsCouronnes": 7595,
+     "luminanceMoyenne": 136.38,
+     "luminanceEcartsType": 18.7
+    },
+    {
+     "image": 2,
+     "pixelsCouronnes": 7769,
+     "luminanceMoyenne": 135.85,
+     "luminanceEcartsType": 18.97
+    },
+    {
+     "image": 3,
+     "pixelsCouronnes": 7213,
+     "luminanceMoyenne": 136.67,
+     "luminanceEcartsType": 18.61
+    },
+    {
+     "image": 4,
+     "pixelsCouronnes": 7804,
+     "luminanceMoyenne": 134.67,
+     "luminanceEcartsType": 19.63
+    },
+    {
+     "image": 5,
+     "pixelsCouronnes": 7249,
+     "luminanceMoyenne": 135.84,
+     "luminanceEcartsType": 18.85
+    },
+    {
+     "image": 6,
+     "pixelsCouronnes": 7648,
+     "luminanceMoyenne": 134.87,
+     "luminanceEcartsType": 19.19
+    },
+    {
+     "image": 7,
+     "pixelsCouronnes": 6053,
+     "luminanceMoyenne": 132.09,
+     "luminanceEcartsType": 18.22
+    },
+    {
+     "image": 8,
+     "pixelsCouronnes": 5984,
+     "luminanceMoyenne": 130.08,
+     "luminanceEcartsType": 19.43
+    },
+    {
+     "image": 9,
+     "pixelsCouronnes": 4051,
+     "luminanceMoyenne": 129.82,
+     "luminanceEcartsType": 18.29
+    },
+    {
+     "image": 10,
+     "pixelsCouronnes": 3910,
+     "luminanceMoyenne": 129.85,
+     "luminanceEcartsType": 20.01
+    },
+    {
+     "image": 11,
+     "pixelsCouronnes": 4062,
+     "luminanceMoyenne": 130,
+     "luminanceEcartsType": 19.03
+    },
+    {
+     "image": 12,
+     "pixelsCouronnes": 3630,
+     "luminanceMoyenne": 131.38,
+     "luminanceEcartsType": 18.86
+    },
+    {
+     "image": 13,
+     "pixelsCouronnes": 3356,
+     "luminanceMoyenne": 131.97,
+     "luminanceEcartsType": 19.09
+    }
+   ],
+   "pas": [
+    {
+     "entre": [
+      0,
+      1
+     ],
+     "couronnes": 17.2,
+     "image": 13.06
+    },
+    {
+     "entre": [
+      1,
+      2
+     ],
+     "couronnes": 17.42,
+     "image": 13.75
+    },
+    {
+     "entre": [
+      2,
+      3
+     ],
+     "couronnes": 17.61,
+     "image": 12.68
+    },
+    {
+     "entre": [
+      3,
+      4
+     ],
+     "couronnes": 18.19,
+     "image": 10.8
+    },
+    {
+     "entre": [
+      4,
+      5
+     ],
+     "couronnes": 18.71,
+     "image": 10.67
+    },
+    {
+     "entre": [
+      5,
+      6
+     ],
+     "couronnes": 19.06,
+     "image": 11.1
+    },
+    {
+     "entre": [
+      6,
+      7
+     ],
+     "couronnes": 19.6,
+     "image": 4.3
+    },
+    {
+     "entre": [
+      7,
+      8
+     ],
+     "couronnes": 20.19,
+     "image": 3.31
+    },
+    {
+     "entre": [
+      8,
+      9
+     ],
+     "couronnes": 21.52,
+     "image": 4.53
+    },
+    {
+     "entre": [
+      9,
+      10
+     ],
+     "couronnes": 22.29,
+     "image": 8.73
+    },
+    {
+     "entre": [
+      10,
+      11
+     ],
+     "couronnes": 22.29,
+     "image": 12.56
+    },
+    {
+     "entre": [
+      11,
+      12
+     ],
+     "couronnes": 21.74,
+     "image": 15.87
+    },
+    {
+     "entre": [
+      12,
+      13
+     ],
+     "couronnes": 20.97,
+     "image": 17.54
+    }
+   ]
+  },
+  {
+   "nom": "sanscour",
+   "lignes": [
+    {
+     "image": 0,
+     "pixelsCouronnes": 7868,
+     "luminanceMoyenne": 155.98,
+     "luminanceEcartsType": 19.99
+    },
+    {
+     "image": 1,
+     "pixelsCouronnes": 7595,
+     "luminanceMoyenne": 154.93,
+     "luminanceEcartsType": 20.22
+    },
+    {
+     "image": 2,
+     "pixelsCouronnes": 7769,
+     "luminanceMoyenne": 154.25,
+     "luminanceEcartsType": 20.62
+    },
+    {
+     "image": 3,
+     "pixelsCouronnes": 7213,
+     "luminanceMoyenne": 154.35,
+     "luminanceEcartsType": 20.38
+    },
+    {
+     "image": 4,
+     "pixelsCouronnes": 7804,
+     "luminanceMoyenne": 152.96,
+     "luminanceEcartsType": 21.42
+    },
+    {
+     "image": 5,
+     "pixelsCouronnes": 7249,
+     "luminanceMoyenne": 154.09,
+     "luminanceEcartsType": 21.08
+    },
+    {
+     "image": 6,
+     "pixelsCouronnes": 7648,
+     "luminanceMoyenne": 153.72,
+     "luminanceEcartsType": 21.17
+    },
+    {
+     "image": 7,
+     "pixelsCouronnes": 6053,
+     "luminanceMoyenne": 149.57,
+     "luminanceEcartsType": 21.67
+    },
+    {
+     "image": 8,
+     "pixelsCouronnes": 5984,
+     "luminanceMoyenne": 148.03,
+     "luminanceEcartsType": 22.95
+    },
+    {
+     "image": 9,
+     "pixelsCouronnes": 4051,
+     "luminanceMoyenne": 143.96,
+     "luminanceEcartsType": 22.43
+    },
+    {
+     "image": 10,
+     "pixelsCouronnes": 3910,
+     "luminanceMoyenne": 145.51,
+     "luminanceEcartsType": 23.26
+    },
+    {
+     "image": 11,
+     "pixelsCouronnes": 4062,
+     "luminanceMoyenne": 144.55,
+     "luminanceEcartsType": 23.16
+    },
+    {
+     "image": 12,
+     "pixelsCouronnes": 3630,
+     "luminanceMoyenne": 147.95,
+     "luminanceEcartsType": 22.59
+    },
+    {
+     "image": 13,
+     "pixelsCouronnes": 3356,
+     "luminanceMoyenne": 148.46,
+     "luminanceEcartsType": 21.82
+    }
+   ],
+   "pas": [
+    {
+     "entre": [
+      0,
+      1
+     ],
+     "couronnes": 14.13,
+     "image": 13.02
+    },
+    {
+     "entre": [
+      1,
+      2
+     ],
+     "couronnes": 14.3,
+     "image": 13.71
+    },
+    {
+     "entre": [
+      2,
+      3
+     ],
+     "couronnes": 15.98,
+     "image": 12.66
+    },
+    {
+     "entre": [
+      3,
+      4
+     ],
+     "couronnes": 15.99,
+     "image": 10.77
+    },
+    {
+     "entre": [
+      4,
+      5
+     ],
+     "couronnes": 17.4,
+     "image": 10.66
+    },
+    {
+     "entre": [
+      5,
+      6
+     ],
+     "couronnes": 17.46,
+     "image": 11.08
+    },
+    {
+     "entre": [
+      6,
+      7
+     ],
+     "couronnes": 20.86,
+     "image": 4.31
+    },
+    {
+     "entre": [
+      7,
+      8
+     ],
+     "couronnes": 20.52,
+     "image": 3.31
+    },
+    {
+     "entre": [
+      8,
+      9
+     ],
+     "couronnes": 26.58,
+     "image": 4.57
+    },
+    {
+     "entre": [
+      9,
+      10
+     ],
+     "couronnes": 25.44,
+     "image": 8.75
+    },
+    {
+     "entre": [
+      10,
+      11
+     ],
+     "couronnes": 25.8,
+     "image": 12.59
+    },
+    {
+     "entre": [
+      11,
+      12
+     ],
+     "couronnes": 26.41,
+     "image": 15.9
+    },
+    {
+     "entre": [
+      12,
+      13
+     ],
+     "couronnes": 25.59,
+     "image": 17.57
+    }
+   ]
+  }
+ ]
+}
