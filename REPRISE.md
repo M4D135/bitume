@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 6 décembre 2026, BITUME 0.2.450 en production
+
+F1 seule complète, sonde GPU `S5` et suppression intégrale des raccourcis en terre (`rallye`) sur tous les circuits et la Route sans fin : retrait de `modeles/peugeot-205-gti/`, `src/voiture-205*.js`, `src/rallye.js`, workflows/outils/suites associés (page brute **−7,6 %** à 19,32 Mo, gzip **−14,1 %** à 5,26 Mo ; triangles de nappes −11,6 % sur `route-des-cimes`, −19,8 % sur `grand-huit` ; `src/mesures.js` piloté uniquement par `rendu.setProfiling`, zéro `rendu.profile()` ; physique `p62` scellée avec témoin multi-plateforme `replay-physx-3c9089f.json.gz`, 294/294 suites vertes, [rapport et capture du Spark](docs/reprise/rapports/spark-f1-sans-rallye-2026-12-06/RAPPORT.md)). Commit `82be801`, qualification GitHub verte ([run 47677533996](https://github.com/M4D135/bitume/actions/runs/47677533996)), déployé sur `bitume.estrasse.fr` (sha256 `9a090ce798a4cf9c`, salon actif) ; retour arrière possible vers `0.2.449` (`fc49d91`) et `0.2.448` (`92500fc`) sur `amiga`.
+
+En cours sur le Spark : Mission 5 (`spark/fine-x10-20261206`) — sur **tous les circuits** (étalonné d'abord sur le Circuit des Longues Ombres) : qualité `Fine` ×10 taillée pour RTX 5060–5090 (~30 FPS stables sur Mac), Mac classé en `Moyenne` (~60 FPS, `REVISION = 8`), gouverneur spatial des triangles (`src/budget-triangles.js`), herbe triée `d2` sans pop devant le nez, sols accordés à l'herbe jusqu'au loin et matières photoréalistes anti-cartoon.
+
 ## 6 décembre 2026, BITUME 0.2.449 en production
 
 Soutènements en pierre généralisés sous toutes les rives flottantes (> 30 cm au-dessus du relief rendu) sur l'ensemble des circuits (`src/decor.js`, `src/marseille-decor.js`, passage inférieur de l'Ovale préservé), exclus de PhysX (54 empreintes `p61` identiques, 299/299 suites vertes, [rapport et captures avant/après du Spark](docs/reprise/rapports/spark-dessous-v9-2026-12-06/RAPPORT.md)). Commit `fc49d91`, qualification GitHub verte ([run 47648839911](https://github.com/M4D135/bitume/actions/runs/47648839911)), déployé sur `bitume.estrasse.fr` (sha256 `98e2a37efc21d34e`, salon actif) ; retour arrière possible vers `0.2.448` (`92500fc`) et `0.2.447` (`64422ca`) sur `amiga`.
