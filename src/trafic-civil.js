@@ -225,7 +225,7 @@
   // elle laisse la moitié de route de celui-ci libre, suffisamment tôt pour une F1 lancée.
   function eviter(co,e,ligne) {
     const t=co.physique?.traficCivil;
-    if(!t || e._physx?.rallye)return ligne;
+    if(!t)return ligne;
     const sa=co.c.sansFinFenetre.sOrigine+e.s;
     for(const v of t.voitures.values()) {
       if(!v.visible)continue;

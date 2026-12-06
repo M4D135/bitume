@@ -4,15 +4,14 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {chargerPhysX} from './helpers/physx-runtime.mjs';
 const require=createRequire(import.meta.url);
-for (const f of ['circuit','rallye','conduite','degats','contacts','obstacles','course','solides-physx','physique','carene','saisons','decor']) require('../src/'+f+'.js');
+for (const f of ['circuit','conduite','degats','contacts','obstacles','course','solides-physx','physique','carene','saisons','decor']) require('../src/'+f+'.js');
 const B=globalThis.BITUME;
 globalThis.FPhysX=await chargerPhysX();
 const c=B.circuit.creer(359,{partition:'grand-huit'});
-B.rallye.installer(c);
 let rayons=0, postes=0;
 for (const [qualite,saison] of [['low','ete'],['high','hiver']]) {
   const decor=B.decor.construire(c,{qualite,saison,organique:true,vegetation:false});
-  const co=B.course.creer(c,{mode:'chrono',vehicule:'205',rivaux:0}), p=B.physique.installer(co,decor);
+  const co=B.course.creer(c,{mode:'chrono',rivaux:0}), p=B.physique.installer(co,decor);
   try {
     const objets=decor.lots.flatMap(l=>l.objets), cabanes=objets.filter(o=>o.collision==='cabane');
     assert.equal(cabanes.length,3,'les trois postes sont conservés');
@@ -48,8 +47,8 @@ for (const [qualite,saison] of [['low','ete'],['high','hiver']]) {
   } finally { B.physique.liberer(co); }
 }
 const decor=B.decor.construire(c,{qualite:'low',vegetation:false}), dt=1/120, passages=[];
-for (const vehicule of ['f1','205']) for (const kmh of [80,105]) {
-  const co=B.course.creer(c,{mode:'chrono',vehicule,rivaux:0}), e=co.joueur.etat;
+for (const kmh of [80,105]) {
+  const co=B.course.creer(c,{mode:'chrono',rivaux:0}), e=co.joueur.etat;
   const p=B.physique.installer(co,decor), ph=p.voitures[0];
   try {
     e.s=c.croisement.haut-53;e.d=e.psi=e.beta=0;e.v=kmh/3.6;e.rapport=3;
@@ -70,9 +69,9 @@ for (const vehicule of ['f1','205']) for (const kmh of [80,105]) {
       if (Math.abs(e.s-c.croisement.haut)<2) hauteur=Math.max(hauteur,ph.y);
       if (e.s>c.croisement.haut+110) break;
     }
-    assert(maxAir>.25 && hauteur>2.2 && reception,JSON.stringify({vehicule,kmh,maxAir,hauteur,reception,s:e.s}));
-    passages.push({vehicule,kmh,vol:maxAir,hauteur,reception});
+    assert(maxAir>.25 && hauteur>2.2 && reception,JSON.stringify({kmh,maxAir,hauteur,reception,s:e.s}));
+    passages.push({kmh,vol:maxAir,hauteur,reception});
   } finally { B.physique.liberer(co); }
 }
 console.log(JSON.stringify({rayons,postes,passages}));
-console.log('Grand Huit : postes ancrés, deux fronts fermés, voie basse libre et quatre sauts PhysX valides.');
+console.log('Grand Huit : postes ancrés, deux fronts fermés, voie basse libre et deux sauts PhysX valides.');

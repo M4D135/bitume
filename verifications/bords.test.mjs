@@ -157,7 +157,7 @@ verifier('un tracé de génération 3 déclare ses bords : ils sont repris tels 
   for (const b of plan.bandeaux) for (const t of c.ponts) assert.ok(b.i * c.pas < t.debut - 20 || b.i * c.pas > t.fin + 20, 'bandeau sur un pont');
 });
 
-verifier('le tronçon choisit la silhouette des allées, le profil des arbres choisit le détail, les cylindres p61 sont identiques',()=>{
+verifier('le tronçon choisit la silhouette des allées, le profil des arbres choisit le détail, les cylindres p62 sont identiques',()=>{
   require('../src/botanique.js');require('../src/saisons.js');
   const c=creer(CATALOGUE[0]),plan=B.bords.planifier(c);
   const portion={type:'arbres',debut:650,fin:1000,cote:1};

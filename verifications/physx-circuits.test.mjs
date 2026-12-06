@@ -91,7 +91,7 @@ try {
       for (let i = 60; i < scene.c.n - 60; i++)
         if (Math.abs(scene.c.courbure[i]) < 1 / 350 && Math.abs(scene.c.pente[i]) > Math.abs(scene.c.pente[index])) index = i;
       // Le départ arrêté doit disposer d'une portion roulante pour accélérer avant un tremplin.
-      // Le franchissement lancé est qualifié à deux allures dans rallye-croisement.test.mjs.
+      // Le franchissement lancé est qualifié à deux allures dans grand-huit-ancrages.test.mjs.
       if (scene.c.croisement) index = Math.round((scene.c.croisement.bas+90)/scene.c.pas);
       const s = course(scene, index * scene.c.pas), r = surveiller(s);
       try {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const charger = createRequire(import.meta.url);
 for (const m of ['carene','circuit','route-sans-fin','route-sans-fin-fenetre','route-sans-fin-seance',
-  'rallye','destinations','saisons','botanique','ecologie','vegetation','bords','decor']) charger('../src/'+m+'.js');
+  'destinations','saisons','botanique','ecologie','vegetation','bords','decor']) charger('../src/'+m+'.js');
 const B = globalThis.BITUME, F = B.routeSansFinFenetre, graine = 4242;
 const f = F.creer(graine, { maxSegments: 4 });
 

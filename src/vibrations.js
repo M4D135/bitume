@@ -46,8 +46,8 @@
       V.grainFin = phase(V.grainFin, Math.min(11.7, vitesse * .39), pas);
       const texture = .22 + .48 * onde(V.grain) + .30 * onde(V.grainFin);
       const roulement = Math.sqrt(unite(vitesse / 56));
-      const meuble = e.surface === 'herbe' || e.surface === 'gravier';
-      const grain = roulement * texture * (meuble ? (e.surface === 'gravier' ? .19 : .15) : .064);
+      const meuble = e.surface === 'herbe';
+      const grain = roulement * texture * (meuble ? .15 : .064);
       faible = Math.max(faible, grain);
       if (meuble) fort = Math.max(fort, grain * .72);
       if (e.vibreur || e.surface === 'vibreur') {

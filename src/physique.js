@@ -9,19 +9,6 @@
   const PROFIL = Object.freeze({ masse: 600, empattement: 2.70, repartition: .44, hauteurCG: .33,
     inertie: Object.freeze([210, 1014, 980]), courseRepos: .08, courseLibre: .105, courseMax: .17,
     amortissement: .64, forceMaxRoue: 30000 });
-  // 205 GTI (lot G4) : 955 kg pilote compris, 62 % sur l'avant, centre de gravité à 0,50 m ; suspensions de route, plus
-  // souples que les poussoirs de la monoplace (7 cm d'enfoncement au repos, 1,9 Hz) : la caisse prend du roulis et
-  // plonge au freinage ; inerties d'une petite berline (roulis, lacet, tangage). Roues relevées sur le modèle (empattement
-  // 2,42 m, voies AV/AR 1,382/1,339 m, rayon 0,2875 m, pneus de 185) ; caisse en deux blocs, bas de caisse et pavillon.
-  const PROFIL_205 = Object.freeze({ masse: 955, empattement: 2.42, repartition: .62, hauteurCG: .50,
-    inertie: Object.freeze([290, 1300, 1200]), courseRepos: .08, courseLibre: .15, courseMax: .25,
-    amortissement: .55, forceMaxRoue: 24000 });
-  const ROUES_205 = Object.freeze([[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([sx, sz], i) => Object.freeze({
-    id: ['AVG', 'AVD', 'ARG', 'ARD'][i], indice: i, avant: sx > 0, cote: sz, x: sx * 1.21, z: sz * (sx > 0 ? .691 : .6695), r: .2875, l: .185 })));
-  const CAISSE_205 = Object.freeze([
-    Object.freeze({ half: Object.freeze([1.80, .33, .77]), pose: Object.freeze([.025, .52, 0, 0, 0, 0, 1]) }),
-    Object.freeze({ half: Object.freeze([.98, .25, .66]), pose: Object.freeze([-.40, 1.10, 0, 0, 0, 0, 1]) })]);
-  const est205 = e => !!e && e.vehicule === '205';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const angle = x => x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
   const wrap = (x, L) => (x % L + L) % L;
@@ -98,32 +85,11 @@
     const certifie = c.n > 25 && centre === sommet &&
       dxSommet * dxSommet + dzSommet * dzSommet < rayonProjection2(c, sommet);
     cherche(certifie ? 3 : 12);
-    // Sur le bitume, l'axe local suffit. Une fois sorti du bord, le lacet voisin d'un chemin
-    // se projette dans le monde avant toute recherche globale : il peut être à plus de 100 m.
-    const demi = c.largeur * .5, precedent = out.rallye?.chemin;
-    if (c.rallye && B.rallye?.projeter && (precedent || best > demi*demi)) {
-      const p = B.rallye.projeter(c, x, z, y, out.projectionRallye || (out.projectionRallye = {}), 16);
-      if (p) {
-        const interieur = p.distance <= p.largeur * .5;
-        // Au milieu d'un chemin déjà engagé, un croisement avec le bitume ne change pas
-        // le compteur de distance. Aux bouches communes, la piste reprend le relais.
-        const continu = precedent === p.chemin && interieur && p.s > p.chemin.debut + 8 && p.s < p.chemin.fin - 8;
-        const coherent = Math.abs(delta(s, p.s, c.longueur)) < Math.max(45, c.pas * 16);
-        if (coherent && (continu || (best > demi*demi && p.distance*p.distance < best))) {
-          const q = out.axeRallye || (out.axeRallye = {});
-          B.circuit.echantillon(c, p.s, q);
-          out.s = p.s; out.d = (z-q.z)*Math.cos(q.cap) - (x-q.x)*Math.sin(q.cap);
-          out.rallye = p;
-          return out;
-        }
-      }
-    }
-    out.rallye = null;
     if (best > 100 * 100) { centre = Math.floor(c.n / 2); cherche(Math.ceil(c.n / 2) - 1); }
     out.s = wrap(bestS, c.longueur); out.d = norme2 > 0 ? numerateur / Math.sqrt(norme2) : 0; return out;
   }
   function lecture(ph, progression = true, synchroniser = true) {
-    const { world, id, e, c } = ph, avantX = ph.x, avantZ = ph.z;
+    const { world, id, e, c } = ph;
     world.readPose(id, ph.pose); world.readVelocity(id, ph.velocity); world.readAngularVelocity(id, ph.angular);
     tourner(ph.pose, AXE_X, ph.forward); tourner(ph.pose, AXE_Y, ph.up); tourner(ph.pose, AXE_Z, ph.right);
     monde(ph.pose, ph.cgLocal, ph.cg);
@@ -133,8 +99,8 @@
     if (!synchroniser) return;
     const ancien = e.s;
     projeter(c, ph.x, ph.z, ancien, ph.projection, ph.y);
-    ph.rallye = ph.projection.rallye; e.s = ph.projection.s; e.d = ph.projection.d;
-    if (progression) e.distance += ph.rallye ? Math.hypot(ph.x - avantX, ph.z - avantZ) : Math.abs(delta(ancien, e.s, c.longueur));
+    e.s = ph.projection.s; e.d = ph.projection.d;
+    if (progression) e.distance += Math.abs(delta(ancien, e.s, c.longueur));
     const q = B.circuit.echantillon(c, e.s, ph.echantillon), cap = ph.cap;
     const speed = Math.hypot(ph.u, ph.w), sign = ph.u < -.04 ? -1 : 1;
     e.v = sign * speed; e.beta = speed > .04 ? -Math.atan2(ph.w * sign, ph.u * sign) : 0;
@@ -181,9 +147,7 @@
   function corps(ph, continuite) {
     // Garde au sol du fond plat (0,15 m) et faible frottement de glisse (0,15) : évite au coin avant
     // du boîtier d'accrocher une arête interne des triangles sur les rampes de dévers 40° ou bosses.
-    const shapes = est205(ph.e)
-      ? CAISSE_205.map(b => ({ type: 'box', half: b.half.slice(), pose: b.pose.slice(), friction: .15, restitution: .04 }))
-      : [{ type: 'box', half: [1.98, .20, .69], pose: [-.12, .35, 0, 0, 0, 0, 1], friction: .15, restitution: .04 }];
+    const shapes = [{ type: 'box', half: [1.98, .20, .69], pose: [-.12, .35, 0, 0, 0, 0, 1], friction: .15, restitution: .04 }];
     // Les contacts latéraux des roues peuvent soulever la caisse ; le contact normal roulant vient des ressorts.
     ph.premiereRoue = shapes.length;
     for (const w of ph.contacts) w.hauteurForme = w.braquageForme = NaN;
@@ -218,8 +182,8 @@
     try {
       if (!p.solids) p.solids = B.solidesPhysX.installer(world, co.c, decor);
       for (const v of co.voitures) {
-        // profil, roues et caisse du véhicule de la voiture (la monoplace, ou la 205 du lot G4)
-        const prof = est205(v.etat) ? PROFIL_205 : PROFIL, R = est205(v.etat) ? ROUES_205 : roues();
+        // profil et roues de la monoplace
+        const prof = PROFIL, R = roues();
         const mass = options.masses?.[v.id] || prof.masse, front = prof.repartition;
         const ph = { e: v.etat, v, c: co.c, world, course: p, mass, inertia: prof.inertie.map(x => x * mass / prof.masse), profil: prof, roues: R,
           wheelbase: prof.empattement, front, cgLocal: [prof.empattement * (front - .5), prof.hauteurCG, 0], cg: vec(),
@@ -308,20 +272,18 @@
       if ((ph.e.repositionnements || 0) !== ph.repositionnements) replacer(ph);
       lecture(ph, false);
       for (let k = 0; k < 3; k++) ph.beforeVelocity[k] = ph.velocity[k];
-      ph.retenue = retenue; ph.controle = false; ph.moteurEgal = false;
+      ph.retenue = retenue; ph.controle = false;
       ph.forces.avant.fill(0); ph.forces.arriere.fill(0); ph.forces.resistance.fill(0); ph.forces.appui = 0;
       suspensions(ph, dt);
     }
   }
   function replacer(ph) {
-    ph.projection.rallye = ph.rallye = null;
     const p = poseDepart(ph); ph.world.setPose(ph.id, p); ph.world.setVelocity(ph.id, [0, 0, 0]); ph.world.setAngularVelocity(ph.id, [0, 0, 0]);
     ph.course.placements++; lecture(ph, false);
   }
   function repositionner(co) {
     const p = co && co.physique; if (!p) return;
     for (const ph of p.voitures) {
-      ph.projection.rallye = ph.rallye = null;
       const pose = poseDepart(ph);
       ph.world.setPose(ph.id, pose);
       lancerSurSol(ph, pose, ph.e.v || 0);
@@ -339,14 +301,6 @@
       const essieu = w.i < 2 ? F.avant : F.arriere, total = ph.contacts[w.i & 2].capacity + ph.contacts[(w.i & 2) + 1].capacity;
       // Répartir suivant les capacités locales garde chaque pneu dans son ellipse sur un sol dissymétrique.
       let fx = essieu[0] * w.capacity / Math.max(total, 1), fy = essieu[1] * w.capacity / Math.max(total, 1);
-      if (ph.moteurEgal && w.i < 2 && !hold) {
-        const cd = Math.cos(e.braquage), sd = Math.sin(e.braquage);
-        const traction = (essieu[0] * cd + essieu[1] * sd) / 2;
-        const lateral = (essieu[1] * cd - essieu[0] * sd) * w.capacity / Math.max(total, 1);
-        const disponible = Math.sqrt(Math.max(0, w.capacity * w.capacity - traction * traction));
-        const tenu = clamp(lateral, -disponible, disponible);
-        fx = traction * cd - tenu * sd; fy = traction * sd + tenu * cd;
-      }
       if (hold) {
         // Frein statique borné par l'adhérence : il compense la gravité tangentielle, sans verrou de position.
         const vp = w.velocity, t = w.tangent, r = w.right, masse = ph.mass * charge / Math.max(poids, 1);
@@ -379,8 +333,6 @@
   // proportionnels à la vitesse), sans jamais se déclencher sur un simple frôlement de carrosserie.
   function envolPneuContrePneu(p, key, A, C, magnitude, impact, ev) {
     if (!A || !C) return;
-    // roues dans la caisse (205) : aucune bande de roulement à engrener
-    if (A.roues !== roues() || C.roues !== roues()) return;
     if (p.temps - (p.envols.get(key) ?? -Infinity) < .65) return;
     const vA = Math.hypot(A.velocity[0], A.velocity[2]), vC = Math.hypot(C.velocity[0], C.velocity[2]);
     const vMax = Math.max(vA, vC);
@@ -518,7 +470,7 @@
     for (const ph of p.voitures) {
       if (ph.distant) {
         const e = ph.e, s = B.circuit.echantillon(ph.c, e.s), cap = s.cap + e.psi + e.beta;
-        const x = e.xRallye ?? s.x - Math.sin(s.cap) * e.d, z = e.zRallye ?? s.z + Math.cos(s.cap) * e.d;
+        const x = s.x - Math.sin(s.cap) * e.d, z = s.z + Math.cos(s.cap) * e.d;
         p.world.setKinematicTarget(ph.id, [x, e.y, z, ...quaternion(cap, e.tangage, e.roulis)]);
       } else {
         if ((ph.e.repositionnements || 0) !== ph.repositionnements) replacer(ph);
@@ -566,5 +518,5 @@
     const ph = p.voitures.find(q => q.v === v || q.v.id === (v && v.id));
     if (ph && !ph.distant) replacer(ph);
   }
-  B.physique = { PROFIL, PROFIL_205, ROUES_205, GROUPES: Object.freeze({ SOL, OBSTACLE, VOITURE, DEBRIS }), installer, avant, pas, liberer, detacher, repositionner, replacerVoiture, quaternion, projeter };
+  B.physique = { PROFIL, GROUPES: Object.freeze({ SOL, OBSTACLE, VOITURE, DEBRIS }), installer, avant, pas, liberer, detacher, repositionner, replacerVoiture, quaternion, projeter };
 })(globalThis.BITUME = globalThis.BITUME || {});

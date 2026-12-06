@@ -259,7 +259,7 @@ fn aspect(f:V)->Aspect {
   }
   function signalerPerte(etat){etat.perdu=true;}
   // rendu : le moteur FERRO de la vue, dont le verre suit la courbe d'affichage et l'exposition (stats).
-  function creer(gpu, triangles, rendu, pareBrise) {
+  function creer(gpu, triangles, rendu) {
     if(!gpu?.device || !triangles?.length)return null;
     const device=gpu.device, nombre=triangles.length*3;
     const donnees=new Float32Array(triangles.length*18);
@@ -326,7 +326,7 @@ fn aspect(f:V)->Aspect {
     }
     function collecter(mesh){
       const e=mesh?.surfaceVerre;
-      return !!e && !e.pareBrise && ajouter(mesh,e.vitesse,e.id,!!mesh.overlay,e.mouillage,e.phase,e.ombre??Number(!!e.abri));
+      return !!e && ajouter(mesh,e.vitesse,e.id,!!mesh.overlay,e.mouillage,e.phase,e.ombre??Number(!!e.abri));
     }
     function dessiner(pass,v,overlay){
       const vue=vues[overlay?1:0],n=vue.n;
@@ -392,87 +392,58 @@ fn aspect(f:V)->Aspect {
   // Le backend WebGL2 dessine les dépôts en un lot par matière, à la même pose
   // que la vitre. Chaque empreinte reste dans un triangle de la peau du verre.
   const peauxPreparees = new Set(), instancesVerre = new WeakMap();
-  // Découpage construit une seule fois. La monoplace conserve son lot unique.
-  const secteursGL = [[],[]];
-  function phaseBalai(x,z) {
-    return -1;
-  }
-  function retentionGL(secteur,cycle) {
-    const aller=(secteur+.5)/16;
-    if(secteur<0 || cycle<aller) return 1;
-    let age=(cycle-aller)%1;
-    if(cycle>=1-aller) age=Math.min(age,(cycle-1+aller)%1);
-    const t=Math.max(0,Math.min(1,(age-.025)/.815));
-    return .025+.91*t*t*(3-2*t);
-  }
   const pluieGL = [.62,.77,.87], neigeGL = [.91,.95,.99];
   function preparerWebGL() {
-    const formes = [B.voiture?.FORMES.bulle];
-    for (const [index, forme] of formes.entries()) {
-      if (!forme || peauxPreparees.has(index)) continue;
-      const faces = index ? forme.tri.filter(t => t[3][0]+t[4][0]+t[5][0] > 0) : forme.tri.slice(0,forme.tri.length/2);
-      const aires = []; let total = 0, seed = 808;
-      const hasard = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-      for (const [a,b,c] of faces) {
-        const u = b.map((v,j)=>v-a[j]), v = c.map((x,j)=>x-a[j]);
-        total += Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]); aires.push(total);
-      }
-      if (!total) continue;
-      for (const neige of [false,true]) {
-        const empreintes = [], secteurs = new Map();
-        for (let i=0;i<(neige?135:90);i++) {
-          const cible=hasard()*total, t=faces[aires.findIndex(a=>a>=cible)];
-          const u=Math.sqrt(hasard())*.94+.03, v=.02+hasard()*.96;
-          const poids=[1-u,u*(1-v),u*v], n=t[3];
-          const centre=t[0].map((_,k)=>poids.reduce((a,w,j)=>a+w*t[j][k],0)-n[k]*.0018);
-          // Les côtés sont des combinaisons convexes avec les sommets du triangle :
-          // aucune empreinte ne déborde sur les montants ou la route.
-          const extremites=t.slice(0,3).map(p=>{
-            const long=Math.hypot(...p.map((x,k)=>(x-centre[k])*(forme.taille?.[k]||1)));
-            const f=Math.min(.5,(neige?.004:.0025)*(1+hasard())/Math.max(.0001,long));
-            return p.map((x,k)=>centre[k]+f*(x-centre[k]));
-          });
-          const envers=n.map(x=>-x);
-          const face=[extremites[0],extremites[2],extremites[1],envers,envers,envers], dos=[extremites[0],extremites[1],extremites[2],n,n,n];
-          empreintes.push(face,dos);
-          if(index) {
-            const secteur=phaseBalai(centre[0]*forme.taille[0]+forme.centre[0],centre[2]*forme.taille[2]+forme.centre[2]);
-            if(!secteurs.has(secteur)) secteurs.set(secteur,[]);
-            secteurs.get(secteur).push(face,dos);
-          }
-        }
-        for(const [secteur,tri] of secteurs) {
-          const shape='bitume-verre-1-'+Number(neige)+'-s'+secteur;
-          globalThis.FRender.forme(shape,tri);secteursGL[Number(neige)].push({shape,secteur});
-        }
-        globalThis.FRender.forme('bitume-verre-'+index+'-'+Number(neige),empreintes);
-      }
-      peauxPreparees.add(index);
+    const forme = B.voiture?.FORMES.bulle;
+    if (!forme || peauxPreparees.has(0)) return;
+    const faces = forme.tri.slice(0,forme.tri.length/2);
+    const aires = []; let total = 0, seed = 808;
+    const hasard = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for (const [a,b,c] of faces) {
+      const u = b.map((v,j)=>v-a[j]), v = c.map((x,j)=>x-a[j]);
+      total += Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]); aires.push(total);
     }
+    if (!total) return;
+    for (const neige of [false,true]) {
+      const empreintes = [];
+      for (let i=0;i<(neige?135:90);i++) {
+        const cible=hasard()*total, t=faces[aires.findIndex(a=>a>=cible)];
+        const u=Math.sqrt(hasard())*.94+.03, v=.02+hasard()*.96;
+        const poids=[1-u,u*(1-v),u*v], n=t[3];
+        const centre=t[0].map((_,k)=>poids.reduce((a,w,j)=>a+w*t[j][k],0)-n[k]*.0018);
+        // Les côtés sont des combinaisons convexes avec les sommets du triangle :
+        // aucune empreinte ne déborde sur les montants ou la route.
+        const extremites=t.slice(0,3).map(p=>{
+          const long=Math.hypot(...p.map((x,k)=>(x-centre[k])*(forme.taille?.[k]||1)));
+          const f=Math.min(.5,(neige?.004:.0025)*(1+hasard())/Math.max(.0001,long));
+          return p.map((x,k)=>centre[k]+f*(x-centre[k]));
+        });
+        const envers=n.map(x=>-x);
+        const face=[extremites[0],extremites[2],extremites[1],envers,envers,envers], dos=[extremites[0],extremites[1],extremites[2],n,n,n];
+        empreintes.push(face,dos);
+      }
+      globalThis.FRender.forme('bitume-verre-0-'+Number(neige),empreintes);
+    }
+    peauxPreparees.add(0);
   }
   function ajouterWebGL(sortie, etat) {
     if (!etat || !(etat.mouillage>.008 || etat.neige>.008)) return;
-    const index=Number(!!etat.pareBrise);
-    if (!peauxPreparees.has(index)) return;
+    if (!peauxPreparees.has(0)) return;
     const vitre=sortie.find(o=>o.surfaceVerre===etat);
     if (!vitre) return;
     let couches=instancesVerre.get(etat);
     if (!couches) {
-      couches=[pluieGL,neigeGL].map((color,i)=>({shape:'bitume-verre-'+index+'-'+i,color,
+      couches=[pluieGL,neigeGL].map((color,i)=>({shape:'bitume-verre-0-'+i,color,
         mat:i?7:19,fx:true,alpha:0,overlay:false,fxPriority:'hazard'}));
-      if(index) for(let i=0;i<2;i++) couches[i].secteurs=secteursGL[i].map(s=>({...couches[i],...s}));
       instancesVerre.set(etat,couches);
     }
     for (let i=0;i<2;i++) {
       const quantite=i?etat.neige:etat.mouillage;
       if (!(quantite>.008)) continue;
-      const couche=couches[i], subdivise=index && etat.cycleBalais>0, n=subdivise?couche.secteurs.length:1;
-      for(let j=0;j<n;j++) {
-        const o=subdivise?couche.secteurs[j]:couche;
-        o.p=vitre.p;o.r=vitre.r;o.s=vitre.s;o.overlay=vitre.overlay;
-        o.alpha=Math.min(1,quantite*(i?1:.83))*(subdivise?retentionGL(o.secteur,etat.cycleBalais):1);
-        if(o.alpha>.008) sortie.push(o);
-      }
+      const couche=couches[i];
+      couche.p=vitre.p;couche.r=vitre.r;couche.s=vitre.s;couche.overlay=vitre.overlay;
+      couche.alpha=Math.min(1,quantite*(i?1:.83));
+      if(couche.alpha>.008) sortie.push(couche);
     }
   }
   B.sauteVentWebGPU={creer,avancer,preparerWebGL,ajouterWebGL};

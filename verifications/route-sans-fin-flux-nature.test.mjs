@@ -128,7 +128,7 @@ try {
   const extraire = contexte.BITUME.solidesPhysX.extraire;
   contexte.BITUME.solidesPhysX.extraire = (c,d) => {
     attendus.set(f.worker.message.id, structuredClone({
-      source:c.sourceTrace, routes:c.rallye, obstacles:d.obstacles, abscisses:c.abscissesSource, x:c.x,
+      source:c.sourceTrace, obstacles:d.obstacles, abscisses:c.abscissesSource, x:c.x,
     }));
     return extraire(c,d);
   };
@@ -168,7 +168,7 @@ try {
   }
   assert(paquets>1);
   const recu = f.cuisson.brut;
-  assert.deepEqual({source:recu.c.sourceTrace,routes:recu.c.rallye,obstacles:recu.decorPur.obstacles,
+  assert.deepEqual({source:recu.c.sourceTrace,obstacles:recu.decorPur.obstacles,
     abscisses:recu.c.abscissesSource,x:recu.c.x},attendus.get(actif));
   F.detruire(f);
 } finally {

@@ -14,7 +14,6 @@
 (function (B) {
   'use strict';
 
-  const BOUE = [.22,.12,.065], NEIGE_PROJETEE = [.84,.89,.94];
   const BANDES = 512, FUMEES = 48, ETINCELLES = 48, PAS = 1 / 30, VIE_TRACE = 24;
   const SEUIL_TRACE = .35, SEUIL_FUMEE = .6;     // glisse d'une roue (0 à 1) où naissent la gomme et la fumée
   const PORTEE = 160, VUE = 190;                  // m : voitures prises autour de celle que l'on regarde ; bandes dessinées
@@ -215,10 +214,10 @@
       if (et.v === 0) { lacher(fx, k, false); continue; }
       attitude(MV, p);
       const cap = p.cap - (et.beta || 0);
-      VC[0] = Math.cos(cap) * et.v; VC[1] = Math.sin(cap) * et.v; VC[2] = et.solRallye === 'neige' ? .75 : eau;
-      const auSol = et._physx ? et._physx.groundCount > 0 : !(et.bond > .03), herbe = et.surface === 'herbe' || et.surface === 'terre';
+      VC[0] = Math.cos(cap) * et.v; VC[1] = Math.sin(cap) * et.v; VC[2] = eau;
+      const auSol = et._physx ? et._physx.groundCount > 0 : !(et.bond > .03), herbe = et.surface === 'herbe';
       for (let w = 0; w < 4; w++) roue(fx, k, w, et, p, auSol, herbe);
-      if (VC[2] > .12 && et.v > (et.solRallye ? 4 : 14) && auSol && !(B.circuit.dansCouvert && B.circuit.dansCouvert(co.c, et.s))) embrun(fx, et, p, k === suivie);
+      if (VC[2] > .12 && et.v > 14 && auSol && !(B.circuit.dansCouvert && B.circuit.dansCouvert(co.c, et.s))) embrun(fx, et, p, k === suivie);
       // glissière touchée pendant ce trentième de seconde
       if (et.choc > choc - PAS && et.v > 6) mur(fx, et, p);
     }
@@ -239,8 +238,7 @@
       O[0] = -1.75 - TIR[1] * .5; O[1] = crete ? .45 : .3; O[2] = crete ? (TIR[2] - .5) * .5 : cote * (.6 + TIR[2] * .2);
       tourner(MV);
       const f = fx.embruns[fx.prochainEmbrun]; fx.prochainEmbrun = (fx.prochainEmbrun + 1) % EMBRUNS;
-      const pigment = et.solRallye === 'boue' ? BOUE : et.solRallye === 'neige' ? NEIGE_PROJETEE : EMBRUN;
-      for (let j=0;j<3;j++) f.objet.color[j] = pigment[j];
+      for (let j=0;j<3;j++) f.objet.color[j] = EMBRUN[j];
       f.actif = true; f.age = 0; f.vie = .9 + TIR[3] * .7;
       f.x = p.x + O[0]; f.y = p.y + O[1]; f.z = p.z + O[2]; f.sol = p.y;
       // l'air derrière la voiture emporte la brume ; elle s'écarte des roues et monte, plus vite à la crête
@@ -259,8 +257,7 @@
       const cote = TIR[0] < .5 ? -1 : 1;
       O[0] = -1.62 - TIR[1] * .2; O[1] = .1 + TIR[2] * .5; O[2] = cote * (.55 + TIR[3] * .3); tourner(MV);
       const g = fx.filets[fx.prochainFilet]; fx.prochainFilet = (fx.prochainFilet + 1) % FILETS;
-      const pigment = et.solRallye === 'boue' ? BOUE : et.solRallye === 'neige' ? NEIGE_PROJETEE : FILET;
-      for (let j=0;j<3;j++) g.objet.color[j] = pigment[j];
+      for (let j=0;j<3;j++) g.objet.color[j] = FILET[j];
       g.actif = true; g.age = 0; g.vie = .25 + TIR[4] * .25;
       g.x = p.x + O[0]; g.y = p.y + O[1]; g.z = p.z + O[2]; g.sol = p.y;
       // la goutte quitte le pneu vers l'arrière : au sol, elle garde peu de la vitesse de la voiture et monte
@@ -269,14 +266,6 @@
       g.vy = (3 + 6 * TIR[7]) * (.4 + .6 * vit);
       g.vcx = VC[0]; g.vcz = VC[1];
       g.taille = .012 + .01 * TIR[2]; g.a0 = (.14 + .2 * eau) * (.5 + .5 * vit);
-      // L'eau laisse un trait de vitesse. La boue part en mottes et la neige en grains.
-      g.longueurGrain = 0;
-      if (pigment !== FILET) {
-        const boue = pigment === BOUE;
-        g.taille = (boue ? .045 : .024) * (.7 + .7 * TIR[2]);
-        g.longueurGrain = g.taille * (1.25 + .65 * TIR[3]);
-        g.a0 = (boue ? .65 : .42) * (.8 + .2 * TIR[6]);
-      }
     }
   }
 
@@ -291,7 +280,7 @@
     const appui = et._physx?.contacts[w];
     let X, Y, Z;
     if (appui) {
-      auSol = appui.load > 0 && appui.hit.hit; herbe = appui.surface === 'herbe' || appui.surface === 'terre';
+      auSol = appui.load > 0 && appui.hit.hit; herbe = appui.surface === 'herbe';
       if (!auSol) { fx.valide[i] = 0; fx.ouverte[i] = -1; return; }
       X = appui.point[0] + appui.normal[0] * LEVEE;
       Y = appui.point[1] + appui.normal[1] * LEVEE;
@@ -312,7 +301,7 @@
     tirer(fx, 1);
     if (TIR[0] < .08 + .22 * Math.min(1, fort)) {
       DEP[0] = X; DEP[1] = Y; DEP[2] = Z; DEP[3] = VC[0]; DEP[5] = VC[1]; DEP[7] = Math.min(1, fort);
-      fumer(fx, et.solRallye === 'neige' ? NEIGE_PROJETEE : et.solRallye === 'boue' ? BOUE : herbe ? POUSSIERE : FUMEE);
+      fumer(fx, herbe ? POUSSIERE : FUMEE);
     }
   }
 

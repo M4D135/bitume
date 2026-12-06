@@ -534,9 +534,8 @@
     }
     return false;
   }
-  function choisirPassage(c, secteur, fractionCible, courbureMax = .012, margeRallye = 42) {
+  function choisirPassage(c, secteur, fractionCible, courbureMax = .012) {
     const n = secteur?.n ?? c.n, centre = Math.floor(fractionCible * n) % n, plage = Math.floor(n * .16);
-    const surChemin = margeRallye && c.rallye && B.rallye.emprise(c);
     for (let off = 0; off < plage; off++) {
       for (const sgn of off === 0 ? [0] : [1, -1]) {
         const i = secteur ? secteur.indice(fractionCible, sgn * off) : (centre + sgn * off + n) % n;
@@ -544,16 +543,12 @@
         if (Math.abs(B.circuit.ecart(c, 0, f.s)) < 360) continue;
         if (B.circuit.dansCouvert && B.circuit.dansCouvert(c, f.s, 75)) continue;
         if (surPont(c, f.s)) continue;
-        // Les pieds d'une arche encadrent la piste. Réserver un tronçon où ils
-        // peuvent reposer sur les deux rives, hors des itinéraires de rallye.
-        if (surChemin && surChemin(f.x, f.z, margeRallye)) continue;
         if (Math.abs(f.k) > courbureMax) continue;
         return f;
       }
     }
     if (secteur) return null;
-    const dernier = B.decor.cadre(c, centre);
-    return surChemin && surChemin(dernier.x, dernier.z, margeRallye) ? null : dernier;
+    return B.decor.cadre(c, centre);
   }
   function choisirSite(c, secteur, terrain, interroger, lim, fractionCible, cotePref, distMin, distMax, rayon, eauMin) {
     const n = secteur?.n ?? c.n, centre = Math.floor(fractionCible * n) % n;
@@ -563,7 +558,7 @@
         if (Math.abs(B.circuit.ecart(c, 0, f.s)) < 320) continue;
         for (let d = distMin; d <= distMax; d += 12) {
           const x = f.x + f.r[0] * cote * d, z = f.z + f.r[2] * cote * d;
-          if (!librePiste(interroger, lim, x, z, rayon) || c.rallye && B.rallye.emprise(c)?.(x,z,rayon)) continue;
+          if (!librePiste(interroger, lim, x, z, rayon)) continue;
           const y = terrain.sol(x, z);
           if (eauMin !== undefined && y < eauMin) continue;
           return { x, y, z, i, f, cote, d };
@@ -580,7 +575,7 @@
       for (const cote of [-1, 1]) {
         for (let d = 55; d <= 165; d += 18) {
           const x = f.x + f.r[0] * cote * d, z = f.z + f.r[2] * cote * d;
-          if (!librePiste(interroger, lim, x, z, rayon) || c.rallye && B.rallye.emprise(c)?.(x,z,rayon)) continue;
+          if (!librePiste(interroger, lim, x, z, rayon)) continue;
           const y = terrain.sol(x, z);
           if (y < niveauEau - .8 && y > niveauEau - 16) return { x, y: niveauEau, z, i, f, cote, d };
         }
@@ -835,7 +830,7 @@
         deposer(ajouter, objets, objets.slice(), sitePort.x, sitePort.z);
         marqueurs.push({ nom: 'Port aux Voiliers', type: 'port', x: sitePort.x, y: eau + 10, z: sitePort.z });
       }
-      const fa = choisirPassage(c, secteur, .50, .012, 65);
+      const fa = choisirPassage(c, secteur, .50, .012);
       if (fa) {
         const { objets, cx, cz, ySommet } = poserArcheRoute(fa, lim, terrain, 'bitume-lieu-arche-naturelle', 17, 6.5, 9, [.64, .58, .48]);
         deposer(ajouter, objets, objets.slice(), cx, cz);
@@ -949,7 +944,7 @@
         deposer(ajouter, objets, objets.slice(), sitePyr.x, sitePyr.z);
         marqueurs.push({ nom: 'Nécropole des Pyramides', type: 'pyramides', x: sitePyr.x, y: yb1 + 44, z: sitePyr.z });
       }
-      const fa = choisirPassage(c, secteur, .50, .012, 65);
+      const fa = choisirPassage(c, secteur, .50, .012);
       if (fa) {
         const { objets, cx, cz, ySommet } = poserArcheRoute(fa, lim, terrain, 'bitume-lieu-arche-naturelle', 18, 7.5, 9, [.64, .34, .18]);
         deposer(ajouter, objets, objets.slice(), cx, cz);
@@ -1053,7 +1048,7 @@
         deposer(ajouter, objets, objets.slice(0, 14), cx, cz);
         marqueurs.push({ nom: 'Grand Pont Suspendu Vermillon', type: 'pont-suspendu', x: cx, y: fp.y + pylH, z: cz });
       }
-      const fs = choisirPassage(c, secteur, .66, .012, 65);
+      const fs = choisirPassage(c, secteur, .66, .012);
       if (fs) {
         const { objets, cx, cz, ySommet } = poserArcheRoute(fs, lim, terrain, 'bitume-lieu-arche-naturelle', 17, 6.2, 10, [.38, .19, .10]);
         deposer(ajouter, objets, objets.slice(), cx, cz);

@@ -395,7 +395,7 @@ function degagerChaussee(c, pas, gr) {
 /* ──────────────────────────────────────────────
    FONCTION PRINCIPALE terrain()
    ────────────────────────────────────────────── */
-function terrain(c, th, interroger, g, ecologie, organique, gardeTuiles) {
+function terrain(c, th, interroger, g, ecologie, organique) {
   if (!c || c.id !== 'larche') return null;
   const saison = (g && typeof g === 'object' && g.saison) || null;
   const decorCinema = !!(g && typeof g === 'object' && g.decorCinema);
@@ -413,13 +413,12 @@ function terrain(c, th, interroger, g, ecologie, organique, gardeTuiles) {
 
   const gr = _buildGrilleRoute(c);
   const sommetGrille = degagerChaussee(c, G, gr);
-  const limiter = gardeTuiles?.(G,(x,z) => _H(x,z,gr,c));
   const hauteurSommet = (x,z) => {
     const v = sommetGrille(x/G,z/G);
     let h = v.h - v.retrait;
     if (neigeVolume && saison?.neige && v.absD > 9)
       h += (.50 + .22 * _fbm(x * .04, z * .04, 2)) * _smoothstep(9, 20, v.absD) * (1 - _smoothstep(220, 280, v.absD));
-    return limiter ? limiter(x,z,h) : h;
+    return h;
   };
   const maillages = new Map(), liste = [];
 

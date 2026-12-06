@@ -78,13 +78,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const sansFin = o.mode === 'sans-fin';
     // le départ lancé n'est offert qu'à la Route sans fin, jouée sur une seule machine
     const departLance = sansFin && o.departLance === true && !(o.humains && o.humains.enLigne);
-    // véhicule de toute la grille (lot G4) : la 205 a sa conduite, la monoplace celle de toujours (aucun champ posé)
-    const vehicule = o.vehicule === '205' ? '205' : null;
-    // Sur 1 500 m, le pilote IA de la 205 prend 1,49 fois le temps de la F1 au premier
-    // passage lancé, 1,59 fois départ arrêté et 1,66 fois sur les secteurs suivants.
     const sfReglage = sansFin ? Object.assign({
-      temps: vehicule === '205' ? (departLance ? 90 : 95) : 60,
-      bonus: vehicule === '205' ? 58 : 35, conso: 20, reservoir: STANDS.reservoir
+      temps: 60, bonus: 35, conso: 20, reservoir: STANDS.reservoir
     }, o.sansFin) : null;
     const sfCheckpoints = sansFin ? (o.checkpoints || []).map((cp, i) => ({ id: i, s: cp.s, nom: cp.nom || ('checkpoint ' + (i + 1)) })) : null;
     const L = c.longueur;
@@ -165,7 +160,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         sAbs = ramener(depart + s, L);
         prog = s;
       }
-      v.etat = B.conduite.creer(sAbs, d, vehicule);
+      v.etat = B.conduite.creer(sAbs, d);
       // sans fin : l'essence compte toujours, même avant la première station entrée dans la fenêtre
       v.etat.carburant = sansFin ? sfReglage.reservoir ?? STANDS.reservoir : (c.stands && !chrono ? STANDS.reservoir : null);
       // sans fin : moteur froid (chauffe et feu, src/feu-moteur.js)
@@ -176,11 +171,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     });
 
     let tRef = 0;
-    const vitesseRef = vehicule ? B.circuit.vitessesVehicule(c, vehicule) : c.vitesse;
+    const vitesseRef = c.vitesse;
     for (let i = 0; i < c.n; i++) tRef += c.pas / vitesseRef[i];
     const toursTotal = c.ouvert ? 1 : (chrono ? 0 : Math.max(1, Math.round(o.tours ?? 3)));
     return {
-      c, graine, mode: chrono ? 'chrono' : sansFin ? 'sans-fin' : 'course', toursTotal, difficulte, vehicule,
+      c, graine, mode: chrono ? 'chrono' : sansFin ? 'sans-fin' : 'course', toursTotal, difficulte,
       // course musclée (lot D1) : 0 propre (défaut des essais), jusqu'à 1 ; src/jeu.js la tire du niveau des rivaux
       combativite: clamp(+o.combativite || 0, 0, 1),
       sansFin: sansFin ? { checkpoints: sfCheckpoints, bonus: sfReglage.bonus, temps: sfReglage.temps, conso: sfReglage.conso } : null,
@@ -190,7 +185,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       lance: departLance ? { ligne: null, reste: LANCE.ligne, vitesse: LANCE.vitesse } : null,
       voitures, joueur: voitures[humains ? humains.locaux[0] : 0], classement: ordre.map(v => v.id), enLigne: !!humains && !!humains.enLigne, duo,
       fantome: { meilleur: null, temps: null }, chronoParti: false,
-      enreg: { donnees: new Float32Array(4 * 2048), terre: [], n: 0, prochain: 0 },
+      enreg: { donnees: new Float32Array(4 * 2048), n: 0, prochain: 0 },
       termine: false, drapeau: null, finisseurs: 0, tempsReference: tRef, vref: L / tRef,
       contactsT: new Float64Array(nb * nb).fill(-1e9), sAvant: new Float64Array(nb), statsIa,
       // secteurs et boucles de chronométrage (src/chronometrage.js) : affichage seulement, circuits fermés
@@ -224,9 +219,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     ia.cible = -1; ia.cote = 0; ia.entamee = null;
   }
   // Projection de la caisse orientée sur les axes du circuit ; une épave en travers occupe un vrai couloir.
-  // Demi-longueur et demi-largeur de la caisse : 2,475 × 1,01 m pour la monoplace, celles de la 205 (lot G4).
-  const DEMI = Object.freeze({ long: 2.475, lat: 1.01 }), DEMI_205 = Object.freeze({ long: 3.705 / 2, lat: 1.572 / 2 });
-  const gabarit = e => e.vehicule === '205' ? DEMI_205 : DEMI;
+  // Demi-longueur et demi-largeur de la caisse : 2,475 × 1,01 m.
+  const DEMI = Object.freeze({ long: 2.475, lat: 1.01 });
+  const gabarit = () => DEMI;
   function empriseIA(e) {
     const h=e.psi+e.beta, ca=Math.abs(Math.cos(h)),sa=Math.abs(Math.sin(h)), D=gabarit(e);
     return {long:D.long*ca+D.lat*sa,lat:D.long*sa+D.lat*ca};
@@ -273,14 +268,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     return abris;
   }
 
-  // Profil de vitesse de l'IA d'un véhicule autre que la monoplace (src/circuit.js), retenu pour la course tant que le
-  // profil du circuit ne change pas.
-  function profilIA(course, vehicule) {
-    const c = course.c, P = course._profilsIA || (course._profilsIA = { base: null, parVehicule: {} });
-    if (P.base !== c.vitesse) { P.base = c.vitesse; P.parVehicule = {}; }
-    return P.parVehicule[vehicule] || (P.parVehicule[vehicule] = B.circuit.vitessesVehicule(c, vehicule));
-  }
-
   // `sortie`, facultatif : objet de commandes de l'appelant, rempli et rendu au lieu d'un neuf (la course en garde
   // un par voiture pour ses rivaux). Sans lui, chaque appel rend un objet neuf, comme toujours.
   function commandesIA(course, v, sortie) {
@@ -317,9 +304,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
 
     // Vitesse visée et freinage anticipé (jusqu'à 200 m devant).
     const f = ramener(e.s, c.longueur, c) / P, i0 = Math.floor(f) % n, fr = f - Math.floor(f);
-    // la 205 freine moins fort qu'une monoplace sans appui (lot G4) : ni la part qui monte avec la vitesse, ni le même pied
-    const PV = e.vehicule ? B.conduite.params(e) : null, VIT = PV ? profilIA(course, e.vehicule) : c.vitesse;
-    let dec = (PV ? 0.8 * PV.iaFrein : 0.8 * (14 + 0.15 * vit)) * (recuperer ? .6 : 1) * adh;
+    const VIT = c.vitesse;
+    let dec = 0.8 * (14 + 0.15 * vit) * (recuperer ? .6 : 1) * adh;
     const v2 = vit * vit;
     const anticipe = .5 * vit;
 
@@ -693,7 +679,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     }
     if (course.mode === 'chrono') {
       if (!course.chronoParti) {
-        course.chronoParti = true; v.debutTour = tPassage; v.tourValide = true; course.enreg.n = 0; course.enreg.prochain = 0; course.enreg.terre.length = 0;
+        course.chronoParti = true; v.debutTour = tPassage; v.tourValide = true; course.enreg.n = 0; course.enreg.prochain = 0;
         if (course.chronometrage) B.chronometrage.depart(course.chronometrage, v);
         return;
       }
@@ -708,8 +694,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     v.tourValide = true;
     if (course.mode === 'chrono') {
       // le fantôme est le meilleur tour connu : celui de la séance, ou celui chargé s'il reste meilleur
-      if (valide && (course.fantome.temps === null || temps < course.fantome.temps)) course.fantome = { meilleur: { donnees: course.enreg.donnees.slice(0, course.enreg.n * 4), terre: course.enreg.terre.length ? Float32Array.from(course.enreg.terre) : null, n: course.enreg.n }, temps };
-      course.enreg.n = 0; course.enreg.prochain = 0; course.enreg.terre.length = 0;
+      if (valide && (course.fantome.temps === null || temps < course.fantome.temps)) course.fantome = { meilleur: { donnees: course.enreg.donnees.slice(0, course.enreg.n * 4), n: course.enreg.n }, temps };
+      course.enreg.n = 0; course.enreg.prochain = 0;
     } else if (!v.fini && (v.tours >= course.toursTotal || course.drapeau !== null)) {
       if (!v.distant && ((!v.joueur && !v.humain) || v.reprise) && arretFeuEngage(v)) {
         // Certains stands sont juste après la ligne. L'IA a déjà engagé son arrêt ;
@@ -725,8 +711,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if ((E.n + 1) * 4 > E.donnees.length) { const d = new Float32Array(E.donnees.length * 2); d.set(E.donnees); E.donnees = d; }
     const e = v.etat, k = E.n * 4;
     E.donnees[k] = tl; E.donnees[k + 1] = e.s; E.donnees[k + 2] = e.d; E.donnees[k + 3] = e.psi + e.beta;
-    const phys = e._physx;
-    if (phys?.rallye) E.terre.push(E.n,phys.x,phys.rallye.y,phys.z,phys.cap);
     E.n++; E.prochain += 0.05;
   }
 
@@ -1198,8 +1182,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if (t < 0 || t > course.fantome.temps) return null;
     if (m === 1) {
       const pose = { s: D[1], d: D[2], angle: D[3] };
-      const T = f.terre;
-      if (T?.[0] === 0) Object.assign(pose, { x: T[1], y: T[2], z: T[3], cap: T[4] });
       return pose;
     }
     let i = clamp(Math.floor(t / 0.05), 0, m - 2);
@@ -1212,24 +1194,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       d: D[4 * i + 2] + (D[4 * i + 6] - D[4 * i + 2]) * u,
       angle: D[4 * i + 3] + (D[4 * i + 7] - D[4 * i + 3]) * u
     };
-    // Les anciennes traces restent entièrement en coordonnées de la piste. Seuls
-    // les échantillons sur une branche autonome emportent leur position monde.
-    if (f.terre?.length) {
-      const T=f.terre;
-      let lo=0, hi=T.length/5;
-      while (lo<hi) { const mid=(lo+hi)>>1; if (T[mid*5]<i) lo=mid+1; else hi=mid; }
-      const ligne = lo*5;
-      if (T[ligne]===i || T[ligne]===i+1) {
-        function monde(index, k) {
-          if (T[k]===index) return {x:T[k+1], y:T[k+2], z:T[k+3], cap:T[k+4]};
-          const rang=index*4, q=B.circuit.echantillon(c,D[rang+1]), d=D[rang+2];
-          return {x:q.x-Math.sin(q.cap)*d,y:q.y-d*Math.tan(q.devers),z:q.z+Math.cos(q.cap)*d,cap:q.cap+D[rang+3]};
-        }
-        const a=monde(i,ligne), b=monde(i+1,T[ligne]===i ? ligne+5 : ligne);
-        pose.x=a.x+(b.x-a.x)*u; pose.y=a.y+(b.y-a.y)*u; pose.z=a.z+(b.z-a.z)*u;
-        pose.cap=a.cap+Math.atan2(Math.sin(b.cap-a.cap),Math.cos(b.cap-a.cap))*u;
-      }
-    }
     return pose;
   }
 

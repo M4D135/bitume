@@ -23,8 +23,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     piste: Object.freeze({ abrasion: 1, salete: 0 }),
     vibreur: Object.freeze({ abrasion: 1.12, salete: .04 }),
     herbe: Object.freeze({ abrasion: .35, salete: .85 }),
-    terre: Object.freeze({ abrasion: .65, salete: .95 }),
-    gravier: Object.freeze({ abrasion: 1.4, salete: 1 }),
     neige: Object.freeze({ abrasion: 1, salete: .45 })
   });
   function borne(n, maximum = 1) {

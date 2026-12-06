@@ -12,7 +12,7 @@ const racine=fileURLToPath(new URL('../../src/',import.meta.url));
 const html=entree==='sources'?null:readFileSync(entree,'utf8');
 const scripts=html&&new Map(Array.from(html.matchAll(/<script>\n\/\/ ---- ([^\n]+) ----\n([\s\S]*?)<\/script>/g),m=>[m[1],m[2]]));
 const source=nom=>scripts?scripts.get(nom):readFileSync(racine+nom,'utf8');
-const modules=['moteur/renderer','solides-physx','circuit','rallye','couverts','circuit-raccords-data','circuit-raccords','route-sans-fin','route-sans-fin-fenetre',
+const modules=['moteur/renderer','solides-physx','circuit','couverts','circuit-raccords-data','circuit-raccords','route-sans-fin','route-sans-fin-fenetre',
   'route-des-cimes','route-des-cimes-decor','larche-vinadio-data','larche-vinadio','larche-relief','coniferes-alpins','pietraporzio-data','argentera-data','pietraporzio','larche-vinadio-decor',
   'marseille','marseille-decor','destinations','virages','pneus','usure-pneus','chaussee','carene','botanique','ecologie','saisons','vegetation','prairie-proche','bosquets','forets','bords','baikal','batiments','lieux',
   'herbier-wasm','lagon','ovale-forges-decor','signalisation-course','decor','ambiance'];

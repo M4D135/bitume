@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 const require = createRequire(import.meta.url);
-for (const f of ['circuit','rallye','couverts','route-des-cimes','carene','botanique','ecologie','saisons','bords','virages','lieux','decor','solides-physx'])
+for (const f of ['circuit','couverts','route-des-cimes','carene','botanique','ecologie','saisons','bords','virages','lieux','decor','solides-physx'])
   require('../src/' + f + '.js');
 const B=globalThis.BITUME;
 const { catalogueJeu, creerCircuitCatalogue } = await import('../tools/qualification/circuit-catalogue.mjs');
@@ -75,7 +75,6 @@ function monde() {
 for(const [qualite,saison,organique] of [['low','ete',false],['high','ete',true],['high','hiver',true]]) {
   const c=B.routeDesCimes.creer();
   B.circuit.adoucirRelief(c); B.circuit.poserSauts(c,{nombre:1,penteMax:.1}); B.bords.limites(c,B.bords.planifier(c));
-  B.rallye.installer(c);
   const champs=['x','y','z','cap','courbure','pente','devers','limiteG','limiteD','vitesse'];
   const avant=empreinte(champs.map(k=>c[k]));
   const decor=B.decor.construire(c,{qualite,vegetation:false,saison,organique,arbres:0,neigeVolume:organique});
@@ -130,11 +129,9 @@ for(const [qualite,saison,organique] of [['low','ete',false],['high','ete',true]
       }
     }
   });
-  verifier(nom+' : aucun soutènement ne traverse la chaussée basse ni les chemins de terre',()=>{
-    const surChemin=B.rallye.emprise(c);
+  verifier(nom+' : aucun soutènement ne traverse la chaussée basse',()=>{
     for(const n of murs) for(let k=0;k<n.sommets.length;k+=52) {
       const a=point(n.sommets,k/13),b=point(n.sommets,k/13+1);
-      for(const t of [0,.25,.5,.75,1]) assert.equal(surChemin(a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t,.5),false,'mur sur un chemin de terre');
       for(let i=0;i<c.n;i++) {
         const dx=c.x[i]-a[0],dz=c.z[i]-a[2],ux=b[0]-a[0],uz=b[2]-a[2];
         const t=Math.max(0,Math.min(1,(dx*ux+dz*uz)/(ux*ux+uz*uz)));

@@ -235,7 +235,7 @@
     return [r, g, b];
   }
 
-  function terrain(c, th, interroger, g, ecologie, organique, gardeTuiles) {
+  function terrain(c, th, interroger, g, ecologie, organique) {
     if (!c || c.id !== 'marseille') return null;
     const saison = (g && typeof g === 'object' && g.saison) || null;
     const decorCinema = !!(g && typeof g === 'object' && g.decorCinema);
@@ -245,11 +245,7 @@
     const TILE = 192;
     const RANGE = horizonMode === 'couloir' ? 360 : 420;
     const gr = _buildGrilleRoute(c);
-    const limiter = gardeTuiles?.(G,(x,z) => Math.max(_H(x,z,gr,c),NIVEAU_MER+.4));
-    const sommetGrille = (x,z) => {
-      const h = _H(x,z,gr,c);
-      return limiter ? limiter(x,z,h) : h;
-    };
+    const sommetGrille = (x,z) => _H(x,z,gr,c);
     const liste = [];
 
     const tuilesActives = new Map(), solParTuile = new Map();
@@ -515,7 +511,6 @@
     ];
 
     function immeubleProvencal(x, z, yaw, L, H, P, seed, detail) {
-      if (outils.surChemin?.(x,z,Math.hypot(L,P)*.5+.35)) return;
       const cos = Math.cos(-yaw), sin = Math.sin(-yaw);
       const demiL = L * 0.5, demiP = P * 0.5;
       const solAuCoin = (lx, lz) => terr.sol(x + cos * lx - sin * lz, z + sin * lx + cos * lz);

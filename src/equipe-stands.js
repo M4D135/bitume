@@ -288,7 +288,7 @@
     if(m.role==='extincteur')m.secours={victime:null,t0:0,d0:0,n:0,P:new Float64Array(8),L:new Float64Array(4),longueur:0};
   }
   function rouesService(v) {
-    return (v?.livree?.vehicule==='205'||v?.etat?.vehicule==='205') && B.physique?.ROUES_205 || B.pneus?.ROUES || rouesDefaut;
+    return B.pneus?.ROUES || rouesDefaut;
   }
   function cadrerCar(eq,v,pose,t) {
     const c=eq.car,f=eq.fBox,e=v?.etat,st=e?.stands;
@@ -1173,8 +1173,8 @@
   // ------------------------------------------------------------------ pilote qui sort de sa voiture en feu
   // David, 29/11 : « le pilote aussi sort du véhicule en feu s'il arrive, et si explosion, il est projeté et prend
   // feu ; bref, vraie scène de panique et réalisme ». La voiture arrive en feu au box (feu de .3 au moins à l'arrêt) :
-  // le pilote défait ses harnais, se lève dans la cuve, enjambe le ponton du côté du garage et saute à terre (la 205 :
-  // il sort par la portière du côté du garage, celle du passager s'il le faut). Il s'écarte au trot vers l'avant de la
+  // le pilote défait ses harnais, se lève dans la cuve, enjambe le ponton du côté du garage et saute à terre. Il
+  // s'écarte au trot vers l'avant de la
   // voiture, loin du chemin des mécaniciens en feu (qui fuient vers le fond de l'atelier depuis l'arrière), et la
   // regarde brûler, les mains sur le casque ; la dernière flamme éteinte, il revient au pas (plus vite si l'arrêt
   // s'achève) et se rassoit. Au-delà de .6 de feu, un retour de flamme peut le cueillir pendant qu'il sort : boule de
@@ -1187,10 +1187,9 @@
     flash: .6, chanceFlash: .25, chanceFlashFeu: 1.25,   // retour de flamme : chance .25 + 1.25 × (feu − .6)
     depart: .35, departAlea: .15,               // s après l'arrêt : il défait ses harnais
     lever: .45, enjamber: .4, sauter: .32,      // monoplace : debout dans la cuve, sur le ponton, à terre
-    portiere: .55,                              // 205 : hors de la portière, accroupi puis debout
     trot: 2.8, marche: 1.5, presse: 4.2,        // m/s : il s'écarte au trot, revient au pas, plus vite s'il le faut
     apres: 1.2,                                 // s après la dernière flamme de la voiture avant de revenir
-    remonter: 1.1, remonter205: .6,             // s pour se rasseoir
+    remonter: 1.1,                              // s pour se rasseoir
     marge: .3,                                  // assis au plus tard .3 s avant la fin de l'arrêt
     vol: .75, fleche: .8,                       // retour de flamme : vol (s), flèche de la trajectoire (m)
     rouler: 1.6, couche: .8, relever: 1,        // s : il se roule au sol, reste couché, se relève
@@ -1198,12 +1197,12 @@
     rayonFlash: 2.2                             // m : la boule de feu (src/feu-moteur.js, exploser)
   });
   // Points du pilote dans le repère de la voiture (x vers l'avant, hauteur, w vers le garage) : monoplace, pieds dans la
-  // cuve (assise à x = .68, POSTE_126CK de src/voiture.js), sur le ponton (dessus à .46 m), à terre ; 205, à la portière
-  // (œil à x = −.44, src/voiture-205-data.js), à terre. Il attend à w = 2,8, devant le poste du pistolet avant (premier x
+  // cuve (assise à x = .68, POSTE_126CK de src/voiture.js), sur le ponton (dessus à .46 m), à terre.
+  // Il attend à w = 2,8, devant le poste du pistolet avant (premier x
   // dont le trajet évite la colonne et le mât). Retour de flamme : point de chute des hanches (w = 3,2, premier x libre),
   // puis un demi-tour roulé (rayon de 17 cm) vers l'avant, sinon vers l'arrière ; il se relève 80 cm en arrière.
-  const CUVE=[.68,.12],PONTON=[.55,.46,.55],SOL_MONO=[.5,1.2],PORTIERE=[-.2,.95],SOL_205=[-.2,1.45];
-  const COINS_X=[1.1,.9,1.35,.65,1.6],COIN_W=2.8,CHUTES_X=[1.15,.85,1.45],CHUTES_205=[.95,1.25,.75],CHUTE_W=3.2;
+  const CUVE=[.68,.12],PONTON=[.55,.46,.55],SOL_MONO=[.5,1.2];
+  const COINS_X=[1.1,.9,1.35,.65,1.6],COIN_W=2.8,CHUTES_X=[1.15,.85,1.45],CHUTE_W=3.2;
   const ROULE=.17*PI,RELEVE=.8,FOYER_DEFAUT=[-.95,.64,-.05];
   const MP=new Float64Array(9),MQ=new Float64Array(9);
   function creerPilote() {

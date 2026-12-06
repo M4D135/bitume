@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-for (const f of ['circuit', 'rallye', 'couverts', 'route-des-cimes', 'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor', 'marseille',
+for (const f of ['circuit', 'couverts', 'route-des-cimes', 'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor', 'marseille',
   'marseille-decor', 'circuit-raccords-data', 'circuit-raccords', 'obstacles', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bords',
   'carene', 'destinations', 'decor', 'route-sans-fin', 'route-sans-fin-fenetre']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, R = B.routeSansFin, F = B.routeSansFinFenetre;
@@ -45,8 +45,6 @@ verifier('l’ouvrier de la Route sans fin pose le même soleil sur ses fenêtre
   const req = { k0:1,k1:4,graine:GRAINE,sOrigine:R.pointsSegment(0,GRAINE).profil.L };
   const c = construire(B,req), depart = F.construire(req);
   assert.deepEqual(c.soleil,R.soleil(GRAINE));
-  assert.ok(c.rallye.chemins.length, 'itinéraires bis absents du paquet de l’ouvrier');
-  assert.deepEqual(c.rallye.chemins,depart.rallye.chemins);
   assert.ok(src.includes("'route-sans-fin.js'") && src.includes("'decor.js'") && src.includes("'destinations.js'"), 'modules de l’ouvrier');
 });
 

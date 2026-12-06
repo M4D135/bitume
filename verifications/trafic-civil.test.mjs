@@ -6,7 +6,7 @@ const charge=createRequire(import.meta.url);
 const formes=new Map();
 globalThis.window={FRender:{forme:(n,faces)=>formes.set(n,faces)}};
 for(const m of ['carene','circuit','conduite','degats','contacts','obstacles','course','solides-physx','physique',
-  'route-sans-fin','rallye','route-sans-fin-fenetre','trafic-civil'])charge('../src/'+m+'.js');
+  'route-sans-fin','route-sans-fin-fenetre','trafic-civil'])charge('../src/'+m+'.js');
 const B=globalThis.BITUME, T=B.traficCivil, DT=1/120, graine=18496;
 
 function fenetre(k0,k1) {
@@ -54,18 +54,6 @@ test('mêmes rencontres et mêmes poses monde sur deux fenêtres, voies de droit
     assert(n>100 && n<450);
   }
 });
-test('le rallye n’entraîne aucun véhicule civil hors goudron ou au contact fictif de la même abscisse',()=>{
-  const c=fenetre(0,4), chemin=c.rallye.chemins[1], s=(chemin.debut+chemin.fin)/2, co=simulation(c,s,15);
-  const route=B.circuit.echantillon(c,s), pos=B.rallye.point(c,chemin,s);
-  assert(Math.hypot(route.x-pos.x,route.z-pos.z)>12);
-  co.physique.voitures[0].pose=[pos.x,pos.y,pos.z];T.actualiser(co);
-  for(const v of co.physique.traficCivil.voitures.values())if(v.visible) {
-    assert(Math.abs(Math.hypot(v.p[0]-v.route.x,v.p[2]-v.route.z))<4);
-    if(v.id!==null) assert(Math.hypot(v.p[0]-pos.x,v.p[2]-pos.z)<=68);
-  }
-  co.physique.voitures[0].pose=[pos.x+3000,pos.y,pos.z+3000];co.horloge+=DT;T.actualiser(co);
-  assert.equal(co.physique.solids.acteurs.size,0);
-});
 const X=globalThis.FPhysX=await chargerPhysX();
 after(()=>{assert.equal(X.status().worlds,0);X.dispose();});
 function ligne() {
@@ -85,7 +73,7 @@ function sol(c) {
   return {nappes:[{sommets:new Float32Array(sommets),indices:new Uint32Array(indices),surfaceType:'accotement'}],lots:[],obstacles:[]};
 }
 test('le contact PhysX frontal donne un choc au joueur et ne crée aucun concurrent',()=>{
- const c=ligne(), co=B.course.creer(c,{mode:'sans-fin',vehicule:'205',rivaux:0,graine,checkpoints:[{s:1500}]});
+ const c=ligne(), co=B.course.creer(c,{mode:'sans-fin',rivaux:0,graine,checkpoints:[{s:1500}]});
  const e=co.joueur.etat;
  co.phase='course';co.horloge=30;
  const sonde=simulation(c,900,co.horloge);T.actualiser(sonde);
@@ -111,12 +99,11 @@ test('le pilote automatique laisse les deux voies libres au croisement, y compri
   const e={s:civ.sAbsolu-c.sansFinFenetre.sOrigine-12,d:civ.d,v:32};
   const vise=T.eviter(co,e,civ.d);
   assert((civ.d-vise)*sens>=2.34);
-  e._physx={rallye:{}};assert.equal(T.eviter(co,e,civ.d),civ.d);
  }
 });
 test('un plein complet reste accessible à côté du trafic, sans choc ni élimination',()=>{
  const c=ligne();c.stands={debut:730,fin:938,garage0:804,garage1:856,cote:1,vitesse:11};B.circuit.preparerStands(c);
- const co=B.course.creer(c,{mode:'sans-fin',vehicule:'205',rivaux:0,graine,checkpoints:[{s:1500}],sansFin:{temps:160,bonus:25}});
+ const co=B.course.creer(c,{mode:'sans-fin',rivaux:0,graine,checkpoints:[{s:1500}],sansFin:{temps:160,bonus:25}});
  co.phase='course';co.temps=10;co.horloge=10;
  const e=co.joueur.etat, stand=c.stands;Object.assign(e,{s:stand.sBox,d:stand.dBox,v:0,carburant:3});
  B.physique.installer(co,sol(c));let service=false,repare=false,passants=0,ecart=Infinity;

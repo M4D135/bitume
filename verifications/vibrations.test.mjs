@@ -201,7 +201,7 @@ function rng(graine) {
 verifier('bornes : scénario aléatoire extrême reste dans [0, 1] sans NaN', () => {
   const rnd = rng(0xC0FFEE);
   const V = VIB.creer();
-  const surfaces = ['piste', 'herbe', 'gravier'];
+  const surfaces = ['piste', 'herbe'];
   const types = ['choc', 'contact', 'roue', 'casse', 'rapport', 'atterrissage'];
   for (let i = 0; i < 2000; i++) {
     const evs = [];

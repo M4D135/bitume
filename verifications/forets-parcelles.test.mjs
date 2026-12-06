@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 const charger=createRequire(import.meta.url);
-for(const nom of ['ferro/render-shared','carene','circuit','rallye','circuit-raccords-data','circuit-raccords',
+for(const nom of ['ferro/render-shared','carene','circuit','circuit-raccords-data','circuit-raccords',
   'route-sans-fin','route-sans-fin-fenetre','destinations','saisons','botanique','ecologie','bosquets','forets','bords','decor'])
   charger('../src/'+nom+'.js');
 const B=globalThis.BITUME, R=globalThis.FRender.shared, F=B.forets;

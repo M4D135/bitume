@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const charger = createRequire(import.meta.url);
-for (const f of ['circuit','carene','rallye','route-sans-fin','route-sans-fin-fenetre','botanique',
+for (const f of ['circuit','carene','route-sans-fin','route-sans-fin-fenetre','botanique',
   'saisons','ecologie','vegetation','bords','lieux','destinations','obstacles','decor','solides-physx'])
   charger('../src/'+f+'.js');
 const B = globalThis.BITUME, S = B.solidesPhysX;

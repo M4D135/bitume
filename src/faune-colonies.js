@@ -107,7 +107,6 @@
     }
     indice.reference=etat.nEntites;
     if(!indice.reference)return indice;
-    const chemin=B.rallye?.emprise(c);
     // Centres stables en coordonnées monde. L'enveloppe du vol (rayon de 12 m)
     // est gardée à l'extérieur des routes, du paddock et des ouvrages.
     for(let j=Math.floor(G.z0/MAILLE);j<=Math.floor((G.z0+G.nz*pas)/MAILLE);j++) {
@@ -119,7 +118,7 @@
       for(let i=debut;i<=fin;i++) {
         const g=Math.imul(i,73856093)^Math.imul(j,19349663)^(c.graine||0);
         const x=(i+.28+.44*bruit(g))*MAILLE, k=B.animaux.cellule(G,x,z);
-        if(k<0||G.drap[k]||G.d[k]<G.bords[k]+22||G.d[k]>120||!G.ny[k]||chemin?.(x,z,14))continue;
+        if(k<0||G.drap[k]||G.d[k]<G.bords[k]+22||G.d[k]>120||!G.ny[k])continue;
         // La hauteur maximale sous les ailes évite une entrée en falaise pendant le virage.
         let sol=G.h[k],admis=true;
         for(let lz=-12;lz<=12;lz+=4)for(let lx=-12;lx<=12;lx+=4){

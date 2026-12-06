@@ -12,7 +12,6 @@
     'couverts.js',
     'circuit-raccords-data.js',
     'circuit-raccords.js',
-    'rallye.js',
     'route-sans-fin.js',
     'route-sans-fin-fenetre.js',
     'route-des-cimes.js',
@@ -243,9 +242,6 @@
     }
     prendre(res.c, 'sourceTrace');
     prendre(res.decorPur, 'obstacles');
-    // Les fenêtres voisines réutilisent les mêmes objets chemins dans le cache de l’ouvrier.
-    if (retirer && res.c.rallye) res.c.rallye.chemins = res.c.rallye.chemins.map(p => ({ ...p }));
-    for (const chemin of res.c.rallye?.chemins || []) prendre(chemin, 'trace');
     return listes;
   }
 
@@ -323,7 +319,6 @@
           const transferts = [], vus = new Set();
           const pousser = (buf, liste) => { if (buf instanceof ArrayBuffer && !vus.has(buf)) { vus.add(buf); (liste || transferts).push(buf); } };
           for (const t of Object.values(res.c)) if (ArrayBuffer.isView(t)) pousser(t.buffer);
-          pousser(res.c.rallye?.indices?.buffer);
           for (const n of res.decorPur.nappes) { pousser(n.sommets?.buffer); pousser(n.indices?.buffer); }
           if (res.maillageSol?.H) pousser(res.maillageSol.H.buffer);
           if (res.maillageSol?.baies) pousser(res.maillageSol.baies.buffer);

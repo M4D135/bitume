@@ -27,7 +27,7 @@ const CAS = [
 ];
 function sources(physique) {
   // decor charge ces deux modules en CommonJS ; ils font partie des entrées physiques même sans import direct ici.
-  return Object.fromEntries([...MODULES.map(n => n + '.js'), ...(physiqueRallye(physique) ? ['rallye.js','equipe-stands.js'] : []), ...(physique==='p61' ? ['feu-moteur.js'] : []), 'baikal.js', 'batiments.js', 'jeu.js', 'moteur/renderer.js', 'ferro/physx.js', 'ferro/physx-runtime.js']
+  return Object.fromEntries([...MODULES.map(n => n + '.js'), ...(physiqueRallye(physique) ? ['rallye.js','equipe-stands.js'] : []), ...(['p61','p62'].includes(physique) ? ['feu-moteur.js'] : []), 'baikal.js', 'batiments.js', 'jeu.js', 'moteur/renderer.js', 'ferro/physx.js', 'ferro/physx-runtime.js']
     .map(n => [n, createHash('sha256').update(readFileSync(new URL('../../src/' + n, import.meta.url))).digest('hex')]));
 }
 function identite(p, id) {
@@ -106,7 +106,7 @@ async function rejouer(Ecrivain, etatCourse, physique) {
   const empreintesSources = sources(physique);
   for (const nom of MODULES) require('../../src/' + nom + '.js');
   if (physiqueRallye(physique)) require('../../src/rallye.js');
-  if (physique==='p61') require('../../src/feu-moteur.js');
+  if (['p61','p62'].includes(physique)) require('../../src/feu-moteur.js');
   const B = globalThis.BITUME, X = globalThis.FPhysX = await chargerPhysX();
   assert.equal(X.isReady(), true); assert.equal(X.status().version, '5.12.0');
   const empreinte = (...valeurs) => { const w = new Ecrivain(); for (const v of valeurs) w.valeur(v); return w.empreinte(); };
@@ -126,9 +126,11 @@ async function rejouer(Ecrivain, etatCourse, physique) {
     B.meteo.actuel = B.chaussee.preparer(options.meteo, B.saisons.profil(options.saison, c.theme));
     const co = B.course.creer(c, { mode: 'course', rivaux: 11, tours: 3, graine: options.graine, difficulte: 1, placeJoueur: 8 });
     for (const v of co.voitures) v.etat.pneus = v.etat.pneusProchainArret = v.livree.pneus = options.pneus;
-    if (physique === 'p56' || physiqueRallye(physique)) {
+    if (physique === 'p56' || physique === 'p62' || physiqueRallye(physique)) {
       // Les lignes de grille espacées peuvent produire une course propre. Assurer un vrai contact
       // roue contre roue dès le départ pour que la couche contacts de l’oracle soit toujours exercée.
+      // Sans les raccourcis en terre (p62), une course naturelle ne produit plus aucun contact natif :
+      // Baïkal tombe même à zéro sans ce placement.
       const a = co.voitures[1].etat, b = co.voitures[2].etat;
       b.s = a.s; b.d = a.d + 1.55;
     }
@@ -151,7 +153,7 @@ async function rejouer(Ecrivain, etatCourse, physique) {
       for (let n = 0; n < options.secondes * PAS_SECONDE; n++) {
         // Sur le sec, la voiture du joueur subit un départ de feu à la huitième seconde.
         // Les dix secondes suivantes couvrent le couple dégradé et sa trajectoire PhysX.
-        if (physique==='p61' && options.circuit==='val-brule' && n===8*PAS_SECONDE)
+        if (['p61','p62'].includes(physique) && options.circuit==='val-brule' && n===8*PAS_SECONDE)
           B.feuMoteur.enflammer(co.joueur.etat,B.feuMoteur.PARAMS.chocFeu);
         B.course.pas(co, B.course.commandesIA(co, co.joueur), DT, ev);
         const natifs = p.world.contacts;
@@ -197,45 +199,50 @@ function archivesAnterieures(physique) {
     'determinisme-p14.json': createHash('sha256').update(historique).digest('hex'),
     'determinisme-scenes-0260.json': createHash('sha256').update(scenes).digest('hex')
   };
-  if (['p16', 'p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61'].includes(physique)) {
+  if (['p16', 'p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61', 'p62'].includes(physique)) {
     const p15 = readFileSync(new URL('../fixtures/determinisme-p15.json', import.meta.url));
     archives['determinisme-p15.json'] = createHash('sha256').update(p15).digest('hex');
     assert.equal(archives['determinisme-p15.json'], '7f65117fb5d8fc531fa9bac69e0bcd6655847ae2ea68091cc721b1ea8bb4a4b4');
   }
-  if (['p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61'].includes(physique)) {
+  if (['p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61', 'p62'].includes(physique)) {
     const p16=readFileSync(new URL('../fixtures/determinisme-p16.json',import.meta.url));
     archives['determinisme-p16.json']=createHash('sha256').update(p16).digest('hex');
     assert.equal(archives['determinisme-p16.json'],'aadb4676e9e714f3ac2a451a76e17debc026e5483e2943802faba7a41c79af7c');
   }
-  if (physiqueRallye(physique)) {
+  if (physiqueRallye(physique) || physique==='p62') {
     const p56=readFileSync(new URL('../fixtures/determinisme-p56.json',import.meta.url));
     archives['determinisme-p56.json']=createHash('sha256').update(p56).digest('hex');
     assert.equal(archives['determinisme-p56.json'],'dfc4121e841b532ce8861a19ccdca7cbc9fa7c87ed8463765b922acfc5113c19');
   }
-  if (['p58', 'p59', 'p60', 'p61'].includes(physique)) {
+  if (['p58', 'p59', 'p60', 'p61', 'p62'].includes(physique)) {
     const p57 = readFileSync(new URL('../fixtures/determinisme-p57.json', import.meta.url));
     archives['determinisme-p57.json'] = createHash('sha256').update(p57).digest('hex');
     assert.equal(archives['determinisme-p57.json'], '57493220242f0455f13d04db90a7c60c9f632467a0750fa40e1efc4bdc2cfa0b');
   }
-  if (['p59', 'p60', 'p61'].includes(physique)) {
+  if (['p59', 'p60', 'p61', 'p62'].includes(physique)) {
     const p58 = readFileSync(new URL('../fixtures/determinisme-p58.json', import.meta.url));
     archives['determinisme-p58.json'] = createHash('sha256').update(p58).digest('hex');
     assert.equal(archives['determinisme-p58.json'], 'f19889a87edf2be56c1d0b84cb52cdb3ec654ac136f056a5bd6089ef3d34d92e');
   }
-  if (['p60','p61'].includes(physique)) {
+  if (['p60','p61','p62'].includes(physique)) {
     const p59 = readFileSync(new URL('../fixtures/determinisme-p59.json', import.meta.url));
     archives['determinisme-p59.json'] = createHash('sha256').update(p59).digest('hex');
     assert.equal(archives['determinisme-p59.json'], '6314a5c964979fda5cf66de6e248daeeac6a2872cf2c84c66c3b22ced5cd608d');
   }
-  if (physique==='p61') {
+  if (['p61','p62'].includes(physique)) {
     const p60=readFileSync(new URL('../fixtures/determinisme-p60.json',import.meta.url));
     archives['determinisme-p60.json']=createHash('sha256').update(p60).digest('hex');
     assert.equal(archives['determinisme-p60.json'],'0efec050985efd9af34f77b9cd22ca67dc74391e466fcbb00ab9b2f42895e772');
   }
+  if (physique==='p62') {
+    const p61=readFileSync(new URL('../fixtures/determinisme-p61.json',import.meta.url));
+    archives['determinisme-p61.json']=createHash('sha256').update(p61).digest('hex');
+    assert.equal(archives['determinisme-p61.json'],'7f7354c2e3d994c46356e76adc015bf4e0e1305146d590285800a562ef4d8f69');
+  }
   return archives;
 }
 export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture, ecrire, fichier, physique }) {
-  assert.ok(['p14', 'p15', 'p16', 'p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61'].includes(physique), 'physique native non reconnue ; aucun repli historique');
+  assert.ok(['p14', 'p15', 'p16', 'p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61', 'p62'].includes(physique), 'physique native non reconnue ; aucun repli historique');
   assert.equal(basename(fixture), 'determinisme-' + physique + '.json', 'fixture incompatible avec la physique demandée');
   if (process.argv.includes('--physx-worker')) {
     console.log(MARQUEUR + JSON.stringify(await rejouer(Ecrivain, etatCourse, physique))); return;

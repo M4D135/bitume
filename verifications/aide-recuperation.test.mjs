@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import assert from 'node:assert/strict';
@@ -23,25 +22,6 @@ function banc(type = 'duo') {
   }
   return b;
 }
-
-test('la 205 peut rouler et déraper sur un itinéraire bis sans rappel automatique', () => {
-  const req = createRequire(import.meta.url);
-  req('../src/circuit.js'); req('../src/rallye.js');
-  const B = globalThis.BITUME, c = B.circuit.creer(359,{partition:'grand-huit'});
-  const chemin = B.rallye.installer(c).chemins[0], s = chemin.debut + chemin.longueur/2;
-  const q = B.rallye.point(c,chemin,s);
-  for (const [d, doitReplacer] of [[0,false], [chemin.largeur/2+3,false], [chemin.largeur/2+8,true]]) {
-    const b = banc();
-    b.B = B; b.S.course.c = c;
-    const x = q.x - Math.sin(q.cap)*d, z = q.z + Math.cos(q.cap)*d;
-    const terrain = B.rallye.projeter(c,x,z,q.y);
-    // La route principale peut aller dans le sens opposé au chemin à ce classement.
-    Object.assign(b.j.etat,{s,d:110,v:8,psi:Math.PI,beta:0,_physx:{x,z,cap:q.cap,rallye:terrain && {...terrain,largeur:chemin.largeur}}});
-    for (let i=0; i<600; i++) b.suivreJoueur(b.S);
-    assert.equal(b.hist.some(x=>x.texte==='replacement'),doitReplacer);
-    if (!doitReplacer) assert.equal(b.hist.some(x=>x.texte==='Contresens'),false);
-  }
-});
 
 test('mêmes remises en piste à 120 Hz, invite réservée au blocage du pilote suivi', () => {
   const cas = [

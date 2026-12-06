@@ -53,7 +53,6 @@
   if (S.c !== prepare.c || !S.fluxSansFin.worker || !J.rendu.stats.triangles)
     throw Error('Le raccord a perdu sa préparation ou le rendu de course');
   const apresDecor = J.scene.decor, presents = objetsProches(apresDecor, false);
-  if (!S.c.rallye?.chemins.length) throw Error('Les itinéraires bis ont disparu dans l’ouvrier');
   const ecartSol = Math.max(...terrain.map(([x,z,y])=>Math.abs(apresDecor.sol(x,z)-y)));
   if (ecartSol>.001 || !reperes.size || [...reperes].some(cle=>!presents.has(cle)))
     throw Error('Le relief ou le mobilier a changé au raccord : '+JSON.stringify({ecartSol,reperes:reperes.size}));

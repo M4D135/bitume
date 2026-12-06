@@ -135,26 +135,18 @@ verifier('voitures loin de celle que l\'on regarde : rien', () => {
   assert.equal(deLoin, 0);
 });
 
-verifier('la même réserve émet des mottes, des grains de neige puis des filets de pluie', () => {
-  const sc = scene(1), fx = T.creer(1, 7), et = sc.voitures[0].etat;
+verifier('la réserve émet des filets de pluie au-dessus de la piste mouillée', () => {
+  const sc = scene(1), fx = T.creer(1, 7);
   const eau = B.conduite.eauSurPiste;
   B.conduite.eauSurPiste = () => .75;
   try {
-    for (const sol of ['boue','neige',null]) {
-      et.solRallye = sol;
-      fx.prochainFilet = 0;
-      sc.avancer(fx, T.PAS);
-      const g = fx.filets[0], o = g.objet, sortie = [];
-      T.dessiner(fx,sortie,[sc.poses[0].x,1,sc.poses[0].z],.01);
-      assert.ok(sortie.includes(o));
-      if (sol) {
-        assert.ok(o.s[0]/o.s[1] >= 1.25 && o.s[0]/o.s[1] <= 1.90);
-        assert.deepEqual(o.color, sol === 'boue' ? [.22,.12,.065] : [.84,.89,.94]);
-      } else {
-        assert.ok(o.s[0]/o.s[1] > 4, 'la place recyclée retrouve son filet fin');
-        assert.deepEqual(o.color,[.88,.9,.94]);
-      }
-    }
+    fx.prochainFilet = 0;
+    sc.avancer(fx, T.PAS);
+    const g = fx.filets[0], o = g.objet, sortie = [];
+    T.dessiner(fx,sortie,[sc.poses[0].x,1,sc.poses[0].z],.01);
+    assert.ok(sortie.includes(o));
+    assert.ok(o.s[0]/o.s[1] > 4, 'le filet est une aiguille fine');
+    assert.deepEqual(o.color,[.88,.9,.94]);
   } finally { B.conduite.eauSurPiste = eau; }
 });
 

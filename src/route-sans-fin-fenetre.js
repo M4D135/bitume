@@ -97,7 +97,6 @@
     }
     c.checkpointsSansFin = cps;
     c.sansFinFenetre = { k0: f.k0, k1: f.k1, sOrigine: f.sOrigine };
-    B.rallye?.installer(c, f.sOrigine, R.stationsEntre(Math.max(0,f.sOrigine-700), f.sOrigine+c.longueur+700, f.graine));
     return c;
   }
 

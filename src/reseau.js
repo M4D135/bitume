@@ -22,8 +22,6 @@
   const CHAMPS = ['s', 'd', 'v', 'psi', 'beta', 'omega', 'y', 'tangage', 'roulis', 'regime', 'volant', 'rapport', 'gaz', 'frein', 'braquage'];
   const TAILLE_VOITURE = 1 + 4 * CHAMPS.length;
   const PHYSX_N = 11, PHYSX_TAILLE = 1 + 4 * PHYSX_N, PHYSX_TAMPONS = new WeakMap();
-  // Taille du même état lisible par un pair antérieur aux tracés rallye.
-  const PREFIXES_RALLYE = new WeakMap(), POSITION_RALLYE = 17;
   const OFFSET_MIN = Math.fround(-.18), OFFSET_MAX = Math.fround(.14);
 
   // Extension facultative : vitesses monde en m/s et rad/s, quatre courses de roues en m, nombre d'appuis.
@@ -42,25 +40,18 @@
     return true;
   }
 
-  // Un milliard de mètres couvre les circuits et le sans-fin au-delà de la précision de PhysX.
-  // L'index spatial doit conserver des numéros de cellule que +1 fait réellement avancer.
-  function positionRallyeValide(x,z) {
-    return Number.isFinite(x) && Number.isFinite(z) && Math.abs(x)<=1e9 && Math.abs(z)<=1e9;
-  }
-
   // ---------------------------------------------------------------- paquets d'état (fonctions pures)
   // [u8 type = 1][f64 t (ms, horloge commune)][u8 n] puis n fois [u8 id][15 × f32]
   // Queue optionnelle : [u8 0x50][u8 version=1][u8 m] puis m fois [u8 index voiture][11 × f32].
   // L'ancien lecteur ignore cette queue ; sans extension, le paquet reste identique octet pour octet.
   function emballer(t, voitures) {
-    let physiques = 0, rallyes = 0;
+    let physiques = 0;
     for (const v of voitures) {
       const ph = v.etat._physx;
       if (physxValide(ph, true)) physiques++;
-      if (ph?.rallye && positionRallyeValide(ph.x,ph.z)) rallyes++;
     }
     const prefixe = 10 + voitures.length * TAILLE_VOITURE + (physiques ? 3 + physiques * PHYSX_TAILLE : 0);
-    const buf = new ArrayBuffer(prefixe + (rallyes ? 3 + rallyes * POSITION_RALLYE : 0)), dv = new DataView(buf);
+    const buf = new ArrayBuffer(prefixe), dv = new DataView(buf);
     dv.setUint8(0, 1); dv.setFloat64(1, t, true); dv.setUint8(9, voitures.length);
     let o = 10;
     for (const v of voitures) {
@@ -75,16 +66,6 @@
         if (!physxValide(ph, true)) continue;
         dv.setUint8(o++, i);
         for (let j = 0; j < PHYSX_N; j++) { dv.setFloat32(o, valeurPhysx(ph, j), true); o += 4; }
-      }
-    }
-    if (rallyes) {
-      PREFIXES_RALLYE.set(buf, prefixe);
-      dv.setUint8(o++, 0x52); dv.setUint8(o++, 1); dv.setUint8(o++, rallyes);
-      for (let i = 0; i < voitures.length; i++) {
-        const ph = voitures[i].etat._physx;
-        if (!ph?.rallye || !positionRallyeValide(ph.x,ph.z)) continue;
-        dv.setUint8(o++, i);
-        dv.setFloat64(o, ph.x, true); dv.setFloat64(o+8, ph.z, true); o += 16;
       }
     }
     return buf;
@@ -102,7 +83,7 @@
     if (voitures.length === n && o + 3 <= dv.byteLength && dv.getUint8(o) === 0x50 && dv.getUint8(o + 1) === 1) {
       const m = dv.getUint8(o + 2), debut = o + 3;
       const fin = debut + m * PHYSX_TAILLE;
-      if (m <= n && (fin === dv.byteLength || (fin < dv.byteLength && dv.getUint8(fin) === 0x52))) {
+      if (m <= n && fin === dv.byteLength) {
         const vus = new Uint8Array(n);
         for (let j = 0; j < m; j++) {
           const index = dv.getUint8(debut + j * PHYSX_TAILLE);
@@ -114,21 +95,6 @@
           const index = dv.getUint8(o++), ph = new Float32Array(PHYSX_N);
           for (let k = 0; k < PHYSX_N; k++) { ph[k] = dv.getFloat32(o, true); o += 4; }
           if (physxValide(ph)) voitures[index].physx = ph;
-        }
-      }
-    }
-    if (voitures.length === n && o+3 <= dv.byteLength && dv.getUint8(o) === 0x52 && dv.getUint8(o+1) === 1) {
-      const m = dv.getUint8(o+2); o += 3;
-      if (m <= n && o + m*POSITION_RALLYE === dv.byteLength) {
-        const vus = new Uint8Array(n);
-        for (let j=0; j<m; j++) {
-          const index = dv.getUint8(o + j*POSITION_RALLYE);
-          if (index >= n || vus[index]) return { t, voitures };
-          vus[index] = 1;
-        }
-        for (let j=0; j<m; j++) {
-          const etat = voitures[dv.getUint8(o++)], x = dv.getFloat64(o,true), z = dv.getFloat64(o+8,true); o += 16;
-          if (positionRallyeValide(x,z)) { etat.xRallye = x; etat.zRallye = z; }
         }
       }
     }
@@ -164,23 +130,8 @@
     for (const k of CHAMPS) r[k] = e[k];
     r.physx = null;
     const pas = 1 / 120, L = c.longueur, sens = dt < 0 ? -1 : 1;
+    const horizon = sens * Math.min(sens > 0 ? .35 : .1, Math.abs(dt) || 0);
     let reste = Math.min(sens > 0 ? .35 : .1, Math.abs(dt) || 0);
-    const horizon = sens * reste;
-    r.xRallye = r.zRallye = null;
-    if (positionRallyeValide(e.xRallye,e.zRallye)) {
-      const ph = physxValide(e.physx) ? e.physx : null;
-      r.xRallye = e.xRallye + (ph ? ph[0] * horizon : 0);
-      r.zRallye = e.zRallye + (ph ? ph[2] * horizon : 0);
-      // Les kilomètres classés suivent le ruban. La vitesse monde suit sa longueur et ses lacets.
-      const p = B.rallye?.projeter(c, r.xRallye, r.zRallye, e.y, r.projectionRallye || (r.projectionRallye = {}));
-      if (p) {
-        const cap = B.circuit.echantillon(c, e.s).cap + e.psi + e.omega * horizon;
-        const q = B.circuit.echantillon(c, p.s);
-        r.s = p.s; r.d = (r.zRallye-q.z)*Math.cos(q.cap) - (r.xRallye-q.x)*Math.sin(q.cap);
-        r.psi = Math.atan2(Math.sin(cap-q.cap), Math.cos(cap-q.cap));
-      }
-      reste = 0;
-    }
     while (reste > 1e-9) {
       const h = sens * Math.min(pas, reste), k = B.circuit.echantillon(c, r.s).courbure, den = Math.max(1 - k * r.d, .1);
       const ds = r.v * Math.cos(r.psi) / den;
@@ -407,7 +358,6 @@
       if (relais) passerRelais(p, true);
       majEtat();
       if (nouveau) {
-        R.envoyer({ t: 'capacites-etat', rallye: 1 }, p.id);
         if (p.id === 0 && R.role === 'invite') demarrerPing();
         emettre('pair', p.id, p.relais);
       }
@@ -446,7 +396,6 @@
     function recevoirFiable(m, de) {
       if (!m || typeof m !== 'object') return;
       if (m.t === 'passer-relais') { const p = pairs.get(de); if (p && !p.relais) { if (p.pret) passerRelais(p, false); else pairPret(p, true); } return; }
-      if (m.t === 'capacites-etat') { const p = pairs.get(de); if (p) p.positionsRallye = m.rallye === 1; return; }
       if (m.t === 'ping') { R.envoyer({ t: 'pong', a: m.a, b: maintenant() }, de); return; }
       if (m.t === 'pong') {
         const rtt = maintenant() - m.a;
@@ -472,20 +421,15 @@
     };
     // état des voitures à toutes les machines : en direct, ou par le salon (le premier octet désigne la machine)
     R.envoyerEtat = buf => {
-      let copie = null, copieHistorique = null, historique = null;
-      const prefixe = PREFIXES_RALLYE.get(buf);
+      let copie = null;
       for (const p of pairs.values()) {
         if (!p.pret) continue;
-        const ancien = prefixe && !p.positionsRallye;
-        const paquet = ancien ? (historique || (historique = buf.slice(0, prefixe))) : buf;
-        if (!p.relais && p.canal && p.canal.readyState === 'open') { if (p.canal.bufferedAmount < 64 * 1024) p.canal.send(paquet); }
+        if (!p.relais && p.canal && p.canal.readyState === 'open') { if (p.canal.bufferedAmount < 64 * 1024) p.canal.send(buf); }
         else if (ws && ws.readyState === 1 && ws.bufferedAmount < 64 * 1024) {
-          let message = ancien ? copieHistorique : copie;
-          if (!message) {
-            message = new Uint8Array(paquet.byteLength + 1); message.set(new Uint8Array(paquet), 1);
-            if (ancien) copieHistorique = message; else copie = message;
+          if (!copie) {
+            copie = new Uint8Array(buf.byteLength + 1); copie.set(new Uint8Array(buf), 1);
           }
-          message[0] = p.id; ws.send(message);
+          copie[0] = p.id; ws.send(copie);
         }
       }
     };

@@ -33,7 +33,6 @@ MODULES = [
     'ferro/physx-runtime.js',
     'ferro/physx.js',
     'circuit.js',
-    'rallye.js',
     'couverts.js',  # sections, abri 3D et galeries ; avant chaussée/décor/jeu
     'circuit-raccords-data.js',
     'circuit-raccords.js',
@@ -112,8 +111,6 @@ MODULES = [
     'main.js',
     'cockpit-matieres.js',
     'voiture.js',
-    'voiture-205-data.js',  # 205 GTI de David réduite par tools/preparer-205.mjs (ne pas éditer)
-    'voiture-205.js',  # formes et modèle de rendu de la 205, enregistrés auprès de voiture.js
     'garage.js',
     'eau-carrosserie.js',  # perles attachées aux surfaces peintes, préparées avant la séance
     'animaux.js',

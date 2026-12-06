@@ -69,7 +69,7 @@
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
-  const DEFAUT = { stationRadio: 0, vehicule: 'monoplace', teinte205: 'rouge-vallelunga', vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
+  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })() };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
@@ -124,10 +124,10 @@
   // p59 : tracés de terre autonomes, roues de la 205 et nouveaux contacts de caisse.
   // p60 : chemins de terre raccordés au terrain et appuis du tremplin/commissaires corrigés.
   // p61 : le feu réduit durablement la puissance et exige une réparation au box.
-  const PHYSIQUE = 'p61', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
-  // la 205 a sa propre conduite (lot G4) : ses records et ses fantômes sont à part, sous sa version de physique
-  const PHYSIQUE_205 = 'g2';
-  const cleCircuit = (i, vehicule) => CATALOGUE[i].id + (vehicule === '205' ? '.205-' + PHYSIQUE_205 : '');
+  // p62 : suppression des raccourcis en terre (David, 6/12 : « vire tout ») — plus de chemins, plus d'ouvertures de
+  // glissières : le monde PhysX des circuits change, les records et fantômes repartent à zéro.
+  const PHYSIQUE = 'p62', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  const cleCircuit = i => CATALOGUE[i].id;
   const recordsLus = lireStock(CLE_RECORDS, {});
   // JSON.stringify ignore les clés nommées d'un tableau. Reprendre ses temps sous leurs
   // anciens identifiants avant que la première amélioration sur un raccord soit sauvegardée.
@@ -216,7 +216,6 @@
       if (k.sauts) B.circuit.poserSauts(circuits[i], typeof k.sauts === 'number' ? { nombre: k.sauts } : k.sauts);
       // lot 22F : le parapet, le muret ou le bord du fossé d'un bord dangereux devient la limite (une fois, à la création)
       if (B.bords && !circuits[i].ouvert) B.bords.limites(circuits[i], B.bords.planifier(circuits[i]));
-      B.rallye?.installer(circuits[i]);
     }
     return circuits[i];
   }
@@ -494,8 +493,7 @@
     for (const v of pilotes) {
       const e = v.etat, ph = e._physx;
       const s = e.s + Math.max(0,avance-premier);
-      const branche = ph?.rallye?.chemin;
-      centres.push(branche && s < branche.fin ? B.rallye.point(co.c,branche,s) : B.circuit.echantillon(co.c,s));
+      centres.push(B.circuit.echantillon(co.c,s));
       if (ph) centres.push(ph);
     }
     const files = [], vues = [];
@@ -783,8 +781,8 @@
       // fantôme gardé : seulement pour le même tracé (la longueur change si le générateur change)
       if (f && f.b64 && f.n > 1 && f.temps > 0 && f.longueur === c.longueur) {
         try {
-          const d=deBase64(f.b64), terre=f.terre ? deBase64(f.terre) : null;
-          if (d.length>=4*f.n) course.fantome={ meilleur:{donnees:d, n:f.n, terre:terre?.length%5===0 ? terre : null}, temps:f.temps };
+          const d=deBase64(f.b64);
+          if (d.length>=4*f.n) course.fantome={ meilleur:{donnees:d, n:f.n}, temps:f.temps };
         } catch (e) { /* fantôme illisible : ignoré */ }
       }
     }
@@ -912,7 +910,6 @@
       p.x = e.x - sa * et.d; p.y = et.y; p.z = e.z + ca * et.d;
       p.cap = e.cap + et.psi + et.beta; p.tangage = et.tangage; p.roulis = et.roulis;
       if (et._physx && !v.distant) { p.x = et._physx.x; p.y = et._physx.y; p.z = et._physx.z; p.cap = et._physx.cap; }
-      else if (v.distant && et.xRallye != null) { p.x = et.xRallye; p.z = et.zRallye; }
       p.braquage = (et.braquage || 0) * (et._physx ? 1 : 2.2); p.roule = v.roule || 0;
       const rebond = p.rebond || (p.rebond = [0, 0, 0, 0]);
       for (let i = 0; i < 4; i++) rebond[i] = et._physx ? et._physx.offsets[i] : 0;
@@ -1382,7 +1379,6 @@
         ? avantNeige + (depot - avantNeige) * -Math.expm1(-dt / (depot > avantNeige ? 1.8 : 7)) : depot;
       const embruns = !abri && eau > 0 && !neige ? B.sillage?.exposition(S.sillage, point, eau, voiture.id) || 0 : 0;
       const pluie = neige > 0 || abri ? 0 : etat ? etat.pluie : meteo.pluie || 0;
-      if (verre.pareBrise) B.voiture205?.avancerBalais?.(verre, dt, abri ? 0 : Math.max(pluie, neige, embruns));
       const cible = Math.min(1, dosage * (.72 * pluie + embruns) + Math.max(0, avantNeige - depot) * .45);
       if (cible !== verre.mouillage) {
         const tau = cible > verre.mouillage ? .45 : 5 / (1 + Math.abs(vitesse) / 45);
@@ -1405,9 +1401,7 @@
     let verre = surfacesVerre.get(moteur);
     if (!verre) {
       const forme = B.voiture.FORMES.bulle;
-      // Le verre importé a deux peaux. La passe 3D est biface : une seule est nécessaire.
-      const pareBrise = B.voiture205?.pareBrise?.tri.filter(t => t[3][0]+t[4][0]+t[5][0] > 0);
-      verre = B.sauteVentWebGPU.creer(moteur.gpu, forme.tri.slice(0, forme.tri.length / 2), moteur, pareBrise);
+      verre = B.sauteVentWebGPU.creer(moteur.gpu, forme.tri.slice(0, forme.tri.length / 2), moteur);
       surfacesVerre.set(moteur, verre);
     }
     verre.commencer(S.eauCarrosserieTemps, precipitationsNeige(S) ? 0 : S.meteo.pluie || 0);
@@ -1829,12 +1823,11 @@
       if (v.humain) posesProches.push([wx, wy, wz]);
       const sEstime = clamp(v.etat.s - deltaOrig, 0, c.longueur);
       if (c !== ancienC) {
-        const surBranche = v.etat._physx?.rallye;
-        const proj = surBranche ? B.rallye.projeter(c,wx,wz,wy) : B.circuit.projeter?.(c,wx,wz,sEstime);
+        const proj = B.circuit.projeter?.(c,wx,wz,sEstime);
         const sNouveau = proj && Number.isFinite(proj.s) ? clamp(proj.s, 0, c.longueur) : sEstime;
         const decalS = sNouveau - v.etat.s;
         v.etat.s = sNouveau;
-        if (!surBranche && proj && Number.isFinite(proj.d)) v.etat.d = proj.d;
+        if (proj && Number.isFinite(proj.d)) v.etat.d = proj.d;
         if (co.sAvant && Number.isFinite(co.sAvant[v.id])) co.sAvant[v.id] = clamp(co.sAvant[v.id] + decalS, 0, c.longueur);
       }
     }
@@ -2120,7 +2113,7 @@
   }
 
   function finTour(S, e) {
-    const co = S.course, j = co.joueur, id = cleCircuit(S.i, co.vehicule);
+    const co = S.course, j = co.joueur, id = cleCircuit(S.i);
     const ancien = records[id] && records[id].tour;
     // profil du tour (temps tous les 10 m) pour l'écart en direct
     if (e.valide !== false && e.meilleur) S.profilMeilleur = S.profil.slice();
@@ -2134,7 +2127,7 @@
     if (!S.essai && e.valide !== false && B.records && recordsEnrichis) {
       B.records.enregistrer(recordsEnrichis, {
         circuitId: id, sens: 'normal', mode: co.mode,
-        boite: reglages.boite === 'manuelle' ? 'manuelle' : 'auto', versionPhysique: co.vehicule === '205' ? PHYSIQUE + '-205-' + PHYSIQUE_205 : PHYSIQUE
+        boite: reglages.boite === 'manuelle' ? 'manuelle' : 'auto', versionPhysique: PHYSIQUE
       }, { tourMs: Math.round(e.temps * 1000) });
       differerStock(B.records.STORAGE_KEY, () => B.records.courants(recordsEnrichis));
     }
@@ -2151,7 +2144,7 @@
       if (!S.essai && e.valide !== false && f.meilleur && f.temps === e.temps && (!garde || garde.longueur !== co.c.longueur || e.temps < garde.temps)) {
         const m = f.meilleur, temps = f.temps, longueur = co.c.longueur;
         fantomesGardes.set(id, { temps, longueur });
-        differerStock(CLE_FANTOME + id, () => ({ temps, n: m.n, longueur, b64: enBase64(m.donnees), terre: m.terre?.length ? enBase64(m.terre) : undefined }));
+        differerStock(CLE_FANTOME + id, () => ({ temps, n: m.n, longueur, b64: enBase64(m.donnees) }));
       }
       message(e.valide === false ? 'Tour non chronométré' : e.meilleur ? 'Meilleur tour' : chrono(e.temps), e.valide !== false && e.meilleur ? 'vert' : '', true);
     } else if (co.toursTotal - j.tours === 1) message('Dernier tour', 'ambre', false, qui);
@@ -2174,8 +2167,8 @@
     }
     // contresens et voiture coincée : retour sur la piste (aussi pendant le départ lancé, où l'on conduit déjà)
     if ((co.phase === 'course' || co.phase === 'lance') && !j.fini) {
-      const ph = et._physx, branche = ph?.rallye;
-      const sens = Math.cos(branche ? ph.cap - et.beta - branche.cap : et.psi);
+      const ph = et._physx;
+      const sens = Math.cos(et.psi);
       const arriere = sens < -.2 && et.v > 2;
       S.contresens = arriere ? S.contresens + DT : Math.max(0, S.contresens - DT * 2);
       if (S.contresens > 1.2 && !S.avertiContresens) {
@@ -2189,10 +2182,7 @@
       // La tolérance de dérive se mesure depuis le bord de la voie empruntée.
       const demi = (co.c.largeur || 12) * 0.5;
       const margeRetour = 5.5;
-      const surChemin = et._physx ? branche && Math.abs(branche.d) <= branche.largeur/2 + margeRetour
-        : co.c.rallye && B.rallye.surTerre(co.c, et.s, et.d, margeRetour);
-      const horsCircuit = !et.recuperation && !et.stands && Math.abs(et.d) > demi + margeRetour &&
-        !surChemin;
+      const horsCircuit = !et.recuperation && !et.stands && Math.abs(et.d) > demi + margeRetour;
       S.horsPiste = horsCircuit ? (S.horsPiste || 0) + DT : 0;
       if (S.horsPiste > 2.2) { replacer(); S.horsPiste = 0; }
     }
@@ -2226,13 +2216,12 @@
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
   function voitureDeGrille(k) {
-    return k.vehicule === '205' && B.voiture205
-      ? { vehicule: '205', teinte205: B.voiture205.teinteDe(k.teinte205).id }
-      : { vehicule: 'monoplace' };
+    return { vehicule: 'monoplace' };
   }
   function compatiblePneusReseau(k) {
     const piste = k && contratPiste(k.i);
-    return !!(piste && (k.vehicule == null || k.vehicule === 'monoplace' || (k.vehicule === '205' && B.voiture205)) && k.versionChoixPneus === VERSION_CHOIX_PNEUS && k.protocolePneus === VERSION_PNEUS_RESEAU &&
+    // un pair ancien peut annoncer « 205 » : ignoré silencieusement, la grille reste celle de la monoplace
+    return !!(piste && (k.vehicule == null || k.vehicule === 'monoplace' || k.vehicule === '205') && k.versionChoixPneus === VERSION_CHOIX_PNEUS && k.protocolePneus === VERSION_PNEUS_RESEAU &&
       k.piste && k.piste.id === piste.id && k.piste.revision === piste.revision && k.piste.physique === piste.physique);
   }
   function identiteSeanceValide(s) { return typeof s === 'string' && s.length > 0 && s.length <= 128; }
@@ -2392,7 +2381,7 @@
     $('l-course').hidden = !(ouvert && k);
     if (!k) return;
     const conseil = B.conduite.pneusConseilles(surfaceAnnoncee(k)), meteo = nomMeteoCourse(k);
-    texte($('l-course-texte'), 'Prochaine course : ' + CATALOGUE[k.i].nom + (k.vehicule === '205' ? ' · 205 GTI' : '') + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo + ' (pneus conseillés : ' + NOMS_PNEUS[conseil].toLowerCase() + ').');
+    texte($('l-course-texte'), 'Prochaine course : ' + CATALOGUE[k.i].nom + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo + ' (pneus conseillés : ' + NOMS_PNEUS[conseil].toLowerCase() + ').');
     $('l-vers-prets').hidden = !EL.confirmation;
   }
   // Avant le départ (David, 16/11 : « un écran de confirmation quand tout le monde est prêt, pour régler ses options
@@ -2411,7 +2400,7 @@
     const k = EL.course, R = EL.R, C = EL.confirmation;
     if (!k || !R || !C) return;
     const meteo = nomMeteoCourse(k);
-    texte($('pr-course'), CATALOGUE[k.i].nom + (k.vehicule === '205' ? ' · 205 GTI' : '') + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo);
+    texte($('pr-course'), CATALOGUE[k.i].nom + ' · ' + k.tours + ' tours · ' + NOMS_SAISON[B.saisons.normaliser(k.saison)] + ' · ' + NOMS_MOMENT[B.ambiance.normaliser(k.moment)] + ' · météo : ' + meteo);
     texte($('pr-pneus-conseil'), 'Conseillés pour cette chaussée : ' + NOMS_PNEUS[B.conduite.pneusConseilles(surfaceAnnoncee(k))].toLowerCase() + '.');
     majChoixPneus();
     for (const [nom, val] of [['boitePret', reglages.boite], ['vuePret', reglages.vue], ['vuePret2', reglages.vue2]]) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = r.value === val;
@@ -2922,19 +2911,14 @@
     const co = S.course, L = co.c.longueur, e = v.etat, tPas = S.enLigne.T0 + co.horloge * 1000, f = Math.exp(-dt / .12);
     const pred = B.reseau.prolonger(r.etat, (tPas - r.t) / 1000, co.c, EL.pred);
     let corr = EL.corr.get(v.id);
-    if (!corr) EL.corr.set(v.id, corr = { s: 0, d: 0, psi: 0, x: 0, z: 0, r });
+    if (!corr) EL.corr.set(v.id, corr = { s: 0, d: 0, psi: 0, r });
     else if (corr.r !== r) {
       const vieux = B.reseau.prolonger(corr.r.etat, (tPas - corr.r.t) / 1000, co.c, EL.vieux);
       let ds = vieux.s + corr.s * f - pred.s; if (ds > L / 2) ds -= L; else if (ds < -L / 2) ds += L;
       const dd = vieux.d + corr.d * f - pred.d;
       if (Math.abs(ds) < 8 && Math.abs(dd) < 4) { corr.s = ds; corr.d = dd; corr.psi = vieux.psi + corr.psi * f - pred.psi; } else corr.s = corr.d = corr.psi = 0;
-      const dx = vieux.xRallye - pred.xRallye + corr.x * f, dz = vieux.zRallye - pred.zRallye + corr.z * f;
-      if (vieux.xRallye != null && pred.xRallye != null && dx*dx + dz*dz < 64) { corr.x = dx; corr.z = dz; }
-      else corr.x = corr.z = 0;
       corr.r = r;
-    } else { corr.s *= f; corr.d *= f; corr.psi *= f; corr.x *= f; corr.z *= f; }
-    e.xRallye = pred.xRallye == null ? null : pred.xRallye + corr.x;
-    e.zRallye = pred.zRallye == null ? null : pred.zRallye + corr.z;
+    } else { corr.s *= f; corr.d *= f; corr.psi *= f; }
     e.s = ramener(pred.s + corr.s, L); e.d = pred.d + corr.d; e.psi = pred.psi + corr.psi;
     for (const k of ['v', 'beta', 'omega', 'y', 'tangage', 'roulis', 'regime', 'volant', 'rapport', 'gaz', 'frein', 'braquage']) e[k] = pred[k];
     if (e._physx) {
@@ -3022,17 +3006,16 @@
   // plongée au freinage, regard vers la corde, et vibrations viscérales du V12 + haute vitesse + vibreurs.
   function cameraCockpit(S, p, et, t, dt, mod) {
     const T = S.tete || (S.tete = { lat: 0, lon: 0, regard: 0, chocRapport: 0, rapportPrev: et.rapport || 1 });
-    const gti = et.vehicule === '205';
-    const k = 1 - Math.exp(-dt * (gti ? 6 : 8.5));
+    const k = 1 - Math.exp(-dt * 8.5);
     const sec = reglages.secousses;
-    // Détection directe du changement de rapport (auto ou manuel) : coup de bélier sec de boîte F1
+    // Détection directe du changement de rapport (auto ou manuel) : coup de bérier sec de boîte F1
     const rap = et.rapport || 1;
     if (T.rapportPrev != null && rap !== T.rapportPrev && et.v > 4) {
       if (rap > T.rapportPrev) T.chocRapport = 1.0;
       else if (rap > 0 && rap < T.rapportPrev) T.chocRapport = -0.68;
     }
     T.rapportPrev = rap;
-    T.chocRapport *= Math.exp(-dt * (gti ? 9 : 12.5));
+    T.chocRapport *= Math.exp(-dt * 12.5);
     if (Math.abs(T.chocRapport) < 1e-4) T.chocRapport = 0;
 
     T.lat += (clamp(et.alat / 24, -1, 1) - T.lat) * k;
@@ -3045,9 +3028,7 @@
     const rpmN = clamp(((et.regime || 0) - PR.ralenti) / Math.max(1, PR.maxUtile - PR.ralenti), 0, 1);
     const vitN = clamp((et.v || 0) / 82, 0, 1);
     const gaz = et.gaz || 0;
-    // Dans la GTI, la reprise de couple se sent surtout en charge ; le siège
-    // amortit le changement de rapport plus longtemps que le baquet de la monoplace.
-    const choc = T.chocRapport * sec * (gti ? .28 + .32 * gaz : 1);
+    const choc = T.chocRapport * sec;
 
     // Recul net dans le baquet à l'accélération + à-coup brutal de rapport ; avancée franche au freinage
     const depLon = T.lon * (T.lon > 0 ? .058 : .036) * sec + choc * .048;
@@ -3056,16 +3037,11 @@
 
     // Vibrations viscérales cockpit : régime V12 en charge + vitesse + vibreurs + coup de rapport
     const vibSurface = et.surface === 'vibreur' ? .011 : et.surface === 'herbe' ? .008 * Math.min(1, et.v / 18) : 0;
-    const vibMoteur = (gti ? .0015 : .0040) * rpmN * rpmN * (0.30 + 0.70 * gaz) * (et.v > 1 || gaz > 0.1 ? 1 : 0);
+    const vibMoteur = .0040 * rpmN * rpmN * (0.30 + 0.70 * gaz) * (et.v > 1 || gaz > 0.1 ? 1 : 0);
     const vibVitesse = .0042 * Math.pow(vitN, 1.8);
     const vibRapport = Math.abs(choc) * .013;
     const vibTot = (vibSurface + vibMoteur + vibVitesse + vibRapport) * sec;
-    // Ondulations du chemin liées aux mètres parcourus. Le pare-brise se calme
-    // à l'arrêt ; une couche meuble de boue ou de neige amortit les petites bosses.
-    const terre = gti && sec > 0 && et.surface === 'terre' && Number.isFinite(et.s);
-    const relief = terre ? Math.sin(et.s * 1.7) * Math.min(1, Math.abs(et.v) / 9) * sec *
-      (et.solRallye === 'boue' || et.solRallye === 'neige' ? .002 : .0045) : 0;
-    const oscY = (Math.sin(t * 73) * 0.65 + Math.sin(t * 127) * 0.35) * vibTot + relief;
+    const oscY = (Math.sin(t * 73) * 0.65 + Math.sin(t * 127) * 0.35) * vibTot;
     const oscLat = Math.cos(t * 97) * vibTot * 0.45;
     const oscRoll = Math.sin(t * 89) * (vibMoteur + vibVitesse + vibRapport) * 0.38 * sec;
 
@@ -3104,15 +3080,9 @@
     nez: Object.freeze({ p: Object.freeze([1.10, .90, 0]), inclinaison: -.07, champ: 70 }),
     'aileron-avant': Object.freeze({ p: Object.freeze([1.98, .26, .56]), inclinaison: 0, champ: 72 })
   });
-  // 205 : capot devant le pare-brise, siège arrière derrière le conducteur et face avant.
-  const ANCRAGES_205 = Object.freeze({
-    arceau: { p: [-.94, 1.19, -.02], inclinaison: -.10, champ: 66 },
-    nez: { p: [.86, 1.15, 0], inclinaison: -.055, champ: 67 },
-    'aileron-avant': { p: [1.93, .40, 0], inclinaison: 0, champ: 72 }
-  });
-  const REGARD_F1 = Object.freeze([.20, 1.20, 0]), REGARD_205 = Object.freeze([-1.90, 1.39, 0]);
+  const REGARD_F1 = Object.freeze([.20, 1.20, 0]);
   function cameraEmbarquee(p, et, vue) {
-    const A = (et.vehicule === '205' ? ANCRAGES_205 : ANCRAGES_CAMERAS)[vue], M = B.voiture.attitude(p.cap, p.tangage, p.roulis), q = B.voiture.mul(M, A.p);
+    const A = ANCRAGES_CAMERAS[vue], M = B.voiture.attitude(p.cap, p.tangage, p.roulis), q = B.voiture.mul(M, A.p);
     return { pos: [p.x + q[0], p.y + q[1], p.z + q[2]], yaw: p.cap + Math.PI / 2,
       pitch: p.tangage + A.inclinaison, roll: -p.roulis,
       fov: champAdapte(A.champ + 4 * clamp(et.v / 85, 0, 1)), near: .04, far: PORTEE_VUE };
@@ -3193,7 +3163,7 @@
   function cameraRegardArriere(S, p, cam, et) {
     // Une seule lentille arrière pour les six positions de conduite. La vue
     // avant a déjà avancé ses ressorts et reprend immédiatement au relâchement.
-    const ancre = et.vehicule === '205' ? REGARD_205 : REGARD_F1;
+    const ancre = REGARD_F1;
     const q = B.voiture.mul(B.voiture.attitude(p.cap, p.tangage, p.roulis), ancre), pos = cam.pos;
     pos[0] = p.x + q[0]; pos[1] = p.y + q[1]; pos[2] = p.z + q[2];
     const sol = scene.decor.sol?.(pos[0], pos[2]);
@@ -3977,7 +3947,6 @@
   // autour de chaque pièce est conservative quelle que soit sa rotation en suspension.
   const FORMES_GLACE = new Set(Object.values(B.voiture.FORMES).map(f => f.nom));
   const FORMES_EFFETS_GLACE = new Set(['box', 'sphere', 'cylinder', ...Array.from(B.echappement?.FORMES || [], f => f.nom)]);
-  if (B.echappement?.FORME_GTI) FORMES_EFFETS_GLACE.add(B.echappement.FORME_GTI.nom);
   const BORNE_GLACE = {p:null,radius:0};
   function nouveauChampGlace() {
     return { axes: { right: [0,0,0], up: [0,0,0], forward: [0,0,0] }, camera: null,
@@ -4752,11 +4721,6 @@
       B.voiture.changerPneus(S.modeles[k], monteVisible);
       const etatsPneus = co.voitures[k].distant && S.pneusVisuels ? S.pneusVisuels[k] : co.voitures[k].etat.etatPneus;
       const ev = poseRendu(k, p, RV[k], co.voitures[k].etat, etatsPneus);
-      if (S.modeles[k].vehicule === '205') {
-        const lumiere = Math.max(S.nature?.ambiance?.nuit || 0, Math.min(1, (meteo.pluie || 0) * 2 + (meteo.neige || 0)));
-        ev.feuxRoute = lumiere < 1 && B.couverts.dansTunnel(c, etRoue.s) && B.couverts.interieur(c, ev.p) ? 1 : lumiere;
-        ev.marcheArriere = etRoue.rapport < 0;
-      }
       const pilote = remplirPilote(S, k, ev);
       // Hystérésis propre à cette vue : ni la seconde moitié d'écran ni les deux miroirs ne la réécrivent.
       const rouesDetail = S.detailsRoues[k] = B.voiture.detailRouesPour(B.voiture.distanceRoues2(ev, cam.pos, S.modeles[k]), tanDemi, hauteur, S.detailsRoues[k]);
@@ -5379,9 +5343,6 @@
         const x = c.x[i], z = c.z[i];
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
       }
-      for (const branche of c.rallye?.chemins || []) for (const q of branche.trace) {
-        x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); z0=Math.min(z0,q.z); z1=Math.max(z1,q.z);
-      }
       b = { x0, x1, z0, z1 }; boitesCarte.set(c, b);
     }
     return b;
@@ -5464,33 +5425,7 @@
       ctx.fillStyle = CARTE_BLANC; ctx.fillText(t, X, Y);
     }
   }
-  function cheminsCarte(ctx, c, debut, fin, u, projeterMonde) {
-    if (!c.rallye) return;
-    ctx.lineWidth = Math.max(1, 2.3*u); ctx.strokeStyle = '#cf9565'; ctx.lineCap = 'round';
-    for (const p of c.rallye.chemins) {
-      const tourMin = c.ouvert ? 0 : Math.ceil((debut-p.fin)/c.longueur);
-      const tourMax = c.ouvert ? 0 : Math.floor((fin-p.debut)/c.longueur);
-      for (let tour=tourMin; tour<=tourMax; tour++) {
-        const origine = tour*c.longueur, a = Math.max(p.debut,debut-origine), b = Math.min(p.fin,fin-origine);
-        if (a>=b) continue;
-        // Une vraie branche peut traverser l’intérieur de la boucle. Projeter
-        // les positions monde de son ruban conserve les virages et le débouché.
-        const trace = p.trace;
-        let lo = 0, hi = trace.length-1;
-        while (hi-lo>1) { const m=(lo+hi)>>1; if (trace[m].s>a) hi=m; else lo=m; }
-        const entree = B.rallye.point(c,p,a,ECH_CARTE);
-        let xy = projeterMonde(entree.x,entree.z);
-        ctx.beginPath(); ctx.moveTo(xy[0],xy[1]);
-        for (let i=hi; i<trace.length && trace[i].s<b; i++) {
-          xy = projeterMonde(trace[i].x,trace[i].z); ctx.lineTo(xy[0],xy[1]);
-        }
-        const sortie = B.rallye.point(c,p,b,ECH_CARTE);
-        xy = projeterMonde(sortie.x,sortie.z); ctx.lineTo(xy[0],xy[1]); ctx.stroke();
-      }
-    }
-  }
   function peindreFondCarte(ctx, c, f, W, H, densite) {
-    cheminsCarte(ctx,c,0,c.longueur,f.u,(x,z)=>[f.ox+x*f.e, f.oz+z*f.e]);
     const pas = Math.max(1, Math.floor(1.2 / Math.max(1e-6, f.e * c.pas)));
     ctx.beginPath();
     for (let i = 0; i < c.n; i += pas) {
@@ -5566,8 +5501,7 @@
     const devant = clamp(170 + vitesse * 3, 220, 460), derriere = clamp(40 + vitesse * .4, 40, 90);
     const demi = c.ouvert ? Math.max(devant, derriere) : Math.min(Math.max(devant, derriere), L / 2);
     const ppm = (cy - 12 * u) / Math.max(90, demi);
-    const brancheSuivie = et._physx?.rallye?.chemin;
-    const p0 = brancheSuivie ? B.rallye.point(c,brancheSuivie,centre,ECH_CARTE) : B.circuit.echantillon(c,centre,ECH_CARTE);
+    const p0 = B.circuit.echantillon(c,centre,ECH_CARTE);
     const x0 = p0.x, z0 = p0.z, ca = Math.cos(p0.cap), sa = Math.sin(p0.cap), P = PT_CARTE;
     const projeterMonde = (x,z) => {
       const dx=x-x0, dz=z-z0;
@@ -5592,7 +5526,6 @@
       }
     };
     const U = u * 1.25;
-    cheminsCarte(ctx,c,debut,fin,U,projeterMonde);
     chemin(debut, fin); tuberCarte(ctx, U);
     // virages serrés (ambre) et épingles (rouge) : l'âme du tube se teinte de l'entrée à la sortie
     if (B.virages && B.virages.planifier) {
@@ -5652,7 +5585,7 @@
       if (!aEcran()) continue;
       pastilleCarte(ctx, P[0], P[1], 3.4 * u, couleurCss(v), u, !!(cercles && v.humain));
     }
-    if (brancheSuivie) projeterMonde(et._physx.x,et._physx.z); else { P[0]=cx; P[1]=cy; }
+    P[0]=cx; P[1]=cy;
     pastilleCarte(ctx, P[0], P[1], 4.6 * u, couleurCss(j), u, !cercles || !!j.humain);
   }
   // Mode choisi une fois par course et par affichage ; la toile prend la taille relevée par le ResizeObserver.
@@ -6682,7 +6615,7 @@
       const recSF = lireStock('bitume-sans-fin-record', 0) || 0;
       $('p-record').innerHTML = recSF > 0 ? 'Votre record en Route sans fin : <b>' + (recSF / 1000).toFixed(1).replace('.', ',') + ' km</b>' : 'Pas encore de record en Route sans fin.';
     } else {
-      const r = records[cleCircuit(reglages.circuit, null)];
+      const r = records[cleCircuit(reglages.circuit)];
       $('p-record').innerHTML = r ? 'Votre record sur ' + CATALOGUE[reglages.circuit].nom + ' : <b>' + chrono(r.tour) + '</b>' : 'Pas encore de temps sur ' + CATALOGUE[reglages.circuit].nom + '.';
     }
   }
@@ -7112,7 +7045,7 @@
     if (co.mode === 'chrono') {
       const speciale = co.c.ouvert && j.fini;
       $('res-titre').textContent = j.abandon ? 'Voiture détruite' : speciale ? 'Arrivée de la spéciale' : 'Séance de chrono';
-      const r = records[cleCircuit(S.i, S.course.vehicule)];
+      const r = records[cleCircuit(S.i)];
       const tempsSeance = speciale ? 'temps ' + chrono(j.tempsFinal) + (j.meilleur === null ? ' · hors record' : '') : 'meilleur tour ' + chrono(j.meilleur);
       $('res-sous').textContent = nomCircuit + ' · ' + tempsSeance + (r ? ' · record ' + chrono(r.tour) : '');
       entete.innerHTML = '<th>' + (co.c.ouvert ? 'Spéciale' : 'Tour') + '</th><th class="nom">Temps</th><th>Écart au meilleur</th>';
@@ -7372,7 +7305,7 @@
   const GRAINE_JETABLE = 0x5eed;
   function courseJetable(S, secondes) {
     const base = S.course, mode = base.mode;
-    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, vehicule: base.vehicule || undefined, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
+    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
     co.phase = 'course'; co.feux.vert = true; co.feux.allumes = 5; co.horloge = co.temps = 6;
     for (const v of co.voitures) { co.sAvant[v.id] = v.etat.s; v.debutTour = co.temps; }
     const n = co.voitures.length, poses = [];

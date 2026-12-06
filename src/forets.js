@@ -364,7 +364,7 @@
         const coteBasse=Math.min(V[a+1],V[b+1],V[d+1]);
         if(Number.isFinite(terrain.niveauEau)&&coteBasse<terrain.niveauEau+1)continue;
         const rayon=Math.max(Math.hypot(V[a]-x,V[a+2]-z),Math.hypot(V[b]-x,V[b+2]-z),Math.hypot(V[d]-x,V[d+2]-z))+4;
-        if(rayon>38||occupe(x,z,rayon)||options.surChemin?.(x,z,rayon))continue;
+        if(rayon>38||occupe(x,z,rayon))continue;
         if(terrain.niveauEauA && [a,b,d].some(j=>Number.isFinite(terrain.niveauEauA(V[j],V[j+2]))))continue;
         const libre=interroger.dansRayon(x,z,c.largeur*.5+rayon+4,voisin);
         if(libre.i>=0)continue;

@@ -5,7 +5,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../src/circuit.js';
-import '../src/rallye.js';
 import '../src/virages.js';
 import '../src/conduite.js';
 import '../src/degats.js';
@@ -107,24 +106,6 @@ await verifier('carte entière : tube télé évidé, pastilles sur le tracé, p
   assert.ok(textes.every(t => /^\d+$/.test(t)), 'rien que des numéros');
   const virages = B.virages.planifier(c);
   assert.ok(textes.length >= Math.min(4, virages.length), textes.length + ' numéros posés sur ' + virages.length + ' virages');
-});
-
-await verifier('la carte affiche les branches et les voitures à leur position monde sur le chemin', () => {
-  const {co,c,j} = course();
-  const chemin = B.rallye.installer(c).chemins[0], q = chemin.trace[Math.floor(chemin.trace.length / 2)];
-  placer(j,q.s,q.s);
-  j.etat._physx = {x:q.x,z:q.z,rallye:{chemin}};
-  const x = hud(220);
-  dessinerCarteEntiere(x,{},co,j,false);
-  const f = cadrageCarte(c,220,220), X = f.ox+q.x*f.e, Y = f.oz+q.z*f.e;
-  const {appels, chemins} = x.carte.ctx;
-  const traits = appels.filter(a=>a[0]==='stroke' && a[1]==='#cf9565');
-  assert.equal(traits.length,c.rallye.chemins.length);
-  assert(traits.some(t=>distanceChemin(chemins[t[4]],X,Y)<1e-6),'la voie passe au point monde');
-  assert(appels.some(a=>a[0]==='arc' && a[3]===4.6 && Math.hypot(a[1]-X,a[2]-Y)<1e-6),'pilote sur la terre');
-  const z = hud(220);
-  dessinerCarteZoom(z,{},co,j,false);
-  assert(z.carte.ctx.appels.some(a=>a[0]==='arc' && a[3]===4.6 && Math.hypot(a[1]-110,a[2]-220*.64)<1e-5),'la caméra de carte suit la branche');
 });
 
 await verifier('carte entière : chaque numéro de virage est hors du tube et dans la case', () => {

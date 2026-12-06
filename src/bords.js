@@ -336,7 +336,6 @@
           const theme = secteurs?.plages[secteurs.indices[f.i]]?.theme || c.theme;
           const resineux = theme === 'montagne' || theme === 'pacifique' || theme === 'islande' || theme === 'baikal';
           const dd = cote * (w + 2.6 + ra() * 3.4), h = (resineuxHistorique ? 17 : 14) + ra() * 8, p = pointPlan(f, dd, hauteur(f, dd, w) - .3);
-          if (outils.surChemin?.(p[0], p[2], .5 + h * .0225)) continue;
           const tronc = { shape: 'cylinder', collision: 'tronc', p: [p[0], p[1] + h * .42, p[2]], s: [h * .045, h * .84, h * .045], r: [0, 0, 0], mat: 10, color: [.30, .22, .15], detail: 1 };
           objets.push(tronc, { shape: 'cylinder', p: [p[0], p[1] + 1.1, p[2]], s: [h * .047, .45, h * .047], mat: 16, color: [.95, .95, .92] });
           loin.push(tronc);
@@ -397,10 +396,6 @@
           objets.push({ shape: 'box', p: [pb[0], y + .5, pb[2]], s: [.12, 1.0, .12], mat: 16, color: [.95, .95, .92] }, { shape: 'box', p: [pb[0], y + .85, pb[2]], s: [.13, .12, .13], mat: 16, color: [.86, .12, .08] });
           marquer(objets[objets.length - 2], 'balise-fosse');
         }
-        // Enlever tout le morceau de berge ou de muret, y compris sa balise
-        // et sa forme lointaine, quand il condamne un raccord de terre.
-        if (outils.surChemin && d.type !== 'arbres' && objets.some(o =>
-          (o.solidePhysX || o.collision) && outils.surChemin(o.p[0], o.p[2], .5 * Math.hypot(o.s[0], o.s[2])))) continue;
         if (objets.length) ajouter(objets, loin, objets[0].p);
       }
       // chevrons à l'extérieur, au début de la portion, sur les vides et les murets
