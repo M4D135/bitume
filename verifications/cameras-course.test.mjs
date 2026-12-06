@@ -94,8 +94,8 @@ test('les six cadrages ont les mêmes noms et le même ordre dans chaque menu',(
     assert.deepEqual([...select[1].matchAll(/value="([^"]+)">([^<]+)<\/option>/g)].map(m=>m.slice(1)),choix,nom);
   }
 });
-test('la 126 CK et la 205 gardent les six vues pour chaque joueur, même après rechargement',()=>{
-  for (const vehicule of ['monoplace','205']) {
+test('la 126 CK garde les six vues pour chaque joueur, même après rechargement',()=>{
+  for (const vehicule of ['monoplace']) {
     const cles=['vue','vue2','vue3','vue4'];
     const {api,S,reglages} = jeu({vehicule,...Object.fromEntries(cles.map(c=>[c,'poursuite']))});
     S.vuesJoueurs=[S,S.vueJ2,{},{}];
@@ -131,31 +131,6 @@ test('supports embarqués hors de la coque, portés par la vraie attitude avec m
   }
   const cam=api.cockpit(S,pose,etat,0,1/60);assert.deepEqual(cam.pos,B.voiture.OEIL);assert(Math.abs(cam.fov-70)<1e-10);
   assert.equal(JSON.stringify([B.voiture.OEIL,B.voiture.POSTE_126CK,B.voiture.ARRIERE_126CK,B.voiture.FORMES]),geometrie);
-});
-test('205 : pare-chocs dégagé, tôle du capot au premier plan et pilote visible depuis l’épaule',()=>{
-  require('../src/voiture-205-data.js');
-  const {pieces,oeil,dimensions}=B.donnees205, {api}=jeu(), et={...etat,vehicule:'205'};
-  const complet=pieces.filter(p=>p.niveau==='complet'), caisse=complet.filter(p=>p.partie==='caisse');
-  const vitre=complet.find(p=>p.groupe==='pareBrise'), peinture=caisse.find(p=>p.groupe==='peinture');
-  const capot=api.embarquee(pose,et,'nez'), pareChocs=api.embarquee(pose,et,'aileron-avant'), epaule=api.embarquee(pose,et,'arceau');
-  assert(capot.pos[0]>vitre.hi[0]+.05 && capot.pos[0]<vitre.hi[0]+.25,'capot juste devant le verre et ses balais');
-  assert(pareChocs.pos[0]>Math.max(...caisse.map(p=>p.hi[0])) && Math.abs(pareChocs.pos[2])<.05 && pareChocs.pos[1]<.5);
-  assert(epaule.pos[0]<oeil[0]-.25 && epaule.pos[2]>oeil[2]+.15 && epaule.pos[1]<dimensions.roof_height-.08);
-  const xp=oeil[0]-epaule.pos[0], yp=oeil[1]-epaule.pos[1], zp=oeil[2]-epaule.pos[2];
-  const profondeurPilote=xp*Math.cos(epaule.pitch)+yp*Math.sin(epaule.pitch);
-  const abscissePilote=.5+.5*zp/(profondeurPilote*(1280/720)*Math.tan(epaule.fov*Math.PI/360));
-  assert(abscissePilote>.12 && abscissePilote<.36,'le pilote entre dans la partie gauche du cadre');
-  // Reprojeter les sommets peints du capot près de son axe dans la vraie caméra de jeu.
-  const q=Buffer.from(peinture.p,'base64'), sin=Math.sin(capot.pitch), cos=Math.cos(capot.pitch);
-  let bordLointain=Infinity;
-  for(let i=0;i<q.length;i+=6){
-    const [x,y,z]=peinture.lo.map((lo,k)=>lo+(peinture.hi[k]-lo)*q.readUInt16LE(i+2*k)/65535);
-    if(x<=capot.pos[0]+capot.near || Math.abs(z)>.2)continue;
-    const dx=x-capot.pos[0], dy=y-capot.pos[1], profondeur=dx*cos+dy*sin;
-    const ligne=.5-.5*(dy*cos-dx*sin)/(profondeur*Math.tan(capot.fov*Math.PI/360));
-    bordLointain=Math.min(bordLointain,ligne);
-  }
-  assert(bordLointain>.66 && bordLointain<.84,'la tôle doit rester visible dans le bas du cadre : '+bordLointain);
 });
 test('les deux poursuites restent distinctes, l’ancien cadre et le format partagé sont conservés',()=>{
   const {api,S}=jeu();const loin=api.poursuite(S,pose,etat,0),pres=api.poursuite(S,pose,etat,0,'poursuite-proche');

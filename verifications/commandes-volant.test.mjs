@@ -21,7 +21,7 @@ boite.buttons[1]=1;assert.equal(lecture().rapportDirect,2);boite.buttons[0]=1;as
 boite.index=5;boite.buttons[6]=1;assert.equal(lecture().rapportDirect,-1);
 boite.connected=false;assert.equal(lecture().rapportDirect,0);boite.connected=true;
 assert.deepEqual(W.lire([boite,volant,pedales],JSON.parse(JSON.stringify(profil)),{}),lecture());
-const c=circuit({}), e=CD.creer(0,0,'205');
+const c=circuit({}), e=CD.creer(0,0);
 const avancer=(patch,frames=120)=>{for(let i=0;i<frames;i++)CD.pas(e,commande({boite:'manuelle',marcheArriere:true,gaz:1,rapportDirect:0,...patch}),c,DT);};
 avancer({});assert.equal(e.rapport,0);assert.equal(e.v,0);assert(e.regime>4500);
 avancer({rapportDirect:2,embrayage:1});assert.equal(e.rapport,2);assert.equal(e.v,0);
@@ -29,7 +29,7 @@ avancer({rapportDirect:2,embrayage:0},180);assert(e.v>2);
 avancer({rapportDirect:-1},1);assert.equal(e.rapport,0);assert(e.v>0);
 e.v=0;avancer({rapportDirect:-1},180);assert.equal(e.rapport,-1);assert(e.v<-.5);
 avancer({rapportDirect:-1,gaz:0,frein:1},120);assert.equal(e.v,0);assert.equal(e.rapport,-1);
-avancer({rapportDirect:6},10);assert.equal(e.rapport,0);
+avancer({rapportDirect:7},10);assert.equal(e.rapport,0);
 avancer({rapportDirect:1,embrayage:0},20);assert.equal(e.rapport,0);
 avancer({rapportDirect:1,embrayage:.8},20);assert.equal(e.rapport,1);
-console.log('Calibration multi-USB, pédales inversées, boîte H à cinq rapports, point mort et freinage arrière vérifiés.');
+console.log('Calibration multi-USB, pédales inversées, boîte H à six rapports, point mort et freinage arrière vérifiés.');

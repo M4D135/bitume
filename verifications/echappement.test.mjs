@@ -112,8 +112,7 @@ verifier('repères : euler, attitude et angles comme voiture.js, sans allocation
 
 verifier('formes : trois fuseaux fermés, normales vers dehors, enregistrés auprès du moteur', () => {
   assert.equal(X.FORMES.length, 3);
-  assert.deepEqual(enregistrees.map(e => e.nom), ['bitume-flamme-0', 'bitume-flamme-1', 'bitume-flamme-2', 'bitume-flamme-205']);
-  assert.equal(X.FORME_GTI.triangles, 80);
+  assert.deepEqual(enregistrees.map(e => e.nom), ['bitume-flamme-0', 'bitume-flamme-1', 'bitume-flamme-2']);
   const sous = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const scal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   for (const F of X.FORMES) {

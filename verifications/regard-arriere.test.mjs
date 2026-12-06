@@ -81,11 +81,10 @@ for (const vue of ['cockpit', 'arceau', 'nez', 'aileron-avant', 'poursuite-proch
   p.axes[3] = 0; f.api.poll(); assert.deepEqual(f.api.camera(f.S, vue), avant);
   assert.equal(f.reglages.vue, vue);
 });
-verifier('le regard arrière de la 205 se fixe hors du hayon, dans les six vues, en pente et en dévers',()=>{
+verifier('le regard arrière de la monoplace se fixe sur l’ancre unique, dans les six vues, en pente et en dévers',()=>{
   const f=preparer(),p=manette(0,1);f.navigator.pads=[p];f.api.poll();
-  f.S.course.joueur.etat.vehicule='205';
   const pose=Object.assign(f.poses[0],{x:2,y:5,z:7,cap:.77,tangage:.09,roulis:-.14});
-  const q=B.voiture.mul(B.voiture.attitude(pose.cap,pose.tangage,pose.roulis),[-1.90,1.39,0]);
+  const q=B.voiture.mul(B.voiture.attitude(pose.cap,pose.tangage,pose.roulis),[.20,1.20,0]);
   const pos=[pose.x+q[0],pose.y+q[1],pose.z+q[2]];
   for(const vue of ['cockpit','arceau','nez','aileron-avant','poursuite-proche','poursuite']){
     const cam=f.api.camera(f.S,vue);assert.deepEqual(cam.pos,pos);

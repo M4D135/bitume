@@ -56,23 +56,21 @@ test('les anciennes tables p15 par indice sans catalogue daté restent consultab
   assert.equal(records.meilleurCircuit(table, 'marseille','p15'), null);
 });
 
-// clé des records par véhicule (lot G4) : la définition du jeu, lue telle quelle
-const cles205 = jeu.match(/  const PHYSIQUE_205 = [^\n]*\n  const cleCircuit = [^\n]*\n/)[0];
-for (const vehicule of ['f1','205']) test('finTour persiste le chrono enrichi de la '+vehicule+' sous la clé que le jeu relit', () => {
+// clé des records par circuit : la définition du jeu, lue telle quelle
+const cles = jeu.match(/  const cleCircuit = [^\n]*\n/)[0];
+test('finTour persiste le chrono enrichi sous la clé que le jeu relit', () => {
   const mem=new Map(), stock={get length(){return mem.size;},key:i=>[...mem.keys()][i],getItem:k=>mem.get(k)??null};
   const file=[], catalogue=[{id:'val-brule'}];
   const fabriquer=new Function('B','CATALOGUE','recordsEnrichis','PHYSIQUE','CLE_RECORDS','differerStock',`
     const records={}, reglages={boite:'manuelle'}, chrono=String, sousMessage=()=>{}, message=()=>{};
-    ${cles205}
+    ${cles}
     ${jeu.slice(jeu.indexOf('  function finTour('),jeu.indexOf('  function finTourJ2('))}
     return finTour;`);
   const finTour=fabriquer({records},catalogue,{},PHYSIQUE,CLE_RECORDS,(k,v)=>file.push([k,v]));
-  finTour({i:0,profil:new Float32Array(3),course:{mode:'course',vehicule,joueur:{tours:1},toursTotal:3}},
+  finTour({i:0,profil:new Float32Array(3),course:{mode:'course',joueur:{tours:1},toursTotal:3}},
     {tour:1,temps:92.345,meilleur:true});
   for(const [k,v] of file)mem.set(k,JSON.stringify(typeof v==='function'?v():v));
-  const version205=new Function(cles205+' return PHYSIQUE_205;')();
-  const contexte={circuitId:vehicule==='205'?'val-brule.205-'+version205:'val-brule',sens:'normal',mode:'course',boite:'manuelle',
-    versionPhysique:vehicule==='205'?PHYSIQUE+'-205-'+version205:PHYSIQUE};
+  const contexte={circuitId:'val-brule',sens:'normal',mode:'course',boite:'manuelle',versionPhysique:PHYSIQUE};
   assert.equal(JSON.parse(mem.get(records.STORAGE_KEY))[records.cle(contexte)].meilleurTourMs,92345);
   assert.equal(records.meilleur(records.lireTout(stock,catalogue),contexte).meilleurTourMs,92345);
 });

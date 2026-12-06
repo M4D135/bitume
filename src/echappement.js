@@ -57,10 +57,6 @@
     recent: .6,                                  // s : pied à fond juste avant le lever, crépitements plus vifs
     vitessePassage: 4                            // m/s : en dessous, un changement de rapport ne claque pas
   });
-  // Le silencieux de la GTI laisse passer de petites détonations sous forte charge.
-  const PARAMS_205 = Object.freeze({ ...PARAMS, regimeFlamme: 5550, regimePlein: 6800,
-    regimeCrepitement: 6250, regimeMax: 6900, regimeRupteur: 6850, regimeRupteurSortie: 6500,
-    crepitementsMax: 3, crepitementDuree: .35 });
   const IMPULSIONS = 4;                          // flammes retenues par sortie, en anneau
   const OBJETS_PAR_SORTIE = 3, OBJETS_PAR_VOITURE = NS * OBJETS_PAR_SORTIE;
   const VIE_BOUFFEE = .16, RENTREE = .015;       // la flamme naît 1,5 cm dans le tube
@@ -127,18 +123,17 @@
   }
   const FORMES = Object.freeze(C ? [0, 1, 2].map(v => enregistrerFlamme('bitume-flamme-' + v, v, 16, 16)) : []);
   const FORME_DEFAUT = FORMES[0] || Object.freeze({ nom: 'sphere', centre: [0, 0, 0], taille: [1, 1, 1], triangles: 0, tri: [] });
-  const FORME_GTI = C ? enregistrerFlamme('bitume-flamme-205', 0, 5, 8) : FORME_DEFAUT;
 
   // ------------------------------------------------------------------ état
   function objet() { return { shape: FORME_DEFAUT.nom, p: [0, 0, 0], s: [1, 1, 1], r: [0, 0, 0], fx: true, alpha: 0, color: [1, 1, 1], emissive: 0 }; }
 
   // n voitures ; graine : celle de la course (jeu.js), mêlée à un sel propre
-  function creer(n, graine, vehicule) {
-    const gti = vehicule === '205', sorties = gti ? [B.voiture205.SORTIE_ECHAPPEMENT] : SORTIES;
-    const N = n * sorties.length, K = IMPULSIONS, objetsParSortie = gti ? 2 : OBJETS_PAR_SORTIE;
+  function creer(n, graine) {
+    const sorties = SORTIES;
+    const N = n * sorties.length, K = IMPULSIONS, objetsParSortie = OBJETS_PAR_SORTIE;
     const E = {
-      n, sorties, gti, objetsParSortie, params: gti ? PARAMS_205 : PARAMS,
-      rapportDuree: gti ? B.conduite.PARAMS_205.rapportDuree : (B.conduite?.PARAMS.rapportDuree ?? .08),
+      n, sorties, objetsParSortie, params: PARAMS,
+      rapportDuree: (B.conduite?.PARAMS.rapportDuree ?? .08),
       graine: ((graine >>> 0) ^ SEL) >>> 0, libere: false, horloge: 0, dernier: -Infinity, dessines: 0,
       // dernier état lu de chaque voiture
       vu: new Uint8Array(n), rapport: new Int8Array(n),
@@ -285,12 +280,6 @@
 
   // Un événement : une entrée de la file des sons et une flamme dans chaque sortie du masque.
   function emettre(E, k, genre, t, force, masque, c, i) {
-    if (E.gti) {
-      // Un seul conduit étouffé. Un claquement sur trois traverse le silencieux, sans boule de feu détachée.
-      if (u(c, i, 41) >= .33) return;
-      masque = 1;
-      force *= .48;
-    }
     const F = E.son, ev = F.liste[F.n % F.taille];
     F.n++;
     ev.voiture = k; ev.genre = GENRES[genre]; ev.t = t; ev.force = force;
@@ -318,8 +307,7 @@
       vie = .07 + .04 * U0; long = (.25 + .3 * force) * (.85 + .3 * U1); large = (.11 + .07 * force) * (.9 + .2 * U2);
       teinte = .85 + .15 * fract(U7 * 3.7); bouffee = U7 < .5 ? .6 * force : 0;
     }
-    if (E.gti) { long *= .32; large = Math.min(large * .36, S.r * 2); bouffee = 0; }
-    else if (!S.haut) { long *= .9; large *= .92; }
+    if (!S.haut) { long *= .9; large *= .92; }
     E.impT0[j] = t0; E.impVie[j] = vie; E.impForce[j] = force; E.impLong[j] = long; E.impLarge[j] = large;
     E.impGenre[j] = genre; E.impForme[j] = forme; E.impTeinte[j] = teinte; E.impBouffee[j] = bouffee;
     // la larme coudée garde son coude vers le haut ; les autres tournent librement sur leur axe
@@ -423,7 +411,7 @@
       const L = E.impLong[j] * (.35 + .65 * env) * sc * Math.min(1.45, 1 + vit / 120), D = E.impLarge[j] * (.55 + .45 * env) * (1.12 - .12 * sc);
       eulerDans(ph, E.impLacet[j], E.impTangage[j] - .22 * (1 - Math.min(1, vit / 25)), MR);
       mulDans(M, MR, W);
-      const F = E.gti ? FORME_GTI : FORMES[E.impForme[j]] || FORME_DEFAUT, ol = objs[base + 1];
+      const F = FORMES[E.impForme[j]] || FORME_DEFAUT, ol = objs[base + 1];
       ol.shape = F.nom;
       ol.s[0] = F.taille[0] * L; ol.s[1] = F.taille[1] * D; ol.s[2] = F.taille[2] * D;
       placer(ol, p, bx, S.y, S.z, F.centre[0] * L, F.centre[1] * D, F.centre[2] * D);
@@ -479,7 +467,7 @@
 
   B.echappement = {
     creer, pas, dessiner, compter, liberer, intensite, enveloppe,
-    SORTIES, PARAMS, FORMES, FORME_GTI, GENRES, IMPULSIONS, OBJETS_PAR_VOITURE, VIE_BOUFFEE, RENTREE,
+    SORTIES, PARAMS, FORMES, GENRES, IMPULSIONS, OBJETS_PAR_VOITURE, VIE_BOUFFEE, RENTREE,
     // pour les vérifications
     cle, tirage, eulerDans, mulDans, attitudeDans, anglesDans
   };

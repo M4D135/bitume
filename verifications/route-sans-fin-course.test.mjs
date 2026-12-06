@@ -19,7 +19,7 @@ function creerCourse(opts = {}) {
   B.circuit.preparerParcours(c);
   const checkpoints = opts.checkpoints || [{ s: 400 }, { s: 800 }, { s: 1200 }];
   const co = B.course.creer(c, {
-    mode: 'sans-fin', rivaux: 0, graine: 7, checkpoints, vehicule: opts.vehicule, departLance: opts.departLance,
+    mode: 'sans-fin', rivaux: 0, graine: 7, checkpoints, departLance: opts.departLance,
     humains: { noms: ['A', 'B'], locaux: [0, 1], hote: true, enLigne: false },
     sansFin: opts.sansFin ?? { temps: 20, bonus: 15 },
   });
@@ -37,13 +37,12 @@ function avancer(co, cmds, secondes, ev) {
   }
 }
 
-verifier('chrono propre au véhicule et au départ, bonus crédité à chaque pilote au passage', () => {
-  for (const [vehicule, departLance, sansFin, temps, bonus] of [
-    [undefined, false, {}, 60, 35], [undefined, true, {}, 60, 35],
-    ['205', true, {}, 90, 58], ['205', false, {}, 95, 58],
-    ['205', true, { temps: 42 }, 42, 58], ['205', false, { bonus: 0 }, 95, 0]
+verifier('chrono au départ, bonus crédité à chaque pilote au passage', () => {
+  for (const [departLance, sansFin, temps, bonus] of [
+    [false, {}, 60, 35], [true, {}, 60, 35],
+    [true, { temps: 42 }, 42, 35], [false, { bonus: 0 }, 60, 0]
   ]) {
-    const { co } = creerCourse({ vehicule, departLance, sansFin, checkpoints: [{ s: 400 }] });
+    const { co } = creerCourse({ departLance, sansFin, checkpoints: [{ s: 400 }] });
     const ev = [];
     assert.ok(co.voitures.every(v => v.sansFin.restant === temps));
     for (let i = 0; i < 120 * 45; i++) {

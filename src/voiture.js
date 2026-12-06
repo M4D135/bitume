@@ -1090,13 +1090,9 @@
   function piece(shape, o, s, mat, color, extra) { return Object.assign({ shape, o, s, mat, color }, extra || {}); }
 
   const STOP_ETEINT = [.15, .008, .012], STOP_ALLUME = [1, .014, .006];
-  const VEHICULES = {};
-  function enregistrerVehicule(id, fabrique) { VEHICULES[id] = fabrique; }
-  // Les pastilles du catalogue sont en sRVB. Le modèle accepte aussi directement
-  // des couleurs linéaires (atelier, outils de capture et véhicules importés).
+  // Les pastilles du catalogue sont en sRVB. Le modèle accepte aussi directement des couleurs linéaires (atelier,
+  // outils de capture).
   function modele(livree, { peintureSRVB = false } = {}) {
-    const fabrique = livree && livree.vehicule ? VEHICULES[livree.vehicule] : null;
-    if (fabrique) { const mod = fabrique(livree, piece); preparer(mod); return mod; }
     const c1 = livree.couleur, c2 = livree.seconde || BLANC, casque = livree.casque || c2, combi = livree.combinaison || c1.map(v => v * .7);
     const pigment = couleur => peintureSRVB
       ? couleur.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
@@ -1277,7 +1273,6 @@
   function preparer(mod) {
     const e = etatRendu(mod);
     for (const li of [CORPS, SIMPLES, EPAVE, MOYENS]) tableDe(e, mod, li, 0);
-    if (mod.vehicule) { for (const li of [INTERIEUR, EPAVE]) tableDe(e, mod, li, 3); return; }
     for (const li of [CORPS, EPAVE]) { tableDe(e, mod, li, 3); tableRetro(e, mod, li); }
     e.habitacle = construireHabitacle(mod);
     e.pilote = construirePiloteExterieur(mod, e.habitacle);
@@ -1330,7 +1325,6 @@
     };
     // Préparer aussi les variantes moins fréquentes (overlay, vue du siège sans overlay et leurs LOD) :
     // un changement de caméra après le service ne doit ni compiler ni retrouver les anciennes sculptures.
-    // Les quatre listes de la monoplace (INTERIEUR n'appartient qu'aux véhicules importés, sans service de pneus).
     for (let li = CORPS; li <= MOYENS; li++) {
       for (let variante = 0; variante < 4; variante++) lier(tableDe(e, mod, li, variante), !!(variante & 2));
       lier(tableRetro(e, mod, li), false);
@@ -1385,8 +1379,7 @@
   // la pose suivante de la même voiture dans la même variante : deux poses de la même voiture dans la même variante,
   // dans une même liste, se recouvriraient. jeu.js dessine chaque liste (vue du joueur 2, vue du joueur 1, glace)
   // avant de reposer la même voiture.
-  // INTERIEUR : vue du siège d'un véhicule importé (la monoplace pose corps et son habitacle)
-  const CORPS = 0, SIMPLES = 1, EPAVE = 2, MOYENS = 3, INTERIEUR = 4, NOMS_LISTES = ['corps', 'simples', 'epave', 'moyens', 'interieur'];
+  const CORPS = 0, SIMPLES = 1, EPAVE = 2, MOYENS = 3, NOMS_LISTES = ['corps', 'simples', 'epave', 'moyens'];
   const SANS_OPTIONS = Object.freeze({}), MS = new Float64Array(9);   // MS : attitude de la pose en cours
   function etatRendu(mod) {
     let e = mod.objetsRendu;
@@ -1720,9 +1713,9 @@
       sortie.push(objet);
     }
   }
-  // Voiture posée sans pilote : modèle qui n'en a pas (la 205), ou pilote sorti de sa voiture en feu au box
+  // Voiture posée sans pilote : pilote sorti de sa voiture en feu au box
   // (src/equipe-stands.js ; jeu.js le dit dans ev.pilote.dehors)
-  function sansPilote(mod, ev) { return !!mod.sansPilote || !!(ev && ev.pilote && ev.pilote.dehors); }
+  function sansPilote(mod, ev) { return !!(ev && ev.pilote && ev.pilote.dehors); }
   // options = { simple, detail, rouesDetail, casse, roues, cockpit, overlay } ; rouesDetail : 0/1/2/3 = 96/64/32/16
   // segments, choisi par caméra avec detailRouesPour ; sans indication, suit le niveau de la voiture.
   // detail ('complet', 'moyen' ou 'simple', voir
@@ -1739,9 +1732,6 @@
     const pilote = !o.cockpit && !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
     poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
-    if (mod.balais && !o.casse && !o.cockpit && li !== SIMPLES) poserBalais(e, mod, M, ev, sortie, !!o.overlay, li === MOYENS);
-    if (mod.conducteur && !sans && !o.casse && !o.cockpit && li !== SIMPLES)
-      poserBrasConduite(e, mod, M, ev, sortie, !!o.overlay, ev.braquage || 0, ev.pilote, li === MOYENS);
     if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
     return imbriquee(e.M3, M);
   }
@@ -1752,8 +1742,6 @@
   // options = { roues, casse }, comme pour poser.
   function poserRetro(mod, ev, sortie, options) {
     const o = options || SANS_OPTIONS, e = etatRendu(mod);
-    // caisse fermée (véhicule importé) : rien de la voiture ne passe le filtre sans sa carrosserie, la glace n'en montre rien
-    if (mod.sansRetro) return imbriquee(e.M3, actualiserPose(e.pose, ev));
     const t = tableRetro(e, mod, o.casse ? EPAVE : CORPS);
     const M = actualiserPose(e.pose, ev);
     const pilote = !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
@@ -1924,7 +1912,6 @@
     }
     return forme(nom, C.lisser(faces, 62), { lo: [-.5,-.5,-.5], hi: [.5,.5,.5] }).nom;
   }
-  const MANCHE_HAUT = manchePilote('manche-epaule', [.48,.88,1,.96,.89,.79,.68], .036, 2.5);
   const MANCHE_PLI = manchePilote('manche-plis', [.86,.96,1,.92], .048, 1.2, 12, 5);
 
   const ETAPES_MAIN = 12;
@@ -1961,14 +1948,6 @@
   //          ciel, brume (couleurs du jour, pour les glaces des rétroviseurs) }
   function cockpit(mod, ev, sortie, etat) {
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
-    if (mod.vehicule) {
-      poserTable(tableDe(e, mod, etat.casse ? EPAVE : INTERIEUR, 3), M, ev, sortie, etat.roues, false, 0, null, sansPilote(mod, ev));
-      if (mod.balais && !etat.casse) poserBalais(e, mod, M, ev, sortie, true);
-      if (mod.conducteur && !etat.casse && !sansPilote(mod, ev)) poserBrasConduite(e, mod, M, ev, sortie, true, etat.braquage ?? (etat.volant || 0) * .38, etat);
-      if (mod.volant && !etat.casse) poserVolant(e, mod.volant, M, ev, sortie, etat);
-      if (mod.aiguilles && mod.aiguilles.length && !etat.casse) poserAiguilles(e, mod.aiguilles, M, ev, sortie, etat);
-      return imbriquee(e.M3, M);
-    }
     if (ev.pilote) preparerPiloteExterieur(e.pilote, ev.pilote);
     poserTable(tableDe(e, mod, etat.casse ? EPAVE : CORPS, 3), M, ev, sortie, etat.roues, false,
       etat.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, etat.rouesDetail | 0)), ev.pilote ? e.pilote.tete : null, sansPilote(mod, ev));
@@ -1979,182 +1958,6 @@
     habitacle(H, M, ev, sortie, etat);
     poserPiloteExterieur(e.pilote, 10, M, ev, sortie, false, H.sansPilote);
     return imbriquee(e.M3, M);
-  }
-
-  // Volant d'un véhicule importé (mod.volant = { pieces, o, m, rapport, butee }) : pièces dans le repère du volant,
-  // pivot o (repère de la voiture), repère de repos m (colonnes, à plat). Il tourne autour de son axe y, tourné vers le
-  // conducteur, de −braquage × rapport (rapport de direction) : vu du siège, dans le sens des aiguilles d'une montre
-  // pour un virage à droite. braquage : angle physique des roues avant (etat.braquage), à défaut le volant (−1 à 1)
-  // fois 0,38 rad (braquage mécanique de conduite.js). Ses objets sont créés une fois, à la première vue du siège.
-  const MV = new Float64Array(9), ROT_VOLANT = trois();
-  // Bras du conducteur d’un véhicule à volant importé. Deux jeux d’instances gardent
-  // les poses de la carrosserie et de l’habitacle indépendantes en écran partagé.
-  function poserSegmentBras(b, o, p, q, M, ev, sortie) {
-    const dx = q[0]-p[0], dy = q[1]-p[1], dz = q[2]-p[2], longueur = Math.hypot(dx,dy,dz);
-    for (let k = 0; k < 3; k++) b.local[k] = (p[k]+q[k])*.5;
-    monde(o.p, M, b.local, ev.p); o.s[1] = longueur + .022;
-    // Axe transversal stable : une manche presque verticale ne change pas brusquement de méridien.
-    const R = b.rotation, xy = Math.hypot(dx, dy);
-    R[0] = xy > 1e-8 ? dy / xy : 1; R[1] = xy > 1e-8 ? -dx / xy : 0; R[2] = 0;
-    R[3] = dx / longueur; R[4] = dy / longueur; R[5] = dz / longueur;
-    R[6] = R[1] * R[5]; R[7] = -R[0] * R[5]; R[8] = R[0] * R[4] - R[1] * R[3];
-    produitDans(b.monde, M, b.rotation); anglesDans(o.r, b.monde); sortie.push(o);
-  }
-
-  function poserBalais(e, mod, M, ev, sortie, overlay, moyen = false) {
-    const pieces = moyen ? mod.balaisMoyens : mod.balais;
-    const cle = overlay ? (moyen ? 'balaisSiegeMoyens' : 'balaisSiege') : (moyen ? 'balaisMondeMoyens' : 'balaisMonde');
-    let jeu = e[cle];
-    if (!jeu) jeu = e[cle] = { objets:pieces.map(b => ({shape:'bevel',mat:7,color:b.couleur,
-      p:trois(),r:trois(),s:[b.largeur,0,b.epaisseur],overlay,surface:'object'})),
-      reperes:pieces.map(() => ({centre:trois(), rotation:new Float64Array(9)})),
-      angle:NaN, a:trois(), b:trois(), axe:new Float64Array(3) };
-    const angle = B.voiture205.angleBalais(mod.surfaceVerre.cycleBalais);
-    // À l’arrêt du balai, son repère sur le pare-brise reste fixe pendant que la caisse roule.
-    if (angle !== jeu.angle) {
-      for (let i=0; i<pieces.length; i++) {
-        const a=jeu.a, b=jeu.b, repere=jeu.reperes[i], R=repere.rotation;
-        for (let k=0;k<3;k++) { jeu.axe[k]=b[k]-a[k]; repere.centre[k]=(a[k]+b[k])*.5; }
-        const l=Math.hypot(jeu.axe[0],jeu.axe[1],jeu.axe[2]);
-        for (let k=0;k<3;k++) R[3+k]=jeu.axe[k]/l;
-        const nx=-.80*R[5],ny=.60*R[5],nz=.80*R[3]-.60*R[4],n=Math.hypot(nx,ny,nz);
-        R[0]=nx/n; R[1]=ny/n; R[2]=nz/n;
-        R[6]=R[1]*R[5]-R[2]*R[4]; R[7]=R[2]*R[3]-R[0]*R[5]; R[8]=R[0]*R[4]-R[1]*R[3];
-        jeu.objets[i].s[1]=l+.001;
-      }
-      jeu.angle=angle;
-    }
-    for (let i=0; i<pieces.length; i++) {
-      const o=jeu.objets[i], repere=jeu.reperes[i];
-      monde(o.p,M,repere.centre,ev.p); anglesPiloteProduit(o.r,M,repere.rotation);
-      sortie.push(o);
-    }
-  }
-  function poserAvantBras205(b,patrons,M,ev,sortie) {
-    const R=b.rotation, o=b.bas;
-    for(let k=0;k<3;k++) {R[3+k]=b.poignet[k]-b.coude[k];b.local[k]=(b.poignet[k]+b.coude[k])*.5;}
-    const l=Math.hypot(R[3],R[4],R[5]);for(let k=3;k<6;k++)R[k]/=l;
-    const d=-(R[3]*b.axeManche[0]+R[4]*b.axeManche[1]+R[5]*b.axeManche[2]);
-    for(let k=0;k<3;k++)R[k]=-b.axeManche[k]-d*R[3+k];
-    if(Math.hypot(R[0],R[1],R[2])<1e-7) {R[0]=R[4];R[1]=-R[3];R[2]=0;}
-    const n=Math.hypot(R[0],R[1],R[2])||1;for(let k=0;k<3;k++)R[k]/=n;
-    R[6]=R[1]*R[5]-R[2]*R[4];R[7]=R[2]*R[3]-R[0]*R[5];R[8]=R[0]*R[4]-R[1]*R[3];
-    o.shape=patrons[Math.min(patrons.length-1,Math.round(Math.acos(Math.max(-1,Math.min(1,d)))*36/Math.PI))];
-    o.s[0]=o.s[1]=o.s[2]=l;monde(o.p,M,b.local,ev.p);
-    anglesPiloteProduit(o.r,M,R);sortie.push(o);
-  }
-  function poserBrasConduite(e, mod, M, ev, sortie, overlay, braquage, etat, moyen = false) {
-    const cle = overlay ? (moyen ? 'brasSiegeMoyen' : 'brasSiege') : (moyen ? 'brasExterieurMoyen' : 'brasExterieur');
-    const pilote = mod.conducteur;
-    let bras = e[cle];
-    if (!bras) {
-      const objet = (shape, color, s, mat = B.cockpitMatieres?.tissu ?? TISSU) => ({ shape, mat, color, s, p: trois(), r: trois(), surface: 'object', overlay });
-      bras = e[cle] = [-1, 1].map(cote => ({
-        haut: objet(moyen ? 'sphere' : MANCHE_HAUT, pilote.tissu, [.132, 1, .135]),
-        bas: moyen ? objet('sphere', pilote.tissu, [.083, 1, .083]) : objet(pilote.manches[0],pilote.tissu,[1,1,1]), axeManche:trois(),
-        gants: pilote.mains.filter(p => p.cote === cote).map(p => ({ p, o: objet(p.shape, p.couleur, p.taille, p.mat) })),
-        epaule: pilote.epaules[cote > 0 ? 1 : 0], coude: trois(), poignet: trois(), grip: trois(),
-        local: trois(), anglesGant: trois(), rotation: new Float64Array(9), gant: new Float64Array(9), monde: new Float64Array(9)
-      }));
-    }
-    const m = mod.volant.m, phi = Math.max(-mod.volant.butee,Math.min(mod.volant.butee,-braquage*mod.volant.rapport));
-    const amplitude = Math.abs(phi);
-    const angle = amplitude <= .85 ? phi : Math.sign(phi) * (.85 + .36 * Math.tanh((amplitude - .85) / .36));
-    const passage = Math.min(1, Math.max(0, etat?.passage ?? 1));
-    // La pose dépend du temps simulé, également dans les glaces et les vues extérieures.
-    const temps=Math.min(passage,1-passage);
-    for (let i = 0; i < 2; i++) {
-      const b = bras[i], cote = i * 2 - 1;
-      // Dans le repère du volant, X pointe à droite, Y vers le pilote et −Z vers le haut.
-      const theta = angle + cote * .235, c = Math.cos(theta), s = Math.sin(theta), R=b.gant;
-      // Les mains accompagnent la jante au début du braquage puis la laissent
-      // glisser. Desserrer les doigts au passage des branches importées.
-      const relatif=theta-phi+(cote<0?Math.PI:0), haut=Math.sin(relatif);
-      const proximite=Math.max(.9272*Math.abs(Math.cos(relatif))-.3746*haut,-haut);
-      const glisse=portionGeste(proximite,.818,.90);
-      const ouverture=glisse;
-      const dehors=0;
-      for (let k=0;k<3;k++) {
-        const rayon = c*m[k] - s*m[6+k];
-        b.grip[k] = mod.volant.o[k] + (mod.volant.rayonPrise+dehors) * cote * rayon;
-        R[k] = m[3+k];
-        R[3+k] = -s*m[k] - c*m[6+k];
-        R[6+k] = -rayon;
-      }
-      // Les deux mains restent sur la jante : aucun levier importé à saisir.
-      const poignet = pilote.raccordManche;
-      for (let k = 0; k < 3; k++) {
-        b.axeManche[k] = R[k]*pilote.axeManche[0]+R[3+k]*pilote.axeManche[1];
-        b.poignet[k] = b.grip[k] + R[k]*poignet[0] + R[k+3]*poignet[1] + cote*R[k+6]*poignet[2];
-      }
-      // IK à deux os. Sur la monoplace, le coude reste vers l’extérieur pour la main
-      // gauche et vers l’intérieur pour la main droite, en gardant sa longueur.
-      const dx=b.poignet[0]-b.epaule[0], dy=b.poignet[1]-b.epaule[1], dz=b.poignet[2]-b.epaule[2];
-      const l=Math.max(.001, Math.hypot(dx,dy,dz)), ux=dx/l, uy=dy/l, uz=dz/l;
-      const p0=b.axeManche[0],p1=b.axeManche[1]-.20,p2=b.axeManche[2]+.15*cote;
-      const proj=p0*ux+p1*uy+p2*uz, px=p0-proj*ux, py=p1-proj*uy, pz=p2-proj*uz;
-      const brasHaut=.32, avantBras=.285, axe=Math.min(brasHaut,(l*l+brasHaut*brasHaut-avantBras*avantBras)/(2*l));
-      const hauteur=Math.sqrt(Math.max(0,brasHaut*brasHaut-axe*axe))/Math.max(.001,Math.hypot(px,py,pz));
-      b.coude[0]=b.epaule[0]+ux*axe+px*hauteur;
-      b.coude[1]=b.epaule[1]+uy*axe+py*hauteur;
-      b.coude[2]=b.epaule[2]+uz*axe+pz*hauteur;
-      poserSegmentBras(b, b.haut, b.epaule, b.coude, M, ev, sortie);
-      // La manche éloignée suit les mêmes articulations. Les mains emploient
-      // le maillage réduit de la prise courante.
-      if (moyen) poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
-      else poserSegmentBras(b, b.bas, b.coude, b.poignet, M, ev, sortie);
-      anglesPiloteProduit(b.anglesGant,M,R);
-      for (const g of b.gants) {
-        const index = g.p.prises && Math.round((g.p.prises.length-1) * ouverture);
-        const f = index ? g.p.prises[index] : g.p;
-        g.o.shape = moyen ? f.moyen : f.shape; g.o.s = f.taille;
-        monde(b.local, R, f.centre, b.grip); monde(g.o.p,M,b.local,ev.p);
-        for (let k=0; k<3; k++) g.o.r[k]=b.anglesGant[k];
-        sortie.push(g.o);
-      }
-    }
-  }
-  function orienterVolant(rotation, V, M, etat) {
-    const braquage = Number.isFinite(etat.braquage) ? etat.braquage : (+etat.volant || 0) * .38;
-    const phi = Math.max(-V.butee, Math.min(V.butee, -braquage * V.rapport)), c = Math.cos(phi), s = Math.sin(phi), m = V.m;
-    // MV = m · Ry(phi), puis MV2 = M · MV
-    for (let k = 0; k < 3; k++) { MV[k] = c * m[k] - s * m[6 + k]; MV[3 + k] = m[3 + k]; MV[6 + k] = s * m[k] + c * m[6 + k]; }
-    // À cap nul, roues droites, le repère du volant a exactement 90° de lacet.
-    // La conversion singulière conserve la pente de la colonne, comme celle du combiné.
-    anglesPiloteProduit(rotation, M, MV);
-  }
-  function poserVolant(e, V, M, ev, sortie, etat) {
-    let objets = e.volant;
-    if (!objets) objets = e.volant = V.pieces.map(pc => ({ shape: pc.shape, p: trois(), s: pc.s, r: trois(), mat: pc.mat, color: pc.color, surface: 'object', overlay: true }));
-    orienterVolant(ROT_VOLANT, V, M, etat);
-    for (const objet of objets) { for (let k=0; k<3; k++) objet.r[k] = ROT_VOLANT[k]; monde(objet.p, M, V.o, ev.p); sortie.push(objet); }
-  }
-
-  // Aiguilles d'un véhicule importé (mod.aiguilles = [{ pieces, o, m, axe, angle(etat) }]) : pièces dans le repère de
-  // l'aiguille, pivot o (repère de la voiture), repère de repos m (colonnes, à plat), axe unitaire dans ce repère. Chacune
-  // tourne de angle(etat) radians autour de son axe, sens direct (règle de rotation des aiguilles de la 205). Objets
-  // créés une fois, à la première vue du siège.
-  // matriceAiguille : o = m · R(axe, t), R par la formule de Rodrigues, colonne par colonne
-  function matriceAiguille(o, m, axe, t) {
-    const c = Math.cos(t), s = Math.sin(t), C = 1 - c, x = axe[0], y = axe[1], z = axe[2];
-    const r0 = c + x * x * C, r1 = y * x * C + z * s, r2 = z * x * C - y * s;
-    const r3 = x * y * C - z * s, r4 = c + y * y * C, r5 = z * y * C + x * s;
-    const r6 = x * z * C + y * s, r7 = y * z * C - x * s, r8 = c + z * z * C;
-    for (let k = 0; k < 3; k++) {
-      const a = m[k], b = m[3 + k], d = m[6 + k];
-      o[k] = a * r0 + b * r1 + d * r2; o[3 + k] = a * r3 + b * r4 + d * r5; o[6 + k] = a * r6 + b * r7 + d * r8;
-    }
-    return o;
-  }
-  const MA = new Float64Array(9), MA2 = new Float64Array(9);
-  function poserAiguilles(e, A, M, ev, sortie, etat) {
-    let objets = e.aiguilles;
-    if (!objets) objets = e.aiguilles = A.map(a => a.pieces.map(pc => ({ shape: pc.shape, p: trois(), s: pc.s, r: trois(), mat: pc.mat, color: pc.color, surface: 'object', overlay: true })));
-    for (let i = 0; i < A.length; i++) {
-      const a = A[i];
-      produitDans(MA2, M, matriceAiguille(MA, a.m, a.axe, a.angle(etat)));
-      for (const objet of objets[i]) { anglesDans(objet.r, MA2); monde(objet.p, M, a.o, ev.p); sortie.push(objet); }
-    }
   }
 
   // ---------------------------------------------------------------- habitacle de la vue cockpit
@@ -3065,5 +2868,5 @@
     for (let i = 0; i < F.objets.length; i++) { monde(F.objets[i].p, M, F.o[i], P); sortie.push(F.objets[i]); }
   }
 
-  B.voiture = { modele, enregistrerVehicule, matriceAiguille, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
+  B.voiture = { modele, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
 })(globalThis.BITUME = globalThis.BITUME || {});

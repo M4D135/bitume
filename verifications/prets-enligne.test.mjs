@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 require('../src/circuit.js');
-for (const nom of ['carene','main','humain-donnees','humain-corps','pneus','usure-pneus','chaussee','conduite','cockpit-matieres','voiture','voiture-205-data','voiture-205']) require('../src/' + nom + '.js');
+for (const nom of ['carene','main','humain-donnees','humain-corps','pneus','usure-pneus','chaussee','conduite','cockpit-matieres','voiture']) require('../src/' + nom + '.js');
 require('../src/conduite.js'); require('../src/meteo.js');
 require('../src/ambiance.js');
 require('../src/saisons.js');
@@ -495,21 +495,11 @@ test('12F3 : refus de version pendant les 30 ms de chargement invalide aussi le 
   assert.equal(b.etat().ecran, 'enligne'); assert.match(b.$('l-etat').textContent, /versions? incompatibles/i);
 });
 
-test('la grille 205 et sa teinte vont de l’hôte à l’invité jusqu’au départ', () => {
-  const a = creer(B), R = a.connecter('hote'), b = creer(B);
-  b.connecter('invite');
-  a.reglages.vehicule = '205';
-  a.reglages.teinte205 = B.voiture205.COULEURS[2].id;
-  a.proposerCourse();
-  const annonce = a.messages.find(x => x.m.t === 'confirmer').m;
-  b.surMessageEnLigne(annonce, 0);
-  assert.equal(b.EL.course.vehicule, '205');
-  assert.equal(b.EL.course.teinte205, a.reglages.teinte205);
-  b.basculerPret(); tous(a, R); a.avancer(2000);
-  const depart = a.messages.find(x => x.m.t === 'depart').m;
-  b.surMessageEnLigne(depart, 0); b.avancer(40);
-  assert.equal(b.departs[0].cfg.vehicule, '205');
-  assert.equal(b.departs[0].cfg.teinte205, a.reglages.teinte205);
-  assert.equal(b.reglages.vehicule, undefined);
-  assert.equal(b.recevoirCourse({...annonce.course, vehicule:'inconnu'}), false);
+test('un pair ancien qui annonce « 205 » est ignoré sans erreur : la grille retombe sur la monoplace', () => {
+  const b = creer(B); b.connecter('invite');
+  // Un pair encore sur l’ancienne version annonce la 205 et sa teinte : ces champs sont ignorés.
+  assert.equal(b.recevoirCourse(contrat(b, { i: 0, tours: 3, vehicule: '205', teinte205: 'bleu-topaze' })), true);
+  assert.equal(b.EL.course.vehicule, 'monoplace', 'la grille retombe silencieusement sur la monoplace');
+  // Un véhicule inconnu, lui, est refusé.
+  assert.equal(b.recevoirCourse(contrat(b, { i: 0, tours: 3, vehicule: 'inconnu' })), false);
 });

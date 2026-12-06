@@ -6,8 +6,8 @@ import { runInNewContext } from 'node:vm';
 const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const resultat = jeu.match(/  function montrerResultats\([^)]*\) \{[\s\S]*?\n  \}/)[0];
 const chrono = jeu.match(/  function chrono\(t\) \{[\s\S]*?\n  \}/)[0];
-// clé des records par véhicule (lot G4) : la définition du jeu, lue telle quelle
-const cles205 = jeu.match(/  const PHYSIQUE_205 = [^\n]*\n  const cleCircuit = [^\n]*\n/)[0];
+// clé des records par circuit : la définition du jeu, lue telle quelle
+const cles = jeu.match(/  const cleCircuit = [^\n]*\n/)[0];
 function afficher({ mode = 'course', fini = false, abandon = false, termine = true, final = true, meilleur = null }) {
   const pilote = { id: 0, joueur: true, position: 1, nom: 'Vous', numero: 1, couleur: [1, 0, 0],
     tours: fini ? 1 : 0, fini, abandon, tempsFinal: fini ? 125.5 : null, tempsTours: fini ? [125.5] : [], meilleur };
@@ -18,7 +18,7 @@ function afficher({ mode = 'course', fini = false, abandon = false, termine = tr
       assert.equal(selecteur, '#resultats .tableau-resultats thead tr', 'le tableau du championnat conserve ses trois colonnes');
       return {};
     } }, boutonsResultats() {}, aller() {}, finirClassement() {} };
-  runInNewContext(cles205 + chrono + '\n' + resultat + '\nmontrerResultats(S, final);', contexte);
+  runInNewContext(cles + chrono + '\n' + resultat + '\nmontrerResultats(S, final);', contexte);
   return [noeuds['res-titre'].textContent, noeuds['res-sous'].textContent, noeuds['res-lignes'].innerHTML];
 }
 

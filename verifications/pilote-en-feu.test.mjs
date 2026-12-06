@@ -205,7 +205,7 @@ test('branchement : pilote masqué, vues de bord dehors, boule de feu, voiture s
   assert.match(jeu, /const dehors = \(vue === 'cockpit' \|\| !!ANCRAGES_CAMERAS\[vue\]\) && !!S\.equipeStands && S\.equipeStands\.piloteDehors === suivie\.id;/);
   assert.match(jeu, /if \(dehors\) vue = 'poursuite';\n    let ps = poses\[suivie\.id\];/);
   assert.match(jeu, /B\.equipeStands\.animer\(eq, S\.tRendu, ctxEq, sortie\);\n(?:.*\n){2}      const fl = eq\.flash;\n      if \(fl && !fl\.fait\) \{\n        fl\.fait = true;\n        if \(S\.feu\) B\.feuMoteur\.exploser\(S\.feu, fl\.x, fl\.y, fl\.z, fl\.t, fl\.graine, fl\.rayon\);/);
-  assert.match(voiture, /function sansPilote\(mod, ev\) \{ return !!mod\.sansPilote \|\| !!\(ev && ev\.pilote && ev\.pilote\.dehors\); \}/);
+  assert.match(voiture, /function sansPilote\(mod, ev\) \{ return !!\(ev && ev\.pilote && ev\.pilote\.dehors\); \}/);
   assert.equal((voiture.match(/sans = sansPilote\(mod, ev\)/g) || []).length, 2, 'poser et poserRetro');
   assert.match(voiture, /H\.sansPilote = sansPilote\(mod, ev\);/);
   assert.match(feuMoteur, /function exploser\(F, x, y, z, t, graine, rayon = EXPLOSION\.rayon\)/);
