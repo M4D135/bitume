@@ -72,16 +72,21 @@ test('la fenêtre circulaire efface les anciens relevés sans section ni rétrov
   assert.equal(v.vues.retro.trianglesParImage, 0);
 });
 
-test('le total GPU et ses passes utilisent les mêmes rendus complets', () => {
+test('le temps GPU lu est celui horodaté par le moteur, sans passes inventées', async () => {
   const { mesures: m } = horlogeControlee();
-  const profil = { gpu: true, history: [
-    { valid: true, queries: 2, completed: 2, gpu: { world: 2, post: 1 } },
-    { valid: true, queries: 2, completed: 2, gpu: { world: 4, post: 3 } },
-    { valid: true, queries: 2, completed: 2, gpu: { world: NaN, post: 1 } }
-  ] };
-  const v = m.lire(renduFactice({}, profil));
+  let samples = [];
+  const rendu = {
+    stats: { gpuTimingAvailable: true, gpuTimeMs: 5 },
+    async setProfiling(enabled) { samples = []; return { enabled }; },
+    getProfiling() { return { samples }; }
+  };
+  const attendre = () => new Promise(resolve => setImmediate(resolve));
+  m.chrono(true, rendu); await attendre();
+  samples.push(5); rendu.stats.gpuTimeMs = 5;
+  const v = m.lire(rendu);
+  assert.equal(v.gpu, true);
   assert.equal(v.gpuMs, 5);
-  assert.equal(v.gpuPasses.world, 3); assert.equal(v.gpuPasses.post, 2);
+  assert.equal(v.gpuPasses, null, 'le moteur WebGPU n’expose pas de découpage par passe');
   assert.match(v.gpuPortee, /pas le total/);
 });
 
@@ -92,37 +97,42 @@ test('le module expose l API attendue', () => {
   assert.equal(typeof M.chronoGPU, 'boolean');
 });
 
-// Un moteur factice qui compte ce qu'on demande à son chronomètre GPU.
-function moteurChronometre(history) {
-  const appels = [];
-  return { appels, stats: { drawCalls: 1, triangles: 1 },
-    profile(v) { appels.push(v === undefined ? 'lecture' : v); return v === false ? null : { gpu: true, discarded: 0, pending: 0, history }; } };
-}
 function images(m, intervallesMs) { for (const ms of intervallesMs) { const t0 = m.imageDebut(); m.imageFin(t0, ms / 1000); } }
 
-test('ouvert sans chronomètre GPU : aucune requête, temps GPU N/D, choix retenu', () => {
+test('ouvert sans chronomètre GPU : aucune requête, temps GPU N/D, choix retenu', async () => {
   const el = { setAttribute() {}, textContent: '' };
   const { mesures: m } = horlogeControlee({ createElement: () => el, body: { appendChild() {} } });
-  const rendu = moteurChronometre([{ valid: true, queries: 1, completed: 1, gpu: { world: 4 } }]);
+  const attendre = () => new Promise(resolve => setImmediate(resolve));
+  let samples = [];
+  const rendu = {
+    stats: { drawCalls: 1, triangles: 1, gpuTimingAvailable: true, gpuTimeMs: 4 },
+    async setProfiling(enabled) { samples = []; return { enabled }; },
+    getProfiling() { return { samples }; }
+  };
+  // Ouvrir le volet sans chronomètre : temps GPU N/D, et le choix est retenu.
   let v = m.afficher({ gpu: false }, rendu);
-  assert.deepEqual(rendu.appels, [false], 'le chronomètre est fermé, jamais ouvert ni lu');
+  assert.equal(v.gpuChrono, false); assert.equal(v.gpu, false); assert.equal(v.gpuValide, false); assert.equal(v.gpuMs, null);
   images(m, [16.7, 16.7]);
   v = m.lire(rendu);
   assert.equal(v.gpuChrono, false); assert.equal(v.gpu, false); assert.equal(v.gpuValide, false); assert.equal(v.gpuMs, null);
-  assert.deepEqual(rendu.appels, [false]);
   m.majAffichage(rendu, 10); assert.match(el.textContent, /GPU \/ rendu principal {2}N\/D \(chronomètre coupé\)/);
+  // Fermer puis rouvrir le volet (F3) garde le chronomètre coupé tant qu'on ne le rallume pas à la main.
   m.afficher(false, rendu); m.afficher(true, rendu);
-  assert.deepEqual(rendu.appels, [false, false, false], 'F3 rouvre sans chronomètre tant qu’il est coupé');
+  assert.equal(m.chronoGPU, false);
+  v = m.lire(rendu);
+  assert.equal(v.gpuMs, null);
+  // Le geste de le rallumer ouvre le chronomètre WebGPU.
   assert.equal(m.chrono(true, rendu), true);
+  await attendre();
+  samples.push(4); rendu.stats.gpuTimeMs = 4;
   v = m.lire(rendu);
   assert.equal(v.gpuChrono, true); assert.equal(v.gpuMs, 4);
-  // Objet né dans le contexte isolé du module : on compare sa forme, pas son prototype.
-  const reouverture = rendu.appels[3];
-  assert.ok(reouverture && typeof reouverture === 'object' && Object.keys(reouverture).length === 0, 'chrono(true) rouvre comme F3 : profile({})');
+  // Le couper oublie tout de suite le dernier temps GPU exporté.
   m.chrono(false, rendu);
   assert.equal(m.etat.gpuMs, null, 'l’état exporté oublie tout de suite le dernier temps GPU'); assert.equal(m.etat.gpu, false);
+  await attendre();
   v = m.lire(rendu);
-  assert.equal(rendu.appels.at(-1), false); assert.equal(v.gpuMs, null);
+  assert.equal(v.gpuMs, null);
 });
 
 test('séance : images longues et pire image au-delà de la fenêtre de 240 images', () => {
@@ -254,23 +264,30 @@ test('les trois vues sont comptées séparément', () => {
   assert.equal(v.vues.retro.triangles, 900);
 });
 
-test('le GPU vient des requêtes du moteur, les mesures invalides sont écartées', () => {
-  const stats = {
-    gpu: true, discarded: 2, pending: 1,
-    history: [
-      { frame: 1, valid: true, queries: 3, completed: 3, gpu: { shadows: 1, world: 2, post: .5 } },
-      { frame: 2, valid: false, queries: 3, completed: 1, gpu: { world: 99 } },
-      { frame: 3, valid: true, queries: 3, completed: 2, gpu: { world: 99 } }
-    ]
+test('le GPU vient de l’horodatage du moteur, les mesures invalides sont écartées', async () => {
+  const { mesures: m } = horlogeControlee();
+  const attendre = () => new Promise(resolve => setImmediate(resolve));
+  let samples = [];
+  const rendu = {
+    stats: { gpuTimingAvailable: true, gpuTimeMs: null },
+    async setProfiling(enabled) { samples = []; return { enabled }; },
+    getProfiling() { return { samples }; }
   };
-  M.afficher(true, renduFactice({ drawCalls: 1, triangles: 1 }, stats));
-  const t0 = M.imageDebut(); M.imageFin(t0, 1 / 60);
-  const v = M.lire(renduFactice({ drawCalls: 1, triangles: 1 }, stats));
-  assert.equal(v.gpu, true);
-  assert.equal(v.gpuValide, true);
-  assert.ok(Math.abs(v.gpuMs - 3.5) < 1e-9, 'seule la ligne complète compte, reçu ' + v.gpuMs);
-  assert.deepEqual(v.gpuPasses, { shadows: 1, world: 2, post: .5 });
-  assert.equal(v.gpuDescartes, 2);
+  m.chrono(true, rendu); await attendre();
+  // Ouvert, mais aucun échantillon reçu : stats.gpuTimeMs seul ne fabrique aucune mesure.
+  let v = m.lire(rendu);
+  assert.equal(v.gpu, true); assert.equal(v.gpuValide, false); assert.equal(v.gpuMs, null);
+  // Échantillon reçu et positif : la mesure vaut.
+  samples.push(3.5); rendu.stats.gpuTimeMs = 3.5;
+  v = m.lire(rendu);
+  assert.equal(v.gpuValide, true); assert.ok(Math.abs(v.gpuMs - 3.5) < 1e-9, 'reçu ' + v.gpuMs);
+  // Un temps négatif ou infini est écarté.
+  rendu.stats.gpuTimeMs = -1;
+  v = m.lire(rendu);
+  assert.equal(v.gpuValide, false); assert.equal(v.gpuMs, null, 'un temps négatif ne compte pas');
+  rendu.stats.gpuTimeMs = Infinity;
+  v = m.lire(rendu);
+  assert.equal(v.gpuValide, false); assert.equal(v.gpuMs, null, 'un temps infini ne compte pas');
 });
 
 test('une extension absente ou un profil inexistant ne fabrique pas de mesure', () => {

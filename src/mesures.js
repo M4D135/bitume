@@ -3,11 +3,11 @@
   // Instrumentation de la boucle : FPS, intervalle d'image, temps CPU par section, temps GPU réellement mesuré,
   // draw calls, triangles et voitures actives.
   //
-  // Le temps GPU vient uniquement des requêtes asynchrones du moteur (EXT_disjoint_timer_query_webgl2,
-  // src/ferro/gpu-profile.js, exposé par rendu.profile()). Une durée JavaScript autour de draw n'est PAS un temps
-  // GPU : sans extension, sans requête terminée ou avec une mesure disjointe, la ligne reste « N/D ». Aucune attente
-  // bloquante n'est faite : le moteur récupère les requêtes deux images plus tard, le volet ne lit que ce qui est
-  // déjà prêt.
+  // Le temps GPU vient uniquement des horodatages asynchrones du moteur WebGPU (timestamp-query, pilotés par
+  // rendu.setProfiling et lus par rendu.getProfiling / rendu.stats.gpuTimeMs). Une durée JavaScript autour de draw
+  // n'est PAS un temps GPU : sans horodatage disponible, sans échantillon encore reçu, la ligne reste « N/D ».
+  // Aucune attente bloquante n'est faite : le moteur résout ses requêtes plus tard, le volet ne lit que ce qui est
+  // déjà prêt. L'ancien rendu.profile() (WebGL2) n'existe pas côté WebGPU : on ne l'appelle jamais.
   // Ce chronomètre se coupe (afficher({ gpu: false }) ou chrono(false, rendu)) : ses requêtes coupent les passes des
   // processeurs graphiques à tuiles, y comptent le travail d'un autre contexte et coûtent elles-mêmes. Mesurer ne
   // ralentit alors plus le jeu ; les temps GPU s'affichent N/D.
@@ -198,26 +198,8 @@
       etat.gpuPasses = null; etat.descartees = 0; etat.enAttente = 0;
       return;
     }
-    if (typeof rendu.profile !== 'function') return arretGpu();
-    const st = rendu.profile();
-    if (!st || !st.gpu) return arretGpu();
-    etat.gpu = true;
-    etat.descartees = st.discarded || 0; etat.enAttente = st.pending || 0;
-    const h = st.history || [];
-    let total = 0, lignes = 0, passes = null;
-    for (let i = h.length - 1; i >= 0 && lignes < 3; i--) {
-      const r = h[i];
-      if (!r || !r.valid || !r.queries || r.completed !== r.queries || !r.gpu) continue;
-      const noms = Object.keys(r.gpu);
-      if (!noms.length || noms.some(k => !Number.isFinite(r.gpu[k]) || r.gpu[k] < 0)) continue;
-      if (!passes) passes = {};
-      for (const k of noms) { total += r.gpu[k]; passes[k] = (passes[k] || 0) + r.gpu[k]; }
-      lignes++;
-    }
-    etat.gpuValide = lignes > 0;
-    etat.gpuMs = lignes ? total / lignes : null;
-    if (passes) for (const k of Object.keys(passes)) passes[k] /= lignes;
-    etat.gpuPasses = passes;
+    // Pas de chronomètre WebGPU (rendu.setProfiling absent) : rien à lire, jamais de rendu.profile().
+    return arretGpu();
   }
   function arretGpu() {
     etat.gpu = false; etat.gpuValide = false; etat.gpuMs = null; etat.gpuPasses = null;
@@ -234,7 +216,7 @@
       imageP95: rang(ni, .95), imagePire: rang(ni, 1),
       cpu: {}, cpuP50: {}, cpuP95: {}, vues: {},
       gpu: etat.gpu, gpuValide: etat.gpuValide, gpuMs: etat.gpuMs, gpuPasses: etat.gpuPasses,
-      gpuPortee: 'Moyenne des trois derniers rendus complets du moteur principal ; pas le total de l’image avec les rétroviseurs.',
+      gpuPortee: 'Dernier rendu complet horodaté par le moteur principal ; pas le total de l’image avec les rétroviseurs.',
       gpuDescartes: etat.descartees, gpuEnAttente: etat.enAttente, gpuChrono: gpuVoulu,
       voitures: etat.voitures, voituresTotal: etat.voituresTotal,
       lampes: etat.lampes, ombres: etat.ombres, palier: etat.palier, qualite: etat.qualite, profil: etat.profil, images: etat.images,
@@ -320,7 +302,8 @@
   const pilotagesGPU = new WeakMap();
   function reglerChrono(rendu, actif) {
     if (!rendu) return;
-    if (typeof rendu.setProfiling !== 'function') { rendu.profile?.(actif ? {} : false); return; }
+    // Sans chronomètre WebGPU on ne peut ni l'ouvrir ni le fermer : on coupe proprement, sans rendu.profile().
+    if (typeof rendu.setProfiling !== 'function') { arretGpu(); return; }
     let suivi = pilotagesGPU.get(rendu);
     if (!suivi) {
       suivi = { voulu: false, ouvert: false, recu: false, commande: 0, occupe: Promise.resolve() };
