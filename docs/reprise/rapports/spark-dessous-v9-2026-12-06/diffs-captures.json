@@ -1,0 +1,129 @@
+{
+  "seuil": 12,
+  "paires": [
+    {
+      "circuit": "route-des-cimes",
+      "nom": "david-c3",
+      "avant": "captures-avant-rdc/0000.png",
+      "apres": "captures-apres-rdc/0000.png",
+      "pixelsModifies": 0,
+      "fraction": 0,
+      "boite": null,
+      "centroide": null,
+      "empreinteAvant": "6895883d4a95dc71",
+      "empreinteApres": "6895883d4a95dc71"
+    },
+    {
+      "circuit": "route-des-cimes",
+      "nom": "vide-loin",
+      "avant": "captures-avant-rdc/0001.png",
+      "apres": "captures-apres-rdc/0001.png",
+      "pixelsModifies": 0,
+      "fraction": 0,
+      "boite": null,
+      "centroide": null,
+      "empreinteAvant": "d5d955f1cb6d26f3",
+      "empreinteApres": "d5d955f1cb6d26f3"
+    },
+    {
+      "circuit": "route-des-cimes",
+      "nom": "vide-pres",
+      "avant": "captures-avant-rdc/0002.png",
+      "apres": "captures-apres-rdc/0002.png",
+      "pixelsModifies": 127162,
+      "fraction": 0.1282,
+      "boite": [
+        255,
+        397,
+        985,
+        155
+      ],
+      "centroide": [
+        767,
+        479
+      ],
+      "empreinteAvant": "f85be6f76e4e9dd0",
+      "empreinteApres": "cd2344dba84f718d"
+    },
+    {
+      "circuit": "marseille",
+      "nom": "cote-g-2084",
+      "avant": "captures-avant-marseille/0000.png",
+      "apres": "captures-apres-marseille/0000.png",
+      "pixelsModifies": 17390,
+      "fraction": 0.0175,
+      "boite": [
+        495,
+        421,
+        248,
+        150
+      ],
+      "centroide": [
+        575,
+        471
+      ],
+      "empreinteAvant": "dcb74e1549cbb6fd",
+      "empreinteApres": "c060499720907323"
+    },
+    {
+      "circuit": "marseille",
+      "nom": "cote-d-4430",
+      "avant": "captures-avant-marseille/0001.png",
+      "apres": "captures-apres-marseille/0001.png",
+      "pixelsModifies": 106340,
+      "fraction": 0.1072,
+      "boite": [
+        268,
+        26,
+        972,
+        525
+      ],
+      "centroide": [
+        768,
+        476
+      ],
+      "empreinteAvant": "7cdd9cf07f36cde5",
+      "empreinteApres": "a8a764a5d3030d59"
+    },
+    {
+      "circuit": "ovale-des-forges",
+      "nom": "cote-d-360",
+      "avant": "captures-avant-ovale/0000.png",
+      "apres": "captures-apres-ovale/0000.png",
+      "pixelsModifies": 87630,
+      "fraction": 0.0883,
+      "boite": [
+        16,
+        249,
+        1213,
+        302
+      ],
+      "centroide": [
+        637,
+        457
+      ],
+      "empreinteAvant": "0a31f5a606032069",
+      "empreinteApres": "7889dfaddb7b349c"
+    },
+    {
+      "circuit": "ovale-des-forges",
+      "nom": "cote-d-620",
+      "avant": "captures-avant-ovale/0001.png",
+      "apres": "captures-apres-ovale/0001.png",
+      "pixelsModifies": 85856,
+      "fraction": 0.0865,
+      "boite": [
+        30,
+        244,
+        1162,
+        303
+      ],
+      "centroide": [
+        590,
+        454
+      ],
+      "empreinteAvant": "63b5486223ab6d8d",
+      "empreinteApres": "8f76f1f9023ba69e"
+    }
+  ]
+}

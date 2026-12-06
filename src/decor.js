@@ -381,7 +381,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
 
   function* nappesRouteEtapes(c, th, lim, ecologie, saison, reperes, pont, organique, neigeVolume, cadence) {
     const w = c.largeur / 2, n = c.n, LIGNES = 60, liste = [];
-    const lacets = c.id === 'route-des-cimes' && c.lieux?.find(l => l.n === 3);
     const largeurBord = 1.2, hautVibreur = .05, basBord = -.015;
     const eclairage = B.chaussee?.creerNormalesRuban?.(c, largeurBord, hautVibreur - basBord);
     const normaleG = [0, 1, 0], normaleD = [0, 1, 0];
@@ -487,7 +486,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // Chaque changement de peinture peut répéter les deux sommets qui terminent la bordure.
       const nap = nappe((fin - debut + 1) * (bandes.length + 2) * 2), herbeTriangles = [], surfacesPhysX = [];
       const tremplin = c.croisement && { talus: [], fronts: [] };
-      const rivesSoutenement = lacets ? [] : null;
+      const rivesSoutenement = [];
       premA.fill(-1);
       function emettreRangee(i) {
         const f = cadre(c, i), sinDevers = Math.sin(f.devers), tanDevers = Math.tan(f.devers);
@@ -693,8 +692,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             if (type === 'intrados') nap.i.push(pa,ib,pb,pa,ia,ib);
             else nap.i.push(pa, pb, ib, pa, ib, ia);
             // Garder l'arête réellement émise, après tous les raccords du ruban.
-            // L'habillage des lacets sera construit quand le terrain sera connu.
-            if (rivesSoutenement && type === 'jupe' && f.s-c.pas >= lacets.debut && f.s <= lacets.fin)
+            // L'habillage des pieds flottants sera construit quand le terrain sera connu.
+            if (type === 'jupe')
               rivesSoutenement.push({ a: cote < 0 ? pa : pb, b: cote < 0 ? ia : ib, debut: f.s-c.pas, fin: f.s, cote });
             const surface = type === 'voie-stands' || type === 'asphalte' || type === 'ligne' ? 1 : type === 'bord' && (vib & (cote < 0 ? 1 : 2)) ? 2 : segmentPont ? 1 : 3;
             surfacesPhysX.push(surface, surface);
@@ -706,17 +705,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const fini = finir(nap);
       Object.defineProperties(fini, { herbeTriangles: { value: herbeTriangles }, surfaceType: { value: 'accotement' }, surfacesPhysX: { value: new Uint8Array(surfacesPhysX) } });
       if (tremplin && (tremplin.talus.length || tremplin.fronts.length)) Object.defineProperty(fini, 'raccordsTremplin', { value: tremplin });
-      if (rivesSoutenement?.length) Object.defineProperty(fini, 'rivesSoutenement', { value: rivesSoutenement });
+      if (rivesSoutenement.length) Object.defineProperty(fini, 'rivesSoutenement', { value: rivesSoutenement, configurable: true, writable: true });
       liste.push(fini);
     }
   }
 
-  // Les branches empilées des Lacets ont un versant continu, plus bas que leurs
-  // jupes de 2,6 m. Fermer uniquement ces vides par de la pierre, en conservant
-  // les sommets du ruban, le relief, les obstacles et toutes les surfaces PhysX.
+  // Partout où le pied d'une jupe de 2,6 m flotte au-dessus du terrain rendu (versant
+  // continu plus bas que la chaussée, talus entaillé, remblai court), refermer le
+  // dessous par de la pierre, en conservant les sommets du ruban, le relief, les
+  // obstacles et toutes les surfaces PhysX. Ponts, couverts, sauts, autres branches
+  // et chemins de terre ne sont jamais habillés.
   function soutenementsLacets(c, nappes, terrain, interroger) {
-    if (c.id !== 'route-des-cimes' || !terrain.maillageSol || !terrain.solRendu) return [];
-    const grille = terrain.maillageSol, liste = [], pierre = [.38, .36, .32];
+    if (!terrain.solRendu) return [];
+    const grille = terrain.maillageSol || terrain.grilleHabillage;
+    if (!grille) return [];
+    const liste = [], pierre = [.38, .36, .32];
     const ouvrages = [...(c.couverts || []), ...(c.ponts || []), ...(c.sauts || [])];
     const surChemin = c.rallye && B.rallye?.emprise(c);
     const melanger = (a,b,t) => a.map((v,k) => v+(b[k]-v)*t);
@@ -733,7 +736,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const lignes=ts.slice();
       for(let k=1;k<lignes.length;k++) {
         const t0=lignes[k-1],t1=lignes[k],t=(t0+t1)/2;
-        const i=Math.floor(u0+du*t),j=Math.floor(v0+dv*t),signe=grille.alterne && ((i+j)&1) ? 1 : -1;
+        const i=Math.floor(u0+du*t),j=Math.floor(v0+dv*t);
+        let signe=grille.alterne && ((i+j)&1) ? 1 : -1;
+        // Marseille coupe ses cases impaires sur l'autre diagonale : le drapeau
+        // du terrain inverse l'affect de chaque case.
+        if (grille.diagonalesInversees) signe=-signe;
         const pente=du+signe*dv, origine=u0+signe*v0, cible=signe===1 ? i+j+1 : i-j;
         if(Math.abs(pente)<1e-9) continue;
         const coupe=(cible-origine)/pente;
@@ -743,13 +750,22 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     for (const source of nappes) {
       if (!source.rivesSoutenement) continue;
+      const rives = source.rivesSoutenement;
+      // Les rives ne servent qu'à construire la pierre : libérées tout de suite.
+      delete source.rivesSoutenement;
       const nap=nappe(), plages=[];
-      for (const rive of source.rivesSoutenement) {
+      for (const rive of rives) {
         if (ouvrages.some(o => rive.fin>o.debut-c.pas && rive.debut<o.fin+c.pas)) continue;
         const a=Array.from(source.sommets.subarray(13*rive.a,13*rive.a+3));
         const b=Array.from(source.sommets.subarray(13*rive.b,13*rive.b+3));
         const dx=b[0]-a[0],dz=b[2]-a[2],longueur=Math.hypot(dx,dz);
         if(longueur<1e-6) continue;
+        // Sonde bon marché : quand les deux extrémités du pied sont à moins de 30 cm
+        // au-dessus du relief rendu (le seuil du scan des rives), aucune pierre n'est
+        // émise, et les questions coûteuses (« autre branche ou chemin ? », découpages)
+        // sont évitées pour la grande majorité des rangées enterrées.
+        const sondeA=terrain.solRendu(a[0],a[2]),sondeB=terrain.solRendu(b[0],b[2]);
+        if(Number.isFinite(sondeA) && Number.isFinite(sondeB) && a[1]-sondeA<.30 && b[1]-sondeB<.30) continue;
         // Une autre branche ne doit jamais être traversée par un habillage.
         // La marge inclut la bordure et un pas de l'axe échantillonné.
         if ([a,melanger(a,b,.5),b].some(p=>interroger(p[0],p[2],60,true).d < c.largeur/2+3.2 || surChemin?.(p[0],p[2],1))) continue;

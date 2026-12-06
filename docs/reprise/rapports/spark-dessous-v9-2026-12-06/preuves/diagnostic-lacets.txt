@@ -1,0 +1,122 @@
+=== troupeaux de bouquetins ===
+#0 n=5 (438.4, 3.0) sol=1.0 | plus proche : s=426 (hors lacets) s=426 d=37.3 m y=1.3 (niveau piste) | autre axe : s=508 (hors lacets) s=508 d=91.3 m y=2.1 (-1.1 m)
+#1 n=3 (686.3, -157.2) sol=4.1 | plus proche : virage 0 (90°/ suit, s 674..794) s=712 d=28.4 m y=4.5 (niveau piste) | autre axe : s=630 (hors lacets) s=630 d=92.0 m y=3.3 (0.8 m)
+#2 n=6 (789.6, -451.1) sol=15.1 | plus proche : virage 1 (90°/ suit, s 962..1044) s=1038 d=35.4 m y=15.4 (niveau piste) | autre axe : s=956 (hors lacets) s=956 d=73.1 m y=11.9 (3.3 m)
+#3 n=4 (811.2, -809.4) sol=28.9 | plus proche : virage 3 (90°/ suit, s 1362..1446) s=1392 d=35.7 m y=29.1 (niveau piste) | autre axe : virage 4 (90°/ suit, s 1458..1536) s=1474 d=78.3 m y=32.6 (-3.7 m)
+#4 n=3 (748.8, -1097.9) sol=40.1 | plus proche : virage 5 (90°/ suit, s 1684..1772) s=1692 d=33.6 m y=40.2 (niveau piste) | autre axe : s=1610 (hors lacets) s=1610 d=90.1 m y=37.4 (2.7 m)
+#5 n=5 (874.9, -1423.9) sol=51.4 | plus proche : virage 6 (90°/ suit, s 2024..2178) s=2026 d=31.2 m y=52.0 (niveau piste) | autre axe : s=1944 (hors lacets) s=1944 d=88.5 m y=49.1 (2.4 m)
+#6 n=6 (1101.0, -1520.8) sol=61.1 | plus proche : s=2254 (hors lacets) s=2254 d=35.2 m y=61.0 (niveau piste) | autre axe : virage 7 (épingle, s 2260..2360) s=2336 d=64.1 m y=65.0 (-4.0 m)
+#7 n=5 (1135.5, -1755.2) sol=119.4 | plus proche : s=2568 (hors lacets) s=2568 d=31.6 m y=119.7 (niveau piste) | autre axe : s=2650 (hors lacets) s=2650 d=87.9 m y=142.8 (-23.4 m)
+#8 n=4 (1217.8, -2098.3) sol=176.5 | plus proche : virage 8 (épingle, s 2884..3002) s=2956 d=40.6 m y=176.7 (niveau piste) | autre axe : s=2874 (hors lacets) s=2874 d=62.9 m y=174.0 (2.6 m)
+#9 n=3 (1423.0, -2172.4) sol=188.6 | plus proche : branche A (D320) s=3184 d=29.9 m y=183.2 (+5.4 m) | autre axe : branche B (D230) s=3534 d=38.7 m y=200.3 (-11.7 m)
+#10 n=5 (1568.9, -2377.1) sol=232.6 | plus proche : virage 11 (épingle, s 3954..4094) s=4066 d=30.8 m y=233.4 (niveau piste) | autre axe : virage 11 (épingle, s 3954..4094) s=3984 d=92.8 m y=230.0 (2.6 m)
+#11 n=6 (804.8, -2428.0) sol=251.1 | plus proche : s=4844 (hors lacets) s=4844 d=20.5 m y=259.9 (-8.8 m) | autre axe : s=4926 (hors lacets) s=4926 d=82.4 m y=261.1 (-10.1 m)
+#12 n=6 (537.1, -2270.6) sol=263.7 | plus proche : s=5160 (hors lacets) s=5160 d=19.6 m y=264.6 (niveau piste) | autre axe : s=5242 (hors lacets) s=5242 d=86.0 m y=265.9 (-2.1 m)
+#13 n=6 (513.5, -2060.6) sol=259.7 | plus proche : s=5370 (hors lacets) s=5370 d=19.5 m y=267.8 (-8.0 m) | autre axe : s=5288 (hors lacets) s=5288 d=82.3 m y=266.6 (-6.8 m)
+#14 n=5 (376.6, -1728.1) sol=270.0 | plus proche : s=5752 (hors lacets) s=5752 d=31.8 m y=270.3 (niveau piste) | autre axe : virage 12 (90°/ suit, s 5550..5674) s=5670 d=87.9 m y=270.2 (-0.2 m)
+#15 n=5 (-119.6, -739.4) sol=200.1 | plus proche : s=6924 (hors lacets) s=6924 d=33.2 m y=200.3 (niveau piste) | autre axe : s=7006 (hors lacets) s=7006 d=93.0 m y=193.8 (6.3 m)
+#16 n=5 (-357.9, -900.4) sol=176.9 | plus proche : virage 14 (90°/ suit, s 7156..7268) s=7194 d=29.3 m y=177.3 (niveau piste) | autre axe : s=7112 (hors lacets) s=7112 d=91.4 m y=184.7 (-7.8 m)
+#17 n=3 (-820.3, -992.2) sol=135.1 | plus proche : virage 16 (90°/ suit, s 7538..7890) s=7660 d=28.5 m y=135.6 (niveau piste) | autre axe : virage 16 (90°/ suit, s 7538..7890) s=7742 d=92.5 m y=129.0 (6.1 m)
+#18 n=5 (-952.7, -862.1) sol=118.9 | plus proche : virage 16 (90°/ suit, s 7538..7890) s=7820 d=38.3 m y=122.8 (-3.9 m) | autre axe : s=7902 (hors lacets) s=7902 d=97.9 m y=117.4 (1.5 m)
+#19 n=4 (-1017.4, -439.0) sol=93.3 | plus proche : s=8276 (hors lacets) s=8276 d=31.3 m y=93.8 (niveau piste) | autre axe : s=8194 (hors lacets) s=8194 d=87.8 m y=101.2 (-7.9 m)
+#20 n=5 (-1080.3, -116.8) sol=67.7 | plus proche : s=8594 (hors lacets) s=8594 d=41.3 m y=67.5 (niveau piste) | autre axe : s=8512 (hors lacets) s=8512 d=92.0 m y=73.2 (-5.5 m)
+#21 n=5 (-848.0, -29.8) sol=51.6 | plus proche : s=8850 (hors lacets) s=8850 d=29.8 m y=52.1 (niveau piste) | autre axe : virage 19 (90°/ suit, s 8600..8802) s=8768 d=85.9 m y=58.6 (-7.0 m)
+#22 n=5 (-622.0, -40.5) sol=30.4 | plus proche : s=9076 (hors lacets) s=9076 d=40.5 m y=30.4 (niveau piste) | autre axe : s=9158 (hors lacets) s=9158 d=91.5 m y=22.5 (7.8 m)
+#23 n=6 (-310.0, -32.4) sol=2.8 | plus proche : s=9388 (hors lacets) s=9388 d=32.4 m y=3.0 (niveau piste) | autre axe : s=9470 (hors lacets) s=9470 d=88.2 m y=1.6 (1.2 m)
+
+=== panneaux de freinage (2600..4300) ===
+V8 150 m, s=2733.9 s=2734 (hors lacets) → (1144.1, 162.3, -1921.2)
+V8 100 m, s=2783.9 s=2784 (hors lacets) → (1144.1, 169.1, -1971.2)
+V8 50 m, s=2833.9 s=2834 (hors lacets) → (1144.1, 173.6, -2021.2)
+V9 200 m, s=3091.8 branche A (D320) → (1331.0, 182.8, -2119.5)
+V9 150 m, s=3141.8 branche A (D320) → (1381.0, 184.3, -2119.5)
+V9 100 m, s=3191.8 branche A (D320) → (1431.0, 185.8, -2119.5)
+V9 50 m, s=3241.8 branche A (D320) → (1481.0, 187.3, -2119.5)
+V10 150 m, s=3473.8 branche B (D230) → (1483.3, 198.2, -2188.1)
+V10 100 m, s=3523.8 branche B (D230) → (1433.3, 202.0, -2188.1)
+V10 50 m, s=3573.8 branche B (D230) → (1383.3, 205.7, -2188.1)
+V11 150 m, s=3803.8 branche C → (1381.9, 219.4, -2256.7)
+V11 100 m, s=3853.8 branche C → (1431.9, 223.2, -2256.7)
+V11 50 m, s=3903.8 branche C → (1481.9, 226.9, -2256.7)
+
+=== plages flottantes du scan (route-des-cimes) ===
+cote G s=3458..3688 (230 m) max 12.58 moyen 6.1 couvert=OUI | milieu : branche B (D230)
+   pied au milieu (s=3574) : y=200.4, sol=193.1, flot=7.3 m, couvert au milieu=true
+cote D s=8024..8038 (14 m) max 9.99 moyen 5.61 couvert=NON non-couvertes s=8023.6..8037.6 {"hors-lacets":8} | milieu : virage 17 (90°/ suit, s 8016..8126)
+   pied au milieu (s=8032) : y=111.8, sol=107.7, flot=4.1 m, couvert au milieu=false
+cote D s=3758..3942 (184 m) max 9.54 moyen 5.17 couvert=OUI | milieu : branche C
+   pied au milieu (s=3850) : y=217.6, sol=211.2, flot=6.4 m, couvert au milieu=true
+cote G s=7866..7880 (14 m) max 8.63 moyen 3.84 couvert=NON non-couvertes s=7865.6..7879.6 {"hors-lacets":8} | milieu : virage 16 (90°/ suit, s 7538..7890)
+   pied au milieu (s=7874) : y=115.8, sol=111.3, flot=4.5 m, couvert au milieu=false
+cote G s=4108..4270 (162 m) max 8.28 moyen 4.69 couvert=NON non-couvertes s=4107.8..4269.8 {"hors-lacets":82} | milieu : s=4189 (hors lacets)
+   pied au milieu (s=4190) : y=236.5, sol=231.0, flot=5.5 m, couvert au milieu=false
+cote D s=7874..7880 (6 m) max 6.19 moyen 2.4 couvert=NON non-couvertes s=7873.6..7879.6 {"hors-lacets":4} | milieu : virage 16 (90°/ suit, s 7538..7890)
+   pied au milieu (s=7878) : y=115.7, sol=111.8, flot=3.9 m, couvert au milieu=false
+cote G s=8024..8032 (8 m) max 5.86 moyen 3.26 couvert=NON non-couvertes s=8023.6..8031.6 {"hors-lacets":5} | milieu : virage 17 (90°/ suit, s 8016..8126)
+   pied au milieu (s=8028) : y=112.1, sol=109.8, flot=2.4 m, couvert au milieu=false
+cote G s=5104..5234 (130 m) max 5.6 moyen 1.89 couvert=NON non-couvertes s=5103.8..5233.7 {"hors-lacets":66} | milieu : s=5169 (hors lacets)
+   pied au milieu (s=5170) : y=261.8, sol=256.2, flot=5.6 m, couvert au milieu=false
+cote G s=4944..5014 (70 m) max 5.56 moyen 1.94 couvert=NON non-couvertes s=4943.8..5013.8 {"hors-lacets":36} | milieu : s=4979 (hors lacets)
+   pied au milieu (s=4980) : y=259.0, sol=256.7, flot=2.3 m, couvert au milieu=false
+cote D s=7720..7804 (84 m) max 5.25 moyen 3.32 couvert=NON non-couvertes s=7719.6..7803.6 {"hors-lacets":43} | milieu : virage 16 (90°/ suit, s 7538..7890)
+   pied au milieu (s=7762) : y=124.5, sol=119.3, flot=5.3 m, couvert au milieu=false
+cote G s=4848..4894 (46 m) max 5.09 moyen 2.32 couvert=NON non-couvertes s=4847.8..4893.8 {"hors-lacets":24} | milieu : s=4871 (hors lacets)
+   pied au milieu (s=4872) : y=257.4, sol=252.3, flot=5.1 m, couvert au milieu=false
+cote D s=8724..8760 (36 m) max 4.04 moyen 1.82 couvert=NON non-couvertes s=8723.6..8759.6 {"hors-lacets":19} | milieu : virage 19 (90°/ suit, s 8600..8802)
+   pied au milieu (s=8742) : y=57.0, sol=54.8, flot=2.2 m, couvert au milieu=false
+cote G s=4626..4836 (210 m) max 3.86 moyen 2.37 couvert=NON non-couvertes s=4625.8..4835.8 {"hors-lacets":106} | milieu : s=4731 (hors lacets)
+   pied au milieu (s=4732) : y=255.3, sol=253.6, flot=1.7 m, couvert au milieu=false
+cote G s=4908..4938 (30 m) max 3.8 moyen 2 couvert=NON non-couvertes s=4907.8..4937.8 {"hors-lacets":16} | milieu : s=4923 (hors lacets)
+   pied au milieu (s=4922) : y=258.1, sol=255.5, flot=2.6 m, couvert au milieu=false
+cote G s=5240..5298 (58 m) max 3.73 moyen 2.05 couvert=NON non-couvertes s=5239.7..5297.7 {"hors-lacets":30} | milieu : s=5269 (hors lacets)
+   pied au milieu (s=5270) : y=263.3, sol=261.5, flot=1.8 m, couvert au milieu=false
+cote G s=5310..5518 (208 m) max 3.53 moyen 2.85 couvert=NON non-couvertes s=5309.7..5517.7 {"hors-lacets":105} | milieu : s=5414 (hors lacets)
+   pied au milieu (s=5414) : y=265.6, sol=262.1, flot=3.5 m, couvert au milieu=false
+cote D s=8662..8720 (58 m) max 2.76 moyen 1.36 couvert=NON non-couvertes s=8661.6..8719.6 {"hors-lacets":30} | milieu : virage 19 (90°/ suit, s 8600..8802)
+   pied au milieu (s=8692) : y=59.5, sol=58.0, flot=1.5 m, couvert au milieu=false
+cote D s=8630..8642 (12 m) max 0.95 moyen 0.6 couvert=NON non-couvertes s=8629.6..8641.6 {"hors-lacets":7} | milieu : virage 19 (90°/ suit, s 8600..8802)
+   pied au milieu (s=8636) : y=62.3, sol=61.6, flot=0.7 m, couvert au milieu=false
+cote D s=3948..3962 (14 m) max 0.79 moyen 0.65 couvert=OUI | milieu : virage 11 (épingle, s 3954..4094)
+   pied au milieu (s=3954) : y=225.4, sol=224.6, flot=0.8 m, couvert au milieu=true
+cote G s=4900..4902 (2 m) max 0.53 moyen 0.52 couvert=NON non-couvertes s=4899.8..4901.8 {"hors-lacets":2} | milieu : s=4901 (hors lacets)
+   pied au milieu (s=4900) : y=257.8, sol=257.3, flot=0.5 m, couvert au milieu=false
+
+=== profil 2800..4300 pas 40 m ===
+s=2800 s=2800 (hors lacets) axe y=168.5 | G pied 165.5 sol 167.9 | D pied 165.5 sol 168.1
+s=2840 s=2840 (hors lacets) axe y=171.6 | G pied 168.7 sol 171.2 | D pied 168.7 sol 171.3
+s=2880 s=2880 (hors lacets) axe y=174.3 | G pied 171.4 sol 173.7 | D pied 171.4 sol 174.1
+s=2920 virage 8 (épingle, s 2884..3002) axe y=176.0 | G pied 173.2 sol 175.4 | D pied 172.9 sol 175.4
+s=2960 virage 8 (épingle, s 2884..3002) axe y=176.8 | G pied 174.0 sol 180.0 | D pied 173.7 sol 176.3
+s=3000 virage 8 (épingle, s 2884..3002) axe y=177.7 | G pied 174.8 sol 183.5 | D pied 174.7 sol 177.4
+s=3040 branche A (D320) axe y=178.9 | G pied 176.0 sol 184.0 | D pied 176.0 sol 178.6
+s=3080 branche A (D320) axe y=180.1 | G pied 177.2 sol 185.2 | D pied 177.2 sol 179.8
+s=3120 branche A (D320) axe y=181.3 | G pied 178.4 sol 186.2 | D pied 178.4 sol 181.0
+s=3160 branche A (D320) axe y=182.5 | G pied 179.6 sol 187.2 | D pied 179.6 sol 182.2
+s=3200 branche A (D320) axe y=183.7 | G pied 180.8 sol 187.6 | D pied 180.8 sol 183.4
+s=3240 branche A (D320) axe y=184.9 | G pied 182.0 sol 187.6 | D pied 182.0 sol 184.6
+s=3280 branche A (D320) axe y=186.1 | G pied 183.1 sol 188.1 | D pied 183.2 sol 185.8
+s=3320 virage 9 (épingle, s 3292..3428) axe y=187.4 | G pied 184.3 sol 187.9 | D pied 184.8 sol 186.4
+s=3360 virage 9 (épingle, s 3292..3428) axe y=189.0 | G pied 185.8 sol 189.1 | D pied 186.4 sol 189.3
+s=3400 virage 9 (épingle, s 3292..3428) axe y=190.7 | G pied 187.6 sol 190.9 | D pied 188.2 sol 193.6
+s=3440 branche B (D230) axe y=193.3 | G pied 190.3 sol 191.4 | D pied 190.6 sol 196.8
+s=3480 branche B (D230) axe y=196.3 | G pied 193.3 sol 191.9 FLOTTE 1.4 (mur) | D pied 193.6 sol 199.2
+s=3520 branche B (D230) axe y=199.3 | G pied 196.3 sol 193.2 FLOTTE 3.2 (mur) | D pied 196.6 sol 201.3
+s=3560 branche B (D230) axe y=202.3 | G pied 199.3 sol 193.5 FLOTTE 5.8 (mur) | D pied 199.6 sol 203.3
+s=3600 branche B (D230) axe y=205.3 | G pied 202.3 sol 192.5 FLOTTE 9.8 (mur) | D pied 202.6 sol 204.9
+s=3640 virage 10 (épingle, s 3624..3758) axe y=208.0 | G pied 205.3 sol 193.0 FLOTTE 12.2 (mur) | D pied 205.1 sol 206.0
+s=3680 virage 10 (épingle, s 3624..3758) axe y=209.8 | G pied 207.2 sol 204.1 FLOTTE 3.2 (mur) | D pied 206.6 sol 208.0
+s=3720 virage 10 (épingle, s 3624..3758) axe y=211.5 | G pied 209.0 sol 215.0 | D pied 208.3 sol 209.2
+s=3760 branche C axe y=213.8 | G pied 211.1 sol 216.4 | D pied 210.8 sol 210.0 FLOTTE 0.8 (mur)
+s=3800 branche C axe y=216.7 | G pied 214.1 sol 218.3 | D pied 213.8 sol 210.4 FLOTTE 3.4 (mur)
+s=3840 branche C axe y=219.7 | G pied 217.1 sol 220.2 | D pied 216.8 sol 211.0 FLOTTE 5.8 (mur)
+s=3880 branche C axe y=222.7 | G pied 220.1 sol 222.9 | D pied 219.8 sol 211.9 FLOTTE 8.0 (mur)
+s=3920 branche C axe y=225.7 | G pied 223.1 sol 225.5 | D pied 222.8 sol 215.7 FLOTTE 7.1 (mur)
+s=3960 virage 11 (épingle, s 3954..4094) axe y=228.6 | G pied 225.8 sol 227.6 | D pied 225.8 sol 225.2 FLOTTE 0.6 (mur)
+s=4000 virage 11 (épingle, s 3954..4094) axe y=230.7 | G pied 227.5 sol 229.4 | D pied 228.1 sol 230.0
+s=4040 virage 11 (épingle, s 3954..4094) axe y=232.3 | G pied 229.1 sol 230.6 | D pied 229.7 sol 231.7
+s=4080 virage 11 (épingle, s 3954..4094) axe y=234.0 | G pied 230.9 sol 232.0 | D pied 231.2 sol 233.3
+s=4120 s=4120 (hors lacets) axe y=235.9 | G pied 233.0 sol 232.1 FLOTTE 0.9 (VIDE) | D pied 233.0 sol 236.3
+s=4160 s=4160 (hors lacets) axe y=237.9 | G pied 235.0 sol 231.6 FLOTTE 3.4 (VIDE) | D pied 235.0 sol 238.2
+s=4200 s=4200 (hors lacets) axe y=239.9 | G pied 237.0 sol 230.9 FLOTTE 6.1 (VIDE) | D pied 237.0 sol 240.1
+s=4240 s=4240 (hors lacets) axe y=241.9 | G pied 239.0 sol 230.8 FLOTTE 8.2 (VIDE) | D pied 239.0 sol 241.7
+s=4280 s=4280 (hors lacets) axe y=243.8 | G pied 241.2 sol 238.5 FLOTTE 2.7 (VIDE) | D pied 241.1 sol 243.0

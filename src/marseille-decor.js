@@ -450,6 +450,11 @@
     return {
       liste,
       sol, solRendu,
+      // Grille des tuiles de 24 m (TILE = 8 × G, paire : la parité (i+j) est la même
+      // partout). Ses cases impaires sont coupées par la diagonale principale et les
+      // paires par l'antidiagonale, à l'inverse du terrain standard : elle sert
+      // seulement au découpage des soutènements (decor.js), jamais aux collisions.
+      grilleHabillage: { x0: 0, z0: 0, pas: G, alterne: true, diagonalesInversees: true },
       bornes: [bxMin, bzMin, bxMax, bzMax],
       niveauEau: NIVEAU_MER,
       paysageBaikal: null

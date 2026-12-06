@@ -1,0 +1,643 @@
+{
+ "seuil": 0.3,
+ "saisons": "ete",
+ "qualite": "high",
+ "circuits": [
+  {
+   "id": "forets-du-pacifique",
+   "nom": "Circuit des Longues Ombres",
+   "longueur": 9707.978526851392,
+   "ouvert": false,
+   "ranges": [],
+   "sansTerrain": 2,
+   "secondes": 0.402
+  },
+  {
+   "id": "marseille",
+   "nom": "Promenade de la Corniche",
+   "longueur": 5992,
+   "ouvert": true,
+   "ranges": [
+    {
+     "cote": 1,
+     "debut": 4372,
+     "fin": 4504,
+     "max": 10.75,
+     "moyen": 6.14,
+     "longueur": 132,
+     "couvert": false,
+     "nonCouvert": {
+      "debut": 4384,
+      "fin": 4400,
+      "longueurs": 20
+     },
+     "raisons": {
+      "chemin": 5
+     }
+    },
+    {
+     "cote": 1,
+     "debut": 2248,
+     "fin": 2256,
+     "max": 9.97,
+     "moyen": 7.36,
+     "longueur": 8,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 2076,
+     "fin": 2088,
+     "max": 8.71,
+     "moyen": 4.36,
+     "longueur": 12,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 2080,
+     "fin": 2088,
+     "max": 8.25,
+     "moyen": 4.37,
+     "longueur": 8,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4404,
+     "fin": 4472,
+     "max": 4.08,
+     "moyen": 2.04,
+     "longueur": 68,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 516,
+     "fin": 696,
+     "max": 2.35,
+     "moyen": 0.89,
+     "longueur": 180,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4344,
+     "fin": 4360,
+     "max": 1.24,
+     "moyen": 0.8,
+     "longueur": 16,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 2552,
+     "fin": 2572,
+     "max": 1.18,
+     "moyen": 0.64,
+     "longueur": 20,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 160,
+     "fin": 200,
+     "max": 1.16,
+     "moyen": 0.76,
+     "longueur": 40,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 3856,
+     "fin": 3868,
+     "max": 1.08,
+     "moyen": 0.85,
+     "longueur": 12,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 332,
+     "fin": 440,
+     "max": 1.02,
+     "moyen": 0.78,
+     "longueur": 108,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 8,
+     "fin": 48,
+     "max": 0.82,
+     "moyen": 0.55,
+     "longueur": 40,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 4564,
+     "fin": 4568,
+     "max": 0.66,
+     "moyen": 0.64,
+     "longueur": 4,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 2248,
+     "fin": 2248,
+     "max": 0.34,
+     "moyen": 0.34,
+     "longueur": 0,
+     "couvert": true,
+     "nonCouvert": null
+    }
+   ],
+   "sansTerrain": 0,
+   "secondes": 0.347
+  },
+  {
+   "id": "karst-et-lagon",
+   "nom": "Boucle des Eaux Dormantes",
+   "longueur": 9782.389765389202,
+   "ouvert": false,
+   "ranges": [],
+   "sansTerrain": 8,
+   "secondes": 0.495
+  },
+  {
+   "id": "sierra",
+   "nom": "Circuit du Second Écho",
+   "longueur": 5020,
+   "ouvert": false,
+   "ranges": [],
+   "sansTerrain": 2,
+   "secondes": 0.243
+  },
+  {
+   "id": "nord-atlantique",
+   "nom": "Passe du Beau Temps",
+   "longueur": 9995.720060221684,
+   "ouvert": false,
+   "ranges": [
+    {
+     "cote": -1,
+     "debut": 4065.886130938512,
+     "fin": 4085.885570834914,
+     "max": 3.76,
+     "moyen": 2.09,
+     "longueur": 20,
+     "couvert": false,
+     "nonCouvert": {
+      "debut": 4065.9,
+      "fin": 4081.9,
+      "longueurs": 17.999495906761734
+     },
+     "raisons": {
+      "chemin": 9
+     }
+    },
+    {
+     "cote": -1,
+     "debut": 8693.756522965918,
+     "fin": 8715.75590685196,
+     "max": 3.63,
+     "moyen": 1.89,
+     "longueur": 22,
+     "couvert": false,
+     "nonCouvert": {
+      "debut": 8713.8,
+      "fin": 8715.8,
+      "longueurs": 3.9998879792803854
+     },
+     "raisons": {
+      "chemin": 2
+     }
+    },
+    {
+     "cote": -1,
+     "debut": 373.98952606271604,
+     "fin": 377.98941404199644,
+     "max": 0.35,
+     "moyen": 0.33,
+     "longueur": 4,
+     "couvert": true,
+     "nonCouvert": null
+    }
+   ],
+   "sansTerrain": 2,
+   "secondes": 0.375
+  },
+  {
+   "id": "route-des-cimes",
+   "nom": "Lacets de l’Aiglière",
+   "longueur": 9697.52858032384,
+   "ouvert": false,
+   "ranges": [
+    {
+     "cote": -1,
+     "debut": 3457.831906657026,
+     "fin": 3687.820726359489,
+     "max": 12.58,
+     "moyen": 6.1,
+     "longueur": 230,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 8023.609953445916,
+     "fin": 8037.6092729060665,
+     "max": 9.99,
+     "moyen": 5.61,
+     "longueur": 14,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 3757.8173236602383,
+     "fin": 3941.808379422209,
+     "max": 9.54,
+     "moyen": 5.17,
+     "longueur": 184,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 7865.617633824225,
+     "fin": 7879.616953284374,
+     "max": 8.63,
+     "moyen": 3.84,
+     "longueur": 14,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4107.800310163986,
+     "fin": 4269.792435345721,
+     "max": 8.28,
+     "moyen": 4.69,
+     "longueur": 162,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 7873.61724494431,
+     "fin": 7879.616953284374,
+     "max": 6.19,
+     "moyen": 2.4,
+     "longueur": 6,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 8023.609953445916,
+     "fin": 8031.6095645660025,
+     "max": 5.86,
+     "moyen": 3.26,
+     "longueur": 8,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 5103.751894614651,
+     "fin": 5233.745575316043,
+     "max": 5.6,
+     "moyen": 1.89,
+     "longueur": 130,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4943.759672212937,
+     "fin": 5013.756269513687,
+     "max": 5.56,
+     "moyen": 1.94,
+     "longueur": 70,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 7719.624730882661,
+     "fin": 7803.620647643561,
+     "max": 5.25,
+     "moyen": 3.32,
+     "longueur": 84,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4847.76433877191,
+     "fin": 4893.762102712402,
+     "max": 5.09,
+     "moyen": 2.32,
+     "longueur": 46,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 8729.575634793477,
+     "fin": 8759.574176493797,
+     "max": 4.04,
+     "moyen": 2.07,
+     "longueur": 30,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4625.775130189532,
+     "fin": 4835.764922091781,
+     "max": 3.86,
+     "moyen": 2.37,
+     "longueur": 210,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4907.761422172552,
+     "fin": 4937.759963872873,
+     "max": 3.8,
+     "moyen": 2,
+     "longueur": 30,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 5241.745186436128,
+     "fin": 5297.742464276728,
+     "max": 3.73,
+     "moyen": 2.11,
+     "longueur": 56,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 5319.741394856964,
+     "fin": 5517.731770079084,
+     "max": 3.53,
+     "moyen": 2.97,
+     "longueur": 198,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 8661.578940272748,
+     "fin": 8719.576120893369,
+     "max": 2.76,
+     "moyen": 1.36,
+     "longueur": 58,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 8629.580495792405,
+     "fin": 8641.579912472534,
+     "max": 0.95,
+     "moyen": 0.6,
+     "longueur": 12,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 3947.808087762273,
+     "fin": 3961.8074072224226,
+     "max": 0.79,
+     "moyen": 0.66,
+     "longueur": 14,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 4899.761811052466,
+     "fin": 4901.761713832488,
+     "max": 0.53,
+     "moyen": 0.52,
+     "longueur": 2,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 8723.575926453412,
+     "fin": 8723.575926453412,
+     "max": 0.42,
+     "moyen": 0.42,
+     "longueur": 0,
+     "couvert": true,
+     "nonCouvert": null
+    }
+   ],
+   "sansTerrain": 46,
+   "secondes": 0.493
+  },
+  {
+   "id": "larche",
+   "nom": "Descente des Freins Chauds",
+   "longueur": 32816,
+   "ouvert": true,
+   "ranges": [
+    {
+     "cote": -1,
+     "debut": 3664,
+     "fin": 3720,
+     "max": 3.76,
+     "moyen": 2,
+     "longueur": 56,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 3556,
+     "fin": 3600,
+     "max": 2.88,
+     "moyen": 1.27,
+     "longueur": 44,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 13784,
+     "fin": 13836,
+     "max": 2.37,
+     "moyen": 1.55,
+     "longueur": 52,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 16252,
+     "fin": 16252,
+     "max": 2.23,
+     "moyen": 2.23,
+     "longueur": 0,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 16224,
+     "fin": 16228,
+     "max": 2.19,
+     "moyen": 1.25,
+     "longueur": 4,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 24280,
+     "fin": 24304,
+     "max": 1.29,
+     "moyen": 0.81,
+     "longueur": 24,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 3792,
+     "fin": 3792,
+     "max": 0.5,
+     "moyen": 0.5,
+     "longueur": 0,
+     "couvert": true,
+     "nonCouvert": null
+    }
+   ],
+   "sansTerrain": 415,
+   "secondes": 7.408
+  },
+  {
+   "id": "baikal",
+   "nom": "Circuit de la Glace Vive",
+   "longueur": 5424,
+   "ouvert": false,
+   "ranges": [],
+   "sansTerrain": 0,
+   "secondes": 0.316
+  },
+  {
+   "id": "ovale-des-forges",
+   "nom": "Autodrome des Alizés",
+   "longueur": 1600,
+   "ouvert": false,
+   "ranges": [
+    {
+     "cote": 1,
+     "debut": 288,
+     "fin": 432,
+     "max": 13.2,
+     "moyen": 7.04,
+     "longueur": 144,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 544,
+     "fin": 694,
+     "max": 12.94,
+     "moyen": 6.96,
+     "longueur": 150,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 1084,
+     "fin": 1238,
+     "max": 12.45,
+     "moyen": 7.28,
+     "longueur": 154,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": 1,
+     "debut": 1342,
+     "fin": 1488,
+     "max": 11.24,
+     "moyen": 5.82,
+     "longueur": 146,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 372,
+     "fin": 404,
+     "max": 2.06,
+     "moyen": 1.17,
+     "longueur": 32,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 564,
+     "fin": 568,
+     "max": 0.79,
+     "moyen": 0.56,
+     "longueur": 4,
+     "couvert": true,
+     "nonCouvert": null
+    },
+    {
+     "cote": -1,
+     "debut": 1240,
+     "fin": 1244,
+     "max": 0.49,
+     "moyen": 0.38,
+     "longueur": 4,
+     "couvert": true,
+     "nonCouvert": null
+    }
+   ],
+   "sansTerrain": 0,
+   "secondes": 0.091
+  },
+  {
+   "id": "grand-huit",
+   "nom": "Le Grand Huit",
+   "longueur": 1533.1412181591415,
+   "ouvert": false,
+   "ranges": [],
+   "sansTerrain": 33,
+   "secondes": 0.084
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+[
+  {"nom": "david-c3-avec-ombres", "pos": [1438, 185, -2144], "cible": [1402, 184, -2192], "fov": 60},
+  {"nom": "david-c3-sans-ombres", "pos": [1438, 185, -2144], "cible": [1402, 184, -2192], "fov": 60, "sansOmbres": true}
+]
