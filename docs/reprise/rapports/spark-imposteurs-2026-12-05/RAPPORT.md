@@ -94,6 +94,15 @@ Crépuscule dense (paire recapturée à options documentées, `--dense oui --mom
 contours ajoutés). À contre-jour la modulation de transmission reste sous le seuil de
 perception à cette distance — consigné, pas un défaut introduit.
 
+## Piste 4 — seuil de bascule plus loin : écartée (analyse)
+
+Le seuil vaut 143 m (`debut = 139`, bande de relais de 24 m). Le pousser plus loin (par exemple
+170 m) laisserait les arbres de 143 à 170 m en maillage : plus de triangles (le maillage coûte
+plus cher que le quadrilatère imposteur) → au-delà du budget ≤ +5 % GPU, et la zone « rideau »
+démarrerait plus tôt, donc plus visible. Le rapprocher (120 m) ferait économie de GPU mais
+rapprocherait le rideau du joueur — l'inverse de l'objectif. Pour le symptôme de David, la
+piste 4 échange dans le mauvais sens dans les deux directions : écartée, sans capture.
+
 ## Qualification (toutes les portes)
 
 - **Luminance** : Δ (p3b − avant) dans le masque des houppiers = −0,02 à +0,03/255 sur les
