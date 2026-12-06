@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 6 décembre 2026, BITUME 0.2.449 en production
+
+Soutènements en pierre généralisés sous toutes les rives flottantes (> 30 cm au-dessus du relief rendu) sur l'ensemble des circuits (`src/decor.js`, `src/marseille-decor.js`, passage inférieur de l'Ovale préservé), exclus de PhysX (54 empreintes `p61` identiques, 299/299 suites vertes, [rapport et captures avant/après du Spark](docs/reprise/rapports/spark-dessous-v9-2026-12-06/RAPPORT.md)). Commit `fc49d91`, qualification GitHub verte ([run 47648839911](https://github.com/M4D135/bitume/actions/runs/47648839911)), déployé sur `bitume.estrasse.fr` (sha256 `98e2a37efc21d34e`, salon actif) ; retour arrière possible vers `0.2.448` (`92500fc`) et `0.2.447` (`64422ca`) sur `amiga`.
+
+En cours sur le Spark : (1) Mission 4 — retrait complet de la `205`, sonde GPU `S5` et suppression intégrale des raccourcis en terre (`rallye`), suivie de (2) Mission 5 — sur **tous les circuits** (étalonné d'abord sur le Circuit des Longues Ombres) : qualité `Fine` ×10 taillée pour RTX 5060–5090 (~30 FPS stables sur Mac), Mac classé en `Moyenne` (~60 FPS), équilibrage spatial des triangles, herbe sans pop devant le nez, sols accordés à l'herbe jusqu'au loin et matières photoréalistes anti-cartoon.
+
 ## 6 décembre 2026, BITUME 0.2.448 en production
 
 Variation par arbre des imposteurs d'arbres lointains (`src/forets-octa.js`) : « séisme de feuilles » procédural par graine d'arbre avec plancher à 3 pixels anti-scintillement, redonnant le grain d'ombre aux houppiers cuits sans biais de luminance (`121,5 = 121,5` de jour, `100,9 = 100,9` au crépuscule) ni coût GPU mesurable (`9,37 ms = 9,37 ms` au cockpit du Grand Huit, +0 % mémoire/cuisson, [rapport du Spark](docs/reprise/rapports/spark-imposteurs-2026-12-05/RAPPORT.md)). Commit `92500fc`, qualification GitHub verte ([run 47624503650](https://github.com/M4D135/bitume/actions/runs/47624503650)), déployé sur `bitume.estrasse.fr` (sha256 `0f0ad87366458caf`, salon actif) ; retour arrière possible vers `0.2.447` (`64422ca`) et `0.2.446` (`ead78fb`) sur `amiga`.
