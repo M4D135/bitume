@@ -1,10 +1,8 @@
 # BITUME — reprise courte
 
-## 5 décembre 2026, proposition ChatGPT — lumière et bords
+## 6 décembre 2026, BITUME 0.2.447 en production
 
-Branche `chatgpt/lumiere-bords-20261205`, depuis `a8bc9d4` (0.2.446), [PR #60 en brouillon](https://github.com/M4D135/bitume/pull/60). Relais maillage/imposteur échelonné par arbre entier sur 24 m et soutènements sous les branches empilées des Lacets de l'Aiglière. La physique est conservée ; FERRO reste verrouillé. Le Spark a vérifié le candidat `7f2827e` sur Mac dans son rapport `72804d2` : les murs ferment le vide, le surcoût GPU du relais n'est pas mesurable à la pose du Grand Huit, mais son bénéfice visuel y est marginal. La répétition et la silhouette des imposteurs restent visibles ; le Spark traite leur variation sur sa branche.
-
-Livraison demandée ici : sources et tests dans une PR, **sans fusion ni déploiement** et sans `dist/`, `VERSION.json` ou `SIZE.json` dans les commits. Sur `8f17574`, 299 suites Node, la reconstruction, le démarrage WebGPU et les deux comparatifs ciblés passent. Les 35 contrôles de six campagnes visuelles restent rouges : leurs premiers blocages ont tous été reproduits sur main. Le comparateur strict conserve 28 parcours concordants et 7 comparaisons inconclusives, relues sans changer leurs verdicts. [Reçu individuel et limites](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/CI-35-RECEPTION.md) ; [WORKFLOWS.md](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/WORKFLOWS.md) explique chaque changement de workflow. [Diagnostic, preuves et réserves](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/RAPPORT.md).
+Intégration de la PR #60 (`chatgpt/lumiere-bords-20261205`) : relais maillage/imposteur échelonné par arbre entier sur 24 m (`src/forets-octa.js`) et soutènements en pierre sous les branches empilées des Lacets de l'Aiglière (`src/decor.js`, exclus de PhysX dans `src/solides-physx.js`, physique identique). Les 35 contrôles rouges historiques ont été rejoués et prouvés en échec dès `main` ([CI-35-RECEPTION](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/CI-35-RECEPTION.md), [WORKFLOWS](docs/reprise/rapports/chatgpt-lumiere-bords-2026-12-05/WORKFLOWS.md)). Commit `64422ca`, qualification GitHub verte ([run 47587872776](https://github.com/M4D135/bitume/actions/runs/47587872776)), déployé sur `bitume.estrasse.fr` (sha256 `4d9851f534bdc06b`, salon actif) ; retour arrière possible vers `0.2.446` (`ead78fb`) et `0.2.445` (`6bd57f7`) sur `amiga`.
 
 ## 5 décembre 2026, BITUME 0.2.446 en production
 
