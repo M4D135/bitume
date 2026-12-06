@@ -716,7 +716,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // obstacles et toutes les surfaces PhysX. Ponts, couverts, sauts, autres branches
   // et chemins de terre ne sont jamais habillés.
   function soutenementsLacets(c, nappes, terrain, interroger) {
-    if (!terrain.solRendu) return [];
+    if (!terrain.solRendu || c.partition === 'ovale-des-forges') return [];
     const grille = terrain.maillageSol || terrain.grilleHabillage;
     if (!grille) return [];
     const liste = [], pierre = [.38, .36, .32];
