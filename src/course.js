@@ -188,6 +188,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       enreg: { donnees: new Float32Array(4 * 2048), n: 0, prochain: 0 },
       termine: false, drapeau: null, finisseurs: 0, tempsReference: tRef, vref: L / tRef,
       contactsT: new Float64Array(nb * nb).fill(-1e9), sAvant: new Float64Array(nb), statsIa,
+      // drapeaux de course (lot L5) : etat « vert », « jaune » ou « securite » ; jusquA : fin du jaune ;
+      // securiteFin : plus tôt de fin de la voiture de sécurité ; epaveDepuis : heure du premier danger tenu ;
+      // arret : secondes d'arrêt quasi complet d'une voiture en feu ; bleu : par voiture, celle qui la reprend
+      // d'un tour (-1). Ni chrono ni Route sans fin : pas de drapeaux.
+      drapeaux: chrono || sansFin ? null : { etat: 'vert', jusquA: -1, securiteFin: -1, epaveDepuis: -1, arret: new Float64Array(nb), bleu: new Int16Array(nb).fill(-1) },
       // secteurs et boucles de chronométrage (src/chronometrage.js) : affichage seulement, circuits fermés
       chronometrage: !c.ouvert && !sansFin && B.chronometrage ? B.chronometrage.creer(nb, L, chrono, c.secteurs && c.secteurs.map(x => sLigne(c, x))) : null
     };
@@ -209,6 +214,35 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
   // contacts ; suivre de plus près, fermer la porte plus vite ou serrer les portières faisaient l'inverse (REPRISE.md).
   // À 0, rien ne change.
   const MUSCLE = Object.freeze({ attaque: .65, relance: .5, portee: .5, plonge: .12, meute: .02, faute: .03, exces: .22, duree: 2.5 });
+  // Drapeaux de course (lot L5, idées LibreCorsa du 28/11 « flags and a Virtual Safety Car », réécrites ici).
+  // Gestion de course et d'affichage uniquement : rien n'est écrit dans les états de conduite, seule la pédale
+  // et la vitesse visée de l'IA sont bornées, comme le limiteur du départ lancé. Aucune physique changée.
+  // Deux dangers lèvent les drapeaux, tous deux absents des trois courses témoins p62 (mesuré) :
+  // - l'épave : casse franche ou réparation en cours. La caisse est alors immobilisée (décision du 16/11 :
+  //   remise en piste en moins d'une seconde) ; le jaune tombe aussitôt et s'escalade en voiture de sécurité
+  //   si l'épave tient plus d'escalade s ;
+  // - la voiture en feu presque arrêtée : le feu use le moteur, la caisse peut s'interrompre sur la piste ;
+  //   arrêtée depuis arretDelai s, c'est le danger le plus grave : la voiture de sécurité sort d'emblée.
+  // Volontairement exclus : les accidents brefs (moins d'une seconde, décision du 16/11), les moteurs en feu
+  // qui roulent, les voitures qui rampent sans dégât — les témoins p62 comptent un accident d'une seconde à
+  // port-sable et au Baïkal, et restent bit à bit identiques.
+  // - drapeau jaune : le danger est levé depuis moins d'escalade s ; allure plafonnée à jauneVitesse, aucun
+  //   dépassement-engagement, et le jaune tient encore jauneGrace après le dernier danger dégagé ;
+  // - voiture de sécurité virtuelle : escalade franchie ou feu arrêté ; le peloton est contenu à
+  //   securiteVitesse, à distance de sécurité les unes des autres, au moins securiteMin une fois dégagé ;
+  // - drapeau bleu : une voiture est surclassée d'au moins un tour par la plus proche qui le reprend ; elle lui
+  //   est annoncé (affichage), sans règle de conduite imposée — celui qui reprend dépasse de lui-même.
+  // Le « tour de décélération » de la fiche est l'arrivée existante : après le drapeau à damier chaque voiture
+  // freine jusqu'à son point d'arrêt (arretApresLigne), déjà en place depuis la correction fc3c5fe.
+  const DRAPEAU = Object.freeze({
+    escalade: 3,             // s d'épave sur la piste avant la voiture de sécurité
+    arretVitesse: 1.5,       // m/s : sous ce seuil, une voiture en feu est sur le point de s'interrompre
+    arretDelai: 1.2,         // s d'arrêt quasi complet du feu avant la voiture de sécurité
+    jauneGrace: 5,           // s de jaune après le dernier danger dégagé
+    jauneVitesse: 110 / 3.6, // allure sous drapeau jaune (m/s)
+    securiteVitesse: 90 / 3.6,// allure sous voiture de sécurité virtuelle (m/s)
+    securiteMin: 8           // s minimum de voiture de sécurité virtuelle
+  });
   // Une voiture en cours de récupération, de replacement ou de service n'est jamais une cible d'attaque : on la
   // contourne, on ne la serre pas. (Le lot 2 a défini ces états ; le lot 4 ajoutera la réparation aux stands.)
   // Voiture hors service : ni cible d'attaque, ni obstacle qu'on bride. L'arrêt au stand en fait partie (lot 4).
@@ -286,6 +320,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const recuperer = !!ia.dehors;
     if (course.mode === 'course' && course.phase === 'course' && course.temps < ia.reaction) { ia.bloque = 0; return NEUTRE; }
     const combat = (course.combativite || 0) * clamp(((ia.agressivite || 0) - .25) / .75, 0, 1);
+    // Drapeaux (lot L5) : jaune ou voiture de sécurité en cours, aucun nouvel engagement de dépassement.
+    const dp = course.drapeaux;
+    const drapeauLibre = !(dp && dp.etat !== 'vert' && (course.phase === 'course' || course.phase === 'arrivee') && !v.fini);
 
     let hab = ia.hab * (ia.forme || 1);
     if (v.fini) hab *= 1 - .18 * clamp((course.temps - v.tempsFinal) / 5, 0, 1);
@@ -437,7 +474,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const horsJeu = horsService(od), contourne = horsJeu || obstacle;
       // (combatif : il se contente d'un écart de vitesse moindre et relance plus tôt après un échec)
       const atteignable = (contourne || gap <= IA_PORT) && vit - od.v > Math.max(0.3, gap * IA_ECART_VITESSE * (1 - MUSCLE.portee * combat));
-      if (!recuperer && ia.cible !== devant.id && (contourne || (!ia.defend && (vit > od.v + 0.3 || aspire))) && atteignable &&
+        if (drapeauLibre && !recuperer && ia.cible !== devant.id && (contourne || (!ia.defend && (vit > od.v + 0.3 || aspire))) && atteignable &&
           gap < (obstacle ? Math.max(70, v2 / 45 + 25) : 30) && (contourne || ia.t - (ia.derniereAttaque ?? -99) >= IA_ATTENTE * (1 - MUSCLE.relance * combat))) {
         const interieur = kAv > 0 ? 1 : kAv < 0 ? -1 : (od.d > e.d ? -1 : 1);
         const douce = Math.abs(kAv) < 0.005 && (vit - od.v) > 3.5;
@@ -475,6 +512,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
           }
           cible = Math.min(cible, lim);
         }
+      }
+    }
+    // Drapeau jaune ou voiture de sécurité virtuelle (lot L5) : allure imposée à toute l'IA, aucun duel
+    // engagé maintenu, et sous voiture de sécurité la distance de sécurité est tenue derrière la voiture
+    // qui précède dans le couloir. Rien n'est écrit dans l'état de conduite : seule la cible de vitesse baisse.
+    if (!drapeauLibre) {
+      const allure = dp.etat === 'securite' ? DRAPEAU.securiteVitesse : DRAPEAU.jauneVitesse;
+      if (cible > allure) cible = allure;
+      if (ia.cible >= 0) { ia.cible = -1; ia.cote = 0; }
+      if (dp.etat === 'securite' && devant) {
+        const garde = 6 + vit * .8, espaceDevant = dsMin - moiLong - longueurDe(E, devantI, devant.etat);
+        if (espaceDevant < garde) cible = Math.min(cible, Math.max(0, devant.etat.v - (garde - espaceDevant) * .4));
       }
     }
     // Dehors.
@@ -752,6 +801,90 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       v.ecartTete = tete.fini && v.fini && tete.tours === v.tours ? v.tempsFinal - tete.tempsFinal : (progressionTotale(tete, L) - progressionTotale(v, L)) / course.vref;
     }
     course.classement = ids;
+  }
+
+  // Allure imposée par les drapeaux (m/s), 0 quand la piste est libre : lue par l'IA et par le limiteur du joueur
+  // dans pas(). Gestion de course pure : aucun état de conduite n'est écrit ici.
+  function allureDrapeau(course) {
+    const d = course && course.drapeaux;
+    if (!d || d.etat === 'vert') return 0;
+    return d.etat === 'securite' ? DRAPEAU.securiteVitesse : DRAPEAU.jauneVitesse;
+  }
+  // Drapeaux (lot L5) : danger détenu (casse, réparation), jaune puis voiture de sécurité virtuelle à
+  // l'escalade, drapeau bleu par voiture. Appelée par pas() après majClassement ; déterministe, sans hasard :
+  // tout vient des états de dégâts des voitures.
+  function majDrapeaux(course, ev) {
+    const d = course.drapeaux;
+    if (!d || course.mode !== 'course') return;
+    const enCourse = course.phase === 'course' || course.phase === 'arrivee';
+    const c = course.c, V = course.voitures, L = c.longueur, dt = course.dt;
+    let danger = false, gros = false, idDanger = -1;
+    if (enCourse && !course.termine) {
+      for (let i = 0; i < V.length; i++) {
+        const v = V[i], e = v.etat;
+        if (v.abandon || v.fini) continue;
+        // épave : casse franche ou réparation en cours (la caisse est immobilisée, puis revient en moins d'une
+        // seconde ; si elle reprend, le jaune encore en grâce porte la piste).
+        const epave = !!e.reparation || !!(v.degats && v.degats.casse);
+        // voiture en feu presque arrêtée : le feu use le moteur ; sous arretVitesse, un chrono d'arrêt se
+        // remplit, il ne se vide que si la caisse reprend vraiment (au-delà de quatre fois le seuil, pour qu'un
+        // coup reçu dans la file ne remette pas le compteur à zéro). Arrêté depuis arretDelai, la sécurité sort.
+        const pressee = e.feu > 0 && !e.stands && Math.abs(e.v) < DRAPEAU.arretVitesse;
+        const reprise = Math.abs(e.v) > DRAPEAU.arretVitesse * 4;
+        d.arret[i] = pressee ? d.arret[i] + dt : (reprise ? 0 : d.arret[i]);
+        const feuArrete = d.arret[i] >= DRAPEAU.arretDelai;
+        if (epave || feuArrete) {
+          danger = true; idDanger = i;
+          if (feuArrete) gros = true;
+        }
+      }
+    }
+    if (danger) {
+      if (d.epaveDepuis < 0) d.epaveDepuis = course.horloge;
+      d.jusquA = course.horloge + DRAPEAU.jauneGrace;
+      const escaladee = gros || course.horloge - d.epaveDepuis >= DRAPEAU.escalade;
+      if (escaladee) d.securiteFin = course.horloge + DRAPEAU.securiteMin;
+      if (d.etat === 'vert') {
+        d.etat = escaladee ? 'securite' : 'jaune';
+        ev.push({ type: 'drapeau', etat: d.etat, id: idDanger });
+      } else if (escaladee && d.etat === 'jaune') {
+        d.etat = 'securite';
+        ev.push({ type: 'drapeau', etat: 'securite', id: idDanger });
+      }
+    } else {
+      d.epaveDepuis = -1;
+      if (d.etat !== 'vert' && enCourse) {
+        // le plus tôt des deux : grace écoulée pour le jaune, durée minimum pour la voiture de sécurité
+        const fin = d.etat === 'securite' ? d.securiteFin : d.jusquA;
+        if (course.horloge >= fin) {
+          d.etat = 'vert';
+          ev.push({ type: 'drapeau', etat: 'vert' });
+        }
+      }
+    }
+    // drapeau bleu : surclassement d'au moins un tour par la voiture la plus proche qui reprend la voiture i.
+    // Fenêtre avec hystérésis : annoncé au-delà de 0,85 tour, gardé tant qu'il tient sous 1,9 tour.
+    if (enCourse && !course.termine) {
+      for (let i = 0; i < V.length; i++) {
+        const v = V[i];
+        if (v.abandon || v.fini) { d.bleu[i] = -1; continue; }
+        const progV = progressionTotale(v, L);
+        let garde = d.bleu[i], meilleur = -1, closest = Infinity;
+        for (let k = 0; k < V.length; k++) {
+          if (k === i) continue;
+          const o = V[k];
+          if (o.abandon) continue;
+          const dO = progressionTotale(o, L) - progV;
+          if (dO <= .85 * L || dO >= 1.9 * L) continue;
+          if (k === garde) { meilleur = k; break; }         // la voiture déjà annoncée est gardée
+          if (dO < closest) { closest = dO; meilleur = k; }
+        }
+        if (meilleur !== garde) {
+          d.bleu[i] = meilleur;
+          if (meilleur >= 0) ev.push({ type: 'drapeau', etat: 'bleu', id: i, qui: meilleur });
+        }
+      }
+    }
   }
 
   // Aspiration : dans le sillage d'une voiture à moins de 30 m devant et à moins de 2 m de côté, la traînée baisse
@@ -1083,6 +1216,20 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         bride.gaz = Math.min(+bride.gaz || 0, clamp((LANCE.vitesse - e.v) / LANCE.marge, 0, 1));
         if (e.turbo && e.turbo.reste > 0) B.conduite.couperTurbo(e);
       }
+      // Drapeau jaune ou voiture de sécurité virtuelle (lot L5) : la pédale ne dépasse pas l'allure imposée,
+      // pour chaque voiture, y compris le joueur conduit ici ; au-delà, le frein reprend doucement. Même
+      // mécanique que le limiteur du départ lancé : les commandes seules sont bornées, jamais la caisse.
+      const allure = allureDrapeau(course);
+      if (allure > 0 && !retenue && (course.phase === 'course' || course.phase === 'arrivee') && !v.fini && !e.stands) {
+        const bride = v._commandeDrapeau || (v._commandeDrapeau = {});
+        cmd = Object.assign(bride, cmd);
+        if (e.v > allure + 1) {
+          bride.gaz = 0;
+          bride.frein = Math.max(+cmd.frein || 0, clamp((e.v - allure) / 5, 0, 1));
+        } else if (e.v > allure - 2) {
+          bride.gaz = Math.min(+cmd.gaz || 0, clamp((allure + 1 - e.v) / 3, 0, 1));
+        }
+      }
       cmd = limiterVoiePhysX(course, v, cmd);
       const debut = ev.length, rendus = B.conduite.pas(v.etat, cmd, c, dt, retenue, ev);
       if (rendus === ev) for (let k = debut; k < ev.length; k++) ev[k].id = v.id;
@@ -1136,6 +1283,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     if (course.sansFin) majSansFin(course, dt, ev);
     if (lance) majLance(course, ev);
     majClassement(course);
+    majDrapeaux(course, ev);
     if (tousArrives(V)) {
       if (course.finSansCourse === undefined) course.finSansCourse = course.horloge;
       if (course.horloge - course.finSansCourse >= 3) course.termine = true;
@@ -1245,5 +1393,5 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     };
   }
 
-  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, LIVREE_JOUEUR, ASPIRATION, MUSCLE };
+  B.course = { creer, pas, replacer, fantome, etatPilotes, commandesIA, aspirer, horsService, empriseIA, stands, demanderPneus, dansLaVoie, dansLeGarage, classer, chauffe, majDrapeaux, allureDrapeau, DRAPEAU, LANCE, STANDS, IA_ATTENTE, IA_PORT, PILOTES, LIVREES, LIVREE_JOUEUR, ASPIRATION, MUSCLE };
 })(globalThis.BITUME = globalThis.BITUME || {});
