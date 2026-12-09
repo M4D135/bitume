@@ -1,6 +1,45 @@
 # BITUME — reprise courte
 
-## 9 décembre 2026, revue des brouillons S2 et S3 close — la production reste la 0.2.451
+## 9 décembre 2026, BITUME 0.2.453 en production — vagues autonomes multi-agents 1 et 2
+
+Chantier autonome demandé par David (« termine tout le backlog en toute autonomie », « multi agent
+c'est essentiel ») : dix lots d'agents en deux vagues, un worktree git par agent, propriété de
+fichiers strictement disjointe, intégration sérialisée. La production passe de 0.2.451 directement
+à 0.2.453 — la 0.2.452 (vague 1) a été poussée mais pas déployée seule : son run CI a été annulé
+par le plafond de 6 minutes du job Chrome (suites 4/4 vertes) ; le plafond est porté à 15 minutes
+(contrôle non relâché).
+
+**Vague 1 (0.2.452, poussée)** : bouleau islandais/écossais et teinte par sujet des imposteurs
+(rideau vert) ; fumée des pneus sans boules et anneaux d'onde de choc (F1) ; grêle fondante (M2) et
+climat par saison (S1) ; automne feuilles au sol envolées, printemps fleuri, hiver bonhommes et
+sapins illuminés, fanions d'été (S2–S4) ; banc de fluidité `tools/qualification/banc-fluidite.mjs`
+et [protocole + recherche](docs/reprise/REGULARITE-2026-12-09.md).
+
+**Vague 2 (0.2.453)** : drapeaux jaune/bleu, voiture de sécurité virtuelle et allure imposée (L5),
+tableau de bord avec radar, palette daltonienne Okabe–Ito et podium (L6) ; arrivée de Larche sur la
+Piazza Vittorio Veneto de Vinadio — 62 bâtiments BDTRE/OSM, église, fort, parkings, faux fort
+retiré (V2) ; grêle sur la Route sans fin (adoption de fenêtre) et climat cohérent hôte/invité
+(`climatCoherent`) ; mélèze du Baïkal, palmiers du Corail, rotation et marbrure de l'atlas des
+imposteurs (T4) ; Marseille d'après les vrais lieux — Vieux-Port, MuCEM, forts Saint-Nicolas et
+Saint-Jean, Pharo, NDG, Vélodrome, Cinq-Avenues, Le Panier, Joliette (V1).
+
+Qualification : suite complète Spark 306/310 — `course.test.mjs` rouge dès la base (rival coincé
+hors piste, environnement Spark, CI Ubuntu verte ; corrigé par la vague 3) ; `decor-allocation`,
+`effets-allocation` et `nappes-decor` verts en relance seule (seuils de temps sous charge) ; CI
+GitHub verte sur 237b8426 ; FERRO 0.3.52 (35 modules) ; physique p62 scellée (54 empreintes
+`solides-physx` identiques). Déployé sur bitume.estrasse.fr (sha256 `5e02a118219e8ebb`, salon
+actif, vérifié par curl indépendant) ; retour arrière vers 0.2.451 (`releases/9f38ef50…`), 0.2.450
+(`releases/82be8019…`) gardées sur amiga.
+
+**Signalé à David** : (1) la pluie d'été MANUELLE hérite désormais de la grêle de sa force —
+changement assumé du lot grele-suite pour la cohérence hôte/invité, à dire si le Manuel doit rester
+strict ; (2) Sainte-Croix (Marseille) non situé le long du parcours — à trancher ; (3) les mesures
+matérielles du banc de fluidité attendent les machines de David (Mac mis de côté, david-pc sans
+réponse au 9 décembre) ; (4) X3 pilote éjecté en piste et R5 GT Turbo : décisions David en
+attente. Rapports : [vague 1 et 2 dans docs/reprise/rapports/](docs/reprise/),
+[MEGA-LISTE](docs/reprise/MEGA-LISTE-2026-11-29.md).
+
+## 9 décembre 2026, revue des brouillons S2 et S3 close — la production est restée la 0.2.451
 
 Relecture du point 3 du relais du 5 décembre (`docs/reprise/MISSION-RELAIS-2026-12-05.md`) : les neuf commits
 S2 (lumière de la végétation) et S3 (bords des circuits) de `spark/mega-20261204`, confrontés au main 0.2.451.

@@ -1,5 +1,37 @@
 # BITUME — grande liste des demandes de David
 
+## 9 décembre 2026 · Chantier autonome multi-agents : « termine tout le backlog »
+
+David : « go continuer en autonome tout ce projet et termine tout le backlog en toute autonomie et
+opn stop tant que pas terminé » ; « fais d'autres sessions agents pour optimiser ton débit, go à
+fond sur ce projet » ; « cette méthode de paralléliser les agents pour exploiter le potentiel max du
+llm, garde la bien en mémoire et utilise la tout le temps, multi agent c'est essentiel ».
+
+Méthode retenue : vagues d'agents parallèles, un worktree git par agent, propriété de fichiers
+strictement disjointe, intégration sérialisée par l'orchestrateur (suites ciblées par agent, suite
+complète + build + push + mise en ligne par l'orchestrateur). Les agents ne poussent jamais et ne
+commitent jamais d'artefacts de build. Cette directive permanente est gravée en mémoire KBZA
+(`procedure-multi-agents-worktrees-20261209-v1`).
+
+Vague 1 (5 lots, fusionnés dans la 0.2.452) : T4 bouleau + teinte par sujet des imposteurs ;
+F1 fumée sans boules + anneaux d'onde de choc ; M2 grêle fondante + S1 climat par saison ;
+S2 automne + S3 printemps + S4 hiver + fanions d'été ; banc de fluidité `tools/qualification/banc-fluidite.mjs`
++ [protocole et recherche](REGULARITE-2026-12-09.md).
+
+Vague 2 (5 lots, fusionnés dans la 0.2.453) : L5 drapeaux + L6 tableau de bord ; V2 arrivée sur la
+place de Vinadio (vrais lieux BDTRE/OSM) ; grêle sur la Route sans fin + climat cohérent en ligne ;
+T4 mélèze (Baïkal) + palmiers (Corail) + rotation/marbrure de l'atlas des imposteurs ; V1 Marseille
+d'après les vrais lieux (Vieux-Port, MuCEM, forts, Pharo, NDG, Vélodrome, Cinq-Avenues, Le Panier,
+Joliette).
+
+Reste ouvert de cette liste : S5 brume de chaleur (passe d'image), L4 piste vivante, L7 à L11,
+A4 exposition automatique, A5 double tampon (FERRO), adhérence directe sur grêlons (p63), variantes
+profondes de l'atlas T3, mesures matérielles du banc (machines de David : le Mac a été mis de côté,
+david-pc injoignable au 9 décembre), X3 pilote éjecté en piste et R5 GT Turbo (décisions David),
+Sainte-Croix à Marseille (non situé le long du parcours — à trancher), îlots BDTRE de
+Pietraporzio/Argentera à recalé (constat du lot vinadio-place), `course.test.mjs` rouge préexistant
+sur Spark (rival coincé hors piste, diagnostic au rapport d'intégration — CI Ubuntu verte).
+
 ## 4 décembre · Imposteurs octaédriques des arbres lointains, T3 (0.2.445 en production)
 
 Au loin, les houppiers des dominants sont dessinés par des imposteurs cuits sur le GPU au chargement. Au cockpit du Grand Huit, le GPU passe de 12,06 à 10,75 ms et le nombre de triangles baisse de 9,3 %. Le proche, les glaces et l’hiver ne changent pas. 292 suites Node, 8 contrôles Python, WebGPU et mise en ligne vérifiés. [Planches, banc et production](rapports/t3-imposteurs-0.2.445/RECEPTION.md).
@@ -133,13 +165,13 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 8 | C1 | Soleil, lune et nuages visibles | Publié en 0.2.371. Ombres périphériques corrigées. 36 paires de ciel reçues aux neuf témoins, films jour et coucher reçus. Cadence au p95 encore hors seuil. [Rapport M5](rapports/ciel-c1-2026-11-29/ombres-0.2.371/RECEPTION.md). |
 | 9 | N1 | Voitures PNJ dans les deux sens | Livré en 0.2.400 |
 | 10 | R1 | Musique façon OutRun, avec un poste et des morceaux à changer, en Route sans fin | Trois morceaux, livré en 0.2.400 |
-| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | Peuplement 0.2.405, modèles de toutes les routes et réception de douze sujets en 0.2.406. T2 (vent), réception saisonnière du platane et validation sur deuxième GPU ouvertes. |
-| 12 | V1 | Marseille d'après les vrais lieux | À faire |
-| 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | À faire |
+| 11 | T1 à T4 | Arbres denses, massifs, détaillés, photoréalistes, par biome et par saison | T1 à T3 faits (peuplement 0.2.405, modèles 0.2.406–407, vent 0.2.409, imposteurs 0.2.445/448). T4 en partie : bouleau (islande/écosse, 0.2.452), mélèze (Baïkal) et palmiers (Corail, 0.2.453), teinte par sujet et rotation/marbrure de l'atlas (0.2.452–453). Restent : variantes profondes de l'atlas T3 et validation sur deuxième GPU. |
+| 12 | V1 | Marseille d'après les vrais lieux | Fait 9 décembre (0.2.453) : Vieux-Port, MuCEM, forts Saint-Nicolas/Saint-Jean, Pharo, NDG, Vélodrome, Cinq-Avenues, Le Panier, Joliette relevés (OSM/BDTRE) ; Sainte-Croix non situé le long du parcours — à trancher avec David. [Rapport](rapports/marseille-reel-2026-12-09/RAPPORT.md) |
+| 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | Fait 9 décembre (0.2.453) : arrivée déplacée sur la Piazza Vittorio Veneto (s = 31 851,8), 62 bâtiments BDTRE/OSM, église, fort, parkings, station ; faux fort retiré. [Rapport](rapports/vinadio-place-2026-12-09/RAPPORT.md) |
 | 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | A1 déjà présent (filtrage spéculaire). A2 et A3 en 0.2.375 (lumière diffuse du ciel et vernis). A4 et A5 ouverts. |
-| 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | À faire |
-| 16 | F1 | Fumée des pneus sans boules ; anneau de l'onde de choc des explosions (FERRO) | À faire |
-| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | Conducteur, position du volant, vernis, garage et réseau en 0.2.375. Feu sur le capot en 0.2.364. Glace centrale et rétro gauche qualifiés en 0.2.388. Échappement à la sortie réelle du silencieux livré en 0.2.400 |
+| 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | S1/S2/S3/S4/M2 faits 9 décembre (0.2.452) : climat par saison, grêle fondante (air, tapis, fonte en eau, Route sans fin en 0.2.453), automne feuilles au sol envolées, printemps fleuri, hiver bonhommes/sapins illuminés, fanions d'été. Reste : S5 brume de chaleur (passe d'image, étude). |
+| 16 | F1 | Fumée des pneus sans boules ; anneau de l'onde de choc des explosions (FERRO) | Fait 9 décembre (0.2.452) : fumée en grumeaux irréguliers déchirés (plus de sphères), deux anneaux d'onde de choc par explosion (sol 0,95 s, air 0,6 s), objets du moteur, aucun solide PhysX. |
+| 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | caduc — la 205 est retirée du jeu le 4 décembre (David : « vire les 205 et choix vehicule, c nase on reste sur des F1 »), le lot est clos sans suite |
 
 ## Chantiers moteur et image après la 0.2.377
 
@@ -189,7 +221,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « ça fait trop quadrillage regulier les gouttes sur ecran, faudra rendre ça plus realiste random » | Fait 0.2.357 | — |
 | « pluie plus intense il faut au moins 3 niveauw de pluie dont un vraiment enervé et aussi de la grele avec grelons visibles en l'air et au sol . fonte aussi en eau au bout d'un certain temps, s'appliquer sur le climat lenjour nuit les saisons et vegetation faune flore, environnement impressionant et massifs, effet wahou a chaque circuit » ; « oui tu fais genre les 4 saisons avec un climat différent selon saison etc » | Déluge : Fait 0.2.357 (M1). Grêle et climat par saison : À faire | M2, S1 |
 | Saisons : feuilles d'automne au sol « qui s'envolent au passage de la voiture », printemps « plein de fleurs partout », hiver enneigé avec « bonhommes de neiges » et « sapins de noel guirlandes lumineuses », été avec public « en tshirt short lunettes de soleil » et « vagues de chaleur » ; « eté guirlande en mode fete d'eté avec les triangles » | À faire. Fiche : `SAISONS-METEO-2026-11-28.md` | S2 à S5 |
-| « go piller vampiriser toutes les bonnes idees et features ! » (LibreCorsa : idées seulement, ni code ni données) | L1 départ lancé et L2 caméra vivante : Fait 0.2.356. L3 : en partie (M1). L4 à L11 : À faire | `LIBRECORSA-IDEES-2026-11-28.md` |
+| « go piller vampiriser toutes les bonnes idees et features ! » (LibreCorsa : idées seulement, ni code ni données) | L1 départ lancé et L2 caméra vivante : Fait 0.2.356. L3 : en partie (M1). L5 drapeaux et L6 tableau de bord : Fait 9 décembre (0.2.453). L4, L7 à L11 : À faire | `LIBRECORSA-IDEES-2026-11-28.md` |
 | 205 GTI : « menu choix du vehicule », « fais plusieurs couleurs, si on choisit la gti on peut pas jouer avec d'autres f1, que des gti », « il faut une nouvelle gestion du vehicule car c'est pas une f1 » | Menu, six teintes, grille 100 % GTI : Fait 0.2.361. Conduite propre : Fait 0.2.369 | G4 à G7 (`205-GTI-LOTS-2026-11-28.md`) |
 | « Renalt 5 GT 3 » ; « la 205 GTI et La R5 c'est pas à toi de les modéliser, chagpt s'en charge et les posera sur le dépot git » | Attend David : confirmer la R5 GT Turbo, puis son modèle sur le dépôt | — |
 | « je suis en cours d'amélioration du modele de la 205 GTI avec chatgpt, attend et prend en compte toutes mes autres demande faites sur l'app claude ios » | Les demandes arrivées dans cette session sont ici. Une demande faite seulement dans une conversation de l'app, sans passer par ici, n'est pas visible | Attend David : la recopier ici si elle manque |
