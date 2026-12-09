@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-09T09:36:06.341Z",
+ "page": "dist/bitume.html",
+ "qualite": "high",
+ "vues": [
+  "port-panorama",
+  "mucem-forts",
+  "fort-saint-nicolas",
+  "pharo",
+  "ndg",
+  "velodrome-arrivee",
+  "cours-julien",
+  "panier",
+  "david"
+ ],
+ "images": [
+  {
+   "fichier": "marseille-port-panorama.jpg",
+   "pos": [
+    -351,
+    11.4,
+    365.9
+   ],
+   "cible": [
+    -400,
+    8,
+    -150
+   ]
+  },
+  {
+   "fichier": "marseille-mucem-forts.jpg",
+   "pos": [
+    -853.1,
+    16.1,
+    433.3
+   ],
+   "cible": [
+    -980,
+    12,
+    0
+   ]
+  },
+  {
+   "fichier": "marseille-fort-saint-nicolas.jpg",
+   "pos": [
+    -953.6,
+    23.7,
+    474.4
+   ],
+   "cible": [
+    -898,
+    24,
+    567
+   ]
+  },
+  {
+   "fichier": "marseille-pharo.jpg",
+   "pos": [
+    -1242.5,
+    28.8,
+    459.3
+   ],
+   "cible": [
+    -1222,
+    24,
+    226
+   ]
+  },
+  {
+   "fichier": "marseille-ndg.jpg",
+   "pos": [
+    -1192,
+    20.7,
+    2252.1
+   ],
+   "cible": [
+    -193,
+    165,
+    1347
+   ]
+  },
+  {
+   "fichier": "marseille-velodrome-arrivee.jpg",
+   "pos": [
+    99.6,
+    8.2,
+    3860.8
+   ],
+   "cible": [
+    450,
+    22,
+    3520
+   ]
+  },
+  {
+   "fichier": "marseille-cours-julien.jpg",
+   "pos": [
+    -159.1,
+    7.4,
+    365.3
+   ],
+   "cible": [
+    804,
+    30,
+    297
+   ]
+  },
+  {
+   "fichier": "marseille-panier.jpg",
+   "pos": [
+    -350.3,
+    10.4,
+    370.9
+   ],
+   "cible": [
+    -350,
+    30,
+    -300
+   ]
+  },
+  {
+   "fichier": "marseille-david.jpg",
+   "pos": [
+    90.6,
+    7.2,
+    3832.2
+   ],
+   "cible": [
+    52.4,
+    6.3,
+    3779.3
+   ]
+  }
+ ],
+ "erreurs": []
+}
