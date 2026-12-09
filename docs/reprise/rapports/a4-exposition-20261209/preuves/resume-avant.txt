@@ -1,0 +1,4 @@
+jour-sequence : {"entree":{"n":0,"luminance":null,"lumiereJeu":null},"tunnel":{"n":41,"luminance":0.23785289865384462,"lumiereJeu":1.2870610375234766},"sortie":{"n":5,"luminance":0.4366460258188229,"lumiereJeu":1.0408694724193914},"lumiereJeuMin":1,"lumiereJeuMax":1.3191523910591227}
+nuit-sequence : {"entree":{"n":0,"luminance":null,"lumiereJeu":null},"tunnel":{"n":41,"luminance":0.21720358439431786,"lumiereJeu":1.2870610375234766},"sortie":{"n":5,"luminance":0.1872730274911043,"lumiereJeu":1.0408694724193914},"lumiereJeuMin":1,"lumiereJeuMax":1.3191523910591227}
+jour-paire : {"n":36,"luminanceA":0.2384513494263904,"luminanceB":0.2384513494263904,"ratioBsurA":1,"imagesDifferentes":0,"lumiereJeuA":1.036739788695182,"lumiereJeuB":1.32}
+nuit-paire : {"n":36,"luminanceA":0.21833251531379633,"luminanceB":0.21833251531379633,"ratioBsurA":1,"imagesDifferentes":0,"lumiereJeuA":1.036739788695182,"lumiereJeuB":1.32}

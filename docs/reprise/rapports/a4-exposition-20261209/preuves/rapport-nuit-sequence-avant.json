@@ -1,0 +1,1372 @@
+{
+ "cas": "nuit-sequence",
+ "moment": "nuit",
+ "force": null,
+ "url": "file:///home/m4d135/work/bitume-agents/a4-exposition/dist/bitume.html?moteur=webgl2",
+ "build": {
+  "sha256": "f26a3b6dae0be7b18eba652353e04c3985c6c9a3c2c411cbe7cfcdde7cef0804"
+ },
+ "images": [
+  {
+   "fichier": "0000-toile.png",
+   "temps": 0.3,
+   "phase": "course",
+   "horloge": 6.208333333333344,
+   "lumiere": 1,
+   "s": 4275.443963834021,
+   "v": 50.275709856382605,
+   "luminanceToile": 0.22779818425634007,
+   "luminanceCentre": 0.22779818425634007,
+   "noir": 0,
+   "drawsPrincipal": [
+    1,
+    1,
+    1
+   ],
+   "drawsGlaces": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "fichier": "0001-toile.png",
+   "temps": 0.4,
+   "phase": "course",
+   "horloge": 6.308333333333349,
+   "lumiere": 1.0022280573505555,
+   "s": 4280.467675305936,
+   "v": 50.37262410321143,
+   "luminanceToile": 0.2372351912264853,
+   "luminanceCentre": 0.2372351912264853,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0022280573505555
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0002-toile.png",
+   "temps": 0.5,
+   "phase": "course",
+   "horloge": 6.408333333333354,
+   "lumiere": 1.0108594000959805,
+   "s": 4285.497545588314,
+   "v": 50.58610383496418,
+   "luminanceToile": 0.20937011189041804,
+   "luminanceCentre": 0.20937011189041804,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0108594000959805
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0003-toile.png",
+   "temps": 0.6,
+   "phase": "course",
+   "horloge": 6.508333333333359,
+   "lumiere": 1.0275269038700712,
+   "s": 4290.564269814531,
+   "v": 50.80296534181507,
+   "luminanceToile": 0.20628103241652035,
+   "luminanceCentre": 0.20628103241652035,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0275269038700712
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0004-toile.png",
+   "temps": 0.7,
+   "phase": "course",
+   "horloge": 6.608333333333364,
+   "lumiere": 1.0515350009645528,
+   "s": 4295.64677579411,
+   "v": 51.04915957906182,
+   "luminanceToile": 0.23274664369722203,
+   "luminanceCentre": 0.23274664369722203,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0515350009645528
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0005-toile.png",
+   "temps": 0.8,
+   "phase": "course",
+   "horloge": 6.708333333333369,
+   "lumiere": 1.0800345826574507,
+   "s": 4300.773508091539,
+   "v": 51.35362856565211,
+   "luminanceToile": 0.22692010878433777,
+   "luminanceCentre": 0.22692010878433777,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0800345826574507
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0006-toile.png",
+   "temps": 0.9,
+   "phase": "course",
+   "horloge": 6.8083333333333735,
+   "lumiere": 1.1082307096237196,
+   "s": 4305.949018857778,
+   "v": 51.723401239660326,
+   "luminanceToile": 0.2219734525327601,
+   "luminanceCentre": 0.2219734525327601,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.1082307096237196
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0007-toile.png",
+   "temps": 1,
+   "phase": "course",
+   "horloge": 6.9083333333333785,
+   "lumiere": 1.1331142571803947,
+   "s": 4311.162450322712,
+   "v": 52.11853181642202,
+   "luminanceToile": 0.20181625466630385,
+   "luminanceCentre": 0.20181625466630385,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.1331142571803947
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0008-toile.png",
+   "temps": 1.1,
+   "phase": "course",
+   "horloge": 7.0083333333333835,
+   "lumiere": 1.155073910824477,
+   "s": 4316.448731207503,
+   "v": 52.47534035677293,
+   "luminanceToile": 0.21388892625129313,
+   "luminanceCentre": 0.21388892625129313,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.155073910824477
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0009-toile.png",
+   "temps": 1.2,
+   "phase": "course",
+   "horloge": 7.1083333333333885,
+   "lumiere": 1.17445323714721,
+   "s": 4321.756189858079,
+   "v": 52.84177133286306,
+   "luminanceToile": 0.2311463060473173,
+   "luminanceCentre": 0.2311463060473173,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.17445323714721
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0010-toile.png",
+   "temps": 1.3,
+   "phase": "course",
+   "horloge": 7.125000000000056,
+   "lumiere": 1.1774540939115339,
+   "s": 4322.660923511401,
+   "v": 52.90416311588521,
+   "luminanceToile": 0.23148038670266935,
+   "luminanceCentre": 0.23148038670266935,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.1774540939115339
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0011-toile.png",
+   "temps": 1.4,
+   "phase": "course",
+   "horloge": 7.225000000000061,
+   "lumiere": 1.194203679400814,
+   "s": 4328.039104381443,
+   "v": 53.27271783446457,
+   "luminanceToile": 0.22711619282117307,
+   "luminanceCentre": 0.22711619282117307,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.194203679400814
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0012-toile.png",
+   "temps": 1.5,
+   "phase": "course",
+   "horloge": 7.325000000000066,
+   "lumiere": 1.2089851367146796,
+   "s": 4333.429499692025,
+   "v": 53.62059648640033,
+   "luminanceToile": 0.21037617525556365,
+   "luminanceCentre": 0.21037617525556365,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2089851367146796
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0013-toile.png",
+   "temps": 1.6,
+   "phase": "course",
+   "horloge": 7.425000000000071,
+   "lumiere": 1.2220297270098524,
+   "s": 4338.881448586137,
+   "v": 53.960759791829126,
+   "luminanceToile": 0.2067670967110021,
+   "luminanceCentre": 0.2067670967110021,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2220297270098524
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0014-toile.png",
+   "temps": 1.7,
+   "phase": "course",
+   "horloge": 7.525000000000076,
+   "lumiere": 1.2335415375408274,
+   "s": 4344.370335409665,
+   "v": 54.30123200206206,
+   "luminanceToile": 0.2298530184185595,
+   "luminanceCentre": 0.2298530184185595,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2335415375408274
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0015-toile.png",
+   "temps": 1.8,
+   "phase": "course",
+   "horloge": 7.625000000000081,
+   "lumiere": 1.2437006746775536,
+   "s": 4349.896202257789,
+   "v": 54.624897468897224,
+   "luminanceToile": 0.2267951934096582,
+   "luminanceCentre": 0.2267951934096582,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2437006746775536
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0016-toile.png",
+   "temps": 1.9,
+   "phase": "course",
+   "horloge": 7.725000000000086,
+   "lumiere": 1.2526660817336468,
+   "s": 4355.426746232835,
+   "v": 54.90574521359571,
+   "luminanceToile": 0.2166434132110276,
+   "luminanceCentre": 0.2166434132110276,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2526660817336468
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0017-toile.png",
+   "temps": 2,
+   "phase": "course",
+   "horloge": 7.825000000000091,
+   "lumiere": 1.260578025691059,
+   "s": 4361.011334768036,
+   "v": 55.10338420380903,
+   "luminanceToile": 0.20524638672702988,
+   "luminanceCentre": 0.20524638672702988,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.260578025691059
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0018-toile.png",
+   "temps": 2.1,
+   "phase": "course",
+   "horloge": 7.925000000000096,
+   "lumiere": 1.2675602917268982,
+   "s": 4366.606090632427,
+   "v": 55.1476221542385,
+   "luminanceToile": 0.22718740702166043,
+   "luminanceCentre": 0.22718740702166043,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2675602917268982
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0019-toile.png",
+   "temps": 2.2,
+   "phase": "course",
+   "horloge": 8.025000000000098,
+   "lumiere": 1.2737221198765478,
+   "s": 4372.185238351927,
+   "v": 55.01320797975179,
+   "luminanceToile": 0.23269451513409634,
+   "luminanceCentre": 0.23269451513409634,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2737221198765478
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0020-toile.png",
+   "temps": 2.3,
+   "phase": "course",
+   "horloge": 8.125000000000092,
+   "lumiere": 1.2791599141328722,
+   "s": 4377.707117284961,
+   "v": 54.76298676995754,
+   "luminanceToile": 0.2258379302574147,
+   "luminanceCentre": 0.2258379302574147,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2791599141328722
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0021-toile.png",
+   "temps": 2.4,
+   "phase": "course",
+   "horloge": 8.225000000000087,
+   "lumiere": 1.2839587507209709,
+   "s": 4383.203384192366,
+   "v": 54.438502378575016,
+   "luminanceToile": 0.20491637662982695,
+   "luminanceCentre": 0.20491637662982695,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2839587507209709
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0022-toile.png",
+   "temps": 2.5,
+   "phase": "course",
+   "horloge": 8.325000000000081,
+   "lumiere": 1.2881937091459774,
+   "s": 4388.645195569337,
+   "v": 54.08694280187963,
+   "luminanceToile": 0.21801822085151815,
+   "luminanceCentre": 0.21801822085151815,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2881937091459774
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0023-toile.png",
+   "temps": 2.6,
+   "phase": "course",
+   "horloge": 8.425000000000075,
+   "lumiere": 1.2919310468386203,
+   "s": 4394.0328624693175,
+   "v": 53.76616099303528,
+   "luminanceToile": 0.22560029208873025,
+   "luminanceCentre": 0.22560029208873025,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2919310468386203
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0024-toile.png",
+   "temps": 2.7,
+   "phase": "course",
+   "horloge": 8.52500000000007,
+   "lumiere": 1.2952292357762902,
+   "s": 4399.378775753363,
+   "v": 53.49747319569191,
+   "luminanceToile": 0.2159233100294159,
+   "luminanceCentre": 0.2159233100294159,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2952292357762902
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0025-toile.png",
+   "temps": 2.8,
+   "phase": "course",
+   "horloge": 8.625000000000064,
+   "lumiere": 1.298139877297923,
+   "s": 4404.697241172078,
+   "v": 53.29328858815422,
+   "luminanceToile": 0.2223577309414827,
+   "luminanceCentre": 0.2223577309414827,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.298139877297923
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0026-toile.png",
+   "temps": 2.9,
+   "phase": "course",
+   "horloge": 8.725000000000058,
+   "lumiere": 1.3007085094252977,
+   "s": 4409.996664472603,
+   "v": 53.15714089105567,
+   "luminanceToile": 0.20476535775687427,
+   "luminanceCentre": 0.20476535775687427,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3007085094252977
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0027-toile.png",
+   "temps": 3,
+   "phase": "course",
+   "horloge": 8.825000000000053,
+   "lumiere": 1.3029753193215854,
+   "s": 4415.285165298817,
+   "v": 53.086002414261294,
+   "luminanceToile": 0.22637883607027398,
+   "luminanceCentre": 0.22637883607027398,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3029753193215854
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0028-toile.png",
+   "temps": 3.1,
+   "phase": "course",
+   "horloge": 8.925000000000047,
+   "lumiere": 1.3049757720338073,
+   "s": 4420.569055890657,
+   "v": 53.06684941767456,
+   "luminanceToile": 0.20661653286889473,
+   "luminanceCentre": 0.20661653286889473,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3049757720338073
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0029-toile.png",
+   "temps": 3.2,
+   "phase": "course",
+   "horloge": 9.025000000000041,
+   "lumiere": 1.30674116535611,
+   "s": 4425.853487174989,
+   "v": 53.09740119572557,
+   "luminanceToile": 0.22600284614820587,
+   "luminanceCentre": 0.22600284614820587,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.30674116535611
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0030-toile.png",
+   "temps": 3.3,
+   "phase": "course",
+   "horloge": 9.125000000000036,
+   "lumiere": 1.3082991194948859,
+   "s": 4431.142723621288,
+   "v": 53.17726013078686,
+   "luminanceToile": 0.21478426243046414,
+   "luminanceCentre": 0.21478426243046414,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3082991194948859
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0031-toile.png",
+   "temps": 3.4,
+   "phase": "course",
+   "horloge": 9.22500000000003,
+   "lumiere": 1.3096740091967243,
+   "s": 4436.443350685373,
+   "v": 53.30274903593402,
+   "luminanceToile": 0.22009216673791399,
+   "luminanceCentre": 0.22009216673791399,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3096740091967243
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0032-toile.png",
+   "temps": 3.5,
+   "phase": "course",
+   "horloge": 9.325000000000024,
+   "lumiere": 1.310887345099992,
+   "s": 4441.761812824505,
+   "v": 53.46872864687448,
+   "luminanceToile": 0.21206948749260476,
+   "luminanceCentre": 0.21206948749260476,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.310887345099992
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0033-toile.png",
+   "temps": 3.6,
+   "phase": "course",
+   "horloge": 9.425000000000018,
+   "lumiere": 1.3119581102764206,
+   "s": 4447.10519127682,
+   "v": 53.71680429902671,
+   "luminanceToile": 0.20786736451681226,
+   "luminanceCentre": 0.20786736451681226,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3119581102764206
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0034-toile.png",
+   "temps": 3.7,
+   "phase": "course",
+   "horloge": 9.525000000000013,
+   "lumiere": 1.3129030572280143,
+   "s": 4452.484909509461,
+   "v": 54.05323492924988,
+   "luminanceToile": 0.22773143495532405,
+   "luminanceCentre": 0.22773143495532405,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3129030572280143
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0035-toile.png",
+   "temps": 3.8,
+   "phase": "course",
+   "horloge": 9.625000000000007,
+   "lumiere": 1.3137369699859025,
+   "s": 4457.901519164709,
+   "v": 54.393070876510514,
+   "luminanceToile": 0.2058788921298156,
+   "luminanceCentre": 0.2058788921298156,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3137369699859025
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0036-toile.png",
+   "temps": 3.9,
+   "phase": "course",
+   "horloge": 9.725000000000001,
+   "lumiere": 1.3144728954117646,
+   "s": 4463.3543760826215,
+   "v": 54.742730530348,
+   "luminanceToile": 0.2215761113170919,
+   "luminanceCentre": 0.2215761113170919,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3144728954117646
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0037-toile.png",
+   "temps": 4,
+   "phase": "course",
+   "horloge": 9.824999999999996,
+   "lumiere": 1.315122347320621,
+   "s": 4468.842519088237,
+   "v": 55.09436528689845,
+   "luminanceToile": 0.20142267826194632,
+   "luminanceCentre": 0.20142267826194632,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.315122347320621
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0038-toile.png",
+   "temps": 4.1,
+   "phase": "course",
+   "horloge": 9.92499999999999,
+   "lumiere": 1.3156954866185646,
+   "s": 4474.365282122046,
+   "v": 55.44069052531868,
+   "luminanceToile": 0.22741929973827743,
+   "luminanceCentre": 0.22741929973827743,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3156954866185646
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0039-toile.png",
+   "temps": 4.2,
+   "phase": "course",
+   "horloge": 10.024999999999984,
+   "lumiere": 1.3162012802737493,
+   "s": 4479.921985423918,
+   "v": 55.78292426207079,
+   "luminanceToile": 0.21813391715529165,
+   "luminanceCentre": 0.21813391715529165,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3162012802737493
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0040-toile.png",
+   "temps": 4.3,
+   "phase": "course",
+   "horloge": 10.124999999999979,
+   "lumiere": 1.3166476416077968,
+   "s": 4485.512549594536,
+   "v": 56.122221026808866,
+   "luminanceToile": 0.22120092842528347,
+   "luminanceCentre": 0.22120092842528347,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3166476416077968
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0041-toile.png",
+   "temps": 4.4,
+   "phase": "course",
+   "horloge": 10.224999999999973,
+   "lumiere": 1.317041554102527,
+   "s": 4491.137180220132,
+   "v": 56.455773700916836,
+   "luminanceToile": 0.1998934583760132,
+   "luminanceCentre": 0.1998934583760132,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.317041554102527
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0042-toile.png",
+   "temps": 4.5,
+   "phase": "course",
+   "horloge": 10.324999999999967,
+   "lumiere": 1.3173891806590161,
+   "s": 4496.795298548346,
+   "v": 56.78320360219363,
+   "luminanceToile": 0.2168141697093408,
+   "luminanceCentre": 0.2168141697093408,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3173891806590161
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0043-toile.png",
+   "temps": 4.6,
+   "phase": "course",
+   "horloge": 10.424999999999962,
+   "lumiere": 1.3176959600183737,
+   "s": 4502.486393456458,
+   "v": 57.107741044561514,
+   "luminanceToile": 0.2235011604696507,
+   "luminanceCentre": 0.2235011604696507,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3176959600183737
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0044-toile.png",
+   "temps": 4.7,
+   "phase": "course",
+   "horloge": 10.524999999999956,
+   "lumiere": 1.3179666918527837,
+   "s": 4508.210002011507,
+   "v": 57.431100826221794,
+   "luminanceToile": 0.213902356534603,
+   "luminanceCentre": 0.213902356534603,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3179666918527837
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0045-toile.png",
+   "temps": 4.8,
+   "phase": "course",
+   "horloge": 10.62499999999995,
+   "lumiere": 1.3182056118580816,
+   "s": 4513.9657212399725,
+   "v": 57.75100025442238,
+   "luminanceToile": 0.20391880586595063,
+   "luminanceCentre": 0.20391880586595063,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3182056118580816
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0046-toile.png",
+   "temps": 4.9,
+   "phase": "course",
+   "horloge": 10.724999999999945,
+   "lumiere": 1.3184164580227224,
+   "s": 4519.752952420851,
+   "v": 58.066270268120036,
+   "luminanceToile": 0.20220622378825434,
+   "luminanceCentre": 0.20220622378825434,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3184164580227224
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0047-toile.png",
+   "temps": 5,
+   "phase": "course",
+   "horloge": 10.824999999999939,
+   "lumiere": 1.31860252910994,
+   "s": 4525.571402898378,
+   "v": 58.377980053794246,
+   "luminanceToile": 0.22728103952572132,
+   "luminanceCentre": 0.22728103952572132,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.31860252910994
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0048-toile.png",
+   "temps": 5.1,
+   "phase": "course",
+   "horloge": 10.924999999999933,
+   "lumiere": 1.31876673626807,
+   "s": 4531.420763036589,
+   "v": 58.68665485606382,
+   "luminanceToile": 0.21130080285506517,
+   "luminanceCentre": 0.21130080285506517,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.31876673626807
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0049-toile.png",
+   "temps": 5.2,
+   "phase": "course",
+   "horloge": 11.024999999999928,
+   "lumiere": 1.3189116485765018,
+   "s": 4537.300880887142,
+   "v": 58.99123418302089,
+   "luminanceToile": 0.20662887477921102,
+   "luminanceCentre": 0.20662887477921102,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3189116485765018
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0050-toile.png",
+   "temps": 5.3,
+   "phase": "course",
+   "horloge": 11.124999999999922,
+   "lumiere": 1.3190395332398392,
+   "s": 4543.211289946354,
+   "v": 59.291556826163465,
+   "luminanceToile": 0.20163983897386453,
+   "luminanceCentre": 0.20163983897386453,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3190395332398392
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0051-toile.png",
+   "temps": 5.4,
+   "phase": "course",
+   "horloge": 11.224999999999916,
+   "lumiere": 1.3191523910591227,
+   "s": 4549.142833804395,
+   "v": 59.2897364513594,
+   "luminanceToile": 0.2291218523722976,
+   "luminanceCentre": 0.2291218523722976,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3191523910591227
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0052-toile.png",
+   "temps": 5.5,
+   "phase": "course",
+   "horloge": 11.32499999999991,
+   "lumiere": 1.3142606028084785,
+   "s": 4555.064015029366,
+   "v": 59.36074876958663,
+   "luminanceToile": 0.2135102940936323,
+   "luminanceCentre": 0.2135102940936323,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.3142606028084785
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0053-toile.png",
+   "temps": 5.6,
+   "phase": "course",
+   "horloge": 11.424999999999905,
+   "lumiere": 1.2912325860428115,
+   "s": 4561.009467058926,
+   "v": 59.62033757866625,
+   "luminanceToile": 0.20944484392863272,
+   "luminanceCentre": 0.20944484392863272,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2912325860428115
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0054-toile.png",
+   "temps": 5.7,
+   "phase": "course",
+   "horloge": 11.524999999999899,
+   "lumiere": 1.2483500775452652,
+   "s": 4566.980808482778,
+   "v": 59.87927646518008,
+   "luminanceToile": 0.2083427077510655,
+   "luminanceCentre": 0.2083427077510655,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.2483500775452652
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0055-toile.png",
+   "temps": 5.8,
+   "phase": "course",
+   "horloge": 11.624999999999893,
+   "lumiere": 1.1929516077085829,
+   "s": 4572.981827039164,
+   "v": 60.1344780613018,
+   "luminanceToile": 0.237285692226348,
+   "luminanceCentre": 0.237285692226348,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.1929516077085829
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0056-toile.png",
+   "temps": 5.9,
+   "phase": "course",
+   "horloge": 11.724999999999888,
+   "lumiere": 1.139096538304833,
+   "s": 4579.013570742607,
+   "v": 60.38958565361136,
+   "luminanceToile": 0.19369421406896736,
+   "luminanceCentre": 0.19369421406896736,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.139096538304833
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0057-toile.png",
+   "temps": 6,
+   "phase": "course",
+   "horloge": 11.824999999999882,
+   "lumiere": 1.0996670248878393,
+   "s": 4585.081903573871,
+   "v": 60.63759569089214,
+   "luminanceToile": 0.18421447358854662,
+   "luminanceCentre": 0.18421447358854662,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0996670248878393
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0058-toile.png",
+   "temps": 6.1,
+   "phase": "course",
+   "horloge": 11.924999999999876,
+   "lumiere": 1.071414543963874,
+   "s": 4591.176869166184,
+   "v": 60.88656161572013,
+   "luminanceToile": 0.18030403635615347,
+   "luminanceCentre": 0.18030403635615347,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.071414543963874
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0059-toile.png",
+   "temps": 6.2,
+   "phase": "course",
+   "horloge": 12.02499999999987,
+   "lumiere": 1.0511707567804642,
+   "s": 4597.297043856852,
+   "v": 61.12158050443342,
+   "luminanceToile": 0.18197098140876156,
+   "luminanceCentre": 0.18197098140876156,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0511707567804642
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0060-toile.png",
+   "temps": 6.3,
+   "phase": "course",
+   "horloge": 12.124999999999865,
+   "lumiere": 1.0366654494189587,
+   "s": 4603.438366177463,
+   "v": 61.33471013615074,
+   "luminanceToile": 0.18572264481345563,
+   "luminanceCentre": 0.18572264481345563,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0366654494189587
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0061-toile.png",
+   "temps": 6.4,
+   "phase": "course",
+   "horloge": 12.22499999999986,
+   "lumiere": 1.0262719425249434,
+   "s": 4609.600054304541,
+   "v": 61.538168197265335,
+   "luminanceToile": 0.1948859886663434,
+   "luminanceCentre": 0.1948859886663434,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0262719425249434
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0062-toile.png",
+   "temps": 6.5,
+   "phase": "course",
+   "horloge": 12.324999999999854,
+   "lumiere": 1.0188246694087169,
+   "s": 4615.787602249155,
+   "v": 61.76183339341304,
+   "luminanceToile": 0.1934814862108074,
+   "luminanceCentre": 0.1934814862108074,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0188246694087169
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0063-toile.png",
+   "temps": 6.6,
+   "phase": "course",
+   "horloge": 12.424999999999848,
+   "lumiere": 1.0134884650425462,
+   "s": 4621.990114904776,
+   "v": 61.999144044831176,
+   "luminanceToile": 0.19315667369718656,
+   "luminanceCentre": 0.19315667369718656,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0134884650425462
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0064-toile.png",
+   "temps": 6.7,
+   "phase": "course",
+   "horloge": 12.524999999999842,
+   "lumiere": 1.0096649075345643,
+   "s": 4628.214386186159,
+   "v": 62.24332704693594,
+   "luminanceToile": 0.19345340362329286,
+   "luminanceCentre": 0.19345340362329286,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0096649075345643
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0065-toile.png",
+   "temps": 6.8,
+   "phase": "course",
+   "horloge": 12.624999999999837,
+   "lumiere": 1.0069252088623157,
+   "s": 4634.4592559189805,
+   "v": 62.48495957382754,
+   "luminanceToile": 0.19349092104194845,
+   "luminanceCentre": 0.19349092104194845,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0069252088623157
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0066-toile.png",
+   "temps": 6.9,
+   "phase": "course",
+   "horloge": 12.724999999999831,
+   "lumiere": 1.0049621289821122,
+   "s": 4640.72417146427,
+   "v": 62.71874771090711,
+   "luminanceToile": 0.19416112276674183,
+   "luminanceCentre": 0.19416112276674183,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0049621289821122
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0067-toile.png",
+   "temps": 7,
+   "phase": "course",
+   "horloge": 12.824999999999825,
+   "lumiere": 1.003555520782789,
+   "s": 4647.008528697501,
+   "v": 62.94068827188424,
+   "luminanceToile": 0.19523127367455692,
+   "luminanceCentre": 0.19523127367455692,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.003555520782789
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0068-toile.png",
+   "temps": 7.1,
+   "phase": "course",
+   "horloge": 12.92499999999982,
+   "lumiere": 1.0025476419662642,
+   "s": 4653.311988406711,
+   "v": 63.151333377779686,
+   "luminanceToile": 0.19504981866969862,
+   "luminanceCentre": 0.19504981866969862,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0025476419662642
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0069-toile.png",
+   "temps": 7.2,
+   "phase": "course",
+   "horloge": 13.024999999999814,
+   "lumiere": 1.00182546523696,
+   "s": 4659.634045093697,
+   "v": 63.35490959094887,
+   "luminanceToile": 0.19469101437280198,
+   "luminanceCentre": 0.19469101437280198,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.00182546523696
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0070-toile.png",
+   "temps": 7.3,
+   "phase": "course",
+   "horloge": 13.124999999999808,
+   "lumiere": 1.0013080029986459,
+   "s": 4665.973451972835,
+   "v": 63.55761363241052,
+   "luminanceToile": 0.1952775311484954,
+   "luminanceCentre": 0.1952775311484954,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.0013080029986459
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  },
+  {
+   "fichier": "0071-toile.png",
+   "temps": 7.4,
+   "phase": "course",
+   "horloge": 13.224999999999802,
+   "lumiere": 1.000937225102854,
+   "s": 4672.332616712261,
+   "v": 63.76353924984364,
+   "luminanceToile": 0.195107578288951,
+   "luminanceCentre": 0.195107578288951,
+   "noir": 0,
+   "drawsPrincipal": [
+    1.000937225102854
+   ],
+   "drawsGlaces": [
+    null
+   ]
+  }
+ ],
+ "erreurs": [],
+ "demarrage": {
+  "pret": true,
+  "ecran": "titre",
+  "type": null,
+  "etape": null,
+  "preparation": false
+ },
+ "physx": {
+  "disponible": true,
+  "ready": true,
+  "version": "5.12.0"
+ },
+ "referenceJeu": {
+  "graine": 17017,
+  "circuit": 5,
+  "circuitId": "route-des-cimes",
+  "graineCircuit": 181,
+  "mode": "solo",
+  "qualite": "high",
+  "anticrenelage": "profil",
+  "ombres": "profil",
+  "vegetation": "profil",
+  "faune": "profil",
+  "horizon": "profil",
+  "definition": "profil",
+  "reflets": "profil",
+  "halo": "profil",
+  "optimisations": "profil",
+  "matieres": "profil",
+  "foule": "profil",
+  "moment": "nuit",
+  "saison": "ete",
+  "difficulte": 1,
+  "tours": 3,
+  "pilote": true,
+  "vue": "cockpit",
+  "vue2": "cockpit",
+  "partage": "haut-bas",
+  "retro": "oui",
+  "meteo": "soleil",
+  "forcePluie": "forte",
+  "mouille": 0,
+  "depart": 4265,
+  "vitesse": 50,
+  "decor": "enrichi",
+  "tunnel": {
+   "debut": 4276.56945810762,
+   "fin": 4581.28921322728
+  }
+ },
+ "environnement": {
+  "backend": "webgl2",
+  "composition": false,
+  "gpuModeste": false,
+  "resolution": [
+   960,
+   540
+  ]
+ }
+}
