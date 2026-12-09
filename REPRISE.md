@@ -1,5 +1,15 @@
 # BITUME — reprise courte
 
+## 9 décembre 2026, revue des brouillons S2 et S3 close — la production reste la 0.2.451
+
+Relecture du point 3 du relais du 5 décembre (`docs/reprise/MISSION-RELAIS-2026-12-05.md`) : les neuf commits
+S2 (lumière de la végétation) et S3 (bords des circuits) de `spark/mega-20261204`, confrontés au main 0.2.451.
+Verdict : **neuf jetés**, tous remplacés par des lots qualifiés — relais maillage→imposteur projeté et grain
+par arbre (0.2.445/0.2.447/0.2.448), soutènements en pierre fermant le dessous du circuit sur tous les
+circuits (0.2.447/0.2.449, 54 empreintes identiques), tapis d'herbe GPU supprimant la bascule prairie (0.2.451).
+Rien fusionné, rien déployé, branche conservée comme histoire. Revue complète et preuves documentaires :
+[`docs/reprise/REVENUE-S2-S3-2026-12-09.md`](docs/reprise/REVENUE-S2-S3-2026-12-09.md).
+
 ## 7 décembre 2026, BITUME 0.2.451 en production
 
 `Fine ×10` sur **tous les circuits** (étalonné d'abord sur le Circuit des Longues Ombres), classement automatique du Mac Apple Silicon en **`Moyenne`** (~60 FPS stables, `REVISION = 8`, `src/autoconfig.js`, `src/banc-configuration.js`) et cartes desktop **RTX 5060–5090** en **`Fine`/`Extra`**, gouverneur spatial d'équilibrage des triangles (`src/budget-triangles.js` : vue principale + glaces, hystérésis douce sans pop), herbe GPU sans aucun pop devant le nez (`src/herbe-gpu.js` : tore `512×512` sur 108 m, tri par distance `d2` avec garantie 0–35 m, 4 200 à 5 600 tuiles × 3 sous-brins ≈ 1,1 M+ brins courbes, suppression des rangs grossiers `prairie-proche` / `herbes-val` sous tapis GPU), sols herbeux accordés à la teinte de l'herbe jusqu'à 6 000 m (`25.125` `organicSoil` + `soilBlades`, y compris terrains dédiés Larche/Marseille) et généralisation des recettes procédurales FERRO anti-cartoon (`21.125` asphalte gommé sur trajectoire, `22` béton patiné, `23` roche stratifiée + lichen dont Pont de la Gorge et rochers, `24` tôle peinte écaillée et publicités délavées, PCSS actif en `Fine`, définition Native 4K/Retina débridée en `Fine`, relais arbres 420 m, flore/faune/colonies/public ×10). 295/295 suites vertes (`p62` intact, [rapport, profils Retina M5 et 6 paires de captures avant/après](docs/reprise/rapports/spark-longues-ombres-2026-12-06/RAPPORT.md)). Commit `9f38ef5`, qualification GitHub verte ([run 47717292207](https://github.com/M4D135/bitume/actions/runs/47717292207)), déployé sur `bitume.estrasse.fr` (sha256 `af2110f0c250922b`, salon actif) ; retour arrière possible vers `0.2.450` (`82be801`) et `0.2.449` (`fc49d91`) sur `amiga`.

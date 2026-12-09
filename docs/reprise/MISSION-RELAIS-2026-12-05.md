@@ -16,6 +16,7 @@ David, 5 décembre : « go full spark et full chatgpt ». Le quota hebdomadaire 
    - supprimer `src/voiture-205.js`, `src/voiture-205-data.js` et leur ligne dans `MODULES` de `construire.py`, `tools/preparer-205.mjs`, `verifications/conduite-205.test.mjs`, `physique-205.test.mjs`, `voiture-205.test.mjs`, `.github/workflows/qualification-205-gti.yml`, `qualification-ciel-205.yml` et `modeles/peugeot-205-gti/` ;
    - la monoplace ne change en rien : mêmes paramètres, mêmes suites vertes.
 3. Relire les brouillons S2 et S3 du Spark, commit par commit : garder ou jeter, en disant pourquoi. Rien ne fusionne qui change l'image sans captures avant et après, ni ce qui change la physique sans empreinte identique.
+   **Clos le 9 décembre 2026** — revue faite commit par commit contre le main 0.2.451 : S2 et S3 jetés, tous remplacés par les lots qualifiés 0.2.445–0.2.451 ; rien ne fusionne. Détails et preuves : [REVENUE-S2-S3-2026-12-09.md](REVENUE-S2-S3-2026-12-09.md).
 
 ## Règles du dépôt
 
