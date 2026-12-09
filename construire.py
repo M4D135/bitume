@@ -122,6 +122,7 @@ MODULES = [
     'realisateur.js',
     'pluie-webgpu.js',
     'meteo.js',
+    'grele.js',  # grêle : grêlons dans l'air, tapis au sol qui fond en eau (lot M2, 9 décembre 2026)
     'saute-vent-webgpu.js',
     'visiere-optique.js',  # optique procédurale sur la scène courante, hors modules FERRO verrouillés
     'vitre.js',
