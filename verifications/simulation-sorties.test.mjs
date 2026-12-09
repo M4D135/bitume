@@ -107,7 +107,11 @@ verifier('circuit.echantillon : la sortie fournie reçoit les valeurs de l’obj
 });
 
 verifier('conduite.pas : les événements versés dans la sortie sont ceux du tableau neuf, état identique', () => {
-  const c = circuit('haut-col');
+  // Lot p64 (piste vivante) : chaque voiture conduit sa propre chaussée — comme dans le jeu, une
+  // séance une chaussée, et la chaussée vit des dépôts (le premier lecteur verrait les caoutchoucs
+  // du second sur un tracé partagé). Tracé jumeau (même graine, même relief) : mêmes commandes,
+  // mêmes événements, même état au bit près. Aucune assertion n'est relâchée.
+  const c = circuit('haut-col'), c2 = circuit('haut-col');
   const deux = () => { const e = B.conduite.creer(40, 0); e.pneus = B.conduite.pneusConseilles(0); e.degats = B.degats.creer(); return e; };
   const e1 = deux(), e2 = deux(), sortie = [], DEJA = { type: 'deja-la' }, types = new Set();
   for (let k = 0; k < 120 * 45; k++) {
@@ -122,7 +126,7 @@ verifier('conduite.pas : les événements versés dans la sortie sont ceux du ta
     if (t >= 38) { cmd.gaz = t < 41 ? 0 : .5; cmd.frein = t < 41 ? 1 : 0; cmd.marcheArriere = true; }
     const ev1 = B.conduite.pas(e1, cmd, c, DT);
     sortie.length = 0; sortie.push(DEJA);
-    const ev2 = B.conduite.pas(e2, cmd, c, DT, false, sortie);
+    const ev2 = B.conduite.pas(e2, cmd, c2, DT, false, sortie);
     assert.equal(ev2, sortie, 'la sortie fournie est le tableau rendu');
     assert.equal(sortie[0], DEJA, 'la sortie est complétée, jamais vidée par la conduite');
     memes(ev1, sortie.slice(1), `pas ${k}, événements`);
