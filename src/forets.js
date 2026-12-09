@@ -4,12 +4,16 @@
 (function(B) {
   'use strict';
   const VARIANTES=3, SUJETS=128, ADULTES=5, MAILLE=100, PAS=12;
-  const TYPES=['feuillu','pin','sapin'];
-  const PALETTES=[[.15,.28,.085],[.14,.24,.085],[.065,.16,.087]];
+  // T4 : le bouleau rejoint les trois essences du décor pour les parcelles forestières.
+  // Islande (Landes-Noire) et Écosse (Route sans fin) plantent désormais leur bouleau
+  // nain ou ses bois clairs au lieu d'un feuillu générique ; aucun volume de collision
+  // ne dépend du semis, la géométrie PhysX des parcelles est inchangée.
+  const TYPES=['feuillu','pin','sapin','bouleau'];
+  const PALETTES=[[.15,.28,.085],[.14,.24,.085],[.065,.16,.087],[.185,.30,.095]];
   const MILIEUX={
     foret:[0,11],pacifique:[2,18],fjord:[2,10],montagne:[2,9],cimes:[2,8],larche:[2,11],
     cote:[1,8],marseille:[1,7],corail:[0,9],asie:[0,10],baikal:[2,11],ovale:[0,8],
-    islande:[0,3.8],sierra:[1,5],desert:[1,3.8],ecosse:[0,5],carpates:[2,12],andes:[0,5]
+    islande:[3,3.8],sierra:[1,5],desert:[1,3.8],ecosse:[3,5],carpates:[2,12],andes:[0,5]
   };
   function bruit(x,z,g) {
     let v=Math.imul(x,73856093)^Math.imul(z,19349663)^g;
@@ -26,9 +30,10 @@
     const h=(adulte?.62:.12)+(adulte?.36:.44)*bruit(i,v,503);
     return {x:x-.5,z:z-.5,h,angle:bruit(i,v,611)*Math.PI*2};
   }
-  const ESSENCES=['feuillu','pin','conifere'];
-  const EPAISSEUR=[.87,.91,.65];
-  const ECORCE=[[.23,.16,.105],[.32,.19,.095],[.19,.145,.105]];
+  const ESSENCES=['feuillu','pin','conifere','bouleau'];
+  const EPAISSEUR=[.87,.91,.65,.74];
+  // Écorce claire du bouleau, nettement plus pâle que les trois bois sombres.
+  const ECORCE=[[.23,.16,.105],[.32,.19,.095],[.19,.145,.105],[.58,.56,.50]];
   const unite=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d);};
   const produit=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const avancer=(a,b,t)=>a.map((x,k)=>x+b[k]*t);
@@ -67,13 +72,14 @@
       triangle(feuilles,a,gauche,pointe,true);triangle(feuilles,a,pointe,droite,true);
     }
     tige(pied,coude,.023,.013);tige(coude,cime,.014,0);
-    const sapin=type==='sapin',pin=type==='pin';
-    const nb=sapin?(grand?11:7):(grand?7:4);
+    const sapin=type==='sapin',pin=type==='pin',boule=type==='bouleau';
+    const nb=sapin?(grand?11:7):boule?(grand?6:4):(grand?7:4);
     for(let i=0;i<nb;i++){
       const rang=(i+.45)/nb,az=angle+i*2.39996323+.35*bruit(i,g,215);
-      const niveau=sapin?.19+.72*rang:pin?.50+.38*rang:.31+.55*rang;
+      // Le bouleau jeune garde un port étroit et montant, entre le feuillu et le pin.
+      const niveau=sapin?.19+.72*rang:pin?.50+.38*rang:boule?.27+.60*rang:.31+.55*rang;
       const a=niveau<(coude[1]+.5)?entre(pied,coude,niveau/(coude[1]+.5)):entre(coude,cime,(niveau-coude[1]-.5)/(.48-coude[1]));
-      const largeur=sapin?.34*(1-.82*rang):pin?.24+.075*Math.sin(rang*2.8):.19+.105*Math.sin(rang*2.9);
+      const largeur=sapin?.34*(1-.82*rang):pin?.24+.075*Math.sin(rang*2.8):boule?.15+.085*Math.sin(rang*2.9):.19+.105*Math.sin(rang*2.9);
       const bout=[a[0]+Math.cos(az)*largeur,a[1]+(sapin?-.055:pin?.055:.13),a[2]+Math.sin(az)*largeur];
       tige(a,bout,grand?.011:.008,0);
       if(sapin){
@@ -84,7 +90,7 @@
           limbe(b,az+signe*(.66-.1*j),largeur*(.60-.04*j),w,-.007,.043);
         }
       }else{
-        const n=grand?5:4,taille=pin?.12:.115,w=pin?.029:.045;
+        const n=grand?5:4,taille=pin?.12:boule?.10:.115,w=pin?.029:boule?.036:.045;
         for(let j=0;j<n;j++){
           const signe=j%2?1:-1,b=entre(a,bout,.24+j*.75/(n-1));
           const dir=az+signe*(.68+.54*(1-j/n));
@@ -138,6 +144,13 @@
       globalThis.FRender.forme(nom(t,v,mode,true),m.bois);
       globalThis.FRender.forme(nom(t,v,mode,false),m.feuilles);
     }
+  }
+  // Le bouleau n'est pas une essence du décor : l'installateur de botanique ne le couvre pas.
+  // Les parcelles ne le dessinent qu'en low et medium, squelette hivernal nu compris.
+  if(B.botanique&&globalThis.FRender?.forme)for(let v=0;v<VARIANTES;v++)for(const q of ['low','medium']){
+    for(const partie of ['bois','feuillage','clair'])
+      globalThis.FRender.forme(B.botanique.nomForme('bouleau',false,q,partie,v),B.botanique.forme('bouleau',false,q,partie,v));
+    globalThis.FRender.forme(B.botanique.nomFormeNue(false,q,v,'bouleau'),B.botanique.formeNue(false,q,v,'bouleau'));
   }
 
   // À la résolution d'une glace, des bouquets ouverts représentent les groupes
@@ -216,8 +229,18 @@
     return {largeur,profondeur,centre,ay,rotation:B.decor.angles(ax,ay,az)};
   }
 
+  // « Rideau vert aplati » : les houppiers d'une même parcelle n'avaient d'abord
+  // qu'une luminance propre (teinte). Chaque sujet reçoit maintenant une teinte élargie
+  // et un écart de teinte par canal, de moyenne exactement 1 : le contraste entre
+  // voisins augmente sans dériver la luminance moyenne de la forêt, ni le triangle,
+  // ni l'appel de dessin. Les amplitudes viennent des captures à poses identiques :
+  // ±5 % ne rendait que 3/255 d'écart maximal, ±10/13/9 % que 5/255, car AgX et le
+  // brouillard compressent l'albédo à mi-distance ; les valeurs ci-dessous visent un
+  // écart rendu de l'ordre de 10/255 entre deux houppiers voisins, dans la variation
+  // naturelle d'un peuplement (soleil, ombrage, âge).
   const REPARTITIONS=Array.from({length:VARIANTES},(_,v)=>Array.from({length:SUJETS},(_,i)=>({
-    ...sujet(i,v),teinte:.84+.29*bruit(i,v,719),largeur:.88+.21*bruit(i,v,7193)
+    ...sujet(i,v),teinte:.72+.53*bruit(i,v,719),largeur:.88+.21*bruit(i,v,7193),
+    decal:[1+.13*(2*bruit(i,v,733)-1),1+.17*(2*bruit(i,v,741)-1),1+.11*(2*bruit(i,v,757)-1)]
   })));
   const DIFFERES=new WeakMap();
   if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<TYPES.length;type++)for(let v=0;v<VARIANTES;v++){
@@ -274,7 +297,7 @@
         for(let i=0;i<(detail?SUJETS:ADULTES);i++){
           const a=REPARTITIONS[v][i],h=H*a.h,w=h*EPAISSEUR[type]*a.largeur;
           const pied=racine.map((x,k)=>x+ax[k]*(a.x*L)+az[k]*(a.z*D));pied[1]+=h*.5;
-          poser('glace',pied,[0,a.angle,0],[w,h,w],col.map(x=>x*a.teinte*(i<ADULTES?1:.92)));
+          poser('glace',pied,[0,a.angle,0],[w,h,w],col.map((x,k)=>x*a.teinte*(i<ADULTES?1:.92)*a.decal[k]));
         }
       }
       if(typeof WeakRef==='function'){if(detail)proche=new WeakRef(objets);else loin=new WeakRef(objets);}
@@ -307,15 +330,15 @@
           if(adulte&&!loin){
             const q=lot.leger?'low':'medium';
             const forme=partie=>B.botanique.nomForme(e,false,q,partie,v);
-            matiere(lot.nu?B.botanique.nomFormeNue(false,q,v):forme('bois'),p,r,s,26,ECORCE[type]);
+            matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,26,ECORCE[type]);
             if(!lot.nu){
-              matiere(forme('feuillage'),p,r,s,27,col.map(x=>x*a.teinte*.84));
-              matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)));
+              matiere(forme('feuillage'),p,r,s,27,col.map((x,k)=>x*a.teinte*.84*a.decal[k]));
+              matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)*a.decal[k]));
             }
           }else{
             const age=adulte?(lot.lisiere?'lisiere':'loin'):a.h>.44?'jeune':'pousse';
             matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,26,ECORCE[type]);
-            if(!lot.nu)matiere(nom(t,v,age,false),p,r,s,27,col.map(x=>x*a.teinte*(adulte?1:.92)));
+            if(!lot.nu)matiere(nom(t,v,age,false),p,r,s,27,col.map((x,k)=>x*a.teinte*(adulte?1:.92)*a.decal[k]));
           }
         }
       }
@@ -396,7 +419,7 @@
         }
         const h=stature*(.66+.48*hasard),p=sol.centre.map((t,j)=>t+sol.ay[j]*h*.5);
         let col=PALETTES[type];
-        if(saison)col=B.saisons.teinte(B.saisons.profil(saison.id,theme),type===0?'feuillage-caduque':'feuillage-persistant',col,x,z);
+        if(saison)col=B.saisons.teinte(B.saisons.profil(saison.id,theme),(type===0||type===3)?'feuillage-caduque':'feuillage-persistant',col,x,z);
         const ton=.55+.47*hasard;
         cellule.semis.push(...p,...sol.rotation,sol.largeur,h,sol.profondeur,...col.map(t=>t*ton));
         // Les racines occupent le triangle. Les arbres poussent à la verticale.
@@ -414,7 +437,7 @@
     const resultat=[];
     for(const c0 of cellules.values()){
       const centre=c0.min.map((n,j)=>(n+c0.max[j])*.5);
-      const lot={foret:true,lisiere:c0.lisiere,typeForet:c0.type,varianteForet:c0.v,nu:froid&&c0.type===0,
+      const lot={foret:true,lisiere:c0.lisiere,typeForet:c0.type,varianteForet:c0.v,nu:froid&&(c0.type===0||c0.type===3),
         population:c0.semis.length/PAS*SUJETS,parcelles:c0.semis.length/PAS,
         objets:[],loin:[],detailLointain:true,centre,rayon:Math.hypot(...centre.map((v,k)=>v-c0.min[k])),
         leger,portee:leger?330:620,bascule:c0.lisiere?(leger?17:36):4,lodReferenceFov:60,lodReferenceHeight:1080};

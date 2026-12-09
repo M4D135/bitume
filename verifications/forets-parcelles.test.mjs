@@ -18,7 +18,7 @@ for(let v=0;v<F.VARIANTES;v++){
   assert.equal(racines.size,128);
 }
 const tailles=[];
-for(const type of ['feuillu','pin','sapin']){
+for(const type of ['feuillu','pin','sapin','bouleau']){
   const e=type==='sapin'?'conifere':type;
   const adulte=['bois','feuillage','clair'].reduce((n,k)=>n+R.shapes.get(B.botanique.nomForme(e,false,'medium',k,0)).length,0);
   const compte=age=>['','-bois'].reduce((n,s)=>n+R.shapes.get('futaie-'+type+'-0-'+age+s).length,0);
@@ -164,6 +164,40 @@ for(const [theme,type,essence] of [['cote',1,'pin'],['pacifique',2,'conifere']])
     assert.equal(o[0].shape,B.botanique.nomForme(essence,false,q==='low'?'low':'medium','bois',l.varianteForet));
     assert.deepEqual(o.slice(0,3).map(x=>x.mat),[26,27,27]);
     verifierEnveloppe(l);
+  }
+}
+// T4 : islande (Landes-Noire) et écosse (Route sans fin) plantent le bouleau.
+// Caduc comme le feuillu : nu en hiver, aiguilles jamais, mêmes chemins de pose.
+for(const theme of ['islande','ecosse']){
+  for(const q of ['low','high']){
+    const ete=F.construireEtapes({...circuit,theme},sol,batiments,axe,B.saisons.profil('ete',theme),
+      {vegetationQualite:q},null).next().value;
+    assert(ete.length,'des parcelles de bouleau pour '+theme);
+    assert(ete.every(l=>l.typeForet===3&&!l.nu));
+    const l=ete[0],o=l.preparerDetail().objets;
+    assert.equal(o[0].shape,B.botanique.nomForme('bouleau',false,q==='low'?'low':'medium','bois',l.varianteForet));
+    assert.deepEqual(o.slice(0,3).map(x=>x.mat),[26,27,27]);
+    verifierEnveloppe(l);
+    const hiver=F.construireEtapes({...circuit,theme},sol,batiments,axe,B.saisons.profil('hiver',theme),
+      {vegetationQualite:q},null).next().value;
+    assert(hiver.length);
+    assert(hiver.every(l=>l.typeForet===3&&l.nu));
+    assert(hiver.every(l=>l.preparerDetail().objets.every(x=>x.mat===26)));
+    assert(hiver.every(l=>F.lotMiroir(l).preparerLoin().every(x=>x.mat===26)));
+  }
+}
+// « Rideau vert aplati » : chaque sujet porte sa propre nuance (teinte élargie, écart
+// de teinte par canal de moyenne 1). Aucune valeur hors domaine, vraie diversité dans un lot.
+for(const l of peuple){
+  const couleurs=l.preparerDetail().objets.filter(x=>x.mat===27).map(x=>x.color);
+  assert(couleurs.length);
+  const distincts=new Set(couleurs.map(c=>c.join(',')));
+  assert(distincts.size>20,'les houppiers d’un lot ne partagent pas la même teinte');
+  for(const c of couleurs)for(const v of c){assert(Number.isFinite(v)&&v>=0&&v<=1.2,'teinte foliaire dans le domaine');}
+  const miroir=F.lotMiroir(l);
+  if(!miroir.preparerLoin().some(x=>x.shape.includes('parcelle'))){
+    assert.deepEqual(l.preparerLoin().filter(x=>x.mat===27).map(x=>x.color),
+      miroir.preparerLoin().filter(x=>x.mat===27).map(x=>x.color),'même nuance au miroir que dans la vue');
   }
 }
 
