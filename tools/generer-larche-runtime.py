@@ -20,6 +20,14 @@ DST = ROOT / 'src' / 'larche-vinadio-data.js'
 
 ALT_BASE = 880.0
 
+# Arrivée du lot vinadio-place (9 décembre 2026) : Piazza Vittorio Veneto de Vinadio, centre
+# projeté sur l'axe SS21. La sortie Via Roma (s = 32 249,33 ; altitude 889,46 m) est abandonnée,
+# sans rebouclage. Ces valeurs sont tenues dans src/larche-vinadio-data.js et
+# src/vinadio-place-data.js (provenance.arriveePlace) ; le générateur les reprend pour que
+# la regénération du runtime ne les annule pas.
+ARRIVEE_PLACE_S = 31851.8
+ARRIVEE_PLACE_ALT = 901.2
+
 
 def couverture_versants(origin_e, origin_n):
     """Filtrer les trois proportions séparément, sans masquer les classes minoritaires."""
@@ -171,12 +179,13 @@ def main():
             'format': tr['format'],
             'mesuresReelles': 'Axe OSM SS21 (1042 nœuds), altitudes Piemonte DTM 5m / IGN RGE Alti 1m, coupes ±15/±40 m, 6 tunnels/paravalanches, 16 ponts, 21 épingles, 8 villages, Lac de la Maddalena',
             'conventionsRuntime': 'Largeur chaussée 11 m (SS21 2 voies), radier interpolé linéairement entre portails sur tunnels/ponts, lissage local artefacts DTM5m > 14,5 %, dévers léger dérivé de courbure',
+            'arriveePlace': "Lot vinadio-place (9 décembre 2026) : la course finit sur la Piazza Vittorio Veneto de Vinadio — centre projeté sur l'axe SS21 à s = 31 851,80 m, chaussée à 901,20 m — et non à la sortie Via Roma (s = 32 249,33 ; 889,46 m), sans rebouclage. Valeurs tenues dans src/larche-vinadio-data.js et src/vinadio-place-data.js.",
         },
         'altitudeBaseM': ALT_BASE,
         'reliefVallee': relief,
         'altitudeDepartM': round(y_arr[0], 2),
-        'altitudeArriveeM': round(y_arr[tr['resume']['nbPointsCourse'] - 1], 2),
-        'longueurCourseM': round(tr['resume']['longueurPlanCourseM'], 2),
+        'altitudeArriveeM': ARRIVEE_PLACE_ALT,
+        'longueurCourseM': ARRIVEE_PLACE_S,
         'longueurTotaleM': round(tr['resume']['longueurPlanAvecDecelerationM'], 2),
         'x10': x10,
         'z10': z10,

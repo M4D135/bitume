@@ -30,7 +30,7 @@
       ] },
     { id: 'route-des-cimes', nom: 'Lacets de l’Aiglière', lieu: 'Grand col alpin · cirque de l’Aiglière', theme: 'montagne', graine: 181, longueur: 9697.52858032384, partition: 'route-des-cimes',
       sauts: { nombre: 1, penteMax: .1 } },
-    { id: 'larche', nom: 'Descente des Freins Chauds', lieu: 'Grand col alpin · plaquettes en surchauffe', theme: 'montagne', graine: 210, longueur: 32816.81, distanceCourse: 32249.33, ouvert: true, sauts: 3 },
+    { id: 'larche', nom: 'Descente des Freins Chauds', lieu: 'Grand col alpin · plaquettes en surchauffe', theme: 'montagne', graine: 210, longueur: 32816.81, distanceCourse: 31851.8, ouvert: true, sauts: 3 },
     { id: 'baikal', nom: 'Circuit de la Glace Vive', lieu: 'Lac Baïkal · rives gelées et tremplin', theme: 'baikal', graine: 179, longueur: 5400, sauts: 1 },
     { id: 'ovale-des-forges', nom: 'Autodrome des Alizés', lieu: 'Caraïbes · speedway de plage, quatre virages relevés à 40°',
       theme: 'ovale', graine: 347, longueur: 1600, partition: 'ovale-des-forges' },
@@ -2392,8 +2392,9 @@
       const furie = B.conditionsCourse.FURIES_PLUIE?.[force] || 0;
       if (furie > 0) { m.furie = furie; m.phase = 'orage'; m.nuage = 1; m.prochainEclair = 1.6; }
     }
-    // Climat de saison (lot S1) : le tirage résolu apporte sa grêle et son vent à l'état de course.
-    const climat = k.climat;
+    // Climat de saison (lot S1) : le tirage résolu apporte sa grêle et son vent à l'état de course ;
+    // climatCoherent recalcule le climat sur la météo effective (plus de climat périmé d'une manche à l'autre).
+    const climat = B.conditionsCourse.climatCoherent(k);
     if (!k.mReelle && climat) {
       if (climat.grele > 0) m.grele = climat.grele;
       if (climat.vent > 0) m.vent = climat.vent;
@@ -2433,8 +2434,8 @@
     if (k.mReelle) return (k.mReelle.pluie > .02 ? neige ? 'neige' : k.mReelle.phase === 'orage' ? 'orage' : 'pluie'
       : k.mReelle.nuage > .65 ? 'couvert' : k.mReelle.nuage > .25 ? 'éclaircies' : 'soleil') + ' · réelle';
     const annonce = neige ? (nom === 'déluge' ? 'tempête de neige' : nom.replace('pluie', 'neige')) : nom;
-    // Climat de saison (lot S1) : la grêle tirée au sort est annoncée dans le conseil.
-    return k.climat && k.climat.grele > 0 ? annonce + ' et grêle' : annonce;
+    // Climat de saison (lot S1) : la grêle est annoncée dans le conseil, sur le climat résolu effectif.
+    return B.conditionsCourse.climatCoherent(k).grele > 0 ? annonce + ' et grêle' : annonce;
   }
   function annoncerCourse() {
     if (EL.role !== 'hote' || !EL.R) return;
@@ -4439,13 +4440,14 @@
     if (B.meteo) B.meteo.actuel = meteo;
     const P = profilDe(S);
     // Grêle (lot M2) : créée avec la séance, avancée à côté de la météo déléguée (jamais dans majMeteo) ;
-    // pas de grêle sur la Route sans fin, dont le décor glissant changerait sous le tapis.
-    if (B.grele && vueLourde(S) && !co.sansFin && scene && scene.decor) {
+    // la Route sans fin est gérée par l'adoption : le tapis et les grêlons suivent la fenêtre glissante.
+    if (B.grele && vueLourde(S) && scene && scene.decor) {
       if (!S.grele) S.grele = creationTardive('grele', B.grele.creer(co.c, scene.decor));
       if (dtImage > 0) {
         const pGrele = poses[S.suivie || 0] || poses[0];
-        const ctxGrele = S.greleContexte || (S.greleContexte = creationTardive('contexteAvancementGrele', { meteo: null, dt: 0, palier: 'high', x: 0, y: 0, z: 0 }));
+        const ctxGrele = S.greleContexte || (S.greleContexte = creationTardive('contexteAvancementGrele', { meteo: null, dt: 0, palier: 'high', x: 0, y: 0, z: 0, circuit: null, decor: null }));
         ctxGrele.meteo = meteo; ctxGrele.dt = dtImage; ctxGrele.palier = P.palier;
+        ctxGrele.circuit = co.c; ctxGrele.decor = scene.decor;
         if (pGrele) { ctxGrele.x = pGrele.x; ctxGrele.y = pGrele.y; ctxGrele.z = pGrele.z; }
         B.grele.avancer(S.grele, ctxGrele);
       }

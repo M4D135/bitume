@@ -217,11 +217,15 @@ test('départ réseau : hôte et invité reçoivent mêmes saison, météo, sole
 
 test('quatre forces manuelles restent stables pendant la course et mouillent progressivement la chaussée', () => {
   const f = fixture(), eaux = [];
-  for (const [forcePluie, valeur, nom] of [['fine', .2, 'fine'], ['moderee', .45, 'modérée'], ['forte', .75, 'forte'], ['tres_forte', 1, 'très forte']]) {
+  // Lot grele-suite (9 décembre 2026) : la pluie d'été est climatée comme au tirage aléatoire —
+  // elle hérite de la grêle de sa force (GRELES_PLUIE) et l'annonce porte « et grêle ».
+  // Changement de comportement assumé, signalé à David (rapport du lot).
+  for (const [forcePluie, valeur, nom, grele] of [['fine', .2, 'fine', .3], ['moderee', .45, 'modérée', .45], ['forte', .75, 'forte', .6], ['tres_forte', 1, 'très forte', .85]]) {
     const k = { saison: 'ete', moment: 'jour', meteo: 'pluie', forcePluie, mReelle: null, i: 0 };
     const S = { meteo: f.meteoPourConditions(k, 0, 10) };
     assert.equal(S.meteo.pluie, valeur); assert.equal(S.meteo.pluieFixe, valeur);
-    assert.equal(f.nomMeteoCourse(k), 'pluie ' + nom);
+    assert.equal(S.meteo.grele, grele, 'la grêle suit la force de la pluie choisie');
+    assert.equal(f.nomMeteoCourse(k), 'pluie ' + nom + ' et grêle');
     for (let n = 0; n < 200; n++) production.meteo.avancer(S, .1);
     assert.equal(S.meteo.pluie, valeur, forcePluie + ' ne revient pas vers 0,75');
     eaux.push(S.meteo.mouille);

@@ -51,6 +51,8 @@ MODULES = [
     'argentera-data.js',
     'pietraporzio.js',
     'larche-vinadio-decor.js',
+    'vinadio-place-data.js',  # vrais lieux de Vinadio relevés (BDTRE/OSM), gelés avec provenance (lot V2)
+    'vinadio-place.js',       # rendu procédural de la place et du bâti — aucun solide Physx ajouté
     'marseille.js',
     'marseille-decor.js',
     'destinations.js',

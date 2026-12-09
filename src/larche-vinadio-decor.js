@@ -1005,38 +1005,9 @@ function poser(c, outils) {
     }
   }
 
-  // 5. Vinadio & Fort Albertino (s ≈ 32100..32450)
+  // 5. Vinadio — le vrai fort Albertino, la place et le bâti sont modélisés par vinadio-place.js
+  // (lot V2, relevés BDTRE/OSM) ; seul le portique d'arrivée reste ici, il suit c.arrivee tout seul.
   {
-    const sFort = 32250;
-    const pos = getPos(sFort);
-    const tx = -Math.sin(pos.cap), tz = Math.cos(pos.cap);
-    const fx = pos.x + tx * 35, fz = pos.z + tz * 35;
-    if (!estSurRoute(fx, fz)) {
-      const fy = terr ? terr.sol(fx, fz) : pos.y;
-      // Muraille bastionnée
-      const muraille = { forme: 'box', taille: [60, 8, 4], pos: [fx, fy + 4, fz], angles: [0, -pos.cap, 0], mat: 'pierre', couleur: [0.68, 0.62, 0.48] };
-      add(objets, true, fx, fz, muraille);
-      if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(muraille, 'box', 2);
-      // Tours d'angle
-      for (const cote of [-1, 1]) {
-        const tX = fx + Math.cos(pos.cap) * 30 * cote;
-        const tZ = fz + Math.sin(pos.cap) * 30 * cote;
-        const tY = terr ? terr.sol(tX, tZ) : fy;
-        const tour = { forme: 'cylinder', taille: [3, 12, 3], pos: [tX, tY + 6, tZ], angles: [0, 0, 0], mat: 'pierre', couleur: [0.65, 0.60, 0.46] };
-        add(objets, true, tX, tZ, tour);
-        if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(tour, 'cylinder', 2);
-      }
-      // Créneaux
-      if (!isLow) {
-        for (let cr = 0; cr < 12; cr++) {
-          const crX = fx + Math.cos(pos.cap) * (cr - 6) * 5;
-          const crZ = fz + Math.sin(pos.cap) * (cr - 6) * 5;
-          const crY = terr ? terr.sol(crX, crZ) : fy;
-          const creneau = { forme: 'box', taille: [1.5, 1.5, 1.5], pos: [crX, crY + 8.75, crZ], angles: [0, -pos.cap, 0], mat: 'pierre', couleur: [0.65, 0.60, 0.46] };
-          add(objets, true, crX, crZ, creneau);
-        }
-      }
-    }
     // Portique d'arrivée (traverse EN TRAVERS de la route : local Z = portée, piliers ancrés au sol)
     const sArr = c.arrivee;
     const posA = getPos(sArr);
@@ -1144,12 +1115,21 @@ function poser(c, outils) {
   const routeBourg = getPos(mairie?.s ?? villages.find(v => v.nom === 'Pietraporzio').s);
   const pointBourg = mairie ? { x: mairie.x, y: (terr?.sol(mairie.x,mairie.z) ?? routeBourg.y) + mairie.h * .5, z: mairie.z }
     : { x: routeBourg.x, y: routeBourg.y + 8, z: routeBourg.z };
-  const posCol = getPos(320), posFort = getPos(Math.min(32250, c.longueur - 400));
+  const posCol = getPos(320);
   const marqueurs = [
     { nom: 'Col de Larche · Lac de la Maddalena', x: posCol.x, y: posCol.y + 8, z: posCol.z, rayon: 110, hauteur: 44 },
-    { nom: 'Vallée de la Stura · Pietraporzio', ...pointBourg, rayon: 115, hauteur: 48 },
-    { nom: 'Fort Albertino de Vinadio', x: posFort.x - Math.sin(posFort.cap) * 35, y: posFort.y + 10, z: posFort.z + Math.cos(posFort.cap) * 35, rayon: 105, hauteur: 42 }
+    { nom: 'Vallée de la Stura · Pietraporzio', ...pointBourg, rayon: 115, hauteur: 48 }
   ];
+  // Lot vinadio-place : les vrais lieux de Vinadio (place, église, fort, bâti le long de la
+  // SS21, parkings, station, mobilier) — même contrat, aucun solide PhysX ajouté.
+  if (B.vinadioPlace) {
+    const vinadio = B.vinadioPlace.poser(c, { terrain: terr, limites, qualite, saison, ajouter });
+    if (vinadio) {
+      objets.push(...vinadio.objets);
+      marqueurs.push(...vinadio.marqueurs);
+      lotsDetail.push(...vinadio.lotsDetail);
+    }
+  }
   return { objets, marqueurs, lotsDetail };
 }
 
