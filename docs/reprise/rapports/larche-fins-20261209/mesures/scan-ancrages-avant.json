@@ -1,0 +1,154 @@
+{
+ "date": "2026-12-09",
+ "circuit": "larche graine 210",
+ "qualite": "high",
+ "classes": {
+  "borne du col (bovie 0,8×1,6×0,8, posée sur le y de la route)": {
+   "nb": 1,
+   "flottaisonMax": 0.916,
+   "enfouissementMax": 0,
+   "enfouissementMin": 0,
+   "echantillon": [
+    {
+     "pied": 1112.890048532243,
+     "flottaison": 0.916,
+     "enfouissementMax": 0,
+     "jourMin": 0.891,
+     "jourMax": 0.916
+    }
+   ]
+  },
+  "refuge/douane du col (8×6, pied au sol du centre − 1,4)": {
+   "nb": 1,
+   "flottaisonMax": 0,
+   "enfouissementMax": 1.58,
+   "enfouissementMin": 1.58,
+   "echantillon": [
+    {
+     "pied": 1110.4399012523204,
+     "flottaison": 0,
+     "enfouissementMax": 1.58,
+     "jourMin": -1.58,
+     "jourMax": -0.634
+    }
+   ]
+  },
+  "piliers du portique d'altitude (0,85, pied min(route, sol) − 1,5)": {
+   "nb": 2,
+   "flottaisonMax": 0,
+   "enfouissementMax": 1.509,
+   "enfouissementMin": 1.509,
+   "echantillon": [
+    {
+     "pied": 1110.49863613146,
+     "flottaison": 0,
+     "enfouissementMax": 1.509,
+     "jourMin": -1.509,
+     "jourMax": -1.491
+    },
+    {
+     "pied": 1110.575103440236,
+     "flottaison": 0,
+     "enfouissementMax": 1.509,
+     "jourMin": -1.509,
+     "jourMax": -1.491
+    }
+   ]
+  },
+  "piliers du portique d'arrivée (0,7, pied min(route, sol) − 1,5)": {
+   "nb": 2,
+   "flottaisonMax": 0,
+   "enfouissementMax": 1.518,
+   "enfouissementMin": 1.514,
+   "echantillon": [
+    {
+     "pied": 18.983111500721662,
+     "flottaison": 0,
+     "enfouissementMax": 1.518,
+     "jourMin": -1.518,
+     "jourMax": -1.482
+    },
+    {
+     "pied": 18.92317994764361,
+     "flottaison": 0,
+     "enfouissementMax": 1.514,
+     "jourMin": -1.514,
+     "jourMax": -1.486
+    }
+   ]
+  },
+  "piles des ponts (cylindre 1,1, botte sous le tablier)": {
+   "nb": 44,
+   "flottaisonMax": 0,
+   "enfouissementMax": 2.331,
+   "enfouissementMin": 2.017,
+   "echantillon": [
+    {
+     "pied": 766.1602618968592,
+     "flottaison": 0,
+     "enfouissementMax": 2.12,
+     "jourMin": -2.12,
+     "jourMax": -1.88
+    },
+    {
+     "pied": 767.1997018889075,
+     "flottaison": 0,
+     "enfouissementMax": 2.12,
+     "jourMin": -2.12,
+     "jourMax": -1.88
+    },
+    {
+     "pied": 732.5433629252655,
+     "flottaison": 0,
+     "enfouissementMax": 2.168,
+     "jourMin": -2.168,
+     "jourMax": -1.832
+    }
+   ]
+  },
+  "ponton du lac (2,2×0,35×10, sur le niveau d'eau)": {
+   "nb": 1,
+   "flottaisonMax": 8.096,
+   "enfouissementMax": 0,
+   "enfouissementMin": 0,
+   "echantillon": [
+    {
+     "pied": 1094.005,
+     "flottaison": 8.096,
+     "enfouissementMax": 0,
+     "jourMin": 7.202,
+     "jourMax": 8.096
+    }
+   ]
+  },
+  "maisons stura (mur h+2,4 centré h/2−1,2, pied my−2,4)": {
+   "nb": 20,
+   "flottaisonMax": 0,
+   "enfouissementMax": 3.809,
+   "enfouissementMin": 2.463,
+   "echantillon": [
+    {
+     "pied": 731.1893433100001,
+     "flottaison": 0,
+     "enfouissementMax": 2.638,
+     "jourMin": -2.638,
+     "jourMax": -2.162
+    },
+    {
+     "pied": 731.9927362447536,
+     "flottaison": 0,
+     "enfouissementMax": 2.618,
+     "jourMin": -2.618,
+     "jourMax": -2.182
+    },
+    {
+     "pied": 732.670778454903,
+     "flottaison": 0,
+     "enfouissementMax": 2.701,
+     "jourMin": -2.701,
+     "jourMax": -2.099
+    }
+   ]
+  }
+ }
+}

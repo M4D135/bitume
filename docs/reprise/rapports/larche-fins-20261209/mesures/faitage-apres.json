@@ -1,0 +1,5888 @@
+{
+ "date": "2026-12-09",
+ "nbFormes": 136,
+ "nbTriangles": 6508,
+ "nbAiguilles": 108,
+ "nbAiguillesSous2mm": 30,
+ "resumeAiguilles": {
+  "stura-ilot (îlots Stura) / toits": 12,
+  "stura-ilot (îlots Stura) / facades": 20,
+  "pietraporzio (premier rang) / pignons": 8,
+  "pietraporzio (premier rang) / toit": 10,
+  "vinadio-ilot (îlots Vinadio) / facades": 24,
+  "vinadio-ilot (îlots Vinadio) / toits": 23,
+  "vinadio (lieux) / Corps": 2,
+  "vinadio (lieux) / Toiture": 5,
+  "vinadio (lieux) / Fort": 4
+ },
+ "poses": [
+  {
+   "nom": "stura-ilot-62-facades",
+   "p": [
+    2809.66,
+    820.77,
+    3246.625
+   ],
+   "s": [
+    12.460000000000036,
+    7.82000000000005,
+    13.63000000000011
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-62-toits",
+   "p": [
+    2809.66,
+    820.77,
+    3246.625
+   ],
+   "s": [
+    12.460000000000036,
+    7.82000000000005,
+    13.63000000000011
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-ilot-62-baies",
+   "p": [
+    2809.66,
+    820.77,
+    3246.625
+   ],
+   "s": [
+    12.460000000000036,
+    7.82000000000005,
+    13.63000000000011
+   ],
+   "architecture": "ilot-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "stura-ilot-62-volets",
+   "p": [
+    2809.66,
+    820.77,
+    3246.625
+   ],
+   "s": [
+    12.460000000000036,
+    7.82000000000005,
+    13.63000000000011
+   ],
+   "architecture": "ilot-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "stura-ilot-63-facades",
+   "p": [
+    2843.4399999999996,
+    817.635,
+    3253.42
+   ],
+   "s": [
+    54.2199999999998,
+    11.289999999999964,
+    33.11999999999989
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-63-toits",
+   "p": [
+    2843.4399999999996,
+    817.635,
+    3253.42
+   ],
+   "s": [
+    54.2199999999998,
+    11.289999999999964,
+    33.11999999999989
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-ilot-63-baies",
+   "p": [
+    2843.4399999999996,
+    817.635,
+    3253.42
+   ],
+   "s": [
+    54.2199999999998,
+    11.289999999999964,
+    33.11999999999989
+   ],
+   "architecture": "ilot-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "stura-ilot-63-volets",
+   "p": [
+    2843.4399999999996,
+    817.635,
+    3253.42
+   ],
+   "s": [
+    54.2199999999998,
+    11.289999999999964,
+    33.11999999999989
+   ],
+   "architecture": "ilot-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "p": [
+    2975.16,
+    808.1949999999999,
+    3286.8199999999997
+   ],
+   "s": [
+    56.86000000000013,
+    8.990000000000123,
+    49.820000000000164
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "p": [
+    2975.16,
+    808.1949999999999,
+    3286.8199999999997
+   ],
+   "s": [
+    56.86000000000013,
+    8.990000000000123,
+    49.820000000000164
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-ilot-64-baies",
+   "p": [
+    2975.16,
+    808.1949999999999,
+    3286.8199999999997
+   ],
+   "s": [
+    56.86000000000013,
+    8.990000000000123,
+    49.820000000000164
+   ],
+   "architecture": "ilot-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "stura-ilot-64-volets",
+   "p": [
+    2975.16,
+    808.1949999999999,
+    3286.8199999999997
+   ],
+   "s": [
+    56.86000000000013,
+    8.990000000000123,
+    49.820000000000164
+   ],
+   "architecture": "ilot-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "stura-ilot-65-facades",
+   "p": [
+    3033.4,
+    805.27,
+    3300.04
+   ],
+   "s": [
+    62.76000000000022,
+    8.559999999999945,
+    36.2800000000002
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-65-toits",
+   "p": [
+    3033.4,
+    805.27,
+    3300.04
+   ],
+   "s": [
+    62.76000000000022,
+    8.559999999999945,
+    36.2800000000002
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-ilot-65-baies",
+   "p": [
+    3033.4,
+    805.27,
+    3300.04
+   ],
+   "s": [
+    62.76000000000022,
+    8.559999999999945,
+    36.2800000000002
+   ],
+   "architecture": "ilot-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "stura-ilot-65-volets",
+   "p": [
+    3033.4,
+    805.27,
+    3300.04
+   ],
+   "s": [
+    62.76000000000022,
+    8.559999999999945,
+    36.2800000000002
+   ],
+   "architecture": "ilot-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    5377.548744712847,
+    106.26850065571419,
+    5188.835870987121
+   ],
+   "s": [
+    5.990370140499607,
+    1.93,
+    5.656951115400042
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    5377.548744712847,
+    106.15270065571418,
+    5188.835870987121
+   ],
+   "s": [
+    5.390370140499607,
+    1.6984,
+    5.056951115400042
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-cadre",
+   "p": [
+    5380.333685347979,
+    104.25350065571419,
+    5187.804022351869
+   ],
+   "s": [
+    1.02,
+    1.24,
+    0.11
+   ],
+   "architecture": "haute-stura",
+   "partie": "menuiserie"
+  },
+  {
+   "nom": "stura-cadre",
+   "p": [
+    5378.315504942913,
+    101.25,
+    5186.01769359839
+   ],
+   "s": [
+    0.84,
+    1.02,
+    0.11
+   ],
+   "architecture": "haute-stura",
+   "partie": "menuiserie"
+  },
+  {
+   "nom": "stura-cadre",
+   "p": [
+    5375.027454044544,
+    104.1235006557142,
+    5187.482161714812
+   ],
+   "s": [
+    0.92,
+    1.16,
+    0.11
+   ],
+   "architecture": "haute-stura",
+   "partie": "menuiserie"
+  },
+  {
+   "nom": "stura-cadre",
+   "p": [
+    5376.032955738891,
+    101.15,
+    5186.346153679988
+   ],
+   "s": [
+    0.66,
+    0.82,
+    0.11
+   ],
+   "architecture": "haute-stura",
+   "partie": "menuiserie"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    5415.811328751404,
+    106.66596297674391,
+    5140.160243245611
+   ],
+   "s": [
+    7.248746538278063,
+    1.79,
+    5.599621325637969
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    5415.811328751404,
+    106.55856297674391,
+    5140.160243245611
+   ],
+   "s": [
+    6.648746538278063,
+    1.5752,
+    4.999621325637969
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    5371.3080677386615,
+    105.42877830667597,
+    5170.160801992354
+   ],
+   "s": [
+    7.269230188554726,
+    1.65,
+    4.791257883883667
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    5371.3080677386615,
+    105.32977830667598,
+    5170.160801992354
+   ],
+   "s": [
+    6.669230188554726,
+    1.452,
+    4.191257883883667
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    5422.956555435642,
+    105.28887064631743,
+    5148.078925650142
+   ],
+   "s": [
+    7.801786821802047,
+    1.79,
+    6.0123479832952595
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    5422.956555435642,
+    105.18147064631744,
+    5148.078925650142
+   ],
+   "s": [
+    7.201786821802047,
+    1.5752,
+    5.41234798329526
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    5379.458500363751,
+    106.29937919279298,
+    5179.885225197475
+   ],
+   "s": [
+    8.258931148079657,
+    1.65,
+    4.714352376253508
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    5379.458500363751,
+    106.20037919279298,
+    5179.885225197475
+   ],
+   "s": [
+    7.658931148079658,
+    1.452,
+    4.114352376253509
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    9208.351047551238,
+    105.66066129333603,
+    8629.869612715847
+   ],
+   "s": [
+    8.391565309647268,
+    2.07,
+    4.959789347443631
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    9208.351047551238,
+    105.53646129333603,
+    8629.869612715847
+   ],
+   "s": [
+    7.791565309647268,
+    1.8215999999999999,
+    4.359789347443631
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    9258.832009065203,
+    106.06476061205369,
+    8643.221013313196
+   ],
+   "s": [
+    7.1881686534677485,
+    1.93,
+    4.735649980109022
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    9258.832009065203,
+    105.94896061205368,
+    8643.221013313196
+   ],
+   "s": [
+    6.588168653467749,
+    1.6984,
+    4.135649980109022
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    9209.517921750032,
+    106.22223310711665,
+    8639.53499905775
+   ],
+   "s": [
+    6.455951974101342,
+    1.93,
+    5.698938216967013
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    9209.517921750032,
+    106.10643310711664,
+    8639.53499905775
+   ],
+   "s": [
+    5.855951974101342,
+    1.6984,
+    5.098938216967014
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    9249.692961738594,
+    105.47418025640268,
+    8668.818014963892
+   ],
+   "s": [
+    7.248496866528176,
+    1.93,
+    5.639161777607706
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    9249.692961738594,
+    105.35838025640267,
+    8668.818014963892
+   ],
+   "s": [
+    6.648496866528176,
+    1.6984,
+    5.039161777607706
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    9199.170646340943,
+    105.09248203093068,
+    8643.26812926585
+   ],
+   "s": [
+    7.545487672903336,
+    1.79,
+    5.272248275332268
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    9199.170646340943,
+    104.98508203093068,
+    8643.26812926585
+   ],
+   "s": [
+    6.945487672903337,
+    1.5752,
+    4.672248275332269
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-11e7beea-3c33-4827-a117-17577476d05a-mur",
+   "p": [
+    10353.84,
+    101.935,
+    9338.09
+   ],
+   "s": [
+    31.92,
+    4.769999999999996,
+    30.14
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-11e7beea-3c33-4827-a117-17577476d05a-toit",
+   "p": [
+    10353.84,
+    105.16,
+    9338.09
+   ],
+   "s": [
+    31.92,
+    1.6800000000000002,
+    30.14
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-11e7beea-3c33-4827-a117-17577476d05a-pignons",
+   "p": [
+    10353.84,
+    105.16,
+    9338.09
+   ],
+   "s": [
+    31.92,
+    1.6800000000000002,
+    30.14
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-cadre",
+   "p": [
+    10345.272167484738,
+    103.22,
+    9336.540001231306
+   ],
+   "s": [
+    1.11,
+    1.3,
+    0.1
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "menuiserie"
+  },
+  {
+   "nom": "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-mur",
+   "p": [
+    10378.49,
+    102.655,
+    9361.09
+   ],
+   "s": [
+    26.6,
+    6.210000000000008,
+    23.44
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-toit",
+   "p": [
+    10378.49,
+    106.88000000000001,
+    9361.09
+   ],
+   "s": [
+    26.6,
+    2.24,
+    23.44
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-pignons",
+   "p": [
+    10378.49,
+    106.88000000000001,
+    9361.09
+   ],
+   "s": [
+    26.6,
+    2.24,
+    23.44
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-mur",
+   "p": [
+    10402.34,
+    103.90621279601811,
+    9429.8
+   ],
+   "s": [
+    22,
+    8.712425592036212,
+    17.84
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-toit",
+   "p": [
+    10402.34,
+    109.6312127960181,
+    9429.8
+   ],
+   "s": [
+    22,
+    2.7375744079637885,
+    17.84
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-pignons",
+   "p": [
+    10402.34,
+    109.6312127960181,
+    9429.8
+   ],
+   "s": [
+    22,
+    2.7375744079637885,
+    17.84
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-mur",
+   "p": [
+    10426.74,
+    101.935,
+    9434.22
+   ],
+   "s": [
+    15.02,
+    4.769999999999996,
+    14.04
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-toit",
+   "p": [
+    10426.74,
+    105.16,
+    9434.22
+   ],
+   "s": [
+    15.02,
+    1.6800000000000002,
+    14.04
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-pignons",
+   "p": [
+    10426.74,
+    105.16,
+    9434.22
+   ],
+   "s": [
+    15.02,
+    1.6800000000000002,
+    14.04
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-mur",
+   "p": [
+    10490.76,
+    102.85740804454596,
+    9451.77
+   ],
+   "s": [
+    13.46,
+    6.614816089091931,
+    15.72
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-toit",
+   "p": [
+    10490.76,
+    107.08240804454596,
+    9451.77
+   ],
+   "s": [
+    13.46,
+    1.83518391090807,
+    15.72
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-pignons",
+   "p": [
+    10490.76,
+    107.08240804454596,
+    9451.77
+   ],
+   "s": [
+    13.46,
+    1.83518391090807,
+    15.72
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-88fecd71-f25d-4d2b-b2a4-1ffea21614f5-mur",
+   "p": [
+    10547.96,
+    101.57499999999999,
+    9454.99
+   ],
+   "s": [
+    12.38,
+    4.049999999999997,
+    14.34
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-88fecd71-f25d-4d2b-b2a4-1ffea21614f5-toit",
+   "p": [
+    10547.96,
+    104.3,
+    9454.99
+   ],
+   "s": [
+    12.38,
+    1.4000000000000001,
+    14.34
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-88fecd71-f25d-4d2b-b2a4-1ffea21614f5-pignons",
+   "p": [
+    10547.96,
+    104.3,
+    9454.99
+   ],
+   "s": [
+    12.38,
+    1.4000000000000001,
+    14.34
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-882b5d1d-d824-47e7-97b6-906ab20337fa-mur",
+   "p": [
+    10573.33,
+    103.51329920473057,
+    9453.44
+   ],
+   "s": [
+    16.34,
+    7.92659840946115,
+    16.58
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-882b5d1d-d824-47e7-97b6-906ab20337fa-toit",
+   "p": [
+    10573.33,
+    108.73829920473057,
+    9453.44
+   ],
+   "s": [
+    16.34,
+    2.5234015905388496,
+    16.58
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-882b5d1d-d824-47e7-97b6-906ab20337fa-pignons",
+   "p": [
+    10573.33,
+    108.73829920473057,
+    9453.44
+   ],
+   "s": [
+    16.34,
+    2.5234015905388496,
+    16.58
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-mur",
+   "p": [
+    10705.58,
+    100.85499999999999,
+    9544.05
+   ],
+   "s": [
+    13.66,
+    2.6099999999999994,
+    11.28
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "mur"
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-toit",
+   "p": [
+    10705.58,
+    102.58,
+    9544.05
+   ],
+   "s": [
+    13.66,
+    0.8400000000000001,
+    11.28
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit"
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-pignons",
+   "p": [
+    10705.58,
+    102.58,
+    9544.05
+   ],
+   "s": [
+    13.66,
+    0.8400000000000001,
+    11.28
+   ],
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-ilot-180-facades",
+   "p": [
+    10315.845000000001,
+    359.83000000000004,
+    9407.619999999999
+   ],
+   "s": [
+    8.409999999999854,
+    4.079999999999984,
+    10.780000000000655
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-180-toits",
+   "p": [
+    10315.845000000001,
+    359.83000000000004,
+    9407.619999999999
+   ],
+   "s": [
+    8.409999999999854,
+    4.079999999999984,
+    10.780000000000655
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-ilot-181-facades",
+   "p": [
+    10450.325,
+    359.74,
+    9468.39
+   ],
+   "s": [
+    102.64999999999964,
+    12.980000000000018,
+    34.960000000000946
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-181-toits",
+   "p": [
+    10450.325,
+    359.74,
+    9468.39
+   ],
+   "s": [
+    102.64999999999964,
+    12.980000000000018,
+    34.960000000000946
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-ilot-182-facades",
+   "p": [
+    10546,
+    355.535,
+    9474.425
+   ],
+   "s": [
+    24.479999999999563,
+    9.769999999999982,
+    16.409999999999854
+   ],
+   "architecture": "ilot-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "stura-ilot-182-toits",
+   "p": [
+    10546,
+    355.535,
+    9474.425
+   ],
+   "s": [
+    24.479999999999563,
+    9.769999999999982,
+    16.409999999999854
+   ],
+   "architecture": "ilot-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    13956.825236136225,
+    105.17817217136415,
+    10692.902716769291
+   ],
+   "s": [
+    5.712558434769771,
+    1.93,
+    5.2577232250281245
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    13956.825236136225,
+    105.06237217136416,
+    10692.902716769291
+   ],
+   "s": [
+    5.112558434769771,
+    1.6984,
+    4.657723225028125
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    13997.04816956441,
+    104.99785316878132,
+    10652.691291005664
+   ],
+   "s": [
+    8.368284481376541,
+    1.79,
+    4.750036518531868
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    13997.04816956441,
+    104.8904531687813,
+    10652.691291005664
+   ],
+   "s": [
+    7.768284481376542,
+    1.5752,
+    4.150036518531868
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    13931.490620176779,
+    105.3106981581476,
+    10673.209040072523
+   ],
+   "s": [
+    6.023292104817597,
+    1.65,
+    5.4844703095427105
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    13931.490620176779,
+    105.2116981581476,
+    10673.209040072523
+   ],
+   "s": [
+    5.423292104817597,
+    1.452,
+    4.884470309542711
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    13970.926089484145,
+    105.25260718074982,
+    10629.012059676248
+   ],
+   "s": [
+    8.069761373693943,
+    1.65,
+    5.550041306647491
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    13970.926089484145,
+    105.15360718074982,
+    10629.012059676248
+   ],
+   "s": [
+    7.469761373693943,
+    1.452,
+    4.950041306647491
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    13953.630957456471,
+    105.57401401094116,
+    10685.33537214415
+   ],
+   "s": [
+    6.312605959601982,
+    2.07,
+    4.947579696377543
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    13953.630957456471,
+    105.44981401094115,
+    10685.33537214415
+   ],
+   "s": [
+    5.712605959601983,
+    1.8215999999999999,
+    4.347579696377544
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    16868.418406685145,
+    106.50112999842787,
+    14181.845855387046
+   ],
+   "s": [
+    5.956297396754984,
+    2.07,
+    5.172324082521873
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    16868.418406685145,
+    106.37692999842787,
+    14181.845855387046
+   ],
+   "s": [
+    5.356297396754984,
+    1.8215999999999999,
+    4.572324082521873
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    16903.10826848069,
+    105.41494301955679,
+    14137.950176873304
+   ],
+   "s": [
+    6.171769214501497,
+    2.21,
+    4.8522895458397866
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    16903.10826848069,
+    105.28234301955679,
+    14137.950176873304
+   ],
+   "s": [
+    5.571769214501497,
+    1.9448,
+    4.252289545839787
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    16861.86443655624,
+    105.20614437905193,
+    14164.363135779104
+   ],
+   "s": [
+    6.5761129040159805,
+    2.21,
+    4.604947134295919
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    16861.86443655624,
+    105.07354437905194,
+    14164.363135779104
+   ],
+   "s": [
+    5.976112904015981,
+    1.9448,
+    4.00494713429592
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    16900.32453134249,
+    105.73302307430097,
+    14133.527515011863
+   ],
+   "s": [
+    7.352570399899301,
+    2.21,
+    6.038049605785892
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    16900.32453134249,
+    105.60042307430098,
+    14133.527515011863
+   ],
+   "s": [
+    6.752570399899302,
+    1.9448,
+    5.438049605785892
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "stura-couverture",
+   "p": [
+    16880.34024384019,
+    106.11238043697429,
+    14182.198542213413
+   ],
+   "s": [
+    6.833012349453295,
+    2.07,
+    5.605825767761946
+   ],
+   "architecture": "haute-stura",
+   "partie": "toit"
+  },
+  {
+   "nom": "stura-pignons",
+   "p": [
+    16880.34024384019,
+    105.98818043697429,
+    14182.198542213413
+   ],
+   "s": [
+    6.233012349453295,
+    1.8215999999999999,
+    5.005825767761946
+   ],
+   "architecture": "haute-stura",
+   "partie": "pignons"
+  },
+  {
+   "nom": "vinadio-ilot-315-facades",
+   "p": [
+    21307.065,
+    21.54117711212566,
+    13758.33
+   ],
+   "s": [
+    30.62999999999738,
+    11.902354224251319,
+    70.68000000000029
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-315-toits",
+   "p": [
+    21307.065,
+    27.351195180867244,
+    13758.33
+   ],
+   "s": [
+    30.62999999999738,
+    3.537609638265515,
+    70.68000000000029
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-315-baies",
+   "p": [
+    21307.6359081477,
+    24.127372292992902,
+    13757.598148173263
+   ],
+   "s": [
+    20.88026695532608,
+    5.809963862516835,
+    52.65421932780373
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-315-volets",
+   "p": [
+    21307.63494597314,
+    24.127372292992902,
+    13757.596092690936
+   ],
+   "s": [
+    21.599137493831222,
+    5.809963862516835,
+    52.91650173909693
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "p": [
+    21584.805,
+    24.118733954448516,
+    13816.634999999998
+   ],
+   "s": [
+    78.55000000000291,
+    10.857467908897025,
+    101.44999999999891
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "p": [
+    21584.805,
+    27.634999999999998,
+    13816.634999999998
+   ],
+   "s": [
+    78.55000000000291,
+    6.570000000000004,
+    101.44999999999891
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-318-baies",
+   "p": [
+    21590.328760216362,
+    24.580342744309476,
+    13841.345230817302
+   ],
+   "s": [
+    53.74818947834501,
+    3.900000000000002,
+    27.826662147384923
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-318-volets",
+   "p": [
+    21590.36635702316,
+    24.580342744309476,
+    13841.318131367103
+   ],
+   "s": [
+    54.466510462963925,
+    3.900000000000002,
+    27.894465856898023
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-319-facades",
+   "p": [
+    21664.47,
+    20.472710034265695,
+    13795.92
+   ],
+   "s": [
+    100.16000000000349,
+    12.525420068531385,
+    78.95999999999913
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "p": [
+    21664.47,
+    24.967179276547768,
+    13795.92
+   ],
+   "s": [
+    100.16000000000349,
+    7.485641446904463,
+    78.95999999999913
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-319-baies",
+   "p": [
+    21667.265975182625,
+    22.025365247421256,
+    13817.051081170892
+   ],
+   "s": [
+    83.93487824678596,
+    8.50010964222026,
+    21.063888484291965
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-319-volets",
+   "p": [
+    21667.25651597794,
+    22.025365247421256,
+    13817.03542671528
+   ],
+   "s": [
+    84.65790623405337,
+    8.50010964222026,
+    21.398538036564787
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-320-facades",
+   "p": [
+    21742.055,
+    16.338666034982737,
+    13777.39
+   ],
+   "s": [
+    97.29000000000087,
+    9.897332069965472,
+    62.88000000000102
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-320-toits",
+   "p": [
+    21742.055,
+    20.104999999999997,
+    13777.39
+   ],
+   "s": [
+    97.29000000000087,
+    5.669999999999998,
+    62.88000000000102
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-320-baies",
+   "p": [
+    21750.660361707844,
+    16.965097390988795,
+    13794.702476761391
+   ],
+   "s": [
+    67.20807790779872,
+    5.633489581852082,
+    25.182519257441527
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-320-volets",
+   "p": [
+    21750.59343385492,
+    16.965097390988795,
+    13794.741648841591
+   ],
+   "s": [
+    67.72020457353938,
+    5.633489581852082,
+    25.578734656628512
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-321-facades",
+   "p": [
+    21851.545,
+    12.24,
+    13718.345000000001
+   ],
+   "s": [
+    50.45000000000073,
+    6.559999999999999,
+    66.96999999999935
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-321-toits",
+   "p": [
+    21851.545,
+    16.37581781029568,
+    13718.345000000001
+   ],
+   "s": [
+    50.45000000000073,
+    2.2083643794086427,
+    66.96999999999935
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-321-baies",
+   "p": [
+    21836.23584285388,
+    14.42908079434521,
+    13720.732388782348
+   ],
+   "s": [
+    5.6502155783673516,
+    1.2618384113095775,
+    59.77220423358449
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-321-volets",
+   "p": [
+    21836.31711823686,
+    14.42908079434521,
+    13720.772164407004
+   ],
+   "s": [
+    5.9697800292378815,
+    1.2618384113095775,
+    60.492118596839646
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-322-facades",
+   "p": [
+    21868.184999999998,
+    11.110274413388582,
+    13649.635
+   ],
+   "s": [
+    81.81000000000131,
+    6.240548826777167,
+    65.47000000000116
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-322-toits",
+   "p": [
+    21868.184999999998,
+    14.875,
+    13649.635
+   ],
+   "s": [
+    81.81000000000131,
+    2.610000000000001,
+    65.47000000000116
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-322-baies",
+   "p": [
+    21868.10110171203,
+    12.890274413388582,
+    13649.99894378319
+   ],
+   "s": [
+    61.6320089237488,
+    1.7605488267771676,
+    58.71081308427165
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-322-volets",
+   "p": [
+    21868.099075064252,
+    12.890274413388582,
+    13649.998781814229
+   ],
+   "s": [
+    61.71258447110813,
+    1.7605488267771676,
+    59.49093314237507
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "p": [
+    21961.535,
+    9.44,
+    13586.81
+   ],
+   "s": [
+    101.25,
+    6.379999999999999,
+    71.38000000000102
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-323-toits",
+   "p": [
+    21961.535,
+    13.25,
+    13586.81
+   ],
+   "s": [
+    101.25,
+    2.6799999999999997,
+    71.38000000000102
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-323-baies",
+   "p": [
+    21962.688657468636,
+    11.259999999999998,
+    13590.725983273018
+   ],
+   "s": [
+    93.47694263427911,
+    1.8199999999999985,
+    59.50024678530099
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-323-volets",
+   "p": [
+    21962.704025347986,
+    11.259999999999998,
+    13590.863526235376
+   ],
+   "s": [
+    94.23351140187515,
+    1.8199999999999985,
+    60.02240763739246
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-324-facades",
+   "p": [
+    22050.68,
+    8.33,
+    13572.535
+   ],
+   "s": [
+    48.7400000000016,
+    6.06,
+    22.06999999999971
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-324-toits",
+   "p": [
+    22050.68,
+    12.17,
+    13572.535
+   ],
+   "s": [
+    48.7400000000016,
+    2.3000000000000007,
+    22.06999999999971
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-324-baies",
+   "p": [
+    22048.96484604652,
+    10.18,
+    13567.292282567681
+   ],
+   "s": [
+    42.919427895387344,
+    1.4399999999999995,
+    10.940230007756327
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-324-volets",
+   "p": [
+    22048.957635185718,
+    10.18,
+    13567.267222820887
+   ],
+   "s": [
+    43.68810082256459,
+    1.4399999999999995,
+    11.16141314755987
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-ilot-325-facades",
+   "p": [
+    22134.155,
+    7.725,
+    13559.720000000001
+   ],
+   "s": [
+    39.79000000000087,
+    5.989999999999999,
+    30.69999999999891
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "facades"
+  },
+  {
+   "nom": "vinadio-ilot-325-toits",
+   "p": [
+    22134.155,
+    11.67,
+    13559.720000000001
+   ],
+   "s": [
+    39.79000000000087,
+    2.0199999999999996,
+    30.69999999999891
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "toits"
+  },
+  {
+   "nom": "vinadio-ilot-325-baies",
+   "p": [
+    22141.548839298848,
+    9.709999999999997,
+    13546.747427842554
+   ],
+   "s": [
+    13.470037370945647,
+    1.0999999999999996,
+    4.140694599798735
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "baies"
+  },
+  {
+   "nom": "vinadio-ilot-325-volets",
+   "p": [
+    22141.541493525598,
+    9.709999999999997,
+    13546.723531407353
+   ],
+   "s": [
+    14.2347232974098,
+    1.0999999999999996,
+    4.375759343794925
+   ],
+   "architecture": "vinadio-stura",
+   "partie": "volets"
+  },
+  {
+   "nom": "vinadio-dalle-place",
+   "p": [
+    21576,
+    22.435,
+    13784
+   ],
+   "s": [
+    48,
+    5.210000000000001,
+    112
+   ],
+   "architecture": "vinadio-dalle",
+   "partie": null
+  },
+  {
+   "nom": "vinadio-dalle-parking-164546765",
+   "p": [
+    21576,
+    22.265,
+    13797
+   ],
+   "s": [
+    36,
+    4.789999999999999,
+    66
+   ],
+   "architecture": "vinadio-dalle",
+   "partie": null
+  },
+  {
+   "nom": "vinadio-dalle-parking-430247394",
+   "p": [
+    21780,
+    11.82,
+    13758
+   ],
+   "s": [
+    60,
+    1.4399999999999995,
+    48
+   ],
+   "architecture": "vinadio-dalle",
+   "partie": null
+  },
+  {
+   "nom": "vinadio-dalle-parking-1341065787",
+   "p": [
+    21804,
+    11.745000000000001,
+    13770
+   ],
+   "s": [
+    36,
+    1.0700000000000003,
+    36
+   ],
+   "architecture": "vinadio-dalle",
+   "partie": null
+  },
+  {
+   "nom": "vinadio-dalle-parking-67079264",
+   "p": [
+    21393,
+    17.78,
+    13830
+   ],
+   "s": [
+    114,
+    11.880000000000003,
+    84
+   ],
+   "architecture": "vinadio-dalle",
+   "partie": null
+  },
+  {
+   "nom": "vinadio-eglise-corps",
+   "p": [
+    21523.44,
+    17.189999999999998,
+    13644.765
+   ],
+   "s": [
+    31.860000000000582,
+    15.559999999999999,
+    33.45000000000073
+   ],
+   "architecture": "vinadio-eglise",
+   "partie": "Corps"
+  },
+  {
+   "nom": "vinadio-eglise-toit",
+   "p": [
+    21523.44,
+    23.52,
+    13644.765
+   ],
+   "s": [
+    31.860000000000582,
+    10.100000000000001,
+    33.45000000000073
+   ],
+   "architecture": "vinadio-eglise",
+   "partie": "Toiture"
+  },
+  {
+   "nom": "vinadio-fort",
+   "p": [
+    21504.32,
+    23.67,
+    13680.900000000001
+   ],
+   "s": [
+    122.08000000000175,
+    9,
+    254.21999999999935
+   ],
+   "architecture": "vinadio-fort",
+   "partie": "Fort"
+  },
+  {
+   "nom": "vinadio-lampadaire",
+   "p": [
+    21366.953153003567,
+    102.975,
+    13771.227318569141
+   ],
+   "s": [
+    0.56,
+    5.95,
+    0.56
+   ],
+   "architecture": "vinadio-mobilier",
+   "partie": "Lampadaire"
+  }
+ ],
+ "aiguilles": [
+  {
+   "nom": "stura-ilot-62-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.18682,
+   "maxArete": 9.8849,
+   "hauteur": 0.00327,
+   "aire3": 0.016155,
+   "normale": [
+    -0.5131,
+    0.8413,
+    -0.1703
+   ]
+  },
+  {
+   "nom": "stura-ilot-63-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00365,
+   "maxArete": 8.8172,
+   "hauteur": 0.00365,
+   "aire3": 0.016087,
+   "normale": [
+    -0.9847,
+    0,
+    -0.174
+   ]
+  },
+  {
+   "nom": "stura-ilot-63-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00365,
+   "maxArete": 1.1964,
+   "hauteur": 0.00365,
+   "aire3": 0.002183,
+   "normale": [
+    -0.985,
+    0,
+    -0.1727
+   ]
+  },
+  {
+   "nom": "stura-ilot-63-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00392,
+   "maxArete": 2.7323,
+   "hauteur": 0.00392,
+   "aire3": 0.00535,
+   "normale": [
+    0.9811,
+    0,
+    0.1936
+   ]
+  },
+  {
+   "nom": "stura-ilot-63-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00392,
+   "maxArete": 0.0303,
+   "hauteur": 0.00388,
+   "aire3": 0.000059,
+   "normale": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "nom": "stura-ilot-63-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 1.54651,
+   "maxArete": 7.3975,
+   "hauteur": 0.0025,
+   "aire3": 0.009262,
+   "normale": [
+    -0.8614,
+    0.4744,
+    -0.1817
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00233,
+   "maxArete": 4.2916,
+   "hauteur": 0.00233,
+   "aire3": 0.004997,
+   "normale": [
+    0.9633,
+    0,
+    0.2683
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00233,
+   "maxArete": 4.4054,
+   "hauteur": 0.00216,
+   "aire3": 0.004763,
+   "normale": [
+    -0.3507,
+    0,
+    0.9365
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00302,
+   "maxArete": 0.0102,
+   "hauteur": 0.00296,
+   "aire3": 0.000015,
+   "normale": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00205,
+   "maxArete": 0.0102,
+   "hauteur": 0.00201,
+   "aire3": 0.00001,
+   "normale": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00205,
+   "maxArete": 0.136,
+   "hauteur": 0.00205,
+   "aire3": 0.000139,
+   "normale": [
+    0.9655,
+    0,
+    0.2603
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00225,
+   "maxArete": 0.136,
+   "hauteur": 0.00225,
+   "aire3": 0.000153,
+   "normale": [
+    0.9655,
+    0,
+    0.2603
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00225,
+   "maxArete": 2.863,
+   "hauteur": 0.00225,
+   "aire3": 0.003217,
+   "normale": [
+    0.9665,
+    0,
+    0.2565
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00225,
+   "maxArete": 2.863,
+   "hauteur": 0.00225,
+   "aire3": 0.003217,
+   "normale": [
+    0.9665,
+    0,
+    0.2565
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00225,
+   "maxArete": 3.8754,
+   "hauteur": 0.00225,
+   "aire3": 0.004355,
+   "normale": [
+    0.9668,
+    0,
+    0.2557
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00321,
+   "maxArete": 0.0105,
+   "hauteur": 0.00305,
+   "aire3": 0.000016,
+   "normale": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00321,
+   "maxArete": 2.6882,
+   "hauteur": 0.00305,
+   "aire3": 0.004095,
+   "normale": [
+    -0.5336,
+    0,
+    0.8457
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00302,
+   "maxArete": 2.4985,
+   "hauteur": 0.00302,
+   "aire3": 0.003773,
+   "normale": [
+    0.2985,
+    0,
+    -0.9544
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00328,
+   "maxArete": 3.7077,
+   "hauteur": 0.00327,
+   "aire3": 0.006064,
+   "normale": [
+    0.9089,
+    0.3697,
+    0.1931
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00328,
+   "maxArete": 1.8652,
+   "hauteur": 0.00327,
+   "aire3": 0.00305,
+   "normale": [
+    -0.9089,
+    0.3697,
+    -0.1931
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00406,
+   "maxArete": 2.6379,
+   "hauteur": 0.00406,
+   "aire3": 0.005349,
+   "normale": [
+    0.8725,
+    0.4301,
+    0.2316
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00406,
+   "maxArete": 1.914,
+   "hauteur": 0.00406,
+   "aire3": 0.003881,
+   "normale": [
+    -0.8725,
+    0.4301,
+    -0.2316
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00892,
+   "maxArete": 5.4715,
+   "hauteur": 0.00429,
+   "aire3": 0.011747,
+   "normale": [
+    0.8725,
+    0.4301,
+    0.2316
+   ]
+  },
+  {
+   "nom": "stura-ilot-64-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00892,
+   "maxArete": 3.9696,
+   "hauteur": 0.0043,
+   "aire3": 0.008535,
+   "normale": [
+    -0.8725,
+    0.4301,
+    -0.2316
+   ]
+  },
+  {
+   "nom": "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00295,
+   "maxArete": 6.9552,
+   "hauteur": 0.00279,
+   "aire3": 0.009704,
+   "normale": [
+    0.9071,
+    0,
+    0.4209
+   ]
+  },
+  {
+   "nom": "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00295,
+   "maxArete": 23.6039,
+   "hauteur": 0.00295,
+   "aire3": 0.034787,
+   "normale": [
+    0.5466,
+    0,
+    -0.8374
+   ]
+  },
+  {
+   "nom": "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 3.07499,
+   "maxArete": 7.3712,
+   "hauteur": 0.00394,
+   "aire3": 0.014518,
+   "normale": [
+    -0.0625,
+    0.3579,
+    0.9316
+   ]
+  },
+  {
+   "nom": "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.00277,
+   "maxArete": 7.3712,
+   "hauteur": 0.00277,
+   "aire3": 0.010212,
+   "normale": [
+    -0.0625,
+    0.3579,
+    0.9316
+   ]
+  },
+  {
+   "nom": "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.00277,
+   "maxArete": 5.1217,
+   "hauteur": 0.00277,
+   "aire3": 0.007096,
+   "normale": [
+    0.0625,
+    0.3579,
+    -0.9316
+   ]
+  },
+  {
+   "nom": "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00362,
+   "maxArete": 1.8817,
+   "hauteur": 0.00362,
+   "aire3": 0.003402,
+   "normale": [
+    -0.9992,
+    0,
+    -0.0397
+   ]
+  },
+  {
+   "nom": "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00362,
+   "maxArete": 12.0108,
+   "hauteur": 0.00362,
+   "aire3": 0.021718,
+   "normale": [
+    0.0454,
+    0,
+    -0.999
+   ]
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 2.21363,
+   "maxArete": 4.9432,
+   "hauteur": 0.00389,
+   "aire3": 0.009615,
+   "normale": [
+    0.9016,
+    0.3189,
+    0.2924
+   ]
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.00267,
+   "maxArete": 4.9433,
+   "hauteur": 0.00267,
+   "aire3": 0.006587,
+   "normale": [
+    0.9016,
+    0.3189,
+    0.2924
+   ]
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.00267,
+   "maxArete": 2.1877,
+   "hauteur": 0.00267,
+   "aire3": 0.002915,
+   "normale": [
+    -0.9016,
+    0.3189,
+    -0.2924
+   ]
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.06326,
+   "maxArete": 11.1581,
+   "hauteur": 0.00344,
+   "aire3": 0.019171,
+   "normale": [
+    -0.9016,
+    0.3189,
+    -0.2924
+   ]
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00299,
+   "maxArete": 4.5826,
+   "hauteur": 0.00299,
+   "aire3": 0.00686,
+   "normale": [
+    -0.2053,
+    0,
+    0.9787
+   ]
+  },
+  {
+   "nom": "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00299,
+   "maxArete": 0.102,
+   "hauteur": 0.00299,
+   "aire3": 0.000153,
+   "normale": [
+    -0.9738,
+    0,
+    -0.2275
+   ]
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.0048,
+   "maxArete": 0.0088,
+   "hauteur": 0.00402,
+   "aire3": 0.000018,
+   "normale": [
+    -0.7423,
+    0.2157,
+    -0.6344
+   ]
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 0.0048,
+   "maxArete": 3.4371,
+   "hauteur": 0.00402,
+   "aire3": 0.006908,
+   "normale": [
+    0.7423,
+    0.2157,
+    0.6344
+   ]
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-toit",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "toit",
+   "minArete": 3.06217,
+   "maxArete": 7.9916,
+   "hauteur": 0.00491,
+   "aire3": 0.0196,
+   "normale": [
+    0.7423,
+    0.2157,
+    0.6344
+   ]
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00219,
+   "maxArete": 4.9294,
+   "hauteur": 0.00219,
+   "aire3": 0.005398,
+   "normale": [
+    0.7593,
+    0,
+    0.6508
+   ]
+  },
+  {
+   "nom": "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-pignons",
+   "architecture": "pietraporzio-bdtre",
+   "partie": "pignons",
+   "minArete": 0.00219,
+   "maxArete": 2.8764,
+   "hauteur": 0.00209,
+   "aire3": 0.003013,
+   "normale": [
+    -0.7814,
+    0,
+    0.6241
+   ]
+  },
+  {
+   "nom": "stura-ilot-181-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00207,
+   "maxArete": 10.2966,
+   "hauteur": 0.00207,
+   "aire3": 0.010642,
+   "normale": [
+    -0.9997,
+    0,
+    -0.0245
+   ]
+  },
+  {
+   "nom": "stura-ilot-181-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00207,
+   "maxArete": 0.7424,
+   "hauteur": 0.00207,
+   "aire3": 0.000767,
+   "normale": [
+    -0.9996,
+    0,
+    -0.0276
+   ]
+  },
+  {
+   "nom": "stura-ilot-181-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00207,
+   "maxArete": 0.7424,
+   "hauteur": 0.00207,
+   "aire3": 0.000767,
+   "normale": [
+    -0.9996,
+    0,
+    -0.0276
+   ]
+  },
+  {
+   "nom": "stura-ilot-181-facades",
+   "architecture": "ilot-stura",
+   "partie": "facades",
+   "minArete": 0.00207,
+   "maxArete": 5.6728,
+   "hauteur": 0.002,
+   "aire3": 0.005682,
+   "normale": [
+    -0.0781,
+    0,
+    -0.9969
+   ]
+  },
+  {
+   "nom": "stura-ilot-182-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 1.50446,
+   "maxArete": 8.3836,
+   "hauteur": 0.00284,
+   "aire3": 0.011921,
+   "normale": [
+    -0.6811,
+    0.7283,
+    -0.0749
+   ]
+  },
+  {
+   "nom": "stura-ilot-182-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00358,
+   "maxArete": 5.4657,
+   "hauteur": 0.00358,
+   "aire3": 0.009795,
+   "normale": [
+    -0.1313,
+    0.8261,
+    0.548
+   ]
+  },
+  {
+   "nom": "stura-ilot-182-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 2.1283,
+   "maxArete": 5.5743,
+   "hauteur": 0.00448,
+   "aire3": 0.012473,
+   "normale": [
+    0.1313,
+    0.8261,
+    -0.548
+   ]
+  },
+  {
+   "nom": "stura-ilot-182-toits",
+   "architecture": "ilot-stura",
+   "partie": "toits",
+   "minArete": 0.00358,
+   "maxArete": 5.5743,
+   "hauteur": 0.00358,
+   "aire3": 0.009989,
+   "normale": [
+    0.1313,
+    0.8261,
+    -0.548
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00162,
+   "maxArete": 7.4223,
+   "hauteur": 0.00162,
+   "aire3": 0.006025,
+   "normale": [
+    0.4502,
+    0,
+    0.8929
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00162,
+   "maxArete": 5.6729,
+   "hauteur": 0.00162,
+   "aire3": 0.004605,
+   "normale": [
+    0.7655,
+    0,
+    -0.6435
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00052,
+   "maxArete": 0.4134,
+   "hauteur": 0.00052,
+   "aire3": 0.000108,
+   "normale": [
+    -0.7764,
+    0,
+    0.6303
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00052,
+   "maxArete": 1.1563,
+   "hauteur": 0.00038,
+   "aire3": 0.000219,
+   "normale": [
+    -0.4405,
+    0,
+    -0.8977
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.0008,
+   "maxArete": 31.9005,
+   "hauteur": 0.0008,
+   "aire3": 0.012804,
+   "normale": [
+    -0.0615,
+    0,
+    -0.9981
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.0008,
+   "maxArete": 8.4915,
+   "hauteur": 0.00056,
+   "aire3": 0.002396,
+   "normale": [
+    0.9947,
+    0,
+    -0.1026
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00154,
+   "maxArete": 1.8272,
+   "hauteur": 0.00154,
+   "aire3": 0.001403,
+   "normale": [
+    0.7819,
+    0,
+    -0.6234
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00154,
+   "maxArete": 0.2163,
+   "hauteur": 0.00154,
+   "aire3": 0.000166,
+   "normale": [
+    0.4587,
+    0,
+    0.8886
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 1.31361,
+   "maxArete": 7.3022,
+   "hauteur": 0.00134,
+   "aire3": 0.004888,
+   "normale": [
+    -0.9456,
+    0.249,
+    0.2094
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00081,
+   "maxArete": 7.3022,
+   "hauteur": 0.00081,
+   "aire3": 0.002948,
+   "normale": [
+    -0.9456,
+    0.249,
+    0.2094
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00081,
+   "maxArete": 0.8887,
+   "hauteur": 0.00081,
+   "aire3": 0.000359,
+   "normale": [
+    0.9456,
+    0.249,
+    -0.2094
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00857,
+   "maxArete": 3.9928,
+   "hauteur": 0.00174,
+   "aire3": 0.003469,
+   "normale": [
+    -0.445,
+    0.1701,
+    -0.8792
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.01024,
+   "maxArete": 5.3486,
+   "hauteur": 0.00407,
+   "aire3": 0.010876,
+   "normale": [
+    0.445,
+    0.1701,
+    0.8792
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00857,
+   "maxArete": 5.357,
+   "hauteur": 0.00174,
+   "aire3": 0.004664,
+   "normale": [
+    0.445,
+    0.1701,
+    0.8792
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.92439,
+   "maxArete": 5.3269,
+   "hauteur": 0.00087,
+   "aire3": 0.002316,
+   "normale": [
+    0.4196,
+    0.169,
+    0.8919
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.21703,
+   "maxArete": 9.0989,
+   "hauteur": 0.00028,
+   "aire3": 0.001292,
+   "normale": [
+    -0.296,
+    0.1644,
+    -0.9409
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.21633,
+   "maxArete": 9.061,
+   "hauteur": 0.0005,
+   "aire3": 0.002262,
+   "normale": [
+    0.4503,
+    0.1703,
+    0.8765
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 1.28069,
+   "maxArete": 5.944,
+   "hauteur": 0.00127,
+   "aire3": 0.003784,
+   "normale": [
+    -0.7676,
+    0.2152,
+    0.6038
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00295,
+   "maxArete": 5.944,
+   "hauteur": 0.00295,
+   "aire3": 0.00878,
+   "normale": [
+    -0.7676,
+    0.2152,
+    0.6038
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00295,
+   "maxArete": 5.944,
+   "hauteur": 0.00295,
+   "aire3": 0.00878,
+   "normale": [
+    0.7676,
+    0.2152,
+    -0.6038
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-318-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.42458,
+   "maxArete": 3.9344,
+   "hauteur": 0.00339,
+   "aire3": 0.006678,
+   "normale": [
+    -0.4028,
+    0.1683,
+    -0.8997
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00223,
+   "maxArete": 4.0114,
+   "hauteur": 0.00223,
+   "aire3": 0.004473,
+   "normale": [
+    -0.3578,
+    0,
+    -0.9338
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00223,
+   "maxArete": 0.2693,
+   "hauteur": 0.00223,
+   "aire3": 0.0003,
+   "normale": [
+    -0.3232,
+    0,
+    -0.9463
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00138,
+   "maxArete": 3.7129,
+   "hauteur": 0.00138,
+   "aire3": 0.002567,
+   "normale": [
+    0.4391,
+    0,
+    0.8984
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00138,
+   "maxArete": 0.0317,
+   "hauteur": 0.00138,
+   "aire3": 0.000022,
+   "normale": [
+    -0.9672,
+    0,
+    0.2542
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 2.09683,
+   "maxArete": 6.9206,
+   "hauteur": 0.00434,
+   "aire3": 0.015025,
+   "normale": [
+    0.9734,
+    0.1847,
+    -0.1358
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 1.85018,
+   "maxArete": 9.8392,
+   "hauteur": 0.00429,
+   "aire3": 0.02111,
+   "normale": [
+    -0.8631,
+    0.1954,
+    0.4657
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00246,
+   "maxArete": 4.7291,
+   "hauteur": 0.00246,
+   "aire3": 0.005811,
+   "normale": [
+    0.9098,
+    0.1911,
+    -0.3685
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00246,
+   "maxArete": 1.7694,
+   "hauteur": 0.00246,
+   "aire3": 0.002174,
+   "normale": [
+    -0.9098,
+    0.1911,
+    0.3685
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 1.15418,
+   "maxArete": 5.1518,
+   "hauteur": 0.00228,
+   "aire3": 0.005877,
+   "normale": [
+    -0.5317,
+    0.2237,
+    -0.8168
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 5.31049,
+   "maxArete": 14.9438,
+   "hauteur": 0.00209,
+   "aire3": 0.015617,
+   "normale": [
+    -0.9552,
+    0.1866,
+    0.2299
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00259,
+   "maxArete": 9.7815,
+   "hauteur": 0.00257,
+   "aire3": 0.012549,
+   "normale": [
+    -0.4532,
+    0.3192,
+    -0.8323
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.00259,
+   "maxArete": 9.7818,
+   "hauteur": 0.00257,
+   "aire3": 0.012549,
+   "normale": [
+    0.4532,
+    0.3192,
+    0.8323
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 0.29896,
+   "maxArete": 2.3888,
+   "hauteur": 0.00156,
+   "aire3": 0.001857,
+   "normale": [
+    0.8932,
+    0.1927,
+    -0.4062
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-319-toits",
+   "architecture": "vinadio-stura",
+   "partie": "toits",
+   "minArete": 3.25457,
+   "maxArete": 6.7863,
+   "hauteur": 0.00379,
+   "aire3": 0.012871,
+   "normale": [
+    0.9147,
+    0.1906,
+    -0.3564
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-321-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00302,
+   "maxArete": 35.7147,
+   "hauteur": 0.00302,
+   "aire3": 0.05392,
+   "normale": [
+    0.9944,
+    0,
+    -0.106
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-321-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00302,
+   "maxArete": 3.3443,
+   "hauteur": 0.00302,
+   "aire3": 0.005049,
+   "normale": [
+    -0.0586,
+    0,
+    -0.9983
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00451,
+   "maxArete": 16.3042,
+   "hauteur": 0.00451,
+   "aire3": 0.036743,
+   "normale": [
+    0.0591,
+    0,
+    -0.9983
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00451,
+   "maxArete": 9.194,
+   "hauteur": 0.00349,
+   "aire3": 0.016058,
+   "normale": [
+    0.9996,
+    0,
+    0.0287
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00397,
+   "maxArete": 7.1262,
+   "hauteur": 0.00397,
+   "aire3": 0.014146,
+   "normale": [
+    0.9996,
+    0,
+    0.0287
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00397,
+   "maxArete": 16.3138,
+   "hauteur": 0.00397,
+   "aire3": 0.032385,
+   "normale": [
+    -0.0582,
+    0,
+    0.9983
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00116,
+   "maxArete": 8.3496,
+   "hauteur": 0.00086,
+   "aire3": 0.003571,
+   "normale": [
+    0.996,
+    0,
+    -0.0894
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-323-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.00116,
+   "maxArete": 12.9232,
+   "hauteur": 0.00116,
+   "aire3": 0.007519,
+   "normale": [
+    -0.1775,
+    0,
+    -0.9841
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-324-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.0029,
+   "maxArete": 13.5067,
+   "hauteur": 0.0029,
+   "aire3": 0.019589,
+   "normale": [
+    -0.5325,
+    0,
+    -0.8465
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-324-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.0029,
+   "maxArete": 7.8823,
+   "hauteur": 0.00199,
+   "aire3": 0.00785,
+   "normale": [
+    0.9917,
+    0,
+    -0.1285
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-324-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.0027,
+   "maxArete": 17.7348,
+   "hauteur": 0.0027,
+   "aire3": 0.02397,
+   "normale": [
+    -0.5402,
+    0,
+    -0.8415
+   ]
+  },
+  {
+   "nom": "vinadio-ilot-324-facades",
+   "architecture": "vinadio-stura",
+   "partie": "facades",
+   "minArete": 0.0027,
+   "maxArete": 8.2223,
+   "hauteur": 0.00194,
+   "aire3": 0.007983,
+   "normale": [
+    0.9913,
+    0,
+    -0.1314
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-corps",
+   "architecture": "vinadio-eglise",
+   "partie": "Corps",
+   "minArete": 0.00213,
+   "maxArete": 2.0169,
+   "hauteur": 0.00213,
+   "aire3": 0.002147,
+   "normale": [
+    -0.9152,
+    0,
+    0.403
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-corps",
+   "architecture": "vinadio-eglise",
+   "partie": "Corps",
+   "minArete": 0.00213,
+   "maxArete": 0.1786,
+   "hauteur": 0.00171,
+   "aire3": 0.000152,
+   "normale": [
+    -0.4024,
+    0,
+    -0.9155
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-toit",
+   "architecture": "vinadio-eglise",
+   "partie": "Toiture",
+   "minArete": 1.00908,
+   "maxArete": 2.1717,
+   "hauteur": 0.00316,
+   "aire3": 0.003435,
+   "normale": [
+    0.5338,
+    0.812,
+    -0.236
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-toit",
+   "architecture": "vinadio-eglise",
+   "partie": "Toiture",
+   "minArete": 0.02043,
+   "maxArete": 5.7483,
+   "hauteur": 0.00325,
+   "aire3": 0.00933,
+   "normale": [
+    0.5338,
+    0.812,
+    -0.236
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-toit",
+   "architecture": "vinadio-eglise",
+   "partie": "Toiture",
+   "minArete": 1.52209,
+   "maxArete": 12.5687,
+   "hauteur": 0.00221,
+   "aire3": 0.013907,
+   "normale": [
+    -0.5338,
+    0.812,
+    0.236
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-toit",
+   "architecture": "vinadio-eglise",
+   "partie": "Toiture",
+   "minArete": 0.00012,
+   "maxArete": 12.5687,
+   "hauteur": 0.00012,
+   "aire3": 0.000766,
+   "normale": [
+    -0.5338,
+    0.812,
+    0.236
+   ]
+  },
+  {
+   "nom": "vinadio-eglise-toit",
+   "architecture": "vinadio-eglise",
+   "partie": "Toiture",
+   "minArete": 0.00012,
+   "maxArete": 0.6397,
+   "hauteur": 0.00012,
+   "aire3": 0.000039,
+   "normale": [
+    0.5338,
+    0.812,
+    -0.236
+   ]
+  },
+  {
+   "nom": "vinadio-fort",
+   "architecture": "vinadio-fort",
+   "partie": "Fort",
+   "minArete": 1.05209,
+   "maxArete": 16.4196,
+   "hauteur": 0.00048,
+   "aire3": 0.00395,
+   "normale": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "nom": "vinadio-fort",
+   "architecture": "vinadio-fort",
+   "partie": "Fort",
+   "minArete": 0.13038,
+   "maxArete": 6.5094,
+   "hauteur": 0.003,
+   "aire3": 0.00975,
+   "normale": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "nom": "vinadio-fort",
+   "architecture": "vinadio-fort",
+   "partie": "Fort",
+   "minArete": 0.90824,
+   "maxArete": 11.7665,
+   "hauteur": 0.00094,
+   "aire3": 0.00555,
+   "normale": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "nom": "vinadio-fort",
+   "architecture": "vinadio-fort",
+   "partie": "Fort",
+   "minArete": 0.88589,
+   "maxArete": 10.8583,
+   "hauteur": 0.00166,
+   "aire3": 0.009,
+   "normale": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "maillages": {
+  "stura-ilot-62-facades|12.460000,7.820000,13.630000": {
+   "nb": 42,
+   "hauteurMin": 0.00988,
+   "minAreteMin": 0.01,
+   "bbox": [
+    [
+     2803.43,
+     816.86,
+     3239.81
+    ],
+    [
+     2815.89,
+     824.68,
+     3253.44
+    ]
+   ]
+  },
+  "stura-ilot-62-toits|12.460000,7.820000,13.630000": {
+   "nb": 19,
+   "hauteurMin": 0.00327,
+   "minAreteMin": 0.01071,
+   "bbox": [
+    [
+     2803.43,
+     822.723,
+     3239.81
+    ],
+    [
+     2815.89,
+     824.68,
+     3253.44
+    ]
+   ]
+  },
+  "stura-ilot-62-baies|12.460000,7.820000,13.630000": {
+   "nb": 4,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     2809.045,
+     821.163,
+     3240.285
+    ],
+    [
+     2814.167,
+     822.263,
+     3241.84
+    ]
+   ]
+  },
+  "stura-ilot-62-volets|12.460000,7.820000,13.630000": {
+   "nb": 8,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     2808.669,
+     821.163,
+     3240.145
+    ],
+    [
+     2814.557,
+     822.263,
+     3241.932
+    ]
+   ]
+  },
+  "stura-ilot-63-facades|54.220000,11.290000,33.120000": {
+   "nb": 288,
+   "hauteurMin": 0.00365,
+   "minAreteMin": 0.00365,
+   "bbox": [
+    [
+     2816.33,
+     811.99,
+     3236.86
+    ],
+    [
+     2870.55,
+     823.28,
+     3269.98
+    ]
+   ]
+  },
+  "stura-ilot-63-toits|54.220000,11.290000,33.120000": {
+   "nb": 127,
+   "hauteurMin": 0.0025,
+   "minAreteMin": 0.01419,
+   "bbox": [
+    [
+     2816.33,
+     817.16,
+     3236.86
+    ],
+    [
+     2870.55,
+     823.28,
+     3269.98
+    ]
+   ]
+  },
+  "stura-ilot-63-baies|54.220000,11.290000,33.120000": {
+   "nb": 32,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     2822.471,
+     815.6,
+     3237.297
+    ],
+    [
+     2869.121,
+     821.297,
+     3253.258
+    ]
+   ]
+  },
+  "stura-ilot-63-volets|54.220000,11.290000,33.120000": {
+   "nb": 64,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     2822.09,
+     815.6,
+     3237.145
+    ],
+    [
+     2869.504,
+     821.297,
+     3253.369
+    ]
+   ]
+  },
+  "stura-ilot-64-facades|56.860000,8.990000,49.820000": {
+   "nb": 180,
+   "hauteurMin": 0.00201,
+   "minAreteMin": 0.00205,
+   "bbox": [
+    [
+     2946.73,
+     803.7,
+     3261.91
+    ],
+    [
+     3003.59,
+     812.69,
+     3311.73
+    ]
+   ]
+  },
+  "stura-ilot-64-toits|56.860000,8.990000,49.820000": {
+   "nb": 90,
+   "hauteurMin": 0.00327,
+   "minAreteMin": 0.00328,
+   "bbox": [
+    [
+     2946.73,
+     806.66,
+     3261.91
+    ],
+    [
+     3003.59,
+     812.69,
+     3311.73
+    ]
+   ]
+  },
+  "stura-ilot-64-baies|56.860000,8.990000,49.820000": {
+   "nb": 14,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     2950.339,
+     805.1,
+     3272.497
+    ],
+    [
+     3000.52,
+     811.101,
+     3303.89
+    ]
+   ]
+  },
+  "stura-ilot-64-volets|56.860000,8.990000,49.820000": {
+   "nb": 28,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     2949.972,
+     805.1,
+     3272.096
+    ],
+    [
+     3000.863,
+     811.101,
+     3304.002
+    ]
+   ]
+  },
+  "stura-ilot-65-facades|62.760000,8.560000,36.280000": {
+   "nb": 52,
+   "hauteurMin": 0.01257,
+   "minAreteMin": 0.01257,
+   "bbox": [
+    [
+     3002.02,
+     800.99,
+     3281.9
+    ],
+    [
+     3064.78,
+     809.55,
+     3318.18
+    ]
+   ]
+  },
+  "stura-ilot-65-toits|62.760000,8.560000,36.280000": {
+   "nb": 22,
+   "hauteurMin": 0.59973,
+   "minAreteMin": 0.9378,
+   "bbox": [
+    [
+     3002.02,
+     806.636,
+     3281.9
+    ],
+    [
+     3064.78,
+     809.55,
+     3318.18
+    ]
+   ]
+  },
+  "stura-ilot-65-baies|62.760000,8.560000,36.280000": {
+   "nb": 14,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     3002.619,
+     804.027,
+     3283.879
+    ],
+    [
+     3061.107,
+     807.927,
+     3317.651
+    ]
+   ]
+  },
+  "stura-ilot-65-volets|62.760000,8.560000,36.280000": {
+   "nb": 28,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     3002.471,
+     804.027,
+     3283.491
+    ],
+    [
+     3061.447,
+     807.927,
+     3317.863
+    ]
+   ]
+  },
+  "stura-couverture|5.990370,1.930000,5.656951": {
+   "nb": 20,
+   "hauteurMin": 0.1116,
+   "minAreteMin": 0.1351,
+   "bbox": [
+    [
+     5374.554,
+     105.304,
+     5186.007
+    ],
+    [
+     5380.544,
+     107.234,
+     5191.664
+    ]
+   ]
+  },
+  "stura-pignons|5.390370,1.698400,5.056951": {
+   "nb": 2,
+   "hauteurMin": 1.6984,
+   "minAreteMin": 3.04594,
+   "bbox": [
+    [
+     5374.854,
+     105.304,
+     5186.307
+    ],
+    [
+     5380.244,
+     107.002,
+     5191.364
+    ]
+   ]
+  },
+  "stura-cadre|1.020000,1.240000,0.110000": {
+   "nb": 20,
+   "hauteurMin": 0.04952,
+   "minAreteMin": 0.0496,
+   "bbox": [
+    [
+     5379.824,
+     103.634,
+     5187.749
+    ],
+    [
+     5380.844,
+     104.874,
+     5187.859
+    ]
+   ]
+  },
+  "stura-cadre|0.840000,1.020000,0.110000": {
+   "nb": 20,
+   "hauteurMin": 0.04074,
+   "minAreteMin": 0.0408,
+   "bbox": [
+    [
+     5377.896,
+     100.74,
+     5185.963
+    ],
+    [
+     5378.736,
+     101.76,
+     5186.073
+    ]
+   ]
+  },
+  "stura-cadre|0.920000,1.160000,0.110000": {
+   "nb": 20,
+   "hauteurMin": 0.04632,
+   "minAreteMin": 0.0464,
+   "bbox": [
+    [
+     5374.567,
+     103.544,
+     5187.427
+    ],
+    [
+     5375.487,
+     104.704,
+     5187.537
+    ]
+   ]
+  },
+  "stura-cadre|0.660000,0.820000,0.110000": {
+   "nb": 20,
+   "hauteurMin": 0.03275,
+   "minAreteMin": 0.0328,
+   "bbox": [
+    [
+     5375.703,
+     100.74,
+     5186.291
+    ],
+    [
+     5376.363,
+     101.56,
+     5186.401
+    ]
+   ]
+  },
+  "stura-couverture|7.248747,1.790000,5.599621": {
+   "nb": 20,
+   "hauteurMin": 0.10557,
+   "minAreteMin": 0.1253,
+   "bbox": [
+    [
+     5412.187,
+     105.771,
+     5137.36
+    ],
+    [
+     5419.436,
+     107.561,
+     5142.96
+    ]
+   ]
+  },
+  "stura-pignons|6.648747,1.575200,4.999621": {
+   "nb": 2,
+   "hauteurMin": 1.5752,
+   "minAreteMin": 2.95471,
+   "bbox": [
+    [
+     5412.487,
+     105.771,
+     5137.66
+    ],
+    [
+     5419.136,
+     107.346,
+     5142.66
+    ]
+   ]
+  },
+  "stura-couverture|7.269230,1.650000,4.791258": {
+   "nb": 20,
+   "hauteurMin": 0.09512,
+   "minAreteMin": 0.1155,
+   "bbox": [
+    [
+     5367.673,
+     104.604,
+     5167.765
+    ],
+    [
+     5374.943,
+     106.254,
+     5172.556
+    ]
+   ]
+  },
+  "stura-pignons|6.669230,1.452000,4.191258": {
+   "nb": 2,
+   "hauteurMin": 1.452,
+   "minAreteMin": 2.5495,
+   "bbox": [
+    [
+     5367.973,
+     104.604,
+     5168.065
+    ],
+    [
+     5374.643,
+     106.056,
+     5172.256
+    ]
+   ]
+  },
+  "stura-couverture|7.801787,1.790000,6.012348": {
+   "nb": 20,
+   "hauteurMin": 0.10766,
+   "minAreteMin": 0.1253,
+   "bbox": [
+    [
+     5419.056,
+     104.394,
+     5145.073
+    ],
+    [
+     5426.857,
+     106.184,
+     5151.085
+    ]
+   ]
+  },
+  "stura-pignons|7.201787,1.575200,5.412348": {
+   "nb": 2,
+   "hauteurMin": 1.5752,
+   "minAreteMin": 3.13124,
+   "bbox": [
+    [
+     5419.356,
+     104.394,
+     5145.373
+    ],
+    [
+     5426.557,
+     105.969,
+     5150.785
+    ]
+   ]
+  },
+  "stura-couverture|8.258931,1.650000,4.714352": {
+   "nb": 20,
+   "hauteurMin": 0.09462,
+   "minAreteMin": 0.1155,
+   "bbox": [
+    [
+     5375.329,
+     105.474,
+     5177.528
+    ],
+    [
+     5383.588,
+     107.124,
+     5182.242
+    ]
+   ]
+  },
+  "stura-pignons|7.658931,1.452000,4.114352": {
+   "nb": 2,
+   "hauteurMin": 1.452,
+   "minAreteMin": 2.51799,
+   "bbox": [
+    [
+     5375.629,
+     105.474,
+     5177.828
+    ],
+    [
+     5383.288,
+     106.926,
+     5181.942
+    ]
+   ]
+  },
+  "stura-couverture|8.391565,2.070000,4.959789": {
+   "nb": 20,
+   "hauteurMin": 0.11124,
+   "minAreteMin": 0.1449,
+   "bbox": [
+    [
+     9204.155,
+     104.626,
+     8627.39
+    ],
+    [
+     9212.547,
+     106.696,
+     8632.35
+    ]
+   ]
+  },
+  "stura-pignons|7.791565,1.821600,4.359789": {
+   "nb": 2,
+   "hauteurMin": 1.8216,
+   "minAreteMin": 2.8408,
+   "bbox": [
+    [
+     9204.455,
+     104.626,
+     8627.69
+    ],
+    [
+     9212.247,
+     106.447,
+     8632.05
+    ]
+   ]
+  },
+  "stura-couverture|7.188169,1.930000,4.735650": {
+   "nb": 20,
+   "hauteurMin": 0.10472,
+   "minAreteMin": 0.1351,
+   "bbox": [
+    [
+     9255.238,
+     105.1,
+     8640.853
+    ],
+    [
+     9262.426,
+     107.03,
+     8645.589
+    ]
+   ]
+  },
+  "stura-pignons|6.588169,1.698400,4.135650": {
+   "nb": 2,
+   "hauteurMin": 1.6984,
+   "minAreteMin": 2.6759,
+   "bbox": [
+    [
+     9255.538,
+     105.1,
+     8641.153
+    ],
+    [
+     9262.126,
+     106.798,
+     8645.289
+    ]
+   ]
+  },
+  "stura-couverture|6.455952,1.930000,5.698938": {
+   "nb": 20,
+   "hauteurMin": 0.11186,
+   "minAreteMin": 0.1351,
+   "bbox": [
+    [
+     9206.29,
+     105.257,
+     8636.686
+    ],
+    [
+     9212.746,
+     107.187,
+     8642.384
+    ]
+   ]
+  },
+  "stura-pignons|5.855952,1.698400,5.098938": {
+   "nb": 2,
+   "hauteurMin": 1.6984,
+   "minAreteMin": 3.06339,
+   "bbox": [
+    [
+     9206.59,
+     105.257,
+     8636.986
+    ],
+    [
+     9212.446,
+     106.956,
+     8642.084
+    ]
+   ]
+  },
+  "stura-couverture|7.248497,1.930000,5.639162": {
+   "nb": 20,
+   "hauteurMin": 0.11148,
+   "minAreteMin": 0.1351,
+   "bbox": [
+    [
+     9246.069,
+     104.509,
+     8665.998
+    ],
+    [
+     9253.317,
+     106.439,
+     8671.638
+    ]
+   ]
+  },
+  "stura-pignons|6.648497,1.698400,5.039162": {
+   "nb": 2,
+   "hauteurMin": 1.6984,
+   "minAreteMin": 3.03856,
+   "bbox": [
+    [
+     9246.369,
+     104.509,
+     8666.298
+    ],
+    [
+     9253.017,
+     106.208,
+     8671.338
+    ]
+   ]
+  },
+  "stura-couverture|7.545488,1.790000,5.272248": {
+   "nb": 20,
+   "hauteurMin": 0.10366,
+   "minAreteMin": 0.1253,
+   "bbox": [
+    [
+     9195.398,
+     104.197,
+     8640.632
+    ],
+    [
+     9202.943,
+     105.987,
+     8645.904
+    ]
+   ]
+  },
+  "stura-pignons|6.945488,1.575200,4.672248": {
+   "nb": 2,
+   "hauteurMin": 1.5752,
+   "minAreteMin": 2.81758,
+   "bbox": [
+    [
+     9195.698,
+     104.197,
+     8640.932
+    ],
+    [
+     9202.643,
+     105.773,
+     8645.604
+    ]
+   ]
+  },
+  "pietraporzio-11e7beea-3c33-4827-a117-17577476d05a-mur|31.920000,4.770000,30.140000": {
+   "nb": 20,
+   "hauteurMin": 0.0721,
+   "minAreteMin": 0.07211,
+   "bbox": [
+    [
+     10337.88,
+     99.55,
+     9323.02
+    ],
+    [
+     10367.11,
+     104.32,
+     9351.45
+    ]
+   ]
+  },
+  "pietraporzio-11e7beea-3c33-4827-a117-17577476d05a-toit|31.920000,1.680000,30.140000": {
+   "nb": 13,
+   "hauteurMin": 1.18949,
+   "minAreteMin": 2.2116,
+   "bbox": [
+    [
+     10337.88,
+     104.32,
+     9323.02
+    ],
+    [
+     10367.11,
+     106,
+     9351.45
+    ]
+   ]
+  },
+  "pietraporzio-11e7beea-3c33-4827-a117-17577476d05a-pignons|31.920000,1.680000,30.140000": {
+   "nb": 16,
+   "hauteurMin": 0.06887,
+   "minAreteMin": 0.07211,
+   "bbox": [
+    [
+     10337.88,
+     104.32,
+     9323.02
+    ],
+    [
+     10367.11,
+     106,
+     9351.45
+    ]
+   ]
+  },
+  "stura-cadre|1.110000,1.300000,0.100000": {
+   "nb": 20,
+   "hauteurMin": 0.05192,
+   "minAreteMin": 0.052,
+   "bbox": [
+    [
+     10344.717,
+     102.57,
+     9336.49
+    ],
+    [
+     10345.827,
+     103.87,
+     9336.59
+    ]
+   ]
+  },
+  "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-mur|26.600000,6.210000,23.440000": {
+   "nb": 8,
+   "hauteurMin": 5.6175,
+   "minAreteMin": 6.21,
+   "bbox": [
+    [
+     10365.19,
+     99.55,
+     9349.37
+    ],
+    [
+     10391.79,
+     105.76,
+     9372.8
+    ]
+   ]
+  },
+  "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-toit|26.600000,2.240000,23.440000": {
+   "nb": 6,
+   "hauteurMin": 3.30574,
+   "minAreteMin": 6.95421,
+   "bbox": [
+    [
+     10365.19,
+     105.76,
+     9349.37
+    ],
+    [
+     10391.79,
+     108,
+     9372.8
+    ]
+   ]
+  },
+  "pietraporzio-3fe815fd-cd8c-4118-ad53-96712523d086-pignons|26.600000,2.240000,23.440000": {
+   "nb": 6,
+   "hauteurMin": 0.00279,
+   "minAreteMin": 0.00295,
+   "bbox": [
+    [
+     10365.19,
+     105.76,
+     9349.37
+    ],
+    [
+     10391.79,
+     108,
+     9372.8
+    ]
+   ]
+  },
+  "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-mur|22.000000,8.712426,17.840000": {
+   "nb": 18,
+   "hauteurMin": 1.91458,
+   "minAreteMin": 1.96255,
+   "bbox": [
+    [
+     10391.34,
+     99.55,
+     9424.49
+    ],
+    [
+     10410.75,
+     108.262,
+     9438.72
+    ]
+   ]
+  },
+  "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-toit|22.000000,2.737574,17.840000": {
+   "nb": 19,
+   "hauteurMin": 0.00277,
+   "minAreteMin": 0.00277,
+   "bbox": [
+    [
+     10391.34,
+     108.262,
+     9424.49
+    ],
+    [
+     10410.75,
+     111,
+     9438.72
+    ]
+   ]
+  },
+  "pietraporzio-bd60a784-9aac-41cb-8158-5c702ea81019-pignons|22.000000,2.737574,17.840000": {
+   "nb": 16,
+   "hauteurMin": 0.06414,
+   "minAreteMin": 0.06417,
+   "bbox": [
+    [
+     10391.34,
+     108.262,
+     9424.49
+    ],
+    [
+     10410.75,
+     111,
+     9438.72
+    ]
+   ]
+  },
+  "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-mur|15.020000,4.770000,14.040000": {
+   "nb": 18,
+   "hauteurMin": 0.84724,
+   "minAreteMin": 0.86093,
+   "bbox": [
+    [
+     10419.23,
+     99.55,
+     9427.2
+    ],
+    [
+     10433.52,
+     104.32,
+     9439.5
+    ]
+   ]
+  },
+  "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-toit|15.020000,1.680000,14.040000": {
+   "nb": 21,
+   "hauteurMin": 0.10846,
+   "minAreteMin": 0.10914,
+   "bbox": [
+    [
+     10419.23,
+     104.32,
+     9427.2
+    ],
+    [
+     10433.52,
+     106,
+     9439.5
+    ]
+   ]
+  },
+  "pietraporzio-d7acd87d-fbc1-4ae8-9c02-91b3c3f04ea0-pignons|15.020000,1.680000,14.040000": {
+   "nb": 8,
+   "hauteurMin": 0.00362,
+   "minAreteMin": 0.00362,
+   "bbox": [
+    [
+     10419.23,
+     104.32,
+     9427.2
+    ],
+    [
+     10433.52,
+     106,
+     9439.5
+    ]
+   ]
+  },
+  "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-mur|13.460000,6.614816,15.720000": {
+   "nb": 20,
+   "hauteurMin": 0.06324,
+   "minAreteMin": 0.06325,
+   "bbox": [
+    [
+     10485.57,
+     99.55,
+     9446.6
+    ],
+    [
+     10497.49,
+     106.165,
+     9459.63
+    ]
+   ]
+  },
+  "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-toit|13.460000,1.835184,15.720000": {
+   "nb": 17,
+   "hauteurMin": 0.00267,
+   "minAreteMin": 0.00267,
+   "bbox": [
+    [
+     10485.57,
+     106.165,
+     9446.6
+    ],
+    [
+     10497.49,
+     108,
+     9459.63
+    ]
+   ]
+  },
+  "pietraporzio-cee4bb15-89f0-42b8-b032-3d24b115eddd-pignons|13.460000,1.835184,15.720000": {
+   "nb": 14,
+   "hauteurMin": 0.00299,
+   "minAreteMin": 0.00299,
+   "bbox": [
+    [
+     10485.57,
+     106.165,
+     9446.6
+    ],
+    [
+     10497.49,
+     108,
+     9459.63
+    ]
+   ]
+  },
+  "pietraporzio-88fecd71-f25d-4d2b-b2a4-1ffea21614f5-mur|12.380000,4.050000,14.340000": {
+   "nb": 18,
+   "hauteurMin": 0.93646,
+   "minAreteMin": 0.96255,
+   "bbox": [
+    [
+     10541.77,
+     99.55,
+     9447.82
+    ],
+    [
+     10551.51,
+     103.6,
+     9460.92
+    ]
+   ]
+  },
+  "pietraporzio-88fecd71-f25d-4d2b-b2a4-1ffea21614f5-toit|12.380000,1.400000,14.340000": {
+   "nb": 19,
+   "hauteurMin": 0.34828,
+   "minAreteMin": 0.51729,
+   "bbox": [
+    [
+     10541.77,
+     103.6,
+     9447.82
+    ],
+    [
+     10551.51,
+     105,
+     9460.92
+    ]
+   ]
+  },
+  "pietraporzio-88fecd71-f25d-4d2b-b2a4-1ffea21614f5-pignons|12.380000,1.400000,14.340000": {
+   "nb": 14,
+   "hauteurMin": 0.04123,
+   "minAreteMin": 0.04378,
+   "bbox": [
+    [
+     10541.77,
+     103.6,
+     9447.82
+    ],
+    [
+     10551.51,
+     105,
+     9460.92
+    ]
+   ]
+  },
+  "pietraporzio-882b5d1d-d824-47e7-97b6-906ab20337fa-mur|16.340000,7.926598,16.580000": {
+   "nb": 12,
+   "hauteurMin": 1.58536,
+   "minAreteMin": 1.61805,
+   "bbox": [
+    [
+     10566.58,
+     99.55,
+     9445.97
+    ],
+    [
+     10581.5,
+     107.477,
+     9461.73
+    ]
+   ]
+  },
+  "pietraporzio-882b5d1d-d824-47e7-97b6-906ab20337fa-toit|16.340000,2.523402,16.580000": {
+   "nb": 10,
+   "hauteurMin": 0.78707,
+   "minAreteMin": 0.80913,
+   "bbox": [
+    [
+     10566.58,
+     107.477,
+     9445.97
+    ],
+    [
+     10581.5,
+     110,
+     9461.73
+    ]
+   ]
+  },
+  "pietraporzio-882b5d1d-d824-47e7-97b6-906ab20337fa-pignons|16.340000,2.523402,16.580000": {
+   "nb": 6,
+   "hauteurMin": 1.23183,
+   "minAreteMin": 1.63863,
+   "bbox": [
+    [
+     10566.58,
+     107.477,
+     9445.97
+    ],
+    [
+     10581.5,
+     110,
+     9461.73
+    ]
+   ]
+  },
+  "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-mur|13.660000,2.610000,11.280000": {
+   "nb": 14,
+   "hauteurMin": 1.52234,
+   "minAreteMin": 1.87417,
+   "bbox": [
+    [
+     10698.75,
+     99.55,
+     9538.87
+    ],
+    [
+     10709.68,
+     102.16,
+     9549.69
+    ]
+   ]
+  },
+  "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-toit|13.660000,0.840000,11.280000": {
+   "nb": 13,
+   "hauteurMin": 0.00402,
+   "minAreteMin": 0.0048,
+   "bbox": [
+    [
+     10698.75,
+     102.16,
+     9538.87
+    ],
+    [
+     10709.68,
+     103,
+     9549.69
+    ]
+   ]
+  },
+  "pietraporzio-d0082ccf-3b6c-406e-aafa-6e198337544d-pignons|13.660000,0.840000,11.280000": {
+   "nb": 8,
+   "hauteurMin": 0.00209,
+   "minAreteMin": 0.00219,
+   "bbox": [
+    [
+     10698.75,
+     102.16,
+     9538.87
+    ],
+    [
+     10709.68,
+     103,
+     9549.69
+    ]
+   ]
+  },
+  "stura-ilot-180-facades|8.410000,4.080000,10.780000": {
+   "nb": 12,
+   "hauteurMin": 0.35557,
+   "minAreteMin": 0.36,
+   "bbox": [
+    [
+     10311.64,
+     357.79,
+     9402.23
+    ],
+    [
+     10320.05,
+     361.87,
+     9413.01
+    ]
+   ]
+  },
+  "stura-ilot-180-toits|8.410000,4.080000,10.780000": {
+   "nb": 6,
+   "hauteurMin": 1.11332,
+   "minAreteMin": 2.29534,
+   "bbox": [
+    [
+     10311.64,
+     361.51,
+     9402.23
+    ],
+    [
+     10320.05,
+     361.87,
+     9413.01
+    ]
+   ]
+  },
+  "stura-ilot-181-facades|102.650000,12.980000,34.960000": {
+   "nb": 210,
+   "hauteurMin": 0.002,
+   "minAreteMin": 0.00207,
+   "bbox": [
+    [
+     10399,
+     353.25,
+     9450.91
+    ],
+    [
+     10501.65,
+     366.23,
+     9485.87
+    ]
+   ]
+  },
+  "stura-ilot-181-toits|102.650000,12.980000,34.960000": {
+   "nb": 97,
+   "hauteurMin": 0.00508,
+   "minAreteMin": 0.00508,
+   "bbox": [
+    [
+     10399,
+     360.75,
+     9450.91
+    ],
+    [
+     10501.65,
+     366.23,
+     9485.87
+    ]
+   ]
+  },
+  "stura-ilot-182-facades|24.480000,9.770000,16.410000": {
+   "nb": 66,
+   "hauteurMin": 0.00737,
+   "minAreteMin": 0.00737,
+   "bbox": [
+    [
+     10533.76,
+     350.65,
+     9466.22
+    ],
+    [
+     10558.24,
+     360.42,
+     9482.63
+    ]
+   ]
+  },
+  "stura-ilot-182-toits|24.480000,9.770000,16.410000": {
+   "nb": 37,
+   "hauteurMin": 0.00284,
+   "minAreteMin": 0.00358,
+   "bbox": [
+    [
+     10533.76,
+     357.24,
+     9466.22
+    ],
+    [
+     10558.24,
+     360.42,
+     9482.63
+    ]
+   ]
+  },
+  "stura-couverture|5.712558,1.930000,5.257723": {
+   "nb": 20,
+   "hauteurMin": 0.1089,
+   "minAreteMin": 0.1351,
+   "bbox": [
+    [
+     13953.969,
+     104.213,
+     10690.274
+    ],
+    [
+     13959.682,
+     106.143,
+     10695.532
+    ]
+   ]
+  },
+  "stura-pignons|5.112558,1.698400,4.657723": {
+   "nb": 2,
+   "hauteurMin": 1.6984,
+   "minAreteMin": 2.88239,
+   "bbox": [
+    [
+     13954.269,
+     104.213,
+     10690.574
+    ],
+    [
+     13959.382,
+     105.912,
+     10695.232
+    ]
+   ]
+  },
+  "stura-couverture|8.368284,1.790000,4.750037": {
+   "nb": 20,
+   "hauteurMin": 0.10006,
+   "minAreteMin": 0.1253,
+   "bbox": [
+    [
+     13992.864,
+     104.103,
+     10650.316
+    ],
+    [
+     14001.232,
+     105.893,
+     10655.066
+    ]
+   ]
+  },
+  "stura-pignons|7.768284,1.575200,4.150037": {
+   "nb": 2,
+   "hauteurMin": 1.5752,
+   "minAreteMin": 2.60518,
+   "bbox": [
+    [
+     13993.164,
+     104.103,
+     10650.616
+    ],
+    [
+     14000.932,
+     105.678,
+     10654.766
+    ]
+   ]
+  },
+  "stura-couverture|6.023292,1.650000,5.484470": {
+   "nb": 20,
+   "hauteurMin": 0.09897,
+   "minAreteMin": 0.1155,
+   "bbox": [
+    [
+     13928.479,
+     104.486,
+     10670.467
+    ],
+    [
+     13934.502,
+     106.136,
+     10675.951
+    ]
+   ]
+  },
+  "stura-pignons|5.423292,1.452000,4.884470": {
+   "nb": 2,
+   "hauteurMin": 1.452,
+   "minAreteMin": 2.84127,
+   "bbox": [
+    [
+     13928.779,
+     104.486,
+     10670.767
+    ],
+    [
+     13934.202,
+     105.938,
+     10675.651
+    ]
+   ]
+  },
+  "stura-couverture|8.069761,1.650000,5.550041": {
+   "nb": 20,
+   "hauteurMin": 0.09928,
+   "minAreteMin": 0.1155,
+   "bbox": [
+    [
+     13966.891,
+     104.428,
+     10626.237
+    ],
+    [
+     13974.961,
+     106.078,
+     10631.787
+    ]
+   ]
+  },
+  "stura-pignons|7.469761,1.452000,4.950041": {
+   "nb": 2,
+   "hauteurMin": 1.452,
+   "minAreteMin": 2.8695,
+   "bbox": [
+    [
+     13967.191,
+     104.428,
+     10626.537
+    ],
+    [
+     13974.661,
+     105.88,
+     10631.487
+    ]
+   ]
+  },
+  "stura-couverture|6.312606,2.070000,4.947580": {
+   "nb": 20,
+   "hauteurMin": 0.11113,
+   "minAreteMin": 0.1449,
+   "bbox": [
+    [
+     13950.475,
+     104.539,
+     10682.862
+    ],
+    [
+     13956.787,
+     106.609,
+     10687.809
+    ]
+   ]
+  },
+  "stura-pignons|5.712606,1.821600,4.347580": {
+   "nb": 2,
+   "hauteurMin": 1.8216,
+   "minAreteMin": 2.83612,
+   "bbox": [
+    [
+     13950.775,
+     104.539,
+     10683.162
+    ],
+    [
+     13956.487,
+     106.361,
+     10687.509
+    ]
+   ]
+  },
+  "stura-couverture|5.956297,2.070000,5.172324": {
+   "nb": 20,
+   "hauteurMin": 0.11313,
+   "minAreteMin": 0.1449,
+   "bbox": [
+    [
+     16865.44,
+     105.466,
+     14179.26
+    ],
+    [
+     16871.397,
+     107.536,
+     14184.432
+    ]
+   ]
+  },
+  "stura-pignons|5.356297,1.821600,4.572324": {
+   "nb": 2,
+   "hauteurMin": 1.8216,
+   "minAreteMin": 2.92314,
+   "bbox": [
+    [
+     16865.74,
+     105.466,
+     14179.56
+    ],
+    [
+     16871.097,
+     107.288,
+     14184.132
+    ]
+   ]
+  },
+  "stura-couverture|6.171769,2.210000,4.852290": {
+   "nb": 20,
+   "hauteurMin": 0.11437,
+   "minAreteMin": 0.1547,
+   "bbox": [
+    [
+     16900.022,
+     104.31,
+     14135.524
+    ],
+    [
+     16906.194,
+     106.52,
+     14140.376
+    ]
+   ]
+  },
+  "stura-pignons|5.571769,1.944800,4.252290": {
+   "nb": 2,
+   "hauteurMin": 1.9448,
+   "minAreteMin": 2.88145,
+   "bbox": [
+    [
+     16900.322,
+     104.31,
+     14135.824
+    ],
+    [
+     16905.894,
+     106.255,
+     14140.076
+    ]
+   ]
+  },
+  "stura-couverture|6.576113,2.210000,4.604947": {
+   "nb": 20,
+   "hauteurMin": 0.11161,
+   "minAreteMin": 0.1547,
+   "bbox": [
+    [
+     16858.576,
+     104.101,
+     14162.061
+    ],
+    [
+     16865.152,
+     106.311,
+     14166.666
+    ]
+   ]
+  },
+  "stura-pignons|5.976113,1.944800,4.004947": {
+   "nb": 2,
+   "hauteurMin": 1.9448,
+   "minAreteMin": 2.79144,
+   "bbox": [
+    [
+     16858.876,
+     104.101,
+     14162.361
+    ],
+    [
+     16864.852,
+     106.046,
+     14166.366
+    ]
+   ]
+  },
+  "stura-couverture|7.352570,2.210000,6.038050": {
+   "nb": 20,
+   "hauteurMin": 0.12483,
+   "minAreteMin": 0.1547,
+   "bbox": [
+    [
+     16896.648,
+     104.628,
+     14130.508
+    ],
+    [
+     16904.001,
+     106.838,
+     14136.547
+    ]
+   ]
+  },
+  "stura-pignons|6.752570,1.944800,5.438050": {
+   "nb": 2,
+   "hauteurMin": 1.9448,
+   "minAreteMin": 3.34295,
+   "bbox": [
+    [
+     16896.948,
+     104.628,
+     14130.808
+    ],
+    [
+     16903.701,
+     106.573,
+     14136.247
+    ]
+   ]
+  },
+  "stura-couverture|6.833012,2.070000,5.605826": {
+   "nb": 20,
+   "hauteurMin": 0.11656,
+   "minAreteMin": 0.1449,
+   "bbox": [
+    [
+     16876.924,
+     105.077,
+     14179.396
+    ],
+    [
+     16883.757,
+     107.147,
+     14185.001
+    ]
+   ]
+  },
+  "stura-pignons|6.233012,1.821600,5.005826": {
+   "nb": 2,
+   "hauteurMin": 1.8216,
+   "minAreteMin": 3.09561,
+   "bbox": [
+    [
+     16877.224,
+     105.077,
+     14179.696
+    ],
+    [
+     16883.457,
+     106.899,
+     14184.701
+    ]
+   ]
+  },
+  "vinadio-ilot-315-facades|30.630000,11.902354,70.680000": {
+   "nb": 28,
+   "hauteurMin": 0.10189,
+   "minAreteMin": 0.25691,
+   "bbox": [
+    [
+     21291.75,
+     15.59,
+     13722.99
+    ],
+    [
+     21322.38,
+     27.492,
+     13793.67
+    ]
+   ]
+  },
+  "vinadio-ilot-315-toits|30.630000,3.537610,70.680000": {
+   "nb": 12,
+   "hauteurMin": 2.03393,
+   "minAreteMin": 4.26299,
+   "bbox": [
+    [
+     21291.75,
+     25.582,
+     13722.99
+    ],
+    [
+     21322.38,
+     29.12,
+     13793.67
+    ]
+   ]
+  },
+  "vinadio-ilot-315-baies|20.880267,5.809964,52.654219": {
+   "nb": 20,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21297.196,
+     21.222,
+     13731.271
+    ],
+    [
+     21318.076,
+     27.032,
+     13783.925
+    ]
+   ]
+  },
+  "vinadio-ilot-315-volets|21.599137,5.809964,52.916502": {
+   "nb": 40,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21296.835,
+     21.222,
+     13731.138
+    ],
+    [
+     21318.435,
+     27.032,
+     13784.054
+    ]
+   ]
+  },
+  "vinadio-ilot-318-facades|78.550000,10.857468,101.450000": {
+   "nb": 452,
+   "hauteurMin": 0.00038,
+   "minAreteMin": 0.00052,
+   "bbox": [
+    [
+     21545.53,
+     18.69,
+     13765.91
+    ],
+    [
+     21624.08,
+     29.547,
+     13867.36
+    ]
+   ]
+  },
+  "vinadio-ilot-318-toits|78.550000,6.570000,101.450000": {
+   "nb": 197,
+   "hauteurMin": 0.00028,
+   "minAreteMin": 0.00081,
+   "bbox": [
+    [
+     21545.53,
+     24.35,
+     13765.91
+    ],
+    [
+     21624.08,
+     30.92,
+     13867.36
+    ]
+   ]
+  },
+  "vinadio-ilot-318-baies|53.748189,3.900000,27.826662": {
+   "nb": 28,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21563.455,
+     22.63,
+     13827.432
+    ],
+    [
+     21617.203,
+     26.53,
+     13855.259
+    ]
+   ]
+  },
+  "vinadio-ilot-318-volets|54.466510,3.900000,27.894466": {
+   "nb": 56,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21563.133,
+     22.63,
+     13827.371
+    ],
+    [
+     21617.6,
+     26.53,
+     13855.265
+    ]
+   ]
+  },
+  "vinadio-ilot-319-facades|100.160000,12.525420,78.960000": {
+   "nb": 816,
+   "hauteurMin": 0.00138,
+   "minAreteMin": 0.00138,
+   "bbox": [
+    [
+     21614.39,
+     14.21,
+     13756.44
+    ],
+    [
+     21714.55,
+     26.735,
+     13835.4
+    ]
+   ]
+  },
+  "vinadio-ilot-319-toits|100.160000,7.485641,78.960000": {
+   "nb": 379,
+   "hauteurMin": 0.00156,
+   "minAreteMin": 0.00246,
+   "bbox": [
+    [
+     21614.39,
+     21.224,
+     13756.44
+    ],
+    [
+     21714.55,
+     28.71,
+     13835.4
+    ]
+   ]
+  },
+  "vinadio-ilot-319-baies|83.934878,8.500110,21.063888": {
+   "nb": 58,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21625.299,
+     17.775,
+     13806.519
+    ],
+    [
+     21709.233,
+     26.275,
+     13827.583
+    ]
+   ]
+  },
+  "vinadio-ilot-319-volets|84.657906,8.500110,21.398538": {
+   "nb": 116,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21624.928,
+     17.775,
+     13806.336
+    ],
+    [
+     21709.585,
+     26.275,
+     13827.735
+    ]
+   ]
+  },
+  "vinadio-ilot-320-facades|97.290000,9.897332,62.880000": {
+   "nb": 200,
+   "hauteurMin": 0.00608,
+   "minAreteMin": 0.0091,
+   "bbox": [
+    [
+     21693.41,
+     11.39,
+     13745.95
+    ],
+    [
+     21790.7,
+     21.287,
+     13808.83
+    ]
+   ]
+  },
+  "vinadio-ilot-320-toits|97.290000,5.670000,62.880000": {
+   "nb": 90,
+   "hauteurMin": 0.04515,
+   "minAreteMin": 0.05622,
+   "bbox": [
+    [
+     21693.41,
+     17.27,
+     13745.95
+    ],
+    [
+     21790.7,
+     22.94,
+     13808.83
+    ]
+   ]
+  },
+  "vinadio-ilot-320-baies|67.208078,5.633490,25.182519": {
+   "nb": 32,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21717.056,
+     14.148,
+     13782.111
+    ],
+    [
+     21784.264,
+     19.782,
+     13807.294
+    ]
+   ]
+  },
+  "vinadio-ilot-320-volets|67.720205,5.633490,25.578735": {
+   "nb": 64,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21716.733,
+     14.148,
+     13781.952
+    ],
+    [
+     21784.454,
+     19.782,
+     13807.531
+    ]
+   ]
+  },
+  "vinadio-ilot-321-facades|50.450000,6.560000,66.970000": {
+   "nb": 42,
+   "hauteurMin": 0.00302,
+   "minAreteMin": 0.00302,
+   "bbox": [
+    [
+     21826.32,
+     8.96,
+     13684.86
+    ],
+    [
+     21876.77,
+     15.52,
+     13751.83
+    ]
+   ]
+  },
+  "vinadio-ilot-321-toits|50.450000,2.208364,66.970000": {
+   "nb": 18,
+   "hauteurMin": 1.79234,
+   "minAreteMin": 3.60194,
+   "bbox": [
+    [
+     21826.32,
+     15.272,
+     13684.86
+    ],
+    [
+     21876.77,
+     17.48,
+     13751.83
+    ]
+   ]
+  },
+  "vinadio-ilot-321-baies|5.650216,1.261838,59.772204": {
+   "nb": 16,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21833.411,
+     13.798,
+     13690.846
+    ],
+    [
+     21839.061,
+     15.06,
+     13750.618
+    ]
+   ]
+  },
+  "vinadio-ilot-321-volets|5.969780,1.261838,60.492119": {
+   "nb": 32,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21833.332,
+     13.798,
+     13690.526
+    ],
+    [
+     21839.302,
+     15.06,
+     13751.018
+    ]
+   ]
+  },
+  "vinadio-ilot-322-facades|81.810000,6.240549,65.470000": {
+   "nb": 54,
+   "hauteurMin": 0.0074,
+   "minAreteMin": 0.0074,
+   "bbox": [
+    [
+     21827.28,
+     7.99,
+     13616.9
+    ],
+    [
+     21909.09,
+     14.231,
+     13682.37
+    ]
+   ]
+  },
+  "vinadio-ilot-322-toits|81.810000,2.610000,65.470000": {
+   "nb": 24,
+   "hauteurMin": 2.26593,
+   "minAreteMin": 5.23844,
+   "bbox": [
+    [
+     21827.28,
+     13.57,
+     13616.9
+    ],
+    [
+     21909.09,
+     16.18,
+     13682.37
+    ]
+   ]
+  },
+  "vinadio-ilot-322-baies|61.632009,1.760549,58.710813": {
+   "nb": 38,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21837.285,
+     12.01,
+     13620.644
+    ],
+    [
+     21898.917,
+     13.771,
+     13679.354
+    ]
+   ]
+  },
+  "vinadio-ilot-322-volets|61.712584,1.760549,59.490933": {
+   "nb": 76,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21837.243,
+     12.01,
+     13620.253
+    ],
+    [
+     21898.955,
+     13.771,
+     13679.744
+    ]
+   ]
+  },
+  "vinadio-ilot-323-facades|101.250000,6.380000,71.380000": {
+   "nb": 54,
+   "hauteurMin": 0.00086,
+   "minAreteMin": 0.00116,
+   "bbox": [
+    [
+     21910.91,
+     6.25,
+     13551.12
+    ],
+    [
+     22012.16,
+     12.63,
+     13622.5
+    ]
+   ]
+  },
+  "vinadio-ilot-323-toits|101.250000,2.680000,71.380000": {
+   "nb": 24,
+   "hauteurMin": 2.27219,
+   "minAreteMin": 5.01352,
+   "bbox": [
+    [
+     21910.91,
+     11.91,
+     13551.12
+    ],
+    [
+     22012.16,
+     14.59,
+     13622.5
+    ]
+   ]
+  },
+  "vinadio-ilot-323-baies|93.476943,1.820000,59.500247": {
+   "nb": 28,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     21915.95,
+     10.35,
+     13560.976
+    ],
+    [
+     22009.427,
+     12.17,
+     13620.476
+    ]
+   ]
+  },
+  "vinadio-ilot-323-volets|94.233511,1.820000,60.022408": {
+   "nb": 56,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     21915.587,
+     10.35,
+     13560.852
+    ],
+    [
+     22009.821,
+     12.17,
+     13620.875
+    ]
+   ]
+  },
+  "vinadio-ilot-324-facades|48.740000,6.060000,22.070000": {
+   "nb": 28,
+   "hauteurMin": 0.00194,
+   "minAreteMin": 0.0027,
+   "bbox": [
+    [
+     22026.31,
+     5.3,
+     13561.5
+    ],
+    [
+     22075.05,
+     11.36,
+     13583.57
+    ]
+   ]
+  },
+  "vinadio-ilot-324-toits|48.740000,2.300000,22.070000": {
+   "nb": 12,
+   "hauteurMin": 2.6489,
+   "minAreteMin": 5.7563,
+   "bbox": [
+    [
+     22026.31,
+     11.02,
+     13561.5
+    ],
+    [
+     22075.05,
+     13.32,
+     13583.57
+    ]
+   ]
+  },
+  "vinadio-ilot-324-baies|42.919428,1.440000,10.940230": {
+   "nb": 18,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     22027.505,
+     9.46,
+     13561.822
+    ],
+    [
+     22070.425,
+     10.9,
+     13572.762
+    ]
+   ]
+  },
+  "vinadio-ilot-324-volets|43.688101,1.440000,11.161413": {
+   "nb": 36,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     22027.114,
+     9.46,
+     13561.687
+    ],
+    [
+     22070.802,
+     10.9,
+     13572.848
+    ]
+   ]
+  },
+  "vinadio-ilot-325-facades|39.790000,5.990000,30.700000": {
+   "nb": 26,
+   "hauteurMin": 0.01195,
+   "minAreteMin": 0.01195,
+   "bbox": [
+    [
+     22114.26,
+     4.73,
+     13544.37
+    ],
+    [
+     22154.05,
+     10.72,
+     13575.07
+    ]
+   ]
+  },
+  "vinadio-ilot-325-toits|39.790000,2.020000,30.700000": {
+   "nb": 12,
+   "hauteurMin": 2.97861,
+   "minAreteMin": 6.47659,
+   "bbox": [
+    [
+     22114.26,
+     10.66,
+     13544.37
+    ],
+    [
+     22154.05,
+     12.68,
+     13575.07
+    ]
+   ]
+  },
+  "vinadio-ilot-325-baies|13.470037,1.100000,4.140695": {
+   "nb": 10,
+   "hauteurMin": 0.67751,
+   "minAreteMin": 0.86,
+   "bbox": [
+    [
+     22134.814,
+     9.16,
+     13544.677
+    ],
+    [
+     22148.284,
+     10.26,
+     13548.818
+    ]
+   ]
+  },
+  "vinadio-ilot-325-volets|14.234723,1.100000,4.375759": {
+   "nb": 20,
+   "hauteurMin": 0.32484,
+   "minAreteMin": 0.34,
+   "bbox": [
+    [
+     22134.424,
+     9.16,
+     13544.536
+    ],
+    [
+     22148.659,
+     10.26,
+     13548.911
+    ]
+   ]
+  },
+  "vinadio-dalle-place|48.000000,5.210000,112.000000": {
+   "nb": 46,
+   "hauteurMin": 5.65685,
+   "minAreteMin": 8.00062,
+   "bbox": [
+    [
+     21552,
+     19.83,
+     13728
+    ],
+    [
+     21600,
+     25.04,
+     13840
+    ]
+   ]
+  },
+  "vinadio-dalle-parking-164546765|36.000000,4.790000,66.000000": {
+   "nb": 68,
+   "hauteurMin": 4.24264,
+   "minAreteMin": 6.00067,
+   "bbox": [
+    [
+     21558,
+     19.87,
+     13764
+    ],
+    [
+     21594,
+     24.66,
+     13830
+    ]
+   ]
+  },
+  "vinadio-dalle-parking-430247394|60.000000,1.440000,48.000000": {
+   "nb": 76,
+   "hauteurMin": 4.24269,
+   "minAreteMin": 6.00001,
+   "bbox": [
+    [
+     21750,
+     11.1,
+     13734
+    ],
+    [
+     21810,
+     12.54,
+     13782
+    ]
+   ]
+  },
+  "vinadio-dalle-parking-1341065787|36.000000,1.070000,36.000000": {
+   "nb": 40,
+   "hauteurMin": 4.24294,
+   "minAreteMin": 6,
+   "bbox": [
+    [
+     21786,
+     11.21,
+     13752
+    ],
+    [
+     21822,
+     12.28,
+     13788
+    ]
+   ]
+  },
+  "vinadio-dalle-parking-67079264|114.000000,11.880000,84.000000": {
+   "nb": 250,
+   "hauteurMin": 4.24271,
+   "minAreteMin": 6,
+   "bbox": [
+    [
+     21336,
+     11.84,
+     13788
+    ],
+    [
+     21450,
+     23.72,
+     13872
+    ]
+   ]
+  },
+  "vinadio-eglise-corps|31.860000,15.560000,33.450000": {
+   "nb": 130,
+   "hauteurMin": 0.00171,
+   "minAreteMin": 0.00213,
+   "bbox": [
+    [
+     21507.51,
+     9.41,
+     13628.04
+    ],
+    [
+     21539.37,
+     24.97,
+     13661.49
+    ]
+   ]
+  },
+  "vinadio-eglise-toit|31.860000,10.100000,33.450000": {
+   "nb": 53,
+   "hauteurMin": 0.00012,
+   "minAreteMin": 0.00012,
+   "bbox": [
+    [
+     21507.51,
+     18.47,
+     13628.04
+    ],
+    [
+     21539.37,
+     28.57,
+     13661.49
+    ]
+   ]
+  },
+  "vinadio-fort|122.080000,9.000000,254.220000": {
+   "nb": 295,
+   "hauteurMin": 0.00048,
+   "minAreteMin": 0.06403,
+   "bbox": [
+    [
+     21443.28,
+     19.17,
+     13553.79
+    ],
+    [
+     21565.36,
+     28.17,
+     13808.01
+    ]
+   ]
+  },
+  "vinadio-lampadaire|0.560000,5.950000,0.560000": {
+   "nb": 24,
+   "hauteurMin": 0.09899,
+   "minAreteMin": 0.14,
+   "bbox": [
+    [
+     21366.673,
+     100,
+     13770.947
+    ],
+    [
+     21367.233,
+     105.95,
+     13771.507
+    ]
+   ]
+  }
+ }
+}
