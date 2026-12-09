@@ -1,0 +1,289 @@
+{
+ "journal": [
+  {
+   "t": "2026-12-09T22:10:10.834Z",
+   "phase": "grele-legere",
+   "nom": "grêle légère — taux horloge de jeu / seconde réelle",
+   "valeur": 0.294
+  },
+  {
+   "t": "2026-12-09T22:10:11.261Z",
+   "phase": "grele-legere",
+   "nom": "grêle légère — sonde (pluie forte)",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 43,
+     "sommeDt": 4.9083333333333306,
+     "appelsDessiner": 43,
+     "poussesTapis": 0,
+     "poussesAir": 244,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 4,
+     "tapis": 0,
+     "cellules": 16,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 16,
+    "cellulesDans46m": 0,
+    "mouille": 0.8565
+   }
+  },
+  {
+   "t": "2026-12-09T22:10:12.058Z",
+   "phase": "grele-legere",
+   "nom": "capture 20-grele-legere-pluie",
+   "valeur": "toile"
+  },
+  {
+   "t": "2026-12-09T22:10:16.558Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — pas 0",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 56,
+     "sommeDt": 6.424999999999992,
+     "appelsDessiner": 56,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 27,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 27,
+    "ageMax": 3.4,
+    "ageMin": 0.2,
+    "mouille": 0.8537
+   }
+  },
+  {
+   "t": "2026-12-09T22:10:29.684Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — pas 3",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 86,
+     "sommeDt": 9.924999999999994,
+     "appelsDessiner": 86,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 39,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 39,
+    "ageMax": 6.4,
+    "ageMin": 0.9,
+    "mouille": 0.8236
+   }
+  },
+  {
+   "t": "2026-12-09T22:10:42.156Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — pas 6",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 121,
+     "sommeDt": 14.008333333333344,
+     "appelsDessiner": 121,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 39,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 39,
+    "ageMax": 9.9,
+    "ageMin": 4.4,
+    "mouille": 0.7897
+   }
+  },
+  {
+   "t": "2026-12-09T22:10:54.810Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — pas 9",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 150,
+     "sommeDt": 17.39166666666669,
+     "appelsDessiner": 150,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 39,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 39,
+    "ageMax": 12.8,
+    "ageMin": 7.3,
+    "mouille": 0.7627
+   }
+  },
+  {
+   "t": "2026-12-09T22:11:07.514Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — pas 12",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 183,
+     "sommeDt": 21.241666666666706,
+     "appelsDessiner": 183,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 39,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 39,
+    "ageMax": 16.1,
+    "ageMin": 10.6,
+    "mouille": 0.7331
+   }
+  },
+  {
+   "t": "2026-12-09T22:11:20.025Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — pas 15",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 217,
+     "sommeDt": 25.20833333333339,
+     "appelsDessiner": 217,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 39,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 39,
+    "ageMax": 19.5,
+    "ageMin": 14,
+    "mouille": 0.7038
+   }
+  },
+  {
+   "t": "2026-12-09T22:11:24.097Z",
+   "phase": "grele-legere-fonte",
+   "nom": "fonte légère — observation (premierFonte)",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 228,
+     "sommeDt": 26.491666666666728,
+     "appelsDessiner": 228,
+     "poussesTapis": 0,
+     "poussesAir": 270,
+     "premierTapis": null,
+     "premierFonte": {
+      "appels": 222,
+      "sommeDt": 25.79,
+      "fonteEau": 0
+     }
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 39,
+     "fonteEau": 2.9007026037257622e-8,
+     "perteEau": 0
+    },
+    "cellules": 39,
+    "ageMax": 20.6,
+    "ageMin": 15.1,
+    "mouille": 0.6945
+   }
+  },
+  {
+   "t": "2026-12-09T22:11:24.852Z",
+   "phase": "grele-legere-fonte",
+   "nom": "capture 21-grele-legere-fonte",
+   "valeur": "toile"
+  },
+  {
+   "t": "2026-12-09T22:11:27.751Z",
+   "phase": "defis-pilotage",
+   "nom": "défis — écran après abandon",
+   "valeur": "titre"
+  },
+  {
+   "t": "2026-12-09T22:11:28.567Z",
+   "phase": "defis-pilotage",
+   "nom": "défis — écran",
+   "valeur": "reglages"
+  },
+  {
+   "t": "2026-12-09T22:11:29.075Z",
+   "phase": "defis-pilotage",
+   "nom": "défis — pagination avant",
+   "valeur": "1 / 3"
+  },
+  {
+   "t": "2026-12-09T22:11:29.999Z",
+   "phase": "defis-pilotage",
+   "nom": "défis — panel visible à la pas 2",
+   "valeur": true
+  },
+  {
+   "t": "2026-12-09T22:11:30.001Z",
+   "phase": "defis-pilotage",
+   "nom": "défis — panel et contenu",
+   "valeur": {
+    "present": true,
+    "visible": true,
+    "semaine": "Épreuve de la semaine 2026-W50 : Circuit des Longues Ombres · 4 tours · rivaux faciles · printemps · jour · variable",
+    "seances": "Pas encore de séance classée sur le circuit de cette semaine.",
+    "carriere": "Carrière : Novice · 0 points · 0 course · 0 victoire · 0 podium · 0 record de circuit",
+    "boutonRider": true,
+    "defisAPI": {
+     "cle": "2026-W50",
+     "circuitId": "forets-du-pacifique"
+    }
+   }
+  },
+  {
+   "t": "2026-12-09T22:11:30.177Z",
+   "phase": "defis-pilotage",
+   "nom": "capture 22-defis-onglet-pilotage",
+   "valeur": "captureScreenshot (repli)"
+  }
+ ],
+ "erreurs": []
+}

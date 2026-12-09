@@ -1,0 +1,369 @@
+{
+ "journal": [
+  {
+   "t": "2026-12-09T21:46:18.829Z",
+   "phase": "demarrage",
+   "nom": "circuits",
+   "valeur": {
+    "I_CIMES": 5,
+    "I_HUIT": 9
+   }
+  },
+  {
+   "t": "2026-12-09T21:47:01.185Z",
+   "phase": "lots-cimes",
+   "nom": "lots route-des-cimes",
+   "valeur": 1324
+  },
+  {
+   "t": "2026-12-09T21:47:38.521Z",
+   "phase": "lots-grand-huit",
+   "nom": "lots grand-huit",
+   "valeur": 568
+  },
+  {
+   "t": "2026-12-09T21:47:38.522Z",
+   "phase": "lots-grand-huit",
+   "nom": "erreurs après bascule grand → petit",
+   "valeur": 0
+  },
+  {
+   "t": "2026-12-09T21:48:15.829Z",
+   "phase": "retour-cimes",
+   "nom": "erreurs pendant le retour petit → grand",
+   "valeur": 0
+  },
+  {
+   "t": "2026-12-09T21:48:27.331Z",
+   "phase": "retour-cimes",
+   "nom": "rendu vivant ? (horloge qui avance)",
+   "valeur": 0.23
+  },
+  {
+   "t": "2026-12-09T21:49:06.541Z",
+   "phase": "grele-sonde",
+   "nom": "grêle — sonde A (pluie forte, 6 s de frames)",
+   "valeur": {
+    "stats": {
+     "air": 32,
+     "tapis": 0,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 0,
+    "agesMin": null,
+    "agesMax": null,
+    "epaisseurTotale": 0,
+    "yNonFini": 0,
+    "plusProcheCellule": null,
+    "airActifs": 38,
+    "airDans46m": 32,
+    "mouille": 0.763,
+    "pluie": 0.75,
+    "greleMeteo": 0.6,
+    "contexte": {
+     "qualite": "high",
+     "abri": false,
+     "nuit": 0
+    },
+    "palier": "high",
+    "s": 1647,
+    "v": 51.3
+   }
+  },
+  {
+   "t": "2026-12-09T21:49:14.486Z",
+   "phase": "grele-sonde",
+   "nom": "grêle — sonde B (+6 s)",
+   "valeur": {
+    "stats": {
+     "air": 37,
+     "tapis": 0,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 0,
+    "agesMin": null,
+    "agesMax": null,
+    "epaisseurTotale": 0,
+    "yNonFini": 0,
+    "plusProcheCellule": null,
+    "airActifs": 53,
+    "airDans46m": 41,
+    "mouille": 0.7681,
+    "pluie": 0.75,
+    "greleMeteo": 0.6,
+    "contexte": {
+     "qualite": "high",
+     "abri": false,
+     "nuit": 0
+    },
+    "palier": "high",
+    "s": 1659,
+    "v": 52.2
+   }
+  },
+  {
+   "t": "2026-12-09T21:49:21.923Z",
+   "phase": "grele-sonde",
+   "nom": "capture 13-grele-sonde",
+   "valeur": "toile"
+  },
+  {
+   "t": "2026-12-09T21:50:35.760Z",
+   "phase": "grele-fonte-sonde",
+   "nom": "grêle — série de fonte (pluie/grele coupées)",
+   "valeur": [
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7747,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7738,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7729,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.772,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.771,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7701,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7692,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7683,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7673,
+     "tapis": 0
+    },
+    {
+     "ageMax": null,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7664,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.1,
+     "cellules": 1,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7655,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.2,
+     "cellules": 2,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7646,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.3,
+     "cellules": 5,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7637,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.4,
+     "cellules": 7,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7627,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.5,
+     "cellules": 10,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7618,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.6,
+     "cellules": 14,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7609,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.7,
+     "cellules": 17,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.76,
+     "tapis": 0
+    },
+    {
+     "ageMax": 0.8,
+     "cellules": 19,
+     "fonteEau": 0,
+     "perteEau": 0,
+     "mouille": 0.7591,
+     "tapis": 0
+    }
+   ]
+  },
+  {
+   "t": "2026-12-09T21:50:43.370Z",
+   "phase": "grele-fonte-sonde",
+   "nom": "capture 14-grele-fonte-sonde",
+   "valeur": "toile"
+  },
+  {
+   "t": "2026-12-09T21:50:56.751Z",
+   "phase": "defis-panel-sonde",
+   "nom": "défis — pagination r-image",
+   "valeur": "‹ LT1 / 3RT ›"
+  },
+  {
+   "t": "2026-12-09T21:50:57.984Z",
+   "phase": "defis-panel-sonde",
+   "nom": "défis — panel visible après pagination",
+   "valeur": {
+    "present": true,
+    "visible": false,
+    "page": "1 / 3",
+    "semaine": "Épreuve de la semaine 2026-W50 : Circuit des Longues Ombres · 4 tours · rivaux faciles · printemps · jour · variable",
+    "carriere": "Carrière : Novice · 0 points · 0 course · 0 victoire · 0 podium · 0 record de circuit"
+   }
+  },
+  {
+   "t": "2026-12-09T21:50:58.165Z",
+   "phase": "defis-panel-sonde",
+   "nom": "capture 15-defis-panel-visible",
+   "valeur": "captureScreenshot (repli)"
+  },
+  {
+   "t": "2026-12-09T21:51:33.196Z",
+   "phase": "defis-panel-sonde",
+   "nom": "défis — écran après abandon",
+   "valeur": "titre"
+  },
+  {
+   "t": "2026-12-09T21:51:33.198Z",
+   "phase": "noter-defis-sonde",
+   "nom": "défis — carrière avant",
+   "valeur": {
+    "courses": 0,
+    "victoires": 0,
+    "podiums": 0,
+    "maj": null
+   }
+  },
+  {
+   "t": "2026-12-09T21:52:27.802Z",
+   "phase": "noter-defis-sonde",
+   "nom": "défis — préparation (cimes, 1 tour)",
+   "valeur": {
+    "type": "course",
+    "circuit": 5,
+    "etapes": 10,
+    "erreur": null
+   }
+  },
+  {
+   "t": "2026-12-09T21:53:04.340Z",
+   "phase": "noter-defis-sonde",
+   "nom": "défis — course finie (pas 7)",
+   "valeur": {
+    "termine": true,
+    "drapeau": true,
+    "fini": true,
+    "position": 6
+   }
+  },
+  {
+   "t": "2026-12-09T21:53:11.188Z",
+   "phase": "noter-defis-sonde",
+   "nom": "défis — résultats et carrière après noterDefis",
+   "valeur": {
+    "ecran": "resultats",
+    "resultats": true,
+    "titre": "Arrivée · 6e",
+    "sous": "Lacets de l’Aiglière · 1 tour · rivaux normaux · Podium : 1. P. Morvan · 2. E. Varenne · 3. K. Lindgren",
+    "lignes": 12,
+    "carriere": {
+     "courses": 1,
+     "victoires": 0,
+     "podiums": 0,
+     "maj": "2026-12-09"
+    },
+    "tableau": {
+     "semaines": 0,
+     "carriere": {
+      "courses": 1,
+      "victoires": 0,
+      "podiums": 0,
+      "maj": "2026-12-09"
+     }
+    }
+   }
+  },
+  {
+   "t": "2026-12-09T21:53:11.410Z",
+   "phase": "noter-defis-sonde",
+   "nom": "capture 16-resultats-noterdefis",
+   "valeur": "captureScreenshot (repli)"
+  }
+ ],
+ "erreurs": []
+}
