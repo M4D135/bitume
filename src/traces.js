@@ -712,9 +712,13 @@
   // Libération sûre : la séance qui meurt (nouvelle course, perte de contexte) rend ses corps et ses dalles au monde
   // de la page, qui reste vide pour la suivante ; ses effets s'éteignent. La démo enchaîne les courses sans fin : ni
   // monde ni corps ne doit survivre d'une séance à l'autre.
+  // Lot p64 (piste vivante) : cette libération borde aussi la carte de chaussée — la course jetable de la chauffe
+  // libère ses effets en fin de chauffe, et sa gomme ne doit pas déplacer d'un bit la course de la séance
+  // (contrôle « chargement ») ; la séance qui meurt laisse sa carte à la suivante, qui la repart de vierge.
   function liberer(fx) {
     if (!fx || fx.libere) return;
     fx.libere = true;
+    if (B.chaussee && B.chaussee.nouvelleSeance) B.chaussee.nouvelleSeance();
     quitterMonde(fx);
     for (const d of fx.debris) { d.corps = 0; d.actif = false; d.pose = 0; d.repos = 0; }
     for (const b of fx.bandes) b.actif = false;

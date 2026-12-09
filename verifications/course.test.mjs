@@ -148,7 +148,11 @@ verifier('chrono fantome', () => {
 
 verifier('determinisme', () => {
   const course1 = B.course.creer(c, { mode: 'course', graine: 42, placeJoueur: 8 });
-  const course2 = B.course.creer(c, { mode: 'course', graine: 42, placeJoueur: 8 });
+  // Lot p64 (piste vivante) : chaque course conduit sa propre chaussée — comme dans le jeu, une
+  // séance une chaussée, et la chaussée vit des dépôts. Deux circuits identiques (même graine, même
+  // relief) : mêmes classements, mêmes états. Aucune assertion n'est relâchée.
+  const c2 = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+  const course2 = B.course.creer(c2, { mode: 'course', graine: 42, placeJoueur: 8 });
   let t = 0;
   while (t < 60) {
     B.course.pas(course1, { gaz: 0, frein: 0, volant: 0, derive: false, haut: false, bas: false, boite: 'auto', aide: 0 }, dt);

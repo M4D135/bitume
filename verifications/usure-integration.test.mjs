@@ -158,10 +158,14 @@ verifier('p10 : mêmes pneus et commandes donnent les mêmes pas, événements e
   const reference = etat('pluie');
   reference.etatPneus.forEach((r, i) => { r.usure = .1 * (i + 1); });
   const candidate = structuredClone(reference), initiales = reference.etatPneus.map(r => r.usure);
+  // Lot p64 (piste vivante) : chaque voiture conduit sa propre chaussée — comme dans le jeu, une
+  // séance une chaussée, et la chaussée vit des dépôts. Deux circuits identiques (même graine, même
+  // relief) : mêmes pas, mêmes événements, même usure. Aucune assertion n'est relâchée.
+  const c2 = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
   for (let i = 0; i < 1200; i++) {
     const commande = i < 600 ? GAZ : i < 1080 ? { ...NEUTRE, frein: 1 } : { ...NEUTRE, frein: 1, marcheArriere: true };
     const evenements = B.conduite.pas(reference, commande, c, dt);
-    assert.deepEqual(B.conduite.pas(candidate, commande, c, dt), evenements);
+    assert.deepEqual(B.conduite.pas(candidate, commande, c2, dt), evenements);
     if (i % 60 === 0) assert.deepEqual(candidate, reference);
   }
   assert.deepEqual(candidate, reference);

@@ -1,0 +1,263 @@
+{
+ "date": "2026-12-09",
+ "lot": "piste-vivante-20261209",
+ "sonde": "piste vivante",
+ "arbre": "p64",
+ "node": "v24.18.0",
+ "gommage": {
+  "toursDemandes": 4,
+  "paliers": [
+   {
+    "tour": 1,
+    "cellules": 1746,
+    "sousTrajectoire": 0.1355,
+    "horsTrajectoire": 0.0332
+   },
+   {
+    "tour": 2,
+    "cellules": 1778,
+    "sousTrajectoire": 0.2761,
+    "horsTrajectoire": 0.0841
+   },
+   {
+    "tour": 3,
+    "cellules": 1793,
+    "sousTrajectoire": 0.4596,
+    "horsTrajectoire": 0.1424
+   },
+   {
+    "tour": 4,
+    "cellules": 1796,
+    "sousTrajectoire": 0.6271,
+    "horsTrajectoire": 0.1875
+   }
+  ]
+ },
+ "virage_v37_c0": {
+  "couvertureVisee": 0,
+  "couvertureDepart": 0,
+  "vitesse": 37,
+  "dVise": 0,
+  "gLatéralMax": 1.54,
+  "gLatéralMoyen": 1.194,
+  "glisseMax": 0
+ },
+ "virage_v37_c0.25": {
+  "couvertureVisee": 0.25,
+  "couvertureDepart": 0.323,
+  "vitesse": 37,
+  "dVise": 0,
+  "gLatéralMax": 1.54,
+  "gLatéralMoyen": 1.194,
+  "glisseMax": 0
+ },
+ "virage_v37_c0.5": {
+  "couvertureVisee": 0.5,
+  "couvertureDepart": 0.6461,
+  "vitesse": 37,
+  "dVise": 0,
+  "gLatéralMax": 1.533,
+  "gLatéralMoyen": 1.193,
+  "glisseMax": 0
+ },
+ "virage_v37_c0.75": {
+  "couvertureVisee": 0.75,
+  "couvertureDepart": 0.9691,
+  "vitesse": 37,
+  "dVise": 0,
+  "gLatéralMax": 1.554,
+  "gLatéralMoyen": 1.192,
+  "glisseMax": 0
+ },
+ "virage_v37_c1": {
+  "couvertureVisee": 1,
+  "couvertureDepart": 1,
+  "vitesse": 37,
+  "dVise": 0,
+  "gLatéralMax": 1.585,
+  "gLatéralMoyen": 1.193,
+  "glisseMax": 0
+ },
+ "virage_v39_c0": {
+  "couvertureVisee": 0,
+  "couvertureDepart": 0,
+  "vitesse": 39,
+  "dVise": 0,
+  "gLatéralMax": 1.705,
+  "gLatéralMoyen": 1.289,
+  "glisseMax": 0
+ },
+ "virage_v39_c0.25": {
+  "couvertureVisee": 0.25,
+  "couvertureDepart": 0.323,
+  "vitesse": 39,
+  "dVise": 0,
+  "gLatéralMax": 1.71,
+  "gLatéralMoyen": 1.289,
+  "glisseMax": 0
+ },
+ "virage_v39_c0.5": {
+  "couvertureVisee": 0.5,
+  "couvertureDepart": 0.6461,
+  "vitesse": 39,
+  "dVise": 0,
+  "gLatéralMax": 1.7,
+  "gLatéralMoyen": 1.288,
+  "glisseMax": 0
+ },
+ "virage_v39_c0.75": {
+  "couvertureVisee": 0.75,
+  "couvertureDepart": 0.9691,
+  "vitesse": 39,
+  "dVise": 0,
+  "gLatéralMax": 1.709,
+  "gLatéralMoyen": 1.287,
+  "glisseMax": 0
+ },
+ "virage_v39_c1": {
+  "couvertureVisee": 1,
+  "couvertureDepart": 1,
+  "vitesse": 39,
+  "dVise": 0,
+  "gLatéralMax": 1.732,
+  "gLatéralMoyen": 1.288,
+  "glisseMax": 0
+ },
+ "virage_v41_c0": {
+  "couvertureVisee": 0,
+  "couvertureDepart": 0,
+  "vitesse": 41,
+  "dVise": 0,
+  "gLatéralMax": 1.875,
+  "gLatéralMoyen": 1.38,
+  "glisseMax": 0
+ },
+ "virage_v41_c0.25": {
+  "couvertureVisee": 0.25,
+  "couvertureDepart": 0.323,
+  "vitesse": 41,
+  "dVise": 0,
+  "gLatéralMax": 1.879,
+  "gLatéralMoyen": 1.38,
+  "glisseMax": 0
+ },
+ "virage_v41_c0.5": {
+  "couvertureVisee": 0.5,
+  "couvertureDepart": 0.6461,
+  "vitesse": 41,
+  "dVise": 0,
+  "gLatéralMax": 1.864,
+  "gLatéralMoyen": 1.379,
+  "glisseMax": 0
+ },
+ "virage_v41_c0.75": {
+  "couvertureVisee": 0.75,
+  "couvertureDepart": 0.9691,
+  "vitesse": 41,
+  "dVise": 0,
+  "gLatéralMax": 1.898,
+  "gLatéralMoyen": 1.378,
+  "glisseMax": 0
+ },
+ "virage_v41_c1": {
+  "couvertureVisee": 1,
+  "couvertureDepart": 1,
+  "vitesse": 41,
+  "dVise": 0,
+  "gLatéralMax": 1.912,
+  "gLatéralMoyen": 1.378,
+  "glisseMax": 0
+ },
+ "virage_hors_ligne": {
+  "couvertureVisee": 1,
+  "couvertureDepart": 0,
+  "vitesse": 39,
+  "dVise": -4,
+  "gLatéralMax": 1.767,
+  "gLatéralMoyen": 1.256,
+  "glisseMax": 0
+ },
+ "budget": {
+  "lecturePiste_us": 0.177,
+  "depotGomme_us": 0.184,
+  "lireChaussee_us": 0.294,
+  "seance12Voitures_msParSeconde": 0.52,
+  "cellules": 3727
+ },
+ "determinisme": {
+  "identique": true,
+  "cellules": 322
+ },
+ "temps": {
+  "phase": "course",
+  "horloge": 191.1,
+  "toursJoues": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "contacts": 59,
+  "vMax": 63.47,
+  "tempsToursParVoiture": [
+   [
+    92.976,
+    84.725
+   ],
+   [
+    90.645,
+    86.441
+   ],
+   [
+    91.818,
+    88.412
+   ],
+   [
+    94.286,
+    88.568
+   ],
+   [
+    93.497,
+    86.167
+   ],
+   [
+    95.174,
+    87.873
+   ],
+   [
+    93.134,
+    86.542
+   ],
+   [
+    94.242,
+    87.484
+   ],
+   [
+    93.789,
+    87.96
+   ],
+   [
+    96.797,
+    88.017
+   ],
+   [
+    96.276,
+    88.525
+   ],
+   [
+    92.05,
+    87.458
+   ]
+  ],
+  "meilleurTour": 84.725,
+  "moyenneTours": 90.536
+ }
+}
