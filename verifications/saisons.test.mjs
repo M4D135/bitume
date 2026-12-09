@@ -59,13 +59,26 @@ verifier('douze scènes : recoloration seulement, chaussée hivernale lisible, c
   for (const [graine, theme, longueur] of [[11, 'foret', 4200], [29, 'cote', 3600], [47, 'montagne', 5200]]) {
     const c = B.circuit.creer(graine, { theme, longueur }), trace = digest([c.x, c.y, c.z, c.cap, c.devers]);
     const ete = B.decor.construire(c, { qualite: 'high', vegetation: false, saison: 'ete' });
-    const geo = geometrieNappes(ete), lots = digest(ete.lots), physiques = digest(ete.obstacles);
+    const geo = geometrieNappes(ete), lots = digest(ete.lots.filter(l => !l.saisonDecor)), physiques = digest(ete.obstacles);
     let printemps = null;
     for (const id of S.IDS) {
       const d = id === 'ete' ? ete : B.decor.construire(c, { qualite: 'high', vegetation: false, saison: id });
       assert.equal(d.saison, S.profil(id, theme)); assert.equal(Object.keys(d).includes('saison'), false);
       assert.equal(Object.keys(d).includes('sourcesFeuilles'), false);
-      assert.equal(geometrieNappes(d), geo); assert.equal(digest(d.lots), lots); assert.equal(digest(d.obstacles), physiques);
+      // Le décor historique est recoloré seul ; le décor de saison (fanions d'été, bonhommes et
+      // sapins illuminés hivernaux) est un lot additif borné, jamais une collision ni un solide.
+      assert.equal(geometrieNappes(d), geo); assert.equal(digest(d.lots.filter(l => !l.saisonDecor)), lots);
+      assert.equal(digest(d.obstacles), physiques);
+      const sa = d.lots.filter(l => l.saisonDecor);
+      const objetsSa = sa.reduce((n, l) => n + l.objets.length, 0);
+      assert(objetsSa <= 200, 'décor de saison trop nombreux : ' + objetsSa);
+      for (const l of sa) {
+        assert.equal(l.saison, id);
+        for (const o of l.objets.concat(l.loin || [])) assert(!o.collision && !o.solidePhysX, 'décor de saison en collision');
+      }
+      if (id === 'ete') assert(objetsSa > 0 && sa.every(l => l.objets.some(o => o.shape === "wedge")), "fanions d'été absents");
+      else if (id === 'hiver' && d.saison.neige) assert(objetsSa > 0 && sa.every(l => l.objets.some(o => o.shape === "sphere")), "bonhommes hivernaux absents");
+      else assert.equal(objetsSa, 0, 'décor de saison hors saison : ' + id);
       assert.deepEqual(d.arbres, ete.arbres);
       for (let i = 0; i < d.nappes.length; i++) {
         const n = d.nappes[i], reference = ete.nappes[i], masque = masqueHerbe(n);

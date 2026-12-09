@@ -1940,6 +1940,180 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
   }
 
+  // ---------------------------------------------------------------- décor de saison (lots S2/S3/S4 et fanions d'été)
+  // Additif et borné : jamais sans saison explicite, jamais dans les collisions, PhysX ni l'herbier.
+  // Chaque pièce a son propre hasard à graine et ne consomme jamais celui du décor ; les paliers
+  // bornent les comptes. Les fanions fêtent la ligne droite (été), les bonhommes et les sapins
+  // illuminés ornent la neige hivernale hors du Sud.
+  const FANIONS = Object.freeze([[.85, .16, .12], [.95, .78, .16], [.16, .42, .78], [.18, .62, .30], [.92, .92, .88], [.90, .45, .12]]);
+  const AMPOLLES = Object.freeze([[1, .72, .30], [1, .35, .22], [.45, .75, 1], [1, .90, .45], [.55, 1, .55]]);
+  const NEIGE_DECOR = [.95, .97, 1], BOIS_DECOR = [.26, .17, .09];
+  // Sol posable : ni eau ni pente rude ; quatre sondes autour du point suffisent à refuser les talus.
+  function solPlan(terrain, x, z) {
+    const y = terrain.sol(x, z);
+    if (!Number.isFinite(y)) return NaN;
+    const eau = terrain.niveauEauA && Number.isFinite(terrain.niveauEauA(x, z)) ? terrain.niveauEauA(x, z) : terrain.niveauEau;
+    if (Number.isFinite(eau) && y < eau + 1) return NaN;
+    for (const [dx, dz] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) {
+      const h = terrain.sol(x + dx, z + dz);
+      if (!Number.isFinite(h) || Math.abs(h - y) > 1.1) return NaN;
+    }
+    return y;
+  }
+  function lotsSaison(c, options, terrain, interroger, w, saison, qualite, obstacles, amenagement) {
+    if (typeof options.saison !== 'string' || !saison) return [];
+    const id = saison.id;
+    if (id !== 'ete' && !(id === 'hiver' && saison.neige)) return [];
+    const r = alea((Math.imul(c.graine, 7919) + (id === 'ete' ? 4271 : 9161)) >>> 0);
+    const niveau = qualite === 'low' ? 0 : qualite === 'medium' ? 1 : 2;
+    const objets = [], loin = [];
+    const sousToit = s => (B.circuit.dansCouvert && B.circuit.dansCouvert(c, s, 20)) || (B.circuit.dansTunnel && B.circuit.dansTunnel(c, s, 20));
+    const occupe = (x, z, rayon, y0, y1) => {
+      for (const o of obstacles) {
+        if (o.ymax < y0 || o.ymin > y1) continue;
+        const dx = x - (o.type === 'prism' ? o.p[0] : o.x), dz = z - (o.type === 'prism' ? o.p[2] : o.z);
+        if (o.type === 'circle') { if (dx * dx + dz * dz < (o.r + rayon) ** 2) return true; continue; }
+        if (o.type === 'prism') { if (Math.abs(dx) < o.s[0] / 2 + rayon && Math.abs(dz) < o.s[2] / 2 + rayon) return true; continue; }
+        const ca = Math.cos(o.angle || 0), sa = Math.sin(o.angle || 0);
+        const lx = dx * ca + dz * sa, lz = -dx * sa + dz * ca;
+        if (Math.abs(lx) < o.hx + rayon && Math.abs(lz) < o.hz + rayon) return true;
+      }
+      return false;
+    };
+    if (id === 'ete') {
+      // Guirlandes de fanions de fête d'été (David, 28/11) : perches, câble en caténaire et pans triangulaires,
+      // le long de la ligne droite bordée de tribunes, jamais sur la chaussée ni dans les stands.
+      const enceinte = amenagement && amenagement.enceinte;
+      const nombre = [3, 4, 5][niveau];
+      if (enceinte && enceinte.fin - enceinte.debut > 40) {
+        const portee = enceinte.fin - enceinte.debut - 28;
+        for (let k = 0; k < nombre; k++) {
+          const s = enceinte.debut + 14 + (k + .5 + (r() - .5) * .6) * portee / nombre;
+          const pref = r() < .5 ? -1 : 1;
+          let pose = null;
+          // La ligne droite est prise entre tribunes et buildings des stands : on cherche la première
+          // bande libre, des deux côtés, de près à loin (jamais sur la chaussée ni dans les emprises).
+          for (let essai = 0; essai < 14 && !pose; essai++) {
+            const cote = essai % 2 ? -pref : pref, d = w + 10 + Math.floor(essai / 2) * 6 + r() * 3;
+            const long = 11 + r() * 5;
+            const f0 = cadre(c, Math.round((s - long / 2) / c.pas)), f1 = cadre(c, Math.round((s + long / 2) / c.pas));
+            const p0 = pointPlan(f0, cote * d, 0), p1 = pointPlan(f1, cote * d, 0);
+            const q0 = interroger(p0[0], p0[2], 120, true), q1 = interroger(p1[0], p1[2], 120, true);
+            if (q0.i < 0 || q0.d < w + 9 || q1.i < 0 || q1.d < w + 9) continue;
+            if (c.stands && B.circuit.empriseStands && B.circuit.empriseStands(c, s, cote * d, 4)) continue;
+            if (sousToit(s)) continue;
+            const y0 = solPlan(terrain, p0[0], p0[2]), y1 = solPlan(terrain, p1[0], p1[2]);
+            if (!Number.isFinite(y0) || !Number.isFinite(y1)) continue;
+            if (occupe(p0[0], p0[2], .8, y0, y0 + 5) || occupe(p1[0], p1[2], .8, y1, y1 + 5)) continue;
+            let libre = true;
+            for (let j = 1; j <= 4 && libre; j++) {
+              const t = j / 5, px = p0[0] + (p1[0] - p0[0]) * t, pz = p0[2] + (p1[2] - p0[2]) * t;
+              if (occupe(px, pz, 1.4, Math.min(y0, y1) + 2.8, Math.max(y0, y1) + 5)) libre = false;
+            }
+            if (!libre) continue;
+            pose = { p0, p1, y0, y1 };
+          }
+          if (!pose) continue;
+          const haut0 = pose.y0 + 4.5, haut1 = pose.y1 + 4.5, sag = .5 + r() * .3;
+          const point = t => {
+            const u = t / 8;
+            return [pose.p0[0] + (pose.p1[0] - pose.p0[0]) * u,
+              haut0 + (haut1 - haut0) * u - sag * 4 * u * (1 - u),
+              pose.p0[2] + (pose.p1[2] - pose.p0[2]) * u];
+          };
+          for (const [p, y] of [[pose.p0, pose.y0], [pose.p1, pose.y1]])
+            objets.push({ shape: 'cylinder', p: [p[0], y + 2.25, p[2]], s: [.1, 4.5, .1], mat: 0, color: [.55, .56, .57] });
+          for (let j = 0; j < 8; j++) {
+            const a = point(j), b = point(j + 1);
+            const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz);
+            objets.push({ shape: 'cylinder', p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+              s: [.022, l + .01, .022], r: [Math.acos(Math.max(-1, Math.min(1, dy / l))), Math.atan2(dx, dz), 0], mat: 0, color: [.32, .33, .35] });
+          }
+          for (let j = 1; j < 8; j++) {
+            const a = point(j - 1), b = point(j + 1), m = point(j);
+            const ax = [b[0] - a[0], 0, b[2] - a[2]], la = Math.hypot(...ax) || 1;
+            ax[0] /= la; ax[2] /= la;
+            objets.push({ shape: 'wedge', p: [m[0], m[1] - .16, m[2]], s: [.34, .32, .02],
+              r: angles(ax, [0, -1, 0], [ax[2], 0, -ax[0]]), mat: 16, color: FANIONS[Math.floor(r() * FANIONS.length) % FANIONS.length] });
+          }
+        }
+      }
+    }
+    if (id === 'hiver') {
+      // Décor enneigé enrichi : bonhommes de neige et sapins de Noël à guirlandes qui brillent la nuit.
+      const place = (lointain, etendue, rayon) => {
+        for (let essai = 0; essai < 48; essai++) {
+          const s = r() * c.longueur, cote = r() < .5 ? -1 : 1;
+          const d = cote * (lointain + r() * etendue);
+          const f = cadre(c, Math.round(s / c.pas)), p = pointPlan(f, d, 0);
+          const q = interroger(p[0], p[2], 120, true);
+          if (q.i < 0 || q.d < lointain + .5) continue;
+          if (c.stands && B.circuit.empriseStands && B.circuit.empriseStands(c, s, d, 5)) continue;
+          if (sousToit(s)) continue;
+          const y = solPlan(terrain, p[0], p[2]);
+          if (!Number.isFinite(y)) continue;
+          if (occupe(p[0], p[2], rayon, y, y + 2.6)) continue;
+          return { x: p[0], y, z: p[2], fx: c.x[q.i] - p[0], fz: c.z[q.i] - p[2] };
+        }
+        return null;
+      };
+      for (let k = 0; k < [3, 5, 7][niveau]; k++) {
+        const m = place(7, 34, 1.1);
+        if (!m) continue;
+        const l = Math.hypot(m.fx, m.fz) || 1, fx = m.fx / l, fz = m.fz / l, { x, y, z } = m;
+        const ob = [], lo = [];
+        ob.push({ shape: 'sphere', p: [x, y + .40, z], s: [.92, .86, .92], mat: 3, color: NEIGE_DECOR });
+        ob.push({ shape: 'sphere', p: [x, y + .98, z], s: [.62, .60, .62], mat: 3, color: NEIGE_DECOR });
+        ob.push({ shape: 'sphere', p: [x, y + 1.42, z], s: [.42, .42, .42], mat: 3, color: NEIGE_DECOR });
+        ob.push({ shape: 'cylinder', p: [x + fx * .22, y + 1.44, z + fz * .22], s: [.05, .20, .05],
+          r: [Math.PI / 2, Math.atan2(fx, fz), 0], mat: 16, color: [1, .42, .05] });
+        for (const sg of [-1, 1]) {
+          const lx = fz * sg, lz = -fx * sg;
+          const a = [x + lx * .24, y + 1.02, z + lz * .24], b = [x + lx * .66 + fx * .12, y + 1.5, z + lz * .66 + fz * .12];
+          const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], lg = Math.hypot(dx, dy, dz);
+          ob.push({ shape: 'cylinder', p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], s: [.035, lg, .035],
+            r: [Math.acos(Math.max(-1, Math.min(1, dy / lg))), Math.atan2(dx, dz), 0], mat: 10, color: BOIS_DECOR });
+        }
+        ob.push({ shape: 'cylinder', p: [x, y + 1.20, z], s: [.40, .09, .40], mat: 16, color: [.70, .10, .08] });
+        ob.push({ shape: 'cylinder', p: [x, y + 1.60, z], s: [.44, .035, .44], mat: 7, color: [.08, .08, .09] });
+        ob.push({ shape: 'cylinder', p: [x, y + 1.70, z], s: [.28, .20, .28], mat: 7, color: [.08, .08, .09] });
+        for (const [by, bx] of [[.92, .26], [1.10, .24]])
+          ob.push({ shape: 'sphere', p: [x + fx * bx, y + by, z + fz * bx], s: [.07, .07, .07], mat: 7, color: [.09, .09, .10] });
+        lo.push(ob[0], ob[2]);
+        objets.push(...ob); loin.push(...lo);
+      }
+      for (let k = 0; k < [3, 4, 6][niveau]; k++) {
+        const m = place(9, 40, 1.4);
+        if (!m) continue;
+        const { x, y, z } = m, h = 2.8 + r() * 1.8;
+        const ob = [], lo = [];
+        ob.push({ shape: 'cylinder', p: [x, y + h * .16, z], s: [h * .055, h * .32, h * .055], mat: 10, color: [.30, .21, .13] });
+        const vert = [.10, .24, .11].map(v => v * (.88 + r() * .24));
+        for (const [diam, haut, hauteur] of [[.50, .36, .36], [.38, .32, .58], [.26, .30, .78]])
+          ob.push({ shape: 'foliage', p: [x, y + h * hauteur, z], s: [h * diam, h * haut, h * diam], r: [0, r() * 6, 0], mat: 11, color: vert });
+        lo.push({ shape: 'foliage', p: [x, y + h * .52, z], s: [h * .46, h * .72, h * .46], mat: 11, color: vert });
+        for (const [hauteur, diam] of [[.44, .44], [.66, .32]]) {
+          const ry = y + h * hauteur, rayon = h * diam * .49;
+          ob.push({ shape: 'ring', p: [x, ry, z], s: [h * diam, .05, h * diam], mat: 11, color: [.05, .13, .04] });
+          for (let j = 0; j < 6; j++) {
+            const a = j * Math.PI / 3 + r() * .5;
+            ob.push({ shape: 'octa', p: [x + Math.cos(a) * rayon, ry + .04, z + Math.sin(a) * rayon], s: [.09, .09, .09],
+              mat: 5, emissive: 1.5, color: AMPOLLES[(j + k) % AMPOLLES.length] });
+          }
+        }
+        ob.push({ shape: 'octa', p: [x, y + h * .97, z], s: [.14, .20, .14], mat: 5, emissive: 2.2, color: [1, .85, .35] });
+        lo.push(ob[ob.length - 1]);
+        objets.push(...ob); loin.push(...lo);
+      }
+    }
+    if (!objets.length) return [];
+    const centre = [0, 0, 0];
+    for (const o of objets) for (let k = 0; k < 3; k++) centre[k] += o.p[k] / objets.length;
+    let rayon = 0;
+    for (const o of objets) rayon = Math.max(rayon, Math.hypot(o.p[0] - centre[0], o.p[1] - centre[1], o.p[2] - centre[2]) + Math.hypot(...o.s) / 2 + .3);
+    return [{ objets, loin, centre, rayon, portee: Infinity, bascule: 520, lodReferenceFov: 60, lodReferenceHeight: 1080, saisonDecor: true, saison: id }];
+  }
+
   // Une marche de 64 m est longue dans le sens de la piste, et mesure seulement
   // 1,15 m dans l'autre. Comparer l'empreinte orientée de la tribune entière
   // aux tronçons réels de la voie de service, y compris si un autre virage la longe.
@@ -3818,6 +3992,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // bosquet n'entre dans les collisions, ni dans les masques de la prairie.
     if (bosquets.length) decor.lots = decor.lots.concat(bosquets);
     if (lieuxLarche?.lotsDetail?.length) decor.lots = decor.lots.concat(lieuxLarche.lotsDetail);
+    // Décor de saison : lot additif jamais en collision ni dans l'herbier ; vide sans saison explicite,
+    // donc les oracles historiques et les budgets de construction ne le voient pas.
+    const saLots = lotsSaison(c, options, terrain, interroger, w, saison, qualite, obstacles, amenagement);
+    if (saLots.length) decor.lots = decor.lots.concat(saLots);
+    yield 'saisons-decor';
     if (Number.isFinite(options.echelleBascule) && options.echelleBascule > 0 && options.echelleBascule !== 1) {
       for (const lot of decor.lots) if (Number.isFinite(lot.bascule) && lot.bascule > 0) lot.bascule = Math.round(lot.bascule * options.echelleBascule);
     }
