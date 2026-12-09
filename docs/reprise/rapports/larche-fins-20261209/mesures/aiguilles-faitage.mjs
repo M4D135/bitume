@@ -6,6 +6,8 @@
 // La garde du lot rejette en production toute aiguille de hauteur < 2 mm dans les coupes de
 // Pietraporzio ; ce scan documente l'avant, l'après et l'état des fichiers non propriétaires.
 // Usage : node aiguilles-faitage.mjs <sortie.json>
+// La sortie committée est allégée (résumé par maillage) ; FAITAGE_COMPLET=1 écrit le déchargé
+// triangle par triangle (2 × 2 Mo), que comparer-faitage.mjs relit. Les deux se régénèrent.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -91,11 +93,24 @@ const sortie = {
     minArete: +a.minArete.toFixed(5), maxArete: +a.maxArete.toFixed(4),
     hauteur: +a.hauteur.toFixed(5), aire3: +a.aire3.toFixed(6),
     normale: a.normale.map(q => +q.toFixed(4))
-  })),
-  maillages: Object.fromEntries(Object.entries(maillages).map(([cle, ts]) => [cle, ts.map(t => ({
-    v: t.v, hauteur: t.hauteur, minArete: t.minArete
-  }))]))
+  }))
 };
+if (process.env.FAITAGE_COMPLET) {
+  sortie.maillages = Object.fromEntries(Object.entries(maillages).map(([cle, ts]) => [cle, ts.map(t => ({
+    v: t.v, hauteur: t.hauteur, minArete: t.minArete
+  }))])));
+} else {
+  sortie.maillages = Object.fromEntries(Object.entries(maillages).map(([cle, ts]) => {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    let hauteurMin = Infinity, minAreteMin = Infinity;
+    for (const t of ts) {
+      hauteurMin = Math.min(hauteurMin, t.hauteur); minAreteMin = Math.min(minAreteMin, t.minArete);
+      for (const v of t.v) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], v[k]); max[k] = Math.max(max[k], v[k]); }
+    }
+    return [cle, { nb: ts.length, hauteurMin: +hauteurMin.toFixed(5), minAreteMin: +minAreteMin.toFixed(5),
+      bbox: [min.map(v => +v.toFixed(3)), max.map(v => +v.toFixed(3))] }];
+  }));
+}
 writeFileSync(resolve(ICI, process.argv[2] || 'faitage.json'), JSON.stringify(sortie, null, 1) + '\n');
 console.log(`formes analysées : ${sortie.nbFormes}, triangles : ${sortie.nbTriangles}`);
 console.log(`aiguilles (hauteur < 5 mm ou arête < 5 mm) : ${sortie.nbAiguilles}, dont sous 2 mm : ${sous2mm}`);

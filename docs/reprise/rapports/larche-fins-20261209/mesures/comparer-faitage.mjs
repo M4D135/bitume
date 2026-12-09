@@ -10,6 +10,9 @@
 //  5. dans les familles gardées, il ne subsiste aucune aiguille sous 2 mm ; les aiguilles
 //     sous 2 mm restantes sont toutes dans des fichiers non propriétaires (vinadio-).
 // Usage : node comparer-faitage.mjs faitage-avant.json faitage-apres.json
+// Relit les JSON COMPLETS (déchargé triangle par triangle) : les régénérer avec
+// FAITAGE_COMPLET=1 node aiguilles-faitage.mjs <sortie>. Les JSON committés dans
+// mesures/ sont allégés (résumé par maillage) et ne portent que les preuves.
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

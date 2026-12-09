@@ -16,6 +16,9 @@ rendu, aucun changement de physique, aucun solide PhysX ajouté, aucune donnée 
   minimum du pourtour.
 - Scripts et sorties brutes : `mesures/` (ancre-clochers, aiguilles-faitage, scan-ancrages,
   comparer-faitage, capture-clochers). Aucun `Math.random` : tout est déterministe, graine 210.
+  Les JSON du faîtage committés sont allégés (résumé par maillage, liste des aiguilles, poses) ;
+  le déchargé triangle par triangle (2 × 2 Mo) se régénère avec `FAITAGE_COMPLET=1 node
+  mesures/aiguilles-faitage.mjs <sortie>` et se relit avec `comparer-faitage.mjs`.
 
 ## 2. Clochers de Bersezio et Sambuco (`src/larche-vinadio-decor.js`)
 
