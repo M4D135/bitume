@@ -4730,10 +4730,14 @@
     const cadenceDouce = S.type === 'sans-fin' || !!S.seance;   // Route sans fin, jouée ou en démo
     if (scene?.decor?.lots?.length && rendu?.preparerLot) {
       const nL = scene.decor.lots.length, pasL = Math.min(cadenceDouce ? 6 : 32, nL);
+      // Bascule vers une scène à moins de lots : le curseur global serait hors tableau et la lecture
+      // .foret tuerait chaque frame (smoke d'intégration 0.2.454, défaut depuis 0.2.404). Replié ici.
+      if (curseurMaintien >= nL) curseurMaintien = 0;
       for (let k = 0; k < pasL; k++) { if (!scene.decor.lots[curseurMaintien].foret) rendu.preparerLot(curseurMaintien, false); curseurMaintien = (curseurMaintien + 1) % nL; }
     }
     if (retro.rendu?.preparerLot && retro.scene === scene && retro.nLots > 0) {
       const nR = retro.nLots, pasR = Math.min(cadenceDouce ? 3 : 16, nR);
+      if (curseurMaintienRetro >= nR) curseurMaintienRetro = 0;
       for (let k = 0; k < pasR; k++) { if (!retro.lots[curseurMaintienRetro].foret && !retro.lots[curseurMaintienRetro].prairieProche) retro.rendu.preparerLot(curseurMaintienRetro, false); curseurMaintienRetro = (curseurMaintienRetro + 1) % nR; }
     }
     appliquerCarte();
