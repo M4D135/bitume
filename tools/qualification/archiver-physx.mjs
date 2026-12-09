@@ -19,7 +19,7 @@ const jeu=['baikal','batiments','bords','botanique','carene','chaussee','chronom
   'marseille-decor','meteo','mouvements-stand-data','mouvements-stand','obstacles','ovale-forges-decor',
   'physique','pneus','route-des-cimes-decor','route-des-cimes','saisons','solides-physx',
   'strategie-stands','usure-pneus','vegetation','virages'];
-if(physique==='p61'||physique==='p62'||physique==='p63') jeu.push('feu-moteur');
+if(['p61','p62','p63','p64'].includes(physique)) jeu.push('feu-moteur');
 const banc=['determinisme-simulation.test.mjs','fixtures/circuits-historiques-cimes.json',
   'helpers/catalogue-historique.mjs','helpers/determinisme-physx.mjs','helpers/physx-runtime.mjs',
   'helpers/reference-physx.mjs','helpers/replay-physx-p16.mjs'];

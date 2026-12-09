@@ -129,9 +129,9 @@
   // p59 : tracés de terre autonomes, roues de la 205 et nouveaux contacts de caisse.
   // p60 : chemins de terre raccordés au terrain et appuis du tremplin/commissaires corrigés.
   // p61 : le feu réduit durablement la puissance et exige une réparation au box.
-  // p63 : adhérence de la grêle (M2) et vibreurs bombés/ondulés + contact du pneu en plusieurs points (L10,
-  // lots du 9 décembre) — la conduite change effectivement, les records et fantômes repartent à zéro.
-  const PHYSIQUE = 'p63', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p64 : piste vivante (L4, lot du 9 décembre) — la trajectoire se gomme au fil de la séance,
+  // adhérence par zone ; la conduite change effectivement, les records et fantômes repartent à zéro.
+  const PHYSIQUE = 'p64', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   const cleCircuit = i => CATALOGUE[i].id;
   const recordsLus = lireStock(CLE_RECORDS, {});
   // JSON.stringify ignore les clés nommées d'un tableau. Reprendre ses temps sous leurs
