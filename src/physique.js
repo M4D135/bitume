@@ -193,6 +193,8 @@
           airborne: 0, groundCount: 0, surface: 'piste', repositionnements: v.etat.repositionnements || 0, cap: 0,
           remote: new Float64Array(11), hasRemote: false };
         R.forEach((roue, i) => ph.contacts.push({ i, roue, ancrageLocal: [roue.x, roue.r + prof.courseRepos, roue.z], hit: {}, anchor: vec(), point: vec(), normal: [0, 1, 0], tangent: vec(), right: vec(), velocity: vec(),
+          // Patch de contact p63 : trois sondes par roue (points, normales et vitesses du patch).
+          sondes: [{}, {}, {}], anchorSonde: vec(), normalSonde: [vec(), vec(), vec()], velocitySonde: [vec(), vec(), vec()],
           shapePose: [roue.x, roue.r, roue.z, 0, 0, 0, 1], load: 0, capacity: 0, fx: 0, fy: 0, surface: 'herbe', distance: prof.courseMax + roue.r, k: mass * G * (i < 2 ? front : 1 - front) / 2 / (prof.courseLibre - prof.courseRepos) }));
         corps(ph, options.continuite?.[v.id]); p.voitures.push(ph); p.byId.set(ph.id, ph);
         Object.defineProperty(v.etat, '_physx', { value: ph, configurable: true, writable: true });
@@ -208,54 +210,117 @@
     const r0 = point[0] - ph.cg[0], r1 = point[1] - ph.cg[1], r2 = point[2] - ph.cg[2], w = ph.angular, v = ph.velocity;
     out[0] = v[0] + w[1] * r2 - w[2] * r1; out[1] = v[1] + w[2] * r0 - w[0] * r2; out[2] = v[2] + w[0] * r1 - w[1] * r0;
   }
+  // Patch de contact (p63, L10) : chaque roue lit son contact en trois points répartis sur la
+  // largeur de la bande (± 30 %), au lieu d'un point central unique. Le ressort de roue est réparti
+  // en trois (mêmes raideur et amortissement totaux) ; charge, centre de pression et normale sont
+  // fusionnés par moyenne pondérée des charges. Sur du plat, l'effort total reste celui d'un pneu
+  // posé ; sur un vibreur bombé ou un dévers qui change, la caisse sent la courbe réelle. Décalages
+  // fixes : déterminisme strict, aucune tirade.
+  const PATCH = 3, DEMI_PATCH = .3;
+  const PH_POINT = [0, 0, 0];
   function suspensions(ph, dt) {
     const PROFIL = ph.profil;
     let nb = 0, dominant = -1, surface = 'herbe';
     const dir = ph.tmp; dir[0] = -ph.up[0]; dir[1] = -ph.up[1]; dir[2] = -ph.up[2];
     const braque = ph.e.braquage || 0, ca = Math.cos(braque), sa = Math.sin(braque);
+    // (s, d) de la roue depuis le centre de gravité projeté ce pas : la lecture du profil vibreur
+    // n'a pas besoin de reproyer chaque sonde ; les offsets du moyeu sont portés par les axes.
+    const q = B.circuit.echantillon(ph.c, ph.e.s, ph.echantillon);
+    const ct = Math.cos(q.cap), st = Math.sin(q.cap);
+    const tAv = ph.forward[0] * ct + ph.forward[2] * st, fAv = ph.forward[2] * ct - ph.forward[0] * st;
+    const tLat = ph.right[0] * ct + ph.right[2] * st, lLat = ph.right[2] * ct - ph.right[0] * st;
+    const devers = Math.tan(q.devers || 0);
     for (const w of ph.contacts) {
       const roue = w.roue;
       monde(ph.pose, w.ancrageLocal, w.anchor);
-      const hit = ph.world.raycast(w.anchor, dir, roue.r + PROFIL.courseMax, RAYON_SOL, w.hit);
-      w.load = 0; w.capacity = 0; w.fx = 0; w.fy = 0; w.distance = hit.hit ? hit.distance : roue.r + PROFIL.courseMax;
-      const incidence = hit.hit ? hit.nx * ph.up[0] + hit.ny * ph.up[1] + hit.nz * ph.up[2] : 1;
       const braquage = w.i < 2 ? braque : 0, cd = w.i < 2 ? ca : 1, sd = w.i < 2 ? sa : 0;
-      const axial = hit.hit ? hit.nx * (ph.right[0] * cd - ph.forward[0] * sd)
-        + hit.ny * (ph.right[1] * cd - ph.forward[1] * sd) + hit.nz * (ph.right[2] * cd - ph.forward[2] * sd) : 0;
-      const support = roue.r * Math.sqrt(Math.max(0, 1 - axial * axial)) + roue.l * .5 * Math.abs(axial);
-      const rayon = hit.hit && incidence > .35 ? support / incidence : roue.r;
-      ph.offsets[w.i] = ph.distant && ph.hasRemote ? ph.remote[6 + w.i] : clamp(PROFIL.courseRepos - (w.distance - rayon), -.085, .075);
-      // Le contact roulant et le rendu gardent le débattement continu. Pour le volume
-      // de choc latéral, une variation inférieure au quart de millimètre reste sous
-      // la marge de contact native et évite de déplacer la forme dans la broad phase.
-      const hauteur = roue.r + ph.offsets[w.i];
-      if (ph.world.setShapePose && !(Math.abs(hauteur - w.hauteurForme) < .00025 && Math.abs(braquage - w.braquageForme) < .0007)) {
-        w.shapePose[1] = hauteur; w.shapePose[4] = -Math.sin(braquage / 2); w.shapePose[6] = Math.cos(braquage / 2);
-        ph.world.setShapePose(ph.id, ph.premiereRoue + w.i, w.shapePose);
-        w.hauteurForme = hauteur; w.braquageForme = braquage;
-      }
-      if (!hit.hit || incidence < .35 || ph.up[1] < .15 || hit.ny < .12 || ph.e.degats?.roues?.[w.i]) continue;
-      const n = w.normal; n[0] = hit.nx; n[1] = hit.ny; n[2] = hit.nz;
-      w.point[0] = hit.x; w.point[1] = hit.y; w.point[2] = hit.z;
-      vitessePoint(ph, w.point, w.velocity);
-      const vitesse = w.velocity[0] * n[0] + w.velocity[1] * n[1] + w.velocity[2] * n[2];
+      // Axe latéral de la roue (direction du patch) : braqué à l'avant, à droite à l'arrière.
+      const lx = ph.right[0] * cd - ph.forward[0] * sd,
+            ly = ph.right[1] * cd - ph.forward[1] * sd,
+            lz = ph.right[2] * cd - ph.forward[2] * sd;
+      const sRoue = ph.e.s + roue.x * tAv + roue.z * tLat;
+      const dRoue = ph.e.d + roue.x * fAv + roue.z * lLat;
       const masseRoue = ph.mass * (w.i < 2 ? ph.front : 1 - ph.front) / 2;
       const amort = 2 * Math.sqrt(w.k * masseRoue) * PROFIL.amortissement;
-      const compression = PROFIL.courseLibre - (hit.distance - rayon);
-      w.load = compression > 0 ? clamp(w.k * compression - amort * vitesse, 0, PROFIL.forceMaxRoue * ph.mass / PROFIL.masse) : 0;
-      if (w.load > 0) nb++;
-      const type = B.solidesPhysX.surface?.(ph.course.solids, hit.body, hit.faceIndex);
-      w.surface = typeof type === 'string' ? type : type?.type || 'herbe';
-      if (w.load > dominant) { surface = w.surface; dominant = w.load; }
-      const dot = ph.forward[0] * n[0] + ph.forward[1] * n[1] + ph.forward[2] * n[2];
-      let len = 0; for (let j = 0; j < 3; j++) { w.tangent[j] = ph.forward[j] - n[j] * dot; len += w.tangent[j] ** 2; }
-      len = Math.sqrt(len) || 1; for (let j = 0; j < 3; j++) w.tangent[j] /= len;
-      const t = w.tangent; w.right[0] = t[1] * n[2] - t[2] * n[1]; w.right[1] = t[2] * n[0] - t[0] * n[2]; w.right[2] = t[0] * n[1] - t[1] * n[0];
+      const decalMax = DEMI_PATCH * roue.l, from = w.anchorSonde;
+      let charge = 0, pxx = 0, pyy = 0, pzz = 0, nx = 0, ny = 0, nz = 0, meilleure = 0, surfaceRoue = 'herbe';
+      w.load = 0; w.capacity = 0; w.fx = 0; w.fy = 0;
+      for (let j = 0; j < PATCH; j++) {
+        const decal = (j - 1) * decalMax;
+        from[0] = w.anchor[0] + lx * decal; from[1] = w.anchor[1] + ly * decal; from[2] = w.anchor[2] + lz * decal;
+        const hit = ph.world.raycast(from, dir, roue.r + PROFIL.courseMax, RAYON_SOL, w.sondes[j]);
+        const incidence = hit.hit ? hit.nx * ph.up[0] + hit.ny * ph.up[1] + hit.nz * ph.up[2] : 1;
+        const axial = hit.hit ? hit.nx * lx + hit.ny * ly + hit.nz * lz : 0;
+        const support = roue.r * Math.sqrt(Math.max(0, 1 - axial * axial)) + roue.l * .5 * Math.abs(axial);
+        const rayon = hit.hit && incidence > .35 ? support / incidence : roue.r;
+        let distance = hit.hit ? hit.distance : roue.r + PROFIL.courseMax;
+        let gx = hit.hit ? hit.x : from[0], gy = hit.hit ? hit.y : from[1], gz = hit.hit ? hit.z : from[2];
+        const type = hit.hit ? B.solidesPhysX.surface?.(ph.course.solids, hit.body, hit.faceIndex) : null;
+        const surf = typeof type === 'string' ? type : type?.type || 'herbe';
+        // Vibreur bombé et ondulé (p63, L10) : le maillage dessiné garde sa rampe droite (le décor
+        // et ses 54 empreintes PhysX sont intacts) ; le ressort prend la courbe réelle sous la roue,
+        // l'ondulation comprise. La normale reste celle du maillage dessiné ; l'ondulation agit par
+        // la charge, donc par les efforts et les moments que la caisse sent.
+        if (hit.hit && surf === 'vibreur' && incidence > .35 && ph.up[1] >= .15) {
+          const sJ = sRoue + decal * (lx * ct + lz * st);
+          const dJ = dRoue + decal * (lz * ct - lx * st);
+          const tSol = (from[1] - (q.y - dJ * devers + B.chaussee.hauteurVibreur(ph.c, sJ, dJ))) / ph.up[1];
+          if (Number.isFinite(tSol) && tSol > 0) {
+            distance = tSol;
+            gx = from[0] + dir[0] * tSol; gy = from[1] - ph.up[1] * tSol; gz = from[2] + dir[2] * tSol;
+          }
+        }
+        if (j === 1) {
+          // La sonde centrale garde le rôle historique : débattement continu, hauteur de forme et
+          // hit lu par les effets (traces.js). Le contact roulant et le rendu gardent le débattement
+          // continu. Pour le volume de choc latéral, une variation inférieure au quart de millimètre
+          // reste sous la marge de contact native et évite de déplacer la forme dans la broad phase.
+          w.hit = hit;
+          w.distance = distance;
+          ph.offsets[w.i] = ph.distant && ph.hasRemote ? ph.remote[6 + w.i] : clamp(PROFIL.courseRepos - (distance - rayon), -.085, .075);
+          const hauteur = roue.r + ph.offsets[w.i];
+          if (ph.world.setShapePose && !(Math.abs(hauteur - w.hauteurForme) < .00025 && Math.abs(braquage - w.braquageForme) < .0007)) {
+            w.shapePose[1] = hauteur; w.shapePose[4] = -Math.sin(braque / 2); w.shapePose[6] = Math.cos(braque / 2);
+            ph.world.setShapePose(ph.id, ph.premiereRoue + w.i, w.shapePose);
+            w.hauteurForme = hauteur; w.braquageForme = braquage;
+          }
+        }
+        if (!hit.hit || incidence < .35 || ph.up[1] < .15 || hit.ny < .12 || ph.e.degats?.roues?.[w.i]) continue;
+        const n = w.normalSonde[j]; n[0] = hit.nx; n[1] = hit.ny; n[2] = hit.nz;
+        const vp = w.velocitySonde[j];
+        PH_POINT[0] = gx; PH_POINT[1] = gy; PH_POINT[2] = gz;
+        vitessePoint(ph, PH_POINT, vp);
+        // La vitesse de la roue reste lue au point central : le frein statique (appliquer) la garde.
+        if (j === 1) { w.velocity[0] = vp[0]; w.velocity[1] = vp[1]; w.velocity[2] = vp[2]; }
+        const vitesse = vp[0] * n[0] + vp[1] * n[1] + vp[2] * n[2];
+        const compression = PROFIL.courseLibre - (distance - rayon);
+        const part = compression > 0
+          ? clamp(w.k / PATCH * compression - amort / PATCH * vitesse, 0, PROFIL.forceMaxRoue * ph.mass / PROFIL.masse / PATCH)
+          : 0;
+        if (part <= 0) continue;
+        charge += part;
+        pxx += part * gx; pyy += part * gy; pzz += part * gz;
+        nx += part * n[0]; ny += part * n[1]; nz += part * n[2];
+        if (part > meilleure) { meilleure = part; surfaceRoue = surf; }
+      }
+      w.load = charge;
+      if (charge > 0) {
+        nb++;
+        w.point[0] = pxx / charge; w.point[1] = pyy / charge; w.point[2] = pzz / charge;
+        const nrm = w.normal;
+        const norme = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        nrm[0] = nx / norme; nrm[1] = ny / norme; nrm[2] = nz / norme;
+        w.surface = surfaceRoue;
+        if (charge > dominant) { surface = surfaceRoue; dominant = charge; }
+        const dot = ph.forward[0] * nrm[0] + ph.forward[1] * nrm[1] + ph.forward[2] * nrm[2];
+        let len = 0; for (let k = 0; k < 3; k++) { w.tangent[k] = ph.forward[k] - nrm[k] * dot; len += w.tangent[k] ** 2; }
+        len = Math.sqrt(len) || 1; for (let k = 0; k < 3; k++) w.tangent[k] /= len;
+        const t = w.tangent; w.right[0] = t[1] * nrm[2] - t[2] * nrm[1]; w.right[1] = t[2] * nrm[0] - t[0] * nrm[2]; w.right[2] = t[0] * nrm[1] - t[1] * nrm[0];
+      }
     }
     ph.groundCount = nb; ph.surface = surface; ph.airborne = nb ? 0 : ph.airborne + dt;
     if (ph.e.saut?.physx) { ph.e.saut.t += dt; if (nb > 0 && ph.e.saut.t > .1) ph.e.saut = null; }
-  }
-  function avant(co, dt, retenue) {
+  }  function avant(co, dt, retenue) {
     const p = co.physique; if (!p || p.disposed) return;
     p.temps = co.horloge;
     for (const ph of p.voitures) {
