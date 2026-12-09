@@ -167,11 +167,28 @@
   }
   // Climat dérivé d'une météo tirée (lot S1) : aucun tirage de plus, donc le même nombre d'appels au hasard
   // qu'avant. La grêle naît de la pluie d'été et suit sa force ; le vent renforce automne et hiver.
+  // Le climat est étiqueté des conditions qui l'ont produit (lot grele-suite) : fonction pure de
+  // (saison, meteo, forcePluie), toute machine peut le recalculer depuis les seules conditions
+  // communes — le champ climat ne voyage pas dans conditionsCommunes (verrouillé par les tests), et
+  // l'étiquette permet de reconnaître un climat périmé (manche de championnat dont la météo change
+  // d'une manche à l'autre, invité réseau qui ne tient que les conditions annoncées par l'hôte).
   function climatDe(saison, meteo, forcePluie) {
     const id = SAISONS.includes(saison) ? saison : 'ete';
     const grele = id === 'ete' && meteo === 'pluie' ? Object.prototype.hasOwnProperty.call(GRELES_PLUIE, forcePluie) ? GRELES_PLUIE[forcePluie] : .6 : 0;
     const vent = id === 'automne' ? .8 : id === 'hiver' ? .35 : 0;
-    return { grele, vent };
+    return { grele, vent, meteo, saison: id };
+  }
+  // Climat qui suit les conditions effectives de la course (lot grele-suite) : le climat résolu de
+  // l'hôte sert tel quel quand son étiquette correspond aux conditions courantes ; sinon il est
+  // recalculé — climatDe étant pur, toutes les machines d'une même course en tirent le même, que le
+  // champ climat voyage ou non. Le mode réel (mReelle) n'est jamais climatée par l'appelant ; en
+  // Manuel strict, la pluie d'été hérite désormais de la grêle de sa force (GRELES_PLUIE), comme au
+  // tirage aléatoire — changement de comportement assumé et signalé à David (rapport du lot).
+  function climatCoherent(k) {
+    if (!k) return climatDe('', '', '');
+    const c = k.climat;
+    if (c && c.meteo === k.meteo && c.saison === k.saison) return c;
+    return climatDe(k.saison, k.meteo, k.forcePluie);
   }
   async function resoudre(reglages = {}, options = {}) {
     if (active) active.annuler();
@@ -264,5 +281,5 @@
     resultat.meta.message = messages.join(' ') || (resultat.meta.lieu ? 'Conditions locales : ' + resultat.meta.lieu + '.' : 'Conditions réelles disponibles.');
     return resultat;
   }
-  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO, climatDe };
+  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO, climatDe, climatCoherent };
 })(globalThis.BITUME = globalThis.BITUME || {});

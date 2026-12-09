@@ -154,7 +154,7 @@ verifier('vrais décors : la grêle tient la chaussée et disparaît du tunnel',
       greler(e2, m2, 1 / 60, 8, p.x, p.y + 1, p.z);
       // Aucun grêlon sous la voûte : les cellules interdites (couloir du tunnel) en sont vides ;
       // la grêle ne tombe que sur le terrain extérieur, que la paroi masque à la profondeur.
-      const cle = (x, z) => (Math.floor(x / G.CELLULE) + 32768) * 65536 + Math.floor(z / G.CELLULE) + 32768;
+      const cle = G.cle;
       for (const s of e2.air) if (s.actif) assert(!e2.interdits.has(cle(s.x, s.z)), 'pas de grêlon sous la voûte');
       for (const cell of e2.cellules.values()) assert(!e2.interdits.has(cle(cell.x, cell.z)), 'pas de dépôt sous la voûte');
       const out = [];

@@ -1,0 +1,196 @@
+{
+ "constantes": {
+  "DELAI_FONTE": 20,
+  "FONT_EAU": 0.008,
+  "VITESSE_FONTE": 0.015,
+  "CELLULE": 6,
+  "PORTEE": 42
+ },
+ "pluieReference": [
+  {
+   "pluie": 0.2,
+   "pente30s": 0.0038,
+   "t50": 131.6,
+   "tSaturation": 263.2
+  },
+  {
+   "pluie": 0.45,
+   "pente30s": 0.01355,
+   "t50": 36.9,
+   "tSaturation": 73.8
+  },
+  {
+   "pluie": 0.75,
+   "pente30s": 0.02525,
+   "t50": 19.8,
+   "tSaturation": 39.6
+  },
+  {
+   "pluie": 1,
+   "pente30s": null,
+   "t50": 14.3,
+   "tSaturation": 28.6
+  }
+ ],
+ "arrete": {
+  "palier": "ultra",
+  "duree": 60,
+  "delai": 20,
+  "fontEau": 0.008,
+  "tPremierVisible": 3.1,
+  "tPremiereEau": 22.9,
+  "cellules": 175,
+  "epMoyenne": 0.528,
+  "epMax": 1.166,
+  "mouille": 0.00247
+ },
+ "residu": {
+  "palier": "ultra",
+  "delai": 20,
+  "cellulesAvant": 178,
+  "epaisseurTotaleAvant": 181.2,
+  "tDemiEau": 59.9,
+  "tFonduComplet": 123.6,
+  "eauRendue": 1.475,
+  "picParSeconde": 0.02498,
+  "mouilleFin": 1
+ },
+ "roulant": [
+  {
+   "vitesseKmh": 0,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.00014,
+   "partExpulsion": 0,
+   "epaisseurTotaleMoyenneFin": 211.1,
+   "cellules": 178
+  },
+  {
+   "vitesseKmh": 30,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.01101,
+   "partExpulsion": 0.899,
+   "epaisseurTotaleMoyenneFin": 44.8,
+   "cellules": 520
+  },
+  {
+   "vitesseKmh": 90,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.01172,
+   "partExpulsion": 1,
+   "epaisseurTotaleMoyenneFin": 27.1,
+   "cellules": 520
+  },
+  {
+   "vitesseKmh": 150,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.01181,
+   "partExpulsion": 1,
+   "epaisseurTotaleMoyenneFin": 23.8,
+   "cellules": 520
+  },
+  {
+   "vitesseKmh": 250,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.01191,
+   "partExpulsion": 1,
+   "epaisseurTotaleMoyenneFin": 21.8,
+   "cellules": 520
+  }
+ ],
+ "paliers250": [
+  {
+   "vitesseKmh": 250,
+   "palier": "low",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.00145,
+   "partExpulsion": 0,
+   "epaisseurTotaleMoyenneFin": 7.1,
+   "cellules": 210
+  },
+  {
+   "vitesseKmh": 250,
+   "palier": "medium",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.00321,
+   "partExpulsion": 0,
+   "epaisseurTotaleMoyenneFin": 16.2,
+   "cellules": 464
+  },
+  {
+   "vitesseKmh": 250,
+   "palier": "high",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.0071,
+   "partExpulsion": 1,
+   "epaisseurTotaleMoyenneFin": 20.7,
+   "cellules": 520
+  },
+  {
+   "vitesseKmh": 250,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.6,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.01191,
+   "partExpulsion": 1,
+   "epaisseurTotaleMoyenneFin": 21.8,
+   "cellules": 520
+  }
+ ],
+ "orages250": [
+  {
+   "vitesseKmh": 250,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 1,
+   "pluie": 1,
+   "duree": 200,
+   "tauxEauParSeconde": 0.01735,
+   "partExpulsion": 1,
+   "epaisseurTotaleMoyenneFin": 23.1,
+   "cellules": 520
+  },
+  {
+   "vitesseKmh": 250,
+   "palier": "ultra",
+   "delai": 20,
+   "grele": 0.3,
+   "pluie": 0.75,
+   "duree": 200,
+   "tauxEauParSeconde": 0.00554,
+   "partExpulsion": 0.907,
+   "epaisseurTotaleMoyenneFin": 20.5,
+   "cellules": 520
+  }
+ ]
+}

@@ -5,6 +5,13 @@
    nouvelle physique de conduite. Le tapis au sol est posé en objets FERRO comme la neige de
    effets-saison.js, dans la passe à profondeur testée de la scène (modèle : la passe de herbe-gpu).
    L'adhérence directe sur grêlons est différée à une future version de la physique.
+   Lot grele-suite (9 décembre) : la grêle suit aussi la Route sans fin — les cellules du tapis et
+   les naissances vivent en coordonnées absolues comme le reste du décor de la fenêtre glissante,
+   et `adopter` (ou ctx.circuit/ctx.decor) reconstruit le masque de route à chaque bascule sans
+   toucher ni le tapis déposé ni le hasard. DELAI_FONTE et FONT_EAU sont réglés par sondes node
+   mesurées (docs/reprise/rapports/grele-suite-2026-12-09) : les cellules expulsées de la mémoire
+   (loin derrière la voiture, hors portée de dessin) restituent leur eau, comme la grêle qui fond
+   quand même au soleil d'été — rien ne se perd du budget eau de l'orage.
    Hasard : mulberry32 à graine, jamais Math.random. Même graine, même grêle. */
 (function (B) {
   'use strict';
@@ -25,9 +32,15 @@
   const PORTEE = 42;                       // rayon de naissance des grêlons autour de la voiture suivie (m)
   const DESSIN = 46;                       // portée de dessin au-delà de laquelle on fond (m)
   const GRAVITE = 9.81, CHUTE_MIN = 7, CHUTE_MAX = 13, CHUTE_BORNE = 20;   // chute rapide, terminale bornée
-  const DELAI_FONTE = 30;                  // le tapis tient trente secondes avant de fondre
+  // Réglés par sondes node mesurées (rapport grele-suite-2026-12-09), pas d'œil :
+  // DELAI_FONTE 20 s — le résidu d'orage à l'arrêt fond en tout 124 s (demi-eau à 60 s) et la
+  // fonte redevient visible sous 40 km/h (renouvellement ~35 s à 30 km/h : une fenêtre de fonte de
+  // ~15 s avant expulsion, négligeable à délai 30 s) ;
+  // FONT_EAU .008 — à 250 km/h en palier ultra, l'orage à grêle rend .0119 d'humidité par seconde,
+  // soit 47 % de la pluie de référence .75 (.0252/s) : la grêle complète la pluie, ne la remplace.
+  const DELAI_FONTE = 20;                  // le tapis tient vingt secondes sans dépôt neuf avant de fondre
   const VITESSE_FONTE = .015;              // épaisseur fondue par seconde, tapis plein confondu
-  const FONT_EAU = .025;                   // épaisseur fondie → humidité « mouille » (réglé sur l'apport de pluie)
+  const FONT_EAU = .008;                   // épaisseur fondie ou expulsée → humidité « mouille » (sondes du 9 décembre)
   const MAX_AIR = 240, MAX_TAPIS = 520;
   // Budget de compte par palier, comme la neige de src/effets-saison.js.
   const BUDGETS = Object.freeze({
@@ -38,7 +51,13 @@
     ultra: Object.freeze({ air: 240, tapis: 520 })
   });
   const PREPARATION = 'grele';
-  const cleSol = (x, z) => (x + 32768) * 65536 + z + 32768;
+  // Clé d'une cellule du sol à partir de SES INDICES (cx, cz) : injective tant que |cz| < 2^22
+  // (des coordonnées absolues de jusqu'à 25 millions de kilomètres) et |cx| < 2^30 — la Route sans
+  // fin s'étend sans borne, l'ancienne clé décalée de 32768 entrait en collision au-delà de ±196 km.
+  // Entiers exacts sous 2^53, donc stables dans les Map. Les appelants divisent déjà par CELLULE ;
+  // `cle` (exportée) fait la division pour les coordonnées monde.
+  const cleSol = (cx, cz) => cx * 8388608 + cz;
+  const cleMonde = (x, z) => cleSol(Math.floor(x / CELLULE), Math.floor(z / CELLULE));
   // Objet FERRO du jeu, même fiche que la neige d'effets-saison.js : passe profondeur testée de la scène.
   function objet(type) {
     return { shape: 'octa', p: [0, 0, 0], s: [0, 0, 0], r: [0, 0, 0], color: [1, 1, 1],
@@ -63,6 +82,19 @@
     return Object.freeze({ type: PREPARATION, circuit: c, decor, graine: (c.graine || 1) >>> 0, interdits, route });
   }
   const preparationDe = (p, c, decor) => !!p && p.type === PREPARATION && p.circuit === c && p.decor === decor;
+  // Route sans fin : la fenêtre glissante rebâtit le circuit à chaque bascule. Les cellules du tapis
+  // et les grêlons en l'air vivent en coordonnées absolues et sont gardés tels quels ; seul le masque
+  // de chaussée et les cellules interdites (voûtes) se reconstruisent depuis le nouveau circuit.
+  // Rien d'autre ne change, ni l'horloge ni le hasard : même graine, même grêle, bascule ou non.
+  function adopter(e, c, decor) {
+    const p = preparer(c, decor || e.preparation.decor);
+    e.preparation = p;
+    e.interdits = p.interdits;
+    e.route = p.route;
+    e.decor = p.decor;
+    e.graine = p.graine;
+    return e;
+  }
   function creer(c, decor, preparation) {
     const p = preparationDe(preparation, c, decor) ? preparation : preparer(c, decor);
     const air = new Array(MAX_AIR);
@@ -70,7 +102,8 @@
       rebons: 0, taille: 0, phase: 0, restitution: 0, objet: objet('air') };
     return { preparation: p, interdits: p.interdits, route: p.route, decor: p.decor, graine: p.graine,
       tirage: mulberry32(p.graine), air, nAir: 0, prochain: 0, cellules: new Map(), file: [], fileDepot: 0,
-      libres: [], accum: 0, temps: 0, stats: { air: 0, tapis: 0, cellules: 0, fonteEau: 0 } };
+      libres: [], accum: 0, temps: 0, perteEp: 0,
+      stats: { air: 0, tapis: 0, cellules: 0, fonteEau: 0, perteEau: 0 } };
   }
   // Hauteur du sol sous (x, z) : chaussée du masque, sinon terrain du décor. NaN sous un toit,
   // sur l'eau ou sans décor : là, ni grêle au sol ni dépôt.
@@ -97,7 +130,7 @@
     while (e.fileDepot < e.file.length) {
       const cle = e.file[e.fileDepot++];
       const cell = e.cellules.get(cle);
-      if (cell) { e.cellules.delete(cle); rendre(e, cell); return; }
+      if (cell) { e.cellules.delete(cle); e.perteEp += cell.epaisseur; rendre(e, cell); return; }
     }
     e.file.length = 0; e.fileDepot = 0;
   }
@@ -121,13 +154,20 @@
     cell.age = 0; // nouvelle grêle : le chrono de la fonte repart
   }
   // Avancement de la séance : grêlons dans l'air, rebonds, dépôt, puis fonte du tapis en eau qui
-  // nourrit « mouille ». ctx = { meteo, dt, palier, x, y, z } (x, y, z : la voiture suivie).
+  // nourrit « mouille ». ctx = { meteo, dt, palier, x, y, z, circuit?, decor? } (x, y, z : la voiture
+  // suivie, en coordonnées monde absolues). circuit/decor : la Route sans fin les passe à chaque
+  // image ; quand la fenêtre glissante a rebâti le circuit, son masque de route se remplace sans
+  // perdre le tapis ni le hasard (adopter).
   function avancer(e, ctx) {
     const st = e.stats;
-    st.air = st.tapis = st.fonteEau = 0;
+    st.air = st.tapis = st.fonteEau = st.perteEau = 0;
     let dt = ctx ? Number(ctx.dt) : 0;
     if (!(dt > 0) || !Number.isFinite(dt)) return st;
     dt = Math.min(.1, dt);
+    if (ctx) {
+      const c = ctx.circuit, d = ctx.decor;
+      if ((c && c !== e.preparation.circuit) || (d && d !== e.preparation.decor)) adopter(e, c || e.preparation.circuit, d);
+    }
     e.temps += dt;
     const m = ctx.meteo, budget = BUDGETS[ctx.palier] || BUDGETS.high;
     const force = intensite(m);
@@ -193,6 +233,17 @@
       m.mouille = clamp((Number(m.mouille) || 0) + apport, 0, 1);
       st.fonteEau = apport;
     }
+    // Les cellules qui quittent la mémoire — loin derrière la voiture, hors de toute portée de
+    // dessin — restituent leur eau : au soleil d'été cette grêle fond quand même, et le budget eau
+    // de l'orage ne perd rien quand le tapis suit la voiture. Sans météo, rien à nourrir : on pardonne.
+    if (e.perteEp > 0) {
+      if (m) {
+        const apportPerte = e.perteEp * FONT_EAU;
+        m.mouille = clamp((Number(m.mouille) || 0) + apportPerte, 0, 1);
+        st.perteEau = apportPerte;
+      }
+      e.perteEp = 0;
+    }
     st.air = e.nAir; st.cellules = e.cellules.size;
     return st;
   }
@@ -246,6 +297,6 @@
     st.cellules = e.cellules.size;
     return st;
   }
-  B.grele = { preparer, creer, avancer, dessiner, intensite, mulberry32, BUDGETS,
-    MAX_OBJETS: MAX_AIR + MAX_TAPIS, PORTEE, CELLULE, DELAI_FONTE };
+  B.grele = { preparer, creer, avancer, dessiner, adopter, intensite, mulberry32, BUDGETS,
+    MAX_OBJETS: MAX_AIR + MAX_TAPIS, PORTEE, CELLULE, DELAI_FONTE, FONT_EAU, VITESSE_FONTE, cle: cleMonde };
 })(globalThis.BITUME = globalThis.BITUME || {});
