@@ -15,6 +15,19 @@
   const FURIES_PLUIE = Object.freeze({ fine: 0, moderee: 0, forte: 0, tres_forte: 0, deluge: 1 });
   const SAISONS = ['printemps', 'ete', 'automne', 'hiver'], MOMENTS = ['jour', 'crepuscule', 'nuit', 'cycle'];
   const METEOS = ['soleil', 'pluie', 'variable'], JOUR = 86400000, CACHE = 12 * 60000, DELAI_MIN = 30000;
+  // Climat selon la saison (lot S1, David 28/11 : « oui tu fais genre les 4 saisons avec un climat différent
+  // selon saison etc ») : la météo aléatoire d'une course tire dans la table de sa saison — giboulées au
+  // printemps, orages et grêle l'été, pluie et vent l'automne, neige l'hiver (le profil hivernal du paysage
+  // en fait de la neige, sauf Port-Sable). Les listes pondèrent le tirage, toujours d'un seul appel au
+  // hasard fourni ; les modes Manuel et Réel restent inchangés.
+  const CLIMATS_SAISON = Object.freeze({
+    printemps: Object.freeze(['variable', 'variable', 'pluie', 'soleil']),
+    ete: Object.freeze(['pluie', 'pluie', 'pluie', 'variable', 'soleil']),
+    automne: Object.freeze(['pluie', 'pluie', 'pluie', 'variable']),
+    hiver: Object.freeze(['pluie', 'pluie', 'pluie', 'variable'])
+  });
+  // La grêle accompagne la pluie d'été ; sa force suit l'intensité de pluie choisie ou tirée.
+  const GRELES_PLUIE = Object.freeze({ fine: .3, moderee: .45, forte: .6, tres_forte: .85, deluge: 1 });
   const GEO = 'https://get.geojs.io/v1/ip/geo.json', METEO = 'https://api.open-meteo.com/v1/forecast';
   const CODES = new Set([0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 97, 99]);
   const NEIGE = new Set([71, 73, 75, 77, 85, 86]);
@@ -152,6 +165,14 @@
     if (mode !== 'aleatoire') return liste.includes(valeur) ? valeur : defaut;
     const h = hasard(); return liste[Math.min(liste.length - 1, Math.floor(borne(Number.isFinite(h) ? h : 0, 0, 1) * liste.length))];
   }
+  // Climat dérivé d'une météo tirée (lot S1) : aucun tirage de plus, donc le même nombre d'appels au hasard
+  // qu'avant. La grêle naît de la pluie d'été et suit sa force ; le vent renforce automne et hiver.
+  function climatDe(saison, meteo, forcePluie) {
+    const id = SAISONS.includes(saison) ? saison : 'ete';
+    const grele = id === 'ete' && meteo === 'pluie' ? Object.prototype.hasOwnProperty.call(GRELES_PLUIE, forcePluie) ? GRELES_PLUIE[forcePluie] : .6 : 0;
+    const vent = id === 'automne' ? .8 : id === 'hiver' ? .35 : 0;
+    return { grele, vent };
+  }
   async function resoudre(reglages = {}, options = {}) {
     if (active) active.annuler();
     if (options.signal && options.signal.aborted) throw annulation();
@@ -159,9 +180,17 @@
     const saisonMode = normaliserMode(reglages.saisonMode), momentMode = normaliserMode(reglages.momentMode);
     const meteoMode = reglages.meteo === 'aleatoire' && !reglages.meteoMode ? 'aleatoire' : normaliserMode(reglages.meteoMode);
     const sources = { saison: saisonMode, moment: momentMode, meteo: meteoMode };
-    const resultat = { saisonMode, momentMode, meteoMode,
-      saison: choisir(SAISONS, reglages.saison, 'ete', saisonMode, hasard), moment: choisir(MOMENTS, reglages.moment, 'jour', momentMode, hasard),
-      meteo: choisir(METEOS, reglages.meteo, 'soleil', meteoMode, hasard), forcePluie: normaliserForcePluie(reglages.forcePluie), mReelle: null, horlogeReelle: null,
+    // Un tirage par champ, dans l'ordre du menu : saison, moment, météo. En Aléatoire, la météo tire dans la
+    // table de climat de la saison tirée (lot S1) ; Manuel et Réel gardent leur comportement d'origine.
+    const saison = choisir(SAISONS, reglages.saison, 'ete', saisonMode, hasard);
+    const moment = choisir(MOMENTS, reglages.moment, 'jour', momentMode, hasard);
+    const meteo = meteoMode === 'aleatoire'
+      ? choisir(CLIMATS_SAISON[SAISONS.includes(saison) ? saison : 'ete'], reglages.meteo, 'soleil', 'aleatoire', hasard)
+      : choisir(METEOS, reglages.meteo, 'soleil', meteoMode, hasard);
+    const forcePluie = normaliserForcePluie(reglages.forcePluie);
+    const resultat = { saisonMode, momentMode, meteoMode, saison, moment, meteo, forcePluie,
+      climat: meteoMode === 'aleatoire' ? climatDe(saison, meteo, forcePluie) : null,
+      mReelle: null, horlogeReelle: null,
       meta: { statut: 'ok', sources, lieu: null, message: '', cache: false, limite: false, releve: null, lever: null, coucher: null } };
     if (![saisonMode, momentMode, meteoMode].includes('reel')) return resultat;
     const maintenant = Number.isFinite(options.maintenant) ? options.maintenant : Date.now();
@@ -202,6 +231,11 @@
     if (saisonMode === 'reel') {
       resultat.saison = saisonReelle(date, lieu ? lieu.latitude : 45, lieu ? lieu.fuseau : null); sources.saison = lieu ? 'date-locale' : 'calendrier-nord';
       if (!lieu) messages.push('Saison selon le calendrier de l’hémisphère nord.');
+      if (meteoMode === 'aleatoire') {
+        // La saison réelle n'était pas connue au premier tirage : la météo suit la vraie saison.
+        resultat.meteo = choisir(CLIMATS_SAISON[SAISONS.includes(resultat.saison) ? resultat.saison : 'ete'], reglages.meteo, 'soleil', 'aleatoire', hasard);
+        resultat.climat = climatDe(resultat.saison, resultat.meteo, resultat.forcePluie);
+      }
     }
     if (momentMode === 'reel') {
       const horloge = lieu ? horlogeSolaire(date, lieu) : { type: 'locale', source: 'heure-locale', fuseau: fuseauLocal() };
@@ -230,5 +264,5 @@
     resultat.meta.message = messages.join(' ') || (resultat.meta.lieu ? 'Conditions locales : ' + resultat.meta.lieu + '.' : 'Conditions réelles disponibles.');
     return resultat;
   }
-  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO };
+  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO, climatDe };
 })(globalThis.BITUME = globalThis.BITUME || {});
