@@ -1,0 +1,296 @@
+{
+  "format": "bitume-replay-captures",
+  "date": "2026-12-09T13:28:53.545Z",
+  "reference": {
+    "graine": 17017,
+    "circuit": 0,
+    "circuitId": "forets-du-pacifique",
+    "graineCircuit": 11,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "ete",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "poursuite",
+    "vue2": "poursuite",
+    "partage": "haut-bas",
+    "retro": "non",
+    "meteo": "soleil",
+    "forcePluie": "forte",
+    "mouille": 0,
+    "depart": 800,
+    "vitesse": 75,
+    "decor": "enrichi",
+    "tunnel": null
+  },
+  "images": [
+    {
+      "nom": "00-course-vivante.png",
+      "etat": {
+        "ecran": "course",
+        "phase": "course",
+        "horloge": 7.925000000000096,
+        "temps": 7.925000000000096,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 900.6491167790919,
+            "d": -8.873673543710638,
+            "v": 36.59127024876098,
+            "psi": -0.0999708180290704,
+            "rapport": 3
+          }
+        ],
+        "classement": [
+          6,
+          10,
+          9,
+          3
+        ],
+        "relecture": null,
+        "planVu": null,
+        "bandeau": null,
+        "anneau": {
+          "n": 58,
+          "capacite": 1200,
+          "debut": 6.008333206176758,
+          "fin": 7.908333333333428,
+          "octets": 758400
+        }
+      },
+      "toile": true
+    },
+    {
+      "nom": "01-relecture-libre-pose-H.png",
+      "etat": {
+        "ecran": "course",
+        "phase": "course",
+        "horloge": 7.9083333015441895,
+        "temps": 7.9083333015441895,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 900.0418090820312,
+            "d": -8.81282901763916,
+            "v": 36.86264419555664,
+            "psi": 0.09357108175754547,
+            "rapport": 3
+          }
+        ],
+        "classement": [
+          6,
+          10,
+          9,
+          3
+        ],
+        "relecture": {
+          "t": 7.908333333333428,
+          "vitesse": 0,
+          "vue": "poursuite"
+        },
+        "planVu": null,
+        "bandeau": "REPLAY · pause · 2 s / 2 s · poursuite\n133 km/h · cap 355° · g -0,8 / -0,0 · rapport 3 · P8 / 12",
+        "anneau": {
+          "n": 58,
+          "capacite": 1200,
+          "debut": 6.008333206176758,
+          "fin": 7.908333333333428,
+          "octets": 758400
+        }
+      },
+      "toile": true
+    },
+    {
+      "nom": "02-relecture-tv.png",
+      "etat": {
+        "ecran": "course",
+        "phase": "course",
+        "horloge": 7.9083333015441895,
+        "temps": 7.9083333015441895,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 900.0418090820312,
+            "d": -8.81282901763916,
+            "v": 36.86264419555664,
+            "psi": 0.09357108175754547,
+            "rapport": 3
+          }
+        ],
+        "classement": [
+          6,
+          10,
+          9,
+          3
+        ],
+        "relecture": {
+          "t": 7.908333333333428,
+          "vitesse": 0,
+          "vue": "tv"
+        },
+        "planVu": {
+          "vue": "aileron",
+          "sujet": 10,
+          "motif": "duel"
+        },
+        "bandeau": "REPLAY · pause · 2 s / 2 s\n235 km/h · cap 350° · g 0,1 / 0,0 · rapport 6 · P2 / 12",
+        "anneau": {
+          "n": 58,
+          "capacite": 1200,
+          "debut": 6.008333206176758,
+          "fin": 7.908333333333428,
+          "octets": 758400
+        }
+      },
+      "toile": true
+    },
+    {
+      "nom": "03-relecture-ralenti.png",
+      "etat": {
+        "ecran": "course",
+        "phase": "course",
+        "horloge": 6.750000000000094,
+        "temps": 6.750000000000094,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 847.8934262740066,
+            "d": -3.091410832698707,
+            "v": 55.05439061314106,
+            "psi": -0.04863109993692152,
+            "rapport": 5
+          }
+        ],
+        "classement": [
+          6,
+          10,
+          3,
+          9
+        ],
+        "relecture": {
+          "t": 6.750000000000094,
+          "vitesse": 0.25,
+          "vue": "tv"
+        },
+        "planVu": {
+          "vue": "aileron",
+          "sujet": 10,
+          "motif": "duel"
+        },
+        "bandeau": "REPLAY · ×0,25 · 1 s / 2 s\n229 km/h · cap 354° · g 0,1 / -0,0 · rapport 6 · P2 / 12",
+        "anneau": {
+          "n": 58,
+          "capacite": 1200,
+          "debut": 6.008333206176758,
+          "fin": 7.908333333333428,
+          "octets": 758400
+        }
+      },
+      "toile": true
+    },
+    {
+      "nom": "04-retour-course.png",
+      "etat": {
+        "ecran": "course",
+        "phase": "course",
+        "horloge": 8.025000000000098,
+        "temps": 8.025000000000098,
+        "joueurs": [
+          {
+            "id": 0,
+            "s": 904.1995937668507,
+            "d": -9.230658436012913,
+            "v": 34.9812119069417,
+            "psi": -0.10011715013104289,
+            "rapport": 3
+          }
+        ],
+        "classement": [
+          6,
+          10,
+          9,
+          3
+        ],
+        "relecture": null,
+        "planVu": null,
+        "bandeau": null,
+        "anneau": {
+          "n": 61,
+          "capacite": 1200,
+          "debut": 6.008333206176758,
+          "fin": 8.008333333333432,
+          "octets": 758400
+        }
+      },
+      "toile": true
+    }
+  ],
+  "preuves": {
+    "ouverture": {
+      "ouvert": true,
+      "H": 7.925000000000096,
+      "t": 7.908333333333428,
+      "vue": "poursuite"
+    },
+    "avantReplay": [
+      {
+        "id": 0,
+        "s": 900.6491167790919,
+        "d": -8.873673543710638,
+        "v": 36.59127024876098,
+        "psi": -0.0999708180290704,
+        "beta": 0.194351600194046,
+        "rapport": 3
+      }
+    ],
+    "gelee": [
+      {
+        "id": 0,
+        "s": 900.0418090820312,
+        "d": -8.81282901763916,
+        "v": 36.86264419555664,
+        "psi": 0.09357108175754547,
+        "rapport": 3
+      }
+    ],
+    "retour": [
+      {
+        "id": 0,
+        "s": 904.1995937668507,
+        "d": -9.230658436012913,
+        "v": 34.9812119069417,
+        "psi": -0.10011715013104289,
+        "rapport": 3
+      }
+    ],
+    "anneau": {
+      "n": 58,
+      "capacite": 1200,
+      "debut": 6.008333206176758,
+      "fin": 7.908333333333428,
+      "octets": 758400
+    },
+    "poseIdentiqueInstantane": true,
+    "restitutionApresSortie": true,
+    "horlogeRendue": {
+      "vivante": 7.925000000000096,
+      "gelee": 7.9083333015441895,
+      "restaure": 7.925000000000096,
+      "retour": 8.025000000000098
+    }
+  },
+  "erreursPage": null
+}

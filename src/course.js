@@ -498,6 +498,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       // (combatif : il tient l'extérieur dès qu'il est à la hauteur de l'autre)
       if (ia.cible === devant.id && !obstacle && kAv && ia.cote === -Math.sign(kAv) && gap > -moiLong * (1 - combat)) renoncer(ia, course);
       // ── AMÉLIORATION 2b : freinage progressif anti-emboutissage quand bloqué derrière sans côté libre ──
+      // Le plafond de trafic ne s'applique plus à une voiture en remise en piste (dehors) que la
+      // voiture du couloir a déjà arrêtée : une caisse immobile ne doit plus la planner à quelques
+      // centimètres par seconde hors piste (impasse du 9 décembre 2026, test course 2 tours). En
+      // piste, et partout où la voiture du couloir roule encore, le plafond tient toujours ; les
+      // contacts et les cibles latérales évitent l'obstacle, et le secours de 15 s reste le dernier
+      // recours.
       if (Math.abs(od.d - e.d) < espace) {
         if (obstacle && ia.cible === devant.id && Math.abs(od.d - e.d) > espace - .3) {
           const lim = Math.max(od.v + 12, Math.min(vit, od.v + 6 + gap * 0.6));
@@ -510,7 +516,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
             const besoinTrafic = (v2 - od.v * od.v) / (2 * Math.max(2, gap - 2.5));
             if (besoinTrafic > besoin) besoin = besoinTrafic;
           }
-          cible = Math.min(cible, lim);
+          if (!recuperer || od.v >= 1) cible = Math.min(cible, lim);
         }
       }
     }
@@ -603,12 +609,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       if (betaAbs > 0.22) volant -= 0.3 * Math.sign(e.beta) * (betaAbs - 0.22) * 4;
     }
 
-    // Retour progressif (CONTRAINTES TESTS — ne pas modifier).
+    // Retour progressif (contraintes tenues par verifications/ia-reprise.test.mjs et
+    // verifications/obstacles-degagement.test.mjs : attente volontaire exclue, secours à 15 s).
     const roule = course.phase === 'course' || course.phase === 'arrivee';
     const gardeRetour = roule && !v.fini && !v.abandon && e.v < .1 && gaz > .1 && frein < .1 &&
       !(e.degats && e.degats.casse) && !e.recuperation && !e.saut && !e.accident && !e.reparation && !e.stands && !(e.immunite > 0);
     ia.retourBloque = gardeRetour && (ia.retourBloque || Math.cos(e.psi) < -.2);
-    const intention = gaz > .1 && frein < .1 && (cible > 2 || ia.retourBloque);
+    // Rampe (9 décembre 2026) : hors piste, gaz tenu et vitesse quasi nulle, la voiture n'attend
+    // pas volontairement, elle est immobilisée même quand le trafic plafonne sa vitesse visée.
+    // Elle compte alors pour le blocage, et le secours de 15 s continues se déclenche encore.
+    const rampe = recuperer && e.v < .5;
+    const intention = gaz > .1 && frein < .1 && (cible > 2 || ia.retourBloque || rampe);
     const coince = roule && !v.fini && !v.abandon && e.v < 1.5 && intention &&
       !(e.degats && e.degats.casse) && !e.recuperation && !e.saut && !e.accident && !e.reparation && !e.stands && !(e.immunite > 0);
     ia.bloque = coince ? (ia.bloque || 0) + dt : 0;

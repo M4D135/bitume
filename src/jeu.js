@@ -69,7 +69,7 @@
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
-  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
+  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
     radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non' };
@@ -107,7 +107,7 @@
     if (reglages.cartePosition === 'gauche') reglages.cartePosition = 'bas-gauche';
     else if (reglages.cartePosition === 'droite') reglages.cartePosition = 'haut-droite';
   }
-  for (const [cle, valeurs] of Object.entries({ carte: ['oui', 'non'], cartePosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], carteTaille: ['petite', 'normale', 'grande'], annoncesVirages: ['non', 'ecran', 'voix'], radar: ['oui', 'non'], radarPosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], daltonisme: ['non', 'deuteranopie', 'protanopie', 'tritanopie'] }))
+  for (const [cle, valeurs] of Object.entries({ niveauRealisme: [null, 'arcade', 'sport', 'simulation'], carte: ['oui', 'non'], cartePosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], carteTaille: ['petite', 'normale', 'grande'], annoncesVirages: ['non', 'ecran', 'voix'], radar: ['oui', 'non'], radarPosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], daltonisme: ['non', 'deuteranopie', 'protanopie', 'tritanopie'] }))
     if (!valeurs.includes(reglages[cle])) reglages[cle] = DEFAUT[cle];
   if (!Number.isInteger(reglages.stationRadio) || reglages.stationRadio < 0 || reglages.stationRadio > B.son.RADIOS.length) reglages.stationRadio = 0;
   const sauverReglages = () => {
@@ -330,6 +330,32 @@
     carte.after(fs);
   }
   creerReglagesTableauBord();
+  // Niveaux de réalisme (lot L7 du 9 décembre, idée LibreCorsa du 28/11 « L11 » réécrite) : arcade, sport,
+  // simulation. Préréglages des aides existantes par le chemin de réglage existant : l'aide au volant (et
+  // l'antiblocage, qui la suit — décision David du 18/11). Le champ de réglage vit ici et non dans
+  // src/index.html (fichier dont une autre vague de l'atelier est propriétaire) ; l'intégrateur pourra le
+  // reprendre tel quels dans la page. Usure et dégâts : aucun chemin de réglage existant, laissés tels quels.
+  function creerReglagesRealisme() {
+    const aide = document.querySelector('input[name="aide"]');
+    const champ = aide && aide.closest('fieldset');
+    if (!champ || !champ.parentElement || document.getElementById('reglages-realisme')) return;
+    const fs = document.createElement('fieldset');
+    fs.id = 'reglages-realisme';
+    fs.innerHTML = '<legend>Niveaux de réalisme</legend>'
+      + '<div class="ligne-reglage"><label><input type="radio" name="niveauRealisme" value="arcade"><span>Arcade</span></label>'
+      + '<label><input type="radio" name="niveauRealisme" value="sport"><span>Sport</span></label>'
+      + '<label><input type="radio" name="niveauRealisme" value="simulation"><span>Simulation</span></label></div>'
+      + '<p class="aide-reglage">Chaque niveau prérégle l’aide au volant — et l’antiblocage, qui la suit. '
+      + 'Arcade : aide Forte. Sport : aide Légère, la valeur par défaut. Simulation : aucune aide. '
+      + 'Usure et dégâts gardent leur valeur courante ; un réglage manuel de l’aide passe le niveau en personnalisé.</p>';
+    champ.after(fs);
+    majReglagesRealisme();
+  }
+  function majReglagesRealisme() {
+    const niveau = B.niveauxRealisme ? B.niveauxRealisme.normaliser(reglages.niveauRealisme) : null;
+    for (const r of document.querySelectorAll('input[name="niveauRealisme"]')) r.checked = r.value === niveau;
+  }
+  creerReglagesRealisme();
   // Changement de radar ou de palette : le bloc est refait à sa nouvelle place, la carte redevient à peindre.
   function majBlocsTableauBord() {
     for (const x of HUDS) {
@@ -916,6 +942,10 @@
     jeu.dataset.joueurs = duo ? String(nbLocaux) : '1';
     delete $('hud').dataset.reduit; delete hud2.dataset.reduit; delete hud3.dataset.reduit; delete hud4.dataset.reduit;
     remplirPoses(S.cour, course); remplirPoses(S.prec, course);
+    // « Revoir » (lot L7) : anneau borné de la course, rempli à chaque pas. Course seule seulement ; jamais en
+    // ligne (les états distants ne font pas une relecture vraie), ni en démo (son propre réalisateur y choisit
+    // les plans), ni en vitrine. L'anneau vit avec la séance ; il est libéré avec elle.
+    if (type === 'course' && !enl && B.replay) S.replayAnneau = B.replay.creer({ nb: course.voitures.length });
     session = S;
     if (enl) {
       envoyerPneusReseau(S, true);
@@ -1130,6 +1160,14 @@
     activerSon();
     if (course && (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) || [0, 1, 2, 3].some(n => ACTIONS.some(a => toucheDe(n, a).includes(e.code))))) e.preventDefault();
     touches.add(e.code);
+    // « Revoir » (lot L7) : en relecture, les touches de course cèdent la main aux commandes de relecture ;
+    // V, Échap et P en sortent. La course gelée ne lit plus aucune commande.
+    if (session && session.replay) {
+      if (e.code === 'Escape' || lettre === 'p' || lettre === 'v') { fermerReplay(); e.preventDefault(); return; }
+      toucheReplay(session, e, lettre);
+      e.preventDefault();
+      return;
+    }
     if (e.code === 'Escape' || lettre === 'p') {
       if (course || ecran === 'pause') {
         if (ecran === 'pause' && e.code === 'Escape') retourPause(); else basculerPause();
@@ -1169,6 +1207,8 @@
     if (e.code === 'F8' && !e.repeat && session?.type === 'sans-fin') { e.preventDefault(); changerRadio(); }
     if (lettre === 'm') couperSon();
     if (lettre === 'r' && !aDeux()) replacer();
+    // « Revoir » (lot L7) : V ouvre la relecture de la course en cours (anneau borné, course seule)
+    if (lettre === 'v' && enCourse() && session && session.type === 'course' && !session.enLigne && !session.replay) basculerReplay();
   });
   addEventListener('keyup', e => touches.delete(e.code));
   // Souris (David, 16/11 : « ou alors souris aussi, comme le vrai Vroom », refaite ici) : le pointeur à gauche ou à
@@ -1929,6 +1969,8 @@
   }
 
   function pasSimulation(S, pilote) {
+    // « Revoir » (lot L7) : la course est gelée, la relecture écrit les états interpolés à sa place.
+    if (S.replay) { pasReplay(S); return; }
     if (B.meteo) B.meteo.actuel = S.meteo;
     const co = S.course;
     const auto = S.type === 'vitrine' || S.type === 'demo' || pilote || pilotageAuto;
@@ -1940,6 +1982,8 @@
     if (S.multi || S.type === 'duo') { cmd = []; S.locaux.forEach((id, n) => { cmd[id] = auto ? B.course.commandesIA(co, co.voitures[id]) : n === 0 ? commandesJoueur() : n === 1 ? commandesJoueur2() : commandesJoueurN(n); }); }
     else cmd = auto ? B.course.commandesIA(co, co.joueur) : commandesJoueur();
     const ev = B.course.pas(co, cmd, DT);
+    // « Revoir » (lot L7) : l'anneau borné de la course se remplit à chaque pas (jeu seul, jamais en ligne).
+    if (S.replayAnneau) B.replay.enregistrer(S.replayAnneau, co);
     if (S.enLigne) actualiserPneusDistants(S, DT);
     // Le réseau avance aussi sous la pause. Garder la lecture à jour évite un raclement périmé à la reprise.
     if (son && sonActif && S.type !== 'vitrine') {
@@ -2008,6 +2052,109 @@
         const pretUtilise = candidatPret && S.seance.cPorteur === candidatPret.c ? (S.fluxSansFin.pret = null, candidatPret) : null;
         reinstallerSansFin(S, pretUtilise);
       }
+    }
+  }
+
+  // ---------------------------------------------------------------- « Revoir » (lot L7, idées LibreCorsa du
+  // 28/11/2026 réécrites) : ralenti instantané, caméras TV et libre, retour arrière de quelques secondes et
+  // vue d'analyse de la télémétrie. La course étant déterministe au pas fixe, enregistrer suffit : l'anneau
+  // borné (src/replay.js) garde les états des voitures à 30 Hz pendant 40 s. Ouvrir le « Revoir » gèle la
+  // course vivante (pasSimulation cède la main à pasReplay) ; la relecture écrit ses états interpolés dans
+  // la course, les caméras lisent la même course, et la sortie restitue tout à l'identique — la course
+  // reprend au pas suivant, sans un bit changée. Le ralenti fait avancer l'horloge de relecture d'une
+  // fraction du pas ; le retour arrière la fait reculer ; rien n'est re-simulé, aucun hasard n'y entre.
+  const VITESSES_REPLAY = Object.freeze([.1, .25, .5, 1, 2, 4]);
+  const VUES_REPLAY = Object.freeze(['tv'].concat(VUES_COURSE));
+  const PAS_REPLAY = 5;   // secondes du saut donné par ← et →
+
+  function ouvrirReplay(S = session) {
+    if (!S || S.replay || S.enLigne || S.type !== 'course' || !S.replayAnneau || !B.replay) return false;
+    const R = B.replay.ouvrir(S.replayAnneau);
+    if (!R) return false;
+    const co = S.course;
+    R.sauve = { horloge: co.horloge, temps: co.temps, classement: co.classement, voitures: [] };
+    for (const v of co.voitures) {
+      const e = v.etat;
+      R.sauve.voitures.push({ v, s: e.s, d: e.d, vit: e.v, psi: e.psi, beta: e.beta, rapport: e.rapport, frein: e.frein,
+        gaz: e.gaz, braquage: e.braquage, y: e.y, tangage: e.tangage, roulis: e.roulis, roule: v.roule,
+        progression: v.progression, tours: v.tours, fini: v.fini, abandon: v.abandon, position: v.position, distant: v.distant });
+      // les poses lisent (s, d) au lieu du corps PhysX : la relecture écrit des états, pas des rigides
+      v.distant = true;
+    }
+    // le réalisateur de la démo, avec sa propre graine : mêmes courses, mêmes plans de relecture
+    R.real = B.realisateur.creer((co.graine ^ 0x2F6E2B1) >>> 0);
+    S.replay = R;
+    S.planVu = null; S.camCap = null; S.tete = null; S.tele.poste = null; S.distances.fill(-1); S.vRel.fill(0); S.secousse = 0;
+    message('Replay', 'ambre', true);
+    sousMessage('↑ ↓ allure · ← → saut · Espace pause · C vue · V ou Échap pour sortir');
+    return true;
+  }
+
+  function fermerReplay(S = session) {
+    if (!S || !S.replay) return false;
+    const R = S.replay, co = S.course;
+    for (const sv of R.sauve.voitures) {
+      const e = sv.v.etat;
+      e.s = sv.s; e.d = sv.d; e.v = sv.vit; e.psi = sv.psi; e.beta = sv.beta; e.rapport = sv.rapport; e.frein = sv.frein;
+      e.gaz = sv.gaz; e.braquage = sv.braquage; e.y = sv.y; e.tangage = sv.tangage; e.roulis = sv.roulis;
+      sv.v.roule = sv.roule; sv.v.progression = sv.progression; sv.v.tours = sv.tours; sv.v.fini = sv.fini;
+      sv.v.abandon = sv.abandon; sv.v.position = sv.position; sv.v.distant = sv.distant;
+    }
+    co.horloge = R.sauve.horloge; co.temps = R.sauve.temps; co.classement = R.sauve.classement;
+    S.replay = null; S.planVu = null;
+    remplirPoses(S.prec, co); remplirPoses(S.cour, co);
+    texte($('sous-message'), '');
+    message('Retour à la course', 'vert', true);
+    return true;
+  }
+
+  function basculerReplay(S = session) { return S && S.replay ? fermerReplay(S) : ouvrirReplay(S); }
+
+  // Écrit les états de la relecture à l'instant t dans la course, puis les poses dans `liste` (S.prec ou
+  // S.cour) : le melange du rendu les mélange comme d'habitude, l'interpolation du ralenti est continue.
+  function ecrireReplay(S, t, liste) {
+    const R = S.replay, co = S.course, c = co.c;
+    for (let k = 0; k < co.voitures.length; k++) {
+      const v = co.voitures[k], e = v.etat, p = B.replay.voiture(R, k, c, null, t);
+      e.s = p.s; e.d = p.d; e.v = p.v; e.psi = p.cap; e.beta = 0;
+      e.rapport = p.rapport; e.frein = p.frein; e.gaz = p.gaz; e.braquage = p.braquage;
+      const q = B.circuit.echantillon(c, e.s);
+      e.y = q.y; e.tangage = Math.atan(q.pente || 0); e.roulis = q.devers || 0;
+      v.roule = p.roule; v.progression = p.progression; v.tours = p.tours;
+      v.fini = p.fini; v.abandon = p.abandon; v.position = p.position;
+    }
+    remplirPoses(liste, co);
+  }
+
+  function pasReplay(S) {
+    const R = S.replay, co = S.course;
+    const dt = DT * R.vitesse;
+    B.replay.avance(R, dt);
+    const niveau = B.replay.niveau(R, null);
+    ecrireReplay(S, R.t - dt, S.prec);
+    ecrireReplay(S, R.t, S.cour);
+    co.horloge = niveau.t; co.temps = niveau.temps;
+    co.classement = B.replay.classement(R, co, R.classementOut || (R.classementOut = []));
+  }
+
+  // Touches de la relecture : allure, saut, pause, vue. La course gelée ne lit plus les commandes.
+  function toucheReplay(S, e, lettre) {
+    const R = S.replay;
+    if (lettre === 'c' || toucheDe(0, 'vue').includes(e.code)) {
+      const i = VUES_REPLAY.indexOf(R.vue);
+      R.vue = VUES_REPLAY[(i + 1) % VUES_REPLAY.length];
+      S.camCap = null; S.tete = null; S.tele.poste = null; S.distances.fill(-1); S.vRel.fill(0);
+      return;
+    }
+    if (e.code === 'Space') { R.vitesse = R.vitesse ? 0 : (R.vitesseMemo || .25); return; }
+    if (e.code === 'ArrowLeft') { B.replay.avance(R, -PAS_REPLAY); return; }
+    if (e.code === 'ArrowRight') { B.replay.avance(R, PAS_REPLAY); return; }
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+      const base = R.vitesse || R.vitesseMemo || .25;
+      let i = VITESSES_REPLAY.indexOf(base);
+      if (i < 0) i = 1;
+      i = clamp(i + (e.code === 'ArrowUp' ? 1 : -1), 0, VITESSES_REPLAY.length - 1);
+      R.vitesse = VITESSES_REPLAY[i]; R.vitesseMemo = R.vitesse;
     }
   }
 
@@ -4507,7 +4654,18 @@
       // coupe : les caméras lissées repartent de la nouvelle voiture, les écarts du son aussi
       if (S.planVu !== pl) { S.planVu = pl; S.camCap = null; S.tete = null; S.tele.poste = null; S.distances.fill(-1); S.vRel.fill(0); S.secousse = 0; }
       vue = pl.vue; suivie = co.voitures[pl.sujet];
-    } else if (j.fini && S.finA !== null && co.horloge - S.finA > 2.5) vue = 'tele';
+    }
+    // « Revoir » (lot L7) : en vue TV, le réalisateur de la démo choisit le plan sur la course relue ; en
+    // vue libre, c'est la caméra du joueur (C change de vue, la relecture compris).
+    else if (S.replay) {
+      if (S.replay.vue === 'tv') {
+        const tete = co.voitures[co.classement[0]];
+        const pl = B.realisateur.tenir(S.replay.real, co, null, null, tete ? tete.etat.s : 0);
+        if (S.planVu !== pl) { S.planVu = pl; S.camCap = null; S.tete = null; S.tele.poste = null; S.distances.fill(-1); S.vRel.fill(0); S.secousse = 0; }
+        vue = pl.vue; suivie = co.voitures[pl.sujet];
+      } else { vue = S.replay.vue; suivie = co.joueur; }
+    }
+    else if (j.fini && S.finA !== null && co.horloge - S.finA > 2.5) vue = 'tele';
     const cadre = cadresDecor[0];
     rendreVue(S, suivie, vue, dtImage, meteo, cadre);
     approcherDecor(S, [cadre], dtImage);
@@ -6235,6 +6393,41 @@
     // drapeaux et radar (lots L5 et L6) : rappel permanent et voitures voisines, par affichage (J1/J2 indépendants)
     majBandeauDrapeaux(x, co, j);
     majRadar(x, co, j);
+    // « Revoir » (lot L7) : bandeau et télémétrie de la relecture, cachés hors relecture
+    majReplay(S, x);
+  }
+
+  // « Revoir » (lot L7) : bandeau de relecture et télémétrie (vitesse, cap, g, rapport, place) de la voiture
+  // filmée. Texte seul, aucune image, rafraîchi à 10 Hz comme le radar. L'élément est créé ici et non dans
+  // src/index.html (fichier dont une autre vague est propriétaire) ; l'intégrateur pourra le reprendre tel
+  // quels dans la page. Hors relecture, l'élément est caché ; sans relecture, rien n'est écrit.
+  function majReplay(S, x) {
+    const R = S.replay;
+    if (!R) { if (x.replayEl && !x.replayEl.hidden) x.replayEl.hidden = true; return; }
+    if (!x.replayEl) {
+      const d = document.createElement('div');
+      d.id = 'h-replay';
+      d.style.cssText = 'position:absolute;top:6%;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:6px;'
+        + 'background:rgba(12,14,20,.82);color:#f2f4f8;font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.05em;'
+        + 'text-align:center;pointer-events:none;z-index:4;white-space:pre-line';
+      d.setAttribute('role', 'status');
+      (x.dom || document.body).appendChild(d);
+      x.replayEl = d;
+    }
+    if (x.replayEl.hidden) x.replayEl.hidden = false;
+    if (horlogeReelle < (x.tReplay === undefined ? -Infinity : x.tReplay)) return;
+    x.tReplay = horlogeReelle + .1;
+    const co = S.course;
+    const suivie = R.vue === 'tv' && S.planVu ? (co.voitures[S.planVu.sujet] || co.joueur) : co.joueur;
+    const tel = B.replay.telemetrie(R, co.c, suivie.id);
+    const etat = B.replay.etat(R);
+    const allure = R.vitesse ? '×' + String(R.vitesse).replace('.', ',') : 'pause';
+    const secondes = Math.max(0, Math.round(R.t - etat.debut));
+    texte(x.replayEl, 'REPLAY · ' + allure + ' · ' + secondes + ' s / ' + Math.round(etat.duree) + ' s'
+      + (R.vue === 'tv' ? '' : ' · ' + R.vue) + '\n'
+      + Math.round(tel.vitesse) + ' km/h · cap ' + Math.round(tel.cap) + '° · g '
+      + tel.gLong.toFixed(1).replace('.', ',') + ' / ' + tel.gLat.toFixed(1).replace('.', ',')
+      + ' · rapport ' + tel.rapport + ' · P' + tel.position + ' / ' + co.voitures.length);
   }
 
   // ---------------------------------------------------------------- écrans
@@ -6928,7 +7121,22 @@
       // L'étendue, les matières et la végétation suivent la prochaine séance.
     }
     if (t.name === 'retro' && typeof creerMoteurRetro === 'function' && glacesPossibles(session) && rendu) void creerMoteurRetro(rendu);
-    if (t.name === 'aide') { reglages.aide = +t.value; sauverReglages(); }
+    if (t.name === 'niveauRealisme') {
+      // Niveaux de réalisme (lot L11) : le préréglage ne passe que par les chemins de réglage existants —
+      // l'aide au volant, seule. Le niveau est mémorisé comme les autres réglages.
+      reglages.niveauRealisme = B.niveauxRealisme.normaliser(t.value);
+      const appliques = B.niveauxRealisme.appliquer(reglages, reglages.niveauRealisme);
+      if (appliques && appliques.aide != null) {
+        for (const r of document.querySelectorAll('input[name="aide"]')) r.checked = String(reglages.aide) === r.value;
+      }
+      sauverReglages();
+    }
+    if (t.name === 'aide') {
+      reglages.aide = +t.value;
+      // l'aide réglée à la main qui s'écarte du préréglage : le niveau passe en personnalisé (null)
+      if (!B.niveauxRealisme.estAPres(reglages, reglages.niveauRealisme)) { reglages.niveauRealisme = null; majReglagesRealisme(); }
+      sauverReglages();
+    }
   });
   for (const nom of ['general', 'moteur', 'effets']) $('v-' + nom).addEventListener('input', e => { reglages[nom] = +e.target.value; sauverReglages(); appliquerVolumes(); });
   $('v-champ').addEventListener('input', e => { reglages.champ = clamp(+e.target.value, 60, 105); $('v-champ-valeur').textContent = reglages.champ + '°'; sauverReglages(); });
@@ -7140,7 +7348,7 @@
   function remplirReglages() {
     captureTouche = captureManette = null; majCommandes();
     majDetectionGraphique();
-    for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'aide', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages', 'radar', 'radarPosition', 'daltonisme']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
+    for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'aide', 'niveauRealisme', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages', 'radar', 'radarPosition', 'daltonisme']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
     $('v-carte').checked = reglages.carte !== 'non';
     $('v-champ').value = reglages.champ; $('v-champ-valeur').textContent = reglages.champ + '°';
     $('v-secousses').value = reglages.secousses; $('v-secousses-valeur').textContent = Math.round(reglages.secousses * 100) + ' %';
@@ -8737,6 +8945,15 @@
     },
     get pauseAuto() { return pauseAuto; }, set pauseAuto(v) { pauseAuto = !!v; },
     get pilotageAuto() { return pilotageAuto; }, set pilotageAuto(v) { pilotageAuto = !!v; }, get enLigne() { return EL; },
+    // « Revoir » (lot L7) : BITUME_JEU.replay = true ouvre la relecture de la course en cours (anneau borné),
+    // false la referme ; la lecture donne l'état (instant, allure, vue, anneau). Pour les captures et les essais.
+    get replay() {
+      const S = session, R = S && S.replay;
+      if (R) return Object.assign({ actif: true }, B.replay.etat(R));
+      const A = S && S.replayAnneau;
+      return { actif: false, anneau: A && B.replay ? { n: A.n, capacite: A.capacite, debut: B.replay.debut(A), fin: B.replay.fin(A) } : null };
+    },
+    set replay(v) { if (v) ouvrirReplay(); else fermerReplay(); },
     get camera() { return cameraEssai; }, set camera(f) { cameraEssai = typeof f === 'function' ? f : null; },
     // le public des tribunes : visible ou non (mesures avec et sans), scène et mesures de la dernière image
     public: { get visible() { return publicVisible; }, set visible(v) { publicVisible = !!v; },
