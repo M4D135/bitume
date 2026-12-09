@@ -140,7 +140,9 @@
       lampes.push({ p: [0, 0, 0], color: LAMPE.couleur, power: 0, range: LAMPE.portee });
     }
     // sans[k] = 1 : voiture dont le feu n'est pas dessiné.
-    return { n, objets, lampes, sans: new Uint8Array(n), dessines: 0, explosions: [], etatFx: { explosions: null, time: 0, player: { x: 0, y: 0, z: 0 } } };
+    // anneaux : deux objets par explosion possible (l'anneau du sol et celui de l'air), préparés une fois.
+    return { n, objets, lampes, sans: new Uint8Array(n), dessines: 0, explosions: [],
+      anneaux: Array.from({ length: 2 * EXPLOSION.max }, anneau), etatFx: { explosions: null, time: 0, player: { x: 0, y: 0, z: 0 } } };
   }
   // point (x, y, z) de la caisse, dans le monde
   function caisse(q, p, x, y, z) {
@@ -253,6 +255,54 @@
   // Seule partie du feu qui alloue : FEffects.build rend des objets neufs à chaque image, le temps de l'explosion
   // (2,4 s), pour un événement rare.
   const EXPLOSION = Object.freeze({ vie: 2.4, rayon: 4.2, hauteur: .8, max: 4 });
+  // Anneau de l'onde de choc (liste F1 de David, 29/11 : « anneau de l'onde de choc des explosions ») : un anneau
+  // net qui se dilate au sol, et un second dans l'air autour de la boule de feu, face à l'œil, tous deux avec fondu.
+  // Objets du moteur (forme « ring » à innerRatio, matière d'anneau), aucun solide PhysX ajouté, rien n'est alloué
+  // par image : deux objets par explosion, préparés dans creer. Chaque anneau est une fonction pure de l'âge, du
+  // rayon et de la graine de l'explosion : à pas et graine égaux, la même séquence.
+  const ANNEAU = Object.freeze({ vieSol: .95, vieAir: .6, oteSol: .6, oteAir: .42, etireSol: 3, etireAir: 2 });
+  function anneau() {
+    return { shape: 'ring', p: [0, 0, 0], s: [1, .3, 1], r: [0, 0, 0], fx: true, alpha: 0, color: [1, 1, 1], emissive: 0, innerRatio: .9 };
+  }
+  // Pousse dans `sortie` les anneaux des explosions de `L` (âge déjà mis à jour par etatExplosions) : l'anneau du
+  // sol, aplati au-dessus de la piste (e.sol), et l'anneau de l'air face à `oeil`. Rend le nombre poussé.
+  function pousserAnneaux(F, sortie, L, oeil) {
+    if (!F || !F.anneaux || !L) return 0;
+    const vue = Array.isArray(oeil) && oeil.every(Number.isFinite);
+    let n = 0;
+    for (let k = 0; k < L.length; k++) {
+      const e = L[k], age = e.age;
+      if (!(age >= 0)) continue;
+      const j = ((Math.imul(e.seed + 1, 2654435761) >>> 0) % 997) / 997;
+      const o = F.anneaux[2 * k], duree = ANNEAU.vieSol * (.9 + .2 * j), u = age / duree;
+      if (u < 1) {
+        const R = e.radius * (.25 + ANNEAU.etireSol * (1 - Math.exp(-age * 3.4))) * (.92 + .16 * j);
+        o.p[0] = e.x; o.p[1] = e.sol + .05; o.p[2] = e.z;
+        o.s[0] = o.s[2] = 2 * R; o.s[1] = .3;
+        o.r[0] = o.r[1] = o.r[2] = 0;
+        o.innerRatio = .8 + .16 * u;
+        o.color[0] = .72; o.color[1] = .63; o.color[2] = .5;
+        o.emissive = .22;
+        o.alpha = ANNEAU.oteSol * Math.min(1, age / .06) * Math.pow(1 - u, 1.4);
+        if (o.alpha > .004) { sortie.push(o); n++; }
+      } else o.alpha = 0;
+      const a = F.anneaux[2 * k + 1], j2 = (j * 7.31) % 1;
+      const dureeA = ANNEAU.vieAir * (.9 + .2 * j2), ua = age / dureeA;
+      if (ua < 1 && vue) {
+        const R = e.radius * (.2 + ANNEAU.etireAir * Math.pow(ua, .75)) * (.92 + .16 * j2);
+        a.p[0] = e.x; a.p[1] = e.y; a.p[2] = e.z;
+        a.s[0] = a.s[2] = 2 * R; a.s[1] = .22;
+        const dx = oeil[0] - e.x, dy = oeil[1] - e.y, dz = oeil[2] - e.z, nd = Math.hypot(dx, dy, dz) || 1;
+        a.r[0] = Math.acos(Math.max(-1, Math.min(1, dy / nd))); a.r[1] = Math.atan2(dx, dz); a.r[2] = 0;
+        a.innerRatio = .86 + .1 * ua;
+        a.color[0] = 1; a.color[1] = .74; a.color[2] = .44;
+        a.emissive = .85;
+        a.alpha = ANNEAU.oteAir * Math.min(1, age / .05) * Math.pow(1 - ua, 1.5);
+        if (a.alpha > .004) { sortie.push(a); n++; }
+      } else a.alpha = 0;
+    }
+    return n;
+  }
   // (x, y, z) : la voiture ; t : horloge du dessin (celle des flammes) ; graine : le tirage de ses gerbes ; rayon (m) :
   // celui d'une voiture qui saute par défaut, plus petit pour le retour de flamme sur un pilote qui sort
   // (src/equipe-stands.js)
@@ -261,7 +311,8 @@
     const L = F.explosions;
     if (L.length >= EXPLOSION.max) L.shift();
     const r = Number.isFinite(rayon) && rayon > 0 ? rayon : EXPLOSION.rayon;
-    const e = { x, y: y + EXPLOSION.hauteur, z, t0: t, age: 0, life: EXPLOSION.vie, radius: r, seed: graine | 0, id: graine | 0 };
+    // sol : la hauteur de la voiture au saut, sous la boule de feu ; l'anneau du sol s'aplatit à cette hauteur
+    const e = { x, y: y + EXPLOSION.hauteur, sol: y, z, t0: t, age: 0, life: EXPLOSION.vie, radius: r, seed: graine | 0, id: graine | 0 };
     L.push(e);
     return e;
   }
@@ -276,13 +327,20 @@
     if (oeil) { S.player.x = oeil[0]; S.player.y = oeil[1] - 1.62; S.player.z = oeil[2]; }
     return S;
   }
-  // Pousse dans `sortie` les objets des explosions vues de `oeil`. qualite : 'low' | 'medium' | 'high'.
+  // Pousse dans `sortie` les objets des explosions vues de `oeil` : les anneaux de l'onde de choc, puis ceux de
+  // FERRO. qualite : 'low' | 'medium' | 'high'. Les anneaux tiennent sans FERRO : ils n'en dépendent pas.
   function dessinerExplosions(F, sortie, t, oeil, qualite) {
-    const FX = globalThis.FEffects, S = etatExplosions(F, t, oeil);
-    if (!S || !FX || !sortie) return 0;
-    const objets = FX.build(S, null, { pos: oeil }, { quality: qualite || 'medium' });
-    for (let i = 0; i < objets.length; i++) sortie.push(objets[i]);
-    return objets.length;
+    if (!F || !sortie) return 0;
+    const S = etatExplosions(F, t, oeil);
+    if (!S) return 0;
+    let total = pousserAnneaux(F, sortie, S.explosions, oeil);
+    const FX = globalThis.FEffects;
+    if (FX) {
+      const objets = FX.build(S, null, { pos: oeil }, { quality: qualite || 'medium' });
+      for (let i = 0; i < objets.length; i++) sortie.push(objets[i]);
+      total += objets.length;
+    }
+    return total;
   }
   // éclair blanc de l'écran (0 à 0,85), à mêler à celui des chocs
   function eclair(F, t, oeil) {
@@ -299,5 +357,5 @@
   }
 
   B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, reparer, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
-    eclair, lumieresExplosions, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION };
+    eclair, lumieresExplosions, pousserAnneaux, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION, ANNEAU };
 })(globalThis.BITUME = globalThis.BITUME || {});

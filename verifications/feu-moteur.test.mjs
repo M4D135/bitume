@@ -168,6 +168,55 @@ verifier('explosion de FERRO : boule de feu, éclair, lumière, puis plus rien a
   assert.equal(Fd.explosions.length, F.EXPLOSION.max);
 });
 
+// Lot F1 (liste de David, 29/11 : « anneau de l'onde de choc des explosions ») : un anneau net qui se dilate au
+// sol et un anneau dans l'air autour de la boule de feu, avec fondu ; objets du moteur seuls, aucun solide PhysX.
+verifier('anneau de l’onde de choc : net au sol et dans l’air, il se dilate et s’efface en fondant', () => {
+  const Fd = F.creer(1), oeil = [0, 2, -14];
+  assert.equal(F.dessinerExplosions(Fd, [], 5, oeil), 0, 'rien avant l’explosion');
+  F.exploser(Fd, 0, 0, 0, 5, 7);
+  const sortie = [];
+  const n0 = F.dessinerExplosions(Fd, sortie, 5.2, oeil, 'high');
+  const anneaux = sortie.filter(o => o.shape === 'ring' && Fd.anneaux.includes(o));
+  assert.equal(anneaux.length, 2, 'l’anneau du sol et l’anneau de l’air');
+  assert.ok(anneaux.every(o => o.fx && o.innerRatio > 0 && o.innerRatio < 1 && o.alpha > 0 && o.alpha <= .6),
+    'anneaux transparents, en objet du moteur');
+  const sol = anneaux.find(o => o.p[1] < .2), air = anneaux.find(o => o.p[1] >= .2);
+  assert.ok(sol && air, 'un anneau au sol, un dans l’air');
+  assert.ok(Math.abs(sol.p[1] - .05) < 1e-9, 'l’anneau du sol aplati au-dessus de la piste : ' + sol.p[1]);
+  assert.ok(Math.abs(air.p[1] - .8) < 1e-9, 'l’anneau de l’air au centre de la boule de feu : ' + air.p[1]);
+  assert.equal(sol.r[0] + sol.r[1] + sol.r[2], 0, 'l’anneau du sol est plat');
+  // il se dilate et il fondu : plus grand et plus pâle à 0,35 s qu’à 0,2 s
+  const r0 = sol.s[0], a0 = sol.alpha, ra0 = air.s[0], aa0 = air.alpha;
+  sortie.length = 0;
+  F.dessinerExplosions(Fd, sortie, 5.35, oeil, 'high');
+  const ensuite = sortie.filter(o => o.shape === 'ring' && Fd.anneaux.includes(o));
+  const sol5 = ensuite.find(o => o.p[1] < .2), air5 = ensuite.find(o => o.p[1] >= .2);
+  assert.ok(sol5 && air5, 'les deux anneaux encore là à 0,35 s');
+  assert.ok(sol5.s[0] > r0 && air5.s[0] > ra0, 'les anneaux se dilatent : ' + r0.toFixed(2) + ' → ' + sol5.s[0].toFixed(2));
+  assert.ok(sol5.alpha < a0 && air5.alpha < aa0, 'les anneaux fondent');
+  assert.ok(sol5.innerRatio > .8, 'l’anneau du sol s’amincit en se dilatant : ' + sol5.innerRatio);
+  // l’anneau de l’air fait face à l’œil : son axe suit la direction de la boule de feu vers la caméra
+  const dx = oeil[0] - 0, dy = oeil[1] - .8, dz = oeil[2] - 0, nd = Math.hypot(dx, dy, dz);
+  assert.ok(Math.abs(air.r[0] - Math.acos(dy / nd)) < 1e-12 && Math.abs(air.r[1] - Math.atan2(dx, dz)) < 1e-12,
+    'l’anneau de l’air face à l’œil');
+  // puis s’efface avant la fin de l’explosion
+  sortie.length = 0;
+  F.dessinerExplosions(Fd, sortie, 6.6, oeil, 'high');
+  assert.ok(!sortie.some(o => o.shape === 'ring' && Fd.anneaux.includes(o)), 'les anneaux s’effacent avant la boule de feu');
+  assert.equal(Fd.anneaux.length, 2 * F.EXPLOSION.max, 'objets préparés une fois');
+  // déterminisme : même graine, même âge, mêmes anneaux
+  const Gd = F.creer(1), s1 = [], s2 = [];
+  F.exploser(Gd, 0, 0, 0, 5, 7);
+  F.dessinerExplosions(Gd, s1, 5.35, oeil, 'high');
+  F.dessinerExplosions(Gd, s2, 5.35, oeil, 'high');
+  const rings = (s, inst) => JSON.stringify(s.filter(o => o.shape === 'ring' && inst.anneaux.includes(o)).map(o => [o.p, o.s, o.r, o.alpha, o.innerRatio]));
+  assert.ok(rings(s1, Gd).length > 2 && rings(s1, Gd) === rings(s2, Gd), 'même graine, mêmes anneaux');
+  const Hd = F.creer(1), s3 = [];
+  F.exploser(Hd, 0, 0, 0, 5, 8);
+  F.dessinerExplosions(Hd, s3, 5.35, oeil, 'high');
+  assert.notEqual(rings(s3, Hd), rings(s1, Gd), 'la graine doit agir sur l’anneau');
+});
+
 // ------------------------------------------------------------------ une vraie course
 const GRAINE = 31415;
 function avancer(co, cmd, secondes, ev) {

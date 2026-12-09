@@ -2,6 +2,12 @@
    - Traces : au plus 512 bandes de gomme posées sous les roues qui glissent. Une bande s'allonge tant que la roue
      file droit (3° d'écart, 6 m au plus), pâlit, puis disparaît en 24 s ; la plus ancienne cède sa place.
    - Fumée : au plus 48 bouffées, des roues qui glissent fort ; poussière derrière les roues arrière dans l'herbe.
+     F1 (David, 28/11 : « ces ronds de fumées c'est nase ça fait vieille 3D ») : plus de sphères lisses ni de
+     cercles répétés. Chaque bouffée est un grumeau irrégulier du moteur (forme « foliage », déchiré par le bruit
+     de la matière fumée), né dans l'une des deux couches d'une roue (celle qui rase et s'étale, celle qui monte
+     et fait le panache), avec son rouleau, son écart de cap, sa hauteur, son gonflement et sa dissipations ;
+     il tourne lentement en s'éclaircissant, donc aucune pose fixe, aucun cercle deux fois.
+     Les budgets des paliers sont ceux qui étaient : 48 bouffées, 48 étincelles, 512 bandes.
    - Étincelles : au plus 48, contre la glissière et aux contacts entre voitures.
    Mise à jour à 30 Hz sur le temps de la course ; seules les voitures proches de celle que l'on regarde en laissent.
    Le dessin prolonge chaque effet le long de sa vitesse jusqu'à l'instant dessiné, que l'appelant peut donner en
@@ -102,8 +108,10 @@
       debris: Array.from({ length: DEBRIS }, () => former({ actif: false, age: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, sol: 0, spin: 0,
         rx: 0, ry: 0, rz: 0, corps: 0, repos: 0, pose: 0, ecrite: false, qx: 0, qy: 0, qz: 0, qw: 1, wx: 0, wy: 0, wz: 0,
         objet: { shape: 'box', p: [0, 0, 0], s: [1, 1, 1], r: [0, 0, 0], color: [0, 0, 0], mat: 7, fx: true, fxPriority: 'hazard', alpha: 1 } }, NOMBRES_PIECE)), prochainDebris: 0,
-      fumees: particules(FUMEES, 'sphere', FUMEE, 0).map(f => {
-        f.objet.fxSmoke = true; f.etire = 0; return former(f, ['etire']);
+      fumees: particules(FUMEES, 'foliage', FUMEE, 0).map(f => {
+        f.objet.fxSmoke = true; f.etire = 0;
+        f.roulis = 0; f.gaffe = 0; f.haut0 = .4; f.haut1 = .55; f.pale = 1.6; f.renfle = 2.7;
+        return former(f, ['etire', 'roulis', 'gaffe', 'haut0', 'haut1', 'pale', 'renfle']);
       }), prochaineFumee: 0,
       // matériau fumée de FERRO, éclairé par le soleil (comme la fumée des explosions d'EMPRISE) : elle moutonne
       // etire, capEtire : longueur et direction de l'étirement le long de la course (traînée continue à toute vitesse)
@@ -353,19 +361,31 @@
     orienter(o.r);
   }
 
-  // Bouffée partant de DEP (position 0 à 2, vitesse au sol 3 et 5, force 7)
+  // Bouffée partant de DEP (position 0 à 2, vitesse au sol 3 et 5, force 7). Deux couches tirées de la même roue :
+  // celle qui rase le sol, s'étale en largeur et vit peu ; celle qui monte et fait le panache. Chacune garde son
+  // rouleau, son écart de cap, ses hauteurs, son gonflement et sa dissipation ; le dessin les fait tourner.
   function fumer(fx, couleur) {
     const f = fx.fumees[fx.prochaineFumee], fort = DEP[7];
     fx.prochaineFumee = (fx.prochaineFumee + 1) % FUMEES;
-    tirer(fx, 4);
-    f.actif = true; f.age = 0; f.vie = 1.1 + .5 * TIR[0];
-    f.x = DEP[0]; f.y = DEP[1] + .2; f.z = DEP[2];
-    f.vx = DEP[3] * .3 + (TIR[1] - .5) * 1.6; f.vy = .4 + .5 * TIR[2]; f.vz = DEP[5] * .3 + (TIR[3] - .5) * 1.6;
-    f.taille = .7 + .5 * fort; f.a0 = (.18 + .2 * fort) * (couleur === POUSSIERE ? 1.2 : 1);
+    tirer(fx, 7);
+    const couche = TIR[5] < .45 ? 0 : 1;
+    f.actif = true; f.age = 0; f.vie = couche ? 1.3 + .5 * TIR[0] : .9 + .4 * TIR[0];
+    f.x = DEP[0]; f.y = DEP[1] + (couche ? .5 : .16); f.z = DEP[2];
+    f.vx = DEP[3] * .3 + (TIR[1] - .5) * 1.6; f.vy = couche ? .5 + .5 * TIR[2] : .25 + .3 * TIR[2];
+    f.vz = DEP[5] * .3 + (TIR[3] - .5) * 1.6;
+    f.taille = (couche ? .6 : .85) + .5 * fort;
+    f.a0 = (.18 + .2 * fort) * (couleur === POUSSIERE ? 1.2 : 1);
     // Le premier voile reste bas dans le sillage du pneu, puis se disperse en largeur.
     f.etire = Math.min(2.8, Math.sqrt(DEP[3] * DEP[3] + DEP[5] * DEP[5]) * .075) * (.8 + .4 * TIR[1]);
-    f.objet.r[1] = -Math.atan2(DEP[5], DEP[3]);
-    f.objet.r[0] = (TIR[3] - .5) * .46;
+    f.roulis = (TIR[4] - .5) * 2.4;
+    f.gaffe = (TIR[6] - .5) * .9;
+    f.haut0 = couche ? .5 + .2 * TIR[4] : .26 + .16 * TIR[4];
+    f.haut1 = couche ? .85 + .25 * TIR[6] : .42 + .2 * TIR[6];
+    f.pale = 1.25 + .7 * TIR[2];
+    f.renfle = 2.2 + TIR[6];
+    f.objet.r[1] = -Math.atan2(DEP[5], DEP[3]) + f.gaffe;
+    f.objet.r[0] = f.roulis * .35;
+    f.objet.r[2] = f.gaffe * .3;
     f.objet.color[0] = couleur[0]; f.objet.color[1] = couleur[1]; f.objet.color[2] = couleur[2];
   }
 
@@ -946,10 +966,15 @@
     for (let i = 0; i < F.length; i++) {
       const f = F[i];
       if (!f.actif) continue;
-      const t = Math.min(1, (f.age + h) / f.vie), o = f.objet, p = o.p, d = f.taille * (.5 + 2.7 * (1 - (1 - t) * (1 - t)));
+      const t = Math.min(1, (f.age + h) / f.vie), o = f.objet, p = o.p,
+        d = f.taille * (.5 + f.renfle * (1 - (1 - t) * (1 - t)));
       p[0] = f.x + f.vx * h; p[1] = f.y + f.vy * h; p[2] = f.z + f.vz * h;
-      o.s[0] = d * 1.15 + f.etire * (1 - t); o.s[1] = d * (.36 + .25 * t); o.s[2] = d * (.65 + .35 * t);
-      o.alpha = f.a0 * Math.pow(1 - t, 1.6) * Math.min(1, t * 8);
+      // bouffée irrégulière : sa hauteur à elle, son gonflement à lui, et un rouleau qui tourne en se dissipant
+      o.s[0] = d * 1.15 + f.etire * (1 - t);
+      o.s[1] = d * (f.haut0 + (f.haut1 - f.haut0) * t);
+      o.s[2] = d * (.65 + .35 * t);
+      o.r[0] = f.roulis * (.35 + .65 * t);
+      o.alpha = f.a0 * Math.pow(1 - t, f.pale) * Math.min(1, t * 8);
       if (o.alpha > .004) {
         if (candidats) candidats[nombre++] = o;
         if (!tri || (p[0] - ox) * ax + (p[1] - oy) * ay + (p[2] - oz) * az >= limite) sortie.push(o);
