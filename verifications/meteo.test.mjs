@@ -89,7 +89,7 @@ const contexte={B,S:{lumiere:1,sillage:{sources:[{id:0}]},modeles:[{vehicule:'mo
   // profil sans optimisations → fovea null, opt par défaut, vis et couverture absents.
   vis:undefined,opt:{foveal:true,raycast:true},fovea:null,couverture:undefined,masquePrairie:undefined,
   foveaRetro:new Float32Array([.5,.5,.26,.82]),
-  G:{},i:0,dtImage:1/60,dtGlace:1/30,lampesTunnel:()=>[],ombresVue:{},planGlaces:{},optionsVisibilite:{},verrePourVue:()=>null,
+  G:{},i:0,dtImage:1/60,dtGlace:1/30,lampesTunnel:()=>[],oeilGlace:()=>1,ombresVue:{},planGlaces:{},optionsVisibilite:{},verrePourVue:()=>null,
   // filet du chemin d'image (jeu.js) : le tampon manquant naît ici et compte comme création tardive
   tardives:[],creationTardive(nom,valeur){contexte.tardives.push(nom);return valeur;}};
 const preparation=source.match(/^\s*S\.ambianceImage = B\.meteo\.ambiance\([^\n]+;/m)?.[0];

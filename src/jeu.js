@@ -3880,6 +3880,21 @@
     return interieur ? cache.lecture.interieur : cache.lecture.abri;
   }
 
+  // L'adaptation de l'œil, mêmes constantes que la vue principale (ci-dessous, tunnel) : montée lente vers la
+  // cible (0,8 s) quand l'image s'éclaircit, descente rapide (0,3 s) quand elle s'assombrit. Les glaces ont
+  // leur propre caméra, qui peut être encore sous la voûte quand la voiture suivie en est sortie, ou l'inverse :
+  // c'est la caméra de chaque glace qui décide, comme pour les lampes. État propre à chaque joueur (G), remis
+  // à zéro au changement de scène ; la galerie reçoit le jour, sa lecture reste à 1 et l'œil n'y bouge pas.
+  const OEIL_MONTEE = .8, OEIL_DESCENTE = .3;
+  function oeilGlace(G, c, pos, dt, index) {
+    const sousVoute = sousLaVoute(c, pos, true);
+    const cible = sousVoute ? abriCamera.lecture.exposition : 1;
+    if (G.lumiereRev !== index) { G.lumiereRev = index; G.lumiere = 1; }
+    const avant = G.lumiere ?? 1;
+    G.lumiere = avant + (cible - avant) * (1 - Math.exp(-Math.max(0, dt) / (cible > avant ? OEIL_MONTEE : OEIL_DESCENTE)));
+    return G.lumiere;
+  }
+
   // Une lampe n'éclaire que ce qui est près d'elle : le moteur éteint toute lampe de portée 18 m au-delà de 18 m
   // (atténuation du shader) et n'en retient que huit par rendu. Les choisir à 70 m à la volée, triées à chaque image,
   // les faisait basculer par blocs de douze watts. La contribution de chaque lampe suit maintenant une rampe continue
@@ -4467,7 +4482,10 @@
       retro.ambianceSource = S.nature.ambiance; retro.ambianceRevision = S.nature.ambiance.revision;
     }
     const foveaRetro = P.optimisations?.foveal !== false ? (retro.fovea || (retro.fovea = new Float32Array([.5, .5, .26, .82]))) : null;
-    retro.rendu.draw(camR, objets, { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
+    // L'œil des glaces suit leur propre caméra (lot A4) : sans ceci, la vue principale s'adaptait au tunnel
+    // pendant que les glaces restaient à 1 — les portails se lisaient dans les rétroviseurs comme une coupure.
+    // Même cible (la lecture du couvert) et même lissage que la vue principale (oeilGlace, plus haut).
+    retro.rendu.draw(camR, objets, { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, brightness: oeilGlace(G, scene.c, camR.pos, dtGlace, scene.index), fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
     if (B.mesures.actif) B.mesures.vue('retro', retro.rendu);
     G.surfaces[i].present();
   }
@@ -5267,7 +5285,7 @@
     // leur puissance : seules l'adaptation de l'œil et les contributions lissées de lampesTunnel changent.
     const sousVoute = sousLaVoute(c, cam.pos, true), cibleLumiere = sousVoute ? abriCamera.lecture.exposition : 1;
     S.lumiere = S.lumiere ?? 1;
-    S.lumiere += (cibleLumiere - S.lumiere) * (1 - Math.exp(-dtImage / (cibleLumiere > S.lumiere ? .8 : .3)));
+    S.lumiere += (cibleLumiere - S.lumiere) * (1 - Math.exp(-dtImage / (cibleLumiere > S.lumiere ? OEIL_MONTEE : OEIL_DESCENTE)));
     const LT = scene.decor.tunnelLampes;
     const lampes = lampesFeu(S, co, poses, cam.pos, lampesTunnel(S, 'lampesTunnel', LT, cam, dtImage, scene.index));
     // Halo/bloom : ouverts ou fermés par le profil résolu (menu, gouverneur et capacités du moteur)
@@ -9064,7 +9082,7 @@
     cameraEssai = null; horlogeReelle = 0; tPrec = 0; dureeImage = 16;
     Object.assign(palier, { n: gpuModeste ? 1 : 0, somme: 0, compte: 0, t: 0, aise: 0 });
     // glaces remises à leur état de départ sans réallouer : rien ne naît dans la première image de la référence
-    for (const G of [retro.j1, retro.j2]) if (G) { G.cote = 0; remettreLampes(G); }
+    for (const G of [retro.j1, retro.j2]) if (G) { G.cote = 0; remettreLampes(G); G.lumiere = 1; G.lumiereRev = -1; }
     S.reference = { graine, circuit: i, circuitId: CATALOGUE[i].id, graineCircuit: CATALOGUE[i].graine,
       mode, qualite, ...B.graphismes.normaliserOptions(reglages), moment: reglages.moment, saison: reglages.saison, difficulte, tours, pilote, vue, vue2, partage, retro: glaces, meteo, forcePluie, mouille, depart: ramener(depart, c.longueur), vitesse,
       decor: decorEnrichi ? 'enrichi' : 'reference', tunnel: c.tunnel ? { debut: c.tunnel.debut, fin: c.tunnel.fin } : null };

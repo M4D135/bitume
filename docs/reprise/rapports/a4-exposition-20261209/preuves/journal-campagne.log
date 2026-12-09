@@ -1,0 +1,100 @@
+[exposition] jour-sequence : capture...
+[exposition] jour-sequence : image 1/72
+[exposition] jour-sequence : image 13/72
+[exposition] jour-sequence : image 25/72
+[exposition] jour-sequence : image 37/72
+[exposition] jour-sequence : image 49/72
+[exposition] jour-sequence : image 61/72
+[exposition] jour-sequence : image 72/72
+[exposition] jour-sequence : 72 images en 182 s
+[exposition] nuit-sequence : capture...
+[exposition] nuit-sequence : image 1/72
+[exposition] nuit-sequence : image 13/72
+[exposition] nuit-sequence : image 25/72
+[exposition] nuit-sequence : image 37/72
+[exposition] nuit-sequence : image 49/72
+[exposition] nuit-sequence : image 61/72
+[exposition] nuit-sequence : image 72/72
+[exposition] nuit-sequence : 72 images en 182 s
+[exposition] jour-paire-a : capture...
+[exposition] jour-paire-a : image 1/36
+[exposition] jour-paire-a : image 13/36
+[exposition] jour-paire-a : image 25/36
+[exposition] jour-paire-a : image 36/36
+[exposition] jour-paire-a : 36 images en 104 s
+[exposition] jour-paire-b : capture...
+[exposition] jour-paire-b : image 1/36
+[exposition] jour-paire-b : image 13/36
+[exposition] jour-paire-b : image 25/36
+[exposition] jour-paire-b : image 36/36
+[exposition] jour-paire-b : 36 images en 105 s
+[exposition] nuit-paire-a : capture...
+[exposition] nuit-paire-a : image 1/36
+[exposition] nuit-paire-a : image 13/36
+[exposition] nuit-paire-a : image 25/36
+[exposition] nuit-paire-a : image 36/36
+[exposition] nuit-paire-a : 36 images en 104 s
+[exposition] nuit-paire-b : capture...
+[exposition] nuit-paire-b : image 1/36
+[exposition] nuit-paire-b : image 13/36
+[exposition] nuit-paire-b : image 25/36
+[exposition] nuit-paire-b : image 36/36
+[exposition] nuit-paire-b : 36 images en 106 s
+{
+ "jour-sequence": {
+  "entree": {
+   "n": 0,
+   "luminance": null,
+   "lumiereJeu": null
+  },
+  "tunnel": {
+   "n": 41,
+   "luminance": 0.23785289865384462,
+   "lumiereJeu": 1.2870610375234766
+  },
+  "sortie": {
+   "n": 5,
+   "luminance": 0.4366460258188229,
+   "lumiereJeu": 1.0408694724193914
+  },
+  "lumiereJeuMin": 1,
+  "lumiereJeuMax": 1.3191523910591227
+ },
+ "nuit-sequence": {
+  "entree": {
+   "n": 0,
+   "luminance": null,
+   "lumiereJeu": null
+  },
+  "tunnel": {
+   "n": 41,
+   "luminance": 0.21720358439431786,
+   "lumiereJeu": 1.2870610375234766
+  },
+  "sortie": {
+   "n": 5,
+   "luminance": 0.1872730274911043,
+   "lumiereJeu": 1.0408694724193914
+  },
+  "lumiereJeuMin": 1,
+  "lumiereJeuMax": 1.3191523910591227
+ },
+ "jour-paire": {
+  "n": 36,
+  "luminanceA": 0.2384513494263904,
+  "luminanceB": 0.2384513494263904,
+  "ratioBsurA": 1,
+  "imagesDifferentes": 0,
+  "lumiereJeuA": 1.036739788695182,
+  "lumiereJeuB": 1.32
+ },
+ "nuit-paire": {
+  "n": 36,
+  "luminanceA": 0.21833251531379633,
+  "luminanceB": 0.21833251531379633,
+  "ratioBsurA": 1,
+  "imagesDifferentes": 0,
+  "lumiereJeuA": 1.036739788695182,
+  "lumiereJeuB": 1.32
+ }
+}

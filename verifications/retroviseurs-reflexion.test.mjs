@@ -13,7 +13,7 @@ const root = process.env.BITUME_RETROS_RACINE || path.resolve(path.dirname(fileU
 const c = vm.createContext({ console });
 vm.runInContext('globalThis.window=globalThis;', c);
 for (const f of ['ferro/render-shared.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
-  'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
+  'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js', 'couverts.js'])
   vm.runInContext(fs.readFileSync(path.join(root, 'src', f), 'utf8'), c, { filename: f });
 const B = c.BITUME, V = B.voiture;
 B.mesures = { actif: false };
@@ -28,6 +28,11 @@ assert(start >= 0 && end > start, 'fonction réelle de rendu du reflet');
 assert(refletStart >= 0 && refletEnd > refletStart, 'caméra réfléchie commune au rendu et à la faune');
 const triStart = source.indexOf('  const FORMES_GLACE'), triEnd = source.indexOf('  // Une glace : la caméra', triStart);
 assert(triStart >= 0 && triEnd > triStart, 'filtre des pièces dans le reflet');
+// Lot A4 : peindreGlace appelle désormais l'adaptation de l'œil des glaces (oeilGlace, avec sa lecture
+// d'abri). Le motif s'élargit jusqu'à ce vrai code plutôt que devider un garde : sans circuit (scene.c
+// absent), sousLaVoute reste fausse et l'œil vaut 1, comme hors tunnel.
+const oeilStart = source.indexOf('  const abriCamera ='), oeilEnd = source.indexOf("  // Une lampe n'éclaire que ce qui est près d'elle", oeilStart);
+assert(oeilStart >= 0 && oeilEnd > oeilStart, 'adaptation de l’œil des glaces (abri, sousLaVoute, oeilGlace)');
 const captures = [];
 const { paint, filtrer, champ, mode } = new Function('B', 'captures', 'window', `
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -39,6 +44,7 @@ const { paint, filtrer, champ, mode } = new Function('B', 'captures', 'window', 
   // Mode des glaces réellement actif quand une glace est peinte : le réglage par défaut « auto » sur
   // bureau non tactile donne « oui » (reglages.retro = 'auto', estTactile = false dans Node).
   let reglage='oui';const modeRetroEffectif = () => reglage;
+  ${source.slice(oeilStart, oeilEnd)}
   ${porteeStart>=0?source.slice(porteeStart,refletStart):''}
   ${source.slice(refletStart, refletEnd + 4)}
   ${source.slice(triStart, triEnd)}

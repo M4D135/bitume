@@ -1,0 +1,30 @@
+[exposition] jour-sequence : capture...
+[exposition] jour-sequence : image 1/72
+[exposition] jour-sequence : image 13/72
+[exposition] jour-sequence : image 25/72
+[exposition] jour-sequence : image 37/72
+[exposition] jour-sequence : image 49/72
+[exposition] jour-sequence : image 61/72
+[exposition] jour-sequence : image 72/72
+[exposition] jour-sequence : 72 images en 191 s
+{
+ "jour-sequence": {
+  "entree": {
+   "n": 0,
+   "luminance": null,
+   "lumiereJeu": null
+  },
+  "tunnel": {
+   "n": 41,
+   "luminance": 0.23785289865384462,
+   "lumiereJeu": 1.2870610375234766
+  },
+  "sortie": {
+   "n": 5,
+   "luminance": 0.4366460258188229,
+   "lumiereJeu": 1.0408694724193914
+  },
+  "lumiereJeuMin": 1,
+  "lumiereJeuMax": 1.3191523910591227
+ }
+}
