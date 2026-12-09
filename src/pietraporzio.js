@@ -36,6 +36,22 @@
     const sommet=(p,y)=>[p[0]/largeur,y,p[1]/profondeur];
     const interp=(a,b)=>{const u=coupe(a)/(coupe(a)-coupe(b));return [a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])];};
     const murs=[],pans=[],pignons=[];
+    const montee=f.usage==='centrale elettrica'?Math.min(f.h*.12,cadre.demi*.16):Math.min(f.h*.28,cadre.demi*.40);
+    // Garde de triangulation (lot larche-fins) : la coupe du faîtage peut poser un point
+    // d'intersection à quelques dixièmes de millimètre d'un sommet du contour ; le triangle
+    // qui l'utilise est alors une aiguille dont la normale est fixée par le bruit numérique
+    // (rapport larche-ilotfix §9.1). Toute aiguille de moins de 2 mm de hauteur sous sa plus
+    // grande arête n'est pas émise : la fente qu'elle couvrait est invisible et la silhouette
+    // ne bouge pas de plus de 2 mm. Garde déterministe, en mètres monde (largeur × montee ×
+    // profondeur) ; les murs, sans coupe, ne sont pas gardés.
+    const aiguille=(a,b,c)=>{
+      const A=[a[0]*largeur,a[1]*montee,a[2]*profondeur],B=[b[0]*largeur,b[1]*montee,b[2]*profondeur],C=[c[0]*largeur,c[1]*montee,c[2]*profondeur];
+      const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];
+      const aire2=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);
+      const d=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+      const long=Math.max(d(A,B),d(B,C),d(C,A));
+      return !(long>0&&aire2>=.002*long);
+    };
     for(let i=0;i<poly.length;i++){
       const a=poly[i], b=poly[(i+1)%poly.length];
       face(murs,sommet(a,-.5),sommet(a,.5),sommet(b,.5));
@@ -43,8 +59,9 @@
       const bord=coupe(a)*coupe(b)<0?[a,interp(a,b),b]:[a,b];
       for(let j=1;j<bord.length;j++) {
         const u=bord[j-1],v=bord[j];
-        face(pignons,sommet(u,-.5),sommet(u,toit(u)-.5),sommet(v,toit(v)-.5));
-        face(pignons,sommet(u,-.5),sommet(v,toit(v)-.5),sommet(v,-.5));
+        const t1=sommet(u,-.5),t2=sommet(u,toit(u)-.5),t3=sommet(v,toit(v)-.5),t4=sommet(v,-.5);
+        if(!aiguille(t1,t2,t3))face(pignons,t1,t2,t3);
+        if(!aiguille(t1,t3,t4))face(pignons,t1,t3,t4);
       }
     }
     for(const indices of f.tri) for(const cote of [-1,1]){
@@ -55,9 +72,8 @@
         if(da*db<0)decoupe.push(interp(a,b));
       }
       const p=decoupe.map(q=>sommet(q,toit(q)-.5));
-      for(let i=2;i<p.length;i++)face(pans,p[0],p[i],p[i-1]);
+      for(let i=2;i<p.length;i++)if(!aiguille(p[0],p[i],p[i-1]))face(pans,p[0],p[i],p[i-1]);
     }
-    const montee=f.usage==='centrale elettrica'?Math.min(f.h*.12,cadre.demi*.16):Math.min(f.h*.28,cadre.demi*.40);
     const modele={f,poly,largeur,profondeur,montee,formes:{}};
     const parties={mur:murs,toit:pans,pignons};
     if(groupe) {
