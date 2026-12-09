@@ -45,6 +45,16 @@
     return v / t;
   }
 
+  // ============================================================ lot V1 « Marseille d'après les vrais lieux »
+  // Emprises bâties relevées dans docs/references/marseille-2026/coeur.json (OpenStreetMap
+  // et ses contributeurs, ODbL ; tuiles OpenFreeMap, schéma OpenMapTiles ; projet emprise),
+  // même repère métrique local que le circuit (x Est, z Sud, origine 43,2962 N / 5,3734 E).
+  // Chaque entrée : [x centre, z centre, largeur, profondeur, hauteur connue (0 = inconnue)].
+  // Les hauteurs inconnues restent au défaut de zone (15-21 m sur le quai, 10-17 m au Panier)
+  // tirées à la graine ; aucun appel réseau pendant la partie.
+  const BATIMENTS_QUAI_NORD = [[-602.5,5.5,15,31.5,33],[-573,-64.5,52,47.5,33],[-554,-17,32.5,28,0],[-538.5,-37.5,19,18,0],[-529,-85,6.5,14,0],[-520,-32,19.5,26,0],[-507.5,-56,48,26,0],[-496,-36,22,25,0],[-467,17,54.5,25.5,22],[-454.5,-65,62,21.5,11],[-420,-38.5,36.5,25,0],[-399.5,19,10,7,0],[-395.5,-79,20.5,26.5,19],[-359,-54.5,14,10,0],[-338.5,-1.5,54.5,25,22],[-287,-35.5,42,64,0],[-283.5,-15,34.5,20.5,20],[-272,-16,13,18.5,23],[-219.5,-11.5,9,10,0],[-190.5,-27.5,98,28,22],[-155,-82.5,13.5,20,0],[-113,-34,16.5,10,0],[-103.5,-46.5,9.5,12,0],[-97,-47.5,8,11,0],[-91,-43.5,8.5,21.5,0],[-75.5,-45.5,11,21.5,0],[-64,-52,8.5,13.5,0],[-55.5,-74.5,9,12,22],[-47.5,-74,8.5,9.5,22],[-42.5,-44,19,14,0],[-35,-77.5,8.5,10.5,22],[-27,-36,8.5,8.5,22],[-22.5,-55,15,21.5,22],[-12,-58,11,18.5,26],[-8.5,-32,9.5,14.5,8],[5,-59,28.5,22,26],[11.5,-25,11,17,26],[28,-25,26,30.5,30],[52.5,-69,27.5,21.5,26],[64.5,-47.5,24,23.5,26],[74.5,-49,9,8,4],[79.5,-39.5,14,18.5,30],[86.5,18,8,11,22],[92,18,10.5,15,19],[99.5,-23.5,11.5,10,19],[108.5,-10.5,8.5,7.5,11]];
+  const BATIMENTS_PANIER = [[-606.5,-239,7.5,7,0],[-601.5,-200.5,11.5,7,0],[-592,-117,10,20.5,0],[-583.5,-228.5,11.5,7,0],[-576,-177.5,6,12,0],[-566.5,-334.5,15,8.5,0],[-561,-219.5,11.5,7,0],[-554.5,-282,15.5,12.5,0],[-547.5,-218,12,7,0],[-541,-322.5,22.5,13.5,0],[-535.5,-177.5,8,15,0],[-528,-157.5,53.5,19,0],[-520.5,-257.5,7.5,6.5,0],[-514,-188,10.5,8,0],[-507.5,-389,10.5,10.5,0],[-502,-313,8.5,12.5,0],[-494.5,-431.5,9.5,11.5,0],[-489,-227.5,10.5,7,0],[-485.5,-236.5,10,7,0],[-479.5,-320.5,7,9.5,0],[-474.5,-223.5,14.5,10,0],[-468.5,-185,21,23.5,0],[-465.5,-156.5,7,11.5,0],[-456,-229,22,23.5,0],[-449,-468.5,18,15.5,10],[-442.5,-273.5,8,14,0],[-436,-112.5,52,44.5,22],[-429.5,-342.5,8.5,11,0],[-421,-148.5,12.5,18,0],[-415,-220.5,9,8.5,0],[-409,-339,7.5,13.5,0],[-405.5,-140.5,8,10,0],[-398.5,-337.5,7,14,0],[-393.5,-321,15.5,18.5,0],[-386.5,-148.5,6.5,8.5,0],[-380.5,-138,13,12,0],[-373.5,-429,9.5,19,15],[-369.5,-409.5,7,12,19],[-361,-382,6.5,13,15],[-357,-449.5,27.5,16,0],[-351,-225.5,12,11.5,0],[-341,-110.5,28,38.5,19],[-331.5,-370.5,11,8,0],[-312,-450.5,8.5,7.5,15],[-294,-361,18,11.5,0],[-279.5,-428,10,13.5,0],[-261.5,-464,15.5,18,15],[-243,-363,15,14,0],[-224.5,-352.5,6.5,7.5,0],[-205,-411,21,17.5,0],[-190.5,-385,24.5,15,0],[-149,-416.5,34.5,28,19],[-135.5,-278.5,9,12.5,4],[-110.5,-151.5,20,14,0],[-96.5,-327,12,8,4],[-82.5,-304,34,26.5,26]];
+
   function couperAccotement(c, s, type) {
     if (!c || c.id !== 'marseille') return false;
     if (type !== 'herbe' && type !== 'jupe') return false;
@@ -175,8 +185,64 @@
         hMer = _lerp(hMer, hPort, wPort);
       }
 
-      if (sousPont > 0) hMer = _lerp(hMer, -4.6, sousPont);
-      return hMer;
+      // Rive nord du Vieux-Port (lot V1) : quai, rangée du quai, hôtel de ville, trois
+      // buttes du Panier (Saint-Laurent, Moulins, Carmes — « Le Panier », Wikipédia),
+      // La Joute. Bande terrestre en coordonnées monde (z ≤ +20), raccordée au fond marin.
+      // Gardes par boîte : la mathématique heavy ne tourne que dans la bande.
+      let hMerSortie = hMer;
+      if (z < 70 && x > -1120 && x < 190) {
+        const xBand = _smoothstep(-1120, -1040, x) * (1 - _smoothstep(90, 190, x));
+        const wSud = 1 - _smoothstep(20, 70, z);
+        const wNord = _smoothstep(-620, -520, z);
+        const wBand = xBand * wSud * wNord;
+        if (wBand > 0) {
+          const wVille = _smoothstep(-60, -140, z);
+          const hVille = _lerp(2.6, _lerp(5.5, 3.0, _smoothstep(-350, -560, z)), wVille);
+          const gButte = (cx, cz, sg) => {
+            const dd = (x - cx) * (x - cx) + (z - cz) * (z - cz);
+            return Math.exp(-dd / (2 * sg * sg));
+          };
+          const hBut = (18 * gButte(-740, -90, 160) + 26 * gButte(-320, -170, 200) + 22 * gButte(-150, -470, 220))
+            * _smoothstep(-60, -160, z);
+          hMerSortie = _lerp(hMerSortie, hVille + hBut, wBand);
+        }
+      }
+
+      // Quai de la Fraternité / estacade est : coin terrestre à l'est du bassin, où la
+      // position réelle de l'Ombrière a été relevée (60 ; 173).
+      if (x > 30 && x < 175 && z > 40 && z < 360) {
+        const wEst = _smoothstep(30, 55, x) * (1 - _smoothstep(140, 175, x))
+          * _smoothstep(40, 70, z) * (1 - _smoothstep(320, 360, z));
+        if (wEst > 0) hMerSortie = _lerp(hMerSortie, 2.6, wEst);
+      }
+
+      // Promontoire élargi : le Palais du Pharo (relevé à s≈1096, d≈+243) tient sur le
+      // plateau, côté mer de la piste.
+      if (wPharo > 0) {
+        const hPlat = (yRoute - 2.2) - _smoothstep(280, 420, d) * (yRoute + 3.5);
+        const wPlat = wPharo * _smoothstep(16, 80, d);
+        if (wPlat > 0 && hPlat > hMerSortie) hMerSortie = _lerp(hMerSortie, hPlat, wPlat);
+      }
+
+      // Éperon de La Joute : le fort Saint-Jean (relevé à -856 ; 167, avant le
+      // promontoire du Pharo en abscisse) tient sur un piton terrestre au bord de la
+      // passe, indépendant de wPharo. Garde absD : jamais sous la chaussée.
+      if (x > -1000 && x < -700 && z > 20 && z < 320) {
+        const dJoute = Math.hypot(x - (-856), z - 167);
+        const wJoute = (1 - _smoothstep(60, 130, dJoute)) * _smoothstep(60, 150, absD);
+        if (wJoute > 0) hMerSortie = _lerp(hMerSortie, 7.5, wJoute);
+      }
+
+      // Butte des Cinq-Avenues / cours Julien (position réelle relevée : 804 ; 297).
+      // Porte + interpolation : la queue de la gaussienne ne remonte jamais le fond marin.
+      if (x > 350 && x < 1260 && z > -160 && z < 760) {
+        const dCJ = Math.hypot(x - 804, z - 297);
+        const gCJ = 16 * Math.exp(-(dCJ * dCJ) / 88200) * _smoothstep(60, 150, absD);
+        if (gCJ > 0.05 && gCJ > hMerSortie) hMerSortie = _lerp(hMerSortie, gCJ, _smoothstep(0.05, 1.0, gCJ));
+      }
+
+      if (sousPont > 0) hMerSortie = _lerp(hMerSortie, -4.6, sousPont);
+      return hMerSortie;
     }
 
     // 2. Côté TERRE (d <= 0) : relief 100 % continu en coordonnées monde (x, z) — zéro couture de Voronoi !
@@ -199,6 +265,20 @@
       const mRoute = _smoothstep(34, 120, absD);
       const hSommet = 16 + hND + calanque * 8 * (1 - _smoothstep(100, 30, dND));
       hTerre = Math.max(hTerre, _lerp(hTerre, hSommet, mRoute));
+    }
+
+    // Butte des Cinq-Avenues / cours Julien (lot V1, position réelle relevée : 804 ; 297)
+    // et plateau dédié du Stade Vélodrome (450 ; 3520). Gardes par boîte : la
+    // mathématique heavy ne tourne que près des deux lieux, jamais sous la chaussée.
+    if (x > 350 && x < 1260 && z > -160 && z < 760) {
+      const dCJ2 = Math.hypot(x - 804, z - 297);
+      const gCJ2 = 16 * Math.exp(-(dCJ2 * dCJ2) / 88200) * _smoothstep(60, 150, absD);
+      if (gCJ2 > 0.05 && gCJ2 > hTerre) hTerre = _lerp(hTerre, gCJ2, _smoothstep(0.05, 1.0, gCJ2));
+    }
+    if (x > 170 && x < 730 && z > 3240 && z < 3800) {
+      const dVel = Math.hypot(x - 450, z - 3520);
+      const wVel = 1 - _smoothstep(150, 230, dVel);
+      if (wVel > 0) hTerre = _lerp(hTerre, 6.5, wVel);
     }
 
     if (sousPont > 0) hTerre = _lerp(hTerre, -4.4, sousPont);
@@ -279,6 +359,10 @@
     const ndx = Math.floor(nd.x / TILE), ndz = Math.floor(nd.z / TILE);
     const rNd = decorCinema ? 2 : 3;
     for (let dx = -rNd; dx <= rNd; dx++) for (let dz = -rNd; dz <= rNd; dz++) activer(ndx + dx, ndz + dz);
+    // Lot V1 : tuiles de la rive nord du Vieux-Port (quai, ville, buttes du Panier,
+    // Joliette) et des Cinq-Avenues — activées comme le secteur NDG, même en cinéma.
+    for (let nx = -6; nx <= 0; nx++) for (let nz = -4; nz <= -2; nz++) activer(nx, nz);
+    for (let nx = 3; nx <= 5; nx++) for (let nz = 0; nz <= 2; nz++) activer(nx, nz);
 
     bxMin = Math.min(bxMin - RANGE, -2600);
     bxMax = Math.max(bxMax + RANGE, 700);
@@ -550,6 +634,60 @@
       }
     }
 
+    // Palettes du lot V1 « Marseille d'après les vrais lieux » : ocre et pierre claire du
+    // pays pour le quai, ocre/rose/paille pour le Panier, pastels du « Delhi » aux
+    // Cinq-Avenues, blanc et gris pour la Joliette moderne.
+    const PALETTES_QUAI = {
+      fac: [[0.72, 0.61, 0.45], [0.76, 0.68, 0.56], [0.70, 0.56, 0.40], [0.68, 0.50, 0.34], [0.74, 0.64, 0.50]],
+      toit: [[0.50, 0.21, 0.13], [0.44, 0.19, 0.12], [0.54, 0.26, 0.15]],
+      volets: [[0.14, 0.34, 0.52], [0.13, 0.29, 0.18], [0.30, 0.42, 0.48]]
+    };
+    const PALETTES_PANIER = {
+      fac: [[0.76, 0.60, 0.42], [0.72, 0.50, 0.38], [0.80, 0.66, 0.50], [0.66, 0.46, 0.36], [0.78, 0.58, 0.44], [0.70, 0.62, 0.52]],
+      toit: [[0.50, 0.21, 0.13], [0.46, 0.20, 0.12]],
+      volets: [[0.13, 0.29, 0.18], [0.14, 0.34, 0.52]]
+    };
+    const PALETTES_JULIEN = {
+      fac: [[0.83, 0.66, 0.60], [0.78, 0.72, 0.55], [0.66, 0.74, 0.72], [0.85, 0.76, 0.52], [0.74, 0.62, 0.66], [0.70, 0.66, 0.58]],
+      toit: [[0.48, 0.22, 0.14], [0.42, 0.20, 0.13]],
+      volets: []
+    };
+    const PALETTES_JOLIETTE = {
+      fac: [[0.82, 0.83, 0.84], [0.70, 0.72, 0.74], [0.62, 0.64, 0.66], [0.86, 0.86, 0.85]],
+      toit: [[0.55, 0.56, 0.57], [0.48, 0.50, 0.52]],
+      volets: []
+    };
+
+    // Immeuble aux dimensions relevées (emprise OSM via coeur.json) : corps, toiture,
+    // fenêtrage face sud (côté eau/piste) quand le détail le permet. Pas de solide ajouté.
+    function batimentDonne(x, z, L, H, P, seed, pal, detail) {
+      const ySol = terr ? Math.min(
+        terr.sol(x - L * 0.5, z - P * 0.5), terr.sol(x - L * 0.5, z + P * 0.5),
+        terr.sol(x + L * 0.5, z - P * 0.5), terr.sol(x + L * 0.5, z + P * 0.5)
+      ) : 2;
+      const yFond = ySol - 2.6, hTot = H + 2.6;
+      const fCol = pal.fac[Math.floor(hache(seed, 11) * pal.fac.length)];
+      const tCol = pal.toit[Math.floor(hache(seed, 23) * pal.toit.length)];
+      const vCol = pal.volets.length ? pal.volets[Math.floor(hache(seed, 37) * pal.volets.length)] : null;
+      const corps = { shape: 'box', p: [x, yFond + hTot * 0.5, z], s: [L, hTot, P], r: [0, 0, 0], mat: 13.2, color: fCol };
+      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, 0, 0], mat: 23, color: tCol };
+      add(corps, true, x, z);
+      add(toit, true, x, z);
+      if (detail && vCol && !isLow) {
+        const nbE = Math.max(1, Math.min(3, Math.floor(H / 3.6)));
+        const nbC = Math.max(2, Math.min(2, Math.floor(L / 5)));
+        for (let e = 0; e < nbE; e++) {
+          const fy = ySol + 2.2 + e * 3.2;
+          for (let col = 0; col < nbC; col++) {
+            const lx = ((col + 0.5) / nbC - 0.5) * (L - 2.4);
+            const wx = x + lx, wz = z + P * 0.5 + 0.08;
+            add({ shape: 'box', p: [wx, fy, wz], s: [1.15, 1.5, 0.14], r: [0, 0, 0], mat: 7, color: [0.10, 0.14, 0.18] }, false, x, z);
+            add({ shape: 'box', p: [wx, fy, wz + 0.02], s: [1.6, 1.55, 0.08], r: [0, 0, 0], mat: 16, color: vCol }, false, x, z);
+          }
+        }
+      }
+    }
+
     function bateau(x, z, yaw, longueur, voilier, seed) {
       const yEau = NIVEAU_MER + 0.14;
       const cCoque = voilier ? [0.95, 0.96, 0.98] : (hache(seed, 5) > 0.5 ? [0.92, 0.94, 0.96] : [0.12, 0.36, 0.68]);
@@ -586,19 +724,8 @@
       add(bande, true, pArc.x, pArc.z);
       if (B.decor && B.decor.marquerSolide) { B.decor.marquerSolide(pil1, 'pilier', 2); B.decor.marquerSolide(pil2, 'pilier', 2); }
 
-      // Ombrière du Vieux-Port (miroir inoxemblématique côté port au départ)
-      const pOmb = getPos(24);
-      const ox = pOmb.x + pOmb.rx * 20, oz = pOmb.z + pOmb.rz * 20;
-      if (degage(ox, oz, 6)) {
-        add({ shape: 'box', p: [ox, pOmb.y + 5.6, oz], s: [28, 0.28, 13], r: [0, -pOmb.cap, 0], mat: 0, color: [0.88, 0.92, 0.96] }, true, ox, oz);
-        for (let k = -1; k <= 1; k++) {
-          for (const dz of [-5, 5]) {
-            const cx = ox + pOmb.tx * k * 11 + pOmb.rx * dz;
-            const cz = oz + pOmb.tz * k * 11 + pOmb.rz * dz;
-            add({ shape: 'cylinder', p: [cx, pOmb.y + 2.8, cz], s: [0.22, 5.6, 0.22], r: [0, 0, 0], mat: 0, color: [0.78, 0.80, 0.84] }, false, cx, cz);
-          }
-        }
-      }
+      // Ombrière : reprise dans la section « rive nord du Vieux-Port » à sa position
+      // réelle relevée (60 ; 173), avec ses cotes réelles (22 × 48 m, 6 m, huit pilotis).
 
       // Quai en pierre du Vieux-Port + pontons + flotte de voiliers amarrés (côté mer d > 0)
       for (let s = 20; s <= 680; s += 24) {
@@ -642,25 +769,158 @@
       }
     }
 
-    // 2. FORT SAINT-NICOLAS & PALAIS DU PHARO (s = 820..1280)
+    // 2. RIVE NORD DU VIEUX-PORT (lot V1 « Marseille d'après les vrais lieux ») —
+    // quai de la Fraternité et du Port, rangée du quai relevée (coeur.json/OSM), hôtel
+    // de ville (1653-1673, Méolans et Puget), trois buttes du Panier, clocher des
+    // Accoules, Joliette moderne, La Joute, MuCEM (parallélépipède de 72 m de côté,
+    // 18 m de haut, résille de béton — Rudy Ricciotti, 2013), fort Saint-Jean et tour
+    // du Roi René, fort Saint-Nicolas (calcaire rose de La Couronne, Clerville,
+    // 1660-1664) et palais du Pharo (Vaucher, Lefuel puis Espérandieu). Positions
+    // relevées dans le même repère métrique que le circuit ; aucun solide ajouté.
     {
-      const pFort = getPos(960);
-      const fx = pFort.x + pFort.rx * 38, fz = pFort.z + pFort.rz * 38;
-      if (degage(fx, fz, 18)) {
-        const fy = solMin5(fx, fz, 12);
-        add({ shape: 'box', p: [fx, fy + 4.5, fz], s: [56, 13, 24], r: [0, -pFort.cap, 0], mat: 23, color: [0.80, 0.74, 0.58] }, true, fx, fz);
-        for (const k of [-24, 24]) {
-          const tx = fx + pFort.tx * k, tz = fz + pFort.tz * k;
-          add({ shape: 'cylinder', p: [tx, fy + 6.5, tz], s: [5.5, 16, 5.5], r: [0, 0, 0], mat: 23, color: [0.78, 0.72, 0.56] }, true, tx, tz);
+      // Mur de quai au bord de l'eau, du fort Saint-Jean au quai des Belges
+      for (let kq = 0; kq < 6; kq++) {
+        const qx = -1000 + kq * 180 + 90;
+        add({ shape: 'box', p: [qx, 0.7, 40], s: [182, 3.4, 2.8], r: [0, 0, 0], mat: 23, color: [0.82, 0.79, 0.72] }, true, qx, 40);
+      }
+      // Rangée du quai nord : emprises réelles, façades ocre et tuiles, volets face eau
+      const pasQuai = isLow ? 2 : 1;
+      for (let i2 = 0; i2 < BATIMENTS_QUAI_NORD.length; i2 += pasQuai) {
+        const b2 = BATIMENTS_QUAI_NORD[i2];
+        const h2 = b2[4] > 0 ? b2[4] : 15 + hache(Math.round(b2[0]), Math.round(b2[1]) + 7) * 6;
+        if (degage(b2[0], b2[1], 8)) batimentDonne(b2[0], b2[1], b2[2], h2, b2[3], i2 + 11, PALETTES_QUAI, h2 >= 12);
+      }
+      // Hôtel de ville : deux ailes à frontons, balcon central, pierre claire
+      {
+        const hx = -276, hz = -90;
+        const hy = terr ? terr.sol(hx, hz) : 4;
+        add({ shape: 'box', p: [hx, hy + 10, hz], s: [56, 20, 22], r: [0, 0, 0], mat: 13.2, color: [0.85, 0.80, 0.70] }, true, hx, hz);
+        for (const cote of [-1, 1]) {
+          add({ shape: 'bevel', p: [hx + cote * 24, hy + 21.5, hz], s: [16, 3.4, 23], r: [0, 0, 0], mat: 13.2, color: [0.87, 0.82, 0.72] }, true, hx + cote * 24, hz);
+        }
+        add({ shape: 'box', p: [hx, hy + 13.5, hz + 11.6], s: [18, 1.2, 1.6], r: [0, 0, 0], mat: 22, color: [0.80, 0.75, 0.66] }, false, hx, hz);
+        add({ shape: 'bevel', p: [hx, hy + 21.2, hz], s: [57, 2.4, 23], r: [0, 0, 0], mat: 22, color: [0.42, 0.44, 0.46] }, true, hx, hz);
+      }
+      // Le Panier : ruelles et trois buttes — immeubles relevés, ocre/rose/paille
+      const pasPan = isLow ? 2 : 1;
+      for (let i3 = 0; i3 < BATIMENTS_PANIER.length; i3 += pasPan) {
+        const b3 = BATIMENTS_PANIER[i3];
+        const h3 = b3[4] > 0 ? b3[4] : 10 + hache(Math.round(b3[0]), Math.round(b3[1]) + 13) * 7;
+        if (degage(b3[0], b3[1], 8)) batimentDonne(b3[0], b3[1], b3[2], h3, b3[3], i3 + 29, PALETTES_PANIER, false);
+      }
+      // Clocher des Accoules : seul vestige de l'église du XIVe siècle détruite à la Révolution
+      {
+        const cx3 = -387, cz3 = -162;
+        const cy3 = terr ? terr.sol(cx3, cz3) : 20;
+        add({ shape: 'box', p: [cx3, cy3 + 9, cz3], s: [8.5, 18, 8.5], r: [0, 0, 0], mat: 23, color: [0.84, 0.79, 0.68] }, true, cx3, cz3);
+        add({ shape: 'box', p: [cx3, cy3 + 19.2, cz3], s: [9.6, 2.6, 9.6], r: [0, 0, 0], mat: 23, color: [0.80, 0.74, 0.62] }, true, cx3, cz3);
+        add({ shape: 'bevel', p: [cx3, cy3 + 21.4, cz3], s: [8.0, 2.2, 8.0], r: [0, PI * 0.25, 0], mat: 23, color: [0.55, 0.50, 0.44] }, true, cx3, cz3);
+      }
+      // Notre-Dame-des-Accoules (église XIXe siècle reprise sur les fondations)
+      {
+        const dx3 = -357, dz3 = -183;
+        const dy3 = terr ? terr.sol(dx3, dz3) : 20;
+        add({ shape: 'box', p: [dx3, dy3 + 5.5, dz3], s: [20, 11, 13], r: [0, 0, 0], mat: 13.2, color: [0.86, 0.82, 0.74] }, true, dx3, dz3);
+        add({ shape: 'sphere', p: [dx3 - 6, dy3 + 12.5, dz3], s: [7, 5.5, 7], r: [0, 0, 0], mat: 23, color: [0.62, 0.60, 0.56] }, true, dx3, dz3);
+      }
+      // La Joliette : centre d'affaires Euroméditerranée au nord du Panier. Position
+      // réelle hors carte (bassin de la Joliette) : rangée compressée, documentée au rapport.
+      const JOLIETTE = [[-420, -480, 30, 42, 18], [-300, -520, 36, 34, 16], [-160, -460, 28, 38, 15], [-20, -540, 32, 48, 17], [90, -470, 26, 30, 14], [-350, -420, 24, 26, 13]];
+      for (let j = 0; j < JOLIETTE.length; j++) {
+        const jx = JOLIETTE[j][0], jz = JOLIETTE[j][1], jw = JOLIETTE[j][2], jh = JOLIETTE[j][3], jp = JOLIETTE[j][4];
+        const jy = terr ? terr.sol(jx, jz) : 4;
+        add({ shape: 'box', p: [jx, jy + jh * 0.5 - 1.5, jz], s: [jw, jh + 3, jp], r: [0, 0, 0], mat: 13.2, color: PALETTES_JOLIETTE.fac[j % PALETTES_JOLIETTE.fac.length] }, true, jx, jz);
+        add({ shape: 'bevel', p: [jx, jy + jh + 0.8, jz], s: [jw + 0.6, 2.0, jp + 0.6], r: [0, 0, 0], mat: 22, color: PALETTES_JOLIETTE.toit[j % 2] }, true, jx, jz);
+        add({ shape: 'box', p: [jx, jy + jh * 0.55, jz + jp * 0.5 + 0.1], s: [jw - 2, jh * 0.5, 0.3], r: [0, 0, 0], mat: 7, color: [0.16, 0.22, 0.28] }, false, jx, jz);
+      }
+      // Ombrière du Vieux-Port (Norman Foster & Partners, Michel Desvigne, 2013) :
+      // plafond réfléchissant de 1 000 m² (22 × 48 m) à 6 m du sol, 120 panneaux
+      // d'inox microbillé et poli-miroir, huit pilotis — position réelle relevée (60 ; 173).
+      {
+        const ox = 60, oz = 173;
+        const oy = terr ? terr.sol(ox, oz) : 2.6;
+        add({ shape: 'bevel', p: [ox, oy + 6.0, oz], s: [48, 0.5, 22], r: [0, 0, 0], mat: 1, color: [0.90, 0.92, 0.95] }, true, ox, oz);
+        for (let k = 0; k < 8; k++) {
+          const a = k * PI * 0.25 + 0.2;
+          add({ shape: 'cylinder', p: [ox + Math.cos(a) * 17, oy + 3.0, oz + Math.sin(a) * 7.5], s: [0.30, 6.0, 0.30], r: [0, 0, 0], mat: 0, color: [0.80, 0.82, 0.85] }, false, ox, oz);
         }
       }
-      // Palais du Pharo surplombant l'entrée du Vieux-Port
-      const pPh = getPos(1160);
-      const px = pPh.x + pPh.rx * 44, pz = pPh.z + pPh.rz * 44;
-      if (degage(px, pz, 20)) {
-        const py = solMin5(px, pz, 12);
-        add({ shape: 'box', p: [px, py + 4.5, pz], s: [42, 11, 16], r: [0, -pPh.cap + 0.18, 0], mat: 23, color: [0.86, 0.79, 0.64] }, true, px, pz);
-        add({ shape: 'bevel', p: [px, py + 11.2, pz], s: [43, 3.2, 17], r: [0, -pPh.cap + 0.18, 0], mat: 22, color: [0.32, 0.35, 0.40] }, true, px, pz);
+      // MuCEM (Rudy Ricciotti + Roland Carta, 2013) : parallélépipède de 72 m de côté,
+      // 18 m de haut, ceint d'une résille de béton clair ; deux rampes extérieures
+      // l'enroulent du rez-de-chaussée à la terrasse. Position relevée (-1004 ; -59).
+      {
+        const mx = -1004, mz = -59;
+        const my = terr ? terr.sol(mx, mz) : 2.6;
+        add({ shape: 'box', p: [mx, my + 9, mz], s: [72, 18, 72], r: [0, 0, 0], mat: 13.2, color: [0.15, 0.18, 0.21] }, true, mx, mz);
+        const cl = [0.88, 0.87, 0.83];
+        for (let face = 0; face < 4; face++) {
+          const horiz = face < 2;
+          const signe = face % 2 === 0 ? -1 : 1;
+          for (let k = 0; k <= 9; k++) {
+            const t = -36 + k * 8;
+            const px = horiz ? mx + t : mx + signe * 36.5;
+            const pz = horiz ? mz + signe * 36.5 : mz + t;
+            add({ shape: 'box', p: [px, my + 9, pz], s: [0.6, 18.4, 0.6], r: [0, 0, 0], mat: 22, color: cl }, false, mx, mz);
+          }
+          for (const hy of [4.5, 9.5, 14.5]) {
+            const px = horiz ? mx : mx + signe * 36.5;
+            const pz = horiz ? mz + signe * 36.5 : mz;
+            add({ shape: 'box', p: [px, my + hy, pz], s: horiz ? [73, 0.5, 0.5] : [0.5, 0.5, 73], r: [0, 0, 0], mat: 22, color: cl }, false, mx, mz);
+          }
+        }
+        for (const cote of [-1, 1]) {
+          for (let r = 0; r < 5; r++) {
+            add({ shape: 'box', p: [mx + cote * 39, my + 2.6 + r * 3.4, mz - 28 + r * 14], s: [1.4, 0.5, 16], r: [0, 0, 0], mat: 22, color: cl }, false, mx, mz);
+          }
+        }
+        // Passerelle sur la darse, entre le MuCEM et le fort Saint-Jean (130 m réels)
+        add({ shape: 'box', p: [-924, my + 5.5, 61], s: [170, 0.5, 3.5], r: [0, -1.09, 0], mat: 22, color: [0.85, 0.85, 0.83] }, true, -924, 61);
+      }
+      // Fort Saint-Jean et tour du Roi René (Clerville ; calcaire rose de La Couronne),
+      // sur l'éperon de La Joute au bord de la passe. Position relevée (-856 ; 167).
+      {
+        const fx = -856, fz = 167;
+        const fy = terr ? terr.sol(fx, fz) : 7.5;
+        const rose = [0.80, 0.68, 0.57];
+        add({ shape: 'box', p: [fx, fy + 5, fz], s: [48, 10, 38], r: [0, 0.3, 0], mat: 23, color: rose }, true, fx, fz);
+        for (const b of [[-24, -19], [24, -19], [-24, 19], [24, 19]]) {
+          add({ shape: 'box', p: [fx + b[0], fy + 4, fz + b[1]], s: [14, 8, 14], r: [0, 0.3 + PI * 0.25, 0], mat: 23, color: [0.78, 0.66, 0.55] }, true, fx + b[0], fz + b[1]);
+        }
+        add({ shape: 'box', p: [fx + 18, fy + 11, fz - 14], s: [11, 22, 11], r: [0, 0, 0], mat: 23, color: [0.82, 0.70, 0.58] }, true, fx + 18, fz - 14);
+        add({ shape: 'bevel', p: [fx + 18, fy + 23, fz - 14], s: [12.5, 2.4, 12.5], r: [0, 0, 0], mat: 23, color: [0.76, 0.64, 0.53] }, true, fx + 18, fz - 14);
+      }
+      // Fort Saint-Nicolas (Clerville, 1660-1664) : haut fort losange à quatre
+      // bastions d'angle, bas fort et queue d'hirondelle vers la passe, chapelle —
+      // position réelle relevée (-898 ; 567), côté terre de la piste à s≈800.
+      {
+        const nx = -898, nz = 567;
+        const ny = terr ? terr.sol(nx, nz) : 20;
+        const roseN = [0.80, 0.68, 0.57];
+        add({ shape: 'box', p: [nx, ny + 6, nz], s: [46, 12, 46], r: [0, PI * 0.25, 0], mat: 23, color: roseN }, true, nx, nz);
+        for (const b of [[32, 0], [-32, 0], [0, 32], [0, -32]]) {
+          add({ shape: 'box', p: [nx + b[0], ny + 4.5, nz + b[1]], s: [15, 9, 15], r: [0, PI * 0.25, 0], mat: 23, color: [0.78, 0.66, 0.55] }, true, nx + b[0], nz + b[1]);
+        }
+        add({ shape: 'box', p: [nx, ny + 4, nz - 38], s: [28, 8, 18], r: [0, 0, 0], mat: 23, color: [0.77, 0.65, 0.54] }, true, nx, nz - 38);
+        add({ shape: 'box', p: [nx, ny + 3, nz - 58], s: [4, 6, 30], r: [0, 0, 0], mat: 23, color: [0.75, 0.63, 0.52] }, true, nx, nz - 58);
+        add({ shape: 'box', p: [nx + 20, ny + 4.5, nz + 18], s: [10, 9, 12], r: [0, 0, 0], mat: 23, color: [0.82, 0.72, 0.60] }, true, nx + 20, nz + 18);
+        add({ shape: 'sphere', p: [nx + 20, ny + 10, nz + 18], s: [5, 4, 5], r: [0, 0, 0], mat: 23, color: [0.60, 0.56, 0.50] }, true, nx + 20, nz + 18);
+      }
+      // Palais du Pharo (Napoléon III ; Vaucher, Lefuel puis Espérandieu) : corps
+      // central à toiture mansartée, deux ailes-abris du mistral, terrasse vers la
+      // passe. Position réelle relevée (-1222 ; 226), plateau du promontoire élargi.
+      {
+        const px = -1222, pz = 226;
+        const py = terr ? terr.sol(px, pz) : 18;
+        const pierre = [0.87, 0.83, 0.74], mans = [0.30, 0.32, 0.36];
+        add({ shape: 'box', p: [px, py + 8, pz], s: [44, 16, 18], r: [0, 0, 0], mat: 13.2, color: pierre }, true, px, pz);
+        add({ shape: 'bevel', p: [px, py + 17, pz], s: [45, 2.6, 19], r: [0, 0, 0], mat: 22, color: mans }, true, px, pz);
+        for (const cote of [-1, 1]) {
+          add({ shape: 'box', p: [px + cote * 34, py + 6.5, pz + 3], s: [24, 13, 15], r: [0, 0, 0], mat: 13.2, color: [0.85, 0.81, 0.72] }, true, px + cote * 34, pz + 3);
+          add({ shape: 'bevel', p: [px + cote * 34, py + 14, pz + 3], s: [25, 2.2, 16], r: [0, 0, 0], mat: 22, color: mans }, true, px + cote * 34, pz + 3);
+        }
+        add({ shape: 'box', p: [px, py + 9.5, pz - 8], s: [14, 19, 8], r: [0, 0, 0], mat: 13.2, color: [0.89, 0.85, 0.76] }, true, px, pz - 8);
+        add({ shape: 'bevel', p: [px, py + 20, pz - 8], s: [15, 2.6, 9], r: [0, 0, 0], mat: 22, color: mans }, true, px, pz - 8);
+        add({ shape: 'box', p: [px + 32, py + 0.8, pz - 14], s: [40, 1.6, 10], r: [0, 0, 0], mat: 22, color: [0.84, 0.80, 0.72] }, true, px + 32, pz - 14);
       }
     }
 
@@ -820,20 +1080,24 @@
       for (const lx of [-5, 5, 14]) {
         add({ shape: 'sphere', p: pt(lx, yNef + 14.5, 0), s: [9.5, 7.2, 9.5], r: [0, 0, 0], mat: 23, color: [0.78, 0.76, 0.72] }, true, nd.x, nd.z);
       }
-      // Clocher carré monumental (hauteur totale +40 m au-dessus du bastion)
-      const yCl = yNef + 16;
-      for (let b = 0; b < 6; b++) {
+      // Clocher carré de 41 m (relevé « Basilique Notre-Dame-de-la-Garde », Wikipédia) :
+      // huit assises rayées pierre claire et pierre verte — la pierre « de couleur
+      // verte en provenance des environs de Florence » signalée dès le XIXe.
+      for (let b = 0; b < 8; b++) {
         const col = b % 2 === 0 ? [0.93, 0.91, 0.86] : [0.30, 0.35, 0.33];
-        add({ shape: 'box', p: pt(-13, yNef + b * 5.2 + 2.6, 0), s: [10.4, 5.22, 10.4], r: [0, -yawND, 0], mat: 23, color: col }, true, nd.x, nd.z);
+        add({ shape: 'box', p: pt(-13, yNef + b * 5.125 + 2.5625, 0), s: [10.4, 5.145, 10.4], r: [0, -yawND, 0], mat: 23, color: col }, true, nd.x, nd.z);
       }
-      // Beffroi & piédestal octogonal
-      add({ shape: 'cylinder', p: pt(-13, yCl + 20, 0), s: [7.2, 10.5, 7.2], r: [0, 0, 0], mat: 23, color: [0.90, 0.88, 0.82] }, true, nd.x, nd.z);
-      // LA BONNE MÈRE DORÉE (statue monumentale 12 m brillante visible de partout jour et nuit !)
-      const yStat = yCl + 25.5;
+      // Tourelle-piédestal de 12,5 m sur le clocher (accès octogonal côté sud, fermé au public)
+      add({ shape: 'cylinder', p: pt(-13, yNef + 41 + 6.25, 0), s: [7.0, 12.5, 7.0], r: [0, 0, 0], mat: 23, color: [0.90, 0.88, 0.82] }, true, nd.x, nd.z);
+      // LA BONNE MÈRE : statue monumentale de 11,2 m en cuivre doré à la feuille
+      // (Vierge à l'Enfant, bouquet à la main droite ; restauration 2025).
+      const yStat = yNef + 41 + 12.5;
       const or = [1.0, 0.84, 0.20];
-      add({ shape: 'cylinder', p: pt(-13, yStat + 4.8, 0), s: [2.6, 9.6, 2.6], r: [0, 0, 0], mat: 0, color: or, emissive: 1.05 }, true, nd.x, nd.z);
-      add({ shape: 'sphere', p: pt(-13, yStat + 10.6, 0), s: [2.4, 2.8, 2.4], r: [0, 0, 0], mat: 0, color: or, emissive: 1.25 }, true, nd.x, nd.z);
-      add({ shape: 'sphere', p: pt(-11.4, yStat + 8.6, 0.6), s: [1.5, 2.1, 1.5], r: [0, 0, 0], mat: 0, color: or, emissive: 1.15 }, true, nd.x, nd.z);
+      add({ shape: 'cylinder', p: pt(-13, yStat + 3.9, 0), s: [2.5, 7.8, 2.2], r: [0, yawND, 0], mat: 0, color: or, emissive: 1.05 }, true, nd.x, nd.z);
+      add({ shape: 'bevel', p: pt(-13, yStat + 8.1, 0), s: [2.3, 1.7, 1.7], r: [0, yawND, 0], mat: 0, color: or, emissive: 1.15 }, true, nd.x, nd.z);
+      add({ shape: 'sphere', p: pt(-13, yStat + 9.9, 0), s: [1.5, 1.7, 1.5], r: [0, 0, 0], mat: 0, color: or, emissive: 1.25 }, true, nd.x, nd.z);
+      add({ shape: 'sphere', p: pt(-11.5, yStat + 6.6, 0.5), s: [0.9, 1.15, 0.9], r: [0, 0, 0], mat: 0, color: or, emissive: 1.15 }, true, nd.x, nd.z);
+      add({ shape: 'cylinder', p: pt(-14.5, yStat + 7.0, -0.4), s: [0.28, 2.4, 0.28], r: [0.3, yawND, 0], mat: 0, color: or, emissive: 1.1 }, false, nd.x, nd.z);
     }
 
     // 6. ÎLES DU FRIOUL & CHÂTEAU D'IF au large de la baie (horizon authentique)
@@ -896,8 +1160,12 @@
         }
       }
 
-      // ROND-POINT DU DAVID & STATUE DE DAVID (monument iconique de marbre blanc face à la mer !)
-      // Placé juste après la ligne d'arrivée côté droit/mer (d = +20 m → 100 % dégagé de la zone de décélération !)
+      // ROND-POINT DU DAVID & STATUE DE DAVID (lot V1) — le vrai David : copie du
+      // David de Michel-Ange en marbre de Carrare, offerte par le marbrier-sculpteur
+      // Jules Cantini en 1903, placée en 1949 au rond-point où se donnent rendez-vous
+      // l'avenue du Prado, la promenade Georges Pompidou et l'avenue Pierre Mendès
+      // France (« Statue de David (Marseille) », Wikipédia ; 4 m). Placé juste après
+      // la ligne d'arrivée côté droit/mer (d = +20 m → dégagé de la zone de décélération).
       const pDav = getPos(Math.min(c.longueur - 40, c.arrivee + 56));
       const dx = pDav.x + pDav.rx * 20.5, dz = pDav.z + pDav.rz * 20.5;
       if (degage(dx, dz, 9)) {
@@ -906,34 +1174,101 @@
         const yawD = -aD;
         const marbre = [0.95, 0.94, 0.91];
         const socleC = [0.89, 0.87, 0.82];
-        // Esplanade circulaire + bassin bleu méditerranéen
+        // Esplanade circulaire + bassin bleu méditerranéen du rond-point
         add({ shape: 'cylinder', p: [dx, dy + 0.25, dz], s: [16.5, 1.8, 16.5], r: [0, 0, 0], mat: 22, color: socleC }, true, dx, dz);
         add({ shape: 'cylinder', p: [dx, dy + 1.18, dz], s: [13.2, 0.24, 13.2], r: [0, 0, 0], mat: 12, color: [0.06, 0.48, 0.66] }, true, dx, dz);
-        // Piédestal monumental à degrés en pierre blanche
-        add({ shape: 'box', p: [dx, dy + 2.3, dz], s: [5.2, 2.2, 5.2], r: [0, yawD, 0], mat: 22, color: socleC }, true, dx, dz);
-        add({ shape: 'box', p: [dx, dy + 4.8, dz], s: [3.2, 3.0, 3.2], r: [0, yawD, 0], mat: 23, color: [0.92, 0.91, 0.88] }, true, dx, dz);
-        add({ shape: 'box', p: [dx, dy + 6.45, dz], s: [3.7, 0.42, 3.7], r: [0, yawD, 0], mat: 22, color: socleC }, true, dx, dz);
-        // Statue de David (5.8 m de marbre blanc lumineux : jambes contrapposto, torse, épaules, bras, tête)
-        const yS = dy + 6.66;
+        // Socle de pierre bas : la statue réelle mesure 4 m, sans piédestal monumental
+        add({ shape: 'box', p: [dx, dy + 2.0, dz], s: [3.6, 1.6, 3.6], r: [0, yawD, 0], mat: 22, color: socleC }, true, dx, dz);
+        add({ shape: 'box', p: [dx, dy + 2.95, dz], s: [4.1, 0.36, 4.1], r: [0, yawD, 0], mat: 22, color: socleC }, true, dx, dz);
+        // David, 4 m de marbre de Carrare : jambes contrapposto, torse, épaules, bras, tête
+        const yS = dy + 3.13;
         const cs = Math.cos(aD), sn = Math.sin(aD);
         const dp = (lx, ly, lz) => [dx + cs * lx - sn * lz, yS + ly, dz + sn * lx + cs * lz];
         // Jambe d'appui + jambe fléchie
-        add({ shape: 'cylinder', p: dp(0, 1.35, -0.34), s: [0.56, 2.7, 0.56], r: [0.04, yawD, 0], mat: 23, color: marbre }, true, dx, dz);
-        add({ shape: 'cylinder', p: dp(0.14, 1.32, 0.42), s: [0.52, 2.65, 0.52], r: [-0.08, yawD, 0.12], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'cylinder', p: dp(0, 0.95, -0.24), s: [0.40, 1.90, 0.40], r: [0.04, yawD, 0], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'cylinder', p: dp(0.10, 0.93, 0.29), s: [0.37, 1.86, 0.37], r: [-0.08, yawD, 0.12], mat: 23, color: marbre }, true, dx, dz);
         // Bassin & torse athlétique
-        add({ shape: 'bevel', p: dp(0, 2.9, 0), s: [0.85, 0.95, 1.32], r: [0, yawD, 0], mat: 23, color: marbre }, true, dx, dz);
-        add({ shape: 'bevel', p: dp(0, 4.05, 0), s: [0.92, 1.55, 1.56], r: [0, yawD, 0.04], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'bevel', p: dp(0, 2.04, 0), s: [0.60, 0.66, 0.92], r: [0, yawD, 0], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'bevel', p: dp(0, 2.84, 0), s: [0.64, 1.08, 1.08], r: [0, yawD, 0.04], mat: 23, color: marbre }, true, dx, dz);
         // Bras droit le long du corps, bras gauche replié à l'épaule (fronde)
-        add({ shape: 'cylinder', p: dp(-0.08, 3.7, -0.95), s: [0.36, 1.75, 0.36], r: [0.08, yawD, -0.05], mat: 23, color: marbre }, true, dx, dz);
-        add({ shape: 'cylinder', p: dp(0.18, 4.15, 0.92), s: [0.35, 1.15, 0.35], r: [-0.45, yawD, 0.35], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'cylinder', p: dp(-0.06, 2.60, -0.66), s: [0.25, 1.22, 0.25], r: [0.08, yawD, -0.05], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'cylinder', p: dp(0.13, 2.92, 0.64), s: [0.24, 0.80, 0.24], r: [-0.45, yawD, 0.35], mat: 23, color: marbre }, true, dx, dz);
         // Cou et tête sculptée tournée vers la mer
-        add({ shape: 'cylinder', p: dp(0, 4.95, 0), s: [0.42, 0.45, 0.42], r: [0, yawD, 0], mat: 23, color: marbre }, true, dx, dz);
-        add({ shape: 'sphere', p: dp(0.05, 5.55, 0.05), s: [0.88, 1.02, 0.84], r: [0, yawD + 0.4, 0], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'cylinder', p: dp(0, 3.48, 0), s: [0.29, 0.31, 0.29], r: [0, yawD, 0], mat: 23, color: marbre }, true, dx, dz);
+        add({ shape: 'sphere', p: dp(0.04, 3.92, 0.04), s: [0.60, 0.70, 0.58], r: [0, yawD + 0.4, 0], mat: 23, color: marbre }, true, dx, dz);
         // 4 projecteurs monumentaux chauds illuminant le David de nuit
         for (let l = 0; l < 4; l++) {
           const ang = yawD + l * PI * 0.5 + 0.4;
           add({ shape: 'sphere', p: [dx + Math.cos(ang) * 4.4, dy + 1.5, dz + Math.sin(ang) * 4.4], s: [0.42, 0.42, 0.42], r: [0, 0, 0], mat: 5, color: [1.0, 0.92, 0.72], emissive: 1.85 }, false, dx, dz);
         }
+      }
+    }
+
+    // 7bis. STADE VÉLODROME (lot V1) — enceinte ovalaire de l'Olympique de Marseille,
+    // 67 394 places, toit rétabli pour l'Euro 2016 (« Stade Vélodrome », Wikipédia).
+    // Position réelle à 2 km de l'arrivée (1823 ; 2935, hors tuiles du terrain) :
+    // implantation compressée côté terre de la Promenade/Praado, à (450 ; 3520), sur
+    // le plateau dédié — documentée dans le rapport du lot. Aucun solide ajouté.
+    {
+      const vx = 450, vz = 3520;
+      const vy = terr ? terr.sol(vx, vz) : 6.5;
+      const aVel = 107, bVel = 80;
+      add({ shape: 'cylinder', p: [vx, vy + 0.35, vz], s: [250, 0.7, 190], r: [0, 0, 0], mat: 22, color: [0.70, 0.69, 0.66] }, true, vx, vz);
+      const NSEG = isLow ? 20 : 28;
+      for (let k = 0; k < NSEG; k++) {
+        const t = k / NSEG * PI * 2, t2 = (k + 1) / NSEG * PI * 2;
+        const px1 = vx + Math.cos(t) * aVel, pz1 = vz + Math.sin(t) * bVel;
+        const px2 = vx + Math.cos(t2) * aVel, pz2 = vz + Math.sin(t2) * bVel;
+        const mx2 = (px1 + px2) * 0.5, mz2 = (pz1 + pz2) * 0.5;
+        const lng = Math.hypot(px2 - px1, pz2 - pz1) + 0.6;
+        const yaw = -Math.atan2(pz2 - pz1, px2 - px1);
+        // Façade : mur de clôture de béton + bandeau de verre
+        add({ shape: 'box', p: [mx2, vy + 13, mz2], s: [lng, 26, 3], r: [0, yaw, 0], mat: 22, color: [0.62, 0.62, 0.60] }, true, mx2, mz2);
+        add({ shape: 'box', p: [mx2, vy + 16, mz2], s: [lng - 1.5, 9, 3.6], r: [0, yaw, 0], mat: 7, color: [0.14, 0.20, 0.26] }, false, mx2, mz2);
+        // Toit : voilerie radiale claire continue (le toit rétabli en 2016)
+        add({ shape: 'box', p: [vx + Math.cos(t) * (aVel + 4), vy + 27, vz + Math.sin(t) * (bVel + 4)], s: [lng * 1.05, 0.8, 10], r: [0, yaw, 0], mat: 22, color: [0.85, 0.86, 0.87] }, true, mx2, mz2);
+      }
+      // Intérieur sombre : hint des gradins sous le toit
+      if (!isLow) {
+        const NIN = 14;
+        for (let k = 0; k < NIN; k++) {
+          const t = k / NIN * PI * 2, t2 = (k + 1) / NIN * PI * 2;
+          const px1 = vx + Math.cos(t) * (aVel - 9), pz1 = vz + Math.sin(t) * (bVel - 9);
+          const px2 = vx + Math.cos(t2) * (aVel - 9), pz2 = vz + Math.sin(t2) * (bVel - 9);
+          const lng = Math.hypot(px2 - px1, pz2 - pz1) + 0.6;
+          add({ shape: 'box', p: [(px1 + px2) * 0.5, vy + 19, (pz1 + pz2) * 0.5], s: [lng, 12, 2], r: [0, -Math.atan2(pz2 - pz1, px2 - px1), 0], mat: 22, color: [0.24, 0.26, 0.30] }, false, vx, vz);
+        }
+      }
+      // Le quartier autour : immeubles du Saint-Giniez, teintes claires et ocre
+      const QUARTIER = [[240, 3350, 30, 18, 22], [330, 3690, 26, 16, 20], [560, 3660, 34, 20, 24], [640, 3480, 24, 14, 18], [520, 3330, 28, 17, 21], [380, 3300, 22, 13, 16], [660, 3600, 30, 18, 22], [300, 3760, 26, 15, 19]];
+      for (let kq = 0; kq < QUARTIER.length; kq++) {
+        const qx = QUARTIER[kq][0], qz = QUARTIER[kq][1], qw = QUARTIER[kq][2], qh = QUARTIER[kq][3], qp = QUARTIER[kq][4];
+        const qy = terr ? terr.sol(qx, qz) : 6;
+        add({ shape: 'box', p: [qx, qy + qh * 0.5 - 1.5, qz], s: [qw, qh + 3, qp], r: [0, 0, 0], mat: 13.2, color: PALETTES_QUAI.fac[kq % PALETTES_QUAI.fac.length] }, true, qx, qz);
+        add({ shape: 'bevel', p: [qx, qy + qh + 0.9, qz], s: [qw + 0.5, 2.0, qp + 0.5], r: [0, 0, 0], mat: 23, color: PALETTES_QUAI.toit[kq % 3] }, true, qx, qz);
+      }
+    }
+
+    // 7ter. CINQ-AVENUES / COURS JULIEN (lot V1) — le « Delhi » marseillais : les
+    // immeubles pastels des avenues qui se donnent rendez-vous sur la butte
+    // (« Cours Julien », Wikipédia). Position réelle relevée (804 ; 297), hors tuiles
+    // du terrain : butte dédiée dans _H et tuiles activées ; visible du départ et des
+    // miroirs. Aucun solide ajouté.
+    {
+      const cx4 = 804, cz4 = 297;
+      const cy4 = terr ? terr.sol(cx4, cz4) : 16;
+      add({ shape: 'box', p: [cx4, cy4 + 0.25, cz4], s: [34, 0.5, 34], r: [0, 0, 0], mat: 22, color: [0.76, 0.72, 0.66] }, false, cx4, cz4);
+      const NB4 = isLow ? 5 : 7;
+      for (let k = 0; k < NB4; k++) {
+        const a4 = k / NB4 * PI * 2 + 0.35;
+        const bx4 = cx4 + Math.cos(a4) * (62 + hache(k, 901) * 26);
+        const bz4 = cz4 + Math.sin(a4) * (62 + hache(k, 911) * 26);
+        const by4 = terr ? terr.sol(bx4, bz4) : 16;
+        const L4 = 22 + hache(k, 923) * 12, P4 = 14 + hache(k, 937) * 6, H4 = 14 + hache(k, 947) * 7;
+        const f4 = PALETTES_JULIEN.fac[k % PALETTES_JULIEN.fac.length];
+        const yaw4 = -(a4 + PI);
+        add({ shape: 'box', p: [bx4, by4 + H4 * 0.5 - 1.5, bz4], s: [L4, H4 + 3, P4], r: [0, yaw4, 0], mat: 13.2, color: f4 }, true, bx4, bz4);
+        add({ shape: 'bevel', p: [bx4, by4 + H4 + 0.9, bz4], s: [L4 + 0.5, 2.0, P4 + 0.5], r: [0, yaw4, 0], mat: 23, color: PALETTES_JULIEN.toit[k % 2] }, true, bx4, bz4);
       }
     }
 
