@@ -152,7 +152,11 @@ describe('Lot L2 — Parcours ouvert : conduite.js et course.js', () => {
     assert(B.circuit.ecart(c, 0, c.longueur - 1) < 0);
     const c1 = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
     const k1 = B.course.creer(c1, { mode: 'course', tours: 1, rivaux: 5, graine: 11, placeJoueur: 4 });
-    const k2 = B.course.creer(c1, { mode: 'course', tours: 1, rivaux: 5, graine: 11, placeJoueur: 4 });
+    // Lot p64 (piste vivante) : chaque course conduit sa propre chaussée — comme dans le jeu, une
+    // séance une chaussée, et la chaussée vit des dépôts. Tracé jumeau (même graine, même relief) :
+    // même déterminisme. Aucune assertion n'est relâchée.
+    const c2 = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+    const k2 = B.course.creer(c2, { mode: 'course', tours: 1, rivaux: 5, graine: 11, placeJoueur: 4 });
     const cmd = { gaz: 1, frein: 0, volant: 0, derive: false, haut: false, bas: false, boite: 'auto', aide: 0.35 };
     for (let i = 0; i < 900; i++) { B.course.pas(k1, cmd, 1 / 120, []); B.course.pas(k2, cmd, 1 / 120, []); }
     assert.deepEqual(k1.voitures.map(v => [v.etat.s, v.etat.d, v.etat.v]), k2.voitures.map(v => [v.etat.s, v.etat.d, v.etat.v]));

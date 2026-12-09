@@ -19,7 +19,11 @@ function verifier(nom, f) {
 
 const circuit = B.circuit.creer(31, { theme: 'foret', longueur: 4200 });
 function course(o = {}) {
-  const co = B.course.creer(circuit, { rivaux: o.rivaux ?? 6, graine: o.graine ?? 31, tours: 5, difficulte: 2, combativite: o.combativite });
+  // Lot p64 (piste vivante) : chaque course conduit sa propre chaussée — comme dans le jeu, une
+  // séance une chaussée, et la chaussée vit des dépôts. Tracé jumeau (même graine, même relief) :
+  // mêmes fautes, mêmes états. Aucune assertion n'est relâchée.
+  const co = B.course.creer(o.circuit || B.circuit.creer(31, { theme: 'foret', longueur: 4200 }),
+    { rivaux: o.rivaux ?? 6, graine: o.graine ?? 31, tours: 5, difficulte: 2, combativite: o.combativite });
   co.phase = 'course'; co.feux.vert = true; co.temps = 30;
   for (const v of co.voitures) { v.etat.recuperation = null; v.etat.accident = null; v.etat.reparation = null; }
   return co;

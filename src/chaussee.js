@@ -1,4 +1,7 @@
 /* BITUME — état de chaussée et éclairage du ruban de piste.
+   Lot physique p64 (9 décembre 2026, L4 « piste vivante ») : la carte de caoutchouc déposé sur la
+   ligne réellement roulée — dépôt et lecture au PAS de simulation, cellules monde absolues qui
+   survivent aux bascules de fenêtre de la Route sans fin, bornes mémoire déclarées.
    Lot physique p63 (9 décembre 2026) : deux lectures ajoutées, toutes deux au PAS de simulation,
    jamais une passe par image.
    — Grêle (clôt M2, option 1 du rapport grele-suite-2026-12-09) : le tapis de grêle vit dans
@@ -91,6 +94,111 @@
     return couvertureGrele(q.x - Math.sin(q.cap) * dd, q.z + Math.cos(q.cap) * dd);
   }
 
+  // ---------------------------------------------------------------- piste vivante (p64, L4)
+  // Caoutchouc déposé sur la ligne réellement roulée : la trajectoire se gomme au fil de la séance,
+  // les cellules sans gomme fraîche sont des « gommes mortes » (un peu moins d'adhérence). Le signal
+  // est l'état des roues au PAS de simulation (charge, glisse, distance roulée), donné par
+  // src/conduite.js — pas les bandes visuelles de src/traces.js (filtrées par la caméra, à 30 Hz,
+  // effacées en 24 s : ni fiables ni tenues par la simulation). Les cellules vivent en coordonnées
+  // monde absolues, comme le tapis de src/grele.js : la carte survit aux bascules de fenêtre de la
+  // Route sans fin, qui rebâtit le circuit à chaque glissement — le masque se remplace, les cellules
+  // restent. Même contrat que la grêle : lecture au pas de simulation (lirePiste), jamais une passe
+  // par image, ≤ 4 lectures de Map, aucune allocation hors naissance d'une cellule.
+  const GOMME_CELLULE = 3;                // cellule de gomme (m) : la ligne roulée a 2 à 3 m de large
+  const SEUIL_GOMME = 1;                  // gomme déposée valant une couverture pleine
+  const GOMME_MAX = 3;                    // plafond dur par cellule (3 × le seuil)
+  const MAX_CELLULES = 32768;             // borne mémoire déclarée : ≈ 80 o par cellule, ≈ 2,6 Mo
+  // Une carte par circuit (Map ordinaire, vidable d'une séance à l'autre) et une seule carte Route
+  // sans fin, tenue par la graine. Cycle de vie sans hooook : src/conduite.js annonce les séances
+  // neuves (la naissance d'un état de conduite, c'est la grille d'une séance — course.creer ; un
+  // replacement garde la carte de sa séance). La Route sans fin rebâtit son circuit à chaque
+  // bascule — même graine et fenêtre qui ne recule pas (k0 ne fait qu'avancer), la carte vit ; une
+  // séance neuve à même graine (k0 qui repart de 0 depuis plus loin) repart de zéro aussi.
+  const cartes = new Map();
+  let carteSansFin = null, derniere = null;
+  const LU_PISTE = {};
+  // Clé injective des indices de cellule, même schéma que celui du tapis de grêle (src/grele.js).
+  const cleGomme = (cx, cz) => cx * 8388608 + cz;
+  function nouvelleSeance() { cartes.clear(); carteSansFin = null; derniere = null; }
+  function carteDe(c) {
+    if (!c || !c.x) return null;
+    const fen = c.sansFinFenetre;
+    let carteAct;
+    if (fen) {
+      if (carteSansFin && carteSansFin.graine === c.graine && fen.k0 >= carteSansFin.k0) carteSansFin.k0 = fen.k0;
+      else carteSansFin = { cellules: new Map(), file: [], fileDepot: 0, graine: c.graine, k0: fen.k0, fen: true };
+      carteAct = carteSansFin;
+    } else {
+      carteAct = cartes.get(c);
+      if (!carteAct) {
+        carteAct = { cellules: new Map(), file: [], fileDepot: 0, fen: false };
+        cartes.set(c, carteAct);
+      }
+    }
+    derniere = carteAct;
+    return carteAct;
+  }
+  // La cellule la plus ancienne cède la place (ordre d'insertion, déterministe), comme le tapis de
+  // grêle loin derrière la voiture. La borne est déclarée : au-delà, on oublie les premières cellules.
+  function eviquer(carteAct) {
+    while (carteAct.fileDepot < carteAct.file.length) {
+      const cle = carteAct.file[carteAct.fileDepot++];
+      if (carteAct.cellules.delete(cle)) return;
+    }
+    carteAct.file.length = 0; carteAct.fileDepot = 0;
+  }
+  // Dépôt du pas en (s, d) : `qte` en unités de cellule (SEUIL_GOMME = couverture pleine), cellule
+  // la plus proche, plafond dur. Aucun hasard ; l'objet de cellule ne naît qu'une fois par cellule.
+  function deposerGomme(c, s, d, qte) {
+    if (!c || !c.x || !Number.isFinite(s) || !Number.isFinite(qte) || !(qte > 0)) return 0;
+    const carteAct = carteDe(c);
+    if (!carteAct) return 0;
+    const dd = Number.isFinite(d) ? d : 0;
+    const q = B.circuit.echantillon(c, s, LU_PISTE);
+    const x = q.x - Math.sin(q.cap) * dd, z = q.z + Math.cos(q.cap) * dd;
+    const cle = cleGomme(Math.floor(x / GOMME_CELLULE), Math.floor(z / GOMME_CELLULE));
+    const cellules = carteAct.cellules;
+    let cell = cellules.get(cle);
+    if (!cell) {
+      if (cellules.size >= MAX_CELLULES) eviquer(carteAct);
+      cell = { gomme: 0 };
+      cellules.set(cle, cell); carteAct.file.push(cle);
+    }
+    cell.gomme = Math.min(GOMME_MAX, cell.gomme + qte);
+    return cell.gomme;
+  }
+  // Couverture de gomme vivante 0..1 sous (x, z) : bilinéaire des quatre cellules de la carte
+  // courante, normalisée par le seuil. Pure, sans allocation ni hasard : même carte, même lecture
+  // (contrat couvertureGrele).
+  function couverturePiste(x, z) {
+    if (!derniere || !derniere.cellules.size || !Number.isFinite(x) || !Number.isFinite(z)) return 0;
+    const cellules = derniere.cellules;
+    const fx = x / GOMME_CELLULE, fz = z / GOMME_CELLULE;
+    const cx = Math.floor(fx), cz = Math.floor(fz);
+    const u = fx - cx, v = fz - cz;
+    let total = 0, poids = 0;
+    for (let dz = 0; dz <= 1; dz++) for (let dx = 0; dx <= 1; dx++) {
+      const w = (dx ? u : 1 - u) * (dz ? v : 1 - v);
+      if (w === 0) continue;
+      const cell = cellules.get(cleGomme(cx + dx, cz + dz));
+      if (cell) { total += w * cell.gomme; poids += w; }
+    }
+    if (!poids) return 0;
+    return Math.min(1, total / poids / SEUIL_GOMME);
+  }
+  // Lecture au pas de simulation, en coordonnées du circuit (s, d) : point monde de la chaussée.
+  // Contrairement à la grêle, aucun véto sous un ouvrage : le caoutchouc ne tombe pas du ciel, ce
+  // sont les voitures qui le déposent — tunnels compris. d facultatif, nul au centre.
+  function lirePiste(c, s, d) {
+    const carteAct = carteDe(c);
+    if (!carteAct || !carteAct.cellules.size || !Number.isFinite(s)) return 0;
+    const dd = Number.isFinite(d) ? d : 0;
+    const q = B.circuit.echantillon(c, s, LU_PISTE);
+    return couverturePiste(q.x - Math.sin(q.cap) * dd, q.z + Math.cos(q.cap) * dd);
+  }
+  // Carte courante pour les tests et les sondes (lecture seule : on y compare des cellules).
+  function etatPiste() { return derniere; }
+
   // ---------------------------------------------------------------- vibreurs bombés et ondulés (p63, L10)
   // Profils du décor (src/decor.js) conservés tels quels : hautVibreur .05, bande de 1,2 m. La
   // physique lit sous la roue une rampe couronnée (smoothstep : entrée sans genou, courbe réelle
@@ -147,5 +255,7 @@
 
   B.chaussee = { preparer, lire, exposee, creerNormalesRuban,
     lierGrele, couvertureGrele, lireGrele, SEUIL_COVERTURE,
+    deposerGomme, couverturePiste, lirePiste, etatPiste, nouvelleSeance,
+    GOMME_CELLULE, SEUIL_GOMME, GOMME_MAX, MAX_CELLULES,
     hauteurVibreur, HAUTEUR_VIBREUR, LARGEUR_VIBREUR, ONDULATION_VIBREUR, LONGUEUR_ONDE_VIBREUR };
 })(globalThis.BITUME = globalThis.BITUME || {});

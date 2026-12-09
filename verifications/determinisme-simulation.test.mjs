@@ -20,6 +20,9 @@
 // p63 (lot physique-p63, 9 décembre 2026) : adhérence directe sur grêlons (champ scalaire lu au pas
 // de simulation) et vibreurs bombés/ondulés avec patch de contact en trois points par roue ; même
 // protocole de référence, l'archive p62 reste intacte en histoire.
+// p64 (lot piste-vivante, 9 décembre 2026, L4) : la trajectoire se gomme au fil de la séance — carte
+// de caoutchouc en cellules monde absolues (dépôt aux roues, lecture au pas), gommes mortes hors
+// trajectoire ; même protocole de référence, l'archive p63 reste intacte en histoire.
 //
 // Les empreintes de référence (verifications/fixtures/determinisme-p9.json) ont été prises sur le code d'avant
 // le lot « Fluidité » de la simulation (commit 54e98c9). Cette archive p9 reste intacte. Un changement de physique
@@ -36,7 +39,7 @@ import path from 'node:path';
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const PHYSIQUE = readFileSync(path.join(ici, '..', 'src', 'jeu.js'), 'utf8').match(/\bPHYSIQUE\s*=\s*['"](p\d+)['"]/)?.[1];
 if (!PHYSIQUE) throw new Error('PHYSIQUE introuvable dans src/jeu.js : aucune fixture choisie implicitement');
-const PHYSIQUES_NATIVES = new Set(['p14', 'p15', 'p16', 'p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61', 'p62', 'p63']);
+const PHYSIQUES_NATIVES = new Set(['p14', 'p15', 'p16', 'p17', 'p56', 'p57', 'p58', 'p59', 'p60', 'p61', 'p62', 'p63', 'p64']);
 const PHYSIQUES_HISTORIQUES = new Set(['p9', 'p10', 'p11', 'p12', 'p13']);
 if (!PHYSIQUES_NATIVES.has(PHYSIQUE) && !PHYSIQUES_HISTORIQUES.has(PHYSIQUE))
   throw new Error('Physique non qualifiée : ' + PHYSIQUE + ' ; aucun repli implicite vers le banc historique');

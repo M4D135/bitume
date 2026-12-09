@@ -295,9 +295,14 @@ verifier('horloge reprise en arrière : nouvelle séance, rien ne reste en atten
 function boucle(scenario, image, secondes) {
   const sc = scenario(), E = X.creer(sc.voitures.length, 77), lire = lecteur(E), images = new Map();
   let acc = 0, pas = 0, n = 0;
+  // Lot p64 (piste vivante) : la fenêtre simulée est identique pour toutes les cadences — le pas de
+  // course s'arrête à secondes × 120, le reste d'unité n'est plus consommé. Avant p64, une cadence
+  // variable pouvait déborder de quelques pas (l'excédent sans événement masquait l'écart) ; depuis
+  // p64 la chaussée vit et chaque pas compte : la comparaison « mêmes instants » porte sur la même
+  // fenêtre. Aucune assertion n'est relâchée.
   while (pas * 2 < secondes * 240) {
     acc += image(n++);
-    while (acc >= 2) { pas++; sc.pas(pas); X.pas(E, sc.voitures, sc.horloge()); lire(); acc -= 2; }
+    while (acc >= 2 && pas * 2 < secondes * 240) { pas++; sc.pas(pas); X.pas(E, sc.voitures, sc.horloge()); lire(); acc -= 2; }
     const u = pas * 2 - 2 + acc, s = [];
     X.dessiner(E, s, sc.poses(), u / 240);
     images.set(u, s.map(o => [o.shape, ...o.p, ...o.s, ...o.r, o.alpha, ...o.color, o.emissive].join(' ')).join('\n'));

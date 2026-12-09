@@ -43,6 +43,10 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     // p63 : la grêle broyée sous le pneu est abrasive — la distance de roulage qui usure compte
     // majorée jusqu'à +60 % par une couverture pleine de grêle (réglage des sondes du lot).
     greleUsure: 0.6,
+    // p64 : piste vivante (L4) — le caoutchouc se dépose sur la ligne réellement roulée. Dépôt par
+    // mètre roulé en conduite propre, bonus de patinage (les roues qui glissent déposent plus),
+    // charge pondérée (4 × chargeNominale = pleine charge). Réglés par les sondes du lot.
+    gommeDepot: 0.05, gommePatinage: 1.5,
     // moteur et boîte
     vitessePointe: Object.freeze([27, 40, 52, 63, 75, 86]),
     ralenti: 4000, maxUtile: 12800, rupteur: 13000, monteeAuto: 12300, descenteAuto: 11000,
@@ -107,9 +111,12 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
   // Sa pluie et sa neige suivent le volume réel de l'ouvrage à la pose PhysX.
   // La chaussée portée par ce lecteur porte aussi la grêle (p63) : couverture 0..1 lue au pas de
   // simulation sous la voiture (src/chaussee.js, liée par la coque), jamais une passe par image.
+  // Et le caoutchouc de la piste vivante (p64, L4) : couverture 0..1 de la carte monde lue au même
+  // pas, sous le même contrat — sans carte ni cellule, la lecture vaut exactement 0.
   function lireChaussee(etat, c, sortie) {
     const out = B.chaussee.lire(c, etat.s, undefined, sortie);
     out.grele = B.chaussee.lireGrele(c, etat.s, etat.d);
+    out.gomme = B.chaussee.lirePiste(c, etat.s, etat.d);
     return out;
   }
 
@@ -120,6 +127,15 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
   // pluie (s'enfoncent dans les grains), neige (hors de son élément). Perte par monte à couverture
   // pleine ; sans tapis (g nul), le facteur vaut 1 et chaque bit reste celui de p62.
   const GRELE_PENTE = Object.freeze({ slicks: 0.17, inter: 0.10, pluie: 0.13, neige: 0.06 });
+
+  // Gomme vivante (p64, L4) : la ligne réellement roulée se gomme au fil de la séance et gagne de
+  // l'adhérence ; les cellules « utilisées mais jamais gommées » — hors trajectoire — sont des
+  // « gommes mortes » qui en coûtent un peu. Forme lissée en S sur la couverture lue par
+  // src/chaussee.js (lirePiste), même contrat que l'eau granulaire : champ absent (lecture hors
+  // séance) ou sous le seuil de trafic — asphalte vierge, simples traces, deux passages à peine —,
+  // le facteur vaut exactement 1 et chaque bit reste celui de p63 ; la neige couvre le caoutchouc.
+  // Un seul jeu de constantes pour toutes les montes (réglé par sondes du lot).
+  const PISTE_VIVANTE = Object.freeze({ gagne: 0.04, perd: 0.03, seuil: 0.15 });
 
   function fabriquer(P) {
     // accélération moteur maximale de chaque rapport : 13 × (27 / vitesse de pointe)^0,8
@@ -148,7 +164,11 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     const LU = { cap: {}, rail: {}, rouler: {}, attitude: {}, replacer: {}, vol: {}, reculA: {}, reculB: {} };
     const CHAUSSEE = { rouler: {}, recul: {}, eau: {} };
 
-    function creer(s, d) {
+    // Naissance d'un état de conduite : c'est la grille d'une séance (course.creer), jamais un
+    // événement de course — la piste vivante (p64) repart donc de vierge. Le replacement (remise en
+    // piste après accident) garde la carte de sa séance : il passe neuvePiste = false.
+    function creer(s, d, neuvePiste = true) {
+      if (neuvePiste !== false && B.chaussee.nouvelleSeance) B.chaussee.nouvelleSeance();
       const e = {
         s: s, d: d, psi: 0, beta: 0, v: 0, omega: 0,
         rapport: 1, regime: P.ralenti, volant: 0, gaz: 0, frein: 0, braquage: 0,
@@ -183,10 +203,23 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const neige = abri ? 0 : valeurUnite(surface?.neige), u = valeurUnite(usure);
       // Grêle (p63) : perte granulaire multiplicative, sous la neige le tapis disparaît.
       const g = abri ? 0 : valeurUnite(surface?.grele);
+      // Gomme vivante (p64) : champ absent ou sous le seuil de trafic → facteur exactement 1
+      // (bits de p63) ; au-delà, bosse lissée de « gomme morte » (zéro aux deux bornes, pleine au
+      // milieu de la bande) puis gain de la trajectoire gommée, qui monte tard. La neige couvre le
+      // caoutchouc : effet annulé. Continu au seuil : aucune marche ni trous dans la chaussée.
+      const gomme = surface && typeof surface === 'object' && surface.gomme !== undefined
+        ? valeurUnite(surface.gomme) : -1;
       const neuf = (p[0] + p[1] * eau) * (1 - neige) + B.pneus.ADHERENCE_NEIGE[type] * neige;
       const degradation = perte.sec + perte.eau * eau * (1 - neige) + perte.neige * neige;
       const granule = g > 0 ? GRELE_PENTE[type] * g * (1 - neige) : 0;
-      return neuf * (1 - degradation * u * (.5 + .5 * u)) * (1 - granule);
+      let piste = 1;
+      if (gomme > PISTE_VIVANTE.seuil) {
+        const t = (gomme - PISTE_VIVANTE.seuil) / (1 - PISTE_VIVANTE.seuil);
+        const lisse = t * t * (3 - 2 * t);
+        const morte = 4 * t * (1 - t);
+        piste = 1 + (PISTE_VIVANTE.gagne * lisse * lisse - PISTE_VIVANTE.perd * morte) * (1 - neige);
+      }
+      return neuf * (1 - degradation * u * (.5 + .5 * u)) * (1 - granule) * piste;
     }
     function pneusConseilles(surface) {
       let choix = 'slicks', meilleur = -1;
@@ -662,6 +695,16 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       R[2].glisse = etat.glisseAr * clamp(2 * R[2].charge / pAr, 0, 1); R[3].glisse = etat.glisseAr * clamp(2 * R[3].charge / pAr, 0, 1);
       etat.sousVirage = Math.max(0, Math.abs(alphaAv) / P.alphaAv - 1);
       etat.glisse = etat.v > 3 ? clamp(Math.max(etat.glisseAv, etat.glisseAr), 0, 1) : 0;
+      // p64 : dépôt de caoutchouc — la ligne réellement roulée se gomme (L4). Les roues qui glissent
+      // déposent plus, la charge pondère (les zones de freinage gommotent le plus) ; hors chaussée,
+      // rien ne se dépose. Le recul ne dépose pas (ouverture consignée au rapport du lot).
+      if (surf === 'piste' || surf === 'vibreur') {
+        let glisseMoyenne = 0, chargeTotale = 0;
+        for (let i = 0; i < 4; i++) { glisseMoyenne += R[i].glisse; chargeTotale += R[i].charge; }
+        const depot = distancePneus * P.gommeDepot * (1 + P.gommePatinage * glisseMoyenne * .25) *
+          Math.min(2, chargeTotale / (4 * P.chargeNominale));
+        if (depot > 0) B.chaussee.deposerGomme(c, etat.s, etat.d, depot);
+      }
       // Contacts frais : l'abrasion lit exactement l'eau et la neige employées pour les forces de CE pas.
       // Sous grêle (p63), les grains broyés au contact s'ajoutent au roulage : la distance qui usure
       // compte majorée de greleUsure × couverture ; sans tapis, la distance est exactement l'ancienne.
@@ -757,7 +800,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const s=etat.s,distance=etat.distance,degats=etat.degats,numero=(etat.repositionnements||0)+1;
       annulerDerive(etat,true);couperTurbo(etat);
       if(degats&&B.degats)B.degats.reparerUrgence(degats);   // jouable, pas neuve : la réparation complète se fait aux stands
-      Object.assign(etat,creer(s,0));etat.distance=distance;etat.degats=degats;etat.repositionnements=numero;etat.immunite=P.accidentImm;
+      Object.assign(etat,creer(s,0,false));etat.distance=distance;etat.degats=degats;etat.repositionnements=numero;etat.immunite=P.accidentImm;
       const q=B.circuit.echantillon(c,s,LU.replacer);etat.y=q.y;etat.tangage=Math.atan(q.pente||0);etat.roulis=q.devers||0;
       return [{type:'retour',repositionnement:true}];
     }
@@ -942,7 +985,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
   const MONOPLACE = fabriquer(PARAMS);
   B.conduite = {
     lireChaussee,
-    PARAMS, PNEUS: MONOPLACE.PNEUS, GRELE_PENTE, params: () => MONOPLACE.P,
+    PARAMS, PNEUS: MONOPLACE.PNEUS, GRELE_PENTE, PISTE_VIVANTE, params: () => MONOPLACE.P,
     adherencePneus: MONOPLACE.adherencePneus, pneusConseilles: MONOPLACE.pneusConseilles, eauSurPiste: MONOPLACE.eauSurPiste,
     cap: MONOPLACE.cap, kmh: MONOPLACE.kmh, limiteCote: MONOPLACE.limiteCote,
     creer: MONOPLACE.creer,
