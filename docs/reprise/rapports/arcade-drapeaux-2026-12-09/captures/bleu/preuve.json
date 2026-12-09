@@ -1,0 +1,356 @@
+{
+ "seance": "bleu",
+ "page": "/home/m4d135/work/bitume-agents/arcade-drapeaux/dist/bitume.html",
+ "reference": {
+  "graine": 17017,
+  "circuit": 0,
+  "circuitId": "forets-du-pacifique",
+  "graineCircuit": 11,
+  "mode": "solo",
+  "qualite": "low",
+  "anticrenelage": "profil",
+  "ombres": "profil",
+  "vegetation": "profil",
+  "faune": "profil",
+  "horizon": "profil",
+  "definition": "profil",
+  "reflets": "profil",
+  "halo": "profil",
+  "optimisations": "profil",
+  "matieres": "profil",
+  "foule": "profil",
+  "moment": "jour",
+  "saison": "ete",
+  "difficulte": 1,
+  "tours": 3,
+  "pilote": true,
+  "vue": "poursuite",
+  "vue2": "poursuite",
+  "partage": "haut-bas",
+  "retro": "non",
+  "meteo": "soleil",
+  "forcePluie": "forte",
+  "mouille": 0,
+  "depart": 800,
+  "vitesse": 75,
+  "decor": "reference",
+  "tunnel": null
+ },
+ "preparation": {
+  "horloge": 31,
+  "phase": "course",
+  "backend": "webgl2"
+ },
+ "images": [
+  {
+   "fichier": "00.png",
+   "etat": {
+    "ecran": "course",
+    "phase": "course",
+    "drapeaux": "vert",
+    "bleu": [
+     1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "bandeau": {
+     "texte": "DRAPEAU BLEU · Castagnet vous reprend d’un tour",
+     "visible": true,
+     "fond": "rgb(0, 114, 178)"
+    },
+    "radar": {
+     "presente": true,
+     "cache": false
+    },
+    "ecart": "−40,51",
+    "secteurs": [
+     "0",
+     "0",
+     "0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "classement": [
+     "Tour 1/3",
+     "1CASTêteS",
+     "2OKA+172,708S"
+    ]
+   }
+  },
+  {
+   "fichier": "01.png",
+   "etat": {
+    "ecran": "course",
+    "phase": "course",
+    "drapeaux": "vert",
+    "bleu": [
+     1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "bandeau": {
+     "texte": "DRAPEAU BLEU · Castagnet vous reprend d’un tour",
+     "visible": true,
+     "fond": "rgb(0, 114, 178)"
+    },
+    "radar": {
+     "presente": true,
+     "cache": false
+    },
+    "ecart": "−40,54",
+    "secteurs": [
+     "0",
+     "0",
+     "0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "classement": [
+     "Tour 1/3",
+     "1CASTêteS",
+     "2OKA+172,708S"
+    ]
+   }
+  },
+  {
+   "fichier": "02.png",
+   "etat": {
+    "ecran": "course",
+    "phase": "course",
+    "drapeaux": "vert",
+    "bleu": [
+     1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "bandeau": {
+     "texte": "DRAPEAU BLEU · Castagnet vous reprend d’un tour",
+     "visible": true,
+     "fond": "rgb(0, 114, 178)"
+    },
+    "radar": {
+     "presente": true,
+     "cache": false
+    },
+    "ecart": "−40,58",
+    "secteurs": [
+     "0",
+     "0",
+     "0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "classement": [
+     "Tour 1/3",
+     "1CASTêteS",
+     "2OKA+172,708S"
+    ]
+   }
+  },
+  {
+   "fichier": "03.png",
+   "etat": {
+    "ecran": "course",
+    "phase": "course",
+    "drapeaux": "vert",
+    "bleu": [
+     1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "bandeau": {
+     "texte": "DRAPEAU BLEU · Castagnet vous reprend d’un tour",
+     "visible": true,
+     "fond": "rgb(0, 114, 178)"
+    },
+    "radar": {
+     "presente": true,
+     "cache": false
+    },
+    "ecart": "−40,61",
+    "secteurs": [
+     "0",
+     "0",
+     "0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "classement": [
+     "Tour 1/3",
+     "1CASTêteS",
+     "2OKA+172,708S"
+    ]
+   }
+  },
+  {
+   "fichier": "04.png",
+   "etat": {
+    "ecran": "course",
+    "phase": "course",
+    "drapeaux": "vert",
+    "bleu": [
+     1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "bandeau": {
+     "texte": "DRAPEAU BLEU · Castagnet vous reprend d’un tour",
+     "visible": true,
+     "fond": "rgb(0, 114, 178)"
+    },
+    "radar": {
+     "presente": true,
+     "cache": false
+    },
+    "ecart": "−40,65",
+    "secteurs": [
+     "0",
+     "0",
+     "0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "classement": [
+     "Tour 1/3",
+     "1CASTêteS",
+     "2OKA+172,676S"
+    ]
+   }
+  },
+  {
+   "fichier": "05.png",
+   "etat": {
+    "ecran": "course",
+    "phase": "course",
+    "drapeaux": "vert",
+    "bleu": [
+     1,
+     -1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "bandeau": {
+     "texte": "DRAPEAU BLEU · Castagnet vous reprend d’un tour",
+     "visible": true,
+     "fond": "rgb(0, 114, 178)"
+    },
+    "radar": {
+     "presente": true,
+     "cache": false
+    },
+    "ecart": "−40,69",
+    "secteurs": [
+     "0",
+     "0",
+     "0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "classement": [
+     "Tour 1/3",
+     "1CASTêteS",
+     "2OKA+172,676S"
+    ]
+   }
+  }
+ ],
+ "bleu": {
+  "passages": 1,
+  "daltonisme": "deuteranopie"
+ }
+}

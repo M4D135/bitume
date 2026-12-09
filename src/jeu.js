@@ -71,7 +71,8 @@
   const COMBATIVITE = Object.freeze([0, .6, 1]);
   const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
-    secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })() };
+    secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
+    radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non' };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
   const reglages = Object.assign({}, DEFAUT, reglagesEnregistres);
   const circuitSauve = B.championnat.indiceCircuit(CATALOGUE, reglagesEnregistres?.circuitId, reglagesEnregistres?.circuit);
@@ -106,7 +107,7 @@
     if (reglages.cartePosition === 'gauche') reglages.cartePosition = 'bas-gauche';
     else if (reglages.cartePosition === 'droite') reglages.cartePosition = 'haut-droite';
   }
-  for (const [cle, valeurs] of Object.entries({ carte: ['oui', 'non'], cartePosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], carteTaille: ['petite', 'normale', 'grande'], annoncesVirages: ['non', 'ecran', 'voix'] }))
+  for (const [cle, valeurs] of Object.entries({ carte: ['oui', 'non'], cartePosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], carteTaille: ['petite', 'normale', 'grande'], annoncesVirages: ['non', 'ecran', 'voix'], radar: ['oui', 'non'], radarPosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], daltonisme: ['non', 'deuteranopie', 'protanopie', 'tritanopie'] }))
     if (!valeurs.includes(reglages[cle])) reglages[cle] = DEFAUT[cle];
   if (!Number.isInteger(reglages.stationRadio) || reglages.stationRadio < 0 || reglages.stationRadio > B.son.RADIOS.length) reglages.stationRadio = 0;
   const sauverReglages = () => {
@@ -301,6 +302,41 @@
       if (jeu.dataset[cle] !== reglages[cle]) jeu.dataset[cle] = reglages[cle];
   }
   appliquerCarte();
+
+  // Tableau de bord (lot L6, idées LibreCorsa « HUD radar », « colour-blind palettes » et « live layout editor »,
+  // réécrites) : radar de proximité, palette daltonienne et placement des blocs. Les champs de réglage vivent ici
+  // et non dans src/index.html (fichier dont une autre vague de l'atelier du 9 décembre est propriétaire) ; l'intégrateur
+  // pourra les reprendre tels quels dans la page. Le placement de la carte existe déjà (quatre coins, trois
+  // tailles) ; le radar reprend le même système de coins.
+  function creerReglagesTableauBord() {
+    const carte = document.querySelector('#r-image .reglage-carte');
+    if (!carte || !carte.parentElement || document.getElementById('reglages-tableau-bord')) return;
+    const fs = document.createElement('fieldset');
+    fs.id = 'reglages-tableau-bord';
+    fs.className = 'reglage-tableau-bord';
+    fs.innerHTML = '<legend>Tableau de bord</legend>'
+      + '<div class="ligne-reglage"><label><input type="radio" name="radar" value="oui"><span>Radar de proximité</span></label>'
+      + '<label><input type="radio" name="radar" value="non"><span>Sans radar</span></label></div>'
+      + '<div class="ligne-reglage"><label><input type="radio" name="radarPosition" value="bas-gauche"><span>Radar : bas gauche</span></label>'
+      + '<label><input type="radio" name="radarPosition" value="bas-droite"><span>bas droite</span></label>'
+      + '<label><input type="radio" name="radarPosition" value="haut-gauche"><span>haut gauche</span></label>'
+      + '<label><input type="radio" name="radarPosition" value="haut-droite"><span>haut droite</span></label></div>'
+      + '<div class="ligne-reglage"><label><input type="radio" name="daltonisme" value="non"><span>Couleurs normales</span></label>'
+      + '<label><input type="radio" name="daltonisme" value="deuteranopie"><span>Daltonien (vert-rouge)</span></label>'
+      + '<label><input type="radio" name="daltonisme" value="protanopie"><span>Daltonien (rouge faible)</span></label>'
+      + '<label><input type="radio" name="daltonisme" value="tritanopie"><span>Daltonien (bleu-jaune)</span></label></div>'
+      + '<p class="aide-reglage">Le radar montre les voitures voisines autour de la vôtre (160 m). La palette '
+      + 'daltonienne donne aux douze livrées des teintes distinctes. Radar et carte se placent dans les quatre coins.</p>';
+    carte.after(fs);
+  }
+  creerReglagesTableauBord();
+  // Changement de radar ou de palette : le bloc est refait à sa nouvelle place, la carte redevient à peindre.
+  function majBlocsTableauBord() {
+    for (const x of HUDS) {
+      if (x.radar) { if (x.radar.remove) x.radar.remove(); x.radar = null; x.tRadar = -Infinity; }
+      x.tPlan = -Infinity;
+    }
+  }
 
   // Rien ne se coupe à distance : le plan lointain couvre les reliefs d'horizon jusqu'à 1,85 km sans clipping, tandis
   // que l'atlas dynamique serré (68 m) offre des ombres nettes relayées au-delà par uOmbreLoin précalculé.
@@ -1984,6 +2020,7 @@
         case 'feu': son && son.evenement('feu'); if (e.lance) message(String(e.compte), 'ambre', true); break;
         case 'lance': message('Départ lancé', 'ambre', true); sousMessage('Limiteur ' + Math.round(e.vitesse * 3.6) + ' km/h jusqu’à la ligne'); break;
         case 'vert': son && son.evenement('vert'); message('Départ', 'vert', true); break;
+        case 'drapeau': annoncerDrapeau(e, co, undefined); break;
         case 'contact':
           if (dePres && (e.a === sujet || e.b === sujet)) { son && son.evenement('contact', { force: e.force }); S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, e.force - 2) * .07); }
           break;
@@ -2024,6 +2061,29 @@
     else if (e.type === 'roue' || e.type === 'casse' || e.type === 'tonneau') message('Retour en piste', 'ambre', true, qui);
   }
 
+  // Drapeaux de course (lot L5) : annonce, une fois par changement d'état. qui : indice du pilote local
+  // (écran partagé) ou rien pour le dire à tous ; le bleu ne concerne que celui à qui la voiture est montrée.
+  function annoncerDrapeau(e, co, qui) {
+    if (e.etat === 'bleu') {
+      if (qui == null || qui < 0) return;
+      const q = e.qui >= 0 ? co.voitures[e.qui] : null;
+      message('Drapeau bleu', '', true, qui);
+      sousMessage(q ? q.nom + ' vous reprend d’un tour · laissez passer' : 'Une voiture plus rapide approche', qui);
+      return;
+    }
+    if (e.etat === 'jaune') {
+      const v = e.id !== undefined && e.id !== null ? co.voitures[e.id] : null;
+      message('Drapeau jaune', 'ambre');
+      sousMessage((v ? v.nom : 'Un pilote') + ' est en danger · allure ralentie, aucun dépassement');
+    } else if (e.etat === 'securite') {
+      message('Voiture de sécurité virtuelle', 'ambre');
+      sousMessage('Danger sur la piste · le peloton est contenu, aucun dépassement');
+    } else if (e.etat === 'vert') {
+      message('Drapeau vert', 'vert');
+      sousMessage('Piste libre · la course reprend');
+    }
+  }
+
   function traiter(S, ev) {
     const co = S.course, j = co.joueur, V2 = S.vueJ2;
     // Lot C : secousses, éclairs et raclements de chaque pilote local, pas seulement du joueur 2.
@@ -2059,6 +2119,7 @@
         case 'feu': son && son.evenement('feu'); if (e.lance) message(String(e.compte), 'ambre', true); break;
         case 'lance': message('Départ lancé', 'ambre', true); sousMessage('Limiteur ' + Math.round(e.vitesse * 3.6) + ' km/h jusqu’à la ligne'); break;
         case 'vert': son && son.evenement('vert'); message('Départ', 'vert', true); break;
+        case 'drapeau': annoncerDrapeau(e, co, e.etat === 'bleu' ? (S.locaux ? S.locaux.indexOf(e.id) : (e.id === j.id ? 0 : -1)) : undefined); break;
         case 'contact': if (e.a === j.id || e.b === j.id) { son && son.evenement('contact', { force: e.force }); S.secousse = Math.min(1, (S.secousse || 0) + Math.max(0, e.force - 2) * .07); } break;
         case 'tour':
           if (co.duo) { const n = S.locaux.indexOf(e.id); if (n >= 1) finTourJ2(S, e, n); }
@@ -5213,12 +5274,29 @@
   }
   HUD1.lignes = lignesClassement(H.classement); HUD2.lignes = lignesClassement(H2.classement);
   HUD3.lignes = lignesClassement(H3.classement); HUD4.lignes = lignesClassement(H4.classement);
-  // couleur CSS d'une voiture (pastilles du plan et du classement) : calculée une fois par voiture, plus à chaque image
+  // couleur CSS d'une voiture (pastilles du plan, du classement, du radar, des cartouches) : calculée une fois
+  // par voiture et par palette, plus à chaque image. La palette daltonienne (lot L6, idée LibreCorsa
+  // « colour-blind palettes », réécrite) remplace la livrée par une teinte distincte, indexée sur l'identifiant
+  // de la voiture ; « non » garde la livrée telle quelle. Teintes tirées de la palette sûre d'Okabe–Ito,
+  // agrandies à douze voitures ; la tritanopie écarte le bleu clair du jaune. Approximation assumée :
+  // l'objectif est la distinction des douze livrées, pas la simulation de la vision. Les essais qui lisent ce
+  // bloc n'ont ni réglages ni page : sans reglages, la livrée pure reste la règle.
   const couleursCss = new WeakMap();
+  const PALETTES_DALTONISTIQUES = Object.freeze({
+    deuteranopie: ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#FFFFFF', '#757575', '#4B0082', '#8C564B', '#000000'],
+    protanopie: ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#FFFFFF', '#757575', '#4B0082', '#8C564B', '#000000'],
+    tritanopie: ['#D55E00', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#F0E442', '#0072B2', '#FFFFFF', '#757575', '#4B0082', '#8C564B', '#000000']
+  });
   function couleurCss(v) {
+    const demande = typeof reglages !== 'undefined' ? reglages.daltonisme : 'non';
+    const mode = PALETTES_DALTONISTIQUES[demande] ? demande : 'non';
     let c = couleursCss.get(v);
-    if (c === undefined) { c = 'rgb(' + v.couleur.map(x => Math.round(x * 255)).join(',') + ')'; couleursCss.set(v, c); }
-    return c;
+    if (c === undefined || c.mode !== mode) {
+      const teinte = mode !== 'non' ? PALETTES_DALTONISTIQUES[mode][Math.abs(v.id) % 12] : null;
+      c = { mode, valeur: teinte || 'rgb(' + v.couleur.map(x => Math.round(x * 255)).join(',') + ')' };
+      couleursCss.set(v, c);
+    }
+    return c.valeur;
   }
 
   // Écart d'une ligne de la tour : sur la voiture précédente, à la dernière boucle de chronométrage commune (millièmes,
@@ -5862,6 +5940,94 @@
     if (!el) return;
     classe(el, 'alerte-ambre', g === 1); classe(el, 'alerte-rouge', g === 2);
   }
+  // Radar de proximité (lot L6, idée LibreCorsa « HUD radar », réécrite) : les voitures voisines autour de la
+  // voiture de cet affichage, dans 160 m devant et 60 m de côté ; la tienne en flèche blanche au centre, chaque
+  // pastille à la couleur de la voiture (palette daltonienne comprise), anneau jaune pour une voiture en danger
+  // (B.course.horsService), anneau blanc pour la tête. Créé une fois par affichage (J1/J2 indépendants), à sa
+  // place réglée (quatre coins), redessiné à 15 Hz comme le plan. Rien n'est lu qui modifie la course.
+  const RADAR_PORTAE = 160, RADAR_LATERAL = 60;
+  function placerRadar(cv) {
+    const pos = ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'].includes(reglages.radarPosition) ? reglages.radarPosition : 'bas-droite';
+    cv.style.top = cv.style.bottom = cv.style.left = cv.style.right = '';
+    // Retraits choisis pour ne pas poser le radar sur un bloc existant : la tour du classement en haut à
+    // gauche, la boîte pneus/santé en haut à droite, la carte en bas à gauche, la vitesse en bas à droite.
+    if (pos === 'bas-gauche') { cv.style.bottom = '250px'; cv.style.left = '14px'; }
+    else if (pos === 'haut-gauche') { cv.style.top = '320px'; cv.style.left = '14px'; }
+    else if (pos === 'haut-droite') { cv.style.top = '120px'; cv.style.right = '14px'; }
+    else { cv.style.bottom = '120px'; cv.style.right = '14px'; }
+  }
+  function dessinerRadar(ctx, cote, co, j) {
+    const R = cote / 2, echelle = (R - 8) / RADAR_PORTAE, c = co.c;
+    ctx.clearRect(0, 0, cote, cote);
+    ctx.beginPath(); ctx.arc(R, R, R - 2, 0, 7); ctx.fillStyle = 'rgba(8,10,14,.55)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.22)';
+    for (const f of [1 / 3, 2 / 3]) { ctx.beginPath(); ctx.arc(R, R, (R - 2) * f, 0, 7); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(R, 4); ctx.lineTo(R, cote - 4); ctx.moveTo(4, R); ctx.lineTo(cote - 4, R);
+    ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.stroke();
+    for (const o of co.voitures) {
+      if (o === j) continue;
+      const ds = B.circuit.ecart(c, j.etat.s, o.etat.s), dd = o.etat.d - j.etat.d;
+      if (ds < -20 || ds > RADAR_PORTAE || Math.abs(dd) > RADAR_LATERAL) continue;
+      const px = R + dd * echelle, py = R - ds * echelle;
+      const danger = B.course.horsService(o.etat);
+      ctx.beginPath(); ctx.arc(px, py, 3.4, 0, 7); ctx.fillStyle = couleurCss(o); ctx.fill();
+      if (danger || co.classement[0] === o.id) {
+        ctx.beginPath(); ctx.arc(px, py, 5.4, 0, 7);
+        ctx.strokeStyle = danger ? '#FFD500' : 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+    }
+    ctx.beginPath(); ctx.moveTo(R, R - 6.5); ctx.lineTo(R - 4.5, R + 5); ctx.lineTo(R + 4.5, R + 5); ctx.closePath();
+    ctx.fillStyle = couleurCss(j); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+  function majRadar(x, co, j) {
+    if (reglages.radar !== 'oui' || co.mode === 'chrono') { if (x.radar && !x.radar.hidden) x.radar.hidden = true; return; }
+    if (!x.radar) {
+      const cv = document.createElement('canvas');
+      cv.width = 132; cv.height = 132;
+      cv.setAttribute('aria-label', 'Radar de proximité');
+      cv.style.cssText = 'position:absolute;width:104px;height:104px;pointer-events:none;opacity:.92;z-index:3';
+      placerRadar(cv);
+      (x.dom || document.body).appendChild(cv);
+      x.radar = cv;
+    }
+    if (x.radar.hidden) x.radar.hidden = false;
+    if (horlogeReelle < (x.tRadar === undefined ? -Infinity : x.tRadar)) return;
+    x.tRadar = horlogeReelle + PERIODE_PLAN;
+    const ctx = x.radar.getContext && x.radar.getContext('2d');
+    if (!ctx) return;
+    dessinerRadar(ctx, x.radar.width, co, j);
+  }
+  // Bandeau des drapeaux (lot L5) : rappel visuel permanent dans l'affichage, au-dessus de la piste. Jaune et
+  // voiture de sécurité pour tous ; bleu pour celui que la voiture annonce reprend d'un tour. Clignotement lent
+  // à l'heure réelle (même mouvement à toute cadence d'image), texte seul, aucune image.
+  function majBandeauDrapeaux(x, co, j) {
+    const dp = co.drapeaux;
+    const etat = dp && dp.etat !== 'vert' ? dp.etat : null;
+    const bleu = dp && dp.bleu && dp.bleu[j.id] >= 0 ? dp.bleu[j.id] : -1;
+    if (!etat && bleu < 0) { if (x.bandeau && !x.bandeau.hidden) x.bandeau.hidden = true; return; }
+    if (!x.bandeau) {
+      const b = document.createElement('div');
+      b.id = 'h-drapeau';
+      b.style.cssText = 'position:absolute;top:15%;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:6px;'
+        + 'font:700 14px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-align:center;pointer-events:none;z-index:4;white-space:nowrap';
+      b.setAttribute('role', 'status');
+      (x.dom || document.body).appendChild(b);
+      x.bandeau = b;
+    }
+    if (x.bandeau.hidden) x.bandeau.hidden = false;
+    const clignote = Math.floor(horlogeReelle * 2) % 2 === 0;
+    if (etat) {
+      x.bandeau.style.background = '#FFD500'; x.bandeau.style.color = '#101010';
+      x.bandeau.style.opacity = clignote ? '1' : '.55';
+      texte(x.bandeau, etat === 'securite' ? 'VOITURE DE SÉCURITÉ · peloton contenu, aucun dépassement'
+        : 'DRAPEAU JAUNE · allure ralentie, aucun dépassement');
+    } else {
+      const qui = co.voitures[bleu];
+      x.bandeau.style.background = '#0072B2'; x.bandeau.style.color = '#fff';
+      x.bandeau.style.opacity = '1';
+      texte(x.bandeau, 'DRAPEAU BLEU · ' + (qui ? nomCourt(qui) : 'une voiture') + ' vous reprend d’un tour');
+    }
+  }
   function majHud(S, x = HUD1, jForce = null) {
     // en démo, l'affichage est celui de la voiture filmée ; à deux, chaque affichage a sa voiture (x : ses éléments)
     const H = x.h, segments = x.segments, lampes = x.lampes, etiquetteDerive = x.etiquette, barre = x.barre;
@@ -6063,6 +6229,10 @@
       }
       classe(H['h-fps'], 'bas', fps != null && fps < .9 * cible);
     }
+
+    // drapeaux et radar (lots L5 et L6) : rappel permanent et voitures voisines, par affichage (J1/J2 indépendants)
+    majBandeauDrapeaux(x, co, j);
+    majRadar(x, co, j);
   }
 
   // ---------------------------------------------------------------- écrans
@@ -6738,6 +6908,11 @@
     if (t.name === 'annoncesVirages' && ['non', 'ecran', 'voix'].includes(t.value)) {
       reglages.annoncesVirages = t.value; sauverReglages(); suspendreAnnoncesVirages();
     }
+    // Tableau de bord (lots L5 et L6) : radar, sa place, palette daltonienne. Le bloc est refait à sa nouvelle
+    // place et la carte redevient à peindre (ses pastilles lisent la palette).
+    if (['radar', 'radarPosition', 'daltonisme'].includes(t.name)) {
+      reglages[t.name] = t.value; sauverReglages(); majBlocsTableauBord();
+    }
     // Cadence d'images : la valeur normalisée par la cadence est celle qui est retenue (une cible fixe vise le
     // diviseur de l'écran le plus proche) ; les essais en cours repartent de zéro.
     if (t.name === 'cadence') { reglages.cadence = B.cadence.regler(cadence, t.value); sauverReglages(); }
@@ -6963,7 +7138,7 @@
   function remplirReglages() {
     captureTouche = captureManette = null; majCommandes();
     majDetectionGraphique();
-    for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'aide', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
+    for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'aide', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages', 'radar', 'radarPosition', 'daltonisme']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
     $('v-carte').checked = reglages.carte !== 'non';
     $('v-champ').value = reglages.champ; $('v-champ-valeur').textContent = reglages.champ + '°';
     $('v-secousses').value = reglages.secousses; $('v-secousses-valeur').textContent = Math.round(reglages.secousses * 100) + ' %';
@@ -7145,11 +7320,16 @@
       $('res-titre').textContent = titreLocaux || (co.duo && h2 ? (h1.position < h2.position ? h1.nom : h2.nom) + ' devant · ' + Math.min(h1.position, h2.position) + 'e et ' + Math.max(h1.position, h2.position) + 'e'
         : j.abandon ? 'Abandon · voiture détruite' : !j.fini ? 'Ligne non franchie · ' + j.position + 'e'
         : j.position === 1 ? 'Victoire' : 'Arrivée · ' + j.position + 'e');
+      // podium (lot L5) : le trio des trois premiers, dans la sous-titre ; le tableau détaille tout le classement
+      const podium = ordre.length >= 3 ? ' · Podium : ' + ordre.slice(0, 3)
+        .map((v, k) => (k + 1) + '. ' + (v.joueur && !co.duo ? 'Vous' : v.nom)).join(' · ') : '';
       $('res-sous').textContent = nomCircuit + ' · ' + co.toursTotal + (co.toursTotal > 1 ? ' tours' : ' tour') + ' · rivaux ' + ['faciles', 'normaux', 'coriaces'][co.difficulte]
+        + podium
         + (!S.enLigneOrigine || !lienActif() ? '' : !co.termine ? ' · course en cours' : EL.role === 'hote' ? '' : ' · l’hôte choisit la suite');
       entete.innerHTML = '<th>Pos.</th><th>N°</th><th class="nom">Pilote</th><th>Tours</th><th>Temps</th><th>Meilleur tour</th>';
       corps.innerHTML = ordre.map((v, r) => {
-        const col = 'rgb(' + v.couleur.map(x => Math.round(x * 255)).join(',') + ')';
+        // pastille à la couleur de la voiture, palette daltonienne comprise (lot L6) ; le repli garde la livrée
+        const col = typeof couleurCss === 'function' ? couleurCss(v) : 'rgb(' + v.couleur.map(x => Math.round(x * 255)).join(',') + ')';
         let tps;
         if (v.abandon) tps = 'Abandon';
         else if (r === 0 && v.fini) tps = chrono(v.tempsFinal);
