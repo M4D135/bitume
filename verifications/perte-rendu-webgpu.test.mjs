@@ -26,7 +26,9 @@ function hote(ecran, chargement) {
     contexteRenduPerdu: false, rendu: {}, imageDemandee: 0, avalerJusque: 400,
     prepa: { jeton: 4, enCours: chargement, voile: chargement, attente: chargement, focus: {}, rapport: chargement ? {} : null },
     session: { fx: {} }, B: { navigationMenu: { fermerSaisie(doc, refocus) { assert.equal(refocus, false); appels.push('fermer-saisie'); } },
-      traces: { liberer() { appels.push('traces'); } } },
+      traces: { liberer() { appels.push('traces'); } },
+      // la perte du périphérique délie aussi la grêle (lot physique p63, intégration du 9 décembre)
+      chaussee: { lierGrele() { appels.push('lierGrele'); } } },
     libererVerre() { appels.push('verre'); }, libererRenduSecondaire() { appels.push('glaces'); },
     annulerConditions() { appels.push('annuler-meteo'); }, fermerLiaisonSalon() { appels.push('fermer-liaison'); },
     arreterManettes() { appels.push('arreter-manettes'); }, suspendreAnnoncesVirages() {},
