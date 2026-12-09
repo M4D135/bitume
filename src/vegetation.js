@@ -655,7 +655,12 @@
     }
 
     if (cadence) yield 'fougeres';
-    // Fleurs : prairie clairsemée en bordure extérieure, palette par biome.
+    // Fleurs : prairie clairsemée en bordure extérieure, palette par biome. La densité suit la saison
+    // en mode organique (David, 28/11 : « printemps plein de fleurs partout ») ; les paliers historiques
+    // sans saison gardent exactement leur densité fixe. L'hiver organic reste sous la neige.
+    const saisonId = options.saison && options.saison.id;
+    const facteurFleurs = organique ? (saisonId === 'printemps' ? 2 : saisonId === 'automne' ? .5 : 1) : 1;
+    const profondeurFleurs = organique && saisonId === 'printemps' ? 16 : 5.4;
     if (!sousNeige && palier.fleurs && biome.familles.includes('fleurs') && biome.fleurs && biome.fleurs.length) {
       const rl = hasard((c.graine ^ 0x7a19c3d1) >>> 0);
       const stationsL = Math.max(1, Math.round(stations * .9 * biome.densite)), pasL = Math.max(1, Math.ceil(c.n / stationsL));
@@ -665,8 +670,8 @@
         const cote = t[5] < .5 ? -1 : 1;
         const limite = cote < 0 ? limites.G[i] : limites.D[i], espace = limite - w - 4.2;
         if (espace < 2.6) continue;
-        const d = cote * (w + 4.4 + t[0] * Math.min(espace - 1.0, 5.4));
-        const nombre = 1 + Math.floor(t[1] * (palier.fleurs + .4));
+        const d = cote * (w + 4.4 + t[0] * Math.min(espace - 1.0, profondeurFleurs));
+        const nombre = 1 + Math.floor(t[1] * (palier.fleurs + .4) * facteurFleurs);
         for (let k = 0; k < nombre; k++) {
           const j = (i + k + Math.floor(t[3] * pasL * .75)) % c.n, vert = .84 + t[2 + (k % 4)] * .30;
           const decalage = d + cote * k * .6;

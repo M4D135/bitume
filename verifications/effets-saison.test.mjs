@@ -19,7 +19,7 @@ function stabiliser(etat, ctx, fin = 3, hz = 60) {
   return out;
 }
 const snapshot = out => out.map(o => ({ p: o.p.slice(), s: o.s.slice(), r: o.r.slice(), color: o.color.slice(), alpha: o.alpha }));
-const inventaire = e => e.vues.flatMap(v => [v.feuilles, v.neige].flatMap(p => p.slots.map(s => s.objet)));
+const inventaire = e => e.vues.flatMap(v => [v.feuilles, v.neige, v.sol].flatMap(p => p.slots.map(s => s.objet)));
 
 verifier('précipitations réservées aux profils neigeux ; feuilles aux arbres automnaux', () => {
   for (const type of ['neige', 'feuilles', 'ete']) {
@@ -35,7 +35,9 @@ verifier('paliers croissants et arrêt effectif, sans nouvelle lecture du sol', 
     let avant = -1;
     for (const qualite of ['off', 'low', 'medium', 'high', 'ultra']) {
       const q = fixture(type), e = E.creer(q.c, q.decor), ctx = contexte(qualite), out = stabiliser(e, ctx);
-      assert(out.length > avant); assert(out.length <= E.BUDGETS[qualite][type]); avant = out.length;
+      // Le tapis de feuilles au sol partage le profil automnal : son budget s'ajoute à celui des feuilles.
+      const plafond = E.BUDGETS[qualite][type] + (type === 'feuilles' ? E.BUDGETS[qualite].sol : 0);
+      assert(out.length > avant); assert(out.length <= plafond); avant = out.length;
       q.reset(); ctx.qualite = 'off'; out.length = 0; E.dessiner(e, 4, ctx, out); assert.equal(out.length, 0); assert.equal(q.appels, 0);
     }
   }
@@ -129,5 +131,68 @@ verifier('vrais décors : sources automnales, profils hivernaux et suppression d
       assert(stabiliser(feuilles, ctx, 2).some(o => o.effetSaison === 'feuille'));
     }
   }
+});
+verifier('tapis de feuilles au sol : budget par palier, graine stable, jamais plus loin que sous les arbres', () => {
+  const proche = (o, sources) => Math.min(...sources.map(s => Math.hypot(o.p[0] - s.x, o.p[2] - s.z)));
+  for (const qualite of ['low', 'medium', 'high', 'ultra']) {
+    const q = fixture('feuilles'), e = E.creer(q.c, q.decor), ctx = contexte(qualite), out = stabiliser(e, ctx, 2);
+    assert(out.length > 15, qualite + ' : aucun effet automnal');
+    const sources = e.sources.map(s => ({ x: s.x, z: s.z }));
+    for (const o of out) assert(proche(o, sources) < 8.6, qualite + ' : feuille trop loin de son arbre');
+    assert(out.length <= E.BUDGETS[qualite].feuilles + E.BUDGETS[qualite].sol);
+    // La même graine redonne le même tapis, au bit près.
+    const q2 = fixture('feuilles'), e2 = E.creer(q2.c, q2.decor);
+    assert.deepEqual(snapshot(out), snapshot(stabiliser(e2, contexte(qualite), 2)));
+  }
+});
+verifier('le vent fort fait danser le tapis ; le passage d’une voiture le soulève ; sans rien, il reste couché', () => {
+  const q = fixture('feuilles'), e = E.creer(q.c, q.decor), ctx = contexte('ultra');
+  const sources = e.sources.map(s => ({ x: s.x, z: s.z }));
+  const eloigne = out => out.some(o => Math.min(...sources.map(s => Math.hypot(o.p[0] - s.x, o.p[2] - s.z))) > 8.5);
+  // Au calme : aucune feuille ne quitte sa place sous l'arbre.
+  assert.equal(eloigne(stabiliser(e, ctx, 3)), false, 'le tapis bouge sans vent ni voiture');
+  // Vent soutenu : quelques feuilles sautent et rollent au-delà de leur arbre.
+  ctx.ventX = 12; ctx.ventZ = -6;
+  let vent = false;
+  for (let i = 0; i <= 240 && !vent; i++) { const out = []; E.dessiner(e, 3 + i / 60, ctx, out); vent = eloigne(out); }
+  assert(vent, 'le vent n’envole aucune feuille');
+  // Voiture : lecture seule du sillage exposé par le jeu (BITUME_JEU.session.sillage), vent retombé au calme.
+  ctx.ventX = 0; ctx.ventZ = 0;
+  for (let i = 0; i <= 240; i++) { const out = []; E.dessiner(e, 7 + i / 60, ctx, out); }
+  const sauve = globalThis.BITUME_JEU;
+  const s0 = e.sources[0];
+  try {
+    globalThis.BITUME_JEU = { session: { sillage: { actifs: 1, sources: [{ id: 0, strength: 1, radius: 8, p: [s0.x, s0.sol + .4, s0.z], velocity: [30, 0, 0] }] } } };
+    let voiture = false;
+    for (let i = 0; i <= 180 && !voiture; i++) { const out = []; E.dessiner(e, 11 + i / 60, ctx, out); voiture = eloigne(out); }
+    assert(voiture, 'aucune feuille soulevée au passage de la voiture');
+  } finally { globalThis.BITUME_JEU = sauve; }
+  // Sans sillage, le tapis retourne à son calme : déterminisme repris.
+  assert.equal(eloigne(stabiliser(e, contexte('ultra'), 3)), false);
+});
+verifier('vrais décors automnaux : le tapis couche sous les arbres et jamais sur la chaussée', () => {
+  for (const n of ['circuit', 'carene', 'ecologie', 'saisons', 'vegetation', 'decor']) require('../src/' + n + '.js');
+  const B = globalThis.BITUME;
+  const c = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+  const automne = B.decor.construire(c, { qualite: 'low', vegetation: false, saison: 'automne' });
+  const e = E.creer(c, automne), ctx = contexte('high');
+  const w = c.largeur / 2;
+  let nombre = 0, nombreSol = 0, frange = 0;
+  const tapis = new Set(e.vues.flatMap(v => v.sol.slots.map(s => s.objet)));
+  // Les poses suivent la piste en face d'arbres réels : la frange de l'accotement se voit du côté
+  // route, le tapis sous les arbres se voit de la clairière ; les clairières restent vides de tapis.
+  for (const s of [e.sources[100], e.sources[500], e.sources[900]]) {
+    const i = ((Math.round(s.s / c.pas) % c.n) + c.n) % c.n;
+    ctx.pose.x = c.x[i]; ctx.pose.y = c.y[i] + 2; ctx.pose.z = c.z[i];
+    for (const o of stabiliser(e, ctx, 2)) {
+      let d = Infinity;
+      for (let i = 0; i < c.n; i += 8) d = Math.min(d, Math.hypot(c.x[i] - o.p[0], c.z[i] - o.p[2]));
+      assert(d > w, 'feuille du tapis posée sur la chaussée');
+      nombre++;
+      if (tapis.has(o)) { nombreSol++; if (d > w + 1 && d < w + 12) frange++; }
+    }
+  }
+  assert(nombreSol > 20, 'tapis trop clair près des arbres automnaux : ' + nombreSol + ' feuilles au sol');
+  assert(frange > 5, "aucune feuille de frange sur l'accotement à portée des voitures : " + frange);
 });
 console.log('effets-saison : ' + controles + ' contrôles passés');

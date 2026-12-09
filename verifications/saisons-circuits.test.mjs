@@ -50,9 +50,29 @@ for (const qualite of ['low', 'medium', 'high']) for (const definition of CATALO
   for (const saison of B.saisons.IDS) assert.deepEqual(decors[saison].nappes.filter(n => n.surfaceType === 'eau').map(n => n.sommets),
     decors.ete.nappes.filter(n => n.surfaceType === 'eau').map(n => n.sommets), 'eau non recolorée en neige');
   assert.equal(new Set(toutes.map(m => m.couleursSolSHA256)).size, 4, 'le terrain répond réellement aux quatre saisons');
-  assert(hiver.lotsProches.instances <= ete.lotsProches.instances, 'aucun objet supplémentaire par branche');
-  assert(hiver.lotsProches.triangles <= ete.lotsProches.triangles, 'aucun surcoût géométrique hivernal du décor proche');
-  assert(hiver.lotsLointains.triangles <= ete.lotsLointains.triangles, 'aucun surcoût géométrique hivernal du décor lointain');
+  // Le décor historique (hors lot additif de saison) ne gagne ni ne perd d'objet ni de triangle
+  // selon la saison ; le lot de saison, lui, est borné, sans collision et propre à sa saison.
+  const rendu = globalThis.FRender.shared.geometry(false);
+  const historique = d => {
+    let instances = 0, triangles = 0, loin = 0, trianglesLoin = 0;
+    for (const l of d.lots) {
+      if (l.saisonDecor) continue;
+      for (const o of l.objets) { instances++; triangles += rendu.ranges[o.shape].count / 3; }
+      for (const o of l.loin || []) { loin++; trianglesLoin += rendu.ranges[o.shape].count / 3; }
+    }
+    return { instances, triangles, loin, trianglesLoin };
+  };
+  const hc = historique(decors.hiver), ec = historique(decors.ete);
+  assert(hc.instances <= ec.instances, 'aucun objet supplémentaire par branche');
+  assert(hc.triangles <= ec.triangles, 'aucun surcoût géométrique hivernal du décor proche');
+  assert(hc.loin <= ec.loin, 'aucun objet supplémentaire par branche au loin');
+  assert(hc.trianglesLoin <= ec.trianglesLoin, 'aucun surcoût géométrique hivernal du décor lointain');
+  for (const saison of B.saisons.IDS) for (const l of decors[saison].lots.filter(l => l.saisonDecor)) {
+    assert.equal(l.saison, saison);
+    const n = l.objets.length + (l.loin || []).length;
+    assert(n <= 400, 'lot de saison trop nombreux : ' + n);
+    for (const o of l.objets.concat(l.loin || [])) assert(!o.collision && !o.solidePhysX, 'lot de saison en collision');
+  }
   if (definition.theme === 'montagne') {
     assert(ete.caducs > 0 && ete.persistants > 0, 'la forêt basse est mixte');
     assert.equal(ete.caducsAuDessus120, 0, 'la forêt haute garde ses conifères');

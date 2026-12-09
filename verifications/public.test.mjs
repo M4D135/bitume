@@ -293,7 +293,7 @@ const { c: c0, decor: d0, pub: pub0 } = scenes[0];
   for (let i = 0; i < pub0.n; i++) for (let k = 0; k < 4; k++) assert.equal(hiver.flottants[i * 8 + k], pub0.flottants[i * 8 + k], 'places identiques d’une saison à l’autre');
   const tenues = pub => {
     const t = { n: pub.n, peaux: new Set(), cheveux: new Set(), motifs: new Set(), visages: new Set(), postures: new Set(), combos: new Set(), feminin: 0,
-      casquette: 0, paille: 0, bonnet: 0, lunettes: 0, courtes: 0, echarpe: 0, gants: 0, parapluie: 0, capuche: 0, drapeau: 0, moustache: 0, hauteurs: [],
+      casquette: 0, paille: 0, bonnet: 0, lunettes: 0, courtes: 0, shorts: 0, echarpe: 0, gants: 0, parapluie: 0, capuche: 0, drapeau: 0, moustache: 0, hauteurs: [],
       exposes: 0, blancSurBlanc: 0 };
     // luminance d'une couleur empaquetée (8 bits par canal) ; le module corrige au-delà de 0,6, avant l'arrondi
     const lum = c => (.2126 * ((c >>> 16) & 255) + .7152 * ((c >>> 8) & 255) + .0722 * (c & 255)) / 255;
@@ -306,7 +306,7 @@ const { c: c0, decor: d0, pub: pub0 } = scenes[0];
       if (tr & 1 << 10) t.feminin++;
       if (m & 1 << A.CASQUETTE) t.casquette++; if (m & 1 << A.CHAPEAU) t.paille++; if (m & 1 << A.BONNET) t.bonnet++; if (m & 1 << A.LUNETTES) t.lunettes++;
       if (m & 1 << A.ECHARPE) t.echarpe++; if (m & 1 << A.PARAPLUIE) t.parapluie++; if (m & 1 << A.CAPUCHE) t.capuche++; if (m & 1 << A.DRAPEAU) t.drapeau++;
-      if (m & 1 << A.MOUSTACHE) t.moustache++; if (tr & 1 << 11) t.courtes++; if (tr & 1 << 13) t.gants++;
+      if (m & 1 << A.MOUSTACHE) t.moustache++; if (tr & 1 << 11) t.courtes++; if (tr & 1 << 12) t.shorts++; if (tr & 1 << 13) t.gants++;
       if (s.hauteur > .9) t.hauteurs.push(s.hauteur);
     }
     return t;
@@ -317,6 +317,8 @@ const { c: c0, decor: d0, pub: pub0 } = scenes[0];
   assert.ok(part(e.feminin, e) > .28 && part(e.feminin, e) < .48, 'femmes et hommes');
   assert.ok(Math.max(...e.hauteurs) - Math.min(...e.hauteurs) > .12, 'tailles variées');
   assert.ok(part(e.casquette, e) > .2 && part(e.paille, e) > .03 && e.bonnet === 0 && part(e.lunettes, e) > .2 && part(e.courtes, e) > .45, 'tenues d’été');
+  // t-shirt, short et lunettes de soleil (David, 28/11) : les trois signes sont bien au programme d'été.
+  assert.ok(part(e.shorts, e) > .1 && part(e.shorts, e) < .4 && h.shorts === 0, 'shorts d’été et jamais en hiver');
   assert.ok(part(h.bonnet, h) > .3 && h.paille === 0 && h.courtes === 0 && part(h.echarpe, h) > .3 && part(h.gants, h) > .2, 'tenues d’hiver');
   // à découvert, presque la moitié a un parapluie et un tiers une capuche ; sous les toits, personne
   assert.ok(e.parapluie / e.exposes > .38 && e.capuche / e.exposes > .26 && part(e.drapeau, e) > .03 && part(e.moustache, e) > .08, 'abris, drapeaux, moustaches');

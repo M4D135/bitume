@@ -3,9 +3,9 @@
   'use strict';
   const TAU = Math.PI * 2, CELLULE = 12, HAUTEUR = 10, PORTEE_NEIGE = 24, PORTEE_FEUILLES = 34;
   const BUDGETS = Object.freeze({
-    off: Object.freeze({ feuilles: 0, neige: 0 }), low: Object.freeze({ feuilles: 6, neige: 24 }),
-    medium: Object.freeze({ feuilles: 18, neige: 72 }), high: Object.freeze({ feuilles: 48, neige: 180 }),
-    ultra: Object.freeze({ feuilles: 128, neige: 480 })
+    off: Object.freeze({ feuilles: 0, neige: 0, sol: 0 }), low: Object.freeze({ feuilles: 6, neige: 24, sol: 24 }),
+    medium: Object.freeze({ feuilles: 18, neige: 72, sol: 80 }), high: Object.freeze({ feuilles: 48, neige: 180, sol: 200 }),
+    ultra: Object.freeze({ feuilles: 128, neige: 480, sol: 384 })
   });
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const lisse = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -18,12 +18,13 @@
   function objet(type) {
     return { shape: 'octa', p: [0, 0, 0], s: [0, 0, 0], r: [0, 0, 0], color: [1, 1, 1],
       alpha: 0, emissive: 0, mat: 7, fx: true, overlay: false, outdoor: true, surface: 'object',
-      windResponsive: false, effetSaison: type };
+      windResponsive: false, effetSaison: type === 'sol' ? 'feuille' : type };
   }
   function pool(type, n) {
     const slots = new Array(n);
     for (let i = 0; i < n; i++) slots[i] = { objet: objet(type), cle: -1, cible: -1, poids: 0, demande: 0,
-      x: 0, z: 0, bas: 0, haut: 0, rayon: 0, phase: 0, phase2: 0, duree: 0, taille: 0, rotationY: 0 };
+      x: 0, z: 0, y: 0, bas: 0, haut: 0, rayon: 0, phase: 0, phase2: 0, duree: 0, taille: 0, rotationY: 0,
+      envol: 0, vx: 0, vy: 0, vz: 0, solY: 0 };
     return { type, slots, plan: new Float64Array(n), sols: new Float64Array(n), nombre: 0, limite: 0,
       demande: -1, entier: -1, partiel: -1, proprietaires: new Float64Array(2048).fill(-1), indices: new Int16Array(2048),
       positions: new Uint16Array(n), nPositions: 0,
@@ -31,9 +32,9 @@
   }
   function vue() {
     return { dernierTemps: null, x: Infinity, y: Infinity, z: Infinity, change: false, neigeActive: false,
-      feuilles: pool('feuille', 128), neige: pool('neige', 480), candidats: new Float64Array(125),
+      feuilles: pool('feuille', 128), neige: pool('neige', 480), sol: pool('sol', BUDGETS.ultra.sol), candidats: new Float64Array(125),
       distances: new Float64Array(125), sols: new Float64Array(125), nombre: 0,
-      stats: { feuilles: 0, neige: 0, objets: 0, requetes: 0 } };
+      stats: { feuilles: 0, neige: 0, sol: 0, objets: 0, requetes: 0 } };
   }
   // Préparation statique d'une scène : masques de route, de tunnel et de toits, sources de feuilles et cache des
   // hauteurs de sol. Rien n'y dépend du palier, de la vue ni de l'horloge ; le cache des sols, rempli au fil des
@@ -74,8 +75,18 @@
           if (!Number.isFinite(h)) valide = false;
           else sol = Math.max(sol, h);
         }
-      if (valide && s.y > sol + .4) sources.push({ x: s.x, z: s.z, y: s.y, sol, rayon: r,
-        nombre: 3 + melanger(sources.length + statique.graine) % 6 });
+      if (valide && s.y > sol + .4) {
+        // L'abscisse du circuit sert à semer une frange de feuilles le long de l'accotement, à
+        // portée du passage des voitures ; la préparation la paie une seule fois par scène.
+        let bs = 0, bd = Infinity;
+        if (c.x && c.z) for (let i = 0; i < c.n; i += 8) {
+          const e2 = (c.x[i] - s.x) ** 2 + (c.z[i] - s.z) ** 2;
+          if (e2 < bd) { bd = e2; bs = i * (c.pas || 4); }
+        }
+        sources.push({ x: s.x, z: s.z, y: s.y, sol, rayon: r, s: bs,
+          nombre: 3 + melanger(sources.length + statique.graine) % 6,
+          nombreSol: 10 + melanger(sources.length * 7 + 11 + statique.graine) % 16 });
+      }
     }
     return Object.freeze(statique);
   }
@@ -120,6 +131,12 @@
       for (let j = 0; j < 8 && p.nombre < p.plan.length; j++) for (let i = 0; i < v.nombre && p.nombre < p.plan.length; i++) {
         const id = v.candidats[i]; if (j >= e.sources[id].nombre) continue;
         p.plan[p.nombre++] = id * 8 + j;
+      }
+      // Le tapis de feuilles au sol reprend les mêmes arbres voisins : plus dense sous la canopée.
+      const q = v.sol;
+      for (let j = 0; j < 26 && q.nombre < q.plan.length; j++) for (let i = 0; i < v.nombre && q.nombre < q.plan.length; i++) {
+        const id = v.candidats[i]; if (j >= e.sources[id].nombreSol) continue;
+        q.plan[q.nombre++] = id * 64 + j;
       }
     }
     v.nombre = 0;
@@ -196,6 +213,48 @@
     s.duree = type === 'neige' ? 6 + hasard(seed + 23) * 7 : 9 + hasard(seed + 23) * 11;
     s.taille = type === 'neige' ? .018 + hasard(seed + 31) * .043 : .065 + hasard(seed + 31) * .095;
     const o = s.objet;
+    if (type === 'sol') {
+      // Feuille du tapis : posée sous et autour de son arbre, jamais sur la route ni sous un toit.
+      // Quatre sur dix rejoignent la frange de l'accotement près de l'arbre : c'est là que le
+      // balayage d'une voiture qui passe soulève le tapis.
+      const source = e.sources[Math.floor(cle / 64)];
+      const circuit = e.preparation && e.preparation.circuit;
+      const frange = hasard(seed + 83) < .42 && circuit && circuit.x && circuit.n && circuit.cap;
+      let px = null, pz = 0;
+      if (frange) {
+        const s = (source.s || 0) + (hasard(seed + 89) - .5) * 44;
+        const pas = circuit.pas || 4;
+        const i = ((Math.round(s / pas) % circuit.n) + circuit.n) % circuit.n;
+        const cap = circuit.cap[i];
+        const lx = -Math.sin(cap), lz = Math.cos(cap);
+        const sens = (source.x - circuit.x[i]) * lx + (source.z - circuit.z[i]) * lz >= 0 ? 1 : -1;
+        const d = sens * (circuit.largeur / 2 + 2.5 + hasard(seed + 97) * 5.5);
+        px = circuit.x[i] + lx * d; pz = circuit.z[i] + lz * d;
+        if (e.interdits.has(cleSol(Math.floor(px / CELLULE), Math.floor(pz / CELLULE)))) px = null;
+      }
+      if (px === null) {
+        let angle = hasard(seed + 37) * TAU, rayon = Math.sqrt(hasard(seed + 43)) * (source.rayon * 1.5 + 3);
+        px = source.x + Math.cos(angle) * rayon; pz = source.z + Math.sin(angle) * rayon;
+        for (let essai = 1; essai < 4; essai++) {
+          const cle2 = cleSol(Math.floor(px / CELLULE), Math.floor(pz / CELLULE));
+          if (!e.interdits.has(cle2) && !e.route.has(cle2)) break;
+          angle = hasard(seed + 37 + essai * 5) * TAU;
+          rayon = Math.sqrt(hasard(seed + 43 + essai * 5)) * (source.rayon * 1.5 + 3);
+          px = source.x + Math.cos(angle) * rayon; pz = source.z + Math.sin(angle) * rayon;
+        }
+      }
+      let sol = frange && e.decor && typeof e.decor.sol === 'function' ? e.decor.sol(px, pz) : NaN;
+      if (!Number.isFinite(sol)) sol = solCellule(e, Math.floor(px / CELLULE), Math.floor(pz / CELLULE));
+      s.x = px; s.z = pz;
+      s.solY = Number.isFinite(sol) ? sol : source.sol;
+      s.y = s.bas = s.haut = s.solY + .02;
+      s.taille = .08 + hasard(seed + 31) * .10;
+      s.rotationY = hasard(seed + 67) * TAU;
+      s.envol = 0; s.vx = s.vy = s.vz = 0;
+      const cp = PALETTES[melanger(seed + 51) % PALETTES.length];
+      o.color[0] = cp[0]; o.color[1] = cp[1]; o.color[2] = cp[2];
+      return;
+    }
     if (type === 'feuille') {
       s.taille *= .8 + hasard(seed + 59) * .4;
       s.rotationY = hasard(seed + 67) * TAU;
@@ -212,8 +271,24 @@
       s.rayon = .3 + hasard(seed + 47) * .8; o.color[0] = .86; o.color[1] = .92; o.color[2] = 1;
     }
   }
-  function dessinerPool(e, v, p, t, dt, x, y, z, nuit, sortie) {
-    const fondu = 1 - Math.exp(-dt / .30), neige = p.type === 'neige'; let limite = 0;
+  // Les sources de souffle des voitures : lecture seule du sillage que le jeu met déjà à jour
+  // (positions, vitesses et forces). Rien en Node : le tapis ne bouge alors qu'avec le vent.
+  const VOITURES = [];
+  function voituresProches(x, z) {
+    VOITURES.length = 0;
+    const J = typeof globalThis !== 'undefined' ? globalThis.BITUME_JEU : null;
+    const sil = J && J.session && J.session.sillage;
+    if (!sil || !(sil.actifs > 0) || !Array.isArray(sil.sources)) return VOITURES;
+    for (const s of sil.sources) {
+      if (!(s.strength > 0) || !Array.isArray(s.p) || !Array.isArray(s.velocity)) continue;
+      const dx = s.p[0] - x, dz = s.p[2] - z;
+      if (dx * dx + dz * dz > 3600) continue;
+      VOITURES.push(s);
+    }
+    return VOITURES;
+  }
+  function dessinerPool(e, v, p, t, dt, x, y, z, nuit, sortie, voitures) {
+    const fondu = 1 - Math.exp(-dt / .30), neige = p.type === 'neige', sol = p.type === 'sol'; let limite = 0;
     for (let i = 0; i < p.limite; i++) {
       const s = p.slots[i];
       if (s.cle !== s.cible && (s.poids < .007 || s.cle < 0)) {
@@ -222,6 +297,64 @@
       s.poids += ((s.cle === s.cible && s.cle >= 0 ? s.demande : 0) - s.poids) * fondu;
       if (s.cible >= 0 || s.poids > .007) limite = i + 1;
       if (s.cle < 0 || s.poids < .007) continue;
+      if (sol) {
+        // Tapis de feuilles au sol : au repos le vent fort le fait danser ; une voiture qui passe
+        // dans son voisinage le soulève. En vol : pesanteur légère, traînée, vent et flottement.
+        if (s.envol > 0) {
+          s.vy -= 3.8 * dt;
+          const tra = Math.max(0, 1 - 1.9 * dt);
+          s.vx *= tra; s.vz *= tra;
+          s.vx += (e.ventX - s.vx) * Math.min(1, 2.2 * dt);
+          s.vz += (e.ventZ - s.vz) * Math.min(1, 2.2 * dt);
+          s.x += s.vx * dt; s.z += s.vz * dt; s.y += s.vy * dt;
+          let solY = solCellule(e, Math.floor(s.x / CELLULE), Math.floor(s.z / CELLULE));
+          if (!Number.isFinite(solY)) solY = s.solY;
+          if (s.y <= solY + .02) {
+            s.y = solY + .02; s.envol = 0; s.vx = s.vy = s.vz = 0;
+            s.rotationY = hasard(hache(s.cle) ^ melanger(Math.floor(t * 60))) * TAU;
+          } else if (s.y > s.solY + 16) { s.y = s.solY + 16; s.vy = Math.min(0, s.vy); }
+        } else {
+          const vent = Math.hypot(e.ventX, e.ventZ);
+          let levier = 0, vx = 0, vz = 0, sp = 0;
+          if (voitures) for (const vc of voitures) {
+            const vx0 = vc.velocity[0], vz0 = vc.velocity[2];
+            const vitesse = Math.hypot(vx0, vz0);
+            if (vitesse < 3.5) continue;
+            const dx = s.x - vc.p[0], dz = s.z - vc.p[2], reach = (vc.radius || 6) + 8;
+            const d2 = dx * dx + dz * dz;
+            if (d2 > reach * reach) continue;
+            levier = Math.min(1, (1 - Math.sqrt(d2) / reach) * 1.6) * Math.min(1, (vitesse - 3.5) / 10 + .4);
+            vx = vx0; vz = vz0; sp = vitesse;
+            break;
+          }
+          if (!levier && vent > 6.5) levier = Math.min(.5, (vent - 6.5) / 12);
+          if (levier > 0) {
+            // Une seule tentative par feuille et par quart de seconde : déterministe et sans rafale infinie.
+            const u = hasard(melanger(hache(s.cle) ^ Math.imul(Math.floor(t * 4), 2654435761)));
+            if (u < levier * .5) {
+              s.envol = 1;
+              s.vx = vx * (.3 + .4 * u) + (hasard(hache(s.cle) + 71) - .5) * 1.6 + e.ventX * .12;
+              s.vz = vz * (.3 + .4 * u) + (hasard(hache(s.cle) + 73) - .5) * 1.6 + e.ventZ * .12;
+              s.vy = 1.6 + 2.6 * levier + hasard(hache(s.cle) + 79) * 1.4 + sp * .05;
+            }
+          }
+        }
+        const distance = Math.hypot(s.x - x, s.z - z);
+        const visible = (1 - lisse(18, PORTEE_FEUILLES, distance)) * s.poids;
+        if (visible < .006) continue;
+        if (e.interdits.has(cleSol(Math.floor(s.x / CELLULE), Math.floor(s.z / CELLULE)))) continue;
+        const o = s.objet;
+        o.p[0] = s.x; o.p[1] = s.y + s.taille * .03; o.p[2] = s.z;
+        const taille = s.taille * Math.sqrt(visible);
+        o.s[0] = taille; o.s[1] = taille * .07; o.s[2] = taille * 1.6;
+        const a = s.envol > 0 ? t * 2.4 + s.phase2 : 0;
+        o.r[0] = s.envol > 0 ? a * .8 : 0;
+        o.r[1] = s.rotationY + (s.envol > 0 ? a * .5 : 0);
+        o.r[2] = s.envol > 0 ? Math.sin(a * 1.3) * .9 : 0;
+        o.alpha = Math.min(1, visible); o.emissive = 0;
+        sortie.push(o); v.stats.sol++; v.stats.objets++;
+        continue;
+      }
       const phase = ((t / s.duree + s.phase) % 1 + 1) % 1;
       const a = t * (neige ? .57 : 1.23) + s.phase2;
       const px = s.x + Math.sin(a) * s.rayon + e.ventX * phase * .055;
@@ -262,20 +395,20 @@
     p.limite = p.nombre = 0; p.entier = -1;
   }
   function effacer(v) {
-    effacerPool(v.feuilles); effacerPool(v.neige);
+    effacerPool(v.feuilles); effacerPool(v.neige); effacerPool(v.sol);
     v.x = Infinity; v.dernierTemps = null;
   }
   function dessiner(etat, temps, contexte, sortie) {
     const c = contexte || {}, v = etat.vues[c.vue === 1 ? 1 : 0], stats = v.stats;
-    stats.feuilles = stats.neige = stats.objets = 0;
+    stats.feuilles = stats.neige = stats.sol = stats.objets = 0;
     const sortieAbri = v.abri && !c.abri; v.abri = !!c.abri;
     const budget = BUDGETS[c.qualite] || BUDGETS.high, pose = c.pose;
     const pluie = clamp(Number(c.pluie) || 0, 0, 1), nuit = clamp(Number(c.nuit) || 0, 0, 1);
     // Une mesure météo réelle peut commander la neige hors hiver, jamais sur Port-Sable.
     const saison = c.saison || etat.saison;
     const neige = c.abri || etat.cote || saison.theme === 'cote' ? 0 : Number.isFinite(c.neige) ? clamp(c.neige, 0, 1) : saison.neige ? pluie : 0;
-    if (budget === BUDGETS.off || !pose || !saison.feuilles && !neige && !v.neige.limite && !v.feuilles.limite) {
-      if (v.feuilles.limite || v.neige.limite) effacer(v); return stats;
+    if (budget === BUDGETS.off || !pose || !saison.feuilles && !neige && !v.neige.limite && !v.feuilles.limite && !v.sol.limite) {
+      if (v.feuilles.limite || v.neige.limite || v.sol.limite) effacer(v); return stats;
     }
     if (c.abri && v.neige.limite) effacerPool(v.neige);
     const x = Number.isFinite(pose.x) ? pose.x : pose[0], y = Number.isFinite(pose.y) ? pose.y : pose[1], z = Number.isFinite(pose.z) ? pose.z : pose[2];
@@ -294,10 +427,12 @@
       selectionner(etat, v, x, y, z, neige > 0, saison.feuilles);
     }
     planifier(v.feuilles, saison.feuilles ? budget.feuilles : 0, v.change);
+    planifier(v.sol, saison.feuilles ? budget.sol : 0, v.change);
     planifier(v.neige, budget.neige * neige, v.change);
-    dessinerPool(etat, v, v.feuilles, temps, dt, x, y, z, nuit, sortie);
-    dessinerPool(etat, v, v.neige, temps, dt, x, y, z, nuit, sortie);
+    dessinerPool(etat, v, v.feuilles, temps, dt, x, y, z, nuit, sortie, null);
+    dessinerPool(etat, v, v.sol, temps, dt, x, y, z, nuit, sortie, saison.feuilles ? voituresProches(x, z) : null);
+    dessinerPool(etat, v, v.neige, temps, dt, x, y, z, nuit, sortie, null);
     return stats;
   }
-  B.effetsSaison = { preparer, creer, dessiner, BUDGETS, MAX_OBJETS: 608, PORTEE_NEIGE, PORTEE_FEUILLES };
+  B.effetsSaison = { preparer, creer, dessiner, BUDGETS, MAX_OBJETS: 992, PORTEE_NEIGE, PORTEE_FEUILLES };
 })(globalThis.BITUME = globalThis.BITUME || {});

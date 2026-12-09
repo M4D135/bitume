@@ -70,7 +70,9 @@
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   }
   const BLANC = [.96, .94, .88], ROSE = [.96, .64, .76];
-  const ORANGE = [.76, .30, .065], CUIVRE = [.48, .16, .055], OR = [.79, .53, .09];
+  // Palette automne monotone (David, 28/11) : une même gamme cuite pour tout le paysage,
+  // la variation d'un arbre à l'autre ne porte plus que sur la luminosité.
+  const AUTOMNE = [.68, .30, .075];
   const SEC = [.24, .27, .095], FROID = [.25, .32, .28], NEIGE = [.91, .94, .97];
   function teinte(p, famille, base, x, z, habitat, sortie) {
     const resultat = sortie || new Array(3), n = bruit(x, z, 139), nuance = bruit(x + 197, z - 311, 277);
@@ -89,7 +91,9 @@
       cible = p.id === 'printemps' ? [.67, .45, .25] : p.id === 'automne' ? [.59, .32, .14] : [.82, .59, .31];
       part = (p.id === 'ete' ? .10 : .06) + .04 * n;
     } else if (p.id === 'printemps') {
-      if (caduc && (p.theme === 'foret' || p.theme === 'asie')) {
+      // Printemps fleuri « partout » (David, 18/11 et 28/11) : les caducs florissent blanc et rose
+      // dans tous les biomes arborés, pas seulement en forêt et en Asie ; les fleurs du sol deviennent vives.
+      if (caduc) {
         const floraison = lisse(.38, .72, n + (habitat ? habitat.fleurs : 0) * .24);
         cible = nuance < .5 ? BLANC : ROSE; part = floraison * .94;
       } else if (feuillage) {
@@ -98,7 +102,7 @@
         part = caduc ? .64 : .30;
       } else {
         cible = fleurs ? ROSE : [base[0] * .88, Math.min(1, base[1] * 1.16), base[2] * .91];
-        part = fleurs ? .14 : .40;
+        part = fleurs ? .42 : .40;
       }
     } else if (p.id === 'ete') {
       cible = SEC;
@@ -106,10 +110,12 @@
         : fleurs ? .10 : .09 + .09 * n + (habitat ? (1 - habitat.herbe) * .06 : 0);
     } else if (p.id === 'automne') {
       if (caduc) {
-        cible = p.theme === 'baikal' ? OR : n < .34 ? CUIVRE : n < .67 ? ORANGE : OR; part = .79 + .18 * nuance;
+        // Une gamme cuite unique ; la nuance ne fait que l'éclaircir ou la foncer (monotone).
+        const f = .92 + .16 * nuance;
+        cible = [AUTOMNE[0] * f, AUTOMNE[1] * f, AUTOMNE[2] * f]; part = .84 + .12 * nuance;
       } else if (feuillage) {
         cible = [base[0] * .96, base[1] * .92, base[2] * 1.03]; part = .55;
-      } else { cible = SEC; part = fleurs ? .30 : .35 + .20 * nuance; }
+      } else { cible = SEC; part = fleurs ? .30 : .44 + .10 * nuance; }
     } else {
       // Le Sud reste sans neige, y compris sur les pins, les plantes et leurs sources d'effets.
       cible = FROID; part = feuillage ? .13 : .20;
