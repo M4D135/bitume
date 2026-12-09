@@ -1,0 +1,13 @@
+[budget Val-Brûlé] 176.2 / 206.6 / 217.1 ms · médiane 206.6 ms · seuil 150 ms
+file:///home/m4d135/work/bitume-agents/marseille-grise/verifications/nappes-decor.test.mjs:24
+  if (mediane > SEUIL_MS) throw new Error(`budget décor dépassé pour ${nom} : médiane ${mediane.toFixed(1)} ms > ${SEUIL_MS} ms (trois mesures : ${trie.map(d => d.toFixed(1)).join(' / ')} ms)`);
+                                ^
+
+Error: budget décor dépassé pour Val-Brûlé : médiane 206.6 ms > 150 ms (trois mesures : 176.2 / 206.6 / 217.1 ms)
+    at mesurer (file:///home/m4d135/work/bitume-agents/marseille-grise/verifications/nappes-decor.test.mjs:24:33)
+    at file:///home/m4d135/work/bitume-agents/marseille-grise/verifications/nappes-decor.test.mjs:39:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.18.0

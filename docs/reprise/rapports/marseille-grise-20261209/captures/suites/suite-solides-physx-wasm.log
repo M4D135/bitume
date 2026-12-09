@@ -1,0 +1,29 @@
+ok  Circuit des Longues Ombres : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Circuit des Longues Ombres : vraies lisses solides, filtres de suspension séparés
+ok  Circuit des Longues Ombres : aucun mur abstrait sur la limite du fossé
+ok  Promenade de la Corniche : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Promenade de la Corniche : vraies lisses solides, filtres de suspension séparés
+ok  Boucle des Eaux Dormantes : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Boucle des Eaux Dormantes : vraies lisses solides, filtres de suspension séparés
+ok  Circuit du Second Écho : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Circuit du Second Écho : vraies lisses solides, filtres de suspension séparés
+ok  Circuit du Second Écho : aucun mur abstrait sur la limite du fossé
+ok  Passe du Beau Temps : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Passe du Beau Temps : vraies lisses solides, filtres de suspension séparés
+ok  Passe du Beau Temps : aucun mur abstrait sur la limite du fossé
+ok  Lacets de l’Aiglière : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Lacets de l’Aiglière : vraies lisses solides, filtres de suspension séparés
+ok  Haut-Col : vrai revêtement intérieur, murs et voûte présents
+ok  Descente des Freins Chauds : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Descente des Freins Chauds : vraies lisses solides, filtres de suspension séparés
+ok  Haut-Col : vrai revêtement intérieur, murs et voûte présents
+ok  Circuit de la Glace Vive : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Circuit de la Glace Vive : vraies lisses solides, filtres de suspension séparés
+ok  Circuit de la Glace Vive : aucun mur abstrait sur la limite du fossé
+ok  Autodrome des Alizés : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Autodrome des Alizés : vraies lisses solides, filtres de suspension séparés
+ok  Le Grand Huit : rayons de suspension sur chaussée, vibreurs et accotements
+ok  Le Grand Huit : vraies lisses solides, filtres de suspension séparés
+ok  Le Grand Huit : aucun mur abstrait sur la limite du fossé
+ok  les huit mondes libérés ne gardent aucun acteur ni monde natif
+{"controles":28,"versionPhysX":"5.12.0","rapports":[{"circuit":"forets-du-pacifique","acteurs":5066,"rayons":612},{"circuit":"marseille","acteurs":5425,"rayons":805},{"circuit":"karst-et-lagon","acteurs":3737,"rayons":610},{"circuit":"sierra","acteurs":5347,"rayons":682},{"circuit":"nord-atlantique","acteurs":4703,"rayons":611},{"circuit":"route-des-cimes","acteurs":8518,"rayons":1293},{"circuit":"larche","acteurs":22533,"rayons":4339},{"circuit":"baikal","acteurs":5395,"rayons":732},{"circuit":"ovale-des-forges","acteurs":982,"rayons":230},{"circuit":"grand-huit","acteurs":2428,"rayons":222}]}

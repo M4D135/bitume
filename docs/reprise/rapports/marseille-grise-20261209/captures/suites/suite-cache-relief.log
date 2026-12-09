@@ -1,0 +1,12 @@
+✔ relief : la copie persistée précède le creusement ; grille et pigments restitués au bit (1.519916ms)
+✔ un départ Solo prépare puis recharge le relief du circuit avec ses vrais tampons (531.010655ms)
+✔ une grille interrompue reste privée et un cache valide évite de reprendre le relief (0.46259ms)
+✔ Val-Brûlé produit les mêmes arbres, surfaces et couleurs en chargeant son relief par étapes (392.015699ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 938.554499

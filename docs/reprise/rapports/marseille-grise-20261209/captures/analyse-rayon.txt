@@ -1,0 +1,173 @@
+tuiles de terrain activées : 260 — tuiles de mer : 134 — NIVEAU_MER -0.35
+
+### debug-fort-proche (pose du lot marseille-reel) — caméra (-953.6, 23.7, 474.4) → -898, 24, 567, distance 3D 108 m
+  t=   0 m  regard y=  23.7  terrain    tuile -960,384       h=15.8
+  t= 120 m  regard y=  24.0  terrain    tuile -960,576       h=18.9
+  t= 345 m  regard y=  24.6  terrain    tuile -960,768       h=43.1
+  t= 365 m  regard y=  24.7  terrain    tuile -768,768       h=45.2
+  t= 570 m  regard y=  25.3  terrain    tuile -768,960       h=66.0
+  t= 735 m  regard y=  25.7  terrain    tuile -576,960       h=84.8
+  t= 795 m  regard y=  25.9  terrain    tuile -576,1152      h=95.5
+  t=1015 m  regard y=  26.5  terrain    tuile -576,1344      h=135.7
+  t=1110 m  regard y=  26.7  terrain    tuile -384,1344      h=145.3
+  t=1240 m  regard y=  27.1  terrain    tuile -384,1536      h=142.7
+  t=1465 m  regard y=  27.7  terrain    tuile -384,1728      h=106.5
+  t=1485 m  regard y=  27.8  terrain    tuile -192,1728      h=103.4
+  t=1690 m  regard y=  28.3  terrain    tuile -192,1920      h=71.3
+  t=1855 m  regard y=  28.8  terrain    tuile 0,1920         h=59.4
+  t=1910 m  regard y=  28.9  terrain    tuile 0,2112         h=57.5
+  t=2135 m  regard y=  29.5  terrain    tuile 0,2304         h=57.6
+  t=2230 m  regard y=  29.8  terrain    tuile 192,2304       h=55.5
+  t=2360 m  regard y=  30.2  terrain    tuile 192,2496       h=59.3
+  t=2585 m  regard y=  30.8  terrain    tuile 192,2688       h=48.7
+  t=2600 m  regard y=  30.8  terrain    tuile 384,2688       h=47.2
+  t=2810 m  regard y=  31.4  terrain    tuile 384,2880       h=43.8
+  t=2975 m  regard y=  31.8  terrain    tuile 576,2880       h=36.9
+  t=3030 m  regard y=  32.0  terrain    tuile 576,3072       h=34.9
+  t=3255 m  regard y=  32.6  terrain    tuile 576,3264       h=23.5
+  t=3350 m  regard y=  32.9  vide       tuile null           h=   —
+  objets du lot dans le corridor (distance horizontale au regard < 60 m) :
+    t≈50 m  box p=-898,24,567 s=46,12,46 mat=23
+    t≈80 m  box p=-866,23,567 s=15,9,15 mat=23
+    t≈40 m  box p=-930,23,567 s=15,9,15 mat=23
+    t≈80 m  box p=-898,23,599 s=15,9,15 mat=23
+    t≈30 m  box p=-898,23,535 s=15,9,15 mat=23
+    t≈20 m  box p=-898,22,529 s=28,8,18 mat=23
+    t≈10 m  box p=-898,21,509 s=4,6,30 mat=23
+    t≈80 m  box p=-878,23,585 s=10,9,12 mat=23
+    t≈80 m  sphere p=-878,28,585 s=5,4,5 mat=23
+    t≈0 m  cylinder p=-921,18,431 s=0.1,6.2,0.1 mat=0
+    t≈0 m  box p=-921,21,432 s=0.1,0.1,0.9 mat=0
+    t≈0 m  sphere p=-921,21,432 s=0.5,0.5,0.5 mat=5
+    t≈0 m  cylinder p=-969,21,431 s=0.1,6.2,0.1 mat=0
+    t≈0 m  box p=-969,24,431 s=0.1,0.1,0.9 mat=0
+    t≈0 m  sphere p=-969,24,432 s=0.5,0.5,0.5 mat=5
+
+### vue fort-saint-nicolas (captures du lot) — caméra (-953.6, 23.7, 474.4) → -898, 24, 567, distance 3D 108 m
+  t=   0 m  regard y=  23.7  terrain    tuile -960,384       h=15.8
+  t= 120 m  regard y=  24.0  terrain    tuile -960,576       h=18.9
+  t= 345 m  regard y=  24.6  terrain    tuile -960,768       h=43.1
+  t= 365 m  regard y=  24.7  terrain    tuile -768,768       h=45.2
+  t= 570 m  regard y=  25.3  terrain    tuile -768,960       h=66.0
+  t= 735 m  regard y=  25.7  terrain    tuile -576,960       h=84.8
+  t= 795 m  regard y=  25.9  terrain    tuile -576,1152      h=95.5
+  t=1015 m  regard y=  26.5  terrain    tuile -576,1344      h=135.7
+  t=1110 m  regard y=  26.7  terrain    tuile -384,1344      h=145.3
+  t=1240 m  regard y=  27.1  terrain    tuile -384,1536      h=142.7
+  t=1465 m  regard y=  27.7  terrain    tuile -384,1728      h=106.5
+  t=1485 m  regard y=  27.8  terrain    tuile -192,1728      h=103.4
+  t=1690 m  regard y=  28.3  terrain    tuile -192,1920      h=71.3
+  t=1855 m  regard y=  28.8  terrain    tuile 0,1920         h=59.4
+  t=1910 m  regard y=  28.9  terrain    tuile 0,2112         h=57.5
+  t=2135 m  regard y=  29.5  terrain    tuile 0,2304         h=57.6
+  t=2230 m  regard y=  29.8  terrain    tuile 192,2304       h=55.5
+  t=2360 m  regard y=  30.2  terrain    tuile 192,2496       h=59.3
+  t=2585 m  regard y=  30.8  terrain    tuile 192,2688       h=48.7
+  t=2600 m  regard y=  30.8  terrain    tuile 384,2688       h=47.2
+  t=2810 m  regard y=  31.4  terrain    tuile 384,2880       h=43.8
+  t=2975 m  regard y=  31.8  terrain    tuile 576,2880       h=36.9
+  t=3030 m  regard y=  32.0  terrain    tuile 576,3072       h=34.9
+  t=3255 m  regard y=  32.6  terrain    tuile 576,3264       h=23.5
+  t=3350 m  regard y=  32.9  vide       tuile null           h=   —
+  objets du lot dans le corridor (distance horizontale au regard < 60 m) :
+    t≈50 m  box p=-898,24,567 s=46,12,46 mat=23
+    t≈80 m  box p=-866,23,567 s=15,9,15 mat=23
+    t≈40 m  box p=-930,23,567 s=15,9,15 mat=23
+    t≈80 m  box p=-898,23,599 s=15,9,15 mat=23
+    t≈30 m  box p=-898,23,535 s=15,9,15 mat=23
+    t≈20 m  box p=-898,22,529 s=28,8,18 mat=23
+    t≈10 m  box p=-898,21,509 s=4,6,30 mat=23
+    t≈80 m  box p=-878,23,585 s=10,9,12 mat=23
+    t≈80 m  sphere p=-878,28,585 s=5,4,5 mat=23
+    t≈0 m  cylinder p=-921,18,431 s=0.1,6.2,0.1 mat=0
+    t≈0 m  box p=-921,21,432 s=0.1,0.1,0.9 mat=0
+    t≈0 m  sphere p=-921,21,432 s=0.5,0.5,0.5 mat=5
+    t≈0 m  cylinder p=-969,21,431 s=0.1,6.2,0.1 mat=0
+    t≈0 m  box p=-969,24,431 s=0.1,0.1,0.9 mat=0
+    t≈0 m  sphere p=-969,24,432 s=0.5,0.5,0.5 mat=5
+
+### regard vers NDG — caméra (-953.6, 23.7, 474.4) → -193, 60, 1347, distance 3D 1158 m
+  t=   0 m  regard y=  23.7  terrain    tuile -960,384       h=15.8
+  t= 135 m  regard y=  27.9  terrain    tuile -960,576       h=17.8
+  t= 285 m  regard y=  32.6  terrain    tuile -768,576       h=33.1
+  t= 390 m  regard y=  35.9  terrain    tuile -768,768       h=46.8
+  t= 575 m  regard y=  41.7  terrain    tuile -576,768       h=66.1
+  t= 645 m  regard y=  43.9  terrain    tuile -576,960       h=73.8
+  t= 870 m  regard y=  51.0  terrain    tuile -384,960       h=120.1
+  t= 900 m  regard y=  51.9  terrain    tuile -384,1152      h=128.7
+  t=1155 m  regard y=  59.9  terrain    tuile -384,1344      h=162.0
+  t=1160 m  regard y=  60.1  terrain    tuile -192,1344      h=162.1
+  t=1410 m  regard y=  67.9  terrain    tuile -192,1536      h=135.7
+  t=1455 m  regard y=  69.3  terrain    tuile 0,1536         h=122.4
+  t=1665 m  regard y=  75.9  terrain    tuile 0,1728         h=78.0
+  t=1745 m  regard y=  78.4  terrain    tuile 192,1728       h=62.9
+  t=1920 m  regard y=  83.9  terrain    tuile 192,1920       h=47.5
+  t=2040 m  regard y=  87.6  terrain    tuile 384,1920       h=46.1
+  t=2175 m  regard y=  91.9  terrain    tuile 384,2112       h=40.1
+  t=2330 m  regard y=  96.7  vide       tuile null           h=   —
+  objets du lot dans le corridor (distance horizontale au regard < 60 m) :
+    t≈50 m  box p=-898,24,567 s=46,12,46 mat=23
+    t≈70 m  box p=-866,23,567 s=15,9,15 mat=23
+    t≈50 m  box p=-930,23,567 s=15,9,15 mat=23
+    t≈90 m  box p=-898,23,599 s=15,9,15 mat=23
+    t≈30 m  box p=-898,23,535 s=15,9,15 mat=23
+    t≈20 m  box p=-898,22,529 s=28,8,18 mat=23
+    t≈10 m  box p=-898,21,509 s=4,6,30 mat=23
+    t≈80 m  box p=-878,23,585 s=10,9,12 mat=23
+    t≈80 m  sphere p=-878,28,585 s=5,4,5 mat=23
+    t≈0 m  cylinder p=-921,18,431 s=0.1,6.2,0.1 mat=0
+    t≈0 m  box p=-921,21,432 s=0.1,0.1,0.9 mat=0
+    t≈0 m  sphere p=-921,21,432 s=0.5,0.5,0.5 mat=5
+    t≈0 m  cylinder p=-969,21,431 s=0.1,6.2,0.1 mat=0
+    t≈0 m  box p=-969,24,431 s=0.1,0.1,0.9 mat=0
+    t≈0 m  sphere p=-969,24,432 s=0.5,0.5,0.5 mat=5
+    t≈1100 m  box p=-193,164,1347 s=58,22,36 mat=23
+    t≈1100 m  box p=-193,176,1347 s=48,3.2,28 mat=22
+    t≈1110 m  box p=-190,179,1348 s=34,2.8,16 mat=23
+    t≈1110 m  box p=-190,182,1348 s=34,2.8,16 mat=23
+    t≈1110 m  box p=-190,185,1348 s=34,2.8,16 mat=23
+    t≈1110 m  box p=-190,188,1348 s=34,2.8,16 mat=23
+    t≈1110 m  box p=-190,191,1348 s=34,2.8,16 mat=23
+    t≈1100 m  sphere p=-198,192,1345 s=9.5,7.2,9.5 mat=23
+    t≈1110 m  sphere p=-188,192,1349 s=9.5,7.2,9.5 mat=23
+    t≈1120 m  sphere p=-180,192,1353 s=9.5,7.2,9.5 mat=23
+    t≈1090 m  box p=-205,181,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,186,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,191,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,196,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,201,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,206,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,211,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  box p=-205,216,1342 s=10.4,5.1,10.4 mat=23
+    t≈1090 m  cylinder p=-205,225,1342 s=7,12.5,7 mat=23
+    t≈1090 m  cylinder p=-205,235,1342 s=2.5,7.8,2.2 mat=0
+    t≈1090 m  bevel p=-205,240,1342 s=2.3,1.7,1.7 mat=0
+    t≈1090 m  sphere p=-205,241,1342 s=1.5,1.7,1.5 mat=0
+    t≈1090 m  sphere p=-204,238,1343 s=0.9,1.1,0.9 mat=0
+    t≈1090 m  cylinder p=-206,238,1341 s=0.3,2.4,0.3 mat=0
+
+### carte du corridor (case 96 m : T terrain activé, M mer, . vide) — x de -1600 à 700, z de -500 à 1700
+       -1600-1504-1408-1312-1216-1120-1024-928-832-736-640-544-448-352-256-160-64 32128224320416512608
+  -500  M  M  M  M  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  M  M  M  M  M  
+  -404  M  M  M  M  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  M  M  M  M  M  
+  -308  M  M  M  M  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  M  M  M  M  M  
+  -212  M  M  M  M  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  M  
+  -116  M  M  M  M  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  M  
+   -20  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  
+    76  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  
+   172  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  
+   268  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  
+   364  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  
+   460  M  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  
+   556  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+   652  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+   748  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+   844  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+   940  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1036  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1132  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1228  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1324  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1420  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1516  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
+  1612  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  T  .  
