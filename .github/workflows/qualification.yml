@@ -17,7 +17,10 @@ jobs:
   demarrage:
     name: Démarrage du jeu publié dans Chrome WebGPU
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    # 6 minutes était juste : l'installation apt (mesa-vulkan-drivers, xvfb) dérive selon la charge
+    # des runners et la page a grossi ; le run 48280423364 (0.2.452) a été annulé à 6 min 15 avec
+    # les 4 lots de suites verts. Le plafond ne relâche aucun contrôle : l'étape doit toujours réussir.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
