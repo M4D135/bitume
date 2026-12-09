@@ -1,6 +1,88 @@
 # BITUME — reprise courte
 
-## 9 décembre 2026, BITUME 0.2.453 en production — vagues autonomes multi-agents 1 et 2
+## 9 décembre 2026, BITUME 0.2.455 en production — vagues autonomes 3, 4 et 5 (multi-agents) et correctif du smoke d'intégration
+
+Directive permanente de David (« termine tout le backlog en toute autonomie », « multi agent c'est
+essentiel ») : dix lots d'agents supplémentaires, un worktree par lot, propriété de fichiers
+disjointe, intégration sérialisée. La production passe de 0.2.453 à 0.2.454.
+
+**Vague 3** : anti-coincage IA (`course.test.mjs` vert sur Spark sans assouplir une assertion — le
+rival 11 rampait à 0,1 m/s hors piste pendant 120 s, la rampe compte désormais pour le blocage) ;
+« Revoir » (L7 : anneau borné 758 400 octets, ralenti ×0,1–×4, caméras TV par le réalisateur,
+télémétrie) ; niveaux de réalisme (L11 : arcade/sport/simulation depuis les aides existantes) ;
+physique **p63** (adhérence de grêle par champ scalaire lu au pas de simulation — M2 clôturé —,
+vibreurs bombés/ondulés sous les roues et contact du pneu en trois points par roue — L10 —, maillage
+dessiné et 54 empreintes `solides-physx` inchangées) ; îlots BDTRE de Pietraporzio/Argentera
+réancrés (26 sur 27, 0 flottant, pieds enterrés 0,42–0,45 m, un îlot écarté par le garde-fou façade,
+garde anti-dérive `larche-ilots-ancrage` ajoutée).
+
+**Vague 4, physique p64** : piste vivante (L4 : carte de caoutchouc monde de cellules 3 m, dépôt au
+pas de simulation 120 Hz, éviction FIFO bornée à 32 768, adhérence par zone sous le contrat de l'eau
+et de la grêle — sous le seuil de trafic chaque bit reste p63 ; mesuré : tour moyen −0,5 %, contacts
+90→59, 0,52 ms/s pour douze voitures, témoin `determinisme-p64` scellé) ; L8 défis (épreuve de la
+semaine à graine ISO, échelles de carrière, fiche du pilote en lecture des records) + L9 commandes
+(volant par inclinaison du téléphone avec repli, gâchettes adaptatives si le navigateur les offre) ;
+fins Larche (clochers de Bersezio/Sambuco et borne du col ancrés au minimum du pourtour — 0,000 m de
+flottaison —, garde d'arêtes dégénérées : 78 aiguilles < 2 mm supprimées, silhouette ≤ 2 mm prouvée) ;
+bande grise de Marseille **diagnostiquée** : c'est le fort Saint-Nicolas vu à l'ombre sous le « jour »
+(matière 23, strates invisibles à 108 m) — capacité FERRO décrite au rapport marseille-grise §6, aucun
+correctif côté jeu prouvé.
+
+**Vague 5** : A4 — l'exposition du tunnel existait déjà (mesurée : cible 1,32 sous la voûte, lissage
+0,8 s) ; le vrai correctif côté jeu : les rétroviseurs reçoivent la luminance d'adaptation
+(`oeilGlace`, vue principale inchangée — 0 écart sur 72 images) ; le manque principal est moteur
+(`fx.brightness` ignoré par l'image en WebGL2 — preuve bit à bit, capacité au rapport a4-exposition
+§5) ; vinadio-place : 27 aiguilles < 2 mm sur 30 supprimées (les 3 restantes sont gelées dans la
+triangulation du fort), silhouette ≤ 2 mm démontrée numériquement ; S5 brume de chaleur — module
+`src/brume-chaleur.js` (cartes d'air chaud en matière fumée FERRO, été/soleil haut/sec, budget
+0–24 cartes par palier, tunnels exclus) câblé dans jeu.js ; la réfraction vraie du bitume sec exige
+une capacité FERRO (cahier des charges au rapport brume-chaleur §7).
+
+**Smoke d'intégration** (agent dédié sur la page construite, Chrome headless WebGL2) : les six
+raccords de la vague 5 sont sains dans la boucle de rendu réelle (brume force 0,906 avec témoin
+hiver à 0, grêle air/dépôt/fonte, `oeilGlace` en tunnel sans erreur, Revoir aux touches V, panel
+Défis et `noterDefis`, piste vivante p64) — et le fumage a découvert un défaut **préexistant** :
+les curseurs de maintien de rendu (`curseurMaintien`/`curseurMaintienRetro`, depuis 0.2.404,
+`db1dfd05`) n'étaient jamais bornés au changement de scène ; toute bascule d'un circuit riche
+(1 324 lots) vers un circuit pauvre (568 lots) lisait `lots[curseur].foret` hors tableau et tuait
+chaque frame (712 erreurs identiques en Chrome headless ; grand→petit plante, petit→grand non).
+Correctif : repli des deux curseurs avant la lecture dans `rendreImage` ; test de régression
+`verifications/curseurs-maintien.test.mjs` (bascule du smoke, balayage stable, cadence douce, et
+contrôle négatif : le corps d'avant correctif lève bien `TypeError`). Les sources changeant, la
+version montée à la construction est **0.2.455**.
+
+**Physique p64 : les records et fantômes repartent à zéro** (deux bumps le 9 décembre — p63 grêle et
+vibreurs, p64 piste vivante — conséquence documentée de la règle d'or AGENTS.md).
+
+CI : le lot 3/4 était rouge sur Ubuntu — diagnostic : la CI résout node 24 vers v24.24.0 (V8 autre
+que celui des fixtures p63/p64) et sans témoin scellé la comparaison des empreintes stockées court
+sur toute machine ; le design p62 (commit 82be8019) la limite à la machine d'origine quand un témoin
+existe. **p64 scellé** sur ce modèle (archive `replay-physx-ccb386f.json.gz`, champs
+temoin/plateforme/architecture/v8, carte d'archives) ; p63 reste archive non scellée (jamais
+exécutée depuis le bump p64). Lot 3 reproduit local : 81/81 vert. Le lot 2/4 rouge isolé du run
+suivant est un aléa de runner : 82/82 vert en local sur ce même commit, run de relance
+48404412568 vert sur les quatre lots et le démarrage Chrome.
+
+Qualification : suite complète Spark 323/327 — quatre rouges de seuil de temps (`decor`,
+`decor-allocation`, `effets-allocation`, `nappes-decor`) reproduits **rouges dès la base 56c2d0f1
+au calme** (Route-des-Cimes médiane 164,8 ms > 150, contre 78,7 ms au repos plus tôt ; 66 processus
+Chrome orphelins des agents de captures tués en chemin, load 42) : instabilité de machine
+documentée, aucune régression des lots — la CI est verte sur le même code. `simulation-sorties`
+réparée par tracé jumeau par contexte (p64 : deux états sur une même chaussée vivante se voient
+les dépôts) ; `curseurs-maintien` 4/4 avec contrôle négatif ; FERRO 0.3.52 (35 modules) ; build
+0.2.455 : 19 634 864 octets, sha256 `0797ac0f9ab41f86…`. Run final de la 0.2.455 : run
+48427643095. Déployé sur bitume.estrasse.fr (sha256 `0797ac0f…` vérifié par curl indépendant,
+salon actif) ; retour arrière vers 0.2.453 (`releases/237b8426…`) et 0.2.451 (`releases/9f38ef50…`)
+gardées sur amiga.
+
+**Signalé à David** : brume absente des rétroviseurs et de la vue J2 (choix assumé du lot S5, à
+valider) ; A5 double tampon et réfraction vraie = capacités FERRO à trancher ; atlas profonds T3 et
+mesures matérielles du banc en attente de GPU réel ; L9 à essayer sur téléphone réel. Rapports :
+[docs/reprise/rapports/](docs/reprise/) (physique-p63, piste-vivante, jeu-replay, defis-commandes,
+larche-ilotfix, larche-fins, vinadio-aiguilles, marseille-grise, a4-exposition, brume-chaleur),
+[MEGA-LISTE](docs/reprise/MEGA-LISTE-2026-11-29.md).
+
+## 9 décembre 2026, vagues autonomes 1 et 2 — BITUME 0.2.453 en production
 
 Chantier autonome demandé par David (« termine tout le backlog en toute autonomie », « multi agent
 c'est essentiel ») : dix lots d'agents en deux vagues, un worktree git par agent, propriété de

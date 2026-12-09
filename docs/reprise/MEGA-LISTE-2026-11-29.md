@@ -24,13 +24,50 @@ T4 mélèze (Baïkal) + palmiers (Corail) + rotation/marbrure de l'atlas des imp
 d'après les vrais lieux (Vieux-Port, MuCEM, forts, Pharo, NDG, Vélodrome, Cinq-Avenues, Le Panier,
 Joliette).
 
-Reste ouvert de cette liste : S5 brume de chaleur (passe d'image), L4 piste vivante, L7 à L11,
-A4 exposition automatique, A5 double tampon (FERRO), adhérence directe sur grêlons (p63), variantes
-profondes de l'atlas T3, mesures matérielles du banc (machines de David : le Mac a été mis de côté,
-david-pc injoignable au 9 décembre), X3 pilote éjecté en piste et R5 GT Turbo (décisions David),
-Sainte-Croix à Marseille (non situé le long du parcours — à trancher), îlots BDTRE de
-Pietraporzio/Argentera à recalé (constat du lot vinadio-place), `course.test.mjs` rouge préexistant
-sur Spark (rival coincé hors piste, diagnostic au rapport d'intégration — CI Ubuntu verte).
+Vague 3 (3 lots) : anti-coincage IA (course.test.mjs vert sur Spark sans assouplir une assertion) +
+« Revoir » (L7 : ralenti, caméras TV, retour arrière, télémétrie) + niveaux de réalisme (L11) ;
+physique p63 (adhérence de grêle par champ scalaire — M2 clôturé —, vibreurs bombés/ondulés et
+contact du pneu en trois points par roue — L10) ; îlots BDTRE de Pietraporzio/Argentera réancrés
+(26/27, un écarté par le garde-fou façade, garde anti-dérive ajoutée).
+
+Vague 4 (4 lots, physique p64) : L4 piste vivante (carte de caoutchouc monde, adhérence par zone,
+témoin determinisme-p64 scellé) ; L8 défis (épreuve de la semaine à graine ISO, échelles de
+carrière, fiche du pilote) + L9 commandes (volant par inclinaison du téléphone, gâchettes
+adaptatives si le navigateur les offre) ; fins Larche (clochers et borne du col ancrés au minimum
+du pourtour, garde d'arêtes dégénérées du faîtage) ; bande grise de Marseille DIAGNOSTIQUÉE :
+c'est le fort Saint-Nicolas vu à l'ombre sous le « jour » (matière 23, strates invisibles à 108 m)
+— capacité FERRO décrite au rapport marseille-grise §6, aucun correctif jeu prouvé.
+
+Vague 5 (3 lots) : A4 exposition automatique — l'adaptation du tunnel existait déjà (mesurée) ;
+correctif jeu : les rétroviseurs reçoivent désormais la luminance d'adaptation (oeilGlace) ; le
+manque principal est moteur (fx.brightness ignoré par l'image en WebGL2 — preuve bit à bit,
+capacité décrite au rapport a4-exposition §5) ; aiguilles < 2 mm de vinadio-place supprimées
+(27/30, les 3 restantes gelées dans la triangulation du fort) ; S5 brume de chaleur — module
+src/brume-chaleur.js (cartes d'air chaud en matière fumée, été/soleil/sec, budget par palier)
+câblé dans jeu.js ; la réfraction vraie du bitume sec exige une capacité FERRO (cahier des charges
+au rapport brume-chaleur §7).
+
+Intégration (smoke) : la page construite est fumée en Chrome headless — les six raccords de la
+vague 5 sont sains (brume force 0,906 avec témoin hiver à 0, grêle air/dépôt/fonte, `oeilGlace`
+tunnel, Revoir aux touches V, panel Défis + `noterDefis`, piste vivante p64) ; un défaut PRÉEXISTANT
+(0.2.404, `db1dfd05`) y est découvert et corrigé : les curseurs de maintien de rendu n'étaient pas
+bornés au changement de scène — bascule grand→petit (1 324 → 568 lots) lisant hors tableau, chaque
+frame tuée (712 erreurs en Chrome headless, chemins publics du menu atteignables). Correctif + test
+de régression à contrôle négatif (`verifications/curseurs-maintien.test.mjs`). Build 0.2.455.
+
+**Physique p64 : les records et fantômes repartent à zéro** (deux bumps le 9 décembre : p63 grêle
+et vibreurs, p64 piste vivante — conséquence documentée de la règle d'or AGENTS.md).
+
+Reste ouvert de cette liste : A5 double tampon des bascules (FERRO — à mesurer d'abord : les lots
+0.2.400/401 préparent déjà les décors au raccord), réfraction vraie du bitume (capacité FERRO,
+rapports marseille-grise §6 et brume-chaleur §7), fx.brightness WebGL2 (capacité moteur, rapport
+a4-exposition §5), variantes profondes de l'atlas T3 (jugement sur GPU réel), les 3 aiguilles gelées
+du fort de Vinadio (triangulation figée), mesures matérielles du banc de fluidité (machines de
+David), X3 pilote éjecté en piste et R5 GT Turbo (décisions David), Sainte-Croix à Marseille (non
+situé le long du parcours), pluie d'été manuelle climatée (assumé grele-suite, à dire si le Manuel
+doit rester strict), brume sur rétroviseurs et vue J2 (choix assumé du lot S5, à valider par David),
+essai manette/téléphone réel des commandes L9, essais iPhone physique et Xbox Edge (machines de
+David).
 
 ## 4 décembre · Imposteurs octaédriques des arbres lointains, T3 (0.2.445 en production)
 
@@ -169,7 +206,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | 12 | V1 | Marseille d'après les vrais lieux | Fait 9 décembre (0.2.453) : Vieux-Port, MuCEM, forts Saint-Nicolas/Saint-Jean, Pharo, NDG, Vélodrome, Cinq-Avenues, Le Panier, Joliette relevés (OSM/BDTRE) ; Sainte-Croix non situé le long du parcours — à trancher avec David. [Rapport](rapports/marseille-reel-2026-12-09/RAPPORT.md) |
 | 13 | V2 | Larche–Vinadio d'après les vrais lieux, arrivée sur la place de Vinadio | Fait 9 décembre (0.2.453) : arrivée déplacée sur la Piazza Vittorio Veneto (s = 31 851,8), 62 bâtiments BDTRE/OSM, église, fort, parkings, station ; faux fort retiré. [Rapport](rapports/vinadio-place-2026-12-09/RAPPORT.md) |
 | 14 | P1 et suivants | Effets « film » sur le GPU : A1 à A5 de `ALLEGEMENT-2026-11-28.md`, puis la suite | A1 déjà présent (filtrage spéculaire). A2 et A3 en 0.2.375 (lumière diffuse du ciel et vernis). A4 et A5 ouverts. |
-| 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | S1/S2/S3/S4/M2 faits 9 décembre (0.2.452) : climat par saison, grêle fondante (air, tapis, fonte en eau, Route sans fin en 0.2.453), automne feuilles au sol envolées, printemps fleuri, hiver bonhommes/sapins illuminés, fanions d'été. Reste : S5 brume de chaleur (passe d'image, étude). |
+| 15 | S1, M2, S2 à S5 | Climat selon la saison, grêle, les quatre saisons | S1 à S4 + M2 faits le 9 décembre (0.2.452–453) ; S5 brume de chaleur : module câblé le 9 décembre (cartes d'air chaud, été/soleil/sec) — la réfraction vraie exige une capacité FERRO (rapport brume-chaleur §7), jugement visuel à David. |
 | 16 | F1 | Fumée des pneus sans boules ; anneau de l'onde de choc des explosions (FERRO) | Fait 9 décembre (0.2.452) : fumée en grumeaux irréguliers déchirés (plus de sphères), deux anneaux d'onde de choc par explosion (sol 0,95 s, air 0,6 s), objets du moteur, aucun solide PhysX. |
 | 17 | G5 à G7 | 205 : conducteur et rétroviseur intérieur, vernis, feu moteur à l'avant, aperçu tournant dans le menu | caduc — la 205 est retirée du jeu le 4 décembre (David : « vire les 205 et choix vehicule, c nase on reste sur des F1 »), le lot est clos sans suite |
 
@@ -221,7 +258,7 @@ Légende : **Fait** (version) · **En partie** · **À faire** · **Attend David
 | « ça fait trop quadrillage regulier les gouttes sur ecran, faudra rendre ça plus realiste random » | Fait 0.2.357 | — |
 | « pluie plus intense il faut au moins 3 niveauw de pluie dont un vraiment enervé et aussi de la grele avec grelons visibles en l'air et au sol . fonte aussi en eau au bout d'un certain temps, s'appliquer sur le climat lenjour nuit les saisons et vegetation faune flore, environnement impressionant et massifs, effet wahou a chaque circuit » ; « oui tu fais genre les 4 saisons avec un climat différent selon saison etc » | Déluge : Fait 0.2.357 (M1). Grêle et climat par saison : À faire | M2, S1 |
 | Saisons : feuilles d'automne au sol « qui s'envolent au passage de la voiture », printemps « plein de fleurs partout », hiver enneigé avec « bonhommes de neiges » et « sapins de noel guirlandes lumineuses », été avec public « en tshirt short lunettes de soleil » et « vagues de chaleur » ; « eté guirlande en mode fete d'eté avec les triangles » | À faire. Fiche : `SAISONS-METEO-2026-11-28.md` | S2 à S5 |
-| « go piller vampiriser toutes les bonnes idees et features ! » (LibreCorsa : idées seulement, ni code ni données) | L1 départ lancé et L2 caméra vivante : Fait 0.2.356. L3 : en partie (M1). L5 drapeaux et L6 tableau de bord : Fait 9 décembre (0.2.453). L4, L7 à L11 : À faire | `LIBRECORSA-IDEES-2026-11-28.md` |
+| « go piller vampiriser toutes les bonnes idees et features ! » (LibreCorsa : idées seulement, ni code ni données) | L1 à L11 : **tous faits** — L1/L2 0.2.356, L3 en partie (M1), L4 piste vivante p64, L5 drapeaux + L6 tableau de bord 0.2.453, L7 « Revoir », L8 défis, L9 commandes (inclinaison téléphone, gâchettes adaptatives), L10 vibreurs bombés + contact multi-points p63, L11 niveaux de réalisme — lots du 9 décembre | `LIBRECORSA-IDEES-2026-11-28.md` |
 | 205 GTI : « menu choix du vehicule », « fais plusieurs couleurs, si on choisit la gti on peut pas jouer avec d'autres f1, que des gti », « il faut une nouvelle gestion du vehicule car c'est pas une f1 » | Menu, six teintes, grille 100 % GTI : Fait 0.2.361. Conduite propre : Fait 0.2.369 | G4 à G7 (`205-GTI-LOTS-2026-11-28.md`) |
 | « Renalt 5 GT 3 » ; « la 205 GTI et La R5 c'est pas à toi de les modéliser, chagpt s'en charge et les posera sur le dépot git » | Attend David : confirmer la R5 GT Turbo, puis son modèle sur le dépôt | — |
 | « je suis en cours d'amélioration du modele de la 205 GTI avec chatgpt, attend et prend en compte toutes mes autres demande faites sur l'app claude ios » | Les demandes arrivées dans cette session sont ici. Une demande faite seulement dans une conversation de l'app, sans passer par ici, n'est pas visible | Attend David : la recopier ici si elle manque |
