@@ -1,0 +1,1086 @@
+{
+  "horodatage": "2026-12-09T04:14:40.835Z",
+  "url": "file:///home/m4d135/work/bitume-agents/banc-fluidite/dist/bitume.html?moteur=webgl2",
+  "machine": {
+    "plateforme": "linux",
+    "architecture": "arm64",
+    "noeud": "v24.18.0",
+    "hote": "spark-5fc3"
+  },
+  "parametres": {
+    "angle": "swiftshader",
+    "taille": [
+      800,
+      600
+    ],
+    "gel": 100,
+    "ralentissementCPU": 1,
+    "duree": 6,
+    "chauffe": 1,
+    "scenarios": 4
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "backend": "webgl2",
+    "gpu": null,
+    "logiciel": false,
+    "chronometrageGpu": true,
+    "resolution": [
+      800,
+      600
+    ],
+    "fenetre": [
+      800,
+      600,
+      1
+    ],
+    "visible": true
+  },
+  "jeu": {
+    "version": "V0.2.451",
+    "profilAuTitre": {
+      "gpuModeste": false,
+      "profil": {
+        "palier": "medium",
+        "libelle": "Moyenne",
+        "qualite": "medium",
+        "rendu": {
+          "msaa": 4,
+          "shadowMapScale": 1,
+          "vignette": 0.59,
+          "bloomThreshold": [
+            0.56,
+            0.86
+          ],
+          "resolution": 1,
+          "plafondPixels": null
+        },
+        "effets": {
+          "ombres": true,
+          "pcss": false,
+          "halo": true,
+          "reflets": false,
+          "retroImages": true
+        },
+        "optimisations": {
+          "foveal": true,
+          "raycast": true
+        },
+        "faune": "medium",
+        "groundCover": {
+          "density": [
+            10,
+            22,
+            0.125
+          ],
+          "distance": [
+            26,
+            44
+          ]
+        },
+        "windStrength": 1,
+        "decor": {
+          "matieres": true,
+          "vegetation": true,
+          "vegetationQualite": "medium",
+          "horizon": "etendu",
+          "decorCinema": true,
+          "foule": true
+        },
+        "lod": {
+          "bascule": 520
+        },
+        "secondaires": {
+          "retroviseurs": {
+            "glaces": 2,
+            "hz": 15
+          },
+          "partage": {
+            "hz": 30
+          }
+        }
+      },
+      "palier": 0,
+      "ancre": "medium"
+    }
+  },
+  "scenarios": [
+    {
+      "genre": "course",
+      "circuit": "forets-du-pacifique",
+      "circuitNom": "Circuit des Longues Ombres",
+      "meteo": "sec",
+      "saison": "ete",
+      "qualite": "low",
+      "vue": "cockpit",
+      "retro": "oui",
+      "depart": 800,
+      "vitesse": 44,
+      "graine": 17017,
+      "etatFinal": {
+        "phase": "course",
+        "termine": false,
+        "v": 43.5,
+        "s": 1240,
+        "tours": 0
+      },
+      "tunnel": {
+        "present": false
+      },
+      "preparationMs": 2788.9,
+      "chauffeMs": 1000,
+      "dureeMs": 6234.7,
+      "intervalles": {
+        "n": 7,
+        "p50": 141.5,
+        "p95": 502.9,
+        "p99": 502.9,
+        "max": 502.9,
+        "plus50": 5,
+        "plus100": 5,
+        "auDela": 5
+      },
+      "nbGels": 9,
+      "gels": [
+        {
+          "quoi": "tache-longue",
+          "ms": 3092.2,
+          "s": 1210
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 5797.8,
+          "s": 1226
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 492,
+          "s": 1235
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 130.2,
+          "s": 1240
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 502.9,
+          "s": 1240,
+          "t": 503,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 131.4,
+          "s": 1240,
+          "t": 634,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 188.3,
+          "s": 1240,
+          "t": 823,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 225.5,
+          "s": 1240,
+          "t": 1108,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 141.5,
+          "s": 1240,
+          "t": 1249,
+          "couvert": false
+        }
+      ],
+      "evenementsCouvert": [],
+      "froid": null,
+      "creations": {
+        "seance": 120,
+        "images": 11,
+        "parImage": 10.909
+      },
+      "gpuPrincipal": null,
+      "requetesGpuPerdues": null,
+      "version": "V0.2.451",
+      "ecran": "course",
+      "profil": {
+        "palier": "low",
+        "libelle": "Légère",
+        "qualite": "low",
+        "rendu": {
+          "msaa": 0,
+          "shadowMapScale": 1,
+          "vignette": 0.59,
+          "bloomThreshold": [
+            0.56,
+            0.86
+          ],
+          "resolution": 0.8,
+          "plafondPixels": null
+        },
+        "effets": {
+          "ombres": false,
+          "pcss": false,
+          "halo": false,
+          "reflets": false,
+          "retroImages": false
+        },
+        "optimisations": {
+          "foveal": true,
+          "raycast": true
+        },
+        "faune": "low",
+        "groundCover": {
+          "density": [
+            6,
+            14,
+            0.125
+          ],
+          "distance": [
+            18,
+            32
+          ]
+        },
+        "windStrength": 1,
+        "decor": {
+          "matieres": false,
+          "vegetation": false,
+          "vegetationQualite": "off",
+          "horizon": "couloir",
+          "decorCinema": true,
+          "foule": false
+        },
+        "lod": {
+          "bascule": 380
+        },
+        "secondaires": {
+          "retroviseurs": {
+            "glaces": 0,
+            "hz": 0
+          },
+          "partage": {
+            "hz": 30
+          }
+        }
+      },
+      "qualifiable": true,
+      "motifNonQualifiable": null,
+      "fenetre": [
+        800,
+        600,
+        1
+      ],
+      "bruts": [
+        502.9,
+        131.4,
+        188.3,
+        26.6,
+        33.1,
+        225.5,
+        141.5
+      ]
+    },
+    {
+      "genre": "tunnel",
+      "circuit": "route-des-cimes",
+      "circuitNom": "Lacets de l’Aiglière",
+      "meteo": "sec",
+      "saison": "ete",
+      "retro": "oui",
+      "depart": 4216.56945810762,
+      "vitesse": 28,
+      "graine": 17017,
+      "etatFinal": {
+        "phase": "course",
+        "termine": false,
+        "v": 51,
+        "s": 5614,
+        "tours": 0
+      },
+      "tunnel": {
+        "present": true,
+        "segments": [
+          {
+            "debut": 4277,
+            "fin": 4581,
+            "type": "tunnel"
+          }
+        ]
+      },
+      "preparationMs": 4548.4,
+      "chauffeMs": 1000,
+      "dureeMs": 15211.9,
+      "intervalles": {
+        "n": 4,
+        "p50": 1879.7,
+        "p95": 5327.6,
+        "p99": 5327.6,
+        "max": 5327.6,
+        "plus50": 4,
+        "plus100": 4,
+        "auDela": 4
+      },
+      "nbGels": 8,
+      "gels": [
+        {
+          "quoi": "tache-longue",
+          "ms": 4861.7,
+          "s": 5018
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 192,
+          "s": 5247
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 3868.5,
+          "s": 5405
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 5329.3,
+          "s": 5557
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 5327.6,
+          "s": 5614,
+          "t": 5328,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 2269.9,
+          "s": 5614,
+          "t": 7598,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 1576.8,
+          "s": 5614,
+          "t": 9174,
+          "couvert": false
+        },
+        {
+          "quoi": "intervalle",
+          "ms": 1879.7,
+          "s": 5614,
+          "t": 11054,
+          "couvert": false
+        }
+      ],
+      "evenementsCouvert": [],
+      "froid": null,
+      "creations": {
+        "seance": 138,
+        "images": 7,
+        "parImage": 19.714
+      },
+      "gpuPrincipal": null,
+      "requetesGpuPerdues": null,
+      "version": "V0.2.451",
+      "ecran": "course",
+      "profil": {
+        "palier": "high",
+        "libelle": "Fine",
+        "qualite": "high",
+        "rendu": {
+          "msaa": 4,
+          "shadowMapScale": 2,
+          "vignette": 0.59,
+          "bloomThreshold": [
+            0.5,
+            0.8
+          ],
+          "resolution": 1,
+          "plafondPixels": null
+        },
+        "effets": {
+          "ombres": true,
+          "pcss": true,
+          "halo": true,
+          "reflets": true,
+          "retroImages": true
+        },
+        "optimisations": {
+          "foveal": true,
+          "raycast": true
+        },
+        "faune": "high",
+        "groundCover": {
+          "density": [
+            26,
+            44,
+            0.2
+          ],
+          "distance": [
+            58,
+            92
+          ]
+        },
+        "windStrength": 1,
+        "decor": {
+          "matieres": true,
+          "vegetation": true,
+          "vegetationQualite": "high",
+          "horizon": "complet",
+          "decorCinema": false,
+          "foule": true
+        },
+        "lod": {
+          "bascule": 1250
+        },
+        "secondaires": {
+          "retroviseurs": {
+            "glaces": 2,
+            "hz": 30
+          },
+          "partage": {
+            "hz": 60
+          }
+        }
+      },
+      "qualifiable": true,
+      "motifNonQualifiable": null,
+      "fenetre": [
+        800,
+        600,
+        1
+      ],
+      "bruts": [
+        5327.6,
+        2269.9,
+        1576.8,
+        1879.7
+      ]
+    },
+    {
+      "genre": "froid",
+      "circuit": "forets-du-pacifique",
+      "circuitNom": "Circuit des Longues Ombres",
+      "meteo": "sec",
+      "saison": "ete",
+      "retro": "oui",
+      "depart": 800,
+      "vitesse": 44,
+      "graine": 17017,
+      "etatFinal": {
+        "phase": "course",
+        "termine": false,
+        "v": 45.9,
+        "s": 1339,
+        "tours": 0
+      },
+      "tunnel": {
+        "present": false
+      },
+      "preparationMs": 4760.1,
+      "chauffeMs": 0,
+      "dureeMs": 6233.1,
+      "intervalles": null,
+      "nbGels": 3,
+      "gels": [
+        {
+          "quoi": "tache-longue",
+          "ms": 2267.4,
+          "s": 800
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 1576.3,
+          "s": 800
+        },
+        {
+          "quoi": "tache-longue",
+          "ms": 1878.3,
+          "s": 800
+        }
+      ],
+      "evenementsCouvert": [],
+      "froid": null,
+      "creations": {
+        "seance": 24,
+        "images": 2,
+        "parImage": 12
+      },
+      "gpuPrincipal": null,
+      "requetesGpuPerdues": null,
+      "version": "V0.2.451",
+      "ecran": "course",
+      "profil": {
+        "palier": "high",
+        "libelle": "Fine",
+        "qualite": "high",
+        "rendu": {
+          "msaa": 4,
+          "shadowMapScale": 2,
+          "vignette": 0.59,
+          "bloomThreshold": [
+            0.5,
+            0.8
+          ],
+          "resolution": 1,
+          "plafondPixels": null
+        },
+        "effets": {
+          "ombres": true,
+          "pcss": true,
+          "halo": true,
+          "reflets": true,
+          "retroImages": true
+        },
+        "optimisations": {
+          "foveal": true,
+          "raycast": true
+        },
+        "faune": "high",
+        "groundCover": {
+          "density": [
+            26,
+            44,
+            0.2
+          ],
+          "distance": [
+            58,
+            92
+          ]
+        },
+        "windStrength": 1,
+        "decor": {
+          "matieres": true,
+          "vegetation": true,
+          "vegetationQualite": "high",
+          "horizon": "complet",
+          "decorCinema": false,
+          "foule": true
+        },
+        "lod": {
+          "bascule": 1250
+        },
+        "secondaires": {
+          "retroviseurs": {
+            "glaces": 2,
+            "hz": 30
+          },
+          "partage": {
+            "hz": 60
+          }
+        }
+      },
+      "qualifiable": false,
+      "motifNonQualifiable": "trop peu d'images",
+      "fenetre": [
+        800,
+        600,
+        1
+      ],
+      "bruts": []
+    },
+    {
+      "genre": "sans-fin",
+      "distance": 550,
+      "departAbsolu": 232,
+      "limite": 120,
+      "meteo": "sec",
+      "saison": "ete",
+      "qualite": "low",
+      "vue": "cockpit",
+      "dureeMs": 121104.3,
+      "intervalles": {
+        "n": 87,
+        "p50": 1316.7,
+        "p95": 1683.3,
+        "p99": 1916.6,
+        "max": 1916.6,
+        "plus50": 87,
+        "plus100": 87,
+        "auDela": 87
+      },
+      "nbGels": 87,
+      "gels": [
+        {
+          "ms": 1300,
+          "s": 7,
+          "t": 2550
+        },
+        {
+          "ms": 1266.6,
+          "s": 10,
+          "t": 3817
+        },
+        {
+          "ms": 1266.7,
+          "s": 14,
+          "t": 5083
+        },
+        {
+          "ms": 1350,
+          "s": 18,
+          "t": 6433
+        },
+        {
+          "ms": 1299.9,
+          "s": 22,
+          "t": 7733
+        },
+        {
+          "ms": 1333.2,
+          "s": 26,
+          "t": 9067
+        },
+        {
+          "ms": 1233.3,
+          "s": 30,
+          "t": 10300
+        },
+        {
+          "ms": 1250,
+          "s": 34,
+          "t": 11550
+        },
+        {
+          "ms": 1316.6,
+          "s": 39,
+          "t": 12866
+        },
+        {
+          "ms": 1266.6,
+          "s": 43,
+          "t": 14133
+        },
+        {
+          "ms": 1299.9,
+          "s": 47,
+          "t": 15433
+        },
+        {
+          "ms": 1316.6,
+          "s": 52,
+          "t": 16750
+        },
+        {
+          "ms": 1266.7,
+          "s": 56,
+          "t": 18016
+        },
+        {
+          "ms": 1316.6,
+          "s": 61,
+          "t": 19333
+        },
+        {
+          "ms": 1316.7,
+          "s": 66,
+          "t": 20650
+        },
+        {
+          "ms": 1333.2,
+          "s": 71,
+          "t": 21983
+        },
+        {
+          "ms": 1300,
+          "s": 76,
+          "t": 23283
+        },
+        {
+          "ms": 1349.9,
+          "s": 81,
+          "t": 24633
+        },
+        {
+          "ms": 1399.9,
+          "s": 86,
+          "t": 26033
+        },
+        {
+          "ms": 1300,
+          "s": 91,
+          "t": 27333
+        },
+        {
+          "ms": 1449.9,
+          "s": 96,
+          "t": 28782
+        },
+        {
+          "ms": 1299.9,
+          "s": 102,
+          "t": 30082
+        },
+        {
+          "ms": 1283.4,
+          "s": 107,
+          "t": 31366
+        },
+        {
+          "ms": 1299.9,
+          "s": 112,
+          "t": 32666
+        },
+        {
+          "ms": 1266.6,
+          "s": 118,
+          "t": 33932
+        },
+        {
+          "ms": 1266.6,
+          "s": 124,
+          "t": 35199
+        },
+        {
+          "ms": 1333.3,
+          "s": 129,
+          "t": 36532
+        },
+        {
+          "ms": 1450,
+          "s": 135,
+          "t": 37982
+        },
+        {
+          "ms": 1399.9,
+          "s": 141,
+          "t": 39382
+        },
+        {
+          "ms": 1450,
+          "s": 147,
+          "t": 40832
+        },
+        {
+          "ms": 1433.2,
+          "s": 153,
+          "t": 42265
+        },
+        {
+          "ms": 1616.6,
+          "s": 159,
+          "t": 43882
+        },
+        {
+          "ms": 1666.6,
+          "s": 165,
+          "t": 45548
+        },
+        {
+          "ms": 1616.6,
+          "s": 171,
+          "t": 47165
+        },
+        {
+          "ms": 1350,
+          "s": 177,
+          "t": 48515
+        },
+        {
+          "ms": 1383.2,
+          "s": 183,
+          "t": 49898
+        },
+        {
+          "ms": 1566.6,
+          "s": 190,
+          "t": 51465
+        },
+        {
+          "ms": 1533.3,
+          "s": 196,
+          "t": 52998
+        },
+        {
+          "ms": 1583.2,
+          "s": 202,
+          "t": 54581
+        },
+        {
+          "ms": 1583.3,
+          "s": 209,
+          "t": 56165
+        },
+        {
+          "ms": 1566.7,
+          "s": 215,
+          "t": 57731
+        },
+        {
+          "ms": 1616.6,
+          "s": 222,
+          "t": 59348
+        },
+        {
+          "ms": 1599.9,
+          "s": 229,
+          "t": 60948
+        },
+        {
+          "ms": 1583.3,
+          "s": 235,
+          "t": 62531
+        },
+        {
+          "ms": 1683.3,
+          "s": 242,
+          "t": 64214
+        },
+        {
+          "ms": 1733.2,
+          "s": 249,
+          "t": 65948
+        },
+        {
+          "ms": 1566.6,
+          "s": 256,
+          "t": 67514
+        },
+        {
+          "ms": 1833.3,
+          "s": 262,
+          "t": 69348
+        },
+        {
+          "ms": 1916.6,
+          "s": 269,
+          "t": 71264
+        },
+        {
+          "ms": 1766.5,
+          "s": 276,
+          "t": 73031
+        },
+        {
+          "ms": 1566.7,
+          "s": 283,
+          "t": 74597
+        },
+        {
+          "ms": 1666.5,
+          "s": 290,
+          "t": 76264
+        },
+        {
+          "ms": 1400,
+          "s": 297,
+          "t": 77664
+        },
+        {
+          "ms": 1349.9,
+          "s": 304,
+          "t": 79014
+        },
+        {
+          "ms": 1366.7,
+          "s": 311,
+          "t": 80380
+        },
+        {
+          "ms": 1299.9,
+          "s": 318,
+          "t": 81680
+        },
+        {
+          "ms": 1283.3,
+          "s": 325,
+          "t": 82964
+        },
+        {
+          "ms": 1333.3,
+          "s": 332,
+          "t": 84297
+        },
+        {
+          "ms": 1316.6,
+          "s": 339,
+          "t": 85614
+        },
+        {
+          "ms": 1299.9,
+          "s": 346,
+          "t": 86913
+        }
+      ],
+      "bascules": [],
+      "elimine": false,
+      "ouvrier": true,
+      "flux": {
+        "reception": 11.9,
+        "messages": 67,
+        "repli": 0,
+        "repliEtapes": {},
+        "etapes": {}
+      },
+      "creations": {
+        "seance": 928,
+        "images": 171,
+        "parImage": 5.427
+      },
+      "version": "V0.2.451",
+      "profil": {
+        "palier": "medium",
+        "libelle": "Moyenne",
+        "qualite": "medium",
+        "rendu": {
+          "msaa": 4,
+          "shadowMapScale": 1,
+          "vignette": 0.59,
+          "bloomThreshold": [
+            0.56,
+            0.86
+          ],
+          "resolution": 1,
+          "plafondPixels": null
+        },
+        "effets": {
+          "ombres": true,
+          "pcss": false,
+          "halo": true,
+          "reflets": false,
+          "retroImages": true
+        },
+        "optimisations": {
+          "foveal": true,
+          "raycast": true
+        },
+        "faune": "medium",
+        "groundCover": {
+          "density": [
+            10,
+            22,
+            0.125
+          ],
+          "distance": [
+            26,
+            44
+          ]
+        },
+        "windStrength": 1,
+        "decor": {
+          "matieres": true,
+          "vegetation": true,
+          "vegetationQualite": "medium",
+          "horizon": "etendu",
+          "decorCinema": true,
+          "foule": true
+        },
+        "lod": {
+          "bascule": 520
+        },
+        "secondaires": {
+          "retroviseurs": {
+            "glaces": 2,
+            "hz": 15
+          },
+          "partage": {
+            "hz": 30
+          }
+        }
+      },
+      "qualifiable": true,
+      "bruts": [
+        1300,
+        1266.6,
+        1266.7,
+        1350,
+        1299.9,
+        1333.2,
+        1233.3,
+        1250,
+        1316.6,
+        1266.6,
+        1299.9,
+        1316.6,
+        1266.7,
+        1316.6,
+        1316.7,
+        1333.2,
+        1300,
+        1349.9,
+        1399.9,
+        1300,
+        1449.9,
+        1299.9,
+        1283.4,
+        1299.9,
+        1266.6,
+        1266.6,
+        1333.3,
+        1450,
+        1399.9,
+        1450,
+        1433.2,
+        1616.6,
+        1666.6,
+        1616.6,
+        1350,
+        1383.2,
+        1566.6,
+        1533.3,
+        1583.2,
+        1583.3,
+        1566.7,
+        1616.6,
+        1599.9,
+        1583.3,
+        1683.3,
+        1733.2,
+        1566.6,
+        1833.3,
+        1916.6,
+        1766.5,
+        1566.7,
+        1666.5,
+        1400,
+        1349.9,
+        1366.7,
+        1299.9,
+        1283.3,
+        1333.3,
+        1316.6,
+        1299.9,
+        1466.7,
+        1299.9,
+        1333.3,
+        1283.3,
+        1416.5,
+        1366.7,
+        1400,
+        1316.6,
+        1416.5,
+        1350,
+        1199.9,
+        1183.4,
+        1249.9,
+        1199.9,
+        1183.3,
+        1150,
+        1216.5,
+        1233.4,
+        1283.2,
+        1233.3,
+        1166.6,
+        1166.7,
+        1216.6,
+        1216.6,
+        1200,
+        1233.3,
+        1183.3
+      ]
+    }
+  ],
+  "limites": [
+    "Un banc non mesuré sur le matériel de David (Mac, PC, Xbox) ne prouve rien : ces chiffres sont ceux de la machine qui a lancé le banc."
+  ],
+  "erreurs": [],
+  "build": {
+    "sha256": "af2110f0c250922bc6621f3b82ed7db8fb39bf2817735d3475b7d9ec10f6410b",
+    "octets": 19345621
+  }
+}
