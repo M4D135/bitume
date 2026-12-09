@@ -1,0 +1,485 @@
+{
+  "sha256": null,
+  "conditions": {
+    "organique": true,
+    "qualite": "high",
+    "vegetation": true,
+    "vegetationQualite": "high",
+    "saison": "ete",
+    "decorProgressif": true,
+    "decorCinema": true,
+    "neigeVolume": true,
+    "solsProceduraux": true,
+    "matieres": true,
+    "horizon": "complet"
+  },
+  "circuits": [
+    {
+      "id": "forets-du-pacifique",
+      "graine": 11,
+      "physique": {
+        "statiques": "eba52293804e2570f1ed5c3274becf40eef0dd3e87ed323161ffa7cf84cf1988",
+        "terrain": "dd3fdd5580fdcf8b641d62cedf3da54bbdf37416fd3e5b60f4ceea52f037f7b2",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 667,
+      "alpins": 0,
+      "anciensBosquets": 3208,
+      "historique": 16707,
+      "parcelles": 19359,
+      "adultes": 96795,
+      "jeunes": 2381157,
+      "total": 2494659,
+      "brinsPrairie": 7822452,
+      "jeunesBrins": 782245200,
+      "brinsTotaux": 790067652,
+      "populationsPlantes": {
+        "brins": {
+          "base": 7822452,
+          "ajout": 782245200,
+          "total": 790067652
+        },
+        "fougeres": {
+          "base": 124,
+          "ajout": 12400,
+          "total": 12524
+        },
+        "fleurs": {
+          "base": 309,
+          "ajout": 30900,
+          "total": 31209
+        },
+        "taillis": {
+          "base": 433,
+          "ajout": 43300,
+          "total": 43733
+        }
+      }
+    },
+    {
+      "id": "marseille",
+      "graine": 313,
+      "physique": {
+        "statiques": "63f2041f834c699b1d7e623a9b9989930f6087a2b97304dbf2d7f64d62459b59",
+        "terrain": "10a2bcdf780f823d57dd4a84f92d11db57d44a907284101b00e0904824c5ecd4",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 0,
+      "alpins": 0,
+      "anciensBosquets": 580,
+      "historique": 2900,
+      "parcelles": 8515,
+      "adultes": 42575,
+      "jeunes": 1047345,
+      "total": 1092820,
+      "brinsPrairie": 7380264,
+      "jeunesBrins": 738026400,
+      "brinsTotaux": 745406664,
+      "populationsPlantes": {
+        "brins": {
+          "base": 7380264,
+          "ajout": 738026400,
+          "total": 745406664
+        },
+        "fougeres": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "fleurs": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "taillis": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "karst-et-lagon",
+      "graine": 131,
+      "physique": {
+        "statiques": "bf904b1a14b44baf60d3647a16960a591c172425fa405c6d32efb86b0db5e2c2",
+        "terrain": "d2e892e58d0b94175f170a208f139741a408a00ffcdd118247238bd8ae38f5f4",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 58,
+      "alpins": 0,
+      "anciensBosquets": 2716,
+      "historique": 13638,
+      "parcelles": 17323,
+      "adultes": 86615,
+      "jeunes": 2130729,
+      "total": 2230982,
+      "brinsPrairie": 6591066,
+      "jeunesBrins": 659106600,
+      "brinsTotaux": 665697666,
+      "populationsPlantes": {
+        "brins": {
+          "base": 6591066,
+          "ajout": 659106600,
+          "total": 665697666
+        },
+        "fougeres": {
+          "base": 76,
+          "ajout": 7600,
+          "total": 7676
+        },
+        "fleurs": {
+          "base": 196,
+          "ajout": 19600,
+          "total": 19796
+        },
+        "taillis": {
+          "base": 247,
+          "ajout": 24700,
+          "total": 24947
+        }
+      }
+    },
+    {
+      "id": "sierra",
+      "graine": 271,
+      "physique": {
+        "statiques": "1fe3ddd952097f420aee731b28ba87ae6d93c70a778e251a1a153e0441778026",
+        "terrain": "aa63b41b22a8b2718120738404873db0e807f2c4719ece818d63e1cb69cdea98",
+        "mobiles": "86c9c0be76e0daec95fe1226a28079c4c7a4bd178772dc83f676e558481bd8cf"
+      },
+      "arbresDeBord": 13,
+      "alpins": 0,
+      "anciensBosquets": 1394,
+      "historique": 6983,
+      "parcelles": 10350,
+      "adultes": 51750,
+      "jeunes": 1273050,
+      "total": 1331783,
+      "brinsPrairie": 4599574,
+      "jeunesBrins": 459957400,
+      "brinsTotaux": 464556974,
+      "populationsPlantes": {
+        "brins": {
+          "base": 4599574,
+          "ajout": 459957400,
+          "total": 464556974
+        },
+        "fougeres": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "fleurs": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "taillis": {
+          "base": 158,
+          "ajout": 15800,
+          "total": 15958
+        }
+      }
+    },
+    {
+      "id": "nord-atlantique",
+      "graine": 223,
+      "physique": {
+        "statiques": "7b81a5d672686909a81306791c3917c62f1554547071f623dcddce75d7d1cd48",
+        "terrain": "394e4861d483e1acdf7a45fbc2de8de2c3a71b3d60aaf9d5619dcca4165c343f",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 360,
+      "alpins": 0,
+      "anciensBosquets": 2360,
+      "historique": 12160,
+      "parcelles": 13689,
+      "adultes": 68445,
+      "jeunes": 1683747,
+      "total": 1764352,
+      "brinsPrairie": 7172254,
+      "jeunesBrins": 717225400,
+      "brinsTotaux": 724397654,
+      "populationsPlantes": {
+        "brins": {
+          "base": 7172254,
+          "ajout": 717225400,
+          "total": 724397654
+        },
+        "fougeres": {
+          "base": 60,
+          "ajout": 6000,
+          "total": 6060
+        },
+        "fleurs": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "taillis": {
+          "base": 239,
+          "ajout": 23900,
+          "total": 24139
+        }
+      }
+    },
+    {
+      "id": "route-des-cimes",
+      "graine": 181,
+      "physique": {
+        "statiques": "78aabcdc4f8f3b6061075e47a4745155319fe8b6550a9a9f1f55a634540295ec",
+        "terrain": "b6de4154a9f9ad595bfbb052d269cecf290324a84e425e5e0f42d55accaebad5",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 421,
+      "alpins": 0,
+      "anciensBosquets": 873,
+      "historique": 4786,
+      "parcelles": 3285,
+      "adultes": 16425,
+      "jeunes": 404055,
+      "total": 425266,
+      "brinsPrairie": 7709576,
+      "jeunesBrins": 770957600,
+      "brinsTotaux": 778667176,
+      "populationsPlantes": {
+        "brins": {
+          "base": 7709576,
+          "ajout": 770957600,
+          "total": 778667176
+        },
+        "fougeres": {
+          "base": 46,
+          "ajout": 4600,
+          "total": 4646
+        },
+        "fleurs": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "taillis": {
+          "base": 227,
+          "ajout": 22700,
+          "total": 22927
+        }
+      }
+    },
+    {
+      "id": "larche",
+      "graine": 210,
+      "physique": {
+        "statiques": "85fec32263ad80edad06bf3fad05530fe22053ca8a72a309e5e5e5ed43f2085d",
+        "terrain": "a8e5c2fd85953ac18db025472739b143c4ec16df27700647f9bc50b43f873a9b",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 497,
+      "alpins": 2449,
+      "anciensBosquets": 7213,
+      "historique": 39011,
+      "parcelles": 36649,
+      "adultes": 183245,
+      "jeunes": 4507827,
+      "total": 4730083,
+      "brinsPrairie": 10563008,
+      "jeunesBrins": 1056300800,
+      "brinsTotaux": 1066863808,
+      "populationsPlantes": {
+        "brins": {
+          "base": 10563008,
+          "ajout": 1056300800,
+          "total": 1066863808
+        },
+        "fougeres": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "fleurs": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "taillis": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "baikal",
+      "graine": 179,
+      "physique": {
+        "statiques": "d78e975636cc607306f9f778c01fe129b01bab6d9bd7819bc13a32ea36ea8d89",
+        "terrain": "ab3bd8338f2a0afe2102b9d2b4689c8f9303a12997fdc43fdedb611b844329f3",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 372,
+      "alpins": 0,
+      "anciensBosquets": 1607,
+      "historique": 8407,
+      "parcelles": 9998,
+      "adultes": 49990,
+      "jeunes": 1229754,
+      "total": 1288151,
+      "brinsPrairie": 5566170,
+      "jeunesBrins": 556617000,
+      "brinsTotaux": 562183170,
+      "populationsPlantes": {
+        "brins": {
+          "base": 5566170,
+          "ajout": 556617000,
+          "total": 562183170
+        },
+        "fougeres": {
+          "base": 42,
+          "ajout": 4200,
+          "total": 4242
+        },
+        "fleurs": {
+          "base": 157,
+          "ajout": 15700,
+          "total": 15857
+        },
+        "taillis": {
+          "base": 210,
+          "ajout": 21000,
+          "total": 21210
+        }
+      }
+    },
+    {
+      "id": "ovale-des-forges",
+      "graine": 347,
+      "physique": {
+        "statiques": "9b37a614a36c47249613c97e448a016e000dab64c9243f9df7843e81dfdccd08",
+        "terrain": "56b06b67baa85169da2ba25130d2722b32a4f3b446e4701de324a90aeddbbe4c",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 0,
+      "alpins": 0,
+      "anciensBosquets": 538,
+      "historique": 2690,
+      "parcelles": 2998,
+      "adultes": 14990,
+      "jeunes": 368754,
+      "total": 386434,
+      "brinsPrairie": 2041677,
+      "jeunesBrins": 204167700,
+      "brinsTotaux": 206209377,
+      "populationsPlantes": {
+        "brins": {
+          "base": 2041677,
+          "ajout": 204167700,
+          "total": 206209377
+        },
+        "fougeres": {
+          "base": 0,
+          "ajout": 0,
+          "total": 0
+        },
+        "fleurs": {
+          "base": 12,
+          "ajout": 1200,
+          "total": 1212
+        },
+        "taillis": {
+          "base": 116,
+          "ajout": 11600,
+          "total": 11716
+        }
+      }
+    },
+    {
+      "id": "grand-huit",
+      "graine": 359,
+      "physique": {
+        "statiques": "7fa17452fcad35bbadcf045f4e9f46be54319dfbb8394eb0df1ae20661078209",
+        "terrain": "9e9af820bcb2bb6a2b52c0c7b754562faae7acc9f7c5a9c8e3caa5c495cb7f25",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 397,
+      "alpins": 0,
+      "anciensBosquets": 496,
+      "historique": 2877,
+      "parcelles": 3876,
+      "adultes": 19380,
+      "jeunes": 476748,
+      "total": 499005,
+      "brinsPrairie": 3832138,
+      "jeunesBrins": 383213800,
+      "brinsTotaux": 387045938,
+      "populationsPlantes": {
+        "brins": {
+          "base": 3832138,
+          "ajout": 383213800,
+          "total": 387045938
+        },
+        "fougeres": {
+          "base": 68,
+          "ajout": 6800,
+          "total": 6868
+        },
+        "fleurs": {
+          "base": 166,
+          "ajout": 16600,
+          "total": 16766
+        },
+        "taillis": {
+          "base": 199,
+          "ajout": 19900,
+          "total": 20099
+        }
+      }
+    },
+    {
+      "id": "sans-fin",
+      "graine": 18496,
+      "physique": {
+        "statiques": "ebc1e257562c00e160bc4376281e270d55a2488a792ab9f4321bf1637470a833",
+        "terrain": "73f75163cb54b34085af3f92758b5f81a74f7ca27c9948b62e633e448f8ebcf9",
+        "mobiles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "arbresDeBord": 259,
+      "alpins": 0,
+      "anciensBosquets": 604,
+      "historique": 3279,
+      "parcelles": 2403,
+      "adultes": 12015,
+      "jeunes": 295569,
+      "total": 310863,
+      "brinsPrairie": 5484950,
+      "jeunesBrins": 548495000,
+      "brinsTotaux": 553979950,
+      "populationsPlantes": {
+        "brins": {
+          "base": 5484950,
+          "ajout": 548495000,
+          "total": 553979950
+        },
+        "fougeres": {
+          "base": 24,
+          "ajout": 2400,
+          "total": 2424
+        },
+        "fleurs": {
+          "base": 138,
+          "ajout": 13800,
+          "total": 13938
+        },
+        "taillis": {
+          "base": 189,
+          "ajout": 18900,
+          "total": 19089
+        }
+      },
+      "fenetre": {
+        "k0": 0,
+        "k1": 2,
+        "sOrigine": 0
+      }
+    }
+  ]
+}

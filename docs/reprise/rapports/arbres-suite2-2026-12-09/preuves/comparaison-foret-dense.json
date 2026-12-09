@@ -1,0 +1,118 @@
+{
+  "resume": {
+    "images": 3,
+    "deriveLuminanceMax": 0.0001,
+    "trianglesModifies": 0,
+    "appelsModifies": 0
+  },
+  "resultat": [
+    {
+      "fichier": "0000.png",
+      "luminanceMoyenne": {
+        "avant": 0.4712,
+        "apres": 0.4711,
+        "ecart": -0.0001
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4497,
+        "apres": 0.4496
+      },
+      "difference": {
+        "moyenne0a255": 0.451,
+        "fractionPixelsChangés": 0.0551,
+        "fractionPixelsChangés8": 0.019,
+        "canalMaximum": 86
+      },
+      "triangles": {
+        "avant": 6856946,
+        "apres": 6856946,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1181,
+        "apres": 1181,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5070,
+        "apres": 5070
+      },
+      "luminancePreuve": {
+        "avant": 0.5373000492011686,
+        "apres": 0.5374554373093741
+      }
+    },
+    {
+      "fichier": "0001.png",
+      "luminanceMoyenne": {
+        "avant": 0.4837,
+        "apres": 0.4837,
+        "ecart": -0.0001
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4481,
+        "apres": 0.448
+      },
+      "difference": {
+        "moyenne0a255": 0.475,
+        "fractionPixelsChangés": 0.0543,
+        "fractionPixelsChangés8": 0.0201,
+        "canalMaximum": 91
+      },
+      "triangles": {
+        "avant": 13078329,
+        "apres": 13078329,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1377,
+        "apres": 1377,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4067,
+        "apres": 4067
+      },
+      "luminancePreuve": {
+        "avant": 0.5748892243645688,
+        "apres": 0.57505798729122
+      }
+    },
+    {
+      "fichier": "0002.png",
+      "luminanceMoyenne": {
+        "avant": 0.4889,
+        "apres": 0.4889,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4603,
+        "apres": 0.4603
+      },
+      "difference": {
+        "moyenne0a255": 0.65,
+        "fractionPixelsChangés": 0.0782,
+        "fractionPixelsChangés8": 0.0276,
+        "canalMaximum": 81
+      },
+      "triangles": {
+        "avant": 4067679,
+        "apres": 4067679,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1529,
+        "apres": 1529,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 3629,
+        "apres": 3629
+      },
+      "luminancePreuve": {
+        "avant": 0.5105446047567265,
+        "apres": 0.5105401271786598
+      }
+    }
+  ]
+}
