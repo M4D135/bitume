@@ -1,0 +1,54 @@
+{
+ "coupe": "avant",
+ "qualite": "high",
+ "moment": "jour",
+ "images": [
+  {
+   "fichier": "avant--cockpit-jeu.jpg",
+   "pos": null,
+   "cible": null,
+   "vue": "jeu"
+  },
+  {
+   "fichier": "avant--route-basse.jpg",
+   "pos": [
+    -758.3,
+    0.6,
+    -439
+   ],
+   "cible": [
+    -700.3,
+    2.2,
+    -478.2
+   ]
+  },
+  {
+   "fichier": "avant--route-haute.jpg",
+   "pos": [
+    -758.2,
+    5.3,
+    -439
+   ],
+   "cible": [
+    -717,
+    1.3,
+    -467.2
+   ]
+  },
+  {
+   "fichier": "avant--poursuite-libre.jpg",
+   "pos": [
+    -764.5,
+    2.5,
+    -432.5
+   ],
+   "cible": [
+    -733.7,
+    0.4,
+    -456.2
+   ]
+  }
+ ],
+ "debug": null,
+ "erreurs": []
+}
