@@ -1,0 +1,618 @@
+ok quatre formes réutilisées, au plus 800 triangles au registre
+ok triangles finis, orientés, non dégénérés et tenus dans le cube des instances
+ok LOD vraiment simplifié ; détail retiré sous 0,4 pixel à la distance de référence
+ok 96 brins fins couvrent la tuile ; la simplification conserve chaque racine et chaque pointe
+ok Val-Brûlé reçoit un nombre borné de plantes et deux groupes au plus par lot
+ok aucun obstacle, arbre ou objet historique déplacé ou retiré
+ok nouvel asphalte seul, géométrie de chaussée et marquages inchangés
+ok plantes à l’écart de la chaussée, des stands et des glissières
+ok répartition déterministe et indépendante des autres générateurs
+ok Port-Sable et Haut-Col : la végétation est purement additive, le décor historique est intact
+ok le palier bas reproduit exactement l'existant : formes, comptes, placement et matière
+ok qualite optionnelle : une valeur inconnue retrouve le palier historique
+ok contrat GPU : rang constant par brin, racines fixes et exactement un huitième de brins lointains
+ok clairières sans brins, poches MAX très denses et coût inférieur à la 0.2.32
+ok un champ entièrement nu ne construit ni brin ni lot végétal
+ok surfaceHerbe existe en Off, refuse les routes et le tunnel et accepte une sortie réutilisable
+ok implantation déterministe et aucune nouvelle consommation du hasard du circuit
+{
+  "controles": 17,
+  "plantesHistoriques": {
+    "herbes": 124,
+    "fougeres": 0,
+    "fleurs": 0,
+    "taillis": 34,
+    "lots": 10,
+    "qualite": "low",
+    "brins": 1116,
+    "tuiles": 0,
+    "brinsTapis": 0,
+    "objetsHerbe": 124,
+    "brinsAccotements": 0,
+    "brinsTerrain": 0,
+    "aireAccotements": 0,
+    "aireTerrain": 0,
+    "aireNue": 0,
+    "aireRiche": 0,
+    "brinsRiches": 0
+  },
+  "erreursLod": {
+    "herbes": {
+      "metres": 0.021013878261790717,
+      "pixels": 0.03779699346016133
+    },
+    "taillis": {
+      "metres": 0.030015847563754975,
+      "pixels": 0.05398854889776867
+    },
+    "fougeres": {
+      "metres": 0.08195574962053627,
+      "pixels": 0.14741119625036112
+    },
+    "fleurs": {
+      "metres": 0.1899163979536993,
+      "pixels": 0.3415965754634417
+    },
+    "humus": {
+      "metres": 0.16198358989879955,
+      "pixels": 0.2913547233777801
+    },
+    "prairie": {
+      "metresAuRepos": 0.01131748756372653,
+      "trianglesParBrin": {
+        "proche": 6,
+        "loin": 2
+      }
+    }
+  },
+  "mesures": {
+    "foret": {
+      "medium": {
+        "brins": 661109,
+        "tuiles": 40627,
+        "lots": 1081,
+        "aireCouverte": 4008083.0687230346,
+        "couverture": 0.4871865215182905,
+        "brinsAccotements": 145920,
+        "brinsTerrain": 514784,
+        "erreurSol": 0,
+        "controlesSol": 0,
+        "instanceBufferBytes": 5200256,
+        "aireNue": 4218916.020315926,
+        "aireRiche": 2297214.412554772,
+        "brinsRiches": 398176,
+        "ratioBrins032": 0.39294561958674407,
+        "ratioInstances032": 0.4646643715759496,
+        "tuilesRichesProches": 0
+      },
+      "high": {
+        "brins": 2756531,
+        "tuiles": 40627,
+        "lots": 2386,
+        "aireCouverte": 4008083.0687230295,
+        "couverture": 0.4871865215182899,
+        "brinsAccotements": 622464,
+        "brinsTerrain": 2133392,
+        "erreurSol": 0,
+        "controlesSol": 0,
+        "instanceBufferBytes": 5200256,
+        "aireNue": 4218916.020315926,
+        "aireRiche": 2297214.412554772,
+        "brinsRiches": 1557040,
+        "ratioBrins032": 0.42198371909748394,
+        "ratioInstances032": 0.4646643715759496,
+        "tuilesRichesProches": 0
+      },
+      "ultra": {
+        "brins": 49556075,
+        "tuiles": 43100,
+        "lots": 3093,
+        "aireCouverte": 4008011.043447513,
+        "couverture": 0.4871777667737303,
+        "brinsAccotements": 13993568,
+        "brinsTerrain": 35561832,
+        "erreurSol": 0.0050000034057284815,
+        "controlesSol": 43100,
+        "instanceBufferBytes": 5516800,
+        "aireNue": 4218988.045591462,
+        "aireRiche": 2297422.7602022476,
+        "brinsRiches": 29642624,
+        "ratioBrins032": 0.3040054914267465,
+        "ratioInstances032": 0.4240957216515134,
+        "tuilesRichesProches": 4223,
+        "disques": [
+          {
+            "id": "0.2:-1",
+            "type": "reference",
+            "avant": 197,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.2:1",
+            "type": "reference",
+            "avant": 213,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.37:-1",
+            "type": "reference",
+            "avant": 221,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.37:1",
+            "type": "reference",
+            "avant": 197,
+            "brins": 745,
+            "facteur": 3.781725888324873,
+            "parMetreCarre": 59.28521630173101
+          },
+          {
+            "id": "0.53:-1",
+            "type": "reference",
+            "avant": 160,
+            "brins": 5277,
+            "facteur": 32.98125,
+            "parMetreCarre": 419.93031734796585
+          },
+          {
+            "id": "0.53:1",
+            "type": "reference",
+            "avant": 286,
+            "brins": 7930,
+            "facteur": 27.727272727272727,
+            "parMetreCarre": 631.049349359365
+          },
+          {
+            "id": "0.69:-1",
+            "type": "reference",
+            "avant": 180,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.69:1",
+            "type": "reference",
+            "avant": 220,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.84:-1",
+            "type": "reference",
+            "avant": 216,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.84:1",
+            "type": "reference",
+            "avant": 205,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          }
+        ],
+        "habitats": [
+          {
+            "id": "nu:454:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "nu:580:1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "nu:622:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "riche:958:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 3121,
+            "facteur": null,
+            "parMetreCarre": 248.36128869490267
+          },
+          {
+            "id": "riche:1000:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 6413,
+            "facteur": null,
+            "parMetreCarre": 510.3303250241624
+          },
+          {
+            "id": "riche:1042:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 3116,
+            "facteur": null,
+            "parMetreCarre": 247.96340133717294
+          }
+        ]
+      }
+    },
+    "cote": {
+      "medium": {
+        "brins": 455034,
+        "tuiles": 28425,
+        "lots": 728,
+        "aireCouverte": 2096603.3783441891,
+        "couverture": 0.396816479238455,
+        "brinsAccotements": 147352,
+        "brinsTerrain": 307160,
+        "erreurSol": 0,
+        "controlesSol": 0,
+        "instanceBufferBytes": 3638400,
+        "aireNue": 3186955.868912535,
+        "aireRiche": 1120584.6110094623,
+        "brinsRiches": 277680,
+        "ratioBrins032": 0.3592676225366347,
+        "ratioInstances032": 0.39516487794027694,
+        "tuilesRichesProches": 0
+      },
+      "high": {
+        "brins": 1979046,
+        "tuiles": 28425,
+        "lots": 1587,
+        "aireCouverte": 2096603.3783441838,
+        "couverture": 0.396816479238454,
+        "brinsAccotements": 621976,
+        "brinsTerrain": 1356224,
+        "erreurSol": 0,
+        "controlesSol": 0,
+        "instanceBufferBytes": 3638400,
+        "aireNue": 3186955.868912535,
+        "aireRiche": 1120584.6110094623,
+        "brinsRiches": 1124304,
+        "ratioBrins032": 0.41398548093159004,
+        "ratioInstances032": 0.39516487794027694,
+        "tuilesRichesProches": 0
+      },
+      "ultra": {
+        "brins": 45070430,
+        "tuiles": 31274,
+        "lots": 2194,
+        "aireCouverte": 2096519.54182678,
+        "couverture": 0.3968006118063915,
+        "brinsAccotements": 15848504,
+        "brinsTerrain": 29221080,
+        "erreurSol": 0.03245461829616181,
+        "controlesSol": 31274,
+        "instanceBufferBytes": 4003072,
+        "aireNue": 3187039.7054299396,
+        "aireRiche": 1119724.8333724746,
+        "brinsRiches": 30105864,
+        "ratioBrins032": 0.34922722262138933,
+        "ratioInstances032": 0.37523996928393166,
+        "tuilesRichesProches": 5828,
+        "disques": [
+          {
+            "id": "0.2:-1",
+            "type": "reference",
+            "avant": 251,
+            "brins": 3705,
+            "facteur": 14.760956175298805,
+            "parMetreCarre": 294.8345320777361
+          },
+          {
+            "id": "0.2:1",
+            "type": "reference",
+            "avant": 175,
+            "brins": 4929,
+            "facteur": 28.165714285714287,
+            "parMetreCarre": 392.23735724997607
+          },
+          {
+            "id": "0.37:-1",
+            "type": "reference",
+            "avant": 198,
+            "brins": 3488,
+            "facteur": 17.616161616161616,
+            "parMetreCarre": 277.56622075226545
+          },
+          {
+            "id": "0.37:1",
+            "type": "reference",
+            "avant": 208,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.53:-1",
+            "type": "reference",
+            "avant": 209,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.53:1",
+            "type": "reference",
+            "avant": 207,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.69:-1",
+            "type": "reference",
+            "avant": 171,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.69:1",
+            "type": "reference",
+            "avant": 239,
+            "brins": 1878,
+            "facteur": 7.857740585774058,
+            "parMetreCarre": 149.44649156328973
+          },
+          {
+            "id": "0.84:-1",
+            "type": "reference",
+            "avant": 241,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.84:1",
+            "type": "reference",
+            "avant": 185,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          }
+        ],
+        "habitats": [
+          {
+            "id": "nu:440:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "nu:482:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "nu:524:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "riche:706:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 3806,
+            "facteur": null,
+            "parMetreCarre": 302.87185670387686
+          },
+          {
+            "id": "riche:748:1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 4936,
+            "facteur": null,
+            "parMetreCarre": 392.7943995507977
+          },
+          {
+            "id": "riche:1210:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 5806,
+            "facteur": null,
+            "parMetreCarre": 462.0267997957722
+          }
+        ]
+      }
+    },
+    "montagne": {
+      "medium": {
+        "brins": 476682,
+        "tuiles": 34623,
+        "lots": 600,
+        "aireCouverte": 1138359.6072662254,
+        "couverture": 0.3931700039373178,
+        "brinsAccotements": 182616,
+        "brinsTerrain": 293544,
+        "erreurSol": 0,
+        "controlesSol": 0,
+        "instanceBufferBytes": 4431744,
+        "aireNue": 1756977.2593979782,
+        "aireRiche": 594330.352173741,
+        "brinsRiches": 267208,
+        "ratioBrins032": 0.40834854596900133,
+        "ratioInstances032": 0.45735307715678375,
+        "tuilesRichesProches": 0
+      },
+      "high": {
+        "brins": 1919466,
+        "tuiles": 34623,
+        "lots": 1477,
+        "aireCouverte": 1138359.6072662284,
+        "couverture": 0.3931700039373189,
+        "brinsAccotements": 743568,
+        "brinsTerrain": 1175016,
+        "erreurSol": 0,
+        "controlesSol": 0,
+        "instanceBufferBytes": 4431744,
+        "aireNue": 1756977.2593979782,
+        "aireRiche": 594330.352173741,
+        "brinsRiches": 1017376,
+        "ratioBrins032": 0.44427897649457565,
+        "ratioInstances032": 0.45735307715678375,
+        "tuilesRichesProches": 0
+      },
+      "ultra": {
+        "brins": 53736642,
+        "tuiles": 38478,
+        "lots": 2368,
+        "aireCouverte": 1137963.7309746363,
+        "couverture": 0.3930332750142875,
+        "brinsAccotements": 20760320,
+        "brinsTerrain": 32975440,
+        "erreurSol": 0.005000000005085009,
+        "controlesSol": 38478,
+        "instanceBufferBytes": 4925184,
+        "aireNue": 1757373.1356895664,
+        "aireRiche": 594263.1812942205,
+        "brinsRiches": 35873080,
+        "ratioBrins032": 0.32116019683365865,
+        "ratioInstances032": 0.4093404255319149,
+        "tuilesRichesProches": 6702,
+        "disques": [
+          {
+            "id": "0.2:-1",
+            "type": "reference",
+            "avant": 222,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.2:1",
+            "type": "reference",
+            "avant": 208,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.53:-1",
+            "type": "reference",
+            "avant": 205,
+            "brins": 3005,
+            "facteur": 14.658536585365853,
+            "parMetreCarre": 239.13030199557275
+          },
+          {
+            "id": "0.53:1",
+            "type": "reference",
+            "avant": 199,
+            "brins": 5967,
+            "facteur": 29.984924623115578,
+            "parMetreCarre": 474.83877271466974
+          },
+          {
+            "id": "0.69:-1",
+            "type": "reference",
+            "avant": 210,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.69:1",
+            "type": "reference",
+            "avant": 208,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.84:-1",
+            "type": "reference",
+            "avant": 204,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "0.84:1",
+            "type": "reference",
+            "avant": 207,
+            "brins": 0,
+            "facteur": 0,
+            "parMetreCarre": 0
+          }
+        ],
+        "habitats": [
+          {
+            "id": "nu:496:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "nu:734:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "nu:776:-1",
+            "type": "nu",
+            "avant": 0,
+            "brins": 0,
+            "facteur": null,
+            "parMetreCarre": 0
+          },
+          {
+            "id": "riche:440:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 3436,
+            "facteur": null,
+            "parMetreCarre": 273.4281922318762
+          },
+          {
+            "id": "riche:524:1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 3124,
+            "facteur": null,
+            "parMetreCarre": 248.60002110954053
+          },
+          {
+            "id": "riche:566:-1",
+            "type": "riche",
+            "avant": 0,
+            "brins": 3142,
+            "facteur": null,
+            "parMetreCarre": 250.0324155973676
+          }
+        ]
+      }
+    }
+  }
+}

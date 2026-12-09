@@ -1,0 +1,7 @@
+ok les troncs solides gardent la primitive FERRO connue de PhysX, les organes restent visuels
+ok les groupes conservent bois et feuilles dans le transport et la préparation différée
+ok en hiver les bosquets caducs gardent leur bois aux mêmes poses, sans feuilles
+ok tous les modèles et leurs variantes sont enregistrés, les bosquets restent dans leur enveloppe
+ok au premier plan le réglage de végétation sélectionne le modèle botanique indépendamment des collisions
+ok les palmes, les stipes et les arbustes ont deux maillages ouverts et des normales sortantes
+{"controles":6,"bosquets":84}

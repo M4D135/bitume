@@ -1,0 +1,6 @@
+ok  Marseille : tracé OSM réel valide, Viaduc du Vallon des Auffes & provenance ODbL
+ok  Marseille : décor complet, 0 bosse terrain sur chaussée, crique creusée sous le viaduc, mer mat=12
+ok  Marseille : 0 obstacle / bâtiment / bateau / arbre sur la chaussée (d < w + 0.5)
+ok  Stands F1 : portiques, chicane de sortie sans intrusion piste, 12 mécaniciens & sucette STOP → GO !
+ok  Marseille PhysX : 4 appuis réels au Vieux-Port et traversée fluide du Viaduc du Vallon des Auffes
+ALL 5 marseille & stands checks passed!

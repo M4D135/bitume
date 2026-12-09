@@ -1,0 +1,43 @@
+caméra -953.6, 23.7, 474.4 yaw 2.601 avant 0.51 0.86 droite -0.86 0.51
+objets du lot dans le cadre de la pose (demi-taille en cadres verticaux, |centre| > 1 = hors cadre) :
+  t=  58.2 m  mat=23   box      p=-898,21,509  centre=(-0.5, -0.08)  demi=0.31
+  t=  75.4 m  mat=23   box      p=-898,22,529  centre=(-0.25, -0.04)  demi=0.25
+  t=  91.5 m  mat=23   box      p=-930,23,567  centre=(0.29, -0.02)  demi=0.16
+  t=  80.5 m  mat=23   box      p=-898,23,535  centre=(-0.2, -0.02)  demi=0.18
+  t= 124.4 m  mat=23   box      p=-866,23,567  centre=(-0.21, -0.02)  demi=0.11
+  t=1124.5 m  mat=13.2 box      p=-1341,22,2018  centre=(0.98, 0)  demi=0.02
+  t=1210.2 m  mat=13.2 box      p=-1318,20,2105  centre=(0.93, -0.01)  demi=0.02
+  t=1231.1 m  mat=13.2 box      p=-1252,22,2089  centre=(0.86, 0)  demi=0.02
+  t=1139.5 m  mat=23   box      p=-193,164,1347  centre=(-0.17, 0.21)  demi=0.04
+  t= 135.4 m  mat=23   box      p=-898,23,599  centre=(0.12, -0.01)  demi=0.11
+  t=1174.2 m  mat=22   box      p=-1378,18,2099  centre=(1, -0.01)  demi=0.01
+  t=1137.6 m  mat=13.2 box      p=-1360,19,2045  centre=(0.99, -0.01)  demi=0.01
+  t=1185.3 m  mat=22   box      p=-1369,18,2106  centre=(0.98, -0.01)  demi=0.01
+  t=1137.6 m  mat=23   bevel    p=-1360,25,2045  centre=(0.99, 0)  demi=0.01
+  t=1124.5 m  mat=23   bevel    p=-1341,29,2018  centre=(0.98, 0.01)  demi=0.01
+  t=1210.2 m  mat=23   bevel    p=-1318,28,2105  centre=(0.93, 0.01)  demi=0.01
+  t=1201.7 m  mat=13.2 box      p=-1295,19,2080  centre=(0.91, -0.01)  demi=0.01
+  t=1201.7 m  mat=23   bevel    p=-1295,25,2080  centre=(0.91, 0)  demi=0.01
+  t=1249.4 m  mat=13.2 box      p=-1269,17,2121  centre=(0.87, -0.01)  demi=0.01
+  t=1249.4 m  mat=23   bevel    p=-1269,24,2121  centre=(0.87, 0)  demi=0.01
+  t=1231.1 m  mat=23   bevel    p=-1252,31,2089  centre=(0.86, 0.01)  demi=0.01
+  t=  1142 m  mat=23   box      p=-190,188,1348  centre=(-0.17, 0.25)  demi=0.02
+  t=  1142 m  mat=23   box      p=-190,191,1348  centre=(-0.17, 0.25)  demi=0.02
+  t=  1142 m  mat=23   box      p=-190,179,1348  centre=(-0.17, 0.24)  demi=0.02
+  t=  1142 m  mat=23   box      p=-190,182,1348  centre=(-0.17, 0.24)  demi=0.02
+  t=  1142 m  mat=23   box      p=-190,185,1348  centre=(-0.17, 0.24)  demi=0.02
+  t=1321.8 m  mat=13.2 box      p=-1210,18,2170  centre=(0.8, -0.01)  demi=0.01
+  t=1321.8 m  mat=23   bevel    p=-1210,26,2170  centre=(0.8, 0)  demi=0.01
+  t=1139.5 m  mat=22   box      p=-193,176,1347  centre=(-0.17, 0.23)  demi=0.02
+  t=1312.4 m  mat=13.2 box      p=-1180,19,2141  centre=(0.78, -0.01)  demi=0.01
+  t=1312.4 m  mat=23   bevel    p=-1180,26,2141  centre=(0.78, 0)  demi=0.01
+  t=1384.6 m  mat=13.2 box      p=-1170,16,2219  centre=(0.76, -0.01)  demi=0.01
+  t=1384.6 m  mat=23   bevel    p=-1170,23,2219  centre=(0.76, 0)  demi=0.01
+  t=1378.9 m  mat=13.2 box      p=-1138,19,2193  centre=(0.74, -0.01)  demi=0.01
+  t=1378.9 m  mat=23   bevel    p=-1138,26,2193  centre=(0.74, 0)  demi=0.01
+  t=1424.6 m  mat=13.2 box      p=-1135,15,2245  centre=(0.73, -0.01)  demi=0.01
+  t=1424.6 m  mat=23   bevel    p=-1135,20,2245  centre=(0.73, 0)  demi=0.01
+  t=1404.1 m  mat=13.2 box      p=-1122,19,2213  centre=(0.72, -0.01)  demi=0.01
+  t=1404.1 m  mat=23   bevel    p=-1122,27,2213  centre=(0.72, 0)  demi=0.01
+  t= 133.7 m  mat=23   box      p=-878,23,585  centre=(-0.06, -0.01)  demi=0.1
+total dans le cadre : 1009

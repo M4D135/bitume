@@ -1,0 +1,15 @@
+[budget decor-allocation] 107.7 / 134.8 / 190.1 ms · médiane 134.8 ms · seuil 150 ms
+[budget decor-allocation] 105.6 / 105.6 / 146.0 ms · médiane 105.6 ms · seuil 150 ms
+[budget decor-allocation] 132.2 / 166.6 / 173.6 ms · médiane 166.6 ms · seuil 150 ms
+file:///home/m4d135/work/bitume-agents/marseille-grise/verifications/decor-allocation.test.mjs:24
+  if (mediane > SEUIL_MS) throw new Error(`budget décor dépassé pour ${nom} : médiane ${mediane.toFixed(1)} ms > ${SEUIL_MS} ms (trois mesures : ${trie.map(d => d.toFixed(1)).join(' / ')} ms)`);
+                                ^
+
+Error: budget décor dépassé pour decor-allocation : médiane 166.6 ms > 150 ms (trois mesures : 132.2 / 166.6 / 173.6 ms)
+    at mesurer (file:///home/m4d135/work/bitume-agents/marseille-grise/verifications/decor-allocation.test.mjs:24:33)
+    at file:///home/m4d135/work/bitume-agents/marseille-grise/verifications/decor-allocation.test.mjs:39:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.18.0
