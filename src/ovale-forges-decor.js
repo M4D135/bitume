@@ -89,188 +89,199 @@
   }
 
   // Modèles partagés par les palmiers et le sous-bois tropical du circuit.
+  // Les mêmes fonctions servent au décor de l'ovale (variante 0, géométrie historique
+  // inchangée) et aux parcelles forestières du corail (src/forets.js), qui demandent
+  // les trois niveaux de couronne (2 riche, 1 simple, 0 mince pour jeunesses et lointain)
+  // et les trois variantes de phase. Lot arbres-suite2 du 9 décembre 2026.
+  function palmierGeometrie() {
+    return { palmes, stipe, arbuste };
+  }
+
+  function clamp05(v) {
+    return Math.max(-0.5, Math.min(0.5, v));
+  }
+
+  function pt(x, y, z) {
+    return [clamp05(x), clamp05(y), clamp05(z)];
+  }
+
+  function tri(faces, a, b, c, doubleSided = false) {
+    const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2];
+    const bx = c[0] - a[0], by = c[1] - a[1], bz = c[2] - a[2];
+    const nx = ay * bz - az * by;
+    const ny = az * bx - ax * bz;
+    const nz = ax * by - ay * bx;
+    const m = Math.hypot(nx, ny, nz);
+    if (!(m > 1e-8)) return;
+    const n = [nx / m, ny / m, nz / m];
+    faces.push([a, b, c, n, n, n]);
+    if (doubleSided) {
+      const d = [-n[0], -n[1], -n[2]];
+      faces.push([c, b, a, d, d, d]);
+    }
+  }
+
+  function quad(faces, a, b, c, d, doubleSided = false) {
+    tri(faces, a, b, c, doubleSided);
+    tri(faces, a, c, d, doubleSided);
+  }
+
+  function palmes(niveau, variante = 0) {
+    const faces = [];
+    const detail = niveau === 2;
+    const nbFrondes = niveau === 0 ? 6 : 11;
+    const nbPaires = niveau === 0 ? 2 : detail ? 9 : 5;
+    const rachisSegs = niveau === 0 ? 1 : detail ? 6 : 3;
+
+    for (let j = 0; j < nbFrondes; j++) {
+      const age = nbFrondes > 1 ? j / (nbFrondes - 1) : 0;
+      const angle = j * 2.39996 + .18 * Math.sin(j * 3.17 + variante * .7) + variante * 2.094;
+      const co = Math.cos(angle);
+      const si = Math.sin(angle);
+      const portee = .12 + .31 * Math.sqrt(age) + .022 * Math.sin(j * 1.8 + variante * 1.3);
+      const levee = .43 * (1 - age) ** 2;
+      const chute = .06 + .34 * age + .05 * Math.sin(j * 2.4 + variante * 1.1);
+      const arcH = .10 + .14 * Math.sin(age * Math.PI);
+      const derive = .044 * Math.sin(j * 1.6 + variante * .9);
+
+      function pos(t, lat, offY = 0) {
+        const d = t * portee;
+        const y = .015 + t * levee + Math.sin(t * Math.PI) * arcH - t * t * chute + offY;
+        lat += derive * t * t;
+        return pt(d * co - lat * si, y, d * si + lat * co);
+      }
+
+      for (let s = 0; s < rachisSegs; s++) {
+        const t0 = s / rachisSegs;
+        const t1 = (s + 1) / rachisSegs;
+        const w0 = (detail ? 0.014 : 0.018) * (1 - t0 * 0.75);
+        const w1 = (detail ? 0.014 : 0.018) * (1 - t1 * 0.75);
+        quad(
+          faces,
+          pos(t0, -w0, 0),
+          pos(t0, w0, 0),
+          pos(t1, w1, 0),
+          pos(t1, -w1, 0),
+          true
+        );
+      }
+
+      for (let k = 0; k < nbPaires; k++) {
+        const t = 0.12 + (k / nbPaires) * 0.84;
+        const env = Math.sin(Math.PI * ((k + 0.5) / nbPaires));
+        const len = (detail ? 0.14 : 0.13) * (0.35 + 0.65 * env);
+        const halfW = (detail ? 0.014 : 0.022) * (0.45 + 0.55 * env);
+        const dt = 0.028;
+
+        for (const sens of [-1, 1]) {
+          const baseA = pos(t, sens * 0.004, 0);
+          const baseB = pos(Math.min(1, t + dt), sens * 0.004, 0);
+          const balayage = .04 + .085 * (1 - age) + .03 * Math.sin(j + k + variante * .6);
+          const tip = pos(Math.min(1, t + balayage), sens * len, -len * (.36 + .36 * age));
+          if (detail) {
+            const bord = pos(t, sens * len * .40, -halfW - len * .08);
+            const pli = pos(Math.min(1, t + dt * 1.2), sens * len * .52, halfW * .6);
+            tri(faces, baseA, bord, pli, true);
+            tri(faces, baseA, pli, baseB, true);
+            tri(faces, bord, tip, pli, true);
+          } else {
+            tri(faces, baseA, tip, baseB, true);
+          }
+        }
+      }
+    }
+    return faces;
+  }
+
+  function stipe(detail, variante = 0) {
+    const faces = [];
+    const anneaux = detail ? 14 : 6;
+    const cotes = detail ? 10 : 6;
+    const rBase = 0.46;
+    const rHaut = 0.27;
+
+    function rayon(i) {
+      const t = i / anneaux;
+      const base = rBase * (1 - t) + rHaut * t;
+      const bourrelet = detail ? (((i + variante) % 2 === 0 ? .032 : -.022) * (1 - t * .45)) : 0;
+      return base + bourrelet;
+    }
+
+    for (let i = 0; i < anneaux; i++) {
+      const y0 = -0.5 + (i / anneaux);
+      const y1 = -0.5 + ((i + 1) / anneaux);
+      const r0 = rayon(i);
+      const r1 = rayon(i + 1);
+
+      for (let c = 0; c < cotes; c++) {
+        const a0 = (c / cotes) * Math.PI * 2;
+        const a1 = ((c + 1) / cotes) * Math.PI * 2;
+        const arc0 = (.085 + .02 * variante) * Math.sin(Math.PI * (y0 + .5));
+        const arc1 = (.085 + .02 * variante) * Math.sin(Math.PI * (y1 + .5));
+        const p00 = pt(arc0 + Math.cos(a0) * r0, y0, Math.sin(a0) * r0);
+        const p10 = pt(arc0 + Math.cos(a1) * r0, y0, Math.sin(a1) * r0);
+        const p11 = pt(arc1 + Math.cos(a1) * r1, y1, Math.sin(a1) * r1);
+        const p01 = pt(arc1 + Math.cos(a0) * r1, y1, Math.sin(a0) * r1);
+        quad(faces, p00, p01, p11, p10, false);
+      }
+    }
+    return faces;
+  }
+
+  function arbuste(detail, variante = 0) {
+    const faces = [];
+    const nbRameaux = detail ? 9 : 5;
+
+    for (let r = 0; r < nbRameaux; r++) {
+      const a = r * 2.39996 + variante * .83;
+      const co = Math.cos(a);
+      const si = Math.sin(a);
+      const incl = 0.16 + ((r + variante) % 3) * 0.11;
+      const h = 0.34 + ((r + variante) % 3) * 0.14;
+      const w = detail ? 0.016 : 0.022;
+
+      const b0 = pt(-w * si, -0.48, w * co);
+      const b1 = pt(w * si, -0.48, -w * co);
+      const t1 = pt(incl * co + w * 0.4 * si, -0.48 + h, incl * si - w * 0.4 * co);
+      const t0 = pt(incl * co - w * 0.4 * si, -0.48 + h, incl * si + w * 0.4 * co);
+      quad(faces, b0, b1, t1, t0, true);
+
+      const nbFeuilles = detail ? 6 : 3;
+      for (let f = 0; f < nbFeuilles; f++) {
+        const frac = 0.35 + (f / nbFeuilles) * 0.65;
+        const fa = a + (f % 2 === 0 ? 1 : -1) * (0.7 + f * 0.25);
+        const fco = Math.cos(fa);
+        const fsi = Math.sin(fa);
+        const cx = incl * frac * co;
+        const cy = -0.48 + h * frac;
+        const cz = incl * frac * si;
+        const flen = detail ? 0.15 : 0.18;
+        const fw = detail ? 0.065 : 0.08;
+
+        const pBase = pt(cx, cy, cz);
+        const pG = pt(cx + flen * 0.45 * fco - fw * fsi, cy + 0.04, cz + flen * 0.45 * fsi + fw * fco);
+        const pD = pt(cx + flen * 0.45 * fco + fw * fsi, cy + 0.04, cz + flen * 0.45 * fsi - fw * fco);
+        const pTip = pt(cx + flen * fco, cy - 0.02, cz + flen * fsi);
+
+        if (detail) {
+          tri(faces, pBase, pG, pTip, true);
+          tri(faces, pBase, pTip, pD, true);
+        } else {
+          tri(faces, pBase, pG, pTip, true);
+        }
+      }
+    }
+    return faces;
+  }
+
+  // Formes historiques de l'ovale : variante 0, géométrie identique au bit près à la
+  // veille du lot. Idempotent : les parcelles du corail (src/forets.js) l'appellent
+  // aussi pour garantir la présence du sous-bois.
   function palmierFormes() {
     const R = globalThis.FRender;
     if (!R?.forme || R.shared?.shapes?.has('alizes-palmes')) return;
-
-    function clamp05(v) {
-      return Math.max(-0.5, Math.min(0.5, v));
-    }
-
-    function pt(x, y, z) {
-      return [clamp05(x), clamp05(y), clamp05(z)];
-    }
-
-    function tri(faces, a, b, c, doubleSided = false) {
-      const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2];
-      const bx = c[0] - a[0], by = c[1] - a[1], bz = c[2] - a[2];
-      const nx = ay * bz - az * by;
-      const ny = az * bx - ax * bz;
-      const nz = ax * by - ay * bx;
-      const m = Math.hypot(nx, ny, nz);
-      if (!(m > 1e-8)) return;
-      const n = [nx / m, ny / m, nz / m];
-      faces.push([a, b, c, n, n, n]);
-      if (doubleSided) {
-        const d = [-n[0], -n[1], -n[2]];
-        faces.push([c, b, a, d, d, d]);
-      }
-    }
-
-    function quad(faces, a, b, c, d, doubleSided = false) {
-      tri(faces, a, b, c, doubleSided);
-      tri(faces, a, c, d, doubleSided);
-    }
-
-    function palmes(detail) {
-      const faces = [];
-      const nbFrondes = 11;
-      const nbPaires = detail ? 9 : 5;
-      const rachisSegs = detail ? 6 : 3;
-
-      for (let j = 0; j < nbFrondes; j++) {
-        const age = j / (nbFrondes - 1);
-        const angle = j * 2.39996 + .18 * Math.sin(j * 3.17);
-        const co = Math.cos(angle);
-        const si = Math.sin(angle);
-        const portee = .12 + .31 * Math.sqrt(age) + .022 * Math.sin(j * 1.8);
-        const levee = .43 * (1 - age) ** 2;
-        const chute = .06 + .34 * age + .05 * Math.sin(j * 2.4);
-        const arcH = .10 + .14 * Math.sin(age * Math.PI);
-        const derive = .044 * Math.sin(j * 1.6);
-
-        function pos(t, lat, offY = 0) {
-          const d = t * portee;
-          const y = .015 + t * levee + Math.sin(t * Math.PI) * arcH - t * t * chute + offY;
-          lat += derive * t * t;
-          return pt(d * co - lat * si, y, d * si + lat * co);
-        }
-
-        for (let s = 0; s < rachisSegs; s++) {
-          const t0 = s / rachisSegs;
-          const t1 = (s + 1) / rachisSegs;
-          const w0 = (detail ? 0.014 : 0.018) * (1 - t0 * 0.75);
-          const w1 = (detail ? 0.014 : 0.018) * (1 - t1 * 0.75);
-          quad(
-            faces,
-            pos(t0, -w0, 0),
-            pos(t0, w0, 0),
-            pos(t1, w1, 0),
-            pos(t1, -w1, 0),
-            true
-          );
-        }
-
-        for (let k = 0; k < nbPaires; k++) {
-          const t = 0.12 + (k / nbPaires) * 0.84;
-          const env = Math.sin(Math.PI * ((k + 0.5) / nbPaires));
-          const len = (detail ? 0.14 : 0.13) * (0.35 + 0.65 * env);
-          const halfW = (detail ? 0.014 : 0.022) * (0.45 + 0.55 * env);
-          const dt = 0.028;
-
-          for (const sens of [-1, 1]) {
-            const baseA = pos(t, sens * 0.004, 0);
-            const baseB = pos(Math.min(1, t + dt), sens * 0.004, 0);
-            const balayage = .04 + .085 * (1 - age) + .03 * Math.sin(j + k);
-            const tip = pos(Math.min(1, t + balayage), sens * len, -len * (.36 + .36 * age));
-            if (detail) {
-              const bord = pos(t, sens * len * .40, -halfW - len * .08);
-              const pli = pos(Math.min(1, t + dt * 1.2), sens * len * .52, halfW * .6);
-              tri(faces, baseA, bord, pli, true);
-              tri(faces, baseA, pli, baseB, true);
-              tri(faces, bord, tip, pli, true);
-            } else {
-              tri(faces, baseA, tip, baseB, true);
-            }
-          }
-        }
-      }
-      return faces;
-    }
-
-    function stipe(detail) {
-      const faces = [];
-      const anneaux = detail ? 14 : 6;
-      const cotes = detail ? 10 : 6;
-      const rBase = 0.46;
-      const rHaut = 0.27;
-
-      function rayon(i) {
-        const t = i / anneaux;
-        const base = rBase * (1 - t) + rHaut * t;
-        const bourrelet = detail ? ((i % 2 === 0 ? .032 : -.022) * (1 - t * .45)) : 0;
-        return base + bourrelet;
-      }
-
-      for (let i = 0; i < anneaux; i++) {
-        const y0 = -0.5 + (i / anneaux);
-        const y1 = -0.5 + ((i + 1) / anneaux);
-        const r0 = rayon(i);
-        const r1 = rayon(i + 1);
-
-        for (let c = 0; c < cotes; c++) {
-          const a0 = (c / cotes) * Math.PI * 2;
-          const a1 = ((c + 1) / cotes) * Math.PI * 2;
-          const arc0 = .085 * Math.sin(Math.PI * (y0 + .5));
-          const arc1 = .085 * Math.sin(Math.PI * (y1 + .5));
-          const p00 = pt(arc0 + Math.cos(a0) * r0, y0, Math.sin(a0) * r0);
-          const p10 = pt(arc0 + Math.cos(a1) * r0, y0, Math.sin(a1) * r0);
-          const p11 = pt(arc1 + Math.cos(a1) * r1, y1, Math.sin(a1) * r1);
-          const p01 = pt(arc1 + Math.cos(a0) * r1, y1, Math.sin(a0) * r1);
-          quad(faces, p00, p01, p11, p10, false);
-        }
-      }
-      return faces;
-    }
-
-    function arbuste(detail) {
-      const faces = [];
-      const nbRameaux = detail ? 9 : 5;
-
-      for (let r = 0; r < nbRameaux; r++) {
-        const a = r * 2.39996;
-        const co = Math.cos(a);
-        const si = Math.sin(a);
-        const incl = 0.16 + (r % 3) * 0.11;
-        const h = 0.34 + (r % 3) * 0.14;
-        const w = detail ? 0.016 : 0.022;
-
-        const b0 = pt(-w * si, -0.48, w * co);
-        const b1 = pt(w * si, -0.48, -w * co);
-        const t1 = pt(incl * co + w * 0.4 * si, -0.48 + h, incl * si - w * 0.4 * co);
-        const t0 = pt(incl * co - w * 0.4 * si, -0.48 + h, incl * si + w * 0.4 * co);
-        quad(faces, b0, b1, t1, t0, true);
-
-        const nbFeuilles = detail ? 6 : 3;
-        for (let f = 0; f < nbFeuilles; f++) {
-          const frac = 0.35 + (f / nbFeuilles) * 0.65;
-          const fa = a + (f % 2 === 0 ? 1 : -1) * (0.7 + f * 0.25);
-          const fco = Math.cos(fa);
-          const fsi = Math.sin(fa);
-          const cx = incl * frac * co;
-          const cy = -0.48 + h * frac;
-          const cz = incl * frac * si;
-          const flen = detail ? 0.15 : 0.18;
-          const fw = detail ? 0.065 : 0.08;
-
-          const pBase = pt(cx, cy, cz);
-          const pG = pt(cx + flen * 0.45 * fco - fw * fsi, cy + 0.04, cz + flen * 0.45 * fsi + fw * fco);
-          const pD = pt(cx + flen * 0.45 * fco + fw * fsi, cy + 0.04, cz + flen * 0.45 * fsi - fw * fco);
-          const pTip = pt(cx + flen * fco, cy - 0.02, cz + flen * fsi);
-
-          if (detail) {
-            tri(faces, pBase, pG, pTip, true);
-            tri(faces, pBase, pTip, pD, true);
-          } else {
-            tri(faces, pBase, pG, pTip, true);
-          }
-        }
-      }
-      return faces;
-    }
-
-    R.forme('alizes-palmes', palmes(true));
-    R.forme('alizes-palmes-loin', palmes(false));
+    R.forme('alizes-palmes', palmes(2));
+    R.forme('alizes-palmes-loin', palmes(1));
     R.forme('alizes-stipe', stipe(true));
     R.forme('alizes-stipe-loin', stipe(false));
     R.forme('alizes-arbuste', arbuste(true));
@@ -460,5 +471,10 @@
     } catch (e) {}
     return {marqueurs};
   }
-  B.ovaleForgesDecor={theme,mur,poser,planGradins,asseoir,littoral};
+  B.ovaleForgesDecor={theme,mur,poser,planGradins,asseoir,littoral,palmierFormes,palmierGeometrie};
+  // Les parcelles du corail (src/forets.js, chargé avant celui-ci) dessinent des palmiers
+  // à partir de ces formes. L'index GPU des formes est figé à FRender.create : les
+  // formes futaie-palmier-* doivent être enregistrées au chargement, pas au premier
+  // semis. L'appel est idempotent ; construireEtapes le rappellera par sécurité.
+  if (B.forets?.enregistrerPalmier) B.forets.enregistrerPalmier();
 })(globalThis.BITUME=globalThis.BITUME||{});

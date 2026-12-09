@@ -97,6 +97,12 @@ struct V { @builtin(position) pos:vec4f,@location(0) local:vec3f,@location(1) @i
   let g1=fract(sin(dot(centre.xz,vec2f(93.989,67.345)))*28001.987);
   let g2=fract(sin(dot(centre.xz,vec2f(12.578,41.236)))*19642.349);
   v.graine=vec2f(g1,g2);
+  // Rotation propre à l'arbre de la lecture de l'atlas autour de l'axe du billboard
+  // (arbres-suite2) : deux voisins de même variante ne montrent plus la même couronne
+  // cuite. Le quadrilatère, la position monde et le balancement restent en place ;
+  // seule la lecture tourne, et le recalage par profondeur suit la lecture tournée.
+  let tour=g1*6.2831853;let ct=cos(tour);let st=sin(tour);
+  v.local=base[0]*(ct*xy.x-st*xy.y)+base[1]*(st*xy.x+ct*xy.y);
   v.rayon=vec4f(dir,select(detail,-detail,retourne));return v;
 }
 fn fresnelSchlick(cosinus:f32,f0:vec3f)->vec3f { let q=1.-clamp(cosinus,0.,1.); let q2=q*q; return f0+(1.-f0)*q2*q2*q; }
@@ -176,7 +182,12 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let top=clamp(smoothstep(0.,.9,clamp(Bc.b*inverse,0.,1.))+p2*.15,0.,1.);
   let pigment=.5+(pigBrut-.5)*v.rayon.w;
   let mouille=clamp(u.direct.w,0.,1.)*(.24+.76*max(n.y,0.));
-  let base=v.pigment.rgb*mix(vec3f(.72,.85,.61),vec3f(1.1,1.07,.77),pigment)*(.83+.17*top)*(1.-mouille*.12);
+  // Marbrure par arbre (arbres-suite2) : bruit basse fréquence de la même graine que le
+  // séisme, décalé d'une octave et de phase ; moyenne nulle (±8 %), il casse les
+  // taches de couleur uniforme de la couronne cuite entre deux voisins sans faire
+  // dériver la luminance moyenne de la forêt.
+  let tache=bruit(vec2f(np*.21+13.84)+v.graine*37.1)-.5;
+  let base=v.pigment.rgb*mix(vec3f(.72,.85,.61),vec3f(1.1,1.07,.77),pigment)*(.83+.17*top)*(1.-mouille*.12)*(1.+.16*tache);
   let rugosite=mix(.735,.32,mouille*.78);
   let transmission=(.26+.16*pigment)*(.65+.35*top)*(1.+p1*.30);
   var ciel=u.ambiance.rgb*(.72+.28*max(n.y,0.));
@@ -230,8 +241,16 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     }};
     ressources.set(device, m); return m;
   }
-  const couche = lot => lot.typeForet * 6 + lot.varianteForet * 2 + Number(lot.lisiere);
-  const nomCouche = c => 'futaie-' + ['feuillu', 'pin', 'sapin', 'bouleau'][Math.floor(c / 6)] + '-' + (Math.floor(c / 2) % 3) + '-' + (c % 2 ? 'lisiere' : 'loin');
+  // Mélèze et palmier (arbres-suite2) : une seule couche d'atlas par variante au lieu
+  // de deux, cuite depuis la forme « lisiere », la plus riche des deux. L'imposteur
+  // garde la couronne fine sans ajouter de mémoire : le nombre de couches de ces
+  // essences est divisé par deux, les autres essences sont inchangées.
+  const couche = lot => lot.typeForet * 6 + lot.varianteForet * 2 + (lot.typeForet >= 4 ? 0 : Number(lot.lisiere));
+  const nomCouche = c => {
+    const t = Math.floor(c / 6);
+    return 'futaie-' + ['feuillu', 'pin', 'sapin', 'bouleau', 'meleze', 'palmier'][t] + '-' +
+      (Math.floor(c / 2) % 3) + '-' + (t >= 4 || c % 2 ? 'lisiere' : 'loin');
+  };
   // Atlas d'un décor : seules ses essences, une couche par modèle, partagé par les vues de la même scène.
   const atlasDecors = new WeakMap();
   function atlasDecor(gpu, decor) {

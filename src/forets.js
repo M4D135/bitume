@@ -1,6 +1,10 @@
 /* BITUME — régénération forestière. Les racines appartiennent au triangle de sol réellement
    dessiné. Un semis décrit une parcelle entière ; les vues FERRO partagent ses arbres adultes
-   et ne matérialisent les jeunes tiges qu'au premier plan. Aucun solide ne dépend du semis. */
+   et ne matérialisent les jeunes tiges qu'au premier plan. Aucun solide ne dépend du semis.
+   Arbres-suite2 (9 décembre 2026) : le mélèze caduc des parcelles (thème baikal, Circuit de la
+   Glace Vive) reprend la géométrie de src/coniferes-alpins.js ; le palmier des parcelles
+   (thème corail, Baie-du-Corail) reprend les formes de src/ovale-forges-decor.js, avec un
+   sous-bois d'arbustes au premier plan. Aucun volume de collision ne dépend du semis. */
 (function(B) {
   'use strict';
   const VARIANTES=3, SUJETS=128, ADULTES=5, MAILLE=100, PAS=12;
@@ -8,11 +12,12 @@
   // Islande (Landes-Noire) et Écosse (Route sans fin) plantent désormais leur bouleau
   // nain ou ses bois clairs au lieu d'un feuillu générique ; aucun volume de collision
   // ne dépend du semis, la géométrie PhysX des parcelles est inchangée.
-  const TYPES=['feuillu','pin','sapin','bouleau'];
-  const PALETTES=[[.15,.28,.085],[.14,.24,.085],[.065,.16,.087],[.185,.30,.095]];
+  // Arbres-suite2 : mélèze (baikal) et palmier (corail) suivent, mêmes règles.
+  const TYPES=['feuillu','pin','sapin','bouleau','meleze','palmier'];
+  const PALETTES=[[.15,.28,.085],[.14,.24,.085],[.065,.16,.087],[.185,.30,.095],[.135,.26,.09],[.13,.31,.10]];
   const MILIEUX={
     foret:[0,11],pacifique:[2,18],fjord:[2,10],montagne:[2,9],cimes:[2,8],larche:[2,11],
-    cote:[1,8],marseille:[1,7],corail:[0,9],asie:[0,10],baikal:[2,11],ovale:[0,8],
+    cote:[1,8],marseille:[1,7],corail:[5,9],asie:[0,10],baikal:[4,11],ovale:[0,8],
     islande:[3,3.8],sierra:[1,5],desert:[1,3.8],ecosse:[3,5],carpates:[2,12],andes:[0,5]
   };
   function bruit(x,z,g) {
@@ -30,10 +35,15 @@
     const h=(adulte?.62:.12)+(adulte?.36:.44)*bruit(i,v,503);
     return {x:x-.5,z:z-.5,h,angle:bruit(i,v,611)*Math.PI*2};
   }
-  const ESSENCES=['feuillu','pin','conifere','bouleau'];
-  const EPAISSEUR=[.87,.91,.65,.74];
+  // Essences botaniques par type de parcelle ; mélèze et palmier ont leurs propres
+  // sources (coniferes-alpins, ovale-forges-decor) et valent null ici.
+  const ESSENCES=['feuillu','pin','conifere','bouleau',null,null];
+  // Mélèze : port conique étroit, presque la moitié du sapin. Palmier : couronne large
+  // au sommet d'un fût mince, la moitié de la hauteur pour une hauteur utile.
+  const EPAISSEUR=[.87,.91,.65,.74,.42,.55];
   // Écorce claire du bouleau, nettement plus pâle que les trois bois sombres.
-  const ECORCE=[[.23,.16,.105],[.32,.19,.095],[.19,.145,.105],[.58,.56,.50]];
+  // Mélèze : brun roux des résineux caducs. Palmier : stipe fibreux gris-brun.
+  const ECORCE=[[.23,.16,.105],[.32,.19,.095],[.19,.145,.105],[.58,.56,.50],[.30,.19,.115],[.45,.36,.23]];
   const unite=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d);};
   const produit=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const avancer=(a,b,t)=>a.map((x,k)=>x+b[k]*t);
@@ -44,6 +54,67 @@
     l.push([a,b,c,n,n,n]);
     if(double){const r=n.map(x=>-x);l.push([a,c,b,r,r,r]);}
   }
+  // Arbres-suite2 — mélèze : la géométrie du mélèze caduc de src/coniferes-alpins.js
+  // (valable pour la vallée de la Stura) sert de source aux parcelles du thème baikal.
+  // construire() est déterministe à la variante ; le résultat est mis en cache.
+  const ALPINS=new Map();
+  function alpine(detail,v){
+    const cle=detail+v;
+    if(!ALPINS.has(cle))ALPINS.set(cle,B.coniferesAlpins.construire(detail,v));
+    return ALPINS.get(cle);
+  }
+  // Le houppier lisiere est la couronne lointaine alpine entière (440 faces, soit
+  // 220 lames de deux faces, comparable aux bouquets des autres essences) ; le houppier horizon
+  // échantillonne 40 lames naturelles, de même emprise budgétaire que les 68 faces
+  // des autres essences (le bois lointain commun ajoute 18 triangles).
+  function feuillageMeleze(v){
+    const src=alpine('loin',v).toutes,res=[];
+    const paires=src.length/2;
+    for(let j=0;j<40;j++){
+      const k=2*Math.floor((j+.35)*paires/40);
+      res.push(src[k],src[k+1]);
+    }
+    return res;
+  }
+  // Base du tronc à l'horizon, commune à toutes les essences : le profil conique
+  // historique de botanique, aminci à 7,2 % de sa largeur.
+  function troncLointainParcelle(){
+    return B.botanique.formeTroncLointain(true).map(tri=>tri.map((p,j)=>j<3?[p[0]*.072,(p[1]+.5)*.81-.5,p[2]*.072]:unite([p[0]/.072,p[1]/.81,p[2]/.072])));
+  }
+  // Mise à l'échelle non uniforme dans le cube unité : positions étirées, normales
+  // par l'échelle inverse (transposée de l'inverse), puis renormalisées.
+  function transformee(faces,sx,sy,ty){
+    return faces.map(f=>f.map((p,j)=>j<3?[p[0]*sx,p[1]*sy+ty,p[2]*sx]:unite([p[0]/sx,p[1]/sy,p[2]/sx])));
+  }
+  // Tige prismatique à trois faces, même principe que celle des jeunes plants.
+  function tige3(l,a,b,r0,r1){
+    const d=unite(b.map((x,k)=>x-a[k]));
+    const u=unite(produit(d,Math.abs(d[1])>.85?[1,0,0]:[0,1,0])),w=produit(d,u);
+    const points=[];
+    for(let j=0;j<3;j++){
+      const theta=j*Math.PI*2/3,n=u.map((x,k)=>x*Math.cos(theta)+w[k]*Math.sin(theta));
+      points.push([avancer(a,n,r0),avancer(b,n,r1)]);
+    }
+    for(let j=0;j<3;j++){
+      const [A,B]=points[j],[C,D]=points[(j+1)%3];
+      triangle(l,A,C,B,false);if(r1>0)triangle(l,C,D,B,false);
+    }
+  }
+  // Jeunesses du palmier : le stipe simple pour le jeune plant, une tige fine pour la
+  // pousse ; la couronne mince (6 frondes) des deux, transformée comme celle des adultes.
+  function jeunePalmier(G,v,grand){
+    const bois=[],feuilles=[];
+    if(grand)bois.push(...transformee(G.stipe(false,v),.09,1,0));
+    else{tige3(bois,[0,-.5,0],[.02,-.05,.01],.02,.012);tige3(bois,[.02,-.05,.01],[.01,.30,0],.012,.006);}
+    feuilles.push(...transformee(G.palmes(0,v),1,.40,.34));
+    return {bois,feuilles};
+  }
+  // Sous-bois tropical des parcelles de palmier : quatre arbustes par cellule,
+  // au seul premier plan (le chemin lointain et les glaces gardent leur budget).
+  const SOUS_BOIS=Array.from({length:VARIANTES},(_,v)=>Array.from({length:4},(_,k)=>{
+    const s=sujet(150+k,v);
+    return {x:s.x,z:s.z,angle:s.angle,h:.8+.55*bruit(150+k,v,89)};
+  }));
   // Jeunes arbres en mètres normalisés. Chaque feuille ou gerbe d'aiguilles naît
   // au bout d'un bras de bois ; les pousses ont leurs propres fourches et verticilles.
   function jeune(type,v,grand){
@@ -72,15 +143,16 @@
       triangle(feuilles,a,gauche,pointe,true);triangle(feuilles,a,pointe,droite,true);
     }
     tige(pied,coude,.023,.013);tige(coude,cime,.014,0);
-    const sapin=type==='sapin',pin=type==='pin',boule=type==='bouleau';
-    const nb=sapin?(grand?11:7):boule?(grand?6:4):(grand?7:4);
+    const sapin=type==='sapin',pin=type==='pin',boule=type==='bouleau',mele=type==='meleze';
+    const nb=sapin?(grand?11:7):boule?(grand?6:4):mele?(grand?10:6):(grand?7:4);
     for(let i=0;i<nb;i++){
       const rang=(i+.45)/nb,az=angle+i*2.39996323+.35*bruit(i,g,215);
       // Le bouleau jeune garde un port étroit et montant, entre le feuillu et le pin.
-      const niveau=sapin?.19+.72*rang:pin?.50+.38*rang:boule?.27+.60*rang:.31+.55*rang;
+      // Le mélèze jeune est un cône serré : ses verticilles montent plus haut que ceux du sapin.
+      const niveau=sapin?.19+.72*rang:pin?.50+.38*rang:boule?.27+.60*rang:mele?.16+.76*rang:.31+.55*rang;
       const a=niveau<(coude[1]+.5)?entre(pied,coude,niveau/(coude[1]+.5)):entre(coude,cime,(niveau-coude[1]-.5)/(.48-coude[1]));
-      const largeur=sapin?.34*(1-.82*rang):pin?.24+.075*Math.sin(rang*2.8):boule?.15+.085*Math.sin(rang*2.9):.19+.105*Math.sin(rang*2.9);
-      const bout=[a[0]+Math.cos(az)*largeur,a[1]+(sapin?-.055:pin?.055:.13),a[2]+Math.sin(az)*largeur];
+      const largeur=sapin?.34*(1-.82*rang):pin?.24+.075*Math.sin(rang*2.8):boule?.15+.085*Math.sin(rang*2.9):mele?.20*(1-.85*rang)+.02:.19+.105*Math.sin(rang*2.9);
+      const bout=[a[0]+Math.cos(az)*largeur,a[1]+(sapin?-.055:pin?.055:mele?-.02:.13),a[2]+Math.sin(az)*largeur];
       tige(a,bout,grand?.011:.008,0);
       if(sapin){
         // Éventails d'aiguilles courts, alternés de part et d'autre du rameau.
@@ -88,6 +160,15 @@
         for(let j=0;j<n;j++){
           const signe=j%2?1:-1,b=entre(a,bout,.25+j*.63/(n-1));
           limbe(b,az+signe*(.66-.1*j),largeur*(.60-.04*j),w,-.007,.043);
+        }
+      }else if(mele){
+        // Aiguilles fines du mélèze : éventails plus serrés que ceux du sapin, ports
+        // quasi horizontaux, la couronne conique se remplit de la base au sommet.
+        // Budget aligné sur les autres jeunes plants (250 faces au plus en grand).
+        const n=grand?4:3,w=.030*(1-.45*rang);
+        for(let j=0;j<n;j++){
+          const signe=j%2?1:-1,b=entre(a,bout,.22+j*.60/(n-1));
+          limbe(b,az+signe*(.78-.08*j),largeur*(.62-.05*j),w,-.004,.030);
         }
       }else{
         const n=grand?5:4,taille=pin?.12:boule?.10:.115,w=pin?.029:boule?.036:.045;
@@ -130,19 +211,33 @@
     }
     return resultat;
   }
-  if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<TYPES.length;type++)for(let v=0;v<VARIANTES;v++){
+  if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<4;type++)for(let v=0;v<VARIANTES;v++){
     const t=TYPES[type],e=ESSENCES[type];
     globalThis.FRender.forme(nom(t,v,'loin',false),feuillageForestier(e,v,false));
     globalThis.FRender.forme(nom(t,v,'lisiere',false),feuillageForestier(e,v,true));
     globalThis.FRender.forme(nom(t,v,'lisiere',true),B.botanique.formeMassif(e,true,v,'bois'));
     // À l'horizon seule la base du tronc se détache sous le houppier d'été.
     // Les branches dénudées d'hiver gardent le bois entier.
-    const fut=B.botanique.formeTroncLointain(true).map(tri=>tri.map((p,j)=>j<3?[p[0]*.072,(p[1]+.5)*.81-.5,p[2]*.072]:unite([p[0]/.072,p[1]/.81,p[2]/.072])));
-    globalThis.FRender.forme(nom(t,v,'loin',true),fut);
+    globalThis.FRender.forme(nom(t,v,'loin',true),troncLointainParcelle());
     for(const grand of [false,true]){
       const mode=grand?'jeune':'pousse',m=jeune(t,v,grand);
       globalThis.FRender.forme(nom(t,v,mode,true),m.bois);
       globalThis.FRender.forme(nom(t,v,mode,false),m.feuilles);
+    }
+  }
+  // Mélèze (arbres-suite2) : mêmes noms, sources de src/coniferes-alpins.js. Le bois
+  // lisiere est le bois lointain alpin (charpentières d'un segment) ; les jeunes plants
+  // viennent du jeunisme commun élargi (branche mélèze). Ce module se charge avant forets.js,
+  // la garde protège les essais Node qui ne le chargent pas.
+  if(B.coniferesAlpins&&globalThis.FRender?.forme)for(let v=0;v<VARIANTES;v++){
+    globalThis.FRender.forme(nom('meleze',v,'lisiere',false),alpine('loin',v).toutes);
+    globalThis.FRender.forme(nom('meleze',v,'loin',false),feuillageMeleze(v));
+    globalThis.FRender.forme(nom('meleze',v,'lisiere',true),alpine('loin',v).bois);
+    globalThis.FRender.forme(nom('meleze',v,'loin',true),troncLointainParcelle());
+    for(const grand of [false,true]){
+      const mode=grand?'jeune':'pousse',m=jeune('meleze',v,grand);
+      globalThis.FRender.forme(nom('meleze',v,mode,true),m.bois);
+      globalThis.FRender.forme(nom('meleze',v,mode,false),m.feuilles);
     }
   }
   // Le bouleau n'est pas une essence du décor : l'installateur de botanique ne le couvre pas.
@@ -157,7 +252,13 @@
   // de rameaux d'une même essence. Leurs centres et leurs dimensions viennent
   // du houppier botanique, avec des vides entre eux et des normales en volume.
   function silhouetteGlace(type,v){
-    const bois=[],feuilles=[],source=B.botanique.formeMassif(ESSENCES[type],false,v,'toutes');
+    // Sources des trois familles : le massif botanique, la ramure alpine du mélèze,
+    // la couronne riche du palmier déjà transformée dans l'espace de l'arbre (fût
+    // entier, couronne au sommet) pour que les grappes retombent dans le haut.
+    const source=type===4?alpine('proche',v).toutes
+      :type===5?transformee(B.ovaleForgesDecor.palmierGeometrie().palmes(2,v),1,.40,.34)
+      :B.botanique.formeMassif(ESSENCES[type],false,v,'toutes');
+    const bois=[],feuilles=[];
     const points=[];
     for(let i=0;i<source.length;i+=4)points.push(entre(source[i][0],source[i][2],.54));
     const milieu=points.reduce((s,p)=>s+p[1],0)/points.length,groupes=Array.from({length:6},()=>[]);
@@ -169,7 +270,9 @@
       const anneau=Array.from({length:3},(_,k)=>[a[0]+r*Math.cos(k*2.0944),a[1],a[2]+r*Math.sin(k*2.0944)]);
       for(let j=0;j<3;j++)triangle(bois,anneau[j],b,anneau[(j+1)%3],false);
     }
-    tige([0,-.5,0],[.012,type===2?.44:.30,.013],type===0?.033:.026);
+    // Fût des glaces : sapin et mélèze hauts et étroits, palmier plus haut encore
+    // et plus mince, feuillus et pins comme avant.
+    tige([0,-.5,0],[.012,type===2||type===4?.44:type===5?.47:.30,.013],type===0?.033:type===5?.016:.026);
     for(let i=0;i<6;i++){
       const g=groupes[i];if(!g.length)continue;
       const c=[0,0,0],lo=[1,1,1],hi=[-1,-1,-1];
@@ -243,14 +346,52 @@
     decal:[1+.13*(2*bruit(i,v,733)-1),1+.17*(2*bruit(i,v,741)-1),1+.11*(2*bruit(i,v,757)-1)]
   })));
   const DIFFERES=new WeakMap();
-  if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<TYPES.length;type++)for(let v=0;v<VARIANTES;v++){
-    const m=silhouetteGlace(type,v);
-    for(const bois of [true,false]){
-      const triangles=bois?m.bois:m.feuilles;
-      globalThis.FRender.forme(nom(TYPES[type],v,'glace',bois),triangles);
-      for(let j=0;j<LARGEUR_GLACE.length;j++)
-        globalThis.FRender.forme(nom(TYPES[type],v,'glace-parcelle'+j,bois),geometrieParcelle(triangles,type,v,LARGEUR_GLACE[j]));
+  function enregistrerGlaces(type){
+    const R=globalThis.FRender;
+    for(let v=0;v<VARIANTES;v++){
+      const m=silhouetteGlace(type,v);
+      for(const bois of [true,false]){
+        const triangles=bois?m.bois:m.feuilles;
+        R.forme(nom(TYPES[type],v,'glace',bois),triangles);
+        for(let j=0;j<LARGEUR_GLACE.length;j++)
+          R.forme(nom(TYPES[type],v,'glace-parcelle'+j,bois),geometrieParcelle(triangles,type,v,LARGEUR_GLACE[j]));
+      }
     }
+  }
+  if(B.botanique&&globalThis.FRender?.forme)for(let type=0;type<5;type++){
+    if(type===4&&!B.coniferesAlpins)continue;
+    enregistrerGlaces(type);
+  }
+  // Palmier (arbres-suite2) : les formes vivantes de src/ovale-forges-decor.js. Ce module
+  // se charge APRÈS forets.js dans la page (MODULES de construire.py) et appelle cette
+  // fonction à son chargement — avant FRender.create, qui fige l'index GPU des formes.
+  // construireEtapes la rappellera par sécurité. Idempotent ; le sous-bois
+  // 'alizes-arbuste' est garanti.
+  let palmiersEnregistres=false;
+  function enregistrerPalmier(){
+    if(palmiersEnregistres||!globalThis.FRender?.forme)return;
+    const G=B.ovaleForgesDecor?.palmierGeometrie?.();
+    if(!G)return;
+    palmiersEnregistres=true;
+    B.ovaleForgesDecor.palmierFormes();
+    const R=globalThis.FRender;
+    // Le fût est réduit à 9 % de sa largeur d'origine (tronc de 25 cm à 9 m une fois
+    // l'épaisseur du type appliquée) ; la couronne est aplatie à 40 % et posée au
+    // sommet du fût, comme dans le décor de l'ovale.
+    for(let v=0;v<VARIANTES;v++){
+      R.forme(nom('palmier',v,'adulte',true),transformee(G.stipe(true,v),.09,1,0));
+      R.forme(nom('palmier',v,'adulte',false),transformee(G.palmes(2,v),1,.40,.34));
+      R.forme(nom('palmier',v,'lisiere',true),transformee(G.stipe(false,v),.09,1,0));
+      R.forme(nom('palmier',v,'lisiere',false),transformee(G.palmes(1,v),1,.40,.34));
+      R.forme(nom('palmier',v,'loin',false),transformee(G.palmes(0,v),1,.40,.34));
+      R.forme(nom('palmier',v,'loin',true),troncLointainParcelle());
+      for(const grand of [false,true]){
+        const mode=grand?'jeune':'pousse',m=jeunePalmier(G,v,grand);
+        R.forme(nom('palmier',v,mode,true),m.bois);
+        R.forme(nom('palmier',v,mode,false),m.feuilles);
+      }
+    }
+    enregistrerGlaces(5);
   }
   function lotMiroir(lot){
     const semis=DIFFERES.get(lot.preparerDetail);
@@ -329,17 +470,38 @@
           const adulte=i<ADULTES;
           if(adulte&&!loin){
             const q=lot.leger?'low':'medium';
-            const forme=partie=>B.botanique.nomForme(e,false,q,partie,v);
-            matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,26,ECORCE[type]);
-            if(!lot.nu){
-              matiere(forme('feuillage'),p,r,s,27,col.map((x,k)=>x*a.teinte*.84*a.decal[k]));
-              matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)*a.decal[k]));
+            if(type===4){
+              // Mélèze : les détails alpins de coniferes-alpins (moyen, ou léger au
+              // palier économique), squelette nu en hiver comme les caducs du décor.
+              const detail=q==='low'?'leger':'moyen';
+              matiere(B.coniferesAlpins.nom(detail,v,'bois'),p,r,s,26,ECORCE[type]);
+              if(!lot.nu)matiere(B.coniferesAlpins.nom(detail,v,'toutes'),p,r,s,27,col.map((x,k)=>x*a.teinte*.9*a.decal[k]));
+            }else if(type===5){
+              // Palmier : jamais nu (tropical), fût transformé et couronne riche.
+              matiere(nom(t,v,'adulte',true),p,r,s,26,ECORCE[type]);
+              if(!lot.nu)matiere(nom(t,v,'adulte',false),p,r,s,27,col.map((x,k)=>x*a.teinte*.9*a.decal[k]));
+            }else{
+              const forme=partie=>B.botanique.nomForme(e,false,q,partie,v);
+              matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,26,ECORCE[type]);
+              if(!lot.nu){
+                matiere(forme('feuillage'),p,r,s,27,col.map((x,k)=>x*a.teinte*.84*a.decal[k]));
+                matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)*a.decal[k]));
+              }
             }
           }else{
             const age=adulte?(lot.lisiere?'lisiere':'loin'):a.h>.44?'jeune':'pousse';
             matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,26,ECORCE[type]);
             if(!lot.nu)matiere(nom(t,v,age,false),p,r,s,27,col.map((x,k)=>x*a.teinte*(adulte?1:.92)*a.decal[k]));
           }
+        }
+        // Sous-bois tropical : quatre arbustes par cellule de palmier, au seul premier
+        // plan. Le chemin lointain, les ombres et les glaces gardent leur budget.
+        if(!loin&&type===5)for(let k=0;k<4;k++){
+          const b=SOUS_BOIS[v][k];
+          const q=base.map((x,kk)=>x+ax[kk]*(b.x*largeur)+az[kk]*(b.z*profondeur));
+          q[1]+=b.h*.5;
+          matiere('alizes-arbuste',q,[0,b.angle,0],[b.h*1.2,b.h,b.h*1.2],27,
+            col.map((x,kk)=>x*(.85+.4*bruit(Math.round(base[0]*3)+k*7,Math.round(base[2]*3)-k*5,311+kk))));
         }
       }
       // Le moteur possède ses buffers. Le passage sur toutes les forêts d'une
@@ -364,6 +526,9 @@
     const {semis}=lot.semisProgressif;delete lot.semisProgressif;return attacher(lot,semis);
   }
   function* construireEtapes(c,terrain,lots,interroger,saison,options,cadence) {
+    // Les formes du palmier (corail) viennent d'un module chargé après celui-ci :
+    // on les enregistre ici, une seule fois, avant tout semis.
+    enregistrerPalmier();
     const occupe=B.bosquets.zonesProtegees(lots,terrain),cellules=new Map(),g=c.graine>>>0;
     const secteurs=B.saisons?.secteurs(c), sites=new Map();
     const fenetre=c.sansFinFenetre;
@@ -419,7 +584,9 @@
         }
         const h=stature*(.66+.48*hasard),p=sol.centre.map((t,j)=>t+sol.ay[j]*h*.5);
         let col=PALETTES[type];
-        if(saison)col=B.saisons.teinte(B.saisons.profil(saison.id,theme),(type===0||type===3)?'feuillage-caduque':'feuillage-persistant',col,x,z);
+        // Le mélèze est caduc comme le bouleau : automne orangé, hiver nu. Le palmier
+        // est persistant ; le thème corail suit le profil « côte », sans neige.
+        if(saison)col=B.saisons.teinte(B.saisons.profil(saison.id,theme),(type===0||type===3||type===4)?'feuillage-caduque':'feuillage-persistant',col,x,z);
         const ton=.55+.47*hasard;
         cellule.semis.push(...p,...sol.rotation,sol.largeur,h,sol.profondeur,...col.map(t=>t*ton));
         // Les racines occupent le triangle. Les arbres poussent à la verticale.
@@ -437,7 +604,7 @@
     const resultat=[];
     for(const c0 of cellules.values()){
       const centre=c0.min.map((n,j)=>(n+c0.max[j])*.5);
-      const lot={foret:true,lisiere:c0.lisiere,typeForet:c0.type,varianteForet:c0.v,nu:froid&&(c0.type===0||c0.type===3),
+      const lot={foret:true,lisiere:c0.lisiere,typeForet:c0.type,varianteForet:c0.v,nu:froid&&(c0.type===0||c0.type===3||c0.type===4),
         population:c0.semis.length/PAS*SUJETS,parcelles:c0.semis.length/PAS,
         objets:[],loin:[],detailLointain:true,centre,rayon:Math.hypot(...centre.map((v,k)=>v-c0.min[k])),
         leger,portee:leger?330:620,bascule:c0.lisiere?(leger?17:36):4,lodReferenceFov:60,lodReferenceHeight:1080};
@@ -445,5 +612,9 @@
     }
     return resultat;
   }
-  B.forets={construireEtapes,serialiser,rehydrater,lotMiroir,sujet,SUJETS,ADULTES,VARIANTES};
+  B.forets={construireEtapes,serialiser,rehydrater,lotMiroir,sujet,SUJETS,ADULTES,VARIANTES,TYPES,enregistrerPalmier};
+  // Si ovale-forges-decor est déjà chargé (ordres d'essai possibles), on en profite ;
+  // dans la page il arrive après, et c'est son chargement qui déclenchera
+  // l'enregistrement ; construireEtapes le rappellera par sécurité.
+  enregistrerPalmier();
 })(globalThis.BITUME=globalThis.BITUME||{});
