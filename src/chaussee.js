@@ -1,4 +1,15 @@
-/* BITUME — état de chaussée et éclairage du ruban de piste. */
+/* BITUME — état de chaussée et éclairage du ruban de piste.
+   Lot physique p63 (9 décembre 2026) : deux lectures ajoutées, toutes deux au PAS de simulation,
+   jamais une passe par image.
+   — Grêle (clôt M2, option 1 du rapport grele-suite-2026-12-09) : le tapis de grêle vit dans
+     src/grele.js (cellules de 6 m en coordonnées monde, hauteurs mesurées au dépôt). La coque
+     (src/jeu.js) lie l'état de la séance une fois créée (lierGrele) ; la conduite lit la
+     couverture pondérée sous ses roues (lireGrele/couvertureGrele) et la module comme de l'eau
+     granulaire. Quelques lectures de Map par voiture et par pas, aucun corps PhysX, aucun hasard.
+   — Vibreurs bombés et ondulés (L10) : le maillage dessiné garde sa rampe droite (le décor et ses
+     54 empreintes PhysX ne changent pas) ; la physique lit sous les roues le vrai profil —
+     rampe couronnée (smoothstep, sans genou au bord de chaussée) ondulé dans le sens de la
+     marche (ondes entières par tour, continues au raccord de la boucle). */
 (function (B) {
   'use strict';
   const VIDE = Object.freeze({});
@@ -38,6 +49,67 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- grêle sous les roues (p63)
+  // Liance posée une fois par séance par la coque ; aucun état de chaussée (lire/exposee) ne porte
+  // la grêle : son contrat {eau, neige, abri} reste intact, la couverture se lit à part.
+  let greleLiee = null;
+  function lierGrele(e) {
+    greleLiee = e && typeof e === 'object' && e.cellules instanceof Map ? e : null;
+  }
+  // Épaisseur de tapis qui vaut une couverture pleine : un dépôt frais de course mesure ~0,05
+  // (sondes grele-suite), un résidu d'orage arrêté dépasse 0,5. Entre les deux, la couverture
+  // monte en progressivité — constante de réglage, mesurée par les sondes du lot physique p63.
+  const SEUIL_COVERTURE = 0.30;
+  const LU_GRELE = {};
+  // Couverture 0..1 sous (x, z) : épaisseur des quatre cellules de 6 m pondérée par la bilinéaire
+  // du point, normalisée par le seuil. Pure, sans allocation ni hasard : même tapis, même lecture.
+  function couvertureGrele(x, z) {
+    const e = greleLiee;
+    if (!e || !B.grele || !Number.isFinite(x) || !Number.isFinite(z)) return 0;
+    const cellules = e.cellules;
+    if (!cellules.size) return 0;
+    const C = B.grele.CELLULE, cle = B.grele.cle;
+    const fx = x / C, fz = z / C, cx = Math.floor(fx), cz = Math.floor(fz);
+    const u = fx - cx, v = fz - cz;
+    let total = 0, poids = 0;
+    for (let dz = 0; dz <= 1; dz++) for (let dx = 0; dx <= 1; dx++) {
+      const w = (dx ? u : 1 - u) * (dz ? v : 1 - v);
+      if (w === 0) continue;
+      const cell = cellules.get(cle((cx + dx + .5) * C, (cz + dz + .5) * C));
+      if (cell) { total += w * cell.epaisseur; poids += w; }
+    }
+    if (!poids) return 0;
+    return Math.min(1, total / poids / SEUIL_COVERTURE);
+  }
+  // Lecture au pas de simulation, en coordonnées du circuit (s, d) : point monde de la chaussée,
+  // jamais sous un ouvrage (ni grêle déposée, ni couverture à lire). d facultatif, nul au centre.
+  function lireGrele(c, s, d) {
+    if (!greleLiee || !c || !c.x || !Number.isFinite(s)) return 0;
+    if (B.circuit?.dansCouvert?.(c, s)) return 0;
+    const dd = Number.isFinite(d) ? d : 0;
+    const q = B.circuit.echantillon(c, s, LU_GRELE);
+    return couvertureGrele(q.x - Math.sin(q.cap) * dd, q.z + Math.cos(q.cap) * dd);
+  }
+
+  // ---------------------------------------------------------------- vibreurs bombés et ondulés (p63, L10)
+  // Profils du décor (src/decor.js) conservés tels quels : hautVibreur .05, bande de 1,2 m. La
+  // physique lit sous la roue une rampe couronnée (smoothstep : entrée sans genou, courbe réelle
+  // qui culmine vers le haut de la bande) ondulée dans le sens de la marche : une onde par
+  // ~2,4 m, nombre entier d'ondes par tour pour rester continue au raccord de la boucle.
+  const HAUTEUR_VIBREUR = .05, LARGEUR_VIBREUR = 1.2;
+  const ONDULATION_VIBREUR = .10, LONGUEUR_ONDE_VIBREUR = 2.4;
+  const TAU = 6.283185307179586;
+  function hauteurVibreur(c, s, d) {
+    if (!c?.vibreur || !Number.isFinite(s) || !Number.isFinite(d)) return 0;
+    const w = c.largeur / 2, ad = Math.abs(d);
+    if (ad <= w || ad > w + LARGEUR_VIBREUR) return 0;
+    if (!B.circuit.vibreurA(c, s, d < 0 ? -1 : 1)) return 0;
+    const t = (ad - w) / LARGEUR_VIBREUR;
+    const m = Math.max(1, Math.round(c.longueur / LONGUEUR_ONDE_VIBREUR));
+    return HAUTEUR_VIBREUR * (t * t * (3 - 2 * t)) *
+      (1 + ONDULATION_VIBREUR * Math.sin(TAU * m * s / c.longueur));
+  }
+
   // Différence centrée le long des deux rangées voisines du maillage construit.
   // Une extrémité de spéciale n'a qu'une voisine. Une limite de lot n'interrompt pas le tracé.
   function creerNormalesRuban(c, largeurBord, marcheBord) {
@@ -73,5 +145,7 @@
     return { preparerRangee, normale };
   }
 
-  B.chaussee = { preparer, lire, exposee, creerNormalesRuban };
+  B.chaussee = { preparer, lire, exposee, creerNormalesRuban,
+    lierGrele, couvertureGrele, lireGrele, SEUIL_COVERTURE,
+    hauteurVibreur, HAUTEUR_VIBREUR, LARGEUR_VIBREUR, ONDULATION_VIBREUR, LONGUEUR_ONDE_VIBREUR };
 })(globalThis.BITUME = globalThis.BITUME || {});

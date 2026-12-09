@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-09",
+ "lot": "physique-p63",
+ "sonde": "adhérence grêle",
+ "gradients": {
+  "GRELE_PENTE": {
+   "slicks": 0.17,
+   "inter": 0.1,
+   "pluie": 0.13,
+   "neige": 0.06
+  },
+  "greleUsure": 0.6,
+  "SEUIL_COVERTURE": 0.3
+ },
+ "freinage100": [
+  {
+   "variante": "sec",
+   "couvertureDepart": 0,
+   "distance": 27.41,
+   "decelMaxG": 1.936,
+   "usure": 0.00047
+  },
+  {
+   "variante": "orage-sans",
+   "couvertureDepart": 0,
+   "distance": 27.35,
+   "decelMaxG": 1.544,
+   "usure": 0.00075
+  },
+  {
+   "variante": "orage-avec",
+   "couvertureDepart": 0.5516,
+   "distance": 27.28,
+   "decelMaxG": 1.442,
+   "usure": 0.00136
+  },
+  {
+   "variante": "tapis-secs-sans",
+   "couvertureDepart": 0,
+   "distance": 27.41,
+   "decelMaxG": 1.936,
+   "usure": 0.00047
+  },
+  {
+   "variante": "tapis-secs-avec",
+   "couvertureDepart": 0.5516,
+   "distance": 27.31,
+   "decelMaxG": 1.814,
+   "usure": 0.00102
+  }
+ ],
+ "virageR83": [
+  {
+   "variante": "sans",
+   "gLatéralMoyen": 0.507,
+   "glisseMax": 0,
+   "couvertureMoyenne": 0,
+   "mouilleFinal": 0
+  },
+  {
+   "variante": "avec",
+   "gLatéralMoyen": 0.507,
+   "glisseMax": 0,
+   "couvertureMoyenne": 0,
+   "mouilleFinal": 0
+  }
+ ],
+ "virageTapis": [
+  {
+   "variante": "sans",
+   "couvertureDepart": 0,
+   "gLatéralMax": 1.205,
+   "gLatéralMoyen": 0.73,
+   "glisseMax": 0
+  },
+  {
+   "variante": "avec",
+   "couvertureDepart": 0.6834,
+   "gLatéralMax": 1.169,
+   "gLatéralMoyen": 0.731,
+   "glisseMax": 0
+  }
+ ],
+ "seanceRoulante": [
+  {
+   "avec": false,
+   "couvertureMoyenne": 0,
+   "mouilleFinal": 0.2129,
+   "glisseMax": 1,
+   "usureMoyenne": 0.00505
+  },
+  {
+   "avec": true,
+   "couvertureMoyenne": 0.0019,
+   "mouilleFinal": 0.2125,
+   "glisseMax": 1,
+   "usureMoyenne": 0.00503
+  }
+ ],
+ "determinisme": {
+  "identique": true,
+  "rejoue": {
+   "variante": "tapis-secs-avec",
+   "couvertureDepart": 0.5516,
+   "distance": 27.31,
+   "decelMaxG": 1.814,
+   "usure": 0.00102
+  }
+ }
+}

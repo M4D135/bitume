@@ -40,6 +40,9 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     // poussée prend plus d'adhérence latérale, et plein gaz sur un petit rapport fait glisser l'arrière)
     ellipseMotrice: 1.3,
     largeurVibreur: 1.2, herbeResist: 2.5, herbeResistV: 0.05, herbeMoteur: 0.65,
+    // p63 : la grêle broyée sous le pneu est abrasive — la distance de roulage qui usure compte
+    // majorée jusqu'à +60 % par une couverture pleine de grêle (réglage des sondes du lot).
+    greleUsure: 0.6,
     // moteur et boîte
     vitessePointe: Object.freeze([27, 40, 52, 63, 75, 86]),
     ralenti: 4000, maxUtile: 12800, rupteur: 13000, monteeAuto: 12300, descenteAuto: 11000,
@@ -102,9 +105,21 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
   // Un modèle de conduite par jeu de paramètres : la monoplace a la sienne.
   // Un tunnel de la grande route peut passer à côté du chemin qui porte la voiture.
   // Sa pluie et sa neige suivent le volume réel de l'ouvrage à la pose PhysX.
+  // La chaussée portée par ce lecteur porte aussi la grêle (p63) : couverture 0..1 lue au pas de
+  // simulation sous la voiture (src/chaussee.js, liée par la coque), jamais une passe par image.
   function lireChaussee(etat, c, sortie) {
-    return B.chaussee.lire(c, etat.s, undefined, sortie);
+    const out = B.chaussee.lire(c, etat.s, undefined, sortie);
+    out.grele = B.chaussee.lireGrele(c, etat.s, etat.d);
+    return out;
   }
+
+  // Grêle sous les pneus (p63) : de l'eau granulaire. Un tapis de grêlons ne s'évacue pas comme
+  // l'eau liquide et ne rend aucun avantage aux montées qui aiment l'eau : il COÛTE de l'adhérence
+  // comme elle en coûte, proportionnellement à la couverture et selon la sculpture qui mord les
+  // grains — inters (le compromis des milieux) les mieux, slicks (glissent sur le résidu broyé),
+  // pluie (s'enfoncent dans les grains), neige (hors de son élément). Perte par monte à couverture
+  // pleine ; sans tapis (g nul), le facteur vaut 1 et chaque bit reste celui de p62.
+  const GRELE_PENTE = Object.freeze({ slicks: 0.17, inter: 0.10, pluie: 0.13, neige: 0.06 });
 
   function fabriquer(P) {
     // accélération moteur maximale de chaque rapport : 13 × (27 / vitesse de pointe)^0,8
@@ -166,9 +181,12 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       const abri = surface && typeof surface === 'object' && (surface.abri === true || surface.abri === 1);
       const eau = abri ? 0 : valeurUnite(typeof surface === 'number' ? surface : surface?.eau);
       const neige = abri ? 0 : valeurUnite(surface?.neige), u = valeurUnite(usure);
+      // Grêle (p63) : perte granulaire multiplicative, sous la neige le tapis disparaît.
+      const g = abri ? 0 : valeurUnite(surface?.grele);
       const neuf = (p[0] + p[1] * eau) * (1 - neige) + B.pneus.ADHERENCE_NEIGE[type] * neige;
       const degradation = perte.sec + perte.eau * eau * (1 - neige) + perte.neige * neige;
-      return neuf * (1 - degradation * u * (.5 + .5 * u));
+      const granule = g > 0 ? GRELE_PENTE[type] * g * (1 - neige) : 0;
+      return neuf * (1 - degradation * u * (.5 + .5 * u)) * (1 - granule);
     }
     function pneusConseilles(surface) {
       let choix = 'slicks', meilleur = -1;
@@ -645,7 +663,10 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       etat.sousVirage = Math.max(0, Math.abs(alphaAv) / P.alphaAv - 1);
       etat.glisse = etat.v > 3 ? clamp(Math.max(etat.glisseAv, etat.glisseAr), 0, 1) : 0;
       // Contacts frais : l'abrasion lit exactement l'eau et la neige employées pour les forces de CE pas.
-      if (B.usurePneus) B.usurePneus.pas(etat, dt, distancePneus,
+      // Sous grêle (p63), les grains broyés au contact s'ajoutent au roulage : la distance qui usure
+      // compte majorée de greleUsure × couverture ; sans tapis, la distance est exactement l'ancienne.
+      if (B.usurePneus) B.usurePneus.pas(etat, dt,
+        chaussee.grele > 0 ? distancePneus * (1 + P.greleUsure * chaussee.grele) : distancePneus,
         chaussee.eau, chaussee.neige);
     }
 
@@ -666,7 +687,12 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       etat.surface=ad<=w||voieStand?'piste':etat.vibreur?'vibreur':'herbe';
       etat.y = e.y - clamp(etat.d, -w, w) * Math.tan(e.devers);
       if (!voieStand && ad > w + P.largeurVibreur) etat.y -= 0.015 + 0.02 * (ad - w - P.largeurVibreur);
-      else if (!voieStand && ad > w) etat.y += (etat.vibreur ? 0.05 : -0.015) * (ad - w) / P.largeurVibreur;
+      // Sur un vibreur (p63, L10) : le vrai profil bombé et ondulé que lit aussi la suspension
+      // PhysX (src/chaussee.hauteurVibreur), au lieu de la rampe droite historique. Mêmes bornes
+      // à l'entrée et en haut de bande ; la caisse suit la courbe réelle.
+      else if (!voieStand && ad > w) etat.y += etat.vibreur
+        ? B.chaussee.hauteurVibreur(c, etat.s, etat.d)
+        : -0.015 * (ad - w) / P.largeurVibreur;
       // petit bond au départ d'une dérive
       if (etat.bondT > 0) {
         etat.bondT = Math.max(0, etat.bondT - dt);
@@ -827,7 +853,9 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         ph.forces.resistance[0] = -ph.mass * .8 * Math.sign(u); ph.controle = true;
         etat.regime = P.ralenti + Math.abs(u) / P.reculMax * 1800; etat.glisse = 0; etat.along = moteur / ph.mass; etat.alat = (fyAv + fyAr) / ph.mass;
         for (let i = 0; i < 4; i++) { etat.roues[i].charge = ph.contacts[i].load; etat.roues[i].glisse = 0; }
-        if (B.usurePneus) B.usurePneus.pas(etat, dt, etat.v * dt, surface.eau, surface.neige);
+        if (B.usurePneus) B.usurePneus.pas(etat, dt,
+          surface.grele > 0 ? etat.v * dt * (1 + P.greleUsure * surface.grele) : etat.v * dt,
+          surface.eau, surface.neige);
         return;
       }
       if(gaz>0 || !autorise)etat.v=Math.min(0,etat.v+P.reculFrein*Math.max(gaz,.5)*dt);
@@ -864,7 +892,8 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
         const ad = Math.abs(etat.d), demi = c.largeur / 2;
         const surface = ad <= demi || B.circuit.surVoieStands(c, etat.s, etat.d) ? 'piste' : ad <= demi + P.largeurVibreur && B.circuit.vibreurA(c, etat.s, etat.d < 0 ? -1 : 1) ? 'vibreur' : 'herbe';
         const chaussee = B.chaussee.lire(c, etat.s, undefined, CHAUSSEE.recul);
-        B.usurePneus.pas(etat, dt, distancePneus,
+        chaussee.grele = B.chaussee.lireGrele(c, etat.s, etat.d);
+        B.usurePneus.pas(etat, dt, distancePneus * (chaussee.grele > 0 ? 1 + P.greleUsure * chaussee.grele : 1),
           chaussee.eau, chaussee.neige, 'recul', surface);
       }
     }
@@ -913,7 +942,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
   const MONOPLACE = fabriquer(PARAMS);
   B.conduite = {
     lireChaussee,
-    PARAMS, PNEUS: MONOPLACE.PNEUS, params: () => MONOPLACE.P,
+    PARAMS, PNEUS: MONOPLACE.PNEUS, GRELE_PENTE, params: () => MONOPLACE.P,
     adherencePneus: MONOPLACE.adherencePneus, pneusConseilles: MONOPLACE.pneusConseilles, eauSurPiste: MONOPLACE.eauSurPiste,
     cap: MONOPLACE.cap, kmh: MONOPLACE.kmh, limiteCote: MONOPLACE.limiteCote,
     creer: MONOPLACE.creer,

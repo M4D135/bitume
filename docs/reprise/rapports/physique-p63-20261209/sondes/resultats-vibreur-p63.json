@@ -1,0 +1,68 @@
+{
+ "date": "2026-12-09",
+ "lot": "physique-p63",
+ "sonde": "vibreur bombé/ondulé et patch",
+ "binaire": {
+  "hauteurVibreur": true
+ },
+ "rampeSeule": {
+  "pas": 600,
+  "msParPas": 0.21,
+  "chargeDroite": {
+   "moyenne": 1725.34,
+   "ecart": 11.71,
+   "rugosite": 0.06,
+   "min": 1706.41,
+   "max": 1745.69,
+   "n": 290
+  },
+  "chargeAvant": {
+   "moyenne": 1746.38,
+   "ecart": 11.11,
+   "rugosite": 0.06,
+   "min": 1728.12,
+   "max": 1765.76,
+   "n": 290
+  },
+  "hauteurCaisse": {
+   "moyenne": 0.0159,
+   "ecart": 0.001,
+   "rugosite": 0,
+   "min": 0.0138,
+   "max": 0.0175,
+   "n": 290
+  },
+  "surfacesVibreur": 0,
+  "pointsAuSolParRoue": 3
+ },
+ "bombeOndule": {
+  "pas": 600,
+  "msParPas": 0.187,
+  "chargeDroite": {
+   "moyenne": 1698.45,
+   "ecart": 200.76,
+   "rugosite": 157.12,
+   "min": 1072.52,
+   "max": 2599.58,
+   "n": 290
+  },
+  "chargeAvant": {
+   "moyenne": 1746.03,
+   "ecart": 52.05,
+   "rugosite": 19.39,
+   "min": 1502.63,
+   "max": 1880.96,
+   "n": 290
+  },
+  "hauteurCaisse": {
+   "moyenne": 0.0183,
+   "ecart": 0.0018,
+   "rugosite": 0,
+   "min": 0.006,
+   "max": 0.0196,
+   "n": 290
+  },
+  "surfacesVibreur": 290,
+  "pointsAuSolParRoue": 3
+ }
+}
