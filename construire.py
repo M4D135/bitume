@@ -117,6 +117,7 @@ MODULES = [
     'eau-carrosserie.js',  # perles attachées aux surfaces peintes, préparées avant la séance
     'animaux.js',
     'traces.js',
+    'brume-chaleur.js',  # brume de chaleur (lot S5) : cartes d'air chaud au-dessus du bitume, été/soleil/sec
     'echappement.js',
     'feu-moteur.js',  # Route sans fin : chauffe du moteur, feu, extincteurs au box (28/11)
     'expressions-pilote.js',

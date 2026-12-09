@@ -909,6 +909,7 @@
     if (session && session.fluxSansFin && B.routeSansFinFlux) B.routeSansFinFlux.detruire(session.fluxSansFin);
     if (session && session.fx) B.traces.liberer(session.fx);
     B.chaussee.lierGrele(null);
+    if (session && session.nature && session.nature.brumeChaleur && B.brumeChaleur) B.brumeChaleur.liberer(session.nature.brumeChaleur);
     if (session && session.course) B.physique.liberer(session.course);
     session = null;
     // en ligne, une machine qui porte deux pilotes joue en écran partagé, comme une course à deux
@@ -1065,6 +1066,7 @@
     } catch (e) {
       if (S && S.fluxSansFin && B.routeSansFinFlux) B.routeSansFinFlux.detruire(S.fluxSansFin);
       if (S && S.fx) B.traces.liberer(S.fx);
+      if (S && S.nature && S.nature.brumeChaleur && B.brumeChaleur) B.brumeChaleur.liberer(S.nature.brumeChaleur);
       B.physique.liberer(course);
       if (session === S) session = null;
       throw e;
@@ -5142,6 +5144,22 @@
       contexte.ventX = meteo.ventX || 0; contexte.ventZ = meteo.ventZ || 0; contexte.pose = cam.pos;
       contexte.abri = sousLaVoute(c, cam.pos);
       B.effetsSaison.dessiner(nature.effetsSaison, horlogeReelle, contexte, sortie);
+    }
+    // Brume de chaleur (lot S5) : cartes d'air chaud au-dessus du bitume, matière fumée FERRO,
+    // passe transparente à profondeur testée ; intensité été/soleil/sec, palier par palier.
+    if (vueLourde(S) && S.nature && B.brumeChaleur && saisonLocale) {
+      if (!S.nature.brumeChaleur) S.nature.brumeChaleur = creationTardive('brumeChaleur', B.brumeChaleur.creer(S.course.graine));
+      const contexte = S.brumeVue || (S.brumeVue = creationTardive('contexteBrume', {
+        c: null, s: 0, pose: null, axe: null, qualite: 'low', saison: null,
+        soleil: 0, nuit: 0, pluie: 0, mouille: 0, nuage: 0 }));
+      contexte.c = c; contexte.qualite = P.palier; contexte.saison = saisonLocale;
+      contexte.pose = cam.pos; contexte.axe = axeCamera(cam, AXE_VUE);
+      contexte.s = (S.course.voitures[S.suivie || 0] || S.course.joueur || {}).etat.s || 0;
+      const soleil = S.nature.ambiance && (S.nature.ambiance.heure && S.nature.ambiance.heure.sunDirection || S.nature.ambiance.midi);
+      contexte.soleil = soleil ? soleil[1] : 0;
+      contexte.nuit = (S.nature.ambiance || {}).nuit || 0;
+      contexte.pluie = meteo.pluie || 0; contexte.mouille = meteo.mouille || 0; contexte.nuage = meteo.nuage || 0;
+      B.brumeChaleur.dessiner(S.nature.brumeChaleur, horlogeReelle, contexte, sortie);
     }
     // Grêle (lot M2) : grêlons dans l'air et tapis au sol fondant en eau, objets FERRO de la passe
     // à profondeur testée de la scène ; l'avancement tient à côté de majMeteo, dans rendreImage.
