@@ -828,7 +828,21 @@ function poser(c, outils) {
     const tx = -Math.sin(p.cap), tz = Math.cos(p.cap);
     const bx = p.x + tx * 14, bz = p.z + tz * 14;
     if (!estSurRoute(bx, bz)) {
-      const borne = { forme: 'box', taille: [0.8, 1.6, 0.8], pos: [bx, p.y + 0.8, bz], angles: [0, 0, 0], mat: 'pierre', couleur: [0.55, 0.52, 0.48] };
+      // Lot larche-fins : la borne était posée sur le y de la route, 14 m hors de l'axe ; le
+      // terrain qui descend de ce côté laissait flotter son pied de 92 cm (mesure du lot,
+      // scan-ancrages). Le pied est ancré au minimum du pourtour (16 points du carré 0,8 × 0,8
+      // au rayon circonscrit + centre) moins 1 cm de marge ; le sommet garde sa hauteur.
+      const hautB = p.y + 1.6;
+      let minB = hautB - 1.6;
+      if (terr) {
+        minB = terr.sol(bx, bz);
+        for (let i = 0; i < 16; i++) {
+          const a = i / 16 * PI * 2;
+          minB = Math.min(minB, terr.sol(bx + Math.cos(a) * 0.566, bz + Math.sin(a) * 0.566));
+        }
+      }
+      const piedB = minB - 0.01;
+      const borne = { forme: 'box', taille: [0.8, hautB - piedB, 0.8], pos: [bx, (piedB + hautB) / 2, bz], angles: [0, 0, 0], mat: 'pierre', couleur: [0.55, 0.52, 0.48] };
       add(objets, false, bx, bz, borne);
       if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(borne, 'box', 2);
     }
@@ -996,7 +1010,25 @@ function poser(c, outils) {
       const cx2 = pos.x + tx * 26, cz2 = pos.z + tz * 26;
       if (!estSurRoute(cx2, cz2)) {
         const cy = terr ? terr.sol(cx2, cz2) : pos.y;
-        const clocher = { forme: 'cylinder', taille: [1.5, 10, 1.5], pos: [cx2, cy + 5, cz2], angles: [0, 0, 0], mat: 'pierre', couleur: [0.58, 0.55, 0.50] };
+        // Lot larche-fins : le pied est ancré au minimum du pourtour (64 bords au rayon 0,75 m,
+        // 16 intérieurs au rayon 0,375 m, centre) moins 1 cm de marge — l'ondulière mesurée entre
+        // échantillons vaut 0,5 mm au plus. Le sommet et la flèche gardent leur hauteur historique
+        // (sol du centre + 10 et + 12 m) ; la base descend dans la pente comme le soubassement des
+        // maisons, au lieu de laisser le bord aval détaché du sol (jusqu'à 42 cm à Sambuco,
+        // rapport larche-ilotfix §6).
+        let minPourtour = cy;
+        if (terr) {
+          for (let i = 0; i < 64; i++) {
+            const a = i / 64 * PI * 2;
+            minPourtour = Math.min(minPourtour, terr.sol(cx2 + Math.cos(a) * 0.75, cz2 + Math.sin(a) * 0.75));
+          }
+          for (let i = 0; i < 16; i++) {
+            const a = (i + 0.5) / 16 * PI * 2;
+            minPourtour = Math.min(minPourtour, terr.sol(cx2 + Math.cos(a) * 0.375, cz2 + Math.sin(a) * 0.375));
+          }
+        }
+        const pied = minPourtour - 0.01, haut = cy + 10 - pied;
+        const clocher = { forme: 'cylinder', taille: [1.5, haut, 1.5], pos: [cx2, pied + haut / 2, cz2], angles: [0, 0, 0], mat: 'pierre', couleur: [0.58, 0.55, 0.50] };
         const flèche = { forme: 'octa', taille: [1.2, 4, 1.2], pos: [cx2, cy + 12, cz2], angles: [0, 0, 0], mat: 'ardoise', couleur: [0.28, 0.26, 0.28] };
         add(objets, true, cx2, cz2, clocher);
         add(objets, true, cx2, cz2, flèche);
