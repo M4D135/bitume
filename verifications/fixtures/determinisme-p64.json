@@ -693,6 +693,10 @@
     "empreintesIdentiques": 54,
     "relectureApresEcriture": true
   },
+  "temoin": "ccb386ffc219e95a588f388f89c4a39bde77e5b9",
+  "plateforme": "linux",
+  "architecture": "arm64",
+  "v8": "13.6.233.17-node.50",
   "archivesConservees": {
     "determinisme-p14.json": "d8dfa60fc2d237c8dbc2b3d23689f2d81fe1562e1b14b30eda608fcd4f46d655",
     "determinisme-scenes-0260.json": "0d1b02464feac1c4bfe8c4ef2357bc72ee1f2e1f27142f6dcb57c78d06ca2069",
