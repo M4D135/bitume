@@ -1,0 +1,25 @@
+{
+ "posesIdentiques": true,
+ "trianglesSupprimes": 42,
+ "parFamille": {
+  "vinadio-ilot": 38,
+  "vinadio-eglise": 4
+ },
+ "hauteurMaxSupprimee": 0.01182,
+ "pignons": {
+  "supprimes": 30,
+  "couverts": 30,
+  "hauteurMaxMm": 11.82
+ },
+ "trianglesAjoutes": 0,
+ "boiteEnglobanteEcartMax": 0,
+ "boiteEnglobanteMaillage": null,
+ "aiguillesSous2mmAvant": 30,
+ "aiguillesSous2mmApres": 3,
+ "aiguillesSous2mmApresHorsGardees": [
+  "vinadio-fort (0.48 mm)",
+  "vinadio-fort (0.94 mm)",
+  "vinadio-fort (1.66 mm)"
+ ],
+ "problemes": []
+}
