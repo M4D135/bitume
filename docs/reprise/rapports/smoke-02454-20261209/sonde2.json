@@ -1,0 +1,628 @@
+{
+ "journal": [
+  {
+   "t": "2026-12-09T21:58:58.331Z",
+   "phase": "grele-fonte-longue",
+   "nom": "grêle — cadence et horloge après 15 s réelles",
+   "valeur": {
+    "cadence": {
+     "mode": "auto",
+     "periodeMs": null,
+     "hz": null,
+     "diviseur": 1,
+     "diviseurStable": 1,
+     "diviseurMax": 1,
+     "cibleMs": null,
+     "ips": null,
+     "verrouille": false,
+     "pasParPeriode": null,
+     "grille": false,
+     "reestimations": 0,
+     "grillesTropFines": 0,
+     "bride": false,
+     "periodeAvantBridageMs": null,
+     "suiteBridage": 8,
+     "images": 0,
+     "ratees": 0,
+     "hausses": 0,
+     "pasAbandonnes": 2542,
+     "fenetre": {
+      "images": 0,
+      "ratees": 0,
+      "part": 0
+     },
+     "regulierS": 0,
+     "travailMs": 9563.220757001234,
+     "essais": {
+      "enCours": false,
+      "faits": 0,
+      "rates": 0,
+      "reussis": 0,
+      "restants": 3,
+      "delaiS": 20
+     }
+    },
+    "horloge": 26.5
+   }
+  },
+  {
+   "t": "2026-12-09T21:59:02.326Z",
+   "phase": "grele-fonte-longue",
+   "nom": "grêle — taux horloge de jeu / seconde réelle",
+   "valeur": 0.029
+  },
+  {
+   "t": "2026-12-09T21:59:06.238Z",
+   "phase": "grele-fonte-longue",
+   "nom": "grêle — sonde instrumentée (pluie)",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 7,
+     "sommeDt": 0.7083333333333334,
+     "appelsDessiner": 7,
+     "poussesTapis": 0,
+     "poussesAir": 135,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 36,
+     "tapis": 0,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 0,
+    "mouille": 0.7656
+   }
+  },
+  {
+   "t": "2026-12-09T21:59:14.041Z",
+   "phase": "grele-fonte-longue",
+   "nom": "capture 17-grele-instrumentee",
+   "valeur": "toile"
+  },
+  {
+   "t": "2026-12-09T21:59:25.766Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 0",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 12,
+     "sommeDt": 1.2916666666666667,
+     "appelsDessiner": 12,
+     "poussesTapis": 0,
+     "poussesAir": 339,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 40,
+     "tapis": 0,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 0,
+    "ageMax": null,
+    "ageMin": null,
+    "mouille": 0.7713,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T21:59:57.325Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 4",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 20,
+     "sommeDt": 2.225,
+     "appelsDessiner": 20,
+     "poussesTapis": 0,
+     "poussesAir": 508,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 8,
+     "tapis": 0,
+     "cellules": 0,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 0,
+    "ageMax": null,
+    "ageMin": null,
+    "mouille": 0.7639,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:00:28.797Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 8",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 28,
+     "sommeDt": 3.1583333333333337,
+     "appelsDessiner": 28,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 16,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 16,
+    "ageMax": 0.7,
+    "ageMin": 0.1,
+    "mouille": 0.7566,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:01:00.845Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 12",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 36,
+     "sommeDt": 4.091666666666667,
+     "appelsDessiner": 36,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 40,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 40,
+    "ageMax": 1.5,
+    "ageMin": 0.1,
+    "mouille": 0.7494,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:01:30.892Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 16",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 44,
+     "sommeDt": 5.024999999999997,
+     "appelsDessiner": 44,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 51,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 51,
+    "ageMax": 2.3,
+    "ageMin": 0.1,
+    "mouille": 0.7422,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:02:00.329Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 20",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 52,
+     "sommeDt": 5.958333333333327,
+     "appelsDessiner": 52,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 3.1,
+    "ageMin": 0.1,
+    "mouille": 0.7351,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:02:27.006Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 24",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 60,
+     "sommeDt": 6.891666666666657,
+     "appelsDessiner": 60,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 3.9,
+    "ageMin": 0.9,
+    "mouille": 0.7281,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:02:52.834Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 28",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 68,
+     "sommeDt": 7.824999999999987,
+     "appelsDessiner": 68,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 4.7,
+    "ageMin": 1.7,
+    "mouille": 0.7212,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:03:15.177Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 32",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 76,
+     "sommeDt": 8.758333333333322,
+     "appelsDessiner": 76,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 5.5,
+    "ageMin": 2.5,
+    "mouille": 0.7143,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:03:37.872Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 36",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 84,
+     "sommeDt": 9.69166666666666,
+     "appelsDessiner": 84,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 6.3,
+    "ageMin": 3.3,
+    "mouille": 0.7075,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:04:03.912Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 40",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 94,
+     "sommeDt": 10.85833333333333,
+     "appelsDessiner": 94,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 7.3,
+    "ageMin": 4.3,
+    "mouille": 0.699,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:04:30.216Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 44",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 106,
+     "sommeDt": 12.258333333333336,
+     "appelsDessiner": 106,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 8.5,
+    "ageMin": 5.5,
+    "mouille": 0.689,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:04:55.293Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 48",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 118,
+     "sommeDt": 13.658333333333342,
+     "appelsDessiner": 118,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 9.7,
+    "ageMin": 6.7,
+    "mouille": 0.6792,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:05:22.941Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 52",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 130,
+     "sommeDt": 15.058333333333348,
+     "appelsDessiner": 130,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 10.9,
+    "ageMin": 7.9,
+    "mouille": 0.6695,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:05:45.140Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — pas 56",
+   "valeur": {
+    "sonde": {
+     "appelsAvancer": 138,
+     "sommeDt": 15.991666666666685,
+     "appelsDessiner": 138,
+     "poussesTapis": 0,
+     "poussesAir": 524,
+     "premierTapis": null,
+     "premierFonte": null
+    },
+    "stats": {
+     "air": 0,
+     "tapis": 0,
+     "cellules": 58,
+     "fonteEau": 0,
+     "perteEau": 0
+    },
+    "cellules": 58,
+    "ageMax": 11.7,
+    "ageMin": 8.7,
+    "mouille": 0.6631,
+    "pluie": 0
+   }
+  },
+  {
+   "t": "2026-12-09T22:06:00.672Z",
+   "phase": "grele-fonte-attente",
+   "nom": "fonte — observation finale (tapis dessiné puis fonte)",
+   "valeur": null
+  },
+  {
+   "t": "2026-12-09T22:06:03.366Z",
+   "phase": "grele-fonte-attente",
+   "nom": "capture 18-grele-fonte-longue",
+   "valeur": "toile"
+  },
+  {
+   "t": "2026-12-09T22:06:12.451Z",
+   "phase": "defis-pagination",
+   "nom": "pagination — nav et boutons",
+   "valeur": [
+    {
+     "panneau": "r-image",
+     "texte": "‹ LT1 / 3RT ›",
+     "boutons": [
+      "Page précédente",
+      "Page suivante"
+     ]
+    },
+    {
+     "panneau": "r-pilotage",
+     "texte": "‹ LT1 / 5RT ›",
+     "boutons": [
+      "Page précédente",
+      "Page suivante"
+     ]
+    },
+    {
+     "panneau": "r-commandes-panel",
+     "texte": "‹ LT1 / 14RT ›",
+     "boutons": [
+      "Page précédente",
+      "Page suivante"
+     ]
+    }
+   ]
+  },
+  {
+   "t": "2026-12-09T22:06:12.970Z",
+   "phase": "defis-pagination",
+   "nom": "pagination — pas 0",
+   "valeur": {
+    "boutonsCliques": [
+     "r-image",
+     "r-pilotage",
+     "r-commandes-panel"
+    ],
+    "avant": "1 / 3",
+    "apres": {
+     "page": "1 / 3",
+     "defisVisible": false,
+     "panneauDefis": "panneau caché : r-pilotage"
+    }
+   }
+  },
+  {
+   "t": "2026-12-09T22:06:13.483Z",
+   "phase": "defis-pagination",
+   "nom": "pagination — pas 1",
+   "valeur": {
+    "boutonsCliques": [
+     "r-image",
+     "r-pilotage",
+     "r-commandes-panel"
+    ],
+    "avant": "1 / 3",
+    "apres": {
+     "page": "1 / 3",
+     "defisVisible": false,
+     "panneauDefis": "panneau caché : r-pilotage"
+    }
+   }
+  },
+  {
+   "t": "2026-12-09T22:06:13.997Z",
+   "phase": "defis-pagination",
+   "nom": "pagination — pas 2",
+   "valeur": {
+    "boutonsCliques": [
+     "r-image",
+     "r-pilotage",
+     "r-commandes-panel"
+    ],
+    "avant": "1 / 3",
+    "apres": {
+     "page": "1 / 3",
+     "defisVisible": false,
+     "panneauDefis": "panneau caché : r-pilotage"
+    }
+   }
+  },
+  {
+   "t": "2026-12-09T22:06:14.508Z",
+   "phase": "defis-pagination",
+   "nom": "pagination — pas 3",
+   "valeur": {
+    "boutonsCliques": [
+     "r-image",
+     "r-pilotage",
+     "r-commandes-panel"
+    ],
+    "avant": "1 / 3",
+    "apres": {
+     "page": "1 / 3",
+     "defisVisible": false,
+     "panneauDefis": "panneau caché : r-pilotage"
+    }
+   }
+  },
+  {
+   "t": "2026-12-09T22:06:14.707Z",
+   "phase": "defis-pagination",
+   "nom": "capture 19-defis-paginé",
+   "valeur": "captureScreenshot (repli)"
+  }
+ ],
+ "erreurs": []
+}
