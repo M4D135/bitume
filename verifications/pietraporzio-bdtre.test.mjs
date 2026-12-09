@@ -91,7 +91,18 @@ test('PhysX WASM touche les façades et les toits triangulés et laisse une voit
   try {
     assert.equal(montage.ids.length,24);
     for(let i=0;i<data.length;i++){
-      const f=data[i], g=groupes[i], r=g.loin[1], tri=formes.get(r.shape).find(t=>t[3][1]>.2);
+      // Triangle levant de plus Grande aire : la coupe du faîtage peut donner une arête dégénérée
+      // (deux sommets à 7 cm, normale par bruit numérique) dont le centroïde tombe hors du triangle
+      // et le raycast ne touche rien — rapport larche-ilotfix §9.1, même raycast et même tolérance.
+      const f=data[i], g=groupes[i], r=g.loin[1];
+      let tri=null, aire=-1;
+      for(const t of formes.get(r.shape)){
+        if(t[3][1]<=.2) continue;
+        const ax=t[1][0]-t[0][0],ay=t[1][1]-t[0][1],az=t[1][2]-t[0][2],bx=t[2][0]-t[0][0],by=t[2][1]-t[0][1],bz=t[2][2]-t[0][2];
+        const a=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2;
+        if(a>aire){aire=a;tri=t;}
+      }
+      assert.ok(tri,'un triangle levant non dégénéré existe pour '+r.shape);
       const p=r.p.map((v,k)=>v+r.s[k]*(tri[0][k]+tri[1][k]+tri[2][k])/3);
       const top=world.raycast([p[0],p[1]+3,p[2]],[0,-1,0],4,{mask:2,staticOnly:true});
       assert.ok(top.hit);assert.equal(top.body,montage.ids[3*i+1]);assert.ok(Math.abs(top.distance-3)<.03);

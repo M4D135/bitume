@@ -125,9 +125,9 @@
   // p59 : tracés de terre autonomes, roues de la 205 et nouveaux contacts de caisse.
   // p60 : chemins de terre raccordés au terrain et appuis du tremplin/commissaires corrigés.
   // p61 : le feu réduit durablement la puissance et exige une réparation au box.
-  // p62 : suppression des raccourcis en terre (David, 6/12 : « vire tout ») — plus de chemins, plus d'ouvertures de
-  // glissières : le monde PhysX des circuits change, les records et fantômes repartent à zéro.
-  const PHYSIQUE = 'p62', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p63 : adhérence de la grêle (M2) et vibreurs bombés/ondulés + contact du pneu en plusieurs points (L10,
+  // lots du 9 décembre) — la conduite change effectivement, les records et fantômes repartent à zéro.
+  const PHYSIQUE = 'p63', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   const cleCircuit = i => CATALOGUE[i].id;
   const recordsLus = lireStock(CLE_RECORDS, {});
   // JSON.stringify ignore les clés nommées d'un tableau. Reprendre ses temps sous leurs
@@ -802,6 +802,7 @@
     // orphelin par course (les pièces détachées y vivent douze secondes chacune)
     if (session && session.fluxSansFin && B.routeSansFinFlux) B.routeSansFinFlux.detruire(session.fluxSansFin);
     if (session && session.fx) B.traces.liberer(session.fx);
+    B.chaussee.lierGrele(null);
     if (session && session.course) B.physique.liberer(session.course);
     session = null;
     // en ligne, une machine qui porte deux pilotes joue en écran partagé, comme une course à deux
@@ -4590,6 +4591,7 @@
     // la Route sans fin est gérée par l'adoption : le tapis et les grêlons suivent la fenêtre glissante.
     if (B.grele && vueLourde(S) && scene && scene.decor) {
       if (!S.grele) S.grele = creationTardive('grele', B.grele.creer(co.c, scene.decor));
+      if (S.grele) B.chaussee.lierGrele(S.grele);
       if (dtImage > 0) {
         const pGrele = poses[S.suivie || 0] || poses[0];
         const ctxGrele = S.greleContexte || (S.greleContexte = creationTardive('contexteAvancementGrele', { meteo: null, dt: 0, palier: 'high', x: 0, y: 0, z: 0, circuit: null, decor: null }));
@@ -8501,6 +8503,7 @@
     libererVerre(rendu);
     libererRenduSecondaire();
     if (session?.fx) B.traces.liberer(session.fx);
+    B.chaussee.lierGrele(null);
   }
   function erreur(titre, texteErreur) {
     if (ecran === 'erreur') return;
