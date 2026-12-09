@@ -23,15 +23,20 @@
   }
   // Vent du jeu et sa dérive (intégrale exacte), analytiques en t : la pluie ne saute pas quand le vent change. Sans
   // furie, les formules d'origine ; la furie du déluge (constante pendant une course) multiplie le vent et ajoute des
-  // rafales lentes qui couchent la pluie. sortie = [ventX, ventZ, deriveX, deriveZ].
+  // rafales lentes qui couchent la pluie. `bonus` (facultatif, lot S1) renforce le vent du climat automnal et
+  // hivernal : 1 + bonus, borné à 5 fois ; absent ou nul, les formules d'origine à bit près.
+  // sortie = [ventX, ventZ, deriveX, deriveZ].
   const COS1 = Math.cos(1), COS2 = Math.cos(2);
-  function ventJeu(t, furie, sortie) {
+  function ventJeu(t, furie, sortie, bonus) {
+    const e = 1 + (Number.isFinite(bonus) && bonus > 0 ? Math.min(4, bonus) : 0);
     const k = 1 + 3.2 * furie, g = 4.5 * furie;
     sortie[0] = k * (1.8 + .9 * Math.sin(t * .61) + .5 * Math.sin(t * 1.47)) + g * (Math.sin(t * .37) + .6 * Math.sin(t * .91 + 1));
     sortie[1] = k * (.55 + .35 * Math.cos(t * .43)) + g * .5 * Math.sin(t * .29 + 2);
     sortie[2] = k * (1.8 * t + .9 / .61 * (1 - Math.cos(t * .61)) + .5 / 1.47 * (1 - Math.cos(t * 1.47)))
       + g * ((1 - Math.cos(t * .37)) / .37 + .6 * (COS1 - Math.cos(t * .91 + 1)) / .91);
     sortie[3] = k * (.55 * t + .35 / .43 * Math.sin(t * .43)) + g * .5 * (COS2 - Math.cos(t * .29 + 2)) / .29;
+    // Le renfort du climat porte tout le vent, rafales comprises : l'intégrale exacte reste exacte.
+    if (e !== 1) { sortie[0] *= e; sortie[1] *= e; sortie[2] *= e; sortie[3] *= e; }
     return sortie;
   }
   const furieDe = m => clamp(Number(m && m.furie) || 0, 0, 1);
@@ -98,7 +103,7 @@
         if (m.phase === 'orage') m.prochainEclair = m.t + 1.2;
       }
     }
-    const v = ventJeu(m.t, furieDe(m), VENT_METEO);
+    const v = ventJeu(m.t, furieDe(m), VENT_METEO, m.vent);
     m.ventX = v[0]; m.ventZ = v[1];
     return m;
   }
@@ -305,7 +310,7 @@
       const t = m.t || 0;
       // Intégrales analytiques du vent, sans saut lorsque sa vitesse change.
       const furie = m.reel ? 0 : furieDe(m), chuteFurie = 1 + .3 * furie;
-      if (!m.reel) ventJeu(t, furie, vent);
+      if (!m.reel) ventJeu(t, furie, vent, m.vent);
       const ventX = m.reel ? m.ventX || 0 : vent[0];
       const ventZ = m.reel ? m.ventZ || 0 : vent[1];
       const deriveX = m.reel ? t * ventX : vent[2];
@@ -423,7 +428,48 @@
     }
     return { dessiner, prechauffer, stats };
   }
-  function initial(graine) {
+  // Hasard à graine (mulberry32), comme src/grele.js : jamais de Math.random dans les comportements de jeu.
+  function mulberry32(graine) {
+    let a = graine >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Climat d'une saison tirée (lot S1, David 28/11 : « oui tu fais genre les 4 saisons avec un climat différent
+  // selon saison etc ») : giboulées au printemps, orages et grêle l'été, pluie et vent l'automne, neige l'hiver
+  // (le profil de chaussée hivernal en fait de la neige, sauf au Sud). Même graine, même climat tiré.
+  function initialSaison(graine, saison) {
+    const tirage = mulberry32(graine >>> 0);
+    const base = { t: 0, tp: 0, eclair: 0, prochainEclair: 0, mouille: 0, ventX: 1.8, ventZ: .9 };
+    if (saison === 'printemps') {
+      // Giboulées : le cycle variable complet, départ clair ; pluie brève et éclaircies se succèdent.
+      return Object.assign(base, { phase: 'clair', pluie: 0, nuage: .12, fixe: false, giboulees: 1 });
+    }
+    if (saison === 'ete') {
+      const r = tirage();
+      if (r < .5) {
+        // Orage et grêle, fixes toute la course : la grêle va de quelques grelons à un vrai chord.
+        const force = .75 + .25 * tirage();
+        return Object.assign(base, { phase: 'orage', pluie: force, pluieFixe: force, nuage: 1,
+          fixe: true, grele: .3 + .7 * tirage(), prochainEclair: 1.2 });
+      }
+      if (r < .8) return Object.assign(base, { phase: 'clair', pluie: 0, nuage: .12, fixe: false }); // passe d'averse
+      return Object.assign(base, { phase: 'clair', pluie: 0, pluieFixe: 0, nuage: .08, fixe: true }); // vague de chaleur
+    }
+    if (saison === 'automne') {
+      const r = tirage(), force = .55 + .45 * tirage(), vent = .6 + .5 * tirage();
+      if (r < .75) return Object.assign(base, { phase: 'pluie', pluie: force, pluieFixe: force, nuage: .85, fixe: true, vent });
+      return Object.assign(base, { phase: 'clair', pluie: 0, nuage: .12, fixe: false, vent });
+    }
+    // Hiver : neige (ou pluie douce au Sud, selon le profil de chaussée) sous un ciel couvert.
+    const force = .35 + .4 * tirage(), vent = .3 + .4 * tirage();
+    return Object.assign(base, { phase: 'pluie', pluie: force, pluieFixe: force, nuage: .85, fixe: true, vent });
+  }
+  function initial(graine, saison) {
+    if (saison && ['printemps', 'ete', 'automne', 'hiver'].includes(saison)) return initialSaison(graine, saison);
     const r = hasard((graine >>> 0) + 1);
     const phase = r < 1 / 3 ? 'clair' : r < 2 / 3 ? 'pluie' : 'clair';
     const fixe = r >= 2 / 3 ? false : true;
@@ -439,5 +485,5 @@
     if (mode === 'variable') return { t: 0, phase: 'clair', tp: 0, pluie: 0, nuage: .12, eclair: 0, prochainEclair: 0, mouille: 0, ventX: 1.8, ventZ: .9, fixe: false };
     return null;
   }
-  B.meteo = { avancer, ambiance, creerPluie, abriCouverts, initial, pour, depuisReel, ventJeu, GOUTTES: BUDGETS, GOUTTES_MAX: N_MAX, MAX_PIXELS };
+  B.meteo = { avancer, ambiance, creerPluie, abriCouverts, initial, pour, depuisReel, ventJeu, mulberry32, GOUTTES: BUDGETS, GOUTTES_MAX: N_MAX, MAX_PIXELS };
 })(globalThis.BITUME = globalThis.BITUME || {});

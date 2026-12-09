@@ -2322,7 +2322,7 @@
   // Même initialisation au conseil, au départ et chez les invités : les flocons ne sont pas
   // de l'eau liquide, et le paysage hivernal fournit une couverture de chaussée explicite.
   function meteoPourConditions(k, i, graine) {
-    const m = B.meteo.depuisReel(k.mReelle) || B.meteo.pour(k.meteo) || B.meteo.initial(graine);
+    const m = B.meteo.depuisReel(k.mReelle) || B.meteo.pour(k.meteo) || B.meteo.initial(graine, k.saison);
     // Le mode réel garde la mesure reçue. L'ancien choix Pluie conserve ses 0,75 par défaut.
     if (!k.mReelle && k.meteo === 'pluie') {
       const force = B.conditionsCourse.normaliserForcePluie(k.forcePluie);
@@ -2330,6 +2330,12 @@
       // le déluge est un orage fixe : ciel noir, rafales, éclairs et tonnerre toute la course
       const furie = B.conditionsCourse.FURIES_PLUIE?.[force] || 0;
       if (furie > 0) { m.furie = furie; m.phase = 'orage'; m.nuage = 1; m.prochainEclair = 1.6; }
+    }
+    // Climat de saison (lot S1) : le tirage résolu apporte sa grêle et son vent à l'état de course.
+    const climat = k.climat;
+    if (!k.mReelle && climat) {
+      if (climat.grele > 0) m.grele = climat.grele;
+      if (climat.vent > 0) m.vent = climat.vent;
     }
     return B.chaussee.preparer(m, B.saisons.profil(k.saison, CATALOGUE[i].theme));
   }
@@ -2365,7 +2371,9 @@
     const neige = profil.theme !== 'cote' && (k.mReelle ? k.mReelle.neige : profil.neige);
     if (k.mReelle) return (k.mReelle.pluie > .02 ? neige ? 'neige' : k.mReelle.phase === 'orage' ? 'orage' : 'pluie'
       : k.mReelle.nuage > .65 ? 'couvert' : k.mReelle.nuage > .25 ? 'éclaircies' : 'soleil') + ' · réelle';
-    return neige ? (nom === 'déluge' ? 'tempête de neige' : nom.replace('pluie', 'neige')) : nom;
+    const annonce = neige ? (nom === 'déluge' ? 'tempête de neige' : nom.replace('pluie', 'neige')) : nom;
+    // Climat de saison (lot S1) : la grêle tirée au sort est annoncée dans le conseil.
+    return k.climat && k.climat.grele > 0 ? annonce + ' et grêle' : annonce;
   }
   function annoncerCourse() {
     if (EL.role !== 'hote' || !EL.R) return;
@@ -4369,6 +4377,18 @@
     }
     if (B.meteo) B.meteo.actuel = meteo;
     const P = profilDe(S);
+    // Grêle (lot M2) : créée avec la séance, avancée à côté de la météo déléguée (jamais dans majMeteo) ;
+    // pas de grêle sur la Route sans fin, dont le décor glissant changerait sous le tapis.
+    if (B.grele && vueLourde(S) && !co.sansFin && scene && scene.decor) {
+      if (!S.grele) S.grele = creationTardive('grele', B.grele.creer(co.c, scene.decor));
+      if (dtImage > 0) {
+        const pGrele = poses[S.suivie || 0] || poses[0];
+        const ctxGrele = S.greleContexte || (S.greleContexte = creationTardive('contexteAvancementGrele', { meteo: null, dt: 0, palier: 'high', x: 0, y: 0, z: 0 }));
+        ctxGrele.meteo = meteo; ctxGrele.dt = dtImage; ctxGrele.palier = P.palier;
+        if (pGrele) { ctxGrele.x = pGrele.x; ctxGrele.y = pGrele.y; ctxGrele.z = pGrele.z; }
+        B.grele.avancer(S.grele, ctxGrele);
+      }
+    }
     // Écran partagé : la vue du joueur 2 d'abord, copiée aussitôt dans sa toile WebGPU, puis celle du joueur 1, qui reste dans
     // la toile WebGPU principale. Le moteur lit la taille affichée de sa toile à chaque image : il rend chaque vue à la moitié.
     if ((S.multi || S.type === 'duo') && S.vueJ2) {
@@ -4688,6 +4708,15 @@
       contexte.ventX = meteo.ventX || 0; contexte.ventZ = meteo.ventZ || 0; contexte.pose = cam.pos;
       contexte.abri = sousLaVoute(c, cam.pos);
       B.effetsSaison.dessiner(nature.effetsSaison, horlogeReelle, contexte, sortie);
+    }
+    // Grêle (lot M2) : grêlons dans l'air et tapis au sol fondant en eau, objets FERRO de la passe
+    // à profondeur testée de la scène ; l'avancement tient à côté de majMeteo, dans rendreImage.
+    if (vueLourde(S) && S.grele && B.grele) {
+      const contexteGrele = S.greleVue || (S.greleVue = creationTardive('contexteGrele', { qualite: 'low', nuit: 0, abri: false, pose: cam.pos, vue: S === session ? 0 : 1 }));
+      contexteGrele.qualite = P.palier; contexteGrele.nuit = S.nature ? S.nature.ambiance.nuit : 0;
+      contexteGrele.pose = cam.pos; contexteGrele.abri = sousLaVoute(c, cam.pos);
+      contexteGrele.vue = S === session ? 0 : 1;
+      B.grele.dessiner(S.grele, horlogeReelle, contexteGrele, sortie);
     }
 
     // Rubans lointains en géométrie monde : occultés par le relief, repris dans les rétroviseurs.
