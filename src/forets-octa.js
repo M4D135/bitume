@@ -231,7 +231,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     ressources.set(device, m); return m;
   }
   const couche = lot => lot.typeForet * 6 + lot.varianteForet * 2 + Number(lot.lisiere);
-  const nomCouche = c => 'futaie-' + ['feuillu', 'pin', 'sapin'][Math.floor(c / 6)] + '-' + (Math.floor(c / 2) % 3) + '-' + (c % 2 ? 'lisiere' : 'loin');
+  const nomCouche = c => 'futaie-' + ['feuillu', 'pin', 'sapin', 'bouleau'][Math.floor(c / 6)] + '-' + (Math.floor(c / 2) % 3) + '-' + (c % 2 ? 'lisiere' : 'loin');
   // Atlas d'un décor : seules ses essences, une couche par modèle, partagé par les vues de la même scène.
   const atlasDecors = new WeakMap();
   function atlasDecor(gpu, decor) {

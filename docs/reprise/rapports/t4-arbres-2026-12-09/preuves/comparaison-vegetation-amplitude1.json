@@ -1,0 +1,745 @@
+{
+  "resume": {
+    "images": 21,
+    "deriveLuminanceMax": 0,
+    "trianglesModifies": 0,
+    "appelsModifies": 0
+  },
+  "resultat": [
+    {
+      "fichier": "0000.png",
+      "luminanceMoyenne": {
+        "avant": 0.4672,
+        "apres": 0.4672,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4483,
+        "apres": 0.4482
+      },
+      "difference": {
+        "moyenne0a255": 0.048,
+        "fractionPixelsChangés": 0.0435,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6243168,
+        "apres": 6243168,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1114,
+        "apres": 1114,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5280,
+        "apres": 5280
+      },
+      "luminancePreuve": {
+        "avant": 0.5269701848039129,
+        "apres": 0.5270162304103049
+      }
+    },
+    {
+      "fichier": "0001.png",
+      "luminanceMoyenne": {
+        "avant": 0.469,
+        "apres": 0.469,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4482,
+        "apres": 0.4482
+      },
+      "difference": {
+        "moyenne0a255": 0.038,
+        "fractionPixelsChangés": 0.0354,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6810808,
+        "apres": 6810808,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1160,
+        "apres": 1160,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5269,
+        "apres": 5269
+      },
+      "luminancePreuve": {
+        "avant": 0.5336685405591933,
+        "apres": 0.5337123093863537
+      }
+    },
+    {
+      "fichier": "0002.png",
+      "luminanceMoyenne": {
+        "avant": 0.4703,
+        "apres": 0.4703,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4492,
+        "apres": 0.4492
+      },
+      "difference": {
+        "moyenne0a255": 0.035,
+        "fractionPixelsChangés": 0.0329,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6855328,
+        "apres": 6855328,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1173,
+        "apres": 1173,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5048,
+        "apres": 5048
+      },
+      "luminancePreuve": {
+        "avant": 0.5360819376724859,
+        "apres": 0.536119570116203
+      }
+    },
+    {
+      "fichier": "0003.png",
+      "luminanceMoyenne": {
+        "avant": 0.4718,
+        "apres": 0.4718,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.45,
+        "apres": 0.45
+      },
+      "difference": {
+        "moyenne0a255": 0.032,
+        "fractionPixelsChangés": 0.0305,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6845487,
+        "apres": 6845487,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1175,
+        "apres": 1175,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4931,
+        "apres": 4931
+      },
+      "luminancePreuve": {
+        "avant": 0.537909236201897,
+        "apres": 0.537948397131454
+      }
+    },
+    {
+      "fichier": "0004.png",
+      "luminanceMoyenne": {
+        "avant": 0.4728,
+        "apres": 0.4728,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4506,
+        "apres": 0.4506
+      },
+      "difference": {
+        "moyenne0a255": 0.031,
+        "fractionPixelsChangés": 0.0288,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6923236,
+        "apres": 6923236,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1191,
+        "apres": 1191,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4980,
+        "apres": 4980
+      },
+      "luminancePreuve": {
+        "avant": 0.5402303204066875,
+        "apres": 0.5402654337327562
+      }
+    },
+    {
+      "fichier": "0005.png",
+      "luminanceMoyenne": {
+        "avant": 0.4741,
+        "apres": 0.4741,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4507,
+        "apres": 0.4507
+      },
+      "difference": {
+        "moyenne0a255": 0.029,
+        "fractionPixelsChangés": 0.0274,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6958890,
+        "apres": 6958890,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1221,
+        "apres": 1221,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4859,
+        "apres": 4859
+      },
+      "luminancePreuve": {
+        "avant": 0.5425539618373248,
+        "apres": 0.5425831266339861
+      }
+    },
+    {
+      "fichier": "0006.png",
+      "luminanceMoyenne": {
+        "avant": 0.476,
+        "apres": 0.476,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4508,
+        "apres": 0.4508
+      },
+      "difference": {
+        "moyenne0a255": 0.025,
+        "fractionPixelsChangés": 0.0237,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 11254215,
+        "apres": 11254215,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1277,
+        "apres": 1277,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4785,
+        "apres": 4785
+      },
+      "luminancePreuve": {
+        "avant": 0.5502675795751727,
+        "apres": 0.5502996817719761
+      }
+    },
+    {
+      "fichier": "0007.png",
+      "luminanceMoyenne": {
+        "avant": 0.4668,
+        "apres": 0.4668,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4475,
+        "apres": 0.4475
+      },
+      "difference": {
+        "moyenne0a255": 0.052,
+        "fractionPixelsChangés": 0.047,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6621528,
+        "apres": 6621528,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1156,
+        "apres": 1156,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.5249858820261335,
+        "apres": 0.5250317545751527
+      }
+    },
+    {
+      "fichier": "0008.png",
+      "luminanceMoyenne": {
+        "avant": 0.4687,
+        "apres": 0.4687,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4475,
+        "apres": 0.4475
+      },
+      "difference": {
+        "moyenne0a255": 0.042,
+        "fractionPixelsChangés": 0.0391,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 7188438,
+        "apres": 7188438,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1205,
+        "apres": 1205,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.5322287603848996,
+        "apres": 0.5322711658315231
+      }
+    },
+    {
+      "fichier": "0009.png",
+      "luminanceMoyenne": {
+        "avant": 0.4699,
+        "apres": 0.4699,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4485,
+        "apres": 0.4485
+      },
+      "difference": {
+        "moyenne0a255": 0.039,
+        "fractionPixelsChangés": 0.0365,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 7229200,
+        "apres": 7229200,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1220,
+        "apres": 1220,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.5345209496732133,
+        "apres": 0.5345641224764087
+      }
+    },
+    {
+      "fichier": "0010.png",
+      "luminanceMoyenne": {
+        "avant": 0.4715,
+        "apres": 0.4715,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4493,
+        "apres": 0.4493
+      },
+      "difference": {
+        "moyenne0a255": 0.036,
+        "fractionPixelsChangés": 0.0345,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 7205909,
+        "apres": 7205909,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1222,
+        "apres": 1222,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.5366273838053877,
+        "apres": 0.5366649746550582
+      }
+    },
+    {
+      "fichier": "0011.png",
+      "luminanceMoyenne": {
+        "avant": 0.4726,
+        "apres": 0.4726,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.45,
+        "apres": 0.45
+      },
+      "difference": {
+        "moyenne0a255": 0.035,
+        "fractionPixelsChangés": 0.033,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 7291272,
+        "apres": 7291272,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1240,
+        "apres": 1240,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.5388406692265837,
+        "apres": 0.5388775234567917
+      }
+    },
+    {
+      "fichier": "0012.png",
+      "luminanceMoyenne": {
+        "avant": 0.4738,
+        "apres": 0.4738,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4501,
+        "apres": 0.4501
+      },
+      "difference": {
+        "moyenne0a255": 0.033,
+        "fractionPixelsChangés": 0.0315,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 7323608,
+        "apres": 7323608,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1267,
+        "apres": 1267,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.541283551688451,
+        "apres": 0.541317463743643
+      }
+    },
+    {
+      "fichier": "0013.png",
+      "luminanceMoyenne": {
+        "avant": 0.4758,
+        "apres": 0.4758,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4502,
+        "apres": 0.4502
+      },
+      "difference": {
+        "moyenne0a255": 0.029,
+        "fractionPixelsChangés": 0.0278,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 11617649,
+        "apres": 11617649,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 1323,
+        "apres": 1323,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 0,
+        "apres": 0
+      },
+      "luminancePreuve": {
+        "avant": 0.5489881966231043,
+        "apres": 0.549022807371105
+      }
+    },
+    {
+      "fichier": "0014.png",
+      "luminanceMoyenne": {
+        "avant": 0.4727,
+        "apres": 0.4727,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4552,
+        "apres": 0.4552
+      },
+      "difference": {
+        "moyenne0a255": 0.05,
+        "fractionPixelsChangés": 0.0445,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 3319921,
+        "apres": 3319921,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 712,
+        "apres": 712,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5280,
+        "apres": 5280
+      },
+      "luminancePreuve": {
+        "avant": 0.5376786074437051,
+        "apres": 0.5377195261074675
+      }
+    },
+    {
+      "fichier": "0015.png",
+      "luminanceMoyenne": {
+        "avant": 0.4737,
+        "apres": 0.4737,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4542,
+        "apres": 0.4542
+      },
+      "difference": {
+        "moyenne0a255": 0.039,
+        "fractionPixelsChangés": 0.0357,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 3422488,
+        "apres": 3422488,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 757,
+        "apres": 757,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5269,
+        "apres": 5269
+      },
+      "luminancePreuve": {
+        "avant": 0.5434509809731318,
+        "apres": 0.5434970213870743
+      }
+    },
+    {
+      "fichier": "0016.png",
+      "luminanceMoyenne": {
+        "avant": 0.4746,
+        "apres": 0.4746,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4547,
+        "apres": 0.4547
+      },
+      "difference": {
+        "moyenne0a255": 0.036,
+        "fractionPixelsChangés": 0.0333,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 3504082,
+        "apres": 3504082,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 764,
+        "apres": 764,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 5048,
+        "apres": 5048
+      },
+      "luminancePreuve": {
+        "avant": 0.5454204538126332,
+        "apres": 0.545457413053737
+      }
+    },
+    {
+      "fichier": "0017.png",
+      "luminanceMoyenne": {
+        "avant": 0.4757,
+        "apres": 0.4757,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4551,
+        "apres": 0.4551
+      },
+      "difference": {
+        "moyenne0a255": 0.033,
+        "fractionPixelsChangés": 0.031,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 3503736,
+        "apres": 3503736,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 777,
+        "apres": 777,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4931,
+        "apres": 4931
+      },
+      "luminancePreuve": {
+        "avant": 0.5472264509985463,
+        "apres": 0.5472634481481446
+      }
+    },
+    {
+      "fichier": "0018.png",
+      "luminanceMoyenne": {
+        "avant": 0.4764,
+        "apres": 0.4764,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4551,
+        "apres": 0.4551
+      },
+      "difference": {
+        "moyenne0a255": 0.031,
+        "fractionPixelsChangés": 0.0292,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 3569489,
+        "apres": 3569489,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 784,
+        "apres": 784,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4980,
+        "apres": 4980
+      },
+      "luminancePreuve": {
+        "avant": 0.5492135608206176,
+        "apres": 0.5492480699527881
+      }
+    },
+    {
+      "fichier": "0019.png",
+      "luminanceMoyenne": {
+        "avant": 0.4773,
+        "apres": 0.4773,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.4549,
+        "apres": 0.4549
+      },
+      "difference": {
+        "moyenne0a255": 0.03,
+        "fractionPixelsChangés": 0.0279,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 3611647,
+        "apres": 3611647,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 806,
+        "apres": 806,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4737,
+        "apres": 4737
+      },
+      "luminancePreuve": {
+        "avant": 0.551196728340586,
+        "apres": 0.551229612127803
+      }
+    },
+    {
+      "fichier": "0020.png",
+      "luminanceMoyenne": {
+        "avant": 0.4794,
+        "apres": 0.4794,
+        "ecart": 0
+      },
+      "canalRougeMoyen": {
+        "avant": 0.455,
+        "apres": 0.455
+      },
+      "difference": {
+        "moyenne0a255": 0.025,
+        "fractionPixelsChangés": 0.024,
+        "fractionPixelsChangés8": 0
+      },
+      "triangles": {
+        "avant": 6059767,
+        "apres": 6059767,
+        "ecart": 0
+      },
+      "appels": {
+        "avant": 851,
+        "apres": 851,
+        "ecart": 0
+      },
+      "imposteurs": {
+        "avant": 4681,
+        "apres": 4681
+      },
+      "luminancePreuve": {
+        "avant": 0.5579546030501211,
+        "apres": 0.5579833875635533
+      }
+    }
+  ]
+}

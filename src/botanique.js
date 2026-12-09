@@ -1,10 +1,15 @@
 /* BITUME — arbres procéduraux : bois ramifié et feuilles individuelles, sans texture ni modèle importé.
    Une graine décrit les attaches avant le maillage : proche et loin partagent les mêmes rameaux.
-   Le bois utilise l'écorce 26 ; seuls les limbes / aiguilles reçoivent le feuillage animé 27. */
+   Le bois utilise l'écorce 26 ; seuls les limbes / aiguilles reçoivent le feuillage animé 27.
+   Le bouleau (T4, biome islande/ecosse) rejoint le feuillu comme port et comme limbe ovale, avec
+   une couronne plus étroite et dressée, des feuilles plus petites et un budget allégé. Il reste
+   hors de la liste ESSENCES des arbres du décor : seules les parcelles forestières l'emploient,
+   et src/forets.js enregistre alors les deux qualités qu'il dessine (low et medium). */
 (function (B) {
   'use strict';
   const PI2 = 2 * Math.PI, OR = 2.399963229728653;
   const ESSENCES = Object.freeze(['feuillu', 'pin', 'conifere']);
+  const BOULEAU = 'bouleau';
   const QUALITES = Object.freeze(['low', 'medium', 'high']);
   const MATIERES = Object.freeze({ ecorce: 26, feuillage: 27 });
   const VARIANTES = 3;
@@ -12,15 +17,18 @@
     low: Object.freeze({ segments: Object.freeze({proche:2,loin:1}),
       feuillu: Object.freeze({branches:5,secondaires:2,rameaux:2,feuilles:6}),
       pin: Object.freeze({branches:5,secondaires:2,rameaux:2,feuilles:6}),
-      conifere: Object.freeze({etages:4,branches:3,rameaux:1,feuilles:7}) }),
+      conifere: Object.freeze({etages:4,branches:3,rameaux:1,feuilles:7}),
+      bouleau: Object.freeze({branches:5,secondaires:2,rameaux:2,feuilles:6}) }),
     medium: Object.freeze({ segments: Object.freeze({proche:3,loin:1}),
       feuillu: Object.freeze({branches:7,secondaires:3,rameaux:4,feuilles:13}),
       pin: Object.freeze({branches:7,secondaires:3,rameaux:3,feuilles:11}),
-      conifere: Object.freeze({etages:6,branches:4,rameaux:2,feuilles:9}) }),
+      conifere: Object.freeze({etages:6,branches:4,rameaux:2,feuilles:9}),
+      bouleau: Object.freeze({branches:6,secondaires:3,rameaux:3,feuilles:11}) }),
     high: Object.freeze({ segments: Object.freeze({proche:4,loin:1}),
       feuillu: Object.freeze({branches:9,secondaires:4,rameaux:5,feuilles:14}),
       pin: Object.freeze({branches:9,secondaires:3,rameaux:4,feuilles:18}),
-      conifere: Object.freeze({etages:9,branches:6,rameaux:3,feuilles:12}) }),
+      conifere: Object.freeze({etages:9,branches:6,rameaux:3,feuilles:12}),
+      bouleau: Object.freeze({branches:7,secondaires:3,rameaux:4,feuilles:12}) }),
   });
   const SILHOUETTE = Object.freeze({facesBranche:3,feuillesParRameau:2});
   function hasard(g) {
@@ -112,11 +120,11 @@
   }
   // Sur un feuillu les limbes d'une pousse se déploient alternativement de chaque côté.
   // Une inclinaison commune par pousse donne des plages de lumière dans la couronne.
-  function garnirFeuillu(br,nb,r,feuilles,qualite) {
+  function garnirFeuillu(br,nb,r,feuilles,qualite,facteur=1) {
     const debut=feuilles.length, tangent=unite(moins(br.b,br.a));
     br.feuillu=true;
     const az=Math.atan2(tangent[2],tangent[0]), roulis=(r()-.5)*1.3, pente=(r()-.5)*.8;
-    const taille=qualite==='high'?.0299:qualite==='medium'?.035:.073;
+    const taille=(qualite==='high'?.0299:qualite==='medium'?.035:.073)*facteur;
     for(let j=0;j<nb;j++) {
       const t=.04+.93*(j+.15+.65*r())/nb, a=point(br,t);
       const cote=j%2?1:-1, angle=az+cote*(.72+.65*r())+(t-.5)*roulis;
@@ -175,11 +183,57 @@
     for(const br of charpentieres)br.t/=fin;
   }
 
+  // Bouleau : fût mince presque dressé, charpentières courtes et montantes, couronne ovale étroite.
+  // Même squelette replié que le feuillu (dernière fourche au sommet du tronc), mêmes limbes
+  // ovales plus petits, attaches tirées par la même graine variante.
+  function ramifierBouleau(fut,budget,variante,qualite,r,ajouter,feuilles) {
+    const phase=2.1+variante*OR, penche=[Math.cos(phase),0,Math.sin(phase)];
+    fut.b=plus([0,.32,0],penche,.028+.009*variante);
+    fut.c=plus([0,0,0],penche,-.030);
+    fut.r0=.026;fut.r1=.002;fut.empattement=phase+.4;fut.ecorce=phase+.4;
+    const charpentieres=[];
+    for(let i=0;i<budget.branches;i++) {
+      const niveau=(i+.25)/budget.branches, az=phase+i*OR+.5+(r()-.5)*.5;
+      const t=.28+.62*niveau+.03*(r()-.5), a=point(fut,t);
+      // Port étroit : les charpentières s'ouvrent peu et restent hautes, la couronne
+      // du bouleau domine le fût au lieu de l'envelopper.
+      const portee=(.185+.058*Math.sin(niveau*Math.PI))*(.85+.22*r())*(1-.72*niveau**2);
+      const haut=.10+.295*niveau+.05*(r()-.5)+.02*Math.cos(az-phase);
+      const b=[a[0]+portee*Math.cos(az),haut,a[2]+portee*Math.sin(az)];
+      const arc=.13*portee;
+      const br=ajouter(a,b,[arc*Math.cos(az+.8),-.14*portee,arc*Math.sin(az+.8)],
+        .017*(1-.62*niveau),.0026,1,fut,t);
+      charpentieres.push(br);
+      for(let k=0;k<budget.secondaires;k++) {
+        const u=k===budget.secondaires-1?1:.26+.64*(k+.3+.38*r())/(budget.secondaires-1), base=point(br,u);
+        const az2=az+(k%2?1:-1)*(u===1?.30:.62)*(.70+.80*r()), L=(u===1?.065:.09)+.026*r();
+        const montee=.05+1.25*r();
+        const secondaire=ajouter(base,plus(base,[Math.cos(az2),montee,Math.sin(az2)],L),
+          [0,-.011,0],.005*(1-.36*u),.0009,2,br,u);
+        for(let j=0;j<budget.rameaux;j++) {
+          const v=.14+.78*(j+.3+.38*r())/budget.rameaux, depart=point(secondaire,v);
+          const angle=az2+j*OR+.7*(r()-.5), elevation=1.25*(1-2*(j+.45)/budget.rameaux)+.28*(r()-.5);
+          const pousse=ajouter(depart,plus(depart,[Math.cos(angle),elevation,Math.sin(angle)],.058+.032*r()),
+            [0,.008,0],.0015,.0002,3,secondaire,v);
+          if(pousse.b[1]>.42)pousse.b[1]=.42+.23*(pousse.b[1]-.42);
+          pousse.pointeFine=true;
+          pousse.bouquetUnique=qualite==='high';
+          garnirFeuillu(pousse,budget.feuilles,r,feuilles,qualite,.80);
+        }
+        garnirFeuillu(secondaire,Math.max(3,budget.feuilles-5),r,feuilles,qualite,.85);
+      }
+    }
+    const fin=charpentieres[charpentieres.length-1].t;
+    fut.b=point(fut,fin);
+    fut.c=fut.c.map(x=>x*fin*fin);
+    for(const br of charpentieres)br.t/=fin;
+  }
+
   const PLANS=new Map();
   function plan(essence,qualite,variante=0) {
     const cle=essence+'|'+qualite+'|'+variante;
     if(PLANS.has(cle))return PLANS.get(cle);
-    const graine={feuillu:0xB01A,pin:0xA11E,conifere:0xC005}[essence], r=hasard(graine+variante*9049);
+    const graine={feuillu:0xB01A,pin:0xA11E,conifere:0xC005,bouleau:0xD15E}[essence], r=hasard(graine+variante*9049);
     const budget=BUDGETS[qualite][essence], branches=[],feuilles=[];
     const ajouter=(a,b,c,r0,r1,niveau,parent=null,t=0)=>{
       const br={a,b,c,r0,r1,niveau,parent,t};branches.push(br);return br;
@@ -189,7 +243,7 @@
     // Chez le pin parasol, la flèche aboutit à la dernière fourche portant des aiguilles.
     const hauteurFut=essence==='conifere'?.45:essence==='pin'?-.02+.22*(budget.branches-.75)/budget.branches:.23;
     const fut=ajouter([0,-.5,0],[0,hauteurFut,0],[0,0,0],essence==='conifere'?.032:.025,.0012,0);
-    if(essence!=='feuillu') {
+    if(essence==='pin'||essence==='conifere') {
       const phase=.8+variante*OR, penche=essence==='pin'?.052:.012;
       fut.b[0]=penche*Math.cos(phase);fut.b[2]=penche*Math.sin(phase);
       fut.c=[-fut.b[2]*.55,0,fut.b[0]*.55];
@@ -214,6 +268,8 @@
     }
     if(essence==='feuillu') {
       ramifierFeuillu(fut,budget,variante,qualite,r,ajouter,feuilles);
+    } else if(essence===BOULEAU) {
+      ramifierBouleau(fut,budget,variante,qualite,r,ajouter,feuilles);
     } else if(essence==='conifere') {
       for(let e=0;e<budget.etages;e++) {
         const niveau=e/Math.max(1,budget.etages-1), y=-.25+.68*niveau;
@@ -261,7 +317,7 @@
   }
   const CACHE=new Map();
   function geometrie(essence,qualite,variante=0) {
-    if(!ESSENCES.includes(essence)||!QUALITES.includes(qualite))throw new Error('arbre ou qualité inconnue');
+    if((!ESSENCES.includes(essence)&&essence!==BOULEAU)||!QUALITES.includes(qualite))throw new Error('arbre ou qualité inconnue');
     variante=((variante|0)%VARIANTES+VARIANTES)%VARIANTES;
     const cle=essence+'|'+qualite+'|'+variante;
     if(CACHE.has(cle))return CACHE.get(cle);
@@ -277,7 +333,7 @@
       for(const f of p.feuilles) {
         // En Fine, alterner les deux côtés du rameau sur des paires successives.
         // Le budget libéré arrondit et plie le limbe entier de chaque feuille visible.
-        if(!loin && essence==='feuillu' && qualite==='high' && (f.rang+Math.floor(f.rang/2))%2 && (f.rang+f.br.feuilles[0])%7)continue;
+        if(!loin && (essence==='feuillu'||essence===BOULEAU) && qualite==='high' && (f.rang+Math.floor(f.rang/2))%2 && (f.rang+f.br.feuilles[0])%7)continue;
         // Deux bouquets par rameau à distance, aux mêmes attaches, surface foliaire conservée.
         const groupement=f.br.bouquetUnique||essence==='conifere'&&qualite==='high'?1:2;
         if(loin) {
@@ -295,17 +351,22 @@
   function nomForme(e,loin,q,partie='toutes',variante=0) {
     return 'arbre-'+e+'-'+(loin?'loin':'proche')+'-'+q+(variante?'-v'+variante:'')+(partie==='toutes'?'':'-'+partie);
   }
-  const formeNue=(loin,q,variante=0)=>forme('feuillu',loin,q,'bois',variante);
-  const nomFormeNue=(loin,q,variante=0)=>'arbre-feuillu-nu-'+(loin?'loin':'proche')+'-'+q+(variante?'-v'+variante:'');
+  // Le nom « nu » reste celui du feuillu par défaut ; les parcelles de bouleau demandent
+  // leur propre squelette hivernal (src/forets.js l'enregistre).
+  const formeNue=(loin,q,variante=0,essence='feuillu')=>forme(essence,loin,q,'bois',variante);
+  const nomFormeNue=(loin,q,variante=0,essence='feuillu')=>'arbre-'+essence+'-nu-'+(loin?'loin':'proche')+'-'+q+(variante?'-v'+variante:'');
   // Un seul objet par matière, pas un objet JS / draw call par feuille.
   function modeles(essence,qualite,pose,options={}) {
     const q=qualite==='ultra'?'high':QUALITES.includes(qualite)?qualite:'low',variante=((options.variante|0)%VARIANTES+VARIANTES)%VARIANTES;
     const couleur=options.couleur||[.15,.28,.09],ecorce=options.ecorce||[.27,.19,.12];
-    const ombre=essence==='feuillu'?[.81,.86,.81]:[1,1,1];
-    const lumiere=essence==='feuillu'?[1.17,1.12,.91]:[1.12,1.08,.91];
-    const moyen=essence==='feuillu'?[.94,.96,.85]:[1.0432,1.0288,.9676];
+    const caduque=essence!=='pin'&&essence!=='conifere';
+    const ombre=caduque?[.81,.86,.81]:[1,1,1];
+    const lumiere=caduque?[1.17,1.12,.91]:[1.12,1.08,.91];
+    const moyen=caduque?[.94,.96,.85]:[1.0432,1.0288,.9676];
     const objets=loin=>(options.nu?['bois']:loin?['bois','toutes']:['bois','feuillage','clair']).map(partie=>({
       ...pose, p:pose.p.slice(),s:pose.s.slice(),r:(pose.r||[0,0,0]).slice(),
+      // Le chemin « nu » des modeles du décor garde le squelette historique du feuillu ;
+      // les parcelles de bouleau demandent leur propre nom (src/forets.js).
       shape:options.nu?nomFormeNue(loin,q,variante):nomForme(essence,loin,q,partie,variante),
       mat:partie==='bois'?26:27,color:partie==='bois'?ecorce.slice():couleur.map((v,i)=>v*(partie==='clair'?lumiere:partie==='toutes'?moyen:ombre)[i]),
       boisArbre:partie==='bois',
