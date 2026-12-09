@@ -1,0 +1,546 @@
+{
+ "etiquette": "avant",
+ "nb": 27,
+ "ilots": [
+  {
+   "id": "70a23f5f",
+   "village": "Pietraporzio",
+   "s": 17928,
+   "h": 6,
+   "axe": 41.056,
+   "solCm": [
+    56928,
+    57053,
+    57194
+   ],
+   "solCmMed": 570.53,
+   "terrainMin": 364.28,
+   "terrainMed": 366.11,
+   "terrainMax": 368.47,
+   "deriveMed": 204.42,
+   "piedEnterre": -204.55,
+   "flottement": 204.55,
+   "sommetSousTerrain": 208.06
+  },
+  {
+   "id": "9166d37f",
+   "village": "Pietraporzio",
+   "s": 18024,
+   "h": 3,
+   "axe": 41.48,
+   "solCm": [
+    56843,
+    56911,
+    57035
+   ],
+   "solCmMed": 569.11,
+   "terrainMin": 358.23,
+   "terrainMed": 358.57,
+   "terrainMax": 360.06,
+   "deriveMed": 210.54,
+   "piedEnterre": -209.75,
+   "flottement": 209.75,
+   "sommetSousTerrain": 212.05
+  },
+  {
+   "id": "77b35632",
+   "village": "Pietraporzio",
+   "s": 18108,
+   "h": 6,
+   "axe": 49.815,
+   "solCm": [
+    57098,
+    57286,
+    57358
+   ],
+   "solCmMed": 572.86,
+   "terrainMin": 358.04,
+   "terrainMed": 359.4,
+   "terrainMax": 360.77,
+   "deriveMed": 213.46,
+   "piedEnterre": -212.49,
+   "flottement": 212.49,
+   "sommetSousTerrain": 218.09
+  },
+  {
+   "id": "e1a9f77f",
+   "village": "Pietraporzio",
+   "s": 18120,
+   "h": 7,
+   "axe": 56.046,
+   "solCm": [
+    57175,
+    57237,
+    57534
+   ],
+   "solCmMed": 572.37,
+   "terrainMin": 358.5,
+   "terrainMed": 359.62,
+   "terrainMax": 362.33,
+   "deriveMed": 212.75,
+   "piedEnterre": -212.8,
+   "flottement": 212.8,
+   "sommetSousTerrain": 217.04
+  },
+  {
+   "id": "0c96a8c5",
+   "village": "Pietraporzio",
+   "s": 18124,
+   "h": 5,
+   "axe": 38.494,
+   "solCm": [
+    56926,
+    57063,
+    57196
+   ],
+   "solCmMed": 570.63,
+   "terrainMin": 355.76,
+   "terrainMed": 357.15,
+   "terrainMax": 358.72,
+   "deriveMed": 213.48,
+   "piedEnterre": -213.05,
+   "flottement": 213.05,
+   "sommetSousTerrain": 216.91
+  },
+  {
+   "id": "bb875674",
+   "village": "Pietraporzio",
+   "s": 18160,
+   "h": 9,
+   "axe": 39.197,
+   "solCm": [
+    56846,
+    56860,
+    56970
+   ],
+   "solCmMed": 568.6,
+   "terrainMin": 354.32,
+   "terrainMed": 354.57,
+   "terrainMax": 355.73,
+   "deriveMed": 214.03,
+   "piedEnterre": -213.69,
+   "flottement": 213.69,
+   "sommetSousTerrain": 221.87
+  },
+  {
+   "id": "b7b5ce8d",
+   "village": "Pietraporzio",
+   "s": 18168,
+   "h": 9,
+   "axe": 41.895,
+   "solCm": [
+    56818,
+    57006,
+    57121
+   ],
+   "solCmMed": 570.06,
+   "terrainMin": 353.99,
+   "terrainMed": 354.83,
+   "terrainMax": 357.42,
+   "deriveMed": 215.23,
+   "piedEnterre": -213.74,
+   "flottement": 213.74,
+   "sommetSousTerrain": 221.64
+  },
+  {
+   "id": "dd9e8003",
+   "village": "Pietraporzio",
+   "s": 18180,
+   "h": 9,
+   "axe": 46.904,
+   "solCm": [
+    56793,
+    57019,
+    57239
+   ],
+   "solCmMed": 570.19,
+   "terrainMin": 353.69,
+   "terrainMed": 356.06,
+   "terrainMax": 358.77,
+   "deriveMed": 214.13,
+   "piedEnterre": -213.79,
+   "flottement": 213.79,
+   "sommetSousTerrain": 220.42
+  },
+  {
+   "id": "edee0709",
+   "village": "Pietraporzio",
+   "s": 18240,
+   "h": 7,
+   "axe": 38.041,
+   "solCm": [
+    56341,
+    56483,
+    56662
+   ],
+   "solCmMed": 564.83,
+   "terrainMin": 351.63,
+   "terrainMed": 352.21,
+   "terrainMax": 353.88,
+   "deriveMed": 212.62,
+   "piedEnterre": -211.33,
+   "flottement": 211.33,
+   "sommetSousTerrain": 217.95
+  },
+  {
+   "id": "3ce9d4fa",
+   "village": "Pietraporzio",
+   "s": 18252,
+   "h": 8,
+   "axe": 39.268,
+   "solCm": [
+    56175,
+    56372,
+    56527
+   ],
+   "solCmMed": 563.72,
+   "terrainMin": 351.1,
+   "terrainMed": 352.25,
+   "terrainMax": 353.34,
+   "deriveMed": 211.47,
+   "piedEnterre": -210.2,
+   "flottement": 210.2,
+   "sommetSousTerrain": 218.38
+  },
+  {
+   "id": "8bf877c3",
+   "village": "Argentera",
+   "s": 6296,
+   "h": 7,
+   "axe": 16.5,
+   "solCm": [
+    98331,
+    98341,
+    98361
+   ],
+   "solCmMed": 983.41,
+   "terrainMin": 817.31,
+   "terrainMed": 817.56,
+   "terrainMax": 817.79,
+   "deriveMed": 165.85,
+   "piedEnterre": -165.55,
+   "flottement": 165.55,
+   "sommetSousTerrain": 172.62
+  },
+  {
+   "id": "3f1d2ba3",
+   "village": "Argentera",
+   "s": 6312,
+   "h": 7,
+   "axe": 22.064,
+   "solCm": [
+    98302,
+    98319,
+    98339
+   ],
+   "solCmMed": 983.19,
+   "terrainMin": 816.21,
+   "terrainMed": 816.61,
+   "terrainMax": 817.04,
+   "deriveMed": 166.58,
+   "piedEnterre": -166.36,
+   "flottement": 166.36,
+   "sommetSousTerrain": 173.15
+  },
+  {
+   "id": "da290e24",
+   "village": "Argentera",
+   "s": 6332,
+   "h": 7,
+   "axe": 15.322,
+   "solCm": [
+    98295,
+    98313,
+    98331
+   ],
+   "solCmMed": 983.13,
+   "terrainMin": 814.9,
+   "terrainMed": 815.43,
+   "terrainMax": 815.9,
+   "deriveMed": 167.7,
+   "piedEnterre": -167.6,
+   "flottement": 167.6,
+   "sommetSousTerrain": 174.23
+  },
+  {
+   "id": "ac9ab119",
+   "village": "Argentera",
+   "s": 6332,
+   "h": 5,
+   "axe": 10.596,
+   "solCm": [
+    98307,
+    98323,
+    98339
+   ],
+   "solCmMed": 983.23,
+   "terrainMin": 814.94,
+   "terrainMed": 815.46,
+   "terrainMax": 816.03,
+   "deriveMed": 167.77,
+   "piedEnterre": -167.68,
+   "flottement": 167.68,
+   "sommetSousTerrain": 172.2
+  },
+  {
+   "id": "2a8d01ad",
+   "village": "Argentera",
+   "s": 6336,
+   "h": 8,
+   "axe": 24.625,
+   "solCm": [
+    98274,
+    98292,
+    98311
+   ],
+   "solCmMed": 982.92,
+   "terrainMin": 814.68,
+   "terrainMed": 815.2,
+   "terrainMax": 815.83,
+   "deriveMed": 167.72,
+   "piedEnterre": -167.61,
+   "flottement": 167.61,
+   "sommetSousTerrain": 175.09
+  },
+  {
+   "id": "cd0c6d86",
+   "village": "Argentera",
+   "s": 6344,
+   "h": 7,
+   "axe": 20.352,
+   "solCm": [
+    98257,
+    98275,
+    98290
+   ],
+   "solCmMed": 982.75,
+   "terrainMin": 813.51,
+   "terrainMed": 814.13,
+   "terrainMax": 814.53,
+   "deriveMed": 168.62,
+   "piedEnterre": -168.61,
+   "flottement": 168.61,
+   "sommetSousTerrain": 175.22
+  },
+  {
+   "id": "4a2f6b4a",
+   "village": "Argentera",
+   "s": 6356,
+   "h": 5,
+   "axe": 17.929,
+   "solCm": [
+    98246,
+    98272,
+    98286
+   ],
+   "solCmMed": 982.72,
+   "terrainMin": 813.24,
+   "terrainMed": 813.57,
+   "terrainMax": 814.21,
+   "deriveMed": 169.15,
+   "piedEnterre": -168.77,
+   "flottement": 168.77,
+   "sommetSousTerrain": 173.51
+  },
+  {
+   "id": "1f68e3f3",
+   "village": "Argentera",
+   "s": 6368,
+   "h": 7,
+   "axe": 10.521,
+   "solCm": [
+    98242,
+    98245,
+    98278
+   ],
+   "solCmMed": 982.45,
+   "terrainMin": 812.62,
+   "terrainMed": 813.05,
+   "terrainMax": 813.47,
+   "deriveMed": 169.4,
+   "piedEnterre": -169.35,
+   "flottement": 169.35,
+   "sommetSousTerrain": 175.98
+  },
+  {
+   "id": "fc9fbb0b",
+   "village": "Argentera",
+   "s": 6372,
+   "h": 7,
+   "axe": 24.897,
+   "solCm": [
+    98243,
+    98247,
+    98250
+   ],
+   "solCmMed": 982.47,
+   "terrainMin": 812.44,
+   "terrainMed": 812.57,
+   "terrainMax": 812.67,
+   "deriveMed": 169.9,
+   "piedEnterre": -169.54,
+   "flottement": 169.54,
+   "sommetSousTerrain": 176.8
+  },
+  {
+   "id": "f0a4a428",
+   "village": "Argentera",
+   "s": 6460,
+   "h": 6,
+   "axe": 10.72,
+   "solCm": [
+    98143,
+    98148,
+    98169
+   ],
+   "solCmMed": 981.48,
+   "terrainMin": 806.16,
+   "terrainMed": 806.61,
+   "terrainMax": 807.01,
+   "deriveMed": 174.87,
+   "piedEnterre": -174.82,
+   "flottement": 174.82,
+   "sommetSousTerrain": 180.47
+  },
+  {
+   "id": "09eb08fd",
+   "village": "Argentera",
+   "s": 6460,
+   "h": 6,
+   "axe": 15.006,
+   "solCm": [
+    98165,
+    98172,
+    98180
+   ],
+   "solCmMed": 981.72,
+   "terrainMin": 806.47,
+   "terrainMed": 806.74,
+   "terrainMax": 807.04,
+   "deriveMed": 174.98,
+   "piedEnterre": -174.73,
+   "flottement": 174.73,
+   "sommetSousTerrain": 180.68
+  },
+  {
+   "id": "434aea79",
+   "village": "Argentera",
+   "s": 6476,
+   "h": 6,
+   "axe": 10.665,
+   "solCm": [
+    98134,
+    98157,
+    98165
+   ],
+   "solCmMed": 981.57,
+   "terrainMin": 805.19,
+   "terrainMed": 805.44,
+   "terrainMax": 805.77,
+   "deriveMed": 176.13,
+   "piedEnterre": -175.7,
+   "flottement": 175.7,
+   "sommetSousTerrain": 181.8
+  },
+  {
+   "id": "a002a2c1",
+   "village": "Argentera",
+   "s": 6476,
+   "h": 3,
+   "axe": 9.57,
+   "solCm": [
+    98155,
+    98163,
+    98174
+   ],
+   "solCmMed": 981.63,
+   "terrainMin": 805.7,
+   "terrainMed": 805.91,
+   "terrainMax": 806.16,
+   "deriveMed": 175.72,
+   "piedEnterre": -175.4,
+   "flottement": 175.4,
+   "sommetSousTerrain": 178.47
+  },
+  {
+   "id": "07517d6d",
+   "village": "Argentera",
+   "s": 6496,
+   "h": 3,
+   "axe": 20.152,
+   "solCm": [
+    98101,
+    98123,
+    98137
+   ],
+   "solCmMed": 981.23,
+   "terrainMin": 804.15,
+   "terrainMed": 804.43,
+   "terrainMax": 804.73,
+   "deriveMed": 176.8,
+   "piedEnterre": -176.41,
+   "flottement": 176.41,
+   "sommetSousTerrain": 179.5
+  },
+  {
+   "id": "0b00235f",
+   "village": "Argentera",
+   "s": 6500,
+   "h": 3,
+   "axe": 20.175,
+   "solCm": [
+    98097,
+    98112,
+    98127
+   ],
+   "solCmMed": 981.12,
+   "terrainMin": 804.02,
+   "terrainMed": 804.2,
+   "terrainMax": 804.38,
+   "deriveMed": 176.92,
+   "piedEnterre": -176.5,
+   "flottement": 176.5,
+   "sommetSousTerrain": 179.74
+  },
+  {
+   "id": "2751b18f",
+   "village": "Argentera",
+   "s": 6528,
+   "h": 5,
+   "axe": 14.421,
+   "solCm": [
+    98068,
+    98085,
+    98104
+   ],
+   "solCmMed": 980.85,
+   "terrainMin": 803.13,
+   "terrainMed": 803.37,
+   "terrainMax": 803.61,
+   "deriveMed": 177.48,
+   "piedEnterre": -177.1,
+   "flottement": 177.1,
+   "sommetSousTerrain": 182.24
+  },
+  {
+   "id": "d8830cee",
+   "village": "Argentera",
+   "s": 6564,
+   "h": 8,
+   "axe": 21.481,
+   "solCm": [
+    97923,
+    97936,
+    97959
+   ],
+   "solCmMed": 979.36,
+   "terrainMin": 801.44,
+   "terrainMed": 801.61,
+   "terrainMax": 801.79,
+   "deriveMed": 177.75,
+   "piedEnterre": -177.34,
+   "flottement": 177.34,
+   "sommetSousTerrain": 185.57
+  }
+ ]
+}

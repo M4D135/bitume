@@ -1,0 +1,8 @@
+{
+ "batiments": 62,
+ "ecartMedianMax": 0.362,
+ "seuil": 0.5,
+ "dallesSommets": 52,
+ "ecartDalleMax": 0.005,
+ "seuilDalles": 0.3
+}
