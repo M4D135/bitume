@@ -124,6 +124,7 @@ MODULES = [
     'realisateur.js',
     'replay.js',  # « Revoir » (lot L7) : anneau borné de la course, relecture par état, télémétrie
     'niveaux-realisme.js',  # arcade, sport, simulation : préréglages des aides existantes (lot L11)
+    'defis.js',  # « Défis » (lot L8) : épreuve de la semaine à graine ISO, carrière, fiche du pilote (lu par jeu.js)
     'pluie-webgpu.js',
     'meteo.js',
     'grele.js',  # grêle : grêlons dans l'air, tapis au sol qui fond en eau (lot M2, 9 décembre 2026)

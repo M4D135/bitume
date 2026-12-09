@@ -72,7 +72,7 @@
   const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
-    radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non' };
+    radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non', inclinaison: ['non', 'non', 'non', 'non'] };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
   const reglages = Object.assign({}, DEFAUT, reglagesEnregistres);
   const circuitSauve = B.championnat.indiceCircuit(CATALOGUE, reglagesEnregistres?.circuitId, reglagesEnregistres?.circuit);
@@ -109,6 +109,10 @@
   }
   for (const [cle, valeurs] of Object.entries({ niveauRealisme: [null, 'arcade', 'sport', 'simulation'], carte: ['oui', 'non'], cartePosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], carteTaille: ['petite', 'normale', 'grande'], annoncesVirages: ['non', 'ecran', 'voix'], radar: ['oui', 'non'], radarPosition: ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'], daltonisme: ['non', 'deuteranopie', 'protanopie', 'tritanopie'] }))
     if (!valeurs.includes(reglages[cle])) reglages[cle] = DEFAUT[cle];
+  // Volant par inclinaison du téléphone (lot L9) : un choix par joueur, « oui » ou « non » ; absent,
+  // mal écrit ou venue d'une version sans ce réglage : non, et les commandes existantes restent.
+  if (!Array.isArray(reglages.inclinaison)) reglages.inclinaison = DEFAUT.inclinaison.slice();
+  for (let n = 0; n < 4; n++) reglages.inclinaison[n] = reglages.inclinaison[n] === 'oui' ? 'oui' : 'non';
   if (!Number.isInteger(reglages.stationRadio) || reglages.stationRadio < 0 || reglages.stationRadio > B.son.RADIOS.length) reglages.stationRadio = 0;
   const sauverReglages = () => {
     // en course (changement de vue au clavier ou à la manette), l'écriture attend la file
@@ -356,6 +360,108 @@
     for (const r of document.querySelectorAll('input[name="niveauRealisme"]')) r.checked = r.value === niveau;
   }
   creerReglagesRealisme();
+  // Défis (lot L8 des idées LibreCorsa du 28/11/2026, réécrites) : l'épreuve de la semaine, les échelles
+  // de carrière et la fiche du pilote. Le panel vit ici et non dans src/index.html (propriété d'une autre
+  // vague) ; la graine de la semaine vient du numéro ISO (src/defis.js, jamais Math.random, jamais le
+  // réseau) ; les records (src/records.js) sont lus, jamais écrits ni changés par ce chemin.
+  const MOMENTS_DEFIS = { jour: 'jour', crepuscule: 'crépuscule', nuit: 'nuit' };
+  const SAISONS_DEFIS = { printemps: 'printemps', ete: 'été', automne: 'automne', hiver: 'hiver' };
+  const METEOS_DEFIS = { soleil: 'soleil', pluie: 'pluie', variable: 'variable' };
+  function defisTirage() {
+    try { return B.defis ? B.defis.tirer(CATALOGUE, new Date()) : null; } catch (e) { return null; }
+  }
+  function defisTableau() {
+    try { return B.defis ? B.defis.lireTableau(globalThis.localStorage) : null; } catch (e) { return null; }
+  }
+  function creerReglagesDefis() {
+    const realisme = document.getElementById('reglages-realisme');
+    const ancre = realisme && realisme.parentElement ? realisme : document.querySelector('#r-image .reglage-carte');
+    if (!ancre || !ancre.parentElement || document.getElementById('reglages-defis')) return;
+    const fs = document.createElement('fieldset');
+    fs.id = 'reglages-defis';
+    fs.innerHTML = '<legend>Défis</legend>'
+      + '<p id="defis-semaine" role="status"></p>'
+      + '<p id="defis-seances"></p>'
+      + '<p id="defis-carriere"></p>'
+      + '<details id="defis-fiche"><summary>Fiche du pilote</summary><div id="defis-fiche-texte"></div></details>'
+      + '<div class="ligne-reglage"><button type="button" class="discret" id="b-defis-semaine">Rider la Défi de la semaine</button></div>'
+      + '<p class="aide-reglage">L’épreuve de la semaine est la même pour tout le monde : un circuit et des conditions '
+      + 'tirés du numéro de la semaine ISO, sans aucun réseau. Vos meilleures séances de la semaine se rangent ici, '
+      + 'quatre semaines gardées, dix séances par circuit. La fiche du pilote lit vos records ; elle ne les change pas.</p>';
+    ancre.after(fs);
+    majReglagesDefis();
+  }
+  function majReglagesDefis() {
+    if (!B.defis) return;
+    const t = defisTirage(), tableau = defisTableau();
+    if (!t || !tableau) { texte($('defis-semaine'), 'Défis indisponible sur cette page.'); return; }
+    texte($('defis-semaine'), 'Épreuve de la semaine ' + t.cle + ' : ' + t.nom + ' · ' + t.tours + ' tours · rivaux '
+      + ['faciles', 'normaux', 'coriaces'][t.difficulte] + ' · ' + (SAISONS_DEFIS[t.conditions.saison] || t.conditions.saison)
+      + ' · ' + (MOMENTS_DEFIS[t.conditions.moment] || t.conditions.moment) + ' · ' + (METEOS_DEFIS[t.conditions.meteo] || t.conditions.meteo));
+    const seances = B.defis.seances(tableau, t.cle, t.circuitId);
+    texte($('defis-seances'), seances.length
+      ? 'Vos meilleures séances cette semaine : ' + seances.map((s, i) => (i + 1) + '. ' + chrono(s.ms / 1000)).join(' · ')
+      : 'Pas encore de séance classée sur le circuit de cette semaine.');
+    const metres = lireStock('bitume-sans-fin-record', 0) || 0;
+    const recordsTable = B.records && recordsEnrichis ? recordsEnrichis : records;
+    const f = B.defis.fiche(CATALOGUE, tableau, recordsTable, metres);
+    texte($('defis-carriere'), 'Carrière : ' + f.niveau.nom + ' · ' + f.niveau.score + ' points · ' + f.courses + ' course'
+      + (f.courses > 1 ? 's' : '') + ' · ' + f.victoires + ' victoire' + (f.victoires > 1 ? 's' : '') + ' · ' + f.podiums
+      + ' podium' + (f.podiums > 1 ? 's' : '') + ' · ' + f.records + ' record' + (f.records > 1 ? 's' : '') + ' de circuit'
+      + (f.routeSansFinKm > 0 ? ' · ' + String(f.routeSansFinKm).replace('.', ',') + ' km en Route sans fin' : ''));
+    const fiche = $('defis-fiche-texte');
+    if (fiche) fiche.textContent = f.meilleurs.length
+      ? 'Meilleurs temps par circuit : ' + f.meilleurs.map(m => m.nom + ' · ' + chrono(m.tourMs / 1000)).join(' · ') + '.'
+      : 'Pas encore de meilleur temps de circuit.';
+  }
+  function defisPreparer() {
+    const t = defisTirage();
+    if (!t || !Number.isInteger(t.index) || !CATALUE[t.index]) return;
+    reglages.circuit = t.index;
+    reglages.tours = t.tours;
+    reglages.difficulte = t.difficulte;
+    reglages.saison = t.conditions.saison; reglages.saisonMode = 'manuel';
+    reglages.moment = t.conditions.moment; reglages.momentMode = 'manuel';
+    reglages.meteo = t.conditions.meteo; reglages.meteoMode = 'manuel';
+    if (t.conditions.meteo === 'pluie') reglages.forcePluie = t.conditions.forcePluie;
+    sauverReglages();
+    modePrepa = 'course';
+    aller('preparation');
+  }
+  document.addEventListener('click', event => {
+    if (event.target && event.target.closest && event.target.closest('#b-defis-semaine')) defisPreparer();
+  });
+  // Les résultats d'une séance nourissent les Défis : la carrière (courses, victoires, podiums — des
+  // résultats existants, rien d'autre) et le classement borné de la semaine quand le circuit est celui de
+  // l'épreuve. Une séance d'essai n'entre nulle part ; aucune écriture dans src/records.js.
+  function noterDefis(S) {
+    try {
+      if (!B.defis || !S || S.essai) return;
+      const co = S.course;
+      if (!co || !co.joueur || !['course', 'chrono', 'duo', 'sans-fin'].includes(S.type)) return;
+      const j = co.joueur, tableau = defisTableau();
+      if (!tableau) return;
+      const course = co.mode === 'course' && !co.sansFin;
+      B.defis.noterCarriere(tableau, {
+        courses: 1,
+        victoires: course && j.fini && j.position === 1 ? 1 : 0,
+        podiums: course && j.fini && j.position >= 1 && j.position <= 3 ? 1 : 0
+      });
+      const t = defisTirage(), id = cleCircuit(S.i);
+      if (t && t.circuitId === id && !co.sansFin) {
+        let seance = null;
+        if (co.mode === 'chrono' && Array.isArray(j.tempsTours) && j.tempsTours.length) {
+          const meilleur = Math.min(...j.tempsTours);
+          if (Number.isFinite(meilleur) && meilleur > 0) seance = { ms: Math.round(meilleur * 1000), rang: null };
+        } else if (course && j.fini && Number.isFinite(j.tempsFinal) && j.tempsFinal > 0) {
+          seance = { ms: Math.round(j.tempsFinal * 1000), rang: j.position };
+        }
+        if (seance) B.defis.noterSeance(tableau, new Date(), id, seance);
+      }
+      B.defis.sauverTableau(globalThis.localStorage, tableau);
+    } catch (e) { /* les Défis ne bloquent jamais la game */ }
+  }
+  creerReglagesDefis();
   // Changement de radar ou de palette : le bloc est refait à sa nouvelle place, la carte redevient à peindre.
   function majBlocsTableauBord() {
     for (const x of HUDS) {
@@ -1665,6 +1771,11 @@
       derive = derive || souris.derive; analog = true;
     }
     pad2.deriveEtat = manette && pad2.manette && pad2.derive ? session?.course?.voitures?.[session?.locaux?.[1]]?.etat : null;
+    // Volant par inclinaison du téléphone (lot L9) : une source de plus, jamais obligatoire.
+    if (typeof volantInclinaison === 'function') {
+      const tv = volantInclinaison(1);
+      if (tv !== null && Math.abs(tv) > Math.abs(volant)) { volant = tv; analog = true; }
+    }
     const cmd = { gaz, frein, volant, derive, marcheArriere: true, haut: impulsions2.haut, bas: impulsions2.bas, boite: reglages.boite, aide: reglages.aide, guidage: analog ? 0 : .15 };
     impulsions2.haut = impulsions2.bas = false;
     return cmd;
@@ -1694,6 +1805,11 @@
       derive = derive || souris.derive; analog = true;
     }
     P.deriveEtat = manette && P.manette && P.derive ? session?.course?.voitures?.[session?.locaux?.[n]]?.etat : null;
+    // Volant par inclinaison du téléphone (lot L9) : une source de plus, jamais obligatoire.
+    if (typeof volantInclinaison === 'function') {
+      const tv = volantInclinaison(n);
+      if (tv !== null && Math.abs(tv) > Math.abs(volant)) { volant = tv; analog = true; }
+    }
     const cmd = { gaz, frein, volant, derive, marcheArriere: true, haut: imp.haut, bas: imp.bas, boite: reglages.boite, aide: reglages.aide, guidage: analog ? 0 : .15 };
     imp.haut = imp.bas = false;
     return cmd;
@@ -1725,6 +1841,12 @@
       derive = derive || souris.derive; analogique = true;
     }
     pad.deriveEtat = manette && pad.manette && pad.derive ? session?.course?.joueur?.etat : null;
+    // Volant par inclinaison du téléphone (lot L9) : une source de plus, jamais obligatoire — sans
+    // réglage, sans API ou sans signal calibré, la valeur est nulle et les commandes existantes restent.
+    if (typeof volantInclinaison === 'function') {
+      const tv = volantInclinaison(0);
+      if (tv !== null && Math.abs(tv) > Math.abs(volant)) { volant = tv; analogique = true; }
+    }
     // aide au volant (rattrape les glisses) au niveau choisi ; guidage le long du virage au clavier et au doigt seulement
     const cmd = { gaz, frein, volant, derive, marcheArriere: true, haut: impulsions.haut, bas: impulsions.bas, boite: reglages.boite, aide: reglages.aide, guidage: analogique ? 0 : .15 };
     impulsions.haut = impulsions.bas = false;
@@ -1784,6 +1906,77 @@
     $('t-troll').addEventListener('click', () => provoquer(0));
     $('b-pause').addEventListener('click', () => basculerPause());
   })();
+
+  // Volant par inclinaison du téléphone (lot L9) : le DeviceOrientation tient le rôle d'un volant pour le
+  // joueur qui l'active dans les réglages. Un seul capteur par machine ; chaque pilote a sa propre
+  // calibration du neutre. API absente, permission refusée ou signal perdu : la valeur est nulle et les
+  // commandes existantes (clavier, manette, souris, tactile) restent seules — jamais de blocage.
+  const faireInclinaison = () => (B.commandesVolant && B.commandesVolant.inclinaison) || null;
+  const inclinaisons = [0, 1, 2, 3].map(() => { const I = faireInclinaison(); return I ? I.creer() : { neutre: null, amplitude: 28 }; });
+  let inclinaisonSignal = null, inclinaisonEcoute = false;
+  function receptionnerInclinaison(ev) {
+    if (!ev || !Number.isFinite(ev.gamma)) return;
+    inclinaisonSignal = { gamma: ev.gamma, t: horlogeReelle };
+  }
+  const inclinaisonActif = n => !!(reglages.inclinaison && reglages.inclinaison[n] === 'oui');
+  function tenirInclinaison() {
+    const I = faireInclinaison();
+    const veut = !!(I && I.disponible() && reglages.inclinaison && reglages.inclinaison.some(v => v === 'oui')
+      && typeof globalThis.addEventListener === 'function');
+    if (veut && !inclinaisonEcoute) { globalThis.addEventListener('deviceorientation', receptionnerInclinaison); inclinaisonEcoute = true; }
+    else if (!veut && inclinaisonEcoute) { globalThis.removeEventListener('deviceorientation', receptionnerInclinaison); inclinaisonEcoute = false; }
+  }
+  function volantInclinaison(n) {
+    const I = faireInclinaison();
+    if (!I || !inclinaisonActif(n)) return null;
+    return I.valeur(inclinaisons[n], inclinaisonSignal, horlogeReelle);
+  }
+  function calibrerInclinaison(n) {
+    const I = faireInclinaison();
+    return !!(I && I.calibrer(inclinaisons[n], inclinaisonSignal));
+  }
+  function majEtatInclinaison() {
+    const I = faireInclinaison();
+    for (let n = 0; n < 4; n++) {
+      const el = $('r-inclinaison-joueur-' + n + '-status');
+      if (!el) continue;
+      if (!inclinaisonActif(n)) { texte(el, ''); continue; }
+      if (!I || !I.disponible()) { texte(el, 'Capteur d’orientation absent : les commandes existantes restent.'); continue; }
+      if (inclinaisons[n].neutre == null) { texte(el, 'Tenez le téléphone comme un volant, dans votre position, puis calibrez le neutre.'); continue; }
+      const v = volantInclinaison(n);
+      texte(el, v === null ? 'Signal perdu ou endormi : les commandes existantes reprennent la main.'
+        : 'Neutre calibré · inclinaison ' + Math.round(v * 100) + ' % · ' + Math.round(inclinaisonSignal.gamma) + '°');
+    }
+  }
+  // Réglage par joueur : les radios portent name="inclinaison0" à "inclinaison3". iOS demande une
+  // permission explicite, accordée dans le geste du réglage ; un refus revient à « non », tout au repli.
+  document.addEventListener('change', event => {
+    const m = /^inclinaison([0-3])$/.exec((event.target && event.target.name) || '');
+    if (!m) return;
+    const n = +m[1], I = faireInclinaison();
+    reglages.inclinaison = reglages.inclinaison || ['non', 'non', 'non', 'non'];
+    reglages.inclinaison[n] = event.target.value === 'oui' ? 'oui' : 'non';
+    const finir = () => { sauverReglages(); tenirInclinaison(); majEtatInclinaison(); };
+    if (reglages.inclinaison[n] === 'oui' && I && I.permissionRequise()) {
+      try {
+        const demande = globalThis.DeviceOrientationEvent.requestPermission();
+        if (demande && demande.then) {
+          demande.then(
+            etat => { if (etat !== 'granted') { reglages.inclinaison[n] = 'non'; majCommandes(); } finir(); },
+            () => { reglages.inclinaison[n] = 'non'; majCommandes(); finir(); });
+          return;
+        }
+      } catch (_) { reglages.inclinaison[n] = 'non'; }
+    }
+    finir();
+  });
+  document.addEventListener('click', event => {
+    const b = event.target && event.target.closest && event.target.closest('[data-inclinaison-calibre]');
+    if (!b) return;
+    calibrerInclinaison(+b.dataset.inclinaisonCalibre);
+    majEtatInclinaison();
+  });
+  tenirInclinaison();
 
   // Même affectation que la course préparée : en solo, le premier pad va à J1.
   function entreeDe(n, duo = true, nb = 2) {
@@ -7223,7 +7416,15 @@
           (attendPad ? 'Relâchez…' : B.commandesManette.nom(configurationsManettes[n][a])) + '</button></td>';
         html += '</tr>';
       }
-      html += '</tbody></table></div>';
+      html += '</tbody></table>';
+      // Volant par inclinaison du téléphone (lot L9) : un choix par joueur, calibrable ; sans capteur,
+      // le champ le dit et les commandes existantes restent.
+      html += '<fieldset class="choix-inclinaison"><legend>Volant par inclinaison (téléphone)</legend>'
+        + '<label><input type="radio" name="inclinaison' + n + '" value="non"' + (inclinaisonActif(n) ? '' : ' checked') + '><span>Non</span></label>'
+        + '<label><input type="radio" name="inclinaison' + n + '" value="oui"' + (inclinaisonActif(n) ? ' checked' : '') + '><span>Oui — tenir le téléphone comme un volant</span></label>'
+        + '<button type="button" class="discret" data-inclinaison-calibre="' + n + '">Calibrer le neutre</button>'
+        + '<p class="etat-inclinaison" id="r-inclinaison-joueur-' + n + '-status" role="status"></p></fieldset>'
+        + '</div>';
     }
     zone.innerHTML = html + '<p class="note-commandes">Manette : choisissez une action avec A, relâchez les commandes, puis pressez un bouton ou déplacez un stick. B ou Menu / Start annule l’affectation. En course, Menu / Start met en pause. Maintenez le stick droit vers le bas pour regarder derrière dans les six vues, sauf si ce mouvement est affecté à une autre action. Les affectations sont propres à chaque joueur.</p>'
       + '<p class="note-commandes">Clavier : choisissez une touche puis pressez la nouvelle ; Échap annule. Souris : choisissez explicitement « Souris » pour conduire avec le pointeur lorsqu’une manette est branchée. Pause : Échap ou P · son : M.</p>'
@@ -7359,6 +7560,10 @@
     $('v-vibrations').checked = reglages.vibrations !== 'non';
     reglages.vibrationForce = clamp(reglages.vibrationForce != null ? +reglages.vibrationForce : 0.5, 0, 1);
     $('v-vibration-force').value = reglages.vibrationForce; $('v-vibration-force-valeur').textContent = Math.round(reglages.vibrationForce * 100) + ' %';
+    // Les Défis et le volant par inclinaison (lots L8 et L9) : gardes typeof, comme dans les bancs
+    // d'essai qui extraient remplirReglages sans le reste du module.
+    if (typeof majReglagesDefis === 'function') majReglagesDefis();
+    if (typeof majEtatInclinaison === 'function') majEtatInclinaison();
   }
   function retour() {
     if (prepa.voile) return;   // sous le voile, rien ne se quitte : la préparation finit ou s'annule seule
@@ -7488,6 +7693,10 @@
 
   function montrerResultats(S, classementFinal = false) {
     S.resultats = true;
+    // Les Défis (lot L8) : la séance compte une fois, à sa première présentation ; la classe finale
+    // relit les mêmes résultats sans re-compter. Garde typeof : les bancs d'essai qui extraient cette
+    // fonction seule la trouvent sans le reste du module, et la séance n'y est alors pas comptée.
+    if (!classementFinal && typeof noterDefis === 'function') noterDefis(S);
     const co = S.course;
     const j = co.joueur, corps = $('res-lignes'), entete = document.querySelector('#resultats .tableau-resultats thead tr');
     const nomCircuit = CATALOGUE[S.i].nom;
@@ -8957,6 +9166,13 @@
       return { actif: false, anneau: A && B.replay ? { n: A.n, capacite: A.capacite, debut: B.replay.debut(A), fin: B.replay.fin(A) } : null };
     },
     set replay(v) { if (v) ouvrirReplay(); else fermerReplay(); },
+    // Défis (lot L8) : l'épreuve de la semaine, la carrière et le classement borné, pour les essais et les captures.
+    get defis() {
+      if (!B.defis) return null;
+      const t = defisTirage(), tableau = defisTableau();
+      return { tirage: t, carriere: tableau ? tableau.carriere : null,
+        seances: t && tableau ? B.defis.seances(tableau, t.cle, t.circuitId) : [] };
+    },
     get camera() { return cameraEssai; }, set camera(f) { cameraEssai = typeof f === 'function' ? f : null; },
     // le public des tribunes : visible ou non (mesures avec et sans), scène et mesures de la dernière image
     public: { get visible() { return publicVisible; }, set visible(v) { publicVisible = !!v; },

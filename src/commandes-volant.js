@@ -73,5 +73,38 @@
     s.derive = valeur(liste, profil.derive) > .5; s.vue = valeur(liste, profil.vue) > .5; s.pause = valeur(liste, profil.pause) > .5;
     return s;
   }
-  B.commandesVolant = Object.freeze({ noms, appareil, affecter, capture, observer, lire });
+  // Volant par inclinaison du téléphone (lot L9) : le DeviceOrientation du téléphone tient le rôle d'un volant.
+  // Le neutre se calibre à la position réelle du téléphone ; l'inclinaison autour de l'axe de roulage (gamma,
+  // gauche/droite en portrait) commande le volant. deviceorientation absent, permission refusée ou signal
+  // perdu ne bloquent jamais : valeur() rend null et le jeu garde ses commandes existantes.
+  const AMPLITUDE_DEFAUT = 28;   // degrés d'inclinaison pour le volant à fond
+  const ZONE_MORTE = 3;          // degrés autour du neutre
+  const AGE_MAX = 2.5;           // secondes sans évènement : signal perdu, repli
+  const inclinaison = {
+    AMPLITUDE_DEFAUT, ZONE_MORTE, AGE_MAX,
+    disponible() {
+      try { return typeof globalThis.DeviceOrientationEvent === 'function'; } catch (e) { return false; }
+    },
+    // iOS demande une permission explicite, accordée dans un geste utilisateur ; le refus laisse tout au repli.
+    permissionRequise() {
+      try { return typeof globalThis.DeviceOrientationEvent?.requestPermission === 'function'; } catch (e) { return false; }
+    },
+    creer() { return { neutre: null, amplitude: AMPLITUDE_DEFAUT }; },
+    calibrer(calibre, signal) {
+      if (!calibre || !signal || !Number.isFinite(signal.gamma)) return false;
+      calibre.neutre = signal.gamma;
+      return true;
+    },
+    // null = pas de volant par inclinaison pour l'instant : le jeu garde clavier, manette, souris et tactile.
+    valeur(calibre, signal, instant, ageMax = AGE_MAX) {
+      if (!calibre || calibre.neutre == null || !signal || !Number.isFinite(signal.gamma)) return null;
+      if (Number.isFinite(instant) && Number.isFinite(signal.t) && instant - signal.t > ageMax) return null;
+      const d = signal.gamma - calibre.neutre;
+      if (Math.abs(d) < ZONE_MORTE) return 0;
+      const amplitude = Number.isFinite(calibre.amplitude) && calibre.amplitude > 4 ? calibre.amplitude : AMPLITUDE_DEFAUT;
+      return Math.max(-1, Math.min(1, d / amplitude));
+    },
+    normaliser(v) { return v === 'oui' ? 'oui' : 'non'; }
+  };
+  B.commandesVolant = Object.freeze({ noms, appareil, affecter, capture, observer, lire, inclinaison });
 })(globalThis.BITUME = globalThis.BITUME || {});
