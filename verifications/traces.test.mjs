@@ -212,6 +212,8 @@ function etatEffets(fx) {
   const champs = (nom, noms) => { for (const [i, o] of fx[nom].entries()) for (const k of noms) valeurs[`${nom}[${i}].${k}`] = o[k] === undefined ? 0 : +o[k]; };
   champs('bandes', ['actif', 'age', 'a0', 'larg', 'roulis', 'x0', 'y0', 'z0', 'x1', 'y1', 'z1']);
   for (const l of ['fumees', 'etincelles', 'embruns', 'filets']) champs(l, ['actif', 'age', 'vie', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'sol', 'taille', 'a0']);
+  // lot F1 : la morphologie propre à chaque bouffée de pneu, relue comme les autres champs
+  champs('fumees', ['etire', 'roulis', 'gaffe', 'haut0', 'haut1', 'pale', 'renfle']);
   champs('debris', ['actif', 'age', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'sol', 'spin', 'repos']);
   for (const k of ['prochaine', 'prochaineFumee', 'prochaineEtincelle', 'prochainEmbrun', 'prochainFilet', 'prochainDebris', 'acc']) valeurs[k] = fx[k];
   for (const nom of ['pieces', 'ouverte', 'genOuverte', 'valide', 'dernier']) for (const [i, x] of fx[nom].entries()) valeurs[`${nom}[${i}]`] = x;
@@ -225,18 +227,24 @@ function proche(obtenu, attendu, nom) {
 verifier('déterminisme complet : pools rejoués, géométrie, durées et suite des tirages conservés', () => {
   const { fx, poses } = sceneComplete(), relu = sceneComplete().fx;
   const a = etatEffets(fx), b = etatEffets(relu);
-  // 0.2.358 : 320 voiles de brume au lieu de 160 boules, et 384 filets (12 champs chacun, plus prochainFilet)
-  assert.equal(Object.keys(a).length, 16595, 'tous les champs de l’ancien oracle restent couverts, et ceux des filets');
+  // 0.2.358 : 320 voiles de brume au lieu de 160 boules, et 384 filets (12 champs chacun, plus prochainFilet).
+  // Lot F1 : sept champs de morphologie par bouffée de pneu de plus (48 × 7 = 336 clés).
+  assert.equal(Object.keys(a).length, 16931, 'tous les champs de l’ancien oracle restent couverts, ceux des filets et ceux des bouffées');
   for (const [nom, x] of Object.entries(a)) { assert.ok(Number.isFinite(x), nom); assert.equal(x, b[nom], nom); }
   // Les cinq entiers suivants avaient été relus dans 54e98c9. Les gerbes d'eau de 0.2.358 tirent autrement (deux
   // tirages par passe, dix par voile, huit par filet) : relevés à nouveau sur ce code, et redonnés par une seconde scène
   // de même graine. La position dans la suite entière est exacte ; les arrondis trigonométriques n'y entrent pas.
+  // Lot F1 : la bouffée de pneu tire sept nombres au lieu de quatre, la graine de la scène finit ailleurs ; suite
+  // relevée de nouveau sur ce code (même pratique que 0.2.358), et la comparaison fx/relu ci-dessus prouve la
+  // rejouabilité à graine et pas égaux dans ce processus comme entre deux processus.
   const suite = Array.from({ length: 5 }, () => fx.alea() * 4294967296);
-  assert.deepEqual(suite, [1179499926, 779482715, 1977519598, 3154043889, 3865465451]);
+  assert.deepEqual(suite, [2207306972, 3837236086, 595744566, 1643368762, 2598485552]);
   assert.deepEqual(suite, Array.from({ length: 5 }, () => relu.alea() * 4294967296));
   assert.notDeepEqual(etatEffets(sceneComplete(20261119).fx), a, 'la graine doit effectivement agir');
   const c = T.compter(fx);
-  assert.deepEqual([c.bandes, c.fumees, c.etincelles, c.debris, c.embruns, c.filets], [512, 48, 48, 54, 223, 138], 'tous les effets servent');
+  // lot F1 : la fumée des pneus tire sept nombres au lieu de quatre ; la graine de la scène conduit donc ailleurs
+  // les gerbes d'eau (brume et filets), relevées de nouveau sur ce code comme la suite ci-dessus.
+  assert.deepEqual([c.bandes, c.fumees, c.etincelles, c.debris, c.embruns, c.filets], [512, 48, 48, 54, 229, 135], 'tous les effets servent');
   for (const nom of ['fumees', 'etincelles', 'embruns', 'filets', 'debris']) for (const f of fx[nom]) if (f.actif) {
     assert.ok(f.age >= 0 && f.age < (nom === 'debris' ? 12 : f.vie), nom + ' vivant dans sa durée');
   }
@@ -261,9 +269,15 @@ verifier('déterminisme complet : pools rejoués, géométrie, durées et suite 
 // fabriquer l'attendu. Elles distinguent notamment les tirages de durée, vx, vy et vz : les permuter doit échouer.
 // Gerbes d'eau (0.2.358) : un voile et deux filets naissent de la même passe, à 22 m/s sur une eau de 0,6 ; valeurs
 // d'un oracle à part (mulberry32 réécrit en Python et formules de la fiche, contrôlé sur l'ancien attendu 3134562008).
+// Lot F1 (fumée des pneus sans boules) : la bouffée tire sept nombres au lieu de quatre (deux couches, rouleau,
+// écart de cap, hauteurs, gonflement, dissipation) et naît dans la couche montante pour cette graine ; l'oracle a
+// été relevé par la même réécriture Python, d'abord contrôlée sur les anciens attendus (vie 1.1309791287872941,
+// suivant 1741702388), puis reliée. Le voile reste étiré dans le sillage ; sa hauteur et son rouleau lui sont propres.
 const NAISSANCES = {
-  fumees: { nombre: 1, suivant: 1741702388, etat: { x: 11.35, y: 2.218, z: -3.85, vie: 1.1309791287872941,
-    vx: 3.763052212446928, vy: .7495143528562039, vz: .03431242965161801, taille: 1.2, a0: .38 } },
+  fumees: { nombre: 1, suivant: 2376515373, etat: { x: 11.35, y: 2.518, z: -3.85, vie: 1.330979128787294,
+    vx: 3.763052212446928, vy: .8495143528562039, vz: .03431242965161801, taille: 1.1, a0: .38,
+    etire: .893072289833799, roulis: -.22674794867634773, gaffe: -.2340673326747492,
+    haut0: .5811043376103043, haut1: .9099812964792363, pale: 1.7393200939986855, renfle: 2.4399251859169455 } },
   etincelles: { nombre: 10, suivant: 1826717127, etat: { x: 10, y: 2.3, z: -3, vie: .2535114259459078,
     vx: 4.4956660605967045, vy: 6.189156637340784, vz: 1.5922296456992626, sol: 2 } },
   embruns: { nombre: 1, suivant: 320052760, etat: { x: 7.900485647143796, y: 2.3, z: -2.2957109462935477, vie: 1.1838651816360652,
@@ -301,15 +315,19 @@ for (const [nom, attendu] of Object.entries(NAISSANCES)) verifier(`naissance ${n
     if (nom === 'embruns' && axe === 'y') attenduAxe = Math.max(attenduAxe, E.sol + .5 * f.objet.s[1] + .03);
     proche(f.objet.p[i], attenduAxe, 'position dessinée ' + axe);
   }
-  const alpha = nom === 'fumees' ? .38 * Math.pow(7 / 8, 1.6) : nom === 'embruns' ? E.a0 * Math.pow(7 / 8, 1.6)
+  const alpha = nom === 'fumees' ? E.a0 * Math.pow(7 / 8, E.pale) : nom === 'embruns' ? E.a0 * Math.pow(7 / 8, 1.6)
     : nom === 'filets' ? E.a0 * 7 / 8 : nom === 'etincelles' ? 7 / 8 : 1;
   proche(f.objet.alpha, alpha, 'opacité à un huitième de vie');
   if (nom === 'fumees') {
     assert.equal(f.objet.fxSmoke, true, 'matière de fumée pour le pneu');
-    const largeur = 1.359375, tirageLateral = (E.vx-3)/1.6+.5;
-    proche(f.objet.s[0], largeur*1.15 + .75*(.8+.4*tirageLateral)*7/8, 'voile étiré dans le sillage');
-    proche(f.objet.s[1], largeur*(.36+.25/8), 'hauteur du voile au pneu');
-    proche(f.objet.s[2], largeur*(.65+.35/8), 'dispersion latérale du voile');
+    assert.equal(f.objet.shape, 'foliage', 'grumeau irrégulier du moteur, pas une sphère lisse');
+    // à un huitième de vie : son gonflement à lui, sa hauteur à lui, son rouleau déjà en train de tourner
+    const t = 1 / 8, d = E.taille * (.5 + E.renfle * (1 - (1 - t) * (1 - t)));
+    proche(f.objet.s[0], d * 1.15 + E.etire * (1 - t), 'voile étiré dans le sillage');
+    proche(f.objet.s[1], d * (E.haut0 + (E.haut1 - E.haut0) * t), 'hauteur propre à la bouffée');
+    proche(f.objet.s[2], d * (.65 + .35 * t), 'dispersion latérale du voile');
+    proche(f.objet.r[0], E.roulis * (.35 + .65 * t), 'rouleau qui tourne en se dissipant');
+    proche(f.objet.r[1], E.gaffe, 'écart de cap propre à la bouffée');
   }
   if (nom === 'embruns') {
     // à un huitième de vie, la largeur a fait 1 − (7/8)² du chemin vers tailleMax ; l'étirement garde 1 − 0,35/8
@@ -416,7 +434,8 @@ verifier('temps par défaut : sans temps fourni, le dessin est celui de fx.acc (
 // l'instant continu de B.traces.extrapolation, ils avancent à chaque image, sans saut à la mise à jour de 30 Hz.
 verifier('temps continu : à 144 Hz, chaque image avance les effets, sans saut à la mise à jour de 30 Hz', () => {
   const fx = T.creer(1, 3), co = { c: { longueur: 1000 }, voitures: [] }, f = fx.fumees[0];
-  Object.assign(f, { actif: true, age: .2, vie: 3, x: 0, y: 1, z: 0, vx: 6, vy: .5, vz: 0, taille: 1, a0: .3 });
+  Object.assign(f, { actif: true, age: .2, vie: 3, x: 0, y: 1, z: 0, vx: 6, vy: .5, vz: 0, taille: 1, a0: .3,
+    etire: 0, roulis: 0, gaffe: 0, haut0: .4, haut1: .55, pale: 1.6, renfle: 2.7 });
   let reste = 0;
   const continu = [], fige = [];
   for (let image = 0; image < 2 * 144; image++) {
@@ -440,7 +459,8 @@ verifier('temps continu : à 144 Hz, chaque image avance les effets, sans saut �
 verifier('tri arrière : sans axe rien n’est écarté ; avec axe, seuls les effets loin derrière la caméra', () => {
   const fx = T.creer(1, 4);
   for (let i = 0; i < 41; i++) {
-    Object.assign(fx.fumees[i], { actif: true, age: .5, vie: 3, x: i - 20, y: 1, z: 3, vx: 0, vy: 0, vz: 0, taille: 1, a0: .3 });
+    Object.assign(fx.fumees[i], { actif: true, age: .5, vie: 3, x: i - 20, y: 1, z: 3, vx: 0, vy: 0, vz: 0, taille: 1, a0: .3,
+      etire: 0, roulis: 0, gaffe: 0, haut0: .4, haut1: .55, pale: 1.6, renfle: 2.7 });
     const b = fx.bandes[i];
     Object.assign(b, { actif: true, age: 0, a0: .5 }); b.objet.p[0] = 2 * i - 40; b.objet.p[1] = 0; b.objet.p[2] = -3;
   }
@@ -453,6 +473,53 @@ verifier('tri arrière : sans axe rien n’est écarté ; avec axe, seuls les ef
     assert.equal(devant.includes(o), o.p[0] >= -4, 'marge de 4 m derrière le plan de la caméra : x = ' + o.p[0]);
     assert.equal(retro.includes(o), o.p[0] >= -14, 'rétroviseurs : 10 m de plus : x = ' + o.p[0]);
   }
+});
+
+// Lot F1, contrôle demandé par la fiche : « pas deux cercles identiques » sur une séquence d'images. Une image
+// est ce que la passe rend à un instant donné ; on compare les états rendus d'une image à la suivante, objet par
+// objet (position, taille, angles, opacité), et on vérifie qu'aucune bouffée ne se répète dans une même image.
+verifier('F1 : pas deux cercles identiques — bouffées distinctes et images qui évoluent', () => {
+  const sc = scene(1, { glisse: 1 }), fx = T.creer(1, 11);
+  sc.avancer(fx, 2);
+  assert.ok(fx.fumees.every(f => f.objet.shape === 'foliage'), 'grumeau irrégulier, pas une sphère lisse');
+  const pool = new Set(fx.fumees.map(f => f.objet));
+  const cartes = t => {
+    const sortie = [], m = new Map();
+    T.dessiner(fx, sortie, [sc.poses[0].x, 1, sc.poses[0].z], t);
+    for (const o of sortie) if (pool.has(o)) m.set(o, [o.p.slice(), o.s.slice(), o.r.slice(), o.alpha]);
+    return m;
+  };
+  const uneImage = cartes(.25);
+  assert.ok(uneImage.size > 8, uneImage.size + ' bouffées rendues');
+  const dansImage = new Map();
+  for (const [o, s] of uneImage) {
+    const cle = JSON.stringify(s);
+    assert.ok(!dansImage.has(cle), 'deux bouffées identiques dans la même image');
+    dansImage.set(cle, o);
+  }
+  const autre = cartes(.35);
+  let comparees = 0, figees = 0;
+  for (const [o, sa] of uneImage) {
+    const sb = autre.get(o);
+    if (!sb) continue;
+    comparees++;
+    const meme = sa[0].every((v, i) => v === sb[0][i]) && sa[1].every((v, i) => v === sb[1][i])
+      && sa[2].every((v, i) => v === sb[2][i]) && sa[3] === sb[3];
+    if (meme) figees++;
+  }
+  assert.ok(comparees > 8, comparees + ' bouffées comparées entre deux images');
+  assert.equal(figees, 0, figees + ' bouffées figées d’une image à l’autre');
+  // morphologies propres : rouleaux et hauteurs de couche ne se répètent pas
+  const vivantes = fx.fumees.filter(f => f.actif);
+  assert.ok(new Set(vivantes.map(f => f.roulis)).size > vivantes.length / 2, 'rouleaux distincts : ' + new Set(vivantes.map(f => f.roulis)).size);
+  assert.ok(new Set(vivantes.map(f => f.haut0)).size > vivantes.length / 2, 'hauteurs distinctes');
+  // rejouabilité : la même scène à la même graine rend la même séquence d'images
+  const sc2 = scene(1, { glisse: 1 }), fx2 = T.creer(1, 11);
+  sc2.avancer(fx2, 2);
+  const s1 = [], s2 = [];
+  T.dessiner(fx, s1, [sc.poses[0].x, 1, sc.poses[0].z], .25);
+  T.dessiner(fx2, s2, [sc2.poses[0].x, 1, sc2.poses[0].z], .25);
+  assert.equal(JSON.stringify(s1.map(o => [o.p, o.s, o.r, o.alpha])), JSON.stringify(s2.map(o => [o.p, o.s, o.r, o.alpha])));
 });
 
 verifier('compter : corps et dalles comptés, objet fourni rempli sans en créer', () => {
