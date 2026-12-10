@@ -1,0 +1,3178 @@
+{
+ "FORCE": 0.95,
+ "images": [
+  "/home/m4d135/work/bitume-agents/brume-retro/docs/reprise/rapports/brume-retro-20261210/captures/apres/solo--page-force095-a.png",
+  "/home/m4d135/work/bitume-agents/brume-retro/docs/reprise/rapports/brume-retro-20261210/captures/apres/solo--page-force0.png",
+  "/home/m4d135/work/bitume-agents/brume-retro/docs/reprise/rapports/brume-retro-20261210/captures/apres/duo--page-force095-a.png",
+  "/home/m4d135/work/bitume-agents/brume-retro/docs/reprise/rapports/brume-retro-20261210/captures/apres/duo--page-force0.png"
+ ],
+ "diffs": {
+  "solo-glace-g-brume": {
+   "moyen": 4.807,
+   "max": 100,
+   "pixelsDifferents": 17155,
+   "pixels": 66456
+  },
+  "solo-glace-g-ambiant": {
+   "moyen": 5.222,
+   "max": 96.3,
+   "pixelsDifferents": 21478,
+   "pixels": 66456
+  },
+  "solo-glace-g-brume-bandes": {
+   "bandes": [
+    1.67,
+    1.32,
+    1.83,
+    1.04,
+    1.07,
+    1.36,
+    1.09,
+    2.71,
+    10.33,
+    14.42,
+    15.34,
+    11.26,
+    7.68,
+    4.15,
+    0.32
+   ],
+   "hauteur": 142
+  },
+  "solo-glace-g-ambiant-bandes": {
+   "bandes": [
+    0.74,
+    0.53,
+    1,
+    0.53,
+    0.63,
+    0.95,
+    0.66,
+    2.25,
+    8.5,
+    11.85,
+    15.13,
+    14.51,
+    14.29,
+    10.06,
+    0.42
+   ],
+   "hauteur": 142
+  },
+  "solo-glace-d-brume": {
+   "moyen": 6.103,
+   "max": 103,
+   "pixelsDifferents": 14609,
+   "pixels": 66456
+  },
+  "solo-glace-d-ambiant": {
+   "moyen": 3.97,
+   "max": 99.7,
+   "pixelsDifferents": 15523,
+   "pixels": 66456
+  },
+  "solo-glace-d-brume-bandes": {
+   "bandes": [
+    0.96,
+    1.2,
+    1.29,
+    0.87,
+    1.07,
+    1.35,
+    0.92,
+    3.39,
+    13.01,
+    18.39,
+    19.31,
+    16.2,
+    11.37,
+    5.92,
+    0.6
+   ],
+   "hauteur": 142
+  },
+  "solo-glace-d-ambiant-bandes": {
+   "bandes": [
+    0.45,
+    0.63,
+    0.6,
+    0.4,
+    0.77,
+    0.97,
+    0.63,
+    1.83,
+    5.96,
+    7.99,
+    10.49,
+    11.69,
+    11.22,
+    8.41,
+    0.32
+   ],
+   "hauteur": 142
+  },
+  "duo-scene2-brume": {
+   "moyen": 0.671,
+   "max": 103.3,
+   "pixelsDifferents": 31570,
+   "pixels": 518400
+  },
+  "duo-scene2-ambiant": {
+   "moyen": 0.505,
+   "max": 77,
+   "pixelsDifferents": 26555,
+   "pixels": 518400
+  },
+  "duo-scene2-brume-bandes": {
+   "bandes": [
+    0.02,
+    0.03,
+    0.05,
+    0.03,
+    0.04,
+    1.49,
+    4.13,
+    2.21,
+    1.41,
+    0.29,
+    0.37,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hauteur": 540
+  },
+  "duo-scene2-ambiant-bandes": {
+   "bandes": [
+    0.01,
+    0.01,
+    0.02,
+    0.01,
+    0.02,
+    0.71,
+    2.38,
+    2.34,
+    1.39,
+    0.32,
+    0.39,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hauteur": 540
+  },
+  "duo-glace-g2-brume": {
+   "moyen": 7.31,
+   "max": 98.7,
+   "pixelsDifferents": 19519,
+   "pixels": 66456
+  },
+  "duo-glace-g2-ambiant": {
+   "moyen": 3.669,
+   "max": 98.7,
+   "pixelsDifferents": 20009,
+   "pixels": 66456
+  },
+  "duo-glace-g2-brume-bandes": {
+   "bandes": [
+    1.83,
+    1.98,
+    1.52,
+    1.16,
+    1.51,
+    1.13,
+    1.14,
+    3.58,
+    11.68,
+    22.78,
+    25.78,
+    18.51,
+    14.81,
+    7.08,
+    0.48
+   ],
+   "hauteur": 142
+  },
+  "duo-glace-g2-ambiant-bandes": {
+   "bandes": [
+    0.96,
+    1.29,
+    0.78,
+    0.7,
+    0.87,
+    0.67,
+    0.59,
+    1.82,
+    4.99,
+    7.87,
+    10.02,
+    9.55,
+    9.98,
+    7.38,
+    0.24
+   ],
+   "hauteur": 142
+  },
+  "duo-glace-d2-brume": {
+   "moyen": 8.939,
+   "max": 103,
+   "pixelsDifferents": 17823,
+   "pixels": 66456
+  },
+  "duo-glace-d2-ambiant": {
+   "moyen": 2.475,
+   "max": 95.3,
+   "pixelsDifferents": 15029,
+   "pixels": 66456
+  },
+  "duo-glace-d2-brume-bandes": {
+   "bandes": [
+    1.28,
+    1.36,
+    0.98,
+    1.11,
+    1.13,
+    0.98,
+    0.99,
+    4.32,
+    12.6,
+    23.72,
+    31.72,
+    26.38,
+    21.74,
+    11.27,
+    0.81
+   ],
+   "hauteur": 142
+  },
+  "duo-glace-d2-ambiant-bandes": {
+   "bandes": [
+    0.76,
+    0.83,
+    0.49,
+    0.68,
+    0.7,
+    0.58,
+    0.62,
+    1.36,
+    3.48,
+    4.91,
+    6.06,
+    6.04,
+    6.34,
+    6.18,
+    0.02
+   ],
+   "hauteur": 142
+  }
+ },
+ "variances": {
+  "solo-glace-g": {
+   "w": 468,
+   "h": 142,
+   "moyenne": 122.6,
+   "ecart": 45.3
+  },
+  "solo-glace-d": {
+   "w": 468,
+   "h": 142,
+   "moyenne": 124.9,
+   "ecart": 45.3
+  },
+  "duo-scene2": {
+   "w": 960,
+   "h": 540,
+   "moyenne": 132.2,
+   "ecart": 52.8
+  },
+  "duo-glace-g2": {
+   "w": 468,
+   "h": 142,
+   "moyenne": 120.1,
+   "ecart": 46.9
+  },
+  "duo-glace-d2": {
+   "w": 468,
+   "h": 142,
+   "moyenne": 129.1,
+   "ecart": 47.5
+  }
+ },
+ "journaux": {
+  "solo": [
+   {
+    "seq": 12,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 4,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 14,
+    "force": 0.95,
+    "dessines": 14,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 13,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 5,
+    "tRendu": 6
+   },
+   {
+    "seq": 14,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 5,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 15,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 5,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 14,
+    "force": 0.95,
+    "dessines": 14,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 16,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 6,
+    "tRendu": 6
+   },
+   {
+    "seq": 17,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 6,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 18,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 6,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 14,
+    "force": 0.95,
+    "dessines": 14,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 19,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 7,
+    "tRendu": 6
+   },
+   {
+    "seq": 20,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 7,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 21,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 7,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 22,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 8,
+    "tRendu": 6
+   },
+   {
+    "seq": 23,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 8,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 24,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 8,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 25,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 9,
+    "tRendu": 6
+   },
+   {
+    "seq": 26,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 9,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 27,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 9,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 28,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 10,
+    "tRendu": 6
+   },
+   {
+    "seq": 29,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 10,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 30,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 10,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 31,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 11,
+    "tRendu": 6
+   },
+   {
+    "seq": 32,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 11,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 33,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 11,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 34,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 12,
+    "tRendu": 6
+   },
+   {
+    "seq": 35,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 12,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 36,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 12,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 37,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 13,
+    "tRendu": 6
+   },
+   {
+    "seq": 38,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 13,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 39,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 13,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 40,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 14,
+    "tRendu": 6
+   },
+   {
+    "seq": 41,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 14,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 42,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 14,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 43,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 15,
+    "tRendu": 6
+   },
+   {
+    "seq": 44,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 15,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 45,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 15,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 46,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 16,
+    "tRendu": 6
+   },
+   {
+    "seq": 47,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 16,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 48,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 16,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 49,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 17,
+    "tRendu": 6
+   },
+   {
+    "seq": 50,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 17,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 51,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 17,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 52,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 18,
+    "tRendu": 6
+   },
+   {
+    "seq": 53,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 18,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 54,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 18,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 55,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 19,
+    "tRendu": 6
+   },
+   {
+    "seq": 56,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 19,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 57,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 19,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 58,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 20,
+    "tRendu": 6
+   },
+   {
+    "seq": 59,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 20,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 60,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 20,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 61,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 21,
+    "tRendu": 6
+   },
+   {
+    "seq": 62,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 21,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 63,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 21,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 64,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 22,
+    "tRendu": 6
+   },
+   {
+    "seq": 65,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 22,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 66,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 22,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 67,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 23,
+    "tRendu": 6
+   },
+   {
+    "seq": 68,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 23,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 69,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 23,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 70,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 24,
+    "tRendu": 6
+   },
+   {
+    "seq": 71,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 24,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 72,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 24,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 73,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 25,
+    "tRendu": 6
+   },
+   {
+    "seq": 74,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 25,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 75,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 25,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 76,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 26,
+    "tRendu": 6
+   },
+   {
+    "seq": 77,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 26,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 78,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 26,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 79,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 27,
+    "tRendu": 6
+   },
+   {
+    "seq": 80,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 27,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 81,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 27,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 82,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 28,
+    "tRendu": 6
+   },
+   {
+    "seq": 83,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 28,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 84,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 28,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 85,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 29,
+    "tRendu": 6
+   },
+   {
+    "seq": 86,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 29,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 87,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 29,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 88,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 30,
+    "tRendu": 6
+   },
+   {
+    "seq": 89,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 30,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 90,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 30,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 91,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 31,
+    "tRendu": 6
+   },
+   {
+    "seq": 92,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 31,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 93,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 31,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 94,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 32,
+    "tRendu": 6
+   },
+   {
+    "seq": 95,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 32,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 96,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 32,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 97,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 33,
+    "tRendu": 6
+   },
+   {
+    "seq": 98,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 33,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 99,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 33,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 100,
+    "phase": "solo",
+    "type": "traces",
+    "segment": 34,
+    "tRendu": 6
+   },
+   {
+    "seq": 101,
+    "phase": "solo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 34,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   }
+  ],
+  "duo": [
+   {
+    "seq": 69,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 59,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 70,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 60,
+    "tRendu": 6
+   },
+   {
+    "seq": 71,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 60,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 72,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 60,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 73,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 61,
+    "tRendu": 6
+   },
+   {
+    "seq": 74,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 61,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 75,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 61,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 76,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 62,
+    "tRendu": 6
+   },
+   {
+    "seq": 77,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 62,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 78,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 62,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 79,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 63,
+    "tRendu": 6
+   },
+   {
+    "seq": 80,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 63,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 81,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 63,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 82,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 64,
+    "tRendu": 6
+   },
+   {
+    "seq": 83,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 64,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 84,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 64,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 85,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 65,
+    "tRendu": 6
+   },
+   {
+    "seq": 86,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 65,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 87,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 65,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 88,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 66,
+    "tRendu": 6
+   },
+   {
+    "seq": 89,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 66,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 90,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 66,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 91,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 67,
+    "tRendu": 6
+   },
+   {
+    "seq": 92,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 67,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 93,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 67,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 94,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 68,
+    "tRendu": 6
+   },
+   {
+    "seq": 95,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 68,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 96,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 68,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 97,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 69,
+    "tRendu": 6
+   },
+   {
+    "seq": 98,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 69,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 99,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 69,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 100,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 70,
+    "tRendu": 6
+   },
+   {
+    "seq": 101,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 70,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 102,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 70,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 103,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 71,
+    "tRendu": 6
+   },
+   {
+    "seq": 104,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 71,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 105,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 71,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 106,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 72,
+    "tRendu": 6
+   },
+   {
+    "seq": 107,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 72,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 108,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 72,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 109,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 73,
+    "tRendu": 6
+   },
+   {
+    "seq": 110,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 73,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 111,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 73,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 112,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 74,
+    "tRendu": 6
+   },
+   {
+    "seq": 113,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 74,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 114,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 74,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 115,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 75,
+    "tRendu": 6
+   },
+   {
+    "seq": 116,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 75,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 117,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 75,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 118,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 76,
+    "tRendu": 6
+   },
+   {
+    "seq": 119,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 76,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 120,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 76,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 121,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 77,
+    "tRendu": 6
+   },
+   {
+    "seq": 122,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 77,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 123,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 77,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 124,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 78,
+    "tRendu": 6
+   },
+   {
+    "seq": 125,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 78,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 126,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 78,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 127,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 79,
+    "tRendu": 6
+   },
+   {
+    "seq": 128,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 79,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 129,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 79,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 130,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 80,
+    "tRendu": 6
+   },
+   {
+    "seq": 131,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 80,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 132,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 80,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 133,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 81,
+    "tRendu": 6
+   },
+   {
+    "seq": 134,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 81,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 135,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 81,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 136,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 82,
+    "tRendu": 6
+   },
+   {
+    "seq": 137,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 82,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 138,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 82,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 139,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 83,
+    "tRendu": 6
+   },
+   {
+    "seq": 140,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 83,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 141,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 83,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 142,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 84,
+    "tRendu": 6
+   },
+   {
+    "seq": 143,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 84,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 144,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 84,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 145,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 85,
+    "tRendu": 6
+   },
+   {
+    "seq": 146,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 85,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 147,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 85,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 148,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 86,
+    "tRendu": 6
+   },
+   {
+    "seq": 149,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 86,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -435.3,
+     3.4,
+     -652.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 150,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 86,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 151,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 87,
+    "tRendu": 6
+   },
+   {
+    "seq": 152,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 87,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.6,
+     2.9,
+     -660.1
+    ],
+    "pousser": 0,
+    "force": 0,
+    "dessines": 0,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 153,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 87,
+    "miroir": false,
+    "s": 786,
+    "pose": [
+     -435.5,
+     3.6,
+     -651.9
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 154,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 88,
+    "tRendu": 6
+   },
+   {
+    "seq": 155,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j2",
+    "segment": 88,
+    "miroir": true,
+    "s": 786,
+    "pose": [
+     -434.9,
+     3.4,
+     -651.8
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 156,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 88,
+    "miroir": false,
+    "s": 800,
+    "pose": [
+     -423.8,
+     3,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   },
+   {
+    "seq": 157,
+    "phase": "duo",
+    "type": "traces",
+    "segment": 89,
+    "tRendu": 6
+   },
+   {
+    "seq": 158,
+    "phase": "duo",
+    "type": "brume",
+    "vue": "j1",
+    "segment": 89,
+    "miroir": true,
+    "s": 800,
+    "pose": [
+     -423.2,
+     2.8,
+     -659.5
+    ],
+    "pousser": 15,
+    "force": 0.95,
+    "dessines": 15,
+    "ancrages": 0,
+    "nat": 0.922
+   }
+  ]
+ },
+ "erreurs": [],
+ "circuit": 0,
+ "solo": {
+  "etat": {
+   "s": [
+    800,
+    784,
+    776,
+    840,
+    808,
+    824,
+    856,
+    816,
+    768,
+    832,
+    848,
+    792
+   ],
+   "v": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tRendu": 6,
+   "horloge": 6.01,
+   "suivie": 0,
+   "acc": -1,
+   "loc": [
+    0
+   ],
+   "type": "course",
+   "nature": true,
+   "brume": true
+  },
+  "etatApres": {
+   "s": [
+    800,
+    784,
+    776,
+    840,
+    808,
+    824,
+    856,
+    816,
+    768,
+    832,
+    848,
+    792
+   ],
+   "v": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tRendu": 6,
+   "horloge": 6.01,
+   "suivie": 0,
+   "acc": -1,
+   "loc": [
+    0
+   ],
+   "type": "course",
+   "nature": true,
+   "brume": true
+  }
+ },
+ "duo": {
+  "etat": {
+   "s": [
+    800,
+    786,
+    816,
+    848,
+    832,
+    856,
+    776,
+    808,
+    840,
+    824,
+    784,
+    768
+   ],
+   "v": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tRendu": 6,
+   "horloge": 6.01,
+   "suivie": 0,
+   "acc": -1,
+   "loc": [
+    0,
+    1
+   ],
+   "type": "duo",
+   "nature": true,
+   "brume": true
+  },
+  "etatApres": {
+   "s": [
+    800,
+    786,
+    816,
+    848,
+    832,
+    856,
+    776,
+    808,
+    840,
+    824,
+    784,
+    768
+   ],
+   "v": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tRendu": 6,
+   "horloge": 6.01,
+   "suivie": 0,
+   "acc": -1,
+   "loc": [
+    0,
+    1
+   ],
+   "type": "duo",
+   "nature": true,
+   "brume": true
+  }
+ },
+ "erreursPage": []
+}

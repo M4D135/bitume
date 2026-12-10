@@ -4475,6 +4475,28 @@
     const champ = prepare || champGlace(camR, source.width, source.height);
     const objets = listeGlace(S, camR, sortie, suivie, source.height, i, champ, P.palier, secondeGlace);
     ecarterPiecesHorsGlace(objets, camR, champ, retro.debutEffets, G.opaque ? retro.finEffets : 0);
+    // Brume de chaleur dans la glace (lot brume-retro, 10 décembre) : David, « oui brume retro ».
+    // Même état que la vue (S.nature.brumeChaleur), la caméra réfléchie de la glace et sa liste ;
+    // en mode miroir le module dessine la bande arrière de son tapis — derrière la voiture, ce que
+    // la glace regarde — tournée vers camR. Budget par palier identique à la passe, aucune passe
+    // par image, déterminisme mulberry32 ; sans cet appel les glaces restaient nettes (choix du
+    // lot S5, levé par David le 10 décembre).
+    if (S.nature && B.brumeChaleur && S.saisonLocale) {
+      if (!S.nature.brumeChaleur) S.nature.brumeChaleur = creationTardive('brumeChaleur', B.brumeChaleur.creer(S.course.graine));
+      const ctxBrume = S.brumeGlace || (S.brumeGlace = creationTardive('contexteBrumeGlace', {
+        c: null, s: 0, pose: null, axe: null, qualite: 'low', saison: null,
+        soleil: 0, nuit: 0, pluie: 0, mouille: 0, nuage: 0, miroir: true, vue: 0 }));
+      ctxBrume.c = S.course.c; ctxBrume.qualite = P.palier; ctxBrume.saison = S.saisonLocale;
+      ctxBrume.pose = camR.pos; ctxBrume.axe = axeCamera(camR, AXE_GLACE);
+      ctxBrume.s = suivie.etat.s || 0;
+      const soleilGlace = S.nature.ambiance && (S.nature.ambiance.heure && S.nature.ambiance.heure.sunDirection || S.nature.ambiance.midi);
+      ctxBrume.soleil = soleilGlace ? soleilGlace[1] : 0;
+      ctxBrume.nuit = (S.nature.ambiance || {}).nuit || 0;
+      const metGlace = S.meteo || {};
+      ctxBrume.pluie = metGlace.pluie || 0; ctxBrume.mouille = metGlace.mouille || 0; ctxBrume.nuage = metGlace.nuage || 0;
+      ctxBrume.vue = S === session ? 0 : 1;
+      B.brumeChaleur.dessiner(S.nature.brumeChaleur, horlogeReelle, ctxBrume, objets);
+    }
     const masquePrairie=B.prairieProche?.masque(scene.decor,camR,source.width/source.height,
       scene.enrichi&&modeRetroEffectif()!=='eco'?P.decor.vegetationQualite:'off',true,G.prairie||(G.prairie={}));
     const rMode = modeRetroEffectif();
@@ -5155,9 +5177,12 @@
       if (!S.nature.brumeChaleur) S.nature.brumeChaleur = creationTardive('brumeChaleur', B.brumeChaleur.creer(S.course.graine));
       const contexte = S.brumeVue || (S.brumeVue = creationTardive('contexteBrume', {
         c: null, s: 0, pose: null, axe: null, qualite: 'low', saison: null,
-        soleil: 0, nuit: 0, pluie: 0, mouille: 0, nuage: 0 }));
+        soleil: 0, nuit: 0, pluie: 0, mouille: 0, nuage: 0, miroir: false, vue: 0 }));
       contexte.c = c; contexte.qualite = P.palier; contexte.saison = saisonLocale;
       contexte.pose = cam.pos; contexte.axe = axeCamera(cam, AXE_VUE);
+      // un tapis par vue (lot brume-retro) : à deux, les deux voitures éloignées se redisposaient
+      // l'une l'autre à chaque image et la brume mourait des deux côtés.
+      contexte.vue = S === session ? 0 : 1;
       contexte.s = (S.course.voitures[S.suivie || 0] || S.course.joueur || {}).etat.s || 0;
       const soleil = S.nature.ambiance && (S.nature.ambiance.heure && S.nature.ambiance.heure.sunDirection || S.nature.ambiance.midi);
       contexte.soleil = soleil ? soleil[1] : 0;
