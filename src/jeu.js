@@ -6343,7 +6343,7 @@
   // danger (B.course.horsService), blanc pour la tête. Créé une fois par affichage (J1/J2 indépendants), à sa place
   // réglée (quatre coins), redessiné à 15 Hz comme le plan. Rien n'est lu qui modifie la course.
   const RADAR_PORTAE = 35, RADAR_LATERAL = 10, RADAR_MAINTIEN = 1.2;
-  function placerRadar(cv) {
+  function placerRadar(cv, dom) {
     const pos = ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'].includes(reglages.radarPosition) ? reglages.radarPosition : 'bas-droite';
     cv.style.top = cv.style.bottom = cv.style.left = cv.style.right = '';
     // Retraits choisis pour ne pas poser le radar sur un bloc existant : la tour du classement en haut à
@@ -6352,6 +6352,15 @@
     else if (pos === 'haut-gauche') { cv.style.top = '320px'; cv.style.left = '14px'; }
     else if (pos === 'haut-droite') { cv.style.top = '120px'; cv.style.right = '14px'; }
     else { cv.style.bottom = '120px'; cv.style.right = '14px'; }
+    // Le bloc vitesse (bas droite, avec le nom du pilote) et la carte (bas gauche) grandissent avec la largeur
+    // de l'écran : le retrait fixe ne suffit pas (David, 10/12 : « ton radar est superposé au nom du pilote »).
+    // En bas, le radar se pose donc 10 px au-dessus du bloc réellement mesuré dans son affichage.
+    if (dom && dom.getBoundingClientRect && (pos === 'bas-droite' || pos === 'bas-gauche')) {
+      const sel = pos === 'bas-droite' ? '.hud-bas .tableau' : '#zone-carte';
+      const bloc = (dom.querySelector && dom.querySelector(sel)) || (pos === 'bas-gauche' && document.getElementById ? document.getElementById('zone-carte') : null);
+      const r = bloc && bloc.getBoundingClientRect(), rd = dom.getBoundingClientRect();
+      if (r && r.height > 0 && rd.height > 0) cv.style.bottom = Math.max(120, Math.round(rd.bottom - r.top + 10)) + 'px';
+    }
   }
   // Voisines dans la portée, en coordonnées de piste relatives (ds devant, dd à droite).
   function voisinsRadar(co, j) {
@@ -6407,12 +6416,13 @@
       cv.width = 132; cv.height = 132;
       cv.setAttribute('aria-label', 'Radar de proximité');
       cv.style.cssText = 'position:absolute;width:104px;height:104px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3';
-      placerRadar(cv);
       (x.dom || document.body).appendChild(cv);
       x.radar = cv;
     }
     if (x.radar.hidden) x.radar.hidden = false;
     const opacite = visible ? '.9' : '0';
+    // À chaque apparition, recaler le radar sur les blocs du moment (taille d'écran, tableau réduit ou non).
+    if (visible && x.radar.style.opacity !== opacite) placerRadar(x.radar, x.dom);
     if (x.radar.style.opacity !== opacite) x.radar.style.opacity = opacite;
     if (!visible) return;
     const ctx = x.radar.getContext && x.radar.getContext('2d');

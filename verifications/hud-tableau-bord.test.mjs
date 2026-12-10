@@ -174,6 +174,21 @@ verifier('radar : absent sans voisine proche, apparaît au corps à corps, s’e
   assert.equal(dom.enfants.length, 1, 'toujours une seule toile');
 });
 
+verifier('radar : posé au-dessus du bloc vitesse mesuré, quelle que soit sa taille', () => {
+  const r = chargerHud({ radar: 'oui', radarPosition: 'bas-droite' });
+  const tableau = { getBoundingClientRect: () => ({ top: 1000, height: 180 }) };
+  const dom = { getBoundingClientRect: () => ({ bottom: 1200, height: 1200 }), querySelector: sel => sel === '.hud-bas .tableau' ? tableau : null };
+  const el = { style: {} };
+  r.placerRadar(el, dom);
+  assert.equal(el.style.bottom, '210px', '1200 − 1000 + 10 : au-dessus du nom du pilote et de la vitesse');
+  assert.equal(el.style.right, '14px');
+  const petit = { getBoundingClientRect: () => ({ top: 1150, height: 50 }) };
+  r.placerRadar(el, { ...dom, querySelector: () => petit });
+  assert.equal(el.style.bottom, '120px', 'jamais plus bas que le retrait d’origine');
+  r.placerRadar(el, { ...dom, querySelector: () => ({ getBoundingClientRect: () => ({ top: 0, height: 0 }) }) });
+  assert.equal(el.style.bottom, '120px', 'bloc masqué (tableau réduit) : retrait d’origine');
+});
+
 verifier('bandeau : jaune, sécurité, bleu par voiture, et silence à la piste libre', () => {
   const h = chargerHud({ radar: 'non' });
   const { co, j } = course();
