@@ -93,11 +93,18 @@ const options = x => Object.fromEntries(['anticrenelage','ombres','vegetation'].
 let controles = 0;
 function verifier(nom, f) { f(); controles++; console.log('ok ' + nom); }
 
-verifier('champ cockpit : défaut 70 degrés, choix mémorisés conservés et référence fidèle au défaut', () => {
-  assert.equal(jeu().reglages.champ, 70);
-  for (const champ of [60, 70, 95, 105]) assert.equal(jeu({ champ }).reglages.champ, champ);
+verifier('champ cockpit : défaut 58 degrés (mission 10/12), anciens défauts ramenés une fois, choix mémorisés conservés', () => {
+  assert.equal(jeu().reglages.champ, 58);
+  for (const champ of [60, 65, 95, 105]) assert.equal(jeu({ champ }).reglages.champ, champ);
+  // 70° était le défaut de la décision du 21/11 : traité comme un défaut, il revient une fois à 58° ;
+  // 69° et 80° étaient les très anciens défauts. Un champ posé après la migration (champRevu à 3)
+  // est un choix du pilote et reste gardé (décision David du 14/11/2026).
+  assert.equal(jeu({ champ: 70 }).reglages.champ, 58);
+  assert.equal(jeu({ champ: 69 }).reglages.champ, 58);
+  assert.equal(jeu({ champ: 80 }).reglages.champ, 58);
+  assert.equal(jeu({ champ: 70, champRevu: 3 }).reglages.champ, 70);
   const j = jeu({ champ: 95 });
-  j.reference(); assert.equal(j.reglages.champ, 70);
+  j.reference(); assert.equal(j.reglages.champ, 58);
   j.restaurerReference(); assert.equal(j.reglages.champ, 95);
 });
 

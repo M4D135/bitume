@@ -131,10 +131,10 @@ test('yeux, assise et épaules conservés ; volant et casquette communs aux deux
   yeuxNeutres()[2].forEach((x, k) => assert(Math.abs(x - V.OEIL[k]) < 2e-8, 'caméra au milieu des vrais yeux neutres'));
   for (const volant of [-1, 0, 1]) {
     const p = pose(volant);
-    for (const debut of [0, 9]) for (const [offset, longueur] of [[0, .27], [3, .29]]) {
+    for (const debut of [0, 9]) for (const [offset, longueur] of [[0, .33], [3, .27]]) {
       const a = Array.from(p.H.articulations.slice(debut + offset, debut + offset + 3));
       const b = Array.from(p.H.articulations.slice(debut + offset + 3, debut + offset + 6));
-      assert(Math.abs(Math.hypot(...sub(a, b)) - longueur) < 1e-9, 'os du bras de 27/29 cm conservés');
+      assert(Math.abs(Math.hypot(...sub(a, b)) - longueur) < 1e-9, 'os du bras de 33/27 cm conservés (mission 10/12)');
     }
     for (const piece of [p.H.jante, p.casquette, ...p.H.glaces.map(g => g.vive)]) {
       const exterieur = p.R.variantes[0].pieces.find(q => q.source === piece);

@@ -363,7 +363,9 @@ test('caméra du jeu : mêmes yeux dans le monde, indépendants du format et du 
       const reglages = { champ, secousses: 0 }, camera = fabrique(B, { clientWidth: largeur, clientHeight: hauteur }, reglages, tactile);
       for (const [cap, tangage, roulis] of [[0, 0, 0], [.8, .17, -.08], [-1.4, -.2, .12]]) {
         const pose = { x: 17, y: 3, z: -12, cap, tangage, roulis }, c = camera({}, pose, et, 0, 1 / 60);
-        const oeil = V.mul(V.attitude(cap, tangage, roulis), V.OEIL);
+        // Mission Spark 10/12 : l'œil du siège est avancé de 3 cm dans le repère de la voiture ;
+        // l'ancre anatomique OEIL et le champ mémorisé sont inchangés.
+        const oeil = V.mul(V.attitude(cap, tangage, roulis), [V.OEIL[0] + .03, V.OEIL[1], V.OEIL[2]]);
         for (let k = 0; k < 3; k++) assert(Math.abs(c.pos[k] - [pose.x, pose.y, pose.z][k] - oeil[k]) < 1e-12);
         assert(c.fov >= 10 && c.fov <= 110); assert.equal(reglages.champ, champ);
       }
