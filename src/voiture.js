@@ -2319,6 +2319,40 @@
     // R partage directement les tableaux de l'habitacle : changer de vue ne peut pas inverser les coudes.
   }
 
+  // Résolution du cercle d'intersection des deux os : cible z → coude, écrit A[j+3..j+5].
+  // Tous les nombres passent par le Float64Array T (aucun nombre à virgule en argument ou en
+  // retour : pas d'emballage par pose, mesure « préallocation active » de pilote-exterieur) ;
+  // mêmes opérations dans le même ordre, les deux vues lisent le même H.articulations.
+  // T : [0-2] u, [3] avance, [4] geste, [5-7] pôle, [8] cible z, [9] rayonCercle, [10] projectionZ.
+  function coudeDans(A, j, T) {
+    const ux = T[0], uy = T[1], uz = T[2], avance = T[3], geste = T[4];
+    const z = T[8], rayonCercle = T[9], projectionZ = T[10];
+    let bx = T[5], by = T[6], bz = T[7];
+    if (rayonCercle > 1e-9 && projectionZ > 1e-9) {
+      // Approche douce de l'extrême latéral : la dérivée reste continue au raccord et la tangence
+      // est évitée. Le coude suit toujours le cercle des deux os, sans saut quand la cible sature.
+      const cibleCos = (z - A[j + 2] - uz * avance) / (rayonCercle * projectionZ), moduleCos = Math.abs(cibleCos);
+      const excesCos = Math.max(0, moduleCos - .85);
+      const cos = moduleCos <= .85 ? cibleCos : (cibleCos < 0 ? -1 : 1) * (.85 + .10 * excesCos / (.10 + excesCos));
+      const sin = Math.sqrt(Math.max(0, 1 - cos * cos)), signe = ux >= 0 ? 1 : -1;
+      const cx = (-ux * uz * cos + uy * sin * signe) / projectionZ;
+      const cy = (-uy * uz * cos - ux * sin * signe) / projectionZ, cz = projectionZ * cos;
+      const nb = Math.sqrt(bx * bx + by * by + bz * bz);
+      if (nb > 1e-9) {
+        bx = (1 - geste) * cx + geste * bx / nb;
+        by = (1 - geste) * cy + geste * by / nb;
+        bz = (1 - geste) * cz + geste * bz / nb;
+      }
+    }
+    let norme = Math.sqrt(bx * bx + by * by + bz * bz);
+    if (norme < 1e-9) { bx = -uz; by = 0; bz = ux; norme = Math.sqrt(bx * bx + bz * bz); }
+    if (norme < 1e-9) { bx = 1; by = 0; bz = 0; norme = 1; }
+    const rayon = rayonCercle / norme;
+    A[j + 3] = A[j] + ux * avance + bx * rayon;
+    A[j + 4] = A[j + 1] + uy * avance + by * rayon;
+    A[j + 5] = A[j + 2] + uz * avance + bz * rayon;
+  }
+
   function articulationPilote(H, h) {
     const A = H.articulations, j = h * 9, cote = h === 0 ? -1 : 1;
     // Os constants de 33 et 27 cm (mission Spark 10/12 : bras humain ≈ 33/27, les 27/29 précédents
@@ -2347,29 +2381,27 @@
     // de choisir la solution basse, sans basculer sur un autre pôle si la cible z est hors d'atteinte.
     const rayonCercle = Math.sqrt(Math.max(0, haut * haut - avance * avance));
     const projectionZ = Math.sqrt(Math.max(0, 1 - uz * uz));
-    if (rayonCercle > 1e-9 && projectionZ > 1e-9) {
-      // Approche douce de l'extrême latéral : la dérivée reste continue au raccord et la tangence
-      // est évitée. Le coude suit toujours le cercle des deux os, sans saut quand la cible sature.
-      const cibleCos = (z - A[j + 2] - uz * avance) / (rayonCercle * projectionZ), moduleCos = Math.abs(cibleCos);
-      const excesCos = Math.max(0, moduleCos - .85);
-      const cos = moduleCos <= .85 ? cibleCos : (cibleCos < 0 ? -1 : 1) * (.85 + .10 * excesCos / (.10 + excesCos));
-      const sin = Math.sqrt(Math.max(0, 1 - cos * cos)), signe = ux >= 0 ? 1 : -1;
-      const px = (-ux * uz * cos + uy * sin * signe) / projectionZ;
-      const py = (-uy * uz * cos - ux * sin * signe) / projectionZ, pz = projectionZ * cos;
-      const nb = Math.sqrt(bx * bx + by * by + bz * bz);
-      if (nb > 1e-9) {
-        bx = (1 - geste) * px + geste * bx / nb;
-        by = (1 - geste) * py + geste * by / nb;
-        bz = (1 - geste) * pz + geste * bz / nb;
+    IK[0] = ux; IK[1] = uy; IK[2] = uz; IK[3] = avance; IK[4] = geste;
+    IK[5] = bx; IK[6] = by; IK[7] = bz; IK[8] = z; IK[9] = rayonCercle; IK[10] = projectionZ;
+    coudeDans(A, j, IK);
+    // Garde du pommeau sur le coude droit : avec les os 33/27, le coude entre dans la zone du
+    // pommeau aux rapports 3-6 quand le volant est à mi-course (mesure du 10/12 : 0,050-0,053 m
+    // contre 0,0565 de contact rotule 0,077 + pommeau 0,036, maillages réels). La cible z du
+    // cercle est alors relevée de deux fois la pénétration sous la garde de 7 mm, sans dépasser
+    // z = 0,208 : la cuve exige |z| + 0,0375 < 0,25 pour la rotule, et le coude z suit la cible
+    // au millimètre près (mesure : cibles 0,1898-0,2298 → coude z identique). Les os restent
+    // exacts : le coude reste sur le cercle des deux longueurs. Le relevage est proportionnel à
+    // la pénétration : nul au seuil, donc continu — aucun saut quand le pommeau change de grille.
+    if (h === 1) {
+      const pom = H.pommeau.o, rPom = H.pommeau.objet.s[0] * .5;
+      const seuil = .0385 + rPom + .007;
+      const qx = A[j + 3] - pom[0], qy = A[j + 4] - pom[1], qz = A[j + 5] - pom[2];
+      const d = Math.sqrt(qx * qx + qy * qy + qz * qz);
+      if (d < seuil) {
+        const dz = Math.min(2 * (seuil - d), Math.max(0, .208 - z));
+        if (dz > 1e-12) { IK[8] = z + dz; coudeDans(A, j, IK); IK[8] = z; }
       }
     }
-    let norme = Math.sqrt(bx * bx + by * by + bz * bz);
-    if (norme < 1e-9) { bx = -uz; by = 0; bz = ux; norme = Math.sqrt(bx * bx + bz * bz); }
-    if (norme < 1e-9) { bx = 1; by = 0; bz = 0; norme = 1; }
-    const rayon = rayonCercle / norme;
-    A[j + 3] = A[j] + ux * avance + bx * rayon;
-    A[j + 4] = A[j + 1] + uy * avance + by * rayon;
-    A[j + 5] = A[j + 2] + uz * avance + bz * rayon;
     const co = H.mains[h].coude;
     for (let k = 0; k < 3; k++) co[k] = (A[j + 3 + k] - ORIGINE_HABITACLE[k]) / K;
   }
@@ -2498,7 +2530,8 @@
   function placerTout(H, liste, M, P, sortie) { for (let i = 0; i < liste.length; i++) if (!(H.sansPilote && liste[i].pilote)) placer(H, liste[i], M, P, sortie); }
 
   const U = new Float64Array(3), RD = new Float64Array(3), EX = new Float64Array(3), HT = new Float64Array(3), GC = new Float64Array(3), ANGLE = new Float64Array(1),
-    BOUT = new Float64Array(3), ICI = new Float64Array(3), AV = new Float64Array(3), DEPART = new Float64Array(3), CLE = new Float64Array(10);
+    BOUT = new Float64Array(3), ICI = new Float64Array(3), AV = new Float64Array(3), DEPART = new Float64Array(3), CLE = new Float64Array(10),
+    IK = new Float64Array(11), PUS = new Float64Array(24);
   function cleExpressions(etat, reel) {
     // L'état d'expression porte déjà le retour amorti lorsqu'un rapport change. Le couper ici
     // téléportait le poignet levé de presque 30 cm ; les deux mains doivent consommer cette enveloppe.
@@ -2511,6 +2544,65 @@
   // L'intensité déjà lissée est le paramètre du trajet. Ces portions placent seulement ses étapes mécaniques :
   // délier les doigts, dégager la jante, lever le poignet et enfin former le geste ; retour par le même chemin.
   function portionGeste(x, a, b) { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
+  // Le segment droit de la manche peut couper le coin de la sphère du pommeau entre deux points déjà
+  // repoussés hors de la boîte du levier : chaque point intérieur doit donc aussi garder le point lui-
+  // même, le segment entrant (point précédent → celui-ci) et, au dernier point, le segment sortant vers
+  // le coude hors de la sphère du pommeau, chacun avec son rayon de tube + la même marge. Seuils
+  // négatifs : contrôle désactivé (coude hors d'atteinte). Tous les nombres passent par le Float64Array
+  // PUS (référence seule en argument, résultat dans PUS[23] et booléen : aucun emballage par pose,
+  // mesure « préallocation active » de pilote-exterieur).
+  // PUS : [0-2] origine du rayon, [3-5] direction, [6] plafond, [7] garde, [8-10] centre du pommeau,
+  // [11] seuil du point, [12-14] point précédent (monde), [15] seuil du segment entrant,
+  // [16-18] coude (monde), [19] seuil du segment sortant, [20-22] candidat courant, [23] résultat.
+  function librePommeau(P) {
+    const tx = P[20], ty = P[21], tz = P[22];
+    const tlx = Math.max(PILOTE_LEVIER[0] - .024 * K, Math.min(PILOTE_LEVIER[0] + .024 * K, tx));
+    const tlz = Math.max(PILOTE_LEVIER[2] - .017 * K, Math.min(PILOTE_LEVIER[2] + .017 * K, tz));
+    if (Math.sqrt((tx - tlx) ** 2 + Math.max(0, ty - PILOTE_LEVIER[1]) ** 2 + (tz - tlz) ** 2) < P[7]) return false;
+    const qx = tx - P[8], qy = ty - P[9], qz = tz - P[10];
+    if (qx * qx + qy * qy + qz * qz < P[11] * P[11]) return false;
+    const seuilS = P[15];
+    if (seuilS >= 0) {
+      const tx2 = P[12] - tx, ty2 = P[13] - ty, tz2 = P[14] - tz;
+      const wx = P[8] - tx, wy = P[9] - ty, wz = P[10] - tz;
+      const c1 = wx * tx2 + wy * ty2 + wz * tz2, vv = tx2 * tx2 + ty2 * ty2 + tz2 * tz2;
+      let dd;
+      if (c1 <= 0) dd = wx * wx + wy * wy + wz * wz;
+      else if (vv <= c1) { const bx = P[8] - P[12], by = P[9] - P[13], bz = P[10] - P[14]; dd = bx * bx + by * by + bz * bz; }
+      else { const s = c1 / vv, dx2 = wx - s * tx2, dy2 = wy - s * ty2, dz2 = wz - s * tz2; dd = dx2 * dx2 + dy2 * dy2 + dz2 * dz2; }
+      if (dd < seuilS * seuilS) return false;
+    }
+    const seuilC = P[19];
+    if (seuilC >= 0) {
+      const vx = P[16] - tx, vy = P[17] - ty, vz = P[18] - tz;
+      const wx = P[8] - tx, wy = P[9] - ty, wz = P[10] - tz;
+      const c1 = wx * vx + wy * vy + wz * vz, vv = vx * vx + vy * vy + vz * vz;
+      let dd;
+      if (c1 <= 0) dd = wx * wx + wy * wy + wz * wz;
+      else if (vv <= c1) { const bx = P[8] - P[16], by = P[9] - P[17], bz = P[10] - P[18]; dd = bx * bx + by * by + bz * bz; }
+      else { const s = c1 / vv, dx2 = wx - s * vx, dy2 = wy - s * vy, dz2 = wz - s * vz; dd = dx2 * dx2 + dy2 * dy2 + dz2 * dz2; }
+      if (dd < seuilC * seuilC) return false;
+    }
+    return true;
+  }
+  // Plus petit m dans [0, PUS[6]] avec le candidat (PUS[0-2] + direction·m) libre pour le levier ;
+  // PUS[23] porte m (−1 si le plafond ne l'est pas) et la fonction rend vrai/faux — aucun nombre à
+  // virgule rendu. La vérification finale garde la sortie de boîte en cas de non-monotonie.
+  function pousseLiberee() {
+    const P = PUS;
+    P[20] = P[0] + P[3] * P[6]; P[21] = P[1] + P[4] * P[6]; P[22] = P[2] + P[5] * P[6];
+    if (!librePommeau(P)) { P[23] = -1; return false; }
+    let lo = 0, hi = P[6];
+    for (let it = 0; it < 10; it++) {
+      const mid = (lo + hi) * .5;
+      P[20] = P[0] + P[3] * mid; P[21] = P[1] + P[4] * mid; P[22] = P[2] + P[5] * mid;
+      if (librePommeau(P)) hi = mid; else lo = mid;
+    }
+    P[20] = P[0] + P[3] * hi; P[21] = P[1] + P[4] * hi; P[22] = P[2] + P[5] * hi;
+    const ok = librePommeau(P);
+    P[23] = ok ? hi : -1;
+    return ok;
+  }
   // Volant (braquage phi), levier (passage t, grille de départ gA et d'arrivée gB) et mains, d'après H.cle = (phi, t,
   // gAx, gAy, gBx, gBy). lisse(a, b, x) et borner(x, a, b) (voir plus haut) y sont écrits en place, mêmes opérations.
   // Volant : jante gainée, trois branches d'aluminium ajourées, flasque, cache et vis, ruban blanc en haut de la jante.
@@ -2689,6 +2781,24 @@
         AV[i] = BOUT[i];
       }
       const rPom = H.pommeau.objet.s[0] * .5;
+      // Direction de contournement pour la main droite : perpendiculaire au segment DEPART→coude, du
+      // côté opposé au pommeau (repère local, échelle uniforme : mêmes directions qu'en monde). Un seul
+      // côté pour tous les points intérieurs : la polyligne contourne le pommeau d'un même côté au
+      // lieu que chaque point quitte le segment de son côté, ce qui ferait couper les cordes par-dessus.
+      let bowX = 0, bowY = 0, bowZ = 0;
+      {
+        const dlx = co[0] - DEPART[0], dly = co[1] - DEPART[1], dlz = co[2] - DEPART[2];
+        const nl = Math.sqrt(dlx * dlx + dly * dly + dlz * dlz);
+        if (nl > 1e-9) {
+          const uxk = (H.pommeau.o[0] - ORIGINE_HABITACLE[0]) / K - DEPART[0];
+          const uyk = (H.pommeau.o[1] - ORIGINE_HABITACLE[1]) / K - DEPART[1];
+          const uzk = (H.pommeau.o[2] - ORIGINE_HABITACLE[2]) / K - DEPART[2];
+          const par = (uxk * dlx + uyk * dly + uzk * dlz) / (nl * nl);
+          const qx = uxk - par * dlx, qy = uyk - par * dly, qz = uzk - par * dlz;
+          const nq = Math.sqrt(qx * qx + qy * qy + qz * qz);
+          if (nq > 1e-9) { bowX = -qx / nq; bowY = -qy / nq; bowZ = -qz / nq; }
+        }
+      }
       for (let n = 1; n <= 6; n++) {
         const t = (n - 1) / 5, tube = main.tubes[n - 1], o = tube.o, ob = main.boules[n - 1].o;
         const pli = creuxManche * Math.sin(Math.PI * t);
@@ -2710,7 +2820,79 @@
               const tlz = Math.max(PILOTE_LEVIER[2] - .017 * K, Math.min(PILOTE_LEVIER[2] + .017 * K, tz));
               if (Math.sqrt((tx - tlx) ** 2 + Math.max(0, ty - PILOTE_LEVIER[1]) ** 2 + (tz - tlz) ** 2) < garde) lo = mid; else hi = mid;
             }
-            ICI[0] += ux * hi / K; ICI[1] += uy * hi / K; ICI[2] += uz * hi / K;
+            // Le segment droit entre deux points repoussés peut couper le coin de la sphère du pommeau :
+            // poussée bornée du point, cinq rayons dans l'ordre — bow (contournement cohérent d'un seul
+            // côté), bow + rayon de boîte (coin haut-extérieur), opposé au pommeau, rayon de boîte (jamais
+            // vers +z : la cuve), vertical — jusqu'à ce que le point lui-même, le segment entrant (point
+            // précédent → celui-ci) et, au dernier point intérieur, le segment sortant vers le coude
+            // soient dégagés. Le point garde la marge de 7 mm de la boîte ; les segments sont tenus au
+            // seuil de contact rayons+rayon (le balayage des maillages réels, verifications/pilote-
+            // habitacle, est l'arbitre). Total sous 12,5 cm : dans le budget de 13 cm mesuré par
+            // cockpit-bras. Si aucun déplacement borné ne suffit, la sortie de boîte est gardée.
+            // Tous les nombres passent par PUS : référence seule en argument, aucun emballage par pose.
+            PUS[0] = wx; PUS[1] = wy; PUS[2] = wz;
+            PUS[7] = garde;
+            PUS[8] = H.pommeau.o[0]; PUS[9] = H.pommeau.o[1]; PUS[10] = H.pommeau.o[2];
+            const seuilP = Math.max(main.tubes[n - 1].objet.s[0], main.tubes[n].objet.s[0]) * .5 + rPom + .007;
+            PUS[11] = seuilP;
+            PUS[12] = ORIGINE_HABITACLE[0] + K * AV[0]; PUS[13] = ORIGINE_HABITACLE[1] + K * AV[1]; PUS[14] = ORIGINE_HABITACLE[2] + K * AV[2];
+            PUS[15] = main.tubes[n - 1].objet.s[0] * .5 + rPom;
+            PUS[19] = -1;
+            if (n === 5) {
+              const Ac = H.articulations, jc = h * 9 + 3;
+              PUS[16] = Ac[jc]; PUS[17] = Ac[jc + 1]; PUS[18] = Ac[jc + 2];
+              const seuilC = main.tubes[5].objet.s[0] * .5 + rPom;
+              const qx = PUS[16] - PUS[8], qy = PUS[17] - PUS[9], qz = PUS[18] - PUS[10];
+              if (qx * qx + qy * qy + qz * qz >= seuilC * seuilC) PUS[19] = seuilC;
+            }
+            // Plafond cuve : la paroi intérieure droite est mesurée à z ≥ 0,24365 dans la zone des
+            // avant-bras (x 0,72-1,08 ; y 0,35-0,75, maillage réel) ; le centre du point ne dépasse
+            // pas 0,24 − rayon, la surface du tube garde ≥ 3,6 mm sur la paroi.
+            const rMax = seuilP - rPom - .007;
+            const dkx = wx - PUS[8], dky = wy - PUS[9], dkz = wz - PUS[10];
+            const nk = Math.sqrt(dkx * dkx + dky * dky + dkz * dkz);
+            let mLibre = false, mx = ux, my = uy, mz = uz;
+            if (bowX !== 0 || bowY !== 0 || bowZ !== 0) {
+              PUS[3] = bowX; PUS[4] = bowY; PUS[5] = bowZ;
+              let plafond = .125;
+              if (bowZ > 1e-9) plafond = Math.min(plafond, (0.24 - rMax - wz) / bowZ);
+              PUS[6] = plafond;
+              if (plafond > 0 && pousseLiberee()) { mx = bowX; my = bowY; mz = bowZ; mLibre = true; }
+            }
+            if (!mLibre && (bowX !== 0 || bowY !== 0 || bowZ !== 0)) {
+              // Rayon combiné : sortie haute de la boîte (rayon de boîte) additionnée au bow — le
+              // coin haut-extérieur est le dégagement naturel quand la paroi de cuve borne le +z.
+              const cx0 = ux + bowX, cy0 = uy + bowY, cz0 = uz + bowZ;
+              const nc = Math.sqrt(cx0 * cx0 + cy0 * cy0 + cz0 * cz0);
+              if (nc > 1e-9) {
+                PUS[3] = cx0 / nc; PUS[4] = cy0 / nc; PUS[5] = cz0 / nc;
+                let plafond = .125;
+                if (cz0 / nc > 1e-9) plafond = Math.min(plafond, (0.24 - rMax - wz) / (cz0 / nc));
+                PUS[6] = plafond;
+                if (plafond > 0 && pousseLiberee()) { mx = PUS[3]; my = PUS[4]; mz = PUS[5]; mLibre = true; }
+              }
+            }
+            if (!mLibre && nk > 1e-9) {
+              PUS[3] = dkx / nk; PUS[4] = dky / nk; PUS[5] = dkz / nk;
+              let plafond = .125;
+              if (dkz / nk > 1e-9) plafond = Math.min(plafond, (0.24 - rMax - wz) / (dkz / nk));
+              PUS[6] = plafond;
+              if (plafond > 0 && pousseLiberee()) { mx = PUS[3]; my = PUS[4]; mz = PUS[5]; mLibre = true; }
+            }
+            if (!mLibre) {
+              PUS[3] = ux; PUS[4] = uy; PUS[5] = uz; PUS[6] = .125;
+              if (pousseLiberee()) { mx = ux; my = uy; mz = uz; mLibre = true; }
+            }
+            if (!mLibre) {
+              // Rayon vertical : la manche sort par le haut, sous le jonc — dernier recours avant la
+              // sortie de boîte seule, qui peut laisser une corde couper le pommeau (mesure du 10/12 :
+              // à passageVisuel 0,9167, 3→4, volant 0, la sortie de boîte seule laisse la corde du
+              // tube 3 à 3,7 cm du centre du pommeau là où 4,75 cm sont exigés).
+              PUS[3] = 0; PUS[4] = 1; PUS[5] = 0; PUS[6] = .125;
+              if (pousseLiberee()) { mx = 0; my = 1; mz = 0; mLibre = true; }
+            }
+            if (mLibre) { const m = PUS[23]; ICI[0] += mx * m / K; ICI[1] += my * m / K; ICI[2] += mz * m / K; }
+            else { ICI[0] += ux * hi / K; ICI[1] += uy * hi / K; ICI[2] += uz * hi / K; }
           }
         }
         o[0] = (AV[0] + ICI[0]) / 2; o[1] = (AV[1] + ICI[1]) / 2; o[2] = (AV[2] + ICI[2]) / 2; versVoiture(o);

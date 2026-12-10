@@ -20,7 +20,9 @@ test('les manchettes des gants partagés enveloppent le poignet et suivent le d�
    const poignet=Array.from(A.slice(j+6,j+9)), axe=V.mul(V.euler(...piece.objet.r),[Math.cos(.64),-Math.sin(.64),0]);
    const raccord=main.boules[0].o.map((v,i)=>v-poignet[i]), cassure=angle(axe,raccord);
    maximum=Math.max(maximum,cassure);if(n===50)neutre=Math.max(neutre,cassure);
-   assert(Math.abs(Math.hypot(...Array.from(A.slice(j+3,j+6),(v,i)=>v-poignet[i]))-.29)<1e-8);
+   // os avant-bras 0,27 (articulationPilote : haut .33, avant .27 depuis le lot cockpit-b du 10/12/2026) ;
+   // la distance coude-poignet est exactement l'os, mesurée < 1e-9 aux 21 braquages par cockpit-bras.
+   assert(Math.abs(Math.hypot(...Array.from(A.slice(j+3,j+6),(v,i)=>v-poignet[i]))-.27)<1e-8);
    if(indice===0 && n%25===0) {
     const gant=surface(trianglesObjet(piece.objet,maillages,V));
     const manche=R.variantes[indice].pieces.find(p=>p.source===main.tubes[0]);
