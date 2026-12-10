@@ -1,0 +1,69 @@
+{
+  "format": "bitume-cockpit-capture",
+  "pose": "ligne-droite",
+  "date": "2026-12-10T17:40:08.497Z",
+  "page": "file:///home/m4d135/work/bitume-qwen-20261117/bitume/dist/bitume.html",
+  "taille": [
+    1280,
+    720
+  ],
+  "graine": 17017,
+  "horloge": "rAF commandée (aucune performance matérielle qualifiée)",
+  "images": [
+    {
+      "page": "/home/m4d135/work/bitume-qwen-20261117/bitume/docs/reprise/rapports/sols-cockpit-20261210/cockpit-captures/apres-fix/ligne-droite/page.png"
+    }
+  ],
+  "limites": [
+    "Rendu logiciel WebGL2 de cet hôte : aucune performance GPU n’est qualifiée par ces images.",
+    "État prescrit et simulation gelée : aucune conduite ni physique n’est mise en cause.",
+    "Deux builds, mêmes pose, graine et état : seules les sources du cockpit diffèrent."
+  ],
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "backend": "webgl2",
+    "deviceLost": null,
+    "erreurs": []
+  },
+  "referenceJeu": {
+    "ecran": "course",
+    "type": "course"
+  },
+  "physx": {
+    "disponible": true,
+    "ready": true,
+    "version": "5.12.0",
+    "erreur": null
+  },
+  "initialisation": {
+    "entree": "BITUME_JEU.reference",
+    "type": "course",
+    "sujet": 0,
+    "posesPrescrites": true,
+    "cameraPrescrite": false,
+    "reglagesHud": {
+      "carte": "oui",
+      "cartePosition": "droite",
+      "carteTaille": "normale",
+      "tableau": "reduit",
+      "annoncesVirages": "ecran"
+    },
+    "rivalDistance": null,
+    "graineExpression": null,
+    "simulationConduite": false,
+    "description": "Vrai modèle et vrai renderer ; caméra d’inspection via API pour les vues extérieures, caméra réelle du siège en cockpit."
+  },
+  "observation": {
+    "champ": 58,
+    "champRevu": 3,
+    "secousses": 0,
+    "ecran": "course",
+    "horloge": 12.417,
+    "joueur": {
+      "s": 280,
+      "v": 35,
+      "volant": 0
+    }
+  },
+  "erreursPage": []
+}

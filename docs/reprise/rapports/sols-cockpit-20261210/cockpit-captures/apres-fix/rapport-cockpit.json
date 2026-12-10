@@ -1,0 +1,42 @@
+{
+  "sortie": "/home/m4d135/work/bitume-qwen-20261117/bitume/docs/reprise/rapports/sols-cockpit-20261210/cockpit-captures/apres-fix",
+  "poses": [
+    {
+      "id": "ligne-droite",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "champ": 58,
+        "champRevu": 3,
+        "secousses": 0,
+        "ecran": "course",
+        "horloge": 12.417,
+        "joueur": {
+          "s": 280,
+          "v": 35,
+          "volant": 0
+        }
+      }
+    },
+    {
+      "id": "epingle-braquage-maximal",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "champ": 58,
+        "champRevu": 3,
+        "secousses": 0,
+        "ecran": "course",
+        "horloge": 12.417,
+        "joueur": {
+          "s": 280,
+          "v": 35,
+          "volant": 1
+        }
+      }
+    }
+  ],
+  "echec": false
+}
