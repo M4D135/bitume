@@ -1,5 +1,16 @@
 # BITUME — grande liste des demandes de David
 
+## 10 décembre 2026 · Mission SOLS-COCKPIT terminée — sols photoréalistes et cockpit partie B
+
+Poursuite autonome (« termine tout le backlog en toute autonomie », « go go go » ; David : « up »). Mission relayée par Claude Code (`MISSION-SPARK-SOLS-COCKPIT-2026-12-10.md`) : parties A (sols) et B (cockpit), trois agents parallèles (visuel sols, cockpit-b, puis cockpit-fix-bras pour la régression attrapée par la suite complète). Déployé dans la 0.2.461 (0.2.459 sols + 0.2.460 cockpit + 0.2.461 correctif d'habitacle), suite complète 331/331, Qualification 48610624607 verte.
+
+- **Sols (FERRO 0.3.53)** : bibliothèque WebGPU cuite au démarrage (six couches 512×512 — sable, terre, roche, prairie, gravier, neige), sols naturels mats (plus d'éclat ni de reflet renforcé sur la terre sèche ; seules les flaques gardent leur miroir), strates aux montagnes lointaines, éboulis et roche par pente, perspective aérienne. Contrôle visuel à poses identiques (10/10 empreintes SHA-256) : « mieux » sur les quatre familles (plaine, cimes, Marseille, soleil de face), aucun « tranche trop » — aucun réglage de shader nécessaire.
+- **Cockpit (partie B)** : avant-bras droits (segment manchette + 1,7 cm → coude, la Bézier « élastique » supprimée), os 0,33/0,27, champ par défaut 58° (migration une fois des anciens défauts, choix mémorisés du joueur gardés), boost plafonné +4° (avant +13,1°), œil avancé 3 cm, jante ≈ près d'un tiers de la largeur (27,3 %), prise rigide des mains inchangée (`src/main.js` sans changement). Captures à MÊMES poses pour le choix de David : `docs/reprise/rapports/sols-cockpit-20261210/cockpit-captures/` (avant, apres, apres-fix sur le build corrigé).
+- **Régression réelle et correctif (0.2.461)** : 106 traversées de maillages du pommeau causées par l'avant-bras droit — repoussement à cinq rayons bornés + garde adaptative du coude, balayage final 0 traversée, marge pommeau 2,95 cm ; contrats des cinq suites `pilote-*` remis avec des valeurs mesurées (aucune tolérance relâchée).
+- **En attente de David** : le choix des captures cockpit (avant/apres/apres-fix) ; le défaut landscape effectif est 61,5° et non 58° (garantie rétros du 21/11 non retirée — prix documenté).
+- **En attente de Claude (Mac)** : certification matérielle du `budgetGpu` de la cuisson des sols (médiane 1 098 ms en logiciel contre 0,3 ms) ; jugement sur la neige plus sombre (p99 −10 à −31) et, le cas échéant, le réglage conditionnel proposé par l'agent visuel (amplitude macro .80+.40 → .86+.28 à la pose cimes-neige-roche, teinte d'hôte inchangée) — régénération Naga.
+- **Prochaine mission** : X3 éjection en piste (`MISSION-SPARK-X3-EJECTION-PISTE-2026-12-10.md`) — chocs FATALS uniquement (feu/explosion/saut), l'épave reste solide, le pilote abandonne, la scène de panique joue ; les chocs ordinaires gardent la remise en piste < 1 s (décision du 16/11).
+
 ## 10 décembre 2026 · Réponses de David sur les points en attente
 
 Ses mots, après le compte rendu des vagues autonomes (0.2.455 en production) :
