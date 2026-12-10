@@ -1,0 +1,157 @@
+{
+ "famille": "a-plaine",
+ "circuit": "forets-du-pacifique",
+ "saison": "ete",
+ "moment": "jour",
+ "meteo": "sec",
+ "poses": [
+  {
+   "nom": "prairie-mi-distance",
+   "fichier": "apres--a-plaine--prairie-mi-distance.png",
+   "empreintePose": "cab65ca17097ab53f9ec79628fde6eebdb1dab78a1300d53aecbb5102639cdd8",
+   "pose": {
+    "pos": [
+     1056.47,
+     4.42,
+     -393.05
+    ],
+    "yaw": 3.14159,
+    "pitch": -0.10472,
+    "fov": 60,
+    "soleil": null,
+    "s": 2912,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1480206,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  },
+  {
+   "nom": "prairie-lointain",
+   "fichier": "apres--a-plaine--prairie-lointain.png",
+   "empreintePose": "40e518b3d10284bdce5e94cdce8821812098e17143b5380e3cc24c858cff0755",
+   "pose": {
+    "pos": [
+     2031.58,
+     7.02,
+     514.41
+    ],
+    "yaw": 4.71239,
+    "pitch": -0.10472,
+    "fov": 60,
+    "soleil": null,
+    "s": 5825,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1531983,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  },
+  {
+   "nom": "controle-repetition",
+   "fichier": "apres--a-plaine--controle-repetition.png",
+   "empreintePose": "285e27793d0d707ff506d05cd87a5a8c879d3bff62fc612f66f1f5339edde7be",
+   "pose": {
+    "pos": [
+     1056.47,
+     4.42,
+     -393.05
+    ],
+    "yaw": 3.14159,
+    "pitch": -0.10472,
+    "fov": 60,
+    "soleil": null,
+    "s": 2912,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1486597,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  }
+ ],
+ "sante": {
+  "backend": "webgpu",
+  "deviceLost": false,
+  "erreurs": 0,
+  "adaptateur": "google swiftshader",
+  "sol": "gpu"
+ },
+ "longueur": 9707.978526851392,
+ "compositePreuve": "composite-preuve-apres-a-plaine.png",
+ "erreurs": []
+}

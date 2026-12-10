@@ -1,0 +1,169 @@
+{
+ "famille": "d-soleil",
+ "circuit": "sierra",
+ "saison": "ete",
+ "moment": "jour",
+ "meteo": "sec",
+ "poses": [
+  {
+   "nom": "soleil-de-face-terre",
+   "fichier": "bruit--d-soleil--soleil-de-face-terre.png",
+   "empreintePose": "9543900f53176e3da32dd6aa21f50c8043e27006f8b043ab6fbb48f6362c539b",
+   "pose": {
+    "pos": [
+     459.85,
+     5.4,
+     -393.97
+    ],
+    "yaw": -1.309,
+    "pitch": 0.13963,
+    "fov": 60,
+    "soleil": [
+     -0.9077,
+     0.342,
+     -0.2432
+    ],
+    "s": 1506,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1354736,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  },
+  {
+   "nom": "soleil-de-face-sable",
+   "fichier": "bruit--d-soleil--soleil-de-face-sable.png",
+   "empreintePose": "80e446404b1498e99e99a5430e024ff004a536cba82bbcdd0dde76bc43d62beb",
+   "pose": {
+    "pos": [
+     83.07,
+     3.33,
+     772.37
+    ],
+    "yaw": -1.309,
+    "pitch": 0.13963,
+    "fov": 60,
+    "soleil": [
+     -0.9077,
+     0.342,
+     -0.2432
+    ],
+    "s": 3012,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1313911,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  },
+  {
+   "nom": "controle-repetition",
+   "fichier": "bruit--d-soleil--controle-repetition.png",
+   "empreintePose": "9d43652290b1dc0d5da5435ada9416b916f08cecafeda5855e410b2f702a7e5a",
+   "pose": {
+    "pos": [
+     459.85,
+     5.4,
+     -393.97
+    ],
+    "yaw": -1.309,
+    "pitch": 0.13963,
+    "fov": 60,
+    "soleil": [
+     -0.9077,
+     0.342,
+     -0.2432
+    ],
+    "s": 1506,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1355866,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  }
+ ],
+ "sante": {
+  "backend": "webgpu",
+  "deviceLost": false,
+  "erreurs": 0,
+  "adaptateur": "google swiftshader",
+  "sol": "gpu"
+ },
+ "longueur": 5020,
+ "compositePreuve": "composite-preuve-bruit-d-soleil.png",
+ "erreurs": []
+}
