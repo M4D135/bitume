@@ -103,6 +103,10 @@ jobs:
             else
               statut=FAIL
               echoue=1
+              # Sans jeton GitHub sur le Spark, les journaux des jobs et les artifacts
+              # du lot renvoient 401 : illisibles de l'extérieur. Le nom de la suite en
+              # échec passe donc par une annotation, seule trace lisible sans authentification.
+              echo "::error title=Suite en échec::$suite — le journal des 60 dernières lignes est dans ce job"
               tail -n 60 "$journal"
             fi
             printf '%s\t%s\n' "$statut" "$suite" | tee -a "$resultats"
