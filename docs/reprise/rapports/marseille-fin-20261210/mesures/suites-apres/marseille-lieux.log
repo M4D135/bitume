@@ -1,0 +1,3 @@
+[budget marseille-lieux] médiane 428.9 ms (référence du 9 décembre 2026 : 437 ms avant lot, plafond de non-régression 700 ms)
+marseille-lieux : rive nord, MuCEM, forts, Pharo, Panier, Joliette, Vélodrome, Cinq-Avenues, NDG et David au relevé vérifiés (21885 objets)
+EXIT=0

@@ -1,0 +1,56 @@
+ok  Circuit des Longues Ombres : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Circuit des Longues Ombres : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Circuit des Longues Ombres : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Circuit des Longues Ombres : changer la qualité ne modifie aucun corps physique
+ok  Circuit des Longues Ombres : libération complète et idempotente
+ok  Promenade de la Corniche : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Promenade de la Corniche : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Promenade de la Corniche : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Promenade de la Corniche : changer la qualité ne modifie aucun corps physique
+ok  Promenade de la Corniche : libération complète et idempotente
+ok  Boucle des Eaux Dormantes : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Boucle des Eaux Dormantes : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Boucle des Eaux Dormantes : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Boucle des Eaux Dormantes : changer la qualité ne modifie aucun corps physique
+ok  Boucle des Eaux Dormantes : libération complète et idempotente
+ok  Circuit du Second Écho : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Circuit du Second Écho : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Circuit du Second Écho : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Circuit du Second Écho : changer la qualité ne modifie aucun corps physique
+ok  Circuit du Second Écho : libération complète et idempotente
+ok  Passe du Beau Temps : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Passe du Beau Temps : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Passe du Beau Temps : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Passe du Beau Temps : changer la qualité ne modifie aucun corps physique
+ok  Passe du Beau Temps : libération complète et idempotente
+ok  Lacets de l’Aiglière : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Lacets de l’Aiglière : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Lacets de l’Aiglière : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Lacets de l’Aiglière : tabliers et raccords continus, trous et supports fictifs détectés
+ok  Lacets de l’Aiglière : revêtement des tunnels à sa vraie hauteur et murs complets
+ok  Lacets de l’Aiglière : changer la qualité ne modifie aucun corps physique
+ok  Lacets de l’Aiglière : libération complète et idempotente
+ok  Descente des Freins Chauds : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Descente des Freins Chauds : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Descente des Freins Chauds : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Descente des Freins Chauds : revêtement des tunnels à sa vraie hauteur et murs complets
+ok  Descente des Freins Chauds : changer la qualité ne modifie aucun corps physique
+ok  Descente des Freins Chauds : libération complète et idempotente
+ok  Circuit de la Glace Vive : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Circuit de la Glace Vive : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Circuit de la Glace Vive : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Circuit de la Glace Vive : changer la qualité ne modifie aucun corps physique
+ok  Circuit de la Glace Vive : libération complète et idempotente
+ok  Autodrome des Alizés : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Autodrome des Alizés : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Autodrome des Alizés : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Autodrome des Alizés : changer la qualité ne modifie aucun corps physique
+ok  Autodrome des Alizés : libération complète et idempotente
+ok  Le Grand Huit : chaque nappe transmet ses XYZ et triangles exacts, sans eau
+ok  Le Grand Huit : tous les solides historiques et le mobilier marqué sont enregistrés une fois
+ok  Le Grand Huit : chaussée et accotements présents, vide conservé au-delà des parapets
+ok  Le Grand Huit : changer la qualité ne modifie aucun corps physique
+ok  Le Grand Huit : libération complète et idempotente
+ok  une installation interrompue retire ses acteurs et préserve les corps préexistants
+{"controles":54,"rapports":[{"circuit":"forets-du-pacifique","acteurs":5066,"nappes":128,"obstaclesHistoriques":2158,"complements":2780,"trianglesSol":71824,"trianglesObstacles":109072,"trianglesEauIgnores":0},{"circuit":"marseille","acteurs":5425,"nappes":172,"obstaclesHistoriques":1693,"complements":3560,"trianglesSol":96158,"trianglesObstacles":72944,"trianglesEauIgnores":2},{"circuit":"karst-et-lagon","acteurs":3737,"nappes":170,"obstaclesHistoriques":1001,"complements":2566,"trianglesSol":87588,"trianglesObstacles":45496,"trianglesEauIgnores":0},{"circuit":"sierra","acteurs":5347,"nappes":142,"obstaclesHistoriques":2146,"complements":3059,"trianglesSol":82060,"trianglesObstacles":98544,"trianglesEauIgnores":0},{"circuit":"nord-atlantique","acteurs":4703,"nappes":119,"obstaclesHistoriques":1794,"complements":2790,"trianglesSol":69542,"trianglesObstacles":87192,"trianglesEauIgnores":0},{"circuit":"route-des-cimes","acteurs":8518,"nappes":291,"obstaclesHistoriques":1806,"complements":6421,"trianglesSol":162266,"trianglesObstacles":116340,"trianglesEauIgnores":0},{"circuit":"larche","acteurs":22533,"nappes":1643,"obstaclesHistoriques":2087,"complements":18803,"trianglesSol":819256,"trianglesObstacles":91840,"trianglesEauIgnores":0},{"circuit":"baikal","acteurs":5395,"nappes":189,"obstaclesHistoriques":1910,"complements":3296,"trianglesSol":98588,"trianglesObstacles":78920,"trianglesEauIgnores":2},{"circuit":"ovale-des-forges","acteurs":982,"nappes":44,"obstaclesHistoriques":357,"complements":581,"trianglesSol":42236,"trianglesObstacles":4608,"trianglesEauIgnores":3696},{"circuit":"grand-huit","acteurs":2428,"nappes":51,"obstaclesHistoriques":1388,"complements":989,"trianglesSol":26370,"trianglesObstacles":74512,"trianglesEauIgnores":0}]}
+EXIT=0
