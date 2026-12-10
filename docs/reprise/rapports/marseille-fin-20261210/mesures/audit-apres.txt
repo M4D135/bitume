@@ -1,0 +1,28 @@
+hôtel de ville (corps 56 × 20 × 22) | sol min 5.49 | bas 2.89 | enfouissement 2.60 m | ancré
+clocher des Accoules (8,5 × 18 × 8,5) | sol min 35.74 | bas 33.14 | enfouissement 2.60 m | ancré
+Notre-Dame-des-Accoules (nef 20 × 11 × 13) | sol min 37.36 | bas 34.76 | enfouissement 2.60 m | ancré
+palais du Pharo (corps central 44 × 16 × 18) | sol min 19.94 | bas 17.34 | enfouissement 2.60 m | ancré
+MuCEM (corps 72 × 18 × 72) | sol min 2.60 | bas 2.60 | enfouissement 0.00 m | ancré
+fort Saint-Nicolas (losange 46 × 12 × 46) | sol min 15.60 | bas 18.07 | enfouissement -2.47 m | FLOTTANT (hors périmètre, mesuré)
+fort Saint-Jean (corps 48 × 10 × 38) | sol min 7.50 | bas 7.50 | enfouissement -0.00 m | ancré
+Stade Vélodrome (place 250 × 0,7 × 190) | sol min 6.50 | bas 6.50 | enfouissement 0.00 m | ancré
+Cinq-Avenues (place 34 × 0,5 × 34) | sol min 15.90 | bas 15.50 | enfouissement 0.40 m | ancré
+NDG (bastion 58 × 22 × 36) | sol min 160.53 | bas 153.16 | enfouissement 7.36 m | ancré
+Joliette barre 1 (30 × 45 × 18) | sol min 19.44 | bas 16.44 | enfouissement 3.00 m | ancré
+Joliette barre 2 (36 × 37 × 16) | sol min 23.77 | bas 20.77 | enfouissement 3.00 m | ancré
+Joliette barre 3 (28 × 41 × 15) | sol min 31.91 | bas 28.91 | enfouissement 3.00 m | ancré
+Joliette barre 4 (32 × 51 × 17) | sol min 15.93 | bas 12.93 | enfouissement 3.00 m | ancré
+Joliette barre 5 (26 × 33 × 14) | sol min 15.14 | bas 12.14 | enfouissement 3.00 m | ancré
+Joliette barre 6 (24 × 29 × 13) | sol min 29.60 | bas 26.60 | enfouissement 3.00 m | ancré
+Vélodrome quartier 1 (30 × 21 × 22) | sol min 14.00 | bas 12.06 | enfouissement 1.93 m | ancré
+Vélodrome quartier 2 (26 × 19 × 20) | sol min 7.14 | bas 4.47 | enfouissement 2.67 m | ancré
+Vélodrome quartier 3 (34 × 23 × 24) | sol min 6.57 | bas 4.28 | enfouissement 2.29 m | ancré
+Vélodrome quartier 4 (24 × 17 × 18) | sol min 7.34 | bas 5.21 | enfouissement 2.13 m | ancré
+Vélodrome quartier 5 (28 × 20 × 21) | sol min 11.27 | bas 11.24 | enfouissement 0.03 m | ancré
+Vélodrome quartier 6 (22 × 16 × 16) | sol min 17.64 | bas 15.67 | enfouissement 1.97 m | ancré
+Vélodrome quartier 7 (30 × 21 × 22) | sol min 8.43 | bas 6.07 | enfouissement 2.36 m | ancré
+Vélodrome quartier 8 (26 × 18 × 19) | sol min 6.28 | bas 3.70 | enfouissement 2.59 m | ancré
+rond-point du David (esplanade 16,5 × 1,8 × 16,5) | sol min 2.07 | bas 1.41 | enfouissement 0.66 m | ancré
+ombrière (8 pilotis ; plafond à 6 m d'office) | pilotis : 8 | pieds flottants : 0 | pire écart 0.00 m | ancré
+
+repères à l écart : 0 / 26

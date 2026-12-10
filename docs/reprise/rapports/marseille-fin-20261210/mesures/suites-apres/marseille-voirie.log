@@ -1,0 +1,15 @@
+✔ 305 objets sources conservés avec leurs propriétés ; aucune acquisition close réécrite (144.216818ms)
+✔ treize polylignes EMPRISE exactes, douze raccords, ouverture et inconnus routiers conservés (19.008631ms)
+✔ repère Marseille vérifié indépendamment : X est, Z sud, aucun réemploi de la projection Monaco (16.134339ms)
+✔ Pas de Z/9999, liaisons maritimes et fictifs exclus ; largeurs brutes jamais divisées (3.194567ms)
+✔ tunnels : huit extrémités, jonction triple et variations Z signalées sans portail inventé (4.742706ms)
+✔ captures altérées, tronquées, faux datum et raccords cassés refusés sans écriture ; --check reproductible (901.564093ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1093.145504
+EXIT=0

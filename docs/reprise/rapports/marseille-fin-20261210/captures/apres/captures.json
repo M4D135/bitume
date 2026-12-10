@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-10T07:26:25.885Z",
+ "page": "../../../../../tmp/opencode/bitume-apres.html",
+ "sha256": "070b932899524645d0608e5f633bf3d9b83231f233b5646ce348dbb4c065e6a1",
+ "qualite": "high",
+ "vues": [
+  "port-panorama",
+  "panier",
+  "hotel-ville",
+  "pharo",
+  "cours-julien",
+  "fort-saint-nicolas",
+  "ombriere"
+ ],
+ "images": [
+  {
+   "fichier": "marseille-port-panorama.png",
+   "pos": [
+    -351,
+    11.4,
+    365.9
+   ],
+   "cible": [
+    -400,
+    8,
+    -150
+   ],
+   "fov": 60,
+   "variance": 747.5
+  },
+  {
+   "fichier": "marseille-panier.png",
+   "pos": [
+    -350.3,
+    10.4,
+    370.9
+   ],
+   "cible": [
+    -350,
+    30,
+    -300
+   ],
+   "fov": 55,
+   "variance": 657.1
+  },
+  {
+   "fichier": "marseille-hotel-ville.png",
+   "pos": [
+    -399.2,
+    10.4,
+    377.5
+   ],
+   "cible": [
+    -276,
+    12,
+    -90
+   ],
+   "fov": 40,
+   "variance": 673.2
+  },
+  {
+   "fichier": "marseille-pharo.png",
+   "pos": [
+    -1242.5,
+    28.8,
+    459.3
+   ],
+   "cible": [
+    -1222,
+    24,
+    226
+   ],
+   "fov": 50,
+   "variance": 1312.2
+  },
+  {
+   "fichier": "marseille-cours-julien.png",
+   "pos": [
+    -159.1,
+    7.4,
+    365.3
+   ],
+   "cible": [
+    804,
+    30,
+    297
+   ],
+   "fov": 45,
+   "variance": 3257.2
+  },
+  {
+   "fichier": "marseille-fort-saint-nicolas.png",
+   "pos": [
+    -953.6,
+    23.7,
+    474.4
+   ],
+   "cible": [
+    -898,
+    24,
+    567
+   ],
+   "fov": 50,
+   "variance": 2361.1
+  },
+  {
+   "fichier": "marseille-ombriere.png",
+   "pos": [
+    60,
+    10,
+    330
+   ],
+   "cible": [
+    60,
+    4,
+    173
+   ],
+   "fov": 40,
+   "variance": 1183
+  }
+ ],
+ "erreurs": []
+}

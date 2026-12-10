@@ -1,0 +1,16 @@
+✔ sources exactes : blob EMPRISE choisi et reçu IGN acquis, altération rejetée (9.026768ms)
+✔ toutes les données urbaines et lointaines conservent les valeurs décodées de la source (65.403474ms)
+✔ anneaux, trous et géométries métriques gardent leur orientation et leur emprise (9.572548ms)
+✔ inventaire complet : provenance par indice, niveaux source préservés, mesures absentes explicites (5.844138ms)
+✔ 4 225 échantillons ordonnés correspondent à la requête, altitudes négatives intactes (16.601478ms)
+✔ repère est/sud et résolution de reconnaissance distincts du pas source et de la précision (6.347901ms)
+✔ reconstruction hors réseau identique des quatre JSON versionnés (174.032407ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291.538077
+EXIT=0

@@ -1,0 +1,10 @@
+Diff avant/après à poses identiques (export de toile PNG 960×540, Chrome headless, SwiftShader)
+écart moyen = |Δ| moyen sur les 3 canaux / 255 ; pixels >8 = proportion de pixels avec max(|Δrgb|) > 8
+
+port-panorama          écart moyen  0.035/255  pixels >8 :  0.134 %
+panier                 écart moyen  0.056/255  pixels >8 :  0.179 %
+hotel-ville            écart moyen  0.087/255  pixels >8 :  0.300 %
+pharo                  écart moyen  0.678/255  pixels >8 :  3.432 %
+cours-julien           écart moyen  0.031/255  pixels >8 :  0.110 %
+fort-saint-nicolas     écart moyen  0.001/255  pixels >8 :  0.003 %
+ombriere               écart moyen  0.015/255  pixels >8 :  0.067 %

@@ -1,0 +1,14 @@
+✔ nouvelle acquisition WFS intègre quatre dalles complètes et conserve ses dates source (6.916065ms)
+✔ rattachement des 4 225 points confirmé par nombres d’enroulement indépendants (15.561855ms)
+✔ trous, recouvrements, frontières et absences ne choisissent aucune dalle en silence (0.411523ms)
+✔ empreintes des acquisitions et dérivés historiques contrôlées, altération rejetée (24.012236ms)
+✔ rapport reproductible sans transformer les métadonnées terrain en qualification de chaussée (39.654635ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.442453
+EXIT=0
