@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 10 décembre 2026, BITUME 0.2.457 en production — radar posé au-dessus du bloc vitesse
+
+David : « mais ton radar est superposé au nom du pilote ! ». Le retrait fixe de 120 px de 0.2.456 ne suffisait pas sur grand écran. En bas, le radar se cale désormais 10 px au-dessus du bloc mesuré (vitesse et nom à droite, carte à gauche), recalé à chaque apparition. Commit `438578e`, sha256 `c0577d751b3124b2`, run Qualification 48491528199 vert.
+
 ## 10 décembre 2026, BITUME 0.2.456 en production — radar de proximité au corps à corps
 
 David : « le genre de radar en bas c quoi ? en tout cas c superposé sur le reste collision c nase ». Le radar (lot L6) couvrait 160 m devant en permanence par-dessus le cockpit, et une voisine flanc contre flanc tombait sous la flèche du joueur. Il ne s'affiche plus qu'au corps à corps (35 m avant/arrière, 10 m de côté, fondu, maintenu 1,2 s), voitures en rectangles, côté exagéré, contact latéral en rouge. Test ajouté dans `verifications/hud-tableau-bord.test.mjs`. Commit `b84de55`, sha256 `796bf88cad95406e`, run Qualification 48489489102 vert. La carte en bas à gauche n'était pas en cause : le Dock macOS la masquait sur la capture.
