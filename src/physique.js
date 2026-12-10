@@ -530,6 +530,22 @@
       for (const [key, t] of p.envols) if (p.temps - t > 2) p.envols.delete(key);
     }
   }
+  // X3, mission du 10 décembre : les commissaires poussent l'épave abandonnée hors de la chaussée —
+  // glissement cinématique lent, au plus DEGAGEMENT.vitesse m/s (src/course.js), vers le côté le plus
+  // proche ; cible et délai sont posés par course.js sur etat.epave.poussee. Le corps reste dynamique,
+  // freiné, heurté et heurtant : seule sa vitesse est imposée, jamais sa pose, et il ne dépasse jamais
+  // la cible ni ne franchit la limite et le rail qui bornent la manœuvre.
+  function pousserEpave(ph, ep) {
+    const cote = ep.poussee;
+    if (!cote || ph.distant) return;
+    const D = B.course && B.course.DEGAGEMENT;
+    const vitesse = D && D.vitesse > 0 ? D.vitesse : 1.5;
+    const q = B.circuit.echantillon(ph.c, ph.e.s, ph.echantillon);
+    ph.world.readVelocity(ph.id, ph.velocity);
+    ph.velocity[0] = -Math.sin(q.cap) * cote * vitesse;
+    ph.velocity[2] = Math.cos(q.cap) * cote * vitesse;
+    ph.world.setVelocity(ph.id, ph.velocity);
+  }
   function pas(co, dt, ev) {
     const p = co.physique; if (!p || p.disposed) return;
     for (const ph of p.voitures) {
@@ -540,6 +556,7 @@
       } else {
         if ((ph.e.repositionnements || 0) !== ph.repositionnements) replacer(ph);
         appliquer(ph, dt);
+        if (ph.e.epave && ph.e.epave.poussee) pousserEpave(ph, ph.e.epave);
       }
     }
     if (co.sansFin && co.c.sansFinFenetre) B.traficCivil?.actualiser(co);
@@ -555,7 +572,9 @@
       const mem = co._obstacleMemo?.[ph.v.id]; if (mem) for (const [id, t] of mem) if (p.temps - t > .12) mem.delete(id);
       if (ph.e.choc > 0) ph.e.choc = Math.max(0, ph.e.choc - dt);
       if (!Number.isFinite(ph.x + ph.y + ph.z)) throw new Error('Pose PhysX non finie');
-      if (ph.up[1] < .1 && !ph.e.recuperation) B.conduite.declencherAccident(ph.e, { reception: true });
+      // X3 : une épave abandonnée ne déclenche jamais d'accident — elle reste où la physique la laisse,
+      // retournée ou non ; sans cette garde, un corps retourné relancerait immobiliser/recuperer.
+      if (ph.up[1] < .1 && !ph.e.recuperation && !ph.e.epave) B.conduite.declencherAccident(ph.e, { reception: true });
     }
     collisions(p, ev);
   }
@@ -581,7 +600,8 @@
   function replacerVoiture(co, v) {
     const p = co && co.physique; if (!p || p.disposed) return;
     const ph = p.voitures.find(q => q.v === v || q.v.id === (v && v.id));
-    if (ph && !ph.distant) replacer(ph);
+    // X3 : l'épave abandonnée d'un choc fatal ne passe jamais par replacer (contrat de la mission).
+    if (ph && !ph.distant && !ph.e.epave) replacer(ph);
   }
   B.physique = { PROFIL, GROUPES: Object.freeze({ SOL, OBSTACLE, VOITURE, DEBRIS }), installer, avant, pas, liberer, detacher, repositionner, replacerVoiture, quaternion, projeter };
 })(globalThis.BITUME = globalThis.BITUME || {});
