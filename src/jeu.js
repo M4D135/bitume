@@ -293,6 +293,14 @@
   // prendre feu au box (0.2.366)
   const OPTIONS_POMPIERS = Object.freeze({ extincteurs: true });
   const optionsEquipe = () => OPTIONS_POMPIERS;
+  // Interrupteur d'éjection (mission X3, partie A) : passé à src/course.js à la création de la course, le cœur le
+  // console là. Les rivaux sont toujours éjectés en cas de choc fatal ; le joueur aussi, SAUF au niveau de
+  // réalisme « arcade » où la caisse garde la remise en piste en moins d'une seconde (décision David du 16/11).
+  // Les courses en ligne sont hors périmètre : l'interrupteur n'y est pas passé.
+  function optionsEjection() {
+    const niveau = B.niveauxRealisme ? B.niveauxRealisme.normaliser(reglages.niveauRealisme) : reglages.niveauRealisme;
+    return { ia: true, joueur: niveau !== 'arcade' };
+  }
   // Création tardive : un objet né dans le chemin d'une image au lieu de la préparation. Sous le voile (ou pendant
   // prechargerSeance) elle est permise et comptée à part ; une fois la séance montrée, elle doit rester à zéro.
   function creationTardive(nom, valeur) {
@@ -946,6 +954,9 @@
       difficulte: enl ? enl.difficulte : auto ? 2 : reglages.difficulte, rivaux: 11, graine: enl ? enl.graine : ++graineCourse, placeJoueur: type === 'vitrine' ? 5 : demo ? 6 : 8,
       // course musclée (lot D1) : rivaux propres en « faciles », combatifs en « normaux », roue contre roue en « coriaces »
       combativite: COMBATIVITE[enl ? enl.difficulte : auto ? 2 : reglages.difficulte] ?? 0,
+      // éjection en piste des chocs fatals (mission X3) : le cœur la consomme en mode course ; pas en ligne, ni au
+      // chrono, qui gardent leur logique
+      ejection: enl || type === 'chrono' ? undefined : optionsEjection(),
       humains: enl ? { noms: enl.humains.map(h => h.nom), locaux: enl.locaux, hote: enl.role === 'hote', enLigne: true } : duo ? { noms: LOCAUX_DEFAUT.slice(0, nbLocaux), locaux: LOCAUX_DEFAUT.slice(0, nbLocaux).map((_, k) => k), hote: true, enLigne: false } : null
     });
     if (auto) course.joueur.ia.hab = 0.965;
@@ -1290,6 +1301,8 @@
       return;
     }
     if (!course) return;
+    // Éjection en piste (mission X3) : Entrée passe aux résultats tant que la scène du pilote éjecté joue.
+    if (touchePasserResultats(session, e)) { e.preventDefault(); return; }
     analogique = false;
     if (commande(0) === 'auto' || commande(0) === 'clavier') {
       if (toucheDe(0, 'haut').includes(e.code)) impulsions.haut = true;
@@ -2379,6 +2392,9 @@
           message('Drapeau à damier', 'ambre');
           sousMessage(co.voitures[e.id].nom + ' · ' + CATALOGUE[S.i].nom + ' · ' + chrono(co.voitures[e.id].tempsFinal));
           break;
+        // Éjection en piste (mission X3) : la démo n'annonce pas, le réalisateur coupe sur la caméra TV ; la scène
+        // du pilote naît quand même (elle se voit au bas-côté).
+        case 'abandon': if (e.cause === 'explosion') creerScenePilotePiste(S); break;
         default:
           if (!dePres || e.id !== sujet) break;
           if (son) son.evenement(e.type, e, S.raclement);
@@ -2398,14 +2414,45 @@
     S.secousse = Math.max(S.secousse || 0, .8 * proche);
   }
   // co : la course (facultatif), pour dire le feu d'un gros choc (src/feu-moteur.js) et où l'éteindre ; tant que la
-  // voiture brûle, « Replacé » ne chasse pas l'annonce du feu
+  // voiture brûle, « Replacé » ne chasse pas l'annonce du feu. Un choc fatal éjecté en piste (mission X3) ne promet
+  // plus les extincteurs : la caisse est abandonnée, l'événement « abandon » annonce « Explosion · abandon ».
   function annoncerRecuperation(e, qui, co) {
     const v = co && e.id !== undefined ? co.voitures[e.id] : null, enFeu = !!(v && v.etat.feu > 0);
+    const fatal = !!(v && v.abandon && v.causeAbandon === 'explosion');
     const ou = co && co.sansFin ? 'à la station' : 'au stand';
-    if (e.type === 'retour' && e.repositionnement) { if (!enFeu) message('Replacé', '', true, qui); }
+    if (fatal) { /* l'annonce tient à l'événement « abandon » (annoncerAbandon), dans le même pas */ }
+    else if (e.type === 'retour' && e.repositionnement) { if (!enFeu) message('Replacé', '', true, qui); }
     else if (e.type === 'explosion' && e.choc) { message('Explosion', 'rouge', false, qui); sousMessage('En feu · extincteurs ' + ou, qui); }
     else if (e.type === 'casse' && enFeu) { message('En feu', 'rouge', false, qui); sousMessage('Retour en piste · extincteurs ' + ou, qui); }
     else if (e.type === 'roue' || e.type === 'casse' || e.type === 'tonneau') message('Retour en piste', 'ambre', true, qui);
+  }
+
+  // La scène du pilote éjecté en piste (mission X3, partie C : src/pilote-piste.js, à venir) naît avec le premier
+  // abandon fatal, comptée création tardive sous son nom. Sans le module, rien ne naît : l'épave solide et les
+  // résultats (bas-côté ou 6 s au plus tard, Entrée pour passer) tiennent sans elle.
+  function creerScenePilotePiste(S) {
+    if (S.pilotePiste || !B.pilotePiste || typeof B.pilotePiste.creer !== 'function' || !scene) return S.pilotePiste || null;
+    S.pilotePiste = creationTardive('pilotePiste', B.pilotePiste.creer(S.course, scene.decor));
+    return S.pilotePiste;
+  }
+
+  // Événement « abandon » du cœur (mission X3, partie A) : { type: 'abandon', id, cause: 'explosion' }. L'heure et
+  // la cause de l'abandon sont réécrites ici si le pas ne les a pas posées (j.tAbandon est lu par les résultats).
+  // Une explosion fatale d'un pilote local annonce « Explosion · abandon » sur son écran et fait naître la scène du
+  // pilote ; celle d'un rival s'entend et se sent déjà (événement « explosion »), sans annonce.
+  function annoncerAbandon(S, e) {
+    const co = S.course, j = co.joueur, v = co.voitures[e.id];
+    if (!v) return;
+    if (!v.abandon) v.abandon = true;
+    if (!Number.isFinite(v.tAbandon)) v.tAbandon = co.horloge;
+    if (!v.causeAbandon && e.cause) v.causeAbandon = e.cause;
+    if (e.cause !== 'explosion') return;
+    creerScenePilotePiste(S);
+    const n = S.locaux ? S.locaux.indexOf(e.id) : (e.id === j.id ? 0 : -1);
+    if (n < 0) return;
+    const qui = co.duo ? n : undefined;
+    message('Explosion · abandon', 'rouge', false, qui);
+    sousMessage('Entrée · passer aux résultats', qui);
   }
 
   // Drapeaux de course (lot L5) : annonce, une fois par changement d'état. qui : indice du pilote local
@@ -2500,6 +2547,8 @@
           message(e.position === 1 ? 'Victoire' : e.position + (e.position === 1 ? 're' : 'e') + ' place', e.position <= 3 ? 'ambre' : '');
           sousMessage('Drapeau à damier · ' + chrono(j.tempsFinal));
           break;
+        // Éjection en piste (mission X3) : l'abandon fatal du cœur annonce et fait naître la scène du pilote.
+        case 'abandon': annoncerAbandon(S, e); break;
         default:
           if (e.id !== j.id) {
             { const n = S.locaux.indexOf(e.id); if (co.duo && n >= 1) annoncerRecuperation(e, n, co); }
@@ -4660,8 +4709,9 @@
     pilote.passage = voiture.tPassage === undefined ? 1 : clamp((S.tRendu - voiture.tPassage) / .36, 0, 1);
     pilote.alat = etatPilote.alat; pilote.along = etatPilote.along; pilote.v = etatPilote.v; pilote.t = S.tRendu;
     pilote.regime = etatPilote.regime; pilote.kmh = B.conduite.kmh(etatPilote);
-    // sorti de sa voiture en feu, au box (src/equipe-stands.js) : la voiture se pose sans lui, glaces comprises
-    pilote.dehors = !!S.equipeStands && S.equipeStands.piloteDehors === k;
+    // sorti de sa voiture en feu : au box (src/equipe-stands.js) OU éjecté en piste (mission X3,
+    // src/pilote-piste.js) — la voiture se pose sans lui, glaces comprises (voiture.js, sansPilote)
+    pilote.dehors = (!!S.equipeStands && S.equipeStands.piloteDehors === k) || pilotePisteDehors(S, k);
     if (S.expressions) B.expressionsPilote.lire(S.expressions, k, pilote);
     return pilote;
   }
@@ -4922,10 +4972,74 @@
     poserGlaces();
     return camVue;
   }
+  // ---------------------------------------------------------------- éjection en piste (mission X3)
+  // Le pilote éjecté en piste (src/pilote-piste.js, à venir) et sa scène. Le module tient le contrat documenté dans
+  // docs/reprise/rapports/x3-ejection-piste-20261210/RAPPORT-JOUEUR.md ; sans module, tout se tient sans lui :
+  // l'épave reste, les vues de bord restent dedans, les résultats ouvrent 6 s au plus tard après l'abandon.
+  function aAbandonExplosion(co) {
+    for (const v of co.voitures) if (v.abandon && v.causeAbandon === 'explosion') return true;
+    return false;
+  }
+  function pilotePisteDehors(S, id) {
+    const pp = S.pilotePiste;
+    return !!(pp && pp.piloteDehors === id);
+  }
+  // Les vues de bord passent dehors quand le pilote est sorti de sa voiture : au box (src/equipe-stands.js) ou
+  // éjecté en piste (mission X3). Chaque écran a son propre état (S.vueDehors) : à deux, seul l'écran touché
+  // passe dehors, l'autre continue la course.
+  function vueDehorsVoulue(S, vue, id) {
+    if (!(vue === 'cockpit' || !!ANCRAGES_CAMERAS[vue])) return false;
+    if (S.equipeStands && S.equipeStands.piloteDehors === id) return true;
+    return pilotePisteDehors(S, id);
+  }
+  // Pose du pilote éjecté pour la caméra qui le suit : position et cap du monde, donnés par le module ; null sans
+  // module, sans scène ou sans position — la caméra reste alors sur la voiture. Tampon unique réécrit par vue (le
+  // rendu est séquentiel, comme les autres tampons du module).
+  const PS_PILOTE = { x: 0, y: 0, z: 0, cap: 0, tangage: 0, roulis: 0 };
+  const ETAT_SUIVI_PILOTE = { v: 0, beta: 0, along: 0, alat: 0, rapport: 0, surface: 'route', turbo: null };
+  function posePilote(S, id) {
+    const pp = S.pilotePiste;
+    if (!pp || !B.pilotePiste || typeof B.pilotePiste.position !== 'function') return null;
+    const p = B.pilotePiste.position(pp, id);
+    if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1]) || !Number.isFinite(p[2])) return null;
+    const cap = typeof B.pilotePiste.cap === 'function' ? B.pilotePiste.cap(pp, id) : NaN;
+    PS_PILOTE.x = p[0]; PS_PILOTE.y = p[1]; PS_PILOTE.z = p[2];
+    PS_PILOTE.cap = Number.isFinite(cap) ? cap : PS_PILOTE.cap;
+    return PS_PILOTE;
+  }
+  // Quand les résultats s'ouvrent après un abandon (mission X3) : une explosion fatale attend la scène du pilote —
+  // ils s'ouvrent dès qu'il atteint le bas-côté, au plus 6 s après le choc, ou plus tôt si Entrée a été pressée
+  // (S.passerResultats). Les autres abandons gardent l'attente de 3 s.
+  function delaiResultatsAbandon(S, j) {
+    if (j.causeAbandon === 'explosion') {
+      if (S.passerResultats) return true;
+      const pp = S.pilotePiste;
+      if (pp && B.pilotePiste && typeof B.pilotePiste.auBasCote === 'function' && B.pilotePiste.auBasCote(pp, j.id)) return true;
+      return Number.isFinite(j.tAbandon) && S.course.horloge - j.tAbandon >= 6;
+    }
+    return S.course.horloge - j.tAbandon >= 3;
+  }
+  // Entrée pendant la scène du pilote éjecté (mission X3) : passe aux résultats. Rend vrai si la touche est
+  // consommée ; en relecture, aux résultats ou hors de la course, aucune.
+  function touchePasserResultats(S, e) {
+    if (!S || S.resultats || S.replay || !e || e.code !== 'Enter' || ecran !== 'course') return false;
+    if (!(S.type === 'course' || S.type === 'duo')) return false;
+    const j = S.course && S.course.joueur;
+    if (!(j && j.abandon && j.causeAbandon === 'explosion')) return false;
+    S.passerResultats = true;
+    return true;
+  }
+
   // Une vue : caméra, objets, effets et rendu, pour la voiture suivie. S est l'état de la vue (la séance, ou celui du
   // joueur 2 à deux, qui hérite de la séance).
   function rendreVue(S, suivie, vue, dtImage, meteo, cadre) {
     const co = S.course, poses = tampons.poses, pj = poses[0];
+    // Éjection en piste (mission X3) : la scène du pilote naît au premier abandon fatal que le rendu voit, comme
+    // les autres scènes tardives (équipes de stands, aériens) ; l'événement du cœur l'a déjà faite le plus souvent.
+    // Posée sur la séance : les vues secondaires de l'écran partagé la lisent par héritage.
+    const ciblePp = session || S;
+    if (B.pilotePiste && !ciblePp.pilotePiste && S.type !== 'vitrine' && aAbandonExplosion(co))
+      ciblePp.pilotePiste = creerScenePilotePiste(ciblePp);
     if (cadre) { cadre.cam = null; cadre.pose = poses[suivie.id]; }
     let cam;
     if (DANS_LA_ROCHE.has(vue) && B.circuit.dansCouvert(co.c, suivie.etat.s, 8)) {
@@ -4936,9 +5050,11 @@
       }
       vue = 'poursuite';
     }
-    // Pilote sorti de sa voiture en feu, au box (src/equipe-stands.js) : les vues de bord passent dehors, en poursuite,
-    // le temps qu'il revienne ; même passage que le changement de vue (reglerVue).
-    const dehors = (vue === 'cockpit' || !!ANCRAGES_CAMERAS[vue]) && !!S.equipeStands && S.equipeStands.piloteDehors === suivie.id;
+    // Pilote sorti de sa voiture en feu : au box (src/equipe-stands.js) le temps qu'il revienne, éjecté en piste
+    // (mission X3, src/pilote-piste.js) il ne revient plus — les vues de bord passent dehors et suivent le pilote.
+    // Même passage que le changement de vue (reglerVue) ; chaque écran a son état (S.vueDehors) : à deux, seul
+    // l'écran touché passe dehors, l'autre continue la course.
+    const dehors = vueDehorsVoulue(S, vue, suivie.id);
     if (dehors !== !!S.vueDehors) {
       S.vueDehors = dehors;
       const pv = poses[suivie.id];
@@ -4950,6 +5066,9 @@
     }
     if (dehors) vue = 'poursuite';
     let ps = poses[suivie.id];
+    // Éjection en piste : la caméra de poursuite suit le pilote, pas la voiture ; sans module ou sans position,
+    // elle reste sur la voiture (le repli d'avant la scène du pilote).
+    const psPiste = dehors && pilotePisteDehors(S, suivie.id) ? posePilote(S, suivie.id) : null;
     if (B.cinema.VUES.includes(vue)) {
       cam = B.cinema.camera(S.cinema, S.planVu, poses, co, S.tRendu);
       if (!cam) {
@@ -4964,6 +5083,7 @@
     else if (vue === 'sol') cam = cameraSol(S, suivie, ps);
     else if (CAMERAS_DEMO.has(vue)) cam = cameraDemo(S, ps, S.planVu, vue);
     else if (ANCRAGES_CAMERAS[vue]) cam = cameraEmbarquee(ps, suivie.etat, vue);
+    else if (psPiste) cam = cameraPoursuite(S, psPiste, ETAT_SUIVI_PILOTE, dtImage, 'poursuite-proche');
     else cam = vue === 'cockpit' ? cameraCockpit(S, ps, suivie.etat, S.tRendu, dtImage, S.modeles[suivie.id]) : cameraPoursuite(S, ps, suivie.etat, dtImage, vue);
     S.poseSuivie = ps;
     if (B.cameraTransition && S.camTransition && S.camTransition.actif && VUES_COURSE.includes(vue) && !S.regardArriere && !S.reference && S.type !== 'demo') {
@@ -5152,6 +5272,14 @@
         const proche = .6 * (1 - Math.hypot(fl.x - cam.pos[0], fl.y - cam.pos[1], fl.z - cam.pos[2]) / 150);
         if (proche > 0) { if (son) son.evenement('explosion', { proche }); S.secousse = Math.max(S.secousse || 0, proche); }
       }
+    }
+    // Pilote éjecté en piste (mission X3, src/pilote-piste.js) : la scène du bas-côté s'anime par vue comme celle
+    // des mécaniciens, ses flammes étant celles des mécaniciens en feu. Le module n'est pas encore là : rien ne
+    // se passe tant qu'il n'existe pas (l'épave solide et les résultats tiennent sans lui).
+    if (B.pilotePiste && S.pilotePiste && typeof B.pilotePiste.animer === 'function' && S.type !== 'vitrine') {
+      const ctxPp = S.pilotePisteVue || (S.pilotePisteVue = creationTardive('contextePilotePiste', { course: null, poses: null, nuit: 0, cameraPos: null, visible: true }));
+      ctxPp.course = co; ctxPp.poses = poses; ctxPp.nuit = S.nature?.ambiance?.nuit || 0; ctxPp.cameraPos = cam.pos; ctxPp.visible = toutesVues;
+      B.pilotePiste.animer(S.pilotePiste, S.tRendu, ctxPp, sortie);
     }
     // Animaux des abords : poses du cerveau interpolées à l'instant affiché des voitures (même horloge de course,
     // mêmes images à 30, 60 ou 120 images/s). Quelques animaux proches en Légère ; aucune pose
@@ -6615,7 +6743,10 @@
     const etatEssence = x.essence && x.essence.voiture === j ? x.essence.etat : 'ok';
     classe(H['h-carburant'], 'bas', etatEssence === 'prochaine'); classe(H['h-carburant'], 'vide', etatEssence === 'insuffisant' || etatEssence === 'vide');
     const box = H['h-box'];
-    const moteurAReparer = enFeu || et.integriteMoteur < 1;
+    // Éjection en piste (mission X3) : l'épave abandonnée ne se répare jamais — la consigne de réparation
+    // mentirait ; l'annonce « Explosion · abandon » la tient.
+    const abandonne = !!(j.abandon && j.causeAbandon === 'explosion');
+    const moteurAReparer = (enFeu || et.integriteMoteur < 1) && !abandonne;
     box.hidden = !st && !moteurAReparer;
     if (st) {
       let consigne;
@@ -7849,7 +7980,7 @@
       const titreLocaux = locaux.length > 2 && locaux.every(v => v) ?
         locaux.slice().sort((a, b) => a.position - b.position)[0].nom + ' en tête · ' + locaux.map(v => v.position + 'e').join(', ') : null;
       $('res-titre').textContent = titreLocaux || (co.duo && h2 ? (h1.position < h2.position ? h1.nom : h2.nom) + ' devant · ' + Math.min(h1.position, h2.position) + 'e et ' + Math.max(h1.position, h2.position) + 'e'
-        : j.abandon ? 'Abandon · voiture détruite' : !j.fini ? 'Ligne non franchie · ' + j.position + 'e'
+        : j.abandon ? (j.causeAbandon === 'explosion' ? 'Explosion · abandon' : 'Abandon · voiture détruite') : !j.fini ? 'Ligne non franchie · ' + j.position + 'e'
         : j.position === 1 ? 'Victoire' : 'Arrivée · ' + j.position + 'e');
       // podium (lot L5) : le trio des trois premiers, dans la sous-titre ; le tableau détaille tout le classement
       const podium = ordre.length >= 3 ? ' · Podium : ' + ordre.slice(0, 3)
@@ -8078,7 +8209,7 @@
   const GRAINE_JETABLE = 0x5eed;
   function courseJetable(S, secondes) {
     const base = S.course, mode = base.mode;
-    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2 });
+    const co = B.course.creer(base.c, { mode, tours: 2, difficulte: base.difficulte, combativite: base.combativite, rivaux: 11, graine: GRAINE_JETABLE, placeJoueur: 2, ejection: mode === 'course' ? optionsEjection() : undefined });
     co.phase = 'course'; co.feux.vert = true; co.feux.allumes = 5; co.horloge = co.temps = 6;
     for (const v of co.voitures) { co.sAvant[v.id] = v.etat.s; v.debutTour = co.temps; }
     const n = co.voitures.length, poses = [];
@@ -8777,9 +8908,11 @@
       majHudLocaux(S);
       const j = S.course.joueur;
       // en ligne, le classement s'affiche 8 s après sa propre arrivée et se complète en direct : la course continue
-      // derrière (l'autre pilote est peut-être encore en piste), jusqu'à sa fin commune
+      // derrière (l'autre pilote est peut-être encore en piste), jusqu'à sa fin commune. Après un abandon, le délai
+      // tient à delaiResultatsAbandon : 3 s, ou la scène du pilote éjecté (mission X3 — bas-côté, 6 s au plus tard,
+      // Entrée pour passer).
       if ((S.type === 'course' || S.type === 'chrono' || S.type === 'duo' || S.type === 'sans-fin') && !S.resultats &&
-          (S.course.termine || (!S.course.sansFin && j.abandon && S.course.horloge - j.tAbandon >= 3) || (S.enLigneOrigine && S.locaux.every(id => S.course.voitures[id].fini) && S.course.temps - Math.max(...S.locaux.map(id => S.course.voitures[id].tempsFinal)) >= 8))) {
+          (S.course.termine || (!S.course.sansFin && j.abandon && delaiResultatsAbandon(S, j)) || (S.enLigneOrigine && S.locaux.every(id => S.course.voitures[id].fini) && S.course.temps - Math.max(...S.locaux.map(id => S.course.voitures[id].tempsFinal)) >= 8))) {
         if (!S.enLigneOrigine) S.course.termine = true;
         montrerResultats(S);
       }

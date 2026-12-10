@@ -24,6 +24,9 @@ const fabrique = new Function('B', [
   ligne(/^  const DT = [^\n]+;/m),
   section('  function remplirPoses(', '  function melange('),
   ligne(/^  const meteoPeutMouiller = [^\n]+;/m),
+  // Mission X3 : la course jetable de chauffe passe l'interrupteur d'éjection comme le vrai lancement.
+  'const reglages = { niveauRealisme: null };',
+  section('  function optionsEjection(', '  // Création tardive'),
   section('  const GRAINE_JETABLE', '  // ---------------------------------------------------------------- chauffe du rendu'),
   'return { courseJetable, GRAINE_JETABLE, DT, meteoPeutMouiller };'].join('\n'));
 const { courseJetable, GRAINE_JETABLE, DT, meteoPeutMouiller } = fabrique(B);

@@ -32,12 +32,13 @@ const fabriquer = new Function('B','reglages','session',`
   const estTactile=false,canvas={clientWidth:1280,clientHeight:720},scene={decor:{sol:()=>0}};
   const retro={echec:false},cameraEssai=null,profilDe=()=>({effets:{retroImages:true}});let sauvegardes=0;
   const sauverReglages=()=>{sauvegardes++};
-  ${['VUES_COURSE','INCLINAISON_COCKPIT','CAMERAS_DEMO'].map(ligne).join('\n')}
+  ${['VUES_COURSE','INCLINAISON_COCKPIT','CAMERAS_DEMO','PS_PILOTE','ETAT_SUIVI_PILOTE'].map(ligne).join('\n')}
   ${bloc('  const ANCRAGES_CAMERAS =', '  function cameraEmbarquee(')}
   ${['champCockpit','cameraCockpit','champAdapte','cameraEmbarquee','cameraPoursuite','cameraDemo','retroVoulu',
-    'reglerVue','changerVue'].map(extraire).join('\n')}
+    'reglerVue','changerVue','vueDehorsVoulue','pilotePisteDehors','posePilote','delaiResultatsAbandon'].map(extraire).join('\n')}
   return {cockpit:cameraCockpit,embarquee:cameraEmbarquee,poursuite:cameraPoursuite,demo:cameraDemo,retro:retroVoulu,
-    cycle:changerVue,choisir:reglerVue,canvas,ancrages:ANCRAGES_CAMERAS,
+    cycle:changerVue,choisir:reglerVue,canvas,ancrages:ANCRAGES_CAMERAS,etatPilote:ETAT_SUIVI_PILOTE,
+    vueDehors:vueDehorsVoulue,pilotePisteDehors,posePilote,delai:delaiResultatsAbandon,
     get sauvegardes(){return sauvegardes;},get vuesDemo(){return [...CAMERAS_DEMO];}};
 `);
 function jeu(options={}) {
@@ -184,4 +185,71 @@ test('glaces réelles seulement dans le cockpit et la T-cam avant ; plans démo 
   S.regardArriere=true;for(const vue of vues)assert(!api.retro(S,vue));
   assert.deepEqual(api.vuesDemo,['roue','aileron','arriere','travelling','orbite']);
   const cam=api.demo({tRendu:0},pose,{vue:'aileron',debut:0});assert.deepEqual(cam.pos,[-.66,1.17,0]);
+});
+
+// ---------------------------------------------------------------- mission X3 (10/12/2026) : éjection en piste
+test('éjection en piste : les vues de bord passent dehors et suivent le pilote',()=>{
+  const {api,S}=jeu();
+  // sans module ni scène, les vues restent dedans
+  assert(!api.vueDehors(S,'cockpit',0));assert(!api.pilotePisteDehors(S,0));
+  const precedent=B.pilotePiste;
+  B.pilotePiste={position:()=>[10,1,20],cap:()=>1.2,auBasCote:()=>false};
+  try{
+    S.pilotePiste={piloteDehors:0};
+    assert(api.vueDehors(S,'cockpit',0),'le cockpit passe dehors');
+    for(const vue of ['arceau','nez','aileron-avant'])assert(api.vueDehors(S,vue,0),vue+' : support embarqué, dehors aussi');
+    for(const vue of ['poursuite','poursuite-proche','tele'])assert(!api.vueDehors(S,vue,0),vue+' : déjà une vue de l\'extérieur');
+    assert(!api.vueDehors(S,'cockpit',1),'l\'autre voiture reste dedans');
+    // la pose du pilote vient du module ; sans position (pas encore sorti), la caméra reste sur la voiture
+    const ps=api.posePilote(S,0);
+    assert.deepEqual([ps.x,ps.y,ps.z],[10,1,20]);assert.equal(ps.cap,1.2);
+    B.pilotePiste={position:()=>null,cap:()=>1.2};
+    assert.equal(api.posePilote(S,0),null,'sans position : pas de suivi');
+    B.pilotePiste=undefined;delete S.pilotePiste;
+    assert.equal(api.posePilote(S,0),null);assert(!api.vueDehors(S,'cockpit',0));
+  }finally{if(precedent===undefined)delete B.pilotePiste;else B.pilotePiste=precedent;}
+});
+test('la poursuite suit le pilote éjecté : derrière lui, à distance close, hauteur et champ tenus',()=>{
+  const {api,S}=jeu({secousses:0});
+  const ps={x:30,y:2,z:-12,cap:.7,tangage:0,roulis:0};
+  let cam;for(let k=0;k<240;k++)cam=api.poursuite(S,ps,api.etatPilote,1/60,'poursuite-proche');
+  const dH=Math.hypot(cam.pos[0]-ps.x,cam.pos[2]-ps.z);
+  assert(Math.abs(dH-4.65)<.05,'distance de suivi '+dH);
+  const devant=(cam.pos[0]-ps.x)*Math.cos(ps.cap)+(cam.pos[2]-ps.z)*Math.sin(ps.cap);
+  assert(devant< -4,'la caméra est derrière le pilote : '+devant);
+  assert(Math.abs(cam.pos[1]-(ps.y+1.65))<.05,'hauteur de caméra '+cam.pos[1]);
+  assert(Number.isFinite(cam.fov)&&cam.fov>=40&&cam.fov<=92,'champ '+cam.fov);
+  const dyaw=cam.yaw-(ps.cap+Math.PI/2),ecartYaw=Math.abs(Math.atan2(Math.sin(dyaw),Math.cos(dyaw)));
+  assert(ecartYaw<.02,'la caméra regarde où va le pilote : '+ecartYaw);
+});
+test('écran partagé : seul l’écran touché passe dehors, l’autre continue la course ; le box est conservé',()=>{
+  const {api,S}=jeu();
+  const J2=Object.assign(Object.create(S),{camCap:null});   // comme creerVue : hérite de la séance
+  S.pilotePiste={piloteDehors:1};
+  assert(api.vueDehors(S,'cockpit',1),'l\'écran du pilote éjecté passe dehors');
+  assert(!api.vueDehors(S,'cockpit',0),'l\'autre écran continue la course');
+  assert(!api.vueDehors(J2,'cockpit',0));
+  assert(api.pilotePisteDehors(J2,1),'la scène est lue par héritage, comme au box');
+  delete S.pilotePiste;
+  S.equipeStands={piloteDehors:0};
+  assert(api.vueDehors(S,'cockpit',0),'le box garde exactement son comportement');
+  assert(!api.vueDehors(S,'cockpit',1));
+  delete S.equipeStands;
+});
+test('résultats après éjection fatale : au bas-côté, 6 s au plus tard, Entrée pour passer ; 3 s sinon',()=>{
+  const {api,S}=jeu();
+  const j={id:0,abandon:true,causeAbandon:'explosion',tAbandon:100};
+  S.course={horloge:100};
+  const precedent=B.pilotePiste;let auBasCote=false;
+  B.pilotePiste={auBasCote:()=>auBasCote};S.pilotePiste={};
+  try{
+    S.course.horloge=105.9;assert(!api.delai(S,j),'5,9 s : attend le bas-côté');
+    S.course.horloge=106;assert(api.delai(S,j),'6 s : au plus tard');
+    auBasCote=true;S.course.horloge=101;assert(api.delai(S,j),'le bas-côté atteint ouvre plus tôt');
+    auBasCote=false;S.passerResultats=true;assert(api.delai(S,j),'la touche de passage ouvre');
+    S.passerResultats=false;
+    const autre={id:0,abandon:true,causeAbandon:null,tAbandon:100};
+    S.course.horloge=102.9;assert(!api.delai(S,autre),'abandon ordinaire : 2,9 s non');
+    S.course.horloge=103;assert(api.delai(S,autre),'abandon ordinaire : 3 s comme avant');
+  }finally{S.passerResultats=false;delete S.pilotePiste;if(precedent===undefined)delete B.pilotePiste;else B.pilotePiste=precedent;}
 });

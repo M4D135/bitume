@@ -36,9 +36,9 @@ const fabrique = new Function('navigator', 'B', 'session', 'reglages', 'poses', 
   const cameraCockpit = () => ({ pos: [0, 1, 0], yaw: 0, pitch: 0, roll: 0, fov: 60 });
   const cameraTele = cameraCockpit, cameraHelico = cameraCockpit, cameraSol = cameraCockpit, cameraDemo = cameraCockpit;
   ${declarations}
-  ${['lireManette', 'lireManette2', 'commandesJoueur', 'commandesJoueur2', 'changerVue', 'reglerVue', 'champAdapte', 'cameraEmbarquee', 'cameraPoursuite', 'regardArriereVoulu', 'cameraRegardArriere'].map(extraire).join('\n')}
+  ${['lireManette', 'lireManette2', 'commandesJoueur', 'commandesJoueur2', 'changerVue', 'reglerVue', 'champAdapte', 'cameraEmbarquee', 'cameraPoursuite', 'regardArriereVoulu', 'cameraRegardArriere', 'vueDehorsVoulue', 'pilotePisteDehors', 'posePilote'].map(extraire).join('\n')}
   ${source.slice(source.indexOf('  const ANCRAGES_CAMERAS ='), source.indexOf('  function cameraEmbarquee('))}
-  ${['RAYON_REGARD', 'VUES_COURSE', 'VUES_DEHORS', 'DANS_LA_ROCHE', 'CAMERAS_DEMO'].map(ligne).join('\n')}
+  ${['RAYON_REGARD', 'VUES_COURSE', 'VUES_DEHORS', 'DANS_LA_ROCHE', 'CAMERAS_DEMO', 'PS_PILOTE', 'ETAT_SUIVI_PILOTE'].map(ligne).join('\n')}
   ${raccord}
   return { poll: lireManette, j1: commandesJoueur, j2: commandesJoueur2, pad, pad2,
     camera: (S = session, vue = 'poursuite', suivie = S === session ? session.course.joueur : session.course.voitures[session.locaux[1]]) => rendreVue(S, suivie, vue, 1/60, {}),
