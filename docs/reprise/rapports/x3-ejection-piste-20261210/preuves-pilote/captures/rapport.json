@@ -1,0 +1,122 @@
+[
+ {
+  "capture": "pilote-projete-jour",
+  "mode": "projete",
+  "moment": "jour",
+  "ecran": "course",
+  "phase": "course",
+  "id": 1,
+  "tau": 1.066,
+  "horloge": 13.28,
+  "plan": {
+   "cote": -1,
+   "fleche": 1.03,
+   "portee": 2.254,
+   "depage": 3.397,
+   "avant": 7.242,
+   "longueur": 13.7,
+   "tArrive": 9.64
+  },
+  "dehors": 1,
+  "scenesActives": 1,
+  "piecesDerniereImage": 48,
+  "lecture": {
+   "largeur": 1024,
+   "hauteur": 576,
+   "format": "rgba8unorm",
+   "erreur": null
+  },
+  "pngOctets": 823373,
+  "erreursConsole": []
+ },
+ {
+  "capture": "pilote-bas-cote-jour",
+  "mode": "bas-cote",
+  "moment": "jour",
+  "ecran": "course",
+  "phase": "course",
+  "id": 1,
+  "tau": 11.633,
+  "horloge": 13.62,
+  "plan": {
+   "cote": -1,
+   "fleche": 0.894,
+   "portee": 2.166,
+   "depage": 3.031,
+   "avant": 5.158,
+   "longueur": 8.1,
+   "tArrive": 7.64
+  },
+  "dehors": 1,
+  "scenesActives": 1,
+  "piecesDerniereImage": 336,
+  "lecture": {
+   "largeur": 1024,
+   "hauteur": 576,
+   "format": "rgba8unorm",
+   "erreur": null
+  },
+  "pngOctets": 898060,
+  "erreursConsole": []
+ },
+ {
+  "capture": "pilote-projete-nuit",
+  "mode": "projete",
+  "moment": "nuit",
+  "ecran": "course",
+  "phase": "course",
+  "id": 1,
+  "tau": 1.083,
+  "horloge": 13.49,
+  "plan": {
+   "cote": -1,
+   "fleche": 1.13,
+   "portee": 2.528,
+   "depage": 3.207,
+   "avant": 4.175,
+   "longueur": 7.98,
+   "tArrive": 7.6
+  },
+  "dehors": 1,
+  "scenesActives": 1,
+  "piecesDerniereImage": 48,
+  "lecture": {
+   "largeur": 1024,
+   "hauteur": 576,
+   "format": "rgba8unorm",
+   "erreur": null
+  },
+  "pngOctets": 873150,
+  "erreursConsole": []
+ },
+ {
+  "capture": "pilote-bas-cote-nuit",
+  "mode": "bas-cote",
+  "moment": "nuit",
+  "ecran": "course",
+  "phase": "course",
+  "id": 1,
+  "tau": 11.358,
+  "horloge": 13.45,
+  "plan": {
+   "cote": -1,
+   "fleche": 0.865,
+   "portee": 2.47,
+   "depage": 3.839,
+   "avant": 4.706,
+   "longueur": 9.72,
+   "tArrive": 8.22
+  },
+  "dehors": 1,
+  "scenesActives": 1,
+  "piecesDerniereImage": 55,
+  "lecture": {
+   "largeur": 1024,
+   "hauteur": 576,
+   "format": "rgba8unorm",
+   "erreur": null
+  },
+  "pngOctets": 842763,
+  "erreursConsole": []
+ }
+]

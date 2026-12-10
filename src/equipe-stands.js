@@ -214,6 +214,10 @@
       // incendie au box : allumages prévus pour l'arrêt en cours, état, repère de calcul
       allumages:[{m:null,t:0,g:0,fait:true},{m:null,t:0,g:0,fait:true}],nAllumages:0,arretFeu:null,incendie:false,
       visible:false,ravitaille:false,q:new Float64Array(4),
+      // repère du service pour l'assistant du pilote (mis à jour par cadrerCar) et options persistantes de
+      // l'assemblage du pilote (dessinerFigure) : aucune allocation par image
+      rep:{x:0,z:0,tx:1,tz:0,hy:0,hx:0,hz:0,pente:0,cote:cote||1},
+      optsPilote:{rot:0,theta:0,phi:0,qx:0,qy:0,qz:0,brule:false,F:0,vx:0,vz:0,fumee:0},
       // pilote qui sort de sa voiture en feu : sa figure et son plan ; la voiture dont il est sorti (-1 : aucune) ;
       // retour de flamme à faire sauter par src/jeu.js (fait : déjà parti)
       pilote:creerPilote(),piloteDehors:-1,flash:{x:0,y:0,z:0,t:0,graine:0,rayon:0,fait:true}};
@@ -341,6 +345,10 @@
       // Garder le repère du service, même si la voiture démarre ou si la caméra change.
       Object.assign(c,eq.repereSortie);
     }
+    // Le repère du service pour l'assistant du pilote (figure.placerSol, figure.capRepere) : origine et axes de
+    // la voiture, hauteur du plan du box. Mis à jour une fois par image, sans allocation.
+    const rep=eq.rep;
+    rep.x=c.x;rep.z=c.z;rep.tx=c.tx;rep.tz=c.tz;rep.hy=f.y;rep.hx=f.x;rep.hz=f.z;rep.pente=f.pente;rep.cote=eq.cote;
   }
   function viserMoteur(p,eq){
     const cible=B.feuMoteur?.foyers(eq.derniereVoiture)[0]||FOYER_DEFAUT;
@@ -980,7 +988,7 @@
     const dens=b.F>.005?.5+.4*b.F:apres<duree?.6*(1-apres/duree):0;
     if(!(dens>.01))return;
     const noir=b.F>.005?1:Math.max(0,1-apres/3),base=m.torse.p,f=eq.fBox,q0=versBox(eq,m.x,m.z,eq.q)[1];
-    const plafond=q0>2.95?f.y+f.pente*eq.q[0]+3.25:Infinity,sx=f.tz*eq.cote,sz=-f.tx*eq.cote;   // vers l'avant du box
+    const plafond=!eq.sansToit&&q0>2.95?f.y+f.pente*eq.q[0]+3.25:Infinity,sx=f.tz*eq.cote,sz=-f.tx*eq.cote;   // vers l'avant du box ; eq.sansToit : la scène en piste (src/pilote-piste.js) n'a pas de toit d'atelier
     // pas de boules (David, 28/11 : « ces ronds de fumées c'est nase ça fait vieille 3D ») : huit voiles qui se
     // chevauchent, hauts et minces en montant, une colonne ; aplatis et élargis sous le toit, une nappe
     for(let j=0;j<FUMEES_CORPS;j++){
@@ -1222,13 +1230,51 @@
       o.color=o.couleur0;
     }
   }
-  // repère de la voiture ↔ monde : point (x, w) au sol du box ; cap d'une direction (dx, dw)
-  function solVoiture(eq,x,w,p) {
-    const c=eq.car,f=eq.fBox,d=eq.cote*w;
-    p[0]=c.x+c.tx*x-c.tz*d;p[2]=c.z+c.tz*x+c.tx*d;p[1]=f.y+f.pente*((p[0]-f.x)*f.tx+(p[2]-f.z)*f.tz);
+  // ------------------------------------------------------------------ assistant du pilote (box et piste)
+  // Parties communes de la scène du box (bloc « pilote qui sort de sa voiture en feu », plus bas) et de la scène
+  // en piste (src/pilote-piste.js, mission X3 partie C) : la figure (creerPilote, habiller, vetirPilote), les
+  // gestes (brasEnFeu, mainsSurCasque, mainsAttente, pencheAttente), l'assemblage (dessinerFigure), la frise des
+  // temps (frise) et le feu (flammesCorps, fumeeCorps, lampeCorps — ceux des mécaniciens en feu). L'assistant est
+  // paramétré par un repère : placerSol et capRepere lisent un repère (origine, axes, hauteur du sol) ; le box
+  // donne son repère eq.rep, la scène en piste le sien (chaussée et terrain du décor). Le comportement du box est
+  // inchangé : mêmes formules, mêmes ordres d'opérations (verifications/pilote-en-feu.test.mjs, « box inchangé »).
+  // repère : { x, z, tx, tz, cote, sol? } — sol(px, pz) facultatif ; sinon le plan (hy, hx, hz, pente).
+  function placerSol(p,rep,x,w) {
+    const d=rep.cote*w;
+    p[0]=rep.x+rep.tx*x-rep.tz*d;p[2]=rep.z+rep.tz*x+rep.tx*d;
+    p[1]=rep.sol?rep.sol(p[0],p[2]):rep.hy+rep.pente*((p[0]-rep.hx)*rep.tx+(p[2]-rep.hz)*rep.tz);
     return p;
   }
-  function capVoiture(eq,dx,dw) { const c=eq.car,d=eq.cote*dw;return Math.atan2(c.tz*dx+c.tx*d,c.tx*dx-c.tz*d); }
+  function capRepere(rep,dx,dw) { const d=rep.cote*dw;return Math.atan2(rep.tz*dx+rep.tx*d,rep.tx*dx-rep.tz*d); }
+  // Frise des temps : index de la dernière borne franchie (−1 avant la première, bornes.length après la dernière).
+  function frise(bornes,tau) {
+    let i=-1;
+    for(let k=0;k<bornes.length;k++)if(tau>=bornes[k])i=k;else break;
+    return i;
+  }
+  // Assemblage d'une figure posée par son appelant : angles des pièces à zéro, pose du corps, rotation du corps
+  // (opts.rot : 0 aucune ; 1 autour des hanches opts.qx, opts.qy, opts.qz ; 2 autour des pieds), feu du corps
+  // (opts.brule, opts.F, opts.vx, opts.vz — flammes, braises et fumée de celles des mécaniciens en feu, opts.fumee
+  // secondes après les dernières flammes, 0 : pas de fumée), pièces rendues. opts est un objet persistant de
+  // l'appelant : aucune allocation par image.
+  function dessinerFigure(ctx,m,t,pli,detail,out,opts) {
+    for(let i=0;i<m.nCorps;i++){const r=m.pieces[i].r;r[0]=0;r[2]=0;}
+    mecanicien(ctx,m,t,pli,detail,null);
+    if(opts.rot){
+      // tangage (la tête vers l'avant) puis roulis autour de la direction du vol
+      matriceAxe(MR,m.fz,0,-m.fx,opts.theta);matriceAxe(MP,m.fx,0,m.fz,opts.phi);produit(MQ,MP,MR);
+      if(opts.rot===1)tournerCorps(m,MQ,opts.qx,opts.qy,opts.qz);else tournerCorps(m,MQ,m.x+m.fx*.1,m.y+.2,m.z+m.fz*.1);
+    }
+    const b=m.brule;
+    b.F=opts.brule?opts.F:0;b.vx=opts.vx;b.vz=opts.vz;
+    if(opts.brule){noircir(m,t);for(let i=0;i<m.nCorps;i++)m.pieces[i].color=m.pieces[i].couleurFeu;}
+    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];if(detail||!o.detailStand)emettre(out,o);}
+    if(opts.brule){flammesCorps(m,t,out);if(opts.fumee)fumeeCorps(ctx,m,t,out,opts.fumee);}
+  }
+  // repère de la voiture ↔ monde : point (x, w) au sol du box ; cap d'une direction (dx, dw). L'assistant porte
+  // la même formule, paramétrée par le repère eq.rep (mis à jour par cadrerCar).
+  function solVoiture(eq,x,w,p) { return figure.placerSol(p,eq.rep,x,w); }
+  function capVoiture(eq,dx,dw) { return figure.capRepere(eq.rep,dx,dw); }
   // au moment du plan : point (x, w) de la voiture arrêtée (ancrage a) dans le repère du box, et place libre
   function boxPlan(eq,a,x,w) { const d=eq.cote*w;return versBox(eq,a.x+a.tx*x-a.tz*d,a.z+a.tz*x+a.tx*d,eq.q); }
   function auLarge(eq,a,x,w,marge) {
@@ -1486,20 +1532,11 @@
     return pli;
   }
   function dessinerPilote(eq,m,t,detail,out) {
-    const P=m.plan,tau=t-P.t0,b=m.brule;
+    const P=m.plan,tau=t-P.t0,O=eq.optsPilote;
     const pli=posePilote(eq,m,P,tau);
-    for(let i=0;i<m.nCorps;i++){const r=m.pieces[i].r;r[0]=0;r[2]=0;}
-    mecanicien(eq,m,t,pli,detail,null);
-    if(P.rot){
-      // tangage (la tête vers l'avant) puis roulis autour de la direction du vol
-      matriceAxe(MR,m.fz,0,-m.fx,P.theta);matriceAxe(MP,m.fx,0,m.fz,P.phi);produit(MQ,MP,MR);
-      if(P.rot===1)tournerCorps(m,MQ,P.qx,P.qy,P.qz);else tournerCorps(m,MQ,m.x+m.fx*.1,m.y+.2,m.z+m.fz*.1);
-    }
-    const brule=P.flash&&tau>=P.tFlash;
-    b.F=brule?P.F:0;b.vx=P.vx;b.vz=P.vz;
-    if(brule){noircir(m,t);for(let i=0;i<m.nCorps;i++)m.pieces[i].color=m.pieces[i].couleurFeu;}
-    for(let i=0;i<m.nCorps;i++){const o=m.pieces[i];if(detail||!o.detailStand)emettre(out,o);}
-    if(brule){flammesCorps(m,t,out);fumeeCorps(eq,m,t,out,SORTIE.fumee);}
+    O.rot=P.rot;O.theta=P.theta;O.phi=P.phi;O.qx=P.qx;O.qy=P.qy;O.qz=P.qz;
+    O.brule=P.flash&&tau>=P.tFlash;O.F=P.F;O.vx=P.vx;O.vz=P.vz;O.fumee=SORTIE.fumee;
+    dessinerFigure(eq,m,t,pli,detail,out,O);
     P.dessine=true;
   }
   function cibleService(course) {
@@ -1611,7 +1648,11 @@
     out.length=out.compte;
     if(sortie)for(const o of out)sortie.push(o);
   }
+  // L'assistant du pilote, partagé avec la scène en piste (src/pilote-piste.js) : figure, livrée, gestes,
+  // assemblage, frise des temps et feu, paramétrés par un repère (origine, axes, hauteur du sol).
+  const figure={creerPilote,habiller,vetirPilote,placerSol,capRepere,dessinerFigure,frise,GESTE,
+    brasEnFeu,mainsSurCasque,mainsAttente,pencheAttente,flammesCorps,fumeeCorps,lampeCorps};
   B.equipeStands={construireDecors,creer,animer,cycleRoues,rouesDeposees,hauteurCric,lumieres,allumer,prevoirIncendie,INCENDIE,
-    prevoirSortie,SORTIE};
+    prevoirSortie,SORTIE,figure};
 })(globalThis.BITUME=globalThis.BITUME||{});
 if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.BITUME.equipeStands;

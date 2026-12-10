@@ -94,6 +94,7 @@ MODULES = [
     'mouvements-stand-data.js',
     'mouvements-stand.js',
     'equipe-stands.js',
+    'pilote-piste.js',
     'camera-transition.js',
     'championnat.js',
     'records.js',
