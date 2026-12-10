@@ -1,5 +1,28 @@
 # BITUME — grande liste des demandes de David
 
+## 10 décembre 2026 · Réponses de David sur les points en attente
+
+Ses mots, après le compte rendu des vagues autonomes (0.2.455 en production) :
+
+- **« pilote ejecté trop compliqué? »** — Non : les mécaniques existent (débris et épave solide
+  depuis X1, séquences de panique et d'éjection depuis X2/X3 au box, évitement des épaves, mécanisme
+  « dehors » des caméras dans `rendreVue`). Lot lancé : éjection en piste pour les chocs FATALS
+  uniquement (feu/explosion/saut) — l'épave reste solide, le pilote abandonne, la scène de panique
+  joue ; les chocs ordinaires gardent la remise en piste < 1 s de la décision du 16/11.
+- **« R5 GT oublie on reste sur des f1 »** — R5 GT Turbo abandonnée (la ligne « Attend David » de
+  2026-11-28 est close) : le jeu reste 100 % monoplaces.
+- **« oui termine bien marseille »** — Marseille est terminé : Sainte-Croix (résolution finale —
+  placé si situé le long du parcours, absence documentée sinon) et la bande grise du fort
+  Saint-Nicolas (lot moteur FERRO matière 23 : strates lisibles à 100-150 m + albédo préservé à
+  l'ombre, spec au rapport marseille-grise §6).
+- **« le manuel doit etre coherent »** — Le mode Manuel reste climatisé : la grêle saisonnière suit
+  le choix manuel (été + pluie → grêle de sa force), comme au tirage aléatoire et entre hôte et
+  invité. Lecture retenue de sa phrase ; si « cohérent » voulait dire « Manuel strict sans grêle »,
+  c'est un revert d'une ligne (`climatCoherent` conditionné au mode).
+- **« oui brume retro »** — La brume de chaleur va jusqu'aux rétroviseurs (et la vue J2 est vérifiée)
+  : lot lancé avec captures avant/après.
+- **« go go go »** — Poursuite autonome du backlog.
+
 ## 9 décembre 2026 · Chantier autonome multi-agents : « termine tout le backlog »
 
 David : « go continuer en autonome tout ce projet et termine tout le backlog en toute autonomie et
@@ -58,16 +81,19 @@ de régression à contrôle négatif (`verifications/curseurs-maintien.test.mjs`
 **Physique p64 : les records et fantômes repartent à zéro** (deux bumps le 9 décembre : p63 grêle
 et vibreurs, p64 piste vivante — conséquence documentée de la règle d'or AGENTS.md).
 
-Reste ouvert de cette liste : A5 double tampon des bascules (FERRO — à mesurer d'abord : les lots
-0.2.400/401 préparent déjà les décors au raccord), réfraction vraie du bitume (capacité FERRO,
-rapports marseille-grise §6 et brume-chaleur §7), fx.brightness WebGL2 (capacité moteur, rapport
-a4-exposition §5), variantes profondes de l'atlas T3 (jugement sur GPU réel), les 3 aiguilles gelées
-du fort de Vinadio (triangulation figée), mesures matérielles du banc de fluidité (machines de
-David), X3 pilote éjecté en piste et R5 GT Turbo (décisions David), Sainte-Croix à Marseille (non
-situé le long du parcours), pluie d'été manuelle climatée (assumé grele-suite, à dire si le Manuel
-doit rester strict), brume sur rétroviseurs et vue J2 (choix assumé du lot S5, à valider par David),
-essai manette/téléphone réel des commandes L9, essais iPhone physique et Xbox Edge (machines de
-David).
+Reste ouvert de cette liste (après les réponses du 10 décembre) : A5 double tampon des bascules
+(FERRO — à mesurer d'abord au banc de fluidité sur machine réelle), réfraction vraie du bitume
+(capacité FERRO, rapports brume-chaleur §7 et marseille-grise §6), fx.brightness WebGL2 (capacité
+moteur, rapport a4-exposition §5 — deux voies décrites, à trancher côté moteur), variantes
+profondes de l'atlas T3 (jugement sur GPU réel), les 3 aiguilles gelées du fort de Vinadio
+(triangulation figée), îlot 70a23f5f écarté par le garde-fou façade, mesures matérielles du banc de
+fluidité (machines de David), L9 à essayer sur téléphone réel, essais iPhone physique et Xbox Edge
+(machines de David).
+
+Tranché le 10 décembre par David : X3 pilote éjecté en piste (lot lancé — chocs fatals uniquement),
+R5 GT Turbo (abandonnée, on reste sur des F1), Sainte-Croix et bande grise (lot « Marseille terminé »
++ lot moteur FERRO matière 23), pluie d'été manuelle (reste climatisée — « le manuel doit être
+cohérent »), brume sur rétroviseurs et vue J2 (lot lancé — « oui brume retro »).
 
 ## 4 décembre · Imposteurs octaédriques des arbres lointains, T3 (0.2.445 en production)
 
