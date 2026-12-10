@@ -946,6 +946,21 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     // la course y verse directement ceux de ses douze voitures à chaque pas.
     function pas(etat, cmd, c, dt, retenue = false, sortie) {
       const ev=sortie||[];
+      // X3, mission du 10 décembre 2026 : épave abandonnée d'un choc fatal en mode course. Traité ici
+      // avant immobiliser et recuperer : moteur coupé, frein à 1, aucun minuteur de remise en piste.
+      // La caisse glisse freinée et s'arrête où la physique la laisse ; elle n'est jamais remplacée,
+      // jamais réparée, et elle fume encore (le feu moteur est posé par src/course.js).
+      if(etat.epave){
+        if(etat.recuperation||etat.accident||etat.reparation||etat.saut){etat.recuperation=null;etat.accident=null;etat.reparation=null;etat.saut=null;}
+        etat.gaz=0;etat.frein=1;etat.freinRecul=0;etat.rapport=1;etat.boiteH=false;etat.coupure=0;
+        couperTurbo(etat);
+        if(!retenue){
+          const cmdEpave=etat._cmdEpave||(etat._cmdEpave={gaz:0,frein:1,volant:0,derive:false,haut:false,bas:false,boite:'auto',aide:0});
+          rouler(etat,cmdEpave,c,dt,0,1,0,0,ev);
+        }
+        if(!etat._physx)poserAttitude(etat,c,dt);
+        return ev;
+      }
       if(!etat.recuperation&&(etat.accident||etat.reparation||(etat.degats&&(etat.degats.casse||B.degats?.uneRouePerdue(etat.degats)))))immobiliser(etat,ev);
       if(etat.recuperation){recuperer(etat,c,dt,ev);return ev;}
       const seuilPedales = 0.06;

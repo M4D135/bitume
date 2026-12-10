@@ -11,4 +11,24 @@ for(const [d,h] of [[0,Math.PI/2],[2,Math.PI/2],[-2,Math.PI/2],[0,Math.PI/4]]){
  }
  const safe=!contact&&!b.degats.casse&&(passed||(b.etat.s<995&&b.etat.v<1.5));results.push({d,heading:h,contact,passed,v:b.etat.v,s:b.etat.s,lat:b.etat.d,safe});
 }
-console.log(JSON.stringify({passed:results.filter(x=>x.safe).length,total:4,results},null,2));assert.ok(results.every(x=>x.safe));
+// X3 (mission du 10 décembre 2026) : épave ABANDONNÉE d'un choc fatal (abandon, état epave, casse
+// franche à 36 m/s) en travers de la trajectoire — évitée à 65 m/s sans contact, comme le cas casse ;
+// et elle ne repasse jamais par replacer (contrat : l'épave ne passe jamais par replacer).
+{
+ const co=B.course.creer(c,{rivaux:1,graine:3,tours:1});co.phase='course';co.temps=20;co.feux.vert=true;
+ const a=co.voitures[0],b=co.voitures[1];
+ Object.assign(a.etat,{s:1000,d:0,v:0,psi:Math.PI/2});
+ Object.assign(b.etat,{s:870,d:0,v:65,psi:0});
+ a.abandon=true;a.causeAbandon='explosion';a.tAbandon=co.horloge;a.etat.epave={t0:co.horloge,poussee:0};
+ B.degats.choc(a.degats,36);
+ let contact=false,passed=false,replace=false;
+ for(let k=0;k<1440&&!passed;k++){
+  const ev=B.course.pas(co,{gaz:0,frein:0,volant:0,derive:false,boite:'auto',aide:0},1/120);
+  contact ||= ev.some(e=>e.type==='contact');
+  replace ||= a.etat.repositionnements>0||ev.some(e=>e.type==='retour'&&e.id===a.id);
+  passed=b.etat.s>1008;
+ }
+ const safe=!contact&&!b.degats.casse&&!replace&&(passed||(b.etat.s<995&&b.etat.v<1.5));
+ results.push({d:0,heading:Math.PI/2,abandon:true,epave:true,contact,replace,passed,v:b.etat.v,s:b.etat.s,lat:b.etat.d,safe});
+}
+console.log(JSON.stringify({passed:results.filter(x=>x.safe).length,total:results.length,results},null,2));assert.ok(results.every(x=>x.safe));

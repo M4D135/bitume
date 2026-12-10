@@ -1,0 +1,81 @@
+{
+  "sonde": "x3-coeur épave PhysX",
+  "physique": "5.12.0",
+  "node": "v24.18.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "cas": [
+    {
+      "rouesIntactes": true,
+      "mesures": {
+        "contact": true,
+        "bDevantA": false,
+        "vitesseMax": 1.4999375343322754,
+        "projectionMax": 1.5526771545410156,
+        "dAvantPas": 11.08594036102295,
+        "arretA": 8.000000000000187,
+        "sArret": 202.91600036621094,
+        "epaveDynamique": true,
+        "epavePresente": true,
+        "replacements": 0,
+        "frein": true,
+        "gaz": true
+      },
+      "final": {
+        "s": 203.16,
+        "d": 11.09,
+        "v": 0,
+        "feu": 1,
+        "casse": true,
+        "rouesArrachees": 0,
+        "repositionnements": 0,
+        "recuperation": null,
+        "epave": {
+          "t0": 0,
+          "poussee": 0
+        },
+        "degagements": {
+          "delai": 25,
+          "vitesse": 1.5,
+          "portee": 4
+        }
+      }
+    },
+    {
+      "rouesIntactes": false,
+      "mesures": {
+        "contact": true,
+        "bDevantA": false,
+        "vitesseMax": 1.4611082077026367,
+        "projectionMax": 1.4607162773609161,
+        "dAvantPas": 11.132011413574219,
+        "arretA": 8.000000000000187,
+        "sArret": 205.11207580566406,
+        "epaveDynamique": true,
+        "epavePresente": true,
+        "replacements": 0,
+        "frein": true,
+        "gaz": true
+      },
+      "final": {
+        "s": 205.11,
+        "d": 11.13,
+        "v": 0,
+        "feu": 1,
+        "casse": true,
+        "rouesArrachees": 4,
+        "repositionnements": 0,
+        "recuperation": null,
+        "epave": {
+          "t0": 0,
+          "poussee": 0
+        },
+        "degagements": {
+          "delai": 25,
+          "vitesse": 1.5,
+          "portee": 4
+        }
+      }
+    }
+  ]
+}

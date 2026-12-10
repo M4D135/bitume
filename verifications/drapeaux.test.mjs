@@ -173,6 +173,35 @@ verifier('en course : voiture en feu interrompue → sécurité, peloton contenu
   assert.equal(B.course.allureDrapeau(co), 0);
 });
 
+verifier('X3 : l’épave abandonnée compte tant qu’elle est sur la chaussée, plus une fois poussée dehors', () => {
+  const { co } = courseRoulante(707);
+  const evs = [];
+  const v = co.voitures[3], e = v.etat;
+  // même contrat que le choc fatal de 36 m/s : abandon, tAbandon, cause, épave, casse — l'épave fume
+  v.abandon = true; v.causeAbandon = 'explosion'; v.tAbandon = co.horloge;
+  e.epave = { t0: co.horloge, poussee: 0 };
+  e.degats.casse = true;
+  e.feu = 0;                        // épave pure : le jaune tient la grâce, pas de feu arrêté
+  e.v = 0; e.d = 2;                 // arrêtée sur la chaussée
+  B.course.majDrapeaux(co, evs);
+  assert.equal(co.drapeaux.etat, 'jaune', "une épave abandonnée sur la chaussée lève le jaune");
+  assert.ok(evs.some(x => x.type === 'drapeau' && x.etat === 'jaune' && x.id === 3));
+  // épave tenue : la sécurité sort à l'escalade, comme pour toute épave
+  co.horloge += B.course.DRAPEAU.escalade + .1;
+  B.course.majDrapeaux(co, evs);
+  assert.equal(co.drapeaux.etat, 'securite', "épave abandonnée tenue : la voiture de sécurité sort");
+  // poussée hors de la chaussée par les commissaires : elle ne compte plus
+  e.d = co.c.largeur / 2 + 2;
+  co.horloge += B.course.DRAPEAU.securiteMin + 1;
+  B.course.majDrapeaux(co, evs);
+  assert.equal(co.drapeaux.etat, 'vert', 'dégagée, l’épave ne compte plus : les drapeaux retombent');
+  // un abandon sans épave (autre cause) garde l’ancien écartement : jamais un danger, même cassée
+  e.d = 2; e.epave = null;
+  co.horloge += 1;
+  B.course.majDrapeaux(co, evs);
+  assert.equal(co.drapeaux.etat, 'vert', "un abandon sans épave n'est pas un danger");
+});
+
 verifier('déterminisme : deux courses mêmes graine et même voiture en feu arrêtée, même fin', () => {
   const jouer = graine => {
     const { co, evs } = courseRoulante(graine);
