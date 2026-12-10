@@ -790,10 +790,17 @@
         const h2 = b2[4] > 0 ? b2[4] : 15 + hache(Math.round(b2[0]), Math.round(b2[1]) + 7) * 6;
         if (degage(b2[0], b2[1], 8)) batimentDonne(b2[0], b2[1], b2[2], h2, b2[3], i2 + 11, PALETTES_QUAI, h2 >= 12);
       }
-      // Hôtel de ville : deux ailes à frontons, balcon central, pierre claire
+      // Hôtel de ville : deux ailes à frontons, balcon central, pierre claire.
+      // Ancré sur le terrain joué (audit marseille-fin) : l'assise passe sous tout le
+      // sol de l'empreinte 56 × 22 m — convention des bâtiments du dépôt, min des
+      // coins − 2,6 m (avant : face sud flottante de 4,05 m sur la pente de la butte).
       {
         const hx = -276, hz = -90;
-        const hy = terr ? terr.sol(hx, hz) : 4;
+        const hy = terr ? Math.min(
+          terr.sol(hx - 28, hz - 11), terr.sol(hx - 28, hz + 11),
+          terr.sol(hx + 28, hz - 11), terr.sol(hx + 28, hz + 11),
+          terr.sol(hx, hz)
+        ) - 2.6 : 4;
         add({ shape: 'box', p: [hx, hy + 10, hz], s: [56, 20, 22], r: [0, 0, 0], mat: 13.2, color: [0.85, 0.80, 0.70] }, true, hx, hz);
         for (const cote of [-1, 1]) {
           add({ shape: 'bevel', p: [hx + cote * 24, hy + 21.5, hz], s: [16, 3.4, 23], r: [0, 0, 0], mat: 13.2, color: [0.87, 0.82, 0.72] }, true, hx + cote * 24, hz);
@@ -808,27 +815,46 @@
         const h3 = b3[4] > 0 ? b3[4] : 10 + hache(Math.round(b3[0]), Math.round(b3[1]) + 13) * 7;
         if (degage(b3[0], b3[1], 8)) batimentDonne(b3[0], b3[1], b3[2], h3, b3[3], i3 + 29, PALETTES_PANIER, false);
       }
-      // Clocher des Accoules : seul vestige de l'église du XIVe siècle détruite à la Révolution
+      // Clocher des Accoules : seul vestige de l'église du XIVe siècle détruite à la
+      // Révolution. Assise ancrée comme les bâtiments (min des coins − 2,6 m, audit
+      // marseille-fin : avant, arête flottante de 0,37 m sur la pente).
       {
         const cx3 = -387, cz3 = -162;
-        const cy3 = terr ? terr.sol(cx3, cz3) : 20;
+        const cy3 = terr ? Math.min(
+          terr.sol(cx3 - 4.25, cz3 - 4.25), terr.sol(cx3 - 4.25, cz3 + 4.25),
+          terr.sol(cx3 + 4.25, cz3 - 4.25), terr.sol(cx3 + 4.25, cz3 + 4.25),
+          terr.sol(cx3, cz3)
+        ) - 2.6 : 20;
         add({ shape: 'box', p: [cx3, cy3 + 9, cz3], s: [8.5, 18, 8.5], r: [0, 0, 0], mat: 23, color: [0.84, 0.79, 0.68] }, true, cx3, cz3);
         add({ shape: 'box', p: [cx3, cy3 + 19.2, cz3], s: [9.6, 2.6, 9.6], r: [0, 0, 0], mat: 23, color: [0.80, 0.74, 0.62] }, true, cx3, cz3);
         add({ shape: 'bevel', p: [cx3, cy3 + 21.4, cz3], s: [8.0, 2.2, 8.0], r: [0, PI * 0.25, 0], mat: 23, color: [0.55, 0.50, 0.44] }, true, cx3, cz3);
       }
-      // Notre-Dame-des-Accoules (église XIXe siècle reprise sur les fondations)
+      // Notre-Dame-des-Accoules (église XIXe siècle reprise sur les fondations).
+      // Nef ancrée min des coins − 2,6 m (audit marseille-fin : avant, 0,54 m d'arête
+      // flottante sur la pente des buttes).
       {
         const dx3 = -357, dz3 = -183;
-        const dy3 = terr ? terr.sol(dx3, dz3) : 20;
+        const dy3 = terr ? Math.min(
+          terr.sol(dx3 - 10, dz3 - 6.5), terr.sol(dx3 - 10, dz3 + 6.5),
+          terr.sol(dx3 + 10, dz3 - 6.5), terr.sol(dx3 + 10, dz3 + 6.5),
+          terr.sol(dx3, dz3)
+        ) - 2.6 : 20;
         add({ shape: 'box', p: [dx3, dy3 + 5.5, dz3], s: [20, 11, 13], r: [0, 0, 0], mat: 13.2, color: [0.86, 0.82, 0.74] }, true, dx3, dz3);
         add({ shape: 'sphere', p: [dx3 - 6, dy3 + 12.5, dz3], s: [7, 5.5, 7], r: [0, 0, 0], mat: 23, color: [0.62, 0.60, 0.56] }, true, dx3, dz3);
       }
       // La Joliette : centre d'affaires Euroméditerranée au nord du Panier. Position
-      // réelle hors carte (bassin de la Joliette) : rangée compressée, documentée au rapport.
+      // réelle hors carte (bassin de la Joliette) : rangée compressée, documentée au
+      // rapport. Assises ancrées au minimum du sol sous l'empreinte, −3 m (convention
+      // de la rangée ; audit marseille-fin : la barre 4 flottait de 0,50 m sur la
+      // pente de la butte des Carmes).
       const JOLIETTE = [[-420, -480, 30, 42, 18], [-300, -520, 36, 34, 16], [-160, -460, 28, 38, 15], [-20, -540, 32, 48, 17], [90, -470, 26, 30, 14], [-350, -420, 24, 26, 13]];
       for (let j = 0; j < JOLIETTE.length; j++) {
         const jx = JOLIETTE[j][0], jz = JOLIETTE[j][1], jw = JOLIETTE[j][2], jh = JOLIETTE[j][3], jp = JOLIETTE[j][4];
-        const jy = terr ? terr.sol(jx, jz) : 4;
+        const jy = terr ? Math.min(
+          terr.sol(jx - jw * 0.5, jz - jp * 0.5), terr.sol(jx - jw * 0.5, jz + jp * 0.5),
+          terr.sol(jx + jw * 0.5, jz - jp * 0.5), terr.sol(jx + jw * 0.5, jz + jp * 0.5),
+          terr.sol(jx, jz)
+        ) : 4;
         add({ shape: 'box', p: [jx, jy + jh * 0.5 - 1.5, jz], s: [jw, jh + 3, jp], r: [0, 0, 0], mat: 13.2, color: PALETTES_JOLIETTE.fac[j % PALETTES_JOLIETTE.fac.length] }, true, jx, jz);
         add({ shape: 'bevel', p: [jx, jy + jh + 0.8, jz], s: [jw + 0.6, 2.0, jp + 0.6], r: [0, 0, 0], mat: 22, color: PALETTES_JOLIETTE.toit[j % 2] }, true, jx, jz);
         add({ shape: 'box', p: [jx, jy + jh * 0.55, jz + jp * 0.5 + 0.1], s: [jw - 2, jh * 0.5, 0.3], r: [0, 0, 0], mat: 7, color: [0.16, 0.22, 0.28] }, false, jx, jz);
@@ -840,9 +866,16 @@
         const ox = 60, oz = 173;
         const oy = terr ? terr.sol(ox, oz) : 2.6;
         add({ shape: 'bevel', p: [ox, oy + 6.0, oz], s: [48, 0.5, 22], r: [0, 0, 0], mat: 1, color: [0.90, 0.92, 0.95] }, true, ox, oz);
+        // Chaque pilotis descend à son propre pied, enfoui 0,6 m (audit marseille-fin :
+        // les trois pilotis d'ouest se plantent dans la bande de raccord du quai, pieds
+        // jusqu'à 2,97 m au-dessus du sol). Le haut reste sous le plafond à 6 m — cote
+        // réelle conservée ; aucun solide ajouté.
         for (let k = 0; k < 8; k++) {
           const a = k * PI * 0.25 + 0.2;
-          add({ shape: 'cylinder', p: [ox + Math.cos(a) * 17, oy + 3.0, oz + Math.sin(a) * 7.5], s: [0.30, 6.0, 0.30], r: [0, 0, 0], mat: 0, color: [0.80, 0.82, 0.85] }, false, ox, oz);
+          const fx = ox + Math.cos(a) * 17, fz = oz + Math.sin(a) * 7.5;
+          const pied = terr ? terr.sol(fx, fz) : oy;
+          const haut = oy + 6.0, bas = pied - 0.6;
+          add({ shape: 'cylinder', p: [fx, (haut + bas) * 0.5, fz], s: [0.30, haut - bas, 0.30], r: [0, 0, 0], mat: 0, color: [0.80, 0.82, 0.85] }, false, ox, oz);
         }
       }
       // MuCEM (Rudy Ricciotti + Roland Carta, 2013) : parallélépipède de 72 m de côté,
@@ -908,9 +941,16 @@
       // Palais du Pharo (Napoléon III ; Vaucher, Lefuel puis Espérandieu) : corps
       // central à toiture mansartée, deux ailes-abris du mistral, terrasse vers la
       // passe. Position réelle relevée (-1222 ; 226), plateau du promontoire élargi.
+      // Assise ancrée min des coins − 2,6 m : toutes les pièces du palais partagent
+      // py, donc le complexe entier descend sous le sol de son empreinte (audit
+      // marseille-fin : avant, 0,49 m d'arête flottante là où le plateau suit yRoute).
       {
         const px = -1222, pz = 226;
-        const py = terr ? terr.sol(px, pz) : 18;
+        const py = terr ? Math.min(
+          terr.sol(px - 22, pz - 9), terr.sol(px - 22, pz + 9),
+          terr.sol(px + 22, pz - 9), terr.sol(px + 22, pz + 9),
+          terr.sol(px, pz)
+        ) - 2.6 : 18;
         const pierre = [0.87, 0.83, 0.74], mans = [0.30, 0.32, 0.36];
         add({ shape: 'box', p: [px, py + 8, pz], s: [44, 16, 18], r: [0, 0, 0], mat: 13.2, color: pierre }, true, px, pz);
         add({ shape: 'bevel', p: [px, py + 17, pz], s: [45, 2.6, 19], r: [0, 0, 0], mat: 22, color: mans }, true, px, pz);
@@ -1257,7 +1297,9 @@
     {
       const cx4 = 804, cz4 = 297;
       const cy4 = terr ? terr.sol(cx4, cz4) : 16;
-      add({ shape: 'box', p: [cx4, cy4 + 0.25, cz4], s: [34, 0.5, 34], r: [0, 0, 0], mat: 22, color: [0.76, 0.72, 0.66] }, false, cx4, cz4);
+      // Place ancrée 0,5 m sous le sol du centre (audit marseille-fin : avant, bord
+      // d'arête à 0,10 m au-dessus du terrain de la butte) ; le haut reste affleurant.
+      add({ shape: 'box', p: [cx4, cy4, cz4], s: [34, 1.0, 34], r: [0, 0, 0], mat: 22, color: [0.76, 0.72, 0.66] }, false, cx4, cz4);
       const NB4 = isLow ? 5 : 7;
       for (let k = 0; k < NB4; k++) {
         const a4 = k / NB4 * PI * 2 + 0.35;
