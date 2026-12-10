@@ -329,7 +329,7 @@
       + '<label><input type="radio" name="daltonisme" value="deuteranopie"><span>Daltonien (vert-rouge)</span></label>'
       + '<label><input type="radio" name="daltonisme" value="protanopie"><span>Daltonien (rouge faible)</span></label>'
       + '<label><input type="radio" name="daltonisme" value="tritanopie"><span>Daltonien (bleu-jaune)</span></label></div>'
-      + '<p class="aide-reglage">Le radar montre les voitures voisines autour de la vôtre (160 m). La palette '
+      + '<p class="aide-reglage">Le radar n’apparaît que lorsqu’une voiture est à moins de 35 m (10 m de côté). La palette '
       + 'daltonienne donne aux douze livrées des teintes distinctes. Radar et carte se placent dans les quatre coins.</p>';
     carte.after(fs);
   }
@@ -6335,12 +6335,14 @@
     if (!el) return;
     classe(el, 'alerte-ambre', g === 1); classe(el, 'alerte-rouge', g === 2);
   }
-  // Radar de proximité (lot L6, idée LibreCorsa « HUD radar », réécrite) : les voitures voisines autour de la
-  // voiture de cet affichage, dans 160 m devant et 60 m de côté ; la tienne en flèche blanche au centre, chaque
-  // pastille à la couleur de la voiture (palette daltonienne comprise), anneau jaune pour une voiture en danger
-  // (B.course.horsService), anneau blanc pour la tête. Créé une fois par affichage (J1/J2 indépendants), à sa
-  // place réglée (quatre coins), redessiné à 15 Hz comme le plan. Rien n'est lu qui modifie la course.
-  const RADAR_PORTAE = 160, RADAR_LATERAL = 60;
+  // Radar de proximité (lot L6, idée LibreCorsa « HUD radar », réécrite ; resserré le 10/12/2026 après la remarque
+  // de David « superposé sur le reste, c'est nase ») : il ne montre que le corps à corps — 35 m devant et derrière,
+  // 10 m de côté — et n'apparaît que lorsqu'une voiture y entre (fondu, maintenu 1,2 s après sa sortie), pour ne pas
+  // couvrir le cockpit le reste du temps. La tienne au centre, chaque voisine en rectangle à sa couleur (palette
+  // daltonienne comprise), le côté exagéré pour lire « à ma gauche / à ma droite » ; anneau jaune pour une voiture en
+  // danger (B.course.horsService), blanc pour la tête. Créé une fois par affichage (J1/J2 indépendants), à sa place
+  // réglée (quatre coins), redessiné à 15 Hz comme le plan. Rien n'est lu qui modifie la course.
+  const RADAR_PORTAE = 35, RADAR_LATERAL = 10, RADAR_MAINTIEN = 1.2;
   function placerRadar(cv) {
     const pos = ['bas-gauche', 'bas-droite', 'haut-gauche', 'haut-droite'].includes(reglages.radarPosition) ? reglages.radarPosition : 'bas-droite';
     cv.style.top = cv.style.bottom = cv.style.left = cv.style.right = '';
@@ -6351,46 +6353,71 @@
     else if (pos === 'haut-droite') { cv.style.top = '120px'; cv.style.right = '14px'; }
     else { cv.style.bottom = '120px'; cv.style.right = '14px'; }
   }
-  function dessinerRadar(ctx, cote, co, j) {
-    const R = cote / 2, echelle = (R - 8) / RADAR_PORTAE, c = co.c;
-    ctx.clearRect(0, 0, cote, cote);
-    ctx.beginPath(); ctx.arc(R, R, R - 2, 0, 7); ctx.fillStyle = 'rgba(8,10,14,.55)'; ctx.fill();
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.22)';
-    for (const f of [1 / 3, 2 / 3]) { ctx.beginPath(); ctx.arc(R, R, (R - 2) * f, 0, 7); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(R, 4); ctx.lineTo(R, cote - 4); ctx.moveTo(4, R); ctx.lineTo(cote - 4, R);
-    ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.stroke();
+  // Voisines dans la portée, en coordonnées de piste relatives (ds devant, dd à droite).
+  function voisinsRadar(co, j) {
+    const c = co.c, liste = [];
     for (const o of co.voitures) {
       if (o === j) continue;
       const ds = B.circuit.ecart(c, j.etat.s, o.etat.s), dd = o.etat.d - j.etat.d;
-      if (ds < -20 || ds > RADAR_PORTAE || Math.abs(dd) > RADAR_LATERAL) continue;
-      const px = R + dd * echelle, py = R - ds * echelle;
+      if (Math.abs(ds) > RADAR_PORTAE || Math.abs(dd) > RADAR_LATERAL) continue;
+      liste.push({ o, ds, dd });
+    }
+    return liste;
+  }
+  function rectRadar(ctx, px, py, demiL, demiH) {
+    ctx.beginPath(); ctx.moveTo(px - demiL, py - demiH); ctx.lineTo(px + demiL, py - demiH);
+    ctx.lineTo(px + demiL, py + demiH); ctx.lineTo(px - demiL, py + demiH); ctx.closePath();
+  }
+  function dessinerRadar(ctx, cote, co, j, voisins) {
+    const R = cote / 2, eS = (R - 10) / RADAR_PORTAE, eD = (R - 10) * 0.7 / RADAR_LATERAL;
+    // Gabarit d'une F1 (≈ 2 m × 5 m), grossi d'un tiers pour rester lisible à 104 px.
+    const demiL = Math.max(3, 1.3 * eD), demiH = Math.max(5, 3.3 * eS);
+    ctx.clearRect(0, 0, cote, cote);
+    ctx.beginPath(); ctx.arc(R, R, R - 2, 0, 7); ctx.fillStyle = 'rgba(8,10,14,.42)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.beginPath(); ctx.arc(R, R, (R - 2) / 2, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(R, 6); ctx.lineTo(R, cote - 6); ctx.moveTo(6, R); ctx.lineTo(cote - 6, R);
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.stroke();
+    for (const { o, ds, dd } of voisins) {
+      const px = R + dd * eD, py = R - ds * eS;
       const danger = B.course.horsService(o.etat);
-      ctx.beginPath(); ctx.arc(px, py, 3.4, 0, 7); ctx.fillStyle = couleurCss(o); ctx.fill();
+      // Une voisine à moins d'une longueur, flanc contre flanc : fond rouge sous elle.
+      if (Math.abs(ds) < 6 && Math.abs(dd) < 3.5) {
+        rectRadar(ctx, px, py, demiL + 2, demiH + 2); ctx.fillStyle = 'rgba(230,40,30,.55)'; ctx.fill();
+      }
+      rectRadar(ctx, px, py, demiL, demiH); ctx.fillStyle = couleurCss(o); ctx.fill();
       if (danger || co.classement[0] === o.id) {
-        ctx.beginPath(); ctx.arc(px, py, 5.4, 0, 7);
+        ctx.beginPath(); ctx.arc(px, py, demiH + 2.5, 0, 7);
         ctx.strokeStyle = danger ? '#FFD500' : 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.6; ctx.stroke();
       }
     }
-    ctx.beginPath(); ctx.moveTo(R, R - 6.5); ctx.lineTo(R - 4.5, R + 5); ctx.lineTo(R + 4.5, R + 5); ctx.closePath();
+    rectRadar(ctx, R, R, demiL, demiH);
     ctx.fillStyle = couleurCss(j); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
   }
   function majRadar(x, co, j) {
     if (reglages.radar !== 'oui' || co.mode === 'chrono') { if (x.radar && !x.radar.hidden) x.radar.hidden = true; return; }
+    if (horlogeReelle < (x.tRadar === undefined ? -Infinity : x.tRadar)) return;
+    x.tRadar = horlogeReelle + PERIODE_PLAN;
+    const voisins = voisinsRadar(co, j);
+    if (voisins.length) x.radarJusque = horlogeReelle + RADAR_MAINTIEN;
+    const visible = horlogeReelle < (x.radarJusque === undefined ? -Infinity : x.radarJusque);
     if (!x.radar) {
+      if (!visible) return;
       const cv = document.createElement('canvas');
       cv.width = 132; cv.height = 132;
       cv.setAttribute('aria-label', 'Radar de proximité');
-      cv.style.cssText = 'position:absolute;width:104px;height:104px;pointer-events:none;opacity:.92;z-index:3';
+      cv.style.cssText = 'position:absolute;width:104px;height:104px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3';
       placerRadar(cv);
       (x.dom || document.body).appendChild(cv);
       x.radar = cv;
     }
     if (x.radar.hidden) x.radar.hidden = false;
-    if (horlogeReelle < (x.tRadar === undefined ? -Infinity : x.tRadar)) return;
-    x.tRadar = horlogeReelle + PERIODE_PLAN;
+    const opacite = visible ? '.9' : '0';
+    if (x.radar.style.opacity !== opacite) x.radar.style.opacity = opacite;
+    if (!visible) return;
     const ctx = x.radar.getContext && x.radar.getContext('2d');
     if (!ctx) return;
-    dessinerRadar(ctx, x.radar.width, co, j);
+    dessinerRadar(ctx, x.radar.width, co, j, voisins);
   }
   // Bandeau des drapeaux (lot L5) : rappel visuel permanent dans l'affichage, au-dessus de la piste. Jaune et
   // voiture de sécurité pour tous ; bleu pour celui que la voiture annonce reprend d'un tour. Clignotement lent
