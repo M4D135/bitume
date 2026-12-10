@@ -151,6 +151,44 @@ verifier('radar : désarmé ou chrono, il se tait ; la tête et les voitures en 
   assert.equal(x4.dom.enfants.length, 0, 'en chrono, pas de radar');
 });
 
+verifier('radar : absent sans voisine proche, apparaît au corps à corps, s’efface 1,2 s après', () => {
+  const h = chargerHud({ radar: 'oui', radarPosition: 'bas-droite' });
+  const { co, j } = course();
+  const dom = { enfants: [], appendChild(e) { this.enfants.push(e); return e; } };
+  const x = { dom };
+  j.etat.s = 1000;
+  for (const [k, v] of co.voitures.entries()) if (v !== j) v.etat.s = 1500 + 100 * k;
+  h.majRadar(x, co, j);
+  assert.equal(dom.enfants.length, 0, 'personne à moins de 35 m : aucune toile posée sur le cockpit');
+  const v = co.voitures.find(o => o !== j);
+  v.etat.s = 1002; v.etat.d = j.etat.d + 2.5;          // flanc contre flanc, à droite
+  h.heure(1); h.majRadar(x, co, j);
+  assert.equal(dom.enfants.length, 1);
+  assert.equal(dom.enfants[0].style.opacity, '.9', 'voisine au contact : radar visible');
+  assert.ok(h.ctx2d.appels.some(a => a[0] === 'fill' && /230,40,30/.test(a[1])), 'contact latéral signalé en rouge');
+  v.etat.s = 1500;
+  h.heure(1.5); h.majRadar(x, co, j);
+  assert.equal(dom.enfants[0].style.opacity, '.9', 'maintenu juste après la sortie');
+  h.heure(2.5); h.majRadar(x, co, j);
+  assert.equal(dom.enfants[0].style.opacity, '0', 'effacé après 1,2 s sans voisine');
+  assert.equal(dom.enfants.length, 1, 'toujours une seule toile');
+});
+
+verifier('radar : posé au-dessus du bloc vitesse mesuré, quelle que soit sa taille', () => {
+  const r = chargerHud({ radar: 'oui', radarPosition: 'bas-droite' });
+  const tableau = { getBoundingClientRect: () => ({ top: 1000, height: 180 }) };
+  const dom = { getBoundingClientRect: () => ({ bottom: 1200, height: 1200 }), querySelector: sel => sel === '.hud-bas .tableau' ? tableau : null };
+  const el = { style: {} };
+  r.placerRadar(el, dom);
+  assert.equal(el.style.bottom, '210px', '1200 − 1000 + 10 : au-dessus du nom du pilote et de la vitesse');
+  assert.equal(el.style.right, '14px');
+  const petit = { getBoundingClientRect: () => ({ top: 1150, height: 50 }) };
+  r.placerRadar(el, { ...dom, querySelector: () => petit });
+  assert.equal(el.style.bottom, '120px', 'jamais plus bas que le retrait d’origine');
+  r.placerRadar(el, { ...dom, querySelector: () => ({ getBoundingClientRect: () => ({ top: 0, height: 0 }) }) });
+  assert.equal(el.style.bottom, '120px', 'bloc masqué (tableau réduit) : retrait d’origine');
+});
+
 verifier('bandeau : jaune, sécurité, bleu par voiture, et silence à la piste libre', () => {
   const h = chargerHud({ radar: 'non' });
   const { co, j } = course();
