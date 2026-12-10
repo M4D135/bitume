@@ -2321,9 +2321,10 @@
 
   function articulationPilote(H, h) {
     const A = H.articulations, j = h * 9, cote = h === 0 ? -1 : 1;
-    // Os constants de 27 et 29 cm, raccordés aux épaules du thorax assis. Le poignet est celui du gant
+    // Os constants de 33 et 27 cm (mission Spark 10/12 : bras humain ≈ 33/27, les 27/29 précédents
+    // étaient trop courts), raccordés aux épaules du thorax assis. Le poignet est celui du gant
     // réellement posé sur la commande ; le coude est construit sur le cercle exact de l'IK à deux segments.
-    const main = H.mains[h], poignet = main.poignet, haut = .27, avant = .29;
+    const main = H.mains[h], poignet = main.poignet, haut = .33, avant = .27;
     A[j] = PILOTE_EPAULES[0]; A[j + 1] = PILOTE_EPAULES[1]; A[j + 2] = cote * PILOTE_EPAULES[2];
     for (let k = 0; k < 3; k++) A[j + 6 + k] = poignet[k];
     const dx = A[j + 6] - A[j], dy = A[j + 7] - A[j + 1], dz = A[j + 8] - A[j + 2];
@@ -2497,7 +2498,7 @@
   function placerTout(H, liste, M, P, sortie) { for (let i = 0; i < liste.length; i++) if (!(H.sansPilote && liste[i].pilote)) placer(H, liste[i], M, P, sortie); }
 
   const U = new Float64Array(3), RD = new Float64Array(3), EX = new Float64Array(3), HT = new Float64Array(3), GC = new Float64Array(3), ANGLE = new Float64Array(1),
-    BOUT = new Float64Array(3), ICI = new Float64Array(3), AV = new Float64Array(3), P1 = new Float64Array(3), P2 = new Float64Array(3), CLE = new Float64Array(10);
+    BOUT = new Float64Array(3), ICI = new Float64Array(3), AV = new Float64Array(3), DEPART = new Float64Array(3), CLE = new Float64Array(10);
   function cleExpressions(etat, reel) {
     // L'état d'expression porte déjà le retour amorti lorsqu'un rapport change. Le couper ici
     // téléportait le poignet levé de presque 30 cm ; les deux mains doivent consommer cette enveloppe.
@@ -2676,46 +2677,22 @@
       else { co[0] = COUDE[0]; co[1] = COUDE[1]; co[2] = k * COUDE[2]; }
       AXE[0]=ICI[0]-BOUT[0];AXE[1]=ICI[1]-BOUT[1];AXE[2]=ICI[2]-BOUT[2];hypotDans(AXE,3);
       const naturel=H.piloteReel?1-Math.max(k>0?ouverture:0,cle[6]&&k===cle[7]?portionGeste(cle[8],0,.16):0):0;
-      const l = AXE[3] || 1, f8 = .08 * ECHELLE, d0 = AXE[0] / l, d1 = AXE[1] / l, d2 = AXE[2] / l;
+      const l = AXE[3] || 1, d0 = AXE[0] / l, d1 = AXE[1] / l, d2 = AXE[2] / l;
+      // Mission Spark 10/12 : l'avant-bras n'est plus une courbe de Bézier qui plie comme un élastique.
+      // Les six points ICI suivent le segment droit de la manchette (1,7 cm entrés dans son axe) au coude
+      // articulé ; le pli de manche reste un creux doux centré sur le segment, nul aux deux extrémités,
+      // et le maillage MANCHE_PLI garde ses plis obliques. Les dégagements du levier, point par point,
+      // sont conservés tels quels plus bas.
       const creuxManche = -.019 * (1 - naturel);
       for (let i = 0; i < 3; i++) {
-        P2[i] = BOUT[i] + (i === 0 ? d0 : i === 1 ? d1 : d2) * f8;
-        P1[i] = (co[i] + (BOUT[i] - co[i]) * .48) + (i === 1 ? creuxManche : 0);
+        DEPART[i] = BOUT[i] + (i === 0 ? d0 : i === 1 ? d1 : d2) * .017;
         AV[i] = BOUT[i];
       }
       const rPom = H.pommeau.objet.s[0] * .5;
-      if (H.piloteReel && k > 0) {
-        // Dégager la courbe de la manche droite par le haut et l'intérieur de toute la grille du levier.
-        const gardeCtrl = main.tubes[3].objet.s[0] * .5 + rPom + .020;
-        for (let pass = 0; pass < 2; pass++) {
-          const C = pass === 0 ? P2 : P1;
-          const wx = ORIGINE_HABITACLE[0] + K * C[0], wy = ORIGINE_HABITACLE[1] + K * C[1], wz = ORIGINE_HABITACLE[2] + K * C[2];
-          const lx = Math.max(PILOTE_LEVIER[0] - .030 * K, Math.min(PILOTE_LEVIER[0] + .030 * K, wx));
-          const lz = Math.max(PILOTE_LEVIER[2] - .022 * K, Math.min(PILOTE_LEVIER[2] + .022 * K, wz));
-          const dx = wx - lx, dy = wy - PILOTE_LEVIER[1], dz = wz - lz;
-          if (Math.sqrt(dx * dx + Math.max(0, dy) ** 2 + dz * dz) < gardeCtrl) {
-            const ey = Math.max(0, wy - (PILOTE_LEVIER[1] - .045)), ez = Math.min(0, wz - (PILOTE_LEVIER[2] + .035));
-            const ex = dx * .25, norm = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
-            const ux = ex / norm, uy = ey / norm, uz = ez / norm;
-            let lo = 0, hi = gardeCtrl + .07;
-            for (let it = 0; it < 12; it++) {
-              const mid = (lo + hi) * .5, tx = wx + ux * mid, ty = wy + uy * mid, tz = wz + uz * mid;
-              const tlx = Math.max(PILOTE_LEVIER[0] - .030 * K, Math.min(PILOTE_LEVIER[0] + .030 * K, tx));
-              const tlz = Math.max(PILOTE_LEVIER[2] - .022 * K, Math.min(PILOTE_LEVIER[2] + .022 * K, tz));
-              if (Math.sqrt((tx - tlx) ** 2 + Math.max(0, ty - PILOTE_LEVIER[1]) ** 2 + (tz - tlz) ** 2) < gardeCtrl) lo = mid; else hi = mid;
-            }
-            C[0] += ux * hi / K; C[1] += uy * hi / K; C[2] += uz * hi / K;
-          }
-        }
-      }
       for (let n = 1; n <= 6; n++) {
-        const f = n / 6, tube = main.tubes[n - 1], o = tube.o, ob = main.boules[n - 1].o;
-        for (let i = 0; i < 3; i++) ICI[i] = (1 - f) ** 3 * BOUT[i] + 3 * (1 - f) ** 2 * f * P2[i] + 3 * (1 - f) * f * f * P1[i] + f ** 3 * co[i];
-        // Le premier tronçon pénètre la manchette dans son axe, avant la courbe vers le coude.
-        if(n===1) {
-          const distance=.017;
-          ICI[0]=BOUT[0]+d0*distance; ICI[1]=BOUT[1]+d1*distance; ICI[2]=BOUT[2]+d2*distance;
-        }
+        const t = (n - 1) / 5, tube = main.tubes[n - 1], o = tube.o, ob = main.boules[n - 1].o;
+        const pli = creuxManche * Math.sin(Math.PI * t);
+        for (let i = 0; i < 3; i++) ICI[i] = DEPART[i] + (co[i] - DEPART[i]) * t + (i === 1 ? pli : 0);
         if (H.piloteReel && k > 0 && n > 1 && n < 6) {
           const wx = ORIGINE_HABITACLE[0] + K * ICI[0], wy = ORIGINE_HABITACLE[1] + K * ICI[1], wz = ORIGINE_HABITACLE[2] + K * ICI[2];
           const lx = Math.max(PILOTE_LEVIER[0] - .024 * K, Math.min(PILOTE_LEVIER[0] + .024 * K, wx));
@@ -2868,5 +2845,5 @@
     for (let i = 0; i < F.objets.length; i++) { monde(F.objets[i].p, M, F.o[i], P); sortie.push(F.objets[i]); }
   }
 
-  B.voiture = { modele, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
+  B.voiture = { modele, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, PILOTE_LEVIER, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
 })(globalThis.BITUME = globalThis.BITUME || {});

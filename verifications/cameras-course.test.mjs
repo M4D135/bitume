@@ -129,7 +129,9 @@ test('supports embarqués hors de la coque, portés par la vraie attitude avec m
     assert.deepEqual(cam.pos,[p.x+q[0],p.y+q[1],p.z+q[2]]);assert.equal(cam.roll,-p.roulis);
     assert(cam.pos.concat(cam.yaw,cam.pitch,cam.fov).every(Number.isFinite));
   }
-  const cam=api.cockpit(S,pose,etat,0,1/60);assert.deepEqual(cam.pos,B.voiture.OEIL);assert(Math.abs(cam.fov-70)<1e-10);
+  // Mission Spark 10/12 : l'œil du siège est avancé de 3 cm devant OEIL (l'ancre anatomique OEIL ne bouge pas).
+  const cam=api.cockpit(S,pose,etat,0,1/60);
+  assert.deepEqual(cam.pos,B.voiture.OEIL.map((v,k)=>k===0?v+.03:v));assert(Math.abs(cam.fov-70)<1e-10);
   assert.equal(JSON.stringify([B.voiture.OEIL,B.voiture.POSTE_126CK,B.voiture.ARRIERE_126CK,B.voiture.FORMES]),geometrie);
 });
 test('les deux poursuites restent distinctes, l’ancien cadre et le format partagé sont conservés',()=>{

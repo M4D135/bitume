@@ -69,7 +69,7 @@
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
-  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 70, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
+  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 58, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
     radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non', inclinaison: ['non', 'non', 'non', 'non'] };
@@ -92,10 +92,14 @@
   reglages.momentMode = B.conditionsCourse.normaliserMode(reglages.momentMode);
   reglages.meteoMode = B.conditionsCourse.normaliserMode(reglages.meteoMode || (reglages.meteo === 'aleatoire' ? 'aleatoire' : 'manuel'));
   reglages.forcePluie = B.conditionsCourse.normaliserForcePluie(reglages.forcePluie);
-  // Champ du cockpit : défaut 70° (décision David 22/11). Une ancienne valeur 69° ou 80° revient une fois à 70°.
-  if (!reglages.champRevu || reglages.champRevu < 2) {
-    if (+reglages.champ === 69 || +reglages.champ === 80) reglages.champ = DEFAUT.champ;
-    reglages.champRevu = 2;
+  // Champ du cockpit : défaut 58° (mission Spark du 10/12/2026, David « on est ptet aussi trop loin du
+  // volant » ; elle remplace le défaut 70° de la décision du 21/11, plus récente que le 60° du 14/11).
+  // Les anciennes valeurs par défaut 69°, 80° (avant le 22/11) et 70° reviennent une fois au défaut
+  // courant ; un champ réglé par le pilote est gardé (décision David du 14/11/2026).
+  if (!reglages.champRevu || reglages.champRevu < 3) {
+    const ancienChamp = +reglages.champ;
+    if (ancienChamp === 69 || ancienChamp === 70 || ancienChamp === 80) reglages.champ = DEFAUT.champ;
+    reglages.champRevu = 3;
   }
   reglages.secousses = Number.isFinite(+reglages.secousses) ? clamp(+reglages.secousses, 0, 1) : DEFAUT.secousses;
   reglages.gouttes = reglages.gouttes != null && Number.isFinite(+reglages.gouttes) ? clamp(+reglages.gouttes, 0, 2) : DEFAUT.gouttes;
@@ -3384,7 +3388,7 @@
   // Inclinaison légère vers la piste : rétros, volant, compteurs et roues avant restent lisibles ensemble.
   const INCLINAISON_COCKPIT = -.035;
   function champCockpit(aspect, v, cam, glaces, M) {
-    const t = Math.tan(clamp(+reglages.champ || 70, 60, 105) * Math.PI / 360) * (16 / 9);
+    const t = Math.tan(clamp(+reglages.champ || 58, 55, 105) * Math.PI / 360) * (16 / 9);
     const tv = aspect < 16 / 9 ? Math.hypot(t, t / (16 / 9)) / Math.hypot(1, Math.max(.3, aspect)) : t / (16 / 9);
     const portraitTelephone = estTactile && canvas.clientWidth <= 600 && aspect < 1;
     let tangente = tv * (portraitTelephone ? .82 : 1);
@@ -3458,7 +3462,9 @@
     const oscLat = Math.cos(t * 97) * vibTot * 0.45;
     const oscRoll = Math.sin(t * 89) * (vibMoteur + vibVitesse + vibRapport) * 0.38 * sec;
 
-    const o = B.voiture.mul(M, [OE[0] - depLon, OE[1] + depH, OE[2] - depLat + oscLat]);
+    // Œil avancé de 3 cm (mission Spark 10/12) : le regard du joueur passe devant les yeux anatomiques
+    // (OEIL reste l'ancre du visage mesurée) ; la tête, la géométrie et les rétroviseurs ne bougent pas.
+    const o = B.voiture.mul(M, [OE[0] + .03 - depLon, OE[1] + depH, OE[2] - depLat + oscLat]);
     const pitchAcc = (T.lon > 0 ? T.lon * .022 : T.lon * .016) * sec + choc * .028;
     const cam = {
       pos: [p.x + o[0], p.y + o[1] + oscY, p.z + o[2]],
@@ -3474,8 +3480,10 @@
     C.pose.cap = p.cap; C.pose.tangage = p.tangage; C.pose.roulis = p.roulis;
     C.glaces = B.voiture.glacesCockpit(C.pose, C.glaces, mod);
     const baseFov = champCockpit(canvas.clientWidth / Math.max(1, canvas.clientHeight), et.v, cam, C.glaces, M);
-    // Effet puissance / vitesse en vue intérieure : élargissement dynamique du champ à l'accélération + coup de rapport
-    const boostFov = (Math.max(0, T.lon) * 3.8 + Math.pow(vitN, 1.5) * 3.2 + Math.max(0, choc) * 2.6 + (et.turbo && et.turbo.reste > 0 ? 3.5 : 0)) * sec;
+    // Effet puissance / vitesse en vue intérieure : élargissement dynamique du champ à l'accélération + coup de rapport.
+    // Mission Spark 10/12 : le boost est plafonné à +4° (l'addition libre montait jusqu'à +13° et
+    // éloignait le volant ; le terme de base à la vitesse, 5 %, vient de la décision du 16/11 et reste).
+    const boostFov = Math.min(4, (Math.max(0, T.lon) * 3.8 + Math.pow(vitN, 1.5) * 3.2 + Math.max(0, choc) * 2.6 + (et.turbo && et.turbo.reste > 0 ? 3.5 : 0)) * sec);
     cam.fov = clamp(baseFov + boostFov, 10, 110);
     return cam;
   }
@@ -7436,7 +7444,7 @@
     }
   });
   for (const nom of ['general', 'moteur', 'effets']) $('v-' + nom).addEventListener('input', e => { reglages[nom] = +e.target.value; sauverReglages(); appliquerVolumes(); });
-  $('v-champ').addEventListener('input', e => { reglages.champ = clamp(+e.target.value, 60, 105); $('v-champ-valeur').textContent = reglages.champ + '°'; sauverReglages(); });
+  $('v-champ').addEventListener('input', e => { reglages.champ = clamp(+e.target.value, 55, 105); $('v-champ-valeur').textContent = reglages.champ + '°'; sauverReglages(); });
   $('v-secousses').addEventListener('input', e => { reglages.secousses = clamp(+e.target.value, 0, 1); $('v-secousses-valeur').textContent = Math.round(reglages.secousses * 100) + ' %'; sauverReglages(); });
   $('v-gouttes').addEventListener('input', e => { reglages.gouttes = clamp(+e.target.value, 0, 2); $('v-gouttes-valeur').textContent = reglages.gouttes.toFixed(1).replace('.', ',') + ' ×'; sauverReglages(); });
   $('v-vibrations').addEventListener('change', e => { reglages.vibrations = e.target.checked ? 'oui' : 'non'; if (!e.target.checked) arreterManettes(); sauverReglages(); });
