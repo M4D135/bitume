@@ -1,5 +1,9 @@
 # BITUME — reprise courte
 
+## 10 décembre 2026, BITUME 0.2.456 en production — radar de proximité au corps à corps
+
+David : « le genre de radar en bas c quoi ? en tout cas c superposé sur le reste collision c nase ». Le radar (lot L6) couvrait 160 m devant en permanence par-dessus le cockpit, et une voisine flanc contre flanc tombait sous la flèche du joueur. Il ne s'affiche plus qu'au corps à corps (35 m avant/arrière, 10 m de côté, fondu, maintenu 1,2 s), voitures en rectangles, côté exagéré, contact latéral en rouge. Test ajouté dans `verifications/hud-tableau-bord.test.mjs`. Commit `b84de55`, sha256 `796bf88cad95406e`, run Qualification 48489489102 vert. La carte en bas à gauche n'était pas en cause : le Dock macOS la masquait sur la capture.
+
 ## 9 décembre 2026, BITUME 0.2.455 en production — vagues autonomes 3, 4 et 5 (multi-agents) et correctif du smoke d'intégration
 
 Directive permanente de David (« termine tout le backlog en toute autonomie », « multi agent c'est
