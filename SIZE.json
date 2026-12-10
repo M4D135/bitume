@@ -1,8 +1,8 @@
 {
-  "version": "0.2.457",
-  "raw": 19637471,
-  "gzip": 5358604,
-  "sha256": "c0577d751b3124b26eaa13f8627b1f00186081dcc49f5c21f06e0f7ba66536b7",
+  "version": "0.2.458",
+  "raw": 19644657,
+  "gzip": 5360915,
+  "sha256": "184c80045329b0cb84c70d705188948822c7ee0ed9b27c41cfc0f3b32868603e",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 375987,
@@ -36,7 +36,7 @@
     "vinadio-place-data.js": 50372,
     "vinadio-place.js": 26487,
     "marseille.js": 14511,
-    "marseille-decor.js": 78478,
+    "marseille-decor.js": 81065,
     "destinations.js": 21322,
     "virages.js": 11606,
     "ferro/vehicle-dynamics.js": 3980,
@@ -98,7 +98,7 @@
     "eau-carrosserie.js": 19747,
     "animaux.js": 177414,
     "traces.js": 64320,
-    "brume-chaleur.js": 12964,
+    "brume-chaleur.js": 15551,
     "echappement.js": 31150,
     "feu-moteur.js": 23111,
     "expressions-pilote.js": 17062,
@@ -134,7 +134,7 @@
     "vibrations.js": 10221,
     "ombres.js": 13647,
     "visites.js": 7590,
-    "jeu.js": 623862,
+    "jeu.js": 625874,
     "index.html": 87477,
     "style.css": 227483
   }
