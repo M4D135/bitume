@@ -1,0 +1,119 @@
+{
+ "famille": "d-soleil",
+ "circuit": "sierra",
+ "saison": "ete",
+ "moment": "jour",
+ "meteo": "sec",
+ "poses": [
+  {
+   "nom": "soleil-de-face-terre",
+   "fichier": "avant--d-soleil--soleil-de-face-terre.png",
+   "empreintePose": "9543900f53176e3da32dd6aa21f50c8043e27006f8b043ab6fbb48f6362c539b",
+   "pose": {
+    "pos": [
+     459.85,
+     5.4,
+     -393.97
+    ],
+    "yaw": -1.309,
+    "pitch": 0.13963,
+    "fov": 60,
+    "soleil": [
+     -0.9077,
+     0.342,
+     -0.2432
+    ],
+    "s": 1506,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1256731,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   }
+  },
+  {
+   "nom": "soleil-de-face-sable",
+   "fichier": "avant--d-soleil--soleil-de-face-sable.png",
+   "empreintePose": "80e446404b1498e99e99a5430e024ff004a536cba82bbcdd0dde76bc43d62beb",
+   "pose": {
+    "pos": [
+     83.07,
+     3.33,
+     772.37
+    ],
+    "yaw": -1.309,
+    "pitch": 0.13963,
+    "fov": 60,
+    "soleil": [
+     -0.9077,
+     0.342,
+     -0.2432
+    ],
+    "s": 3012,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1196796,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   }
+  }
+ ],
+ "sante": {
+  "backend": "webgpu",
+  "deviceLost": false,
+  "erreurs": 0,
+  "adaptateur": "google swiftshader",
+  "sol": null
+ },
+ "longueur": 5020,
+ "compositePreuve": "composite-preuve-avant-d-soleil.png",
+ "erreurs": []
+}

@@ -1,0 +1,157 @@
+{
+ "famille": "b-cimes",
+ "circuit": "route-des-cimes",
+ "saison": "hiver",
+ "moment": "jour",
+ "meteo": "sec",
+ "poses": [
+  {
+   "nom": "cimes-strates",
+   "fichier": "bruit--b-cimes--cimes-strates.png",
+   "empreintePose": "8bb9b3ec276ea7478f2dcb4a9e2cc75c940a8452d816171dd30f04d935be7765",
+   "pose": {
+    "pos": [
+     1163.94,
+     178.99,
+     -2097.56
+    ],
+    "yaw": 3.14159,
+    "pitch": -0.10472,
+    "fov": 60,
+    "soleil": null,
+    "s": 2909,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1498431,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  },
+  {
+   "nom": "cimes-neige-roche",
+   "fichier": "bruit--b-cimes--cimes-neige-roche.png",
+   "empreintePose": "00b17a9f78115093682cb828083455a12c695abc7477e45952edb8adf39eab5c",
+   "pose": {
+    "pos": [
+     362.34,
+     273.48,
+     -1652.29
+    ],
+    "yaw": 1.5708,
+    "pitch": -0.10472,
+    "fov": 60,
+    "soleil": null,
+    "s": 5819,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1561071,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  },
+  {
+   "nom": "controle-repetition",
+   "fichier": "bruit--b-cimes--controle-repetition.png",
+   "empreintePose": "a1077bbe4273c783c3cd2671e8bd827209d3de1374439899b981fe07780de598",
+   "pose": {
+    "pos": [
+     1163.94,
+     178.99,
+     -2097.56
+    ],
+    "yaw": 3.14159,
+    "pitch": -0.10472,
+    "fov": 60,
+    "soleil": null,
+    "s": 2909,
+    "d": -6,
+    "h": 3.2
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1498035,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": "gpu"
+   }
+  }
+ ],
+ "sante": {
+  "backend": "webgpu",
+  "deviceLost": false,
+  "erreurs": 0,
+  "adaptateur": "google swiftshader",
+  "sol": "gpu"
+ },
+ "longueur": 9697.52858032384,
+ "compositePreuve": "composite-preuve-bruit-b-cimes.png",
+ "erreurs": []
+}

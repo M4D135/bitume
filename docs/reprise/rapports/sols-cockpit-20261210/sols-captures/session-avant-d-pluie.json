@@ -1,0 +1,62 @@
+{
+ "famille": "d-pluie",
+ "circuit": "sierra",
+ "saison": "ete",
+ "moment": "jour",
+ "meteo": "pluie",
+ "poses": [
+  {
+   "nom": "pluie-flaques-miroir",
+   "fichier": "avant--d-pluie--pluie-flaques-miroir.png",
+   "empreintePose": "41761edd62956f9ea022612b80b0fef6dcf5ee09ef190133181a99cf2d07036b",
+   "pose": {
+    "pos": null,
+    "yaw": null,
+    "pitch": null,
+    "fov": null,
+    "soleil": null,
+    "s": 1506,
+    "d": -6,
+    "h": 3.2,
+    "vue": "jeu"
+   },
+   "capture": "lecture-gpu-copyTextureToBuffer",
+   "modeDocumente": "composite sans la toile WebGPU (transparent sur cet hôte), export de toile blanc (variance -1) : lecture GPU dans la tâche de draw",
+   "octets": 1520382,
+   "formatSortie": "rgba8unorm",
+   "varianceToile": -1,
+   "statsToileEnPage": null,
+   "santeAvant": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   },
+   "santeComposite": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   },
+   "sante": {
+    "backend": "webgpu",
+    "deviceLost": false,
+    "erreurs": 0,
+    "adaptateur": "google swiftshader",
+    "sol": null
+   }
+  }
+ ],
+ "sante": {
+  "backend": "webgpu",
+  "deviceLost": false,
+  "erreurs": 0,
+  "adaptateur": "google swiftshader",
+  "sol": null
+ },
+ "longueur": 5020,
+ "compositePreuve": "composite-preuve-avant-d-pluie.png",
+ "erreurs": []
+}
