@@ -5,6 +5,7 @@
 // pilote (src/voiture.js), boule de feu (src/feu-moteur.js), branchement dans src/jeu.js.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -209,4 +210,35 @@ test('branchement : pilote masqué, vues de bord dehors, boule de feu, voiture s
   assert.equal((voiture.match(/sans = sansPilote\(mod, ev\)/g) || []).length, 2, 'poser et poserRetro');
   assert.match(voiture, /H\.sansPilote = sansPilote\(mod, ev\);/);
   assert.match(feuMoteur, /function exploser\(F, x, y, z, t, graine, rayon = EXPLOSION\.rayon\)/);
+});
+
+// Box inchangé au bit près après l'extraction de l'assistant du pilote (mission X3, partie C, 10/12/2026) :
+// src/equipe-stands.js a été refactoré (creerPilote, habiller, vetirPilote, dessinerPilote, solVoiture,
+// capVoiture, fumeeCorps) sans changer behavior ni ordres d'opérations. Empreintes de référence capturées AVANT
+// extraction (script consigné dans docs/reprise/rapports/x3-ejection-piste-20261210/preuves-pilote/outils/) :
+// quatre arrêts en feu rejoués à 120 images par seconde ; à chaque image, l'id dehors, les lampes et toutes les
+// pièces de animer (forme, positions, rotations, tailles, couleurs, alpha, emissif, drapeaux feu/fumée/étincelle).
+const EMPREINTES_BOX = [
+  { feu: 1, k: 2, duree: 12, type: null, sha: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a' },
+  { feu: .45, k: 5, duree: 12, type: null, sha: 'cdaf97446357a02eeb13ac50eaa7e00ea8325ce4d9573545b83178019c65f9be' },
+  { feu: 1, k: 2, duree: 12, type: '205', sha: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a' },
+  { feu: .9, k: 0, duree: 9.5, type: null, sha: 'b5f6bfea7313507e154d0cb6f6937fad30e9c935c21bfb74a353f53470db0e4e' }
+];
+const empreintePiece = o => [o.shape, o.p, o.r, o.s, o.color ?? null, o.alpha ?? 0, o.emissive ?? 0,
+  o.fxFire ? 1 : 0, o.fxSmoke ? 1 : 0, o.fxSpark ? 1 : 0];
+
+test('box inchangé : les mêmes bits après extraction de l\'assistant du pilote', () => {
+  for (const { feu, k, duree, type, sha } of EMPREINTES_BOX) {
+    const h = createHash('sha256');
+    arret(feu, { k, duree, type, fps: 120, chaque(eq, tt, sortie) {
+      h.update(String(eq.piloteDehors) + '|');
+      const lampes = [];
+      E.lumieres(eq, 100 + tt, lampes);
+      for (const l of lampes) h.update(JSON.stringify([l.p, l.power, l.color]) + '|');
+      for (const o of sortie) h.update(JSON.stringify(empreintePiece(o)) + '|');
+      h.update('\n');
+    } });
+    assert.equal(h.digest('hex'), sha, 'arrêt feu ' + feu + ', k ' + k + (type ? ' (' + type + ')' : '') +
+      ' : le box a changé de bits après l\'extraction');
+  }
 });
