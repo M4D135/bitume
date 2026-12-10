@@ -36,6 +36,17 @@
    mouille), nuage ; les cartes sous un ouvrage couvert (tunnel) sont exclues. Budget par palier :
    rien en Légère, 10 cartes sur 68 m en Moyenne, 16 sur 110 m en Fine, 24 sur 160 m en Ultra.
 
+   Lot brume-retro (10 décembre 2026, « oui brume retro ») : les rétroviseurs regardent derrière
+   la voiture, or le tapis ne couvre que devant — les glaces restaient nettes. Le contexte gagne
+   deux champs : `vue` (0 ou 1 : l'état de la séance ou celui du joueur 2, chacun avec son propre
+   tapis — à deux, les deux voitures éloignées de plus d'un quart de circuit se redisposaient
+   l'une l'autre chaque image et la brume mourait des deux côtés) et `miroir` (la caméra réfléchie
+   d'une glace) : en mode miroir, le même pool de cartes est dessiné sur la BANDE ARRIÈRE du tapis
+   de cette vue (derrière la voiture, ce que la glace regarde), tourné vers la caméra de la glace,
+   avec son propre réamorcage : une carte passée au-delà de limite·ESPACEMENT + REPRISE derrière
+   la voiture réentre à REPRISE derrière et se laisse renaître en 1,2 s, comme devant. Même état
+   par séance, même budget par palier par passe, aucune passe par image, aucune allocation.
+
    Déterminisme : phases et variations tirées au mulberry32 de la graine de la course à la
    création ; animation portée par l'horloge de course donnée à dessiner ; aucun hasard au
    dessin. AUCUNE allocation à la passe : pool d'objets de rendu fixe, objet d'échantillon
@@ -93,12 +104,19 @@
     return lisse(SEUIL_SOLEIL, PLEIN_SOLEIL, soleil) * pluie * mouille * nuage * nuit;
   }
 
+  // Un tapis par vue : ancres devant et derrière, naissances et drapeaux « vue ». Le pool des
+  // objets de rendu est partagé (les cartes sont réécrites à chaque passe), les ancres non.
+  function nouveauTapis() {
+    return { c: null, init: false, su: 0,
+      ancre: new Float64Array(NOMBRE_MAX), naisse: new Float64Array(NOMBRE_MAX), vu: new Uint8Array(NOMBRE_MAX),
+      arriere: new Float64Array(NOMBRE_MAX), arriereNaisse: new Float64Array(NOMBRE_MAX), arriereVu: new Uint8Array(NOMBRE_MAX) };
+  }
+
   function creer(graine) {
     const tirage = mulberry32(nombre(graine));
     const voiles = new Array(NOMBRE_MAX);
     for (let i = 0; i < NOMBRE_MAX; i++) {
       voiles[i] = {
-        ancre: 0, naisse: -Infinity, vu: false,
         // Cinq phases (inclinaison, dérive en lacet, houle, respiration, errance latérale) et
         // deux variations de taille et d'alpha : aucune carte deux fois la même, à graine constante.
         phase: [tirage() * TAU, tirage() * TAU, tirage() * TAU, tirage() * TAU, tirage() * TAU],
@@ -108,7 +126,7 @@
           fx: true, fxSmoke: true, lit: true, emissive: 0, alpha: 0, outdoor: true, fog: .5 }
       };
     }
-    return { voiles, c: null, init: false, su: 0, libere: false, stats: { force: 0, voiles: 0, dessines: 0, ancrages: 0 } };
+    return { voiles, tapis: [nouveauTapis(), nouveauTapis()], libere: false, stats: { force: 0, voiles: 0, dessines: 0, ancrages: 0 } };
   }
 
   // Objet d'échantillon partagé : la passe ne crée rien (contrat echantillon de circuit.js).
@@ -116,21 +134,25 @@
 
   // Le tapis se redispose autour d'une abscisse : circuit neuf, ou saut de référence trop grand
   // pour le réamorcage courant (bascule de fenêtre, séance, sonde qui épingle une autre place).
-  // En conduite normale la référence ne saute jamais 250 m d'une image à l'autre.
+  // En conduite normale la référence ne saute jamais 250 m d'une image à l'autre. Devant et
+  // derrière : la bande arrière sert aux glaces (lot brume-retro), la bande avant à la vue.
   const SAUT = 250;
-  function redemarrer(etat, c, s, t) {
-    etat.c = c; etat.init = true; etat.su = s;
+  function redemarrer(tapis, c, s, t) {
+    tapis.c = c; tapis.init = true; tapis.su = s;
     for (let i = 0; i < NOMBRE_MAX; i++) {
-      const v = etat.voiles[i];
-      v.ancre = c.ouvert ? s + 4 + i * ESPACEMENT : B.circuit.ramener(c, s + 4 + i * ESPACEMENT);
-      v.naisse = t; v.vu = false;
+      tapis.ancre[i] = c.ouvert ? s + 4 + i * ESPACEMENT : B.circuit.ramener(c, s + 4 + i * ESPACEMENT);
+      tapis.naisse[i] = t; tapis.vu[i] = 0;
+      tapis.arriere[i] = c.ouvert ? s - 4 - i * ESPACEMENT : B.circuit.ramener(c, s - 4 - i * ESPACEMENT);
+      tapis.arriereNaisse[i] = t; tapis.arriereVu[i] = 0;
     }
   }
 
   // Pousse dans `sortie` les cartes de chaleur visibles. contexte : {c, s (abscisse de la
   // voiture suivie), pose (œil), axe (regard, unité), qualite (palier), saison, soleil (y de la
-  // direction), nuit, pluie, mouille, nuage} ; `force` peut être imposé (sondes). temps : horloge
-  // de course. Renvoie les stats de l'état, jamais null tant que l'état existe.
+  // direction), nuit, pluie, mouille, nuage} ; `force` peut être imposé (sondes) ; `vue` (0 ou 1 :
+  // la séance ou le joueur 2, chacun avec son tapis) et `miroir` (la caméra réfléchie d'une glace,
+  // qui dessine la bande arrière du tapis de cette vue). temps : horloge de course. Renvoie les
+  // stats de l'état, jamais null tant que l'état existe.
   function dessiner(etat, temps, contexte, sortie) {
     if (!etat) return null;
     const stats = etat.stats;
@@ -148,29 +170,38 @@
     stats.voiles = limite;
     if (!limite || !(portee > 0)) return stats;
     const t = nombre(temps);
+    const miroir = !!contexte.miroir;
+    const tapis = etat.tapis[contexte.vue === 1 ? 1 : 0];
     // Tapis redisposé : circuit neuf, ou saut de référence ; sinon l'abscisse de référence suit la vue.
-    if (etat.c !== c || !etat.init) redemarrer(etat, c, s, t);
-    else if (Math.abs(B.circuit.ecart(c, etat.su, s)) > Math.min(SAUT, c.ouvert ? SAUT : c.longueur / 4)) redemarrer(etat, c, s, t);
-    else etat.su = s;
+    if (tapis.c !== c || !tapis.init) redemarrer(tapis, c, s, t);
+    else if (Math.abs(B.circuit.ecart(c, tapis.su, s)) > Math.min(SAUT, c.ouvert ? SAUT : c.longueur / 4)) redemarrer(tapis, c, s, t);
+    else tapis.su = s;
+    const ancres = miroir ? tapis.arriere : tapis.ancre;
+    const naisses = miroir ? tapis.arriereNaisse : tapis.naisse;
+    const vues = miroir ? tapis.arriereVu : tapis.vu;
     const ox = pose[0], oy = pose[1], oz = pose[2], ax = axe[0], ay = axe[1], az = axe[2];
     // Lacet de la carte : sa face large vers l'œil. Le convention du moteur envoie x local par
     // (cos θ, 0, −sin θ) pour r[1] = θ ; le regard horizontal vaut (sin yaw, −cos yaw) : d'où −yaw.
     const yaw = Math.atan2(ax, -az);
     const largeur = nombre(c.largeur, 12) + LARGEUR_MARGE;
     const loinDebut = portee * .55;
+    // La bande arrière se redispose plus loin derrière (limite·ESPACEMENT + REPRISE) et réentre à
+    // REPRISE derrière la voiture : la glace, posée sur la voiture, regarde cette bande.
+    const SAUT_ARRIERE = limite * ESPACEMENT + REPRISE;
     let dessines = 0;
     for (let i = 0; i < limite; i++) {
       const v = etat.voiles[i], o = v.objet;
       // Tapis roulant : une carte passée derrière la caméra est réamorcée devant le tapis et
       // réapparaît en NAISSE secondes — elle ne saute jamais en pleine vue.
-      if (B.circuit.ecart(c, s, v.ancre) < -REPRISE) {
-        v.ancre += limite * ESPACEMENT;
-        if (!c.ouvert) v.ancre = B.circuit.ramener(c, v.ancre);
-        v.naisse = t; v.vu = true;
+      if (B.circuit.ecart(c, s, ancres[i]) < (miroir ? -SAUT_ARRIERE : -REPRISE)) {
+        ancres[i] += limite * ESPACEMENT;
+        if (!c.ouvert) ancres[i] = B.circuit.ramener(c, ancres[i]);
+        naisses[i] = t; vues[i] = 1;
         stats.ancrages++;
       }
-      if (!v.vu) { v.vu = true; v.naisse = t; }
-      const q = B.circuit.echantillon(c, v.ancre, LU);
+      if (!vues[i]) { vues[i] = 1; naisses[i] = t; }
+      const ancre = ancres[i];
+      const q = B.circuit.echantillon(c, ancre, LU);
       const sa = Math.sin(q.cap), ca = Math.cos(q.cap), sd = Math.sin(q.devers), cd = Math.cos(q.devers);
       // Ondulation lente et bornée : inclinaison, dérive en lacet, houle verticale, errance
       // latérale de 35 cm. Tout vient de l'horloge et des phases à graine : déterministe.
@@ -190,11 +221,11 @@
       const dx = o.p[0] - ox, dy = o.p[1] - oy, dz = o.p[2] - oz;
       if (dx * ax + dy * ay + dz * az < -2) continue;
       const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (distance > portee || B.circuit.dansCouvert(c, v.ancre)) continue;
+      if (distance > portee || B.circuit.dansCouvert(c, ancre)) continue;
       const alpha = v.a0 * force
         * lisse(4, 16, distance)
         * (1 - lisse(loinDebut, portee, distance))
-        * lisse(0, NAISSE, Math.max(0, t - v.naisse))
+        * lisse(0, NAISSE, Math.max(0, t - naisses[i]))
         * (.75 + .25 * Math.sin(t * 1.3 + ph[3]));
       if (!(alpha > .004)) continue;
       o.alpha = alpha;
@@ -206,7 +237,11 @@
   }
 
   function liberer(etat) {
-    if (etat) { etat.libere = true; etat.c = null; etat.init = false; etat.stats.force = 0; etat.stats.dessines = 0; }
+    if (etat) {
+      etat.libere = true;
+      for (const tapis of etat.tapis) { tapis.c = null; tapis.init = false; }
+      etat.stats.force = 0; etat.stats.dessines = 0;
+    }
   }
 
   B.brumeChaleur = { creer, dessiner, liberer, intensite,
