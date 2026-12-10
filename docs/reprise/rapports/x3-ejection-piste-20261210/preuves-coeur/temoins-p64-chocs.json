@@ -1,0 +1,89 @@
+{
+  "mesure": "les scenarios témoins p64 contiennent-ils un choc >= 36 m/s ?",
+  "fixture": "verifications/fixtures/determinisme-p64.json",
+  "constantes": {
+    "chocFeu": 30,
+    "chocExplosion": 36,
+    "chocCasse": 30
+  },
+  "absence": "aucun événement casse (>= 30 m/s) ni explosion (>= 36 m/s) dans les trois cas ; les retour: 2 sont des accidents brefs, pas des casses",
+  "cas": [
+    {
+      "cas": "val-brule-sec-12",
+      "vitesseMax": 57,
+      "evenements": {
+        "contact": 5,
+        "feu": 5,
+        "rapport": 60,
+        "rupteur": 659,
+        "vert": 1
+      },
+      "replacements": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "cas": "port-sable-pluie-12",
+      "vitesseMax": 58.4,
+      "evenements": {
+        "contact": 6,
+        "feu": 5,
+        "rapport": 48,
+        "retour": 2,
+        "rupteur": 589,
+        "vert": 1
+      },
+      "replacements": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "cas": "baikal-neige-12",
+      "vitesseMax": 63.4,
+      "evenements": {
+        "contact": 11,
+        "feu": 5,
+        "rapport": 30,
+        "retour": 2,
+        "rupteur": 540,
+        "vert": 1
+      },
+      "replacements": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
