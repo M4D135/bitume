@@ -37,7 +37,7 @@ const fabrique = new Function('navigator', 'B', 'session', 'reglages', `
   const addEventListener = (type, fn) => { if (!ecouteurs.has(type)) ecouteurs.set(type, []); ecouteurs.get(type).push(fn); };
   ${declarations}
   ${ecouteurs}
-  ${['lireManette', 'lireManette2', 'commandesJoueur', 'commandesJoueur2', 'entreeDe'].map(extraire).join('\n')}
+  ${['lireManette', 'lireManette2', 'commandesJoueur', 'commandesJoueur2', 'entreeDe', 'touchePasserResultats'].map(extraire).join('\n')}
   return { touches, souris, pad, pad2, impulsions2, actions,
     poll: lireManette, j1: commandesJoueur, j2: commandesJoueur2, entreeDe,
     event: (type, valeurs = {}) => { const e = { preventDefault() {}, ...valeurs }; for (const fn of ecouteurs.get(type) || []) fn(e); },

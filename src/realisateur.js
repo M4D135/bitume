@@ -9,9 +9,9 @@
   //   const plan = B.realisateur.tenir(R, course);   // à chaque image : { vue, sujet, debut, fin, motif, n, cote, ralenti }
   //
   // Le plan rendu reste le même objet jusqu'à la coupe ; `n` compte les plans, `motif` dit pourquoi il a été choisi
-  // ('grille', 'depart', 'duel', 'tete', 'depassement', 'action', 'sprint', 'arrivee', 'honneur' ; 'route' sur la Route
-  // sans fin). `cote` (−1, 1) place les caméras latérales du côté du milieu de la piste ; `ralenti` (horloge de course)
-  // ralentit l'action.
+  // ('grille', 'depart', 'duel', 'tete', 'depassement', 'action', 'abandon', 'sprint', 'arrivee', 'honneur' ; 'route'
+  // sur la Route sans fin). `cote` (−1, 1) place les caméras latérales du côté du milieu de la piste ; `ralenti`
+  // (horloge de course) ralentit l'action.
   //
   // David (21/11/2026) : la route, le circuit et son lieu emblématique sont les seuls sujets.
   // Les voitures donnent l'échelle et le rythme ; aucun gros plan autonome roue, pilote ou nature.
@@ -26,6 +26,8 @@
   const ALLURE = 15;           // m/s : en dessous, pas de caméra portée
   const ARRET = 6;             // m/s : une voiture filmée de près qui s'arrête fait couper
   const SPRINT = 300;          // mètres : la tête arrive au drapeau, on monte à son bord et on ne coupe plus
+  const PRES_TETE = 150;       // mètres : une explosion fatale (éjection en piste, mission X3) à moins de cela de
+                               // la tête a l'image : 4 s sur la caméra TV la plus proche
   const RALENTI = 1, RALENTI_DUREE = 0;        // vitesse normale conservée lors des chocs (pas de ralenti vidéo)
 
   function mulberry32(a) {
@@ -132,15 +134,20 @@
   }
 
   // Contacts et accidents de la course : le plus fort, s'il touche une voiture qui roulait vite, appelle l'action.
+  // Une explosion fatale près de la tête (éjection en piste, mission X3) pèse plus qu'un choc : la coupe TV y va.
   function signaler(R, co, evenements) {
     if (co.phase !== 'course' || co.drapeau !== null || R.sprint) return;
     for (const e of evenements) {
-      let id = -1, force = 0;
+      let id = -1, force = 0, abandon = false;
       if (e.type === 'contact' && e.force > 3) { id = co.voitures[e.a].etat.v >= co.voitures[e.b].etat.v ? e.a : e.b; force = e.force; }
       else if (e.type === 'choc' && e.id !== undefined && e.force > 8) { id = e.id; force = e.force; }
       else if ((e.type === 'tonneau' || e.type === 'casse' || e.type === 'roue') && e.id !== undefined) { id = e.id; force = 25; }
       else if (e.type === 'explosion' && e.id !== undefined) { id = e.id; force = 30; }   // une voiture saute : l'image y va
-      if (id >= 0 && (!R.action || force > R.action.force)) R.action = { id, force, t: co.horloge };
+      else if (e.type === 'abandon' && e.cause === 'explosion' && e.id !== undefined) {
+        const tete = co.voitures[co.classement[0]], v = co.voitures[e.id];
+        if (tete && v && tete.progression - v.progression < PRES_TETE) { id = e.id; force = 40; abandon = true; }
+      }
+      if (id >= 0 && (!R.action || force > R.action.force)) R.action = { id, force, t: co.horloge, abandon };
     }
   }
 
@@ -202,7 +209,10 @@
     if (!R.sprint) {
       // L'action : un choc fort, filmé de dehors, à vitesse réelle (sans ralenti)
       const a = R.action; R.action = null;
-      if (a && t - a.t < 1.2 && p.motif !== 'action' && t - p.debut > .8 && !V[a.id].fini) {
+      if (a && t - a.t < 1.2 && p.motif !== 'action' && p.motif !== 'abandon' && t - p.debut > .8 && !V[a.id].fini) {
+        // Éjection en piste (mission X3) : l'explosion fatale près de la tête coupe 4 s sur la caméra TV la plus
+        // proche — le poste se replace près de l'épave abandonnée (cameraTele de src/jeu.js).
+        if (a.abandon) return couper(R, co, 'tele', a.id, 4, 'abandon');
         const vue = tirer(R, ['tele', 'sol'].filter(v => v !== p.vue).map(v => [v, 1]));
         return couper(R, co, vue, a.id, 4.2, 'action');
       }
@@ -240,5 +250,5 @@
     return 1;
   }
 
-  B.realisateur = { creer, tenir, replier, signaler, vitesse, VUES, VUES_CINEMA, VUES_ROUTE, DUREES, PORTEES };
+  B.realisateur = { creer, tenir, replier, signaler, vitesse, VUES, VUES_CINEMA, VUES_ROUTE, DUREES, PORTEES, PRES_TETE };
 })(globalThis.BITUME = globalThis.BITUME || {});

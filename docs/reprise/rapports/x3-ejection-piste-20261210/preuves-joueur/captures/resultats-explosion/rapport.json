@@ -1,0 +1,69 @@
+{
+  "format": "bitume-x3-joueur-capture",
+  "pose": "resultats-explosion",
+  "date": "2026-12-10T23:06:56.722Z",
+  "page": "file:///home/m4d135/work/bitume-agents/x3-joueur/dist/bitume.html",
+  "taille": [
+    1280,
+    720
+  ],
+  "graine": 17017,
+  "mode": "solo",
+  "age": 6.5,
+  "horloge": "rAF commandée (aucune performance matérielle qualifiée)",
+  "images": [
+    {
+      "page": "/home/m4d135/work/bitume-agents/x3-joueur/docs/reprise/rapports/x3-ejection-piste-20261210/preuves-joueur/captures/resultats-explosion/page.png"
+    }
+  ],
+  "limites": [
+    "Rendu logiciel WebGL2 de cet hôte : aucune performance GPU n'est qualifiée par ces images.",
+    "Cœur (course.js) et src/pilote-piste.js hors de l'arbre : état prescrit et FAUX module de capture tenant le contrat du rapport joueur.",
+    "Simulation gelée (S.acc = -1) : aucune conduite ni physique n'est mise en cause."
+  ],
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "backend": "webgl2",
+    "deviceLost": null,
+    "erreurs": []
+  },
+  "physx": {
+    "disponible": true,
+    "ready": true,
+    "version": "5.12.0",
+    "erreur": null
+  },
+  "referenceJeu": {
+    "ecran": "course",
+    "type": "course"
+  },
+  "module": "faux module pilote-piste injecté (contrat du rapport joueur)",
+  "choc": {
+    "s": 298.10845491854343,
+    "d": 1.2979660137113356,
+    "cap": -1.8023153385121364,
+    "x": -760.5852343593001,
+    "z": -343.18984445755063
+  },
+  "explosion": {
+    "tRendu": 39.99166666666667,
+    "x": -759.3218994140626,
+    "y": -0.0026273727416992188,
+    "z": -343.4876708984378
+  },
+  "observation": {
+    "ecran": "resultats",
+    "horloge": 46.5,
+    "age": 6.5,
+    "abandon": true,
+    "cause": "explosion",
+    "tAbandon": 40,
+    "feu": 1,
+    "scenePilote": true,
+    "piloteDehors": 0,
+    "vueDehors": true,
+    "vueJ2": null,
+    "titreResultats": "Explosion · abandon"
+  },
+  "erreursPage": []
+}

@@ -20,10 +20,17 @@ const cameraRegardArriere = () => { throw new Error('regard arrière activé pen
 ` + source.slice(regardDebut, regardFin);
 const debut = source.indexOf('  function rendreVue('), fin = source.indexOf('    // Le même filtre FERRO', debut);
 assert(debut >= 0 && fin > debut, 'raccord de production introuvable');
-const constantes = ['VUES_DEHORS', 'DANS_LA_ROCHE', 'CAMERAS_DEMO', 'PORTEE_VUE'].map(n => {
+// Mission X3 (éjection en piste) : les gardes que rendreVue appelle pour les vues de bord dehors.
+const fonctionX3 = nom => {
+  const d = source.indexOf('  function ' + nom + '('); assert(d >= 0, nom);
+  const f = source.indexOf('\n  }', d); assert(f > d, nom);
+  return source.slice(d, f + 4);
+};
+const constantes = ['VUES_DEHORS', 'DANS_LA_ROCHE', 'CAMERAS_DEMO', 'PORTEE_VUE', 'PS_PILOTE', 'ETAT_SUIVI_PILOTE'].map(n => {
   const ligne = source.match(new RegExp('^  const ' + n + ' = [^\\n]+;', 'm'));
   assert(ligne, n); return ligne[0];
-}).join('\n') + '\n' + source.match(/^  const ANCRAGES_CAMERAS = Object\.freeze\(\{[\s\S]*?\n  \}\);/m)[0];
+}).join('\n') + '\n' + source.match(/^  const ANCRAGES_CAMERAS = Object\.freeze\(\{[\s\S]*?\n  \}\);/m)[0] + '\n' +
+['vueDehorsVoulue', 'pilotePisteDehors', 'posePilote'].map(fonctionX3).join('\n');
 const raccord = new Function('B', 'tampons', 'reglages', 'profilDe', 'cameraTele', 'cameraPoursuite', 'cameraDemo', 'soleilDe',
   'session', 'cameraEssai', 'horlogeReelle', 'clamp', regard + '\nconst indexVue=()=>0;\n' + constantes + '\n' + source.slice(debut, fin) +
   '\nreturn { cam, vue, suivie, ps };\n}\nreturn rendreVue;');

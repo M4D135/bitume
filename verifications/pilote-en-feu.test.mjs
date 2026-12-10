@@ -202,8 +202,12 @@ test('voiture sans pilote quand il est dehors ; boule de feu plus petite que l�
 });
 
 test('branchement : pilote masqué, vues de bord dehors, boule de feu, voiture sans pilote', () => {
-  assert.match(jeu, /pilote\.dehors = !!S\.equipeStands && S\.equipeStands\.piloteDehors === k;/);
-  assert.match(jeu, /const dehors = \(vue === 'cockpit' \|\| !!ANCRAGES_CAMERAS\[vue\]\) && !!S\.equipeStands && S\.equipeStands\.piloteDehors === suivie\.id;/);
+  // Mission X3 (10/12/2026) : la condition est généralisée à « sorti au box OU sorti en piste ». Le box reste tel
+  // quel dans vueDehorsVoulue ; la piste s'y ajoute (src/pilote-piste.js, pas encore dans l'arbre : le branchement
+  // se tient sans module). Ces motifs assortissent le nouveau form, sans relâcher aucun garde du box.
+  assert.match(jeu, /pilote\.dehors = \(!!S\.equipeStands && S\.equipeStands\.piloteDehors === k\) \|\| pilotePisteDehors\(S, k\);/);
+  assert.match(jeu, /const dehors = vueDehorsVoulue\(S, vue, suivie\.id\);/);
+  assert.match(jeu, /function vueDehorsVoulue\(S, vue, id\) \{\n    if \(!\(vue === 'cockpit' \|\| !!ANCRAGES_CAMERAS\[vue\]\)\) return false;\n    if \(S\.equipeStands && S\.equipeStands\.piloteDehors === id\) return true;\n    return pilotePisteDehors\(S, id\);/);
   assert.match(jeu, /if \(dehors\) vue = 'poursuite';\n    let ps = poses\[suivie\.id\];/);
   assert.match(jeu, /B\.equipeStands\.animer\(eq, S\.tRendu, ctxEq, sortie\);\n(?:.*\n){2}      const fl = eq\.flash;\n      if \(fl && !fl\.fait\) \{\n        fl\.fait = true;\n        if \(S\.feu\) B\.feuMoteur\.exploser\(S\.feu, fl\.x, fl\.y, fl\.z, fl\.t, fl\.graine, fl\.rayon\);/);
   assert.match(voiture, /function sansPilote\(mod, ev\) \{ return !!\(ev && ev\.pilote && ev\.pilote\.dehors\); \}/);

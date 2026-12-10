@@ -1,0 +1,132 @@
+{
+  "sortie": "/home/m4d135/work/bitume-agents/x3-joueur/docs/reprise/rapports/x3-ejection-piste-20261210/preuves-joueur/captures",
+  "poses": [
+    {
+      "id": "cockpit-choc",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "ecran": "course",
+        "horloge": 40.1,
+        "age": 0.1,
+        "abandon": true,
+        "cause": "explosion",
+        "tAbandon": 40,
+        "feu": 1,
+        "scenePilote": true,
+        "piloteDehors": -1,
+        "vueDehors": false,
+        "vueJ2": null,
+        "titreResultats": "Arrivée"
+      },
+      "erreursPage": 0
+    },
+    {
+      "id": "dehors-roule",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "ecran": "course",
+        "horloge": 40.9,
+        "age": 0.9,
+        "abandon": true,
+        "cause": "explosion",
+        "tAbandon": 40,
+        "feu": 1,
+        "scenePilote": true,
+        "piloteDehors": 0,
+        "vueDehors": true,
+        "vueJ2": null,
+        "titreResultats": "Arrivée"
+      },
+      "erreursPage": 0
+    },
+    {
+      "id": "dehors-suit-pilote",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "ecran": "course",
+        "horloge": 45.5,
+        "age": 5.5,
+        "abandon": true,
+        "cause": "explosion",
+        "tAbandon": 40,
+        "feu": 1,
+        "scenePilote": true,
+        "piloteDehors": 0,
+        "vueDehors": true,
+        "vueJ2": null,
+        "titreResultats": "Arrivée"
+      },
+      "erreursPage": 0
+    },
+    {
+      "id": "partage-ejection",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "ecran": "course",
+        "horloge": 45.5,
+        "age": 5.5,
+        "abandon": true,
+        "cause": "explosion",
+        "tAbandon": 40,
+        "feu": 1,
+        "scenePilote": true,
+        "piloteDehors": 0,
+        "vueDehors": true,
+        "vueJ2": false,
+        "titreResultats": "Arrivée"
+      },
+      "erreursPage": 0
+    },
+    {
+      "id": "resultats-explosion",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "ecran": "resultats",
+        "horloge": 46.5,
+        "age": 6.5,
+        "abandon": true,
+        "cause": "explosion",
+        "tAbandon": 40,
+        "feu": 1,
+        "scenePilote": true,
+        "piloteDehors": 0,
+        "vueDehors": true,
+        "vueJ2": null,
+        "titreResultats": "Explosion · abandon"
+      },
+      "erreursPage": 0
+    },
+    {
+      "id": "resultats-entree",
+      "fatal": null,
+      "images": 1,
+      "backend": "webgl2",
+      "observation": {
+        "ecran": "resultats",
+        "horloge": 41,
+        "age": 1,
+        "abandon": true,
+        "cause": "explosion",
+        "tAbandon": 40,
+        "feu": 1,
+        "scenePilote": true,
+        "piloteDehors": 0,
+        "vueDehors": true,
+        "vueJ2": null,
+        "titreResultats": "Explosion · abandon"
+      },
+      "erreursPage": 0
+    }
+  ],
+  "echec": false
+}
