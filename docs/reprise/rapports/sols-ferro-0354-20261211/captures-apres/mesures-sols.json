@@ -1,0 +1,458 @@
+{
+ "zone": {
+  "x0": 0.05,
+  "x1": 0.95,
+  "y0": 0.55,
+  "y1": 0.95
+ },
+ "mesures": [
+  {
+   "famille": "a-plaine",
+   "pose": "prairie-mi-distance",
+   "memePose": true,
+   "empreinteAvant": "cab65ca17097ab53f9ec79628fde6eebdb1dab78a1300d53aecbb5102639cdd8",
+   "empreinteApres": "cab65ca17097ab53f9ec79628fde6eebdb1dab78a1300d53aecbb5102639cdd8",
+   "avant": {
+    "fichier": "avant--a-plaine--prairie-mi-distance.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      77.27,
+      76.72,
+      73.66
+     ],
+     "ecart": [
+      15.63,
+      15.45,
+      17.38
+     ],
+     "luminanceMoyenne": 76.53,
+     "fractionVert": 0.0659,
+     "fractionChaud": 0.009,
+     "fractionEclat": 0,
+     "luminanceP99": 154.9,
+     "luminanceMax": 163
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--a-plaine--prairie-mi-distance.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      77.27,
+      76.72,
+      73.66
+     ],
+     "ecart": [
+      15.63,
+      15.45,
+      17.38
+     ],
+     "luminanceMoyenne": 76.53,
+     "fractionVert": 0.0659,
+     "fractionChaud": 0.009,
+     "fractionEclat": 0,
+     "luminanceP99": 154.9,
+     "luminanceMax": 163
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--a-plaine--prairie-mi-distance.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     0.001,
+     0.001,
+     0
+    ],
+    "ecartMax": 73,
+    "fractionDiffSup8": 0
+   }
+  },
+  {
+   "famille": "a-plaine",
+   "pose": "prairie-lointain",
+   "memePose": true,
+   "empreinteAvant": "40e518b3d10284bdce5e94cdce8821812098e17143b5380e3cc24c858cff0755",
+   "empreinteApres": "40e518b3d10284bdce5e94cdce8821812098e17143b5380e3cc24c858cff0755",
+   "avant": {
+    "fichier": "avant--a-plaine--prairie-lointain.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      70.18,
+      70.23,
+      67.92
+     ],
+     "ecart": [
+      20.02,
+      20.31,
+      13.58
+     ],
+     "luminanceMoyenne": 69.95,
+     "fractionVert": 0.0779,
+     "fractionChaud": 0.0146,
+     "fractionEclat": 0,
+     "luminanceP99": 161,
+     "luminanceMax": 170
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--a-plaine--prairie-lointain.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      70.18,
+      70.23,
+      67.92
+     ],
+     "ecart": [
+      20.01,
+      20.3,
+      13.59
+     ],
+     "luminanceMoyenne": 69.95,
+     "fractionVert": 0.0779,
+     "fractionChaud": 0.0146,
+     "fractionEclat": 0,
+     "luminanceP99": 161,
+     "luminanceMax": 168
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--a-plaine--prairie-lointain.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     0.366,
+     0.311,
+     0.202
+    ],
+    "ecartMax": 124,
+    "fractionDiffSup8": 0.0077
+   }
+  },
+  {
+   "famille": "a-plaine",
+   "pose": "controle-repetition",
+   "memePose": true,
+   "empreinteAvant": "285e27793d0d707ff506d05cd87a5a8c879d3bff62fc612f66f1f5339edde7be",
+   "empreinteApres": "285e27793d0d707ff506d05cd87a5a8c879d3bff62fc612f66f1f5339edde7be",
+   "avant": {
+    "fichier": "avant--a-plaine--controle-repetition.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      77.33,
+      76.74,
+      73.73
+     ],
+     "ecart": [
+      15.62,
+      15.44,
+      17.3
+     ],
+     "luminanceMoyenne": 76.57,
+     "fractionVert": 0.0633,
+     "fractionChaud": 0.0097,
+     "fractionEclat": 0,
+     "luminanceP99": 154.9,
+     "luminanceMax": 163
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--a-plaine--controle-repetition.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      77.33,
+      76.74,
+      73.72
+     ],
+     "ecart": [
+      15.62,
+      15.45,
+      17.3
+     ],
+     "luminanceMoyenne": 76.57,
+     "fractionVert": 0.0633,
+     "fractionChaud": 0.0097,
+     "fractionEclat": 0,
+     "luminanceP99": 154.9,
+     "luminanceMax": 163
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--a-plaine--controle-repetition.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     0.003,
+     0.002,
+     0.002
+    ],
+    "ecartMax": 45,
+    "fractionDiffSup8": 0.0001
+   }
+  },
+  {
+   "famille": "b-cimes",
+   "pose": "cimes-strates",
+   "memePose": true,
+   "empreinteAvant": "8bb9b3ec276ea7478f2dcb4a9e2cc75c940a8452d816171dd30f04d935be7765",
+   "empreinteApres": "8bb9b3ec276ea7478f2dcb4a9e2cc75c940a8452d816171dd30f04d935be7765",
+   "avant": {
+    "fichier": "avant--b-cimes--cimes-strates.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      112.26,
+      118.12,
+      134.06
+     ],
+     "ecart": [
+      32.29,
+      31.89,
+      32.59
+     ],
+     "luminanceMoyenne": 118.19,
+     "fractionVert": 0,
+     "fractionChaud": 0.0114,
+     "fractionEclat": 0,
+     "luminanceP99": 178.7,
+     "luminanceMax": 198
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--b-cimes--cimes-strates.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      113.94,
+      119.7,
+      135.34
+     ],
+     "ecart": [
+      34.14,
+      33.75,
+      33.91
+     ],
+     "luminanceMoyenne": 119.76,
+     "fractionVert": 0,
+     "fractionChaud": 0.0107,
+     "fractionEclat": 0,
+     "luminanceP99": 184.8,
+     "luminanceMax": 202
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--b-cimes--cimes-strates.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     1.721,
+     1.629,
+     1.318
+    ],
+    "ecartMax": 71,
+    "fractionDiffSup8": 0.0197
+   }
+  },
+  {
+   "famille": "b-cimes",
+   "pose": "cimes-neige-roche",
+   "memePose": true,
+   "empreinteAvant": "00b17a9f78115093682cb828083455a12c695abc7477e45952edb8adf39eab5c",
+   "empreinteApres": "00b17a9f78115093682cb828083455a12c695abc7477e45952edb8adf39eab5c",
+   "avant": {
+    "fichier": "avant--b-cimes--cimes-neige-roche.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      151.62,
+      159.93,
+      177.88
+     ],
+     "ecart": [
+      37.15,
+      36.93,
+      38.12
+     ],
+     "luminanceMoyenne": 159.49,
+     "fractionVert": 0,
+     "fractionChaud": 0.0004,
+     "fractionEclat": 0,
+     "luminanceP99": 189.1,
+     "luminanceMax": 194
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--b-cimes--cimes-neige-roche.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      155.24,
+      163.23,
+      180.18
+     ],
+     "ecart": [
+      37.42,
+      37.12,
+      37.92
+     ],
+     "luminanceMoyenne": 162.78,
+     "fractionVert": 0,
+     "fractionChaud": 0.0003,
+     "fractionEclat": 0,
+     "luminanceP99": 191.7,
+     "luminanceMax": 196
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--b-cimes--cimes-neige-roche.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     3.71,
+     3.372,
+     2.342
+    ],
+    "ecartMax": 68,
+    "fractionDiffSup8": 0.0235
+   }
+  },
+  {
+   "famille": "c-marseille",
+   "pose": "marseille-sable-terre",
+   "memePose": true,
+   "empreinteAvant": "85b83b55cb5836d4ba62f027dddc745ec15d3a9f87903a3bf714257178eb17e0",
+   "empreinteApres": "85b83b55cb5836d4ba62f027dddc745ec15d3a9f87903a3bf714257178eb17e0",
+   "avant": {
+    "fichier": "avant--c-marseille--marseille-sable-terre.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      87.51,
+      86.09,
+      89.67
+     ],
+     "ecart": [
+      47.92,
+      45.3,
+      40.17
+     ],
+     "luminanceMoyenne": 86.93,
+     "fractionVert": 0,
+     "fractionChaud": 0.0352,
+     "fractionEclat": 0,
+     "luminanceP99": 223.9,
+     "luminanceMax": 228
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--c-marseille--marseille-sable-terre.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      87.51,
+      86.09,
+      89.67
+     ],
+     "ecart": [
+      47.92,
+      45.29,
+      40.17
+     ],
+     "luminanceMoyenne": 86.93,
+     "fractionVert": 0,
+     "fractionChaud": 0.0352,
+     "fractionEclat": 0,
+     "luminanceP99": 223.9,
+     "luminanceMax": 228
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--c-marseille--marseille-sable-terre.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     0.012,
+     0.009,
+     0.006
+    ],
+    "ecartMax": 11,
+    "fractionDiffSup8": 0
+   }
+  },
+  {
+   "famille": "c-marseille",
+   "pose": "marseille-corniche",
+   "memePose": true,
+   "empreinteAvant": "8ac0aee0ccf0445fbc8b868487ea767a813d6c3a48f8e0ba880596172c3a66b0",
+   "empreinteApres": "8ac0aee0ccf0445fbc8b868487ea767a813d6c3a48f8e0ba880596172c3a66b0",
+   "avant": {
+    "fichier": "avant--c-marseille--marseille-corniche.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      84.86,
+      81.32,
+      83.94
+     ],
+     "ecart": [
+      28.1,
+      26.48,
+      26.49
+     ],
+     "luminanceMoyenne": 82.68,
+     "fractionVert": 0,
+     "fractionChaud": 0.1096,
+     "fractionEclat": 0,
+     "luminanceP99": 166.4,
+     "luminanceMax": 192
+    },
+    "statsEnPage": null
+   },
+   "apres": {
+    "fichier": "apres--c-marseille--marseille-corniche.png",
+    "stats": {
+     "n": 331776,
+     "moyenne": [
+      84.86,
+      81.32,
+      83.94
+     ],
+     "ecart": [
+      28.1,
+      26.48,
+      26.49
+     ],
+     "luminanceMoyenne": 82.68,
+     "fractionVert": 0,
+     "fractionChaud": 0.1096,
+     "fractionEclat": 0,
+     "luminanceP99": 166.4,
+     "luminanceMax": 192
+    },
+    "statsEnPage": null
+   },
+   "difference": {
+    "fichier": "diff--c-marseille--marseille-corniche.png",
+    "pixels": 331776,
+    "ecartMoyenParCanal": [
+     0,
+     0,
+     0
+    ],
+    "ecartMax": 1,
+    "fractionDiffSup8": 0
+   }
+  }
+ ]
+}
