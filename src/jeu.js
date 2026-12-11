@@ -2432,7 +2432,7 @@
   // résultats (bas-côté ou 6 s au plus tard, Entrée pour passer) tiennent sans elle.
   function creerScenePilotePiste(S) {
     if (S.pilotePiste || !B.pilotePiste || typeof B.pilotePiste.creer !== 'function' || !scene) return S.pilotePiste || null;
-    S.pilotePiste = creationTardive('pilotePiste', B.pilotePiste.creer(S.course, scene.decor));
+    S.pilotePiste = creationTardive('pilotePiste', B.pilotePiste.creer(S.course.c, scene.decor));
     return S.pilotePiste;
   }
 
@@ -4027,6 +4027,7 @@
     B.feuMoteur.lumieres(S.feu, co.voitures, poses, S.tRendu, L);
     B.feuMoteur.lumieresExplosions(S.feu, S.tRendu, oeil, L);
     if (S.equipeStands && B.equipeStands) B.equipeStands.lumieres(S.equipeStands, S.tRendu, L);
+    if (S.pilotePiste && B.pilotePiste && typeof B.pilotePiste.lumieres === 'function') B.pilotePiste.lumieres(S.pilotePiste, S.tRendu, L);
     if (!L.length) return tunnel;
     if (tunnel) for (let i = 0; i < tunnel.length; i++) L.push(tunnel[i]);
     return L;
@@ -5277,8 +5278,10 @@
     // des mécaniciens, ses flammes étant celles des mécaniciens en feu. Le module n'est pas encore là : rien ne
     // se passe tant qu'il n'existe pas (l'épave solide et les résultats tiennent sans lui).
     if (B.pilotePiste && S.pilotePiste && typeof B.pilotePiste.animer === 'function' && S.type !== 'vitrine') {
-      const ctxPp = S.pilotePisteVue || (S.pilotePisteVue = creationTardive('contextePilotePiste', { course: null, poses: null, nuit: 0, cameraPos: null, visible: true }));
+      const ctxPp = S.pilotePisteVue || (S.pilotePisteVue = creationTardive('contextePilotePiste', { course: null, poses: null, nuit: 0, cameraPos: null, visible: true, sol: null }));
       ctxPp.course = co; ctxPp.poses = poses; ctxPp.nuit = S.nature?.ambiance?.nuit || 0; ctxPp.cameraPos = cam.pos; ctxPp.visible = toutesVues;
+      ctxPp.sol = typeof scene.decor?.sol === 'function' ? scene.decor.sol : null;
+      if (typeof B.pilotePiste.suivre === 'function') B.pilotePiste.suivre(S.pilotePiste, S.tRendu, ctxPp);
       B.pilotePiste.animer(S.pilotePiste, S.tRendu, ctxPp, sortie);
     }
     // Animaux des abords : poses du cerveau interpolées à l'instant affiché des voitures (même horloge de course,

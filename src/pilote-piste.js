@@ -32,6 +32,12 @@
      B.pilotePiste.lumieres(mgr, t, sortie) les lampes des pilotes en feu (même format que
                                              B.equipeStands.lumieres) ;
      B.pilotePiste.terminer(mgr)             fin de séance : ferme toutes les scènes ;
+     B.pilotePiste.position(mgr, id)         lecture pour la caméra qui suit : [x, y, z] du pilote (tampon unique,
+                                             rendu séquentiel) ou null (pas de scène posée — la caméra reste sur la
+                                             voiture) ; lecture de l'état de la dernière image animée, sans recopie ;
+     B.pilotePiste.cap(mgr, id)              cap du pilote (atan2 de sa direction), NaN sans scène posée ;
+     B.pilotePiste.auBasCote(mgr, id)        vrai quand le pilote a atteint sa place d'arrêt (phase « il regarde
+                                             l'épave ») — les résultats s'ouvrent dès ce moment ;
      ctx = { course, sol?, cameraPos?, visible?, detail? } — sol : (x, z) → hauteur du terrain du décor ;
      detail : false impose la figure simplifiée (palier bas), absent : détail selon la distance caméra.
    Logique pure, testée dans Node (verifications/x3-pilote-figure.test.mjs). */
@@ -102,7 +108,7 @@
   function nouvelleScene(mgr) {
     const m=figure.creerPilote();
     figure.habiller(m,null);   // la figure du pilote, sans outil : pièces, casque, langues, braises, fumée, lampe
-    return {mgr,actif:false,id:-1,t0:0,g:0,v:null,c:mgr.circuit,sol:null,m,
+    return {mgr,actif:false,id:-1,t0:0,pEd:NaN,g:0,v:null,c:mgr.circuit,sol:null,m,
       plan:{bornes:new Float64Array(7),sEpave:0,dEpave:0,cote:1,sensRoule:1,fleche:0,portee:0,depage:0,avant:0,
         sVol:0,dVol:0,sDebout:0,dDebout:0,sArret:0,dArret:0,longueur:0,capVol:0,capPas:0,capRegard:0,dMarche:0,
         tVol:0,tRoule:0,tCouche:0,tPret:0,tTitube:0,tArrive:0,finRel:0},
@@ -124,7 +130,7 @@
     return v&&v.id===id?v:null;
   }
   function fermer(sc) {
-    sc.actif=false;sc.id=-1;sc.v=null;
+    sc.actif=false;sc.id=-1;sc.v=null;sc.pEd=NaN;
   }
 
   // Le trajet (droit en s, d) de (s0, d0) à (s1, d1) coupe-t-il la trajectoire de course (c.ligne) ? Le signe de
@@ -376,6 +382,7 @@
     for(const sc of mgr.scenes){
       if(!sc.actif)continue;
       const pli=poser(sc,t);
+      sc.pEd=t;
       const o=ctx?.cameraPos;
       const d2=o?(o[0]-sc.m.x)**2+(o[1]-sc.m.y)**2+(o[2]-sc.m.z)**2:0;
       if(d2>SCENE.portee*SCENE.portee)continue;
@@ -401,6 +408,37 @@
     mgr.piloteDehors=-1;mgr.terminer=true;
   }
 
-  B.pilotePiste={SCENE,creer,suivre,animer,lumieres,terminer,mulberry32,graineScene,hauteurSol};
+  // --- Lectures pour src/jeu.js (intégration mission X3) : la caméra qui suit le pilote éjecté et l'ouverture
+  // des résultats lisent l'état de la dernière image animée (sc.pEd), sans recopie ni allocation — tampon unique
+  // pour position, le rendu étant séquentiel (même protocole que les tampons de jeu.js).
+  function sceneDe(mgr,id) {
+    if(!mgr)return null;
+    for(const sc of mgr.scenes)if(sc.actif&&sc.id===id)return sc;
+    return null;
+  }
+  const LECTURE=[0,0,0];
+  function position(mgr,id) {
+    const sc=sceneDe(mgr,id);
+    if(!sc||!Number.isFinite(sc.pEd))return null;
+    const m=sc.m;
+    if(!Number.isFinite(m.x)||!Number.isFinite(m.y)||!Number.isFinite(m.z))return null;
+    LECTURE[0]=m.x;LECTURE[1]=m.y;LECTURE[2]=m.z;
+    return LECTURE;
+  }
+  function cap(mgr,id) {
+    const sc=sceneDe(mgr,id);
+    if(!sc||!Number.isFinite(sc.pEd))return NaN;
+    const m=sc.m;
+    if(!Number.isFinite(m.fx)||!Number.isFinite(m.fz))return NaN;
+    return Math.atan2(m.fz,m.fx);
+  }
+  function auBasCote(mgr,id) {
+    const sc=sceneDe(mgr,id);
+    if(!sc||!Number.isFinite(sc.pEd))return false;
+    const P=sc.plan;
+    return Number.isFinite(P.tArrive)&&sc.pEd-sc.t0>=P.tArrive;
+  }
+
+  B.pilotePiste={SCENE,creer,suivre,animer,lumieres,terminer,position,cap,auBasCote,mulberry32,graineScene,hauteurSol};
 })(globalThis.BITUME=globalThis.BITUME||{});
 if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.BITUME.pilotePiste;

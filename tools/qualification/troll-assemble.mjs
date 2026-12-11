@@ -134,7 +134,9 @@ function creerFabrique(modules) {
     ${maths}
     ${declarations}
     ${ecouteurs}
-    ${['choixTrollLocaux', 'activerSon', 'musiqueEcran', 'appliquerVolumes', 'consommerTroll', 'melange', 'remplirPilote'].map(n => fonction(source, n)).join('\n')}
+    // Mission X3 (éjection en piste) : remplirPilote lit pilotePisteDehors et l'écouteur clavier lit
+    // touchePasserResultats — deux fonctions ajoutées à jeu.js, à extraire comme les autres.
+    ${['choixTrollLocaux', 'activerSon', 'musiqueEcran', 'appliquerVolumes', 'consommerTroll', 'melange', 'remplirPilote', 'pilotePisteDehors', 'touchePasserResultats'].map(n => fonction(source, n)).join('\n')}
     const S = session = { type: 'duo', course, expressions: ${creation}, trollEvenement: ${sortieEvenement}, trollAudio: ${sortieAudio} };
     ${initLocaux}
     const poses = course.voitures.map(v => ({ x: v.progression, y: 0, z: 0, cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, rebond: [0,0,0,0] }));
