@@ -222,16 +222,26 @@ test('branchement : pilote masqué, vues de bord dehors, boule de feu, voiture s
 // extraction (script consigné dans docs/reprise/rapports/x3-ejection-piste-20261210/preuves-pilote/outils/) :
 // quatre arrêts en feu rejoués à 120 images par seconde ; à chaque image, l'id dehors, les lampes et toutes les
 // pièces de animer (forme, positions, rotations, tailles, couleurs, alpha, emissif, drapeaux feu/fumée/étincelle).
+// DEUX références par architecture (arm64 et x64) : le rendu du box n'est pas bit-à-bit identique entre
+// architectures — les builds Node (même version de V8) diffèrent d'un ULP sur certaines transcendantes
+// (Math.asin : 19 entrées déterministes sur 2 000 différentes entre arm64 et x64), ce qui déplace la rotation
+// des dalles (equipe-stands.js, xyz(dalle.r, atan2, asin, atan2)) et tout le flux. Preuve : x86_64 sous docker
+// (node:24.24.0), empreinte identique au « actual » de la CI (run 48685140606), et diagnostic image par image
+// (docs/reprise/rapports/x3-ejection-piste-20261210/DIAGNOSTIC-ARCHITECTURE.md). Le garde reste exact : une
+// référence enregistrée par architecture, comparée bit à bit ; une autre architecture doit enregistrer les siennes.
 const EMPREINTES_BOX = [
-  { feu: 1, k: 2, duree: 12, type: null, sha: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a' },
-  { feu: .45, k: 5, duree: 12, type: null, sha: 'cdaf97446357a02eeb13ac50eaa7e00ea8325ce4d9573545b83178019c65f9be' },
-  { feu: 1, k: 2, duree: 12, type: '205', sha: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a' },
-  { feu: .9, k: 0, duree: 9.5, type: null, sha: 'b5f6bfea7313507e154d0cb6f6937fad30e9c935c21bfb74a353f53470db0e4e' }
+  { feu: 1, k: 2, duree: 12, type: null, sha: { arm64: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a', x64: 'c5f4e8eabcab4675a76f806d749cb40962c8828118fb44c11055ecc37e958968' } },
+  { feu: .45, k: 5, duree: 12, type: null, sha: { arm64: 'cdaf97446357a02eeb13ac50eaa7e00ea8325ce4d9573545b83178019c65f9be', x64: 'e98b7d8ac4360cacc92058fe6da3de8c44a18edfb717cb568fe9a74d6b3fd4bc' } },
+  { feu: 1, k: 2, duree: 12, type: '205', sha: { arm64: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a', x64: 'c5f4e8eabcab4675a76f806d749cb40962c8828118fb44c11055ecc37e958968' } },
+  { feu: .9, k: 0, duree: 9.5, type: null, sha: { arm64: 'b5f6bfea7313507e154d0cb6f6937fad30e9c935c21bfb74a353f53470db0e4e', x64: '50708d920ff5314827b7961eecb22729f9aff11e9eddf926560be218b2d0e0fb' } }
 ];
 const empreintePiece = o => [o.shape, o.p, o.r, o.s, o.color ?? null, o.alpha ?? 0, o.emissive ?? 0,
   o.fxFire ? 1 : 0, o.fxSmoke ? 1 : 0, o.fxSpark ? 1 : 0];
 
 test('box inchangé : les mêmes bits après extraction de l\'assistant du pilote', () => {
+  const arch = process.arch;
+  assert(arch === 'arm64' || arch === 'x64',
+    'empreintes du box enregistrées pour arm64 et x64 seulement — cette machine (' + arch + ') doit enregistrer ses propres empreintes (méthode : preuves-pilote/outils/, DIAGNOSTIC-ARCHITECTURE.md)');
   for (const { feu, k, duree, type, sha } of EMPREINTES_BOX) {
     const h = createHash('sha256');
     arret(feu, { k, duree, type, fps: 120, chaque(eq, tt, sortie) {
@@ -242,7 +252,7 @@ test('box inchangé : les mêmes bits après extraction de l\'assistant du pilot
       for (const o of sortie) h.update(JSON.stringify(empreintePiece(o)) + '|');
       h.update('\n');
     } });
-    assert.equal(h.digest('hex'), sha, 'arrêt feu ' + feu + ', k ' + k + (type ? ' (' + type + ')' : '') +
+    assert.equal(h.digest('hex'), sha[arch], 'arrêt feu ' + feu + ', k ' + k + (type ? ' (' + type + ')' : '') +
       ' : le box a changé de bits après l\'extraction');
   }
 });
