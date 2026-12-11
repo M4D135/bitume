@@ -20,14 +20,14 @@
     "sujet": "Mission X3 : pilote éjecté en piste (chocs fatals) — cœur, scène pilote-piste, câblage joueur ; recompilation d'intégration",
     "build_sha256": "ab53a044a53c9fa3997b5a317a2038675c8b1d309b9e639ff948d72ad706cebb",
     "rapport": "docs/reprise/rapports/x3-ejection-piste-20261210/",
-    "deploie_par_ce_lot": false,
-    "banc": "Suites Node Spark (337/337 sous BITUME_HTML), captures WebGL2/WebGPU logiciel. Qualification GitHub en cours (run 48683061964 rouge lot 3, non reproduit localement)."
+    "deploie_par_ce_lot": true,
+    "banc": "Suites Node Spark 337/337 sous BITUME_HTML + docker x86_64 (empreintes box par architecture). Qualification GitHub 48690259944 verte sur 79b394b1 ; déployée depuis le Spark, sha256 ab53a044a53c9fa3 vérifié sur la page servie et /salon/sante."
   },
   "date": "2026-12-10",
   "etat_courant": {
     "version_courante": "0.2.462",
     "version_candidate": "0.2.462",
-    "version_publiee_signalee": "0.2.461",
+    "version_publiee_signalee": "0.2.462",
     "source_version_en_ligne": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
     "physique": "p64",
     "physique_205": "205-g2",
@@ -37,7 +37,7 @@
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "6770f309",
+    "commit_base": "79b394b128bbe7c92061d91794b290f1b469ffb8",
     "commit_sources_candidate": "abab6c9ba7ed71739ef54080cf1f52e83c2877f2",
     "branche_candidate": "main",
     "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
