@@ -113,6 +113,8 @@ verifier('bandes sous les roues arrière, prolongées en ligne droite', () => {
   // 2 s à 40 m/s : 80 m par roue, en bandes de 6 m au plus
   assert.ok(actives.length >= 2 * 13 && actives.length <= 2 * 16, 'bandes : ' + actives.length);
   for (const b of actives) {
+    assert.equal(b.objet.shape, 'empreinte-pneu');
+    assert.equal(b.objet.fxRubber, true);
     assert.ok(Math.abs(Math.abs(b.z0) - B.voiture.ROUES[2].z * -1) < 1e-6 || Math.abs(Math.abs(b.z0) - Math.abs(B.voiture.ROUES[2].z)) < 1e-6, 'sous une roue arrière : z ' + b.z0);
     assert.ok(Math.abs(b.y0 - .018) < 1e-6, 'posée sur la piste');
     assert.ok(b.objet.s[2] > .3 && b.objet.s[2] < .4, 'largeur du pneu arrière');
