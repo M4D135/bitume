@@ -57,6 +57,18 @@
   const DETTE = .1, DETTE_MAX = 2;         // part de la dette rendue par image, dette comptée au plus (ms)
   const FENETRE = 1500, SEUIL = .12;       // part d'images ratées tolérée sur la fenêtre de décision
   const PLANCHER = 1000 / 24, K_MAX = 6;   // jamais sous 24 images par seconde environ
+  // DIAGNOSTIC régularité (démande David du 12/12/2026, chutes à 23 FPS en Démo Descente des freins
+  // chauds, vue bord de piste) : simulation de preuve sur ce module (RAF synthétiques, 60 Hz propre puis
+  // coupure transitoire de deux périodes pendant 2 s, puis 60 Hz propre) — après la coupure le diviseur
+  // monte à 2 (30 images par seconde) et ne revient à 1 qu'après environ 32 s : REGULARITE exige 20 s de
+  // régularité parfaite, chaque image ratée remet C.regulier à zéro (une coupure de caméra suffit), et
+  // ECHECS = 3 essais ratés ferment le retour pour la séance. Sur une démo faite de coupures, le verrou
+  // de demi-heure est injustifié. Correction candidate évaluée puis REJETÉE dans cette session : essai de
+  // retour permis par la fenêtre de décision propre (1 500 ms sans images ratées en masse) plus la preuve
+  // que la machine avait tenu k = 1 proprement — mais elle heurte le contrat verrouillé « écran bridé
+  // pendant que k > 1 » (verifications/cadence.test.mjs:422), dont le modèle de machine lente (gpu par
+  // image dans le harnais des tests) ne se reproduit pas hors harnais ; sans ce harnais ici, aucune
+  // correction sûre n'est livrable : diagnostic seul, production et cibles explicites 30/60/120 inchangées.
   const REGULARITE = 20000;     // ms de régularité parfaite avant un essai de retour
   const ESSAI = 1000, ESSAI_RATEES = 2, ECHECS = 3, PART_TRAVAIL = .4, RECHUTE = 10000;
   const PHASE = .999;           // phase de l'accumulateur au verrou : l'image montre l'état le plus récent
