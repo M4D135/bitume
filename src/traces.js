@@ -20,6 +20,13 @@
 (function (B) {
   'use strict';
 
+  // Une empreinte se couche sur le plan de contact de la roue. Ses deux triangles partagent la normale.
+  const normaleTrace = [0, 1, 0];
+  const coinsTrace = [[-.5, 0, -.5], [-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5]];
+  globalThis.FRender?.forme?.('empreinte-pneu', [
+    [coinsTrace[0], coinsTrace[1], coinsTrace[2], normaleTrace, normaleTrace, normaleTrace],
+    [coinsTrace[0], coinsTrace[2], coinsTrace[3], normaleTrace, normaleTrace, normaleTrace]
+  ]);
   const BANDES = 512, FUMEES = 48, ETINCELLES = 48, PAS = 1 / 30, VIE_TRACE = 24;
   const SEUIL_TRACE = .35, SEUIL_FUMEE = .6;     // glisse d'une roue (0 à 1) où naissent la gomme et la fumée
   const PORTEE = 160, VUE = 190;                  // m : voitures prises autour de celle que l'on regarde ; bandes dessinées
@@ -92,7 +99,7 @@
       bandes.push(former({
         actif: false, age: 0, a0: 0, gen: 0, larg: .3, roulis: 0, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0,
         contact: false, nx: 0, ny: 1, nz: 0,
-        objet: { shape: 'box', p: [0, 0, 0], s: [1, EPAISSEUR, .3], r: [0, 0, 0], fx: true, fxPriority: 'hazard', alpha: 0, color: GOMME }
+        objet: { shape: 'empreinte-pneu', fxRubber: true, p: [0, 0, 0], s: [1, EPAISSEUR, .3], r: [0, 0, 0], fx: true, fxPriority: 'hazard', alpha: 0, color: GOMME }
       }, NOMBRES_BANDE));
     }
     const particules = (k, forme, couleur, emissive) => Array.from({ length: k }, () => former({
@@ -344,7 +351,7 @@
     placer(b);
   }
 
-  // Boîte plate couchée de l'un à l'autre bout, au dévers du contact ou de la voiture
+  // Empreinte couchée de l'un à l'autre bout, au dévers du contact ou de la voiture
   function placer(b) {
     const dx = b.x1 - b.x0, dy = b.y1 - b.y0, dz = b.z1 - b.z0, lh = Math.sqrt(dx * dx + dz * dz), o = b.objet;
     const longueur = Math.sqrt(lh * lh + dy * dy);

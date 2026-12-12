@@ -59,6 +59,23 @@ verifier('neuf circuits en mode organique : pyramides au désert, zéro rocher c
     assert(decor.lieux && Array.isArray(decor.lieux.marqueurs), spec.id + ' : lieux absents');
     assert(decor.lieux.marqueurs.length >= spec.minLieux, spec.id + ' : marqueurs insuffisants (' + decor.lieux.marqueurs.length + ')');
 
+    if (spec.cimes) {
+      // Un raccord intérieur ne doit pas dessiner la limite d'une bande de triangulation.
+      let raccords = 0;
+      for (const n of decor.nappes.filter(n => n.surfaceType === 'accotement')) {
+        const s = n.sommets, pigments = new Map();
+        for (let k = 0; k < s.length; k += 13) {
+          if (s[k + 9] !== 21.125) continue;
+          const position = s.subarray(k, k + 3).join();
+          const teinte = s.subarray(k + 10, k + 13).join();
+          if (pigments.has(position)) {
+            assert.equal(teinte, pigments.get(position), 'continuité du pigment en position ' + position);
+            raccords++;
+          } else pigments.set(position, teinte);
+        }
+      }
+      assert(raccords > 0, 'le contrôle traverse au moins une bande intérieure');
+    }
     // Aucun triangle de terrain à matière mixte (pas de liseré métallique/carré sur les pentes)
     for (const n of decor.nappes) if (n.surfaceType === 'terrain') {
       const s = n.sommets, idx = n.indices;

@@ -477,10 +477,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         }
         return col;
       }
-    function pigmentRoute(couleur, d, type, ageG, ageD, raccord) {
+    function pigmentRoute(couleur, d, type, ageG, ageD, raccord, ligne) {
       const exposition = lisse(.38, 1, Math.abs(d) / w) * (d < 0 ? ageG : ageD);
+      const gomme = type === 'asphalte' && ligne !== undefined ? .26 * Math.exp(-((((enrobe === 1 ? 0 : d) - ligne) / 1.7) ** 2)) : 0;
       const ton = type === 'ligne' ? .94 - .21 * exposition : 1.10 - .27 * raccord + .115 * exposition;
-      return [couleur[0] * ton * (1 + .033 * exposition), couleur[1] * ton, couleur[2] * ton * (1 - .044 * exposition)];
+      return [couleur[0] * (1 - gomme) * ton * (1 + .033 * exposition), couleur[1] * (1 - gomme) * ton,
+        couleur[2] * (1 - gomme * 1.04) * ton * (1 - .044 * exposition)];
     }
     const reliefBords = [{}, {}];
     const premA = new Int32Array(bandes.length), premB = new Int32Array(bandes.length);
@@ -522,7 +524,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const raccordEnrobe = organique ? lisse(.46,.53,usine) : 0;
         const ageG = organique ? bruit(distance/37, 11, c.graine+1031) : 0;
         const ageD = organique ? bruit(distance/45, 17, c.graine+1031) : 0;
-        let dernierBord = NaN, derniereCouleur;
+        let dernierBord = NaN, derniereCouleur, pigmentEnrobe;
         const vib = c.vibreur[f.i], tranche = Math.floor(distance / 4) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
@@ -550,12 +552,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const q = bandes[b][2], de = 2 * w - .6;
             d0 = q === 0 ? -w + .3 : -w + .3 + de * q / enrobe; d1 = q === enrobe - 1 ? w - .3 : -w + .3 + de * (q + 1) / enrobe;
             y0 = (f.y - Math.max(-w,Math.min(w,d0)) * tanDevers); y1 = (f.y - Math.max(-w,Math.min(w,d1)) * tanDevers); mat = matAsphalte; col = couleurEnrobe;
-            // Gomme de la trajectoire idéale (mission du 6 décembre 2026, mode organique) : l'asphalte fonce
-            // là où les pneus passent, ligne de circuit.js. Hors mode organique, la chaussée reste uniforme.
-            if (organique && c.ligne) {
-              const g = Math.exp(-((((d0 + d1) / 2 - c.ligne[f.i]) / 1.7) ** 2));
-              if (g > .02) { const l = 1 - .26 * g; col = [col[0] * l, col[1] * l * .99, col[2] * l * .97]; }
-            }
           }
           else {
             const bord = cote < 0 ? -1 : 1, limite = cote < 0 ? limG : limD, yBord = (f.y - bord * w * tanDevers);
@@ -676,8 +672,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           if (organique && (type === 'asphalte' || type === 'ligne')) {
             // Une réfection récente a moins de granulats mis à nu. La peinture
             // s’use différemment sur les deux rives et garde son contraste de nuit.
-            col0 = pigmentRoute(col0, d0, type, ageG, ageD, raccordEnrobe);
-            col1 = pigmentRoute(col1, d1, type, ageG, ageD, raccordEnrobe);
+            const ligne = c.ligne?.[f.i];
+            // Les bandes d’enrobé consécutives partagent le pigment du sommet commun, gomme comprise.
+            col0 = type === 'asphalte' && bandes[b][2] > 0 ? pigmentEnrobe : pigmentRoute(col0, d0, type, ageG, ageD, raccordEnrobe, ligne);
+            col1 = pigmentRoute(col1, d1, type, ageG, ageD, raccordEnrobe, ligne);
+            if (type === 'asphalte') pigmentEnrobe = col1;
           }
           // Lot G : transition gravier/terre douce en rive d'enrobé (bord sans vibreur)
           if (organique && type === 'bord' && !col) {
