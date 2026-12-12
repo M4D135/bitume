@@ -360,6 +360,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     const uniform = device.createBuffer({size: u.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
     const shared = FRender.shared, index = shared.lotViewState(), rang = new WeakMap(), retenus = [];
     let instances = new WeakMap(), ancien, atlas, groupe, lots, masque, precedent, taille = 0, donnees, tampon, conditions, meteo, forceVent, photo, environnement;
+    let generation = 0, image = 0, debutModifie = Infinity, finModifiee = 0;
     const raccords = [], groupesRaccord = [], lotsTransition = [];
     const paquetRaccord = {values: new Float32Array(0), groups: [], version: 0};
     let donneesRaccord = new Float32Array(0);
@@ -378,7 +379,11 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         u.set(meteo.sunColor, 24); u[27] = meteo.values[0]; u.set(ciel.c0, 28); u.set(meteo.fog, 32); u[35] = meteo.fogDensity;
         u.set(ciel.c1, 36); u[39] = photo; u.set(ciel.c2, 40); u[43] = 1 / Math.max(1, v.focale);
         u.set(meteo.ambient, 44); u.set(meteo.skyTop, 48); u.set(meteo.skyBottom, 52);
-        device.queue.writeBuffer(uniform, 0, u); device.queue.writeBuffer(tampon, 0, donnees, 0, mesure.arbres * flottantsInstance);
+        device.queue.writeBuffer(uniform, 0, u);
+        if (finModifiee > debutModifie) {
+          device.queue.writeBuffer(tampon, debutModifie * 4, donnees, debutModifie, finModifiee - debutModifie);
+          debutModifie = Infinity; finModifiee = 0;
+        }
         p.setPipeline(m.pipeline(v.msaa || 1)); p.setBindGroup(0, groupe); p.setVertexBuffer(0, tampon); p.draw(4, mesure.arbres);
         return {appels: (autre?.appels || 0) + 1, triangles: (autre?.triangles || 0) + mesure.triangles, instances: (autre?.instances || 0) + mesure.arbres};
       }
@@ -434,6 +439,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         }
       }
       if (compte > taille) {
+        generation++; debutModifie = Infinity; finModifiee = 0;
         taille = 2 ** Math.ceil(Math.log2(compte)); donnees = new Float32Array(taille); tampon?.destroy();
         tampon = device.createBuffer({size: donnees.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST});
       }
@@ -441,9 +447,19 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       // écarte les fragments cachés. En mono-échantillon, le mélange alpha veut l'ordre inverse.
       const msaa = (rendu.gpu.samples || 1) > 1;
       retenus.sort((a, b) => msaa ? a.distance - b.distance : b.distance - a.distance);
+      image++;
       let offset = 0;
       for (const e of retenus) {
         const bloc = e.bloc;
+        const fin = offset + e.nombreOcta * flottantsInstance;
+        // Les rangs sont permanents : à nombre égal, les mêmes arbres occupent les
+        // mêmes places. Le vent, le soleil et la caméra passent par les uniformes.
+        const present = bloc.image === image - 1 && bloc.generation === generation &&
+          bloc.offset === offset && bloc.nombre === e.nombreOcta;
+        bloc.image = image;
+        if (present) { offset = fin; continue; }
+        bloc.generation = generation; bloc.offset = offset; bloc.nombre = e.nombreOcta;
+        debutModifie = Math.min(debutModifie, offset); finModifiee = Math.max(finModifiee, fin);
         if (e.nombreOcta === bloc.rangs.length) { donnees.set(bloc.instances, offset); offset += bloc.instances.length; }
         else for (let i = 0; i < bloc.rangs.length; i++) if (bloc.selection[i]) {
           for (let k = 0; k < flottantsInstance; k++) donnees[offset++] = bloc.instances[i * flottantsInstance + k];

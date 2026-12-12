@@ -15,7 +15,7 @@ function gpuFactice(samples = 4) {
   globalThis.GPUTextureUsage = {RENDER_ATTACHMENT: 1, TEXTURE_BINDING: 2};
   globalThis.GPUBufferUsage = {VERTEX: 1, UNIFORM: 2, COPY_DST: 4};
   const pipelines = [], ecritures = [], modules = [];
-  const passe = {setPipeline() {}, setBindGroup() {}, setVertexBuffer() {}, draw() {}, end() {}};
+  const passe = {setPipeline() {}, setBindGroup() {}, setVertexBuffer(i,tampon) {this.tampon=tampon;}, draw() {}, end() {}};
   const device = {
     createShaderModule(d) { modules.push(d); return d; },
     createBindGroupLayout(d) { return d; }, createPipelineLayout(d) { return d; },
@@ -25,6 +25,7 @@ function gpuFactice(samples = 4) {
     createBuffer(d) { const data = new ArrayBuffer(d.size); return {...d, getMappedRange() { return data; }, unmap() {}, destroy() {}}; },
     createCommandEncoder() { return {beginRenderPass() { return passe; }, finish() { return {}; }}; },
     queue: {submit() {}, writeBuffer(buffer, offset, data, debut = 0, taille = data.length) {
+      new Float32Array(buffer.getMappedRange(),offset,taille).set(data.subarray(debut,debut+taille));
       ecritures.push({buffer, offset, data: Array.from(data.subarray(debut, debut + taille))});
     }}
   };
@@ -78,7 +79,7 @@ function verifierPartition(octa, rendu, decor, feuilles, distance, options) {
   let octas = [];
   if (octa.mesure.arbres) {
     dessiner(octa, rendu, decor, cam, rendu.gpu.samples);
-    octas = lignes(rendu.ecritures.at(-1).data, 12);
+    octas = lignes(new Float32Array(rendu.passe.tampon.getMappedRange(),0,octa.mesure.arbres*12), 12);
   }
   const idNatifs = natifs.map(identite), idOctas = octas.map(identite);
   assert.equal(masque[0], 0, 'le bois reste dessiné');
@@ -188,6 +189,18 @@ test('MSAA 1 et 4, deux vues et ordre des objets : mêmes arbres relayés, donn�
     assert.equal(rendu.ecritures.at(-1).data.length, 12 * 8);
     a.liberer(); b.liberer();
   }
+});
+
+test('une sélection immobile reste en mémoire GPU, le changement de distance remplace ses instances', () => {
+  const rendu=gpuFactice(), {decor,feuilles}=scene(), octa=foretsOcta.creer(rendu);
+  verifierPartition(octa,rendu,decor,feuilles,149);
+  const tampon=rendu.passe.tampon;
+  const envois=()=>rendu.ecritures.filter(e=>e.buffer===tampon).length;
+  for(let i=0;i<3;i++)verifierPartition(octa,rendu,decor,feuilles,150+i);
+  assert.equal(envois(),1);
+  verifierPartition(octa,rendu,decor,feuilles,135);
+  assert.equal(envois(),2);
+  octa.liberer();
 });
 
 test('une parcelle à arbre unique garde son arbre entier avant et après son relais', () => {
