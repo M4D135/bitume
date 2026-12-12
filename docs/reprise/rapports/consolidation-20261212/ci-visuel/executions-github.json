@@ -1,0 +1,100 @@
+{
+  "constateLe": "2026-12-12",
+  "runs": [
+    {
+      "id": 48958646140,
+      "name": "Captures lumière et bords",
+      "head_branch": "agent/chatgpt-consolidation-20261212",
+      "head_sha": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T09:37:00Z",
+      "updated_at": "2026-12-12T09:52:12Z",
+      "html_url": "https://github.com/M4D135/bitume/actions/runs/48958646140"
+    },
+    {
+      "id": 48958646122,
+      "name": "Images eau portrait et deux cameras",
+      "head_branch": "agent/chatgpt-consolidation-20261212",
+      "head_sha": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T09:37:00Z",
+      "updated_at": "2026-12-12T09:39:30Z",
+      "html_url": "https://github.com/M4D135/bitume/actions/runs/48958646122"
+    },
+    {
+      "id": 48959882989,
+      "name": "Images eau portrait et deux cameras",
+      "head_branch": "main",
+      "head_sha": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T09:50:36Z",
+      "updated_at": "2026-12-12T09:52:57Z",
+      "html_url": "https://github.com/M4D135/bitume/actions/runs/48959882989"
+    }
+  ],
+  "jobs": {
+    "lumiereBords": [
+      {
+        "id": 150582456220,
+        "name": "Avant et après · bords",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150582456471,
+        "name": "Avant et après · vegetation",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "temoinMain": [
+      {
+        "id": 150586388153,
+        "name": "images (duo-vues)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 150586388471,
+        "name": "images (sillage300-portrait-cockpit)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 150586388473,
+        "name": "images (sillage300-portrait-poursuite)",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "candidatEauCameras": [
+      {
+        "id": 150582456373,
+        "name": "images (duo-vues)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 150582456699,
+        "name": "images (sillage300-portrait-cockpit)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 150582456721,
+        "name": "images (sillage300-portrait-poursuite)",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ]
+  }
+}

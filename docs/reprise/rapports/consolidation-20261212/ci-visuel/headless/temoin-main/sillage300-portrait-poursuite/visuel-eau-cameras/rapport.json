@@ -1,0 +1,28 @@
+{
+  "format": "bitume-captures-meteo-v1",
+  "date": "2026-12-12T09:51:03.658Z",
+  "source": "/home/runner/work/bitume/bitume/tools/captures-meteo.mjs",
+  "limites": [
+    "Raster logiciel SwiftShader; aucun FPS matériel qualifié.",
+    "Scènes disposées et figées pour comparer les effets; aucun essai de conduite.",
+    "Rendu et effets du HTML désigné, sans injection de leur implémentation."
+  ],
+  "passages": [
+    {
+      "variante": "apres",
+      "scenario": "sillage300-portrait-poursuite",
+      "dossier": "apres/sillage300-portrait-poursuite",
+      "images": 0,
+      "build": {
+        "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+        "octets": 19859281
+      },
+      "empreintes": [],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet"
+      ]
+    }
+  ],
+  "echecs": 1
+}

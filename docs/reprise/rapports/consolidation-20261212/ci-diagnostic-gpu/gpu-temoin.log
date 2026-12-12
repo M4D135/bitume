@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: disposing the owning renderer destroys its device once without reporting its intentional loss
+ok 1 - disposing the owning renderer destroys its device once without reporting its intentional loss
+  ---
+  duration_ms: 87.446873
+  type: 'test'
+  ...
+# Subtest: disposing a shared mirror renderer preserves the primary device and removes its own loss observer
+ok 2 - disposing a shared mirror renderer preserves the primary device and removes its own loss observer
+  ---
+  duration_ms: 49.919678
+  type: 'test'
+  ...
+# Subtest: destroying a device while its owning renderer is active really does report Device was destroyed
+ok 3 - destroying a device while its owning renderer is active really does report Device was destroyed
+  ---
+  duration_ms: 15.263516
+  type: 'test'
+  ...
+# Subtest: a late timed-out WebGPU renderer cannot report a loss after WebGL fallback activation
+ok 4 - a late timed-out WebGPU renderer cannot report a loss after WebGL fallback activation
+  ---
+  duration_ms: 5.177692
+  type: 'test'
+  ...
+# Subtest: the public tools stay unavailable while the requested PhysX initialization is pending
+ok 5 - the public tools stay unavailable while the requested PhysX initialization is pending
+  ---
+  duration_ms: 5.737488
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 306.036657

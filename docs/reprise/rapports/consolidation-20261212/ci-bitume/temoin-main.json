@@ -1,0 +1,59 @@
+{
+  "format": "bitume-ci-temoin-v1",
+  "run": 48955128932,
+  "job": 150571254766,
+  "commit": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "conclusion": "success",
+  "source": "https://github.com/M4D135/bitume/actions/runs/48955128932/job/150571254766",
+  "artefact": {
+    "id": 16609105897,
+    "sha256": "38b8f6f84683d8140d321cb2abad70664a33c1d2f3373ba5baab7dd510e8403c",
+    "url": "https://github.com/M4D135/bitume/actions/runs/48955128932/artifacts/16609105897"
+  },
+  "environnement": {
+    "image": "ubuntu-24.04",
+    "versionImage": "20261129.29.1",
+    "node": "v24.22.3"
+  },
+  "suite": "verifications/nappes-decor.test.mjs",
+  "mesures": [
+    {
+      "nom": "Val-Brûlé",
+      "ms": [
+        75.4,
+        106.5,
+        132.8
+      ],
+      "medianeMs": 106.5
+    },
+    {
+      "nom": "Port-Sable",
+      "ms": [
+        66.7,
+        68.4,
+        85.4
+      ],
+      "medianeMs": 68.4
+    },
+    {
+      "nom": "Haut-Col",
+      "ms": [
+        83.1,
+        98.5,
+        107.9
+      ],
+      "medianeMs": 98.5
+    },
+    {
+      "nom": "Route-des-Cimes",
+      "ms": [
+        102.6,
+        113.8,
+        135.0
+      ],
+      "medianeMs": 113.8
+    }
+  ],
+  "seuilMs": 150,
+  "limite": "Deux jobs distincts : ces valeurs ne constituent pas une mesure appariée sur le même runner."
+}

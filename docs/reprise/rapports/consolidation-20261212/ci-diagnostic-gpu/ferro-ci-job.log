@@ -1,0 +1,556 @@
+﻿2026-12-12T09:53:53.6356796Z Current runner version: '2.338.2'
+2026-12-12T09:53:53.6372076Z ##[group]Runner Image Provisioner
+2026-12-12T09:53:53.6372679Z Hosted Compute Agent
+2026-12-12T09:53:53.6373026Z Version: 20261111.635
+2026-12-12T09:53:53.6373387Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T09:53:53.6373824Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T09:53:53.6374207Z Worker ID: {1ab49f3c-3488-4853-a5a9-0429cab0390d}
+2026-12-12T09:53:53.6374623Z Region: centralus
+2026-12-12T09:53:53.6374978Z Cloud: Azure
+2026-12-12T09:53:53.6375284Z ##[endgroup]
+2026-12-12T09:53:53.6376165Z ##[group]Operating System
+2026-12-12T09:53:53.6376547Z Ubuntu
+2026-12-12T09:53:53.6376865Z 26.04.1
+2026-12-12T09:53:53.6377198Z LTS
+2026-12-12T09:53:53.6377496Z ##[endgroup]
+2026-12-12T09:53:53.6377823Z ##[group]Runner Image
+2026-12-12T09:53:53.6378172Z Image: ubuntu-26.04
+2026-12-12T09:53:53.6378524Z Version: 20261129.15.1
+2026-12-12T09:53:53.6379254Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-12T09:53:53.6380238Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-12T09:53:53.6380774Z ##[endgroup]
+2026-12-12T09:53:53.6381457Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T09:53:53.6382712Z Contents: read
+2026-12-12T09:53:53.6383041Z Metadata: read
+2026-12-12T09:53:53.6383404Z ##[endgroup]
+2026-12-12T09:53:53.6384638Z Secret source: Actions
+2026-12-12T09:53:53.6385182Z Cache mode: write
+2026-12-12T09:53:53.6385760Z Prepare workflow directory
+2026-12-12T09:53:53.6581876Z Prepare all required actions
+2026-12-12T09:53:53.6624862Z Getting action download info
+2026-12-12T09:53:53.9633394Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T09:53:54.0254262Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-12T09:53:54.1611020Z Complete job name: qualification
+2026-12-12T09:53:54.2097270Z ##[group]Run actions/checkout@v4
+2026-12-12T09:53:54.2097684Z with:
+2026-12-12T09:53:54.2097924Z   persist-credentials: false
+2026-12-12T09:53:54.2098208Z   repository: M4D135/FERRO
+2026-12-12T09:53:54.2100394Z   token: ***
+2026-12-12T09:53:54.2100625Z   ssh-strict: true
+2026-12-12T09:53:54.2100860Z   ssh-user: git
+2026-12-12T09:53:54.2101088Z   clean: true
+2026-12-12T09:53:54.2101325Z   sparse-checkout-cone-mode: true
+2026-12-12T09:53:54.2101607Z   fetch-depth: 1
+2026-12-12T09:53:54.2101839Z   fetch-tags: false
+2026-12-12T09:53:54.2102078Z   show-progress: true
+2026-12-12T09:53:54.2102316Z   lfs: false
+2026-12-12T09:53:54.2102538Z   submodules: false
+2026-12-12T09:53:54.2102784Z   set-safe-directory: true
+2026-12-12T09:53:54.2103055Z   allow-unsafe-pr-checkout: false
+2026-12-12T09:53:54.2103414Z ##[endgroup]
+2026-12-12T09:53:54.4257003Z Syncing repository: M4D135/FERRO
+2026-12-12T09:53:54.4257958Z ##[group]Getting Git version info
+2026-12-12T09:53:54.4258375Z Working directory is '/home/runner/work/FERRO/FERRO'
+2026-12-12T09:53:54.4258882Z [command]/usr/bin/git version
+2026-12-12T09:53:54.4269839Z git version 2.56.1
+2026-12-12T09:53:54.4281844Z ##[endgroup]
+2026-12-12T09:53:54.4291143Z Temporarily overriding HOME='/home/runner/work/_temp/2258fa60-5c48-461b-852e-f7696386e034' before making global git config changes
+2026-12-12T09:53:54.4292292Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T09:53:54.4294016Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/FERRO/FERRO
+2026-12-12T09:53:54.4344504Z Deleting the contents of '/home/runner/work/FERRO/FERRO'
+2026-12-12T09:53:54.4346654Z ##[group]Initializing the repository
+2026-12-12T09:53:54.4349211Z [command]/usr/bin/git init /home/runner/work/FERRO/FERRO
+2026-12-12T09:53:54.4439458Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T09:53:54.4440532Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T09:53:54.4441452Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T09:53:54.4442489Z hint: call:
+2026-12-12T09:53:54.4442938Z hint:
+2026-12-12T09:53:54.4443469Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T09:53:54.4444089Z hint:
+2026-12-12T09:53:54.4444681Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T09:53:54.4445582Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T09:53:54.4446332Z hint:
+2026-12-12T09:53:54.4446795Z hint: 	git branch -m <name>
+2026-12-12T09:53:54.4447299Z hint:
+2026-12-12T09:53:54.4447948Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T09:53:54.4448935Z Initialized empty Git repository in /home/runner/work/FERRO/FERRO/.git/
+2026-12-12T09:53:54.4456625Z [command]/usr/bin/git remote add origin https://github.com/M4D135/FERRO
+2026-12-12T09:53:54.4505848Z ##[endgroup]
+2026-12-12T09:53:54.4506532Z ##[group]Disabling automatic garbage collection
+2026-12-12T09:53:54.4508217Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T09:53:54.4538473Z ##[endgroup]
+2026-12-12T09:53:54.4539196Z ##[group]Setting up auth
+2026-12-12T09:53:54.4543118Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:53:54.4569846Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:53:54.4942876Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:53:54.4968413Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:53:54.5169218Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:53:54.5193859Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:53:54.5392101Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T09:53:54.5490408Z ##[endgroup]
+2026-12-12T09:53:54.5490820Z ##[group]Fetching the repository
+2026-12-12T09:53:54.5495939Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e38a38f47af8eaada737aec58f7dc9f7c1e3d40c:refs/remotes/pull/5/merge
+2026-12-12T09:54:13.7961120Z From https://github.com/M4D135/FERRO
+2026-12-12T09:54:13.7961639Z  * [new ref]         e38a38f47af8eaada737aec58f7dc9f7c1e3d40c -> pull/5/merge
+2026-12-12T09:54:13.7963928Z ##[endgroup]
+2026-12-12T09:54:13.7964472Z ##[group]Determining the checkout info
+2026-12-12T09:54:13.7966667Z ##[endgroup]
+2026-12-12T09:54:13.7971710Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T09:54:13.8014264Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T09:54:13.8037659Z ##[group]Checking out the ref
+2026-12-12T09:54:13.8038903Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/5/merge
+2026-12-12T09:54:14.7449818Z Note: switching to 'refs/remotes/pull/5/merge'.
+2026-12-12T09:54:14.7450204Z 
+2026-12-12T09:54:14.7450411Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-12T09:54:14.7450861Z changes and commit them, and you can discard any commits you make in this
+2026-12-12T09:54:14.7451279Z state without impacting any branches by switching back to a branch.
+2026-12-12T09:54:14.7451564Z 
+2026-12-12T09:54:14.7451766Z If you want to create a new branch to retain commits you create, you may
+2026-12-12T09:54:14.7452200Z do so (now or later) by using -c with the switch command. Example:
+2026-12-12T09:54:14.7452450Z 
+2026-12-12T09:54:14.7452576Z   git switch -c <new-branch-name>
+2026-12-12T09:54:14.7452744Z 
+2026-12-12T09:54:14.7452966Z Or undo this operation with:
+2026-12-12T09:54:14.7453403Z 
+2026-12-12T09:54:14.7453510Z   git switch -
+2026-12-12T09:54:14.7453656Z 
+2026-12-12T09:54:14.7490388Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-12T09:54:14.7520003Z 
+2026-12-12T09:54:14.7550483Z HEAD is now at e38a38f Merge ffca25755228443462672fd8c9b5e8fad962431f into e90ded63001fc01b97e848de2d6043417603a3b2
+2026-12-12T09:54:14.7589835Z ##[endgroup]
+2026-12-12T09:54:14.7635411Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T09:54:14.7658002Z e38a38f47af8eaada737aec58f7dc9f7c1e3d40c
+2026-12-12T09:54:14.7667327Z ##[group]Removing auth
+2026-12-12T09:54:14.7670227Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:54:14.7696443Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:54:14.7910861Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:54:14.7925462Z http.https://github.com/.extraheader
+2026-12-12T09:54:14.7931131Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T09:54:14.8005041Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:54:14.8211089Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:54:14.8226481Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:54:14.8427337Z ##[endgroup]
+2026-12-12T09:54:14.8676501Z ##[group]Run actions/setup-node@v4
+2026-12-12T09:54:14.8676667Z with:
+2026-12-12T09:54:14.8676798Z   node-version: 24
+2026-12-12T09:54:14.8676913Z   always-auth: false
+2026-12-12T09:54:14.8677033Z   check-latest: false
+2026-12-12T09:54:14.8678326Z   token: ***
+2026-12-12T09:54:14.8678437Z ##[endgroup]
+2026-12-12T09:54:14.9573071Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-12T09:54:14.9575717Z (node:2283) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:54:14.9576274Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:54:14.9577242Z ##[group]Environment details
+2026-12-12T09:54:15.2545144Z node: v24.22.3
+2026-12-12T09:54:15.2545489Z npm: 11.19.1
+2026-12-12T09:54:15.2545895Z yarn: 1.22.22
+2026-12-12T09:54:15.2546382Z ##[endgroup]
+2026-12-12T09:54:15.2660014Z ##[group]Run python3 tools/build.py
+2026-12-12T09:54:15.2660256Z [36;1mpython3 tools/build.py[0m
+2026-12-12T09:54:15.2696196Z shell: /usr/bin/bash -e {0}
+2026-12-12T09:54:15.2696363Z ##[endgroup]
+2026-12-12T09:54:15.4865144Z Généré /home/runner/work/FERRO/FERRO/src/ferro/physx-runtime.js (12063280 octets, wasm 5407752 octets base64)
+2026-12-12T09:54:15.5186967Z FERRO 0.3.55: 35 reference modules verified
+2026-12-12T09:54:16.3135380Z {"archive": "/home/runner/work/FERRO/FERRO/dist/FERRO-0.3.55.zip", "files": 44, "bytes": 6750045, "sha256": "04268444b818541c24501d0c6741cf1f5469c32a5eeca56cbb1e19774ac87d99"}
+2026-12-12T09:54:16.3552767Z /home/runner/work/FERRO/FERRO/dist/ferro-editor.html (2055216 bytes)
+2026-12-12T09:54:16.3665642Z ##[group]Run node --test tests/ferro/*.test.mjs tests/recipes.test.cjs
+2026-12-12T09:54:16.3665951Z [36;1mnode --test tests/ferro/*.test.mjs tests/recipes.test.cjs[0m
+2026-12-12T09:54:16.3693103Z shell: /usr/bin/bash -e {0}
+2026-12-12T09:54:16.3693247Z ##[endgroup]
+2026-12-12T09:54:16.4577352Z ✔ Safari detection accepts Apple Safari and excludes other browser tokens (2.517439ms)
+2026-12-12T09:54:16.4580033Z ✔ opted-in auto Safari selects GL before creating a GPU or replacing the canvas (2.671501ms)
+2026-12-12T09:54:16.4581006Z ✔ auto still selects WebGPU on every excluded browser and unknown UA (6.30252ms)
+2026-12-12T09:54:16.4582422Z ✔ Safari hosts without explicit boolean opt-in retain WebGPU by default (1.471982ms)
+2026-12-12T09:54:16.4583205Z ✔ explicit WebGPU and WebGL2 override the Safari auto preference (1.143996ms)
+2026-12-12T09:54:16.4583963Z ✔ advanced GL-only profiles retain their prior precedence and reason (2.696008ms)
+2026-12-12T09:54:16.4584795Z ✔ provider UA overrides navigator UA for deterministic host tests (1.114231ms)
+2026-12-12T09:54:16.4585559Z ✔ forced Safari GPU still performs normal failure recovery (0.753487ms)
+2026-12-12T09:54:16.4586265Z ✔ forced Safari GPU retains buffered device-loss handoff exactly once (0.78797ms)
+2026-12-12T09:54:16.9631729Z ✔ the installed EMPRISE host passes its public core, overlay and WebGPU command contracts (513.138365ms)
+2026-12-12T09:54:16.9650578Z ℹ Installed EMPRISE core passed; 6 current rendering contracts passed, none skipped.
+2026-12-12T09:54:16.9800668Z ✔ exact unions remove tile seams, preserve steps, holes and material boundaries (4.114429ms)
+2026-12-12T09:54:16.9810284Z ✔ a fast capsule stops at a 12 cm wall without time sampling (1.688488ms)
+2026-12-12T09:54:16.9870353Z ✔ capsule uses rounded corners and rotated body surfaces (0.962602ms)
+2026-12-12T09:54:16.9908318Z ✔ sphere and arbitrarily oriented capsule distance, stationary overlap and invalid input (1.332271ms)
+2026-12-12T09:54:16.9922148Z ✔ character slides, steps up a crate and does not climb a tall wall or cross a ceiling (1.280352ms)
+2026-12-12T09:54:16.9940309Z ✔ dynamic support velocity, restore and changed geometry remain consistent (5.687643ms)
+2026-12-12T09:54:16.9941247Z ✔ sliding across 24 tiles matches the single slab exactly at three speeds (36.399064ms)
+2026-12-12T09:54:16.9970570Z ✔ partial coplanar seams are masked while exposed edges stay solid after removal (11.056505ms)
+2026-12-12T09:54:17.0000410Z ✔ awake governor sleeps supported slow islands, never objects falling through the air (19.099676ms)
+2026-12-12T09:54:17.0030125Z ✔ a grazing, slow contact does not wake a sleeping neighbour (1.311068ms)
+2026-12-12T09:54:17.0031057Z ✔ a character may leave a pre-existing overlap but cannot move farther into it (2.21968ms)
+2026-12-12T09:54:17.0060378Z ✔ local seam updates match a fresh reconstruction after reorder, insertion and removal (25.419379ms)
+2026-12-12T09:54:17.2973222Z ✔ two metre cable keeps length through thirty seconds and resumes exactly (140.967086ms)
+2026-12-12T09:54:17.3006718Z ✔ six ball links remain finite and connected at mass ratio ten (630.019456ms)
+2026-12-12T09:54:17.3021185Z ✔ hinge rotates around its axis within limits while weld holds orientation (6.472027ms)
+2026-12-12T09:54:17.3022112Z ✔ break impulse drops a suspended load and invalid joint restore is atomic (8.160584ms)
+2026-12-12T09:54:17.3069028Z ✔ body rays test oriented boxes, sphere and capsule rather than their enclosing box (6.588322ms)
+2026-12-12T09:54:17.3072524Z ✔ removal invalidates old handles, contact cache and query results across restore (37.20254ms)
+2026-12-12T09:54:17.3073865Z ✔ collision events are bounded, finite and report an energetic impact only once per body pair (8.269349ms)
+2026-12-12T09:54:17.3074768Z ✔ a local static change wakes the affected stack without waking a remote prop (5.561753ms)
+2026-12-12T09:54:24.8496935Z ✔ P01 Chargement : un seul global FPhysics, matières gelées, chargement vm (20.984657ms)
+2026-12-12T09:54:24.8540079Z ✔ P02 Source : motifs interdits, membres de Math, blocs TRIG (39.962671ms)
+2026-12-12T09:54:24.8565064Z ℹ src/physics.js : 82294 octets
+2026-12-12T09:54:24.8600318Z ℹ 1 bloc(s) TRIG, 124 appels à Math vérifiés
+2026-12-12T09:54:24.8639814Z ✔ P03 Angles : quaternions unitaires, matrice du jeu, aller-retour, blocage de cardan (5.631198ms)
+2026-12-12T09:54:24.8643851Z ℹ 1 000 triplets : |q| - 1 ≤ 3.33e-16, matrice ≤ 8.88e-16, aller-retour ≤ 4.22e-15
+2026-12-12T09:54:24.8645900Z ℹ blocage de cardan ry = 1.5708 : matrice 1.66e-16, aller-retour 1.49e-8
+2026-12-12T09:54:24.8680509Z ℹ blocage de cardan ry = -1.5708 : matrice 1.66e-16, aller-retour 1.11e-16
+2026-12-12T09:54:24.8681637Z ✔ P04 Création : validation, réglages par défaut, empreinte (32.518562ms)
+2026-12-12T09:54:24.8682143Z ℹ 58 jeux d'options invalides refusés par TypeError
+2026-12-12T09:54:24.8682725Z ℹ empreinte par défaut sur B64 : 04031f9d ; 49 réglages, chacun change l'empreinte
+2026-12-12T09:54:24.8720194Z ✔ P05 Chute libre exacte (10.228595ms)
+2026-12-12T09:54:24.8730367Z ℹ après 120 sous-pas : y = 3.950000000000008, vy = -11.999999999999973 (attendu 3,95 et -12, Euler semi-implicite)
+2026-12-12T09:54:24.8759854Z ✔ P06 Repos (10.409007ms)
+2026-12-12T09:54:24.8760735Z ℹ au bout de 2 s : y = 0.394672 (enfoncement 5.33 mm), endormie au sous-pas 63
+2026-12-12T09:54:24.8790097Z ✔ P07 Rebond (6.319487ms)
+2026-12-12T09:54:24.8819344Z ℹ après le premier choc, le centre remonte à 0.2982, soit 0.0982 m au-dessus de 0,2 ; endormie au sous-pas 167 (1.39 s)
+2026-12-12T09:54:24.8849885Z ▶ P08 Pentes
+2026-12-12T09:54:24.8850264Z   ✔ (a) slopeX 0,5 (5.421942ms)
+2026-12-12T09:54:24.8885368Z   ✔ (b) slopeX 1 (8.881402ms)
+2026-12-12T09:54:24.8909929Z   ✔ (c) slopeZ 0,5 (1.19962ms)
+2026-12-12T09:54:24.8920047Z   ✔ (d) endormie après 3 s, axe Y sur la normale (0.258911ms)
+2026-12-12T09:54:24.8950273Z   ✔ (d) glissement depuis le premier contact conforme à la référence convergée (0.107572ms)
+2026-12-12T09:54:24.8980132Z ✔ P08 Pentes (50.063618ms)
+2026-12-12T09:54:24.9010210Z ℹ (a) slopeX 0,5 : déplacement 0.0082 m (dx -0.0032, dz 0.0002) après 3 s ; endormie
+2026-12-12T09:54:24.9010832Z ℹ (b) slopeX 1 : déplacement 1.6213 m (dx -1.1427, dz 0.0001) après 1 s ; éveillée
+2026-12-12T09:54:24.9011407Z ℹ (c) slopeZ 0,5 : déplacement 0.0081 m (dx 0.0000, dz -0.0031) après 3 s ; endormie
+2026-12-12T09:54:24.9012944Z ℹ (d) premier contact au sous-pas 34 ; après 3 s : endormie, axe Y à 5.78e-4 de la normale ; depuis le premier contact, l'arête du premier contact a bougé de 0.6728 m et le centre de 0.8427 m (le seul basculement sur la face déplace le centre de 0,195 m) ; référence convergée à 1/960 s : arête 0.5030 m, centre 0.6803 m
+2026-12-12T09:54:24.9014002Z ✔ P09 Sphère qui roule (17.220066ms)
+2026-12-12T09:54:24.9014669Z ℹ à 1 s : vx = 1.2272, ωz = -4.1273, |vx + 0,3 ωz| / |vx| = 8.98e-3 ; centre ≥ 0.29466 ; endormie à 7.38 s après 3.730 m
+2026-12-12T09:54:24.9015109Z ✔ P10 Capsules (11.122295ms)
+2026-12-12T09:54:24.9015507Z ℹ (a) au sol : y = 0.14480 après 3 s, |axe·Y| = 5.63e-4, endormie
+2026-12-12T09:54:24.9015990Z ℹ (b) sur la boîte : y = 0.64461 après 3 s, |axe·Y| = 4.14e-7, endormie
+2026-12-12T09:54:24.9016680Z ℹ (c) croisées : la haute se pose à y = 0.43856 (attendu ≈ 0,439), la basse à 0.14422 ; toutes deux dorment au sous-pas 100
+2026-12-12T09:54:24.9017357Z ℹ (d) sphère sur la caisse : centre final (0.1006, 1.0391, 0.0001), jamais sous 1.03909
+2026-12-12T09:54:24.9017793Z ✔ P11 Pile de 10 (stack10) (74.935922ms)
+2026-12-12T09:54:24.9018417Z ℹ NOSLEEP : dérive 30.69 mm à 1 s, 16.83 mm à 5 s, 23.39 mm à 10 s (seuil 30 mm ; prototype sur dalle 30,7 / 16,8 / 23,4)
+2026-12-12T09:54:24.9018985Z ℹ tassement du sommet à 10 s : 86.06 mm (attendu ≈ 85 mm)
+2026-12-12T09:54:24.9019752Z ℹ plus bas sommet : -9.24 mm de 1 s à 10 s (sous-pas 1113) ; -23.56 mm sur tout l'essai (sous-pas 21, chute initiale)
+2026-12-12T09:54:24.9020359Z ℹ réglages par défaut : toute la pile dort au sous-pas 123 (1.025 s)
+2026-12-12T09:54:24.9020781Z ✔ P12 Pyramide de 55 (pyramid55) (425.061633ms)
+2026-12-12T09:54:24.9021716Z ℹ NOSLEEP : dérive 9.63 mm à 1 s, 16.39 mm à 5 s, 19.39 mm à 10 s (seuil 20 mm ; prototype sur dalle 9,6 / 16,4 / 19,4)
+2026-12-12T09:54:24.9022450Z ℹ plus bas sommet : -11.73 mm de 1 s à 10 s (sous-pas 195) ; -13.71 mm sur tout l'essai (sous-pas 16, chute initiale)
+2026-12-12T09:54:24.9023005Z ℹ réglages par défaut : tout dort au sous-pas 87 (0.725 s)
+2026-12-12T09:54:24.9023536Z ✔ P19 Traversées (boîtes) : 800 tirs contre un mur de 12 cm à 120 Hz (433.081451ms)
+2026-12-12T09:54:24.9024105Z ℹ 14 m/s : 0/200 traversées ; centre le plus avancé à x = 4.8892 (face du mur à 5)
+2026-12-12T09:54:24.9024665Z ℹ 24 m/s : 0/200 traversées ; centre le plus avancé à x = 4.9056 (face du mur à 5)
+2026-12-12T09:54:24.9025366Z ℹ 30 m/s : 0/200 traversées ; centre le plus avancé à x = 4.9421 (face du mur à 5)
+2026-12-12T09:54:24.9025915Z ℹ 40 m/s : 0/200 traversées ; centre le plus avancé à x = 4.7363 (face du mur à 5)
+2026-12-12T09:54:24.9026493Z ✔ P19 Traversées (sphère) : 1 000 tirs à 24 m/s contre le mur de 12 cm (334.518511ms)
+2026-12-12T09:54:24.9027155Z ℹ 0/1000 traversées ; centre le plus avancé pendant les tirs : x = 4.8350 (rayon 0,17 : contact à 4,83)
+2026-12-12T09:54:24.9027607Z ✔ P32 Ascenseur (13.31057ms)
+2026-12-12T09:54:24.9028385Z ℹ après la mise en place : boîte à 0.59477 (endormie) ; en haut : ascenseur à 1.1, boîte à 1.59466 ; écart boîte - ascenseur pendant la montée : 0.4868 à 0.4947
+2026-12-12T09:54:24.9029201Z ℹ sans nouvelle cible : ascenseur à 1.1, boîte endormie 0.67 s plus tard, à y = 1.59477
+2026-12-12T09:54:24.9029697Z ✔ P33 Couches (7.326146ms)
+2026-12-12T09:54:24.9030236Z ℹ X à y = 0.39467, Y à y = 0.39466 : Y a traversé X (groupe 2 contre masque 1 : la règle exige les deux sens)
+2026-12-12T09:54:24.9030893Z ✔ P41 Même processus : chaque chaîne calculée deux fois est identique (1417.834763ms)
+2026-12-12T09:54:24.9031342Z ℹ stack10 à 600 sous-pas : 5af686dc/283b179e
+2026-12-12T09:54:24.9031704Z ℹ pyramid55 à 600 sous-pas : f1a824a1/6a47467f
+2026-12-12T09:54:24.9032075Z ℹ rubble300 à 300 sous-pas : 650438b0/47870f09
+2026-12-12T09:54:24.9032425Z ℹ blast200 à 300 sous-pas : ee7d0c7d/a54d37b6
+2026-12-12T09:54:24.9032759Z ✔ P45 Aller-retour JSON (1663.228462ms)
+2026-12-12T09:54:24.9033541Z ℹ stack10 à 100 sous-pas (10 éveillés) : b219608d, puis 283b179e des deux côtés 300 sous-pas plus tard ; instantané de 7022 caractères, cache de 40 entrées
+2026-12-12T09:54:24.9034629Z ℹ pyramid55 à 1200 sous-pas (0 éveillés) : 6a47467f, puis 6a47467f des deux côtés 300 sous-pas plus tard ; instantané de 44043 caractères, cache de 492 entrées
+2026-12-12T09:54:24.9035723Z ℹ rubble300 à 240 sous-pas (297 éveillés) : d9be1bd4, puis 679cb371 des deux côtés 300 sous-pas plus tard ; instantané de 230845 caractères, cache de 1519 entrées
+2026-12-12T09:54:24.9036781Z ℹ blast200 à 300 sous-pas (198 éveillés) : bc2c0d9a, puis f0e259c8 des deux côtés 300 sous-pas plus tard ; instantané de 117623 caractères, cache de 439 entrées
+2026-12-12T09:54:24.9037675Z ℹ formes rondes à 40 sous-pas : cb46a3ec des deux côtés 300 sous-pas plus tard ; cache de 3 entrées
+2026-12-12T09:54:24.9038319Z ℹ ascenseur entre setKinematic et step : 98917686 des deux côtés 300 sous-pas plus tard
+2026-12-12T09:54:24.9038779Z ✔ P46 snapshot ne modifie rien (190.443179ms)
+2026-12-12T09:54:24.9039327Z ℹ stack10 : 283b179e après 300 sous-pas, avec ou sans instantanés ; chaîne b4d9490c/283b179e
+2026-12-12T09:54:24.9063168Z ℹ pyramid55 : 6a47467f après 300 sous-pas, avec ou sans instantanés ; chaîne 0d00077d/6a47467f
+2026-12-12T09:54:24.9063787Z ✔ Étape 2a — corps : description, poignées, body() (2.133469ms)
+2026-12-12T09:54:24.9064281Z ✔ Étape 2a — attente, création endormie, réveil différé (11.446433ms)
+2026-12-12T09:54:24.9064863Z ℹ le dormeur est réveillé au sous-pas 30 par la caisse qui tombe ; réveils : 1
+2026-12-12T09:54:24.9065418Z ✔ Étape 2a — setStatics : boîtes, dalle, empreinte, réveil (11.137918ms)
+2026-12-12T09:54:24.9066010Z ℹ caisse posée sur la boîte statique : y = 1.39466 ; sans le bit 1 du masque : y = -22.78
+2026-12-12T09:54:24.9067089Z ✔ Étape 2a — pas de temps : erreurs, accumulateur, découpage (120.323213ms)
+2026-12-12T09:54:24.9067524Z ℹ step(0.2) : 8 sous-pas, 16 sous-pas jetés
+2026-12-12T09:54:24.9068002Z ℹ stack10, 300 sous-pas par 1/60, 1/120 et 1/30 : 283b179e, 283b179e, 283b179e
+2026-12-12T09:54:24.9068546Z ✔ Étape 2a — restore refusé sans rien changer, zéros négatifs (32.262716ms)
+2026-12-12T09:54:24.9069059Z ℹ 13 instantanés corrompus refusés, hachage inchangé (b219608d)
+2026-12-12T09:54:24.9069503Z ✔ Étape 2a — pose, matrix, chronométrage (36.201891ms)
+2026-12-12T09:54:24.9073595Z ℹ phaseMs avec une horloge factice : 15, 15, 15, 30
+2026-12-12T09:54:24.9074056Z ℹ stack10 à 60 sous-pas : 40 points, 10 paires, 10 tests, 10 éveillés
+2026-12-12T09:54:24.9074859Z ✔ Étape 2b — impulse et setVelocity : un seul corps réveillé, vitesse gardée en attente, bornes (6.973323ms)
+2026-12-12T09:54:24.9075536Z ℹ impulsion (0, 6, 0) au coin de la barre : dv = 0, 0.5, 0 ; dw = -2.4000, 0.0000, 2.4000
+2026-12-12T09:54:24.9076190Z ✔ Étape 2b — blast de base, sans occultation : portée, direction, plafond, réveil (11.18635ms)
+2026-12-12T09:54:24.9076743Z ℹ corps 0 : point le plus proche à 0.6000 m, |dv| = 14.0000 m/s
+2026-12-12T09:54:24.9077203Z ℹ corps 1 : point le plus proche à 2.6000 m, |dv| = 9.4444 m/s
+2026-12-12T09:54:24.9077657Z ℹ corps 3 : point le plus proche à 2.4807 m, |dv| = 9.7758 m/s
+2026-12-12T09:54:24.9078212Z ✔ Étape 2b — scènes rubble300 et blast200 : construction, chute, souffle (1623.232941ms)
+2026-12-12T09:54:24.9079253Z ℹ rubble300 : tout dort à la fin du sous-pas 834 (6.95 s ; prototype 11,93 s) ; pic de 300 éveillés ; centre le plus bas 0.0399 ; 0 pièce(s) hors de la cour ; plus bas sommet au repos -12.64 mm
+2026-12-12T09:54:24.9080052Z ℹ blast200 : 29 barils, 171 cubes
+2026-12-12T09:54:24.9080873Z ℹ souffle : 198 corps poussés, 2 hors de portée ; tout dort 4.88 s après ; plus bas sommet -53.84 mm pendant les 15 s (P29, étape 7 : ≥ -15 mm)
+2026-12-12T09:54:24.9081619Z ✔ Étape 2b — découpage du temps sur rubble300 (P44, première partie) (1435.936264ms)
+2026-12-12T09:54:24.9082195Z ℹ rubble300, 300 sous-pas par 1/60, 1/120 et 1/30 : 47870f09, 47870f09, 47870f09
+2026-12-12T09:54:24.9082813Z ✔ Étape 3 — formes et corps cinématiques : description, tailles, masses, body() (2.126349ms)
+2026-12-12T09:54:24.9083516Z ℹ sphère metal r 0,2 : 2.1782 kg ; capsule wood r 0,1 h 0,6 : 0.1340 kg ; capsule fine : taille 0.04, 0.52, 0.04
+2026-12-12T09:54:24.9084115Z ✔ Étape 3 — sols plats et en pente : surfaces, matières, refus (18.715922ms)
+2026-12-12T09:54:24.9084692Z ℹ caisse sur le sol plat : y = 0.89467 ; cube sur la rampe : déplacement 0.00549 m en 3 s
+2026-12-12T09:54:24.9085391Z ✔ Étape 3 — setKinematic : cible exacte, attente, bornes, arrêt, ni décor ni autre cinématique (10.86152ms)
+2026-12-12T09:54:24.9086113Z ℹ plateau : la caisse a suivi de 0.5583 m (plateau 0,6 m) ; palette : caisse poussée à x = 1.3948
+2026-12-12T09:54:24.9086734Z ✔ Étape 3 — amortissement de roulement : sphère au contact seulement (2.778163ms)
+2026-12-12T09:54:24.9087555Z ℹ spin vertical après 0,5 s : sphère au sol 1.799821 (attendu 1.799821), sphère en l'air 4.852264, cube en l'air 4.852264 (attendu 4.852264)
+2026-12-12T09:54:24.9088181Z ✔ Étape 3 — blast sur une sphère et une capsule (1.744372ms)
+2026-12-12T09:54:24.9088882Z ℹ sphère : dv = 1.4775, 0.2586, 0.0000 ; capsule : dv = -4.8692, 1.1361, 0.0000 ; centre dans la sphère : dv = -3.8461, 13.4613, 0.0000
+2026-12-12T09:54:24.9119912Z ✔ Étape 3 — formes rondes entre elles : sphères empilées, capsules parallèles (6.132934ms)
+2026-12-12T09:54:24.9120466Z ℹ sphère sur sphère : basse à 0.29451, haute à 0.78901
+2026-12-12T09:54:24.9121032Z ℹ capsule courte sur la longue (longue créée en premier) : y = 0.43866, |axe·Y| = 1.18e-4
+2026-12-12T09:54:24.9121677Z ℹ capsule courte sur la longue (courte créée en premier) : y = 0.43867, |axe·Y| = 6.06e-5
+2026-12-12T09:54:24.9122330Z ✔ Étape 3 — restore : formes rondes et corps cinématiques, refus sans rien changer (3.901227ms)
+2026-12-12T09:54:24.9123382Z ℹ 15 instantanés corrompus refusés, hachage inchangé (26fcb4e4) ; restauration valide : 9112cd86 des deux côtés 120 sous-pas plus tard
+2026-12-12T09:54:24.9124190Z ✔ immutable terrain lives until the last view on the same device releases it (17.051702ms)
+2026-12-12T09:54:24.9124778Z ✔ two devices and a mutable view each upload their own terrain (10.525974ms)
+2026-12-12T09:54:24.9125368Z ✔ indices de terrain opt-in à 16 bits, transfert aligné et repli 32 bits (16.107007ms)
+2026-12-12T09:54:24.9126027Z ✔ staged WebGPU terrain is invisible, shared on its device and freed on last release (4.603177ms)
+2026-12-12T09:54:24.9126776Z ✔ staged WebGPU instances match immediate colour and shadow submission across multiple poses (18.294597ms)
+2026-12-12T09:54:24.9127660Z ✔ staged WebGPU cancellation, refreshed instances and device loss release unadopted buffers (3.838292ms)
+2026-12-12T09:54:24.9128394Z ✔ a failed staged upload can be retried by another view without losing its earlier mesh (4.147079ms)
+2026-12-12T09:54:24.9129078Z ✔ a late missing reference file leaves every host file and its lock untouched (91.671236ms)
+2026-12-12T09:54:24.9129863Z ✔ a corrupt canonical module is refused instead of being blessed by a new host lock (77.919915ms)
+2026-12-12T09:54:24.9130490Z ✔ a manifest/lock version disagreement leaves the host untouched (89.322783ms)
+2026-12-12T09:54:24.9131061Z ✔ a missing helper is detected before any module is overwritten (108.005441ms)
+2026-12-12T09:54:24.9131697Z ✔ source checkout installation preserves host rules and mapped canonical hashes (47.516555ms)
+2026-12-12T09:54:24.9132335Z ✔ a distributed package installs and verifies the same module bytes (74.920289ms)
+2026-12-12T09:54:24.9132909Z ✔ a damaged package helper leaves all host files untouched (108.341703ms)
+2026-12-12T09:54:24.9133572Z ✔ canonical self-install refreshes its lock before a subsequent external propagation (90.805299ms)
+2026-12-12T09:54:24.9134170Z ✔ empty and distant scenes preserve the requested motion (1.618052ms)
+2026-12-12T09:54:24.9134695Z ✔ continuous box sweeps stop on either side of a thin wall (0.312682ms)
+2026-12-12T09:54:24.9135249Z ✔ a touching box can move away or tangentially, never into the wall (0.242466ms)
+2026-12-12T09:54:24.9135886Z ✔ floor and ceiling stop vertical movement without corrupting horizontal motion (0.200272ms)
+2026-12-12T09:54:24.9136507Z ✔ initial overlap is resolved geometrically and remains stable (0.165429ms)
+2026-12-12T09:54:24.9137035Z ✔ constrained depenetration stays on the actual rail (0.14587ms)
+2026-12-12T09:54:24.9137609Z ✔ multiple walls select the nearest impact regardless of iteration order (0.135635ms)
+2026-12-12T09:54:24.9138115Z ✔ a removed wall no longer blocks motion (0.129385ms)
+2026-12-12T09:54:24.9138716Z ✔ 600 kg mass, explicit inertia and centre of mass determine real linear/angular motion (23.036893ms)
+2026-12-12T09:54:24.9139457Z ✔ a force at a world point produces the expected torque, without setting velocity or pose (3.535605ms)
+2026-12-12T09:54:24.9140194Z ✔ oriented static boxes expose their real sloped surface to raycasts (2.023283ms)
+2026-12-12T09:54:24.9140877Z ✔ a cooked road triangle mesh supports a dynamic sphere and disappears on removal (13.384889ms)
+2026-12-12T09:54:24.9141598Z ✔ mesh instance position/quaternion are preserved without changing its source vertices (0.863203ms)
+2026-12-12T09:54:24.9142322Z ✔ cooked raycast faceIndex maps back to input triangles after reordering and removal (14.665291ms)
+2026-12-12T09:54:24.9143099Z ✔ suspension rays filter ground, exclude dynamic self and find the nearest beyond ten touches (2.848939ms)
+2026-12-12T09:54:24.9143873Z ✔ compound wheel shapes collide and local suspension pose changes do not teleport the chassis (1.423368ms)
+2026-12-12T09:54:24.9144579Z ✔ offset wheel-to-wheel contact generates real vertical impulse and movement (3.92343ms)
+2026-12-12T09:54:24.9145288Z ✔ cooked cylindrical convex wheels preserve width and produce native wheel-to-wheel lift (6.73948ms)
+2026-12-12T09:54:24.9146148Z ✔ native contact normals point b to a and impulses act on a, with bounded reusable output (6.541432ms)
+2026-12-12T09:54:24.9146800Z ✔ a fast CCD impact exposes its real native impulse without tunnelling (2.21983ms)
+2026-12-12T09:54:24.9147439Z ✔ reusable pose/velocity outputs and hot-path native temporaries stay bounded (49.161377ms)
+2026-12-12T09:54:24.9148157Z ✔ borrowed WebIDL caches stay bounded across varied scene teardown, contacts and cooking (480.349692ms)
+2026-12-12T09:54:24.9148851Z ✔ disposing one scene preserves shared borrowed wrappers still used by another (0.699616ms)
+2026-12-12T09:54:24.9171261Z ✔ invalid geometry/configuration fails explicitly, while existing APIs remain usable (1.15282ms)
+2026-12-12T09:54:24.9172204Z ✔ real embedded WASM initializes once without network access (2.090094ms)
+2026-12-12T09:54:24.9172975Z ✔ two real scenes simulate gravity, contact, impulse and static removal independently (53.370559ms)
+2026-12-12T09:54:24.9173756Z ✔ CCD stops a 600-unit/s body at a 0.02-unit wall, unlike discrete motion (4.866914ms)
+2026-12-12T09:54:24.9174491Z ✔ capsule geometry is vertical and masks can intentionally disable contact (5.140077ms)
+2026-12-12T09:54:24.9175275Z ✔ real box sweep returns distance, normals, initial overlap and zero-motion behavior (1.293112ms)
+2026-12-12T09:54:24.9176055Z ✔ fixed timestep, invalid arguments and disposed worlds have explicit behavior (2.513243ms)
+2026-12-12T09:54:24.9176753Z ✔ kinematic bodies follow targets and ignore dynamic impulses (0.870143ms)
+2026-12-12T09:54:24.9177281Z ✔ world resources can be repeatedly created and released (7.295539ms)
+2026-12-12T09:54:24.9177939Z ✔ the common kinematic collision path actually executes PhysX sweeps (1.167061ms)
+2026-12-12T09:54:24.9178781Z ✔ retired worlds release a bounded number of actors and may be disposed synchronously mid-retirement (6.489673ms)
+2026-12-12T09:54:24.9179728Z ✔ the bootBake manifest entry is the Naga-validated native compute source (21.072058ms)
+2026-12-12T09:54:24.9180492Z ✔ a FMaterials bank is baked on the GPU in one compute pass, without any canvas (29.942835ms)
+2026-12-12T09:54:24.9183549Z ✔ a creation that fails after the bake started releases every baked texture (12.355545ms)
+2026-12-12T09:54:24.9184168Z ✔ without a bank the bake keeps the mother motifs and the BRDF LUT only (12.020526ms)
+2026-12-12T09:54:24.9187189Z ✔ a host bank keeps the image upload path and still gets the mother motifs (13.233981ms)
+2026-12-12T09:54:24.9190289Z ✔ without compute (pinned EMPRISE fakes) a FMaterials bank falls back to its canvases (1193.592634ms)
+2026-12-12T09:54:24.9192131Z ✔ engine.createRenderer leaves a FMaterials bank unloaded; FRenderBackends loads it for WebGL2 only (1080.511245ms)
+2026-12-12T09:54:25.8295906Z ✔ WebGL2 links both projection modes and preserves cockpit coverage, reflections and MSAA presentation (7488.596902ms)
+2026-12-12T09:54:25.8393360Z ✔ FX_VERT (WebGL2) porte les anneaux, le grain borné et le poids de brouillard (7.459637ms)
+2026-12-12T09:54:25.8394536Z ✔ fx.wgsl natif est la source embarquée du programme WebGPU des effets (5.893584ms)
+2026-12-12T09:54:25.8402176Z ✔ effectsPacker : brouillard et éclairage par instance, drapeaux inchangés par défaut (2.268193ms)
+2026-12-12T09:54:25.8403141Z ✔ ground-cover subsets keep exact original triangle order, attributes and ordinary indices (1.567215ms)
+2026-12-12T09:54:25.8404017Z ✔ unmatched rows, unsupported forms and non-opt-in lots retain the original path (0.783282ms)
+2026-12-12T09:54:25.8404977Z ✔ selection drops only fully extinguished ranks, stays conservative at transition boundaries, and reuses runs (44.396647ms)
+2026-12-12T09:54:25.8406962Z ✔ contiguous instances coalesce and changed custom geometry immediately disables the optimisation (0.790072ms)
+2026-12-12T09:54:25.8407870Z ✔ the HDR scene format follows reflections and the rg11b10ufloat-renderable feature (94.03914ms)
+2026-12-12T09:54:25.8408675Z ✔ bloom runs a Dual-Kawase chain at 1/4 to 1/32 and a single composition writes the canvas (15.306674ms)
+2026-12-12T09:54:25.8409926Z ✔ screen space reflections read the prefiltered receiver tiles and mix in linear radiance (9.488199ms)
+2026-12-12T09:54:25.8423937Z ✔ without bloom the composition still tonemaps; tonemap and exposure follow creation and frame overrides (11.396619ms)
+2026-12-12T09:54:25.8424773Z ✔ scene programs write linear radiance; post.wgsl is the only display transform (5.474301ms)
+2026-12-12T09:54:25.8425546Z ✔ reuse compares all six float32 words within the same registered shape (14.82391ms)
+2026-12-12T09:54:25.8426323Z ✔ coverage subsets are exact, and an edited meadow restores every mutable occurrence (9.110659ms)
+2026-12-12T09:54:25.8427129Z ✔ each geometry snapshot packs the current registry independently at every detail level (15.448838ms)
+2026-12-12T09:54:25.8428228Z ✔ nominal beacon power stabilizes steady light membership and primary ranks throughout a flash (15.740158ms)
+2026-12-12T09:54:25.8429051Z ✔ omitted, invalid, negative or zero selection power preserves ordinary selection (0.458271ms)
+2026-12-12T09:54:25.8429969Z ✔ nominal rank never lowers actual power, respects the shared cap, and preserves ties in input order (0.173622ms)
+2026-12-12T09:54:25.8430955Z ✔ nominal emitters still obey validity, distance, source-count and output budgets (0.151018ms)
+2026-12-12T09:54:25.8431748Z ✔ local wind is absent by default, bounded to four GPU sources and reuses its storage (23.897863ms)
+2026-12-12T09:54:25.8432590Z ✔ a simulation timestamp advances emitters once, independent of camera order (8.656423ms)
+2026-12-12T09:54:25.8434169Z ✔ speed drives a smooth bounded force and stopping/removal releases it gradually (8.783144ms)
+2026-12-12T09:54:25.8434882Z ✔ changing the fourth/fifth rank fades the departing contribution without a jump (26.692851ms)
+2026-12-12T09:54:25.8437574Z ✔ five equidistant emitters retain local wind instead of all fading to zero (2.66423ms)
+2026-12-12T09:54:25.8438400Z ✔ teleports, invalid data and rewind cannot leave an unbounded trail or nonfinite uniform (1.37225ms)
+2026-12-12T09:54:25.8439307Z ✔ only explicit short-vegetation flags react; packing and conservative bounds preserve old meshes (0.823453ms)
+2026-12-12T09:54:25.8440335Z ✔ generated WebGPU world/depth retain the canonical vertex deformation and bounded uniform layout (0.725245ms)
+2026-12-12T09:54:25.8441207Z ✔ lots share one allocation-free distance/LOD preparation between depth and colour (18.424153ms)
+2026-12-12T09:54:25.8442123Z ✔ every group goes to the discard-free pipeline unless it can reject fragments in that view (52.937395ms)
+2026-12-12T09:54:25.8442949Z ✔ the opaque world fragment holds no discard and opaque depth has no fragment stage (34.008476ms)
+2026-12-12T09:54:25.8443799Z ✔ cockpit and terrain sections take the same split, the holed sea section last (20.894245ms)
+2026-12-12T09:54:25.8444701Z ✔ host batches retain one instance binding per byte remainder and pass, including non-aligned records (15.121789ms)
+2026-12-12T09:54:25.8445616Z ✔ consecutive grass subsets use their own positions in the same bound stream in both passes (19.441859ms)
+2026-12-12T09:54:25.8446497Z ✔ ground-cover lots and their prewarmed index subsets are drawn on masked pipelines only (17.094706ms)
+2026-12-12T09:54:25.8447334Z ✔ a frame interrupted inside an opaque phase does not hold back the next one (31.385342ms)
+2026-12-12T09:54:25.8448305Z ✔ photo shadow views (static sun precompute, vehicle detail tile) defer their masked groups too (15.485458ms)
+2026-12-12T09:54:25.8450475Z ✔ initial revisioned index omits all value snapshots and preserves packed bytes and queries (362.438768ms)
+2026-12-12T09:54:25.8451462Z ✔ revised pose, material and color rebuild complete metadata without snapshots (5.331596ms)
+2026-12-12T09:54:25.8452253Z ✔ sparse mesh deltas omit snapshots for inserted entries and retain exact order (6.357674ms)
+2026-12-12T09:54:25.8453096Z ✔ switching from strict to revisioned releases old snapshots even with an empty delta (5.615204ms)
+2026-12-12T09:54:25.8453960Z ✔ a first explicit delta releases strict snapshots without rereading retained mesh fields (15.948858ms)
+2026-12-12T09:54:25.8455030Z ✔ returning to strict mode detects unrevisioned mutations, then keeps strict checking (7.238664ms)
+2026-12-12T09:54:25.8455897Z ✔ revisioned duplicate, reorder, scene replacement and invalid-delta fallbacks stay exact (5.253658ms)
+2026-12-12T09:54:25.8456728Z ✔ world and background partitions both support the initial opt-in contract (1.225689ms)
+2026-12-12T09:54:36.4467029Z # partitionDynamic, octets par image : 0.0 (avec réallocation : 7184.0)
+2026-12-12T09:54:36.4776354Z ✔ without ombresPhoto, 0.3.27 shader sources are stable and every host preserves the 0.3.26 GL calls (481.35584ms)
+2026-12-12T09:54:36.4777321Z ✔ with ombresPhoto, the world shader gains the four effects once each and the original shadow() stays intact (19.237891ms)
+2026-12-12T09:54:36.4781241Z ✔ the shadow tile and comparison resources are created with the context, never while drawing (24.098821ms)
+2026-12-12T09:54:36.4782220Z ✔ fx.ombreProche moves the filmed car out of the sun pass and into the tile; the colour pass keeps every piece and the same calls (11.547856ms)
+2026-12-12T09:54:36.4783292Z ✔ a host crowd (fx.foule) keeps its own textures on units 8 to 10: no comparison sampler during its calls, the option takes its units back after (14.59206ms)
+2026-12-12T09:54:36.4784219Z ✔ fx.contacts sends at most six cars of 24 floats with their settings; zero cars switch the term off (11.026639ms)
+2026-12-12T09:54:36.4785122Z ✔ ombresPhoto.pcss false compiles the world shader without the PCSS block; fx.penombre pcss then gives the weather floor (21.017467ms)
+2026-12-12T09:54:36.4786016Z ✔ fx.contacts sends one sphere that holds the reach of every car, so the shader skips the loop outside it (11.169285ms)
+2026-12-12T09:54:36.4786905Z ✔ the tile partition reuses its two arrays: partitionDynamic avoids allocating new backing stores per frame (13592.261452ms)
+2026-12-12T09:54:36.4787714Z ✔ fx.penombre: PCSS in full-atlas sun only, the weather floor alone in meteo, nothing without shadows (9.607868ms)
+2026-12-12T09:54:36.4788522Z ✔ precalculerOmbre draws shadow-casting lots once (far versions), reuses its target, and is invalidated or replayed (11.046029ms)
+2026-12-12T09:54:36.5082962Z ✔ prewarm renders the shadow tile with a witness piece, and the race then creates nothing (29.130838ms)
+2026-12-12T09:54:36.5083892Z ✔ precalculerOmbre without a centre fits the shadow-casting lots in the sun frame; the same lot objects keep the map (11.061783ms)
+2026-12-12T09:54:36.5959223Z ✔ opaque opacity keeps the 16-float layout, tint, material, emission and default bytes (1.584922ms)
+2026-12-12T09:54:36.5960120Z ✔ dynamic, shadow-split and static packers agree and reused pools restore opaque markers (1.832285ms)
+2026-12-12T09:54:36.5960840Z ✔ opaque coverage never changes the translucent FX alpha contract (0.437941ms)
+2026-12-12T09:54:36.5961557Z ✔ generated WebGPU world and depth describe the exact production GLSL, FX the native fx.wgsl (9.949343ms)
+2026-12-12T09:54:36.5962415Z ✔ prewarm traces every lot buffer near and far in the sun and colour passes, each grass subset and every nappe, under a one-pixel scissor (46.906801ms)
+2026-12-12T09:54:36.5963049Z ✔ prewarm creates the targets of every reachable variant, retains them, and the race then creates nothing (51.446467ms)
+2026-12-12T09:54:36.5963532Z ✔ prewarm leaves the next draw identical to a draw without it (full GL trace) and restores the scissor (67.99934ms)
+2026-12-12T09:54:36.5964035Z ✔ the GPU fence is polled on later frames without blocking; timeout, failure, absence and loss fall back honestly (54.461692ms)
+2026-12-12T09:54:36.5964530Z ✔ retain(true) keeps the optional targets past 120 unused renders; retain(false) restores the release (35.365096ms)
+2026-12-12T09:54:36.5965037Z ✔ an empty spatial index builds no cell key and no caster array in the query, the view selection or the shadow passes (34.226417ms)
+2026-12-12T09:54:36.5965433Z ✔ a lot flagged ombre:false is skipped in the sun pass only (7.81955ms)
+2026-12-12T09:54:36.5966291Z ✔ stats.creations counts every GL object made inside draw, nothing else; prewarm and resetStats reset it (33.216062ms)
+2026-12-12T09:54:36.5966795Z ✔ initialize submits every compile and link before the first status read and compiles each shared shader once (25.296061ms)
+2026-12-12T09:54:36.5967392Z ✔ per-frame instance streams send their useful bytes with the store, never clear a capacity, and count only growth past the largest size (30.436234ms)
+2026-12-12T09:54:36.5967981Z ✔ the full sweep runs once per target (pass, format, samples); later variants of a target trace one lot, one subset and one nappe (37.743945ms)
+2026-12-12T09:54:36.5968747Z ✔ default variants switch features off, never on: a light profile creates and retains neither atlas, MSAA nor reflections (59.073671ms)
+2026-12-12T09:54:36.5969390Z ✔ prewarm advances none of the game clocks: governor, local wind, motion tracking, view cache and GPU profiler (100.266335ms)
+2026-12-12T09:54:36.5970062Z ✔ a frame without shadows right after prewarm sends the same shadow matrices as without it (49.778862ms)
+2026-12-12T09:54:36.5970860Z ✔ prewarm hands back the light plan of actorFilter and the lamp caster selections: the next draw reuses them as without it (66.168177ms)
+2026-12-12T09:54:36.5971470Z ✔ prewarm fallbacks: a context lost while rendering reports lost, a throwing option rejects and restores retention, early exits reset creations (50.615068ms)
+2026-12-12T09:54:36.5971956Z ✔ the software renderer exposes the same signatures with immediate answers (11.699699ms)
+2026-12-12T09:54:36.5972412Z ✔ WebGPU prewarm traces every lot near and far, skips ombre:false lots in the sun pass and waits for the queue (30.643026ms)
+2026-12-12T09:54:36.5972792Z ✔ WebGPU default variants switch features off, never on (10.770793ms)
+2026-12-12T09:54:36.5973299Z ✔ WebGL2 : précharger une fenêtre laisse le décor courant intact, puis active les mêmes tampons et la même géométrie (8.105972ms)
+2026-12-12T09:54:36.5973810Z ✔ WebGL2 : les poignées en attente appartiennent à leur moteur, à la liste et à la génération du contexte (16.245395ms)
+2026-12-12T09:54:36.5974245Z ✔ optional surfaces retain their original family and indoor/outdoor policy (0.985207ms)
+2026-12-12T09:54:36.5974648Z ✔ mixed surface recipes remain instanced in one primitive batch and preserve their tints (0.852417ms)
+2026-12-12T09:54:36.5975036Z ✔ opt-in lot detail keeps the same projected size across FOV and resolution (0.276467ms)
+2026-12-12T09:54:36.5975433Z ✔ ordinary lots preserve their thresholds and separate camera queries do not leak state (0.204138ms)
+2026-12-12T09:54:36.5976111Z ✔ GL submits indexed live-rank runs once per view and reuses buffers through colour, sun and restoration (32.840791ms)
+2026-12-12T09:54:36.5976863Z ✔ GL uses the colour camera for every vegetation pass and clears opt-in controls on the next view (13.966625ms)
+2026-12-12T09:54:36.5977526Z ✔ ground-cover lot LOD and distance changes reuse static instance buffers (11.356467ms)
+2026-12-12T09:54:36.5978205Z ✔ MSAA and SSR capabilities reserve no optional targets before use, including Medium draws (12.162413ms)
+2026-12-12T09:54:36.5978959Z ✔ High allocates on first use and quality changes release targets without recreating the context (12.762068ms)
+2026-12-12T09:54:36.5979900Z ✔ alternating views reuse optional targets, sustained inactivity releases them and reactivation works (17.084977ms)
+2026-12-12T09:54:36.5980656Z ✔ without an explicit MSAA request, no bloom and Low preserve the legacy allocation policy (28.206357ms)
+2026-12-12T09:54:36.5981328Z ✔ explicit MSAA without bloom resolves the rendered scene to the screen, including Low (21.188092ms)
+2026-12-12T09:54:36.5982064Z ✔ MSAA resolves to the scene target before bloom or composition and still respects creation limits (42.116884ms)
+2026-12-12T09:54:36.5982816Z ✔ shadow resolution changes at draw time without resetting colour targets, geometry or context (13.820976ms)
+2026-12-12T09:54:36.5983617Z ✔ shadows can override Low, are off immediately, and release their cached atlas after prolonged inactivity (12.483828ms)
+2026-12-12T09:54:36.5984569Z ✔ shadow scale obeys creation capability and texture limits; failed allocations are not repeated (30.924996ms)
+2026-12-12T09:54:36.5985025Z ✔ shadow texture limits are cached across frames and refreshed when the context is restored (15.436253ms)
+2026-12-12T09:54:36.5985494Z ✔ unsupported MSAA and incomplete SSR targets are cleaned up and not retried every frame (20.393894ms)
+2026-12-12T09:54:36.5985940Z ✔ context restoration discards old target handles and resumes lazy allocation (8.781421ms)
+2026-12-12T09:54:36.5986323Z ✔ current weather drives identical wind in sun, lamp, torch and colour passes (9.656822ms)
+2026-12-12T09:54:36.5986790Z ✔ local wind uploads identical bounded sources to GL colour and all depth passes without instance uploads (13.561394ms)
+2026-12-12T09:54:36.5987392Z ✔ registered indices are restored before edits and survive WebGL context loss (13.22721ms)
+2026-12-12T09:54:36.5987790Z ✔ leather and fabric are separate opt-in recipes with unchanged family policy (2.196855ms)
+2026-12-12T09:54:36.5988238Z ✔ changing upholstery changes only the material slot of an existing instance batch (1.191188ms)
+2026-12-12T09:54:36.5988676Z ✔ Canvas fallback keeps the dyed neutral surface without using the water palette (59.167559ms)
+2026-12-12T09:54:36.5989142Z ✔ vegetation controls reuse storage, scale with projected size, and reset between views (1.551201ms)
+2026-12-12T09:54:36.5989728Z ✔ all eight blade ranks are balanced and stay stable inside their local cell (3.485149ms)
+2026-12-12T09:54:36.5990409Z ✔ ground-cover lots switch only after density fade and keep their full conservative range (0.510951ms)
+2026-12-12T09:54:36.5991114Z ✔ shear is opt-in, survives both packers and world reconciliation, and expands bounds (1.465482ms)
+2026-12-12T09:54:36.5991572Z ✔ canonical generated shaders expose matching coverage and night without another pass (1.07353ms)
+2026-12-12T09:54:36.5992047Z ✔ software environment changes relight cached faces without reading or rebuilding their geometry (23.880104ms)
+2026-12-12T09:54:36.5992532Z ✔ WebGPU submits the same live-rank subsets to colour and sun without instance uploads (33.898112ms)
+2026-12-12T09:54:36.5992951Z ✔ WebGPU submits the current weather to all depth and colour uniform blocks (14.387681ms)
+2026-12-12T09:54:36.5993411Z ✔ WebGPU shares vegetation coverage camera across colour/shadows and resets it for another view (16.292946ms)
+2026-12-12T09:54:36.5993932Z ✔ WebGPU writes identical local wind to every generated depth and colour block, with stable multi-view time (14.579421ms)
+2026-12-12T09:54:36.5994427Z ✔ WebGPU toggles the entire index buffer and restores original meadow slots on update (23.672812ms)
+2026-12-12T09:54:36.5994840Z ✔ WebGPU-only entry preserves a 0.12 mm cockpit offset at kilometre 32 (25.531446ms)
+2026-12-12T09:54:36.5995254Z ✔ WebGPU honors explicit low-quality MSAA and shadow atlas settings without bloom (11.639154ms)
+2026-12-12T09:54:36.5995670Z ✔ WebGPU sends accepted surface meshes once to their original depth layer (9.463891ms)
+2026-12-12T09:54:36.5996088Z ✔ WebGL setWorld(empty) releases old chunk index and frame references immediately (3.428503ms)
+2026-12-12T09:54:36.5996501Z ✔ WebGL clears references even while its context is lost and skips the GPU upload (0.56354ms)
+2026-12-12T09:54:36.5996986Z ✔ WebGPU setWorld(empty) synchronously rebuilds an empty chunk plan and drops frame references (0.817193ms)
+2026-12-12T09:54:36.5997458Z ✔ ordre 2 proche de l’intégrale du vrai ciel diffus et du sol sur cinq orientations (9.378913ms)
+2026-12-12T09:54:36.5997843Z ✔ changement de météo et nuit noire sans nouvelle allocation des coefficients (1.329296ms)
+2026-12-12T09:54:36.5998123Z ▶ FERRO 0.3.52 Tree Wind Hierarchy Tests
+2026-12-12T09:54:36.5998421Z   ✔ 1. Source Code Verification: Range 25.5..27.5 and Culling Guards (6.270983ms)
+2026-12-12T09:54:36.5998759Z   ✔ 2. Hierarchical Displacement, Bare Winter Branches and Shadow Bound (5.306617ms)
+2026-12-12T09:54:36.5999068Z ✔ FERRO 0.3.52 Tree Wind Hierarchy Tests (12.458299ms)
+2026-12-12T09:54:36.5999776Z ✔ distributed modules match the canonical source and the package manifest (36.11718ms)
+2026-12-12T09:54:36.6000431Z ✔ a fresh non-browser host loads without EMPRISE and compiles deterministic recipes (112.392269ms)
+2026-12-12T09:54:36.6001134Z ✔ merged physics exposes geometry, joints and reusable reads in the standalone bundle (48.016095ms)
+2026-12-12T09:54:36.6001733Z ✔ the optional synthesized music transport can be loaded after the core (20.308565ms)
+2026-12-12T09:54:36.6002337Z ✔ METAL capsule queries preserve EMPRISE oriented static geometry (10.254123ms)
+2026-12-12T09:54:36.6002839Z ✔ optional simulation services load without a game namespace (23.137414ms)
+2026-12-12T09:54:36.6003337Z ✔ GL-only features select the capable backend without losing requested features (5.741964ms)
+2026-12-12T09:54:36.6003728Z ✔ persistent array uniform layout remains byte-identical across partial updates (1.514956ms)
+2026-12-12T09:54:36.6004121Z ✔ persistent object uniform layout remains byte-identical across partial updates (1.38486ms)
+2026-12-12T09:54:36.6004477Z ✔ deterministic expansion, source ownership and seed isolation (3.71069ms)
+2026-12-12T09:54:36.6004831Z ✔ nested groups and repeats preserve deterministic branch-local variation (2.04096ms)
+2026-12-12T09:54:36.6005201Z ✔ canonical roundtrip strips unknown properties without losing operations (0.813047ms)
+2026-12-12T09:54:36.6005584Z ✔ invalid identifiers, references and cycles, including unreachable components (1.403318ms)
+2026-12-12T09:54:36.6020662Z ✔ numeric bounds, expansion budget and import byte budget (2.503097ms)
+2026-12-12T09:54:36.6021105Z ✔ LRU is bounded, immutable, and invalidates on procedural parameters (1.068142ms)
+2026-12-12T09:54:36.6021454Z ✔ history is atomic, bounded, supports undo/redo and branches (0.877965ms)
+2026-12-12T09:54:36.6021801Z ✔ exported module reproduces meshes with the reusable runtime (1.740476ms)
+2026-12-12T09:54:36.6022147Z ✔ demo roundtrip and existing FERRO WebGL/WebGPU shared instance layout (10.28495ms)
+2026-12-12T09:54:36.6022582Z ✔ opt-in natural, weathered and upholstery surfaces survive authoring, export and instance packing (14.451717ms)
+2026-12-12T09:54:36.6022860Z ℹ tests 275
+2026-12-12T09:54:36.6022978Z ℹ suites 1
+2026-12-12T09:54:36.6023096Z ℹ pass 275
+2026-12-12T09:54:36.6023210Z ℹ fail 0
+2026-12-12T09:54:36.6023333Z ℹ cancelled 0
+2026-12-12T09:54:36.6023454Z ℹ skipped 0
+2026-12-12T09:54:36.6023570Z ℹ todo 0
+2026-12-12T09:54:36.6023703Z ℹ duration_ms 20200.981572
+2026-12-12T09:54:36.6058053Z ##[group]Run git diff --exit-code -- src/ferro FERRO.lock.json dist
+2026-12-12T09:54:36.6058329Z [36;1mgit diff --exit-code -- src/ferro FERRO.lock.json dist[0m
+2026-12-12T09:54:36.6084677Z shell: /usr/bin/bash -e {0}
+2026-12-12T09:54:36.6084829Z ##[endgroup]
+2026-12-12T09:54:37.5899254Z ##[group]Run python3 - <<'PY'
+2026-12-12T09:54:37.5899454Z [36;1mpython3 - <<'PY'[0m
+2026-12-12T09:54:37.5899771Z [36;1mimport hashlib, json, pathlib, subprocess, sys[0m
+2026-12-12T09:54:37.5900013Z [36;1mversion = json.loads(pathlib.Path('FERRO.json').read_text())['version'][0m
+2026-12-12T09:54:37.5900280Z [36;1marchive = pathlib.Path('dist') / ('FERRO-' + version + '.zip')[0m
+2026-12-12T09:54:37.5900516Z [36;1mbefore = hashlib.sha256(archive.read_bytes()).hexdigest()[0m
+2026-12-12T09:54:37.5900754Z [36;1msubprocess.run([sys.executable, 'tools/build.py'], check=True)[0m
+2026-12-12T09:54:37.5900987Z [36;1mafter = hashlib.sha256(archive.read_bytes()).hexdigest()[0m
+2026-12-12T09:54:37.5901201Z [36;1massert before == after, 'Archive non reproductible'[0m
+2026-12-12T09:54:37.5901406Z [36;1mprint('Archive reproductible :', version, after)[0m
+2026-12-12T09:54:37.5901572Z [36;1mPY[0m
+2026-12-12T09:54:37.5929410Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T09:54:37.5929752Z ##[endgroup]
+2026-12-12T09:54:37.8572714Z Généré /home/runner/work/FERRO/FERRO/src/ferro/physx-runtime.js (12063280 octets, wasm 5407752 octets base64)
+2026-12-12T09:54:37.8900657Z FERRO 0.3.55: 35 reference modules verified
+2026-12-12T09:54:38.6485384Z {"archive": "/home/runner/work/FERRO/FERRO/dist/FERRO-0.3.55.zip", "files": 44, "bytes": 6750045, "sha256": "04268444b818541c24501d0c6741cf1f5469c32a5eeca56cbb1e19774ac87d99"}
+2026-12-12T09:54:38.6914866Z /home/runner/work/FERRO/FERRO/dist/ferro-editor.html (2055216 bytes)
+2026-12-12T09:54:38.7050532Z Archive reproductible : 0.3.55 04268444b818541c24501d0c6741cf1f5469c32a5eeca56cbb1e19774ac87d99
+2026-12-12T09:54:38.7171887Z Post job cleanup.
+2026-12-12T09:54:38.7901052Z (node:2800) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:54:38.7901605Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:54:38.8045806Z Post job cleanup.
+2026-12-12T09:54:38.8601967Z [command]/usr/bin/git version
+2026-12-12T09:54:38.8634058Z git version 2.56.1
+2026-12-12T09:54:38.8655447Z Temporarily overriding HOME='/home/runner/work/_temp/174891f1-299c-4569-a338-b8f0a70c4c72' before making global git config changes
+2026-12-12T09:54:38.8656206Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T09:54:38.8659430Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/FERRO/FERRO
+2026-12-12T09:54:38.8689032Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:54:38.8715817Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:54:38.8959215Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:54:38.8990044Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:54:38.9246758Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:54:38.9279010Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:54:38.9608871Z Cleaning up orphan processes
+2026-12-12T09:54:38.9888716Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

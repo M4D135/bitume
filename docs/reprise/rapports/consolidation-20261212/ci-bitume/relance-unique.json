@@ -1,0 +1,13 @@
+{
+  "format": "bitume-ci-relance-v1",
+  "run": 48958646090,
+  "jobInitial": 150582456302,
+  "nombreDemandes": 1,
+  "reponseGitHub": {
+    "success": true
+  },
+  "autorisation": "Une seule reprise du seul jobNode1 en échec, après la fin du workflow. Aucun autre job demandé ; dépendances automatiques acceptées.",
+  "codeModifie": false,
+  "seuilModifie": false
+}
+

@@ -1,0 +1,84 @@
+{
+  "format": "bitume-ci-bilan-v1",
+  "essai": 2,
+  "pr": 62,
+  "run": 48958646090,
+  "source": "https://github.com/M4D135/bitume/actions/runs/48958646090",
+  "commitCandidat": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "commitBase": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "commitFusionTeste": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+  "conclusion": "success",
+  "suitesAttendues": 341,
+  "suitesRecues": 341,
+  "suitesReussies": 341,
+  "suitesEnEchec": 0,
+  "reprise": {
+    "nombreDemandes": 1,
+    "jobInitial": 150582456302,
+    "jobRejoue": 150586259592,
+    "reussites": 86,
+    "echecs": 0,
+    "codeModifie": false,
+    "seuilModifie": false
+  },
+  "jobsFinaux": [
+    {
+      "id": 150586259592,
+      "nom": "Suites Node · lot 1/4",
+      "statut": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150586260684,
+      "nom": "Suites Node · lot 4/4",
+      "statut": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150586261256,
+      "nom": "Suites Node · lot 3/4",
+      "statut": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150586299293,
+      "nom": "Démarrage du jeu publié dans Chrome WebGPU",
+      "statut": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150586302402,
+      "nom": "Suites Node · lot 2/4",
+      "statut": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150587264087,
+      "nom": "qualification",
+      "statut": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "consolidation": {
+    "job": 150587264087,
+    "conclusion": "success",
+    "reconstructionIdentique": true,
+    "verificationPixelsPython": "success"
+  },
+  "build": {
+    "version": "0.2.464",
+    "octets": 19870124,
+    "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5"
+  },
+  "gardeValBrule": {
+    "mainMedianeMs": 106.5,
+    "essai1MedianeMs": 154,
+    "repriseMedianeMs": 107.5,
+    "seuilMs": 150
+  },
+  "limites": [
+    "Le premier échec est conservé. La cause de la dispersion entre runners reste non attribuée.",
+    "La réussite du démarrage WebGPU utilise SwiftShader ; aucune qualification de cadence sur Mac/Spark n’est déduite."
+  ]
+}
+

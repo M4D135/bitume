@@ -1,0 +1,376 @@
+{
+  "workflow": 48958646140,
+  "urlWorkflow": "https://github.com/M4D135/bitume/actions/runs/48958646140",
+  "job": 150582456471,
+  "artefact": 16609924432,
+  "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/48958646140/artifacts/16609924432",
+  "sha256Archive": "3afbecb467006e0cd92fbeb0ef550bc25e4b1cf11c2c7ac56b109b5ebc5c7d9f",
+  "octetsArchive": 71491119,
+  "headPR": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "mergeTeste": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+  "temoin": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "buildAvant": {
+    "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+    "octets": 19859281
+  },
+  "buildApres": {
+    "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+    "octets": 19870124
+  },
+  "versionAvant": "V0.2.463",
+  "versionApres": "V0.2.464",
+  "parametresIdentiques": true,
+  "environnementIdentiqueHorsVersion": true,
+  "referenceIdentiqueHorsNatureNeutreAjoutee": true,
+  "circuitId": "grand-huit",
+  "horloge": {
+    "mode": "raf-commande",
+    "departMs": 1000,
+    "pasMs": 16.666666666666668,
+    "performancesQualifiees": false
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "gpuModeste": true,
+    "resolution": [
+      960,
+      600,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "poses": 21,
+  "pairesPNG": 42,
+  "pairesIdentiques": 42,
+  "erreursAvant": [],
+  "erreursApres": [],
+  "alertesAvant": [],
+  "alertesApres": [],
+  "comparaisons": [
+    {
+      "avant": "vegetation-avant/0000-toile.png",
+      "apres": "vegetation-apres/0000-toile.png",
+      "sha256Avant": "30f21af95da1487c04e3db7852aed55d4ae543dc5d65416b55b8f24b847d638a",
+      "sha256Apres": "30f21af95da1487c04e3db7852aed55d4ae543dc5d65416b55b8f24b847d638a",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0000.png",
+      "apres": "vegetation-apres/0000.png",
+      "sha256Avant": "ff2df601cb5c5ab31f172c0f95d2d03ec9126de5f96cde46311bdb8f952dd678",
+      "sha256Apres": "ff2df601cb5c5ab31f172c0f95d2d03ec9126de5f96cde46311bdb8f952dd678",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0001-toile.png",
+      "apres": "vegetation-apres/0001-toile.png",
+      "sha256Avant": "be64b8b87bfbba6177ff0996af8d307435004f9981657cfbb48b34fab7c64029",
+      "sha256Apres": "be64b8b87bfbba6177ff0996af8d307435004f9981657cfbb48b34fab7c64029",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0001.png",
+      "apres": "vegetation-apres/0001.png",
+      "sha256Avant": "2ae2f774292eed1455419df194ee206c924b7caf5e1bb37978a1c4943dc386a5",
+      "sha256Apres": "2ae2f774292eed1455419df194ee206c924b7caf5e1bb37978a1c4943dc386a5",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0002-toile.png",
+      "apres": "vegetation-apres/0002-toile.png",
+      "sha256Avant": "a1420e610aa2a4bd216c0fd85caa70fc5659c66cb78a3493abc1ea75f468d994",
+      "sha256Apres": "a1420e610aa2a4bd216c0fd85caa70fc5659c66cb78a3493abc1ea75f468d994",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0002.png",
+      "apres": "vegetation-apres/0002.png",
+      "sha256Avant": "c96b9e6cca6bcae4f041e3f2a1a399e8768d86f41814de05645ed032c0d4a25b",
+      "sha256Apres": "c96b9e6cca6bcae4f041e3f2a1a399e8768d86f41814de05645ed032c0d4a25b",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0003-toile.png",
+      "apres": "vegetation-apres/0003-toile.png",
+      "sha256Avant": "47fb553fe1f6a9e7212eedbd5bd2b42543ee17b994432352dc6e8b7980023bbc",
+      "sha256Apres": "47fb553fe1f6a9e7212eedbd5bd2b42543ee17b994432352dc6e8b7980023bbc",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0003.png",
+      "apres": "vegetation-apres/0003.png",
+      "sha256Avant": "4813d62a21ecbf1d8f9db09f27a39730b7f54d45e1db3a28f3395dcf16cbae04",
+      "sha256Apres": "4813d62a21ecbf1d8f9db09f27a39730b7f54d45e1db3a28f3395dcf16cbae04",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0004-toile.png",
+      "apres": "vegetation-apres/0004-toile.png",
+      "sha256Avant": "5caaedd16013f45c27e1c32eedd7291b5d9e591676029bcb10a7587ac8d49219",
+      "sha256Apres": "5caaedd16013f45c27e1c32eedd7291b5d9e591676029bcb10a7587ac8d49219",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0004.png",
+      "apres": "vegetation-apres/0004.png",
+      "sha256Avant": "c956bf1ff1e97bd7fad5c036fe3e65016cc806a29d98749b640b1c43f342a370",
+      "sha256Apres": "c956bf1ff1e97bd7fad5c036fe3e65016cc806a29d98749b640b1c43f342a370",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0005-toile.png",
+      "apres": "vegetation-apres/0005-toile.png",
+      "sha256Avant": "57a855fe5eac3cd6e18c30a97c52111b77375dee4e744a8aa3103ab8b9df9d37",
+      "sha256Apres": "57a855fe5eac3cd6e18c30a97c52111b77375dee4e744a8aa3103ab8b9df9d37",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0005.png",
+      "apres": "vegetation-apres/0005.png",
+      "sha256Avant": "2d9ca8a3e811f828d9bbf3c0d36fa709a2dafdd7d2fa779fbfb5323ef100c428",
+      "sha256Apres": "2d9ca8a3e811f828d9bbf3c0d36fa709a2dafdd7d2fa779fbfb5323ef100c428",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0006-toile.png",
+      "apres": "vegetation-apres/0006-toile.png",
+      "sha256Avant": "e6b2b21148cf1a77195ae3b605ab4f8f0e8b58dc9eb787bc2562acaaa1a6368d",
+      "sha256Apres": "e6b2b21148cf1a77195ae3b605ab4f8f0e8b58dc9eb787bc2562acaaa1a6368d",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0006.png",
+      "apres": "vegetation-apres/0006.png",
+      "sha256Avant": "c85aabadc522c7da25ebe7755dd1574e66cc5189e2a7e5b6d13df865a3ee0c8f",
+      "sha256Apres": "c85aabadc522c7da25ebe7755dd1574e66cc5189e2a7e5b6d13df865a3ee0c8f",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0007-toile.png",
+      "apres": "vegetation-apres/0007-toile.png",
+      "sha256Avant": "b8e276884a38a266af6a77863b4b25d206fb1a4726371b7d3a4767eafe168f79",
+      "sha256Apres": "b8e276884a38a266af6a77863b4b25d206fb1a4726371b7d3a4767eafe168f79",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0007.png",
+      "apres": "vegetation-apres/0007.png",
+      "sha256Avant": "d1937f91784cc77caa96405b11e33037e0ed828229b975d693c614a2b0d70435",
+      "sha256Apres": "d1937f91784cc77caa96405b11e33037e0ed828229b975d693c614a2b0d70435",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0008-toile.png",
+      "apres": "vegetation-apres/0008-toile.png",
+      "sha256Avant": "6c83db90970062e128d1308103b8bcddc1780546bd90ae6cfbed3ac7868eea18",
+      "sha256Apres": "6c83db90970062e128d1308103b8bcddc1780546bd90ae6cfbed3ac7868eea18",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0008.png",
+      "apres": "vegetation-apres/0008.png",
+      "sha256Avant": "c6c064b81ef162369e060ed68209217020d6304e62f631c9ce500f8e49b2851e",
+      "sha256Apres": "c6c064b81ef162369e060ed68209217020d6304e62f631c9ce500f8e49b2851e",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0009-toile.png",
+      "apres": "vegetation-apres/0009-toile.png",
+      "sha256Avant": "e109775c4f39c1e1a37aad2bd769e9bd4f99cbf2982f103a88152aabfc8d78bd",
+      "sha256Apres": "e109775c4f39c1e1a37aad2bd769e9bd4f99cbf2982f103a88152aabfc8d78bd",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0009.png",
+      "apres": "vegetation-apres/0009.png",
+      "sha256Avant": "ec1fd56a6327b54fc11b46ab12195b0b3acf2ddf3c9647aab2b7afcaaa716a46",
+      "sha256Apres": "ec1fd56a6327b54fc11b46ab12195b0b3acf2ddf3c9647aab2b7afcaaa716a46",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0010-toile.png",
+      "apres": "vegetation-apres/0010-toile.png",
+      "sha256Avant": "c268a0b2983a271d5c6f15ac6d0424aff5618ff64a1d7476c814576d1dfa4ca2",
+      "sha256Apres": "c268a0b2983a271d5c6f15ac6d0424aff5618ff64a1d7476c814576d1dfa4ca2",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0010.png",
+      "apres": "vegetation-apres/0010.png",
+      "sha256Avant": "a0895991bb47135029315ade8727e8cecb6f768792ec52ba1b84828413cffcd5",
+      "sha256Apres": "a0895991bb47135029315ade8727e8cecb6f768792ec52ba1b84828413cffcd5",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0011-toile.png",
+      "apres": "vegetation-apres/0011-toile.png",
+      "sha256Avant": "71c7d71654f55aee0c0a5b2353be8406ae9ec43e4ee6ea19bc215d70d90c4588",
+      "sha256Apres": "71c7d71654f55aee0c0a5b2353be8406ae9ec43e4ee6ea19bc215d70d90c4588",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0011.png",
+      "apres": "vegetation-apres/0011.png",
+      "sha256Avant": "e6b671ddb2827c964f97f0d670d525ac6b209a8ab4cebc4b54e598d33cba9ee0",
+      "sha256Apres": "e6b671ddb2827c964f97f0d670d525ac6b209a8ab4cebc4b54e598d33cba9ee0",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0012-toile.png",
+      "apres": "vegetation-apres/0012-toile.png",
+      "sha256Avant": "3acfa51c620cda7eaa6ae9b0e359e194637b7eb3537fdca9a4acdfabc5c67327",
+      "sha256Apres": "3acfa51c620cda7eaa6ae9b0e359e194637b7eb3537fdca9a4acdfabc5c67327",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0012.png",
+      "apres": "vegetation-apres/0012.png",
+      "sha256Avant": "007e08914d8f589eb27728d671c313d5c986e80166eafae25645c3bc15ecd19c",
+      "sha256Apres": "007e08914d8f589eb27728d671c313d5c986e80166eafae25645c3bc15ecd19c",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0013-toile.png",
+      "apres": "vegetation-apres/0013-toile.png",
+      "sha256Avant": "70c5a73b1ae27d54a419ef6e205f44fcbc1fd6a35eba48d2da83e8f66d30b290",
+      "sha256Apres": "70c5a73b1ae27d54a419ef6e205f44fcbc1fd6a35eba48d2da83e8f66d30b290",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0013.png",
+      "apres": "vegetation-apres/0013.png",
+      "sha256Avant": "a14e5ca91cacdedaac82bc175bf5d2203fc2e1beb468f60c22f7ce3e332205dc",
+      "sha256Apres": "a14e5ca91cacdedaac82bc175bf5d2203fc2e1beb468f60c22f7ce3e332205dc",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0014-toile.png",
+      "apres": "vegetation-apres/0014-toile.png",
+      "sha256Avant": "0c4654ea0632c4c3bd54ecb279249585b5b192eb080c3580c3163314bacd7644",
+      "sha256Apres": "0c4654ea0632c4c3bd54ecb279249585b5b192eb080c3580c3163314bacd7644",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0014.png",
+      "apres": "vegetation-apres/0014.png",
+      "sha256Avant": "07e1ed653d67c0fa982d2527152fc3af46d0471fe4b9a1c0dc79c7521a14d0b9",
+      "sha256Apres": "07e1ed653d67c0fa982d2527152fc3af46d0471fe4b9a1c0dc79c7521a14d0b9",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0015-toile.png",
+      "apres": "vegetation-apres/0015-toile.png",
+      "sha256Avant": "2a217dfab837bde1359881cc68d83a8a3401ffe72c5f8fe921ffe45bd49947fd",
+      "sha256Apres": "2a217dfab837bde1359881cc68d83a8a3401ffe72c5f8fe921ffe45bd49947fd",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0015.png",
+      "apres": "vegetation-apres/0015.png",
+      "sha256Avant": "981f79d7bb14b2b2bf18504bd2ad2dc8fb91832530ba7fa3095b75f39ed91311",
+      "sha256Apres": "981f79d7bb14b2b2bf18504bd2ad2dc8fb91832530ba7fa3095b75f39ed91311",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0016-toile.png",
+      "apres": "vegetation-apres/0016-toile.png",
+      "sha256Avant": "166ebf24da9c7ea7e463b182f39b6d9b47fdfa4cb01db87c7daeee43f53cda2f",
+      "sha256Apres": "166ebf24da9c7ea7e463b182f39b6d9b47fdfa4cb01db87c7daeee43f53cda2f",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0016.png",
+      "apres": "vegetation-apres/0016.png",
+      "sha256Avant": "81d70ef9892bef217ddea8f697284c04e702235153906f0d2f148dbe57837d2a",
+      "sha256Apres": "81d70ef9892bef217ddea8f697284c04e702235153906f0d2f148dbe57837d2a",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0017-toile.png",
+      "apres": "vegetation-apres/0017-toile.png",
+      "sha256Avant": "6b2c62ff1f2529262c4334030cfa3f571775c54017cd4ce1500d1ab6f0575826",
+      "sha256Apres": "6b2c62ff1f2529262c4334030cfa3f571775c54017cd4ce1500d1ab6f0575826",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0017.png",
+      "apres": "vegetation-apres/0017.png",
+      "sha256Avant": "4c70acad71bfb85b7bdf42bcb04800cf4249932f4d34cda6a4c3a12a7a75a7ed",
+      "sha256Apres": "4c70acad71bfb85b7bdf42bcb04800cf4249932f4d34cda6a4c3a12a7a75a7ed",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0018-toile.png",
+      "apres": "vegetation-apres/0018-toile.png",
+      "sha256Avant": "94391061aeb5d8575951816e670bc330af21d9a60f3afbb1c6819bf15ca82548",
+      "sha256Apres": "94391061aeb5d8575951816e670bc330af21d9a60f3afbb1c6819bf15ca82548",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0018.png",
+      "apres": "vegetation-apres/0018.png",
+      "sha256Avant": "951e94aecdad34f13bfd0e4715537dc23116ebaf838811f59deba88955c195b3",
+      "sha256Apres": "951e94aecdad34f13bfd0e4715537dc23116ebaf838811f59deba88955c195b3",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0019-toile.png",
+      "apres": "vegetation-apres/0019-toile.png",
+      "sha256Avant": "f438fff54514ab62c63295f1712439cbd7b822d9585156cbf7c887b8e35936ec",
+      "sha256Apres": "f438fff54514ab62c63295f1712439cbd7b822d9585156cbf7c887b8e35936ec",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0019.png",
+      "apres": "vegetation-apres/0019.png",
+      "sha256Avant": "a6a79a9fd160aa900f3a33bd1da87a6a138b2e044988eedadac296e69b9a8c12",
+      "sha256Apres": "a6a79a9fd160aa900f3a33bd1da87a6a138b2e044988eedadac296e69b9a8c12",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0020-toile.png",
+      "apres": "vegetation-apres/0020-toile.png",
+      "sha256Avant": "52843d747dadc618dab4b19eb81656937676583d685224eeb3028846afa7eee9",
+      "sha256Apres": "52843d747dadc618dab4b19eb81656937676583d685224eeb3028846afa7eee9",
+      "identiques": true
+    },
+    {
+      "avant": "vegetation-avant/0020.png",
+      "apres": "vegetation-apres/0020.png",
+      "sha256Avant": "082d5c94f3016dcce44b4eb8fc9e598465ab8432d603b7cca2faa5b442606312",
+      "sha256Apres": "082d5c94f3016dcce44b4eb8fc9e598465ab8432d603b7cca2faa5b442606312",
+      "identiques": true
+    }
+  ],
+  "limites": [
+    "Rendu logiciel : aucune performance matérielle qualifiée.",
+    "Recette nature origine sur les deux builds ; ces vues ne qualifient pas la nouvelle recette longues-ombres.",
+    "La stricte identité des PNG prouve une préservation de ces vues, pas une amélioration esthétique.",
+    "Le champ source des rapports désigne le dépôt de l’outil candidat dans les deux cas. TEMOIN.txt et les hashes des builds identifient le vrai runtime avant/après.",
+    "Les 84 PNG avant/après sont comparés dans ce manifeste ; seuls 5 PNG après représentatifs sont conservés dans le dépôt. Le ZIP original contient toutes les images."
+  ],
+  "fichiersArchives": [
+    "CANDIDAT.txt",
+    "mire-vegetation/chrome.log",
+    "TEMOIN.txt",
+    "mire-vegetation/mire.html",
+    "mire-vegetation/rapport.json",
+    "vegetation-apres/rapport.json",
+    "vegetation-avant/rapport.json",
+    "vegetation-apres/0000.png",
+    "vegetation-apres/0003.png",
+    "vegetation-apres/0006.png",
+    "vegetation-apres/0010.png",
+    "vegetation-apres/0017.png"
+  ]
+}

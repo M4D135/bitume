@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-12",
+  "repository": "M4D135/FERRO",
+  "pr": 5,
+  "runId": 48960168113,
+  "url": "https://github.com/M4D135/FERRO/actions/runs/48960168113",
+  "event": "pull_request",
+  "attempt": 1,
+  "status": "completed",
+  "conclusion": "success",
+  "head": "ffca25755228443462672fd8c9b5e8fad962431f",
+  "headBranch": "agent/chatgpt-qualification-20261212",
+  "base": "e90ded63001fc01b97e848de2d6043417603a3b2",
+  "baseBranch": "claude/ferro-sols-20261210",
+  "checkout": "e38a38f47af8eaada737aec58f7dc9f7c1e3d40c",
+  "tree": "6950c7a44fbc35ef6b43fa0f83973789b1ea8d90",
+  "headAndMergeTreesIdentical": true,
+  "jobId": 150587292994,
+  "startedAt": "2026-12-12T09:53:53Z",
+  "completedAt": "2026-12-12T09:54:40Z",
+  "nodeVersion": "24.22.3",
+  "runner": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "image": "ubuntu-26.04",
+    "imageVersion": "20261129.15.1"
+  },
+  "tests": {
+    "tests": 275,
+    "pass": 275,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 20200.981572,
+    "empriseWrapper": 1,
+    "empriseInternalContracts": 6,
+    "internalContractsPassed": true,
+    "internalContractsIncludedAsOneWrapperIn275": true
+  },
+  "build": {
+    "version": "0.3.55",
+    "canonicalModules": 35,
+    "packageFiles": 44,
+    "archiveBytes": 6750045,
+    "archiveSha256": "04268444b818541c24501d0c6741cf1f5469c32a5eeca56cbb1e19774ac87d99",
+    "trackedSourceLockDistDiffClean": true,
+    "archiveReproducible": true
+  },
+  "gpu": {
+    "bootBakeContractTests": 7,
+    "bootBakeContractTestsPassed": 7,
+    "bootBakeBoundary": "instrumented JavaScript GPUDevice in Node; native compute not executed",
+    "nativeWebGpuBakeExecuted": false,
+    "hardwareGpuMeasured": false,
+    "browserTest": "renderer-camera-relative.test.mjs",
+    "browserBackend": "WebGL2",
+    "browserMode": "headless",
+    "requestedAngle": "swiftshader",
+    "adapterDescriptionRecorded": false,
+    "browserTestPassed": true,
+    "nagaRegeneratedInThisWorkflow": false
+  },
+  "artifacts": {
+    "count": 0,
+    "published": []
+  },
+  "limits": [
+    "This workflow does not execute qualification-opacity.yml nor its historical EMPRISE comparison gate.",
+    "No native WebGPU bake, hardware GPU timing, complete Bitume course or full EMPRISE gameplay qualification.",
+    "The six nested current EMPRISE tests are represented by one test in the 275-test top-level total."
+  ],
+  "readOnlyRetrieval": true
+}

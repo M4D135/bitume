@@ -1,0 +1,10 @@
+{
+  "run": 48958646083,
+  "job": 150582456599,
+  "artefact": 16610123263,
+  "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/48958646083/artifacts/16610123263",
+  "sha256Archive": "c325562c5e5ebb2f3afcf4354f34ee87ff58ef3874da0e787971017ce1924856",
+  "octetsArchive": 56421,
+  "observationImage": "Le panneau d’erreur affiche Le périphérique graphique a été interrompu et Device was destroyed.",
+  "limite": "Cette capture constate une perte du périphérique sur ce cas ; elle n’identifie ni sa cause ni celle de chaque autre échec."
+}

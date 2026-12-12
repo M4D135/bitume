@@ -1,0 +1,269 @@
+{
+  "temoinRun": 48959882989,
+  "candidatRun": 48958646122,
+  "workflow": "visuel-eau-cameras.yml",
+  "temoinCommit": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "headPR": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "mergeTeste": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+  "verdict": "Les trois échecs erreur/course sont reproduits sur le main exact antérieur au lot.",
+  "comparaisons": [
+    {
+      "cas": "sillage300-portrait-poursuite",
+      "parametresIdentiques": true,
+      "environnementIdentiqueHorsVersion": true,
+      "referenceIdentiqueHorsNatureNeutreAjoutee": true,
+      "fatalIdentique": true,
+      "parametres": {
+        "graine": 17017,
+        "circuit": 0,
+        "qualite": "high",
+        "mode": "solo",
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "meteo": "pluie",
+        "moment": "jour",
+        "saison": "ete",
+        "partage": "haut-bas",
+        "retro": "non",
+        "depart": 280,
+        "vitesse": 83.33333333333333,
+        "images": 3,
+        "pas": 0.1,
+        "chauffe": 60,
+        "taille": [
+          540,
+          960
+        ],
+        "angle": "swiftshader"
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "gpuModeste": true,
+        "resolution": [
+          540,
+          960,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "temoin": {
+        "artefact": 16610319825,
+        "url": "https://github.com/M4D135/bitume/actions/runs/48959882989/artifacts/16610319825",
+        "sha256Archive": "6599ca72fc59e58cb614a57085754ba50938eb9ef95ece8889131b9173b543f2",
+        "octetsArchive": 6874,
+        "rapport": "headless/temoin-main/sillage300-portrait-poursuite/visuel-eau-cameras/apres/sillage300-portrait-poursuite/rapport.json",
+        "commitConstruit": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+        "build": {
+          "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+          "octets": 19859281
+        },
+        "version": "V0.2.463",
+        "transportRapporte": null,
+        "fatal": "Error: La séquence a quitté la course : erreur/course",
+        "images": 0,
+        "erreursConsole": []
+      },
+      "candidat": {
+        "artefact": 16610277478,
+        "url": "https://github.com/M4D135/bitume/actions/runs/48958646122/artifacts/16610277478",
+        "sha256Archive": "2aa4fea271735c9cebab28c473dfc07faf9e0464498db5466c37530c59b8ea24",
+        "octetsArchive": 7071,
+        "rapport": "headless/candidat/sillage300-portrait-poursuite/visuel-eau-cameras/apres/sillage300-portrait-poursuite/rapport.json",
+        "commitConstruit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "build": {
+          "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+          "octets": 19870124
+        },
+        "version": "V0.2.464",
+        "transportRapporte": "pipe",
+        "fatal": "Error: La séquence a quitté la course : erreur/course",
+        "images": 0,
+        "erreursConsole": []
+      }
+    },
+    {
+      "cas": "sillage300-portrait-cockpit",
+      "parametresIdentiques": true,
+      "environnementIdentiqueHorsVersion": true,
+      "referenceIdentiqueHorsNatureNeutreAjoutee": true,
+      "fatalIdentique": true,
+      "parametres": {
+        "graine": 17017,
+        "circuit": 0,
+        "qualite": "high",
+        "mode": "solo",
+        "vue": "cockpit",
+        "vue2": "cockpit",
+        "meteo": "pluie",
+        "moment": "jour",
+        "saison": "ete",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "depart": 280,
+        "vitesse": 83.33333333333333,
+        "images": 3,
+        "pas": 0.1,
+        "chauffe": 60,
+        "taille": [
+          540,
+          960
+        ],
+        "angle": "swiftshader"
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "gpuModeste": true,
+        "resolution": [
+          540,
+          960,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "temoin": {
+        "artefact": 16610970219,
+        "url": "https://github.com/M4D135/bitume/actions/runs/48959882989/artifacts/16610970219",
+        "sha256Archive": "1a6f21528de49d8ab4be3b6200cac1d118de7192da9aac3e95e5773f652473ec",
+        "octetsArchive": 6855,
+        "rapport": "headless/temoin-main/sillage300-portrait-cockpit/visuel-eau-cameras/apres/sillage300-portrait-cockpit/rapport.json",
+        "commitConstruit": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+        "build": {
+          "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+          "octets": 19859281
+        },
+        "version": "V0.2.463",
+        "transportRapporte": null,
+        "fatal": "Error: La séquence a quitté la course : erreur/course",
+        "images": 0,
+        "erreursConsole": []
+      },
+      "candidat": {
+        "artefact": 16609972780,
+        "url": "https://github.com/M4D135/bitume/actions/runs/48958646122/artifacts/16609972780",
+        "sha256Archive": "855ebd142f33903b68848ab2d71c9f38e0cb8ea86ba3afee56ce97dfc747b87e",
+        "octetsArchive": 7050,
+        "rapport": "headless/candidat/sillage300-portrait-cockpit/visuel-eau-cameras/apres/sillage300-portrait-cockpit/rapport.json",
+        "commitConstruit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "build": {
+          "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+          "octets": 19870124
+        },
+        "version": "V0.2.464",
+        "transportRapporte": "pipe",
+        "fatal": "Error: La séquence a quitté la course : erreur/course",
+        "images": 0,
+        "erreursConsole": []
+      }
+    },
+    {
+      "cas": "duo-vues",
+      "parametresIdentiques": true,
+      "environnementIdentiqueHorsVersion": true,
+      "referenceIdentiqueHorsNatureNeutreAjoutee": true,
+      "fatalIdentique": true,
+      "parametres": {
+        "graine": 17017,
+        "circuit": 0,
+        "qualite": "high",
+        "mode": "duo",
+        "vue": "cockpit",
+        "vue2": "poursuite",
+        "meteo": "pluie",
+        "moment": "jour",
+        "saison": "ete",
+        "partage": "haut-bas",
+        "retro": "oui",
+        "depart": 280,
+        "vitesse": 45,
+        "images": 3,
+        "pas": 0.1,
+        "chauffe": 60,
+        "taille": [
+          960,
+          540
+        ],
+        "angle": "swiftshader"
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "temoin": {
+        "artefact": 16610069276,
+        "url": "https://github.com/M4D135/bitume/actions/runs/48959882989/artifacts/16610069276",
+        "sha256Archive": "1cb575353ff48fe2487d5f1e66d39af3f3dc7891cf73d64fde35fa569110c20c",
+        "octetsArchive": 6635,
+        "rapport": "headless/temoin-main/duo-vues/visuel-eau-cameras/apres/duo-vues/rapport.json",
+        "commitConstruit": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+        "build": {
+          "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+          "octets": 19859281
+        },
+        "version": "V0.2.463",
+        "transportRapporte": null,
+        "fatal": "Error: La séquence a quitté la course : erreur/course",
+        "images": 0,
+        "erreursConsole": []
+      },
+      "candidat": {
+        "artefact": 16610272983,
+        "url": "https://github.com/M4D135/bitume/actions/runs/48958646122/artifacts/16610272983",
+        "sha256Archive": "b574348c420d808800ed2d82d731ae839a3123845bb229bdb0be01aac1c61a54",
+        "octetsArchive": 6832,
+        "rapport": "headless/candidat/duo-vues/visuel-eau-cameras/apres/duo-vues/rapport.json",
+        "commitConstruit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "build": {
+          "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+          "octets": 19870124
+        },
+        "version": "V0.2.464",
+        "transportRapporte": "pipe",
+        "fatal": "Error: La séquence a quitté la course : erreur/course",
+        "images": 0,
+        "erreursConsole": []
+      }
+    }
+  ],
+  "limites": [
+    "Égalité du symptôme et des conditions déclarées ; la cause basse couche n’est pas identifiée par ces rapports.",
+    "Le témoin utilise son outil historique ; le candidat utilise le transport pipe. Les trois échecs existent déjà avant cette migration.",
+    "Zéro image exploitable sur ces cas : aucune qualification visuelle ni performance matérielle.",
+    "Ce témoin direct établit la préexistence des échecs de ce workflow, pas celle de chaque scénario des cinq autres workflows rouges."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "format": "bitume-captures-meteo-v1",
+  "date": "2026-12-12T09:38:49.145Z",
+  "source": "/home/runner/work/bitume/bitume/tools/captures-meteo.mjs",
+  "limites": [
+    "Raster logiciel SwiftShader; aucun FPS matériel qualifié.",
+    "Scènes disposées et figées pour comparer les effets; aucun essai de conduite.",
+    "Rendu et effets du HTML désigné, sans injection de leur implémentation."
+  ],
+  "passages": [
+    {
+      "variante": "apres",
+      "scenario": "duo-vues",
+      "dossier": "apres/duo-vues",
+      "images": 0,
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "empreintes": [],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet"
+      ]
+    }
+  ],
+  "echecs": 1
+}

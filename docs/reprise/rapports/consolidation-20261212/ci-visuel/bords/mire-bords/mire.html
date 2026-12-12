@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Sonde WebGPU</title>
+<style>html,body{margin:0;background:#20242a;color:#eee;font:16px sans-serif}canvas{display:block;margin:24px;width:600px;height:360px;outline:4px solid #00c8e8;background:#000}p{margin:0 24px}</style>
+<canvas id="mire" width="600" height="360"></canvas><p id="etat">Initialisation WebGPU…</p>
+<script>
+'use strict';
+const canvas=document.getElementById('mire'),label=document.getElementById('etat');
+const etat={pret:false,cadres:0,erreurs:[],perdu:null,adaptateur:null,format:null,
+  navigateur:navigator.userAgent,contexteSecurise:isSecureContext,webgpu:!!navigator.gpu};
+window.__MIRE_WEBGPU=etat;
+const erreur=(type,e)=>etat.erreurs.push({type,message:String(e?.message||e)});
+addEventListener('error',e=>erreur('javascript',e.error||e.message));
+addEventListener('unhandledrejection',e=>erreur('promesse',e.reason));
+window.observerMire=()=>{const r=canvas.getBoundingClientRect();return {...etat,
+  visibilite:document.visibilityState,rectangle:{x:r.x,y:r.y,width:r.width,height:r.height},
+  toile:{width:canvas.width,height:canvas.height},devicePixelRatio};};
+(async()=>{
+  if(!navigator.gpu)throw new Error('navigator.gpu absent');
+  const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+  if(!adapter)throw new Error('Aucun adaptateur WebGPU');
+  const info=adapter.info||(adapter.requestAdapterInfo?await adapter.requestAdapterInfo():{});
+  etat.adaptateur={vendor:info.vendor||'',architecture:info.architecture||'',device:info.device||'',description:info.description||'',
+    logiciel:!!(info.isFallbackAdapter??adapter.isFallbackAdapter)};
+  const device=await adapter.requestDevice();
+  device.addEventListener('uncapturederror',e=>erreur('webgpu',e.error));
+  device.lost.then(e=>{etat.perdu={reason:e.reason,message:e.message};});
+  const context=canvas.getContext('webgpu');
+  if(!context)throw new Error('Contexte WebGPU absent');
+  etat.format=navigator.gpu.getPreferredCanvasFormat();
+  context.configure({device,format:etat.format,alphaMode:'opaque',colorSpace:'srgb'});
+  function peindre(){
+    // Acquisition, encodage et soumission dans la même tâche : la texture du canvas peut expirer ensuite.
+    const encoder=device.createCommandEncoder();
+    const pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),
+      clearValue:{r:1,g:0,b:1,a:1},loadOp:'clear',storeOp:'store'}]});
+    pass.end();device.queue.submit([encoder.finish()]);etat.cadres++;
+  }
+  let arrete=false;
+  function cadre(){if(arrete)return;try{peindre();etat.pret=etat.cadres>=4;
+    if(etat.pret)label.textContent='Mire attendue : rectangle magenta';requestAnimationFrame(cadre);
+  }catch(e){arrete=true;erreur('rendu',e);}}
+  window.exporterMire=()=>new Promise((resolve,reject)=>requestAnimationFrame(()=>{
+    try{peindre();
+      // toDataURL attend les écritures déjà soumises (WebGPU, HTML Specification Hooks).
+      // L'export dans cette même tâche évite toute ambiguïté sur la texture courante.
+      resolve({png:canvas.toDataURL('image/png'),observation:observerMire()});
+    }catch(e){erreur('export',e);reject(e);}
+  }));
+  window.attendreMire=()=>device.queue.onSubmittedWorkDone();
+  requestAnimationFrame(cadre);
+})().catch(e=>{erreur('initialisation',e);label.textContent='Échec WebGPU : '+e.message;});
+</script></html>

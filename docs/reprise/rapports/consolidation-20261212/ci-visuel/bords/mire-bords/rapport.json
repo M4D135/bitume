@@ -1,0 +1,146 @@
+{
+  "format": "webgpu-presentation-v1",
+  "date": "2026-12-12T09:38:06.783Z",
+  "configuration": "swiftshader-vulkan-blit",
+  "chrome": "google-chrome",
+  "argumentsConfiguration": [
+    "--enable-gpu",
+    "--enable-unsafe-webgpu",
+    "--enable-unsafe-swiftshader",
+    "--use-webgpu-adapter=swiftshader",
+    "--use-vulkan=swiftshader",
+    "--use-angle=swiftshader",
+    "--ozone-platform=x11",
+    "--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE",
+    "--disable-vulkan-surface"
+  ],
+  "budgetMs": 45000,
+  "systeme": "linux",
+  "node": "v24.22.3",
+  "affichageDisponible": true,
+  "modulesJeuCharges": false,
+  "attenduRGBA": [
+    255,
+    0,
+    255,
+    255
+  ],
+  "observation": {
+    "pret": true,
+    "cadres": 17,
+    "erreurs": [],
+    "perdu": null,
+    "adaptateur": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "logiciel": true
+    },
+    "format": "rgba8unorm",
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "contexteSecurise": true,
+    "webgpu": true,
+    "visibilite": "visible",
+    "rectangle": {
+      "x": 24,
+      "y": 24,
+      "width": 600,
+      "height": 360
+    },
+    "toile": {
+      "width": 600,
+      "height": 360
+    },
+    "devicePixelRatio": 1
+  },
+  "captures": {
+    "page": {
+      "fichier": "page.png",
+      "octets": 5280,
+      "sha256": "7abf6e47c95eafc83a82b892bec1efaa91701b25832332d4482d313344386057",
+      "pixels": {
+        "taille": [
+          660,
+          440
+        ],
+        "rectangle": {
+          "x": 84,
+          "y": 60,
+          "width": 480,
+          "height": 288
+        },
+        "attenduRGBA": [
+          255,
+          0,
+          255,
+          255
+        ],
+        "tolerance": 3,
+        "pixels": 138240,
+        "fractionConforme": 1,
+        "fractionNoire": 0,
+        "fractionOpaque": 1,
+        "moyenneRGBA": [
+          255,
+          0,
+          255,
+          255
+        ],
+        "ecartMax": 0,
+        "valide": true
+      }
+    },
+    "canvas": {
+      "fichier": "canvas.png",
+      "octets": 5778,
+      "sha256": "7c4e436ea3409350f132b8c339d172d3bb40c7b51e6db3c15099c995b252eb8e",
+      "pixels": {
+        "taille": [
+          600,
+          360
+        ],
+        "rectangle": {
+          "x": 60,
+          "y": 36,
+          "width": 480,
+          "height": 288
+        },
+        "attenduRGBA": [
+          255,
+          0,
+          255,
+          255
+        ],
+        "tolerance": 3,
+        "pixels": 138240,
+        "fractionConforme": 1,
+        "fractionNoire": 0,
+        "fractionOpaque": 1,
+        "moyenneRGBA": [
+          255,
+          0,
+          255,
+          255
+        ],
+        "ecartMax": 0,
+        "valide": true
+      }
+    }
+  },
+  "erreurs": [],
+  "avertissements": [],
+  "valide": true,
+  "autoriseEssaiBitume": true,
+  "limiteQualification": "Valide seulement une présentation WebGPU simple ; ne qualifie ni BITUME, ni sa cadence.",
+  "sources": [
+    "https://developer.chrome.com/blog/supercharge-web-ai-testing",
+    "https://www.w3.org/TR/webgpu/#html-hooks"
+  ],
+  "dureeMs": 12151,
+  "diagnosticChrome": {
+    "skSurface": 0,
+    "lectureImageInaccessible": 0,
+    "swapChain": 0
+  }
+}

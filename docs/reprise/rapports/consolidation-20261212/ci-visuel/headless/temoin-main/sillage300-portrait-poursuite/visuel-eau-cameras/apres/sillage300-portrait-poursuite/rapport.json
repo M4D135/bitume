@@ -1,0 +1,205 @@
+{
+  "format": "bitume-controle-visuel",
+  "formatVersion": 1,
+  "date": "2026-12-12T09:51:03.660Z",
+  "url": "file:///home/runner/work/bitume/bitume/dist/bitume.html",
+  "scenario": "pluie",
+  "variante": "enrichi",
+  "parametres": {
+    "graine": 17017,
+    "circuit": 0,
+    "qualite": "high",
+    "mode": "solo",
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "meteo": "pluie",
+    "moment": "jour",
+    "saison": "ete",
+    "partage": "haut-bas",
+    "retro": "non",
+    "depart": 280,
+    "vitesse": 83.33333333333333,
+    "images": 3,
+    "pas": 0.1,
+    "chauffe": 60,
+    "taille": [
+      540,
+      960
+    ],
+    "angle": "swiftshader"
+  },
+  "horloge": {
+    "mode": "raf-commande",
+    "departMs": 1000,
+    "pasMs": 100,
+    "performancesQualifiees": false
+  },
+  "source": {
+    "commit": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+    "modifications": [
+      "?? qualification/"
+    ]
+  },
+  "build": {
+    "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+    "octets": 19859281
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "version": "V0.2.463",
+    "gpuModeste": true,
+    "resolution": [
+      540,
+      960,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "referenceJeu": {
+    "graine": 17017,
+    "circuit": 0,
+    "circuitId": "forets-du-pacifique",
+    "graineCircuit": 11,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "ete",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "partage": "haut-bas",
+    "retro": "non",
+    "meteo": "pluie",
+    "forcePluie": "forte",
+    "mouille": 0.75,
+    "depart": 280,
+    "vitesse": 83.33333333333333,
+    "decor": "enrichi",
+    "tunnel": null
+  },
+  "images": [],
+  "alertes": [],
+  "erreurs": [],
+  "avertissements": [],
+  "limites": [
+    "Temps rAF commandé, aucune conclusion FPS/temps image réel à partir de cette séquence.",
+    "Les alertes visuelles sont des candidats à examiner, pas des défauts prouvés.",
+    "Le son, les manettes physiques et une partie WebRTC entre machines ne sont pas qualifiés.",
+    "Les zones rectangulaires suivent les toiles visibles ; les éléments de HUD superposés peuvent masquer un défaut local.",
+    "Rendu logiciel : aucune performance de GPU réel n’est qualifiée."
+  ],
+  "demarrage": {
+    "pret": true,
+    "ecran": "titre",
+    "type": null,
+    "etape": null,
+    "preparation": false
+  },
+  "initialisation": {
+    "poseFigee": true,
+    "vitesseEffetsKmh": 300,
+    "faune": null,
+    "positions": [
+      {
+        "id": 0,
+        "s": 280,
+        "d": 0,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 1,
+        "s": 298,
+        "d": 0,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 2,
+        "s": 328,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 3,
+        "s": 337,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 4,
+        "s": 346,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 5,
+        "s": 355,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 6,
+        "s": 364,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 7,
+        "s": 373,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 8,
+        "s": 382,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 9,
+        "s": 391,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 10,
+        "s": 400,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 11,
+        "s": 409,
+        "d": 2.6,
+        "v": 83.33333333333333
+      }
+    ],
+    "annoncesVirages": "ecran",
+    "cameraPrescrite": null,
+    "qualificationPluie": false,
+    "description": "Positions fixées par outil; horloge météo et rendu réels. Aucun essai de conduite ou de FPS."
+  },
+  "fatal": "Error: La séquence a quitté la course : erreur/course\n    at capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:269:112)\n    at async campagne (file:///home/runner/work/bitume/bitume/tools/captures-meteo.mjs:527:15)\n    at async file:///home/runner/work/bitume/bitume/tools/captures-meteo.mjs:559:19"
+}

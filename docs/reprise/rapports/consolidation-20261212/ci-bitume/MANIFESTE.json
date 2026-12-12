@@ -1,0 +1,85 @@
+{
+  "format": "bitume-preuves-ci-manifeste-v1",
+  "fichiers": [
+    {
+      "fichier": "README.md",
+      "octets": 7005,
+      "sha256": "774abd5967ef4bc5b4afc1c56d5d1201ba2fefe19a67feb4866f83022ca613e5"
+    },
+    {
+      "fichier": "bilan-essai-1.json",
+      "octets": 1921,
+      "sha256": "1277c081c9c2bdace77428ff1285b877147cd03cdffc406a57fbbd08fb502dda"
+    },
+    {
+      "fichier": "bilan-essai-2.json",
+      "octets": 2216,
+      "sha256": "bf72ef6748eabe66f234208490159e77b93ef463c5d35910a0a37c2b033de2a3"
+    },
+    {
+      "fichier": "demarrage-webgpu.json",
+      "octets": 1100,
+      "sha256": "303846e861939c81be0daa2b66d376fe258d9abae289a54e5c7fe67e54c73cb5"
+    },
+    {
+      "fichier": "essai-1-consolidation.log",
+      "octets": 31224,
+      "sha256": "2d7fe64a38e09f3d89212eb116a9d828637278e2957f63aa3da5570774ec23b5"
+    },
+    {
+      "fichier": "essai-1-node1.json",
+      "octets": 5163,
+      "sha256": "2f951eef2350be244db4c69a8bf8d696296b5a17df118f2c4004dddaaf9f2d06"
+    },
+    {
+      "fichier": "essai-1-node1.log",
+      "octets": 28738,
+      "sha256": "882e4a10eaafd41a4e868f39a9cc60c3baacc38e14188eb6d0d72c85a8a21a83"
+    },
+    {
+      "fichier": "essai-2-consolidation.log",
+      "octets": 30767,
+      "sha256": "742daa710eb55261179b5dd25a1cd16aca02c438f300cfcb1be2f9097aabc5ec"
+    },
+    {
+      "fichier": "essai-2-node1.log",
+      "octets": 26741,
+      "sha256": "233259a6ef6415c29a41c06c507a1685ff535158507bc168cbc88790924fb6ff"
+    },
+    {
+      "fichier": "relance-unique.json",
+      "octets": 369,
+      "sha256": "6a34a329a62737c63ab4fa60161c53c30aba7018e7f2a273495557c50f2d8bea"
+    },
+    {
+      "fichier": "reprise-nappes-decor.json",
+      "octets": 1369,
+      "sha256": "bb53c84c8563cee4667523092ae49f17d2e618ede1e966e37ba942007153f7c2"
+    },
+    {
+      "fichier": "reprise-nappes-decor.log",
+      "octets": 400,
+      "sha256": "98bf284eb653397a2fef40f171ac39f362cb9b7c97c2493543f3942d0bb3439e"
+    },
+    {
+      "fichier": "resultats-essai-1.tsv",
+      "octets": 15019,
+      "sha256": "922154a4c8c15bfa322d71b292507b76446d72b6982bd9f6db282fea4a231bf7"
+    },
+    {
+      "fichier": "resultats-essai-2.tsv",
+      "octets": 15019,
+      "sha256": "e5cfc0155f7cbdbbe2058d726a51039402adf73fb0faba0a713e10e96dcb7528"
+    },
+    {
+      "fichier": "temoin-main-nappes-decor.log",
+      "octets": 401,
+      "sha256": "bbbb55340760d894b51d91bfdc07f5c1b1659abfeef277ee9eb43dfa7232a153"
+    },
+    {
+      "fichier": "temoin-main.json",
+      "octets": 1311,
+      "sha256": "95309b5ef9bd3bb769f554ad3b948775a15e5a9a37766b611964adbf9da3ccac"
+    }
+  ]
+}

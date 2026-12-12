@@ -1,0 +1,45 @@
+{
+  "ref": "ffca25755228443462672fd8c9b5e8fad962431f",
+  "files": [
+    {
+      "path": "tests/ferro/renderer-camera-relative.test.mjs",
+      "url": "https://github.com/M4D135/FERRO/blob/ffca25755228443462672fd8c9b5e8fad962431f/tests/ferro/renderer-camera-relative.test.mjs",
+      "excerpts": [
+        {
+          "line": 109,
+          "text": "      const result = spawnSync(chrome, [...(linuxCI ? ['--no-sandbox'] : []), '--headless=new', '--disable-dev-shm-usage', '--no-first-run',"
+        },
+        {
+          "line": 110,
+          "text": "        '--disable-background-networking', '--disable-component-update', '--use-angle=swiftshader',"
+        },
+        {
+          "line": 111,
+          "text": "        '--enable-unsafe-swiftshader', '--user-data-dir=' + join(dir, 'profile'), '--dump-dom', pathToFileURL(page).href],"
+        }
+      ]
+    },
+    {
+      "path": "tests/ferro/renderer-bootbake-webgpu.test.mjs",
+      "url": "https://github.com/M4D135/FERRO/blob/ffca25755228443462672fd8c9b5e8fad962431f/tests/ferro/renderer-bootbake-webgpu.test.mjs",
+      "excerpts": [
+        {
+          "line": 2,
+          "text": "// FMaterials). Frontière WebGPU inerte : vérifie le manifeste, les textures, les vues, les répartitions et le repli,"
+        },
+        {
+          "line": 3,
+          "text": "// pas l'exécution du compute. Le banc tests/ferro/boot-bake-webgpu.py lit les textures cuites sur le vrai moteur de Chrome."
+        },
+        {
+          "line": 37,
+          "text": "    lost:new Promise(()=>{}),addEventListener:noop,destroy:noop,pushErrorScope:noop,popErrorScope:async()=>null,"
+        },
+        {
+          "line": 48,
+          "text": "  const adapter={features:new Set(features),requestDevice:async()=>device};"
+        }
+      ]
+    }
+  ]
+}

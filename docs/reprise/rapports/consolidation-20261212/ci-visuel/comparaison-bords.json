@@ -1,0 +1,159 @@
+{
+  "workflow": 48958646140,
+  "urlWorkflow": "https://github.com/M4D135/bitume/actions/runs/48958646140",
+  "job": 150582456220,
+  "artefact": 16609638805,
+  "urlArtefact": "https://github.com/M4D135/bitume/actions/runs/48958646140/artifacts/16609638805",
+  "sha256Archive": "0588e94abfd6b08d6887093e4703ccea4942bb169658ec7ecf9340fb96d5a170",
+  "octetsArchive": 12026147,
+  "headPR": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "mergeTeste": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+  "temoin": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "buildAvant": {
+    "sha256": "ff28a77e6d826841e21f347a2ca8df2a78118d9205cb9f35f26ae5d895f8dece",
+    "octets": 19859281
+  },
+  "buildApres": {
+    "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+    "octets": 19870124
+  },
+  "versionAvant": "V0.2.463",
+  "versionApres": "V0.2.464",
+  "parametresIdentiques": true,
+  "environnementIdentiqueHorsVersion": true,
+  "referenceIdentiqueHorsNatureNeutreAjoutee": true,
+  "circuitId": "route-des-cimes",
+  "horloge": {
+    "mode": "raf-commande",
+    "departMs": 1000,
+    "pasMs": 16.666666666666668,
+    "performancesQualifiees": false
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "gpuModeste": true,
+    "resolution": [
+      960,
+      600,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "poses": 4,
+  "pairesPNG": 8,
+  "pairesIdentiques": 8,
+  "erreursAvant": [],
+  "erreursApres": [],
+  "alertesAvant": [
+    {
+      "image": 2,
+      "vue": "scene",
+      "type": "blocs-fugitifs",
+      "blocs": [
+        {
+          "x": 4,
+          "y": 6,
+          "ecart": 0.2395
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "ecart": 0.2516
+        }
+      ]
+    }
+  ],
+  "alertesApres": [
+    {
+      "image": 2,
+      "vue": "scene",
+      "type": "blocs-fugitifs",
+      "blocs": [
+        {
+          "x": 4,
+          "y": 6,
+          "ecart": 0.2395
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "ecart": 0.2516
+        }
+      ]
+    }
+  ],
+  "comparaisons": [
+    {
+      "avant": "bords-avant/0000-toile.png",
+      "apres": "bords-apres/0000-toile.png",
+      "sha256Avant": "bc9d19255011eb921a5afa971912398c0f053876b91d60ccb173152a1e304812",
+      "sha256Apres": "bc9d19255011eb921a5afa971912398c0f053876b91d60ccb173152a1e304812",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0000.png",
+      "apres": "bords-apres/0000.png",
+      "sha256Avant": "97ade11ab0d800ea8ad5914d211bc08c3ab6b6391d56398f09c6ac0863cd15e0",
+      "sha256Apres": "97ade11ab0d800ea8ad5914d211bc08c3ab6b6391d56398f09c6ac0863cd15e0",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0001-toile.png",
+      "apres": "bords-apres/0001-toile.png",
+      "sha256Avant": "3b21aa55327bb09ba144de98ce51e835e1bafb12b8307cd70b2b8da24b4054ae",
+      "sha256Apres": "3b21aa55327bb09ba144de98ce51e835e1bafb12b8307cd70b2b8da24b4054ae",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0001.png",
+      "apres": "bords-apres/0001.png",
+      "sha256Avant": "0cf0a5329dca7ad34c6889d0fcd9b38b996f292e0657a1e34cf368115eb9b9a3",
+      "sha256Apres": "0cf0a5329dca7ad34c6889d0fcd9b38b996f292e0657a1e34cf368115eb9b9a3",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0002-toile.png",
+      "apres": "bords-apres/0002-toile.png",
+      "sha256Avant": "b8eb3974091b1017097680e1d51549d93ea2585708194637999ee7296c4165df",
+      "sha256Apres": "b8eb3974091b1017097680e1d51549d93ea2585708194637999ee7296c4165df",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0002.png",
+      "apres": "bords-apres/0002.png",
+      "sha256Avant": "4f76f6038dfab2f4f6a2f02b88499316a37d7ebcca8d4bd56a9dcd1e819bf0c1",
+      "sha256Apres": "4f76f6038dfab2f4f6a2f02b88499316a37d7ebcca8d4bd56a9dcd1e819bf0c1",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0003-toile.png",
+      "apres": "bords-apres/0003-toile.png",
+      "sha256Avant": "00c3581d01546de6c0a9cfc910152f46fcd1ee4007f326bfb137f8e399b08b1a",
+      "sha256Apres": "00c3581d01546de6c0a9cfc910152f46fcd1ee4007f326bfb137f8e399b08b1a",
+      "identiques": true
+    },
+    {
+      "avant": "bords-avant/0003.png",
+      "apres": "bords-apres/0003.png",
+      "sha256Avant": "cbdaa499acd75dd829736919643a6c2b0050b27f29645b993a7b094e5e7bfceb",
+      "sha256Apres": "cbdaa499acd75dd829736919643a6c2b0050b27f29645b993a7b094e5e7bfceb",
+      "identiques": true
+    }
+  ],
+  "limites": [
+    "Rendu logiciel : aucune performance matérielle qualifiée.",
+    "Recette nature origine sur les deux builds ; ces vues ne qualifient pas la nouvelle recette longues-ombres.",
+    "La stricte identité des PNG prouve une préservation de ces vues, pas une amélioration esthétique.",
+    "Le champ source des rapports désigne le dépôt de l’outil candidat dans les deux cas. TEMOIN.txt et les hashes des builds identifient le vrai runtime avant/après."
+  ]
+}

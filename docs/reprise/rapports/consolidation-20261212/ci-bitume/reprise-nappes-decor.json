@@ -1,0 +1,60 @@
+{
+  "format": "bitume-ci-reprise-v1",
+  "run": 48958646090,
+  "job": 150586259592,
+  "commit": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "conclusion": "success",
+  "source": "https://github.com/M4D135/bitume/actions/runs/48958646090/job/150586259592",
+  "artefact": {
+    "id": 16610523078,
+    "sha256": "8d95916a16af67bf1e25f71f65f278d8a4a2ca771e50570f0418f1673afcf8e3",
+    "url": "https://github.com/M4D135/bitume/actions/runs/48958646090/artifacts/16610523078"
+  },
+  "suite": "verifications/nappes-decor.test.mjs",
+  "mesures": [
+    {
+      "nom": "Val-Brûlé",
+      "ms": [
+        82.1,
+        107.5,
+        138.7
+      ],
+      "medianeMs": 107.5,
+      "seuilMs": 150.0
+    },
+    {
+      "nom": "Port-Sable",
+      "ms": [
+        71.0,
+        77.8,
+        82.3
+      ],
+      "medianeMs": 77.8,
+      "seuilMs": 150.0
+    },
+    {
+      "nom": "Haut-Col",
+      "ms": [
+        81.9,
+        92.1,
+        98.8
+      ],
+      "medianeMs": 92.1,
+      "seuilMs": 150.0
+    },
+    {
+      "nom": "Route-des-Cimes",
+      "ms": [
+        108.4,
+        111.8,
+        140.2
+      ],
+      "medianeMs": 111.8,
+      "seuilMs": 150.0
+    }
+  ],
+  "reprisesDemandees": 1,
+  "codeModifie": false,
+  "seuilModifie": false,
+  "limite": "Le même commit passe lors de cette reprise unique ; la cause de la dispersion entre runners reste non attribuée."
+}

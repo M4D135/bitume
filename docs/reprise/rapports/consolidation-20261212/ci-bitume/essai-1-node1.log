@@ -1,0 +1,378 @@
+﻿2026-12-12T09:37:03.4537518Z Current runner version: '2.338.2'
+2026-12-12T09:37:03.4573164Z ##[group]Runner Image Provisioner
+2026-12-12T09:37:03.4574394Z Hosted Compute Agent
+2026-12-12T09:37:03.4575451Z Version: 20261111.635
+2026-12-12T09:37:03.4576550Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T09:37:03.4577889Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T09:37:03.4579043Z Worker ID: {faad7969-c79e-4be5-a7ff-20910a041229}
+2026-12-12T09:37:03.4580543Z Region: eastus
+2026-12-12T09:37:03.4581565Z Cloud: Azure
+2026-12-12T09:37:03.4582459Z ##[endgroup]
+2026-12-12T09:37:03.4584927Z ##[group]Operating System
+2026-12-12T09:37:03.4585942Z Ubuntu
+2026-12-12T09:37:03.4586811Z 24.04.5
+2026-12-12T09:37:03.4587771Z LTS
+2026-12-12T09:37:03.4588619Z ##[endgroup]
+2026-12-12T09:37:03.4589568Z ##[group]Runner Image
+2026-12-12T09:37:03.4590857Z Image: ubuntu-24.04
+2026-12-12T09:37:03.4591769Z Version: 20261129.29.1
+2026-12-12T09:37:03.4593921Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-12T09:37:03.4596728Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-12T09:37:03.4598406Z ##[endgroup]
+2026-12-12T09:37:03.4600561Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T09:37:03.4603449Z Contents: read
+2026-12-12T09:37:03.4604660Z Metadata: read
+2026-12-12T09:37:03.4605571Z ##[endgroup]
+2026-12-12T09:37:03.4608642Z Secret source: Actions
+2026-12-12T09:37:03.4610354Z Cache mode: write
+2026-12-12T09:37:03.4612177Z Prepare workflow directory
+2026-12-12T09:37:03.5373923Z Prepare all required actions
+2026-12-12T09:37:03.5480871Z Getting action download info
+2026-12-12T09:37:03.8354268Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T09:37:04.0371056Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-12T09:37:04.2315456Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-12T09:37:04.4862668Z Complete job name: Suites Node · lot 1/4
+2026-12-12T09:37:04.5767977Z ##[group]Run actions/checkout@v4
+2026-12-12T09:37:04.5768982Z with:
+2026-12-12T09:37:04.5769498Z   persist-credentials: false
+2026-12-12T09:37:04.5770637Z   repository: M4D135/bitume
+2026-12-12T09:37:04.5775979Z   token: ***
+2026-12-12T09:37:04.5776499Z   ssh-strict: true
+2026-12-12T09:37:04.5776997Z   ssh-user: git
+2026-12-12T09:37:04.5777481Z   clean: true
+2026-12-12T09:37:04.5777997Z   sparse-checkout-cone-mode: true
+2026-12-12T09:37:04.5778594Z   fetch-depth: 1
+2026-12-12T09:37:04.5779080Z   fetch-tags: false
+2026-12-12T09:37:04.5779589Z   show-progress: true
+2026-12-12T09:37:04.5780386Z   lfs: false
+2026-12-12T09:37:04.5780865Z   submodules: false
+2026-12-12T09:37:04.5781386Z   set-safe-directory: true
+2026-12-12T09:37:04.5781949Z   allow-unsafe-pr-checkout: false
+2026-12-12T09:37:04.5782877Z env:
+2026-12-12T09:37:04.5783332Z   LOT: 1
+2026-12-12T09:37:04.5783781Z   NOMBRE_LOTS: 4
+2026-12-12T09:37:04.5784281Z   LC_ALL: C
+2026-12-12T09:37:04.5784723Z ##[endgroup]
+2026-12-12T09:37:05.2443586Z Syncing repository: M4D135/bitume
+2026-12-12T09:37:05.2446882Z ##[group]Getting Git version info
+2026-12-12T09:37:05.2448686Z Working directory is '/home/runner/work/bitume/bitume'
+2026-12-12T09:37:05.2451236Z [command]/usr/bin/git version
+2026-12-12T09:37:05.2628416Z git version 2.56.1
+2026-12-12T09:37:05.2654063Z ##[endgroup]
+2026-12-12T09:37:05.2673499Z Temporarily overriding HOME='/home/runner/work/_temp/d606c2ee-e71e-4f31-b96c-95f041bf27f3' before making global git config changes
+2026-12-12T09:37:05.2678640Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T09:37:05.2682901Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+2026-12-12T09:37:05.2741908Z Deleting the contents of '/home/runner/work/bitume/bitume'
+2026-12-12T09:37:05.2746517Z ##[group]Initializing the repository
+2026-12-12T09:37:05.2750683Z [command]/usr/bin/git init /home/runner/work/bitume/bitume
+2026-12-12T09:37:05.2890010Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T09:37:05.2893677Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T09:37:05.2896440Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T09:37:05.2898628Z hint: call:
+2026-12-12T09:37:05.2900176Z hint:
+2026-12-12T09:37:05.2902441Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T09:37:05.2904309Z hint:
+2026-12-12T09:37:05.2905854Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T09:37:05.2908359Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T09:37:05.2910642Z hint:
+2026-12-12T09:37:05.2911719Z hint: 	git branch -m <name>
+2026-12-12T09:37:05.2912947Z hint:
+2026-12-12T09:37:05.2914570Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T09:37:05.3101705Z Initialized empty Git repository in /home/runner/work/bitume/bitume/.git/
+2026-12-12T09:37:05.3123548Z [command]/usr/bin/git remote add origin https://github.com/M4D135/bitume
+2026-12-12T09:37:05.3195893Z ##[endgroup]
+2026-12-12T09:37:05.3197765Z ##[group]Disabling automatic garbage collection
+2026-12-12T09:37:05.3203326Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T09:37:05.3305986Z ##[endgroup]
+2026-12-12T09:37:05.3308396Z ##[group]Setting up auth
+2026-12-12T09:37:05.3311342Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:37:05.3327504Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:37:05.3967669Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:37:05.4019264Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:37:05.4259239Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:37:05.4306668Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:37:05.4556661Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T09:37:05.4656779Z ##[endgroup]
+2026-12-12T09:37:05.4658962Z ##[group]Fetching the repository
+2026-12-12T09:37:05.4673154Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06:refs/remotes/pull/62/merge
+2026-12-12T09:37:19.4811369Z From https://github.com/M4D135/bitume
+2026-12-12T09:37:19.4811927Z  * [new ref]         29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06 -> pull/62/merge
+2026-12-12T09:37:19.4816381Z ##[endgroup]
+2026-12-12T09:37:19.4816917Z ##[group]Determining the checkout info
+2026-12-12T09:37:19.4819467Z ##[endgroup]
+2026-12-12T09:37:19.4825807Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T09:37:19.4907372Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T09:37:19.4946194Z ##[group]Checking out the ref
+2026-12-12T09:37:19.4951216Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/62/merge
+2026-12-12T09:37:20.5208598Z Updating files:  70% (4721/6709)
+2026-12-12T09:37:20.5277070Z Updating files:  71% (4764/6709)
+2026-12-12T09:37:20.5598104Z Updating files:  72% (4831/6709)
+2026-12-12T09:37:20.5700989Z Updating files:  73% (4898/6709)
+2026-12-12T09:37:20.5770094Z Updating files:  74% (4965/6709)
+2026-12-12T09:37:20.5795450Z Updating files:  75% (5032/6709)
+2026-12-12T09:37:20.5978227Z Updating files:  76% (5099/6709)
+2026-12-12T09:37:20.6034275Z Updating files:  77% (5166/6709)
+2026-12-12T09:37:20.6233508Z Updating files:  78% (5234/6709)
+2026-12-12T09:37:20.6302649Z Updating files:  79% (5301/6709)
+2026-12-12T09:37:20.6474808Z Updating files:  80% (5368/6709)
+2026-12-12T09:37:20.6610522Z Updating files:  81% (5435/6709)
+2026-12-12T09:37:20.6781093Z Updating files:  82% (5502/6709)
+2026-12-12T09:37:20.7057441Z Updating files:  83% (5569/6709)
+2026-12-12T09:37:20.7693655Z Updating files:  84% (5636/6709)
+2026-12-12T09:37:20.8081684Z Updating files:  85% (5703/6709)
+2026-12-12T09:37:20.8310680Z Updating files:  86% (5770/6709)
+2026-12-12T09:37:20.8502315Z Updating files:  87% (5837/6709)
+2026-12-12T09:37:20.8699217Z Updating files:  88% (5904/6709)
+2026-12-12T09:37:20.8843166Z Updating files:  89% (5972/6709)
+2026-12-12T09:37:20.9424353Z Updating files:  90% (6039/6709)
+2026-12-12T09:37:20.9511490Z Updating files:  91% (6106/6709)
+2026-12-12T09:37:20.9568136Z Updating files:  92% (6173/6709)
+2026-12-12T09:37:20.9624571Z Updating files:  93% (6240/6709)
+2026-12-12T09:37:20.9679554Z Updating files:  94% (6307/6709)
+2026-12-12T09:37:20.9761364Z Updating files:  95% (6374/6709)
+2026-12-12T09:37:20.9858733Z Updating files:  96% (6441/6709)
+2026-12-12T09:37:20.9909180Z Updating files:  97% (6508/6709)
+2026-12-12T09:37:20.9966528Z Updating files:  98% (6575/6709)
+2026-12-12T09:37:21.0026456Z Updating files:  99% (6642/6709)
+2026-12-12T09:37:21.0027062Z Updating files: 100% (6709/6709)
+2026-12-12T09:37:21.0027649Z Updating files: 100% (6709/6709), done.
+2026-12-12T09:37:21.0093715Z Note: switching to 'refs/remotes/pull/62/merge'.
+2026-12-12T09:37:21.0094084Z 
+2026-12-12T09:37:21.0094407Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-12T09:37:21.0095099Z changes and commit them, and you can discard any commits you make in this
+2026-12-12T09:37:21.0095828Z state without impacting any branches by switching back to a branch.
+2026-12-12T09:37:21.0096356Z 
+2026-12-12T09:37:21.0096699Z If you want to create a new branch to retain commits you create, you may
+2026-12-12T09:37:21.0097569Z do so (now or later) by using -c with the switch command. Example:
+2026-12-12T09:37:21.0098327Z 
+2026-12-12T09:37:21.0098526Z   git switch -c <new-branch-name>
+2026-12-12T09:37:21.0098853Z 
+2026-12-12T09:37:21.0099013Z Or undo this operation with:
+2026-12-12T09:37:21.0099306Z 
+2026-12-12T09:37:21.0099443Z   git switch -
+2026-12-12T09:37:21.0099640Z 
+2026-12-12T09:37:21.0100213Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-12T09:37:21.0100733Z 
+2026-12-12T09:37:21.0101341Z HEAD is now at 29cd106 Merge cb85f54bab817acb0c411baf3e2ca7ef693c02ac into ffee270d705bc0f5fb6a7980604f77611be56f87
+2026-12-12T09:37:21.0209138Z ##[endgroup]
+2026-12-12T09:37:21.0266916Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T09:37:21.0303924Z 29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06
+2026-12-12T09:37:21.0313950Z ##[group]Removing auth
+2026-12-12T09:37:21.0318691Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:37:21.0359674Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:37:21.0590502Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:37:21.0626742Z http.https://github.com/.extraheader
+2026-12-12T09:37:21.0636371Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T09:37:21.0679064Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:37:21.0908294Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:37:21.0948703Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:37:21.1174073Z ##[endgroup]
+2026-12-12T09:37:21.1456919Z ##[group]Run actions/setup-node@v4
+2026-12-12T09:37:21.1457210Z with:
+2026-12-12T09:37:21.1457400Z   node-version: 24
+2026-12-12T09:37:21.1457604Z   always-auth: false
+2026-12-12T09:37:21.1457812Z   check-latest: false
+2026-12-12T09:37:21.1460669Z   token: ***
+2026-12-12T09:37:21.1460867Z env:
+2026-12-12T09:37:21.1461037Z   LOT: 1
+2026-12-12T09:37:21.1461210Z   NOMBRE_LOTS: 4
+2026-12-12T09:37:21.1461399Z   LC_ALL: C
+2026-12-12T09:37:21.1461581Z ##[endgroup]
+2026-12-12T09:37:21.3076217Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-12T09:37:21.3082194Z (node:2428) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:37:21.3083483Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:37:21.3085511Z ##[group]Environment details
+2026-12-12T09:37:21.7760413Z node: v24.22.3
+2026-12-12T09:37:21.7760847Z npm: 11.19.1
+2026-12-12T09:37:21.7761166Z yarn: 1.22.22
+2026-12-12T09:37:21.7762030Z ##[endgroup]
+2026-12-12T09:37:21.7922913Z ##[group]Run python3 construire.py
+2026-12-12T09:37:21.7923281Z [36;1mpython3 construire.py[0m
+2026-12-12T09:37:21.7980214Z shell: /usr/bin/bash -e {0}
+2026-12-12T09:37:21.7980491Z env:
+2026-12-12T09:37:21.7980677Z   LOT: 1
+2026-12-12T09:37:21.7980860Z   NOMBRE_LOTS: 4
+2026-12-12T09:37:21.7981060Z   LC_ALL: C
+2026-12-12T09:37:21.7981247Z ##[endgroup]
+2026-12-12T09:37:21.8881453Z FERRO 0.3.54: 35 reference modules verified
+2026-12-12T09:37:23.4008014Z CONSTRUIT  /home/runner/work/bitume/bitume/dist/bitume.html  version 0.2.464, 19870124 octets, 5412678 compressés, sha256 0133ce2f068c5983
+2026-12-12T09:37:23.4145858Z ##[group]Run mkdir -p qualification
+2026-12-12T09:37:23.4146253Z [36;1mmkdir -p qualification[0m
+2026-12-12T09:37:23.4146600Z [36;1m# Le bilan compare cette empreinte au HTML reconstruit.[0m
+2026-12-12T09:37:23.4147038Z [36;1mexport BITUME_HTML="$GITHUB_WORKSPACE/dist/bitume.html"[0m
+2026-12-12T09:37:23.4147523Z [36;1msha256sum dist/bitume.html > "qualification/html-lot-${LOT}.sha256"[0m
+2026-12-12T09:37:23.4147951Z [36;1mresultats="qualification/lot-${LOT}.tsv"[0m
+2026-12-12T09:37:23.4148247Z [36;1m: > "$resultats"[0m
+2026-12-12T09:37:23.4148477Z [36;1mshopt -s nullglob[0m
+2026-12-12T09:37:23.4148730Z [36;1msuites=(verifications/*.test.mjs)[0m
+2026-12-12T09:37:23.4149040Z [36;1mtest "${#suites[@]}" -ge "$NOMBRE_LOTS"[0m
+2026-12-12T09:37:23.4149320Z [36;1mechoue=0[0m
+2026-12-12T09:37:23.4149578Z [36;1mfor ((i=LOT-1; i<${#suites[@]}; i+=NOMBRE_LOTS)); do[0m
+2026-12-12T09:37:23.4150234Z [36;1m  suite="${suites[i]}"[0m
+2026-12-12T09:37:23.4150611Z [36;1m  journal="qualification/$(basename "$suite" .test.mjs).log"[0m
+2026-12-12T09:37:23.4150997Z [36;1m  if node "$suite" > "$journal" 2>&1; then[0m
+2026-12-12T09:37:23.4151287Z [36;1m    statut=PASS[0m
+2026-12-12T09:37:23.4151513Z [36;1m  else[0m
+2026-12-12T09:37:23.4151716Z [36;1m    statut=FAIL[0m
+2026-12-12T09:37:23.4151930Z [36;1m    echoue=1[0m
+2026-12-12T09:37:23.4152283Z [36;1m    # Sans jeton GitHub sur le Spark, les journaux des jobs et les artifacts[0m
+2026-12-12T09:37:23.4152831Z [36;1m    # du lot renvoient 401 : illisibles de l'extérieur. Le nom de la suite en[0m
+2026-12-12T09:37:23.4153403Z [36;1m    # échec et ses dernières lignes passent par une annotation, seule trace[0m
+2026-12-12T09:37:23.4153843Z [36;1m    # lisible sans authentification.[0m
+2026-12-12T09:37:23.4154223Z [36;1m    resume=$(tail -n 6 "$journal" | tr '\n\r' '||' | head -c 700)[0m
+2026-12-12T09:37:23.4154666Z [36;1m    echo "::error title=Suite en échec::$suite — $resume"[0m
+2026-12-12T09:37:23.4155017Z [36;1m    tail -n 60 "$journal"[0m
+2026-12-12T09:37:23.4155259Z [36;1m  fi[0m
+2026-12-12T09:37:23.4155531Z [36;1m  printf '%s\t%s\n' "$statut" "$suite" | tee -a "$resultats"[0m
+2026-12-12T09:37:23.4155872Z [36;1mdone[0m
+2026-12-12T09:37:23.4156064Z [36;1mexit "$echoue"[0m
+2026-12-12T09:37:23.4200285Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T09:37:23.4200821Z env:
+2026-12-12T09:37:23.4201008Z   LOT: 1
+2026-12-12T09:37:23.4201187Z   NOMBRE_LOTS: 4
+2026-12-12T09:37:23.4201383Z   LC_ALL: C
+2026-12-12T09:37:23.4201561Z ##[endgroup]
+2026-12-12T09:37:23.6170893Z PASS	verifications/adherence-chaussee.test.mjs
+2026-12-12T09:37:23.7137949Z PASS	verifications/aide-recuperation.test.mjs
+2026-12-12T09:37:26.5154456Z PASS	verifications/animaux-proximite-visibilite.test.mjs
+2026-12-12T09:37:30.4863454Z PASS	verifications/arbres-feuilles-integration.test.mjs
+2026-12-12T09:37:32.0146176Z PASS	verifications/aspiration-physx.test.mjs
+2026-12-12T09:37:32.0929451Z PASS	verifications/autoconfig.test.mjs
+2026-12-12T09:37:32.1563173Z PASS	verifications/banc-cycle.test.mjs
+2026-12-12T09:37:33.3119947Z PASS	verifications/bords.test.mjs
+2026-12-12T09:37:33.4261957Z PASS	verifications/brume-chaleur.test.mjs
+2026-12-12T09:37:34.7977984Z PASS	verifications/cadence.test.mjs
+2026-12-12T09:37:35.2997938Z PASS	verifications/captures-habitacle.test.mjs
+2026-12-12T09:37:50.8612763Z PASS	verifications/captures-pierres.test.mjs
+2026-12-12T09:37:50.9647260Z PASS	verifications/carene.test.mjs
+2026-12-12T09:37:51.0413251Z PASS	verifications/chaussee-preparation.test.mjs
+2026-12-12T09:37:57.2450045Z PASS	verifications/chronometrage.test.mjs
+2026-12-12T09:37:57.4582206Z PASS	verifications/cinema-raccords.test.mjs
+2026-12-12T09:38:00.9142903Z PASS	verifications/cockpit-bras.test.mjs
+2026-12-12T09:38:20.5346141Z PASS	verifications/cockpit-visibilite.test.mjs
+2026-12-12T09:38:20.6197312Z PASS	verifications/commandes-partage.test.mjs
+2026-12-12T09:38:20.7223695Z PASS	verifications/conditions-course.test.mjs
+2026-12-12T09:38:20.8910420Z PASS	verifications/contacts.test.mjs
+2026-12-12T09:38:21.7856709Z PASS	verifications/couverts-joints-courbes.test.mjs
+2026-12-12T09:38:21.8279494Z PASS	verifications/curseurs-maintien.test.mjs
+2026-12-12T09:38:22.6838692Z PASS	verifications/decor-obstacles.test.mjs
+2026-12-12T09:38:23.4363297Z PASS	verifications/deluge.test.mjs
+2026-12-12T09:38:27.5394932Z PASS	verifications/desert.test.mjs
+2026-12-12T09:38:28.3076909Z PASS	verifications/devers-alizes.test.mjs
+2026-12-12T09:38:33.6180468Z PASS	verifications/echappement.test.mjs
+2026-12-12T09:38:33.6542001Z PASS	verifications/embruns.test.mjs
+2026-12-12T09:38:33.7459587Z PASS	verifications/faune-visibilite.test.mjs
+2026-12-12T09:38:35.8337930Z PASS	verifications/feu-moteur.test.mjs
+2026-12-12T09:38:37.5673631Z PASS	verifications/formes-libres.test.mjs
+2026-12-12T09:38:37.6410218Z PASS	verifications/glissiere-etats.test.mjs
+2026-12-12T09:38:40.1347461Z PASS	verifications/grele-fenetre.test.mjs
+2026-12-12T09:38:48.8451109Z PASS	verifications/habitacle-monde.test.mjs
+2026-12-12T09:38:49.1258090Z PASS	verifications/herbier-wasm.test.mjs
+2026-12-12T09:38:49.2797628Z PASS	verifications/ia-epaves.test.mjs
+2026-12-12T09:38:52.9037756Z PASS	verifications/instruments-cadrans.test.mjs
+2026-12-12T09:38:53.2071024Z PASS	verifications/larche-arrivee-place.test.mjs
+2026-12-12T09:38:54.8069278Z PASS	verifications/larche-corridor-herbier.test.mjs
+2026-12-12T09:38:55.9445524Z PASS	verifications/larche-vinadio-sources.test.mjs
+2026-12-12T09:38:58.4989178Z PASS	verifications/main-articulations.test.mjs
+2026-12-12T09:38:59.6861774Z PASS	verifications/marseille-ancrages.test.mjs
+2026-12-12T09:38:59.8717031Z PASS	verifications/marseille-metadonnees.test.mjs
+2026-12-12T09:39:01.9723065Z PASS	verifications/menu-arcade.test.mjs
+2026-12-12T09:39:04.9301776Z PASS	verifications/meteo-couverts-physx.test.mjs
+2026-12-12T09:39:05.1300909Z PASS	verifications/meteo-toile.test.mjs
+2026-12-12T09:39:05.2897787Z PASS	verifications/monaco-louis-ii.test.mjs
+2026-12-12T09:39:07.1072244Z PASS	verifications/monaco-revue.test.mjs
+2026-12-12T09:39:07.6872117Z ##[error]verifications/nappes-decor.test.mjs —     at file:///home/runner/work/bitume/bitume/verifications/nappes-decor.test.mjs:39:3|    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)|    at async node:internal/modules/esm/loader:647:26|    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)||Node.js v24.22.3|
+2026-12-12T09:39:07.6883451Z [budget Val-Brûlé] 121.6 / 154.0 / 200.8 ms · médiane 154.0 ms · seuil 150 ms
+2026-12-12T09:39:07.6884124Z file:///home/runner/work/bitume/bitume/verifications/nappes-decor.test.mjs:24
+2026-12-12T09:39:07.6885286Z   if (mediane > SEUIL_MS) throw new Error(`budget décor dépassé pour ${nom} : médiane ${mediane.toFixed(1)} ms > ${SEUIL_MS} ms (trois mesures : ${trie.map(d => d.toFixed(1)).join(' / ')} ms)`);
+2026-12-12T09:39:07.6886083Z                                 ^
+2026-12-12T09:39:07.6886263Z 
+2026-12-12T09:39:07.6886823Z Error: budget décor dépassé pour Val-Brûlé : médiane 154.0 ms > 150 ms (trois mesures : 121.6 / 154.0 / 200.8 ms)
+2026-12-12T09:39:07.6887608Z     at mesurer (file:///home/runner/work/bitume/bitume/verifications/nappes-decor.test.mjs:24:33)
+2026-12-12T09:39:07.6888271Z     at file:///home/runner/work/bitume/bitume/verifications/nappes-decor.test.mjs:39:3
+2026-12-12T09:39:07.6888826Z     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+2026-12-12T09:39:07.6889260Z     at async node:internal/modules/esm/loader:647:26
+2026-12-12T09:39:07.6890128Z     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+2026-12-12T09:39:07.6890497Z 
+2026-12-12T09:39:07.6890598Z Node.js v24.22.3
+2026-12-12T09:39:07.6890896Z FAIL	verifications/nappes-decor.test.mjs
+2026-12-12T09:39:07.7271452Z PASS	verifications/niveaux-realisme.test.mjs
+2026-12-12T09:39:10.6146741Z PASS	verifications/ombres.test.mjs
+2026-12-12T09:39:10.7231329Z PASS	verifications/parcours-reference-pipe.test.mjs
+2026-12-12T09:39:27.1284956Z PASS	verifications/physique-stands.test.mjs
+2026-12-12T09:39:56.2489515Z PASS	verifications/physx-circuits.test.mjs
+2026-12-12T09:39:56.3388304Z PASS	verifications/physx-reseau.test.mjs
+2026-12-12T09:39:57.7516306Z PASS	verifications/pietraporzio-bdtre.test.mjs
+2026-12-12T09:40:27.4352051Z PASS	verifications/pilote-exterieur.test.mjs
+2026-12-12T09:40:32.1007781Z PASS	verifications/pilote-poignets-monoplace.test.mjs
+2026-12-12T09:40:33.3153394Z PASS	verifications/piste-vivante.test.mjs
+2026-12-12T09:40:33.3834118Z PASS	verifications/pneus-reseau.test.mjs
+2026-12-12T09:40:33.5729400Z PASS	verifications/prairie-proche.test.mjs
+2026-12-12T09:40:39.3007271Z PASS	verifications/realisateur.test.mjs
+2026-12-12T09:40:40.6871223Z PASS	verifications/relectures-phase2.test.mjs
+2026-12-12T09:40:41.0403312Z PASS	verifications/replay.test.mjs
+2026-12-12T09:40:41.2575820Z PASS	verifications/rivaux-en-feu.test.mjs
+2026-12-12T09:40:41.3605942Z PASS	verifications/route-sans-fin-ancre.test.mjs
+2026-12-12T09:40:42.3103900Z PASS	verifications/route-sans-fin-fenetre.test.mjs
+2026-12-12T09:40:43.7203779Z PASS	verifications/route-sans-fin-seance.test.mjs
+2026-12-12T09:41:04.3033270Z PASS	verifications/russie.test.mjs
+2026-12-12T09:41:10.1318657Z PASS	verifications/saisons.test.mjs
+2026-12-12T09:41:10.1798505Z PASS	verifications/sillage.test.mjs
+2026-12-12T09:41:21.0593061Z PASS	verifications/solides-physx-wasm.test.mjs
+2026-12-12T09:41:29.0270000Z PASS	verifications/soutenements-lacets.test.mjs
+2026-12-12T09:41:29.2558624Z PASS	verifications/strategie-stands-decisions.test.mjs
+2026-12-12T09:41:30.5120909Z PASS	verifications/terrain-corrections.test.mjs
+2026-12-12T09:41:31.8980179Z PASS	verifications/trafic-civil.test.mjs
+2026-12-12T09:41:32.2974400Z PASS	verifications/tunnel-transitions.test.mjs
+2026-12-12T09:41:33.9170852Z PASS	verifications/usure-visuelle.test.mjs
+2026-12-12T09:41:33.9979673Z PASS	verifications/vibrations.test.mjs
+2026-12-12T09:41:34.0530755Z PASS	verifications/visibilite-raycast.test.mjs
+2026-12-12T09:41:34.6317598Z PASS	verifications/vitre-cadence.test.mjs
+2026-12-12T09:41:38.9412454Z PASS	verifications/vitre-meteo.test.mjs
+2026-12-12T09:41:51.9737745Z PASS	verifications/voiture.test.mjs
+2026-12-12T09:41:52.0386224Z PASS	verifications/x3-joueur-abandon.test.mjs
+2026-12-12T09:41:52.0747183Z PASS	verifications/xbox-pointeur.test.mjs
+2026-12-12T09:41:52.0755779Z ##[error]Process completed with exit code 1.
+2026-12-12T09:41:52.0854633Z ##[group]Run actions/upload-artifact@v4
+2026-12-12T09:41:52.0854942Z with:
+2026-12-12T09:41:52.0855140Z   name: rapports-lot-1
+2026-12-12T09:41:52.0855364Z   path: qualification/
+2026-12-12T09:41:52.0855596Z   if-no-files-found: error
+2026-12-12T09:41:52.0855826Z   overwrite: true
+2026-12-12T09:41:52.0856028Z   retention-days: 1
+2026-12-12T09:41:52.0856242Z   compression-level: 6
+2026-12-12T09:41:52.0856460Z   include-hidden-files: false
+2026-12-12T09:41:52.0856689Z env:
+2026-12-12T09:41:52.0856865Z   LOT: 1
+2026-12-12T09:41:52.0857048Z   NOMBRE_LOTS: 4
+2026-12-12T09:41:52.0857234Z   LC_ALL: C
+2026-12-12T09:41:52.0857411Z ##[endgroup]
+2026-12-12T09:41:52.2614128Z (node:3503) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:41:52.2614958Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:41:52.2827082Z With the provided path, there will be 88 files uploaded
+2026-12-12T09:41:52.3974376Z Artifact name is valid!
+2026-12-12T09:41:52.3975262Z Root directory input is valid!
+2026-12-12T09:41:52.6187727Z Beginning upload of artifact content to blob storage
+2026-12-12T09:41:52.7129463Z (node:3503) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-12T09:41:52.7457053Z Uploaded bytes 60084
+2026-12-12T09:41:52.7615245Z Finished uploading artifact content to blob storage!
+2026-12-12T09:41:52.7616709Z SHA256 digest of uploaded artifact zip is bf172522c4057689b08f9fe7073cd252d0beb921738c3c7574d508a467e3bef6
+2026-12-12T09:41:52.7617738Z Finalizing artifact upload
+2026-12-12T09:41:53.0792788Z Artifact rapports-lot-1.zip successfully finalized. Artifact ID 16609319133
+2026-12-12T09:41:53.0794562Z Artifact rapports-lot-1 has been successfully uploaded! Final size is 60084 bytes. Artifact ID is 16609319133
+2026-12-12T09:41:53.0801617Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/48958646090/artifacts/16609319133
+2026-12-12T09:41:53.1030858Z Post job cleanup.
+2026-12-12T09:41:53.1914270Z [command]/usr/bin/git version
+2026-12-12T09:41:53.1964208Z git version 2.56.1
+2026-12-12T09:41:53.2012658Z Temporarily overriding HOME='/home/runner/work/_temp/4acb7309-4f94-417f-a3b0-062ba52ddb09' before making global git config changes
+2026-12-12T09:41:53.2014232Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T09:41:53.2017138Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+2026-12-12T09:41:53.2060668Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:41:53.2099227Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:41:53.2360720Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:41:53.2400343Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:41:53.2689323Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:41:53.2762204Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:41:53.3188338Z Cleaning up orphan processes
+2026-12-12T09:41:53.3556106Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

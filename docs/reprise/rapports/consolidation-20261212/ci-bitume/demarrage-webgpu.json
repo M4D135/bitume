@@ -1,0 +1,36 @@
+{
+  "format": "bitume-ci-demarrage-v1",
+  "run": 48958646090,
+  "job": 150582456370,
+  "source": "https://github.com/M4D135/bitume/actions/runs/48958646090/job/150582456370",
+  "conclusion": "success",
+  "commitCandidat": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "commitBase": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "commitFusionTeste": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+  "build": {
+    "version": "0.2.464",
+    "octets": 19870124,
+    "octetsCompresses": 5412678,
+    "sha256Prefixe": "0133ce2f068c5983"
+  },
+  "valeur": {
+    "ecran": "course",
+    "voitures": 12,
+    "horloge": 0.49166666666666736,
+    "backend": "webgpu",
+    "adaptateur": "google swiftshader",
+    "triangles": 472160
+  },
+  "erreurs": [],
+  "etapesSecondes": {
+    "chromeConnecte": 1.5,
+    "ouvertureJeu": 1.6,
+    "titrePret": 22.5,
+    "departDisponible": 22.8,
+    "courseOuverte": 63.5,
+    "simulationAvancee": 72.7,
+    "commandesGpuTerminees": 86.1
+  },
+  "limite": "Démarrage et commandes GPU validés sur un adaptateur logiciel ; aucune cadence sur matériel Mac/Spark n'est mesurée."
+}
+

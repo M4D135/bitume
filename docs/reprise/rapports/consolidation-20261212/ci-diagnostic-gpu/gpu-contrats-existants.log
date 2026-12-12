@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: WKWebView et Safari limitent la chauffe, Chromium de bureau utilise la chauffe complète
+ok 1 - WKWebView et Safari limitent la chauffe, Chromium de bureau utilise la chauffe complète
+  ---
+  duration_ms: 9.904962
+  type: 'test'
+  ...
+# Subtest: iPhone : le premier lancement applique la classe mesurée avant la course
+ok 2 - iPhone : le premier lancement applique la classe mesurée avant la course
+  ---
+  duration_ms: 1.271709
+  type: 'test'
+  ...
+# Subtest: iPad avec agent Mac : le premier lancement applique la classe mesurée avant la course
+ok 3 - iPad avec agent Mac : le premier lancement applique la classe mesurée avant la course
+  ---
+  duration_ms: 0.700585
+  type: 'test'
+  ...
+# Subtest: Android : le premier lancement applique la classe mesurée avant la course
+ok 4 - Android : le premier lancement applique la classe mesurée avant la course
+  ---
+  duration_ms: 0.636971
+  type: 'test'
+  ...
+# Subtest: Xbox sur grand écran : profil léger avant la séance, sans moteur de rétroviseurs
+ok 5 - Xbox sur grand écran : profil léger avant la séance, sans moteur de rétroviseurs
+  ---
+  duration_ms: 1.747292
+  type: 'test'
+  ...
+# Subtest: Xbox : la surface FERRO réelle borne le buffer à 720p après changement de DPR et redimensionnement
+ok 6 - Xbox : la surface FERRO réelle borne le buffer à 720p après changement de DPR et redimensionnement
+  ---
+  duration_ms: 1.433119
+  type: 'test'
+  ...
+# Subtest: le build inclut la dépendance FERRO du dimensionnement natif avant la coque
+ok 7 - le build inclut la dépendance FERRO du dimensionnement natif avant la coque
+  ---
+  duration_ms: 1.081889
+  type: 'test'
+  ...
+# Subtest: Xbox : l’ancien profil passif automatique est revu une fois, les choix manuels restent conservés
+ok 8 - Xbox : l’ancien profil passif automatique est revu une fois, les choix manuels restent conservés
+  ---
+  duration_ms: 0.898598
+  type: 'test'
+  ...
+# Subtest: Xbox légère : réactiver les animaux du profil, respecter la désactivation du joueur
+ok 9 - Xbox légère : réactiver les animaux du profil, respecter la désactivation du joueur
+  ---
+  duration_ms: 1.055921
+  type: 'test'
+  ...
+# Subtest: migration d’un ancien résultat de rafales : un mini-banc remplace l’ancien profil sur téléphone
+ok 10 - migration d’un ancien résultat de rafales : un mini-banc remplace l’ancien profil sur téléphone
+  ---
+  duration_ms: 1.5291
+  type: 'test'
+  ...
+# Subtest: choix retouchés après une ancienne mesure préservés, autres réglages migrés
+ok 11 - choix retouchés après une ancienne mesure préservés, autres réglages migrés
+  ---
+  duration_ms: 0.613377
+  type: 'test'
+  ...
+# Subtest: sans ancien reçu, les options manuelles restent conservées et les options Auto suivent le profil
+ok 12 - sans ancien reçu, les options manuelles restent conservées et les options Auto suivent le profil
+  ---
+  duration_ms: 0.948262
+  type: 'test'
+  ...
+# Subtest: bouton Image : applique le profil mesuré sans remplacer la course ni agrandir la toile
+ok 13 - bouton Image : applique le profil mesuré sans remplacer la course ni agrandir la toile
+  ---
+  duration_ms: 0.80542
+  type: 'test'
+  ...
+# Subtest: cache de mesure et nouvelle version : titre accessible, aucune reprise des anciens essais
+ok 14 - cache de mesure et nouvelle version : titre accessible, aucune reprise des anciens essais
+  ---
+  duration_ms: 1.034068
+  type: 'test'
+  ...
+# Subtest: partie ou salon en ligne : bouton indisponible, aucun réglage remplacé
+ok 15 - partie ou salon en ligne : bouton indisponible, aucun réglage remplacé
+  ---
+  duration_ms: 0.394463
+  type: 'test'
+  ...
+# Subtest: onglet caché à l’ouverture : attend un onglet visible pour créer le moteur et lancer le mini-banc
+ok 16 - onglet caché à l’ouverture : attend un onglet visible pour créer le moteur et lancer le mini-banc
+  ---
+  duration_ms: 0.54099
+  type: 'test'
+  ...
+# Subtest: PhysX absent ou non prêt : le menu ouvre avant toute demande de physique
+ok 17 - PhysX absent ou non prêt : le menu ouvre avant toute demande de physique
+  ---
+  duration_ms: 0.718231
+  type: 'test'
+  ...
+# Subtest: ordinateur rapide : la mesure peut choisir la quatrième classe dès le premier lancement
+ok 18 - ordinateur rapide : la mesure peut choisir la quatrième classe dès le premier lancement
+  ---
+  duration_ms: 0.543203
+  type: 'test'
+  ...
+# Subtest: Passer et Échap conservent les choix, notent le passage et évitent une relance au prochain chargement
+ok 19 - Passer et Échap conservent les choix, notent le passage et évitent une relance au prochain chargement
+  ---
+  duration_ms: 1.82596
+  type: 'test'
+  ...
+# Subtest: Image : chaque classe mesurée remplace les six options et conserve la séance
+ok 20 - Image : chaque classe mesurée remplace les six options et conserve la séance
+  ---
+  duration_ms: 1.200955
+  type: 'test'
+  ...
+# Subtest: Image : annuler une nouvelle mesure conserve la dernière classe valide et les réglages
+ok 21 - Image : annuler une nouvelle mesure conserve la dernière classe valide et les réglages
+  ---
+  duration_ms: 0.634287
+  type: 'test'
+  ...
+# Subtest: passage en arrière-plan même fugitif : invalide le chronométrage et laisse réessayer au prochain lancement
+ok 22 - passage en arrière-plan même fugitif : invalide le chronométrage et laisse réessayer au prochain lancement
+  ---
+  duration_ms: 0.727705
+  type: 'test'
+  ...
+# Subtest: perte du GPU : garder l’écran de reprise et éviter la même charge au prochain lancement
+ok 23 - perte du GPU : garder l’écran de reprise et éviter la même charge au prochain lancement
+  ---
+  duration_ms: 0.707265
+  type: 'test'
+  ...
+# Subtest: adaptateur absent et pipeline indisponible démarrent le menu en WebGL2
+ok 24 - adaptateur absent et pipeline indisponible démarrent le menu en WebGL2
+  ---
+  duration_ms: 1.316276
+  type: 'test'
+  ...
+# Subtest: perte pendant la création WebGPU : nettoyage et repli avant le menu
+ok 25 - perte pendant la création WebGPU : nettoyage et repli avant le menu
+  ---
+  duration_ms: 0.900612
+  type: 'test'
+  ...
+# Subtest: une détection manuelle interrompue par le GPU conserve les préférences et la mesure antérieure
+ok 26 - une détection manuelle interrompue par le GPU conserve les préférences et la mesure antérieure
+  ---
+  duration_ms: 0.731481
+  type: 'test'
+  ...
+# Subtest: échec technique ou délai : profil prudent explicite, appliqué une fois, relançable dans Image
+ok 27 - échec technique ou délai : profil prudent explicite, appliqué une fois, relançable dans Image
+  ---
+  duration_ms: 1.483122
+  type: 'test'
+  ...
+# Subtest: changement de GPU : nouvelle mesure sur la même version ; commande manuelle simultanée ignorée
+ok 28 - changement de GPU : nouvelle mesure sur la même version ; commande manuelle simultanée ignorée
+  ---
+  duration_ms: 16.232456
+  type: 'test'
+  ...
+# Subtest: palier Auto appris en course : conservé pour la même version et la même machine
+ok 29 - palier Auto appris en course : conservé pour la même version et la même machine
+  ---
+  duration_ms: 0.373482
+  type: 'test'
+  ...
+# Subtest: orientation ou taille de fenêtre : aucun nouveau réglage automatique ni essai
+ok 30 - orientation ou taille de fenêtre : aucun nouveau réglage automatique ni essai
+  ---
+  duration_ms: 0.496194
+  type: 'test'
+  ...
+# Subtest: attribue la configuration low selon les rafales réellement terminées
+ok 31 - attribue la configuration low selon les rafales réellement terminées
+  ---
+  duration_ms: 65.523811
+  type: 'test'
+  ...
+# Subtest: attribue la configuration medium selon les rafales réellement terminées
+ok 32 - attribue la configuration medium selon les rafales réellement terminées
+  ---
+  duration_ms: 159.621217
+  type: 'test'
+  ...
+# Subtest: attribue la configuration high selon les rafales réellement terminées
+ok 33 - attribue la configuration high selon les rafales réellement terminées
+  ---
+  duration_ms: 340.023231
+  type: 'test'
+  ...
+# Subtest: attribue la configuration extreme selon les rafales réellement terminées
+ok 34 - attribue la configuration extreme selon les rafales réellement terminées
+  ---
+  duration_ms: 341.035437
+  type: 'test'
+  ...
+# Subtest: un passage explicite libère toutes les ressources de mesure
+ok 35 - un passage explicite libère toutes les ressources de mesure
+  ---
+  duration_ms: 6.519323
+  type: 'test'
+  ...
+# Subtest: perte WebGPU, écran titre
+ok 36 - perte WebGPU, écran titre
+  ---
+  duration_ms: 12.134428
+  type: 'test'
+  ...
+# Subtest: perte WebGPU, écran demo
+ok 37 - perte WebGPU, écran demo
+  ---
+  duration_ms: 6.075131
+  type: 'test'
+  ...
+# Subtest: perte WebGPU, écran course
+ok 38 - perte WebGPU, écran course
+  ---
+  duration_ms: 6.165223
+  type: 'test'
+  ...
+# Subtest: perte WebGPU, écran pause
+ok 39 - perte WebGPU, écran pause
+  ---
+  duration_ms: 8.113563
+  type: 'test'
+  ...
+# Subtest: perte WebGPU, écran demo en préparation
+ok 40 - perte WebGPU, écran demo en préparation
+  ---
+  duration_ms: 6.324309
+  type: 'test'
+  ...
+# Subtest: la perte pendant une attente GPU ne poursuit pas la chauffe, une erreur indépendante reste identifiable
+ok 41 - la perte pendant une attente GPU ne poursuit pas la chauffe, une erreur indépendante reste identifiable
+  ---
+  duration_ms: 13.720743
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1086.009137

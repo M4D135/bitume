@@ -1,0 +1,399 @@
+﻿2026-12-12T09:47:47.3484895Z Current runner version: '2.338.2'
+2026-12-12T09:47:47.3510883Z ##[group]Runner Image Provisioner
+2026-12-12T09:47:47.3511763Z Hosted Compute Agent
+2026-12-12T09:47:47.3512438Z Version: 20261111.635
+2026-12-12T09:47:47.3513144Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T09:47:47.3513880Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T09:47:47.3514625Z Worker ID: {baef319b-3898-4d81-8fe9-15aea7fa2bca}
+2026-12-12T09:47:47.3515469Z Region: westus
+2026-12-12T09:47:47.3516336Z Cloud: Azure
+2026-12-12T09:47:47.3516986Z ##[endgroup]
+2026-12-12T09:47:47.3518888Z ##[group]Operating System
+2026-12-12T09:47:47.3519634Z Ubuntu
+2026-12-12T09:47:47.3520165Z 26.04.1
+2026-12-12T09:47:47.3520700Z LTS
+2026-12-12T09:47:47.3521269Z ##[endgroup]
+2026-12-12T09:47:47.3521832Z ##[group]Runner Image
+2026-12-12T09:47:47.3522524Z Image: ubuntu-26.04
+2026-12-12T09:47:47.3523097Z Version: 20261129.15.1
+2026-12-12T09:47:47.3524399Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-12T09:47:47.3526006Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-12T09:47:47.3527269Z ##[endgroup]
+2026-12-12T09:47:47.3528377Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T09:47:47.3530443Z Contents: read
+2026-12-12T09:47:47.3531068Z Metadata: read
+2026-12-12T09:47:47.3531609Z ##[endgroup]
+2026-12-12T09:47:47.3533881Z Secret source: Actions
+2026-12-12T09:47:47.3534902Z Cache mode: write
+2026-12-12T09:47:47.3535791Z Prepare workflow directory
+2026-12-12T09:47:47.3933176Z Prepare all required actions
+2026-12-12T09:47:47.4011650Z Getting action download info
+2026-12-12T09:47:47.8597900Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T09:47:47.9522266Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-12T09:47:48.0314419Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-12T09:47:48.4248422Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-12T09:47:48.6120864Z Complete job name: qualification
+2026-12-12T09:47:48.7178729Z ##[group]Run actions/checkout@v4
+2026-12-12T09:47:48.7179894Z with:
+2026-12-12T09:47:48.7180409Z   persist-credentials: false
+2026-12-12T09:47:48.7180993Z   repository: M4D135/bitume
+2026-12-12T09:47:48.7185258Z   token: ***
+2026-12-12T09:47:48.7185741Z   ssh-strict: true
+2026-12-12T09:47:48.7186399Z   ssh-user: git
+2026-12-12T09:47:48.7186877Z   clean: true
+2026-12-12T09:47:48.7187376Z   sparse-checkout-cone-mode: true
+2026-12-12T09:47:48.7187960Z   fetch-depth: 1
+2026-12-12T09:47:48.7188450Z   fetch-tags: false
+2026-12-12T09:47:48.7188947Z   show-progress: true
+2026-12-12T09:47:48.7189441Z   lfs: false
+2026-12-12T09:47:48.7189897Z   submodules: false
+2026-12-12T09:47:48.7190384Z   set-safe-directory: true
+2026-12-12T09:47:48.7191111Z   allow-unsafe-pr-checkout: false
+2026-12-12T09:47:48.7192042Z ##[endgroup]
+2026-12-12T09:47:48.9883937Z Syncing repository: M4D135/bitume
+2026-12-12T09:47:48.9886525Z ##[group]Getting Git version info
+2026-12-12T09:47:48.9888050Z Working directory is '/home/runner/work/bitume/bitume'
+2026-12-12T09:47:48.9890143Z [command]/usr/bin/git version
+2026-12-12T09:47:48.9903274Z git version 2.56.1
+2026-12-12T09:47:48.9925115Z ##[endgroup]
+2026-12-12T09:47:48.9943900Z Temporarily overriding HOME='/home/runner/work/_temp/10c9e03b-99a6-4997-b6d6-b9217d92aa8d' before making global git config changes
+2026-12-12T09:47:48.9946658Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T09:47:48.9950741Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+2026-12-12T09:47:49.0020733Z Deleting the contents of '/home/runner/work/bitume/bitume'
+2026-12-12T09:47:49.0025792Z ##[group]Initializing the repository
+2026-12-12T09:47:49.0030452Z [command]/usr/bin/git init /home/runner/work/bitume/bitume
+2026-12-12T09:47:49.0141648Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T09:47:49.0143558Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T09:47:49.0144710Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T09:47:49.0145602Z hint: call:
+2026-12-12T09:47:49.0146362Z hint:
+2026-12-12T09:47:49.0147022Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T09:47:49.0147748Z hint:
+2026-12-12T09:47:49.0148431Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T09:47:49.0149552Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T09:47:49.0150450Z hint:
+2026-12-12T09:47:49.0151139Z hint: 	git branch -m <name>
+2026-12-12T09:47:49.0271136Z hint:
+2026-12-12T09:47:49.0272801Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T09:47:49.0274786Z Initialized empty Git repository in /home/runner/work/bitume/bitume/.git/
+2026-12-12T09:47:49.0279180Z [command]/usr/bin/git remote add origin https://github.com/M4D135/bitume
+2026-12-12T09:47:49.0282811Z ##[endgroup]
+2026-12-12T09:47:49.0284374Z ##[group]Disabling automatic garbage collection
+2026-12-12T09:47:49.0285639Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T09:47:49.0291282Z ##[endgroup]
+2026-12-12T09:47:49.0292672Z ##[group]Setting up auth
+2026-12-12T09:47:49.0294049Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:47:49.0328911Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:47:49.0860742Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:47:49.0908292Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:47:49.1198254Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:47:49.1233978Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:47:49.1504722Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T09:47:49.1545763Z ##[endgroup]
+2026-12-12T09:47:49.1547691Z ##[group]Fetching the repository
+2026-12-12T09:47:49.1557024Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06:refs/remotes/pull/62/merge
+2026-12-12T09:48:09.7714978Z From https://github.com/M4D135/bitume
+2026-12-12T09:48:09.7715902Z  * [new ref]         29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06 -> pull/62/merge
+2026-12-12T09:48:09.7720950Z ##[endgroup]
+2026-12-12T09:48:09.7723716Z ##[group]Determining the checkout info
+2026-12-12T09:48:09.7724997Z ##[endgroup]
+2026-12-12T09:48:09.7730410Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T09:48:09.7789244Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T09:48:09.7823395Z ##[group]Checking out the ref
+2026-12-12T09:48:09.7826826Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/62/merge
+2026-12-12T09:48:10.7954944Z Updating files:  69% (4673/6709)
+2026-12-12T09:48:10.8232128Z Updating files:  70% (4697/6709)
+2026-12-12T09:48:10.8303051Z Updating files:  71% (4764/6709)
+2026-12-12T09:48:10.8649703Z Updating files:  72% (4831/6709)
+2026-12-12T09:48:10.8771174Z Updating files:  73% (4898/6709)
+2026-12-12T09:48:10.8841248Z Updating files:  74% (4965/6709)
+2026-12-12T09:48:10.8887004Z Updating files:  75% (5032/6709)
+2026-12-12T09:48:10.9088286Z Updating files:  76% (5099/6709)
+2026-12-12T09:48:10.9158496Z Updating files:  77% (5166/6709)
+2026-12-12T09:48:10.9361799Z Updating files:  78% (5234/6709)
+2026-12-12T09:48:10.9427693Z Updating files:  79% (5301/6709)
+2026-12-12T09:48:10.9597759Z Updating files:  80% (5368/6709)
+2026-12-12T09:48:10.9736865Z Updating files:  81% (5435/6709)
+2026-12-12T09:48:10.9900120Z Updating files:  82% (5502/6709)
+2026-12-12T09:48:11.0187189Z Updating files:  83% (5569/6709)
+2026-12-12T09:48:11.0834781Z Updating files:  84% (5636/6709)
+2026-12-12T09:48:11.1206420Z Updating files:  85% (5703/6709)
+2026-12-12T09:48:11.1444825Z Updating files:  86% (5770/6709)
+2026-12-12T09:48:11.1643434Z Updating files:  87% (5837/6709)
+2026-12-12T09:48:11.1810090Z Updating files:  88% (5904/6709)
+2026-12-12T09:48:11.1971409Z Updating files:  89% (5972/6709)
+2026-12-12T09:48:11.2579214Z Updating files:  90% (6039/6709)
+2026-12-12T09:48:11.2668745Z Updating files:  91% (6106/6709)
+2026-12-12T09:48:11.2725843Z Updating files:  92% (6173/6709)
+2026-12-12T09:48:11.2783215Z Updating files:  93% (6240/6709)
+2026-12-12T09:48:11.2839875Z Updating files:  94% (6307/6709)
+2026-12-12T09:48:11.2917546Z Updating files:  95% (6374/6709)
+2026-12-12T09:48:11.3020786Z Updating files:  96% (6441/6709)
+2026-12-12T09:48:11.3072062Z Updating files:  97% (6508/6709)
+2026-12-12T09:48:11.3152852Z Updating files:  98% (6575/6709)
+2026-12-12T09:48:11.3213188Z Updating files:  99% (6642/6709)
+2026-12-12T09:48:11.3213781Z Updating files: 100% (6709/6709)
+2026-12-12T09:48:11.3214308Z Updating files: 100% (6709/6709), done.
+2026-12-12T09:48:11.3279260Z Note: switching to 'refs/remotes/pull/62/merge'.
+2026-12-12T09:48:11.3280064Z 
+2026-12-12T09:48:11.3280701Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-12T09:48:11.3281691Z changes and commit them, and you can discard any commits you make in this
+2026-12-12T09:48:11.3282341Z state without impacting any branches by switching back to a branch.
+2026-12-12T09:48:11.3282725Z 
+2026-12-12T09:48:11.3282982Z If you want to create a new branch to retain commits you create, you may
+2026-12-12T09:48:11.3283597Z do so (now or later) by using -c with the switch command. Example:
+2026-12-12T09:48:11.3283935Z 
+2026-12-12T09:48:11.3284077Z   git switch -c <new-branch-name>
+2026-12-12T09:48:11.3284558Z 
+2026-12-12T09:48:11.3284722Z Or undo this operation with:
+2026-12-12T09:48:11.3284956Z 
+2026-12-12T09:48:11.3285071Z   git switch -
+2026-12-12T09:48:11.3285238Z 
+2026-12-12T09:48:11.3285519Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-12T09:48:11.3285938Z 
+2026-12-12T09:48:11.3286702Z HEAD is now at 29cd106 Merge cb85f54bab817acb0c411baf3e2ca7ef693c02ac into ffee270d705bc0f5fb6a7980604f77611be56f87
+2026-12-12T09:48:11.3423233Z ##[endgroup]
+2026-12-12T09:48:11.3472961Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T09:48:11.3500830Z 29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06
+2026-12-12T09:48:11.3512067Z ##[group]Removing auth
+2026-12-12T09:48:11.3518029Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:48:11.3560925Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:48:11.3867311Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:48:11.3893959Z http.https://github.com/.extraheader
+2026-12-12T09:48:11.3901819Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T09:48:11.3944229Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:48:11.4251332Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:48:11.4285323Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:48:11.4572063Z ##[endgroup]
+2026-12-12T09:48:11.4859580Z ##[group]Run actions/setup-node@v4
+2026-12-12T09:48:11.4859889Z with:
+2026-12-12T09:48:11.4860094Z   node-version: 24
+2026-12-12T09:48:11.4860324Z   always-auth: false
+2026-12-12T09:48:11.4860547Z   check-latest: false
+2026-12-12T09:48:11.4863078Z   token: ***
+2026-12-12T09:48:11.4863289Z ##[endgroup]
+2026-12-12T09:48:11.6365321Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-12T09:48:11.6370164Z (node:2502) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:48:11.6371448Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:48:11.6373505Z ##[group]Environment details
+2026-12-12T09:48:12.0717426Z node: v24.22.3
+2026-12-12T09:48:12.0717927Z npm: 11.19.1
+2026-12-12T09:48:12.0718397Z yarn: 1.22.22
+2026-12-12T09:48:12.0719335Z ##[endgroup]
+2026-12-12T09:48:12.0863937Z ##[group]Run mkdir -p qualification
+2026-12-12T09:48:12.0864354Z [36;1mmkdir -p qualification[0m
+2026-12-12T09:48:12.0864815Z [36;1mgit archive --format=tar.gz --output=qualification/bitume-sources.tar.gz HEAD[0m
+2026-12-12T09:48:12.0865342Z [36;1mgit rev-parse HEAD > qualification/COMMIT.txt[0m
+2026-12-12T09:48:12.0865738Z [36;1mnode --version > qualification/ENVIRONNEMENT.txt[0m
+2026-12-12T09:48:12.0866487Z [36;1mpython3 --version >> qualification/ENVIRONNEMENT.txt[0m
+2026-12-12T09:48:12.0912375Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T09:48:12.0912762Z ##[endgroup]
+2026-12-12T09:48:28.0853620Z ##[group]Run python3 construire.py 2>&1 | tee qualification/build.log
+2026-12-12T09:48:28.0854170Z [36;1mpython3 construire.py 2>&1 | tee qualification/build.log[0m
+2026-12-12T09:48:28.0854645Z [36;1msha256sum dist/bitume.html > qualification/SHA256SUMS.txt[0m
+2026-12-12T09:48:28.0855036Z [36;1mif [ "$EVENEMENT" = pull_request ]; then[0m
+2026-12-12T09:48:28.0855448Z [36;1m  # Une proposition peut ne versionner que ses sources. Tous les lots[0m
+2026-12-12T09:48:28.0856024Z [36;1m  # exercent alors le même HTML reconstruit, vérifié par leurs empreintes.[0m
+2026-12-12T09:48:28.0856818Z [36;1m  git diff --exit-code -- src/ construire.py FERRO.lock.json[0m
+2026-12-12T09:48:28.0857379Z [36;1m  sha256sum VERSION.json SIZE.json dist/bitume.html > qualification/RECONSTRUCTION.sha256[0m
+2026-12-12T09:48:28.0857925Z [36;1m  python3 construire.py >> qualification/build.log 2>&1[0m
+2026-12-12T09:48:28.0858348Z [36;1m  sha256sum --check qualification/RECONSTRUCTION.sha256[0m
+2026-12-12T09:48:28.0858727Z [36;1melse[0m
+2026-12-12T09:48:28.0859036Z [36;1m  git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html[0m
+2026-12-12T09:48:28.0859400Z [36;1mfi[0m
+2026-12-12T09:48:28.0892164Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T09:48:28.0892512Z env:
+2026-12-12T09:48:28.0892718Z   EVENEMENT: pull_request
+2026-12-12T09:48:28.0892965Z ##[endgroup]
+2026-12-12T09:48:28.1692244Z FERRO 0.3.54: 35 reference modules verified
+2026-12-12T09:48:29.5925876Z CONSTRUIT  /home/runner/work/bitume/bitume/dist/bitume.html  version 0.2.464, 19870124 octets, 5412678 compressés, sha256 0133ce2f068c5983
+2026-12-12T09:48:31.2040856Z VERSION.json: OK
+2026-12-12T09:48:31.2041266Z SIZE.json: OK
+2026-12-12T09:48:31.2193298Z dist/bitume.html: OK
+2026-12-12T09:48:31.2241901Z ##[group]Run python3 -m venv "$RUNNER_TEMP/bitume-visiere-png"
+2026-12-12T09:48:31.2242431Z [36;1mpython3 -m venv "$RUNNER_TEMP/bitume-visiere-png"[0m
+2026-12-12T09:48:31.2243269Z [36;1m"$RUNNER_TEMP/bitume-visiere-png/bin/python" -m pip install --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0 > qualification/visiere-png-install.log 2>&1[0m
+2026-12-12T09:48:31.2244396Z [36;1m"$RUNNER_TEMP/bitume-visiere-png/bin/python" verifications/visiere-png.test.py 2>&1 | tee qualification/visiere-png-python.log[0m
+2026-12-12T09:48:31.2277651Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T09:48:31.2278019Z ##[endgroup]
+2026-12-12T09:48:42.5257442Z ........
+2026-12-12T09:48:42.5258151Z ----------------------------------------------------------------------
+2026-12-12T09:48:42.5258780Z Ran 8 tests in 1.212s
+2026-12-12T09:48:42.5259005Z 
+2026-12-12T09:48:42.5259157Z OK
+2026-12-12T09:48:42.5650101Z ##[group]Run actions/download-artifact@v4
+2026-12-12T09:48:42.5650570Z with:
+2026-12-12T09:48:42.5650792Z   pattern: rapports-lot-*
+2026-12-12T09:48:42.5651045Z   path: qualification/
+2026-12-12T09:48:42.5651282Z   merge-multiple: true
+2026-12-12T09:48:42.5651598Z   repository: M4D135/bitume
+2026-12-12T09:48:42.5651899Z   run-id: 48958646090
+2026-12-12T09:48:42.5652118Z ##[endgroup]
+2026-12-12T09:48:43.4659955Z (node:2627) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:48:43.4660965Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:48:44.0668259Z Found 4 artifact(s)
+2026-12-12T09:48:44.0670132Z Filtering artifacts by pattern 'rapports-lot-*'
+2026-12-12T09:48:44.0690837Z Preparing to download the following artifacts:
+2026-12-12T09:48:44.0692347Z - rapports-lot-2 (ID: 16610089826, Size: 55102, Expected Digest: sha256:bfc7fda3b747f7124e09af3ff5cc3bf3ad92467ea51128c5214d8c9908fe4c2d)
+2026-12-12T09:48:44.0694355Z - rapports-lot-3 (ID: 16609983125, Size: 52299, Expected Digest: sha256:7ed75dd2d8c3033c1cbf26b1bb1afb5cde3aa9ef606a7b14b86088515781d8c0)
+2026-12-12T09:48:44.0696537Z - rapports-lot-1 (ID: 16609319133, Size: 60084, Expected Digest: sha256:bf172522c4057689b08f9fe7073cd252d0beb921738c3c7574d508a467e3bef6)
+2026-12-12T09:48:44.0698487Z - rapports-lot-4 (ID: 16609234944, Size: 51750, Expected Digest: sha256:ed18299060d6c07cba5930b5d9bb8aac220cae5027cd50136c25e6bac7423836)
+2026-12-12T09:48:44.3409138Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/c9aabbfe-360a-8dd7-a240-7ce1775bf139/workflow-job-run-cd6e94b2-3deb-51bb-bceb-ef4bac016078/artifacts/636628de2d48a8b9488e5c237ba72d3a1aa1875f83fbb25c9a36a4dcc1024de6.zip
+2026-12-12T09:48:44.3411938Z Starting download of artifact to: /home/runner/work/bitume/bitume/qualification
+2026-12-12T09:48:44.4813846Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/c9aabbfe-360a-8dd7-a240-7ce1775bf139/workflow-job-run-403657cf-1fd8-51d4-8419-51bb1aada8f2/artifacts/af2d64ee40c4ade14cfca3e0d905cd932ec1facefc323bc5309be903c8ea02c0.zip
+2026-12-12T09:48:44.4817188Z Starting download of artifact to: /home/runner/work/bitume/bitume/qualification
+2026-12-12T09:48:44.4823147Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/c9aabbfe-360a-8dd7-a240-7ce1775bf139/workflow-job-run-4afbb965-7d09-5e7f-9806-f69ee0689440/artifacts/52f35caf21ba1b6b24a43a2b9dd64ed3f0e0d9acacb70911ed946f55aeb442aa.zip
+2026-12-12T09:48:44.4825197Z Starting download of artifact to: /home/runner/work/bitume/bitume/qualification
+2026-12-12T09:48:44.5159660Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/c9aabbfe-360a-8dd7-a240-7ce1775bf139/workflow-job-run-b3b8454f-577b-5735-b77d-c925da78c4f3/artifacts/1894348d967468da2eac973356ca303f5f5a1917f4bc9aeae2f1dcec8aedc17e.zip
+2026-12-12T09:48:44.5163301Z Starting download of artifact to: /home/runner/work/bitume/bitume/qualification
+2026-12-12T09:48:44.6415117Z (node:2627) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-12T09:48:44.7272893Z SHA256 digest of downloaded artifact is bfc7fda3b747f7124e09af3ff5cc3bf3ad92467ea51128c5214d8c9908fe4c2d
+2026-12-12T09:48:44.7273692Z Artifact download completed successfully.
+2026-12-12T09:48:44.8923759Z SHA256 digest of downloaded artifact is ed18299060d6c07cba5930b5d9bb8aac220cae5027cd50136c25e6bac7423836
+2026-12-12T09:48:44.8947174Z Artifact download completed successfully.
+2026-12-12T09:48:44.9256951Z SHA256 digest of downloaded artifact is 7ed75dd2d8c3033c1cbf26b1bb1afb5cde3aa9ef606a7b14b86088515781d8c0
+2026-12-12T09:48:44.9258424Z Artifact download completed successfully.
+2026-12-12T09:48:44.9269541Z SHA256 digest of downloaded artifact is bf172522c4057689b08f9fe7073cd252d0beb921738c3c7574d508a467e3bef6
+2026-12-12T09:48:44.9270656Z Artifact download completed successfully.
+2026-12-12T09:48:44.9271381Z Total of 4 artifact(s) downloaded
+2026-12-12T09:48:44.9272030Z Download artifact has finished successfully
+2026-12-12T09:48:44.9469250Z ##[group]Run suites=(verifications/*.test.mjs)
+2026-12-12T09:48:44.9469989Z [36;1msuites=(verifications/*.test.mjs)[0m
+2026-12-12T09:48:44.9470757Z [36;1mprintf '%s\n' "${suites[@]}" > qualification/SUITES-ATTENDUES.txt[0m
+2026-12-12T09:48:44.9471570Z [36;1mresultats=qualification/RESULTATS.tsv[0m
+2026-12-12T09:48:44.9472175Z [36;1m: > "$resultats"[0m
+2026-12-12T09:48:44.9472648Z [36;1mincomplet=0[0m
+2026-12-12T09:48:44.9473094Z [36;1mfor lot in 1 2 3 4; do[0m
+2026-12-12T09:48:44.9473820Z [36;1m  cat "qualification/lot-${lot}.tsv" >> "$resultats" || incomplet=1[0m
+2026-12-12T09:48:44.9474943Z [36;1m  cmp qualification/SHA256SUMS.txt "qualification/html-lot-${lot}.sha256" || incomplet=1[0m
+2026-12-12T09:48:44.9476477Z [36;1mdone[0m
+2026-12-12T09:48:44.9477279Z [36;1mdiff -u qualification/SUITES-ATTENDUES.txt <(cut -f2 "$resultats" | sort) || incomplet=1[0m
+2026-12-12T09:48:44.9478234Z [36;1mfor suite in "${suites[@]}"; do[0m
+2026-12-12T09:48:44.9479005Z [36;1m  journal="qualification/$(basename "$suite" .test.mjs).log"[0m
+2026-12-12T09:48:44.9479973Z [36;1m  if [[ ! -f "$journal" ]]; then echo "Journal manquant : $suite"; incomplet=1; fi[0m
+2026-12-12T09:48:44.9480763Z [36;1mdone[0m
+2026-12-12T09:48:44.9481254Z [36;1mawk -F '\t' -v prevues="${#suites[@]}" '[0m
+2026-12-12T09:48:44.9481940Z [36;1m  $1 == "PASS" { ok++ } $1 == "FAIL" { ko++ }[0m
+2026-12-12T09:48:44.9482527Z [36;1m  END {[0m
+2026-12-12T09:48:44.9483483Z [36;1m    printf "Suites prévues : %d\nRésultats reçus : %d\nSuites réussies : %d\nSuites en échec : %d\n", prevues, NR, ok, ko[0m
+2026-12-12T09:48:44.9484615Z [36;1m    exit !(NR == prevues && ok == prevues)[0m
+2026-12-12T09:48:44.9485391Z [36;1m  }' "$resultats" | tee qualification/RESUME.txt || incomplet=1[0m
+2026-12-12T09:48:44.9486821Z [36;1mcat qualification/RESUME.txt >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-12T09:48:44.9487526Z [36;1mexit "$incomplet"[0m
+2026-12-12T09:48:44.9536891Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T09:48:44.9537582Z env:
+2026-12-12T09:48:44.9537976Z   LC_ALL: C
+2026-12-12T09:48:44.9538368Z ##[endgroup]
+2026-12-12T09:48:45.9113234Z Suites prévues : 341
+2026-12-12T09:48:45.9113659Z Résultats reçus : 341
+2026-12-12T09:48:45.9113999Z Suites réussies : 340
+2026-12-12T09:48:45.9114316Z Suites en échec : 1
+2026-12-12T09:48:45.9157902Z ##[error]Process completed with exit code 1.
+2026-12-12T09:48:45.9256679Z ##[group]Run actions/upload-artifact@v4
+2026-12-12T09:48:45.9257058Z with:
+2026-12-12T09:48:45.9257387Z   name: bitume-29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06
+2026-12-12T09:48:45.9257856Z   path: qualification/
+dist/bitume.html
+VERSION.json
+SIZE.json
+
+2026-12-12T09:48:45.9258258Z   if-no-files-found: error
+2026-12-12T09:48:45.9258522Z   overwrite: true
+2026-12-12T09:48:45.9258754Z   retention-days: 14
+2026-12-12T09:48:45.9259005Z   compression-level: 6
+2026-12-12T09:48:45.9259303Z   include-hidden-files: false
+2026-12-12T09:48:45.9259573Z ##[endgroup]
+2026-12-12T09:48:46.1063564Z (node:3003) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T09:48:46.1065487Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T09:48:46.1797295Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-12T09:48:46.1800082Z The least common ancestor is /home/runner/work/bitume/bitume. This will be the root directory of the artifact
+2026-12-12T09:48:46.1801425Z With the provided path, there will be 363 files uploaded
+2026-12-12T09:48:46.4666967Z Artifact name is valid!
+2026-12-12T09:48:46.4667618Z Root directory input is valid!
+2026-12-12T09:48:46.7151973Z Beginning upload of artifact content to blob storage
+2026-12-12T09:48:47.0327875Z (node:3003) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-12T09:48:47.9556789Z Uploaded bytes 8388608
+2026-12-12T09:48:48.2429074Z Uploaded bytes 16777216
+2026-12-12T09:48:48.4485675Z Uploaded bytes 25165824
+2026-12-12T09:48:48.4513151Z Uploaded bytes 33554432
+2026-12-12T09:48:48.6105066Z Uploaded bytes 41943040
+2026-12-12T09:48:48.7229731Z Uploaded bytes 50331648
+2026-12-12T09:48:48.8454719Z Uploaded bytes 58720256
+2026-12-12T09:48:49.0668612Z Uploaded bytes 67108864
+2026-12-12T09:48:49.3103136Z Uploaded bytes 75497472
+2026-12-12T09:48:49.5712403Z Uploaded bytes 83886080
+2026-12-12T09:48:49.7936584Z Uploaded bytes 92274688
+2026-12-12T09:48:50.0377682Z Uploaded bytes 100663296
+2026-12-12T09:48:50.2800623Z Uploaded bytes 109051904
+2026-12-12T09:48:50.5159706Z Uploaded bytes 117440512
+2026-12-12T09:48:50.7639808Z Uploaded bytes 125829120
+2026-12-12T09:48:50.9944121Z Uploaded bytes 134217728
+2026-12-12T09:48:51.2407905Z Uploaded bytes 142606336
+2026-12-12T09:48:51.4854792Z Uploaded bytes 150994944
+2026-12-12T09:48:51.7528709Z Uploaded bytes 159383552
+2026-12-12T09:48:52.0447675Z Uploaded bytes 167772160
+2026-12-12T09:48:52.2630866Z Uploaded bytes 176160768
+2026-12-12T09:48:52.5029838Z Uploaded bytes 184549376
+2026-12-12T09:48:52.7725166Z Uploaded bytes 192937984
+2026-12-12T09:48:53.0174745Z Uploaded bytes 201326592
+2026-12-12T09:48:53.3017295Z Uploaded bytes 209715200
+2026-12-12T09:48:53.6964136Z Uploaded bytes 218103808
+2026-12-12T09:48:53.7928797Z Uploaded bytes 226492416
+2026-12-12T09:48:54.0674290Z Uploaded bytes 234881024
+2026-12-12T09:48:54.3097727Z Uploaded bytes 243269632
+2026-12-12T09:48:54.5827260Z Uploaded bytes 251658240
+2026-12-12T09:48:54.8505213Z Uploaded bytes 260046848
+2026-12-12T09:48:55.2744506Z Uploaded bytes 268435456
+2026-12-12T09:48:55.3594712Z Uploaded bytes 276824064
+2026-12-12T09:48:55.6029427Z Uploaded bytes 285212672
+2026-12-12T09:48:55.8329470Z Uploaded bytes 293601280
+2026-12-12T09:48:56.0712050Z Uploaded bytes 301989888
+2026-12-12T09:48:56.3174566Z Uploaded bytes 310378496
+2026-12-12T09:48:56.5705706Z Uploaded bytes 318767104
+2026-12-12T09:48:56.7868939Z Uploaded bytes 327155712
+2026-12-12T09:48:57.0233576Z Uploaded bytes 335544320
+2026-12-12T09:48:57.2860096Z Uploaded bytes 343932928
+2026-12-12T09:48:57.5028240Z Uploaded bytes 352321536
+2026-12-12T09:48:57.7361414Z Uploaded bytes 360710144
+2026-12-12T09:48:57.9773116Z Uploaded bytes 369098752
+2026-12-12T09:48:58.2083482Z Uploaded bytes 377487360
+2026-12-12T09:48:58.4517926Z Uploaded bytes 385875968
+2026-12-12T09:48:58.6867336Z Uploaded bytes 394264576
+2026-12-12T09:48:58.9847872Z Uploaded bytes 402653184
+2026-12-12T09:48:59.1831407Z Uploaded bytes 411041792
+2026-12-12T09:48:59.3925322Z Uploaded bytes 419430400
+2026-12-12T09:48:59.6112583Z Uploaded bytes 427819008
+2026-12-12T09:48:59.8839455Z Uploaded bytes 436207616
+2026-12-12T09:49:00.1121443Z Uploaded bytes 444596224
+2026-12-12T09:49:00.3625356Z Uploaded bytes 452984832
+2026-12-12T09:49:00.5962146Z Uploaded bytes 461373440
+2026-12-12T09:49:00.8347697Z Uploaded bytes 469762048
+2026-12-12T09:49:01.0710041Z Uploaded bytes 478150656
+2026-12-12T09:49:01.3078959Z Uploaded bytes 486539264
+2026-12-12T09:49:01.5585256Z Uploaded bytes 494927872
+2026-12-12T09:49:01.7901726Z Uploaded bytes 503316480
+2026-12-12T09:49:02.0389992Z Uploaded bytes 511705088
+2026-12-12T09:49:02.2723372Z Uploaded bytes 520093696
+2026-12-12T09:49:02.9381591Z Uploaded bytes 528482304
+2026-12-12T09:49:03.0334916Z Uploaded bytes 529756670
+2026-12-12T09:49:03.1167202Z Finished uploading artifact content to blob storage!
+2026-12-12T09:49:03.1170215Z SHA256 digest of uploaded artifact zip is 838bf26af8822d7e2aecac12f0c7ae38f571840c860fb482757b9f208af95111
+2026-12-12T09:49:03.1171853Z Finalizing artifact upload
+2026-12-12T09:49:03.6498199Z Artifact bitume-29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06.zip successfully finalized. Artifact ID 16610239197
+2026-12-12T09:49:03.6500281Z Artifact bitume-29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06 has been successfully uploaded! Final size is 529756670 bytes. Artifact ID is 16610239197
+2026-12-12T09:49:03.6503838Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/48958646090/artifacts/16610239197
+2026-12-12T09:49:03.6776811Z Post job cleanup.
+2026-12-12T09:49:03.7643360Z [command]/usr/bin/git version
+2026-12-12T09:49:03.7688318Z git version 2.56.1
+2026-12-12T09:49:03.7736473Z Temporarily overriding HOME='/home/runner/work/_temp/e9d823d5-cae3-4288-8be6-5808ca82bb98' before making global git config changes
+2026-12-12T09:49:03.7738027Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T09:49:03.7741674Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+2026-12-12T09:49:03.7789218Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T09:49:03.7829716Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T09:49:03.8175937Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T09:49:03.8224530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T09:49:03.8574473Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T09:49:03.8619173Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T09:49:03.9134985Z Cleaning up orphan processes
+2026-12-12T09:49:03.9540456Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

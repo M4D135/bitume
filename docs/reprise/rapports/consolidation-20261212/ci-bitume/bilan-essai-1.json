@@ -1,0 +1,62 @@
+{
+  "format": "bitume-ci-bilan-v1",
+  "essai": 1,
+  "pr": 62,
+  "run": 48958646090,
+  "source": "https://github.com/M4D135/bitume/actions/runs/48958646090",
+  "commitCandidat": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "commitBase": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "commitFusionTeste": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+  "conclusion": "failure",
+  "suitesAttendues": 341,
+  "suitesRecues": 341,
+  "suitesReussies": 340,
+  "suitesEnEchec": 1,
+  "lots": [
+    {
+      "lot": 1,
+      "job": 150582456302,
+      "source": "https://github.com/M4D135/bitume/actions/runs/48958646090/job/150582456302",
+      "reussites": 85,
+      "echecs": 1,
+      "sha256BuildPrefixe": "0133ce2f068c5983"
+    },
+    {
+      "lot": 2,
+      "job": 150582456127,
+      "source": "https://github.com/M4D135/bitume/actions/runs/48958646090/job/150582456127",
+      "reussites": 85,
+      "echecs": 0,
+      "sha256BuildPrefixe": "0133ce2f068c5983"
+    },
+    {
+      "lot": 3,
+      "job": 150582456385,
+      "source": "https://github.com/M4D135/bitume/actions/runs/48958646090/job/150582456385",
+      "reussites": 85,
+      "echecs": 0,
+      "sha256BuildPrefixe": "0133ce2f068c5983"
+    },
+    {
+      "lot": 4,
+      "job": 150582456332,
+      "source": "https://github.com/M4D135/bitume/actions/runs/48958646090/job/150582456332",
+      "reussites": 85,
+      "echecs": 0,
+      "sha256BuildPrefixe": "0133ce2f068c5983"
+    }
+  ],
+  "demarrage": {
+    "job": 150582456370,
+    "conclusion": "success"
+  },
+  "consolidation": {
+    "job": 150585556280,
+    "conclusion": "failure",
+    "reconstructionIdentique": true,
+    "verificationPixelsPython": "success",
+    "echec": "Une seule suite nappes-decor dépasse son seuil de durée ; inventaire complet et empreintes des lots concordantes."
+  },
+  "suivi": "Une seule relance du jobNode1 a été acceptée par GitHub après la fin complète du workflow."
+}
+

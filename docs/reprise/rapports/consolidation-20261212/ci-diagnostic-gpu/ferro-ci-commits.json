@@ -1,0 +1,77 @@
+[
+  {
+    "sha": "e38a38f47af8eaada737aec58f7dc9f7c1e3d40c",
+    "node_id": "C_kwDOVwD039oAKGUzOGEzOGY0N2FmOGVhYWRhNzM3YWVjNThmN2RjOWY3YzFlM2Q0MGM",
+    "url": "https://api.github.com/repos/M4D135/FERRO/git/commits/e38a38f47af8eaada737aec58f7dc9f7c1e3d40c",
+    "html_url": "https://github.com/M4D135/FERRO/commit/e38a38f47af8eaada737aec58f7dc9f7c1e3d40c",
+    "author": {
+      "name": "M4D135",
+      "email": "ciantemar@me.com",
+      "date": "2026-12-12T09:53:47Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-12-12T09:53:47Z"
+    },
+    "tree": {
+      "sha": "6950c7a44fbc35ef6b43fa0f83973789b1ea8d90",
+      "url": "https://api.github.com/repos/M4D135/FERRO/git/trees/6950c7a44fbc35ef6b43fa0f83973789b1ea8d90"
+    },
+    "message": "Merge ffca25755228443462672fd8c9b5e8fad962431f into e90ded63001fc01b97e848de2d6043417603a3b2",
+    "parents": [
+      {
+        "sha": "e90ded63001fc01b97e848de2d6043417603a3b2",
+        "url": "https://api.github.com/repos/M4D135/FERRO/git/commits/e90ded63001fc01b97e848de2d6043417603a3b2",
+        "html_url": "https://github.com/M4D135/FERRO/commit/e90ded63001fc01b97e848de2d6043417603a3b2"
+      },
+      {
+        "sha": "ffca25755228443462672fd8c9b5e8fad962431f",
+        "url": "https://api.github.com/repos/M4D135/FERRO/git/commits/ffca25755228443462672fd8c9b5e8fad962431f",
+        "html_url": "https://github.com/M4D135/FERRO/commit/ffca25755228443462672fd8c9b5e8fad962431f"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrHRmrCRC1aQ7uu5UhlAAA4LYQAH2gTdjA5UymOO4M6f6D+JEK\nTX3hsrbo+XRqd79xgWhPfSGPd1VTK9yfrFeoTzdhHXOWVEw8swDYSDpG/7iyRqeM\nvCSXU8pnSiuNddz/UmmVWVG/9xUUo8WBW98VY6hw7TExkTnddHpYXnMw32E+GVk5\nBHT+auyg7h571wgUv2ix+eYCFbPNHAulKx9nxsWrs5fCM+Apg2lYnq2kZDpzPNEK\ntdhbSgIL9FIRWZdt3+jw48bzq9Q1fkBrk+JwRN+VerDrEr0UUaE+RXZEFd6XImaW\nF9et58abfFu/HHdwny0wGgguYAhrC1bFX7Fw2aIiJK4Rj6xivuVfzhsRSw26b7LN\ncQ7RNggQ8M9RInWtjkstcFAT6P+WXJ35GjQeqvLLrqYUbne2O6/vkekMCfyYHzzc\n6/dUOaD/80gTUORAVKM/5npGkFB4MalG2ZCqFPFst+HsPKgbCCBYjuswYW04fmZv\nA5wgosraxYpsngDAJEvXwhFZFYWX9lXeFtsKB1o+MtWqX3tZjgjnUUYXwSX7NsDf\nyE2JC1TN57lcKFN6NyqHezP6mCWeLdajDwX8PaoYS4OWl6A8SjUg89qNDnB4mT8n\nw0S1gsAs/OTBjg7vpR5fB8z5RYJDTG6izMmmaiBplG8KmzRsotjAfMQ7ea19x0Uf\nS5NoSgLIckAcYy9rB3Bi\n=Q4Kv\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 6950c7a44fbc35ef6b43fa0f83973789b1ea8d90\nparent e90ded63001fc01b97e848de2d6043417603a3b2\nparent ffca25755228443462672fd8c9b5e8fad962431f\nauthor M4D135 <ciantemar@me.com> 1797069227 -0500\ncommitter GitHub <noreply@github.com> 1797069227 -0500\n\nMerge ffca25755228443462672fd8c9b5e8fad962431f into e90ded63001fc01b97e848de2d6043417603a3b2\n",
+      "verified_at": "2026-12-12T09:53:48Z"
+    }
+  },
+  {
+    "sha": "ffca25755228443462672fd8c9b5e8fad962431f",
+    "node_id": "C_kwDOVwD039oAKGZmY2EyNTc1NTIyODQ0MzQ2MjY3MmZkOGM5YjVlOGZhZDk2MjQzMWY",
+    "url": "https://api.github.com/repos/M4D135/FERRO/git/commits/ffca25755228443462672fd8c9b5e8fad962431f",
+    "html_url": "https://github.com/M4D135/FERRO/commit/ffca25755228443462672fd8c9b5e8fad962431f",
+    "author": {
+      "name": "M4D135",
+      "email": "ciantemar@me.com",
+      "date": "2026-12-12T09:53:12Z"
+    },
+    "committer": {
+      "name": "M4D135",
+      "email": "ciantemar@me.com",
+      "date": "2026-12-12T09:53:12Z"
+    },
+    "tree": {
+      "sha": "6950c7a44fbc35ef6b43fa0f83973789b1ea8d90",
+      "url": "https://api.github.com/repos/M4D135/FERRO/git/trees/6950c7a44fbc35ef6b43fa0f83973789b1ea8d90"
+    },
+    "message": "Raccorde la qualification EMPRISE aux appels CI existants\n\nPrépare le témoin canonique complet au même BASELINE_REF dans le workflow spécialisé, sans modifier ses autres contrôles.\nFait exécuter les six contrats actuels par la suite Node standard via un hôte temporaire réellement installé.\nConserve le rouge historique 0.3.15 vers 0.3.55 et ses preuves ; aucun seuil assoupli.",
+    "parents": [
+      {
+        "sha": "8042516cd10061814419191d22580445ccb0b721",
+        "url": "https://api.github.com/repos/M4D135/FERRO/git/commits/8042516cd10061814419191d22580445ccb0b721",
+        "html_url": "https://github.com/M4D135/FERRO/commit/8042516cd10061814419191d22580445ccb0b721"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  }
+]

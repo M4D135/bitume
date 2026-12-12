@@ -1,0 +1,27 @@
+✔ options de capture bornées, cas explicites et URL valides (3.045405ms)
+✔ complément E3 explicite : portraits et duo à vues différentes sans élargir la campagne historique (0.584414ms)
+✔ portraits E3 : viewport et scène réellement verticaux, sillage et vue contrôlés (3.22469ms)
+✔ duo E3 : chaque lentille humide reçoit sa caméra et seuls les rétros du cockpit sont visibles (1.405371ms)
+✔ rétros hors champ : coins monde, toile préparée et projection CSS sont tous nécessaires (2.447723ms)
+✔ erreurs de page, GL et repli optique silencieux empêchent la qualification (0.813893ms)
+✔ nuage rival, neige, tunnel et seconde vue sont vraiment exercés (0.424509ms)
+✔ pause figée puis reprise vérifiées sur l’horloge observée (0.237732ms)
+✔ les rétroviseurs suivent le profil réel : absents en Légère, deux par joueur en Fine (2.948984ms)
+✔ sillage à 300 km/h : vitesse, humidité, vrais dépôts, vue et poses sont observés (1.591845ms)
+✔ le témoin sec et l’hélico sous pluie restent sans dépôts ; les autres contrôles graphiques demeurent (0.814789ms)
+✔ contraste humide/sec : mêmes poses, même caméra, même horloge, apport distinct de la visière (0.502378ms)
+✔ préparation du témoin : seule l’humidité change, aucune implantation d’effet n’est remplacée (2.36656ms)
+✔ pluie ciblée : six scénarios explicites, 17 images et diagnostics complets acceptés (20.033445ms)
+✔ pluie arceau : une lentille inactive, masquée ou sans arrivée ne prouve pas la pluie (1.170749ms)
+✔ chronologie native : naissance, couronne puis perle doivent appartenir à la même goutte (5.740031ms)
+✔ le pilote CDP avance l’impact natif par commandes bornées et garde les limites de recherche (31.835581ms)
+✔ carrosserie : gouttes présentes dans le rendu et témoin sec sans eau, à mêmes poses (1.472646ms)
+✔ la CI conserve les groupes historiques une fois, admet les compléments explicites et fige la référence publiée (0.437164ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.542986

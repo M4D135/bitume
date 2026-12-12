@@ -1,0 +1,36 @@
+{
+  "format": "bitume-captures-demo-v2",
+  "date": "2026-12-12T09:37:22.258Z",
+  "source": "/home/runner/work/bitume/bitume/tools/captures-demo.mjs",
+  "limites": [
+    "Raster logiciel : aucun FPS matériel qualifié.",
+    "Vraies caméras et réalisation du jeu, sur poses prescrites : aucun essai de conduite.",
+    "Les captures nécessitent un examen visuel ; les contrôles numériques ne qualifient pas seuls la composition."
+  ],
+  "passages": [
+    {
+      "variante": "apres",
+      "scenario": "route-forets-du-pacifique",
+      "dossier": "apres/route-forets-du-pacifique",
+      "images": 1,
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Nombre de captures incomplet",
+        "Raccord démo contourné",
+        "Échec WebGPU"
+      ]
+    },
+    {
+      "variante": "apres",
+      "scenario": "trace-forets-du-pacifique",
+      "dossier": "apres/trace-forets-du-pacifique",
+      "images": 0,
+      "erreurs": [
+        "Error: Error: Ancre de circuit absente : panorama",
+        "Nombre de captures incomplet",
+        "Séance de démo réelle non prouvée"
+      ]
+    }
+  ],
+  "echecs": 2
+}

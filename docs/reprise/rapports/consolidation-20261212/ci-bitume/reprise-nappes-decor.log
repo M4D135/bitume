@@ -1,0 +1,5 @@
+[budget Val-Brûlé] 82.1 / 107.5 / 138.7 ms · médiane 107.5 ms · seuil 150 ms
+[budget Port-Sable] 71.0 / 77.8 / 82.3 ms · médiane 77.8 ms · seuil 150 ms
+[budget Haut-Col] 81.9 / 92.1 / 98.8 ms · médiane 92.1 ms · seuil 150 ms
+[budget Route-des-Cimes] 108.4 / 111.8 / 140.2 ms · médiane 111.8 ms · seuil 150 ms
+decor-allocation : 4 circuits vérifiés avec succès, budget < 150 ms tenu.

@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-12",
+  "repository": "M4D135/bitume",
+  "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "sourceSha256": {
+    "src/jeu.js": "008fc30130b674f4b6a3e27e5c593ba83c1067d4a71c4323ac6f8b7e08cfeedd",
+    "src/moteur/renderer.js": "d5d9c26f0fc688a2bed3a5fff94e1df5797ab6540278ab4ddf86c7ddd55e5570",
+    "src/ferro/webgpu-renderer.js": "3dc68e185be1ec7543997c05b65066d4a51c6aa1fbe21db19f625fe9bda07289",
+    "src/ferro/backends.js": "3d34742923f9dbcf112475e75b9ef7b01ab8e9a4107456a859987b962ab7eb7b",
+    "src/banc-configuration.js": "ff3f8ab73ade5f59112589010c045bbd991cc7f31b1387f7b5842260106a5023",
+    "tools/controle-visuel.mjs": "208447216941b2e3da2789cbf28b148004209fdf62e01cd3c1d779690b93dfdd",
+    "tools/qualification/banc-detection.mjs": "8d73d880045eb50c52d9121464eec2249fd454db5df63fcff9de471c6f9a258b"
+  },
+  "historicalHostReference": "ffee270d705bc0f5fb6a7980604f77611be56f87",
+  "functions": {
+    "signalerPerteGPU": {
+      "sameAsHistoricalReference": true,
+      "sha256": "00e6a51de3b01a09fdbc1099871f1f7418b760a39bb292ebde5c5b2911def762"
+    },
+    "erreur": {
+      "sameAsHistoricalReference": true,
+      "sha256": "9a2d11b0283e860c4584c487056ee1eb36764d77670fe66743a14326bc81d217"
+    },
+    "detecterGraphismes": {
+      "sameAsHistoricalReference": true,
+      "sha256": "556c41e4ff75cfe44ac49c8d3a03b75dc7c872b9e01e822fa07e3fb14157b818"
+    },
+    "demarrer": {
+      "sameAsHistoricalReference": true,
+      "sha256": "da2d0746cbb8df5e8ea1fc8e30123663466124800907fba5f27e11aa9210716f"
+    },
+    "preparerPhysique": {
+      "sameAsHistoricalReference": true,
+      "sha256": "99c67571fc834a4898b6060ebda89ae8cf7eb66c923e1e1315a48d896c689729"
+    },
+    "publierOutils": {
+      "sameAsHistoricalReference": true,
+      "sha256": "278db747d08f1a10fbe3adafaa032bd75fa9da00d548786bd673501e1c8e8612"
+    },
+    "ouvrirAccesOutils": {
+      "sameAsHistoricalReference": true,
+      "sha256": "1fe0d8e17876bd70ff35bdcf86d54123601d7f0884b9b67ec4a846420237226d"
+    },
+    "creerMoteurRetro": {
+      "sameAsHistoricalReference": true,
+      "sha256": "71b98d542d00367c4165f7c44ffc710cf05f3ddd2506baea78ef78fe067aece7"
+    },
+    "annulerPreparation": {
+      "sameAsHistoricalReference": true,
+      "sha256": "a787044214a5f9b309bde44409cdc07ec62dd4e38d1890fb42c66581b4f3403f"
+    },
+    "preparerSeance": {
+      "sameAsHistoricalReference": true,
+      "sha256": "75d11b8dad991eba63e14e11e42b0f3f98e26326ac8f0b3c84dcfd2ae1987a89"
+    },
+    "reference": {
+      "sameAsHistoricalReference": false,
+      "sha256": "d84803d169078b52840b9048efaeed6b7dc7fe3daf78bbe7c3b0c236e5847746"
+    }
+  },
+  "tests": {
+    "existingHostContracts": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "skipped": 0
+    },
+    "targetedReadOnlyReview": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "runtimeModified": false,
+  "nativeBrowserExecuted": false,
+  "nativeGpuExecuted": false,
+  "causeOfObservedHeadlessLossEstablished": false,
+  "proofHarness": {
+    "file": "gpu-review.test.mjs",
+    "fixture": "gpu-fixtures.mjs",
+    "rerunAfterRelocationPassed": true,
+    "sourceSha256": {
+      "gpu-review.test.mjs": "2ea12e3a945f2a75701272457b1944d331db7a0a0b69e7a3f7aed8a772fa6594",
+      "gpu-fixtures.mjs": "20f7cc425a3f03eb2e6e79921ca178f5648704d760d10aa45d01495197470ab8"
+    }
+  }
+}
