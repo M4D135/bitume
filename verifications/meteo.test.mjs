@@ -100,13 +100,20 @@ contexte.peindreGlacesPlanifiees=(...args)=>{contexte.ambiance=args[5];};
 const passageMiroirs=source.match(/^\s*peindreGlacesPlanifiees\(S, planGlaces, cam, ps, sortie, [^\n]+;/m)?.[0];
 check(!!passageMiroirs,'passage de production vers les miroirs');
 vm.runInNewContext(passageMiroirs,contexte);
-for(const expression of [/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m,/^\s*retro\.rendu\.draw\(camR, objets, [^\n]+;/m]) {
-  const appelRendu=source.match(expression)?.[0];check(!!appelRendu,'appel de production disponible');
-  vm.runInNewContext(appelRendu,contexte);
-}
-check(appelsRendu[0].prepassOpaqueOverlay===true&&!appelsRendu[1].prepassOpaqueOverlay,'prépasse sur la 205 suivie en cockpit moyen, y compris le second pilote, glace classique');
-check(appelsRendu.length===2&&appelsRendu.every(fx=>fx.weather===tampon&&fx.windSources===contexte.S.sillage.sources),'même ambiance et sillage dans la scène et les miroirs');
-const dessinerVue=source.match(/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m)[0];
+const dessinerVue=source.match(/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m)?.[0];
+const debutGlace=source.indexOf('    const effetsGlace = ');
+const finGlace=source.indexOf('    if (B.mesures.actif)',debutGlace);
+check(!!dessinerVue && debutGlace>=0 && finGlace>debutGlace,'appels de production disponibles');
+vm.runInNewContext(dessinerVue,contexte);
+const dessinerGlace='{'+source.slice(debutGlace,finGlace)+'}';
+let copies=0,directes=0;
+contexte.G.surfaces=[{draw(cam,objets,fx){directes++;rendu.draw(cam,objets,fx);}}];
+vm.runInNewContext(dessinerGlace,contexte);
+contexte.G.surfaces=[{present(){copies++;}}];
+vm.runInNewContext(dessinerGlace,contexte);
+check(directes===1 && copies===1,'présentation directe et copie de repli exercées');
+check(appelsRendu[0].prepassOpaqueOverlay===true && appelsRendu.slice(1).every(fx=>!fx.prepassOpaqueOverlay),'prépasse du cockpit réservée à la vue principale');
+check(appelsRendu.length===3&&appelsRendu.every(fx=>fx.weather===tampon&&fx.windSources===contexte.S.sillage.sources),'même ambiance et sillage dans la scène et les deux chemins de miroir');
 for(const [id,vue,palier] of [[0,'cockpit','medium'],[1,'poursuite','medium'],[1,'cockpit','high'],[1,'cockpit','low']]){
   contexte.suivie.id=id;contexte.vue=vue;contexte.P.palier=palier;
   vm.runInNewContext(dessinerVue,contexte);
