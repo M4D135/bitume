@@ -32,12 +32,13 @@ const aide = `Contrôle visuel de BITUME (Node >= 22 + Chrome/Chromium)
   --chrome <binaire> --angle swiftshader|native --attendre 60000
   --diagnostic-webgpu oui|non         sonde avant chargement, défaut non ; aucune mesure de cadence
   --attendre-gpu-par-pas oui|non      diagnostic seulement : drainer la queue après chaque pas de capture
+  --preuve-toile-par-image oui|non   diagnostic seulement : canvas brut et présentation sans HUD de chaque image
 Le dossier contient les PNG, rapport.json et index.html. Les alertes demandent un examen visuel.
 Cette commande ne mesure pas les FPS ; utiliser séparément banc-navigateur.mjs sur une fenêtre au premier plan.`;
 
 export function optionsCapture(argv) {
   const a = {};
-  const connus = new Set(['url', 'sortie', 'scenario', 'images', 'pas', 'chauffe', 'taille', 'qualite', 'graine', 'circuit', 'circuit-id', 'meteo', 'moment', 'saison', 'vue', 'vue2', 'partage', 'depart', 'vitesse', 'retro', 'decor', 'reference', 'chrome', 'angle', 'attendre', 'diagnostic-webgpu', 'attendre-gpu-par-pas']);
+  const connus = new Set(['url', 'sortie', 'scenario', 'images', 'pas', 'chauffe', 'taille', 'qualite', 'graine', 'circuit', 'circuit-id', 'meteo', 'moment', 'saison', 'vue', 'vue2', 'partage', 'depart', 'vitesse', 'retro', 'decor', 'reference', 'chrome', 'angle', 'attendre', 'diagnostic-webgpu', 'attendre-gpu-par-pas', 'preuve-toile-par-image']);
   for (let i = 0; i < argv.length; i += 2) {
     if (argv[i] === '--help' || argv[i] === '-h') return { aide: true };
     const nom = argv[i].replace(/^--/, '');
@@ -64,10 +65,12 @@ export function optionsCapture(argv) {
   if (a['circuit-id'] !== undefined && a.circuit !== undefined) throw new Error('--circuit-id et --circuit sont exclusifs');
   const diagnosticWebGPU = choix('diagnostic-webgpu', 'non', ['oui', 'non']) === 'oui';
   const attendreGPUParPas = choix('attendre-gpu-par-pas', 'non', ['oui', 'non']) === 'oui';
+  const preuveToileParImage = choix('preuve-toile-par-image', 'non', ['oui', 'non']) === 'oui';
   if (attendreGPUParPas && !diagnosticWebGPU) throw new Error('--attendre-gpu-par-pas exige --diagnostic-webgpu oui');
+  if (preuveToileParImage && !diagnosticWebGPU) throw new Error('--preuve-toile-par-image exige --diagnostic-webgpu oui');
   return {
     url: url.href, sortie: path.resolve(a.sortie), reference: a.reference ? path.resolve(a.reference) : null,
-    ...(a['circuit-id'] ? { circuitId: a['circuit-id'] } : scenario === 'tunnel' && a.circuit === undefined ? { circuitId: 'route-des-cimes' } : {}), diagnosticWebGPU, attendreGPUParPas,
+    ...(a['circuit-id'] ? { circuitId: a['circuit-id'] } : scenario === 'tunnel' && a.circuit === undefined ? { circuitId: 'route-des-cimes' } : {}), diagnosticWebGPU, attendreGPUParPas, preuveToileParImage,
     chrome: a.chrome || process.env.CHROME || ['/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync) || 'google-chrome',
     angle: choix('angle', 'swiftshader', ['swiftshader', 'native']), attendre: nombre('attendre', 60000, 1000, 300000),
     scenario, taille, images: nombre('images', 48, 2, 1000, true), pas: nombre('pas', .1, 1 / 240, .1), chauffe: nombre('chauffe', 4, 0, 240, true),
@@ -167,10 +170,12 @@ export async function capturer(o) {
   // Ils servent à disposer un état visuel et à observer le rendu réel sans ajouter de commandes au jeu livré.
   for (const cle of ['avantNavigation', 'initialiser', 'avantImage', 'observer'])
     if (o[cle] !== undefined && typeof o[cle] !== 'function') throw new Error('Crochet de capture invalide : ' + cle);
-  for (const cle of ['diagnosticWebGPU', 'attendreGPUParPas', 'preuveToileFinale'])
+  for (const cle of ['diagnosticWebGPU', 'attendreGPUParPas', 'preuveToileFinale', 'preuveToileParImage'])
     if (o[cle] !== undefined && typeof o[cle] !== 'boolean') throw new Error('Option de diagnostic booléenne attendue : ' + cle);
   if (o.attendreGPUParPas && !o.diagnosticWebGPU) throw new Error('Attendre le GPU par pas exige la sonde de diagnostic explicite');
   if (o.preuveToileFinale && !o.diagnosticWebGPU) throw new Error('La preuve finale de toile exige la sonde de diagnostic explicite');
+  if (o.preuveToileParImage && !o.diagnosticWebGPU) throw new Error('La preuve de toile par image exige la sonde de diagnostic explicite');
+  if (o.preuveToileFinale && o.preuveToileParImage) throw new Error('Les preuves de toile finale et par image sont exclusives : choisir un protocole');
   mkdirSync(o.sortie, { recursive: true });
   if (existsSync(path.join(o.sortie, 'rapport.json')) || existsSync(path.join(o.sortie, '0000.png')))
     throw new Error('Dossier déjà utilisé : choisir un dossier neuf pour éviter les captures périmées');
@@ -195,6 +200,10 @@ export async function capturer(o) {
       rapport.parametres.preuveToileFinale = true;
       rapport.limites.push('Preuve canvas supplémentaire après la séquence : un pas hors des images historiques, export brut et screenshot sans HUD. Ne qualifie pas rétroactivement la présentation des images historiques.');
     }
+    if (o.preuveToileParImage) {
+      rapport.parametres.preuveToileParImage = true;
+      rapport.limites.push('Preuve canvas par image : export dans la tâche de soumission et screenshot du canvas isolé, sans pas supplémentaire. Ces lectures GPU modifient l’ordonnancement ; comparaison seulement à protocole identique, aucune mesure de cadence.');
+    }
   }
   if (o.images < 3) rapport.limites.push('Deux images : aucun contrôle de variation fugitive sur trois images.');
   if (o.url.startsWith('file:')) {
@@ -215,6 +224,39 @@ export async function capturer(o) {
   const envoyer = (method, params = {}) => connexion.envoyer(method, params);
   const evaluer = expression => connexion.evaluer(expression);
   const avancer = (ms, toile = false) => evaluer(`(${avancerCaptureWebGPU.toString()})(${ms}, ${!!o.attendreGPUParPas}, ${toile})`);
+  const capturerPreuveToile = async (toile, preuve) => {
+    if (!toile?.startsWith('data:image/png;base64,')) {
+      preuve.erreurs.push('Export brut de la preuve canvas absent');
+      rapport.erreurs.push(preuve.erreurs.at(-1));
+      throw new Error(preuve.erreurs.at(-1));
+    }
+    const toilePng = Buffer.from(toile.split(',')[1], 'base64');
+    writeFileSync(path.join(o.sortie, preuve.fichierToile), toilePng);
+    let interruption = false;
+    try {
+      const rectangle = await evaluer(`(${isolerToileCapture.toString()})(true)`);
+      await dormir(100);
+      const page = await envoyer('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: rectangle });
+      const presentationPng = Buffer.from(page.data, 'base64');
+      writeFileSync(path.join(o.sortie, preuve.fichierPresentation), presentationPng);
+      Object.assign(preuve, mesurerPreuveToile(toilePng, presentationPng));
+      rapport.erreurs.push(...preuve.erreurs);
+    } catch (e) {
+      interruption = true;
+      preuve.valide = false;
+      preuve.erreurs.push('Preuve canvas interrompue : ' + (e.message || String(e)));
+      rapport.erreurs.push(preuve.erreurs.at(-1));
+      throw e;
+    } finally {
+      try { await connexion.evaluer(`(${isolerToileCapture.toString()})(false)`, Math.min(o.attendre, 3000)); }
+      catch (e) {
+        preuve.valide = false;
+        preuve.erreurs.push('Restauration de la visibilité après preuve canvas impossible : ' + (e.message || String(e)));
+        rapport.erreurs.push(preuve.erreurs.at(-1));
+        if (!interruption) throw e; // ne pas poursuivre des images avec un HUD encore masqué, ni remplacer le premier fatal
+      }
+    }
+  };
   try {
     connexion = await ouvrirChromePipe({ chrome: o.chrome, argumentsChrome, attendre: o.attendre, evenement(m) {
       if (o.diagnosticWebGPU) fluxDiagnostic.recevoir(m);
@@ -273,7 +315,7 @@ export async function capturer(o) {
     for (let i = 0; i < o.chauffe; i++) await avancer(o.pas * 1000);
     for (let i = 0; i < o.images; i++) {
       if (o.avantImage) await o.avantImage({ evaluer, envoyer, rapport, i });
-      const { horloge, toile } = await avancer(o.pas * 1000, !!o.captureToile);
+      const { horloge, toile } = await avancer(o.pas * 1000, !!(o.captureToile || o.preuveToileParImage));
       const etat = await evaluer(`(() => { const S = BITUME_JEU.session, zones = {}; const ids = ['scene','scene2','glace-g','glace-d','glace-g2','glace-d2'];
         for (const id of ids) { const e = document.getElementById(id); if (!e) continue; const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           if (r.width > 1 && r.height > 1 && !e.hidden && s.display !== 'none' && s.visibility !== 'hidden' && r.right > 0 && r.bottom > 0 && r.x < innerWidth && r.y < innerHeight)
@@ -302,7 +344,13 @@ export async function capturer(o) {
         writeFileSync(path.join(o.sortie, fichierToile), Buffer.from(toile.split(',')[1], 'base64'));
       }
       const observation = o.observer ? await o.observer({ evaluer, envoyer, rapport, i }) : undefined;
-      rapport.images.push({ fichier, ...(fichierToile ? { fichierToile } : {}), temps: (horloge.temps - 1000) / 1000, etat, vues, observation });
+      const imageRapport = { fichier, ...(fichierToile ? { fichierToile } : {}), temps: (horloge.temps - 1000) / 1000, etat, vues, observation };
+      rapport.images.push(imageRapport);
+      if (o.preuveToileParImage) {
+        imageRapport.preuveToile = { image: i, temps: imageRapport.temps, pas: o.pas, horsSequence: false, imageSupplementaire: false,
+          fichierToile: String(i).padStart(4, '0') + '-toile.png', fichierPresentation: String(i).padStart(4, '0') + '-presentation.png', valide: false, erreurs: [] };
+        await capturerPreuveToile(toile, imageRapport.preuveToile);
+      }
       if (i % 8 === 0 || i === o.images - 1) process.stderr.write(`capture ${i + 1}/${o.images}\n`);
     }
     await evaluer(`(async () => { const r = BITUME_JEU.rendu; await r.gpu.device.queue.onSubmittedWorkDone(); (${environnementWebGPU.toString()})(r); return true; })()`);
@@ -310,23 +358,9 @@ export async function capturer(o) {
       await evaluer('__BITUME_DIAGNOSTIC_WEBGPU.marquer("sequence-historique-terminee"); true');
       await evaluer('__BITUME_DIAGNOSTIC_WEBGPU.marquer("preuve-canvas-supplementaire"); true');
       const { horloge, toile } = await avancer(o.pas * 1000, true);
-      if (!toile?.startsWith('data:image/png;base64,')) throw new Error('Export brut de la preuve canvas absent');
-      const toilePng = Buffer.from(toile.split(',')[1], 'base64');
       rapport.preuveToileFinale = { horsSequence: true, imageSupplementaire: true, pasSupplementaire: o.pas,
-        temps: (horloge.temps - 1000) / 1000, fichierToile: 'preuve-toile-finale.png', fichierPresentation: 'preuve-presentation-finale.png', valide: false };
-      writeFileSync(path.join(o.sortie, rapport.preuveToileFinale.fichierToile), toilePng);
-      try {
-        const rectangle = await evaluer(`(${isolerToileCapture.toString()})(true)`);
-        await dormir(100);
-        const page = await envoyer('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: rectangle });
-        const presentationPng = Buffer.from(page.data, 'base64');
-        writeFileSync(path.join(o.sortie, rapport.preuveToileFinale.fichierPresentation), presentationPng);
-        Object.assign(rapport.preuveToileFinale, mesurerPreuveToile(toilePng, presentationPng));
-        rapport.erreurs.push(...rapport.preuveToileFinale.erreurs);
-      } finally {
-        try { await connexion.evaluer(`(${isolerToileCapture.toString()})(false)`, Math.min(o.attendre, 3000)); }
-        catch (e) { rapport.erreurs.push('Restauration de la visibilité après preuve canvas impossible : ' + (e.message || String(e))); }
-      }
+        temps: (horloge.temps - 1000) / 1000, fichierToile: 'preuve-toile-finale.png', fichierPresentation: 'preuve-presentation-finale.png', valide: false, erreurs: [] };
+      await capturerPreuveToile(toile, rapport.preuveToileFinale);
     }
     rapport.alertes = analyserSequence(rapport.images);
     if (o.reference) {

@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { runInThisContext } from 'node:vm';
 import { test } from 'node:test';
 import { catalogueJeu, creerCircuitCatalogue } from '../tools/qualification/circuit-catalogue.mjs';
 const require = createRequire(import.meta.url);
@@ -182,4 +184,64 @@ test('Longues Ombres : direction visible, solides exacts, cache de palette born�
     obstaclesSHA256: sha(origine.obstacles), geometrieSolSHA256: sol0, couleursOrigineSHA256: couleurs0,
     couleursDirigeesSHA256: empreinteSol(dirige, true), bosquetsOrigine: bosquets(origine).length,
     bosquetsDiriges: bosquets(dirige).length, decoupesHerbier: 1, reprisesPalette: 2 }));
+});
+
+test('préqualification visuelle Longues Ombres : cinq préréglages high/été, vrais sols et solides identiques', () => {
+  chargerDecor();
+  // Modules présents dans le jeu livré, y compris les parcelles et la végétation.
+  // Aucune limite artificielle du nombre d’arbres, aucun profil medium de substitution.
+  for (const nom of ['graphismes', 'couverts', 'vegetation', 'prairie-proche', 'forets', 'signalisation-course']) require('../src/' + nom + '.js');
+  const wasm = readFileSync(new URL('../src/herbier/noyau.wasm', import.meta.url));
+  const sourceWasm = readFileSync(new URL('../src/herbier-wasm.js', import.meta.url), 'utf8').replace('__BITUME_HERBIER_WASM__', wasm.toString('base64'));
+  runInThisContext(sourceWasm, { filename: 'herbier-wasm-prequalification.js' });
+  const definition = catalogueJeu.find(c => c.id === 'forets-du-pacifique');
+  assert(definition, 'le circuit pilote réel est obligatoire');
+  const c = creerCircuitCatalogue(B, definition), geometrieCircuit = sha([c.x, c.y, c.z, c.cap, c.devers, c.courbure]);
+  const profil = B.graphismes.melange('high', 0, { decor: 'high', options: {} }), veut = profil.decor;
+  // Même recette que voeuDecor()/installer() pour une référence enrichie high,
+  // dans un profil Chrome neuf : les choix Image indépendants restent « profil ».
+  const options = Object.freeze({ qualite: 'high', saison: 'ete', vegetation: veut.vegetation,
+    vegetationQualite: veut.vegetationQualite, matieres: veut.matieres, horizon: veut.horizon,
+    decorCinema: veut.decorCinema !== false, neigeVolume: true, decorProgressif: true,
+    echelleBascule: profil.lod.bascule / B.graphismes.profil('high').lod.bascule,
+    herbierWasm: true, solsProceduraux: true, pierresProcedurales: veut.matieres,
+    organique: true, public: veut.foule !== false });
+  assert.equal(options.vegetationQualite, 'high');
+  assert.equal(options.horizon, 'complet');
+  assert.equal(options.decorCinema, false);
+  assert.equal(Object.hasOwn(options, 'arbres'), false);
+  const noms = Object.keys(E.DIRECTIONS);
+  assert.deepEqual(noms, ['origine', 'clairieres', 'sous-bois', 'prairie-fleurie', 'longues-ombres']);
+  const creer = E.creer, preuves = [];
+  let origine, sol0;
+  for (const nature of noms) {
+    const secondaires = [];
+    let decor;
+    E.creer = (graine, biome, recette) => { const champ = creer(graine, biome, recette); secondaires.push(champ); return champ; };
+    try { decor = B.decor.construire(c, { ...options, nature }); } finally { E.creer = creer; }
+    // installer() prépare les lots non forestiers avant la première image.
+    // Le semis progressif des bosquets doit donc être matérialisé, sans créer de GPU.
+    for (const lot of decor.lots) if (!lot.foret) lot.preparerDetail?.();
+    assert.equal(decor.qualite, 'high');
+    assert.equal(decor.ecologie.signatureDirection, E.signatureDirection(nature));
+    assert(secondaires.some(champ => champ.biome === 'pacifique'), nature + ' atteint le thème secondaire');
+    for (const champ of secondaires) assert.equal(champ.signatureDirection, E.signatureDirection(nature), nature + ' propagé à chaque thème');
+    const sol = empreinteSol(decor, false);
+    if (!origine) { origine = decor; sol0 = sol; }
+    else {
+      assert.equal(sol, sol0, nature + ' : géométrie, normales, matières et indices des sols identiques');
+      for (const cle of ['obstacles', 'arbres', 'mobilesPhysX', 'limites'])
+        assert.deepEqual(decor[cle], origine[cle], nature + ' : ' + cle + ' exacts');
+    }
+    assert.equal(sha([c.x, c.y, c.z, c.cap, c.devers, c.courbure]), geometrieCircuit, nature + ' : circuit inchangé');
+    const bosquets = decor.lots.filter(lot => lot.bosquets).flatMap(lot => lot.objets);
+    assert(bosquets.length > 0, nature + ' possède ses bosquets décoratifs');
+    for (const objet of bosquets) assert(!objet.collision && !objet.solidePhysX, nature + ' : bosquet non solide');
+    preuves.push({ nature, signature: decor.ecologie.signatureDirection, arbresPhysiques: decor.arbres.length,
+      arbresSHA256: sha(decor.arbres), obstaclesSHA256: sha(decor.obstacles), geometrieSolSHA256: sol,
+      bosquetsDecoratifs: bosquets.length, themes: [...new Set(secondaires.map(champ => champ.biome))] });
+  }
+  console.log(JSON.stringify({ prequalification: 'nature-high-ete', circuitId: c.id, graineCircuit: c.graine,
+    options, geometrieCircuitSHA256: geometrieCircuit, identites: ['arbres', 'obstacles', 'mobilesPhysX', 'limites', 'geometrieSol', 'geometrieCircuit'],
+    preuves, valide: true, performancesMateriellesQualifiees: false }));
 });

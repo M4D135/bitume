@@ -13,6 +13,15 @@ export const PROTOCOLE = Object.freeze({
   horloges: { visuel: 'raf-commande', cadence: 'raf-reel', endurance: 'raf-reel' }
 });
 
+// Le profil standard garde les options historiques. Le chemin logiciel fenêtré est
+// réservé aux images : son instrumentation ne constitue pas un banc de cadence.
+export const PROFILS_CAPTURE = Object.freeze({
+  standard: Object.freeze({}),
+  'fenetre-blit': Object.freeze({ angle: 'swiftshader', fenetre: true,
+    configurationPresentation: 'swiftshader-vulkan-blit', diagnosticWebGPU: true,
+    attendreGPUParPas: false, preuveToileParImage: true })
+});
+
 export function canonique(v) {
   if (Array.isArray(v)) return '[' + v.map(canonique).join(',') + ']';
   if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonique(v[k])).join(',') + '}';
@@ -22,7 +31,7 @@ export const empreinte = v => createHash('sha256').update(canonique(v)).digest('
 
 export function optionsParcours(argv) {
   const a = {}, noms = new Set(['url', 'html', 'sortie', 'mode', 'chrome', 'angle', 'fenetre', 'taille', 'qualite', 'nature',
-    'departs', 'conditions', 'images', 'pas', 'chauffe-images', 'duree', 'chauffe', 'cycles', 'attendre', 'reference', 'axe', 'p95', 'pire']);
+    'departs', 'conditions', 'images', 'pas', 'chauffe-images', 'duree', 'chauffe', 'cycles', 'attendre', 'reference', 'axe', 'p95', 'pire', 'profil-capture']);
   for (let i = 0; i < argv.length; i += 2) {
     if (['--help', '-h'].includes(argv[i])) return { aide: true };
     const nom = argv[i].replace(/^--/, '');
@@ -58,6 +67,7 @@ export function optionsParcours(argv) {
     url: url.href, html, sortie: path.resolve(a.sortie), mode: choix('mode', 'tout', ['visuel', 'cadence', 'endurance', 'tout']),
     chrome: a.chrome || process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome'),
     angle: choix('angle', 'swiftshader', ['swiftshader', 'native']), fenetre: choix('fenetre', 'non', ['oui', 'non']) === 'oui', taille,
+    profilCapture: choix('profil-capture', 'standard', Object.keys(PROFILS_CAPTURE)),
     qualite: choix('qualite', 'medium', ['low', 'medium', 'high']),
     nature: choix('nature', 'origine', ['origine', 'clairieres', 'sous-bois', 'prairie-fleurie', 'longues-ombres']),
     departs, conditions, images: nombre('images', 48, 3, 1000, true), pas: nombre('pas', .05, 1 / 240, .1),
@@ -66,6 +76,12 @@ export function optionsParcours(argv) {
     reference: a.reference ? path.resolve(a.reference) : null, axe: choix('axe', 'aucun', ['aucun', 'nature']),
     seuils: { p95: nombre('p95', 1000 / 60, 1, 1000), pire: nombre('pire', 50, 1, 10000) }
   };
+  if (o.profilCapture !== 'standard') {
+    if (o.mode !== 'visuel') throw new Error('--profil-capture fenetre-blit exige --mode visuel ; aucune cadence qualifiée');
+    if (a.angle !== undefined && a.angle !== 'swiftshader' || a.fenetre !== undefined && a.fenetre !== 'oui')
+      throw new Error('--profil-capture fenetre-blit exige SwiftShader dans une fenêtre ; options contradictoires');
+    Object.assign(o, PROFILS_CAPTURE[o.profilCapture]);
+  }
   if (o.axe !== 'aucun' && !o.reference) throw new Error('--axe exige --reference ; toute variation comparée doit être déclarée');
   return o;
 }
@@ -114,13 +130,40 @@ export function verifierObservation(o, cas, { exigerGlaces = true } = {}) {
 }
 
 const uniques = a => [...new Set(a)];
-export function jugerVisuel(r, cas, attendu) {
+export function verifierPreuvesToile(r, attendu = r.images?.length) {
+  const erreurs = [], fichiers = new Set();
+  if (r.parametres?.preuveToileParImage !== true) erreurs.push('Preuve de toile par image non activée');
+  if (!Number.isInteger(attendu) || attendu < 1 || r.images?.length !== attendu) erreurs.push('Nombre de preuves de toile incomplet');
+  for (const [i, im] of (r.images || []).entries()) {
+    const p = im.preuveToile, prefixe = 'Image ' + i + ' : ';
+    if (!p) { erreurs.push(prefixe + 'preuve de toile absente'); continue; }
+    if (p.valide !== true || !Array.isArray(p.erreurs) || p.erreurs.length)
+      erreurs.push(prefixe + 'preuve de toile refusée');
+    if (p.image !== i || !Number.isFinite(im.temps) || p.temps !== im.temps || p.horsSequence !== false || p.imageSupplementaire !== false)
+      erreurs.push(prefixe + 'preuve de toile issue d’un autre pas');
+    if (!p.toile?.couleurs?.length || !p.presentation?.couleurs?.length)
+      erreurs.push(prefixe + 'mesures de toile ou de présentation absentes');
+    if (!/^[a-f0-9]{64}$/.test(p.sha256Toile || '') || !/^[a-f0-9]{64}$/.test(p.sha256Presentation || '') ||
+        !Number.isInteger(p.octetsToile) || p.octetsToile < 1 || !Number.isInteger(p.octetsPresentation) || p.octetsPresentation < 1)
+      erreurs.push(prefixe + 'empreintes des PNG complets absentes');
+    for (const cle of ['fichierToile', 'fichierPresentation']) {
+      const nom = p[cle];
+      if (typeof nom !== 'string' || !nom.endsWith('.png') || nom.includes('\\') || path.basename(nom) !== nom || fichiers.has(nom))
+        erreurs.push(prefixe + 'pièce de preuve absente, réutilisée ou hors du dossier : ' + cle);
+      else fichiers.add(nom);
+    }
+  }
+  return uniques(erreurs);
+}
+
+export function jugerVisuel(r, cas, attendu, { exigerPreuveToile = r.parametres?.preuveToileParImage === true } = {}) {
   const erreurs = [...(r.erreurs || [])], alertes = r.alertes || [];
   if (r.fatal) erreurs.push(r.fatal);
   erreurs.push(...verifierReference(r.referenceJeu, cas));
   if (r.environnement?.physx?.ready !== true) erreurs.push('PhysX non prêt pendant la capture');
   if (r.horloge?.mode !== 'raf-commande') erreurs.push('Horloge de capture non déterministe');
   if (r.images?.length !== attendu) erreurs.push('Nombre de captures incomplet');
+  if (exigerPreuveToile) erreurs.push(...verifierPreuvesToile(r, attendu));
   for (const [i, im] of (r.images || []).entries()) {
     erreurs.push(...verifierObservation(im.observation, cas).map(s => 'Image ' + i + ' : ' + s));
     if (!im.vues?.scene) erreurs.push('Toile principale absente image ' + i);
@@ -204,6 +247,11 @@ export function comparerParcours(a, b, axe = 'aucun') {
       if (copie?.parametres) delete copie.parametres.nature;
       if (copie?.referenceJeu) { delete copie.referenceJeu.nature; delete copie.referenceJeu.directionNature; }
     }
+    // Les différences artistiques portent sur les pixels sans HUD dont la
+    // présentation a été attestée, tout en conservant les gardes de trajectoire.
+    if (copie?.parametres?.preuveToileParImage === true)
+      for (const im of copie.images || []) if (im.preuveToile?.presentation)
+        im.vues = { ...im.vues, scene: im.preuveToile.presentation };
     return copie;
   };
   if (a.format !== b.format || a.formatVersion !== b.formatVersion || a.protocole?.empreinte !== b.protocole?.empreinte) ecarts.push('protocole');
@@ -212,12 +260,18 @@ export function comparerParcours(a, b, axe = 'aucun') {
   if (a.versions?.physique !== b.versions?.physique) ecarts.push('version-physique');
   if (!a.versions?.physique || !b.versions?.physique) ecarts.push('version-physique-absente');
   if (!a.build?.sha256 || !b.build?.sha256) ecarts.push('empreinte-build-absente');
+  if (axe === 'nature' && a.build?.sha256 !== b.build?.sha256) ecarts.push('build-different-pour-nature');
   if (!(a.visuel?.length || a.cadence?.length) || !(b.visuel?.length || b.cadence?.length)) ecarts.push('preuve-absente');
   if (a.visuel?.length !== b.visuel?.length) ecarts.push('nombre-sequences');
   for (const apres of b.visuel || []) {
     const avant = (a.visuel || []).find(v => v.id === apres.id);
     if (!avant) { ecarts.push('sequence-absente:' + apres.id); continue; }
     const resultat = comparerSequences(normaliser(avant.rapport), normaliser(apres.rapport));
+    if (avant.rapport.parametres?.preuveToileParImage || apres.rapport.parametres?.preuveToileParImage) {
+      resultat.ecarts.push(...verifierPreuvesToile(avant.rapport).map(e => 'origine:' + e));
+      resultat.ecarts.push(...verifierPreuvesToile(apres.rapport).map(e => 'variante:' + e));
+      resultat.imagesComparees = 'presentation-canvas-sans-HUD';
+    }
     if (avant.verdict?.statut === 'echec' || apres.verdict?.statut === 'echec') resultat.ecarts.push('sequence-en-echec');
     resultat.comparable = resultat.ecarts.length === 0;
     if (!resultat.comparable) ecarts.push('visuel:' + apres.id);

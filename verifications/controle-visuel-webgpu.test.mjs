@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { deflateSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { installerSondeWebGPU, avancerCaptureWebGPU, releverEtatCapture, collecteurDiagnosticWebGPU, LIAISON_DIAGNOSTIC_WEBGPU,
   erreursSanteCapture, mesurerPreuveToile, isolerToileCapture } from '../tools/qualification/sonde-webgpu.mjs';
-import { horlogeCapture, optionsCapture, resoudreCircuitCapture, attendreDemarrage } from '../tools/controle-visuel.mjs';
+import { horlogeCapture, optionsCapture, resoudreCircuitCapture, attendreDemarrage, capturer } from '../tools/controle-visuel.mjs';
 import { comparerSequences } from '../tools/visuel-images.mjs';
 
 const plain = v => JSON.parse(JSON.stringify(v));
-function pngRGB(width, height, pixel) {
+function pngRGB(width, height, pixel, niveau = 6) {
   const bloc = (nom, data) => {
     const type = Buffer.from(nom), longueur = Buffer.alloc(4), crc = Buffer.alloc(4); longueur.writeUInt32BE(data.length);
     let c = 0xffffffff;
@@ -20,7 +21,7 @@ function pngRGB(width, height, pixel) {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const i = y * (width * 3 + 1) + 1 + x * 3, rgb = pixel(x, y); donnees[i] = rgb[0]; donnees[i + 1] = rgb[1]; donnees[i + 2] = rgb[2];
   }
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', ihdr), bloc('IDAT', deflateSync(donnees)), bloc('IEND', Buffer.alloc(0))]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', ihdr), bloc('IDAT', deflateSync(donnees, { level: niveau })), bloc('IEND', Buffer.alloc(0))]);
 }
 function contexte({ installer = true } = {}) {
   let t = 20;
@@ -228,6 +229,16 @@ test('preuve canvas : isolation CSS réversible sans toucher au canvas ni à la 
   assert.equal(elements.size, 1); assert.equal(elements.get('scene'), scene);
 });
 
+test('preuve canvas : SHA-256 des fichiers complets distingue deux encodages des mêmes pixels', () => {
+  const pixel = (x, y) => [40 + x, 60 + y, 80], a = pngRGB(80, 100, pixel, 0), b = pngRGB(80, 100, pixel, 9);
+  const p = mesurerPreuveToile(a, b), hash = png => createHash('sha256').update(png).digest('hex');
+  assert.equal(p.valide, true); assert.deepEqual(p.ecart, { moyenne: 0, max: 0 });
+  assert.equal(p.toile.empreinte, p.presentation.empreinte, 'pixels identiques après décodage');
+  assert.notEqual(p.sha256Toile, p.sha256Presentation, 'les octets compressés font partie de la preuve');
+  assert.equal(p.sha256Toile, hash(a)); assert.equal(p.sha256Presentation, hash(b));
+  assert.equal(p.octetsToile, a.length); assert.equal(p.octetsPresentation, b.length);
+});
+
 test('flux CDP : derniers événements sauvegardés même sans page, messages invalides et surcharge bornés', () => {
   const collecteur = collecteurDiagnosticWebGPU();
   for (let i = 0; i < 300; i++) collecteur.recevoir({ method: 'Runtime.bindingCalled', params: {
@@ -247,6 +258,10 @@ test('CLI : diagnostic explicite, drainage subordonné, circuit stable résolu d
   assert.equal(optionsCapture(base).diagnosticWebGPU, false);
   assert.throws(() => optionsCapture([...base, '--attendre-gpu-par-pas', 'oui']), /exige/);
   assert.throws(() => optionsCapture([...base, '--diagnostic-webgpu', 'peut-etre']), /diagnostic/);
+  assert.equal(optionsCapture(base).preuveToileParImage, false);
+  assert.equal(optionsCapture([...base, '--diagnostic-webgpu', 'oui', '--preuve-toile-par-image', 'oui']).preuveToileParImage, true);
+  assert.throws(() => optionsCapture([...base, '--preuve-toile-par-image', 'oui']), /exige/);
+  assert.throws(() => optionsCapture([...base, '--preuve-toile-par-image', 'parfois']), /preuve-toile-par-image/);
   assert.throws(() => optionsCapture([...base, '--circuit-id', 'test', '--circuit', '2']), /exclusifs/);
   for (const scenario of ['pluie', 'tunnel']) assert.throws(() => optionsCapture([...base, '--scenario', scenario, '--circuit-id', '']), /non vide/);
   assert.deepEqual(resoudreCircuitCapture('route-des-cimes', [{ id: 'autre' }, { id: 'route-des-cimes' }]), { circuitId: 'route-des-cimes', indice: 1 });
@@ -254,10 +269,18 @@ test('CLI : diagnostic explicite, drainage subordonné, circuit stable résolu d
   assert.throws(() => resoudreCircuitCapture('double', [{ id: 'double' }, { id: 'double' }]), /ambigu/);
 });
 
-test('comparaison A/B : sonde ou drainage différents rendent les captures non comparables', () => {
+test('comparaison A/B : sonde, drainage ou preuve par image différents rendent les captures non comparables', () => {
   const base = { scenario: 'pluie', parametres: { pas: .1 }, horloge: { mode: 'raf-commande' }, environnement: {}, images: [] };
   const sonde = structuredClone(base); Object.assign(sonde.parametres, { diagnosticWebGPU: true, attendreGPUParPas: false });
   assert.ok(comparerSequences(base, sonde).ecarts.includes('parametres'));
   const attente = structuredClone(sonde); attente.parametres.attendreGPUParPas = true;
   assert.ok(comparerSequences(sonde, attente).ecarts.includes('parametres'));
+  const preuve = structuredClone(sonde); preuve.parametres.preuveToileParImage = true;
+  assert.ok(comparerSequences(sonde, preuve).ecarts.includes('parametres'));
+});
+
+test('preuve par image : opt-in booléen, sonde exigée et protocole final distinct avant toute écriture', async () => {
+  await assert.rejects(capturer({ preuveToileParImage: 'oui' }), /booléenne/);
+  await assert.rejects(capturer({ preuveToileParImage: true }), /exige/);
+  await assert.rejects(capturer({ diagnosticWebGPU: true, preuveToileParImage: true, preuveToileFinale: true }), /exclusives/);
 });

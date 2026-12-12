@@ -17,6 +17,7 @@ const aide = `Parcours de référence BITUME — Longues Ombres, F1
   node tools/qualification/parcours-reference.mjs --html dist/bitume.html --sortie /tmp/parcours-unique
   --mode tout|visuel|cadence|endurance       défaut tout
   --chrome <binaire> --angle swiftshader|native --fenetre oui|non
+  --profil-capture standard|fenetre-blit   défaut standard ; fenetre-blit exige visuel et prouve chaque canvas
   --taille 960,540 --qualite medium --nature origine|longues-ombres|clairieres|sous-bois|prairie-fleurie
   --departs 800,5200 --conditions sec-cockpit,sec-poursuite,pluie-cockpit,pluie-poursuite
   --images 48 --pas 0.05 --chauffe-images 4  captures : horloge commandée, aucun FPS qualifié
@@ -26,7 +27,8 @@ const aide = `Parcours de référence BITUME — Longues Ombres, F1
   --attendre 120000                         délai de préparation / commande CDP, en ms
 Page locale file:// exclusivement ; DevTools par tubes, aucun port, serveur ni dépendance npm.
 Le rapport JSON et son index HTML distinguent santé, image à examiner, performance et mémoire.
-Une comparaison nature doit annoncer --axe nature. Toutes les autres conditions restent identiques.`;
+Une comparaison nature doit annoncer --axe nature et employer le même HTML. Toutes les autres conditions restent identiques.
+Sous Linux, lancer le profil fenetre-blit sous xvfb-run. Chaque image garde sa preuve brute/présentée sans pas supplémentaire.`;
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -196,13 +198,15 @@ async function serieReelle(o, rapport, sauver) {
 const echapper = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function indexHtml(r) {
   const ligne = (id, statut, suite) => `<tr><td>${echapper(id)}</td><td>${echapper(statut)}</td><td>${suite}</td></tr>`;
+  const preuves = v => (v.rapport.images || []).map((im, i) => im.preuveToile?.valide === true
+    ? `<a href="visuel/${echapper(v.id)}/${echapper(im.preuveToile.fichierPresentation)}">Présentation ${i + 1}</a> · <a href="visuel/${echapper(v.id)}/${echapper(im.preuveToile.fichierToile)}">canvas</a>` : '').filter(Boolean).join(' · ');
   return `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BITUME — parcours Longues Ombres</title><style>:root{color-scheme:dark;font:16px system-ui;background:#111720;color:#e5eaf2}body{max-width:1100px;margin:32px auto;padding:0 20px;line-height:1.55}a{color:#a6ceff}table{border-collapse:collapse;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #3b4658}code,pre{overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#202938;padding:18px}h2{margin-top:32px}</style>
   <h1>Longues Ombres · protocole ${PROTOCOLE.version}</h1><p><strong>${echapper(r.statut)}</strong> · <a href="rapport.json">Rapport JSON complet</a></p>
   <p>Santé : ${echapper(r.qualifications?.sante || 'en cours')} · Cadence : ${echapper(r.qualifications?.cadence || 'en cours')} · Image : revue humaine requise.</p>
   <p>${echapper(PROTOCOLE.portee)} Véhicule : F1. Build SHA-256 : <code>${echapper(r.build.sha256)}</code>.</p>
   <h2>Images déterministes</h2><p>Contrôle du parcours, des vues, des rétroviseurs et des erreurs. Aucune cadence matérielle ne se déduit de ces captures. Une revue humaine de l’image reste nécessaire.</p>
-  <table><tr><th>Séquence</th><th>Santé</th><th>Preuves</th></tr>${r.visuel.map(v => ligne(v.id, v.verdict.statut, `<a href="visuel/${v.id}/index.html">Galerie</a> · ${v.rapport.images.length} images · ${v.verdict.alertes} alertes`)).join('')}</table>
+  <table><tr><th>Séquence</th><th>Santé</th><th>Preuves</th></tr>${r.visuel.map(v => ligne(v.id, v.verdict.statut, `<a href="visuel/${v.id}/index.html">Galerie</a> · ${v.rapport.images.length} images · ${v.verdict.alertes} alertes<br>${preuves(v)}`)).join('')}</table>
   <h2>Cadence réelle et endurance</h2><p>Les temps sont ceux de rAF et des rendus principaux. Le seuil matériel exige une fenêtre visible, un GPU matériel et un échantillon suffisant. Les cycles réutilisent une page unique.</p>
   <table><tr><th>Séquence / cycle</th><th>Santé</th><th>Rendu principal / matériel</th></tr>${r.cadence.map(c => ligne(c.id + ' / ' + c.cycle, c.verdict?.statut || 'inacheve', `${echapper(c.banc?.renduPrincipal?.p95 ?? 'N/D')} ms p95 · ${c.verdict?.performancesMateriellesQualifiees ? (c.verdict.budgetTenu ? 'seuil tenu' : 'seuil dépassé') : 'non qualifié'}`)).join('')}</table>
   <h2>Mémoire et limites</h2><pre>${echapper(JSON.stringify({ memoire: r.memoire, limites: r.limites, erreurs: [r.fatal, r.fatalReel].filter(Boolean) }, null, 2))}</pre>
@@ -210,7 +214,7 @@ function indexHtml(r) {
   <details><summary>Contexte et versions</summary><pre>${echapper(JSON.stringify({ versions: r.versions, source: r.source, contexte: r.contexte, configuration: r.configuration }, null, 2))}</pre></details></html>`;
 }
 
-export async function executerParcours(o) {
+export async function executerParcours(o, lancerCapture = capturer) {
   if (existsSync(o.sortie)) throw new Error('Le dossier de sortie doit être neuf : ' + o.sortie);
   const html = readFileSync(o.html), plan = creerPlan(o, catalogueJeu);
   const r = { format: 'bitume-parcours-reference', formatVersion: 1, date: new Date().toISOString(), statut: 'en-cours',
@@ -227,6 +231,10 @@ export async function executerParcours(o) {
       'Les rétroviseurs sont requis en cockpit ; la poursuite peut naturellement les masquer.',
       'La mémoire relevée est le tas JavaScript, sans mesure de VRAM ni preuve automatique d’absence de fuite.',
       'Son, commandes physiques, confort de conduite humain et réseau multijoueur restent hors de ce protocole.'] };
+  if (o.profilCapture && o.profilCapture !== 'standard') Object.assign(r.configuration, {
+    profilCapture: o.profilCapture, configurationPresentation: o.configurationPresentation,
+    diagnosticWebGPU: !!o.diagnosticWebGPU, attendreGPUParPas: !!o.attendreGPUParPas, preuveToileParImage: !!o.preuveToileParImage
+  });
   mkdirSync(o.sortie, { recursive: true });
   const sauver = () => {
     writeFileSync(path.join(o.sortie, 'rapport.json'), JSON.stringify(r, null, 2) + '\n');
@@ -237,16 +245,18 @@ export async function executerParcours(o) {
     if (['tout', 'visuel'].includes(o.mode)) {
       for (const cas of plan) {
         process.stderr.write('visuel ' + cas.id + '\n');
-        const rapport = await capturer({ url: o.url, sortie: path.join(o.sortie, 'visuel', cas.id), chrome: o.chrome,
+        const rapport = await lancerCapture({ url: o.url, sortie: path.join(o.sortie, 'visuel', cas.id), chrome: o.chrome,
           angle: o.angle, sansInterface: !o.fenetre, attendre: o.attendre, taille: o.taille, images: o.images, pas: o.pas,
-          chauffe: o.chauffeImages, scenario: cas.reference.meteo === 'pluie' ? 'pluie' : 'piste', referenceJeu: cas.reference,
+          configurationPresentation: o.configurationPresentation, diagnosticWebGPU: o.diagnosticWebGPU,
+          attendreGPUParPas: o.attendreGPUParPas, preuveToileParImage: o.preuveToileParImage,
+          chauffe: o.chauffeImages, scenario: cas.reference.meteo === 'pluie' ? 'pluie' : 'piste', referenceJeu: cas.reference, circuitId: cas.circuitId,
           avantNavigation: async ({ envoyer }) => envoyer('Page.addScriptToEvaluateOnNewDocument', { source: `(${installerPassageDetectionBanc.toString()})()` }),
           initialiser: async ({ evaluer }) => {
             const versions = await evaluer(expressionVersions); r.versions = versions;
             return { versions, observation: await evaluer(expressionObservation(o.nature)) };
           },
           observer: ({ evaluer }) => evaluer(expressionObservation(o.nature)) });
-        const verdict = jugerVisuel(rapport, cas, o.images);
+        const verdict = jugerVisuel(rapport, cas, o.images, { exigerPreuveToile: !!o.preuveToileParImage });
         r.visuel.push({ id: cas.id, verdict, rapport }); sauver();
         if (verdict.statut === 'echec') throw new Error('Captures arrêtées après échec de ' + cas.id);
       }

@@ -4,6 +4,7 @@
 // https://www.w3.org/TR/webgpu/#dom-gpudevice-destroy
 // https://www.w3.org/TR/webgpu/#dom-gpudevice-lost
 import { decoderPng, mesurerImage, difference } from '../visuel-images.mjs';
+import { createHash } from 'node:crypto';
 export const LIAISON_DIAGNOSTIC_WEBGPU = '__BITUME_DIAGNOSTIC_WEBGPU_SIGNAL';
 
 export function installerSondeWebGPU() {
@@ -169,7 +170,7 @@ export function erreursSanteCapture(etat, sonde = etat?.sonde) {
   return erreurs;
 }
 
-// Diagnostic postérieur à la séquence : la visibilité seule est modifiée, pas la géométrie,
+// Diagnostic d'une image (ou postérieur à la séquence) : seule la visibilité est modifiée, pas la géométrie,
 // la simulation ni le runtime. Les ancêtres restent en place, le canvas est le seul descendant peint.
 export function isolerToileCapture(activer) {
   const id = '__bitume_preuve_toile_style';
@@ -195,6 +196,8 @@ export function mesurerPreuveToile(toilePng, presentationPng) {
   if (presentation.noir > .97 && presentation.luminance < .025) erreurs.push('Présentation du canvas absente dans la page sans HUD');
   if (!ecart || ecart.moyenne > .015 || ecart.max > .12) erreurs.push('Présentation sans HUD différente du canvas brut');
   return { valide: erreurs.length === 0, erreurs, dimensionsToile: [a.width, a.height], dimensionsPresentation: [b.width, b.height],
+    sha256Toile: createHash('sha256').update(toilePng).digest('hex'), sha256Presentation: createHash('sha256').update(presentationPng).digest('hex'),
+    octetsToile: toilePng.length, octetsPresentation: presentationPng.length,
     toile, presentation, ecart, seuils: { noir: .97, luminance: .025, ecartMoyenRGB: .015, ecartMaxBlocRGB: .12 },
     methode: 'Moyennes RGB sur 12 × 8 blocs normalisés ; comparaison de présentation, pas jugement visuel ni mesure de cadence.' };
 }

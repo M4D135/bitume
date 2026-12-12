@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { deflateSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -10,7 +11,7 @@ import { capturer, optionsCapture } from '../tools/controle-visuel.mjs';
 import { optionsDiagnosticCapture, optionsCasDiagnostic, executerDiagnosticCapture } from '../tools/qualification/diagnostic-capture-webgpu.mjs';
 
 const dossier = () => mkdtempSync(path.join(tmpdir(), 'bitume-diagnostic-test-'));
-function pngSimule() {
+function pngSimule(niveau = 90) {
   const bloc = (nom, data) => {
     const type = Buffer.from(nom), taille = Buffer.alloc(4), crc = Buffer.alloc(4); taille.writeUInt32BE(data.length);
     let c = 0xffffffff;
@@ -18,12 +19,13 @@ function pngSimule() {
     crc.writeUInt32BE((c ^ 0xffffffff) >>> 0); return Buffer.concat([taille, type, data, crc]);
   };
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(960); ihdr.writeUInt32BE(540, 4); ihdr[8] = 8; ihdr[9] = 2;
-  const pixels = Buffer.alloc(540 * (960 * 3 + 1), 90); for (let y = 0; y < 540; y++) pixels[y * (960 * 3 + 1)] = 0;
+  const pixels = Buffer.alloc(540 * (960 * 3 + 1), niveau); for (let y = 0; y < 540; y++) pixels[y * (960 * 3 + 1)] = 0;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', ihdr), bloc('IDAT', deflateSync(pixels)), bloc('IEND', Buffer.alloc(0))]).toString('base64');
 }
-function fauxChrome(root, lectureFinaleImpossible = false, { detruire = true, perteFinale = false } = {}) {
+function fauxChrome(root, lectureFinaleImpossible = false, { detruire = true, perteFinale = false, imagesDistinctes = false,
+  erreurCapturePreuve = false, restaurationImpossible = false, toileNoire = false, presentationNoire = false } = {}) {
   const binaire = path.join(root, 'faux-chrome.mjs'), trace = path.join(root, 'commandes.jsonl');
-  const png = pngSimule();
+  const png = pngSimule(), noir = pngSimule(0), pngs = Array.from({ length: 8 }, (_, i) => pngSimule(70 + 15 * i));
   writeFileSync(binaire, `#!${process.execPath}
 import { createReadStream, createWriteStream, appendFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -33,7 +35,7 @@ const entree=createReadStream('',{fd:3}), sortie=createWriteStream('',{fd:4});
 const scripts=[]; let tampon='', c, metriques={width:960,height:540};
 const ecrire=m=>sortie.write(JSON.stringify(m)+'\\0');
 async function recevoir(m){
- appendFileSync(${JSON.stringify(trace)},JSON.stringify({methode:m.method,source:m.params?.source,expression:m.params?.expression})+'\\n');
+ appendFileSync(${JSON.stringify(trace)},JSON.stringify({methode:m.method,source:m.params?.source,expression:m.params?.expression,clip:m.params?.clip})+'\\n');
  let result={};
  if(m.method==='Target.getTargets')result={targetInfos:[{type:'page',targetId:'page'}]};
  if(m.method==='Target.attachToTarget')result={sessionId:'session'};
@@ -57,7 +59,11 @@ async function recevoir(m){
    const device=await new GPUAdapter().requestDevice();
    const stats={backend:'webgpu',deviceLost:false,contextLost:false,errorEvents:[]};
    const panneau={hidden:true,querySelector:t=>({textContent:t==='h2'?'Périphérique interrompu':'Device was destroyed.'})};
-   const scene={hidden:false,getBoundingClientRect:()=>({x:0,y:0,right:innerWidth,bottom:innerHeight,width:innerWidth,height:innerHeight}),toDataURL:()=> 'data:image/png;base64,${png}'};
+   __bitume_test_pas=0; __bitume_test_exports=[];
+   const pngs=${JSON.stringify(pngs)};
+   const scene={hidden:false,getBoundingClientRect:()=>({x:0,y:0,right:innerWidth,bottom:innerHeight,width:innerWidth,height:innerHeight}),toDataURL:()=>{
+    __bitume_test_exports.push({pas:__bitume_test_pas,isolation:!!document.getElementById('__bitume_preuve_toile_style')});
+    return 'data:image/png;base64,'+(${JSON.stringify(toileNoire)}?'${noir}':${JSON.stringify(imagesDistinctes)}?pngs[__bitume_test_pas%pngs.length]:'${png}');}};
    const styles=new Map();
    document={visibilityState:'visible',querySelector:()=>({textContent:'Vtest'}),getElementById:id=>id==='scene'?scene:id==='erreur'?panneau:styles.get(id),
     createElement:()=>({remove(){styles.delete(this.id);}}),head:{append:style=>styles.set(style.id,style)}};
@@ -68,13 +74,16 @@ async function recevoir(m){
     rendu:{stats,gpu:{device,context:{},adapter:{info:{vendor:'google',description:'swiftshader'},isFallbackAdapter:true}}},
     reference(o){const ref={...o,circuitId:this.CATALOGUE[o.circuit].id};this.ecran='course';
      this.session={type:'course',i:o.circuit,essai:true,reference:ref,course:{phase:'course',horloge:1,voitures:[{etat:{s:280,d:0,v:75}}]},meteo:{phase:'clair'}};
-     requestAnimationFrame(function liberationSimulee(){if(${JSON.stringify(detruire)}){device.destroy();BITUME_JEU.ecran='erreur';panneau.hidden=false;}else requestAnimationFrame(liberationSimulee);});return ref;
+     requestAnimationFrame(function liberationSimulee(){__bitume_test_pas++;if(${JSON.stringify(detruire)}){device.destroy();BITUME_JEU.ecran='erreur';panneau.hidden=false;}else requestAnimationFrame(liberationSimulee);});return ref;
     }};
    device.lost.then(()=>{stats.deviceLost=stats.contextLost=true;});
   })()\`,c);
   process.stderr.write('GPU stderr simulé conservé\\n');
  }
  if(m.method==='Runtime.evaluate'){
+  if(${JSON.stringify(restaurationImpossible)}&&m.params.expression.includes('function isolerToileCapture')&&m.params.expression.endsWith(')(false)')){
+   ecrire({id:m.id,error:{code:-1,message:'restauration du HUD simulée impossible'}});return;
+  }
   if(${JSON.stringify(lectureFinaleImpossible)}&&m.params.expression.includes('function releverEtatCapture')){
    ecrire({id:m.id,error:{code:-1,message:'lecture finale simulée impossible'}});return;
   }
@@ -84,8 +93,12 @@ async function recevoir(m){
   try{const value=await vm.runInContext(m.params.expression,c);result={result:{value}};}
   catch(e){result={exceptionDetails:{text:e.message,exception:{description:e.stack}}};}
  }
- if(m.method==='Page.captureScreenshot')result={data:${JSON.stringify(png)}};
- if(m.method==='Browser.close'&&c)appendFileSync(${JSON.stringify(trace)},JSON.stringify({stylesRestants:!!c.document?.getElementById('__bitume_preuve_toile_style')})+'\\n');
+ if(m.method==='Page.captureScreenshot'){
+  const isolee=!!c.document?.getElementById('__bitume_preuve_toile_style');
+  if(${JSON.stringify(erreurCapturePreuve)}&&isolee){ecrire({id:m.id,error:{message:'screenshot de preuve simulé impossible'}});return;}
+  result={data:${JSON.stringify(presentationNoire)}&&isolee?${JSON.stringify(noir)}:${JSON.stringify(imagesDistinctes)}?${JSON.stringify(pngs)}[c.__bitume_test_pas%8]:${JSON.stringify(png)}};
+ }
+ if(m.method==='Browser.close'&&c)appendFileSync(${JSON.stringify(trace)},JSON.stringify({stylesRestants:!!c.document?.getElementById('__bitume_preuve_toile_style'),pasRendus:c.__bitume_test_pas,exports:c.__bitume_test_exports})+'\\n');
  ecrire({id:m.id,result});
  if(m.method==='Browser.close')setTimeout(()=>process.exit(0),5);
 }
@@ -169,6 +182,88 @@ test('capture : perte du GPU après image et preuve valides empêche encore un r
     assert.ok(r.erreurs.some(e => /courant perdu/.test(e)));
     assert.ok(r.erreurs.some(e => /Panneau d’erreur/.test(e)));
     assert.equal(r.diagnosticFinal.rendu.deviceLost, true);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('capture : trois preuves liées à leurs images, même pas, exports distincts et HUD restauré', async () => {
+  const root = dossier();
+  try {
+    const { binaire, trace } = fauxChrome(root, false, { detruire: false, imagesDistinctes: true });
+    const html = path.join(root, 'jeu.html'); writeFileSync(html, '<title>fixture transport</title>');
+    const o = optionsCapture(['--url', pathToFileURL(html).href, '--sortie', path.join(root, 'capture'), '--chrome', binaire,
+      '--scenario', 'piste', '--circuit', '0', '--chauffe', '1', '--images', '3', '--diagnostic-webgpu', 'oui', '--preuve-toile-par-image', 'oui']);
+    o.observer = ({ evaluer }) => evaluer('({isolation:!!document.getElementById("__bitume_preuve_toile_style"),pas:__bitume_test_pas})');
+    const r = await capturer(o);
+    assert.equal(r.fatal, undefined); assert.deepEqual(r.erreurs, []); assert.equal(r.images.length, 3);
+    assert.equal(r.preuveToileFinale, undefined); assert.equal(r.parametres.preuveToileParImage, true);
+    const fichiers = new Set();
+    for (const [i, im] of r.images.entries()) {
+      const p = im.preuveToile;
+      assert.equal(p.image, i); assert.equal(p.temps, im.temps); assert.equal(p.pas, o.pas);
+      assert.equal(p.horsSequence, false); assert.equal(p.imageSupplementaire, false);
+      assert.equal(p.valide, true); assert.deepEqual(p.erreurs, []); assert.deepEqual(p.ecart, { moyenne: 0, max: 0 });
+      assert.deepEqual(im.observation, { isolation: false, pas: i + 2 });
+      for (const [f, sha256, octets] of [[p.fichierToile, p.sha256Toile, p.octetsToile], [p.fichierPresentation, p.sha256Presentation, p.octetsPresentation]]) {
+        assert.ok(!fichiers.has(f)); fichiers.add(f);
+        const contenu = readFileSync(path.join(o.sortie, f));
+        assert.equal(contenu.toString('base64'), pngSimule(70 + 15 * (i + 2)));
+        assert.equal(createHash('sha256').update(contenu).digest('hex'), sha256); assert.equal(contenu.length, octets);
+      }
+    }
+    const commandes = readFileSync(trace, 'utf8').trim().split('\n').map(JSON.parse), fin = commandes.at(-1);
+    assert.equal(fin.stylesRestants, false); assert.equal(fin.pasRendus, 4, 'une chauffe et trois images, aucun pas ajouté');
+    assert.deepEqual(fin.exports, [2, 3, 4].map(pas => ({ pas, isolation: false })));
+    const screenshots = commandes.filter(c => c.methode === 'Page.captureScreenshot');
+    assert.equal(screenshots.length, 6);
+    assert.deepEqual(screenshots.map(c => !!c.clip), [false, true, false, true, false, true]);
+    const sauve = JSON.parse(readFileSync(path.join(o.sortie, 'rapport.json')));
+    assert.deepEqual(sauve.images.map(im => im.preuveToile), r.images.map(im => im.preuveToile));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+for (const cas of ['capture', 'restauration', 'capture-et-restauration']) test('preuve par image : échec de ' + cas + ' conservé et aucune image suivante', async () => {
+  const root = dossier();
+  try {
+    const { binaire, trace } = fauxChrome(root, false, { detruire: false,
+      erreurCapturePreuve: cas.includes('capture'), restaurationImpossible: cas.includes('restauration') });
+    const html = path.join(root, 'jeu.html'); writeFileSync(html, '<title>fixture transport</title>');
+    const o = optionsCapture(['--url', pathToFileURL(html).href, '--sortie', path.join(root, 'capture'), '--chrome', binaire,
+      '--scenario', 'piste', '--circuit', '0', '--chauffe', '1', '--images', '3', '--diagnostic-webgpu', 'oui', '--preuve-toile-par-image', 'oui']);
+    const r = await capturer(o), p = r.images[0].preuveToile;
+    assert.match(r.fatal, cas.includes('capture') ? /screenshot de preuve simulé impossible/ : /restauration du HUD simulée impossible/);
+    assert.equal(r.images.length, 1); assert.equal(p.valide, false); assert.ok(p.erreurs.length);
+    assert.ok(r.erreurs.some(e => /Preuve canvas interrompue|Restauration de la visibilité/.test(e)));
+    const commandes = readFileSync(trace, 'utf8').trim().split('\n').map(JSON.parse);
+    assert.ok(commandes.some(c => c.expression?.includes('function isolerToileCapture') && c.expression.endsWith(')(false)')));
+    assert.equal(commandes.at(-1).stylesRestants, cas.includes('restauration'));
+    assert.equal(commandes.at(-1).pasRendus, 2);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+for (const cas of ['toileNoire', 'presentationNoire']) test('preuve par image : ' + cas + ' ne passe pas grâce au screenshot historique', async () => {
+  const root = dossier();
+  try {
+    const { binaire } = fauxChrome(root, false, { detruire: false, [cas]: true });
+    const html = path.join(root, 'jeu.html'); writeFileSync(html, '<title>fixture transport</title>');
+    const o = optionsCapture(['--url', pathToFileURL(html).href, '--sortie', path.join(root, 'capture'), '--chrome', binaire,
+      '--scenario', 'piste', '--circuit', '0', '--chauffe', '1', '--images', '3', '--diagnostic-webgpu', 'oui', '--preuve-toile-par-image', 'oui']);
+    const r = await capturer(o);
+    assert.equal(r.images.length, 3); assert.ok(r.images.every(im => im.vues.scene.noir === 0));
+    assert.ok(r.images.every(im => im.preuveToile.valide === false && im.preuveToile.erreurs.length));
+    assert.ok(r.erreurs.some(e => cas === 'toileNoire' ? /Canvas WebGPU brut noir/.test(e) : /Présentation du canvas absente/.test(e)));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('preuve par image : la perte finale du périphérique invalide encore trois preuves valides', async () => {
+  const root = dossier();
+  try {
+    const { binaire } = fauxChrome(root, false, { detruire: false, perteFinale: true });
+    const html = path.join(root, 'jeu.html'); writeFileSync(html, '<title>fixture transport</title>');
+    const o = optionsCapture(['--url', pathToFileURL(html).href, '--sortie', path.join(root, 'capture'), '--chrome', binaire,
+      '--scenario', 'piste', '--circuit', '0', '--chauffe', '1', '--images', '3', '--diagnostic-webgpu', 'oui', '--preuve-toile-par-image', 'oui']);
+    const r = await capturer(o);
+    assert.equal(r.images.length, 3); assert.ok(r.images.every(im => im.preuveToile.valide === true));
+    assert.ok(r.erreurs.some(e => /courant perdu/.test(e))); assert.equal(r.diagnosticFinal.rendu.deviceLost, true);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

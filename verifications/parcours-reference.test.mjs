@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROTOCOLE, optionsParcours, creerPlan, verifierReference, verifierObservation, jugerVisuel, jugerCadence, resumerParcours, analyserMemoire, comparerParcours, empreinte } from '../tools/qualification/parcours-reference-modele.mjs';
-import { observerParcours } from '../tools/qualification/parcours-reference.mjs';
+import { PROTOCOLE, optionsParcours, creerPlan, verifierReference, verifierObservation, verifierPreuvesToile, jugerVisuel, jugerCadence, resumerParcours, analyserMemoire, comparerParcours, empreinte } from '../tools/qualification/parcours-reference-modele.mjs';
+import { observerParcours, executerParcours } from '../tools/qualification/parcours-reference.mjs';
 
 const html = fileURLToPath(new URL('../src/index.html', import.meta.url));
 const args = ['--html', html, '--sortie', '/tmp/parcours-test-ne-pas-creer'];
@@ -27,6 +30,14 @@ function capture() {
     environnement: { navigateur: 'Chrome identique', gpu: 'GPU identique', resolution: [960,540,1], webgpu: true, backend: 'webgpu', physx: { ready: true, version: '5' } },
     images: Array.from({ length: 3 }, (_, i) => ({ temps: (i+1)*.05, etat: { horloge: 6+i*.05, joueurs: [{ id: 0, s: 800+i*2, d: 0, v: 44 }] },
       vues: { scene: vue(0,0,960,540,i), 'glace-g': vue(0,100,80,40,i), 'glace-d': vue(800,100,80,40,i) }, observation: observation() })) };
+}
+function ajouterPreuves(c) {
+  c.parametres.preuveToileParImage = true;
+  for (const [i, im] of c.images.entries()) im.preuveToile = { image: i, temps: im.temps, horsSequence: false, imageSupplementaire: false,
+    valide: true, erreurs: [], fichierToile: String(i).padStart(4, '0') + '-toile.png', fichierPresentation: String(i).padStart(4, '0') + '-presentation.png',
+    sha256Toile: 'a'.repeat(64), sha256Presentation: 'b'.repeat(64), octetsToile: 100, octetsPresentation: 120,
+    toile: structuredClone(im.vues.scene), presentation: structuredClone(im.vues.scene) };
+  return c;
 }
 function cadence() {
   return { id: cas.id, cycle: 1, horloge: 'raf-reel', erreurs: [], debut: observation(), observations: [{ ...observation(), distanceDepuisDepart: 800 }],
@@ -65,6 +76,17 @@ test('options : page locale, bornes, doublons et conditions explicites', () => {
   const cible = optionsParcours([...args,'--departs','5200','--conditions','pluie-poursuite','--mode','endurance']);
   assert.equal(creerPlan(cible,[{id:'forets-du-pacifique'}]).length,1);
 });
+test('profil fenetre-blit : présentation explicite, visuel seulement et défaut standard inchangé', () => {
+  assert.equal(o.profilCapture, 'standard'); assert.equal(o.fenetre, false); assert.equal(o.preuveToileParImage, undefined);
+  const cible = optionsParcours([...args, '--mode', 'visuel', '--profil-capture', 'fenetre-blit']);
+  assert.equal(cible.fenetre, true); assert.equal(cible.angle, 'swiftshader');
+  assert.equal(cible.configurationPresentation, 'swiftshader-vulkan-blit');
+  assert.equal(cible.diagnosticWebGPU, true); assert.equal(cible.preuveToileParImage, true); assert.equal(cible.attendreGPUParPas, false);
+  for (const autres of [[], ['--mode', 'tout'], ['--mode', 'cadence'], ['--mode', 'endurance'],
+    ['--mode', 'visuel', '--angle', 'native'], ['--mode', 'visuel', '--fenetre', 'non']])
+    assert.throws(() => optionsParcours([...args, '--profil-capture', 'fenetre-blit', ...autres]));
+  assert.throws(() => optionsParcours([...args, '--profil-capture', 'inconnu']));
+});
 test('référence : des paramètres demandés ne suffisent pas si le jeu a installé autre chose', () => {
   assert.deepEqual(verifierReference(ref(),cas), []);
   for (const [cle,valeur] of [['circuitId','marseille'],['meteo','pluie'],['qualite','auto'],['vue','poursuite'],['graine',7],['retro','non'],['depart',0]])
@@ -87,6 +109,23 @@ test('captures : mouvement et vues doivent être prouvés, alertes visuelles res
   delete c.images[1].vues['glace-d'];
   assert.match(jugerVisuel(c,cas,3).erreurs.join(' '),/rétroviseurs/);
   assert.match(jugerVisuel(c,cas,4).erreurs.join(' '),/incomplet/);
+});
+test('preuves de toile : chaque image possède sa présentation, même pas et pièces distinctes', () => {
+  const sain = ajouterPreuves(capture());
+  assert.deepEqual(verifierPreuvesToile(sain, 3), []);
+  assert.equal(jugerVisuel(sain, cas, 3).statut, 'sain');
+  for (const modifier of [c => delete c.images[1].preuveToile, c => c.images[1].preuveToile.valide = false,
+    c => c.images[1].preuveToile.erreurs.push('noir'), c => c.images[1].preuveToile.temps += .05,
+    c => c.images[1].preuveToile.image = 0, c => c.images[1].preuveToile.horsSequence = true,
+    c => c.images[1].preuveToile.imageSupplementaire = true, c => delete c.images[1].preuveToile.presentation,
+    c => delete c.images[1].preuveToile.sha256Toile, c => c.images[1].preuveToile.octetsPresentation = 0,
+    c => c.images[1].preuveToile.fichierToile = c.images[0].preuveToile.fichierToile,
+    c => c.images[1].preuveToile.fichierPresentation = '../autre.png', c => delete c.parametres.preuveToileParImage]) {
+    const c = structuredClone(sain); modifier(c);
+    assert.equal(jugerVisuel(c, cas, 3, { exigerPreuveToile: true }).statut, 'echec');
+  }
+  const finale = capture(); finale.preuveToileFinale = sain.images.at(-1).preuveToile;
+  assert.equal(jugerVisuel(finale, cas, 3, { exigerPreuveToile: true }).statut, 'echec', 'une preuve finale ne qualifie aucune image précédente');
 });
 test('cadence : seules les images principales déterminent le respect du budget', () => {
   const c=cadence(); c.banc.p95=5;
@@ -170,6 +209,44 @@ test('comparaison nature : variation annoncée seule ; aucune exemption de mét�
   assert.equal(comparerParcours(a,b,'nature').performancesComparables,true);
   b.visuel[0].rapport.referenceJeu.meteo='pluie';
   assert.equal(comparerParcours(a,b,'nature').comparable,false);
+});
+test('comparaison nature : même HTML obligatoire et pixels comparés issus de chaque présentation prouvée', () => {
+  const a = rapport(); ajouterPreuves(a.visuel[0].rapport);
+  const b = structuredClone(a); b.build.sha256 = 'autre-html';
+  assert.equal(comparerParcours(a, b, 'nature').comparable, false);
+  b.build.sha256 = a.build.sha256;
+  b.visuel[0].rapport.images[0].vues.scene.empreinte = 'HUD différent';
+  let c = comparerParcours(a, b, 'nature');
+  assert.equal(c.comparable, true);
+  assert.equal(c.visuels[0].imagesComparees, 'presentation-canvas-sans-HUD');
+  assert.equal(c.visuels[0].differences.find(d => d.image === 0 && d.vue === 'scene').identique, true);
+  b.visuel[0].rapport.images[0].preuveToile.presentation.empreinte = 'nature différente';
+  c = comparerParcours(a, b, 'nature');
+  assert.equal(c.visuels[0].differences.find(d => d.image === 0 && d.vue === 'scene').identique, false);
+  delete b.visuel[0].rapport.images[1].preuveToile;
+  assert.equal(comparerParcours(a, b, 'nature').comparable, false);
+});
+
+test('exécuteur : transporte le profil et l’ID stable, refuse une preuve oubliée sans lancer la pose suivante', async t => {
+  const racine = mkdtempSync(path.join(tmpdir(), 'bitume-parcours-contrat-')); t.after(() => rmSync(racine, { recursive: true, force: true }));
+  const options = optionsParcours(['--html', html, '--sortie', path.join(racine, 'preuves'), '--mode', 'visuel',
+    '--profil-capture', 'fenetre-blit', '--departs', '2300,5200', '--conditions', 'sec-poursuite', '--images', '3']);
+  let appels = 0;
+  const r = await executerParcours(options, async parametres => {
+    appels++;
+    assert.equal(parametres.circuitId, 'forets-du-pacifique');
+    assert.equal(parametres.configurationPresentation, 'swiftshader-vulkan-blit');
+    assert.equal(parametres.sansInterface, false); assert.equal(parametres.diagnosticWebGPU, true);
+    assert.equal(parametres.preuveToileParImage, true); assert.equal(parametres.attendreGPUParPas, false);
+    const c = capture(), reference = { ...parametres.referenceJeu, circuitId: parametres.circuitId, meteo: 'soleil', nature: neutre, directionNature: '' };
+    c.referenceJeu = reference;
+    for (const im of c.images) im.observation.reference = reference;
+    return c; // L’outil aval a oublié de produire les preuves demandées.
+  });
+  assert.equal(appels, 1); assert.equal(r.statut, 'echec');
+  assert.match(r.visuel[0].verdict.erreurs.join(' '), /preuve de toile|Preuve de toile/);
+  assert.equal(r.configuration.profilCapture, 'fenetre-blit');
+  assert.equal(JSON.parse(readFileSync(path.join(options.sortie, 'rapport.json'))).statut, 'echec');
 });
 test('comparaison : preuve vide ou cadence sous logiciel ne donnent aucune fausse conclusion de performance', () => {
   const a=rapport(),b=structuredClone(a);b.cadence[0].verdict.performancesMateriellesQualifiees=false;
