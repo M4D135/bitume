@@ -772,19 +772,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const rives = source.rivesSoutenement;
       // Les rives ne servent qu'à construire la pierre : libérées tout de suite.
       delete source.rivesSoutenement;
-      const nap=nappe(), plages=[];
+      const nap=nappe(), plages=[], sommets=source.sommets;
+      const derniersIndices = [-1, -1], derniersSols = [0, 0];
       for (const rive of rives) {
-        if (ouvrages.some(o => rive.fin>o.debut-c.pas && rive.debut<o.fin+c.pas)) continue;
-        const a=Array.from(source.sommets.subarray(13*rive.a,13*rive.a+3));
-        const b=Array.from(source.sommets.subarray(13*rive.b,13*rive.b+3));
-        const dx=b[0]-a[0],dz=b[2]-a[2],longueur=Math.hypot(dx,dz);
-        if(longueur<1e-6) continue;
-        // Sonde bon marché : quand les deux extrémités du pied sont à moins de 30 cm
-        // au-dessus du relief rendu (le seuil du scan des rives), aucune pierre n'est
-        // émise, et les questions coûteuses (découpages) sont évitées pour la
-        // grande majorité des rangées enterrées.
-        const sondeA=terrain.solRendu(a[0],a[2]),sondeB=terrain.solRendu(b[0],b[2]);
-        if(Number.isFinite(sondeA) && Number.isFinite(sondeB) && a[1]-sondeA<.30 && b[1]-sondeB<.30) continue;
+        if (ouvrages.length && ouvrages.some(o => rive.fin>o.debut-c.pas && rive.debut<o.fin+c.pas)) continue;
+        const ia = 13 * rive.a, ib = 13 * rive.b, cote = rive.cote < 0 ? 0 : 1;
+        const ax = sommets[ia], az = sommets[ia + 2], bx = sommets[ib], bz = sommets[ib + 2];
+        // Deux segments successifs d’une même rive partagent leur sommet et donc leur sonde de terrain.
+        const sondeA = derniersIndices[cote] === rive.a ? derniersSols[cote] : terrain.solRendu(ax, az);
+        const sondeB = terrain.solRendu(bx, bz);
+        derniersIndices[cote] = rive.b;
+        derniersSols[cote] = sondeB;
+        if (Number.isFinite(sondeA) && Number.isFinite(sondeB) && sommets[ia + 1] - sondeA < .30 && sommets[ib + 1] - sondeB < .30) continue;
+        const dx = bx - ax, dz = bz - az, longueur = Math.hypot(dx, dz);
+        if (longueur < 1e-6) continue;
+        const a = [ax, sommets[ia + 1], az], b = [bx, sommets[ib + 1], bz];
         // Une autre branche ne doit jamais être traversée par un habillage.
         // La marge inclut la bordure et un pas de l'axe échantillonné.
         if ([a,melanger(a,b,.5),b].some(p=>interroger(p[0],p[2],60,true).d < c.largeur/2+3.2)) continue;
