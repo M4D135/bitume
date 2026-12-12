@@ -221,6 +221,16 @@ verifier('anticrénelage manuel actif sans halo en Légère et sans changer les 
   assert.equal(sans.effets.ombres, true);
 });
 
+verifier('anticrénelage temporel (TAA, FERRO 0.3.60) : aucun MSAA, mêmes effets et même définition qu’en MSAA', () => {
+  assert.equal(G.normaliserOptions({ anticrenelage: ' TAA ' }).anticrenelage, 'taa');
+  const msaa = G.melange('high', 0, { options: { anticrenelage: 'msaa4' } });
+  const taa = G.melange('high', 0, { options: { anticrenelage: 'taa' } });
+  assert.equal(taa.rendu.msaa, 0, 'le TAA remplace le MSAA de la scène');
+  assert.deepEqual(taa.effets, msaa.effets);
+  assert.deepEqual(taa.decor, msaa.decor);
+  assert.equal(taa.rendu.resolution, msaa.rendu.resolution);
+});
+
 verifier('chaque choix d’ombres fixe activation et taille sans modifier anticrénelage ou végétation', () => {
   for (const q of ['low', 'high']) {
     const base = G.melange(q, 0);

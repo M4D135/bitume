@@ -5189,6 +5189,12 @@
     return dessinerVue(S, suivie, vue, dtImage, meteo, cam, ps);
   }
   const DIST2_PELOTON = new Float64Array(32);
+  // Changement de plan (réalisateur, replay) ou de vue : l'historique du TAA ne doit rien mélanger d'un plan à l'autre.
+  // FERRO repart déjà de zéro sur un saut de caméra de plus de 8 m ou 25° ; ceci couvre les coupes plus courtes.
+  function changementPlan(S, vue) {
+    const plan = S.planVu || null, change = S.taaPlan !== plan || S.taaVue !== vue;
+    S.taaPlan = plan; S.taaVue = vue; return change;
+  }
   function dessinerVue(S, suivie, vue, dtImage, meteo, cam, ps) {
     const co = S.course, c = co.c, sortie = S.sortie, poses = tampons.poses, pj = poses[0], RV = S.rouleVu;
     const P = profilDe(S), exterieur = VUES_DEHORS.has(vue);
@@ -5579,7 +5585,10 @@
       const ombreSimplifiee = S.ombrePluie || (chargeScene > 0 && reglages.ombres !== 'ultra');
       const ombreEspacee = ombreSimplifiee && !S.multi && !S.presentationJ2;
       const msaa = P.rendu.msaa === 4 && (chargeScene < 3 || reglages.anticrenelage !== 'profil');
-      rendu.draw(cam, sortie, { time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      // Anticrénelage temporel (FERRO 0.3.60, WebGPU) : remplace le MSAA, lisse feuillages et fondus de modèles ;
+      // l'historique repart de zéro à chaque changement de plan de caméra (réalisateur, replay, vue).
+      const taa = reglages.anticrenelage === 'taa';
+      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {

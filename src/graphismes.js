@@ -10,7 +10,7 @@
   const PALIERS = Object.freeze(['low', 'medium', 'high']);
   const QUALITES = Object.freeze(['low', 'medium', 'high', 'auto']);
   const OPTIONS = Object.freeze({
-    anticrenelage: Object.freeze(['profil', 'off', 'msaa4']),
+    anticrenelage: Object.freeze(['profil', 'off', 'msaa4', 'taa']),
     ombres: Object.freeze(['profil', 'off', 'medium', 'high', 'ultra']),
     vegetation: Object.freeze(['profil', 'off', 'low', 'medium', 'high', 'ultra']),
     faune: Object.freeze(['profil', 'off', 'low', 'medium', 'high', 'ultra']),

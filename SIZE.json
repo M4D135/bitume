@@ -1,15 +1,15 @@
 {
-  "version": "0.2.470",
-  "raw": 19926858,
-  "gzip": 5425395,
-  "sha256": "4bc690aaae42f00875ef0596bd2c3b8d6b8d4c94250ff6ebd8a0a4ba6ed350a5",
+  "version": "0.2.471",
+  "raw": 19956700,
+  "gzip": 5432817,
+  "sha256": "cb4deff4012ecd917b5e7b7361d0f6da7387abe7ef8e0ad82eef5efd4b81c62a",
   "sources": {
     "ferro/surface.js": 3499,
-    "moteur/renderer.js": 389030,
+    "moteur/renderer.js": 389288,
     "ferro/backends.js": 4879,
     "ferro/effects.js": 20784,
-    "ferro/webgpu-shaders.js": 1544733,
-    "ferro/webgpu-renderer.js": 115380,
+    "ferro/webgpu-shaders.js": 1565159,
+    "ferro/webgpu-renderer.js": 123685,
     "solides-physx.js": 21016,
     "ferro/engine.js": 2173,
     "ferro/physx-runtime.js": 12063280,
@@ -120,7 +120,7 @@
     "mesures.js": 19998,
     "qualite.js": 5329,
     "cadence.js": 42952,
-    "graphismes.js": 25603,
+    "graphismes.js": 25610,
     "budget-triangles.js": 5732,
     "detail-peripherique.js": 8434,
     "visibilite-raycast.js": 12788,
@@ -135,8 +135,8 @@
     "vibrations.js": 10221,
     "ombres.js": 13647,
     "visites.js": 7590,
-    "jeu.js": 640456,
-    "index.html": 87507,
+    "jeu.js": 641198,
+    "index.html": 87611,
     "style.css": 227483
   }
 }

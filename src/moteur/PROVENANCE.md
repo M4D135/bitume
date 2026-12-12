@@ -136,3 +136,7 @@ Les 34 modules et leur verrou viennent de l’installateur canonique. La passe s
 ## FERRO 0.3.26 — 22 novembre 2026
 
 Les modules et leurs empreintes proviennent de l’installateur canonique. WebGL2 peut projeter le cockpit en coordonnées locales et réutiliser ses instances pour la tuile d’ombre. [Commit du moteur](https://github.com/M4D135/FERRO/commit/921f2c19a7de967f58e53ce0283a2d889ab8f883)
+
+## FERRO 0.3.60 — 12 décembre 2026
+
+Les modules et leurs empreintes proviennent de l’installateur canonique (commit FERRO `33df2db` sur la branche locale `claude/taa-20261212`, non poussée). Anticrénelage temporel WebGPU opt-in (`fx.taa`) : gigue Halton, reprojection par la profondeur, écrêtage de variance, particules dessinées après la résolution ; le fondu des modèles varie d’une image à l’autre sous TAA. Sans `fx.taa`, rendu identique à la 0.3.59.
