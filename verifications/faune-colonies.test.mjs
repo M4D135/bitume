@@ -15,6 +15,22 @@ function batir(e){
 }
 const bande=batir(etat), stats=()=>bande.vues[0].stats;
 const camera=(x,z,yaw,qualite='high')=>({qualite,vue:0,hauteur:800,aspect:1.6,camera:{pos:[x,2,z],yaw,pitch:0,fov:66}});
+test('en Fine, soixante habitats visibles gardent chacun un essaim avec le même budget',()=>{
+  const habitats=Array.from({length:60},(_,i)=>({
+    x:i%10-4.5,z:-5-Math.floor(i/10),sols:[1],hauteurHerbe:0,graine:i,abeilles:1,insectes:0,lucioles:0
+  }));
+  const indice=C.insectes({habitats}), vue=camera(0,0,0,'low'), sortie=[];
+  C.dessiner(indice,1,vue,sortie);
+  vue.qualite='high';sortie.length=0;
+  const s=C.dessiner(indice,1,vue,sortie);
+  assert.equal(s.groupes,60);
+  assert(sortie.every(o=>Number.isFinite(o.opacity)&&o.opacity>0));
+  const positions=sortie.map(o=>o.p.slice());
+  for(const site of indice.sites)site.jour=5;
+  sortie.length=0;
+  C.dessiner(indice,1,vue,sortie);
+  assert.deepEqual(sortie.map(o=>o.p),positions);
+});
 test('population de bandes explicite, domaines distincts et enveloppes dégagées',()=>{
   assert.equal(bande.sites.reduce((n,h)=>n+9*h.n,0)+etat.nEntites,100*etat.nEntites);
   assert.equal(new Set(bande.sites.map(h=>h.x+','+h.z)).size,bande.sites.length);
