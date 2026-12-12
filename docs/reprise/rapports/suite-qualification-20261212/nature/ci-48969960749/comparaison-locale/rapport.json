@@ -1,0 +1,752 @@
+{
+  "format": "bitume-comparaison-nature",
+  "formatVersion": 1,
+  "date": "2026-12-12T11:53:09.645Z",
+  "moteur": "0.3.55",
+  "temoin": "origine",
+  "presets": [
+    "origine",
+    "clairieres",
+    "sous-bois",
+    "prairie-fleurie",
+    "longues-ombres"
+  ],
+  "departs": [
+    2300,
+    5200
+  ],
+  "buildSHA256": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1",
+  "images": [
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/origine/visuel/s2300-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/origine/visuel/s2300-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "9f5485fd941f78d501527788ba8875419f21c319ad7e3442541747347f02b1d3",
+      "presentationSHA256": "1f13172595b987f8771f4432c476b6ba1c30b364512689f42d75bec797e15ae5"
+    },
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/origine/visuel/s2300-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/origine/visuel/s2300-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "363b82f3e5bb9e452cfb1bef61389679736c82eb9fb4d28f11b82a4918a3d68f",
+      "presentationSHA256": "957d1148aab0cfa6280f5469583c0e3704fdbd330f0d35134f09a56f7317a270"
+    },
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/origine/visuel/s2300-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/origine/visuel/s2300-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "9b57add2eac7e8e6422ddfa730d8b6260e8e5ca8a22067e5113b13af9b918e75",
+      "presentationSHA256": "43c15b69eccf5eaaa5cebb4354e1f65d94aa45727c8aaf1ef324cca243b5af91"
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/origine/visuel/s5200-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/origine/visuel/s5200-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "a502046d659f87f107ff1fcf2f2f4137dcc716a973db410795612d719c3c87c4",
+      "presentationSHA256": "786b87483afa3f8b0f72c9ab551f9923851db29a713947b34a9f3cf00830315c"
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/origine/visuel/s5200-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/origine/visuel/s5200-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "79fad47102d6d6dd95210adc342cae61957123c67ef3b5a7316116d1b8b487e3",
+      "presentationSHA256": "f64ae7fa0758d5468d48c7518ac9d6dd6a0447af77c5be08dcfed9f508c8dc98"
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/origine/visuel/s5200-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/origine/visuel/s5200-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "036044f1706b5ff31b333f3e0e98bed373fcadb97af9fcdd6f7b76bb08a97ae4",
+      "presentationSHA256": "fc2dfdf8d21a038209539e6c203b5daae6784f83b9ee05f6912ec4607058ed48"
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/clairieres/visuel/s2300-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/clairieres/visuel/s2300-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "0e2af3a0c288247f5ab196f334dad125268d6b5a770064b4d7e7f21a7d226bfb",
+      "presentationSHA256": "a2f610fb8df8a12bdb61f63282ff9a2bf0009b16df646c11a1450a0dfce80a72"
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/clairieres/visuel/s2300-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/clairieres/visuel/s2300-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "df8f25fd9f234c2599d506b620ef819712f443d14f2dcc9da40971d005201a0e",
+      "presentationSHA256": "d789f9cf6f1eebf9f09962b7b8f102117b6026d64ef5a75196f26d3d26f8fabb"
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/clairieres/visuel/s2300-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/clairieres/visuel/s2300-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "c73ca8e1d71c5e0c4548abe84fe4a8ba92f4a8b99ee54b003ccae9e1e103c83b",
+      "presentationSHA256": "e2209261828865e8b6c9ef7427e5b24611219cdab6125201830c249ab2910851"
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/clairieres/visuel/s5200-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/clairieres/visuel/s5200-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "7c7e3fe44d79baeeb95428c627a844aced19c880a59937bcc027329d82c4a967",
+      "presentationSHA256": "75fb301ad975bed3e8a02f20fecdcbd8e1f8068d1a18d1af6b0bea9e854797eb"
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/clairieres/visuel/s5200-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/clairieres/visuel/s5200-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "d02c43d12ddbd350ce0b18919097e66ae53b86783fc9d2295a8b2e61c0b95b49",
+      "presentationSHA256": "1422382a238fd2e7726043fd07fe8f32b3762bd3da007ea0675015a5bf360735"
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/clairieres/visuel/s5200-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/clairieres/visuel/s5200-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "27fe44e41d3d8e6309d62e0895dfd1e61b64a96082551dfe74f8063dcae45b8a",
+      "presentationSHA256": "57ee8901bdcc536a7298ad2d81e26aba2b158e4db7cccf8c3d4e561b7ed852ed"
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/sous-bois/visuel/s2300-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/sous-bois/visuel/s2300-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "9c0b99340d58becc75a5ea4faadd79ee4a688099263e54024880881b59a82369",
+      "presentationSHA256": "33fd41adad1805d3176571f0044419d8150fc570625940db05e5cf83afa8647f"
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/sous-bois/visuel/s2300-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/sous-bois/visuel/s2300-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "eba24c9da0efd8150f9c25738e6b26dd03aa3b07507fb0476b12d038197556c3",
+      "presentationSHA256": "3736caf9f5c347c05e1f5f865bea069eeca613e9bf95650d48d44690e00d6c80"
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/sous-bois/visuel/s2300-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/sous-bois/visuel/s2300-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "4e599cbe7c1b60c761166b2c1a7f427e31c13e0cd322e57b96b588562acf6bb6",
+      "presentationSHA256": "3d6c1faa9e0830ce34ff63da841ab02053557d018bfc93ec592acc79f2498c59"
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/sous-bois/visuel/s5200-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/sous-bois/visuel/s5200-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "1f414a86765ca495ae70ee11daedab4f5b43608435598068fd77726be716910d",
+      "presentationSHA256": "78cde1550b0ed3cef8f0d41e5f2bb47120066521908d0972b861d793c1856986"
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/sous-bois/visuel/s5200-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/sous-bois/visuel/s5200-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "4c47faea5ae51cac910a491c80fb7efcaf13009a87cf6ab5f1bb90f62e1f21af",
+      "presentationSHA256": "47fb22a4d33a6dc9254dcda23edd02498f728ab1e749c8a1582addf0c260ba14"
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/sous-bois/visuel/s5200-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/sous-bois/visuel/s5200-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "5d4a7edcb9d50a1548097fbf2a59d0ff8e6222e6b699d373918f322aedcbdc68",
+      "presentationSHA256": "f4afa7f2cdfbe08b0ef4c5ecfc9e35378ed5675605568d73af2da8098e763ca4"
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/prairie-fleurie/visuel/s2300-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/prairie-fleurie/visuel/s2300-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "480a68f927e094dad9980a5dcb7e3ade5ce8598cc524a9578b75482004b50257",
+      "presentationSHA256": "6ddaf8c3487f12f069af7321547263897802ed0082185e6a9843636ff3f4e53a"
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/prairie-fleurie/visuel/s2300-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/prairie-fleurie/visuel/s2300-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "d79bb216a640048d2547357663d7ed27fafc2c4e51766b371d3c89c01edfb5f3",
+      "presentationSHA256": "9b7e768658ce1f6d1db6e263442478649141c074cb47d27af5b77c3b6bff182d"
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/prairie-fleurie/visuel/s2300-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/prairie-fleurie/visuel/s2300-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "46e58cbc2cf506fd13042421639c9a2150c2d022d98e74a610a40905db221293",
+      "presentationSHA256": "27b74f47002f8539b86028328926b1134b6b747ac2e69487c7c9ee85bf935f65"
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/prairie-fleurie/visuel/s5200-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/prairie-fleurie/visuel/s5200-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "df42a70c63a9f420188b6de7c00d18080b878d413ede2d83549f7cf137f7ccbe",
+      "presentationSHA256": "899c883889509146c84f094bfb38c39a663f37c0b2d11b33604783605d91b415"
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/prairie-fleurie/visuel/s5200-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/prairie-fleurie/visuel/s5200-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "579bede7a9ee2b77dbb51ba8d53c4027059440e5fa0b81665c142474bd635e8a",
+      "presentationSHA256": "73706f6198d9f999a86ed39a8cdbeeafb9d49ff7ce8b2c4ab84c2a097adcb8f6"
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/prairie-fleurie/visuel/s5200-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/prairie-fleurie/visuel/s5200-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "0f69c2e1349d8166aa1f709ec9e0ef9e213a51cd61089fb20cc544d9eaa96fb5",
+      "presentationSHA256": "a9a87069ddc5890157b0ba650181a20db46dbd33570d8c1945577a7d47b9fbe1"
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/longues-ombres/visuel/s2300-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/longues-ombres/visuel/s2300-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "69a11a12a1eb2307dad90ea499d72f6ba9df1bfe351c9628bf4e425d0992342c",
+      "presentationSHA256": "b9894f0c6ed49946f934125c125113a51305c862313e5781b69f6d4d19ffcd24"
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/longues-ombres/visuel/s2300-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/longues-ombres/visuel/s2300-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "2f391adfd8422aa23f513245515786c13573b6f2af90ce5b429cdc2a20619a7f",
+      "presentationSHA256": "50f32e5cb0caeb8ae001fa87aee57274c90fa01457a02fee70c77bab72bc0832"
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/longues-ombres/visuel/s2300-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/longues-ombres/visuel/s2300-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "e2fa4831705ff72fcbd867579e501d8b1a536429c2bde74fe4e7438c48da44db",
+      "presentationSHA256": "acfc044015d75233c5478adafa1f75af7bf76ea120dc48bd895c27516ab2b350"
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "toile": "../nature/longues-ombres/visuel/s5200-sec-poursuite/0000-toile.png",
+      "presentation": "../nature/longues-ombres/visuel/s5200-sec-poursuite/0000-presentation.png",
+      "toileSHA256": "dff18d2c007f5b7fb1d48db4336d88df4ad3e70107b7d4ed775f66c6315f05c7",
+      "presentationSHA256": "e9ba5c6b4f385e72468e3bed31bb69398537ee0c6f102e2184aa36425ac1f75d"
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "toile": "../nature/longues-ombres/visuel/s5200-sec-poursuite/0001-toile.png",
+      "presentation": "../nature/longues-ombres/visuel/s5200-sec-poursuite/0001-presentation.png",
+      "toileSHA256": "39281da376c191ebd3206469cda7dff5e1f0c31664019c8e02386afe643c930f",
+      "presentationSHA256": "7564605b6c5f635b470fd9fef18d228e4ce8df2ad6dd294db9de4b07ae4e78ab"
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "toile": "../nature/longues-ombres/visuel/s5200-sec-poursuite/0002-toile.png",
+      "presentation": "../nature/longues-ombres/visuel/s5200-sec-poursuite/0002-presentation.png",
+      "toileSHA256": "3f8ac0f9376c54ecf32d0940795dbc03dd8c7e3462c3e3969b2b1277966db719",
+      "presentationSHA256": "4d30c3d45b029f9eeb59724438aced4d29de7fa48a72198e06421412412b061c"
+    }
+  ],
+  "comparaisons": [
+    {
+      "nature": "clairieres",
+      "comparable": true,
+      "ecarts": [],
+      "axe": "nature",
+      "visuels": [
+        {
+          "id": "s2300-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0004620899612511817,
+                "max": 0.009429382499266503
+              },
+              "couleur": {
+                "moyenne": 0.000782545119641582,
+                "max": 0.020086333040683746
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0004385127665764253,
+                "max": 0.008130190225344225
+              },
+              "couleur": {
+                "moyenne": 0.0007059367399713685,
+                "max": 0.016912485582466164
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.00043540369339877444,
+                "max": 0.010103061018436776
+              },
+              "couleur": {
+                "moyenne": 0.0006505983290607082,
+                "max": 0.017143886966549005
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        },
+        {
+          "id": "s5200-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.004446762349404985,
+                "max": 0.089143540224917
+              },
+              "couleur": {
+                "moyenne": 0.0043931446011484954,
+                "max": 0.10548226643600639
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.003436786368896327,
+                "max": 0.06661481084198456
+              },
+              "couleur": {
+                "moyenne": 0.003498042724430686,
+                "max": 0.0822534602076262
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.002871573240254221,
+                "max": 0.03843774978050918
+              },
+              "couleur": {
+                "moyenne": 0.002761587007711986,
+                "max": 0.05216695501731433
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        }
+      ],
+      "cadences": [],
+      "performancesComparables": false,
+      "interpretation": "Les captures ont une trajectoire exacte. Les mesures réelles comparent une charge contrôlée, sans démontrer une causalité à elles seules."
+    },
+    {
+      "nature": "sous-bois",
+      "comparable": true,
+      "ecarts": [],
+      "axe": "nature",
+      "visuels": [
+        {
+          "id": "s2300-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0033252388665583415,
+                "max": 0.05169028849480933
+              },
+              "couleur": {
+                "moyenne": 0.007190890839679246,
+                "max": 0.08291666666668873
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.003181167855821347,
+                "max": 0.04775821323529361
+              },
+              "couleur": {
+                "moyenne": 0.007317212095580155,
+                "max": 0.07911980968860483
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0034629611319302836,
+                "max": 0.04297399120530865
+              },
+              "couleur": {
+                "moyenne": 0.007419280128218054,
+                "max": 0.07798803344867306
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        },
+        {
+          "id": "s5200-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0012849958085376586,
+                "max": 0.0359377033947923
+              },
+              "couleur": {
+                "moyenne": 0.002513116584094563,
+                "max": 0.0616320645905121
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0014761657351086022,
+                "max": 0.03789402151009991
+              },
+              "couleur": {
+                "moyenne": 0.0023012355785829255,
+                "max": 0.04932525951553876
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0021029301768712306,
+                "max": 0.03849528285045295
+              },
+              "couleur": {
+                "moyenne": 0.002072807324751464,
+                "max": 0.04700248756221548
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        }
+      ],
+      "cadences": [],
+      "performancesComparables": false,
+      "interpretation": "Les captures ont une trajectoire exacte. Les mesures réelles comparent une charge contrôlée, sans démontrer une causalité à elles seules."
+    },
+    {
+      "nature": "prairie-fleurie",
+      "comparable": true,
+      "ecarts": [],
+      "axe": "nature",
+      "visuels": [
+        {
+          "id": "s2300-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.004040942568169946,
+                "max": 0.054624239763547466
+              },
+              "couleur": {
+                "moyenne": 0.006477105152402446,
+                "max": 0.08088235294119839
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.004510050770737001,
+                "max": 0.056239616061134756
+              },
+              "couleur": {
+                "moyenne": 0.00685708067278454,
+                "max": 0.08404844290659902
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0050703151439984535,
+                "max": 0.05690279137831855
+              },
+              "couleur": {
+                "moyenne": 0.006915405028036071,
+                "max": 0.08468858131489687
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        },
+        {
+          "id": "s5200-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0021333418057627716,
+                "max": 0.03621535235586931
+              },
+              "couleur": {
+                "moyenne": 0.004831813769125518,
+                "max": 0.06174091695498726
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.002259211507678416,
+                "max": 0.038210358355285745
+              },
+              "couleur": {
+                "moyenne": 0.004649483884343832,
+                "max": 0.05399942329870894
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0028618229302727663,
+                "max": 0.03883803087503679
+              },
+              "couleur": {
+                "moyenne": 0.0044627424410769645,
+                "max": 0.05292603806225868
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        }
+      ],
+      "cadences": [],
+      "performancesComparables": false,
+      "interpretation": "Les captures ont une trajectoire exacte. Les mesures réelles comparent une charge contrôlée, sans démontrer une causalité à elles seules."
+    },
+    {
+      "nature": "longues-ombres",
+      "comparable": true,
+      "ecarts": [],
+      "axe": "nature",
+      "visuels": [
+        {
+          "id": "s2300-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0004246468054630922,
+                "max": 0.01114430728709137
+              },
+              "couleur": {
+                "moyenne": 0.0008561164854076199,
+                "max": 0.02354258121159547
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.00042921780270606505,
+                "max": 0.0071244992683638375
+              },
+              "couleur": {
+                "moyenne": 0.00080693926052902,
+                "max": 0.01691104382929426
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0004796739079122956,
+                "max": 0.008019170471173676
+              },
+              "couleur": {
+                "moyenne": 0.0008474420193464211,
+                "max": 0.017143886966549005
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        },
+        {
+          "id": "s5200-sec-poursuite",
+          "comparable": true,
+          "ecarts": [],
+          "differences": [
+            {
+              "image": 0,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.003569762862401958,
+                "max": 0.05703599480968957
+              },
+              "couleur": {
+                "moyenne": 0.004401122137654045,
+                "max": 0.058504901960789446
+              }
+            },
+            {
+              "image": 1,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.003225268484701317,
+                "max": 0.04805642142445449
+              },
+              "couleur": {
+                "moyenne": 0.0041203832218189955,
+                "max": 0.05427623990772973
+              }
+            },
+            {
+              "image": 2,
+              "vue": "scene",
+              "identique": false,
+              "luminance": {
+                "moyenne": 0.0029932522882901848,
+                "max": 0.04009999639561934
+              },
+              "couleur": {
+                "moyenne": 0.0038943074554781765,
+                "max": 0.059905565167248265
+              }
+            }
+          ],
+          "imagesComparees": "presentation-canvas-sans-HUD"
+        }
+      ],
+      "cadences": [],
+      "performancesComparables": false,
+      "interpretation": "Les captures ont une trajectoire exacte. Les mesures réelles comparent une charge contrôlée, sans démontrer une causalité à elles seules."
+    }
+  ],
+  "erreurs": [],
+  "performancesMateriellesQualifiees": false,
+  "limites": [
+    "Ce rapport ne remplace pas la préqualification obligatoire des sols, arbres et collisions par direction-nature.test.mjs dans le workflow du même commit.",
+    "Le verdict technique de présentation ne juge pas la qualité artistique.",
+    "Deux sous-séquences en été et au sec, pas un tour complet ni toutes les saisons."
+  ],
+  "valide": true,
+  "statut": "comparable-revue-artistique-requise"
+}

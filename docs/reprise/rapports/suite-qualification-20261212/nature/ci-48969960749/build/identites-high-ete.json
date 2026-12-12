@@ -1,0 +1,100 @@
+{
+  "prequalification": "nature-high-ete",
+  "circuitId": "forets-du-pacifique",
+  "graineCircuit": 11,
+  "options": {
+    "qualite": "high",
+    "saison": "ete",
+    "vegetation": true,
+    "vegetationQualite": "high",
+    "matieres": true,
+    "horizon": "complet",
+    "decorCinema": false,
+    "neigeVolume": true,
+    "decorProgressif": true,
+    "echelleBascule": 1,
+    "herbierWasm": true,
+    "solsProceduraux": true,
+    "pierresProcedurales": true,
+    "organique": true,
+    "public": true
+  },
+  "geometrieCircuitSHA256": "e6c75b4631437bb7e37a5fab22b9e958c95a6f25b8c7d38d2413d4cb3bc309ac",
+  "identites": [
+    "arbres",
+    "obstacles",
+    "mobilesPhysX",
+    "limites",
+    "geometrieSol",
+    "geometrieCircuit"
+  ],
+  "preuves": [
+    {
+      "nature": "origine",
+      "signature": "",
+      "arbresPhysiques": 1952,
+      "arbresSHA256": "9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453",
+      "obstaclesSHA256": "be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146",
+      "geometrieSolSHA256": "8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7",
+      "bosquetsDecoratifs": 6464,
+      "themes": [
+        "foret",
+        "pacifique"
+      ]
+    },
+    {
+      "nature": "clairieres",
+      "signature": "1.1/1.2/0.75/0.7/1.5",
+      "arbresPhysiques": 1952,
+      "arbresSHA256": "9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453",
+      "obstaclesSHA256": "be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146",
+      "geometrieSolSHA256": "8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7",
+      "bosquetsDecoratifs": 5262,
+      "themes": [
+        "foret",
+        "pacifique"
+      ]
+    },
+    {
+      "nature": "sous-bois",
+      "signature": "0.75/0.65/1.5/0.12/1.15",
+      "arbresPhysiques": 1952,
+      "arbresSHA256": "9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453",
+      "obstaclesSHA256": "be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146",
+      "geometrieSolSHA256": "8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7",
+      "bosquetsDecoratifs": 6424,
+      "themes": [
+        "foret",
+        "pacifique"
+      ]
+    },
+    {
+      "nature": "prairie-fleurie",
+      "signature": "1.35/1.8/0.65/0.45/1.25",
+      "arbresPhysiques": 1952,
+      "arbresSHA256": "9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453",
+      "obstaclesSHA256": "be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146",
+      "geometrieSolSHA256": "8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7",
+      "bosquetsDecoratifs": 5546,
+      "themes": [
+        "foret",
+        "pacifique"
+      ]
+    },
+    {
+      "nature": "longues-ombres",
+      "signature": "1.1/0.8/1.15/0.25/1.35",
+      "arbresPhysiques": 1952,
+      "arbresSHA256": "9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453",
+      "obstaclesSHA256": "be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146",
+      "geometrieSolSHA256": "8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7",
+      "bosquetsDecoratifs": 6056,
+      "themes": [
+        "foret",
+        "pacifique"
+      ]
+    }
+  ],
+  "valide": true,
+  "performancesMateriellesQualifiees": false
+}

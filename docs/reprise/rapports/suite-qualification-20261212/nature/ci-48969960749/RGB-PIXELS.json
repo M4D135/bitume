@@ -1,0 +1,307 @@
+{
+  "methode": "Décodage de chaque PNG avec tools/visuel-images.mjs puis comparaison exacte des trois canaux RGB de chaque pixel ; canal alpha compté séparément.",
+  "images": 30,
+  "valides": true,
+  "resultats": [
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "canauxToile": 4,
+      "canauxPresentation": 3,
+      "pixelsRGBDifferents": 0,
+      "ecartRGBMax": 0,
+      "alphaToileNonOpaque": 0
+    }
+  ]
+}

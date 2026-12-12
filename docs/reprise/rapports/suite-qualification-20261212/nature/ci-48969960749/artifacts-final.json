@@ -1,0 +1,137 @@
+{
+  "artifacts": [
+    {
+      "id": 16615415595,
+      "name": "nature-resultat-prairie-fleurie-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 12114145,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615415595",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615415595/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:50:55Z",
+      "expires_at": "2026-12-26T11:50:53Z",
+      "updated_at": "2026-12-12T11:50:55Z",
+      "digest": "sha256:80e2a82f826d245b62719011636dfa3461564c09533a3276f8a16195f38b0474",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    },
+    {
+      "id": 16615406071,
+      "name": "nature-resultat-longues-ombres-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 12001594,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615406071",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615406071/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:50:30Z",
+      "expires_at": "2026-12-26T11:50:27Z",
+      "updated_at": "2026-12-12T11:50:30Z",
+      "digest": "sha256:302a195c358565ef60e7eb6997ef64c2871f7160b99e391aa6ff8fe5b273b2a7",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    },
+    {
+      "id": 16615148230,
+      "name": "nature-comparaison-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 65103910,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615148230",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615148230/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:51:18Z",
+      "expires_at": "2026-12-26T11:51:15Z",
+      "updated_at": "2026-12-12T11:51:18Z",
+      "digest": "sha256:8a36b0c8c6f83f7d69a316b032a4eb485688ce16566b24324446b2cfc6620eea",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    },
+    {
+      "id": 16615107003,
+      "name": "nature-resultat-clairieres-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 11737626,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615107003",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615107003/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:46:28Z",
+      "expires_at": "2026-12-26T11:46:27Z",
+      "updated_at": "2026-12-12T11:46:28Z",
+      "digest": "sha256:7bc7dbe6e229b912199120c792a7aeedf8719b8b4e68393cf676ab49a1b99e56",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    },
+    {
+      "id": 16615077710,
+      "name": "nature-resultat-sous-bois-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 12001820,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615077710",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16615077710/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:47:40Z",
+      "expires_at": "2026-12-26T11:47:38Z",
+      "updated_at": "2026-12-12T11:47:40Z",
+      "digest": "sha256:07b4b987d7ba9029ff93f69081e6a400bb410ae030913015867d57e60ea8424a",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    },
+    {
+      "id": 16614783515,
+      "name": "nature-build-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 5428981,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16614783515",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16614783515/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:42:01Z",
+      "expires_at": "2026-12-26T11:42:00Z",
+      "updated_at": "2026-12-12T11:42:01Z",
+      "digest": "sha256:0785c809f6cc591e160be2e33bc053545b9dceac4776d07af9beb9ad0420f926",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    },
+    {
+      "id": 16614779223,
+      "name": "nature-resultat-origine-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "size_in_bytes": 11809225,
+      "url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16614779223",
+      "archive_download_url": "https://api.github.com/repos/M4D135/bitume/actions/artifacts/16614779223/zip",
+      "expired": false,
+      "created_at": "2026-12-12T11:46:28Z",
+      "expires_at": "2026-12-26T11:46:26Z",
+      "updated_at": "2026-12-12T11:46:28Z",
+      "digest": "sha256:a60b2bd3c406310517bf85d4832be86113bb89ed902f4891676ac1b5c328cd7e",
+      "workflow_run": {
+        "id": 48969960749,
+        "repository_id": 1455447967,
+        "head_repository_id": 1455447967,
+        "head_branch": "qualification/nature-dirigee-20261212",
+        "head_sha": "9efa46daaa835b08a54ac3e8ffded09781ea6194"
+      }
+    }
+  ]
+}

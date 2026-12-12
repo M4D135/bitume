@@ -1,0 +1,21 @@
+visuel s2300-sec-poursuite
+capture 1/3
+capture 3/3
+visuel s5200-sec-poursuite
+capture 1/3
+capture 3/3
+{
+  "statut": "sain",
+  "sortie": "/home/runner/work/bitume/bitume/qualification/nature/prairie-fleurie",
+  "build": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1",
+  "sequencesVisuelles": 2,
+  "images": 6,
+  "mesures": 0,
+  "qualifications": {
+    "sante": "sain",
+    "image": "revue-humaine-requise",
+    "cadence": "non-mesuree",
+    "performancesMateriellesQualifiees": false,
+    "memoire": "non-mesuree"
+  }
+}

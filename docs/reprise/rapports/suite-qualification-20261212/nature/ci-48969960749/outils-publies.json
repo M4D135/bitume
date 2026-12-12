@@ -1,0 +1,26 @@
+{
+  "commit": "9efa46daaa835b08a54ac3e8ffded09781ea6194",
+  "source": "nature-publish-manifest.json",
+  "fichiers": [
+    {
+      "path": "tools/qualification/sonde-webgpu.mjs",
+      "gitBlob": "865f59e23d877f2e6caa71fb913efb18de0edfcb",
+      "sha256": "c722d7d12d26a1c6e8dc9f30ed7486124b6acf1246f7a83a033fd20959d19b70"
+    },
+    {
+      "path": "tools/qualification/parcours-reference-modele.mjs",
+      "gitBlob": "5fc9ac60427112907135a46eb4f8b2c456dc5d30",
+      "sha256": "e64787601c913309fae1743ba50ee0813a5178b50c367bc0558fb93820ecdf55"
+    },
+    {
+      "path": "tools/qualification/parcours-reference.mjs",
+      "gitBlob": "06460364237cdd9cb536e766da1cc7f4ed3d03b1",
+      "sha256": "b10683da58322513ec6255c212ad625ec78a7837fc39905b75ed82ef7d599dcb"
+    },
+    {
+      "path": "tools/qualification/comparer-nature.mjs",
+      "gitBlob": "fb29063696e777a31f9fd0fb8336328eed4fd487",
+      "sha256": "501133538f9ac2d9025a51f45f15695ed7c2728dedb5b3d9eccbf307107f016e"
+    }
+  ]
+}

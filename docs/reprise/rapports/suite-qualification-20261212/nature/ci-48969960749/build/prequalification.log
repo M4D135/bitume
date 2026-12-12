@@ -1,0 +1,110 @@
+✔ options : dossiers explicites, aucun repli sur un préréglage ou dossier absent (1.747182ms)
+✔ contrat : deux poses high/été, cinq recettes et toutes les preuves sont exigées (16.382463ms)
+✔ agrégation réelle des fichiers : trente paires vérifiées, quatre comparaisons et galerie autonome (803.937523ms)
+✔ fichiers absents, PNG réencodé aux mêmes pixels, noir et autre HTML restent des échecs (778.070208ms)
+✔ témoin absent : rapport rouge conservé, aucune comparaison artificiellement réussie (520.608386ms)
+✔ capture par vrai transport pipe : sonde avant jeu/horloge, perte corrélée et fatal conservé (740.968874ms)
+✔ capture : diagnostic final indisponible ne remplace pas le fatal et garde le flux précoce (251.837707ms)
+capture 1/3
+capture 3/3
+✔ capture : preuve canvas hors des trois images, présentation comparée et visibilité restaurée (499.931586ms)
+capture 1/3
+capture 3/3
+✔ capture : perte du GPU après image et preuve valides empêche encore un résultat vert (529.230828ms)
+capture 1/3
+capture 3/3
+✔ capture : trois preuves liées à leurs images, même pas, exports distincts et HUD restauré (873.57228ms)
+✔ preuve par image : échec de capture conservé et aucune image suivante (345.075859ms)
+✔ preuve par image : échec de restauration conservé et aucune image suivante (377.248014ms)
+✔ preuve par image : échec de capture-et-restauration conservé et aucune image suivante (330.656191ms)
+capture 1/3
+capture 3/3
+✔ preuve par image : toileNoire ne passe pas grâce au screenshot historique (731.522444ms)
+capture 1/3
+capture 3/3
+✔ preuve par image : presentationNoire ne passe pas grâce au screenshot historique (751.298929ms)
+capture 1/3
+capture 3/3
+✔ preuve par image : la perte finale du périphérique invalide encore trois preuves valides (687.920422ms)
+✔ runner diagnostic : même scène complète dans les trois variantes, aucune option pour réduire le cas (1.989952ms)
+✔ runner diagnostic : avoir recueilli une trace ne valide jamais une capture échouée (1.960452ms)
+✔ CLI diagnostic : processus non nul et rapport conservé quand la capture échoue (260.922569ms)
+✔ sonde : this, arguments, GPUDevice résolu et retour de destroy sont conservés (3.799692ms)
+✔ sonde : exceptions synchrones et motifs de rejet natifs sont réémis sans substitution (2.352461ms)
+✔ sonde : deux périphériques restent distingués, une perte déjà résolue est observable sans destroy JS (1.383537ms)
+✔ sonde : temps réel capturé avant horloge déterministe et pile du véritable appelant (2.212622ms)
+✔ sonde : erreurs WebGPU observées sans annuler ni remplacer les observateurs du jeu (1.475623ms)
+✔ sonde : compteurs de saturation explicites, buffers et flux CDP bornés, installation idempotente (22.669277ms)
+✔ sonde : prototypes absents ou non modifiables déclarés sans casser la page (2.894416ms)
+✔ pas : export du canvas dans la tâche de soumission, puis attente réelle sans pas supplémentaire (1.12055ms)
+✔ pas : sans diagnostic, chemin synchrone et aucune lecture de queue ; rejet natif conservé avec attente (1.398238ms)
+✔ démarrage : l’attente optionnelle est appelée et terminée après chaque rAF de préparation (0.641374ms)
+✔ diagnostic fatal : panneau, séance et stats observés sans lire ni attendre une promesse lost (1.067814ms)
+✔ garde finale : perte tardive du périphérique courant refusée, anciens devices libérés ignorés (0.317682ms)
+✔ preuve canvas : le HUD blanc ne valide pas une toile noire ; canvas et présentation sont comparés (67.435724ms)
+✔ preuve canvas : isolation CSS réversible sans toucher au canvas ni à la simulation (4.243562ms)
+✔ preuve canvas : SHA-256 des fichiers complets distingue deux encodages des mêmes pixels (8.802182ms)
+✔ flux CDP : derniers événements sauvegardés même sans page, messages invalides et surcharge bornés (1.67322ms)
+✔ CLI : diagnostic explicite, drainage subordonné, circuit stable résolu dans le catalogue réel (1.91271ms)
+✔ comparaison A/B : sonde, drainage ou preuve par image différents rendent les captures non comparables (0.675734ms)
+✔ preuve par image : opt-in booléen, sonde exigée et protocole final distinct avant toute écriture (1.26992ms)
+✔ décodage des PNG RGB et RGBA avec les cinq filtres (3.899074ms)
+✔ captures tronquées ou formats inconnus refusés (1.16136ms)
+✔ les mesures portent sur la zone demandée, sans le reste de la page (1.212972ms)
+✔ alertes d’image noire, identique et de blocs fugitifs (3.382549ms)
+✔ comparaison avant/après : différences conservées, dérive des paramètres refusée (1.981224ms)
+✔ changement de GPU, de trajectoire ou disparition de J2 invalide la comparaison (0.602397ms)
+✔ les réglages effectifs et PhysX doivent correspondre, seul le décor peut varier (0.503056ms)
+✔ les paramètres de capture fixent taille, graine, qualité et budget de pas (1.592974ms)
+✔ l’horloge de capture contrôle chaque rAF sans falsifier performance.now (1.451717ms)
+✔ le démarrage asynchrone montre le titre sans séance avant d’autoriser la référence (2.280002ms)
+✔ un renderer créé sans démarrage terminé n’est jamais qualifié prêt (10.620284ms)
+✔ le crochet avant navigation est une fonction avant tout lancement de navigateur (1.296824ms)
+✔ les compteurs mobiles voient les appels natifs sans remplacer résultat, arguments ni exception (1.545994ms)
+✔ les recettes acceptent une mesure, un repli prudent ou un passage explicite et détectent les faux reçus (7.735789ms)
+{"nature":"longues-ombres","circuit":"forets-du-pacifique","arbresPhysiques":107,"obstaclesSHA256":"1ef9f979d04e6d9f26fb1a28c0c2e084ef94c59be5a5fae007e1a97e3b9c41fc","geometrieSolSHA256":"da7e2144ad4c0961a589a996c466f76fe6292ff8cce7be87543051429f034520","couleursOrigineSHA256":"1fd3c9df317ba89e9f9105bbafeca563e07d0338c823a87598063d54b8245b86","couleursDirigeesSHA256":"e5111477e57d122a2e5a50f46054ba9ce2961470e3f1ea532f6672f2ff8f394a","bosquetsOrigine":2472,"bosquetsDiriges":2264,"decoupesHerbier":1,"reprisesPalette":2}
+{"prequalification":"nature-high-ete","circuitId":"forets-du-pacifique","graineCircuit":11,"options":{"qualite":"high","saison":"ete","vegetation":true,"vegetationQualite":"high","matieres":true,"horizon":"complet","decorCinema":false,"neigeVolume":true,"decorProgressif":true,"echelleBascule":1,"herbierWasm":true,"solsProceduraux":true,"pierresProcedurales":true,"organique":true,"public":true},"geometrieCircuitSHA256":"e6c75b4631437bb7e37a5fab22b9e958c95a6f25b8c7d38d2413d4cb3bc309ac","identites":["arbres","obstacles","mobilesPhysX","limites","geometrieSol","geometrieCircuit"],"preuves":[{"nature":"origine","signature":"","arbresPhysiques":1952,"arbresSHA256":"9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453","obstaclesSHA256":"be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146","geometrieSolSHA256":"8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7","bosquetsDecoratifs":6464,"themes":["foret","pacifique"]},{"nature":"clairieres","signature":"1.1/1.2/0.75/0.7/1.5","arbresPhysiques":1952,"arbresSHA256":"9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453","obstaclesSHA256":"be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146","geometrieSolSHA256":"8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7","bosquetsDecoratifs":5262,"themes":["foret","pacifique"]},{"nature":"sous-bois","signature":"0.75/0.65/1.5/0.12/1.15","arbresPhysiques":1952,"arbresSHA256":"9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453","obstaclesSHA256":"be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146","geometrieSolSHA256":"8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7","bosquetsDecoratifs":6424,"themes":["foret","pacifique"]},{"nature":"prairie-fleurie","signature":"1.35/1.8/0.65/0.45/1.25","arbresPhysiques":1952,"arbresSHA256":"9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453","obstaclesSHA256":"be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146","geometrieSolSHA256":"8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7","bosquetsDecoratifs":5546,"themes":["foret","pacifique"]},{"nature":"longues-ombres","signature":"1.1/0.8/1.15/0.25/1.35","arbresPhysiques":1952,"arbresSHA256":"9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453","obstaclesSHA256":"be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146","geometrieSolSHA256":"8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7","bosquetsDecoratifs":6056,"themes":["foret","pacifique"]}],"valide":true,"performancesMateriellesQualifiees":false}
+✔ champ historique : 7 140 échantillons identiques au bit pour tous les réglages neutres (64.651998ms)
+✔ réglages : bornes, erreurs explicites, signatures canoniques et recettes immuables (1.268379ms)
+✔ champs dirigés : déterminisme, continuité et habitats bornés avec sortie scellée réutilisée (138.458574ms)
+✔ champs dirigés : commandes indépendantes et clairières spatiales, sans coutures de fenêtre (36.174989ms)
+✔ Longues Ombres : direction visible, solides exacts, cache de palette borné et retour origine exact (5882.893921ms)
+✔ préqualification visuelle Longues Ombres : cinq préréglages high/été, vrais sols et solides identiques (5752.582594ms)
+✔ pipe : réponses fragmentées jusque dans un caractère UTF-8, événements et ordre indépendant (2.896097ms)
+✔ pipe : une erreur CDP rejette sa commande sans perdre les suivantes (0.670517ms)
+✔ pipe : délai borné, réponse tardive ignorée et fermeture de toutes les attentes (11.736446ms)
+✔ pipe : flux corrompu ou message excessif échouent sans attendre un timeout (0.549456ms)
+✔ pipe : erreur d’écriture et paramètres invalides rendent une erreur bornée (0.964946ms)
+✔ pipe : un délai négatif est refusé avant toute écriture (0.335489ms)
+✔ lanceur : aucun argument port DevTools ne peut être ajouté (0.532905ms)
+✔ lanceur : attache à la page, session, exceptions et fermeture par tubes (faux processus, aucun socket) (29.355957ms)
+visuel s2300-sec-poursuite
+✔ protocole : identifiant pilote, deux secteurs, quatre couples et qualité fixe (1.63084ms)
+✔ options : page locale, bornes, doublons et conditions explicites (0.813924ms)
+✔ profil fenetre-blit : présentation explicite, visuel seulement et défaut standard inchangé (0.653999ms)
+✔ référence : des paramètres demandés ne suffisent pas si le jeu a installé autre chose (0.351753ms)
+✔ santé : refus explicite d’une mauvaise scène, F1 absente, perte GPU ou nature non construite (0.555332ms)
+✔ captures : mouvement et vues doivent être prouvés, alertes visuelles restent à examiner (0.913825ms)
+✔ preuves de toile : chaque image possède sa présentation, même pas et pièces distinctes (3.81747ms)
+✔ cadence : seules les images principales déterminent le respect du budget (0.55057ms)
+✔ cadence : glaces exigées après chauffe, sans faux refus avant le premier rendu (0.44894ms)
+✔ cadence : logiciel, fenêtre cachée, headless ou échantillon court ne qualifient jamais le GPU matériel (0.459623ms)
+✔ cadence : GPU identifié et logiciel explicitement faux sont nécessaires à toute qualification (0.381146ms)
+✔ verdict global : un dépassement du budget est un refus, même si la course est saine (0.910456ms)
+✔ cadence : interruption, zéro rendu, mauvaise horloge, état non restauré sont des échecs (0.421249ms)
+✔ mémoire : valeur absente différente de zéro, croissance suspecte distincte d’une fuite prouvée (0.288277ms)
+✔ comparaison : seul le build peut changer sans changer le protocole (3.215297ms)
+✔ comparaison : mouvement, rétros et GPU incompatibles sont détectés (2.854955ms)
+✔ comparaison nature : variation annoncée seule ; aucune exemption de météo ou trajectoire (1.598184ms)
+✔ comparaison nature : même HTML obligatoire et pixels comparés issus de chaque présentation prouvée (3.241671ms)
+✔ exécuteur : transporte le profil et l’ID stable, refuse une preuve oubliée sans lancer la pose suivante (27.365165ms)
+✔ comparaison : preuve vide ou cadence sous logiciel ne donnent aucune fausse conclusion de performance (1.370516ms)
+✔ observation sérialisée : lit le décor réel, pas une recette seulement annoncée (1.404647ms)
+ℹ tests 87
+ℹ suites 0
+ℹ pass 87
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12332.943281

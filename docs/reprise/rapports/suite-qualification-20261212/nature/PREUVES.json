@@ -1,0 +1,103 @@
+{
+  "format": "bitume-nature-qualification-outils",
+  "date": "2026-12-12",
+  "etat": "outils-prequalifies-captures-CI-a-produire",
+  "environnement": {
+    "node": "v24.24.0",
+    "baseGit": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+    "espace": "bitume-suite avec fusion locale FERRO .55 et changements d'outils non committés"
+  },
+  "tests": [
+    {
+      "commande": "node --test --test-concurrency=1 verifications/parcours-reference.test.mjs verifications/comparer-nature.test.mjs",
+      "reussis": 26,
+      "echecs": 0,
+      "ignores": 0,
+      "dureeMs": 2589.121495
+    },
+    {
+      "commande": "node --test --test-concurrency=1 verifications/direction-nature.test.mjs",
+      "reussis": 6,
+      "echecs": 0,
+      "ignores": 0,
+      "dureeMs": 15973.021691
+    }
+  ],
+  "correctionDuTest": "Le premier passage high/été a refusé les bosquets avant leur préparation différée. Le test appelle désormais preparerDetail() sur les lots non forestiers comme installer(), avant de contrôler leur présence et les identités ; aucun réglage ni aucune assertion n'a été réduit.",
+  "comparaison": {
+    "circuitId": "forets-du-pacifique",
+    "graineCircuit": 11,
+    "graineReference": 17017,
+    "departs": [
+      2300,
+      5200
+    ],
+    "saison": "ete",
+    "moment": "jour",
+    "meteo": "sec",
+    "vue": "poursuite",
+    "qualite": "high",
+    "dimensions": [
+      960,
+      540
+    ],
+    "chauffeImages": 4,
+    "imagesParPose": 3,
+    "pas": 0.05,
+    "vitesseInitiale": 44,
+    "imagesComparees": 30,
+    "piecesPreuvePNG": 60,
+    "capturesContextePNG": 30,
+    "profil": "fenetre-blit",
+    "aucunPasSupplementaire": true
+  },
+  "identites": {
+    "controlesExacts": [
+      "arbres",
+      "obstacles",
+      "mobilesPhysX",
+      "limites",
+      "geometrieSol",
+      "geometrieCircuit"
+    ],
+    "qualite": "high",
+    "saison": "ete",
+    "vegetationQualite": "high",
+    "horizon": "complet",
+    "decorProgressif": true,
+    "decorCinema": false,
+    "herbierWasm": true,
+    "plafondArbresArtificiel": false,
+    "arbresPhysiquesParPreset": 1952,
+    "arbresSHA256": "9d416d19ea8d6345d764d7486ce81d717255785c2e194cfe0e059e8dc9b6e453",
+    "obstaclesSHA256": "be45a42044a55e5e2ba83e1445bdb1c33bc899edbb736fda70ecb7b921914146",
+    "geometrieSolSHA256": "8c007547ec8f9284cbb1c2d57885e0e720318bc7f3dda29aabcf456180ea6bd7",
+    "geometrieCircuitSHA256": "e6c75b4631437bb7e37a5fab22b9e958c95a6f25b8c7d38d2413d4cb3bc309ac",
+    "themes": [
+      "foret",
+      "pacifique"
+    ],
+    "bosquetsDecoratifs": {
+      "origine": 6464,
+      "clairieres": 5262,
+      "sous-bois": 6424,
+      "prairie-fleurie": 5546,
+      "longues-ombres": 6056
+    }
+  },
+  "fichiersSHA256": {
+    "tools/qualification/parcours-reference-modele.mjs": "e64787601c913309fae1743ba50ee0813a5178b50c367bc0558fb93820ecdf55",
+    "tools/qualification/parcours-reference.mjs": "b10683da58322513ec6255c212ad625ec78a7837fc39905b75ed82ef7d599dcb",
+    "tools/qualification/comparer-nature.mjs": "501133538f9ac2d9025a51f45f15695ed7c2728dedb5b3d9eccbf307107f016e",
+    "verifications/parcours-reference.test.mjs": "b04d1aca905f186ac47317259b497ec81a5d23722623613bc65f333bb3fa6080",
+    "verifications/comparer-nature.test.mjs": "99c4ea935bda7d2860eb1cf1a080b32c57d8457fe260b5d6751e1c09b6552cd7",
+    "verifications/direction-nature.test.mjs": "97d87e3fb472a1c349090da6278fd153c963a062270e189e4b6af48a5ac60eca"
+  },
+  "exclusions": [
+    "aucun navigateur lancé pour ce lot",
+    "aucune performance matérielle qualifiée",
+    "aucun runtime ou moteur modifié",
+    "aucune modification des lots Spark A/B/C",
+    "aucun commit, publication ou déploiement par cet agent"
+  ]
+}

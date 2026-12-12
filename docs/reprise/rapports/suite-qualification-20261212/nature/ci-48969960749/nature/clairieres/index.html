@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BITUME — parcours Longues Ombres</title><style>:root{color-scheme:dark;font:16px system-ui;background:#111720;color:#e5eaf2}body{max-width:1100px;margin:32px auto;padding:0 20px;line-height:1.55}a{color:#a6ceff}table{border-collapse:collapse;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #3b4658}code,pre{overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#202938;padding:18px}h2{margin-top:32px}</style>
+  <h1>Longues Ombres · protocole 1</h1><p><strong>sain</strong> · <a href="rapport.json">Rapport JSON complet</a></p>
+  <p>Santé : sain · Cadence : non-mesuree · Image : revue humaine requise.</p>
+  <p>Deux sous-séquences du circuit pilote ; ni un tour complet ni la totalité du catalogue. Véhicule : F1. Build SHA-256 : <code>62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1</code>.</p>
+  <h2>Images déterministes</h2><p>Contrôle du parcours, des vues, des rétroviseurs et des erreurs. Aucune cadence matérielle ne se déduit de ces captures. Une revue humaine de l’image reste nécessaire.</p>
+  <table><tr><th>Séquence</th><th>Santé</th><th>Preuves</th></tr><tr><td>s2300-sec-poursuite</td><td>sain</td><td><a href="visuel/s2300-sec-poursuite/index.html">Galerie</a> · 3 images · 0 alertes<br><a href="visuel/s2300-sec-poursuite/0000-presentation.png">Présentation 1</a> · <a href="visuel/s2300-sec-poursuite/0000-toile.png">canvas</a> · <a href="visuel/s2300-sec-poursuite/0001-presentation.png">Présentation 2</a> · <a href="visuel/s2300-sec-poursuite/0001-toile.png">canvas</a> · <a href="visuel/s2300-sec-poursuite/0002-presentation.png">Présentation 3</a> · <a href="visuel/s2300-sec-poursuite/0002-toile.png">canvas</a></td></tr><tr><td>s5200-sec-poursuite</td><td>sain</td><td><a href="visuel/s5200-sec-poursuite/index.html">Galerie</a> · 3 images · 0 alertes<br><a href="visuel/s5200-sec-poursuite/0000-presentation.png">Présentation 1</a> · <a href="visuel/s5200-sec-poursuite/0000-toile.png">canvas</a> · <a href="visuel/s5200-sec-poursuite/0001-presentation.png">Présentation 2</a> · <a href="visuel/s5200-sec-poursuite/0001-toile.png">canvas</a> · <a href="visuel/s5200-sec-poursuite/0002-presentation.png">Présentation 3</a> · <a href="visuel/s5200-sec-poursuite/0002-toile.png">canvas</a></td></tr></table>
+  <h2>Cadence réelle et endurance</h2><p>Les temps sont ceux de rAF et des rendus principaux. Le seuil matériel exige une fenêtre visible, un GPU matériel et un échantillon suffisant. Les cycles réutilisent une page unique.</p>
+  <table><tr><th>Séquence / cycle</th><th>Santé</th><th>Rendu principal / matériel</th></tr></table>
+  <h2>Mémoire et limites</h2><pre>{
+  &quot;memoire&quot;: null,
+  &quot;limites&quot;: [
+    &quot;Deux sous-séquences du circuit pilote ; ni un tour complet ni la totalité du catalogue.&quot;,
+    &quot;Les captures commandées ne mesurent pas les performances.&quot;,
+    &quot;Le rendu logiciel et le navigateur sans fenêtre ne qualifient pas les performances matérielles.&quot;,
+    &quot;Les rétroviseurs sont requis en cockpit ; la poursuite peut naturellement les masquer.&quot;,
+    &quot;La mémoire relevée est le tas JavaScript, sans mesure de VRAM ni preuve automatique d’absence de fuite.&quot;,
+    &quot;Son, commandes physiques, confort de conduite humain et réseau multijoueur restent hors de ce protocole.&quot;
+  ],
+  &quot;erreurs&quot;: []
+}</pre>
+  
+  <details><summary>Contexte et versions</summary><pre>{
+  &quot;versions&quot;: {
+    &quot;jeu&quot;: &quot;V0.2.465&quot;,
+    &quot;moteur&quot;: &quot;0.3.55&quot;,
+    &quot;physique&quot;: &quot;p64&quot;,
+    &quot;physx&quot;: {
+      &quot;ready&quot;: true,
+      &quot;version&quot;: &quot;5.12.0&quot;,
+      &quot;worlds&quot;: 1,
+      &quot;queryCount&quot;: 120
+    },
+    &quot;vehicule&quot;: &quot;monoplace&quot;
+  },
+  &quot;source&quot;: {
+    &quot;commit&quot;: &quot;9efa46daaa835b08a54ac3e8ffded09781ea6194&quot;,
+    &quot;modifications&quot;: [
+      &quot;?? qualification/&quot;
+    ]
+  },
+  &quot;contexte&quot;: {
+    &quot;systeme&quot;: &quot;linux&quot;,
+    &quot;architecture&quot;: &quot;x64&quot;,
+    &quot;machine&quot;: &quot;runnervm5g69j&quot;,
+    &quot;node&quot;: &quot;v24.22.3&quot;,
+    &quot;chrome&quot;: &quot;/usr/bin/google-chrome&quot;,
+    &quot;transport&quot;: &quot;pipe&quot;,
+    &quot;page&quot;: &quot;file&quot;,
+    &quot;fenetre&quot;: true
+  },
+  &quot;configuration&quot;: {
+    &quot;mode&quot;: &quot;visuel&quot;,
+    &quot;taille&quot;: [
+      960,
+      540
+    ],
+    &quot;qualite&quot;: &quot;high&quot;,
+    &quot;angle&quot;: &quot;swiftshader&quot;,
+    &quot;fenetre&quot;: true,
+    &quot;images&quot;: 3,
+    &quot;pas&quot;: 0.05,
+    &quot;chauffeImages&quot;: 4,
+    &quot;duree&quot;: 20,
+    &quot;chauffe&quot;: 2,
+    &quot;cycles&quot;: 3,
+    &quot;seuils&quot;: {
+      &quot;p95&quot;: 16.666666666666668,
+      &quot;pire&quot;: 50
+    },
+    &quot;profilCapture&quot;: &quot;fenetre-blit&quot;,
+    &quot;configurationPresentation&quot;: &quot;swiftshader-vulkan-blit&quot;,
+    &quot;diagnosticWebGPU&quot;: true,
+    &quot;attendreGPUParPas&quot;: false,
+    &quot;preuveToileParImage&quot;: true
+  }
+}</pre></details></html>

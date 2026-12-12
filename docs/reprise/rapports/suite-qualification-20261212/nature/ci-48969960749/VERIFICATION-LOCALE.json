@@ -1,0 +1,484 @@
+{
+  "run": 48969960749,
+  "commit": "9efa46daaa835b08a54ac3e8ffded09781ea6194",
+  "artefacts": [
+    {
+      "id": 16615415595,
+      "nom": "nature-resultat-prairie-fleurie-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "80e2a82f826d245b62719011636dfa3461564c09533a3276f8a16195f38b0474",
+      "octets": 12114145,
+      "conforme": true
+    },
+    {
+      "id": 16615406071,
+      "nom": "nature-resultat-longues-ombres-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "302a195c358565ef60e7eb6997ef64c2871f7160b99e391aa6ff8fe5b273b2a7",
+      "octets": 12001594,
+      "conforme": true
+    },
+    {
+      "id": 16615148230,
+      "nom": "nature-comparaison-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "8a36b0c8c6f83f7d69a316b032a4eb485688ce16566b24324446b2cfc6620eea",
+      "octets": 65103910,
+      "conforme": true
+    },
+    {
+      "id": 16615107003,
+      "nom": "nature-resultat-clairieres-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "7bc7dbe6e229b912199120c792a7aeedf8719b8b4e68393cf676ab49a1b99e56",
+      "octets": 11737626,
+      "conforme": true
+    },
+    {
+      "id": 16615077710,
+      "nom": "nature-resultat-sous-bois-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "07b4b987d7ba9029ff93f69081e6a400bb410ae030913015867d57e60ea8424a",
+      "octets": 12001820,
+      "conforme": true
+    },
+    {
+      "id": 16614783515,
+      "nom": "nature-build-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "0785c809f6cc591e160be2e33bc053545b9dceac4776d07af9beb9ad0420f926",
+      "octets": 5428981,
+      "conforme": true
+    },
+    {
+      "id": 16614779223,
+      "nom": "nature-resultat-origine-9efa46daaa835b08a54ac3e8ffded09781ea6194",
+      "sha256": "a60b2bd3c406310517bf85d4832be86113bb89ed902f4891676ac1b5c328cd7e",
+      "octets": 11809225,
+      "conforme": true
+    }
+  ],
+  "sourcesIndividuellesIdentiquesArtefactFinal": true,
+  "rapportsCIetLocalIdentiquesHorsDate": true,
+  "pngConserves": 90,
+  "preuves": [
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "origine",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "clairieres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "sous-bois",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "prairie-fleurie",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s2300-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 0,
+      "temps": 0.25,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 1,
+      "temps": 0.3,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    },
+    {
+      "nature": "longues-ombres",
+      "sequence": "s5200-sec-poursuite",
+      "image": 2,
+      "temps": 0.35,
+      "valide": true,
+      "erreurs": [],
+      "ecart": {
+        "moyenne": 0,
+        "max": 0
+      },
+      "noirToile": 0,
+      "noirPresentation": 0
+    }
+  ],
+  "images": 30,
+  "comparaisons": 4,
+  "erreurs": [],
+  "buildSHA256": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1"
+}
