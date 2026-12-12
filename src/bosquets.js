@@ -238,7 +238,11 @@
   // superficielle du descripteur garde la même fonction, donc le même semis.
   const ETATS_PROGRESSIFS=new WeakMap();
   function nouveauGroupe(progressif, leger, palettes) {
-    const lot={objets:[],loin:[],centre:[0,0,0],rayon:0,portee:Infinity,bascule:110,
+    // Lot fluidité 1080p/pluie (12/12/2026, candidat mesurable Codex/David) : les bosquets basculent
+    // vers la forme lointaine à 75 m au lieu de 110 m — même population, même art proche (< 75 m),
+    // triangles réduits dans la bande 75–110 m ; pixels qualifiés au M5 par Codex, grain contrôlé par
+    // David sur captures à poses identiques. Knob isolé pour l'A/B, réversible d'un nombre.
+    const lot={objets:[],loin:[],centre:[0,0,0],rayon:0,portee:Infinity,bascule:75,
       lodReferenceFov:60,lodReferenceHeight:1080,arbres:true,bosquets:true};
     const groupe={lot,semis:progressif?[]:null,enveloppes:progressif?null:[]};
     if (progressif) {
