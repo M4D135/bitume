@@ -1573,7 +1573,7 @@
       point[0] = p.x; point[1] = p.y + .65; point[2] = p.z;
       const voiture = S.course.voitures[k], vitesse = voiture.etat.v;
       const abri = sousLaVoute(S.course.c, point) || (eau > 0 && B.meteo.abriCouverts(S.course.c, point, S.course.physique));
-      if (etat) B.eauCarrosserie.mettreAJour(etat, dt, meteo, vitesse, abri, S.eauCarrosserieTemps, p);
+      if (etat) B.eauCarrosserie.mettreAJour(etat, dt, meteo, vitesse, abri, S.eauCarrosserieTemps, p, true);
       if (!verre) continue;
       const depot = abri || !(dosage > 0) ? 0 : Math.min(1, neige * dosage);
       const avantNeige = verre.neige || 0;

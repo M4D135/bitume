@@ -48,10 +48,14 @@ test('mise à jour commune : pluie reçue par voiture, toit propre à sa pose et
 test('cockpit, extérieur et rétros reposent les mêmes gouttes ; distance et qualité bornent leur coût', () => {
   const S = seance(), e = S.modeles[0].eauCarrosserie, ev = { p: [0, 0, 0], cap: .8, tangage: .1, roulis: -.05, v: 35 };
   for (let n = 0; n < 120; n++) raccord.majEauCarrosserie(S, poses, 1 / 60, { pluie: 1 });
-  const avant = etatPhysique(e), point = e.gouttes[0].objet.p, rotation = e.gouttes[0].objet.r;
+  const point = e.gouttes[0].objet.p, rotation = e.gouttes[0].objet.r;
   const sortie = [], matrice = V.poser(S.modeles[0], ev, sortie, { detail: 'complet' });
   sortie.length = 0;
   raccord.poserEauCarrosserie(S, 0, ev, sortie, 'complet', false, matrice, 1, .4, 900, 'high');
+  // Matérialisation différée au premier ajouter (lot fluidité 12/12) : l'état de référence des
+  // perles est pris après cette première matérialisation — les posers suivantes ne doivent rien
+  // changer au-delà (c'est ce que vérifie la ligne finale).
+  const avant = etatPhysique(e);
   assert(sortie.length > 0 && sortie.length <= 192);
   const dehors = sortie.map(o => [o, [...o.p], [...o.r], [...o.s]]);
   sortie.length = 0;
@@ -66,6 +70,46 @@ test('cockpit, extérieur et rétros reposent les mêmes gouttes ; distance et q
   raccord.poserEauCarrosserie(S, 0, ev, sortie, 'complet', false, matrice, 100, .4, 80, 'high');
   assert.equal(sortie.length, 0, 'les perles sous-pixel ne sont pas envoyées aux petites glaces');
   assert.equal(etatPhysique(e), avant); assert.strictEqual(e.gouttes[0].objet.p, point); assert.strictEqual(e.gouttes[0].objet.r, rotation);
+});
+
+test('matérialisation différée : état identique à l\'eager sur trajectoire humide puis séchage, matérialisation unique partagée entre vues', () => {
+  const ev = { p: [0, 0, 0], cap: .8, tangage: .1, roulis: -.05, v: 35 };
+  const poser = S => { const s = [], m = V.poser(S.modeles[0], ev, s, { detail: 'complet' }); s.length = 0; raccord.poserEauCarrosserie(S, 0, ev, s, 'complet', false, m, 1, .4, 900, 'high'); return s; };
+  const eager = seance();
+  for (let n = 0; n < 90; n++) { raccord.majEauCarrosserie(eager, poses, 1 / 60, { pluie: 1 }); poser(eager); }
+  for (let n = 0; n < 60; n++) { raccord.majEauCarrosserie(eager, poses, 1 / 60, { pluie: 0 }); poser(eager); }
+  const lazy = seance();
+  for (let n = 0; n < 90; n++) raccord.majEauCarrosserie(lazy, poses, 1 / 60, { pluie: 1 });
+  for (let n = 0; n < 60; n++) raccord.majEauCarrosserie(lazy, poses, 1 / 60, { pluie: 0 });
+  const s0 = poser(lazy);
+  const e = lazy.modeles[0].eauCarrosserie;
+  assert.deepEqual(etatPhysique(e), etatPhysique(eager.modeles[0].eauCarrosserie),
+    'la matérialisation différée aboutit au même état que la matérialisation à chaque frame');
+  assert.equal(e.perlesDirty, false, 'l\'indicateur est vidé par le premier ajouter');
+  const s1 = poser(lazy);
+  assert.equal(s1.length, s0.length, 'la deuxième vue partage la même matérialisation');
+  // Retour au sec : humidité nulle, perles désactivées et remises à leur attache d'origine.
+  for (let n = 0; n < 200 && e.humide > 0; n++) raccord.majEauCarrosserie(lazy, poses, 0.5, { pluie: 0 });
+  assert.equal(e.humide, 0, 'séchage complet');
+  assert.equal(e.actives, 0, 'perles désactivées');
+  for (let i = 0; i < e.gouttes.length; i += 17) assert.equal(e.gouttes[i].u, e.gouttes[i].u0, 'attache d\'origine restaurée');
+});
+
+test('appelants directs : comportement eager par défaut, différée seulement à la demande', () => {
+  const ev = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, v: 35 };
+  const direct = seance(), différé = seance();
+  const ed = direct.modeles[0].eauCarrosserie, ef = différé.modeles[0].eauCarrosserie;
+  let t = 0;
+  for (let n = 0; n < 30; n++) { t += 1 / 60; E.mettreAJour(ed, 1 / 60, { pluie: 1 }, 35, false, t, ev); }
+  assert.equal(ed.perlesDirty, false, 'défaut : matérialisée dans la même frame');
+  assert(ed.gouttes[0].force > 0, 'défaut : perles matérialisées');
+  const attendu = etatPhysique(ed);
+  for (let n = 0; n < 30; n++) { t += 1 / 60; E.mettreAJour(ef, 1 / 60, { pluie: 1 }, 35, false, t, ev, true); }
+  assert.equal(ef.perlesDirty, true, 'à la demande : indicateur posé, perles non matérialisées');
+  assert.equal(ef.gouttes[0].force, 0, 'à la demande : pas de force avant l\'ajouter');
+  const sortie = [], m = V.poser(différé.modeles[0], ev, sortie, { detail: 'complet' }); sortie.length = 0;
+  E.ajouter(sortie, ev, ef, 'complet');
+  assert.deepEqual(etatPhysique(ef), attendu, 'différée puis matérialisée : même état que l\'eager direct');
 });
 
 test('carrosserie sèche : horloge unique conservée sans accès aux 192 perles invisibles', () => {
