@@ -130,7 +130,9 @@
     const faces = [];
     const detail = niveau === 2;
     const nbFrondes = niveau === 0 ? 6 : 11;
-    const nbPaires = niveau === 0 ? 2 : detail ? 9 : 5;
+    // Contour constant (David, 12/12/2026) : le lointain (niveau 1) garde les neuf paires de folioles du proche,
+    // à la même place et de même portée ; chacune n'y garde que sa pointe et son bord extérieur.
+    const nbPaires = niveau === 0 ? 2 : 9;
     const rachisSegs = niveau === 0 ? 1 : detail ? 6 : 3;
 
     for (let j = 0; j < nbFrondes; j++) {
@@ -169,8 +171,8 @@
       for (let k = 0; k < nbPaires; k++) {
         const t = 0.12 + (k / nbPaires) * 0.84;
         const env = Math.sin(Math.PI * ((k + 0.5) / nbPaires));
-        const len = (detail ? 0.14 : 0.13) * (0.35 + 0.65 * env);
-        const halfW = (detail ? 0.014 : 0.022) * (0.45 + 0.55 * env);
+        const len = (niveau === 0 ? 0.13 : 0.14) * (0.35 + 0.65 * env);
+        const halfW = (niveau === 0 ? 0.022 : 0.014) * (0.45 + 0.55 * env);
         const dt = 0.028;
 
         for (const sens of [-1, 1]) {
@@ -184,6 +186,9 @@
             tri(faces, baseA, bord, pli, true);
             tri(faces, baseA, pli, baseB, true);
             tri(faces, bord, tip, pli, true);
+          } else if (niveau === 1) {
+            const bord = pos(t, sens * len * .40, -halfW - len * .08);
+            tri(faces, bord, tip, baseB, true);
           } else {
             tri(faces, baseA, tip, baseB, true);
           }
@@ -230,7 +235,9 @@
 
   function arbuste(detail, variante = 0) {
     const faces = [];
-    const nbRameaux = detail ? 9 : 5;
+    // Contour constant (David, 12/12/2026) : le lointain garde les neuf rameaux, leurs tiges et leurs feuilles
+    // extrêmes au même endroit que le proche ; seules les feuilles intérieures disparaissent au loin.
+    const nbRameaux = 9;
 
     for (let r = 0; r < nbRameaux; r++) {
       const a = r * 2.39996 + variante * .83;
@@ -238,7 +245,7 @@
       const si = Math.sin(a);
       const incl = 0.16 + ((r + variante) % 3) * 0.11;
       const h = 0.34 + ((r + variante) % 3) * 0.14;
-      const w = detail ? 0.016 : 0.022;
+      const w = 0.016;
 
       const b0 = pt(-w * si, -0.48, w * co);
       const b1 = pt(w * si, -0.48, -w * co);
@@ -246,7 +253,7 @@
       const t0 = pt(incl * co - w * 0.4 * si, -0.48 + h, incl * si + w * 0.4 * co);
       quad(faces, b0, b1, t1, t0, true);
 
-      const nbFeuilles = detail ? 6 : 3;
+      const nbFeuilles = 6;
       for (let f = 0; f < nbFeuilles; f++) {
         const frac = 0.35 + (f / nbFeuilles) * 0.65;
         const fa = a + (f % 2 === 0 ? 1 : -1) * (0.7 + f * 0.25);
@@ -255,20 +262,17 @@
         const cx = incl * frac * co;
         const cy = -0.48 + h * frac;
         const cz = incl * frac * si;
-        const flen = detail ? 0.15 : 0.18;
-        const fw = detail ? 0.065 : 0.08;
+        const flen = 0.15;
+        const fw = 0.065;
 
         const pBase = pt(cx, cy, cz);
         const pG = pt(cx + flen * 0.45 * fco - fw * fsi, cy + 0.04, cz + flen * 0.45 * fsi + fw * fco);
         const pD = pt(cx + flen * 0.45 * fco + fw * fsi, cy + 0.04, cz + flen * 0.45 * fsi - fw * fco);
         const pTip = pt(cx + flen * fco, cy - 0.02, cz + flen * fsi);
 
-        if (detail) {
-          tri(faces, pBase, pG, pTip, true);
-          tri(faces, pBase, pTip, pD, true);
-        } else {
-          tri(faces, pBase, pG, pTip, true);
-        }
+        // Au loin, chaque feuille garde sa pointe et ses deux bords : seul le talon, collé à la tige, disparaît.
+        if (detail) { tri(faces, pBase, pG, pTip, true); tri(faces, pBase, pTip, pD, true); }
+        else tri(faces, pG, pTip, pD, true);
       }
     }
     return faces;

@@ -304,12 +304,11 @@
         const b = j * PI2 / 6 + a;
         return [sommet[0] + Math.cos(b) * rayon, sommet[1] + .015, sommet[2] + Math.sin(b) * rayon];
       };
-      // La corolle rejoint la hampe et le cœur conserve sa hauteur aux deux résolutions.
-      const petales = proche ? 6 : 3;
-      for (let j = 0; j < petales; j++) {
-        const pas=6/petales;
-        triangle(tri,sommet,pointe(pas*j),pointe(pas*((j+1)%petales)),true);
-      }
+      // La corolle rejoint la hampe et le cœur conserve sa hauteur aux deux résolutions. Contour constant
+      // (David, 12/12/2026) : au loin, les six pointes restent en place ; l'éventail perd son centre et sa face
+      // inférieure, qu'une fleur de 20 à 35 cm ne montre jamais à une caméra placée au-dessus d'elle.
+      if (proche) for (let j = 0; j < 6; j++) triangle(tri, sommet, pointe(j), pointe((j + 1) % 6), true);
+      else for (let j = 1; j < 5; j++) triangle(tri, pointe(0), pointe(j + 1), pointe(j));
       const coeur = [sommet[0], sommet[1] + .05, sommet[2]], r2 = rayon * .45;
       for (let j = 0; j < (proche?3:1); j++) {
         const b1 = j * PI2 / 3, b2 = (j + 1) * PI2 / 3;

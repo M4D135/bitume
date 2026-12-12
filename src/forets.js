@@ -194,10 +194,12 @@
   function feuillageForestier(essence,v,lisiere){
     // Le modèle de lisière contient déjà les bouquets de 186 à 206 rameaux
     // du plan Fine. Leurs attaches et leurs plis restent lisibles à mi-distance.
-    const src=B.botanique.formeMassif(essence,!lisiere,v,'toutes'),n=src.length/4;
+    // Même squelette que l'adulte proche (medium) ; les premiers bouquets portent le contour (ordreContour).
+    // La surface de chaque bouquet représente toutes les feuilles du squelette, au nombre réellement gardé.
+    const src=B.botanique.formeMassif(essence,!lisiere,v,'toutes','medium',lisiere?112:17),n=src.length/4;
     const nombre=Math.min(lisiere?112:17,n),resultat=[];
     for(let j=0;j<nombre;j++){
-      const k=4*Math.floor((j+.35)*n/nombre);
+      const k=4*j;
       const [a,g,b]=src[k],d=src[k+2][2];
       if(lisiere){
         for(let f=0;f<4;f++)resultat.push(src[k+f].map((p,t)=>t<3?entre(a,p,.94):p));
@@ -215,7 +217,7 @@
     const t=TYPES[type],e=ESSENCES[type];
     globalThis.FRender.forme(nom(t,v,'loin',false),feuillageForestier(e,v,false));
     globalThis.FRender.forme(nom(t,v,'lisiere',false),feuillageForestier(e,v,true));
-    globalThis.FRender.forme(nom(t,v,'lisiere',true),B.botanique.formeMassif(e,true,v,'bois'));
+    globalThis.FRender.forme(nom(t,v,'lisiere',true),B.botanique.formeMassif(e,true,v,'bois','medium'));
     // À l'horizon seule la base du tronc se détache sous le houppier d'été.
     // Les branches dénudées d'hiver gardent le bois entier.
     globalThis.FRender.forme(nom(t,v,'loin',true),troncLointainParcelle());

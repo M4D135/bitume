@@ -12,7 +12,7 @@
   'use strict';
   // État du relais maillage → imposteurs (mission du 6 décembre 2026) : facteurRelais est le coefficient de la
   // distance bascule projetée, 170 la valeur historique du jeu ; 420 en Fine, posé par src/jeu.js selon le palier.
-  const etat = { facteurRelais: 170 };
+  const etat = { facteurRelais: 170, relaisInterieur: .6 };
   const grille = 9, casePx = 64, dimension = grille * casePx, niveaux = 4;
   // Chaque arbre a un rang permanent. Le maillage et son imposteur se partagent les pixels pendant son relais.
   const flottantsInstance = 12;
@@ -123,7 +123,9 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   let couche=i32(v.pigment.w);
   let cote=2.*v.demi;
   let texels=max(length(dpdx(v.local)),length(dpdy(v.local)))*CASE/cote;
-  let niveau=clamp(log2(texels),0.,3.);let marge=.5*exp2(niveau)/CASE;
+  // Flou du lointain (David, 12/12) : au-delà d'un texel par pixel, le niveau de l'atlas monte plus vite que
+  // l'empan du pixel. Le houppier lointain s'adoucit à l'intérieur ; son étendue reste celle de la case cuite.
+  let niveau=clamp(log2(texels)+.75*smoothstep(1.,6.,texels),0.,3.);let marge=.5*exp2(niveau)/CASE;
   var A=vec4f(0.);var Bc=vec4f(0.);var dominant=vec2f(0.);var domUV=vec2f(0.);var plus=0.;var avancee=0.;
   for(var k=0;k<3;k++){
     let t=select(select(a0+1.,a0+milieu,k==1),a0,k==0);
@@ -437,11 +439,15 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       const seuil = Math.max(135, etat.facteurRelais * hauteur / 1080 * Math.tan(Math.PI / 6) / v);
       // La largeur est proportionnelle à la distance projetée. Même au téléobjectif, le bosquet
       // se transforme arbre par arbre sur une bande suffisamment longue pour être parcourue en roulant.
-      const largeurRelais = Math.max(48, Math.min(120, seuil * .28));
+      // Lots intérieurs (au-delà de 70 m de la route) : l'imposteur, cuit depuis la même couronne que le maillage
+      // de lisière, porte le contour exact pour deux triangles. Il relaie l'horizon maillé plus tôt (David, 12/12 :
+      // « tu peux flouter encore plus au loin, faut encore économiser »). La lisière garde son relais.
+      const seuilInterieur = Math.max(135, seuil * etat.relaisInterieur);
       index.prepare(lots, cam.pos, v, hauteur); retenus.length = 0; let compte = 0;
       for (const e of index.candidates(null, axes, h, v, far)) {
-        const l = e.lot, i = rang.get(l);
-        const debut = Math.max(seuil + 8 * l.varianteForet - largeurRelais / 2, shared.lotDetailDistance(division.lots[i], v, hauteur) * 1.35);
+        const l = e.lot, i = rang.get(l), seuilLot = l.lisiere ? seuil : seuilInterieur;
+        const largeurRelais = Math.max(48, Math.min(120, seuilLot * .28));
+        const debut = Math.max(seuilLot + 8 * l.varianteForet - largeurRelais / 2, shared.lotDetailDistance(division.lots[i], v, hauteur) * 1.35);
         if (masque[i] || e.distance <= debut || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
         let bloc = instances.get(l); if (!bloc) { bloc = preparerLot(l, atlas.places, atlas.rayons); instances.set(l, bloc); }
         const t = Math.min(1, (e.distance - debut) / largeurRelais), n = bloc.rangs.length;

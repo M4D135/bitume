@@ -29,7 +29,9 @@ verifier('deux essences de parcelle joins : mélèze (4) et palmier (5), thèmes
 verifier('les géométries historiques de l’ovale et de la Stura sont intactes',()=>{
   assert.deepEqual([faces('alizes-palmes'),faces('alizes-palmes-loin'),faces('alizes-stipe'),
     faces('alizes-stipe-loin'),faces('alizes-arbuste'),faces('alizes-arbuste-loin')],
-    [1452,352,280,72,252,50]);
+    // Contour constant (David, 12/12/2026) : les palmes lointaines gardent leurs neuf paires de folioles (352 → 528)
+    // et l'arbuste ses neuf rameaux et toutes ses feuilles sans talon (50 → 144). Le proche est inchangé.
+    [1452,528,280,72,252,144]);
   assert.equal(faces('arbre-alpin-meleze-proche-v0-toutes'),13860);
   assert.equal(faces('arbre-alpin-meleze-moyen-v0-toutes'),5280);
   assert.equal(faces('arbre-alpin-meleze-leger-v0-toutes'),2200);
@@ -52,7 +54,8 @@ verifier('budgets par palier du mélèze et du palmier, les trois variantes',()=
     assert(compte('palmier',v,'lisiere')>compte('palmier',v,'loin')*4);
     assert(compte('palmier',v,'pousse')<compte('palmier',v,'jeune'));
     assert(compte('palmier',v,'jeune')<250);
-    assert(compte('palmier',v,'lisiere')<(faces('futaie-palmier-'+v+'-adulte-bois')+faces('futaie-palmier-'+v+'-adulte'))/3);
+    // Contour constant (David, 12/12/2026) : la couronne de lisière garde les neuf paires de folioles de l'adulte.
+    assert(compte('palmier',v,'lisiere')<(faces('futaie-palmier-'+v+'-adulte-bois')+faces('futaie-palmier-'+v+'-adulte'))/2.5);
     const agesPalmier=['pousse','jeune','lisiere','loin','adulte','glace','glace-parcelle0','glace-parcelle2'];
     const agesMeleze=['pousse','jeune','lisiere','loin','glace','glace-parcelle0','glace-parcelle2'];
     for(const age of agesPalmier)for(const bois of [true,false])

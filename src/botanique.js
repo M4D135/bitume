@@ -118,6 +118,97 @@
       triangle(l,g,c,b,true);triangle(l,d,b,e,true);
     }
   }
+  // Contour constant (David, 12/12/2026) : « les contours doivent être définis même au plus loin, c'est la densité
+  // intérieure qui augmente en avançant ». Chaque plan connaît son enveloppe : 64 directions autour du centre des
+  // pointes de feuilles, le rayon extrême de chaque direction, lissé par ses six voisines réelles. Les modèles
+  // réduits prennent d'abord les feuilles qui portent ce contour, puis l'intérieur.
+  const DIRECTIONS_CONTOUR=Array.from({length:64},(_,i)=>{
+    const y=1-2*(i+.5)/64,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.399963229728653;
+    return [r*Math.cos(a),y,r*Math.sin(a)];
+  });
+  const scalaire=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const VOISINES_CONTOUR=DIRECTIONS_CONTOUR.map((d,b)=>DIRECTIONS_CONTOUR.map((e,k)=>[scalaire(d,e),k])
+    .filter(([,k])=>k!==b).sort((x,y)=>y[0]-x[0]).slice(0,6).map(([,k])=>k));
+  function caseContour(u) {
+    let meilleure=0,m=-Infinity;
+    for(let b=0;b<64;b++){const d=scalaire(DIRECTIONS_CONTOUR[b],u);if(d>m){m=d;meilleure=b;}}
+    return meilleure;
+  }
+  function contour(p) {
+    if(p.contour)return p.contour;
+    const F=p.feuilles,N=F.length,pointes=F.map(f=>plus(f.a,f.axe,f.longueur));
+    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    for(const t of pointes)for(let k=0;k<3;k++){min[k]=Math.min(min[k],t[k]);max[k]=Math.max(max[k],t[k]);}
+    const centre=min.map((v,k)=>(v+max[k])/2),R=new Float64Array(64),extreme=new Int32Array(64).fill(-1);
+    const cases=new Int32Array(N),rayons=new Float64Array(N);
+    for(let i=0;i<N;i++){
+      const v=moins(pointes[i],centre),l=Math.hypot(...v)||1e-9,b=caseContour(v.map(x=>x/l));
+      cases[i]=b;rayons[i]=l;if(l>R[b]){R[b]=l;extreme[b]=i;}
+    }
+    const lisse=Array.from(R,(r,b)=>Math.max(r,.92*Math.max(...VOISINES_CONTOUR[b].map(k=>R[k]))));
+    const scores=Float64Array.from(rayons,(r,i)=>r/(lisse[cases[i]]||1e-9));
+    const index=new Map(F.map((f,i)=>[f,i]));
+    function enveloppe(point) {
+      const v=moins(point,centre),l=Math.hypot(...v)||1e-9,u=v.map(x=>x/l);
+      const proches=[[-1,0],[-1,0],[-1,0]];
+      for(let b=0;b<64;b++){
+        const w=Math.max(0,scalaire(DIRECTIONS_CONTOUR[b],u))**4;
+        if(w>proches[2][0]){proches[2]=[w,b];proches.sort((x,y)=>y[0]-x[0]);}
+      }
+      let somme=0,poids=0;for(const [w,b] of proches)if(b>=0){somme+=w*lisse[b];poids+=w;}
+      return poids>0?somme/poids:Math.max(...lisse);
+    }
+    return p.contour={pointes,centre,lisse,scores,extreme,index,enveloppe};
+  }
+  function ordreContour(p) {
+    if(p.ordreContour)return p.ordreContour;
+    const co=contour(p),F=p.feuilles,pris=new Uint8Array(F.length),ordre=[];
+    const prendre=i=>{if(!pris[i]){pris[i]=1;ordre.push(i);}};
+    // 1. Une feuille extrême par direction, les directions les plus écartées d'abord.
+    const cases=[];for(let b=0;b<64;b++)if(co.extreme[b]>=0)cases.push(b);
+    if(cases.length){
+      const prises=[cases.reduce((h,b)=>DIRECTIONS_CONTOUR[b][1]>DIRECTIONS_CONTOUR[h][1]?b:h,cases[0])];
+      const proximite=new Float64Array(64).fill(-Infinity);
+      for(;;){
+        const derniere=prises[prises.length-1];prendre(co.extreme[derniere]);
+        for(const b of cases)proximite[b]=Math.max(proximite[b],scalaire(DIRECTIONS_CONTOUR[b],DIRECTIONS_CONTOUR[derniere]));
+        let suivante=-1;for(const b of cases)if(!prises.includes(b)&&(suivante<0||proximite[b]<proximite[suivante]))suivante=b;
+        if(suivante<0)break;prises.push(suivante);
+      }
+    }
+    // 2. Les autres feuilles du contour, par score décroissant, une pousse après l'autre.
+    // 3. L'intérieur, au rang stratifié historique de chaque pousse, une pousse après l'autre.
+    const groupes=(filtre,cle)=>{
+      const m=new Map();
+      F.forEach((f,i)=>{if(!pris[i]&&filtre(i)){if(!m.has(f.br))m.set(f.br,[]);m.get(f.br).push(i);}});
+      const listes=[...m.values()];for(const l of listes)l.sort((a,b)=>cle(a)-cle(b)||a-b);
+      for(let k=0,encore=true;encore;k++){encore=false;for(const l of listes)if(k<l.length){prendre(l[k]);encore=true;}}
+    };
+    groupes(i=>co.scores[i]>=.8,i=>-co.scores[i]);
+    groupes(()=>true,i=>(F[i].rang*.61803398875)%1);
+    return p.ordreContour=ordre;
+  }
+  // Bouquet d'un modèle réduit : mêmes quatre triangles que feuille(…,true). Une feuille du contour garde sa vraie
+  // pointe et grandit vers l'intérieur ; aucun sommet ne dépasse 98 % de l'enveloppe ni le cube de la forme.
+  const MARGE_CONTOUR=.5;
+  function bouquet(l,f,facteur,p) {
+    const co=contour(p),i=co.index.get(f),contourFeuille=i!==undefined&&co.scores[i]>=.8;
+    let axe=f.axe,a=f.a;
+    const longueur=f.longueur*facteur,largeur=f.largeur*facteur;
+    if(contourFeuille){const T=co.pointes[i];axe=unite(plus(f.axe,unite(moins(T,co.centre))));a=plus(T,axe,-longueur);}
+    const cote=unite(croix(axe,f.normale)),n=unite(croix(cote,axe));
+    const b=plus(plus(a,axe,longueur),n,f.br.feuillu?-largeur*.34:0);
+    const bord=(t,lr,pli)=>plus(plus(plus(a,axe,longueur*t),cote,largeur*lr),n,largeur*pli);
+    const g=bord(.42,1,-.38),d=bord(.54,-1,-.44),sommets=[b,g,d],marge=MARGE_CONTOUR*f.largeur;
+    const tient=k=>sommets.every(q=>{
+      const v=q.map((x,t)=>a[t]+(x-a[t])*k);
+      return v.every(x=>x>=-.5&&x<=.5)&&Math.hypot(...moins(v,co.centre))<=co.enveloppe(v)+marge;
+    });
+    let echelle=1;
+    if(!tient(1)){let bas=0,haut=1;for(let it=0;it<7;it++){const m=(bas+haut)/2;if(tient(m))bas=m;else haut=m;}echelle=Math.max(.25,bas);}
+    for(const q of sommets)for(let t=0;t<3;t++)q[t]=a[t]+(q[t]-a[t])*echelle;
+    triangle(l,a,g,b,true);triangle(l,a,b,d,true);
+  }
   // Sur un feuillu les limbes d'une pousse se déploient alternativement de chaque côté.
   // Une inclinaison commune par pousse donne des plages de lumière dans la couronne.
   function garnirFeuillu(br,nb,r,feuilles,qualite,facteur=1) {
@@ -330,20 +421,28 @@
         const N=loin?2:essence==='conifere'&&br.niveau>1?1:br.niveau>1?2:essence==='conifere'&&br.niveau===1&&qualite==='high'?3:BUDGETS[qualite].segments.proche;
         tube(bois,br,!loin&&br.niveau===0?N+3:br.pointeFine?1:N,F);
       }
-      for(const f of p.feuilles) {
+      // Au loin : autant de bouquets que la règle historique (un ou deux par pousse), choisis sur le contour.
+      let lointaines=null,facteurLoin=1;
+      if(loin){
+        let n=0;
+        for(const f of p.feuilles){
+          const [debut,fin]=f.br.feuilles,g=f.br.bouquetUnique||qualite==='high'&&(essence==='conifere'||essence==='feuillu')?1:2;
+          if(g===1?f.rang===Math.floor((fin-debut-1)*.55):f.rang===0||f.rang===Math.floor((fin-debut-1)*.72))n++;
+        }
+        n=Math.max(1,n);lointaines=new Set(ordreContour(p).slice(0,n));facteurLoin=Math.sqrt(p.feuilles.length/n);
+      }
+      p.feuilles.forEach((f,i)=>{
+        if(loin){
+          // Les bouquets bornés au contour se recouvrent davantage : le feuillu garde ici toute sa surface.
+          if(lointaines.has(i))bouquet(f.clair?clair:feuillage,f,(f.br.aiguillesLarges?.95:1)*facteurLoin,p);
+          return;
+        }
         // En Fine, alterner les deux côtés du rameau sur des paires successives.
         // Le budget libéré arrondit et plie le limbe entier de chaque feuille visible.
-        if(!loin && (essence==='feuillu'||essence===BOULEAU) && qualite==='high' && (f.rang+Math.floor(f.rang/2))%2 && (f.rang+f.br.feuilles[0])%7)continue;
-        // En Fine, chaque rameau porte assez de feuilles pour les représenter au loin
-        // par un bouquet de même surface. Le modèle proche garde ses limbes individuels.
+        if((essence==='feuillu'||essence===BOULEAU) && qualite==='high' && (f.rang+Math.floor(f.rang/2))%2 && (f.rang+f.br.feuilles[0])%7)return;
         const groupement=f.br.bouquetUnique||qualite==='high'&&(essence==='conifere'||essence==='feuillu')?1:2;
-        if(loin) {
-          const [debut,fin]=f.br.feuilles, i=f.rang;
-          if(groupement===1) {if(i!==Math.floor((fin-debut-1)*.55))continue;}
-          else if(i!==0&&i!==Math.floor((fin-debut-1)*.72))continue;
-        }
-        feuille(f.clair?clair:feuillage,f,loin,groupement);
-      }
+        feuille(f.clair?clair:feuillage,f,false,groupement);
+      });
       resultat[loin?'loin':'proche']={bois,feuillage,clair,toutes:feuillage.concat(clair)};
     }
     CACHE.set(cle,resultat);return resultat;
@@ -377,10 +476,10 @@
   // Un massif reprend les attaches du modèle Fine. Les deux distances gardent
   // les mêmes charpentières et sélectionnent des pousses sur toute la couronne.
   const MASSIFS=new Map();
-  function formeMassif(e,loin,variante=0,partie='toutes') {
-    const cle=e+'|'+loin+'|'+variante+'|'+partie;
+  function formeMassif(e,loin,variante=0,partie='toutes',qualite='high',impose=0) {
+    const cle=e+'|'+loin+'|'+variante+'|'+partie+'|'+qualite+'|'+impose;
     if(MASSIFS.has(cle))return MASSIFS.get(cle);
-    const p=plan(e,'high',variante),tri=[];
+    const p=plan(e,qualite,variante),tri=[];
     if(partie==='bois') {
       let primaire=0,secondaire=0;
       for(const br of p.branches) {
@@ -393,20 +492,13 @@
         }
       }
     } else {
-      const pousses=p.branches.filter(br=>br.feuilles);
-      const nombre=loin?(e==='conifere'?24:32):(e==='conifere'?186:206);
+      // Contour d'abord (voir ordreContour) ; la surface moyenne d'un bouquet représente les limbes retirés.
+      const nombre=impose||(loin?(e==='conifere'?24:32):(e==='conifere'?186:206));
       const total=loin?1.12:1,representes=p.feuilles.length/nombre;
-      for(let k=0;k<nombre;k++) {
-        // Répartition stratifiée sur le squelette pour éviter une même face de
-        // chaque verticille et conserver les trouées propres à chaque variante.
-        const position=(k+.5)*pousses.length/nombre,br=pousses[Math.floor(position)];
-        const [debut,fin]=br.feuilles;
-        const rang=Math.floor((.19+(k*.61803398875+variante*.21)%1*.76)*(fin-debut));
-        const f=p.feuilles[debut+rang];
+      for(const i of ordreContour(p).slice(0,nombre)) {
+        const f=p.feuilles[i];
         if(partie==='clair'&&!f.clair || partie==='feuillage'&&f.clair)continue;
-        // La surface moyenne d'un bouquet représente les limbes retirés. Les
-        // deux plis recto-verso restent attachés au véritable point de pousse.
-        feuille(tri,f,true,(fin-debut)/(representes*total));
+        bouquet(tri,f,(f.br.feuillu?.92:f.br.aiguillesLarges?.95:1)*Math.sqrt(representes*total),p);
       }
     }
     MASSIFS.set(cle,tri);return tri;
@@ -438,6 +530,6 @@
     return true;
   }
   B.botanique={ESSENCES,QUALITES,MATIERES,VARIANTES,BUDGETS,SILHOUETTE,forme,nomForme,formeNue,nomFormeNue,
-    modeles,organes,installer,formeMassif,matiere:p=>MATIERES[p],TRONC_LOINTAIN,TRONC_DETAILLE,formeTroncLointain,COURONNE_ALLEE,RAMURE_ALLEE};
+    modeles,organes,installer,formeMassif,contour,ordreContour,matiere:p=>MATIERES[p],TRONC_LOINTAIN,TRONC_DETAILLE,formeTroncLointain,COURONNE_ALLEE,RAMURE_ALLEE};
   installer(globalThis.FRender);
 })(globalThis.BITUME=globalThis.BITUME||{});

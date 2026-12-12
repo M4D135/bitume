@@ -75,7 +75,9 @@ ok('les palmes, les stipes et les arbustes ont deux maillages ouverts et des nor
   const formes=globalThis.FRender.shared.shapes;
   for(const nom of ['alizes-palmes','alizes-stipe','alizes-arbuste']) {
     const proche=formes.get(nom),loin=formes.get(nom+'-loin');
-    assert(proche.length>3*loin.length && loin.length>0);
+    // Contour constant (David, 12/12/2026) : le lointain garde tous les éléments qui portent la silhouette ;
+    // il reste nettement moins cher que le proche (verifications/lod-contour.test.mjs contrôle l'enveloppe).
+    assert(proche.length>=1.7*loin.length && loin.length>0);
     for(const t of proche.concat(loin)){
       for(const p of t.slice(0,3))assert(p.every(v=>Number.isFinite(v)&&Math.abs(v)<=.500001));
       for(const n of t.slice(3))assert(Math.abs(Math.hypot(...n)-1)<1e-8);

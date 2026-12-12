@@ -305,7 +305,7 @@ fn ombrage(r:vec3f)->f32 {
   if(bande==1){poids=${poidsBrins(RANGS_BRINS[1])};}
   if(bande==3){poids=${poidsBrins(RANGS_BRINS[2])};}
   if(bande==4){poids=${poidsBrins(RANGS_BRINS[3])};}
-  // Chaque lame pousse depuis son pied, avec un léger décalage permanent par graine.
+  // Chaque lame s'épaissit à sa hauteur finale, avec un léger décalage permanent par graine.
   // Approche et recul parcourent exactement le même fondu, sans tirage par image.
   let portee=f32(taille)*.215*poids[sousBrin]*(.90+.10*rnd.x);
   let bordCarte=min(vec2f(cell)+.5-u.rect.xy,u.rect.zw-vec2f(cell)-.5);
@@ -331,8 +331,10 @@ fn ombrage(r:vec3f)->f32 {
   let t=f32(vi>>1u)/2.;
   // Brins plus fins et plus effilés (mission du 6 décembre 2026, chantier 1) : contre-pied de l'aplat cartoon,
   // même budget de sommets, soixante-dix-huit pour cent de la lame concentrée vers la racine.
+  // Contour constant (David, 12/12) : la hauteur du brin ne dépend jamais de la distance, le dessus de la prairie
+  // garde la même ligne de loin comme de près. Le fondu n'affine que la lame : la densité intérieure monte en approchant.
   let largeur=(1.-.72*t*t)*max(.032+.036*rnd.y,dist*u.ecran.x*.95)*fade;
-  let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w)*fade;
+  let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w);
   let pointe=groupe*.72+dir*.5+souffle;
   // Bézier quadratique : pied fixe, contrôle presque vertical, pointe libre.
   let centre=racine+n*hauteur*(t*(1.-.52*couche)-.22*t*t)+
