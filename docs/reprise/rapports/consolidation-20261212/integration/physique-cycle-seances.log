@@ -1,0 +1,13 @@
+{"version":"5.12.0","jeuSHA256":"b7298a4a23bfee5fee0015b9b1124f8c6f381254a64130794302b5c49f1eadeb","resultats":[{"panne":"modele","reussi":true,"ordre":["effets:anciens","liberer:ancien","monde:nouveau","panne:modele","liberer:nouveau"],"mondesRestants":0},{"panne":"prechauffage","reussi":true,"ordre":["effets:anciens","liberer:ancien","monde:nouveau","panne:prechauffage","effets:nouveaux","liberer:nouveau"],"mondesRestants":0},{"panne":"perte GPU","reussi":true,"mondeConserve":true,"acteurConserve":true,"effetsLiberes":true},{"panne":"chauffe PhysX","reussi":true,"situations":["normal","creation-effets","pas"],"mondeIndependant":true,"pas":60,"seanceIntacte":true,"decorIntact":true,"mondeReelRestant":1}]}
+✔ PhysX : une exception de modele libère ancienne et nouvelle séance (1599.266618ms)
+✔ PhysX : une exception de prechauffage libère ancienne et nouvelle séance (1303.651597ms)
+✔ PhysX : la perte du périphérique GPU libère les effets sans toucher aux voitures (738.514953ms)
+✔ PhysX : la chauffe possède son monde, préserve la séance réelle et libère aussi ses erreurs (2939.739015ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6589.1813

@@ -6,7 +6,8 @@ import { argumentsPresentationWebGPU } from './qualification/webgpu-presentation
 // node tools/controle-visuel.mjs --url file:///chemin/dist/bitume.html --sortie /tmp/bitume-visuel --scenario tunnel
 // Ajouter --reference /tmp/avant/rapport.json pour comparer un autre build avec les mêmes réglages.
 // L'horloge rAF est commandée : aucun FPS de cette capture ne constitue une mesure de performance.
-import { spawn, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { ouvrirChromePipe } from './qualification/parcours-reference-cdp.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -166,62 +167,26 @@ export async function capturer(o) {
     rapport.build = { sha256: createHash('sha256').update(html).digest('hex'), octets: html.length };
   }
   const profil = mkdtempSync(path.join(tmpdir(), 'bitume-visuel-'));
-  const argumentsChrome = [...(o.sansInterface === false ? [] : ['--headless=new']), '--enable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox', '--remote-debugging-port=0', '--user-data-dir=' + profil,
+  const argumentsChrome = [...(o.sansInterface === false ? [] : ['--headless=new']), '--enable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox', '--user-data-dir=' + profil,
     '--window-size=' + o.taille.join(','), '--hide-scrollbars'];
   // Les captures WebGPU sous Xvfb peuvent demander le chemin de présentation déjà sondé par la mire.
   argumentsChrome.push(...(o.configurationPresentation ? argumentsPresentationWebGPU(o.configurationPresentation) : argumentsWebGPU(o.angle || 'native')));
   if (o.sansInterface === false) argumentsChrome.push('--no-first-run', '--no-default-browser-check', '--disable-gpu-watchdog',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows');
-  argumentsChrome.push('about:blank');
-  const navigateur = spawn(o.chrome, argumentsChrome, { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
-  let erreurLancement = null, stderr = '', ws = null, identifiant = 0, ferme = false;
-  const demandes = new Map(), dormir = ms => new Promise(r => setTimeout(r, ms));
-  navigateur.on('error', e => { erreurLancement = e; });
-  navigateur.on('exit', () => { ferme = true; });
-  navigateur.stderr.on('data', d => { stderr = (stderr + d.toString()).slice(-4000); });
-  function envoyer(method, params = {}) {
-    return new Promise((resolve, reject) => {
-      const id = ++identifiant, delai = setTimeout(() => { demandes.delete(id); reject(new Error('DevTools expiré : ' + method)); }, o.attendre);
-      demandes.set(id, { resolve, reject, delai });
-      ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-  async function evaluer(expression) {
-    const r = await envoyer('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
-    return r.result?.value;
-  }
+  let connexion = null;
+  const dormir = ms => new Promise(r => setTimeout(r, ms));
+  const envoyer = (method, params = {}) => connexion.envoyer(method, params);
+  const evaluer = expression => connexion.evaluer(expression);
   try {
-    let port = null;
-    const delaiPort = Date.now() + Math.min(o.attendre, 20000);
-    while (Date.now() < delaiPort) {
-      if (erreurLancement) throw erreurLancement;
-      if (ferme) throw new Error('Chrome arrêté : ' + stderr);
-      try { port = Number(readFileSync(path.join(profil, 'DevToolsActivePort'), 'utf8').split('\n')[0]); } catch { /* démarrage */ }
-      if (port) break;
-      await dormir(60);
-    }
-    if (!port) throw new Error('Port DevTools introuvable : ' + stderr);
-    const liste = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(o.attendre) })).json();
-    const cible = liste.find(t => t.type === 'page');
-    if (!cible) throw new Error('Aucune page Chrome');
-    ws = new WebSocket(cible.webSocketDebuggerUrl);
-    await new Promise((resolve, reject) => {
-      const delai = setTimeout(() => reject(new Error('Connexion DevTools expirée')), o.attendre);
-      ws.onopen = () => { clearTimeout(delai); resolve(); }; ws.onerror = () => { clearTimeout(delai); reject(new Error('Connexion DevTools refusée')); };
-    });
-    ws.onmessage = e => {
-      const m = JSON.parse(e.data), attente = demandes.get(m.id);
-      if (attente) {
-        demandes.delete(m.id); clearTimeout(attente.delai);
-        if (m.error) attente.reject(new Error(m.error.message)); else attente.resolve(m.result);
-      } else if (m.method === 'Runtime.exceptionThrown') {
+    connexion = await ouvrirChromePipe({ chrome: o.chrome, argumentsChrome, attendre: o.attendre, evenement(m) {
+      if (m.method === 'Runtime.exceptionThrown') {
         rapport.erreurs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
       } else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) {
         const texte = m.params.args.map(a => String(a.value ?? a.description ?? a.type)).join(' ').slice(0, 1000);
         (m.params.type === 'error' ? rapport.erreurs : rapport.avertissements).push(texte);
       }
-    };
+    } });
+    rapport.transport = connexion.transport;
     await envoyer('Runtime.enable'); await envoyer('Page.enable');
     await envoyer('Emulation.setDeviceMetricsOverride', { width: o.taille[0], height: o.taille[1], deviceScaleFactor: 1, mobile: false });
     await envoyer('Page.addScriptToEvaluateOnNewDocument', { source: horlogeCapture(o.referenceJeu.graine) });
@@ -297,10 +262,7 @@ export async function capturer(o) {
     rapport.fatal = e.stack || String(e);
     rapport.alertes = analyserSequence(rapport.images);
   } finally {
-    for (const demande of demandes.values()) { clearTimeout(demande.delai); demande.reject(new Error('Capture terminée')); }
-    demandes.clear();
-    try { ws?.close(); } catch { /* déjà fermé */ }
-    try { process.kill(-navigateur.pid, 'SIGKILL'); } catch { try { navigateur.kill('SIGKILL'); } catch { /* déjà arrêté */ } }
+    await connexion?.fermer();
     await dormir(100);
     try { rmSync(profil, { recursive: true, force: true }); } catch { /* le rapport reste disponible */ }
     writeFileSync(path.join(o.sortie, 'rapport.json'), JSON.stringify(rapport, null, 2) + '\n');

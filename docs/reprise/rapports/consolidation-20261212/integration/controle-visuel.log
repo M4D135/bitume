@@ -1,0 +1,22 @@
+✔ décodage des PNG RGB et RGBA avec les cinq filtres (2.935949ms)
+✔ captures tronquées ou formats inconnus refusés (1.851787ms)
+✔ les mesures portent sur la zone demandée, sans le reste de la page (0.807313ms)
+✔ alertes d’image noire, identique et de blocs fugitifs (2.048598ms)
+✔ comparaison avant/après : différences conservées, dérive des paramètres refusée (0.681156ms)
+✔ changement de GPU, de trajectoire ou disparition de J2 invalide la comparaison (0.530975ms)
+✔ les réglages effectifs et PhysX doivent correspondre, seul le décor peut varier (0.60261ms)
+✔ les paramètres de capture fixent taille, graine, qualité et budget de pas (0.914001ms)
+✔ l’horloge de capture contrôle chaque rAF sans falsifier performance.now (1.058574ms)
+✔ le démarrage asynchrone montre le titre sans séance avant d’autoriser la référence (1.260283ms)
+✔ un renderer créé sans démarrage terminé n’est jamais qualifié prêt (6.532214ms)
+✔ le crochet avant navigation est une fonction avant tout lancement de navigateur (0.596602ms)
+✔ les compteurs mobiles voient les appels natifs sans remplacer résultat, arguments ni exception (1.023573ms)
+✔ les recettes acceptent une mesure, un repli prudent ou un passage explicite et détectent les faux reçus (5.106017ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.082783

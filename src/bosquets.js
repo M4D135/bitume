@@ -312,7 +312,7 @@
       const palette={ genre,essence,couleur,graine:c.graine | 0,forme:'bosquet-'+(genre==='sapin'?'sapin':essence==='pin'?'pin':'rond'),
         saison:theme===c.theme || !saison ? saison : B.saisons.profil(saison.id,theme) };
       return {genre,hauteur,palette,indice:palettes.push(palette)-1,
-        ecologie:theme===c.theme ? ecologie : B.ecologie?.creer(c.graine,theme)};
+        ecologie:theme===c.theme ? ecologie : B.ecologie?.creer(c.graine,theme,ecologie?.direction)};
     }
     const principal=milieu(c.id,c.theme);
     const troncons=(c.tronconsThemes || []).map(t=>({debut:t.debut,fin:t.fin,milieu:milieu(t.id,t.theme)}));
