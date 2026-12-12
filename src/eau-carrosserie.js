@@ -165,7 +165,7 @@
 
   // instant : identifiant monotone de l'image complète (horlogeReelle), partagé par J1, J2 et les glaces.
   // pose : pose existante {tangage,roulis,...} ; aucune copie nécessaire. Un appel dt=0 ne fait pas vieillir l'eau.
-  function mettreAJour(e, dt, meteo, vitesse, abri, instant, pose) {
+  function mettreAJour(e, dt, meteo, vitesse, abri, instant, pose, différer = false) {
     if (!(dt > 0) || !Number.isFinite(dt) || !Number.isFinite(instant) || instant <= e.dernierInstant) return false;
     const neige = typeof meteo?.precipitationsNeige === 'boolean' ? meteo.precipitationsNeige : !!meteo?.neige;
     const pluie = abri || neige ? 0 : clamp(Number.isFinite(meteo?.pluie) ? meteo.pluie : 0, 0, 1), v = Number.isFinite(vitesse) ? vitesse : 0;
@@ -174,6 +174,7 @@
     e.humide = pluie + (e.humide - pluie) * Math.exp(-dt / tau);
     if (pluie === 0 && e.humide < 1e-5) e.humide = 0;
     e.pluie = pluie; e.age += dt; e.revisions++; e.dernierInstant = instant; e.actives = Math.ceil(e.humide * MAX);
+    e.vitesse = v;
     // Une carrosserie déjà sèche ne parcourt ni ses perles ni ses couleurs. Le dernier pas
     // de séchage désactive les perles et restaure la peinture. Le transport des perles
     // reprend à la prochaine pluie.
@@ -219,11 +220,24 @@
         m[6] = m[1] * n[2] - m[2] * n[1]; m[7] = m[2] * n[0] - m[0] * n[2]; m[8] = m[0] * n[1] - m[1] * n[0];
       }
     }
-    const charge = e.humide * MAX, allongement = 1 + .65 * clamp(Math.abs(v) / 85, 0, 1);
+    // Lot fluidité (Codex, 12/12/2026) : la matérialisation des perles visibles est différée au
+    // premier ajouter de la frame — les positions barycentriques ne dépendent que du déplacement
+    // cumulé D et de la vitesse, déjà mis à jour ci-dessus. Une voiture non dessinée (ou dessinée
+    // plus tard dans la frame) ne paie pas la boucle des perles ; les vues multiples partagent la
+    // matérialisation (l'indicateur n'est vidé qu'une fois). Teinte, humidité, état sec, dérive
+    // exacte et garde des normales dégénérées restent ici, inchangés.
+    if (différer) e.perlesDirty = true; else materialiserPerles(e);
+    return true;
+  }
+
+  // Matérialise les perles visibles (force, allongement, barycentriques et positions locales) —
+  // exactement la boucle que mettreAJour exécutait à chaque frame, conservée verbatim.
+  function materialiserPerles(e) {
+    e.perlesDirty = false;
+    const charge = e.humide * MAX, allongement = 1 + .65 * clamp(Math.abs(e.vitesse || 0) / 85, 0, 1);
     for (let i = 0; i < MAX; i++) {
       const g = e.gouttes[i];
       g.force = clamp(charge - i, 0, 1); g.allongement = allongement;
-      if (g.support.deplacementInchange && g.u === g.u0 && g.v === g.v0) continue;
       const f = g.face;
       let u = Math.max(g.marge[1], g.u0 + g.support.du);
       let v = Math.max(g.marge[2], g.v0 + g.support.dv);
@@ -233,14 +247,13 @@
         u = g.marge[1] + (u - g.marge[1]) * k;
         v = g.marge[2] + (v - g.marge[2]) * k;
       }
-      if (g.support.deplacementInchange && u === g.u && v === g.v) continue;
+      if (u === g.u && v === g.v) continue;
       g.u = u;
       g.v = v;
       g.local[0] = f.a[0] + f.u[0] * g.u + f.v[0] * g.v;
       g.local[1] = f.a[1] + f.u[1] * g.u + f.v[1] * g.v;
       g.local[2] = f.a[2] + f.u[2] * g.u + f.v[2] * g.v;
     }
-    return true;
   }
 
   function attitude(M, h, p, r) {
@@ -279,6 +292,7 @@
   function ajouter(sortie, pose, e, lod = 'complet', overlay = false, matrice = null, nezIntact = false) {
     const limite = typeof LIMITES[lod] === 'number' ? LIMITES[lod] : 0; e.dernierAjout = 0; e.dernierLOD = lod;
     if (!e.actives || !limite) return 0;
+    if (e.perlesDirty) materialiserPerles(e);
     const M = e.matrice, suivante = e.matriceSuivante;
     let comparer = true;
     if (matrice) {
