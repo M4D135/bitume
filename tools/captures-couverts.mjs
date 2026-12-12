@@ -5,21 +5,27 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturer, optionsCapture } from './controle-visuel.mjs';
-import { preparerEtat } from './captures-meteo.mjs';
+import { expressionInitialisationMeteo } from './captures-meteo.mjs';
 
+const ROCHER = Object.freeze({ id:'cimes-couvert-0', nom:'Tunnel du Rocher', type:'tunnel' });
+const ECHELLES = Object.freeze({ id:'cimes-couvert-2', nom:'Tunnel des Échelles', type:'tunnel' });
+const AVALANCHES = Object.freeze({ id:'cimes-couvert-1', nom:'Galerie des Avalanches', type:'galerie' });
 export const SCENARIOS_COUVERTS = Object.freeze([
-  { id: 'haut-col-portails', circuit: 2, circuitId: 'haut-col', type: 'tunnel', ordinal: 0, portails: true, images: 5 },
-  { id: 'cimes-rocher', circuit: 8, circuitId: 'route-des-cimes', type: 'tunnel', ordinal: 0, portails: true, images: 5 },
-  { id: 'cimes-echelles', circuit: 8, circuitId: 'route-des-cimes', type: 'tunnel', ordinal: 1, portails: true, images: 5 },
-  { id: 'cimes-galerie', circuit: 8, circuitId: 'route-des-cimes', type: 'galerie', ordinal: 0, portails: true, images: 5 },
-  { id: 'cimes-dessus-toit', circuit: 8, circuitId: 'route-des-cimes', type: 'tunnel', ordinal: 1, dessus: true },
-  { id: 'cimes-deux-vues', circuit: 8, circuitId: 'route-des-cimes', type: 'tunnel', ordinal: 0, duo: true }
+  { id: 'larche-reinardas-portails', circuitId: 'larche', type: 'tunnel', ouvrage: Object.freeze({ nom:'Galleria Reinardas', type:'tunnel' }), portails: true, images: 5,
+    migration: Object.freeze({ scenarioOrigine:'haut-col-portails', circuitOrigine:'haut-col', circuitDestination:'larche',
+      raison:'Haut-Col a quitté le catalogue du jeu ; migration explicite vers Galleria Reinardas.',
+      intention:'Conserver un deuxième circuit et les cinq phases pluie/abri, du portail d’entrée au portail de sortie.' }) },
+  { id: 'cimes-rocher', circuitId: 'route-des-cimes', type: 'tunnel', ouvrage: ROCHER, portails: true, images: 5 },
+  { id: 'cimes-echelles', circuitId: 'route-des-cimes', type: 'tunnel', ouvrage: ECHELLES, portails: true, images: 5 },
+  { id: 'cimes-galerie', circuitId: 'route-des-cimes', type: 'galerie', ouvrage: AVALANCHES, portails: true, images: 5 },
+  { id: 'cimes-dessus-toit', circuitId: 'route-des-cimes', type: 'tunnel', ouvrage: ECHELLES, dessus: true },
+  { id: 'cimes-deux-vues', circuitId: 'route-des-cimes', type: 'tunnel', ouvrage: ROCHER, galerie: AVALANCHES, duo: true }
 ].map(Object.freeze));
 export function optionsCouverts(argv) {
   const o = {};
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i].replace(/^--/, '');
-    if (!argv[i].startsWith('--') || !['url', 'sortie', 'chrome', 'cas', 'taille', 'angle'].includes(k) || !argv[i+1] || argv[i+1].startsWith('--')) throw new Error('Option inconnue ou valeur absente : '+argv[i]);
+    if (!argv[i].startsWith('--') || !['url', 'sortie', 'chrome', 'cas', 'taille', 'angle', 'diagnostic-webgpu'].includes(k) || !argv[i+1] || argv[i+1].startsWith('--')) throw new Error('Option inconnue ou valeur absente : '+argv[i]);
     if (o[k] !== undefined) throw new Error('Option répétée : '+k);
     o[k] = argv[i+1];
   }
@@ -27,14 +33,17 @@ export function optionsCouverts(argv) {
   o.cas = o.cas ? o.cas.split(',') : SCENARIOS_COUVERTS.map(s => s.id);
   if (!o.cas.length || new Set(o.cas).size !== o.cas.length || o.cas.some(id => !SCENARIOS_COUVERTS.some(s => s.id === id))) throw new Error('Cas couvert inconnu ou dupliqué');
   o.taille ||= '960,540'; o.angle ||= 'swiftshader';
+  if(o['diagnostic-webgpu']!==undefined&&!['oui','non'].includes(o['diagnostic-webgpu']))throw new Error('diagnostic-webgpu : oui ou non attendu');
+  o.diagnosticWebGPU=o['diagnostic-webgpu']==='oui';
   optionsScenarioCouvert(SCENARIOS_COUVERTS[0], o); // validation unique des bornes du CLI commun
   return o;
 }
 export function optionsScenarioCouvert(s, o) {
   const args = ['--url',o.url,'--sortie',path.join(o.sortie,s.id),'--scenario',s.duo?'duo':'pluie','--images',String(s.images || 2),
-    '--chauffe','30','--pas','.1','--taille',o.taille,'--angle',o.angle || 'swiftshader','--qualite','high','--circuit',String(s.circuit),
+    '--chauffe','30','--pas','.1','--taille',o.taille,'--angle',o.angle || 'swiftshader','--qualite','high','--circuit-id',s.circuitId,
     '--saison','ete','--meteo','pluie','--vitesse','35','--depart','280','--retro',s.dessus?'non':'oui','--attendre','120000'];
   if (o.chrome) args.push('--chrome', o.chrome);
+  if (o.diagnosticWebGPU) args.push('--diagnostic-webgpu', 'oui');
   const p = optionsCapture(args);
   if (s.dessus) p.referenceJeu.vue = 'helico';
   return p;
@@ -44,8 +53,14 @@ export function optionsScenarioCouvert(s, o) {
 export function installerEtatCouverts(s) {
   const J = BITUME_JEU, B = BITUME, S = J.session, c = S.course.c, C = B.couverts, co = S.course;
   if (J.CATALOGUE[S.i]?.id !== s.circuitId) throw new Error('Catalogue chargé différent du scénario : '+s.circuitId);
-  const sections = C.liste(c), t = sections.filter(q => C.type(q) === s.type)[s.ordinal], galerie = sections.find(q => C.type(q) === 'galerie');
-  if (!t || s.duo && !galerie) throw new Error('Ouvrage requis absent dans la page');
+  const sections = C.liste(c);
+  const resoudre = (a, type) => {
+    if (!a?.nom || a.type !== type) throw new Error('Ancre d’ouvrage explicite nécessaire : '+type);
+    const trouves = sections.filter(q => C.type(q) === type && q.nom === a.nom && (!a.id || q.id === a.id));
+    if (trouves.length !== 1) throw new Error('Ouvrage requis absent ou ambigu : '+s.circuitId+' / '+a.nom);
+    return trouves[0];
+  };
+  const t = resoudre(s.ouvrage, s.type), galerie = s.duo ? resoudre(s.galerie, 'galerie') : null;
   const premier = t.debut, dernier = premier + C.longueur(c,t), dedans = (premier+dernier)/2;
   const marge = Math.min(12, (dernier-premier)/4), etapes = s.portails ? [
     { id:'entree-exterieure', s:premier-12, abri:false }, { id:'entree-interieure', s:premier+marge, abri:true },
@@ -104,7 +119,7 @@ export function installerEtatCouverts(s) {
     }
   }};
   G.etape(0);
-  return { posePrescrite:true, circuitId:s.circuitId, section: {...t}, sections: sections.map(q=>({...q})),
+  return { posePrescrite:true, circuitId:s.circuitId, section: {...t}, galerie: galerie ? {...galerie} : null, sections: sections.map(q=>({...q})), migration:s.migration || null,
     etapes, longueur:c.longueur, pas:c.pas,
     survol:survol?{sujetS:survol.sujetS,sondeS:dedans,camera:survol.camera,terrainY:survol.terrainY,surfaceY:survol.surfaceY}:null,
     description:'Pose prescrite, rendu et effets du vrai build. Les cinq phases portail sont des états séparés, pas une traversée roulée.' };
@@ -114,7 +129,7 @@ export function observerCouverts() {
   const vue = V => {
     if(!V?.camera) return null;
     const p=V.camera.pos,q=C.position(c,p),v=V.vitreContexte;
-    return {camera:[...p],abri:!!q,interieur:!!q?.interieur,section:q?.couvert?.id || null,type:q?.type || null,
+    return {camera:[...p],abri:!!q,interieur:!!q?.interieur,section:q?.couvert?.id || null,sectionNom:q?.couvert?.nom || null,type:q?.type || null,
       lumiere:V.lumiere,lampes:Array.from(V.lampesTunnel?.p||[]).filter(x=>x>0).length,
       pluie:v?.pluie,abriVisiere:v?.abri,visiereActive:v?.actif,vue:V.vue};
   };
@@ -146,29 +161,33 @@ export function observerCouverts() {
       vitresGPU[joueur]={present:!!g && v.pret && (!g.getConfiguration || g.getConfiguration()?.device === J.rendu.gpu.device),erreur:v.erreur || J.rendu.stats.errorEvents[0] || null,perdu:!g || v.perdu || J.rendu.stats.deviceLost};
     }
   }
-  return {gpuErreur:(J.rendu.stats.errorEvents[0] || null),gpuPerdu:J.rendu.stats.deviceLost,vitres,vitresGPU,visieresVisibles,j1:vue(S),j2:G.scenario.duo?vue(S.vueJ2):null,
+  return {circuitId:J.CATALOGUE[S.i]?.id || null,gpuErreur:(J.rendu.stats.errorEvents[0] || null),gpuPerdu:J.rendu.stats.deviceLost,vitres,vitresGPU,visieresVisibles,j1:vue(S),j2:G.scenario.duo?vue(S.vueJ2):null,
     sol:present(sol),toit:present(toit),survol,yRoute:q.y,etape:G.etapeIndex,etapeId:G.etapes[G.scenario.portails?G.etapeIndex:0].id,
     abscisse:G.abscisse,pluie:S.meteo.pluie,
-    sections:C.liste(c).map(t=>({id:t.id||null,type:C.type(t),debut:t.debut,fin:t.fin})),temps:S.meteo.t};
+    sections:C.liste(c).map(t=>({id:t.id||null,nom:t.nom||null,type:C.type(t),debut:t.debut,fin:t.fin})),temps:S.meteo.t};
 }
 export function verifierCouvert(r,s) {
   const e=[]; if(r.fatal)e.push(r.fatal.split('\n')[0]);
   if(!r.build?.sha256 || !/^[a-f0-9]{64}$/.test(r.build.sha256))e.push('Empreinte du HTML absente');
   if(!r.source?.commit || !/^[a-f0-9]{40}$/.test(r.source.commit))e.push('Identité des outils absente');
   if(r.environnement?.webgpu!==true || r.environnement?.physx?.ready!==true)e.push('WebGPU ou PhysX natif absent');
-  if(r.initialisation?.posePrescrite!==true || r.initialisation?.circuitId!==s.circuitId)e.push('Scène prescrite incorrecte');
+  if(r.circuitId!==s.circuitId || r.initialisation?.posePrescrite!==true || r.initialisation?.circuitId!==s.circuitId)e.push('Scène prescrite incorrecte');
+  const conforme=(q,a)=>!!q&&q.nom===a.nom&&(!a.id||q.id===a.id)&&q.type===a.type;
+  if(!conforme(r.initialisation?.section,s.ouvrage))e.push('Ouvrage prescrit incorrect');
+  if(s.duo&&!conforme(r.initialisation?.galerie,s.galerie))e.push('Galerie J2 prescrite incorrecte');
   for(const x of r.erreurs||[]) e.push('Erreur page : '+x);
   for(const x of r.avertissements||[])if(/GL_INVALID|shader.*(error|failed)|GLSL|context lost/i.test(x))e.push('Erreur graphique : '+x);
   if(r.images?.length!==(s.images||2))e.push('Nombre de captures incomplet');
   for(const [i,im] of (r.images||[]).entries()) {
     const o=im.observation,abri=!s.dessus&&(!s.portails||i>0&&i<4),interieur=abri&&s.type==='tunnel';
     if(!o){e.push('Observation absente');continue;}
+    if(o.circuitId!==s.circuitId)e.push('Circuit changé pendant la capture');
     if(o.gpuErreur||o.gpuPerdu)e.push('Erreur WebGPU');
     const etapeId=s.portails?['entree-exterieure','entree-interieure','centre','sortie-interieure','sortie-exterieure'][i]:s.dessus?'dessus-toit':'interieur';
     if(o.etapeId!==etapeId)e.push('Étape des portails incorrecte');
     if(!(o.pluie>.5))e.push('Pluie non exercée');
     if(o.j1?.abri!==abri||o.j1?.abriVisiere!==abri||o.j1?.interieur!==interieur)e.push('Abri ou niveau incorrect');
-    if(abri&&(o.j1?.type!==s.type||r.initialisation?.section?.id&&o.j1?.section!==r.initialisation.section.id))e.push('Ouvrage observé différent du scénario');
+    if(abri&&(o.j1?.type!==s.type||o.j1?.sectionNom!==s.ouvrage.nom||s.ouvrage.id&&o.j1?.section!==s.ouvrage.id))e.push('Ouvrage observé différent du scénario');
     if(!Array.isArray(o.j1?.camera)||o.j1.camera.length!==3||!o.j1.camera.every(Number.isFinite))e.push('Caméra invalide');
     if(!Number.isFinite(o.j1?.lumiere))e.push('Exposition absente');
     if(!o.sol?.hit||!Number.isFinite(o.sol.y)||!Number.isFinite(o.yRoute)||Math.abs(o.sol.y-o.yRoute)>.16)e.push('Appui physique absent ou incohérent');
@@ -187,6 +206,7 @@ export function verifierCouvert(r,s) {
       if(a?.regardLibre!==true||a?.cadreLibre!==true)e.push('Regard aérien obstrué');
     }
     if(s.duo&&(!o.j2?.abri||!o.j2?.abriVisiere||o.j2?.interieur||o.j2?.type!=='galerie'||!Number.isFinite(o.j2?.lumiere)||Math.abs(o.j2.lumiere-1)>.02))e.push('J2 galerie non indépendant de J1 tunnel');
+    if(s.duo&&(o.j2?.sectionNom!==s.galerie.nom||s.galerie.id&&o.j2?.section!==s.galerie.id))e.push('J2 dans une autre galerie que celle prescrite');
     for (const joueur of ['j1',...(s.duo?['j2']:[])]) {
       const v=o.vitres?.[joueur], g=o.vitresGPU?.[joueur], contexte=o[joueur];
       if(v?.backend!=='webgpu'||v?.pret!==true)e.push('Visière WebGPU inactive : '+joueur);
@@ -225,7 +245,8 @@ export async function campagneCouverts(o) {
       'source désigne le commit des outils ; build.sha256 identifie le HTML ouvert. La correspondance aux sources exige le contrôle de reconstruction CI.']};
   for(const id of o.cas) {
     const s=SCENARIOS_COUVERTS.find(s=>s.id===id),p=optionsScenarioCouvert(s,o);
-    p.initialiser=({evaluer})=>evaluer(`(${preparerEtat.toString()})(${JSON.stringify({vitesse:35,duo:!!s.duo})}); (${installerEtatCouverts.toString()})(${JSON.stringify(s)})`);
+    if(s.migration)process.stderr.write(id+' : migration '+s.migration.circuitOrigine+' → '+s.circuitId+' / '+s.ouvrage.nom+'\n');
+    p.initialiser=({evaluer})=>evaluer(`${expressionInitialisationMeteo({vitesse:35,duo:!!s.duo,circuitId:s.circuitId})}; (${installerEtatCouverts.toString()})(${JSON.stringify(s)})`);
     p.avantImage=async({evaluer,i})=>{
       if(s.portails&&i>0){ await evaluer(`__COUVERTS_CAPTURE.etape(${i}); true`); for(let k=0;k<30;k++)await evaluer('__BITUME_CAPTURE.avancer(100)'); }
     };
@@ -239,7 +260,8 @@ export async function campagneCouverts(o) {
       const png=readFileSync(path.join(p.sortie,im.fichier));
       return {fichier:im.fichier,etape:im.observation?.etapeId||null,octets:png.length,sha256:createHash('sha256').update(png).digest('hex')};
     });
-    r.passages.push({scenario:id,images:resultat.images.length,dossier:id,build:resultat.build,source:resultat.source,empreintes,erreurs});
+    r.passages.push({scenario:id,circuitId:resultat.circuitId || null,circuitDemande:s.circuitId,ouvrage:s.ouvrage,migration:s.migration || null,
+      diagnosticWebGPU:resultat.diagnosticWebGPU || null,images:resultat.images.length,dossier:id,build:resultat.build,source:resultat.source,empreintes,erreurs});
     r.echecs+=erreurs.length?1:0;
     writeFileSync(path.join(o.sortie,'rapport.json'),JSON.stringify(r,null,2)+'\n');
     process.stderr.write(id+' : '+resultat.images.length+' images, '+erreurs.length+' erreurs\n');

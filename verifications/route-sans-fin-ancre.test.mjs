@@ -19,7 +19,7 @@ let liberes = 0;
 const vue = () => ({ liberer() { liberes++; } });
 const env = vm.createContext({ B, rendu, retro: { rendu, vuePublic:vue() }, lotsGlaces:()=>[],
   reglages:{ qualite:'auto', saison:'ete', vegetation:'off' }, etatProfils:{ decor:'low' },
-  capacitesRendu:{}, decorEnrichi:true, scene:null, OMBRE:32, profondeurOmbre:()=>0,
+  capacitesRendu:{}, decorEnrichi:true, directionNatureReference:null, scene:null, OMBRE:32, profondeurOmbre:()=>0,
   noterBascule:()=>0, performance, curseurMaintien:0, curseurMaintienRetro:0 });
 vm.runInContext(['voeuDecor','parametresFluxSansFin','installerPrepareSansFin','lotsPrincipaux'].map(extraire).join('\n'),env);
 const initial = env.voeuDecor('ete'), publicDepart = {}, vueDepart = vue();

@@ -1,0 +1,11 @@
+{
+  "baseCandidat": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "amontSpark": "867af5376d683518a1f64808a36b238823ef4a22",
+  "version": "0.2.464",
+  "ferro": "0.3.55",
+  "physique": "p64",
+  "octets": 19870777,
+  "sha256": "50e27ba102be84a3c9e9366a7ba9a2f71c14567b938e7aef2451f274ecf8d884",
+  "limite": "Build de controle local, pas une version reservee ni une mise en ligne. Le numero seul ne distingue pas les candidats .464.",
+  "relaisDocumentaireSpark": "38c62269d1e9065938f54a0b11d7f9a2adb1af71"
+}

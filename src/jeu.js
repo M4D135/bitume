@@ -485,6 +485,8 @@
   // Rien ne se coupe à distance : le plan lointain couvre les reliefs d'horizon jusqu'à 1,85 km sans clipping, tandis
   // que l'atlas dynamique serré (68 m) offre des ombres nettes relayées au-delà par uOmbreLoin précalculé.
   const PORTEE_VUE = 1850, OMBRE = 68, OMBRE_DEVANT = 48;
+  // Recette d'auteur temporaire, propre aux références : jamais une préférence stockée.
+  let directionNatureReference = null;
   const PORTEE_PAR_HORIZON = Object.freeze({ couloir: 950, etendu: 2100, complet: 3600 });
   function porteeVueActive(S = session) {
     const h = profilDe(S).decor.horizon;
@@ -499,18 +501,20 @@
     const baseBascule = B.graphismes.profil(ancre).lod.bascule || 520;
     return { ancre, veut, horizon: veut.horizon, foule: veut.foule, echelleBascule: mel.lod.bascule / baseBascule,
       vegetationQualite: decorEnrichi ? veut.vegetationQualite : 'off',
+      nature: directionNatureReference, directionNature: B.ecologie?.signatureDirection(directionNatureReference) || '',
       saison: B.saisons.normaliser(saisonDemandee ?? reglages.saison) };
   }
   function sceneEnPlace(i, saisonDemandee, v = voeuDecor(saisonDemandee)) {
     return !!scene && scene.index === i && scene.enrichi === decorEnrichi && scene.palier === v.ancre &&
       scene.vegetationQualite === v.vegetationQualite && scene.saison === v.saison &&
+      (scene.directionNature || '') === (v.directionNature || '') &&
       scene.horizon === v.horizon && scene.matieres === (decorEnrichi && v.veut.matieres) &&
       scene.foule === (decorEnrichi && v.foule !== false) && scene.echelleBascule === v.echelleBascule;
   }
   function clePanorama(i, v) {
     const k = CATALOGUE[i], version = document.querySelector('.version-jeu')?.textContent;
     if (k.id !== 'larche' || !version) return null;
-    const options = [v.ancre, decorEnrichi, v.veut.matieres, v.vegetationQualite, v.horizon ? 'flux-1-' + v.horizon : 'flux-1'].join('/');
+    const options = [v.ancre, decorEnrichi, v.veut.matieres, v.vegetationQualite, v.horizon ? 'flux-1-' + v.horizon : 'flux-1'].join('/') + (v.directionNature ? '/nature/' + v.directionNature : '');
     return 'panorama-v1:' + B.cache.cleDecor(k.id, k.graine, options, v.saison, version);
   }
   // Profondeur du volume d'ombre du soleil : un point du sol au bord du carré est décalé de l'étendue × cotangente de
@@ -561,6 +565,7 @@
       vegetation: decorEnrichi && veut.vegetation,
       vegetationQualite,
       saison,
+      nature: v.nature,
       solsProceduraux: true,
       pierresProcedurales: matieresActives,
       organique: true,
@@ -596,7 +601,7 @@
       // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
-      scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
+      scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, directionNature: v.directionNature || '', horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
       return scene;
     }
   }
@@ -621,6 +626,7 @@
         vegetation: decorEnrichi && veut.vegetation,
         vegetationQualite,
         saison,
+        nature: v.nature,
         solsProceduraux: true,
         pierresProcedurales: matieresActives,
         organique: true,
@@ -756,6 +762,7 @@
     const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
     scene = {
       index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon,
+      directionNature: v.directionNature || '',
       matieres: matieresActives, foule: params.decorOptions.public, echelleBascule: v.echelleBascule, c, decor,
       fond: pret.fond, plan: pret.plan, ombre, detailPeripherique: pret.detailPeripherique,
       visibilite: pret.visibilite, public: gardePublic ? scene.public : null, vuePublic: gardePublic ? scene.vuePublic : null, octas: scene?.octas || [], prairies
@@ -9237,7 +9244,9 @@
     if (!session || !session.reglagesReference) return;
     Object.assign(reglages, session.reglagesReference);
     decorEnrichi = session.decorAvantReference;
+    directionNatureReference = session.natureAvantReference ?? null;
     delete session.reglagesReference;
+    delete session.natureAvantReference;
     session.reference = null;
     if (rendu) appliquerPalier();
   }
@@ -9269,13 +9278,14 @@
     if (!B.meteo.pour(meteo) || !vues.includes(vue) || !vues.includes(vue2) || !['haut-bas', 'cote'].includes(partage) || !['oui', 'non', 'eco', 'ultra'].includes(glaces)) throw new Error('paramètre visuel de référence inconnu');
     if (!Number.isFinite(vitesse) || vitesse < 0 || vitesse > 100 || !Number.isFinite(mouille) || mouille < 0 || mouille > 1) throw new Error('vitesse ou humidité invalide');
     if (options.decor !== undefined && !['reference', 'enrichi'].includes(options.decor)) throw new Error('décor de référence inconnu');
+    const nature = B.ecologie.normaliserDirection(options.nature);
     const c = circuit(i);
     if (options.depart === 'tunnel' && !c.tunnel) throw new Error('ce circuit ne possède pas de tunnel');
     const depart = options.depart === 'tunnel' ? c.tunnel.debut - 40 : (options.depart ?? 800);
     if (!Number.isFinite(depart)) throw new Error('abscisse de départ invalide');
     restaurerReference();
     const cles = ['vue', 'vue2', 'partage', 'qualite', ...Object.keys(B.graphismes.OPTIONS), 'moment', 'saison', 'retro', 'meteo', 'forcePluie', 'saisonMode', 'momentMode', 'meteoMode', 'pneus', 'pneusPilotes', 'pneusAutoPilotes', 'secousses', 'vibrations', 'champ', 'difficulte', 'tours'];
-    const avant = Object.fromEntries(cles.map(k => [k, reglages[k]])), decorAvant = decorEnrichi;
+    const avant = Object.fromEntries(cles.map(k => [k, reglages[k]])), decorAvant = decorEnrichi, natureAvant = directionNatureReference;
     Object.assign(reglages, { vue, vue2, partage, qualite, difficulte, tours, retro: glaces, meteo, forcePluie, saisonMode: 'manuel', momentMode: 'manuel', meteoMode: 'manuel', secousses: 0, vibrations: 'non', champ: DEFAUT.champ });
     Object.assign(reglages, B.graphismes.normaliserOptions(options));
     reglages.moment = B.ambiance.normaliser(options.moment ?? 'jour');
@@ -9283,11 +9293,17 @@
     reglages.pneus = B.conduite.pneusConseilles(B.chaussee.lire(null, 0, meteoPourConditions({ meteo, forcePluie, saison: reglages.saison }, i, graine)));
     reglages.pneusPilotes = [reglages.pneus, reglages.pneus]; reglages.pneusAutoPilotes = [true, true];
     decorEnrichi = options.decor !== 'reference';
+    directionNatureReference = nature;
     graineCourse = graine - 1;
     // l'ancre du décor se fixe avant la construction de la scène : une séance de référence est filmée au palier demandé
     B.graphismes.stabiliser(etatProfils, qualite, palier.n, horlogeProfils());
-    const S = lancer(mode === 'duo' ? 'duo' : 'course', i);
-    S.reglagesReference = avant; S.decorAvantReference = decorAvant; S.essai = true;
+    let S;
+    try { S = lancer(mode === 'duo' ? 'duo' : 'course', i); }
+    catch (e) {
+      Object.assign(reglages, avant); decorEnrichi = decorAvant; directionNatureReference = natureAvant;
+      appliquerPalier(); throw e;
+    }
+    S.reglagesReference = avant; S.decorAvantReference = decorAvant; S.natureAvantReference = natureAvant; S.essai = true;
     S.meteo.mouille = mouille;
     const co = S.course, ancienDepart = co.joueur.etat.s;
     co.phase = 'course'; co.feux.vert = true; co.feux.allumes = 5; co.horloge = 6; co.temps = 6;
@@ -9313,7 +9329,8 @@
     for (const G of [retro.j1, retro.j2]) if (G) { G.cote = 0; remettreLampes(G); G.lumiere = 1; G.lumiereRev = -1; }
     S.reference = { graine, circuit: i, circuitId: CATALOGUE[i].id, graineCircuit: CATALOGUE[i].graine,
       mode, qualite, ...B.graphismes.normaliserOptions(reglages), moment: reglages.moment, saison: reglages.saison, difficulte, tours, pilote, vue, vue2, partage, retro: glaces, meteo, forcePluie, mouille, depart: ramener(depart, c.longueur), vitesse,
-      decor: decorEnrichi ? 'enrichi' : 'reference', tunnel: c.tunnel ? { debut: c.tunnel.debut, fin: c.tunnel.fin } : null };
+      decor: decorEnrichi ? 'enrichi' : 'reference', nature, directionNature: B.ecologie.signatureDirection(nature),
+      tunnel: c.tunnel ? { debut: c.tunnel.debut, fin: c.tunnel.fin } : null };
     $('chargement').classList.add('fini'); aller('course'); appliquerPalier();
     B.mesures.reinitialiser();
     return Object.assign({}, S.reference);
@@ -9323,12 +9340,20 @@
   // l'intervalle entre deux images pendant 20 s, rend p50, p95 et la pire image en ms (objet JSON), puis revient à
   // l'écran titre. La séance est d'essai : ni record ni fantôme.
   function banc(options = {}) {
-    const duree = options.duree || 20, chauffe = options.chauffe ?? 1, qualite = options.qualite || 'high';
+    const duree = options.duree ?? 20, chauffe = options.chauffe ?? 1, qualite = options.qualite || 'high';
     if (!rendu) return Promise.reject(new Error('rendu absent'));
-    if (!B.graphismes.QUALITES.includes(qualite)) return Promise.reject(new Error('qualité inconnue : ' + qualite));
+    if (!B.graphismes.QUALITES.includes(qualite) || qualite === 'auto') return Promise.reject(new Error('qualité fixe requise : ' + qualite));
+    if (!Number.isFinite(duree) || duree <= 0 || duree > 3600 || !Number.isFinite(chauffe) || chauffe < 0 || chauffe > 60)
+      return Promise.reject(new Error('durée du banc attendue entre 0 et 3600 s (exclus à 0), chauffe entre 0 et 60 s'));
+    if (session?.banc) return Promise.reject(new Error('un banc est déjà en cours'));
+    const doc = typeof document === 'object' ? document : null;
+    const page = typeof window === 'object' ? window : doc;
+    if (doc?.hidden) return Promise.reject(new Error('la page doit être visible pour mesurer la cadence'));
     const appel = performance.now();
-    reference(Object.assign({}, options, { qualite, circuit: options.circuit ?? reglages.circuit }));
+    try { reference(Object.assign({}, options, { qualite, circuit: options.circuit ?? reglages.circuit })); }
+    catch (e) { return Promise.reject(e); }
     const S = session; S.essai = true; S.banc = { qualite, effets: 0, dessins: [] };
+    const mesure = S.banc;
     // le banc mesure chaque image de l'écran : ni diviseur ni cible imposée pendant la mesure
     B.cadence.regler(cadence, 'ecran');
     B.graphismes.stabiliser(etatProfils, qualite, palier.n, horlogeProfils());
@@ -9337,43 +9362,84 @@
     aller('course');
     while (S.course.phase !== 'course' && S.course.phase !== 'lance') pasSimulation(S, true);
     const pret = performance.now(), debutMesure = pret + chauffe * 1000;
+    // performance.memory, quand disponible, mesure seulement le tas JavaScript. Le delta d'une séance
+    // n'est pas une preuve de fuite et ne représente ni les textures GPU ni toute la mémoire du navigateur.
+    const lireMemoire = () => {
+      const octets = performance.memory?.usedJSHeapSize;
+      return Number.isFinite(octets) && octets >= 0 ? octets : null;
+    };
+    const memoireDebut = lireMemoire();
     return new Promise(rendre => {
-      const temps = [], effets = []; let t0 = 0, prec = 0;
-      const mesurer = t => {
-        const interrompu = session !== S || ecran !== 'course';
-        // Chrome peut dater le premier callback d'avant le chargement synchrone.
-        // Les deux bornes de chaque intervalle retenu doivent être après la chauffe.
-        if (!interrompu && t < debutMesure) { requestAnimationFrame(mesurer); return; }
-        if (!t0) t0 = t;
-        const ecoule = (t - t0) / 1000;
-        if (!interrompu && prec) { temps.push(t - prec); effets.push(S.banc.effets); }
-        S.banc.effets = 0;
-        prec = t;
-        if (!interrompu && ecoule < duree) { requestAnimationFrame(mesurer); return; }
-        const tri = temps.sort((a, b) => a - b), q = p => tri.length ? tri[Math.min(tri.length - 1, Math.floor(p * tri.length))] : 0;
-        const dessins = S.banc.dessins.filter(v=>v>=t0 && v<=t);
+      const temps = [], effets = []; let t0 = null, prec = null, termine = false, prochain = null, alarme = null;
+      const terminer = (t, motif = null) => {
+        if (termine) return false;
+        termine = true;
+        if (prochain !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(prochain);
+        clearTimeout(alarme);
+        doc?.removeEventListener?.('visibilitychange', visibilite);
+        page?.removeEventListener?.('pagehide', quitter);
+        const ecoule = t0 === null ? 0 : Math.max(0, (t - t0) / 1000), interrompu = motif !== null;
+        const tri = temps.sort((a, b) => a - b), q = p => tri.length ? +tri[Math.min(tri.length - 1, Math.floor(p * tri.length))].toFixed(2) : null;
+        const dessins = t0 === null ? [] : mesure.dessins.filter(v=>v>=t0 && v<=t);
         const nombreRendus = dessins.length - Number(dessins[0] === t0);
         const intervalles=dessins.slice(1).map((v,i)=>v-dessins[i]).sort((a,b)=>a-b);
         const quantileRendu=p=>intervalles.length?+intervalles[Math.min(intervalles.length-1,Math.floor(intervalles.length*p))].toFixed(2):null;
+        const memoireFin = lireMemoire();
         const r = {
-          qualite, preparationMs: +(pret-appel).toFixed(1), duree: +ecoule.toFixed(2), images: tri.length, p50: +q(.5).toFixed(2), p95: +q(.95).toFixed(2),
-          renduPrincipal:{images:nombreRendus,ips:ecoule?+(nombreRendus/ecoule).toFixed(2):0,p95:quantileRendu(.95),pire:quantileRendu(1)},
-          pire: +(tri.length ? tri[tri.length - 1] : 0).toFixed(2), fenetre: innerWidth + '×' + innerHeight, image: canvas.width + '×' + canvas.height,
-          circuit: CATALOGUE[S.i].nom, interrompu,
+          qualite, preparationMs: +(pret-appel).toFixed(1), duree: +ecoule.toFixed(2), dureeDemandee: duree,
+          images: tri.length, p50: q(.5), p95: q(.95), p99: q(.99),
+          renduPrincipal:{images:nombreRendus,ips:ecoule?+(nombreRendus/ecoule).toFixed(2):0,p95:quantileRendu(.95),p99:quantileRendu(.99),pire:quantileRendu(1)},
+          pire: q(1), fenetre: innerWidth + '×' + innerHeight, image: canvas.width + '×' + canvas.height,
+          circuit: CATALOGUE[S.i].nom, interrompu, motifInterruption: motif,
+          complete: !interrompu && tri.length > 0 && nombreRendus > 0 && intervalles.length > 0,
+          imagesLongues: { plus50ms: tri.filter(v => v > 50).length, plus100ms: tri.filter(v => v > 100).length },
+          memoireJS: { avant: memoireDebut, apres: memoireFin, delta: memoireDebut === null || memoireFin === null ? null : memoireFin - memoireDebut },
           reference: S.reference,
           effets: { moyenne: +(effets.reduce((a, b) => a + b, 0) / Math.max(1, effets.length)).toFixed(3), p95: +(effets.sort((a, b) => a - b)[Math.floor(.95 * effets.length)] || 0).toFixed(3) },
           traces: B.traces.compter(S.fx)
         };
-        S.banc = null;
-        if (session === S) { restaurerReference(); if (ecran === 'course') aller('titre'); }
-        B.cadence.regler(cadence, reglages.cadence);
+        if (S.banc === mesure) S.banc = null;
+        // Une autre séance peut avoir remplacé celle du banc. Elle possède désormais ses réglages et sa
+        // cadence : la fin tardive de l'ancien banc ne doit ni les restaurer ni la renvoyer au titre.
+        if (session === S) {
+          restaurerReference();
+          if (ecran === 'course') aller('titre');
+          B.cadence.regler(cadence, reglages.cadence);
+        }
         console.info('BITUME banc', JSON.stringify(r));
         rendre(r);
+        return true;
       };
-      requestAnimationFrame(mesurer);
+      const motifCourant = () => session !== S ? 'seance-remplacee' : doc?.hidden ? 'page-masquee'
+        : rendu.stats?.deviceLost ? 'peripherique-perdu' : ecran !== 'course' ? 'course-interrompue' : null;
+      const visibilite = () => { if (doc?.hidden) terminer(performance.now(), 'page-masquee'); };
+      const quitter = () => terminer(performance.now(), 'page-fermee');
+      const mesurer = t => {
+        if (termine) return;
+        const motif = motifCourant();
+        if (motif) { terminer(performance.now(), motif); return; }
+        // Chrome peut dater le premier callback d'avant le chargement synchrone.
+        // Les deux bornes de chaque intervalle retenu doivent être après la chauffe.
+        if (t < debutMesure) { prochain = requestAnimationFrame(mesurer); return; }
+        if (t0 === null) t0 = t;
+        if (prec !== null) { temps.push(t - prec); effets.push(mesure.effets); }
+        mesure.effets = 0; prec = t;
+        if ((t - t0) / 1000 < duree) { prochain = requestAnimationFrame(mesurer); return; }
+        terminer(t);
+      };
+      mesure.annuler = () => terminer(performance.now(), 'annule');
+      doc?.addEventListener?.('visibilitychange', visibilite);
+      page?.addEventListener?.('pagehide', quitter);
+      // Une page cachée ou un rendu arrêté peut cesser de rappeler rAF. Le banc se termine quand même,
+      // avec un résultat incomplet explicite. Ce garde ne mesure aucune performance à la place du rendu.
+      alarme = setTimeout(() => terminer(performance.now(), motifCourant() || 'delai-sans-image'), (chauffe + duree + 15) * 1000);
+      prochain = requestAnimationFrame(mesurer);
     });
   }
   const outilsJeu = { get session() { return session; }, get rendu() { return rendu; }, get ecran() { return ecran; }, reglages, CATALOGUE, avancer, banc, reference, detecterGraphismes,
+    annulerBanc: () => session?.banc?.annuler?.() || false,
+    get versions() { return { jeu: document.querySelector('.version-jeu')?.textContent?.trim() || null,
+      moteur: window.FERRO?.version || null, physique: PHYSIQUE, physx: window.FPhysX?.status?.() || null, vehicule: 'monoplace' }; },
     // trianglesTotal : tous les triangles soumis au GPU par la dernière glace dessinée (scène, voitures et
     // passes fx confondus) ; le profil de carte (tools/qualification) les compte pour les deux glaces.
     get terrainGlaces() {return {octetsPartages:retro.rendu?.stats.nappeSharedBytes||0,triangles:retro.rendu?.stats.nappeTriangles||0,trianglesTotal:retro.rendu?.stats.triangles||0};},

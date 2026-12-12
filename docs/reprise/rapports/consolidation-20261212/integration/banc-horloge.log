@@ -1,0 +1,10 @@
+BITUME banc {"qualite":"high","preparationMs":2400,"duree":0.05,"dureeDemandee":0.05,"images":3,"p50":17,"p95":17,"p99":17,"renduPrincipal":{"images":2,"ips":39.22,"p95":34,"p99":34,"pire":34},"pire":17,"fenetre":"100×100","image":"undefined×undefined","interrompu":false,"motifInterruption":null,"complete":true,"imagesLongues":{"plus50ms":0,"plus100ms":0},"memoireJS":{"avant":null,"apres":null,"delta":null},"effets":{"moyenne":0,"p95":0}}
+✔ un premier rAF datant du chargement ne contamine pas la fenêtre après chauffe (5.00665ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.01321

@@ -2639,7 +2639,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
 
   // Les indices locaux des plantations sont ceux de leur tronçon d'origine. Une
   // extension ou la libération de l'arrière ne décale ni leurs tirages ni leurs budgets.
-  function paysagesSansFin(c, organique, saison) {
+  function paysagesSansFin(c, organique, saison, nature) {
     if (!c.sansFinFenetre || !c.tronconsThemes?.length) return null;
     return c.tronconsThemes.map((troncon, j) => {
       const k = c.sansFinFenetre.k0 + j, debut = Math.round(troncon.debut / c.pas), fin = Math.round(troncon.fin / c.pas);
@@ -2660,7 +2660,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const base = THEMES[theme] || B.destinations?.THEMES?.[theme] || THEMES.foret;
       const th = organique ? appliquerPalettePhoto(base, theme) : base;
       return { c: local, th, g: graine, r: alea(graine), debut, bornes: [x0-300,z0-300,x1+300,z1+300],
-        ecologie: B.ecologie?.creer(c.graine, theme), saison: saison && B.saisons.profil(saison.id, theme) };
+        ecologie: B.ecologie?.creer(c.graine, theme, nature), saison: saison && B.saisons.profil(saison.id, theme) };
     });
   }
 
@@ -2718,7 +2718,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const pierresProcedurales = c.theme === 'montagne' && qualite === 'high'
       && options.matieres !== false && options.pierresProcedurales === true;
     const themeReference = c.sansFinFenetre && B.routeSansFin ? B.routeSansFin.pointsSegment(0, c.graine).profil.theme : c.theme;
-    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeReference) : null;
+    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeReference, options.nature) : null;
     const saison = B.saisons ? B.saisons.profil(options.saison, themeReference) : null;
     if ((c.theme === 'foret' || organique) && options.matieres !== false) th.matieres = MATIERES_PILOTES;
     // Les deux enrobés conservent le pigment du circuit et le film d'eau ; le palier léger omet le relief fin.
@@ -2734,7 +2734,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const portionsLieux = secteursDesLieux(c), secteurFjord = portionsLieux?.find(p => p.theme === 'fjord');
     const pontFjord = (!portionsLieux || secteurFjord) && B.destinations?.planPontFjord?.(c, secteurFjord);
     // bords de route (lot 22F) : plan tiré avec la graine propre de bords.js, jamais avec le hasard du décor
-    const paysages = paysagesSansFin(c, organique, saison);
+    const paysages = paysagesSansFin(c, organique, saison, ecologie?.direction);
     const planBords = B.bords && !paysages ? B.bords.planifier(c) : null;
     const origineSF = c.sansFinFenetre?.sOrigine || 0;
     const indiceOrigine = Math.round(origineSF / c.pas);
@@ -3373,9 +3373,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (terrain.niveauEauA && Number.isFinite(terrain.niveauEauA(x,z))) return;
       if (maisonsBaikal && maisonsBaikal.some(m => Math.hypot(m.x - x, m.z - z) < 18)) return;
       const milieu = paysage ? paysage.ecologie : ecologie;
-      const richesse = milieu ? milieu.echantillonner(x, z, habitatArbre).boisement : 1;
+      // Une direction visuelle ne déplace ni ne retire les troncs solides de la piste.
+      const physique = milieu?.physique || milieu;
+      const richesse = physique ? physique.echantillonner(x, z, habitatArbre).boisement : 1;
       if (!(paysage?.th || th).pacifique && (richesse < .08 || hache(Math.round(x * 8), Math.round(z * 8), g + 337) > richesse)) return;
-      saisonArbre(objets, loin, x, z, essence, null, paysage, true);
+      saisonArbre(objets, loin, x, z, essence, null, paysage, physique === milieu);
       ajouter(objets, loin, x, z, procheConnu); positionsArbres.push([x, z]);
       if (casesArbres) rangerArbre(objets, loin, x, z);
     }
@@ -3458,7 +3460,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const f = cadre(c, Math.floor(foretR() * c.n)), cote = foretR() < .5 ? -1 : 1;
           const centre = pointPlan(f, cote * ((denseArbres ? 30 : 80) + foretR() * 320), 0);
           const cx = centre[0] + (foretR() - .5) * 85, cz = centre[2] + (foretR() - .5) * 85;
-          if (ecologie && ecologie.echantillonner(cx, cz, habitatArbre).boisement < (denseArbres ? .10 : .19)) continue;
+          const physique = ecologie?.physique || ecologie;
+          if (physique && physique.echantillonner(cx, cz, habitatArbre).boisement < (denseArbres ? .10 : .19)) continue;
           const orientation = foretR() * Math.PI, rx = 23 + foretR() * 38, rz = 18 + foretR() * 28;
           const sujets = (denseArbres ? 12 : 9) + Math.floor(foretR() * 14);
           for (let j = 0; j < sujets && positionsArbres.length - arbresAvant < plafond; j++) {
@@ -3863,15 +3866,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       let cache = HERBIERS.get(c); if (!cache) HERBIERS.set(c, cache = new Map());
       const cle = (qualite === 'low' ? 'low' : 'naturel') + ':' + (options.arbres === undefined ? 2600 : options.arbres) + (ecologie ? ':ecologie' : '') + (options.decorProgressif ? ':corridor' : '') + (decorCinema ? ':cinema' : '') + (horizonMode ? ':' + horizonMode : '');
       const entree = cache.get(cle), couleurSaison = saison ? saison.id : 'historique';
-      if (entree && entree.saison === couleurSaison) herbier = entree.herbier;
+      const directionNature = ecologie?.signatureDirection || '';
+      if (entree && entree.saison === couleurSaison && entree.directionNature === directionNature) herbier = entree.herbier;
       if (!herbier) {
         // Lot 28C : une autre saison ne change que les couleurs du sol ; l'herbier gardé prête sa découpe quand la
         // géométrie lue est la même (creerHerbier compare les empreintes), sinon tout se refait.
         herbier = cadenceHerbier
           ? yield* creerHerbierEtapes(c, decor.nappes, lots, lim, decor.enceinte, c.sansFinFenetre ? undefined : terrain.niveauEau, entree && entree.herbier, options.herbierWasm !== false, cadenceHerbier)
           : creerHerbier(c, decor.nappes, lots, lim, decor.enceinte, c.sansFinFenetre ? undefined : terrain.niveauEau, entree && entree.herbier, options.herbierWasm !== false);
-        // Garder une seule palette par clé évite d'accumuler quatre grands caches de sol par circuit.
-        cache.set(cle, { saison: couleurSaison, herbier });
+        // Saison et direction partagent une seule palette par clé : les curseurs
+        // d'auteur ne peuvent pas accumuler un grand cache de sol à chaque valeur.
+        cache.set(cle, { saison: couleurSaison, directionNature, herbier });
       }
       return herbier;
     }

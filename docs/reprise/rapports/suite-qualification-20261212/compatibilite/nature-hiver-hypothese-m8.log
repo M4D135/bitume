@@ -1,0 +1,17 @@
+origine/ete : 861 arbres physiques, empreintes relevées
+origine/hiver : 861 arbres physiques, empreintes relevées
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: M8 conserve son voile neigeux : origine
+    at file:///workspace/scratch/15ee13914579/bitume-suite/docs/reprise/rapports/suite-qualification-20261212/compatibilite/qualifier-nature-hiver.mjs:64:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

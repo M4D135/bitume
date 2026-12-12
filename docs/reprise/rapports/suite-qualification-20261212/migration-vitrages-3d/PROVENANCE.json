@@ -1,0 +1,92 @@
+{
+  "dateUTC": "2026-12-12",
+  "sourceExecutee": "473819df1189c801fa81ce3c30c6148121fc85a7",
+  "runtimeControle": [
+    {
+      "path": "src/jeu.js",
+      "sha256Reference": "008fc30130b674f4b6a3e27e5c593ba83c1067d4a71c4323ac6f8b7e08cfeedd",
+      "sha256Travail": "008fc30130b674f4b6a3e27e5c593ba83c1067d4a71c4323ac6f8b7e08cfeedd",
+      "identique": true
+    },
+    {
+      "path": "src/index.html",
+      "sha256Reference": "84d1b252cb001d6947525789d946c7a4c93c41e27f2ffdaa19f749eb409f71de",
+      "sha256Travail": "84d1b252cb001d6947525789d946c7a4c93c41e27f2ffdaa19f749eb409f71de",
+      "identique": true
+    },
+    {
+      "path": "src/saute-vent-webgpu.js",
+      "sha256Reference": "3e4b41364045480f63bc0c23491fcbc6f155ace3c4d8ea43eea6f9344ec533a2",
+      "sha256Travail": "3e4b41364045480f63bc0c23491fcbc6f155ace3c4d8ea43eea6f9344ec533a2",
+      "identique": true
+    },
+    {
+      "path": "src/voiture.js",
+      "sha256Reference": "fcaffe3a232bf9eb913f41c97ebb5a43ec891e670ebdd39efa67630538f68f11",
+      "sha256Travail": "fcaffe3a232bf9eb913f41c97ebb5a43ec891e670ebdd39efa67630538f68f11",
+      "identique": true
+    },
+    {
+      "path": "src/graphismes.js",
+      "sha256Reference": "af086f059dd45a428bf7daa8b1711061da4a97a901a9bdf1a63fa448d9809514",
+      "sha256Travail": "af086f059dd45a428bf7daa8b1711061da4a97a901a9bdf1a63fa448d9809514",
+      "identique": true
+    },
+    {
+      "path": "src/ferro/webgpu-renderer.js",
+      "sha256Reference": "3dc68e185be1ec7543997c05b65066d4a51c6aa1fbe21db19f625fe9bda07289",
+      "sha256Travail": "3dc68e185be1ec7543997c05b65066d4a51c6aa1fbe21db19f625fe9bda07289",
+      "identique": true
+    },
+    {
+      "path": "construire.py",
+      "sha256Reference": "d5417c5dc1189ebf02834a5ff2d0ffa11282e687e4a99ac6bbca288d8b982822",
+      "sha256Travail": "d5417c5dc1189ebf02834a5ff2d0ffa11282e687e4a99ac6bbca288d8b982822",
+      "identique": true
+    },
+    {
+      "path": "verifications/vitre-integration.test.mjs",
+      "sha256Reference": "52ef6cea46bbc79ec24d74c7e63b724d610177048502fbcf518e65aadd82ec95",
+      "sha256Travail": "52ef6cea46bbc79ec24d74c7e63b724d610177048502fbcf518e65aadd82ec95",
+      "identique": true
+    }
+  ],
+  "diagnosticHistorique": {
+    "run": 48967783617,
+    "variante": "fenetre-blit",
+    "html": {
+      "sha256": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1",
+      "octets": 19870777
+    },
+    "rapportSha256": "28886338455b0adf1a4fa5102211840765b382269aedb15d47bcddea4fa779ff",
+    "images": 3,
+    "erreursConservees": [
+      "Qualité rendue différente du scénario",
+      "Optique WebGPU inactive",
+      "Visière non préparée ou non dessinée : j1",
+      "Allure des effets différente de 300 km/h",
+      "Dépôts de sillage non visibles à grande vitesse"
+    ]
+  },
+  "qualificationLocale": {
+    "commande": "node --test verifications/captures-meteo*.test.mjs verifications/vitrages-3d*.test.mjs verifications/controle-visuel*.test.mjs",
+    "tests": 79,
+    "pass": 79,
+    "fail": 0,
+    "skipped": 0,
+    "dureeMs": 37238.483298,
+    "rendu": "Pas de navigateur : périphérique instrumenté, vrais modules de modèle/verre/sillage et vrai avancement extrait de jeu.js. Aucun résultat de pixels ni FPS."
+  },
+  "qualificationClients": {
+    "commande": "node --test --test-concurrency=1 verifications/captures-couverts.test.mjs verifications/captures-pluie-abris.test.mjs",
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skipped": 0,
+    "dureeMs": 9505.399501
+  },
+  "revueIndependante": {
+    "agent": "parcours_reference",
+    "statut": "Aucun blocage résiduel après correction de l’arité de dessiner ; relecture du témoin 2/4 arguments, this, sentinelle et retours. Lecture seule."
+  }
+}

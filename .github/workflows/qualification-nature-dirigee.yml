@@ -1,0 +1,152 @@
+name: Comparaison des cinq ambiances de nature
+
+on:
+  push:
+    branches: ['qualification/nature-dirigee-20261212']
+    paths:
+      - 'tools/controle-visuel.mjs'
+      - 'tools/qualification/**'
+      - 'verifications/direction-nature.test.mjs'
+      - 'verifications/parcours-reference*.test.mjs'
+      - 'verifications/controle-visuel*.test.mjs'
+      - 'verifications/comparer-nature.test.mjs'
+      - '.github/workflows/qualification-nature-dirigee.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nature-dirigee-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    name: Construire un HTML commun et vérifier les identités
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Qualifier les outils et construire une seule fois pour les cinq préréglages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qualification/build/dist
+          git rev-parse HEAD > qualification/build/COMMIT.txt
+          git rev-parse 'HEAD^{tree}' > qualification/build/TREE.txt
+          python3 tools/check-ferro-lock.py > qualification/build/verrou.log
+          node --test verifications/direction-nature.test.mjs verifications/parcours-reference*.test.mjs verifications/controle-visuel*.test.mjs verifications/comparer-nature.test.mjs > qualification/build/prequalification.log 2>&1
+          python3 construire.py > qualification/build/construction.log
+          git diff --exit-code -- src/ construire.py FERRO.lock.json
+          sha256sum dist/bitume.html VERSION.json SIZE.json > qualification/build/RECONSTRUCTION-SHA256.txt
+          python3 construire.py > qualification/build/reconstruction.log
+          sha256sum --check qualification/build/RECONSTRUCTION-SHA256.txt
+          cp dist/bitume.html qualification/build/dist/bitume.html
+          cp VERSION.json SIZE.json qualification/build/
+      - name: Conserver le build commun et les preuves de préparation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nature-build-${{ github.sha }}
+          path: qualification/build/
+          if-no-files-found: error
+          retention-days: 14
+
+  capturer:
+    name: Nature · ${{ matrix.nature }}
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        nature: [origine, clairieres, sous-bois, prairie-fleurie, longues-ombres]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: nature-build-${{ github.sha }}
+          path: qualification/build
+      - name: Préparer la présentation logicielle vérifiée
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+          test "$(cat qualification/build/COMMIT.txt)" = "$(git rev-parse HEAD)"
+          cd qualification/build
+          sha256sum --check RECONSTRUCTION-SHA256.txt
+      - name: Capturer deux poses et vérifier chaque canvas présenté
+        timeout-minutes: 20
+        env:
+          NATURE: ${{ matrix.nature }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qualification/nature
+          xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' \
+            node tools/qualification/parcours-reference.mjs \
+            --html qualification/build/dist/bitume.html \
+            --sortie "qualification/nature/$NATURE" \
+            --chrome /usr/bin/google-chrome --mode visuel \
+            --profil-capture fenetre-blit --qualite high --taille 960,540 \
+            --departs 2300,5200 --conditions sec-poursuite \
+            --images 3 --pas 0.05 --chauffe-images 4 \
+            --nature "$NATURE" --attendre 180000 \
+            2>&1 | tee "qualification/nature/$NATURE.log"
+      - name: Conserver les rapports et toutes les images même si le scénario échoue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nature-resultat-${{ matrix.nature }}-${{ github.sha }}
+          path: qualification/nature/
+          if-no-files-found: error
+          retention-days: 14
+
+  comparer:
+    name: Comparer les trente images avec le témoin origine
+    needs: [construire, capturer]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: nature-build-${{ github.sha }}
+          path: qualification/build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nature-resultat-*-${{ github.sha }}
+          path: qualification/nature
+          merge-multiple: true
+      - name: Vérifier les conditions, les trente preuves et les quatre comparaisons
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/qualification/comparer-nature.mjs \
+            --entree qualification/nature --sortie qualification/comparaison-nature
+      - name: Archiver la comparaison et ses pièces complètes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nature-comparaison-${{ github.sha }}
+          path: qualification/
+          if-no-files-found: error
+          retention-days: 14

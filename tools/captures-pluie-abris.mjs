@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturer, optionsCapture } from './controle-visuel.mjs';
-import { preparerEtat } from './captures-meteo.mjs';
+import { expressionInitialisationMeteo } from './captures-meteo.mjs';
 import { decoderPng } from './visuel-images.mjs';
 
 export const SCENARIOS_PLUIE_ABRIS = Object.freeze([
@@ -45,7 +45,9 @@ export function optionsScenarioPluieAbris(s, o) {
     '--taille', s.taille || o.taille, '--images', '2', '--chauffe', '12', '--pas', '.1',
     '--angle', o.angle || 'swiftshader', '--attendre', '120000'];
   if (o.chrome) args.push('--chrome', o.chrome);
-  return optionsCapture(args);
+  const p = optionsCapture(args);
+  p.initialiser = ({ evaluer }) => evaluer(`${expressionInitialisationMeteo({circuitId:s.circuitId,vitesse:0})}; (${installerPluieAbris.toString()})(${JSON.stringify(s)})`);
+  return p;
 }
 
 // Sérialisée dans la page. Les seuls changements sont les poses/conditions de la scène d'essai.
@@ -159,7 +161,6 @@ export async function campagnePluieAbris(o) {
       'source identifie les outils ; build.sha256 identifie le HTML temporaire, à rapprocher du reçu de reconstruction.'] };
   for (const id of o.cas) {
     const s = SCENARIOS_PLUIE_ABRIS.find(s => s.id === id), p = optionsScenarioPluieAbris(s, o);
-    p.initialiser = ({ evaluer }) => evaluer(`(${preparerEtat.toString()})({vitesse:0}); (${installerPluieAbris.toString()})(${JSON.stringify(s)})`);
     p.observer = async ({ evaluer, envoyer, i }) => {
       const observation = await evaluer(`(${observerPluieAbris.toString()})()`);
       const prefixe = String(i).padStart(4, '0'), masque = Buffer.from(observation.masquePng.replace(/^data:image\/png;base64,/, ''), 'base64');

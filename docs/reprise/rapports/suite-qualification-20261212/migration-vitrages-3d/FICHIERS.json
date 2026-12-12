@@ -1,0 +1,68 @@
+{
+  "base": "473819df1189c801fa81ce3c30c6148121fc85a7",
+  "fichiers": [
+    {
+      "path": "tools/captures-meteo.mjs",
+      "statut": "modifie",
+      "octets": 53834,
+      "sha256": "40c0723255c965711cbf3dab159ce6adefb315639e1fb994db2209fe19a7cb68",
+      "sha256Base": "1353fe58e94359287c24e75c495fa6e14823acc4a7d573b7248223151b60d141"
+    },
+    {
+      "path": "tools/qualification/diagnostic-capture-webgpu.mjs",
+      "statut": "modifie",
+      "octets": 7533,
+      "sha256": "e30b4b9635daa2d08e01b508e734d1bcb6630751ac8c26a1f974eae2db74c023",
+      "sha256Base": "8511db05068e1bd2fc56ba71a097d41af4760f24d6b840d318e3c9ef922f57d1"
+    },
+    {
+      "path": "tools/captures-couverts.mjs",
+      "statut": "modifie",
+      "octets": 21704,
+      "sha256": "23bd898d73f9273d05b0420568f0a1ef88442913250d570e4928052b921d952e",
+      "sha256Base": "94ece84d1c51de686f59bb363efcd87aa13db59fe1e6ecec156602df4276c2e9"
+    },
+    {
+      "path": "tools/captures-pluie-abris.mjs",
+      "statut": "modifie",
+      "octets": 15593,
+      "sha256": "2b2133b053ff1c8944d664bc64a6ef4d6eb871be2c7e8182c96f94581909029e",
+      "sha256Base": "800468faaf31e47889d5bf9beddfe848aad264a1affca749526ee52b3862747f"
+    },
+    {
+      "path": "tools/qualification/vitrages-3d.mjs",
+      "statut": "nouveau",
+      "octets": 12092,
+      "sha256": "ebd1005bd5c36e5c38a7f69fb0082e2c770e56fc4be3811139f01be013d96bb8",
+      "sha256Base": null
+    },
+    {
+      "path": "verifications/captures-pluie-abris.test.mjs",
+      "statut": "modifie",
+      "octets": 8318,
+      "sha256": "2a9f91d1f2252725877fb065bd3fce50690ddc4c0f2e6a4360e52c2d0ad12736",
+      "sha256Base": "4add5f0d86e2ca18238343c1533ba94ed3ae68f04b604cc7c4557832da08fc54"
+    },
+    {
+      "path": "verifications/vitrages-3d.test.mjs",
+      "statut": "nouveau",
+      "octets": 16289,
+      "sha256": "3c294e4770e1d8d1f3c19ebce8a6e7adb0719164929fdf938a64fbdd0c2fce01",
+      "sha256Base": null
+    },
+    {
+      "path": "verifications/fixtures/vitrages-3d-historique-473819df.json",
+      "statut": "nouveau",
+      "octets": 15936,
+      "sha256": "325550a597f524ff59d154a914dc58339c7a2cd4d810bb89f7b0ddf523a2cfdf",
+      "sha256Base": null
+    }
+  ],
+  "preuves": [
+    "PROVENANCE.json",
+    "README.md",
+    "clients-tests.log",
+    "tests.log"
+  ],
+  "workflowOrchestrateur": ".github/workflows/qualification-meteo-actuelle.yml"
+}
