@@ -28,7 +28,7 @@ const ctx={B,S:session,session,co:{horloge:180},reglages:{moment:'nuit'},
 const lumiere=section('    if (S.nature) {','    if (B.meteo) B.meteo.actuel');
 // la section se rejoue sur le même contexte : son unique const de tête (le tampon fovéal du miroir,
 // lu seulement par la ligne draw exclue ici) est borné à un bloc pour ne pas se redéclarer
-const reflet='{' + section('    if (S.nature && (retro.ambianceSource','    retro.rendu.draw(camR') + '}';
+const reflet='{' + section('    if (S.nature && (retro.ambianceSource','    const effetsGlace = ') + '}';
 const faune=section("    if (vueLourde(S) && S.nature && B.faune && P.faune !== 'off'",'    // Hélicoptère TV & drones métal de tournage');
 let controles=0;
 const verifier=(nom,f)=>{f();controles++;console.log('ok '+nom);};

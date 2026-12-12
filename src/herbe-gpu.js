@@ -273,7 +273,7 @@ fn ombrage(r:vec3f)->f32 {
   // feuilles fines dans les 28 puis 14 mètres. Les identités ne dépendent pas de l'œil.
   let tuile=tuiles[id>>8u]; let taille=tuile.w;
   let sousBrin=i32(id&3u); let cellIdx=(id>>2u)&63u;
-  let feuille=i32(tuile.z)*4+sousBrin;
+  let feuille=(tuile.z&255)*4+sousBrin;
   let cell=tuile.xy+vec2i(i32(cellIdx&7u),i32(cellIdx>>3u));
   var v:V; v.p=vec4f(0.,0.,2.,1.); v.couleur=vec3f(0.);
   if(any(cell<vec2i(u.rect.xy))||any(cell>=vec2i(u.rect.zw))){return v;}
@@ -298,7 +298,9 @@ fn ombrage(r:vec3f)->f32 {
   let temps=u.oeil.w; let vent=u.vent.xy; let courant=vent/max(1.,length(vent));
   let onde=.5+.5*sin(dot(xz,vec2f(.24,.17))-temps*1.9+.7*sin(dot(xz,vec2f(-.11,.08))-temps*.7));
   var souffle=courant*(.09+.45*onde)*min(1.,length(vent)*.3); var couche=0.;
-  for(var k=0u;k<u32(u.vent.z);k++){
+  var sillages=u32(tuile.z)>>8u;
+  while(sillages!=0u){
+    let k=firstTrailingBit(sillages); sillages &= sillages-1u;
     let s=u.sources[k]; let delta=xz-s.pos.xz;
     let arriere=-dot(delta,s.flux.xy); let d=length(delta+s.flux.xy*max(arriere,0.));
     let force=s.flux.w*(1.-smoothstep(.2,s.pos.w,d))*(1.-smoothstep(0.,s.flux.z,max(arriere,0.)))*
@@ -399,6 +401,9 @@ fn ombrage(r:vec3f)->f32 {
     // Carrés englobants des disques de bandes + une tuile de marge de chaque côté, au maximum du tore de 512 :
     // 64 × 64 tuiles de tapis (fenêtre de 240 cases par côté), 20 × 20 par bande intermédiaire, 12 × 12 par bande
     // courte. 8 192 descripteurs couvrent le pire cas (5 600 tuiles en Extra) sans allocation par image.
+    // Une case du tore contient une tuile monde de huit cellules. La fenêtre active
+    // est plus petite que le tore. Toutes les bandes de brins partagent son masque.
+    const sillagesTuiles = new Uint16Array(TUILES);
     const CAPACITE = 8192;
     const liste = new Int32Array(4*CAPACITE);
     // Second tableau préalloué : la sélection fovéal se fait sans aucune allocation par image, à coût
@@ -451,20 +456,35 @@ fn ombrage(r:vec3f)->f32 {
         mesure.images++; mesure.candidats=k; mesure.totalCandidats+=k;
         mesure.picCandidats=Math.max(mesure.picCandidats,k); mesure.echantillons=map.echantillons;
         if (!mots) return publicVu;
-        device.queue.writeBuffer(tuiles,0,liste,0,mots);
         u.set(v.vp); u.set(v.ombre.matrice,16); u.set(v.oeil,32); u[35]=v.temps;
         u.set(v.soleil,36); u[39]=+v.ombre.active; u.set(v.couleurSoleil,40); u[43]=+v.ombre.plein;
         u.set(v.ambiance,44); u.set(v.brouillard,48); u[51]=v.densiteBrouillard;
         u.set(r,52);
         u[56]=meteo?.ventX || 0; u[57]=meteo?.ventZ || 0;
+        sillagesTuiles.fill(0);
         let n=0;
         for (const s of sources || []) {
           if (!s.strength || Math.abs(s.p[0]-v.oeil[0])>96 || Math.abs(s.p[2]-v.oeil[2])>96) continue;
           const vit=Math.hypot(s.velocity[0],s.velocity[2]); if (vit<.5) continue;
           const i=64+n*8; u.set(s.p,i); u[i+3]=s.radius; u[i+4]=s.velocity[0]/vit; u[i+5]=s.velocity[2]/vit;
-          u[i+6]=s.wake; u[i+7]=Math.min(1,vit/55)*s.strength; if (++n===16) break;
+          u[i+6]=s.wake; u[i+7]=Math.min(1,vit/55)*s.strength;
+          // La force du shader est nulle au-delà du segment arrière élargi du rayon.
+          // Une cellule de marge couvre les décalages de racine (< 0,1 m) et les arrondis.
+          const x=u[i], z=u[i+2], rayon=u[i+3]+PAS, pasTuile=8*PAS;
+          const finX=x-u[i+4]*u[i+6], finZ=z-u[i+5]*u[i+6];
+          const x0=Math.max(r[0]>>3,Math.floor((Math.min(x,finX)-rayon)/pasTuile));
+          const z0=Math.max(r[1]>>3,Math.floor((Math.min(z,finZ)-rayon)/pasTuile));
+          const x1=Math.min((r[2]-1)>>3,Math.floor((Math.max(x,finX)+rayon)/pasTuile));
+          const z1=Math.min((r[3]-1)>>3,Math.floor((Math.max(z,finZ)+rayon)/pasTuile));
+          for(let tz=z0;tz<=z1;tz++)for(let tx=x0;tx<=x1;tx++)
+            sillagesTuiles[(tz&63)*64+(tx&63)]|=1<<n;
+          if (++n===16) break;
         }
-        u[58]=n;
+        if(n)for(let i=0;i<mots;i+=4){
+          const tuile=((liste[i+1]>>3)&63)*64+((liste[i]>>3)&63);
+          liste[i+2]|=sillagesTuiles[tuile]<<8;
+        }
+        device.queue.writeBuffer(tuiles,0,liste,0,mots);
         u[60]=1/Math.max(1,v.largeur); u[61]=1/Math.max(1,v.hauteur);
         u[62]=rendu.gpu.vignette ?? .59; u[63]=0; // vignettage plus lu depuis FERRO 0.3.39 (post.wgsl le fait seul)
         device.queue.writeBuffer(uniform,0,u);

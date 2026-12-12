@@ -578,7 +578,7 @@
       if (B.obstacles) c.obstacles = B.obstacles.creer(decor.obstacles);
       rendu.setWorld([], [], decor.atmosphere);
       rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true });
-      rendu.setLots(lotsPrincipaux(decor), { staticBounds: true, progressif: !!decor.fluxDecor });
+      rendu.setLots(lotsPrincipaux(decor), { staticBounds: true, staticVisibility: true, progressif: !!decor.fluxDecor });
       for (let k = 0; k < decor.lots.length; k++) if (!decor.lots[k].foret) rendu.preparerLot?.(k, false);
       // Le public (public.js) : de vrais spectateurs à la place des boîtes des gradins, dessinés par le point d'accroche
       // « foule » du moteur. Bâti au palier ancre, comme le décor ; la vue de l'ancienne scène rend ses tampons.
@@ -729,7 +729,7 @@
     rendu.setWorld([], [], decor.atmosphere);
     rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: principal?.nappes });
     t = noterBascule('nappes', t);
-    rendu.setLots(lotsPrincipaux(decor), { staticBounds: true, progressif: true, preparation: principal?.lots });
+    rendu.setLots(lotsPrincipaux(decor), { staticBounds: true, staticVisibility: true, progressif: true, preparation: principal?.lots });
     t = noterBascule('lots', t);
     curseurMaintien = 0;
     if (posesProches?.length && rendu.preparerLot) {
@@ -765,7 +765,7 @@
       retro.rendu.setNappes(decor.nappes, { staticBounds: true, immutable: true, preparation: glaces?.nappes });
       const lotsRetro = glaces?.liste || lotsGlaces(decor);
       retro.lots = lotsRetro; retro.nLots = lotsRetro.length;
-      retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: true, preparation: glaces?.lots });
+      retro.rendu.setLots(lotsRetro, { staticBounds: true, staticVisibility: true, progressif: true, preparation: glaces?.lots });
       curseurMaintienRetro = 0;
       if (posesProches?.length && retro.rendu.preparerLot) {
         for (let k = 0; k < lotsRetro.length; k++) {
@@ -4202,7 +4202,7 @@
     if (retro.principal !== principal) { libererRenduSecondaire(); retro.principal = principal; }
     if (retro.rendu) return Promise.resolve(retro.rendu);
     const creerSecondaire = principal.gpu ? window.FRenderWebGPU.create : (el, options) => Promise.resolve(window.FRender.create(el, options));
-    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, indexRegisteredShapes: true, compactTerrainIndices: true,
+    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, cullRigidEffects: true, indexRegisteredShapes: true, compactTerrainIndices: true,
       msaa: 0, shadowMapScale: 1, reflections: false, sea: false, overlayLighting: 'world', tonemap: principal.stats?.tonemap || 'ferro' }).then(moteur => {
       if (principal !== rendu || principal !== retro.principal || principal.stats.deviceLost) { moteur.dispose(); return null; }
       try {
@@ -4230,7 +4230,7 @@
     const d = scene.decor;
     retro.rendu.setWorld([], [], d.atmosphere);
     retro.rendu.setNappes(d.nappes, { staticBounds: true, immutable: true });
-    const lotsRetro = lotsGlaces(d); retro.lots = lotsRetro; retro.nLots = lotsRetro.length; retro.rendu.setLots(lotsRetro, { staticBounds: true, progressif: !!d.fluxDecor }); for (let k = 0; k < lotsRetro.length; k++) if (!lotsRetro[k].foret && !lotsRetro[k].prairieProche) retro.rendu.preparerLot?.(k, false);
+    const lotsRetro = lotsGlaces(d); retro.lots = lotsRetro; retro.nLots = lotsRetro.length; retro.rendu.setLots(lotsRetro, { staticBounds: true, staticVisibility: true, progressif: !!d.fluxDecor }); for (let k = 0; k < lotsRetro.length; k++) if (!lotsRetro[k].foret && !lotsRetro[k].prairieProche) retro.rendu.preparerLot?.(k, false);
     // le public dans les glaces : ses propres ressources WebGPU, sans le niveau proche ni les ombres (glace sans ombre)
     if (retro.vuePublic) retro.vuePublic.liberer();
     retro.vuePublic = null;
@@ -4567,9 +4567,11 @@
     // L'œil des glaces suit leur propre caméra (lot A4) : sans ceci, la vue principale s'adaptait au tunnel
     // pendant que les glaces restaient à 1 — les portails se lisaient dans les rétroviseurs comme une coupure.
     // Même cible (la lecture du couvert) et même lissage que la vue principale (oeilGlace, plus haut).
-    retro.rendu.draw(camR, objets, { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, brightness: oeilGlace(G, scene.c, camR.pos, dtGlace, scene.index), fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic });
+    const effetsGlace = { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, brightness: oeilGlace(G, scene.c, camR.pos, dtGlace, scene.index), fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic };
+    const surface = G.surfaces[i];
+    if (surface.draw) surface.draw(camR, objets, effetsGlace);
+    else { retro.rendu.draw(camR, objets, effetsGlace); surface.present(); }
     if (B.mesures.actif) B.mesures.vue('retro', retro.rendu);
-    G.surfaces[i].present();
   }
   // Entre le dessin d'une vue et ses deux reflets, les poses monde et les dégâts sont figés.
   // Une autre variante peut réécrire les objets de la table : seule la dernière pose est réutilisable.
@@ -5545,7 +5547,12 @@
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
       if (!rendu.gpu && vue === 'cockpit' && !cam.regardArriere) B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
-      rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      // Sous une pluie soutenue, le ciel diffus adoucit l'ombre portée. Le seuil
+      // de sortie évite de réallouer l'atlas à chaque oscillation d'une averse.
+      const profilOmbrePluie = rendu.stats?.backend === 'webgpu' && reglages.ombres === 'profil' &&
+        vue === 'cockpit' && !cam.regardArriere && !S.multi && S.type !== 'duo' && !S.enLigne && !precipitationsNeige(S);
+      S.ombrePluie = !!(profilOmbrePluie && meteo.pluie >= (S.ombrePluie ? .44 : .58));
+      rendu.draw(cam, sortie, { time: horlogeReelle, sunShadowInterval: S.ombrePluie ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: S.ombrePluie ? 1 : P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -9155,7 +9162,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cullRigidEffects: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.
