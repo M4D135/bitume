@@ -1,0 +1,99 @@
+✔ options de capture bornées, cas explicites et URL valides (6.521135ms)
+✔ catalogue actuel : identités explicites et tunnel du Rocher réellement présent, sans dépendre de c.tunnel (175.944827ms)
+✔ un rapport météo ne peut valider un autre circuit, une autre saison ou un autre tunnel (2.568936ms)
+✔ complément E3 explicite : portraits et duo à vues différentes sans élargir la campagne historique (0.810638ms)
+✔ portraits E3 : viewport et scène réellement verticaux, sillage et vue contrôlés (1.599934ms)
+✔ duo E3 : chaque lentille humide reçoit sa caméra et seuls les rétros du cockpit sont visibles (3.705155ms)
+✔ rétros hors champ : coins monde, toile préparée et projection CSS sont tous nécessaires (2.611318ms)
+✔ erreurs de page, GL et repli optique silencieux empêchent la qualification (1.34675ms)
+✔ nuage rival, neige, tunnel et seconde vue sont vraiment exercés (0.701527ms)
+✔ pause figée puis reprise vérifiées sur l’horloge observée (0.422574ms)
+✔ les rétroviseurs suivent le profil réel : absents en Légère, deux par joueur en Fine (2.34845ms)
+✔ sillage à 300 km/h : vitesse, humidité, vrais dépôts, vue et poses sont observés (2.184638ms)
+✔ le témoin sec et l’hélico sous pluie restent sans dépôts ; les autres contrôles graphiques demeurent (1.397815ms)
+✔ contraste humide/sec : mêmes poses, même caméra, même horloge, apport distinct de la visière (0.759392ms)
+✔ préparation du témoin : seule l’humidité change, aucune implantation d’effet n’est remplacée (4.129321ms)
+✔ pluie ciblée : six scénarios explicites, 17 images et diagnostics complets acceptés (42.941353ms)
+✔ pluie arceau : une lentille inactive, masquée ou sans arrivée ne prouve pas la pluie (2.620412ms)
+✔ chronologie native : naissance, couronne puis perle doivent appartenir à la même goutte (10.442479ms)
+✔ le pilote CDP avance l’impact natif par commandes bornées et garde les limites de recherche (43.517319ms)
+✔ carrosserie : gouttes présentes dans le rendu et témoin sec sans eau, à mêmes poses (2.56446ms)
+✔ bouquetins des Cimes été/hiver : population, sol, obstacles et dessin natifs, sans ancres cinéma faune (6685.206431ms)
+✔ la CI conserve la couverture une fois, nomme les scènes migrées et construit la base exacte comme témoin (0.932959ms)
+✔ capture par vrai transport pipe : sonde avant jeu/horloge, perte corrélée et fatal conservé (429.980086ms)
+✔ capture : diagnostic final indisponible ne remplace pas le fatal et garde le flux précoce (345.119034ms)
+capture 1/3
+capture 3/3
+✔ capture : preuve canvas hors des trois images, présentation comparée et visibilité restaurée (645.52722ms)
+capture 1/3
+capture 3/3
+✔ capture : perte du GPU après image et preuve valides empêche encore un résultat vert (629.655765ms)
+capture 1/3
+capture 3/3
+✔ capture : trois preuves liées à leurs images, même pas, exports distincts et HUD restauré (985.287026ms)
+✔ preuve par image : échec de capture conservé et aucune image suivante (585.352183ms)
+✔ preuve par image : échec de restauration conservé et aucune image suivante (598.698009ms)
+✔ preuve par image : échec de capture-et-restauration conservé et aucune image suivante (502.730853ms)
+capture 1/3
+capture 3/3
+✔ preuve par image : toileNoire ne passe pas grâce au screenshot historique (1005.442829ms)
+capture 1/3
+capture 3/3
+✔ preuve par image : presentationNoire ne passe pas grâce au screenshot historique (942.195403ms)
+capture 1/3
+capture 3/3
+✔ preuve par image : la perte finale du périphérique invalide encore trois preuves valides (903.851806ms)
+✔ runner diagnostic : même scène complète dans les trois variantes, aucune option pour réduire le cas (1.598012ms)
+✔ runner diagnostic : avoir recueilli une trace ne valide jamais une capture échouée (1.240853ms)
+✔ CLI diagnostic : processus non nul et rapport conservé quand la capture échoue (386.247814ms)
+✔ sonde : this, arguments, GPUDevice résolu et retour de destroy sont conservés (8.371589ms)
+✔ sonde : exceptions synchrones et motifs de rejet natifs sont réémis sans substitution (3.721158ms)
+✔ sonde : deux périphériques restent distingués, une perte déjà résolue est observable sans destroy JS (2.255031ms)
+✔ sonde : temps réel capturé avant horloge déterministe et pile du véritable appelant (3.106811ms)
+✔ sonde : erreurs WebGPU observées sans annuler ni remplacer les observateurs du jeu (2.265458ms)
+✔ sonde : compteurs de saturation explicites, buffers et flux CDP bornés, installation idempotente (33.093177ms)
+✔ sonde : prototypes absents ou non modifiables déclarés sans casser la page (4.549372ms)
+✔ pas : export du canvas dans la tâche de soumission, puis attente réelle sans pas supplémentaire (1.994147ms)
+✔ pas : sans diagnostic, chemin synchrone et aucune lecture de queue ; rejet natif conservé avec attente (1.959345ms)
+✔ démarrage : l’attente optionnelle est appelée et terminée après chaque rAF de préparation (0.556562ms)
+✔ diagnostic fatal : panneau, séance et stats observés sans lire ni attendre une promesse lost (1.804687ms)
+✔ garde finale : perte tardive du périphérique courant refusée, anciens devices libérés ignorés (0.487941ms)
+✔ preuve canvas : le HUD blanc ne valide pas une toile noire ; canvas et présentation sont comparés (40.901835ms)
+✔ preuve canvas : isolation CSS réversible sans toucher au canvas ni à la simulation (2.072402ms)
+✔ preuve canvas : SHA-256 des fichiers complets distingue deux encodages des mêmes pixels (7.205666ms)
+✔ flux CDP : derniers événements sauvegardés même sans page, messages invalides et surcharge bornés (1.869582ms)
+✔ CLI : diagnostic explicite, drainage subordonné, circuit stable résolu dans le catalogue réel (1.828883ms)
+✔ comparaison A/B : sonde, drainage ou preuve par image différents rendent les captures non comparables (0.528301ms)
+✔ preuve par image : opt-in booléen, sonde exigée et protocole final distinct avant toute écriture (1.416363ms)
+✔ décodage des PNG RGB et RGBA avec les cinq filtres (7.112589ms)
+✔ captures tronquées ou formats inconnus refusés (1.509681ms)
+✔ les mesures portent sur la zone demandée, sans le reste de la page (1.373459ms)
+✔ alertes d’image noire, identique et de blocs fugitifs (6.271827ms)
+✔ comparaison avant/après : différences conservées, dérive des paramètres refusée (1.686632ms)
+✔ changement de GPU, de trajectoire ou disparition de J2 invalide la comparaison (1.230699ms)
+✔ les réglages effectifs et PhysX doivent correspondre, seul le décor peut varier (0.763978ms)
+✔ les paramètres de capture fixent taille, graine, qualité et budget de pas (1.679742ms)
+✔ l’horloge de capture contrôle chaque rAF sans falsifier performance.now (2.486384ms)
+✔ le démarrage asynchrone montre le titre sans séance avant d’autoriser la référence (6.089046ms)
+✔ un renderer créé sans démarrage terminé n’est jamais qualifié prêt (7.978539ms)
+✔ le crochet avant navigation est une fonction avant tout lancement de navigateur (2.216866ms)
+✔ les compteurs mobiles voient les appels natifs sans remplacer résultat, arguments ni exception (2.188183ms)
+✔ les recettes acceptent une mesure, un repli prudent ou un passage explicite et détectent les faux reçus (9.938064ms)
+✔ poursuite : vraie eau, vraie vitesse, vraie collecte et vrais transferts observés ; aucun état demandé substitué (3724.076867ms)
+✔ la sonde ne modifie ni eau, phase, retours, arguments GPU, ni méthodes après libération (5955.219934ms)
+✔ la sonde préserve l’arité de dessiner, son receveur, les arguments supplémentaires et le résultat (0.3254ms)
+✔ contre-exemples : garde chaque lien profil/voiture/avancement/collecte/passe/draw/transfert/dépôt (2957.592517ms)
+✔ une méthode qui annonce des dessins sans les émettre ne qualifie pas le vitrage (3148.424564ms)
+✔ deux vitres font aussi 192 octets : leur transfert ne remplace jamais celui des uniformes de caméra (2614.784965ms)
+✔ cockpit et duo : copie scène réelle exigée, chaque caméra et vitrage gardent leur joueur (7907.402966ms)
+✔ témoins sec/humide et hélico : dépôts sur la voiture, aucune lentille sur la caméra (8076.987255ms)
+✔ impact-arceau reste explicitement bloqué sur le vrai nouveau contrat, sans recherche de particule inventée (2513.789673ms)
+✔ les trois images historiques de 473819df restent rouges et ne sont pas requalifiées sans observation 3D (0.605104ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37238.483298

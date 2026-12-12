@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { capturer } from '../controle-visuel.mjs';
 import { erreursSanteCapture } from './sonde-webgpu.mjs';
-import { SCENARIOS_E3, optionsScenario, preparerEtat, preparerImageMeteo, observerEtat, verifierRapport } from '../captures-meteo.mjs';
+import { SCENARIOS_E3, optionsScenario, expressionInitialisationMeteo, preparerImageMeteo, observerEtat, verifierRapport } from '../captures-meteo.mjs';
 
 export const VARIANTES_DIAGNOSTIC = Object.freeze({
   'headless-historique': Object.freeze({ sansInterface: true, attendreGPUParPas: false }),
@@ -45,7 +45,7 @@ export function optionsCasDiagnostic(o) {
   if (!variante) throw new Error('Variante de diagnostic inconnue');
   const options = optionsScenario(scenario, pathToFileURL(o.html).href, path.join(o.sortie, 'capture'), { chrome: o.chrome, taille: '960,540' });
   Object.assign(options, variante, { diagnosticWebGPU: true, preuveToileFinale: true, ecrans: ['course'],
-    initialiser: ({ evaluer }) => evaluer(`(${preparerEtat.toString()})(${JSON.stringify(scenario)})`),
+    initialiser: ({ evaluer }) => evaluer(expressionInitialisationMeteo(scenario)),
     avantImage: ({ evaluer, i }) => preparerImageMeteo(scenario, i, evaluer),
     observer: ({ evaluer }) => evaluer(`(${observerEtat.toString()})()`) });
   return { scenario, options };

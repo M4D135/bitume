@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturer, optionsCapture } from './controle-visuel.mjs';
-import { preparerEtat } from './captures-meteo.mjs';
+import { expressionInitialisationMeteo } from './captures-meteo.mjs';
 
 const ROCHER = Object.freeze({ id:'cimes-couvert-0', nom:'Tunnel du Rocher', type:'tunnel' });
 const ECHELLES = Object.freeze({ id:'cimes-couvert-2', nom:'Tunnel des Échelles', type:'tunnel' });
@@ -246,7 +246,7 @@ export async function campagneCouverts(o) {
   for(const id of o.cas) {
     const s=SCENARIOS_COUVERTS.find(s=>s.id===id),p=optionsScenarioCouvert(s,o);
     if(s.migration)process.stderr.write(id+' : migration '+s.migration.circuitOrigine+' → '+s.circuitId+' / '+s.ouvrage.nom+'\n');
-    p.initialiser=({evaluer})=>evaluer(`(${preparerEtat.toString()})(${JSON.stringify({vitesse:35,duo:!!s.duo,circuitId:s.circuitId})}); (${installerEtatCouverts.toString()})(${JSON.stringify(s)})`);
+    p.initialiser=({evaluer})=>evaluer(`${expressionInitialisationMeteo({vitesse:35,duo:!!s.duo,circuitId:s.circuitId})}; (${installerEtatCouverts.toString()})(${JSON.stringify(s)})`);
     p.avantImage=async({evaluer,i})=>{
       if(s.portails&&i>0){ await evaluer(`__COUVERTS_CAPTURE.etape(${i}); true`); for(let k=0;k<30;k++)await evaluer('__BITUME_CAPTURE.avancer(100)'); }
     };

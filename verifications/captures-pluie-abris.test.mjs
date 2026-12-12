@@ -2,6 +2,7 @@
 // un abri faux, un masque inefficace ou des preuves portant un autre scénario.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { SCENARIOS_PLUIE_ABRIS, optionsPluieAbris, optionsScenarioPluieAbris, mesurerComposition, verifierPluieAbris } from '../tools/captures-pluie-abris.mjs';
 
 const cas = id => SCENARIOS_PLUIE_ABRIS.find(s => s.id === id);
@@ -39,6 +40,29 @@ test('huit scènes, deux vues, deux paliers et vrai portrait, sans changer les c
 
 test('les huit rapports exercés sont acceptés', () => {
   for (const s of SCENARIOS_PLUIE_ABRIS) assert.deepEqual(verifierPluieAbris(rapport(s), s), [], s.id);
+});
+
+test('raccord de préparation : l’identité prescrite atteint le vrai initialiseur météo, une autre scène reste refusée', () => {
+  for (const s of SCENARIOS_PLUIE_ABRIS) {
+    const section = { id: 'toit-temoin', type: s.type, debut: 100, ouvert: 'G' };
+    const voitures = [{ id: 0, etat: {} }, { id: 1, etat: {} }];
+    const S = { i: 5, suivie: 0, meteo: {}, course: { c: { longueur: 4200 }, voitures },
+      cour: voitures.map(() => ({})), prec: voitures.map(() => ({})) };
+    const catalogue = [{ id: 'autre' }, {}, {}, {}, {}, { id: s.circuitId }];
+    const J = { session: S, CATALOGUE: catalogue, reglages: {}, scene: { decor: { saison: { id: 'ete' } } } };
+    const contexte = vm.createContext({ BITUME_JEU: J, BITUME: {
+      circuit: { echantillon: (_c, x) => ({ x, y: 0, z: 0, cap: 0, pente: 0, devers: 0 }) },
+      couverts: { liste: () => [section], type: t => t.type, longueur: () => 260 },
+      meteo: { abriCouverts() {} }
+    }, __BITUME_CAPTURE: { avancer() {} } });
+    const p = optionsScenarioPluieAbris(s, { url: 'file:///tmp/bitume.html', sortie: '/tmp/pluie', taille: '960,540' });
+    const evaluer = expression => vm.runInContext(expression, contexte);
+    const init = p.initialiser({ evaluer });
+    assert.equal(init.circuitId, s.circuitId); assert.equal(init.posePrescrite, true);
+    assert(voitures.every(v => v.etat.v === 0));
+    catalogue[5].id = 'autre';
+    assert.throws(() => p.initialiser({ evaluer }), /Catalogue chargé différent/);
+  }
 });
 
 test('le contrôle du pilier exige la primitive réellement affichée au centre du cadre', () => {

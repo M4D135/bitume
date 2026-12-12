@@ -1,0 +1,659 @@
+{
+  "provenance": {
+    "run": 48967783617,
+    "variante": "fenetre-blit",
+    "rapportSha256": "28886338455b0adf1a4fa5102211840765b382269aedb15d47bcddea4fa779ff",
+    "extraction": "Champs utilisés par verifierRapport ; grilles de pixels et PNG exclus. Aucune valeur d’observation modifiée."
+  },
+  "rapport": {
+    "format": "bitume-controle-visuel",
+    "formatVersion": 1,
+    "date": "2026-12-12T11:18:04.371Z",
+    "build": {
+      "sha256": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1",
+      "octets": 19870777
+    },
+    "source": {
+      "commit": "473819df1189c801fa81ce3c30c6148121fc85a7",
+      "modifications": [
+        "M SIZE.json",
+        " M VERSION.json",
+        " M dist/bitume.html",
+        "?? qualification/"
+      ]
+    },
+    "circuitId": "forets-du-pacifique",
+    "initialisation": {
+      "poseFigee": true,
+      "circuitId": "forets-du-pacifique",
+      "saison": "ete",
+      "ouvrage": null,
+      "migration": null,
+      "vitesseEffetsKmh": 300,
+      "faune": null,
+      "positions": [
+        {
+          "id": 0,
+          "s": 280,
+          "d": 0,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 1,
+          "s": 298,
+          "d": 0,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 2,
+          "s": 328,
+          "d": -2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 3,
+          "s": 337,
+          "d": 2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 4,
+          "s": 346,
+          "d": -2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 5,
+          "s": 355,
+          "d": 2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 6,
+          "s": 364,
+          "d": -2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 7,
+          "s": 373,
+          "d": 2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 8,
+          "s": 382,
+          "d": -2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 9,
+          "s": 391,
+          "d": 2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 10,
+          "s": 400,
+          "d": -2.6,
+          "v": 83.33333333333333
+        },
+        {
+          "id": 11,
+          "s": 409,
+          "d": 2.6,
+          "v": 83.33333333333333
+        }
+      ],
+      "annoncesVirages": "ecran",
+      "cameraPrescrite": null,
+      "qualificationPluie": false,
+      "description": "Positions fixées par outil; horloge météo et rendu réels. Aucun essai de conduite ou de FPS."
+    },
+    "erreurs": [],
+    "avertissements": [],
+    "environnement": {
+      "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "gpu": "google swiftshader",
+      "backend": "webgpu",
+      "webgpu": true,
+      "logiciel": true,
+      "chronoGpu": true,
+      "version": "V0.2.465",
+      "gpuModeste": true,
+      "resolution": [
+        540,
+        960,
+        1
+      ],
+      "physx": {
+        "disponible": true,
+        "ready": true,
+        "version": "5.12.0",
+        "erreur": null
+      }
+    },
+    "images": [
+      {
+        "temps": 6.1,
+        "etat": {
+          "ecran": "course",
+          "phase": "course",
+          "referenceConservee": true,
+          "circuitId": "forets-du-pacifique",
+          "circuitReferenceId": "forets-du-pacifique",
+          "horloge": 6,
+          "meteo": "clair",
+          "joueurs": [
+            {
+              "id": 0,
+              "s": 280,
+              "d": 0,
+              "v": 83.33333333333333
+            }
+          ],
+          "lumiere": 1,
+          "reflets": false,
+          "zones": {
+            "scene": {
+              "x": 0,
+              "y": 0,
+              "width": 540,
+              "height": 960
+            }
+          }
+        },
+        "observation": {
+          "gpuErreur": null,
+          "gpuPerdu": false,
+          "vitres": {
+            "j1": {
+              "id": 0,
+              "vitesse": 83.33333333333333,
+              "mouillage": 0.9396213514798111,
+              "neige": 0,
+              "phase": -0.09598499999999986,
+              "ombre": 0,
+              "abri": false
+            },
+            "j2": null
+          },
+          "vitresGPU": {},
+          "visieresVisibles": {
+            "j1": false,
+            "j2": false
+          },
+          "glaces": {},
+          "circuitId": "forets-du-pacifique",
+          "saison": "ete",
+          "ouvrage": null,
+          "annoncesVirages": "ecran",
+          "j1": {
+            "pluie": 0,
+            "abri": false,
+            "embruns": 0.8087142362349076
+          },
+          "j2": null,
+          "faune": null,
+          "vue": "poursuite",
+          "vue2": null,
+          "positions": [
+            {
+              "id": 0,
+              "s": 280,
+              "d": 0,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 1,
+              "s": 298,
+              "d": 0,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 2,
+              "s": 328,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 3,
+              "s": 337,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 4,
+              "s": 346,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 5,
+              "s": 355,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 6,
+              "s": 364,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 7,
+              "s": 373,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 8,
+              "s": 382,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 9,
+              "s": 391,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 10,
+              "s": 400,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 11,
+              "s": 409,
+              "d": 2.6,
+              "v": 83.33333333333333
+            }
+          ],
+          "camera": {
+            "pos": [
+              -754.73215942462,
+              2.45,
+              -318.36198135698584
+            ],
+            "yaw": -0.23151901171723988,
+            "pitch": -0.12,
+            "roll": 0,
+            "fov": 71.87481583092008
+          },
+          "camera2": null,
+          "precipitation": {
+            "pluie": 0,
+            "neige": false,
+            "mouille": 0.9313687505955334
+          },
+          "temps": 5.924999999999995,
+          "ecran": "course",
+          "pluie": null
+        },
+        "vues": {
+          "scene": {
+            "rectangle": {
+              "x": 0,
+              "y": 0,
+              "width": 540,
+              "height": 960
+            },
+            "luminance": 0.38686871809927126,
+            "noir": 0
+          }
+        }
+      },
+      {
+        "temps": 6.2,
+        "etat": {
+          "ecran": "course",
+          "phase": "course",
+          "referenceConservee": true,
+          "circuitId": "forets-du-pacifique",
+          "circuitReferenceId": "forets-du-pacifique",
+          "horloge": 6,
+          "meteo": "clair",
+          "joueurs": [
+            {
+              "id": 0,
+              "s": 280,
+              "d": 0,
+              "v": 83.33333333333333
+            }
+          ],
+          "lumiere": 1,
+          "reflets": false,
+          "zones": {
+            "scene": {
+              "x": 0,
+              "y": 0,
+              "width": 540,
+              "height": 960
+            }
+          }
+        },
+        "observation": {
+          "gpuErreur": null,
+          "gpuPerdu": false,
+          "vitres": {
+            "j1": {
+              "id": 0,
+              "vitesse": 83.33333333333333,
+              "mouillage": 0.9394559666803437,
+              "neige": 0,
+              "phase": -0.09760499999999986,
+              "ombre": 0,
+              "abri": false
+            },
+            "j2": null
+          },
+          "vitresGPU": {},
+          "visieresVisibles": {
+            "j1": false,
+            "j2": false
+          },
+          "glaces": {},
+          "circuitId": "forets-du-pacifique",
+          "saison": "ete",
+          "ouvrage": null,
+          "annoncesVirages": "ecran",
+          "j1": {
+            "pluie": 0,
+            "abri": false,
+            "embruns": 0.8082038708198332
+          },
+          "j2": null,
+          "faune": null,
+          "vue": "poursuite",
+          "vue2": null,
+          "positions": [
+            {
+              "id": 0,
+              "s": 280,
+              "d": 0,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 1,
+              "s": 298,
+              "d": 0,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 2,
+              "s": 328,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 3,
+              "s": 337,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 4,
+              "s": 346,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 5,
+              "s": 355,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 6,
+              "s": 364,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 7,
+              "s": 373,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 8,
+              "s": 382,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 9,
+              "s": 391,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 10,
+              "s": 400,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 11,
+              "s": 409,
+              "d": 2.6,
+              "v": 83.33333333333333
+            }
+          ],
+          "camera": {
+            "pos": [
+              -754.73215942462,
+              2.45,
+              -318.36198135698584
+            ],
+            "yaw": -0.23151901171723988,
+            "pitch": -0.12,
+            "roll": 0,
+            "fov": 71.87481583092008
+          },
+          "camera2": null,
+          "precipitation": {
+            "pluie": 0,
+            "neige": false,
+            "mouille": 0.9302517784121654
+          },
+          "temps": 6.024999999999995,
+          "ecran": "course",
+          "pluie": null
+        },
+        "vues": {
+          "scene": {
+            "rectangle": {
+              "x": 0,
+              "y": 0,
+              "width": 540,
+              "height": 960
+            },
+            "luminance": 0.38672439629932764,
+            "noir": 0
+          }
+        }
+      },
+      {
+        "temps": 6.3,
+        "etat": {
+          "ecran": "course",
+          "phase": "course",
+          "referenceConservee": true,
+          "circuitId": "forets-du-pacifique",
+          "circuitReferenceId": "forets-du-pacifique",
+          "horloge": 6,
+          "meteo": "clair",
+          "joueurs": [
+            {
+              "id": 0,
+              "s": 280,
+              "d": 0,
+              "v": 83.33333333333333
+            }
+          ],
+          "lumiere": 1,
+          "reflets": false,
+          "zones": {
+            "scene": {
+              "x": 0,
+              "y": 0,
+              "width": 540,
+              "height": 960
+            }
+          }
+        },
+        "observation": {
+          "gpuErreur": null,
+          "gpuPerdu": false,
+          "vitres": {
+            "j1": {
+              "id": 0,
+              "vitesse": 83.33333333333333,
+              "mouillage": 0.939288038313753,
+              "neige": 0,
+              "phase": -0.09922499999999985,
+              "ombre": 0,
+              "abri": false
+            },
+            "j2": null
+          },
+          "vitresGPU": {},
+          "visieresVisibles": {
+            "j1": false,
+            "j2": false
+          },
+          "glaces": {},
+          "circuitId": "forets-du-pacifique",
+          "saison": "ete",
+          "ouvrage": null,
+          "annoncesVirages": "ecran",
+          "j1": {
+            "pluie": 0,
+            "abri": false,
+            "embruns": 0.8076928932336307
+          },
+          "j2": null,
+          "faune": null,
+          "vue": "poursuite",
+          "vue2": null,
+          "positions": [
+            {
+              "id": 0,
+              "s": 280,
+              "d": 0,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 1,
+              "s": 298,
+              "d": 0,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 2,
+              "s": 328,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 3,
+              "s": 337,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 4,
+              "s": 346,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 5,
+              "s": 355,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 6,
+              "s": 364,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 7,
+              "s": 373,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 8,
+              "s": 382,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 9,
+              "s": 391,
+              "d": 2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 10,
+              "s": 400,
+              "d": -2.6,
+              "v": 83.33333333333333
+            },
+            {
+              "id": 11,
+              "s": 409,
+              "d": 2.6,
+              "v": 83.33333333333333
+            }
+          ],
+          "camera": {
+            "pos": [
+              -754.73215942462,
+              2.45,
+              -318.36198135698584
+            ],
+            "yaw": -0.23151901171723988,
+            "pitch": -0.12,
+            "roll": 0,
+            "fov": 71.87481583092008
+          },
+          "camera2": null,
+          "precipitation": {
+            "pluie": 0,
+            "neige": false,
+            "mouille": 0.9291361457915192
+          },
+          "temps": 6.124999999999995,
+          "ecran": "course",
+          "pluie": null
+        },
+        "vues": {
+          "scene": {
+            "rectangle": {
+              "x": 0,
+              "y": 0,
+              "width": 540,
+              "height": 960
+            },
+            "luminance": 0.3867736562574603,
+            "noir": 0
+          }
+        }
+      }
+    ]
+  },
+  "erreursAttendues": [
+    "Qualité rendue différente du scénario",
+    "Optique WebGPU inactive",
+    "Visière non préparée ou non dessinée : j1",
+    "Allure des effets différente de 300 km/h",
+    "Dépôts de sillage non visibles à grande vitesse"
+  ]
+}
