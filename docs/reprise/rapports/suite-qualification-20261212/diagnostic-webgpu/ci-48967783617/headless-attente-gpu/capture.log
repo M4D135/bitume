@@ -1,0 +1,75 @@
+{
+  "variante": "headless-attente-gpu",
+  "images": 0,
+  "valide": false,
+  "statut": "echec-diagnostic",
+  "qualifications": {
+    "diagnosticTechniqueComplet": true,
+    "presentationFinale": false,
+    "presentationTroisScreenshotsHistoriques": false,
+    "cadenceMaterielle": false
+  },
+  "erreurs": [
+    "Error: OperationError: A valid external Instance reference no longer exists.",
+    "Erreur page : Périphérique WebGPU courant perdu au diagnostic final",
+    "Erreur page : Perte observée du périphérique courant : destroyed / Device was destroyed.",
+    "Erreur page : Panneau d’erreur du jeu présent au diagnostic final",
+    "Nombre de captures incomplet",
+    "Périphérique WebGPU courant perdu au diagnostic final",
+    "Perte observée du périphérique courant : destroyed / Device was destroyed.",
+    "Panneau d’erreur du jeu présent au diagnostic final",
+    "Preuve du canvas brut et de sa présentation finale absente ou invalide"
+  ],
+  "fatal": "Error: OperationError: A valid external Instance reference no longer exists.\n    at Object.evaluer (file:///home/runner/work/bitume/bitume/tools/qualification/parcours-reference-cdp.mjs:95:37)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:273:41)\n    at async executerDiagnosticCapture (file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:69:15)\n    at async file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:104:17",
+  "resumeSonde": {
+    "interceptions": {
+      "requestDevice": true,
+      "destroy": true
+    },
+    "compteurs": {
+      "demandes": 1,
+      "peripheriques": 1,
+      "destructions": 0,
+      "pertes": 1,
+      "rejets": 0,
+      "erreursWebGPU": 0,
+      "erreursSonde": 0,
+      "evenementsOmis": 0,
+      "peripheriquesOmis": 0,
+      "attentesGPU": 1,
+      "attentesGPURejetees": 1,
+      "evenements": 6,
+      "signauxEmis": 6,
+      "signauxOmis": 0
+    },
+    "peripheriqueActuel": 1,
+    "peripheriqueActuelSuivi": true,
+    "peripheriques": [
+      {
+        "id": 1,
+        "demande": 1,
+        "origine": "requestDevice",
+        "creeMs": 2277.8000000000466,
+        "suivi": true,
+        "label": "",
+        "destructions": {
+          "appels": 0,
+          "exceptions": 0,
+          "premier": null,
+          "dernier": null
+        },
+        "perte": {
+          "tempsMs": 22347.800000000047,
+          "raison": "destroyed",
+          "message": "Device was destroyed."
+        }
+      }
+    ],
+    "fluxCDP": {
+      "recus": 6,
+      "omis": 0,
+      "invalides": 0
+    }
+  },
+  "sortie": "/home/runner/work/bitume/bitume/qualification/headless-attente-gpu"
+}

@@ -1,0 +1,58 @@
+✔ capture par vrai transport pipe : sonde avant jeu/horloge, perte corrélée et fatal conservé (904.235704ms)
+✔ capture : diagnostic final indisponible ne remplace pas le fatal et garde le flux précoce (158.603924ms)
+capture 1/3
+capture 3/3
+✔ capture : preuve canvas hors des trois images, présentation comparée et visibilité restaurée (359.527279ms)
+capture 1/3
+capture 3/3
+✔ capture : perte du GPU après image et preuve valides empêche encore un résultat vert (349.294455ms)
+✔ runner diagnostic : même scène complète dans les trois variantes, aucune option pour réduire le cas (0.981113ms)
+✔ runner diagnostic : avoir recueilli une trace ne valide jamais une capture échouée (1.153774ms)
+✔ CLI diagnostic : processus non nul et rapport conservé quand la capture échoue (198.452777ms)
+✔ sonde : this, arguments, GPUDevice résolu et retour de destroy sont conservés (6.109529ms)
+✔ sonde : exceptions synchrones et motifs de rejet natifs sont réémis sans substitution (1.880963ms)
+✔ sonde : deux périphériques restent distingués, une perte déjà résolue est observable sans destroy JS (1.173703ms)
+✔ sonde : temps réel capturé avant horloge déterministe et pile du véritable appelant (1.666897ms)
+✔ sonde : erreurs WebGPU observées sans annuler ni remplacer les observateurs du jeu (1.164124ms)
+✔ sonde : compteurs de saturation explicites, buffers et flux CDP bornés, installation idempotente (20.836613ms)
+✔ sonde : prototypes absents ou non modifiables déclarés sans casser la page (2.376565ms)
+✔ pas : export du canvas dans la tâche de soumission, puis attente réelle sans pas supplémentaire (0.919017ms)
+✔ pas : sans diagnostic, chemin synchrone et aucune lecture de queue ; rejet natif conservé avec attente (0.923603ms)
+✔ démarrage : l’attente optionnelle est appelée et terminée après chaque rAF de préparation (0.353791ms)
+✔ diagnostic fatal : panneau, séance et stats observés sans lire ni attendre une promesse lost (0.97073ms)
+✔ garde finale : perte tardive du périphérique courant refusée, anciens devices libérés ignorés (0.274923ms)
+✔ preuve canvas : le HUD blanc ne valide pas une toile noire ; canvas et présentation sont comparés (24.704997ms)
+✔ preuve canvas : isolation CSS réversible sans toucher au canvas ni à la simulation (0.897007ms)
+✔ flux CDP : derniers événements sauvegardés même sans page, messages invalides et surcharge bornés (0.784697ms)
+✔ CLI : diagnostic explicite, drainage subordonné, circuit stable résolu dans le catalogue réel (0.718969ms)
+✔ comparaison A/B : sonde ou drainage différents rendent les captures non comparables (0.291575ms)
+✔ décodage des PNG RGB et RGBA avec les cinq filtres (3.333238ms)
+✔ captures tronquées ou formats inconnus refusés (0.998504ms)
+✔ les mesures portent sur la zone demandée, sans le reste de la page (0.726314ms)
+✔ alertes d’image noire, identique et de blocs fugitifs (3.217777ms)
+✔ comparaison avant/après : différences conservées, dérive des paramètres refusée (0.773022ms)
+✔ changement de GPU, de trajectoire ou disparition de J2 invalide la comparaison (0.876801ms)
+✔ les réglages effectifs et PhysX doivent correspondre, seul le décor peut varier (0.304633ms)
+✔ les paramètres de capture fixent taille, graine, qualité et budget de pas (0.716384ms)
+✔ l’horloge de capture contrôle chaque rAF sans falsifier performance.now (0.933744ms)
+✔ le démarrage asynchrone montre le titre sans séance avant d’autoriser la référence (1.282771ms)
+✔ un renderer créé sans démarrage terminé n’est jamais qualifié prêt (8.41619ms)
+✔ le crochet avant navigation est une fonction avant tout lancement de navigateur (0.873674ms)
+✔ les compteurs mobiles voient les appels natifs sans remplacer résultat, arguments ni exception (0.90483ms)
+✔ les recettes acceptent une mesure, un repli prudent ou un passage explicite et détectent les faux reçus (7.502613ms)
+✔ pipe : réponses fragmentées jusque dans un caractère UTF-8, événements et ordre indépendant (3.189952ms)
+✔ pipe : une erreur CDP rejette sa commande sans perdre les suivantes (0.773874ms)
+✔ pipe : délai borné, réponse tardive ignorée et fermeture de toutes les attentes (11.510342ms)
+✔ pipe : flux corrompu ou message excessif échouent sans attendre un timeout (0.56565ms)
+✔ pipe : erreur d’écriture et paramètres invalides rendent une erreur bornée (0.955655ms)
+✔ pipe : un délai négatif est refusé avant toute écriture (0.310134ms)
+✔ lanceur : aucun argument port DevTools ne peut être ajouté (0.424797ms)
+✔ lanceur : attache à la page, session, exceptions et fermeture par tubes (faux processus, aucun socket) (25.157271ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2031.439855

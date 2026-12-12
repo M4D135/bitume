@@ -1,0 +1,400 @@
+﻿2026-12-12T11:17:39.4349198Z Current runner version: '2.338.2'
+2026-12-12T11:17:39.4365196Z ##[group]Runner Image Provisioner
+2026-12-12T11:17:39.4365806Z Hosted Compute Agent
+2026-12-12T11:17:39.4366542Z Version: 20261111.635
+2026-12-12T11:17:39.4367027Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T11:17:39.4367565Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T11:17:39.4368057Z Worker ID: {503fcc6b-9d88-4f8b-948b-ca726cde4505}
+2026-12-12T11:17:39.4368569Z Region: us-west-2
+2026-12-12T11:17:39.4368978Z Cloud: AWS
+2026-12-12T11:17:39.4369366Z ##[endgroup]
+2026-12-12T11:17:39.4370418Z ##[group]Operating System
+2026-12-12T11:17:39.4370874Z Ubuntu
+2026-12-12T11:17:39.4371251Z 26.04.1
+2026-12-12T11:17:39.4371629Z LTS
+2026-12-12T11:17:39.4372012Z ##[endgroup]
+2026-12-12T11:17:39.4372411Z ##[group]Runner Image
+2026-12-12T11:17:39.4372841Z Image: ubuntu-26.04
+2026-12-12T11:17:39.4373238Z Version: 20261129.15.1
+2026-12-12T11:17:39.4374165Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-12T11:17:39.4375241Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-12T11:17:39.4375946Z ##[endgroup]
+2026-12-12T11:17:39.4376915Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T11:17:39.4378582Z Contents: read
+2026-12-12T11:17:39.4378997Z Metadata: read
+2026-12-12T11:17:39.4379483Z ##[endgroup]
+2026-12-12T11:17:39.4381207Z Secret source: Actions
+2026-12-12T11:17:39.4381864Z Cache mode: write
+2026-12-12T11:17:39.4382367Z Prepare workflow directory
+2026-12-12T11:17:39.4605733Z Prepare all required actions
+2026-12-12T11:17:39.4656064Z Getting action download info
+2026-12-12T11:17:39.9347707Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T11:17:40.6466435Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-12T11:17:40.7580221Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-12T11:17:40.9400116Z Complete job name: Meme scene · headless-historique
+2026-12-12T11:17:41.0123188Z ##[group]Run actions/checkout@v4
+2026-12-12T11:17:41.0124348Z with:
+2026-12-12T11:17:41.0125126Z   persist-credentials: false
+2026-12-12T11:17:41.0126024Z   repository: M4D135/bitume
+2026-12-12T11:17:41.0132491Z   token: ***
+2026-12-12T11:17:41.0133308Z   ssh-strict: true
+2026-12-12T11:17:41.0134083Z   ssh-user: git
+2026-12-12T11:17:41.0134882Z   clean: true
+2026-12-12T11:17:41.0135707Z   sparse-checkout-cone-mode: true
+2026-12-12T11:17:41.0136808Z   fetch-depth: 1
+2026-12-12T11:17:41.0137599Z   fetch-tags: false
+2026-12-12T11:17:41.0138440Z   show-progress: true
+2026-12-12T11:17:41.0139227Z   lfs: false
+2026-12-12T11:17:41.0139993Z   submodules: false
+2026-12-12T11:17:41.0140810Z   set-safe-directory: true
+2026-12-12T11:17:41.0141710Z   allow-unsafe-pr-checkout: false
+2026-12-12T11:17:41.0142858Z ##[endgroup]
+2026-12-12T11:17:42.2829374Z Syncing repository: M4D135/bitume
+2026-12-12T11:17:42.2831160Z ##[group]Getting Git version info
+2026-12-12T11:17:42.2831934Z Working directory is '/home/runner/work/bitume/bitume'
+2026-12-12T11:17:42.2832711Z [command]/usr/bin/git version
+2026-12-12T11:17:42.2833110Z git version 2.56.1
+2026-12-12T11:17:42.2834261Z ##[endgroup]
+2026-12-12T11:17:42.2842765Z Temporarily overriding HOME='/home/runner/work/_temp/d6bb6d32-54de-4234-9eb9-84df8955391d' before making global git config changes
+2026-12-12T11:17:42.2843672Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T11:17:42.2845765Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+2026-12-12T11:17:42.3185884Z Deleting the contents of '/home/runner/work/bitume/bitume'
+2026-12-12T11:17:42.3187146Z ##[group]Initializing the repository
+2026-12-12T11:17:42.3187675Z [command]/usr/bin/git init /home/runner/work/bitume/bitume
+2026-12-12T11:17:42.3634992Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T11:17:42.3635931Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T11:17:42.3636597Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T11:17:42.3637039Z hint: call:
+2026-12-12T11:17:42.3637286Z hint:
+2026-12-12T11:17:42.3637641Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T11:17:42.3638002Z hint:
+2026-12-12T11:17:42.3638331Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T11:17:42.3638830Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T11:17:42.3639200Z hint:
+2026-12-12T11:17:42.3639488Z hint: 	git branch -m <name>
+2026-12-12T11:17:42.3639795Z hint:
+2026-12-12T11:17:42.3640225Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T11:17:42.3655090Z Initialized empty Git repository in /home/runner/work/bitume/bitume/.git/
+2026-12-12T11:17:42.3662385Z [command]/usr/bin/git remote add origin https://github.com/M4D135/bitume
+2026-12-12T11:17:42.3712338Z ##[endgroup]
+2026-12-12T11:17:42.3713063Z ##[group]Disabling automatic garbage collection
+2026-12-12T11:17:42.3715249Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T11:17:42.3735152Z ##[endgroup]
+2026-12-12T11:17:42.3735597Z ##[group]Setting up auth
+2026-12-12T11:17:42.3740764Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T11:17:42.3762126Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T11:17:42.6551526Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T11:17:42.6573324Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T11:17:42.6746632Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T11:17:42.6772036Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T11:17:42.6937605Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T11:17:42.6960750Z ##[endgroup]
+2026-12-12T11:17:42.6961549Z ##[group]Fetching the repository
+2026-12-12T11:17:42.6968598Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +473819df1189c801fa81ce3c30c6148121fc85a7:refs/remotes/origin/qualification/capture-webgpu-20261212
+2026-12-12T11:18:00.3253194Z From https://github.com/M4D135/bitume
+2026-12-12T11:18:00.3253970Z  * [new ref]         473819df1189c801fa81ce3c30c6148121fc85a7 -> origin/qualification/capture-webgpu-20261212
+2026-12-12T11:18:00.3257676Z ##[endgroup]
+2026-12-12T11:18:00.3258441Z ##[group]Determining the checkout info
+2026-12-12T11:18:00.3259347Z ##[endgroup]
+2026-12-12T11:18:00.3264200Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T11:18:00.3317018Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T11:18:00.3334787Z ##[group]Checking out the ref
+2026-12-12T11:18:00.3347644Z [command]/usr/bin/git checkout --progress --force -B qualification/capture-webgpu-20261212 refs/remotes/origin/qualification/capture-webgpu-20261212
+2026-12-12T11:18:01.3873532Z Updating files:  82% (5618/6827)
+2026-12-12T11:18:01.4273818Z Updating files:  83% (5667/6827)
+2026-12-12T11:18:01.4772662Z Updating files:  84% (5735/6827)
+2026-12-12T11:18:01.4925409Z Updating files:  85% (5803/6827)
+2026-12-12T11:18:01.5012010Z Updating files:  86% (5872/6827)
+2026-12-12T11:18:01.5154138Z Updating files:  87% (5940/6827)
+2026-12-12T11:18:01.5307400Z Updating files:  88% (6008/6827)
+2026-12-12T11:18:01.5428268Z Updating files:  89% (6077/6827)
+2026-12-12T11:18:01.5953808Z Updating files:  90% (6145/6827)
+2026-12-12T11:18:01.6026735Z Updating files:  91% (6213/6827)
+2026-12-12T11:18:01.6067309Z Updating files:  92% (6281/6827)
+2026-12-12T11:18:01.6105051Z Updating files:  93% (6350/6827)
+2026-12-12T11:18:01.6144124Z Updating files:  94% (6418/6827)
+2026-12-12T11:18:01.6195779Z Updating files:  95% (6486/6827)
+2026-12-12T11:18:01.6270598Z Updating files:  96% (6554/6827)
+2026-12-12T11:18:01.6302895Z Updating files:  97% (6623/6827)
+2026-12-12T11:18:01.6341624Z Updating files:  98% (6691/6827)
+2026-12-12T11:18:01.6381086Z Updating files:  99% (6759/6827)
+2026-12-12T11:18:01.6381488Z Updating files: 100% (6827/6827)
+2026-12-12T11:18:01.6381867Z Updating files: 100% (6827/6827), done.
+2026-12-12T11:18:01.6440162Z Switched to a new branch 'qualification/capture-webgpu-20261212'
+2026-12-12T11:18:01.6448018Z branch 'qualification/capture-webgpu-20261212' set up to track 'origin/qualification/capture-webgpu-20261212'.
+2026-12-12T11:18:01.6518140Z ##[endgroup]
+2026-12-12T11:18:01.6558899Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T11:18:01.6579521Z 473819df1189c801fa81ce3c30c6148121fc85a7
+2026-12-12T11:18:01.6586435Z ##[group]Removing auth
+2026-12-12T11:18:01.6589069Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T11:18:01.6608789Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T11:18:01.6795442Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T11:18:01.6811274Z http.https://github.com/.extraheader
+2026-12-12T11:18:01.6816272Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T11:18:01.6836750Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T11:18:01.7015379Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T11:18:01.7033419Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T11:18:01.7203598Z ##[endgroup]
+2026-12-12T11:18:01.7395278Z ##[group]Run actions/setup-node@v4
+2026-12-12T11:18:01.7395553Z with:
+2026-12-12T11:18:01.7395785Z   node-version: 24
+2026-12-12T11:18:01.7396017Z   always-auth: false
+2026-12-12T11:18:01.7396465Z   check-latest: false
+2026-12-12T11:18:01.7398218Z   token: ***
+2026-12-12T11:18:01.7398423Z ##[endgroup]
+2026-12-12T11:18:01.9843214Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-12T11:18:01.9845095Z (node:2555) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T11:18:01.9845936Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T11:18:01.9847578Z ##[group]Environment details
+2026-12-12T11:18:03.7077511Z node: v24.22.3
+2026-12-12T11:18:03.7077919Z npm: 11.19.1
+2026-12-12T11:18:03.7078157Z yarn: 1.22.22
+2026-12-12T11:18:03.7078881Z ##[endgroup]
+2026-12-12T11:18:03.7179785Z ##[group]Run sudo apt-get -qq update
+2026-12-12T11:18:03.7180214Z [36;1msudo apt-get -qq update[0m
+2026-12-12T11:18:03.7180698Z [36;1msudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth[0m
+2026-12-12T11:18:03.7475033Z shell: /usr/bin/bash -e {0}
+2026-12-12T11:18:03.7475309Z ##[endgroup]
+2026-12-12T11:18:13.4744056Z Reading package lists...
+2026-12-12T11:18:13.5792851Z Building dependency tree...
+2026-12-12T11:18:13.5797065Z Reading state information...
+2026-12-12T11:18:13.6067795Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+2026-12-12T11:18:13.6068339Z xauth is already the newest version (1:1.1.2-1.1build1).
+2026-12-12T11:18:13.6068785Z xauth set to manually installed.
+2026-12-12T11:18:13.6458665Z Solving dependencies...
+2026-12-12T11:18:13.7268640Z The following additional packages will be installed:
+2026-12-12T11:18:13.7269385Z   libdisplay-info3 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1
+2026-12-12T11:18:13.7273266Z   libgl1-mesa-dri libglx-mesa0 mesa-libgallium
+2026-12-12T11:18:13.7875686Z The following NEW packages will be installed:
+2026-12-12T11:18:13.7881856Z   libdisplay-info3 mesa-vulkan-drivers
+2026-12-12T11:18:13.7886836Z The following packages will be upgraded:
+2026-12-12T11:18:13.7887561Z   libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1 libgl1-mesa-dri
+2026-12-12T11:18:13.7892925Z   libglx-mesa0 mesa-libgallium
+2026-12-12T11:18:13.8038824Z 8 upgraded, 2 newly installed, 0 to remove and 193 not upgraded.
+2026-12-12T11:18:13.8039418Z Need to get 36.0 MB of archives.
+2026-12-12T11:18:13.8039942Z After this operation, 144 MB of additional disk space will be used.
+2026-12-12T11:18:13.8040480Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-12T11:18:13.8216432Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
+2026-12-12T11:18:13.8248594Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
+2026-12-12T11:18:13.8297287Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdisplay-info3 amd64 0.3.0-1 [87.6 kB]
+2026-12-12T11:18:13.8358177Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
+2026-12-12T11:18:13.8393818Z Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
+2026-12-12T11:18:13.8444455Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
+2026-12-12T11:18:13.8471840Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
+2026-12-12T11:18:13.8546678Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
+2026-12-12T11:18:13.8585352Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
+2026-12-12T11:18:14.2517458Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-vulkan-drivers amd64 26.2.4-1ubuntu1~26.04.1 [23.1 MB]
+2026-12-12T11:18:15.7189962Z Fetched 36.0 MB in 1s (36.5 MB/s)
+2026-12-12T11:18:15.9280830Z (Reading database ... 
+2026-12-12T11:18:15.9281370Z (Reading database ... 5%
+2026-12-12T11:18:15.9281629Z (Reading database ... 10%
+2026-12-12T11:18:15.9281874Z (Reading database ... 15%
+2026-12-12T11:18:15.9282213Z (Reading database ... 20%
+2026-12-12T11:18:15.9282464Z (Reading database ... 25%
+2026-12-12T11:18:15.9282834Z (Reading database ... 30%
+2026-12-12T11:18:15.9283127Z (Reading database ... 35%
+2026-12-12T11:18:15.9283361Z (Reading database ... 40%
+2026-12-12T11:18:15.9283645Z (Reading database ... 45%
+2026-12-12T11:18:15.9283916Z (Reading database ... 50%
+2026-12-12T11:18:16.5113562Z (Reading database ... 55%
+2026-12-12T11:18:16.5551516Z (Reading database ... 60%
+2026-12-12T11:18:16.6523978Z (Reading database ... 65%
+2026-12-12T11:18:16.7119509Z (Reading database ... 70%
+2026-12-12T11:18:16.8304669Z (Reading database ... 75%
+2026-12-12T11:18:18.0243735Z (Reading database ... 80%
+2026-12-12T11:18:18.6971563Z (Reading database ... 85%
+2026-12-12T11:18:19.3080922Z (Reading database ... 90%
+2026-12-12T11:18:20.3527476Z (Reading database ... 95%
+2026-12-12T11:18:20.3527991Z (Reading database ... 100%
+2026-12-12T11:18:20.3528391Z (Reading database ... 214064 files and directories currently installed.)
+2026-12-12T11:18:20.3568280Z Preparing to unpack .../0-libdrm-common_2.4.134-3~ubuntu0.26.04.1_all.deb ...
+2026-12-12T11:18:20.3593666Z Unpacking libdrm-common (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-12T11:18:20.4133713Z Preparing to unpack .../1-libdrm2_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.4854129Z Unpacking libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-12T11:18:20.4997895Z Selecting previously unselected package libdisplay-info3:amd64.
+2026-12-12T11:18:20.5093201Z Preparing to unpack .../2-libdisplay-info3_0.3.0-1_amd64v3.deb ...
+2026-12-12T11:18:20.5098361Z Unpacking libdisplay-info3:amd64 (0.3.0-1) ...
+2026-12-12T11:18:20.5627995Z Preparing to unpack .../3-libdrm-amdgpu1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.5969022Z Unpacking libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-12T11:18:20.6546493Z Preparing to unpack .../4-libdrm-intel1_2.4.134-3~ubuntu0.26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.6563914Z Unpacking libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) over (2.4.131-1) ...
+2026-12-12T11:18:20.6809886Z Preparing to unpack .../5-libgl1-mesa-dri_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.6942859Z Unpacking libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-12T11:18:20.7923140Z Preparing to unpack .../6-libglx-mesa0_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.7939385Z Unpacking libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-12T11:18:20.8182934Z Preparing to unpack .../7-libgbm1_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.8199152Z Unpacking libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-12T11:18:20.8441511Z Preparing to unpack .../8-mesa-libgallium_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-12T11:18:20.8458046Z Unpacking mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) over (26.0.8-1ubuntu0.3) ...
+2026-12-12T11:18:20.9983272Z Selecting previously unselected package mesa-vulkan-drivers:amd64.
+2026-12-12T11:18:21.0073392Z Preparing to unpack .../9-mesa-vulkan-drivers_26.2.4-1ubuntu1~26.04.1_amd64v3.deb ...
+2026-12-12T11:18:21.0078271Z Unpacking mesa-vulkan-drivers:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-12T11:18:21.3798959Z Setting up libdisplay-info3:amd64 (0.3.0-1) ...
+2026-12-12T11:18:21.3808641Z Setting up libdrm-common (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-12T11:18:21.3819859Z Setting up libdrm2:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-12T11:18:21.3831965Z Setting up libdrm-amdgpu1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-12T11:18:21.3842555Z Setting up mesa-vulkan-drivers:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-12T11:18:21.3852258Z Setting up libdrm-intel1:amd64 (2.4.134-3~ubuntu0.26.04.1) ...
+2026-12-12T11:18:21.3861471Z Setting up mesa-libgallium:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-12T11:18:21.3871157Z Setting up libgbm1:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-12T11:18:21.3880784Z Setting up libgl1-mesa-dri:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-12T11:18:21.3940337Z Setting up libglx-mesa0:amd64 (26.2.4-1ubuntu1~26.04.1) ...
+2026-12-12T11:18:21.3952780Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+2026-12-12T11:18:26.6941324Z 
+2026-12-12T11:18:26.6941928Z Running kernel seems to be up-to-date.
+2026-12-12T11:18:26.6942187Z 
+2026-12-12T11:18:26.6942590Z Restarting services...
+2026-12-12T11:18:26.7013100Z 
+2026-12-12T11:18:26.7013654Z Service restarts being deferred:
+2026-12-12T11:18:26.7017053Z  systemctl restart hosted-compute-agent.service
+2026-12-12T11:18:26.7017329Z 
+2026-12-12T11:18:26.7017951Z No containers need to be restarted.
+2026-12-12T11:18:26.7018129Z 
+2026-12-12T11:18:26.7040339Z No user sessions are running outdated binaries.
+2026-12-12T11:18:26.7040627Z 
+2026-12-12T11:18:26.7040864Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-12T11:18:27.3466798Z ##[group]Run set -o pipefail
+2026-12-12T11:18:27.3467136Z [36;1mset -o pipefail[0m
+2026-12-12T11:18:27.3467385Z [36;1mmkdir -p qualification[0m
+2026-12-12T11:18:27.3467700Z [36;1mgit rev-parse HEAD > qualification/COMMIT.txt[0m
+2026-12-12T11:18:27.3468158Z [36;1mgit rev-parse 'HEAD^{tree}' > qualification/TREE.txt[0m
+2026-12-12T11:18:27.3468521Z [36;1mgoogle-chrome --version > qualification/ENVIRONNEMENT.txt[0m
+2026-12-12T11:18:27.3468926Z [36;1mnode --version >> qualification/ENVIRONNEMENT.txt[0m
+2026-12-12T11:18:27.3469310Z [36;1mpython3 tools/check-ferro-lock.py > qualification/verrou.log[0m
+2026-12-12T11:18:27.3469893Z [36;1mnode --test verifications/controle-visuel*.test.mjs verifications/parcours-reference-pipe.test.mjs > qualification/tests-outils.log 2>&1[0m
+2026-12-12T11:18:27.3470471Z [36;1mpython3 construire.py > qualification/build.log[0m
+2026-12-12T11:18:27.3470819Z [36;1mgit diff --exit-code -- src/ construire.py FERRO.lock.json[0m
+2026-12-12T11:18:27.3471346Z [36;1msha256sum dist/bitume.html VERSION.json SIZE.json > qualification/RECONSTRUCTION-SHA256.txt[0m
+2026-12-12T11:18:27.3471811Z [36;1mpython3 construire.py > qualification/build-repete.log[0m
+2026-12-12T11:18:27.3472187Z [36;1msha256sum --check qualification/RECONSTRUCTION-SHA256.txt[0m
+2026-12-12T11:18:27.3490673Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T11:18:27.3491057Z ##[endgroup]
+2026-12-12T11:18:35.2358151Z dist/bitume.html: OK
+2026-12-12T11:18:35.2358525Z VERSION.json: OK
+2026-12-12T11:18:35.2358768Z SIZE.json: OK
+2026-12-12T11:18:35.2417081Z ##[group]Run set -o pipefail
+2026-12-12T11:18:35.2417446Z [36;1mset -o pipefail[0m
+2026-12-12T11:18:35.2417827Z [36;1m# Aucune exception du jeu n'est convertie en succes. Chaque job garde son verdict.[0m
+2026-12-12T11:18:35.2418232Z [36;1mif test "$VARIANTE" = fenetre-blit; then[0m
+2026-12-12T11:18:35.2418960Z [36;1m  xvfb-run -a node tools/qualification/diagnostic-capture-webgpu.mjs --html dist/bitume.html --sortie "qualification/$VARIANTE" --chrome /usr/bin/google-chrome --variante "$VARIANTE" 2>&1 | tee qualification/capture.log[0m
+2026-12-12T11:18:35.2419658Z [36;1melse[0m
+2026-12-12T11:18:35.2420388Z [36;1m  node tools/qualification/diagnostic-capture-webgpu.mjs --html dist/bitume.html --sortie "qualification/$VARIANTE" --chrome /usr/bin/google-chrome --variante "$VARIANTE" 2>&1 | tee qualification/capture.log[0m
+2026-12-12T11:18:35.2421083Z [36;1mfi[0m
+2026-12-12T11:18:35.2437928Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T11:18:35.2438390Z env:
+2026-12-12T11:18:35.2438643Z   VARIANTE: headless-historique
+2026-12-12T11:18:35.2438922Z ##[endgroup]
+2026-12-12T11:19:06.4755307Z {
+2026-12-12T11:19:06.4755930Z   "variante": "headless-historique",
+2026-12-12T11:19:06.4757062Z   "images": 0,
+2026-12-12T11:19:06.4757401Z   "valide": false,
+2026-12-12T11:19:06.4757749Z   "statut": "echec-diagnostic",
+2026-12-12T11:19:06.4758081Z   "qualifications": {
+2026-12-12T11:19:06.4758435Z     "diagnosticTechniqueComplet": true,
+2026-12-12T11:19:06.4758806Z     "presentationFinale": false,
+2026-12-12T11:19:06.4759215Z     "presentationTroisScreenshotsHistoriques": false,
+2026-12-12T11:19:06.4759675Z     "cadenceMaterielle": false
+2026-12-12T11:19:06.4759975Z   },
+2026-12-12T11:19:06.4760290Z   "erreurs": [
+2026-12-12T11:19:06.4761018Z     "Error: La séquence a quitté la course : erreur/course",
+2026-12-12T11:19:06.4761626Z     "Erreur page : Périphérique WebGPU courant perdu au diagnostic final",
+2026-12-12T11:19:06.4762520Z     "Erreur page : Perte observée du périphérique courant : destroyed / Device was destroyed.",
+2026-12-12T11:19:06.4763451Z     "Erreur page : Panneau d’erreur du jeu présent au diagnostic final",
+2026-12-12T11:19:06.4763932Z     "Nombre de captures incomplet",
+2026-12-12T11:19:06.4764422Z     "Périphérique WebGPU courant perdu au diagnostic final",
+2026-12-12T11:19:06.4765062Z     "Perte observée du périphérique courant : destroyed / Device was destroyed.",
+2026-12-12T11:19:06.4765744Z     "Panneau d’erreur du jeu présent au diagnostic final",
+2026-12-12T11:19:06.4766488Z     "Preuve du canvas brut et de sa présentation finale absente ou invalide"
+2026-12-12T11:19:06.4766937Z   ],
+2026-12-12T11:19:06.4769287Z   "fatal": "Error: La séquence a quitté la course : erreur/course\n    at capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:289:112)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async executerDiagnosticCapture (file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:69:15)\n    at async file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:104:17",
+2026-12-12T11:19:06.4771555Z   "resumeSonde": {
+2026-12-12T11:19:06.4771841Z     "interceptions": {
+2026-12-12T11:19:06.4772166Z       "requestDevice": true,
+2026-12-12T11:19:06.4772522Z       "destroy": true
+2026-12-12T11:19:06.4772785Z     },
+2026-12-12T11:19:06.4773089Z     "compteurs": {
+2026-12-12T11:19:06.4773380Z       "demandes": 1,
+2026-12-12T11:19:06.4773687Z       "peripheriques": 1,
+2026-12-12T11:19:06.4774009Z       "destructions": 0,
+2026-12-12T11:19:06.4774326Z       "pertes": 1,
+2026-12-12T11:19:06.4774653Z       "rejets": 0,
+2026-12-12T11:19:06.4774954Z       "erreursWebGPU": 0,
+2026-12-12T11:19:06.4775275Z       "erreursSonde": 0,
+2026-12-12T11:19:06.4775597Z       "evenementsOmis": 0,
+2026-12-12T11:19:06.4775916Z       "peripheriquesOmis": 0,
+2026-12-12T11:19:06.4776495Z       "attentesGPU": 0,
+2026-12-12T11:19:06.4777024Z       "attentesGPURejetees": 0,
+2026-12-12T11:19:06.4777380Z       "evenements": 4,
+2026-12-12T11:19:06.4777697Z       "signauxEmis": 4,
+2026-12-12T11:19:06.4778007Z       "signauxOmis": 0
+2026-12-12T11:19:06.4778365Z     },
+2026-12-12T11:19:06.4778652Z     "peripheriqueActuel": 1,
+2026-12-12T11:19:06.4779022Z     "peripheriqueActuelSuivi": true,
+2026-12-12T11:19:06.4779400Z     "peripheriques": [
+2026-12-12T11:19:06.4779713Z       {
+2026-12-12T11:19:06.4779991Z         "id": 1,
+2026-12-12T11:19:06.4780288Z         "demande": 1,
+2026-12-12T11:19:06.4780605Z         "origine": "requestDevice",
+2026-12-12T11:19:06.4780962Z         "creeMs": 2252.1999999999534,
+2026-12-12T11:19:06.4781309Z         "suivi": true,
+2026-12-12T11:19:06.4781607Z         "label": "",
+2026-12-12T11:19:06.4781903Z         "destructions": {
+2026-12-12T11:19:06.4782245Z           "appels": 0,
+2026-12-12T11:19:06.4782611Z           "exceptions": 0,
+2026-12-12T11:19:06.4784044Z           "premier": null,
+2026-12-12T11:19:06.4784657Z           "dernier": null
+2026-12-12T11:19:06.4784935Z         },
+2026-12-12T11:19:06.4785152Z         "perte": {
+2026-12-12T11:19:06.4785458Z           "tempsMs": 24039.099999999977,
+2026-12-12T11:19:06.4785762Z           "raison": "destroyed",
+2026-12-12T11:19:06.4786054Z           "message": "Device was destroyed."
+2026-12-12T11:19:06.4786540Z         }
+2026-12-12T11:19:06.4786962Z       }
+2026-12-12T11:19:06.4787252Z     ],
+2026-12-12T11:19:06.4787514Z     "fluxCDP": {
+2026-12-12T11:19:06.4787791Z       "recus": 4,
+2026-12-12T11:19:06.4788053Z       "omis": 0,
+2026-12-12T11:19:06.4788307Z       "invalides": 0
+2026-12-12T11:19:06.4788621Z     }
+2026-12-12T11:19:06.4788876Z   },
+2026-12-12T11:19:06.4789267Z   "sortie": "/home/runner/work/bitume/bitume/qualification/headless-historique"
+2026-12-12T11:19:06.4789640Z }
+2026-12-12T11:19:06.4820811Z ##[error]Process completed with exit code 1.
+2026-12-12T11:19:06.4898814Z ##[group]Run actions/upload-artifact@v4
+2026-12-12T11:19:06.4899100Z with:
+2026-12-12T11:19:06.4899452Z   name: diagnostic-webgpu-headless-historique-473819df1189c801fa81ce3c30c6148121fc85a7
+2026-12-12T11:19:06.4899922Z   path: qualification/
+2026-12-12T11:19:06.4900180Z   if-no-files-found: error
+2026-12-12T11:19:06.4900434Z   retention-days: 14
+2026-12-12T11:19:06.4900663Z   compression-level: 6
+2026-12-12T11:19:06.4900885Z   overwrite: false
+2026-12-12T11:19:06.4901155Z   include-hidden-files: false
+2026-12-12T11:19:06.4901402Z ##[endgroup]
+2026-12-12T11:19:06.6112241Z (node:3549) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T11:19:06.6113031Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T11:19:06.6188701Z With the provided path, there will be 12 files uploaded
+2026-12-12T11:19:06.6189651Z Artifact name is valid!
+2026-12-12T11:19:06.6190152Z Root directory input is valid!
+2026-12-12T11:19:07.0590191Z Beginning upload of artifact content to blob storage
+2026-12-12T11:19:07.0832357Z (node:3549) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-12T11:19:07.4900624Z Uploaded bytes 13854
+2026-12-12T11:19:07.5796788Z Finished uploading artifact content to blob storage!
+2026-12-12T11:19:07.5797448Z SHA256 digest of uploaded artifact zip is 576304f6e91298ce16123c432434e3f61c7ae69c375c6bbe9a6abb3e6ffd2455
+2026-12-12T11:19:07.5798269Z Finalizing artifact upload
+2026-12-12T11:19:07.9758284Z Artifact diagnostic-webgpu-headless-historique-473819df1189c801fa81ce3c30c6148121fc85a7.zip successfully finalized. Artifact ID 16614490493
+2026-12-12T11:19:07.9759358Z Artifact diagnostic-webgpu-headless-historique-473819df1189c801fa81ce3c30c6148121fc85a7 has been successfully uploaded! Final size is 13854 bytes. Artifact ID is 16614490493
+2026-12-12T11:19:07.9762174Z Artifact download URL: https://github.com/M4D135/bitume/actions/runs/48967783617/artifacts/16614490493
+2026-12-12T11:19:07.9914309Z Post job cleanup.
+2026-12-12T11:19:08.0555675Z [command]/usr/bin/git version
+2026-12-12T11:19:08.0582949Z git version 2.56.1
+2026-12-12T11:19:08.0609115Z Temporarily overriding HOME='/home/runner/work/_temp/b80e40ca-622f-46e7-a94e-34885aedb0dd' before making global git config changes
+2026-12-12T11:19:08.0610095Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T11:19:08.0612721Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bitume/bitume
+2026-12-12T11:19:08.0639883Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T11:19:08.0662371Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T11:19:08.0867430Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T11:19:08.0889581Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T11:19:08.1090370Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T11:19:08.1111178Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T11:19:08.1391165Z Cleaning up orphan processes
+2026-12-12T11:19:08.1664040Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

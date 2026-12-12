@@ -1,0 +1,69 @@
+capture 1/3
+capture 3/3
+{
+  "variante": "fenetre-blit",
+  "images": 3,
+  "valide": false,
+  "statut": "echec-diagnostic",
+  "qualifications": {
+    "diagnosticTechniqueComplet": true,
+    "presentationFinale": true,
+    "presentationTroisScreenshotsHistoriques": false,
+    "cadenceMaterielle": false
+  },
+  "erreurs": [
+    "Qualité rendue différente du scénario",
+    "Optique WebGPU inactive",
+    "Visière non préparée ou non dessinée : j1",
+    "Allure des effets différente de 300 km/h",
+    "Dépôts de sillage non visibles à grande vitesse"
+  ],
+  "fatal": null,
+  "resumeSonde": {
+    "interceptions": {
+      "requestDevice": true,
+      "destroy": true
+    },
+    "compteurs": {
+      "demandes": 1,
+      "peripheriques": 1,
+      "destructions": 0,
+      "pertes": 0,
+      "rejets": 0,
+      "erreursWebGPU": 0,
+      "erreursSonde": 0,
+      "evenementsOmis": 0,
+      "peripheriquesOmis": 0,
+      "attentesGPU": 0,
+      "attentesGPURejetees": 0,
+      "evenements": 5,
+      "signauxEmis": 5,
+      "signauxOmis": 0
+    },
+    "peripheriqueActuel": 1,
+    "peripheriqueActuelSuivi": true,
+    "peripheriques": [
+      {
+        "id": 1,
+        "demande": 1,
+        "origine": "requestDevice",
+        "creeMs": 2978,
+        "suivi": true,
+        "label": "",
+        "destructions": {
+          "appels": 0,
+          "exceptions": 0,
+          "premier": null,
+          "dernier": null
+        },
+        "perte": null
+      }
+    ],
+    "fluxCDP": {
+      "recus": 5,
+      "omis": 0,
+      "invalides": 0
+    }
+  },
+  "sortie": "/home/runner/work/bitume/bitume/qualification/fenetre-blit"
+}

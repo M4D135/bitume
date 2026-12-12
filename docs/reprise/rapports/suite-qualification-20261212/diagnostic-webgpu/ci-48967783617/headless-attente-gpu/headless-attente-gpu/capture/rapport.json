@@ -1,0 +1,498 @@
+{
+  "format": "bitume-controle-visuel",
+  "formatVersion": 1,
+  "date": "2026-12-12T11:18:01.480Z",
+  "url": "file:///home/runner/work/bitume/bitume/dist/bitume.html",
+  "scenario": "pluie",
+  "variante": "enrichi",
+  "parametres": {
+    "graine": 17017,
+    "circuit": 0,
+    "qualite": "high",
+    "mode": "solo",
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "meteo": "pluie",
+    "moment": "jour",
+    "saison": "ete",
+    "partage": "haut-bas",
+    "retro": "non",
+    "depart": 280,
+    "vitesse": 83.33333333333333,
+    "images": 3,
+    "pas": 0.1,
+    "chauffe": 60,
+    "taille": [
+      540,
+      960
+    ],
+    "angle": "swiftshader",
+    "diagnosticWebGPU": true,
+    "attendreGPUParPas": true,
+    "preuveToileFinale": true,
+    "circuitId": "forets-du-pacifique"
+  },
+  "horloge": {
+    "mode": "raf-commande",
+    "departMs": 1000,
+    "pasMs": 100,
+    "performancesQualifiees": false
+  },
+  "source": {
+    "commit": "473819df1189c801fa81ce3c30c6148121fc85a7",
+    "modifications": [
+      "M SIZE.json",
+      " M VERSION.json",
+      " M dist/bitume.html",
+      "?? qualification/"
+    ]
+  },
+  "build": {
+    "sha256": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1",
+    "octets": 19870777
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "version": "V0.2.465",
+    "gpuModeste": true,
+    "resolution": [
+      540,
+      960,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "referenceJeu": {
+    "graine": 17017,
+    "circuit": 0,
+    "circuitId": "forets-du-pacifique",
+    "graineCircuit": 11,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "ete",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "partage": "haut-bas",
+    "retro": "non",
+    "meteo": "pluie",
+    "forcePluie": "forte",
+    "mouille": 0.75,
+    "depart": 280,
+    "vitesse": 83.33333333333333,
+    "decor": "enrichi",
+    "nature": {
+      "prairie": 1,
+      "fleurs": 1,
+      "boisementDecoratif": 1,
+      "clairieres": 0,
+      "echelle": 1
+    },
+    "directionNature": "",
+    "tunnel": null
+  },
+  "images": [],
+  "alertes": [],
+  "erreurs": [
+    "Périphérique WebGPU courant perdu au diagnostic final",
+    "Perte observée du périphérique courant : destroyed / Device was destroyed.",
+    "Panneau d’erreur du jeu présent au diagnostic final"
+  ],
+  "avertissements": [],
+  "limites": [
+    "Temps rAF commandé, aucune conclusion FPS/temps image réel à partir de cette séquence.",
+    "Les alertes visuelles sont des candidats à examiner, pas des défauts prouvés.",
+    "Le son, les manettes physiques et une partie WebRTC entre machines ne sont pas qualifiés.",
+    "Les zones rectangulaires suivent les toiles visibles ; les éléments de HUD superposés peuvent masquer un défaut local.",
+    "Sonde WebGPU active : continuation de requestDevice et journal de diagnostic ; aucune mesure de cadence comparable sans la même sonde.",
+    "Queue GPU attendue après chaque pas du pilote de capture, y compris démarrage et chauffe : ordonnancement CPU/GPU volontairement modifié.",
+    "Preuve canvas supplémentaire après la séquence : un pas hors des images historiques, export brut et screenshot sans HUD. Ne qualifie pas rétroactivement la présentation des images historiques.",
+    "Rendu logiciel : aucune performance de GPU réel n’est qualifiée."
+  ],
+  "lancementChrome": {
+    "binaire": "/usr/bin/google-chrome",
+    "arguments": [
+      "--headless=new",
+      "--enable-gpu",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu-sandbox",
+      "--user-data-dir=/tmp/bitume-visuel-buQHRs",
+      "--window-size=540,960",
+      "--hide-scrollbars",
+      "--enable-gpu",
+      "--enable-unsafe-webgpu",
+      "--enable-unsafe-swiftshader",
+      "--use-webgpu-adapter=swiftshader",
+      "--use-vulkan=swiftshader",
+      "--use-angle=swiftshader",
+      "--remote-debugging-pipe",
+      "about:blank"
+    ]
+  },
+  "transport": "pipe",
+  "demarrage": {
+    "pret": true,
+    "ecran": "titre",
+    "type": null,
+    "etape": null,
+    "preparation": false
+  },
+  "circuitId": "forets-du-pacifique",
+  "initialisation": {
+    "poseFigee": true,
+    "circuitId": "forets-du-pacifique",
+    "saison": "ete",
+    "ouvrage": null,
+    "migration": null,
+    "vitesseEffetsKmh": 300,
+    "faune": null,
+    "positions": [
+      {
+        "id": 0,
+        "s": 280,
+        "d": 0,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 1,
+        "s": 298,
+        "d": 0,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 2,
+        "s": 328,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 3,
+        "s": 337,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 4,
+        "s": 346,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 5,
+        "s": 355,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 6,
+        "s": 364,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 7,
+        "s": 373,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 8,
+        "s": 382,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 9,
+        "s": 391,
+        "d": 2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 10,
+        "s": 400,
+        "d": -2.6,
+        "v": 83.33333333333333
+      },
+      {
+        "id": 11,
+        "s": 409,
+        "d": 2.6,
+        "v": 83.33333333333333
+      }
+    ],
+    "annoncesVirages": "ecran",
+    "cameraPrescrite": null,
+    "qualificationPluie": false,
+    "description": "Positions fixées par outil; horloge météo et rendu réels. Aucun essai de conduite ou de FPS."
+  },
+  "fatal": "Error: OperationError: A valid external Instance reference no longer exists.\n    at Object.evaluer (file:///home/runner/work/bitume/bitume/tools/qualification/parcours-reference-cdp.mjs:95:37)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:273:41)\n    at async executerDiagnosticCapture (file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:69:15)\n    at async file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:104:17",
+  "diagnosticEchec": {
+    "ecran": "erreur",
+    "visibilite": "visible",
+    "panneau": {
+      "visible": true,
+      "titre": "Le périphérique graphique a été interrompu",
+      "texte": "Device was destroyed."
+    },
+    "rendu": {
+      "present": true,
+      "backend": "webgpu",
+      "contextLost": true,
+      "deviceLost": true,
+      "errorEvents": [],
+      "peripherique": 1
+    },
+    "session": {
+      "type": "course",
+      "circuit": 0,
+      "phase": "course",
+      "essai": true,
+      "referenceConservee": true,
+      "reference": {
+        "graine": 17017,
+        "circuit": 0,
+        "circuitId": "forets-du-pacifique",
+        "graineCircuit": 11,
+        "mode": "solo",
+        "qualite": "high",
+        "anticrenelage": "profil",
+        "ombres": "profil",
+        "vegetation": "profil",
+        "faune": "profil",
+        "horizon": "profil",
+        "definition": "profil",
+        "reflets": "profil",
+        "halo": "profil",
+        "optimisations": "profil",
+        "matieres": "profil",
+        "foule": "profil",
+        "moment": "jour",
+        "saison": "ete",
+        "difficulte": 1,
+        "tours": 3,
+        "pilote": true,
+        "vue": "poursuite",
+        "vue2": "cockpit",
+        "partage": "haut-bas",
+        "retro": "non",
+        "meteo": "pluie",
+        "forcePluie": "forte",
+        "mouille": 0.75,
+        "depart": 280,
+        "vitesse": 83.33333333333333,
+        "decor": "enrichi",
+        "nature": {
+          "prairie": 1,
+          "fleurs": 1,
+          "boisementDecoratif": 1,
+          "clairieres": 0,
+          "echelle": 1
+        },
+        "directionNature": "",
+        "tunnel": null
+      }
+    }
+  },
+  "diagnosticWebGPU": {
+    "formatVersion": 1,
+    "horloge": "performance.now",
+    "installeeMs": 50.40000000002328,
+    "origineEpochMs": 1797074282489,
+    "timeOrigin": 1797074282439.6,
+    "portee": "Contexte JavaScript instrumenté ; aucun accès aux périphériques créés dans un Worker.",
+    "interceptions": {
+      "requestDevice": true,
+      "destroy": true
+    },
+    "maximum": {
+      "peripheriques": 64,
+      "evenements": 256,
+      "signaux": 512,
+      "pile": 4096,
+      "texte": 2048
+    },
+    "compteurs": {
+      "demandes": 1,
+      "peripheriques": 1,
+      "destructions": 0,
+      "pertes": 1,
+      "rejets": 0,
+      "erreursWebGPU": 0,
+      "erreursSonde": 0,
+      "evenementsOmis": 0,
+      "peripheriquesOmis": 0,
+      "attentesGPU": 1,
+      "attentesGPURejetees": 1,
+      "evenements": 6,
+      "signauxEmis": 6,
+      "signauxOmis": 0
+    },
+    "peripheriqueActuel": 1,
+    "peripheriqueActuelSuivi": true,
+    "peripheriques": [
+      {
+        "id": 1,
+        "demande": 1,
+        "origine": "requestDevice",
+        "creeMs": 2277.8000000000466,
+        "suivi": true,
+        "label": "",
+        "destructions": {
+          "appels": 0,
+          "exceptions": 0,
+          "premier": null,
+          "dernier": null
+        },
+        "perte": {
+          "tempsMs": 22347.800000000047,
+          "raison": "destroyed",
+          "message": "Device was destroyed."
+        }
+      }
+    ],
+    "evenements": [
+      {
+        "type": "sonde-installee",
+        "ordre": 1,
+        "tempsMs": 59.300000000046566,
+        "interceptions": {
+          "requestDevice": true,
+          "destroy": true
+        },
+        "maximum": {
+          "peripheriques": 64,
+          "evenements": 256,
+          "signaux": 512,
+          "pile": 4096,
+          "texte": 2048
+        }
+      },
+      {
+        "type": "requestDevice-appel",
+        "ordre": 2,
+        "tempsMs": 2047.8000000000466,
+        "demande": 1,
+        "argumentsNombre": 1
+      },
+      {
+        "type": "device-obtenu",
+        "ordre": 3,
+        "tempsMs": 2278,
+        "id": 1,
+        "demande": 1,
+        "origine": "requestDevice",
+        "label": ""
+      },
+      {
+        "type": "attente-gpu-debut",
+        "ordre": 4,
+        "tempsMs": 21904.800000000047,
+        "id": 1
+      },
+      {
+        "type": "device-lost",
+        "ordre": 5,
+        "tempsMs": 22347.800000000047,
+        "id": 1,
+        "raison": "destroyed",
+        "message": "Device was destroyed."
+      },
+      {
+        "type": "attente-gpu-rejet",
+        "ordre": 6,
+        "tempsMs": 23160.300000000047,
+        "id": 1
+      }
+    ],
+    "fluxCDP": {
+      "evenements": [
+        {
+          "type": "sonde-installee",
+          "ordre": 1,
+          "tempsMs": 59.300000000046566,
+          "interceptions": {
+            "requestDevice": true,
+            "destroy": true
+          },
+          "maximum": {
+            "peripheriques": 64,
+            "evenements": 256,
+            "signaux": 512,
+            "pile": 4096,
+            "texte": 2048
+          },
+          "contexteExecution": 2
+        },
+        {
+          "type": "requestDevice-appel",
+          "ordre": 2,
+          "tempsMs": 2047.8000000000466,
+          "demande": 1,
+          "argumentsNombre": 1,
+          "contexteExecution": 2
+        },
+        {
+          "type": "device-obtenu",
+          "ordre": 3,
+          "tempsMs": 2278,
+          "id": 1,
+          "demande": 1,
+          "origine": "requestDevice",
+          "label": "",
+          "contexteExecution": 2
+        },
+        {
+          "type": "attente-gpu-debut",
+          "ordre": 4,
+          "tempsMs": 21904.800000000047,
+          "id": 1,
+          "contexteExecution": 2
+        },
+        {
+          "type": "device-lost",
+          "ordre": 5,
+          "tempsMs": 22347.800000000047,
+          "id": 1,
+          "raison": "destroyed",
+          "message": "Device was destroyed.",
+          "contexteExecution": 2
+        },
+        {
+          "type": "attente-gpu-rejet",
+          "ordre": 6,
+          "tempsMs": 23160.300000000047,
+          "id": 1,
+          "contexteExecution": 2
+        }
+      ],
+      "omis": 0,
+      "invalides": 0
+    }
+  },
+  "stderrChrome": "[2940:2965:1212/111801.696337:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2965:1212/111801.697661:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2965:1212/111801.702268:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2970:1212/111801.714162:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2970:1212/111801.714186:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2970:1212/111801.714194:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2965:1212/111801.837198:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2965:1212/111801.878136:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2940:1212/111802.241096:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2940:1212/111802.241195:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2965:1212/111802.241302:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2965:1212/111802.241337:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2940:1212/111802.242716:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2940:1212/111802.245076:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2940:1212/111802.309623:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2940:1212/111802.312220:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2965:1212/111802.312262:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2940:1212/111802.334505:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files\n[2940:2940:1212/111802.334551:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2965:1212/111802.334598:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2940:1212/111802.362444:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2940:2965:1212/111802.362808:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2940:2940:1212/111802.383110:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \nCreated TensorFlow Lite XNNPACK delegate for CPU.\n[2978:2978:1212/111824.746408:ERROR:gpu/command_buffer/service/shared_image/shared_image_factory.cc:882] Could not find SharedImageBackingFactory with params: usage: Gles2Read|RasterRead|DisplayRead|WebgpuRead|WebgpuSwapChainTexture|RasterWrite|WebgpuWrite, format: RGBA_8888, share_between_threads: 0, gmb_type: empty, size: 540x960, debug_label: WebGPUSwapBufferProvider_Pid:3038\n[1212/111824.782887:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)\n[1212/111824.782940:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)\n[2978:2978:1212/111824.786545:ERROR:gpu/command_buffer/service/shared_image/shared_image_factory.cc:950] CreateSharedImage: could not create backing.\n[2978:2978:1212/111824.786572:ERROR:gpu/ipc/service/shared_image_stub.cc:246] SharedImageStub: Unable to create shared image\n[2978:2978:1212/111825.536354:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.538081:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.538344:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.538437:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.538526:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.538611:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.538718:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n[2978:2978:1212/111825.597320:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.\n"
+}

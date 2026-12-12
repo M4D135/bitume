@@ -1,0 +1,149 @@
+{
+  "format": "bitume-diagnostic-capture-webgpu-v1",
+  "date": "2026-12-12T11:18:01.479Z",
+  "variante": "headless-attente-gpu",
+  "scenario": "sillage300-portrait-poursuite",
+  "prescription": {
+    "circuitId": "forets-du-pacifique",
+    "id": "sillage300-portrait-poursuite",
+    "vitesse": 83.33333333333333,
+    "chauffe": 60,
+    "images": 3,
+    "spray": true,
+    "pluie": 0,
+    "mouille": 1,
+    "nuage": 0.9,
+    "vue": "poursuite",
+    "taille": "540,960",
+    "controleSillage": true
+  },
+  "rapportCapture": "capture/rapport.json",
+  "diagnosticWebGPU": true,
+  "attendreGPUParPas": true,
+  "limites": [
+    "Diagnostic logiciel ; aucune cadence de GPU matériel qualifiée.",
+    "La sonde ajoute une continuation à requestDevice ; son résultat et son motif de rejet sont préservés.",
+    "La variante fenêtre modifie aussi les flags de présentation, watchdog et bridage de fond : aucune cause unique ne peut en être déduite.",
+    "Une perte sans destroy JavaScript observé n’identifie pas à elle seule une cause navigateur ou pilote.",
+    "Une preuve canvas supplémentaire suit les trois screenshots : elle compare export brut et page sans HUD, sans qualifier rétroactivement les trois présentations historiques."
+  ],
+  "erreurs": [
+    "Error: OperationError: A valid external Instance reference no longer exists.",
+    "Erreur page : Périphérique WebGPU courant perdu au diagnostic final",
+    "Erreur page : Perte observée du périphérique courant : destroyed / Device was destroyed.",
+    "Erreur page : Panneau d’erreur du jeu présent au diagnostic final",
+    "Nombre de captures incomplet",
+    "Périphérique WebGPU courant perdu au diagnostic final",
+    "Perte observée du périphérique courant : destroyed / Device was destroyed.",
+    "Panneau d’erreur du jeu présent au diagnostic final",
+    "Preuve du canvas brut et de sa présentation finale absente ou invalide"
+  ],
+  "fatal": "Error: OperationError: A valid external Instance reference no longer exists.\n    at Object.evaluer (file:///home/runner/work/bitume/bitume/tools/qualification/parcours-reference-cdp.mjs:95:37)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:273:41)\n    at async executerDiagnosticCapture (file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:69:15)\n    at async file:///home/runner/work/bitume/bitume/tools/qualification/diagnostic-capture-webgpu.mjs:104:17",
+  "images": 0,
+  "build": {
+    "sha256": "62d143916b45b1feb72610149365d1a715247562ab4f05a10bd00f8abdbc5db1",
+    "octets": 19870777
+  },
+  "circuitId": "forets-du-pacifique",
+  "lancementChrome": {
+    "binaire": "/usr/bin/google-chrome",
+    "arguments": [
+      "--headless=new",
+      "--enable-gpu",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu-sandbox",
+      "--user-data-dir=/tmp/bitume-visuel-buQHRs",
+      "--window-size=540,960",
+      "--hide-scrollbars",
+      "--enable-gpu",
+      "--enable-unsafe-webgpu",
+      "--enable-unsafe-swiftshader",
+      "--use-webgpu-adapter=swiftshader",
+      "--use-vulkan=swiftshader",
+      "--use-angle=swiftshader",
+      "--remote-debugging-pipe",
+      "about:blank"
+    ]
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "version": "V0.2.465",
+    "gpuModeste": true,
+    "resolution": [
+      540,
+      960,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "preuveToileFinale": null,
+  "resumeSonde": {
+    "interceptions": {
+      "requestDevice": true,
+      "destroy": true
+    },
+    "compteurs": {
+      "demandes": 1,
+      "peripheriques": 1,
+      "destructions": 0,
+      "pertes": 1,
+      "rejets": 0,
+      "erreursWebGPU": 0,
+      "erreursSonde": 0,
+      "evenementsOmis": 0,
+      "peripheriquesOmis": 0,
+      "attentesGPU": 1,
+      "attentesGPURejetees": 1,
+      "evenements": 6,
+      "signauxEmis": 6,
+      "signauxOmis": 0
+    },
+    "peripheriqueActuel": 1,
+    "peripheriqueActuelSuivi": true,
+    "peripheriques": [
+      {
+        "id": 1,
+        "demande": 1,
+        "origine": "requestDevice",
+        "creeMs": 2277.8000000000466,
+        "suivi": true,
+        "label": "",
+        "destructions": {
+          "appels": 0,
+          "exceptions": 0,
+          "premier": null,
+          "dernier": null
+        },
+        "perte": {
+          "tempsMs": 22347.800000000047,
+          "raison": "destroyed",
+          "message": "Device was destroyed."
+        }
+      }
+    ],
+    "fluxCDP": {
+      "recus": 6,
+      "omis": 0,
+      "invalides": 0
+    }
+  },
+  "qualifications": {
+    "diagnosticTechniqueComplet": true,
+    "presentationFinale": false,
+    "presentationTroisScreenshotsHistoriques": false,
+    "cadenceMaterielle": false
+  },
+  "valide": false,
+  "statut": "echec-diagnostic"
+}
