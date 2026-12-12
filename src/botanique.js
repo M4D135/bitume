@@ -334,8 +334,9 @@
         // En Fine, alterner les deux côtés du rameau sur des paires successives.
         // Le budget libéré arrondit et plie le limbe entier de chaque feuille visible.
         if(!loin && (essence==='feuillu'||essence===BOULEAU) && qualite==='high' && (f.rang+Math.floor(f.rang/2))%2 && (f.rang+f.br.feuilles[0])%7)continue;
-        // Deux bouquets par rameau à distance, aux mêmes attaches, surface foliaire conservée.
-        const groupement=f.br.bouquetUnique||essence==='conifere'&&qualite==='high'?1:2;
+        // En Fine, chaque rameau porte assez de feuilles pour les représenter au loin
+        // par un bouquet de même surface. Le modèle proche garde ses limbes individuels.
+        const groupement=f.br.bouquetUnique||qualite==='high'&&(essence==='conifere'||essence==='feuillu')?1:2;
         if(loin) {
           const [debut,fin]=f.br.feuilles, i=f.rang;
           if(groupement===1) {if(i!==Math.floor((fin-debut-1)*.55))continue;}
@@ -385,7 +386,7 @@
       for(const br of p.branches) {
         if(br.niveau===0)tube(tri,br,loin?1:3,loin?5:7);
         else if(br.niveau===1) {
-          const pas=e==='conifere'?(loin?5:2):1;
+          const pas=e==='conifere'?(loin?8:2):1;
           if(primaire++%pas===0)tube(tri,br,loin?1:2,3);
         } else if(!loin && br.niveau===2 && e!=='conifere' && secondaire++%3===0) {
           tube(tri,br,1,3);
@@ -393,7 +394,7 @@
       }
     } else {
       const pousses=p.branches.filter(br=>br.feuilles);
-      const nombre=loin?(e==='conifere'?37:48):(e==='conifere'?186:206);
+      const nombre=loin?(e==='conifere'?24:32):(e==='conifere'?186:206);
       const total=loin?1.12:1,representes=p.feuilles.length/nombre;
       for(let k=0;k<nombre;k++) {
         // Répartition stratifiée sur le squelette pour éviter une même face de

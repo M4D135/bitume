@@ -202,7 +202,12 @@
     if(!indice)return;
     const oiseau=indice.espece==='oiseau',pature=indice.espece==='pature', dim=dimensions[indice.espece];
     const budget=(BUDGETS[contexte.qualite]||BUDGETS.off)[oiseau?0:pature?2:1];
-    const no=contexte.vue===1?1:0, V=indice.vues[no]||(indice.vues[no]=nouvelleVue(oiseau?64:pature?40:32));
+    const no=contexte.vue===1?1:0, V=indice.vues[no]||(indice.vues[no]=nouvelleVue(budget));
+    if(budget>V.distances.length){
+      V.distances=new Float64Array(budget);
+      V.pixels=new Float64Array(budget);
+      V.sites.length=budget;
+    }
     const s=V.stats;s.cases=s.sites=s.groupes=s.individus=s.triangles=s.objets=0;
     if(!budget||!indice.population||!pature&&!FORMES[indice.espece])return s;
     const nuit=contexte.nuit||0, nocturne=nuit>.55;
@@ -232,6 +237,8 @@
             distance=Math.min(distance,d);pixels=Math.max(pixels,p);
           }
           if(!Number.isFinite(distance))continue;
+          // Un site déjà éteint par le fondu ne réserve aucune place dans la bande.
+          if(!pature&&Math.min(1,(dim.porte+r-distance)/(dim.porte*.24),(pixels-dim.seuil)/dim.seuil)*activite<.01)continue;
           s.sites++;
           let a=retenus;
           while(a>0&&distance<V.distances[a-1]){if(a<budget){V.sites[a]=V.sites[a-1];V.distances[a]=V.distances[a-1];V.pixels[a]=V.pixels[a-1];}a--;}
@@ -242,8 +249,13 @@
     for(let b=0;b<retenus&&s.groupes<budget;b++) {
       const h=V.sites[b];
       if(pature){if(s.individus>=budget)break;dessinerPature(etat,V,h,b,t,contexte,sortie,budget,champs);continue;}
-      const n=oiseau?h.n:nocturne?h.nuit:h.jour;
-      for(let k=0;k<n&&s.groupes<budget;k++){
+      // Garder au moins une bande dans chaque habitat visible avant de superposer les
+      // bandes supplémentaires au même endroit. Les sites proches gardent le surplus.
+      const disponible=budget-s.groupes-(retenus-b-1);
+      const n=Math.min(disponible, oiseau?h.n:nocturne?h.nuit:h.jour);
+      const opacite=Math.min(1,(dim.porte+r-V.distances[b])/(dim.porte*.24),(V.pixels[b]-dim.seuil)/dim.seuil)*activite;
+      const loin=V.pixels[b]<3.2;
+      for(let k=0;k<n;k++){
         const graine=h.graine+Math.imul(k+1,7919), phase=h.phase+bruit(graine)*TAU;
         const tailleLocale=dim.taille*(.80+.20*bruit(graine+1));
         const courbe=t*(oiseau?.67:1.34)+phase, az=phase+Math.PI*.5;
@@ -257,12 +269,9 @@
         objet.s[0]=objet.s[1]=objet.s[2]=tailleLocale;
         objet.color=oiseau?h.couleur:nocturne?COULEURS.luciole:COULEURS.insecte;
         objet.emissive=!oiseau&&nocturne?1.15+.75*Math.sin(t*2+phase):0;
-        const loin=V.pixels[b]<3.2;
         const pose=Math.floor(t*(oiseau?8:16)+bruit(graine)*4)%4;
         objet.shape=FORMES[indice.espece][(h.variante+k)%3][(pose+4)%4][+loin];
-        objet.opacity=Math.min(1,Math.max(0,(dim.porte+r-V.distances[b])/(dim.porte*.24)),
-          Math.max(0,(V.pixels[b]-dim.seuil)/dim.seuil))*activite;
-        if(objet.opacity<.01)continue;
+        objet.opacity=opacite;
         sortie.push(objet);s.objets++;s.groupes++;s.individus+=oiseau?OISEAUX:INSECTES;
         s.triangles+=(oiseau?OISEAUX:INSECTES)*(loin?4:oiseau?28:12);
       }
