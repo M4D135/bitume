@@ -1,0 +1,239 @@
+{
+  "format": "bitume-direction-nature-hiver-v1",
+  "date": "2026-12-12",
+  "circuit": "route-des-cimes",
+  "options": {
+    "qualite": "high",
+    "organique": true,
+    "neigeVolume": true,
+    "decorProgressif": true,
+    "horizon": "complet",
+    "decorCinema": false,
+    "vegetation": true,
+    "vegetationQualite": "high",
+    "matieres": true,
+    "solsProceduraux": true,
+    "pierresProcedurales": true
+  },
+  "version": {
+    "version": "0.2.464",
+    "titre": "BITUME",
+    "moteur": "FERRO",
+    "empreinte": "a470d2d1f7a051792198d54e404d201a0092d3367d02be0f17bc0f2c3bb1341e"
+  },
+  "sources": {
+    "ferro/render-shared.js": "2bdc8c3cf168ea6e07aca18f522342d1ce51cf977f07e0af3da6671f4a150ed5",
+    "circuit.js": "e4b076feb09ffbd9a9d41805b5f5aff6663b1040c65fe6a892f8b21e6c9ce49f",
+    "couverts.js": "7d2e1cf269356320b0ffcdb844467c4312290a5980ba2fc6b85cda7ac25632a3",
+    "route-des-cimes.js": "41816816729f5d4a973d4de61ccc3e51a45b8817829b7546f0bf38856724eaa3",
+    "carene.js": "5f117aa8cbc211f524f454b77084c6570c2568af2a1d7e586daf19e9044cc040",
+    "botanique.js": "b2ef82dc3de0688f4c148132d9a4de1610a1d39d623ed22dcd13ece7517c6503",
+    "ecologie.js": "2ad8171a8d3ab791cd739313a4ee511696de3175018263bf82ffc6e6ccc0e5cf",
+    "saisons.js": "045457b2ae8bcbbd405e26c9d13f699232e7e0ec89a2604ca710561be6eebc67",
+    "bords.js": "ff30ed49965f0b97530a3df7542c062052926a0ffb71424ed9a8693b39334e45",
+    "baikal.js": "73672affded94528fd96cf41da6d4bcc5238878d6dde79cd7c56766ae6936083",
+    "batiments.js": "348172444c8137469d9bcdff4dcff8c8327002a2e77b849a9e5bb197a6511e9f",
+    "lieux.js": "3e6819e222c3dcd02a12ad82d7a3ddd63656db644ffeb139bc3bb74c1cc9568a",
+    "destinations.js": "d9bcd0d3e61742c234afe3f36b0bbff7efa78a02fa17ebc80effc5fe4db1ceb9",
+    "marseille-decor.js": "258fa81b8e46d69a7f0f3e5485f0944a0c64ed2f445143dbd974acfa2cb02364",
+    "larche-vinadio-decor.js": "6f40d3910688c07b1478c9cb79f1ea4eccefd28dc2d5b10471244a77a1333882",
+    "route-des-cimes-decor.js": "b7740ce51ad875f7aa4a852ea3ccfac15f9869457dbe599bdde7cf6f5e4ec240",
+    "chaussee.js": "e6c32d40b2a75718f493cd29a030255c4b1f595441253c7868b3f50018cf78c6",
+    "virages.js": "e47ed960d591e08354001f70d495062515e2f621781e671296f46f90d419471b",
+    "decor.js": "4755b1536742f75bf069a9d0ccaf057d436d287c928ddb8497545d984c914ad8",
+    "bosquets.js": "779ad0139484310fae6090d8f3acca9a6247c7d9d542448a9927ffe287e31ddc",
+    "forets.js": "ffc31cd2dcb2cd5fdd168e03746165fd7771730e03269133c83c3a3eaa837b53",
+    "vegetation.js": "33871052b68759bfd0b62cd91b6486c638341ac28b3f7f839ae0e33f67d73dd6"
+  },
+  "limites": [
+    "Constructions Node des vrais décors, sans rendu ni validation visuelle WebGPU.",
+    "Comparaison de géométrie et solides entre directions à saison égale ; la neige en volume est conservée.",
+    "p64 est vérifié séparément par le test natif historique, sans retoucher ses références."
+  ],
+  "scenes": [
+    {
+      "nature": "origine",
+      "saison": "ete",
+      "signatureDirection": "",
+      "geometrieSHA256": "fc10db60bd4520bd6f6c56ed36d29efe252daac1a5669b0c308ca57c81fb047a",
+      "couleursSHA256": "8ec74d78d3664261b2880b6a02a70e2e75cfab40fe0b8dfbc909f43bdfa3f8ae",
+      "physiques": {
+        "arbres": "ce16bbe340ca4e73d627f1b75338bd9058bfb7659368adc42e1a0564850a8eba",
+        "obstacles": "6d93f69eb471a7425b010a84eb3fe2b3b56d2e68ccfee76ea98c96943f4b7fa4",
+        "mobilesPhysX": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "limites": "646562c45c4493fd3c35e438b3e4ed378156333cfa6b6445db5f36fcd577f4e8"
+      },
+      "arbresPhysiques": 861,
+      "materiaux": {
+        "25.125": {
+          "sommets": 56320,
+          "couleursSHA256": "a460862562bd11911b5b042f6637c34c09a9e45d7b224d122e2a6bebe5592dbb"
+        },
+        "14.25": {
+          "sommets": 25432,
+          "couleursSHA256": "2b39aca067844edcbeb4b392ff1524227551173bfa29b5c09439d2827569e5b0"
+        },
+        "21.125": {
+          "sommets": 10056,
+          "couleursSHA256": "6025bc8283e4cb4063bb0eb7299171f968c150720978c1ac9e31c5c6d66008c2"
+        }
+      }
+    },
+    {
+      "nature": "origine",
+      "saison": "hiver",
+      "signatureDirection": "",
+      "geometrieSHA256": "0783c7ba3384790491bb2378a7dd7e09bb03076f20696b5ce03a75706b771a36",
+      "couleursSHA256": "b7b01e11ca94ebd5f0b4b8728bda46aa499236f2096c3a266decba0e133e94d4",
+      "physiques": {
+        "arbres": "ce16bbe340ca4e73d627f1b75338bd9058bfb7659368adc42e1a0564850a8eba",
+        "obstacles": "12c2eb77c2d3b80c9571791864ddfcecd3132d7a6ba8d3a1fe1c4e957c58b1bd",
+        "mobilesPhysX": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "limites": "646562c45c4493fd3c35e438b3e4ed378156333cfa6b6445db5f36fcd577f4e8"
+      },
+      "arbresPhysiques": 861,
+      "materiaux": {
+        "25": {
+          "sommets": 104142,
+          "couleursSHA256": "268f821bf54c5733a154e8f116eaec27560eff7188116558ddd6edeacb212066"
+        },
+        "14.25": {
+          "sommets": 25432,
+          "couleursSHA256": "2b39aca067844edcbeb4b392ff1524227551173bfa29b5c09439d2827569e5b0"
+        },
+        "21.125": {
+          "sommets": 10056,
+          "couleursSHA256": "f438a0c18d9faf02e4b4b214c3fda618db3493a80e6d6c1d2e2aea905fa89c03"
+        },
+        "25.125": {
+          "sommets": 5690,
+          "couleursSHA256": "a607916e54567f0e01515cb423ad23578298077a204f5f6120b0c6abff25f6a5"
+        }
+      }
+    },
+    {
+      "nature": "longues-ombres",
+      "saison": "ete",
+      "signatureDirection": "1.1/0.8/1.15/0.25/1.35",
+      "geometrieSHA256": "fc10db60bd4520bd6f6c56ed36d29efe252daac1a5669b0c308ca57c81fb047a",
+      "couleursSHA256": "e475d5ccb41d7836411cdf26d554aca6119d49ffaf3cf72db802dd78b02c566a",
+      "physiques": {
+        "arbres": "ce16bbe340ca4e73d627f1b75338bd9058bfb7659368adc42e1a0564850a8eba",
+        "obstacles": "6d93f69eb471a7425b010a84eb3fe2b3b56d2e68ccfee76ea98c96943f4b7fa4",
+        "mobilesPhysX": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "limites": "646562c45c4493fd3c35e438b3e4ed378156333cfa6b6445db5f36fcd577f4e8"
+      },
+      "arbresPhysiques": 861,
+      "materiaux": {
+        "25.125": {
+          "sommets": 56320,
+          "couleursSHA256": "31317cca18a424cad01a6e0f6f77e6351c5381d790ef4e1eae41c95319fb4170"
+        },
+        "14.25": {
+          "sommets": 25432,
+          "couleursSHA256": "2b39aca067844edcbeb4b392ff1524227551173bfa29b5c09439d2827569e5b0"
+        },
+        "21.125": {
+          "sommets": 10056,
+          "couleursSHA256": "6025bc8283e4cb4063bb0eb7299171f968c150720978c1ac9e31c5c6d66008c2"
+        }
+      }
+    },
+    {
+      "nature": "longues-ombres",
+      "saison": "hiver",
+      "signatureDirection": "1.1/0.8/1.15/0.25/1.35",
+      "geometrieSHA256": "0783c7ba3384790491bb2378a7dd7e09bb03076f20696b5ce03a75706b771a36",
+      "couleursSHA256": "ed62a231523f3979a09a11cd5f0a4bde5de1bede2a02d164be6c753ef6702586",
+      "physiques": {
+        "arbres": "ce16bbe340ca4e73d627f1b75338bd9058bfb7659368adc42e1a0564850a8eba",
+        "obstacles": "12c2eb77c2d3b80c9571791864ddfcecd3132d7a6ba8d3a1fe1c4e957c58b1bd",
+        "mobilesPhysX": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "limites": "646562c45c4493fd3c35e438b3e4ed378156333cfa6b6445db5f36fcd577f4e8"
+      },
+      "arbresPhysiques": 861,
+      "materiaux": {
+        "25": {
+          "sommets": 104142,
+          "couleursSHA256": "268f821bf54c5733a154e8f116eaec27560eff7188116558ddd6edeacb212066"
+        },
+        "14.25": {
+          "sommets": 25432,
+          "couleursSHA256": "2b39aca067844edcbeb4b392ff1524227551173bfa29b5c09439d2827569e5b0"
+        },
+        "21.125": {
+          "sommets": 10056,
+          "couleursSHA256": "f438a0c18d9faf02e4b4b214c3fda618db3493a80e6d6c1d2e2aea905fa89c03"
+        },
+        "25.125": {
+          "sommets": 5690,
+          "couleursSHA256": "c702aba609bde1696db209d9007adef00a4f8438c6690e3cf2c05d6bc2370d72"
+        }
+      }
+    },
+    {
+      "nature": "origine-retour",
+      "saison": "hiver",
+      "signatureDirection": "",
+      "geometrieSHA256": "0783c7ba3384790491bb2378a7dd7e09bb03076f20696b5ce03a75706b771a36",
+      "couleursSHA256": "b7b01e11ca94ebd5f0b4b8728bda46aa499236f2096c3a266decba0e133e94d4",
+      "physiques": {
+        "arbres": "ce16bbe340ca4e73d627f1b75338bd9058bfb7659368adc42e1a0564850a8eba",
+        "obstacles": "12c2eb77c2d3b80c9571791864ddfcecd3132d7a6ba8d3a1fe1c4e957c58b1bd",
+        "mobilesPhysX": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "limites": "646562c45c4493fd3c35e438b3e4ed378156333cfa6b6445db5f36fcd577f4e8"
+      },
+      "arbresPhysiques": 861,
+      "materiaux": {
+        "25": {
+          "sommets": 104142,
+          "couleursSHA256": "268f821bf54c5733a154e8f116eaec27560eff7188116558ddd6edeacb212066"
+        },
+        "14.25": {
+          "sommets": 25432,
+          "couleursSHA256": "2b39aca067844edcbeb4b392ff1524227551173bfa29b5c09439d2827569e5b0"
+        },
+        "21.125": {
+          "sommets": 10056,
+          "couleursSHA256": "f438a0c18d9faf02e4b4b214c3fda618db3493a80e6d6c1d2e2aea905fa89c03"
+        },
+        "25.125": {
+          "sommets": 5690,
+          "couleursSHA256": "a607916e54567f0e01515cb423ad23578298077a204f5f6120b0c6abff25f6a5"
+        }
+      }
+    }
+  ],
+  "controles": [
+    {
+      "nature": "origine",
+      "voileSolHerbeuxRemappe25125": true,
+      "horsVoile1425": true,
+      "chausseeHivernale": true,
+      "congeresVolume": true
+    },
+    {
+      "nature": "longues-ombres",
+      "voileSolHerbeuxRemappe25125": true,
+      "horsVoile1425": true,
+      "chausseeHivernale": true,
+      "congeresVolume": true
+    },
+    {
+      "saison": "ete",
+      "directionReelle": true,
+      "geometrieEtSolidesIdentiques": true,
+      "paletteModifiee": true
+    },
+    {
+      "saison": "hiver",
+      "directionReelle": true,
+      "geometrieEtSolidesIdentiques": true,
+      "paletteModifiee": true
+    },
+    {
+      "retourOrigineExact": true
+    }
+  ],
+  "ok": true
+}

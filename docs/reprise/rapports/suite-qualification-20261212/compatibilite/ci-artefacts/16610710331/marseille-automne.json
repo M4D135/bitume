@@ -1,0 +1,166 @@
+{
+  "format": "bitume-controle-visuel",
+  "formatVersion": 1,
+  "date": "2026-12-12T09:40:48.416Z",
+  "url": "file:///home/runner/work/bitume/bitume/dist/bitume.html",
+  "scenario": "piste",
+  "variante": "enrichi",
+  "parametres": {
+    "graine": 17017,
+    "circuit": 1,
+    "qualite": "high",
+    "mode": "solo",
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "meteo": "sec",
+    "moment": "jour",
+    "saison": "automne",
+    "partage": "haut-bas",
+    "retro": "non",
+    "depart": 1450,
+    "vitesse": 0,
+    "images": 2,
+    "pas": 0.1,
+    "chauffe": 4,
+    "taille": [
+      960,
+      540
+    ],
+    "angle": "swiftshader"
+  },
+  "horloge": {
+    "mode": "raf-commande",
+    "departMs": 1000,
+    "pasMs": 100,
+    "performancesQualifiees": false
+  },
+  "source": {
+    "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+    "modifications": [
+      "M SIZE.json",
+      " M VERSION.json",
+      " M dist/bitume.html",
+      "?? qualification/"
+    ]
+  },
+  "build": {
+    "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+    "octets": 19870124
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "version": "V0.2.464",
+    "gpuModeste": true,
+    "resolution": [
+      960,
+      540,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "referenceJeu": {
+    "graine": 17017,
+    "circuit": 1,
+    "circuitId": "marseille",
+    "graineCircuit": 313,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "automne",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "partage": "haut-bas",
+    "retro": "non",
+    "meteo": "soleil",
+    "forcePluie": "forte",
+    "mouille": 0,
+    "depart": 1450,
+    "vitesse": 0,
+    "decor": "enrichi",
+    "nature": {
+      "prairie": 1,
+      "fleurs": 1,
+      "boisementDecoratif": 1,
+      "clairieres": 0,
+      "echelle": 1
+    },
+    "directionNature": "",
+    "tunnel": null
+  },
+  "images": [],
+  "alertes": [],
+  "erreurs": [],
+  "avertissements": [],
+  "limites": [
+    "Temps rAF commandé, aucune conclusion FPS/temps image réel à partir de cette séquence.",
+    "Les alertes visuelles sont des candidats à examiner, pas des défauts prouvés.",
+    "Le son, les manettes physiques et une partie WebRTC entre machines ne sont pas qualifiés.",
+    "Les zones rectangulaires suivent les toiles visibles ; les éléments de HUD superposés peuvent masquer un défaut local.",
+    "Deux images : aucun contrôle de variation fugitive sur trois images.",
+    "Rendu logiciel : aucune performance de GPU réel n’est qualifiée."
+  ],
+  "transport": "pipe",
+  "demarrage": {
+    "pret": true,
+    "ecran": "titre",
+    "type": null,
+    "etape": null,
+    "preparation": false
+  },
+  "initialisation": {
+    "entree": "BITUME_JEU.reference",
+    "modeleReel": true,
+    "arbre": null,
+    "camera": {
+      "pos": [
+        -1410.8035278320312,
+        10.397267818450928,
+        627.1238098144531
+      ],
+      "cible": [
+        -1451.07421875,
+        8.784201622009277,
+        712.3804016113281
+      ],
+      "yaw": -2.7003111942424334,
+      "pitch": -0.017106013482064485,
+      "roll": 0,
+      "fov": 62,
+      "near": 0.08,
+      "far": 6000,
+      "sujetNature": false
+    },
+    "cible": [
+      -1451.07421875,
+      8.784201622009277,
+      712.3804016113281
+    ],
+    "controleForet": null,
+    "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+  },
+  "fatal": "Error: La séquence a quitté la course : erreur/course\n    at capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:234:112)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async campagneSaisons (file:///home/runner/work/bitume/bitume/tools/captures-saisons.mjs:169:22)\n    at async file:///home/runner/work/bitume/bitume/tools/captures-saisons.mjs:186:19"
+}

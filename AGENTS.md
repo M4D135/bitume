@@ -154,6 +154,8 @@ Le son ne démarre qu'après un vrai geste (clic ou touche), jamais sur un clic 
 
 ## Mettre en ligne
 
+**Règle en vigueur — David, relayé par Claude (11/12/2026) : le Spark peut mettre en ligne seul après CI verte, comme pour 0.2.459 → 0.2.462 ; consigner chaque mise en ligne (REPRISE, version, run CI).** La mise en ligne se fait depuis le Spark (`./deposer.sh` — le Mac est retiré du service). Cette règle actualise la consigne du 02/12 (« go push deploy dès que tu finis, toujours ») et lève la règle intermédiaire du même jour que le yes de David (« ne mets plus rien en ligne sans l'accord de David relayé par Claude », réponse à « Le Spark peut-il mettre en ligne seul ? »). Le texte historique ci-dessous conserve la mécanique du script.
+
 Seulement à la demande de David : `./deposer.sh`, depuis le Mac. Le script refuse de partir si `src/`,
 `construire.py`, `dist/`, `SIZE.json`, `deploiement/` ou lui-même ne sont pas commités, ou si la page reconstruite
 diffère de celle du commit. Sur amiga (compte `ddd`, sans root), il dépose `~/apps/bitume/releases/<commit>/index.html`,

@@ -1,5 +1,7 @@
 # Consolidation FERRO / BITUME — 12 décembre 2026
 
+Ce rapport décrit le premier candidat `cb85f54` et ses preuves. La suite demandée par David reprend ensuite le `main` Spark `867af537` avec FERRO 0.3.55 ; son périmètre et ses nouveaux résultats figurent dans `docs/reprise/CHANTIER-SUITE-QUALIFICATION-20261212.md` et `docs/reprise/rapports/suite-qualification-20261212/`. Les résultats ci-dessous restent ceux du candidat initial.
+
 ## État du candidat
 
 Travail réalisé sur `agent/chatgpt-consolidation-20261212`, depuis le `main`

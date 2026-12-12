@@ -98,6 +98,8 @@ export async function ouvrirChromePipe({ chrome, argumentsChrome = [], attendre 
     return { navigateur, envoyer, evaluer, fermer, get stderr() { return stderr; }, transport: 'pipe' };
   } catch (e) {
     await fermer();
-    throw new Error(e.message + (stderr && !e.message.includes(stderr) ? '\nChrome : ' + stderr : ''), { cause: e });
+    const erreur = new Error(e.message + (stderr && !e.message.includes(stderr) ? '\nChrome : ' + stderr : ''), { cause: e });
+    erreur.stderrChrome = stderr;
+    throw erreur;
   }
 }
