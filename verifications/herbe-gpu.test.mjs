@@ -11,7 +11,7 @@ test('tuiles : conserver les lames dans le champ, écarter les pieds masqués et
   const liste=new Int32Array(16000), n=map.visibles({oeil:[0,0,0],vp},true,liste);
   const t=new Set();
   for(let i=0;i<n;i+=4){assert.ok(liste[i]>=0);assert.ok(liste[i+1]<=8);t.add(`${liste[i]},${liste[i+1]},${liste[i+2]}`);}
-  assert(t.has('0,-16,10')); assert(t.has('16,-64,0')); assert(n*16<65536);
+  assert(t.has('0,-16,4')); assert(t.has('16,-64,0')); assert(n*16<65536);
 });
 
 test('clipmap : ancrage sur la surface masquée, bandes sans doublons et cut de caméra', () => {

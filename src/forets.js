@@ -397,7 +397,7 @@
     const semis=DIFFERES.get(lot.preparerDetail);
     if(!semis)return {...lot,tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
     const type=lot.typeForet,v=lot.varianteForet,essence=TYPES[type];
-    const copie={...lot,objets:[],loin:[],tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
+    const copie={...lot,lodBlend:false,objets:[],loin:[],tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
     let proche,loin,groupe;
     // Un seul modèle de bois et de feuillage par cellule évite des appels de
     // dessin supplémentaires quand les hauteurs des parcelles y varient.
@@ -450,6 +450,7 @@
     return copie;
   }
   function attacher(lot,semis) {
+    lot.lodBlend = true;
     const type=lot.typeForet,t=TYPES[type],e=ESSENCES[type],v=lot.varianteForet;
     let cacheLoin,cacheProche;
     function ouvrir(loin){

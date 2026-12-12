@@ -21,6 +21,12 @@
   // nouveau décor y donnent la même herbe à 99,7 % près (relevé en jeu du 28/11), et les cases sont rééchantillonnées
   // dans le nouveau, de la tuile la plus proche de l'œil à la plus lointaine.
   const BUDGET = 3072, AU_MOINS = 4, RAFRAICHIR = 1024;
+  // Dix portées de brins, exprimées en cellules du descripteur GPU (0,215 m).
+  // Chaque descripteur contient quatre brins. Le tapis et les surdensités partagent ces rayons.
+  const RAYONS_BRINS = [512, 354, 233, 163, 128, 100, 74, 56, 42, 32];
+  const BANDES = [0, 1, 3, 4];
+  const RANGS_BRINS = [[0, 1, 2, 3], [4, 5, 6, 7], [6, 7, 8, 9], [7, 8, 9, 9]];
+  const poidsBrins = rangs => 'vec4f(' + rangs.map(k => (RAYONS_BRINS[k] / RAYONS_BRINS[rangs[0]]).toFixed(7)).join(',') + ')';
   // Tuiles 8 × 8 autour de celle de l'œil, de la plus proche à la plus lointaine (65 × 65, calculé une fois) :
   // la spire couvre tout le tore de 512 cases pour qu'aucune tuile ne garde l'ancien décor après une bascule.
   const SPIRALE = (() => {
@@ -106,12 +112,13 @@
       let a = Math.max(rect[0], cx - limite), b = Math.max(rect[1], cz - limite);
       let c = Math.min(rect[2], cx + limite), d = Math.min(rect[3], cz + limite);
       echantillons = 0;
-      let budget = BUDGET;
+      const facteur = Math.min(1, B.budgetTriangles?.facteur() || 1);
+      let budget = Math.round(BUDGET * facteur);
       if (cx < a || cz < b || cx >= c || cz >= d) {
         a = cx - 16; b = cz - 16; c = cx + 16; d = cz + 16;
         remplir(a, b, c, d);
         aRafraichir = false;   // le rectangle ne garde rien de l'ancien décor
-        budget = 2 * BUDGET - 1024;   // une coupure est déjà une rupture : l'image suivante doit être pleine
+        budget = Math.max(0, 2 * budget - 1024);   // noyau immédiat, coût de la coupe borné en surcharge
       }
       // étendues actuelles depuis la case de l'œil (côté +x et +z : case de l'œil comprise)
       etendue[0] = cx - a; etendue[1] = cz - b; etendue[2] = c - cx; etendue[3] = d - cz;
@@ -178,10 +185,15 @@
     // une ancienne altitude dans une tuile recyclée ne peut que la rendre plus conservative.
     // `d2out` (facultatif) reçoit le carré de la distance tuile/œil de chaque entrée, pour le tri fovéal de
     // gpuColor ; `grand` (facultatif) porte la bande du tapis à 512 cases (110 m) en Fine et Extra.
-    function visibles(v, ultra, liste, d2out, grand) {
+    const etendueBrins = new Int32Array(4);
+    function visibles(v, ultra, liste, d2out, grand, densite = 1) {
       const m=v.vp, ex=v.oeil[0], ez=v.oeil[2];
       let n=0;
       const f0=grand?512:256;
+      const nBandes = ultra ? 4 : 3;
+      const portees = etendueBrins;
+      portees[0] = f0;
+      for (let b = 1; b < nBandes; b++) portees[b] = Math.round(RAYONS_BRINS[RANGS_BRINS[b][0]] * densite);
       for(let z=rect[1]>>3;z<=(rect[3]-1)>>3;z++) for(let x=rect[0]>>3;x<=(rect[2]-1)>>3;x++){
         const k=(z&63)*64+(x&63);
         if (!comptes[k]) continue;
@@ -199,8 +211,8 @@
         if(!visible) continue;
         // Les mêmes feuilles mondiales qu'en .334. Les bandes partagent leur portée
         // avec le fondu WGSL et non avec un seuil en pixels dépendant du rétroviseur.
-        for(let f=0;f<(ultra?15:11);f++){
-          const taille=f===0?f0:f>=3&&f<=10?64:128;
+        for(let b=0;b<nBandes;b++){
+          const f=BANDES[b], taille=portees[b];
           if(d2>(taille*.215)**2) continue;
           if(n+4>liste.length) break;
           if(d2out) d2out[n>>2]=d2;
@@ -288,8 +300,17 @@ fn ombrage(r:vec3f)->f32 {
   let xz=(vec2f(cell)+vec2f(.5))*.45+ecart;
   let racine=vec3f(xz.x,tsol.x-dot(n.xz,ecart)/n.y,xz.y);
   let vers=u.oeil.xyz-racine; let dist=length(vers);
-  let portee=f32(taille)*.215;
-  let fade=(1.-smoothstep(.62*portee,portee,dist))*smoothstep(.0,.32,teinte.w);
+  let bande=tuile.z&255;
+  var poids=${poidsBrins(RANGS_BRINS[0])};
+  if(bande==1){poids=${poidsBrins(RANGS_BRINS[1])};}
+  if(bande==3){poids=${poidsBrins(RANGS_BRINS[2])};}
+  if(bande==4){poids=${poidsBrins(RANGS_BRINS[3])};}
+  // Chaque lame pousse depuis son pied, avec un léger décalage permanent par graine.
+  // Approche et recul parcourent exactement le même fondu, sans tirage par image.
+  let portee=f32(taille)*.215*poids[sousBrin]*(.90+.10*rnd.x);
+  let bordCarte=min(vec2f(cell)+.5-u.rect.xy,u.rect.zw-vec2f(cell)-.5);
+  let fonduCarte=smoothstep(0.,6.,min(bordCarte.x,bordCarte.y));
+  let fade=(1.-smoothstep(.60*portee,portee,dist))*smoothstep(.0,.32,teinte.w)*fonduCarte;
   if(fade<.001){return v;}
   let proj=u.vp*vec4f(racine,1.);
   if(proj.w<-.7 || any(abs(proj.xy)>vec2f(proj.w+.85))){return v;}
@@ -437,7 +458,8 @@ fn ombrage(r:vec3f)->f32 {
         // demi-angle horizontal de l'image : la prairie grandit d'abord dans ce que la caméra voit
         const r = map.maj(v.oeil[0],v.oeil[2],v.avant ? v.avant[0] : 0,v.avant ? v.avant[2] : 0,
           Math.atan((v.tangente || .77) * (v.largeur || 16) / Math.max(1, v.hauteur || 9)));
-        let mots=map.visibles(v,parPied===3,liste,dists,grand);
+        const densite = Math.min(1, B.budgetTriangles?.densiteContinue?.() ?? 1);
+        let mots=map.visibles(v,parPied===3,liste,dists,grand,densite);
         // Rendu fovéal de la prairie (mission du 6 décembre 2026) : tapis continu trié du plus proche au plus
         // lointain, surdensité dans le cône du pilote ensuite ; aucune tuile à moins de 35 m devant la caméra
         // n'est privée de sa couche. Fenêtre de 240 cases (108 m) sous les pieds. Budget ×10 : 4 200 tuiles

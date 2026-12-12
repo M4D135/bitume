@@ -3833,7 +3833,7 @@
   // fait jamais bouger en pleine course : rebâtir nappes, lots et tampons au milieu d'une course toucherait les
   // stands, les caméras et les rétroviseurs. Le budget du décor suit donc l'ancre et prend effet à la séance
   // suivante ; ombres, halo, reflets, glaces et cadence du second joueur s'appliquent à l'image, sans redémarrer la
-  // course. La résolution attend un arrêt (voir appliquerPalierEnCourse).
+  // course. Les changements manuels de définition attendent un arrêt.
   // majPalier l'appelle à chaque image. stabiliser ne change rien quand l'état a déjà le palier visé pour cette
   // qualité et ce niveau du gouverneur, sans demande ni décor en attente (sa temporisation doit être rappelée tant
   // que l'un des deux attend) : l'appel est alors sauté. Même état, sans le résultat figé ni la normalisation de
@@ -3862,17 +3862,20 @@
     if (change) { if (o.actif) retenirPalier(); appliquerPalierEnCourse(S); }
   }
   // Résolution réellement donnée au moteur. En changer réalloue ses cibles : un accroc, puis une image plus floue ou
-  // plus nette d'un coup. En pleine conduite, le changement attend donc un arrêt — grille et feux, pause, résultats,
-  // séance suivante (resolutionDifferee, appliquée par la boucle) ; les autres effets du palier suivent à l'image.
+  // plus nette d'un coup. Les changements manuels attendent un arrêt. En définition automatique,
+  // le plafond de pixels suit les paliers de charge avec un délai de récupération.
   let resolutionMoteur = null, plafondMoteur = null, resolutionDifferee = false;
-  // Fine (palier high) en définition « profil » : la définition Native 4K/Retina s'applique (décision David,
-  // 6 décembre 2026) — aucun plafond de pixels sur une machine de bureau. Xbox, mobile et GPU modeste gardent
-  // leur budget borné, et tout choix manuel de définition (720p, 1080p, 1440p, native) reste prioritaire.
+  // En définition automatique, le plafond est partagé par toutes les vues locales.
+  // Une définition choisie au menu garde son propre plafond. Le HUD reste en pixels CSS.
   function plafondPixelsProfil(P) {
     if (P.rendu.plafondPixels !== null) return P.rendu.plafondPixels;
-    // Les suites évaluent des blocs de jeu isolés : consoleXbox peut y être absent, typeof le protège.
     const xbox = typeof consoleXbox !== 'undefined' && consoleXbox;
-    return P.palier === 'high' && !xbox && !gpuModeste ? 0 : (rendu?.plafondInitial || 0);
+    const normal = P.palier === 'high' && !xbox && !gpuModeste ? 0 : (rendu?.plafondInitial || 0);
+    const niveau = session?.gouv?.niveau || 0;
+    const initial = rendu?.plafondCadence || 0;
+    const budget = niveau >= 3 ? 1280 * 720 : niveau >= 2 ? 1600 * 900 : niveau ? 1920 * 1080 : initial;
+    const vues = session?.multi || session?.type === 'duo' ? Math.max(2, session.nbJoueurs || 2) : 1;
+    return budget ? Math.min(normal || Infinity, budget / vues) : normal;
   }
   function appliquerPalier() {
     if (!rendu) return;
@@ -4363,8 +4366,19 @@
     // l'échéance (demi-image de tolérance) ; une dette bornée à deux glaces : après un accroc, les deux glaces sont
     // repeintes, sans rafale de rattrapage. La première image où les glaces se montrent, les deux sont peintes.
     const rMode = modeRetroEffectif();
-    const hz = rMode === 'eco' ? 15 : rMode === 'ultra' ? 60 : P.secondaires.retroviseurs.hz;
+    const niveauGlaces = session?.gouv?.niveau || 0;
+    const partageCharge = niveauGlaces >= 3 && (session.multi || session.type === 'duo');
+    const cadenceGlaces = partageCharge ? 10 : niveauGlaces >= 2 ? 15 : 60;
+    const hz = rMode === 'eco' ? 15 : rMode === 'ultra' ? 60 : Math.min(cadenceGlaces, P.secondaires.retroviseurs.hz);
     if (!(hz > 0)) return null;
+    // Répartir les passes entre deux images. Garder la première apparition et
+    // toute glace qui a attendu 100 ms, même si les joueurs sont loin l'un de l'autre.
+    if (partageCharge && S === session && session.vueSecondaireCeTour && J.vu && !aRepeindre &&
+        rMode !== 'ultra' && J.dette + dtImage < .1) {
+      J.dette += dtImage;
+      for (let i=0; i<nombre; i++) J.ecoule[i] += dtImage;
+      return null;
+    }
     if (nombre === 3) {
       // Même budget de passes que la F1. Choisir d’abord la glace visible la plus ancienne.
       const dt = Math.max(0, dtImage || 0), intervalle = 1 / (2 * hz);
@@ -4911,17 +4925,25 @@
       // maintenant tout le temps écoulé depuis son rendu précédent. Toujours rendue : à la première image d'une séance,
       // et aux images arrêtées (pause, quatre par seconde, sans temps qui passe) où un réglage peut avoir changé.
       // Lot C : même mécanisme pour les cases 3 et 4, chacune avec sa présentation et sa propre toile.
-      const hzPartage = P.secondaires.partage.hz;
+      const niveauPartage = S.gouv?.niveau || 0;
+      const hzPartage = Math.min(P.secondaires.partage.hz, niveauPartage >= 3 ? 20 : niveauPartage >= 2 ? 30 : Infinity);
+      const periodePartage = 1 / hzPartage;
       const nbVues = Math.max(2, Math.min(4, S.nbJoueurs || 2));
       const secondaires = [];
+      S.vueSecondaireCeTour = false;
       for (let k = 1; k < nbVues; k++) {
         const V = S.vuesJoueurs && S.vuesJoueurs[k]; if (!V) continue;
         V.dtSecondaire = (V.dtSecondaire || 0) + dtImage;
         const dtV = V.dtSecondaire;
-        const refaire = hzPartage >= 55 || !V.secondaireRendue || dtImage === 0 || dtV + dtImage / 2 >= 1 / hzPartage;
+        // Conserver la phase de présentation indépendamment du temps réellement simulé.
+        // À 40 FPS une demi-image de tolérance repeignait la vue 40 fois au lieu de 30.
+        const credit = Math.min(2*periodePartage, (V.creditSecondaire || 0) + dtImage);
+        const refaire = hzPartage >= 55 || !V.secondaireRendue || dtImage === 0 || credit+.0005 >= periodePartage;
+        V.creditSecondaire = !V.secondaireRendue ? (k-1)*periodePartage/(nbVues-1)
+          : refaire ? Math.max(0,credit-periodePartage) : credit;
         const cadre = cadresDecor[k];
         if (refaire) {
-          V.dtSecondaire = 0; V.secondaireRendue = true;
+          S.vueSecondaireCeTour = true; V.dtSecondaire = 0; V.secondaireRendue = true;
           rendreVue(V, co.voitures[S.locaux[k]], reglages['vue' + (k + 1)], dtV, meteo, cadre);
         } else {
           cadre.cam = V.camera; cadre.pose = poses[S.locaux[k]];
@@ -5512,7 +5534,7 @@
       const i = indexVue(S);
       // Recul massif de la bascule maillage → imposteurs en Fine (mission du 6 décembre 2026) : le maillage
       // tient jusqu'à 420 m au lieu de 170 m ; le gouverneur de triangles peut le redescendre sous surcharge.
-      B.foretsOcta.etat.facteurRelais = (P.palier === 'high' ? 420 : 170) * (B.budgetTriangles ? B.budgetTriangles.facteur() : 1);
+      B.foretsOcta.etat.facteurRelais = (P.palier === 'high' ? 420 : 170) * (B.budgetTriangles?.densiteContinue?.() || 1);
       const octa = scene.octas[i] ||= B.foretsOcta.creer(rendu);
       masquePrairie = octa.preparer(scene.decor, cam, canvas.width, canvas.height, masquePrairie, S.foulePublic, S.ambianceImage, P.windStrength, haloInt);
       S.foulePublic = octa.fx;
@@ -5531,14 +5553,10 @@
         animaux: S.animaux && reglages.faune !== 'off' && B.animaux ? (B.animaux.stats(S.animaux, iGouv)?.vue?.objets || 0) : 0,
         vues: 1 + (glacesVives(S, vue) ? 2 : 0),
       });
-      B.budgetTriangles.activer(gouv);
-      B.budgetTriangles.regler(gouv, Math.min(.25, dtImage || 0), (dtImage || 0) * 1000);
     }
     const ombresVue = B.ombres.preparer(etatOmbres, P, cam, poses, co.voitures.length, suivie.id, ombreDebut, ombreFin, (S.banc ? S.banc.qualite : reglages.qualite) === 'auto' ? palier.n : -1, horlogeReelle);
     const tDraw = B.mesures.actif ? performance.now() : 0;
-    // adaptive: false partout : le gouverneur du moteur baissait la taille de l'image au fil des images lentes, en
-    // pleine conduite, et la vitrine des menus léguait l'échelle réduite à la course suivante. La qualité Auto
-    // (paliers) et la cadence décident seules ; la résolution ne change qu'à un arrêt.
+    // Le jeu fixe le budget de pixels par séance ; adaptive:false évite de le cumuler avec le réglage de FERRO.
     // La caméra de chaque joueur prépare ses propres branches périphériques. Les glaces et les
     // vues du réalisateur retrouvent les seuils de la scène, y compris si le dessin échoue.
     const detail = scene.detailPeripherique;
@@ -5552,7 +5570,16 @@
       const profilOmbrePluie = rendu.stats?.backend === 'webgpu' && reglages.ombres === 'profil' &&
         vue === 'cockpit' && !cam.regardArriere && !S.multi && S.type !== 'duo' && !S.enLigne && !precipitationsNeige(S);
       S.ombrePluie = !!(profilOmbrePluie && meteo.pluie >= (S.ombrePluie ? .44 : .58));
-      rendu.draw(cam, sortie, { time: horlogeReelle, sunShadowInterval: S.ombrePluie ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: S.ombrePluie ? 1 : P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      // L'ombre statique peut servir à plusieurs images. FERRO invalide sa matrice dès que la vue sort de l'emprise.
+      const chargeScene = session?.gouv?.niveau || 0;
+      // Sous une forte charge, la pénombre et les contacts donnent l'assise des voitures.
+      // L'atlas dynamique complet reprend après la période de récupération du gouverneur.
+      const lumiereDiffuse = (meteo.pluie || 0) >= .42 || session?.multi || session?.type === 'duo';
+      const ombreDynamique = avecOmbres(P) && !(reglages.ombres === 'profil' && chargeScene >= 2 && lumiereDiffuse);
+      const ombreSimplifiee = S.ombrePluie || (chargeScene > 0 && reglages.ombres !== 'ultra');
+      const ombreEspacee = ombreSimplifiee && !S.multi && !S.presentationJ2;
+      const msaa = P.rendu.msaa === 4 && (chargeScene < 3 || reglages.anticrenelage !== 'profil');
+      rendu.draw(cam, sortie, { time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -8693,7 +8720,7 @@
       await etape('rendu', !leger && !vitrine);
       // une résolution du palier Auto mise en attente pendant la séance précédente passe ici, sous le voile : la
       // chauffe se fait à la taille de la première image, que la boucle ne réalloue plus à la levée du voile
-      if (resolutionDifferee && rendu) appliquerPalier();
+      if (rendu && (resolutionDifferee || plafondMoteur !== plafondPixelsProfil(profilDe(S)))) appliquerPalier();
       if (!vitrine) R.rendu = await chaufferRendu(S, suite, leger);
       // 8. chauffe du code : vues de la séance, puis la course jetable
       if (!vitrine && !prepa.chaud.has(cleCode(typeChauffe, S))) {
@@ -8839,15 +8866,16 @@
     // de séance est un arrêt : une résolution en attente y passe.
     if (S !== seanceVue) {
       seanceVue = S; tPrec = 0;
+      B.budgetTriangles?.activer(S?.gouv || null);
       B.cadence.oublier(cadence);
       if (S && S.type !== 'vitrine') { B.cadence.nouvelleSeance(cadence); B.qualite.nouvelleSeance(palier); B.mesures.reinitialiser(); }
-      if (resolutionDifferee && rendu) appliquerPalier();
+      if (rendu && (resolutionDifferee || plafondMoteur !== plafondPixelsProfil(profilDe(S)))) appliquerPalier();
     }
     // la vitrine tourne derrière les menus ; une course ne tourne qu'à l'écran de course, la démo qu'à l'écran de démo
     const tourne = !!S && (S.type === 'vitrine' ? ecran !== 'chargement' : ecran === (S.type === 'demo' ? 'demo' : 'course') || (!!S.enLigne && (ecran === 'pause' || ecran === 'resultats')));
     const actif = tourne && !S.banc && !S.reference && !document.hidden;
     ctxCadence.actif = actif;
-    ctxCadence.qualiteReductible = actif && reglages.qualite === 'auto' && palier.n < PALIERS;
+    ctxCadence.qualiteReductible = actif && ((reglages.qualite === 'auto' && palier.n < PALIERS) || (S.gouv?.niveau || 0) < 3);
     // démo : un choc passe au ralenti (réalisateur) ; la cadence compte alors moins de pas par image
     ctxCadence.echelle = tourne && S.type === 'demo' && !S.enLigne ? B.realisateur.vitesse(S.real, S.course) : 1;
     ctxCadence.simulationIntercalee = actif && !S.enLigne && S.type === 'course' && S.acc >= 0;
@@ -8868,6 +8896,19 @@
     const tBrut = tPrec ? (t - tPrec) / 1000 : DT;   // intervalle réellement subi depuis l'image rendue précédente
     const dtReel = f.dt;                             // temps de jeu de l'image, borné comme les pas (14 au plus)
     tPrec = t; horlogeReelle += dtReel; dureeImage = lerp(dureeImage, dtReel * 1000, .1);
+    if (tourne && S.acc >= 0 && !prepa.enCours && !document.hidden && B.budgetTriangles) {
+      const g = S.gouv || (S.gouv = B.budgetTriangles.creer());
+      B.budgetTriangles.activer(g);
+      const precedent = g.niveau;
+      const periodeMs = f.periode * 1000;
+      const cibleMs = reglages.cadence === '30' ? 1000 / 30 :
+        reglages.cadence === 'ecran' ? periodeMs : reglages.cadence === '120' ? Math.max(1000 / 120, periodeMs) : 1000 / 60;
+      B.budgetTriangles.regler(g, tBrut, tBrut * 1000, cibleMs);
+      if (precedent !== g.niveau && reglages.definition === 'profil') {
+        const plafond = plafondPixelsProfil(profilDe(S));
+        if (plafond !== plafondMoteur) { rendu.setMaxPixels?.(plafond); plafondMoteur = plafond; }
+      }
+    }
     appliquerResolutionDifferee(S);
     const tSim = B.mesures.actif ? performance.now() : 0;
     selectionnerChampsFaune(S);
@@ -9192,6 +9233,7 @@
       if (contexteRenduPerdu || rendu.stats.deviceLost) { signalerPerteGPU(); rendu.dispose(); return; }
       const gpu = rendu.gpu;
       const info = gpu?.adapter.info || {};
+      rendu.plafondCadence = /apple/i.test(info.vendor || '') ? 1920 * 1080 : 0;
       materielRendu = [rendu.stats.backend, info.vendor, info.architecture, info.device, info.description, gpu?.device.limits.maxTextureDimension2D, navigator.hardwareConcurrency || 0].filter(Boolean).join('|');
       // raccord FERRO : cibles gardées malgré 120 rendus sans usage (sinon une variante chauffée peut être libérée)
       if (rendu.retain) rendu.retain(true);

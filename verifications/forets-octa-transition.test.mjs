@@ -112,15 +112,15 @@ test('relais T3 : chaque arbre a exactement une représentation, pour les trois 
     const rendu = gpuFactice(), {decor, lot, lots, objets, feuilles} = scene(variante);
     const octa = foretsOcta.creer(rendu), centre = 135 + 8 * variante;
     const parcours = new Map(); let precedent = [];
-    for (let distance = centre - 13; distance <= centre + 13; distance += .5) {
+    for (let distance = centre - 25; distance <= centre + 25; distance += .5) {
       const partition = verifierPartition(octa, rendu, decor, feuilles, distance);
       assert.ok(precedent.every(id => partition.octas.includes(id)), 'les relais sont monotones à distance croissante');
       assert.ok(partition.octas.length - precedent.length <= 1, 'les seize arbres ne basculent pas en bloc');
       precedent = partition.octas; parcours.set(distance, partition);
     }
-    assert.equal(parcours.get(centre - 12).octas.length, 0);
+    assert.equal(parcours.get(centre - 24).octas.length, 0);
     assert.equal(parcours.get(centre).octas.length, feuilles.length / 2);
-    assert.equal(parcours.get(centre + 12).natifs.length, 0);
+    assert.equal(parcours.get(centre + 24).natifs.length, 0);
     for (const [distance, partition] of [...parcours].reverse()) {
       assert.deepEqual(verifierPartition(octa, rendu, decor, feuilles, distance), partition, 'retour identique, sans retard ni résidu');
     }
@@ -136,7 +136,7 @@ test('raccord : compteurs, version du flux et buffers réutilisés ; aucun rési
   preparer(octa, decor, 135);
   const liste = octa.fx.lotsTransition, paquet = liste[0], buffer = paquet.values.buffer, version = paquet.version;
   assert.equal(octa.mesure.arbresTransition, 8);
-  preparer(octa, decor, 140);
+  preparer(octa, decor, 145);
   assert.strictEqual(octa.fx.lotsTransition, liste); assert.strictEqual(liste[0], paquet);
   assert.strictEqual(paquet.values.buffer, buffer); assert.ok(paquet.version > version);
   for (const options of [{masque: new Uint8Array([1])}, {yaw: Math.PI}]) {
@@ -169,7 +169,7 @@ test('champ et définition gardent la bascule projetée ; un lot encore détaill
     assert.equal(octa.mesure.arbres, 8); assert.equal(octa.mesure.arbresTransition, 8);
   }
   const debut = partage.lotDetailDistance(tardif.lot, Math.tan(Math.PI / 6), 800);
-  preparer(octa, tardif.decor, debut + 12);
+  preparer(octa, tardif.decor, debut * 1.35 + 24);
   assert.equal(octa.mesure.arbres, 8); assert.equal(octa.mesure.arbresTransition, 8);
   octa.liberer();
 });
@@ -179,7 +179,7 @@ test('MSAA 1 et 4, deux vues et ordre des objets : mêmes arbres relayés, donn�
     const rendu = gpuFactice(samples), {decor, feuilles} = scene(), inverse = scene(0, false, 36, 16, true);
     const a = foretsOcta.creer(rendu), b = foretsOcta.creer(rendu);
     const va = verifierPartition(a, rendu, decor, feuilles, 135);
-    const vb = verifierPartition(b, rendu, decor, feuilles, 141);
+    const vb = verifierPartition(b, rendu, decor, feuilles, 147);
     assert.equal(va.octas.length, 8); assert.equal(vb.octas.length, 12);
     assert.equal(a.mesure.arbres, 8, 'la seconde vue ne modifie pas la première');
     assert.deepEqual(verifierPartition(b, rendu, inverse.decor, inverse.feuilles, 135), va, 'reconstruction et ordre source sans effet sur les rangs');
@@ -193,10 +193,10 @@ test('MSAA 1 et 4, deux vues et ordre des objets : mêmes arbres relayés, donn�
 
 test('une sélection immobile reste en mémoire GPU, le changement de distance remplace ses instances', () => {
   const rendu=gpuFactice(), {decor,feuilles}=scene(), octa=foretsOcta.creer(rendu);
-  verifierPartition(octa,rendu,decor,feuilles,149);
+  verifierPartition(octa,rendu,decor,feuilles,164);
   const tampon=rendu.passe.tampon;
   const envois=()=>rendu.ecritures.filter(e=>e.buffer===tampon).length;
-  for(let i=0;i<3;i++)verifierPartition(octa,rendu,decor,feuilles,150+i);
+  for(let i=0;i<3;i++)verifierPartition(octa,rendu,decor,feuilles,165+i);
   assert.equal(envois(),1);
   verifierPartition(octa,rendu,decor,feuilles,135);
   assert.equal(envois(),2);
@@ -210,5 +210,27 @@ test('une parcelle à arbre unique garde son arbre entier avant et après son re
     assert.equal(partition.natifs.length + partition.octas.length, 1);
     assert.equal(octa.fx.lotsTransition.length, 0, 'un arbre entier ne demande jamais deux flux');
   }
+  octa.liberer();
+});
+
+test('une couronne éligible traverse dix intervalles de couverture dans les deux sens', () => {
+  const rendu = gpuFactice(), {decor, lot} = scene(0, false, 36, 1);
+  lot.lodBlend = true;
+  const octa = foretsOcta.creer(rendu), aller = new Map(), niveaux = new Set();
+  for (const sens of [1,-1]) for (let i=0; i<=240; i++) {
+    const d = 111 + (sens===1 ? i : 240-i)/5, {cam,masque} = preparer(octa,decor,d);
+    let proche = 10;
+    if (masque[1]) {
+      dessiner(octa,rendu,decor,cam);
+      const atlas = new Float32Array(rendu.passe.tampon.getMappedRange(),0,12);
+      proche = Math.round((atlas[7] % 1)*32);
+      const natif = octa.fx.lotsTransition[0];
+      if (proche) assert.ok(Math.abs((natif.values[15]-4)*10-proche)<.00001);
+      else assert.equal(natif,undefined);
+    }
+    if (sens===1) { aller.set(d,proche); niveaux.add(proche); }
+    else assert.equal(proche,aller.get(d));
+  }
+  assert.deepEqual([...niveaux],[10,9,8,7,6,5,4,3,2,1,0]);
   octa.liberer();
 });

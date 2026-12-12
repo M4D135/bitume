@@ -14,9 +14,8 @@
   // distance bascule projetée, 170 la valeur historique du jeu ; 420 en Fine, posé par src/jeu.js selon le palier.
   const etat = { facteurRelais: 170 };
   const grille = 9, casePx = 64, dimension = grille * casePx, niveaux = 4;
-  // La bande est centrée sur la bascule T3 : le coût du maillage ne recule que de 12 m.
-  // Les arbres se relaient un par un, selon un rang permanent : jamais deux représentations du même arbre.
-  const largeurRelais = 24, flottantsInstance = 12;
+  // Chaque arbre a un rang permanent. Le maillage et son imposteur se partagent les pixels pendant son relais.
+  const flottantsInstance = 12;
   const bases = `
 const CASE=${casePx}.;
 fn hemiDecoder(e:vec2f)->vec3f {
@@ -115,6 +114,10 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
   return fresnelSchlick(max(dot(vue,h),0.),f0)*min(distribution*visibilite,12.)*nl;
 }
 @fragment fn fs(v:V)->@location(0) vec4f {
+  // Partie fractionnaire de la couche : part réservée au maillage FERRO au même pixel.
+  let resteProche=round(fract(v.pigment.w)*32.)*.1;
+  let cellule=fract(52.9829189*fract(dot(floor(v.pos.xy),vec2f(.06711056,.00583715))));
+  if(resteProche>0. && cellule<resteProche){discard;}
   let g=v.grille;let a0=min(floor(g),vec2f(7.));let f=g-a0;let milieu=select(vec2f(0.,1.),vec2f(1.,0.),f.x>=f.y);
   let poids=vec3f(1.-max(f.x,f.y),abs(f.x-f.y),min(f.x,f.y));
   let couche=i32(v.pigment.w);
@@ -353,7 +356,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       lots.push({...lot, preparerLoin: feuilles, objetsOmbreLointaine: feuilles,
         preparerDetail: () => ({objets: [], loin: feuilles()})});
     }
-    scenes.set(decor, {originaux, lots, couronnes}); return lots;
+    scenes.set(decor, {originaux, lots, couronnes, detail: 1}); return lots;
   }
   function creer(rendu) {
     const {device} = rendu.gpu, m = materiel(rendu.gpu), u = new Float32Array(56);
@@ -401,6 +404,16 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         mesure.couches = atlas.places.size; mesure.octets = Math.round(atlas.octets); mesure.rayons = [...atlas.rayons.values()].map(r => +r.toFixed(3));
       }
       const division = scenes.get(decor), n = division.lots.length;
+      // Les deux lots FERRO d'un même bosquet doivent changer de maillage ensemble.
+      // Seules les copies de dessin changent de seuil. La scène et ses collisions restent partagées.
+      const detail = Math.min(1, B.budgetTriangles?.facteur() || 1);
+      if (division.detail !== detail) {
+        for (const [i, couronne] of division.couronnes) {
+          const seuil = (division.originaux[i].bascule || 240) * detail;
+          division.lots[i].bascule = division.lots[couronne].bascule = seuil;
+        }
+        division.detail = detail;
+      }
       if (masque?.length !== n) masque = new Uint8Array(n);
       masque.fill(0);
       if (entree) {
@@ -422,18 +435,40 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
       // 420 en Fine, posé par src/jeu.js selon le palier ; le gouverneur de triangles (src/budget-triangles.js)
       // peut le redescendre sous surcharge. Le repli 170 garde la bascule projetée des témoins gélés.
       const seuil = Math.max(135, etat.facteurRelais * hauteur / 1080 * Math.tan(Math.PI / 6) / v);
+      // La largeur est proportionnelle à la distance projetée. Même au téléobjectif, le bosquet
+      // se transforme arbre par arbre sur une bande suffisamment longue pour être parcourue en roulant.
+      const largeurRelais = Math.max(48, Math.min(120, seuil * .28));
       index.prepare(lots, cam.pos, v, hauteur); retenus.length = 0; let compte = 0;
       for (const e of index.candidates(null, axes, h, v, far)) {
         const l = e.lot, i = rang.get(l);
-        const debut = Math.max(seuil + 8 * l.varianteForet - largeurRelais / 2, shared.lotDetailDistance(l, v, hauteur));
-        if (masque[i] || e.near || e.distance <= debut || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
+        const debut = Math.max(seuil + 8 * l.varianteForet - largeurRelais / 2, shared.lotDetailDistance(division.lots[i], v, hauteur) * 1.35);
+        if (masque[i] || e.distance <= debut || e.distance > Math.min(far, e.range) || !shared.visible(e.bounds, cam.pos, axes, h, v, far)) continue;
         let bloc = instances.get(l); if (!bloc) { bloc = preparerLot(l, atlas.places, atlas.rayons); instances.set(l, bloc); }
         const t = Math.min(1, (e.distance - debut) / largeurRelais), n = bloc.rangs.length;
+        // Les rangs sont attachés aux arbres. Seule une fraction du bosquet occupe les deux flux.
         e.nombreOcta = t === 1 ? n : 0;
-        if (t < 1) for (let j = 0; j < n; j++) e.nombreOcta += (bloc.selection[j] = Number(t >= bloc.rangs[j]));
+        e.nombreNatif = 0;
+        let change = false;
+        if (t < 1) for (let j = 0; j < n; j++) {
+          const debutArbre = .78 * bloc.rangs[j];
+          const poids = l.lodBlend ? Math.max(0, Math.min(10, Math.round((t-debutArbre)*10/.22))) : (t >= bloc.rangs[j] ? 10 : 0);
+          if (bloc.selection[j] !== poids) { bloc.selection[j] = poids; change = true; }
+          if (poids) e.nombreOcta++;
+          if (poids < 10) e.nombreNatif++;
+        }
+        if (t === 1 && !bloc.complet) { bloc.selection.fill(10); change = true; }
+        bloc.complet = t === 1;
+        if (change) bloc.revision = (bloc.revision || 0) + 1;
         if (!e.nombreOcta) continue;
+        // Quand le diamètre du tronc lointain est inférieur à un pixel, le
+        // houppier atlas porte toute la silhouette. Les lots sont décalés entre eux.
+        if (l.lodBlend && !e.nombreNatif && detail < .85) {
+          const troncProjete = .45 * hauteur / (2 * v * Math.max(1,e.distance));
+          const rangTronc = bloc.rangs[0] || 0;
+          if (troncProjete < (.85-detail) * 4 * (.85 + .3*rangTronc)) masque[i] = 1;
+        }
         masque[division.couronnes.get(i)] = 1; e.bloc = bloc; retenus.push(e); compte += e.nombreOcta * flottantsInstance;
-        if (e.nombreOcta < n && mode !== 'sans-couronnes') {
+        if (e.nombreNatif && mode !== 'sans-couronnes') {
           // N'ouvrir le flux maillage que pour un lot réellement partagé entre les deux représentations.
           preparerMaillage(bloc, l, environnement); raccords.push(e);
         }
@@ -455,20 +490,22 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         // Les rangs sont permanents : à nombre égal, les mêmes arbres occupent les
         // mêmes places. Le vent, le soleil et la caméra passent par les uniformes.
         const present = bloc.image === image - 1 && bloc.generation === generation &&
-          bloc.offset === offset && bloc.nombre === e.nombreOcta;
+          bloc.offset === offset && bloc.nombre === e.nombreOcta && bloc.revisionEnvoyee === bloc.revision;
         bloc.image = image;
         if (present) { offset = fin; continue; }
-        bloc.generation = generation; bloc.offset = offset; bloc.nombre = e.nombreOcta;
+        bloc.revisionEnvoyee = bloc.revision; bloc.generation = generation; bloc.offset = offset; bloc.nombre = e.nombreOcta;
         debutModifie = Math.min(debutModifie, offset); finModifiee = Math.max(finModifiee, fin);
-        if (e.nombreOcta === bloc.rangs.length) { donnees.set(bloc.instances, offset); offset += bloc.instances.length; }
+        if (e.nombreNatif === 0) { donnees.set(bloc.instances, offset); offset += bloc.instances.length; }
         else for (let i = 0; i < bloc.rangs.length; i++) if (bloc.selection[i]) {
+          const position = offset;
           for (let k = 0; k < flottantsInstance; k++) donnees[offset++] = bloc.instances[i * flottantsInstance + k];
+          donnees[position + 7] += (10 - bloc.selection[i]) / 32;
         }
       }
-      // Les arbres pas encore relayés gardent exactement leurs instances FERRO, à pleine opacité.
-      // Les ensembles maillage et imposteur sont disjoints ; aucun masque fractionnaire ne réduit la couverture.
+      // Seuls les arbres en cours de fondu partagent la couverture de leur silhouette.
+      // Au-delà du raccord, une seule représentation subsiste.
       // Les lots d'origine continuent de projeter l'ombre entière de chaque arbre, indépendamment de ce relais.
-      const nombre = raccords.reduce((n, e) => n + (e.bloc.rangs.length - e.nombreOcta) * 16, 0);
+      const nombre = raccords.reduce((n, e) => n + e.nombreNatif * 16, 0);
       if (nombre) {
         if (nombre > donneesRaccord.length) donneesRaccord = new Float32Array(2 ** Math.ceil(Math.log2(nombre)));
         let at = 0, g = 0;
@@ -476,8 +513,10 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
           const bloc = e.bloc, p = bloc.maillage;
           for (const origine of p.groups) {
             const debut = at;
-            for (let i = origine.offset / 64; i < origine.offset / 64 + origine.count; i++) if (!bloc.selection[bloc.ordreMaillage[i]]) {
+            for (let i = origine.offset / 64; i < origine.offset / 64 + origine.count; i++) if (bloc.selection[bloc.ordreMaillage[i]] < 10) {
               for (let k = 0; k < 16; k++) donneesRaccord[at++] = p.values[i * 16 + k];
+              const poids = bloc.selection[bloc.ordreMaillage[i]];
+              if (poids) donneesRaccord[at-1] = (p.values[i*16+15] === 0 ? -1 : 1) * (4 + (10-poids)/10);
             }
             if (at === debut) continue;
             const groupe = groupesRaccord[g] ||= {name: '', offset: 0, count: 0};

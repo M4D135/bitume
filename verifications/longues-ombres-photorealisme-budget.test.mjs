@@ -177,7 +177,7 @@ const B = globalThis.BITUME;
 {
   const T = B.budgetTriangles;
   assert.equal(T.CIBLE_MS.medium, 16, 'Moyenne : soixante images stables');
-  assert.equal(T.CIBLE_MS.high, 31, 'Fine : 28–35 ms sur Mac M5');
+  assert.equal(T.CIBLE_MS.high, 1000 / 60, 'Fine : une échéance de 60 Hz');
   assert.equal(T.MIN, .5); assert.equal(T.MAX, 1.25); assert.equal(T.PAS, 1 / 16);
   const g = T.creer();
   T.peser(g, { palier: 'high', herbe: 1500, publicN: 3000, animaux: 4200, vues: 3 });
@@ -186,11 +186,11 @@ const B = globalThis.BITUME;
   T.peser(g, { vues: 0 });
   assert.equal(g.vue.vues, 1, 'au moins une vue');
   // À la cible et dans la zone morte : rien ne bouge, aucun pop.
-  for (let k = 0; k < 240; k++) T.regler(g, 1 / 60, 31);
+  for (let k = 0; k < 240; k++) T.regler(g, 1 / 60, 1000 / 60);
   assert.equal(g.applique, 1, 'à la cible, le facteur reste au baseline');
-  T.regler(g, 1 / 60, 32.5);
+  T.regler(g, 1 / 60, 17.5);
   assert.equal(g.applique, 1, 'zone morte ± 7 % : aucune action');
-  T.regler(g, 1 / 60, 29.5);
+  T.regler(g, 1 / 60, 15.9);
   assert.equal(g.applique, 1, 'zone morte ± 7 % : aucune action');
   // Surcharge continue : descente rapide, bornée, quantifiée, au plus un pas par quart de seconde.
   let pasMax = 0, precedent = 1;
@@ -204,7 +204,7 @@ const B = globalThis.BITUME;
   assert.ok(g.applique >= T.MIN - 1e-9, 'jamais sous la borne basse');
   assert.ok(pasMax <= T.PAS + 1e-9, 'pas de quantification dépassé : ' + pasMax);
   // Réserve : remontée lente vers l'enrichissement (1,25), sans dépassement.
-  for (let k = 0; k < 60 * 60; k++) T.regler(g, 1 / 60, 16.7);
+  for (let k = 0; k < 60 * 60; k++) T.regler(g, 1 / 60, 12);
   assert.ok(g.applique > 1.1, 'en réserve, le facteur enrichit les secteurs creux, reçu ' + g.applique);
   assert.ok(g.applique <= T.MAX + 1e-9, 'jamais au-dessus du plafond');
   // Intervalle inconnu ou nul : l'état est conservé, rien ne dérive.
@@ -222,3 +222,18 @@ const B = globalThis.BITUME;
   assert.equal(T.facteur(), 1, 'sans gouverneur, densité baseline');
 }
 console.log('ok — longues-ombres-photorealisme-budget');
+{
+  const budget=globalThis.BITUME.budgetTriangles, etat=budget.creer(), cible=1000/60;
+  const observer=(n,ms,cibleMs=cible)=>{for(let i=0;i<n;i++)budget.regler(etat,ms/1000,ms,cibleMs);};
+  observer(180,cible);observer(1,48);observer(120,cible);
+  assert.equal(etat.niveau,0,'un accroc isolé ne doit pas réduire toute la scène');
+  observer(180,1000/23);
+  assert.equal(etat.niveau,3,'les scènes durablement à 23 FPS atteignent leur budget économique');
+  observer(600,cible);
+  assert.equal(etat.niveau,3,'le détail attend une réserve durable');
+  observer(2600,cible);
+  assert.equal(etat.niveau,0,'les scènes légères retrouvent leur détail');
+  const limite=budget.creer();
+  for(let i=0;i<180;i++)budget.regler(limite,1/30,1000/30,1000/30);
+  assert.equal(limite.niveau,0,'la cadence 30 choisie doit être stable à pleine qualité');
+}

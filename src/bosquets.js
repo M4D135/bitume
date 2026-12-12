@@ -239,7 +239,7 @@
   const ETATS_PROGRESSIFS=new WeakMap();
   function nouveauGroupe(progressif, leger, palettes) {
     const lot={objets:[],loin:[],centre:[0,0,0],rayon:0,portee:Infinity,bascule:110,
-      lodReferenceFov:60,lodReferenceHeight:1080,arbres:true,bosquets:true};
+      lodReferenceFov:60,lodReferenceHeight:1080,arbres:true,bosquets:true,lodBlend:true};
     const groupe={lot,semis:progressif?[]:null,enveloppes:progressif?null:[]};
     if (progressif) {
       lot.detailLointain=!leger;

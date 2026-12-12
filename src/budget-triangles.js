@@ -8,28 +8,16 @@
    (tuiles d'herbe GPU, objets d'animaux, distance de relais maillage → imposteurs), jamais les
    positions, indices, surfaces PhysX ni obstacles.
 
-   Hystérésis douce, sans aucun pop :
-   - intervalle lissé par moyenne exponentielle (τ = 1 s) contre la cible de millisecondes du palier ;
-   - zone morte de ± 7 % : dans la bande, rien ne bouge ;
-   - descente rapide (τ = 0,8 s) en surcharge, remontée lente (τ = 6 s) en réserve — pas de pompage ;
-   - facteur quantifié par pas de 1/16 et limité à un pas par 0,25 s : les densités ne changent jamais
-     d'un coup, et jamais image après image.
-
-   Le public n'est pas rescalé à la volée : la foule est rebuildée par circuit, la rescalera provoquerait
-   des popping. Elle est dimensionnée à la construction (PALIERS de public.js) ; le gouverneur regul,
-   lui, les tuiles d'herbe, les animaux et le relais des forêt.
-
-   Cibles de millisecondes (mission) : Moyenne ~16 ms (soixante images stables), Fine ~31 ms (ventilateur
-   28–35 images sur Mac M5, plein régime sur RTX 5060–5090). Sur une machine plus rapide que la cible,
-   l'intervalle reste borné par la période de l'écran : le facteur monte seul jusqu'au plafond (1,25),
-   c'est l'enrichissement des secteurs creux. */
+   Le budget suit les présentations réelles, y compris pendant un ralenti. Il laisse passer
+   un accroc isolé, réduit le coût du décor par paliers en surcharge et attend plusieurs secondes
+   sans échéance manquée avant de rendre du détail. Le joueur peut choisir une cadence plus basse. */
 (function (B) {
   'use strict';
   // Coût en triangles par unité comptée, relevés du jeu : une entrée d'herbe GPU = 256 instances × 2
   // triangles = 512 ; un spectateur ≈ 320 (bilan de public.test : 960 704 / 3 015) ; un objet d'animaux ≈ 200.
   const COUT_HERBE = 512, COUT_PUBLIC = 320, COUT_ANIMAUX = 200;
-  const CIBLE_MS = Object.freeze({ low: 15.5, medium: 16, high: 31, ultra: 31 });
-  const TAU_MS = 1;        // lissage de l'intervalle mesuré
+  const CIBLE_MS = Object.freeze({ low: 15.5, medium: 16, high: 1000 / 60, ultra: 1000 / 60 });
+  const TAU_MS = .35;        // lissage de l'intervalle mesuré
   const TAU_BAISSE = .8;   // descente du facteur en surcharge
   const TAU_HAUSSE = 6;    // remontée lente en réserve
   const MORNEET = .07;     // zone morte : ± 7 % de la cible, rien ne bouge
@@ -40,7 +28,7 @@
 
   function creer() {
     return {
-      lambda: 1, applique: 1, cible: 'medium', msLisse: 0, suite: 0,
+      lambda: 1, applique: 1, cible: 'medium', msLisse: 0, suite: 0, reserve: 0, pression: 0, repos: 0, niveau: 0,
       vue: { palier: 'medium', herbe: 0, publicN: 0, animaux: 0, vues: 1 },
       triEstime: 0,
     };
@@ -59,24 +47,42 @@
     return (g.vue.herbe * COUT_HERBE + g.vue.publicN * COUT_PUBLIC + g.vue.animaux * COUT_ANIMAUX) * g.vue.vues;
   }
   // dt : secondes de l'intervalle d'image ; ms : intervalle en millisecondes (ou ms GPU mesurés si disponibles).
-  function regler(g, dt, ms) {
+  function regler(g, dt, ms, cibleMs) {
     if (!g) return 1;
-    if (!(dt > 0) || !(ms > 0)) return g.applique;
-    if (g.msLisse <= 0) g.msLisse = ms; // amorçage : pas de transitoire au premier intervalle
-    g.msLisse += (ms - g.msLisse) * (1 - Math.exp(-dt / TAU_MS));
-    const cible = CIBLE_MS[g.cible] || CIBLE_MS.medium;
-    const ecart = g.msLisse - cible;
-    if (ecart > cible * MORNEET) {
-      g.lambda += (MIN - g.lambda) * (1 - Math.exp(-dt / TAU_BAISSE)) * Math.min(1, ecart / cible);
-    } else if (ecart < -cible * MORNEET) {
-      g.lambda += (MAX - g.lambda) * (1 - Math.exp(-dt / TAU_HAUSSE)) * Math.min(1, -ecart / cible);
+    // Un retour d'onglet ou un chargement ne décrit pas la scène affichée.
+    if (!(dt > 0) || !(ms > 0 && ms < 250)) return g.applique;
+    const cible = cibleMs > 0 ? cibleMs : CIBLE_MS[g.cible] || CIBLE_MS.medium;
+    if (g.msLisse <= 0) g.msLisse = cible;
+    // Une échéance isolée a peu de poids, une série de doubles ou triples échéances fait réagir vite.
+    g.msLisse += (Math.min(ms, 3 * cible) - g.msLisse) * (1 - Math.exp(-dt / TAU_MS));
+    const ecart = g.msLisse / cible - 1;
+    const charge = ecart > MORNEET;
+    if (charge) {
+      g.lambda += (MIN - g.lambda) * (1 - Math.exp(-dt / TAU_BAISSE)) * Math.min(1, 3 * ecart);
+      g.reserve = 0;
+    } else {
+      g.reserve = ms <= cible * 1.35 ? g.reserve + dt : Math.max(0, g.reserve - .5);
+      if (ecart < -MORNEET || g.reserve > 6) {
+        const plafond = ecart < -MORNEET ? MAX : 1;
+        if (g.lambda < plafond) g.lambda += (plafond - g.lambda) * (1 - Math.exp(-dt / TAU_HAUSSE));
+      }
+    }
+    g.repos = Math.max(0, g.repos - dt);
+    if (!g.repos) {
+      // La dette s'efface dans les portions fluides. Une image lente ne suffit pas à changer de cible GPU.
+      g.pression = Math.min(.35, Math.max(0, g.pression + dt * (charge ? Math.min(2, ecart * 4) : -.7)));
+      if (g.pression >= .35 && g.niveau < 3) {
+        g.niveau++; g.pression = 0; g.repos = 1.75;
+      } else if (g.niveau > 0 && g.reserve > 14 && ecart <= MORNEET) {
+        g.niveau--; g.pression = 0; g.reserve = 0; g.repos = 5;
+      }
     }
     if (g.lambda < MIN) g.lambda = MIN;
     if (g.lambda > MAX) g.lambda = MAX;
     g.suite += dt;
     const q = Math.round(g.lambda / PAS) * PAS;
     // Au plus un pas de quantification par libération : le facteur appliqué ne saute jamais de plus d'un
-    // sixième, quelle que soit la distance à la cible — c'est anti-pop, pas seulement anti-pompage.
+    // seizième, quelle que soit la distance à la cible — c'est anti-pop, pas seulement anti-pompage.
     if (Math.abs(q - g.applique) > 1e-9 && g.suite >= PAS_DUREE) {
       g.applique += q > g.applique ? PAS : -PAS;
       if (g.applique < MIN) g.applique = MIN;
@@ -87,8 +93,9 @@
   }
   function activer(g) { courant = g || null; return g; }
   function facteur() { return courant ? courant.applique : 1; }
+  function densiteContinue() { return courant ? courant.lambda : 1; }
   B.budgetTriangles = {
-    creer, peser, estimer, regler, activer, facteur,
+    creer, peser, estimer, regler, activer, facteur, densiteContinue,
     COUT_HERBE, COUT_PUBLIC, COUT_ANIMAUX, CIBLE_MS, TAU_MS, TAU_BAISSE, TAU_HAUSSE, MORNEET, PAS, PAS_DUREE, MIN, MAX,
   };
 })(globalThis.BITUME = globalThis.BITUME || {});
