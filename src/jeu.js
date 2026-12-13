@@ -8,6 +8,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const angle = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   const ramener = (s, L) => ((s % L) + L) % L;
+  // Essai isolé : hors de ce paramètre, aucun volume ni buffer FerroView n'est enregistré.
+  const menusFerroview = new URLSearchParams(globalThis.location?.search || '').get('menus') === 'ferroview';
 
   // L'identité du parcours complet sépare ses résultats et ses fantômes de ceux de chaque ancien tronçon.
   const CATALOGUE = [
@@ -313,6 +315,24 @@
   }
   let canvas = $('scene');
   const jeu = $('jeu');
+  let ferroviewUi = null, ferroviewScene = null;
+  function etatFerroview(temps = 0) {
+    return { ecran, pageTitre, pagePause, etape: menuArcade.etape, traceFigee: $('p-rotation')?.getAttribute('aria-pressed') === 'true',
+      ongletReglages: $('reglages').querySelector('[data-menu-tab][aria-selected="true"]')?.dataset.menuTab || 'r-image',
+      circuitIndex: reglages.circuit, catalogue: CATALOGUE, reglages, conditions: conditionsDuDepart(), profil: profilDe(session), piloteStand, temps };
+  }
+  function libererFerroview() {
+    return ferroviewScene?.liberer(rendu, r => {
+      if (scene) {
+        r.setWorld([], [], scene.decor.atmosphere);
+        r.setNappes(scene.decor.nappes, { staticBounds: true, immutable: true });
+        r.setLots(lotsPrincipaux(scene.decor), { staticBounds: true, progressif: !!scene.decor.fluxDecor });
+      } else {
+        r.setWorld([], []); r.setNappes([], { immutable: true }); r.setLots([]);
+      }
+      appliquerPalier();
+    });
+  }
   function appliquerCarte() {
     for (const cle of ['carte', 'cartePosition', 'carteTaille'])
       if (jeu.dataset[cle] !== reglages[cle]) jeu.dataset[cle] = reglages[cle];
@@ -913,6 +933,7 @@
   }
   function lancer(type, i, enl, conditionsChoisies, choix = {}) {
     if (ecran === 'erreur') return null;
+    if (ferroviewScene) libererFerroview();
     // un lancement direct (référence, banc, démarrage, détection) remplace ce qui se préparait
     if (prepa.enCours && !prepa.interne) annulerPreparation();
     restaurerReference();
@@ -5545,7 +5566,10 @@
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
       if (!rendu.gpu && vue === 'cockpit' && !cam.regardArriere) B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
+      const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
+        renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
       rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -7033,6 +7057,7 @@
 
   function aller(nom) {
     if (ecran === 'erreur') return;
+    if (ferroviewScene && !['titre', 'championnat', 'preparation', 'reglages', 'enligne', 'prets'].includes(nom)) libererFerroview();
     const precedent = ecran;
     if (nom !== precedent) {
       B.navigationMenu.fermerSaisie(document, false);
@@ -7098,6 +7123,7 @@
     menuArcade.image(performance.now(), false);
     if (nom === 'reglages') remplirReglages();
     if ($(nom) && B.navigationMenu) B.navigationMenu.initialiser($(nom));
+    ferroviewUi?.update(etatFerroview(performance.now()));
     // Aucun moteur figé derrière un menu ; la musique du titre est commandée séparément.
     if (son) { if (nom !== 'course' && nom !== 'demo') son.suspendre(); else son.reprendre(); }
     musiqueEcran();
@@ -8565,6 +8591,7 @@
   const ANNULE = { annule: true };
   async function preparerSeance(type, i, enl, conditionsChoisies, o = {}) {
     if (!rendu || ecran === 'erreur') return null;
+    if (ferroviewScene) libererFerroview();
     annulerPreparation();
     restaurerReference();
     const jeton = ++prepa.jeton, debut = performance.now();
@@ -8819,7 +8846,20 @@
       $('garage-droite').addEventListener('click', () => garage.tourner(Math.PI / 8));
     }
     garage?.image(t, garageVisible, rendu, 'monoplace', null);
-    menuArcade.image(t, ecran === 'preparation', gpuModeste || reglages.qualite === 'low');
+    const apercuFerroview = !!ferroviewScene && jeu.dataset.fvRendu === 'pret' && jeu.dataset.fvLayout === 'large';
+    // image(false) entretient le vrai bouton Figer et les étapes, mais suspend
+    // seulement le Canvas2D remplacé. Le repli compact reste intégralement actif.
+    menuArcade.image(t, ecran === 'preparation' && !apercuFerroview, gpuModeste || reglages.qualite === 'low');
+    if (ferroviewUi) {
+      const etat = etatFerroview(t);
+      ferroviewUi.update(etat);
+      if (menuOpaque() && !prepa.enCours && !document.hidden) ferroviewScene.frame({ ...etat, renderer: rendu, canvas, mode: 'menu',
+        circuit: ecran === 'preparation' && menuArcade.etape === 0 ? circuit(reglages.circuit) : null });
+      if (ecran === 'preparation' && menuArcade.etape === 0 && jeu.dataset.fvRendu === 'pret' && jeu.dataset.fvLayout === 'large') {
+        const trace = ferroviewScene.stats().trace;
+        if (trace) texte($('p-circuit-relief'), String(Math.round(trace.reliefMetres)));
+      }
+    }
     // Aucune simulation ni image de course derrière les écrans opaques ; les entrées et le compte à rebours restent actifs.
     if (menuOpaque()) { tPrec = 0; B.cadence.oublier(cadence); return; }
     const S = session;
@@ -9168,6 +9208,8 @@
       if (pageCachee()) await pageVisible();
       contexteFragile = recoMateriel.mobile || (/AppleWebKit\//i.test(navigator.userAgent) && !/Chrome|Chromium|Android|Edg/i.test(navigator.userAgent));
       gpuModeste = recoMateriel.selection === 'low';
+      if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie)
+        B.ferroviewGeometrie.enregistrer(window.FRender);
       try {
         const demande = new URLSearchParams(location.search).get('moteur') || 'auto';
         const fournisseurs = { webgl2(c, options) {
@@ -9211,6 +9253,10 @@
       if (restaurerPalier()) { B.graphismes.stabiliser(etatProfils, reglages.qualite, palier.n, horlogeProfils()); appliquerPalier(); }
       son = B.son.creer();
       reglages.circuit = clamp(reglages.circuit | 0, 0, CATALOGUE.length - 1);
+      if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie) {
+        ferroviewUi = B.ferroviewUi.installer(jeu, { document, actif: true });
+        ferroviewScene = B.ferroviewScene.installer({ racine: jeu, document, canvas, renderer: rendu, actif: true, contours: () => ferroviewUi.panels() });
+      }
       // Le titre est un menu opaque. La première séance prépare son décor, sa physique et ses glaces.
       $('chargement').classList.add('fini');
       aller('titre');
@@ -9379,6 +9425,7 @@
     get terrainGlaces() {return {octetsPartages:retro.rendu?.stats.nappeSharedBytes||0,triangles:retro.rendu?.stats.nappeTriangles||0,trianglesTotal:retro.rendu?.stats.triangles||0};},
     // ce que le banc et le contrôle visuel vérifient sans toucher au jeu : la scène installée et le profil résolu
     get menuArcade() { return menuArcade.stats(); },
+    get ferroview() { return ferroviewScene ? ferroviewScene.stats() : { actif: false, framesMenu: 0, framesOverlay: 0, formesReservees: 0 }; },
     get scene() { return scene; }, get profil() { return profilDe(session); }, get ancre() { return etatProfils.decor; },
     get vitres() {
       const vitrage = vue => vue && session?.modeles[vue.suivie || 0]?.surfaceVerre || null;

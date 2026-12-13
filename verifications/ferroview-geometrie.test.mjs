@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const require = createRequire(import.meta.url);
+let appels = 0;
+globalThis.FRender = { forme() { appels++; } };
+require('../src/ferroview-geometrie.js');
+require('../src/ferroview-scene.js');
+require('../src/circuit.js');
+require('../src/menu-arcade.js');
+const B = globalThis.BITUME, G = B.ferroviewGeometrie;
+let controles = 0;
+function verifier(nom, fn) { fn(); controles++; console.log('ok ' + nom); }
+const proche = (a, b, epsilon = 1e-8) => assert.ok(Math.abs(a - b) <= epsilon, `${a} ≠ ${b}`);
+const transformer = (m, p) => p.map((_, k) => m[0][k] * p[0] + m[1][k] * p[1] + m[2][k] * p[2]);
+
+verifier('charger les modules ne réserve aucune forme ni ressource ; le flag conditionne le registre avant create', () => {
+  assert.equal(appels, 0);
+  const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
+  const garde = jeu.match(/if \(menusFerroview && B\.ferroviewUi && B\.ferroviewScene && B\.ferroviewGeometrie\)\s+B\.ferroviewGeometrie\.enregistrer\(window\.FRender\);/);
+  assert.ok(garde);
+  assert.ok(jeu.indexOf(garde[0]) < jeu.indexOf('await window.FRenderBackends.create'));
+  let n = 0;
+  const contexte = { B: { ferroviewUi: {}, ferroviewScene: {}, ferroviewGeometrie: { enregistrer() { n++; } } }, window: { FRender: {} }, menusFerroview: false };
+  vm.runInNewContext(garde[0], contexte); assert.equal(n, 0);
+  contexte.menusFerroview = true; vm.runInNewContext(garde[0], contexte); assert.equal(n, 1);
+});
+
+verifier('les rubans sont fermés, biseautés et bornés, avec une topologie constante malgré le format', () => {
+  let nombre;
+  for (const [width, height] of [[300, 80], [1200, 30], [20, 100], [1300, 650], [60, 12]]) {
+    const triangles = G.ruban({ width, height, radius: 14 });
+    nombre ??= triangles.length;
+    assert.equal(triangles.length, nombre);
+    const sommets = triangles.flatMap(t => t.slice(0, 3));
+    for (const t of triangles) {
+      assert.equal(t.length, 6);
+      for (const p of t) assert.ok(p.length === 3 && p.every(Number.isFinite));
+      for (const n of t.slice(3)) proche(Math.hypot(...n), 1);
+    }
+    for (const p of sommets) for (const v of p) assert.ok(v >= -.500001 && v <= .500001);
+    assert.ok(sommets.some(p => p[2] > .45) && sommets.some(p => p[2] < -.45), 'vraie épaisseur');
+    assert.ok(triangles.some(t => Math.abs(t[3][2]) < .5), 'tranches et normales latérales');
+    assert.equal(G.aplatir(triangles).length, nombre * 18);
+  }
+});
+
+verifier('les contours courbes et concaves ne deviennent pas une boîte et gardent le budget', () => {
+  const points = [[0, 28], [90, 3], [250, 0], [400, 16], [390, 78], [240, 58], [90, 68], [0, 96]];
+  const a = G.ruban({ width: 400, height: 100, points }), b = G.ruban({ width: 400, height: 100 });
+  assert.equal(a.length, b.length);
+  assert.notDeepEqual(G.aplatir(a), G.aplatir(b));
+  assert.throws(() => G.ruban({ points: [[0, 0], [NaN, 0], [1, 2]] }), TypeError);
+  assert.throws(() => G.ruban({ width: -1 }), RangeError);
+  assert.throws(() => G.echantillonnerContour([[0, 0], [1, 0], [2, 0]]), RangeError);
+});
+
+verifier('la projection rejoint les vrais rectangles CSS pour lacet, pente, roulis, portrait et vue partagée', () => {
+  for (const vue of [{ x: 0, y: 0, width: 1672, height: 941 }, { x: 60, y: 40, width: 340, height: 800 }, { x: 836, y: 0, width: 836, height: 941 }]) {
+    for (const camera of [{ pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 60 }, { pos: [1200, 150, -700], yaw: 2.1, pitch: -.6, roll: .32, fov: 93 }]) {
+      const rect = { x: vue.x + 20, y: vue.y + 70, width: Math.min(300, vue.width - 40), height: 80 };
+      for (const profondeur of [.115, 1.8, 2.5]) {
+        const f = G.cadre(rect, camera, vue, profondeur);
+        for (const [x, y] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5], [0, 0]]) {
+          const local = transformer(f.matrice, [x * f.s[0], y * f.s[1], 0]);
+          const proj = G.projeter(f.p.map((v, k) => v + local[k]), camera, vue);
+          proche(proj[0], rect.x + rect.width * (.5 + x), 1e-7);
+          proche(proj[1], rect.y + rect.height * (.5 - y), 1e-7);
+          proche(proj[2], profondeur);
+        }
+      }
+    }
+  }
+  assert.throws(() => G.cadre({}, { pos: [0, 0, 0] }, { width: 0, height: 10 }), RangeError);
+});
+
+verifier('le circuit conserve les données et une échelle XYZ commune ; surface tournée vers le haut', () => {
+  const c = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+  const avant = [Array.from(c.x), Array.from(c.y), Array.from(c.z)];
+  const t = G.traceCircuit(c);
+  assert.equal(t.points.length, G.SEGMENTS_TRACE + 1);
+  assert.equal(t.route.length, G.SEGMENTS_TRACE * 2);
+  assert.ok(t.route.every(f => f[3][1] > .9));
+  for (let i = 0; i < t.source.n; i++) {
+    for (let k = 0; k < 3; k++) {
+      const attendu = (t.source.points[i * 3 + k] - (k === 1 ? t.source.relief / 2 : 0)) * t.facteur;
+      proche(t.points[i][k], attendu);
+    }
+  }
+  assert.deepEqual(t.points[0], t.points[t.points.length - 1], 'fermeture du vrai tracé');
+  assert.deepEqual([Array.from(c.x), Array.from(c.y), Array.from(c.z)], avant);
+  for (const f of [...t.route, ...t.bordures, ...t.socle]) for (const p of f.slice(0, 3)) assert.ok(p.every(v => Number.isFinite(v) && Math.abs(v) <= .5));
+});
+
+verifier('un parcours ouvert conserve son arrivée et le même budget de sommets', () => {
+  const c = { n: 4, x: [0, 30, 65, 100], y: [5, 10, 15, 25], z: [0, 10, -8, 0], ouvert: true, longueur: 110 };
+  const t = G.traceCircuit(c);
+  assert.equal(t.route.length, G.SEGMENTS_TRACE * 2);
+  const dernier = t.source.n - 1;
+  for (let k = 0; k < 3; k++) proche(t.points.at(-1)[k], (t.source.points[dernier * 3 + k] - (k === 1 ? t.source.relief / 2 : 0)) * t.facteur);
+  assert.notDeepEqual(t.points[0], t.points.at(-1));
+});
+
+verifier('enregistrement idempotent et nombre de sommets compatible avec updateShape', () => {
+  const formes = new Map(), registre = { forme(nom, triangles) { assert.ok(!formes.has(nom)); formes.set(nom, triangles); } };
+  assert.equal(G.enregistrer(registre), true); assert.equal(G.enregistrer(registre), false);
+  assert.equal(formes.size, G.PANNEAUX + 3);
+  const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
+  for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
+});
+
+verifier('la scène ne crée pas de séance et prouve le dessin après draw ; les formes stables ne sont pas réexpédiées', () => {
+  const racine = { dataset: {} }, journal = [], renderer = { stats: { backend: 'test' }, updateShape() { journal.push('forme'); }, setWorld() { journal.push('monde'); },
+    setNappes() { journal.push('nappes'); }, setLots() { journal.push('lots'); }, resize() {}, draw() { journal.push('draw'); assert.ok(!racine.dataset.fvRendu); } };
+  const scene = B.ferroviewScene.installer({ actif: true, racine, renderer, contours: () => [{ id: 'x', x: 20, y: 20, width: 280, height: 72, type: 'ribbon' }] });
+  assert.equal(scene.stats().framesMenu, 0);
+  assert.equal(scene.frame({ renderer, ecran: 'titre', mode: 'menu' }), true);
+  assert.equal(racine.dataset.fvRendu, 'pret'); assert.equal(scene.stats().framesMenu, 1);
+  assert.equal(journal.filter(x => x === 'forme').length, 1);
+  delete racine.dataset.fvRendu;
+  scene.frame({ renderer, ecran: 'titre', mode: 'menu' });
+  assert.equal(journal.filter(x => x === 'forme').length, 1);
+  let retours = 0;
+  assert.equal(scene.liberer(renderer, r => { assert.equal(r, renderer); retours++; }), true);
+  assert.equal(scene.liberer(renderer, () => retours++), false); assert.equal(retours, 1);
+  assert.equal(scene.stats().proprietaire, false);
+  const objets = [], camera = { pos: [0, 0, 0], fov: 60 };
+  delete racine.dataset.fvRendu;
+  assert.equal(scene.frame({ renderer, ecran: 'pause', mode: 'overlay', objets, camera }), true);
+  assert.equal(scene.stats().framesOverlay, 0); assert.equal(racine.dataset.fvRendu, undefined);
+  assert.equal(objets.length, 2); scene.confirmer(renderer, { mode: 'overlay' });
+  assert.equal(scene.stats().framesOverlay, 1); assert.equal(racine.dataset.fvRendu, 'pret');
+  scene.detruire(); assert.equal(scene.stats().actif, false); assert.equal(racine.dataset.fvRendu, undefined);
+});
+
+verifier('un échec de draw ne valide pas le rendu 3D et garde le repli DOM', () => {
+  const racine = { dataset: {} }, renderer = { stats: {}, updateShape() {}, setWorld() {}, setNappes() {}, setLots() {}, resize() {}, draw() { throw new Error('échec prévu'); } };
+  const scene = B.ferroviewScene.installer({ actif: true, racine, contours: () => [{ id: 'x', x: 0, y: 0, width: 200, height: 80 }] });
+  const precedent = console.warn; console.warn = () => {};
+  try { assert.equal(scene.frame({ renderer, ecran: 'titre', mode: 'menu' }), false); } finally { console.warn = precedent; }
+  assert.equal(scene.stats().framesMenu, 0); assert.equal(racine.dataset.fvRendu, undefined); assert.match(scene.stats().erreur, /échec prévu/);
+});
+
+verifier('fonds, supports et contrôles ne se recouvrent pas en profondeur ; la poignée suit le vrai range', () => {
+  const renderer = { stats: {}, updateShape() {} }, camera = { pos: [0, 0, 0], fov: 60 };
+  const valeur = { min: '20', max: '120', value: '20' };
+  const panneaux = [
+    { id: 'fond', x: 0, y: 0, width: 1000, height: 600, layer: 0 },
+    { id: 'support', x: 10, y: 20, width: 900, height: 120, layer: 1 },
+    { id: 'bouton', x: 200, y: 50, width: 200, height: 60, layer: 3 },
+    { id: 'curseur', type: 'slider', x: 250, y: 200, width: 538, height: 35, layer: 4, element: valeur }
+  ];
+  const scene = B.ferroviewScene.installer({ actif: true, contours: () => panneaux });
+  const objets = []; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
+  const profondeur = o => G.projeter(o.p, camera, { width: 1672, height: 941 })[2];
+  assert.ok(profondeur(objets[1]) > profondeur(objets[3]) && profondeur(objets[3]) > profondeur(objets[5]));
+  const debut = G.projeter(objets.at(-1).p, camera, { width: 1672, height: 941 });
+  valeur.value = '120'; objets.length = 0; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
+  const fin = G.projeter(objets.at(-1).p, camera, { width: 1672, height: 941 });
+  assert.ok(fin[0] - debut[0] > 450 && fin[0] - debut[0] < 480);
+  proche(debut[1], fin[1]);
+});
+
+verifier('conditions réelles : saison, nuit, mouillage et précipitations déterministes sans séance', () => {
+  require('../src/saisons.js'); require('../src/ambiance.js'); require('../src/meteo.js'); require('../src/conditions-course.js');
+  const avant = globalThis.matchMedia; globalThis.matchMedia = () => ({ matches: true });
+  const images = [], mondes = [], renderer = { stats: {}, updateShape() {}, setNappes() {}, setLots() {}, resize() {},
+    setWorld(objets, _, ambiance) { mondes.push({ ambiance: structuredClone(ambiance), sol: objets[0]?.color.slice() }); },
+    draw(camera, objets, fx) { images.push({ fx: structuredClone(fx), pluie: objets.filter(o => o.fx).map(o => ({ p: o.p.slice(), s: o.s.slice(), shape: o.shape })) }); } };
+  const scene = B.ferroviewScene.installer({ actif: true, contours: () => [{ id: 'p', x: 0, y: 0, width: 300, height: 100 }] });
+  const etat = { renderer, ecran: 'preparation', etape: 1, mode: 'menu', temps: 1000, conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } };
+  try {
+    scene.frame(etat); assert.equal(images.at(-1).pluie.length, 0); assert.equal(images.at(-1).fx.weather.mouille, 0);
+    const jour = mondes.at(-1);
+    etat.conditions = { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee' };
+    scene.frame(etat); assert.equal(scene.stats().conditions.pluie, .45); assert.ok(images.at(-1).fx.weather.mouille > .4);
+    assert.notDeepEqual(mondes.at(-1).ambiance, jour.ambiance); assert.notDeepEqual(mondes.at(-1).sol, jour.sol);
+    const fixe = images.at(-1); assert.ok(fixe.pluie.length > 0 && fixe.pluie.length <= 192);
+    etat.temps = 200000; assert.equal(scene.frame(etat), false, 'repos réel sous reduced-motion');
+    scene.invalider(); scene.frame(etat); assert.deepEqual(images.at(-1).pluie, fixe.pluie); assert.equal(images.at(-1).fx.time, 0);
+    etat.conditions = { saison: 'hiver', moment: 'nuit', meteo: 'pluie', forcePluie: 'fine' };
+    scene.frame(etat); assert.equal(scene.stats().conditions.neige, true); assert.ok(images.at(-1).pluie.every(g => g.shape === 'sphere'));
+    assert.equal(mondes.at(-1).ambiance.night, 1);
+  } finally { if (avant) globalThis.matchMedia = avant; else delete globalThis.matchMedia; }
+});
+
+verifier('le vrai bouton Figer arrête et reprend la miniature 3D ; aucun dessin 2D caché ni rattrapage', () => {
+  const evenements = () => {
+    const ecoutes = new Map();
+    return { addEventListener(n, f) { if (!ecoutes.has(n)) ecoutes.set(n, new Set()); ecoutes.get(n).add(f); },
+      removeEventListener(n, f) { ecoutes.get(n)?.delete(f); }, emettre(n, e = {}) { for (const f of ecoutes.get(n) || []) f(e); } };
+  };
+  const media = { ...evenements(), matches: false }, elements = new Map();
+  const vue = { ...evenements(), matchMedia: () => media, innerWidth: 1672, innerHeight: 941,
+    getComputedStyle: () => ({ display: 'block', visibility: 'visible' }) };
+  const doc = { ...evenements(), hidden: false, defaultView: vue, getElementById: element };
+  function element(id) {
+    if (!elements.has(id)) {
+      const attributs = new Map();
+      elements.set(id, { ...evenements(), id, ownerDocument: doc, dataset: {}, hidden: false, disabled: false,
+        setAttribute(n, v) { attributs.set(n, String(v)); }, getAttribute(n) { return attributs.get(n) ?? null; },
+        matches: () => false, closest: () => null, getClientRects: () => [{}], querySelectorAll: () => [],
+        getBoundingClientRect: () => ({ left: 200, top: 200, width: 1100, height: 500, right: 1300, bottom: 700 }),
+        getContext() { throw new Error('Le Canvas2D masqué ne doit pas être dessiné'); } });
+    }
+    return elements.get(id);
+  }
+  const zone = { ...evenements(), ownerDocument: doc, dataset: {}, querySelector: () => ({ dataset: { menuTab: 'p-piste' } }) };
+  const menu = B.menuArcade.installer(zone), bouton = element('p-rotation');
+  const circuit = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+  menu.trace(circuit, { km: '4,2', virages: 12 }, { nom: 'Essai', lieu: 'Forêt' }, 0, 1);
+  const avant = globalThis.matchMedia; globalThis.matchMedia = () => media;
+  const renderer = { stats: {}, updateShape() {}, setWorld() {}, setNappes() {}, setLots() {}, resize() {}, draw() {} };
+  let visible = true;
+  const scene = B.ferroviewScene.installer({ actif: true, document: doc, contours: () => visible ? [{ id: 'p-trace-3d', type: 'circuit', x: 200, y: 200, width: 1100, height: 500 }] : [] });
+  const etat = { renderer, ecran: 'preparation', etape: 0, mode: 'menu', circuit, conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } };
+  const image = temps => {
+    menu.image(temps, false);
+    scene.frame({ ...etat, temps, traceFigee: bouton.getAttribute('aria-pressed') === 'true' });
+    return scene.stats().trace.rotation;
+  };
+  try {
+    assert.equal(bouton.getAttribute('aria-pressed'), 'false');
+    const debut = image(0), avantSeuil = image(20); proche(avantSeuil, debut);
+    const mobile = image(60); assert.ok(mobile > debut);
+    bouton.emettre('click'); assert.equal(bouton.getAttribute('aria-pressed'), 'true');
+    assert.equal(bouton.textContent, 'Reprendre la rotation');
+    proche(image(120), mobile); proche(image(8000), mobile);
+    bouton.emettre('click'); assert.equal(bouton.getAttribute('aria-pressed'), 'false');
+    proche(image(9000), mobile); assert.ok(image(9060) > mobile);
+    const pose = scene.stats().trace.rotation;
+    media.matches = true; media.emettre('change', { matches: true });
+    proche(image(12000), pose); assert.equal(bouton.disabled, true); assert.equal(scene.stats().trace.pause, true);
+    media.matches = false; media.emettre('change', { matches: false }); proche(image(15000), pose);
+    visible = false; image(15100); visible = true; proche(image(30000), pose);
+    doc.hidden = true; doc.emettre('visibilitychange'); doc.hidden = false; doc.emettre('visibilitychange'); proche(image(50000), pose);
+    assert.ok(image(50060) > pose);
+    assert.equal(menu.stats().images, 0); assert.equal(menu.stats().actif, false);
+    const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
+    assert.match(jeu, /menuArcade\.image\(t, ecran === 'preparation' && !apercuFerroview/);
+    assert.match(jeu, /traceFigee: \$\('p-rotation'\)\?\.getAttribute\('aria-pressed'\) === 'true'/);
+  } finally {
+    scene.detruire(); menu.detruire();
+    if (avant) globalThis.matchMedia = avant; else delete globalThis.matchMedia;
+  }
+});
+
+console.log(`OK : ${controles} contrôles FerroView, géométrie, projection, garde et cycle de rendu.`);
