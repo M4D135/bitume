@@ -261,20 +261,22 @@
   // Lumière photographique (David, 13/12/2026 : la qualité des maquettes FerroView en course). Le soleil ne valait que quatre
   // fois l'ambiance : ni ombre franche, ni matière lisible, et une brume claire par-dessus. On rétablit le rapport d'une
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
-  const SOIR = { soleil: [5.0, 2.65, .98], ambiante: [.225, .205, .205], zenith: [.30, .30, .36], horizon: [1.42, .80, .36], brume: [.36, .215, .105] };
+  const SOIR = { soleil: [2.9, 1.62, .70], ambiante: [.125, .115, .12], zenith: [.13, .14, .185], horizon: [.82, .45, .19], brume: [.12, .076, .043] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.montagne ? 0 : (1 - jour) * part;
     if (part <= 0) return;
+    // Fin de journée : le soleil bas passe sous la couverture, même après la pluie (maquette 05-pause).
+    couvert *= 1 - .70 * soir;
     const clair = 1 - couvert;
     for (let i = 0; i < 3; i++) {
-      const direct = a.sunColor[i] * (1 + 1.45 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
+      const direct = a.sunColor[i] * (1 + .95 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
       const cibles = [direct, diffus, a.skyTop[i] * (1 - .18 * clair), a.skyBottom[i], a.fog[i] * (1 - .20 * clair)];
       const crepuscule = [SOIR.soleil[i] * (1 - .55 * couvert), SOIR.ambiante[i], SOIR.zenith[i] * (1 - .45 * couvert), SOIR.horizon[i] * (1 - .42 * couvert), SOIR.brume[i] * (1 - .25 * couvert)];
       const [s, d, z, h, b] = cibles.map((v, k) => v + (crepuscule[k] - v) * soir);
       a.sunColor[i] += (s - a.sunColor[i]) * part; a.ambient[i] += (d - a.ambient[i]) * part;
       a.skyTop[i] += (z - a.skyTop[i]) * part; a.skyBottom[i] += (h - a.skyBottom[i]) * part; a.fog[i] += (b - a.fog[i]) * part;
     }
-    if (Number.isFinite(a.fogDensity)) a.fogDensity *= 1 - .45 * clair * part;
+    if (Number.isFinite(a.fogDensity)) a.fogDensity *= 1 - (.45 + .25 * soir) * clair * part;
     if (soir > 0 && n <= .5) a.night = n * (1 - soir);
   }
 

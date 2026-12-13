@@ -109,6 +109,9 @@ MODULES = [
     'main.js',
     'cockpit-matieres.js',
     'voiture.js',
+    'poste/coque.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js',
+    'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js',  # pièces du poste de pilotage (maquette FerroView 05)
+    'poste-pilotage.js',  # assemblage du poste pour la vue cockpit, caméra de la maquette
     'garage.js',
     'eau-carrosserie.js',  # perles attachées aux surfaces peintes, préparées avant la séance
     'animaux.js',
@@ -160,6 +163,8 @@ MODULES = [
     'visites.js',  # fréquentation globale du titre, via le salon du même site
     'jeu.js',
 ]
+# Les pièces du poste arrivent une à une : celles qui manquent sont omises (src/poste-pilotage.js s'en accommode).
+MODULES = [m for m in MODULES if not m.startswith('poste/') or (SRC / m).exists()]
 # Version affichée au titre (David, 16/11/2026 : « incrémente les versions à chaque maj, je veux la vraie version »).
 # VERSION.json porte la version et l'empreinte des sources (src/ et ce script). Quand les sources changent par
 # rapport au dernier commit, la version du commit monte d'un cran (dernier nombre), une seule fois pour toute la

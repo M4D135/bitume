@@ -3450,8 +3450,9 @@
   // ---------------------------------------------------------------- caméras
   // Inclinaison légère vers la piste : rétros, volant, compteurs et roues avant restent lisibles ensemble.
   const INCLINAISON_COCKPIT = -.035;
-  function champCockpit(aspect, v, cam, glaces, M) {
-    const t = Math.tan(clamp(+reglages.champ || 58, 55, 105) * Math.PI / 360) * (16 / 9);
+  const postePour = mod => B.postePilotage && B.postePilotage.pour(mod) ? B.postePilotage : null;
+  function champCockpit(aspect, v, cam, glaces, M, poste) {
+    const t = Math.tan(clamp(+reglages.champ || 58, 55, 105) * Math.PI / 360) * (16 / 9) * (poste ? poste.RAPPORT_CHAMP : 1);
     const tv = aspect < 16 / 9 ? Math.hypot(t, t / (16 / 9)) / Math.hypot(1, Math.max(.3, aspect)) : t / (16 / 9);
     const portraitTelephone = estTactile && canvas.clientWidth <= 600 && aspect < 1;
     let tangente = tv * (portraitTelephone ? .82 : 1);
@@ -3502,8 +3503,9 @@
     T.lon += (clamp(et.along / 16, -1, 1) - T.lon) * k;
     T.regard += (clamp(et.volant, -1, 1) * clamp(et.v / 28, 0, 1) - T.regard) * (1 - Math.exp(-dt * 3.5));
 
-    const OE = mod && mod.oeil || B.voiture.OEIL, M = B.voiture.attitude(p.cap, p.tangage, p.roulis);
-    const inclinaison = mod && Number.isFinite(mod.inclinaisonCockpit) ? mod.inclinaisonCockpit : INCLINAISON_COCKPIT;
+    const poste = postePour(mod);
+    const OE = mod && mod.oeil || (poste ? poste.OEIL : B.voiture.OEIL), M = B.voiture.attitude(p.cap, p.tangage, p.roulis);
+    const inclinaison = poste ? poste.INCLINAISON : mod && Number.isFinite(mod.inclinaisonCockpit) ? mod.inclinaisonCockpit : INCLINAISON_COCKPIT;
     const PR = B.conduite.params(et);
     const rpmN = clamp(((et.regime || 0) - PR.ralenti) / Math.max(1, PR.maxUtile - PR.ralenti), 0, 1);
     const vitN = clamp((et.v || 0) / 82, 0, 1);
@@ -3527,11 +3529,11 @@
 
     // Œil avancé de 3 cm (mission Spark 10/12) : le regard du joueur passe devant les yeux anatomiques
     // (OEIL reste l'ancre du visage mesurée) ; la tête, la géométrie et les rétroviseurs ne bougent pas.
-    const o = B.voiture.mul(M, [OE[0] + .03 - depLon, OE[1] + depH, OE[2] - depLat + oscLat]);
+    const o = B.voiture.mul(M, [OE[0] + (poste ? 0 : .03) - depLon, OE[1] + depH, OE[2] - depLat + oscLat]);
     const pitchAcc = (T.lon > 0 ? T.lon * .022 : T.lon * .016) * sec + choc * .028;
     const cam = {
       pos: [p.x + o[0], p.y + o[1] + oscY, p.z + o[2]],
-      yaw: p.cap + Math.PI / 2 + T.regard * .07,
+      yaw: p.cap + Math.PI / 2 + T.regard * .07 + (poste ? poste.LACET : 0),
       pitch: p.tangage * .85 + inclinaison + pitchAcc,
       roll: -p.roulis * .85 + T.lat * .018 + oscRoll,
       fov: 60, near: .1, far: PORTEE_VUE
@@ -3541,8 +3543,8 @@
       : (S.cadrageCockpit = { pose: { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0 }, glaces: null });
     C.pose.p[0] = p.x; C.pose.p[1] = p.y; C.pose.p[2] = p.z;
     C.pose.cap = p.cap; C.pose.tangage = p.tangage; C.pose.roulis = p.roulis;
-    C.glaces = B.voiture.glacesCockpit(C.pose, C.glaces, mod);
-    const baseFov = champCockpit(canvas.clientWidth / Math.max(1, canvas.clientHeight), et.v, cam, C.glaces, M);
+    C.glaces = B.voiture.glacesCockpit(C.pose, C.glaces, poste && poste.glaces ? poste.gabarit : mod);
+    const baseFov = champCockpit(canvas.clientWidth / Math.max(1, canvas.clientHeight), et.v, cam, C.glaces, M, poste);
     // Effet puissance / vitesse en vue intérieure : élargissement dynamique du champ à l'accélération + coup de rapport.
     // Mission Spark 10/12 : le boost est plafonné à +4° (l'addition libre montait jusqu'à +13° et
     // éloignait le volant ; le terme de base à la vitesse, 5 %, vient de la décision du 16/11 et reste).
@@ -5441,8 +5443,9 @@
         // les rivaux de la glace peinte ne servent que sans image réelle des glaces
         etc.derriere = glaceVive ? AUCUN_SUIVEUR : suiveurs(co, poses, k, p);
         etc.ciel = atm.skyBottom; etc.brume = atm.fog; etc.glaceVive = glaceVive;
+        etc.poste = !!postePour(S.modeles[k]); etc.mouille = Math.max(S.meteo.mouille || 0, precipitationsNeige(S) ? 0 : S.meteo.pluie || 0);
         const attitude = B.voiture.cockpit(S.modeles[k], ev, sortie, etc);
-        poserEauCarrosserie(S, k, ev, sortie, etc.casse ? 'epave' : 'complet', true, attitude,
+        if (!etc.poste) poserEauCarrosserie(S, k, ev, sortie, etc.casse ? 'epave' : 'complet', true, attitude,
           d2, tanDemi, hauteur, P.palier, true);
         ombreFin = sortie.length;
         continue;

@@ -2060,6 +2060,11 @@
   //          ciel, brume (couleurs du jour, pour les glaces des rétroviseurs) }
   function cockpit(mod, ev, sortie, etat) {
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
+    // Poste de pilotage FerroView (src/poste-pilotage.js) : remplace caisse et habitacle dans cette vue seulement.
+    if (etat.poste && B.postePilotage && B.postePilotage.pour(mod)) {
+      B.postePilotage.poser(e.poste || (e.poste = B.postePilotage.creer(mod.livree)), M, ev, sortie, etat);
+      return imbriquee(e.M3, M);
+    }
     if (ev.pilote) preparerPiloteExterieur(e.pilote, ev.pilote);
     poserTable(tableDe(e, mod, etat.casse ? EPAVE : CORPS, 3), M, ev, sortie, etat.roues, false,
       etat.rouesDetail === undefined ? 0 : Math.max(0, Math.min(3, etat.rouesDetail | 0)), ev.pilote ? e.pilote.tete : null, sansPilote(mod, ev));

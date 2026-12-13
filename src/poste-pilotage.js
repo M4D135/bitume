@@ -1,0 +1,167 @@
+/* BITUME — poste de pilotage de la vue cockpit.
+   Assemble les pièces de src/poste/ (coque, cadrans, volant, gants, rétroviseurs, suspension, pneus, gouttes) dans la
+   caméra relevée sur la maquette FerroView 05-pause : œil à 1,96 m derrière l'essieu avant et à 0,779 m du sol, champ
+   vertical de 39,4°. Le poste remplace la caisse de la voiture suivie, en vue cockpit seulement ; vue de dehors et
+   véhicules importés gardent leurs propres modèles. Une pièce absente est simplement omise ; sans coque ni volant, le
+   poste reste inactif et l'habitacle de voiture.js prend le relais. */
+(function (B) {
+  'use strict';
+  const C = B.carene, P = B.poste || (B.poste = {});
+  const OEIL = [-.61, .779, 0], INCLINAISON = .02245, AXE_IMAGE = 840 - 836, FOCALE = 1314, HAUTEUR = 941;
+  const CHAMP = 2 * Math.atan(HAUTEUR / 2 / FOCALE), LACET = -Math.atan(AXE_IMAGE / FOCALE);
+  // Le réglage du champ (58° par défaut) reste proportionnel : 58 donne exactement le cadre de la maquette.
+  const RAPPORT_CHAMP = Math.tan(CHAMP / 2) / Math.tan(58 * Math.PI / 360);
+  const VOLANT = { centre: [.308, .513, 0], axe: [-.9605, .2783, 0], course: 1.6 };
+  const ESSIEU = { x: 1.35, y: .29, z: .85, empattement: 2.70 };
+  const NOMS = ['coque', 'cadrans', 'volant', 'gants', 'retroviseurs', 'suspension', 'pneus'];
+
+  // ---- matrices 3×3 à plat, en colonnes (mêmes conventions que voiture.js)
+  const unite = () => Float64Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1);
+  function autour(m, n, a) {
+    const c = Math.cos(a), s = Math.sin(a), d = 1 - c, x = n[0], y = n[1], z = n[2];
+    m[0] = c + x * x * d; m[1] = y * x * d + z * s; m[2] = z * x * d - y * s;
+    m[3] = x * y * d - z * s; m[4] = c + y * y * d; m[5] = z * y * d + x * s;
+    m[6] = x * z * d + y * s; m[7] = y * z * d - x * s; m[8] = c + z * z * d;
+    return m;
+  }
+  function produit(o, a, b) {
+    for (let c = 0; c < 9; c += 3) {
+      const x = b[c], y = b[c + 1], z = b[c + 2];
+      o[c] = a[0] * x + a[3] * y + a[6] * z; o[c + 1] = a[1] * x + a[4] * y + a[7] * z; o[c + 2] = a[2] * x + a[5] * y + a[8] * z;
+    }
+    return o;
+  }
+  function angles(r, m) {
+    const s = Math.max(-1, Math.min(1, m[2]));
+    r[1] = -Math.asin(s);
+    if (Math.abs(s) > 1 - 1e-12) { r[0] = Math.atan2(-s * m[3], m[4]); r[2] = 0; }
+    else { r[0] = Math.atan2(m[5], m[8]); r[2] = Math.atan2(m[1], m[0]); }
+    return r;
+  }
+
+  // ---- formes partagées par toutes les voitures, enregistrées une fois au chargement
+  const PIECES = [];
+  let gouttes = null;
+  const couleurLivree = p => {
+    if (p.livree) return p.livree;
+    const [r, v, b] = p.couleur;
+    if (!(p.mat >= 16 && p.mat < 18)) return null;
+    return r > .3 && v < .12 && b < .12 ? 'couleur' : r > .5 && v > .5 && b > .4 ? 'seconde' : null;
+  };
+  function enregistrer(p) {
+    const n = C.normaliser(p.tri), nom = 'bitume-' + p.nom, R = globalThis.window && globalThis.window.FRender;
+    if (R && R.forme) R.forme(nom, n.triangles);
+    return { nom, centre: n.centre, taille: n.taille, mat: p.mat, couleur: p.couleur, emissif: p.emissif, livree: couleurLivree(p), groupe: p.groupe || 'caisse', triangles: p.tri.length };
+  }
+  // Les agents livrent une pièce par détail ; à l'affichage, tout ce qui partage groupe, matière et couleur ne fait
+  // qu'un objet (une cinquantaine au lieu de plusieurs centaines par image).
+  const ALUMINIUM = .62;   // sous le soleil rasant du jeu, l'aluminium des pièces sortait presque blanc
+  const ABSENTES = /amortisseur|combine|ressort/;   // cachées par le capot sur la maquette
+  function regrouper(nom, pieces) {
+    const lots = new Map();
+    for (const p of pieces) {
+      if (!p.tri.length || ABSENTES.test(p.nom)) continue;
+      const metal = p.mat >= 1 && p.mat < 2 && p.couleur[0] > .2, couleur = metal ? p.couleur.map(v => v * ALUMINIUM) : p.couleur;
+      const mat = p.mat === 28.125 ? 28 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
+      const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), p.emissif || 0].join('|');
+      let l = lots.get(cle);
+      if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur, emissif: p.emissif, livree: p.livree, groupe: p.groupe || 'caisse', tri: [] });
+      for (const t of p.tri) l.tri.push(t);
+    }
+    return [...lots.values()];
+  }
+  const brutes = [];
+  for (const nom of NOMS) if (P[nom]) for (const p of regrouper(nom, P[nom].creer({}))) { brutes.push(p); PIECES.push(enregistrer(p)); }
+  const actif = !!(P.coque && P.volant);
+  // Perles et coulures attachées aux surfaces exposées : même groupe que leur support, donc même mouvement.
+  if (actif && P.gouttes) {
+    const exposees = brutes.filter(p => /^poste-(coque|retroviseurs|pneus)/.test(p.nom) && !/^glace/.test(p.groupe));
+    gouttes = P.gouttes.creer({ surfaces: exposees, graine: 5, oeil: OEIL }).filter(p => p.tri.length).map((p, i) => enregistrer({ ...p, nom: 'poste-perles-' + i }));
+  }
+
+  // ---- glaces : gabarit lu par voiture.js (glacesCockpit), avec une optique réglée pour la route derrière
+  const GLACES = P.retroviseurs && P.retroviseurs.glaces ? ['g', 'd'].map((c, i) => {
+    const k = i ? 1 : -1, coins = P.retroviseurs.glaces[c].coins.map(q => Array.from(q));
+    const milieu = [0, 1, 2].map(j => coins.reduce((s, q) => s + q[j], 0) / 4);
+    const moins = (a, b) => a.map((v, j) => v - b[j]), norme = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+    const w = norme(moins(coins[1], coins[0])), u = norme(moins(coins[0], coins[3]));
+    let n = norme([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
+    if (n[0] > 0) n = n.map(v => -v);
+    const vue = norme(moins(milieu, OEIL)), renvoi = norme([-1, .015, k * .10]);
+    return { k, coins: coins.map(q => q.map((v, j) => v + n[j] * .0015)), c: milieu, n, w, garantie: true, optique: norme(moins(renvoi, vue)) };
+  }) : null;
+
+  // Laque profonde : la teinte de la livrée, assombrie et plus saturée, tient sous le soleil rasant sans virer au rose.
+  const peindre = c => { const m = Math.max(...c) || 1; return c.map(v => .70 * m * Math.pow(v / m, 1.7)); };
+  const pivots = P.cadrans && P.cadrans.pivots || {};
+  function creer(livree) {
+    const groupes = new Map(), groupe = nom => {
+      let g = groupes.get(nom);
+      if (!g) groupes.set(nom, g = { nom, m: unite(), pivot: [0, 0, 0], place: [0, 0, 0], r: [0, 0, 0], produit: unite(), visible: true });
+      return g;
+    };
+    const liv = livree || {}, objets = liste => liste.map(p => ({ o: p.centre, g: groupe(p.groupe), objet: {
+      shape: p.nom, p: [0, 0, 0], s: p.taille, r: groupe(p.groupe).r, mat: p.mat, surface: 'object', emissive: p.emissif,
+      color: p.livree && liv[p.livree] ? peindre(liv[p.livree]) : p.couleur } }));
+    const H = { pieces: objets(PIECES), perles: gouttes ? objets(gouttes) : [], groupes, liste: null };
+    H.liste = [...groupes.values()];
+    return H;
+  }
+  const GAUCHE = /-g$/, n = new Float64Array(3);
+  function braquages(d) {
+    if (Math.abs(d) < 1e-5) return [d, d];
+    const R = ESSIEU.empattement / Math.tan(Math.abs(d)), i = Math.atan(ESSIEU.empattement / (R - ESSIEU.z)), e = Math.atan(ESSIEU.empattement / (R + ESSIEU.z));
+    return d > 0 ? [e, i] : [-i, -e];
+  }
+  const lisse = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); };
+  const T1 = unite(), T2 = unite(), Z = [0, 0, 1], Y = [0, 1, 0];
+  function poserGroupe(g, ev, etat) {
+    const nom = g.nom, pivot = g.pivot, place = g.place;
+    pivot[0] = pivot[1] = pivot[2] = place[0] = place[1] = place[2] = 0; g.visible = true;
+    if (nom === 'volant' || nom.startsWith('main-')) {
+      const x = Math.max(-1, Math.min(1, etat.volant || 0));
+      autour(g.m, VOLANT.axe, -x * VOLANT.course);
+      for (let k = 0; k < 3; k++) { pivot[k] = VOLANT.centre[k]; place[k] = VOLANT.centre[k]; }
+      if (nom !== 'volant' && ev.pilote && ev.pilote.dehors) g.visible = false;
+      // Passage de rapport : la main droite quitte la jante vers le levier, sous le cadre, puis revient.
+      const t = etat.passageVisuel !== undefined ? etat.passageVisuel : etat.passage;
+      if (nom === 'main-d' && Number.isFinite(t) && t > 0 && t < 1) {
+        const f = lisse((t - .08) / .26) * (1 - lisse((t - .66) / .28));
+        place[0] -= .035 * f; place[1] -= .125 * f; place[2] += .055 * f;
+      }
+    } else if (nom.startsWith('roue-')) {
+      const i = GAUCHE.test(nom) ? 0 : 1, rebond = ev.rebond ? ev.rebond[i] || 0 : 0;
+      if (etat.roues && etat.roues[i]) g.visible = false;
+      autour(T1, Y, -braquages(ev.braquage || 0)[i]); autour(T2, Z, -(ev.roule || 0) / ESSIEU.y);
+      produit(g.m, T1, T2);
+      place[0] = ESSIEU.x; place[1] = ESSIEU.y + rebond; place[2] = i ? ESSIEU.z : -ESSIEU.z;
+    } else if (pivots[nom]) {
+      const q = pivots[nom], regime = Math.max(0, Math.min(1, (etat.regime || 0) / 13000));
+      const u = nom === 'aiguille-tours' ? regime : nom === 'aiguille-eau' ? .56 : .30 + .42 * Math.sqrt(regime);
+      autour(g.m, q.axe, q.angleMin + (q.angleMax - q.angleMin) * u);
+      for (let k = 0; k < 3; k++) pivot[k] = place[k] = q.centre[k];
+    }
+  }
+  function ajouter(liste, M, ev, sortie) {
+    for (const e of liste) {
+      const g = e.g; if (!g.visible) continue;
+      const a = e.o[0] - g.pivot[0], b = e.o[1] - g.pivot[1], c = e.o[2] - g.pivot[2], m = g.m, p = e.objet.p;
+      for (let k = 0; k < 3; k++) n[k] = g.place[k] + m[k] * a + m[3 + k] * b + m[6 + k] * c;
+      p[0] = ev.p[0] + M[0] * n[0] + M[3] * n[1] + M[6] * n[2];
+      p[1] = ev.p[1] + M[1] * n[0] + M[4] * n[1] + M[7] * n[2];
+      p[2] = ev.p[2] + M[2] * n[0] + M[5] * n[1] + M[8] * n[2];
+      sortie.push(e.objet);
+    }
+  }
+  // M : attitude de la voiture, à plat. Les pièces du poste restent des objets ordinaires : elles reçoivent et portent
+  // les ombres de la tuile proche, comme la caisse qu'elles remplacent.
+  function poser(H, M, ev, sortie, etat) {
+    for (const g of H.liste) { poserGroupe(g, ev, etat); angles(g.r, produit(g.produit, M, g.m)); }
+    ajouter(H.pieces, M, ev, sortie);
+    if (etat.mouille > .05) ajouter(H.perles, M, ev, sortie);
+  }
+  // Le poste ne remplace que la monoplace : un véhicule importé a son œil et son habitacle.
+  const pour = mod => actif && !(mod && (mod.oeil || mod.glaces));
+  B.postePilotage = { actif, pour, creer, poser, OEIL, INCLINAISON, LACET, CHAMP, RAPPORT_CHAMP, glaces: GLACES, gabarit: { glaces: GLACES },
+    triangles: PIECES.reduce((s, p) => s + p.triangles, 0), perles: gouttes ? gouttes.reduce((s, p) => s + p.triangles, 0) : 0 };
+})(globalThis.BITUME = globalThis.BITUME || {});

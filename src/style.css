@@ -35,6 +35,8 @@ button, input, select { font: inherit; color: inherit; }
 #meteo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* Glaces des rétroviseurs en vue cockpit : image réelle de la scène arrière, posée sur la glace par une
    transformation projective (matrix3d) ; la toile de rendu reste hors de l'écran, à taille fixe. */
+/* Étalonnage photographique de la course (maquettes FerroView) ; les menus posent le leur en ligne. */
+#scene, #scene2, #scene3, #scene4 { filter: contrast(1.16) saturate(1.10) brightness(1.03); }
 .glace { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; border-radius: 14px / 22%; filter: brightness(.9) contrast(1.04); }
 .glace-centrale { border-radius: 5% / 17%; }
 .retro-rendu { position: absolute; left: -10000px; top: 0; width: 330px; height: 100px; visibility: hidden; pointer-events: none; }
