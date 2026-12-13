@@ -650,11 +650,14 @@
             if (!modele && B.voiture) {
               // La carrosserie et ses matériaux restent ceux de Fusée. La
               // livrée ne demande que les pigments : coque claire, plaques rouges.
-              modele = B.voiture.modele({ couleur: [.74, .040, .020], seconde: [.86, .84, .79], casque: [.90, .91, .92], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
+              modele = B.voiture.modele({ couleur: [.84, .055, .030], seconde: [.80, .77, .71], casque: [.90, .91, .92], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
+              // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
+              for (const o of voiture) if (o.mat === 17.125) o.mat = 17;
             }
-            liste.push(...voiture);
+            // Le cercle de couleur sert à lire le type de gomme en course ; la voiture d'exposition n'en porte pas.
+            for (const o of voiture) if (!String(o.shape).startsWith('bitume-bague-pneu')) liste.push(o);
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
         ileEnAttente = null;
