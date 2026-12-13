@@ -12,6 +12,28 @@
   // forts (−650 ; 220), relevé sur le bâti BD TOPO des quais : direction unitaire [x, z].
   const AXE_BASSIN = (() => { const dx = -710, dz = 90, l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();
 
+  // Ponts maçonnés de la Corniche, hors viaduc du Vallon des Auffes (lot marseille-relief, 13/12/2026).
+  // Emprises BD TOPO de l'IGN (constructions « Pont », docs/references/marseille-2026/sources/
+  // bdtopo-ponts-20261213.json) projetées sur l'axe joué ; arches et pierre relevées dans Google Earth 3D.
+  // Le relief RGE ALTI montre l'eau passer sous la chaussée : le terrain y est creusé comme sous le viaduc
+  // et la maçonnerie porte la route, ses trottoirs et ses lampadaires. arches : [abscisse du centre,
+  // portée] ; naissance : hauteur des retombées au-dessus de l'eau.
+  const PONTS_MACONNES = Object.freeze([
+    Object.freeze({ nom: 'Pont de la Fausse-Monnaie', debut: 2844.5, fin: 2892, naissance: 6.0,
+      arches: Object.freeze([[2855.5, 10], [2868, 10], [2880.5, 10]]), pierre: Object.freeze([0.80, 0.76, 0.67]) }),
+    Object.freeze({ nom: 'Pont à une arche de la Corniche', debut: 3115, fin: 3145.5, naissance: 4.0,
+      arches: Object.freeze([[3126, 6]]), pierre: Object.freeze([0.74, 0.71, 0.64]) })
+  ]);
+  // Culées prolongées de 6 m dans le mur de soutènement voisin (BD TOPO, construction linéaire).
+  const PONT_MARGE = 6;
+  function _pontMaconne(s) {
+    for (let i = 0; i < PONTS_MACONNES.length; i++) {
+      const p = PONTS_MACONNES[i];
+      if (s >= p.debut - PONT_MARGE && s <= p.fin + PONT_MARGE) return p;
+    }
+    return null;
+  }
+
   // Relief réel (lot marseille-relief, 13/12/2026) : grille RGE ALTI de 8 m générée par
   // tools/preparer-marseille-relief.mjs, décodée une seule fois. Sans elle, relief procédural.
   if (typeof require === 'function' && !B.marseilleReliefData) {
@@ -93,12 +115,19 @@
   function couperAccotement(c, s, type) {
     if (!c || c.id !== 'marseille') return false;
     if (type !== 'herbe' && type !== 'jupe') return false;
+    if (_pontMaconne(s)) return true;
     if (!c.ponts) return false;
     for (let i = 0; i < c.ponts.length; i++) {
       const p = c.ponts[i];
       if (s > p.debut + 2 && s < p.fin - 2) return true;
     }
     return false;
+  }
+
+  // Ouvrages propres au décor de Marseille : les soutènements génériques ne s'y posent pas.
+  function ouvrages(c) {
+    if (!c || c.id !== 'marseille') return [];
+    return PONTS_MACONNES.map(p => ({ debut: p.debut - PONT_MARGE, fin: p.fin + PONT_MARGE, nom: p.nom }));
   }
 
   // Index spatial des échantillons de route (CELL = 360, recherche ±3 → couvre ±1080 m sans saut)
@@ -195,8 +224,9 @@
       return yRoute - 1.4 - 36*Math.abs(c.pente[q.idx] || 0);
     }
     const yR = _reel(x, z), wR = yR === null ? 0 : _reelW;
-    // Sous le tablier du viaduc du Vallon des Auffes : la vraie calanque, toujours 3 m sous la chaussée.
-    const sousTablier = wR > 0 && pont && absD < 30 && s >= pont.debut - 4 && s <= pont.fin + 4;
+    // Sous le tablier du viaduc du Vallon des Auffes et des ponts maçonnés : la vraie eau, toujours 3 m
+    // sous la chaussée.
+    const sousTablier = wR > 0 && absD < 30 && ((pont && s >= pont.debut - 4 && s <= pont.fin + 4) || _pontMaconne(s) !== null);
 
     // Bandeau de sécurité chaussée (absD <= 28 m toujours <= yRoute - 0.55 m !)
     if (absD <= 28 && !sousTablier) {
@@ -368,6 +398,7 @@
     let roche = 0, plage = 1, urbain = 0;
     if (reel) {
       for (const [ox, oz] of [[16, 0], [-16, 0], [0, 16], [0, -16]]) { const h = _reel(x + ox, z + oz); if (h !== null && h < NIVEAU_MER) roche = 1; }
+      if (!roche) for (const [ox, oz] of [[26, 0], [-26, 0], [0, 26], [0, -26]]) { const h = _reel(x + ox, z + oz); if (h !== null && h < NIVEAU_MER) roche = 0.6; }
       plage = (d > 0 && q.absD < 220 ? 1 : 0) * _clamp(
         _smoothstep(1340, 1440, s) * (1 - _smoothstep(1620, 1740, s)) +
         _smoothstep(3400, 3520, s) * (1 - _smoothstep(3780, 3900, s)) +
@@ -381,7 +412,7 @@
     if (calcaire > 0) {
       const cn = _fbm(x * .011 + 9.2, z * .011 + 5.7, 3);
       // Calcaire de la côte réelle plus clair (Malmousque, Pharo, Endoume vus dans Google Earth).
-      const clair = reel ? .10 * roche : 0;
+      const clair = reel ? .20 * roche : 0;
       r = _lerp(r, .52 + clair + cn * .14, calcaire);
       g = _lerp(g, .49 + clair + cn * .13, calcaire);
       b = _lerp(b, .42 + clair + cn * .11, calcaire);
@@ -399,9 +430,9 @@
     b = _lerp(b, .30 + n1 * .05 - (1 - _smoothstep(-1.5, 2.6, y)) * .06, sable);
 
     if (urbain > 0) {
-      r = _lerp(r, .46 + n1 * .06, urbain);
-      g = _lerp(g, .44 + n1 * .06, urbain);
-      b = _lerp(b, .41 + n1 * .05, urbain);
+      r = _lerp(r, .53 + n1 * .06, urbain);
+      g = _lerp(g, .51 + n1 * .06, urbain);
+      b = _lerp(b, .48 + n1 * .05, urbain);
     }
     if (saison && saison.automne) { r *= 1.06; g *= 0.96; b *= 0.90; }
     return [r, g, b];
@@ -1144,6 +1175,80 @@
       }
     }
 
+    // 3bis. PONTS MAÇONNÉS DE LA CORNICHE (PONTS_MACONNES) — arches en plein cintre tranchées tous
+    // les 50 cm, piles et culées pleines, bandeaux d'archivolte, trottoirs et parapets pleins sur le
+    // tablier. Un parapet est solide, comme sur le viaduc.
+    {
+      const posA = sv => {
+        const f = sv / c.pas, i0 = Math.max(0, Math.min(c.n - 2, Math.floor(f))), u = f - i0;
+        let da = c.cap[i0 + 1] - c.cap[i0];
+        da -= Math.round(da / (2 * PI)) * 2 * PI;
+        const a = c.cap[i0] + da * u;
+        return {
+          x: c.x[i0] + (c.x[i0 + 1] - c.x[i0]) * u, y: c.y[i0] + (c.y[i0 + 1] - c.y[i0]) * u,
+          z: c.z[i0] + (c.z[i0 + 1] - c.z[i0]) * u, cap: a, idx: i0,
+          tx: Math.cos(a), tz: Math.sin(a), rx: -Math.sin(a), rz: Math.cos(a)
+        };
+      };
+      const larg = w + 2.8, haut = 0.475, fond = NIVEAU_MER - 3.2;
+      for (let ip = 0; ip < PONTS_MACONNES.length; ip++) {
+        const pm = PONTS_MACONNES[ip], pierre = pm.pierre;
+        const teinte = (k, f) => { const v = 0.95 + hache(k, 811 + ip * 7) * 0.08; return [pierre[0] * v * f, pierre[1] * v * f, pierre[2] * v * f]; };
+        const yNaiss = NIVEAU_MER + pm.naissance;
+        // Tranches : arches au pas de 50 cm, maçonnerie pleine au plus 4 m entre elles.
+        const tranches = [];
+        let sCur = pm.debut - PONT_MARGE;
+        for (const [sc, portee] of pm.arches) {
+          const r = portee / 2;
+          for (let a = sCur; a < sc - r - 1e-6; a += 4) tranches.push([a, Math.min(a + 4, sc - r), null]);
+          const nT = Math.round(portee / 0.5);
+          for (let k = 0; k < nT; k++) {
+            const a = sc - r + k * 0.5, u = a + 0.25 - sc;
+            tranches.push([a, a + 0.5, yNaiss + Math.sqrt(Math.max(0, r * r - u * u))]);
+          }
+          sCur = sc + r;
+        }
+        for (let a = sCur; a < pm.fin + PONT_MARGE - 1e-6; a += 4) tranches.push([a, Math.min(a + 4, pm.fin + PONT_MARGE), null]);
+        tranches.forEach(([a, b, yBas], k) => {
+          const P = posA((a + b) / 2), yHaut = P.y - haut, y0 = yBas === null ? fond : yBas;
+          add({ shape: 'box', p: [P.x, (y0 + yHaut) / 2, P.z], s: [b - a + 0.03, yHaut - y0, 2 * larg], r: [0, -P.cap, 0], mat: 23, color: teinte(k, 1) }, true, P.x, P.z);
+        });
+        // Bandeaux d'archivolte en saillie sur les deux faces.
+        if (!isLow && B.decor && B.decor.angles && B.decor.base) {
+          for (const [sc, portee] of pm.arches) {
+            const r = portee / 2 + 0.35, P = posA(sc), NSEG = 12;
+            for (let k = 0; k < NSEG; k++) {
+              const th = PI * (k + 0.5) / NSEG, ct = Math.cos(th), st = Math.sin(th);
+              const avant = [P.tx * st, ct, P.tz * st], dessus = [-P.tx * ct, st, -P.tz * ct];
+              const ang = B.decor.angles(...B.decor.base(avant, dessus));
+              for (const cote of [-1, 1]) {
+                const dd = cote * (larg + 0.06), along = -r * ct;
+                const bx = P.x + P.rx * dd + P.tx * along, bz = P.z + P.rz * dd + P.tz * along;
+                add({ shape: 'box', p: [bx, yNaiss + r * st, bz], s: [r * PI / NSEG + 0.06, 0.7, 0.24], r: ang, mat: 23, color: teinte(k + 50, 1.06) }, false, bx, bz);
+              }
+            }
+          }
+        }
+        // Trottoirs, corniches de rive et parapets sur le tablier, par segments de 4 m.
+        const sA = pm.debut - PONT_MARGE, sB = pm.fin + PONT_MARGE, nSeg = Math.ceil((sB - sA) / 4), segL = (sB - sA) / nSeg;
+        for (let k = 0; k < nSeg; k++) {
+          const P = posA(sA + (k + 0.5) * segL);
+          const ang = B.decor && B.decor.angles ? B.decor.angles(...B.decor.base([P.tx, c.pente[P.idx] || 0, P.tz], [0, 1, 0])) : [0, -P.cap, 0];
+          for (const cote of [-1, 1]) {
+            const dT = cote * (w + 1.15 + (larg - w - 1.15) / 2), tx = P.x + P.rx * dT, tz = P.z + P.rz * dT;
+            add({ shape: 'box', p: [tx, P.y - 0.2, tz], s: [segL + 0.05, 0.6, larg - w - 1.15], r: ang, mat: 22, color: [0.66, 0.65, 0.62] }, false, tx, tz);
+            const dC = cote * (larg + 0.12), cx = P.x + P.rx * dC, cz = P.z + P.rz * dC;
+            add({ shape: 'box', p: [cx, P.y - 0.62, cz], s: [segL + 0.05, 0.42, 0.34], r: ang, mat: 23, color: teinte(k + 90, 1.04) }, true, cx, cz);
+            const dP = cote * (larg - 0.22), px = P.x + P.rx * dP, pz = P.z + P.rz * dP;
+            const par = { shape: 'box', p: [px, P.y + 0.6, pz], s: [segL + 0.05, 1.1, 0.44], r: ang, mat: 23, color: teinte(k + 130, 1.08) };
+            add(par, true, px, pz);
+            if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(par, 'muret', 2);
+            add({ shape: 'box', p: [px, P.y + 1.22, pz], s: [segL + 0.06, 0.14, 0.6], r: ang, mat: 23, color: teinte(k + 170, 1.12) }, false, px, pz);
+          }
+        }
+      }
+    }
+
     // 4. CORNICHE PRÉSIDENT JOHN FITZGERALD KENNEDY (s = 1400..4900)
     // Banc mythique blanc côté mer + lampadaires boules méditerranéens + villas provençales côté terre
     {
@@ -1151,6 +1256,7 @@
       // Banc / parapet blanc de la Corniche côté mer (d = +(w + 1.9), segmenté 12 m)
       for (let s = 1520; s < 4880; s += 12) {
         if (pont && s >= pont.debut - 6 && s <= pont.fin + 6) continue;
+        if (_pontMaconne(s - 6) || _pontMaconne(s + 6)) continue;
         const p = getPos(s);
         const bx = p.x + p.rx * (w + 1.95), bz = p.z + p.rz * (w + 1.95);
         if (!degage(bx, bz, 1.3)) continue;
@@ -1453,6 +1559,6 @@
     return { objets, marqueurs };
   }
 
-  B.marseilleDecor = { terrain, couperAccotement, poser };
+  B.marseilleDecor = { terrain, couperAccotement, ouvrages, poser, PONTS_MACONNES };
 })(globalThis.BITUME = globalThis.BITUME || {});
 if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.BITUME.marseilleDecor;

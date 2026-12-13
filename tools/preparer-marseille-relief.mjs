@@ -14,12 +14,15 @@ import { chargerJeu } from './preparer-marseille-bati.mjs';
 const RACINE = new URL('../', import.meta.url).pathname;
 const SOURCE = 'docs/references/marseille-2026/sources/rge-alti-4m-20261213.bil.gz';
 const META = 'docs/references/marseille-2026/sources/rge-alti-4m-20261213.json';
+// Bande ouest accolée sur la même grille : pointe de Malmousque, rocher des Pendus, îles d'Endoume.
+const SOURCE_OUEST = 'docs/references/marseille-2026/sources/rge-alti-4m-20261213-ouest.bil.gz';
+const META_OUEST = 'docs/references/marseille-2026/sources/rge-alti-4m-20261213-ouest.json';
 const SORTIE = 'src/marseille-relief-data.js';
 const CIRCUIT = 'src/marseille.js';
 
 const KX = 81148.19357771498, KZ = 111098.50934829589, LAT0 = 43.2962, LON0 = 5.3734;
-const W = 852, H = 1389, LA0 = 43.2540, LA1 = 43.3040, LO0 = 5.3460, LO1 = 5.3880;
-export const GRILLE = Object.freeze({ x0: -2200, z0: -860, pas: 8, nx: 423, nz: 693 });
+const W_EST = 852, W_OUEST = 92, W = W_OUEST + W_EST, H = 1389, LA0 = 43.2540, LA1 = 43.3040, LO0 = 5.341464789, LO1 = 5.3880;
+export const GRILLE = Object.freeze({ x0: -2584, z0: -860, pas: 8, nx: 471, nz: 693 });
 export const NIVEAU_MER = -0.35, TERRE = 0.05, FOND_MAX = 9;
 export const PROFIL_PAS = 24;
 
@@ -27,14 +30,19 @@ const sha256 = b => createHash('sha256').update(b).digest('hex');
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ------------------------------------------------------------------ raster 4 m
-export function lireRaster() {
-  const gz = readFileSync(RACINE + SOURCE), meta = JSON.parse(readFileSync(RACINE + META, 'utf8'));
-  if (sha256(gz) !== meta.archive.sha256) throw new Error('Empreinte de l’archive RGE ALTI altérée');
+function lireArchive(source, metaFichier, largeur) {
+  const gz = readFileSync(RACINE + source), meta = JSON.parse(readFileSync(RACINE + metaFichier, 'utf8'));
+  if (sha256(gz) !== meta.archive.sha256) throw new Error('Empreinte de l’archive RGE ALTI altérée : ' + source);
   const brut = gunzipSync(gz);
-  if (sha256(brut) !== meta.telechargement.sha256 || brut.length !== W * H * 4) throw new Error('Raster RGE ALTI inattendu');
+  if (sha256(brut) !== meta.telechargement.sha256 || brut.length !== largeur * H * 4) throw new Error('Raster RGE ALTI inattendu : ' + source);
+  return { brut, meta };
+}
+export function lireRaster() {
+  const est = lireArchive(SOURCE, META, W_EST), ouest = lireArchive(SOURCE_OUEST, META_OUEST, W_OUEST);
   const v = new Float32Array(W * H);
-  for (let k = 0; k < v.length; k++) v[k] = brut.readFloatLE(4 * k);
-  return { v, meta };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++)
+    v[j * W + i] = i < W_OUEST ? ouest.brut.readFloatLE(4 * (j * W_OUEST + i)) : est.brut.readFloatLE(4 * (j * W_EST + i - W_OUEST));
+  return { v, meta: est.meta, metaOuest: ouest.meta };
 }
 // centre du pixel (i, j) dans le repère du jeu, et pixel continu d'un point (x, z)
 const pxX = x => ((LON0 + x / KX) - LO0) / (LO1 - LO0) * W - 0.5;
@@ -188,7 +196,7 @@ function texteProfil(points) {
 }
 const DEBUT = '  const PROFIL_ALT = [\n', FIN = '\n  ];\n';
 export function generer() {
-  const { v, meta } = lireRaster();
+  const { v, meta, metaOuest } = lireRaster();
   const r = preparerRaster(v), g = grille(r);
   const { c } = chargerJeu();
   const profil = profilChaussee(c, v);
@@ -199,13 +207,14 @@ export function generer() {
     source: meta.attribution + ' — ' + meta.source,
     archive: SOURCE, sha256Archive: meta.archive.sha256, sha256Raster: meta.telechargement.sha256,
     telechargement: meta.telechargement.date,
+    archiveOuest: SOURCE_OUEST, sha256ArchiveOuest: metaOuest.archive.sha256, telechargementOuest: metaOuest.telechargement.date,
     traitement: 'terre : altitude mesurée (noyau 1-2-1 sur 3 × 3 pixels de 4 m, pixels terrestres seuls) ; mer : fond à 0,6 m sous le niveau du jeu au ras de la côte réelle, pente de 5 à 25 % selon la hauteur du rivage, 9 m au plus',
     codage: 'décimètres, différence avec la valeur précédente en lignes x croissants, zigzag, varint 7 bits, base64',
     noeuds: g.length, noeudsTerre: terre
   };
   const texte = '/* BITUME — le vrai relief et le vrai trait de côte de Marseille autour du circuit (lot marseille-relief,\n'
     + '   13 décembre 2026). RGE ALTI® de l\'IGN (Licence Ouverte 2.0) archivé dans\n'
-    + '   docs/references/marseille-2026/sources/rge-alti-4m-20261213.bil.gz, rééchantillonné hors ligne à 8 m\n'
+    + '   docs/references/marseille-2026/sources/rge-alti-4m-20261213.bil.gz (et sa bande ouest), rééchantillonné hors ligne à 8 m\n'
     + '   par tools/preparer-marseille-relief.mjs. Ne pas éditer à la main : relancer le générateur\n'
     + '   (--check vérifie que ce fichier et le profil en long de src/marseille.js sont à jour). */\n'
     + '(function (B) {\n  \'use strict\';\n'

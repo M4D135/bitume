@@ -1,0 +1,21 @@
+{
+  "source": "RGE ALTI® 1 m, IGN — Licence Ouverte 2.0 (Etalab)",
+  "attribution": "© IGN, RGE ALTI®",
+  "complete": "rge-alti-4m-20261213.bil.gz, accolée à l'ouest sur la même grille (même pas en longitude, mêmes lignes)",
+  "telechargement": {
+    "date": "2026-12-13T09:52:07Z",
+    "service": "https://data.geopf.fr/wms-r/wms (WMS 1.3.0, GetMap, couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES)",
+    "requete": "SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLES=&CRS=EPSG:4326&BBOX=43.2540,5.341464789,43.3040,5.3460&WIDTH=92&HEIGHT=1389&FORMAT=image/x-bil;bits=32",
+    "octets": 511152,
+    "sha256": "f44cfe1ce5345f2aa045c5d03b6c2675e9c28ef0dece8b8e10fb79bfb0822304"
+  },
+  "archive": {
+    "fichier": "rge-alti-4m-20261213-ouest.bil.gz",
+    "compression": "gzip -9 -n",
+    "sha256": "291ec5eb42d73c62949101924b6cc635d7674031dcd2641b76440f8d5b644e27"
+  },
+  "format": "BIL float32 petit-boutiste, 92 colonnes × 1389 lignes, ligne 0 au nord, altitude NGF-IGN69 en mètres ; mer à 0 ou −0,1",
+  "emprise": { "lat": [43.2540, 43.3040], "lon": [5.341464789, 5.3460], "crs": "EPSG:4326" },
+  "couture": "dernière colonne de la bande contre la première du raster principal : écart moyen 1,9 m sur 36 pixels de roche, contre 1,3 à 1,6 m entre deux colonnes voisines d'un même raster ; aucun décalage de ligne",
+  "usage": "pointe de Malmousque, rocher des Pendus et îles d'Endoume, au-delà de l'ouest du raster principal (x < −2 220 m)"
+}

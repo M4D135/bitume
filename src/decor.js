@@ -740,7 +740,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const grille = terrain.maillageSol || terrain.grilleHabillage;
     if (!grille) return [];
     const liste = [], pierre = [.38, .36, .32];
-    const ouvrages = [...(c.couverts || []), ...(c.ponts || []), ...(c.sauts || [])];
+    // Les ouvrages propres à un décor (ponts maçonnés de Marseille) portent déjà leurs faces de pierre.
+    const ouvrages = [...(c.couverts || []), ...(c.ponts || []), ...(c.sauts || []),
+      ...(B.marseilleDecor && B.marseilleDecor.ouvrages ? B.marseilleDecor.ouvrages(c) : [])];
     const melanger = (a,b,t) => a.map((v,k) => v+(b[k]-v)*t);
     // Une face de terrain est plane. Couper la rive à chaque ligne et diagonale
     // de sa grille raccorde exactement le pied, même au pli d'une maille.

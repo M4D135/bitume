@@ -22,6 +22,11 @@ test('provenance : archive RGE ALTI exacte, attribution IGN et grille annoncée'
   const gz = readFileSync(RACINE + 'docs/references/marseille-2026/sources/rge-alti-4m-20261213.bil.gz');
   assert.equal(createHash('sha256').update(gz).digest('hex'), meta.archive.sha256);
   assert.equal(D.provenance.sha256Archive, meta.archive.sha256);
+  // Bande ouest accolée (pointe de Malmousque, rocher des Pendus, îles d'Endoume).
+  const metaO = JSON.parse(readFileSync(RACINE + 'docs/references/marseille-2026/sources/rge-alti-4m-20261213-ouest.json', 'utf8'));
+  const gzO = readFileSync(RACINE + 'docs/references/marseille-2026/sources/rge-alti-4m-20261213-ouest.bil.gz');
+  assert.equal(createHash('sha256').update(gzO).digest('hex'), metaO.archive.sha256);
+  assert.equal(D.provenance.sha256ArchiveOuest, metaO.archive.sha256);
   assert.match(D.provenance.source, /IGN/);
   assert.match(D.provenance.source, /Licence Ouverte/);
   for (const k of ['x0', 'z0', 'pas', 'nx', 'nz']) assert.equal(D[k], GRILLE[k]);
@@ -59,6 +64,13 @@ test('trait de côte réel : Malmousque en terre ferme, mer sous le viaduc, Notr
   assert.ok(p.fin - p.debut === 88, 'viaduc de culée à culée');
   assert.ok(sol(c.marseille.ndlg.x, c.marseille.ndlg.z) > 140, 'rocher de Notre-Dame de la Garde');
   assert.ok(sol(-400, 200) < -5, 'bassin du Vieux-Port');
+  // Pointe de Malmousque et îles d'Endoume, à l'ouest de l'ancien bord du relief (x = −2 200, fondu jusqu'à
+  // −2 152) : terre mesurée dans la grille et dans le sol joué, plus de mer procédurale.
+  let pointe = 0, iles = 0;
+  for (let x = -2250; x <= -2160; x += 10) for (let z = 1480; z <= 1700; z += 20) if (reel(x, z) > 1 && sol(x, z) > 1) pointe++;
+  for (let x = -2400; x <= -2300; x += 8) for (let z = 1800; z <= 2150; z += 8) if (reel(x, z) > 1 && sol(x, z) > 1) iles++;
+  assert.ok(pointe >= 30, 'terre de la pointe de Malmousque : ' + pointe);
+  assert.ok(iles >= 20, 'îles d’Endoume : ' + iles);
 });
 
 test('profil en long : la chaussée suit le relief mesuré, pente de 8 % au plus', () => {

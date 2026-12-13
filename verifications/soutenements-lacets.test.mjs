@@ -174,11 +174,14 @@ verifier('marseille : les vides urbains sont refermés, pied enterré dans le re
   const mursM=dm.nappes.filter(n=>n.surfaceType==='soutenement');
   assert.ok(mursM.length>0,'marseille : aucun soutènement construit');
   const plagesM=mursM.flatMap(n=>n.plagesSoutenement);
-  // Témoin repris sur le relief RGE ALTI (lot marseille-relief) : la chaussée franchit l'anse de la
-  // Fausse-Monnaie (s≈2 880) au-dessus de l'eau réelle, murée des deux côtés. L'ancien témoin
-  // (s=2 084) était un vide du relief procédural, sol mesuré désormais au niveau de la route.
+  // Témoin repris sur le relief RGE ALTI (lot marseille-relief) : la culée d'entrée du viaduc du Vallon
+  // des Auffes (s≈2 166), murée des deux côtés au-dessus de la calanque réelle. L'ancien témoin (s=2 084)
+  // était un vide du relief procédural ; l'anse de la Fausse-Monnaie porte désormais son pont maçonné.
   for(const cote of [-1,1])
-    assert.ok(plagesM.some(p=>p.cote===cote && p.debut<=2880 && p.fin>=2880),'marseille : rive '+cote+' sans mur vers s=2880');
+    assert.ok(plagesM.some(p=>p.cote===cote && p.debut<=2166 && p.fin>=2166),'marseille : rive '+cote+' sans mur vers s=2166');
+  // Les ponts maçonnés de la Corniche portent leurs faces de pierre : aucun soutènement générique n'y est posé.
+  for(const o of B.marseilleDecor.ouvrages(cm))
+    assert.ok(!plagesM.some(p=>p.fin>o.debut && p.debut<o.fin),'marseille : soutènement générique sur '+o.nom);
   const hauteurM=hauteurTerrain(dm.nappes);
   let quads=0;
   for(const n of mursM) for(let k=0;k<n.sommets.length;k+=52){

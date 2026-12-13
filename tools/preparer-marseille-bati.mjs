@@ -14,6 +14,9 @@ const SOURCE = 'docs/references/marseille-2026/sources/bdtopo-bati-couloir-20261
 const SORTIE = 'src/marseille-bati-data.js';
 
 export const COULOIR = 250, DEGAGEMENT = 9.5, RUE_MAX = 110;
+// Côté mer de Malmousque et d'Endoume, la presqu'île se voit à travers les anses : son bâti est gardé
+// jusqu'à 600 m de l'axe (lot marseille-relief, avec le relief RGE ALTI de sa pointe).
+export const PRESQU_ILE = Object.freeze({ sMin: 1950, sMax: 3350, couloir: 600 });
 // Monuments faits main dans src/marseille-decor.js : le bâti relevé les contourne.
 export const RESERVES = Object.freeze([
   { nom: 'fort Saint-Nicolas', x: -898, z: 567, r: 62 },
@@ -166,7 +169,8 @@ export function generer() {
     if (p.length < 3) { rejeter('anneau'); continue; }
     if (aireSignee(p) < 0) p.reverse();
     const c0 = centroide(p);
-    const a0 = axe(c0[0], c0[1], COULOIR);
+    const aP = axe(c0[0], c0[1], PRESQU_ILE.couloir);
+    const a0 = axe(c0[0], c0[1], COULOIR) || (aP && aP.d > 0 && aP.s >= PRESQU_ILE.sMin && aP.s <= PRESQU_ILE.sMax ? aP : null);
     if (!a0) { rejeter('hors couloir'); continue; }
     // nettoyage : sommets confondus, Douglas-Peucker 0,35 m, colinéaires
     const fusion = [];
@@ -209,7 +213,7 @@ export function generer() {
     if (solCm[1] < 10) { rejeter('mer'); continue; }
     let h = b.h > 0 ? b.h : b.n > 0 ? b.n * 3 + 1 : 7;
     h = Math.max(3, Math.min(60, h));
-    const ac = axe(centre[0], centre[1], COULOIR + 60);
+    const ac = axe(centre[0], centre[1], COULOIR + 60) || axe(centre[0], centre[1], PRESQU_ILE.couloir + 60);
     candidats.push({ b, monde, rel, cc, aire, usage, h, solCm, s: ac.s, d: ac.d });
   }
 
@@ -266,7 +270,7 @@ export function generer() {
   const provenance = {
     lot: 'marseille-bati-2026-12-12', source: 'BD TOPO® IGN, Licence Ouverte 2.0', fichier: SOURCE,
     sha256: createHash('sha256').update(octets).digest('hex'), generateur: 'tools/preparer-marseille-bati.mjs',
-    couloir: COULOIR, degagement: DEGAGEMENT, rueMax: RUE_MAX, reserves: RESERVES.map(z => z.nom),
+    couloir: COULOIR, presquIle: PRESQU_ILE, degagement: DEGAGEMENT, rueMax: RUE_MAX, reserves: RESERVES.map(z => z.nom),
     comptes: { lus: source.batiments.length, gardes: batiments.length, rejets: Object.fromEntries(Object.entries(rejets).sort()) },
     sommets, triangles, aretesRue,
     format: 'cm : sommets [dx, dz, ...] en cm autour du centroïde (x, z en cm), aire positive ; h, solCm [min, médiane, max] en cm ; s, d en m sur l’axe joué ; rue : arêtes i → i+1 vues de la route'

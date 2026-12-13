@@ -1,0 +1,184 @@
+{
+ "source": "BD TOPO® (IGN), thèmes Bâti et Hydrographie — Licence Ouverte 2.0 (Etalab) — © IGN",
+ "telechargement": {
+  "date": "2026-12-13",
+  "service": "https://data.geopf.fr/wfs/ows (WFS 2.0.0, GetFeature, OUTPUTFORMAT=application/json)",
+  "requetes": [
+   {
+    "typeName": "BDTOPO_V3:construction_lineaire",
+    "CQL_FILTER": "BBOX(geometrie,43.2770,5.3505,43.2820,5.3560)",
+    "COUNT": 200,
+    "octets": 9439,
+    "sha256": "4b2c91a080f69158f1c31b9cee489264e508fec1b6a53fdb956df54a4a79856e",
+    "numberMatched": 9
+   },
+   {
+    "typeName": "BDTOPO_V3:construction_surfacique",
+    "CQL_FILTER": "BBOX(geometrie,43.2770,5.3505,43.2820,5.3560)",
+    "COUNT": 200,
+    "octets": 1331,
+    "sha256": "a48237984bb40da1603c0bb79f9c764a7df14832001d23585fde2f28b1dbbb15",
+    "numberMatched": 1
+   },
+   {
+    "typeName": "BDTOPO_V3:detail_hydrographique",
+    "CQL_FILTER": "BBOX(geometrie,43.2760,5.3490,43.2830,5.3570)",
+    "COUNT": 100,
+    "octets": 1614,
+    "sha256": "9bf966c76bb0fdede749e96f88ffc7dc2ec8fb989524c6c87cd7adef056c344a",
+    "numberMatched": 2
+   }
+  ]
+ },
+ "usage": "Emprises des deux ponts maçonnés de la Corniche (hors viaduc du Vallon des Auffes), projetées sur l'axe joué par src/marseille-decor.js (PONTS_MACONNES) ; nom de l'anse de la Fausse-Monnaie.",
+ "objets": [
+  {
+   "classe": "BDTOPO_V3:construction_lineaire",
+   "properties": {
+    "cleabs": "CONSLINE0000000040314479",
+    "nature": "Pont",
+    "toponyme": null,
+    "date_modification": null,
+    "precision_planimetrique": 2.5,
+    "precision_altimetrique": 1.5
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      5.35327299,
+      43.28043639,
+      16
+     ],
+     [
+      5.35303128,
+      43.28051995,
+      14.6
+     ],
+     [
+      5.35286614,
+      43.28057844,
+      13.6
+     ],
+     [
+      5.35275435,
+      43.28061597,
+      13
+     ]
+    ]
+   }
+  },
+  {
+   "classe": "BDTOPO_V3:construction_surfacique",
+   "properties": {
+    "cleabs": "CONSSURF0000000040320597",
+    "nature": "Pont",
+    "toponyme": null,
+    "date_modification": "2026-06-17T15:26:39.826Z",
+    "precision_planimetrique": 2.5,
+    "precision_altimetrique": 1.5
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        5.35426355,
+        43.27893259,
+        10.6
+       ],
+       [
+        5.354177,
+        43.27886428,
+        10.6
+       ],
+       [
+        5.3541161,
+        43.27882061,
+        10.8
+       ],
+       [
+        5.35408763,
+        43.27878703,
+        10.6
+       ],
+       [
+        5.35416224,
+        43.27874401,
+        10.2
+       ],
+       [
+        5.35424387,
+        43.27869183,
+        10.2
+       ],
+       [
+        5.35429771,
+        43.27865286,
+        10.3
+       ],
+       [
+        5.35433468,
+        43.27862325,
+        10.3
+       ],
+       [
+        5.3544232,
+        43.27864922,
+        10.5
+       ],
+       [
+        5.35449548,
+        43.27869985,
+        11.4
+       ],
+       [
+        5.3545237,
+        43.27875773,
+        11.1
+       ],
+       [
+        5.35446629,
+        43.27879948,
+        11.2
+       ],
+       [
+        5.35438734,
+        43.27885699,
+        11.2
+       ],
+       [
+        5.35429608,
+        43.27891478,
+        11.2
+       ],
+       [
+        5.35426355,
+        43.27893259,
+        10.6
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "classe": "BDTOPO_V3:detail_hydrographique",
+   "properties": {
+    "cleabs": "PAIHYDRO0000000040207927",
+    "nature": "Baie",
+    "toponyme": "Anse de la Fausse Monnaie",
+    "date_modification": "2018-06-15T08:54:04.158Z",
+    "precision_planimetrique": 30
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     5.35312864,
+     43.27976637
+    ]
+   }
+  }
+ ]
+}
