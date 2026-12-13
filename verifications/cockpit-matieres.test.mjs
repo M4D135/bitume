@@ -39,8 +39,10 @@ test('formes et dimensions inchangées, y compris gants, jante et instruments',(
 
 test('cuir, tissu, métal brossé et peinture restent distincts dans les objets rendus',()=>{
   const m=V.modele(livres[0]),h=m.objetsRendu.habitacle;
-  assert.equal(A.cuir,candidat.FRender.materials.fineLeather??7);
-  assert.equal(A.tissu,candidat.FRender.materials.wovenFabric??18);
+  const M=candidat.FRender.materials;
+  assert.equal(A.cuir,M.alcantara??M.fineLeather??7);
+  assert.equal(A.tissu,M.nomexSuit??M.wovenFabric??18);
+  assert.equal(A.cuirGraine,M.grainedLeather??M.fineLeather??7);
   assert.equal(h.planche[0].objet.mat,A.cuir);assert.equal(h.jante.objet.mat,A.cuir);
   assert.equal(h.branches.objet.mat,0);assert.equal(h.tige.objet.mat,0);assert.equal(h.pommeau.objet.mat,0);
   for(const main of h.mains){

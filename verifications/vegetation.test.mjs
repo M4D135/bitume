@@ -182,7 +182,7 @@ verifier('nouvel asphalte seul, géométrie de chaussée et marquages inchangés
   assert.ok(asphalte > 100 && marquages > 100);
   assert.ok(apres.lots.some(l => l.objets.some(o => o.mat === 22)), 'béton pilote utilisé');
   assert.ok(apres.lots.some(l => l.objets.some(o => o.mat === 24 && o.collision === 'toit')), 'tôle peinte du stand');
-  assert.ok(apres.lots.some(l => l.objets.some(o => o.mat === 0 && o.detail === 1)), 'métal nu des glissières conservé');
+  assert.ok(apres.lots.some(l => l.objets.some(o => Math.floor(o.mat + .5) === 0 && o.detail === 1)), 'métal nu des glissières conservé');
 });
 verifier('plantes à l’écart de la chaussée, des stands et des glissières', () => {
   for (const l of lots) for (const o of l.objets) {

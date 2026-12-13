@@ -5,8 +5,12 @@
   'use strict';
   const moteur = globalThis.FRender || globalThis.window?.FRender;
   const recettes = moteur?.materials || {};
-  const cuir = Number.isFinite(recettes.fineLeather) ? recettes.fineLeather : 7;
-  const tissu = Number.isFinite(recettes.wovenFabric) ? recettes.wovenFabric : 18;
+  // Catalogue FERRO 0.3.63 : planche et volant gainés d'alcantara, combinaison et gants en tissu ignifugé, bottes
+  // en cuir grainé ; sans ces matières, le cuir fin et le tissu tissé des recettes, puis le mat et le tissu unis.
+  const fini = (...noms) => noms.map(n => recettes[n]).find(Number.isFinite);
+  const cuir = fini('alcantara', 'fineLeather') ?? 7;
+  const tissu = fini('nomexSuit', 'wovenFabric') ?? 18;
+  const cuirGraine = fini('grainedLeather', 'fineLeather') ?? 7;
   const metal = 0;
 
   // Seulement à la préparation du modèle. L'animation réutilise ensuite les
@@ -36,5 +40,5 @@
   function pilote(corps) {
     for (const piece of corps) if (piece.pilote && piece.mat === 18) piece.mat = tissu;
   }
-  B.cockpitMatieres = Object.freeze({ cuir, tissu, metal, habitacle, pilote });
+  B.cockpitMatieres = Object.freeze({ cuir, tissu, cuirGraine, metal, habitacle, pilote });
 })(globalThis.BITUME = globalThis.BITUME || {});

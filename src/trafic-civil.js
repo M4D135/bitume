@@ -4,7 +4,7 @@
   const PAS = 215, HORIZON = 370, CONTACT = 68;
   const TEINTES = [[.69,.28,.12],[.32,.51,.47],[.86,.78,.57],[.66,.68,.70],[.29,.34,.54],[.50,.25,.29]];
   const FINITIONS = [[.14,.20,.20],[.035,.038,.042],[.56,.55,.49],[.54,.58,.51],[.55,.027,.019]];
-  const MATIERES = [17.125,18,7,1,16,16];
+  const MATIERES = [17.125,18,7.25,1,16,16]; // caoutchouc : gomme du catalogue FERRO
   const ENVELOPPE = {lo:[-2.24,0,-.92],hi:[2.24,1.52,.92]};
   const DIMENSIONS = [4.48,1.52,1.84];
 

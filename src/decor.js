@@ -2825,7 +2825,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (const o of loin) if (!o.mobilePhysX) l.loin.push(o);
     };
 
-    // Glissières à double lisse sur poteaux, posées à la limite de chaque côté.
+    // Glissières à double lisse sur poteaux, posées à la limite de chaque côté. Acier galvanisé du catalogue FERRO
+    // (.25 : fleurs de zinc, coulures, rouille blanche) ; sans le catalogue, métal nu de la famille 0.
     const railsVirages=[], sensVirage=new Int8Array(c.n);
     for (const v of B.virages?.planifier(c) || []) {
       if (v.difficulte < 2) continue;
@@ -2871,8 +2872,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         // passe en traînes selon le tronçon ; l'oracle historique garde son métal clair.
         const patine = organique ? .80 + .30 * bruit(f0.s / 29, 31, c.graine + 1061) : 1;
         const objets = [
-          { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: 0, color: [.74 * patine, .76 * patine * .99, .78 * patine * .95], detail: 1 },
-          { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: 0, color: [.5 * patine, .52 * patine * .97, .54 * patine * .92], detail: 2 }
+          { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: .25, color: [.74 * patine, .76 * patine * .99, .78 * patine * .95], detail: 1 },
+          { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: .25, color: [.5 * patine, .52 * patine * .97, .54 * patine * .92], detail: 2 }
         ];
         marquerSolide(objets[0], 'glissiere'); marquerSolide(objets[1], 'poteau-glissiere');
         if (reperes && reperes.glissieres[f0.i] === cote) {

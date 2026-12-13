@@ -36,7 +36,7 @@ test('mêmes rencontres et mêmes poses monde sur deux fenêtres, voies de droit
     }
     const dessin=[];T.dessiner(co.physique,()=>false,dessin);assert.equal(dessin.length,0);
     T.dessiner(co.physique,()=>true,dessin);assert.equal(dessin.length,lignes.length*6);
-    assert.deepEqual(dessin.slice(0,6).map(o=>o.mat),[17.125,18,7,1,16,16]);
+    assert.deepEqual(dessin.slice(0,6).map(o=>o.mat),[17.125,18,7.25,1,16,16]);
     assert.equal(dessin[1].window,true);assert.equal(dessin[1].fx,true);
     assert(dessin[1].alpha>0 && dessin[1].alpha<1);
     co.horloge+=DT;T.actualiser(co);

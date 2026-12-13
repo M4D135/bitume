@@ -24,6 +24,9 @@
 // chaque configuration rendent la même empreinte qu’avant le recalage.
 // 0.2.396 : l’émail des panneaux emploie le matériau 17.125. En remettant
 // uniquement ce matériau à 17, les 268 groupes retrouvent la référence 0.2.388.
+// 0.2.478 : catalogue de matières FERRO. Gomme des pneus 7.25, plastique grainé 7.375 et carbone tissé 7.125
+// (famille mat 7) ; baquet en alcantara 29.25 et harnais en sangle 29.375 (au lieu du tissu 18). En ramenant
+// uniquement ces matériaux à 7 et à 18, les 268 groupes retrouvent la référence 0.2.396.
 //   node verifications/voiture-identite.test.mjs                  vérifier
 //   BITUME_FIGER=1 node verifications/voiture-identite.test.mjs   réécrire l'empreinte : seulement pour un changement
 //                                                                 d'image voulu, à dire dans le commit
@@ -37,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
 // Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0396.json');
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0478.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {

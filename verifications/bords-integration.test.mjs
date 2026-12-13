@@ -14,7 +14,7 @@ const CATALOGUE = [[11, 'foret', 4200, 'Val-Brûlé'], [29, 'cote', 3600, 'Port-
 // le circuit tel que jeu.js le prépare : création, puis limites resserrées une fois
 const preparer = ([graine, theme, longueur, nom]) => { const c = B.circuit.creer(graine, { theme, longueur, nom }); B.bords.limites(c, B.bords.planifier(c)); return c; };
 const sansBords = (c, options) => { const m = B.bords; delete B.bords; try { return B.decor.construire(c, options); } finally { B.bords = m; } };
-const glissiere = o => o.shape === 'box' && Math.abs(o.s[1] - .34) < 1e-9 && Math.abs(o.s[2] - .07) < 1e-9 && o.mat === 0;
+const glissiere = o => o.shape === 'box' && Math.abs(o.s[1] - .34) < 1e-9 && Math.abs(o.s[2] - .07) < 1e-9 && Math.floor(o.mat + .5) === 0;
 
 for (const k of CATALOGUE) for (const qualite of ['low', 'high']) verifier(`${k[3]} (${qualite}) : décor historique intact, bords ajoutés à la fin`, () => {
   const c = preparer(k), plan = B.bords.planifier(c), avant = sansBords(c, { qualite }), apres = B.decor.construire(c, { qualite });
@@ -36,7 +36,7 @@ for (const k of CATALOGUE) for (const qualite of ['low', 'high']) verifier(`${k[
   const troncs = new Set(apres.obstacles.filter(d => d.type === 'prism').map(d => d.p[0] + ',' + d.p[2]));
   for (const o of portes) if (o.collision === 'tronc') assert.ok(troncs.has(o.p[0] + ',' + o.p[2]), 'tronc sans solide');
   // lots : chaque lot historique se retrouve tel quel (glissières retirées mises à part), et ceux des bords s'ajoutent
-  const nb = avant.lots.length, filtre = l => JSON.stringify(l.objets.filter(o => !glissiere(o) && !(o.shape === 'box' && Math.abs(o.s[1] - .8) < 1e-9 && o.mat === 0)));
+  const nb = avant.lots.length, filtre = l => JSON.stringify(l.objets.filter(o => !glissiere(o) && !(o.shape === 'box' && Math.abs(o.s[1] - .8) < 1e-9 && Math.floor(o.mat + .5) === 0)));
   assert.ok(apres.lots.length > nb);
   const restants = new Map();
   for (const l of apres.lots) { const k = filtre(l); restants.set(k, (restants.get(k) || 0) + 1); }

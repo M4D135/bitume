@@ -106,6 +106,11 @@
   ];
 
   const LAQUE = 16, PEINTURE = 17, MAT = 7, METAL_MAT = 0, TISSU = 18;
+  // Catalogue de matières FERRO (0.3.62) : variantes fractionnaires de la famille mat, cuites en relief. Sans le
+  // catalogue, elles retombent sur leur famille : gomme, carbone et plastique restent des mats.
+  const GOMME = 7.25, PLASTIQUE = 7.375, CARBONE_TISSE = 7.125;
+  // Baquet en alcantara et harnais en sangle tissée (famille 29, tissu tissé ; sans le catalogue, tissu tissé uni).
+  const ALCANTARA = 29.25, SANGLE = 29.375;
   // Émail uni : le reflet du ciel suit la courbure des panneaux dans la passe de peinture FERRO.
   const EMAIL_CAISSE = PEINTURE + .125;
   // Le catalogue commun peut être absent des outils qui chargent seulement le modèle.
@@ -1124,10 +1129,10 @@
     L('filet', EMAIL_CAISSE, email2);
     Moy(L('goutte', EMAIL_CAISSE, email1));
     L('goutte-dedans', MAT, c1.map(v => v * .22));
-    L('jonc', MAT, NOIR);
+    L('jonc', PLASTIQUE, NOIR);
     const surfaceVerre = { id: livree.numero || 0, vitesse: 0, mouillage: 0 };
     Moy(L('bulle', METAL_MAT, [.30, .50, .86], { fx: true, alpha: .3, surfaceVerre }));
-    Moy(L('fond-plat', MAT, CARBONE));
+    Moy(L('fond-plat', CARBONE_TISSE, CARBONE));
     Moy(L('moteur', EMAIL_CAISSE, email1, AR()));
     Moy(L('moteur-dedans', MAT, [.08, .075, .07], AR()));
     L('capot-bord', EMAIL_CAISSE, email1, AR());
@@ -1139,15 +1144,15 @@
     L('triangles', METAL_MAT, SOMBRE);
     // Aile avant bi-plan profilée + mâts carbone et dérives sculptées.
     Moy(L('aileron-avant', METAL_MAT, [.84, .85, .87]));
-    Moy(L('derives-avant', MAT, CARBONE));
+    Moy(L('derives-avant', CARBONE_TISSE, CARBONE));
     L('etriers-freins', LAQUE, [.76, .09, .07]);
     // Cuve, coque, jonc et saute-vent sont identiques depuis le siège et depuis l'extérieur.
     Moy(L('cuve', METAL_MAT, [.27, .28, .29]));
-    Moy(L('assise-pilote', TISSU, [.23, .035, .027]));
-    Moy(L('siege-dossier', TISSU, [.23, .035, .027]));
-    L('siege-stries', TISSU, [.19, .025, .020]);
-    L('siege-coutures', TISSU, [.31, .055, .042]);
-    L('harnais-poses', TISSU, [.60, .045, .025]);
+    Moy(L('assise-pilote', ALCANTARA, [.23, .035, .027]));
+    Moy(L('siege-dossier', ALCANTARA, [.23, .035, .027]));
+    L('siege-stries', ALCANTARA, [.19, .025, .020]);
+    L('siege-coutures', ALCANTARA, [.31, .055, .042]);
+    L('harnais-poses', SANGLE, [.60, .045, .025]);
     Moy(L('siege-supports', METAL_MAT, [.12, .125, .13]));
     // Thorax fermé commun ; la tête détaillée garde un repli en primitives pour les outils sans HUMAIN.
     L('pilote-buste', TISSU, combi, pilote);
@@ -1161,7 +1166,7 @@
       Moy(P('sphere', [.018, .914, 0], [.272, .33, .276], LAQUE, casque, tetePilote));
       Moy(P('box', [.13, .920, 0], [.07, .07, .2], METAL_MAT, [.05, .06, .09], tetePilote));
     }
-    L('suspension-arriere', MAT, CARBONE, AR());
+    L('suspension-arriere', CARBONE_TISSE, CARBONE, AR());
     L('cardans-arriere', METAL_MAT, SOMBRE, AR());
     L('freins-arriere', METAL_MAT, ACIER, AR());
     L('ressorts-arriere', METAL_MAT, ACIER, AR());
@@ -1206,13 +1211,13 @@
     Moy(L('echappements-bas', METAL_MAT, [.42, .37, .32], AR()));
     Moy(L('echappements-interieurs', MAT, [.018, .019, .021], AR()));
     Moy(L('echappements-levres', METAL_MAT, [.58, .51, .42], AR()));
-    Moy(L('diffuseur', MAT, CARBONE, AR()));
-    Moy(L('feu-stop-boitier', MAT, NOIR, AR()));
+    Moy(L('diffuseur', CARBONE_TISSE, CARBONE, AR()));
+    Moy(L('feu-stop-boitier', PLASTIQUE, NOIR, AR()));
     const feuStop = Moy(L('feu-stop-lentille', LAQUE, STOP_ETEINT, AR({ feuStop: true })));
     simples.push(feuStop);
-    Moy(L('mat-aileron', MAT, CARBONE, AR()));
+    Moy(L('mat-aileron', CARBONE_TISSE, CARBONE, AR()));
     Moy(L('aileron-arriere', METAL_MAT, [.84, .85, .87], AR()));
-    Moy(L('derives-arriere', MAT, CARBONE, AR()));
+    Moy(L('derives-arriere', CARBONE_TISSE, CARBONE, AR()));
     L('ailerons-levres', METAL_MAT, [.64, .65, .67], AR());
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
@@ -1227,11 +1232,11 @@
       const pieceRoue = (formes, mat, couleur, extra) => P(formes[0].nom, [w.x, w.r, w.z], formes[0].taille, mat, couleur,
         Object.assign({ formesRoues: formes }, base, extra));
       const surfaces = MATIERES_PNEUS[essieu][typePneus];
-      Moy(pieceRoue(ROUES_FORMES[essieu][typePneus], MAT, PNEU,
+      Moy(pieceRoue(ROUES_FORMES[essieu][typePneus], GOMME, PNEU,
         { pneu: typePneus, usureRoue: 1, formesUsees: surfaces[0] }));
-      for (let j = 1; j < 4; j++) Moy(pieceRoue(surfaces[j], MAT, PNEU,
+      for (let j = 1; j < 4; j++) Moy(pieceRoue(surfaces[j], GOMME, PNEU,
         { pneu: typePneus, usureRoue: j + 1, detailRoueMax: 1 }));
-      if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], MAT, PNEU,
+      if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME, PNEU,
         { pneu: typePneus, usureRoue: 5, profondeur: typePneus === 'neige' ? .009 : typePneus === 'pluie' ? .007 : .004, detailRoueMax: 1 }));
       Moy(pieceRoue(jante.fut, METAL_MAT, [.24, .25, .27]));
       Moy(pieceRoue(jante.rayons, METAL_MAT, [.66, .56, .35]));
@@ -1249,8 +1254,8 @@
     simples.push(loin('loin-caisse'), loin('loin-dessus'), loin('loin-quille'),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
       piece(FORMES.cuve.nom, FORMES.cuve.centre, FORMES.cuve.taille, METAL_MAT, [.27, .28, .29]),
-      piece(FORMES['assise-pilote'].nom, FORMES['assise-pilote'].centre, FORMES['assise-pilote'].taille, TISSU, [.23, .035, .027]),
-      piece(FORMES['siege-dossier'].nom, FORMES['siege-dossier'].centre, FORMES['siege-dossier'].taille, TISSU, [.23, .035, .027]),
+      piece(FORMES['assise-pilote'].nom, FORMES['assise-pilote'].centre, FORMES['assise-pilote'].taille, ALCANTARA, [.23, .035, .027]),
+      piece(FORMES['siege-dossier'].nom, FORMES['siege-dossier'].centre, FORMES['siege-dossier'].taille, ALCANTARA, [.23, .035, .027]),
       piece(FORMES['siege-supports'].nom, FORMES['siege-supports'].centre, FORMES['siege-supports'].taille, METAL_MAT, [.12, .125, .13]),
       piece(FORMES['aileron-avant-simple'].nom, FORMES['aileron-avant-simple'].centre, FORMES['aileron-avant-simple'].taille, METAL_MAT, ARGENT),
       piece(FORMES.moteur.nom, FORMES.moteur.centre, FORMES.moteur.taille, EMAIL_CAISSE, email1, AR()),
@@ -1258,7 +1263,7 @@
       piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
     ROUES.forEach((w, i) => {
       const formes = ROUES_FORMES[w.avant ? 'av' : 'ar'][typePneus], f = formes[3];
-      simples.push(piece(f.nom, [w.x, w.r, w.z], f.taille, MAT, PNEU, { m: ROUE_AXE, roue: i, tourne: phasesRoues[i], formesRoues: formes, usureRoue: 1 }));
+      simples.push(piece(f.nom, [w.x, w.r, w.z], f.taille, GOMME, PNEU, { m: ROUE_AXE, roue: i, tourne: phasesRoues[i], formesRoues: formes, usureRoue: 1 }));
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
     const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'arceau', 'arceau-renforts', 'plateau-arriere', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
@@ -1293,7 +1298,7 @@
       if (mod.corps.some(p => p.roue === i && p.usureRoue === 5)) continue;
       const w = ROUES[i], surfaces = MATIERES_PNEUS[w.avant ? 'av' : 'ar'].slicks[0];
       const pneu = mod.corps.find(p => p.roue === i && p.usureRoue === 1);
-      const support = piece(surfaces[0].nom, [w.x, w.r, w.z], surfaces[0].taille, MAT, PNEU,
+      const support = piece(surfaces[0].nom, [w.x, w.r, w.z], surfaces[0].taille, GOMME, PNEU,
         { roue: i, m: ROUE_AXE, arriere: !w.avant, tourne: pneu.tourne, formesRoues: surfaces,
           pneu: 'slicks', usureRoue: 5, profondeur: 0, detailRoueMax: -1 });
       for (const liste of [mod.corps, mod.moyens]) {
@@ -2030,8 +2035,8 @@
     const L = H.planche;
     L.push(posee('planche', PLANCHE, cadre, MAT, [.025, .026, .029]));
     for (const a of [-.152, .152]) for (const b of [-.052, .008]) L.push(mettre('cylinder', sur(a, b, .0095), [.006, .004, .006], METAL_MAT, [.22, .22, .23], rond));
-    L.push(posee('casquette', PLANCHE, cadre, MAT, NOIR));
-    L.push(mettre('cylinder', sur(-.148, .016, .015), [.025, .008, .025], MAT, NOIR, rond));
+    L.push(posee('casquette', PLANCHE, cadre, PLASTIQUE, NOIR));
+    L.push(mettre('cylinder', sur(-.148, .016, .015), [.025, .008, .025], PLASTIQUE, NOIR, rond));
     L.push(H.lampe = mettre('sphere', sur(-.148, .016, .021), [.018, .018, .018], 5, LAMPE_ETEINTE, null));
     const ligneAfficheurs = -.047, xRapport = -.125, xVitesse = .109;
     L.push(mettre('box', sur(xRapport, ligneAfficheurs, .0085), [.004, .033, .026], LAQUE, [.012, .012, .014], plat));
@@ -2146,7 +2151,7 @@
       const axe = pied.map((v, i) => v - attache[i]);
       const G = { k, c, n: nr, w, u, suiveurs: [],
         boitier: dans(fb.nom, plus(c, [m[0], fb.centre[0]], [m[1], fb.centre[1]], [m[2], fb.centre[2]]), fb.taille, EMAIL_CAISSE, email, m),
-        patte: dans('cylinder', attache.map((v, i) => (v + pied[i]) / 2), [.016, Math.hypot(axe[0], axe[1], axe[2]), .016], MAT, CARBONE, selonAxe(axe)),
+        patte: dans('cylinder', attache.map((v, i) => (v + pied[i]) / 2), [.016, Math.hypot(axe[0], axe[1], axe[2]), .016], CARBONE_TISSE, CARBONE, selonAxe(axe)),
         vive: dans('box', vers(-.002, 0, 0), [.003, GH, GL], LAQUE, [.05, .055, .06], m),
         ciel: dans('box', vers(-.002, GH * .25, 0), [.003, GH * .5, GL], LAQUE, trois(), m),
         brume: dans('box', vers(-.002, -GH * .04, 0), [.003, GH * .1, GL], LAQUE, trois(), m),

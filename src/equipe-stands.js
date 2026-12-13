@@ -227,7 +227,7 @@
     function relever(shape,s,col,mat,cle) {
       const o=piece(shape,s,mat,col); liste.push(o); o.cle=cle; return o;
     }
-    const enveloppe=relever('cylinder',[2*roue.r,roue.l,2*roue.r],gomme,7,'pneu');
+    const enveloppe=relever('cylinder',[2*roue.r,roue.l,2*roue.r],gomme,7.25,'pneu');
     relever('cylinder',[.34,roue.l+.008,.34],laiton,0,'fut');
     if(J)relever('box',[1,1,1],laiton,0,'rayons');
     const flanc=relever('ring',[roue.r*1.72,.045,roue.r*1.72],ivoire,7,'bague');
@@ -236,14 +236,16 @@
   }
   function habiller(m,roue) {
     const parts=[],tissu=TENUES[m.i%TENUES.length],cuir=[.12,.115,.105];
+    // Combinaison ignifugée et bottes en cuir grainé du catalogue FERRO (src/cockpit-matieres.js) ; 24 sans lui.
+    const combi=B.cockpitMatieres?.tissu??24,bottes=B.cockpitMatieres?.cuirGraine??24;
     function p(shape,s,col,mat=24,detail=0) {
       const o=piece(shape,s,mat,col); o.detailStand=detail; parts.push(o); return o;
     }
     m.pieces=parts;
     // Le bassin, la cage thoracique et les membres ont des volumes indépendants ;
     // genoux et coudes conservent une silhouette continue dans la pose basse.
-    m.bassin=p(formeBassin,[.25,.25,.365],tissu);
-    m.torse=p(formeTorse,[.275,.53,.45],tissu);
+    m.bassin=p(formeBassin,[.25,.25,.365],tissu,combi);
+    m.torse=p(formeTorse,[.275,.53,.45],tissu,combi);
     m.plastron=p('bevel',[.045,.22,.30],m.role==='chef'?orange:ivoire,24,1);
     m.ceinture=p('bevel',[.244,.066,.366],anthracite,7,1);
     m.casquette=p('sphere',[.27,.315,.27],m.role==='essence'?orange:m.role==='chef'?rouge:ivoire);
@@ -256,9 +258,9 @@
     }
     m.membres=[];
     for(const signe of [-1,1])m.membres.push({
-      signe,cuisse:p(formeCuisse,[.186,.44,.173],tissu),tibia:p(formeManche,[.142,.43,.139],tissu),
-      botte:p(formeBotte,[.265,.17,.138],cuir),bras:p(formeManche,[.135,.30,.143],tissu),
-      avantBras:p(formeManche,[.105,.27,.113],tissu),gant:p(formeGant,[.093,.132,.093],B.main?.couleurGant || ivoire,B.cockpitMatieres?.tissu ?? 18,1)
+      signe,cuisse:p(formeCuisse,[.186,.44,.173],tissu,combi),tibia:p(formeManche,[.142,.43,.139],tissu,combi),
+      botte:p(formeBotte,[.265,.17,.138],cuir,bottes),bras:p(formeManche,[.135,.30,.143],tissu,combi),
+      avantBras:p(formeManche,[.105,.27,.113],tissu,combi),gant:p(formeGant,[.093,.132,.093],B.main?.couleurGant || ivoire,B.cockpitMatieres?.tissu ?? 18,1)
     });
     m.nCorps=parts.length;   // pièces du corps, avant les outils
     if(m.role==='pistolet'){
@@ -268,7 +270,7 @@
       m.neuf=pneuPorte(m,true,roue); m.use=pneuPorte(m,false,roue);
     }else if(m.role==='cric'){
       m.patin=p('bevel',[.55,.09,.40],orange,0); m.manche=p('cylinder',[.048,1,.048],acier,0);
-      m.galets=[p('sphere',[.115,.115,.095],gomme,7,1),p('sphere',[.115,.115,.095],gomme,7,1)];
+      m.galets=[p('sphere',[.115,.115,.095],gomme,7.25,1),p('sphere',[.115,.115,.095],gomme,7.25,1)];
     }else if(m.role==='essence'){
       m.buse=p('cylinder',[.11,.25,.11],acier,0); m.collier=p('bevel',[.15,.13,.18],orange,7);
       m.tuyau=Array.from({length:4},()=>p('cylinder',[.082,1,.082],anthracite,7));
@@ -276,7 +278,7 @@
     }else if(m.role==='extincteur'){
       // bouteille de 9 kg, tête et poignée, flexible et lance ; le jet de poudre est à part (effet translucide)
       m.bouteille=p('cylinder',[.17,.5,.17],rougeExtincteur,16); m.tete=p('cylinder',[.075,.1,.075],anthracite,0,1);
-      m.flexible=p('cylinder',[.028,1,.028],gomme,7,1); m.lance=p('cylinder',[.045,1,.045],anthracite,7);
+      m.flexible=p('cylinder',[.028,1,.028],gomme,7.25,1); m.lance=p('cylinder',[.045,1,.045],anthracite,7);
       // jet en matériau fumée de FERRO, éclairé par le soleil : la poudre moutonne en sortant de la lance
       m.jet=Array.from({length:BOUFFEES_JET},()=>({shape:'sphere',p:vec(),s:[.2,.3,.2],r:vec(),fx:true,fxSmoke:true,lit:true,alpha:0,color:poudreJet.slice(),emissive:0}));
     }else if(m.role==='pilote'){
