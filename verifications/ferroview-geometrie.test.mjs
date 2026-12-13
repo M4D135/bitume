@@ -356,7 +356,8 @@ verifier('les vrais pneus gardent leurs sculptures et leur cadre après champ, r
           assert.ok(min[2] >= .012 - 1e-8, 'aucun sommet derrière le plan proche');
           if (fov < 71) assert.ok(max[1] - min[1] > (selectionne ? 210 : 185) * echelle, 'la sélection du vrai label agrandit le modèle');
         }
-        assert.equal(triangles, 25904, 'quatre modèles AR déjà présents dans le jeu');
+        // 25 904 avant les flancs nervurés des maquettes ; huit anneaux de plus par flanc, 96 secteurs, deux triangles.
+        assert.equal(triangles, 25904 + 4 * 16 * 96 * 2, 'quatre modèles AR déjà présents dans le jeu');
         const repetes = [];
         scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets: repetes });
         assert.deepEqual(repetes, objets, 'le cache conserve la pose exacte');

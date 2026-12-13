@@ -14,7 +14,9 @@
     if (!R || !A) return false;
     for (const essence of ['chene', 'hetre', 'erable']) GRAINES.forEach((graine, v) => (v ? [1, 2] : [0, 1, 2]).forEach(niveau => {
       const pieces = [];
-      for (const p of A.creer({ essence, graine, niveau })) {
+      // Couronnes moyennes et lointaines de src/poste/feuillage.js ; le bois vient toujours de l'arbre.
+      const F = niveau && B.poste.feuillage, arbre = A.creer({ essence, graine, niveau });
+      for (const p of F ? [...arbre.filter(q => /tronc/.test(q.nom)), ...F.creer({ essence, graine, niveau })] : arbre) {
         if (!p.tri.length) continue;
         const nom = 'lisiere-' + essence + '-' + v + '-' + niveau + '-' + p.nom.split('-').pop();
         R.forme(nom, p.tri);
@@ -22,15 +24,108 @@
       }
       formes.set(essence + v + niveau, pieces);
     }));
+    if (B.poste.sousbois) GRAINES.forEach((graine, v) => [.34, .20].forEach((densite, niveau) => formes.set('sousbois' + v + niveau, tapis(graine, densite, 'lisiere-sousbois-' + v + '-' + niveau + '-'))));
     return FORMES_PRETES = true;
   }
-  // Emprises à 2 m près : la grille de 16 m des bosquets fermait toute la bande qui longe la glissière.
-  const PAS_CASE = 2, MATIERES = new Set([9, 12, 13, 22, 23]);
+  // Sous-bois : le module livre un pan par teinte ; ici un carreau de 6 m, fondu en deux teintes, répété en instances.
+  const CARREAU = 6, LARGEUR_TAPIS = 4.2;
+  const FAMILLES = [['sombres', /feuilles-(0|4|7|8|9|10)$/, 27.25], ['claires', /feuilles-/, 27.25]];
+  function tapis(graine, densite, prefixe) {
+    const lots = FAMILLES.map(() => ({ tri: [], somme: [0, 0, 0], aire: 0 }));
+    for (const p of B.poste.sousbois.creer({ graine, longueur: CARREAU, debut: -CARREAU / 2, largeur: LARGEUR_TAPIS, bord: 0, cote: 'droite', densite, detail: 'leger' })) {
+      const k = FAMILLES.findIndex(f => f[1].test(p.nom));
+      if (k < 0) continue;   // ni humus (un rectangle sombre sur l'herbe), ni buisson qu'une voiture traverserait
+      const lot = lots[k], n = p.tri.length;
+      for (const t of p.tri) lot.tri.push(t);
+      lot.aire += n; for (let i = 0; i < 3; i++) lot.somme[i] += p.color[i] * n;
+    }
+    return lots.map((l, k) => {
+      if (!l.tri.length) return null;
+      const shape = prefixe + FAMILLES[k][0];
+      globalThis.FRender.forme(shape, l.tri);
+      return { shape, mat: FAMILLES[k][2], couleur: l.somme.map(v => .5 * v / l.aire), triangles: l.tri.length };
+    }).filter(Boolean);
+  }
+  // Hauteur du sol tel qu'il est dessiné : le terrain est creusé sous la route, et l'accotement est une
+  // nappe de la route (terrain.nappesRoute) qui passe jusqu'à 90 cm au-dessus.
+  function solDessine(terrain) {
+    const sol = terrain.solRendu || terrain.sol, PAS = 4, cases = new Map();
+    for (const n of terrain.nappesRoute || []) {
+      if (n.surfaceType !== 'accotement') continue;
+      const V = n.sommets, I = n.indices;
+      for (let k = 0; k < I.length; k += 3) {
+        const a = I[k] * 13, b = I[k + 1] * 13, d = I[k + 2] * 13, t = [V[a], V[a + 1], V[a + 2], V[b], V[b + 1], V[b + 2], V[d], V[d + 1], V[d + 2]];
+        for (let i = Math.floor(Math.min(t[0], t[3], t[6]) / PAS); i <= Math.floor(Math.max(t[0], t[3], t[6]) / PAS); i++)
+          for (let j = Math.floor(Math.min(t[2], t[5], t[8]) / PAS); j <= Math.floor(Math.max(t[2], t[5], t[8]) / PAS); j++) {
+            const cle = i + ',' + j, l = cases.get(cle);
+            if (l) l.push(t); else cases.set(cle, [t]);
+          }
+      }
+    }
+    return (x, z) => {
+      let y = sol(x, z);
+      for (const t of cases.get(Math.floor(x / PAS) + ',' + Math.floor(z / PAS)) || []) {
+        const ax = t[3] - t[0], az = t[5] - t[2], bx = t[6] - t[0], bz = t[8] - t[2], det = ax * bz - az * bx;
+        if (Math.abs(det) < 1e-9) continue;
+        const u = ((x - t[0]) * bz - (z - t[2]) * bx) / det, v = ((z - t[2]) * ax - (x - t[0]) * az) / det;
+        if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+        y = Math.max(y, t[1] + (t[4] - t[1]) * u + (t[7] - t[1]) * v);
+      }
+      return y;
+    };
+  }
+  // Feuilles mortes au bord de la chaussée, là où le regard passe : derrière ou contre la glissière, les essais du
+  // 13/12/2026 n'en montraient aucune. Rien que des feuilles à plat, hors de la ligne blanche, là où le sol est assez plan pour qu'aucune ne flotte.
+  function sousBois(c, terrain, limites, occupe, saison) {
+    const lots = new Map(), sol = solDessine(terrain), saut = CARREAU / c.pas;
+    let poses = 0;
+    for (let k = 0; k * saut < c.n; k++) for (const cote of [-1, 1]) {
+      const i = Math.floor(k * saut) % c.n, a = c.cap[i], ex = -Math.sin(a) * cote, ez = Math.cos(a) * cote;
+      const d = c.largeur / 2 + .35, dx = c.x[i] + ex * d, dz = c.z[i] + ez * d, m = LARGEUR_TAPIS / 2;
+      if (d + m > (cote < 0 ? limites.G : limites.D)[i] || occupe(dx + ex * m, dz + ez * m, .8) || B.circuit.dansCouvert?.(c, i * c.pas, 24)) continue;
+      // Le carreau épouse la pente : plan passant par ses six points, refusé là où le sol s'en écarte de plus de 5 cm.
+      const ux = -ez, uz = ex, demi = CARREAU * .45, L = LARGEUR_TAPIS, H = (x, t) => sol(dx + ex * x + ux * t, dz + ez * x + uz * t);
+      const h = [H(0, -demi), H(0, 0), H(0, demi), H(L, -demi), H(L, 0), H(L, demi)];
+      const px = (h[3] + h[4] + h[5] - h[0] - h[1] - h[2]) / (3 * L), pz = (h[2] + h[5] - h[0] - h[3]) / (4 * demi);
+      const y = h.reduce((q, v) => q + v, 0) / 6 - px * L / 2;
+      if (!Number.isFinite(y) || h.some((v, n) => Math.abs(v - y - px * (n > 2 ? L : 0) - pz * (n % 3 - 1) * demi) > .05)) continue;
+      const nx = Math.hypot(1, px), X = [ex / nx, px / nx, ez / nx], nz = Math.hypot(1, pz), Z0 = [ux / nz, pz / nz, uz / nz];
+      const pv = X[0] * Z0[0] + X[1] * Z0[1] + X[2] * Z0[2], Zb = Z0.map((v, n) => v - X[n] * pv), nb = Math.hypot(...Zb), Z = Zb.map(v => v / nb);
+      const Yz = Z[0] * X[1] - Z[1] * X[0], r = [Math.atan2(Yz, Z[2]), Math.asin(Math.max(-1, Math.min(1, -X[2]))), Math.atan2(X[1], X[0])];
+      const cle = Math.floor(dx / 40) + ',' + Math.floor(dz / 40);
+      let l = lots.get(cle);
+      if (!l) lots.set(cle, l = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 78, bascule: 26, ombre: false, places: [] });
+      l.places.push({ p: [dx, y + .012, dz], r, v: (k * 7 + (cote > 0 ? 1 : 0)) % GRAINES.length }); poses++;
+    }
+    for (const l of lots.values()) {
+      for (const q of l.places) for (let k = 0; k < 3; k++) l.centre[k] += q.p[k] / l.places.length;
+      for (const q of l.places) {
+        l.rayon = Math.max(l.rayon, Math.hypot(q.p[0] - l.centre[0], q.p[2] - l.centre[2]) + CARREAU);
+        [0, 1].forEach(niveau => { for (const f of formes.get('sousbois' + q.v + niveau) || []) {
+          (niveau ? l.loin : l.objets).push({ shape: f.shape, p: q.p, r: q.r, s: [1, 1, 1], color: f.couleur, mat: f.mat });
+        } });
+      }
+      delete l.places;
+    }
+    construire.sousBois = poses;
+    return [...lots.values()];
+  }
+  // Emprises à 1 m près : la grille de 16 m des bosquets fermait toute la bande qui longe la glissière.
+  const PAS_CASE = 1, MATIERES = new Set([9, 12, 13, 22, 23]);
   function emprises(lots, terrain) {
     const cases = new Set(), cle = (i, j) => (i + 1048576) * 2097152 + j + 1048576;
     const masquer = (x0, z0, x1, z1) => {
       for (let i = Math.floor(x0 / PAS_CASE); i <= Math.floor(x1 / PAS_CASE); i++)
         for (let j = Math.floor(z0 / PAS_CASE); j <= Math.floor(z1 / PAS_CASE); j++) cases.add(cle(i, j));
+    };
+    // Axe local x d'un objet tourné de ry : (cos ry, -sin ry). Une case compte dès qu'elle touche le rectangle.
+    const masquerOriente = (x, z, hx, hz, ry, ex, ez) => {
+      const co = Math.cos(ry), si = Math.sin(ry), m = PAS_CASE / 2 * (Math.abs(co) + Math.abs(si));
+      for (let i = Math.floor((x - ex) / PAS_CASE); i <= Math.floor((x + ex) / PAS_CASE); i++)
+        for (let j = Math.floor((z - ez) / PAS_CASE); j <= Math.floor((z + ez) / PAS_CASE); j++) {
+          const dx = (i + .5) * PAS_CASE - x, dz = (j + .5) * PAS_CASE - z;
+          if (Math.abs(dx * co - dz * si) <= hx + m && Math.abs(dx * si + dz * co) <= hz + m) cases.add(cle(i, j));
+        }
     };
     for (const l of lots) for (const o of l.objets) {
       if (o.trianglesMasque) {
@@ -39,10 +134,15 @@
       }
       if (o.partieArbre && o.collision !== 'tronc') continue;
       if (!o.collision && !o.solidePhysX && !o.masqueHerbier && !MATIERES.has(Math.floor(o.mat || 0))) continue;
-      const s = o.s || [1, 1, 1], r = o.r || [0, 0, 0], co = Math.abs(Math.cos(r[1] || 0)), si = Math.abs(Math.sin(r[1] || 0));
-      const penche = Math.abs(r[0] || 0) + Math.abs(r[2] || 0) > .3, d = Math.hypot(s[0], s[1], s[2]) / 2;
+      const s = o.s || [1, 1, 1], r = o.r || [0, 0, 0];
+      // Deux demi-tours en x et z valent un lacet de π - y : les rails sont codés ainsi, et ne sont pas penchés.
+      const retourne = Math.cos(r[0] || 0) < 0 && Math.cos(r[2] || 0) < 0, lacet = retourne ? Math.PI - (r[1] || 0) : r[1] || 0;
+      const co = Math.abs(Math.cos(lacet)), si = Math.abs(Math.sin(lacet));
+      const penche = Math.abs(Math.sin(r[0] || 0)) + Math.abs(Math.sin(r[2] || 0)) > .3 || Math.cos(r[0] || 0) * Math.cos(r[2] || 0) < 0, d = Math.hypot(s[0], s[1], s[2]) / 2;
       const ex = penche ? d : (s[0] * co + s[2] * si) / 2, ez = penche ? d : (s[0] * si + s[2] * co) / 2;
-      masquer(o.p[0] - ex, o.p[2] - ez, o.p[0] + ex, o.p[2] + ez);
+      // Un objet long en biais n'occupe que son rectangle tourné, pas la boîte droite qui l'entoure.
+      if (!penche && Math.min(s[0], s[2]) < 4 && Math.max(s[0], s[2]) > 5) masquerOriente(o.p[0], o.p[2], s[0] / 2, s[2] / 2, lacet, ex, ez);
+      else masquer(o.p[0] - ex, o.p[2] - ez, o.p[0] + ex, o.p[2] + ez);
     }
     for (const n of terrain.liste) {
       if (n.surfaceType !== 'eau' || (Number.isFinite(terrain.niveauEau) && n !== terrain.lagon?.eau)) continue;
@@ -66,7 +166,7 @@
     for (let i = 0; i < c.n; i += saut) points.push([c.x[i], c.y[i], c.z[i]]);
     const occupe = emprises(lots, terrain), q = {}, refus = construire.refus = { emprise: 0, eau: 0, limite: 0 };
     const interdits = (x, z, r) => {
-      if (occupe(x, z, 1.6)) { refus.emprise++; return true; }
+      if (occupe(x, z, Math.min(r || 1.6, 1.6))) { refus.emprise++; return true; }
       if (Number.isFinite(terrain.niveauEau) && terrain.sol(x, z) < terrain.niveauEau + 1) { refus.eau++; return true; }
       const p = interroger.dansRayon(x, z, 70, q);
       if (p.i < 0) return false;
@@ -101,6 +201,7 @@
       }
       sortie.push(lot);
     }
+    if (B.poste.sousbois && DENSITES[qualite] >= .55 && saison && saison.id === 'automne') sortie.push(...sousBois(c, terrain, limites, occupe, saison));
     construire.dernier = { arbres: arbres.length, lots: sortie.length };
     return sortie;
   }

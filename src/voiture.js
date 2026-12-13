@@ -141,6 +141,32 @@
     return (FORMES[nom] = f);
   }
   const deuxCotes = t => t.concat(C.miroir(t));
+  // Coupe une peau en deux selon le signe de f : [côté négatif, côté positif], bord franc, normales interpolées.
+  function couperPeau(triangles, f) {
+    const cotes = [[], []];
+    for (const t of triangles) {
+      const sommets = [0, 1, 2].map(i => ({ p: t[i], n: t[3 + i], d: f(t[i]) }));
+      for (const c of [0, 1]) {
+        const signe = c ? 1 : -1, poly = [];
+        for (let i = 0; i < 3; i++) {
+          const a = sommets[i], b = sommets[(i + 1) % 3];
+          if (a.d * signe >= 0) poly.push(a);
+          if (a.d * b.d < 0) {
+            const k = a.d / (a.d - b.d), m = (u, v) => u.map((x, j) => x + (v[j] - x) * k);
+            let n = a.n && b.n ? m(a.n, b.n) : null;
+            if (n) { const l = Math.hypot(...n) || 1; n = n.map(x => x / l); }
+            poly.push({ p: m(a.p, b.p), n, d: 0 });
+          }
+        }
+        if (poly.length < 3 || poly.every(q => q.d === 0)) continue;
+        for (let i = 1; i + 1 < poly.length; i++) {
+          const q = [poly[0], poly[i], poly[i + 1]];
+          cotes[c].push(q[0].n ? [q[0].p, q[1].p, q[2].p, q[0].n, q[1].n, q[2].n] : [q[0].p, q[1].p, q[2].p]);
+        }
+      }
+    }
+    return cotes;
+  }
   // Tête procédurale d'EMPRISE (copies exactes du commit 509b2ec) sous un casque intégral : la coque est ouverte
   // devant les yeux, avec une visière et le visage derrière. Le thorax propre à l'assise est construit plus bas ;
   // il remplace le torse filtré qui conservait des fragments de bras rigides et des bords ouverts.
@@ -512,6 +538,7 @@
   forme('fleche', creuserCellule(C.carene(S_FLECHE, { cotes: 28, pas: 5 })));
   const peauPontons = ouvrirPontons(creuserCellule(C.carene(S_PONTONS, { cotes: 28 })));
   forme('pontons', peauPontons);
+  { const [vive, claire] = couperPeau(peauPontons, p => p[0] + .22 + .45 * (p[1] - .30)); forme('robe-pontons-claire', claire); forme('robe-pontons-vive', vive); }
   // voi-6 : la bande suit la peau des pontons, décalée de 4 mm le long des normales (une carène à part, à
   // flancs presque droits, sortait jusqu'à 19 cm de la peau), coupée sous y0 + 0,07
   {
@@ -526,6 +553,10 @@
     const exterieur = C.carene(S_GOUTTE, { cotes: 28, pas: 5, ouverture: OUVERTURE });
     const peau = creuserCellule(exterieur);
     forme('goutte', peau);
+    // Robe d'exposition des maquettes : museau et flancs de cockpit clairs, capot de nez vif. La même peau, coupée
+    // net selon deux plans penchés ; aucune surface n'est doublée.
+    { const [reste, museau] = couperPeau(peau, p => p[0] - 1.74 + .42 * (p[1] - .45)), [flancs, capot] = couperPeau(reste, p => p[0] - .96 + .55 * (p[1] - .60));
+      forme('robe-goutte-claire', [...museau, ...flancs]); forme('robe-goutte-vive', capot); }
     // La doublure suit toute la vraie peau. Les anciennes cloisons en éventail fermaient la cavité
     // au niveau du ventre ; une peau intérieure complète les remplace sans trou vu depuis le siège.
     forme('goutte-dedans', peau.map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]));
@@ -864,6 +895,21 @@
       etriers.push(...plaque([[bx - .042, w.r - .055], [bx + .042, w.r - .055], [bx + .048, w.r + .055], [bx - .048, w.r + .055]], zi - .022, zi + .022));
     }
     forme('etriers-freins', etriers);
+    // Trains des maquettes (src/poste/train.js) : triangles ovales noirs, porte-moyeux, disques ventilés, soufflets.
+    // Les noms des pièces restent ceux d'avant : le train prend leur place, une pièce par matière et par essieu.
+    if (B.poste && B.poste.train) {
+      const av = B.poste.train.creer({ essieu: 'av', niveau: 0 }), ar = B.poste.train.creer({ essieu: 'ar', niveau: 0 });
+      const prendre = (liste, f) => liste.filter(f).flatMap(p => p.tri), etrier = p => /-etrier$/.test(p.nom);
+      // Le museau est plus étroit que la caisse de référence de la pièce : les attaches rentrent de 20 à 10 cm de l'axe.
+      const K = (.64 - .10) / (.64 - .20), rentrer = tri => tri.map(t => t.map((v, i) => i > 2 || Math.abs(v[2]) >= .64 ? v
+        : [v[0], v[1], Math.sign(v[2]) * (.64 - (.64 - Math.abs(v[2])) * K)]));
+      forme('basculeurs', rentrer(prendre(av, p => p.mat === 7)));
+      forme('triangles', rentrer(prendre(av, p => p.mat !== 7 && !etrier(p))));
+      forme('etriers-freins', prendre([...av, ...ar], etrier));
+      forme('suspension-arriere', prendre(ar, p => p.mat === 7 && !/soufflets$/.test(p.nom)));
+      forme('cardans-arriere', prendre(ar, p => /-soufflets$|-demi-arbre$/.test(p.nom)));
+      forme('freins-arriere', prendre(ar, p => p.mat !== 7 && !etrier(p) && !/-demi-arbre$/.test(p.nom)));
+    }
     // Un lot métallique lointain conserve plateau, arceau/renforts, mécanique et aile.
     // Il n'ajoute aucune instance selon le nombre de petits boulons ou de spires.
     forme('arriere-metal-simple', plateau.concat(arceau, renforts, bloc, boite, carterTri, sorties, mat, ailes, derives));
@@ -1001,10 +1047,14 @@
     // La peau lisse est découpée finement dans sa largeur pour porter des traces courbes. Les subdivisions
     // restent sur le même cylindre : aucune bosse, aucune surépaisseur, aucun pavé ajouté au slick neuf.
     const bande = [-1, -.78, -.43, -.16, .11, .39, .67, 1].map(f => [f * b, r - profondeur]);
-    const profil = segments >= 64 ? [[-h, JANTE_R + .009], [-h, r - .060], [-h + .007, r - .036], [-h + .021, r - .014],
+    // Flanc des maquettes : ventre à la cote, trois nervures circulaires, bourrelet rentré contre la jante.
+    const q0 = JANTE_R + .009, dq = r - .060 - q0;
+    const flanc = [[h - .011, q0], [h - .008, q0 + .010], [h - .0095, q0 + .014], [h - .004, q0 + dq * .34], [h - .0058, q0 + dq * .39],
+      [h - .0022, q0 + dq * .45], [h - .0002, q0 + dq * .68], [h - .0019, q0 + dq * .73], [h, q0 + dq * .80]];
+    const profil = segments >= 64 ? [...flanc.map(([y, q]) => [-y, q]), [-h, r - .060], [-h + .007, r - .036], [-h + .021, r - .014],
       [-h + .035, r - .003], [-b - .006, r], ...bande, [b + .006, r],
-      [h - .035, r - .003], [h - .021, r - .014], [h - .007, r - .036], [h, r - .060], [h, JANTE_R + .009],
-      [h - .009, JANTE_R + .005], [-h + .009, JANTE_R + .005]]
+      [h - .035, r - .003], [h - .021, r - .014], [h - .007, r - .036], [h, r - .060], ...flanc.slice().reverse(),
+      [h - .020, JANTE_R + .005], [-h + .020, JANTE_R + .005]]
       : [[-h, JANTE_R + .009], [-h, r - .060], [-h + .013, r - .026], [-b, r], [b, r], [h - .013, r - .026],
         [h, r - .060], [h, JANTE_R + .009], [h - .009, JANTE_R + .005], [-h + .009, JANTE_R + .005]];
     const faces = revolutionRoue(profil, segments);
@@ -1030,7 +1080,9 @@
     const lointains = SEGMENTS_ROUE.map((segments, niveau) => niveau >= 2 ? forme('pneu-' + essieu + '-' + niveau, pneu(r, w, segments, 'slicks')) : null);
     for (const type of ['slicks', 'inter', 'pluie', 'neige']) ROUES_FORMES[essieu][type] = SEGMENTS_ROUE.map((segments, niveau) => lointains[niveau] ||
       forme('pneu-' + essieu + (type === 'slicks' && niveau === 0 ? '' : '-' + type + '-' + niveau), pneu(r, w, segments, type)));
-    f.fut = SEGMENTS_ROUE.map((segments, n) => forme('jante-' + essieu + '-' + n, revolutionRoue([
+    // Roue des maquettes (src/poste/roue.js) ; sans elle, la jante d'origine reste entière.
+    const modele = B.poste && B.poste.roue, ancienne = modele ? () => null : forme;
+    f.fut = SEGMENTS_ROUE.map((segments, n) => ancienne('jante-' + essieu + '-' + n, revolutionRoue([
       [-h - .005, .155], [-h - .004, .174], [-h + .006, .174], [-h + .013, .158],
       [h - .013, .158], [h - .006, .174], [h + .004, .174], [h + .005, .155]].map(([y, q]) => [y, q * JANTE_K]), segments)));
     f.rayons = SEGMENTS_ROUE.map((segments, n) => {
@@ -1043,14 +1095,19 @@
           ({ x: x * JANTE_K, y0: cote * (h - creux) - .008, y1: cote * (h - creux) + .008, l, n: 2, z }));
         tris.push(...C.transformer(C.carene(sections, { cotes: n < 2 ? 8 : 6, pas: n < 2 ? 2 : 1 }), [[ca, 0, sa], [0, 1, 0], [-sa, 0, ca]]));
       }
-      return forme('rayons-' + essieu + '-' + n, tris);
+      return ancienne('rayons-' + essieu + '-' + n, tris);
     });
     // Axe aminci dans l'ombre, écrous arrondis aux extrémités. Le cylindre argenté qui traversait toute
     // la largeur donnait une barre blanche dans le creux de la roue, particulièrement depuis le cockpit.
-    f.moyeu = SEGMENTS_ROUE.map((segments, n) => forme('moyeu-roue-' + essieu + '-' + n, revolutionRoue([
+    f.moyeu = SEGMENTS_ROUE.map((segments, n) => ancienne('moyeu-roue-' + essieu + '-' + n, revolutionRoue([
       [-h - .010, .012], [-h - .010, .025], [-h - .006, .034], [-h + .007, .038], [-h + .025, .035],
       [-h + .037, .023], [h - .037, .023], [h - .025, .035], [h - .007, .038], [h + .006, .034],
       [h + .010, .025], [h + .010, .012]], [32, 24, 16, 12][n])));
+    // Jante profonde, six branches galbées, lèvre usinée, écrou central.
+    const niveaux = modele && [0, 1, 2].map(niveau => modele.creer({ essieu, niveau }));
+    if (niveaux) for (const [nom, choix] of [['fut', /-jante$/], ['rayons', /-branche-|-moyeu$/], ['moyeu', /-levres$|-ecrou-/]])
+      f[nom] = [0, 1, 2, 2].map((niveau, n) => forme({ fut: 'jante-', rayons: 'rayons-', moyeu: 'moyeu-roue-' }[nom] + essieu + '-' + n,
+        niveaux[niveau].filter(p => choix.test(p.nom)).flatMap(p => p.tri)));
     f.bague = SEGMENTS_ROUE.map((segments, n) => {
       const tris = [];
       for (const cote of [-1, 1]) {
@@ -1222,38 +1279,43 @@
     // Carrosserie : quille de nez, épaules distinctes des pontons ouverts, carénage du cockpit en goutte sur
     // l'axe, capot moteur, saute-vent en bulle teintée. Filet et bande basse de la seconde couleur.
     const L = (nom, mat, color, extra) => P(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, mat, color, extra);
-    Moy(L('quille', EMAIL_CAISSE, email1));
-    Moy(L('fleche', EMAIL_CAISSE, email1));
-    Moy(L('pontons', EMAIL_CAISSE, email1));
+    const robe = livree.robe === 'exposition' && FORMES['robe-goutte-claire'], E1 = robe ? email2 : email1, E2 = robe ? email1 : email2;
+    Moy(L('quille', EMAIL_CAISSE, E1));
+    Moy(L('fleche', EMAIL_CAISSE, E1));
+    if (robe) { Moy(L('robe-pontons-claire', EMAIL_CAISSE, email2)); Moy(L('robe-pontons-vive', EMAIL_CAISSE, email1)); }
+    else Moy(L('pontons', EMAIL_CAISSE, email1));
     Moy(L('pontons-conduits', MAT, [.025, .027, .030]));
     L('pontons-radiateurs', METAL_MAT, [.12, .13, .14]);
-    Moy(L('pontons-grilles', EMAIL_CAISSE, email1));
+    Moy(L('pontons-grilles', EMAIL_CAISSE, E1));
     L('pontons-joints', MAT, [.07, .055, .05]);
-    Moy(L('bande', EMAIL_CAISSE, email2));
+    Moy(L('bande', EMAIL_CAISSE, E2));
     L('filet', EMAIL_CAISSE, email2);
-    Moy(L('goutte', EMAIL_CAISSE, email1));
+    if (robe) { Moy(L('robe-goutte-claire', EMAIL_CAISSE, email2)); Moy(L('robe-goutte-vive', EMAIL_CAISSE, email1)); }
+    else Moy(L('goutte', EMAIL_CAISSE, email1));
     L('goutte-dedans', MAT, c1.map(v => v * .22));
     L('jonc', PLASTIQUE, NOIR);
     const surfaceVerre = { id: livree.numero || 0, vitesse: 0, mouillage: 0 };
-    Moy(L('bulle', METAL_MAT, [.30, .50, .86], { fx: true, alpha: .3, surfaceVerre }));
+    // Saute-vent fumé des maquettes.
+    Moy(L('bulle', METAL_MAT, B.poste ? [.040, .034, .028] : [.30, .50, .86], { fx: true, alpha: B.poste ? .58 : .3, surfaceVerre }));
     Moy(L('fond-plat', CARBONE_TISSE, CARBONE));
-    Moy(L('moteur', EMAIL_CAISSE, email1, AR()));
+    Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
     Moy(L('moteur-dedans', MAT, [.08, .075, .07], AR()));
     L('capot-bord', EMAIL_CAISSE, email1, AR());
-    Moy(L('arceau', METAL_MAT, ARGENT, AR()));
-    Moy(L('arceau-renforts', METAL_MAT, ARGENT, AR()));
+    Moy(L('arceau', robe ? PLASTIQUE : METAL_MAT, robe ? NOIR : ARGENT, AR()));
+    Moy(L('arceau-renforts', robe ? PLASTIQUE : METAL_MAT, robe ? NOIR : ARGENT, AR()));
     Moy(L('plateau-arriere', METAL_MAT, [.58, .60, .63], AR()));
     L('plateau-details', METAL_MAT, [.48, .50, .52], AR());
     L('basculeurs', MAT, NOIR);
-    L('triangles', METAL_MAT, SOMBRE);
+    const trains = B.poste && B.poste.train;
+    L('triangles', trains ? MAT : METAL_MAT, trains ? [.085, .082, .077] : SOMBRE);
     // Aile avant bi-plan profilée + mâts carbone et dérives sculptées.
-    Moy(L('aileron-avant', METAL_MAT, [.84, .85, .87]));
-    Moy(L('derives-avant', CARBONE_TISSE, CARBONE));
-    L('etriers-freins', LAQUE, [.76, .09, .07]);
+    Moy(L('aileron-avant', robe ? EMAIL_CAISSE : METAL_MAT, robe ? email2 : [.84, .85, .87]));
+    Moy(L('derives-avant', robe ? EMAIL_CAISSE : CARBONE_TISSE, robe ? email2 : CARBONE));
+    L('etriers-freins', robe ? MAT : LAQUE, robe ? [.05, .048, .045] : [.76, .09, .07]);
     // Cuve, coque, jonc et saute-vent sont identiques depuis le siège et depuis l'extérieur.
     Moy(L('cuve', METAL_MAT, [.27, .28, .29]));
     Moy(L('assise-pilote', ALCANTARA, [.23, .035, .027]));
-    Moy(L('siege-dossier', ALCANTARA, [.23, .035, .027]));
+    Moy(L('siege-dossier', ALCANTARA, robe ? [.030, .028, .026] : [.23, .035, .027]));
     L('siege-stries', ALCANTARA, [.19, .025, .020]);
     L('siege-coutures', ALCANTARA, [.31, .055, .042]);
     L('harnais-poses', SANGLE, [.60, .045, .025]);
@@ -1274,9 +1336,9 @@
       Moy(P('sphere', [.018, .914, 0], [.272, .33, .276], LAQUE, casque, tetePilote));
       Moy(P('box', [.13, .920, 0], [.07, .07, .2], METAL_MAT, [.05, .06, .09], tetePilote));
     }
-    L('suspension-arriere', CARBONE_TISSE, CARBONE, AR());
-    L('cardans-arriere', METAL_MAT, SOMBRE, AR());
-    L('freins-arriere', METAL_MAT, ACIER, AR());
+    L('suspension-arriere', trains ? MAT : CARBONE_TISSE, trains ? NOIR : CARBONE, AR());
+    L('cardans-arriere', trains ? MAT : METAL_MAT, trains ? [.022, .021, .020] : SOMBRE, AR());
+    L('freins-arriere', trains ? MAT : METAL_MAT, trains ? [.085, .082, .077] : ACIER, AR());
     L('ressorts-arriere', METAL_MAT, ACIER, AR());
     L('amortisseurs-arriere', PEINTURE, [.42, .09, .06], AR());
     // Numéro : grand chiffre penché, posé directement sur la caisse (lisible de face) et sur les flancs des pontons.
@@ -1324,8 +1386,8 @@
     const feuStop = Moy(L('feu-stop-lentille', LAQUE, STOP_ETEINT, AR({ feuStop: true })));
     simples.push(feuStop);
     Moy(L('mat-aileron', CARBONE_TISSE, CARBONE, AR()));
-    Moy(L('aileron-arriere', METAL_MAT, [.84, .85, .87], AR()));
-    Moy(L('derives-arriere', CARBONE_TISSE, CARBONE, AR()));
+    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : METAL_MAT, robe ? email2 : [.84, .85, .87], AR()));
+    Moy(L('derives-arriere', robe ? EMAIL_CAISSE : CARBONE_TISSE, robe ? email1 : CARBONE, AR()));
     L('ailerons-levres', METAL_MAT, [.64, .65, .67], AR());
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
@@ -1349,8 +1411,9 @@
       // Jantes sombres des maquettes : magnésium bruni, moyeu acier.
       Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
       Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
-      Moy(pieceRoue(jante.moyeu, METAL_MAT, [.20, .195, .185]));
-      pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
+      Moy(pieceRoue(jante.moyeu, B.poste && B.poste.roue ? 1.125 : METAL_MAT, [.26, .25, .235]));
+      // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
+      if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
       const valve = FORMES['valve-roue'];
       P(valve.nom, [w.x, w.r, w.z], valve.taille, MAT, [.20, .18, .13],

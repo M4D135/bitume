@@ -293,7 +293,7 @@ async function mesurerRouteSansFin(sc) {
       const t = instantanes[i + 1] - instantanes[0];
       if (t >= b.t - 200 && t <= b.t + 1500) voisins.push(dt[i]);
     }
-    b.voisins = stats(voins);
+    b.voisins = stats(voisins);
   }
   const seance = (lecture && lecture.seance) || {};
   return {
