@@ -221,6 +221,24 @@ verifier('scène intégrée : cadre, rayon de vue, sélection et cache sur deux 
         for (const p of pneus) p.state = { active: p.tyre === choisi };
         const camera = { pos: [-674.8, .91, 10.04], yaw: -.23, pitch: -.035, roll: .3, fov }, objets = [];
         assert.equal(scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), true);
+        const cercles = objets.filter(o => o.fvPneuSelection), cercle = cercles[0], support = pneus.find(p => p.tyre === choisi);
+        assert.equal(cercles.length, 1, 'un seul anneau pour le pneu sélectionné');
+        assert.equal(cercle.fvPneuSelection, choisi); assert.equal(cercle.shape, P.anneau().nom);
+        assert.equal(cercle.mat, 17); assert.equal(cercle.emissive, 3); assert.equal(cercle.overlay, true);
+        assert.equal(enregistres.get(cercle.shape), P.anneau().tri, 'le tore est enregistré avant le dessin');
+        const centreCercle = G.projeter(cercle.p, camera, vue), rotationCercle = rotation(cercle.r);
+        proche(centreCercle[0], support.x + support.width / 2, 1e-7);
+        proche(centreCercle[1], support.y + support.height - 16 * echelle, 1e-7);
+        const minimumCercle = [Infinity, Infinity, Infinity], maximumCercle = [-Infinity, -Infinity, -Infinity];
+        for (const tri of P.anneau().tri) for (const v of tri.slice(0, 3)) {
+          const point = transformer(rotationCercle, v.map((x, k) => x * cercle.s[k])).map((x, k) => x + cercle.p[k]);
+          const q = G.projeter(point, camera, vue);
+          for (let k = 0; k < 3; k++) { minimumCercle[k] = Math.min(minimumCercle[k], q[k]); maximumCercle[k] = Math.max(maximumCercle[k], q[k]); }
+        }
+        assert.ok(minimumCercle[0] >= support.x - 12 * echelle - 1 && maximumCercle[0] <= support.x + support.width + 12 * echelle + 1);
+        assert.ok(minimumCercle[1] >= support.y + support.height - 32 * echelle - 1 && maximumCercle[1] <= support.y + support.height + 1,
+          'l’ellipse reste au pied du pneu, au-dessus du libellé');
+        assert.ok(minimumCercle[2] > .012, 'le tore reste devant le plan proche');
         let bordPrecedent = -Infinity, triangles = 0;
         for (const p of pneus) {
           const modele = catalogue[p.tyre], noms = new Map(modele.parties.map(f => [f.nom, f]));
@@ -254,19 +272,7 @@ verifier('scène intégrée : cadre, rayon de vue, sélection et cache sur deux 
           if (fov < 71) assert.ok(max[1] - min[1] > (p.tyre === choisi ? 210 : 185) * echelle, 'agrandissement de la sélection');
         }
         assert.equal(triangles, P.compter().pneus.triangles);
-        const anneaux = objets.filter(o => o.fvPneuSelection), pied = pneus.find(p => p.tyre === choisi);
-        assert.equal(anneaux.length, 1, 'un seul anneau, sous le pneu sélectionné');
-        const anneau = anneaux[0];
-        assert.equal(anneau.fvPneuSelection, choisi); assert.equal(anneau.shape, P.anneau().nom);
-        assert.ok(enregistres.has(anneau.shape));
-        const matriceAnneau = rotation(anneau.r);
-        for (const tri of P.anneau().tri) for (const point of tri.slice(0, 3)) {
-          const monde = transformer(matriceAnneau, point.map((v, k) => v * anneau.s[k])).map((v, k) => v + anneau.p[k]);
-          const q = G.projeter(monde, camera, vue);
-          assert.ok(q[0] > pied.x - 25 * echelle && q[0] < pied.x + 199 * echelle, 'anneau contenu dans le label');
-          assert.ok(q[1] > pied.y + pied.height - 34 * echelle && q[1] < pied.y + pied.height + echelle, 'anneau au pied sans masquer le libellé');
-          assert.ok(q[2] > .012, 'anneau devant le plan proche');
-        }
+        assert.equal(triangles + P.anneau().triangles, P.compter().triangles, 'une instance du tore dans le budget de cette scène');
         const repetes = []; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets: repetes });
         assert.deepEqual(repetes, objets, 'pose et géométrie stables entre deux images sans changement');
       }

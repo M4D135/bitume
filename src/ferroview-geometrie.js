@@ -441,7 +441,7 @@
   // métrique du circuit. Les données ci-dessus restent intactes. Cette copie
   // explicite accentue relief, chaussée et arbres ; aucune donnée de course ne
   // passe dans le sens inverse. Le Worker réalise aussi les raccords de terrain.
-  function presentationCircuit(c, ile) {
+  function presentationCircuit(c, ile, decor = null) {
     const trace = traceCircuit(c), largeur = Math.max(ile.bornes[1][0] - ile.bornes[0][0], ile.bornes[1][2] - ile.bornes[0][2]);
     const sommets = new Map(), faces = [];
     for (let i = 0; i < ile.stats.trianglesSol * 18; i += 18) {
@@ -511,25 +511,87 @@
       }
       tranche.push(face(...triangle));
     }
+    // Choisir après le calcul de la chaussée permet de conserver de vraies
+    // couronnes lisibles. L'ancien prélèvement de 128 arbres en éliminait
+    // ensuite une grande partie, et amincissait les autres sur X/Z à .68.
+    // Le décor optionnel est seulement lu ; le chemin sans décor reste utile
+    // aux caches anciens et aux contrôles synthétiques de la miniature.
+    const sourcesArbres = [];
+    if (decor?.lots) for (const lot of decor.lots) for (const a of lot.objets || []) {
+      if (!a.shape?.startsWith('arbre-') || !a.p || !a.s) continue;
+      sourcesArbres.push({ ...a, p: a.p.map((v, k) => (v - ile.origine[k]) * ile.unite),
+        s: a.s.map(v => v * ile.unite), r: a.r?.slice() || [0, 0, 0], color: a.color?.slice() || [.16, .23, .08] });
+    }
+    if (!sourcesArbres.length) sourcesArbres.push(...ile.arbres);
     const groupes = new Map();
-    for (const a of ile.arbres) {
+    for (const a of sourcesArbres) {
       const cle = a.p[0] + '/' + a.p[2];
       if (!groupes.has(cle)) groupes.set(cle, []);
-      groupes.get(cle).push(a);
+      const groupe = groupes.get(cle);
+      if (!groupe.some(o => o.shape === a.shape) && groupe.length < 3) groupe.push(a);
     }
     const hauteurs = [...groupes.values()].map(g => g[0].s[1]).sort((a, b) => a - b);
-    const facteurArbres = hauteurs.length ? borne(largeur * .065 / hauteurs[Math.floor(hauteurs.length / 2)], 1, 44) : 1;
-    const finesseArbres = .68;
-    const arbres = []; let arbresVisibles = 0, hauteurMin = Infinity, hauteurMax = 0;
+    const facteurArbres = hauteurs.length ? borne(largeur * .075 / hauteurs[Math.floor(hauteurs.length / 2)], 1, 44) : 1;
+    const finesseArbres = 1, budgetArbres = 192, budgetTrianglesArbres = 2400000, mesuresFormes = new Map();
+    // Le rayon vient des sommets du modèle réellement dessiné, pas du cube
+    // vide qui l'entoure. Il est invariant par le lacet conservé ci-dessous.
+    // Sans catalogue botanique, la demi-diagonale fournit une borne prudente.
+    const mesureArbre = o => {
+      const shape = o.shape.replace('-proche-low', '-proche-medium'), x = o.s[0] / o.s[1], z = o.s[2] / o.s[1];
+      const cle = shape + '/' + x.toFixed(7) + '/' + z.toFixed(7);
+      if (!mesuresFormes.has(cle)) {
+        const m = shape.match(/^arbre-(.+)-(proche|loin)-(low|medium|high)(?:-v(\d+))?-(bois|feuillage|clair)$/);
+        let rayon = .5 * Math.hypot(x, z), triangles = null;
+        if (m && B.botanique?.ESSENCES?.includes(m[1]) && B.botanique.forme) {
+          const forme = B.botanique.forme(m[1], m[2] === 'loin', m[3], m[5], Number(m[4]) || 0);
+          rayon = 0; triangles = forme.length;
+          for (const t of forme) for (let i = 0; i < 3; i++) rayon = Math.max(rayon, Math.hypot(t[i][0] * x, t[i][2] * z));
+        }
+        mesuresFormes.set(cle, { rayon, triangles });
+      }
+      const m = mesuresFormes.get(cle);
+      return { shape, rayon: m.rayon * o.s[1], triangles: m.triangles };
+    };
+    const candidats = [];
     for (const groupe of groupes.values()) {
-      const a = groupe[0], libre = procheRoute(a.p).d - demiBord - largeur * .0015;
-      const facteur = Math.min(facteurArbres, Math.max(0, libre) * 2.1 / (Math.max(a.s[0], a.s[2]) * finesseArbres));
-      const h = a.s[1] * facteur, y = solA(a.p);
-      if (!Number.isFinite(y) || h < largeur * .013) continue;
-      arbresVisibles++; hauteurMin = Math.min(hauteurMin, h); hauteurMax = Math.max(hauteurMax, h);
-      for (const o of groupe) arbres.push({ ...o, shape: o.shape.replace('-proche-low', '-proche-medium'),
-        p: [o.p[0], y + h * .5, o.p[2]], s: o.s.map((v, k) => v * facteur * (k === 1 ? 1 : finesseArbres)), r: [0, o.r?.[1] || 0, 0],
-        color: o.color.slice(), piedPresentation: y, facteurPresentation: facteur });
+      const a = groupe[0], y = solA(a.p);
+      if (!Number.isFinite(y)) continue;
+      const mesures = groupe.map(mesureArbre), rayon = Math.max(...mesures.map(m => m.rayon));
+      const distance = procheRoute(a.p).d, libre = distance - demiBord - largeur * .0015;
+      const facteur = Math.min(facteurArbres, Math.max(0, libre) * .92 / Math.max(1e-9, rayon));
+      const h = a.s[1] * facteur;
+      if (h < largeur * .024) continue;
+      candidats.push({ groupe, mesures, y, facteur, h, rayon: rayon * facteur, distance,
+        triangles: mesures.every(m => m.triangles !== null) ? mesures.reduce((n, m) => n + m.triangles, 0) : null,
+        voisin: Infinity, choisi: false });
+    }
+    const arbres = []; let arbresVisibles = 0, hauteurMin = Infinity, hauteurMax = 0, trianglesArbres = 0, formesArbresInconnues = 0;
+    // La sélection garde les grands houppiers et répartit leurs empreintes.
+    // Les couronnes peuvent se rejoindre ; les centres ne sont jamais inventés
+    // ni déplacés, et leur cercle reste hors de l'emprise de la chaussée.
+    while (arbresVisibles < budgetArbres) {
+      let meilleur = null, score = -Infinity;
+      for (const candidat of candidats) {
+        if (candidat.choisi || candidat.voisin < .18 || candidat.triangles !== null && trianglesArbres + candidat.triangles > budgetTrianglesArbres) continue;
+        const q = candidat.rayon * candidat.rayon * (.2 + .8 * Math.min(1, candidat.voisin * candidat.voisin));
+        if (q > score) { meilleur = candidat; score = q; }
+      }
+      if (!meilleur) break;
+      meilleur.choisi = true; arbresVisibles++;
+      const { groupe, mesures, y, facteur, h, rayon, distance } = meilleur;
+      hauteurMin = Math.min(hauteurMin, h); hauteurMax = Math.max(hauteurMax, h);
+      if (meilleur.triangles === null) formesArbresInconnues += groupe.length; else trianglesArbres += meilleur.triangles;
+      for (let i = 0; i < groupe.length; i++) {
+        const o = groupe[i];
+        arbres.push({ ...o, shape: mesures[i].shape, p: [o.p[0], y + h * .5, o.p[2]], s: o.s.map(v => v * facteur),
+          r: [0, o.r?.[1] || 0, 0], color: o.color.slice(), piedPresentation: y, facteurPresentation: facteur,
+          rayonPresentation: rayon, distanceChausseePresentation: distance, margeChausseePresentation: demiBord });
+      }
+      const p = groupe[0].p;
+      for (const candidat of candidats) if (!candidat.choisi) {
+        const q = candidat.groupe[0].p;
+        candidat.voisin = Math.min(candidat.voisin, Math.hypot(p[0] - q[0], p[2] - q[2]) / (rayon + candidat.rayon));
+      }
     }
     const toutes = [...sommets.values(), ...tranche.flatMap(t => t.slice(0, 3)), ...route.flatMap(t => t.slice(0, 3)),
       ...arbres.flatMap(a => Array.from({ length: 8 }, (_, i) => a.p.map((v, k) => v + (i & (1 << k) ? .5 : -.5) * a.s[k])))];
@@ -559,7 +621,9 @@
       route: aplatir(route), bordures: aplatir(bordures), socle: aplatir(socle), arbres, points, pointsCadrage: [...supports], bornes,
       stats: { interpretation: 'maquette de présentation', echelleAltitude: altitude, facteurArbres, arbres: arbresVisibles,
         hauteurArbresMin: arbresVisibles ? hauteurMin : 0, hauteurArbresMax: hauteurMax, largeurChaussee: demiRoute * 2,
-        sourceMetriqueConservee: true, trianglesSol: faces.length, normalesTerrain: 'continues', finesseArbres } };
+        sourceMetriqueConservee: true, trianglesSol: faces.length, normalesTerrain: 'continues', finesseArbres,
+        budgetArbres, candidatsArbres: groupes.size, arbresAdmissibles: candidats.length, objetsArbres: arbres.length,
+        trianglesArbres: formesArbresInconnues ? null : trianglesArbres, budgetTrianglesArbres, formesArbresInconnues } };
   }
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {

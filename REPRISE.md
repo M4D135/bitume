@@ -1,5 +1,17 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — FerroView : transmission à Claude avant réglage Metal
+
+0.2.477 transmet les derniers changements déjà préparés : modèle de voiture
+natif sans partition ni retouche de matière, livrée claire, pilote assis et
+boisement de miniature choisi dans le décor réel complet. À partir de ce lot,
+**Claude possède `ferroview-scene.js` et `ferroview-decor.js`**. Notre suite porte
+sur UI, CSS, géométrie des rubans et pneus. Conserver le retrait de Larche déjà
+réalisé par Claude dans sa base. Le cadrage 476 reste inchangé.
+Passation : `docs/design/ferroview-20261213/PASSATION-CLAUDE.md`.
+Rapport : `docs/design/ferroview-20261213/rapports/07-fusee/RAPPORT.md`.
+La conformité visuelle n’est toujours pas acquise ; aucune fusion ni mise en ligne ici.
+
 ## 13 décembre 2026 — FerroView : reconstruction d’ensemble en qualification
 
 Suite au refus explicite de la fidélité de 0.2.475, un nouveau candidat reprend

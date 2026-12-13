@@ -47,7 +47,7 @@ verifier('le registre est explicite et idempotent pour chaque renderer', () => {
   for (const [nom, faces] of second) assert.equal(hash(faces), hash(privees.get(nom)));
 });
 
-verifier('les six maillages sont bornés dans le cube unité et tous leurs windings suivent les normales', () => {
+verifier('les quatre maillages sont bornés dans le cube unité et tous leurs windings suivent les normales', () => {
   for (const [nom, faces] of privees) {
     assert.ok(faces.length > 0);
     for (const t of faces) {
@@ -82,12 +82,12 @@ verifier('toutes les instances utilisent le catalogue et le budget déclaré cou
   }
   assert.equal(objets.length, D.BUDGET.objets);
   assert.equal(arbres.size, D.BUDGET.arbres);
-  assert.ok(arbres.size >= 96 && arbres.size <= 120);
+  assert.ok(arbres.size >= 160 && arbres.size <= 190);
   assert.equal(objetsArbres, D.BUDGET.objetsArbres);
   assert.equal(trianglesArbres, D.BUDGET.trianglesArbres);
   assert.equal(triangles - trianglesArbres, D.BUDGET.trianglesDecor);
   assert.equal(triangles, D.BUDGET.trianglesTotal);
-  assert.ok(triangles < 400000, 'plafond de la scène privée, avant passes supplémentaires');
+  assert.ok(triangles < 600000, 'plafond de la scène privée, avant nappes et passes supplémentaires');
 });
 
 verifier('les constructions sont déterministes, indépendantes et ne retouchent pas les formes enregistrées', () => {
@@ -101,26 +101,47 @@ verifier('les constructions sont déterministes, indépendantes et ne retouchent
   assert.equal(appels, appelsAvant, 'construire ne réenregistre rien après create');
 });
 
-verifier('la route est un seul ruban sans fente, remis en mètres à la hauteur de la voiture', () => {
-  const o = objets.find(o => o.shape === 'ferroview-decor-route');
-  const faces = privees.get(o.shape).map(t => t.slice(0, 3).map(p => p.map((v, k) => o.p[k] + v * o.s[k])));
-  const cle = p => p.map(v => v.toFixed(7)).join(','), sommets = new Set(), aretes = new Map();
-  for (const t of faces) {
-    for (const p of t) { proche(p[1], 0); sommets.add(cle(p)); }
-    assert.ok(cross(sub(t[1], t[0]), sub(t[2], t[0]))[1] > 0);
-    for (let i = 0; i < 3; i++) {
-      const a = cle(t[i]), b = cle(t[(i + 1) % 3]), k = a < b ? a + '/' + b : b + '/' + a;
-      aretes.set(k, (aretes.get(k) || 0) + 1);
+const nappes = D.nappes();
+verifier('route, bas-côtés, vibreurs et colline sont des nappes au format de la course, sans index perdu', () => {
+  assert.equal(nappes.length, D.BUDGET.nappes);
+  assert.equal(nappes.reduce((s, n) => s + n.indices.length / 3, 0), D.BUDGET.trianglesNappes);
+  for (const n of nappes) {
+    assert.equal(n.vertexTint, 'smooth', 'teinte continue : sans elle, la route redevient un damier');
+    assert.equal(n.sommets.length % 13, 0);
+    assert.ok(n.sommets.every(Number.isFinite) && n.rayon > 0 && n.centre.every(Number.isFinite));
+    assert.ok(n.indices.every(i => i < n.sommets.length / 13));
+    for (let i = 0; i < n.sommets.length; i += 13) {
+      proche(Math.hypot(n.sommets[i + 3], n.sommets[i + 4], n.sommets[i + 5]), 1, .02);
+      for (let k = 10; k < 13; k++) assert.ok(n.sommets[i + k] >= 0 && n.sommets[i + k] < 1, 'pigment linéaire borné');
     }
   }
-  assert.equal(faces.length, D.BUDGET.sectionsRoute * 2);
-  assert.equal(sommets.size, (D.BUDGET.sectionsRoute + 1) * 2);
-  assert.ok([...aretes.values()].every(n => n === 1 || n === 2), 'aucune arête multiple');
-  assert.equal([...aretes.values()].filter(n => n === 1).length, D.BUDGET.sectionsRoute * 2 + 2, 'seul le périmètre est ouvert');
-  const points = faces.flat();
-  assert.ok(Math.min(...points.map(p => p[2])) < -45, 'virage profond');
-  assert.ok(Math.max(...points.map(p => p[0])) - Math.min(...points.map(p => p[0])) > 190, 'la pose rétablit les mètres');
-  for (const z of [-5.3, 5.3]) assert.ok(points.some(p => Math.abs(p[0]) < 1e-8 && Math.abs(p[2] - z) < 1e-8), 'tangente et largeur à la voiture');
+  assert.equal(hash(nappes.map(n => [...n.sommets])), hash(D.nappes().map(n => [...n.sommets])), 'nappes déterministes');
+});
+
+verifier('la route est continue, plate sous la voiture et tourne au loin', () => {
+  const route = nappes[0], points = [];
+  for (let i = 0; i < route.sommets.length; i += 13) { points.push([...route.sommets.slice(i, i + 3)]); proche(route.sommets[i + 1], 0); proche(route.sommets[i + 9], 21.125); }
+  for (let i = 0; i < route.indices.length; i += 3) {
+    const t = [0, 1, 2].map(k => points[route.indices[i + k]]);
+    assert.ok(cross(sub(t[1], t[0]), sub(t[2], t[0]))[1] > 0, 'face tournée vers le haut');
+  }
+  const x = points.map(p => p[0]), z = points.map(p => p[2]);
+  assert.ok(Math.max(...x) - Math.min(...x) > 150 && Math.min(...z) < -35, 'longueur et virage profond');
+  const ici = points.filter(p => Math.abs(p[0]) < .4).map(p => p[2]);
+  assert.ok(Math.max(...ici) > 1.3 && Math.min(...ici) < -6, 'la voiture, large de deux mètres, tient sur la chaussée');
+});
+
+verifier('la forêt de l’île évite la chaussée, reste sur le sol et rend le pourtour', () => {
+  // Deux facettes formant un carré de côté 1 ; chaussée au milieu.
+  const s = p => [...p, 0, 1, 0], sol = new Float32Array([[0, 0, 0], [0, 0, 1], [1, 0, 1], [0, 0, 0], [1, 0, 1], [1, 0, 0]].flatMap(s));
+  const route = Array.from({ length: 41 }, (_, i) => [i / 40, 0, .5]), f = D.boiser(sol, route, 1);
+  assert.ok(f.arbres.length > 200);
+  for (const a of f.arbres) {
+    assert.ok(a.p[0] >= 0 && a.p[0] <= 1 && a.p[2] >= 0 && a.p[2] <= 1 && Math.abs(a.p[1]) < 1e-9);
+    assert.ok(Math.abs(a.p[2] - .5) > .026, 'aucun arbre sur la route');
+  }
+  assert.equal(f.pourtour.length, 4, 'la diagonale partagée n’est pas un bord');
+  assert.equal(hash(f), hash(D.boiser(sol, route, 1)));
 });
 
 verifier('les normales retrouvent la pente physique après les échelles non uniformes des nappes', () => {
@@ -141,7 +162,7 @@ verifier('palette et ambiance restent des valeurs privées sans mutation ni remp
   const source = [.68, .30, .075], arbres = objets.filter(o => o.ombreFerroview);
   assert.ok(arbres.length > 0);
   for (const o of arbres) {
-    assert.ok(o.ombreFerroview >= .25 && o.ombreFerroview <= .65);
+    assert.ok(o.ombreFerroview >= .05 && o.ombreFerroview <= .65);
     assert.deepEqual(propre(D.teinte(o, source, 'ete')), source);
     const automne = D.teinte(o, source, 'automne');
     assert.ok(automne.every((v, k) => v > 0 && v < source[k]));

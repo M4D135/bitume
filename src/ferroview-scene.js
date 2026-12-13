@@ -17,8 +17,8 @@
   // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
   const ETALONNAGE = 'brightness(1.28) contrast(1.13) saturate(1.04)';
   // Crépuscule couvert des maquettes Conditions et Pause : horizon orange sous des nuages mauves, sol mouillé.
-  const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-.80, .105, -.42], sunColor: [3.1, 1.25, .36], ambient: [.235, .185, .190],
-    skyTop: [.30, .205, .270], skyBottom: [1.55, .62, .26], fog: [.34, .165, .115], fogDensity: .0022, night: 0 });
+  const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-.80, .105, -.42], sunColor: [2.5, 1.05, .34], ambient: [.185, .168, .178],
+    skyTop: [.150, .108, .170], skyBottom: [.80, .30, .125], fog: [.25, .155, .150], fogDensity: .0011, night: 0 });
   const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
@@ -39,7 +39,7 @@
         const decor = B.decor.construire(e.data.circuit, { qualite:'low', organique:true, arbres:2600, vegetation:false,
           batiments:false, public:false, herbierWasm:false, matieres:false, decorCinema:true, horizon:'couloir', saison:'ete' });
         const ile = B.ferroviewGeometrie.ileCircuit(e.data.circuit, decor);
-        ile.presentation = B.ferroviewGeometrie.presentationCircuit(e.data.circuit, ile);
+        ile.presentation = B.ferroviewGeometrie.presentationCircuit(e.data.circuit, ile, decor);
         ile.stats.preparationMs = performance.now() - debut;
         self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer, ...['sol','tranche','route','bordures','socle'].map(n => ile.presentation[n].buffer)]);
       } catch (e) { self.postMessage({ erreur: String(e && e.message || e) }); }
@@ -157,9 +157,9 @@
     const cacheIles = new Map();
     let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
     let etatIle = { statut: 'attente', cache: 0 };
-    // Voiture d'exposition : le contrat existant du modèle garde le siège et
-    // le harnais, sans occupant. Cet état appartient uniquement à ce décor.
-    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: true } };
+    // Fusée du jeu, avec la pose assise fournie par le modèle natif. Cet état
+    // immobile appartient uniquement au décor ; aucune pose n'est reconstruite ici.
+    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
     function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
     doc?.addEventListener?.('visibilitychange', visibilite);
@@ -437,6 +437,9 @@
       }
       const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
       if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
+      const axesVoile = geometrie.axes(camera);
+      liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axesVoile.forward[k] * .9), s: [3, 2, .01], r: geometrie.angles([axesVoile.right, axesVoile.up, axesVoile.forward.map(v => -v)]),
+        fx: true, alpha: .56, color: [.030, .022, .017], emissive: .4, fog: 0, outdoor: true });
       if (miniature) {
         for (const [partie, mat, color] of [['sol', 25, [.060, .066, .022]], ['tranche', 17, [.125, .098, .078]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
@@ -512,13 +515,15 @@
     }
     function prendre(renderer, etat) {
       if (!decor) decor = decorPresentation();
-      const change = conditions(etat);
+      const change = conditions(etat), vallee = etat.ecran === 'preparation' && Number(etat.etape) === 1;
+      const monde = vallee ? decor.filter(o => !o.horsVallee) : decor;
       if (proprietaire && moteur === renderer) {
-        if (change) renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
+        if (valleePresentee !== vallee) { valleePresentee = vallee; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
+        else if (change) renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
         return;
       }
-      renderer.setNappes(B.ferroviewDecor?.nappes?.() || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
-      renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
+      valleePresentee = vallee; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
+      renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
       renderer.resize(etat.profil?.rendu?.resolution || 'high');
       moteur = renderer; proprietaire = true;
     }
@@ -568,7 +573,7 @@
       moteur = null;
       return true;
     }
-    let toileEtalonnee = null;
+    let toileEtalonnee = null, valleePresentee = null;
     function etalonner(toile) {
       if (toileEtalonnee && toileEtalonnee !== toile) toileEtalonnee.style.filter = '';
       if (toile?.style && toile.style.filter !== ETALONNAGE) toile.style.filter = ETALONNAGE;
@@ -615,7 +620,9 @@
           liste.length = 0;
           if (!circuitVisible) {
             if (!modele && B.voiture) {
-              modele = B.voiture.modele({ couleur: [.82, .055, .025], seconde: [.90, .88, .78], casque: [.90, .85, .73], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
+              // La carrosserie et ses matériaux restent ceux de Fusée. La
+              // livrée ne demande que les pigments : coque claire, plaques rouges.
+              modele = B.voiture.modele({ couleur: [.90, .91, .92], seconde: [.82, .055, .025], casque: [.90, .91, .92], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
             }
@@ -623,10 +630,11 @@
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
         ileEnAttente = null;
-        if (!pause) { precipitations(camera, temps, liste); if (!(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom) rayons(camera, liste); }
+        if (!pause) precipitations(camera, temps, liste);
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
         meshes = liste.length - depart;
         enAttente = meshes > 0;
+        if (!pause && !(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom) rayons(camera, liste);
         if (!pause) {
           renderer.draw(camera, liste, { time: temps, weather: effetMeteo,
             shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
