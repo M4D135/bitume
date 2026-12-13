@@ -355,7 +355,8 @@
   }
   const lisser = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   // vallee : écran Conditions, où la maquette ouvre le ciel au-dessus d'un versant bas.
-  function nappes(vallee = false) {
+  // mouillee : la chaussée perd ses taches de soleil et fonce, pour que les reflets du moteur y dessinent le ciel.
+  function nappes(vallee = false, mouillee = false) {
     const lot = () => ({ s: [], i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });
     const sommet = (n, p, mat, c) => {
       n.s.push(p[0], p[1], p[2], 0, 1, 0, 0, 0, 0, mat, c[0], c[1], c[2]);
@@ -381,12 +382,12 @@
     };
     const suite = (a, b, nombre) => Array.from({ length: nombre + 1 }, (_, i) => a + (b - a) * i / nombre);
     const route = bande([...suite(-3.88, 3.88, 40), -DEMI_ROUTE, -4.09, -4.08, -3.96, 3.96, 4.08, 4.09, DEMI_ROUTE].sort((a, b) => a - b), 0, 21.125, (p, d) => {
-      const t = tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4), gomme = 1 - .16 * Math.exp(-((Math.abs(d) - 1.1) ** 2) / .5);
+      const t = mouillee ? 0 : tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4), gomme = 1 - .16 * Math.exp(-((Math.abs(d) - 1.1) ** 2) / .5);
       if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085) return [.46, .40, .32].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
-      return [.094, .089, .090].map((v, k) => (v + t * [.255, .176, .118][k]) * use * gomme);
+      return (mouillee ? [.066, .062, .064] : [.060, .056, .058]).map((v, k) => (v + t * [.150, .100, .062][k]) * use * gomme);
     });
     const bord = signe => bande(suite(signe * (DEMI_ROUTE + .46), signe * 22, 34).sort((a, b) => a - b), d => -.045 - .03 * Math.min(1, (Math.abs(d) - DEMI_ROUTE) / 3), 25.125, p => {
-      const t = tache(p[0], p[2]), feuilles = bruit(p[0] * 2.1, p[2] * 2.1);
+      const t = mouillee ? 0 : tache(p[0], p[2]), feuilles = bruit(p[0] * 2.1, p[2] * 2.1);
       return [.050, .052, .016].map((v, k) => v + feuilles * [.055, .028, .006][k] + t * [.17, .115, .032][k]);
     }, .6);
     const vibreur = signe => {

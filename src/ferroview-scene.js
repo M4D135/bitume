@@ -5,7 +5,7 @@
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.45, .292, .200], clair: [.38, .225, .125], ambre: [1, .36, .045], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
+  const COULEURS = Object.freeze({ graphite: [.45, .292, .200], graphiteMenu: [.270, .170, .110], clair: [.34, .140, .038], ambre: [1, .30, .026], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
   const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
     skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
@@ -17,8 +17,8 @@
   // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
   const ETALONNAGE = 'brightness(1.28) contrast(1.13) saturate(1.04)';
   // Crépuscule couvert des maquettes Conditions et Pause : horizon orange sous des nuages mauves, sol mouillé.
-  const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-.80, .105, -.42], sunColor: [2.5, 1.05, .34], ambient: [.185, .168, .178],
-    skyTop: [.150, .108, .170], skyBottom: [.80, .30, .125], fog: [.25, .155, .150], fogDensity: .0011, night: 0 });
+  const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-.80, .105, -.42], sunColor: [2.7, 1.16, .37], ambient: [.185, .172, .180],
+    skyTop: [.165, .135, .150], skyBottom: [.80, .34, .145], fog: [.215, .135, .105], fogDensity: .0011, night: 0 });
   const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
@@ -319,7 +319,7 @@
         }
       }
       poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
-        lumineux ? COULEURS.ambre : COULEURS.chant, lumineux ? 2.4 : .02, 'bord');
+        lumineux ? COULEURS.ambre : COULEURS.chant, lumineux ? 1.75 : .02, 'bord');
       // Au repos, le liseré sombre garde ses deux pixels tout autour ; derrière lui, une enveloppe claire remontée
       // ne dépasse qu'en haut et dessine le fil de lumière des maquettes.
       if (!lumineux) {
@@ -352,7 +352,7 @@
         const chute = appliquer(f.matrice, [bas * .35 * f.unite, -bas * f.unite, 0]), o = liste[debut];
         o.p = o.p.map((x, k) => x + chute[k]);
       }
-      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, lumineux ? .10 : .05, 'face');
+      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : ecran === 'titre' || ecran === 'accueil' ? COULEURS.graphite : COULEURS.graphiteMenu, lumineux ? .10 : .05, 'face');
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -518,9 +518,11 @@
       if (!k.mReelle && k.meteo === 'pluie') meteo.pluie = B.conditionsCourse?.FORCES_PLUIE?.[k.forcePluie] ?? .75;
       // Le menu présente l'état déjà humide annoncé par la météo choisie ; il
       // n'avance aucune horloge de course pour obtenir cette chaussée.
-      meteo.mouille = k.mReelle ? meteo.mouille : Math.max(0, Math.min(1, meteo.pluie * .95));
+      meteo.mouille = k.mReelle ? meteo.mouille : meteo.pluie > 0 ? Math.min(1, .55 + meteo.pluie) : 0;
       meteo.precipitationsNeige = !!(profil?.neige || k.mReelle?.neige);
       effetMeteo = B.meteo?.ambiance(meteo) || { pluie: meteo.pluie, nuage: meteo.nuage, mouille: meteo.mouille, eclair: 0 };
+      // Crépuscule des maquettes : une couverture rompue, que le soleil colore par-dessous.
+      if (moment === 'crepuscule' && meteo.pluie > 0) effetMeteo = { ...effetMeteo, nuage: Math.min(effetMeteo.nuage, .52) };
       const base = profil && B.saisons?.atmosphere ? B.saisons.atmosphere(profil, AMBIANCE) : { ...AMBIANCE };
       if (B.ambiance?.creer && B.ambiance?.appliquer) {
         const ambiance = B.ambiance.creer(base, false);
@@ -545,12 +547,13 @@
       if (!decor) decor = decorPresentation();
       const change = conditions(etat), vallee = etat.ecran === 'preparation' && Number(etat.etape) === 1;
       const monde = vallee ? decor.filter(o => !o.horsVallee) : decor;
+      const mouillee = vallee && meteo.pluie > 0 && !meteo.precipitationsNeige, sol = vallee + '|' + mouillee;
       if (proprietaire && moteur === renderer) {
-        if (valleePresentee !== vallee) { valleePresentee = vallee; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
+        if (solPresente !== sol) { solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
         else if (change) renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
         return;
       }
-      valleePresentee = vallee; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
+      solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
       renderer.resize(etat.profil?.rendu?.resolution || 'high');
       moteur = renderer; proprietaire = true;
@@ -601,7 +604,7 @@
       moteur = null;
       return true;
     }
-    let toileEtalonnee = null, valleePresentee = null;
+    let toileEtalonnee = null, solPresente = null;
     function etalonner(toile) {
       if (toileEtalonnee && toileEtalonnee !== toile) toileEtalonnee.style.filter = '';
       if (toile?.style && toile.style.filter !== ETALONNAGE) toile.style.filter = ETALONNAGE;
@@ -650,14 +653,14 @@
             if (!modele && B.voiture) {
               // La carrosserie et ses matériaux restent ceux de Fusée. La
               // livrée ne demande que les pigments : coque claire, plaques rouges.
-              modele = B.voiture.modele({ couleur: [.84, .055, .030], seconde: [.95, .925, .87], casque: [.90, .91, .92], combinaison: [.84, .075, .025], pneus: 'slicks', robe: 'exposition' }, { peintureSRVB: true });
+              modele = B.voiture.modele({ couleur: [.84, .055, .030], seconde: [.66, .625, .575], casque: [.90, .91, .92], combinaison: [.84, .075, .025], pneus: 'slicks', robe: 'exposition' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
               for (const o of voiture) {
                 const nom = String(o.shape);
                 if (o.mat === 17.125) o.mat = 17;
-                if (o.mat === 7.25) o.color = [o.color[0] * 2.1, o.color[1] * 2.25, o.color[2] * 2.6];
+                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.034, .031, .030];
                 if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
                 // Vu de trois quarts, le saute-vent fumé se lit comme une coque sombre et brillante.
                 if (/bulle$/.test(nom)) { o.fx = false; o.alpha = 1; o.surfaceVerre = undefined; o.mat = 1.125; o.color = [.030, .026, .023]; }

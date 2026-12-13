@@ -4907,6 +4907,8 @@
       }
       const ambiance = nature.horlogeReelle ? B.ambiance.appliquerReel(nature.ambiance, nature.nuitReelle, co.horloge, meteo.nuage)
         : B.ambiance.appliquer(nature.ambiance, nature.moment || reglages.moment, co.horloge, undefined, meteo.nuage);
+      // Le soir, la couverture se rompt à l'horizon : le soleil passe dessous et dore la route mouillée. Seule l'image change.
+      if (ambiance.soir > 0) S.ambianceImage.nuage = Math.min(S.ambianceImage.nuage, 1 - .46 * ambiance.soir);
       if (nature.revisionRendu !== ambiance.revision) {
         if (rendu.setEnvironment) rendu.setEnvironment(ambiance.atmosphere);
         // au coucher et au lever, le soleil descend jusqu'à 7° : le volume de son ombre s'allonge avec lui

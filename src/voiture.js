@@ -109,7 +109,7 @@
   const LAQUE = 16, PEINTURE = 17, MAT = 7, METAL_MAT = 0, TISSU = 18;
   // Catalogue de matières FERRO (0.3.62) : variantes fractionnaires de la famille mat, cuites en relief. Sans le
   // catalogue, elles retombent sur leur famille : gomme, carbone et plastique restent des mats.
-  const GOMME = 7.25, PLASTIQUE = 7.375, CARBONE_TISSE = 7.125;
+  const GOMME = 7, PLASTIQUE = 7.375, CARBONE_TISSE = 7.125;
   // Baquet en alcantara et harnais en sangle tissée (famille 29, tissu tissé ; sans le catalogue, tissu tissé uni).
   const ALCANTARA = 29.25, SANGLE = 29.375;
   // Émail uni : le reflet du ciel suit la courbure des panneaux dans la passe de peinture FERRO.
@@ -120,7 +120,7 @@
   const TEINTE_INOX = [.40, .41, .43], TEINTE_POLI = [.58, .59, .61];
   // Le catalogue commun peut être absent des outils qui chargent seulement le modèle.
   const PNEUS_TYPES = B.pneus ? B.pneus.CATALOGUE : { slicks: { cercle: [.95, .76, .08] }, inter: { cercle: [.16, .72, .30] }, pluie: { cercle: [.16, .46, .90] }, neige: { cercle: [.82, .85, .89] } };
-  const PNEU = [.190, .176, .160], FOND_JANTE = [.11, .11, .12], JANTE = [.32, .33, .34], NOIR = [.03, .03, .035],
+  const PNEU = [.058, .053, .049], FOND_JANTE = [.11, .11, .12], JANTE = [.32, .33, .34], NOIR = [.03, .03, .035],
     CARBONE = [.06, .065, .07], ARGENT = [.76, .77, .79], BLANC = [.95, .94, .9], GANT = [.9, .9, .87],
     ACIER = [.56, .57, .59], SOMBRE = [.17, .175, .19], IVOIRE = [.93, .92, .87];
   const VITESSE_FLOU = 30;   // m/s : au-delà, la rotation des roues ne se lit plus image par image

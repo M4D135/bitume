@@ -261,17 +261,21 @@
   // Lumière photographique (David, 13/12/2026 : la qualité des maquettes FerroView en course). Le soleil ne valait que quatre
   // fois l'ambiance : ni ombre franche, ni matière lisible, et une brume claire par-dessus. On rétablit le rapport d'une
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
-  const SOIR = { soleil: [4.4, 2.45, 1.02], ambiante: [.235, .235, .262], zenith: [.145, .185, .275], horizon: [1.12, .66, .34], brume: [.215, .150, .098] };
+  const SOIR = { soleil: [4.4, 2.45, 1.02], ambiante: [.235, .235, .262], zenith: [.115, .150, .265], horizon: [.98, .48, .20], brume: [.215, .150, .098] };
+  // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
+  const SOIR_COUVERT = { zenith: [.105, .088, .128], horizon: [.60, .262, .118], brume: [.190, .118, .088] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.montagne ? 0 : (1 - jour) * part;
+    etat.soir = 0;
     if (part <= 0) return;
     // Fin de journée : le soleil bas passe sous la couverture, même après la pluie (maquette 05-pause).
+    const gris = couvert; etat.soir = soir;
     couvert *= 1 - .70 * soir;
     const clair = 1 - couvert;
     for (let i = 0; i < 3; i++) {
       const direct = a.sunColor[i] * (1 + .95 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
       const cibles = [direct, diffus, a.skyTop[i] * (1 - .18 * clair), a.skyBottom[i], a.fog[i] * (1 - .20 * clair)];
-      const crepuscule = [SOIR.soleil[i] * (1 - .55 * couvert), SOIR.ambiante[i], SOIR.zenith[i] * (1 - .45 * couvert), SOIR.horizon[i] * (1 - .42 * couvert), SOIR.brume[i] * (1 - .25 * couvert)];
+      const crepuscule = [SOIR.soleil[i] * (1 - .55 * couvert), SOIR.ambiante[i], ...['zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris)];
       const [s, d, z, h, b] = cibles.map((v, k) => v + (crepuscule[k] - v) * soir);
       a.sunColor[i] += (s - a.sunColor[i]) * part; a.ambient[i] += (d - a.ambient[i]) * part;
       a.skyTop[i] += (z - a.skyTop[i]) * part; a.skyBottom[i] += (h - a.skyBottom[i]) * part; a.fog[i] += (b - a.fog[i]) * part;

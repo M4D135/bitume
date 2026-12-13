@@ -331,7 +331,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // ensoleillées à vrai rapport soleil/ombre (~7:1 au lieu de ~3,5:1). L'oracle historique reste intact.
   const PALETTES_PHOTO = Object.freeze({
     foret: {
-      herbe: [.082, .185, .046], herbeClaire: [.142, .255, .072], terre: [.135, .105, .062],
+      herbe: [.082, .185, .046], herbeClaire: [.142, .255, .072], terre: [.112, .118, .050],
       atmosphere: { skyTop: [.08, .25, .56], skyBottom: [.52, .67, .80], fog: [.50, .61, .70], sunColor: [1.62, 1.38, 1.06], ambient: [.19, .23, .27], fogDensity: .00088 }
     },
     cote: {

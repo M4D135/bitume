@@ -115,7 +115,9 @@
         cible = [AUTOMNE[0] * f, AUTOMNE[1] * f, AUTOMNE[2] * f]; part = .84 + .12 * nuance;
       } else if (feuillage) {
         cible = [base[0] * .96, base[1] * .92, base[2] * 1.03]; part = .55;
-      } else { cible = SEC; part = fleurs ? .30 : .44 + .10 * nuance; }
+      } else if (fleurs) { cible = SEC; part = .30; }
+      // Herbe de fin de saison des maquettes : olive doré et sombre, à la valeur du vert d'origine.
+      else { cible = [base[1] * .60, base[1] * .66, base[1] * .20]; part = .72 + .14 * nuance; }
     } else {
       // Le Sud reste sans neige, y compris sur les pins, les plantes et leurs sources d'effets.
       cible = FROID; part = feuillage ? .13 : .20;
