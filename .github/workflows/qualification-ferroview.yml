@@ -95,8 +95,33 @@ jobs:
       - name: Préparer l'affichage logiciel en fenêtre
         shell: bash
         run: |
-          sudo apt-get -qq update
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+          set -euo pipefail
+          paquets=(mesa-vulkan-drivers xvfb xauth)
+          manquants=()
+          for paquet in "${paquets[@]}"; do
+            if test "$(dpkg-query -W -f='${Status}' "$paquet" 2>/dev/null || true)" != 'install ok installed'; then
+              manquants+=("$paquet")
+            fi
+          done
+          if test "${#manquants[@]}" -gt 0; then
+            # Ces outils sont normalement déjà sur le runner. S'il en manque,
+            # seuls les dépôts Ubuntu signés les fournissent : un dépôt tiers
+            # Microsoft en 403 ne doit pas empêcher leur installation.
+            if test -s /etc/apt/sources.list.d/ubuntu.sources; then
+              source_ubuntu=/etc/apt/sources.list.d/ubuntu.sources
+            elif test -s /etc/apt/sources.list; then
+              source_ubuntu=/etc/apt/sources.list
+            else
+              echo 'Sources Ubuntu introuvables pour les outils manquants.' >&2
+              exit 1
+            fi
+            options_apt=(-o "Dir::Etc::sourcelist=$source_ubuntu" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${options_apt[@]}" -qq update
+            sudo apt-get "${options_apt[@]}" install -y --no-install-recommends "${manquants[@]}"
+          fi
+          command -v xvfb-run
+          command -v xauth
+          dpkg-query -W -f='${Package} ${Version}\n' "${paquets[@]}" > qualification-ferroview/affichage-logiciel.txt
       - name: Construire et vérifier les commandes
         shell: bash
         run: |

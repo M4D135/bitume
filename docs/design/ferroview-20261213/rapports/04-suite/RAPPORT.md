@@ -87,3 +87,17 @@ les effets absents comme des différences.
 
 La validation sur images de cette suite est encore à recevoir. Les résultats du
 prochain run seront ajoutés ici avec son SHA exact. Aucune fusion ni mise en ligne.
+
+### Incident du premier lancement de 0.2.471
+
+Le [run 49145671657](https://github.com/M4D135/bitume/actions/runs/49145671657)
+a assemblé le HTML au commit `2cb37384a4f8970eedf7b069aa2e51c3fed90b9c`, identique
+à l'empreinte ci-dessus. Son job menus s'est arrêté **avant les contrôles et avant
+Chromium** : `apt-get update` reçoit un HTTP 403 du dépôt tiers Microsoft Ubuntu
+26.04. Son artefact de 1 371 octets ne contient donc aucune capture.
+
+Le workflow vérifie maintenant d'abord les trois paquets requis déjà installés
+(Mesa Vulkan, Xvfb, xauth). Il n'actualise APT que si un paquet manque, en utilisant
+les sources Ubuntu signées ; aucune vérification de signature n'est désactivée.
+Les versions réellement présentes sont consignées dans `affichage-logiciel.txt`.
+Ce correctif concerne l'installation du banc et conserve le HTML 0.2.471.
