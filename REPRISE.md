@@ -1,12 +1,14 @@
 # BITUME — reprise courte
 
-## 13 décembre 2026 — FerroView : pneus de Pause, candidat 0.2.473
+## 13 décembre 2026 — FerroView : pneus de Pause, candidat 0.2.474
 
 Reprise depuis `cc509c2` sur la branche de test `agent/ferroview-menus-suite-7fa23c64`.
-Le candidat corrige la matière caoutchouc, cadre les vrais sommets des quatre
-pneus à différents champs et relie leur agrandissement aux radios de stratégie.
+0.2.473 corrige la matière caoutchouc, cadre les vrais sommets des quatre pneus
+et relie leur agrandissement aux radios. La réception de 0.2.472 confirme la pose
+mais révèle un roulement trop sombre. 0.2.474 distingue les surfaces déjà découpées
+du modèle par leurs teintes : 25 904 triangles conservés, 19 objets au lieu de 4.
 Port ciblé de la pose de `0885914`, sans reprendre sa scène ni sa lumière.
-16 contrôles géométriques et 4 UI passent ; cinq PNG encore attendus.
+16 contrôles géométriques passent ; nouveaux PNG requis pour juger le contraste.
 Rapport : `docs/design/ferroview-20261213/rapports/05-pneus/RAPPORT.md`.
 La comparaison stricte reste exigée, sans fusion ni mise en ligne.
 

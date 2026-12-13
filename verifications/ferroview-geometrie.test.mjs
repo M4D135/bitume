@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 const require = createRequire(import.meta.url);
 let appels = 0;
 globalThis.FRender = { forme() { appels++; } };
@@ -261,7 +262,15 @@ verifier('sélection et focus éclairent le label ou la commande, jamais leurs p
 verifier('les vrais pneus gardent leurs sculptures et leur cadre après champ, redimensionnement et sélection', () => {
   const voitureInitiale = B.voiture;
   for (const nom of ['pneus', 'carene', 'main', 'voiture']) require('../src/' + nom + '.js');
-  const types = ['slicks', 'inter', 'pluie', 'neige'];
+  const types = ['slicks', 'inter', 'pluie', 'neige'], voitureComplete = B.voiture;
+  const empreinte = forme => createHash('sha256').update(JSON.stringify([forme.centre, forme.taille, forme.tri])).digest('hex');
+  const avantModeles = types.map(type => empreinte(voitureComplete.ROUES_FORMES.ar[type][0]));
+  const formesParNom = new Map(Object.values(voitureComplete.FORMES).map(f => [f.nom, f]));
+  const modelesComplets = etat => {
+    const modele = B.voiture;
+    try { B.voiture = { ...voitureComplete, FORMES: null }; scene.frame(etat); }
+    finally { B.voiture = modele; }
+  };
   let vue, pneus, uploads = 0;
   const canvas = { getBoundingClientRect: () => ({ left: vue.x, top: vue.y, width: vue.width, height: vue.height }) };
   const renderer = { stats: {}, updateShape() { uploads++; } };
@@ -277,12 +286,34 @@ verifier('les vrais pneus gardent leurs sculptures et leur cadre après champ, r
         for (const p of pneus) p.state = { active: p.tyre === choisi };
         const camera = { pos: [-674.8, .91, 10.04], yaw: -.23, pitch: -.035, roll: .3, fov }, objets = [];
         assert.equal(scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), true);
-        assert.equal(objets.length, 4);
-        let bordPrecedent = -Infinity, triangles = 0;
-        for (let i = 0; i < objets.length; i++) {
-          const o = objets[i], p = pneus[i], selectionne = p.tyre === choisi, forme = B.voiture.ROUES_FORMES.ar[p.tyre][0];
-          assert.equal(o.shape, forme.nom); assert.equal(o.mat, 7); assert.equal(o.emissive, 0); assert.equal(o.overlay, true);
-          triangles += forme.tri.length;
+        assert.equal(objets.length, 19, '4 groupes Slicks et 5 groupes par pneu sculpté');
+        const complets = [];
+        modelesComplets({ renderer, mode: 'overlay', ecran: 'pause', camera, objets: complets });
+        assert.equal(complets.length, 4, 'repli entier sans catalogue des partitions');
+        let bordPrecedent = -Infinity, triangles = 0, offset = 0;
+        for (let i = 0; i < complets.length; i++) {
+          const o = complets[i], p = pneus[i], selectionne = p.tyre === choisi, forme = voitureComplete.ROUES_FORMES.ar[p.tyre][0];
+          assert.equal(o.shape, forme.nom);
+          const nombre = p.tyre === 'slicks' ? 4 : 5, groupes = objets.slice(offset, offset + nombre); offset += nombre;
+          const indices = new Map(forme.tri.map((t, index) => [t, index])), utilises = new Set();
+          for (const groupe of groupes) {
+            const partition = formesParNom.get(groupe.shape);
+            assert.ok(partition && partition !== forme, 'forme de partition préexistante, pas le pneu entier superposé');
+            assert.deepEqual(partition.centre, forme.centre); assert.deepEqual(partition.taille, forme.taille);
+            for (const cle of ['p', 's', 'r']) assert.deepEqual(groupe[cle], o[cle], 'pose commune exacte sans seconde peau');
+            assert.equal(groupe.mat, 7); assert.equal(groupe.emissive, 0); assert.equal(groupe.overlay, true); assert.equal(groupe.outdoor, true);
+            assert.ok(groupe.color.every(v => Number.isFinite(v) && v >= .01 && v <= .20));
+            proche(groupe.color[0], groupe.color[1]); proche(groupe.color[1], groupe.color[2]);
+            for (const tri of partition.tri) {
+              const index = indices.get(tri);
+              assert.ok(index !== undefined, 'sommets et normales proviennent exactement du pneu complet');
+              assert.ok(!utilises.has(index), 'aucun triangle dessiné deux fois'); utilises.add(index);
+            }
+            triangles += partition.tri.length;
+          }
+          assert.equal(utilises.size, forme.tri.length, 'union complète des indices du modèle original');
+          for (const sommet of groupes.slice(1, 4)) assert.ok(sommet.color[0] > groupes[0].color[0] * 2, 'sommet lisible au-dessus des flancs');
+          if (nombre === 5) assert.ok(groupes[4].color[0] < groupes[0].color[0] / 3, 'le fond de rainure reste distinct');
           proche(o.s[0] / forme.taille[0], o.s[1] / forme.taille[1]); proche(o.s[0] / forme.taille[0], o.s[2] / forme.taille[2]);
           const [rx, ry, rz] = o.r, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
           const m = [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
@@ -308,6 +339,21 @@ verifier('les vrais pneus gardent leurs sculptures et leur cadre après champ, r
       }
     }
     assert.equal(uploads, 0, 'aucun maillage supplémentaire à charger');
+    assert.deepEqual(types.map(type => empreinte(voitureComplete.ROUES_FORMES.ar[type][0])), avantModeles, 'aucune modification des roues de course');
+    const camera = { pos: [0, 0, 0], fov: 70 };
+    pneus = [pneus.find(p => p.tyre === 'pluie')];
+    const registrePartiel = { ...voitureComplete.FORMES }; delete registrePartiel['fond-sculpture-ar-pluie-4-0'];
+    for (const modele of [undefined, {}, { ...voitureComplete, FORMES: registrePartiel }]) {
+      B.voiture = modele;
+      const objets = [];
+      assert.equal(scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), !!modele?.ROUES_FORMES);
+      assert.equal(scene.stats().erreur, null);
+      if (modele?.ROUES_FORMES) {
+        assert.equal(objets.length, 1, 'une partition absente utilise le pneu entier une seule fois');
+        assert.equal(objets[0].shape, voitureComplete.ROUES_FORMES.ar.pluie[0].nom);
+      } else assert.deepEqual(objets, [], 'absence de modèle traitée sans erreur');
+    }
+    B.voiture = voitureComplete;
   } finally { scene.detruire(); if (voitureInitiale) B.voiture = voitureInitiale; else delete B.voiture; }
 });
 

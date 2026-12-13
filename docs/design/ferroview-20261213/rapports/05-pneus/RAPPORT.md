@@ -1,4 +1,4 @@
-# FerroView — pneus de Pause : matière, cadrage et sélection
+# FerroView — pneus de Pause : matière, cadrage, sélection et contraste
 
 13 décembre 2026. Reprise depuis `cc509c279ae07f57dfd5bb33953488ee8631e680`
 sur la branche de test `agent/ferroview-menus-suite-7fa23c64`.
@@ -56,7 +56,57 @@ HTML 0.2.473 : **20 043 890 octets**, 5 453 079 compressés ; SHA-256
 `75546e3409fa9269b6d739b0d4073e21a9e38aa5743c7b2b6d216b2a3fa419a0`.
 Les 35 modules FERRO verrouillés sont vérifiés à la construction.
 
-## Réception visuelle à effectuer
+## Réception de 0.2.472 et contraste encore insuffisant
+
+Le [run 49147910719](https://github.com/M4D135/bitume/actions/runs/49147910719)
+a livré les cinq images de `cc509c2` : 85 contrôles réussis, intégrité des fichiers
+vérifiée, Pause en Légère figée pendant 39,2884 s. Les quatre pneus montrent bien
+leur bande de roulement ; leur base reste trop haute et Pluie ne grandit pas.
+La comparaison stricte refuse toujours les cinq vues. Rapport brut :
+`reception-0.2.472.json`.
+
+Le [run concurrent 49147351521](https://github.com/M4D135/bitume/actions/runs/49147351521),
+HTML `974c66276a6843c442d337dcbbab809e5ddc4349`, montre la pose AR reprise dans
+0.2.473. La largeur, l'assise et l'agrandissement de Pluie sont visiblement plus
+proches de la référence. En revanche, les pneus sont presque noirs et les trois
+sculptures restent difficiles à distinguer. Ce run utilise Auto pour les cinq
+vues : ses pixels ne sont pas présentés comme ceux de notre candidat en Légère.
+
+La géométrie possède réellement des sculptures de 4, 7 et 9 mm. Les normales
+ne sont ni inversées ni dégénérées. La teinte uniforme des sommets et des fonds,
+dans une passe overlay sans auto-ombrage des rainures, contribue au faible
+contraste. Le grain du matériau dépend aussi de l'échelle physique de ces petites
+formes proches de l'œil ; sa fidélité à la maquette n'est pas acquise.
+
+## Candidat 0.2.474 : teintes des surfaces existantes
+
+Les formes de surfaces déjà enregistrées dans `B.voiture.FORMES` remplacent le
+pneu entier dans la liste de dessin : quatre groupes pour Slicks, cinq pour les
+trois pneus sculptés. Ce sont les partitions exactes du modèle AR : flancs et
+parois, trois zones de roulement, puis fonds des rainures. Les sommets, les
+normales, le repère et la pose restent identiques ; aucune seconde peau ni
+surépaisseur n'est ajoutée.
+
+La présentation applique des gris neutres : 0,06 sur les flancs/parois,
+0,15/0,175/0,20 sur les trois zones de roulement, 0,012 au fond des rainures.
+Ces valeurs sont des teintes de présentation choisies pour la lisibilité,
+pas une mesure d'albédo d'un pneu réel. Le matériau reste `7`, émission nulle.
+L'éclairage de la course et les couleurs des roues de course restent inchangés.
+
+Le budget reste **25 904 triangles**, avec **19 objets au lieu de 4**. Les modèles
+étant déjà enregistrés, aucun upload supplémentaire n'est effectué. Le test
+géométrique vérifie l'union exacte des indices, sans triangle manquant ou répété,
+l'identité des normales et des transformations, l'empreinte intacte des modèles
+de course et le repli vers un pneu entier si une partition manque.
+
+Les 16 contrôles géométriques passent. Deux constructions successives donnent
+le même HTML, VERSION.json et SIZE.json. HTML 0.2.474 : **20 044 841 octets**,
+5 453 454 compressés ; SHA-256
+`35f3a4fb993e57abdb1a0b12d6b7bb1312fccc2001ff076732a254614bb72cac`.
+Les 35 modules FERRO verrouillés sont vérifiés. Les nouvelles images restent
+requises pour juger le contraste ; le test des partitions ne le prouve pas.
+
+## Réception visuelle du dernier candidat à effectuer
 
 Les cinq PNG doivent encore être reçus. Le banc conserve Auto pour Accueil,
 Circuit, Pilotage et Conditions, puis sélectionne Légère par la vraie UI pour

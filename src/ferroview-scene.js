@@ -1,6 +1,9 @@
 /* BITUME — présentation FerroView sur le renderer FERRO principal, réservée à l'essai URL. */
 (function (B) {
   'use strict';
+  // Pigments réservés aux pneus exposés dans le menu : flancs, trois zones
+  // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
+  const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
   const COULEURS = Object.freeze({ graphite: [.145, .125, .109], clair: [.23, .16, .105], ambre: [1, .33, .025], bord: [.46, .34, .23], pneu: [.033, .030, .025] });
   const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [3.0, 1.55, .65], ambient: [.24, .235, .22],
@@ -325,8 +328,16 @@
         posesPneus.set(type, pose);
       }
       const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
-      liste.push({ shape: forme.nom, p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
-        color: COULEURS.pneu, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+      const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
+        emissive: 0, overlay: true, outdoor: true, surface: 'object' };
+      const parties = Array.from({ length: type === 'slicks' ? 4 : 5 }, (_, j) =>
+        B.voiture?.FORMES?.[(j === 4 ? 'fond-sculpture-' : 'matiere-pneu-') + 'ar-' + type + '-' + j + '-0']);
+      // Ces formes déjà enregistrées sont une partition du pneu complet : même
+      // repère, mêmes sommets et normales, sans peau supplémentaire ni décalage.
+      // Un catalogue partiel conserve le modèle entier, jamais un pneu troué.
+      if (parties.every(partie => partie?.nom && partie.tri?.length)) {
+        for (let j = 0; j < parties.length; j++) liste.push({ ...rendu, shape: parties[j].nom, color: TEINTES_PNEUS[j] });
+      } else liste.push({ ...rendu, shape: forme.nom, color: COULEURS.pneu });
     }
     function ajouterTrace(p, renderer, camera, v, liste, circuit) {
       if (!circuit) return;

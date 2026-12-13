@@ -1,8 +1,9 @@
 # FerroView — état local et qualification en attente
 
-**Reprise courante : candidat pneus 0.2.473 depuis `cc509c2`, sur la branche de test
-`agent/ferroview-menus-suite-7fa23c64`.** Matière caoutchouc, cadrage des vrais sommets
-et sélection déléguée aux labels ; 16 contrôles géométriques et 4 UI passent.
+**Reprise courante : candidat contraste 0.2.474 après la pose de 0.2.473, sur la branche
+de test `agent/ferroview-menus-suite-7fa23c64`.** Matière caoutchouc, cadrage des vrais
+sommets, sélection déléguée aux labels et teintes des partitions existantes ;
+16 contrôles géométriques passent. Les nouvelles images doivent confirmer la lisibilité.
 Le rapport `rapports/05-pneus/RAPPORT.md` porte ce candidat et sa réception à venir.
 Les états historiques ci-dessous restent datés par leurs commits.
 

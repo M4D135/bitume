@@ -1,0 +1,503 @@
+{
+  "artefact": {
+    "run": 49147910719,
+    "id": 16690846429,
+    "sha256_zip": "2eada8becd662764855122daff02041d01b6090837c0a04653d2f70c3b20d5aa"
+  },
+  "attentes": {
+    "commit": "cc509c279ae07f57dfd5bb33953488ee8631e680",
+    "sha256_html": "5bf9fca3a290e20b797997635c7cfca67712ec1ffb8306c56e64d345d059827d",
+    "pause_attendue": true
+  },
+  "provenance": {
+    "commit": "cc509c279ae07f57dfd5bb33953488ee8631e680",
+    "html_commit": "cc509c279ae07f57dfd5bb33953488ee8631e680",
+    "outil_commit": "cc509c279ae07f57dfd5bb33953488ee8631e680",
+    "html_sha256": "5bf9fca3a290e20b797997635c7cfca67712ec1ffb8306c56e64d345d059827d",
+    "html_octets": 20042388,
+    "outil_sha256": "160bb3579db293d3b931fe764a1c28c6774aa54966eca2a0ffe778c1d85ccc96",
+    "html_metadonnees_coherentes": true,
+    "html_attendu_concorde": true,
+    "octets_html_relus": false,
+    "captures_json_sha256": "feddf201759c8c6f7a265027eea063ef1b23e208adcfa8c0fe9e4ee15a2c511a",
+    "comparaison_json_sha256": "8d9b085bb1c996600aaae8d49cab87501a8a9514bd55fd93413f6fc47cfbf059"
+  },
+  "integrite": {
+    "valide": true,
+    "erreurs": []
+  },
+  "vues_valables": [
+    "accueil",
+    "circuit",
+    "pilotage",
+    "conditions",
+    "pause"
+  ],
+  "vues": [
+    {
+      "id": "accueil",
+      "presente": true,
+      "valide": true,
+      "sha256": "7979a405845cd951d8b2af7fd1e91adfb5fe152bd42aa945250a0e282bac133b",
+      "profils": [
+        {
+          "instant": "avant",
+          "qualite": "auto",
+          "definition": "native"
+        },
+        {
+          "instant": "apres",
+          "qualite": "auto",
+          "definition": "native"
+        }
+      ],
+      "controles_valides": true
+    },
+    {
+      "id": "circuit",
+      "presente": true,
+      "valide": true,
+      "sha256": "9bdd5468c19cd16cb8e69a01d71540a60283fcb522694c93865d50f4818f8dd5",
+      "profils": [
+        {
+          "instant": "avant",
+          "qualite": "auto",
+          "definition": "native"
+        },
+        {
+          "instant": "apres",
+          "qualite": "auto",
+          "definition": "native"
+        }
+      ],
+      "controles_valides": true
+    },
+    {
+      "id": "pilotage",
+      "presente": true,
+      "valide": true,
+      "sha256": "b7d765290c62ca7234ac992a0863e3257ac3b182634447ccfc56cab25322aab3",
+      "profils": [
+        {
+          "instant": "avant",
+          "qualite": "auto",
+          "definition": "native"
+        },
+        {
+          "instant": "apres",
+          "qualite": "auto",
+          "definition": "native"
+        }
+      ],
+      "controles_valides": true
+    },
+    {
+      "id": "conditions",
+      "presente": true,
+      "valide": true,
+      "sha256": "f1213bdd663e1c817ca7a9704ce8fe54d07af7804a108591bd8ffe4470f3c2e9",
+      "profils": [
+        {
+          "instant": "avant",
+          "qualite": "auto",
+          "definition": "native"
+        },
+        {
+          "instant": "apres",
+          "qualite": "auto",
+          "definition": "native"
+        }
+      ],
+      "controles_valides": true
+    },
+    {
+      "id": "pause",
+      "presente": true,
+      "valide": true,
+      "sha256": "9c7e624c2d647b5fddff584c3879314182e25e20a0c055d958acedd603e460f8",
+      "profils": [
+        {
+          "instant": "avant",
+          "qualite": "low",
+          "definition": "native"
+        },
+        {
+          "instant": "apres",
+          "qualite": "low",
+          "definition": "native"
+        }
+      ],
+      "controles_valides": true
+    }
+  ],
+  "controles_fonctionnels": {
+    "qualification_complete": true,
+    "verdict_declare": "captures_et_controles_reussis_fidelite_non_evaluee",
+    "code_sortie": 0,
+    "complet": true,
+    "nombre": 85,
+    "echecs": [],
+    "ecrans_non_captures": [],
+    "backend_valide": true,
+    "qualification_materielle": false,
+    "duree_ms": 531822,
+    "duree_maximum_ms": 1200000
+  },
+  "profils": {
+    "vues_presentes_conformes": true,
+    "choix_pause_low_par_ui": true,
+    "declaration": {
+      "definition": "native",
+      "menus": {
+        "qualite": "auto"
+      },
+      "pause": {
+        "qualite": "low",
+        "libelle": "Légère",
+        "prevue": true,
+        "appliquee": true,
+        "origine": "vraie_UI_Image_apres_capture_Conditions",
+        "raison": "Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.",
+        "avant": "auto",
+        "apres": "low",
+        "profil_resolu": {
+          "qualite": "low",
+          "palier": "low",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.56,
+              0.86
+            ],
+            "resolution": 1,
+            "plafondPixels": 0
+          },
+          "effets": {
+            "ombres": false,
+            "pcss": false,
+            "halo": false,
+            "reflets": false,
+            "retroImages": false
+          }
+        }
+      }
+    }
+  },
+  "chargement_course": {
+    "valide": true,
+    "rapport": {
+      "enCours": false,
+      "voile": false,
+      "type": "course",
+      "rapport": {
+        "type": "course",
+        "circuit": 0,
+        "leger": false,
+        "date": 1797187465831,
+        "etapes": [
+          {
+            "nom": "voile",
+            "ms": 200.6
+          },
+          {
+            "nom": "decor",
+            "ms": 18168.1
+          },
+          {
+            "nom": "retro",
+            "ms": 0
+          },
+          {
+            "nom": "circuit",
+            "ms": 0.3
+          },
+          {
+            "nom": "seance",
+            "ms": 3069.4
+          },
+          {
+            "nom": "creations",
+            "ms": 1425.6
+          },
+          {
+            "nom": "rendu",
+            "ms": 33545.3
+          },
+          {
+            "nom": "code",
+            "ms": 12506.6
+          },
+          {
+            "nom": "zero",
+            "ms": 0.2
+          },
+          {
+            "nom": "image",
+            "ms": 11808.9
+          }
+        ],
+        "rendu": {
+          "variantes": 0,
+          "retro": 0,
+          "prewarm": true,
+          "voisins": false,
+          "ms": 33544.7
+        },
+        "code": {
+          "images": 1,
+          "lent": true,
+          "ms": 12506.3
+        }
+      },
+      "chaud": [
+        "simulation:course:mouille",
+        "course:mouille"
+      ],
+      "tardives": {
+        "n": 1,
+        "sousVoile": 7
+      },
+      "texteVisible": "Première image"
+    },
+    "suivi": {
+      "fichier": "chargement-course.jsonl",
+      "intervalle_ms": 5000,
+      "delai_lecture_ms": 15000,
+      "maximum_lectures": 120,
+      "lectures": 16,
+      "dernier": {
+        "type": "chargement",
+        "instant_ms": 449445,
+        "ecran": "preparation",
+        "chargement": {
+          "enCours": true,
+          "voile": true,
+          "type": "course",
+          "etape": "image",
+          "rapport": {
+            "type": "course",
+            "circuit": 0,
+            "leger": false,
+            "date": 1797187465831,
+            "etapes": [
+              {
+                "nom": "voile",
+                "ms": 200.6
+              },
+              {
+                "nom": "decor",
+                "ms": 18168.1
+              },
+              {
+                "nom": "retro",
+                "ms": 0
+              },
+              {
+                "nom": "circuit",
+                "ms": 0.3
+              },
+              {
+                "nom": "seance",
+                "ms": 3069.4
+              },
+              {
+                "nom": "creations",
+                "ms": 1425.6
+              },
+              {
+                "nom": "rendu",
+                "ms": 33545.3
+              },
+              {
+                "nom": "code",
+                "ms": 12506.6
+              },
+              {
+                "nom": "zero",
+                "ms": 0.2
+              },
+              {
+                "nom": "image",
+                "debut": 437726.1
+              }
+            ],
+            "rendu": {
+              "variantes": 0,
+              "retro": 0,
+              "prewarm": true,
+              "voisins": false,
+              "ms": 33544.7
+            },
+            "code": {
+              "images": 1,
+              "lent": true,
+              "ms": 12506.3
+            }
+          },
+          "chaud": [
+            "simulation:course:mouille",
+            "course:mouille"
+          ],
+          "tardives": {
+            "n": 0,
+            "sousVoile": 7
+          },
+          "texteVisible": "Première image"
+        },
+        "profil_graphique": {
+          "qualite": "low",
+          "palier": "low",
+          "rendu": {
+            "msaa": 0,
+            "shadowMapScale": 1,
+            "vignette": 0.59,
+            "bloomThreshold": [
+              0.56,
+              0.86
+            ],
+            "resolution": 1,
+            "plafondPixels": 0
+          },
+          "effets": {
+            "ombres": false,
+            "pcss": false,
+            "halo": false,
+            "reflets": false,
+            "retroImages": false
+          }
+        },
+        "reglages": {
+          "qualite": "low",
+          "definition": "native"
+        },
+        "session": {
+          "phase": "grille",
+          "horloge": 0,
+          "temps": 0,
+          "physiqueTemps": 0,
+          "physiquePas": 0,
+          "s": 9641.978519545097,
+          "d": 2.400029260762522,
+          "psi": -1.0950951900845496e-07,
+          "y": 0.02499985694885254,
+          "v": 0,
+          "omega": 0
+        },
+        "temps_page_ms": 448640.8
+      },
+      "arret_observation": null,
+      "resultat": "course_atteinte",
+      "sha256": "60f3e0999bd6f305532f8d53f8857244524726742c98b43f48defd610af626b6"
+    }
+  },
+  "gel_pause": {
+    "attendue": true,
+    "presente": true,
+    "valide": true,
+    "images_observees": 2,
+    "duree_observee_ms": 39288.40000000002,
+    "overlay_png_valide": true,
+    "physique_png_figee": true,
+    "pneus_valides": true,
+    "reprise_valide": true
+  },
+  "strict": {
+    "verdict_declare": "different_rgb",
+    "verdict_recalcule": "different_rgb",
+    "identique_rgb": false,
+    "metrics": [
+      {
+        "id": "accueil",
+        "comparable": true,
+        "accord_rapport": true,
+        "pixels": 1573352,
+        "pixels_differents": 1573341,
+        "fraction_differente": 0.9999930085575256,
+        "erreur_absolue_rgb_moyenne": 50.63168212411039,
+        "erreur_absolue_rgb_maximum": 255,
+        "rectangle_difference": [
+          0,
+          0,
+          1672,
+          941
+        ],
+        "valide": false
+      },
+      {
+        "id": "circuit",
+        "comparable": true,
+        "accord_rapport": true,
+        "pixels": 1573352,
+        "pixels_differents": 1573335,
+        "fraction_differente": 0.9999891950434486,
+        "erreur_absolue_rgb_moyenne": 47.46855482223092,
+        "erreur_absolue_rgb_maximum": 255,
+        "rectangle_difference": [
+          0,
+          0,
+          1672,
+          941
+        ],
+        "valide": false
+      },
+      {
+        "id": "pilotage",
+        "comparable": true,
+        "accord_rapport": true,
+        "pixels": 1573352,
+        "pixels_differents": 1573274,
+        "fraction_differente": 0.9999504243169997,
+        "erreur_absolue_rgb_moyenne": 39.211944519302314,
+        "erreur_absolue_rgb_maximum": 255,
+        "rectangle_difference": [
+          0,
+          0,
+          1672,
+          941
+        ],
+        "valide": false
+      },
+      {
+        "id": "conditions",
+        "comparable": true,
+        "accord_rapport": true,
+        "pixels": 1573352,
+        "pixels_differents": 1573285,
+        "fraction_differente": 0.999957415759474,
+        "erreur_absolue_rgb_moyenne": 44.55067694112104,
+        "erreur_absolue_rgb_maximum": 255,
+        "rectangle_difference": [
+          0,
+          0,
+          1672,
+          941
+        ],
+        "valide": false
+      },
+      {
+        "id": "pause",
+        "comparable": true,
+        "accord_rapport": true,
+        "pixels": 1573352,
+        "pixels_differents": 1573293,
+        "fraction_differente": 0.99996250044491,
+        "erreur_absolue_rgb_moyenne": 44.10620785007635,
+        "erreur_absolue_rgb_maximum": 255,
+        "rectangle_difference": [
+          0,
+          0,
+          1672,
+          941
+        ],
+        "valide": false
+      }
+    ]
+  },
+  "observations": [],
+  "erreurs": [
+    "Fidélité stricte non acquise : different_rgb"
+  ],
+  "reception_complete_reussie": false
+}
