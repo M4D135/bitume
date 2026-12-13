@@ -5,7 +5,7 @@
 (function (B) {
   'use strict';
   const PREFIXE = 'ferroview-decor-';
-  const SEGMENTS = 160, DEBUT = -110, PAS = 1.25, DEMI_ROUTE = 5.3;
+  const SEGMENTS = 160, DEBUT = -110, PAS = 1.25, DEMI_ROUTE = 4.1, CENTRE = -2.42;
   const BUDGET = Object.freeze({
     arbres: 112, prochesHigh: 12, prochesMedium: 8, feuillusLointains: 84, coniferesLointains: 8,
     objetsArbres: 244, trianglesArbres: 384596, sectionsRoute: SEGMENTS,
@@ -31,13 +31,15 @@
   // Rayon minimal > 9 m : même la glissière intérieure à 7,15 m garde un
   // ruban régulier. La voiture demeure sur le tronçon tangent en x = 0.
   function axe(x) {
-    return x < 0 ? -50 * (1 - Math.exp(-((x / 31) ** 2))) : 9 * (Math.sin(x * .025) - x * .025);
+    return CENTRE + (x < 0 ? -38 * (1 - Math.exp(-((x / 46) ** 2))) : 9 * (Math.sin(x * .025) - x * .025));
   }
   function section(x) {
-    const pente = x < 0 ? -100 * x / (31 * 31) * Math.exp(-((x / 31) ** 2)) : .225 * (Math.cos(x * .025) - 1);
+    const pente = x < 0 ? -76 * x / (46 * 46) * Math.exp(-((x / 46) ** 2)) : .225 * (Math.cos(x * .025) - 1);
     const l = Math.hypot(1, pente);
     return { x, z: axe(x), nx: -pente / l, nz: 1 / l };
   }
+  // La voiture est garée près du bord gauche : la glissière de ce côté s'écarte devant les caméras et revient au loin.
+  const rail = (x, signe) => signe < 0 ? 5.9 : 13.5 - 7.2 * Math.max(0, Math.min(1, (-8 - x) / 20));
   const point = (s, distance, y) => [s.x + s.nx * distance, y, s.z + s.nz * distance];
 
   function triangle(liste, a, b, c, dos = false, normale) {
@@ -80,37 +82,52 @@
       (p[2] - (min[2] + max[2]) / 2) / taille
     ]).concat(source[i].slice(3, 6).map(n => unite(repere(n)))));
   }
+  function sapin() {
+    // Arbre de maquette pour l'île : quatre jupes dentelées et un tronc, pied en y = 0, hauteur 1.
+    const faces = [], cotes = 7;
+    for (const [bas, haut, rayon] of [[.10, .46, .30], [.28, .64, .245], [.47, .82, .18], [.66, 1, .11]]) for (let i = 0; i < cotes; i++) {
+      const a0 = (i + bas * 3) / cotes * Math.PI * 2, a1 = (i + 1 + bas * 3) / cotes * Math.PI * 2, m = (a0 + a1) / 2;
+      const p = (a, q, y) => [Math.cos(a) * rayon * q, y, Math.sin(a) * rayon * q], pointe = [0, haut, 0], creux = p(m, .62, bas + .05);
+      triangle(faces, p(a0, 1, bas), creux, pointe, true); triangle(faces, creux, p(a1, 1, bas), pointe, true);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, b = a + Math.PI / 2, p = (t, y) => [Math.cos(t) * .035, y, Math.sin(t) * .035];
+      quad(faces, p(a, 0), p(b, 0), p(b, .2), p(a, .2));
+    }
+    return faces;
+  }
+  function touffe() {
+    // Vingt-deux brins courbes, effilés, à double face : l'herbe haute du premier plan des maquettes.
+    const r = hasard(0x6A55), faces = [];
+    for (let i = 0; i < 22; i++) {
+      const a = r() * Math.PI * 2, e = Math.sqrt(r()) * .5, x = Math.cos(a) * e, z = Math.sin(a) * e, cap = r() * Math.PI * 2;
+      const h = .55 + r() * .45, penche = .12 + r() * .42, large = .020 + r() * .016, dx = Math.cos(cap), dz = Math.sin(cap);
+      const p = (t, c) => [x + dx * penche * t * t - dz * c * large * (1 - t * .92), h * t * (1 - .18 * t * penche), z + dz * penche * t * t + dx * c * large * (1 - t * .92)];
+      for (const [t0, t1] of [[0, .40], [.40, .75]]) quad(faces, p(t0, -1), p(t0, 1), p(t1, 1), p(t1, -1), true);
+      triangle(faces, p(.75, -1), p(.75, 1), p(1, 0), true);
+    }
+    return faces;
+  }
   function construireMaillages() {
-    const route = [], accotement = [], rouge = [], clair = [], glissiere = [];
+    const accotement = [], glissiere = [];
     const sections = Array.from({ length: SEGMENTS + 1 }, (_, i) => section(DEBUT + i * PAS));
-    const profilBord = [[DEMI_ROUTE, .001], [5.39, .041], [5.80, .041], [5.91, -.045]];
     // Profil réel de tôle ondulée : ses quatre pans accrochent le soleil sans
     // emission. Deux faces, car les deux côtés du virage se voient à l'écran.
-    const profilRail = [[0, .44], [-.055, .50], [.045, .575], [-.055, .65], [0, .72]];
+    const profilRail = [[0, .40], [-.06, .46], [.05, .54], [-.06, .62], [0, .68], [0, .74], [-.06, .80], [.05, .88], [-.06, .96], [0, 1.02]];
     for (let i = 0; i < SEGMENTS; i++) {
       const a = sections[i], b = sections[i + 1];
-      quad(route, point(a, -DEMI_ROUTE, 0), point(a, DEMI_ROUTE, 0),
-        point(b, DEMI_ROUTE, 0), point(b, -DEMI_ROUTE, 0), false, [0, 1, 0]);
       for (const signe of [-1, 1]) {
-        quad(accotement, point(a, signe * 5.91, -.045), point(a, signe * 9.4, -.07),
-          point(b, signe * 9.4, -.07), point(b, signe * 5.91, -.045), false, [0, 1, 0]);
-        const bord = i % 2 ? rouge : clair;
-        for (let j = 0; j < profilBord.length - 1; j++) {
-          const [d0, h0] = profilBord[j], [d1, h1] = profilBord[j + 1];
-          const p0 = point(a, signe * d0, h0), p1 = point(a, signe * d1, h1);
-          const p2 = point(b, signe * d1, h1), p3 = point(b, signe * d0, h0);
-          let n = unite(croix(moins(p1, p0), moins(p3, p0)));
-          if (n[1] < 0) n = n.map(v => -v);
-          quad(bord, p0, p1, p2, p3, false, n);
-        }
+        quad(accotement, point(a, signe * (DEMI_ROUTE + .50), -.045), point(a, signe * 9.4, -.07),
+          point(b, signe * 9.4, -.07), point(b, signe * (DEMI_ROUTE + .50), -.045), false, [0, 1, 0]);
         for (let j = 0; j < profilRail.length - 1; j++) {
           const [d0, h0] = profilRail[j], [d1, h1] = profilRail[j + 1];
-          quad(glissiere, point(a, signe * (7.15 + d0), h0), point(a, signe * (7.15 + d1), h1),
-            point(b, signe * (7.15 + d1), h1), point(b, signe * (7.15 + d0), h0), true);
+          const ra = rail(a.x, signe), rb = rail(b.x, signe);
+          quad(glissiere, point(a, signe * (ra + d0), h0), point(a, signe * (ra + d1), h1),
+            point(b, signe * (rb + d1), h1), point(b, signe * (rb + d0), h0), true);
         }
       }
     }
-    return Object.fromEntries(Object.entries({ route, accotement, rouge, clair, glissiere, feuille: limbeTombe() })
+    return Object.fromEntries(Object.entries({ accotement, glissiere, feuille: limbeTombe(), touffe: touffe(), sapin: sapin() })
       .map(([nom, faces]) => [nom, normaliser(faces)]));
   }
   function enregistrer(renderer) {
@@ -134,75 +151,79 @@
     };
     const nappe = (nom, couleur, mat) => objet(PREFIXE + nom, maillages[nom].p.slice(), maillages[nom].s.slice(), couleur, mat);
     objet('box', [-18, -.23, -38], [290, .30, 290], [.042, .050, .030], 25);
-    nappe('route', [.064, .071, .082], 21);
-    nappe('accotement', [.047, .057, .028], 25);
-    nappe('rouge', [.38, .065, .038], 22);
-    nappe('clair', [.49, .49, .445], 22);
     nappe('glissiere', [.27, .285, .29], 0);
     for (let i = 0; i <= SEGMENTS; i += 4) {
       const s = section(DEBUT + i * PAS), cap = Math.atan2(-s.nx, s.nz);
-      for (const signe of [-1, 1]) objet('box', point(s, signe * 7.19, .29), [.09, .76, .12], [.18, .19, .19], 0, [0, -cap, 0]);
+      for (const signe of [-1, 1]) objet('box', point(s, signe * (rail(s.x, signe) + .05), .46), [.09, 1.10, .12], [.18, .19, .19], 0, [0, -cap, 0]);
     }
 
+    // Sous-bois : des houppiers bas et larges ferment le pied de la forêt, comme sur les maquettes. Ils gardent la trouée du
+    // soleil et la route libres, et ne portent que leur version lointaine.
+    const SOUS_BOIS = 64;
     // Plantations réparties dans le champ commun des caméras. Le premier
     // rideau porte des limbes individuels ; aucun LOD automatique n'ajoute
     // les 92 modèles proches du fond. Les houppiers étroits se chevauchent.
-    const avant = [-.920, -.392], droite = [.392, -.920];
-    function planter(distance, lateral, hauteur, diametre, qualite, loin, essence, index, ombre) {
-      let x = 6 + avant[0] * distance + droite[0] * lateral;
-      let z = 4 + avant[1] * distance + droite[1] * lateral;
+    const avant = [-.9637, -.2669], droite = [.2669, -.9637];
+    function planter(distance, lateral, hauteur, diametre, qualite, loin, essence, index, ombre, dore) {
+      let x = 5.507 + avant[0] * distance + droite[0] * lateral;
+      let z = 2.073 + avant[1] * distance + droite[1] * lateral;
       let plusProche = null, ecart = Infinity;
       for (let j = 0; j <= SEGMENTS; j++) {
         const s = section(DEBUT + j * PAS), d = Math.hypot(x - s.x, z - s.z);
         if (d < ecart) { ecart = d; plusProche = s; }
       }
-      const marge = 8.6 + diametre * .14;
+      const signe = (x - plusProche.x) * plusProche.nx + (z - plusProche.z) * plusProche.nz < 0 ? -1 : 1;
+      const marge = (signe < 0 ? 6.5 : 7.4) + diametre * .10;
       if (ecart < marge) {
-        const signe = (x - plusProche.x) * plusProche.nx + (z - plusProche.z) * plusProche.nz < 0 ? -1 : 1;
         x = plusProche.x + plusProche.nx * marge * signe;
         z = plusProche.z + plusProche.nz * marge * signe;
       }
       const nuance = .86 + .24 * r(), conifere = essence === 'conifere';
-      const couleur = (conifere ? [.060, .105, .055] : [.092, .127, .043]).map(v => v * nuance);
+      const couleur = (conifere ? [.070, .062, .026] : [.092, .127, .043]).map(v => v * nuance);
       const pose = { p: [x, hauteur / 2 - .075, z], s: [diametre, hauteur, diametre * (.86 + .12 * r())],
         r: [(r() - .5) * .035, r() * Math.PI * 2, (r() - .5) * .025], outdoor: true, surface: 'object' };
       const m = B.botanique.modeles(essence, qualite, pose, {
         variante: index % 3, couleur, ecorce: [.100 * nuance, .084 * nuance, .060 * nuance]
       });
       for (const o of m[loin ? 'loin' : 'proche']) {
-        if (o.mat === 27 && !conifere) o.ombreFerroview = ombre;
+        if (o.mat === 27 && !conifere) { o.ombreFerroview = ombre; if (dore) o.doreFerroview = true; }
         objets.push(o);
       }
     }
-    const anglesProches = [-.64, -.50, -.36, -.22, -.10, .02, .15, .28, .59, .69, .79, .91];
-    for (let i = 0; i < 12; i++) {
-      const d = 29 + r() * 12;
-      planter(d, d * anglesProches[i], 11.5 + r() * 4.5, 5.0 + r() * 1.6, 'high', false, 'feuillu', i, .48);
-    }
-    const anglesMoyens = [-.60, -.43, -.27, -.12, .03, .17, .30, .76];
-    for (let i = 0; i < 8; i++) {
-      const d = 43 + r() * 14;
-      planter(d, d * anglesMoyens[i], 14.5 + r() * 4.5, 5.6 + r() * 1.6, 'medium', false, 'feuillu', i + 12, .40);
-    }
+    // Premier plan de la maquette d'Accueil : [abscisse à l'image (largeur 1672), profondeur en mètres]. Quatre grands arbres
+    // encadrent le soleil à droite ; les autres ferment la gauche par des troncs rapprochés.
+    const proches = [[1505, 19], [1648, 16.5], [1400, 29], [1790, 15], [-120, 24], [60, 27], [215, 24.5], [400, 29], [545, 26], [690, 31], [835, 34], [985, 38]];
+    proches.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 13 + r() * 4, 5.6 + r() * 1.8, 'high', false, 'feuillu', i, i < 4 ? .62 : .10, i < 4));
+    const moyens = [[130, 37], [310, 41], [480, 39], [620, 44], [770, 46], [905, 50], [1085, 52], [1180, 58]];
+    moyens.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 16 + r() * 4.5, 6.2 + r() * 1.6, 'medium', false, 'feuillu', i + 12, i < 5 ? .10 : .24, i > 5));
     for (let i = 0; i < 84; i++) {
-      const rangee = i < 44 ? 0 : 1, j = rangee ? i - 44 : i, nombre = rangee ? 40 : 44;
-      const d = (rangee ? 89 : 58) + r() * (rangee ? 38 : 20);
-      // Ouverture réservée au soleil dans le haut droit. Les quelques arbres
-      // qui l'encadrent poussent sur son bord, pas au milieu de la trouée.
-      const angle = j % 7 === 0 ? .73 + r() * .30 : -.91 + ((j * .61803398875) % 1) * 1.25;
-      planter(d, d * angle, (rangee ? 15 : 13.5) + r() * 6.0,
-        5.2 + r() * 2.0, 'high', true, 'feuillu', i + 20, rangee ? .32 : .36);
+      const rangee = i < 44 ? 0 : 1, j = rangee ? i - 44 : i, d = (rangee ? 78 : 56) + r() * (rangee ? 26 : 18);
+      // Trouée de ciel de la maquette : entre 1 225 et 1 375 pixels, aucun houppier lointain ne monte jusqu'au ciel.
+      const angle = j % 6 === 0 ? .40 + r() * .40 : -.72 + ((j * .61803398875) % 1) * .98;
+      planter(d, d * angle, (rangee ? 19 : 16) + r() * 6, 6.2 + r() * 2.4, 'high', true, 'feuillu', i + 20, angle < -.12 ? .10 : rangee ? .26 : .30, angle > .12);
     }
-    // Une ligne basse et distante ferme le sol de la trouée tout en laissant
-    // le disque solaire visible au-dessus ; elle reste dans les 112 sujets.
     for (let i = 0; i < 8; i++) {
-      const d = 145 + r() * 18, angle = .36 + i * .043;
-      planter(d, d * angle, 4.5 + r() * 2.0, 2.5 + r() * .75, 'high', true, 'conifere', i + 104, 1);
+      const d = 92 + r() * 14, angle = .255 + i * .016;
+      planter(d, d * angle, 9 + r() * 4, 4.5 + r() * 1.5, 'high', true, 'conifere', i + 104, 1);
+    }
+    for (let i = 0; i < SOUS_BOIS; i++) {
+      const d = (i % 2 ? 25 : 44) + r() * 18, angle = -.80 + ((i * .61803398875) % 1) * 1.6;
+      planter(d, d * angle, 3.2 + r() * 2.6, 4.6 + r() * 2.6, 'medium', true, 'feuillu', i + 200, angle < 0 ? .08 : .18);
+    }
+    // Herbe du premier plan, des deux côtés de la route, serrée près des caméras et plus lâche au loin.
+    for (let i = 0; i < 620; i++) {
+      const s = section(i < 420 ? -7 + r() * 13 : -34 + r() * 30), gauche = i < 420 || i % 2;
+      const p = point(s, (gauche ? 1 : -1) * (DEMI_ROUTE + .56 + (r() ** 1.6) * (gauche ? 4.2 : 2.2)), -.06), h = .13 + r() * .17, l = .24 + r() * .20;
+      const f = .65 + r() * .6, sec = r();
+      const c = maillages.touffe, cap = r() * Math.PI * 2, co = Math.cos(cap), si = Math.sin(cap), q = [c.p[0] * l, c.p[1] * h, c.p[2] * l];
+      const brins = objet(PREFIXE + 'touffe', [p[0] + q[0] * co + q[2] * si, p[1] + q[1], p[2] - q[0] * si + q[2] * co], [c.s[0] * l, c.s[1] * h, c.s[2] * l],
+        sec > .78 ? [.20 * f, .145 * f, .045 * f] : [.072 * f, .098 * f, .020 * f], 27, [0, cap, 0]);
+      brins.herbeFerroview = brins.color;
     }
     for (let i = 0; i < BUDGET.feuillesSol; i++) {
       const s = section(-35 + r() * 51), signe = i % 2 ? -1 : 1;
-      const distance = signe * (i < 44 ? 4.35 + r() * .85 : .45 + r() * 4.0);
-      const taille = .10 + r() * .12, p = point(s, distance, .004);
+      const distance = signe * (i < 44 ? 3.3 + r() * 1.6 : .45 + r() * 3.0);
+      const taille = .05 + r() * .06, p = point(s, distance, .004);
       const f = .62 + r() * .40, angle = r() * Math.PI * 2, forme = maillages.feuille;
       const c = Math.cos(angle), si = Math.sin(angle), centre = forme.p.map(v => v * taille);
       const position = [p[0] + centre[0] * c + centre[2] * si, p[1] + centre[1], p[2] - centre[0] * si + centre[2] * c];
@@ -211,12 +232,120 @@
     return objets;
   }
 
-  // À appliquer après saisons.teinte, uniquement sur les objets de ce décor.
-  // Le pigment d'automne commun remplace jusqu'à 96 % de la couleur initiale :
-  // cette modulation garde les couches de canopée sombres malgré ce remplacement.
+  // À appliquer après saisons.teinte, uniquement sur les objets de ce décor. En automne, chaque sujet reçoit son propre
+  // mélange de vert olive, d'or et de brun : le pigment commun donnait une forêt d'une seule couleur.
+  const OLIVE = [.062, .070, .016], OR = [.270, .150, .030], BRUN = [.150, .072, .020];
   function teinte(objet, couleur, saison) {
-    const facteur = saison === 'automne' && objet.ombreFerroview ? objet.ombreFerroview : 1;
-    return couleur.map(v => v * facteur);
+    const facteur = objet.ombreFerroview;
+    if (objet.herbeFerroview) return saison === 'automne' || saison === 'hiver' ? objet.herbeFerroview : couleur;
+    if (saison !== 'automne' || !facteur) return couleur;
+    if (facteur < .15) return OLIVE.map((v, k) => (v + BRUN[k] * .25 * Math.abs(Math.sin(objet.p[2] * 3.1))) * .34);
+    if (objet.doreFerroview) return OR.map((v, k) => v * (.55 + facteur) * (.8 + .2 * Math.sin(objet.p[0] * 9 + k * .2)));
+    const h = Math.sin(objet.p[0] * 12.9898 + objet.p[2] * 78.233) * 43758.5453, u = h - Math.floor(h);
+    const cible = u < .52 ? OLIVE : u < .84 ? OR : BRUN, autre = u < .30 ? OR : OLIVE;
+    return cible.map((v, k) => (v * .74 + autre[k] * .26) * (.13 + facteur * 2.2));
+  }
+  // Forêt de l'île : semis sur les facettes réellement affichées, dégagé autour de la chaussée. Renvoie aussi les arêtes du
+  // pourtour, pour le liseré doré du plateau.
+  function boiser(sol, points, largeur) {
+    const r = hasard(0x15A9D), arbres = [], aires = [], aretes = new Map(); let total = 0;
+    const cle = p => p.map(v => Math.round(v / largeur * 4000)).join(',');
+    for (let i = 0; i + 17 < sol.length; i += 18) {
+      const t = [0, 6, 12].map(j => [sol[i + j], sol[i + j + 1], sol[i + j + 2]]);
+      const aire = Math.abs(croix(moins(t[1], t[0]), moins(t[2], t[0]))[1]) / 2;
+      if (!(aire > 0)) continue;
+      total += aire; aires.push([total, t]);
+      for (let j = 0; j < 3; j++) {
+        const a = t[j], b = t[(j + 1) % 3], k = [cle(a), cle(b)].sort().join('|');
+        if (aretes.has(k)) aretes.set(k, null); else aretes.set(k, [a, b]);
+      }
+    }
+    const libre = largeur * .026;
+    for (let essai = 0; essai < 5200 && arbres.length < 1500 && aires.length; essai++) {
+      const x = r() * total; let bas = 0, haut = aires.length - 1;
+      while (bas < haut) { const m = bas + haut >> 1; if (aires[m][0] < x) bas = m + 1; else haut = m; }
+      const t = aires[bas][1], u = Math.sqrt(r()), v = r();
+      const p = t[0].map((q, k) => q * (1 - u) + t[1][k] * u * (1 - v) + t[2][k] * u * v);
+      let proche = Infinity;
+      for (const q of points) { const d = Math.hypot(p[0] - q[0], p[2] - q[2]); if (d < proche) proche = d; }
+      if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .30) continue;
+      const h = largeur * (.030 + r() * .030), ton = r(), f = .7 + r() * .6;
+      const pigment = ton < .72 ? [.034, .050, .014] : ton < .90 ? [.105, .085, .018] : [.17, .10, .020];
+      arbres.push({ p, s: [h * (.95 + r() * .35), h, h * (.95 + r() * .35)], color: pigment.map(c => c * f) });
+    }
+    return { arbres, pourtour: [...aretes.values()].filter(Boolean) };
+  }
+  // Nappes du sol : même format et mêmes matières que la route de course (asphalte cuit 21.125, terre 25.125), donc le même
+  // grain. Les taches de soleil filtré par les feuilles sont portées par le pigment, étirées dans l'axe du soleil.
+  function bruit(x, z) {
+    const h = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+    const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
+  }
+  const lisser = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function nappes() {
+    const lot = () => ({ s: [], i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });
+    const sommet = (n, p, mat, c) => {
+      n.s.push(p[0], p[1], p[2], 0, 1, 0, 0, 0, 0, mat, c[0], c[1], c[2]);
+      for (let k = 0; k < 3; k++) { n.min[k] = Math.min(n.min[k], p[k]); n.max[k] = Math.max(n.max[k], p[k]); }
+    };
+    const finir = n => ({ sommets: new Float32Array(n.s), indices: new Uint32Array(n.i), centre: n.min.map((v, k) => (v + n.max[k]) / 2),
+      rayon: Math.hypot(...n.max.map((v, k) => v - n.min[k])) / 2 });
+    // Axe du soleil au sol (voir LUMIERE de ferroview-scene.js) et axe perpendiculaire.
+    const sx = -.7557, sz = -.6549;
+    const tache = (x, z) => {
+      const le = x * sx + z * sz, tr = -x * sz + z * sx;
+      const gros = bruit(le * .40 + 3.7, tr * 1.25 - 1.3), fin = bruit(le * 1.15 - 9.1, tr * 3.1 + 4.4);
+      return lisser(.54, .70, gros * .64 + fin * .36);
+    };
+    const bande = (distances, y, mat, couleur) => {
+      const n = lot();
+      const pas = .25, debut = -110, fin = 60, rangs = Math.round((fin - debut) / pas);
+      const l = distances.length;
+      for (let i = 0; i <= rangs; i++) { const s0 = section(debut + i * pas);
+        for (const d of distances) { const p = point(s0, d, typeof y === 'function' ? y(d) : y); sommet(n, p, mat, couleur(p, d)); } }
+      for (let i = 0; i < rangs; i++) for (let j = 0; j < l - 1; j++) { const a = i * l + j, b = a + 1, c = a + l, d = c + 1; n.i.push(a, b, d, a, d, c); }
+      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+    };
+    const suite = (a, b, nombre) => Array.from({ length: nombre + 1 }, (_, i) => a + (b - a) * i / nombre);
+    const route = bande([...suite(-3.88, 3.88, 40), -DEMI_ROUTE, -4.09, -4.08, -3.96, 3.96, 4.08, 4.09, DEMI_ROUTE].sort((a, b) => a - b), 0, 21.125, (p, d) => {
+      const t = tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4), gomme = 1 - .16 * Math.exp(-((Math.abs(d) - 1.1) ** 2) / .5);
+      if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085) return [.46, .40, .32].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
+      return [.112, .101, .094].map((v, k) => (v + t * [.300, .205, .132][k]) * use * gomme);
+    });
+    const bord = signe => bande(suite(signe * (DEMI_ROUTE + .46), signe * 22, 44).sort((a, b) => a - b), d => -.045 - .03 * Math.min(1, (Math.abs(d) - DEMI_ROUTE) / 3), 25.125, p => {
+      const t = tache(p[0], p[2]), feuilles = bruit(p[0] * 2.1, p[2] * 2.1);
+      return [.050, .052, .016].map((v, k) => v + feuilles * [.055, .028, .006][k] + t * [.17, .115, .032][k]);
+    });
+    const vibreur = signe => {
+      const n = lot(), pas = .46, profil = [[DEMI_ROUTE - .005, .002], [DEMI_ROUTE + .05, .026], [DEMI_ROUTE + .26, .040], [DEMI_ROUTE + .42, .034], [DEMI_ROUTE + .50, -.05]];
+      for (let k = 0; k < 240; k++) {
+        const x0 = -76 + k * pas, base = n.s.length / 13, peint = k % 2 ? [.33, .036, .020] : [.50, .43, .34];
+        for (let e = 0; e < 2; e++) { const s0 = section(x0 + e * pas);
+          for (const [d, h] of profil) { const p = point(s0, signe * d, h), use = .62 + .46 * bruit(p[0] * 5.1, p[2] * 5.1), sale = .55 + .45 * lisser(.18, .55, bruit(p[0] * 13, p[2] * 13));
+            sommet(n, p, 14.25, peint.map(v => v * use * sale)); } }
+        for (let j = 0; j < profil.length - 1; j++) { const a = base + j, b = a + 1, c = a + profil.length, d = c + 1; n.i.push(a, b, d, a, d, c, a, d, b, a, c, d); }
+      }
+      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+    };
+    // Fond de la vallée : un versant boisé dans la brume ferme l'horizon. Sa crête descend dans la trouée du soleil.
+    const colline = () => {
+      const n = lot(), colonnes = 420, etages = 7;
+      for (let i = 0; i <= colonnes; i++) {
+        const angle = -1.15 + 2.3 * i / colonnes, d = 118 + 10 * bruit(angle * 5, 2.2);
+        const px = 836 + 1492 * angle;
+        const crete = 47 - 10.5 * lisser(1010, 1290, px) + 1.2 * (bruit(angle * 23, 7.1) - .5) + 1.1 * (bruit(angle * 60, 3.3) - .5) + 1.5 * (bruit(angle * 150, 1.7) - .5);
+        for (let j = 0; j <= etages; j++) {
+          const t = j / etages, recul = d + t * 26, x = 5.507 - .9637 * recul + .2669 * recul * angle, z = 2.073 - .2669 * recul - .9637 * recul * angle;
+          const f = bruit(angle * 60, t * 9), brume = lisser(820, 1300, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ([.26, .165, .062][k] * (.50 + .55 * f + .25 * t)));
+          sommet(n, [x, -1 + crete * t, z], 14.125, c);
+          const q = n.s.length - 13; n.s[q + 3] = .95; n.s[q + 4] = .10; n.s[q + 5] = .28;
+        }
+      }
+      for (let i = 0; i < colonnes; i++) for (let j = 0; j < etages; j++) { const a = i * (etages + 1) + j, b = a + etages + 1; n.i.push(a, a + 1, b + 1, a, b + 1, b, a, b + 1, a + 1, a, b, b + 1); }
+      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+    };
+    return [route, bord(-1), bord(1), vibreur(-1), vibreur(1), colline()];
   }
   // Proposition pure pour l'intégrateur : elle ne change jamais l'atmosphère
   // de la course, la pluie, le mouillé ou les conditions choisies par le joueur.
@@ -233,5 +362,5 @@
       outdoorZones: [{ x: 0, z: -30, w: 340, d: 340 }]
     };
   }
-  B.ferroviewDecor = { construire, enregistrer, teinte, ambiance, BUDGET };
+  B.ferroviewDecor = { construire, nappes, boiser, get sapin() { return maillages?.sapin; }, enregistrer, teinte, ambiance, BUDGET };
 })(globalThis.BITUME = globalThis.BITUME || {});

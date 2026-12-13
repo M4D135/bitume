@@ -5,10 +5,21 @@
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.19, .151, .125], clair: [.215, .137, .076], ambre: [1, .17, .006], bord: [.42, .32, .25], pneu: [.033, .030, .025] });
+  const COULEURS = Object.freeze({ graphite: [.215, .150, .115], clair: [.165, .102, .062], ambre: [1, .36, .045], bord: [.52, .38, .28], pneu: [.033, .030, .025] });
   const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
     skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
+  // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
+  // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
+  const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [5.2, 2.75, 1.0], ambient: [.235, .215, .205],
+    skyTop: [.34, .36, .40], skyBottom: [1.45, .86, .42], fog: [.34, .195, .070], fogDensity: .0005, night: 0 });
+  // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
+  // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
+  const ETALONNAGE = 'brightness(1.28) contrast(1.13) saturate(1.04)';
+  // Crépuscule couvert des maquettes Conditions et Pause : horizon orange sous des nuages mauves, sol mouillé.
+  const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-.80, .105, -.42], sunColor: [3.1, 1.25, .36], ambient: [.235, .185, .190],
+    skyTop: [.30, .205, .270], skyBottom: [1.55, .62, .26], fog: [.34, .165, .115], fogDensity: .0022, night: 0 });
+  const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
   const MODULES_ILE = new Set(['circuit.js', 'couverts.js', 'circuit-raccords-data.js', 'circuit-raccords.js', 'route-des-cimes.js', 'route-des-cimes-decor.js',
@@ -115,18 +126,17 @@
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
-    // Cadre de Conditions issu du candidat FerroView 750afea : la voiture
-    // tient à droite des réglages. La caméra de course reste indépendante.
+    // Cadre de la maquette Conditions : même angle que l'Accueil, plus loin, la voiture tenue à droite des réglages.
     if (ecran === 'conditions') return {
-      pos: [7.627824, 2.304955, 7.064241], yaw: -1.103902, pitch: -.154279, roll: 0,
+      pos: [7.72, 1.02, 2.906], yaw: -1.4665, pitch: -.030, roll: 0,
       fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
     // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
     const circuit = ecran === 'circuit', reglages = ecran === 'reglages';
-    const pos = circuit ? [5.9, 2.2, 5.1] : reglages ? [9.16624, 1.48823, 3.45020] : [5.50711, .72017, 2.07289];
-    const yaw = circuit ? -.98605104 : reglages ? -1.53661154 : -1.30062185;
-    const pitch = circuit ? -.11690850 : reglages ? -.09212512 : -.00326737;
+    const pos = circuit ? [5.6, 1.55, -1.6] : reglages ? [9.16624, 1.48823, 3.45020] : [5.50711, .72017, 2.07289];
+    const yaw = circuit ? -1.30062185 : reglages ? -1.53661154 : -1.30062185;
+    const pitch = circuit ? -.085 : reglages ? -.09212512 : -.00326737;
     // Le portrait élargit le champ sans déplacer la voiture ni inventer une deuxième pose.
     return { pos, yaw, pitch, roll: 0,
       fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
@@ -309,12 +319,12 @@
       if (lumineux) {
         const distance = (1 + recul) / 2, coeur = .75 * f.unite;
         poser([(f.s[0] + coeur * 2) * distance, (f.s[1] + coeur * 2) * distance, epaisseur * distance], distance,
-          [1, .63, .22], 1.6, 'coeur');
+          [1, .44, .075], 1.6, 'coeur');
       }
       // Le grain métrique du cuir devenait des taches à la très petite échelle
       // de l'overlay. Le satin conserve le pigment et laisse le vrai biseau
       // dessiner la lumière, sans modifier un shader ni le matériau de course.
-      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, .03, 'face');
+      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, .16, 'face');
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -428,9 +438,22 @@
       const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
       if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.16, .215, .075]], ['tranche', 23, [.17, .15, .12]]])
+        for (const [partie, mat, color] of [['sol', 25, [.060, .066, .022]], ['tranche', 17, [.125, .098, .078]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
-        for (const arbre of miniature.arbres) {
+        const sapin = B.ferroviewDecor?.sapin;
+        if (sapin && B.ferroviewDecor.boiser) {
+          const l = Math.max(miniature.bornes[1][0] - miniature.bornes[0][0], miniature.bornes[1][2] - miniature.bornes[0][2]);
+          const foret = sourceMiniature.foretFerroview ??= B.ferroviewDecor.boiser(miniature.sol, miniature.points || trace.points, l);
+          const angles = geometrie.angles(rotation), place = q => { const d = appliquer(rotation, q); return position.map((x, k) => x + d[k] * echelle); };
+          for (const a of foret.arbres) liste.push({ shape: 'ferroview-decor-sapin', p: place(a.p.map((v, k) => v + sapin.p[k] * a.s[k])),
+            s: sapin.s.map((v, k) => v * a.s[k] * echelle), r: angles, mat: 27, color: a.color, overlay: true, outdoor: true, surface: 'object' });
+          for (const [a, b] of foret.pourtour) {
+            const d = b.map((v, k) => v - a[k]), n = Math.hypot(...d) || 1, x = d.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
+            const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+            liste.push({ shape: 'box', p: place(a.map((v, k) => (v + b[k]) / 2)), s: [n * 1.04 * echelle, l * .0032 * echelle, l * .0042 * echelle],
+              r: geometrie.angles([x, y, z].map(q => appliquer(rotation, q))), mat: 0, color: COULEURS.ambre, emissive: 1.5, overlay: true, outdoor: true, surface: 'object' });
+          }
+        } else for (const arbre of miniature.arbres) {
           const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
           liste.push({ shape: arbre.shape, p: position.map((x, k) => x + offset[k] * echelle), s: arbre.s.map(x => x * echelle), r: geometrie.angles(matrice),
             mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
@@ -453,9 +476,10 @@
       }
     }
     function conditions(etat) {
-      const k = etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
+      const fixes = !(etat.ecran === 'preparation' && Number(etat.etape) === 1);
+      const k = fixes ? CONDITIONS_FIXES : etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
       const moment = B.ambiance?.normaliser(k.moment) || k.moment || 'jour';
-      const cle = [saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
+      const cle = [fixes, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
       if (cle === cleConditions) return false;
       cleConditions = cle;
       const profil = B.saisons?.profil(saison, 'foret');
@@ -472,6 +496,7 @@
         B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
         environnement = ambiance.atmosphere;
       } else environnement = base;
+      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(meteo.pluie > 0 ? LUMIERE_PLUIE : LUMIERE) };
       if (saison !== saisonPresentee && decor && profil && B.saisons?.teinte) {
         for (const objet of decor) {
           const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
@@ -492,7 +517,7 @@
         if (change) renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
         return;
       }
-      renderer.setNappes([], { immutable: true }); renderer.setLots([], { immutable: true });
+      renderer.setNappes(B.ferroviewDecor?.nappes?.() || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
       renderer.resize(etat.profil?.rendu?.resolution || 'high');
       moteur = renderer; proprietaire = true;
@@ -521,13 +546,33 @@
         liste.push(o);
       }
     }
+    // Rayons de soleil : des lames translucides parallèles à la lumière. Comme le soleil est dans le champ, la perspective
+    // les fait rayonner depuis lui ; la profondeur les coupe derrière les troncs et la voiture.
+    function rayons(camera, liste) {
+      const axes = geometrie.axes(camera), l = Math.hypot(...LUMIERE.sunDirection), d = LUMIERE.sunDirection.map(v => v / l);
+      const cote = [axes.up[1] * d[2] - axes.up[2] * d[1], axes.up[2] * d[0] - axes.up[0] * d[2], axes.up[0] * d[1] - axes.up[1] * d[0]];
+      const n = Math.hypot(...cote) || 1, u = cote.map(v => v / n), w = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]];
+      const tirage = hasardFixe(0x50E1E11);
+      for (let i = 0; i < 46; i++) {
+        const a = -(.6 + tirage() * 10), b = -(tirage() * 5.5 - 1.4), largeurRayon = .25 + tirage() ** 2 * 1.7, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
+        const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle), travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
+        liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * (debut + longueur / 2)),
+          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .008 + tirage() * .016, color: [1, .56, .16], emissive: 1.7, fog: 0, outdoor: true });
+      }
+    }
     function liberer(renderer, restaurer) {
       annulerIle(); ileEnAttente = ileDessinee = null;
       if (!proprietaire) return false;
-      proprietaire = false; cleImage = null; suspendreRotationTrace();
+      proprietaire = false; cleImage = null; suspendreRotationTrace(); etalonner(null);
       if (typeof restaurer === 'function') restaurer(renderer || moteur);
       moteur = null;
       return true;
+    }
+    let toileEtalonnee = null;
+    function etalonner(toile) {
+      if (toileEtalonnee && toileEtalonnee !== toile) toileEtalonnee.style.filter = '';
+      if (toile?.style && toile.style.filter !== ETALONNAGE) toile.style.filter = ETALONNAGE;
+      toileEtalonnee = toile?.style ? toile : null;
     }
     function confirmer(renderer, etat = {}) {
       if (!enAttente || detruit) return;
@@ -578,7 +623,7 @@
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
         ileEnAttente = null;
-        if (!pause) precipitations(camera, temps, liste);
+        if (!pause) { precipitations(camera, temps, liste); if (!(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom) rayons(camera, liste); }
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
         meshes = liste.length - depart;
         enAttente = meshes > 0;
@@ -587,7 +632,7 @@
             shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
             reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
             torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false, photo: 1 });
-          confirmer(renderer, { mode: 'menu' });
+          etalonner(etat.canvas || options.canvas); confirmer(renderer, { mode: 'menu' });
           cleImage = cle;
         }
         return enAttente || !pause && meshes > 0;
