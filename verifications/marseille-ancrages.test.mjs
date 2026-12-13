@@ -91,7 +91,8 @@ const e6 = assise('place des Cinq-Avenues', 804, 297, 'box', [34, 1.0, 34], 0, 0
 //    affleurants sur leurs terrains dédiés plats, NDG profondément ancré, esplanade
 //    du David enfouie, quartier du Vélodrome ancré (mesures du rapport marseille-fin).
 const e7 = assise('MuCEM', -1004, -59, 'box', [72, 18, 72], 0, -0.05);
-const e8 = assise('fort Saint-Jean', -856, 167, 'box', [48, 10, 38], 0.3, -0.05);
+// Fort Saint-Jean sur son rocher mesuré (lot marseille-relief : -940 ; 70 au lieu de la pointe du môle).
+const e8 = assise('fort Saint-Jean', -940, 70, 'box', [48, 10, 38], 0.3, -0.05);
 const e9 = assise('NDG (bastion)', -193, 1347, 'box', [58, 22, 36], -0.42, 5);
 {
   const idx = Math.max(0, Math.min(c.n - 1, Math.round(Math.min(c.longueur - 40, c.arrivee + 56) / c.pas)));

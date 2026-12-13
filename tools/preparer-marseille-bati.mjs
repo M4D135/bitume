@@ -13,12 +13,11 @@ const RACINE = new URL('../', import.meta.url).pathname;
 const SOURCE = 'docs/references/marseille-2026/sources/bdtopo-bati-couloir-20261212.json';
 const SORTIE = 'src/marseille-bati-data.js';
 
-export const COULOIR = 200, DEGAGEMENT = 9.5, RUE_MAX = 110;
+export const COULOIR = 250, DEGAGEMENT = 9.5, RUE_MAX = 110;
 // Monuments faits main dans src/marseille-decor.js : le bâti relevé les contourne.
 export const RESERVES = Object.freeze([
   { nom: 'fort Saint-Nicolas', x: -898, z: 567, r: 62 },
   { nom: 'palais du Pharo', x: -1222, z: 226, r: 64 },
-  { nom: 'viaduc et vallon des Auffes', x: -1841, z: 1171, r: 48 },
   { nom: 'statue de David', x: 115, z: 3948, r: 45 }
 ]);
 const USAGES = { 'Résidentiel': 'R', 'Indifférencié': 'I', 'Commercial et services': 'C', 'Annexe': 'A' };

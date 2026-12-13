@@ -104,13 +104,43 @@ La requête API reste disponible pour une acquisition ultérieure volontaire. So
 `sources/bdtopo-bati-couloir-20261212.json` : 6 241 bâtiments de la classe `BDTOPO_V3:batiment` (WFS 2.0.0 de la
 Géoplateforme, téléchargé le 12/12/2026 ; requête, pages et empreintes SHA-256 dans le fichier), filtrés à 260 m de
 l’axe joué et convertis dans le repère du circuit (plan tangent, rayons WGS84, comme EMPRISE). `tools/preparer-marseille-bati.mjs`
-en tire `src/marseille-bati-data.js` : couloir de 200 m, dégagement de 9,5 m de l’axe, monuments faits main contournés,
+en tire `src/marseille-bati-data.js` : couloir de 250 m (200 m au lot marseille-bati), dégagement de 9,5 m de l’axe, monuments faits main contournés,
 sol échantillonné sur le terrain réellement joué, façades vues de la route. Le départ suit désormais l’axe OSM réel du
 Quai de Rive-Neuve (rues 1016 et 1017 de `voirie-corridor-p05.json`), au lieu de quatre sommets inventés 29 à 55 m plus
-au sud. 463 bâtiments tombent encore dans la mer du jeu (surtout Malmousque et Endoume, s = 2 000 à 3 000 m) : ils
-reviendront avec le vrai trait de côte et le relief RGE ALTI.
+au sud. Au lot marseille-bati, 463 bâtiments tombaient dans la mer procédurale (Malmousque et Endoume) ; depuis le relief
+RGE ALTI ci-dessous, 5 seulement restent rejetés « mer » et 4 637 bâtiments sont posés.
 
 **Bâti :** © IGN, BD TOPO®, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+
+## Relief et trait de côte RGE ALTI (lot marseille-relief, 13 décembre 2026)
+
+`sources/rge-alti-4m-20261213.bil.gz` : RGE ALTI® de l’IGN rééchantillonné à 4 m par le WMS-R de la Géoplateforme
+(couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, BIL float32, 852 × 1 389 pixels, du Panier au Prado ; requête,
+date et empreintes du brut et de l’archive dans `sources/rge-alti-4m-20261213.json`). `tools/preparer-marseille-relief.mjs`
+en tire, hors réseau :
+
+- `src/marseille-relief-data.js` : grille de 8 m dans le repère du circuit (423 × 693 nœuds, 63 % de terre), en
+  décimètres codés en différences et varints (395 ko). La terre garde l’altitude mesurée (noyau 1-2-1 sur les seuls
+  pixels terrestres : une falaise ne s’adoucit pas vers la mer) ; la mer (altitude 0 ou −0,1 dans le MNT) reçoit un fond
+  à 0,6 m sous le niveau du jeu au ras de la côte réelle, puis une pente de 5 % (plages, quais) à 25 % (falaises).
+- `PROFIL_ALT` de `src/marseille.js` : altitude de la chaussée tous les 24 m, 6e décile des mesures terrestres sur
+  ±6 m en travers, médiane sur ±20 m, fermeture sur ±56 m (le MNT passe sous les ponts des anses de la Fausse-Monnaie
+  et de Maldormé), tablier du Vallon des Auffes droit de culée à culée. La Corniche était 6 à 13 m trop haute ; la
+  longueur du circuit ne change pas (6 004 m).
+
+Dans le jeu (`src/marseille-decor.js`) : hors d’un bandeau de 28 m autour de la chaussée, le sol est la grille mesurée
+(fondu de 48 m au bord de la grille, relief procédural d’origine au-delà) ; le bandeau peut descendre vers le quai, la
+plage ou la falaise mesurés, jamais monter au-dessus de la chaussée. Maille du terrain : 12 m au lieu de 24. Deux
+assises restent aplanies : le môle du MuCEM (2,4 m) et le plateau du Stade Vélodrome (3,0 m mesurés). Recalages
+imposés par le relief mesuré : viaduc du Vallon des Auffes centré sur l’eau réelle de la calanque (88 m au lieu de 144,
+40 m plus au sud-ouest), fort Saint-Jean sur son rocher de 18 à 24 m (−940 ; 70) et non plus à la pointe du môle, sur
+l’eau. Les buttes procédurales (Panier, Joute, Pharo, Cinq-Avenues, Roucas-Blanc) ne servent plus que hors grille.
+
+Contrôles : `verifications/marseille-relief.test.mjs` (provenance, générateur à jour, sol égal au relief mesuré,
+Malmousque en terre ferme, profil en long) ; vues aériennes comparées à Google Earth 3D (Malmousque, passe du
+Vieux-Port, Corniche vers Notre-Dame de la Garde, Prado).
+
+**Relief :** © IGN, RGE ALTI®, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 
 ## Attributions et suite
 

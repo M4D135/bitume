@@ -22,7 +22,8 @@ const D = B.marseilleBatiData;
 const c = B.marseille.creer(313);
 const sol = B.marseilleDecor.terrain(c).sol;
 const poly = f => { const p = []; for (let i = 0; i < f.cm.length; i += 2) p.push([(f.x + f.cm[i]) / 100, (f.z + f.cm[i + 1]) / 100]); return p; };
-const RESERVES = [[-898, 567, 62], [-1222, 226, 64], [-1841, 1171, 48], [115, 3948, 45]];
+// Le Vallon des Auffes n'est plus réservé (lot marseille-relief) : ses vrais cabanons BD TOPO remplacent ceux faits main.
+const RESERVES = [[-898, 567, 62], [-1222, 226, 64], [115, 3948, 45]];
 
 function distanceAxe(x, z) {
   let m = Infinity;

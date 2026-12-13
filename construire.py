@@ -54,6 +54,7 @@ MODULES = [
     'vinadio-place-data.js',  # vrais lieux de Vinadio relevés (BDTRE/OSM), gelés avec provenance (lot V2)
     'vinadio-place.js',       # rendu procédural de la place et du bâti — aucun solide Physx ajouté
     'marseille.js',
+    'marseille-relief-data.js',  # relief RGE ALTI de 8 m (lot marseille-relief)
     'marseille-bati-data.js',  # vrai bâti BD TOPO (IGN) le long du tracé, gelé avec provenance (lot marseille-bati)
     'marseille-bati.js',       # murs, toits, fenêtres et vitrines procéduraux — aucun solide Physx ajouté
     'marseille-decor.js',

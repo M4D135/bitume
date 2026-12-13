@@ -27,15 +27,16 @@ const objets = (decor.lots || []).flatMap(l => l.objets || []).concat((decor.lot
 // 1. Terrains dédiés : la rive nord émerge, les buttes tiennent, la mer reste la mer
 const sol = decor.sol;
 assert.ok(sol(-300, -150) > 1.5, "rive nord : ville au-dessus de l'eau");
-assert.ok(sol(-320, -170) > 18, 'butte des Moulins');
-assert.ok(sol(-150, -470) > 15, 'butte des Carmes');
+// Relief RGE ALTI (lot marseille-relief) : sommets mesurés des buttes du Panier, Vélodrome et quai à leur cote réelle.
+assert.ok(sol(-380, -230) > 25, 'butte des Moulins (sommet mesuré 29,6 m)');
+assert.ok(sol(-90, -474) > 28, 'butte des Carmes (sommet mesuré 33,2 m)');
 assert.ok(sol(-898, 567) > 14, 'fort Saint-Nicolas sur son piton (relevé -898 ; 567)');
-assert.ok(sol(-856, 167) > 4, 'éperon de La Joute sous le fort Saint-Jean');
+assert.ok(sol(-940, 70) > 15, 'rocher du fort Saint-Jean (18 à 24 m mesurés)');
 assert.ok(sol(-1222, 226) > 8, 'palais du Pharo sur le promontoire élargi');
 assert.ok(sol(-1004, -59) > 1.0 && sol(-1004, -59) < 4, 'MuCEM au niveau du quai (relevé -1004 ; -59)');
-assert.ok(Math.abs(sol(450, 3520) - 6.5) < 1.5, 'plateau dédié du Stade Vélodrome');
+assert.ok(Math.abs(sol(450, 3520) - 3.0) < 0.5, 'plateau dédié du Stade Vélodrome, à l\'altitude mesurée sous son emprise');
 assert.ok(sol(804, 297) > 12, 'butte des Cinq-Avenues (relevé 804 ; 297)');
-assert.ok(sol(60, 173) > 1.5, "quai de la Fraternité sous l'Ombrière (relevé 60 ; 173)");
+assert.ok(sol(60, 173) > 0.5 && sol(60, 173) < 2, "quai de la Fraternité sous l'Ombrière (relevé 60 ; 173), 0,9 m mesuré");
 assert.ok(sol(-400, 200) < -1, 'bassin du Vieux-Port : fond marin conservé entre les berges');
 assert.ok(sol(-1500, 100) < -1 && sol(-2500, -500) < -1, 'fond marin large intact');
 // La chaussée n'est jamais surélevée (preuve historique du lot 15 conservée)
@@ -49,7 +50,7 @@ assert.ok(presDe(-1004, -59, 45).length >= 3, 'corps du MuCEM au relevé');
 assert.ok(objets.filter(o => o.p && Math.abs(o.p[0] + 1004) < 80 && Math.abs(o.p[2] + 59) < 80 && o.mat === 22).length >= 40,
   'résille de béton du MuCEM (montants et linteaux)');
 assert.ok(presDe(-898, 567, 65).length >= 8, 'fort Saint-Nicolas (losange, bastions, bas fort, chapelle)');
-assert.ok(presDe(-856, 167, 55).length >= 5, 'fort Saint-Jean et tour du Roi René');
+assert.ok(presDe(-940, 70, 55).length >= 5, 'fort Saint-Jean et tour du Roi René');
 assert.ok(presDe(-1222, 226, 60).length >= 7, 'palais du Pharo (corps central, ailes, terrasse)');
 assert.ok(presDe(-276, -90, 45).length >= 4, 'hôtel de ville (ailes à frontons, balcon)');
 const panier = objets.filter(o => o.p && o.p[0] > -640 && o.p[0] < -50 && o.p[2] > -480 && o.p[2] < -90 && o.s && o.s[1] > 4);

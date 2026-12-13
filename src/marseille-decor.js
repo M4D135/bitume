@@ -12,6 +12,38 @@
   // forts (−650 ; 220), relevé sur le bâti BD TOPO des quais : direction unitaire [x, z].
   const AXE_BASSIN = (() => { const dx = -710, dz = 90, l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();
 
+  // Relief réel (lot marseille-relief, 13/12/2026) : grille RGE ALTI de 8 m générée par
+  // tools/preparer-marseille-relief.mjs, décodée une seule fois. Sans elle, relief procédural.
+  if (typeof require === 'function' && !B.marseilleReliefData) {
+    try { require('./marseille-relief-data.js'); } catch (_) {}
+  }
+  let _relief = null, _reelW = 0;
+  function _reliefGrille() {
+    if (_relief !== null) return _relief || null;
+    const D = B.marseilleReliefData;
+    if (!D || D.unite !== 0.1) { _relief = false; return null; }
+    const n = D.nx * D.nz, h = new Float32Array(n);
+    const bin = typeof atob === 'function' ? atob(D.donnees) : Buffer.from(D.donnees, 'base64').toString('binary');
+    let p = 0, prec = 0;
+    for (let k = 0; k < n; k++) {
+      let zz = 0, m = 1, o;
+      do { o = bin.charCodeAt(p++); zz += (o & 127) * m; m *= 128; } while (o & 128);
+      prec += zz & 1 ? -(zz + 1) / 2 : zz / 2;
+      h[k] = prec / 10;
+    }
+    _relief = { h, x0: D.x0, z0: D.z0, pas: D.pas, nx: D.nx, x1: D.x0 + (D.nx - 1) * D.pas, z1: D.z0 + (D.nz - 1) * D.pas };
+    return _relief;
+  }
+  // Altitude réelle bilinéaire (null hors grille) ; _reelW reçoit la couverture, 1 au-delà de 48 m du bord.
+  function _reel(x, z) {
+    const R = _reliefGrille();
+    if (!R || x <= R.x0 || z <= R.z0 || x >= R.x1 || z >= R.z1) return null;
+    const fx = (x - R.x0) / R.pas, fz = (z - R.z0) / R.pas, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    const h = R.h, k = j * R.nx + i;
+    _reelW = _smoothstep(0, 48, Math.min(x - R.x0, R.x1 - x, z - R.z0, R.z1 - z));
+    return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + R.nx] * (1 - u) + h[k + R.nx + 1] * u) * v;
+  }
+
   function _clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function _lerp(a, b, t) { return a + (b - a) * t; }
   function _smoothstep(lo, hi, x) {
@@ -143,8 +175,10 @@
   }
 
   // Champ de hauteur 2D monovalué H(x, z) — garanti SOUS la chaussée & creusé sous le Viaduc du Vallon des Auffes
+  let _dernierQ = null;
   function _H(x, z, gr, c) {
     const q = _queryRoute(gr, x, z);
+    _dernierQ = q;
     const { absD, d, yRoute, ySmooth, s } = q;
     const pont = c.ponts && c.ponts[0];
 
@@ -160,18 +194,52 @@
     if (c.stands && s >= c.stands.debut-48 && s <= c.stands.fin+48 && d > -34 && d < c.stands.dFond+36) {
       return yRoute - 1.4 - 36*Math.abs(c.pente[q.idx] || 0);
     }
-    // Bandeau de sécurité chaussée (G = 24 m → absD <= 28 m toujours <= yRoute - 0.55 m !)
-    if (absD <= 28) {
+    const yR = _reel(x, z), wR = yR === null ? 0 : _reelW;
+    // Sous le tablier du viaduc du Vallon des Auffes : la vraie calanque, toujours 3 m sous la chaussée.
+    const sousTablier = wR > 0 && pont && absD < 30 && s >= pont.debut - 4 && s <= pont.fin + 4;
+
+    // Bandeau de sécurité chaussée (absD <= 28 m toujours <= yRoute - 0.55 m !)
+    if (absD <= 28 && !sousTablier) {
       const tB = _smoothstep(10, 28, absD);
       let hApron = yRoute - 0.58 - tB * 0.65;
-      // Côté mer au Vieux-Port / plages : pente douce vers l'eau dès 15 m
-      if (d > 14 && s < 750) {
-        hApron = _lerp(hApron, -3.6, _smoothstep(14, 28, d));
+      // Côté mer au Vieux-Port / plages : pente douce vers l'eau dès 15 m (relief procédural)
+      if (d > 14 && s < 750 && wR < 1) {
+        hApron = _lerp(hApron, -3.6, _smoothstep(14, 28, d) * (1 - wR));
       }
-      if (sousPont > 0) hApron = _lerp(hApron, -4.4, sousPont);
+      // Relief réel : au-delà du trottoir, le bandeau peut descendre vers le quai, la plage ou la
+      // falaise mesurés, jamais monter au-dessus de la chaussée.
+      if (wR > 0 && absD > 13 && yR < hApron) hApron = _lerp(hApron, Math.max(yR, -4.4), _smoothstep(13, 28, absD) * wR);
+      if (sousPont > 0 && wR < 1) hApron = _lerp(hApron, -4.4, sousPont * (1 - wR));
       return hApron;
     }
+    if (wR >= 1) return _Hreel(x, z, q, yR, sousTablier, c);
+    const hS = _Hsynth(x, z, c, q, sousPont);
+    return wR > 0 ? _lerp(hS, _Hreel(x, z, q, yR, sousTablier, c), wR) : hS;
+  }
 
+  // Relief RGE ALTI hors bandeau. Deux assises seulement sont aplanies : le plateau du Stade
+  // Vélodrome (implantation compressée du lot V1), à l'altitude mesurée sous son emprise, et le môle
+  // du MuCEM.
+  function _Hreel(x, z, q, yR, sousTablier, c) {
+    let h = yR;
+    // Sous le tablier : l'eau de la calanque approfondie à 2,5 m dans l'axe, la roche des culées gardée.
+    if (sousTablier) h = h < 0 ? Math.min(h, _lerp(-2.5, h, _smoothstep(8, 30, q.absD))) : Math.min(h, q.yRoute - 3);
+    if (x > 170 && x < 730 && z > 3240 && z < 3800) {
+      const wVel = 1 - _smoothstep(150, 230, Math.hypot(x - 450, z - 3520));
+      if (wVel > 0) h = _lerp(h, 3.0, wVel);
+    }
+    // Môle J4 sous le MuCEM : le MNT, sans le bâtiment, s'effondre vers la mer sous ses angles ;
+    // la dalle réelle du môle reste à 2,4 m sous tout le cube de 72 m.
+    if (x > -1052 && x < -956 && z > -107 && z < -11) {
+      const wM = 1 - _smoothstep(38, 46, Math.max(Math.abs(x + 1004), Math.abs(z + 59)));
+      if (wM > 0) h = _lerp(h, 2.4, wM);
+    }
+    return h;
+  }
+
+  // Relief procédural d'origine (hors grille RGE ALTI et fondu de bord).
+  function _Hsynth(x, z, c, q, sousPont) {
+    const { absD, d, yRoute, ySmooth, s } = q;
     const noise = (_fbm(x * 0.0028 + 3.1, z * 0.0028 - 1.7, 4) - 0.5) * 14;
     const calanque = _ridge(x * 0.0018 + 1.4, z * 0.0018 + 2.9, 4);
 
@@ -306,14 +374,29 @@
     const n1 = _fbm(x * 0.008 + 2.3, z * 0.008 - 4.1, 3);
     // La même plage de couleur relie la garrigue, le calcaire et le sable entre les sommets espacés de 24 m.
     const derive = (n1 - .5) * 12;
+    // Relief réel : le côté mer de l'axe n'est plus forcément la mer (Malmousque, le Pharo). La roche
+    // claire borde la vraie côte, le sable se limite aux plages et le sol des îlots bâtis est minéral.
+    const reel = !!_reliefGrille();
+    let roche = 0, plage = 1, urbain = 0;
+    if (reel) {
+      for (const [ox, oz] of [[16, 0], [-16, 0], [0, 16], [0, -16]]) { const h = _reel(x + ox, z + oz); if (h !== null && h < NIVEAU_MER) roche = 1; }
+      plage = (d > 0 && q.absD < 220 ? 1 : 0) * _clamp(
+        _smoothstep(1340, 1440, s) * (1 - _smoothstep(1620, 1740, s)) +
+        _smoothstep(3400, 3520, s) * (1 - _smoothstep(3780, 3900, s)) +
+        _smoothstep(4860, 5150, s), 0, 1);
+      roche *= (1 - plage) * (1 - _smoothstep(10, 22, y));
+      if (B.marseilleBati && B.marseilleBati.occupe) urbain = B.marseilleBati.occupe(x, z, 9) ? 0.9 : B.marseilleBati.occupe(x, z, 20) ? 0.5 : 0;
+    }
     const calcaire = Math.max(_smoothstep(.90, .62, ny),
-      .72 * _smoothstep(48, 125, y), .55 * _smoothstep(5, 28, d + derive));
+      .72 * _smoothstep(48, 125, y), reel ? roche : .55 * _smoothstep(5, 28, d + derive));
     let r = .15 + n1 * .09, g = .22 + n1 * .08, b = .08 + n1 * .04;
     if (calcaire > 0) {
       const cn = _fbm(x * .011 + 9.2, z * .011 + 5.7, 3);
-      r = _lerp(r, .52 + cn * .14, calcaire);
-      g = _lerp(g, .49 + cn * .13, calcaire);
-      b = _lerp(b, .42 + cn * .11, calcaire);
+      // Calcaire de la côte réelle plus clair (Malmousque, Pharo, Endoume vus dans Google Earth).
+      const clair = reel ? .10 * roche : 0;
+      r = _lerp(r, .52 + clair + cn * .14, calcaire);
+      g = _lerp(g, .49 + clair + cn * .13, calcaire);
+      b = _lerp(b, .42 + clair + cn * .11, calcaire);
     }
 
     const parc = .65 * _smoothstep(4950, 5300, s) * _smoothstep(0, 4, y)
@@ -322,11 +405,16 @@
     g = _lerp(g, .24 + n1 * .07, parc);
     b = _lerp(b, .07 + n1 * .03, parc);
 
-    const sable = (1 - _smoothstep(.6, 5.2, y + (n1 - .5))) * _smoothstep(3, 21, d + derive);
+    const sable = (1 - _smoothstep(.6, 5.2, y + (n1 - .5))) * _smoothstep(3, 21, d + derive) * plage;
     r = _lerp(r, .54 + n1 * .10, sable);
     g = _lerp(g, .46 + n1 * .08, sable);
     b = _lerp(b, .30 + n1 * .05 - (1 - _smoothstep(-1.5, 2.6, y)) * .06, sable);
 
+    if (urbain > 0) {
+      r = _lerp(r, .46 + n1 * .06, urbain);
+      g = _lerp(g, .44 + n1 * .06, urbain);
+      b = _lerp(b, .41 + n1 * .05, urbain);
+    }
     if (saison && saison.automne) { r *= 1.06; g *= 0.96; b *= 0.90; }
     return [r, g, b];
   }
@@ -337,7 +425,9 @@
     const decorCinema = !!(g && typeof g === 'object' && g.decorCinema);
     const neigeVolume = decorCinema || !!(g && typeof g === 'object' && g.neigeVolume);
     const horizonMode = (g && typeof g === 'object' && g.horizon) || (decorCinema ? 'couloir' : 'complet');
-    const G = 24;
+    // Maille de 12 m depuis le relief réel (lot marseille-relief) : les anses de la Corniche, le
+    // Vallon des Auffes et la presqu'île de Malmousque ne tiennent pas dans une maille de 24 m.
+    const G = 12;
     const TILE = 192;
     const RANGE = horizonMode === 'couloir' ? 360 : 420;
     const gr = _buildGrilleRoute(c);
@@ -393,12 +483,15 @@
       const tileX0 = nx * TILE, tileZ0 = nz * TILE;
       const tileX1 = tileX0 + TILE, tileZ1 = tileZ0 + TILE;
       const hArr = new Float32Array(nVerts);
+      // Abscisse, écart et distance à l'axe de chaque sommet, gardés de _H pour la couleur.
+      const qArr = new Array(nVerts);
       let nyMin = Infinity, nyMax = -Infinity;
 
       for (let k = 0; k < N_SIDE; k++) {
         for (let j = 0; j < N_SIDE; j++) {
           const wy = sommetGrille(tileX0 + j * G, tileZ0 + k * G);
           hArr[k * N_SIDE + j] = wy;
+          qArr[k * N_SIDE + j] = _dernierQ;
           if (wy < nyMin) nyMin = wy;
           if (wy > nyMax) nyMax = wy;
         }
@@ -423,8 +516,7 @@
           const nl = Math.hypot(dnx, dny, dnz) || 1;
           dnx /= nl; dny /= nl; dnz /= nl;
 
-          const q = _queryRoute(gr, wx, wz);
-          const col = _colorTerrain(wx, wz, wy, dny, q, saison);
+          const col = _colorTerrain(wx, wz, wy, dny, qArr[idx], saison);
           let omb = 0;
           if (organique && (decorCinema || neigeVolume) && wy > 0) {
             const sx = -.48, sy = .73, sz = .43, biais = 4.5 + 14 * (1 - dny);
@@ -549,7 +641,7 @@
     return {
       liste,
       sol, solRendu,
-      // Grille des tuiles de 24 m (TILE = 8 × G, paire : la parité (i+j) est la même
+      // Grille des tuiles de 12 m (TILE = 16 × G, paire : la parité (i+j) est la même
       // partout). Ses cases impaires sont coupées par la diagonale principale et les
       // paires par l'antidiagonale, à l'inverse du terrain standard : elle sert
       // seulement au découpage des soutènements (decor.js), jamais aux collisions.
@@ -871,9 +963,12 @@
       const JOLIETTE = [[-420, -480, 30, 42, 18], [-300, -520, 36, 34, 16], [-160, -460, 28, 38, 15], [-20, -540, 32, 48, 17], [90, -470, 26, 30, 14], [-350, -420, 24, 26, 13]];
       for (let j = 0; j < JOLIETTE.length; j++) {
         const jx = JOLIETTE[j][0], jz = JOLIETTE[j][1], jw = JOLIETTE[j][2], jh = JOLIETTE[j][3], jp = JOLIETTE[j][4];
+        // Coins, milieux des côtés et centre : le relief réel creuse parfois entre deux coins.
         const jy = terr ? Math.min(
           terr.sol(jx - jw * 0.5, jz - jp * 0.5), terr.sol(jx - jw * 0.5, jz + jp * 0.5),
           terr.sol(jx + jw * 0.5, jz - jp * 0.5), terr.sol(jx + jw * 0.5, jz + jp * 0.5),
+          terr.sol(jx - jw * 0.5, jz), terr.sol(jx + jw * 0.5, jz),
+          terr.sol(jx, jz - jp * 0.5), terr.sol(jx, jz + jp * 0.5),
           terr.sol(jx, jz)
         ) : 4;
         add({ shape: 'box', p: [jx, jy + jh * 0.5 - 1.5, jz], s: [jw, jh + 3, jp], r: [0, 0, 0], mat: 13.2, color: PALETTES_JOLIETTE.fac[j % PALETTES_JOLIETTE.fac.length] }, true, jx, jz);
@@ -927,14 +1022,20 @@
             add({ shape: 'box', p: [mx + cote * 39, my + 2.6 + r * 3.4, mz - 28 + r * 14], s: [1.4, 0.5, 16], r: [0, 0, 0], mat: 22, color: cl }, false, mx, mz);
           }
         }
-        // Passerelle sur la darse, entre le MuCEM et le fort Saint-Jean (130 m réels)
-        add({ shape: 'box', p: [-924, my + 5.5, 61], s: [170, 0.5, 3.5], r: [0, -1.09, 0], mat: 22, color: [0.85, 0.85, 0.83] }, true, -924, 61);
+        // Passerelle sur la darse, du toit du MuCEM à la place d'armes du fort Saint-Jean
+        // (relief RGE ALTI : rocher du fort à 18-24 m, de l'autre côté de la darse).
+        add({ shape: 'box', p: [-970, 19.6, 8.5], s: [76, 0.5, 3.5], r: [0, -1.078, 0], mat: 22, color: [0.85, 0.85, 0.83] }, true, -970, 8.5);
       }
       // Fort Saint-Jean et tour du Roi René (Clerville ; calcaire rose de La Couronne),
-      // sur l'éperon de La Joute au bord de la passe. Position relevée (-856 ; 167).
+      // sur son rocher au bord de la passe : plateau de 18 à 24 m relevé sur le RGE ALTI autour de
+      // (-940 ; 70) (lot marseille-relief ; avant : (-856 ; 167), à la pointe du môle, sur l'eau réelle).
       {
-        const fx = -856, fz = 167;
-        const fy = terr ? terr.sol(fx, fz) : 7.5;
+        const fx = -940, fz = 70;
+        // Assise au plus bas des coins, milieux et centre de l'enceinte (48 × 38 m, tournée de 0,3 rad).
+        let fy = terr ? Infinity : 7.5;
+        if (terr) for (const [lx, lz] of [[-24, -19], [-24, 19], [24, -19], [24, 19], [-24, 0], [24, 0], [0, -19], [0, 19], [0, 0]]) {
+          fy = Math.min(fy, terr.sol(fx + Math.cos(0.3) * lx - Math.sin(0.3) * lz, fz + Math.sin(0.3) * lx + Math.cos(0.3) * lz));
+        }
         const rose = [0.80, 0.68, 0.57];
         add({ shape: 'box', p: [fx, fy + 5, fz], s: [48, 10, 38], r: [0, 0.3, 0], mat: 23, color: rose }, true, fx, fz);
         for (const b of [[-24, -19], [24, -19], [-24, 19], [24, 19]]) {
@@ -1035,11 +1136,14 @@
         const along = (hache(b, 419) - 0.5) * 44;
         const bx = pMid.x + pMid.rx * dist * cote + pMid.tx * along;
         const bz = pMid.z + pMid.rz * dist * cote + pMid.tz * along;
+        // Relief réel : un pointu ne se pose que sur l'eau de la calanque, jamais sur sa roche.
+        if (terr && terr.sol(bx, bz) > -0.8) continue;
         bateau(bx, bz, -pMid.cap + hache(b, 431) * PI, 5.2 + hache(b, 439) * 2.4, false, b * 31 + 700);
       }
       // Cabanons colorés blottis au ras de l'eau DANS la crique sous le viaduc (jamais sur le haut de falaise)
       const COUL_CAB = [[0.90, 0.55, 0.36], [0.94, 0.86, 0.62], [0.34, 0.68, 0.76], [0.92, 0.72, 0.68]];
-      for (let k = 0; k < (isLow ? 2 : 6); k++) {
+      // Avec le bâti BD TOPO, les vrais cabanons du vallon remplacent ceux-ci.
+      for (let k = 0; k < (bati ? 0 : isLow ? 2 : 6); k++) {
         const sCab = p.debut + 18 + (k / 5) * (lenPont - 36);
         const pos = getPos(sCab);
         const cote = (k & 1) ? 1 : -1;
@@ -1230,7 +1334,10 @@
       const pDav = getPos(Math.min(c.longueur - 40, c.arrivee + 56));
       const dx = pDav.x + pDav.rx * 20.5, dz = pDav.z + pDav.rz * 20.5;
       if (degage(dx, dz, 9)) {
-        const dy = Math.max(2.0, solMin5(dx, dz, 6));
+        // Assise au plus bas du carré qui borne l'esplanade (relief réel : le Prado est à 2 m à peine).
+        let dy = solMin5(dx, dz, 8.25);
+        if (terr) for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) dy = Math.min(dy, terr.sol(dx + a * 8.25, dz + b * 8.25));
+        dy = Math.max(0.3, dy);
         const aD = pDav.cap - 0.35;
         const yawD = -aD;
         const marbre = [0.95, 0.94, 0.91];
@@ -1354,7 +1461,9 @@
           const qr = _queryRoute(gr, wx, wz);
           if (qr.absD < 16) continue;
           const wy = solMin5(wx, wz, 3.5);
-          if (wy < 1.8) continue; // jamais dans la mer !
+          // Jamais dans la mer (relief réel : le Prado n'est qu'à 2 m) ni dans un bâtiment relevé.
+          if (wy < (_reliefGrille() ? 0.6 : 1.8)) continue;
+          if (bati && B.marseilleBati.occupe(wx, wz, 3)) continue;
           const hL = terr ? terr.sol(wx - 4, wz) : wy, hR = terr ? terr.sol(wx + 4, wz) : wy;
           const hD = terr ? terr.sol(wx, wz - 4) : wy, hU = terr ? terr.sol(wx, wz + 4) : wy;
           if (Math.hypot((hL - hR) / 8, (hD - hU) / 8) > 0.65) continue;

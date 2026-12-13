@@ -267,6 +267,44 @@
     return objets;
   }
 
+  // Emprises au sol, indexées par cases de 24 m à la première question : un point est-il dans un
+  // bâtiment relevé, ou à moins de r mètres de ses murs ? (arbres du décor, lot marseille-relief)
+  let index = null;
+  function occupe(x, z, r) {
+    const D = B.marseilleBatiData;
+    if (!D) return false;
+    r = r || 0;
+    if (!index) {
+      index = new Map();
+      for (const f of D.batiments) {
+        const p = poly(f);
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+        const e = { p, x0, x1, z0, z1 };
+        for (let a = Math.floor(x0 / 24); a <= Math.floor(x1 / 24); a++) for (let b = Math.floor(z0 / 24); b <= Math.floor(z1 / 24); b++) {
+          const k = a + ',' + b; let l = index.get(k); if (!l) index.set(k, l = []); l.push(e);
+        }
+      }
+    }
+    const vus = new Set();
+    for (let a = Math.floor((x - r) / 24); a <= Math.floor((x + r) / 24); a++) for (let b = Math.floor((z - r) / 24); b <= Math.floor((z + r) / 24); b++) {
+      for (const e of index.get(a + ',' + b) || []) {
+        if (vus.has(e) || x < e.x0 - r || x > e.x1 + r || z < e.z0 - r || z > e.z1 + r) continue;
+        vus.add(e);
+        let dedans = false, d2 = Infinity;
+        for (let i = 0, j = e.p.length - 1; i < e.p.length; j = i++) {
+          const pi = e.p[i], pj = e.p[j];
+          if ((pi[1] > z) !== (pj[1] > z) && x < (pj[0] - pi[0]) * (z - pi[1]) / (pj[1] - pi[1]) + pi[0]) dedans = !dedans;
+          const dx = pj[0] - pi[0], dz = pj[1] - pi[1], l2 = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((x - pi[0]) * dx + (z - pi[1]) * dz) / l2));
+          d2 = Math.min(d2, (x - pi[0] - t * dx) ** 2 + (z - pi[1] - t * dz) ** 2);
+        }
+        if (dedans || d2 <= r * r) return true;
+      }
+    }
+    return false;
+  }
+
   const PROVENANCE = (B.marseilleBatiData && B.marseilleBatiData.provenance) || null;
-  B.marseilleBati = { poser, PROVENANCE, stats, ilots, trianguler };
+  B.marseilleBati = { poser, PROVENANCE, stats, ilots, trianguler, occupe };
 })(globalThis.BITUME = globalThis.BITUME || {});

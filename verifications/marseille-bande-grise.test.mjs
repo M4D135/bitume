@@ -64,8 +64,9 @@ const teintes = fort.filter(o => Array.isArray(o.color) && o.color.length === 3)
 assert.ok(teintes.length === fort.length, 'chaque boîte du fort porte sa teinte');
 const ros = teintes.filter(o => o.color[0] > o.color[1] && o.color[1] > o.color[2] && o.color[0] - o.color[2] > 0.15);
 assert.ok(ros.length >= 6, 'teintes de calcaire rose (r > g > b) sur les maçons du fort (' + ros.length + ')');
-const presDuFort = fort.filter(o => o.p[1] > 14 && o.p[1] < 32);
-assert.ok(presDuFort.length >= 4, 'le fort tient sur son piton au-dessus du terrain (y entre 14 et 32 m)');
+// Relief RGE ALTI (lot marseille-relief) : le piton du fort culmine à 41 m mesurés.
+const presDuFort = fort.filter(o => o.p[1] > 40 && o.p[1] < 60);
+assert.ok(presDuFort.length >= 4, 'le fort tient sur son piton au-dessus du terrain (y entre 40 et 60 m)');
 
 // 3. Déterminisme : deux poses donnent exactement les mêmes objets et teintes.
 const second = B.marseilleDecor.poser(c, { terrain, limites: { G: 12, D: 12 }, interroger: null, qualite: 'high', saison: null, ajouter: () => {}, ajouterArbre: () => {} }).objets;
@@ -75,6 +76,7 @@ assert.equal(echantillon(second), echantillon(objets), "les boîtes du fort sont
 
 // 4. Le corridor ne dépend d'aucune jupe ni du relief périphérique : la grille
 //    d'habillage reste la maille de 24 m annoncée par le lot marseille-reel.
-assert.equal(terrain.grilleHabillage.pas, 24, "grille d'habillage : maille de 24 m conservée");
+// Maille de 12 m depuis le relief réel (lot marseille-relief) : anses, Vallon des Auffes, Malmousque.
+assert.equal(terrain.grilleHabillage.pas, 12, "grille d'habillage : maille de 12 m du relief réel");
 assert.ok(terrain.sol(-898, 567) > 14, 'le piton du fort reste au-dessus de la mer (preuve du lot V1 conservée)');
 console.log('OK marseille-bande-grise : corridor sans vide, fort au relevé, teintes roses déterministes');

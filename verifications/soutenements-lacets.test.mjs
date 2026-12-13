@@ -164,7 +164,7 @@ verifier('le tremplin du Grand Huit ne reçoit aucun soutènement de lacet',()=>
   const d=B.decor.construire(c,{qualite:'low',vegetation:false,arbres:0});
   assert.ok(d.nappes.every(n=>n.surfaceType!=='soutenement'));
 });
-// Marseille : son terrain est tuilé (24 m), sans maillageSol standard ; la grille
+// Marseille : son terrain est tuilé (12 m), sans maillageSol standard ; la grille
 // annoncée par marseille-decor (diagonales inversées) doit y recevoir les mêmes
 // fermetures, et chaque pied doit rejoindre le relief réellement dessiné.
 verifier('marseille : les vides urbains sont refermés, pied enterré dans le relief dessiné',()=>{
@@ -174,8 +174,11 @@ verifier('marseille : les vides urbains sont refermés, pied enterré dans le re
   const mursM=dm.nappes.filter(n=>n.surfaceType==='soutenement');
   assert.ok(mursM.length>0,'marseille : aucun soutènement construit');
   const plagesM=mursM.flatMap(n=>n.plagesSoutenement);
+  // Témoin repris sur le relief RGE ALTI (lot marseille-relief) : la chaussée franchit l'anse de la
+  // Fausse-Monnaie (s≈2 880) au-dessus de l'eau réelle, murée des deux côtés. L'ancien témoin
+  // (s=2 084) était un vide du relief procédural, sol mesuré désormais au niveau de la route.
   for(const cote of [-1,1])
-    assert.ok(plagesM.some(p=>p.cote===cote && p.debut<=2084 && p.fin>=2084),'marseille : rive '+cote+' sans mur vers s=2084');
+    assert.ok(plagesM.some(p=>p.cote===cote && p.debut<=2880 && p.fin>=2880),'marseille : rive '+cote+' sans mur vers s=2880');
   const hauteurM=hauteurTerrain(dm.nappes);
   let quads=0;
   for(const n of mursM) for(let k=0;k<n.sommets.length;k+=52){
