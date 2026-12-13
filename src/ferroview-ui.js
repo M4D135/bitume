@@ -15,7 +15,7 @@
     const actif = options.actif !== false && (options.actif === true || new URLSearchParams(vue.location?.search || '').get('menus') === 'ferroview');
     if (!actif) return Object.freeze({ update() {}, panels: () => [], dispose() {} });
     const $ = id => doc.getElementById(id), ajouts = [], attributs = new Map(), textes = new Map(), deplacements = [], ecoutes = [];
-    const volumes = new Map(), pagesMasquees = new Map();
+    const volumes = new Map(), pagesMasquees = new Map(), iconesNatives = new Map();
     let detruit = false, etat = {}, grand = false, dimensions = '', prochainId = 0;
 
     function attribut(el, nom, valeur) {
@@ -112,7 +112,7 @@
       } else if (nom === 'actualiser') {
         forme('path', { d: 'M51 22A21 21 0 0 0 13 20M13 42A21 21 0 0 0 51 44M51 9V23H38M13 55V41H26', ...trait });
       }
-      parent.append(svg); ajouts.push(svg);
+      parent.append(svg); ajouts.push(svg); iconesNatives.set(parent, svg);
     }
     function deplacer(el, destination) {
       if (!el || !destination) return;
@@ -173,6 +173,8 @@
       [1,.49],[.98,.84],[.81,.59],[.63,.44],[.44,.46],[.28,.65],[.14,.72],[.055,.79],[0,1]]);
     const piedPreparation = courbe([[0,.76],[.08,.51],[.2,.46],[.38,.47],[.56,.43],[.75,.32],[.9,.13],[1,0],
       [1,.65],[.85,.79],[.64,.83],[.45,.85],[.27,.87],[.12,.93],[0,1]]);
+    const brancheSolo = courbe([[0,.62],[.09,.38],[.2,.32],[.28,.30],[.36,.14],[.45,.04],[.60,0],[.8,.06],[.98,.25],[1,.35],
+      [.98,.53],[.89,.43],[.7,.31],[.52,.36],[.4,.48],[.34,.61],[.23,.86],[.09,.93],[0,1]]);
 
     attribut(racine, 'data-fv-ui', 'oui');
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
@@ -183,6 +185,9 @@
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
     for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
+    // Le choix Solo ouvre une seule carène continue sous ses quatre destinations.
+    // Les boutons restent séparés, avec leurs propres contours et gestionnaires.
+    decor(titre, 'titre-branche-solo', [-80, 155, 1630, 290], brancheSolo);
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
@@ -193,6 +198,7 @@
     // de tout le libellé faisait une deuxième plaque sans rapport avec l'aperçu.
     decor(preparation, 'preparation-tete', [-60, 68, 1660, 165], tetePreparation);
     decor(preparation, 'preparation-pied', [-80, 650, 1830, 310], piedPreparation);
+    decor(preparation, 'conditions-pied', [-60, 815, 1480, 200], pied);
     volume($('p-trace-3d'), 'circuit');
     const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
     const voisinDroite = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-droite', '', 'fv-circuit-suivant');
@@ -278,6 +284,7 @@
       for (const tiroir of [tiroirCircuits, autres]) if (tiroir) tiroir.open = !grand;
       if (ancien && !grand) {
         restaurerPages();
+        synchroniserCommandesPreparation(false);
         for (const zone of [preparation, reglages]) {
           const onglet = zone?.querySelector('[data-menu-tab][aria-selected="true"]');
           if (onglet) B.navigationMenu?.ouvrirOnglet(zone, onglet.dataset.menuTab);
@@ -293,6 +300,19 @@
         if (!pagesMasquees.has(el)) pagesMasquees.set(el, el.hasAttribute('data-page-inactive'));
         if (el.hasAttribute('data-page-inactive')) el.removeAttribute('data-page-inactive');
       }
+    }
+    function synchroniserCommandesPreparation(grande = grand) {
+      if (!etat.reglages) return;
+      const etape = Number(etat.etape) || 0, premiere = $('onglet-p-piste')?.hidden ? 1 : 0;
+      texte($('b-precedent'), grande ? '← Retour' : etape > premiere ? 'Précédent' : 'Menu');
+      texte($('b-suivant'), grande && etape === 1 ? 'Garage et pilotes →' : ['Conditions →', 'Pilotes →', 'Récapitulatif →'][etape] || 'Continuer');
+      const modes = ['saison', 'moment', 'meteo'].map(nom => etat.reglages[nom + 'Mode']);
+      const reel = modes.includes('reel'), aleatoire = modes.includes('aleatoire'), manuel = modes.every(mode => mode === 'manuel');
+      // Le cache natif _t peut déjà contenir le libellé restauré. Recalculer
+      // texte ET visibilité évite de garder une présentation grand écran en
+      // compact, ou « Actualiser » après un passage manuel → aléatoire.
+      attribut($('p-actualiser-conditions'), 'hidden', reel || aleatoire || grande && manuel ? null : '');
+      texte($('p-actualiser-conditions'), reel || grande && manuel ? 'Actualiser les conditions' : 'Tirer à nouveau');
     }
     function update(prochain = {}) {
       if (detruit) return;
@@ -321,9 +341,9 @@
       } else if (!grand && ecran === 'pause') {
         attribut($('pause-accueil'), 'hidden', !etat.pagePause || etat.pagePause === 'accueil' ? null : '');
       }
+      if (ecran === 'preparation') synchroniserCommandesPreparation();
       if (grand && ecran === 'preparation') {
         texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
-        texte($('b-precedent'), '← Retour');
         const cat = etat.catalogue || [], i = Number(etat.circuitIndex) || 0;
         if (cat.length) {
           texte(voisinGauche, cat[(i + cat.length - 1) % cat.length]?.nom || '');
@@ -339,6 +359,10 @@
         const choix = label.querySelector?.('input[type="radio"],input[type="checkbox"]');
         if (choix) attribut(label, 'data-fv-active', choix.checked ? 'true' : null);
       }
+      // Des mises à jour natives remplacent textContent (météo, intensité,
+      // actualisation). Réattacher le même SVG préserve le texte et évite de
+      // perdre silencieusement son pictogramme après le premier changement.
+      for (const [parent, svg] of iconesNatives) if (parent.isConnected && !svg.isConnected) parent.append(svg);
     }
     function panels() {
       if (detruit || !grand) return [];
@@ -383,6 +407,9 @@
       for (const el of ajouts.reverse()) el.remove();
       for (const [el, original] of textes) if (el.isConnected) el.textContent = original;
       for (const [el, noms] of attributs) for (const [nom, valeur] of noms) { if (valeur == null) el.removeAttribute(nom); else el.setAttribute(nom, valeur); }
+      // Les sources météo et l'étape peuvent avoir changé depuis installer().
+      // Les commandes retrouvent leur état natif courant, pas le snapshot ancien.
+      synchroniserCommandesPreparation(false);
       INSTALLATIONS.delete(racine);
     }
     const observateur = typeof vue.ResizeObserver === 'function' ? new vue.ResizeObserver(redimensionner) : null;

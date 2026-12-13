@@ -2,8 +2,9 @@
 (function (B) {
   'use strict';
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.105, .078, .057], clair: [.155, .115, .078], ambre: [.95, .32, .035], bord: [.30, .205, .12], pneu: [.033, .030, .025] });
-  const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [2.1, 1.30, .54], ambient: [.37, .35, .29],
+  const COULEURS = Object.freeze({ graphite: [.105, .115, .125], clair: [.185, .19, .20], ambre: [.95, .32, .035], focus: [.98, .56, .14], bord: [.40, .31, .22], pneu: [.033, .030, .025] });
+  // Direction de midi de la présentation : soleil bas à droite, avec le minimum vertical de FERRO.
+  const AMBIANCE = Object.freeze({ sunDirection: [-.685, .12, -.724], sunColor: [2.1, 1.30, .54], ambient: [.37, .35, .29],
     skyTop: [.15, .19, .20], skyBottom: [.75, .53, .29], fog: [.30, .24, .15], fogDensity: .006, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   const matriceFois = (a, b) => b.map(v => v.map((_, k) => a[0][k] * v[0] + a[1][k] * v[1] + a[2][k] * v[2]));
@@ -19,8 +20,9 @@
   function decorPresentation() {
     const objets = [], r = hasardFixe(0xFE22013);
     const objet = (shape, p, s, color, mat = 18, rotation) => objets.push({ shape, p, s, r: rotation || [0, 0, 0], color, mat, outdoor: true, surface: 'object' });
-    objet('box', [0, -.22, 0], [220, .36, 170], [.075, .087, .034], 25);
-    const axe = x => 9 * (Math.sin(x * .025) - x * .025);
+    objet('box', [0, -.22, 0], [220, .36, 220], [.075, .087, .034], 25);
+    // Courbe bornée derrière la voiture ; position et tangente communes en x = 0.
+    const axe = x => x < 0 ? -55 * (1 - Math.exp(-((x / 27) ** 2))) : 9 * (Math.sin(x * .025) - x * .025);
     // Une petite scène de présentation autonome ; elle ne crée ni séance, ni circuit de course.
     for (let i = 0; i < 72; i++) {
       const x0 = -90 + i * 2.5, x1 = x0 + 2.5, z0 = axe(x0), z1 = axe(x1), cap = Math.atan2(z1 - z0, x1 - x0);
@@ -51,6 +53,12 @@
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
+    // Enveloppes projetées des vrais sommets : accueil 640–1595 / 360–725,
+    // conditions 998–1648 / 392–662 à 1672×941 ; la silhouette reste à vérifier sur PNG.
+    if (ecran === 'titre' || ecran === 'conditions') return {
+      pos: ecran === 'titre' ? [5.441150, 1.137561, 3.503987] : [7.627824, 2.304955, 7.064241],
+      yaw: -1.103902, pitch: ecran === 'titre' ? -.081043 : -.154279, roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     // Candidat Pilotage : cadrage calculé sur les pièces du vrai modèle posé,
     // à recevoir sur PNG ; ne change aucune caméra ni préférence de conduite.
     if (ecran === 'pilotage') return { pos: [9.233, 3.103, 7.843], yaw: -1.201, pitch: -.2012, roll: 0,
@@ -115,6 +123,10 @@
       const e = p.element, s = p.state;
       return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
     }
+    function focus(p) {
+      const e = p.element, s = p.state;
+      return !!(s === 'focus' || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement)));
+    }
     function profondeurPanneau(p, pause) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
       // réellement devant les supports, eux-mêmes devant les grands fonds.
@@ -140,14 +152,16 @@
       return geometrie.PREFIXE + 'panneau-' + slot.numero;
     }
     function ajouterPanneau(p, renderer, camera, v, liste, pause) {
-      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
+      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p), focalise = focus(p);
       const profondeur = profondeurPanneau(p, pause);
       const f = geometrie.cadre(p, camera, v, profondeur);
       const epaisseur = Math.max(3, Math.min(20, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
-      const contour = 1.4 * f.unite;
+      // La lumière suit le même volume que le pointeur. Le focus garde un
+      // liseré plus large et plus clair que la seule sélection, même sans halo.
+      const contour = (focalise ? 3 : choisi || survole ? 2.3 : 1.6) * f.unite;
       const devant = f.matrice[2];
       liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
-        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 1.2 : survole ? .65 : .04, overlay: true, outdoor: true, surface: 'object' });
+        mat: 0, color: focalise ? COULEURS.focus : choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: focalise ? 5 : choisi ? 3.2 : survole ? 1.8 : .12, overlay: true, outdoor: true, surface: 'object' });
       liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
         color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
     }
@@ -195,8 +209,10 @@
           const pose = { p: [arbre.p[0], arbre.p[1] + arbre.hauteur / 2, arbre.p[2]],
             s: [arbre.rayon * 2, arbre.hauteur, arbre.rayon * 2], r: [0, arbre.angle, 0], outdoor: true, surface: 'object' };
           const couleur = (arbre.essence === 'conifere' ? [.12, .19, .052] : [.19, .24, .055]).map(v => v * arbre.nuance);
-          const objets = B.botanique?.modeles ? B.botanique.modeles(arbre.essence, 'low', pose,
-            { variante: arbre.variante, couleur, ecorce: [.21, .145, .08] }).proche : [
+          // Squelette Fine et bouquets du modèle lointain : la couronne complète
+          // tient dans la miniature avec deux maillages par arbre, sans image.
+          const objets = B.botanique?.modeles ? B.botanique.modeles(arbre.essence, 'high', pose,
+            { variante: arbre.variante, couleur, ecorce: [.21, .145, .08] }).loin : [
               { ...pose, shape: 'cylinder', p: [arbre.p[0], arbre.p[1] + arbre.hauteur * .35, arbre.p[2]], s: [arbre.rayon * .19, arbre.hauteur * .70, arbre.rayon * .19], mat: 26, color: [.21, .145, .08] },
               { ...pose, shape: 'foliage', p: [arbre.p[0], arbre.p[1] + arbre.hauteur * .66, arbre.p[2]], s: [arbre.rayon * 2, arbre.hauteur * .68, arbre.rayon * 2], mat: 27, color: couleur }
             ];
@@ -254,6 +270,8 @@
       effetMeteo = B.meteo?.ambiance(meteo) || { pluie: meteo.pluie, nuage: meteo.nuage, mouille: meteo.mouille, eclair: 0 };
       const base = profil && B.saisons?.atmosphere ? B.saisons.atmosphere(profil, AMBIANCE) : { ...AMBIANCE };
       if (B.ambiance?.creer && B.ambiance?.appliquer) {
+        // La direction de présentation ne remplace ni les palettes jour/crépuscule/nuit,
+        // ni la course de l'astre du cycle : elles suivent les conditions choisies.
         const ambiance = B.ambiance.creer(base, false);
         B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
         environnement = ambiance.atmosphere;
@@ -327,8 +345,9 @@
       largeur = v.width; hauteur = v.height; ecran = etat.ecran;
       pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
       const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
+      const conditionsVisibles = etat.ecran === 'preparation' && Number(etat.etape) === 1;
       const pilotageVisible = etat.ecran === 'reglages' && etat.ongletReglages === 'r-pilotage';
-      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : pilotageVisible ? 'pilotage' : etat.ecran, largeur, hauteur);
+      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : conditionsVisibles ? 'conditions' : pilotageVisible ? 'pilotage' : etat.ecran, largeur, hauteur);
       if (!camera) return false;
       cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
       try {
@@ -344,7 +363,7 @@
           prendre(renderer, etat);
           cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
             etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
-            elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.element?.value])]);
+            elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), !!focus(p), p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
           // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
           if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;
@@ -362,8 +381,12 @@
         meshes = liste.length - depart;
         enAttente = meshes > 0;
         if (!pause) {
+          const ombres = etat.profil?.effets?.ombres ?? true;
+          // Même choix que B.ombres.preparer pour le profil résolu, sans sa tuile de proximité.
+          const pcss = etat.profil?.effets?.pcss || (etat.profil?.palier === 'high' && B.ombres?.reglages?.pcssFine);
           renderer.draw(camera, liste, { time: temps, weather: effetMeteo,
-            shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
+            shadows: ombres, shadowMapScale: etat.profil?.rendu?.shadowMapScale, penombre: ombres ? pcss ? 'pcss' : 'meteo' : null,
+            sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
             reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
             torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false, photo: 1 });
           confirmer(renderer, { mode: 'menu' });

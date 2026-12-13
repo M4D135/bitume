@@ -13,6 +13,7 @@ import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
 const ECRANS = ['accueil', 'circuit', 'pilotage', 'conditions', 'pause'];
 const TAILLE = { width: 1672, height: 941 };
+const DELAI_DEPART = 600000, INTERVALLE_DEPART = 10000;
 const AIDE = `Capturer les cinq états approuvés de Bitume FerroView dans un contexte Chromium neuf.
 Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.html --sortie /tmp/captures-fv
   --chrome /usr/bin/chromium       exécutable Chromium (défaut : /usr/bin/chromium)
@@ -24,6 +25,7 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --screens accueil,circuit,...   sous-ensemble ; rapport toujours déclaré partiel
   --timeout 120000                délai maximal par action, attente GPU/rAF et capture, en millisecondes
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
+Le premier départ dispose seul de 600 s, avec un diagnostic de chargement toutes les 10 s.
 Le dossier de sortie doit être vide. Aucune publication, aucun profil utilisateur, aucune injection de scène.
 Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion de fidélité des pixels.
 Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 2 : arguments invalides.`;
@@ -61,6 +63,30 @@ function provenanceGit(chemin) {
     const git = args => execFileSync('git', ['-C', chemin, ...args], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
     return { racine: git(['rev-parse', '--show-toplevel']), commit: git(['rev-parse', 'HEAD']), branche: git(['branch', '--show-current']), modifications: git(['status', '--porcelain']).split('\n').filter(Boolean) };
   } catch (erreur) { return { disponible: false, raison: erreur.message }; }
+}
+
+function touchesCurseur({ min, max, step, value }, cible) {
+  assert.ok([min, max, step, value, cible].every(Number.isFinite) && step > 0 && max > min, 'Bornes de curseur invalides.');
+  const dernier = Math.floor((max - min) / step + 1e-7);
+  const indice = valeur => {
+    assert.ok(valeur >= min && valeur <= max, 'Valeur hors des bornes du curseur.');
+    const n = Math.round((valeur - min) / step);
+    assert.ok(n >= 0 && n <= dernier && Math.abs(min + n * step - valeur) < 1e-6, 'Valeur hors des pas du curseur.');
+    return n;
+  };
+  const actuel = indice(value), voulu = indice(cible);
+  assert.ok(dernier > 0, 'Le curseur ne permet aucun déplacement vérifiable.');
+  if (actuel === voulu) {
+    return { origine: 'aller_retour', touches: actuel > 0 ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'] };
+  }
+  const chemins = [
+    { origine: 'courante', debut: [], ecart: voulu - actuel },
+    { origine: 'minimum', debut: ['Home'], ecart: voulu },
+    { origine: 'maximum', debut: ['End'], ecart: voulu - dernier },
+  ];
+  chemins.sort((a, b) => a.debut.length + Math.abs(a.ecart) - b.debut.length - Math.abs(b.ecart));
+  const choix = chemins[0];
+  return { origine: choix.origine, touches: choix.debut.concat(Array(Math.abs(choix.ecart)).fill(choix.ecart > 0 ? 'ArrowRight' : 'ArrowLeft')) };
 }
 
 function chargerPlaywright() {
@@ -159,19 +185,24 @@ function observer() {
   const etat = voiture?.etat;
   const visibles = selecteur => [...document.querySelectorAll(selecteur)].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[hidden]')).map(el => ({ id: el.id, texte: el.textContent.trim(), valeur: el.value, selectionne: el.getAttribute('aria-selected'), coche: el.checked }));
   const regles = {};
-  for (const cle of ['qualite', 'cadence', 'demo', 'circuit', 'niveauRealisme', 'boite', 'aide', 'champ', 'secousses', 'gouttes', 'tours', 'difficulte', 'saisonMode', 'saison', 'momentMode', 'moment', 'meteoMode', 'meteo', 'forcePluie', 'vegetation', 'definition', 'horizon', 'ombres', 'reflets', 'anticrenelage']) regles[cle] = jeu?.reglages?.[cle] ?? null;
+  for (const cle of ['qualite', 'cadence', 'demo', 'circuit', 'niveauRealisme', 'boite', 'aide', 'vue', 'vue2', 'champ', 'secousses', 'gouttes', 'tours', 'difficulte', 'saisonMode', 'saison', 'momentMode', 'moment', 'meteoMode', 'meteo', 'forcePluie', 'vegetation', 'faune', 'definition', 'horizon', 'ombres', 'reflets', 'halo', 'anticrenelage', 'optimisations', 'matieres', 'foule']) regles[cle] = jeu?.reglages?.[cle] ?? null;
   const actif = document.activeElement;
   const fv = jeu?.ferroview;
   const surface = document.querySelector('#jeu');
   const catalogue = document.querySelector('#fv-catalogue');
+  const canvas = document.querySelector('#scene');
+  const profil = jeu?.profil;
   return {
     ecran: jeu?.ecran ?? null, menuArcade: jeu?.menuArcade ?? null,
     ferroview: fv ? JSON.parse(JSON.stringify(fv)) : null,
     marqueurs: { ui: surface?.dataset.fvUi, rendu: surface?.dataset.fvRendu, disposition: surface?.dataset.fvLayout, pagePause: surface?.dataset.fvPagePause, pageTitre: surface?.dataset.fvPageTitre },
     catalogue: { present: !!catalogue, ouvert: catalogue?.open ?? null },
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+    canvas: canvas ? { width: canvas.width, height: canvas.height, clientWidth: canvas.clientWidth, clientHeight: canvas.clientHeight } : null,
     visibilite: { hidden: document.hidden, visibilityState: document.visibilityState, hasFocus: document.hasFocus() },
     reglages: regles,
+    profil: profil ? JSON.parse(JSON.stringify(profil)) : null,
+    palier: jeu?.palier ?? null, gpuModeste: jeu?.gpuModeste ?? null,
     circuit: jeu?.CATALOGUE?.[jeu?.reglages?.circuit] ? { id: jeu.CATALOGUE[jeu.reglages.circuit].id, nom: jeu.CATALOGUE[jeu.reglages.circuit].nom } : null,
     focus: actif ? { id: actif.id, aller: actif.dataset?.aller, texte: actif.textContent?.trim().slice(0, 180) } : null,
     onglets: visibles('[role="tab"][aria-selected="true"]'),
@@ -188,6 +219,39 @@ function observer() {
     versionJeu: document.querySelector('.version-jeu')?.textContent?.trim() ?? null,
     diagnostic_gpu: window.__ferroviewDiagnosticGPU || null,
     instantPerformance: performance.now(),
+  };
+}
+
+function observerDepart() {
+  const jeu = window.BITUME_JEU, chargement = jeu?.chargement, r = chargement?.rapport;
+  const maintenant = performance.now(), co = jeu?.session?.course;
+  const erreur = document.querySelector('#erreur');
+  const erreurVisible = erreur && !erreur.closest('[hidden],[inert]') && erreur.getClientRects().length > 0;
+  const rendu = jeu?.rendu?.stats, fv = jeu?.ferroview;
+  return {
+    instantPerformance: maintenant, ecran: jeu?.ecran ?? null,
+    erreur: erreurVisible ? erreur.textContent.trim() : null,
+    chargement: chargement ? {
+      enCours: chargement.enCours, voile: chargement.voile, type: chargement.type, etape: chargement.etape,
+      tardives: chargement.tardives, chaud: chargement.chaud,
+      rapport: r ? { type: r.type, circuit: r.circuit, leger: r.leger, totalMs: r.totalMs ?? null, annule: r.annule ?? false,
+        etapes: (r.etapes || []).map(e => ({ nom: e.nom, ms: e.ms ?? null, debut: e.debut ?? null,
+          ecoule_ms: Number.isFinite(e.debut) ? maintenant - e.debut : null })),
+        rendu: r.rendu ?? null,
+        code: r.code ? { images: r.code.images, lent: r.code.lent, ms: r.code.ms } : null } : null,
+    } : null,
+    voile: { texte: document.querySelector('#chargement-etape')?.textContent?.trim() ?? null,
+      progression: document.querySelector('#chargement-progres')?.value ?? null,
+      classes: document.querySelector('#chargement')?.className ?? null },
+    chauffe: { rendu: jeu?.scene?.chauffe?.rendu?.size ?? null, retro: jeu?.scene?.chauffe?.retro?.size ?? null },
+    session: co ? { phase: co.phase, horloge: co.horloge, physiquePas: co.physique?.pas ?? null } : null,
+    ferroview: fv ? { proprietaire: fv.proprietaire, framesMenu: fv.framesMenu, framesOverlay: fv.framesOverlay } : null,
+    // prewarm restaure les stats du moteur : leur stabilité ne signifie pas
+    // que le GPU est inactif. L'étape et son temps sont relevés séparément.
+    rendu: rendu ? { deviceLost: !!rendu.deviceLost, erreurs: (rendu.errorEvents || []).map(String),
+      drawCalls: rendu.drawCalls, triangles: rendu.triangles, instances: rendu.instances,
+      bloom: rendu.bloom, shadows: rendu.shadows } : null,
+    visibilite: { hidden: document.hidden, visibilityState: document.visibilityState, hasFocus: document.hasFocus() },
   };
 }
 
@@ -252,9 +316,10 @@ async function executer(options) {
     verdict: 'en_cours', complet: false,
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
-    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: { demo: 'non' }, conditions_reference: { methode: 'controles_UI_reels', accueil_circuit_pilotage: { saison: 'ete', moment: 'crepuscule', meteo: 'soleil', sources: 'manuel' }, conditions_pause: { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee', sources: 'manuel' } } },
+    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: { demo: 'non' }, definition_reference: { methode: 'controles_UI_reels', parcours: 'Reglages > Image > Definition Native > Retour', valeur: 'native', canvas: TAILLE, autres_reglages_conserves: true }, conditions_reference: { methode: 'controles_UI_reels', accueil_circuit_pilotage: { saison: 'ete', moment: 'crepuscule', meteo: 'soleil', sources: 'manuel' }, conditions_pause: { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee', sources: 'manuel', vue: 'cockpit' } } },
     captures: [], controles: [], actions: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
-    evenements_gpu: [], diagnostic_gpu: null, attentes_gpu: [], attentes_raf: [], fixtures_conditions: [],
+    attente_course: { delai_ms: DELAI_DEPART, intervalle_diagnostic_ms: INTERVALLE_DEPART, statut: 'non_demandee' }, progression_course: [],
+    evenements_gpu: [], diagnostic_gpu: null, attentes_gpu: [], attentes_raf: [], fixtures_conditions: [], fixture_definition: null, curseurs: [],
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
     qualification_materielle: false,
   };
@@ -310,6 +375,57 @@ async function executer(options) {
   };
   const attendreEtat = (condition, valeur = null, delai = options.timeout) => page.waitForFunction(condition, valeur, { timeout: delai, polling: 100 });
   const attendreEcran = nom => attendreEtat(n => window.BITUME_JEU?.ecran === n, nom);
+  const attendreCourseApresDepart = async () => {
+    const debutAttente = Date.now(), mesure = rapport.attente_course;
+    Object.assign(mesure, { statut: 'en_cours', debut_ms: debutAttente - debut });
+    console.log(JSON.stringify({ attente_course: mesure }));
+    // Le contrôle de l'écran reste à 100 ms : le journal à 10 s ne retarde pas
+    // Échap après le vrai départ. Aucun appel à preparer(), draw() ou à la physique.
+    const fin = borner(attendreEtat(() => {
+      const jeu = window.BITUME_JEU;
+      if (jeu?.rendu?.stats?.deviceLost || jeu?.ecran === 'erreur')
+        return { ecran: jeu?.ecran, erreur: document.querySelector('#erreur')?.textContent?.trim() || 'Périphérique WebGPU perdu.' };
+      return jeu?.ecran === 'course' ? { ecran: 'course' } : false;
+    }, null, DELAI_DEPART).then(async handle => {
+      try { return await handle.jsonValue(); } finally { await handle.dispose(); }
+    }), 'Passage en course après Départ', DELAI_DEPART)
+      .then(etat => ({ type: 'fin', etat }), erreur => ({ type: 'echec', erreur }));
+    let prochainDiagnostic = debutAttente;
+    try {
+      while (true) {
+        let minuterie, evenement;
+        try {
+          evenement = await Promise.race([fin, new Promise(resolve => {
+            minuterie = setTimeout(() => resolve({ type: 'diagnostic' }), Math.max(0, prochainDiagnostic - Date.now()));
+          })]);
+        } finally { clearTimeout(minuterie); }
+        if (evenement.type === 'diagnostic') {
+          const lecture = borner(page.evaluate(observerDepart), 'Lire la progression du départ', 5000)
+            .then(etat => ({ type: 'observation', etat }), erreur => ({ type: 'indisponible', erreur: String(erreur) }));
+          evenement = await Promise.race([fin, lecture]);
+        }
+        if (evenement.type === 'echec') throw evenement.erreur;
+        if (evenement.type === 'fin') {
+          if (evenement.etat.erreur) throw new Error(`Préparation de course interrompue : ${evenement.etat.erreur}`);
+          assert.equal(evenement.etat.ecran, 'course');
+          mesure.statut = 'terminee';
+          return;
+        }
+        const point = { instant_ms: Date.now() - debut, ecoule_ms: Date.now() - debutAttente,
+          ...(evenement.type === 'observation' ? { etat: evenement.etat } : { indisponible: evenement.erreur }) };
+        rapport.progression_course.push(point);
+        console.log(JSON.stringify({ progression_course: point }));
+        if (point.etat?.rendu?.deviceLost || point.etat?.ecran === 'erreur' || point.etat?.erreur)
+          throw new Error(`Préparation de course interrompue : ${point.etat.erreur || 'Périphérique WebGPU perdu.'}`);
+        prochainDiagnostic += INTERVALLE_DEPART;
+      }
+    } catch (erreur) {
+      mesure.statut = 'echec'; mesure.erreur = String(erreur); throw erreur;
+    } finally {
+      mesure.duree_ms = Date.now() - debutAttente;
+      console.log(JSON.stringify({ attente_course: mesure }));
+    }
+  };
   const verifierFV = async () => {
     const etat = await borner(page.evaluate(observer), 'Observer FerroView');
     assert.equal(etat.marqueurs.ui, 'oui', 'FerroView UI absent : ne pas qualifier l’ancien menu.');
@@ -370,13 +486,24 @@ async function executer(options) {
   });
   const curseur = async (selecteur, valeur) => action(`Régler ${selecteur}=${valeur} au clavier`, async () => {
     const input = page.locator(selecteur);
-    const bornes = await input.evaluate(el => ({ min: Number(el.min), max: Number(el.max), step: Number(el.step || 1) }));
-    const pas = Math.round((valeur - bornes.min) / bornes.step);
-    assert.ok(pas >= 0 && valeur <= bornes.max && Math.abs(bornes.min + pas * bornes.step - valeur) < 1e-6);
+    const bornes = await input.evaluate(el => ({ min: Number(el.min), max: Number(el.max), step: Number(el.step || 1), value: Number(el.value) }));
+    const plan = touchesCurseur(bornes, valeur);
+    const cle = { '#v-champ': 'champ', '#v-secousses': 'secousses', '#v-gouttes': 'gouttes' }[selecteur];
+    assert.ok(cle, 'Le réglage du jeu associé au curseur doit être connu.');
+    const mesure = { selecteur, cle, bornes, cible: valeur, ...plan };
+    rapport.curseurs.push(mesure);
     await input.focus();
-    await input.press('Home');
-    for (let i = 0; i < pas; i++) await input.press('ArrowRight');
-    assert.ok(Math.abs(Number(await input.inputValue()) - valeur) < 1e-6, 'Valeur du curseur différente après les touches.');
+    for (let i = 0; i < plan.touches.length; i++) {
+      await input.press(plan.touches[i]);
+      if (plan.origine === 'aller_retour' && i === 0) {
+        mesure.intermediaire = { dom: Number(await input.inputValue()), jeu: await page.evaluate(cle => BITUME_JEU.reglages[cle], cle) };
+        const attendue = valeur + (plan.touches[0] === 'ArrowRight' ? bornes.step : -bornes.step);
+        assert.ok(Math.abs(mesure.intermediaire.dom - attendue) < 1e-6 && Math.abs(mesure.intermediaire.jeu - attendue) < 1e-6, 'La première touche doit modifier le DOM et le réglage réel avant le retour.');
+      }
+    }
+    mesure.apres = { dom: Number(await input.inputValue()), jeu: await page.evaluate(cle => BITUME_JEU.reglages[cle], cle) };
+    assert.ok(Math.abs(mesure.apres.dom - valeur) < 1e-6 && Math.abs(mesure.apres.jeu - valeur) < 1e-6, 'Valeur DOM ou réglage réel différent après les touches.');
+    console.log(JSON.stringify({ curseur: mesure }));
   });
   const capturer = async (id, verifierEtat) => {
     if (!options.screens.includes(id)) return;
@@ -398,6 +525,7 @@ async function executer(options) {
     assert.equal(png.readUInt32BE(20), TAILLE.height, 'Hauteur PNG incorrecte.');
     const apres = await verifierFV();
     etats['Écran et réglages stables pendant la capture'] = avant.ecran === apres.ecran && JSON.stringify(avant.reglages) === JSON.stringify(apres.reglages);
+    etats['Définition Native et canvas 1672 × 941 avant/après capture'] = [avant, apres].every(e => e.reglages.definition === 'native' && e.canvas?.width === TAILLE.width && e.canvas?.height === TAILLE.height && e.ferroview?.renderWidth === TAILLE.width && e.ferroview?.renderHeight === TAILLE.height);
     const checks = Object.entries(etats).map(([nomControle, valide]) => ({ nom: nomControle, valide: !!valide }));
     const entree = { id, fichier: nom, sha256: empreinte(png), octets: png.length, taille: TAILLE, brut: true, etat_valide: checks.every(c => c.valide), controles_etat: checks, avant, apres };
     rapport.captures.push(entree);
@@ -527,6 +655,43 @@ async function executer(options) {
     await action('Revenir au titre par Échap', async () => {
       await page.keyboard.press('Escape'); await attendreEcran('titre');
     });
+    await action('Ouvrir Réglages pour la définition native des captures', async () => {
+      rapport.fixture_definition = { avant: await page.evaluate(observer) };
+      await page.locator('[data-aller="reglages"]').click(); await attendreEcran('reglages');
+    });
+    await action('Afficher Image et la vraie option Définition Native', async () => {
+      const onglet = page.locator('[data-menu-tab="r-image"]');
+      if (await onglet.getAttribute('aria-selected') !== 'true') {
+        await onglet.click(); await stabiliser('definition_native:onglet_image');
+      }
+      assert.equal(await onglet.getAttribute('aria-selected'), 'true');
+      const choix = page.locator('input[name="definition"][value="native"]').locator('xpath=..');
+      assert.equal(await choix.count(), 1, 'Option Native unique requise.');
+      const dejaVues = new Set();
+      while (!await choix.isVisible()) {
+        const pagination = page.locator('#r-image .pages-reglages');
+        const indication = await pagination.locator('span').textContent();
+        assert.ok(!dejaVues.has(indication), 'Toutes les pages Image ont été parcourues sans trouver Définition Native.');
+        dejaVues.add(indication);
+        assert.ok(dejaVues.size <= 20, 'Pagination Image anormalement longue.');
+        await pagination.getByRole('button', { name: 'Page suivante', exact: true }).click();
+        await stabiliser(`definition_native:page_${dejaVues.size}`);
+      }
+    });
+    await radio('definition', 'native');
+    await action('Vérifier le vrai canvas natif et conserver les autres réglages', async () => {
+      const apres = await verifierFV();
+      rapport.fixture_definition.apres = apres;
+      assert.deepEqual(apres.reglages, { ...rapport.fixture_definition.avant.reglages, definition: 'native' }, 'La fixture Native doit conserver tous les autres réglages, dont qualité, ombres et halo.');
+      assert.deepEqual({ width: apres.canvas?.width, height: apres.canvas?.height }, TAILLE, 'Le canvas réel doit utiliser tous les pixels du viewport.');
+      assert.equal(apres.ferroview.renderWidth, TAILLE.width, 'Largeur de rendu FerroView différente du canvas natif.');
+      assert.equal(apres.ferroview.renderHeight, TAILLE.height, 'Hauteur de rendu FerroView différente du canvas natif.');
+      assert.equal(apres.profil?.rendu?.resolution, 1, 'Le profil doit demander un pixel rendu par pixel CSS à DPR 1.');
+      assert.equal(apres.profil?.rendu?.plafondPixels, 0, 'Le choix Native doit retirer le plafond de définition.');
+    });
+    await action('Revenir au titre après le choix Définition Native', async () => {
+      await page.keyboard.press('Escape'); await attendreEcran('titre');
+    });
     await action('Déployer Solo avec le vrai bouton', async () => { if (!await visible('[data-aller="course"]')) await page.locator('[data-ouvrir-titre="solo"]').click(); });
     await page.locator('[data-aller="course"]').focus();
     await capturer('accueil', async e => ({ 'Écran titre': e.ecran === 'titre', 'Solo déployé et Course sélectionné': await visible('[data-aller="course"]') && e.focus?.aller === 'course', 'Multijoueur visible': await visible('[data-ouvrir-titre="multi"]'), 'Réglages visible': await visible('[data-aller="reglages"]') }));
@@ -590,7 +755,7 @@ async function executer(options) {
     }
     if (options.screens.includes('pause')) {
       await action('Ouvrir le bilan avant le départ', async () => { await page.locator('[data-menu-tab="p-bilan"]').click(); await attendreEtat(() => BITUME_JEU.menuArcade.etape === 3); });
-      await action('Démarrer la vraie course depuis le bilan', async () => { await page.locator('#b-depart').click(); await attendreEcran('course'); });
+      await action('Démarrer la vraie course depuis le bilan', async () => { await page.locator('#b-depart').click(); await attendreCourseApresDepart(); });
       await action('Mettre la course en pause au clavier', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
       await action('Déployer la stratégie de stand', () => page.locator('#pause-vers-stands').click());
       const pneusAvant = (await page.evaluate(observer)).pneus;
@@ -608,7 +773,7 @@ async function executer(options) {
       const pauseApres = await page.evaluate(observer);
       const sceneFigee = !!pauseAvant.session && [pauseAvant.session.horloge, pauseAvant.session.temps, pauseAvant.session.physiqueTemps, pauseAvant.session.physiquePas].every(Number.isFinite) && JSON.stringify(pauseAvant.session) === JSON.stringify(pauseApres.session);
       controle('Pause : horloge et état physique figés pendant 350 ms', sceneFigee, { avant: pauseAvant.session, apres: pauseApres.session });
-      await capturer('pause', async e => ({ 'Écran pause et stratégie déployée': e.ecran === 'pause' && e.marqueurs.pagePause === 'stands' && await visible('#ps-pilote-0'), 'Pneus Pluie demandés pour le prochain arrêt': e.pneus.selection === 'pluie' && e.pneus.prochainArret === 'pluie', 'Monte actuelle conservée': monteConservee, 'Reprendre accessible': await visible('#b-reprendre') && await page.locator('#b-reprendre').isEnabled(), 'Scène figée': sceneFigee }));
+      await capturer('pause', async e => ({ 'Écran pause et stratégie déployée': e.ecran === 'pause' && e.marqueurs.pagePause === 'stands' && await visible('#ps-pilote-0'), 'Vue Cockpit conservée': e.reglages.vue === 'cockpit', 'Pneus Pluie demandés pour le prochain arrêt': e.pneus.selection === 'pluie' && e.pneus.prochainArret === 'pluie', 'Monte actuelle conservée': monteConservee, 'Reprendre accessible': await visible('#b-reprendre') && await page.locator('#b-reprendre').isEnabled(), 'Scène figée': sceneFigee }));
       await action('Reprendre par le vrai bouton après la capture', async () => { await page.locator('#b-reprendre').click(); await attendreEcran('course'); });
       const horloge = await page.evaluate(() => BITUME_JEU.session.course.horloge);
       await action('Vérifier la reprise de la simulation', () => attendreEtat(h => BITUME_JEU.session.course.horloge > h, horloge));

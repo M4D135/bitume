@@ -102,10 +102,79 @@ Le peuplement est borné à 96 arbres, déterministe, avec racines sur les facet
 houppiers hors de l'emprise routière. Les sept formes de la miniature sont expédiées
 une seule fois lors d'un changement de circuit ; le circuit courant reste en cache.
 
-Contrôles géométriques locaux : 14 réussis. Vérification complémentaire des dix
+Contrôles géométriques du premier candidat : 14 réussis. Vérification complémentaire des dix
 circuits : budgets constants et coordonnées finies ; aucune hauteur routière modifiée.
 Avec les modèles botaniques réels, la miniature présente 295 instances. Ces chiffres
 ne constituent ni une mesure de FPS ni une preuve de ressemblance avec la maquette.
+
+## Quatre captures réelles du candidat 0.2.469
+
+Le [run 49139887140](https://github.com/M4D135/bitume/actions/runs/49139887140)
+part du commit source `b532ffe372db0f90dec706741a8eae7f519546cd`. Le commit assemblé
+est `2efd57c3a99aa585885c36ec7aa61a25d231bbd0`, arbre
+`e6ec16b76e4302d931502db8362cfc10b20e8728`, identique à l'arbre local préparé.
+HTML : 20 020 436 octets, SHA-256
+`9129cde68307c02f6a4ef89e98a23d1e54dcf9a712fc295503bd53471dad4f39`.
+Artefact GitHub `16688081527`, ZIP de 20 141 004 octets, SHA-256
+`19789a2b77d42f43abf054588de5909965a48b2109b93db818338d99f407b3ba`.
+
+Les vrais PNG Accueil, Circuit, Pilotage et Conditions sont obtenus ; leurs
+contrôles d'état réussissent. Le picking Solo/Multijoueur réussit également.
+Les images mesurent 1672 × 941, mais le canvas interne est encore limité à
+1600 × 900. Le candidat suivant sélectionne donc Native par les commandes UI.
+
+| Image | Pixels RGB différents sur 1 573 352 | Erreur absolue moyenne par canal / 255 |
+|---|---:|---:|
+| Accueil | 1 573 333 | 49,1052 |
+| Circuit | 1 573 337 | 47,3705 |
+| Pilotage | 1 573 305 | 36,5855 |
+| Conditions | 1 573 268 | 42,7303 |
+| Pause | Absente | Non calculable |
+
+Ces nombres ne sont pas des scores perceptuels. L'inspection visuelle confirme
+des écarts substantiels : voiture trop grande et coupée sur Accueil/Conditions,
+rubans trop bruns et peu éclairés, forêt et miniature très ajourées, soleil mal
+placé, pictogrammes perdus après mise à jour météo et libellés de Conditions qui
+se chevauchent. **Aucun des quatre écrans n'est fidèle au pixel.** L'entrée Pause
+manquante conserve le verdict global `entrees_invalides`.
+
+Le clic Départ réussit. L'attente du vrai écran course expire ensuite à 240 s,
+avec un périphérique vivant et une séance encore en grille, sans pas physique.
+La chauffe du rendu précède `aller('course')` ; ses statistiques peuvent rester
+figées pendant la file GPU. Il n'est donc pas établi que le chargement soit
+bloqué définitivement. Le banc complet dure 18 min 44,599 s ; les attentes GPU
+cumulent 572,5 s et la plus longue 50,43 s. Aucune erreur de page ni perte de
+device n'est observée dans ce run.
+
+## Corrections préparées après ces images
+
+- Caméras calculées sur les 43 148 sommets réellement posés de la voiture :
+  enveloppe Accueil x640–1595/y360–725 ; Conditions x998–1648/y392–662.
+- Soleil bas dans la bonne direction, route de présentation courbée vers le
+  fond droit et paramètres d'ombres transmis depuis le profil du jeu.
+- Normales de la face des rubans lissées, graphite moins brun, liseré de
+  sélection renforcé et focus plus large/clair suivant le vrai contour.
+- Carène continue sous la branche Solo, pied distinct pour Conditions,
+  légende Moment sur deux lignes et retour des pictogrammes après `textContent`.
+- Libellé Garage et pilotes et action manuelle Actualiser ; les textes et
+  visibilités natifs courants sont rétablis en compact et à la libération.
+- Miniature : essai des bouquets botaniques `high.loin`, toujours géométriques,
+  à la place de `low.proche`. Les arbres du fond ne sont pas modifiés.
+- Banc : vraie définition Native, trajets clavier raccourcis mais vérifiés,
+  vue cockpit exigée pour Pause, attente Départ bornée à 600 s avec progression.
+
+Les contrôles géométriques locaux sont portés à 15. Ces changements attendent
+leurs nouveaux PNG : ils ne requalifient aucune capture du candidat 0.2.469.
+
+Construction du candidat suivant : **0.2.470**, 20 025 461 octets ; SHA-256 HTML
+`0cfd6dfa12157730b259cbd60270b0ce86532be0dbbb67ba6b76bb4e3bf2c501`.
+Verrou des 35 modules FERRO vérifié. Navigation : 22 contrôles réussis ; menu
+arcade : 14 ; F1 seule : réussi ; FerroView : 15. Sur le vrai Longues Ombres, les
+96 arbres comptent désormais 119 556 triangles et 192 instances, soit 199 avec
+les sept pièces de l'île. Tous leurs sommets projetés restent dans le cadrage,
+avec une marge de 14 px et une profondeur d'au moins 2,05. Le focus DOM immédiat
+est conservé en complément du liseré 3D, pour rester visible durant une image
+logicielle lente.
 
 ## Suite
 

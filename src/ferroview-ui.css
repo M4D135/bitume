@@ -76,6 +76,7 @@
 
 /* 01 — accueil. Les parents et les choix ouverts partagent leurs vrais nœuds. */
 #jeu[data-fv-layout="large"] #titre { isolation: isolate; }
+#jeu[data-fv-layout="large"]:not([data-fv-page-titre="solo"]) .fv-titre-branche-solo { display: none; }
 #jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 25px; margin: 0; }
 #jeu[data-fv-layout="large"] #titre .marque h1 {
   margin: 0; padding: 0; font: italic 900 96px/.95 Arial, Helvetica, sans-serif;
@@ -219,7 +220,8 @@
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-tete { left: -60px !important; top: 28px !important; width: 1688px !important; height: 125px !important; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied { left: -60px !important; top: 815px !important; width: 1480px !important; height: 200px !important; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied,
+#jeu[data-fv-layout="large"]:not([data-fv-etape="1"]) .fv-conditions-pied { display: none; }
 #jeu[data-fv-layout="large"] #p-conditions { display: contents; }
 #jeu[data-fv-layout="large"] #p-conditions .pages-reglages,
 #jeu[data-fv-layout="large"] #p-conditions .intro-menu,
@@ -253,7 +255,7 @@
 #jeu[data-fv-layout="large"] #o-moment { left: -64px; top: 397px; width: 1068px; height: 161px; }
 #jeu[data-fv-layout="large"] #o-meteo { left: -65px; top: 544px; width: 1015px; height: 223px; }
 #jeu[data-fv-layout="large"] #o-saison legend { left: 252px; top: 55px; }
-#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 175px; font-size: 34px; }
+#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 220px; font-size: 34px; }
 #jeu[data-fv-layout="large"] #o-meteo legend { left: 268px; top: 53px; font-size: 39px; }
 #jeu[data-fv-layout="large"] #o-saison legend .fv-icone,
 #jeu[data-fv-layout="large"] #o-moment legend .fv-icone,
@@ -274,7 +276,7 @@
 #jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(2) { width: 176px; }
 #jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(3) { width: 130px; }
 #jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) { width: 177px; }
-#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) span { font-size: 24px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) span { font-size: 22px; white-space: nowrap; padding: 0 7px; }
 #jeu[data-fv-layout="large"] #o-meteo .source-condition { left: 463px; top: 13px; }
 #jeu[data-fv-layout="large"] #p-manuel-meteo { left: 432px !important; top: 65px !important; }
 #jeu[data-fv-layout="large"] #p-manuel-meteo label { width: 187px; }

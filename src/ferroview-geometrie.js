@@ -81,11 +81,18 @@
     const biseau = Math.min(Number(options.bevel) || 2.6, largeur * .12, hauteur * .12);
     const bombement = x => .18 * (1 - 4 * x * x);
     const devant = contour.map(([x, y]) => [x * (1 - 2 * biseau / largeur), y * (1 - 2 * biseau / hauteur), .32 + bombement(x)]);
+    // Normales continues de la face bombée : l'éclairage suit sa courbure et
+    // non les longues diagonales de triangulation du contour concave.
+    const normalesDevant = contour.map(([x]) => {
+      const pente = 1.44 * x / (1 - 2 * biseau / largeur), longueur = Math.hypot(pente, 1);
+      return [pente / longueur, 0, 1 / longueur];
+    });
     const bord = contour.map(([x, y]) => [x, y, .08 + bombement(x)]);
     const dos = contour.map(([x, y]) => [x * .998, y * .998, -.5 + bombement(x)]);
     const triangles = [];
     for (const [a, b, c] of trianguler(contour)) {
-      triangles.push(face(devant[a], devant[b], devant[c]), face(dos[c], dos[b], dos[a]));
+      triangles.push([devant[a], devant[b], devant[c], normalesDevant[a], normalesDevant[b], normalesDevant[c]],
+        face(dos[c], dos[b], dos[a]));
     }
     for (let i = 0; i < CONTOUR; i++) {
       const j = (i + 1) % CONTOUR;

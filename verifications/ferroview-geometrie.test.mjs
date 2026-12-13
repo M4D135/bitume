@@ -159,9 +159,15 @@ verifier('île de présentation fermée et déterministe : budget constant, face
 });
 
 verifier('les arbres ont leurs racines sur les vraies facettes du socle et leurs houppiers hors de la piste', () => {
-  const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
+  require('../src/circuit-raccords.js');
+  const c = B.raccords.creer({ id: 'forets-du-pacifique', theme: 'foret', graine: 11, troncons: [
+    { id: 'val-brule', theme: 'foret', graine: 11, longueur: 4200 },
+    { id: 'cap-sequoia', theme: 'pacifique', graine: 157, longueur: 5200 }
+  ] });
+  B.circuit.adoucirRelief(c); B.circuit.poserSauts(c, { nombre: 2 });
+  const t = G.traceCircuit(c);
   assert.ok(t.ile.arbres.length > 50 && t.ile.arbres.length <= G.ILE_ARBRES);
-  assert.deepEqual(t.ile.arbres, G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 })).ile.arbres);
+  assert.deepEqual(t.ile.arbres, G.traceCircuit(c).ile.arbres);
   for (const arbre of t.ile.arbres) {
     proche(arbre.p[1], t.ile.sol(arbre.p[0], arbre.p[2]));
     assert.ok(t.ile.routeProche(arbre.p[0], arbre.p[2]).distance > t.demiRoute + arbre.rayon);
@@ -170,6 +176,46 @@ verifier('les arbres ont leurs racines sur les vraies facettes du socle et leurs
   }
   assert.ok(new Set(t.ile.arbres.map(a => a.variante)).size === 3);
   assert.ok(new Set(t.ile.arbres.map(a => a.essence)).size === 2);
+  // Lire les vraies formes sans enregistrer tout le catalogue sur le registre factice du test.
+  const registre = globalThis.FRender; delete globalThis.FRender;
+  try { require('../src/botanique.js'); } finally { globalThis.FRender = registre; }
+  const formes = new Map();
+  for (const essence of ['feuillu', 'conifere']) for (let v = 0; v < 3; v++) for (const partie of ['bois', 'toutes']) {
+    const faces = B.botanique.forme(essence, true, 'high', partie, v);
+    for (const f of faces) for (const p of f.slice(0, 3)) {
+      assert.ok(p.every(x => Number.isFinite(x) && Math.abs(x) <= .500001));
+      assert.ok(Math.hypot(p[0], p[2]) <= .500001, 'couronne réelle dans le rayon réservé hors piste');
+    }
+    formes.set(B.botanique.nomForme(essence, true, 'high', partie, v), faces);
+  }
+  const vue = { x: 0, y: 0, width: 1672, height: 941 }, rect = { id: 'ile', type: 'circuit', x: 260, y: 285, width: 1160, height: 480 };
+  let image, monde;
+  const renderer = { stats: {}, updateShape() {}, setNappes() {}, setLots() {}, resize() {},
+    setWorld(objets) { monde = objets; }, draw(camera, objets) { image = { camera, objets }; } };
+  const scene = B.ferroviewScene.installer({ actif: true, contours: () => [rect],
+    canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: vue.width, height: vue.height }) } });
+  try {
+    assert.equal(scene.frame({ renderer, ecran: 'preparation', etape: 0, mode: 'menu', circuit: c, traceFigee: true }), true);
+    const arbres = image.objets.filter(o => o.shape.startsWith('arbre-'));
+    assert.equal(arbres.length, t.ile.arbres.length * 2);
+    assert.equal(image.objets.length, arbres.length + G.PARTIES_TRACE.length);
+    assert.ok(arbres.every(o => formes.has(o.shape) && o.overlay === true));
+    assert.ok(monde.filter(o => o.shape.startsWith('arbre-')).every(o => /-(low|medium)(-|$)/.test(o.shape)), 'arbres du fond inchangés');
+    let triangles = 0, xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity, procheCamera = Infinity;
+    for (const o of arbres) {
+      const faces = formes.get(o.shape); triangles += faces.length;
+      const [rx, ry, rz] = o.r, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+      for (const f of faces) for (const p of f.slice(0, 3)) {
+        const [x, y, z] = p.map((v, k) => v * o.s[k]), y1 = cx * y - sx * z, z1 = sx * y + cx * z;
+        const x2 = cy * x + sy * z1, z2 = -sy * x + cy * z1;
+        const q = G.projeter([o.p[0] + cz * x2 - sz * y1, o.p[1] + sz * x2 + cz * y1, o.p[2] + z2], image.camera, vue);
+        xmin = Math.min(xmin, q[0]); xmax = Math.max(xmax, q[0]); ymin = Math.min(ymin, q[1]); ymax = Math.max(ymax, q[1]); procheCamera = Math.min(procheCamera, q[2]);
+      }
+    }
+    assert.equal(triangles, 119556, 'budget réel des 96 arbres du Circuit des Longues Ombres');
+    assert.ok(xmin >= rect.x + 14 && xmax <= rect.x + rect.width - 14 && ymin >= rect.y + 14 && ymax <= rect.y + rect.height - 14, 'vrais sommets dans le cadrage');
+    assert.ok(procheCamera >= 2.05, 'végétation derrière les commandes');
+  } finally { scene.detruire(); }
 });
 
 verifier('la scène ne crée pas de séance et prouve le dessin après draw ; les formes stables ne sont pas réexpédiées', () => {
@@ -179,10 +225,20 @@ verifier('la scène ne crée pas de séance et prouve le dessin après draw ; le
   assert.equal(scene.stats().framesMenu, 0);
   assert.equal(scene.frame({ renderer, ecran: 'titre', mode: 'menu' }), true);
   assert.equal(racine.dataset.fvRendu, 'pret'); assert.equal(scene.stats().framesMenu, 1);
+  assert.deepEqual(scene.stats().camera.pos, [5.441150, 1.137561, 3.503987]);
+  proche(scene.stats().camera.pitch, -.081043);
   assert.equal(journal.filter(x => x === 'forme').length, 1);
   delete racine.dataset.fvRendu;
   scene.frame({ renderer, ecran: 'titre', mode: 'menu' });
   assert.equal(journal.filter(x => x === 'forme').length, 1);
+  for (const [etape, position, pitch] of [
+    [0, [5.9, 2.2, 5.1]], [1, [7.627824, 2.304955, 7.064241], -.154279], [2, [4.4, 1.7, 3.5]]
+  ]) {
+    delete racine.dataset.fvRendu;
+    scene.frame({ renderer, ecran: 'preparation', etape, mode: 'menu' });
+    assert.deepEqual(scene.stats().camera.pos, position, 'cadrage limité à chaque étape');
+    if (pitch !== undefined) proche(scene.stats().camera.pitch, pitch);
+  }
   delete racine.dataset.fvRendu;
   scene.frame({ renderer, ecran: 'reglages', ongletReglages: 'r-pilotage', mode: 'menu' });
   assert.deepEqual(scene.stats().camera.pos, [9.233, 3.103, 7.843]);
@@ -241,16 +297,48 @@ verifier('conditions réelles : saison, nuit, mouillage et précipitations déte
   try {
     scene.frame(etat); assert.equal(images.at(-1).pluie.length, 0); assert.equal(images.at(-1).fx.weather.mouille, 0);
     const jour = mondes.at(-1);
+    assert.equal(jour.ambiance.night, 0);
+    assert.deepEqual(jour.ambiance.sunDirection, [-.685, .12, -.724]);
     etat.conditions = { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee' };
     scene.frame(etat); assert.equal(scene.stats().conditions.pluie, .45); assert.ok(images.at(-1).fx.weather.mouille > .4);
     assert.notDeepEqual(mondes.at(-1).ambiance, jour.ambiance); assert.notDeepEqual(mondes.at(-1).sol, jour.sol);
+    assert.equal(mondes.at(-1).ambiance.night, .5);
+    assert.deepEqual(mondes.at(-1).ambiance.sunDirection, jour.ambiance.sunDirection);
     const fixe = images.at(-1); assert.ok(fixe.pluie.length > 0 && fixe.pluie.length <= 192);
     etat.temps = 200000; assert.equal(scene.frame(etat), false, 'repos réel sous reduced-motion');
     scene.invalider(); scene.frame(etat); assert.deepEqual(images.at(-1).pluie, fixe.pluie); assert.equal(images.at(-1).fx.time, 0);
     etat.conditions = { saison: 'hiver', moment: 'nuit', meteo: 'pluie', forcePluie: 'fine' };
     scene.frame(etat); assert.equal(scene.stats().conditions.neige, true); assert.ok(images.at(-1).pluie.every(g => g.shape === 'sphere'));
     assert.equal(mondes.at(-1).ambiance.night, 1);
+    assert.deepEqual(mondes.at(-1).ambiance.sunDirection, jour.ambiance.sunDirection);
+    assert.notDeepEqual(mondes.at(-1).ambiance.sunColor, jour.ambiance.sunColor, 'la nuit garde sa lumière propre');
   } finally { if (avant) globalThis.matchMedia = avant; else delete globalThis.matchMedia; }
+});
+
+verifier('les menus transmettent les ombres du profil résolu, comme la course, sans tuile de proximité', () => {
+  require('../src/graphismes.js'); require('../src/ombres.js');
+  const images = [], renderer = { stats: {}, updateShape() {}, setWorld() {}, setNappes() {}, setLots() {}, resize() {},
+    draw(camera, objets, fx) { images.push(fx); } };
+  const scene = B.ferroviewScene.installer({ actif: true, contours: () => [{ id: 'p', x: 0, y: 0, width: 300, height: 100 }] });
+  const avant = B.ombres.reglages.pcssFine, camera = { pos: [0, 1, 0], yaw: 0, pitch: 0, roll: 0 };
+  const cas = [['low', 0, {}], ['medium', 0, {}], ['high', 0, {}], ['auto', 0, {}], ['auto', 2, {}],
+    ['auto', 4, { ombres: 'ultra' }], ['high', 0, { ombres: 'medium' }], ['high', 0, { ombres: 'off' }],
+    ['high', 0, { ombres: 'medium' }, true]];
+  try {
+    for (const [qualite, niveau, options, pcssFine = false] of cas) {
+      B.ombres.reglages.pcssFine = pcssFine;
+      const profil = B.graphismes.melange(qualite, niveau, { options });
+      const course = B.ombres.preparer(B.ombres.creer(), profil, camera, [], 0, -1, 0, 0, -1, 0);
+      scene.invalider();
+      assert.equal(scene.frame({ renderer, ecran: 'titre', mode: 'menu', profil,
+        conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } }), true);
+      const fx = images.at(-1);
+      assert.equal(fx.shadows, profil.effets.ombres);
+      assert.equal(fx.shadowMapScale, profil.rendu.shadowMapScale);
+      assert.equal(fx.penombre, course.penombre);
+      assert.equal(fx.ombreProche, undefined);
+    }
+  } finally { scene.detruire(); B.ombres.reglages.pcssFine = avant; }
 });
 
 verifier('le vrai bouton Figer arrête et reprend la miniature 3D ; aucun dessin 2D caché ni rattrapage', () => {
