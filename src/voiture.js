@@ -114,6 +114,10 @@
   const ALCANTARA = 29.25, SANGLE = 29.375;
   // Émail uni : le reflet du ciel suit la courbure des panneaux dans la passe de peinture FERRO.
   const EMAIL_CAISSE = PEINTURE + .125;
+  // Inox brossé, inox poli et carbone verni du catalogue FERRO (0.3.64). Sans le catalogue, ils retombent sur leurs
+  // familles : métal satiné, métal et laque unis.
+  const INOX = 1.125, INOX_POLI = 1.25, CARBONE_VERNI = 16.375;
+  const TEINTE_INOX = [.40, .41, .43], TEINTE_POLI = [.58, .59, .61];
   // Le catalogue commun peut être absent des outils qui chargent seulement le modèle.
   const PNEUS_TYPES = B.pneus ? B.pneus.CATALOGUE : { slicks: { cercle: [.95, .76, .08] }, inter: { cercle: [.16, .72, .30] }, pluie: { cercle: [.16, .46, .90] }, neige: { cercle: [.82, .85, .89] } };
   const PNEU = [.190, .176, .160], FOND_JANTE = [.11, .11, .12], JANTE = [.32, .33, .34], NOIR = [.03, .03, .035],
@@ -135,6 +139,11 @@
   // de carène porte le centre et la taille de sa forme (repère de la voiture) ; sa couleur est celle de la livrée.
   const C = B.carene, FORMES = {};
   function forme(nom, triangles, bornes) {
+    const large = CAISSE_LARGE.has(nom) ? largeZ : AILES_LARGES.has(nom) ? z => z * AILES_K : null;
+    if (large) {
+      triangles = etirerZ(triangles, large, CAISSE_LARGE.has(nom) ? z => Math.abs(z) <= LARGE_Z0 ? 1 : LARGE_K : () => AILES_K);
+      if (bornes) bornes = Object.assign({}, bornes, { lo: [bornes.lo[0], bornes.lo[1], large(bornes.lo[2])], hi: [bornes.hi[0], bornes.hi[1], large(bornes.hi[2])] });
+    }
     const n = C.normaliser(triangles, bornes), f = { nom: 'bitume-' + nom, centre: n.centre, taille: n.taille, triangles: n.triangles.length, tri: n.triangles };
     const R = globalThis.window && globalThis.window.FRender;
     if (R && R.forme) R.forme(f.nom, n.triangles);
@@ -167,6 +176,21 @@
     }
     return cotes;
   }
+  // Carrosserie élargie (David, 13/12/2026 : « 20 % plus large », voies inchangées). Au-delà des épaules du cockpit
+  // (|z| > 0,40), les pontons, leurs détails et le fond plat s'étirent en largeur ; cockpit, nez et mécanique ne
+  // bougent pas. Les ailes sont rebâties aux cotes finales (lots 2 et 3) : elles ne sortent pas d'ici. Les normales
+  // suivent l'étirement (inverse transposé du stretch).
+  const LARGE_Z0 = .40, LARGE_K = (.68 * 1.2 - LARGE_Z0) / (.68 - LARGE_Z0), AILES_K = 1.2;
+  const largeZ = z => Math.abs(z) <= LARGE_Z0 ? z : Math.sign(z) * (LARGE_Z0 + (Math.abs(z) - LARGE_Z0) * LARGE_K);
+  const etirerZ = (triangles, f, pente) => triangles.map(t => {
+    const u = t.slice();
+    for (let r = 0; r < 3; r++) u[r] = [t[r][0], t[r][1], f(t[r][2])];
+    if (t.length >= 6) for (let r = 0; r < 3; r++) { const n = t[3 + r]; u[3 + r] = norme([n[0], n[1], n[2] / pente(t[r][2])]); }
+    return u;
+  });
+  const CAISSE_LARGE = new Set(['pontons', 'robe-pontons-claire', 'robe-pontons-vive', 'pontons-conduits', 'pontons-grilles', 'pontons-joints', 'pontons-radiateurs',
+    'bande', 'filet', 'fond-plat', 'loin-caisse']);
+  const AILES_LARGES = new Set(['diffuseur']);
   // Tête procédurale d'EMPRISE (copies exactes du commit 509b2ec) sous un casque intégral : la coque est ouverte
   // devant les yeux, avec une visière et le visage derrière. Le thorax propre à l'assise est construit plus bas ;
   // il remplace le torse filtré qui conservait des fragments de bras rigides et des bords ouverts.
@@ -382,21 +406,33 @@
   }
 
   // Sections (x : abscisse, y0–y1 : bas et haut, l : demi-largeur, n : exposant), de l'avant vers l'arrière.
-  // Valeurs de modélisation : les références de rendu ne fournissent pas de cotes métriques.
-  // Reprise 126 CK RenderBlade : nez étroit et écrasé devant, épaules entre les roues,
-  // raccord sous la cellule. Le nez ne s'élargit plus jusqu'au bord des pontons.
-  // Cotés RenderBlade 09/29 et 12/32 ; proportions adaptées au train roulant existant.
-  const S_QUILLE = [{ x: 2.20, y0: .08, y1: .18, l: .08, n: 4 }, { x: 1.70, y0: .07, y1: .22, l: .12, n: 4 }, { x: .98, y0: .07, y1: .28, l: .16, n: 5 }, { x: .55, y0: .07, y1: .30, l: .20, n: 5 }];
-  // 126 CK : nez étroit devançant pas d'élargissement avant les pontons ; profil en entonnoir
-  // RenderBlade 09/29 (vue axiale) et 12/32 (vue profil). Adapté au train p15.
-  const S_FLECHE = [{ x: 2.18, y0: .09, y1: .17, l: .04, n: 5.0 }, { x: 1.80, y0: .10, y1: .22, l: .12, n: 4.5 },
-    { x: 1.50, y0: .13, y1: .30, l: .25, n: 4.0 }, { x: 1.10, y0: .15, y1: .35, l: .30, n: 4.0 }, { x: .70, y0: .18, y1: .38, l: .20, n: 4.0 }];
+  // Fusée (David, 13/12/2026) : museau bas en biseau droit, épaules entre les roues, raccord sous la
+  // cellule ; proportions de monoplaces de la fin des années 1980, dessin original. Le nez ne s'élargit
+  // plus jusqu'au bord des pontons. Les cotes du nez sont celles de la mission ; le test du lot 5 les
+  // tiendra au 3 mm.
+  // Quille de nez : pour x ≥ 1,55 elle reste dans la goutte — au moins 12 mm de jeu sur les flancs, bas
+  // jamais sous celui du nez — et elle ne va pas au-delà de x = 2,20 ; sous la cellule elle plonge vers
+  // son profil d'avant, raccord continu.
+  const S_QUILLE = [{ x: 2.20, y0: .105, y1: .195, l: .055, n: 4 }, { x: 1.95, y0: .125, y1: .29, l: .115, n: 4 },
+    { x: 1.72, y0: .175, y1: .42, l: .165, n: 4 }, { x: 1.56, y0: .25, y1: .52, l: .20, n: 4 },
+    { x: 1.30, y0: .12, y1: .32, l: .175, n: 4.5 }, { x: .98, y0: .07, y1: .28, l: .16, n: 5 }, { x: .55, y0: .07, y1: .30, l: .20, n: 5 }];
+  // Flèche (capot du nez) : même conte que la quille — dans la goutte pour x ≥ 1,55, arrêt avant 2,20,
+  // plongée sous la cellule, raccord continu jusqu'à x = 0,70. Vers x = 1,45 son sommet ressort sous la
+  // goutte : c'est le capot du nez, comme avant ; le numéro du nez suit ce profil.
+  const S_FLECHE = [{ x: 2.16, y0: .118, y1: .205, l: .05, n: 4.5 }, { x: 1.95, y0: .128, y1: .31, l: .105, n: 4.2 },
+    { x: 1.75, y0: .172, y1: .43, l: .155, n: 4.0 }, { x: 1.56, y0: .25, y1: .52, l: .19, n: 4.0 },
+    { x: 1.45, y0: .155, y1: .34, l: .245, n: 4.0 }, { x: 1.10, y0: .15, y1: .35, l: .30, n: 4.0 }, { x: .70, y0: .18, y1: .38, l: .20, n: 4.0 }];
   // Pontons 126 CK RenderBlade : entrée d'air nette derrière les roues avant, flancs aux arêtes vives
   // (n ↓ = transition plus franche), puis resserrement vers les roues arrière.
   // Vu RenderBlade 02/22, 04/24, 11/31 : profil aigu, soubassement plat, arêtes vives sur le devant du ponton.
   const S_PONTONS = [{ x: .96, y0: .140, y1: .41, l: .62, n: 3.0 }, { x: .92, y0: .110, y1: .46, l: .68, n: 3.2 }, { x: -.28, y0: .110, y1: .48, l: .68, n: 3.0 },
     { x: -.60, y0: .100, y1: .44, l: .60, n: 2.8 }, { x: -.88, y0: .105, y1: .38, l: .48, n: 2.5 }];
-  const S_GOUTTE = [{ x: 2.12, y0: .215, y1: .255, l: .055, n: 2.6 }, { x: 1.72, y0: .275, y1: .51, l: .195, n: 2.8 },
+  // Goutte (carénage du cockpit et nez) : une seule peau de la pointe à l'arceau, d'une seule matière.
+  // Devant x = 1,40, museau bas en biseau presque droit et pointe basse (cotes de la mission) ; derrière,
+  // les sections du cockpit, inchangées.
+  const S_GOUTTE = [{ x: 2.34, y0: .112, y1: .160, l: .040, n: 2.4 }, { x: 2.29, y0: .094, y1: .198, l: .078, n: 2.6 },
+    { x: 2.10, y0: .094, y1: .300, l: .122, n: 2.8 }, { x: 1.90, y0: .105, y1: .408, l: .166, n: 3.0 },
+    { x: 1.72, y0: .150, y1: .505, l: .205, n: 3.0 }, { x: 1.55, y0: .230, y1: .598, l: .248, n: 3.2 },
     { x: 1.40, y0: .295, y1: .68, l: .285, n: 3.4 }, { x: 1.30, y0: .28, y1: .705, l: .298, n: 3.5 },
     { x: .95, y0: .28, y1: .725, l: .30, n: 3.8 }, { x: .44, y0: .28, y1: .745, l: .298, n: 3.8 },
     { x: .35, y0: .35, y1: .84, l: .285, n: 3.6 }];
@@ -1365,7 +1401,8 @@
       chiffres([xN, f(xN).y1, 0], [0, 0, -1], ey, .18, c => [c[0], dessus(f(c[0]), c[2]) + .004, c[2]], { numeroNez:true });
       const p = C.profil(S_PONTONS);
       // voi-3 : numéro de flanc calé entre la bande basse (haut y 0,17) et le filet (bas y 0,357)
-      for (const k of [-1, 1]) chiffres([-.62, .262, k * .72], [k, 0, 0], [0, 1, 0], .15, c => [c[0], c[1], k * (flanc(p(c[0]), c[1]) + .004)], AR());
+      // Le ponton étant élargi en forme (ELARGIR), le numéro se cale sur la peau étirée, largeZ du flanc.
+      for (const k of [-1, 1]) chiffres([-.62, .262, k * .72], [k, 0, 0], [0, 1, 0], .15, c => [c[0], c[1], k * (largeZ(flanc(p(c[0]), c[1])) + .004)], AR());
     }
     // Mécanique 126 CK apparente sous l'arche, même implantation aux trois détails.
     Moy(L('bloc-moteur', METAL_MAT, [.37, .38, .39], AR()));
