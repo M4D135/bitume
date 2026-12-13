@@ -28,11 +28,11 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **cinq vues de 0.2.474 reçues et 85 contrôles réussis, fidélité refusée ; 0.2.475 préparée pour unifier le roulement de Slicks**. Le [rapport des pneus](rapports/05-pneus/RAPPORT.md) décrit le cadrage, la sélection et le contraste maintenant visibles. Les grandes plages polygonales de Slicks restent à vérifier sur le nouveau PNG. Le [rapport précédent](rapports/04-suite/RAPPORT.md) donne la preuve de Pause en Légère et les différences restantes. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État de la branche : **0.2.475 reçue, cinq PNG valides et 85 contrôles réussis ; fidélité stricte toujours refusée**. Le [rapport des pneus](rapports/05-pneus/RAPPORT.md) donne les preuves du commit HTML `4d2dbd9`, le cadrage et la différenciation des quatre modèles, ainsi que la suppression des plages polygonales de Slicks. Les quatre autres menus sont identiques à 0.2.474. Le grain, les motifs exacts et la scène restent différents du concept. Le [rapport précédent](rapports/04-suite/RAPPORT.md) conserve l’historique de Pause en Légère. L’essai s’active uniquement avec `?menus=ferroview` ; les formes sont enregistrées avant la création du renderer.
 
 Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
 
-## Reprise du 13 décembre, corrections en cours de réception
+## Historique de la reprise du 13 décembre
 
 Les boutons Suivant et Départ sont exclusifs selon l’étape. Le titre de préparation, le circuit voisin droit et l’interrupteur de rotation sont recadrés. Le parcours de qualification utilise le clavier réel, une copie HTML immuable sur fichier local et DevTools par tubes.
 

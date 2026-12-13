@@ -1,18 +1,24 @@
 # BITUME — reprise courte
 
-## 13 décembre 2026 — FerroView : pneus de Pause, candidat 0.2.475
+## 13 décembre 2026 — FerroView : pneus de Pause reçus en 0.2.475
 
-Reprise depuis `cc509c2` sur la branche de test `agent/ferroview-menus-suite-7fa23c64`.
-0.2.473 corrige la matière caoutchouc, cadre les vrais sommets des quatre pneus
-et relie leur agrandissement aux radios. La réception de 0.2.472 confirme la pose
-mais révèle un roulement trop sombre. 0.2.474 distingue les surfaces déjà découpées
-du modèle par leurs teintes : 25 904 triangles conservés, 19 objets au lieu de 4.
-Port ciblé de la pose de `0885914`, sans reprendre sa scène ni sa lumière.
-0.2.474 livre cinq PNG et 85 contrôles réussis : les quatre sculptures sont
-maintenant visibles. 0.2.475 unifie le roulement de Slicks pour retirer les
-plages polygonales révélées par la capture ; nouvelles images en attente.
+La branche de test `agent/ferroview-menus-suite-7fa23c64` porte le HTML
+`4d2dbd9caf603fdc35da04b2cacf985a90b54df0` (source `1511a9b`). Le
+[run 49151049516](https://github.com/M4D135/bitume/actions/runs/49151049516)
+livre cinq PNG valides et 85 contrôles réussis. Les quatre pneus présentent leur
+roulement, restent dans leur emplacement et se distinguent ; Pluie sélectionné
+grandit. Le patchwork de Slicks apparu en 0.2.474 est supprimé en 0.2.475.
+
+Les quatre autres menus sont identiques octet pour octet à 0.2.474. Pause en
+Légère : physique figée 35,8086 s, pneus au prochain arrêt et reprise vérifiés.
+Les 16 contrôles de géométrie et 4 contrôles UI passent, 35 modules FERRO vérifiés.
+Les quatre pneus de présentation utilisent 19 instances et 25 904 triangles ;
+leur coût matériel reste à mesurer. Les roues de course sont conservées.
+
+La comparaison stricte refuse encore les cinq vues : matière, motifs et scène
+restent différents des maquettes. Cette étape seule fait échouer la CI ; les
+références et le critère ne sont pas modifiés. Aucune fusion ni mise en production.
 Rapport : `docs/design/ferroview-20261213/rapports/05-pneus/RAPPORT.md`.
-La comparaison stricte reste exigée, sans fusion ni mise en ligne.
 
 ## 13 décembre 2026 — FerroView : cinq captures et Pause qualifiée en Légère
 

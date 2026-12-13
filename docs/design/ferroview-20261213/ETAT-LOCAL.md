@@ -1,23 +1,23 @@
-# FerroView — état local et qualification en attente
+# FerroView — état et réception des captures
 
-**Reprise courante : candidat Slicks 0.2.475 après la réception de 0.2.474, sur la branche
-de test `agent/ferroview-menus-suite-7fa23c64`.** Matière caoutchouc, cadrage des vrais
-sommets, sélection déléguée aux labels et teintes des partitions existantes ;
-16 contrôles géométriques passent. Les captures de 0.2.474 confirment la lisibilité,
-mais révèlent des plages polygonales sur Slicks. Le nouveau candidat les retire ;
-ses images restent requises pour le confirmer.
-Le rapport `rapports/05-pneus/RAPPORT.md` porte ce candidat et sa réception à venir.
-Les états historiques ci-dessous restent datés par leurs commits.
+**Réception courante : 0.2.475, HTML `4d2dbd9`, sur la branche de test
+`agent/ferroview-menus-suite-7fa23c64`.** Cinq PNG valides et 85 contrôles réussis.
+Les quatre pneus exposent leur bande de roulement, restent dans leur cadre et se
+distinguent ; les grandes plages polygonales de Slicks ont disparu. Le rapport
+[`rapports/05-pneus/RAPPORT.md`](rapports/05-pneus/RAPPORT.md) contient la provenance,
+les réceptions et les limites. La fidélité stricte reste refusée sur les cinq vues.
 
-Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/04-suite/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.
+Date : 13 décembre 2026. Les sections historiques conservent les essais et leurs
+blocages datés par commit ; le rapport 05 porte la réception actuelle. Aucune
+fusion ni mise en production.
 
 ## Critère de réception
 
 La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère.
 
-**Les cinq captures de `ec8242d` (0.2.471) sont obtenues et les 85 contrôles fonctionnels passent. La fidélité stricte reste refusée sur les cinq vues.** Auto est conservé pour les quatre menus ; Pause utilise Légère choisie par la vraie UI, définition Native partout. Le candidat 0.2.472 affine ensuite les supports décoratifs, présente la voiture sans occupant et tourne les pneus de Pause pour montrer leur bande de roulement ; ses images sont encore attendues. Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+**Les cinq captures de `4d2dbd9` (0.2.475) sont reçues ; les 85 contrôles du parcours, 16 contrôles géométriques et 4 contrôles UI passent. La fidélité stricte reste refusée.** Auto est conservé pour les quatre menus, Légère est choisie par la vraie UI pour Pause, définition Native partout. La physique reste figée durant 35,8086 s puis reprend. Les quatre menus sont identiques octet pour octet à 0.2.474. Les PNG de `references/` sont les originaux approuvés, jamais des ressources du jeu.
 
-## Implémentation préparée
+## Historique — implémentation et premiers essais
 
 - Trois modules distincts : géométrie procédurale, disposition des véritables commandes, scène FERRO. Le canvas du jeu rend les volumes ; le DOM conserve texte, saisie, focus et événements.
 - Essai activé uniquement par `?menus=ferroview`. Le chargement normal n'enregistre aucune forme FerroView et ne crée aucun renderer supplémentaire.
@@ -29,7 +29,7 @@ La demande est une reproduction des cinq maquettes approuvées au pixel près. L
 
 La miniature de circuit contient la chaussée, les bordures et une île issue du vrai relief du décor. Sa préparation se fait dans un Worker local, avec annulation et cache de trois circuits. Les budgets sont de 8 192 triangles de sol, 1 024 triangles de tranche et 128 arbres issus du décor. La réduction peut découper le terrain qui masquerait la chaussée, sans déplacer cette dernière. L'eau, les bâtiments et le détail photoréaliste de la maquette restent absents. Les compositions, la typographie et la lumière ont été transcrites dans le code ; leur conformité nécessite les captures. Cette branche reste une base de travail pour cette comparaison, pas une livraison visuelle acceptée.
 
-## Contrôles exécutés localement
+## Historique — premiers contrôles exécutés localement
 
 | Contrôle | Résultat constaté | Portée |
 |---|---|---|
@@ -44,7 +44,7 @@ La miniature de circuit contient la chaussée, les bordures et une île issue du
 
 Les tests de géométrie utilisent un renderer de contrôle. Ils ne prouvent pas que les shaders ont produit une image, ni que le résultat correspond aux maquettes. Les autotests du comparateur utilisent des copies synthétiques clairement identifiées, jamais présentées comme captures du jeu.
 
-## Blocage constaté
+## Historique — blocage initial constaté
 
 Le lanceur `/usr/bin/chromium` est présent, mais son exécutable `/usr/lib/chromium/chromium` manque. Le téléchargement officiel du navigateur Playwright a été refusé en HTTP 403. Le préflight disponible concerne l'HTML antérieur à ces menus et a échoué avant toute capture ; il n'est pas une validation de cette branche.
 

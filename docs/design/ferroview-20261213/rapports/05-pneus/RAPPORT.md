@@ -3,6 +3,11 @@
 13 décembre 2026. Reprise depuis `cc509c279ae07f57dfd5bb33953488ee8631e680`
 sur la branche de test `agent/ferroview-menus-suite-7fa23c64`.
 
+**Dernière réception : 0.2.475, HTML `4d2dbd9`.** Les cinq captures sont reçues,
+les 85 contrôles du parcours passent et les quatre pneus sont orientés, cadrés
+et différenciables. Les plages polygonales de Slicks sont corrigées. La fidélité
+stricte reste refusée sur les cinq écrans ; ce lot ne vaut pas acceptation globale.
+
 ## Défauts traités
 
 Le candidat 0.2.472 tourne correctement les quatre pneus vers leur rayon de vue,
@@ -50,7 +55,8 @@ utilise les sommets des quatre vrais modèles, des champs de 70,02°, 93° et 11
 deux tailles de vue, une caméra translatée et tournée, et le passage de Pluie à
 Slicks. Il vérifie le cadre, l'absence de recouvrement du texte et des voisins,
 le plan proche, l'échelle uniforme, la répétition exacte avec cache et l'absence
-d'enregistrement ou de mise à jour de maillage supplémentaire. Le test UI vérifie la sélection, le focus et la
+d'appel supplémentaire à `updateShape`. L'absence de nouvelle forme enregistrée
+est établie par lecture du code. Le test UI vérifie la sélection, le focus et la
 désactivation transmis depuis les radios natives.
 
 HTML 0.2.473 : **20 043 890 octets**, 5 453 079 compressés ; SHA-256
@@ -73,8 +79,8 @@ proches de la référence. En revanche, les pneus sont presque noirs et les troi
 sculptures restent difficiles à distinguer. Ce run utilise Auto pour les cinq
 vues : ses pixels ne sont pas présentés comme ceux de notre candidat en Légère.
 
-La géométrie possède réellement des sculptures de 4, 7 et 9 mm. Les normales
-ne sont ni inversées ni dégénérées. La teinte uniforme des sommets et des fonds,
+La géométrie possède réellement des sculptures de 4, 7 et 9 mm. Aucun triangle
+dégénéré ni normale inversée ou non finie n'a été relevé. La teinte uniforme des sommets et des fonds,
 dans une passe overlay sans auto-ombrage des rainures, contribue au faible
 contraste. Le grain du matériau dépend aussi de l'échelle physique de ces petites
 formes proches de l'œil ; sa fidélité à la maquette n'est pas acquise.
@@ -123,7 +129,8 @@ L'éclairage de la course et les couleurs des roues de course restent inchangés
 Le budget reste **25 904 triangles**, avec **19 instances au lieu de 4**. Les modèles
 étant déjà enregistrés, aucun nouveau maillage ni transfert de sommets ou d'indices
 n'est ajouté. Les données d'instances passent de 256 à 1 216 octets, soit 960
-octets supplémentaires par dessin de ces quatre pneus, et les groupes de dessin
+octets supplémentaires par téléversement du lot d'instances de l'overlay
+contenant ces pneus, et les groupes de dessin
 passent de 4 à 19. Ces nombres concernent les pneus, pas l'ensemble de la frame.
 Le maintien du nombre de triangles ne prouve pas un coût GPU nul ; le coût sur
 matériel reste à mesurer. Le test
@@ -172,18 +179,80 @@ est de 43,148383 sur 255, contre 43,645832 en 0.2.473. Cette mesure globale incl
 une petite variation du fond : Pause est déclenchée après un pas physique,
 contre six précédemment. Elle ne mesure donc pas le seul effet des pigments.
 
-## Réception visuelle du dernier candidat à effectuer
+## Réception finale de 0.2.475
 
-Les cinq PNG doivent encore être reçus. Le banc conserve Auto pour Accueil,
-Circuit, Pilotage et Conditions, puis sélectionne Légère par la vraie UI pour
-Course/Pause, avec définition Native partout. Les nouvelles images seront
-comparées aux originaux intacts en 1672 × 941, DPR 1, RGB sans masque ni tolérance.
-Une réussite des contrôles ne vaut pas fidélité des images.
+Le [run 49151049516](https://github.com/M4D135/bitume/actions/runs/49151049516)
+est terminé. La source `1511a9b336738c0c294646a033ab98849f920b23` a produit le
+commit HTML **`4d2dbd9caf603fdc35da04b2cacf985a90b54df0`**, arbre
+`53d9f76970533fd9fafa8de2d4f502c1a445afde`, identique à l'arbre construit localement.
+Le blob HTML de ce commit a aussi été relu depuis Git : ses 20 045 046 octets
+sont identiques au fichier local et son SHA-256 est celui attendu ci-dessus.
 
-Vérifier en particulier les sculptures des quatre pneus, leur flanc à droite,
-l'assise sur le support et l'agrandissement de Pluie sélectionné. Conserver
-« Échap · Retour » dans la sous-page Stratégie : ce texte décrit la vraie action,
-même si la maquette illustre « Reprendre ». Le fond reste la vraie course figée.
+Artefact CI `16691947593` : 26 855 739 octets ; SHA-256
+`5d6c37015d75f9daa20c27d850b4a5ba8328ddb335417c4bec7babfca83ffdc7`.
+La réception indépendante `reception-0.2.475.json` vérifie les empreintes des
+cinq PNG et des références, les états capturés et les métriques RGB recalculées.
+Son champ `octets_html_relus: false` décrit la vérification du ZIP, qui ne contient
+pas le HTML ; la relecture Git distincte ci-dessus complète cette preuve.
+
+Les **85 contrôles du parcours passent**, avec cinq états valides et aucune
+erreur de parcours ou de page. Les **16 contrôles géométriques et 4 contrôles UI**
+passent également dans ce run ; ces derniers utilisent un DOM simulé.
+Le banc conserve Auto pour les quatre menus, puis sélectionne Légère par la vraie
+UI pour Course/Pause, en définition Native partout. Backend : WebGPU SwiftShader
+logiciel, sans qualification de performance Mac ou GPU matériel.
+
+Pause est physiquement figée durant **35,8086 secondes**, avec deux nouveaux
+dessins de l'overlay. Les états avant et après le PNG confirment le gel. La monte
+Intermédiaire est conservée pendant que Pluie est demandée pour le prochain
+arrêt ; le vrai bouton Reprendre relance ensuite la simulation.
+
+### Observation à taille native
+
+| Modèle ou critère | Résultat observé sur le PNG |
+|---|---|
+| Slicks | Bande continue, dégradé doux ; les grandes plages polygonales de 0.2.474 ont disparu |
+| Intermédiaires | Découpes espacées visibles, distinctes des deux autres sculptures |
+| Pluie | Blocs et rainures larges visibles ; pneu sélectionné plus haut et plus grand |
+| Neige | Découpe plus dense et petites lamelles visibles |
+| Orientation | Bande de roulement exposée et ouverture à droite pour chacun des quatre emplacements |
+| Cadrage | Bases alignées, aucun recouvrement des voisins ou des textes |
+
+Les quatre premiers PNG sont **identiques octet pour octet à 0.2.474**. Seule
+Pause change. Le défaut ciblé d'orientation et de différenciation des pneus est
+corrigé sur ce PNG. La suppression du patchwork de Slicks conserve la lisibilité
+des trois autres modèles.
+
+### Fidélité stricte et limites
+
+Les cinq images entières sont comparées aux originaux intacts en **1672 × 941,
+DPR 1, RGB sans masque ni tolérance, sans redimensionnement**.
+
+| Vue | Erreur RGB absolue moyenne sur 255 | Verdict |
+|---|---:|---|
+| Accueil | 50,631682 | `different_rgb` |
+| Circuit | 47,468555 | `different_rgb` |
+| Pilotage | 39,211945 | `different_rgb` |
+| Conditions | 44,550676 | `different_rgb` |
+| Pause | 43,190468 | `different_rgb` |
+
+La CI reste en échec sur sa seule étape « Comparer sans masque ni tolérance ».
+La métrique de Pause ne mesure pas seulement Slicks : cette capture intervient
+après trois pas physiques, contre un en 0.2.474, avec une légère variation du fond.
+Sa petite hausse globale n'invalide pas la disparition visible des plages ; elle
+ne permet pas non plus de conclure à une amélioration esthétique de toute l'image.
+
+La matière reste simplifiée : grain fin absent, profils encore cylindriques,
+motifs réguliers différents des rainures longitudinales, chevrons courbes et
+crampons arrondis du concept. Les supports bruns, les halos, l'éclairage et le
+décor de course ne correspondent pas encore à la référence. Le fond est la vraie
+course figée. « Échap · Retour » reste correct dans la sous-page Stratégie,
+puisque cette touche remonte au menu de Pause.
+
+Les planches comparatives utilisent des extraits natifs avec leurs titres hors
+image. Elles servent à la lecture, jamais au calcul du verdict strict. Les cinq
+PNG complets, originaux, superpositions, différences, journaux et réceptions
+restent joints au dossier de preuves.
 
 Aucune fusion ni mise en production. Les autres branches et les travaux de
 Claude restent séparés. La fidélité au pixel près demeure non acquise.
