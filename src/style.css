@@ -38,6 +38,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Étalonnage photographique de la course (maquettes FerroView) ; les menus posent le leur en ligne. */
 #scene, #scene2, #scene3, #scene4 { filter: contrast(1.16) saturate(1.10) brightness(1.03); }
 .glace { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; border-radius: 14px / 22%; filter: brightness(.9) contrast(1.04); }
+#jeu[data-poste="oui"] .glace { border-radius: 27% / 42%; filter: brightness(.82) contrast(1.10); }
 .glace-centrale { border-radius: 5% / 17%; }
 .retro-rendu { position: absolute; left: -10000px; top: 0; width: 330px; height: 100px; visibility: hidden; pointer-events: none; }
 #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, transparent 58%, rgba(0, 0, 0, .38) 100%); }
