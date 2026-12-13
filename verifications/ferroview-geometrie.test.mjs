@@ -105,9 +105,57 @@ verifier('un parcours ouvert conserve son arrivée et le même budget de sommets
 verifier('enregistrement idempotent et nombre de sommets compatible avec updateShape', () => {
   const formes = new Map(), registre = { forme(nom, triangles) { assert.ok(!formes.has(nom)); formes.set(nom, triangles); } };
   assert.equal(G.enregistrer(registre), true); assert.equal(G.enregistrer(registre), false);
-  assert.equal(formes.size, G.PANNEAUX + 3);
+  assert.equal(formes.size, G.PANNEAUX + G.PARTIES_TRACE.length);
   const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
-  for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
+  for (const partie of G.PARTIES_TRACE) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
+});
+
+verifier('île de présentation fermée et déterministe : budget constant, facettes finies, terrain sous la chaussée', () => {
+  const c = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
+  const avant = JSON.stringify([Array.from(c.x), Array.from(c.y), Array.from(c.z)]);
+  const t = G.traceCircuit(c), autre = G.traceCircuit(c);
+  assert.equal(t.ile.origineSol, 'interpolation-trace', 'ne prétend pas être le terrain monde');
+  assert.equal(t.ile.triangles, 2816);
+  for (const partie of G.PARTIES_TRACE) {
+    assert.deepEqual(G.aplatir(t[partie]), G.aplatir(autre[partie]));
+    for (const f of t[partie]) {
+      for (const p of f.slice(0, 3)) assert.ok(p.every(v => Number.isFinite(v) && Math.abs(v) <= .5));
+      for (const n of f.slice(3)) proche(Math.hypot(...n), 1);
+    }
+  }
+  assert.ok(t.terrain.every(f => f[3][1] > 0), 'dessus orienté vers le haut');
+  assert.ok(t.base.filter(f => f[3][1] < -.9).length === t.ile.contour.length, 'dessous fermé');
+  for (const p of t.ile.contour) {
+    assert.ok(t.terrain.some(f => f.slice(0, 3).includes(p)));
+    assert.ok(t.roches.some(f => f.slice(0, 3).includes(p)), 'joint terrain/flanc partagé');
+  }
+  const aretes = new Map();
+  for (const f of [...t.terrain, ...t.roches, ...t.base]) for (let i = 0; i < 3; i++) {
+    const a = JSON.stringify(f[i]), b = JSON.stringify(f[(i + 1) % 3]);
+    const cle = a < b ? a + '|' + b : b + '|' + a;
+    const e = aretes.get(cle) || { compte: 0, sens: 0 };
+    e.compte++; e.sens += a < b ? 1 : -1; aretes.set(cle, e);
+  }
+  assert.ok([...aretes.values()].every(e => e.compte === 2 && e.sens === 0), 'île fermée sans fissure, chaque arête partagée en sens opposés');
+  for (const f of t.route) for (const [u, v] of [[0, 0], [.3, .3], [.05, .8], [.8, .05]]) {
+    const p = f[0].map((x, k) => x * (1 - u - v) + f[1][k] * u + f[2][k] * v);
+    const sol = t.ile.sol(p[0], p[2]);
+    assert.ok(Number.isFinite(sol) && sol < p[1], 'la chaussée reste visible au-dessus du terrain');
+  }
+  assert.equal(JSON.stringify([Array.from(c.x), Array.from(c.y), Array.from(c.z)]), avant);
+});
+
+verifier('les arbres ont leurs racines sur les vraies facettes du socle et leurs houppiers hors de la piste', () => {
+  const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
+  assert.ok(t.ile.arbres.length > 50 && t.ile.arbres.length <= G.ILE_ARBRES);
+  assert.deepEqual(t.ile.arbres, G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 })).ile.arbres);
+  for (const arbre of t.ile.arbres) {
+    proche(arbre.p[1], t.ile.sol(arbre.p[0], arbre.p[2]));
+    assert.ok(t.ile.routeProche(arbre.p[0], arbre.p[2]).distance > t.demiRoute + arbre.rayon);
+    assert.ok(arbre.p[1] + arbre.hauteur <= .5);
+  }
+  assert.ok(new Set(t.ile.arbres.map(a => a.variante)).size === 3);
+  assert.ok(new Set(t.ile.arbres.map(a => a.essence)).size === 2);
 });
 
 verifier('la scène ne crée pas de séance et prouve le dessin après draw ; les formes stables ne sont pas réexpédiées', () => {

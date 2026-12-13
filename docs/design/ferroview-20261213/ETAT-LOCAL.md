@@ -1,6 +1,8 @@
-# FerroView — état local et qualification en attente
+# FerroView — branche publiée, qualification visuelle en cours
 
 Date : 13 décembre 2026. Branche : `agent/ferroview-menus-20261213`. Base : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`.
+
+État de reprise : voir [REPRISE.md](REPRISE.md) pour les commits, exécutions GitHub et diagnostics. Les sources et les cinq références sont publiées ; le HTML a été matérialisé et son arbre vérifié. Le premier essai headless a échoué dans la présentation WebGPU de Chrome. L'essai fenêtré conserve le périphérique mais n'a pas encore fourni les cinq images. Les correctifs de miniature et de zones de clic sont préparés pour le prochain essai.
 
 ## Critère de réception
 
@@ -18,7 +20,7 @@ La demande est une reproduction des cinq maquettes approuvées au pixel près. L
 - Le choix du circuit représente les vrais XYZ du catalogue avec une seule échelle métrique. Son tracé peut donc différer du dessin illustratif de la maquette ; cette différence sera comptée.
 - Le vrai bouton « Figer le tracé » commande la miniature 3D ; son ancienne passe 2D est suspendue lorsqu'elle est remplacée. Le mouvement réduit conserve une pose fixe. Saison, moment et météo suivent les choix déjà résolus du jeu.
 
-La miniature de circuit contient actuellement la chaussée, les bordures et un socle suivant le tracé. **L'île de terrain détaillée et boisée de la maquette n'est pas encore reproduite.** Les compositions, la typographie et la lumière ont été transcrites dans le code ; leur conformité nécessite les captures. Cette première branche reste une base de travail pour cette comparaison, pas une livraison visuelle acceptée.
+La miniature contient la chaussée et ses bordures, une île de présentation avec terrain, flancs rocheux, base métallique, liseré et 96 arbres au plus. Le terrain est interpolé depuis les altitudes du tracé ; il ne représente pas une extraction du terrain réel de course. Le tracé et les altitudes de la route sont préservés. **La ressemblance de cette île avec la maquette n'est pas encore vérifiée.** Les compositions, la typographie et la lumière nécessitent les captures. Cette branche reste une base de travail pour la comparaison, pas une livraison visuelle acceptée.
 
 ## Contrôles exécutés localement
 
@@ -28,7 +30,7 @@ La miniature de circuit contient actuellement la chaussée, les bordures et un s
 | `node verifications/navigation-menu.test.mjs` | 22 contrôles réussis | Logique de navigation existante, pas une interaction dans un vrai navigateur |
 | `node verifications/menu-arcade.test.mjs` | 14 contrôles réussis | Tracés, cadrage et comportement du composant existant |
 | `node verifications/menu-sans-voiture.test.mjs` | Réussi | Conservation du menu F1 |
-| `node verifications/ferroview-geometrie.test.mjs` | 12 contrôles réussis | Géométrie, projection, activation, conditions, commande Figer et cycle de rendu simulé |
+| `node verifications/ferroview-geometrie.test.mjs` | 14 contrôles réussis | Géométrie, fermeture de l'île, implantation des arbres, projection, activation, conditions, commande Figer et cycle de rendu simulé |
 | `python3 tools/qualification/ferroview-comparer.py --self-test` | 7 contrôles réussis | Comparateur uniquement : une différence d'un canal d'un seul pixel est refusée |
 | Captures du vrai runtime FerroView | **Non exécutées avec succès** | Aucun verdict de fidélité ni de rendu matériel |
 
@@ -44,7 +46,7 @@ Une première tentative de publication de la branche avait été rejetée par la
 
 Le terminal n'a pas d'identifiants GitHub ; la connexion GitHub disponible confirme les droits d'écriture. Son transport limite les requêtes à 16 Mio, alors que le HTML assemblé dépasse 20 Mo. Les sources et références sont transférées avec vérification des SHA Git. Le premier job de CI reconstruit le HTML depuis ces sources, exige que `VERSION.json` et `SIZE.json` restent identiques, puis matérialise uniquement `dist/bitume.html` sur la branche de test par un push sans force. Un déplacement concurrent de la branche provoque un échec. Le job de captures, en lecture seule, récupère ensuite ce commit exact. L'empreinte attendue du HTML reste celle de la construction locale approuvée.
 
-**À la rédaction de cet état, la publication est en préparation et le workflow n'a pas encore tourné.**
+**La branche est publiée.** Les runs `49136487386` et `49137156702` ont exécuté les contrôles ; les captures des cinq menus restent absentes. Le second run observe la perte GPU du mode headless sans appel JavaScript à `GPUDevice.destroy`, puis un périphérique sain en fenêtre avec une attente de clic expirée. Une capture du panneau d'erreur headless est un diagnostic, pas une image du menu approuvé. Le banc en fenêtre consigne maintenant la fin de la file GPU et la visibilité de la page avant les interactions.
 
 ## Étape suivante
 

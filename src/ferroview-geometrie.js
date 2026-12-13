@@ -2,6 +2,8 @@
 (function (B) {
   'use strict';
   const PANNEAUX = 80, CONTOUR = 32, SEGMENTS_TRACE = 192;
+  const ILE_SEGMENTS = 64, ILE_ANNEAUX = 18, ILE_ARBRES = 96;
+  const PARTIES_TRACE = Object.freeze(['route', 'bordures', 'socle', 'terrain', 'roches', 'base', 'liseres']);
   const PREFIXE = 'bitume-ferroview-';
   const registres = new WeakSet();
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -124,8 +126,9 @@
     const f = vue.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
     return [(vue.x || 0) + vue.width / 2 + produit(d, a.right) * f / z, (vue.y || 0) + vue.height / 2 - produit(d, a.up) * f / z, z];
   }
-  // Le même facteur métrique porte x, y et z. Le relief n'est ni inventé ni amplifié.
-  // Seul un socle mince suit la chaussée : il n'affirme pas représenter un terrain absent des données.
+  // Le même facteur métrique porte x, y et z. Le relief du tracé n'est ni inventé ni amplifié.
+  // L'île est un socle de présentation interpolé à partir de ces altitudes : elle
+  // n'est pas le terrain du monde, dont la construction appartient à decor.js.
   function traceCircuit(c) {
     if (!B.menuArcade?.preparerTrace) throw new Error('Préparation des circuits indisponible');
     const t = B.menuArcade.preparerTrace(c, SEGMENTS_TRACE);
@@ -162,7 +165,132 @@
       quad(socle, a.haut[1], b.haut[1], b.bas[1], a.bas[1]);
       quad(socle, a.bas[1], b.bas[1], b.bas[0], a.bas[0]);
     }
-    return { route, bordures, socle, points, source: t, facteur, demiRoute };
+    return { route, bordures, socle, points, source: t, facteur, demiRoute,
+      ...ilePresentation(points, demiRoute, Number(c.graine) || 11, facteur / t.diametre) };
+  }
+  function ilePresentation(points, demiRoute, graine, metresVersUnite) {
+    const terrain = [], roches = [], base = [], liseres = [], sommets = [], faces = [], arbres = [];
+    const quad = (liste, a, b, c, d) => liste.push(face(a, b, c), face(a, c, d));
+    let etat = (graine ^ 0xF122A6) >>> 0;
+    const hasard = () => { etat = etat + 0x6D2B79F5 >>> 0; let t = Math.imul(etat ^ etat >>> 15, 1 | etat); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const yMin = Math.min(...points.map(p => p[1])), yMax = Math.max(...points.map(p => p[1]));
+    const yBase = Math.max(-.493, yMin - .037), yPied = yBase - .004;
+    function routeProche(x, z) {
+      let distance2 = Infinity, y = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1], dx = b[0] - a[0], dz = b[2] - a[2];
+        const t = borne(((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+        const d2 = (x - a[0] - t * dx) ** 2 + (z - a[2] - t * dz) ** 2;
+        if (d2 < distance2) { distance2 = d2; y = a[1] + (b[1] - a[1]) * t; }
+      }
+      return { distance: Math.sqrt(distance2), y };
+    }
+    const rayons = Array.from({ length: ILE_SEGMENTS }, (_, i) => {
+      const a = i * Math.PI * 2 / ILE_SEGMENTS, x = Math.cos(a), z = Math.sin(a);
+      return Math.min(.486, Math.max(.045, ...points.map(p => p[0] * x + p[2] * z)) + .028);
+    });
+    function hauteur(x, z) {
+      const proche = routeProche(x, z);
+      let poids = 0, h = 0;
+      for (let i = 0; i < points.length - 1; i += 3) {
+        const p = points[i], w = 1 / ((x - p[0]) ** 2 + (z - p[2]) ** 2 + .003);
+        h += p[1] * w; poids += w;
+      }
+      const melange = borne((proche.distance - demiRoute - .004) / .08, 0, 1);
+      const bruit = Math.sin(x * 41 + graine * .001) * Math.cos(z * 37 - .6) * .003 + Math.sin(x * 93 + z * 73) * .0016;
+      return borne(proche.y * (1 - melange) + h / poids * melange + bruit * melange - .0025, yBase + .008, Math.min(.445, yMax + .008));
+    }
+    sommets.push([0, hauteur(0, 0), 0]);
+    const index = (anneau, j) => anneau === 0 ? 0 : 1 + (anneau - 1) * ILE_SEGMENTS + (j + ILE_SEGMENTS) % ILE_SEGMENTS;
+    for (let anneau = 1; anneau <= ILE_ANNEAUX; anneau++) for (let j = 0; j < ILE_SEGMENTS; j++) {
+      const angle = j * Math.PI * 2 / ILE_SEGMENTS, r = rayons[j] * anneau / ILE_ANNEAUX;
+      const x = Math.cos(angle) * r, z = Math.sin(angle) * r;
+      sommets.push([x, hauteur(x, z), z]);
+    }
+    for (let j = 0; j < ILE_SEGMENTS; j++) faces.push([0, index(1, j + 1), index(1, j)]);
+    for (let anneau = 1; anneau < ILE_ANNEAUX; anneau++) for (let j = 0; j < ILE_SEGMENTS; j++) {
+      const a = index(anneau, j), b = index(anneau, j + 1), c = index(anneau + 1, j), d = index(anneau + 1, j + 1);
+      faces.push([a, b, d], [a, d, c]);
+    }
+    // Une facette de l'île ne peut pas traverser la vraie chaussée entre deux
+    // sondes. Les sommets partagés sont abaissés une seule fois, sans fissures.
+    function barycentres(x, z, a, b, c) {
+      const det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+      const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / det;
+      const v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / det;
+      return [u, v, 1 - u - v];
+    }
+    function distanceSegment2(p, a, b) {
+      const dx = b[0] - a[0], dz = b[2] - a[2];
+      const t = borne(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      return (p[0] - a[0] - t * dx) ** 2 + (p[2] - a[2] - t * dz) ** 2;
+    }
+    for (const f of faces) {
+      const a = sommets[f[0]], b = sommets[f[1]], c = sommets[f[2]];
+      const x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]), z0 = Math.min(a[2], b[2], c[2]), z1 = Math.max(a[2], b[2], c[2]);
+      let plafond = Infinity;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p = points[i], q = points[i + 1];
+        if (Math.max(p[0], q[0]) + demiRoute < x0 || Math.min(p[0], q[0]) - demiRoute > x1 || Math.max(p[2], q[2]) + demiRoute < z0 || Math.min(p[2], q[2]) - demiRoute > z1) continue;
+        const bp = barycentres(p[0], p[2], a, b, c), bq = barycentres(q[0], q[2], a, b, c);
+        let debut = 0, fin = 1;
+        for (let k = 0; k < 3; k++) {
+          const delta = bq[k] - bp[k];
+          if (Math.abs(delta) < 1e-14) { if (bp[k] < -1e-10) { debut = 1; fin = 0; break; } }
+          else if (delta > 0) debut = Math.max(debut, -bp[k] / delta);
+          else fin = Math.min(fin, -bp[k] / delta);
+        }
+        if (debut <= fin) plafond = Math.min(plafond, p[1] + (q[1] - p[1]) * debut - .0025, p[1] + (q[1] - p[1]) * fin - .0025);
+        const distance2 = Math.min(distanceSegment2(a, p, q), distanceSegment2(b, p, q), distanceSegment2(c, p, q),
+          distanceSegment2(p, a, b), distanceSegment2(p, b, c), distanceSegment2(p, c, a),
+          distanceSegment2(q, a, b), distanceSegment2(q, b, c), distanceSegment2(q, c, a));
+        if (distance2 <= demiRoute * demiRoute) plafond = Math.min(plafond, p[1] - .0025, q[1] - .0025);
+      }
+      if (Number.isFinite(plafond)) for (const j of f) sommets[j][1] = Math.min(sommets[j][1], plafond);
+    }
+    for (const f of faces) terrain.push(face(...f.map(j => sommets[j])));
+    const contour = Array.from({ length: ILE_SEGMENTS }, (_, j) => sommets[index(ILE_ANNEAUX, j)]);
+    const milieux = contour.map((p, j) => {
+      const creux = .985 + .009 * Math.sin(j * 2.1 + graine);
+      return [p[0] * creux, (p[1] + yBase) / 2, p[2] * creux];
+    });
+    for (let j = 0; j < ILE_SEGMENTS; j++) {
+      const suivant = (j + 1) % ILE_SEGMENTS, a = contour[j], b = contour[suivant], ma = milieux[j], mb = milieux[suivant];
+      const pied = p => [p[0], yBase, p[2]], bas = p => [p[0], yPied, p[2]];
+      quad(roches, a, b, mb, ma); quad(roches, ma, mb, pied(b), pied(a));
+      quad(base, pied(a), pied(b), bas(b), bas(a)); base.push(face([0, yPied, 0], bas(a), bas(b)));
+      const interne = p => [p[0] * .989, yBase + .0017, p[2] * .989], externe = p => [p[0] * 1.003, yBase + .0017, p[2] * 1.003];
+      quad(liseres, interne(a), interne(b), externe(b), externe(a));
+    }
+    function sol(x, z) {
+      for (const f of faces) {
+        const a = sommets[f[0]], b = sommets[f[1]], c = sommets[f[2]], t = barycentres(x, z, a, b, c);
+        if (t.every(v => v >= -1e-10)) return t[0] * a[1] + t[1] * b[1] + t[2] * c[1];
+      }
+      return null;
+    }
+    // Poches irrégulières à graine stable ; tous les houppiers restent hors de
+    // l'emprise routière, et les racines reposent sur les facettes affichées.
+    for (let essai = 0; essai < ILE_ARBRES * 12 && arbres.length < ILE_ARBRES; essai++) {
+      const angle = hasard() * Math.PI * 2, j = Math.floor(angle / (Math.PI * 2) * ILE_SEGMENTS);
+      const r = Math.sqrt(hasard()) * Math.min(rayons[j], rayons[(j + 1) % ILE_SEGMENTS]) * .90;
+      const x = Math.cos(angle) * r, z = Math.sin(angle) * r;
+      const h = borne((10 + hasard() * 11) * metresVersUnite, .008, .032), rayon = h * (.23 + hasard() * .09);
+      const proche = routeProche(x, z);
+      if (proche.distance < demiRoute + rayon + .004 || arbres.some(a => Math.hypot(a.p[0] - x, a.p[2] - z) < (a.rayon + rayon) * .70)) continue;
+      if (Math.sin(x * 29 + 1.7) + Math.cos(z * 23 - .5) < -.65 && hasard() < .80) continue;
+      const y = sol(x, z);
+      if (!Number.isFinite(y) || y + h > .485) continue;
+      if ([[rayon, 0], [-rayon, 0], [0, rayon], [0, -rayon]].some(([dx, dz]) => sol(x + dx, z + dz) === null)) continue;
+      arbres.push({ p: [x, y, z], hauteur: h, rayon, angle: hasard() * Math.PI * 2, variante: arbres.length % 3,
+        essence: hasard() < .18 ? 'conifere' : 'feuillu', nuance: .83 + hasard() * .34, distanceRoute: proche.distance });
+    }
+    const tous = [...sommets, ...arbres.map(a => [a.p[0], a.p[1] + a.hauteur, a.p[2]]), [0, yPied, 0]];
+    const min = [0, 1, 2].map(k => Math.min(...tous.map(p => p[k]))), max = [0, 1, 2].map(k => Math.max(...tous.map(p => p[k])));
+    const cadrage = [];
+    for (const x of [min[0], max[0]]) for (const y of [min[1], max[1]]) for (const z of [min[2], max[2]]) cadrage.push([x, y, z]);
+    return { terrain, roches, base, liseres, cadrage, ile: { origineSol: 'interpolation-trace', arbres, contour, sol, routeProche, yBase, yPied,
+      triangles: terrain.length + roches.length + base.length + liseres.length, budgetArbres: ILE_ARBRES } };
   }
   function traceInitiale() {
     const p = (a, r, y = 0) => [Math.cos(a) * r, y, Math.sin(a) * r];
@@ -176,7 +304,11 @@
       quad(socle, p(a, .34), p(b, .34), p(b, .34, -.014), p(a, .34, -.014));
       quad(socle, p(a, .34, -.014), p(b, .34, -.014), p(b, .28, -.014), p(a, .28, -.014));
     }
-    return { route, bordures, socle };
+    // Les quatre réserves ont la topologie définitive. Aucun terrain ni arbre
+    // n'est construit avant la première ouverture de la sélection de circuit.
+    const reserve = nombre => Array.from({ length: nombre }, () => face([-.01, 0, -.01], [0, 0, .01], [.01, 0, -.01]));
+    return { route, bordures, socle, terrain: reserve(ILE_SEGMENTS * (2 * ILE_ANNEAUX - 1)),
+      roches: reserve(ILE_SEGMENTS * 4), base: reserve(ILE_SEGMENTS * 3), liseres: reserve(ILE_SEGMENTS * 2) };
   }
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {
@@ -185,9 +317,9 @@
     const forme = ruban();
     for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'panneau-' + i, forme);
     const t = traceInitiale();
-    for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
+    for (const type of PARTIES_TRACE) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles, traceCircuit, echantillonnerContour };
+  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PARTIES_TRACE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles, traceCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

@@ -11,12 +11,26 @@ node tools/qualification/ferroview-captures.mjs \
   --html /chemin/bitume/dist/bitume.html \
   --sortie /tmp/ferroview-captures-001 \
   --chrome /chemin/vers/chromium \
-  --backend swiftshader
+  --backend swiftshader --headless false --gpu-watchdog false \
+  --presentation swiftshader-vulkan-blit --timeout 240000
 ```
+
+Sur le runner Linux sans écran, lancer cette commande sous `xvfb-run -a`. Ce profil
+logiciel conserve la page composite complète. Le lancement headless standard reste
+disponible pour diagnostic, mais Chrome 158 a échoué à créer sa surface partagée
+lors du run `49137156702`. Sur un poste avec GPU réel, choisir le backend et la
+présentation natifs, puis vérifier l'adaptateur effectivement enregistré.
 
 Le dossier de sortie doit être vide. Le serveur écoute une adresse loopback et sert seulement les octets de ce HTML, figés et hashés. Le navigateur reçoit `?menus=ferroview`, un contexte neuf, le viewport natif, DPR 1 et la préférence de mouvement réduit. `--reduced-motion no-preference` permet de documenter une autre exécution. Les requêtes externes sont bloquées ; les références documentaires ne sont jamais servies au navigateur. Aucun profil utilisateur n’est ouvert.
 
-Seule la démo automatique est désactivée dans le stockage de cette session neuve. La détection automatique peut être annulée par son bouton réel. Les valeurs des maquettes sont ensuite choisies par les vrais boutons, radios et touches des curseurs ; la scène, la caméra et la physique ne sont pas injectées. Le sélecteur visible `#fv-pluie-intensite` est utilisé sur grand écran et la sélection de la vraie radio `forcePluie` est vérifiée. Les valeurs effectivement résolues sont conservées dans le rapport.
+Seule la démo automatique est désactivée dans le stockage de cette session neuve. La détection automatique peut être annulée par son bouton réel. Les valeurs des maquettes sont ensuite choisies par les vrais boutons, radios et touches des curseurs ; la scène, la caméra et la physique ne sont pas injectées. Avant Accueil, Circuit et Pilotage, le parcours Course → Conditions choisit été, crépuscule et soleil, avec les trois sources Manuel, puis revient au titre par Circuit et Échap. Ces trois captures exigent aussi une scène présentée sèche. Conditions et Pause passent ensuite à automne, crépuscule et pluie modérée. Le sélecteur visible `#fv-pluie-intensite` est utilisé sur grand écran et la sélection de la vraie radio `forcePluie` est vérifiée. Les valeurs effectivement résolues et les étapes de préparation sont conservées dans le rapport.
+
+L'onglet est présenté au premier plan. La visibilité, le focus et les attentes bornées
+`GPUQueue.onSubmittedWorkDone()` sont consignés avant les interactions et captures.
+Le test de recouvrement Solo/Multijoueur utilise `elementFromPoint` puis un vrai clic
+sur la partie visible de Solo qui appartient aussi au rectangle de Multijoueur.
+Les polygones des zones de clic suivent les contours du maillage ; les textes et
+indicateurs de focus restent visibles.
 
 | Fichier brut | État contrôlé |
 | --- | --- |

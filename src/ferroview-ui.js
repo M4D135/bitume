@@ -123,8 +123,19 @@
       if (!el) return el;
       attribut(el, 'data-fv-volume', TYPES[type] || type);
       volumes.set(el, { id: el.id || 'fv-volume-' + (++prochainId), type, ...extra });
+      if (el.tagName === 'BUTTON' && extra.points) {
+        attribut(el, 'data-fv-contour', 'oui');
+        contourPointer(el, extra.points);
+      }
       if (extra.tyre) attribut(el, 'data-fv-pneu', extra.tyre);
       return el;
+    }
+    function contourPointer(el, points) {
+      const polygone = 'polygon(' + points.map(([x, y]) => (100 * x).toFixed(6) + '% ' + (100 * y).toFixed(6) + '%').join(',') + ')';
+      if (el.style.getPropertyValue('--fv-contour') === polygone) return;
+      if (!attributs.has(el)) attributs.set(el, new Map());
+      const avant = attributs.get(el); if (!avant.has('style')) avant.set('style', el.getAttribute('style'));
+      el.style.setProperty('--fv-contour', polygone);
     }
     function decor(parent, id, boite, points, type = 'ribbon') {
       const el = ajouter(parent, 'div', 'fv-decoration fv-' + id, '', 'fv-' + id);
@@ -134,7 +145,9 @@
       return volume(el, type, { points, layer: couche });
     }
     // Contours normalisés, parcourus dans le même sens. La scène en fait des
-    // carènes biseautées ; les rectangles DOM restent la source du cadrage/picking.
+    // carènes biseautées ; les rectangles DOM restent la source du cadrage.
+    // Seuls les boutons adoptent le contour au pointeur : les panneaux, labels
+    // et champs qu'ils contiennent gardent leur saisie et leur focus natifs.
     const rubanGauche = [[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]];
     const onglet = [[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]];
     const fondPilotage = [[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]];
@@ -315,6 +328,15 @@
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
         const r = element.getBoundingClientRect();
         if (!(r.width > 0 && r.height > 0) || r.right < 0 || r.bottom < 0 || r.left > vue.innerWidth || r.top > vue.innerHeight) continue;
+        if (element.tagName === 'BUTTON' && spec.points) {
+          const cle = r.width + 'x' + r.height;
+          if (spec.contourDimensions !== cle) {
+            const pixels = spec.points.map(([x, y]) => [x * r.width, y * r.height]);
+            const contour = B.ferroviewGeometrie?.echantillonnerContour?.(pixels) || pixels;
+            contourPointer(element, contour.map(([x, y]) => [x / r.width, y / r.height]));
+            spec.contourDimensions = cle;
+          }
+        }
         const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
         const actif = element.dataset.fvActive === 'true' || element.getAttribute('aria-selected') === 'true' || element.getAttribute('aria-pressed') === 'true' || element.getAttribute('aria-checked') === 'true' || !!radio?.checked;
         const interaction = spec.type === 'tyre' ? element.closest('label') || element : element;

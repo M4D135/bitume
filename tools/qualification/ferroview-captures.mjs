@@ -22,7 +22,7 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --headless true                 true ou false ; false exige un affichage (par exemple Xvfb)
   --gpu-watchdog true             true ou false ; false ajoute --disable-gpu-watchdog pour diagnostic logiciel
   --screens accueil,circuit,...   sous-ensemble ; rapport toujours déclaré partiel
-  --timeout 120000                délai maximal par chargement, en millisecondes
+  --timeout 120000                délai maximal de chargement, attente GPU et capture, en millisecondes
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
 Le dossier de sortie doit être vide. Aucune publication, aucun profil utilisateur, aucune injection de scène.
 Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion de fidélité des pixels.
@@ -135,6 +135,7 @@ function observerDemarrage(attente = null) {
     titreVisible: visible(document.querySelector('#titre')),
     apiPubliee: Object.prototype.hasOwnProperty.call(window, 'BITUME_JEU'),
     progression: document.querySelector('#detection-texte')?.textContent?.trim() || null,
+    visibilite: { hidden: document.hidden, visibilityState: document.visibilityState, hasFocus: document.hasFocus() },
   };
   etat.titrePret = etat.titreVisible && !etat.detectionVisible;
   if (attente === 'annulation') return etat.erreur || etat.annulationPossible || etat.titrePret ? etat : false;
@@ -166,9 +167,10 @@ function observer() {
   return {
     ecran: jeu?.ecran ?? null, menuArcade: jeu?.menuArcade ?? null,
     ferroview: fv ? JSON.parse(JSON.stringify(fv)) : null,
-    marqueurs: { ui: surface?.dataset.fvUi, rendu: surface?.dataset.fvRendu, disposition: surface?.dataset.fvLayout, pagePause: surface?.dataset.fvPagePause },
+    marqueurs: { ui: surface?.dataset.fvUi, rendu: surface?.dataset.fvRendu, disposition: surface?.dataset.fvLayout, pagePause: surface?.dataset.fvPagePause, pageTitre: surface?.dataset.fvPageTitre },
     catalogue: { present: !!catalogue, ouvert: catalogue?.open ?? null },
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+    visibilite: { hidden: document.hidden, visibilityState: document.visibilityState, hasFocus: document.hasFocus() },
     reglages: regles,
     circuit: jeu?.CATALOGUE?.[jeu?.reglages?.circuit] ? { id: jeu.CATALOGUE[jeu.reglages.circuit].id, nom: jeu.CATALOGUE[jeu.reglages.circuit].nom } : null,
     focus: actif ? { id: actif.id, aller: actif.dataset?.aller, texte: actif.textContent?.trim().slice(0, 180) } : null,
@@ -203,9 +205,9 @@ async function executer(options) {
     verdict: 'en_cours', complet: false,
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
-    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: { demo: 'non' } },
+    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: { demo: 'non' }, conditions_reference: { methode: 'controles_UI_reels', accueil_circuit_pilotage: { saison: 'ete', moment: 'crepuscule', meteo: 'soleil', sources: 'manuel' }, conditions_pause: { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee', sources: 'manuel' } } },
     captures: [], controles: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
-    evenements_gpu: [], diagnostic_gpu: null,
+    evenements_gpu: [], diagnostic_gpu: null, attentes_gpu: [], fixtures_conditions: [],
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
     qualification_materielle: false,
   };
@@ -217,7 +219,12 @@ async function executer(options) {
     try { const resultat = await fonction(); controle(nom, true); return resultat; }
     catch (erreur) { controle(nom, false, erreur.message); throw erreur; }
   };
-  const cadres = async () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const verifierVisibilite = async () => {
+    const visibilite = await page.evaluate(() => ({ hidden: document.hidden, visibilityState: document.visibilityState, hasFocus: document.hasFocus() }));
+    assert.deepEqual(visibilite, { hidden: false, visibilityState: 'visible', hasFocus: true }, 'La page doit être visible et active pour les interactions et les rAF.');
+    return visibilite;
+  };
+  const cadres = async () => { await verifierVisibilite(); return page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
   const attendreEcran = nom => page.waitForFunction(n => window.BITUME_JEU?.ecran === n, nom, { timeout: options.timeout });
   const verifierFV = async () => {
     const etat = await page.evaluate(observer);
@@ -235,6 +242,37 @@ async function executer(options) {
     rapport.backend_observe = etat.backend;
     return etat;
   };
+  const attendreGPU = async phase => action(`Attendre la file GPU : ${phase}`, async () => {
+    const mesure = { phase, debut_ms: Date.now() - debut, delai_ms: options.timeout, statut: 'en_cours' };
+    rapport.attentes_gpu.push(mesure);
+    console.log(JSON.stringify({ attente_gpu: mesure }));
+    try {
+      const resultat = await page.evaluate(async delai => {
+        const device = window.BITUME_JEU?.rendu?.gpu?.device;
+        if (!device?.queue?.onSubmittedWorkDone) return { statut: 'indisponible', duree_ms: 0 };
+        const debut = performance.now();
+        let minuterie;
+        try {
+          const statut = await Promise.race([
+            device.queue.onSubmittedWorkDone().then(() => 'terminee', erreur => 'rejetee:' + String(erreur)),
+            new Promise(resolve => { minuterie = setTimeout(() => resolve('delai_depasse'), delai); }),
+          ]);
+          return { statut, duree_ms: performance.now() - debut, device_perdu: !!window.BITUME_JEU?.rendu?.stats?.deviceLost };
+        } finally { clearTimeout(minuterie); }
+      }, options.timeout);
+      Object.assign(mesure, resultat);
+      assert.equal(mesure.statut, 'terminee', `File GPU non achevée (${mesure.statut}, ${mesure.duree_ms} ms).`);
+      assert.equal(mesure.device_perdu, false, 'Device perdu pendant l’attente GPU.');
+      await verifierFV();
+    } catch (erreur) {
+      if (mesure.statut === 'en_cours') mesure.statut = 'erreur_evaluation';
+      mesure.erreur = String(erreur);
+      throw erreur;
+    } finally {
+      mesure.fin_ms = Date.now() - debut;
+      console.log(JSON.stringify({ attente_gpu: mesure }));
+    }
+  });
   const visible = selecteur => page.locator(selecteur).first().isVisible();
   const radio = async (nom, valeur) => action(`Choisir ${nom}=${valeur}`, async () => {
     const input = page.locator(`input[type="radio"][name="${nom}"][value="${valeur}"]`);
@@ -260,9 +298,15 @@ async function executer(options) {
     if (!options.screens.includes(id)) return;
     etape = `capture_${id}`;
     await page.mouse.move(TAILLE.width - 3, TAILLE.height - 3);
+    await attendreGPU(`avant_capture_${id}`);
     await cadres();
     const avant = await verifierFV();
     const etats = await verifierEtat(avant);
+    if (['accueil', 'circuit', 'pilotage'].includes(id)) {
+      etats['Conditions choisies : été, crépuscule, soleil'] = avant.reglages.saison === 'ete' && avant.reglages.moment === 'crepuscule' && avant.reglages.meteo === 'soleil' && ['saisonMode', 'momentMode', 'meteoMode'].every(c => avant.reglages[c] === 'manuel');
+      const presentees = avant.ferroview?.conditions;
+      etats['Conditions présentées : été, crépuscule, sol sec'] = presentees?.saison === 'ete' && presentees?.moment === 'crepuscule' && presentees?.meteo === 'soleil' && presentees?.pluie === 0 && presentees?.mouille === 0;
+    }
     const numero = String(ECRANS.indexOf(id) + 1).padStart(2, '0');
     const nom = `${numero}-${id}.png`;
     const chemin = join(options.sortie, nom);
@@ -315,6 +359,7 @@ async function executer(options) {
         rapport.console.push({ type: message.type(), texte: texte.slice(0, 3000) });
     });
     await action('Ouvrir le HTML local avec opt-in FerroView', () => page.goto(rapport.url, { waitUntil: 'domcontentloaded', timeout: options.timeout }));
+    await action('Présenter l’onglet au premier plan', async () => { await page.bringToFront(); await verifierVisibilite(); });
     const finDemarrage = Date.now() + options.timeout;
     const delaiDemarrage = () => {
       const reste = finDemarrage - Date.now();
@@ -349,6 +394,50 @@ async function executer(options) {
         return document.querySelector('#jeu')?.dataset.fvUi === 'oui' && document.querySelector('#jeu')?.dataset.fvRendu === 'pret' && fv?.actif && ((fv.framesMenu || 0) + (fv.framesOverlay || 0) > 0);
       }, null, { timeout: Math.min(options.timeout, 30000) });
       await verifierFV();
+    });
+    await attendreGPU('avant_premiere_interaction');
+    await verifierVisibilite();
+    await action('Ouvrir Multijoueur avant le contrôle de recouvrement', async () => {
+      await page.locator('[data-ouvrir-titre="multi"]').click();
+      await page.waitForFunction(() => document.querySelector('#jeu')?.dataset.fvPageTitre === 'multi');
+    });
+    await action('Pointer le volume Solo hors du volume Multijoueur puis cliquer', async () => {
+      const point = await page.evaluate(() => {
+        const solo = document.querySelector('[data-ouvrir-titre="solo"]'), multi = document.querySelector('[data-ouvrir-titre="multi"]');
+        const r = solo.getBoundingClientRect(), m = multi.getBoundingClientRect();
+        const x = r.left + r.width * 135 / 595, y = r.top + r.height * 201 / 260;
+        const contient = el => {
+          const rect = el.getBoundingClientRect();
+          const points = [...getComputedStyle(el).getPropertyValue('--fv-contour').matchAll(/([\d.+-]+)%\s+([\d.+-]+)%/g)].map(v => [rect.left + Number(v[1]) * rect.width / 100, rect.top + Number(v[2]) * rect.height / 100]);
+          let dedans = false;
+          for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+            const [xi, yi] = points[i], [xj, yj] = points[j];
+            if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dedans = !dedans;
+          }
+          return dedans;
+        };
+        const cible = document.elementFromPoint(x, y)?.closest('button');
+        return { x, y, dansSolo: contient(solo), dansMulti: contient(multi), dansRectangleMulti: x > m.left && x < m.right && y > m.top && y < m.bottom, cible: cible?.dataset.ouvrirTitre ?? null };
+      });
+      controle('Le picking DOM respecte les contours dans le recouvrement Solo/Multijoueur', point.dansSolo && !point.dansMulti && point.dansRectangleMulti && point.cible === 'solo', point);
+      assert.ok(point.dansSolo && !point.dansMulti && point.dansRectangleMulti, 'Le point de contrôle doit isoler le chevauchement des rectangles.');
+      assert.equal(point.cible, 'solo', 'La partie visible de Solo doit recevoir le clic.');
+      await page.mouse.click(point.x, point.y);
+      await page.waitForFunction(() => document.querySelector('#jeu')?.dataset.fvPageTitre === 'solo');
+      assert.equal(await page.evaluate(() => document.activeElement?.dataset.aller), 'course', 'Ouvrir Solo doit conserver le focus natif vers Course.');
+    });
+    await action('Ouvrir les Conditions pour préparer les trois premières références', async () => {
+      await page.locator('[data-aller="course"]').press('Enter'); await attendreEcran('preparation');
+      await page.locator('[data-menu-tab="p-conditions"]').click();
+      await page.waitForFunction(() => BITUME_JEU.menuArcade.etape === 1);
+    });
+    for (const [nom, valeur] of [['saisonMode', 'manuel'], ['momentMode', 'manuel'], ['meteoMode', 'manuel'], ['saisonDepart', 'ete'], ['momentDepart', 'crepuscule'], ['meteo', 'soleil']]) await radio(nom, valeur);
+    await cadres();
+    rapport.fixtures_conditions.push({ ecrans: ['accueil', 'circuit', 'pilotage'], etat: await page.evaluate(observer) });
+    await action('Revenir au titre par Circuit puis Échap', async () => {
+      await page.locator('[data-menu-tab="p-piste"]').click();
+      await page.waitForFunction(() => BITUME_JEU.menuArcade.etape === 0);
+      await page.keyboard.press('Escape'); await attendreEcran('titre');
     });
     await action('Déployer Solo avec le vrai bouton', async () => { if (!await visible('[data-aller="course"]')) await page.locator('[data-ouvrir-titre="solo"]').click(); });
     await page.locator('[data-aller="course"]').focus();
@@ -403,6 +492,8 @@ async function executer(options) {
     if (options.screens.includes('conditions') || options.screens.includes('pause')) {
       await action('Ouvrir Conditions étape 02', () => page.locator('[data-menu-tab="p-conditions"]').click());
       for (const [nom, valeur] of [['tours', '3'], ['difficulte', '1'], ['saisonMode', 'manuel'], ['momentMode', 'manuel'], ['meteoMode', 'manuel'], ['saisonDepart', 'automne'], ['momentDepart', 'crepuscule'], ['meteo', 'pluie'], ['forcePluie', 'moderee']]) await radio(nom, valeur);
+      await cadres();
+      rapport.fixtures_conditions.push({ ecrans: ['conditions', 'pause'], etat: await page.evaluate(observer) });
       await capturer('conditions', async e => ({ 'Préparation étape 02': e.ecran === 'preparation' && e.menuArcade?.etape === 1, 'Trois tours et rivaux normaux': e.reglages.tours === 3 && e.reglages.difficulte === 1, 'Automne, crépuscule, pluie modérée': e.reglages.saison === 'automne' && e.reglages.moment === 'crepuscule' && e.reglages.meteo === 'pluie' && e.reglages.forcePluie === 'moderee', 'Trois sources Manuel': ['saisonMode', 'momentMode', 'meteoMode'].every(c => e.reglages[c] === 'manuel') }));
     }
     if (options.screens.includes('pause')) {
@@ -436,7 +527,7 @@ async function executer(options) {
     if (page && !page.isClosed()) {
       try { rapport.diagnostic_demarrage = await page.evaluate(observerDemarrage); } catch {}
       try { rapport.etat_echec = await page.evaluate(observer); rapport.backend_observe ||= rapport.etat_echec.backend; } catch {}
-      try { const png = await page.screenshot({ path: join(options.sortie, 'echec-diagnostic.png'), fullPage: false, caret: 'initial', timeout: 10000 }); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
+      try { const png = await page.screenshot({ path: join(options.sortie, 'echec-diagnostic.png'), fullPage: false, caret: 'initial', timeout: 30000 }); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
     }
   } finally {
     if (page && !page.isClosed()) {

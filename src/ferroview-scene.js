@@ -66,7 +66,7 @@
     const slots = new Map(), libres = Array.from({ length: geometrie.PANNEAUX }, (_, i) => i);
     const sorties = [], voiture = [];
     const teintesInitiales = new WeakMap(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
-    let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
+    let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null, circuitTrace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
@@ -180,23 +180,52 @@
     function ajouterTrace(p, renderer, camera, v, liste, circuit) {
       if (!circuit) return;
       if (dernierTrace !== circuit) {
-        trace = geometrie.traceCircuit(circuit);
-        for (const partie of ['route', 'bordures', 'socle']) {
+        if (circuitTrace !== circuit) {
+          trace = geometrie.traceCircuit(circuit);
+          circuitTrace = circuit;
+        }
+        for (const partie of geometrie.PARTIES_TRACE) {
           renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, geometrie.aplatir(trace[partie])); compteUploads++;
         }
+        if (!trace.objets) trace.objets = trace.ile.arbres.flatMap(arbre => {
+          const pose = { p: [arbre.p[0], arbre.p[1] + arbre.hauteur / 2, arbre.p[2]],
+            s: [arbre.rayon * 2, arbre.hauteur, arbre.rayon * 2], r: [0, arbre.angle, 0], outdoor: true, surface: 'object' };
+          const couleur = (arbre.essence === 'conifere' ? [.12, .19, .052] : [.19, .24, .055]).map(v => v * arbre.nuance);
+          const objets = B.botanique?.modeles ? B.botanique.modeles(arbre.essence, 'low', pose,
+            { variante: arbre.variante, couleur, ecorce: [.21, .145, .08] }).proche : [
+              { ...pose, shape: 'cylinder', p: [arbre.p[0], arbre.p[1] + arbre.hauteur * .35, arbre.p[2]], s: [arbre.rayon * .19, arbre.hauteur * .70, arbre.rayon * .19], mat: 26, color: [.21, .145, .08] },
+              { ...pose, shape: 'foliage', p: [arbre.p[0], arbre.p[1] + arbre.hauteur * .66, arbre.p[2]], s: [arbre.rayon * 2, arbre.hauteur * .68, arbre.rayon * 2], mat: 27, color: couleur }
+            ];
+          return objets.map(o => ({ ...o, sourceP: o.p.slice(), sourceS: o.s.slice(), sourceR: euler(...o.r),
+            sourceColor: o.color.slice(), persistant: arbre.essence === 'conifere', overlay: true }));
+        });
         dernierTrace = circuit;
       }
       const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.98, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
-      const points = trace.points.map(pt => appliquer(local, pt));
+      const points = trace.cadrage.map(pt => appliquer(local, pt));
       const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
       for (const pt of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pt[k]); max[k] = Math.max(max[k], pt[k]); }
       const echelleBrute = Math.min(f.s[0] / (max[0] - min[0] + .06), f.s[1] / (max[1] - min[1] + .06)) * .85;
       const echelle = echelleBrute / (1 + Math.max(Math.abs(min[2]), Math.abs(max[2])) * echelleBrute / f.profondeur);
       const centre = min.map((x, k) => (x + max[k]) / 2), decalage = appliquer(f.matrice, centre);
       const position = f.p.map((x, k) => x - decalage[k] * echelle);
-      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 25, [.21, .26, .08]], ['route', 21, [.09, .078, .061]]]) {
+      const profil = B.saisons?.profil(saisonPresentee || 'ete', circuit.theme || 'foret');
+      const sol = profil && B.saisons?.teinte ? B.saisons.teinte(profil, 'sol', [.24, .27, .095], 0, 0) : [.24, .27, .095];
+      for (const [partie, mat, color] of [['base', 0, [.14, .10, .065]], ['roches', 23, [.29, .25, .19]],
+        ['terrain', 25, sol], ['socle', 23, [.18, .13, .067]], ['bordures', 25, sol], ['route', 21, [.09, .078, .061]], ['liseres', 0, COULEURS.ambre]]) {
         liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
       }
+      liste.at(-1).emissive = 1.2;
+      for (const objet of trace.objets) {
+        const pos = appliquer(rotation, objet.sourceP);
+        objet.p = position.map((x, k) => x + pos[k] * echelle);
+        objet.s = objet.sourceS.map(x => x * echelle);
+        objet.r = geometrie.angles(matriceFois(rotation, objet.sourceR));
+        if (trace.saisonArbres !== saisonPresentee) objet.color = objet.mat === 27 && profil && B.saisons?.teinte
+          ? B.saisons.teinte(profil, objet.persistant ? 'feuillage-persistant' : 'feuillage-caduque', objet.sourceColor, objet.sourceP[0], objet.sourceP[2]) : objet.sourceColor.slice();
+        liste.push(objet);
+      }
+      trace.saisonArbres = saisonPresentee;
     }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {
       const presents = new Set(elements.map(p => p.id));
@@ -350,15 +379,16 @@
     }
     function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = null; cleImage = null; }
     function detruire() {
-      detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = null;
+      detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = circuitTrace = null;
       doc?.removeEventListener?.('visibilitychange', suspendreRotationTrace);
       if (racine?.dataset) delete racine.dataset.fvRendu;
     }
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
-        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 3 : 0, uploads: compteUploads,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + geometrie.PARTIES_TRACE.length : 0, uploads: compteUploads,
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
-          diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
+          diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee,
+          ile: { origineSol: trace.ile.origineSol, triangles: trace.ile.triangles, arbres: trace.ile.arbres.length, budgetArbres: trace.ile.budgetArbres } } : null };
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };
   }
