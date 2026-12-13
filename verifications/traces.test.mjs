@@ -253,7 +253,7 @@ verifier('déterminisme complet : pools rejoués, géométrie, durées et suite 
   for (const b of fx.bandes) if (b.actif) {
     assert.ok(b.age >= 0 && b.age < 24 && b.a0 > 0 && b.a0 <= .62, 'vie et opacité de la gomme');
     assert.ok(Math.hypot(b.x1 - b.x0, b.z1 - b.z0) <= 6 + 1e-12, 'aucune bande ne franchit un replacement');
-    assert.ok(Math.abs(b.larg - .224) < 1e-12 || Math.abs(b.larg - .368) < 1e-12, 'largeur sous le pneu');
+    assert.ok([0, 2].some(i => Math.abs(b.larg - B.voiture.ROUES[i].l * .8) < 1e-12), 'largeur sous le pneu');
     for (const [k, axe] of ['x', 'y', 'z'].entries()) proche(b.objet.p[k], (b[axe + '0'] + b[axe + '1']) / 2, 'centre de bande ' + axe);
     proche(b.objet.s[0], Math.hypot(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0) + b.larg / 2, 'longueur de gomme');
     proche(b.objet.s[1], .004, 'épaisseur de gomme'); proche(b.objet.s[2], b.larg, 'largeur dessinée');
@@ -289,8 +289,8 @@ const NAISSANCES = {
   filets: { nombre: 2, suivant: 320052760, etat: { x: 8.276319490857421, y: 2.1985686300555245, z: -2.3396124219754713,
     vie: .32331183447968215, vx: 5.255779638374224, vy: 5.888137280255556, vz: 1.4764269561506809, sol: 2, vcx: 22, vcz: 0,
     taille: .013971372601110489, a0: .1872 } },
-  debris: { nombre: 1, suivant: 2002453909, etat: { x: 11.35, y: 2.29, z: -3.85, vx: 3.0585237657651305,
-    vy: 5.607226342661306, vz: -2.205827765725553, sol: 2.14, spin: -1.1337397433817387 } }
+  debris: { nombre: 1, suivant: 2002453909, etat: { x: 11.35, y: 2.345, z: -3.85, vx: 3.0585237657651305,
+    vy: 5.607226342661306, vz: -2.205827765725553, sol: 2.17, spin: -1.1337397433817387 } }
 };
 for (const [nom, attendu] of Object.entries(NAISSANCES)) verifier(`naissance ${nom} : position, tirages, dessin et expiration`, () => {
   const sc = scene(1, { glisse: 0 }), fx = T.creer(1, 7), et = sc.voitures[0].etat, eau = nom === 'embruns' || nom === 'filets';
@@ -345,7 +345,7 @@ for (const [nom, attendu] of Object.entries(NAISSANCES)) verifier(`naissance ${n
     assert.ok(f.objet.s[0] > 10 * E.taille, 'une aiguille, pas une boule');
   }
   if (nom === 'etincelles') { proche(f.objet.s[1], .028, 'épaisseur d’étincelle'); proche(f.objet.s[2], .028, 'épaisseur d’étincelle'); }
-  if (nom === 'debris') assert.deepEqual(f.objet.s, [.58, .28, .58], 'cotes de la roue détachée');
+  if (nom === 'debris') assert.deepEqual(f.objet.s, [.69, .34, .69], 'cotes de la roue détachée');
   et.v = 0; et.roues.forEach(r => { r.glisse = 0; });
   // la gerbe s'éteint en entier : le voile né avec le filet vit plus longtemps que lui
   const duree = Math.max(...(eau ? ['embruns', 'filets'] : [nom]).flatMap(p => fx[p].filter(f => f.actif).map(f => p === 'debris' ? 12 : f.vie)));
