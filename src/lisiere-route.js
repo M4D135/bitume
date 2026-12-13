@@ -24,21 +24,57 @@
     }));
     return FORMES_PRETES = true;
   }
+  // Emprises à 2 m près : la grille de 16 m des bosquets fermait toute la bande qui longe la glissière.
+  const PAS_CASE = 2, MATIERES = new Set([9, 12, 13, 22, 23]);
+  function emprises(lots, terrain) {
+    const cases = new Set(), cle = (i, j) => (i + 1048576) * 2097152 + j + 1048576;
+    const masquer = (x0, z0, x1, z1) => {
+      for (let i = Math.floor(x0 / PAS_CASE); i <= Math.floor(x1 / PAS_CASE); i++)
+        for (let j = Math.floor(z0 / PAS_CASE); j <= Math.floor(z1 / PAS_CASE); j++) cases.add(cle(i, j));
+    };
+    for (const l of lots) for (const o of l.objets) {
+      if (o.trianglesMasque) {
+        for (const t of o.trianglesMasque) masquer(Math.min(t[0][0], t[1][0], t[2][0]), Math.min(t[0][2], t[1][2], t[2][2]), Math.max(t[0][0], t[1][0], t[2][0]), Math.max(t[0][2], t[1][2], t[2][2]));
+        continue;
+      }
+      if (o.partieArbre && o.collision !== 'tronc') continue;
+      if (!o.collision && !o.solidePhysX && !o.masqueHerbier && !MATIERES.has(Math.floor(o.mat || 0))) continue;
+      const s = o.s || [1, 1, 1], r = o.r || [0, 0, 0], co = Math.abs(Math.cos(r[1] || 0)), si = Math.abs(Math.sin(r[1] || 0));
+      const penche = Math.abs(r[0] || 0) + Math.abs(r[2] || 0) > .3, d = Math.hypot(s[0], s[1], s[2]) / 2;
+      const ex = penche ? d : (s[0] * co + s[2] * si) / 2, ez = penche ? d : (s[0] * si + s[2] * co) / 2;
+      masquer(o.p[0] - ex, o.p[2] - ez, o.p[0] + ex, o.p[2] + ez);
+    }
+    for (const n of terrain.liste) {
+      if (n.surfaceType !== 'eau' || (Number.isFinite(terrain.niveauEau) && n !== terrain.lagon?.eau)) continue;
+      const V = n.sommets, I = n.indices;
+      for (let k = 0; k < I.length; k += 3) {
+        const a = I[k] * 13, b = I[k + 1] * 13, d = I[k + 2] * 13;
+        masquer(Math.min(V[a], V[b], V[d]), Math.min(V[a + 2], V[b + 2], V[d + 2]), Math.max(V[a], V[b], V[d]), Math.max(V[a + 2], V[b + 2], V[d + 2]));
+      }
+    }
+    return (x, z, r) => {
+      for (let i = Math.floor((x - r) / PAS_CASE); i <= Math.floor((x + r) / PAS_CASE); i++)
+        for (let j = Math.floor((z - r) / PAS_CASE); j <= Math.floor((z + r) / PAS_CASE); j++) if (cases.has(cle(i, j))) return true;
+      return false;
+    };
+  }
   // Rend des lots prêts pour decor.lots ; vide hors des thèmes boisés ou sans les modules de la maquette.
   function construire(c, terrain, lots, interroger, limites, saison, qualite) {
     const L = B.poste && B.poste.lisiere, theme = THEMES[c.theme];
     if (!L || !theme || !theme[saison ? saison.id : 'ete'] || !limites || !(DENSITES[qualite] > 0) || !preparer()) return [];
     const points = [], saut = Math.max(1, Math.round(2 / c.pas));
     for (let i = 0; i < c.n; i += saut) points.push([c.x[i], c.y[i], c.z[i]]);
-    const occupe = B.bosquets.zonesProtegees(lots, terrain), q = {};
+    const occupe = emprises(lots, terrain), q = {}, refus = construire.refus = { emprise: 0, eau: 0, limite: 0 };
     const interdits = (x, z, r) => {
-      if (occupe(x, z, Math.max(2, r || 0))) return true;
-      if (Number.isFinite(terrain.niveauEau) && terrain.sol(x, z) < terrain.niveauEau + 1) return true;
+      if (occupe(x, z, 1.6)) { refus.emprise++; return true; }
+      if (Number.isFinite(terrain.niveauEau) && terrain.sol(x, z) < terrain.niveauEau + 1) { refus.eau++; return true; }
       const p = interroger.dansRayon(x, z, 70, q);
       if (p.i < 0) return false;
       // Derrière le mur ou la glissière, sur le bras de piste le plus proche comme sur celui d'en face.
       const a = c.cap[p.i], d = -(x - c.x[p.i]) * Math.sin(a) + (z - c.z[p.i]) * Math.cos(a);
-      return Math.abs(d) < (d < 0 ? limites.G : limites.D)[p.i] + MARGE || !!B.circuit.dansCouvert?.(c, p.i * c.pas, 24);
+      const trop = Math.abs(d) < (d < 0 ? limites.G : limites.D)[p.i] + MARGE || !!B.circuit.dansCouvert?.(c, p.i * c.pas, 24);
+      if (trop) refus.limite++;
+      return trop;
     };
     const arbres = L.planter({ points, largeur: c.largeur, ferme: !c.ouvert, graine: c.graine, densite: DENSITES[qualite], interdits, sol: terrain.solRendu || terrain.sol });
     const cases = new Map();
