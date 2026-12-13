@@ -1769,6 +1769,10 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #b-suivant,
 #jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
 #jeu[data-fv-layout="large"] #b-depart::after { display: none; }
+/* Le menu historique laisse le départ direct disponible à toutes les étapes.
+ * Ferroview réserve cette place à Suivant, puis à Départ au bilan ; le vrai
+ * contrôle et son raccourci Start restent gérés par le jeu. */
+#jeu[data-fv-layout="large"] #preparation[data-etape]:not([data-etape="3"]) #b-depart { display: none; }
 #jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #fv-catalogue > summary { cursor: pointer; width: max-content; padding: 7px 0; opacity: .9; }
 #jeu[data-fv-layout="large"] #fv-catalogue[open] { top: 231px; left: 85px; width: 1250px; padding: 20px; background: #29211af5; border: 1px solid #b4997b; border-radius: 16px; box-shadow: 0 12px 50px #0009; }
@@ -1973,7 +1977,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > .note-pneus + .note-pneus { top: 387px; }
 #jeu[data-fv-layout="large"] #ps-choix-pilote { position: absolute; left: 700px; top: 475px; width: 760px; padding: 15px; background: #2e241bdb; border-radius: 10px; }
 #jeu[data-fv-layout="large"] #pause-options { position: absolute; left: 673px; top: 216px; width: 830px; display: grid; gap: 24px; }
-#jeu[data-fv-layout="large"] #pause-options button { width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #pause-options button { position: relative; width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 Arial,sans-serif; }
 
 /* États hors maquette : mêmes pages, contrôles et navigation qu'auparavant. */
 #jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) { position: absolute; left: 85px; top: 245px; width: 1495px; max-height: 510px; padding: 25px; overflow: auto; border-radius: 14px; background: #241c15eb; }
@@ -1983,6 +1987,18 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"][data-fv-etape="3"] #b-depart { left: 1190px; top: 803px; width: 400px; height: 90px; font-size: 38px; }
 #jeu[data-fv-layout="large"][data-fv-etape="2"] .fv-preparation-pied,
 #jeu[data-fv-layout="large"][data-fv-etape="3"] .fv-preparation-pied { top: 785px !important; height: 220px !important; }
+
+/* Le pointeur suit le contour du maillage, sans découper le texte ni l'outline
+ * clavier. Le pseudo-élément reçoit le clic au nom du vrai bouton. Les parents
+ * de champs et les labels ne sont pas concernés ; le clavier/manette garde
+ * exactement les mêmes nœuds et gestionnaires. */
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour],
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour] * { pointer-events: none; }
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour]::before {
+  all: unset; content: ''; display: block; position: absolute; inset: 0;
+  clip-path: var(--fv-contour); pointer-events: auto;
+}
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour]:disabled::before { pointer-events: none; }
 
 /* Repli étroit : flux natif lisible, sans commandes miniaturisées. */
 #jeu[data-fv-layout="compact"] #fv-catalogue { display: contents; }
@@ -2091,7 +2107,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   <!-- Écran titre -->
   <section id="titre" class="ecran titre arcade-titre" hidden>
     <div class="marque">
-      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.467">V0.2.467</b>
+      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.468">V0.2.468</b>
     </div>
     <a class="signature" href="https://bitume.estrasse.fr/" download="BITUME.html" title="Télécharger BITUME"><img class="signature-avatar" src="data:image/jpeg;base64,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" alt="" />m4d135</a>
     <div id="titre-section" hidden><button type="button" class="retour" data-ouvrir-titre="accueil" aria-label="Retour au menu principal">←</button><h2 id="titre-section-nom"></h2></div>
@@ -117234,6 +117250,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
 (function (B) {
   'use strict';
   const PANNEAUX = 80, CONTOUR = 32, SEGMENTS_TRACE = 192;
+  const ILE_SOL = 8192, ILE_TRANCHE = 1024, ILE_ARBRES = 128;
   const PREFIXE = 'bitume-ferroview-';
   const registres = new WeakSet();
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -117410,6 +117427,189 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     }
     return { route, bordures, socle };
   }
+  function enveloppeConvexe(points) {
+    const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const sens = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const moitie = liste => {
+      const sortie = [];
+      for (const q of liste) { while (sortie.length > 1 && sens(sortie.at(-2), sortie.at(-1), q) <= 1e-8) sortie.pop(); sortie.push(q); }
+      sortie.pop(); return sortie;
+    };
+    return moitie(p).concat(moitie(p.reverse()));
+  }
+  function decouperTriangle(triangle, contour) {
+    let points = triangle;
+    for (let i = 0; i < contour.length && points.length; i++) {
+      const a = contour[i], b = contour[(i + 1) % contour.length], suite = [];
+      const distance = p => (b[0] - a[0]) * (p[2] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+      for (let j = 0; j < points.length; j++) {
+        const p = points[j], q = points[(j + 1) % points.length], dp = distance(p), dq = distance(q);
+        if (dp >= -1e-7) suite.push(p);
+        if ((dp >= -1e-7) !== (dq >= -1e-7)) {
+          const t = dp / (dp - dq);
+          suite.push(p.map((v, k) => v + (q[k] - v) * t));
+        }
+      }
+      points = suite;
+    }
+    const faces = [];
+    for (let i = 1; i + 1 < points.length; i++) {
+      const a = points[0], b = points[i], c = points[i + 1];
+      if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) > 1e-7) faces.push([a, b, c]);
+    }
+    return faces;
+  }
+  function altitudeGrille(g, x, z) {
+    const fx = (x - g.x0) / g.pas, fz = (z - g.z0) / g.pas;
+    const i = borne(Math.floor(fx), 0, g.nx - 2), j = borne(Math.floor(fz), 0, g.nz - 2), u = borne(fx - i, 0, 1), v = borne(fz - j, 0, 1);
+    const a = g.H[j * g.nx + i], b = g.H[j * g.nx + i + 1], c = g.H[(j + 1) * g.nx + i + 1], d = g.H[(j + 1) * g.nx + i];
+    if (g.alterne && ((i + j) & 1)) return u + v <= 1 ? a + (b - a) * u + (d - a) * v : c + (d - c) * (1 - u) + (b - c) * (1 - v);
+    return u >= v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
+  }
+  function couperPlan(points, distance, positif) {
+    const sortie = [];
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i], q = points[(i + 1) % points.length], dp = distance(p), dq = distance(q);
+      const a = positif ? dp >= 0 : dp <= 0, b = positif ? dq >= 0 : dq <= 0;
+      if (a) sortie.push(p);
+      if (a !== b) sortie.push(p.map((v, k) => v + (q[k] - v) * dp / (dp - dq)));
+    }
+    return sortie;
+  }
+  // La réduction du terrain peut franchir une épingle plus basse. On découpe
+  // seulement l'emprise de la chaussée qui serait recouverte : ni route relevée,
+  // ni sommets de terrain abaissés. Les ponts conservent le terrain en dessous.
+  function degagerMiniature(faces, route) {
+    const coupes = route.map(t => {
+      const p = [t[0], t[2], t[1]], a = p[0], b = p[1], c = p[2];
+      const bx = b[0] - a[0], bz = b[2] - a[2], cx = c[0] - a[0], cz = c[2] - a[2], determinant = bx * cz - bz * cx;
+      const hauteur = q => a[1] + ((q[0] - a[0]) * cz - (q[2] - a[2]) * cx) / determinant * (b[1] - a[1]) +
+        (bx * (q[2] - a[2]) - bz * (q[0] - a[0])) / determinant * (c[1] - a[1]);
+      const plans = p.map((a, i) => { const b = p[(i + 1) % 3]; return q => (b[0] - a[0]) * (q[2] - a[2]) - (b[2] - a[2]) * (q[0] - a[0]); });
+      plans.push(q => q[1] - hauteur(q) + .01);
+      return { plans, minX: Math.min(...p.map(v => v[0])), maxX: Math.max(...p.map(v => v[0])), minZ: Math.min(...p.map(v => v[2])), maxZ: Math.max(...p.map(v => v[2])) };
+    });
+    const resultat = [];
+    let nombre = 0;
+    for (const triangle of faces) {
+      const minX = Math.min(...triangle.map(p => p[0])), maxX = Math.max(...triangle.map(p => p[0])), minZ = Math.min(...triangle.map(p => p[2])), maxZ = Math.max(...triangle.map(p => p[2]));
+      let morceaux = [triangle];
+      for (const coupe of coupes) {
+        if (coupe.minX > maxX || coupe.maxX < minX || coupe.minZ > maxZ || coupe.maxZ < minZ) continue;
+        const suite = [];
+        for (const polygone of morceaux) {
+          let intersection = polygone;
+          for (const plan of coupe.plans) { intersection = couperPlan(intersection, plan, true); if (!intersection.length) break; }
+          if (intersection.length < 3) { suite.push(polygone); continue; }
+          nombre++;
+          let dedans = polygone;
+          for (const plan of coupe.plans) {
+            const dehors = couperPlan(dedans, plan, false);
+            if (dehors.length >= 3) suite.push(dehors);
+            dedans = couperPlan(dedans, plan, true);
+          }
+        }
+        morceaux = suite;
+      }
+      for (const p of morceaux) for (let i = 1; i + 1 < p.length; i++) {
+        const a = p[0], b = p[i], c = p[i + 1];
+        if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) > 1e-7) resultat.push([a, b, c]);
+      }
+    }
+    return { faces: resultat, coupes: nombre };
+  }
+  function rembourrer(triangles, nombre) {
+    if (triangles.length > nombre) throw new RangeError('Budget de géométrie de miniature dépassé');
+    const resultat = new Float32Array(nombre * 18);
+    resultat.set(aplatir(triangles));
+    // Les places inutilisées sont des triangles sans surface. Les normales
+    // restent valides et aucun point de remplissage n'élargit la boîte unité.
+    for (let k = triangles.length * 18; k < resultat.length; k += 6) resultat[k + 4] = 1;
+    return resultat;
+  }
+  function ileCircuit(c, decor) {
+    if (!decor || typeof decor.sol !== 'function') throw new TypeError('Topographie du décor absente');
+    const t = B.menuArcade.preparerTrace(c, SEGMENTS_TRACE), grille = decor.maillageSol;
+    const origine = [t.centre[0], (t.altitudeMin + t.altitudeMax) / 2, t.centre[2]], marge = Math.max(Number(c.largeur) * 3 || 33, Math.min(120, t.diametre * .035));
+    const candidats = [];
+    for (let i = 0; i < t.n; i++) for (let a = 0; a < 8; a++) {
+      const angle = a * Math.PI / 4;
+      candidats.push([t.points[i * 3] * t.diametre + t.centre[0] + Math.cos(angle) * marge,
+        t.points[i * 3 + 2] * t.diametre + t.centre[2] + Math.sin(angle) * marge]);
+    }
+    const contour = enveloppeConvexe(candidats), limites = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of contour) { limites[0] = Math.min(limites[0], p[0]); limites[1] = Math.min(limites[1], p[1]); limites[2] = Math.max(limites[2], p[0]); limites[3] = Math.max(limites[3], p[1]); }
+    const altitude = grille?.H ? (x, z) => altitudeGrille(grille, x, z) : (x, z) => decor.sol(x, z);
+    const pasSource = grille?.pas || 16, x0 = grille?.x0 ?? 0, z0 = grille?.z0 ?? 0;
+    const i0 = Math.floor((limites[0] - x0) / pasSource), j0 = Math.floor((limites[1] - z0) / pasSource);
+    const i1 = Math.ceil((limites[2] - x0) / pasSource), j1 = Math.ceil((limites[3] - z0) / pasSource);
+    const facteurTrace = .88 / Math.max(1, t.relief) / t.diametre;
+    const route = traceCircuit(c).route.map(t => t.slice(0, 3).map(p => p.map((v, k) => v / facteurTrace + origine[k])));
+    let saut = Math.max(1, Math.ceil(Math.sqrt(2 * (i1 - i0) * (j1 - j0) / (ILE_SOL - 2048)))), faces = [], facesBrutes = [], mesures = 0, coupes = 0;
+    for (;;) {
+      faces = [];
+      const nx = Math.ceil((i1 - i0) / saut), nz = Math.ceil((j1 - j0) / saut), sommets = new Array((nx + 1) * (nz + 1));
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+        const x = x0 + Math.min(i1, i0 + i * saut) * pasSource, z = z0 + Math.min(j1, j0 + j * saut) * pasSource;
+        sommets[j * (nx + 1) + i] = [x, altitude(x, z), z]; mesures++;
+      }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        const n = j * (nx + 1) + i, a = sommets[n], b = sommets[n + 1], d = sommets[n + nx + 1], cc = sommets[n + nx + 2];
+        if (![a, b, cc, d].every(p => Number.isFinite(p[1]))) continue;
+        const diagonales = grille?.alterne && ((i0 + i * saut + j0 + j * saut) & 1) ? [[a, d, b], [b, d, cc]] : [[a, cc, b], [a, d, cc]];
+        for (const triangle of diagonales) faces.push(...decouperTriangle(triangle, contour));
+      }
+      facesBrutes = faces;
+      const degage = degagerMiniature(faces, route); faces = degage.faces; coupes = degage.coupes;
+      if (faces.length <= ILE_SOL) break;
+      saut++;
+    }
+    if (!faces.length) throw new RangeError('Aucune surface de terrain dans la miniature');
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], aretes = new Map();
+    const clePoint = p => p.map(v => v.toFixed(5)).join(',');
+    for (const triangle of facesBrutes) {
+      for (const p of triangle) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
+      for (let i = 0; i < 3; i++) {
+        const a = triangle[i], b = triangle[(i + 1) % 3], ca = clePoint(a), cb = clePoint(b), cle = ca < cb ? ca + '/' + cb : cb + '/' + ca;
+        if (aretes.has(cle)) aretes.delete(cle); else aretes.set(cle, [a, b]);
+      }
+    }
+    const profondeurSocle = Math.min(30, t.diametre * .012), base = min[1] - profondeurSocle, parois = [];
+    for (const [a, b] of aretes.values()) {
+      const aa = [a[0], base, a[2]], bb = [b[0], base, b[2]];
+      parois.push([a, aa, bb], [a, bb, b]);
+    }
+    if (parois.length > ILE_TRANCHE) throw new RangeError('Contour du terrain trop complexe pour la miniature');
+    min[1] = base;
+    const rayon = Math.max(...min.map((v, k) => Math.abs(v - origine[k])), ...max.map((v, k) => Math.abs(v - origine[k])));
+    const unite = Math.min(facteurTrace, .48 / Math.max(1, rayon));
+    const normaliser = p => p.map((v, k) => (v - origine[k]) * unite);
+    const convertir = triangles => triangles.map(t => face(...t.map(normaliser)));
+    const arbres = [], uniques = new Map();
+    for (const lot of decor.lots || []) for (const o of lot.objets || []) {
+      if (!o.shape?.startsWith('arbre-') || !o.p || !o.s) continue;
+      const cle = o.p[0].toFixed(3) + '/' + o.p[2].toFixed(3);
+      if (!uniques.has(cle)) uniques.set(cle, []);
+      const groupe = uniques.get(cle);
+      if (!groupe.some(a => a.shape === o.shape)) groupe.push(o);
+    }
+    const groupes = [...uniques.values()].filter(g => {
+      const p = g[0].p;
+      for (let i = 0; i < contour.length; i++) {
+        const a = contour[i], b = contour[(i + 1) % contour.length];
+        if ((b[0] - a[0]) * (p[2] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0) return false;
+      }
+      return true;
+    });
+    const nombre = Math.min(ILE_ARBRES, groupes.length);
+    for (let i = 0; i < nombre; i++) for (const o of groupes[Math.floor(i * groupes.length / nombre)].slice(0, 3))
+      arbres.push({ shape: o.shape, p: normaliser(o.p), s: o.s.map(v => v * unite), r: o.r?.slice() || [0, 0, 0], color: o.color?.slice() || [.16, .23, .08], mat: o.mat || 27 });
+    return { sol: rembourrer(convertir(faces), ILE_SOL), tranche: rembourrer(convertir(parois), ILE_TRANCHE), arbres,
+      bornes: [normaliser(min), normaliser(max)], origine, unite, reductionTrace: unite / facteurTrace,
+      stats: { source: grille?.H ? 'grille du décor' : 'sonde du décor', trianglesSol: faces.length, trianglesTranche: parois.length,
+        trianglesReserves: ILE_SOL + ILE_TRANCHE, arbres: nombre, objetsArbres: arbres.length, pasSourceMetres: pasSource, pasMiniatureMetres: saut * pasSource,
+        echelleAltitude: 1, sondes: mesures, coupesChaussee: coupes, profondeurSocleMetres: profondeurSocle } };
+  }
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {
     if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
@@ -117418,10 +117618,14 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'panneau-' + i, forme);
     const t = traceInitiale();
     for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
+    const initiale = face([-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5]);
+    renderer.forme(PREFIXE + 'ile-sol', Array(ILE_SOL).fill(initiale));
+    renderer.forme(PREFIXE + 'ile-tranche', Array(ILE_TRANCHE).fill(initiale));
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles, traceCircuit, echantillonnerContour };
+  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles,
+    traceCircuit, ileCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});
 </script>
 <script>
@@ -117551,8 +117755,19 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       if (!el) return el;
       attribut(el, 'data-fv-volume', TYPES[type] || type);
       volumes.set(el, { id: el.id || 'fv-volume-' + (++prochainId), type, ...extra });
+      if (el.tagName === 'BUTTON' && extra.points) {
+        attribut(el, 'data-fv-contour', 'oui');
+        contourPointer(el, extra.points);
+      }
       if (extra.tyre) attribut(el, 'data-fv-pneu', extra.tyre);
       return el;
+    }
+    function contourPointer(el, points) {
+      const polygone = 'polygon(' + points.map(([x, y]) => (100 * x).toFixed(6) + '% ' + (100 * y).toFixed(6) + '%').join(',') + ')';
+      if (el.style.getPropertyValue('--fv-contour') === polygone) return;
+      if (!attributs.has(el)) attributs.set(el, new Map());
+      const avant = attributs.get(el); if (!avant.has('style')) avant.set('style', el.getAttribute('style'));
+      el.style.setProperty('--fv-contour', polygone);
     }
     function decor(parent, id, boite, points, type = 'ribbon') {
       const el = ajouter(parent, 'div', 'fv-decoration fv-' + id, '', 'fv-' + id);
@@ -117562,7 +117777,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       return volume(el, type, { points, layer: couche });
     }
     // Contours normalisés, parcourus dans le même sens. La scène en fait des
-    // carènes biseautées ; les rectangles DOM restent la source du cadrage/picking.
+    // carènes biseautées ; les rectangles DOM restent la source du cadrage.
+    // Seuls les boutons adoptent le contour au pointeur : les panneaux, labels
+    // et champs qu'ils contiennent gardent leur saisie et leur focus natifs.
     const rubanGauche = [[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]];
     const onglet = [[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]];
     const fondPilotage = [[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]];
@@ -117743,6 +117960,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
         const r = element.getBoundingClientRect();
         if (!(r.width > 0 && r.height > 0) || r.right < 0 || r.bottom < 0 || r.left > vue.innerWidth || r.top > vue.innerHeight) continue;
+        if (element.tagName === 'BUTTON' && spec.points) {
+          const cle = r.width + 'x' + r.height;
+          if (spec.contourDimensions !== cle) {
+            const pixels = spec.points.map(([x, y]) => [x * r.width, y * r.height]);
+            const contour = B.ferroviewGeometrie?.echantillonnerContour?.(pixels) || pixels;
+            contourPointer(element, contour.map(([x, y]) => [x / r.width, y / r.height]));
+            spec.contourDimensions = cle;
+          }
+        }
         const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
         const actif = element.dataset.fvActive === 'true' || element.getAttribute('aria-selected') === 'true' || element.getAttribute('aria-pressed') === 'true' || element.getAttribute('aria-checked') === 'true' || !!radio?.checked;
         const interaction = spec.type === 'tyre' ? element.closest('label') || element : element;
@@ -117789,6 +118015,31 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
   const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [2.1, 1.30, .54], ambient: [.37, .35, .29],
     skyTop: [.15, .19, .20], skyBottom: [.75, .53, .29], fog: [.30, .24, .15], fogDensity: .006, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
+  // Même extraction locale que route-sans-fin-flux : uniquement les modules
+  // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
+  const MODULES_ILE = new Set(['circuit.js', 'couverts.js', 'circuit-raccords-data.js', 'circuit-raccords.js', 'route-des-cimes.js', 'route-des-cimes-decor.js',
+    'larche-vinadio-data.js', 'larche-vinadio.js', 'larche-relief.js', 'coniferes-alpins.js', 'pietraporzio-data.js', 'argentera-data.js', 'pietraporzio.js', 'larche-vinadio-decor.js',
+    'marseille.js', 'marseille-decor.js', 'destinations.js', 'virages.js', 'chaussee.js', 'botanique.js', 'ecologie.js', 'saisons.js', 'bords.js', 'baikal.js',
+    'lieux.js', 'lagon.js', 'ovale-forges-decor.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']);
+  function programmeIle(doc) {
+    const morceaux = ['globalThis.BITUME = {};\n'], presents = new Set();
+    for (const script of doc?.scripts || []) {
+      const texte = script.textContent || '', nom = texte.match(/^\s*\/\/ ---- ([^\n]+) ----\s*\n/)?.[1];
+      if (MODULES_ILE.has(nom)) { morceaux.push(texte, '\n'); presents.add(nom); }
+    }
+    for (const nom of ['circuit.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']) if (!presents.has(nom)) return null;
+    morceaux.push(`self.onmessage = function(e) {
+      try {
+        const debut = performance.now(), B = globalThis.BITUME;
+        const decor = B.decor.construire(e.data.circuit, { qualite:'low', organique:true, arbres:2600, vegetation:false,
+          batiments:false, public:false, herbierWasm:false, matieres:false, decorCinema:true, horizon:'couloir', saison:'ete' });
+        const ile = B.ferroviewGeometrie.ileCircuit(e.data.circuit, decor);
+        ile.stats.preparationMs = performance.now() - debut;
+        self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer]);
+      } catch (e) { self.postMessage({ erreur: String(e && e.message || e) }); }
+    };`);
+    return morceaux.join('');
+  }
   const matriceFois = (a, b) => b.map(v => v.map((_, k) => a[0][k] * v[0] + a[1][k] * v[1] + a[2][k] * v[2]));
   const appliquer = (m, p) => p.map((_, k) => m[0][k] * p[0] + m[1][k] * p[1] + m[2][k] * p[2]);
   function euler(x, y, z) {
@@ -117854,9 +118105,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
     let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
+    const cacheIles = new Map();
+    let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
+    let etatIle = { statut: 'attente', cache: 0 };
     const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0 };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
-    doc?.addEventListener?.('visibilitychange', suspendreRotationTrace);
+    function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
+    doc?.addEventListener?.('visibilitychange', visibilite);
     function tenirRotationTrace(temps, visible, figee) {
       traceFigee = !!figee || !!mouvementReduit?.matches;
       if (!visible || traceFigee || doc?.hidden) { suspendreRotationTrace(); return; }
@@ -117871,6 +118126,51 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     function vue(toile = options.canvas) {
       const r = toile?.getBoundingClientRect?.() || racine?.getBoundingClientRect?.();
       return { x: r?.left || 0, y: r?.top || 0, width: r?.width || globalThis.innerWidth || 1672, height: r?.height || globalThis.innerHeight || 941 };
+    }
+    function annulerIle() {
+      if (!travailIle) return;
+      const travail = travailIle; travailIle = null;
+      clearTimeout(travail.delai);
+      try { travail.worker.terminate(); } catch (_) {}
+      try { globalThis.URL.revokeObjectURL(travail.url); } catch (_) {}
+      if (etatIle.statut === 'construction') { circuitIle = null; etatIle = { statut: 'suspendue', cache: cacheIles.size }; }
+    }
+    function demanderIle(c) {
+      if (circuitIle === c || detruit) return;
+      annulerIle(); circuitIle = c; ile = null;
+      if (cacheIles.has(c)) {
+        ile = cacheIles.get(c); cacheIles.delete(c); cacheIles.set(c, ile);
+        etatIle = { statut: 'prete', mode: 'cache', cache: cacheIles.size, ...ile.stats }; revisionIle++; return;
+      }
+      // Les générateurs spécialisés peuvent avoir une étape > 1 s : sans
+      // Worker autorisé, conserver le vrai tracé plutôt que bloquer le menu.
+      if (typeof globalThis.Worker !== 'function' || typeof globalThis.Blob !== 'function' || typeof globalThis.URL?.createObjectURL !== 'function') {
+        etatIle = { statut: 'indisponible', raison: 'Worker local indisponible', cache: cacheIles.size }; return;
+      }
+      codeIle ??= programmeIle(doc);
+      if (!codeIle) { etatIle = { statut: 'indisponible', raison: 'Modules locaux incomplets', cache: cacheIles.size }; return; }
+      let url = null;
+      try {
+        url = globalThis.URL.createObjectURL(new Blob([codeIle], { type: 'text/javascript' }));
+        const worker = new Worker(url, { name: 'bitume-ferroview-terrain' }), travail = { worker, url, delai: null };
+        travailIle = travail; etatIle = { statut: 'construction', mode: 'worker', cache: cacheIles.size };
+        const terminer = (resultat, erreur) => {
+          if (travailIle !== travail || detruit) return;
+          etatIle = erreur ? { statut: 'indisponible', raison: String(erreur), cache: cacheIles.size } : { statut: 'prete' };
+          annulerIle();
+          if (erreur) return;
+          ile = resultat; cacheIles.set(c, ile);
+          while (cacheIles.size > 3) cacheIles.delete(cacheIles.keys().next().value);
+          etatIle = { statut: 'prete', mode: 'worker', cache: cacheIles.size, ...ile.stats }; revisionIle++; cleImage = null;
+        };
+        worker.onmessage = e => terminer(e.data?.ile, e.data?.erreur || (!e.data?.ile && 'Miniature vide'));
+        worker.onerror = e => { e.preventDefault?.(); terminer(null, e.message || 'Préparation du terrain interrompue'); };
+        travail.delai = setTimeout(() => terminer(null, 'Budget de préparation du terrain dépassé'), 10000);
+        worker.postMessage({ circuit: c });
+      } catch (e) {
+        etatIle = { statut: 'indisponible', raison: String(e?.message || e), cache: cacheIles.size };
+        annulerIle(); if (url) globalThis.URL.revokeObjectURL(url);
+      }
     }
     function contours() {
       if (typeof options.contours === 'function') return options.contours() || [];
@@ -117969,16 +118269,37 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         }
         dernierTrace = circuit;
       }
+      const miniature = circuitIle === circuit ? ile : null;
+      ileEnAttente = miniature;
+      if (miniature && ileChargee !== miniature) {
+        renderer.updateShape(geometrie.PREFIXE + 'ile-sol', miniature.sol);
+        renderer.updateShape(geometrie.PREFIXE + 'ile-tranche', miniature.tranche);
+        ileChargee = miniature; compteUploads += 2;
+      }
       const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.98, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
-      const points = trace.points.map(pt => appliquer(local, pt));
+      const reduction = miniature?.reductionTrace || 1;
+      const points = trace.points.map(pt => appliquer(local, pt.map(v => v * reduction)));
+      if (miniature) {
+        for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
+        for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
+      }
       const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
       for (const pt of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pt[k]); max[k] = Math.max(max[k], pt[k]); }
       const echelleBrute = Math.min(f.s[0] / (max[0] - min[0] + .06), f.s[1] / (max[1] - min[1] + .06)) * .85;
       const echelle = echelleBrute / (1 + Math.max(Math.abs(min[2]), Math.abs(max[2])) * echelleBrute / f.profondeur);
       const centre = min.map((x, k) => (x + max[k]) / 2), decalage = appliquer(f.matrice, centre);
       const position = f.p.map((x, k) => x - decalage[k] * echelle);
+      if (miniature) {
+        for (const [partie, mat, color] of [['sol', 25, [.20, .255, .095]], ['tranche', 23, [.17, .125, .07]]])
+          liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+        for (const arbre of miniature.arbres) {
+          const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
+          liste.push({ shape: arbre.shape, p: position.map((x, k) => x + offset[k] * echelle), s: arbre.s.map(x => x * echelle), r: geometrie.angles(matrice),
+            mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
+        }
+      }
       for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 25, [.21, .26, .08]], ['route', 21, [.09, .078, .061]]]) {
-        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
       }
     }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {
@@ -118062,6 +118383,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       }
     }
     function liberer(renderer, restaurer) {
+      annulerIle(); ileEnAttente = ileDessinee = null;
       if (!proprietaire) return false;
       proprietaire = false; cleImage = null; suspendreRotationTrace();
       if (typeof restaurer === 'function') restaurer(renderer || moteur);
@@ -118071,6 +118393,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     function confirmer(renderer, etat = {}) {
       if (!enAttente || detruit) return;
       enAttente = false;
+      ileDessinee = ileEnAttente; ileEnAttente = null;
       if (etat.mode === 'overlay') framesOverlay++; else framesMenu++;
       erreur = null;
       if (racine?.dataset) racine.dataset.fvRendu = 'pret';
@@ -118090,13 +118413,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         const liste = pause ? etat.objets : sorties;
         if (!liste) return false;
         const elements = contours().map(descriptor).filter(Boolean);
-        tenirRotationTrace(Number(etat.temps) || 0, !pause && circuitVisible && elements.some(p => p.type === 'circuit'), etat.traceFigee);
+        const traceVisible = !pause && !doc?.hidden && circuitVisible && elements.some(p => p.type === 'circuit');
+        tenirRotationTrace(Number(etat.temps) || 0, traceVisible, etat.traceFigee);
+        if (traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
         const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
         const depart = pause ? liste.length : 0;
         let cle = null;
         if (!pause) {
           prendre(renderer, etat);
-          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
+          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
             etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
             elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
@@ -118111,6 +118436,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
             liste.push(...voiture);
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
+        ileEnAttente = null;
         if (!pause) precipitations(camera, temps, liste);
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
         meshes = liste.length - depart;
@@ -118125,27 +118451,29 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         }
         return enAttente || !pause && meshes > 0;
       } catch (e) {
-        enAttente = false; erreur = String(e?.message || e);
+        enAttente = false; ileEnAttente = ileDessinee = null; erreur = String(e?.message || e);
         if (racine?.dataset) delete racine.dataset.fvRendu;
         if (!fauteSignalee) { console.warn('FerroView : le menu garde son rendu DOM.', erreur); fauteSignalee = true; }
         return false;
       }
     }
-    function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = null; cleImage = null; }
+    function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = ileChargee = null; cleImage = null; }
     function detruire() {
       detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = null;
-      doc?.removeEventListener?.('visibilitychange', suspendreRotationTrace);
+      doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
+      etatIle = { statut: 'detruite', cache: 0 };
       if (racine?.dataset) delete racine.dataset.fvRendu;
     }
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
-        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 3 : 0, uploads: compteUploads,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 : 0, uploads: compteUploads,
+        ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile },
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };
   }
-  B.ferroviewScene = { installer };
+  B.ferroviewScene = { installer, programmeIle };
 })(globalThis.BITUME = globalThis.BITUME || {});
 </script>
 <script>
@@ -122404,7 +122732,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     numeroSeance: 0, seanceAcceptee: null, dernierDepart: -Infinity };
   const VERSION_CHOIX_PNEUS = 2, VERSION_PNEUS_RESEAU = 1;
   // Empreinte des sources du build, incluant catalogue, générateur, limites et collisions : même piste, même jeu.
-  const REVISION_PISTES = 'aac32aed93e1328379f807344d043540522a5710cc662a33030970f6965f1355';
+  const REVISION_PISTES = '70a8bc857ed42d28136324efdd4e696ffe4f9646af919c59ca34678653cdccef';
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
