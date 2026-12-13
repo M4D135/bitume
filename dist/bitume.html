@@ -1568,6 +1568,433 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 
 .liaisons-volant { display:flex; flex-wrap:wrap; gap:.4rem; }
 .liaisons-volant button { min-height:2.6rem; padding:.35rem .65rem; }
+
+/* FERROVIEW — coordonnées de composition 1672 × 941, polices système.
+ * Les fonds CSS ne servent qu'au démarrage / repli. Les volumes définitifs
+ * sont des maillages FERRO cadrés par les rectangles réels de ces éléments.
+ */
+#jeu[data-fv-ui="oui"] { --fv-creme: #ffe8ce; --fv-ambre: #ffb54a; --fv-ombre: #221a15; }
+/* Le style historique cachait tout #vue-course dans les menus. La passe
+ * Ferroview partage réellement ce canvas ; sa première image le rend visible. */
+#jeu[data-fv-ui="oui"][data-fv-rendu="pret"] #vue-course { visibility: visible; opacity: 1; transition: none; }
+#jeu[data-fv-ui="oui"][data-fv-menu="oui"] #scene { left: 0; top: 0; width: 100%; height: 100%; }
+#jeu[data-fv-ui="oui"][data-fv-menu="oui"] #vue-course > :not(#scene):not(#vignette) { display: none !important; }
+#jeu[data-fv-layout="large"][data-fv-ecran="pause"] :is(#hud,#hud2,#hud3,#hud4) { visibility: hidden; }
+#jeu .fv-logo, #jeu .fv-sous-marque, #jeu .fv-decoration, #jeu .fv-signature-moteur,
+#jeu .fv-aide-bas, #jeu .fv-voisin, #jeu .fv-apercu-label, #jeu .fv-pneus-legende,
+#jeu .fv-pneu-volume, #jeu .fv-force-pluie, #jeu .fv-icone { display: none; }
+
+/* La composition de référence est une surface logique uniforme : pas de
+ * redimensionnement indépendant du texte et des coordonnées de géométrie. */
+#jeu[data-fv-ui="oui"][data-fv-layout="large"] .fv-ecran {
+  position: absolute; inset: auto; left: var(--fv-gauche); top: var(--fv-haut);
+  width: 1672px; height: 941px; min-height: 0; max-width: none; max-height: none;
+  padding: 0; margin: 0; overflow: visible; display: block;
+  transform: scale(var(--fv-echelle)); transform-origin: 0 0;
+  color: var(--fv-creme); background: transparent; border: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  --f-titre: Arial, Helvetica, system-ui, sans-serif;
+  --f-texte: Arial, Helvetica, system-ui, sans-serif;
+}
+#jeu[data-fv-layout="large"] .fv-ecran::before,
+#jeu[data-fv-layout="large"] .fv-ecran::after { display: none; }
+#jeu[data-fv-layout="large"] .fv-ecran :is(button, label, summary, select) { -webkit-tap-highlight-color: transparent; }
+#jeu[data-fv-layout="large"] .fv-ecran :is(button, label span) { text-transform: none; letter-spacing: 0; }
+#jeu[data-fv-layout="large"] .fv-ecran button {
+  min-width: 0; min-height: 0; color: var(--fv-creme); border: 0; box-shadow: none;
+  text-shadow: 0 2px 2px #140e0b; cursor: pointer; transition: color .12s, filter .12s;
+}
+#jeu[data-fv-layout="large"] .fv-ecran button:hover,
+#jeu[data-fv-layout="large"] .fv-ecran button:focus-visible { transform: none; color: #fff6e9; }
+#jeu[data-fv-layout="large"] .fv-ecran button:focus-visible,
+#jeu[data-fv-layout="large"] .fv-ecran summary:focus-visible,
+#jeu[data-fv-layout="large"] .fv-ecran select:focus-visible { outline: 2px solid #ffd397; outline-offset: 4px; }
+#jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume] {
+  background: linear-gradient(165deg, #736055e8, #3b3029eb 42%, #241b16f2);
+  border: 1px solid #b39b8399; border-radius: 14px;
+  box-shadow: 0 7px 0 #17110ecc, 0 10px 10px #0008, inset 0 1px 1px #ffedcf55;
+}
+#jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume="ruban"] { border-radius: 30% 8% 17% 1% / 50% 14% 28% 30%; }
+#jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume][data-fv-active="true"],
+#jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume][aria-selected="true"] {
+  border-color: #ffedbc; background: linear-gradient(155deg, #9e582adb, #4b2e1de8 65%);
+  box-shadow: 0 0 2px 2px #ffa529, 0 0 16px #ff8d26b3, 0 7px 0 #2b160ce8, inset 0 0 10px #ff8c3566;
+}
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume],
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume][data-fv-active="true"],
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume][aria-selected="true"] {
+  background: transparent; border-color: transparent; box-shadow: none;
+}
+#jeu[data-fv-layout="large"] .fv-decoration { display: block; position: absolute; pointer-events: none; z-index: -1; }
+#jeu[data-fv-layout="large"] .fv-icone { display: block; position: absolute; width: 64px; height: 64px; color: var(--fv-creme); pointer-events: none; overflow: visible; }
+#jeu[data-fv-layout="large"] .fv-logo {
+  position: absolute; display: block; left: 55px; top: 12px; margin: 0;
+  font: italic 900 51px/1 Arial, Helvetica, sans-serif; letter-spacing: -2.5px;
+  transform: scaleX(1.12); transform-origin: 0 0; text-shadow: 0 2px 2px #120d09;
+}
+#jeu[data-fv-layout="large"] .fv-sous-marque {
+  display: block; position: absolute; margin: 0; left: 102px; top: 119px;
+  font: italic 400 18px/1 Arial, Helvetica, sans-serif; letter-spacing: 6px;
+}
+#jeu[data-fv-layout="large"] .fv-signature-moteur {
+  display: block; position: absolute; right: 36px; bottom: 28px; font: 13px/1 Arial, sans-serif;
+  letter-spacing: 4px; text-shadow: 0 1px 4px #000;
+}
+#jeu[data-fv-layout="large"] .fv-aide-bas {
+  display: block; position: absolute; margin: 0; left: 42px; top: 887px;
+  white-space: pre; font: 22px/1.25 Arial, Helvetica, sans-serif;
+}
+
+/* 01 — accueil. Les parents et les choix ouverts partagent leurs vrais nœuds. */
+#jeu[data-fv-layout="large"] #titre { isolation: isolate; }
+#jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 25px; margin: 0; }
+#jeu[data-fv-layout="large"] #titre .marque h1 {
+  margin: 0; padding: 0; font: italic 900 96px/.95 Arial, Helvetica, sans-serif;
+  letter-spacing: -5px; transform: scaleX(1.12); transform-origin: 0 0; color: var(--fv-creme);
+  text-shadow: 0 3px 2px #100b08;
+}
+#jeu[data-fv-layout="large"] #titre .marque h1::after,
+#jeu[data-fv-layout="large"] #titre .version-jeu,
+#jeu[data-fv-layout="large"] #titre #titre-section,
+#jeu[data-fv-layout="large"] #titre .pied-titre,
+#jeu[data-fv-layout="large"] #titre #titre-attente,
+#jeu[data-fv-layout="large"] #titre #compteur-visites { display: none; }
+#jeu[data-fv-layout="large"] #titre .signature { left: 45px; bottom: 8px; font-size: 11px; opacity: .75; }
+#jeu[data-fv-layout="large"] #titre .signature-avatar { display: none; }
+#jeu[data-fv-layout="large"] #titre-modes { display: contents; }
+#jeu[data-fv-layout="large"] #titre-modes .mode-arcade {
+  position: absolute; display: flex; align-items: center; padding: 0; gap: 0; overflow: visible;
+  min-width: 0; margin: 0; width: auto; font: italic 600 44px/1.05 Arial, Helvetica, sans-serif;
+  transform: none; animation: none; isolation: auto;
+}
+#jeu[data-fv-layout="large"] #titre-modes .mode-arcade::before,
+#jeu[data-fv-layout="large"] #titre-modes .mode-arcade::after,
+#jeu[data-fv-layout="large"] #titre-modes small,
+#jeu[data-fv-layout="large"] #titre-modes .mode-fleche { display: none; }
+#jeu[data-fv-layout="large"] #titre-modes .mode-libelle { width: auto; margin: 0; padding: 0; font: inherit; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] { left: -75px; width: 595px; padding-left: 235px; padding-bottom: 14px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 260px; padding-left: 298px; padding-bottom: 32px; font-size: 67px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 232px; width: 540px; font-size: 47px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 250px; width: 535px; padding-bottom: 19px; font-size: 50px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto {
+  position: absolute; left: 150px; top: 90px; width: 63px; height: 60px; margin: 0; transform: none;
+  background: none; border: 0; border-radius: 0; box-shadow: none; filter: none; opacity: 1;
+}
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto::before,
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto::after { display: none; }
+#jeu[data-fv-layout="large"] #titre-modes .mode-picto .fv-icone { left: 0; top: 0; width: 62px; height: 62px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] .mode-picto { left: 172px; top: 105px; border-right: 2px solid #ffb33c; width: 88px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="solo"],
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="multi"] { justify-content: center; text-align: center; padding: 0 18px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="solo"] .mode-picto,
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="multi"] .mode-picto { display: none; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] { left: 520px; top: 182px; width: 292px; height: 115px; font-size: 41px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { left: 793px; top: 168px; width: 301px; height: 90px; font-size: 36px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { left: 1076px; top: 176px; width: 242px; height: 94px; font-size: 35px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { left: 1299px; top: 202px; width: 240px; height: 100px; font-size: 28px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="duo"] { left: 528px; top: 344px; width: 360px; height: 110px; font-size: 37px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="enligne"] { left: 872px; top: 330px; width: 330px; height: 110px; font-size: 37px; }
+
+/* En-tête commun de préparation. Les deux premiers états ont leurs repères
+ * distincts, tels qu'ils apparaissent dans les références approuvées. */
+#jeu[data-fv-layout="large"] #preparation { isolation: isolate; }
+#jeu[data-fv-layout="large"] #preparation .fv-logo { left: 79px; top: 23px; font-size: 76px; }
+#jeu[data-fv-layout="large"] #preparation .fv-sous-marque { left: 94px; top: 103px; font-size: 17px; letter-spacing: 5.5px; }
+#jeu[data-fv-layout="large"] #preparation .menu-entete,
+#jeu[data-fv-layout="large"] #preparation .onglets-menu,
+#jeu[data-fv-layout="large"] #preparation .panneaux-menu,
+#jeu[data-fv-layout="large"] #preparation .depart-fixe { display: contents; }
+#jeu[data-fv-layout="large"] #preparation .menu-entete > .entete,
+#jeu[data-fv-layout="large"] #preparation > .aide-manette,
+#jeu[data-fv-layout="large"] #preparation .resume-depart { display: none; }
+#jeu[data-fv-layout="large"] #preparation [data-menu-tab] {
+  position: absolute; display: block; margin: 0; padding: 0 20px; font: italic 500 29px/1.15 Arial, sans-serif;
+  white-space: nowrap; text-align: center; z-index: 3;
+}
+#jeu[data-fv-layout="large"] #preparation [data-menu-tab] span { font: inherit; margin-right: 8px; color: inherit; opacity: 1; }
+#jeu[data-fv-layout="large"] #onglet-p-piste { left: 445px; top: 92px; width: 275px; height: 100px; }
+#jeu[data-fv-layout="large"] #onglet-p-conditions { left: 704px; top: 77px; width: 306px; height: 82px; }
+#jeu[data-fv-layout="large"] #onglet-p-pilotes { left: 991px; top: 82px; width: 354px; height: 86px; font-size: 27px !important; }
+#jeu[data-fv-layout="large"] #onglet-p-bilan { left: 1321px; top: 110px; width: 267px; height: 91px; }
+#jeu[data-fv-layout="large"] #preparation .panneau-menu { margin: 0; border: 0; }
+#jeu[data-fv-layout="large"] #preparation #p-piste,
+#jeu[data-fv-layout="large"] #preparation .selection-circuit,
+#jeu[data-fv-layout="large"] #preparation .apercu-circuit,
+#jeu[data-fv-layout="large"] #preparation .apercu-entete,
+#jeu[data-fv-layout="large"] #preparation .apercu-entete > div,
+#jeu[data-fv-layout="large"] #preparation .apercu-nav,
+#jeu[data-fv-layout="large"] #preparation .apercu-legende {
+  display: contents; padding: 0; margin: 0; border: 0; background: none; box-shadow: none;
+}
+#jeu[data-fv-layout="large"] #p-circuit-nom {
+  position: absolute; left: 319px; top: 210px; max-width: 1085px; margin: 0;
+  font: italic 700 57px/1.1 Arial, sans-serif; letter-spacing: -1px; text-transform: none; color: var(--fv-creme);
+  text-shadow: 0 3px 4px #1a100a;
+}
+#jeu[data-fv-layout="large"] #p-circuit-nom::before { content: ''; position: absolute; left: -38px; top: 12px; height: 70px; width: 3px; background: #f3ab4d; transform: skew(-16deg); }
+#jeu[data-fv-layout="large"] #p-circuit-lieu {
+  position: absolute; left: 321px; top: 278px; margin: 0; font: 25px/1 Arial, sans-serif;
+  letter-spacing: 5.5px; text-transform: none; color: var(--fv-creme);
+}
+#jeu[data-fv-layout="large"] #preparation #p-trace-3d {
+  position: absolute; left: 282px; top: 303px; width: 1112px; height: 456px; min-height: 0;
+  margin: 0; border: 0; padding: 0; border-radius: 0; box-shadow: none; background: none; cursor: grab;
+}
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #p-trace-3d { opacity: 0; }
+#jeu[data-fv-layout="large"] #p-apercu-prec,
+#jeu[data-fv-layout="large"] #p-apercu-suiv { position: absolute; top: 439px; width: 88px; height: 96px; font: 72px/.8 Arial, sans-serif; padding: 0 0 7px; z-index: 2; }
+#jeu[data-fv-layout="large"] #p-apercu-prec { left: 214px; }
+#jeu[data-fv-layout="large"] #p-apercu-suiv { left: 1423px; }
+#jeu[data-fv-layout="large"] #p-circuit-numero,
+#jeu[data-fv-layout="large"] .apercu-legende > span,
+#jeu[data-fv-layout="large"] .chiffres-circuit,
+#jeu[data-fv-layout="large"] #o-chrono { display: none; }
+#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 713px; width: 284px; height: 59px; padding: 8px 6px 8px 91px; font: italic 500 26px/1 Arial, sans-serif; white-space: nowrap; text-align: left; }
+#jeu[data-fv-layout="large"] #p-rotation::before { content: ''; position: absolute; left: 5px; top: 16px; width: 70px; height: 31px; border-radius: 20px; border: 1px solid #e8c89b; background: #32271f; }
+#jeu[data-fv-layout="large"] #p-rotation::after { content: ''; position: absolute; left: 9px; top: 20px; width: 32px; height: 23px; border-radius: 18px; background: #c9ad8c; box-shadow: 0 2px 4px #0008; }
+#jeu[data-fv-layout="large"] #p-rotation[aria-pressed="true"]::after { left: 39px; background: #ffd18b; }
+#jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 Arial, sans-serif; text-shadow: 0 2px 4px #000; }
+#jeu[data-fv-layout="large"] .fv-voisin-gauche { left: 58px; }
+#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1506px; }
+#jeu[data-fv-layout="large"] #preparation .jauges-arcade { display: contents; border: 0; background: none; padding: 0; }
+#jeu[data-fv-layout="large"] #preparation .jauge { display: block; position: absolute; top: 809px; width: 195px; }
+#jeu[data-fv-layout="large"] #preparation .jauge:nth-child(1) { left: 422px; }
+#jeu[data-fv-layout="large"] #preparation .jauge:nth-child(2) { left: 704px; }
+#jeu[data-fv-layout="large"] #preparation .jauge:nth-child(3) { left: 1006px; top: 801px; }
+#jeu[data-fv-layout="large"] #preparation .jauge-label { display: block; width: auto; margin-bottom: 15px; font: italic 500 27px/1 Arial, sans-serif; text-transform: none; letter-spacing: 0; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #preparation .jauge-piste { height: 18px; border: 0; border-radius: 1px; background: repeating-linear-gradient(90deg,#7b5b3c 0 31px, transparent 31px 40px); overflow: hidden; transform: skewX(-15deg); }
+#jeu[data-fv-layout="large"] #preparation .jauge-remplissage { border-radius: 0; background: repeating-linear-gradient(90deg,#ffb84d 0 31px,transparent 31px 40px); box-shadow: none; transition: none; }
+#jeu[data-fv-layout="large"] #preparation .jauge-valeur { display: none; }
+#jeu[data-fv-layout="large"] #b-precedent { position: absolute; left: 73px; top: 838px; width: 260px; height: 60px; padding: 0; font: italic 600 36px/1 Arial, sans-serif; }
+#jeu[data-fv-layout="large"] #b-suivant,
+#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
+#jeu[data-fv-layout="large"] #b-depart::after { display: none; }
+#jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 Arial, sans-serif; }
+#jeu[data-fv-layout="large"] #fv-catalogue > summary { cursor: pointer; width: max-content; padding: 7px 0; opacity: .9; }
+#jeu[data-fv-layout="large"] #fv-catalogue[open] { top: 231px; left: 85px; width: 1250px; padding: 20px; background: #29211af5; border: 1px solid #b4997b; border-radius: 16px; box-shadow: 0 12px 50px #0009; }
+#jeu[data-fv-layout="large"] #fv-catalogue[open] .catalogue-circuits { margin-top: 16px; max-height: 555px; overflow-y: auto; }
+#jeu[data-fv-layout="large"] #fv-catalogue .circuits { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: none; }
+#jeu[data-fv-layout="large"] #fv-catalogue .carte-circuit { position: relative; padding: 12px; min-height: 72px; background: #211b16; border: 1px solid #a38a7055; border-radius: 8px; }
+#jeu[data-fv-layout="large"] #fv-catalogue .carte-circuit .nom { font-size: 22px; white-space: normal; }
+#jeu[data-fv-layout="large"] #fv-catalogue .carte-circuit .fiche { font-size: 13px; }
+
+/* 04 — conditions. Les trois sources sont indépendantes et le menu natif
+ * d'intensité conserve les cinq choix existants. */
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-logo { top: 15px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-sous-marque { top: 86px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-piste { left: 623px; top: 45px; width: 264px; height: 72px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied { left: -60px !important; top: 815px !important; width: 1480px !important; height: 200px !important; }
+#jeu[data-fv-layout="large"] #p-conditions { display: contents; }
+#jeu[data-fv-layout="large"] #p-conditions .pages-reglages,
+#jeu[data-fv-layout="large"] #p-conditions .intro-menu,
+#jeu[data-fv-layout="large"] #p-conditions fieldset > .note-graphismes { display: none; }
+#jeu[data-fv-layout="large"] #p-conditions .conditions-grille { display: contents; }
+#jeu[data-fv-layout="large"] #p-conditions fieldset { position: absolute; margin: 0; padding: 0; }
+#jeu[data-fv-layout="large"] #p-conditions legend { position: absolute; margin: 0; padding: 0; color: var(--fv-creme); font: italic 600 37px/1.1 Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+#jeu[data-fv-layout="large"] #p-conditions label { position: relative; display: block; margin: 0; padding: 0; height: 52px; cursor: pointer; }
+#jeu[data-fv-layout="large"] #p-conditions label span { display: flex; justify-content: center; align-items: center; height: 100%; min-width: 0; padding: 0 10px; margin: 0; border: 0; background: none; font: italic 500 28px/1 Arial, sans-serif; color: var(--fv-creme); box-shadow: none; }
+#jeu[data-fv-layout="large"] #p-conditions input:checked + span { color: #fff4e7; font-weight: 600; }
+#jeu[data-fv-layout="large"] #p-conditions label:has(input:focus-visible) { outline: 2px solid #ffe8bd; outline-offset: 3px; }
+#jeu[data-fv-layout="large"] #p-conditions input:focus-visible + span { outline: none; }
+#jeu[data-fv-layout="large"] #o-tours { left: 62px; top: 160px; width: 405px; height: 72px; }
+#jeu[data-fv-layout="large"] #o-difficulte { left: 483px; top: 162px; width: 508px; height: 65px; }
+#jeu[data-fv-layout="large"] #o-tours legend,
+#jeu[data-fv-layout="large"] #o-difficulte legend { left: 98px; top: 17px; font-size: 27px; }
+#jeu[data-fv-layout="large"] #o-tours legend .fv-icone { left: -55px; top: -9px; width: 44px; height: 44px; }
+#jeu[data-fv-layout="large"] #o-difficulte legend { left: 76px; }
+#jeu[data-fv-layout="large"] #o-difficulte legend .fv-icone { left: -46px; top: -7px; width: 39px; height: 39px; }
+#jeu[data-fv-layout="large"] #o-tours > label { position: absolute; top: 7px; width: 74px; height: 49px; }
+#jeu[data-fv-layout="large"] #o-tours > label:nth-of-type(1) { left: 188px; }
+#jeu[data-fv-layout="large"] #o-tours > label:nth-of-type(2) { left: 260px; }
+#jeu[data-fv-layout="large"] #o-tours > label:nth-of-type(3) { left: 331px; }
+#jeu[data-fv-layout="large"] #o-tours > label span { font-size: 27px; }
+#jeu[data-fv-layout="large"] #o-difficulte > label { position: absolute; top: 5px; width: 115px; height: 48px; }
+#jeu[data-fv-layout="large"] #o-difficulte > label:nth-of-type(1) { left: 166px; }
+#jeu[data-fv-layout="large"] #o-difficulte > label:nth-of-type(2) { left: 270px; width: 127px; }
+#jeu[data-fv-layout="large"] #o-difficulte > label:nth-of-type(3) { left: 386px; width: 121px; }
+#jeu[data-fv-layout="large"] #o-difficulte > label span { font-size: 23px; }
+#jeu[data-fv-layout="large"] #o-saison { left: -65px; top: 247px; width: 1133px; height: 170px; }
+#jeu[data-fv-layout="large"] #o-moment { left: -64px; top: 397px; width: 1068px; height: 161px; }
+#jeu[data-fv-layout="large"] #o-meteo { left: -65px; top: 544px; width: 1015px; height: 223px; }
+#jeu[data-fv-layout="large"] #o-saison legend { left: 252px; top: 55px; }
+#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 175px; font-size: 34px; }
+#jeu[data-fv-layout="large"] #o-meteo legend { left: 268px; top: 53px; font-size: 39px; }
+#jeu[data-fv-layout="large"] #o-saison legend .fv-icone,
+#jeu[data-fv-layout="large"] #o-moment legend .fv-icone,
+#jeu[data-fv-layout="large"] #o-meteo legend .fv-icone { left: -90px; top: 3px; width: 69px; height: 58px; padding-right: 17px; border-right: 2px solid #ffb443; }
+#jeu[data-fv-layout="large"] #o-moment legend .fv-icone { top: 17px; }
+#jeu[data-fv-layout="large"] #p-conditions .source-condition { position: absolute; left: 484px; top: 15px; display: flex; margin: 0; padding: 0; gap: 0; border: 0; }
+#jeu[data-fv-layout="large"] #p-conditions .source-condition label { width: 113px; height: 37px; }
+#jeu[data-fv-layout="large"] #p-conditions .source-condition label:nth-child(2) { width: 130px; }
+#jeu[data-fv-layout="large"] #p-conditions .source-condition label:nth-child(3) { width: 91px; }
+#jeu[data-fv-layout="large"] #p-conditions .source-condition span { font-size: 22px; }
+#jeu[data-fv-layout="large"] #p-conditions .valeurs-condition { position: absolute; display: flex; gap: 0; left: 418px; top: 67px; padding: 0; margin: 0; border: 0; }
+#jeu[data-fv-layout="large"] #p-manuel-saison label { width: 192px; }
+#jeu[data-fv-layout="large"] #p-manuel-saison label:nth-child(2) { width: 141px; }
+#jeu[data-fv-layout="large"] #p-manuel-saison label:nth-child(3) { width: 195px; }
+#jeu[data-fv-layout="large"] #p-manuel-saison label:nth-child(4) { width: 163px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment { left: 436px !important; top: 66px !important; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label { width: 145px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(2) { width: 176px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(3) { width: 130px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) { width: 177px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) span { font-size: 24px; }
+#jeu[data-fv-layout="large"] #o-meteo .source-condition { left: 463px; top: 13px; }
+#jeu[data-fv-layout="large"] #p-manuel-meteo { left: 432px !important; top: 65px !important; }
+#jeu[data-fv-layout="large"] #p-manuel-meteo label { width: 187px; }
+#jeu[data-fv-layout="large"] #p-manuel-meteo label:nth-child(2) { width: 185px; }
+#jeu[data-fv-layout="large"] #p-manuel-meteo label:nth-child(3) { width: 190px; }
+#jeu[data-fv-layout="large"] #p-conditions #p-force-pluie { left: 400px; top: 124px; width: 556px; height: 49px; padding: 0; }
+#jeu[data-fv-layout="large"] #p-force-pluie .fv-force-originale { display: none; }
+#jeu[data-fv-layout="large"] #p-force-pluie-titre { position: absolute; top: 12px; left: 42px; padding: 0 0 0 38px; margin: 0; font: italic 500 24px/1 Arial,sans-serif; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #p-force-pluie-titre .fv-icone { left: 0; top: -6px; width: 28px; height: 34px; }
+#jeu[data-fv-layout="large"] #p-force-pluie .fv-force-pluie { display: block; position: absolute; left: 315px; top: 0; width: 240px; height: 49px; padding: 0 25px 0 28px; color: var(--fv-creme); background: transparent; border: 0; font: italic 500 25px/1 Arial,sans-serif; cursor: pointer; }
+#jeu[data-fv-layout="large"] #p-force-pluie select option { background: #2e241c; color: #ffe8ce; }
+#jeu[data-fv-layout="large"] #p-conditions .conditions-retour { display: contents; }
+#jeu[data-fv-layout="large"] #p-actualiser-conditions { position: absolute; left: 341px; top: 845px; width: 396px; height: 65px; padding: 0 14px 0 72px; font: italic 500 28px/1.1 Arial,sans-serif; white-space: nowrap; }
+#jeu[data-fv-layout="large"] #p-actualiser-conditions .fv-icone { left: 23px; top: 9px; width: 46px; height: 46px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #b-precedent { left: 77px; top: 846px; width: 258px; height: 64px; padding-left: 49px; font-size: 30px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #b-suivant { left: 731px; top: 839px; width: 444px; height: 70px; font-size: 34px; }
+#jeu[data-fv-layout="large"] #p-conditions-etat { position: absolute; left: 73px; top: 768px; max-width: 850px; font-size: 17px; }
+#jeu[data-fv-layout="large"] #p-conditions-etat[data-fv-discret="true"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#jeu[data-fv-layout="large"] #p-conditions > .note-conditions { position: absolute; left: 1030px; top: 165px; width: 565px; padding: 15px; border-radius: 10px; background: #201912df; font-size: 17px; }
+#jeu[data-fv-layout="large"] #p-conditions #p-meteo-sources { top: 290px; }
+#jeu[data-fv-layout="large"] #p-conditions #p-bdtre { top: 350px; }
+
+/* 03 — pilotage. Aucune préférence n'est fixée ici : le jeu reste la source. */
+#jeu[data-fv-layout="large"] #reglages { isolation: isolate; }
+#jeu[data-fv-layout="large"] #reglages .menu-entete,
+#jeu[data-fv-layout="large"] #reglages .menu-entete > .entete,
+#jeu[data-fv-layout="large"] #reglages .onglets-menu { display: contents; }
+#jeu[data-fv-layout="large"] #reglages .entete h2 { position: absolute; left: 115px; top: 105px; margin: 0; font: italic 800 58px/1 Arial,sans-serif; letter-spacing: -1.5px; }
+#jeu[data-fv-layout="large"] #reglages .entete .sous { display: block; position: absolute; left: 343px; top: 879px; margin: 0; font: 20px/1.2 Arial,sans-serif; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #r-retour { position: absolute; left: 55px; top: 857px; width: 249px; height: 65px; padding: 0; text-align: left; font-size: 53px; background: none; border: 0; }
+#jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 600 40px/1 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #reglages [data-menu-tab] { position: absolute; margin: 0; padding: 0 20px; font: italic 500 35px/1 Arial,sans-serif; text-align: center; z-index: 3; }
+#jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; }
+#jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; }
+#jeu[data-fv-layout="large"] #onglet-r-audio { left: 961px; top: 65px; width: 219px; height: 77px; }
+#jeu[data-fv-layout="large"] #onglet-r-commandes-panel { left: 1152px; top: 80px; width: 253px; height: 86px; }
+#jeu[data-fv-layout="large"] #reglages .panneaux-menu { display: contents; }
+#jeu[data-fv-layout="large"] #r-pilotage,
+#jeu[data-fv-layout="large"] #r-pilotage > .grille-reglages { display: contents; }
+#jeu[data-fv-layout="large"] #r-pilotage > .pages-reglages,
+#jeu[data-fv-layout="large"] #reglages > .aide-manette,
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage .aide-reglage,
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera .aide-reglage { display: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage { position: absolute; left: 180px; width: 960px; height: 68px; padding: 0; border: 0; margin: 0; background: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-realisme { top: 215px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-boite { top: 302px; left: 187px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-aide { top: 384px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage legend { position: absolute; left: 14px; top: 11px; padding: 0; margin: 0; font: italic 500 31px/1 Arial,sans-serif; color: var(--fv-creme); letter-spacing: 0; text-transform: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage legend .fv-icone { left: -95px; top: -6px; width: 74px; height: 55px; padding-right: 16px; border-right: 2px solid #f3a93b; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage .ligne-reglage { display: contents; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage label { position: absolute; top: 0; width: 201px; height: 53px; padding: 0; margin: 0; cursor: pointer; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-realisme label:nth-child(1) { left: 342px; width: 219px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-realisme label:nth-child(2) { left: 540px; width: 210px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-realisme label:nth-child(3) { left: 735px; width: 208px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-boite label:nth-of-type(1) { left: 323px; width: 294px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-boite label:nth-of-type(2) { left: 601px; width: 309px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-aide label:nth-of-type(1) { left: 319px; width: 219px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-aide label:nth-of-type(2) { left: 524px; width: 191px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-aide label:nth-of-type(3) { left: 699px; width: 207px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage label span { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; height: 100%; padding: 0 10px; margin: 0; border: 0; background: none; color: var(--fv-creme); font: italic 500 29px/1 Arial,sans-serif; box-shadow: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage input:checked + span { color: #fff5e9; font-weight: 600; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera { display: block; position: absolute; left: 122px; top: 488px; width: 965px; padding: 0; margin: 0; border: 0; background: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend { position: absolute; top: 0; left: 74px; padding: 0; margin: 0; font: italic 600 39px/1 Arial,sans-serif; text-transform: none; letter-spacing: 0; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend .fv-icone { left: -99px; top: 0; width: 73px; height: 48px; padding-right: 17px; border-right: 2px solid #f9ad44; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera label { position: absolute; left: 0; width: 961px; height: 60px; display: grid; grid-template-columns: 288px 538px 108px; column-gap: 18px; align-items: center; margin: 0; padding: 0; font: 500 28px/1.2 Arial,sans-serif; text-transform: none; letter-spacing: -.6px; color: var(--fv-creme); cursor: default; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(1) { top: 79px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(2) { top: 159px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(3) { top: 238px; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera output { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 104px; height: 46px; font: italic 500 29px/1 Arial,sans-serif; white-space: nowrap; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"] { position: static; grid-column: 2; grid-row: 1; opacity: 1; pointer-events: auto; width: 538px; height: 35px; margin: 0; padding: 0; accent-color: #ffae36; cursor: ew-resize; appearance: none; border-radius: 15px; border: 1px solid #af947e; background: #211b15; box-shadow: inset 0 3px 5px #000; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"]::-webkit-slider-thumb { appearance: none; width: 68px; height: 37px; border-radius: 22px; border: 2px solid #ffd18b; background: linear-gradient(#a78a70,#504036); box-shadow: 0 0 8px #ff8f24; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"]::-moz-range-thumb { width: 68px; height: 35px; border-radius: 22px; border: 2px solid #ffd18b; background: #806a58; }
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"] { background: transparent; border-color: transparent; box-shadow: none; }
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"]::-webkit-slider-thumb { background: transparent; border-color: transparent; box-shadow: none; }
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"]::-moz-range-thumb { background: transparent; border-color: transparent; box-shadow: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"]:focus-visible { outline: 2px solid #ffd394; outline-offset: 6px; }
+#jeu[data-fv-layout="large"] .fv-apercu-label { display: flex; align-items: center; justify-content: center; position: absolute; left: 1470px; top: 340px; width: 126px; height: 40px; font: italic 500 26px/1 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement { position: absolute; left: 1204px; top: 777px; width: 430px; z-index: 10; font: 17px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement > summary { width: max-content; cursor: pointer; padding: 10px; background: #241c16b8; border-radius: 7px; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement[open] { left: 1139px; top: 184px; width: 500px; max-height: 650px; padding: 20px; border: 1px solid #b19678; border-radius: 14px; background: #241c16f5; overflow-y: auto; box-shadow: 0 10px 50px #0009; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement .fv-autres-champs { display: grid; gap: 26px; margin-top: 20px; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement fieldset { padding: 0; background: none; border: 0; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement legend { color: var(--fv-creme); font: 600 20px/1.2 Arial,sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement label span { font: 17px/1.2 Arial,sans-serif; border-color: #977e64; color: #f6ddbf; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement input:checked + span { background: #dc9a42; color: #21160a; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement .aide-reglage { font-size: 14px; }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) { position: absolute; left: 92px; top: 215px; width: 1010px; max-height: 575px; overflow: auto; padding: 15px; }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) fieldset { background: #30261fcc; border-color: #aa8c6c55; }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) legend { color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) label span { font: 17px/1.1 Arial,sans-serif; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) input:checked + span { color: #2a1c0b; background: #edb665; }
+#jeu[data-fv-layout="large"]:not([data-fv-onglet="r-pilotage"]) :is(.fv-camera-tete,.fv-camera-milieu,.fv-camera-bas,.fv-apercu-label) { display: none; }
+
+/* 05 — pause : la branche stratégie laisse Reprendre et Options présents. */
+#jeu[data-fv-layout="large"] #pause { isolation: isolate; }
+#jeu[data-fv-layout="large"] #pause > .entete,
+#jeu[data-fv-layout="large"] #pause-accueil,
+#jeu[data-fv-layout="large"] #pneus-stands,
+#jeu[data-fv-layout="large"] #pneus-stands > .options { display: contents; }
+#jeu[data-fv-layout="large"] #pause .fv-logo { left: 54px; top: 23px; font-size: 43px; }
+#jeu[data-fv-layout="large"] #pause-titre { position: absolute; left: 62px; top: 92px; margin: 0; font-size: 0; }
+#jeu[data-fv-layout="large"] #pause-titre::before { content: 'PAUSE'; font: italic 800 73px/1 Arial,sans-serif; letter-spacing: -2px; }
+#jeu[data-fv-layout="large"] #pause-retour { position: absolute; left: 410px; top: 104px; width: 70px; height: 45px; padding: 0; font-size: 40px; background: none; }
+#jeu[data-fv-layout="large"] #b-reprendre,
+#jeu[data-fv-layout="large"] #pause-vers-stands,
+#jeu[data-fv-layout="large"] #pause-vers-options { position: absolute; display: block; left: -75px; margin: 0; padding: 0 10px 34px 274px; min-width: 0; text-transform: none; letter-spacing: -.7px; font: italic 600 43px/1.1 Arial,sans-serif; white-space: nowrap; text-align: left; }
+#jeu[data-fv-layout="large"] #b-reprendre { top: 190px; width: 620px; height: 207px; }
+#jeu[data-fv-layout="large"] #pause-vers-stands { top: 316px; width: 685px; height: 233px; padding-left: 289px; padding-bottom: 42px; }
+#jeu[data-fv-layout="large"] #pause-vers-options { top: 447px; width: 645px; height: 247px; padding-left: 281px; padding-bottom: 47px; font-size: 40px; }
+#jeu[data-fv-layout="large"] #b-reprendre .fv-icone { left: 187px; top: 54px; width: 55px; height: 55px; }
+#jeu[data-fv-layout="large"] #pause-vers-stands .fv-icone { left: 177px; top: 57px; width: 79px; height: 79px; }
+#jeu[data-fv-layout="large"] #pause-vers-options .fv-icone { left: 194px; top: 69px; width: 62px; height: 62px; }
+#jeu[data-fv-layout="large"] #b-poste-radio { position: absolute; left: 80px; top: 700px; width: 420px; min-width: 0; padding: 12px 20px; font-size: 26px; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset { position: absolute; left: 640px; top: 101px; width: 960px; height: 290px; padding: 0; margin: 0; background: none; border: 0; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > legend { display: none; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label { position: absolute; top: 0; width: 224px; height: 280px; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; cursor: pointer; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(1) { left: 0; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(2) { left: 227px; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(3) { left: 459px; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(4) { left: 693px; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label > span { position: absolute; display: flex; align-items: center; justify-content: center; left: 0; bottom: 0; width: 100%; height: 61px; padding: 0; margin: 0; min-width: 0; background: none; border: 0; color: var(--fv-creme); font: italic 500 31px/1 Arial,sans-serif; box-shadow: none; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(2) > span { font-size: 29px; }
+#jeu[data-fv-layout="large"] #pneus-stands input:checked + span { color: #fff6e9; font-weight: 600; }
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pneu-volume { position: absolute; display: block; left: 25px; top: 0; width: 177px; height: 219px; padding: 0; margin: 0; border: 0; border-radius: 45%; background: #15120f; box-shadow: inset -18px 0 25px #000, inset 15px 0 15px #665e4f; pointer-events: none; }
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #pneus-stands .fv-pneu-volume { background: transparent; box-shadow: none; }
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pneus-legende { display: block; position: absolute; left: 894px; top: 394px; margin: 0; font: italic 500 30px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #ps-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > .note-pneus { position: absolute; top: 355px; left: 10px; max-width: 870px; margin: 0; font-size: 17px; text-shadow: 0 1px 4px #000; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > .note-pneus + .note-pneus { top: 387px; }
+#jeu[data-fv-layout="large"] #ps-choix-pilote { position: absolute; left: 700px; top: 475px; width: 760px; padding: 15px; background: #2e241bdb; border-radius: 10px; }
+#jeu[data-fv-layout="large"] #pause-options { position: absolute; left: 673px; top: 216px; width: 830px; display: grid; gap: 24px; }
+#jeu[data-fv-layout="large"] #pause-options button { width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 Arial,sans-serif; }
+
+/* États hors maquette : mêmes pages, contrôles et navigation qu'auparavant. */
+#jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) { position: absolute; left: 85px; top: 245px; width: 1495px; max-height: 510px; padding: 25px; overflow: auto; border-radius: 14px; background: #241c15eb; }
+#jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) fieldset { background: #3a2d22dd; border-color: #aa8b6c; }
+#jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) legend { color: var(--fv-creme); font-size: 16px; }
+#jeu[data-fv-layout="large"][data-fv-etape="2"] #b-suivant,
+#jeu[data-fv-layout="large"][data-fv-etape="3"] #b-depart { left: 1190px; top: 803px; width: 400px; height: 90px; font-size: 38px; }
+#jeu[data-fv-layout="large"][data-fv-etape="2"] .fv-preparation-pied,
+#jeu[data-fv-layout="large"][data-fv-etape="3"] .fv-preparation-pied { top: 785px !important; height: 220px !important; }
+
+/* Repli étroit : flux natif lisible, sans commandes miniaturisées. */
+#jeu[data-fv-layout="compact"] #fv-catalogue { display: contents; }
+#jeu[data-fv-layout="compact"] #fv-catalogue > summary { display: none; }
+#jeu[data-fv-layout="compact"] #fv-catalogue > .catalogue-circuits { display: block; }
+#jeu[data-fv-layout="compact"] #fv-pilotage-complement { display: contents; }
+#jeu[data-fv-layout="compact"] #fv-pilotage-complement > summary { display: none; }
+#jeu[data-fv-layout="compact"] #fv-pilotage-complement > .fv-autres-champs { display: grid; gap: 20px; }
+#jeu[data-fv-layout="compact"] #p-force-pluie .fv-force-pluie { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #jeu[data-fv-ui="oui"] .fv-ecran *, #jeu[data-fv-ui="oui"] .fv-ecran *::before, #jeu[data-fv-ui="oui"] .fv-ecran *::after { animation: none; transition: none; }
+}
 </style>
 <main id="jeu" data-ecran="chargement" data-carte="oui" data-carte-position="bas-gauche" data-carte-taille="normale">
   <div id="vue-course">
@@ -1664,7 +2091,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   <!-- Écran titre -->
   <section id="titre" class="ecran titre arcade-titre" hidden>
     <div class="marque">
-      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.466">V0.2.466</b>
+      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.467">V0.2.467</b>
     </div>
     <a class="signature" href="https://bitume.estrasse.fr/" download="BITUME.html" title="Télécharger BITUME"><img class="signature-avatar" src="data:image/jpeg;base64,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" alt="" />m4d135</a>
     <div id="titre-section" hidden><button type="button" class="retour" data-ouvrir-titre="accueil" aria-label="Retour au menu principal">←</button><h2 id="titre-section-nom"></h2></div>
@@ -116802,6 +117229,926 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
 })(globalThis.BITUME = globalThis.BITUME || {});
 </script>
 <script>
+// ---- ferroview-geometrie.js ----
+/* BITUME — géométrie procédurale de l'essai FerroView. Aucun enregistrement au chargement. */
+(function (B) {
+  'use strict';
+  const PANNEAUX = 80, CONTOUR = 32, SEGMENTS_TRACE = 192;
+  const PREFIXE = 'bitume-ferroview-';
+  const registres = new WeakSet();
+  const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+  const produit = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function face(a, b, c) {
+    const n = croix(b.map((v, k) => v - a[k]), c.map((v, k) => v - a[k]));
+    const h = Math.hypot(...n) || 1, normale = n.map(v => v / h);
+    return [a, b, c, normale, normale, normale];
+  }
+  function aire(points) {
+    let a = 0;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i], q = points[(i + 1) % points.length];
+      a += p[0] * q[1] - q[0] * p[1];
+    }
+    return a / 2;
+  }
+  function echantillonnerContour(points, nombre = CONTOUR) {
+    if (!Array.isArray(points) || points.length < 3 || points.some(p => !p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])))
+      throw new TypeError('Contour FerroView incomplet ou non fini');
+    const cumul = [0];
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], b = points[(i + 1) % points.length];
+      cumul.push(cumul[i] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+    }
+    const longueur = cumul[cumul.length - 1];
+    if (!(longueur > 1e-8) || Math.abs(aire(points)) < 1e-8) throw new RangeError('Contour FerroView sans surface');
+    const sortie = [];
+    let j = 0;
+    for (let i = 0; i < nombre; i++) {
+      const d = i * longueur / nombre;
+      while (j < points.length - 1 && cumul[j + 1] <= d) j++;
+      const a = points[j], b = points[(j + 1) % points.length], t = (d - cumul[j]) / (cumul[j + 1] - cumul[j] || 1);
+      sortie.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+    if (aire(sortie) < 0) sortie.reverse();
+    return sortie;
+  }
+  function contourArrondi(largeur, hauteur, rayon) {
+    const r = borne(rayon, .01, Math.min(largeur, hauteur) / 2), points = [];
+    for (const [cx, cy, debut] of [[largeur - r, r, -Math.PI / 2], [largeur - r, hauteur - r, 0], [r, hauteur - r, Math.PI / 2], [r, r, Math.PI]]) {
+      for (let i = 0; i < 8; i++) {
+        const a = debut + i * Math.PI / 14;
+        points.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+    }
+    return points;
+  }
+  function trianguler(points) {
+    const restants = points.map((_, i) => i), triangles = [];
+    const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    while (restants.length > 3) {
+      let trouve = false;
+      for (let i = 0; i < restants.length; i++) {
+        const a = restants[(i + restants.length - 1) % restants.length], b = restants[i], c = restants[(i + 1) % restants.length];
+        if (cote(points[a], points[b], points[c]) <= 1e-12) continue;
+        const occupe = restants.some(j => j !== a && j !== b && j !== c &&
+          cote(points[a], points[b], points[j]) >= -1e-12 && cote(points[b], points[c], points[j]) >= -1e-12 && cote(points[c], points[a], points[j]) >= -1e-12);
+        if (occupe) continue;
+        triangles.push([a, b, c]); restants.splice(i, 1); trouve = true; break;
+      }
+      // Les contours de l'UI sont simples ; un contour croisé n'est jamais envoyé au GPU.
+      if (!trouve) throw new RangeError('Contour FerroView croisé ou dégénéré');
+    }
+    triangles.push(restants.slice());
+    return triangles;
+  }
+  function ruban(options = {}) {
+    const largeur = Number(options.width || options.largeur || 300), hauteur = Number(options.height || options.hauteur || 80);
+    if (!(largeur > 0 && hauteur > 0 && Number.isFinite(largeur + hauteur))) throw new RangeError('Dimensions FerroView invalides');
+    const source = options.points || contourArrondi(largeur, hauteur, Number(options.radius) || Math.min(18, hauteur * .24));
+    const contour = echantillonnerContour(source).map(p => [borne(p[0] / largeur - .5, -.5, .5), borne(.5 - p[1] / hauteur, -.5, .5)]);
+    if (aire(contour) < 0) contour.reverse();
+    const biseau = Math.min(Number(options.bevel) || 2.6, largeur * .12, hauteur * .12);
+    const bombement = x => .18 * (1 - 4 * x * x);
+    const devant = contour.map(([x, y]) => [x * (1 - 2 * biseau / largeur), y * (1 - 2 * biseau / hauteur), .32 + bombement(x)]);
+    const bord = contour.map(([x, y]) => [x, y, .08 + bombement(x)]);
+    const dos = contour.map(([x, y]) => [x * .998, y * .998, -.5 + bombement(x)]);
+    const triangles = [];
+    for (const [a, b, c] of trianguler(contour)) {
+      triangles.push(face(devant[a], devant[b], devant[c]), face(dos[c], dos[b], dos[a]));
+    }
+    for (let i = 0; i < CONTOUR; i++) {
+      const j = (i + 1) % CONTOUR;
+      triangles.push(face(devant[i], bord[i], bord[j]), face(devant[i], bord[j], devant[j]),
+        face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
+    }
+    return triangles;
+  }
+  function aplatir(triangles) {
+    const resultat = new Float32Array(triangles.length * 18);
+    let k = 0;
+    for (const t of triangles) for (let i = 0; i < 3; i++) {
+      for (const v of t[i]) resultat[k++] = v;
+      for (const v of t[i + 3]) resultat[k++] = v;
+    }
+    return resultat;
+  }
+  function axes(camera) {
+    const y = camera.yaw || 0, p = camera.pitch || 0, r = camera.roll || 0;
+    const cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r);
+    const droite = [cy, 0, sy], haut = [-sy * sp, cp, cy * sp];
+    return { right: droite.map((v, k) => v * cr + haut[k] * sr), up: haut.map((v, k) => v * cr - droite[k] * sr), forward: [sy * cp, sp, -cy * cp] };
+  }
+  function angles(m) {
+    return [Math.atan2(m[1][2], m[2][2]), -Math.asin(borne(m[0][2], -1, 1)), Math.atan2(m[0][1], m[0][0])];
+  }
+  function cadre(rect, camera, vue, profondeur = 2) {
+    const w = vue.width, h = vue.height;
+    if (!(w > 0 && h > 0 && profondeur > 0 && Number.isFinite(w + h + profondeur))) throw new RangeError('Projection FerroView invalide');
+    const a = axes(camera), unite = 2 * profondeur * Math.tan((camera.fov || 60) * Math.PI / 360) / h;
+    const cx = rect.x + rect.width / 2 - (vue.x || 0) - w / 2, cy = h / 2 - (rect.y + rect.height / 2 - (vue.y || 0));
+    const p = camera.pos.map((v, k) => v + a.forward[k] * profondeur + a.right[k] * cx * unite + a.up[k] * cy * unite);
+    const matrice = [a.right, a.up, a.forward.map(v => -v)];
+    return { p, s: [rect.width * unite, rect.height * unite, unite], r: angles(matrice), matrice, unite, profondeur };
+  }
+  function projeter(point, camera, vue) {
+    const a = axes(camera), d = point.map((v, k) => v - camera.pos[k]), z = produit(d, a.forward);
+    const f = vue.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
+    return [(vue.x || 0) + vue.width / 2 + produit(d, a.right) * f / z, (vue.y || 0) + vue.height / 2 - produit(d, a.up) * f / z, z];
+  }
+  // Le même facteur métrique porte x, y et z. Le relief n'est ni inventé ni amplifié.
+  // Seul un socle mince suit la chaussée : il n'affirme pas représenter un terrain absent des données.
+  function traceCircuit(c) {
+    if (!B.menuArcade?.preparerTrace) throw new Error('Préparation des circuits indisponible');
+    const t = B.menuArcade.preparerTrace(c, SEGMENTS_TRACE);
+    const facteur = .88 / Math.max(1, t.relief), centreY = t.relief / 2;
+    const points = [], n = SEGMENTS_TRACE;
+    for (let i = 0; i <= n; i++) {
+      const u = i / n * (t.ouvert ? t.n - 1 : t.n), j = Math.min(t.n - 1, Math.floor(u));
+      const suivant = t.ouvert ? Math.min(t.n - 1, j + 1) : (j + 1) % t.n, f = u - Math.floor(u);
+      const point = [];
+      for (let k = 0; k < 3; k++) {
+        const v = i === n && !t.ouvert ? t.points[k] : t.points[j * 3 + k] + (t.points[suivant * 3 + k] - t.points[j * 3 + k]) * f;
+        point.push((v - (k === 1 ? centreY : 0)) * facteur);
+      }
+      points.push(point);
+    }
+    const demiRoute = borne((Number(c.largeur) || B.circuit?.LARGEUR || 11) / t.diametre * facteur / 2, .0012, .018);
+    const demiSocle = Math.min(.04, demiRoute * 2.8), bordures = [], route = [], socle = [];
+    const paires = [];
+    for (let i = 0; i <= n; i++) {
+      const a = points[Math.max(0, i - 1)], b = points[Math.min(n, i + 1)];
+      const longueur = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+      const nx = -(b[2] - a[2]) / longueur, nz = (b[0] - a[0]) / longueur;
+      const p = points[i];
+      paires.push({ route: [-1, 1].map(s => [p[0] + nx * demiRoute * s, p[1] + .001, p[2] + nz * demiRoute * s]),
+        haut: [-1, 1].map(s => [p[0] + nx * demiSocle * s, p[1], p[2] + nz * demiSocle * s]),
+        bas: [-1, 1].map(s => [p[0] + nx * demiSocle * s, p[1] - .014, p[2] + nz * demiSocle * s]) });
+    }
+    const quad = (liste, a, b, c, d) => liste.push(face(a, b, c), face(a, c, d));
+    for (let i = 0; i < n; i++) {
+      const a = paires[i], b = paires[i + 1];
+      quad(route, a.route[1], b.route[1], b.route[0], a.route[0]);
+      quad(bordures, a.haut[1], b.haut[1], b.haut[0], a.haut[0]);
+      quad(socle, a.bas[0], b.bas[0], b.haut[0], a.haut[0]);
+      quad(socle, a.haut[1], b.haut[1], b.bas[1], a.bas[1]);
+      quad(socle, a.bas[1], b.bas[1], b.bas[0], a.bas[0]);
+    }
+    return { route, bordures, socle, points, source: t, facteur, demiRoute };
+  }
+  function traceInitiale() {
+    const p = (a, r, y = 0) => [Math.cos(a) * r, y, Math.sin(a) * r];
+    const route = [], bordures = [], socle = [];
+    for (let i = 0; i < SEGMENTS_TRACE; i++) {
+      const a = i * 2 * Math.PI / SEGMENTS_TRACE, b = (i + 1) * 2 * Math.PI / SEGMENTS_TRACE;
+      const quad = (liste, x, y, z, w) => liste.push(face(x, y, z), face(x, z, w));
+      quad(route, p(a, .30, .001), p(b, .30, .001), p(b, .32, .001), p(a, .32, .001));
+      quad(bordures, p(a, .28), p(b, .28), p(b, .34), p(a, .34));
+      quad(socle, p(a, .28, -.014), p(b, .28, -.014), p(b, .28), p(a, .28));
+      quad(socle, p(a, .34), p(b, .34), p(b, .34, -.014), p(a, .34, -.014));
+      quad(socle, p(a, .34, -.014), p(b, .34, -.014), p(b, .28, -.014), p(a, .28, -.014));
+    }
+    return { route, bordures, socle };
+  }
+  // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
+  function enregistrer(renderer) {
+    if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
+    if (registres.has(renderer)) return false;
+    const forme = ruban();
+    for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'panneau-' + i, forme);
+    const t = traceInitiale();
+    for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
+    registres.add(renderer);
+    return true;
+  }
+  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles, traceCircuit, echantillonnerContour };
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
+// ---- ferroview-ui.js ----
+/* FERROVIEW — disposition des vrais contrôles de BITUME, réservée à ?menus=ferroview.
+ * Les maquettes restent des références documentaires : aucun pixel importé ici.
+ * Les faces et les volumes sont confiés à ferroview-scene ; le DOM garde la saisie.
+ */
+(function (B) {
+  'use strict';
+  const LARGEUR = 1672, HAUTEUR = 941, INSTALLATIONS = new WeakMap();
+  const TYPES = { ribbon: 'ruban', panel: 'panneau', button: 'bouton', slider: 'curseur', tyre: 'pneu', circuit: 'circuit' };
+  const NOMS = Object.fromEntries(Object.entries(TYPES).map(([a, b]) => [b, a]));
+
+  function installer(racine, options = {}) {
+    if (!racine || !racine.ownerDocument) return null;
+    if (INSTALLATIONS.has(racine)) return INSTALLATIONS.get(racine);
+    const doc = racine.ownerDocument, vue = doc.defaultView;
+    const actif = options.actif !== false && (options.actif === true || new URLSearchParams(vue.location?.search || '').get('menus') === 'ferroview');
+    if (!actif) return Object.freeze({ update() {}, panels: () => [], dispose() {} });
+    const $ = id => doc.getElementById(id), ajouts = [], attributs = new Map(), textes = new Map(), deplacements = [], ecoutes = [];
+    const volumes = new Map(), pagesMasquees = new Map();
+    let detruit = false, etat = {}, grand = false, dimensions = '', prochainId = 0;
+
+    function attribut(el, nom, valeur) {
+      if (!el) return;
+      const v = valeur == null ? null : String(valeur);
+      if (el.getAttribute(nom) === v) return;
+      if (!attributs.has(el)) attributs.set(el, new Map());
+      const avant = attributs.get(el); if (!avant.has(nom)) avant.set(nom, el.getAttribute(nom));
+      if (v == null) el.removeAttribute(nom); else el.setAttribute(nom, v);
+    }
+    function classe(el, nom) { if (el && !el.classList.contains(nom)) attribut(el, 'class', (el.className + ' ' + nom).trim()); }
+    function texte(el, valeur) {
+      if (!el || el.textContent === valeur) return;
+      if (!textes.has(el)) textes.set(el, el.textContent);
+      el.textContent = valeur;
+    }
+    function ajouter(parent, balise, classeCss, contenu, id) {
+      if (!parent) return null;
+      const el = doc.createElement(balise); el.className = classeCss;
+      // Le navigateur sait activer <summary> ; tabindex le rend aussi visible
+      // au parcours existant à la manette, qui recense [tabindex].
+      if (balise === 'summary') el.tabIndex = 0;
+      if (id) el.id = id;
+      if (contenu) el.textContent = contenu;
+      parent.append(el); ajouts.push(el); return el;
+    }
+    function ecouter(el, nom, fn) {
+      if (!el) return; el.addEventListener(nom, fn); ecoutes.push(() => el.removeEventListener(nom, fn));
+    }
+    // Pictogrammes de construction, sans police d'icônes ni ressource image.
+    // Tous les sommets et tracés sont définis ici ; le SVG reste transparent
+    // aux événements pour que le contrôle DOM d'origine soit toujours ciblé.
+    function icone(parent, nom) {
+      if (!parent) return;
+      const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'fv-icone fv-icone-' + nom); svg.setAttribute('viewBox', '0 0 64 64');
+      svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+      function forme(tag, attrs, cible = svg) {
+        const el = doc.createElementNS(ns, tag);
+        for (const [cle, val] of Object.entries(attrs)) el.setAttribute(cle, String(val));
+        cible.append(el); return el;
+      }
+      const trait = { fill: 'none', stroke: 'currentColor', 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+      function drapeau(cible = svg) {
+        forme('path', { d: 'M16 10L5 58', ...trait, 'stroke-width': 2.6 }, cible);
+        const point = (i, j) => [18 + 9 * i - 2 * j, 13 + 9 * j + Math.sin(i * 1.45) * 2.8];
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+          const pts = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
+          forme('polygon', { points: pts.map(p => p.join(',')).join(' '), fill: 'currentColor', opacity: (i + j) % 2 ? .12 : 1 }, cible);
+        }
+        const haut = Array.from({ length: 5 }, (_, i) => point(i, 0));
+        const bas = Array.from({ length: 5 }, (_, i) => point(4 - i, 3));
+        forme('polygon', { points: [...haut, ...bas].map(p => p.join(',')).join(' '), ...trait, 'stroke-width': 1.1 }, cible);
+      }
+      if (nom === 'drapeau') drapeau();
+      else if (nom === 'drapeaux') {
+        drapeau(forme('g', { transform: 'translate(4 6) rotate(-29 27 29) scale(.79)' }));
+        drapeau(forme('g', { transform: 'translate(62 6) scale(-.79 .79) rotate(-29 27 29)' }));
+      } else if (nom === 'personnes') {
+        forme('circle', { cx: 23, cy: 19, r: 8, fill: 'currentColor' });
+        forme('circle', { cx: 44, cy: 20, r: 7, fill: 'currentColor' });
+        forme('path', { d: 'M7 47V40C7 31 14 29 23 29S39 31 39 40V47ZM39 32C42 29 47 29 51 31C57 34 59 38 59 46H43V40C43 37 42 34 39 32Z', fill: 'currentColor' });
+      } else if (nom === 'engrenage') {
+        const p = [];
+        for (let dent = 0; dent < 10; dent++) for (let j = 0; j < 4; j++) {
+          const a = (dent + j / 4) * Math.PI / 5 - Math.PI / 2, r = j === 1 || j === 2 ? 28 : 22;
+          p.push([32 + Math.cos(a) * r, 32 + Math.sin(a) * r]);
+        }
+        forme('path', { d: 'M' + p.map(v => v.map(n => n.toFixed(2)).join(',')).join('L') + 'ZM43 32A11 11 0 1 0 21 32A11 11 0 1 0 43 32Z', fill: 'currentColor', 'fill-rule': 'evenodd' });
+      } else if (nom === 'feuille') {
+        forme('path', { d: 'M30 58L32 43L18 48L20 40L6 31L16 28L11 17L23 23L27 10L32 19L39 4L42 23L54 18L49 30L59 34L45 40L46 48L35 43L33 59Z', fill: 'currentColor' });
+      } else if (nom === 'soleil') {
+        forme('path', { d: 'M5 49H59M16 43A16 16 0 0 1 48 43Z', ...trait });
+        for (let i = 0; i <= 6; i++) {
+          const a = Math.PI + i * Math.PI / 6;
+          forme('line', { x1: 32 + Math.cos(a) * 24, y1: 43 + Math.sin(a) * 24, x2: 32 + Math.cos(a) * 30, y2: 43 + Math.sin(a) * 30, ...trait });
+        }
+      } else if (nom === 'pluie') {
+        forme('path', { d: 'M15 40C2 40 1 24 14 22C15 13 23 10 29 14C35 3 51 9 51 20C64 22 62 40 49 40Z', ...trait });
+        forme('path', { d: 'M17 48L12 57M32 48L27 57M47 48L42 57', ...trait });
+      } else if (nom === 'goutte') {
+        forme('path', { d: 'M32 5C28 18 15 29 15 40C15 62 49 62 49 40C49 29 36 17 32 5ZM25 37C22 43 24 48 30 49', ...trait });
+      } else if (nom === 'boite') {
+        forme('path', { d: 'M17 11L9 51M35 10L27 50M53 9L45 49M13 31L49 29', ...trait, 'stroke-width': 5 });
+      } else if (nom === 'volant') {
+        forme('circle', { cx: 32, cy: 32, r: 25, ...trait });
+        forme('circle', { cx: 32, cy: 33, r: 5, fill: 'currentColor' });
+        forme('path', { d: 'M10 25C21 19 43 19 54 25M10 28L25 31M39 31L54 28M28 39L25 55M36 39L39 55', ...trait });
+      } else if (nom === 'camera') {
+        forme('rect', { x: 4, y: 17, width: 35, height: 29, rx: 3, fill: 'currentColor' });
+        forme('path', { d: 'M43 24L59 16V48L43 40Z', fill: 'currentColor' });
+      } else if (nom === 'lecture') {
+        forme('path', { d: 'M16 9Q13 7 13 12V52Q13 57 17 54L51 34Q55 32 51 29Z', fill: 'currentColor' });
+      } else if (nom === 'actualiser') {
+        forme('path', { d: 'M51 22A21 21 0 0 0 13 20M13 42A21 21 0 0 0 51 44M51 9V23H38M13 55V41H26', ...trait });
+      }
+      parent.append(svg); ajouts.push(svg);
+    }
+    function deplacer(el, destination) {
+      if (!el || !destination) return;
+      const repere = doc.createComment('ferroview : emplacement conservé'); el.before(repere);
+      deplacements.push({ el, repere }); destination.append(el);
+    }
+    function volume(el, type, extra = {}) {
+      if (!el) return el;
+      attribut(el, 'data-fv-volume', TYPES[type] || type);
+      volumes.set(el, { id: el.id || 'fv-volume-' + (++prochainId), type, ...extra });
+      if (extra.tyre) attribut(el, 'data-fv-pneu', extra.tyre);
+      return el;
+    }
+    function decor(parent, id, boite, points, type = 'ribbon') {
+      const el = ajouter(parent, 'div', 'fv-decoration fv-' + id, '', 'fv-' + id);
+      el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = 'left:' + boite[0] + 'px;top:' + boite[1] + 'px;width:' + boite[2] + 'px;height:' + boite[3] + 'px';
+      const couche = { 'reglages-tete': 1, 'camera-tete': 1, 'camera-milieu': 1.4, 'camera-bas': 1.8 }[id] || 0;
+      return volume(el, type, { points, layer: couche });
+    }
+    // Contours normalisés, parcourus dans le même sens. La scène en fait des
+    // carènes biseautées ; les rectangles DOM restent la source du cadrage/picking.
+    const rubanGauche = [[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]];
+    const onglet = [[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]];
+    const fondPilotage = [[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]];
+    const bandeCondition = [[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]];
+    const bandePneus = [[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]];
+    const pied = [[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]];
+
+    attribut(racine, 'data-fv-ui', 'oui');
+    for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
+    const titre = $('titre'), preparation = $('preparation'), reglages = $('reglages'), pause = $('pause');
+    ajouter(titre, 'p', 'fv-sous-marque', 'COURSE PROCÉDURALE');
+    for (const parent of [preparation, reglages, pause]) ajouter(parent, 'p', 'fv-logo', 'BITUME');
+    const sousPrepa = ajouter(preparation, 'p', 'fv-sous-marque', 'CHOISIR LE CIRCUIT');
+    const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
+    const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
+    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
+    decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
+    decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
+    const titres = titre?.querySelectorAll('#titre-modes > button') || [];
+    for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
+    for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
+    for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
+    volume($('p-rotation'), 'button');
+    decor(preparation, 'preparation-pied', [-80, 660, 1830, 390], pied);
+    volume($('p-trace-3d'), 'circuit');
+    const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
+    const voisinDroite = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-droite', '', 'fv-circuit-suivant');
+    // Le catalogue complet garde ses boutons, catégories et gestionnaires.
+    const catalogue = preparation?.querySelector('.catalogue-circuits');
+    const tiroirCircuits = ajouter($('p-piste'), 'details', 'fv-catalogue', '', 'fv-catalogue');
+    ajouter(tiroirCircuits, 'summary', '', 'Tous les circuits');
+    deplacer(catalogue, tiroirCircuits);
+
+    // Conditions : les choix restent les radios natifs existants. Le sélecteur
+    // compact d'intensité déclenche exactement le clic du radio correspondant.
+    for (const id of ['o-tours', 'o-difficulte', 'o-saison', 'o-moment', 'o-meteo']) {
+      const fs = $(id); volume(fs, id === 'o-tours' || id === 'o-difficulte' ? 'panel' : 'ribbon', { points: id === 'o-tours' || id === 'o-difficulte' ? onglet : bandeCondition });
+      for (const label of fs?.querySelectorAll('label') || []) volume(label, 'button', { points: onglet });
+    }
+    const force = $('p-force-pluie');
+    const selectForce = ajouter(force, 'select', 'fv-force-pluie', '', 'fv-pluie-intensite');
+    if (selectForce) {
+      selectForce.setAttribute('aria-label', 'Intensité de la pluie');
+      for (const radio of force.querySelectorAll('input[name="forcePluie"]')) {
+        const option = doc.createElement('option'); option.value = radio.value; option.textContent = radio.nextElementSibling?.textContent || radio.value; selectForce.append(option);
+        classe(radio.closest('label'), 'fv-force-originale');
+      }
+      ecouter(selectForce, 'change', () => force.querySelector('input[value="' + selectForce.value + '"]')?.click());
+      volume(force, 'panel', { points: onglet });
+    }
+    volume($('p-actualiser-conditions'), 'button', { points: onglet });
+
+    // Pilotage : les réglages de la maquette sont sur le premier plan. Tous les
+    // autres champs restent les mêmes nœuds, dans un volet accessible au clavier.
+    const pilotage = $('r-pilotage'), grille = pilotage?.querySelector('.grille-reglages');
+    const realisme = $('reglages-realisme');
+    const boite = pilotage?.querySelector('input[name="boite"]')?.closest('fieldset');
+    const aide = pilotage?.querySelector('input[name="aide"]')?.closest('fieldset');
+    const camera = $('v-champ')?.closest('fieldset');
+    const principaux = new Set([realisme, boite, aide, camera].filter(Boolean));
+    classe(realisme, 'fv-realisme'); classe(boite, 'fv-boite'); classe(aide, 'fv-aide'); classe(camera, 'fv-camera');
+    for (const fs of [realisme, boite, aide]) {
+      classe(fs, 'fv-choix-pilotage');
+      for (const label of fs?.querySelectorAll('label') || []) volume(label, 'button', { points: onglet });
+    }
+    const autres = ajouter(pilotage, 'details', 'fv-pilotage-complement', '', 'fv-pilotage-complement');
+    ajouter(autres, 'summary', '', 'Autres réglages de pilotage');
+    const autresChamps = ajouter(autres, 'div', 'fv-autres-champs');
+    for (const fs of Array.from(grille?.children || [])) if (fs.tagName === 'FIELDSET' && !principaux.has(fs)) deplacer(fs, autresChamps);
+    decor(reglages, 'reglages-corps', [-60, 173, 1248, 735], fondPilotage);
+    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], bandeCondition);
+    decor(reglages, 'camera-tete', [-65, 463, 1215, 108], bandeCondition);
+    decor(reglages, 'camera-milieu', [-75, 621, 1210, 105], bandeCondition);
+    decor(reglages, 'camera-bas', [-70, 704, 1220, 138], bandeCondition);
+    const apercu = ajouter(reglages, 'span', 'fv-apercu-label', 'Aperçu'); volume(apercu, 'button', { points: onglet });
+    for (const id of ['v-champ', 'v-secousses', 'v-gouttes']) volume($(id), 'slider');
+    for (const id of ['v-champ-valeur', 'v-secousses-valeur', 'v-gouttes-valeur']) volume($(id), 'button', { points: onglet });
+
+    // Pause : chaque pneu a son espace de maillage, à l'intérieur du vrai label.
+    for (const id of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options']) volume($(id), 'ribbon', { points: rubanGauche });
+    for (const el of pause?.querySelectorAll('#pause-options > button') || []) volume(el, 'button', { points: onglet });
+    decor($('pneus-stands'), 'pneus-support', [548, 278, 1060, 178], bandePneus);
+    ajouter($('pneus-stands'), 'p', 'fv-pneus-legende', 'Pneus au prochain arrêt');
+    for (const label of pause?.querySelectorAll('input[name^="pneusStand"]') || []) {
+      const parent = label.closest('label');
+      volume(parent, 'button', { points: onglet, faceBasse: true });
+      const emplacement = ajouter(parent, 'i', 'fv-pneu-volume'); emplacement.setAttribute('aria-hidden', 'true');
+      volume(emplacement, 'tyre', { tyre: label.value });
+    }
+    icone(titre?.querySelector('[data-ouvrir-titre="solo"] .mode-picto'), 'drapeau');
+    icone(titre?.querySelector('[data-ouvrir-titre="multi"] .mode-picto'), 'personnes');
+    icone(titre?.querySelector('[data-aller="reglages"] .mode-picto'), 'engrenage');
+    for (const [id, nom] of [['o-tours', 'drapeau'], ['o-difficulte', 'personnes'], ['o-saison', 'feuille'], ['o-moment', 'soleil'], ['o-meteo', 'pluie']]) icone($(id)?.querySelector('legend'), nom);
+    for (const [fs, nom] of [[realisme, 'drapeau'], [boite, 'boite'], [aide, 'volant'], [camera, 'camera']]) icone(fs?.querySelector('legend'), nom);
+    for (const [id, nom] of [['b-reprendre', 'lecture'], ['pause-vers-stands', 'drapeaux'], ['pause-vers-options', 'engrenage'], ['p-actualiser-conditions', 'actualiser'], ['p-force-pluie-titre', 'goutte']]) icone($(id), nom);
+
+    function redimensionner() {
+      if (detruit) return;
+      const r = racine.getBoundingClientRect(), w = r.width || vue.innerWidth, h = r.height || vue.innerHeight;
+      const cle = w + 'x' + h; if (cle === dimensions) return; dimensions = cle;
+      const ancien = grand; grand = w >= 1000 && h >= 580 && w / h >= 1.3;
+      attribut(racine, 'data-fv-layout', grand ? 'large' : 'compact');
+      const s = Math.min(w / LARGEUR, h / HAUTEUR);
+      attribut(racine, 'style', (racine.getAttribute('style') || '').replace(/--fv-(?:echelle|gauche|haut)\s*:[^;]+;?/g, '') + ';--fv-echelle:' + s + ';--fv-gauche:' + ((w - LARGEUR * s) / 2) + 'px;--fv-haut:' + ((h - HAUTEUR * s) / 2) + 'px');
+      // Un <details> fermé masque réellement ses enfants dans le navigateur,
+      // même lorsque son affichage CSS devient « contents » sur téléphone.
+      for (const tiroir of [tiroirCircuits, autres]) if (tiroir) tiroir.open = !grand;
+      if (ancien && !grand) {
+        restaurerPages();
+        for (const zone of [preparation, reglages]) {
+          const onglet = zone?.querySelector('[data-menu-tab][aria-selected="true"]');
+          if (onglet) B.navigationMenu?.ouvrirOnglet(zone, onglet.dataset.menuTab);
+        }
+      }
+    }
+    function restaurerPages() {
+      for (const [el, masque] of pagesMasquees) el.toggleAttribute('data-page-inactive', masque);
+      pagesMasquees.clear();
+    }
+    function ouvrirChamps() {
+      for (const el of racine.querySelectorAll('#p-conditions fieldset, #r-pilotage fieldset')) {
+        if (!pagesMasquees.has(el)) pagesMasquees.set(el, el.hasAttribute('data-page-inactive'));
+        if (el.hasAttribute('data-page-inactive')) el.removeAttribute('data-page-inactive');
+      }
+    }
+    function update(prochain = {}) {
+      if (detruit) return;
+      etat = prochain; redimensionner();
+      const ecran = etat.ecran || racine.dataset.ecran;
+      attribut(racine, 'data-fv-ecran', ecran);
+      attribut(racine, 'data-fv-menu', ['titre', 'championnat', 'preparation', 'reglages', 'enligne', 'prets'].includes(ecran) ? 'oui' : null);
+      attribut(racine, 'data-fv-etape', etat.etape ?? 0);
+      attribut(racine, 'data-fv-onglet', etat.ongletReglages || reglages?.querySelector('[role="tab"][aria-selected="true"]')?.dataset.menuTab || 'r-image');
+      attribut(racine, 'data-fv-page-pause', etat.pagePause || 'accueil');
+      attribut(racine, 'data-fv-page-titre', etat.pageTitre || 'accueil');
+      if (grand) ouvrirChamps();
+      if (grand && ecran === 'titre') {
+        for (const el of titres) {
+          const page = el.dataset.pageTitre, ouvert = etat.pageTitre || 'accueil';
+          attribut(el, 'hidden', page === 'accueil' || page === ouvert ? null : '');
+          attribut(el, 'data-fv-active', el.dataset.ouvrirTitre === ouvert || (ouvert === 'solo' && el.dataset.aller === 'course') ? 'true' : null);
+        }
+      } else if (!grand && ecran === 'titre') {
+        for (const el of titres) attribut(el, 'hidden', el.dataset.pageTitre === (etat.pageTitre || 'accueil') ? null : '');
+      }
+      if (grand && ecran === 'pause') {
+        attribut($('pause-accueil'), 'hidden', null);
+        attribut($('pause-vers-stands'), 'data-fv-active', etat.pagePause === 'stands' ? 'true' : null);
+        attribut($('pause-vers-options'), 'data-fv-active', etat.pagePause === 'options' ? 'true' : null);
+      } else if (!grand && ecran === 'pause') {
+        attribut($('pause-accueil'), 'hidden', !etat.pagePause || etat.pagePause === 'accueil' ? null : '');
+      }
+      if (grand && ecran === 'preparation') {
+        texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
+        texte($('b-precedent'), '← Retour');
+        const cat = etat.catalogue || [], i = Number(etat.circuitIndex) || 0;
+        if (cat.length) {
+          texte(voisinGauche, cat[(i + cat.length - 1) % cat.length]?.nom || '');
+          texte(voisinDroite, cat[(i + 1) % cat.length]?.nom || '');
+        }
+      }
+      texte(aidePause, etat.pagePause && etat.pagePause !== 'accueil' ? 'Échap · Retour' : 'Échap · Reprendre');
+      const radio = force?.querySelector('input[name="forcePluie"]:checked');
+      if (radio && selectForce && selectForce.value !== radio.value) selectForce.value = radio.value;
+      const pret = $('p-conditions-etat');
+      attribut(pret, 'data-fv-discret', !pret?.textContent || /^(Conditions prêtes|Conditions choisies|Prêt)/.test(pret.textContent) ? 'true' : null);
+      for (const label of racine.querySelectorAll('[data-fv-volume]')) {
+        const choix = label.querySelector?.('input[type="radio"],input[type="checkbox"]');
+        if (choix) attribut(label, 'data-fv-active', choix.checked ? 'true' : null);
+      }
+    }
+    function panels() {
+      if (detruit || !grand) return [];
+      const resultat = [], documentActif = doc.activeElement;
+      for (const [element, spec] of volumes) {
+        if (!element.isConnected || element.closest('[hidden],[inert],[data-page-inactive]')) continue;
+        const style = vue.getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
+        const r = element.getBoundingClientRect();
+        if (!(r.width > 0 && r.height > 0) || r.right < 0 || r.bottom < 0 || r.left > vue.innerWidth || r.top > vue.innerHeight) continue;
+        const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
+        const actif = element.dataset.fvActive === 'true' || element.getAttribute('aria-selected') === 'true' || element.getAttribute('aria-pressed') === 'true' || element.getAttribute('aria-checked') === 'true' || !!radio?.checked;
+        const interaction = spec.type === 'tyre' ? element.closest('label') || element : element;
+        const survol = interaction.matches(':hover') || interaction === documentActif || interaction.contains(documentActif);
+        let y = r.top, hauteur = r.height;
+        if (spec.faceBasse) { hauteur = Math.min(r.height, 60 * (r.width / 220)); y = r.bottom - hauteur; }
+        const points = spec.points?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
+        const layer = spec.layer ?? (element.classList.contains('fv-decoration') ? 0 :
+          element.tagName === 'FIELDSET' || spec.type === 'circuit' ? 1 :
+          spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
+        resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
+          width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
+          points, tyre: spec.tyre, layer, radius: 12, depth: spec.type === 'ribbon' ? 28 : 12,
+          state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(element.disabled || radio?.matches(':disabled')) },
+          actif, survol });
+      }
+      return resultat;
+    }
+    function dispose() {
+      if (detruit) return; detruit = true;
+      ecoutes.forEach(f => f()); observateur?.disconnect(); restaurerPages();
+      for (const { el, repere } of deplacements.reverse()) { repere.replaceWith(el); }
+      for (const el of ajouts.reverse()) el.remove();
+      for (const [el, original] of textes) if (el.isConnected) el.textContent = original;
+      for (const [el, noms] of attributs) for (const [nom, valeur] of noms) { if (valeur == null) el.removeAttribute(nom); else el.setAttribute(nom, valeur); }
+      INSTALLATIONS.delete(racine);
+    }
+    const observateur = typeof vue.ResizeObserver === 'function' ? new vue.ResizeObserver(redimensionner) : null;
+    observateur?.observe(racine); ecouter(vue, 'resize', redimensionner);
+    const api = Object.freeze({ update, panels, dispose }); INSTALLATIONS.set(racine, api);
+    redimensionner();
+    return api;
+  }
+  B.ferroviewUi = Object.freeze({ installer, LARGEUR, HAUTEUR });
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
+// ---- ferroview-scene.js ----
+/* BITUME — présentation FerroView sur le renderer FERRO principal, réservée à l'essai URL. */
+(function (B) {
+  'use strict';
+  const G = () => B.ferroviewGeometrie;
+  const COULEURS = Object.freeze({ graphite: [.105, .078, .057], clair: [.155, .115, .078], ambre: [.95, .32, .035], bord: [.30, .205, .12], pneu: [.033, .030, .025] });
+  const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [2.1, 1.30, .54], ambient: [.37, .35, .29],
+    skyTop: [.15, .19, .20], skyBottom: [.75, .53, .29], fog: [.30, .24, .15], fogDensity: .006, wind: 0,
+    outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
+  const matriceFois = (a, b) => b.map(v => v.map((_, k) => a[0][k] * v[0] + a[1][k] * v[1] + a[2][k] * v[2]));
+  const appliquer = (m, p) => p.map((_, k) => m[0][k] * p[0] + m[1][k] * p[1] + m[2][k] * p[2]);
+  function euler(x, y, z) {
+    const cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+    return [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
+  }
+  function hasardFixe(graine) {
+    let n = graine >>> 0;
+    return () => { n = n + 0x6D2B79F5 >>> 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function decorPresentation() {
+    const objets = [], r = hasardFixe(0xFE22013);
+    const objet = (shape, p, s, color, mat = 18, rotation) => objets.push({ shape, p, s, r: rotation || [0, 0, 0], color, mat, outdoor: true, surface: 'object' });
+    objet('box', [0, -.22, 0], [220, .36, 170], [.075, .087, .034], 25);
+    const axe = x => 9 * (Math.sin(x * .025) - x * .025);
+    // Une petite scène de présentation autonome ; elle ne crée ni séance, ni circuit de course.
+    for (let i = 0; i < 72; i++) {
+      const x0 = -90 + i * 2.5, x1 = x0 + 2.5, z0 = axe(x0), z1 = axe(x1), cap = Math.atan2(z1 - z0, x1 - x0);
+      const x = (x0 + x1) / 2, z = (z0 + z1) / 2, longueur = Math.hypot(x1 - x0, z1 - z0);
+      objet('box', [x, -.025, z], [longueur + .08, .05, 10.6], [.095, .088, .076], 21, [0, -cap, 0]);
+      for (const cote of [-1, 1]) {
+        const nx = -Math.sin(cap) * cote, nz = Math.cos(cap) * cote;
+        objet('box', [x + nx * 5.42, .015, z + nz * 5.42], [longueur + .02, .065, .4], i % 2 ? [.59, .11, .065] : [.67, .61, .48], 22, [0, -cap, 0]);
+        if (i % 2 === 0) {
+          objet('box', [x + nx * 7.0, .49, z + nz * 7.0], [longueur * 2 + .1, .26, .075], [.25, .25, .21], 0, [0, -cap, 0]);
+          objet('box', [x + nx * 7.0, .27, z + nz * 7.0], [.11, .7, .14], [.16, .17, .14], 0);
+        }
+      }
+    }
+    for (let i = 0; i < 96; i++) {
+      const x = -88 + r() * 147, cote = i % 2 ? -1 : 1, z = axe(x) + cote * (9.5 + r() * 37);
+      const h = 9 + r() * 13, diametre = 6.0 + r() * 6.7;
+      const pose = { p: [x, h / 2 - .08, z], s: [diametre, h, diametre], r: [0, r() * Math.PI * 2, 0], outdoor: true, surface: 'object' };
+      if (B.botanique?.modeles) {
+        const modeles = B.botanique.modeles(i % 5 ? 'feuillu' : 'conifere', Math.abs(x) < 22 ? 'medium' : 'low', pose,
+          { variante: i % 3, couleur: [.13 + r() * .12, .14 + r() * .12, .032 + r() * .03], ecorce: [.17, .12, .071] });
+        objets.push(...modeles.proche);
+      } else {
+        objet('cylinder', [x, h * .36, z], [.35, h * .72, .35], [.16, .11, .065], 26);
+        objet('foliage', [x, h * .72, z], [diametre, h * .68, diametre], [.16, .22, .065], 27);
+      }
+    }
+    return objets;
+  }
+  function cameraPresentation(ecran, largeur, hauteur) {
+    const circuit = ecran === 'circuit', cible = circuit ? [-1.2, 1.2, .4] : [-1.75, .55, .4];
+    const pos = circuit ? [5.9, 2.2, 5.1] : [4.4, 1.7, 3.5];
+    const dx = cible[0] - pos[0], dy = cible[1] - pos[1], dz = cible[2] - pos[2];
+    // Le portrait élargit le champ sans déplacer la voiture ni inventer une deuxième pose.
+    return { pos, yaw: Math.atan2(dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)), roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
+  }
+  function installer(options = {}) {
+    const racine = options.racine, doc = options.document || globalThis.document;
+    const actif = options.actif === true;
+    const geometrie = G();
+    const mouvementReduit = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const slots = new Map(), libres = Array.from({ length: geometrie.PANNEAUX }, (_, i) => i);
+    const sorties = [], voiture = [];
+    const teintesInitiales = new WeakMap(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
+    let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
+    let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
+    let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
+    let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
+    let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
+    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0 };
+    function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
+    doc?.addEventListener?.('visibilitychange', suspendreRotationTrace);
+    function tenirRotationTrace(temps, visible, figee) {
+      traceFigee = !!figee || !!mouvementReduit?.matches;
+      if (!visible || traceFigee || doc?.hidden) { suspendreRotationTrace(); return; }
+      traceAnimee = true;
+      if (tempsRotationTrace === null || temps < tempsRotationTrace || temps - tempsRotationTrace > 250) {
+        tempsRotationTrace = temps; prochaineRotationTrace = temps + 1000 / 24; return;
+      }
+      if (temps < prochaineRotationTrace) return;
+      rotationTrace = (rotationTrace + (temps - tempsRotationTrace) / 1000 * .19) % (2 * Math.PI);
+      tempsRotationTrace = temps; prochaineRotationTrace = temps + 1000 / 24;
+    }
+    function vue(toile = options.canvas) {
+      const r = toile?.getBoundingClientRect?.() || racine?.getBoundingClientRect?.();
+      return { x: r?.left || 0, y: r?.top || 0, width: r?.width || globalThis.innerWidth || 1672, height: r?.height || globalThis.innerHeight || 941 };
+    }
+    function contours() {
+      if (typeof options.contours === 'function') return options.contours() || [];
+      return Array.from(racine?.querySelectorAll?.('[data-fv-volume]') || [], (element, i) => {
+        const r = element.getBoundingClientRect();
+        return { id: element.id || 'fv-' + i, x: r.left, y: r.top, width: r.width, height: r.height, type: element.dataset.fvVolume, element, tyre: element.dataset.fvPneu };
+      });
+    }
+    function descriptor(p, i) {
+      const r = p.rect || p;
+      const x = Number(p.x ?? r.x ?? r.left), y = Number(p.y ?? r.y ?? r.top), width = Number(p.width ?? r.width), height = Number(p.height ?? r.height);
+      if (![x, y, width, height].every(Number.isFinite) || width <= 1 || height <= 1 || p.hidden) return null;
+      return { ...p, id: p.id || p.element?.id || 'fv-' + i, x, y, width, height };
+    }
+    function selection(p) {
+      const e = p.element, s = p.state;
+      return p.actif || p.selected || s === 'selected' || s === 'active' || s?.selected || s?.active ||
+        e?.getAttribute?.('aria-selected') === 'true' || e?.getAttribute?.('aria-checked') === 'true' || e?.matches?.(':checked') || !!e?.querySelector?.('input:checked');
+    }
+    function survol(p) {
+      const e = p.element, s = p.state;
+      return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
+    }
+    function profondeurPanneau(p, pause) {
+      // Chaque couche garde sa projection CSS, mais les commandes passent
+      // réellement devant les supports, eux-mêmes devant les grands fonds.
+      const decoratif = p.element?.getAttribute?.('aria-hidden') === 'true';
+      const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
+      const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
+      const relief = survol(p) ? .35 : 0;
+      return pause ? .115 + (3 - couche - relief) * .005 : 1.8 + (3 - couche - relief) * .065;
+    }
+    function mettreEnForme(p, renderer) {
+      let slot = slots.get(p.id);
+      if (!slot) {
+        if (!libres.length) throw new RangeError('Budget de volumes FerroView dépassé');
+        slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
+      }
+      const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null]);
+      if (cle !== slot.cle) {
+        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points });
+        renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
+        slot.cle = cle; compteUploads++;
+      }
+      return geometrie.PREFIXE + 'panneau-' + slot.numero;
+    }
+    function ajouterPanneau(p, renderer, camera, v, liste, pause) {
+      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
+      const profondeur = profondeurPanneau(p, pause);
+      const f = geometrie.cadre(p, camera, v, profondeur);
+      const epaisseur = Math.max(3, Math.min(20, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
+      const contour = 1.4 * f.unite;
+      const devant = f.matrice[2];
+      liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
+        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 1.2 : survole ? .65 : .04, overlay: true, outdoor: true, surface: 'object' });
+      liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
+        color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+    }
+    function ajouterCurseur(p, renderer, camera, v, liste, pause) {
+      ajouterPanneau(p, renderer, camera, v, liste, pause);
+      const el = p.element, minimum = Number(el?.min) || 0, maximum = Number(el?.max) || 100;
+      const valeur = Number(el?.value ?? p.value ?? minimum);
+      const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
+      const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
+      const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
+      const profondeur = profondeurPanneau(p, pause) - (pause ? .002 : .025);
+      if (fraction > 0) {
+        const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
+        const f = geometrie.cadre(rail, camera, v, profondeur);
+        liste.push({ shape: 'bevel', p: f.p, s: [f.s[0], f.s[1], f.unite * 2], r: f.r, mat: 0, color: COULEURS.ambre, emissive: .8, overlay: true, outdoor: true, surface: 'object' });
+      }
+      const rect = { x: x - largeurPoignee / 2, y: p.y - p.height * .035, width: largeurPoignee, height: p.height * 1.07 };
+      const f = geometrie.cadre(rect, camera, v, profondeur - (pause ? .001 : .012));
+      const rotation = geometrie.angles(matriceFois(f.matrice, euler(Math.PI / 2, 0, 0))), epaisseur = f.unite * 9;
+      liste.push({ shape: 'cylinder', p: f.p, s: [f.s[0] + f.unite * 3, epaisseur, f.s[1] + f.unite * 3], r: rotation,
+        mat: 0, color: COULEURS.ambre, emissive: survol(p) ? 1.1 : .6, overlay: true, outdoor: true, surface: 'object' });
+      liste.push({ shape: 'cylinder', p: f.p.map((x, k) => x + f.matrice[2][k] * epaisseur * .13), s: [f.s[0], epaisseur, f.s[1]], r: rotation,
+        mat: 18, color: [.27, .20, .14], emissive: .02, overlay: true, outdoor: true, surface: 'object' });
+    }
+    function ajouterPneu(p, camera, v, liste, pause) {
+      const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
+      const forme = B.voiture?.ROUES_FORMES?.av?.[type]?.[1];
+      if (!forme) return;
+      const f = geometrie.cadre(p, camera, v, pause ? .105 : 1.7), rotation = matriceFois(f.matrice, euler(Math.PI / 2, -.32, -.06));
+      const taille = Math.min(p.width, p.height) * f.unite * .88 / Math.max(forme.taille[0], forme.taille[2]);
+      liste.push({ shape: forme.nom, p: f.p, s: forme.taille.map(x => x * taille), r: geometrie.angles(rotation), mat: 16.25,
+        color: COULEURS.pneu, emissive: .015, overlay: true, outdoor: true, surface: 'object' });
+    }
+    function ajouterTrace(p, renderer, camera, v, liste, circuit) {
+      if (!circuit) return;
+      if (dernierTrace !== circuit) {
+        trace = geometrie.traceCircuit(circuit);
+        for (const partie of ['route', 'bordures', 'socle']) {
+          renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, geometrie.aplatir(trace[partie])); compteUploads++;
+        }
+        dernierTrace = circuit;
+      }
+      const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.98, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      const points = trace.points.map(pt => appliquer(local, pt));
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      for (const pt of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pt[k]); max[k] = Math.max(max[k], pt[k]); }
+      const echelleBrute = Math.min(f.s[0] / (max[0] - min[0] + .06), f.s[1] / (max[1] - min[1] + .06)) * .85;
+      const echelle = echelleBrute / (1 + Math.max(Math.abs(min[2]), Math.abs(max[2])) * echelleBrute / f.profondeur);
+      const centre = min.map((x, k) => (x + max[k]) / 2), decalage = appliquer(f.matrice, centre);
+      const position = f.p.map((x, k) => x - decalage[k] * echelle);
+      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 25, [.21, .26, .08]], ['route', 21, [.09, .078, .061]]]) {
+        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+      }
+    }
+    function volumes(renderer, camera, v, liste, circuit, pause, elements) {
+      const presents = new Set(elements.map(p => p.id));
+      for (const [id, slot] of slots) if (!presents.has(id)) { libres.push(slot.numero); slots.delete(id); }
+      panneaux = elements.length;
+      for (const p of elements) {
+        if (p.x + p.width < v.x || p.x > v.x + v.width || p.y + p.height < v.y || p.y > v.y + v.height) continue;
+        if (p.type === 'slider' || p.type === 'curseur') ajouterCurseur(p, renderer, camera, v, liste, pause);
+        else if (p.type === 'tyre' || p.type === 'pneu') ajouterPneu(p, camera, v, liste, pause);
+        else if (p.type === 'circuit') ajouterTrace(p, renderer, camera, v, liste, circuit);
+        else ajouterPanneau(p, renderer, camera, v, liste, pause);
+      }
+    }
+    function conditions(etat) {
+      const k = etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
+      const moment = B.ambiance?.normaliser(k.moment) || k.moment || 'jour';
+      const cle = [saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
+      if (cle === cleConditions) return false;
+      cleConditions = cle;
+      const profil = B.saisons?.profil(saison, 'foret');
+      meteo = B.meteo?.depuisReel(k.mReelle) || B.meteo?.pour(k.meteo) || B.meteo?.initial(0xFE22013, saison) || { pluie: 0, nuage: .12, mouille: 0, eclair: 0 };
+      if (!k.mReelle && k.meteo === 'pluie') meteo.pluie = B.conditionsCourse?.FORCES_PLUIE?.[k.forcePluie] ?? .75;
+      // Le menu présente l'état déjà humide annoncé par la météo choisie ; il
+      // n'avance aucune horloge de course pour obtenir cette chaussée.
+      meteo.mouille = k.mReelle ? meteo.mouille : Math.max(0, Math.min(1, meteo.pluie * .95));
+      meteo.precipitationsNeige = !!(profil?.neige || k.mReelle?.neige);
+      effetMeteo = B.meteo?.ambiance(meteo) || { pluie: meteo.pluie, nuage: meteo.nuage, mouille: meteo.mouille, eclair: 0 };
+      const base = profil && B.saisons?.atmosphere ? B.saisons.atmosphere(profil, AMBIANCE) : { ...AMBIANCE };
+      if (B.ambiance?.creer && B.ambiance?.appliquer) {
+        const ambiance = B.ambiance.creer(base, false);
+        B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
+        environnement = ambiance.atmosphere;
+      } else environnement = base;
+      if (saison !== saisonPresentee && decor && profil && B.saisons?.teinte) {
+        for (const objet of decor) {
+          const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
+          if (!famille) continue;
+          if (!teintesInitiales.has(objet)) teintesInitiales.set(objet, objet.color.slice());
+          objet.color = B.saisons.teinte(profil, famille, teintesInitiales.get(objet), objet.p[0], objet.p[2]);
+        }
+      }
+      saisonPresentee = saison;
+      conditionsPresentees = { saison, moment, meteo: k.meteo || 'aleatoire', forcePluie: k.forcePluie || 'forte', pluie: meteo.pluie, mouille: meteo.mouille, neige: meteo.precipitationsNeige };
+      return true;
+    }
+    function prendre(renderer, etat) {
+      if (!decor) decor = decorPresentation();
+      const change = conditions(etat);
+      if (proprietaire && moteur === renderer) {
+        if (change) renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
+        return;
+      }
+      renderer.setNappes([], { immutable: true }); renderer.setLots([], { immutable: true });
+      renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
+      renderer.resize(etat.profil?.rendu?.resolution || 'high');
+      moteur = renderer; proprietaire = true;
+    }
+    function precipitations(camera, temps, liste) {
+      if (!(meteo?.pluie > 0)) return;
+      const neige = meteo.precipitationsNeige, nombre = Math.min(192, Math.ceil(40 + meteo.pluie * 152));
+      const axes = geometrie.axes(camera), tan = Math.tan(camera.fov * Math.PI / 360), aspect = largeur / hauteur;
+      for (let i = 0; i < nombre; i++) {
+        let goutte = gouttes[i];
+        if (!goutte) {
+          goutte = { u: grainesPluie(), v: grainesPluie(), distance: 3 + grainesPluie() * 20,
+            objet: { shape: 'box', p: [0, 0, 0], s: [1, 1, 1], r: [.12, 0, -.11], fx: true, alpha: .23, color: [.72, .77, .78], emissive: .1, outdoor: true } };
+          gouttes.push(goutte);
+        }
+        const profondeur = goutte.distance, champ = profondeur * tan;
+        const x = (goutte.u * 2 - 1) * champ * aspect;
+        const phase = ((goutte.v + temps * (neige ? .055 : .48) / (1 + profondeur * .08)) % 1 + 1) % 1;
+        const y = (1 - phase * 2) * champ;
+        const o = goutte.objet;
+        for (let k = 0; k < 3; k++) o.p[k] = camera.pos[k] + axes.forward[k] * profondeur + axes.right[k] * x + axes.up[k] * y;
+        o.shape = neige ? 'sphere' : 'box';
+        o.s[0] = o.s[2] = neige ? .018 : .006;
+        o.s[1] = neige ? .018 : .12 + profondeur * .008;
+        o.alpha = neige ? .54 : .13 + meteo.pluie * .18;
+        liste.push(o);
+      }
+    }
+    function liberer(renderer, restaurer) {
+      if (!proprietaire) return false;
+      proprietaire = false; cleImage = null; suspendreRotationTrace();
+      if (typeof restaurer === 'function') restaurer(renderer || moteur);
+      moteur = null;
+      return true;
+    }
+    function confirmer(renderer, etat = {}) {
+      if (!enAttente || detruit) return;
+      enAttente = false;
+      if (etat.mode === 'overlay') framesOverlay++; else framesMenu++;
+      erreur = null;
+      if (racine?.dataset) racine.dataset.fvRendu = 'pret';
+    }
+    function frame(etat = {}) {
+      if (!actif || detruit || !etat.renderer || etat.renderer.stats?.contextLost || etat.renderer.stats?.deviceLost) return false;
+      const renderer = etat.renderer, pause = etat.mode === 'overlay';
+      const v = vue(etat.canvas);
+      largeur = v.width; hauteur = v.height; ecran = etat.ecran;
+      pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
+      const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
+      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : etat.ecran, largeur, hauteur);
+      if (!camera) return false;
+      cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
+      try {
+        if (typeof renderer.updateShape !== 'function') throw new Error('Mise à jour des volumes FERRO indisponible');
+        const liste = pause ? etat.objets : sorties;
+        if (!liste) return false;
+        const elements = contours().map(descriptor).filter(Boolean);
+        tenirRotationTrace(Number(etat.temps) || 0, !pause && circuitVisible && elements.some(p => p.type === 'circuit'), etat.traceFigee);
+        const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
+        const depart = pause ? liste.length : 0;
+        let cle = null;
+        if (!pause) {
+          prendre(renderer, etat);
+          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
+            etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
+            elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.element?.value])]);
+          // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
+          // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
+          if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;
+          liste.length = 0;
+          if (!circuitVisible) {
+            if (!modele && B.voiture) {
+              modele = B.voiture.modele({ couleur: [.82, .055, .025], seconde: [.90, .88, .78], casque: [.90, .85, .73], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
+              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 1 });
+            }
+            liste.push(...voiture);
+          }
+        } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
+        if (!pause) precipitations(camera, temps, liste);
+        volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
+        meshes = liste.length - depart;
+        enAttente = meshes > 0;
+        if (!pause) {
+          renderer.draw(camera, liste, { time: temps, weather: effetMeteo,
+            shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
+            reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
+            torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false, photo: 1 });
+          confirmer(renderer, { mode: 'menu' });
+          cleImage = cle;
+        }
+        return enAttente || !pause && meshes > 0;
+      } catch (e) {
+        enAttente = false; erreur = String(e?.message || e);
+        if (racine?.dataset) delete racine.dataset.fvRendu;
+        if (!fauteSignalee) { console.warn('FerroView : le menu garde son rendu DOM.', erreur); fauteSignalee = true; }
+        return false;
+      }
+    }
+    function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = null; cleImage = null; }
+    function detruire() {
+      detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = null;
+      doc?.removeEventListener?.('visibilitychange', suspendreRotationTrace);
+      if (racine?.dataset) delete racine.dataset.fvRendu;
+    }
+    function stats() {
+      return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 3 : 0, uploads: compteUploads,
+        ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
+          diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
+    }
+    return { frame, confirmer, liberer, invalider, detruire, stats };
+  }
+  B.ferroviewScene = { installer };
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
 // ---- banc-configuration.js ----
 /* BITUME — épreuve de classement sur le périphérique WebGPU de la scène. */
 (function (B) {
@@ -118376,6 +119723,8 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
   const lerp = (a, b, t) => a + (b - a) * t;
   const angle = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   const ramener = (s, L) => ((s % L) + L) % L;
+  // Essai isolé : hors de ce paramètre, aucun volume ni buffer FerroView n'est enregistré.
+  const menusFerroview = new URLSearchParams(globalThis.location?.search || '').get('menus') === 'ferroview';
 
   // L'identité du parcours complet sépare ses résultats et ses fantômes de ceux de chaque ancien tronçon.
   const CATALOGUE = [
@@ -118681,6 +120030,24 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
   }
   let canvas = $('scene');
   const jeu = $('jeu');
+  let ferroviewUi = null, ferroviewScene = null;
+  function etatFerroview(temps = 0) {
+    return { ecran, pageTitre, pagePause, etape: menuArcade.etape, traceFigee: $('p-rotation')?.getAttribute('aria-pressed') === 'true',
+      ongletReglages: $('reglages').querySelector('[data-menu-tab][aria-selected="true"]')?.dataset.menuTab || 'r-image',
+      circuitIndex: reglages.circuit, catalogue: CATALOGUE, reglages, conditions: conditionsDuDepart(), profil: profilDe(session), piloteStand, temps };
+  }
+  function libererFerroview() {
+    return ferroviewScene?.liberer(rendu, r => {
+      if (scene) {
+        r.setWorld([], [], scene.decor.atmosphere);
+        r.setNappes(scene.decor.nappes, { staticBounds: true, immutable: true });
+        r.setLots(lotsPrincipaux(scene.decor), { staticBounds: true, progressif: !!scene.decor.fluxDecor });
+      } else {
+        r.setWorld([], []); r.setNappes([], { immutable: true }); r.setLots([]);
+      }
+      appliquerPalier();
+    });
+  }
   function appliquerCarte() {
     for (const cle of ['carte', 'cartePosition', 'carteTaille'])
       if (jeu.dataset[cle] !== reglages[cle]) jeu.dataset[cle] = reglages[cle];
@@ -119281,6 +120648,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
   }
   function lancer(type, i, enl, conditionsChoisies, choix = {}) {
     if (ecran === 'erreur') return null;
+    if (ferroviewScene) libererFerroview();
     // un lancement direct (référence, banc, démarrage, détection) remplace ce qui se préparait
     if (prepa.enCours && !prepa.interne) annulerPreparation();
     restaurerReference();
@@ -121036,7 +122404,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     numeroSeance: 0, seanceAcceptee: null, dernierDepart: -Infinity };
   const VERSION_CHOIX_PNEUS = 2, VERSION_PNEUS_RESEAU = 1;
   // Empreinte des sources du build, incluant catalogue, générateur, limites et collisions : même piste, même jeu.
-  const REVISION_PISTES = '397737ef64ae4ff52fba0387c3d0ec0add9af5f0c2e0ae5c86f9c3505e362983';
+  const REVISION_PISTES = 'aac32aed93e1328379f807344d043540522a5710cc662a33030970f6965f1355';
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
@@ -123913,7 +125281,10 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
         B.detailPeripherique.appliquer(detail, c, suivie.etat, cam, canvas.width, canvas.height, fovea);
       }
       if (!rendu.gpu && vue === 'cockpit' && !cam.regardArriere) B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
+      const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
+        renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
       rendu.draw(cam, sortie, { time: horlogeReelle, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa: P.rendu.msaa === 4, shadowMapScale: P.rendu.shadowMapScale, shadows: avecOmbres(P), bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
     if (B.mesures.actif) {
@@ -125401,6 +126772,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
 
   function aller(nom) {
     if (ecran === 'erreur') return;
+    if (ferroviewScene && !['titre', 'championnat', 'preparation', 'reglages', 'enligne', 'prets'].includes(nom)) libererFerroview();
     const precedent = ecran;
     if (nom !== precedent) {
       B.navigationMenu.fermerSaisie(document, false);
@@ -125466,6 +126838,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     menuArcade.image(performance.now(), false);
     if (nom === 'reglages') remplirReglages();
     if ($(nom) && B.navigationMenu) B.navigationMenu.initialiser($(nom));
+    ferroviewUi?.update(etatFerroview(performance.now()));
     // Aucun moteur figé derrière un menu ; la musique du titre est commandée séparément.
     if (son) { if (nom !== 'course' && nom !== 'demo') son.suspendre(); else son.reprendre(); }
     musiqueEcran();
@@ -126933,6 +128306,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
   const ANNULE = { annule: true };
   async function preparerSeance(type, i, enl, conditionsChoisies, o = {}) {
     if (!rendu || ecran === 'erreur') return null;
+    if (ferroviewScene) libererFerroview();
     annulerPreparation();
     restaurerReference();
     const jeton = ++prepa.jeton, debut = performance.now();
@@ -127187,7 +128561,20 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       $('garage-droite').addEventListener('click', () => garage.tourner(Math.PI / 8));
     }
     garage?.image(t, garageVisible, rendu, 'monoplace', null);
-    menuArcade.image(t, ecran === 'preparation', gpuModeste || reglages.qualite === 'low');
+    const apercuFerroview = !!ferroviewScene && jeu.dataset.fvRendu === 'pret' && jeu.dataset.fvLayout === 'large';
+    // image(false) entretient le vrai bouton Figer et les étapes, mais suspend
+    // seulement le Canvas2D remplacé. Le repli compact reste intégralement actif.
+    menuArcade.image(t, ecran === 'preparation' && !apercuFerroview, gpuModeste || reglages.qualite === 'low');
+    if (ferroviewUi) {
+      const etat = etatFerroview(t);
+      ferroviewUi.update(etat);
+      if (menuOpaque() && !prepa.enCours && !document.hidden) ferroviewScene.frame({ ...etat, renderer: rendu, canvas, mode: 'menu',
+        circuit: ecran === 'preparation' && menuArcade.etape === 0 ? circuit(reglages.circuit) : null });
+      if (ecran === 'preparation' && menuArcade.etape === 0 && jeu.dataset.fvRendu === 'pret' && jeu.dataset.fvLayout === 'large') {
+        const trace = ferroviewScene.stats().trace;
+        if (trace) texte($('p-circuit-relief'), String(Math.round(trace.reliefMetres)));
+      }
+    }
     // Aucune simulation ni image de course derrière les écrans opaques ; les entrées et le compte à rebours restent actifs.
     if (menuOpaque()) { tPrec = 0; B.cadence.oublier(cadence); return; }
     const S = session;
@@ -127536,6 +128923,8 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       if (pageCachee()) await pageVisible();
       contexteFragile = recoMateriel.mobile || (/AppleWebKit\//i.test(navigator.userAgent) && !/Chrome|Chromium|Android|Edg/i.test(navigator.userAgent));
       gpuModeste = recoMateriel.selection === 'low';
+      if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie)
+        B.ferroviewGeometrie.enregistrer(window.FRender);
       try {
         const demande = new URLSearchParams(location.search).get('moteur') || 'auto';
         const fournisseurs = { webgl2(c, options) {
@@ -127579,6 +128968,10 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       if (restaurerPalier()) { B.graphismes.stabiliser(etatProfils, reglages.qualite, palier.n, horlogeProfils()); appliquerPalier(); }
       son = B.son.creer();
       reglages.circuit = clamp(reglages.circuit | 0, 0, CATALOGUE.length - 1);
+      if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie) {
+        ferroviewUi = B.ferroviewUi.installer(jeu, { document, actif: true });
+        ferroviewScene = B.ferroviewScene.installer({ racine: jeu, document, canvas, renderer: rendu, actif: true, contours: () => ferroviewUi.panels() });
+      }
       // Le titre est un menu opaque. La première séance prépare son décor, sa physique et ses glaces.
       $('chargement').classList.add('fini');
       aller('titre');
@@ -127747,6 +129140,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     get terrainGlaces() {return {octetsPartages:retro.rendu?.stats.nappeSharedBytes||0,triangles:retro.rendu?.stats.nappeTriangles||0,trianglesTotal:retro.rendu?.stats.triangles||0};},
     // ce que le banc et le contrôle visuel vérifient sans toucher au jeu : la scène installée et le profil résolu
     get menuArcade() { return menuArcade.stats(); },
+    get ferroview() { return ferroviewScene ? ferroviewScene.stats() : { actif: false, framesMenu: 0, framesOverlay: 0, formesReservees: 0 }; },
     get scene() { return scene; }, get profil() { return profilDe(session); }, get ancre() { return etatProfils.decor; },
     get vitres() {
       const vitrage = vue => vue && session?.modeles[vue.suivie || 0]?.surfaceVerre || null;
