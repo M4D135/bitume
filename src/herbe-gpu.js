@@ -297,9 +297,10 @@ fn ombrage(r:vec3f)->f32 {
   let rnd=alea(hash(cell+vec2i(feuille*139+17,43+sousBrin*67)));
   let tsol=textureLoad(sol,phys,0);
   let n=vec3f(tsol.y,sqrt(max(.01,1.-dot(tsol.yw,tsol.yw))),tsol.w);
-  let sub=(vec2f(f32(sousBrin&1),f32(sousBrin>>1))*.5+alea(hash(cell+vec2i(71+feuille*53,29+feuille*97)))*.5-.5)*.44*tsol.z;
-  let ecart=sub+(alea(hash(cell+vec2i(457,73+feuille*97)))-.5)*.38*tsol.z;
-  let xz=(vec2f(cell)+vec2f(.5))*.45+ecart;
+  let sub=(vec2f(f32(sousBrin&1),f32(sousBrin>>1))*.5+alea(hash(cell+vec2i(71+feuille*53,29+feuille*97)))*.5-.5)*.84*tsol.z;
+  let ecart=sub+(alea(hash(cell+vec2i(457,73+feuille*97)))-.5)*.56*tsol.z;
+  // Le pied est au point de la case sondé par graine() : au centre de la case, les touffes s'alignaient en rangs.
+  let xz=(vec2f(cell)+alea(hash(cell)))*.45+ecart;
   let racine=vec3f(xz.x,tsol.x-dot(n.xz,ecart)/n.y,xz.y);
   let vers=u.oeil.xyz-racine; let dist=length(vers);
   let bande=tuile.z&255;
