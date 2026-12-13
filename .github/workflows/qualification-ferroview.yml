@@ -1,0 +1,169 @@
+name: Fidélité visuelle des menus FerroView
+
+on:
+  push:
+    branches: ['agent/ferroview-menus-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ferroview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  assemblage:
+    if: startsWith(github.ref, 'refs/heads/agent/ferroview-menus-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.assembler.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Matérialiser uniquement le HTML vérifié sur la branche de test
+        id: assembler
+        shell: bash
+        env:
+          BRANCHE_FERROVIEW: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$BRANCHE_FERROVIEW" in
+            agent/ferroview-menus-*) ;;
+            *) echo 'Publication limitée à une branche FerroView de test.' >&2; exit 1 ;;
+          esac
+          verifier_branche() {
+            local distant
+            distant="$(git ls-remote --exit-code origin "refs/heads/$BRANCHE_FERROVIEW" | cut -f1)"
+            if test "$distant" != "$GITHUB_SHA"; then
+              echo 'La branche a été déplacée : aucun assemblage concurrent ne sera publié.' >&2
+              exit 1
+            fi
+          }
+          verifier_branche
+          python3 construire.py
+          # Les sources, la version et l'empreinte attendue ont été préparées
+          # localement. Seul le gros fichier HTML peut manquer au transfert API.
+          git diff --exit-code -- VERSION.json SIZE.json
+          modifications="$(git diff --name-only)"
+          if test -n "$modifications" && test "$modifications" != 'dist/bitume.html'; then
+            echo 'La construction a modifié un fichier suivi autre que le HTML.' >&2
+            exit 1
+          fi
+          verifier_branche
+          if ! git diff --quiet -- dist/bitume.html; then
+            git add -- dist/bitume.html
+            test "$(git diff --cached --name-only)" = 'dist/bitume.html'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Matérialiser le HTML FerroView vérifié'
+            # Un déplacement concurrent de la branche fait échouer ce push.
+            # Aucun force-push, aucune écriture sur main ou une autre branche.
+            git push origin "HEAD:refs/heads/$BRANCHE_FERROVIEW"
+          fi
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  menus:
+    needs: assemblage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.assemblage.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Préparer les outils de contrôle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qualification-ferroview
+          git rev-parse HEAD > qualification-ferroview/COMMIT.txt
+          npm install --prefix "$RUNNER_TEMP/ferroview-browser" --no-save --ignore-scripts playwright@1.62.1
+          python -m pip install Pillow
+          google-chrome --version > qualification-ferroview/NAVIGATEUR.txt
+      - name: Préparer l'affichage logiciel en fenêtre
+        shell: bash
+        run: |
+          set -euo pipefail
+          paquets=(mesa-vulkan-drivers xvfb xauth)
+          manquants=()
+          for paquet in "${paquets[@]}"; do
+            if test "$(dpkg-query -W -f='${Status}' "$paquet" 2>/dev/null || true)" != 'install ok installed'; then
+              manquants+=("$paquet")
+            fi
+          done
+          if test "${#manquants[@]}" -gt 0; then
+            # Ces outils sont normalement déjà sur le runner. S'il en manque,
+            # seuls les dépôts Ubuntu signés les fournissent : un dépôt tiers
+            # Microsoft en 403 ne doit pas empêcher leur installation.
+            if test -s /etc/apt/sources.list.d/ubuntu.sources; then
+              source_ubuntu=/etc/apt/sources.list.d/ubuntu.sources
+            elif test -s /etc/apt/sources.list; then
+              source_ubuntu=/etc/apt/sources.list
+            else
+              echo 'Sources Ubuntu introuvables pour les outils manquants.' >&2
+              exit 1
+            fi
+            options_apt=(-o "Dir::Etc::sourcelist=$source_ubuntu" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${options_apt[@]}" -qq update
+            sudo apt-get "${options_apt[@]}" install -y --no-install-recommends "${manquants[@]}"
+          fi
+          command -v xvfb-run
+          command -v xauth
+          dpkg-query -W -f='${Package} ${Version}\n' "${paquets[@]}" > qualification-ferroview/affichage-logiciel.txt
+      - name: Construire et vérifier les commandes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 construire.py > qualification-ferroview/construction.log 2>&1
+          git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
+          node verifications/navigation-menu.test.mjs > qualification-ferroview/navigation.log
+          node verifications/menu-arcade.test.mjs > qualification-ferroview/menu-arcade.log
+          node verifications/menu-sans-voiture.test.mjs > qualification-ferroview/f1-seule.log
+          node verifications/ferroview-geometrie.test.mjs > qualification-ferroview/geometrie.log
+          node verifications/ferroview-pneus.test.mjs > qualification-ferroview/pneus.log
+          node verifications/ferroview-decor.test.mjs > qualification-ferroview/decor-presentation.log
+          node verifications/ferroview-voiture.test.mjs > qualification-ferroview/livree-presentation.log
+          node verifications/ferroview-ile.test.mjs > qualification-ferroview/ile.log
+          node verifications/ferroview-ui.test.mjs > qualification-ferroview/ui.log
+          python3 tools/qualification/ferroview-comparer.py --self-test > qualification-ferroview/comparateur-autotest.log
+      - name: Capturer les cinq écrans du vrai runtime
+        id: captures
+        shell: bash
+        env:
+          NODE_PATH: ${{ runner.temp }}/ferroview-browser/node_modules
+          DEBUG: pw:browser
+        run: |
+          set -euo pipefail
+          # La variante sans fenêtre a échoué à créer la surface WebGPU. Cette
+          # passe emploie la présentation dont la mire indépendante est passée.
+          xvfb-run -a node tools/qualification/webgpu-presentation.mjs --chrome /usr/bin/google-chrome --sortie qualification-ferroview/mire --configuration swiftshader-vulkan-blit
+          # Le run 49143496942 a consacré 556 s aux quatre PNG Auto : la
+          # limite globale de 600 s interrompait le départ après 43 s seulement.
+          # Donner à Pause son délai entier, avec un arrêt global toujours borné.
+          xvfb-run -a node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader --headless false --gpu-watchdog false --presentation swiftshader-vulkan-blit --timeout 180000 --max-duration 1200000 2>&1 | tee qualification-ferroview/navigateur.log
+      - name: Comparer sans masque ni tolérance
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/qualification/ferroview-comparer.py --references docs/design/ferroview-20261213/references.json --captures qualification-ferroview/captures --sortie qualification-ferroview/comparaison
+      - name: Conserver captures, différences et rapports même en échec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitume-ferroview-${{ needs.assemblage.outputs.commit }}-fenetre
+          path: qualification-ferroview/
+          if-no-files-found: error
+          retention-days: 14

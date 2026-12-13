@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "debut_utc": "2026-12-13T16:50:22.794Z",
+  "portee": "captures_reelles_et_controles_UI_aucun_verdict_de_fidelite",
+  "verdict": "non_qualifie",
+  "complet": false,
+  "html": {
+    "fichier": "/home/runner/work/bitume/bitume/dist/bitume.html",
+    "sha256": "fe9736a8d9ed821ebfc454e0cc05c05f7a9fb3640ef3cf23b911a7fabf8fc632",
+    "octets": 20001807,
+    "git": {
+      "racine": "/home/runner/work/bitume/bitume",
+      "commit": "7765ad1d8ed13a5b2c347abb2243ffd0728abe27",
+      "branche": "",
+      "modifications": [
+        "?? qualification-ferroview/"
+      ]
+    }
+  },
+  "outil": {
+    "fichier": "/home/runner/work/bitume/bitume/tools/qualification/ferroview-captures.mjs",
+    "sha256": "105bcf1f42de7b003225b0ecb696b0c7d628d041e72bde2d46d484f618b9cd1b",
+    "git": {
+      "racine": "/home/runner/work/bitume/bitume",
+      "commit": "7765ad1d8ed13a5b2c347abb2243ffd0728abe27",
+      "branche": "",
+      "modifications": [
+        "?? qualification-ferroview/"
+      ]
+    }
+  },
+  "protocole": {
+    "viewport": {
+      "width": 1672,
+      "height": 941
+    },
+    "deviceScaleFactor": 1,
+    "reducedMotion": "reduce",
+    "chrome": "/usr/bin/google-chrome",
+    "backend_demande": "swiftshader",
+    "ecrans_demandes": [
+      "accueil",
+      "circuit",
+      "pilotage",
+      "conditions",
+      "pause"
+    ],
+    "contexte_neuf": true,
+    "references_accessibles_au_navigateur": false,
+    "injection_scene": false,
+    "retouche_captures": false,
+    "reglages_initiaux_session": {
+      "demo": "non"
+    }
+  },
+  "captures": [],
+  "controles": [
+    {
+      "nom": "Ouvrir le HTML local avec opt-in FerroView",
+      "valide": true,
+      "detail": null,
+      "instant_ms": 11142
+    },
+    {
+      "nom": "Attendre le bouton Passer, le titre ou une erreur avant l’API",
+      "valide": true,
+      "detail": null,
+      "instant_ms": 28871
+    },
+    {
+      "nom": "Annuler la détection automatique par UI avant l’API",
+      "valide": true,
+      "detail": null,
+      "instant_ms": 29535
+    },
+    {
+      "nom": "Attendre le titre prêt et l’API après la détection",
+      "valide": true,
+      "detail": null,
+      "instant_ms": 29860
+    }
+  ],
+  "demarrage": [
+    {
+      "phase": "annulation",
+      "instant_ms": 28871,
+      "erreur": null,
+      "detectionVisible": true,
+      "annulationPossible": true,
+      "titreVisible": false,
+      "apiPubliee": false,
+      "progression": "Préparation du test WebGPU…",
+      "titrePret": false
+    },
+    {
+      "phase": "pret",
+      "instant_ms": 29860,
+      "erreur": null,
+      "detectionVisible": false,
+      "annulationPossible": false,
+      "titreVisible": true,
+      "apiPubliee": true,
+      "progression": "Préparation du test WebGPU…",
+      "titrePret": true
+    }
+  ],
+  "erreurs": [
+    {
+      "etape": "Attendre le titre prêt et l’API après la détection",
+      "erreur": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'erreur' !== 'titre'\n\n    at executer (file:///home/runner/work/bitume/bitume/tools/qualification/ferroview-captures.mjs:267:12)\n    at async file:///home/runner/work/bitume/bitume/tools/qualification/ferroview-captures.mjs:386:28"
+    },
+    {
+      "etape": "capture_echec",
+      "erreur": "TimeoutError: page.screenshot: Timeout 10000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+    }
+  ],
+  "erreurs_page": [],
+  "console": [
+    {
+      "type": "error",
+      "texte": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "reseau_bloque": [],
+  "backend_observe": {
+    "nom": "webgpu",
+    "devicePresent": true,
+    "contextePresent": true,
+    "adaptateur": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "description": "google swiftshader",
+    "logicielDetecte": true,
+    "perteDevice": true,
+    "erreurs": [],
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "fidelite": {
+    "valide": false,
+    "evaluee": false,
+    "instruction": "Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts."
+  },
+  "qualification_materielle": false,
+  "url": "http://127.0.0.1:45805/bitume.html?menus=ferroview",
+  "chromium_version": "158.0.8127.88",
+  "diagnostic_demarrage": {
+    "erreur": "Le périphérique graphique a été interrompuDevice was destroyed.Relancer le jeu",
+    "detectionVisible": false,
+    "annulationPossible": false,
+    "titreVisible": false,
+    "apiPubliee": true,
+    "progression": "Préparation du test WebGPU…",
+    "titrePret": false
+  },
+  "etat_echec": {
+    "ecran": "erreur",
+    "menuArcade": {
+      "etape": 0,
+      "images": 0,
+      "points": 0,
+      "preparations": 0,
+      "derniereMs": 0,
+      "maximumMs": 0,
+      "resolution": [
+        720,
+        400
+      ],
+      "rotation": -0.7,
+      "actif": false,
+      "pause": true,
+      "altitudeMin": null,
+      "altitudeMax": null,
+      "detruit": false
+    },
+    "ferroview": {
+      "actif": true,
+      "proprietaire": true,
+      "framesMenu": 2,
+      "framesOverlay": 0,
+      "backend": "webgpu",
+      "width": 1672,
+      "height": 941,
+      "renderWidth": 1600,
+      "renderHeight": 900,
+      "meshes": 408,
+      "panneaux": 4,
+      "formesReservees": 83,
+      "uploads": 4,
+      "ecran": "titre",
+      "camera": {
+        "pos": [
+          4.4,
+          1.7,
+          3.5
+        ],
+        "yaw": -1.1039019759557138,
+        "pitch": -0.16545179713204308,
+        "fov": 35
+      },
+      "mouvementReduit": true,
+      "conditions": {
+        "saison": "ete",
+        "moment": "jour",
+        "meteo": "aleatoire",
+        "forcePluie": "forte",
+        "pluie": 0.9286809769691899,
+        "mouille": 0.8822469281207304,
+        "neige": false
+      },
+      "erreur": null,
+      "trace": null
+    },
+    "marqueurs": {
+      "ui": "oui",
+      "rendu": "pret",
+      "disposition": "large",
+      "pagePause": "accueil"
+    },
+    "catalogue": {
+      "present": true,
+      "ouvert": false
+    },
+    "viewport": {
+      "width": 1672,
+      "height": 941,
+      "dpr": 1
+    },
+    "reglages": {
+      "qualite": "auto",
+      "cadence": "auto",
+      "demo": "non",
+      "circuit": 0,
+      "niveauRealisme": null,
+      "boite": "auto",
+      "aide": 0.35,
+      "champ": 58,
+      "secousses": 0,
+      "gouttes": 1,
+      "tours": 3,
+      "difficulte": 1,
+      "saisonMode": "manuel",
+      "saison": "ete",
+      "momentMode": "manuel",
+      "moment": "jour",
+      "meteoMode": "aleatoire",
+      "meteo": "aleatoire",
+      "forcePluie": "forte",
+      "vegetation": "profil",
+      "definition": "profil",
+      "horizon": "profil",
+      "ombres": "profil",
+      "reflets": "profil",
+      "anticrenelage": "profil"
+    },
+    "circuit": {
+      "id": "forets-du-pacifique",
+      "nom": "Circuit des Longues Ombres"
+    },
+    "focus": {
+      "id": "",
+      "texte": "Relancer le jeu"
+    },
+    "onglets": [],
+    "pneus": {
+      "voiture": null,
+      "prochainArret": null,
+      "montes": null,
+      "selection": null
+    },
+    "session": null,
+    "backend": {
+      "nom": "webgpu",
+      "devicePresent": true,
+      "contextePresent": true,
+      "adaptateur": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "description": "google swiftshader",
+      "logicielDetecte": true,
+      "perteDevice": true,
+      "erreurs": [],
+      "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    "versionJeu": "V0.2.467",
+    "instantPerformance": 22809.40000000001
+  },
+  "ecrans_non_captures": [
+    "accueil",
+    "circuit",
+    "pilotage",
+    "conditions",
+    "pause"
+  ],
+  "fin_utc": "2026-12-13T16:51:08.306Z",
+  "duree_ms": 45512,
+  "code_sortie": 1
+}

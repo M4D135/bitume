@@ -1,0 +1,618 @@
+/* BITUME — présentation FerroView sur le renderer FERRO principal, réservée à l'essai URL. */
+(function (B) {
+  'use strict';
+  // Pigments réservés aux pneus exposés dans le menu : flancs, trois zones
+  // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
+  const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
+  const G = () => B.ferroviewGeometrie;
+  const COULEURS = Object.freeze({ graphite: [.19, .151, .125], clair: [.215, .137, .076], ambre: [1, .17, .006], bord: [.42, .32, .25], pneu: [.033, .030, .025] });
+  const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
+    skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
+    outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
+  // Même extraction locale que route-sans-fin-flux : uniquement les modules
+  // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
+  const MODULES_ILE = new Set(['circuit.js', 'couverts.js', 'circuit-raccords-data.js', 'circuit-raccords.js', 'route-des-cimes.js', 'route-des-cimes-decor.js',
+    'coniferes-alpins.js', 
+    'marseille.js', 'marseille-decor.js', 'destinations.js', 'virages.js', 'chaussee.js', 'botanique.js', 'ecologie.js', 'saisons.js', 'bords.js', 'baikal.js',
+    'lieux.js', 'lagon.js', 'ovale-forges-decor.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']);
+  function programmeIle(doc) {
+    const morceaux = ['globalThis.BITUME = {};\n'], presents = new Set();
+    for (const script of doc?.scripts || []) {
+      const texte = script.textContent || '', nom = texte.match(/^\s*\/\/ ---- ([^\n]+) ----\s*\n/)?.[1];
+      if (MODULES_ILE.has(nom)) { morceaux.push(texte, '\n'); presents.add(nom); }
+    }
+    for (const nom of ['circuit.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']) if (!presents.has(nom)) return null;
+    morceaux.push(`self.onmessage = function(e) {
+      try {
+        const debut = performance.now(), B = globalThis.BITUME;
+        const decor = B.decor.construire(e.data.circuit, { qualite:'low', organique:true, arbres:2600, vegetation:false,
+          batiments:false, public:false, herbierWasm:false, matieres:false, decorCinema:true, horizon:'couloir', saison:'ete' });
+        const ile = B.ferroviewGeometrie.ileCircuit(e.data.circuit, decor);
+        ile.presentation = B.ferroviewGeometrie.presentationCircuit(e.data.circuit, ile);
+        ile.stats.preparationMs = performance.now() - debut;
+        self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer, ...['sol','tranche','route','bordures','socle'].map(n => ile.presentation[n].buffer)]);
+      } catch (e) { self.postMessage({ erreur: String(e && e.message || e) }); }
+    };`);
+    return morceaux.join('');
+  }
+  const matriceFois = (a, b) => b.map(v => v.map((_, k) => a[0][k] * v[0] + a[1][k] * v[1] + a[2][k] * v[2]));
+  const appliquer = (m, p) => p.map((_, k) => m[0][k] * p[0] + m[1][k] * p[1] + m[2][k] * p[2]);
+  function euler(x, y, z) {
+    const cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+    return [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
+  }
+  // Ajustement sur la projection réelle. La précédente majoration du recul
+  // diminuait deux fois la miniature et la laissait au milieu d'un grand vide.
+  function cadrerMiniature(points, cadre, rect) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const p of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
+    const centre = min.map((v, k) => (v + max[k]) / 2), locaux = points.map(p => p.map((v, k) => v - centre[k]));
+    const focal = cadre.profondeur / cadre.unite;
+    const [origineX, origineY] = cadre.decalageProjection || [0, 0];
+    const mesurer = echelle => {
+      let dx = 0, dy = 0, limites;
+      for (let iteration = 0; iteration < 4; iteration++) {
+        limites = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const p of locaux) {
+          const z = cadre.profondeur - p[2] * echelle;
+          if (z < cadre.profondeur * .16) return { largeur: Infinity, hauteur: Infinity, dx, dy };
+          const x = (p[0] * echelle + dx + origineX) * focal / z - origineX / cadre.unite;
+          const y = (p[1] * echelle + dy + origineY) * focal / z - origineY / cadre.unite;
+          limites[0] = Math.min(limites[0], x); limites[1] = Math.min(limites[1], y);
+          limites[2] = Math.max(limites[2], x); limites[3] = Math.max(limites[3], y);
+        }
+        if (iteration < 3) { dx -= (limites[0] + limites[2]) * .5 * cadre.unite; dy -= (limites[1] + limites[3]) * .5 * cadre.unite; }
+      }
+      return { largeur: limites[2] - limites[0], hauteur: limites[3] - limites[1], dx, dy };
+    };
+    let bas = 0, haut = Math.min(cadre.s[0] / Math.max(.001, max[0] - min[0]), cadre.s[1] / Math.max(.001, max[1] - min[1])) * 3;
+    for (let i = 0; i < 24; i++) {
+      const milieu = (bas + haut) / 2, mesure = mesurer(milieu);
+      if (mesure.largeur <= rect.width * .965 && mesure.hauteur <= rect.height * .965) bas = milieu; else haut = milieu;
+    }
+    const mesure = mesurer(bas), decalage = appliquer(cadre.matrice, centre.map((v, k) => -v * bas + (k === 0 ? mesure.dx : k === 1 ? mesure.dy : 0)));
+    return { echelle: bas, position: cadre.p.map((v, k) => v + decalage[k]), largeurPixels: mesure.largeur, hauteurPixels: mesure.hauteur };
+  }
+  function hasardFixe(graine) {
+    let n = graine >>> 0;
+    return () => { n = n + 0x6D2B79F5 >>> 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function decorPresentation() {
+    if (B.ferroviewDecor) return B.ferroviewDecor.construire();
+    const objets = [], r = hasardFixe(0xFE22013);
+    const objet = (shape, p, s, color, mat = 18, rotation) => objets.push({ shape, p, s, r: rotation || [0, 0, 0], color, mat, outdoor: true, surface: 'object' });
+    objet('box', [0, -.22, 0], [220, .36, 220], [.075, .087, .034], 25);
+    // Courbe bornée du décor privé, avec position et tangente conservées en x = 0.
+    // Route, vibreurs et glissières utilisent tous cet axe ; aucun circuit de course ne change.
+    const axe = x => x < 0 ? -55 * (1 - Math.exp(-((x / 27) ** 2))) : 9 * (Math.sin(x * .025) - x * .025);
+    // Une petite scène de présentation autonome ; elle ne crée ni séance, ni circuit de course.
+    for (let i = 0; i < 72; i++) {
+      const x0 = -90 + i * 2.5, x1 = x0 + 2.5, z0 = axe(x0), z1 = axe(x1), cap = Math.atan2(z1 - z0, x1 - x0);
+      const x = (x0 + x1) / 2, z = (z0 + z1) / 2, longueur = Math.hypot(x1 - x0, z1 - z0);
+      objet('box', [x, -.025, z], [longueur + .08, .05, 10.6], [.095, .088, .076], 21, [0, -cap, 0]);
+      for (const cote of [-1, 1]) {
+        const nx = -Math.sin(cap) * cote, nz = Math.cos(cap) * cote;
+        objet('box', [x + nx * 5.42, .015, z + nz * 5.42], [longueur + .02, .065, .4], i % 2 ? [.59, .11, .065] : [.67, .61, .48], 22, [0, -cap, 0]);
+        if (i % 2 === 0) {
+          objet('box', [x + nx * 7.0, .49, z + nz * 7.0], [longueur * 2 + .1, .26, .075], [.25, .25, .21], 0, [0, -cap, 0]);
+          objet('box', [x + nx * 7.0, .27, z + nz * 7.0], [.11, .7, .14], [.16, .17, .14], 0);
+        }
+      }
+    }
+    for (let i = 0; i < 96; i++) {
+      const x = -65 + r() * 105, cote = i % 2 ? -1 : 1, z = axe(x) + cote * (9.5 + r() * 24);
+      const h = 8 + r() * 10, diametre = 8.0 + r() * 7.0;
+      const pose = { p: [x, h / 2 - .08, z], s: [diametre, h, diametre], r: [0, r() * Math.PI * 2, 0], outdoor: true, surface: 'object' };
+      if (B.botanique?.modeles) {
+        const modeles = B.botanique.modeles(i % 5 ? 'feuillu' : 'conifere', Math.hypot(x, z) < 24 ? 'high' : 'medium', pose,
+          { variante: i % 3, couleur: [.13 + r() * .12, .14 + r() * .12, .032 + r() * .03], ecorce: [.17, .12, .071] });
+        objets.push(...modeles.proche);
+      } else {
+        objet('cylinder', [x, h * .36, z], [.35, h * .72, .35], [.16, .11, .065], 26);
+        objet('foliage', [x, h * .72, z], [diametre, h * .68, diametre], [.16, .22, .065], 27);
+      }
+    }
+    return objets;
+  }
+  function cameraPresentation(ecran, largeur, hauteur) {
+    // Cadre de Conditions issu du candidat FerroView 750afea : la voiture
+    // tient à droite des réglages. La caméra de course reste indépendante.
+    if (ecran === 'conditions') return {
+      pos: [7.627824, 2.304955, 7.064241], yaw: -1.103902, pitch: -.154279, roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
+    // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
+    // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
+    // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
+    const circuit = ecran === 'circuit', reglages = ecran === 'reglages';
+    const pos = circuit ? [5.9, 2.2, 5.1] : reglages ? [9.16624, 1.48823, 3.45020] : [5.50711, .72017, 2.07289];
+    const yaw = circuit ? -.98605104 : reglages ? -1.53661154 : -1.30062185;
+    const pitch = circuit ? -.11690850 : reglages ? -.09212512 : -.00326737;
+    // Le portrait élargit le champ sans déplacer la voiture ni inventer une deuxième pose.
+    return { pos, yaw, pitch, roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
+  }
+  function installer(options = {}) {
+    const racine = options.racine, doc = options.document || globalThis.document;
+    const actif = options.actif === true;
+    const geometrie = G();
+    const mouvementReduit = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const slots = new Map(), libres = Array.from({ length: geometrie.PANNEAUX }, (_, i) => i);
+    const sorties = [], voiture = [];
+    const teintesInitiales = new WeakMap(), posesPneus = new Map(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
+    let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
+    let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
+    let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
+    let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
+    let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
+    const cacheIles = new Map();
+    let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
+    let etatIle = { statut: 'attente', cache: 0 };
+    // Voiture d'exposition : le contrat existant du modèle garde le siège et
+    // le harnais, sans occupant. Cet état appartient uniquement à ce décor.
+    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: true } };
+    function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
+    function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
+    doc?.addEventListener?.('visibilitychange', visibilite);
+    function tenirRotationTrace(temps, visible, figee) {
+      traceFigee = !!figee || !!mouvementReduit?.matches;
+      if (!visible || traceFigee || doc?.hidden) { suspendreRotationTrace(); return; }
+      traceAnimee = true;
+      if (tempsRotationTrace === null || temps < tempsRotationTrace || temps - tempsRotationTrace > 250) {
+        tempsRotationTrace = temps; prochaineRotationTrace = temps + 1000 / 24; return;
+      }
+      if (temps < prochaineRotationTrace) return;
+      rotationTrace = (rotationTrace + (temps - tempsRotationTrace) / 1000 * .19) % (2 * Math.PI);
+      tempsRotationTrace = temps; prochaineRotationTrace = temps + 1000 / 24;
+    }
+    function vue(toile = options.canvas) {
+      const r = toile?.getBoundingClientRect?.() || racine?.getBoundingClientRect?.();
+      return { x: r?.left || 0, y: r?.top || 0, width: r?.width || globalThis.innerWidth || 1672, height: r?.height || globalThis.innerHeight || 941 };
+    }
+    function annulerIle() {
+      if (!travailIle) return;
+      const travail = travailIle; travailIle = null;
+      clearTimeout(travail.delai);
+      try { travail.worker.terminate(); } catch (_) {}
+      try { globalThis.URL.revokeObjectURL(travail.url); } catch (_) {}
+      if (etatIle.statut === 'construction') { circuitIle = null; etatIle = { statut: 'suspendue', cache: cacheIles.size }; }
+    }
+    function demanderIle(c) {
+      if (circuitIle === c || detruit) return;
+      annulerIle(); circuitIle = c; ile = null;
+      if (cacheIles.has(c)) {
+        ile = cacheIles.get(c); cacheIles.delete(c); cacheIles.set(c, ile);
+        etatIle = { statut: 'prete', mode: 'cache', cache: cacheIles.size, ...ile.stats }; revisionIle++; return;
+      }
+      // Les générateurs spécialisés peuvent avoir une étape > 1 s : sans
+      // Worker autorisé, conserver le vrai tracé plutôt que bloquer le menu.
+      if (typeof globalThis.Worker !== 'function' || typeof globalThis.Blob !== 'function' || typeof globalThis.URL?.createObjectURL !== 'function') {
+        etatIle = { statut: 'indisponible', raison: 'Worker local indisponible', cache: cacheIles.size }; return;
+      }
+      codeIle ??= programmeIle(doc);
+      if (!codeIle) { etatIle = { statut: 'indisponible', raison: 'Modules locaux incomplets', cache: cacheIles.size }; return; }
+      let url = null;
+      try {
+        url = globalThis.URL.createObjectURL(new Blob([codeIle], { type: 'text/javascript' }));
+        const worker = new Worker(url, { name: 'bitume-ferroview-terrain' }), travail = { worker, url, delai: null };
+        travailIle = travail; etatIle = { statut: 'construction', mode: 'worker', cache: cacheIles.size };
+        const terminer = (resultat, erreur) => {
+          if (travailIle !== travail || detruit) return;
+          etatIle = erreur ? { statut: 'indisponible', raison: String(erreur), cache: cacheIles.size } : { statut: 'prete' };
+          annulerIle();
+          if (erreur) return;
+          ile = resultat; cacheIles.set(c, ile);
+          while (cacheIles.size > 3) cacheIles.delete(cacheIles.keys().next().value);
+          etatIle = { statut: 'prete', mode: 'worker', cache: cacheIles.size, ...ile.stats }; revisionIle++; cleImage = null;
+        };
+        worker.onmessage = e => terminer(e.data?.ile, e.data?.erreur || (!e.data?.ile && 'Miniature vide'));
+        worker.onerror = e => { e.preventDefault?.(); terminer(null, e.message || 'Préparation du terrain interrompue'); };
+        travail.delai = setTimeout(() => terminer(null, 'Budget de préparation du terrain dépassé'), 10000);
+        worker.postMessage({ circuit: c });
+      } catch (e) {
+        etatIle = { statut: 'indisponible', raison: String(e?.message || e), cache: cacheIles.size };
+        annulerIle(); if (url) globalThis.URL.revokeObjectURL(url);
+      }
+    }
+    function contours() {
+      if (typeof options.contours === 'function') return options.contours() || [];
+      return Array.from(racine?.querySelectorAll?.('[data-fv-volume]') || [], (element, i) => {
+        const r = element.getBoundingClientRect();
+        return { id: element.id || 'fv-' + i, x: r.left, y: r.top, width: r.width, height: r.height, type: element.dataset.fvVolume, element, tyre: element.dataset.fvPneu };
+      });
+    }
+    function descriptor(p, i) {
+      const r = p.rect || p;
+      const x = Number(p.x ?? r.x ?? r.left), y = Number(p.y ?? r.y ?? r.top), width = Number(p.width ?? r.width), height = Number(p.height ?? r.height);
+      if (![x, y, width, height].every(Number.isFinite) || width <= 1 || height <= 1 || p.hidden) return null;
+      return { ...p, id: p.id || p.element?.id || 'fv-' + i, x, y, width, height };
+    }
+    function support(p) {
+      const e = p.element;
+      return p.type === 'panel' || p.type === 'panneau' || e?.tagName === 'FIELDSET' || e?.classList?.contains('fv-decoration') ||
+        e?.getAttribute?.('aria-hidden') === 'true' && !p.etatDelegue;
+    }
+    function selection(p) {
+      if (support(p)) return false;
+      const e = p.element, s = p.state;
+      return p.actif || p.selected || s === 'selected' || s === 'active' || s?.selected || s?.active ||
+        e?.getAttribute?.('aria-selected') === 'true' || e?.getAttribute?.('aria-checked') === 'true' || e?.matches?.(':checked') ||
+        e?.tagName === 'LABEL' && !!e.querySelector?.('input:checked');
+    }
+    function survol(p) {
+      if (support(p)) return false;
+      const e = p.element, s = p.state;
+      return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e &&
+        (e === doc?.activeElement || e.tagName === 'LABEL' && e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
+    }
+    function profondeurPanneau(p, pause, camera, v) {
+      // Chaque couche garde sa projection CSS, mais les commandes passent
+      // réellement devant les supports, eux-mêmes devant les grands fonds.
+      const decoratif = p.element?.getAttribute?.('aria-hidden') === 'true';
+      const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
+      const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
+      const relief = couche >= 3 && survol(p) ? .35 : 0, base = pause ? .115 : 1.8;
+      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), q = 28 / focale;
+      const devant = 1 - q / 2, derriere = (1 + q / 2) * (1 + .52 * q) / devant;
+      // Le liseré entier reste derrière son dos ; les couches gardent 0,5 mm en pause, 5 mm en menu, survol compris.
+      const intervalle = Math.min(3 * devant - 2 * derriere, derriere - .35 * devant);
+      const pas = Math.max(pause ? .005 : .065, (base * (derriere - devant) + (pause ? .0005 : .005)) / Math.max(.2, intervalle));
+      return base + (3 - couche - relief) * pas;
+    }
+    function mettreEnForme(p, renderer, epaisseur, projection) {
+      let slot = slots.get(p.id);
+      if (!slot) {
+        if (!libres.length) throw new RangeError('Budget de volumes FerroView dépassé');
+        slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
+      }
+      const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection]);
+      if (cle !== slot.cle) {
+        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection });
+        renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
+        slot.cle = cle; compteUploads++;
+      }
+      return slot;
+    }
+    function ajouterPanneau(p, renderer, camera, v, liste, pause) {
+      const choisi = selection(p), survole = survol(p), lumineux = choisi || survole;
+      const profondeur = profondeurPanneau(p, pause, camera, v);
+      const f = geometrie.cadre(p, camera, v, profondeur);
+      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 12)));
+      const epaisseur = pixelsEpaisseur * f.unite;
+      const projection = { ratio: pixelsEpaisseur * 2 * Math.tan((camera.fov || 60) * Math.PI / 360) / v.height,
+        x: (p.x + p.width / 2 - (v.x || 0) - v.width / 2) / p.width,
+        y: (v.height / 2 - p.y - p.height / 2 + (v.y || 0)) / p.height };
+      const slot = mettreEnForme(p, renderer, pixelsEpaisseur, projection), forme = geometrie.PREFIXE + 'panneau-' + slot.numero;
+      const cadre = slot.forme.cadre;
+      const poser = (dimensions, distance, color, emissive, partie, effet = null) => {
+        const decalage = appliquer(f.matrice, cadre.centre.map((x, k) => x * dimensions[k]));
+        liste.push({ shape: forme, p: camera.pos.map((x, k) => x + (f.p[k] - x) * distance + decalage[k]),
+          s: dimensions.map((x, k) => x * cadre.taille[k]), r: f.r, mat: 17, color, emissive,
+          overlay: true, outdoor: false, surface: 'object', fvVolume: p.id, fvPartie: partie, ...effet });
+      };
+      // Le contour opaque reste derrière la coque. Chaque recul multiplie
+      // également les dimensions : aucun déplacement de sa silhouette écran.
+      const recul = (1 + .52 * projection.ratio) / (1 - .5 * projection.ratio);
+      const contour = (lumineux ? 2.5 : 2) * f.unite;
+      if (lumineux) {
+        // Deux enveloppes transparentes portent un halo borné, y compris si
+        // la qualité de course coupe le bloom. Le test de profondeur les
+        // masque sous la face et sous les commandes situées devant.
+        for (const [pixels, alpha] of [[10, .035], [5, .075]]) {
+          const distance = recul * 1.008, marge = pixels * f.unite;
+          poser([(f.s[0] + marge * 2) * distance, (f.s[1] + marge * 2) * distance, epaisseur * distance], distance,
+            COULEURS.ambre, 1.1, 'halo', { fx: true, alpha, fog: 0 });
+        }
+      }
+      poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
+        lumineux ? COULEURS.ambre : COULEURS.bord, lumineux ? 2.4 : .04, 'bord');
+      if (lumineux) {
+        const distance = (1 + recul) / 2, coeur = .75 * f.unite;
+        poser([(f.s[0] + coeur * 2) * distance, (f.s[1] + coeur * 2) * distance, epaisseur * distance], distance,
+          [1, .63, .22], 1.6, 'coeur');
+      }
+      // Le grain métrique du cuir devenait des taches à la très petite échelle
+      // de l'overlay. Le satin conserve le pigment et laisse le vrai biseau
+      // dessiner la lumière, sans modifier un shader ni le matériau de course.
+      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, .03, 'face');
+    }
+    function ajouterCurseur(p, renderer, camera, v, liste, pause) {
+      ajouterPanneau(p, renderer, camera, v, liste, pause);
+      const el = p.element, minimum = Number(el?.min) || 0, maximum = Number(el?.max) || 100;
+      const valeur = Number(el?.value ?? p.value ?? minimum);
+      const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
+      const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
+      const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
+      const profondeur = profondeurPanneau(p, pause, camera, v) - (pause ? .002 : .025);
+      if (fraction > 0) {
+        const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
+        const f = geometrie.cadre(rail, camera, v, profondeur);
+        liste.push({ shape: 'bevel', p: f.p, s: [f.s[0], f.s[1], f.unite * 2], r: f.r, mat: 0, color: COULEURS.ambre, emissive: .8, overlay: true, outdoor: true, surface: 'object' });
+      }
+      const rect = { x: x - largeurPoignee / 2, y: p.y - p.height * .035, width: largeurPoignee, height: p.height * 1.07 };
+      const f = geometrie.cadre(rect, camera, v, profondeur - (pause ? .001 : .012));
+      const rotation = geometrie.angles(matriceFois(f.matrice, euler(Math.PI / 2, 0, 0))), epaisseur = f.unite * 9;
+      liste.push({ shape: 'cylinder', p: f.p, s: [f.s[0] + f.unite * 3, epaisseur, f.s[1] + f.unite * 3], r: rotation,
+        mat: 0, color: COULEURS.ambre, emissive: survol(p) ? 1.1 : .6, overlay: true, outdoor: true, surface: 'object' });
+      liste.push({ shape: 'cylinder', p: f.p.map((x, k) => x + f.matrice[2][k] * epaisseur * .13), s: [f.s[0], epaisseur, f.s[1]], r: rotation,
+        mat: 18, color: [.27, .20, .14], emissive: .02, overlay: true, outdoor: true, surface: 'object' });
+    }
+    function ajouterPneu(p, camera, v, liste, pause) {
+      const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
+      const presentation = B.ferroviewPneus?.obtenir(type);
+      const forme = presentation || B.voiture?.ROUES_FORMES?.ar?.[type]?.[0];
+      if (!forme) return;
+      const profondeur = pause ? .105 : 1.7, choisi = !!selection(p);
+      const f = geometrie.cadre(p, camera, v, profondeur);
+      const cle = JSON.stringify([p.x - v.x, p.y - v.y, p.width, p.height, v.width, v.height, camera.fov, profondeur, choisi, !!presentation]);
+      let pose = posesPneus.get(type);
+      if (pose?.cle !== cle) {
+        const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
+        const cx = (v.x || 0) + v.width / 2, cy = (v.y || 0) + v.height / 2;
+        const largeur = p.width * (choisi ? 1.1 : 1.02), hauteur = p.height * (choisi ? .98 : .86);
+        const gauche = (p.x + (p.width - largeur) / 2 - cx) / focale, droite = gauche + largeur / focale;
+        const bas = (cy - p.y - p.height + 2) / focale, haut = bas + hauteur / focale;
+        const sx = (p.x + p.width / 2 - cx) / focale, sy = (bas + haut) / 2;
+        // Trois quarts vers le rayon de vue : la bande reste lisible même au bord de l'écran.
+        const angle = Math.max(.12, Math.min(.48, .5 - .4 * Math.abs(sx)));
+        const rotation = matriceFois(euler(Math.atan2(sy, Math.hypot(1, sx)), -Math.atan(sx), 0),
+          matriceFois(euler(0, -angle, 0), euler(0, 0, -Math.PI / 2)));
+        let g = Infinity, d = -Infinity, b = Infinity, h = -Infinity, z = -Infinity;
+        // Les quatre plans du cadre bornent les vrais sommets ; même échelle sur les trois axes.
+        for (const face of forme.tri) for (let i = 0; i < 3; i++) {
+          const q = appliquer(rotation, face[i].map((x, k) => x * forme.taille[k]));
+          g = Math.min(g, q[0] + gauche * q[2]); d = Math.max(d, q[0] + droite * q[2]);
+          b = Math.min(b, q[1] + bas * q[2]); h = Math.max(h, q[1] + haut * q[2]); z = Math.max(z, q[2]);
+        }
+        const taille = Math.min(profondeur * (droite - gauche) / (d - g), profondeur * (haut - bas) / (h - b), (profondeur - .012) / Math.max(.000001, z));
+        pose = { cle, rotation, taille, x: ((gauche + droite) * profondeur - taille * (g + d)) / 2, y: bas * profondeur - taille * b };
+        posesPneus.set(type, pose);
+      }
+      const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
+      const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
+        emissive: 0, overlay: true, outdoor: true, surface: 'object' };
+      if (presentation) {
+        const pigments = { flanc: [.060, .055, .048], talon: [.075, .065, .050],
+          roulement: [.165, .155, .14], paroi: [.047, .044, .040], fond: [.012, .012, .012] };
+        for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
+          color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
+        if (choisi) {
+          const anneau = B.ferroviewPneus.anneau(), echelle = p.width / 177;
+          const pied = { x: p.x - 12 * echelle, y: p.y + p.height - 32 * echelle,
+            width: p.width + 24 * echelle, height: 32 * echelle };
+          const cercle = geometrie.cadre(pied, camera, v, profondeur * 1.045);
+          liste.push({ shape: anneau.nom, p: cercle.p, s: [cercle.s[0], cercle.s[1], cercle.unite * 1.8], r: cercle.r,
+            mat: 17, color: COULEURS.ambre, emissive: 3, overlay: true, outdoor: false, surface: 'object', fvPneuSelection: type });
+        }
+        return;
+      }
+      const parties = Array.from({ length: type === 'slicks' ? 4 : 5 }, (_, j) =>
+        B.voiture?.FORMES?.[(j === 4 ? 'fond-sculpture-' : 'matiere-pneu-') + 'ar-' + type + '-' + j + '-0']);
+      // Ces formes déjà enregistrées sont une partition du pneu complet : même
+      // repère, mêmes sommets et normales, sans peau supplémentaire ni décalage.
+      // Un catalogue partiel conserve le modèle entier, jamais un pneu troué.
+      if (parties.every(partie => partie?.nom && partie.tri?.length)) {
+        // Sur le slick neuf, les zones du roulement gardent un même pigment :
+        // leurs grandes facettes de couleur ne doivent pas imiter une sculpture.
+        for (let j = 0; j < parties.length; j++) liste.push({ ...rendu, shape: parties[j].nom,
+          color: TEINTES_PNEUS[type === 'slicks' && j > 0 ? 2 : j] });
+      } else liste.push({ ...rendu, shape: forme.nom, color: COULEURS.pneu });
+    }
+    function ajouterTrace(p, renderer, camera, v, liste, circuit) {
+      if (!circuit) return;
+      if (dernierTrace !== circuit) {
+        trace = geometrie.traceCircuit(circuit);
+        for (const partie of ['route', 'bordures', 'socle']) {
+          renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, geometrie.aplatir(trace[partie])); compteUploads++;
+        }
+        dernierTrace = circuit;
+      }
+      const sourceMiniature = circuitIle === circuit ? ile : null;
+      const miniature = sourceMiniature?.presentation || sourceMiniature;
+      ileEnAttente = sourceMiniature;
+      if (miniature && ileChargee !== sourceMiniature) {
+        renderer.updateShape(geometrie.PREFIXE + 'ile-sol', miniature.sol);
+        renderer.updateShape(geometrie.PREFIXE + 'ile-tranche', miniature.tranche);
+        if (sourceMiniature.presentation) for (const partie of ['route', 'bordures', 'socle']) {
+          renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, miniature[partie]); compteUploads++;
+        }
+        ileChargee = sourceMiniature; compteUploads += 2;
+      }
+      const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.58, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      const reduction = sourceMiniature?.presentation ? 1 : sourceMiniature?.reductionTrace || 1;
+      const points = (miniature?.pointsCadrage || miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
+      if (miniature && !miniature.pointsCadrage) {
+        for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
+        for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
+      }
+      const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
+      if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
+      if (miniature) {
+        for (const [partie, mat, color] of [['sol', 25, [.16, .215, .075]], ['tranche', 23, [.17, .15, .12]]])
+          liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+        for (const arbre of miniature.arbres) {
+          const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
+          liste.push({ shape: arbre.shape, p: position.map((x, k) => x + offset[k] * echelle), s: arbre.s.map(x => x * echelle), r: geometrie.angles(matrice),
+            mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
+        }
+      }
+      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 22, [.64, .48, .27]], ['route', 21, [.135, .125, .105]]]) {
+        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+      }
+    }
+    function volumes(renderer, camera, v, liste, circuit, pause, elements) {
+      const presents = new Set(elements.map(p => p.id));
+      for (const [id, slot] of slots) if (!presents.has(id)) { libres.push(slot.numero); slots.delete(id); }
+      panneaux = elements.length;
+      for (const p of elements) {
+        if (p.x + p.width < v.x || p.x > v.x + v.width || p.y + p.height < v.y || p.y > v.y + v.height) continue;
+        if (p.type === 'slider' || p.type === 'curseur') ajouterCurseur(p, renderer, camera, v, liste, pause);
+        else if (p.type === 'tyre' || p.type === 'pneu') ajouterPneu(p, camera, v, liste, pause);
+        else if (p.type === 'circuit') ajouterTrace(p, renderer, camera, v, liste, circuit);
+        else ajouterPanneau(p, renderer, camera, v, liste, pause);
+      }
+    }
+    function conditions(etat) {
+      const k = etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
+      const moment = B.ambiance?.normaliser(k.moment) || k.moment || 'jour';
+      const cle = [saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
+      if (cle === cleConditions) return false;
+      cleConditions = cle;
+      const profil = B.saisons?.profil(saison, 'foret');
+      meteo = B.meteo?.depuisReel(k.mReelle) || B.meteo?.pour(k.meteo) || B.meteo?.initial(0xFE22013, saison) || { pluie: 0, nuage: .12, mouille: 0, eclair: 0 };
+      if (!k.mReelle && k.meteo === 'pluie') meteo.pluie = B.conditionsCourse?.FORCES_PLUIE?.[k.forcePluie] ?? .75;
+      // Le menu présente l'état déjà humide annoncé par la météo choisie ; il
+      // n'avance aucune horloge de course pour obtenir cette chaussée.
+      meteo.mouille = k.mReelle ? meteo.mouille : Math.max(0, Math.min(1, meteo.pluie * .95));
+      meteo.precipitationsNeige = !!(profil?.neige || k.mReelle?.neige);
+      effetMeteo = B.meteo?.ambiance(meteo) || { pluie: meteo.pluie, nuage: meteo.nuage, mouille: meteo.mouille, eclair: 0 };
+      const base = profil && B.saisons?.atmosphere ? B.saisons.atmosphere(profil, AMBIANCE) : { ...AMBIANCE };
+      if (B.ambiance?.creer && B.ambiance?.appliquer) {
+        const ambiance = B.ambiance.creer(base, false);
+        B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
+        environnement = ambiance.atmosphere;
+      } else environnement = base;
+      if (saison !== saisonPresentee && decor && profil && B.saisons?.teinte) {
+        for (const objet of decor) {
+          const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
+          if (!famille) continue;
+          if (!teintesInitiales.has(objet)) teintesInitiales.set(objet, objet.color.slice());
+          const couleur = B.saisons.teinte(profil, famille, teintesInitiales.get(objet), objet.p[0], objet.p[2]);
+          objet.color = B.ferroviewDecor?.teinte(objet, couleur, saison) || couleur;
+        }
+      }
+      saisonPresentee = saison;
+      conditionsPresentees = { saison, moment, meteo: k.meteo || 'aleatoire', forcePluie: k.forcePluie || 'forte', pluie: meteo.pluie, mouille: meteo.mouille, neige: meteo.precipitationsNeige };
+      return true;
+    }
+    function prendre(renderer, etat) {
+      if (!decor) decor = decorPresentation();
+      const change = conditions(etat);
+      if (proprietaire && moteur === renderer) {
+        if (change) renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
+        return;
+      }
+      renderer.setNappes([], { immutable: true }); renderer.setLots([], { immutable: true });
+      renderer.setWorld(decor, [], environnement, { staticBounds: true, immutable: true });
+      renderer.resize(etat.profil?.rendu?.resolution || 'high');
+      moteur = renderer; proprietaire = true;
+    }
+    function precipitations(camera, temps, liste) {
+      if (!(meteo?.pluie > 0)) return;
+      const neige = meteo.precipitationsNeige, nombre = Math.min(192, Math.ceil(40 + meteo.pluie * 152));
+      const axes = geometrie.axes(camera), tan = Math.tan(camera.fov * Math.PI / 360), aspect = largeur / hauteur;
+      for (let i = 0; i < nombre; i++) {
+        let goutte = gouttes[i];
+        if (!goutte) {
+          goutte = { u: grainesPluie(), v: grainesPluie(), distance: 3 + grainesPluie() * 20,
+            objet: { shape: 'box', p: [0, 0, 0], s: [1, 1, 1], r: [.12, 0, -.11], fx: true, alpha: .23, color: [.72, .77, .78], emissive: .1, outdoor: true } };
+          gouttes.push(goutte);
+        }
+        const profondeur = goutte.distance, champ = profondeur * tan;
+        const x = (goutte.u * 2 - 1) * champ * aspect;
+        const phase = ((goutte.v + temps * (neige ? .055 : .48) / (1 + profondeur * .08)) % 1 + 1) % 1;
+        const y = (1 - phase * 2) * champ;
+        const o = goutte.objet;
+        for (let k = 0; k < 3; k++) o.p[k] = camera.pos[k] + axes.forward[k] * profondeur + axes.right[k] * x + axes.up[k] * y;
+        o.shape = neige ? 'sphere' : 'box';
+        o.s[0] = o.s[2] = neige ? .018 : .006;
+        o.s[1] = neige ? .018 : .12 + profondeur * .008;
+        o.alpha = neige ? .54 : .13 + meteo.pluie * .18;
+        liste.push(o);
+      }
+    }
+    function liberer(renderer, restaurer) {
+      annulerIle(); ileEnAttente = ileDessinee = null;
+      if (!proprietaire) return false;
+      proprietaire = false; cleImage = null; suspendreRotationTrace();
+      if (typeof restaurer === 'function') restaurer(renderer || moteur);
+      moteur = null;
+      return true;
+    }
+    function confirmer(renderer, etat = {}) {
+      if (!enAttente || detruit) return;
+      enAttente = false;
+      ileDessinee = ileEnAttente; ileEnAttente = null;
+      if (etat.mode === 'overlay') framesOverlay++; else framesMenu++;
+      erreur = null;
+      if (racine?.dataset) racine.dataset.fvRendu = 'pret';
+    }
+    function frame(etat = {}) {
+      if (!actif || detruit || !etat.renderer || etat.renderer.stats?.contextLost || etat.renderer.stats?.deviceLost) return false;
+      const renderer = etat.renderer, pause = etat.mode === 'overlay';
+      const v = vue(etat.canvas);
+      largeur = v.width; hauteur = v.height; ecran = etat.ecran;
+      pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
+      const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
+      const conditionsVisibles = etat.ecran === 'preparation' && Number(etat.etape) === 1;
+      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : conditionsVisibles ? 'conditions' : etat.ecran, largeur, hauteur);
+      if (!camera) return false;
+      cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
+      try {
+        if (typeof renderer.updateShape !== 'function') throw new Error('Mise à jour des volumes FERRO indisponible');
+        const liste = pause ? etat.objets : sorties;
+        if (!liste) return false;
+        const elements = contours().map(descriptor).filter(Boolean);
+        const traceVisible = !pause && !doc?.hidden && circuitVisible && elements.some(p => p.type === 'circuit');
+        tenirRotationTrace(Number(etat.temps) || 0, traceVisible, etat.traceFigee);
+        if (traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
+        const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
+        const depart = pause ? liste.length : 0;
+        let cle = null;
+        if (!pause) {
+          prendre(renderer, etat);
+          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
+            etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
+            elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.element?.value])]);
+          // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
+          // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
+          if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;
+          liste.length = 0;
+          if (!circuitVisible) {
+            if (!modele && B.voiture) {
+              modele = B.voiture.modele({ couleur: [.82, .055, .025], seconde: [.90, .88, .78], casque: [.90, .85, .73], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
+              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
+              B.ferroviewVoiture?.appliquer(voiture);
+            }
+            liste.push(...voiture);
+          }
+        } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
+        ileEnAttente = null;
+        if (!pause) precipitations(camera, temps, liste);
+        volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
+        meshes = liste.length - depart;
+        enAttente = meshes > 0;
+        if (!pause) {
+          renderer.draw(camera, liste, { time: temps, weather: effetMeteo,
+            shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
+            reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
+            torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false, photo: 1 });
+          confirmer(renderer, { mode: 'menu' });
+          cleImage = cle;
+        }
+        return enAttente || !pause && meshes > 0;
+      } catch (e) {
+        enAttente = false; ileEnAttente = ileDessinee = null; erreur = String(e?.message || e);
+        if (racine?.dataset) delete racine.dataset.fvRendu;
+        if (!fauteSignalee) { console.warn('FerroView : le menu garde son rendu DOM.', erreur); fauteSignalee = true; }
+        return false;
+      }
+    }
+    function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = ileChargee = null; cleImage = null; }
+    function detruire() {
+      detruit = true; sorties.length = voiture.length = 0; slots.clear(); posesPneus.clear(); decor = modele = trace = null;
+      doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
+      etatIle = { statut: 'detruite', cache: 0 };
+      if (racine?.dataset) delete racine.dataset.fvRendu;
+    }
+    function stats() {
+      return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 + (B.ferroviewPneus?.compter().formes || 0) + (B.ferroviewDecor?.BUDGET.formesPrivees || 0) + (B.ferroviewVoiture?.compter?.().formes || 0) : 0, uploads: compteUploads,
+        ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
+        ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
+          diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
+    }
+    return { frame, confirmer, liberer, invalider, detruire, stats };
+  }
+  B.ferroviewScene = { installer, programmeIle, cadrerMiniature, cameraPresentation };
+})(globalThis.BITUME = globalThis.BITUME || {});

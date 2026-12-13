@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "date_utc": "2026-12-13T16:51:08.410217+00:00",
+  "portee": "fidelite_des_pixels_uniquement_pas_validation_des_interactions_ni_du_materiel",
+  "critere": {
+    "mode": "strict_rgb",
+    "tolerance": 0,
+    "taille": [
+      1672,
+      941
+    ],
+    "redimensionnement": false,
+    "masque": false
+  },
+  "manifeste": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references.json",
+  "captures": "/home/runner/work/bitume/bitume/qualification-ferroview/captures",
+  "ecrans": [
+    {
+      "id": "accueil",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/01-accueil.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/01-accueil.png",
+      "valide": false,
+      "sha256_reference": "62e3a18c1c3c3bd5dd4429b63fa47482a4c02bd7c7da721d76969056bc54b7bf",
+      "erreur": "[Errno 2] No such file or directory: 'qualification-ferroview/captures/01-accueil.png'"
+    },
+    {
+      "id": "circuit",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/02-circuit.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/02-circuit.png",
+      "valide": false,
+      "sha256_reference": "e7a555ce0418dc4ee2cbf4ff6e264529740c1998299b8d12563e58de5283f13b",
+      "erreur": "[Errno 2] No such file or directory: 'qualification-ferroview/captures/02-circuit.png'"
+    },
+    {
+      "id": "pilotage",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/03-pilotage.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/03-pilotage.png",
+      "valide": false,
+      "sha256_reference": "8ea2a0377a31a69b761addce07eaccf465bbe524eaeeb9fafb5a7ece181d3d45",
+      "erreur": "[Errno 2] No such file or directory: 'qualification-ferroview/captures/03-pilotage.png'"
+    },
+    {
+      "id": "conditions",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/04-conditions.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/04-conditions.png",
+      "valide": false,
+      "sha256_reference": "3d1b9ec5f7f1d8ea7e8f4fa9cb1663d8d83676374907a11fbd6121667a0376bd",
+      "erreur": "[Errno 2] No such file or directory: 'qualification-ferroview/captures/04-conditions.png'"
+    },
+    {
+      "id": "pause",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/05-pause.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/05-pause.png",
+      "valide": false,
+      "sha256_reference": "50fecd13f61f1aa6a2fe609c6371027123d7ac5e0fadfd642f0b0ae20cb4c437",
+      "erreur": "[Errno 2] No such file or directory: 'qualification-ferroview/captures/05-pause.png'"
+    }
+  ],
+  "erreurs": [
+    "accueil : [Errno 2] No such file or directory: 'qualification-ferroview/captures/01-accueil.png'",
+    "circuit : [Errno 2] No such file or directory: 'qualification-ferroview/captures/02-circuit.png'",
+    "pilotage : [Errno 2] No such file or directory: 'qualification-ferroview/captures/03-pilotage.png'",
+    "conditions : [Errno 2] No such file or directory: 'qualification-ferroview/captures/04-conditions.png'",
+    "pause : [Errno 2] No such file or directory: 'qualification-ferroview/captures/05-pause.png'"
+  ],
+  "valide": false,
+  "sha256_manifeste": "6eb194f26958d6432691c325e1dab926202593c1152f8595ce3f62e1116d4731",
+  "provenance_capture": {
+    "fichier": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/captures.json",
+    "sha256": "3a944016596e98bf614c3318fcbd91205e193dc07aaca68c2487f5c562cccc6a",
+    "verdict_capture": "non_qualifie",
+    "html": {
+      "fichier": "/home/runner/work/bitume/bitume/dist/bitume.html",
+      "sha256": "fe9736a8d9ed821ebfc454e0cc05c05f7a9fb3640ef3cf23b911a7fabf8fc632",
+      "octets": 20001807,
+      "git": {
+        "racine": "/home/runner/work/bitume/bitume",
+        "commit": "7765ad1d8ed13a5b2c347abb2243ffd0728abe27",
+        "branche": "",
+        "modifications": [
+          "?? qualification-ferroview/"
+        ]
+      }
+    },
+    "backend": {
+      "nom": "webgpu",
+      "devicePresent": true,
+      "contextePresent": true,
+      "adaptateur": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "description": "google swiftshader",
+      "logicielDetecte": true,
+      "perteDevice": true,
+      "erreurs": [],
+      "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    }
+  },
+  "verdict": "entrees_invalides",
+  "code_sortie": 2
+}

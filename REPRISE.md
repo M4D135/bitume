@@ -1,5 +1,74 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — FerroView : reconstruction d’ensemble en qualification
+
+Suite au refus explicite de la fidélité de 0.2.475, un nouveau candidat reprend
+les volumes/biseaux, les matières et contours lumineux, le décor forestier privé,
+le cadrage de Conditions, les quatre pneus exposés et la livrée d’exposition.
+Le contrat reste zéro pixel RGB différent sur les cinq références 1672 × 941.
+Les captures du nouveau HTML sont à recevoir : aucune validation visuelle acquise.
+Rapport : `docs/design/ferroview-20261213/rapports/06-fidelite/RAPPORT.md`.
+Branche isolée `agent/ferroview-menus-suite-7fa23c64`, sans fusion ni mise en production.
+
+## 13 décembre 2026 — FerroView : pneus de Pause reçus en 0.2.475
+
+La branche de test `agent/ferroview-menus-suite-7fa23c64` porte le HTML
+`4d2dbd9caf603fdc35da04b2cacf985a90b54df0` (source `1511a9b`). Le
+[run 49151049516](https://github.com/M4D135/bitume/actions/runs/49151049516)
+livre cinq PNG valides et 85 contrôles réussis. Les quatre pneus présentent leur
+roulement, restent dans leur emplacement et se distinguent ; Pluie sélectionné
+grandit. Le patchwork de Slicks apparu en 0.2.474 est supprimé en 0.2.475.
+
+Les quatre autres menus sont identiques octet pour octet à 0.2.474. Pause en
+Légère : physique figée 35,8086 s, pneus au prochain arrêt et reprise vérifiés.
+Les 16 contrôles de géométrie et 4 contrôles UI passent, 35 modules FERRO vérifiés.
+Les quatre pneus de présentation utilisent 19 instances et 25 904 triangles ;
+leur coût matériel reste à mesurer. Les roues de course sont conservées.
+
+La comparaison stricte refuse encore les cinq vues : matière, motifs et scène
+restent différents des maquettes. Cette étape seule fait échouer la CI ; les
+références et le critère ne sont pas modifiés. Aucune fusion ni mise en production.
+Rapport : `docs/design/ferroview-20261213/rapports/05-pneus/RAPPORT.md`.
+
+## 13 décembre 2026 — FerroView : cinq captures et Pause qualifiée en Légère
+
+Le run [49146008325](https://github.com/M4D135/bitume/actions/runs/49146008325)
+sur `ec8242d` (0.2.471) livre les cinq PNG et 85 contrôles fonctionnels réussis.
+Auto est conservé pour les quatre menus, Légère choisie par la vraie UI pour
+Pause, définition Native partout. Départ en 72,256 s sur SwiftShader, overlay
+Pause observé avec physique figée, pneus au prochain arrêt et reprise contrôlés.
+Le comparateur strict refuse toujours les cinq images (`different_rgb`) ; la CI
+rouge correspond à cette différence, pas à un échec du parcours.
+Le candidat 0.2.472 affine les supports décoratifs, présente la voiture
+d'exposition sans occupant et montre davantage les bandes de roulement des
+pneus de Pause ; images à recevoir. Branche isolée
+`agent/ferroview-menus-suite-7fa23c64`, sans fusion ni mise en ligne.
+Rapport courant : `docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
+
+## 13 décembre 2026 — suite FerroView : preuves reçues et banc Pause corrigé
+
+Branche isolée `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117` (0.2.470).
+Le run [49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942) donne
+quatre PNG valides ; voiture recadrée, île agrandie, halos visibles. Fidélité toujours
+refusée. Conditions finit à 556 s ; l'arrêt global à 600 s ne laisse que 43 s au
+départ, donc cet essai ne conclut pas sur Pause en Légère. La suite donne son délai
+complet au départ, conserve sa progression et renforce les preuves d'overlay/gel.
+Elle corrige les bordures rétractées par la perspective et la sélection propagée
+aux panneaux parents. Rapport : `docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
+Images du nouveau candidat encore attendues. Aucune fusion ni mise en ligne.
+
+## 13 décembre 2026 — essai FerroView isolé, quatre vues obtenues et nouvelle comparaison en cours
+
+Cette entrée ne concerne que `agent/ferroview-menus-validation-20261213`, issue de `b54499a`.
+Le run [49140739257](https://github.com/M4D135/bitume/actions/runs/49140739257) a livré Accueil,
+Circuit, Pilotage et Conditions en 1672 × 941. L'île est devenue lisible ; aucune vue ne passe
+le comparateur strict. Pause manque : le chargement de la course dépasse 120 s après création
+de la séance. Le candidat reprend cadrages, courbes/biseaux, île et forêt de présentation ;
+le banc garde Auto pour les quatre menus puis choisit Légère par la vraie UI avant la pause.
+État détaillé : `docs/design/ferroview-20261213/rapports/03-reprise/RAPPORT.md`.
+Les autres branches, les données de course et les modules FERRO verrouillés sont conservés.
+Aucune fusion ni publication du site.
+
 ## 12 décembre 2026, BITUME 0.2.466 en production — bordure du sol (0.2.465) et asphalte/densité faune-flore (0.2.466)
 
 Deux vagues relayées par Codex (Mac) le 12/12, intégrées dans l'ordre qu'il a donné.

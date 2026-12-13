@@ -143,6 +143,12 @@ MODULES = [
     'conditions-course.js',
     'navigation-menu.js',
     'menu-arcade.js',  # écrans arcade, vrai tracé XYZ et aperçu 2D à cadence bornée
+    'ferroview-voiture.js',  # livrée privée de présentation, géométrie des voitures de course conservée
+    'ferroview-pneus.js',  # modèles exposés seulement dans le menu, aucune modification des roues de course
+    'ferroview-decor.js',  # scène forestière privée des menus, enregistrement avant create
+    'ferroview-geometrie.js',  # géométrie des menus 3D ; enregistrement activé uniquement par ?menus=ferroview
+    'ferroview-ui.js',  # véritables commandes DOM, coordonnées communes avec les volumes FERRO
+    'ferroview-scene.js',  # présentation 3D expérimentale des cinq maquettes approuvées
     'banc-configuration.js', 'autoconfig.js',
     'commandes-volant.js',
     'commandes-manette.js',  # affectations analogiques indépendantes de chaque joueur
@@ -202,7 +208,9 @@ def main():
     import subprocess,sys
     subprocess.run([sys.executable,str(ICI/'tools/check-ferro-lock.py'),str(ICI)],check=True)
     gabarit = (SRC / 'index.html').read_text(encoding='utf-8')
-    style = (SRC / 'style.css').read_text(encoding='utf-8')
+    styles = {nom: (SRC / nom).read_text(encoding='utf-8')
+              for nom in ('style.css', 'ferroview-ui.css')}
+    style = '\n'.join(styles.values())
     sources = {nom: (SRC / nom).read_text(encoding='utf-8') for nom in MODULES}
     if sources['herbier-wasm.js'].count('__BITUME_HERBIER_WASM__') != 1:
         raise SystemExit('Point d’insertion du noyau de découpe introuvable ou ambigu')
@@ -246,7 +254,7 @@ def main():
         'raw': len(octets),
         'gzip': len(gzip.compress(octets, 9, mtime=0)),
         'sha256': hashlib.sha256(octets).hexdigest(),
-        'sources': {nom: len(code.encode('utf-8')) for nom, code in {**sources, 'index.html': gabarit, 'style.css': style}.items()},
+        'sources': {nom: len(code.encode('utf-8')) for nom, code in {**sources, 'index.html': gabarit, **styles}.items()},
     }
     (ICI / 'SIZE.json').write_text(json.dumps(taille, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(f"CONSTRUIT  {DIST / 'bitume.html'}  version {version}, {taille['raw']} octets, {taille['gzip']} compressés, sha256 {taille['sha256'][:16]}")

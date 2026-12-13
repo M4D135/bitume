@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "date": "2026-12-13",
+  "status": "references_approuvees_rendu_non_valide",
+  "width": 1672,
+  "height": 941,
+  "deviceScaleFactor": 1,
+  "comparison": {
+    "mode": "strict_rgb",
+    "tolerance": 0,
+    "resize": false,
+    "mask": false
+  },
+  "screens": [
+    {
+      "id": "accueil",
+      "file": "references/01-accueil.png",
+      "sha256": "62e3a18c1c3c3bd5dd4429b63fa47482a4c02bd7c7da721d76969056bc54b7bf"
+    },
+    {
+      "id": "circuit",
+      "file": "references/02-circuit.png",
+      "sha256": "e7a555ce0418dc4ee2cbf4ff6e264529740c1998299b8d12563e58de5283f13b"
+    },
+    {
+      "id": "pilotage",
+      "file": "references/03-pilotage.png",
+      "sha256": "8ea2a0377a31a69b761addce07eaccf465bbe524eaeeb9fafb5a7ece181d3d45"
+    },
+    {
+      "id": "conditions",
+      "file": "references/04-conditions.png",
+      "sha256": "3d1b9ec5f7f1d8ea7e8f4fa9cb1663d8d83676374907a11fbd6121667a0376bd"
+    },
+    {
+      "id": "pause",
+      "file": "references/05-pause.png",
+      "sha256": "50fecd13f61f1aa6a2fe609c6371027123d7ac5e0fadfd642f0b0ae20cb4c437"
+    }
+  ]
+}
