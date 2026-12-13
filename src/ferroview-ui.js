@@ -380,7 +380,9 @@
       const pret = $('p-conditions-etat');
       attribut(pret, 'data-fv-discret', !pret?.textContent || /^(Conditions prêtes|Conditions choisies|Prêt)/.test(pret.textContent) ? 'true' : null);
       for (const label of racine.querySelectorAll('[data-fv-volume]')) {
-        const choix = label.querySelector?.('input[type="radio"],input[type="checkbox"]');
+        // Seul le label porte l'état de son choix ; un groupe contient aussi
+        // des radios cochés, sans être lui-même une commande sélectionnée.
+        const choix = label.tagName === 'LABEL' ? label.querySelector?.('input[type="radio"],input[type="checkbox"]') : null;
         if (choix) attribut(label, 'data-fv-active', choix.checked ? 'true' : null);
       }
     }
@@ -402,11 +404,15 @@
             spec.contourDimensions = cle;
           }
         }
-        const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
+        const radio = element.tagName === 'LABEL' ? element.querySelector('input[type="radio"],input[type="checkbox"]') :
+          (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
         const commande = spec.stateSource || element;
         const actif = commande.dataset.fvActive === 'true' || commande.getAttribute('aria-selected') === 'true' || commande.getAttribute('aria-pressed') === 'true' || commande.getAttribute('aria-checked') === 'true' || !!radio?.checked;
         const interaction = spec.stateSource || (spec.type === 'tyre' ? element.closest('label') || element : element);
-        const survol = interaction.matches(':hover') || interaction === documentActif || interaction.contains(documentActif);
+        const interactive = !!spec.stateSource || spec.type === 'tyre' || /^(BUTTON|LABEL|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(interaction.tagName) ||
+          ['button', 'tab', 'checkbox', 'radio', 'switch', 'slider'].includes(interaction.getAttribute('role'));
+        const focus = interactive && (interaction === documentActif || interaction.contains(documentActif));
+        const survol = interactive && (interaction.matches(':hover') || focus);
         let y = r.top, hauteur = r.height;
         if (spec.faceBasse) { hauteur = Math.min(r.height, 60 * (r.width / 220)); y = r.bottom - hauteur; }
         const points = spec.points?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
@@ -416,7 +422,7 @@
         resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
           width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
           points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 12),
-          state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
+          state: { active: actif, hover: survol, focus, disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });
       }
       return resultat;

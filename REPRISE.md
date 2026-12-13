@@ -1,3 +1,12 @@
+## FerroView — réception des images et seconde correction du 13 décembre 2026
+
+Branche isolée `agent/ferroview-menus-validation-20261213`. HTML d88d117 (0.2.470)
+capturé dans run 49143496942 : quatre vues natives valides, fidélité refusée ; Pause
+absente car plafond global 600 s après 556 s de menus. Correctif suivant : halos
+réservés aux commandes, filet recadré à sa profondeur, caméra Conditions distincte,
+budget global 900 s avec suivi de chargement sauvegardé. Délai par chargement 120 s
+inchangé. Résultats dans `docs/design/ferroview-20261213/rapports/03-reprise/RAPPORT.md`.
+
 # BITUME — reprise courte
 
 ## 13 décembre 2026 — essai FerroView isolé, quatre vues obtenues et nouvelle comparaison en cours

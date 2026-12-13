@@ -112,10 +112,12 @@
     // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
     // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
-    const circuit = ecran === 'circuit', reglages = ecran === 'reglages';
-    const pos = circuit ? [5.9, 2.2, 5.1] : reglages ? [9.16624, 1.48823, 3.45020] : [5.50711, .72017, 2.07289];
-    const yaw = circuit ? -.98605104 : reglages ? -1.53661154 : -1.30062185;
-    const pitch = circuit ? -.11690850 : reglages ? -.09212512 : -.00326737;
+    const circuit = ecran === 'circuit', reglages = ecran === 'reglages', conditions = ecran === 'conditions';
+    // Conditions réserve le tiers droit à la voiture ; reprendre le cadrage
+    // d'accueil la plaçait sous les choix de saison et de météo.
+    const pos = circuit ? [5.9, 2.2, 5.1] : reglages ? [9.16624, 1.48823, 3.45020] : conditions ? [7.93675, 1.23565, 2.98742] : [5.50711, .72017, 2.07289];
+    const yaw = circuit ? -.98605104 : reglages ? -1.53661154 : conditions ? -1.47749845 : -1.30062185;
+    const pitch = circuit ? -.11690850 : reglages ? -.09212512 : conditions ? -.06838556 : -.00326737;
     // Le portrait élargit le champ sans déplacer la voiture ni inventer une deuxième pose.
     return { pos, yaw, pitch, roll: 0,
       fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
@@ -216,11 +218,16 @@
     function selection(p) {
       const e = p.element, s = p.state;
       return p.actif || p.selected || s === 'selected' || s === 'active' || s?.selected || s?.active ||
-        e?.getAttribute?.('aria-selected') === 'true' || e?.getAttribute?.('aria-checked') === 'true' || e?.matches?.(':checked') || !!e?.querySelector?.('input:checked');
+        e?.getAttribute?.('aria-selected') === 'true' || e?.getAttribute?.('aria-checked') === 'true' || e?.matches?.(':checked') ||
+        e?.tagName === 'LABEL' && !!e.querySelector?.('input:checked');
     }
     function survol(p) {
-      const e = p.element, s = p.state;
-      return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
+      const pneu = p.type === 'tyre' || p.type === 'pneu';
+      const e = p.stateSource || (pneu ? p.element?.closest?.('label') || p.element : p.element), s = p.state;
+      const interactive = !!p.stateSource || pneu || /^(BUTTON|LABEL|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e?.tagName) ||
+        ['button', 'tab', 'checkbox', 'radio', 'switch', 'slider'].includes(e?.getAttribute?.('role'));
+      return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || interactive && e &&
+        (e === doc?.activeElement || e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
     }
     function profondeurPanneau(p, pause) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
@@ -250,10 +257,13 @@
       const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
       const profondeur = profondeurPanneau(p, pause);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseur = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
-      const contour = (choisi ? 3.2 : survole ? 2.2 : 1.2) * f.unite;
-      const devant = f.matrice[2];
-      liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
+      const epaisseurPixels = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8)));
+      const epaisseur = epaisseurPixels * f.unite, contour = choisi ? 3.2 : survole ? 2.2 : 1.2;
+      // Le contour conserve son débord en pixels même derrière la face. Reculer
+      // seulement son centre le rétrécissait par perspective : sur les grandes
+      // bandes, le filet de 1,2 px disparaissait par morceaux dans la face.
+      const bord = geometrie.cadre({ x: p.x - contour, y: p.y - contour, width: p.width + contour * 2, height: p.height + contour * 2 }, camera, v, profondeur + epaisseur * .23);
+      liste.push({ shape: forme, p: bord.p, s: [bord.s[0], bord.s[1], epaisseurPixels * bord.unite], r: bord.r,
         mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 4.2 : survole ? 2.0 : .04, overlay: true, outdoor: true, surface: 'object' });
       liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
         color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
@@ -433,7 +443,8 @@
       largeur = v.width; hauteur = v.height; ecran = etat.ecran;
       pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
       const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
-      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : etat.ecran, largeur, hauteur);
+      const vuePresentation = circuitVisible ? 'circuit' : etat.ecran === 'preparation' && Number(etat.etape) === 1 ? 'conditions' : etat.ecran;
+      const camera = pause ? etat.camera : cameraPresentation(vuePresentation, largeur, hauteur);
       if (!camera) return false;
       cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
       try {

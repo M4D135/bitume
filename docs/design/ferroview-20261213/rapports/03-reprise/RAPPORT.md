@@ -71,3 +71,58 @@ performance n'est annoncée sur la seule base de ces contrôles. La voiture, le 
 la typographie et certains états de la maquette comportent encore des écarts connus.
 Le vrai bouton Actualiser reste masqué en mode entièrement Manuel, conformément au jeu.
 Les plages natives des curseurs et les vrais circuits voisins sont conservés.
+
+
+## Réception du candidat ddbb1b4 / HTML d88d117
+
+[Run 49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942),
+[artefact 16689033351](https://github.com/M4D135/bitume/actions/runs/49143496942/artifacts/16689033351).
+Version de test 0.2.470 ; HTML SHA-256
+`e511ac8f49af8d495fbbfadb4dc657932c8bc60ef052589efd0d84c1bd46a662`.
+Les quatre PNG sont bruts, 1672 × 941, DPR 1, et leurs contrôles d'état passent.
+
+| Vue | Erreur absolue RGB moyenne / 255 | Temps de capture achevée depuis lancement |
+|---|---:|---:|
+| Accueil | 50,0449 | 104,661 s |
+| Circuit | 45,8038 | 199,602 s |
+| Pilotage | 39,2119 | 408,021 s |
+| Conditions | 47,5423 | 556,488 s |
+| Pause | Absente | — |
+
+Le cadrage de la voiture est maintenant entièrement visible à l'accueil. L'aperçu de
+Pilotage est mieux placé. La miniature occupe environ 1 108 × 473 pixels projetés,
+avec 87 arbres conservés après dégagement de la chaussée et un relief plus lisse.
+Sa source contient toujours les mêmes 128 arbres. Le rendu n'est pas conforme aux
+références : île encore trop nue, socle épais, forêt et matières éloignées du concept.
+Les quatre vues échouent toujours au critère exact ; Conditions régresse en erreur
+moyenne et mérite une correction spécifique de sa composition.
+
+Cette fois, le banc a été arrêté à sa limite totale de 600 secondes. Les quatre menus
+avaient consommé 556,488 secondes ; le profil Légère a été confirmé à 556,854 secondes.
+Il ne restait qu'environ 43 secondes pour le départ. Ce résultat ne prouve pas un second
+dépassement du délai de chargement de 120 secondes. Le processus tué n'a pas permis
+l'observation finale ; on ne peut attribuer ces 43 secondes à une phase précise.
+Les trois curseurs n'ont pris que 0,27 seconde. Les attentes de rendu et les captures
+représentent le principal coût de ce parcours sur SwiftShader.
+
+## Corrections préparées après ces images
+
+- La sélection d'un radio n'éclaire plus tous ses conteneurs. Les groupes Saison,
+  Moment, Météo, Tours et Rivaux gardent leur matière ; le vrai choix et son label
+  portent leur sélection. Le focus clavier d'un champ n'éclaire plus son groupe.
+- Le filet derrière chaque face a son propre cadrage projeté. Le simple recul de
+  son centre rétrécissait son contour : sur une bande de 1 200 × 160 pixels, le
+  débord prévu de 1,2 pixel devenait négatif jusqu'à −2,41 pixels. La nouvelle
+  projection donne un débord uniforme de 1,202 pixel sur les quatre coins.
+- Conditions reçoit sa propre caméra : projection calculée de la voiture vers
+  x = 997–1 645, y = 394–654, pour libérer les choix à gauche. Accueil et Pilotage
+  conservent les cadrages constatés sur leurs captures.
+- Le budget total de capture passe à 900 secondes, au vu des 556 secondes mesurées
+  pour les quatre menus. Le délai par chargement reste 120 secondes. Le chargement
+  est observé toutes les 12 secondes, une seule lecture à la fois. Le rapport et
+  les dernières observations sont sauvegardés avant un arrêt forcé. Aucun réglage
+  interne du jeu, aucune attente GPU et aucun critère de comparaison n'est court-circuité.
+
+La tentative de navigateur distant affiche « Rendu 3D indisponible » : elle ne fournit
+pas un backend de remplacement. Aucun résultat Mac ni GPU matériel n'en est déduit.
+Le candidat suivant doit encore fournir les cinq PNG et le contrôle réel de reprise.

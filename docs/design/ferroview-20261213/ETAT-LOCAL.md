@@ -1,3 +1,11 @@
+## Réception la plus récente — d88d117
+
+Quatre PNG bruts valides reçus du [run 49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942).
+Fidélité toujours refusée. Pause manque : plafond total de 600 s atteint après
+556,488 s de menus, sans avoir laissé les 120 s de chargement. Le candidat suivant
+corrige les halos des groupes, le contour projeté, le cadrage Conditions et le budget
+avec sauvegarde périodique du diagnostic. Voir le [rapport](rapports/03-reprise/RAPPORT.md).
+
 # FerroView — état local et qualification en attente
 
 Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-validation-20261213`, depuis `b54499a`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/03-reprise/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.

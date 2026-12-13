@@ -80,3 +80,14 @@ python3 tools/qualification/ferroview-comparer.py --self-test \
 ```
 
 Cet autotest crée des **copies synthétiques temporaires**, sans ouvrir le jeu : identiques acceptées ; variation de 1 dans un canal d’un pixel, largeur diminuée de 1, capture manquante, original altéré et manifeste falsifié refusés. Ce résultat valide la logique du comparateur, **pas le rendu runtime**. Les copies synthétiques ne doivent jamais être présentées comme des captures du jeu.
+
+
+### Budget global après le run 49143496942
+
+Le défaut du banc est maintenant de 900 000 ms (15 minutes), avec 120 000 ms par
+chargement inchangés. Les quatre menus du run d88d117 ont pris 556,488 secondes ;
+l'ancien plafond de 600 secondes interrompait le départ avant son délai propre.
+Un suivi borné du chargement toutes les 12 secondes conserve l'étape, la séance et
+le profil effectifs. Les rapports sont remplacés atomiquement avant un arrêt forcé.
+Cette borne supplémentaire ne modifie ni la scène, ni les attentes GPU, ni le
+verdict de fidélité. Le job CI conserve sa borne extérieure de 20 minutes.
