@@ -3894,6 +3894,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // les emprises du mobilier, avant que les lots d'herbe ne soient ajoutés.
     const bosquets = organique && options.vegetation === true && B.bosquets && vegetationQualite !== 'off'
       ? B.bosquets.construire(c, terrain, lots, interroger, ecologie, saison, vegetationQualite, { progressif: options.decorProgressif === true, decorCinema, horizon: horizonMode }) : [];
+    if (B.lisiereRoute && organique && options.vegetation === true && vegetationQualite !== 'off')
+      for (const lot of B.lisiereRoute.construire(c, terrain, lots, interroger, lim, saison, vegetationQualite)) bosquets.push(lot);
     yield 'bosquets';
     if (B.forets && organique && options.vegetation === true && vegetationQualite !== 'off') {
       const forets = yield* B.forets.construireEtapes(c,terrain,lots,interroger,saison,{vegetationQualite},cadence);
