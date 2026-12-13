@@ -1832,7 +1832,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #o-moment { left: -64px; top: 397px; width: 1068px; height: 161px; }
 #jeu[data-fv-layout="large"] #o-meteo { left: -65px; top: 544px; width: 1015px; height: 223px; }
 #jeu[data-fv-layout="large"] #o-saison legend { left: 252px; top: 55px; }
-#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 215px; font-size: 33px; line-height: 1.05; }
+#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 190px; font-size: 33px; line-height: 1.05; }
 #jeu[data-fv-layout="large"] #o-meteo legend { left: 268px; top: 53px; font-size: 39px; }
 #jeu[data-fv-layout="large"] #o-saison legend .fv-icone,
 #jeu[data-fv-layout="large"] #o-moment legend .fv-icone,
@@ -2019,6 +2019,27 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 @media (prefers-reduced-motion: reduce) {
   #jeu[data-fv-ui="oui"] .fv-ecran *, #jeu[data-fv-ui="oui"] .fv-ecran *::before, #jeu[data-fv-ui="oui"] .fv-ecran *::after { animation: none; transition: none; }
 }
+
+/* Une fois les vrais volumes dessinés, le focus suit leur contour 3D.
+   Avant ce premier dessin, les contours DOM restent le repli accessible. */
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume]:hover,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume]:focus-visible,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume]:has(input:focus-visible),
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume] input:focus-visible + span,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume] input:focus + span,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"]:focus-visible,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #p-conditions label:has(input:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* L'inclinaison porte seulement les glyphes, jamais les rectangles de picking
+   ni les coordonnées communes du volume et de sa commande. */
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-libelle { transform: rotate(-7deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] .mode-libelle { transform: rotate(-6deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] .mode-libelle { transform: rotate(-2deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] .mode-libelle { transform: rotate(4deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] .mode-libelle { transform: rotate(8deg); }
 </style>
 <main id="jeu" data-ecran="chargement" data-carte="oui" data-carte-position="bas-gauche" data-carte-taille="normale">
   <div id="vue-course">
@@ -2115,7 +2136,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   <!-- Écran titre -->
   <section id="titre" class="ecran titre arcade-titre" hidden>
     <div class="marque">
-      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.475">V0.2.475</b>
+      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.476">V0.2.476</b>
     </div>
     <a class="signature" href="https://bitume.estrasse.fr/" download="BITUME.html" title="Télécharger BITUME"><img class="signature-avatar" src="data:image/jpeg;base64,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" alt="" />m4d135</a>
     <div id="titre-section" hidden><button type="button" class="retour" data-ouvrir-titre="accueil" aria-label="Retour au menu principal">←</button><h2 id="titre-section-nom"></h2></div>
@@ -117253,6 +117274,574 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
 })(globalThis.BITUME = globalThis.BITUME || {});
 </script>
 <script>
+// ---- ferroview-voiture.js ----
+/* BITUME — livrée du seul véhicule d'exposition FerroView. */
+(function (B) {
+  'use strict';
+
+  // Aucun maillage ni enregistrement au chargement du module. Le branchement
+  // FerroView appelle enregistrer avant la création du renderer principal.
+  const COUPE_NEZ = 1.60;
+  const ROUGE = 'fv-voiture-goutte-rouge', BLANC = 'fv-voiture-nez-blanc';
+  let preparation = null, registres = null, traitees = null;
+
+  function lineaire(couleur) {
+    return couleur.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  }
+  function aireDouble(a, b, c) {
+    const u = b.map((v, k) => v - a[k]), v = c.map((w, k) => w - a[k]);
+    return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+  }
+  function partager(forme) {
+    // Deux couleurs sur UNE peau : les triangles traversant la limite sont
+    // découpés, sans doublure, décalage, bouchon ni modification de silhouette.
+    // Les deux formes gardent le repère normalisé et les dimensions d'origine.
+    const plan = (COUPE_NEZ - forme.centre[0]) / forme.taille[0];
+    const rouge = [], blanc = [], intersections = new Map();
+    function croisement(a, b) {
+      // Un ordre canonique donne exactement le même point et la même normale
+      // aux deux couleurs et aux deux faces voisines d'une arête lissée.
+      const ka = JSON.stringify([a.p, a.n]), kb = JSON.stringify([b.p, b.n]);
+      const cle = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+      if (intersections.has(cle)) return intersections.get(cle);
+      const u = ka < kb ? a : b, v = ka < kb ? b : a;
+      const t = (plan - u.p[0]) / (v.p[0] - u.p[0]);
+      const p = u.p.map((x, k) => x + (v.p[k] - x) * t);
+      p[0] = plan;
+      const n = u.n.map((x, k) => x + (v.n[k] - x) * t);
+      const longueur = Math.hypot(...n);
+      if (longueur > 0) for (let k = 0; k < 3; k++) n[k] /= longueur;
+      const sommet = { p, n };
+      intersections.set(cle, sommet);
+      return sommet;
+    }
+    function couper(poly, devant) {
+      const resultat = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const dedansA = devant ? a.p[0] >= plan : a.p[0] <= plan;
+        const dedansB = devant ? b.p[0] >= plan : b.p[0] <= plan;
+        if (dedansA) resultat.push(a);
+        if (dedansA !== dedansB) resultat.push(croisement(a, b));
+      }
+      return resultat;
+    }
+    function ajouter(poly, destination) {
+      for (let i = 1; i + 1 < poly.length; i++) {
+        const a = poly[0], b = poly[i], c = poly[i + 1];
+        if (aireDouble(a.p, b.p, c.p) > 1e-14) destination.push([a.p, b.p, c.p, a.n, b.n, c.n]);
+      }
+    }
+    for (const face of forme.tri) {
+      const poly = [0, 1, 2].map(i => ({ p: face[i].slice(), n: face[i + 3].slice() }));
+      if (poly.every(v => v.p[0] === plan)) ajouter(poly, rouge);
+      else { ajouter(couper(poly, false), rouge); ajouter(couper(poly, true), blanc); }
+    }
+    return { rouge, blanc };
+  }
+
+  function enregistrer(renderer) {
+    if (!renderer || typeof renderer.forme !== 'function') return false;
+    if (registres?.has(renderer)) return false;
+    if (!preparation) {
+      const forme = B.voiture?.FORMES?.goutte;
+      if (!forme?.tri?.length) return false;
+      const partage = partager(forme);
+      const blancs = ['quille', 'fleche', 'bande', 'filet', 'aileron-avant', 'derives-avant', 'aileron-arriere', 'ailerons-levres'];
+      const rouges = ['derives-arriere', 'retros', 'retro-boitier'];
+      const noms = liste => new Set(liste.map(n => B.voiture.FORMES[n]?.nom).filter(Boolean));
+      preparation = { forme, ...partage, blancs: noms(blancs), rouges: noms(rouges),
+        blancPeint: lineaire([.93, .925, .90]), rougePeint: lineaire([.82, .055, .025]) };
+    }
+    renderer.forme(ROUGE, preparation.rouge);
+    renderer.forme(BLANC, preparation.blanc);
+    (registres || (registres = new WeakSet())).add(renderer);
+    return true;
+  }
+
+  function appliquer(objets) {
+    if (!Array.isArray(objets)) throw new TypeError('appliquer attend les objets du véhicule d’exposition');
+    if (!preparation) return 0;
+    const p = preparation;
+    const couleurRouge = objets.find(o => o.shape === p.forme.nom)?.color || p.rougePeint;
+    const deja = traitees || (traitees = new WeakSet());
+    let changements = 0;
+    function copie(objet, options) {
+      // Ne pas retoucher les objets conservés dans le cache du modèle : une
+      // pose ultérieure de celui-ci doit encore rendre ses pièces originales.
+      const resultat = { ...objet, ...options };
+      deja.add(resultat);
+      return resultat;
+    }
+    for (let i = 0; i < objets.length; i++) {
+      const o = objets[i];
+      if (deja.has(o)) continue;
+      if (o.shape === p.forme.nom) {
+        const arriere = copie(o, { shape: ROUGE });
+        const avant = copie(o, { shape: BLANC, mat: 17, color: p.blancPeint.slice() });
+        objets.splice(i, 1, arriere, avant);
+        i++; changements++;
+      } else if (p.blancs.has(o.shape)) {
+        // Blanc peint satiné, et non aluminium nu (matériau 0 des ailerons).
+        objets[i] = copie(o, { mat: 17, color: p.blancPeint.slice() });
+        changements++;
+      } else if (p.rouges.has(o.shape)) {
+        objets[i] = copie(o, { mat: 17.125, color: couleurRouge.slice() });
+        changements++;
+      }
+    }
+    return changements;
+  }
+
+  function compter() {
+    return { formes: preparation ? 2 : 0, triangles: preparation ? preparation.rouge.length + preparation.blanc.length : 0 };
+  }
+  B.ferroviewVoiture = { enregistrer, appliquer, compter };
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
+// ---- ferroview-pneus.js ----
+/* BITUME — pneus procéduraux réservés à la présentation FerroView.
+   Aucune roue de course n'est lue ou modifiée. Le module reste inerte au chargement.
+   Appeler enregistrer(FRender) avant FRender.create(), puis obtenir(type).
+   Le modèle complet fournit les sommets du cadrage ; seules ses parties sont
+   enregistrées et doivent être dessinées, dans leur repère commun. */
+(function (B) {
+  'use strict';
+
+  const TYPES = Object.freeze(['slicks', 'inter', 'pluie', 'neige']);
+  const ROLES = Object.freeze(['flanc', 'talon', 'roulement', 'paroi', 'fond']);
+  const PREFIXE = 'bitume-ferroview-pneu-';
+  const TAU = 2 * Math.PI, RAYON = .335, DEMI_BANDE = .168, DEMI_LARGEUR = .226;
+  const modeles = Object.create(null), registres = new WeakMap();
+  let formeAnneau = null;
+  const borner = (x, a, b) => Math.max(a, Math.min(b, x));
+  const doux = (a, b, x) => { const t = borner((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const entier = x => x - Math.floor(x);
+  const unique = valeurs => [...new Set(valeurs.map(v => Math.round(v * 1e10) / 1e10))].sort((a, b) => a - b);
+  const rayonBande = y => RAYON - .0075 * (y / DEMI_BANDE) ** 2;
+
+  // La coupe se poursuit jusqu'à la paroi intérieure : ni disque qui bouche le
+  // trou, ni cylindre plat aux épaules. Les deux lèvres sont faites de gomme.
+  const COTE = [
+    [.182, .325, 'roulement', .8], [.200, .311, 'flanc', .3],
+    [.218, .285, 'flanc', 0], [.226, .252, 'flanc', 0],
+    [.222, .222, 'flanc', 0], [.213, .193, 'flanc', 0],
+    [.211, .181, 'talon', 0], [.213, .175, 'talon', 0],
+    [.207, .169, 'talon', 0], [.194, .172, 'flanc', 0]
+  ];
+  const RAINURES_INTER = Object.freeze([-.112, -.056, 0, .056, .112]);
+
+  function abscisses(type) {
+    const n = type === 'slicks' ? 12 : type === 'inter' ? 8 : 12;
+    const y = Array.from({ length: n + 1 }, (_, j) => -DEMI_BANDE + 2 * DEMI_BANDE * j / n);
+    if (type === 'inter') for (const centre of RAINURES_INTER)
+      for (const f of [-1, -.65, -.35, 0, .35, .65, 1]) y.push(centre + .0055 * f);
+    if (type === 'pluie') y.push(-.010, -.0065, -.0025, .0025, .0065, .010);
+    if (type === 'neige') {
+      y.length = 0;
+      for (let j = 0; j < 6; j++) for (const f of [0, .15, .27, .5, .73, .85])
+        y.push(-DEMI_BANDE + 2 * DEMI_BANDE * (j + f) / 6);
+      y.push(DEMI_BANDE);
+    }
+    return unique(y);
+  }
+
+  function angles(type) {
+    if (type === 'slicks' || type === 'inter') return Array.from({ length: 128 }, (_, j) => TAU * j / 128);
+    const n = type === 'pluie' ? 22 : 32;
+    const phases = type === 'pluie' ? [0, .035, .075, .11, .5, .89, .925, .965]
+      : [0, .12, .20, .35, .5, .65, .80, .88];
+    return Array.from({ length: n }, (_, j) => phases.map(p => TAU * (j + p) / n)).flat();
+  }
+
+  // Les angles sont déformés dans la largeur, pas les seuls pigments. Les
+  // chevrons Pluie dessinent des courbes et leurs moitiés se décalent légèrement.
+  function decalage(type, y) {
+    const u = borner(y / DEMI_BANDE, -1, 1);
+    if (type === 'pluie') return (.128 * (Math.sqrt(u * u + .03) - Math.sqrt(.03))
+      + .025 * u * u + .004 * Math.sign(u) * doux(0, .16, Math.abs(u))) / RAYON;
+    if (type === 'neige') {
+      const q = borner((u + 1) * 3, 0, 6 - 1e-9), j = Math.floor(q), t = q - j;
+      const centre = (j % 2) * .5;
+      const phase = t < .2 && j > 0 ? .25 + (centre - .25) * doux(0, .2, t)
+        : t > .8 && j < 5 ? centre + (.25 - centre) * doux(.8, 1, t) : centre;
+      return TAU / 32 * phase;
+    }
+    return 0;
+  }
+
+  // Profondeur réelle de la sculpture. La surface reste une seule peau fermée :
+  // aucun fond caché sous un second cylindre et aucun pavé coplanaire superposé.
+  function sculpture(type, y, angle) {
+    if (type === 'slicks') return { creux: 0, profondeur: 0 };
+    if (type === 'inter') {
+      let creux = 0;
+      for (const centre of RAINURES_INTER) creux = Math.max(creux, 1 - doux(.35, 1, Math.abs(y - centre) / .0055));
+      return { creux, profondeur: .010 * creux };
+    }
+    if (type === 'pluie') {
+      const phase = entier(angle * 22 / TAU), distance = Math.min(phase, 1 - phase);
+      const v = 1 - doux(.035, .11, distance), central = 1 - doux(.0025, .0065, Math.abs(y));
+      const profondeur = Math.max(.017 * v, .012 * central);
+      return { creux: profondeur / .017, profondeur };
+    }
+    const largeur = 2 * DEMI_BANDE / 6, longueur = TAU * RAYON / 32;
+    const cellule = borner((y + DEMI_BANDE) / largeur, 0, 6 - 1e-9), colonne = Math.floor(cellule);
+    // Les deux colonnes extérieures se prolongent sur l'épaule. Leur bord est
+    // arrondi par le profil et l'atténuation, pas coupé par un joint annulaire.
+    const minimum = colonne === 0 ? -largeur : -(largeur - .014) / 2,
+      maximum = colonne === 5 ? largeur : (largeur - .014) / 2;
+    const x = Math.abs((entier(cellule) - .5) * largeur - (minimum + maximum) / 2);
+    const z = Math.abs((entier(angle * 32 / TAU) - .5) * longueur);
+    // Distance à un rectangle aux coins arrondis dans la bande déroulée. Le
+    // biseau rejoint réellement le fond : les arêtes prennent la lumière.
+    const coin = .0055, qx = x - (maximum - minimum) / 2 + coin,
+      qz = z - (longueur - .016) / 2 + coin;
+    const distance = Math.min(Math.max(qx, qz), 0) + Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) - coin;
+    const creux = doux(-.0045, 0, distance);
+    return { creux, profondeur: .020 * creux };
+  }
+
+  function construire(type) {
+    const C = B.carene;
+    if (!C?.lisser || !C?.normaliser) throw new Error('FerroView pneus : charger carene.js avant de créer les formes.');
+    const lignes = abscisses(type).map(y => ({ y, r: rayonBande(y), role: 'roulement', sculpture: 1 }));
+    const cote = (p, signe) => ({ y: p[0] * signe, r: p[1], role: p[2], sculpture: p[3] });
+    lignes.push(...COTE.map(p => cote(p, 1)), { y: .07, r: .171, role: 'flanc', sculpture: 0 },
+      { y: -.07, r: .171, role: 'flanc', sculpture: 0 }, ...COTE.slice().reverse().map(p => cote(p, -1)));
+    const tour = angles(type), grille = lignes.map(ligne => tour.map(a => {
+      const s = sculpture(type, borner(ligne.y, -DEMI_BANDE, DEMI_BANDE), a);
+      const r = ligne.r - s.profondeur * ligne.sculpture, t = a + decalage(type, ligne.y);
+      return { p: [r * Math.cos(t), ligne.y, r * Math.sin(t)], creux: s.creux * ligne.sculpture };
+    }));
+    const faces = [], roles = [];
+    function triangle(a, b, c, debut, fin) {
+      faces.push([a.p, b.p, c.p]);
+      let role = debut.role === 'talon' || fin.role === 'talon' ? 'talon' : 'flanc';
+      if (debut.sculpture > 0 && fin.sculpture > 0) {
+        const creux = (a.creux + b.creux + c.creux) / 3;
+        role = creux > .72 ? 'fond' : creux > .035 ? 'paroi' : 'roulement';
+      }
+      roles.push(role);
+    }
+    for (let i = 0; i < lignes.length; i++) for (let j = 0; j < tour.length; j++) {
+      const k = (i + 1) % lignes.length, q = (j + 1) % tour.length;
+      const a = grille[i][j], b = grille[k][j], c = grille[k][q], d = grille[i][q];
+      triangle(a, b, c, lignes[i], lignes[k]); triangle(a, c, d, lignes[i], lignes[k]);
+    }
+    // La normale suit le vrai relief. Un grain d'un pixel demanderait un
+    // matériau à fréquence locale contrôlée ; on ne le remplace pas ici par
+    // des facettes de pigment ou des normales aléatoires de grande amplitude.
+    const lisses = C.lisser(faces, 75);
+    if (lisses.length !== faces.length) throw new Error('FerroView pneus : triangle dégénéré dans ' + type + '.');
+    const n = C.normaliser(lisses, { lo: [-RAYON, -DEMI_LARGEUR, -RAYON], hi: [RAYON, DEMI_LARGEUR, RAYON] });
+    const centre = Object.freeze(n.centre), taille = Object.freeze(n.taille), groupes = Object.fromEntries(ROLES.map(r => [r, []]));
+    n.triangles.forEach((tri, i) => groupes[roles[i]].push(tri));
+    const parties = Object.freeze(ROLES.filter(role => groupes[role].length).map(role => Object.freeze({
+      nom: PREFIXE + type + '-' + role, role, centre, taille, tri: groupes[role], triangles: groupes[role].length
+    })));
+    return Object.freeze({ type, centre, taille, tri: n.triangles, triangles: n.triangles.length, parties });
+  }
+
+  function obtenir(type) {
+    if (!TYPES.includes(type)) return null;
+    return modeles[type] || (modeles[type] = construire(type));
+  }
+
+  // Tore continu dans XY, normale d'ensemble +Z. Le modèle garde un diamètre
+  // nominal de 1 et une section de .014 ; la scène choisit l'ellipse et son
+  // épaisseur. Un même maillage peut servir au cœur et au halo transparent.
+  function anneau() {
+    if (formeAnneau) return formeAnneau;
+    if (!B.carene?.normaliser) throw new Error('FerroView pneus : charger carene.js avant l’anneau.');
+    const rayon = .493, tube = .007, tour = 128, section = 6, triangles = [];
+    const grille = Array.from({ length: tour }, (_, i) => Array.from({ length: section }, (_, j) => {
+      const a = TAU * i / tour, b = TAU * j / section, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      return { p: [(rayon + tube * cb) * ca, (rayon + tube * cb) * sa, tube * sb], n: [cb * ca, cb * sa, sb] };
+    }));
+    for (let i = 0; i < tour; i++) for (let j = 0; j < section; j++) {
+      const k = (i + 1) % tour, q = (j + 1) % section, a = grille[i][j], b = grille[k][j], c = grille[k][q], d = grille[i][q];
+      triangles.push([a.p, b.p, c.p, a.n, b.n, c.n], [a.p, c.p, d.p, a.n, c.n, d.n]);
+    }
+    const n = B.carene.normaliser(triangles, { lo: [-.5, -.5, -.007], hi: [.5, .5, .007] });
+    return (formeAnneau = Object.freeze({ nom: PREFIXE + 'selection', role: 'selection',
+      centre: Object.freeze(n.centre), taille: Object.freeze(n.taille), tri: n.triangles, triangles: n.triangles.length }));
+  }
+
+  function enregistrer(registre = globalThis.FRender || globalThis.window?.FRender) {
+    if (!registre || typeof registre.forme !== 'function') return null;
+    let connus = registres.get(registre);
+    if (!connus) { connus = new Set(); registres.set(registre, connus); }
+    const catalogue = {};
+    for (const type of TYPES) {
+      const modele = catalogue[type] = obtenir(type);
+      for (const partie of modele.parties) if (!connus.has(partie.nom)) {
+        registre.forme(partie.nom, partie.tri); connus.add(partie.nom);
+      }
+    }
+    const cercle = anneau();
+    if (!connus.has(cercle.nom)) { registre.forme(cercle.nom, cercle.tri); connus.add(cercle.nom); }
+    return Object.freeze(catalogue);
+  }
+
+  function compter() {
+    const parType = Object.fromEntries(TYPES.map(type => {
+      const m = obtenir(type);
+      return [type, { triangles: m.triangles, formes: m.parties.length,
+        parRole: Object.fromEntries(m.parties.map(p => [p.role, p.triangles])) }];
+    }));
+    const pneus = { triangles: Object.values(parType).reduce((n, m) => n + m.triangles, 0),
+      formes: Object.values(parType).reduce((n, m) => n + m.formes, 0) };
+    const cercle = anneau();
+    return { parType, pneus, anneau: { triangles: cercle.triangles, formes: 1 },
+      triangles: pneus.triangles + cercle.triangles, formes: pneus.formes + 1 };
+  }
+
+  B.ferroviewPneus = Object.freeze({ TYPES, ROLES, PREFIXE, obtenir, anneau, enregistrer, compter });
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
+// ---- ferroview-decor.js ----
+/* BITUME — décor privé de présentation FerroView. Aucun objet de course.
+   Les arbres reprennent les formes de botanique déjà enregistrées. Les seuls
+   maillages nouveaux sont le ruban routier, ses bords, sa glissière et un limbe
+   tombé issu du feuillu. Rien n'est maillé au chargement de ce module. */
+(function (B) {
+  'use strict';
+  const PREFIXE = 'ferroview-decor-';
+  const SEGMENTS = 160, DEBUT = -110, PAS = 1.25, DEMI_ROUTE = 5.3;
+  const BUDGET = Object.freeze({
+    arbres: 112, prochesHigh: 12, prochesMedium: 8, feuillusLointains: 84, coniferesLointains: 8,
+    objetsArbres: 244, trianglesArbres: 384596, sectionsRoute: SEGMENTS,
+    poteaux: 82, feuillesSol: 64, formesPrivees: 6, objets: 396,
+    trianglesDecor: 9508, trianglesTotal: 394104
+  });
+  let registres = null, maillages = null;
+
+  function hasard(graine) {
+    let n = graine >>> 0;
+    return () => {
+      n = (n + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(n ^ n >>> 15, 1 | n);
+      t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const unite = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  const moins = (a, b) => a.map((v, k) => v - b[k]);
+  const produit = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+  // Rayon minimal > 9 m : même la glissière intérieure à 7,15 m garde un
+  // ruban régulier. La voiture demeure sur le tronçon tangent en x = 0.
+  function axe(x) {
+    return x < 0 ? -50 * (1 - Math.exp(-((x / 31) ** 2))) : 9 * (Math.sin(x * .025) - x * .025);
+  }
+  function section(x) {
+    const pente = x < 0 ? -100 * x / (31 * 31) * Math.exp(-((x / 31) ** 2)) : .225 * (Math.cos(x * .025) - 1);
+    const l = Math.hypot(1, pente);
+    return { x, z: axe(x), nx: -pente / l, nz: 1 / l };
+  }
+  const point = (s, distance, y) => [s.x + s.nx * distance, y, s.z + s.nz * distance];
+
+  function triangle(liste, a, b, c, dos = false, normale) {
+    const n = normale || unite(croix(moins(b, a), moins(c, a)));
+    if (produit(croix(moins(b, a), moins(c, a)), n) < 0) { const t = b; b = c; c = t; }
+    liste.push([a, b, c, n, n, n]);
+    if (dos) { const inverse = n.map(v => -v); liste.push([a, c, b, inverse, inverse, inverse]); }
+  }
+  function quad(liste, a, b, c, d, dos = false, normale) {
+    triangle(liste, a, b, c, dos, normale);
+    triangle(liste, a, c, d, dos, normale);
+  }
+  function normaliser(faces) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const t of faces) for (const p of t.slice(0, 3)) for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]);
+    }
+    const p = min.map((v, k) => (v + max[k]) / 2), s = min.map((v, k) => Math.max(.001, max[k] - v));
+    // Le catalogue FERRO attend le cube unité. La pose rétablit ensuite les
+    // mètres ; les normales locales compensent son échelle non uniforme.
+    return { p, s, faces: faces.map(t => t.map((v, j) => j < 3
+      ? v.map((x, k) => Math.max(-.5, Math.min(.5, (x - p[k]) / s[k]))) : unite(v.map((x, k) => x * s[k])))) };
+  }
+  function limbeTombe() {
+    // Huit triangles (recto/verso) du premier vrai limbe ovale, remis à plat
+    // dans son propre repère. Aucun grand bouquet de feuillage écrasé au sol.
+    const source = B.botanique.forme('feuillu', false, 'medium', 'feuillage', 0).slice(0, 8);
+    const origine = source[0][0], avant = unite(moins(source[0][2], origine));
+    const haut = unite(source[0][3]), cote = unite(croix(avant, haut));
+    const repere = p => [produit(p, avant), produit(p, haut), produit(p, cote)];
+    const positions = source.map(t => t.slice(0, 3).map(p => repere(moins(p, origine))));
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const t of positions) for (const p of t) for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]);
+    }
+    const taille = Math.max(max[0] - min[0], max[2] - min[2]);
+    return positions.map((t, i) => t.map(p => [
+      (p[0] - (min[0] + max[0]) / 2) / taille,
+      (p[1] - min[1]) / taille,
+      (p[2] - (min[2] + max[2]) / 2) / taille
+    ]).concat(source[i].slice(3, 6).map(n => unite(repere(n)))));
+  }
+  function construireMaillages() {
+    const route = [], accotement = [], rouge = [], clair = [], glissiere = [];
+    const sections = Array.from({ length: SEGMENTS + 1 }, (_, i) => section(DEBUT + i * PAS));
+    const profilBord = [[DEMI_ROUTE, .001], [5.39, .041], [5.80, .041], [5.91, -.045]];
+    // Profil réel de tôle ondulée : ses quatre pans accrochent le soleil sans
+    // emission. Deux faces, car les deux côtés du virage se voient à l'écran.
+    const profilRail = [[0, .44], [-.055, .50], [.045, .575], [-.055, .65], [0, .72]];
+    for (let i = 0; i < SEGMENTS; i++) {
+      const a = sections[i], b = sections[i + 1];
+      quad(route, point(a, -DEMI_ROUTE, 0), point(a, DEMI_ROUTE, 0),
+        point(b, DEMI_ROUTE, 0), point(b, -DEMI_ROUTE, 0), false, [0, 1, 0]);
+      for (const signe of [-1, 1]) {
+        quad(accotement, point(a, signe * 5.91, -.045), point(a, signe * 9.4, -.07),
+          point(b, signe * 9.4, -.07), point(b, signe * 5.91, -.045), false, [0, 1, 0]);
+        const bord = i % 2 ? rouge : clair;
+        for (let j = 0; j < profilBord.length - 1; j++) {
+          const [d0, h0] = profilBord[j], [d1, h1] = profilBord[j + 1];
+          const p0 = point(a, signe * d0, h0), p1 = point(a, signe * d1, h1);
+          const p2 = point(b, signe * d1, h1), p3 = point(b, signe * d0, h0);
+          let n = unite(croix(moins(p1, p0), moins(p3, p0)));
+          if (n[1] < 0) n = n.map(v => -v);
+          quad(bord, p0, p1, p2, p3, false, n);
+        }
+        for (let j = 0; j < profilRail.length - 1; j++) {
+          const [d0, h0] = profilRail[j], [d1, h1] = profilRail[j + 1];
+          quad(glissiere, point(a, signe * (7.15 + d0), h0), point(a, signe * (7.15 + d1), h1),
+            point(b, signe * (7.15 + d1), h1), point(b, signe * (7.15 + d0), h0), true);
+        }
+      }
+    }
+    return Object.fromEntries(Object.entries({ route, accotement, rouge, clair, glissiere, feuille: limbeTombe() })
+      .map(([nom, faces]) => [nom, normaliser(faces)]));
+  }
+  function enregistrer(renderer) {
+    if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
+    if (registres?.has(renderer)) return false;
+    if (!B.botanique?.forme) throw new TypeError('Botanique absente du décor FerroView');
+    if (!maillages) maillages = construireMaillages();
+    for (const [nom, forme] of Object.entries(maillages)) renderer.forme(PREFIXE + nom, forme.faces);
+    if (!registres) registres = new WeakSet();
+    registres.add(renderer);
+    return true;
+  }
+
+  function construire() {
+    if (!B.botanique?.modeles) throw new TypeError('Botanique absente du décor FerroView');
+    if (!maillages) throw new TypeError('Enregistrer le décor FerroView avant de construire ses instances');
+    const objets = [], r = hasard(0xFE22013);
+    const objet = (shape, p, s, color, mat = 18, rotation = [0, 0, 0]) => {
+      const o = { shape, p, s, r: rotation, color, mat, outdoor: true, surface: 'object' };
+      objets.push(o); return o;
+    };
+    const nappe = (nom, couleur, mat) => objet(PREFIXE + nom, maillages[nom].p.slice(), maillages[nom].s.slice(), couleur, mat);
+    objet('box', [-18, -.23, -38], [290, .30, 290], [.042, .050, .030], 25);
+    nappe('route', [.064, .071, .082], 21);
+    nappe('accotement', [.047, .057, .028], 25);
+    nappe('rouge', [.38, .065, .038], 22);
+    nappe('clair', [.49, .49, .445], 22);
+    nappe('glissiere', [.27, .285, .29], 0);
+    for (let i = 0; i <= SEGMENTS; i += 4) {
+      const s = section(DEBUT + i * PAS), cap = Math.atan2(-s.nx, s.nz);
+      for (const signe of [-1, 1]) objet('box', point(s, signe * 7.19, .29), [.09, .76, .12], [.18, .19, .19], 0, [0, -cap, 0]);
+    }
+
+    // Plantations réparties dans le champ commun des caméras. Le premier
+    // rideau porte des limbes individuels ; aucun LOD automatique n'ajoute
+    // les 92 modèles proches du fond. Les houppiers étroits se chevauchent.
+    const avant = [-.920, -.392], droite = [.392, -.920];
+    function planter(distance, lateral, hauteur, diametre, qualite, loin, essence, index, ombre) {
+      let x = 6 + avant[0] * distance + droite[0] * lateral;
+      let z = 4 + avant[1] * distance + droite[1] * lateral;
+      let plusProche = null, ecart = Infinity;
+      for (let j = 0; j <= SEGMENTS; j++) {
+        const s = section(DEBUT + j * PAS), d = Math.hypot(x - s.x, z - s.z);
+        if (d < ecart) { ecart = d; plusProche = s; }
+      }
+      const marge = 8.6 + diametre * .14;
+      if (ecart < marge) {
+        const signe = (x - plusProche.x) * plusProche.nx + (z - plusProche.z) * plusProche.nz < 0 ? -1 : 1;
+        x = plusProche.x + plusProche.nx * marge * signe;
+        z = plusProche.z + plusProche.nz * marge * signe;
+      }
+      const nuance = .86 + .24 * r(), conifere = essence === 'conifere';
+      const couleur = (conifere ? [.060, .105, .055] : [.092, .127, .043]).map(v => v * nuance);
+      const pose = { p: [x, hauteur / 2 - .075, z], s: [diametre, hauteur, diametre * (.86 + .12 * r())],
+        r: [(r() - .5) * .035, r() * Math.PI * 2, (r() - .5) * .025], outdoor: true, surface: 'object' };
+      const m = B.botanique.modeles(essence, qualite, pose, {
+        variante: index % 3, couleur, ecorce: [.100 * nuance, .084 * nuance, .060 * nuance]
+      });
+      for (const o of m[loin ? 'loin' : 'proche']) {
+        if (o.mat === 27 && !conifere) o.ombreFerroview = ombre;
+        objets.push(o);
+      }
+    }
+    const anglesProches = [-.64, -.50, -.36, -.22, -.10, .02, .15, .28, .59, .69, .79, .91];
+    for (let i = 0; i < 12; i++) {
+      const d = 29 + r() * 12;
+      planter(d, d * anglesProches[i], 11.5 + r() * 4.5, 5.0 + r() * 1.6, 'high', false, 'feuillu', i, .48);
+    }
+    const anglesMoyens = [-.60, -.43, -.27, -.12, .03, .17, .30, .76];
+    for (let i = 0; i < 8; i++) {
+      const d = 43 + r() * 14;
+      planter(d, d * anglesMoyens[i], 14.5 + r() * 4.5, 5.6 + r() * 1.6, 'medium', false, 'feuillu', i + 12, .40);
+    }
+    for (let i = 0; i < 84; i++) {
+      const rangee = i < 44 ? 0 : 1, j = rangee ? i - 44 : i, nombre = rangee ? 40 : 44;
+      const d = (rangee ? 89 : 58) + r() * (rangee ? 38 : 20);
+      // Ouverture réservée au soleil dans le haut droit. Les quelques arbres
+      // qui l'encadrent poussent sur son bord, pas au milieu de la trouée.
+      const angle = j % 7 === 0 ? .73 + r() * .30 : -.91 + ((j * .61803398875) % 1) * 1.25;
+      planter(d, d * angle, (rangee ? 15 : 13.5) + r() * 6.0,
+        5.2 + r() * 2.0, 'high', true, 'feuillu', i + 20, rangee ? .32 : .36);
+    }
+    // Une ligne basse et distante ferme le sol de la trouée tout en laissant
+    // le disque solaire visible au-dessus ; elle reste dans les 112 sujets.
+    for (let i = 0; i < 8; i++) {
+      const d = 145 + r() * 18, angle = .36 + i * .043;
+      planter(d, d * angle, 4.5 + r() * 2.0, 2.5 + r() * .75, 'high', true, 'conifere', i + 104, 1);
+    }
+    for (let i = 0; i < BUDGET.feuillesSol; i++) {
+      const s = section(-35 + r() * 51), signe = i % 2 ? -1 : 1;
+      const distance = signe * (i < 44 ? 4.35 + r() * .85 : .45 + r() * 4.0);
+      const taille = .10 + r() * .12, p = point(s, distance, .004);
+      const f = .62 + r() * .40, angle = r() * Math.PI * 2, forme = maillages.feuille;
+      const c = Math.cos(angle), si = Math.sin(angle), centre = forme.p.map(v => v * taille);
+      const position = [p[0] + centre[0] * c + centre[2] * si, p[1] + centre[1], p[2] - centre[0] * si + centre[2] * c];
+      objet(PREFIXE + 'feuille', position, forme.s.map(v => v * taille), [.29 * f, .13 * f, .026 * f], 27, [0, angle, 0]);
+    }
+    return objets;
+  }
+
+  // À appliquer après saisons.teinte, uniquement sur les objets de ce décor.
+  // Le pigment d'automne commun remplace jusqu'à 96 % de la couleur initiale :
+  // cette modulation garde les couches de canopée sombres malgré ce remplacement.
+  function teinte(objet, couleur, saison) {
+    const facteur = saison === 'automne' && objet.ombreFerroview ? objet.ombreFerroview : 1;
+    return couleur.map(v => v * facteur);
+  }
+  // Proposition pure pour l'intégrateur : elle ne change jamais l'atmosphère
+  // de la course, la pluie, le mouillé ou les conditions choisies par le joueur.
+  function ambiance(moment = 'jour') {
+    const soir = moment === 'crepuscule';
+    return {
+      sunDirection: soir ? [-.73, .045, -.68] : [-.78, .245, -.576],
+      sunColor: soir ? [2.65, 1.12, .36] : [2.55, 1.64, .79],
+      ambient: soir ? [.115, .135, .15] : [.15, .17, .18],
+      skyTop: soir ? [.10, .13, .18] : [.085, .13, .17],
+      skyBottom: soir ? [.72, .35, .15] : [.60, .46, .30],
+      fog: soir ? [.23, .205, .18] : [.19, .215, .22],
+      fogDensity: soir ? .0032 : .0025, wind: 0,
+      outdoorZones: [{ x: 0, z: -30, w: 340, d: 340 }]
+    };
+  }
+  B.ferroviewDecor = { construire, enregistrer, teinte, ambiance, BUDGET };
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
 // ---- ferroview-geometrie.js ----
 /* BITUME — géométrie procédurale de l'essai FerroView. Aucun enregistrement au chargement. */
 (function (B) {
@@ -117312,17 +117901,19 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const restants = points.map((_, i) => i), triangles = [];
     const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     while (restants.length > 3) {
-      let trouve = false;
+      let choix = null, longueur = Infinity;
       for (let i = 0; i < restants.length; i++) {
         const a = restants[(i + restants.length - 1) % restants.length], b = restants[i], c = restants[(i + 1) % restants.length];
         if (cote(points[a], points[b], points[c]) <= 1e-12) continue;
         const occupe = restants.some(j => j !== a && j !== b && j !== c &&
           cote(points[a], points[b], points[j]) >= -1e-12 && cote(points[b], points[c], points[j]) >= -1e-12 && cote(points[c], points[a], points[j]) >= -1e-12);
         if (occupe) continue;
-        triangles.push([a, b, c]); restants.splice(i, 1); trouve = true; break;
+        const d = (points[a][0] - points[c][0]) ** 2 + (points[a][1] - points[c][1]) ** 2;
+        if (d < longueur) { choix = { i, triangle: [a, b, c] }; longueur = d; }
       }
       // Les contours de l'UI sont simples ; un contour croisé n'est jamais envoyé au GPU.
-      if (!trouve) throw new RangeError('Contour FerroView croisé ou dégénéré');
+      if (!choix) throw new RangeError('Contour FerroView croisé ou dégénéré');
+      triangles.push(choix.triangle); restants.splice(choix.i, 1);
     }
     triangles.push(restants.slice());
     return triangles;
@@ -117333,36 +117924,93 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const source = options.points || contourArrondi(largeur, hauteur, Number(options.radius) || Math.min(18, hauteur * .24));
     const contour = echantillonnerContour(source).map(p => [borne(p[0] / largeur - .5, -.5, .5), borne(.5 - p[1] / hauteur, -.5, .5)]);
     if (aire(contour) < 0) contour.reverse();
-    const biseau = Math.min(Number(options.bevel) || 2.6, largeur * .12, hauteur * .12);
-    const bombement = x => .18 * (1 - 4 * x * x);
-    const facteurX = 1 - 2 * biseau / largeur, facteurY = 1 - 2 * biseau / hauteur;
-    const sommetDevant = ([x, y]) => [x * facteurX, y * facteurY, .32 + bombement(x)];
-    const unitaire = n => { const h = Math.hypot(...n) || 1; return n.map(v => v / h); };
-    const normaleDevant = ([x]) => unitaire([1.44 * x / facteurX, 0, 1]);
-    const devant = contour.map(sommetDevant);
-    const bord = contour.map(([x, y]) => [x, y, .08 + bombement(x)]);
-    const dos = contour.map(([x, y]) => [x * .998, y * .998, -.5 + bombement(x)]);
-    const triangles = [];
-    // Les seules arêtes ne décrivaient pas le bombement : une diagonale de
-    // 1 000 pixels restait une facette plane. Les milieux internes suivent la
-    // même surface, avec sa normale analytique, sans changer la silhouette.
-    const milieu = (a, b) => a.map((v, k) => (v + b[k]) / 2);
-    const ajouterFace = (a, b, c) => triangles.push([sommetDevant(a), sommetDevant(b), sommetDevant(c), normaleDevant(a), normaleDevant(b), normaleDevant(c)]);
-    for (const [a, b, c] of trianguler(contour)) {
-      const aa = contour[a], bb = contour[b], cc = contour[c], ab = milieu(aa, bb), bc = milieu(bb, cc), ca = milieu(cc, aa);
-      ajouterFace(aa, ab, ca); ajouterFace(ab, bb, bc); ajouterFace(ca, bc, cc); ajouterFace(ab, bc, ca);
-      triangles.push(face(dos[c], dos[b], dos[a]));
-    }
-    const normalesBord = contour.map((p, i) => {
-      const a = contour[(i + CONTOUR - 1) % CONTOUR], b = contour[(i + 1) % CONTOUR];
-      return unitaire([b[1] - a[1], a[0] - b[0], .32]);
+    const profondeur = borne(Number(options.depth) || 12, 3, 28);
+    const biseau = Math.min(Number(options.bevel) || profondeur * .18, 6, largeur * .09, hauteur * .09);
+    const tranche = Math.min(profondeur * .32, largeur * .09, hauteur * .09);
+    const pixels = contour.map(([x, y]) => [x * largeur, y * hauteur]);
+    const dedans = (p, polygone) => {
+      let oui = false;
+      for (let i = 0, j = polygone.length - 1; i < polygone.length; j = i++) {
+        const a = polygone[j], b = polygone[i];
+        if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) oui = !oui;
+      }
+      return oui;
+    };
+    const retrait = (distance, deplacement) => pixels.map((p, i) => {
+      const a = pixels[(i + CONTOUR - 1) % CONTOUR], b = pixels[(i + 1) % CONTOUR];
+      const l = Math.hypot(p[0] - a[0], p[1] - a[1]), r = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      const n = [-(p[1] - a[1]) / l, (p[0] - a[0]) / l], m = [-(b[1] - p[1]) / r, (b[0] - p[0]) / r];
+      const cos = borne(n[0] * m[0] + n[1] * m[1], -.999, 1);
+      const limite = .44 * Math.min(l, r) / Math.max(.001, Math.sqrt((1 - cos) / (1 + cos)));
+      const reduction = Math.min(1, limite / (tranche + biseau)), d = distance * reduction / Math.max(.25, 1 + cos);
+      return [p[0] + (n[0] + m[0]) * d - deplacement * reduction * .18, p[1] + (n[1] + m[1]) * d + deplacement * reduction * .65];
     });
+    const inclus = (a, b) => a.every((p, i) => dedans(p, b) && dedans(p.map((v, k) => (v + a[(i + 1) % CONTOUR][k]) / 2), b));
+    let facteur = 1, contourBord, contourFace, facesDevant;
+    // Les cols concaves gardent une marge : réduire l'inset plutôt que croiser le contour du picking.
+    for (let essai = 0; essai < 10; essai++, facteur /= 2) {
+      contourBord = retrait(tranche * facteur, tranche * facteur);
+      contourFace = retrait((tranche + biseau) * facteur, tranche * facteur);
+      if (inclus(contourBord, pixels) && inclus(contourFace, contourBord)) {
+        try { facesDevant = trianguler(contourFace); break; } catch (_) { /* Réessayer avec un retrait plus petit. */ }
+      }
+    }
+    if (!facesDevant) throw new RangeError('Biseau FerroView croisé ou dégénéré');
+    contourBord = contourBord.map(([x, y]) => [x / largeur, y / hauteur]);
+    contourFace = contourFace.map(([x, y]) => [x / largeur, y / hauteur]);
+    const projection = options.projection || {}, ratio = Number(projection.ratio) || 0, ox = Number(projection.x) || 0, oy = Number(projection.y) || 0;
+    // Chaque sommet revient au même point écran malgré son relief. Le dos suit exactement le contour interactif.
+    const position = (x, y, z) => [x - (x + ox) * ratio * z, y - (y + oy) * ratio * z, z];
+    const bombement = (x, y) => .5 - .64 * (x * x + y * y);
+    const sommet = ([x, y]) => {
+      const z = bombement(x, y), dx = -1.28 * x, dy = -1.28 * y;
+      const n = [-dx, -dy, 1 - ratio * z - ratio * ((x + ox) * dx + (y + oy) * dy)], h = Math.hypot(...n);
+      return { xy: [x, y], p: position(x, y, z), n: n.map(v => v / h) };
+    };
+    const devant = contourFace.map(sommet), milieux = new Map();
+    const milieu = (i, j) => {
+      const cle = Math.min(i, j) + ':' + Math.max(i, j);
+      if (!milieux.has(cle)) milieux.set(cle, sommet(devant[i].xy.map((v, k) => (v + devant[j].xy[k]) / 2)));
+      return milieux.get(cle);
+    };
+    const bord = contourBord.map(([x, y]) => position(x, y, bombement(x, y) - .26));
+    const dos = contour.map(([x, y]) => position(x, y, -.5));
+    const triangles = [], faceDevant = (a, b, c) => {
+      const t = face(a.p, b.p, c.p), echelle = [largeur, hauteur, profondeur];
+      const n = t[3].map((v, k) => v / echelle[k]);
+      const l = Math.hypot(...n), normales = [a.n, b.n, c.n];
+      // Un triangle très étroit du coin peut dépasser la pente analytique ; sa vraie normale évite un retournement.
+      if (normales.every(q => { const r = q.map((v, k) => v / echelle[k]); return produit(n, r) > .1 * l * Math.hypot(...r); }))
+        t.splice(3, 3, ...normales);
+      triangles.push(t);
+    };
+    // Une subdivision seulement : le milieu des grandes faces porte réellement le bombement.
+    for (const [i, j, k] of facesDevant) {
+      const a = devant[i], b = devant[j], c = devant[k], ab = milieu(i, j), bc = milieu(j, k), ca = milieu(k, i);
+      faceDevant(a, ab, ca); faceDevant(ab, b, bc); faceDevant(ca, bc, c); faceDevant(ab, bc, ca);
+    }
+    for (const [a, b, c] of trianguler(contour)) triangles.push(face(dos[c], dos[b], dos[a]));
     for (let i = 0; i < CONTOUR; i++) {
       const j = (i + 1) % CONTOUR;
-      triangles.push([devant[i], bord[i], bord[j], normaleDevant(contour[i]), normalesBord[i], normalesBord[j]],
-        [devant[i], bord[j], devant[j], normaleDevant(contour[i]), normalesBord[j], normaleDevant(contour[j])],
+      const m = milieu(i, j).p;
+      triangles.push(face(devant[i].p, bord[i], bord[j]), face(devant[i].p, bord[j], m), face(m, bord[j], devant[j].p),
         face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
     }
+    const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
+    for (const t of triangles) for (const p of t.slice(0, 3)) for (let k = 0; k < 3; k++) {
+      minimum[k] = Math.min(minimum[k], p[k]); maximum[k] = Math.max(maximum[k], p[k]);
+    }
+    const centre = minimum.map((v, k) => (v + maximum[k]) / 2), taille = minimum.map((v, k) => maximum[k] - v), points = new Map(), normales = new Map();
+    // Retour au cube FERRO ; les normales changent avec cette normalisation anisotrope.
+    for (const t of triangles) for (let i = 0; i < 6; i++) {
+      const cache = i < 3 ? points : normales;
+      if (!cache.has(t[i])) {
+        const q = t[i].map((v, k) => i < 3 ? (v - centre[k]) / taille[k] : v * taille[k]);
+        cache.set(t[i], i < 3 ? q : q.map(v => v / Math.hypot(...q)));
+      }
+      t[i] = cache.get(t[i]);
+    }
+    triangles.cadre = { centre, taille, biseau: biseau * facteur, tranche: tranche * facteur };
     return triangles;
   }
   function aplatir(triangles) {
@@ -117769,6 +118417,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const initiale = face([-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5]);
     renderer.forme(PREFIXE + 'ile-sol', Array(ILE_SOL).fill(initiale));
     renderer.forme(PREFIXE + 'ile-tranche', Array(ILE_TRANCHE).fill(initiale));
+    B.ferroviewPneus?.enregistrer(renderer);
+    B.ferroviewDecor?.enregistrer(renderer);
+    B.ferroviewVoiture?.enregistrer(renderer);
     registres.add(renderer);
     return true;
   }
@@ -118242,9 +118893,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.145, .125, .109], clair: [.23, .16, .105], ambre: [1, .33, .025], bord: [.46, .34, .23], pneu: [.033, .030, .025] });
-  const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [3.0, 1.55, .65], ambient: [.24, .235, .22],
-    skyTop: [.13, .18, .21], skyBottom: [.58, .42, .27], fog: [.27, .26, .20], fogDensity: .0024, wind: 0,
+  const COULEURS = Object.freeze({ graphite: [.19, .151, .125], clair: [.215, .137, .076], ambre: [1, .17, .006], bord: [.42, .32, .25], pneu: [.033, .030, .025] });
+  const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
+    skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
@@ -118315,10 +118966,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     return () => { n = n + 0x6D2B79F5 >>> 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function decorPresentation() {
+    if (B.ferroviewDecor) return B.ferroviewDecor.construire();
     const objets = [], r = hasardFixe(0xFE22013);
     const objet = (shape, p, s, color, mat = 18, rotation) => objets.push({ shape, p, s, r: rotation || [0, 0, 0], color, mat, outdoor: true, surface: 'object' });
-    objet('box', [0, -.22, 0], [220, .36, 170], [.075, .087, .034], 25);
-    const axe = x => 9 * (Math.sin(x * .025) - x * .025);
+    objet('box', [0, -.22, 0], [220, .36, 220], [.075, .087, .034], 25);
+    // Courbe bornée du décor privé, avec position et tangente conservées en x = 0.
+    // Route, vibreurs et glissières utilisent tous cet axe ; aucun circuit de course ne change.
+    const axe = x => x < 0 ? -55 * (1 - Math.exp(-((x / 27) ** 2))) : 9 * (Math.sin(x * .025) - x * .025);
     // Une petite scène de présentation autonome ; elle ne crée ni séance, ni circuit de course.
     for (let i = 0; i < 72; i++) {
       const x0 = -90 + i * 2.5, x1 = x0 + 2.5, z0 = axe(x0), z1 = axe(x1), cap = Math.atan2(z1 - z0, x1 - x0);
@@ -118349,6 +119003,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
+    // Cadre de Conditions issu du candidat FerroView 750afea : la voiture
+    // tient à droite des réglages. La caméra de course reste indépendante.
+    if (ecran === 'conditions') return {
+      pos: [7.627824, 2.304955, 7.064241], yaw: -1.103902, pitch: -.154279, roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
     // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
@@ -118473,45 +119132,77 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e &&
         (e === doc?.activeElement || e.tagName === 'LABEL' && e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
     }
-    function profondeurPanneau(p, pause) {
+    function profondeurPanneau(p, pause, camera, v) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
       // réellement devant les supports, eux-mêmes devant les grands fonds.
       const decoratif = p.element?.getAttribute?.('aria-hidden') === 'true';
       const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
       const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
-      const relief = survol(p) ? .35 : 0;
-      return pause ? .115 + (3 - couche - relief) * .005 : 1.8 + (3 - couche - relief) * .065;
+      const relief = couche >= 3 && survol(p) ? .35 : 0, base = pause ? .115 : 1.8;
+      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), q = 28 / focale;
+      const devant = 1 - q / 2, derriere = (1 + q / 2) * (1 + .52 * q) / devant;
+      // Le liseré entier reste derrière son dos ; les couches gardent 0,5 mm en pause, 5 mm en menu, survol compris.
+      const intervalle = Math.min(3 * devant - 2 * derriere, derriere - .35 * devant);
+      const pas = Math.max(pause ? .005 : .065, (base * (derriere - devant) + (pause ? .0005 : .005)) / Math.max(.2, intervalle));
+      return base + (3 - couche - relief) * pas;
     }
-    function mettreEnForme(p, renderer) {
+    function mettreEnForme(p, renderer, epaisseur, projection) {
       let slot = slots.get(p.id);
       if (!slot) {
         if (!libres.length) throw new RangeError('Budget de volumes FerroView dépassé');
         slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
       }
       const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
-      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection]);
       if (cle !== slot.cle) {
-        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points });
+        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection });
         renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
         slot.cle = cle; compteUploads++;
       }
-      return geometrie.PREFIXE + 'panneau-' + slot.numero;
+      return slot;
     }
     function ajouterPanneau(p, renderer, camera, v, liste, pause) {
-      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
-      const profondeur = profondeurPanneau(p, pause);
+      const choisi = selection(p), survole = survol(p), lumineux = choisi || survole;
+      const profondeur = profondeurPanneau(p, pause, camera, v);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseurPixels = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8)));
-      const epaisseur = epaisseurPixels * f.unite;
-      // Reculer la coque avec la taille du plan avant la rétrécissait vers le
-      // centre écran : son bord pouvait tomber à 0,14 pixel sur l'onglet droit.
-      // Chaque plan garde sa projection propre, sans confondre leurs surfaces.
-      const bord = geometrie.cadre(p, camera, v, profondeur + epaisseur * .23);
-      const contour = (choisi ? 3.2 : survole ? 2.2 : 2) * bord.unite;
-      liste.push({ shape: forme, p: bord.p, s: [bord.s[0] + contour * 2, bord.s[1] + contour * 2, epaisseurPixels * bord.unite], r: bord.r,
-        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 4.2 : survole ? 2.0 : .04, overlay: true, outdoor: true, surface: 'object' });
-      liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
-        color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 12)));
+      const epaisseur = pixelsEpaisseur * f.unite;
+      const projection = { ratio: pixelsEpaisseur * 2 * Math.tan((camera.fov || 60) * Math.PI / 360) / v.height,
+        x: (p.x + p.width / 2 - (v.x || 0) - v.width / 2) / p.width,
+        y: (v.height / 2 - p.y - p.height / 2 + (v.y || 0)) / p.height };
+      const slot = mettreEnForme(p, renderer, pixelsEpaisseur, projection), forme = geometrie.PREFIXE + 'panneau-' + slot.numero;
+      const cadre = slot.forme.cadre;
+      const poser = (dimensions, distance, color, emissive, partie, effet = null) => {
+        const decalage = appliquer(f.matrice, cadre.centre.map((x, k) => x * dimensions[k]));
+        liste.push({ shape: forme, p: camera.pos.map((x, k) => x + (f.p[k] - x) * distance + decalage[k]),
+          s: dimensions.map((x, k) => x * cadre.taille[k]), r: f.r, mat: 17, color, emissive,
+          overlay: true, outdoor: false, surface: 'object', fvVolume: p.id, fvPartie: partie, ...effet });
+      };
+      // Le contour opaque reste derrière la coque. Chaque recul multiplie
+      // également les dimensions : aucun déplacement de sa silhouette écran.
+      const recul = (1 + .52 * projection.ratio) / (1 - .5 * projection.ratio);
+      const contour = (lumineux ? 2.5 : 2) * f.unite;
+      if (lumineux) {
+        // Deux enveloppes transparentes portent un halo borné, y compris si
+        // la qualité de course coupe le bloom. Le test de profondeur les
+        // masque sous la face et sous les commandes situées devant.
+        for (const [pixels, alpha] of [[10, .035], [5, .075]]) {
+          const distance = recul * 1.008, marge = pixels * f.unite;
+          poser([(f.s[0] + marge * 2) * distance, (f.s[1] + marge * 2) * distance, epaisseur * distance], distance,
+            COULEURS.ambre, 1.1, 'halo', { fx: true, alpha, fog: 0 });
+        }
+      }
+      poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
+        lumineux ? COULEURS.ambre : COULEURS.bord, lumineux ? 2.4 : .04, 'bord');
+      if (lumineux) {
+        const distance = (1 + recul) / 2, coeur = .75 * f.unite;
+        poser([(f.s[0] + coeur * 2) * distance, (f.s[1] + coeur * 2) * distance, epaisseur * distance], distance,
+          [1, .63, .22], 1.6, 'coeur');
+      }
+      // Le grain métrique du cuir devenait des taches à la très petite échelle
+      // de l'overlay. Le satin conserve le pigment et laisse le vrai biseau
+      // dessiner la lumière, sans modifier un shader ni le matériau de course.
+      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, .03, 'face');
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -118520,7 +119211,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
       const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
       const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
-      const profondeur = profondeurPanneau(p, pause) - (pause ? .002 : .025);
+      const profondeur = profondeurPanneau(p, pause, camera, v) - (pause ? .002 : .025);
       if (fraction > 0) {
         const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
         const f = geometrie.cadre(rail, camera, v, profondeur);
@@ -118536,11 +119227,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     }
     function ajouterPneu(p, camera, v, liste, pause) {
       const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
-      const forme = B.voiture?.ROUES_FORMES?.ar?.[type]?.[0];
+      const presentation = B.ferroviewPneus?.obtenir(type);
+      const forme = presentation || B.voiture?.ROUES_FORMES?.ar?.[type]?.[0];
       if (!forme) return;
       const profondeur = pause ? .105 : 1.7, choisi = !!selection(p);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const cle = JSON.stringify([p.x - v.x, p.y - v.y, p.width, p.height, v.width, v.height, camera.fov, profondeur, choisi]);
+      const cle = JSON.stringify([p.x - v.x, p.y - v.y, p.width, p.height, v.width, v.height, camera.fov, profondeur, choisi, !!presentation]);
       let pose = posesPneus.get(type);
       if (pose?.cle !== cle) {
         const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
@@ -118567,6 +119259,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
       const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
         emissive: 0, overlay: true, outdoor: true, surface: 'object' };
+      if (presentation) {
+        const pigments = { flanc: [.060, .055, .048], talon: [.075, .065, .050],
+          roulement: [.165, .155, .14], paroi: [.047, .044, .040], fond: [.012, .012, .012] };
+        for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
+          color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
+        if (choisi) {
+          const anneau = B.ferroviewPneus.anneau(), echelle = p.width / 177;
+          const pied = { x: p.x - 12 * echelle, y: p.y + p.height - 32 * echelle,
+            width: p.width + 24 * echelle, height: 32 * echelle };
+          const cercle = geometrie.cadre(pied, camera, v, profondeur * 1.045);
+          liste.push({ shape: anneau.nom, p: cercle.p, s: [cercle.s[0], cercle.s[1], cercle.unite * 1.8], r: cercle.r,
+            mat: 17, color: COULEURS.ambre, emissive: 3, overlay: true, outdoor: false, surface: 'object', fvPneuSelection: type });
+        }
+        return;
+      }
       const parties = Array.from({ length: type === 'slicks' ? 4 : 5 }, (_, j) =>
         B.voiture?.FORMES?.[(j === 4 ? 'fond-sculpture-' : 'matiere-pneu-') + 'ar-' + type + '-' + j + '-0']);
       // Ces formes déjà enregistrées sont une partition du pneu complet : même
@@ -118658,7 +119365,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
           const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
           if (!famille) continue;
           if (!teintesInitiales.has(objet)) teintesInitiales.set(objet, objet.color.slice());
-          objet.color = B.saisons.teinte(profil, famille, teintesInitiales.get(objet), objet.p[0], objet.p[2]);
+          const couleur = B.saisons.teinte(profil, famille, teintesInitiales.get(objet), objet.p[0], objet.p[2]);
+          objet.color = B.ferroviewDecor?.teinte(objet, couleur, saison) || couleur;
         }
       }
       saisonPresentee = saison;
@@ -118724,7 +119432,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       largeur = v.width; hauteur = v.height; ecran = etat.ecran;
       pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
       const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
-      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : etat.ecran, largeur, hauteur);
+      const conditionsVisibles = etat.ecran === 'preparation' && Number(etat.etape) === 1;
+      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : conditionsVisibles ? 'conditions' : etat.ecran, largeur, hauteur);
       if (!camera) return false;
       cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
       try {
@@ -118750,7 +119459,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
           if (!circuitVisible) {
             if (!modele && B.voiture) {
               modele = B.voiture.modele({ couleur: [.82, .055, .025], seconde: [.90, .88, .78], casque: [.90, .85, .73], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
-              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 1 });
+              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
+              B.ferroviewVoiture?.appliquer(voiture);
             }
             liste.push(...voiture);
           }
@@ -118785,7 +119495,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     }
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
-        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 : 0, uploads: compteUploads,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 + (B.ferroviewPneus?.compter().formes || 0) + (B.ferroviewDecor?.BUDGET.formesPrivees || 0) + (B.ferroviewVoiture?.compter?.().formes || 0) : 0, uploads: compteUploads,
         ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
@@ -123051,7 +123761,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     numeroSeance: 0, seanceAcceptee: null, dernierDepart: -Infinity };
   const VERSION_CHOIX_PNEUS = 2, VERSION_PNEUS_RESEAU = 1;
   // Empreinte des sources du build, incluant catalogue, générateur, limites et collisions : même piste, même jeu.
-  const REVISION_PISTES = '5ff671a232a6254631f0dad120d2c0a8eceee61e280e10904b5454915b60e057';
+  const REVISION_PISTES = '803b7824bc19ea857a256c6db9e42e4c501b8a139a08b348842918133d448977';
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
