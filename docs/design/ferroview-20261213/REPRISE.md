@@ -349,6 +349,59 @@ Verrou des 35 modules FERRO vérifié, navigation 22/22, FerroView 15/15,
 syntaxe et contrôle du diff réussis. La CI rejoue le parcours complet du
 navigateur et le comparateur strict sur ce nouveau HTML.
 
+## Réception 0.2.473 : candidat régressif
+
+Le [run 49149893514](https://github.com/M4D135/bitume/actions/runs/49149893514)
+capture le commit assemblé `b4ff328d84b8247e4887fdb7d8fb416e129cabfa`, source
+`ee97ee496d316b5edc66605e8be394ec470107e5`, arbre
+`dce23b9aedc0bdb3b4dd5ddbd414e7c0383ad019` exactement attendu. Les cinq PNG
+sont présents, 220 contrôles passent, aucune erreur de page ni perte GPU.
+Artefact `16691741622`. L'attente de course vaut 311,271 s, dont 282,466 s de
+chauffe du rendu ; le script dure 12 min 57,380 s. La session Pause et les
+données d'atmosphère sont identiques à .472.
+
+Les cinq images échouent encore au comparateur strict. Erreurs RGB moyennes :
+Accueil 47,382172 ; Circuit 43,997175 ; Pilotage 38,874829 ; Conditions
+55,617211 ; Pause 44,124167. Quatre erreurs sur cinq augmentent.
+
+L'inspection découvre trois intitulés effacés dans Circuit et Conditions :
+Conditions, Garage et pilotes, Départ. Le code natif renumérote le premier
+`span` et rencontre l'enveloppe `.fv-ruban-texte` ajoutée par .473 ; il efface
+ainsi tout l'intitulé. Les contrôles CPU de conservation des nœuds ne
+couvraient pas cette interaction. Le correctif garde la puce native en
+utilisant une enveloppe non-span, avec reprise de la vraie boucle de
+renumérotation en normal/sans-fin et passages large/compact/dispose.
+
+Conditions présente aussi des tranches presque entièrement lumineuses et
+des halos fusionnés. Accueil et Pilotage ont des bords excessifs. Le doublon
+émissif du nouveau volume passe devant une partie de la tranche opaque.
+La correction suivante se limite à ces deux régressions et ajoute huit
+contrôles de numéro/intitulé dans le vrai parcours navigateur. Aucun acquis
+de fidélité n'est revendiqué pour .473.
+
+## Candidat 0.2.474 : correction des deux régressions
+
+L'enveloppe de texte devient un `i` à police héritée ; le premier `span`
+reste ainsi la puce native. Un contrôle ciblé reproduit la régression avec
+l'ancien code puis passe dix cas de renumérotation normale/sans-fin,
+large/compact et déballage de `dispose()`. Le banc de capture ajoute quatre
+contrôles de numéro et intitulé à Circuit et quatre à Conditions, après les
+vraies mises à jour de préparation.
+
+Le liseré conserve sa forme, sa couleur et son émission. Son homothétie de
+recul devient `(1 + 0,52 q) / (1 - 0,5 q)`, avec `q` égal au rapport
+épaisseur/profondeur. Toute la copie reste derrière le dos opaque. Le pas
+entre couches tient compte de ce volume complet et du survol ; la marge
+minimale contrôlée vaut 0,5 mm en Pause et 5 mm dans les menus. Les six
+couches, chaque survol, les champs 35/70/93°, les pneus et le plan proche
+sont vérifiés. Aucun triangle, forme, instance ou upload n'est ajouté.
+
+Construction **0.2.474** : 20 043 875 octets, 5 453 544 compressés ; SHA-256
+`59153afd4c361d6e0a30f75ed1e3e48dfbe6244518f1509139d4a4d29ba73768`.
+Verrou des 35 modules FERRO vérifié ; navigation 22/22, menu arcade 14/14,
+F1 seule, FerroView 15/15, comparateur 7/7, syntaxes et diff réussis.
+Ces preuves CPU ne remplacent pas les nouvelles images du navigateur.
+
 ## Suite
 
 Examiner les véritables captures, corriger les écarts visibles de cadrage, forme,

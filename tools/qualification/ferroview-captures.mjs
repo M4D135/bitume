@@ -512,6 +512,26 @@ async function executer(options) {
     await stabiliser(`avant_capture_${id}`);
     const avant = await verifierFV();
     const etats = await verifierEtat(avant);
+    let libellesEtapes = null;
+    if (['circuit', 'conditions'].includes(id)) {
+      // Lire le texte après les vraies mises à jour de préparation. En .473,
+      // le numéro natif écrasait l'enveloppe et effaçait trois intitulés.
+      libellesEtapes = await borner(page.evaluate(() => [
+        ['onglet-p-piste', '01', 'Circuit'],
+        ['onglet-p-conditions', '02', 'Conditions'],
+        ['onglet-p-pilotes', '03', 'Garage et pilotes'],
+        ['onglet-p-bilan', '04', 'Départ'],
+      ].map(([id, numero, intitule]) => {
+        const el = document.getElementById(id), libelle = el?.querySelector('.fv-ruban-texte') || el;
+        const rect = libelle?.getBoundingClientRect(), style = libelle && getComputedStyle(libelle);
+        const texte = libelle?.innerText?.replace(/\s+/g, ' ').trim() || '';
+        return { id, numero, intitule, texte, puce: el?.querySelector('span')?.textContent?.trim() || '',
+          affiche: !!rect && rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight &&
+            !el.closest('[hidden],[inert]') && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0 };
+      })), 'Lire les intitulés des quatre étapes de préparation');
+      for (const libelle of libellesEtapes)
+        etats[`Étape ${libelle.numero} : intitulé « ${libelle.intitule} » et numéro conservés`] = libelle.affiche && libelle.texte.includes(libelle.intitule) && libelle.puce === libelle.numero;
+    }
     if (['accueil', 'circuit', 'pilotage'].includes(id)) {
       etats['Conditions choisies : été, crépuscule, soleil'] = avant.reglages.saison === 'ete' && avant.reglages.moment === 'crepuscule' && avant.reglages.meteo === 'soleil' && ['saisonMode', 'momentMode', 'meteoMode'].every(c => avant.reglages[c] === 'manuel');
       const presentees = avant.ferroview?.conditions;
@@ -527,7 +547,7 @@ async function executer(options) {
     etats['Écran et réglages stables pendant la capture'] = avant.ecran === apres.ecran && JSON.stringify(avant.reglages) === JSON.stringify(apres.reglages);
     etats['Définition Native et canvas 1672 × 941 avant/après capture'] = [avant, apres].every(e => e.reglages.definition === 'native' && e.canvas?.width === TAILLE.width && e.canvas?.height === TAILLE.height && e.ferroview?.renderWidth === TAILLE.width && e.ferroview?.renderHeight === TAILLE.height);
     const checks = Object.entries(etats).map(([nomControle, valide]) => ({ nom: nomControle, valide: !!valide }));
-    const entree = { id, fichier: nom, sha256: empreinte(png), octets: png.length, taille: TAILLE, brut: true, etat_valide: checks.every(c => c.valide), controles_etat: checks, avant, apres };
+    const entree = { id, fichier: nom, sha256: empreinte(png), octets: png.length, taille: TAILLE, brut: true, etat_valide: checks.every(c => c.valide), controles_etat: checks, libelles_etapes: libellesEtapes, avant, apres };
     rapport.captures.push(entree);
     for (const c of checks) controle(`${id} : ${c.nom}`, c.valide);
     console.log(JSON.stringify({ capture: id, fichier: chemin, sha256: entree.sha256, etat_valide: entree.etat_valide, backend: avant.backend.description }));

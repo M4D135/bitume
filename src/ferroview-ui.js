@@ -47,7 +47,9 @@
     }
     function texteRuban(el) {
       if (!el || textesRubans.has(el)) return;
-      const libelle = doc.createElement('span'); libelle.className = 'fv-ruban-texte';
+      // remplirPreparation renumérote le premier span : il doit rester la puce
+      // native, pas devenir cette enveloppe du numéro et de son intitulé.
+      const libelle = doc.createElement('i'); libelle.className = 'fv-ruban-texte';
       textesRubans.set(el, libelle);
     }
     function orienterTextes() {

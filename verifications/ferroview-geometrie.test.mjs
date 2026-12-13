@@ -340,6 +340,46 @@ verifier('fonds et contrôles gardent leur profondeur ; poignée et vrais pneus 
     assert.equal(uploads, nombreUploads, 'le relief de survol ne change pas la projection mise en cache'); delete panneaux[2].state;
   }
   scene.detruire();
+  const couches = Array.from({ length: 6 }, (_, layer) => ({ id: 'couche-' + layer, x: 20, y: 80, width: 900, height: 150, depth: 28, layer }));
+  let renduCouches;
+  const rendu = { ...renderer, setWorld() {}, setNappes() {}, setLots() {}, resize() {}, draw(camera, objets) { renduCouches = { camera, objets }; } };
+  const sceneCouches = B.ferroviewScene.installer({ actif: true, contours: () => couches });
+  const bornesVolume = (o, camera) => {
+    const t = formes.get(o.shape), centre = G.projeter(o.p, camera, { width: 1672, height: 941 })[2];
+    let min = Infinity, max = -Infinity;
+    for (let i = 0; i < t.length; i += 6) { const z = centre - t[i + 2] * o.s[2]; min = Math.min(min, z); max = Math.max(max, z); }
+    return [min, max];
+  };
+  try {
+    for (const mode of ['menu', 'overlay']) for (const fov of mode === 'menu' ? [35] : [35, 70.021736, 93]) {
+      let precedent;
+      for (let hover = -1; hover < 6; hover++) {
+        for (let i = 0; i < 6; i++) couches[i].state = { hover: i === hover };
+        const objets = [], camera = { pos: [0, 0, 0], fov };
+        assert.equal(sceneCouches.frame({ renderer: rendu, mode, ecran: mode === 'menu' ? 'titre' : 'pause', camera, objets }), true);
+        const image = mode === 'menu' ? renduCouches : { camera, objets };
+        assert.equal(image.objets.length, 12);
+        for (let i = 0; i < 6; i++) {
+          const liseré = bornesVolume(image.objets[i * 2], image.camera), face = bornesVolume(image.objets[i * 2 + 1], image.camera);
+          assert.ok(liseré[0] - face[1] > 1e-5, 'copie émissive entière derrière le dos opaque');
+          assert.ok(face[0] > .008 && liseré[0] > .008, 'six couches et chaque survol hors du plan proche');
+          if (i < 5) {
+            const commande = bornesVolume(image.objets[i * 2 + 2], image.camera);
+            assert.ok(face[0] - commande[1] >= (mode === 'menu' ? .005 : .0005) - 1e-7, 'copie de commande entière devant la face du support');
+          }
+        }
+        if (precedent !== undefined) assert.equal(uploads, precedent, 'aucun upload des six formes pendant le survol');
+        precedent = uploads;
+      }
+    }
+  } finally { sceneCouches.detruire(); }
+  const supportPneus = B.ferroviewScene.installer({ actif: true, contours: () => [
+    { id: 'pneus-support', type: 'ribbon', x: 548, y: 278, width: 1060, height: 178, depth: 28, layer: 0 }
+  ] });
+  const cameraPneus = { pos: [0, 0, 0], fov: 70.02173645813062 }, objetsSupport = [];
+  supportPneus.frame({ renderer, mode: 'overlay', ecran: 'pause', camera: cameraPneus, objets: objetsSupport });
+  const procheSupportPneus = Math.min(...objetsSupport.map(o => bornesVolume(o, cameraPneus)[0]));
+  supportPneus.detruire();
   const voitureInitiale = B.voiture;
   for (const f of ['pneus', 'carene', 'main', 'voiture']) require('../src/' + f + '.js');
   const pneus = ['slicks', 'inter', 'pluie', 'neige'].map((tyre, i) => ({ id: tyre, type: 'tyre', tyre,
@@ -374,6 +414,7 @@ verifier('fonds et contrôles gardent leur profondeur ; poignée et vrais pneus 
         assert.ok(min[2] >= .012 - 1e-8, 'vrais sommets hors du plan proche');
         if (camera.fov < 71) {
           assert.ok(min[2] > .088 && max[2] < .122, 'devant le support de pause');
+          assert.ok(max[2] < procheSupportPneus && max[1] < 320, 'pneus à profondeur 0,105 non recouverts par support ou libellés');
           assert.ok(max[1] - min[1] > (p.selected ? 210 : 185), 'sculptures assez grandes dans le cadre de référence');
         }
       }

@@ -135,9 +135,11 @@
       const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
       const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
       const relief = couche >= 3 && survol(p) ? .35 : 0, base = pause ? .115 : 1.8;
-      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), demiRelief = 14 / focale;
-      // Même avec 28 px et le champ du cockpit, les deux volumes complets gardent une marge entre couches.
-      const pas = Math.max(pause ? .005 : .065, 2 * base * demiRelief / Math.max(.2, 1 - 5 * demiRelief) + (pause ? .0005 : .005));
+      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), q = 28 / focale;
+      const devant = 1 - q / 2, derriere = (1 + q / 2) * (1 + .52 * q) / devant;
+      // Le liseré entier reste derrière son dos ; les couches gardent 0,5 mm en pause, 5 mm en menu, survol compris.
+      const intervalle = Math.min(3 * devant - 2 * derriere, derriere - .35 * devant);
+      const pas = Math.max(pause ? .005 : .065, (base * (derriere - devant) + (pause ? .0005 : .005)) / Math.max(.2, intervalle));
       return base + (3 - couche - relief) * pas;
     }
     function mettreEnForme(p, renderer, epaisseur, projection) {
@@ -175,7 +177,7 @@
           s: dimensions.map((x, k) => x * cadre.taille[k]), r: f.r, mat, color, emissive, overlay: true, outdoor: true, surface: 'object' });
       };
       // Recul et échelle communs gardent le liseré aligné avec la face, sans deuxième silhouette décalée.
-      const recul = 1 + epaisseur * .06 / profondeur;
+      const recul = (1 + .52 * projection.ratio) / (1 - .5 * projection.ratio);
       poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
         0, focalise ? COULEURS.focus : choisi || survole ? COULEURS.ambre : COULEURS.bord, focalise ? 5 : choisi ? 3.2 : survole ? 1.8 : .12);
       poser([f.s[0], f.s[1], epaisseur], 1, 28, choisi || survole ? COULEURS.clair : COULEURS.graphite, 0);
