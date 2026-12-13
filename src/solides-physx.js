@@ -42,6 +42,9 @@
     vecteur(o.p, 3, 'position'); vecteur(o.s, 3, 'taille');
     if (Array.from(o.s).some(v => v <= 0)) throw new RangeError('PhysX : taille positive requise');
     const pose = { pos: Array.from(o.p), quaternion: quaternion(o.r) };
+    // Dessin détaillé, collision d'origine : la glissière garde la boîte de sa lisse historique.
+    const boite = o.solidePhysX?.boite;
+    if (boite) return { ...pose, pos: Array.from(boite.p), half: Array.from(boite.s, v => v / 2) };
     if (o.shape === 'box') return { ...pose, half: Array.from(o.s, v => v / 2) };
     const maillage = o.solidePhysX?.maillage;
     if (!maillage && typeof o.shape === 'string' && o.shape.startsWith('bitume-lieu-')) return { ...pose, half: Array.from(o.s, v => v * .44) };

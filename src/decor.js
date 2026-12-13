@@ -64,9 +64,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
 
   // La géométrie physique lit les mêmes primitives que l'image. Ces informations de construction ne changent
   // ni les lots, ni les oracles visuels historiques ; aucune limite abstraite n'est transformée en mur.
-  function marquerSolide(objet, genre, groupe = 2, surface = null, maillage = null) {
+  function marquerSolide(objet, genre, groupe = 2, surface = null, maillage = null, boite = null) {
     const solide = { genre, groupe, surface };
     if (maillage) solide.maillage = maillage;
+    if (boite) solide.boite = boite;
     Object.defineProperty(objet, 'solidePhysX', { value: Object.freeze(solide) });
     return objet;
   }
@@ -413,7 +414,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     };
     // Anti-cartoon (mission du 6 décembre 2026, mode organique) : peintures désaturées vers de vrais pigments
     // routiers — blanc zinc et rouge oxyde au lieu du rouge d'affiche. L'oracle historique garde ses aplats.
-    const blanc = organique ? [.70, .69, .63] : [.86, .86, .83], rouge = organique ? [.55, .10, .075] : [.74, .09, .07], blancBordure = organique ? [.76, .75, .69] : [.90, .90, .87];
+    const blanc = organique ? [.70, .69, .63] : [.86, .86, .83], rouge = organique ? [.47, .062, .038] : [.74, .09, .07], blancBordure = organique ? [.70, .65, .56] : [.90, .90, .87];
     const rougeVirage = organique ? [.60, .045, .04] : [.82, .025, .02], blancVirage = organique ? [.82, .82, .76] : [.98, .99, .96];
     const enrobe = bandesEnrobe(c, 2 * w - .6);
     const bandes = [
@@ -523,7 +524,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const ageG = organique ? bruit(distance/37, 11, c.graine+1031) : 0;
         const ageD = organique ? bruit(distance/45, 17, c.graine+1031) : 0;
         let dernierBord = NaN, derniereCouleur, pigmentEnrobe;
-        const vib = c.vibreur[f.i], tranche = Math.floor(distance / 4) % 2;
+        const vib = c.vibreur[f.i], tranche = Math.floor(distance / (organique ? 2 : 4)) % 2;
         for (let b = 0; b < bandes.length; b++) {
           const type = bandes[b][0], cote = bandes[b][1];
           let d0, d1, y0, y1, mat = 8, col = null, colPied = null, colBordExt = null, n0 = no, n1 = no;
@@ -2867,13 +2868,24 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: .25, color: [.74 * patine, .76 * patine * .99, .78 * patine * .95], detail: 1 },
           { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: .25, color: [.5 * patine, .52 * patine * .97, .54 * patine * .92], detail: 2 }
         ];
-        marquerSolide(objets[0], 'glissiere'); marquerSolide(objets[1], 'poteau-glissiere');
+        const troisLames = organique && B.bordPiste, boiteDe = o => troisLames ? { p: o.p, s: o.s } : null;
+        marquerSolide(objets[0], 'glissiere', 2, null, null, boiteDe(objets[0])); marquerSolide(objets[1], 'poteau-glissiere', 2, null, null, boiteDe(objets[1]));
         if (reperes && reperes.glissieres[f0.i] === cote) {
           const vif = Math.floor(f0.s / 16) % 2;
           objets[0].color = organique ? (vif ? [.60, .045, .04] : [.82, .82, .76]) : (vif ? [.82, .025, .02] : [.98, .99, .96]);
           objets[0].repereVirage = { type: 'glissiere', s: f0.s, cote };
         }
         const loin = [objets[0]];
+        if (troisLames) {
+          // Glissière à trois lames des maquettes : seul le dessin change, la collision garde les deux boîtes.
+          const pied = milieu.map((v, k) => v - ay[k] * .04);
+          for (const [j, role] of [[0, 'lames'], [1, 'poteaux']]) {
+            const o = objets[j], proche = B.bordPiste.poser(role, cote, 1, pied, ax, ay, az, long, rot), eloigne = B.bordPiste.poser(role, cote, 2, pied, ax, ay, az, long, rot);
+            if (!o.repereVirage) o.color = o.color.map(v => v * (j ? .36 : .34));
+            if (j === 0 && eloigne) loin[0] = Object.assign({}, o, eloigne);
+            if (proche) Object.assign(o, proche);
+          }
+        }
         // panneaux publicitaires sur les lignes droites (sauf front de mer marseillais)
         const panneau = paysages ? alea(g ^ Math.imul(indiceOrigine+i, 18433) ^ cote) : r;
         if (c.id !== 'marseille' && Math.abs(f0.k) < 1 / 500 && ((indiceOrigine+i) / PAS_G) % 9 === 4 && panneau() < .7) {

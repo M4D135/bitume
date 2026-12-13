@@ -261,7 +261,7 @@
   // Lumière photographique (David, 13/12/2026 : la qualité des maquettes FerroView en course). Le soleil ne valait que quatre
   // fois l'ambiance : ni ombre franche, ni matière lisible, et une brume claire par-dessus. On rétablit le rapport d'une
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
-  const SOIR = { soleil: [3.5, 1.85, .74], ambiante: [.175, .17, .185], zenith: [.085, .105, .155], horizon: [.44, .265, .135], brume: [.105, .075, .052] };
+  const SOIR = { soleil: [4.4, 2.45, 1.02], ambiante: [.235, .235, .262], zenith: [.145, .185, .275], horizon: [1.12, .66, .34], brume: [.215, .150, .098] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.montagne ? 0 : (1 - jour) * part;
     if (part <= 0) return;

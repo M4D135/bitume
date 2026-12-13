@@ -24,6 +24,17 @@
       }
       formes.set(essence + v + niveau, pieces);
     }));
+    // Taillis : houppiers lointains ramenés au sol. Ils ferment l'horizon entre les troncs, comme derrière la voiture des maquettes.
+    if (B.poste.feuillage) ['hetre', 'erable'].forEach((essence, v) => [0, 1].forEach(niveau => {
+      const pieces = [];
+      for (const p of B.poste.feuillage.creer({ essence, graine: GRAINES[v], niveau: 2 })) {
+        const tri = p.tri.filter((t, i) => !niveau || i % 5 < 2).map(t => t.map((q, j) => j < 3 ? [q[0], q[1] - 6.1, q[2]] : q));
+        if (!tri.length) continue;
+        const nom = 'lisiere-taillis-' + v + '-' + niveau + '-' + p.nom.split('-').pop();
+        R.forme(nom, tri); pieces.push({ shape: nom, mat: p.mat, couleur: p.couleur });
+      }
+      formes.set('taillis' + v + niveau, pieces);
+    }));
     if (B.poste.sousbois) GRAINES.forEach((graine, v) => [.34, .20].forEach((densite, niveau) => formes.set('sousbois' + v + niveau, tapis(graine, densite, 'lisiere-sousbois-' + v + '-' + niveau + '-'))));
     return FORMES_PRETES = true;
   }
@@ -158,6 +169,39 @@
       return false;
     };
   }
+  // Deux rangs de taillis derrière les limites, plus serrés au premier rang. Aucun solide : ils sont hors d'atteinte.
+  function taillis(c, terrain, limites, interdits, saison, densite) {
+    const lots = new Map(), pas = 3.4, total = Math.floor(c.n * c.pas / pas);
+    const tirer = (i, k) => { const n = Math.sin((i + 1) * 127.1 + k * 311.7 + (c.graine % 997)) * 43758.5453; return n - Math.floor(n); };
+    let nombre = 0;
+    for (let j = 0; j < total; j++) for (const cote of [-1, 1]) for (const rang of [0, 1]) {
+      const n = j * 4 + (cote > 0 ? 2 : 0) + rang;
+      if (tirer(n, 1) > (rang ? .62 : .88) * densite) continue;
+      const i = Math.min(c.n - 1, Math.floor((j + tirer(n, 2)) * pas / c.pas)), a = c.cap[i];
+      const d = cote * ((cote < 0 ? limites.G : limites.D)[i] + (rang ? 8.5 + tirer(n, 3) * 6 : 3.4 + tirer(n, 3) * 3));
+      const x = c.x[i] - Math.sin(a) * d, z = c.z[i] + Math.cos(a) * d, k = (rang ? .42 : .30) + tirer(n, 4) * .20;
+      if (interdits(x, z, 1)) continue;
+      const cle = Math.floor(x / 40) + ',' + Math.floor(z / 40), v = tirer(n, 5) < .5 ? 0 : 1, cap = tirer(n, 6) * Math.PI * 2, f = .34 + .30 * tirer(n, 7);
+      const y = (terrain.solRendu || terrain.sol)(x, z) - .25;
+      let l = lots.get(cle); if (!l) lots.set(cle, l = []);
+      l.push({ x, y, z, k, v, cap, f }); nombre++;
+    }
+    const sortie = [];
+    for (const g of lots.values()) {
+      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 420, bascule: 60, ombre: false, arbres: true, hauteurArbres: 5, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
+      for (const b of g) { lot.centre[0] += b.x / g.length; lot.centre[1] += (b.y + 2) / g.length; lot.centre[2] += b.z / g.length; }
+      for (const b of g) {
+        [0, 1].forEach(niveau => { for (const p of formes.get('taillis' + b.v + niveau) || []) {
+          const color = saison && saison.id === 'automne' ? p.couleur.map(t => t * b.f) : B.saisons.teinte(saison, 'feuillage-caduque', [.10 * b.f, .19 * b.f, .05 * b.f], b.x, b.z);
+          (niveau ? lot.loin : lot.objets).push({ shape: p.shape, p: [b.x, b.y, b.z], r: [0, b.cap, 0], s: [b.k * 1.25, b.k, b.k * 1.25], color, mat: p.mat, partieArbre: 'feuillage' });
+        } });
+        lot.rayon = Math.max(lot.rayon, Math.hypot(b.x - lot.centre[0], b.z - lot.centre[2]) + 5);
+      }
+      sortie.push(lot);
+    }
+    construire.taillis = nombre;
+    return sortie;
+  }
   // Rend des lots prêts pour decor.lots ; vide hors des thèmes boisés ou sans les modules de la maquette.
   function construire(c, terrain, lots, interroger, limites, saison, qualite) {
     const L = B.poste && B.poste.lisiere, theme = THEMES[c.theme];
@@ -201,6 +245,7 @@
       }
       sortie.push(lot);
     }
+    if (B.poste.feuillage && DENSITES[qualite] >= .55) sortie.push(...taillis(c, terrain, limites, interdits, saison, DENSITES[qualite]));
     if (B.poste.sousbois && DENSITES[qualite] >= .55 && saison && saison.id === 'automne') sortie.push(...sousBois(c, terrain, limites, occupe, saison));
     construire.dernier = { arbres: arbres.length, lots: sortie.length };
     return sortie;

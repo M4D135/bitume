@@ -93,7 +93,7 @@
 
   function creer(options = {}) {
     if (!options || typeof options !== 'object') throw new TypeError('glissiere : options attendues');
-    const { points = [], cote = 1, graine = 1, niveau = 0 } = options;
+    const { points = [], cote = 1, graine = 1, niveau = 0, bouts = true } = options;
     if (cote !== 1 && cote !== -1) throw new RangeError('glissiere : cote doit valoir 1 ou -1');
     if (!Number.isInteger(niveau) || niveau < 0 || niveau > 2) throw new RangeError('glissiere : niveau 0, 1 ou 2');
     if (!(typeof graine === 'string' || (typeof graine === 'number' && Number.isFinite(graine))))
@@ -124,7 +124,7 @@
     function surface(s, lame, fraction, profondeur, dos, module) {
       const f = route.repere(s, cote), bruit = defauts(s, lame);
       // Les bouts retournent vers le talus, sans bord de tôle ouvert en N0.
-      const retour = niveau < 2 ? .065 * Math.pow(Math.max(0, 1 - Math.min(s, longueur - s) / .45), 2) : 0;
+      const retour = bouts && niveau < 2 ? .065 * Math.pow(Math.max(0, 1 - Math.min(s, longueur - s) / .45), 2) : 0;
       // La nouvelle tôle passe devant l'ancienne sur 14 cm, puis revient sans marche.
       const joint = module > 0 && niveau < 2 ? -.0038 * clamp((module * 4 + .20 - s) / .20, 0, 1) : 0;
       return add(f.p, add(mul(f.r, .025 + profondeur + dos + bruit[0] + retour + joint),

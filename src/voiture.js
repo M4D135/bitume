@@ -518,7 +518,7 @@
     return ouvrirFlancsPontons(triangles);
   }
   {
-    const parois = [], ailettes = [], avant = [.982, .175, .365, .335, .640], arriere = [.760, .190, .350, .350, .625];
+    const parois = [], ailettes = [], avant = [.982, .175, .365, .335, .608], arriere = [.760, .190, .350, .350, .625];
     const anneau = s => [[s[0], s[1], s[3]], [s[0], s[1], s[4]], [s[0], s[2], s[4]], [s[0], s[2], s[3]]];
     const a = anneau(avant), b = anneau(arriere), milieu = [.875, .27, .4875];
     const face = (p, q, r) => {
