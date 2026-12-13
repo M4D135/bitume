@@ -1,0 +1,36 @@
+// Poste de pilotage FerroView : caméra de la maquette 05-pause, pièces réunies, commandes animées, forêt derrière les limites.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const lire = f => fs.readFileSync(path.join(racine, 'src', f), 'utf8');
+const c = vm.createContext({ console });
+vm.runInContext('globalThis.window = globalThis;', c);
+const formes = new Map();
+c.FRender = { forme: (nom, tri) => formes.set(nom, tri) };
+for (const f of ['carene.js', 'main.js', 'poste/coque.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js', 'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/lisiere.js', 'lisiere-route.js', 'poste-pilotage.js'])
+  vm.runInContext(lire(f), c, { filename: f });
+const B = c.BITUME, P = B.postePilotage;
+
+test('le poste est actif et ses pièces tiennent dans un nombre raisonnable d\'objets', () => {
+  assert(P.actif);
+  const m = P.creer({ couleur: [.8, .1, .08], seconde: [.9, .88, .8] });
+  assert(m.pieces.length > 20 && m.pieces.length <= 110, 'objets : ' + m.pieces.length);
+  for (const [nom, tri] of formes) for (const t of tri) for (const v of t) assert(v.every(Number.isFinite), nom);
+});
+test('chaque pièce livrée a son groupe et une matière', () => {
+  for (const n of ['coque', 'cadrans', 'volant', 'gants', 'retroviseurs', 'suspension', 'pneus'])
+    for (const p of B.poste[n].creer({})) { assert(Number.isFinite(p.mat), p.nom); assert(p.couleur.length >= 3, p.nom); }
+});
+test('les deux glaces ont quatre coins et sont devant l\'œil', () => {
+  const g = Object.values(P.glaces); assert.equal(g.length, 2);
+  for (const q of g) { assert.equal(q.coins.length, 4); for (const v of q.coins) assert(v[0] > P.OEIL[0], 'glace derrière l\'œil'); }
+});
+test('les formes de la forêt existent dès le chargement, aux deux niveaux', () => {
+  const noms = [...formes.keys()].filter(n => n.startsWith('lisiere-'));
+  assert(noms.length >= 36, 'formes : ' + noms.length);
+  assert(noms.some(n => /-1-tronc$/.test(n)) && noms.some(n => /-2-tronc$/.test(n)));
+});

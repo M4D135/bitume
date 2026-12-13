@@ -3503,7 +3503,7 @@
     T.lon += (clamp(et.along / 16, -1, 1) - T.lon) * k;
     T.regard += (clamp(et.volant, -1, 1) * clamp(et.v / 28, 0, 1) - T.regard) * (1 - Math.exp(-dt * 3.5));
 
-    const poste = postePour(mod);
+    const poste = B.postePilotage && B.postePilotage.pour(mod) ? B.postePilotage : null;
     const OE = mod && mod.oeil || (poste ? poste.OEIL : B.voiture.OEIL), M = B.voiture.attitude(p.cap, p.tangage, p.roulis);
     const inclinaison = poste ? poste.INCLINAISON : mod && Number.isFinite(mod.inclinaisonCockpit) ? mod.inclinaisonCockpit : INCLINAISON_COCKPIT;
     const PR = B.conduite.params(et);
