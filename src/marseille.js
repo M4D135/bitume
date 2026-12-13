@@ -20,11 +20,15 @@
     mesuresReelles: true
   });
 
-  // 74 sommets métriques réels [x, z] : Quai de Rive-Neuve → Pharo → Catalans →
+  // 76 sommets métriques réels [x, z] : Quai de Rive-Neuve → Pharo → Catalans →
   // Viaduc du Vallon des Auffes → Corniche Président John Fitzgerald Kennedy →
   // Promenade Georges Pompidou (Plages du Prado) → Rond-Point du David.
   const POINTS_BRUTS = [
-    [-100, 355], [-260, 382], [-420, 405], [-550, 413], [-591.3, 422.6],
+    // Quai de Rive-Neuve réel (lot marseille-bati, 13/12/2026) : axe OSM archivé dans
+    // docs/references/marseille-2026/voirie-corridor-p05.json (rues 1016 et 1017), départ à x = −100
+    // sur cet axe ; les crochets de 3 à 5 m près de la place aux Huiles sont lissés (écart ≤ 5,5 m).
+    // Remplace quatre sommets inventés qui passaient 29 à 55 m au sud du quai, dans les îlots.
+    [-100, 292.7], [-138, 306], [-186, 318], [-265, 344], [-379, 370], [-536, 410], [-591.3, 422.6],
     [-649.6, 433.5], [-729.7, 441.3], [-782, 442.1], [-979.6, 438.9], [-1026.6, 440],
     [-1119.8, 453.9], [-1171.1, 463.4], [-1326.6, 484.7], [-1389.7, 491.6], [-1424.9, 524.6],
     [-1411.4, 665.5], [-1464.1, 725.4], [-1506.8, 762.3], [-1650.4, 871.2], [-1694, 898.9],
@@ -43,7 +47,7 @@
 
   // Repères géographiques marseillais (même repère métrique local)
   const LANDMARKS_REF = [
-    { nom: 'Vieux-Port · Quai de Rive-Neuve', categorie: 'port', x: -100, z: 355 },
+    { nom: 'Vieux-Port · Quai de Rive-Neuve', categorie: 'port', x: -100, z: 292.7 },
     { nom: 'Fort Saint-Nicolas & Palais du Pharo', categorie: 'monument', x: -1100, z: 440 },
     { nom: 'Plage des Catalans', categorie: 'plage', x: -1450, z: 620 },
     { nom: 'Viaduc du Vallon des Auffes', categorie: 'pont', x: -1841, z: 1171 },

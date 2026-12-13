@@ -16,7 +16,7 @@
         { id: 'val-brule', nom: 'Val-Brûlé', theme: 'foret', graine: 11, longueur: 4200 },
         { id: 'cap-sequoia', nom: 'Cap-Séquoia', theme: 'pacifique', graine: 157, longueur: 5200 }
       ] },
-    { id: 'marseille', nom: 'Promenade de la Corniche', lieu: 'Marseille · du Vieux-Port à la Corniche', theme: 'cote', graine: 313, longueur: 5992, distanceCourse: 5752, ouvert: true },
+    { id: 'marseille', nom: 'Promenade de la Corniche', lieu: 'Marseille · du Vieux-Port à la Corniche', theme: 'cote', graine: 313, longueur: 6004, distanceCourse: 5764, ouvert: true },
     { id: 'karst-et-lagon', nom: 'Boucle des Eaux Dormantes', lieu: 'Terrasses de Brume-de-Jade et Baie-du-Corail', theme: 'asie', graine: 131,
       troncons: [
         { id: 'brume-de-jade', nom: 'Brume-de-Jade', theme: 'asie', graine: 131, longueur: 5000 },

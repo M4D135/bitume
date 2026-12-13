@@ -99,6 +99,19 @@ Qualification locale de ce paquet le 19 novembre 2026 : **7 tests réussis sur 7
 
 La requête API reste disponible pour une acquisition ultérieure volontaire. Son mode HTTP d’origine n’a pas été enregistré ; le manifeste propose une répétition POST compatible avec la documentation, sans prétendre reconstituer ce détail absent ni garantir une réponse future identique.
 
+## Bâti BD TOPO et quai réel (lot marseille-bati, 13 décembre 2026)
+
+`sources/bdtopo-bati-couloir-20261212.json` : 6 241 bâtiments de la classe `BDTOPO_V3:batiment` (WFS 2.0.0 de la
+Géoplateforme, téléchargé le 12/12/2026 ; requête, pages et empreintes SHA-256 dans le fichier), filtrés à 260 m de
+l’axe joué et convertis dans le repère du circuit (plan tangent, rayons WGS84, comme EMPRISE). `tools/preparer-marseille-bati.mjs`
+en tire `src/marseille-bati-data.js` : couloir de 200 m, dégagement de 9,5 m de l’axe, monuments faits main contournés,
+sol échantillonné sur le terrain réellement joué, façades vues de la route. Le départ suit désormais l’axe OSM réel du
+Quai de Rive-Neuve (rues 1016 et 1017 de `voirie-corridor-p05.json`), au lieu de quatre sommets inventés 29 à 55 m plus
+au sud. 463 bâtiments tombent encore dans la mer du jeu (surtout Malmousque et Endoume, s = 2 000 à 3 000 m) : ils
+reviendront avec le vrai trait de côte et le relief RGE ALTI.
+
+**Bâti :** © IGN, BD TOPO®, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+
 ## Attributions et suite
 
 **Géographie :** © les contributeurs d’OpenStreetMap, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ; tuiles OpenFreeMap, schéma OpenMapTiles. Conserver cette attribution et les obligations de la licence lors de la redistribution de la base ou de ses dérivés. La notice d’origine reste dans le fichier source et dans les données décodées.

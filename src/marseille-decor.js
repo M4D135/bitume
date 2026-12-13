@@ -8,6 +8,9 @@
   const FLOATS_VERT = 13;
   const PI = Math.PI;
   const NIVEAU_MER = -0.35;
+  // Axe du bassin du Vieux-Port dans le sens de course, du quai des Belges (60 ; 130) aux
+  // forts (−650 ; 220), relevé sur le bâti BD TOPO des quais : direction unitaire [x, z].
+  const AXE_BASSIN = (() => { const dx = -710, dz = 90, l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();
 
   function _clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function _lerp(a, b, t) { return a + (b - a) * t; }
@@ -119,7 +122,20 @@
     const tl = Math.hypot(tx, tz) || 1;
     // Vecteur droit route : d > 0 = côté MER (Nord/Ouest), d < 0 = côté TERRE (Est/collines)
     const rx = -tz / tl, rz = tx / tl;
-    const dSigned = (x - c.x[i]) * rx + (z - c.z[i]) * rz;
+    let dSigned = (x - c.x[i]) * rx + (z - c.z[i]) * rz;
+    // Avant le départ (projection négative sur le premier pas), la tangente du quai réel
+    // (lot marseille-bati) pointe 11° plus au nord que le bassin : mesurée sur elle, toute la
+    // cuvette de la Canebière basculait « en colline » (+10 à +25 m contre RGE ALTI). On y
+    // mesure donc la distance latérale sur l'axe du bassin du Vieux-Port (quai des Belges →
+    // forts, sens de course), avec un fondu sur 60 m : pas de couture le long de la normale
+    // du départ. Même convention : d > 0 à droite du sens de marche.
+    if (i === 0) {
+      const avant = -((x - c.x[0]) * tx + (z - c.z[0]) * tz) / tl;
+      if (avant > 0) {
+        const dBassin = -(x - c.x[0]) * AXE_BASSIN[1] + (z - c.z[0]) * AXE_BASSIN[0];
+        dSigned = _lerp(dSigned, dBassin, _smoothstep(0, 60, avant));
+      }
+    }
     const absD = Math.sqrt(bestD2);
     const yRoute = c.y[i];
     const ySmooth = sumW > 0 ? (sumY / sumW) : yRoute;
@@ -575,6 +591,11 @@
       return q.absD >= w + (marge || 2.5) && !B.circuit.empriseStands(c,q.s,q.d,marge || 2.5);
     }
 
+    // Le vrai bâti BD TOPO le long du tracé (lot marseille-bati) : posé par son module, il
+    // remplace les façades génériques du Quai de Rive-Neuve et les villas des collines.
+    const bati = B.marseilleBati ? B.marseilleBati.poser(c, { qualite, ajouter }) : null;
+    if (bati) objets.push(...bati);
+
     function solMin5(x, z, r) {
       if (!terr) return 2;
       r = r || 4;
@@ -756,8 +777,8 @@
         bateau(bx, bz, yaw, long, hache(b, 157) > 0.25, b * 19 + graine);
       }
 
-      // Façades provençales du Quai de Rive-Neuve (côté TERRE d < 0)
-      for (let s = 20; s <= 740; s += isLow ? 34 : 21) {
+      // Façades provençales du Quai de Rive-Neuve (côté TERRE d < 0), sans le bâti relevé
+      if (!bati) for (let s = 20; s <= 740; s += isLow ? 34 : 21) {
         const p = getPos(s);
         const dist = 21 + hache(s, 31) * 5;
         const mx = p.x - p.rx * dist, mz = p.z - p.rz * dist;
@@ -1059,7 +1080,7 @@
 
       // Villas provençales sur les collines d'Endoume / Malmousque / Roucas-Blanc (côté TERRE d < 0)
       const pasVilla = isLow ? 130 : 62;
-      for (let s = 1480; s < 4850; s += pasVilla) {
+      if (!bati) for (let s = 1480; s < 4850; s += pasVilla) {
         const p = getPos(s);
         const nb = isLow ? 1 : 2;
         for (let m = 0; m < nb; m++) {
