@@ -4239,6 +4239,8 @@
   function tailleGlaces(source) {
     const dpr = window.devicePixelRatio || 1;
     if (retro.dpr === dpr) return;
+    // Une toile masquée mesure zéro : ne pas retenir cette taille, les glaces resteraient vides toute la course.
+    if (!(source.clientWidth > 0 && source.clientHeight > 0)) return;
     retro.dpr = dpr; retro.l = source.clientWidth; retro.h = source.clientHeight;
     const r = ratioGlaces(retro.l, retro.h, dpr);
     if (retro.rendu.stats.pixelRatio !== r) retro.rendu.resize(r);

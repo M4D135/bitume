@@ -410,8 +410,8 @@
       const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
         emissive: 0, overlay: true, outdoor: true, surface: 'object' };
       if (presentation) {
-        const pigments = { flanc: [.060, .055, .048], talon: [.075, .065, .050],
-          roulement: [.165, .155, .14], paroi: [.047, .044, .040], fond: [.012, .012, .012] };
+        const pigments = { flanc: [.034, .041, .054], talon: [.042, .050, .062],
+          roulement: [.078, .094, .126], paroi: [.030, .036, .047], fond: [.009, .010, .012] };   // bleutés : le soleil du soir les ramène au noir chaud des maquettes
         for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
           color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
         if (choisi) {

@@ -10,7 +10,8 @@
  * Ferroview partage réellement ce canvas ; sa première image le rend visible. */
 #jeu[data-fv-ui="oui"][data-fv-rendu="pret"] #vue-course { visibility: visible; opacity: 1; transition: none; }
 #jeu[data-fv-ui="oui"][data-fv-menu="oui"] #scene { left: 0; top: 0; width: 100%; height: 100%; }
-#jeu[data-fv-ui="oui"][data-fv-menu="oui"] #vue-course > :not(#scene):not(#vignette) { display: none !important; }
+#jeu[data-fv-ui="oui"][data-fv-menu="oui"] #vue-course > :not(#scene):not(#vignette):not(#retro-rendu) { display: none !important; }
+/* #retro-rendu reste hors de l'écran et mesurable : le moteur des rétroviseurs lit sa taille pendant le chargement. */
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] :is(#hud,#hud2,#hud3,#hud4) { visibility: hidden; }
 #jeu .fv-logo, #jeu .fv-sous-marque, #jeu .fv-decoration, #jeu .fv-signature-moteur,
 #jeu .fv-aide-bas, #jeu .fv-voisin, #jeu .fv-apercu-label, #jeu .fv-pneus-legende,

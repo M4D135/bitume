@@ -13,6 +13,9 @@ import { argumentsWebGPU } from '../diagnostic-webgpu.mjs';
 import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
 const ECRANS = ['accueil', 'circuit', 'pilotage', 'conditions', 'pause'];
+// Légère par défaut, pour le rendu logiciel ; FV_QUALITE_PAUSE=high montre la Pause telle qu'un vrai GPU la dessine.
+const LIBELLES_QUALITE = { low: 'Légère', medium: 'Moyenne', high: 'Fine' };
+const QUALITE_PAUSE = LIBELLES_QUALITE[process.env.FV_QUALITE_PAUSE] ? process.env.FV_QUALITE_PAUSE : 'low';
 const TAILLE = { width: 1672, height: 941 };
 // Vraies préférences du jeu dans un profil neuf. Les quatre menus gardent Auto ;
 // Légère est choisi ensuite par la vraie UI pour le départ et la pause logiciels.
@@ -300,7 +303,7 @@ async function executer(options) {
     captures: [], controles: [], parcours_curseurs: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
-    profil_capture: { definition: 'native', menus: { qualite: 'auto' }, pause: { qualite: 'low', libelle: 'Légère', prevue: options.screens.includes('pause'), appliquee: false, origine: 'vraie_UI_Image_apres_capture_Conditions', raison: 'Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.' } },
+    profil_capture: { definition: 'native', menus: { qualite: 'auto' }, pause: { qualite: QUALITE_PAUSE, libelle: LIBELLES_QUALITE[QUALITE_PAUSE], prevue: options.screens.includes('pause'), appliquee: false, origine: 'vraie_UI_Image_apres_capture_Conditions', raison: 'Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.' } },
     chargement_course: null, suivi_chargement_course: null, gel_pause: null,
     qualification_materielle: false,
   };
@@ -691,15 +694,15 @@ async function executer(options) {
     }
     if (options.screens.includes('pause')) {
       await ouvrirReglagesDepuisPreparation('r-image');
-      await action('Trouver Qualité générale dans les vraies pages Image', () => trouverCommandeDansPages('input[name="qualite"][value="low"]', '#r-image'));
+      await action('Trouver Qualité générale dans les vraies pages Image', () => trouverCommandeDansPages('input[name="qualite"][value="' + QUALITE_PAUSE + '"]', '#r-image'));
       const avantQualite = await page.evaluate(observer);
-      await radio('qualite', 'low');
+      await radio('qualite', QUALITE_PAUSE);
       await action('Vérifier Légère choisie par UI et les autres réglages conservés', async () => {
         const apresQualite = await page.evaluate(observer);
-        assert.equal(apresQualite.reglages.qualite, 'low', 'Le choix UI Légère doit être appliqué avant le départ.');
+        assert.equal(apresQualite.reglages.qualite, QUALITE_PAUSE, 'La qualité choisie doit être appliqué avant le départ.');
         const sansQualite = reglages => Object.fromEntries(Object.entries(reglages).filter(([cle]) => cle !== 'qualite'));
         assert.deepEqual(sansQualite(apresQualite.reglages), sansQualite(avantQualite.reglages), 'Le parcours Image ne doit changer ni la définition native ni les conditions et le pilotage.');
-        qualiteAttendue = 'low';
+        qualiteAttendue = QUALITE_PAUSE;
         Object.assign(rapport.profil_capture.pause, { appliquee: true, avant: avantQualite.reglages.qualite, apres: apresQualite.reglages.qualite, profil_resolu: apresQualite.profilGraphique });
       });
       await action('Retour clavier des réglages Image vers la préparation', async () => {
@@ -724,6 +727,7 @@ async function executer(options) {
         assert.ok(!etat.chargement.rapport.erreur, `Le chargement a rencontré une erreur : ${etat.chargement.rapport.erreur}`);
         assert.ok(!etat.chargement.rapport.annule, 'Le chargement de la course ne doit pas avoir été annulé.');
       });
+      if (Number(process.env.FV_ROULER) > 0) await page.waitForTimeout(Math.min(30000, Number(process.env.FV_ROULER)));   // laisser vivre la course avant la Pause
       await action('Mettre la course en pause au clavier', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
       await action('Déployer la stratégie de stand', () => activer('#pause-vers-stands'));
       const pneusAvant = (await page.evaluate(observer)).pneus;

@@ -61,7 +61,7 @@
     const lots = new Map();
     for (const p of pieces) {
       if (!p.tri.length || ABSENTES.test(p.nom)) continue;
-      const metal = p.mat >= 1 && p.mat < 2 && p.couleur[0] > .2, clair = nom === 'gants' && p.couleur[0] > .03 ? 2.1 : nom === 'pneus' && p.mat === 7.25 ? 2.4 : 1, couleur = p.couleur.map(v => v * (metal ? ALUMINIUM : clair));   // beige des gants et gomme : valeur lue à l'écran sur la maquette
+      const metal = p.mat >= 1 && p.mat < 2 && p.couleur[0] > .2, clair = nom === 'gants' && p.couleur[0] > .03 ? 2.1 : 1, gomme = nom === 'pneus' && p.mat === 7.25, couleur = p.couleur.map((v, k) => v * (metal ? ALUMINIUM : gomme ? [1.15, 1.45, 1.9][k] : clair));   // beige des gants et gomme : valeur lue à l'écran sur la maquette
       const mat = p.mat === 28.125 ? 28 : nom === 'pneus' && p.mat === 7.25 ? 7 : p.mat === 16 && nom !== 'cadrans' ? 17 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
       const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), p.emissif || 0].join('|');
       let l = lots.get(cle);
