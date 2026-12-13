@@ -192,26 +192,123 @@
     };
   })();
   if (HUMAIN) for (const nom of ['casque', 'visiere', 'bande', 'visage']) if (HUMAIN[nom].length) forme('pilote-' + nom, HUMAIN[nom]);
-  // Thorax fermé, sans bras dans le maillage. Même profil aux trois niveaux : bassin, taille, poitrine,
-  // épaules et cou ; seuls le nombre de côtés et l'interpolation changent. Les dimensions sont en mètres,
-  // dans le repère commun de la voiture. Le bassin repose dans l'assise ; les centres des sections
-  // reculent vers le dossier en montant (environ 24°), sans incliner le casque ni changer la pose par vue.
-  const SECTIONS_THORAX = [
-    [.290, .680, .130, .120], [.330, .660, .132, .125], [.400, .630, .134, .130],
-    [.470, .600, .132, .135], [.540, .570, .120, .140], [.600, .540, .105, .147],
-    [.640, .522, .088, .158], [.670, .515, .077, .173], [.690, .499, .060, .090],
-    [.714, .486, .055, .064], [.744, .515, .055, .064]
-  ];
-  function thoraxPilote(cotes, pas, profil = SECTIONS_THORAX) {
-    const sections = profil.map(([y, x, profondeur, largeur]) =>
-      ({ x: y, y0: x - profondeur, y1: x + profondeur, l: largeur, n: 2 }));
-    const tourner = p => [p[1], p[0], p[2]];
-    return C.carene(sections, { cotes, pas, bouts: true, vif: 70 }).map(t =>
-      [tourner(t[0]), tourner(t[2]), tourner(t[1]), tourner(t[3]), tourner(t[5]), tourner(t[4])]);
+  // ---------------------------------------------------------------- pilote assis
+  // David, 13/12 : « un vrai humain dedans avec des jambes et une position adaptée, des vrais membres non élastiques ».
+  // Le corps entier d'EMPRISE (torse, épaules, cuisses, jambes, bottines) est assis une fois pour toutes par habillage
+  // linéaire sur ses propres os et ses poids continus (hanches, genoux, haut des épaules). Le bassin repose au fond de
+  // la cuve et le dos s'incline de 40° : le milieu du col tombe sous le cou du casque, le regard (OEIL) ne bouge pas, les
+  // cuisses passent sous le volant et la planche, les pieds vont au pédalier dans le nez. Humérus et avant-bras ne sont
+  // pas dans ce maillage : deux segments rigides posés à chaque image sur les articulations, de longueur fixe (33 et
+  // 27 cm, ceux de l'IK). EMPRISE (x vers la gauche du pilote, y du sol, z vers l'avant) → voiture (x avant, y, z
+  // droite) ; largeur × 0,80 et épaisseur × 0,85 pour la cuve (épaules de 0,46 m hors tout).
+  const POSE_PILOTE = (() => {
+    const deg = Math.PI / 180, LX = .80, LZ = .85, HANCHE_REPOS = .95, COU_REPOS = [0, 1.515, -.01];
+    const hanche = [0, .27, 0], cou = [.515, .70];
+    const lc = Math.hypot(COU_REPOS[2] * LZ, COU_REPOS[1] - HANCHE_REPOS), dy = cou[1] - hanche[1], dx = Math.sqrt(lc * lc - dy * dy);
+    hanche[0] = cou[0] + dx;
+    const P = { largeur: LX, epaisseur: LZ, hancheRepos: HANCHE_REPOS, epauleRepos: 1.42, epauleX: .235, retraitEpaule: .018,
+      hancheX: .105, genouRepos: .52, chevilleRepos: .095, hanche, couRepos: COU_REPOS, coupeEpaule: 1.33,
+      dossier: Math.atan2(dx, dy) + Math.atan2(COU_REPOS[2] * LZ, COU_REPOS[1] - HANCHE_REPOS),
+      bras: 10 * deg, cuisse: 102 * deg, jambe: 82 * deg, pied: 67 * deg };
+    const c = Math.cos(P.dossier), s = Math.sin(P.dossier);
+    // Point ou normale du torse au repos (repère voiture avant pose) → voiture.
+    P.torse = v => { const x = v[0], y = v[1] - HANCHE_REPOS; return [hanche[0] + x * c - y * s, hanche[1] + x * s + y * c, v[2]]; };
+    P.torseN = n => [n[0] * c - n[1] * s, n[0] * s + n[1] * c, n[2]];
+    const e = P.torse([0, P.epauleRepos, 0]);
+    P.epaule = [e[0], e[1], P.epauleX * LX - P.retraitEpaule];
+    return P;
+  })();
+  function corpsPiloteAssis(b, P) {
+    const LX = P.largeur, LZ = P.epaisseur;
+    const repos = p => [p[2] * LZ, p[1], -p[0] * LX];
+    const reposN = n => norme([n[2] / LZ, n[1], -n[0] / LX]);
+    const rz = (a, v) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]; };
+    // Os d'EMPRISE : 0 torse ; côté x > 0 d'EMPRISE (gauche du pilote, z < 0) 3 humérus, 5 cuisse, 17 jambe, 21 pied ;
+    // côté droit 2, 4, 16, 20. Pivots au repos dans le repère voiture.
+    const cote = { 2: 1, 3: -1, 4: 1, 5: -1, 16: 1, 17: -1, 20: 1, 21: -1 };
+    const pivot = { 0: [0, P.hancheRepos, 0] };
+    for (const [o, y, x] of [[2, P.epauleRepos, P.epauleX], [3, P.epauleRepos, P.epauleX], [4, P.hancheRepos, P.hancheX],
+      [5, P.hancheRepos, P.hancheX], [16, P.genouRepos, P.hancheX], [17, P.genouRepos, P.hancheX], [20, P.chevilleRepos, P.hancheX],
+      [21, P.chevilleRepos, P.hancheX]]) pivot[o] = [0, y, cote[o] * x * LX];
+    // Angles autour de z (+ relève l'avant), chaîne torse → humérus / cuisse → jambe → pied.
+    const angle = { 0: P.dossier, 2: P.dossier + P.bras, 3: P.dossier + P.bras, 4: P.cuisse, 5: P.cuisse, 16: P.jambe, 17: P.jambe, 20: P.pied, 21: P.pied };
+    const parent = { 2: 0, 3: 0, 4: 0, 5: 0, 16: 4, 17: 5, 20: 16, 21: 17 };
+    const os = {};
+    const poser = (o, v) => { const T = os[o], d = rz(T.a, [v[0] - T.p[0], v[1] - T.p[1], v[2] - T.p[2]]); return [T.c[0] + d[0], T.c[1] + d[1], T.c[2] + d[2]]; };
+    os[0] = { a: angle[0], p: pivot[0], c: P.hanche };
+    for (const o of [2, 3, 4, 5, 16, 17, 20, 21]) {
+      os[o] = { a: angle[o], p: pivot[o], c: poser(parent[o], pivot[o]) };
+      if (o === 2 || o === 3) os[o].c[2] -= cote[o] * P.retraitEpaule;
+    }
+    // Mains (matière 0) et avant-bras exclus ; des manches, seul le haut de l'épaule (raccord au torse) reste ici.
+    const garder = i => { const b1 = b.bones[i][0];
+      return b.materials[i] !== 0 && (b1 === 0 || b1 === 4 || b1 === 5 || b1 === 20 || b1 === 21 ||
+        ((b1 === 2 || b1 === 3) && b.positions[i][1] >= P.coupeEpaule)); };
+    const pos = [], nor = [];
+    for (let i = 0; i < b.positions.length; i++) {
+      if (!garder(i)) { pos.push(null); nor.push(null); continue; }
+      const [b1, b2, w] = b.bones[i], v = repos(b.positions[i]), n = reposN(b.normals[i]);
+      const a = poser(b1, v), d = w > 0 ? poser(b2, v) : a, na = rz(os[b1].a, n), nd = w > 0 ? rz(os[b2].a, n) : na;
+      pos.push([a[0] + (d[0] - a[0]) * w, a[1] + (d[1] - a[1]) * w, a[2] + (d[2] - a[2]) * w]);
+      nor.push(norme([na[0] + (nd[0] - na[0]) * w, na[1] + (nd[1] - na[1]) * w, na[2] + (nd[2] - na[2]) * w]));
+    }
+    const costume = [], bottines = [];
+    for (let i = 0; i < b.indices.length; i += 3) {
+      const t = [b.indices[i], b.indices[i + 1], b.indices[i + 2]];
+      if (t.some(k => !pos[k])) continue;
+      (b.materials[t[0]] === 4 ? bottines : costume).push([pos[t[0]], pos[t[1]], pos[t[2]], nor[t[0]], nor[t[1]], nor[t[2]]]);
+    }
+    return { costume, bottines, genoux: [poser(17, pivot[17]), poser(16, pivot[16])], chevilles: [poser(21, pivot[21]), poser(20, pivot[20])] };
   }
-  forme('pilote-buste', thoraxPilote(32, 2));
-  forme('pilote-buste-moyen', thoraxPilote(20, 1));
-  forme('pilote-buste-simple', thoraxPilote(12, 1));
+  const CORPS_ASSIS = globalThis.RADE && globalThis.RADE.bodyData ? corpsPiloteAssis(globalThis.RADE.bodyData, POSE_PILOTE) : null;
+  if (CORPS_ASSIS) { forme('pilote-corps', CORPS_ASSIS.costume); forme('pilote-bottines', CORPS_ASSIS.bottines); }
+  // Cagoule : du fond du col jusque dans le casque, sous l'ouverture du cou (rayon 5,7 cm) même tête tournée.
+  // Le tube suit l'axe du torse dans le col puis se redresse vers l'ouverture du casque (cou porté en avant).
+  forme('pilote-cou', C.tube([POSE_PILOTE.torse([-.0085, 1.47, 0]), POSE_PILOTE.torse([-.0085, 1.515, 0]), [.528, .760, 0], [.536, .805, 0]],
+    .043, { cotes: 18, pas: 3 }));
+  // Torse des LOD (et repli sans EMPRISE) : la même silhouette d'EMPRISE (pantalon puis chemise, profils [y, ½ largeur,
+  // ½ épaisseur]) en carène le long du dos, posée par la même rotation que le corps détaillé.
+  const PROFIL_TORSE = [[.87, .158, .108], [.95, .185, .127], [1.035, .195, .140], [1.11, .197, .145], [1.24, .207, .150],
+    [1.36, .219, .143], [1.43, .216, .122], [1.475, .150, .088], [1.495, .077, .066], [1.532, .067, .061]];
+  function torsePilote(cotes, pas) {
+    const P = POSE_PILOTE, sections = PROFIL_TORSE.map(([y, rx, rz]) =>
+      ({ x: y, y0: -rz * P.epaisseur, y1: rz * P.epaisseur, l: rx * P.largeur, n: 2.3 }));
+    const poser = (p, n) => [P.torse([p[1], p[0], p[2]]), P.torseN([n[1], n[0], n[2]])];
+    return C.carene(sections, { cotes, pas, bouts: true }).map(t => {
+      const [a, na] = poser(t[0], t[3]), [b, nb] = poser(t[2], t[5]), [d, nd] = poser(t[1], t[4]);
+      return [a, b, d, na, nb, nd];
+    });
+  }
+  forme('pilote-buste', torsePilote(32, 2));
+  forme('pilote-buste-moyen', torsePilote(20, 1));
+  forme('pilote-buste-simple', torsePilote(12, 1));
+  // Humérus et avant-bras : profils d'EMPRISE (moyenne des deux demi-axes, mêmes facteurs que le torse) étirés aux os
+  // de l'IK, calotte sphérique à chaque articulation (même rayon des deux côtés du coude : aucun jour quel que soit
+  // l'angle). Axe y de l'articulation de départ (y = 0) vers celle d'arrivée (y = longueur).
+  const PROFIL_MANCHE = [[.955, .045, .049], [1.04, .053, .058], [1.12, .058, .063], [1.19, .057, .062], [1.30, .069, .076],
+    [1.40, .070, .076], [1.43, .061, .068]];
+  const rayonManche = y => {
+    const P = POSE_PILOTE, p = PROFIL_MANCHE;
+    let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
+    const u = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0])));
+    return ((p[i][1] + (p[i + 1][1] - p[i][1]) * u) * P.largeur + (p[i][2] + (p[i + 1][2] - p[i][2]) * u) * P.epaisseur) / 2;
+  };
+  function segmentPilote(longueur, yDepart, yArrivee, prolonge, cotes) {
+    const r0 = rayonManche(yDepart), r1 = rayonManche(yArrivee), sections = [];
+    for (let k = 1; k <= 6; k++) { const a = k / 6 * Math.PI / 2; sections.push([-r0 * Math.cos(a), r0 * Math.sin(a)]); }
+    for (let k = 1; k < 12; k++) { const u = k / 12; sections.push([u * longueur, rayonManche(yDepart + (yArrivee - yDepart) * u)]); }
+    if (prolonge > 0) sections.push([longueur, r1], [longueur + prolonge, r1]);
+    else for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI / 2; sections.push([longueur + r1 * Math.sin(a), r1 * Math.cos(a)]); }
+    const tourner = p => [p[1], p[0], p[2]];
+    return C.carene(sections.map(([x, r]) => ({ x, y0: -r, y1: r, l: r, n: 2 })), { cotes, pas: 1, bouts: true })
+      .map(t => [tourner(t[0]), tourner(t[2]), tourner(t[1]), tourner(t[3]), tourner(t[5]), tourner(t[4])]);
+  }
+  const OS_BRAS = .33, OS_AVANT_BRAS = .27;
+  forme('pilote-humerus', segmentPilote(OS_BRAS, 1.42, 1.19, 0, 20));
+  forme('pilote-humerus-simple', segmentPilote(OS_BRAS, 1.42, 1.19, 0, 10));
+  // L'avant-bras entre de 1,5 cm dans la manchette du gant, à son rayon de poignet.
+  forme('pilote-avant-bras', segmentPilote(OS_AVANT_BRAS, 1.19, .955, .015, 18));
+  forme('pilote-avant-bras-simple', segmentPilote(OS_AVANT_BRAS, 1.19, .955, .015, 10));
   // Les peaux de carrosserie avaient un fond plein sous le pilote. Retirer uniquement la cavité
   // intérieure, sous le jonc, laisse la vraie silhouette extérieure et ses normales intactes.
   // Découpe exacte des faces (pas un filtrage par leur centre) : aucune grande face ne traverse le siège.
@@ -1041,23 +1138,27 @@
     const s = PROFIL_CUVE(x), h = (s.y1 - s.y0) / 2;
     return (s.y1 + s.y0) / 2 - h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(z) / s.l, s.n)), 1 / s.n);
   }
-  // Appui inférieur du thorax fermé. L'assise porte réellement cette surface et ses traverses
-  // descendent dans le fond de cuve : ces pièces fixes restent communes à tous les niveaux de détail.
-  const PILOTE_ASSISE = POSTE_126CK.assise;
-  forme('assise-pilote', C.carene([
-    { x: .530, y0: .261, y1: .282, l: .090, n: 4 },
-    { x: .550, y0: .259, y1: PILOTE_ASSISE[1], l: .155, n: 4 },
-    { x: .860, y0: .259, y1: PILOTE_ASSISE[1], l: .155, n: 4 },
-    { x: .890, y0: .261, y1: .282, l: .090, n: 4 }
-  ], { cotes: 24, pas: 1 }));
-  forme('siege-supports', [].concat(...[.58, .81].map(x => C.carene([
-    { x: x - .012, y0: fondCuve(x, 0) - .004, y1: .263, l: .100, n: 4 },
-    { x: x + .012, y0: fondCuve(x, 0) - .004, y1: .263, l: .100, n: 4 }
+  // Assise et dossier du corps assis : l'assise repose au fond de la cuve et porte le dessous du bassin et des
+  // cuisses (3 mm de jeu), le dossier épouse le dos à 4 mm. Mesurés sur le corps posé (ou le torse des LOD sans EMPRISE).
+  const PEAU_DOS = [];
+  for (const t of CORPS_ASSIS ? CORPS_ASSIS.costume : FORMES_TORSE_SECOURS()) for (let r = 0; r < 3; r++) if (Math.abs(t[r][2]) < .12) PEAU_DOS.push(t[r]);
+  function FORMES_TORSE_SECOURS() { return torsePilote(32, 2); }
+  const dessousCorps = x => { let m = 9; for (const q of PEAU_DOS) if (Math.abs(q[0] - x) < .025 && q[1] < m) m = q[1]; return m; };
+  const dosCorps = y => { let m = 9; for (const q of PEAU_DOS) if (Math.abs(q[1] - y) < .015 && q[0] < m) m = q[0]; return m; };
+  const ASSISE_X = [.74, .80, .88, .96, 1.02];
+  const ASSISE_HAUT = ASSISE_X.map(x => Math.max(fondCuve(x, 0) + .014, Math.min(dessousCorps(x), .30) - .003));
+  const PILOTE_ASSISE = Object.freeze([POSE_PILOTE.hanche[0], Math.max(fondCuve(POSE_PILOTE.hanche[0], 0) + .014, dessousCorps(POSE_PILOTE.hanche[0]) - .003), 0]);
+  forme('assise-pilote', C.carene(ASSISE_X.map((x, i) => ({ x, y0: fondCuve(x, 0) - .004, y1: ASSISE_HAUT[i],
+    l: i === 0 || i === ASSISE_X.length - 1 ? .12 : .155, n: 4 })), { cotes: 24, pas: 1 }));
+  forme('siege-supports', [].concat(...[.80, .96].map(x => C.carene([
+    { x: x - .012, y0: fondCuve(x, 0) - .004, y1: fondCuve(x, 0) + .012, l: .100, n: 4 },
+    { x: x + .012, y0: fondCuve(x, 0) - .004, y1: fondCuve(x, 0) + .012, l: .100, n: 4 }
   ], { cotes: 12, pas: 1 }))));
-  // Dossier incliné et coussins striés de la vue 16. Ce siège appartient à la voiture,
-  // y compris sans pilote ; les harnais posés sont préparés sur cette même surface.
-  const DOSSIER = [[.275, .550], [.29, .550], [.40, .496], [.47, .468], [.54, .450],
-    [.60, .435], [.64, .434], [.67, .438], [.70, .439]];
+  // Dossier incliné comme le dos, coussins striés : ce siège appartient à la voiture, y compris sans pilote ; les
+  // harnais posés sont préparés sur cette même surface. Au-dessus des épaules, le haut du dossier reste droit.
+  const DOSSIER_BAS = Math.min(...ASSISE_HAUT.slice(0, 2)) + .004, DOSSIER_EPAULES = .64, DOSSIER = [];
+  for (let y = DOSSIER_BAS; y < DOSSIER_EPAULES + 1e-9; y += (DOSSIER_EPAULES - DOSSIER_BAS) / 10) DOSSIER.push([y, dosCorps(y)]);
+  DOSSIER.push([.67, DOSSIER[DOSSIER.length - 1][1]], [.70, DOSSIER[DOSSIER.length - 1][1]]);
   const dossierSections = DOSSIER.map(([y, x]) => ({ x: y, y0: x - .028, y1: x - .004, l: .170, n: 4 }));
   const permuterDossier = p => [p[1], p[0], p[2]];
   forme('siege-dossier', C.carene(dossierSections, { cotes: 24, pas: 2 }).map(t =>
@@ -1066,14 +1167,16 @@
   {
     const cotes = [], couture = [], sangles = [];
     for (let i = 0; i < 8; i++) {
-      const y = .325 + i * .047, x = C.profil(dossierSections)(y).y1 - .004;
+      const y = DOSSIER_BAS + .03 + i * (DOSSIER_EPAULES - DOSSIER_BAS - .04) / 7, x = C.profil(dossierSections)(y).y1 - .004;
       cotes.push(...C.tube([[x, y, -.143], [x, y, 0], [x, y, .143]], .003, { cotes: 6, pas: 2 }));
     }
     for (const k of [-1, 1]) {
-      couture.push(...C.tube([[.86, .286, k * .148], [.55, .286, k * .155], [.442, .57, k * .166], [.430, .69, k * .155]], .003, { cotes: 6, pas: 2 }));
+      const dx = y => C.profil(dossierSections)(y).y1 - .002;
+      couture.push(...C.tube([[ASSISE_X[3], ASSISE_HAUT[3] + .002, k * .148], [ASSISE_X[1], ASSISE_HAUT[1] + .002, k * .150],
+        [dx(.40), .40, k * .166], [dx(.69), .69, k * .155]], .003, { cotes: 6, pas: 2 }));
       // Sangles libres visibles dans le témoin sans pilote, épousant le dossier.
       sangles.push(...C.carene(DOSSIER.map(([y, x]) => ({ x: y,
-        y0: x - .011, y1: x - .005, l: .021, z: k * (.060 + .035 * (y - .275) / .425), n: 4 })),
+        y0: x - .011, y1: x - .005, l: .021, z: k * (.060 + .035 * (y - DOSSIER_BAS) / (.70 - DOSSIER_BAS)), n: 4 })),
         { cotes: 8, pas: 2 }).map(t => [permuterDossier(t[0]), permuterDossier(t[2]), permuterDossier(t[1]),
           permuterDossier(t[3]), permuterDossier(t[5]), permuterDossier(t[4])]));
     }
@@ -1154,8 +1257,12 @@
     L('siege-coutures', ALCANTARA, [.31, .055, .042]);
     L('harnais-poses', SANGLE, [.60, .045, .025]);
     Moy(L('siege-supports', METAL_MAT, [.12, .125, .13]));
-    // Thorax fermé commun ; la tête détaillée garde un repli en primitives pour les outils sans HUMAIN.
-    L('pilote-buste', TISSU, combi, pilote);
+    // Corps entier assis (EMPRISE) ; sans EMPRISE, le torse des LOD. La tête garde un repli en primitives sans HUMAIN.
+    if (FORMES['pilote-corps']) {
+      L('pilote-corps', TISSU, combi, pilote);
+      L('pilote-bottines', B.cockpitMatieres ? B.cockpitMatieres.cuirGraine : MAT, [.05, .05, .055], pilote);
+    } else L('pilote-buste', TISSU, combi, pilote);
+    L('pilote-cou', TISSU, [.84, .83, .80], pilote);
     if (FORMES['pilote-casque']) {
       const PEAUX = [[.86, .66, .54], [.74, .54, .41], [.55, .38, .27], [.92, .76, .64]], peau = PEAUX[(livree.numero || 0) % PEAUX.length];
       Moy(L('pilote-casque', LAQUE, casque, tetePilote));
@@ -2111,7 +2218,7 @@
     H.supportVolant.push(mettre('box', plus(fondColonne, [PN, -.004]), [.084, .028, .018], MAT, [.055, .055, .06], cadre));
     // Deux montants descendent de la planche dans la cuve. Leur place physique est partagée par les trois vues.
     for (const k of [-1, 1]) {
-      const haut = sur(k * .14, -.036, -.008), bas = [1.19, fondCuve(1.19, .126) - .004, k * .126].map((v, i) => (v - ORIGINE_HABITACLE[i]) / K);
+      const haut = sur(k * .19, -.036, -.008), bas = [1.19, fondCuve(1.19, .205) - .004, k * .205].map((v, i) => (v - ORIGINE_HABITACLE[i]) / K);
       const axe = haut.map((v, i) => v - bas[i]), centre = haut.map((v, i) => (v + bas[i]) * .5);
       H.supportVolant.push(mettre('cylinder', centre, [.026, Math.hypot(...axe) + .008, .026], MAT, [.045, .045, .05], selonAxe(axe)));
     }
@@ -2128,16 +2235,7 @@
       peau.ferme=ferme;peau.ouvert=liste[ETAPES_MAIN];peau.prises=liste;peau.pilote=true;
       peau.gestes=[null,...['majeur','poing','salut'].map(g=>GESTES_MAIN[g][cote].map(variante))];
       V.push(peau);
-      const main={k,rep,pivot:VERS_A.map((v,i)=>v*ECHELLE*(i===2?k:1)),poignet:trois(),pieces:[peau],tubes:[],boules:[],coude:Float64Array.of(COUDE[0],COUDE[1],k*COUDE[2])};
-      for (let n = 1; n <= 6; n++) {
-        // Profil anatomique de la manche, fixé à la construction (aucun calcul par pose) : manchette
-        // ajustée au poignet, galbe plein de l'avant-bras, renflement d'olécrâne au coude. Le diamètre
-        // maximal au coude reste celui de la base (.073) pour conserver tous les dégagements mesurés.
-        const f = n / 6, d = (.046 + .018 * Math.sin(f * Math.PI * .55) + .009 * f * f * f * f * f * f) * ECHELLE,
-          tube = mettre(MANCHE_PLI, null, [d, 0, d], TISSU, combi, libre()), boule = mettre('sphere', null, n===1 ? [d*.89,d*.89,d*.89] : [d,d,d], TISSU, combi, null);
-        tube.pilote = boule.pilote = true;
-        main.tubes.push(tube); main.boules.push(boule); V.push(tube, boule);
-      }
+      const main={k,rep,pivot:VERS_A.map((v,i)=>v*ECHELLE*(i===2?k:1)),poignet:trois(),pieces:[peau],coude:Float64Array.of(COUDE[0],COUDE[1],k*COUDE[2])};
       return main;
     });
     // Rétroviseurs : boîtier et patte fixes, glace vive, ou fond (ciel, horizon, piste) et cinq places de voitures
@@ -2172,7 +2270,7 @@
   // est une fonction de cette pose : ni horloge cachée, ni avancement par caméra, ni écriture dans la simulation.
   // Sans ce champ, la même voiture reste statique pour les outils employant l'ancienne API de pose.
   const PILOTE_COU = [.486, .714, 0], PILOTE_TETE_ORIGINE = [.517, -.034, 0];
-  const PILOTE_EPAULES = [.548, .670, .170];
+  const PILOTE_EPAULES = POSE_PILOTE.epaule;
   // Le thorax est construit directement dans le siège 126 CK. La tête source reste verticale pour regarder
   // la piste ; cette translation unique place le cou sous le casque et les yeux dans le vrai visage.
   // La pose statique, la pose animée, le cockpit et les LOD utilisent ces mêmes ancrages métriques.
@@ -2180,10 +2278,10 @@
   // Le levier commun est sous la jante et en avant du trajet de l'avant-bras droit : les rapports pairs
   // ne ramènent pas le pommeau sous la manche quand la main retrouve le volant abaissé.
   // La cible de la main suit ce même ancrage physique ; le gant garde sa forme et sa prise.
-  const PILOTE_LEVIER = [.93, .55, .16];
+  const PILOTE_LEVIER = [.93, .47, .205];
   const PILOTE_LEVIER_DECALAGE = PILOTE_LEVIER.map((v, i) => v - ORIGINE_HABITACLE[i] - K * LEVIER[i]);
   // La tige descend du pommeau au pivot près du siège et au vrai fond de cuve.
-  const PILOTE_PIED_LEVIER = [PILOTE_LEVIER[0], .32, PILOTE_LEVIER[2] + .0108];
+  const PILOTE_PIED_LEVIER = [PILOTE_LEVIER[0], .27, PILOTE_LEVIER[2] + .0108];
   const FOND_CONSOLE = fondCuve(PILOTE_PIED_LEVIER[0], PILOTE_PIED_LEVIER[2]) - .004;
   // Le pied est fixé à une petite console arrondie, elle-même ancrée dans le fond de la cuve. Son sommet
   // reçoit les deux derniers millimètres de la tige ; le reste du débattement est libre dans l'habitacle.
@@ -2257,26 +2355,13 @@
       }
       for (let h = 0; h < 2; h++) {
         const main = H.mains[h], j = h * 9;
-        {
-          // Raccord local du thorax à l'humérus : diamètre 50 mm, contenu dans la zone d'attache de 35 mm.
-          // Léger amincissement : la rotule s'efface sous l'épaulette du thorax au lieu de la border.
-          const o = objet('sphere', tissuPilote, combi); o.s[0] = o.s[1] = o.s[2] = .050; o.r = V.rotM;
-          V.pieces.push({ role: 'epaule-' + h, joint: j, objet: o });
-        }
         ajouter('gant-'+h+'-0',main.pieces[0],null);
-        {
-          const o = objet('sphere', tissuPilote, combi); o.s[0] = o.s[2] = .075;
-          V.pieces.push({ role: 'bras-' + h, de: j, a: j + 3,
-            m: new Float64Array(9), objet: o });
+        // Humérus puis avant-bras : segments rigides de longueur fixe posés de l'épaule au coude et du coude au poignet.
+        for (const [role, de, a, nom] of [['bras-' + h, j, j + 3, 'pilote-humerus'], ['avant-bras-' + h, j + 3, j + 6, 'pilote-avant-bras']]) {
+          const f = FORMES[niveau === 0 ? nom : nom + '-simple'], o = objet(f.nom, tissuPilote, combi);
+          o.s[0] = f.taille[0]; o.s[1] = f.taille[1]; o.s[2] = f.taille[2];
+          V.pieces.push({ role, segment: true, de, a, decalage: f.centre[1], m: new Float64Array(9), objet: o });
         }
-        // Les avant-bras sont les mêmes manches articulées que dans l'habitacle : aucune seconde pose IK.
-        for (let n = 0; n < main.tubes.length; n++) {
-          ajouter(n === 0 ? 'avant-bras-' + h : 'avant-bras-' + h + '-' + n, main.tubes[n], null);
-          ajouter('manche-joint-' + h + '-' + n, main.boules[n], null);
-        }
-        // Renflement d'olécrâne : +2 mm sur la rotule de coude, dans les dégagements mesurés vers la cuve.
-        const o = objet('sphere', tissuPilote, combi); o.s[0] = o.s[1] = o.s[2] = .077; o.r = V.rotM;
-        V.pieces.push({ role: 'coude-' + h, joint: j + 3, objet: o });
       }
       for (const p of V.pieces) p.corporel = p.role === 'buste' || p.de !== undefined || p.joint !== undefined || !!p.source?.pilote;
       if (variante === 10) {
@@ -2424,6 +2509,11 @@
         const source = e.source, local = source.o;
         if (source.visible === false) continue;
         x = local[0]; y = local[1]; z = local[2];
+      } else if (e.segment) {
+        const a = e.de, b = e.a;
+        AXE[0] = A[b] - A[a]; AXE[1] = A[b + 1] - A[a + 1]; AXE[2] = A[b + 2] - A[a + 2]; hypotDans(AXE, 3);
+        const d = e.decalage / (AXE[3] || 1);
+        x = A[a] + AXE[0] * d; y = A[a + 1] + AXE[1] * d; z = A[a + 2] + AXE[2] * d;
       } else if (e.de !== undefined) {
         const a = e.de, b = e.a;
         x = (A[a] + A[b]) * .5; y = (A[a + 1] + A[b + 1]) * .5; z = (A[a + 2] + A[b + 2]) * .5;
@@ -2445,6 +2535,8 @@
         if (rotation && rotation.epoque !== V.epoque) {
           anglesPiloteProduit(rotation.r, M, source.rep.m); rotation.epoque = V.epoque;
         }
+      } else if (e.segment) {
+        selonAxeDans(e.m, AXE); anglesProduit(objet.r, M, e.m);
       } else if (e.de !== undefined) {
         const a = e.de, b = e.a;
         AXE[0] = A[b] - A[a]; AXE[1] = A[b + 1] - A[a + 1]; AXE[2] = A[b + 2] - A[a + 2];
@@ -2772,141 +2864,6 @@
       versVoiture(main.poignet);
       if (H.piloteReel) articulationPilote(H, h);
       else { co[0] = COUDE[0]; co[1] = COUDE[1]; co[2] = k * COUDE[2]; }
-      AXE[0]=ICI[0]-BOUT[0];AXE[1]=ICI[1]-BOUT[1];AXE[2]=ICI[2]-BOUT[2];hypotDans(AXE,3);
-      const naturel=H.piloteReel?1-Math.max(k>0?ouverture:0,cle[6]&&k===cle[7]?portionGeste(cle[8],0,.16):0):0;
-      const l = AXE[3] || 1, d0 = AXE[0] / l, d1 = AXE[1] / l, d2 = AXE[2] / l;
-      // Mission Spark 10/12 : l'avant-bras n'est plus une courbe de Bézier qui plie comme un élastique.
-      // Les six points ICI suivent le segment droit de la manchette (1,7 cm entrés dans son axe) au coude
-      // articulé ; le pli de manche reste un creux doux centré sur le segment, nul aux deux extrémités,
-      // et le maillage MANCHE_PLI garde ses plis obliques. Les dégagements du levier, point par point,
-      // sont conservés tels quels plus bas.
-      const creuxManche = -.019 * (1 - naturel);
-      for (let i = 0; i < 3; i++) {
-        DEPART[i] = BOUT[i] + (i === 0 ? d0 : i === 1 ? d1 : d2) * .017;
-        AV[i] = BOUT[i];
-      }
-      const rPom = H.pommeau.objet.s[0] * .5;
-      // Direction de contournement pour la main droite : perpendiculaire au segment DEPART→coude, du
-      // côté opposé au pommeau (repère local, échelle uniforme : mêmes directions qu'en monde). Un seul
-      // côté pour tous les points intérieurs : la polyligne contourne le pommeau d'un même côté au
-      // lieu que chaque point quitte le segment de son côté, ce qui ferait couper les cordes par-dessus.
-      let bowX = 0, bowY = 0, bowZ = 0;
-      {
-        const dlx = co[0] - DEPART[0], dly = co[1] - DEPART[1], dlz = co[2] - DEPART[2];
-        const nl = Math.sqrt(dlx * dlx + dly * dly + dlz * dlz);
-        if (nl > 1e-9) {
-          const uxk = (H.pommeau.o[0] - ORIGINE_HABITACLE[0]) / K - DEPART[0];
-          const uyk = (H.pommeau.o[1] - ORIGINE_HABITACLE[1]) / K - DEPART[1];
-          const uzk = (H.pommeau.o[2] - ORIGINE_HABITACLE[2]) / K - DEPART[2];
-          const par = (uxk * dlx + uyk * dly + uzk * dlz) / (nl * nl);
-          const qx = uxk - par * dlx, qy = uyk - par * dly, qz = uzk - par * dlz;
-          const nq = Math.sqrt(qx * qx + qy * qy + qz * qz);
-          if (nq > 1e-9) { bowX = -qx / nq; bowY = -qy / nq; bowZ = -qz / nq; }
-        }
-      }
-      for (let n = 1; n <= 6; n++) {
-        const t = (n - 1) / 5, tube = main.tubes[n - 1], o = tube.o, ob = main.boules[n - 1].o;
-        const pli = creuxManche * Math.sin(Math.PI * t);
-        for (let i = 0; i < 3; i++) ICI[i] = DEPART[i] + (co[i] - DEPART[i]) * t + (i === 1 ? pli : 0);
-        if (H.piloteReel && k > 0 && n > 1 && n < 6) {
-          const wx = ORIGINE_HABITACLE[0] + K * ICI[0], wy = ORIGINE_HABITACLE[1] + K * ICI[1], wz = ORIGINE_HABITACLE[2] + K * ICI[2];
-          const lx = Math.max(PILOTE_LEVIER[0] - .024 * K, Math.min(PILOTE_LEVIER[0] + .024 * K, wx));
-          const lz = Math.max(PILOTE_LEVIER[2] - .017 * K, Math.min(PILOTE_LEVIER[2] + .017 * K, wz));
-          const dx = wx - lx, dy = wy - PILOTE_LEVIER[1], dz = wz - lz;
-          const garde = main.tubes[n].objet.s[0] * .5 + rPom + .007;
-          if (Math.sqrt(dx * dx + Math.max(0, dy) ** 2 + dz * dz) < garde) {
-            const ey = Math.max(0, wy - (PILOTE_LEVIER[1] - .045)), ez = Math.min(0, wz - (PILOTE_LEVIER[2] + .035));
-            const ex = dx * .25, norm = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
-            const ux = ex / norm, uy = ey / norm, uz = ez / norm;
-            let lo = 0, hi = garde + .06;
-            for (let it = 0; it < 12; it++) {
-              const mid = (lo + hi) * .5, tx = wx + ux * mid, ty = wy + uy * mid, tz = wz + uz * mid;
-              const tlx = Math.max(PILOTE_LEVIER[0] - .024 * K, Math.min(PILOTE_LEVIER[0] + .024 * K, tx));
-              const tlz = Math.max(PILOTE_LEVIER[2] - .017 * K, Math.min(PILOTE_LEVIER[2] + .017 * K, tz));
-              if (Math.sqrt((tx - tlx) ** 2 + Math.max(0, ty - PILOTE_LEVIER[1]) ** 2 + (tz - tlz) ** 2) < garde) lo = mid; else hi = mid;
-            }
-            // Le segment droit entre deux points repoussés peut couper le coin de la sphère du pommeau :
-            // poussée bornée du point, cinq rayons dans l'ordre — bow (contournement cohérent d'un seul
-            // côté), bow + rayon de boîte (coin haut-extérieur), opposé au pommeau, rayon de boîte (jamais
-            // vers +z : la cuve), vertical — jusqu'à ce que le point lui-même, le segment entrant (point
-            // précédent → celui-ci) et, au dernier point intérieur, le segment sortant vers le coude
-            // soient dégagés. Le point garde la marge de 7 mm de la boîte ; les segments sont tenus au
-            // seuil de contact rayons+rayon (le balayage des maillages réels, verifications/pilote-
-            // habitacle, est l'arbitre). Total sous 12,5 cm : dans le budget de 13 cm mesuré par
-            // cockpit-bras. Si aucun déplacement borné ne suffit, la sortie de boîte est gardée.
-            // Tous les nombres passent par PUS : référence seule en argument, aucun emballage par pose.
-            PUS[0] = wx; PUS[1] = wy; PUS[2] = wz;
-            PUS[7] = garde;
-            PUS[8] = H.pommeau.o[0]; PUS[9] = H.pommeau.o[1]; PUS[10] = H.pommeau.o[2];
-            const seuilP = Math.max(main.tubes[n - 1].objet.s[0], main.tubes[n].objet.s[0]) * .5 + rPom + .007;
-            PUS[11] = seuilP;
-            PUS[12] = ORIGINE_HABITACLE[0] + K * AV[0]; PUS[13] = ORIGINE_HABITACLE[1] + K * AV[1]; PUS[14] = ORIGINE_HABITACLE[2] + K * AV[2];
-            PUS[15] = main.tubes[n - 1].objet.s[0] * .5 + rPom;
-            PUS[19] = -1;
-            if (n === 5) {
-              const Ac = H.articulations, jc = h * 9 + 3;
-              PUS[16] = Ac[jc]; PUS[17] = Ac[jc + 1]; PUS[18] = Ac[jc + 2];
-              const seuilC = main.tubes[5].objet.s[0] * .5 + rPom;
-              const qx = PUS[16] - PUS[8], qy = PUS[17] - PUS[9], qz = PUS[18] - PUS[10];
-              if (qx * qx + qy * qy + qz * qz >= seuilC * seuilC) PUS[19] = seuilC;
-            }
-            // Plafond cuve : la paroi intérieure droite est mesurée à z ≥ 0,24365 dans la zone des
-            // avant-bras (x 0,72-1,08 ; y 0,35-0,75, maillage réel) ; le centre du point ne dépasse
-            // pas 0,24 − rayon, la surface du tube garde ≥ 3,6 mm sur la paroi.
-            const rMax = seuilP - rPom - .007;
-            const dkx = wx - PUS[8], dky = wy - PUS[9], dkz = wz - PUS[10];
-            const nk = Math.sqrt(dkx * dkx + dky * dky + dkz * dkz);
-            let mLibre = false, mx = ux, my = uy, mz = uz;
-            if (bowX !== 0 || bowY !== 0 || bowZ !== 0) {
-              PUS[3] = bowX; PUS[4] = bowY; PUS[5] = bowZ;
-              let plafond = .125;
-              if (bowZ > 1e-9) plafond = Math.min(plafond, (0.24 - rMax - wz) / bowZ);
-              PUS[6] = plafond;
-              if (plafond > 0 && pousseLiberee()) { mx = bowX; my = bowY; mz = bowZ; mLibre = true; }
-            }
-            if (!mLibre && (bowX !== 0 || bowY !== 0 || bowZ !== 0)) {
-              // Rayon combiné : sortie haute de la boîte (rayon de boîte) additionnée au bow — le
-              // coin haut-extérieur est le dégagement naturel quand la paroi de cuve borne le +z.
-              const cx0 = ux + bowX, cy0 = uy + bowY, cz0 = uz + bowZ;
-              const nc = Math.sqrt(cx0 * cx0 + cy0 * cy0 + cz0 * cz0);
-              if (nc > 1e-9) {
-                PUS[3] = cx0 / nc; PUS[4] = cy0 / nc; PUS[5] = cz0 / nc;
-                let plafond = .125;
-                if (cz0 / nc > 1e-9) plafond = Math.min(plafond, (0.24 - rMax - wz) / (cz0 / nc));
-                PUS[6] = plafond;
-                if (plafond > 0 && pousseLiberee()) { mx = PUS[3]; my = PUS[4]; mz = PUS[5]; mLibre = true; }
-              }
-            }
-            if (!mLibre && nk > 1e-9) {
-              PUS[3] = dkx / nk; PUS[4] = dky / nk; PUS[5] = dkz / nk;
-              let plafond = .125;
-              if (dkz / nk > 1e-9) plafond = Math.min(plafond, (0.24 - rMax - wz) / (dkz / nk));
-              PUS[6] = plafond;
-              if (plafond > 0 && pousseLiberee()) { mx = PUS[3]; my = PUS[4]; mz = PUS[5]; mLibre = true; }
-            }
-            if (!mLibre) {
-              PUS[3] = ux; PUS[4] = uy; PUS[5] = uz; PUS[6] = .125;
-              if (pousseLiberee()) { mx = ux; my = uy; mz = uz; mLibre = true; }
-            }
-            if (!mLibre) {
-              // Rayon vertical : la manche sort par le haut, sous le jonc — dernier recours avant la
-              // sortie de boîte seule, qui peut laisser une corde couper le pommeau (mesure du 10/12 :
-              // à passageVisuel 0,9167, 3→4, volant 0, la sortie de boîte seule laisse la corde du
-              // tube 3 à 3,7 cm du centre du pommeau là où 4,75 cm sont exigés).
-              PUS[3] = 0; PUS[4] = 1; PUS[5] = 0; PUS[6] = .125;
-              if (pousseLiberee()) { mx = 0; my = 1; mz = 0; mLibre = true; }
-            }
-            if (mLibre) { const m = PUS[23]; ICI[0] += mx * m / K; ICI[1] += my * m / K; ICI[2] += mz * m / K; }
-            else { ICI[0] += ux * hi / K; ICI[1] += uy * hi / K; ICI[2] += uz * hi / K; }
-          }
-        }
-        o[0] = (AV[0] + ICI[0]) / 2; o[1] = (AV[1] + ICI[1]) / 2; o[2] = (AV[2] + ICI[2]) / 2; versVoiture(o);
-        AXE[0] = ICI[0] - AV[0]; AXE[1] = ICI[1] - AV[1]; AXE[2] = ICI[2] - AV[2]; hypotDans(AXE, 3);
-        tube.objet.s[1] = AXE[3] * K;
-        selonAxeDans(tube.rep.m, AXE);
-        ob[0] = ICI[0]; ob[1] = ICI[1]; ob[2] = ICI[2]; versVoiture(ob);
-        AV[0] = ICI[0]; AV[1] = ICI[1]; AV[2] = ICI[2];
-      }
     }
   }
 

@@ -32,8 +32,6 @@
     H.ruban.objet.mat = tissu;
     for (const main of H.mains) {
       for (const piece of main.pieces) piece.objet.mat = tissu;
-      for (const piece of main.tubes) piece.objet.mat = tissu;
-      for (const piece of main.boules) piece.objet.mat = tissu;
     }
     return H;
   }
