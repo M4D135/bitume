@@ -137,10 +137,13 @@
       const avant = attributs.get(el); if (!avant.has('style')) avant.set('style', el.getAttribute('style'));
       el.style.setProperty('--fv-contour', polygone);
     }
+    function cadrerDecor(el, boite) {
+      el.style.cssText = 'left:' + boite[0] + 'px;top:' + boite[1] + 'px;width:' + boite[2] + 'px;height:' + boite[3] + 'px';
+    }
     function decor(parent, id, boite, points, type = 'ribbon') {
       const el = ajouter(parent, 'div', 'fv-decoration fv-' + id, '', 'fv-' + id);
       el.setAttribute('aria-hidden', 'true');
-      el.style.cssText = 'left:' + boite[0] + 'px;top:' + boite[1] + 'px;width:' + boite[2] + 'px;height:' + boite[3] + 'px';
+      cadrerDecor(el, boite);
       const couche = { 'reglages-tete': 1, 'camera-tete': 1, 'camera-milieu': 1.4, 'camera-bas': 1.8 }[id] || 0;
       return volume(el, type, { points, layer: couche });
     }
@@ -154,6 +157,35 @@
     const bandeCondition = [[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]];
     const bandePneus = [[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]];
     const pied = [[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]];
+    // Un même support relie les quatre onglets. Son contour suit leurs deux
+    // dispositions, dans le repère logique 1672 × 941, derrière les boutons.
+    const boiteTetePrepa = [-70, 25, 1710, 310], boitePiedCircuit = [-80, 640, 1830, 341], boitePiedPrepa = [-80, 660, 1830, 390];
+    const normaliser = (boite, points) => points.map(([x, y]) => [(x - boite[0]) / boite[2], (y - boite[1]) / boite[3]]);
+    const teteCircuit = normaliser(boiteTetePrepa, [
+      [-70,277],[-18,228],[30,197],[86,176],[146,161],[217,151],[302,139],[396,120],
+      [491,100],[592,84],[699,74],[812,69],[925,68],[1039,70],[1153,76],[1267,86],
+      [1381,101],[1493,119],[1574,135],[1584,149],[1580,170],[1568,194],[1553,204],
+      [1510,204],[1450,195],[1333,179],[1214,167],[1093,159],[971,155],[849,157],
+      [728,166],[610,179],[497,196],[442,205],[413,196],[367,185],[301,176],[219,170],
+      [145,178],[78,199],[17,242],[-36,291],[-70,320]
+    ]);
+    const teteConditions = normaliser(boiteTetePrepa, [
+      [-70,270],[-10,197],[42,162],[98,141],[159,128],[234,123],[313,114],[396,97],
+      [490,75],[580,55],[684,44],[810,35],[938,29],[1070,27],[1201,29],[1326,37],
+      [1443,49],[1544,66],[1613,83],[1630,92],[1616,124],[1592,135],[1524,126],
+      [1420,114],[1300,109],[1182,108],[1054,107],[924,109],[802,113],[685,120],
+      [570,132],[468,145],[371,158],[290,162],[221,164],[155,166],[100,182],[57,213],
+      [22,258],[4,307],[-70,330]
+    ]);
+    // Le pied Circuit passe sous les jauges vers y=790. Seule son extrémité
+    // droite remonte pour porter Conditions ; il ne traverse plus le tracé.
+    const piedCircuit = normaliser(boitePiedCircuit, [
+      [-80,900],[-35,852],[10,818],[65,798],[133,786],[215,784],[320,789],[452,795],
+      [599,798],[749,795],[902,787],[1051,776],[1191,759],[1322,736],[1445,708],
+      [1559,678],[1665,649],[1750,640],[1750,751],[1672,810],[1594,845],[1491,867],
+      [1367,881],[1229,891],[1076,900],[910,906],[737,910],[561,912],[400,914],
+      [257,913],[149,925],[62,947],[-20,978],[-80,981]
+    ]);
 
     attribut(racine, 'data-fv-ui', 'oui');
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
@@ -166,6 +198,7 @@
     for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
+    const tetePreparation = decor(preparation, 'preparation-tete', boiteTetePrepa, teteCircuit);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
     for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
     for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
@@ -179,7 +212,7 @@
       morceau?.setAttribute('aria-hidden', 'true');
       volume(morceau, 'button', { radius: rayon, depth: 5, layer: couche, stateSource: nom === 'poignee' ? rotation : null });
     }
-    decor(preparation, 'preparation-pied', [-80, 660, 1830, 390], pied);
+    const piedPreparation = decor(preparation, 'preparation-pied', boitePiedCircuit, piedCircuit);
     volume($('p-trace-3d'), 'circuit');
     const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
     const voisinDroite = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-droite', '', 'fv-circuit-suivant');
@@ -309,6 +342,12 @@
         attribut($('pause-accueil'), 'hidden', !etat.pagePause || etat.pagePause === 'accueil' ? null : '');
       }
       if (grand && ecran === 'preparation') {
+        volumes.get(tetePreparation).points = etat.etape === 1 ? teteConditions : teteCircuit;
+        const contourPied = (etat.etape || 0) === 0 ? piedCircuit : pied;
+        if (volumes.get(piedPreparation).points !== contourPied) {
+          volumes.get(piedPreparation).points = contourPied;
+          cadrerDecor(piedPreparation, contourPied === piedCircuit ? boitePiedCircuit : boitePiedPrepa);
+        }
         texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
         texte($('b-precedent'), '← Retour');
         if (etat.etape === 1) texte($('b-suivant'), 'Garage et pilotes →');

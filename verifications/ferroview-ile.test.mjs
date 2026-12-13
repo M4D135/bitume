@@ -23,7 +23,7 @@ for (let i = 0; i < 200; i++) {
   const a = i * 2.399963229728653, rayon = 105 * Math.sqrt((i + 1) / 200), x = Math.cos(a) * rayon, z = Math.sin(a) * rayon;
   for (const partie of ['bois', 'feuillage', 'clair']) arbres.push({ shape: 'arbre-feuillu-' + partie, p: [x, plan(x, z) + 9, z], s: [9, 18, 9], r: [0, a, 0], mat: partie === 'bois' ? 26 : 27, color: [.2, .3, .1] });
 }
-let ile;
+let ile, ileLonguesOmbres, circuitLonguesOmbres;
 await verifier('les altitudes viennent du maillage rendu et conservent une seule échelle XYZ', () => {
   const avant = structuredClone(c);
   ile = G.ileCircuit(c, { maillageSol, sol() { throw new Error('La grille rendue doit primer sur la sonde'); }, lots: [{ objets: arbres }] });
@@ -134,6 +134,7 @@ await verifier('le Worker réel traite les dix circuits sans course, réseau ou 
       assert.ok(m.presentation, 'le Worker transfère la maquette séparément de sa topographie source');
       assert.equal(m.presentation.stats.sourceMetriqueConservee, true);
       if (definition.nom === 'Circuit des Longues Ombres') {
+        ileLonguesOmbres = m; circuitLonguesOmbres = circuit;
         assert.ok(m.presentation.stats.arbres >= 80, 'la miniature forestière doit réellement porter ses arbres');
         assert.ok(m.presentation.stats.hauteurArbresMax > .03, 'les houppiers doivent dépasser le détail sous-pixel');
         assert.ok(m.presentation.stats.echelleAltitude > 4, 'le relief de présentation est explicitement accentué');
@@ -212,6 +213,100 @@ await verifier('sans Worker, le menu conserve la chaussée et ne construit aucun
     assert.ok(objets.some(o => o.shape === G.PREFIXE + 'trace-route'));
     assert.equal(scene.stats().erreur, null);
   } finally { scene.detruire(); B.decor = anciens; if (avant) globalThis.Worker = avant; }
+});
+
+await verifier('un renderer neuf et le retour A→B→A récupèrent les vrais tampons de présentation', () => {
+  const anciens = { Worker: globalThis.Worker, create: URL.createObjectURL, revoke: URL.revokeObjectURL, media: globalThis.matchMedia };
+  const workers = [], presentation = G.presentationCircuit(c, ile);
+  class FauxWorker {
+    constructor() { workers.push(this); }
+    postMessage(message) { this.circuit = message.circuit; }
+    terminate() { this.termine = true; }
+    finir() { this.onmessage({ data: { ile: { ...ile, presentation, stats: { ...ile.stats } } } }); }
+  }
+  const creerRenderer = () => ({ stats: {}, tampons: new Map(), dessins: 0,
+    setNappes() {}, setLots() {}, setWorld() {}, resize() {},
+    updateShape(nom, valeurs) { this.tampons.set(nom, Float32Array.from(valeurs)); }, draw() { this.dessins++; } });
+  globalThis.Worker = FauxWorker; URL.createObjectURL = () => 'blob:cache-' + workers.length; URL.revokeObjectURL = () => {};
+  globalThis.matchMedia = () => ({ matches: true });
+  const doc = { scripts, hidden: false, addEventListener() {}, removeEventListener() {} };
+  const scene = B.ferroviewScene.installer({ actif: true, document: doc,
+    contours: () => [{ id: 'trace', type: 'circuit', x: 282, y: 303, width: 1112, height: 456 }, { id: 'ruban', type: 'ribbon', x: 30, y: 30, width: 250, height: 70 }] });
+  const a = creerRenderer(), b = creerRenderer(), autreCircuit = structuredClone(c);
+  const image = (renderer, circuit = c) => scene.frame({ renderer, ecran: 'preparation', etape: 0, mode: 'menu', circuit, temps: 0, traceFigee: true });
+  const route = G.PREFIXE + 'trace-route', panneau = G.PREFIXE + 'panneau-0';
+  try {
+    image(a); workers[0].finir(); image(a);
+    assert.deepEqual(a.tampons.get(route), presentation.route);
+    assert.ok(a.tampons.has(panneau));
+    assert.equal(image(b), true, 'la clé de la dernière image ne vaut pas pour le nouveau renderer');
+    assert.equal(b.dessins, 1);
+    assert.ok(b.tampons.has(panneau), 'le nouveau renderer reçoit aussi les panneaux');
+    assert.deepEqual(b.tampons.get(route), presentation.route);
+    assert.deepEqual(b.tampons.get(G.PREFIXE + 'ile-sol'), presentation.sol);
+    const stable = b.dessins;
+    assert.equal(image(b), false); assert.equal(b.dessins, stable, 'le renderer courant conserve son cache au repos');
+    image(b, autreCircuit); const enAttente = workers.at(-1);
+    assert.notDeepEqual(b.tampons.get(route), presentation.route, 'B attend son Worker avec son tracé source');
+    image(b);
+    assert.ok(enAttente.termine, 'la préparation B est annulée au retour sur A');
+    assert.equal(scene.stats().ile.mode, 'cache');
+    assert.deepEqual(b.tampons.get(route), presentation.route, 'A réexpédie sa présentation même si son île était encore la dernière chargée');
+    assert.equal(scene.stats().ile.dessinee, true);
+  } finally {
+    scene.detruire();
+    if (anciens.Worker) globalThis.Worker = anciens.Worker; else delete globalThis.Worker;
+    URL.createObjectURL = anciens.create; URL.revokeObjectURL = anciens.revoke;
+    if (anciens.media) globalThis.matchMedia = anciens.media; else delete globalThis.matchMedia;
+  }
+});
+
+await verifier('les vrais sommets reçus par le renderer sont cadrés et centrés avec les arbres', () => {
+  const anciens = { Worker: globalThis.Worker, create: URL.createObjectURL, revoke: URL.revokeObjectURL, media: globalThis.matchMedia };
+  const workers = [], tampons = new Map(); let camera, objets;
+  class FauxWorker {
+    constructor() { workers.push(this); }
+    postMessage() {} terminate() {}
+    finir() { this.onmessage({ data: { ile: ileLonguesOmbres } }); }
+  }
+  globalThis.Worker = FauxWorker; URL.createObjectURL = () => 'blob:cadrage'; URL.revokeObjectURL = () => {};
+  globalThis.matchMedia = () => ({ matches: true });
+  const renderer = { stats: {}, setNappes() {}, setLots() {}, setWorld() {}, resize() {},
+    updateShape(nom, valeurs) { tampons.set(nom, Float32Array.from(valeurs)); }, draw(cam, liste) { camera = structuredClone(cam); objets = structuredClone(liste); } };
+  const rect = { x: 282, y: 303, width: 1112, height: 456 }, vue = { width: 1672, height: 941 };
+  const scene = B.ferroviewScene.installer({ actif: true, document: { scripts, hidden: false, addEventListener() {}, removeEventListener() {} },
+    contours: () => [{ id: 'trace', type: 'circuit', ...rect }] });
+  const image = () => scene.frame({ renderer, ecran: 'preparation', etape: 0, mode: 'menu', circuit: circuitLonguesOmbres, temps: 0, traceFigee: true });
+  function projeter(o, p) {
+    const [x, y, z] = p.map((v, k) => v * o.s[k]), [rx, ry, rz] = o.r;
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz);
+    const q = [cy * x + sy * sx * y + sy * cx * z, cx * y - sx * z, -sy * x + cy * sx * y + cy * cx * z];
+    return G.projeter([cz * q[0] - sz * q[1] + o.p[0], sz * q[0] + cz * q[1] + o.p[1], q[2] + o.p[2]], camera, vue);
+  }
+  try {
+    image(); workers[0].finir(); image();
+    const pixels = [];
+    for (const o of objets) {
+      if (o.shape === G.PREFIXE + 'ile-sol' || o.shape === G.PREFIXE + 'ile-tranche') {
+        const t = tampons.get(o.shape);
+        for (let i = 0; i < t.length; i += 6) pixels.push(projeter(o, Array.from(t.slice(i, i + 3))));
+      } else if (o.shape.startsWith('arbre-') && o.overlay) {
+        for (let i = 0; i < 8; i++) pixels.push(projeter(o, [0, 1, 2].map(k => (i >> k & 1) ? .5 : -.5)));
+      }
+    }
+    assert.ok(pixels.length > 10000, 'la mesure utilise les tampons réellement transmis, pas les coins de leur boîte globale');
+    const min = [0, 1].map(k => Math.min(...pixels.map(p => p[k]))), max = [0, 1].map(k => Math.max(...pixels.map(p => p[k])));
+    assert.ok(min[0] >= rect.x && min[1] >= rect.y && max[0] <= rect.x + rect.width && max[1] <= rect.y + rect.height);
+    proche((min[0] + max[0]) / 2, rect.x + rect.width / 2, .1);
+    proche((min[1] + max[1]) / 2, rect.y + rect.height / 2, .1);
+    assert.ok(max[0] - min[0] > 1000, 'la silhouette n’est plus réduite par des coins fictifs');
+    assert.ok(scene.stats().ile.cadragePresentation.points < 10000, 'les points dédupliqués et boîtes d’arbres restent bornés');
+  } finally {
+    scene.detruire();
+    if (anciens.Worker) globalThis.Worker = anciens.Worker; else delete globalThis.Worker;
+    URL.createObjectURL = anciens.create; URL.revokeObjectURL = anciens.revoke;
+    if (anciens.media) globalThis.matchMedia = anciens.media; else delete globalThis.matchMedia;
+  }
 });
 
 console.log(`OK : ${controles} contrôles île FerroView, topographie, Worker réel, cache et repli.`);

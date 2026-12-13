@@ -38,6 +38,27 @@
     const cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
     return [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
   }
+  const pointsMiniatures = new WeakMap();
+  function pointsMiniature(miniature) {
+    if (pointsMiniatures.has(miniature)) return pointsMiniatures.get(miniature);
+    const uniques = new Map();
+    const ajouter = p => { const cle = p.join('/'); if (!uniques.has(cle)) uniques.set(cle, p); };
+    // Les coins d'une boîte globale inventent des extrémités absentes de
+    // l'île. Les sommets du terrain sont lus une seule fois, puis dédupliqués.
+    for (const tampon of [miniature.sol, miniature.tranche]) for (let i = 0; i < tampon.length; i += 18) {
+      const a = Array.from(tampon.slice(i, i + 3)), b = Array.from(tampon.slice(i + 6, i + 9)), c = Array.from(tampon.slice(i + 12, i + 15));
+      const u = b.map((v, k) => v - a[k]), v = c.map((v, k) => v - a[k]);
+      if (u[1] * v[2] === u[2] * v[1] && u[2] * v[0] === u[0] * v[2] && u[0] * v[1] === u[1] * v[0]) continue; // remplissage sans surface
+      ajouter(a); ajouter(b); ajouter(c);
+    }
+    // Huit coins par pose d'arbre suffisent ; aucun maillage botanique n'est
+    // parcouru. Les trois parties d'un arbre partagent généralement sa pose.
+    for (const arbre of miniature.arbres) {
+      const rotation = euler(...arbre.r);
+      for (let i = 0; i < 8; i++) ajouter(appliquer(rotation, arbre.s.map((v, k) => v * ((i >> k & 1) ? .5 : -.5))).map((v, k) => v + arbre.p[k]));
+    }
+    const points = Array.from(uniques.values()); pointsMiniatures.set(miniature, points); return points;
+  }
   // Ajustement sur la projection réelle. La précédente majoration du recul
   // diminuait deux fois la miniature et la laissait au milieu d'un grand vide.
   function cadrerMiniature(points, cadre, rect) {
@@ -93,15 +114,59 @@
         }
       }
     }
+    const arbres = [], vueFond = { width: 1672, height: 941 };
+    const camerasFond = ['accueil', 'circuit'].map(e => cameraPresentation(e, vueFond.width, vueFond.height));
+    const projection = (p, camera) => G().projeter(p, camera, vueFond);
     for (let i = 0; i < 96; i++) {
-      const x = -88 + r() * 147, cote = i % 2 ? -1 : 1, z = axe(x) + cote * (9.5 + r() * 37);
-      const h = 9 + r() * 13, diametre = 6.0 + r() * 6.7;
-      const pose = { p: [x, h / 2 - .08, z], s: [diametre, h, diametre], r: [0, r() * Math.PI * 2, 0], outdoor: true, surface: 'object' };
-      if (B.botanique?.modeles) {
-        const modeles = B.botanique.modeles(i % 5 ? 'feuillu' : 'conifere', Math.abs(x) < 22 ? 'medium' : 'low', pose,
-          { variante: i % 3, couleur: [.13 + r() * .12, .14 + r() * .12, .032 + r() * .03], ecorce: [.17, .12, .071] });
-        objets.push(...modeles.proche);
-      } else {
+      let x = -88 + r() * 147; const cote = i % 2 ? -1 : 1;
+      let z = axe(x) + cote * (9.5 + r() * 37), h = 9 + r() * 13, diametre = 6.0 + r() * 6.7;
+      const hauteurInitiale = h, rotation = r() * Math.PI * 2;
+      const couleur = [.13 + r() * .12, .14 + r() * .12, .032 + r() * .03];
+      // Les premières rangées laissaient seulement leurs troncs dans l'image.
+      // Recul et hauteur sont propres à ce décor, commun aux deux caméras de menu.
+      const dx = x - 5.2, dz = z - 4.3, distance = Math.hypot(dx, dz);
+      if (distance < 38) { const recul = 38 / Math.max(1, distance); x = 5.2 + dx * recul; z = 4.3 + dz * recul; }
+      const vues = camerasFond.filter(camera => {
+        const p = projection([x, -.08, z], camera);
+        return p[2] > 2 && p[0] > -150 && p[0] < vueFond.width + 150;
+      });
+      const cime = 12 + i * 37 % 95;
+      for (const camera of vues) {
+        let bas = 0, haut = h;
+        for (let n = 0; n < 18; n++) {
+          const milieu = (bas + haut) / 2;
+          if (projection([x, milieu - .08, z], camera)[1] >= cime) bas = milieu; else haut = milieu;
+        }
+        h = bas;
+      }
+      diametre = Math.min(h * .88, diametre * Math.sqrt(h / hauteurInitiale));
+      const pose = { p: [x, h / 2 - .08, z], s: [diametre, h, diametre], r: [0, rotation, 0], outdoor: true, surface: 'object' };
+      const pixels = Math.max(0, ...vues.map(camera => {
+        const pied = projection([x, -.08, z], camera), sommet = projection([x, h - .08, z], camera);
+        return Math.hypot(pied[0] - sommet[0], pied[1] - sommet[1]);
+      }));
+      arbres.push({ i, essence: i % 5 ? 'feuillu' : 'conifere', variante: i % 3, pose, couleur, pixels, qualite: 'low' });
+    }
+    // Budget réel des formes déjà enregistrées : seules les grandes silhouettes
+    // gagnent du détail. Aucun changement des qualités du décor de course.
+    const couts = new Map(), cout = (a, q) => {
+      const cle = a.essence + '/' + a.variante + '/' + q;
+      if (!couts.has(cle)) couts.set(cle, B.botanique?.forme
+        ? ['bois', 'feuillage', 'clair'].reduce((n, p) => n + B.botanique.forme(a.essence, false, q, p, a.variante).length, 0)
+        : ({ low: 2000, medium: 12000, high: 24000 })[q]);
+      return couts.get(cle);
+    };
+    let triangles = arbres.reduce((n, a) => n + cout(a, 'low'), 0), fins = 0;
+    for (const a of arbres.slice().sort((a, b) => b.pixels - a.pixels)) {
+      const q = a.pixels >= 280 && fins < 8 ? 'high' : a.pixels >= 130 ? 'medium' : 'low';
+      const supplement = cout(a, q) - cout(a, 'low');
+      if (triangles + supplement <= 700000) { a.qualite = q; triangles += supplement; if (q === 'high') fins++; }
+    }
+    for (const a of arbres) {
+      if (B.botanique?.modeles) objets.push(...B.botanique.modeles(a.essence, a.qualite, a.pose,
+        { variante: a.variante, couleur: a.couleur, ecorce: [.17, .12, .071] }).proche);
+      else {
+        const [x, , z] = a.pose.p, [diametre, h] = a.pose.s;
         objet('cylinder', [x, h * .36, z], [.35, h * .72, .35], [.16, .11, .065], 26);
         objet('foliage', [x, h * .72, z], [diametre, h * .68, diametre], [.16, .22, .065], 27);
       }
@@ -124,7 +189,7 @@
     const slots = new Map(), libres = Array.from({ length: geometrie.PANNEAUX }, (_, i) => i);
     const sorties = [], voiture = [];
     const teintesInitiales = new WeakMap(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
-    let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
+    let detruit = false, proprietaire = false, moteur = null, moteurFormes = null, decor = null, modele = null, dernierTrace = null, trace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
@@ -291,6 +356,9 @@
         for (const partie of ['route', 'bordures', 'socle']) {
           renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, geometrie.aplatir(trace[partie])); compteUploads++;
         }
+        // Ces trois tampons ont repris la source. Même une île encore en cache
+        // doit réexpédier sa chaussée de présentation après ce remplacement.
+        ileChargee = null;
         dernierTrace = circuit;
       }
       const sourceMiniature = circuitIle === circuit ? ile : null;
@@ -307,12 +375,9 @@
       const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.58, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
       const reduction = sourceMiniature?.presentation ? 1 : sourceMiniature?.reductionTrace || 1;
       const points = (miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
-      if (miniature) {
-        for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
-        for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
-      }
+      if (miniature) for (const point of pointsMiniature(miniature)) points.push(appliquer(local, point));
       const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
-      if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
+      if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58, points: points.length };
       if (miniature) {
         for (const [partie, mat, color] of [['sol', 25, [.20, .255, .095]], ['tranche', 23, [.31, .24, .14]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
@@ -425,6 +490,9 @@
     function frame(etat = {}) {
       if (!actif || detruit || !etat.renderer || etat.renderer.stats?.contextLost || etat.renderer.stats?.deviceLost) return false;
       const renderer = etat.renderer, pause = etat.mode === 'overlay';
+      // Les caches décrivent les tampons du renderer qui les a reçus. Une
+      // nouvelle instance possède seulement les formes de réserve initiales.
+      if (moteurFormes !== renderer) { invalider(); moteurFormes = renderer; ileDessinee = null; }
       const v = vue(etat.canvas);
       largeur = v.width; hauteur = v.height; ecran = etat.ecran;
       pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
@@ -483,7 +551,7 @@
     }
     function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = ileChargee = null; cleImage = null; }
     function detruire() {
-      detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = null;
+      detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = moteurFormes = null;
       doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
       etatIle = { statut: 'detruite', cache: 0 };
       if (racine?.dataset) delete racine.dataset.fvRendu;

@@ -1,6 +1,10 @@
 # FerroView — état local et qualification en attente
 
-Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-corrections-20261213`. Le texte historique ci-dessous décrit la base `315b853` ; la section de reprise du README décrit les corrections courantes. Aucune fusion ni mise en production.
+Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-corrections-20261213`. Aucune fusion ni mise en production.
+
+**État courant : quatre captures réelles sont obtenues et leurs états contrôlés.** La passe [49140739257](https://github.com/M4D135/bitume/actions/runs/49140739257), commit de rendu `b54499a1ef6478de25e2cd33094324c2eb744140`, montre l’accueil, le circuit avec relief et arbres visibles, Pilotage et Conditions en 1672 × 941. Le départ crée une vraie session, mais la préparation dépasse encore 120 secondes avant l’écran de course ; la vue Pause manque. Le doublon Suivant/Départ est corrigé et les quatre états sont valides. La fidélité aux références reste refusée.
+
+Le texte ci-dessous conserve **l’historique de la base `315b853`**. Ses anciennes mentions « aucune capture » ne décrivent plus la reprise courante. Consulter la section de reprise du README et [RECEPTION.md](RECEPTION.md) pour les preuves récentes.
 
 ## Critère de réception
 

@@ -14,8 +14,10 @@ import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
 const ECRANS = ['accueil', 'circuit', 'pilotage', 'conditions', 'pause'];
 const TAILLE = { width: 1672, height: 941 };
-// Vraies préférences du jeu dans un profil neuf, dont Image → Définition maximale → Native.
-const REGLAGES_INITIAUX = Object.freeze({ demo: 'non', definition: 'native', saisonMode: 'manuel', saison: 'automne', momentMode: 'manuel', moment: 'jour', meteoMode: 'manuel', meteo: 'soleil' });
+// Vraies préférences du jeu dans un profil neuf : Fine fixe et définition Native.
+// Auto peut changer de palier et préchauffe aussi les paliers voisins : une série
+// de référence visuelle utilise un profil fixe, sans toucher aux défauts du jeu.
+const REGLAGES_INITIAUX = Object.freeze({ demo: 'non', qualite: 'high', definition: 'native', saisonMode: 'manuel', saison: 'automne', momentMode: 'manuel', moment: 'jour', meteoMode: 'manuel', meteo: 'soleil' });
 const AIDE = `Capturer les cinq états approuvés de Bitume FerroView dans un contexte Chromium neuf.
 Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.html --sortie /tmp/captures-fv
   --chrome /usr/bin/chromium       exécutable Chromium (défaut : /usr/bin/chromium)
@@ -30,6 +32,7 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
 Le dossier de sortie doit être vide. HTML file://, DevTools par tubes, aucun port d'écoute.
 Parcours clavier natif, PNG bruts du compositeur. Aucun profil utilisateur ni injection de scène.
+Profil de capture : qualité Fine fixe (high), définition Native ; ce banc ne qualifie pas Auto.
 Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion de fidélité des pixels.
 Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 2 : arguments invalides.`;
 
@@ -225,11 +228,16 @@ function observer() {
     actionsPreparation: { suivant: commande('b-suivant'), depart: commande('b-depart') },
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
     reglages: regles,
+    profil: jeu?.profil ? JSON.parse(JSON.stringify(jeu.profil)) : null,
     circuit: jeu?.CATALOGUE?.[jeu?.reglages?.circuit] ? { id: jeu.CATALOGUE[jeu.reglages.circuit].id, nom: jeu.CATALOGUE[jeu.reglages.circuit].nom } : null,
     focus: actif ? { id: actif.id, aller: actif.dataset?.aller, texte: actif.textContent?.trim().slice(0, 180) } : null,
     onglets: visibles('[role="tab"][aria-selected="true"]'),
     pneus: { voiture: voiture?.id ?? null, prochainArret: etat?.pneusProchainArret ?? null, montes: etat?.pneus ?? null, selection: document.querySelector('input[name="pneusStand0"]:checked')?.value ?? null },
     session: co ? { phase: co.phase, horloge: co.horloge, temps: co.temps, physiqueTemps: co.physique?.temps ?? null, physiquePas: co.physique?.pas ?? null, s: etat?.s, d: etat?.d, psi: etat?.psi, y: etat?.y, v: etat?.v, omega: etat?.omega } : null,
+    chargement: jeu?.chargement ? JSON.parse(JSON.stringify(jeu.chargement)) : null,
+    voileChargement: { texte: document.querySelector('#chargement-etape')?.textContent?.trim() || null,
+      progression: document.querySelector('#chargement-progres')?.value ?? null,
+      visible: !!document.querySelector('#chargement')?.getClientRects().length && !document.querySelector('#chargement')?.classList.contains('fini') },
     backend: {
       nom: rendu?.stats?.backend ?? null, devicePresent: !!gpu?.device, contextePresent: !!gpu?.context,
       deviceDiagnosticId: window.__ferroviewDiagnosticGPU?.id(gpu?.device) ?? null,
@@ -262,11 +270,15 @@ async function executer(options) {
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
     protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: REGLAGES_INITIAUX, duree_maximum_ms: options.maxDuration, transport: 'file_et_devtools_pipe', interactions: 'clavier_natif', capture: 'Page.captureScreenshot_brut', pointeur_qualifie: false, diagnostic_gpu: 'Vraies méthodes requestDevice/destroy et promesse lost observées ; promesses et résultats natifs conservés.' },
-    captures: [], controles: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
+    captures: [], controles: [], demarrage: [], chargement_course: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
     qualification_materielle: false,
   };
+  rapport.protocole.profil_capture = { qualite: 'high', libelle: 'Fine', definition: 'native',
+    changement_depuis_premieres_passes: 'Auto remplacé par le vrai réglage Fine fixe dans la session de capture uniquement.',
+    raison: 'Conserver le même profil visuel sur les cinq écrans ; ne chauffer que les variantes accessibles de ce profil.',
+    limite: 'Ne corrige ni ne qualifie le démarrage en Auto ; réglages et production inchangés hors de cette session neuve.' };
   let navigateur, contexte, page, devtools, minuterie, dossierInstantane, fichierInstantane;
   let fermetureVolontaire = false, dureeDepassee = false;
   let etape = 'demarrage';
@@ -349,6 +361,42 @@ async function executer(options) {
     return png;
   };
   const attendreEcran = nom => page.waitForFunction(n => window.BITUME_JEU?.ecran === n, nom, { timeout: options.timeout });
+  const attendreCourse = async () => {
+    let lectureEnCours = false, derniereCle = null, surveillance = true;
+    const relever = async (final = false) => {
+      if (lectureEnCours || !surveillance || page.isClosed()) return;
+      lectureEnCours = true;
+      try {
+        const e = await page.evaluate(observer), c = e.chargement;
+        const cle = JSON.stringify([e.ecran, c?.enCours, c?.etape, c?.rapport?.etapes?.length, c?.rapport?.erreur]);
+        if (surveillance && (final || cle !== derniereCle)) {
+          derniereCle = cle;
+          const actif = c?.rapport?.etapes?.findLast(d => Number.isFinite(d.debut));
+          const point = { instant_ms: Date.now() - debut, instant_page_ms: e.instantPerformance, ecran: e.ecran,
+            etape_en_cours_ms: actif ? e.instantPerformance - actif.debut : null,
+            chargement: c, voile: e.voileChargement, session: e.session,
+            gpu: { backend: e.backend.nom, perteDevice: e.backend.perteDevice, erreurs: e.backend.erreurs }, final };
+          rapport.chargement_course.push(point);
+          enregistrer('navigateur', { type: 'chargement_course', ...point });
+          console.log(JSON.stringify({ chargement_course: point }));
+        }
+      } catch (erreur) {
+        if (surveillance) enregistrer('navigateur', { type: 'chargement_observation_indisponible', erreur: String(erreur) });
+      } finally { lectureEnCours = false; }
+    };
+    // Une seule lecture simultanée ; le diagnostic ne commande ni préparation,
+    // ni rendu, ni physique. L'API chargement est déjà fournie par le jeu.
+    const intervalle = setInterval(() => { void relever(); }, 500);
+    try {
+      void relever();
+      await attendreEcran('course');
+    } finally {
+      clearInterval(intervalle);
+      try { await borner(relever(true), 'Dernier état de la préparation', Math.min(5000, options.timeout)); }
+      catch (erreur) { enregistrer('navigateur', { type: 'chargement_observation_indisponible', erreur: String(erreur) }); }
+      surveillance = false;
+    }
+  };
   const verifierFV = async () => {
     const etat = await page.evaluate(observer);
     assert.equal(etat.marqueurs.ui, 'oui', 'FerroView UI absent : ne pas qualifier l’ancien menu.');
@@ -363,6 +411,10 @@ async function executer(options) {
     if (!options.gpuWatchdog && (options.presentation?.startsWith('swiftshader-') || (!options.presentation && options.backend === 'swiftshader'))) assert.equal(etat.backend.logicielDetecte, true, 'L’essai SwiftShader sans watchdog exige un adaptateur logiciel réellement observé.');
     assert.deepEqual(etat.backend.erreurs, [], 'Erreur de rendu WebGPU.');
     assert.deepEqual(etat.viewport, { ...TAILLE, dpr: 1 }, 'Viewport natif et DPR 1 obligatoires.');
+    assert.equal(etat.reglages.qualite, 'high', 'Le vrai réglage Fine fixe est requis pour cette série.');
+    assert.equal(etat.reglages.definition, 'native', 'Le vrai réglage Définition native est requis.');
+    assert.equal(etat.profil?.qualite, 'high', 'Le profil résolu doit conserver la qualité Fine fixe.');
+    assert.equal(etat.profil?.palier, 'high', 'Le palier réellement résolu doit être Fine.');
     rapport.backend_observe = etat.backend;
     return etat;
   };
@@ -594,7 +646,7 @@ async function executer(options) {
         const etat = await page.evaluate(observer);
         assert.equal(etat.menuArcade?.etape, 3, 'Bilan attendu avant le départ.');
         assert.equal(actionsExclusives(etat), true, 'Départ doit être visible seul au bilan.');
-        await activer('#b-depart'); await attendreEcran('course');
+        await activer('#b-depart'); await attendreCourse();
       });
       await action('Mettre la course en pause au clavier', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
       await action('Déployer la stratégie de stand', () => activer('#pause-vers-stands'));

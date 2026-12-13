@@ -121,7 +121,10 @@ jobs:
           # La variante sans fenêtre a échoué à créer la surface WebGPU. Cette
           # passe emploie la présentation dont la mire indépendante est passée.
           xvfb-run -a node tools/qualification/webgpu-presentation.mjs --chrome /usr/bin/google-chrome --sortie qualification-ferroview/mire --configuration swiftshader-vulkan-blit
-          xvfb-run -a node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader --headless false --gpu-watchdog false --presentation swiftshader-vulkan-blit 2>&1 | tee qualification-ferroview/navigateur.log
+          # La passe de référence a consommé 458 s avant la course, puis son
+          # plafond de préparation de 120 s : 600 s ne laissaient plus le temps
+          # de capturer Pause. Le rendu logiciel garde ici des limites explicites.
+          xvfb-run -a node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader --headless false --gpu-watchdog false --presentation swiftshader-vulkan-blit --timeout 240000 --max-duration 900000 2>&1 | tee qualification-ferroview/navigateur.log
       - name: Comparer sans masque ni tolérance
         if: ${{ !cancelled() }}
         shell: bash

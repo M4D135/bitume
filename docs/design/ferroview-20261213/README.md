@@ -28,7 +28,7 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **première implémentation locale, fidélité non qualifiée**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État de la branche : **quatre captures réelles contrôlées, fidélité non qualifiée ; Pause encore manquante**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 
 Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
 
@@ -38,4 +38,8 @@ Les boutons Suivant et Départ sont exclusifs selon l’étape. Le titre de pré
 
 La miniature dispose maintenant d’une représentation de présentation séparée de ses données source : terrain et chaussée raccordés, arbres botaniques détaillés, cadrage calculé par projection. Sur Longues Ombres, la source conserve ses 128 arbres ; 83 arbres agrandis restent dans la présentation après dégagement de la chaussée. Relief ×8,608 et facteur cible arbres ×19,353 : ce sont des choix de présentation, pas des modifications du circuit de course.
 
-Contrôles locaux : 13 géométrie, 7 île (Worker réel sur les dix circuits), 3 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. La première passe CI de cette reprise porte uniquement l’UI et le nouveau parcours ; la passe suivante inclut l’île. Les verdicts visuels restent séparés.
+La passe réelle `49140739257` confirme le relief, la chaussée et les arbres visibles. L’île demeure une interprétation graphique du vrai circuit : sa surface est encore anguleuse, sa végétation clairsemée et son apparence éloignée de la maquette approuvée. Le rapport ne présente pas cette amélioration comme une reproduction fidèle.
+
+La reprise suivante ajoute le support continu des onglets, abaisse le pied Circuit et invalide correctement les tampons lorsqu’un renderer est remplacé ou lorsqu’on revient à une île en cache. Le cadrage utilise les vrais sommets du terrain, qui remplacent les coins fictifs d’une boîte globale responsable du décentrage. Les arbres du fond sont replacés pour garder leurs couronnes dans les deux caméras de menu ; leur niveau de détail dépend de leur taille projetée. Le banc utilise désormais la qualité Fine fixe et consigne les étapes natives du chargement de course. Les résultats sont suivis dans [RECEPTION.md](RECEPTION.md).
+
+Contrôles locaux : 13 géométrie, 9 île (Worker réel sur les dix circuits), 4 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. Les verdicts visuels restent séparés.

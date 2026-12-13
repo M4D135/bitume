@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 require('../src/ferroview-ui.js');
+require('../src/ferroview-geometrie.js');
 const UI = globalThis.BITUME.ferroviewUi;
+const G = globalThis.BITUME.ferroviewGeometrie;
 
 function page() {
   const elements = [], doc = { activeElement: null };
@@ -34,6 +36,12 @@ function page() {
         if (s === ':hover') return false;
         if (s === ':disabled') return this.disabled;
         return s.split(',').some(sel => {
+          const descendant = sel.trim().match(/^#([\w-]+)\s+(\[[\w-]+\])$/);
+          if (descendant) {
+            if (!this.matches(descendant[2])) return false;
+            for (let parent = this.parentElement; parent; parent = parent.parentElement) if (parent.id === descendant[1]) return true;
+            return false;
+          }
           const attr = sel.trim().match(/^\[([\w-]+)\]$/);
           return !!attr && this.hasAttribute(attr[1]);
         });
@@ -67,6 +75,9 @@ function page() {
   doc.getElementById('pause').append(element('div', 'pneus-stands'));
   const preparation = doc.getElementById('preparation'), piste = element('div', 'p-piste');
   preparation.append(piste);
+  for (const id of ['p-piste', 'p-conditions', 'p-pilotes', 'p-bilan']) {
+    const onglet = element('button', 'onglet-' + id); onglet.setAttribute('data-menu-tab', id); preparation.append(onglet);
+  }
   const rotation = element('button', 'p-rotation'); rotation.textContent = 'Rotation désactivée';
   rotation.disabled = true; rotation.setAttribute('aria-pressed', 'true'); rotation.setAttribute('title', 'Mouvement réduit demandé dans le système');
   piste.append(rotation);
@@ -130,6 +141,62 @@ verifier('large → compact → large rend les libellés natifs et préserve le 
   assert.equal(p.$('fv-rotation-rail'), null);
   assert.equal(p.$('fv-rotation-poignee'), null);
   assert.equal(p.rotation.getAttribute('aria-pressed'), 'false', 'le démontage ne remplace pas l’état natif');
+});
+
+verifier('les supports continus restent sous les contrôles et leurs contours sont triangulables', () => {
+  const p = page(), api = UI.installer(p.jeu, { actif: true });
+  api.update({ ecran: 'preparation', etape: 0 });
+  // On applique seulement les boîtes inline des deux décors. Les positions
+  // CSS des contrôles et le résultat GPU restent à vérifier par les captures.
+  const supports = () => {
+    for (const id of ['fv-preparation-tete', 'fv-preparation-pied']) {
+      const el = p.$(id), valeurs = Object.fromEntries([...el.style.cssText.matchAll(/(left|top|width|height):(-?[\d.]+)px/g)].map(m => [m[1], Number(m[2])]));
+      el.rect = { ...valeurs, right: valeurs.left + valeurs.width, bottom: valeurs.top + valeurs.height };
+      assert.equal(el.getAttribute('aria-hidden'), 'true');
+    }
+    return api.panels().filter(x => x.id === 'fv-preparation-tete' || x.id === 'fv-preparation-pied');
+  };
+  function trianguler() {
+    for (const panneau of supports()) {
+      assert.equal(panneau.layer, 0);
+      assert.ok(panneau.points.every(([x, y]) => Number.isFinite(x + y) && x >= panneau.x && y >= panneau.y && x <= panneau.x + panneau.width && y <= panneau.y + panneau.height));
+      assert.doesNotThrow(() => G.ruban({ width: panneau.width, height: panneau.height, points: panneau.points.map(([x, y]) => [x - panneau.x, y - panneau.y]) }));
+    }
+  }
+  trianguler();
+  const circuit = supports(), teteCircuit = circuit.find(x => x.id === 'fv-preparation-tete'), piedCircuit = circuit.find(x => x.id === 'fv-preparation-pied');
+  assert.deepEqual(piedCircuit.rect, { left: -80, top: 640, width: 1830, height: 341 });
+  for (const onglet of api.panels().filter(x => x.id.startsWith('onglet-p-'))) assert.ok(onglet.layer > teteCircuit.layer);
+  assert.equal(api.panels().filter(x => x.id.startsWith('onglet-p-')).length, 4);
+  function bordSuperieur(points, x) {
+    const coupes = [];
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], b = points[(i + 1) % points.length];
+      if (Math.min(a[0], b[0]) <= x && x <= Math.max(a[0], b[0]) && a[0] !== b[0]) coupes.push(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
+    }
+    return Math.min(...coupes);
+  }
+  for (const x of [200, 840]) assert.ok(bordSuperieur(piedCircuit.points, x) >= 780 && bordSuperieur(piedCircuit.points, x) <= 800, 'le pied passe sous les jauges, hors du centre du tracé');
+  assert.ok(bordSuperieur(piedCircuit.points, 1600) < 680, 'le pied rejoint le bouton à droite');
+  api.update({ ecran: 'preparation', etape: 1 });
+  assert.notDeepEqual(supports().find(x => x.id === 'fv-preparation-tete').points, teteCircuit.points);
+  const piedConditions = supports().find(x => x.id === 'fv-preparation-pied');
+  assert.deepEqual(piedConditions.rect, { left: -80, top: 660, width: 1830, height: 390 }, 'les étapes suivantes retrouvent aussi leur boîte inline historique');
+  assert.deepEqual(piedConditions.points[0], [-80, 816]);
+  assert.deepEqual(piedConditions.points[2], [194.5, 660]);
+  trianguler();
+  for (const etape of [2, 3]) {
+    api.update({ ecran: 'preparation', etape });
+    const piedEtape = supports().find(x => x.id === 'fv-preparation-pied');
+    assert.deepEqual(piedEtape.rect, piedConditions.rect);
+    assert.deepEqual(piedEtape.points, piedConditions.points);
+  }
+  api.update({ ecran: 'preparation', etape: 1 });
+  api.update({ ecran: 'preparation', etape: 0 });
+  assert.deepEqual(supports().map(x => ({ rect: x.rect, points: x.points })), circuit.map(x => ({ rect: x.rect, points: x.points })), 'Conditions → Circuit restaure le contour et toutes ses coordonnées');
+  api.dispose();
+  assert.equal(p.$('fv-preparation-tete'), null);
+  assert.equal(p.$('fv-preparation-pied'), null);
 });
 
 console.log(controles + ' contrôles UI FerroView réussis (DOM simulé, aucune mesure de pixels)');
