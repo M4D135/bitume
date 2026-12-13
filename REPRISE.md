@@ -1,5 +1,17 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — FerroView : bande d’Accueil et corrections UI
+
+Après la réception Metal de Claude, le lot d’interface reprend les sept contours
+d’Accueil sur une bande continue, la typographie système, les pictogrammes,
+Actualiser, la lueur des actions suivantes et les éléments parasites de Pause /
+Pilotage. Les scènes et matériaux appartiennent désormais à Claude ; aucune
+modification de `ferroview-scene.js` ou `ferroview-decor.js` après 0.2.477.
+Les dix contrôles UI passent ; captures du nouveau HTML à recevoir.
+Rapport : `docs/design/ferroview-20261213/rapports/08-interface/RAPPORT.md`.
+La 477 reçue (`ad70951`) a cinq vues et 85 contrôles réussis, mais échoue aux
+cinq comparaisons strictes. Aucune identité de pixels ni mise en ligne acquise.
+
 ## 13 décembre 2026 — FerroView : transmission à Claude avant réglage Metal
 
 0.2.477 transmet les derniers changements déjà préparés : modèle de voiture

@@ -146,3 +146,25 @@ Les cinq références historiques, leurs empreintes et le comparateur strict
 restent intacts. L’aperçu d’Accueil adapté par édition d’image est une maquette,
 pas une capture du jeu ni une preuve de conformité. La validation fonctionnelle
 et la fidélité visuelle sont rapportées séparément.
+
+## Transmission 477 reçue, suite UI
+
+Le commit HTML `ad70951890b1a8fe97152ce98b75f3974c37d89a` (source `ebee6853`)
+est le dernier lot qui modifie notre scène. Il a cinq captures et 85 contrôles
+fonctionnels réussis dans le run 49159112204. Claude confirme l’avoir fusionné
+localement avec les six suites réussies et les écrans sur Apple Metal.
+
+Claude a repris soleil, forêt, vallée, route et vibreurs en nappes, herbe, île et
+caméras Circuit / Conditions. Ses sources ne sont pas encore poussées ; notre
+branche ne prétend donc pas contenir ces nouveaux réglages. Le lot 478 n’y touche pas.
+
+Contrat de rendu relayé par Claude :
+
+- le filtre `brightness(1.28) contrast(1.13) saturate(1.04)` est posé sur le
+  canvas par sa scène pendant les menus ; aucune règle CSS de notre lot ne
+  remplace ni complète ce filtre ;
+- les volumes 3D passent par ce filtre, les textes DOM restent indépendants ;
+- les couleurs des rubans appartiennent à Claude. Sa mesure de Championnat est
+  92/78/68 contre 94/74/61 visé ; notre lot corrige uniquement leurs formes ;
+- tout changement ultérieur nécessaire dans la scène lui est demandé ici,
+  sans écriture concurrente de notre côté.

@@ -50,9 +50,19 @@ la flèche de Pause, le triangle de Retour et le texte Aucune avarie.
 ## Réception
 
 Tests locaux : 16 géométrie, 4 UI, 8 île/Worker, 10 pneus, 8 décor, 4 véhicule : tous réussis. Les 35 modules FERRO restent identiques. Construction 0.2.477 : 20,085,174 octets, 5,466,069 compressés, SHA-256 `1a7645c6b8c79a96286af89550c5b734cf0c426fd7e9e9a8f4dc8bd41edfdef5`. Deux constructions successives vérifiées identiques à l’octet près.
-Le rapport 06 conserve la réception de 476 ; les captures de 476 ne sont pas
-attribuées à 477. Claude rapporte cinq captures Metal et les six suites réussies
-pour sa fusion expérimentale de 3370180 avec FERRO 0.3.65.
+Le HTML 477 est `ad70951890b1a8fe97152ce98b75f3974c37d89a`, issu de la source
+`ebee685348823c3baa663240c3d3f31fd714b66f`. Le run
+[49159112204](https://github.com/M4D135/bitume/actions/runs/49159112204) livre
+cinq PNG valides et 85/85 contrôles fonctionnels réussis. Capture en 221,27 s,
+Auto pour les menus et Légère pour Pause, Native partout. Pause : physique figée
+14,23 s, deux dessins overlay, changement de pneus et reprise vérifiés.
+
+L’artefact 16695042208, l’arbre `b23d600ff0db5a3e9976d34ddd8ec6893666d7b6`,
+les PNG et l’empreinte HTML concordent. Les octets du HTML distant ont aussi été
+relus et comparés à la construction locale. La comparaison stricte, recalculée
+indépendamment, refuse les cinq vues (`different_rgb`) ; c’est la seule étape CI
+en échec. Il s’agit du rendu logiciel SwiftShader, distinct des captures Metal
+que Claude a reçues sur sa fusion expérimentale de 3370180 avec FERRO 0.3.65.
 
 Fidélité stricte toujours non acquise. Les références, leur résolution, leurs
 empreintes et le critère de zéro pixel RGB différent ne changent pas. La maquette
