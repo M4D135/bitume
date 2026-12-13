@@ -105,7 +105,7 @@ verifier('un parcours ouvert conserve son arrivée et le même budget de sommets
 verifier('enregistrement idempotent et nombre de sommets compatible avec updateShape', () => {
   const formes = new Map(), registre = { forme(nom, triangles) { assert.ok(!formes.has(nom)); formes.set(nom, triangles); } };
   assert.equal(G.enregistrer(registre), true); assert.equal(G.enregistrer(registre), false);
-  assert.equal(formes.size, G.PANNEAUX + 3);
+  assert.equal(formes.size, G.PANNEAUX + 5);
   const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
   for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
 });

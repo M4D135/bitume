@@ -198,6 +198,10 @@
 #jeu[data-fv-layout="large"] #b-suivant,
 #jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
 #jeu[data-fv-layout="large"] #b-depart::after { display: none; }
+/* Le menu historique laisse le départ direct disponible à toutes les étapes.
+ * Ferroview réserve cette place à Suivant, puis à Départ au bilan ; le vrai
+ * contrôle et son raccourci Start restent gérés par le jeu. */
+#jeu[data-fv-layout="large"] #preparation[data-etape]:not([data-etape="3"]) #b-depart { display: none; }
 #jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #fv-catalogue > summary { cursor: pointer; width: max-content; padding: 7px 0; opacity: .9; }
 #jeu[data-fv-layout="large"] #fv-catalogue[open] { top: 231px; left: 85px; width: 1250px; padding: 20px; background: #29211af5; border: 1px solid #b4997b; border-radius: 16px; box-shadow: 0 12px 50px #0009; }
@@ -402,7 +406,7 @@
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > .note-pneus + .note-pneus { top: 387px; }
 #jeu[data-fv-layout="large"] #ps-choix-pilote { position: absolute; left: 700px; top: 475px; width: 760px; padding: 15px; background: #2e241bdb; border-radius: 10px; }
 #jeu[data-fv-layout="large"] #pause-options { position: absolute; left: 673px; top: 216px; width: 830px; display: grid; gap: 24px; }
-#jeu[data-fv-layout="large"] #pause-options button { width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #pause-options button { position: relative; width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 Arial,sans-serif; }
 
 /* États hors maquette : mêmes pages, contrôles et navigation qu'auparavant. */
 #jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) { position: absolute; left: 85px; top: 245px; width: 1495px; max-height: 510px; padding: 25px; overflow: auto; border-radius: 14px; background: #241c15eb; }
@@ -412,6 +416,18 @@
 #jeu[data-fv-layout="large"][data-fv-etape="3"] #b-depart { left: 1190px; top: 803px; width: 400px; height: 90px; font-size: 38px; }
 #jeu[data-fv-layout="large"][data-fv-etape="2"] .fv-preparation-pied,
 #jeu[data-fv-layout="large"][data-fv-etape="3"] .fv-preparation-pied { top: 785px !important; height: 220px !important; }
+
+/* Le pointeur suit le contour du maillage, sans découper le texte ni l'outline
+ * clavier. Le pseudo-élément reçoit le clic au nom du vrai bouton. Les parents
+ * de champs et les labels ne sont pas concernés ; le clavier/manette garde
+ * exactement les mêmes nœuds et gestionnaires. */
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour],
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour] * { pointer-events: none; }
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour]::before {
+  all: unset; content: ''; display: block; position: absolute; inset: 0;
+  clip-path: var(--fv-contour); pointer-events: auto;
+}
+#jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour]:disabled::before { pointer-events: none; }
 
 /* Repli étroit : flux natif lisible, sans commandes miniaturisées. */
 #jeu[data-fv-layout="compact"] #fv-catalogue { display: contents; }

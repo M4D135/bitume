@@ -2,6 +2,7 @@
 (function (B) {
   'use strict';
   const PANNEAUX = 80, CONTOUR = 32, SEGMENTS_TRACE = 192;
+  const ILE_SOL = 8192, ILE_TRANCHE = 1024, ILE_ARBRES = 128;
   const PREFIXE = 'bitume-ferroview-';
   const registres = new WeakSet();
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -178,6 +179,189 @@
     }
     return { route, bordures, socle };
   }
+  function enveloppeConvexe(points) {
+    const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const sens = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const moitie = liste => {
+      const sortie = [];
+      for (const q of liste) { while (sortie.length > 1 && sens(sortie.at(-2), sortie.at(-1), q) <= 1e-8) sortie.pop(); sortie.push(q); }
+      sortie.pop(); return sortie;
+    };
+    return moitie(p).concat(moitie(p.reverse()));
+  }
+  function decouperTriangle(triangle, contour) {
+    let points = triangle;
+    for (let i = 0; i < contour.length && points.length; i++) {
+      const a = contour[i], b = contour[(i + 1) % contour.length], suite = [];
+      const distance = p => (b[0] - a[0]) * (p[2] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+      for (let j = 0; j < points.length; j++) {
+        const p = points[j], q = points[(j + 1) % points.length], dp = distance(p), dq = distance(q);
+        if (dp >= -1e-7) suite.push(p);
+        if ((dp >= -1e-7) !== (dq >= -1e-7)) {
+          const t = dp / (dp - dq);
+          suite.push(p.map((v, k) => v + (q[k] - v) * t));
+        }
+      }
+      points = suite;
+    }
+    const faces = [];
+    for (let i = 1; i + 1 < points.length; i++) {
+      const a = points[0], b = points[i], c = points[i + 1];
+      if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) > 1e-7) faces.push([a, b, c]);
+    }
+    return faces;
+  }
+  function altitudeGrille(g, x, z) {
+    const fx = (x - g.x0) / g.pas, fz = (z - g.z0) / g.pas;
+    const i = borne(Math.floor(fx), 0, g.nx - 2), j = borne(Math.floor(fz), 0, g.nz - 2), u = borne(fx - i, 0, 1), v = borne(fz - j, 0, 1);
+    const a = g.H[j * g.nx + i], b = g.H[j * g.nx + i + 1], c = g.H[(j + 1) * g.nx + i + 1], d = g.H[(j + 1) * g.nx + i];
+    if (g.alterne && ((i + j) & 1)) return u + v <= 1 ? a + (b - a) * u + (d - a) * v : c + (d - c) * (1 - u) + (b - c) * (1 - v);
+    return u >= v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
+  }
+  function couperPlan(points, distance, positif) {
+    const sortie = [];
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i], q = points[(i + 1) % points.length], dp = distance(p), dq = distance(q);
+      const a = positif ? dp >= 0 : dp <= 0, b = positif ? dq >= 0 : dq <= 0;
+      if (a) sortie.push(p);
+      if (a !== b) sortie.push(p.map((v, k) => v + (q[k] - v) * dp / (dp - dq)));
+    }
+    return sortie;
+  }
+  // La réduction du terrain peut franchir une épingle plus basse. On découpe
+  // seulement l'emprise de la chaussée qui serait recouverte : ni route relevée,
+  // ni sommets de terrain abaissés. Les ponts conservent le terrain en dessous.
+  function degagerMiniature(faces, route) {
+    const coupes = route.map(t => {
+      const p = [t[0], t[2], t[1]], a = p[0], b = p[1], c = p[2];
+      const bx = b[0] - a[0], bz = b[2] - a[2], cx = c[0] - a[0], cz = c[2] - a[2], determinant = bx * cz - bz * cx;
+      const hauteur = q => a[1] + ((q[0] - a[0]) * cz - (q[2] - a[2]) * cx) / determinant * (b[1] - a[1]) +
+        (bx * (q[2] - a[2]) - bz * (q[0] - a[0])) / determinant * (c[1] - a[1]);
+      const plans = p.map((a, i) => { const b = p[(i + 1) % 3]; return q => (b[0] - a[0]) * (q[2] - a[2]) - (b[2] - a[2]) * (q[0] - a[0]); });
+      plans.push(q => q[1] - hauteur(q) + .01);
+      return { plans, minX: Math.min(...p.map(v => v[0])), maxX: Math.max(...p.map(v => v[0])), minZ: Math.min(...p.map(v => v[2])), maxZ: Math.max(...p.map(v => v[2])) };
+    });
+    const resultat = [];
+    let nombre = 0;
+    for (const triangle of faces) {
+      const minX = Math.min(...triangle.map(p => p[0])), maxX = Math.max(...triangle.map(p => p[0])), minZ = Math.min(...triangle.map(p => p[2])), maxZ = Math.max(...triangle.map(p => p[2]));
+      let morceaux = [triangle];
+      for (const coupe of coupes) {
+        if (coupe.minX > maxX || coupe.maxX < minX || coupe.minZ > maxZ || coupe.maxZ < minZ) continue;
+        const suite = [];
+        for (const polygone of morceaux) {
+          let intersection = polygone;
+          for (const plan of coupe.plans) { intersection = couperPlan(intersection, plan, true); if (!intersection.length) break; }
+          if (intersection.length < 3) { suite.push(polygone); continue; }
+          nombre++;
+          let dedans = polygone;
+          for (const plan of coupe.plans) {
+            const dehors = couperPlan(dedans, plan, false);
+            if (dehors.length >= 3) suite.push(dehors);
+            dedans = couperPlan(dedans, plan, true);
+          }
+        }
+        morceaux = suite;
+      }
+      for (const p of morceaux) for (let i = 1; i + 1 < p.length; i++) {
+        const a = p[0], b = p[i], c = p[i + 1];
+        if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) > 1e-7) resultat.push([a, b, c]);
+      }
+    }
+    return { faces: resultat, coupes: nombre };
+  }
+  function rembourrer(triangles, nombre) {
+    if (triangles.length > nombre) throw new RangeError('Budget de géométrie de miniature dépassé');
+    const resultat = new Float32Array(nombre * 18);
+    resultat.set(aplatir(triangles));
+    // Les places inutilisées sont des triangles sans surface. Les normales
+    // restent valides et aucun point de remplissage n'élargit la boîte unité.
+    for (let k = triangles.length * 18; k < resultat.length; k += 6) resultat[k + 4] = 1;
+    return resultat;
+  }
+  function ileCircuit(c, decor) {
+    if (!decor || typeof decor.sol !== 'function') throw new TypeError('Topographie du décor absente');
+    const t = B.menuArcade.preparerTrace(c, SEGMENTS_TRACE), grille = decor.maillageSol;
+    const origine = [t.centre[0], (t.altitudeMin + t.altitudeMax) / 2, t.centre[2]], marge = Math.max(Number(c.largeur) * 3 || 33, Math.min(120, t.diametre * .035));
+    const candidats = [];
+    for (let i = 0; i < t.n; i++) for (let a = 0; a < 8; a++) {
+      const angle = a * Math.PI / 4;
+      candidats.push([t.points[i * 3] * t.diametre + t.centre[0] + Math.cos(angle) * marge,
+        t.points[i * 3 + 2] * t.diametre + t.centre[2] + Math.sin(angle) * marge]);
+    }
+    const contour = enveloppeConvexe(candidats), limites = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of contour) { limites[0] = Math.min(limites[0], p[0]); limites[1] = Math.min(limites[1], p[1]); limites[2] = Math.max(limites[2], p[0]); limites[3] = Math.max(limites[3], p[1]); }
+    const altitude = grille?.H ? (x, z) => altitudeGrille(grille, x, z) : (x, z) => decor.sol(x, z);
+    const pasSource = grille?.pas || 16, x0 = grille?.x0 ?? 0, z0 = grille?.z0 ?? 0;
+    const i0 = Math.floor((limites[0] - x0) / pasSource), j0 = Math.floor((limites[1] - z0) / pasSource);
+    const i1 = Math.ceil((limites[2] - x0) / pasSource), j1 = Math.ceil((limites[3] - z0) / pasSource);
+    const facteurTrace = .88 / Math.max(1, t.relief) / t.diametre;
+    const route = traceCircuit(c).route.map(t => t.slice(0, 3).map(p => p.map((v, k) => v / facteurTrace + origine[k])));
+    let saut = Math.max(1, Math.ceil(Math.sqrt(2 * (i1 - i0) * (j1 - j0) / (ILE_SOL - 2048)))), faces = [], facesBrutes = [], mesures = 0, coupes = 0;
+    for (;;) {
+      faces = [];
+      const nx = Math.ceil((i1 - i0) / saut), nz = Math.ceil((j1 - j0) / saut), sommets = new Array((nx + 1) * (nz + 1));
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+        const x = x0 + Math.min(i1, i0 + i * saut) * pasSource, z = z0 + Math.min(j1, j0 + j * saut) * pasSource;
+        sommets[j * (nx + 1) + i] = [x, altitude(x, z), z]; mesures++;
+      }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        const n = j * (nx + 1) + i, a = sommets[n], b = sommets[n + 1], d = sommets[n + nx + 1], cc = sommets[n + nx + 2];
+        if (![a, b, cc, d].every(p => Number.isFinite(p[1]))) continue;
+        const diagonales = grille?.alterne && ((i0 + i * saut + j0 + j * saut) & 1) ? [[a, d, b], [b, d, cc]] : [[a, cc, b], [a, d, cc]];
+        for (const triangle of diagonales) faces.push(...decouperTriangle(triangle, contour));
+      }
+      facesBrutes = faces;
+      const degage = degagerMiniature(faces, route); faces = degage.faces; coupes = degage.coupes;
+      if (faces.length <= ILE_SOL) break;
+      saut++;
+    }
+    if (!faces.length) throw new RangeError('Aucune surface de terrain dans la miniature');
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], aretes = new Map();
+    const clePoint = p => p.map(v => v.toFixed(5)).join(',');
+    for (const triangle of facesBrutes) {
+      for (const p of triangle) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
+      for (let i = 0; i < 3; i++) {
+        const a = triangle[i], b = triangle[(i + 1) % 3], ca = clePoint(a), cb = clePoint(b), cle = ca < cb ? ca + '/' + cb : cb + '/' + ca;
+        if (aretes.has(cle)) aretes.delete(cle); else aretes.set(cle, [a, b]);
+      }
+    }
+    const profondeurSocle = Math.min(30, t.diametre * .012), base = min[1] - profondeurSocle, parois = [];
+    for (const [a, b] of aretes.values()) {
+      const aa = [a[0], base, a[2]], bb = [b[0], base, b[2]];
+      parois.push([a, aa, bb], [a, bb, b]);
+    }
+    if (parois.length > ILE_TRANCHE) throw new RangeError('Contour du terrain trop complexe pour la miniature');
+    min[1] = base;
+    const rayon = Math.max(...min.map((v, k) => Math.abs(v - origine[k])), ...max.map((v, k) => Math.abs(v - origine[k])));
+    const unite = Math.min(facteurTrace, .48 / Math.max(1, rayon));
+    const normaliser = p => p.map((v, k) => (v - origine[k]) * unite);
+    const convertir = triangles => triangles.map(t => face(...t.map(normaliser)));
+    const arbres = [], uniques = new Map();
+    for (const lot of decor.lots || []) for (const o of lot.objets || []) {
+      if (!o.shape?.startsWith('arbre-') || !o.p || !o.s) continue;
+      const cle = o.p[0].toFixed(3) + '/' + o.p[2].toFixed(3);
+      if (!uniques.has(cle)) uniques.set(cle, []);
+      const groupe = uniques.get(cle);
+      if (!groupe.some(a => a.shape === o.shape)) groupe.push(o);
+    }
+    const groupes = [...uniques.values()].filter(g => {
+      const p = g[0].p;
+      for (let i = 0; i < contour.length; i++) {
+        const a = contour[i], b = contour[(i + 1) % contour.length];
+        if ((b[0] - a[0]) * (p[2] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0) return false;
+      }
+      return true;
+    });
+    const nombre = Math.min(ILE_ARBRES, groupes.length);
+    for (let i = 0; i < nombre; i++) for (const o of groupes[Math.floor(i * groupes.length / nombre)].slice(0, 3))
+      arbres.push({ shape: o.shape, p: normaliser(o.p), s: o.s.map(v => v * unite), r: o.r?.slice() || [0, 0, 0], color: o.color?.slice() || [.16, .23, .08], mat: o.mat || 27 });
+    return { sol: rembourrer(convertir(faces), ILE_SOL), tranche: rembourrer(convertir(parois), ILE_TRANCHE), arbres,
+      bornes: [normaliser(min), normaliser(max)], origine, unite, reductionTrace: unite / facteurTrace,
+      stats: { source: grille?.H ? 'grille du décor' : 'sonde du décor', trianglesSol: faces.length, trianglesTranche: parois.length,
+        trianglesReserves: ILE_SOL + ILE_TRANCHE, arbres: nombre, objetsArbres: arbres.length, pasSourceMetres: pasSource, pasMiniatureMetres: saut * pasSource,
+        echelleAltitude: 1, sondes: mesures, coupesChaussee: coupes, profondeurSocleMetres: profondeurSocle } };
+  }
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {
     if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
@@ -186,8 +370,12 @@
     for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'panneau-' + i, forme);
     const t = traceInitiale();
     for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
+    const initiale = face([-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5]);
+    renderer.forme(PREFIXE + 'ile-sol', Array(ILE_SOL).fill(initiale));
+    renderer.forme(PREFIXE + 'ile-tranche', Array(ILE_TRANCHE).fill(initiale));
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles, traceCircuit, echantillonnerContour };
+  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles,
+    traceCircuit, ileCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

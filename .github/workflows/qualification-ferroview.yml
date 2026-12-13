@@ -72,10 +72,6 @@ jobs:
     needs: assemblage
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        presentation: [swiftshader-headless, swiftshader-vulkan-blit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,7 +93,6 @@ jobs:
           python -m pip install Pillow
           google-chrome --version > qualification-ferroview/NAVIGATEUR.txt
       - name: Préparer l'affichage logiciel en fenêtre
-        if: matrix.presentation == 'swiftshader-vulkan-blit'
         shell: bash
         run: |
           sudo apt-get -qq update
@@ -112,6 +107,7 @@ jobs:
           node verifications/menu-arcade.test.mjs > qualification-ferroview/menu-arcade.log
           node verifications/menu-sans-voiture.test.mjs > qualification-ferroview/f1-seule.log
           node verifications/ferroview-geometrie.test.mjs > qualification-ferroview/geometrie.log
+          node verifications/ferroview-ile.test.mjs > qualification-ferroview/ile.log
           python3 tools/qualification/ferroview-comparer.py --self-test > qualification-ferroview/comparateur-autotest.log
       - name: Capturer les cinq écrans du vrai runtime
         id: captures
@@ -119,18 +115,12 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/ferroview-browser/node_modules
           DEBUG: pw:browser
-          FV_PRESENTATION: ${{ matrix.presentation }}
         run: |
           set -euo pipefail
-          commande=(node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader)
-          if test "$FV_PRESENTATION" = 'swiftshader-vulkan-blit'; then
-            # Même pile que la qualification lumière/bords ; la mire est un
-            # contrôle indépendant de la présentation, jamais une image du jeu.
-            xvfb-run -a node tools/qualification/webgpu-presentation.mjs --chrome /usr/bin/google-chrome --sortie qualification-ferroview/mire --configuration swiftshader-vulkan-blit
-            xvfb-run -a "${commande[@]}" --headless false --gpu-watchdog false --presentation swiftshader-vulkan-blit 2>&1 | tee qualification-ferroview/navigateur.log
-          else
-            "${commande[@]}" 2>&1 | tee qualification-ferroview/navigateur.log
-          fi
+          # La variante sans fenêtre a échoué à créer la surface WebGPU. Cette
+          # passe emploie la présentation dont la mire indépendante est passée.
+          xvfb-run -a node tools/qualification/webgpu-presentation.mjs --chrome /usr/bin/google-chrome --sortie qualification-ferroview/mire --configuration swiftshader-vulkan-blit
+          xvfb-run -a node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader --headless false --gpu-watchdog false --presentation swiftshader-vulkan-blit 2>&1 | tee qualification-ferroview/navigateur.log
       - name: Comparer sans masque ni tolérance
         if: ${{ !cancelled() }}
         shell: bash
@@ -141,7 +131,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bitume-ferroview-${{ needs.assemblage.outputs.commit }}-${{ matrix.presentation }}
+          name: bitume-ferroview-${{ needs.assemblage.outputs.commit }}-fenetre
           path: qualification-ferroview/
           if-no-files-found: error
           retention-days: 14

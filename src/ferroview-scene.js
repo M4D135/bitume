@@ -6,6 +6,31 @@
   const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [2.1, 1.30, .54], ambient: [.37, .35, .29],
     skyTop: [.15, .19, .20], skyBottom: [.75, .53, .29], fog: [.30, .24, .15], fogDensity: .006, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
+  // Même extraction locale que route-sans-fin-flux : uniquement les modules
+  // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
+  const MODULES_ILE = new Set(['circuit.js', 'couverts.js', 'circuit-raccords-data.js', 'circuit-raccords.js', 'route-des-cimes.js', 'route-des-cimes-decor.js',
+    'larche-vinadio-data.js', 'larche-vinadio.js', 'larche-relief.js', 'coniferes-alpins.js', 'pietraporzio-data.js', 'argentera-data.js', 'pietraporzio.js', 'larche-vinadio-decor.js',
+    'marseille.js', 'marseille-decor.js', 'destinations.js', 'virages.js', 'chaussee.js', 'botanique.js', 'ecologie.js', 'saisons.js', 'bords.js', 'baikal.js',
+    'lieux.js', 'lagon.js', 'ovale-forges-decor.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']);
+  function programmeIle(doc) {
+    const morceaux = ['globalThis.BITUME = {};\n'], presents = new Set();
+    for (const script of doc?.scripts || []) {
+      const texte = script.textContent || '', nom = texte.match(/^\s*\/\/ ---- ([^\n]+) ----\s*\n/)?.[1];
+      if (MODULES_ILE.has(nom)) { morceaux.push(texte, '\n'); presents.add(nom); }
+    }
+    for (const nom of ['circuit.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']) if (!presents.has(nom)) return null;
+    morceaux.push(`self.onmessage = function(e) {
+      try {
+        const debut = performance.now(), B = globalThis.BITUME;
+        const decor = B.decor.construire(e.data.circuit, { qualite:'low', organique:true, arbres:2600, vegetation:false,
+          batiments:false, public:false, herbierWasm:false, matieres:false, decorCinema:true, horizon:'couloir', saison:'ete' });
+        const ile = B.ferroviewGeometrie.ileCircuit(e.data.circuit, decor);
+        ile.stats.preparationMs = performance.now() - debut;
+        self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer]);
+      } catch (e) { self.postMessage({ erreur: String(e && e.message || e) }); }
+    };`);
+    return morceaux.join('');
+  }
   const matriceFois = (a, b) => b.map(v => v.map((_, k) => a[0][k] * v[0] + a[1][k] * v[1] + a[2][k] * v[2]));
   const appliquer = (m, p) => p.map((_, k) => m[0][k] * p[0] + m[1][k] * p[1] + m[2][k] * p[2]);
   function euler(x, y, z) {
@@ -71,9 +96,13 @@
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
     let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
+    const cacheIles = new Map();
+    let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
+    let etatIle = { statut: 'attente', cache: 0 };
     const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0 };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
-    doc?.addEventListener?.('visibilitychange', suspendreRotationTrace);
+    function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
+    doc?.addEventListener?.('visibilitychange', visibilite);
     function tenirRotationTrace(temps, visible, figee) {
       traceFigee = !!figee || !!mouvementReduit?.matches;
       if (!visible || traceFigee || doc?.hidden) { suspendreRotationTrace(); return; }
@@ -88,6 +117,51 @@
     function vue(toile = options.canvas) {
       const r = toile?.getBoundingClientRect?.() || racine?.getBoundingClientRect?.();
       return { x: r?.left || 0, y: r?.top || 0, width: r?.width || globalThis.innerWidth || 1672, height: r?.height || globalThis.innerHeight || 941 };
+    }
+    function annulerIle() {
+      if (!travailIle) return;
+      const travail = travailIle; travailIle = null;
+      clearTimeout(travail.delai);
+      try { travail.worker.terminate(); } catch (_) {}
+      try { globalThis.URL.revokeObjectURL(travail.url); } catch (_) {}
+      if (etatIle.statut === 'construction') { circuitIle = null; etatIle = { statut: 'suspendue', cache: cacheIles.size }; }
+    }
+    function demanderIle(c) {
+      if (circuitIle === c || detruit) return;
+      annulerIle(); circuitIle = c; ile = null;
+      if (cacheIles.has(c)) {
+        ile = cacheIles.get(c); cacheIles.delete(c); cacheIles.set(c, ile);
+        etatIle = { statut: 'prete', mode: 'cache', cache: cacheIles.size, ...ile.stats }; revisionIle++; return;
+      }
+      // Les générateurs spécialisés peuvent avoir une étape > 1 s : sans
+      // Worker autorisé, conserver le vrai tracé plutôt que bloquer le menu.
+      if (typeof globalThis.Worker !== 'function' || typeof globalThis.Blob !== 'function' || typeof globalThis.URL?.createObjectURL !== 'function') {
+        etatIle = { statut: 'indisponible', raison: 'Worker local indisponible', cache: cacheIles.size }; return;
+      }
+      codeIle ??= programmeIle(doc);
+      if (!codeIle) { etatIle = { statut: 'indisponible', raison: 'Modules locaux incomplets', cache: cacheIles.size }; return; }
+      let url = null;
+      try {
+        url = globalThis.URL.createObjectURL(new Blob([codeIle], { type: 'text/javascript' }));
+        const worker = new Worker(url, { name: 'bitume-ferroview-terrain' }), travail = { worker, url, delai: null };
+        travailIle = travail; etatIle = { statut: 'construction', mode: 'worker', cache: cacheIles.size };
+        const terminer = (resultat, erreur) => {
+          if (travailIle !== travail || detruit) return;
+          etatIle = erreur ? { statut: 'indisponible', raison: String(erreur), cache: cacheIles.size } : { statut: 'prete' };
+          annulerIle();
+          if (erreur) return;
+          ile = resultat; cacheIles.set(c, ile);
+          while (cacheIles.size > 3) cacheIles.delete(cacheIles.keys().next().value);
+          etatIle = { statut: 'prete', mode: 'worker', cache: cacheIles.size, ...ile.stats }; revisionIle++; cleImage = null;
+        };
+        worker.onmessage = e => terminer(e.data?.ile, e.data?.erreur || (!e.data?.ile && 'Miniature vide'));
+        worker.onerror = e => { e.preventDefault?.(); terminer(null, e.message || 'Préparation du terrain interrompue'); };
+        travail.delai = setTimeout(() => terminer(null, 'Budget de préparation du terrain dépassé'), 10000);
+        worker.postMessage({ circuit: c });
+      } catch (e) {
+        etatIle = { statut: 'indisponible', raison: String(e?.message || e), cache: cacheIles.size };
+        annulerIle(); if (url) globalThis.URL.revokeObjectURL(url);
+      }
     }
     function contours() {
       if (typeof options.contours === 'function') return options.contours() || [];
@@ -186,16 +260,37 @@
         }
         dernierTrace = circuit;
       }
+      const miniature = circuitIle === circuit ? ile : null;
+      ileEnAttente = miniature;
+      if (miniature && ileChargee !== miniature) {
+        renderer.updateShape(geometrie.PREFIXE + 'ile-sol', miniature.sol);
+        renderer.updateShape(geometrie.PREFIXE + 'ile-tranche', miniature.tranche);
+        ileChargee = miniature; compteUploads += 2;
+      }
       const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.98, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
-      const points = trace.points.map(pt => appliquer(local, pt));
+      const reduction = miniature?.reductionTrace || 1;
+      const points = trace.points.map(pt => appliquer(local, pt.map(v => v * reduction)));
+      if (miniature) {
+        for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
+        for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
+      }
       const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
       for (const pt of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pt[k]); max[k] = Math.max(max[k], pt[k]); }
       const echelleBrute = Math.min(f.s[0] / (max[0] - min[0] + .06), f.s[1] / (max[1] - min[1] + .06)) * .85;
       const echelle = echelleBrute / (1 + Math.max(Math.abs(min[2]), Math.abs(max[2])) * echelleBrute / f.profondeur);
       const centre = min.map((x, k) => (x + max[k]) / 2), decalage = appliquer(f.matrice, centre);
       const position = f.p.map((x, k) => x - decalage[k] * echelle);
+      if (miniature) {
+        for (const [partie, mat, color] of [['sol', 25, [.20, .255, .095]], ['tranche', 23, [.17, .125, .07]]])
+          liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+        for (const arbre of miniature.arbres) {
+          const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
+          liste.push({ shape: arbre.shape, p: position.map((x, k) => x + offset[k] * echelle), s: arbre.s.map(x => x * echelle), r: geometrie.angles(matrice),
+            mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
+        }
+      }
       for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 25, [.21, .26, .08]], ['route', 21, [.09, .078, .061]]]) {
-        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
       }
     }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {
@@ -279,6 +374,7 @@
       }
     }
     function liberer(renderer, restaurer) {
+      annulerIle(); ileEnAttente = ileDessinee = null;
       if (!proprietaire) return false;
       proprietaire = false; cleImage = null; suspendreRotationTrace();
       if (typeof restaurer === 'function') restaurer(renderer || moteur);
@@ -288,6 +384,7 @@
     function confirmer(renderer, etat = {}) {
       if (!enAttente || detruit) return;
       enAttente = false;
+      ileDessinee = ileEnAttente; ileEnAttente = null;
       if (etat.mode === 'overlay') framesOverlay++; else framesMenu++;
       erreur = null;
       if (racine?.dataset) racine.dataset.fvRendu = 'pret';
@@ -307,13 +404,15 @@
         const liste = pause ? etat.objets : sorties;
         if (!liste) return false;
         const elements = contours().map(descriptor).filter(Boolean);
-        tenirRotationTrace(Number(etat.temps) || 0, !pause && circuitVisible && elements.some(p => p.type === 'circuit'), etat.traceFigee);
+        const traceVisible = !pause && !doc?.hidden && circuitVisible && elements.some(p => p.type === 'circuit');
+        tenirRotationTrace(Number(etat.temps) || 0, traceVisible, etat.traceFigee);
+        if (traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
         const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
         const depart = pause ? liste.length : 0;
         let cle = null;
         if (!pause) {
           prendre(renderer, etat);
-          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
+          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
             etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
             elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
@@ -328,6 +427,7 @@
             liste.push(...voiture);
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
+        ileEnAttente = null;
         if (!pause) precipitations(camera, temps, liste);
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
         meshes = liste.length - depart;
@@ -342,25 +442,27 @@
         }
         return enAttente || !pause && meshes > 0;
       } catch (e) {
-        enAttente = false; erreur = String(e?.message || e);
+        enAttente = false; ileEnAttente = ileDessinee = null; erreur = String(e?.message || e);
         if (racine?.dataset) delete racine.dataset.fvRendu;
         if (!fauteSignalee) { console.warn('FerroView : le menu garde son rendu DOM.', erreur); fauteSignalee = true; }
         return false;
       }
     }
-    function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = null; cleImage = null; }
+    function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = ileChargee = null; cleImage = null; }
     function detruire() {
       detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = null;
-      doc?.removeEventListener?.('visibilitychange', suspendreRotationTrace);
+      doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
+      etatIle = { statut: 'detruite', cache: 0 };
       if (racine?.dataset) delete racine.dataset.fvRendu;
     }
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
-        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 3 : 0, uploads: compteUploads,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 : 0, uploads: compteUploads,
+        ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile },
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };
   }
-  B.ferroviewScene = { installer };
+  B.ferroviewScene = { installer, programmeIle };
 })(globalThis.BITUME = globalThis.BITUME || {});
