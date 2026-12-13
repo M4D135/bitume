@@ -128,8 +128,39 @@
         }
       }
     }
-    return Object.fromEntries(Object.entries({ glissiere, feuille: limbeTombe(), touffe: touffe(), sapin: sapin() })
+    if (B.poste) pieces = construirePieces();
+    if (pieces) glissiere.length = 0;
+    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), feuille: limbeTombe(), touffe: touffe(), sapin: sapin() })
       .map(([nom, faces]) => [nom, normaliser(faces)]));
+  }
+  // Pièces des maquettes (src/poste) : glissière à trois lames, vibreur usé sur béton, tapis d'herbe et feuilles mortes.
+  // Une forme par matière et par tronçon ; proche des caméras, le détail entier, ailleurs la version moyenne.
+  const VIBREUR = [-76, -16, 14, 34], GLISSIERE = [-108, -46, 10, 88];
+  let pieces = null;
+  function construirePieces() {
+    const P = B.poste;
+    if (!P.glissiere || !P.vibreur || !P.herbe) return null;
+    const faces = {}, poses = [];
+    const suite = (x0, x1, pas, f) => Array.from({ length: Math.round((x1 - x0) / pas) + 1 }, (_, i) => f(x0 + i * pas));
+    const ranger = (nom, liste, mats) => {
+      const groupes = new Map();
+      for (const p of liste) { const cle = p.mat + '|' + p.couleur; if (!groupes.has(cle)) groupes.set(cle, []); groupes.get(cle).push(p); }
+      let n = 0;
+      for (const g of groupes.values()) {
+        const tri = g.flatMap(p => p.tri); if (!tri.length) continue;
+        const cle = nom + '-' + n++; faces[cle] = tri; poses.push({ nom: cle, mat: g[0].mat, couleur: mats ? mats(g[0]) : g[0].couleur });
+      }
+    };
+    for (const signe of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const niveau = k === 1 ? 0 : 1, cote = signe < 0 ? 'g' : 'd';
+      ranger('rail-' + cote + k, P.glissiere.creer({ points: suite(GLISSIERE[k], GLISSIERE[k + 1], 2, x => point(section(x), signe * rail(x, signe), -.07)), cote: signe, niveau, graine: 7 + k }), p => p.couleur.map(v => v * .34));
+      ranger('vibreur-' + cote + k, P.vibreur.creer({ points: suite(VIBREUR[k], VIBREUR[k + 1], 1, x => point(section(x), signe * (DEMI_ROUTE - .005), .002)), cote: signe, niveau, graine: 3 + k, pas: .58, largeur: .56, lisere: .07 }));
+    }
+    for (const niveau of [0, 1]) {
+      ranger('gazon-' + niveau, P.herbe.creer({ type: 'gazon', niveau, graine: 5 }));
+      faces['feuilles-' + niveau] = P.herbe.creer({ type: 'feuilles', niveau, graine: 9 }).flatMap(p => p.tri);
+    }
+    return { faces, poses };
   }
   function enregistrer(renderer) {
     if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
@@ -142,6 +173,29 @@
     return true;
   }
 
+  function poserPieces(objet, nappe) {
+    for (const q of pieces.poses) if (!/^gazon/.test(q.nom)) nappe(q.nom, q.couleur, q.mat);
+    // Carreaux de gazon de 1,5 m sur la bande qui sépare le vibreur du talus, puis des feuilles au pied du vibreur.
+    const r = hasard(0x9A50), oeil = [5.507, 2.073];
+    const ecart = (x, z) => { let d = Infinity; for (let t = -24; t <= 12; t += .5) { const s = section(x + t * .5); d = Math.min(d, Math.hypot(x - s.x, z - s.z)); } return d; };
+    for (let i = -26; i < 10; i++) for (let j = -34; j < 12; j++) {
+      const x = (i + .5) * 1.5, z = (j + .5) * 1.5, d = ecart(x, z);
+      if (d < DEMI_ROUTE + 1.30 || d > 12.4) continue;
+      const loin = Math.hypot(x - oeil[0], z - oeil[1]) > 15;
+      if (loin && d > 9.5) continue;
+      for (const q of pieces.poses) if (q.nom.startsWith('gazon-' + (loin ? 1 : 0))) {
+        const m = maillages[q.nom], f = .80 + .40 * bruit(x * .7, z * .7);
+        const o = objet(PREFIXE + q.nom, [m.p[0] + x, m.p[1] - .034, m.p[2] + z], m.s.slice(), q.couleur.map(v => v * f), q.mat); o.herbeFerroview = o.color;
+      }
+    }
+    for (let i = 0; i < 90; i++) {
+      const s = section(-26 + r() * 38), signe = i % 3 ? 1 : -1, k = i < 46 ? 0 : 1, f = .55 + r() * .6, cap = r() * Math.PI * 2, e = .8 + r() * .5;
+      const d = DEMI_ROUTE + (r() < .30 ? -.8 + r() * 1.5 : .85 + (r() ** 1.5) * 3), p = point(s, signe * d, d < DEMI_ROUTE ? .004 : d < DEMI_ROUTE + 1 ? .045 : .02);
+      const m = maillages['feuilles-' + k], c = Math.cos(cap), n = Math.sin(cap);
+      const o = objet(PREFIXE + 'feuilles-' + k, [p[0] + (m.p[0] * c + m.p[2] * n) * e, p[1] + m.p[1] * e, p[2] + (m.p[2] * c - m.p[0] * n) * e], m.s.map(v => v * e), [.28 * f, .125 * f, .024 * f], 27.25, [0, cap, 0]);
+      o.herbeFerroview = o.color;
+    }
+  }
   function construire() {
     if (!B.botanique?.modeles) throw new TypeError('Botanique absente du décor FerroView');
     if (!maillages) throw new TypeError('Enregistrer le décor FerroView avant de construire ses instances');
@@ -152,10 +206,13 @@
     };
     const nappe = (nom, couleur, mat) => objet(PREFIXE + nom, maillages[nom].p.slice(), maillages[nom].s.slice(), couleur, mat);
     objet('box', [-18, -.23, -38], [290, .30, 290], [.042, .050, .030], 25);
-    nappe('glissiere', [.27, .285, .29], 0);
-    for (let i = 0; i <= SEGMENTS; i += 4) {
-      const s = section(DEBUT + i * PAS), cap = Math.atan2(-s.nx, s.nz);
-      for (const signe of [-1, 1]) objet('box', point(s, signe * (rail(s.x, signe) + .05), .46), [.09, 1.10, .12], [.18, .19, .19], 0, [0, -cap, 0]);
+    if (pieces) poserPieces(objet, nappe);
+    else {
+      nappe('glissiere', [.27, .285, .29], 0);
+      for (let i = 0; i <= SEGMENTS; i += 4) {
+        const s = section(DEBUT + i * PAS), cap = Math.atan2(-s.nx, s.nz);
+        for (const signe of [-1, 1]) objet('box', point(s, signe * (rail(s.x, signe) + .05), .46), [.09, 1.10, .12], [.18, .19, .19], 0, [0, -cap, 0]);
+      }
     }
 
     // Sous-bois : des houppiers bas et larges ferment le pied de la forêt, comme sur les maquettes. Ils gardent la trouée du
@@ -186,7 +243,7 @@
       // Chênes, hêtres et érables modélisés pour ces maquettes : troncs droits, houppiers en nuages de feuilles.
       const noble = conifere || hauteur < 8 ? null : B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][index % 3], index, !loin && qualite === 'high' ? 0 : 1);
       if (noble) {
-        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? 1.25 : .42 + ombre * 1.5;
+        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? 2.3 : .42 + ombre * 1.5;
         for (const f of noble) {
           const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
             color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (TEINTES[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
@@ -326,7 +383,7 @@
     const route = bande([...suite(-3.88, 3.88, 40), -DEMI_ROUTE, -4.09, -4.08, -3.96, 3.96, 4.08, 4.09, DEMI_ROUTE].sort((a, b) => a - b), 0, 21.125, (p, d) => {
       const t = tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4), gomme = 1 - .16 * Math.exp(-((Math.abs(d) - 1.1) ** 2) / .5);
       if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085) return [.46, .40, .32].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
-      return [.084, .077, .073].map((v, k) => (v + t * [.255, .176, .118][k]) * use * gomme);
+      return [.094, .089, .090].map((v, k) => (v + t * [.255, .176, .118][k]) * use * gomme);
     });
     const bord = signe => bande(suite(signe * (DEMI_ROUTE + .46), signe * 22, 34).sort((a, b) => a - b), d => -.045 - .03 * Math.min(1, (Math.abs(d) - DEMI_ROUTE) / 3), 25.125, p => {
       const t = tache(p[0], p[2]), feuilles = bruit(p[0] * 2.1, p[2] * 2.1);
@@ -360,7 +417,7 @@
       for (let i = 0; i < colonnes; i++) for (let j = 0; j < etages; j++) { const a = i * (etages + 1) + j, b = a + etages + 1; n.i.push(a, a + 1, b + 1, a, b + 1, b, a, b + 1, a + 1, a, b, b + 1); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
-    return [route, bord(-1), bord(1), vibreur(-1), vibreur(1), colline()];
+    return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline()];
   }
   // Proposition pure pour l'intégrateur : elle ne change jamais l'atmosphère
   // de la course, la pluie, le mouillé ou les conditions choisies par le joueur.

@@ -5,14 +5,14 @@
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.295, .185, .120], clair: [.265, .150, .078], ambre: [1, .36, .045], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
+  const COULEURS = Object.freeze({ graphite: [.45, .292, .200], clair: [.38, .225, .125], ambre: [1, .36, .045], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
   const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
     skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
   // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
-  const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [3.9, 2.15, .86], ambient: [.245, .222, .205],
-    skyTop: [.34, .36, .40], skyBottom: [1.45, .86, .42], fog: [.34, .195, .070], fogDensity: .0005, night: 0 });
+  const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [3.9, 2.15, .86], ambient: [.255, .245, .255],
+    skyTop: [.34, .36, .43], skyBottom: [1.45, .86, .42], fog: [.34, .195, .070], fogDensity: .0005, night: 0 });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
   // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
   const ETALONNAGE = 'brightness(1.28) contrast(1.13) saturate(1.04)';
@@ -654,7 +654,14 @@
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
-              for (const o of voiture) if (o.mat === 17.125) o.mat = 17;
+              for (const o of voiture) {
+                const nom = String(o.shape);
+                if (o.mat === 17.125) o.mat = 17;
+                if (o.mat === 7.25) o.color = [o.color[0] * 2.1, o.color[1] * 2.25, o.color[2] * 2.6];
+                if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
+                // Vu de trois quarts, le saute-vent fumé se lit comme une coque sombre et brillante.
+                if (/bulle$/.test(nom)) { o.fx = false; o.alpha = 1; o.surfaceVerre = undefined; o.mat = 1.125; o.color = [.030, .026, .023]; }
+              }
             }
             // Le cercle de couleur sert à lire le type de gomme en course ; la voiture d'exposition n'en porte pas. Son cockpit est vide.
             for (const o of voiture) if (!/^bitume-(bague-pneu|pilote-)/.test(String(o.shape))) liste.push(o);
