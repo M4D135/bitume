@@ -258,6 +258,59 @@ verifier('sélection et focus éclairent le label ou la commande, jamais leurs p
   scene.detruire();
 });
 
+verifier('les vrais pneus gardent leurs sculptures et leur cadre après champ, redimensionnement et sélection', () => {
+  const voitureInitiale = B.voiture;
+  for (const nom of ['pneus', 'carene', 'main', 'voiture']) require('../src/' + nom + '.js');
+  const types = ['slicks', 'inter', 'pluie', 'neige'];
+  let vue, pneus, uploads = 0;
+  const canvas = { getBoundingClientRect: () => ({ left: vue.x, top: vue.y, width: vue.width, height: vue.height }) };
+  const renderer = { stats: {}, updateShape() { uploads++; } };
+  const scene = B.ferroviewScene.installer({ actif: true, canvas, contours: () => pneus });
+  try {
+    for (const echelle of [1, .72]) {
+      vue = { x: 31, y: 17, width: 1672 * echelle, height: 941 * echelle };
+      pneus = types.map((tyre, i) => ({ id: tyre, type: 'tyre', tyre,
+        x: vue.x + (665 + [0, 227, 459, 693][i]) * echelle, y: vue.y + 101 * echelle,
+        width: 177 * echelle, height: 219 * echelle, etatDelegue: true,
+        element: { tagName: 'I', getAttribute: nom => nom === 'aria-hidden' ? 'true' : null } }));
+      for (const fov of [70.02173645813062, 93, 110]) for (const choisi of ['pluie', 'slicks']) {
+        for (const p of pneus) p.state = { active: p.tyre === choisi };
+        const camera = { pos: [-674.8, .91, 10.04], yaw: -.23, pitch: -.035, roll: .3, fov }, objets = [];
+        assert.equal(scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), true);
+        assert.equal(objets.length, 4);
+        let bordPrecedent = -Infinity, triangles = 0;
+        for (let i = 0; i < objets.length; i++) {
+          const o = objets[i], p = pneus[i], selectionne = p.tyre === choisi, forme = B.voiture.ROUES_FORMES.ar[p.tyre][0];
+          assert.equal(o.shape, forme.nom); assert.equal(o.mat, 7); assert.equal(o.emissive, 0); assert.equal(o.overlay, true);
+          triangles += forme.tri.length;
+          proche(o.s[0] / forme.taille[0], o.s[1] / forme.taille[1]); proche(o.s[0] / forme.taille[0], o.s[2] / forme.taille[2]);
+          const [rx, ry, rz] = o.r, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+          const m = [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
+          const versOeil = camera.pos.map((v, k) => v - o.p[k]);
+          assert.ok(Math.abs(m[1].reduce((s, v, k) => s + v * versOeil[k], 0)) / Math.hypot(...versOeil) < .6, 'la bande de roulement reste exposée');
+          const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+          for (const face of forme.tri) for (let j = 0; j < 3; j++) {
+            const point = transformer(m, face[j].map((v, k) => v * o.s[k])).map((v, k) => v + o.p[k]);
+            const q = G.projeter(point, camera, vue);
+            for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], q[k]); max[k] = Math.max(max[k], q[k]); }
+          }
+          assert.ok(min[0] >= p.x - 25 * echelle - 1e-7 && max[0] <= p.x + 199 * echelle + 1e-7, 'tous les sommets restent dans leur vrai label');
+          assert.ok(min[1] >= p.y - 1e-7 && max[1] <= p.y + p.height - 1e-7, 'aucun recouvrement du texte');
+          proche(max[1], p.y + p.height - 2, 1e-7);
+          assert.ok(min[0] > bordPrecedent, 'aucun pneu ne recouvre son voisin'); bordPrecedent = max[0];
+          assert.ok(min[2] >= .012 - 1e-8, 'aucun sommet derrière le plan proche');
+          if (fov < 71) assert.ok(max[1] - min[1] > (selectionne ? 210 : 185) * echelle, 'la sélection du vrai label agrandit le modèle');
+        }
+        assert.equal(triangles, 25904, 'quatre modèles AR déjà présents dans le jeu');
+        const repetes = [];
+        scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets: repetes });
+        assert.deepEqual(repetes, objets, 'le cache conserve la pose exacte');
+      }
+    }
+    assert.equal(uploads, 0, 'aucun maillage supplémentaire à charger');
+  } finally { scene.detruire(); if (voitureInitiale) B.voiture = voitureInitiale; else delete B.voiture; }
+});
+
 verifier('conditions réelles : saison, nuit, mouillage et précipitations déterministes sans séance', () => {
   require('../src/saisons.js'); require('../src/ambiance.js'); require('../src/meteo.js'); require('../src/conditions-course.js');
   const avant = globalThis.matchMedia; globalThis.matchMedia = () => ({ matches: true });

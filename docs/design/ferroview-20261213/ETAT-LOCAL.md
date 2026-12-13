@@ -1,5 +1,11 @@
 # FerroView — état local et qualification en attente
 
+**Reprise courante : candidat pneus 0.2.473 depuis `cc509c2`, sur la branche de test
+`agent/ferroview-menus-suite-7fa23c64`.** Matière caoutchouc, cadrage des vrais sommets
+et sélection déléguée aux labels ; 16 contrôles géométriques et 4 UI passent.
+Le rapport `rapports/05-pneus/RAPPORT.md` porte ce candidat et sa réception à venir.
+Les états historiques ci-dessous restent datés par leurs commits.
+
 Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/04-suite/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.
 
 ## Critère de réception

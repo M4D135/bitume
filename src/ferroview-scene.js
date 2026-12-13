@@ -127,7 +127,7 @@
     const mouvementReduit = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
     const slots = new Map(), libres = Array.from({ length: geometrie.PANNEAUX }, (_, i) => i);
     const sorties = [], voiture = [];
-    const teintesInitiales = new WeakMap(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
+    const teintesInitiales = new WeakMap(), posesPneus = new Map(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
     let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
@@ -296,19 +296,37 @@
     }
     function ajouterPneu(p, camera, v, liste, pause) {
       const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
-      const forme = B.voiture?.ROUES_FORMES?.av?.[type]?.[1];
+      const forme = B.voiture?.ROUES_FORMES?.ar?.[type]?.[0];
       if (!forme) return;
-      const f = geometrie.cadre(p, camera, v, pause ? .105 : 1.7);
-      // Montrer la bande de roulement, avec le flanc ouvert à droite. Les
-      // pneus excentrés regardent chacun vers l'œil : une rotation commune
-      // dans le seul plan écran retournait le flanc visible sur Pluie/Neige.
-      const unitaire = q => { const h = Math.hypot(...q) || 1; return q.map(x => x / h); };
-      const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-      const z = unitaire(camera.pos.map((x, k) => x - f.p[k])), x = unitaire(croix(f.matrice[1], z)), y = croix(z, x);
-      const rotation = matriceFois([x, y, z], euler(Math.PI / 2, 1.0, -.06));
-      const taille = Math.min(p.width, p.height) * f.unite * .88 / Math.max(forme.taille[0], forme.taille[2]);
-      liste.push({ shape: forme.nom, p: f.p, s: forme.taille.map(x => x * taille), r: geometrie.angles(rotation), mat: 16.25,
-        color: COULEURS.pneu, emissive: .015, overlay: true, outdoor: true, surface: 'object' });
+      const profondeur = pause ? .105 : 1.7, choisi = !!selection(p);
+      const f = geometrie.cadre(p, camera, v, profondeur);
+      const cle = JSON.stringify([p.x - v.x, p.y - v.y, p.width, p.height, v.width, v.height, camera.fov, profondeur, choisi]);
+      let pose = posesPneus.get(type);
+      if (pose?.cle !== cle) {
+        const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
+        const cx = (v.x || 0) + v.width / 2, cy = (v.y || 0) + v.height / 2;
+        const largeur = p.width * (choisi ? 1.1 : 1.02), hauteur = p.height * (choisi ? .98 : .86);
+        const gauche = (p.x + (p.width - largeur) / 2 - cx) / focale, droite = gauche + largeur / focale;
+        const bas = (cy - p.y - p.height + 2) / focale, haut = bas + hauteur / focale;
+        const sx = (p.x + p.width / 2 - cx) / focale, sy = (bas + haut) / 2;
+        // Trois quarts vers le rayon de vue : la bande reste lisible même au bord de l'écran.
+        const angle = Math.max(.12, Math.min(.48, .5 - .4 * Math.abs(sx)));
+        const rotation = matriceFois(euler(Math.atan2(sy, Math.hypot(1, sx)), -Math.atan(sx), 0),
+          matriceFois(euler(0, -angle, 0), euler(0, 0, -Math.PI / 2)));
+        let g = Infinity, d = -Infinity, b = Infinity, h = -Infinity, z = -Infinity;
+        // Les quatre plans du cadre bornent les vrais sommets ; même échelle sur les trois axes.
+        for (const face of forme.tri) for (let i = 0; i < 3; i++) {
+          const q = appliquer(rotation, face[i].map((x, k) => x * forme.taille[k]));
+          g = Math.min(g, q[0] + gauche * q[2]); d = Math.max(d, q[0] + droite * q[2]);
+          b = Math.min(b, q[1] + bas * q[2]); h = Math.max(h, q[1] + haut * q[2]); z = Math.max(z, q[2]);
+        }
+        const taille = Math.min(profondeur * (droite - gauche) / (d - g), profondeur * (haut - bas) / (h - b), (profondeur - .012) / Math.max(.000001, z));
+        pose = { cle, rotation, taille, x: ((gauche + droite) * profondeur - taille * (g + d)) / 2, y: bas * profondeur - taille * b };
+        posesPneus.set(type, pose);
+      }
+      const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
+      liste.push({ shape: forme.nom, p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
+        color: COULEURS.pneu, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
     }
     function ajouterTrace(p, renderer, camera, v, liste, circuit) {
       if (!circuit) return;
@@ -509,7 +527,7 @@
     }
     function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = ileChargee = null; cleImage = null; }
     function detruire() {
-      detruit = true; sorties.length = voiture.length = 0; slots.clear(); decor = modele = trace = null;
+      detruit = true; sorties.length = voiture.length = 0; slots.clear(); posesPneus.clear(); decor = modele = trace = null;
       doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
       etatIle = { statut: 'detruite', cache: 0 };
       if (racine?.dataset) delete racine.dataset.fvRendu;

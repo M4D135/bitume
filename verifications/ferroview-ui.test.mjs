@@ -34,6 +34,12 @@ function page() {
         if (s === ':hover') return false;
         if (s === ':disabled') return this.disabled;
         return s.split(',').some(sel => {
+          sel = sel.trim();
+          if (/^[a-z]+$/.test(sel)) return this.tagName === sel.toUpperCase();
+          const debutNom = sel.match(/^input\[name\^="([^"]+)"\]$/);
+          if (debutNom) return this.tagName === 'INPUT' && (this.getAttribute('name') || '').startsWith(debutNom[1]);
+          const type = sel.match(/^input\[type="([^"]+)"\]$/);
+          if (type) return this.tagName === 'INPUT' && this.getAttribute('type') === type[1];
           const attr = sel.trim().match(/^\[([\w-]+)\]$/);
           return !!attr && this.hasAttribute(attr[1]);
         });
@@ -65,6 +71,12 @@ function page() {
   taille(1672, 941);
   for (const id of ['titre', 'preparation', 'reglages', 'pause']) jeu.append(element('section', id));
   doc.getElementById('pause').append(element('div', 'pneus-stands'));
+  const pneus = ['slicks', 'inter', 'pluie', 'neige'].map(value => {
+    const label = element('label'), input = element('input');
+    input.setAttribute('type', 'radio'); input.setAttribute('name', 'pneusStand'); input.value = value; input.checked = value === 'inter';
+    label.append(input); label.append(element('span')); doc.getElementById('pneus-stands').append(label);
+    return input;
+  });
   const preparation = doc.getElementById('preparation'), piste = element('div', 'p-piste');
   preparation.append(piste);
   const rotation = element('button', 'p-rotation'); rotation.textContent = 'Rotation désactivée';
@@ -73,7 +85,7 @@ function page() {
   for (const [id, texte] of [['b-precedent', 'Précédent'], ['b-suivant', 'Pilotes →'], ['b-depart', 'Départ →']]) {
     const bouton = element('button', id); bouton.textContent = texte; preparation.append(bouton);
   }
-  return { doc, jeu, piste, rotation, taille, $: doc.getElementById };
+  return { doc, jeu, piste, rotation, taille, pneus, $: doc.getElementById };
 }
 
 let controles = 0;
@@ -130,6 +142,24 @@ verifier('large → compact → large rend les libellés natifs et préserve le 
   assert.equal(p.$('fv-rotation-rail'), null);
   assert.equal(p.$('fv-rotation-poignee'), null);
   assert.equal(p.rotation.getAttribute('aria-pressed'), 'false', 'le démontage ne remplace pas l’état natif');
+});
+
+verifier('le volume pneu reçoit la sélection et le focus de son vrai label', () => {
+  const p = page(), api = UI.installer(p.jeu, { actif: true });
+  const etat = { ecran: 'pause', pagePause: 'stands' };
+  api.update(etat);
+  const volumes = () => api.panels().filter(v => v.type === 'tyre');
+  assert.equal(volumes().length, 4);
+  assert.ok(volumes().every(v => v.etatDelegue && v.element.getAttribute('aria-hidden') === 'true'));
+  assert.deepEqual(volumes().map(v => v.state.active), [false, true, false, false]);
+  p.pneus.forEach(input => { input.checked = input.value === 'pluie'; });
+  p.doc.activeElement = p.pneus[2]; p.pneus[2].disabled = true;
+  api.update(etat);
+  assert.deepEqual(volumes().map(v => v.state.active), [false, false, true, false]);
+  assert.equal(volumes()[2].state.focus, true); assert.equal(volumes()[2].state.disabled, true);
+  api.dispose();
+  assert.ok(p.pneus.every(input => input.isConnected));
+  assert.equal(p.pneus[2].checked, true, 'les radios restent les commandes natives');
 });
 
 console.log(controles + ' contrôles UI FerroView réussis (DOM simulé, aucune mesure de pixels)');

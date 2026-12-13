@@ -1,5 +1,15 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — FerroView : pneus de Pause, candidat 0.2.473
+
+Reprise depuis `cc509c2` sur la branche de test `agent/ferroview-menus-suite-7fa23c64`.
+Le candidat corrige la matière caoutchouc, cadre les vrais sommets des quatre
+pneus à différents champs et relie leur agrandissement aux radios de stratégie.
+Port ciblé de la pose de `0885914`, sans reprendre sa scène ni sa lumière.
+16 contrôles géométriques et 4 UI passent ; cinq PNG encore attendus.
+Rapport : `docs/design/ferroview-20261213/rapports/05-pneus/RAPPORT.md`.
+La comparaison stricte reste exigée, sans fusion ni mise en ligne.
+
 ## 13 décembre 2026 — FerroView : cinq captures et Pause qualifiée en Légère
 
 Le run [49146008325](https://github.com/M4D135/bitume/actions/runs/49146008325)

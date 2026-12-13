@@ -305,7 +305,7 @@
       const parent = label.closest('label');
       volume(parent, 'button', { points: onglet, faceBasse: true });
       const emplacement = ajouter(parent, 'i', 'fv-pneu-volume'); emplacement.setAttribute('aria-hidden', 'true');
-      volume(emplacement, 'tyre', { tyre: label.value });
+      volume(emplacement, 'tyre', { tyre: label.value, stateSource: parent });
     }
     icone(titre?.querySelector('[data-ouvrir-titre="solo"] .mode-picto'), 'drapeau');
     icone(titre?.querySelector('[data-ouvrir-titre="multi"] .mode-picto'), 'personnes');
