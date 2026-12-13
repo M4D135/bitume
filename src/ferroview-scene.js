@@ -359,21 +359,22 @@
       const el = p.element, minimum = Number(el?.min) || 0, maximum = Number(el?.max) || 100;
       const valeur = Number(el?.value ?? p.value ?? minimum);
       const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
-      const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
+      const largeurPoignee = Math.min(p.width, p.height * 62 / 35);
       const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
       const profondeur = profondeurPanneau(p, pause, camera, v) - (pause ? .002 : .025);
       if (fraction > 0) {
-        const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
+        const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .39, width: x - p.x - largeurPoignee / 2, height: Math.max(3, p.height * .22) };
         const f = geometrie.cadre(rail, camera, v, profondeur);
         liste.push({ shape: 'bevel', p: f.p, s: [f.s[0], f.s[1], f.unite * 2], r: f.r, mat: 0, color: COULEURS.ambre, emissive: .8, overlay: true, outdoor: true, surface: 'object' });
       }
       const rect = { x: x - largeurPoignee / 2, y: p.y - p.height * .035, width: largeurPoignee, height: p.height * 1.07 };
       const f = geometrie.cadre(rect, camera, v, profondeur - (pause ? .001 : .012));
-      const rotation = geometrie.angles(matriceFois(f.matrice, euler(Math.PI / 2, 0, 0))), epaisseur = f.unite * 9;
-      liste.push({ shape: 'cylinder', p: f.p, s: [f.s[0] + f.unite * 3, epaisseur, f.s[1] + f.unite * 3], r: rotation,
-        mat: 0, color: COULEURS.ambre, emissive: survol(p) ? 1.1 : .6, overlay: true, outdoor: true, surface: 'object' });
-      liste.push({ shape: 'cylinder', p: f.p.map((x, k) => x + f.matrice[2][k] * epaisseur * .13), s: [f.s[0], epaisseur, f.s[1]], r: rotation,
-        mat: 18, color: [.27, .20, .14], emissive: .02, overlay: true, outdoor: true, surface: 'object' });
+      // Bloc arrondi des maquettes : un socle lumineux qui déborde en liseré, et la poignée de graphite chaud devant.
+      const epaisseur = f.unite * 10, r = f.r;
+      liste.push({ shape: 'bevel', p: f.p, s: [f.s[0] + f.unite * 3, f.s[1] + f.unite * 3, epaisseur], r,
+        mat: 0, color: COULEURS.ambre, emissive: survol(p) ? 1.2 : .7, overlay: true, outdoor: true, surface: 'object' });
+      liste.push({ shape: 'bevel', p: f.p.map((x, k) => x + f.matrice[2][k] * epaisseur * .22), s: [f.s[0], f.s[1], epaisseur], r,
+        mat: 18, color: [.36, .25, .165], emissive: .03, overlay: true, outdoor: true, surface: 'object' });
     }
     function ajouterPneu(p, camera, v, liste, pause) {
       const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
