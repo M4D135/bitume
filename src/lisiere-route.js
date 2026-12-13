@@ -86,7 +86,7 @@
     }
     const sortie = [];
     for (const groupe of cases.values()) {
-      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 55, vegetation: true, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
+      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 55, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
       for (const a of groupe) { lot.centre[0] += a.x / groupe.length; lot.centre[1] += (a.y + 8) / groupe.length; lot.centre[2] += a.z / groupe.length; }
       for (const a of groupe) {
         const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle, nuance = .78 + .44 * (((a.graine >>> 8) & 255) / 255);
