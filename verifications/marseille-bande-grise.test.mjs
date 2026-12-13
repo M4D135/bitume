@@ -58,7 +58,7 @@ assert.equal(vides, 0, 'aucun vide (ni tuile absente ni nappe manquante) dans le
 // 2. Les boîtes du fort Saint-Nicolas sont là, avec leur teinte de calcaire rose :
 //    la surface grise du rapport est bien ce fort, pas le terrain.
 const { objets } = B.marseilleDecor.poser(c, { terrain, limites: { G: 12, D: 12 }, interroger: null, qualite: 'high', saison: null, ajouter: () => {}, ajouterArbre: () => {} });
-const fort = objets.filter(o => o.p && o.mat === 23 && Math.hypot(o.p[0] + 898, o.p[2] - 567) < 90);
+const fort = objets.filter(o => o.p && Math.floor(o.mat + .5) === 23 && Math.hypot(o.p[0] + 898, o.p[2] - 567) < 90);
 assert.ok(fort.length >= 8, "fort Saint-Nicolas : losange, quatre bastions, bas fort, queue d'hirondelle, chapelle (" + fort.length + " objets mat 23)");
 const teintes = fort.filter(o => Array.isArray(o.color) && o.color.length === 3);
 assert.ok(teintes.length === fort.length, 'chaque boîte du fort porte sa teinte');
@@ -70,7 +70,7 @@ assert.ok(presDuFort.length >= 4, 'le fort tient sur son piton au-dessus du terr
 
 // 3. Déterminisme : deux poses donnent exactement les mêmes objets et teintes.
 const second = B.marseilleDecor.poser(c, { terrain, limites: { G: 12, D: 12 }, interroger: null, qualite: 'high', saison: null, ajouter: () => {}, ajouterArbre: () => {} }).objets;
-const echantillon = liste => liste.filter(o => o.p && o.mat === 23 && Math.hypot(o.p[0] + 898, o.p[2] - 567) < 90)
+const echantillon = liste => liste.filter(o => o.p && Math.floor(o.mat + .5) === 23 && Math.hypot(o.p[0] + 898, o.p[2] - 567) < 90)
   .map(o => o.p.join(',') + '|' + o.s.join(',') + '|' + (o.color || []).join(',')).sort().join(';');
 assert.equal(echantillon(second), echantillon(objets), "les boîtes du fort sont identiques d'une pose à l'autre (mulberry32 à graine)");
 

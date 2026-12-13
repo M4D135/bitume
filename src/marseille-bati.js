@@ -255,7 +255,7 @@
         if (!f || (isLow && DETAIL.has(lot))) continue;
         const o = {
           shape: f.nom, p: f.p, s: f.s, architecture: 'marseille-bati', partie: lot,
-          mat: MATIERE[lot] || (lot.startsWith('toits-t-') ? 24 : lot.startsWith('volets-') ? 10 : 22),
+          mat: MATIERE[lot] || (lot.startsWith('toits-t-') ? 24.25 : lot.startsWith('volets-') ? 10 : lot.startsWith('facades-') ? 22.25 : 22),
           color: couleur(lot, cle),
           trianglesMasque: masque && lot.startsWith('facades-') ? empreintes : []
         };

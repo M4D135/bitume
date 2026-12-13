@@ -747,7 +747,7 @@
       const tCol = TOITS[Math.floor(hache(seed, 23) * TOITS.length)];
       const vCol = VOLETS[Math.floor(hache(seed, 37) * VOLETS.length)];
       const corps = { shape: 'box', p: [x, yFond + hTot * 0.5, z], s: [L, hTot, P], r: [0, yaw, 0], mat: 13.2, color: fCol };
-      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, yaw, 0], mat: 23, color: tCol };
+      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, yaw, 0], mat: 24.25, color: tCol };
       add(corps, true, x, z);
       add(toit, true, x, z);
       if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(corps, 'batiment', 2);
@@ -806,7 +806,7 @@
       const tCol = pal.toit[Math.floor(hache(seed, 23) * pal.toit.length)];
       const vCol = pal.volets.length ? pal.volets[Math.floor(hache(seed, 37) * pal.volets.length)] : null;
       const corps = { shape: 'box', p: [x, yFond + hTot * 0.5, z], s: [L, hTot, P], r: [0, 0, 0], mat: 13.2, color: fCol };
-      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, 0, 0], mat: 23, color: tCol };
+      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, 0, 0], mat: tCol[0] > tCol[2] + 0.2 ? 24.25 : 23, color: tCol };
       add(corps, true, x, z);
       add(toit, true, x, z);
       if (detail && vCol && !isLow) {
@@ -868,7 +868,7 @@
         const p = getPos(s);
         const qx = p.x + p.rx * 11.2, qz = p.z + p.rz * 11.2;
         if (degage(qx, qz, 2.2)) {
-          add({ shape: 'box', p: [qx, 0.4, qz], s: [24.5, 3.2, 4.4], r: [0, -p.cap, 0], mat: 23, color: [0.82, 0.79, 0.72] }, true, qx, qz);
+          add({ shape: 'box', p: [qx, 0.4, qz], s: [24.5, 3.2, 4.4], r: [0, -p.cap, 0], mat: 23.125, color: [0.82, 0.79, 0.72] }, true, qx, qz);
         }
       }
       // Pontons bois dans le bassin du Vieux-Port
@@ -917,7 +917,7 @@
       // Mur de quai au bord de l'eau, du fort Saint-Jean au quai des Belges
       for (let kq = 0; kq < 6; kq++) {
         const qx = -1000 + kq * 180 + 90;
-        add({ shape: 'box', p: [qx, 0.7, 40], s: [182, 3.4, 2.8], r: [0, 0, 0], mat: 23, color: [0.82, 0.79, 0.72] }, true, qx, 40);
+        add({ shape: 'box', p: [qx, 0.7, 40], s: [182, 3.4, 2.8], r: [0, 0, 0], mat: 23.125, color: [0.82, 0.79, 0.72] }, true, qx, 40);
       }
       // Rangée du quai nord : emprises réelles, façades ocre et tuiles, volets face eau
       const pasQuai = isLow ? 2 : 1;
@@ -961,8 +961,8 @@
           terr.sol(cx3 + 4.25, cz3 - 4.25), terr.sol(cx3 + 4.25, cz3 + 4.25),
           terr.sol(cx3, cz3)
         ) - 2.6 : 20;
-        add({ shape: 'box', p: [cx3, cy3 + 9, cz3], s: [8.5, 18, 8.5], r: [0, 0, 0], mat: 23, color: [0.84, 0.79, 0.68] }, true, cx3, cz3);
-        add({ shape: 'box', p: [cx3, cy3 + 19.2, cz3], s: [9.6, 2.6, 9.6], r: [0, 0, 0], mat: 23, color: [0.80, 0.74, 0.62] }, true, cx3, cz3);
+        add({ shape: 'box', p: [cx3, cy3 + 9, cz3], s: [8.5, 18, 8.5], r: [0, 0, 0], mat: 23.125, color: [0.84, 0.79, 0.68] }, true, cx3, cz3);
+        add({ shape: 'box', p: [cx3, cy3 + 19.2, cz3], s: [9.6, 2.6, 9.6], r: [0, 0, 0], mat: 23.125, color: [0.80, 0.74, 0.62] }, true, cx3, cz3);
         add({ shape: 'bevel', p: [cx3, cy3 + 21.4, cz3], s: [8.0, 2.2, 8.0], r: [0, PI * 0.25, 0], mat: 23, color: [0.55, 0.50, 0.44] }, true, cx3, cz3);
       }
       // Notre-Dame-des-Accoules (église XIXe siècle reprise sur les fondations).
@@ -1060,11 +1060,11 @@
           fy = Math.min(fy, terr.sol(fx + Math.cos(0.3) * lx - Math.sin(0.3) * lz, fz + Math.sin(0.3) * lx + Math.cos(0.3) * lz));
         }
         const rose = [0.80, 0.68, 0.57];
-        add({ shape: 'box', p: [fx, fy + 5, fz], s: [48, 10, 38], r: [0, 0.3, 0], mat: 23, color: rose }, true, fx, fz);
+        add({ shape: 'box', p: [fx, fy + 5, fz], s: [48, 10, 38], r: [0, 0.3, 0], mat: 23.125, color: rose }, true, fx, fz);
         for (const b of [[-24, -19], [24, -19], [-24, 19], [24, 19]]) {
-          add({ shape: 'box', p: [fx + b[0], fy + 4, fz + b[1]], s: [14, 8, 14], r: [0, 0.3 + PI * 0.25, 0], mat: 23, color: [0.78, 0.66, 0.55] }, true, fx + b[0], fz + b[1]);
+          add({ shape: 'box', p: [fx + b[0], fy + 4, fz + b[1]], s: [14, 8, 14], r: [0, 0.3 + PI * 0.25, 0], mat: 23.125, color: [0.78, 0.66, 0.55] }, true, fx + b[0], fz + b[1]);
         }
-        add({ shape: 'box', p: [fx + 18, fy + 11, fz - 14], s: [11, 22, 11], r: [0, 0, 0], mat: 23, color: [0.82, 0.70, 0.58] }, true, fx + 18, fz - 14);
+        add({ shape: 'box', p: [fx + 18, fy + 11, fz - 14], s: [11, 22, 11], r: [0, 0, 0], mat: 23.125, color: [0.82, 0.70, 0.58] }, true, fx + 18, fz - 14);
         add({ shape: 'bevel', p: [fx + 18, fy + 23, fz - 14], s: [12.5, 2.4, 12.5], r: [0, 0, 0], mat: 23, color: [0.76, 0.64, 0.53] }, true, fx + 18, fz - 14);
       }
       // Fort Saint-Nicolas (Clerville, 1660-1664) : haut fort losange à quatre
@@ -1074,13 +1074,13 @@
         const nx = -898, nz = 567;
         const ny = terr ? terr.sol(nx, nz) : 20;
         const roseN = [0.80, 0.68, 0.57];
-        add({ shape: 'box', p: [nx, ny + 6, nz], s: [46, 12, 46], r: [0, PI * 0.25, 0], mat: 23, color: roseN }, true, nx, nz);
+        add({ shape: 'box', p: [nx, ny + 6, nz], s: [46, 12, 46], r: [0, PI * 0.25, 0], mat: 23.125, color: roseN }, true, nx, nz);
         for (const b of [[32, 0], [-32, 0], [0, 32], [0, -32]]) {
-          add({ shape: 'box', p: [nx + b[0], ny + 4.5, nz + b[1]], s: [15, 9, 15], r: [0, PI * 0.25, 0], mat: 23, color: [0.78, 0.66, 0.55] }, true, nx + b[0], nz + b[1]);
+          add({ shape: 'box', p: [nx + b[0], ny + 4.5, nz + b[1]], s: [15, 9, 15], r: [0, PI * 0.25, 0], mat: 23.125, color: [0.78, 0.66, 0.55] }, true, nx + b[0], nz + b[1]);
         }
-        add({ shape: 'box', p: [nx, ny + 4, nz - 38], s: [28, 8, 18], r: [0, 0, 0], mat: 23, color: [0.77, 0.65, 0.54] }, true, nx, nz - 38);
-        add({ shape: 'box', p: [nx, ny + 3, nz - 58], s: [4, 6, 30], r: [0, 0, 0], mat: 23, color: [0.75, 0.63, 0.52] }, true, nx, nz - 58);
-        add({ shape: 'box', p: [nx + 20, ny + 4.5, nz + 18], s: [10, 9, 12], r: [0, 0, 0], mat: 23, color: [0.82, 0.72, 0.60] }, true, nx + 20, nz + 18);
+        add({ shape: 'box', p: [nx, ny + 4, nz - 38], s: [28, 8, 18], r: [0, 0, 0], mat: 23.125, color: [0.77, 0.65, 0.54] }, true, nx, nz - 38);
+        add({ shape: 'box', p: [nx, ny + 3, nz - 58], s: [4, 6, 30], r: [0, 0, 0], mat: 23.125, color: [0.75, 0.63, 0.52] }, true, nx, nz - 58);
+        add({ shape: 'box', p: [nx + 20, ny + 4.5, nz + 18], s: [10, 9, 12], r: [0, 0, 0], mat: 23.125, color: [0.82, 0.72, 0.60] }, true, nx + 20, nz + 18);
         add({ shape: 'sphere', p: [nx + 20, ny + 10, nz + 18], s: [5, 4, 5], r: [0, 0, 0], mat: 23, color: [0.60, 0.56, 0.50] }, true, nx + 20, nz + 18);
       }
       // Palais du Pharo (Napoléon III ; Vaucher, Lefuel puis Espérandieu) : corps
@@ -1125,12 +1125,12 @@
         for (const cote of [-1, 1]) {
           const gx = pos.x + pos.rx * (w + 0.58) * cote;
           const gz = pos.z + pos.rz * (w + 0.58) * cote;
-          const par = { shape: 'box', p: [gx, pos.y + 0.55, gz], s: [segLen + 0.2, 1.15, 0.42], r: anglesPont, mat: 23, color: [0.84, 0.80, 0.72] };
+          const par = { shape: 'box', p: [gx, pos.y + 0.55, gz], s: [segLen + 0.2, 1.15, 0.42], r: anglesPont, mat: 23.125, color: [0.84, 0.80, 0.72] };
           add(par, true, gx, gz);
           if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(par, 'muret', 2);
         }
         // Corniche pierre sous le tablier (strictement sous pos.y - 0.55)
-        add({ shape: 'box', p: [pos.x, pos.y - 0.95, pos.z], s: [segLen + 0.25, 0.95, c.largeur + 1.4], r: anglesPont, mat: 23, color: [0.80, 0.76, 0.68] }, true, pos.x, pos.z);
+        add({ shape: 'box', p: [pos.x, pos.y - 0.95, pos.z], s: [segLen + 0.25, 0.95, c.largeur + 1.4], r: anglesPont, mat: 23.125, color: [0.80, 0.76, 0.68] }, true, pos.x, pos.z);
       }
 
       // 4 piles monumentales en pierre strictement SOUS le tablier (plongeant dans la crique)
@@ -1140,7 +1140,7 @@
         const topY = pos.y - 1.1;
         const botY = -5.5;
         const hPile = topY - botY;
-        const pile = { shape: 'box', p: [pos.x, (topY + botY) * 0.5, pos.z], s: [4.2, hPile, c.largeur + 1.8], r: [0, -pos.cap, 0], mat: 23, color: [0.78, 0.74, 0.65] };
+        const pile = { shape: 'box', p: [pos.x, (topY + botY) * 0.5, pos.z], s: [4.2, hPile, c.largeur + 1.8], r: [0, -pos.cap, 0], mat: 23.125, color: [0.78, 0.74, 0.65] };
         add(pile, true, pos.x, pos.z);
         // Chapiteaux / retombées d'arches latérales (sous le tablier)
         if (!isLow) {
@@ -1175,7 +1175,7 @@
         if (!degage(cx, cz, 12)) continue;
         const cy = 0.25;
         add({ shape: 'box', p: [cx, cy + 1.8, cz], s: [5.5, 4.6, 4.8], r: [0, -pos.cap, 0], mat: 13.2, color: COUL_CAB[k % COUL_CAB.length] }, false, cx, cz);
-        add({ shape: 'bevel', p: [cx, cy + 4.5, cz], s: [6.0, 1.4, 5.3], r: [0, -pos.cap, 0], mat: 23, color: TOITS[k % TOITS.length] }, false, cx, cz);
+        add({ shape: 'bevel', p: [cx, cy + 4.5, cz], s: [6.0, 1.4, 5.3], r: [0, -pos.cap, 0], mat: 24.25, color: TOITS[k % TOITS.length] }, false, cx, cz);
       }
     }
 
@@ -1215,7 +1215,7 @@
         for (let a = sCur; a < pm.fin + PONT_MARGE - 1e-6; a += 4) tranches.push([a, Math.min(a + 4, pm.fin + PONT_MARGE), null]);
         tranches.forEach(([a, b, yBas], k) => {
           const P = posA((a + b) / 2), yHaut = P.y - haut, y0 = yBas === null ? fond : yBas;
-          add({ shape: 'box', p: [P.x, (y0 + yHaut) / 2, P.z], s: [b - a + 0.03, yHaut - y0, 2 * larg], r: [0, -P.cap, 0], mat: 23, color: teinte(k, 1) }, true, P.x, P.z);
+          add({ shape: 'box', p: [P.x, (y0 + yHaut) / 2, P.z], s: [b - a + 0.03, yHaut - y0, 2 * larg], r: [0, -P.cap, 0], mat: 23.125, color: teinte(k, 1) }, true, P.x, P.z);
         });
         // Bandeaux d'archivolte en saillie sur les deux faces.
         if (!isLow && B.decor && B.decor.angles && B.decor.base) {
@@ -1228,7 +1228,7 @@
               for (const cote of [-1, 1]) {
                 const dd = cote * (larg + 0.06), along = -r * ct;
                 const bx = P.x + P.rx * dd + P.tx * along, bz = P.z + P.rz * dd + P.tz * along;
-                add({ shape: 'box', p: [bx, yNaiss + r * st, bz], s: [r * PI / NSEG + 0.06, 0.7, 0.24], r: ang, mat: 23, color: teinte(k + 50, 1.06) }, false, bx, bz);
+                add({ shape: 'box', p: [bx, yNaiss + r * st, bz], s: [r * PI / NSEG + 0.06, 0.7, 0.24], r: ang, mat: 23.125, color: teinte(k + 50, 1.06) }, false, bx, bz);
               }
             }
           }
@@ -1242,12 +1242,12 @@
             const dT = cote * (w + 1.15 + (larg - w - 1.15) / 2), tx = P.x + P.rx * dT, tz = P.z + P.rz * dT;
             add({ shape: 'box', p: [tx, P.y - 0.2, tz], s: [segL + 0.05, 0.6, larg - w - 1.15], r: ang, mat: 22, color: [0.66, 0.65, 0.62] }, false, tx, tz);
             const dC = cote * (larg + 0.12), cx = P.x + P.rx * dC, cz = P.z + P.rz * dC;
-            add({ shape: 'box', p: [cx, P.y - 0.62, cz], s: [segL + 0.05, 0.42, 0.34], r: ang, mat: 23, color: teinte(k + 90, 1.04) }, true, cx, cz);
+            add({ shape: 'box', p: [cx, P.y - 0.62, cz], s: [segL + 0.05, 0.42, 0.34], r: ang, mat: 23.125, color: teinte(k + 90, 1.04) }, true, cx, cz);
             const dP = cote * (larg - 0.22), px = P.x + P.rx * dP, pz = P.z + P.rz * dP;
-            const par = { shape: 'box', p: [px, P.y + 0.6, pz], s: [segL + 0.05, 1.1, 0.44], r: ang, mat: 23, color: teinte(k + 130, 1.08) };
+            const par = { shape: 'box', p: [px, P.y + 0.6, pz], s: [segL + 0.05, 1.1, 0.44], r: ang, mat: 23.125, color: teinte(k + 130, 1.08) };
             add(par, true, px, pz);
             if (B.decor && B.decor.marquerSolide) B.decor.marquerSolide(par, 'muret', 2);
-            add({ shape: 'box', p: [px, P.y + 1.22, pz], s: [segL + 0.06, 0.14, 0.6], r: ang, mat: 23, color: teinte(k + 170, 1.12) }, false, px, pz);
+            add({ shape: 'box', p: [px, P.y + 1.22, pz], s: [segL + 0.06, 0.14, 0.6], r: ang, mat: 23.125, color: teinte(k + 170, 1.12) }, false, px, pz);
           }
         }
       }
@@ -1315,7 +1315,7 @@
             p: [rx, ry + sy * 0.14 - 0.45, rz],
             s: [sx, sy, sz],
             r: [(hache(r, 743) - 0.5) * 0.3, hache(r, 751) * PI * 2, (hache(r, 757) - 0.5) * 0.3],
-            mat: 23,
+            mat: 23.25,
             color: [0.80 + hache(r, 761) * 0.08, 0.77 + hache(r, 769) * 0.08, 0.70 + hache(r, 773) * 0.07]
           }, true, rx, rz);
         }
@@ -1331,13 +1331,13 @@
       const pt = (lx, ly, lz) => [nd.x + cos * lx - sin * lz, yBase + ly, nd.z + sin * lx + cos * lz];
 
       // Bastion fortifié en pierre calcaire ancré profondément dans le sommet
-      add({ shape: 'box', p: pt(0, 2.0, 0), s: [58, 22, 36], r: [0, -yawND, 0], mat: 23, color: [0.84, 0.80, 0.72] }, true, nd.x, nd.z);
+      add({ shape: 'box', p: pt(0, 2.0, 0), s: [58, 22, 36], r: [0, -yawND, 0], mat: 23.125, color: [0.84, 0.80, 0.72] }, true, nd.x, nd.z);
       add({ shape: 'box', p: pt(0, 14.2, 0), s: [48, 3.2, 28], r: [0, -yawND, 0], mat: 22, color: [0.88, 0.85, 0.78] }, true, nd.x, nd.z);
       // Nef romano-byzantine rayée blanc calcaire & vert/gris sombre
       const yNef = 15.8;
       for (let b = 0; b < 5; b++) {
         const col = b % 2 === 0 ? [0.92, 0.90, 0.85] : [0.32, 0.37, 0.35];
-        add({ shape: 'box', p: pt(3, yNef + b * 2.8 + 1.4, 0), s: [34, 2.82, 16], r: [0, -yawND, 0], mat: 23, color: col }, true, nd.x, nd.z);
+        add({ shape: 'box', p: pt(3, yNef + b * 2.8 + 1.4, 0), s: [34, 2.82, 16], r: [0, -yawND, 0], mat: 23.125, color: col }, true, nd.x, nd.z);
       }
       // Coupoles byzantines sur la nef
       for (const lx of [-5, 5, 14]) {
@@ -1348,7 +1348,7 @@
       // verte en provenance des environs de Florence » signalée dès le XIXe.
       for (let b = 0; b < 8; b++) {
         const col = b % 2 === 0 ? [0.93, 0.91, 0.86] : [0.30, 0.35, 0.33];
-        add({ shape: 'box', p: pt(-13, yNef + b * 5.125 + 2.5625, 0), s: [10.4, 5.145, 10.4], r: [0, -yawND, 0], mat: 23, color: col }, true, nd.x, nd.z);
+        add({ shape: 'box', p: pt(-13, yNef + b * 5.125 + 2.5625, 0), s: [10.4, 5.145, 10.4], r: [0, -yawND, 0], mat: 23.125, color: col }, true, nd.x, nd.z);
       }
       // Tourelle-piédestal de 12,5 m sur le clocher (accès octogonal côté sud, fermé au public)
       add({ shape: 'cylinder', p: pt(-13, yNef + 41 + 6.25, 0), s: [7.0, 12.5, 7.0], r: [0, 0, 0], mat: 23, color: [0.90, 0.88, 0.82] }, true, nd.x, nd.z);
@@ -1482,7 +1482,7 @@
         const f4 = PALETTES_JULIEN.fac[k % PALETTES_JULIEN.fac.length];
         const yaw4 = -(a4 + PI);
         add({ shape: 'box', p: [bx4, by4 + H4 * 0.5 - 1.5, bz4], s: [L4, H4 + 3, P4], r: [0, yaw4, 0], mat: 13.2, color: f4 }, true, bx4, bz4);
-        add({ shape: 'bevel', p: [bx4, by4 + H4 + 0.9, bz4], s: [L4 + 0.5, 2.0, P4 + 0.5], r: [0, yaw4, 0], mat: 23, color: PALETTES_JULIEN.toit[k % 2] }, true, bx4, bz4);
+        add({ shape: 'bevel', p: [bx4, by4 + H4 + 0.9, bz4], s: [L4 + 0.5, 2.0, P4 + 0.5], r: [0, yaw4, 0], mat: 24.25, color: PALETTES_JULIEN.toit[k % 2] }, true, bx4, bz4);
       }
     }
 
@@ -1529,7 +1529,9 @@
           const modeles = B.botanique.modeles(essence, qArbre, {
             p: [wx, wy + taille * .5, wz], s: [rL, taille, rL], r: [0, h1 * PI * 2, 0],
           }, {couleur:saison && B.saisons ? B.saisons.teinte(saison, essence === 'feuillu' ? 'feuillage-caduque' : 'feuillage-persistant', col, wx, wz) : col,
-            nu:essence === 'feuillu' && saison?.id === 'hiver', ecorce, variante:Math.floor(h2*B.botanique.VARIANTES)});
+            nu:essence === 'feuillu' && saison?.id === 'hiver', ecorce, variante:Math.floor(h2*B.botanique.VARIANTES),
+            // Catalogue FERRO 0.3.61 : écorce en plaques et feuilles du platane, écorce crevassée et aiguilles des conifères.
+            matieres: essence === 'feuillu' ? { bois: 26.25, feuillage: 27.25 } : { bois: 26.375, feuillage: 27.375 }});
           modeles.proche[0].hauteurArbre = taille;
           modeles.proche[0].especeMarseille = essence === 'feuillu' ? 'platane' : estCypres ? 'cypres' : 'pin';
           (outils.ajouterArbre || ajouter)(modeles.proche, modeles.loin, wx, wz);

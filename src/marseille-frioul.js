@@ -178,7 +178,7 @@
       }
     }
     for (const [cle, triangles] of lots) {
-      const matiere = cle.endsWith('-pierre') ? 23 : 22;
+      const matiere = cle.endsWith('-pierre') ? 23.375 : cle.endsWith('-toits') ? 22 : 22.25;
       enregistrer(cle, triangles, cle.endsWith('-pierre') ? PIERRE : cle.endsWith('-toits') ? TOIT : FACADE, matiere);
     }
   }

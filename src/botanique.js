@@ -468,7 +468,7 @@
       // Le chemin « nu » des modeles du décor garde le squelette historique du feuillu ;
       // les parcelles de bouleau demandent leur propre nom (src/forets.js).
       shape:options.nu?nomFormeNue(loin,q,variante):nomForme(essence,loin,q,partie,variante),
-      mat:partie==='bois'?26:27,color:partie==='bois'?ecorce.slice():couleur.map((v,i)=>v*(partie==='clair'?lumiere:partie==='toutes'?moyen:ombre)[i]),
+      mat:partie==='bois'?(options.matieres?.bois??26):(options.matieres?.feuillage??27),color:partie==='bois'?ecorce.slice():couleur.map((v,i)=>v*(partie==='clair'?lumiere:partie==='toutes'?moyen:ombre)[i]),
       boisArbre:partie==='bois',
     }));
     return {proche:objets(false),loin:objets(true)};

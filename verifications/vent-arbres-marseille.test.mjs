@@ -99,21 +99,22 @@ for (let i = 0; i < platanesEte.length; i++) {
   const pe = platanesEte[i], ph = platanesHiver[i];
   assert.deepEqual(pe.p, ph.p, 'même pied exact été/hiver');
   assert.deepEqual(pe.s, ph.s, 'mêmes dimensions été/hiver');
-  assert.equal(pe.mat, 26);
-  assert.equal(ph.mat, 26);
+  // Catalogue FERRO 0.3.61 : écorce en plaques du platane, variante de la recette 26 (même vent, même famille).
+  assert.equal(pe.mat, 26.25);
+  assert.equal(ph.mat, 26.25);
   assert.ok(pe.color[0] >= 0.53 && pe.color[1] >= 0.50 && pe.color[0] > pe.color[2], 'écorce claire provençale du platane');
   assert.ok(String(pe.shape).startsWith('arbre-feuillu-proche-high') && String(pe.shape).endsWith('-bois'));
   assert.ok(String(ph.shape).startsWith('arbre-feuillu-nu-proche-high'), `forme nue hivernale attendue, reçu ${ph.shape}`);
 
   const clePied = o => Math.hypot(o.p[0] - pe.p[0], o.p[2] - pe.p[2]) < 1e-6 && Math.abs(o.p[1] - pe.p[1]) < 1e-6;
-  assert.equal(objEte.filter(o => clePied(o) && o.mat === 27).length, 2, 'platane d’été garni de feuillage et feuilles claires');
-  assert.equal(objHiver.filter(o => clePied(o) && o.mat === 27).length, 0, 'platane d’hiver entièrement défeuillé');
+  assert.equal(objEte.filter(o => clePied(o) && Math.floor(o.mat + .5) === 27).length, 2, 'platane d’été garni de feuillage et feuilles claires');
+  assert.equal(objHiver.filter(o => clePied(o) && Math.floor(o.mat + .5) === 27).length, 0, 'platane d’hiver entièrement défeuillé');
 }
 
 for (const pc of pinsCypresHiver) {
   assert.deepEqual(pc.color, [0.34, 0.22, 0.14], 'écorce brune des résineux conservée');
   const clePied = o => Math.hypot(o.p[0] - pc.p[0], o.p[2] - pc.p[2]) < 1e-6 && Math.abs(o.p[1] - pc.p[1]) < 1e-6;
-  assert.equal(objHiver.filter(o => clePied(o) && o.mat === 27).length, 2, 'pins et cyprès persistants en hiver');
+  assert.equal(objHiver.filter(o => clePied(o) && Math.floor(o.mat + .5) === 27).length, 2, 'pins et cyprès persistants en hiver');
 }
 
 assert.deepEqual(dEte.obstacles, dHiver.obstacles, 'obstacles identiques entre été et hiver');
