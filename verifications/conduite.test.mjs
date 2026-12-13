@@ -149,7 +149,9 @@ verifier('dérive annulée fond', () => {
   while (t < 0.5) { evs.push(...B.conduite.pas(et, cmd, c, dt)); t += dt; }
   cmd = { gaz: 1, frein: 0, volant: -1, derive: true, haut: false, bas: false, boite: 'auto', aide: 0 };
   evs = [];
-  while (t < 1.5) { evs.push(...B.conduite.pas(et, cmd, c, dt)); t += dt; }
+  // Physique p65 (13/12/2026, appui 0,0022) : la voiture plus collée tient la glisse plus longtemps ; le contre-braquage
+  // à fond l'annule 1,5 s après (0,9 s avant). Fenêtre portée à 2 s.
+  while (t < 2.5) { evs.push(...B.conduite.pas(et, cmd, c, dt)); t += dt; }
   assert(evs.some(e => e.type === 'deriveAnnulee'), 'annulee');
 });
 
