@@ -6,7 +6,7 @@ Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-suite-7fa2
 
 La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère.
 
-**Quatre captures de `d88d117` ont été obtenues : Accueil, Circuit, Pilotage et Conditions. Elles échouent toutes au critère strict. La capture Pause manque encore ; la limite globale a interrompu le départ avant son délai complet.** Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+**Les cinq captures de `ec8242d` (0.2.471) sont obtenues et les 85 contrôles fonctionnels passent. La fidélité stricte reste refusée sur les cinq vues.** Auto est conservé pour les quatre menus ; Pause utilise Légère choisie par la vraie UI, définition Native partout. Le candidat 0.2.472 affine ensuite les supports décoratifs, présente la voiture sans occupant et tourne les pneus de Pause pour montrer leur bande de roulement ; ses images sont encore attendues. Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
 
 ## Implémentation préparée
 

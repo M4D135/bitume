@@ -1,5 +1,20 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — FerroView : cinq captures et Pause qualifiée en Légère
+
+Le run [49146008325](https://github.com/M4D135/bitume/actions/runs/49146008325)
+sur `ec8242d` (0.2.471) livre les cinq PNG et 85 contrôles fonctionnels réussis.
+Auto est conservé pour les quatre menus, Légère choisie par la vraie UI pour
+Pause, définition Native partout. Départ en 72,256 s sur SwiftShader, overlay
+Pause observé avec physique figée, pneus au prochain arrêt et reprise contrôlés.
+Le comparateur strict refuse toujours les cinq images (`different_rgb`) ; la CI
+rouge correspond à cette différence, pas à un échec du parcours.
+Le candidat 0.2.472 affine les supports décoratifs, présente la voiture
+d'exposition sans occupant et montre davantage les bandes de roulement des
+pneus de Pause ; images à recevoir. Branche isolée
+`agent/ferroview-menus-suite-7fa23c64`, sans fusion ni mise en ligne.
+Rapport courant : `docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
+
 ## 13 décembre 2026 — suite FerroView : preuves reçues et banc Pause corrigé
 
 Branche isolée `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117` (0.2.470).

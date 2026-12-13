@@ -85,8 +85,8 @@ de qualité n'est dissimulé dans la capture. Pause en Légère reste une preuve
 fonctionnelle de ce profil, avec une comparaison visuelle intégrale qui conserve
 les effets absents comme des différences.
 
-La validation sur images de cette suite est encore à recevoir. Les résultats du
-prochain run seront ajoutés ici avec son SHA exact. Aucune fusion ni mise en ligne.
+La réception des images de cette suite est décrite ci-dessous. Aucune fusion ni
+mise en ligne.
 
 ### Incident du premier lancement de 0.2.471
 
@@ -101,3 +101,83 @@ Le workflow vérifie maintenant d'abord les trois paquets requis déjà install�
 les sources Ubuntu signées ; aucune vérification de signature n'est désactivée.
 Les versions réellement présentes sont consignées dans `affichage-logiciel.txt`.
 Ce correctif concerne l'installation du banc et conserve le HTML 0.2.471.
+
+## Réception complète de 0.2.471
+
+Le [run 49146008325](https://github.com/M4D135/bitume/actions/runs/49146008325),
+au commit `ec8242d395f660a06e1a13741a12e05fed246d83`, a produit les **cinq captures**.
+L'[artefact 16690330332](https://github.com/M4D135/bitume/actions/runs/49146008325/artifacts/16690330332)
+fait 26 779 363 octets ; SHA-256 du ZIP reçu :
+`2b263209d930c9f59136fc8e823f4d0cc8b03b0205d429fcb0be66f5c7cb93e5`.
+L'HTML conserve l'empreinte 0.2.471 indiquée plus haut. Les empreintes des PNG,
+des deux rapports et des références sont revérifiées à réception ; les métriques
+recalculées concordent exactement avec le comparateur.
+
+**Parcours fonctionnel réussi : 85 contrôles, cinq états valides, aucun écran
+manquant, aucune erreur de page ni perte de device.** Les cinq PNG sont RGB,
+1672 × 941, DPR 1, rendus internes de même taille. Chrome 158 utilise WebGPU
+SwiftShader. Le parcours dure 447,150 s ; cette durée ne mesure pas le matériel
+du joueur.
+
+Les quatre menus conservent Auto, résolu high. Après Conditions, la vraie UI
+choisit Légère ; la course et Pause utilisent low, en définition Native.
+Ombres, PCSS, halo, reflets et images des rétros sont alors coupés. L'absence de
+ces effets reste comptée par le comparateur intégral.
+
+Le départ aboutit en **72,256 s** entre les observations avant Départ et Course.
+Les 14 sondes répondent : décor → séance → rendu → code → première image.
+La chauffe du rendu dure 29,708 s, celle du code 11,424 s ; aucun blocage de sonde,
+erreur ou annulation n'est observé. Ce succès ne prouve pas que les échecs
+précédents étaient exclusivement dus à Auto : l'essai précédent ne laissait que
+43 s au départ. Auto en course avec le nouveau délai n'est pas qualifié.
+
+Pause est prise après sept pas physiques, à 0,0583333333 s. Pendant **33,5698 s**,
+l'overlay passe de zéro à deux dessins avec tous les champs physiques observés
+identiques ; autour du PNG, il passe de deux à trois dessins, sans mouvement de
+la simulation. Les pneus montés restent Intermédiaires ; seule la demande du
+prochain arrêt devient Pluie. Reprendre déclenche une progression de l'horloge,
+puis le retour en pause réussit.
+
+| Vue | 0.2.470, erreur RGB / 255 | 0.2.471, erreur RGB / 255 | Verdict strict |
+| --- | ---: | ---: | --- |
+| Accueil | 50,0449 | 50,0749 | Différent |
+| Circuit | 45,8038 | 45,7894 | Différent |
+| Pilotage | 39,2119 | 39,2035 | Différent |
+| Conditions | 47,5423 | 42,4554 | Différent |
+| Pause | Absente | 44,3911 | Différent |
+
+Le verdict global devient `different_rgb`, code 1 : cinq entrées comparables,
+aucune identique. La CI reste donc rouge pour une différence réelle, après une
+étape de capture réussie. Les grandes plaques de Conditions ne sont plus
+sélectionnées par héritage ; les bords des commandes neutres sont plus continus.
+La voiture et l'île gardent leur cadrage. La forêt, la lumière, les matières,
+la voiture, la typographie et les proportions restent éloignées des références.
+Les rectangles du focus clavier restent visibles. Aucun résultat n'est annoncé
+comme une reproduction au pixel près.
+
+## Candidat suivant : supports, voiture d'exposition et pneus
+
+Le candidat **0.2.472** remplace l'arche décorative commune par trois contours
+propres à Accueil, Préparation et Pilotage. Accueil et Préparation ont une arche
+étroite ; celle de Préparation passe sous le rectangle marque/sous-titre. Les
+vraies commandes, leurs textes et leurs zones interactives restent à leurs
+coordonnées. Chaque support garde ses 854 triangles ; aucun gain de performance
+n'est déduit de sa surface projetée moindre.
+
+La voiture privée du décor de menu utilise l'état existant `pilote.dehors` pour
+montrer le cockpit vide des références. Le siège, le dossier, le harnais et la
+carrosserie restent présents. Une pose du modèle réel passe de 218 à 181 objets,
+tous avec transformations finies. Le modèle partagé et les pilotes de course
+ne sont pas modifiés.
+
+La première vue Pause montre surtout les flancs des pneus. Leur présentation
+utilise désormais une base orientée vers l'œil pour chaque emplacement, puis
+un lacet local de +1 radian : les rainures se présentent davantage et le trou
+reste à droite. La taille, les quatre modèles communs et les vrais labels
+restent inchangés. La projection des maillages à la caméra capturée tient dans
+les quatre labels et au-dessus de leurs textes, sans retournement de flanc.
+
+HTML construit : 20 042 388 octets, 5 452 689 compressés ; SHA-256
+`5bf9fca3a290e20b797997635c7cfca67712ec1ffb8306c56e64d345d059827d`.
+Les 15 contrôles de géométrie et trois contrôles UI passent. Les images de ce
+nouveau candidat restent à recevoir avant de juger son effet visuel.

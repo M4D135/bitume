@@ -191,11 +191,24 @@
     const pied = courbe([0,.46],
       [.065,.10,.14,.005,.24,.01], [.43,.02,.62,.24,.76,.24],
       [.86,.24,.93,.50,1,.84], [1,.90,1,.97,1,1], [0.7,1,.3,1,0,1]);
-    const arche = courbe([0,.72],
-      [.055,.26,.12,.24,.24,.18], [.39,.075,.53,.005,.66,.025],
-      [.82,.03,.92,.18,.984,.35], [1,.40,1,.50,.99,.64],
-      [.982,.78,.97,.86,.94,.86], [.79,.64,.66,.62,.51,.69],
-      [.34,.77,.24,.86,.15,.87], [.07,.90,.03,.95,0,1]);
+    // Supports propres à chaque écran : une arche étroite au-dessus des
+    // commandes, et un bandeau distinct derrière le titre Réglages. Les
+    // rectangles des boutons et leurs contours interactifs restent inchangés.
+    const archeAccueil = courbe([0,.84],
+      [.035,.56,.075,.27,.16,.17], [.29,.055,.49,.015,.66,.04],
+      [.81,.09,.93,.27,1,.425], [1,.45,1,.475,1,.50],
+      [.93,.345,.81,.165,.66,.115], [.49,.09,.29,.13,.16,.245],
+      [.075,.345,.035,.66,0,.94]);
+    const archePreparation = courbe([0,.91],
+      [.065,.62,.13,.46,.28,.355], [.36,.29,.40,.10,.50,.06],
+      [.66,.01,.84,.115,1,.44], [1,.46,1,.51,1,.535],
+      [.84,.205,.66,.10,.50,.15], [.40,.19,.36,.38,.28,.445],
+      [.13,.55,.065,.71,0,1]);
+    const entetePilotage = courbe([0,.92],
+      [.045,.36,.10,.27,.20,.22], [.28,.17,.33,.035,.43,.03],
+      [.64,0,.85,.02,.985,.24], [1,.29,1,.44,.987,.61],
+      [.978,.79,.95,.83,.90,.78], [.73,.60,.57,.65,.42,.765],
+      [.30,.87,.15,.90,0,1]);
     const piedCircuit = courbe([0,.73],
       [.07,.40,.15,.45,.30,.49], [.55,.59,.78,.35,1,0],
       [1,.25,1,.52,1,.74], [.78,.98,.49,.90,.29,.94],
@@ -210,7 +223,7 @@
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
     for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
-    decor(titre, 'titre-arche', [-100, 148, 1640, 184], arche);
+    decor(titre, 'titre-arche', [-100, 148, 1640, 212], archeAccueil);
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
@@ -226,7 +239,7 @@
       morceau?.setAttribute('aria-hidden', 'true');
       volume(morceau, 'button', { radius: rayon, depth: 5, layer: couche, stateSource: nom === 'poignee' ? rotation : null });
     }
-    decor(preparation, 'preparation-arche', [-80, 46, 1700, 197], arche);
+    decor(preparation, 'preparation-arche', [-80, 68, 1700, 184], archePreparation);
     decor(preparation, 'preparation-pied', [-80, 650, 1830, 291], piedCircuit);
     decor(preparation, 'conditions-pied', [-60, 815, 1480, 200], pied);
     volume($('p-trace-3d'), 'circuit');
@@ -275,7 +288,7 @@
     const autresChamps = ajouter(autres, 'div', 'fv-autres-champs');
     for (const fs of Array.from(grille?.children || [])) if (fs.tagName === 'FIELDSET' && !principaux.has(fs)) deplacer(fs, autresChamps);
     decor(reglages, 'reglages-corps', [-60, 173, 1248, 735], fondPilotage);
-    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], arche);
+    decor(reglages, 'reglages-tete', [-70, 62, 1470, 154], entetePilotage);
     decor(reglages, 'camera-tete', [-65, 463, 1215, 108], bandeCondition);
     decor(reglages, 'camera-milieu', [-75, 621, 1210, 105], bandeCondition);
     decor(reglages, 'camera-bas', [-70, 704, 1220, 138], bandeCondition);

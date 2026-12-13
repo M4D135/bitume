@@ -136,7 +136,9 @@
     const cacheIles = new Map();
     let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
     let etatIle = { statut: 'attente', cache: 0 };
-    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0 };
+    // Voiture d'exposition : le contrat existant du modèle garde le siège et
+    // le harnais, sans occupant. Cet état appartient uniquement à ce décor.
+    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: true } };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
     function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
     doc?.addEventListener?.('visibilitychange', visibilite);
@@ -296,7 +298,14 @@
       const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
       const forme = B.voiture?.ROUES_FORMES?.av?.[type]?.[1];
       if (!forme) return;
-      const f = geometrie.cadre(p, camera, v, pause ? .105 : 1.7), rotation = matriceFois(f.matrice, euler(Math.PI / 2, -.32, -.06));
+      const f = geometrie.cadre(p, camera, v, pause ? .105 : 1.7);
+      // Montrer la bande de roulement, avec le flanc ouvert à droite. Les
+      // pneus excentrés regardent chacun vers l'œil : une rotation commune
+      // dans le seul plan écran retournait le flanc visible sur Pluie/Neige.
+      const unitaire = q => { const h = Math.hypot(...q) || 1; return q.map(x => x / h); };
+      const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const z = unitaire(camera.pos.map((x, k) => x - f.p[k])), x = unitaire(croix(f.matrice[1], z)), y = croix(z, x);
+      const rotation = matriceFois([x, y, z], euler(Math.PI / 2, 1.0, -.06));
       const taille = Math.min(p.width, p.height) * f.unite * .88 / Math.max(forme.taille[0], forme.taille[2]);
       liste.push({ shape: forme.nom, p: f.p, s: forme.taille.map(x => x * taille), r: geometrie.angles(rotation), mat: 16.25,
         color: COULEURS.pneu, emissive: .015, overlay: true, outdoor: true, surface: 'object' });

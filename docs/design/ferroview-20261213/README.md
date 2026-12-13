@@ -28,7 +28,7 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **quatre vues du candidat 0.2.470 capturées, fidélité refusée ; nouvelle suite de qualification préparée**. Le [rapport courant](rapports/04-suite/RAPPORT.md) explique l'arrêt global du banc et les correctifs suivants. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État de la branche : **cinq vues de 0.2.471 capturées, 85 contrôles fonctionnels réussis, fidélité refusée ; candidat 0.2.472 en qualification**. Le [rapport courant](rapports/04-suite/RAPPORT.md) donne la preuve de Pause en Légère et les différences restantes. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 
 Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
 
