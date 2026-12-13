@@ -158,6 +158,30 @@ Vieux-Port, Corniche vers Notre-Dame de la Garde, Prado).
 
 **Relief :** © IGN, RGE ALTI®, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 
+## Archipel du Frioul et île d’If (lot marseille-frioul, 13 décembre 2026)
+
+Le lot V1 posait trois rochers inventés à 2,9–3,5 km de l’origine (Château d’If à (−2 920 ; 1 680), soit 1 km trop près
+de la Corniche ; Ratonneau et Pomègues réduits à 360 m sur 180). Ils sont remplacés par les îles relevées :
+
+- `sources/rge-alti-8m-frioul-20261213.bil.gz` : RGE ALTI® de l’IGN rééchantillonné à 8 m par le même WMS-R
+  (548 × 625 pixels, 43,255–43,300 N, 5,278–5,332 E ; requête, date et empreintes dans `sources/rge-alti-8m-frioul-20261213.json`) ;
+- `sources/bdtopo-frioul-20261213.json` : les 162 bâtiments et 178 constructions linéaires BD TOPO® de la même emprise
+  (WFS du 13/12/2026 ; requêtes et empreintes dans le fichier), dont le Château d’If (emprise de 154 sommets, 16,6 m),
+  les forts de Ratonneau et de Pomègues, l’hôpital Caroline, Port-Frioul et l’enceinte de l’île d’If.
+
+`tools/preparer-marseille-frioul.mjs` en tire `src/marseille-frioul-data.js` (126 ko) : relief des îles en grille de
+16 m (219 × 191 nœuds, île d’If à 8 m), mer à −5 m ; empreintes triangulées ; murs « Mur » et « Mur de soutènement »,
+crête à l’altitude relevée et pied au haut de la falaise. `src/marseille-frioul.js` pose le calcaire et la garrigue rase
+en nappes hors physique, le bâti et les murs en formes enregistrées au chargement. La mer du circuit est prolongée
+jusqu’à Tiboulen (x = −7 680 m). Contrôles : `verifications/marseille-frioul.test.mjs`.
+
+Limites : les îles sont à 2,1 km (If) et 2,2 à 7 km (Ratonneau, Pomègues) de la Corniche, au bord de la portée de vue
+du moteur (3,6 km en horizon complet) et dans sa brume, réglée pour cacher le bord du monde ; elles s’y lisent
+comme des silhouettes pâles. La mer du moteur FERRO reflète le bas du ciel et paraît laiteuse aux incidences rasantes,
+quelle que soit la teinte des sommets : la teinte turquoise des anses n’y changeait rien et n’a pas été retenue.
+
+**Relief et bâti du Frioul :** © IGN, RGE ALTI® et BD TOPO®, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+
 ## Attributions et suite
 
 **Géographie :** © les contributeurs d’OpenStreetMap, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ; tuiles OpenFreeMap, schéma OpenMapTiles. Conserver cette attribution et les obligations de la licence lors de la redistribution de la base ou de ses dérivés. La notice d’origine reste dans le fichier source et dans les données décodées.

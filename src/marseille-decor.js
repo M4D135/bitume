@@ -592,12 +592,16 @@
       liste.push(nappeObj);
     }
 
+    // Archipel du Frioul et île d'If, relief RGE ALTI (lot marseille-frioul) : hors de portée du couloir.
+    if (!decorCinema && B.marseilleFrioul) for (const n of B.marseilleFrioul.nappes(NIVEAU_MER)) liste.push(n);
+
     // Mer Méditerranée turquoise tuilée (mat = 12 → zéro collision PhysX, reflets FERRO)
     const SEA_TILE = 512;
     const SEA_SUB = 4;
     const SEA_STEP = SEA_TILE / SEA_SUB;
     const SN = SEA_SUB + 1;
-    for (let sx = -4608; sx < 1024; sx += SEA_TILE) {
+    // Jusqu'à Pomègues et Tiboulen (lot marseille-frioul)
+    for (let sx = -7680; sx < 1024; sx += SEA_TILE) {
       for (let sz = -1536; sz < 5632; sz += SEA_TILE) {
         // Sauter les tuiles purement dans les terres hautes (Est de la côte et Sud du Vieux-Port)
         const cx = sx + SEA_TILE * 0.5, cz = sz + SEA_TILE * 0.5;
@@ -1359,22 +1363,9 @@
       add({ shape: 'cylinder', p: pt(-14.5, yStat + 7.0, -0.4), s: [0.28, 2.4, 0.28], r: [0.3, yawND, 0], mat: 0, color: or, emissive: 1.1 }, false, nd.x, nd.z);
     }
 
-    // 6. ÎLES DU FRIOUL & CHÂTEAU D'IF au large de la baie (horizon authentique)
-    {
-      const iles = [
-        { x: -2920, z: 1680, sx: 140, sy: 26, sz: 105, ifFort: true },
-        { x: -3480, z: 1320, sx: 360, sy: 54, sz: 180, ifFort: false },
-        { x: -3280, z: 1960, sx: 310, sy: 48, sz: 165, ifFort: false }
-      ];
-      for (let i = 0; i < iles.length; i++) {
-        const il = iles[i];
-        add({ shape: rocheForme(graine + i * 97), p: [il.x, il.sy * 0.25 - 2, il.z], s: [il.sx, il.sy, il.sz], r: [0, i * 0.9, 0], mat: 23, color: [0.82, 0.80, 0.74] }, true, il.x, il.z);
-        if (il.ifFort) {
-          add({ shape: 'box', p: [il.x, il.sy * 0.62 + 5, il.z], s: [32, 16, 28], r: [0, 0.3, 0], mat: 23, color: [0.80, 0.74, 0.60] }, true, il.x, il.z);
-          add({ shape: 'cylinder', p: [il.x + 12, il.sy * 0.62 + 12, il.z - 10], s: [8, 22, 8], r: [0, 0, 0], mat: 23, color: [0.82, 0.76, 0.62] }, true, il.x, il.z);
-        }
-      }
-    }
+    // 6. ÎLES DU FRIOUL & CHÂTEAU D'IF : relief, bâti et murs IGN à leur vraie place (src/marseille-frioul.js,
+    // lot marseille-frioul). Les trois rochers du lot V1, posés 0,8 à 3 km trop près, sont retirés.
+    if (!isLow && B.marseilleFrioul) B.marseilleFrioul.poser(c, { ajouter });
 
     // 7. PLAGES DU PRADO, PORTIQUE D'ARRIVÉE & STATUE DE DAVID (Rond-Point du David)
     {

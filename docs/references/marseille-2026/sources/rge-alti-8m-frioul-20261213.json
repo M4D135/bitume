@@ -1,0 +1,29 @@
+{
+ "source": "RGE ALTI® 1 m, IGN — Licence Ouverte 2.0 (Etalab)",
+ "attribution": "© IGN, RGE ALTI®",
+ "telechargement": {
+  "date": "2026-12-13T12:49:39Z",
+  "service": "https://data.geopf.fr/wms-r/wms (WMS 1.3.0, GetMap, couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES)",
+  "requete": "SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLES=&CRS=EPSG:4326&BBOX=43.2550,5.2780,43.3000,5.3320&WIDTH=548&HEIGHT=625&FORMAT=image/x-bil;bits=32",
+  "octets": 1370000,
+  "sha256": "2b8074faca867443d7f4ec5fbb73746f8972958275c56e44829fe1c0021a6b18"
+ },
+ "archive": {
+  "fichier": "rge-alti-8m-frioul-20261213.bil.gz",
+  "compression": "gzip -9 -n",
+  "sha256": "bea586107932991a8c5294fe48c083c0b690fc711939de4fd99764c6080ac1e1"
+ },
+ "format": "BIL float32 petit-boutiste, 548 colonnes × 625 lignes (pas d'environ 8 m), ligne 0 au nord, altitude NGF-IGN69 en mètres ; mer à 0 ou −0,1 ; 310807 pixels sans donnée (−99 999) en pleine mer",
+ "emprise": {
+  "lat": [
+   43.255,
+   43.3
+  ],
+  "lon": [
+   5.278,
+   5.332
+  ],
+  "crs": "EPSG:4326"
+ },
+ "usage": "archipel du Frioul (Ratonneau, Pomègues, digue de Berry, Tiboulen) et île d'If, vus de la Corniche (lot marseille-frioul)"
+}

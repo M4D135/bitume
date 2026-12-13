@@ -57,6 +57,8 @@ MODULES = [
     'marseille-relief-data.js',  # relief RGE ALTI de 8 m (lot marseille-relief)
     'marseille-bati-data.js',  # vrai bâti BD TOPO (IGN) le long du tracé, gelé avec provenance (lot marseille-bati)
     'marseille-bati.js',       # murs, toits, fenêtres et vitrines procéduraux — aucun solide Physx ajouté
+    'marseille-frioul-data.js',  # Frioul et île d'If : relief RGE ALTI et bâti BD TOPO (IGN), gelés avec provenance (lot marseille-frioul)
+    'marseille-frioul.js',     # îles, Château d'If, forts et murs procéduraux — aucun solide Physx ajouté
     'marseille-decor.js',
     'destinations.js',
     'virages.js',
