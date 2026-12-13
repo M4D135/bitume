@@ -1,16 +1,40 @@
 # BITUME — reprise courte
 
-## 13 décembre 2026 — FerroView : pneus de Pause, candidat 0.2.473
+**Dossier de réception figé :** la branche `agent/ferroview-reception-7fa23c64`
+conserve les preuves de 0.2.471 à 0.2.473. Son code reste exactement celui du HTML
+capturé `c7f7c66`. La branche de développement `agent/ferroview-menus-suite-7fa23c64`
+continue séparément ; ses candidats ultérieurs ne sont pas qualifiés par ces images.
 
-Reprise depuis `cc509c2` sur la branche de test `agent/ferroview-menus-suite-7fa23c64`.
-Le candidat corrige la matière caoutchouc, cadre les vrais sommets des quatre
-pneus à différents champs et relie leur agrandissement aux radios de stratégie.
-Port ciblé de la pose de `0885914`, sans reprendre sa scène ni sa lumière.
-16 contrôles géométriques et 4 UI passent ; cinq PNG encore attendus.
-Rapport : `docs/design/ferroview-20261213/rapports/05-pneus/RAPPORT.md`.
-La comparaison stricte reste exigée, sans fusion ni mise en ligne.
+## 13 décembre 2026 — FerroView 0.2.473 : cinq vues qualifiées, fidélité toujours refusée
 
-## 13 décembre 2026 — FerroView : cinq captures et Pause qualifiée en Légère
+Le run [49148680785](https://github.com/M4D135/bitume/actions/runs/49148680785)
+a capturé `c7f7c66` (sources `2737674`) : cinq PNG et 85 contrôles réussis en
+307,110 s. Auto pour quatre menus, Légère choisie par l'UI pour départ/Pause,
+Native partout ; gel de 24,9272 s sur deux nouveaux overlays, pneus et reprise valides.
+Verdict strict `different_rgb`, code 1 : aucune vue identique aux références.
+L'erreur RGB moyenne de Pause baisse (44,106208 → 43,645832), mais son instant
+physique diffère : cette baisse ne peut pas être attribuée aux seuls pneus.
+Les trois premiers PNG sont identiques à l'octet près ; Conditions varie sur sept
+pixels. Pneus larges et Pluie agrandi, mais sculptures sombres et peu contrastées.
+Correctif de matière/cadrage/sélection issu d'un port ciblé de `0885914`, sans sa scène ni sa lumière ;
+16 contrôles géométriques et 4 UI réussis. [Rapport courant](docs/design/ferroview-20261213/rapports/05-pneus/RAPPORT.md)
+et [réception vérifiée](docs/design/ferroview-20261213/rapports/05-pneus/reception-c7f7c66.json).
+Branche isolée `agent/ferroview-menus-suite-7fa23c64`, sans fusion, déploiement
+ni qualification Mac ou GPU matériel.
+
+## 13 décembre 2026 — FerroView 0.2.472 : parcours reçu, quatre écarts RGB en hausse
+
+Le run [49147910719](https://github.com/M4D135/bitume/actions/runs/49147910719)
+a capturé `cc509c2` (sources `280d10d`) : cinq PNG, 85 contrôles fonctionnels réussis,
+Auto pour les menus puis Légère pour départ/Pause, Native partout. Physique figée
+39,2884 s pendant deux nouveaux overlays, Intermédiaires montés et Pluie au prochain
+arrêt, reprise valide. `different_rgb`, code 1 ; CI rouge uniquement pour la fidélité.
+Face à la 0.2.471, quatre erreurs RGB moyennes augmentent ; seule Pause baisse
+légèrement. Pneus plus lisibles et cockpit vide, mais rubans détachés, arche derrière
+le sous-titre Conditions et décor éloigné. [Rapport historique](docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md)
+et [réception](docs/design/ferroview-20261213/rapports/04-suite/reception-cc509c2.json).
+
+## 13 décembre 2026 — FerroView 0.2.471 : première qualification complète de Pause
 
 Le run [49146008325](https://github.com/M4D135/bitume/actions/runs/49146008325)
 sur `ec8242d` (0.2.471) livre les cinq PNG et 85 contrôles fonctionnels réussis.
@@ -19,11 +43,9 @@ Pause, définition Native partout. Départ en 72,256 s sur SwiftShader, overlay
 Pause observé avec physique figée, pneus au prochain arrêt et reprise contrôlés.
 Le comparateur strict refuse toujours les cinq images (`different_rgb`) ; la CI
 rouge correspond à cette différence, pas à un échec du parcours.
-Le candidat 0.2.472 affine les supports décoratifs, présente la voiture
-d'exposition sans occupant et montre davantage les bandes de roulement des
-pneus de Pause ; images à recevoir. Branche isolée
-`agent/ferroview-menus-suite-7fa23c64`, sans fusion ni mise en ligne.
-Rapport courant : `docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
+Branche isolée `agent/ferroview-menus-suite-7fa23c64`, sans fusion ni mise en ligne.
+Les réceptions suivantes figurent en tête ; l'historique reste dans
+`docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
 
 ## 13 décembre 2026 — suite FerroView : preuves reçues et banc Pause corrigé
 
@@ -35,7 +57,7 @@ départ, donc cet essai ne conclut pas sur Pause en Légère. La suite donne son
 complet au départ, conserve sa progression et renforce les preuves d'overlay/gel.
 Elle corrige les bordures rétractées par la perspective et la sélection propagée
 aux panneaux parents. Rapport : `docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
-Images du nouveau candidat encore attendues. Aucune fusion ni mise en ligne.
+Les réceptions suivantes sont consignées ci-dessus. Aucune fusion ni mise en ligne.
 
 ## 13 décembre 2026 — essai FerroView isolé, quatre vues obtenues et nouvelle comparaison en cours
 

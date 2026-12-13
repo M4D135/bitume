@@ -1,18 +1,43 @@
-# FerroView — état local et qualification en attente
+# FerroView — état local et preuves reçues
 
-**Reprise courante : candidat pneus 0.2.473 depuis `cc509c2`, sur la branche de test
-`agent/ferroview-menus-suite-7fa23c64`.** Matière caoutchouc, cadrage des vrais sommets
-et sélection déléguée aux labels ; 16 contrôles géométriques et 4 UI passent.
-Le rapport `rapports/05-pneus/RAPPORT.md` porte ce candidat et sa réception à venir.
-Les états historiques ci-dessous restent datés par leurs commits.
+**Dossier de réception figé :** la branche `agent/ferroview-reception-7fa23c64`
+conserve les preuves de 0.2.471 à 0.2.473. Son code reste exactement celui du HTML
+capturé `c7f7c66`. La branche de développement `agent/ferroview-menus-suite-7fa23c64`
+continue séparément ; ses candidats ultérieurs ne sont pas qualifiés par ces images.
 
-Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/04-suite/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.
+**Réception courante : 0.2.473, cinq vues valides et 85 contrôles fonctionnels réussis ; fidélité RGB refusée.** Le [run 49148680785](https://github.com/M4D135/bitume/actions/runs/49148680785) a capturé le HTML [`c7f7c663fabba14c6c205198cb0e25016d284050`](https://github.com/M4D135/bitume/commit/c7f7c663fabba14c6c205198cb0e25016d284050), issu des sources `2737674`, en 307,110 s. Le [rapport courant](rapports/05-pneus/RAPPORT.md) et la [réception vérifiée](rapports/05-pneus/reception-c7f7c66.json) portent ces preuves. Le correctif conserve la matière caoutchouc, le cadrage des vrais sommets et la sélection déléguée aux labels ; 16 contrôles géométriques et 4 UI passent.
+
+Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117`. L'historique ci-dessous conserve les premières tentatives et les réceptions précédentes. Aucune fusion ni mise en production ; les essais SwiftShader ne qualifient ni le Mac ni les GPU matériels.
 
 ## Critère de réception
 
 La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère.
 
-**Les cinq captures de `ec8242d` (0.2.471) sont obtenues et les 85 contrôles fonctionnels passent. La fidélité stricte reste refusée sur les cinq vues.** Auto est conservé pour les quatre menus ; Pause utilise Légère choisie par la vraie UI, définition Native partout. Le candidat 0.2.472 affine ensuite les supports décoratifs, présente la voiture sans occupant et tourne les pneus de Pause pour montrer leur bande de roulement ; ses images sont encore attendues. Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+## Résultats courants — 0.2.473
+
+Auto est conservé pour les quatre menus ; Légère est choisie par la vraie UI avant le départ et Pause, avec la définition Native partout. Le départ termine en 51,859 s sur SwiftShader. La physique est figée pendant **24,9272 s et deux nouveaux dessins d'overlay**. Le choix des pneus pour le prochain arrêt conserve la monte actuelle et la reprise de la simulation est confirmée 9,185 s après la commande.
+
+Le verdict strict est `different_rgb`, code 1 ; aucune des cinq vues n'est identique à sa référence. Les pneus sont larges et Pluie agrandi, mais sombres avec des sculptures peu contrastées. Accueil, Circuit et Pilotage sont identiques à l'octet près aux PNG de la version précédente ; Conditions diffère sur sept pixels seulement.
+
+La baisse de l'erreur moyenne de Pause reste un constat local sur l'image complète. L'instant physique capturé diffère : **0,05 s / six pas** dans cette réception, contre **0,025 s / trois pas** en 0.2.472. Elle ne peut pas être attribuée exclusivement au correctif des pneus.
+
+| Vue | Erreur RGB moyenne 0.2.472 / 255 | Erreur RGB moyenne 0.2.473 / 255 |
+|---|---:|---:|
+| Accueil | 50,631682 | 50,631682 |
+| Circuit | 47,468555 | 47,468555 |
+| Pilotage | 39,211945 | 39,211945 |
+| Conditions | 44,550677 | 44,550676 |
+| Pause | 44,106208 | 43,645832 |
+
+Le cadrage des pneus n'a pas résolu les rubans trop détachés, l'arche derrière le sous-titre Conditions ni les écarts majeurs de forêt, lumière et matières. Les PNG de `references/` restent les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+
+## Réceptions antérieures — 0.2.471 et 0.2.472
+
+La 0.2.471, capturée sur `ec8242d` au [run 49146008325](https://github.com/M4D135/bitume/actions/runs/49146008325), a été la première à obtenir les cinq vues et 85 contrôles fonctionnels réussis. Sa fidélité restait refusée.
+
+La 0.2.472 a été capturée sur le HTML [`cc509c279ae07f57dfd5bb33953488ee8631e680`](https://github.com/M4D135/bitume/commit/cc509c279ae07f57dfd5bb33953488ee8631e680), issu des sources [`280d10d71982bd0a3fcd713c071ee974ad6548cc`](https://github.com/M4D135/bitume/commit/280d10d71982bd0a3fcd713c071ee974ad6548cc), au [run 49147910719](https://github.com/M4D135/bitume/actions/runs/49147910719). Cinq vues et 85 contrôles réussis, Auto pour quatre menus puis Légère pour départ/Pause et Native partout ; physique figée 39,2884 s pendant deux nouveaux overlays, Intermédiaires montés, Pluie au prochain arrêt et reprise valide. `different_rgb`, code 1 : la CI était rouge uniquement pour la fidélité.
+
+Cette étape a rendu les pneus plus lisibles et la voiture d'exposition sans occupant, mais quatre erreurs RGB moyennes ont augmenté face à la 0.2.471 ; seule Pause a légèrement diminué. Aucun gain global n'est revendiqué. Le [rapport historique](rapports/04-suite/RAPPORT.md) et la [réception 0.2.472](rapports/04-suite/reception-cc509c2.json) conservent ces preuves.
 
 ## Implémentation préparée
 
@@ -24,9 +49,9 @@ La demande est une reproduction des cinq maquettes approuvées au pixel près. L
 - Le choix du circuit représente les vrais XYZ du catalogue avec une seule échelle métrique. Son tracé peut donc différer du dessin illustratif de la maquette ; cette différence sera comptée.
 - Le vrai bouton « Figer le tracé » commande la miniature 3D ; son ancienne passe 2D est suspendue lorsqu'elle est remplacée. Le mouvement réduit conserve une pose fixe. Saison, moment et météo suivent les choix déjà résolus du jeu.
 
-La miniature de circuit contient la chaussée, les bordures et une île issue du vrai relief du décor. Sa préparation se fait dans un Worker local, avec annulation et cache de trois circuits. Les budgets sont de 8 192 triangles de sol, 1 024 triangles de tranche et 128 arbres issus du décor. La réduction peut découper le terrain qui masquerait la chaussée, sans déplacer cette dernière. L'eau, les bâtiments et le détail photoréaliste de la maquette restent absents. Les compositions, la typographie et la lumière ont été transcrites dans le code ; leur conformité nécessite les captures. Cette branche reste une base de travail pour cette comparaison, pas une livraison visuelle acceptée.
+La miniature de circuit contient la chaussée, les bordures et une île issue du vrai relief du décor. Sa préparation se fait dans un Worker local, avec annulation et cache de trois circuits. Les budgets sont de 8 192 triangles de sol, 1 024 triangles de tranche et 128 arbres issus du décor. La réduction peut découper le terrain qui masquerait la chaussée, sans déplacer cette dernière. L'eau, les bâtiments et le détail photoréaliste de la maquette restent absents. Les compositions, la typographie et la lumière ont été transcrites dans le code ; les captures reçues montrent encore des différences. Cette branche reste une base de travail pour cette comparaison, pas une livraison visuelle acceptée.
 
-## Contrôles exécutés localement
+## Contrôles locaux des premières étapes — historique
 
 | Contrôle | Résultat constaté | Portée |
 |---|---|---|
@@ -41,7 +66,7 @@ La miniature de circuit contient la chaussée, les bordures et une île issue du
 
 Les tests de géométrie utilisent un renderer de contrôle. Ils ne prouvent pas que les shaders ont produit une image, ni que le résultat correspond aux maquettes. Les autotests du comparateur utilisent des copies synthétiques clairement identifiées, jamais présentées comme captures du jeu.
 
-## Blocage constaté
+## Blocages initiaux — historique
 
 Le lanceur `/usr/bin/chromium` est présent, mais son exécutable `/usr/lib/chromium/chromium` manque. Le téléchargement officiel du navigateur Playwright a été refusé en HTTP 403. Le préflight disponible concerne l'HTML antérieur à ces menus et a échoué avant toute capture ; il n'est pas une validation de cette branche.
 
@@ -76,7 +101,8 @@ Une image de diagnostic de la session concurrente ([exécution 49138283825](http
 
 ## Étape suivante
 
-Lancer les captures sur la branche autorisée, examiner les cinq images et les différences, corriger les écarts observables, conserver le verdict strict. Ne pas promouvoir l'essai ni annoncer une correspondance au pixel tant que les preuves ne la démontrent pas.
+Reprendre le contraste des sculptures de pneus, les rubans, l'arche Conditions et le décor à partir des captures reçues. Conserver les preuves fonctionnelles et la comparaison RGB stricte à chaque candidat. Ne pas promouvoir l'essai ni annoncer une correspondance au pixel tant que les preuves ne la démontrent pas.
+
 ## Suite du 13 décembre — réception de 0.2.470
 
 Le run `49143496942` a produit les quatre PNG des menus à 1672 × 941. Pause manque :

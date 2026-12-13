@@ -1,9 +1,17 @@
 # FerroView — réception du candidat et suite de la qualification
 
+**Le candidat testé 0.2.472 fournit les cinq captures et réussit les 85 contrôles du
+parcours en 531,822 s, sans erreur de page ni perte GPU. La fidélité reste refusée
+sur les cinq vues : quatre erreurs RGB moyennes augmentent depuis 0.2.471, seule
+Pause baisse.** Le cockpit de présentation est vide et les pneus montrent mieux
+leurs rainures, mais les supports et la composition gardent des défauts visibles.
+Cette réception est logicielle, sous SwiftShader ; aucune fusion ni mise en ligne.
+Elle porte sur `cc509c2` et ne qualifie pas les candidats qui lui succèdent.
+
 13 décembre 2026. Branche de travail isolée : `agent/ferroview-menus-suite-7fa23c64`,
 issue du HTML `d88d117`. Le travail de Claude et les autres branches restent séparés.
 
-## Ce que les nouvelles images prouvent
+## Historique — réception de 0.2.470
 
 Le [run 49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942)
 a testé le commit HTML `d88d117e5db284e1e7297da01695731f6d91c147`, candidat
@@ -155,7 +163,7 @@ la voiture, la typographie et les proportions restent éloignées des référenc
 Les rectangles du focus clavier restent visibles. Aucun résultat n'est annoncé
 comme une reproduction au pixel près.
 
-## Candidat suivant : supports, voiture d'exposition et pneus
+## Modifications de 0.2.472 : supports, voiture d'exposition et pneus
 
 Le candidat **0.2.472** remplace l'arche décorative commune par trois contours
 propres à Accueil, Préparation et Pilotage. Accueil et Préparation ont une arche
@@ -180,4 +188,117 @@ les quatre labels et au-dessus de leurs textes, sans retournement de flanc.
 HTML construit : 20 042 388 octets, 5 452 689 compressés ; SHA-256
 `5bf9fca3a290e20b797997635c7cfca67712ec1ffb8306c56e64d345d059827d`.
 Les 15 contrôles de géométrie et trois contrôles UI passent. Les images de ce
-nouveau candidat restent à recevoir avant de juger son effet visuel.
+candidat sont désormais reçues et leur résultat est détaillé ci-dessous.
+
+## Réception complète de 0.2.472
+
+Le [run 49147910719](https://github.com/M4D135/bitume/actions/runs/49147910719)
+part du commit source `280d10d71982bd0a3fcd713c071ee974ad6548cc` et teste le HTML
+matérialisé au commit `cc509c279ae07f57dfd5bb33953488ee8631e680`.
+L'[artefact 16690846429](https://github.com/M4D135/bitume/actions/runs/49147910719/artifacts/16690846429)
+reçu fait **26 841 270 octets**. SHA-256 du ZIP vérifié :
+`2eada8becd662764855122daff02041d01b6090837c0a04653d2f70c3b20d5aa`.
+
+L'HTML 0.2.472 fait **20 042 388 octets**, **5 452 689 octets en gzip** ; SHA-256 :
+`5bf9fca3a290e20b797997635c7cfca67712ec1ffb8306c56e64d345d059827d`.
+Cette empreinte est identique avant et après le parcours de capture. Les résultats
+ci-dessous proviennent de `captures/captures.json`, de
+`captures/chargement-course.jsonl` et de `comparaison/comparaison.json` dans cet
+artefact ; les métriques précédentes proviennent de la réception 0.2.471.
+Les empreintes et métriques recalculées à réception sont consignées dans
+`reception-cc509c2.json`.
+
+### Parcours, profils et chargement
+
+Les **cinq états sont valides et les 85 contrôles réussissent**. Aucun écran ne
+manque ; aucune erreur de page, erreur WebGPU ou perte de device n'est observée.
+Le parcours dure **531,822 s**, soit 8 min 51,822 s. Les PNG bruts sont RGB,
+1672 × 941, DPR 1, avec un rendu interne de même taille. Le backend observé reste
+Chrome 158 / WebGPU SwiftShader.
+
+Les objets de profil résolu des cinq vues sont identiques à ceux de 0.2.471,
+et restent stables avant et après chaque PNG. Accueil, Circuit, Pilotage et
+Conditions conservent **Auto**, résolu `high`, avec ombres, PCSS et halo actifs.
+Après Conditions, **Légère est choisie par la vraie UI** : course et Pause
+utilisent `low`, avec MSAA, ombres, PCSS, halo, reflets et images des rétros
+désactivés. La définition **Native**, la résolution 1 et l'absence de plafond de
+pixels restent communes aux cinq captures. Les autres réglages sont conservés.
+
+Le départ aboutit en **81,225 s**, entre l'observation avant activation de Départ
+à 369 151 ms et Course atteinte à 450 376 ms. Les 16 sondes répondent, sans arrêt
+pour lecture indisponible. Le rapport de course est terminé, sans erreur ni
+annulation ; les étapes internes totalisent 80,725 s.
+
+| Étape mesurée | Durée |
+| --- | ---: |
+| Construction du décor | 18,168 s |
+| Chauffe du rendu | 33,545 s |
+| Chauffe du code | 12,507 s |
+| Première image | 11,809 s |
+| Commande Reprendre terminée → progression de l'horloge confirmée | 14,254 s |
+
+La chauffe est effectuée par `prewarm: true`. Le compteur `variantes: 0` du jeu
+ne compte que les soumissions directes de l'autre chemin ; il ne signifie pas
+qu'aucune variante n'a été préchauffée. Aucun changement du préchauffage n'a été
+nécessaire à cette réception.
+
+### Gel, pneus et reprise
+
+Pause est prise après **trois pas physiques**, à **0,025 s** d'horloge et de temps
+physique, pendant la phase `grille`. Pendant **39,2884 s**, le compteur
+`framesOverlay` passe de **0 à 2**, avec tous les champs physiques observés
+strictement identiques. La preuve porte donc sur deux nouveaux dessins réels,
+pas seulement sur deux lectures pendant une attente sans image.
+
+Autour du PNG Pause, l'écran est `pause` dans le jeu et dans FerroView ; le
+compteur passe de **2 à 3**. Les lectures avant et après le PNG sont espacées de
+**922,2 ms** : horloge, temps physique, trois pas, position, orientation et
+vitesses observées restent identiques. Les pneus montés restent
+**Intermédiaires** ; la demande pour le prochain arrêt et la sélection affichée
+sont **Pluie**. Le bouton Reprendre provoque ensuite une progression de
+l'horloge, puis le retour en pause réussit.
+
+### Comparaison intégrale et relecture des images
+
+Le critère conserve les cinq références originales, les mêmes dimensions,
+aucun masque, aucun redimensionnement et une tolérance RGB nulle. La moyenne
+ci-dessous est l'erreur absolue RGB de toute l'image, sur 255 ; une baisse indique
+une distance moyenne moindre pour cette métrique, sans constituer une validation.
+
+| Vue | 0.2.471, MAE RGB / 255 | 0.2.472, MAE RGB / 255 | Variation | Verdict strict |
+| --- | ---: | ---: | ---: | --- |
+| Accueil | 50,0749 | 50,6317 | +0,5567 | Différent |
+| Circuit | 45,7894 | 47,4686 | +1,6791 | Différent |
+| Pilotage | 39,2035 | 39,2119 | +0,0085 | Différent |
+| Conditions | 42,4554 | 44,5507 | +2,0953 | Différent |
+| Pause | 44,3911 | 44,1062 | −0,2849 | Différent |
+
+**Quatre MAE augmentent ; seule celle de Pause baisse. Aucun progrès global
+n'est établi.** Le verdict reste `different_rgb`, code 1 : cinq entrées
+comparables, aucune identique. Le contrôle de fidélité échoue donc après un
+parcours fonctionnel réussi ; aucune fidélité au pixel près n'est acquise.
+
+La relecture des captures constate des pneus mieux orientés et le cockpit vide
+attendu. Elle montre aussi une arche trop séparée des onglets. Sur Conditions,
+le support entre encore en collision de composition avec le sous-titre, vers
+**x = 260–415, y = 85–100** dans l'image 1672 × 941. Le calcul de position du
+support et les contrôles géométriques ne suffisent donc pas à valider cette
+composition à l'écran.
+
+Cette qualification concerne le rendu logiciel et les interactions observées.
+Elle ne qualifie pas le Mac ni les GPU du joueur, ni leurs performances.
+**Auto en course n'a pas été testé** avec le délai étendu : le succès de Légère
+ne démontre pas à lui seul la cause des anciens échecs. Aucun déploiement ni
+fusion n'est effectué. La remarque de code sur une variante finale de
+préchauffage doublonnée reste non traitée ; elle ne bloque pas ce parcours réussi.
+
+### Écarts restant à traiter
+
+- **Forêt, lumière et matières** : densité, profondeur du décor, éclairage et aspect
+  des surfaces restent éloignés des références.
+- **Volumes des rubans et supports** : courbures, épaisseurs, raccord avec les
+  onglets et dégagement du sous-titre de Conditions restent à reprendre.
+- **Île** : relief, végétation et proportions de la miniature restent différents
+  de la cible, en conservant les données réelles du circuit.
+- **Voiture** : le cockpit vide est reçu ; la silhouette, les proportions, les
+  détails et les matières gardent des écarts avec les maquettes.

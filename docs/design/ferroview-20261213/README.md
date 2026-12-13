@@ -1,5 +1,10 @@
 # Menus FERROVIEW — références approuvées le 13 décembre 2026
 
+**Dossier de réception figé :** la branche `agent/ferroview-reception-7fa23c64`
+conserve les preuves de 0.2.471 à 0.2.473. Son code reste exactement celui du HTML
+capturé `c7f7c66`. La branche de développement `agent/ferroview-menus-suite-7fa23c64`
+continue séparément ; ses candidats ultérieurs ne sont pas qualifiés par ces images.
+
 David a approuvé les cinq maquettes : « je veux tout ça au pixel près, vraiment exactement ça » puis « tu teste et compare ça doit être parfaitement au pixel près pareil ».
 
 ## Réception
@@ -28,19 +33,27 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **cinq vues de 0.2.471 capturées, 85 contrôles fonctionnels réussis, fidélité refusée ; réception de 0.2.472 en cours et candidat pneus 0.2.473 préparé**. Le [rapport des pneus](rapports/05-pneus/RAPPORT.md) décrit la matière caoutchouc, le cadrage sur les vrais sommets et la sélection reliée aux radios. Le [rapport précédent](rapports/04-suite/RAPPORT.md) donne la preuve de Pause en Légère et les différences restantes. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État courant : **cinq vues de 0.2.473 capturées, 85 contrôles fonctionnels réussis, fidélité refusée**. Le [run 49148680785](https://github.com/M4D135/bitume/actions/runs/49148680785) a capturé le HTML [`c7f7c663fabba14c6c205198cb0e25016d284050`](https://github.com/M4D135/bitume/commit/c7f7c663fabba14c6c205198cb0e25016d284050), issu des sources `2737674`, en 307,110 s. Le [rapport courant](rapports/05-pneus/RAPPORT.md) et la [réception vérifiée](rapports/05-pneus/reception-c7f7c66.json) décrivent les preuves et les limites du correctif de matière caoutchouc, de cadrage sur les vrais sommets et de sélection reliée aux radios.
 
-Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
+Auto est conservé pour les quatre menus, puis Légère est choisie par la vraie UI pour le départ et Pause ; la définition reste Native partout. Le départ termine en 51,859 s sur SwiftShader. La physique reste figée pendant **24,9272 s et deux nouveaux dessins d'overlay**. Les pneus sont contrôlés et la reprise de la simulation est confirmée 9,185 s après la commande. Les pneus sont larges et Pluie agrandi, mais leurs sculptures restent peu contrastées sur un caoutchouc sombre.
 
-## Reprise du 13 décembre, corrections en cours de réception
+Le verdict strict est **`different_rgb`, code 1** : aucune des cinq vues ne correspond au pixel près à sa référence. L'erreur RGB moyenne de Pause passe de 44,106208 à 43,645832, mais la capture est prise à l'instant physique 0,05 s / six pas, contre 0,025 s / trois pas dans la version précédente. Cette baisse ne peut donc pas être attribuée exclusivement aux pneus. Accueil, Circuit et Pilotage sont identiques à leurs PNG précédents à l'octet près ; Conditions diffère sur sept pixels seulement. Les rubans détachés, l'arche derrière le sous-titre Conditions et les écarts de forêt, lumière et matières restent à traiter. Aucun gain global ni qualification Mac ou GPU matériel n'est annoncé ; aucune fusion ni mise en ligne.
+
+La **0.2.472**, capturée au run [49147910719](https://github.com/M4D135/bitume/actions/runs/49147910719) sur `cc509c2` depuis `280d10d`, avait déjà réussi cinq captures et 85 contrôles. Sa physique était figée 39,2884 s pendant deux nouveaux overlays, avec Intermédiaires montés, Pluie au prochain arrêt et reprise valide. Elle rendait les pneus plus lisibles et la voiture d'exposition sans occupant, mais quatre erreurs RGB moyennes augmentaient face à la 0.2.471 ; seule Pause baissait légèrement. Le [rapport précédent](rapports/04-suite/RAPPORT.md) et la [réception 0.2.472](rapports/04-suite/reception-cc509c2.json) conservent cette évolution et la première qualification complète de Pause en 0.2.471.
+
+L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+
+Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les résultats fonctionnels reçus des écarts visuels persistants. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
+
+## Historique des corrections de présentation du 13 décembre
 
 Les boutons Suivant et Départ sont exclusifs selon l’étape. Le titre de préparation, le circuit voisin droit et l’interrupteur de rotation sont recadrés. Le parcours de qualification utilise le clavier réel, une copie HTML immuable sur fichier local et DevTools par tubes.
 
 La miniature dispose maintenant d’une représentation de présentation séparée de ses données source : terrain et chaussée raccordés, arbres botaniques détaillés, cadrage calculé par projection. Sur Longues Ombres, la source conserve ses 128 arbres ; 83 arbres agrandis restent dans la présentation après dégagement de la chaussée. Relief ×8,608 et facteur cible arbres ×19,353 : ce sont des choix de présentation, pas des modifications du circuit de course.
 
-Ces nombres décrivent la base capturée `b54499a`. Le candidat de validation affine encore
+Ces nombres décrivent la base capturée `b54499a`. Le candidat de validation a ensuite affiné
 la présentation : enveloppe issue du terrain et des couronnes au lieu des coins d'une boîte
 vide, relief moins pointu, arbres plus hauts, normales continues. Les données métriques
 source restent conservées. Résultats et limites dans [le rapport de reprise](rapports/03-reprise/RAPPORT.md).
 
-Contrôles locaux : 13 géométrie, 7 île (Worker réel sur les dix circuits), 3 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. La première passe CI de cette reprise porte uniquement l’UI et le nouveau parcours ; la passe suivante inclut l’île. Les verdicts visuels restent séparés.
+Contrôles locaux de cette étape historique : 13 géométrie, 7 île (Worker réel sur les dix circuits), 3 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. La première passe CI de cette reprise porte uniquement l’UI et le nouveau parcours ; la passe suivante inclut l’île. Les verdicts visuels restent séparés.
