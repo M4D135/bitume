@@ -1,5 +1,18 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — prototype FerroView isolé, 0.2.474
+
+Branche `agent/ferroview-menus-20261213`, option `?menus=ferroview`, base
+`21e3e50481e799e84599f2bf5437d5c00a25c5e9`. Cinq menus en volumes procéduraux,
+vrais contrôles, miniature du circuit et stratégie de Pause. Le
+[run 49152725673](https://github.com/M4D135/bitume/actions/runs/49152725673)
+reçoit 5/5 PNG et 228/228 contrôles ; intitulés et liserés régressifs de .473
+corrigés. **Les cinq comparaisons strictes échouent encore : objectif au pixel
+près non atteint.** FERRO 0.3.57 verrouillé et physique p64 conservés.
+Captures sous SwiftShader/Linux, sans qualification Mac ni fusion ou mise
+en production. Sources, provenance, écarts et suite dans la
+[réception FerroView](docs/design/ferroview-20261213/RECEPTION.md).
+
 ## 12 décembre 2026, BITUME 0.2.466 en production — bordure du sol (0.2.465) et asphalte/densité faune-flore (0.2.466)
 
 Deux vagues relayées par Codex (Mac) le 12/12, intégrées dans l'ordre qu'il a donné.

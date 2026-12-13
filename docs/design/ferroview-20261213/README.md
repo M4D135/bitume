@@ -30,7 +30,7 @@ Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, su
 
 ## Résultats reçus le 13 décembre 2026
 
-**Les candidats 0.2.470, 0.2.471 et 0.2.472 ont chacun produit les cinq captures réelles et réussi 220 contrôles. Les cinq images diffèrent des références : aucun candidat n'est accepté au pixel près.**
+**Le dernier candidat 0.2.474 a produit les cinq captures réelles et réussi 228 contrôles. Les régressions de .473 sont corrigées sur les images. Les cinq vues diffèrent toujours des références : aucun candidat n'est accepté au pixel près.** La [réception détaillée](RECEPTION.md) distingue les acquis fonctionnels, les corrections et les écarts artistiques.
 
 | Candidat | Exécution GitHub | Captures et interactions | Comparaison stricte |
 |---|---|---|---|
@@ -38,6 +38,7 @@ Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, su
 | 0.2.471 | [49144821634](https://github.com/M4D135/bitume/actions/runs/49144821634) | 5/5 PNG, 220/220 contrôles | `different_rgb` sur les cinq vues |
 | 0.2.472 | [49147351521](https://github.com/M4D135/bitume/actions/runs/49147351521) | 5/5 PNG, 220/220 contrôles | `different_rgb` sur les cinq vues |
 | 0.2.473 | [49149893514](https://github.com/M4D135/bitume/actions/runs/49149893514) | 5/5 PNG, 220/220 contrôles ; régressions décelées sur les images | `different_rgb` sur les cinq vues |
+| 0.2.474 | [49152725673](https://github.com/M4D135/bitume/actions/runs/49152725673) | 5/5 PNG, 228/228 contrôles ; régressions .473 corrigées | `different_rgb` sur les cinq vues |
 
 Le banc choisit la définition Native par les commandes du jeu : viewport et canvas font 1672 × 941, DPR 1. La cinquième image montre une vraie course mise en pause, avec pneus Pluie sélectionnés ; l'immobilisation et la reprise sont contrôlées. Le backend est Chrome 158.0.8127.88, WebGPU logiciel SwiftShader sous Linux/Xvfb. Cette preuve ne qualifie ni le rendu ni les performances sur Mac ou GPU matériel. Les rapports et journaux sont conservés dans les artefacts 16688189801 (.470) et 16689538049 (.471).
 
@@ -47,7 +48,7 @@ Les images de **0.2.472** montrent les pneus en trois quarts, les couronnes loin
 
 Le candidat **0.2.473 est régressif** : ses arcs et volumes sont présents, mais trois intitulés d'étape disparaissent de Circuit/Conditions et les liserés de Conditions deviennent trop épais et lumineux. Quatre erreurs RGB moyennes sur cinq augmentent. Les 220 contrôles ne détectaient pas la disparition des textes ; ils ne prouvent donc pas l'absence de défaut fonctionnel visuel. Son artefact `16691741622` est conservé, avec correction minimale en cours et contrôle explicite des quatre intitulés dans le vrai navigateur.
 
-Le candidat **0.2.474 est construit pour corriger ces deux défauts** : enveloppe non-span pour les libellés natifs et copie émissive entièrement derrière le dos opaque. Il conserve les contours, épaisseurs, couleurs et budgets de géométrie de .473. Les contrôles ciblés passent ; la réception visuelle exige ses propres cinq PNG.
+Le candidat **0.2.474 corrige ces deux défauts sur ses propres cinq PNG** : enveloppe non-span pour les libellés natifs et copie émissive entièrement derrière le dos opaque. Il conserve les contours, épaisseurs, couleurs et budgets de géométrie de .473. Les huit nouveaux contrôles de numéro/intitulé passent. L'artefact est `16692734349`. Les écarts de forêt, de lumière, de voiture, de miniature et de cockpit restent majeurs ; les corrections locales ne valent pas conformité globale.
 
 L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 

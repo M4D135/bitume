@@ -38,6 +38,13 @@ sur la partie visible de Solo qui appartient aussi au rectangle de Multijoueur.
 Les polygones des zones de clic suivent les contours du maillage ; les textes et
 indicateurs de focus restent visibles.
 
+Depuis le correctif 0.2.474, Circuit et Conditions vérifient chacun les quatre
+numéros et intitulés du bandeau après les mises à jour natives : Circuit,
+Conditions, Garage et pilotes, Départ. Le rapport conserve le texte effectivement
+lu et l'état d'affichage dans `libelles_etapes`. Ces huit contrôles répondent à
+la régression .473, dont les 220 contrôles précédents ne détectaient pas trois
+intitulés effacés. Ils complètent la relecture des PNG sans la remplacer.
+
 | Fichier brut | État contrôlé |
 | --- | --- |
 | `01-accueil.png` | Solo déployé, Course sélectionné, Multijoueur et Réglages visibles |

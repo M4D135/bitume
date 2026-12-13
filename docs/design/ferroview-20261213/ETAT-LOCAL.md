@@ -2,7 +2,7 @@
 
 Date : 13 décembre 2026. Branche : `agent/ferroview-menus-20261213`. Base : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`.
 
-**Les candidats 0.2.470 à 0.2.473 ont chacun produit cinq vrais PNG et réussi 220 contrôles automatiques d'état et d'interaction. La comparaison stricte échoue sur les cinq vues de chaque candidat (`different_rgb`). Aucun écran n'est déclaré identique aux maquettes.** La relecture des cinq PNG .473 révèle toutefois des régressions non détectées par ces contrôles : trois intitulés d'étape effacés et des liserés trop épais/lumineux. La correction minimale et les contrôles de libellés du navigateur sont en préparation.
+**Le dernier candidat 0.2.474 a produit cinq vrais PNG et réussi 228 contrôles automatiques. Les régressions de .473 sont corrigées sur les images, mais la comparaison stricte échoue sur les cinq vues (`different_rgb`). Aucun écran n'est déclaré identique aux maquettes.** Voir [RECEPTION.md](RECEPTION.md) pour le verdict courant. Les candidats .470 à .473 et leurs preuves restent conservés ; leurs 220 contrôles ne détectaient pas la disparition de trois intitulés d'étape en .473.
 
 Les commits, exécutions et diagnostics complémentaires sont consignés dans [REPRISE.md](REPRISE.md).
 
@@ -19,6 +19,7 @@ La demande est une reproduction des cinq maquettes approuvées au pixel près. L
 | 0.2.471 | [49144821634](https://github.com/M4D135/bitume/actions/runs/49144821634) | 16689538049 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
 | 0.2.472 | [49147351521](https://github.com/M4D135/bitume/actions/runs/49147351521) | 16690514170 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
 | 0.2.473 | [49149893514](https://github.com/M4D135/bitume/actions/runs/49149893514) | 16691741622 | 5/5 PNG, 220/220 contrôles ; régressions découvertes sur image | `different_rgb`, cinq vues différentes |
+| 0.2.474 | [49152725673](https://github.com/M4D135/bitume/actions/runs/49152725673) | 16692734349 | 5/5 PNG, 228/228 contrôles ; régressions .473 corrigées | `different_rgb`, cinq vues différentes |
 
 Les deux dernières étapes de captures réussissent avec `captures_et_controles_reussis_fidelite_non_evaluee`, sans erreur de page, sans erreur de capture et sans perte du périphérique GPU observée. Les jobs restent rouges sur la comparaison RGB : ce verdict n'est pas contourné. Les PNG, états, rapports, superpositions, différences et journaux sont conservés dans chaque artefact séparé.
 
@@ -87,4 +88,4 @@ La publication autorisée reste limitée à la branche dédiée. Le premier job 
 
 **0.2.473 est reçu et reste régressif.** Son commit assemblé est `b4ff328d84b8247e4887fdb7d8fb416e129cabfa`, arbre `dce23b9aedc0bdb3b4dd5ddbd414e7c0383ad019` ; HTML 20 043 525 octets, SHA-256 `84f56c0d7f938c20740f70dae41625c8ac523d6b9b1596fa3d4675010195dc74`. Erreurs RGB moyennes : 47,382172 / 43,997175 / 38,874829 / 55,617211 / 44,124167 ; quatre augmentent depuis .472. La session Pause et l'atmosphère sont identiques. Aucun PNG n'est retouché.
 
-Le code natif de préparation remplace le premier `span` par le numéro d'étape. L'enveloppe .473 utilise aussi un `span` et perd ainsi trois intitulés ; elle doit devenir un élément non-span en conservant les vraies puces. Le liseré émissif du nouveau volume repasse devant sa tranche opaque ; son placement doit être corrigé sans changer les formes ni les couleurs. Le banc vérifiera désormais les quatre numéros et intitulés à Circuit et Conditions. La réception détaillée et la suite sont dans [REPRISE.md](REPRISE.md).
+Le code natif de préparation remplace le premier `span` par le numéro d'étape. L'enveloppe .473 utilisait aussi un `span` et perdait ainsi trois intitulés. La .474 utilise une enveloppe non-span en conservant les vraies puces ; ses huit contrôles de numéro/intitulé passent dans le navigateur. Le liseré émissif est maintenant entièrement derrière le dos opaque, sans changer les formes ni les couleurs. La correction des deux défauts est confirmée sur les cinq nouveaux PNG. La réception détaillée et la suite sont dans [REPRISE.md](REPRISE.md).

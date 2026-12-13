@@ -402,6 +402,39 @@ Verrou des 35 modules FERRO vérifié ; navigation 22/22, menu arcade 14/14,
 F1 seule, FerroView 15/15, comparateur 7/7, syntaxes et diff réussis.
 Ces preuves CPU ne remplacent pas les nouvelles images du navigateur.
 
+## Réception 0.2.474 : corrections confirmées, fidélité non acquise
+
+Le [run 49152725673](https://github.com/M4D135/bitume/actions/runs/49152725673)
+capture le bot `750afea572241ceba430617966ebffcd27b7c391`, fils de la source
+`10a7669780f0ccb9771315f765b9171a8019d355`. Arbre complet
+`002eb70047bfee1d83140196c3d04396b5ffd6aa`, exactement attendu ; HTML et SHA-256
+conformes à la construction ci-dessus. Artefact `16692734349`, archive brute
+26 044 856 octets, SHA-256
+`d7f1d0af13ef21ff2abfd15312fa37629f1531b0a7579558f2db815119fe352f`.
+
+Les cinq PNG sont présents, 228/228 contrôles passent et aucune erreur de
+page ou perte GPU n'est rapportée. Les huit contrôles supplémentaires
+retrouvent tous les numéros et intitulés. La Pause est figée après un pas
+physique puis la reprise est contrôlée. Attente de course : 307,916 s, dont
+279,583 s de chauffe ; script : 12 min 51,274 s.
+
+L'inspection des cinq PNG confirme le retour des intitulés et la disparition
+des grandes tranches blanches saturées. Les arcs, textes inclinés et volumes
+restent présents. Aucun nouveau défaut manifeste de texte manquant, rogné
+ou superposé n'est observé. Les bords restent lumineux et certains panneaux
+massifs ; le focus rectangulaire de Course demeure.
+
+Les cinq images échouent au critère strict : Accueil 46,251654 ; Circuit
+43,731757 ; Pilotage 36,487379 ; Conditions 44,952142 ; Pause 43,638350
+d'erreur moyenne RGB par canal sur 255. Les cinq valeurs baissent depuis
+.473, sans constituer une acceptation ou un pourcentage de fidélité. Les
+écarts de forêt, lumière, voiture, miniature, pneus et cockpit restent
+majeurs. Voir [RECEPTION.md](RECEPTION.md) pour le bilan et les limites.
+
+Les changements suivant ce reçu portent seulement sur la documentation.
+Le HTML capturé reste identifié par son empreinte ; aucune fusion, mise en
+production ou qualification Mac n'est réalisée dans ce lot.
+
 ## Suite
 
 Examiner les véritables captures, corriger les écarts visibles de cadrage, forme,
