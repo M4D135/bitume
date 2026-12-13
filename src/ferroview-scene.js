@@ -28,7 +28,7 @@
         const decor = B.decor.construire(e.data.circuit, { qualite:'low', organique:true, arbres:2600, vegetation:false,
           batiments:false, public:false, herbierWasm:false, matieres:false, decorCinema:true, horizon:'couloir', saison:'ete' });
         const ile = B.ferroviewGeometrie.ileCircuit(e.data.circuit, decor);
-        ile.presentation = B.ferroviewGeometrie.presentationCircuit(e.data.circuit, ile);
+        ile.presentation = B.ferroviewGeometrie.presentationCircuit(e.data.circuit, ile, decor);
         ile.stats.preparationMs = performance.now() - debut;
         self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer, ...['sol','tranche','route','bordures','socle'].map(n => ile.presentation[n].buffer)]);
       } catch (e) { self.postMessage({ erreur: String(e && e.message || e) }); }
@@ -147,9 +147,9 @@
     const cacheIles = new Map();
     let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
     let etatIle = { statut: 'attente', cache: 0 };
-    // Voiture d'exposition : le contrat existant du modèle garde le siège et
-    // le harnais, sans occupant. Cet état appartient uniquement à ce décor.
-    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: true } };
+    // Fusée du jeu, avec la pose assise fournie par le modèle natif. Cet état
+    // immobile appartient uniquement au décor ; aucune pose n'est reconstruite ici.
+    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
     function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
     doc?.addEventListener?.('visibilitychange', visibilite);
@@ -570,7 +570,9 @@
           liste.length = 0;
           if (!circuitVisible) {
             if (!modele && B.voiture) {
-              modele = B.voiture.modele({ couleur: [.82, .055, .025], seconde: [.90, .88, .78], casque: [.90, .85, .73], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
+              // La carrosserie et ses matériaux restent ceux de Fusée. La
+              // livrée ne demande que les pigments : coque claire, plaques rouges.
+              modele = B.voiture.modele({ couleur: [.90, .91, .92], seconde: [.82, .055, .025], casque: [.90, .91, .92], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
             }

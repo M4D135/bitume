@@ -95,7 +95,7 @@ await verifier('la présentation conserve sa source, raccorde les racines et gar
   assert.equal(createHash('sha256').update(JSON.stringify(ile)).digest('hex'), source);
   assert.equal(m.stats.sourceMetriqueConservee, true);
   assert.ok(m.stats.echelleAltitude >= 1 && m.stats.echelleAltitude <= 10);
-  assert.ok(m.stats.arbres > 0 && m.stats.arbres <= G.ILE_ARBRES);
+  assert.ok(m.stats.arbres > 0 && m.stats.arbres <= m.stats.budgetArbres);
   for (const nom of ['sol', 'tranche', 'route', 'bordures', 'socle']) assert.ok(m[nom].every(Number.isFinite), nom);
   assert.equal(m.sol.length, ile.sol.length); assert.equal(m.tranche.length, ile.tranche.length);
   assert.equal(m.route.length, G.SEGMENTS_TRACE * 2 * 18);
@@ -109,6 +109,43 @@ await verifier('la présentation conserve sa source, raccorde les racines et gar
     const z = (m.route[i + 2] + m.route[i + 8] + m.route[i + 14]) / 3;
     assert.ok(hauteurMiniature(m, x, z) <= y + 1e-5, 'aucune facette du talus ne couvre la route de présentation');
   }
+});
+
+await verifier('la forêt de présentation choisit dans les positions réelles, garde les proportions et réserve la chaussée', () => {
+  const decor = { lots: [{ objets: arbres }] }, source = createHash('sha256').update(JSON.stringify([ile, decor])).digest('hex');
+  const m = G.presentationCircuit(c, ile, decor), presents = new Map(), parPosition = new Map();
+  for (const a of arbres) parPosition.set(a.p[0].toFixed(7) + '/' + a.p[2].toFixed(7), a);
+  assert.equal(createHash('sha256').update(JSON.stringify([ile, decor])).digest('hex'), source, 'le terrain et le décor de course restent intacts');
+  assert.equal(m.stats.candidatsArbres, 200);
+  assert.ok(m.stats.arbres > ile.stats.arbres, 'la sélection n’est plus limitée aux 128 arbres déjà sous-échantillonnés');
+  assert.ok(m.stats.arbres <= 192 && m.arbres.length <= 192 * 3);
+  assert.equal(m.stats.finesseArbres, 1, 'les couronnes ne sont plus amincies dans le plan horizontal');
+  const distanceRoute = p => {
+    let d = Infinity;
+    for (let i = 0; i + 1 < m.points.length; i++) {
+      const a = m.points[i], b = m.points[i + 1], dx = b[0] - a[0], dz = b[2] - a[2];
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / (dx * dx + dz * dz || 1)));
+      d = Math.min(d, Math.hypot(p[0] - a[0] - dx * t, p[2] - a[2] - dz * t));
+    }
+    return d;
+  };
+  for (const a of m.arbres) {
+    const x = a.p[0] / ile.unite + ile.origine[0], z = a.p[2] / ile.unite + ile.origine[2];
+    const origine = parPosition.get(x.toFixed(7) + '/' + z.toFixed(7));
+    assert.ok(origine, 'aucune racine ajoutée ou déplacée dans X/Z');
+    proche(a.s[0] / origine.s[0], a.s[1] / origine.s[1], 1e-10);
+    proche(a.s[2] / origine.s[2], a.s[1] / origine.s[1], 1e-10);
+    proche(a.p[1] - a.s[1] / 2, hauteurMiniature(m, a.p[0], a.p[2]), 1e-6);
+    const distance = distanceRoute(a.p), rayon = .5 * Math.hypot(a.s[0], a.s[2]);
+    proche(distance, a.distanceChausseePresentation, 1e-8);
+    assert.ok(distance - rayon > m.stats.largeurChaussee * 1.21 / 2, 'le volume de la couronne reste hors de la chaussée');
+    const key = x.toFixed(7) + '/' + z.toFixed(7);
+    if (!presents.has(key)) presents.set(key, new Set());
+    assert.ok(!presents.get(key).has(a.shape), 'aucune partie d’arbre dessinée deux fois'); presents.get(key).add(a.shape);
+  }
+  assert.equal(presents.size, m.stats.arbres);
+  const repete = G.presentationCircuit(c, ile, decor);
+  assert.deepEqual(repete.arbres, m.arbres, 'sélection déterministe à sources identiques');
 });
 
 await verifier('le Worker réel traite les dix circuits sans course, réseau ou GPU ; leur chaussée reste dégagée', async () => {
@@ -134,7 +171,11 @@ await verifier('le Worker réel traite les dix circuits sans course, réseau ou 
       assert.ok(m.presentation, 'le Worker transfère la maquette séparément de sa topographie source');
       assert.equal(m.presentation.stats.sourceMetriqueConservee, true);
       if (definition.nom === 'Circuit des Longues Ombres') {
-        assert.ok(m.presentation.stats.arbres >= 80, 'la miniature forestière doit réellement porter ses arbres');
+        assert.ok(m.presentation.stats.arbres >= 128 && m.presentation.stats.arbres <= 192, 'la miniature forestière retient davantage de positions réelles lisibles');
+        assert.ok(m.presentation.stats.candidatsArbres > 128, 'le Worker transmet le décor complet à la présentation');
+        assert.equal(m.presentation.stats.finesseArbres, 1);
+        assert.ok(m.presentation.stats.trianglesArbres > 0 && m.presentation.stats.trianglesArbres <= 2400000);
+        assert.equal(m.presentation.stats.formesArbresInconnues, 0, 'le budget compte les maillages botaniques réellement utilisés');
         assert.ok(m.presentation.stats.hauteurArbresMax > .03, 'les houppiers doivent dépasser le détail sous-pixel');
         assert.ok(m.presentation.stats.echelleAltitude > 4, 'le relief de présentation est explicitement accentué');
         assert.ok(m.presentation.stats.largeurChaussee > .018, 'la piste de présentation reste lisible');

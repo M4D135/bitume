@@ -32,7 +32,11 @@ Construction locale : **0.2.476**, 20 085 458 octets, 5 466 145 compressés, SHA
 
 Contrôles locaux : 16 géométrie/projection/cycle, 4 UI, 7 île/Worker, 10 pneus, 8 décor, 4 livrée. Une intégration supplémentaire des modules réels vérifie le catalogue de formes et les tailles d’uploads sur trois vues, avec 112 formes privées réservées. Les 35 modules verrouillés restent identiques. La livrée ajoute deux formes de 1 676 triangles au registre ; le remplacement de la coque ajoute 112 triangles et une instance au véhicule. Les roues plus détaillées ajoutent 11 520 triangles au modèle exposé.
 
-Résultats du parcours et de la comparaison : **à recevoir sur le commit matérialisé**. Les captures ne devront pas être attribuées au simple commit source de publication.
+Réception du HTML `33701803544fb7aabc14cdd3d7b6f88a52e0c14a`, run [49157215844](https://github.com/M4D135/bitume/actions/runs/49157215844), artefact 16695056033 : **5 PNG valides, 85/85 contrôles fonctionnels réussis**. Capture totale 736,17 s. Les quatre menus sont en Auto, Pause en Légère, Native partout. Pause : physique figée 43,94 s et deux dessins overlay, changement de pneus et reprise vérifiés. Intégrité ZIP, arbre et empreinte HTML conformes ; le HTML distant a aussi été relu séparément et comparé à la construction locale.
+
+La comparaison stricte, recalculée indépendamment, refuse encore les cinq vues (`different_rgb`). Elle est la seule étape CI en échec. Aucun résultat de performance matérielle : ces captures utilisent SwiftShader. Claude rapporte séparément six suites et cinq captures réussies sur Apple Metal après fusion expérimentale avec FERRO 0.3.65, mais relève lumière et matériaux trop sombres.
+
+La partition rouge/blanc de carrosserie de cette étape est retirée dans 0.2.477 à la demande de David et Claude. Cette capture ne représente donc pas la livrée finale de la Fusée.
 
 ## Limites connues avant capture
 
