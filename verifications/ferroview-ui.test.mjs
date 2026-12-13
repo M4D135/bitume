@@ -73,6 +73,9 @@ function page() {
   taille(1672, 941);
   for (const id of ['titre', 'preparation', 'reglages', 'pause']) jeu.append(element('section', id));
   doc.getElementById('pause').append(element('div', 'pneus-stands'));
+  for (const [id, texte] of [['b-reprendre', 'Reprendre'], ['pause-vers-stands', 'Stratégie de stand'], ['pause-vers-options', 'Options de séance']]) {
+    const bouton = element('button', id); bouton.textContent = texte; doc.getElementById('pause').append(bouton);
+  }
   const preparation = doc.getElementById('preparation'), piste = element('div', 'p-piste');
   preparation.append(piste);
   for (const id of ['p-piste', 'p-conditions', 'p-pilotes', 'p-bilan']) {
@@ -117,6 +120,30 @@ verifier('l’étape, son action suivante et le gel du tracé utilisent les vrai
   api.update({ ecran: 'preparation', etape: 0 });
   assert.equal(p.jeu.dataset.fvTraceFigee, 'non');
   assert.equal(api.panels().find(x => x.id === 'fv-rotation-poignee').state.active, false);
+  api.dispose();
+});
+
+verifier('les actions principales sont décrites sans fabriquer un focus ou une sélection', () => {
+  const p = page(), api = UI.installer(p.jeu, { actif: true });
+  const principales = ['b-depart', 'b-suivant'];
+  for (const etat of [{ ecran: 'preparation', etape: 0 }, { ecran: 'preparation', etape: 3 }, { ecran: 'pause', pagePause: 'stands' }]) {
+    api.update(etat);
+    assert.deepEqual(api.panels().filter(x => x.primary).map(x => x.id).sort(), principales);
+    for (const id of principales) {
+      const panneau = api.panels().find(x => x.id === id);
+      assert.equal(panneau.element, p.$(id));
+      assert.equal(panneau.state.active, false);
+      assert.equal(panneau.state.focus, false);
+      assert.equal(p.$(id).hasAttribute('aria-selected'), false);
+    }
+  }
+  p.doc.activeElement = p.$('pause-vers-stands');
+  const secondaire = api.panels().find(x => x.id === 'pause-vers-stands');
+  assert.equal(secondaire.state.focus, true); assert.equal(secondaire.primary, false);
+  const reprendre = api.panels().find(x => x.id === 'b-reprendre');
+  assert.equal(reprendre.primary, false, 'Reprendre reste sans accent primaire sur la page Stratégie');
+  assert.equal(reprendre.state.active, false); assert.equal(reprendre.state.focus, false);
+  assert.equal(p.$('b-reprendre').textContent, 'Reprendre');
   api.dispose();
 });
 

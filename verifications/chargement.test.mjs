@@ -19,6 +19,7 @@ function section(debut, fin) {
 const ligne = re => { const m = source.match(re); assert.ok(m, 'ligne réelle de jeu.js : ' + re); return m[0]; };
 let controles = 0;
 const verifier = (nom, f) => { f(); controles++; console.log('ok ' + nom); };
+const verifierAsync = async (nom, f) => { await f(); controles++; console.log('ok ' + nom); };
 
 const fabrique = new Function('B', [
   ligne(/^  const DT = [^\n]+;/m),
@@ -166,6 +167,171 @@ verifier('machine lente : la chauffe se resserre sur le palier courant et ses vo
   const code = section('  async function imagesDeChauffe(', '  async function chaufferCode(');
   assert.ok(code.includes('if (machineLente()) return { n, lent: true };') && code.includes('> IMAGE_LENTE') && code.includes('prepa.lente = true'));
   assert.ok(ligne(/^  const machineLente = [^\n]+;/m).includes('dureeImage > IMAGE_LENTE'));
+});
+
+// Exécuter les fonctions de production avec des soumissions observables : les images, les variantes et leur
+// attente restent de vrais appels de jeu.js ; ces doublures ne prétendent pas compiler FERRO dans Node.
+function chauffeObservee(adaptateur, { lente = false, fragile = false } = {}) {
+  const appels = [], prewarms = [], registre = { rendu: new Set(), retro: new Set() };
+  const camera = { pos: [0, 0, 0] }, S = { type: 'course', course: { mode: 'course', joueur: {} }, sortie: [], tardives: { n: 0, sousVoile: 0 } };
+  const moteur = nom => ({ gpu: { adapter: adaptateur },
+    prewarm: async (cam, liste, fx, options) => { appels.push('prewarm:' + nom); prewarms.push(options); },
+    draw: () => appels.push('draw:' + nom) });
+  const rendu = moteur('principal'), miroir = moteur('retro');
+  const environnement = {
+    rendu, retro: { rendu: miroir, j1: null, j2: null }, scene: { c: {}, ombre: {}, chauffe: registre },
+    prepa: { lente, chaud: new Set() }, dureeImage: 16, contexteFragile: fragile, performance: { now: () => 0 },
+    etatChauffe: () => registre,
+    aChauffer: (seance, voisins) => { appels.push('variantes:' + voisins); return { manque: [['principal', {}]], manqueR: [['retro', {}]] }; },
+    rendreImage: seance => { appels.push('image'); seance.camera = camera; return camera; },
+    listeChauffe: (seance, cam, liste) => { appels.push('liste'); return liste; },
+    fxVariante: () => ({}), reserveFlux: () => ({ dynamic: 2, overlay: 0, effects: 8 }),
+    attendreGPU: async m => { appels.push('gpu:' + (m === rendu ? 'principal' : 'retro')); },
+    tampons: { poses: [{ x: 0, y: 0, z: 0, cap: 0 }] }, porteeGlace: () => 400, horlogeReelle: 0, publicVisible: false,
+    profilDe: () => ({ secondaires: { retroviseurs: { hz: 30 } } }), glacesVives: () => false,
+    majMeteo: () => ({}), rendreVue: (seance, voiture, vue) => appels.push('vue:' + vue), VUES_COURSE: ['cockpit'],
+    pisteDe: () => 'sec', varianteDe: () => ({}),
+    courseJetable: (seance, secondes) => {
+      assert.equal(seance, S); assert.equal(secondes, 2.5); appels.push('simulation');
+      return { avancer: () => true, dessiner: () => appels.push('effets'), liberer: () => appels.push('liberer'), rapport: { pas: 300 } };
+    },
+  };
+  const code = [ligne(/^  const IMAGE_LENTE = [^\n]+;/m),
+    section('  function adaptateurLogiciel(', '  // Ce qui manque'),
+    section('  async function chaufferRendu(', '  // ---------------------------------------------------------------- chauffe du code'),
+    section('  async function imagesDeChauffe(', '  // ---------------------------------------------------------------- voile'),
+    'return { adaptateurLogiciel, machineLente, chaufferRendu, chaufferCode };'].join('\n');
+  return { ...new Function(...Object.keys(environnement), code)(...Object.values(environnement)),
+    environnement, appels, prewarms, registre, S };
+}
+
+verifier('adaptateur logiciel : identifier le périphérique réel sans classer les matériels inconnus comme logiciels', () => {
+  for (const adaptateur of [
+    { isFallbackAdapter: true }, { info: { isFallbackAdapter: true } },
+    { info: { vendor: 'SwiftShader' } }, { info: { architecture: 'swiftshader' } },
+    { info: { description: 'Mesa llvmpipe (LLVM 18)' } }, { info: { description: 'Mesa lavapipe' } },
+  ]) {
+    const h = chauffeObservee(adaptateur);
+    assert.equal(h.adaptateurLogiciel(), true); assert.equal(h.machineLente(), true);
+    assert.equal(h.environnement.prepa.lente, false, 'la détection ne falsifie pas une mesure de durée');
+  }
+  for (const adaptateur of [undefined, {}, { isFallbackAdapter: 'true' }, { info: { isFallbackAdapter: 1 } },
+    { info: { vendor: 'nvidia', architecture: 'blackwell', description: 'NVIDIA GeForce RTX' } },
+    { info: { vendor: 'apple', description: 'Apple M5' } }, { info: { description: 'software non identifié' } }]) {
+    const h = chauffeObservee(adaptateur);
+    assert.equal(h.adaptateurLogiciel(), false); assert.equal(h.machineLente(), false);
+  }
+  assert.equal(chauffeObservee({}, { lente: true }).machineLente(), true, 'mesure lente matérielle conservée');
+});
+
+await verifierAsync('logiciel : aucune variante ni image spéculative, simulation jetable CPU conservée', async () => {
+  const h = chauffeObservee({ info: { architecture: 'swiftshader' } });
+  const r = await h.chaufferRendu(h.S, async () => {}, false);
+  assert.equal(r.saute, 'adaptateur-logiciel'); assert.equal(r.voisins, true);
+  assert.equal(r.prewarm, false); assert.equal(r.variantes + r.retro, 0);
+  assert.deepEqual(h.appels, [], 'aucune soumission ni recherche de variantes à chauffer');
+  assert.equal(h.registre.rendu.size + h.registre.retro.size, 0, 'aucune variante déclarée chaude');
+  assert.equal(h.S.camera, undefined, 'aucune caméra héritée pour masquer un fallback de rendu');
+  const code = await h.chaufferCode(h.S, async () => {}, {});
+  assert.equal(code.images, 0); assert.equal(code.lent, true); assert.equal(code.simulation.pas, 300);
+  assert.deepEqual(h.appels, ['simulation', 'liberer'], 'la chauffe CPU ne soumet pas son image de secours');
+});
+
+await verifierAsync('matériel : chauffe des deux moteurs et chemins rapide, lent et fragile conservés', async () => {
+  for (const synchrone of [false, true]) {
+    const h = chauffeObservee({ info: { vendor: 'nvidia' } });
+    const r = await h.chaufferRendu(h.S, async () => {}, synchrone);
+    assert.equal(r.saute, undefined); assert.equal(r.voisins, false);
+    assert.deepEqual(h.appels, synchrone
+      ? ['variantes:false', 'image', 'liste', 'draw:principal', 'liste', 'draw:retro']
+      : ['variantes:false', 'image', 'liste', 'prewarm:principal', 'gpu:principal', 'liste', 'prewarm:retro', 'gpu:retro']);
+    assert.deepEqual([...h.registre.rendu], ['principal']); assert.deepEqual([...h.registre.retro], ['retro']);
+    for (const options of h.prewarms) assert.equal(options.allShapes, true, 'contrat FERRO matériel conservé');
+  }
+  const rapide = chauffeObservee({ info: { vendor: 'apple' } });
+  const r = await rapide.chaufferCode(rapide.S, async () => {}, {});
+  assert.equal(r.lent, false); assert.equal(r.images, 3);
+  assert.deepEqual(rapide.appels, ['image', 'gpu:principal', 'vue:cockpit', 'vue:tele', 'simulation', 'liste', 'effets', 'draw:principal', 'gpu:principal', 'liberer']);
+  const lent = chauffeObservee({}, { lente: true });
+  await lent.chaufferCode(lent.S, async () => {}, {});
+  assert.deepEqual(lent.appels, ['simulation', 'image', 'liste', 'effets', 'liberer'], 'fallback matériel lent existant conservé');
+  const fragile = chauffeObservee({}, { fragile: true });
+  assert.equal((await fragile.chaufferRendu(fragile.S, async () => {}, false)).saute, 'navigateur');
+  assert.deepEqual(fragile.appels, []);
+});
+
+function preparationObservee() {
+  const h = chauffeObservee({ isFallbackAdapter: true }), evenements = [];
+  const textesErreur = { h2: {}, p: {} }, autresEcrans = [{ hidden: false, inert: false }];
+  const erreurVisible = { hidden: true, querySelector: nom => textesErreur[nom], append: bouton => { erreurVisible.bouton = bouton; } };
+  const e = { ...h.environnement, ecran: 'preparation', ferroviewScene: null, contexteRenduPerdu: false,
+    ANNULE: Symbol('annule'), erreurPhysique: Symbol('physique'), son: null, resolutionDifferee: false,
+    ETATS_GLACES: [], GRAINE_JETABLE: 123, session: null, imageDemandee: 37, avalerJusque: 42,
+    B: { saisons: { normaliser: x => x }, cadence: { periode: () => 16 },
+      navigationMenu: { fermerSaisie: () => evenements.push('fermer-saisie') } },
+    document: { querySelector: () => ({ textContent: 'test' }), hidden: false,
+      createElement: nom => { assert.equal(nom, 'button'); return { addEventListener: () => {}, focus: () => evenements.push('focus-erreur') }; } },
+    jeu: { dataset: {}, children: [erreurVisible, ...autresEcrans] }, $: nom => { assert.equal(nom, 'erreur'); return erreurVisible; },
+    cancelAnimationFrame: id => { assert.equal(id, 37); evenements.push('raf-annule'); },
+    console: { error: () => evenements.push('erreur-console') }, adaptateurLogiciel: h.adaptateurLogiciel,
+    window: { FPhysX: { isReady: () => true } }, CATALOGUE: [{ id: 'foret', graine: 1 }],
+    conditionsDuDepart: () => ({ saison: 'automne' }), sceneEnPlace: () => true, glacesPossibles: () => false,
+    attendreImage: async () => {}, clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
+    lancer: () => { e.session = h.S; return h.S; }, prechargerSeance: () => [], figerVues: () => [], graine32: () => () => .5,
+    cleCode: type => type + ':sec', chaufferRendu: h.chaufferRendu, chaufferCode: h.chaufferCode,
+    majVoile: nom => { e.prepa.etape = nom; evenements.push(nom); },
+    aller: nom => { e.ecran = nom; evenements.push(nom); }, leverVoile: () => evenements.push('lever'),
+  };
+  Object.assign(e.prepa, { jeton: 0, periode: 16 });
+  for (const nom of ['restaurerReference', 'rendreVues', 'bloquerEntrees', 'oublierIntervalle',
+    'montrerVoile', 'preparerTunnel', 'majHudLocaux', 'tiedirVoile']) e[nom] = () => {};
+  for (const nom of ['annulerConditions', 'fermerLiaisonSalon', 'suspendreAnnoncesVirages', 'arreterManettes'])
+    e[nom] = () => evenements.push(nom);
+  const preparer = new Function('env', 'with (env) { ' +
+    section('  function annulerPreparation(', '  function abandonnerPreparation(') +
+    section('  function erreur(', '  // Une détection par version') +
+    section('  async function preparerSeance(', '  function lancerVitrine(') + '; return preparerSeance; }')(e);
+  return { h, e, evenements, preparer, erreurVisible, autresEcrans, textesErreur };
+}
+
+await verifierAsync('logiciel : la vraie première image termine sa file GPU avant de montrer la course', async () => {
+  const { h, e, evenements, preparer } = preparationObservee();
+  let finirGPU, atteindreGPU, fini = false;
+  const fileGPU = new Promise(resolve => { finirGPU = resolve; });
+  const attenteAtteinte = new Promise(resolve => { atteindreGPU = resolve; });
+  e.attendreGPU = async m => { assert.equal(m, e.rendu); evenements.push('gpu-attente'); atteindreGPU(); await fileGPU; evenements.push('gpu-termine'); };
+  const lancement = preparer('course', 0, null, { saison: 'automne' }).then(r => { fini = true; return r; });
+  await Promise.race([attenteAtteinte, lancement.then(() => { throw Error('La première image doit attendre le GPU'); })]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(fini, false); assert.equal(e.ecran, 'preparation');
+  assert.equal(e.prepa.enCours, true); assert.equal(e.prepa.voile, true); assert.equal(e.prepa.etape, 'image');
+  assert.deepEqual(h.appels, ['simulation', 'liberer', 'image'], 'exactement la vraie image de la séance, après la chauffe CPU');
+  assert.ok(!evenements.includes('course') && !evenements.includes('lever'));
+  finirGPU();
+  const rapport = await lancement;
+  assert.equal(rapport.erreur, undefined); assert.equal(rapport.rendu.saute, 'adaptateur-logiciel');
+  assert.equal(e.ecran, 'course'); assert.equal(e.prepa.enCours, false); assert.equal(e.prepa.voile, false);
+  assert.ok(evenements.indexOf('gpu-termine') < evenements.indexOf('course'));
+  assert.ok(evenements.indexOf('course') < evenements.indexOf('lever'));
+});
+
+for (const panne of ['dessin', 'file GPU']) await verifierAsync('logiciel : échec final (' + panne + '), écran d’erreur et nettoyage sans course', async () => {
+  const { h, e, evenements, preparer, erreurVisible, autresEcrans, textesErreur } = preparationObservee();
+  const temoin = new Error('Échec témoin : ' + panne);
+  if (panne === 'dessin') e.rendreImage = () => { h.appels.push('image'); throw temoin; };
+  else e.attendreGPU = async () => { evenements.push('gpu-rejet'); throw temoin; };
+  const rapport = await preparer('course', 0, null, { saison: 'automne' });
+  assert.equal(rapport.erreur, temoin.message); assert.equal(rapport.rendu.saute, 'adaptateur-logiciel');
+  assert.equal(e.ecran, 'erreur'); assert.equal(e.jeu.dataset.ecran, 'erreur');
+  assert.equal(e.prepa.enCours, false); assert.equal(e.prepa.voile, false); assert.equal(e.prepa.rapport, null);
+  assert.equal(e.prepa.dernier, rapport); assert.equal(e.imageDemandee, null);
+  assert.equal(erreurVisible.hidden, false); assert.equal(textesErreur.p.textContent, temoin.message);
+  assert.equal(erreurVisible.bouton.textContent, 'Relancer le jeu');
+  assert.ok(autresEcrans.every(el => el.hidden && el.inert), 'aucun autre écran ni contrôle actif');
+  for (const nom of ['raf-annule', 'fermer-saisie', 'focus-erreur', 'annulerConditions', 'fermerLiaisonSalon', 'suspendreAnnoncesVirages', 'arreterManettes'])
+    assert.ok(evenements.includes(nom), 'gestion d’erreur réelle : ' + nom);
+  assert.ok(!evenements.includes('course') && !evenements.includes('lever'), 'aucun rattrapage vers la course');
+  assert.deepEqual(h.appels, ['simulation', 'liberer', 'image'], 'aucune image spéculative ni seconde tentative');
 });
 
 verifier('sous le voile, la boucle ne simule ni ne dessine ; les étapes suivent l’ordre affiché', () => {

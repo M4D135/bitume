@@ -202,7 +202,7 @@
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
     for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
     for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
-    for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
+    for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet, primary: id === 'b-suivant' || id === 'b-depart' });
     // Le gel du tracé est un interrupteur, pas une carte sous toute la phrase.
     // Les deux volumes sont voisins du bouton : menuArcade garde le droit de
     // réécrire son texte sans détruire le rail ou la poignée de présentation.
@@ -405,7 +405,7 @@
           spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
         resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
           width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
-          points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 12),
+          points, tyre: spec.tyre, layer, primary: spec.primary === true, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 12),
           state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });
       }

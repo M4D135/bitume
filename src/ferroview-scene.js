@@ -309,15 +309,18 @@
     }
     function ajouterPanneau(p, renderer, camera, v, liste, pause) {
       const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
+      const principal = p.primary === true, accentue = choisi || principal, lumineux = accentue || survole;
       const profondeur = profondeurPanneau(p, pause);
       const f = geometrie.cadre(p, camera, v, profondeur);
       const epaisseur = Math.max(3, Math.min(20, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
-      const contour = 1.4 * f.unite;
+      // Le cœur lumineux reste lisible lorsque le profil du joueur coupe le halo.
+      // Les supports ordinaires conservent leur liseré discret.
+      const contour = (lumineux ? 3 : 1.4) * f.unite;
       const devant = f.matrice[2];
       liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
-        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 1.2 : survole ? .65 : .04, overlay: true, outdoor: true, surface: 'object' });
+        mat: 0, color: lumineux ? COULEURS.ambre : COULEURS.bord, emissive: accentue ? 3.5 : survole ? 2 : .04, overlay: true, outdoor: true, surface: 'object' });
       liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
-        color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+        color: lumineux ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -515,7 +518,7 @@
           prendre(renderer, etat);
           cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
             etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
-            elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.element?.value])]);
+            elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), p.primary === true, p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
           // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
           if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;

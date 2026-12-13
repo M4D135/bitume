@@ -109,6 +109,7 @@ jobs:
           node verifications/ferroview-geometrie.test.mjs > qualification-ferroview/geometrie.log
           node verifications/ferroview-ile.test.mjs > qualification-ferroview/ile.log
           node verifications/ferroview-ui.test.mjs > qualification-ferroview/ui.log
+          node verifications/chargement.test.mjs > qualification-ferroview/chargement.log
           python3 tools/qualification/ferroview-comparer.py --self-test > qualification-ferroview/comparateur-autotest.log
       - name: Capturer les cinq écrans du vrai runtime
         id: captures

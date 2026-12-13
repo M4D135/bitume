@@ -42,4 +42,6 @@ La passe réelle `49140739257` confirme le relief, la chaussée et les arbres vi
 
 La reprise suivante ajoute le support continu des onglets, abaisse le pied Circuit et invalide correctement les tampons lorsqu’un renderer est remplacé ou lorsqu’on revient à une île en cache. Le cadrage utilise les vrais sommets du terrain, qui remplacent les coins fictifs d’une boîte globale responsable du décentrage. Les arbres du fond sont replacés pour garder leurs couronnes dans les deux caméras de menu ; leur niveau de détail dépend de leur taille projetée. Le banc utilise désormais la qualité Fine fixe et consigne les étapes natives du chargement de course. Les résultats sont suivis dans [RECEPTION.md](RECEPTION.md).
 
-Contrôles locaux : 13 géométrie, 9 île (Worker réel sur les dix circuits), 4 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. Les verdicts visuels restent séparés.
+La troisième passe confirme ces changements sur quatre images. Elle localise l’attente restante à « Chauffe de l’image », après la création de séance. Une correction de l’adaptation au rendu logiciel et un accent lumineux plus visible des actions principales sont préparés pour la passe suivante. Le contrôle de chargement rejoint la CI.
+
+Contrôles locaux : 13 géométrie, 9 île (Worker réel sur les dix circuits), 5 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. Les verdicts visuels restent séparés.

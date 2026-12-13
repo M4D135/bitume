@@ -350,12 +350,12 @@ async function executer(options) {
     assert.equal(await loc.evaluate(el => document.activeElement === el), true, 'Le vrai contrôle doit recevoir le focus clavier.');
     await page.keyboard.press(touche);
   };
-  const pngBrut = async (chemin, attendreGPU = true) => {
+  const pngBrut = async (chemin, attendreGPU = true, delaiCapture = options.timeout) => {
     // Attendre les commandes réellement soumises, sans avancer la scène.
     // L'image d'échec reste un diagnostic : elle doit aussi pouvoir montrer un
     // écran d'erreur après une perte de device ou une file qui ne termine pas.
     if (attendreGPU) await borner(page.evaluate(() => window.BITUME_JEU?.rendu?.gpu?.device?.queue?.onSubmittedWorkDone()), 'Fin de la file GPU');
-    const resultat = await borner(devtools.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false }), 'Capture du compositeur');
+    const resultat = await borner(devtools.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false }), 'Capture du compositeur', delaiCapture);
     const png = Buffer.from(resultat.data, 'base64');
     await writeFile(chemin, png);
     return png;
@@ -677,7 +677,7 @@ async function executer(options) {
     if (page && !page.isClosed()) {
       try { rapport.diagnostic_demarrage = await page.evaluate(observerDemarrage); } catch {}
       try { rapport.etat_echec = await page.evaluate(observer); rapport.backend_observe ||= rapport.etat_echec.backend; } catch {}
-      try { const png = await pngBrut(join(options.sortie, 'echec-diagnostic.png'), false); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false, file_gpu_attendue: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
+      try { const png = await pngBrut(join(options.sortie, 'echec-diagnostic.png'), false, Math.min(15000, options.timeout)); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false, file_gpu_attendue: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
     }
   } finally {
     if (page && !page.isClosed()) {

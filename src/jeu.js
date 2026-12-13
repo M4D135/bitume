@@ -8302,9 +8302,15 @@
   function etatChauffe() { return scene.chauffe || (scene.chauffe = { rendu: new Set(), retro: new Set() }); }
   // Une image de régime au-delà de 50 ms (rendu logiciel, processeur graphique très modeste) : chaque variante chauffée
   // y coûte une image complète, et la chauffe du code ne s'y verrait pas. Mesuré par la boucle des menus avant la
-  // préparation, ou par la chauffe du code d'une préparation précédente.
+  // préparation, ou par la chauffe du code d'une préparation précédente. Un adaptateur logiciel est connu avant
+  // cette première mesure : les menus opaques n'alimentent pas nécessairement dureeImage.
   const IMAGE_LENTE = 50;
-  const machineLente = () => prepa.lente || dureeImage > IMAGE_LENTE;
+  function adaptateurLogiciel(moteur = rendu) {
+    const adaptateur = moteur?.gpu?.adapter, info = adaptateur?.info;
+    return adaptateur?.isFallbackAdapter === true || info?.isFallbackAdapter === true ||
+      /swiftshader|llvmpipe|lavapipe/i.test([info?.vendor, info?.architecture, info?.description].filter(Boolean).join(' '));
+  }
+  const machineLente = () => adaptateurLogiciel() || prepa.lente || dureeImage > IMAGE_LENTE;
   // Ce qui manque au registre de la scène pour cette séance, sur les deux moteurs : la préparation s'en sert pour
   // choisir le voile (rien ne manque : fondu court) et la chauffe pour savoir quoi dessiner.
   function aChauffer(S, voisins = machineLente()) {
@@ -8343,6 +8349,10 @@
   }
   async function chaufferRendu(S, suite, synchrone, alpha = 0) {
     const t0 = performance.now(), E = etatChauffe(), voisins = machineLente(), r = { variantes: 0, retro: 0, prewarm: false, voisins, ms: 0 };
+    // Sur un adaptateur logiciel, soumettre toutes les variantes et formes spéculatives peut immobiliser la
+    // préparation pendant plusieurs minutes. Elles se compilent à leur usage ; la première vraie image et son
+    // attente GPU restent obligatoires dans preparerSeance, avec le profil choisi par le joueur.
+    if (adaptateurLogiciel()) { r.saute = 'adaptateur-logiciel'; r.ms = +(performance.now() - t0).toFixed(1); return r; }
     // Safari : préparer d'un bloc toutes les variantes de rendu y prend plusieurs secondes, et le navigateur coupe alors
     // les contextes graphiques (mesuré le 19/11/2026 sur Safari 27.2 : étape de 5,9 s, puis les deux toiles perdues,
     // image noire ou course qui ne part pas). Les variantes s'y compilent donc à leur premier usage, comme avant le
@@ -8456,9 +8466,14 @@
         while (!J.avancer(40)) { await attendreGPU(rendu); await suite(); }
         // ses effets passent par le vrai chemin de dessin, avec les témoins, puis par le moteur (pas sur une machine
         // lente : leurs programmes sont déjà compilés par la chauffe du rendu, seul leur code de dessin restait froid)
-        const cam = S.camera || rendreImage(S, 0, 0), liste = listeChauffe(S, cam, S.sortie);
-        J.dessiner(liste, cam.pos);
-        if (!r.lent) { rendu.draw(cam, liste, fxVariante(S, varianteDe(profilDe(S), false, false), cam)); await attendreGPU(rendu); }
+        // Si la chauffe du rendu a été différée sur logiciel, S.camera peut manquer : son fallback rendrait alors
+        // une image spéculative malgré imagesDeChauffe. La simulation jetable reste CPU ; seule l'image finale de
+        // preparerSeance soumet la scène sur cet adaptateur. Les chemins matériels restent inchangés.
+        if (!adaptateurLogiciel()) {
+          const cam = S.camera || rendreImage(S, 0, 0), liste = listeChauffe(S, cam, S.sortie);
+          J.dessiner(liste, cam.pos);
+          if (!r.lent) { rendu.draw(cam, liste, fxVariante(S, varianteDe(profilDe(S), false, false), cam)); await attendreGPU(rendu); }
+        }
         prepa.chaud.add(cle);
         r.simulation = J.rapport;
       } finally { J.liberer(); }
@@ -8752,6 +8767,10 @@
       R.erreur = String(e && e.message || e);
       if (jeton === prepa.jeton) {
         if (e === erreurPhysique) erreur('Le moteur physique n’a pas pu démarrer', R.erreur);
+        // Sans chauffe spéculative, une image ou une attente GPU échouée ne peut pas servir de première image.
+        // L'écran d'erreur annule la préparation sans lever le voile vers la course. Le rattrapage matériel
+        // historique reste inchangé ; sa validation en cas d'erreur ne fait pas partie de ce chemin logiciel.
+        else if (S && session === S && adaptateurLogiciel()) erreur('La préparation du rendu a échoué', R.erreur);
         else if (S && session === S) { try { return terminer(); } catch (f) { console.error(f); abandonnerPreparation(); } }
         else abandonnerPreparation();
       }
