@@ -336,7 +336,10 @@
       // repère, mêmes sommets et normales, sans peau supplémentaire ni décalage.
       // Un catalogue partiel conserve le modèle entier, jamais un pneu troué.
       if (parties.every(partie => partie?.nom && partie.tri?.length)) {
-        for (let j = 0; j < parties.length; j++) liste.push({ ...rendu, shape: parties[j].nom, color: TEINTES_PNEUS[j] });
+        // Sur le slick neuf, les zones du roulement gardent un même pigment :
+        // leurs grandes facettes de couleur ne doivent pas imiter une sculpture.
+        for (let j = 0; j < parties.length; j++) liste.push({ ...rendu, shape: parties[j].nom,
+          color: TEINTES_PNEUS[type === 'slicks' && j > 0 ? 2 : j] });
       } else liste.push({ ...rendu, shape: forme.nom, color: COULEURS.pneu });
     }
     function ajouterTrace(p, renderer, camera, v, liste, circuit) {

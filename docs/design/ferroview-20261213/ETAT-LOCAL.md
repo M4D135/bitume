@@ -1,9 +1,11 @@
 # FerroView — état local et qualification en attente
 
-**Reprise courante : candidat contraste 0.2.474 après la pose de 0.2.473, sur la branche
+**Reprise courante : candidat Slicks 0.2.475 après la réception de 0.2.474, sur la branche
 de test `agent/ferroview-menus-suite-7fa23c64`.** Matière caoutchouc, cadrage des vrais
 sommets, sélection déléguée aux labels et teintes des partitions existantes ;
-16 contrôles géométriques passent. Les nouvelles images doivent confirmer la lisibilité.
+16 contrôles géométriques passent. Les captures de 0.2.474 confirment la lisibilité,
+mais révèlent des plages polygonales sur Slicks. Le nouveau candidat les retire ;
+ses images restent requises pour le confirmer.
 Le rapport `rapports/05-pneus/RAPPORT.md` porte ce candidat et sa réception à venir.
 Les états historiques ci-dessous restent datés par leurs commits.
 
