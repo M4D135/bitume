@@ -64,7 +64,8 @@ test('les quatre flammes partent des embouchures ouvertes, supérieures plus gro
 test('aile avant et arrière ont des profils de volume fini dans les bornes physiques conservées',()=>{
  for(const nom of ['aileron-avant','derives-avant','aileron-arriere','derives-arriere']){
   const tris=mesh(nom),p=tris.flat();assert(tris.length>20);
-  assert(p.every(v=>v.every(Number.isFinite)&&v[0]>=-2.231&&v[0]<=2.301&&v[1]>.04&&v[1]<1.02));
+  // Mission lot 2 : l'arête basse des dérives avant est à y .040 (4 cm au-dessus du sol) — borne >= .04.
+  assert(p.every(v=>v.every(Number.isFinite)&&v[0]>=-2.231&&v[0]<=2.301&&v[1]>=.04&&v[1]<1.02));
   assert(Math.max(...p.map(v=>v[2]))>0.6&&Math.min(...p.map(v=>v[2]))<-.6);
  }
  assert.deepEqual(V.ROUES.map(w=>w.x),[1.35,1.35,-1.35,-1.35]);

@@ -892,13 +892,33 @@
       for (let j = 11; j >= 1; j--) { const t = j / 12; p.push([x - corde * t, y + pente * t - epaisseur * .45 * Math.sin(Math.PI * t) ** .65]); }
       return p;
     };
-    // Aileron avant bi-plan (plan principal profilé + flap supérieur cambré) + 2 mâts profilés sous le nez.
-    const aileAvant = plaque(profilAile(2.30, .112, .25, .024, .013), -.81, .81)
-      .concat(plaque(profilAile(2.04, .144, .16, .062, .010), -.80, .80))
-      .concat(deuxCotes(plaque([[2.14, .125], [1.96, .148], [1.98, .225], [2.11, .215]], .072, .086)));
-    const derivesAvant = deuxCotes(plaque([[1.90, .068], [2.30, .068], [2.30, .155], [2.21, .225], [1.93, .238], [1.90, .195]], .805, .820));
+    // Aile avant bi-plan sans mâts (mission, lot 2) : deux demi-plans du flanc du nez au bord d'attaque
+    // (x 2,27, z intérieur moins 1 cm) jusqu'à |z| = .955, entrant dans les flancs ; flap au-dessus du
+    // plan principal, fente mesurée 21,5 mm avec ces cotes exactes (fourchette annoncée 12–20, écart
+    // consigné au RAPPORT) ; dérives basses devant / hautes derrière en |z| .955–.972, coins adoucis ;
+    // liseré d'arête haute en tube r .005.
+    const zAile = C.profil(S_GOUTTE)(2.27).l - .01;
+    const aileAvant = deuxCotes(plaque(profilAile(2.27, .070, .28, .022, .014), zAile, .955))
+      .concat(deuxCotes(plaque(profilAile(2.02, .118, .17, .066, .010), zAile, .955)));
+    const arrondi = (contour, r, seg) => contour.map((p, i) => {
+      const a = contour[(i + contour.length - 1) % contour.length], b = contour[(i + 1) % contour.length], pts = [];
+      const la = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1, lb = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
+      const t1 = [p[0] + (a[0] - p[0]) / la * r, p[1] + (a[1] - p[1]) / la * r];
+      const t2 = [p[0] + (b[0] - p[0]) / lb * r, p[1] + (b[1] - p[1]) / lb * r];
+      for (let j = 1; j <= seg; j++) { const t = j / (seg + 1), w = (1 - t) * (1 - t), q = 2 * (1 - t) * t, e = t * t;
+        pts.push([w * t1[0] + q * p[0] + e * t2[0], w * t1[1] + q * p[1] + e * t2[1]]); }
+      return [t1, ...pts, t2];
+    }).flat();
+    const derivesAvant = deuxCotes(plaque(arrondi([[2.30, .040], [2.30, .110], [1.90, .318], [1.845, .330], [1.835, .300], [1.835, .040]], .012, 3), .955, .972));
     forme('aileron-avant', aileAvant); forme('derives-avant', derivesAvant);
     forme('aileron-avant-simple', aileAvant.concat(derivesAvant));
+    // Liseré d'arête haute, chemin deniché (B→C en 5 points, C→D en 2) : le lissage du tube sur trois
+    // seuls points ferait déborder le liseré de 7 mm au-dessus du coin arrière des dérives.
+    const bordHaut = [];
+    for (let k = 0; k <= 4; k++) bordHaut.push([2.30 - .40 * k / 4, .110 + .208 * k / 4, .972]);
+    for (let k = 1; k <= 2; k++) bordHaut.push([1.90 - .055 * k / 2, .318 + .012 * k / 2, .972]);
+    const liseresAvant = deuxCotes(C.tube(bordHaut, .005, { cotes: 6, pas: 2 }));
+    forme('derives-liseres', liseresAvant);
     // Aileron arrière bi-plan + petit beam-wing inférieur entre les roues arrière.
     const ailes = plaque(profilAile(-1.725, .855, .31, .052, .024), -.635, .635)
       .concat(plaque(profilAile(-2.040, .922, .17, .072, .016), -.635, .635))
@@ -974,7 +994,7 @@
     return [point,[(n[0]-yx*n[1]-zx*nz)/xx,n[1],nz]];
   }
   const PIECES_NEZ = new Map();
-  for(const nom of ['quille','fleche','filet','aileron-avant','derives-avant','aileron-avant-simple','loin-caisse','loin-quille']){
+  for(const nom of ['quille','fleche','filet','aileron-avant','derives-avant','derives-liseres','aileron-avant-simple','loin-caisse','loin-quille']){
     const origine=FORMES[nom];
     const variantes=PROFILS_NEZ.map(([force,cote],k)=>{
       const triangles=origine.tri.map(tri=>{
@@ -1344,9 +1364,11 @@
     L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
     L('triangles', trains ? MAT : METAL_MAT, trains ? [.085, .082, .077] : SOMBRE);
-    // Aile avant bi-plan profilée + mâts carbone et dérives sculptées.
-    Moy(L('aileron-avant', robe ? EMAIL_CAISSE : METAL_MAT, robe ? email2 : [.84, .85, .87]));
-    Moy(L('derives-avant', robe ? EMAIL_CAISSE : CARBONE_TISSE, robe ? email2 : CARBONE));
+    // Aile avant bi-plan en carbone verni entrant dans les flancs, dérives vernies de la caisse et
+    // liseré d'arête haute en inox poli (détail de quelques millimètres, niveau complet seul).
+    Moy(L('aileron-avant', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE));
+    Moy(L('derives-avant', EMAIL_CAISSE, robe ? email2 : email1));
+    L('derives-liseres', INOX_POLI, TEINTE_POLI);
     L('etriers-freins', robe ? MAT : LAQUE, robe ? [.05, .048, .045] : [.76, .09, .07]);
     // Cuve, coque, jonc et saute-vent sont identiques depuis le siège et depuis l'extérieur.
     Moy(L('cuve', METAL_MAT, [.27, .28, .29]));
