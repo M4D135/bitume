@@ -251,10 +251,11 @@ verifier('sélection et focus éclairent le label ou la commande, jamais leurs p
     }
     const objets = [];
     assert.equal(scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), true);
-    for (const i of [0, 1, 2, 3]) assert.ok(objets[i * 2].emissive < .1, `${panneaux[i].id} ne doit hériter ni de la sélection ni du focus`);
-    assert.ok(objets[8].emissive > 1, 'le label conserve la sélection ou le focus de son vrai input');
-    assert.ok(objets[10].emissive > 1, 'la commande explicitement sélectionnée reste éclairée');
-    assert.ok(objets[12].emissive > 1, 'la poignée Figer conserve l’état explicitement délégué du vrai bouton');
+    const bord = i => objets.find(o => o.fvVolume === panneaux[i].id && o.fvPartie === 'bord');
+    for (const i of [0, 1, 2, 3]) assert.ok(bord(i).emissive < .1, `${panneaux[i].id} ne doit hériter ni de la sélection ni du focus`);
+    assert.ok(bord(4).emissive > 1, 'le label conserve la sélection ou le focus de son vrai input');
+    assert.ok(bord(5).emissive > 1, 'la commande explicitement sélectionnée reste éclairée');
+    assert.ok(bord(6).emissive > 1, 'la poignée Figer conserve l’état explicitement délégué du vrai bouton');
   }
   scene.detruire();
 });

@@ -261,7 +261,7 @@
 #jeu[data-fv-layout="large"] #o-moment { left: -64px; top: 397px; width: 1068px; height: 161px; }
 #jeu[data-fv-layout="large"] #o-meteo { left: -65px; top: 544px; width: 1015px; height: 223px; }
 #jeu[data-fv-layout="large"] #o-saison legend { left: 252px; top: 55px; }
-#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 215px; font-size: 33px; line-height: 1.05; }
+#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 190px; font-size: 33px; line-height: 1.05; }
 #jeu[data-fv-layout="large"] #o-meteo legend { left: 268px; top: 53px; font-size: 39px; }
 #jeu[data-fv-layout="large"] #o-saison legend .fv-icone,
 #jeu[data-fv-layout="large"] #o-moment legend .fv-icone,
@@ -448,3 +448,24 @@
 @media (prefers-reduced-motion: reduce) {
   #jeu[data-fv-ui="oui"] .fv-ecran *, #jeu[data-fv-ui="oui"] .fv-ecran *::before, #jeu[data-fv-ui="oui"] .fv-ecran *::after { animation: none; transition: none; }
 }
+
+/* Une fois les vrais volumes dessinés, le focus suit leur contour 3D.
+   Avant ce premier dessin, les contours DOM restent le repli accessible. */
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume]:hover,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume]:focus-visible,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume]:has(input:focus-visible),
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume] input:focus-visible + span,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume] input:focus + span,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"]:focus-visible,
+#jeu[data-fv-layout="large"][data-fv-rendu="pret"] #p-conditions label:has(input:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* L'inclinaison porte seulement les glyphes, jamais les rectangles de picking
+   ni les coordonnées communes du volume et de sa commande. */
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-libelle { transform: rotate(-7deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] .mode-libelle { transform: rotate(-6deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] .mode-libelle { transform: rotate(-2deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] .mode-libelle { transform: rotate(4deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] .mode-libelle { transform: rotate(8deg); }

@@ -148,6 +148,9 @@ MODULES = [
     'conditions-course.js',
     'navigation-menu.js',
     'menu-arcade.js',  # écrans arcade, vrai tracé XYZ et aperçu 2D à cadence bornée
+    'ferroview-voiture.js',  # livrée privée de présentation, géométrie des voitures de course conservée
+    'ferroview-pneus.js',  # modèles exposés seulement dans le menu, aucune modification des roues de course
+    'ferroview-decor.js',  # scène forestière privée des menus, enregistrement avant create
     'ferroview-geometrie.js',  # géométrie des menus 3D ; enregistrement activé uniquement par ?menus=ferroview
     'ferroview-ui.js',  # véritables commandes DOM, coordonnées communes avec les volumes FERRO
     'ferroview-scene.js',  # présentation 3D expérimentale des cinq maquettes approuvées

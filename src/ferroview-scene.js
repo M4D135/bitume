@@ -5,9 +5,9 @@
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.145, .125, .109], clair: [.23, .16, .105], ambre: [1, .33, .025], bord: [.46, .34, .23], pneu: [.033, .030, .025] });
-  const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [3.0, 1.55, .65], ambient: [.24, .235, .22],
-    skyTop: [.13, .18, .21], skyBottom: [.58, .42, .27], fog: [.27, .26, .20], fogDensity: .0024, wind: 0,
+  const COULEURS = Object.freeze({ graphite: [.19, .151, .125], clair: [.215, .137, .076], ambre: [1, .17, .006], bord: [.42, .32, .25], pneu: [.033, .030, .025] });
+  const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
+    skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
@@ -78,10 +78,13 @@
     return () => { n = n + 0x6D2B79F5 >>> 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function decorPresentation() {
+    if (B.ferroviewDecor) return B.ferroviewDecor.construire();
     const objets = [], r = hasardFixe(0xFE22013);
     const objet = (shape, p, s, color, mat = 18, rotation) => objets.push({ shape, p, s, r: rotation || [0, 0, 0], color, mat, outdoor: true, surface: 'object' });
-    objet('box', [0, -.22, 0], [220, .36, 170], [.075, .087, .034], 25);
-    const axe = x => 9 * (Math.sin(x * .025) - x * .025);
+    objet('box', [0, -.22, 0], [220, .36, 220], [.075, .087, .034], 25);
+    // Courbe bornée du décor privé, avec position et tangente conservées en x = 0.
+    // Route, vibreurs et glissières utilisent tous cet axe ; aucun circuit de course ne change.
+    const axe = x => x < 0 ? -55 * (1 - Math.exp(-((x / 27) ** 2))) : 9 * (Math.sin(x * .025) - x * .025);
     // Une petite scène de présentation autonome ; elle ne crée ni séance, ni circuit de course.
     for (let i = 0; i < 72; i++) {
       const x0 = -90 + i * 2.5, x1 = x0 + 2.5, z0 = axe(x0), z1 = axe(x1), cap = Math.atan2(z1 - z0, x1 - x0);
@@ -112,6 +115,11 @@
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
+    // Cadre de Conditions issu du candidat FerroView 750afea : la voiture
+    // tient à droite des réglages. La caméra de course reste indépendante.
+    if (ecran === 'conditions') return {
+      pos: [7.627824, 2.304955, 7.064241], yaw: -1.103902, pitch: -.154279, roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
     // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
@@ -236,45 +244,77 @@
       return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e &&
         (e === doc?.activeElement || e.tagName === 'LABEL' && e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
     }
-    function profondeurPanneau(p, pause) {
+    function profondeurPanneau(p, pause, camera, v) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
       // réellement devant les supports, eux-mêmes devant les grands fonds.
       const decoratif = p.element?.getAttribute?.('aria-hidden') === 'true';
       const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
       const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
-      const relief = survol(p) ? .35 : 0;
-      return pause ? .115 + (3 - couche - relief) * .005 : 1.8 + (3 - couche - relief) * .065;
+      const relief = couche >= 3 && survol(p) ? .35 : 0, base = pause ? .115 : 1.8;
+      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), q = 28 / focale;
+      const devant = 1 - q / 2, derriere = (1 + q / 2) * (1 + .52 * q) / devant;
+      // Le liseré entier reste derrière son dos ; les couches gardent 0,5 mm en pause, 5 mm en menu, survol compris.
+      const intervalle = Math.min(3 * devant - 2 * derriere, derriere - .35 * devant);
+      const pas = Math.max(pause ? .005 : .065, (base * (derriere - devant) + (pause ? .0005 : .005)) / Math.max(.2, intervalle));
+      return base + (3 - couche - relief) * pas;
     }
-    function mettreEnForme(p, renderer) {
+    function mettreEnForme(p, renderer, epaisseur, projection) {
       let slot = slots.get(p.id);
       if (!slot) {
         if (!libres.length) throw new RangeError('Budget de volumes FerroView dépassé');
         slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
       }
       const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
-      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection]);
       if (cle !== slot.cle) {
-        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points });
+        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection });
         renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
         slot.cle = cle; compteUploads++;
       }
-      return geometrie.PREFIXE + 'panneau-' + slot.numero;
+      return slot;
     }
     function ajouterPanneau(p, renderer, camera, v, liste, pause) {
-      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
-      const profondeur = profondeurPanneau(p, pause);
+      const choisi = selection(p), survole = survol(p), lumineux = choisi || survole;
+      const profondeur = profondeurPanneau(p, pause, camera, v);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseurPixels = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8)));
-      const epaisseur = epaisseurPixels * f.unite;
-      // Reculer la coque avec la taille du plan avant la rétrécissait vers le
-      // centre écran : son bord pouvait tomber à 0,14 pixel sur l'onglet droit.
-      // Chaque plan garde sa projection propre, sans confondre leurs surfaces.
-      const bord = geometrie.cadre(p, camera, v, profondeur + epaisseur * .23);
-      const contour = (choisi ? 3.2 : survole ? 2.2 : 2) * bord.unite;
-      liste.push({ shape: forme, p: bord.p, s: [bord.s[0] + contour * 2, bord.s[1] + contour * 2, epaisseurPixels * bord.unite], r: bord.r,
-        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 4.2 : survole ? 2.0 : .04, overlay: true, outdoor: true, surface: 'object' });
-      liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
-        color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 12)));
+      const epaisseur = pixelsEpaisseur * f.unite;
+      const projection = { ratio: pixelsEpaisseur * 2 * Math.tan((camera.fov || 60) * Math.PI / 360) / v.height,
+        x: (p.x + p.width / 2 - (v.x || 0) - v.width / 2) / p.width,
+        y: (v.height / 2 - p.y - p.height / 2 + (v.y || 0)) / p.height };
+      const slot = mettreEnForme(p, renderer, pixelsEpaisseur, projection), forme = geometrie.PREFIXE + 'panneau-' + slot.numero;
+      const cadre = slot.forme.cadre;
+      const poser = (dimensions, distance, color, emissive, partie, effet = null) => {
+        const decalage = appliquer(f.matrice, cadre.centre.map((x, k) => x * dimensions[k]));
+        liste.push({ shape: forme, p: camera.pos.map((x, k) => x + (f.p[k] - x) * distance + decalage[k]),
+          s: dimensions.map((x, k) => x * cadre.taille[k]), r: f.r, mat: 17, color, emissive,
+          overlay: true, outdoor: false, surface: 'object', fvVolume: p.id, fvPartie: partie, ...effet });
+      };
+      // Le contour opaque reste derrière la coque. Chaque recul multiplie
+      // également les dimensions : aucun déplacement de sa silhouette écran.
+      const recul = (1 + .52 * projection.ratio) / (1 - .5 * projection.ratio);
+      const contour = (lumineux ? 2.5 : 2) * f.unite;
+      if (lumineux) {
+        // Deux enveloppes transparentes portent un halo borné, y compris si
+        // la qualité de course coupe le bloom. Le test de profondeur les
+        // masque sous la face et sous les commandes situées devant.
+        for (const [pixels, alpha] of [[10, .035], [5, .075]]) {
+          const distance = recul * 1.008, marge = pixels * f.unite;
+          poser([(f.s[0] + marge * 2) * distance, (f.s[1] + marge * 2) * distance, epaisseur * distance], distance,
+            COULEURS.ambre, 1.1, 'halo', { fx: true, alpha, fog: 0 });
+        }
+      }
+      poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
+        lumineux ? COULEURS.ambre : COULEURS.bord, lumineux ? 2.4 : .04, 'bord');
+      if (lumineux) {
+        const distance = (1 + recul) / 2, coeur = .75 * f.unite;
+        poser([(f.s[0] + coeur * 2) * distance, (f.s[1] + coeur * 2) * distance, epaisseur * distance], distance,
+          [1, .63, .22], 1.6, 'coeur');
+      }
+      // Le grain métrique du cuir devenait des taches à la très petite échelle
+      // de l'overlay. Le satin conserve le pigment et laisse le vrai biseau
+      // dessiner la lumière, sans modifier un shader ni le matériau de course.
+      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, .03, 'face');
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -283,7 +323,7 @@
       const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
       const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
       const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
-      const profondeur = profondeurPanneau(p, pause) - (pause ? .002 : .025);
+      const profondeur = profondeurPanneau(p, pause, camera, v) - (pause ? .002 : .025);
       if (fraction > 0) {
         const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
         const f = geometrie.cadre(rail, camera, v, profondeur);
@@ -299,11 +339,12 @@
     }
     function ajouterPneu(p, camera, v, liste, pause) {
       const type = ['slicks', 'inter', 'pluie', 'neige'].includes(p.tyre) ? p.tyre : 'slicks';
-      const forme = B.voiture?.ROUES_FORMES?.ar?.[type]?.[0];
+      const presentation = B.ferroviewPneus?.obtenir(type);
+      const forme = presentation || B.voiture?.ROUES_FORMES?.ar?.[type]?.[0];
       if (!forme) return;
       const profondeur = pause ? .105 : 1.7, choisi = !!selection(p);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const cle = JSON.stringify([p.x - v.x, p.y - v.y, p.width, p.height, v.width, v.height, camera.fov, profondeur, choisi]);
+      const cle = JSON.stringify([p.x - v.x, p.y - v.y, p.width, p.height, v.width, v.height, camera.fov, profondeur, choisi, !!presentation]);
       let pose = posesPneus.get(type);
       if (pose?.cle !== cle) {
         const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
@@ -330,6 +371,21 @@
       const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
       const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
         emissive: 0, overlay: true, outdoor: true, surface: 'object' };
+      if (presentation) {
+        const pigments = { flanc: [.060, .055, .048], talon: [.075, .065, .050],
+          roulement: [.165, .155, .14], paroi: [.047, .044, .040], fond: [.012, .012, .012] };
+        for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
+          color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
+        if (choisi) {
+          const anneau = B.ferroviewPneus.anneau(), echelle = p.width / 177;
+          const pied = { x: p.x - 12 * echelle, y: p.y + p.height - 32 * echelle,
+            width: p.width + 24 * echelle, height: 32 * echelle };
+          const cercle = geometrie.cadre(pied, camera, v, profondeur * 1.045);
+          liste.push({ shape: anneau.nom, p: cercle.p, s: [cercle.s[0], cercle.s[1], cercle.unite * 1.8], r: cercle.r,
+            mat: 17, color: COULEURS.ambre, emissive: 3, overlay: true, outdoor: false, surface: 'object', fvPneuSelection: type });
+        }
+        return;
+      }
       const parties = Array.from({ length: type === 'slicks' ? 4 : 5 }, (_, j) =>
         B.voiture?.FORMES?.[(j === 4 ? 'fond-sculpture-' : 'matiere-pneu-') + 'ar-' + type + '-' + j + '-0']);
       // Ces formes déjà enregistrées sont une partition du pneu complet : même
@@ -421,7 +477,8 @@
           const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
           if (!famille) continue;
           if (!teintesInitiales.has(objet)) teintesInitiales.set(objet, objet.color.slice());
-          objet.color = B.saisons.teinte(profil, famille, teintesInitiales.get(objet), objet.p[0], objet.p[2]);
+          const couleur = B.saisons.teinte(profil, famille, teintesInitiales.get(objet), objet.p[0], objet.p[2]);
+          objet.color = B.ferroviewDecor?.teinte(objet, couleur, saison) || couleur;
         }
       }
       saisonPresentee = saison;
@@ -487,7 +544,8 @@
       largeur = v.width; hauteur = v.height; ecran = etat.ecran;
       pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
       const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
-      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : etat.ecran, largeur, hauteur);
+      const conditionsVisibles = etat.ecran === 'preparation' && Number(etat.etape) === 1;
+      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : conditionsVisibles ? 'conditions' : etat.ecran, largeur, hauteur);
       if (!camera) return false;
       cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
       try {
@@ -513,7 +571,8 @@
           if (!circuitVisible) {
             if (!modele && B.voiture) {
               modele = B.voiture.modele({ couleur: [.82, .055, .025], seconde: [.90, .88, .78], casque: [.90, .85, .73], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
-              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 1 });
+              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
+              B.ferroviewVoiture?.appliquer(voiture);
             }
             liste.push(...voiture);
           }
@@ -548,7 +607,7 @@
     }
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
-        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 : 0, uploads: compteUploads,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 + (B.ferroviewPneus?.compter().formes || 0) + (B.ferroviewDecor?.BUDGET.formesPrivees || 0) + (B.ferroviewVoiture?.compter?.().formes || 0) : 0, uploads: compteUploads,
         ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };

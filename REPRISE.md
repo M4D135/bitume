@@ -1,5 +1,15 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — FerroView : reconstruction d’ensemble en qualification
+
+Suite au refus explicite de la fidélité de 0.2.475, un nouveau candidat reprend
+les volumes/biseaux, les matières et contours lumineux, le décor forestier privé,
+le cadrage de Conditions, les quatre pneus exposés et la livrée d’exposition.
+Le contrat reste zéro pixel RGB différent sur les cinq références 1672 × 941.
+Les captures du nouveau HTML sont à recevoir : aucune validation visuelle acquise.
+Rapport : `docs/design/ferroview-20261213/rapports/06-fidelite/RAPPORT.md`.
+Branche isolée `agent/ferroview-menus-suite-7fa23c64`, sans fusion ni mise en production.
+
 ## 13 décembre 2026 — FerroView : pneus de Pause reçus en 0.2.475
 
 La branche de test `agent/ferroview-menus-suite-7fa23c64` porte le HTML
