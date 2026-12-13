@@ -2,7 +2,7 @@
 
 Date : 13 décembre 2026. Branche : `agent/ferroview-menus-20261213`. Base : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`.
 
-**Les candidats 0.2.470 et 0.2.471 ont chacun produit cinq vrais PNG et réussi 220 contrôles d'état et d'interaction. La comparaison stricte échoue sur les cinq vues de chaque candidat (`different_rgb`). Aucun écran n'est déclaré identique aux maquettes.** Le candidat 0.2.472 est en préparation ; ses captures ne sont pas encore reçues et il n'est pas accepté.
+**Les candidats 0.2.470, 0.2.471 et 0.2.472 ont chacun produit cinq vrais PNG et réussi 220 contrôles d'état et d'interaction. La comparaison stricte échoue sur les cinq vues de chaque candidat (`different_rgb`). Aucun écran n'est déclaré identique aux maquettes.** Le candidat 0.2.473 est en préparation pour les rubans ; ses captures ne sont pas encore reçues et il n'est pas accepté.
 
 Les commits, exécutions et diagnostics complémentaires sont consignés dans [REPRISE.md](REPRISE.md).
 
@@ -17,6 +17,7 @@ La demande est une reproduction des cinq maquettes approuvées au pixel près. L
 | 0.2.469 | [49139887140](https://github.com/M4D135/bitume/actions/runs/49139887140) | 16688081527 | 4/5 PNG ; Pause absente après 240 s d'attente de course | Quatre vues différentes ; ensemble incomplet (`entrees_invalides`) |
 | 0.2.470 | [49143582170](https://github.com/M4D135/bitume/actions/runs/49143582170) | 16688189801 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
 | 0.2.471 | [49144821634](https://github.com/M4D135/bitume/actions/runs/49144821634) | 16689538049 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
+| 0.2.472 | [49147351521](https://github.com/M4D135/bitume/actions/runs/49147351521) | 16690514170 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
 
 Les deux dernières étapes de captures réussissent avec `captures_et_controles_reussis_fidelite_non_evaluee`, sans erreur de page, sans erreur de capture et sans perte du périphérique GPU observée. Les jobs restent rouges sur la comparaison RGB : ce verdict n'est pas contourné. Les PNG, états, rapports, superpositions, différences et journaux sont conservés dans chaque artefact séparé.
 
@@ -55,6 +56,14 @@ La .470 a fourni les cadrages, réglages de définition, libellés et rubans cor
 
 Pour .471, chacun des cinq écrans a encore plus de **99,997 % de pixels différents** de son original. L'erreur absolue RGB moyenne va de 35,58 à 46,66 niveaux sur 255. Ce constat confirme l'échec strict ; il ne constitue pas une note d'acceptation perceptuelle.
 
+## Complément reçu : 0.2.472
+
+Source `088591479f2612d98784ea5ffc513741f29d199c`, commit HTML `974c66276a6843c442d337dcbbab809e5ddc4349`, arbre complet `eb8a7532e17725ff65150493ec1f4cbe73dbfb30` exactement attendu. HTML : 20 031 110 octets ; SHA-256 `b88c5e3c9b58505fdf04946724e5ae62a5da6e860d298fa59c0d9ce444596a42`.
+
+Les cinq images et 220 contrôles sont valides. Attente effective de course : 314,469 s, dont 285,624 s de chauffe du rendu ; script complet 13 min 18,895 s. Les diagnostics prouvent la palette locale `orSoir`, brume ×0,55 et densité 0,0033 dans les menus, puis une atmosphère de présentation nulle derrière Pause. Le crépuscule de course et les choix du joueur sont conservés.
+
+Les pneus sont désormais en trois quarts et leurs bases rejoignent le support. Leur matière est moins laquée, mais trop sombre pour rendre les sculptures lisibles. Le fond est plus chaud et les couronnes lointaines plus fournies ; la lumière uniforme et les formes anguleuses restent très éloignées du concept. Erreurs RGB moyennes : Accueil 46,548403 ; Circuit 43,906476 ; Pilotage 35,796450 ; Conditions 44,998446 ; Pause 44,418055. Aucun gain global de fidélité n'est déduit de ces variations.
+
 ## Périmètre de l'implémentation capturée
 
 - Trois modules distincts organisent géométrie procédurale, disposition des véritables commandes et scène FERRO. Le canvas rend les volumes ; le DOM conserve texte, saisie, focus et événements.
@@ -75,4 +84,4 @@ Les tests de géométrie utilisent un renderer de contrôle : seuls les PNG du n
 
 La publication autorisée reste limitée à la branche dédiée. Le premier job reconstruit le HTML depuis les sources, exige que `VERSION.json` et `SIZE.json` restent identiques, puis matérialise uniquement `dist/bitume.html` par un push sans force. La garde de tête refuse un déplacement concurrent ; le job de captures récupère ensuite le commit exact. Les arbres et empreintes ci-dessus ont été vérifiés. `main` reste à la base `21e3e50481e799e84599f2bf5437d5c00a25c5e9` lors du contrôle du 13 décembre ; les cinq références et leur manifeste sont inchangés.
 
-**0.2.472 est un futur candidat de capture**, en préparation pour les pneus de Pause et les arbres lointains, avec un éclairage local étudié. Aucun résultat de .470 ou .471 ne qualifie ces modifications. Il faut recevoir et examiner ses propres PNG, conserver les preuves précédentes et maintenir le verdict strict. L'essai n'est pas promu et aucune correspondance au pixel n'est annoncée.
+**0.2.473 est un futur candidat de capture**, en préparation pour les contours, raccords, tranches et bombement des rubans. Aucun résultat antérieur ne qualifie ces modifications. Il faut recevoir et examiner ses propres PNG, conserver les preuves précédentes et maintenir le verdict strict. L'essai n'est pas promu et aucune correspondance au pixel n'est annoncée.

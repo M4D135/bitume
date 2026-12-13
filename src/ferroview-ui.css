@@ -38,6 +38,13 @@
 #jeu[data-fv-layout="large"] .fv-ecran button:focus-visible,
 #jeu[data-fv-layout="large"] .fv-ecran summary:focus-visible,
 #jeu[data-fv-layout="large"] .fv-ecran select:focus-visible { outline: 2px solid #ffd397; outline-offset: 4px; }
+/* Le libellé seul suit la tangente du ruban ; le bouton, son outline et son
+ * pseudo-élément de pointage gardent leur rectangle et leur contour commun. */
+#jeu[data-fv-layout="large"] .fv-ruban-texte {
+  display: inline-block; margin: 0; padding: 0; font: inherit; color: inherit; opacity: 1;
+  transform: translateY(var(--fv-texte-y, 0px)) rotate(var(--fv-angle, 0deg));
+  transform-origin: 50% 50%; pointer-events: none;
+}
 #jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume] {
   background: linear-gradient(165deg, #736055e8, #3b3029eb 42%, #241b16f2);
   border: 1px solid #b39b8399; border-radius: 14px;
@@ -127,6 +134,15 @@
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { left: 793px; top: 168px; width: 301px; height: 90px; font-size: 36px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { left: 1076px; top: 176px; width: 242px; height: 94px; font-size: 35px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { left: 1299px; top: 202px; width: 240px; height: 100px; font-size: 28px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="solo"] .mode-libelle {
+  transform: translateY(var(--fv-texte-y, 0px)) rotate(var(--fv-angle, 0deg)); transform-origin: 50% 50%;
+}
+/* Repères relevés sur la référence : Course 238→228, Chrono 207→216,
+ * Route sans fin 233→251 px pour les deux tiers extérieurs du libellé. */
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] { --fv-angle: -6deg; --fv-texte-y: -7px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { --fv-angle: -2deg; --fv-texte-y: -4px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { --fv-angle: 5deg; --fv-texte-y: -11px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { --fv-angle: 8deg; --fv-texte-y: -10px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="duo"] { left: 528px; top: 344px; width: 360px; height: 110px; font-size: 37px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="enligne"] { left: 872px; top: 330px; width: 330px; height: 110px; font-size: 37px; }
 
@@ -146,11 +162,11 @@
   position: absolute; display: block; margin: 0; padding: 0 20px; font: italic 500 29px/1.15 Arial, sans-serif;
   white-space: nowrap; text-align: center; z-index: 3;
 }
-#jeu[data-fv-layout="large"] #preparation [data-menu-tab] span { font: inherit; margin-right: 8px; color: inherit; opacity: 1; }
-#jeu[data-fv-layout="large"] #onglet-p-piste { left: 445px; top: 92px; width: 275px; height: 100px; }
-#jeu[data-fv-layout="large"] #onglet-p-conditions { left: 704px; top: 77px; width: 306px; height: 82px; }
-#jeu[data-fv-layout="large"] #onglet-p-pilotes { left: 991px; top: 82px; width: 354px; height: 86px; font-size: 27px !important; }
-#jeu[data-fv-layout="large"] #onglet-p-bilan { left: 1321px; top: 110px; width: 267px; height: 91px; }
+#jeu[data-fv-layout="large"] #preparation [data-menu-tab] .fv-ruban-texte > span { font: inherit; margin-right: 8px; color: inherit; opacity: 1; }
+#jeu[data-fv-layout="large"] #onglet-p-piste { left: 445px; top: 92px; width: 275px; height: 100px; --fv-angle: -5deg; --fv-texte-y: -4px; }
+#jeu[data-fv-layout="large"] #onglet-p-conditions { left: 704px; top: 77px; width: 306px; height: 82px; --fv-angle: -1.5deg; --fv-texte-y: -2px; }
+#jeu[data-fv-layout="large"] #onglet-p-pilotes { left: 991px; top: 82px; width: 354px; height: 86px; font-size: 27px !important; --fv-angle: 3deg; --fv-texte-y: -5px; }
+#jeu[data-fv-layout="large"] #onglet-p-bilan { left: 1321px; top: 110px; width: 267px; height: 91px; --fv-angle: 7deg; --fv-texte-y: -7px; }
 #jeu[data-fv-layout="large"] #preparation .panneau-menu { margin: 0; border: 0; }
 #jeu[data-fv-layout="large"] #preparation #p-piste,
 #jeu[data-fv-layout="large"] #preparation .selection-circuit,
@@ -203,7 +219,7 @@
 #jeu[data-fv-layout="large"] #preparation .jauge-valeur { display: none; }
 #jeu[data-fv-layout="large"] #b-precedent { position: absolute; left: 73px; top: 838px; width: 260px; height: 60px; padding: 0; font: italic 600 36px/1 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #b-suivant,
-#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
+#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; --fv-angle: -5deg; --fv-texte-y: -8px; }
 #jeu[data-fv-layout="large"] #b-depart::after { display: none; }
 /* Le parcours natif garde son raccourci Départ sur chaque étape. Dans cette
  * composition, une seule commande occupe le pied : avancer, puis démarrer. */
@@ -221,11 +237,11 @@
  * d'intensité conserve les cinq choix existants. */
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-logo { top: 15px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-sous-marque { top: 86px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-piste { left: 623px; top: 45px; width: 264px; height: 72px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-tete { left: -60px !important; top: 28px !important; width: 1688px !important; height: 125px !important; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-piste { left: 623px; top: 45px; width: 264px; height: 72px; --fv-angle: -4deg; --fv-texte-y: -2px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; --fv-angle: -1deg; --fv-texte-y: -1px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; --fv-angle: 3deg; --fv-texte-y: -2px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; --fv-angle: 6deg; --fv-texte-y: -3px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-tete { left: -60px !important; top: 28px !important; width: 1688px !important; height: 225px !important; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied,
 #jeu[data-fv-layout="large"]:not([data-fv-etape="1"]) .fv-conditions-pied { display: none; }
 #jeu[data-fv-layout="large"] #p-conditions { display: contents; }
@@ -298,7 +314,7 @@
 #jeu[data-fv-layout="large"] #p-actualiser-conditions { position: absolute; left: 341px; top: 845px; width: 396px; height: 65px; padding: 0 14px 0 72px; font: italic 500 28px/1.1 Arial,sans-serif; white-space: nowrap; }
 #jeu[data-fv-layout="large"] #p-actualiser-conditions .fv-icone { left: 23px; top: 9px; width: 46px; height: 46px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #b-precedent { left: 77px; top: 846px; width: 258px; height: 64px; padding-left: 49px; font-size: 30px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #b-suivant { left: 731px; top: 839px; width: 444px; height: 70px; font-size: 34px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #b-suivant { left: 731px; top: 839px; width: 444px; height: 70px; font-size: 34px; --fv-angle: -2deg; --fv-texte-y: -2px; }
 #jeu[data-fv-layout="large"] #p-conditions-etat { position: absolute; left: 73px; top: 768px; max-width: 850px; font-size: 17px; }
 #jeu[data-fv-layout="large"] #p-conditions-etat[data-fv-discret="true"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #jeu[data-fv-layout="large"] #p-conditions > .note-conditions { position: absolute; left: 1030px; top: 165px; width: 565px; padding: 15px; border-radius: 10px; background: #201912df; font-size: 17px; }
@@ -315,10 +331,10 @@
 #jeu[data-fv-layout="large"] #r-retour { position: absolute; left: 55px; top: 857px; width: 249px; height: 65px; padding: 0; text-align: left; font-size: 53px; background: none; border: 0; }
 #jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 600 40px/1 Arial,sans-serif; }
 #jeu[data-fv-layout="large"] #reglages [data-menu-tab] { position: absolute; margin: 0; padding: 0 20px; font: italic 500 35px/1 Arial,sans-serif; text-align: center; z-index: 3; }
-#jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; }
-#jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; }
-#jeu[data-fv-layout="large"] #onglet-r-audio { left: 961px; top: 65px; width: 219px; height: 77px; }
-#jeu[data-fv-layout="large"] #onglet-r-commandes-panel { left: 1152px; top: 80px; width: 253px; height: 86px; }
+#jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; --fv-angle: -3deg; --fv-texte-y: -4px; }
+#jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; --fv-angle: -1deg; --fv-texte-y: -5px; }
+#jeu[data-fv-layout="large"] #onglet-r-audio { left: 961px; top: 65px; width: 219px; height: 77px; --fv-angle: 2deg; }
+#jeu[data-fv-layout="large"] #onglet-r-commandes-panel { left: 1152px; top: 80px; width: 253px; height: 86px; --fv-angle: 5deg; --fv-texte-y: -7px; }
 #jeu[data-fv-layout="large"] #reglages .panneaux-menu { display: contents; }
 #jeu[data-fv-layout="large"] #r-pilotage,
 #jeu[data-fv-layout="large"] #r-pilotage > .grille-reglages { display: contents; }
@@ -392,6 +408,12 @@
 #jeu[data-fv-layout="large"] #b-reprendre { top: 190px; width: 620px; height: 207px; }
 #jeu[data-fv-layout="large"] #pause-vers-stands { top: 316px; width: 685px; height: 233px; padding-left: 289px; padding-bottom: 42px; }
 #jeu[data-fv-layout="large"] #pause-vers-options { top: 447px; width: 645px; height: 247px; padding-left: 281px; padding-bottom: 47px; font-size: 40px; }
+/* Médianes du texte dans la référence, tiers gauche/droit : Reprendre 257/246,
+ * Stratégie 387/371, Options 522/499 px. Aucune rotation de la boîte cliquable. */
+#jeu[data-fv-layout="large"] #pause-accueil .fv-ruban-texte { transform-origin: 0 50%; }
+#jeu[data-fv-layout="large"] #b-reprendre { --fv-angle: -4deg; --fv-texte-y: -18px; }
+#jeu[data-fv-layout="large"] #pause-vers-stands { --fv-angle: -4deg; --fv-texte-y: -22px; }
+#jeu[data-fv-layout="large"] #pause-vers-options { --fv-angle: -5.5deg; --fv-texte-y: -21px; }
 #jeu[data-fv-layout="large"] #b-reprendre .fv-icone { left: 187px; top: 54px; width: 55px; height: 55px; }
 #jeu[data-fv-layout="large"] #pause-vers-stands .fv-icone { left: 177px; top: 57px; width: 79px; height: 79px; }
 #jeu[data-fv-layout="large"] #pause-vers-options .fv-icone { left: 194px; top: 69px; width: 62px; height: 62px; }

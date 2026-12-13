@@ -284,6 +284,71 @@ Verrou des 35 modules FERRO vérifié, navigation 22/22, menu arcade 14/14,
 F1 seule réussi, FerroView 15/15 et comparateur 7/7. Les contrôles de géométrie
 et du comparateur ne remplacent pas les nouvelles captures du vrai navigateur.
 
+## Réception 0.2.472 et reprise des rubans
+
+Le [run 49147351521](https://github.com/M4D135/bitume/actions/runs/49147351521)
+capture le commit assemblé `974c66276a6843c442d337dcbbab809e5ddc4349` (source
+`088591479f2612d98784ea5ffc513741f29d199c`), arbre complet
+`eb8a7532e17725ff65150493ec1f4cbe73dbfb30` exactement attendu. Artefact
+`16690514170`. Les cinq PNG sont présents, les 220 contrôles réussissent,
+aucune perte GPU n'est rapportée. Pause et reprise réelles sont contrôlées.
+Attente de course : 314,469 s, dont 285,624 s de chauffe du rendu ; script
+complet : 13 min 18,895 s. Le diagnostic confirme `orSoir`, brume ×0,55 et
+densité 0,0033 dans les menus, puis une atmosphère de présentation nulle en Pause.
+
+Le comparateur retourne encore `different_rgb` sur les cinq vues. Erreurs RGB
+moyennes par canal : Accueil 46,548403 ; Circuit 43,906476 ; Pilotage 35,796450 ;
+Conditions 44,998446 ; Pause 44,418055. Ces valeurs n'établissent aucune
+acceptation visuelle ni amélioration uniforme.
+
+L'inspection des cinq images voit la lumière plus chaude et les couronnes
+lointaines plus fournies. Elle constate encore un feuillage anguleux, une
+lumière uniforme, une miniature sombre et peu accidentée, une voiture et un
+cockpit différents. La pose des pneus montre maintenant leur bande de
+roulement, mais la gomme est trop sombre pour rendre les sculptures lisibles.
+
+Le lot suivant reprend seulement les modules FerroView : silhouettes des
+onglets selon leur place dans l'arc, raccords continus, pente des textes de
+Pause et des onglets, surface de ruban réellement bombée et tranches visibles.
+Le choix ne change ni les références ni les modules FERRO verrouillés.
+
+## Candidat 0.2.473 : surfaces et contours des rubans
+
+Les onglets d'Accueil, Circuit, Conditions et Pilotage prennent chacun une
+silhouette adaptée à leur position dans l'arc. Les supports supérieurs sont
+raccordés par des contours continus. Pause reçoit trois profils distincts ;
+ses textes sont remontés de 18/22/21 px et inclinés de −4°/−4°/−5,5°.
+Les enveloppes de texte préservent les vrais nœuds, numéros ARIA et libellés
+natifs ; elles sont retirées en compact et à la libération. Les rectangles
+des commandes sont conservés. La signature reprend « FERRO · CONCEPT ».
+
+Le bombement repose maintenant sur des sommets intérieurs, avec une seule
+subdivision. Les panneaux ont 950 triangles au lieu de 572, soit +756 pour
+leurs deux instances face/liseré : +6 804 pour les neuf panneaux d'Accueil.
+Les 80 réserves comptent 5 472 000 octets de sommets hors indices, contre
+3 294 720. Le nombre de formes et d'instances n'augmente pas.
+
+Les rubans passent de 20 à 28 px effectifs ; les autres panneaux restent à
+12 px. Le biseau et la tranche restent à l'intérieur de la silhouette, avec
+retrait réduit aux cols concaves. La correction de perspective aligne le bord
+sur le contour du pointeur ; les normales suivent la renormalisation et
+l'échelle anisotrope. L'espacement des couches tient compte du champ du
+cockpit ; supports, commandes et poignées conservent leurs profondeurs.
+
+Les 15 contrôles géométriques passent, dont fermeture, normales, projection
+et absence d'upload en image stable ou au survol. La revue UI vérifie
+25 contours finis, simples et triangulables, les centres de 19 commandes et
+la conservation des nœuds après trois passages large/compact. Ces contrôles
+CPU ne valent pas réception visuelle : de nouveaux PNG restent nécessaires.
+Pneus, éclairage, forêt, modèle partagé, caméras de course, moteur et physique
+gardent le candidat 0.2.472.
+
+Construction **0.2.473** : 20 043 525 octets, 5 453 393 octets compressés ; SHA-256
+`84f56c0d7f938c20740f70dae41625c8ac523d6b9b1596fa3d4675010195dc74`.
+Verrou des 35 modules FERRO vérifié, navigation 22/22, FerroView 15/15,
+syntaxe et contrôle du diff réussis. La CI rejoue le parcours complet du
+navigateur et le comparateur strict sur ce nouveau HTML.
+
 ## Suite
 
 Examiner les véritables captures, corriger les écarts visibles de cadrage, forme,

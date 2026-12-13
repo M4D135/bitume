@@ -30,15 +30,27 @@ verifier('charger les modules ne réserve aucune forme ni ressource ; le flag co
 verifier('les rubans sont fermés, biseautés et bornés, avec une topologie constante malgré le format', () => {
   let nombre;
   for (const [width, height] of [[300, 80], [1200, 30], [20, 100], [1300, 650], [60, 12]]) {
-    const triangles = G.ruban({ width, height, radius: 14 });
+    const triangles = G.ruban({ width, height, radius: 14, depth: 28, projection: { ratio: .04, x: 1.1, y: -.8 } });
     nombre ??= triangles.length;
     assert.equal(triangles.length, nombre);
+    assert.equal(nombre, 950, 'une subdivision bornée, identique pour les 80 réserves');
     const sommets = triangles.flatMap(t => t.slice(0, 3));
+    const aretes = new Map(), echelle = [width, height, 28].map((v, k) => v * triangles.cadre.taille[k]);
     for (const t of triangles) {
       assert.equal(t.length, 6);
       for (const p of t) assert.ok(p.length === 3 && p.every(Number.isFinite));
       for (const n of t.slice(3)) proche(Math.hypot(...n), 1);
+      const p = t.slice(0, 3).map(p => p.map((v, k) => v * echelle[k]));
+      const u = p[1].map((v, k) => v - p[0][k]), v = p[2].map((v, k) => v - p[0][k]);
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      assert.ok(Math.hypot(...n) > 1e-10, 'aucun triangle dégénéré');
+      for (const normale of t.slice(3)) assert.ok(n.reduce((s, v, k) => s + v * normale[k] / echelle[k], 0) > 0, 'normale cohérente après échelle anisotrope');
+      for (let i = 0; i < 3; i++) {
+        const a = t[i].map(v => v.toFixed(10)).join(','), b = t[(i + 1) % 3].map(v => v.toFixed(10)).join(',');
+        const cle = [a, b].sort().join('/'), e = aretes.get(cle) || [0, 0]; e[0]++; e[1] += a < b ? 1 : -1; aretes.set(cle, e);
+      }
     }
+    assert.ok([...aretes.values()].every(e => e[0] === 2 && e[1] === 0), 'volume fermé, sans fissure entre face subdivisée et biseau');
     for (const p of sommets) for (const v of p) assert.ok(v >= -.500001 && v <= .500001);
     assert.ok(sommets.some(p => p[2] > .45) && sommets.some(p => p[2] < -.45), 'vraie épaisseur');
     assert.ok(triangles.some(t => Math.abs(t[3][2]) < .5), 'tranches et normales latérales');
@@ -69,6 +81,19 @@ verifier('la projection rejoint les vrais rectangles CSS pour lacet, pente, roul
           proche(proj[1], rect.y + rect.height * (.5 - y), 1e-7);
           proche(proj[2], profondeur);
         }
+      }
+      const source = [[0, 20], [50, 0], [rect.width, 5], [rect.width - 8, 80], [120, 65], [0, 80]];
+      const f = G.cadre(rect, camera, vue, .115), epaisseur = 28 * f.unite;
+      const ruban = G.ruban({ width: rect.width, height: rect.height, points: source, depth: 28,
+        projection: { ratio: epaisseur / .115, x: (rect.x + rect.width / 2 - vue.x - vue.width / 2) / rect.width,
+          y: (vue.height / 2 - rect.y - rect.height / 2 + vue.y) / rect.height } });
+      const contour = G.echantillonnerContour(source), dimensions = [f.s[0], f.s[1], epaisseur];
+      for (let i = 0; i < ruban.length; i++) for (const p of ruban[i].slice(0, 3)) {
+        const local = transformer(f.matrice, p.map((v, k) => (v * ruban.cadre.taille[k] + ruban.cadre.centre[k]) * dimensions[k]));
+        const q = G.projeter(f.p.map((v, k) => v + local[k]), camera, vue);
+        assert.ok(q[0] >= rect.x - 1e-6 && q[0] <= rect.x + rect.width + 1e-6 && q[1] >= rect.y - 1e-6 && q[1] <= rect.y + rect.height + 1e-6);
+        assert.ok(q[2] > .008, 'relief hors du plan proche de pause');
+        if (i >= 376 && i < 470) assert.ok(contour.some(p => Math.hypot(q[0] - rect.x - p[0], q[1] - rect.y - p[1]) < 1e-6), 'bord extérieur exactement sur le contour de picking');
       }
       const volume = [];
       for (const x of [-.45, .45]) for (const y of [-.05, .12]) for (const z of [-.4, .4]) volume.push([x, y, z]);
@@ -281,11 +306,12 @@ verifier('un échec de draw ne valide pas le rendu 3D et garde le repli DOM', ()
 
 verifier('fonds et contrôles gardent leur profondeur ; poignée et vrais pneus suivent leurs cadres', () => {
   let uploads = 0;
-  const renderer = { stats: {}, updateShape() { uploads++; } }, camera = { pos: [0, 0, 0], fov: 60 };
+  const formes = new Map();
+  const renderer = { stats: {}, updateShape(nom, sommets) { uploads++; formes.set(nom, sommets); } }, camera = { pos: [0, 0, 0], fov: 60 };
   const valeur = { min: '20', max: '120', value: '20' };
   const panneaux = [
-    { id: 'fond', x: 0, y: 0, width: 1000, height: 600, layer: 0 },
-    { id: 'support', x: 10, y: 20, width: 900, height: 120, layer: 1 },
+    { id: 'fond', x: 0, y: 0, width: 1000, height: 600, depth: 28, layer: 0 },
+    { id: 'support', x: 10, y: 20, width: 900, height: 120, depth: 28, layer: 1 },
     { id: 'bouton', x: 200, y: 50, width: 200, height: 60, layer: 3 },
     { id: 'curseur', type: 'slider', x: 250, y: 200, width: 538, height: 35, layer: 4, element: valeur }
   ];
@@ -298,6 +324,21 @@ verifier('fonds et contrôles gardent leur profondeur ; poignée et vrais pneus 
   const fin = G.projeter(objets.at(-1).p, camera, { width: 1672, height: 941 });
   assert.ok(fin[0] - debut[0] > 450 && fin[0] - debut[0] < 480);
   proche(debut[1], fin[1]);
+  for (const fov of [35, 70.021736, 93]) {
+    camera.fov = fov; objets.length = 0; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
+    const bornes = o => {
+      const t = formes.get(o.shape); let min = Infinity, max = -Infinity;
+      for (let i = 0; i < t.length; i += 6) { const z = -o.p[2] - t[i + 2] * o.s[2]; min = Math.min(min, z); max = Math.max(max, z); }
+      return [min, max];
+    };
+    const fond = bornes(objets[1]), support = bornes(objets[3]), bouton = bornes(objets[5]), curseur = bornes(objets[7]);
+    assert.ok(support[1] < fond[0] && bouton[1] < support[0], 'les volumes complets gardent l’ordre des couches au champ du cockpit');
+    assert.ok(curseur[0] > .008 && -objets.at(-1).p[2] + objets.at(-1).s[1] / 2 < curseur[0], 'la poignée reste entièrement devant son rail');
+    const nombreUploads = uploads; objets.length = 0; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
+    assert.equal(uploads, nombreUploads, 'aucun nouveau maillage pour une image stable');
+    panneaux[2].state = { hover: true }; objets.length = 0; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
+    assert.equal(uploads, nombreUploads, 'le relief de survol ne change pas la projection mise en cache'); delete panneaux[2].state;
+  }
   scene.detruire();
   const voitureInitiale = B.voiture;
   for (const f of ['pneus', 'carene', 'main', 'voiture']) require('../src/' + f + '.js');

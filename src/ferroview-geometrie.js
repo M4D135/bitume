@@ -57,17 +57,19 @@
     const restants = points.map((_, i) => i), triangles = [];
     const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     while (restants.length > 3) {
-      let trouve = false;
+      let choix = null, longueur = Infinity;
       for (let i = 0; i < restants.length; i++) {
         const a = restants[(i + restants.length - 1) % restants.length], b = restants[i], c = restants[(i + 1) % restants.length];
         if (cote(points[a], points[b], points[c]) <= 1e-12) continue;
         const occupe = restants.some(j => j !== a && j !== b && j !== c &&
           cote(points[a], points[b], points[j]) >= -1e-12 && cote(points[b], points[c], points[j]) >= -1e-12 && cote(points[c], points[a], points[j]) >= -1e-12);
         if (occupe) continue;
-        triangles.push([a, b, c]); restants.splice(i, 1); trouve = true; break;
+        const d = (points[a][0] - points[c][0]) ** 2 + (points[a][1] - points[c][1]) ** 2;
+        if (d < longueur) { choix = { i, triangle: [a, b, c] }; longueur = d; }
       }
       // Les contours de l'UI sont simples ; un contour croisé n'est jamais envoyé au GPU.
-      if (!trouve) throw new RangeError('Contour FerroView croisé ou dégénéré');
+      if (!choix) throw new RangeError('Contour FerroView croisé ou dégénéré');
+      triangles.push(choix.triangle); restants.splice(choix.i, 1);
     }
     triangles.push(restants.slice());
     return triangles;
@@ -78,27 +80,93 @@
     const source = options.points || contourArrondi(largeur, hauteur, Number(options.radius) || Math.min(18, hauteur * .24));
     const contour = echantillonnerContour(source).map(p => [borne(p[0] / largeur - .5, -.5, .5), borne(.5 - p[1] / hauteur, -.5, .5)]);
     if (aire(contour) < 0) contour.reverse();
-    const biseau = Math.min(Number(options.bevel) || 2.6, largeur * .12, hauteur * .12);
-    const bombement = x => .18 * (1 - 4 * x * x);
-    const devant = contour.map(([x, y]) => [x * (1 - 2 * biseau / largeur), y * (1 - 2 * biseau / hauteur), .32 + bombement(x)]);
-    // Normales continues de la face bombée : l'éclairage suit sa courbure et
-    // non les longues diagonales de triangulation du contour concave.
-    const normalesDevant = contour.map(([x]) => {
-      const pente = 1.44 * x / (1 - 2 * biseau / largeur), longueur = Math.hypot(pente, 1);
-      return [pente / longueur, 0, 1 / longueur];
+    const profondeur = borne(Number(options.depth) || 12, 3, 28);
+    const biseau = Math.min(Number(options.bevel) || profondeur * .18, 6, largeur * .09, hauteur * .09);
+    const tranche = Math.min(profondeur * .32, largeur * .09, hauteur * .09);
+    const pixels = contour.map(([x, y]) => [x * largeur, y * hauteur]);
+    const dedans = (p, polygone) => {
+      let oui = false;
+      for (let i = 0, j = polygone.length - 1; i < polygone.length; j = i++) {
+        const a = polygone[j], b = polygone[i];
+        if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) oui = !oui;
+      }
+      return oui;
+    };
+    const retrait = (distance, deplacement) => pixels.map((p, i) => {
+      const a = pixels[(i + CONTOUR - 1) % CONTOUR], b = pixels[(i + 1) % CONTOUR];
+      const l = Math.hypot(p[0] - a[0], p[1] - a[1]), r = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      const n = [-(p[1] - a[1]) / l, (p[0] - a[0]) / l], m = [-(b[1] - p[1]) / r, (b[0] - p[0]) / r];
+      const cos = borne(n[0] * m[0] + n[1] * m[1], -.999, 1);
+      const limite = .44 * Math.min(l, r) / Math.max(.001, Math.sqrt((1 - cos) / (1 + cos)));
+      const reduction = Math.min(1, limite / (tranche + biseau)), d = distance * reduction / Math.max(.25, 1 + cos);
+      return [p[0] + (n[0] + m[0]) * d - deplacement * reduction * .18, p[1] + (n[1] + m[1]) * d + deplacement * reduction * .65];
     });
-    const bord = contour.map(([x, y]) => [x, y, .08 + bombement(x)]);
-    const dos = contour.map(([x, y]) => [x * .998, y * .998, -.5 + bombement(x)]);
-    const triangles = [];
-    for (const [a, b, c] of trianguler(contour)) {
-      triangles.push([devant[a], devant[b], devant[c], normalesDevant[a], normalesDevant[b], normalesDevant[c]],
-        face(dos[c], dos[b], dos[a]));
+    const inclus = (a, b) => a.every((p, i) => dedans(p, b) && dedans(p.map((v, k) => (v + a[(i + 1) % CONTOUR][k]) / 2), b));
+    let facteur = 1, contourBord, contourFace, facesDevant;
+    // Les cols concaves gardent une marge : réduire l'inset plutôt que croiser le contour du picking.
+    for (let essai = 0; essai < 10; essai++, facteur /= 2) {
+      contourBord = retrait(tranche * facteur, tranche * facteur);
+      contourFace = retrait((tranche + biseau) * facteur, tranche * facteur);
+      if (inclus(contourBord, pixels) && inclus(contourFace, contourBord)) {
+        try { facesDevant = trianguler(contourFace); break; } catch (_) { /* Réessayer avec un retrait plus petit. */ }
+      }
     }
+    if (!facesDevant) throw new RangeError('Biseau FerroView croisé ou dégénéré');
+    contourBord = contourBord.map(([x, y]) => [x / largeur, y / hauteur]);
+    contourFace = contourFace.map(([x, y]) => [x / largeur, y / hauteur]);
+    const projection = options.projection || {}, ratio = Number(projection.ratio) || 0, ox = Number(projection.x) || 0, oy = Number(projection.y) || 0;
+    // Chaque sommet revient au même point écran malgré son relief. Le dos suit exactement le contour interactif.
+    const position = (x, y, z) => [x - (x + ox) * ratio * z, y - (y + oy) * ratio * z, z];
+    const bombement = (x, y) => .5 - .64 * (x * x + y * y);
+    const sommet = ([x, y]) => {
+      const z = bombement(x, y), dx = -1.28 * x, dy = -1.28 * y;
+      const n = [-dx, -dy, 1 - ratio * z - ratio * ((x + ox) * dx + (y + oy) * dy)], h = Math.hypot(...n);
+      return { xy: [x, y], p: position(x, y, z), n: n.map(v => v / h) };
+    };
+    const devant = contourFace.map(sommet), milieux = new Map();
+    const milieu = (i, j) => {
+      const cle = Math.min(i, j) + ':' + Math.max(i, j);
+      if (!milieux.has(cle)) milieux.set(cle, sommet(devant[i].xy.map((v, k) => (v + devant[j].xy[k]) / 2)));
+      return milieux.get(cle);
+    };
+    const bord = contourBord.map(([x, y]) => position(x, y, bombement(x, y) - .26));
+    const dos = contour.map(([x, y]) => position(x, y, -.5));
+    const triangles = [], faceDevant = (a, b, c) => {
+      const t = face(a.p, b.p, c.p), echelle = [largeur, hauteur, profondeur];
+      const n = t[3].map((v, k) => v / echelle[k]);
+      const l = Math.hypot(...n), normales = [a.n, b.n, c.n];
+      // Un triangle très étroit du coin peut dépasser la pente analytique ; sa vraie normale évite un retournement.
+      if (normales.every(q => { const r = q.map((v, k) => v / echelle[k]); return produit(n, r) > .1 * l * Math.hypot(...r); }))
+        t.splice(3, 3, ...normales);
+      triangles.push(t);
+    };
+    // Une subdivision seulement : le milieu des grandes faces porte réellement le bombement.
+    for (const [i, j, k] of facesDevant) {
+      const a = devant[i], b = devant[j], c = devant[k], ab = milieu(i, j), bc = milieu(j, k), ca = milieu(k, i);
+      faceDevant(a, ab, ca); faceDevant(ab, b, bc); faceDevant(ca, bc, c); faceDevant(ab, bc, ca);
+    }
+    for (const [a, b, c] of trianguler(contour)) triangles.push(face(dos[c], dos[b], dos[a]));
     for (let i = 0; i < CONTOUR; i++) {
       const j = (i + 1) % CONTOUR;
-      triangles.push(face(devant[i], bord[i], bord[j]), face(devant[i], bord[j], devant[j]),
+      const m = milieu(i, j).p;
+      triangles.push(face(devant[i].p, bord[i], bord[j]), face(devant[i].p, bord[j], m), face(m, bord[j], devant[j].p),
         face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
     }
+    const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
+    for (const t of triangles) for (const p of t.slice(0, 3)) for (let k = 0; k < 3; k++) {
+      minimum[k] = Math.min(minimum[k], p[k]); maximum[k] = Math.max(maximum[k], p[k]);
+    }
+    const centre = minimum.map((v, k) => (v + maximum[k]) / 2), taille = minimum.map((v, k) => maximum[k] - v), points = new Map(), normales = new Map();
+    // Retour au cube FERRO ; les normales changent avec cette normalisation anisotrope.
+    for (const t of triangles) for (let i = 0; i < 6; i++) {
+      const cache = i < 3 ? points : normales;
+      if (!cache.has(t[i])) {
+        const q = t[i].map((v, k) => i < 3 ? (v - centre[k]) / taille[k] : v * taille[k]);
+        cache.set(t[i], i < 3 ? q : q.map(v => v / Math.hypot(...q)));
+      }
+      t[i] = cache.get(t[i]);
+    }
+    triangles.cadre = { centre, taille, biseau: biseau * facteur, tranche: tranche * facteur };
     return triangles;
   }
   function aplatir(triangles) {

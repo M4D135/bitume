@@ -15,7 +15,7 @@
     const actif = options.actif !== false && (options.actif === true || new URLSearchParams(vue.location?.search || '').get('menus') === 'ferroview');
     if (!actif) return Object.freeze({ update() {}, panels: () => [], dispose() {} });
     const $ = id => doc.getElementById(id), ajouts = [], attributs = new Map(), textes = new Map(), deplacements = [], ecoutes = [];
-    const volumes = new Map(), pagesMasquees = new Map(), iconesNatives = new Map();
+    const volumes = new Map(), pagesMasquees = new Map(), iconesNatives = new Map(), textesRubans = new Map();
     let detruit = false, etat = {}, grand = false, dimensions = '', prochainId = 0;
 
     function attribut(el, nom, valeur) {
@@ -44,6 +44,24 @@
     }
     function ecouter(el, nom, fn) {
       if (!el) return; el.addEventListener(nom, fn); ecoutes.push(() => el.removeEventListener(nom, fn));
+    }
+    function texteRuban(el) {
+      if (!el || textesRubans.has(el)) return;
+      const libelle = doc.createElement('span'); libelle.className = 'fv-ruban-texte';
+      textesRubans.set(el, libelle);
+    }
+    function orienterTextes() {
+      for (const [parent, libelle] of textesRubans) {
+        if (!grand) {
+          if (libelle.parentNode === parent) libelle.replaceWith(...libelle.childNodes);
+        } else if (libelle.parentNode !== parent) {
+          // Garder les vrais nœuds, dont les numéros aria-hidden. Une mise à jour
+          // native de textContent fournit le nouveau libellé, jamais une copie ancienne.
+          const enfants = Array.from(parent.childNodes).filter(n => n.nodeType === 3 || n.nodeType === 1 && !n.classList.contains('fv-icone'));
+          if (!enfants.length) continue;
+          libelle.replaceChildren(); enfants[0].before(libelle); libelle.append(...enfants);
+        }
+      }
     }
     // Pictogrammes de construction, sans police d'icônes ni ressource image.
     // Tous les sommets et tracés sont définis ici ; le SVG reste transparent
@@ -165,16 +183,39 @@
     // et champs qu'ils contiennent gardent leur saisie et leur focus natifs.
     const rubanGauche = courbe([[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]]);
     const onglet = courbe([[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]]);
+    // Trois hauteurs par bord : montée à gauche, sommet central, descente à droite.
+    // Les boîtes restent fixes ; seule la silhouette suit la bande de référence.
+    function ongletArque(haut, bas) {
+      return courbe([[.10,haut[0]],[.42,haut[1]],[.94,haut[2]],[.99,haut[2]+.035],[1,haut[2]+.12],
+        [.94,bas[2]-.08],[.90,bas[2]],[.54,bas[1]],[.035,bas[0]],[0,bas[0]-.055],[.025,bas[0]-.19],[.075,haut[0]+.12]]);
+    }
+    const arcsTitre = [ongletArque([.30,.12,0],[1,.82,.64]), ongletArque([.09,0,.08],[1,.89,.84]),
+      ongletArque([.01,.04,.20],[.80,.88,1]), ongletArque([.01,.16,.34],[.74,.88,1])];
+    const arcsPreparation = [ongletArque([.31,.11,0],[1,.83,.66]), ongletArque([.10,0,.06],[1,.90,.87]),
+      ongletArque([0,.04,.22],[.80,.87,1]), ongletArque([0,.15,.33],[.73,.87,1])];
+    const arcsConditions = [ongletArque([.27,.10,0],[1,.88,.76]), ongletArque([.10,0,.04],[1,.93,.87]),
+      ongletArque([0,.03,.19],[.83,.89,1]), ongletArque([0,.13,.30],[.75,.88,1])];
+    const arcsReglages = [ongletArque([.30,.12,0],[1,.90,.79]), ongletArque([.10,0,.04],[1,.91,.87]),
+      ongletArque([0,.03,.16],[.84,.90,1]), ongletArque([0,.11,.27],[.76,.88,1])];
+    const rubansPause = [
+      courbe([[0,.85],[.08,.49],[.18,.25],[.35,.07],[.60,0],[.90,.005],[.98,.05],[1,.12],[.98,.39],[.94,.49],[.67,.55],[.4,.66],[.21,.82],[.08,.96],[0,1]]),
+      courbe([[0,.93],[.08,.60],[.2,.24],[.38,.075],[.67,.018],[.92,0],[.99,.04],[1,.11],[.98,.25],[.94,.42],[.89,.48],[.65,.50],[.41,.57],[.21,.74],[.08,.94],[0,1]]),
+      courbe([[0,.95],[.08,.64],[.2,.32],[.39,.12],[.68,.03],[.93,0],[.99,.04],[1,.12],[.99,.25],[.96,.36],[.92,.43],[.66,.52],[.42,.65],[.22,.80],[.08,.97],[0,1]])
+    ];
     const fondPilotage = courbe([[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]]);
     const bandeCondition = courbe([[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]]);
     const bandePneus = courbe([[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]]);
     const pied = courbe([[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]]);
-    const tetePreparation = courbe([[0,.81],[.055,.58],[.14,.44],[.28,.21],[.44,.05],[.64,.03],[.82,.15],[.98,.42],
-      [1,.49],[.98,.84],[.81,.59],[.63,.44],[.44,.46],[.28,.65],[.14,.72],[.055,.79],[0,1]]);
+    const tetePreparation = courbe([[0,.90],[.035,.77],[.08,.50],[.15,.36],[.25,.27],[.38,.12],[.50,.018],[.64,0],[.78,.07],[.93,.20],[1,.31],
+      [1,.58],[.93,.49],[.78,.37],[.64,.32],[.50,.33],[.38,.40],[.25,.50],[.15,.51],[.08,.64],[.035,.88],[0,1]]);
+    const teteConditions = courbe([[0,.94],[.04,.77],[.09,.53],[.17,.44],[.29,.31],[.40,.11],[.54,0],[.68,.005],[.83,.065],[.96,.20],[1,.27],
+      [1,.55],[.96,.48],[.83,.37],[.68,.34],[.54,.34],[.40,.42],[.29,.46],[.17,.55],[.09,.63],[.04,.90],[0,1]]);
+    const teteReglages = courbe([[0,.90],[.07,.62],[.20,.24],[.34,.14],[.48,.05],[.66,0],[.82,.08],[.98,.28],[1,.38],
+      [.99,.64],[.96,.76],[.79,.66],[.59,.66],[.40,.77],[.22,.85],[.08,.96],[0,1]]);
     const piedPreparation = courbe([[0,.76],[.08,.51],[.2,.46],[.38,.47],[.56,.43],[.75,.32],[.9,.13],[1,0],
       [1,.65],[.85,.79],[.64,.83],[.45,.85],[.27,.87],[.12,.93],[0,1]]);
-    const brancheSolo = courbe([[0,.62],[.09,.38],[.2,.32],[.28,.30],[.36,.14],[.45,.04],[.60,0],[.8,.06],[.98,.25],[1,.35],
-      [.98,.53],[.89,.43],[.7,.31],[.52,.36],[.4,.48],[.34,.61],[.23,.86],[.09,.93],[0,1]]);
+    const brancheSolo = courbe([[0,.76],[.08,.48],[.20,.34],[.29,.29],[.36,.11],[.47,.025],[.62,0],[.79,.045],[.93,.15],[1,.29],
+      [1,.49],[.93,.40],[.79,.31],[.62,.30],[.47,.36],[.36,.52],[.29,.64],[.20,.75],[.08,.94],[0,1]]);
 
     attribut(racine, 'data-fv-ui', 'oui');
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
@@ -184,7 +225,7 @@
     const sousPrepa = ajouter(preparation, 'p', 'fv-sous-marque', 'CHOISIR LE CIRCUIT');
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
-    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
+    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO · CONCEPT');
     // Le choix Solo ouvre une seule carène continue sous ses quatre destinations.
     // Les boutons restent séparés, avec leurs propres contours et gestionnaires.
     decor(titre, 'titre-branche-solo', [-80, 155, 1630, 290], brancheSolo);
@@ -192,11 +233,21 @@
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
     for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
-    for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
-    for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
+    for (const [i, cible] of ['course', 'championnat', 'chrono', 'sans-fin'].entries()) volume(titre?.querySelector('[data-aller="' + cible + '"]'), 'button', { points: arcsTitre[i] });
+    for (const [i, el] of Array.from(preparation?.querySelectorAll('[data-menu-tab]') || []).entries()) {
+      volume(el, 'button', { points: arcsPreparation[i] || onglet, pointsConditions: arcsConditions[i] || onglet }); texteRuban(el);
+    }
+    for (const [i, el] of Array.from(reglages?.querySelectorAll('[data-menu-tab]') || []).entries()) {
+      volume(el, 'button', { points: arcsReglages[i] || onglet }); texteRuban(el);
+    }
+    for (const id of ['b-suivant', 'b-depart']) {
+      volume($(id), 'button', { points: ongletArque([.34,.13,0],[1,.84,.65]), pointsConditions: ongletArque([.19,.05,0],[1,.96,.83]) }); texteRuban($(id));
+    }
+    for (const id of ['p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
     // Le commutateur conserve son témoin et son texte natifs ; un volume autour
     // de tout le libellé faisait une deuxième plaque sans rapport avec l'aperçu.
-    decor(preparation, 'preparation-tete', [-60, 68, 1660, 165], tetePreparation);
+    const entetePreparation = decor(preparation, 'preparation-tete', [-60, 65, 1660, 250], tetePreparation);
+    volumes.get(entetePreparation).pointsConditions = teteConditions;
     decor(preparation, 'preparation-pied', [-80, 650, 1830, 310], piedPreparation);
     decor(preparation, 'conditions-pied', [-60, 815, 1480, 200], pied);
     volume($('p-trace-3d'), 'circuit');
@@ -246,7 +297,7 @@
     const autresChamps = ajouter(autres, 'div', 'fv-autres-champs');
     for (const fs of Array.from(grille?.children || [])) if (fs.tagName === 'FIELDSET' && !principaux.has(fs)) deplacer(fs, autresChamps);
     decor(reglages, 'reglages-corps', [-60, 173, 1248, 735], fondPilotage);
-    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], bandeCondition);
+    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], teteReglages);
     decor(reglages, 'camera-tete', [-65, 463, 1215, 108], bandeCondition);
     decor(reglages, 'camera-milieu', [-75, 621, 1210, 105], bandeCondition);
     decor(reglages, 'camera-bas', [-70, 704, 1220, 138], bandeCondition);
@@ -255,7 +306,7 @@
     for (const id of ['v-champ-valeur', 'v-secousses-valeur', 'v-gouttes-valeur']) volume($(id), 'button', { points: onglet });
 
     // Pause : chaque pneu a son espace de maillage, à l'intérieur du vrai label.
-    for (const id of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options']) volume($(id), 'ribbon', { points: rubanGauche });
+    for (const [i, id] of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options'].entries()) { volume($(id), 'ribbon', { points: rubansPause[i] }); texteRuban($(id)); }
     for (const el of pause?.querySelectorAll('#pause-options > button') || []) volume(el, 'button', { points: onglet });
     decor($('pneus-stands'), 'pneus-support', [548, 278, 1060, 178], bandePneus);
     ajouter($('pneus-stands'), 'p', 'fv-pneus-legende', 'Pneus au prochain arrêt');
@@ -291,6 +342,7 @@
           if (onglet) B.navigationMenu?.ouvrirOnglet(zone, onglet.dataset.menuTab);
         }
       }
+      orienterTextes();
     }
     function restaurerPages() {
       for (const [el, masque] of pagesMasquees) el.toggleAttribute('data-page-inactive', masque);
@@ -377,6 +429,7 @@
       // actualisation). Réattacher le même SVG préserve le texte et évite de
       // perdre silencieusement son pictogramme après le premier changement.
       for (const [parent, svg] of iconesNatives) if (parent.isConnected && !svg.isConnected) parent.append(svg);
+      orienterTextes();
     }
     function panels() {
       if (detruit || !grand) return [];
@@ -387,13 +440,15 @@
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
         const r = element.getBoundingClientRect();
         if (!(r.width > 0 && r.height > 0) || r.right < 0 || r.bottom < 0 || r.left > vue.innerWidth || r.top > vue.innerHeight) continue;
-        if (element.tagName === 'BUTTON' && spec.points) {
+        const dessin = Number(etat.etape) === 1 && spec.pointsConditions ? spec.pointsConditions : spec.points;
+        if (element.tagName === 'BUTTON' && dessin) {
           const cle = r.width + 'x' + r.height;
-          if (spec.contourDimensions !== cle) {
-            const pixels = spec.points.map(([x, y]) => [x * r.width, y * r.height]);
+          if (spec.contourDimensions !== cle || spec.contourSource !== dessin) {
+            const pixels = dessin.map(([x, y]) => [x * r.width, y * r.height]);
             const contour = B.ferroviewGeometrie?.echantillonnerContour?.(pixels) || pixels;
             contourPointer(element, contour.map(([x, y]) => [x / r.width, y / r.height]));
             spec.contourDimensions = cle;
+            spec.contourSource = dessin;
           }
         }
         const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
@@ -402,7 +457,7 @@
         const survol = interaction.matches(':hover') || interaction === documentActif || interaction.contains(documentActif);
         let y = r.top, hauteur = r.height;
         if (spec.faceBasse) { hauteur = Math.min(r.height, 60 * (r.width / 220)); y = r.bottom - hauteur; }
-        const points = spec.points?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
+        const points = dessin?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
         const layer = spec.layer ?? (element.classList.contains('fv-decoration') ? 0 :
           element.tagName === 'FIELDSET' || spec.type === 'circuit' ? 1 :
           spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
@@ -417,6 +472,7 @@
     function dispose() {
       if (detruit) return; detruit = true;
       ecoutes.forEach(f => f()); observateur?.disconnect(); restaurerPages();
+      grand = false; orienterTextes();
       for (const { el, repere } of deplacements.reverse()) { repere.replaceWith(el); }
       for (const el of ajouts.reverse()) el.remove();
       for (const [el, original] of textes) if (el.isConnected) el.textContent = original;

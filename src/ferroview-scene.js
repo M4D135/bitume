@@ -128,43 +128,57 @@
       const e = p.element, s = p.state;
       return !!(s === 'focus' || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement)));
     }
-    function profondeurPanneau(p, pause) {
+    function profondeurPanneau(p, pause, camera, v) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
       // réellement devant les supports, eux-mêmes devant les grands fonds.
       const decoratif = p.element?.getAttribute?.('aria-hidden') === 'true';
       const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
       const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
-      const relief = survol(p) ? .35 : 0;
-      return pause ? .115 + (3 - couche - relief) * .005 : 1.8 + (3 - couche - relief) * .065;
+      const relief = couche >= 3 && survol(p) ? .35 : 0, base = pause ? .115 : 1.8;
+      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), demiRelief = 14 / focale;
+      // Même avec 28 px et le champ du cockpit, les deux volumes complets gardent une marge entre couches.
+      const pas = Math.max(pause ? .005 : .065, 2 * base * demiRelief / Math.max(.2, 1 - 5 * demiRelief) + (pause ? .0005 : .005));
+      return base + (3 - couche - relief) * pas;
     }
-    function mettreEnForme(p, renderer) {
+    function mettreEnForme(p, renderer, epaisseur, projection) {
       let slot = slots.get(p.id);
       if (!slot) {
         if (!libres.length) throw new RangeError('Budget de volumes FerroView dépassé');
         slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
       }
       const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
-      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection]);
       if (cle !== slot.cle) {
-        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points });
+        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection });
         renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
         slot.cle = cle; compteUploads++;
       }
-      return geometrie.PREFIXE + 'panneau-' + slot.numero;
+      return slot;
     }
     function ajouterPanneau(p, renderer, camera, v, liste, pause) {
-      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p), focalise = focus(p);
-      const profondeur = profondeurPanneau(p, pause);
+      const choisi = selection(p), survole = survol(p), focalise = focus(p);
+      const profondeur = profondeurPanneau(p, pause, camera, v);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseur = Math.max(3, Math.min(20, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
+      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 12)));
+      const epaisseur = pixelsEpaisseur * f.unite;
+      const projection = { ratio: pixelsEpaisseur * 2 * Math.tan((camera.fov || 60) * Math.PI / 360) / v.height,
+        x: (p.x + p.width / 2 - (v.x || 0) - v.width / 2) / p.width,
+        y: (v.height / 2 - p.y - p.height / 2 + (v.y || 0)) / p.height };
+      const slot = mettreEnForme(p, renderer, pixelsEpaisseur, projection), forme = geometrie.PREFIXE + 'panneau-' + slot.numero;
+      const cadre = slot.forme.cadre;
       // La lumière suit le même volume que le pointeur. Le focus garde un
       // liseré plus large et plus clair que la seule sélection, même sans halo.
       const contour = (focalise ? 3 : choisi || survole ? 2.3 : 1.6) * f.unite;
-      const devant = f.matrice[2];
-      liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
-        mat: 0, color: focalise ? COULEURS.focus : choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: focalise ? 5 : choisi ? 3.2 : survole ? 1.8 : .12, overlay: true, outdoor: true, surface: 'object' });
-      liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
-        color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+      const poser = (dimensions, distance, mat, color, emissive) => {
+        const decalage = appliquer(f.matrice, cadre.centre.map((x, k) => x * dimensions[k]));
+        liste.push({ shape: forme, p: camera.pos.map((x, k) => x + (f.p[k] - x) * distance + decalage[k]),
+          s: dimensions.map((x, k) => x * cadre.taille[k]), r: f.r, mat, color, emissive, overlay: true, outdoor: true, surface: 'object' });
+      };
+      // Recul et échelle communs gardent le liseré aligné avec la face, sans deuxième silhouette décalée.
+      const recul = 1 + epaisseur * .06 / profondeur;
+      poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
+        0, focalise ? COULEURS.focus : choisi || survole ? COULEURS.ambre : COULEURS.bord, focalise ? 5 : choisi ? 3.2 : survole ? 1.8 : .12);
+      poser([f.s[0], f.s[1], epaisseur], 1, 28, choisi || survole ? COULEURS.clair : COULEURS.graphite, 0);
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -173,7 +187,7 @@
       const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
       const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
       const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
-      const profondeur = profondeurPanneau(p, pause) - (pause ? .002 : .025);
+      const profondeur = profondeurPanneau(p, pause, camera, v) - (pause ? .002 : .025);
       if (fraction > 0) {
         const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
         const f = geometrie.cadre(rail, camera, v, profondeur);

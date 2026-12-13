@@ -30,18 +30,19 @@ Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, su
 
 ## Résultats reçus le 13 décembre 2026
 
-**Les candidats 0.2.470 et 0.2.471 ont chacun produit les cinq captures réelles et réussi 220 contrôles. Les cinq images diffèrent des références : aucun candidat n'est accepté au pixel près.**
+**Les candidats 0.2.470, 0.2.471 et 0.2.472 ont chacun produit les cinq captures réelles et réussi 220 contrôles. Les cinq images diffèrent des références : aucun candidat n'est accepté au pixel près.**
 
 | Candidat | Exécution GitHub | Captures et interactions | Comparaison stricte |
 |---|---|---|---|
 | 0.2.470 | [49143582170](https://github.com/M4D135/bitume/actions/runs/49143582170) | 5/5 PNG, 220/220 contrôles | `different_rgb` sur les cinq vues |
 | 0.2.471 | [49144821634](https://github.com/M4D135/bitume/actions/runs/49144821634) | 5/5 PNG, 220/220 contrôles | `different_rgb` sur les cinq vues |
+| 0.2.472 | [49147351521](https://github.com/M4D135/bitume/actions/runs/49147351521) | 5/5 PNG, 220/220 contrôles | `different_rgb` sur les cinq vues |
 
 Le banc choisit la définition Native par les commandes du jeu : viewport et canvas font 1672 × 941, DPR 1. La cinquième image montre une vraie course mise en pause, avec pneus Pluie sélectionnés ; l'immobilisation et la reprise sont contrôlées. Le backend est Chrome 158.0.8127.88, WebGPU logiciel SwiftShader sous Linux/Xvfb. Cette preuve ne qualifie ni le rendu ni les performances sur Mac ou GPU matériel. Les rapports et journaux sont conservés dans les artefacts 16688189801 (.470) et 16689538049 (.471).
 
 L'examen des images constate encore des écarts majeurs : végétation et relief simplifiés, voiture et éclairage différents, supports de commandes plus plats et anguleux, pneus de Pause peu détaillés et scène de course différente de la maquette. Le passage de .470 à .471 corrige l'orientation de l'île et certains éléments Accueil/Circuit ; les PNG Pilotage et Conditions sont identiques entre ces deux runs. Les différences restent intégralement comptées.
 
-Le candidat **0.2.472 est en préparation** : pneus de Pause, arbres lointains et étude de l'éclairage local. Aucune capture de ce candidat n'a encore été reçue ; il n'est ni qualifié visuellement ni accepté.
+Les images de **0.2.472** montrent les pneus en trois quarts, les couronnes lointaines remaniées et une lumière plus chaude. Les sculptures des pneus restent trop sombres ; la forêt et la voiture sont très éloignées du concept. Son artefact est `16690514170`. Le candidat **0.2.473 est en préparation** pour les contours, raccords et volumes des rubans ; il exige ses propres captures et n'est pas accepté.
 
 L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 
