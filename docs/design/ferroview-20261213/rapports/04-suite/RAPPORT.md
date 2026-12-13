@@ -1,0 +1,89 @@
+# FerroView — réception du candidat et suite de la qualification
+
+13 décembre 2026. Branche de travail isolée : `agent/ferroview-menus-suite-7fa23c64`,
+issue du HTML `d88d117`. Le travail de Claude et les autres branches restent séparés.
+
+## Ce que les nouvelles images prouvent
+
+Le [run 49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942)
+a testé le commit HTML `d88d117e5db284e1e7297da01695731f6d91c147`, candidat
+0.2.470 issu de `ddbb1b4`. Son
+[artefact 16689033351](https://github.com/M4D135/bitume/actions/runs/49143496942/artifacts/16689033351)
+contient quatre PNG RGB bruts de 1672 × 941, DPR 1. L'empreinte du ZIP reçu est
+`72f66d286d21f9fe24925d958c104a985dc31d4e06b8d19ddc8c0cfe4dc8f971`.
+
+Les états d'Accueil, Circuit, Pilotage et Conditions sont valides. La voiture est
+entièrement cadrée à l'accueil, l'aperçu Pilotage est réduit et l'île occupe davantage
+son cadre. Les liserés lumineux sont visibles. La forêt, les matières, la voiture,
+la typographie et plusieurs volumes restent différents des maquettes approuvées.
+
+| Vue | Erreur RGB moyenne de la base | Candidat 0.2.470 | Verdict strict |
+| --- | ---: | ---: | --- |
+| Accueil | 52,56 / 255 | 50,04 / 255 | Différent |
+| Circuit | 47,75 / 255 | 45,80 / 255 | Différent |
+| Pilotage | 39,39 / 255 | 39,21 / 255 | Différent |
+| Conditions | 43,82 / 255 | 47,54 / 255 | Différent |
+| Pause | Absente | Absente | Entrée manquante |
+
+Ces moyennes décrivent l'image entière ; elles ne mesurent pas séparément la qualité
+des changements. Conditions s'éloigne davantage de sa référence. Le verdict global
+reste `entrees_invalides`, et aucune des quatre images présentes n'est identique.
+Les chiffres et les empreintes des PNG sont dans `reception-d88d117.json`.
+
+## Pourquoi cet essai ne conclut pas sur Pause
+
+Le journal situe la fin de Conditions à **556 488 ms**, soit 9 min 16 s. Le choix
+Légère est confirmé à **556 854 ms**. L'arrêt global à **600 000 ms** interrompt ensuite
+le départ, auquel il ne reste qu'environ **43 secondes**. L'essai n'a donc pas donné
+au départ son délai par action de 120 s. L'état d'échec manque parce que le navigateur
+a déjà été arrêté par la limite globale.
+
+La sélection de Légère a réellement eu lieu par l'UI. Le profil résolu est `low`,
+en définition native (`resolution: 1`), ombres, halo, reflets et images des rétros
+coupés. Pour les quatre menus, Auto résout `high`, avec ombres et halo actifs,
+MSAA 0, reflets et images des rétros coupés. Le backend est WebGPU SwiftShader.
+Ces résultats ne prouvent ni un blocage permanent du jeu, ni sa résolution en Légère.
+
+## Correctifs de cette suite
+
+La CI dispose de 20 minutes au maximum pour le parcours, 180 s par action et
+30 minutes pour le job complet, installation et conservation des preuves comprises.
+Le délai reste borné. Le critère de fidélité ne change pas : aucun masque, aucun
+redimensionnement, aucune tolérance RGB, mêmes références originales.
+
+Le banc refuse un départ dont le chargement est incomplet, annulé ou porteur d'une
+erreur. Il observe l'écran et les dessins propres de l'overlay Pause, exige au moins
+deux nouveaux dessins pendant le contrôle de gel, puis contrôle encore la physique
+avant et après le PNG. Les commandes de pneus et de reprise restent réelles.
+Un journal `chargement-course.jsonl` conserve l'état avant Départ, puis une lecture
+toutes les cinq secondes pendant son attente. Une seule lecture peut être en vol ;
+si elle ne répond pas en 15 s, les sondes s'arrêtent. Le dernier état déjà écrit
+survit à un arrêt du navigateur. Aucune caméra, scène ou avance physique n'est injectée.
+
+Les bordures du candidat présentent des interruptions. Leur coque reculée conserve
+les dimensions et la position latérale du plan avant : elle rétrécit en perspective,
+jusqu'à devenir inférieure à un pixel sur certains onglets. Le correctif recadre
+chaque coque à sa profondeur propre. Les FIELDSET de Conditions héritent également
+à tort de la sélection d'une radio enfant ; la sélection doit rester attachée au
+contrôle concerné, sans illuminer tout son panneau parent.
+
+## Portée et validation
+
+Le candidat assemblé est **0.2.471** : 20 040 884 octets, 5 452 081 compressés,
+SHA-256 `53e63d0ae156273b8a8b33a52e298cee0d2625f69f7a8c65d1cdae3c58a631ee`.
+Deux constructions successives sont identiques, y compris VERSION.json et SIZE.json.
+Les 35 modules FERRO verrouillés sont vérifiés. Les suites passent : 15 géométrie,
+7 île, 3 UI, 22 navigation, 14 menu arcade, contrôle F1 seule et 7 contrôles négatifs
+du comparateur. Le scénario géométrique vérifie la bordure projetée en menu et en
+overlay, avec l'épaisseur réelle des boutons ; le contour neutre vaut 2 pixels.
+L'indicateur Figer le tracé conserve son état explicitement délégué par la vraie UI.
+
+Cette suite reste limitée aux menus FerroView, à leur banc et à leur rapport.
+Les modules FERRO verrouillés, les tracés, les paramètres de conduite, les records
+et les préférences du joueur restent sous leurs contrats actuels. Aucun changement
+de qualité n'est dissimulé dans la capture. Pause en Légère reste une preuve
+fonctionnelle de ce profil, avec une comparaison visuelle intégrale qui conserve
+les effets absents comme des différences.
+
+La validation sur images de cette suite est encore à recevoir. Les résultats du
+prochain run seront ajoutés ici avec son SHA exact. Aucune fusion ni mise en ligne.

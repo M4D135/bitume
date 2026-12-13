@@ -59,6 +59,18 @@ courante, Home ou End selon le plus court chemin, avec lecture finale de chaque 
 
 ## Comparaison intégrale
 
+### Délais et preuve de Pause dans la suite du 13 décembre
+
+Le run `49143496942` a obtenu les quatre PNG Auto en 556 s ; la limite globale de
+600 s l'a interrompu seulement 43 s après le choix Légère. La CI de la branche
+`agent/ferroview-menus-suite-7fa23c64` passe donc explicitement
+`--timeout 180000 --max-duration 1200000` ; le job entier reste borné à 30 minutes.
+Le banc exige un chargement de course terminé sans erreur ni annulation et au moins
+deux nouveaux dessins de l'overlay Pause pendant une observation de gel d'au moins
+350 ms. Les compteurs, la durée effectivement observée et les états physiques sont
+conservés dans `gel_pause`. L'état physique est également comparé autour du PNG.
+Ces contrôles renforcent la preuve fonctionnelle sans modifier le verdict RGB.
+
 ```sh
 python3 tools/qualification/ferroview-comparer.py \
   --references docs/design/ferroview-20261213/references.json \

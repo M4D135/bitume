@@ -416,6 +416,7 @@
         resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
           width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
           points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 12),
+          etatDelegue: !!spec.stateSource,
           state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });
       }

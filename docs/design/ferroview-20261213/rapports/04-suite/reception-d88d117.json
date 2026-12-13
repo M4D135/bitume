@@ -1,0 +1,51 @@
+{
+  "source_commit": "ddbb1b487ee54882094ff19c7302aa48fee7e946",
+  "html_commit": "d88d117e5db284e1e7297da01695731f6d91c147",
+  "version": "0.2.470",
+  "run": 49143496942,
+  "artifact": 16689033351,
+  "sha256_zip": "72f66d286d21f9fe24925d958c104a985dc31d4e06b8d19ddc8c0cfe4dc8f971",
+  "verdict": "entrees_invalides",
+  "comparaisons": [
+    {
+      "id": "accueil",
+      "pixels_differents": 1573345,
+      "fraction_differente": 0.9999955509002435,
+      "erreur_rgb_base": 52.55540781719539,
+      "erreur_rgb_candidat": 50.044863027048834,
+      "capture_sha256": "8789e98fdc6fb9c6bd71baf22aa2627cf1e7c38d92f78bd901806426d48dd7d1"
+    },
+    {
+      "id": "circuit",
+      "pixels_differents": 1573338,
+      "fraction_differente": 0.9999911018004871,
+      "erreur_rgb_base": 47.752926660192166,
+      "erreur_rgb_candidat": 45.80384003918598,
+      "capture_sha256": "73290d49ae1bd00ae497d9d72ef3d96ec8e7f7343d00a8dea5dc05c12472ef27"
+    },
+    {
+      "id": "pilotage",
+      "pixels_differents": 1573264,
+      "fraction_differente": 0.9999440684602047,
+      "erreur_rgb_base": 39.39171802198957,
+      "erreur_rgb_candidat": 39.21186994391592,
+      "capture_sha256": "bac6d41502ba36194ac2dcc5c3b2a4cbce505f9e2a4c9f93ceedef3468b15db4"
+    },
+    {
+      "id": "conditions",
+      "pixels_differents": 1573318,
+      "fraction_differente": 0.9999783900868973,
+      "erreur_rgb_base": 43.81630175574188,
+      "erreur_rgb_candidat": 47.54228699828985,
+      "capture_sha256": "004184d2f55c166b28fba063a77a917e2bd93023ee74c711adbd237e7b110cf9"
+    },
+    {
+      "id": "pause",
+      "pixels_differents": null,
+      "fraction_differente": null,
+      "erreur_rgb_base": null,
+      "erreur_rgb_candidat": null,
+      "capture_sha256": null
+    }
+  ]
+}

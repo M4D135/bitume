@@ -1,5 +1,17 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — suite FerroView : preuves reçues et banc Pause corrigé
+
+Branche isolée `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117` (0.2.470).
+Le run [49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942) donne
+quatre PNG valides ; voiture recadrée, île agrandie, halos visibles. Fidélité toujours
+refusée. Conditions finit à 556 s ; l'arrêt global à 600 s ne laisse que 43 s au
+départ, donc cet essai ne conclut pas sur Pause en Légère. La suite donne son délai
+complet au départ, conserve sa progression et renforce les preuves d'overlay/gel.
+Elle corrige les bordures rétractées par la perspective et la sélection propagée
+aux panneaux parents. Rapport : `docs/design/ferroview-20261213/rapports/04-suite/RAPPORT.md`.
+Images du nouveau candidat encore attendues. Aucune fusion ni mise en ligne.
+
 ## 13 décembre 2026 — essai FerroView isolé, quatre vues obtenues et nouvelle comparaison en cours
 
 Cette entrée ne concerne que `agent/ferroview-menus-validation-20261213`, issue de `b54499a`.

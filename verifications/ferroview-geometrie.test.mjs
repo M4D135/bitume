@@ -177,6 +177,87 @@ verifier('fonds, supports et contrôles ne se recouvrent pas en profondeur ; la 
   proche(debut[1], fin[1]);
 });
 
+verifier('le bord neutre garde au moins un pixel autour des onglets excentrés, avec deux plans séparés', () => {
+  const formes = new Map(), vue = { width: 1672, height: 941 };
+  let camera;
+  const silhouette = [[.11,.13],[.28,.04],[.74,.01],[.94,.02],[.99,.08],[.98,.18],[.90,.81],[.87,.97],[.05,1],[0,.95],[.02,.85]];
+  const panneaux = [
+    { id: 'championnat', x: 793, y: 168, width: 301, height: 90 },
+    { id: 'chrono', x: 1076, y: 176, width: 242, height: 94 },
+    { id: 'sans-fin', x: 1299, y: 202, width: 240, height: 100 },
+    { id: 'conditions', x: 704, y: 77, width: 306, height: 82 }
+  ].map(p => ({ ...p, type: 'button', depth: 12, points: silhouette.map(([x, y]) => [p.x + x * p.width, p.y + y * p.height]) }));
+  const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const enveloppe = objet => {
+    const sommets = formes.get(objet.shape), points = [], axes = G.axes(camera);
+    const matrice = [axes.right, axes.up, axes.forward.map(v => -v)];
+    for (let i = 0; i < sommets.length; i += 6) {
+      const local = transformer(matrice, objet.s.map((s, k) => s * sommets[i + k]));
+      points.push(G.projeter(objet.p.map((v, k) => v + local[k]), camera, vue));
+    }
+    points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const demi = liste => {
+      const h = [];
+      for (const p of liste) { while (h.length > 1 && cote(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); }
+      return h.slice(0, -1);
+    };
+    return [...demi(points), ...demi(points.slice().reverse())];
+  };
+  for (const mode of ['menu', 'overlay']) {
+    camera = { pos: [0, 0, 0], fov: 35 };
+    const objets = [], renderer = { stats: {}, updateShape(nom, sommets) { formes.set(nom, sommets); },
+      setWorld() {}, setNappes() {}, setLots() {}, resize() {}, draw(c, liste) { camera = c; objets.push(...liste); } };
+    const scene = B.ferroviewScene.installer({ actif: true, contours: () => panneaux });
+    assert.equal(scene.frame({ renderer, mode, ecran: mode === 'menu' ? 'titre' : 'pause', camera, objets }), true);
+    for (let i = 0; i < panneaux.length; i++) {
+      const bord = objets[i * 2], face = objets[i * 2 + 1], exterieur = enveloppe(bord), interieur = enveloppe(face);
+      assert.ok(G.projeter(bord.p, camera, vue)[2] > G.projeter(face.p, camera, vue)[2], 'la coque reste derrière la face');
+      for (const p of interieur) for (let j = 0; j < exterieur.length; j++) {
+        const a = exterieur[j], b = exterieur[(j + 1) % exterieur.length];
+        const marge = cote(a, b, p) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+        assert.ok(marge >= 1, `${mode}, ${panneaux[i].id} : marge projetée ${marge} px, insuffisante sans MSAA`);
+      }
+    }
+    scene.detruire();
+  }
+});
+
+verifier('sélection et focus éclairent le label ou la commande, jamais leurs panneaux parents', () => {
+  const input = { checked: true }, doc = { activeElement: null };
+  const element = (tagName, attributs = {}) => ({ tagName,
+    getAttribute: nom => attributs[nom] ?? null,
+    classList: { contains: nom => attributs.class === nom },
+    matches: selecteur => selecteur === ':hover' && doc.activeElement === input,
+    querySelector: selecteur => selecteur === 'input:checked' && input.checked ? input : null,
+    contains: enfant => enfant === input
+  });
+  const panneaux = [
+    { id: 'fieldset', type: 'ribbon', element: element('FIELDSET') },
+    { id: 'fond', type: 'panel', element: element('DIV') },
+    { id: 'decor', type: 'ribbon', element: element('DIV', { class: 'fv-decoration' }) },
+    { id: 'cache', type: 'button', element: element('I', { 'aria-hidden': 'true' }) },
+    { id: 'label', type: 'button', element: element('LABEL') },
+    { id: 'onglet', type: 'button', element: element('BUTTON', { 'aria-selected': 'true' }) },
+    { id: 'indicateur', type: 'button', element: element('I', { 'aria-hidden': 'true' }), etatDelegue: true }
+  ].map((p, i) => ({ ...p, x: 20 + i * 220, y: 200, width: 200, height: 80 }));
+  const renderer = { stats: {}, updateShape() {} }, camera = { pos: [0, 0, 0], fov: 60 };
+  const scene = B.ferroviewScene.installer({ actif: true, document: doc, contours: () => panneaux });
+  for (const focus of [false, true]) {
+    input.checked = !focus; doc.activeElement = focus ? input : null;
+    for (const i of [0, 1, 2, 3, 6]) {
+      panneaux[i].actif = !focus;
+      panneaux[i].state = { active: !focus, hover: focus, focus };
+    }
+    const objets = [];
+    assert.equal(scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), true);
+    for (const i of [0, 1, 2, 3]) assert.ok(objets[i * 2].emissive < .1, `${panneaux[i].id} ne doit hériter ni de la sélection ni du focus`);
+    assert.ok(objets[8].emissive > 1, 'le label conserve la sélection ou le focus de son vrai input');
+    assert.ok(objets[10].emissive > 1, 'la commande explicitement sélectionnée reste éclairée');
+    assert.ok(objets[12].emissive > 1, 'la poignée Figer conserve l’état explicitement délégué du vrai bouton');
+  }
+  scene.detruire();
+});
+
 verifier('conditions réelles : saison, nuit, mouillage et précipitations déterministes sans séance', () => {
   require('../src/saisons.js'); require('../src/ambiance.js'); require('../src/meteo.js'); require('../src/conditions-course.js');
   const avant = globalThis.matchMedia; globalThis.matchMedia = () => ({ matches: true });

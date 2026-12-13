@@ -1,12 +1,12 @@
 # FerroView — état local et qualification en attente
 
-Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-validation-20261213`, depuis `b54499a`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/03-reprise/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.
+Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/04-suite/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.
 
 ## Critère de réception
 
 La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère.
 
-**Quatre captures de `b54499a` ont été obtenues : Accueil, Circuit, Pilotage et Conditions. Elles échouent toutes au critère strict. La capture Pause manque encore.** Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+**Quatre captures de `d88d117` ont été obtenues : Accueil, Circuit, Pilotage et Conditions. Elles échouent toutes au critère strict. La capture Pause manque encore ; la limite globale a interrompu le départ avant son délai complet.** Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
 
 ## Implémentation préparée
 
@@ -71,3 +71,9 @@ Une image de diagnostic de la session concurrente ([exécution 49138283825](http
 ## Étape suivante
 
 Lancer les captures sur la branche autorisée, examiner les cinq images et les différences, corriger les écarts observables, conserver le verdict strict. Ne pas promouvoir l'essai ni annoncer une correspondance au pixel tant que les preuves ne la démontrent pas.
+## Suite du 13 décembre — réception de 0.2.470
+
+Le run `49143496942` a produit les quatre PNG des menus à 1672 × 941. Pause manque :
+la limite globale est atteinte 43 s après le passage réel en Légère. Le diagnostic et
+les correctifs de `agent/ferroview-menus-suite-7fa23c64` sont consignés dans
+[`rapports/04-suite/RAPPORT.md`](rapports/04-suite/RAPPORT.md). La fidélité reste refusée.

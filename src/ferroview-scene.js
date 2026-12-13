@@ -213,14 +213,23 @@
       if (![x, y, width, height].every(Number.isFinite) || width <= 1 || height <= 1 || p.hidden) return null;
       return { ...p, id: p.id || p.element?.id || 'fv-' + i, x, y, width, height };
     }
+    function support(p) {
+      const e = p.element;
+      return p.type === 'panel' || p.type === 'panneau' || e?.tagName === 'FIELDSET' || e?.classList?.contains('fv-decoration') ||
+        e?.getAttribute?.('aria-hidden') === 'true' && !p.etatDelegue;
+    }
     function selection(p) {
+      if (support(p)) return false;
       const e = p.element, s = p.state;
       return p.actif || p.selected || s === 'selected' || s === 'active' || s?.selected || s?.active ||
-        e?.getAttribute?.('aria-selected') === 'true' || e?.getAttribute?.('aria-checked') === 'true' || e?.matches?.(':checked') || !!e?.querySelector?.('input:checked');
+        e?.getAttribute?.('aria-selected') === 'true' || e?.getAttribute?.('aria-checked') === 'true' || e?.matches?.(':checked') ||
+        e?.tagName === 'LABEL' && !!e.querySelector?.('input:checked');
     }
     function survol(p) {
+      if (support(p)) return false;
       const e = p.element, s = p.state;
-      return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
+      return !!(s === 'hover' || s === 'focus' || s?.hover || s?.focus || e &&
+        (e === doc?.activeElement || e.tagName === 'LABEL' && e.contains?.(doc?.activeElement) || e.matches?.(':hover')));
     }
     function profondeurPanneau(p, pause) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
@@ -250,10 +259,14 @@
       const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
       const profondeur = profondeurPanneau(p, pause);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseur = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
-      const contour = (choisi ? 3.2 : survole ? 2.2 : 1.2) * f.unite;
-      const devant = f.matrice[2];
-      liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
+      const epaisseurPixels = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8)));
+      const epaisseur = epaisseurPixels * f.unite;
+      // Reculer la coque avec la taille du plan avant la rétrécissait vers le
+      // centre écran : son bord pouvait tomber à 0,14 pixel sur l'onglet droit.
+      // Chaque plan garde sa projection propre, sans confondre leurs surfaces.
+      const bord = geometrie.cadre(p, camera, v, profondeur + epaisseur * .23);
+      const contour = (choisi ? 3.2 : survole ? 2.2 : 2) * bord.unite;
+      liste.push({ shape: forme, p: bord.p, s: [bord.s[0] + contour * 2, bord.s[1] + contour * 2, epaisseurPixels * bord.unite], r: bord.r,
         mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 4.2 : survole ? 2.0 : .04, overlay: true, outdoor: true, surface: 'object' });
       liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
         color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });

@@ -301,10 +301,11 @@ async function executer(options) {
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
     profil_capture: { definition: 'native', menus: { qualite: 'auto' }, pause: { qualite: 'low', libelle: 'Légère', prevue: options.screens.includes('pause'), appliquee: false, origine: 'vraie_UI_Image_apres_capture_Conditions', raison: 'Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.' } },
+    chargement_course: null, suivi_chargement_course: null, gel_pause: null,
     qualification_materielle: false,
   };
   let navigateur, contexte, page, devtools, minuterie, dossierInstantane, fichierInstantane;
-  let fermetureVolontaire = false, dureeDepassee = false, qualiteAttendue = REGLAGES_INITIAUX.qualite;
+  let fermetureVolontaire = false, dureeDepassee = false, lecturePageBloquee = false, qualiteAttendue = REGLAGES_INITIAUX.qualite;
   let etape = 'demarrage';
   const fichierEvenements = join(options.sortie, 'diagnostic-evenements.jsonl');
   await writeFile(fichierEvenements, '');
@@ -385,6 +386,58 @@ async function executer(options) {
     return png;
   };
   const attendreEcran = nom => page.waitForFunction(n => window.BITUME_JEU?.ecran === n, nom, { timeout: options.timeout });
+  const suivreChargementCourse = async (etatInitial, demarrer) => {
+    const suivi = rapport.suivi_chargement_course = {
+      fichier: 'chargement-course.jsonl', intervalle_ms: 5000, delai_lecture_ms: Math.min(options.timeout, 15000),
+      maximum_lectures: 120, lectures: 0, dernier: null, arret_observation: null, resultat: 'en_cours',
+    };
+    const chemin = join(options.sortie, suivi.fichier);
+    const conserver = (type, etat, erreur) => {
+      const entree = { type, instant_ms: Date.now() - debut };
+      if (etat) {
+        Object.assign(entree, { ecran: etat.ecran, chargement: etat.chargement, profil_graphique: etat.profilGraphique,
+          reglages: { qualite: etat.reglages.qualite, definition: etat.reglages.definition }, session: etat.session, temps_page_ms: etat.instantPerformance });
+        suivi.dernier = entree;
+      }
+      if (erreur) entree.erreur = erreur;
+      appendFileSync(chemin, JSON.stringify(entree) + '\n');
+    };
+    // Ce premier état est déjà lu : il survit même si Départ bloque immédiatement.
+    conserver('avant_depart', etatInitial);
+    let arrete = false, lectureActive = false, atteint = false, lecture = Promise.resolve();
+    const sondes = setInterval(() => {
+      if (arrete || lectureActive || dureeDepassee || page.isClosed()) return;
+      if (suivi.lectures >= suivi.maximum_lectures) {
+        suivi.arret_observation = 'nombre_maximum_de_lectures'; clearInterval(sondes); return;
+      }
+      lectureActive = true; suivi.lectures++;
+      lecture = (async () => {
+        let etat;
+        try { etat = await borner(page.evaluate(observer), 'Lecture du chargement de course', suivi.delai_lecture_ms); }
+        catch (erreur) {
+          // Une seule lecture en vol ; un délai dépassé coupe les sondes au lieu
+          // d'empiler d'autres evaluate derrière une page qui ne répond plus.
+          lecturePageBloquee = true; arrete = true; clearInterval(sondes);
+          suivi.arret_observation = 'lecture_indisponible';
+          conserver('lecture_indisponible', null, erreurTexte(erreur));
+          return;
+        }
+        conserver('chargement', etat);
+      })().catch(erreur => {
+        arrete = true; clearInterval(sondes); suivi.arret_observation = 'ecriture_indisponible';
+        rapport.erreurs.push({ etape: 'journal_chargement_course', erreur: erreurTexte(erreur) });
+      }).finally(() => { lectureActive = false; });
+    }, suivi.intervalle_ms);
+    sondes.unref();
+    try { await demarrer(); atteint = true; suivi.resultat = 'course_atteinte'; }
+    catch (erreur) { suivi.resultat = 'attente_course_en_echec'; throw erreur; }
+    finally {
+      arrete = true; clearInterval(sondes); await lecture;
+      // Une attente Course réussie prouve que la page répond de nouveau.
+      if (atteint) lecturePageBloquee = false;
+      conserver('fin_observation', null, suivi.resultat === 'attente_course_en_echec' ? suivi.resultat : null);
+    }
+  };
   const verifierFV = async () => {
     const etat = await page.evaluate(observer);
     assert.equal(etat.marqueurs.ui, 'oui', 'FerroView UI absent : ne pas qualifier l’ancien menu.');
@@ -474,6 +527,11 @@ async function executer(options) {
     assert.equal(apres.ferroview.renderWidth, TAILLE.width, 'La largeur de rendu a changé pendant la capture.');
     assert.equal(apres.ferroview.renderHeight, TAILLE.height, 'La hauteur de rendu a changé pendant la capture.');
     etats['Écran et réglages stables pendant la capture'] = avant.ecran === apres.ecran && JSON.stringify(avant.reglages) === JSON.stringify(apres.reglages);
+    if (id === 'pause') {
+      etats['Overlay de Pause présent avant et après la capture'] = avant.ferroview.ecran === 'pause' && apres.ferroview.ecran === 'pause' &&
+        avant.ferroview.framesOverlay >= rapport.gel_pause?.frames_overlay_apres && apres.ferroview.framesOverlay >= avant.ferroview.framesOverlay;
+      etats['Physique figée pendant la capture'] = !!avant.session && JSON.stringify(avant.session) === JSON.stringify(apres.session);
+    }
     const checks = Object.entries(etats).map(([nomControle, valide]) => ({ nom: nomControle, valide: !!valide }));
     const entree = { id, fichier: nom, sha256: empreinte(png), octets: png.length, taille: TAILLE, brut: true, etat_valide: checks.every(c => c.valide), controles_etat: checks, avant, apres };
     rapport.captures.push(entree);
@@ -655,7 +713,16 @@ async function executer(options) {
         const etat = await page.evaluate(observer);
         assert.equal(etat.menuArcade?.etape, 3, 'Bilan attendu avant le départ.');
         assert.equal(actionsExclusives(etat), true, 'Départ doit être visible seul au bilan.');
-        await activer('#b-depart'); await attendreEcran('course');
+        await suivreChargementCourse(etat, async () => { await activer('#b-depart'); await attendreEcran('course'); });
+      });
+      await action('Vérifier le chargement de course terminé sans erreur ni annulation', async () => {
+        const etat = await page.evaluate(observer);
+        rapport.chargement_course = etat.chargement;
+        assert.equal(etat.ecran, 'course', 'La séance doit être affichée en course.');
+        assert.equal(etat.chargement?.enCours, false, 'Le chargement de la course doit être terminé.');
+        assert.equal(etat.chargement?.rapport?.type, 'course', 'Le rapport doit décrire la course réellement démarrée.');
+        assert.ok(!etat.chargement.rapport.erreur, `Le chargement a rencontré une erreur : ${etat.chargement.rapport.erreur}`);
+        assert.ok(!etat.chargement.rapport.annule, 'Le chargement de la course ne doit pas avoir été annulé.');
       });
       await action('Mettre la course en pause au clavier', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
       await action('Déployer la stratégie de stand', () => activer('#pause-vers-stands'));
@@ -670,11 +737,39 @@ async function executer(options) {
       const pauseAvant = await page.evaluate(observer);
       const monteConservee = pneusAvant.montes !== null && pauseAvant.pneus.montes === pneusAvant.montes;
       controle('La demande pour le prochain arrêt conserve les pneus montés', monteConservee, { avant: pneusAvant, apres: pauseAvant.pneus });
-      await page.waitForTimeout(350);
+      const imagesPauseAvant = pauseAvant.ferroview?.framesOverlay;
+      assert.ok(Number.isSafeInteger(imagesPauseAvant) && imagesPauseAvant >= 0, 'Compteur de dessins de Pause valide requis.');
+      const gelPause = rapport.gel_pause = {
+        duree_minimum_ms: 350, delai_maximum_ms: options.timeout, images_minimum: 2,
+        frames_overlay_avant: imagesPauseAvant, frames_overlay_apres: null, images_observees: null,
+        duree_observee_ms: null, attente_ms: null, avant: pauseAvant.session, apres: null, valide: false,
+      };
+      await action('Observer au moins deux nouveaux dessins de Pause pendant le contrôle de gel', async () => {
+        const attenteDebut = Date.now();
+        try {
+          // Lecture seule : la vraie boucle doit dessiner deux fois l'overlay.
+          // Un délai fixe seul pourrait ne contenir aucune image sur SwiftShader.
+          const preuve = await page.waitForFunction(({ imagesAvant, debutMs, minimumMs }) => {
+            const jeu = window.BITUME_JEU, fv = jeu?.ferroview;
+            return jeu?.ecran === 'pause' && fv?.ecran === 'pause' && !fv.erreur &&
+              Number.isSafeInteger(fv.framesOverlay) && fv.framesOverlay >= imagesAvant + 2 &&
+              performance.now() - debutMs >= minimumMs;
+          }, { imagesAvant: imagesPauseAvant, debutMs: pauseAvant.instantPerformance, minimumMs: gelPause.duree_minimum_ms },
+          { timeout: options.timeout, polling: 50 });
+          await preuve.dispose();
+        } finally { gelPause.attente_ms = Date.now() - attenteDebut; }
+      });
       const pauseApres = await page.evaluate(observer);
-      const sceneFigee = !!pauseAvant.session && [pauseAvant.session.horloge, pauseAvant.session.temps, pauseAvant.session.physiqueTemps, pauseAvant.session.physiquePas].every(Number.isFinite) && JSON.stringify(pauseAvant.session) === JSON.stringify(pauseApres.session);
-      controle('Pause : horloge et état physique figés pendant 350 ms', sceneFigee, { avant: pauseAvant.session, apres: pauseApres.session });
-      await capturer('pause', async e => ({ 'Écran pause et stratégie déployée': e.ecran === 'pause' && e.marqueurs.pagePause === 'stands' && await visible('#ps-pilote-0'), 'Pneus Pluie demandés pour le prochain arrêt': e.pneus.selection === 'pluie' && e.pneus.prochainArret === 'pluie', 'Monte actuelle conservée': monteConservee, 'Reprendre accessible': await visible('#b-reprendre') && await page.locator('#b-reprendre').isEnabled(), 'Scène figée': sceneFigee }));
+      const overlayObserve = pauseApres.ecran === 'pause' && pauseApres.ferroview?.ecran === 'pause' &&
+        pauseApres.ferroview.framesOverlay >= imagesPauseAvant + gelPause.images_minimum &&
+        pauseApres.instantPerformance - pauseAvant.instantPerformance >= gelPause.duree_minimum_ms;
+      const sceneFigee = overlayObserve && !!pauseAvant.session && [pauseAvant.session.horloge, pauseAvant.session.temps, pauseAvant.session.physiqueTemps, pauseAvant.session.physiquePas].every(Number.isFinite) && JSON.stringify(pauseAvant.session) === JSON.stringify(pauseApres.session);
+      Object.assign(gelPause, {
+        frames_overlay_apres: pauseApres.ferroview?.framesOverlay, images_observees: pauseApres.ferroview?.framesOverlay - imagesPauseAvant,
+        duree_observee_ms: pauseApres.instantPerformance - pauseAvant.instantPerformance, apres: pauseApres.session, valide: sceneFigee,
+      });
+      controle('Pause : horloge et physique figées pendant au moins 350 ms et deux dessins d’overlay', sceneFigee, gelPause);
+      await capturer('pause', async e => ({ 'Écran pause et stratégie déployée': e.ecran === 'pause' && e.marqueurs.pagePause === 'stands' && await visible('#ps-pilote-0'), 'Overlay Pause réellement dessiné': e.ferroview?.ecran === 'pause' && e.ferroview.framesOverlay >= imagesPauseAvant + 2, 'Pneus Pluie demandés pour le prochain arrêt': e.pneus.selection === 'pluie' && e.pneus.prochainArret === 'pluie', 'Monte actuelle conservée': monteConservee, 'Reprendre accessible': await visible('#b-reprendre') && await page.locator('#b-reprendre').isEnabled(), 'Scène figée': sceneFigee }));
       await action('Reprendre par le vrai bouton au clavier après la capture', async () => { await activer('#b-reprendre'); await attendreEcran('course'); });
       const horloge = await page.evaluate(() => BITUME_JEU.session.course.horloge);
       await action('Vérifier la reprise de la simulation', () => page.waitForFunction(h => BITUME_JEU.session.course.horloge > h, horloge, { timeout: options.timeout }));
@@ -683,13 +778,14 @@ async function executer(options) {
     await verifierFV();
   } catch (erreur) {
     rapport.erreurs.push({ etape, erreur: erreurTexte(erreur) });
-    if (page && !page.isClosed()) {
+    if (page && !page.isClosed() && !lecturePageBloquee) {
       try { rapport.diagnostic_demarrage = await page.evaluate(observerDemarrage); } catch {}
       try { rapport.etat_echec = await page.evaluate(observer); rapport.backend_observe ||= rapport.etat_echec.backend; } catch {}
       try { const png = await pngBrut(join(options.sortie, 'echec-diagnostic.png'), false); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false, file_gpu_attendue: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
     }
   } finally {
-    if (page && !page.isClosed()) {
+    if (lecturePageBloquee) rapport.diagnostic_gpu = { indisponible: 'La lecture du chargement ne répond plus ; aucune nouvelle lecture de la page.', relais_console_conserve: true };
+    else if (page && !page.isClosed()) {
       try { rapport.diagnostic_gpu = await page.evaluate(() => window.__ferroviewDiagnosticGPU || null); }
       catch (erreur) { rapport.diagnostic_gpu = { indisponible: String(erreur), relais_console_conserve: true }; }
     }
@@ -713,6 +809,10 @@ async function executer(options) {
       catch (e) { journal.erreur = String(e); }
     }
     rapport.journal_evenements = { fichier: 'diagnostic-evenements.jsonl', sha256: empreinte(await readFile(fichierEvenements)) };
+    if (rapport.suivi_chargement_course) {
+      try { rapport.suivi_chargement_course.sha256 = empreinte(await readFile(join(options.sortie, rapport.suivi_chargement_course.fichier))); }
+      catch (erreur) { rapport.erreurs.push({ etape: 'empreinte_journal_chargement', erreur: erreurTexte(erreur) }); }
+    }
     rapport.ecrans_non_captures = options.screens.filter(id => !rapport.captures.some(c => c.id === id));
     const reussi = !rapport.erreurs.length && !rapport.erreurs_page.length && !rapport.ecrans_non_captures.length && rapport.controles.every(c => c.valide);
     rapport.complet = reussi && options.screens.length === ECRANS.length;

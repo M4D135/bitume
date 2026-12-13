@@ -10,7 +10,7 @@ Le critère demandé est strict : même taille, aucun redimensionnement, aucun m
 
 ## Travail isolé
 
-Branche de reprise courante : `agent/ferroview-menus-validation-20261213`, depuis `b54499a` de `agent/ferroview-menus-corrections-20261213`. Base initiale du jeu : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`. La production, les autres candidats et les travaux de Claude restent séparés.
+Branche de reprise courante : `agent/ferroview-menus-suite-7fa23c64`, depuis `d88d117` de `agent/ferroview-menus-validation-20261213`. Base initiale du jeu : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`. La production, les autres candidats et les travaux de Claude restent séparés.
 
 Les images sont des références documentaires et ne doivent jamais être chargées ou incorporées par le runtime. La reproduction se fait par géométrie procédurale FERRO. Le texte et les commandes restent utilisables au clavier, à la manette et au toucher. La physique p64, les records, les fantômes, les tracés des circuits et les options déjà proposées restent sous leurs contrats actuels.
 
@@ -28,7 +28,7 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **quatre vues de la base capturées, fidélité refusée ; candidat suivant en qualification**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État de la branche : **quatre vues du candidat 0.2.470 capturées, fidélité refusée ; nouvelle suite de qualification préparée**. Le [rapport courant](rapports/04-suite/RAPPORT.md) explique l'arrêt global du banc et les correctifs suivants. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 
 Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
 
