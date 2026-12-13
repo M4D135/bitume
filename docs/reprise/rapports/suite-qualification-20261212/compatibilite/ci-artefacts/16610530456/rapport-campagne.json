@@ -1,0 +1,37 @@
+{
+  "format": "bitume-captures-pierres-v1",
+  "methode": "fixture-matiere-meme-build",
+  "passages": [
+    {
+      "scenario": "route-des-cimes-arche-ete-reference",
+      "dossier": "route-des-cimes-arche-ete-reference",
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "empreintes": [],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes",
+        "Mesure du dessin absente ou invalide",
+        "Achèvement du dessin non vérifié par lecture CPU",
+        "Sortie couleur lue non documentée ou partielle"
+      ]
+    }
+  ],
+  "comparaisons": [],
+  "echecs": 1,
+  "limites": [
+    "A/B limité aux recettes 9 et 23 sur les pierres M1 ; ne compare pas deux builds historiques.",
+    "Photos du vrai jeu à inspecter. SwiftShader et horloge commandée : aucun FPS matériel qualifié."
+  ]
+}

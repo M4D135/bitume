@@ -1,0 +1,7 @@
+ok  replay indépendant p64 : 54 empreintes identiques sur linux/x64
+ok  val-brule-sec-12 : 18 empreintes exactes, 12 corps dynamiques, 66916 triangles de sol
+ok  port-sable-pluie-12 : 18 empreintes exactes, 12 corps dynamiques, 59730 triangles de sol
+ok  baikal-neige-12 : 18 empreintes exactes, 12 corps dynamiques, 98588 triangles de sol
+ok  référence native intégrale : scène, configurations, états, contacts, événements et bilans comparés sans substitution
+ok  sensibilité : un ulp sur pose, vitesse, usure ou événement change le hachage ; −0 distinct de +0
+ok  déterminisme p64 : 3 cas PhysX réels, 54 empreintes, aucune fixture historique modifiée

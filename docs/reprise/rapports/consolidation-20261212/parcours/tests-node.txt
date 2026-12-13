@@ -1,0 +1,47 @@
+✔ décodage des PNG RGB et RGBA avec les cinq filtres (3.382328ms)
+✔ captures tronquées ou formats inconnus refusés (1.9285ms)
+✔ les mesures portent sur la zone demandée, sans le reste de la page (0.774134ms)
+✔ alertes d’image noire, identique et de blocs fugitifs (2.978882ms)
+✔ comparaison avant/après : différences conservées, dérive des paramètres refusée (0.776388ms)
+✔ changement de GPU, de trajectoire ou disparition de J2 invalide la comparaison (0.456354ms)
+✔ les réglages effectifs et PhysX doivent correspondre, seul le décor peut varier (0.388594ms)
+✔ les paramètres de capture fixent taille, graine, qualité et budget de pas (0.797519ms)
+✔ l’horloge de capture contrôle chaque rAF sans falsifier performance.now (1.269576ms)
+✔ le démarrage asynchrone montre le titre sans séance avant d’autoriser la référence (1.300381ms)
+✔ un renderer créé sans démarrage terminé n’est jamais qualifié prêt (6.018584ms)
+✔ le crochet avant navigation est une fonction avant tout lancement de navigateur (0.738712ms)
+✔ les compteurs mobiles voient les appels natifs sans remplacer résultat, arguments ni exception (0.961692ms)
+✔ les recettes acceptent une mesure, un repli prudent ou un passage explicite et détectent les faux reçus (5.782425ms)
+✔ pipe : réponses fragmentées jusque dans un caractère UTF-8, événements et ordre indépendant (3.13346ms)
+✔ pipe : une erreur CDP rejette sa commande sans perdre les suivantes (0.852139ms)
+✔ pipe : délai borné, réponse tardive ignorée et fermeture de toutes les attentes (11.107814ms)
+✔ pipe : flux corrompu ou message excessif échouent sans attendre un timeout (0.658302ms)
+✔ pipe : erreur d’écriture et paramètres invalides rendent une erreur bornée (0.942783ms)
+✔ pipe : un délai négatif est refusé avant toute écriture (0.24348ms)
+✔ lanceur : aucun argument port DevTools ne peut être ajouté (0.360512ms)
+✔ lanceur : attache à la page, session, exceptions et fermeture par tubes (faux processus, aucun socket) (83.447324ms)
+✔ protocole : identifiant pilote, deux secteurs, quatre couples et qualité fixe (2.017782ms)
+✔ options : page locale, bornes, doublons et conditions explicites (1.093195ms)
+✔ référence : des paramètres demandés ne suffisent pas si le jeu a installé autre chose (0.36496ms)
+✔ santé : refus explicite d’une mauvaise scène, F1 absente, perte GPU ou nature non construite (0.993388ms)
+✔ captures : mouvement et vues doivent être prouvés, alertes visuelles restent à examiner (1.017474ms)
+✔ cadence : seules les images principales déterminent le respect du budget (0.600528ms)
+✔ cadence : glaces exigées après chauffe, sans faux refus avant le premier rendu (0.497035ms)
+✔ cadence : logiciel, fenêtre cachée, headless ou échantillon court ne qualifient jamais le GPU matériel (0.624512ms)
+✔ cadence : GPU identifié et logiciel explicitement faux sont nécessaires à toute qualification (0.469043ms)
+✔ verdict global : un dépassement du budget est un refus, même si la course est saine (1.031044ms)
+✔ cadence : interruption, zéro rendu, mauvaise horloge, état non restauré sont des échecs (0.377598ms)
+✔ mémoire : valeur absente différente de zéro, croissance suspecte distincte d’une fuite prouvée (0.212945ms)
+✔ comparaison : seul le build peut changer sans changer le protocole (1.957613ms)
+✔ comparaison : mouvement, rétros et GPU incompatibles sont détectés (2.976349ms)
+✔ comparaison nature : variation annoncée seule ; aucune exemption de météo ou trajectoire (1.535829ms)
+✔ comparaison : preuve vide ou cadence sous logiciel ne donnent aucune fausse conclusion de performance (1.568007ms)
+✔ observation sérialisée : lit le décor réel, pas une recette seulement annoncée (1.296466ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.597153

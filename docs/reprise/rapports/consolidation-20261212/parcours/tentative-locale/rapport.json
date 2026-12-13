@@ -1,0 +1,245 @@
+{
+  "format": "bitume-parcours-reference",
+  "formatVersion": 1,
+  "date": "2026-12-12T09:29:19.458Z",
+  "statut": "echec",
+  "protocole": {
+    "id": "longues-ombres",
+    "version": 1,
+    "circuitId": "forets-du-pacifique",
+    "vehicule": "monoplace",
+    "departs": [
+      800,
+      5200
+    ],
+    "graine": 17017,
+    "vitesse": 44,
+    "conditions": [
+      "sec-cockpit",
+      "sec-poursuite",
+      "pluie-cockpit",
+      "pluie-poursuite"
+    ],
+    "portee": "Deux sous-séquences du circuit pilote ; ni un tour complet ni la totalité du catalogue.",
+    "horloges": {
+      "visuel": "raf-commande",
+      "cadence": "raf-reel",
+      "endurance": "raf-reel"
+    },
+    "empreinte": "3a4e9075dbe11bb1c57b026c4e651a86f47810e30342b7e983f4849777e6cc38"
+  },
+  "plan": [
+    {
+      "id": "s800-sec-cockpit",
+      "circuitId": "forets-du-pacifique",
+      "vehicule": "monoplace",
+      "reference": {
+        "circuit": 0,
+        "graine": 17017,
+        "depart": 800,
+        "qualite": "medium",
+        "nature": "origine",
+        "mode": "solo",
+        "meteo": "sec",
+        "vue": "cockpit",
+        "retro": "oui",
+        "moment": "jour",
+        "saison": "ete",
+        "vitesse": 44,
+        "pilote": true,
+        "difficulte": 1,
+        "tours": 99,
+        "decor": "enrichi"
+      }
+    }
+  ],
+  "source": {
+    "commit": "6be42f0efbec88d017eed59238567822ccc902dd",
+    "modifications": [
+      "M SIZE.json",
+      " M VERSION.json",
+      " M dist/bitume.html",
+      " M src/bosquets.js",
+      " M src/decor.js",
+      " M src/ecologie.js",
+      " M src/jeu.js",
+      " M src/route-sans-fin-flux.js",
+      " M tools/controle-visuel.mjs",
+      " M verifications/banc-horloge.test.mjs",
+      " M verifications/options-image.test.mjs",
+      " M verifications/route-sans-fin-ancre.test.mjs",
+      " M verifications/route-sans-fin-flux-nature.test.mjs",
+      "?? docs/reprise/rapports/consolidation-20261212/",
+      "?? tools/qualification/parcours-reference-cdp.mjs",
+      "?? tools/qualification/parcours-reference-modele.mjs",
+      "?? tools/qualification/parcours-reference.mjs",
+      "?? verifications/banc-cycle.test.mjs",
+      "?? verifications/direction-nature.test.mjs",
+      "?? verifications/parcours-reference-pipe.test.mjs",
+      "?? verifications/parcours-reference.test.mjs"
+    ]
+  },
+  "build": {
+    "chemin": "/workspace/scratch/15ee13914579/bitume/dist/bitume.html",
+    "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+    "octets": 19870124
+  },
+  "versions": null,
+  "contexte": {
+    "systeme": "linux",
+    "architecture": "x64",
+    "machine": "6b9fad7017e2",
+    "node": "v24.24.0",
+    "chrome": "/workspace/scratch/15ee13914579/browser-runtime/chrome/opt/google/chrome/chrome",
+    "transport": "pipe",
+    "page": "file",
+    "fenetre": false
+  },
+  "configuration": {
+    "mode": "visuel",
+    "taille": [
+      960,
+      540
+    ],
+    "qualite": "medium",
+    "angle": "swiftshader",
+    "fenetre": false,
+    "images": 3,
+    "pas": 0.05,
+    "chauffeImages": 4,
+    "duree": 20,
+    "chauffe": 2,
+    "cycles": 3,
+    "seuils": {
+      "p95": 16.666666666666668,
+      "pire": 50
+    }
+  },
+  "visuel": [
+    {
+      "id": "s800-sec-cockpit",
+      "verdict": {
+        "statut": "echec",
+        "erreurs": [
+          "Error: Tube DevTools fermé\nChrome : [1212/102919.854849:WARNING:chrome/app/chrome_main_linux.cc:84] Read channel stable from /workspace/scratch/15ee13914579/browser-runtime/chrome/opt/google/chrome/CHROME_VERSION_EXTRA\n[42:42:1212/102919.900951:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)\n[1212/102919.913395:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)\n\n    at ouvrirChromePipe (file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference-cdp.mjs:101:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async capturer (file:///workspace/scratch/15ee13914579/bitume/tools/controle-visuel.mjs:181:17)\n    at async executerParcours (file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:233:25)\n    at async file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:267:17",
+          "Référence de course absente",
+          "PhysX non prêt pendant la capture",
+          "Nombre de captures incomplet"
+        ],
+        "alertes": 0,
+        "controleImageHumain": "requis",
+        "performancesMateriellesQualifiees": false
+      },
+      "rapport": {
+        "format": "bitume-controle-visuel",
+        "formatVersion": 1,
+        "date": "2026-12-12T09:29:19.544Z",
+        "url": "file:///workspace/scratch/15ee13914579/bitume/dist/bitume.html",
+        "scenario": "piste",
+        "variante": "enrichi",
+        "parametres": {
+          "circuit": 0,
+          "graine": 17017,
+          "depart": 800,
+          "qualite": "medium",
+          "nature": "origine",
+          "mode": "solo",
+          "meteo": "sec",
+          "vue": "cockpit",
+          "retro": "oui",
+          "moment": "jour",
+          "saison": "ete",
+          "vitesse": 44,
+          "pilote": true,
+          "difficulte": 1,
+          "tours": 99,
+          "images": 3,
+          "pas": 0.05,
+          "chauffe": 4,
+          "taille": [
+            960,
+            540
+          ],
+          "angle": "swiftshader"
+        },
+        "horloge": {
+          "mode": "raf-commande",
+          "departMs": 1000,
+          "pasMs": 50,
+          "performancesQualifiees": false
+        },
+        "source": {
+          "commit": "6be42f0efbec88d017eed59238567822ccc902dd",
+          "modifications": [
+            "M SIZE.json",
+            " M VERSION.json",
+            " M dist/bitume.html",
+            " M src/bosquets.js",
+            " M src/decor.js",
+            " M src/ecologie.js",
+            " M src/jeu.js",
+            " M src/route-sans-fin-flux.js",
+            " M tools/controle-visuel.mjs",
+            " M verifications/banc-horloge.test.mjs",
+            " M verifications/options-image.test.mjs",
+            " M verifications/route-sans-fin-ancre.test.mjs",
+            " M verifications/route-sans-fin-flux-nature.test.mjs",
+            "?? docs/reprise/rapports/consolidation-20261212/",
+            "?? tools/qualification/parcours-reference-cdp.mjs",
+            "?? tools/qualification/parcours-reference-modele.mjs",
+            "?? tools/qualification/parcours-reference.mjs",
+            "?? verifications/banc-cycle.test.mjs",
+            "?? verifications/direction-nature.test.mjs",
+            "?? verifications/parcours-reference-pipe.test.mjs",
+            "?? verifications/parcours-reference.test.mjs"
+          ]
+        },
+        "build": {
+          "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+          "octets": 19870124
+        },
+        "environnement": {},
+        "referenceJeu": null,
+        "images": [],
+        "alertes": [],
+        "erreurs": [],
+        "avertissements": [],
+        "limites": [
+          "Temps rAF commandé, aucune conclusion FPS/temps image réel à partir de cette séquence.",
+          "Les alertes visuelles sont des candidats à examiner, pas des défauts prouvés.",
+          "Le son, les manettes physiques et une partie WebRTC entre machines ne sont pas qualifiés.",
+          "Les zones rectangulaires suivent les toiles visibles ; les éléments de HUD superposés peuvent masquer un défaut local."
+        ],
+        "fatal": "Error: Tube DevTools fermé\nChrome : [1212/102919.854849:WARNING:chrome/app/chrome_main_linux.cc:84] Read channel stable from /workspace/scratch/15ee13914579/browser-runtime/chrome/opt/google/chrome/CHROME_VERSION_EXTRA\n[42:42:1212/102919.900951:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)\n[1212/102919.913395:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)\n\n    at ouvrirChromePipe (file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference-cdp.mjs:101:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async capturer (file:///workspace/scratch/15ee13914579/bitume/tools/controle-visuel.mjs:181:17)\n    at async executerParcours (file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:233:25)\n    at async file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:267:17"
+      }
+    }
+  ],
+  "cadence": [],
+  "memoirePoints": [],
+  "memoire": null,
+  "limites": [
+    "Deux sous-séquences du circuit pilote ; ni un tour complet ni la totalité du catalogue.",
+    "Les captures commandées ne mesurent pas les performances.",
+    "Le rendu logiciel et le navigateur sans fenêtre ne qualifient pas les performances matérielles.",
+    "Les rétroviseurs sont requis en cockpit ; la poursuite peut naturellement les masquer.",
+    "La mémoire relevée est le tas JavaScript, sans mesure de VRAM ni preuve automatique d’absence de fuite.",
+    "Son, commandes physiques, confort de conduite humain et réseau multijoueur restent hors de ce protocole."
+  ],
+  "fatal": "Error: Captures arrêtées après échec de s800-sec-cockpit\n    at executerParcours (file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:244:47)\n    at async file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:267:17",
+  "qualifications": {
+    "sante": "echec",
+    "image": "revue-humaine-requise",
+    "cadence": "non-mesuree",
+    "performancesMateriellesQualifiees": false,
+    "memoire": "non-mesuree"
+  },
+  "permanence": {
+    "cyclesDemandes": 3,
+    "cyclesComplets": 0,
+    "secondesMesurees": 0,
+    "pageUnique": false,
+    "parcoursCompletQualifie": false,
+    "enduranceLongueObservee": false
+  },
+  "termine": "2026-12-12T09:29:20.054Z"
+}

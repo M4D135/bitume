@@ -6,6 +6,14 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturer, optionsCapture } from './controle-visuel.mjs';
+import { installerSondeVitrages3D, verifierVitrages3D } from './qualification/vitrages-3d.mjs';
+
+const CIRCUIT_PILOTE = 'forets-du-pacifique';
+const ROCHER = Object.freeze({ id: 'cimes-couvert-0', nom: 'Tunnel du Rocher', type: 'tunnel' });
+const migrationHautCol = (scenario, destination, intention) => Object.freeze({
+  scenarioOrigine: scenario, circuitOrigine: 'haut-col', circuitDestination: destination,
+  raison: 'Haut-Col a quitté le catalogue du jeu ; migration explicite de la scène de qualification.', intention
+});
 
 export const SCENARIOS = Object.freeze([
   { id: 'pluie-grille', vitesse: 0, chauffe: 90 },
@@ -13,18 +21,21 @@ export const SCENARIOS = Object.freeze([
   { id: 'neige45', vitesse: 45 / 3.6, chauffe: 120, saison: 'hiver' },
   { id: 'duo', vitesse: 45, chauffe: 60, duo: true },
   { id: 'pause-reprise', vitesse: 25, chauffe: 90, pause: true, images: 3 },
-  { id: 'tunnel', vitesse: 35, chauffe: 90, circuit: 2, tunnel: true },
+  { id: 'tunnel', vitesse: 35, chauffe: 90, circuitId: 'route-des-cimes', tunnel: true, ouvrage: ROCHER,
+    migration: migrationHautCol('tunnel', 'route-des-cimes', 'Pluie extérieure puis caméra abritée dans un tunnel réel.') },
   { id: 'legere', vitesse: 45, chauffe: 60, qualite: 'low' },
   { id: 'sec', vitesse: 0, chauffe: 4, sec: true },
-  { id: 'faune-haut-col-ete', vitesse: 0, chauffe: 4, circuit: 2, faune: true, saison: 'ete', sec: true },
-  { id: 'faune-haut-col-hiver', vitesse: 0, chauffe: 4, circuit: 2, faune: true, saison: 'hiver', sec: true },
+  { id: 'faune-cimes-ete', vitesse: 0, chauffe: 4, circuitId: 'route-des-cimes', faune: true, espece: 'bouquetin', saison: 'ete', sec: true,
+    migration: migrationHautCol('faune-haut-col-ete', 'route-des-cimes', 'Vrai bouquetin, sabots et sol visibles en été, sans déplacer la faune.') },
+  { id: 'faune-cimes-hiver', vitesse: 0, chauffe: 4, circuitId: 'route-des-cimes', faune: true, espece: 'bouquetin', saison: 'hiver', sec: true,
+    migration: migrationHautCol('faune-haut-col-hiver', 'route-des-cimes', 'Vrai bouquetin, sabots et sol visibles en hiver, sans déplacer la faune.') },
   // Même pose, même allure et ciel couvert : sans pluie ambiante, l'eau ne vient que des pneus des rivaux.
   // Le témoin coupe l'humidité (les reflets de chaussée changent aussi) sans déplacer ni ralentir les voitures.
   { id: 'sillage300', vitesse: 300 / 3.6, chauffe: 60, spray: true, pluie: 0, mouille: 1, nuage: .9, controleSillage: true },
   { id: 'sillage300-sec', vitesse: 300 / 3.6, chauffe: 60, rival: true, sec: true, pluie: 0, mouille: 0, nuage: .9, controleSillage: true },
   { id: 'sillage300-poursuite', vitesse: 300 / 3.6, chauffe: 60, spray: true, pluie: 0, mouille: 1, nuage: .9, vue: 'poursuite', controleSillage: true },
   { id: 'sillage300-helico', vitesse: 300 / 3.6, chauffe: 60, rival: true, vue: 'helico', inactif: true, controleSillage: true }
-].map(Object.freeze));
+].map(s => Object.freeze({ circuitId: CIRCUIT_PILOTE, ...s })));
 // Complément E3 explicite : les campagnes historiques gardent leur liste et leur coût.
 // Les deux portraits fixent le viewport ; le duo exerce deux caméras réelles dans la même image.
 export const SCENARIOS_E3 = Object.freeze([
@@ -33,7 +44,7 @@ export const SCENARIOS_E3 = Object.freeze([
   { id: 'sillage300-portrait-poursuite', vitesse: 300 / 3.6, chauffe: 60, images: 3, spray: true, pluie: 0, mouille: 1,
     nuage: .9, vue: 'poursuite', taille: '540,960', controleSillage: true },
   { id: 'duo-vues', vitesse: 45, chauffe: 60, images: 3, duo: true, vue: 'cockpit', vue2: 'poursuite' }
-].map(Object.freeze));
+].map(s => Object.freeze({ circuitId: CIRCUIT_PILOTE, ...s })));
 // Qualification ciblée, explicite : 17 PNG en trois groupes. Le changement de force conserve
 // l'histoire de l'eau ; cette série montre les quatre réglages, pas une mesure de densité à âge égal.
 export const SCENARIOS_PLUIE = Object.freeze([
@@ -45,18 +56,19 @@ export const SCENARIOS_PLUIE = Object.freeze([
   { id: 'pluie-arceau-sec', vue: 'aileron', vitesse: 120 / 3.6, chauffe: 4, sec: true },
   { id: 'carrosserie-pluie', vue: 'helico', vitesse: 0, chauffe: 80, pluie: 1, nuage: .9, carrosserie: true, inactif: true },
   { id: 'carrosserie-sec', vue: 'helico', vitesse: 0, chauffe: 80, sec: true, nuage: .9, carrosserie: true, inactif: true }
-].map(s => Object.freeze({ qualificationPluie: true, ...s,
+].map(s => Object.freeze({ circuitId: CIRCUIT_PILOTE, qualificationPluie: true, ...s,
   ...(s.forces ? { forces: Object.freeze(s.forces) } : {}),
   ...(s.instantsImpact ? { instantsImpact: Object.freeze(s.instantsImpact) } : {}) })));
 const TOUS_SCENARIOS = Object.freeze([...SCENARIOS, ...SCENARIOS_E3, ...SCENARIOS_PLUIE]);
-const CAS_AVANT = ['pluie-grille', 'pluie-spray235', 'neige45', 'faune-haut-col-ete', 'faune-haut-col-hiver', 'sillage300'];
+const CAS_AVANT = ['pluie-grille', 'pluie-spray235', 'neige45', 'faune-cimes-ete', 'faune-cimes-hiver', 'sillage300'];
 
 export function optionsMeteo(argv) {
   const o = {};
   for (let i = 0; i < argv.length; i += 2) {
     const cle = argv[i].replace(/^--/, '');
-    if (!argv[i].startsWith('--') || !['url', 'avant', 'sortie', 'chrome', 'cas', 'taille'].includes(cle) || !argv[i + 1] || argv[i + 1].startsWith('--'))
+    if (!argv[i].startsWith('--') || !['url', 'avant', 'sortie', 'chrome', 'cas', 'taille', 'diagnostic-webgpu'].includes(cle) || !argv[i + 1] || argv[i + 1].startsWith('--'))
       throw new Error('Option inconnue ou valeur absente : ' + argv[i]);
+    if (o[cle] !== undefined) throw new Error('Option répétée : ' + cle);
     o[cle] = argv[i + 1];
   }
   if (!o.url || !o.sortie) throw new Error('--url et --sortie nécessaires');
@@ -68,19 +80,34 @@ export function optionsMeteo(argv) {
   o.taille = o.taille || '960,540';
   const taille = o.taille.split(',').map(Number);
   if (taille.length !== 2 || taille.some(n => !Number.isInteger(n) || n < 240 || n > 1920)) throw new Error('Taille attendue : largeur,hauteur (240..1920)');
+  if (o['diagnostic-webgpu'] !== undefined && !['oui', 'non'].includes(o['diagnostic-webgpu'])) throw new Error('diagnostic-webgpu : oui ou non attendu');
+  o.diagnosticWebGPU = o['diagnostic-webgpu'] === 'oui';
   return o;
 }
 
 // Cette fonction est sérialisée dans la page d'essai. Elle ne fait aucun appel réseau et ne remplace aucun module.
-export function preparerEtat(s) {
+export function preparerEtat(s, installerVitrages3D) {
   const J = BITUME_JEU, B = BITUME, S = J.session, co = S.course, c = co.c;
+  const circuitId = J.CATALOGUE?.[S.i]?.id;
+  if (!s.circuitId || circuitId !== s.circuitId) throw new Error('Catalogue chargé différent du scénario météo : attendu ' + s.circuitId + ', reçu ' + circuitId);
+  const saison = J.scene?.decor?.saison?.id;
+  if (saison !== (s.saison || 'ete')) throw new Error('Saison construite différente du scénario météo : ' + saison);
+  let tunnel = null;
+  if (s.tunnel) {
+    const a = s.ouvrage;
+    if (!a?.nom || a.type !== 'tunnel') throw new Error('Ancre de tunnel explicite nécessaire');
+    const trouves = B.couverts.liste(c).filter(t => B.couverts.type(t) === a.type && t.nom === a.nom && (!a.id || t.id === a.id));
+    if (trouves.length !== 1) throw new Error('Tunnel requis absent ou ambigu : ' + circuitId + ' / ' + a.nom);
+    tunnel = trouves[0];
+    if (!(B.couverts.longueur(c, tunnel) > 40)) throw new Error('Tunnel trop court pour les poses météo : ' + a.nom);
+  }
   S.acc = -1; J.pauseAuto = false; J.reglages.gouttes = 1;
   // Conserver le HUD des témoins historiques malgré le nouveau défaut utilisateur Non.
   J.reglages.annoncesVirages = 'ecran';
   const pluie = s.pluie ?? (s.sec ? 0 : 1), mouille = s.mouille ?? (s.sec ? 0 : 1);
   Object.assign(S.meteo, { reel: true, fixe: true, pluie, pluieFixe: pluie, nuage: s.nuage ?? (s.sec ? .12 : .9), phase: pluie > 0 ? 'pluie' : 'clair', mouille,
     neige: s.saison === 'hiver', precipitationsNeige: pluie > 0 && s.saison === 'hiver', eclair: 0 });
-  const depart = s.tunnel ? c.tunnel.debut - 60 : 280;
+  const depart = tunnel ? tunnel.debut - 60 : 280;
   function placer(v, abscisse, d, vitesse) {
     const e = v.etat, p = B.circuit.echantillon(c, abscisse);
     Object.assign(e, { s: ((abscisse % c.longueur) + c.longueur) % c.longueur, d, v: vitesse, psi: 0, beta: 0,
@@ -103,29 +130,71 @@ export function preparerEtat(s) {
     const ds = joueur ? 0 : j2 && s.duo ? -14 : rival ? 18 : 30 + v.id * 9;
     placer(v, depart + ds, joueur || j2 || rival ? 0 : (v.id % 2 ? 2.6 : -2.6), j2 && s.duo ? 12.5 : s.vitesse);
   }
-  let faune = null;
+  let faune = null, mesurerFaune = null;
   if (s.faune) {
     J.reglages.faune = 'high';
-    const C = B.cinema.preparer(c, J.scene.decor, S.animaux, co.physique.world);
-    B.cinema.regler(C, { faune: 'high', nuit: 0, pluie: 0 });
-    const a = C.ancres.faune.find(a => a.label === 'Bouquetin des Alpes');
-    if (!a) throw new Error('Ancre Bouquetin des Alpes absente');
-    const t = S.tRendu || 0, plan = { vue: 'faune', ancre: a, sujet: 0, debut: t, fin: t + 60, cote: -1, n: 1, nature: true };
-    const camera = B.cinema.camera(C, plan, S.cour, co, t);
-    if (!camera) throw new Error('Caméra faune absente');
-    S.cinema = C; J.camera = () => camera;
-    const animal = B.animaux.poseAnimal(S.animaux, a.indice, t), T = S.animaux.G.T;
-    const groundY = B.animaux.solExact(T, animal.x, animal.z), cible = [animal.x, groundY + .06, animal.z], dir = cible.map((v, i) => v - camera.pos[i]);
-    const distance = Math.hypot(...dir), hit = co.physique.world.raycast(camera.pos, dir.map(v => v / distance), distance - .04, { mask: 3, staticOnly: true });
-    faune = { camera: JSON.parse(JSON.stringify(camera)), animal: JSON.parse(JSON.stringify(animal)), groundY,
-      cameraGroundY: B.animaux.solExact(T, camera.pos[0], camera.pos[2]), solVisible: !hit.hit, obstructionDistance: hit.hit ? hit.distance : null };
+    const A = B.animaux, E = S.animaux, monde = co.physique.world, groupes = E?.groupes?.filter(g => g.cle === s.espece);
+    if (!s.espece || !groupes?.length) throw new Error('Population requise absente : ' + circuitId + ' / ' + s.espece);
+    if (E.saison !== saison) throw new Error('Saison de la population différente du décor');
+    // Les plans cinéma faune ont quitté le jeu. Le sujet est désormais choisi dans la population
+    // construite, puis cadré par les vrais viseur et validateur ; aucune bête n'est créée ou déplacée.
+    const C = B.cinema.preparer(c, J.scene.decor, E, monde, true), T = E.G.T, temps = S.tRendu || 0;
+    const toile = J.rendu.gpu.context.canvas, aspect = toile.width / toile.height;
+    const rayonSol = (camera, animal) => {
+      const groundY = A.solExact(T, animal.x, animal.z), cible = [animal.x, groundY + .06, animal.z];
+      const dir = cible.map((v, i) => v - camera.pos[i]), distance = Math.hypot(...dir);
+      return monde.raycast(camera.pos, dir.map(v => v / distance), Math.max(0, distance - .04), { mask: 3, staticOnly: true });
+    };
+    let ancre = null, camera = null;
+    chercher: for (const g of groupes) for (let indice = g.debut; indice < g.debut + g.n; indice++) {
+      const animal = A.poseAnimal(E, indice, temps), groundY = animal && A.solExact(T, animal.x, animal.z);
+      if (!animal || ![animal.x, animal.y, animal.z, groundY].every(Number.isFinite) || Math.abs(animal.y - groundY) > .08) continue;
+      const cible = [animal.x, groundY + .8, animal.z];
+      for (const distance of [9, 14, 20]) for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        const x = animal.x + Math.cos(animal.cap + angle) * distance, z = animal.z + Math.sin(animal.cap + angle) * distance;
+        const solPoste = A.solExact(T, x, z);
+        if (!Number.isFinite(solPoste)) continue;
+        const candidate = B.cinema.viser([x, Math.max(groundY + 2.4, solPoste + 1.6), z], cible, 40, true);
+        if (!B.cinema.valider(C, candidate, cible, null, temps, aspect) || rayonSol(candidate, animal).hit) continue;
+        ancre = { espece: g.cle, groupe: g.index, indice, s: g.s, nom: g.e.nom }; camera = candidate; break chercher;
+      }
+    }
+    if (!camera) throw new Error('Aucun cadrage avec sabots et sol dégagés pour ' + circuitId + ' / ' + s.espece);
+    S.cinema = C; Object.assign(C.poseVue, { x: camera.cible[0], y: camera.cible[1], z: camera.cible[2] });
+    J.camera = () => ({ ...camera, pos: camera.pos.slice(), cible: camera.cible.slice() });
+    mesurerFaune = () => {
+      const t = S.tRendu || 0, animal = A.poseAnimal(E, ancre.indice, t), cam = S.camera || camera;
+      if (!animal) throw new Error('Animal ancré disparu : ' + ancre.indice);
+      const groundY = A.solExact(T, animal.x, animal.z), hit = rayonSol(cam, animal);
+      const cible = [animal.x, animal.y + .8, animal.z], d = cible.map((x, i) => x - cam.pos[i]);
+      const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
+      const profondeur = d[0] * sy * cp + d[1] * sp - d[2] * cy * cp, tan = Math.tan(cam.fov * Math.PI / 360);
+      const projection = { x: (d[0] * cy + d[2] * sy) / (profondeur * tan * aspect),
+        y: (-d[0] * sy * sp + d[1] * cp + d[2] * cy * sp) / (profondeur * tan), profondeur };
+      const V = E.vues[0], presents = new Set(S.sortie || []);
+      const objetsCible = V.objets.filter(o => presents.has(o) && o.p && Math.hypot(o.p[0] - animal.x, o.p[2] - animal.z) < 3).length;
+      return { ancre, saison: E.saison, camera: JSON.parse(JSON.stringify(cam)), animal: JSON.parse(JSON.stringify(animal)), groundY,
+        cameraGroundY: A.solExact(T, cam.pos[0], cam.pos[2]), solVisible: !hit.hit, obstructionDistance: hit.hit ? hit.distance : null,
+        cadreLibre: B.cinema.valider(C, cam, cible, null, t, aspect), projection, objetsCible, lodCible: V.lod[ancre.indice], statistiques: A.stats(E) };
+    };
+    faune = { ancre, saison, camera: JSON.parse(JSON.stringify(camera)), methode: 'Population réelle, caméra prescrite validée et rayon au sol ; aucune ancre cinéma faune requise.' };
   }
-  const F = globalThis.__METEO_FIXTURE = { faune, controleSillage: !!s.controleSillage || !!s.qualificationPluie,
+  const F = globalThis.__METEO_FIXTURE = { faune, mesurerFaune, circuitId, saison, tunnel, migration: s.migration || null,
+    controleSillage: !!s.controleSillage || !!s.qualificationPluie,
     positions: () => co.voitures.map(v => ({ id: v.id, s: v.etat.s, d: v.etat.d, v: v.etat.v })),
     qualificationPluie: !!s.qualificationPluie, lentilles: {}, impact: null, instantDemande: null,
     forceDemandee: pluie, cameraPrescrite: null, carrosserie: !!s.carrosserie,
-    tunnel() { for (const v of co.voitures) placer(v, c.tunnel.debut + 95 + v.id * 5, 0, s.vitesse); } };
-  if (s.qualificationPluie) {
+    entrerTunnel() {
+      if (!tunnel) throw new Error('Tunnel prescrit absent');
+      const centre = tunnel.debut + B.couverts.longueur(c, tunnel) / 2;
+      for (const v of co.voitures) placer(v, centre + v.id * 5, 0, s.vitesse);
+    } };
+  if (S.modeles?.[S.suivie || 0]?.surfaceVerre) {
+    if (typeof installerVitrages3D !== 'function') throw new Error('Initialisation des vitrages 3D sans leur sonde de qualification');
+    if (s.instantsImpact) throw new Error('Qualification impact-arceau bloquée : le saute-vent 3D actuel ne fournit plus le pool natif ni la chronologie de particule de ce scénario historique');
+    F.vitrages3d = installerVitrages3D(J, B);
+  }
+  if (s.qualificationPluie && !F.vitrages3d) {
     // Observe les objets reçus par la vraie API, après son unique mise à jour. Aucune particule,
     // graine, enveloppe, liste de rendu ou uniforme n'est écrit par cet observateur.
     const mettreAJour = B.vitre.mettreAJour;
@@ -167,18 +236,30 @@ export function preparerEtat(s) {
       for (let i = 0; i < 3; i++) B.traces.pas(S.fx, co, S.cour, S.suivie || 0, 1 / 30, null);
     return avancer(ms);
   };
-  return { poseFigee: true, vitesseEffetsKmh: s.vitesse * 3.6, faune, positions: F.controleSillage ? F.positions() : null,
+  return { poseFigee: true, circuitId, saison, ouvrage: tunnel ? { ...tunnel } : null, migration: s.migration || null,
+    vitesseEffetsKmh: s.vitesse * 3.6, faune, positions: F.controleSillage ? F.positions() : null,
     annoncesVirages: J.reglages.annoncesVirages,
     cameraPrescrite: s.carrosserie ? { poste: [.95, 1.1, -1.05], cible: [.7, .38, -.30], fov: 40 } : null,
     qualificationPluie: !!s.qualificationPluie,
+    contratVitrages: F.vitrages3d?.contrat || 'lentille-historique',
+    migrationVitrages: F.vitrages3d ? {
+      origine: 'Lentille plein écran par caméra', destination: 'Saute-vent 3D propre à chaque voiture',
+      helico: 'Les dépôts restent sur la voiture sous la pluie ; aucune toile de lentille sur la caméra extérieure.',
+      refraction: 'Copie de scène en cockpit ; passe du monde en poursuite.',
+      impactIndividuel: 'Non qualifié : pool de particules historique absent.'
+    } : null,
     description: 'Positions fixées par outil; horloge météo et rendu réels. Aucun essai de conduite ou de FPS.' };
+}
+
+export function expressionInitialisationMeteo(s) {
+  return `(${preparerEtat.toString()})(${JSON.stringify(s)}, (${installerSondeVitrages3D.toString()}))`;
 }
 
 // Sérialisée dans le navigateur. Un appel ne fait au plus qu'un pas de recherche/alignement
 // d'impact ; le capturer natif avancera encore d'un pas avant le PNG.
 export function avantImageMeteo(s, i, avancerImpact = false) {
   const F = __METEO_FIXTURE, S = BITUME_JEU.session, pas = s.pas || .1;
-  if (s.tunnel && i === 0) F.tunnel();
+  if (s.tunnel && i === 0) F.entrerTunnel();
   if (s.pause && (i === 0 || i === 2)) document.getElementById(i === 0 ? 'b-pause' : 'b-reprendre').click();
   if (s.forces) {
     F.forceDemandee = s.forces[i];
@@ -271,8 +352,14 @@ export function observerEtat() {
       cameraPrescrite: F.cameraPrescrite, tempsRendu: S.tRendu };
   }
   return { gpuErreur: (J.rendu.stats.errorEvents[0] || null), gpuPerdu: J.rendu.stats.deviceLost, vitres, vitresGPU, visieresVisibles, glaces,
+    vitrages3d: F.vitrages3d?.observer() || null,
+    circuitId: J.CATALOGUE?.[S.i]?.id || null, saison: J.scene?.decor?.saison?.id || null,
+    ouvrage: F.tunnel && S.camera ? (() => {
+      const q = BITUME.couverts.position(S.course.c, S.camera.pos);
+      return q ? { id: q.couvert.id || null, nom: q.couvert.nom || null, type: q.type } : null;
+    })() : null,
     annoncesVirages: J.reglages?.annoncesVirages,
-    j1: contexte(S.vitreContexte), j2: contexte(S.vueJ2?.vitreContexte), faune: __METEO_FIXTURE.faune,
+    j1: contexte(S.vitreContexte), j2: contexte(S.vueJ2?.vitreContexte), faune: F.mesurerFaune ? F.mesurerFaune() : F.faune,
     vue: S.vue, vue2: S.vueJ2?.vue || null, positions: __METEO_FIXTURE.controleSillage ? __METEO_FIXTURE.positions() : null,
     camera: S.camera ? { pos: [...S.camera.pos], yaw: S.camera.yaw, pitch: S.camera.pitch, roll: S.camera.roll || 0, fov: S.camera.fov } : null,
     camera2: S.vueJ2?.camera ? { pos: [...S.vueJ2.camera.pos], yaw: S.vueJ2.camera.yaw, pitch: S.vueJ2.camera.pitch, roll: S.vueJ2.camera.roll || 0, fov: S.vueJ2.camera.fov } : null,
@@ -305,7 +392,12 @@ export function projeterGlace(coins, camera, zone) {
 
 export function verifierRapport(r, s, candidat) {
   const fautes = [];
+  const vitrages3d = r.initialisation?.contratVitrages === 'bitume-vitrages-3d-v1';
   if (r.fatal) fautes.push(r.fatal.split('\n')[0]);
+  if (r.comparaison?.comparable === false) fautes.push('Paramètres de comparaison avant/après incompatibles');
+  if (r.circuitId !== s.circuitId || r.initialisation?.circuitId !== s.circuitId) fautes.push('Circuit réellement chargé différent du scénario');
+  if (r.initialisation?.saison !== (s.saison || 'ete')) fautes.push('Saison construite différente du scénario');
+  if (s.tunnel && (r.initialisation?.ouvrage?.nom !== s.ouvrage?.nom || r.initialisation?.ouvrage?.id !== s.ouvrage?.id)) fautes.push('Tunnel prescrit différent du scénario');
   for (const e of r.erreurs) fautes.push('Erreur page : ' + e);
   for (const e of r.avertissements) if (/GL_INVALID|shader.*(error|failed)|GLSL|context lost/i.test(e)) fautes.push('Erreur graphique : ' + e);
   if (r.images.length !== (s.images || 2)) fautes.push('Nombre de captures incomplet');
@@ -314,12 +406,13 @@ export function verifierRapport(r, s, candidat) {
   for (const im of r.images) {
     const o = im.observation;
     if (!o) { fautes.push('Observation absente'); continue; }
+    if (o.circuitId !== s.circuitId || o.saison !== (s.saison || 'ete')) fautes.push('Circuit ou saison changés pendant la capture');
     if (o.gpuErreur || o.gpuPerdu) fautes.push('Échec WebGPU : ' + o.gpuErreur + (o.gpuPerdu ? ' / contexte perdu' : ''));
     for (const g of Object.values(o.vitresGPU || {})) if (!g.present || g.erreur || g.perdu) fautes.push('Échec WebGPU de la visière');
     for (const vue of ['scene', ...(s.duo ? ['scene2'] : [])]) if (im.vues?.[vue]?.noir > .97 && im.vues[vue].luminance < .025) fautes.push('Vue rendue noire : ' + vue);
     if (s.duo && (!o.j2 || !im.etat.zones.scene2)) fautes.push('Vue J2 incomplète');
     const qualite = s.qualite || 'high';
-    if (!s.faune && o.j1?.qualite !== qualite) fautes.push('Qualité rendue différente du scénario');
+    if (!s.faune && (vitrages3d ? o.vitrages3d?.vues?.j1?.profil?.palier : o.j1?.qualite) !== qualite) fautes.push('Qualité rendue différente du scénario');
     // Légère conserve les glaces peintes de la voiture, sans toiles ni rendus arrière (graphismes.PROFILS.low).
     // Fine conserve les deux vraies toiles ; leur présence dans le PNG suit leur projection physique.
     // Une caméra faune les masque aussi.
@@ -343,7 +436,8 @@ export function verifierRapport(r, s, candidat) {
       if (!glaces.includes(id) && im.etat.zones[id]) fautes.push('Toile de rétroviseur inattendue : ' + id);
     }
     if (s.tunnel && o.j1?.abri !== true) fautes.push('Caméra non abritée dans le tunnel');
-    if (s.saison === 'hiver' && !s.faune && !(o.j1?.neige > 0 && o.j1.pluie === 0)) fautes.push('Neige non distinguée de la pluie');
+    if (s.tunnel && (o.ouvrage?.nom !== s.ouvrage?.nom || o.ouvrage?.id !== s.ouvrage?.id || o.ouvrage?.type !== 'tunnel')) fautes.push('Caméra abritée par un autre ouvrage');
+    if (s.saison === 'hiver' && !s.faune && !((vitrages3d ? o.vitrages3d?.vues?.j1?.source?.neige : o.j1?.neige) > 0 && o.j1.pluie === 0)) fautes.push('Neige non distinguée de la pluie');
     if (candidat && !s.faune) {
       if (s.taille && !(im.etat.zones.scene?.width > 0 && im.etat.zones.scene.height > im.etat.zones.scene.width)) fautes.push('Scène portrait non exercée');
       if (s.duo && s.vue2) {
@@ -352,42 +446,53 @@ export function verifierRapport(r, s, candidat) {
           const contexte = o[joueur], optique = o.vitres?.[joueur];
           if (!Array.isArray(camera?.pos) || camera.pos.length !== 3 || !camera.pos.every(Number.isFinite) ||
             ![camera.yaw, camera.pitch, camera.roll, camera.fov].every(Number.isFinite)) fautes.push('Caméra du duo absente ou invalide : ' + joueur);
-          if (contexte?.cockpit !== (nomVue === 'cockpit') || contexte?.actif !== true || contexte?.qualite !== qualite ||
-            !(contexte?.pluie > 0 && optique?.eau > .05) || o.visieresVisibles?.[joueur] !== true) fautes.push('Pluie de la vue du duo non exercée : ' + joueur);
-          if (contexte?.cameraYaw !== camera?.yaw || contexte?.cameraPitch !== camera?.pitch || contexte?.cameraRoll !== camera?.roll)
+          if (!vitrages3d && (contexte?.cockpit !== (nomVue === 'cockpit') || contexte?.actif !== true || contexte?.qualite !== qualite ||
+            !(contexte?.pluie > 0 && optique?.eau > .05) || o.visieresVisibles?.[joueur] !== true)) fautes.push('Pluie de la vue du duo non exercée : ' + joueur);
+          if (!vitrages3d && (contexte?.cameraYaw !== camera?.yaw || contexte?.cameraPitch !== camera?.pitch || contexte?.cameraRoll !== camera?.roll))
             fautes.push('Flux du duo raccordé à une autre caméra : ' + joueur);
         }
         if (JSON.stringify(o.camera?.pos) === JSON.stringify(o.camera2?.pos)) fautes.push('Caméras du duo non indépendantes');
       }
-      if (!o.vitres?.j1) fautes.push('Diagnostic de visière J1 absent');
-      for (const v of Object.values(o.vitres || {})) if (v?.erreur || v?.erreurs?.length || typeof v?.erreurs === 'number' && v.erreurs > 0 || v?.perdu) fautes.push('Erreur de visière : ' + JSON.stringify(v.erreur || v.erreurs || 'contexte perdu'));
-      if (!s.sec && s.qualite !== 'low' && o.vitres?.j1?.backend !== 'webgpu') fautes.push('Optique WebGPU inactive');
-      if (s.duo && !o.vitres?.j2) fautes.push('Diagnostic visière J2 absent');
-      if (!s.sec) for (const joueur of s.duo ? ['j1', 'j2'] : ['j1']) {
-        const v = o.vitres?.[joueur];
-        if (!v || v.pret !== true || !s.inactif && !(v.dessins > 1 && v.etapes > 0)) fautes.push('Visière non préparée ou non dessinée : ' + joueur);
-        if (!s.inactif && v?.backend === 'webgpu' && s.qualite !== 'low' && !(v.copiesScene > 1 && v.pixelsSource > 0)) fautes.push('Scène non lue par la visière : ' + joueur);
+      if (vitrages3d) fautes.push(...verifierVitrages3D(o, s));
+      else {
+        // Les rapports antérieurs gardent leurs gardes : aucune requalification par champ absent.
+        if (!o.vitres?.j1) fautes.push('Diagnostic de visière J1 absent');
+        for (const v of Object.values(o.vitres || {})) if (v?.erreur || v?.erreurs?.length || typeof v?.erreurs === 'number' && v.erreurs > 0 || v?.perdu) fautes.push('Erreur de visière : ' + JSON.stringify(v.erreur || v.erreurs || 'contexte perdu'));
+        if (!s.sec && s.qualite !== 'low' && o.vitres?.j1?.backend !== 'webgpu') fautes.push('Optique WebGPU inactive');
+        if (s.duo && !o.vitres?.j2) fautes.push('Diagnostic visière J2 absent');
+        if (!s.sec) for (const joueur of s.duo ? ['j1', 'j2'] : ['j1']) {
+          const v = o.vitres?.[joueur];
+          if (!v || v.pret !== true || !s.inactif && !(v.dessins > 1 && v.etapes > 0)) fautes.push('Visière non préparée ou non dessinée : ' + joueur);
+          if (!s.inactif && v?.backend === 'webgpu' && s.qualite !== 'low' && !(v.copiesScene > 1 && v.pixelsSource > 0)) fautes.push('Scène non lue par la visière : ' + joueur);
+        }
       }
       if (s.spray && !(o.j1?.embruns > 0)) fautes.push('Nuage du rival absent');
       if (s.sec && (o.j1?.pluie || o.j1?.neige || o.j1?.embruns)) fautes.push('Effet humide présent au sec');
       if (s.controleSillage) {
         if (o.vue !== (s.vue || 'cockpit')) fautes.push('Vue sillage différente du scénario');
-        if (!(Math.abs(o.j1?.vitesse * 3.6 - 300) < 1e-6)) fautes.push('Allure des effets différente de 300 km/h');
+        const vitesse = vitrages3d ? o.vitrages3d?.vues?.j1?.source?.vitesse : o.j1?.vitesse;
+        if (!(Math.abs(vitesse * 3.6 - 300) < 1e-6)) fautes.push('Allure des effets différente de 300 km/h');
         if (!Array.isArray(o.positions) || o.positions.length < 2 || JSON.stringify(o.positions) !== JSON.stringify(r.initialisation?.positions)) fautes.push('Positions du contrôle sillage non figées');
         if (!o.camera || !Array.isArray(o.camera.pos) || o.camera.pos.length !== 3 || !o.camera.pos.every(Number.isFinite)) fautes.push('Caméra de contrôle sillage absente');
         if (s.pluie === 0 && (o.j1?.pluie !== 0 || o.precipitation?.pluie !== 0)) fautes.push('Pluie ambiante présente dans le contrôle des projections seules');
-        if (s.spray && (!(o.precipitation?.mouille > .5) || !(o.vitres?.j1?.eau > .05) || o.visieresVisibles?.j1 !== true)) fautes.push('Dépôts de sillage non visibles à grande vitesse');
-        if (s.sec || s.inactif) {
+        const eau = vitrages3d ? o.vitrages3d?.vues?.j1?.source?.mouillage : o.vitres?.j1?.eau;
+        if (s.spray && (!(o.precipitation?.mouille > .5) || !(eau > .05) || !vitrages3d && o.visieresVisibles?.j1 !== true)) fautes.push('Dépôts de sillage non visibles à grande vitesse');
+        if (!vitrages3d && (s.sec || s.inactif)) {
           const v = o.vitres?.j1;
           if (!v || !['eau', 'accumulationNeige', 'embruns', 'gouttes', 'neige'].every(k => v[k] === 0) || o.visieresVisibles?.j1 !== false) fautes.push('Dépôts résiduels sur une visière qui doit être vide');
         }
         if (s.sec && o.precipitation?.mouille !== 0) fautes.push('Humidité source non coupée dans le témoin');
-        if (s.inactif && (o.j1?.actif !== false || !(o.precipitation?.pluie > 0))) fautes.push('Exclusion de la visière aérienne non exercée sous la pluie');
+        if (s.inactif && ((!vitrages3d && o.j1?.actif !== false) || !(o.precipitation?.pluie > 0))) fautes.push('Exclusion de la visière aérienne non exercée sous la pluie');
       }
     }
     if (s.faune && candidat) {
       if (!o.faune || !Number.isFinite(o.faune.groundY) || !Number.isFinite(o.faune.cameraGroundY) || o.faune.camera.pos[1] < o.faune.cameraGroundY + .6 || Math.abs(o.faune.animal.y - o.faune.groundY) > .08) fautes.push('Caméra ou animal hors de son appui terrain');
       if (o.faune?.solVisible !== true) fautes.push('Sol sous les sabots masqué par le terrain');
+      if (o.faune?.ancre?.espece !== s.espece || o.faune?.saison !== s.saison) fautes.push('Espèce ou saison de la faune incorrecte');
+      if (o.faune?.cadreLibre !== true) fautes.push('Cadre de la faune obstrué');
+      const p = o.faune?.projection;
+      if (!p || ![p.x, p.y, p.profondeur].every(Number.isFinite) || p.profondeur <= 0 || Math.abs(p.x) > .9 || Math.abs(p.y) > .8) fautes.push('Animal ciblé hors cadre');
+      if (!(o.faune?.objetsCible > 0 && o.faune.lodCible > 0 && o.faune.statistiques?.vue?.animaux > 0)) fautes.push('Animal ciblé réellement dessiné non prouvé');
     }
   }
   if (s.pause && r.images.length === 3) {
@@ -462,15 +567,17 @@ export function optionsScenario(s, url, sortie, o) {
   if (s.vue2 && (!s.duo || !['cockpit', 'poursuite', 'aileron'].includes(s.vue2))) throw new Error('Seconde vue du scénario météo invalide');
   const retro = !s.faune && (vue === 'cockpit' || s.duo && (!s.vue2 || s.vue2 === 'cockpit'));
   const args = ['--url', url, '--sortie', sortie, '--scenario', s.duo ? 'duo' : 'pluie', '--images', String(s.images || 2), '--chauffe', String(s.chauffe),
-    '--taille', s.taille || o.taille, '--pas', String(s.pas || .1), '--qualite', s.qualite || 'high', '--circuit', String(s.circuit || 0),
+    '--taille', s.taille || o.taille, '--pas', String(s.pas || .1), '--qualite', s.qualite || 'high', '--circuit-id', s.circuitId,
     '--saison', s.saison || 'ete', '--meteo', s.sec || s.qualificationPluie ? 'sec' : 'pluie', '--vitesse', String(s.vitesse), '--depart', '280', '--retro', retro ? 'oui' : 'non', '--attendre', '120000'];
   if (s.vue2 && s.vue2 !== 'aileron') args.push('--vue2', s.vue2);
   if (o.chrome) args.push('--chrome', o.chrome);
+  if (o.diagnosticWebGPU) args.push('--diagnostic-webgpu', 'oui');
   const p = optionsCapture(args);
   // L'API reference du jeu accepte aussi helico et aileron. Le CLI générique reste limité aux deux vues de conduite ;
   // ce scénario versionné choisit sa caméra par la même API, sans remplacer le calcul de caméra.
   p.referenceJeu.vue = vue;
   if (s.vue2) p.referenceJeu.vue2 = s.vue2;
+  if (s.faune) p.referenceJeu.faune = 'high';
   return p;
 }
 
@@ -487,7 +594,11 @@ export function verifierContrasteSillage(humide, sec) {
     if (JSON.stringify(a.camera) !== JSON.stringify(b.camera) || !a.camera) fautes.push('Paire humide/sec : caméra différente');
     if (a.temps !== b.temps) fautes.push('Paire humide/sec : horloge différente');
     if (JSON.stringify(a.positions) !== JSON.stringify(b.positions) || !a.positions?.length) fautes.push('Paire humide/sec : positions différentes pendant le rendu');
-    if (!(a.j1?.embruns > 0 && a.vitres?.j1?.eau > .05) || b.j1?.embruns !== 0 || b.vitres?.j1?.eau !== 0) fautes.push('Paire humide/sec : apport réel du sillage non distingué');
+    const nouveau = humide.initialisation?.contratVitrages === 'bitume-vitrages-3d-v1';
+    if (nouveau !== (sec.initialisation?.contratVitrages === 'bitume-vitrages-3d-v1')) fautes.push('Paire humide/sec : contrats de vitrage différents');
+    const eauA = nouveau ? a.vitrages3d?.vues?.j1?.source?.mouillage : a.vitres?.j1?.eau;
+    const eauB = nouveau ? b.vitrages3d?.vues?.j1?.source?.mouillage : b.vitres?.j1?.eau;
+    if (!(a.j1?.embruns > 0 && eauA > .05) || b.j1?.embruns !== 0 || eauB !== 0) fautes.push('Paire humide/sec : apport réel du sillage non distingué');
   }
   return [...new Set(fautes)];
 }
@@ -514,14 +625,18 @@ export function verifierContrasteCarrosserie(humide, sec) {
 export async function campagne(o) {
   mkdirSync(o.sortie, { recursive: true });
   const resultat = { format: 'bitume-captures-meteo-v1', date: new Date().toISOString(), source: fileURLToPath(import.meta.url),
-    limites: ['Raster logiciel SwiftShader; aucun FPS matériel qualifié.', 'Scènes disposées et figées pour comparer les effets; aucun essai de conduite.', 'Rendu et effets du HTML désigné, sans injection de leur implémentation.'], passages: [], echecs: 0 };
+    limites: ['Raster logiciel SwiftShader; aucun FPS matériel qualifié.', 'Scènes disposées et figées pour comparer les effets; aucun essai de conduite.', 'Rendu et effets du HTML désigné, sans injection de leur implémentation.',
+      'Le témoin doit contenir les mêmes identifiants de circuits et ouvrages ; aucun circuit historique absent n’est remplacé automatiquement.'],
+    demandes: [...(o.avant ? o.cas.filter(id => CAS_AVANT.includes(id)).map(scenario => ({ variante: 'avant', scenario })) : []),
+      ...o.cas.map(scenario => ({ variante: 'apres', scenario }))], passages: [], echecs: 0 };
   const paireSillage = {}, paireCarrosserie = {};
   for (const [nom, url] of [...(o.avant ? [['avant', o.avant]] : []), ['apres', o.url]]) for (const id of o.cas.filter(id => nom !== 'avant' || CAS_AVANT.includes(id))) {
     const s = TOUS_SCENARIOS.find(s => s.id === id), sortie = path.join(o.sortie, nom, id);
+    if (s.migration) process.stderr.write(`${nom}/${id} : migration ${s.migration.circuitOrigine} → ${s.circuitId}\n`);
     const p = optionsScenario(s, url, sortie, o);
     if (o.avant && nom === 'apres' && CAS_AVANT.includes(id)) p.reference = path.resolve(o.sortie, 'avant', id, 'rapport.json');
     p.ecrans = s.pause ? ['course', 'pause'] : ['course'];
-    p.initialiser = ({ evaluer }) => evaluer(`(${preparerEtat.toString()})(${JSON.stringify(s)})`);
+    p.initialiser = ({ evaluer }) => evaluer(expressionInitialisationMeteo(s));
     p.observer = ({ evaluer }) => evaluer(`(${observerEtat.toString()})()`);
     p.avantImage = ({ evaluer, i }) => preparerImageMeteo(s, i, evaluer);
     const r = await capturer(p), erreurs = verifierRapport(r, s, nom === 'apres');
@@ -531,8 +646,9 @@ export async function campagne(o) {
     if (nom === 'apres' && s.carrosserie) paireCarrosserie[id] = r;
     const empreintes = r.images.map(im => { const png = readFileSync(path.join(sortie, im.fichier));
       return { fichier: im.fichier, octets: png.length, sha256: createHash('sha256').update(png).digest('hex') }; });
-    resultat.passages.push({ variante: nom, scenario: id, dossier: path.relative(o.sortie, sortie), images: r.images.length,
-      build: r.build, empreintes, erreurs });
+    resultat.passages.push({ variante: nom, scenario: id, circuitId: r.circuitId || null, circuitDemande: s.circuitId,
+      ouvrage: s.ouvrage || null, migration: s.migration || null, diagnosticWebGPU: r.diagnosticWebGPU || null,
+      dossier: path.relative(o.sortie, sortie), images: r.images.length, build: r.build, empreintes, erreurs });
     resultat.echecs += erreurs.length ? 1 : 0;
     writeFileSync(path.join(o.sortie, 'rapport.json'), JSON.stringify(resultat, null, 2) + '\n');
     process.stderr.write(`${nom}/${id} : ${r.images.length} images, ${erreurs.length} erreurs\n`);
@@ -552,6 +668,9 @@ export async function campagne(o) {
     resultat.echecs += erreurs.length ? 1 : 0;
     writeFileSync(path.join(o.sortie, 'rapport.json'), JSON.stringify(resultat, null, 2) + '\n');
   }
+  resultat.nonExecutes = resultat.demandes.filter(d => !resultat.passages.some(p => p.variante === d.variante && p.scenario === d.scenario));
+  resultat.complet = resultat.nonExecutes.length === 0;
+  writeFileSync(path.join(o.sortie, 'rapport.json'), JSON.stringify(resultat, null, 2) + '\n');
   return resultat;
 }
 

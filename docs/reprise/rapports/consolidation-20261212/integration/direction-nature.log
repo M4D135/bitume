@@ -1,0 +1,14 @@
+{"nature":"longues-ombres","circuit":"forets-du-pacifique","arbresPhysiques":107,"obstaclesSHA256":"1ef9f979d04e6d9f26fb1a28c0c2e084ef94c59be5a5fae007e1a97e3b9c41fc","geometrieSolSHA256":"da7e2144ad4c0961a589a996c466f76fe6292ff8cce7be87543051429f034520","couleursOrigineSHA256":"1fd3c9df317ba89e9f9105bbafeca563e07d0338c823a87598063d54b8245b86","couleursDirigeesSHA256":"e5111477e57d122a2e5a50f46054ba9ce2961470e3f1ea532f6672f2ff8f394a","bosquetsOrigine":2472,"bosquetsDiriges":2264,"decoupesHerbier":1,"reprisesPalette":2}
+✔ champ historique : 7 140 échantillons identiques au bit pour tous les réglages neutres (35.413505ms)
+✔ réglages : bornes, erreurs explicites, signatures canoniques et recettes immuables (1.232522ms)
+✔ champs dirigés : déterminisme, continuité et habitats bornés avec sortie scellée réutilisée (74.507018ms)
+✔ champs dirigés : commandes indépendantes et clairières spatiales, sans coutures de fenêtre (19.59254ms)
+✔ Longues Ombres : direction visible, solides exacts, cache de palette borné et retour origine exact (7417.005426ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7553.16967

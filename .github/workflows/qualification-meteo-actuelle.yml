@@ -1,0 +1,73 @@
+name: Qualification du sillage sur le vitrage 3D actuel
+
+on:
+  push:
+    branches: ['qualification/meteo-vitrages-20261212']
+    paths:
+      - 'tools/captures-meteo.mjs'
+      - 'tools/qualification/vitrages-3d.mjs'
+      - 'tools/qualification/diagnostic-capture-webgpu.mjs'
+      - 'verifications/captures-meteo*.test.mjs'
+      - 'verifications/vitrages-3d*.test.mjs'
+      - '.github/workflows/qualification-meteo-actuelle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meteo-actuelle-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sillage:
+    name: Portrait poursuite 300 km/h · vitrage 3D
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Préparer la présentation logicielle du témoin fenêtre
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+      - name: Vérifier les contrats actuels et construire
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qualification
+          git rev-parse HEAD > qualification/COMMIT.txt
+          git rev-parse 'HEAD^{tree}' > qualification/TREE.txt
+          google-chrome --version > qualification/ENVIRONNEMENT.txt
+          node --version >> qualification/ENVIRONNEMENT.txt
+          python3 tools/check-ferro-lock.py > qualification/verrou.log
+          node --test verifications/captures-meteo*.test.mjs verifications/vitrages-3d*.test.mjs verifications/controle-visuel*.test.mjs > qualification/tests.log 2>&1
+          python3 construire.py > qualification/build.log
+          git diff --exit-code -- src/ construire.py FERRO.lock.json
+          sha256sum dist/bitume.html VERSION.json SIZE.json > qualification/RECONSTRUCTION-SHA256.txt
+          python3 construire.py > qualification/reconstruction.log
+          sha256sum --check qualification/RECONSTRUCTION-SHA256.txt
+      - name: Rejouer le même scénario complet avec les observations du verre actuel
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+            node tools/qualification/diagnostic-capture-webgpu.mjs \
+            --html dist/bitume.html --sortie qualification/fenetre-blit \
+            --chrome /usr/bin/google-chrome --variante fenetre-blit \
+            2>&1 | tee qualification/capture.log
+      - name: Conserver les preuves, y compris si une garde refuse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meteo-vitrage-3d-${{ github.sha }}
+          path: qualification/
+          if-no-files-found: error
+          retention-days: 14

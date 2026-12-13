@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: la campagne A/B garde mêmes conditions et refuse les paliers ou variantes non prévus
+ok 1 - la campagne A/B garde mêmes conditions et refuse les paliers ou variantes non prévus
+  ---
+  duration_ms: 3.505895
+  type: 'test'
+  ...
+# Subtest: les vues et la fixture M1 passent sur les vrais décors et le monde PhysX, sans mutation géométrique
+ok 2 - les vues et la fixture M1 passent sur les vrais décors et le monde PhysX, sans mutation géométrique
+  ---
+  duration_ms: 13808.444072
+  type: 'test'
+  ...
+# Subtest: le témoin laissé intact, un pixel vide ou une répétition instable ne prouvent pas le dessin
+ok 3 - le témoin laissé intact, un pixel vide ou une répétition instable ne prouvent pas le dessin
+  ---
+  duration_ms: 0.986848
+  type: 'test'
+  ...
+# Subtest: une caméra remplacée, une mesure absente ou une comparaison géométriquement différente échoue
+ok 4 - une caméra remplacée, une mesure absente ou une comparaison géométriquement différente échoue
+  ---
+  duration_ms: 3.181161
+  type: 'test'
+  ...
+# Subtest: un coût expiré conserve les deux observations et traite le rejet tardif de l’évaluateur
+ok 5 - un coût expiré conserve les deux observations et traite le rejet tardif de l’évaluateur
+  ---
+  duration_ms: 6.769274
+  type: 'test'
+  ...
+# Subtest: une mesure terminée complète seulement le coût ; une erreur ne détruit pas l’observation
+ok 6 - une mesure terminée complète seulement le coût ; une erreur ne détruit pas l’observation
+  ---
+  duration_ms: 0.834343
+  type: 'test'
+  ...
+# Subtest: les régions WebGPU lisent les bonnes coordonnées, retirent le padding et décodent BGRA
+ok 7 - les régions WebGPU lisent les bonnes coordonnées, retirent le padding et décodent BGRA
+  ---
+  duration_ms: 2.611599
+  type: 'test'
+  ...
+# Subtest: couverture de tous les circuits du menu et quatre saisons, plus été/hiver sur la roche alpine
+ok 8 - couverture de tous les circuits du menu et quatre saisons, plus été/hiver sur la roche alpine
+  ---
+  duration_ms: 4.663311
+  type: 'test'
+  ...
+# Subtest: job ciblé par circuit/palier et options ambiguës refusées
+ok 9 - job ciblé par circuit/palier et options ambiguës refusées
+  ---
+  duration_ms: 0.650752
+  type: 'test'
+  ...
+# Subtest: le vérificateur refuse une caméra remplacée, les couronnes hivernales et une preuve absente
+ok 10 - le vérificateur refuse une caméra remplacée, les couronnes hivernales et une preuve absente
+  ---
+  duration_ms: 0.756108
+  type: 'test'
+  ...
+# Subtest: Cimes : le cadrage réel masqué est refusé, un caduc dégagé reste identique aux quatre saisons
+ok 11 - Cimes : le cadrage réel masqué est refusé, un caduc dégagé reste identique aux quatre saisons
+  ---
+  duration_ms: 6347.273347
+  type: 'test'
+  ...
+# Subtest: options nu (matériau 8) : hiver en neige comme le terrain voisin, été sans neige
+ok 12 - options nu (matériau 8) : hiver en neige comme le terrain voisin, été sans neige
+  ---
+  duration_ms: 1024.415756
+  type: 'test'
+  ...
+# Subtest: options du jeu : le voile réel ne teint que les 734 matériaux 8 restants
+ok 13 - options du jeu : le voile réel ne teint que les 734 matériaux 8 restants
+  ---
+  duration_ms: 458.68579
+  type: 'test'
+  ...
+# Subtest: options du jeu : 14.25 (lignes et bande d'hiver) et la chaussée identiques hiver et été
+ok 14 - options du jeu : 14.25 (lignes et bande d'hiver) et la chaussée identiques hiver et été
+  ---
+  duration_ms: 1087.404008
+  type: 'test'
+  ...
+# Subtest: les congères 3D existent sous neigeVolume (leur couleur est gardée par saisons.test.mjs)
+ok 15 - les congères 3D existent sous neigeVolume (leur couleur est gardée par saisons.test.mjs)
+  ---
+  duration_ms: 342.363038
+  type: 'test'
+  ...
+# Subtest: déterminisme : même graine, mêmes options, mêmes couleurs bit à bit
+ok 16 - déterminisme : même graine, mêmes options, mêmes couleurs bit à bit
+  ---
+  duration_ms: 865.106573
+  type: 'test'
+  ...
+# {"nature":"longues-ombres","circuit":"forets-du-pacifique","arbresPhysiques":107,"obstaclesSHA256":"1ef9f979d04e6d9f26fb1a28c0c2e084ef94c59be5a5fae007e1a97e3b9c41fc","geometrieSolSHA256":"da7e2144ad4c0961a589a996c466f76fe6292ff8cce7be87543051429f034520","couleursOrigineSHA256":"1fd3c9df317ba89e9f9105bbafeca563e07d0338c823a87598063d54b8245b86","couleursDirigeesSHA256":"e5111477e57d122a2e5a50f46054ba9ce2961470e3f1ea532f6672f2ff8f394a","bosquetsOrigine":2472,"bosquetsDiriges":2264,"decoupesHerbier":1,"reprisesPalette":2}
+# Subtest: champ historique : 7 140 échantillons identiques au bit pour tous les réglages neutres
+ok 17 - champ historique : 7 140 échantillons identiques au bit pour tous les réglages neutres
+  ---
+  duration_ms: 40.817979
+  type: 'test'
+  ...
+# Subtest: réglages : bornes, erreurs explicites, signatures canoniques et recettes immuables
+ok 18 - réglages : bornes, erreurs explicites, signatures canoniques et recettes immuables
+  ---
+  duration_ms: 1.178462
+  type: 'test'
+  ...
+# Subtest: champs dirigés : déterminisme, continuité et habitats bornés avec sortie scellée réutilisée
+ok 19 - champs dirigés : déterminisme, continuité et habitats bornés avec sortie scellée réutilisée
+  ---
+  duration_ms: 77.498358
+  type: 'test'
+  ...
+# Subtest: champs dirigés : commandes indépendantes et clairières spatiales, sans coutures de fenêtre
+ok 20 - champs dirigés : commandes indépendantes et clairières spatiales, sans coutures de fenêtre
+  ---
+  duration_ms: 21.21407
+  type: 'test'
+  ...
+# Subtest: Longues Ombres : direction visible, solides exacts, cache de palette borné et retour origine exact
+ok 21 - Longues Ombres : direction visible, solides exacts, cache de palette borné et retour origine exact
+  ---
+  duration_ms: 6268.464148
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32189.447363

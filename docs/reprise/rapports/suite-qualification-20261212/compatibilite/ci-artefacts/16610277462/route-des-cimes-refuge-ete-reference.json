@@ -1,0 +1,189 @@
+{
+  "format": "bitume-controle-visuel",
+  "formatVersion": 1,
+  "date": "2026-12-12T09:37:27.234Z",
+  "url": "file:///home/runner/work/bitume/bitume/dist/bitume.html",
+  "scenario": "piste",
+  "variante": "enrichi",
+  "parametres": {
+    "graine": 17017,
+    "circuit": 5,
+    "qualite": "high",
+    "mode": "solo",
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "meteo": "sec",
+    "moment": "jour",
+    "saison": "ete",
+    "partage": "haut-bas",
+    "retro": "non",
+    "depart": 5667.63,
+    "vitesse": 0,
+    "images": 2,
+    "pas": 0.1,
+    "chauffe": 4,
+    "taille": [
+      960,
+      540
+    ],
+    "angle": "swiftshader"
+  },
+  "horloge": {
+    "mode": "raf-commande",
+    "departMs": 1000,
+    "pasMs": 100,
+    "performancesQualifiees": false
+  },
+  "source": {
+    "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+    "modifications": [
+      "M SIZE.json",
+      " M VERSION.json",
+      " M dist/bitume.html",
+      "?? qualification/"
+    ]
+  },
+  "build": {
+    "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+    "octets": 19870124
+  },
+  "environnement": {
+    "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "google swiftshader",
+    "backend": "webgpu",
+    "webgpu": true,
+    "logiciel": true,
+    "chronoGpu": true,
+    "version": "V0.2.464",
+    "gpuModeste": true,
+    "resolution": [
+      960,
+      540,
+      1
+    ],
+    "physx": {
+      "disponible": true,
+      "ready": true,
+      "version": "5.12.0",
+      "erreur": null
+    }
+  },
+  "referenceJeu": {
+    "graine": 17017,
+    "circuit": 5,
+    "circuitId": "route-des-cimes",
+    "graineCircuit": 181,
+    "mode": "solo",
+    "qualite": "high",
+    "anticrenelage": "profil",
+    "ombres": "profil",
+    "vegetation": "profil",
+    "faune": "profil",
+    "horizon": "profil",
+    "definition": "profil",
+    "reflets": "profil",
+    "halo": "profil",
+    "optimisations": "profil",
+    "matieres": "profil",
+    "foule": "profil",
+    "moment": "jour",
+    "saison": "ete",
+    "difficulte": 1,
+    "tours": 3,
+    "pilote": true,
+    "vue": "poursuite",
+    "vue2": "cockpit",
+    "partage": "haut-bas",
+    "retro": "non",
+    "meteo": "soleil",
+    "forcePluie": "forte",
+    "mouille": 0,
+    "depart": 5667.630000000001,
+    "vitesse": 0,
+    "decor": "enrichi",
+    "nature": {
+      "prairie": 1,
+      "fleurs": 1,
+      "boisementDecoratif": 1,
+      "clairieres": 0,
+      "echelle": 1
+    },
+    "directionNature": "",
+    "tunnel": {
+      "debut": 4276.56945810762,
+      "fin": 4581.28921322728
+    }
+  },
+  "images": [],
+  "alertes": [],
+  "erreurs": [],
+  "avertissements": [],
+  "limites": [
+    "Temps rAF commandé, aucune conclusion FPS/temps image réel à partir de cette séquence.",
+    "Les alertes visuelles sont des candidats à examiner, pas des défauts prouvés.",
+    "Le son, les manettes physiques et une partie WebRTC entre machines ne sont pas qualifiés.",
+    "Les zones rectangulaires suivent les toiles visibles ; les éléments de HUD superposés peuvent masquer un défaut local.",
+    "Deux images : aucun contrôle de variation fugitive sur trois images.",
+    "Rendu logiciel : aucune performance de GPU réel n’est qualifiée."
+  ],
+  "transport": "pipe",
+  "demarrage": {
+    "pret": true,
+    "ecran": "titre",
+    "type": null,
+    "etape": null,
+    "preparation": false
+  },
+  "initialisation": {
+    "entree": "BITUME_JEU.reference",
+    "modeleReel": true,
+    "methode": "fixture-matiere-meme-build",
+    "camera": {
+      "pos": [
+        473.8248,
+        271.79,
+        -1745.933
+      ],
+      "cible": [
+        488.8248,
+        270.24,
+        -1745.933
+      ],
+      "yaw": 1.5707963267948966,
+      "pitch": -0.10296788169503253,
+      "roll": 0,
+      "fov": 40,
+      "near": 0.08,
+      "far": 6000,
+      "sujetNature": false
+    },
+    "visee": {
+      "cibleDistance": 15.079870689100753,
+      "touchePierre": true,
+      "genre": "refuge-cimes",
+      "distance": 9.051450729370117
+    },
+    "matieres": {
+      "uniques": 177,
+      "proches": 177,
+      "lointaines": 177,
+      "genres": {
+        "refuge-cimes": 1,
+        "arche-cimes": 44,
+        "tympan-cimes": 44,
+        "rive-pont-cimes": 88
+      },
+      "matiereInitiale": 23,
+      "matiere": 9
+    },
+    "empreintes": {
+      "lotsSansRecette": "41f354263512e0b46177584b4974387e9a44ba4a94f44a3707498bb1ce7815e7",
+      "nappes": "9115c90bc6af100e5a40ae401d1b4d732c5bd8ce0d96d39e3b264c8925fa4339",
+      "solides": "491796995e8c71b060c40bac1a4da5deb3a68567d7685223b7afc1ce61004db9",
+      "obstacles": "4f01bfe9f65acac976eb9092fbac79bf0fe586e26f3149ec2805369727511380",
+      "racines": "c7a61fd427592c2e16b1fe70b9ebdc514a17a8243ce2ae72eb7266836411262b"
+    },
+    "description": "Témoin recette 9 / candidat recette 23 sur les mêmes pierres ; géométrie, climat et simulation conservés."
+  },
+  "fatal": "Error: La séquence a quitté la course : erreur/course\n    at capturer (file:///home/runner/work/bitume/bitume/tools/controle-visuel.mjs:234:112)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async campagnePierres (file:///home/runner/work/bitume/bitume/tools/captures-pierres.mjs:290:22)\n    at async file:///home/runner/work/bitume/bitume/tools/captures-pierres.mjs:309:19"
+}

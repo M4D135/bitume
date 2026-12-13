@@ -1,0 +1,18 @@
+✔ paramètres invalides et qualité automatique refusés avant toute mutation (1.717979ms)
+✔ une page initialement masquée ne lance pas un banc (0.32466ms)
+✔ une erreur de référence rejette la promesse sans laisser de rappel (0.194628ms)
+✔ un second banc ne remplace pas celui qui mesure (0.688347ms)
+✔ passer en arrière-plan termine le banc même sans prochain rAF (0.294855ms)
+✔ la fin tardive d’un banc ne modifie pas la séance qui le remplace (0.396236ms)
+✔ perte du périphérique et arrêt des images restent des mesures incomplètes (0.31805ms)
+✔ une mesure complète distingue cadence rAF, rendus réels et mémoire JS (0.532196ms)
+✔ une horloge rAF active sans aucun dessin ne valide pas le rendu (0.481872ms)
+✔ un unique rendu ne suffit pas à mesurer sa cadence (0.425178ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.141301

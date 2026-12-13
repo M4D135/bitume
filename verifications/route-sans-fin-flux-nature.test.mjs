@@ -37,6 +37,25 @@ while (q.etape === -2.5) B.routeSansFinFlux.avancerCadre(flux, null, .1);
 assert.deepEqual(q.c.obstacles, indexDirect);
 B.routeSansFinFlux.detruire(flux);
 
+// La recette d'auteur fait le même aller-retour que le biome, sans fonction ni
+// champ partagé : le structuredClone reproduit le passage par l'ouvrier.
+{
+  const dirige = { ...params, decorOptions: { ...decorOptions, nature: 'longues-ombres' } };
+  const f = B.routeSansFinFlux.creer({});
+  B.routeSansFinFlux.demander(f, { ...cible, cle: 'nature-dirigee' }, dirige);
+  while (f.repli) B.routeSansFinFlux.avancerCadre(f);
+  const q = f.cuisson, attendu = B.ecologie.creer(graine, q.brut.themeNature, 'longues-ombres');
+  assert.deepEqual(q.brut.directionNature, attendu.direction);
+  q.brut = structuredClone(q.brut);
+  B.routeSansFinFlux.avancerCadre(f);
+  assert.equal(q.decor.ecologie.signatureDirection, attendu.signatureDirection);
+  for (const [x, z] of [[20, 40], [610, 90], [2200, -50]]) {
+    assert.deepEqual(q.decor.ecologie.echantillonner(x, z), attendu.echantillonner(x, z));
+    assert.deepEqual(q.decor.ecologie.physique.echantillonner(x, z), B.ecologie.creer(graine, q.brut.themeNature).echantillonner(x, z));
+  }
+  B.routeSansFinFlux.detruire(f);
+}
+
 // Un prochain décor peut déjà être demandé pendant le retrait. Une sortie de course
 // doit aussi finir un monde à moitié libéré et tous ceux encore en attente.
 const retrait = B.routeSansFinFlux.creer({});

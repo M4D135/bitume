@@ -10,6 +10,7 @@ require('../src/detail-peripherique.js');
 require('../src/pneus.js');
 require('../src/ambiance.js');
 require('../src/saisons.js');
+require('../src/ecologie.js');
 require('../src/chaussee.js');
 require('../src/meteo.js');
 require('../src/conditions-course.js');
@@ -259,6 +260,38 @@ verifier('références successives sans options reviennent au profil, puis aux c
   j.restaurerReference();
   assert.deepEqual(options(j.reglages),avant);
   assert.equal(j.reglages.qualite,'low');
+});
+
+verifier('direction de nature : recette appliquée, cache distingué, retour exact sans préférence écrite', () => {
+  const j = jeu({ qualite: 'high' }), stock = j.stockage['bitume.reglages'];
+  const r = j.reference({ nature: 'longues-ombres', foule: 'off' }), dirigee = j.scene;
+  assert.deepEqual(r.nature, globalThis.BITUME.ecologie.DIRECTIONS['longues-ombres']);
+  assert.equal(dirigee.directionNature, r.directionNature);
+  assert.deepEqual(j.appels.decor.at(-1).nature, r.nature);
+  const constructions = j.appels.decor.length;
+  j.reference({ nature: { preset: 'longues-ombres' }, foule: 'off' });
+  assert.equal(j.scene, dirigee, 'une recette équivalente réutilise la même scène');
+  assert.equal(j.appels.decor.length, constructions);
+  const origine = j.reference();
+  assert.equal(origine.directionNature, '');
+  assert.notEqual(j.scene, dirigee, 'la palette dirigée ne reste pas dans le décor par défaut');
+  assert.deepEqual(j.appels.decor.at(-1).nature, globalThis.BITUME.ecologie.DIRECTIONS.origine);
+  j.lancer('course', 0);
+  assert.equal(j.scene.directionNature, '');
+  assert.equal(j.stockage['bitume.reglages'], stock);
+  assert.equal(j.appels.ecritures.length, 0);
+});
+
+verifier('direction de nature invalide : séance active et préférences conservées', () => {
+  const j = jeu({ qualite: 'low' });
+  j.reference({ nature: 'clairieres' });
+  const sc = j.scene, seance = j.session, avant = { ...j.reglages }, constructions = j.appels.decor.length;
+  for (const nature of ['inconnue', { fleurs: Infinity }, { prairie: '2' }, { arbre: 1 }])
+    assert.throws(() => j.reference({ nature }));
+  assert.equal(j.scene, sc); assert.equal(j.session, seance);
+  assert.deepEqual(j.reglages, avant);
+  assert.equal(j.appels.decor.length, constructions);
+  assert.equal(j.appels.ecritures.length, 0);
 });
 
 verifier('étendue anti-clipping, définition 3D dynamique et optimisations configurables', () => {

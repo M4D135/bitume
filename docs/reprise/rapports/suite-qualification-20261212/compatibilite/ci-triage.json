@@ -1,0 +1,1847 @@
+{
+  "format": "bitume-ci-pierres-saisons-triage-v1",
+  "date": "2026-12-12",
+  "repo": "M4D135/bitume",
+  "runs": [
+    {
+      "id": 48958646076,
+      "url": "https://github.com/M4D135/bitume/actions/runs/48958646076",
+      "jobs": [
+        {
+          "id": 150582455837,
+          "nom": "images (route-des-cimes-arche)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Comparer les pierres et mesurer le dessin en raster logiciel"
+          ]
+        },
+        {
+          "id": 150582456134,
+          "nom": "images (route-des-cimes-pont)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Comparer les pierres et mesurer le dessin en raster logiciel"
+          ]
+        },
+        {
+          "id": 150582456186,
+          "nom": "images (route-des-cimes-refuge)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Comparer les pierres et mesurer le dessin en raster logiciel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48958646107,
+      "url": "https://github.com/M4D135/bitume/actions/runs/48958646107",
+      "jobs": [
+        {
+          "id": 150582456378,
+          "nom": "images (high-3-5, high, 3,4,5)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Capturer les saisons et les deux vues alpines en raster logiciel"
+          ]
+        },
+        {
+          "id": 150582456690,
+          "nom": "images (high-0-2, high, 0,1,2)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Capturer les saisons et les deux vues alpines en raster logiciel"
+          ]
+        },
+        {
+          "id": 150582456854,
+          "nom": "images (low-cimes, low, 5)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Capturer les saisons et les deux vues alpines en raster logiciel"
+          ]
+        },
+        {
+          "id": 150582456983,
+          "nom": "images (high-6-8, high, 6,7,8)",
+          "conclusion": "failure",
+          "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+          "etapesEchec": [
+            "Capturer les saisons et les deux vues alpines en raster logiciel"
+          ]
+        }
+      ]
+    }
+  ],
+  "artefacts": [
+    {
+      "run": 48958646076,
+      "job": 150582455837,
+      "id": 16610530456,
+      "zipSHA256": "627801ee758f9eca7ca0dc04c9fe97d0e0f60eae28943943ab9cae8b21ad6946",
+      "zipBytes": 5286,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-pierres/rapport.json",
+          "copie": "ci-artefacts/16610530456/rapport-campagne.json",
+          "sha256": "b6caf514dce64054cd638aa0a702a3852d8043723e020136f49659ee5f4c5d12"
+        },
+        {
+          "archivePath": "visuel-pierres/route-des-cimes-arche-ete-reference/rapport.json",
+          "copie": "ci-artefacts/16610530456/route-des-cimes-arche-ete-reference.json",
+          "sha256": "20020762f5a98d4e2066999952d8b038a9893b92f19c6785682d10ad37d3f7f7"
+        }
+      ]
+    },
+    {
+      "run": 48958646076,
+      "job": 150582456134,
+      "id": 16609613348,
+      "zipSHA256": "71b35f86f1a92a3106a4489a67b88127cdbf4619e8fc27f38ca932375da7619a",
+      "zipBytes": 5311,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-pierres/rapport.json",
+          "copie": "ci-artefacts/16609613348/rapport-campagne.json",
+          "sha256": "42fad9db5dbf77ef0c86fd2e08eb079119d40a9cf83e1440af33aa2d8222beb1"
+        },
+        {
+          "archivePath": "visuel-pierres/route-des-cimes-pont-ete-reference/rapport.json",
+          "copie": "ci-artefacts/16609613348/route-des-cimes-pont-ete-reference.json",
+          "sha256": "50e544abd59018ed9f71e9578f28b7566ea257e3e363cec1601b4d76101ed7f7"
+        }
+      ]
+    },
+    {
+      "run": 48958646076,
+      "job": 150582456186,
+      "id": 16610277462,
+      "zipSHA256": "3a8b5364c4bdc8d35b65abb56461996942b6d14ac2816cfbd699e9a22e27e76c",
+      "zipBytes": 5282,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-pierres/rapport.json",
+          "copie": "ci-artefacts/16610277462/rapport-campagne.json",
+          "sha256": "da4f201df47b49cec401133781a8df15320f78864a34b8858196dcfa30db29d6"
+        },
+        {
+          "archivePath": "visuel-pierres/route-des-cimes-refuge-ete-reference/rapport.json",
+          "copie": "ci-artefacts/16610277462/route-des-cimes-refuge-ete-reference.json",
+          "sha256": "a3d7bf0779f9c1de3ed580edbb0260e5dd41212e4b4b9d18cdf50b2d338b4369"
+        }
+      ]
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456378,
+      "id": 16610347412,
+      "zipSHA256": "03d52e0ebd7afef0c27215d47b86e93650011a996de923f526e50069862d7888",
+      "zipBytes": 4833,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-saisons/rapport.json",
+          "copie": "ci-artefacts/16610347412/rapport-campagne.json",
+          "sha256": "b0372be462ca7f19a2ca8bbdebfc9b63464e35752957a542363893f86ace13cc"
+        },
+        {
+          "archivePath": "visuel-saisons/sierra-printemps/rapport.json",
+          "copie": "ci-artefacts/16610347412/sierra-printemps.json",
+          "sha256": "6632b56faba8b1f0dd2f4ba05214ce68543a40fd4576818c676203f6f3f05853"
+        }
+      ]
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "id": 16610710331,
+      "zipSHA256": "6703d67ba39221aebbae74a5ba2fe02a0e7bc5d6f5cc09076d58ff2cdfe6b5cb",
+      "zipBytes": 298683,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-saisons/forets-du-pacifique-automne/rapport.json",
+          "copie": "ci-artefacts/16610710331/forets-du-pacifique-automne.json",
+          "sha256": "230e477c8068c03b976852092a18f19f7aec466f4f28eb773a5ea06d75514d96"
+        },
+        {
+          "archivePath": "visuel-saisons/forets-du-pacifique-ete/rapport.json",
+          "copie": "ci-artefacts/16610710331/forets-du-pacifique-ete.json",
+          "sha256": "aa60beda5217b8416881a0df79e1b5d1e0c8ee7969f0a02fb0281894cc24acbf"
+        },
+        {
+          "archivePath": "visuel-saisons/forets-du-pacifique-hiver/rapport.json",
+          "copie": "ci-artefacts/16610710331/forets-du-pacifique-hiver.json",
+          "sha256": "9b13d1fa70f317f107bd3f2607091553c64a17d228dc9d544a3c222640806694"
+        },
+        {
+          "archivePath": "visuel-saisons/forets-du-pacifique-printemps/rapport.json",
+          "copie": "ci-artefacts/16610710331/forets-du-pacifique-printemps.json",
+          "sha256": "9c58ffac84c170c7a00d064eea7f568055f1f05cc356429e7d84ad14e6fa8a6a"
+        },
+        {
+          "archivePath": "visuel-saisons/marseille-automne/rapport.json",
+          "copie": "ci-artefacts/16610710331/marseille-automne.json",
+          "sha256": "49a3210237e79d9cdb4a497f9fe8e7d9d4f438bcfd3bb668593a35e0ead05bcb"
+        },
+        {
+          "archivePath": "visuel-saisons/marseille-ete/rapport.json",
+          "copie": "ci-artefacts/16610710331/marseille-ete.json",
+          "sha256": "7350b005fa22824871cea2cbe81e4ad505d4d60898799eb5b0fbfffa7bcdc0c9"
+        },
+        {
+          "archivePath": "visuel-saisons/marseille-printemps/rapport.json",
+          "copie": "ci-artefacts/16610710331/marseille-printemps.json",
+          "sha256": "a04062a158a8c9951cb8c112d42585f4b424314b7a170d253ae7350b9fb3a2a0"
+        },
+        {
+          "archivePath": "visuel-saisons/rapport.json",
+          "copie": "ci-artefacts/16610710331/rapport-campagne.json",
+          "sha256": "35adbb0ed99134da43480e50af1c631cf3be6a3b2a838d8db80bf2d94e1e813e"
+        }
+      ]
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456854,
+      "id": 16610760116,
+      "zipSHA256": "816fbb9d6054e9764ccc3dcd8d102f92ad4f4ce137f8235213004bf079b24893",
+      "zipBytes": 152895,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-saisons/rapport.json",
+          "copie": "ci-artefacts/16610760116/rapport-campagne.json",
+          "sha256": "6ccd4a7ec8925f3233659de23b9f5105212a53285998674f515b83a5b02f4370"
+        },
+        {
+          "archivePath": "visuel-saisons/route-des-cimes-automne/rapport.json",
+          "copie": "ci-artefacts/16610760116/route-des-cimes-automne.json",
+          "sha256": "dfe2241a1eb4fce911f2bf59f7cc421a0859b5a73de667346b6813aa9ca611b8"
+        },
+        {
+          "archivePath": "visuel-saisons/route-des-cimes-ete/rapport.json",
+          "copie": "ci-artefacts/16610760116/route-des-cimes-ete.json",
+          "sha256": "e313a9a27634aa4678c3440b36fbe3aea0e39f0370d23584ade0c9ef63bd22d4"
+        },
+        {
+          "archivePath": "visuel-saisons/route-des-cimes-hiver/rapport.json",
+          "copie": "ci-artefacts/16610760116/route-des-cimes-hiver.json",
+          "sha256": "0eeefc0ac42edacb07925dceaca69f4c1acf573e9aa4f9adf3a3b02b23d4ecba"
+        },
+        {
+          "archivePath": "visuel-saisons/route-des-cimes-printemps/rapport.json",
+          "copie": "ci-artefacts/16610760116/route-des-cimes-printemps.json",
+          "sha256": "ae2c0a4b69ef8a46e1ebd5ddd0670e9a8b1e533249beb6040252d2cc4a91892a"
+        }
+      ]
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456983,
+      "id": 16609749369,
+      "zipSHA256": "d72487519888185f2ea9dd62a9d971a4806eae90dfc41de046e98b84f2c89cb6",
+      "zipBytes": 4854,
+      "commitExerce": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+      "arbreGit": "031f0fd43819942d536267a65df34e31f4f88684",
+      "environnementRunner": "Google Chrome 158.0.8127.88 \nv24.22.3\nPython 3.14.4",
+      "rapports": [
+        {
+          "archivePath": "visuel-saisons/larche-printemps/rapport.json",
+          "copie": "ci-artefacts/16609749369/larche-printemps.json",
+          "sha256": "681ffba041e029121f1dc9dd393d8f4484f80d91906a645be36faff60b91d054"
+        },
+        {
+          "archivePath": "visuel-saisons/rapport.json",
+          "copie": "ci-artefacts/16609749369/rapport-campagne.json",
+          "sha256": "819a8c858a05ed4ee379b27716048701540a8869e8c4c418ad377d8d9adfda93"
+        }
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "run": 48958646076,
+      "job": 150582455837,
+      "artifact": 16610530456,
+      "scenario": "route-des-cimes-arche-ete-reference",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes",
+        "Mesure du dessin absente ou invalide",
+        "Achèvement du dessin non vérifié par lecture CPU",
+        "Sortie couleur lue non documentée ou partielle"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "methode": "fixture-matiere-meme-build",
+        "camera": {
+          "pos": [
+            -884.0883,
+            110.8,
+            -705.66438
+          ],
+          "cible": [
+            -904.0883,
+            110.26696,
+            -705.66438
+          ],
+          "yaw": -1.5707963267948966,
+          "pitch": -0.026645692124422454,
+          "roll": 0,
+          "fov": 48,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "visee": {
+          "cibleDistance": 20.00710203006922,
+          "touchePierre": true,
+          "genre": "arche-cimes",
+          "distance": 12.54102611541748
+        },
+        "matieres": {
+          "uniques": 177,
+          "proches": 177,
+          "lointaines": 177,
+          "genres": {
+            "refuge-cimes": 1,
+            "arche-cimes": 44,
+            "tympan-cimes": 44,
+            "rive-pont-cimes": 88
+          },
+          "matiereInitiale": 23,
+          "matiere": 9
+        },
+        "empreintes": {
+          "lotsSansRecette": "41f354263512e0b46177584b4974387e9a44ba4a94f44a3707498bb1ce7815e7",
+          "nappes": "9115c90bc6af100e5a40ae401d1b4d732c5bd8ce0d96d39e3b264c8925fa4339",
+          "solides": "491796995e8c71b060c40bac1a4da5deb3a68567d7685223b7afc1ce61004db9",
+          "obstacles": "4f01bfe9f65acac976eb9092fbac79bf0fe586e26f3149ec2805369727511380",
+          "racines": "c7a61fd427592c2e16b1fe70b9ebdc514a17a8243ce2ae72eb7266836411262b"
+        },
+        "description": "Témoin recette 9 / candidat recette 23 sur les mêmes pierres ; géométrie, climat et simulation conservés."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16610530456/route-des-cimes-arche-ete-reference.json"
+    },
+    {
+      "run": 48958646076,
+      "job": 150582456134,
+      "artifact": 16609613348,
+      "scenario": "route-des-cimes-pont-ete-reference",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes",
+        "Mesure du dessin absente ou invalide",
+        "Achèvement du dessin non vérifié par lecture CPU",
+        "Sortie couleur lue non documentée ou partielle"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "methode": "fixture-matiere-meme-build",
+        "camera": {
+          "pos": [
+            -797.1303130724671,
+            104.71100578744549,
+            -761.3333330617273
+          ],
+          "cible": [
+            -899.3271490908057,
+            100.71100578744549,
+            -723.0045356915932
+          ],
+          "yaw": -1.9296097512687878,
+          "pitch": -0.03663108840370965,
+          "roll": 0,
+          "fov": 50,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "visee": {
+          "cibleDistance": 109.22128913357508,
+          "touchePierre": false,
+          "genre": null,
+          "distance": null
+        },
+        "matieres": {
+          "uniques": 177,
+          "proches": 177,
+          "lointaines": 177,
+          "genres": {
+            "refuge-cimes": 1,
+            "arche-cimes": 44,
+            "tympan-cimes": 44,
+            "rive-pont-cimes": 88
+          },
+          "matiereInitiale": 23,
+          "matiere": 9
+        },
+        "empreintes": {
+          "lotsSansRecette": "41f354263512e0b46177584b4974387e9a44ba4a94f44a3707498bb1ce7815e7",
+          "nappes": "9115c90bc6af100e5a40ae401d1b4d732c5bd8ce0d96d39e3b264c8925fa4339",
+          "solides": "491796995e8c71b060c40bac1a4da5deb3a68567d7685223b7afc1ce61004db9",
+          "obstacles": "4f01bfe9f65acac976eb9092fbac79bf0fe586e26f3149ec2805369727511380",
+          "racines": "c7a61fd427592c2e16b1fe70b9ebdc514a17a8243ce2ae72eb7266836411262b"
+        },
+        "description": "Témoin recette 9 / candidat recette 23 sur les mêmes pierres ; géométrie, climat et simulation conservés."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16609613348/route-des-cimes-pont-ete-reference.json"
+    },
+    {
+      "run": 48958646076,
+      "job": 150582456186,
+      "artifact": 16610277462,
+      "scenario": "route-des-cimes-refuge-ete-reference",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Fixture ou images incomplètes",
+        "Mesure du dessin absente ou invalide",
+        "Achèvement du dessin non vérifié par lecture CPU",
+        "Sortie couleur lue non documentée ou partielle"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "methode": "fixture-matiere-meme-build",
+        "camera": {
+          "pos": [
+            473.8248,
+            271.79,
+            -1745.933
+          ],
+          "cible": [
+            488.8248,
+            270.24,
+            -1745.933
+          ],
+          "yaw": 1.5707963267948966,
+          "pitch": -0.10296788169503253,
+          "roll": 0,
+          "fov": 40,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "visee": {
+          "cibleDistance": 15.079870689100753,
+          "touchePierre": true,
+          "genre": "refuge-cimes",
+          "distance": 9.051450729370117
+        },
+        "matieres": {
+          "uniques": 177,
+          "proches": 177,
+          "lointaines": 177,
+          "genres": {
+            "refuge-cimes": 1,
+            "arche-cimes": 44,
+            "tympan-cimes": 44,
+            "rive-pont-cimes": 88
+          },
+          "matiereInitiale": 23,
+          "matiere": 9
+        },
+        "empreintes": {
+          "lotsSansRecette": "41f354263512e0b46177584b4974387e9a44ba4a94f44a3707498bb1ce7815e7",
+          "nappes": "9115c90bc6af100e5a40ae401d1b4d732c5bd8ce0d96d39e3b264c8925fa4339",
+          "solides": "491796995e8c71b060c40bac1a4da5deb3a68567d7685223b7afc1ce61004db9",
+          "obstacles": "4f01bfe9f65acac976eb9092fbac79bf0fe586e26f3149ec2805369727511380",
+          "racines": "c7a61fd427592c2e16b1fe70b9ebdc514a17a8243ce2ae72eb7266836411262b"
+        },
+        "description": "Témoin recette 9 / candidat recette 23 sur les mêmes pierres ; géométrie, climat et simulation conservés."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16610277462/route-des-cimes-refuge-ete-reference.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456378,
+      "artifact": 16610347412,
+      "scenario": "sierra-printemps",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            119.09311860636215,
+            10.05396358811908,
+            -767.1479813075764
+          ],
+          "s": [
+            0.9789682882279157,
+            18.274074713587762,
+            0.9789682882279157
+          ]
+        },
+        "camera": {
+          "pos": [
+            139.62369715958138,
+            9.183769554138712,
+            -739.039697917975
+          ],
+          "cible": [
+            119.09311860636215,
+            21.366486029863886,
+            -767.1479813075764
+          ],
+          "yaw": -0.6308453408429803,
+          "pitch": 0.3366748193867269,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          119.09311860636215,
+          21.366486029863886,
+          -767.1479813075764
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16610347412/sierra-printemps.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "forets-du-pacifique-automne",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée",
+        "Chute des seules feuilles caduques non exercée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            -149.00732348345463,
+            -2.214931362227147,
+            -788.5901769751621
+          ],
+          "s": [
+            0.4082168584961329,
+            7.620048025261147,
+            0.4082168584961329
+          ]
+        },
+        "camera": {
+          "pos": [
+            -145.39586873229837,
+            -2.2856097792561734,
+            -774.0314203462342
+          ],
+          "cible": [
+            -149.00732348345463,
+            2.5022412248392776,
+            -788.5901769751621
+          ],
+          "yaw": -0.2431525689586154,
+          "pitch": 0.30896807210259725,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -149.00732348345463,
+          2.5022412248392776,
+          -788.5901769751621
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 1979,
+          "sourcesFeuilles": 840,
+          "branchesNues": 0,
+          "couronnesCaduques": 3958
+        }
+      ],
+      "preuve": "ci-artefacts/16610710331/forets-du-pacifique-automne.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "forets-du-pacifique-ete",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            -149.00732348345463,
+            -2.214931362227147,
+            -788.5901769751621
+          ],
+          "s": [
+            0.4082168584961329,
+            7.620048025261147,
+            0.4082168584961329
+          ]
+        },
+        "camera": {
+          "pos": [
+            -145.39586873229837,
+            -2.2856097792561734,
+            -774.0314203462342
+          ],
+          "cible": [
+            -149.00732348345463,
+            2.5022412248392776,
+            -788.5901769751621
+          ],
+          "yaw": -0.2431525689586154,
+          "pitch": 0.30896807210259725,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -149.00732348345463,
+          2.5022412248392776,
+          -788.5901769751621
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 1979,
+          "sourcesFeuilles": 0,
+          "branchesNues": 0,
+          "couronnesCaduques": 3958
+        }
+      ],
+      "preuve": "ci-artefacts/16610710331/forets-du-pacifique-ete.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "forets-du-pacifique-hiver",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée",
+        "Caméra non identique entre saisons"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            -149.00732348345463,
+            -1.6336784751017799,
+            -788.5901769751621
+          ],
+          "s": [
+            0.4082168584961329,
+            7.620048025261147,
+            0.4082168584961329
+          ]
+        },
+        "camera": {
+          "pos": [
+            -145.39586873229837,
+            -1.7116493279829683,
+            -774.0314203462342
+          ],
+          "cible": [
+            -149.00732348345463,
+            3.0834941119646446,
+            -788.5901769751621
+          ],
+          "yaw": -0.2431525689586154,
+          "pitch": 0.30940922076472144,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -149.00732348345463,
+          3.0834941119646446,
+          -788.5901769751621
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 1979,
+          "sourcesFeuilles": 0,
+          "branchesNues": 1979,
+          "couronnesCaduques": 0
+        }
+      ],
+      "preuve": "ci-artefacts/16610710331/forets-du-pacifique-hiver.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "forets-du-pacifique-printemps",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            -149.00732348345463,
+            -2.214931362227147,
+            -788.5901769751621
+          ],
+          "s": [
+            0.4082168584961329,
+            7.620048025261147,
+            0.4082168584961329
+          ]
+        },
+        "camera": {
+          "pos": [
+            -145.39586873229837,
+            -2.2856097792561734,
+            -774.0314203462342
+          ],
+          "cible": [
+            -149.00732348345463,
+            2.5022412248392776,
+            -788.5901769751621
+          ],
+          "yaw": -0.2431525689586154,
+          "pitch": 0.30896807210259725,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -149.00732348345463,
+          2.5022412248392776,
+          -788.5901769751621
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 1979,
+          "sourcesFeuilles": 0,
+          "branchesNues": 0,
+          "couronnesCaduques": 3958
+        }
+      ],
+      "preuve": "ci-artefacts/16610710331/forets-du-pacifique-printemps.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "marseille-automne",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": null,
+        "camera": {
+          "pos": [
+            -1410.8035278320312,
+            10.397267818450928,
+            627.1238098144531
+          ],
+          "cible": [
+            -1451.07421875,
+            8.784201622009277,
+            712.3804016113281
+          ],
+          "yaw": -2.7003111942424334,
+          "pitch": -0.017106013482064485,
+          "roll": 0,
+          "fov": 62,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -1451.07421875,
+          8.784201622009277,
+          712.3804016113281
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16610710331/marseille-automne.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "marseille-ete",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": null,
+        "camera": {
+          "pos": [
+            -1410.8035278320312,
+            10.397267818450928,
+            627.1238098144531
+          ],
+          "cible": [
+            -1451.07421875,
+            8.784201622009277,
+            712.3804016113281
+          ],
+          "yaw": -2.7003111942424334,
+          "pitch": -0.017106013482064485,
+          "roll": 0,
+          "fov": 62,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -1451.07421875,
+          8.784201622009277,
+          712.3804016113281
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 0,
+          "sourcesFeuilles": 0,
+          "branchesNues": 0,
+          "couronnesCaduques": 0
+        }
+      ],
+      "preuve": "ci-artefacts/16610710331/marseille-ete.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456690,
+      "artifact": 16610710331,
+      "scenario": "marseille-printemps",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": null,
+        "camera": {
+          "pos": [
+            -1410.8035278320312,
+            10.397267818450928,
+            627.1238098144531
+          ],
+          "cible": [
+            -1451.07421875,
+            8.784201622009277,
+            712.3804016113281
+          ],
+          "yaw": -2.7003111942424334,
+          "pitch": -0.017106013482064485,
+          "roll": 0,
+          "fov": 62,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          -1451.07421875,
+          8.784201622009277,
+          712.3804016113281
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 0,
+          "sourcesFeuilles": 0,
+          "branchesNues": 0,
+          "couronnesCaduques": 0
+        }
+      ],
+      "preuve": "ci-artefacts/16610710331/marseille-printemps.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456854,
+      "artifact": 16610760116,
+      "scenario": "route-des-cimes-automne",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            853.1445973283545,
+            38.63751573337546,
+            -927.1686604415946
+          ],
+          "s": [
+            0.5055476811677799,
+            9.436890048465225,
+            0.5055476811677799
+          ]
+        },
+        "camera": {
+          "pos": [
+            840.7420961418542,
+            39.31157930826583,
+            -909.7962172295851
+          ],
+          "cible": [
+            853.1445973283545,
+            40.65970645804658,
+            -927.1686604415946
+          ],
+          "yaw": 0.6200060057028691,
+          "pitch": 0.06307411789691252,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          853.1445973283545,
+          40.65970645804658,
+          -927.1686604415946
+        ],
+        "controleForet": "enveloppes-troncs-9-rayons",
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 195,
+          "sourcesFeuilles": 195,
+          "branchesNues": 0,
+          "couronnesCaduques": 390
+        }
+      ],
+      "preuve": "ci-artefacts/16610760116/route-des-cimes-automne.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456854,
+      "artifact": 16610760116,
+      "scenario": "route-des-cimes-ete",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            853.1445973283545,
+            38.63751573337546,
+            -927.1686604415946
+          ],
+          "s": [
+            0.5055476811677799,
+            9.436890048465225,
+            0.5055476811677799
+          ]
+        },
+        "camera": {
+          "pos": [
+            840.7420961418542,
+            39.31157930826583,
+            -909.7962172295851
+          ],
+          "cible": [
+            853.1445973283545,
+            40.65970645804658,
+            -927.1686604415946
+          ],
+          "yaw": 0.6200060057028691,
+          "pitch": 0.06307411789691252,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          853.1445973283545,
+          40.65970645804658,
+          -927.1686604415946
+        ],
+        "controleForet": "enveloppes-troncs-9-rayons",
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 195,
+          "sourcesFeuilles": 0,
+          "branchesNues": 0,
+          "couronnesCaduques": 390
+        }
+      ],
+      "preuve": "ci-artefacts/16610760116/route-des-cimes-ete.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456854,
+      "artifact": 16610760116,
+      "scenario": "route-des-cimes-hiver",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Caméra non identique entre saisons"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            853.1445973283545,
+            39.216220538186924,
+            -927.1686604415946
+          ],
+          "s": [
+            0.5055476811677799,
+            9.436890048465225,
+            0.5055476811677799
+          ]
+        },
+        "camera": {
+          "pos": [
+            840.7420961418542,
+            39.89028411307729,
+            -909.7962172295851
+          ],
+          "cible": [
+            853.1445973283545,
+            41.238411262858044,
+            -927.1686604415946
+          ],
+          "yaw": 0.6200060057028691,
+          "pitch": 0.06307411789691252,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          853.1445973283545,
+          41.238411262858044,
+          -927.1686604415946
+        ],
+        "controleForet": "enveloppes-troncs-9-rayons",
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16610760116/route-des-cimes-hiver.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456854,
+      "artifact": 16610760116,
+      "scenario": "route-des-cimes-printemps",
+      "images": 1,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            853.1445973283545,
+            38.63751573337546,
+            -927.1686604415946
+          ],
+          "s": [
+            0.5055476811677799,
+            9.436890048465225,
+            0.5055476811677799
+          ]
+        },
+        "camera": {
+          "pos": [
+            840.7420961418542,
+            39.31157930826583,
+            -909.7962172295851
+          ],
+          "cible": [
+            853.1445973283545,
+            40.65970645804658,
+            -927.1686604415946
+          ],
+          "yaw": 0.6200060057028691,
+          "pitch": 0.06307411789691252,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          853.1445973283545,
+          40.65970645804658,
+          -927.1686604415946
+        ],
+        "controleForet": "enveloppes-troncs-9-rayons",
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [
+        {
+          "gpuPerdu": true,
+          "gpuErreur": null,
+          "obstruction": false,
+          "caducs": 195,
+          "sourcesFeuilles": 0,
+          "branchesNues": 0,
+          "couronnesCaduques": 390
+        }
+      ],
+      "preuve": "ci-artefacts/16610760116/route-des-cimes-printemps.json"
+    },
+    {
+      "run": 48958646107,
+      "job": 150582456983,
+      "artifact": 16609749369,
+      "scenario": "larche-printemps",
+      "images": 0,
+      "fatal": "Error: La séquence a quitté la course : erreur/course",
+      "erreursCampagne": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes"
+      ],
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "environnement": {
+        "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "google swiftshader",
+        "backend": "webgpu",
+        "webgpu": true,
+        "logiciel": true,
+        "chronoGpu": true,
+        "version": "V0.2.464",
+        "gpuModeste": true,
+        "resolution": [
+          960,
+          540,
+          1
+        ],
+        "physx": {
+          "disponible": true,
+          "ready": true,
+          "version": "5.12.0",
+          "erreur": null
+        }
+      },
+      "initialisation": {
+        "entree": "BITUME_JEU.reference",
+        "modeleReel": true,
+        "arbre": {
+          "essence": "feuillu",
+          "p": [
+            16586.472053124875,
+            94.72837993930524,
+            13973.1353577211
+          ],
+          "s": [
+            0.4823612732114852,
+            9.004077099947724,
+            0.4823612732114852
+          ]
+        },
+        "camera": {
+          "pos": [
+            16572.955810746113,
+            94.29961436311726,
+            13962.578129729023
+          ],
+          "cible": [
+            16586.472053124875,
+            100.30233242974907,
+            13973.1353577211
+          ],
+          "yaw": 2.2338919698371336,
+          "pitch": 0.33667481938671506,
+          "roll": 0,
+          "fov": 54,
+          "near": 0.08,
+          "far": 6000,
+          "sujetNature": false
+        },
+        "cible": [
+          16586.472053124875,
+          100.30233242974907,
+          13973.1353577211
+        ],
+        "controleForet": null,
+        "description": "Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS."
+      },
+      "observations": [],
+      "preuve": "ci-artefacts/16609749369/larche-printemps.json"
+    }
+  ],
+  "totaux": {
+    "jobs": 7,
+    "passages": 16,
+    "images": 9,
+    "observationsGpuPerdu": 9,
+    "observationsObstruees": 0
+  }
+}

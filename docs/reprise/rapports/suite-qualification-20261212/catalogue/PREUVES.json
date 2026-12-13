@@ -1,0 +1,586 @@
+{
+  "format": "bitume-catalogue-qualification-1",
+  "date": "2026-12-12",
+  "origine": {
+    "head": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+    "mainFusionne": "867af537",
+    "etat": "Travail local non commité ; index de fusion Spark préservé."
+  },
+  "circuits": [
+    {
+      "id": "forets-du-pacifique",
+      "indiceObserve": 0,
+      "nom": "Circuit des Longues Ombres",
+      "theme": "foret",
+      "longueur": 9707.978526851392,
+      "couverts": []
+    },
+    {
+      "id": "route-des-cimes",
+      "indiceObserve": 5,
+      "nom": "Lacets de l’Aiglière",
+      "theme": "montagne",
+      "longueur": 9697.52858032384,
+      "couverts": [
+        {
+          "type": "tunnel",
+          "nom": "Tunnel du Rocher",
+          "debut": 4276.56945810762,
+          "fin": 4581.28921322728,
+          "id": "cimes-couvert-0",
+          "mur": 7.6,
+          "hauteur": 6.4
+        },
+        {
+          "type": "galerie",
+          "nom": "Galerie des Avalanches",
+          "ouvert": "G",
+          "debut": 6058.9587399358425,
+          "fin": 6358.9587399358425,
+          "id": "cimes-couvert-1",
+          "mur": 7.6,
+          "hauteur": 6.4
+        },
+        {
+          "type": "tunnel",
+          "nom": "Tunnel des Échelles",
+          "debut": 6533.491665135275,
+          "fin": 6703.491665135275,
+          "id": "cimes-couvert-2",
+          "mur": 7.6,
+          "hauteur": 6.4
+        }
+      ]
+    },
+    {
+      "id": "larche",
+      "indiceObserve": 6,
+      "nom": "Descente des Freins Chauds",
+      "theme": "montagne",
+      "longueur": 32816,
+      "couverts": [
+        {
+          "type": "tunnel",
+          "debut": 14336.3,
+          "fin": 15155.9,
+          "hauteur": 6.2,
+          "mur": 7.3,
+          "nom": "Strada Statale 21 della Maddalena",
+          "cote": "G"
+        },
+        {
+          "type": "tunnel",
+          "debut": 24609.5,
+          "fin": 24777.7,
+          "hauteur": 6.2,
+          "mur": 7.3,
+          "nom": "Galleria Reinardas",
+          "cote": "G"
+        },
+        {
+          "type": "tunnel",
+          "debut": 24906.8,
+          "fin": 25002.4,
+          "hauteur": 6.2,
+          "mur": 7.3,
+          "nom": "Messantoni",
+          "cote": "G"
+        },
+        {
+          "type": "galerie",
+          "debut": 25741.6,
+          "fin": 25853.5,
+          "hauteur": 6.2,
+          "mur": 7.3,
+          "nom": "Dui Gurgiun",
+          "cote": "G",
+          "ouvert": "D"
+        },
+        {
+          "type": "galerie",
+          "debut": 25960,
+          "fin": 26052.3,
+          "hauteur": 6.2,
+          "mur": 7.3,
+          "nom": "Galleria La Buoina",
+          "cote": "G",
+          "ouvert": "D"
+        },
+        {
+          "type": "galerie",
+          "debut": 27822.2,
+          "fin": 27955,
+          "hauteur": 6.2,
+          "mur": 7.3,
+          "nom": "Galleria Nandis",
+          "cote": "G",
+          "ouvert": "D"
+        }
+      ]
+    }
+  ],
+  "catalogue": [
+    {
+      "id": "forets-du-pacifique",
+      "indiceObserve": 0,
+      "nom": "Circuit des Longues Ombres"
+    },
+    {
+      "id": "marseille",
+      "indiceObserve": 1,
+      "nom": "Promenade de la Corniche"
+    },
+    {
+      "id": "karst-et-lagon",
+      "indiceObserve": 2,
+      "nom": "Boucle des Eaux Dormantes"
+    },
+    {
+      "id": "sierra",
+      "indiceObserve": 3,
+      "nom": "Circuit du Second Écho"
+    },
+    {
+      "id": "nord-atlantique",
+      "indiceObserve": 4,
+      "nom": "Passe du Beau Temps"
+    },
+    {
+      "id": "route-des-cimes",
+      "indiceObserve": 5,
+      "nom": "Lacets de l’Aiglière"
+    },
+    {
+      "id": "larche",
+      "indiceObserve": 6,
+      "nom": "Descente des Freins Chauds"
+    },
+    {
+      "id": "baikal",
+      "indiceObserve": 7,
+      "nom": "Circuit de la Glace Vive"
+    },
+    {
+      "id": "ovale-des-forges",
+      "indiceObserve": 8,
+      "nom": "Autodrome des Alizés"
+    },
+    {
+      "id": "grand-huit",
+      "indiceObserve": 9,
+      "nom": "Le Grand Huit"
+    }
+  ],
+  "campagnes": {
+    "meteo": {
+      "scenes": 14,
+      "png": 29,
+      "cas": [
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "pluie-grille",
+          "vitesse": 0,
+          "chauffe": 90
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "pluie-spray235",
+          "vitesse": 65.27777777777777,
+          "chauffe": 90,
+          "spray": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "neige45",
+          "vitesse": 12.5,
+          "chauffe": 120,
+          "saison": "hiver"
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "duo",
+          "vitesse": 45,
+          "chauffe": 60,
+          "duo": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "pause-reprise",
+          "vitesse": 25,
+          "chauffe": 90,
+          "pause": true,
+          "images": 3
+        },
+        {
+          "circuitId": "route-des-cimes",
+          "id": "tunnel",
+          "vitesse": 35,
+          "chauffe": 90,
+          "tunnel": true,
+          "ouvrage": {
+            "id": "cimes-couvert-0",
+            "nom": "Tunnel du Rocher",
+            "type": "tunnel"
+          },
+          "migration": {
+            "scenarioOrigine": "tunnel",
+            "circuitOrigine": "haut-col",
+            "circuitDestination": "route-des-cimes",
+            "raison": "Haut-Col a quitté le catalogue du jeu ; migration explicite de la scène de qualification.",
+            "intention": "Pluie extérieure puis caméra abritée dans un tunnel réel."
+          }
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "legere",
+          "vitesse": 45,
+          "chauffe": 60,
+          "qualite": "low"
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sec",
+          "vitesse": 0,
+          "chauffe": 4,
+          "sec": true
+        },
+        {
+          "circuitId": "route-des-cimes",
+          "id": "faune-cimes-ete",
+          "vitesse": 0,
+          "chauffe": 4,
+          "faune": true,
+          "espece": "bouquetin",
+          "saison": "ete",
+          "sec": true,
+          "migration": {
+            "scenarioOrigine": "faune-haut-col-ete",
+            "circuitOrigine": "haut-col",
+            "circuitDestination": "route-des-cimes",
+            "raison": "Haut-Col a quitté le catalogue du jeu ; migration explicite de la scène de qualification.",
+            "intention": "Vrai bouquetin, sabots et sol visibles en été, sans déplacer la faune."
+          }
+        },
+        {
+          "circuitId": "route-des-cimes",
+          "id": "faune-cimes-hiver",
+          "vitesse": 0,
+          "chauffe": 4,
+          "faune": true,
+          "espece": "bouquetin",
+          "saison": "hiver",
+          "sec": true,
+          "migration": {
+            "scenarioOrigine": "faune-haut-col-hiver",
+            "circuitOrigine": "haut-col",
+            "circuitDestination": "route-des-cimes",
+            "raison": "Haut-Col a quitté le catalogue du jeu ; migration explicite de la scène de qualification.",
+            "intention": "Vrai bouquetin, sabots et sol visibles en hiver, sans déplacer la faune."
+          }
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sillage300",
+          "vitesse": 83.33333333333333,
+          "chauffe": 60,
+          "spray": true,
+          "pluie": 0,
+          "mouille": 1,
+          "nuage": 0.9,
+          "controleSillage": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sillage300-sec",
+          "vitesse": 83.33333333333333,
+          "chauffe": 60,
+          "rival": true,
+          "sec": true,
+          "pluie": 0,
+          "mouille": 0,
+          "nuage": 0.9,
+          "controleSillage": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sillage300-poursuite",
+          "vitesse": 83.33333333333333,
+          "chauffe": 60,
+          "spray": true,
+          "pluie": 0,
+          "mouille": 1,
+          "nuage": 0.9,
+          "vue": "poursuite",
+          "controleSillage": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sillage300-helico",
+          "vitesse": 83.33333333333333,
+          "chauffe": 60,
+          "rival": true,
+          "vue": "helico",
+          "inactif": true,
+          "controleSillage": true
+        }
+      ]
+    },
+    "e3": {
+      "scenes": 3,
+      "png": 9,
+      "cas": [
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sillage300-portrait-cockpit",
+          "vitesse": 83.33333333333333,
+          "chauffe": 60,
+          "images": 3,
+          "spray": true,
+          "pluie": 0,
+          "mouille": 1,
+          "nuage": 0.9,
+          "vue": "cockpit",
+          "taille": "540,960",
+          "controleSillage": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "sillage300-portrait-poursuite",
+          "vitesse": 83.33333333333333,
+          "chauffe": 60,
+          "images": 3,
+          "spray": true,
+          "pluie": 0,
+          "mouille": 1,
+          "nuage": 0.9,
+          "vue": "poursuite",
+          "taille": "540,960",
+          "controleSillage": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "id": "duo-vues",
+          "vitesse": 45,
+          "chauffe": 60,
+          "images": 3,
+          "duo": true,
+          "vue": "cockpit",
+          "vue2": "poursuite"
+        }
+      ]
+    },
+    "pluie": {
+      "scenes": 6,
+      "png": 17,
+      "cas": [
+        {
+          "circuitId": "forets-du-pacifique",
+          "qualificationPluie": true,
+          "id": "pluie-forces-arceau",
+          "vue": "aileron",
+          "vitesse": 33.333333333333336,
+          "chauffe": 20,
+          "images": 4,
+          "pluie": 0.2,
+          "forces": [
+            0.2,
+            0.45,
+            0.75,
+            1
+          ]
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "qualificationPluie": true,
+          "id": "pluie-impact-arceau",
+          "vue": "aileron",
+          "vitesse": 0,
+          "chauffe": 0,
+          "images": 5,
+          "pas": 0.008333333333333333,
+          "pluie": 1,
+          "instantsImpact": [
+            0,
+            0.03333333333333333,
+            0.1,
+            0.25,
+            0.4
+          ]
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "qualificationPluie": true,
+          "id": "pluie-duo-cockpit-arceau",
+          "vue": "cockpit",
+          "vue2": "aileron",
+          "vitesse": 33.333333333333336,
+          "chauffe": 60,
+          "duo": true,
+          "pluie": 0.75
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "qualificationPluie": true,
+          "id": "pluie-arceau-sec",
+          "vue": "aileron",
+          "vitesse": 33.333333333333336,
+          "chauffe": 4,
+          "sec": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "qualificationPluie": true,
+          "id": "carrosserie-pluie",
+          "vue": "helico",
+          "vitesse": 0,
+          "chauffe": 80,
+          "pluie": 1,
+          "nuage": 0.9,
+          "carrosserie": true,
+          "inactif": true
+        },
+        {
+          "circuitId": "forets-du-pacifique",
+          "qualificationPluie": true,
+          "id": "carrosserie-sec",
+          "vue": "helico",
+          "vitesse": 0,
+          "chauffe": 80,
+          "sec": true,
+          "nuage": 0.9,
+          "carrosserie": true,
+          "inactif": true
+        }
+      ]
+    },
+    "couverts": {
+      "scenes": 6,
+      "png": 24,
+      "cas": [
+        {
+          "id": "larche-reinardas-portails",
+          "circuitId": "larche",
+          "type": "tunnel",
+          "ouvrage": {
+            "nom": "Galleria Reinardas",
+            "type": "tunnel"
+          },
+          "portails": true,
+          "images": 5,
+          "migration": {
+            "scenarioOrigine": "haut-col-portails",
+            "circuitOrigine": "haut-col",
+            "circuitDestination": "larche",
+            "raison": "Haut-Col a quitté le catalogue du jeu ; migration explicite vers Galleria Reinardas.",
+            "intention": "Conserver un deuxième circuit et les cinq phases pluie/abri, du portail d’entrée au portail de sortie."
+          }
+        },
+        {
+          "id": "cimes-rocher",
+          "circuitId": "route-des-cimes",
+          "type": "tunnel",
+          "ouvrage": {
+            "id": "cimes-couvert-0",
+            "nom": "Tunnel du Rocher",
+            "type": "tunnel"
+          },
+          "portails": true,
+          "images": 5
+        },
+        {
+          "id": "cimes-echelles",
+          "circuitId": "route-des-cimes",
+          "type": "tunnel",
+          "ouvrage": {
+            "id": "cimes-couvert-2",
+            "nom": "Tunnel des Échelles",
+            "type": "tunnel"
+          },
+          "portails": true,
+          "images": 5
+        },
+        {
+          "id": "cimes-galerie",
+          "circuitId": "route-des-cimes",
+          "type": "galerie",
+          "ouvrage": {
+            "id": "cimes-couvert-1",
+            "nom": "Galerie des Avalanches",
+            "type": "galerie"
+          },
+          "portails": true,
+          "images": 5
+        },
+        {
+          "id": "cimes-dessus-toit",
+          "circuitId": "route-des-cimes",
+          "type": "tunnel",
+          "ouvrage": {
+            "id": "cimes-couvert-2",
+            "nom": "Tunnel des Échelles",
+            "type": "tunnel"
+          },
+          "dessus": true
+        },
+        {
+          "id": "cimes-deux-vues",
+          "circuitId": "route-des-cimes",
+          "type": "tunnel",
+          "ouvrage": {
+            "id": "cimes-couvert-0",
+            "nom": "Tunnel du Rocher",
+            "type": "tunnel"
+          },
+          "galerie": {
+            "id": "cimes-couvert-1",
+            "nom": "Galerie des Avalanches",
+            "type": "galerie"
+          },
+          "duo": true
+        }
+      ]
+    }
+  },
+  "tests": [
+    {
+      "commande": "node --test verifications/captures-meteo.test.mjs",
+      "passes": 22,
+      "echecs": 0,
+      "skips": 0,
+      "dureeMs": 7007.031477
+    },
+    {
+      "commande": "node --test verifications/captures-couverts.test.mjs",
+      "passes": 11,
+      "echecs": 0,
+      "skips": 0,
+      "dureeMs": 8963.184891
+    }
+  ],
+  "avertissements": [
+    "PhysX, construction Larche : TriangleMesh: triangles are too big, reduce their size to increase simulation stability! Avertissement natif conservé ; pas de modification de la physique."
+  ],
+  "limites": [
+    "Qualification Node : aucune capture PNG, aucun navigateur, aucune mesure FPS ni preuve GPU dans ce lot.",
+    "Les listes d’ouvrages proviennent de la fabrique de circuit extraite de src/jeu.js. Les indices consignés sont des observations, jamais des sélecteurs des scènes.",
+    "Les anciennes scènes Haut-Col ne sont pas déclarées équivalentes visuellement à leurs nouvelles scènes ; les migrations sont explicites."
+  ],
+  "fichiers": [
+    {
+      "chemin": "tools/captures-meteo.mjs",
+      "sha256": "1353fe58e94359287c24e75c495fa6e14823acc4a7d573b7248223151b60d141"
+    },
+    {
+      "chemin": "tools/captures-couverts.mjs",
+      "sha256": "94ece84d1c51de686f59bb363efcd87aa13db59fe1e6ecec156602df4276c2e9"
+    },
+    {
+      "chemin": "verifications/captures-meteo.test.mjs",
+      "sha256": "69bc337d351d2e5475429e2febe494858998fa73a526285b5f97e7c113bea75c"
+    },
+    {
+      "chemin": "verifications/captures-couverts.test.mjs",
+      "sha256": "88c1c7580ac43062104a14e0155b6e36bcdcf0eceefa6cad1a65941c21018c73"
+    }
+  ]
+}

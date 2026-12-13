@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-12",
+  "baseLocale": "cb85f54bab817acb0c411baf3e2ca7ef693c02ac",
+  "mainEnFusionLocale": "867af5376d683518a1f64808a36b238823ef4a22",
+  "node": "v24.24.0",
+  "tests": {
+    "commande": "node --test verifications/controle-visuel*.test.mjs verifications/parcours-reference-pipe.test.mjs",
+    "passes": 46,
+    "echecs": 0,
+    "codeRetour": 0,
+    "journal": "tests-node.txt"
+  },
+  "verifications": [
+    "node --check tools/qualification/diagnostic-capture-webgpu.mjs",
+    "node --check tools/qualification/sonde-webgpu.mjs",
+    "git diff --check"
+  ],
+  "executionChromeReel": false,
+  "benchmark": false,
+  "portDevTools": false,
+  "runtimeModifieParCeLot": false,
+  "diagnosticCI": "À exécuter sur le build commun après publication. Aucune cause réelle de perte WebGPU attribuée à ce stade.",
+  "fichiers": [
+    {
+      "chemin": "tools/controle-visuel.mjs",
+      "octets": 31594,
+      "sha256": "e397c6ec6bedb5db466a61c4172aa6f5e2185a8f246e873267bbee122a82b6f2"
+    },
+    {
+      "chemin": "tools/qualification/parcours-reference-cdp.mjs",
+      "octets": 5893,
+      "sha256": "6e7a9c0bbf9e92b699a861d37e872eaaa25b42f19ef268feb3025add6918a57f"
+    },
+    {
+      "chemin": "tools/qualification/sonde-webgpu.mjs",
+      "octets": 13481,
+      "sha256": "537df66ff8c6e278b4c8cfe998a704e758e4dfa8ac8a109783c04215d1df5f60"
+    },
+    {
+      "chemin": "tools/qualification/diagnostic-capture-webgpu.mjs",
+      "octets": 7536,
+      "sha256": "8511db05068e1bd2fc56ba71a097d41af4760f24d6b840d318e3c9ef922f57d1"
+    },
+    {
+      "chemin": "verifications/controle-visuel-webgpu.test.mjs",
+      "octets": 17771,
+      "sha256": "09142b97e8d1683ca6ce6bca7902db0b362f1c3fd7bb5addaf288303024a1edf"
+    },
+    {
+      "chemin": "verifications/controle-visuel-diagnostic.test.mjs",
+      "octets": 16430,
+      "sha256": "047b4fb07199853bd0ec8145e3ee28507514c07cae5ee5b71c8a87b805e012a4"
+    }
+  ]
+}

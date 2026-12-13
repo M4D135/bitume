@@ -1,0 +1,13 @@
+✔ attribue la configuration low selon les rafales réellement terminées (57.021484ms)
+✔ attribue la configuration medium selon les rafales réellement terminées (133.092868ms)
+✔ attribue la configuration high selon les rafales réellement terminées (303.222169ms)
+✔ attribue la configuration extreme selon les rafales réellement terminées (314.56811ms)
+✔ un passage explicite libère toutes les ressources de mesure (5.706294ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 821.176678

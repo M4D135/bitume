@@ -1,0 +1,102 @@
+{
+  "format": "bitume-direction-nature-cpu-v1",
+  "environnement": {
+    "node": "v24.24.0",
+    "plateforme": "linux",
+    "architecture": "x64"
+  },
+  "protocole": {
+    "graine": 11,
+    "biome": "foret",
+    "echantillonsParPasse": 40000,
+    "repetitions": 7,
+    "chauffes": 2,
+    "sortieReutilisee": true
+  },
+  "limites": [
+    "Temps CPU du champ seul sur un hôte partagé ; ni durée de préparation complète, ni FPS, ni mesure matérielle Mac/Spark.",
+    "Aucun seuil de performance universel : les nombres varient selon le CPU, V8 et la charge concurrente."
+  ],
+  "mesures": [
+    {
+      "direction": "origine",
+      "signature": "",
+      "medianeMs": 12.810635000000048,
+      "microsecondesParEchantillon": 0.3202658750000012,
+      "passesMs": [
+        12.780489999999986,
+        12.452335999999946,
+        16.784778999999958,
+        16.861222999999995,
+        15.956570000000056,
+        12.810635000000048,
+        12.284738000000061
+      ],
+      "sommeTemoin": 41264.86389211512
+    },
+    {
+      "direction": "clairieres",
+      "signature": "1.1/1.2/0.75/0.7/1.5",
+      "medianeMs": 33.242014999999924,
+      "microsecondesParEchantillon": 0.8310503749999981,
+      "passesMs": [
+        27.502271000000007,
+        45.825012999999956,
+        33.242014999999924,
+        38.075178999999935,
+        25.882047000000057,
+        25.33653000000004,
+        36.64308299999993
+      ],
+      "sommeTemoin": 50162.70619201584
+    },
+    {
+      "direction": "sous-bois",
+      "signature": "0.75/0.65/1.5/0.12/1.15",
+      "medianeMs": 28.447217999999907,
+      "microsecondesParEchantillon": 0.7111804499999976,
+      "passesMs": [
+        27.23748999999998,
+        28.447217999999907,
+        25.516166,
+        36.607538999999974,
+        26.94850299999996,
+        32.06065899999999,
+        30.601227000000108
+      ],
+      "sommeTemoin": 37332.050734452045
+    },
+    {
+      "direction": "prairie-fleurie",
+      "signature": "1.35/1.8/0.65/0.45/1.25",
+      "medianeMs": 25.999959999999987,
+      "microsecondesParEchantillon": 0.6499989999999997,
+      "passesMs": [
+        24.819785999999965,
+        24.872243000000026,
+        25.999959999999987,
+        35.00412899999992,
+        25.185006000000044,
+        28.185782000000017,
+        26.581871000000092
+      ],
+      "sommeTemoin": 51932.410716447535
+    },
+    {
+      "direction": "longues-ombres",
+      "signature": "1.1/0.8/1.15/0.25/1.35",
+      "medianeMs": 26.913831999999957,
+      "microsecondesParEchantillon": 0.6728457999999989,
+      "passesMs": [
+        24.405134000000032,
+        26.793633,
+        23.91762300000005,
+        37.03289799999993,
+        37.28110499999991,
+        33.43632099999991,
+        26.913831999999957
+      ],
+      "sommeTemoin": 47779.724905930656
+    }
+  ]
+}

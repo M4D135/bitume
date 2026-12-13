@@ -6,12 +6,16 @@ import vm from 'node:vm';
 import { optionsMeteo, optionsScenario, preparerEtat, preparerImageMeteo, observerEtat, projeterGlace, SCENARIOS, SCENARIOS_E3, SCENARIOS_PLUIE,
   verifierContrasteSillage, verifierContrasteCarrosserie, verifierRapport } from '../tools/captures-meteo.mjs';
 import { optionsCapture } from '../tools/controle-visuel.mjs';
+import { catalogueJeu, creerCircuitCatalogue } from '../tools/qualification/circuit-catalogue.mjs';
+import { chargerPhysX } from './helpers/physx-runtime.mjs';
 
 test('options de capture bornées, cas explicites et URL valides', () => {
   const base = ['--url', 'file:///tmp/bitume.html', '--sortie', '/tmp/images'];
   assert.equal(optionsMeteo(base).cas.length, 14);
   assert.deepEqual(optionsMeteo([...base, '--cas', 'neige45,duo']).cas, ['neige45', 'duo']);
-  for (const suite of [['--cas', 'inconnu'], ['--cas', 'duo,duo'], ['--taille', '9000,1'], ['--test', 'oui'], ['--chrome']])
+  assert.equal(optionsMeteo([...base, '--diagnostic-webgpu', 'oui']).diagnosticWebGPU, true);
+  for (const suite of [['--cas', 'inconnu'], ['--cas', 'faune-haut-col-ete'], ['--cas', 'faune-haut-col-hiver'], ['--cas', 'duo,duo'],
+    ['--taille', '9000,1'], ['--test', 'oui'], ['--chrome'], ['--url', base[1]], ['--diagnostic-webgpu', 'peut-etre']])
     assert.throws(() => optionsMeteo([...base, ...suite]));
   assert.throws(() => optionsMeteo(['--url', 'javascript:alert(1)', '--sortie', '/tmp/a']));
   assert.ok(Math.abs(SCENARIOS.find(s => s.id === 'pluie-spray235').vitesse * 3.6 - 235) < 1e-10);
@@ -23,6 +27,11 @@ test('options de capture bornées, cas explicites et URL valides', () => {
     assert.equal(p.images, s.pause ? 3 : 2, s.id);
     assert.equal(p.referenceJeu.vitesse, s.vitesse, s.id);
     assert.equal(p.referenceJeu.vue, s.vue || 'cockpit', s.id);
+    assert.equal(p.circuitId, s.circuitId, s.id);
+    assert.equal(Object.hasOwn(s, 'circuit'), false, 'aucun indice de catalogue figé');
+    const avant = optionsScenario(s, 'file:///tmp/temoin.html', '/tmp/avant/' + s.id, { taille: '960,540', diagnosticWebGPU: true });
+    assert.deepEqual(avant.referenceJeu, p.referenceJeu, 'mêmes paramètres de scène pour la référence et le candidat');
+    assert.equal(avant.circuitId, p.circuitId); assert.equal(avant.diagnosticWebGPU, true);
   }
 });
 
@@ -38,9 +47,9 @@ function rapport(s, patch = {}) {
     if (s.duo && (!s.vue2 || s.vue2 === 'cockpit')) for (const id of ['glace-g2', 'glace-d2']) zones[id] = {};
   }
   const positions = [{ id: 0, s: 280, d: 0, v: s.vitesse }, { id: 1, s: 298, d: 0, v: s.vitesse }];
-  return { initialisation: { positions }, erreurs: [], avertissements: [], environnement: { gpu: 'ANGLE SwiftShader', resolution: [largeur, hauteur, 1] }, images: Array.from({ length: s.images || 2 }, (_, i) => ({
+  return { circuitId:s.circuitId, initialisation: { circuitId:s.circuitId, saison:s.saison || 'ete', ouvrage:s.ouvrage || null, positions }, erreurs: [], avertissements: [], environnement: { gpu: 'ANGLE SwiftShader', resolution: [largeur, hauteur, 1] }, images: Array.from({ length: s.images || 2 }, (_, i) => ({
     etat: { zones: structuredClone(zones) },
-    observation: { gpuErreur: null, gpuPerdu: false, vitres: { j1: structuredClone(optique), j2: structuredClone(optique) },
+    observation: { circuitId:s.circuitId, saison:s.saison || 'ete', ouvrage:s.ouvrage || null, gpuErreur: null, gpuPerdu: false, vitres: { j1: structuredClone(optique), j2: structuredClone(optique) },
       j1: { pluie: s.pluie ?? (s.sec ? 0 : s.saison === 'hiver' ? 0 : 1), neige: s.saison === 'hiver' ? 1 : 0, embruns: s.spray ? .6 : 0, abri: !!s.tunnel, qualite: s.qualite || 'high',
         actif: !s.inactif, vitesse: s.vitesse, cockpit: !s.vue || s.vue === 'cockpit', cameraYaw: 0, cameraPitch: 0, cameraRoll: 0 },
       vue: s.vue || 'cockpit', vue2: s.duo ? s.vue2 || 'cockpit' : null, precipitation: { pluie: s.pluie ?? (s.sec ? 0 : 1), mouille: s.mouille ?? (s.sec ? 0 : 1) },
@@ -51,6 +60,53 @@ function rapport(s, patch = {}) {
         cockpit: !s.vue2 || s.vue2 === 'cockpit', cameraYaw: .4, cameraPitch: .1, cameraRoll: 0 },
       ecran: s.pause && i < 2 ? 'pause' : 'course', temps: s.pause && i < 2 ? 9 : 9.1, ...structuredClone(patch) } })) };
 }
+
+test('catalogue actuel : identités explicites et tunnel du Rocher réellement présent, sans dépendre de c.tunnel', () => {
+  const tous = [...SCENARIOS, ...SCENARIOS_E3, ...SCENARIOS_PLUIE];
+  for (const s of tous) assert.equal(catalogueJeu.filter(k => k.id === s.circuitId).length, 1, s.id);
+  for (const s of SCENARIOS.filter(s => s.faune)) {
+    assert.equal(s.circuitId, 'route-des-cimes'); assert.equal(s.espece, 'bouquetin');
+    assert.equal(s.migration.circuitOrigine, 'haut-col'); assert.equal(s.migration.circuitDestination, s.circuitId);
+    assert.equal(s.migration.scenarioOrigine, 'faune-haut-col-' + s.saison);
+  }
+  const require = createRequire(import.meta.url);
+  for (const nom of ['circuit', 'bords']) require('../src/' + nom + '.js');
+  const B = globalThis.BITUME, s = SCENARIOS.find(s => s.tunnel), catalogue = [...catalogueJeu].reverse();
+  const c = creerCircuitCatalogue(B, catalogue.find(k => k.id === s.circuitId));
+  // L'entrée de compatibilité c.tunnel n'est pas l'identité de l'ouvrage demandé.
+  const fauxTunnel = c.couverts.find(t => t.nom === 'Tunnel des Échelles');
+  const circuit = { ...c, tunnel: fauxTunnel, couverts: [...c.couverts].reverse() };
+  function preparer(route = circuit, id = s.circuitId, saison = 'ete') {
+    const voitures = Array.from({ length: 4 }, (_, id) => ({ id, etat: {} }));
+    const S = { i: catalogue.findIndex(k => k.id === id), suivie: 0, locaux: [0], meteo: {}, course: { c: route, voitures },
+      prec: voitures.map(() => ({})), cour: voitures.map(() => ({})) };
+    const contexte = vm.createContext({ BITUME: B, BITUME_JEU: { session: S, CATALOGUE: catalogue, reglages: {}, scene: { decor: { saison: { id: saison } } } },
+      __BITUME_CAPTURE: { avancer() {} } });
+    const init = vm.runInContext(`(${preparerEtat.toString()})(${JSON.stringify(s)})`, contexte);
+    return { S, init, F: contexte.__METEO_FIXTURE };
+  }
+  const { S, init, F } = preparer();
+  assert.equal(init.ouvrage.nom, 'Tunnel du Rocher'); assert.equal(init.ouvrage.id, 'cimes-couvert-0');
+  assert.equal(B.circuit.dansCouvert(c, S.course.voitures[0].etat.s), null);
+  F.entrerTunnel();
+  for (const v of S.course.voitures) assert.equal(B.circuit.dansCouvert(c, v.etat.s).id, s.ouvrage.id);
+  assert.throws(() => preparer({ ...circuit, couverts: [fauxTunnel] }), /Tunnel requis absent ou ambigu/);
+  assert.throws(() => preparer({ ...circuit, couverts: [...c.couverts, c.couverts[0]] }), /Tunnel requis absent ou ambigu/);
+  assert.throws(() => preparer(circuit, 'karst-et-lagon'), /Catalogue chargé différent/);
+  assert.throws(() => preparer(circuit, s.circuitId, 'hiver'), /Saison construite différente/);
+});
+
+test('un rapport météo ne peut valider un autre circuit, une autre saison ou un autre tunnel', () => {
+  const s = SCENARIOS.find(s => s.tunnel);
+  assert.deepEqual(verifierRapport(rapport(s), s, true), []);
+  for (const changer of [r => {r.circuitId = 'karst-et-lagon';}, r => {delete r.initialisation.circuitId;},
+    r => {r.initialisation.saison = 'hiver';}, r => {r.initialisation.ouvrage = {...s.ouvrage, nom:'Tunnel des Échelles'};},
+    r => {r.images[0].observation.circuitId = 'ovale-des-forges';}, r => {r.images[0].observation.saison = 'hiver';},
+    r => {r.images[0].observation.ouvrage = {...s.ouvrage, id:'cimes-couvert-2'};},
+    r => {r.comparaison = {comparable:false};}]) {
+    const r = rapport(s); changer(r); assert.ok(verifierRapport(r, s, true).length);
+  }
+});
 
 test('complément E3 explicite : portraits et duo à vues différentes sans élargir la campagne historique', () => {
   const base = ['--url', 'file:///tmp/bitume.html', '--sortie', '/tmp/images'];
@@ -270,11 +326,12 @@ test('contraste humide/sec : mêmes poses, même caméra, même horloge, apport 
 test('préparation du témoin : seule l’humidité change, aucune implantation d’effet n’est remplacée', () => {
   const preparer = id => {
     const voitures = Array.from({ length: 4 }, (_, i) => ({ id: i, etat: {} }));
-    const S = { suivie: 0, locaux: [0], meteo: {}, course: { c: { longueur: 1000 }, voitures }, prec: voitures.map(() => ({})), cour: voitures.map(() => ({})) };
+    const S = { i:0, suivie: 0, locaux: [0], meteo: {}, course: { c: { longueur: 1000 }, voitures }, prec: voitures.map(() => ({})), cour: voitures.map(() => ({})) };
     const B = { circuit: { echantillon: (c, s) => ({ x: s, z: 0, y: 0, cap: 0, pente: 0, devers: 0 }) }, traces: { pas() {} } };
     const pas = B.traces.pas;
     const avancer = () => 1;
-    const contexte = { BITUME_JEU: { session: S, reglages: { annoncesVirages: 'non' }, ecran: 'course' }, BITUME: B, __BITUME_CAPTURE: { avancer } };
+    const contexte = { BITUME_JEU: { session: S, CATALOGUE:[{id:'forets-du-pacifique'}], scene:{decor:{saison:{id:'ete'}}},
+      reglages: { annoncesVirages: 'non' }, ecran: 'course' }, BITUME: B, __BITUME_CAPTURE: { avancer } };
     const c = vm.createContext(contexte), s = SCENARIOS.find(s => s.id === id);
     const initialisation = vm.runInContext(`(${preparerEtat.toString()})(${JSON.stringify(s)})`, c);
     assert.equal(B.traces.pas, pas);
@@ -334,12 +391,13 @@ function rapportPluie(s) {
   for (const [i, instant] of s.instantsImpact.entries()) {
     while (temps < origine + instant - 1e-8) avancer();
     const o = r.images[i].observation;
-    const S = { vitreContexte: o.j1, camera: o.camera, vue: s.vue, sortie: [],
+    const S = { i:0, vitreContexte: o.j1, camera: o.camera, vue: s.vue, sortie: [],
       meteo: { pluie: 1, pluieFixe: 1, mouille: 1, t: temps }, tRendu: temps };
     const context = {};
     const toile = { hidden: false, getContext: type => type === 'webgpu' ? context : null };
     const environnement = {
-      BITUME_JEU: { session: S, rendu: { stats: { errorEvents: [], deviceLost: false }, gpu: { context } }, vitres: { j1: o.vitres.j1 }, ecran: 'course' },
+      BITUME_JEU: { session: S, CATALOGUE:[{id:s.circuitId}], scene:{decor:{saison:{id:s.saison || 'ete'}}},
+        rendu: { stats: { errorEvents: [], deviceLost: false }, gpu: { context } }, vitres: { j1: o.vitres.j1 }, ecran: 'course' },
       __METEO_FIXTURE: { qualificationPluie: true, controleSillage: true, positions: () => r.initialisation.positions,
         forceDemandee: 1, instantDemande: instant,
         lentilles: { j1: { e: { simulation: e }, contexte: S.vitreContexte, depart: 0 } },
@@ -425,7 +483,7 @@ test('le pilote CDP avance l’impact natif par commandes bornées et garde les 
   const origineCourse = 6 - 1 / 120, cadence = C.creer({ mode: 'ecran' });
   const simulation = O.creerEtat({ graine: 0 }), e = { simulation, stats: simulation.depots.stats };
   const voitures = [{ id: 0, etat: {} }], o = r.images[0].observation;
-  const S = { suivie: 0, locaux: [0], course: { horloge: 6, c: { longueur: 1000 }, voitures },
+  const S = { i:0, suivie: 0, locaux: [0], course: { horloge: 6, c: { longueur: 1000 }, voitures },
     prec: [{}], cour: [{}], sortie: [], meteo: { t: 0 }, tRendu: origineCourse,
     camera: o.camera, vue: s.vue, vitreContexte: { ...o.j1, largeur: 960, hauteur: 540, intensite: 1 } };
   const B = { circuit: { echantillon: (c, x) => ({ x, z: 0, y: 0, cap: 0, pente: 0, devers: 0 }) },
@@ -434,7 +492,8 @@ test('le pilote CDP avance l’impact natif par commandes bornées et garde les 
   let tempsMs = 1000, pasCommande = null, optiqueArretee = false;
   const commandes = [];
   const environnement = { BITUME: B,
-    BITUME_JEU: { session: S, reglages: {}, ecran: 'course', rendu: { stats: { errorEvents: [], deviceLost: false }, gpu: { context } }, vitres: { j1: o.vitres.j1 } },
+    BITUME_JEU: { session: S, CATALOGUE:[{id:s.circuitId}], scene:{decor:{saison:{id:s.saison || 'ete'}}},
+      reglages: {}, ecran: 'course', rendu: { stats: { errorEvents: [], deviceLost: false }, gpu: { context } }, vitres: { j1: o.vitres.j1 } },
     document: { getElementById: id => id === 'vitre' ? toile : null },
     getComputedStyle: () => ({ display: 'block', visibility: 'visible' }),
     __BITUME_CAPTURE: { avancer(ms) {
@@ -524,7 +583,60 @@ test('carrosserie : gouttes présentes dans le rendu et témoin sec sans eau, à
   assert(verifierRapport(insuffisant, sh, true).length, 'une goutte isolée ne qualifie pas le mouillage demandé');
 });
 
-test('la CI conserve les groupes historiques une fois, admet les compléments explicites et fige la référence publiée', () => {
+test('bouquetins des Cimes été/hiver : population, sol, obstacles et dessin natifs, sans ancres cinéma faune', async () => {
+  const require = createRequire(import.meta.url);
+  for (const nom of ['carene', 'circuit', 'route-des-cimes', 'ecologie', 'saisons', 'botanique', 'vegetation', 'bords', 'decor',
+    'ambiance', 'animaux', 'obstacles', 'solides-physx', 'cinema']) require('../src/' + nom + '.js');
+  const B = globalThis.BITUME, X = await chargerPhysX();
+  const c = creerCircuitCatalogue(B, catalogueJeu.find(k => k.id === 'route-des-cimes'));
+  const fonctions = { preparer:B.cinema.preparer, camera:B.cinema.camera, valider:B.cinema.valider, poseAnimal:B.animaux.poseAnimal, dessiner:B.animaux.dessiner };
+  for (const s of SCENARIOS.filter(s => s.faune)) {
+    const decor = B.decor.construire(c, { qualite:'high', saison:s.saison });
+    c.obstacles = B.obstacles.creer(decor.obstacles);
+    const E = B.animaux.creer(c, decor, { saison:s.saison }), poses = E.cour.slice();
+    assert(E.groupes.some(g => g.cle === 'bouquetin'));
+    const world = X.createWorld({ fixedStep:1/120, maxSubSteps:1, contacts:true }), solids = B.solidesPhysX.installer(world, c, decor);
+    try {
+      const voitures = Array.from({ length:4 }, (_, id) => ({ id, etat:{} }));
+      const S = { i:catalogueJeu.findIndex(k => k.id === s.circuitId), suivie:0, locaux:[0], course:{ c, voitures, physique:{world,solids} },
+        animaux:E, tRendu:0, meteo:{t:0}, prec:voitures.map(() => ({})), cour:voitures.map(() => ({})), sortie:[], vue:'cockpit' };
+      const J = { session:S, CATALOGUE:catalogueJeu, scene:{decor}, reglages:{}, ecran:'course',
+        rendu:{ gpu:{context:{canvas:{width:960,height:540}}}, stats:{errorEvents:[],deviceLost:false} } };
+      const contexte = vm.createContext({BITUME:B, BITUME_JEU:J, __BITUME_CAPTURE:{avancer() {}}, document:{getElementById:() => null}});
+      const preparer = scenario => vm.runInContext(`(${preparerEtat.toString()})(${JSON.stringify(scenario)})`, contexte);
+      assert.throws(() => preparer({...s, espece:'espece-absente'}), /Population requise absente/);
+      const init = preparer(s), F = contexte.__METEO_FIXTURE;
+      assert.equal(S.cinema.ancres.faune, undefined, 'la préparation ne dépend plus des anciennes ancres supprimées');
+      assert.equal(init.faune.ancre.espece, 'bouquetin'); assert.equal(init.faune.saison, s.saison);
+      assert.deepEqual(E.cour, poses, 'aucune pose animale déplacée');
+      S.camera = J.camera();
+      const ctx = {vue:0, qualite:'high', camera:S.camera, hauteur:540, aspect:16/9, nuit:0, pluie:0};
+      B.animaux.selectionnerVues(E, [ctx]);
+      B.animaux.dessiner(E, 0, ctx, S.sortie);
+      const o = vm.runInContext(`(${observerEtat.toString()})()`, contexte), a = o.faune;
+      assert.equal(a.ancre.espece, 'bouquetin'); assert.equal(a.saison, s.saison);
+      assert.equal(a.solVisible, true); assert.equal(a.cadreLibre, true);
+      assert(Math.abs(a.animal.y - a.groundY) <= .08); assert(a.camera.pos[1] > a.cameraGroundY + .6);
+      assert(a.objetsCible > 0 && a.lodCible > 0 && a.statistiques.vue.animaux > 0);
+      assert(a.projection.profondeur > 0 && Math.abs(a.projection.x) < .9 && Math.abs(a.projection.y) < .8);
+      const r = rapport(s, {faune:JSON.parse(JSON.stringify(a))});
+      assert.deepEqual(verifierRapport(r, s, true), []);
+      for (const changer of [a => {a.ancre.espece='marmotte';}, a => {a.saison='automne';}, a => {a.solVisible=false;},
+        a => {a.cadreLibre=false;}, a => {a.objetsCible=0;}, a => {a.lodCible=0;}, a => {a.statistiques.vue.animaux=0;},
+        a => {a.projection.x=2;}, a => {a.projection.profondeur=-1;}, a => {a.camera.pos[1]=a.cameraGroundY;},
+        a => {a.animal.y+=1;}]) {
+        const mauvais=structuredClone(r); changer(mauvais.images[0].observation.faune);
+        assert.ok(verifierRapport(mauvais, s, true).length);
+      }
+      const avant = JSON.stringify(F.faune.ancre); preparer(s);
+      assert.equal(JSON.stringify(contexte.__METEO_FIXTURE.faune.ancre), avant, 'ancre déterministe à population identique');
+    } finally {B.solidesPhysX.liberer(solids); world.dispose();}
+  }
+  assert.equal(B.cinema.preparer, fonctions.preparer); assert.equal(B.cinema.camera, fonctions.camera);
+  assert.equal(B.cinema.valider, fonctions.valider); assert.equal(B.animaux.poseAnimal, fonctions.poseAnimal); assert.equal(B.animaux.dessiner, fonctions.dessiner);
+});
+
+test('la CI conserve la couverture une fois, nomme les scènes migrées et construit la base exacte comme témoin', () => {
   const yaml = readFileSync(new URL('../.github/workflows/visuel-meteo.yml', import.meta.url), 'utf8');
   const cas = [...yaml.matchAll(/^\s+cas: ([a-z0-9,-]+)$/gm)].flatMap(m => m[1].split(','));
   const complements = new Set(SCENARIOS_E3.map(s => s.id)), historiques = new Set(SCENARIOS.map(s => s.id));
@@ -533,7 +645,12 @@ test('la CI conserve les groupes historiques une fois, admet les compléments ex
   assert(cas.every(id => historiques.has(id) || complements.has(id)));
   for (const cas of ['pluie-grille', 'pluie-spray235', 'tunnel']) assert.ok(yaml.includes('cas: ' + cas + '\n'));
   assert.match(yaml, /cas: neige45,pause-reprise,legere/);
-  assert.match(yaml, /cas: duo,sec,faune-haut-col-ete,faune-haut-col-hiver/);
-  assert.match(yaml, /git show f41614e1f3887a79ebbd633df3fde754534f202e:dist\/bitume.html/);
+  assert.match(yaml, /cas: duo,sec,faune-cimes-ete,faune-cimes-hiver/);
+  assert.match(yaml, /ref: \$\{\{ github.event.pull_request.base.sha \|\| 'main' \}\}/);
+  assert.match(yaml, /path: temoin/);
+  assert.match(yaml, /python3 temoin\/construire.py/);
+  assert.match(yaml, /git -C temoin rev-parse HEAD > qualification\/TEMOIN.txt/);
+  assert.match(yaml, /--avant "file:\/\/\$GITHUB_WORKSPACE\/temoin\/dist\/bitume.html"/);
+  assert.doesNotMatch(yaml, /git show f41614/);
   assert.match(yaml, /git diff --exit-code -- VERSION.json SIZE.json dist\/bitume.html/);
 });

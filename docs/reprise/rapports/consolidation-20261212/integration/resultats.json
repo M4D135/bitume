@@ -1,0 +1,68 @@
+[
+  {
+    "suite": "banc-cycle",
+    "code": 0,
+    "secondes": 0.185,
+    "relecture": "intervalle entre rendus requis"
+  },
+  {
+    "suite": "banc-horloge",
+    "code": 0,
+    "secondes": 0.076
+  },
+  {
+    "suite": "banc-configuration",
+    "code": 0,
+    "secondes": 0.923
+  },
+  {
+    "suite": "options-image",
+    "code": 0,
+    "secondes": 1.139
+  },
+  {
+    "suite": "ecologie",
+    "code": 0,
+    "secondes": 1.88
+  },
+  {
+    "suite": "direction-nature",
+    "code": 0,
+    "secondes": 7.691
+  },
+  {
+    "suite": "herbier-identite",
+    "code": 0,
+    "secondes": 31.231
+  },
+  {
+    "suite": "herbier-saisons",
+    "code": 0,
+    "secondes": 35.334
+  },
+  {
+    "suite": "route-sans-fin-flux-nature",
+    "code": 0,
+    "secondes": 6.024
+  },
+  {
+    "suite": "route-sans-fin-ancre",
+    "code": 0,
+    "secondes": 0.115
+  },
+  {
+    "suite": "route-sans-fin-soleil",
+    "code": 0,
+    "secondes": 4.149
+  },
+  {
+    "suite": "physique-cycle-seances",
+    "code": 0,
+    "secondes": 8.471
+  },
+  {
+    "suite": "controle-visuel",
+    "code": 0,
+    "secondes": 0.106
+  }
+]

@@ -209,7 +209,8 @@
     // Le GPU recrée le champ de densité et le profil saisonnier de cette même
     // recette, même après le déchargement du tronçon où la séance a commencé.
     const themeNature = decor.ecologie?.biome || decor.saison?.theme || c.theme;
-    return { c, decorPur, maillageSol, saisonId, themeNature, sourcesFeuilles, qualite, herbierPlat, extraitPhysX, grilleAnimaux };
+    const directionNature = decor.ecologie?.signatureDirection ? decor.ecologie.direction : null;
+    return { c, decorPur, maillageSol, saisonId, themeNature, directionNature, sourcesFeuilles, qualite, herbierPlat, extraitPhysX, grilleAnimaux };
   }
   function executerPreparationCPU(BRef, req, pourOuvrier) {
     const g = etapesPreparation(BRef, req, pourOuvrier);
@@ -369,7 +370,7 @@
     decor.sol = creerSolDepuisMaillage(maillageSol);
     decor.niveauEauA = B.decor.sondeBaie(maillageSol, decor.sol);
     decor.lagon = undefined;
-    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeNature) : null;
+    const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeNature, brut.directionNature) : null;
     const saison = saisonId && B.saisons ? B.saisons.profil(saisonId, themeNature) : null;
     if (grilleAnimaux && maillageSol) grilleAnimaux.T = maillageSol;
     Object.defineProperties(decor, {

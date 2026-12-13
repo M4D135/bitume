@@ -71,7 +71,7 @@ export function foretLibreSaisons(arbres, sujet, position, libre) {
   return !libre || points.every(point => libre(position, point));
 }
 
-export function preparerSaisons(s) {
+export function preparerSaisons(s, ancrage = null) {
   const J = BITUME_JEU, B = BITUME, S = J.session, c = S.course.c, d = J.scene.decor;
   if (J.CATALOGUE[s.circuit]?.id !== s.id || d.saison.id !== s.saison || !S.reference) throw new Error('Circuit/saison de référence différents');
   J.pauseAuto = false; J.reglages.secousses = 0; S.acc = -1;
@@ -87,7 +87,28 @@ export function preparerSaisons(s) {
     const delta = cible.map((v, k) => v - p[k]), longueur = Math.hypot(...delta);
     return !world.raycast(p, delta.map(v => v / longueur), Math.max(0, longueur - .6), { mask: 3, staticOnly: true }).hit;
   };
-  for (const a of candidats.slice(0, inspectionForet ? 40 : 12)) {
+  if (ancrage) {
+    if (ancrage.id !== s.id || ancrage.alpin !== s.alpin || !ancrage.camera?.pos?.every(Number.isFinite)
+      || !ancrage.cible?.every(Number.isFinite)) throw new Error('Ancrage de saison invalide');
+    camera = { ...ancrage.camera, pos: [...ancrage.camera.pos] }; cible = [...ancrage.cible];
+    // La neige en volume déplace réellement le sol et le pied des arbres. Garder la
+    // pose monde de la première saison, puis contrôler le sujet à sa hauteur actuelle.
+    if (ancrage.arbre) {
+      const a = arbres.find(o => o.essenceArbre === ancrage.arbre.essence
+        && o.p[0] === ancrage.arbre.p[0] && o.p[2] === ancrage.arbre.p[2]
+        && o.s.every((v, k) => v === ancrage.arbre.s[k]));
+      if (!a) throw new Error('Arbre de référence absent de la saison');
+      const h = a.s[1] / .84, sol = a.p[1] - a.s[1] / 2;
+      const vise = [a.p[0], sol + h * (inspectionForet ? .6 : .94), a.p[2]];
+      if (inspectionForet ? !foretLibreSaisons(arbres, a, camera.pos, libre) : !libre(camera.pos, vise))
+        throw new Error('Arbre de référence masqué depuis la caméra commune');
+      arbre = { essence: a.essenceArbre, p: [...a.p], s: [...a.s] };
+      if (inspectionForet) sujetForet = a;
+    }
+    if (!libre(camera.pos, cible) || camera.pos[1] <= d.sol(camera.pos[0], camera.pos[2]) + .1)
+      throw new Error('Caméra de référence masquée par le décor saisonnier');
+  }
+  for (const a of (camera ? [] : candidats.slice(0, inspectionForet ? 40 : 12))) {
     const h = a.s[1] / .84, sol = a.p[1] - a.s[1] / 2, vise = [a.p[0], sol + h * (inspectionForet ? .6 : .94), a.p[2]];
     const angle = Math.atan2(q.z - a.p[2], q.x - a.p[0]), angles = inspectionForet ? 24 : 12;
     rechercheArbre: for (const recul of (inspectionForet ? [1.9, 2.4] : [1.6])) for (let k = 0; k < angles; k++) {
@@ -116,8 +137,39 @@ export function preparerSaisons(s) {
   globalThis.__SAISONS_CAPTURE = { scenario: s, camera, cible, arbre,
     verifierForet: sujetForet ? pos => foretLibreSaisons(arbres, sujetForet, pos, libre) : null };
   return { entree: 'BITUME_JEU.reference', modeleReel: true, arbre, camera, cible,
+    saisonAncrage: ancrage?.saison || s.saison,
+    deplacementVerticalArbre: ancrage?.arbre && arbre ? arbre.p[1] - ancrage.arbre.p[1] : 0,
     controleForet: sujetForet ? 'enveloppes-troncs-9-rayons' : null,
     description: 'Même terrain/arbres réels et caméra finale entre saisons ; pas de simulation de conduite ni de mesure FPS.' };
+}
+
+// Le circuit peut mêler plusieurs climats : chaque caduc n'émet pas nécessairement
+// des feuilles. L'attendu vient des troncs et du profil local, jamais des sources.
+export function inventorierFeuillesSaisons(d, troncs) {
+  if (typeof d.saisonA !== 'function') throw new Error('Profil saisonnier local absent');
+  const attendues = new Map(), profils = {};
+  let eligibles = 0;
+  for (const o of troncs) {
+    if (o.essenceArbre !== 'feuillu') continue;
+    const profil = d.saisonA(o.p[0], o.p[2]);
+    const p = profils[profil.theme] ||= { caducs: 0, eligibles: 0 };
+    p.caducs++;
+    if (!profil.feuilles) continue;
+    const cle = o.p[0] + ':' + o.p[2];
+    attendues.set(cle, (attendues.get(cle) || 0) + 1); eligibles++; p.eligibles++;
+  }
+  let appariees = 0, horsCaducEligible = 0, doublons = 0, invalides = 0;
+  for (const source of d.sourcesFeuilles) {
+    if (![source.x, source.y, source.z, source.sol, source.rayon].every(Number.isFinite)
+      || source.y <= source.sol + 2 || !(source.rayon > 0)) invalides++;
+    const cle = source.x + ':' + source.z;
+    if (!attendues.has(cle)) { horsCaducEligible++; continue; }
+    const disponibles = attendues.get(cle);
+    if (disponibles === 0) { doublons++; continue; }
+    attendues.set(cle, disponibles - 1); appariees++;
+  }
+  return { eligibles, sources: d.sourcesFeuilles.length, appariees, manquantes: eligibles - appariees,
+    horsCaducEligible, doublons, invalides, profils };
 }
 export function observerSaisonsCapture() {
   const J = BITUME_JEU, S = J.session, d = J.scene.decor, F = __SAISONS_CAPTURE, cam = S.camera;
@@ -129,6 +181,7 @@ export function observerSaisonsCapture() {
     obstruction: !!S.course.physique.world.raycast(cam.pos, delta.map(v => v / distance), Math.max(0, distance - .6), { mask: 3, staticOnly: true }).hit,
     gpuErreur: (J.rendu.stats.errorEvents[0] || null), gpuPerdu: J.rendu.stats.deviceLost, arbres: troncs.length,
     caducs: troncs.filter(o => o.essenceArbre === 'feuillu').length, sourcesFeuilles: d.sourcesFeuilles.length,
+    feuilles: inventorierFeuillesSaisons(d, troncs),
     branchesNues: objets.filter(o => o.partieArbre === 'branches').length,
     couronnesCaduques: objets.filter(o => o.partieArbre === 'feuillage' && o.essenceArbre === 'feuillu').length,
     temoins: objets.filter(o => o.essenceArbre && o.partieArbre !== 'tronc').slice(0, 12).map(o => ({ essence: o.essenceArbre, partie: o.partieArbre, shape: o.shape, color: [...o.color] })) };
@@ -151,7 +204,12 @@ export function verifierSaisons(r, s) {
     const a = o.camera, b = o.cameraPrescrite;
     if (!a?.pos?.every(Number.isFinite) || !b?.pos || a.pos.some((v, k) => Math.abs(v - b.pos[k]) > 1e-8) || ['yaw', 'pitch', 'fov'].some(k => !Number.isFinite(a[k]) || Math.abs(a[k] - b[k]) > 1e-8)) erreurs.push('Caméra finale différente');
     if (s.saison === 'hiver' && (o.couronnesCaduques !== 0 || o.branchesNues !== o.caducs)) erreurs.push('Feuillus hivernaux non exercés');
-    if (o.sourcesFeuilles !== (s.saison === 'automne' ? o.caducs : 0)) erreurs.push('Chute des seules feuilles caduques non exercée');
+    const f = o.feuilles;
+    if (!f || !['eligibles', 'sources', 'appariees', 'manquantes', 'horsCaducEligible', 'doublons', 'invalides']
+      .every(k => Number.isInteger(f[k]) && f[k] >= 0) || f.eligibles > o.caducs
+      || f.sources !== o.sourcesFeuilles || f.sources !== f.eligibles || f.appariees !== f.eligibles
+      || f.manquantes || f.horsCaducEligible || f.doublons || f.invalides
+      || (s.saison !== 'automne' && f.eligibles !== 0)) erreurs.push('Chute des seules feuilles caduques éligibles non exercée');
   }
   return [...new Set(erreurs)];
 }
@@ -161,15 +219,18 @@ export async function campagneSaisons(o) {
     limites: ['Images d’inspection du vrai jeu, à relire visuellement ; les comptes et images ne prouvent pas les performances matérielles.',
       'Deux images par saison, mêmes positions et caméra ; ciel de jour et météo sèche pour comparer les palettes.',
       'La comparaison physique/géométrique et les budgets appartiennent au contrôle Node des circuits du menu.'] };
-  const cameras = new Map();
+  const ancrages = new Map();
   for (const s of scenariosSaisons(o)) {
     const sortie = path.join(o.sortie, s.nom), p = optionsScenarioSaisons(s, o, sortie);
-    p.initialiser = ({ evaluer }) => evaluer(`(() => { const foretLibreSaisons = ${foretLibreSaisons.toString()}; return (${preparerSaisons.toString()})(${JSON.stringify(s)}); })()`);
-    p.observer = ({ evaluer }) => evaluer(`(${observerSaisonsCapture.toString()})()`);
-    const resultat = await capturer(p), erreurs = verifierSaisons(resultat, s), cle = s.id + ':' + s.alpin;
+    const cle = s.id + ':' + s.alpin, ancrage = ancrages.get(cle) || null;
+    p.initialiser = ({ evaluer }) => evaluer(`(() => { const foretLibreSaisons = ${foretLibreSaisons.toString()}; return (${preparerSaisons.toString()})(${JSON.stringify(s)}, ${JSON.stringify(ancrage)}); })()`);
+    p.observer = ({ evaluer }) => evaluer(`(() => { const inventorierFeuillesSaisons = ${inventorierFeuillesSaisons.toString()}; return (${observerSaisonsCapture.toString()})(); })()`);
+    const resultat = await capturer(p), erreurs = verifierSaisons(resultat, s);
     const camera = JSON.stringify(resultat.initialisation?.camera);
-    if (cameras.has(cle) && camera !== cameras.get(cle)) erreurs.push('Caméra non identique entre saisons');
-    else cameras.set(cle, camera);
+    if (ancrage && camera !== JSON.stringify(ancrage.camera)) erreurs.push('Caméra non identique entre saisons');
+    else if (!ancrage && resultat.initialisation?.camera && resultat.initialisation?.cible) ancrages.set(cle,
+      { id: s.id, alpin: s.alpin, saison: s.saison, camera: resultat.initialisation.camera,
+        cible: resultat.initialisation.cible, arbre: resultat.initialisation.arbre });
     const sha = createHash('sha256').update(readFileSync(fileURLToPath(o.url))).digest('hex');
     if (sha !== resultat.build?.sha256) erreurs.push('HTML changé pendant la capture');
     const empreintes = resultat.images.map(im => ({ fichier: im.fichier,

@@ -1,0 +1,20 @@
+✔ paramètres invalides et qualité automatique refusés avant toute mutation (2.032674ms)
+✔ une page initialement masquée ne lance pas un banc (0.434252ms)
+✔ une erreur de référence rejette la promesse sans laisser de rappel (0.279052ms)
+✔ un second banc ne remplace pas celui qui mesure (0.942012ms)
+✔ passer en arrière-plan termine le banc même sans prochain rAF (0.50053ms)
+✔ la fin tardive d’un banc ne modifie pas la séance qui le remplace (0.463705ms)
+✔ perte du périphérique et arrêt des images restent des mesures incomplètes (0.447141ms)
+✔ une mesure complète distingue cadence rAF, rendus réels et mémoire JS (0.568189ms)
+✔ une horloge rAF active sans aucun dessin ne valide pas le rendu (0.46012ms)
+✔ un unique rendu ne suffit pas à mesurer sa cadence (0.384749ms)
+BITUME banc {"qualite":"high","preparationMs":2400,"duree":0.05,"dureeDemandee":0.05,"images":3,"p50":17,"p95":17,"p99":17,"renduPrincipal":{"images":2,"ips":39.22,"p95":34,"p99":34,"pire":34},"pire":17,"fenetre":"100×100","image":"undefined×undefined","interrompu":false,"motifInterruption":null,"complete":true,"imagesLongues":{"plus50ms":0,"plus100ms":0},"memoireJS":{"avant":null,"apres":null,"delta":null},"effets":{"moyenne":0,"p95":0}}
+✔ un premier rAF datant du chargement ne contamine pas la fenêtre après chauffe (9.269469ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.177536

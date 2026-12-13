@@ -1,0 +1,78 @@
+name: Diagnostic des pertes WebGPU en capture
+
+on:
+  push:
+    branches: ['qualification/capture-webgpu-20261212']
+    paths:
+      - 'tools/controle-visuel.mjs'
+      - 'tools/captures-meteo.mjs'
+      - 'tools/qualification/**'
+      - 'verifications/controle-visuel*.test.mjs'
+      - '.github/workflows/diagnostic-capture-webgpu.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnostic-capture-webgpu-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  diagnostic:
+    name: Meme scene · ${{ matrix.variante }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        variante: [headless-historique, headless-attente-gpu, fenetre-blit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Preparer la meme pile logicielle pour les trois variantes
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
+      - name: Verifier les outils et construire le candidat exact
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p qualification
+          git rev-parse HEAD > qualification/COMMIT.txt
+          git rev-parse 'HEAD^{tree}' > qualification/TREE.txt
+          google-chrome --version > qualification/ENVIRONNEMENT.txt
+          node --version >> qualification/ENVIRONNEMENT.txt
+          python3 tools/check-ferro-lock.py > qualification/verrou.log
+          node --test verifications/controle-visuel*.test.mjs verifications/parcours-reference-pipe.test.mjs > qualification/tests-outils.log 2>&1
+          python3 construire.py > qualification/build.log
+          git diff --exit-code -- src/ construire.py FERRO.lock.json
+          sha256sum dist/bitume.html VERSION.json SIZE.json > qualification/RECONSTRUCTION-SHA256.txt
+          python3 construire.py > qualification/build-repete.log
+          sha256sum --check qualification/RECONSTRUCTION-SHA256.txt
+      - name: Capturer le meme portrait complet avec la sonde active
+        timeout-minutes: 28
+        env:
+          VARIANTE: ${{ matrix.variante }}
+        shell: bash
+        run: |
+          set -o pipefail
+          # Aucune exception du jeu n'est convertie en succes. Chaque job garde son verdict.
+          if test "$VARIANTE" = fenetre-blit; then
+            xvfb-run -a node tools/qualification/diagnostic-capture-webgpu.mjs --html dist/bitume.html --sortie "qualification/$VARIANTE" --chrome /usr/bin/google-chrome --variante "$VARIANTE" 2>&1 | tee qualification/capture.log
+          else
+            node tools/qualification/diagnostic-capture-webgpu.mjs --html dist/bitume.html --sortie "qualification/$VARIANTE" --chrome /usr/bin/google-chrome --variante "$VARIANTE" 2>&1 | tee qualification/capture.log
+          fi
+      - name: Conserver les traces y compris lors d'un echec
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-webgpu-${{ matrix.variante }}-${{ github.sha }}
+          path: qualification/
+          if-no-files-found: error
+          retention-days: 14

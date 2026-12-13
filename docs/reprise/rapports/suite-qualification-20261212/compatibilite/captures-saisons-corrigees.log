@@ -1,0 +1,55 @@
+TAP version 13
+# {"circuit":"forets-du-pacifique","saison":"automne","caducs":1979,"feuilles":{"eligibles":840,"sources":840,"appariees":840,"manquantes":0,"horsCaducEligible":0,"doublons":0,"invalides":0,"profils":{"foret":{"caducs":840,"eligibles":840},"pacifique":{"caducs":1139,"eligibles":0}}}}
+# Subtest: couverture de tous les circuits du menu et quatre saisons, plus été/hiver sur la roche alpine
+ok 1 - couverture de tous les circuits du menu et quatre saisons, plus été/hiver sur la roche alpine
+  ---
+  duration_ms: 6.458574
+  type: 'test'
+  ...
+# Subtest: job ciblé par circuit/palier et options ambiguës refusées
+ok 2 - job ciblé par circuit/palier et options ambiguës refusées
+  ---
+  duration_ms: 0.865158
+  type: 'test'
+  ...
+# Subtest: le vérificateur refuse une caméra remplacée, les couronnes hivernales et une preuve absente
+ok 3 - le vérificateur refuse une caméra remplacée, les couronnes hivernales et une preuve absente
+  ---
+  duration_ms: 1.275835
+  type: 'test'
+  ...
+# Subtest: automne du vrai circuit mixte : chaque source appartient à un caduc du climat éligible
+ok 4 - automne du vrai circuit mixte : chaque source appartient à un caduc du climat éligible
+  ---
+  duration_ms: 3974.289963
+  type: 'test'
+  ...
+# {"circuit":"forets-du-pacifique","qualite":"high","saison":"hiver","saisonAncrage":"printemps","deplacementVerticalArbre":0.581252887125367,"camera":{"pos":[-145.39586873229837,-2.2856097792561734,-774.0314203462342],"cible":[-149.00732348345463,2.5022412248392776,-788.5901769751621],"yaw":-0.2431525689586154,"pitch":0.30896807210259725,"roll":0,"fov":54,"near":0.08,"far":6000,"sujetNature":false}}
+# Subtest: forets-du-pacifique enrichi : caméra monde commune, vrai sol hivernal et nouvelle scène PhysX à chaque saison
+ok 5 - forets-du-pacifique enrichi : caméra monde commune, vrai sol hivernal et nouvelle scène PhysX à chaque saison
+  ---
+  duration_ms: 6506.304606
+  type: 'test'
+  ...
+# {"circuit":"route-des-cimes","qualite":"low","saison":"hiver","saisonAncrage":"printemps","deplacementVerticalArbre":0.5787048048114656,"camera":{"pos":[840.7420961418542,39.31157930826583,-909.7962172295851],"cible":[853.1445973283545,40.65970645804658,-927.1686604415946],"yaw":0.6200060057028691,"pitch":0.06307411789691252,"roll":0,"fov":54,"near":0.08,"far":6000,"sujetNature":false}}
+# Subtest: route-des-cimes enrichi : caméra monde commune, vrai sol hivernal et nouvelle scène PhysX à chaque saison
+ok 6 - route-des-cimes enrichi : caméra monde commune, vrai sol hivernal et nouvelle scène PhysX à chaque saison
+  ---
+  duration_ms: 2783.20142
+  type: 'test'
+  ...
+# Subtest: Cimes : le cadrage réel masqué est refusé, un caduc dégagé reste identique aux quatre saisons
+ok 7 - Cimes : le cadrage réel masqué est refusé, un caduc dégagé reste identique aux quatre saisons
+  ---
+  duration_ms: 4863.460689
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18361.547081

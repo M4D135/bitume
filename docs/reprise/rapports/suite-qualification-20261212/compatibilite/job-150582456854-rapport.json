@@ -1,0 +1,118 @@
+{
+  "format": "bitume-captures-saisons-v1",
+  "passages": [
+    {
+      "scenario": "route-des-cimes-printemps",
+      "dossier": "route-des-cimes-printemps",
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "empreintes": [
+        {
+          "fichier": "0000.png",
+          "sha256": "54e49422680916124300bbf2da885174704fe9c26e1244e00e6a32e5b9adfe1b"
+        }
+      ],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ]
+    },
+    {
+      "scenario": "route-des-cimes-ete",
+      "dossier": "route-des-cimes-ete",
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "empreintes": [
+        {
+          "fichier": "0000.png",
+          "sha256": "54e49422680916124300bbf2da885174704fe9c26e1244e00e6a32e5b9adfe1b"
+        }
+      ],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ]
+    },
+    {
+      "scenario": "route-des-cimes-automne",
+      "dossier": "route-des-cimes-automne",
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "empreintes": [
+        {
+          "fichier": "0000.png",
+          "sha256": "54e49422680916124300bbf2da885174704fe9c26e1244e00e6a32e5b9adfe1b"
+        }
+      ],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Erreur graphique ou caméra masquée"
+      ]
+    },
+    {
+      "scenario": "route-des-cimes-hiver",
+      "dossier": "route-des-cimes-hiver",
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "empreintes": [],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes",
+        "Caméra non identique entre saisons"
+      ]
+    }
+  ],
+  "echecs": 4,
+  "limites": [
+    "Images d’inspection du vrai jeu, à relire visuellement ; les comptes et images ne prouvent pas les performances matérielles.",
+    "Deux images par saison, mêmes positions et caméra ; ciel de jour et météo sèche pour comparer les palettes.",
+    "La comparaison physique/géométrique et les budgets appartiennent au contrôle Node des circuits du menu."
+  ]
+}

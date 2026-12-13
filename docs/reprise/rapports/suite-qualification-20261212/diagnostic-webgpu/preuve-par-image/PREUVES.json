@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-12",
+  "baseDiagnosticPublie": "473819df1189c801fa81ce3c30c6148121fc85a7",
+  "commande": "node --test verifications/controle-visuel*.test.mjs verifications/parcours-reference-pipe.test.mjs",
+  "tests": {
+    "total": 55,
+    "reussis": 55,
+    "echecs": 0,
+    "ignores": 0
+  },
+  "navigateurReelExecute": false,
+  "cadenceMaterielleQualifiee": false,
+  "hashes": {
+    "tools/controle-visuel.mjs": "26c9cf42fa5374e9eec44ee1ea87bab3e3e24db9218cff79dc4380aad015308b",
+    "tools/qualification/sonde-webgpu.mjs": "c722d7d12d26a1c6e8dc9f30ed7486124b6acf1246f7a83a033fd20959d19b70",
+    "verifications/controle-visuel-diagnostic.test.mjs": "913e70cc4a52c93d55853ac6c51f2a14c16a9b15f2bb83a95df13558f2c0a96c",
+    "verifications/controle-visuel-webgpu.test.mjs": "2907cd1b8fa45f2f5f178f8dc1fda7e16a4e6c60ba25c36b4792e219643d11a7"
+  },
+  "journalSha256": "e0cf4fc7fa7d6a3fb521367db3db5d6c6edf7fffaa518e5e6ef2997f579fc9ef"
+}

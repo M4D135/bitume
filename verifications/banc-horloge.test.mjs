@@ -21,5 +21,5 @@ test('un premier rAF datant du chargement ne contamine pas la fenêtre après ch
   }
   const r=await resultat;
   assert.deepEqual([r.preparationMs,r.images,r.pire,r.p50,r.duree],[2400,3,17,17,.05]);
-  assert.deepEqual(r.renduPrincipal,{images:2,ips:39.22,p95:34,pire:34});
+  assert.deepEqual(r.renduPrincipal,{images:2,ips:39.22,p95:34,p99:34,pire:34});
 });

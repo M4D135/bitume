@@ -1,0 +1,83 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BITUME — parcours Longues Ombres</title><style>:root{color-scheme:dark;font:16px system-ui;background:#111720;color:#e5eaf2}body{max-width:1100px;margin:32px auto;padding:0 20px;line-height:1.55}a{color:#a6ceff}table{border-collapse:collapse;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #3b4658}code,pre{overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#202938;padding:18px}h2{margin-top:32px}</style>
+  <h1>Longues Ombres · protocole 1</h1><p><strong>echec</strong> · <a href="rapport.json">Rapport JSON complet</a></p>
+  <p>Santé : echec · Cadence : non-mesuree · Image : revue humaine requise.</p>
+  <p>Deux sous-séquences du circuit pilote ; ni un tour complet ni la totalité du catalogue. Véhicule : F1. Build SHA-256 : <code>0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5</code>.</p>
+  <h2>Images déterministes</h2><p>Contrôle du parcours, des vues, des rétroviseurs et des erreurs. Aucune cadence matérielle ne se déduit de ces captures. Une revue humaine de l’image reste nécessaire.</p>
+  <table><tr><th>Séquence</th><th>Santé</th><th>Preuves</th></tr><tr><td>s800-sec-cockpit</td><td>echec</td><td><a href="visuel/s800-sec-cockpit/index.html">Galerie</a> · 0 images · 0 alertes</td></tr></table>
+  <h2>Cadence réelle et endurance</h2><p>Les temps sont ceux de rAF et des rendus principaux. Le seuil matériel exige une fenêtre visible, un GPU matériel et un échantillon suffisant. Les cycles réutilisent une page unique.</p>
+  <table><tr><th>Séquence / cycle</th><th>Santé</th><th>Rendu principal / matériel</th></tr></table>
+  <h2>Mémoire et limites</h2><pre>{
+  &quot;memoire&quot;: null,
+  &quot;limites&quot;: [
+    &quot;Deux sous-séquences du circuit pilote ; ni un tour complet ni la totalité du catalogue.&quot;,
+    &quot;Les captures commandées ne mesurent pas les performances.&quot;,
+    &quot;Le rendu logiciel et le navigateur sans fenêtre ne qualifient pas les performances matérielles.&quot;,
+    &quot;Les rétroviseurs sont requis en cockpit ; la poursuite peut naturellement les masquer.&quot;,
+    &quot;La mémoire relevée est le tas JavaScript, sans mesure de VRAM ni preuve automatique d’absence de fuite.&quot;,
+    &quot;Son, commandes physiques, confort de conduite humain et réseau multijoueur restent hors de ce protocole.&quot;
+  ],
+  &quot;erreurs&quot;: [
+    &quot;Error: Captures arrêtées après échec de s800-sec-cockpit\n    at executerParcours (file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:244:47)\n    at async file:///workspace/scratch/15ee13914579/bitume/tools/qualification/parcours-reference.mjs:267:17&quot;
+  ]
+}</pre>
+  
+  <details><summary>Contexte et versions</summary><pre>{
+  &quot;versions&quot;: null,
+  &quot;source&quot;: {
+    &quot;commit&quot;: &quot;6be42f0efbec88d017eed59238567822ccc902dd&quot;,
+    &quot;modifications&quot;: [
+      &quot;M SIZE.json&quot;,
+      &quot; M VERSION.json&quot;,
+      &quot; M dist/bitume.html&quot;,
+      &quot; M src/bosquets.js&quot;,
+      &quot; M src/decor.js&quot;,
+      &quot; M src/ecologie.js&quot;,
+      &quot; M src/jeu.js&quot;,
+      &quot; M src/route-sans-fin-flux.js&quot;,
+      &quot; M tools/controle-visuel.mjs&quot;,
+      &quot; M verifications/banc-horloge.test.mjs&quot;,
+      &quot; M verifications/options-image.test.mjs&quot;,
+      &quot; M verifications/route-sans-fin-ancre.test.mjs&quot;,
+      &quot; M verifications/route-sans-fin-flux-nature.test.mjs&quot;,
+      &quot;?? docs/reprise/rapports/consolidation-20261212/&quot;,
+      &quot;?? tools/qualification/parcours-reference-cdp.mjs&quot;,
+      &quot;?? tools/qualification/parcours-reference-modele.mjs&quot;,
+      &quot;?? tools/qualification/parcours-reference.mjs&quot;,
+      &quot;?? verifications/banc-cycle.test.mjs&quot;,
+      &quot;?? verifications/direction-nature.test.mjs&quot;,
+      &quot;?? verifications/parcours-reference-pipe.test.mjs&quot;,
+      &quot;?? verifications/parcours-reference.test.mjs&quot;
+    ]
+  },
+  &quot;contexte&quot;: {
+    &quot;systeme&quot;: &quot;linux&quot;,
+    &quot;architecture&quot;: &quot;x64&quot;,
+    &quot;machine&quot;: &quot;6b9fad7017e2&quot;,
+    &quot;node&quot;: &quot;v24.24.0&quot;,
+    &quot;chrome&quot;: &quot;/workspace/scratch/15ee13914579/browser-runtime/chrome/opt/google/chrome/chrome&quot;,
+    &quot;transport&quot;: &quot;pipe&quot;,
+    &quot;page&quot;: &quot;file&quot;,
+    &quot;fenetre&quot;: false
+  },
+  &quot;configuration&quot;: {
+    &quot;mode&quot;: &quot;visuel&quot;,
+    &quot;taille&quot;: [
+      960,
+      540
+    ],
+    &quot;qualite&quot;: &quot;medium&quot;,
+    &quot;angle&quot;: &quot;swiftshader&quot;,
+    &quot;fenetre&quot;: false,
+    &quot;images&quot;: 3,
+    &quot;pas&quot;: 0.05,
+    &quot;chauffeImages&quot;: 4,
+    &quot;duree&quot;: 20,
+    &quot;chauffe&quot;: 2,
+    &quot;cycles&quot;: 3,
+    &quot;seuils&quot;: {
+      &quot;p95&quot;: 16.666666666666668,
+      &quot;pire&quot;: 50
+    }
+  }
+}</pre></details></html>

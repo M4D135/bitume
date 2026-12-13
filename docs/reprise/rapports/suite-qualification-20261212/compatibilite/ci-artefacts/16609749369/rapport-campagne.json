@@ -1,0 +1,33 @@
+{
+  "format": "bitume-captures-saisons-v1",
+  "passages": [
+    {
+      "scenario": "larche-printemps",
+      "dossier": "larche-printemps",
+      "build": {
+        "sha256": "0133ce2f068c5983bb1e649fd999afebc00db32763dfc320e0fc7037746a35e5",
+        "octets": 19870124
+      },
+      "source": {
+        "commit": "29cd10643d865ee4cd2ed1cca8cfe9dc4e317b06",
+        "modifications": [
+          "M SIZE.json",
+          " M VERSION.json",
+          " M dist/bitume.html",
+          "?? qualification/"
+        ]
+      },
+      "empreintes": [],
+      "erreurs": [
+        "Error: La séquence a quitté la course : erreur/course",
+        "Référence ou images incomplètes"
+      ]
+    }
+  ],
+  "echecs": 1,
+  "limites": [
+    "Images d’inspection du vrai jeu, à relire visuellement ; les comptes et images ne prouvent pas les performances matérielles.",
+    "Deux images par saison, mêmes positions et caméra ; ciel de jour et météo sèche pour comparer les palettes.",
+    "La comparaison physique/géométrique et les budgets appartiennent au contrôle Node des circuits du menu."
+  ]
+}

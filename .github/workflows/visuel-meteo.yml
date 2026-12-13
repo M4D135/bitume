@@ -1,4 +1,4 @@
-name: Images Haut-Col, meteo et sillage
+name: Images Cimes, meteo et sillage
 
 on:
   pull_request:
@@ -41,7 +41,7 @@ jobs:
           - groupe: neige
             cas: neige45,pause-reprise,legere
           - groupe: vues
-            cas: duo,sec,faune-haut-col-ete,faune-haut-col-hiver
+            cas: duo,sec,faune-cimes-ete,faune-cimes-hiver
           - groupe: sillage-cockpit
             cas: sillage300,sillage300-sec
           - groupe: sillage-vues
@@ -50,15 +50,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          # Le catalogue et les ancres de 0.2.62 ne décrivent plus les scènes actuelles.
+          # Les deux builds utilisent le même outil candidat et la base exacte de la PR.
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          path: temoin
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Preparer la reference 0.2.62 et le build candidat
+      - name: Construire la base de reference et le candidat
         shell: bash
         run: |
           mkdir -p qualification
-          git show f41614e1f3887a79ebbd633df3fde754534f202e:dist/bitume.html > qualification/reference-0262.html
+          python3 temoin/construire.py > qualification/build-temoin.log
           python3 construire.py > qualification/build.log
           if [ "${{ github.event_name }}" = pull_request ]; then
             git diff --exit-code -- src/ construire.py FERRO.lock.json
@@ -66,13 +72,14 @@ jobs:
             git diff --exit-code -- VERSION.json SIZE.json dist/bitume.html
           fi
           git rev-parse HEAD > qualification/COMMIT.txt
-          sha256sum dist/bitume.html qualification/reference-0262.html > qualification/SHA256SUMS.txt
+          git -C temoin rev-parse HEAD > qualification/TEMOIN.txt
+          sha256sum dist/bitume.html temoin/dist/bitume.html > qualification/SHA256SUMS.txt
           google-chrome --version > qualification/ENVIRONNEMENT.txt
           node --version >> qualification/ENVIRONNEMENT.txt
       - name: Capturer et controler les scenes en raster logiciel
         shell: bash
         run: |
-          node tools/captures-meteo.mjs --url "file://$GITHUB_WORKSPACE/dist/bitume.html" --avant "file://$GITHUB_WORKSPACE/qualification/reference-0262.html" --sortie qualification/visuel-meteo --chrome /usr/bin/google-chrome --cas "${{ matrix.cas }}"
+          node tools/captures-meteo.mjs --url "file://$GITHUB_WORKSPACE/dist/bitume.html" --avant "file://$GITHUB_WORKSPACE/temoin/dist/bitume.html" --sortie qualification/visuel-meteo --chrome /usr/bin/google-chrome --cas "${{ matrix.cas }}"
       - name: Conserver les images et diagnostics meme en cas d'echec
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,8 +88,10 @@ jobs:
           path: |
             qualification/visuel-meteo/
             qualification/COMMIT.txt
+            qualification/TEMOIN.txt
             qualification/SHA256SUMS.txt
             qualification/ENVIRONNEMENT.txt
             qualification/build.log
+            qualification/build-temoin.log
           if-no-files-found: error
           retention-days: 14
