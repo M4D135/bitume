@@ -40,7 +40,8 @@
   }
   // Sous-bois : le module livre un pan par teinte ; ici un carreau de 6 m, fondu en deux teintes, répété en instances.
   const CARREAU = 6, LARGEUR_TAPIS = 4.2;
-  const FAMILLES = [['sombres', /feuilles-(0|4|7|8|9|10)$/, 27.25], ['claires', /feuilles-/, 27.25]];
+  // Matière 7, mate : couchée face au soleil rasant, la feuille vernie (27.25) brillait comme un éclat de verre.
+  const FAMILLES = [['sombres', /feuilles-(0|4|7|8|9|10)$/, 7], ['claires', /feuilles-/, 7]];
   function tapis(graine, densite, prefixe) {
     const lots = FAMILLES.map(() => ({ tri: [], somme: [0, 0, 0], aire: 0 }));
     for (const p of B.poste.sousbois.creer({ graine, longueur: CARREAU, debut: -CARREAU / 2, largeur: LARGEUR_TAPIS, bord: 0, cote: 'droite', densite, detail: 'leger' })) {

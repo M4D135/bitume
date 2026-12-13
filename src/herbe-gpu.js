@@ -72,7 +72,9 @@
             if (!s) { tampon[i + 7] = 0; continue; }
             tampon[i] = s.y; tampon[i + 1] = s.normal[0]; tampon[i + 2] = s.rayonPied || 0; tampon[i + 3] = s.normal[2];
             tampon[i + 4] = s.color[0]; tampon[i + 5] = s.color[1]; tampon[i + 6] = s.color[2];
-            tampon[i + 7] = decor.ecologie ? decor.ecologie.echantillonner(X, Z, habitat).herbe : 1;
+            // Comme le semis d'origine (lot H) : un accotement n'est jamais chauve, même au milieu d'une clairière.
+            const herbe = decor.ecologie ? decor.ecologie.echantillonner(X, Z, habitat).herbe : 1;
+            tampon[i + 7] = s.type === 'accotement' ? Math.max(.26, herbe) : herbe;
             if (tampon[i+7] > .001) {
               bas[tuile] = comptes[tuile] ? Math.min(bas[tuile],s.y) : s.y;
               haut[tuile] = comptes[tuile] ? Math.max(haut[tuile],s.y) : s.y;
