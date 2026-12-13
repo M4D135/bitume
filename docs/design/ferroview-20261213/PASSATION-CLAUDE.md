@@ -168,3 +168,19 @@ Contrat de rendu relayé par Claude :
   92/78/68 contre 94/74/61 visé ; notre lot corrige uniquement leurs formes ;
 - tout changement ultérieur nécessaire dans la scène lui est demandé ici,
   sans écriture concurrente de notre côté.
+
+## Lot UI reçu en 478, correction DOM 479
+
+Le HTML `e0c7229a6f19e8ea98e21ea1db83e731b418943f` (source `01f46f2`)
+a cinq captures et 85 contrôles fonctionnels réussis dans le run 49160822680.
+Les formes d’Accueil, commandes et corrections de Pause/Pilotage sont visibles.
+Les comparaisons strictes restent refusées. La lecture des images a découvert
+trois pictogrammes d’Accueil colorés par l’ancien thème : la 479 ajoute
+`color: inherit` à leur parent CSS. Elle reprend aussi les décalages de libellés
+mesurés, l’ouverture au-dessus de Solo et le raccord de Pilotage. Les images de
+ce correctif sont à recevoir.
+
+Depuis `ad709518`, seuls `ferroview-ui.js`, `ferroview-ui.css` et le contrôle UI
+changent parmi les sources exécutables. Aucun besoin de modification de
+`ferroview-scene.js` pour ce lot ; son filtre et les couleurs des volumes restent
+à Claude. Reconstruire avec ses versions et conserver son retrait de Larche.

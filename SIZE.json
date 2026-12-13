@@ -1,8 +1,8 @@
 {
-  "version": "0.2.484",
-  "raw": 21501354,
-  "gzip": 5758297,
-  "sha256": "8802cfff2430c1f36a7f4150c1420e9495a670b0fb3c8eb5edb2d8cfe8b4ed88",
+  "version": "0.2.485",
+  "raw": 21501674,
+  "gzip": 5758436,
+  "sha256": "6fe98b0aecf6e5cbdb6463e38fad705c77e02d9dfd94e99d3adb9bcce2470407",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 398911,
@@ -127,7 +127,7 @@
     "ferroview-pneus.js": 11258,
     "ferroview-decor.js": 24760,
     "ferroview-geometrie.js": 40770,
-    "ferroview-ui.js": 38017,
+    "ferroview-ui.js": 38252,
     "ferroview-scene.js": 50357,
     "banc-configuration.js": 8853,
     "autoconfig.js": 37616,
@@ -139,6 +139,6 @@
     "jeu.js": 643417,
     "index.html": 87016,
     "style.css": 227483,
-    "ferroview-ui.css": 48998
+    "ferroview-ui.css": 49083
   }
 }

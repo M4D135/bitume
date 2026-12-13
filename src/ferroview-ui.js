@@ -252,13 +252,16 @@
       [.86,.24,.93,.50,1,.84], [1,.90,1,.97,1,1], [0.7,1,.3,1,0,1]);
     // L'Accueil porte une seule bande épaisse derrière les quatre onglets.
     // Son bord supérieur reprend l'arche ; son bord inférieur rejoint Solo.
+    // Le retour concave préserve l'ouverture au-dessus de Solo : élargir
+    // toute l'arche remplissait cet intervalle visible dans la référence.
     // Les raccords entre commandes gardent ainsi un vrai support continu,
     // au lieu de quatre plaques séparées devant une mince tige décorative.
     const archeAccueil = courbe([0,.495],
       [.035,.330,.075,.159,.16,.100], [.29,.0324,.49,.0088,.66,.0236],
       [.81,.053,.93,.159,1,.250], [1,.280,.997,.385,.991,.411],
       [.930,.362,.825,.285,.720,.305], [.600,.325,.490,.360,.415,.445],
-      [.365,.500,.345,.560,.310,.640], [.235,.795,.12,.91,0,.98]);
+      [.385,.475,.365,.560,.3506,.6028], [.360,.440,.360,.190,.3872,.1306],
+      [.310,.100,.220,.115,.160,.1443], [.075,.2032,.035,.3887,0,.5536]);
     const archePreparation = courbe([0,.91],
       [.065,.62,.13,.46,.28,.355], [.36,.29,.40,.10,.50,.06],
       [.66,.01,.84,.115,1,.44], [1,.46,1,.51,1,.535],
@@ -267,7 +270,7 @@
     const entetePilotage = courbe([0,.92],
       [.045,.36,.10,.27,.20,.22], [.28,.17,.33,.035,.43,.03],
       [.64,0,.85,.02,.985,.24], [1,.29,1,.44,.987,.61],
-      [.978,.79,.95,.83,.90,.78], [.73,.60,.57,.65,.42,.765],
+      [.978,.79,.95,.83,.90,.78], [.73,.82,.57,.85,.42,.85],
       [.30,.87,.15,.90,0,1]);
     const piedCircuit = courbe([0,.73],
       [.07,.40,.15,.45,.30,.49], [.55,.59,.78,.35,1,0],

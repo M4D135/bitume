@@ -7,10 +7,14 @@ d’Accueil sur une bande continue, la typographie système, les pictogrammes,
 Actualiser, la lueur des actions suivantes et les éléments parasites de Pause /
 Pilotage. Les scènes et matériaux appartiennent désormais à Claude ; aucune
 modification de `ferroview-scene.js` ou `ferroview-decor.js` après 0.2.477.
-Les dix contrôles UI passent ; captures du nouveau HTML à recevoir.
+Les dix contrôles UI et seize contrôles de géométrie passent. La 478 reçue
+(`e0c7229`, run 49160822680) a cinq vues et 85 contrôles fonctionnels réussis.
+Les cinq comparaisons strictes échouent. La lecture des images confirme les
+corrections, mais montre trois pictogrammes d’Accueil aux couleurs du thème
+natif. La 479 corrige cet héritage, les derniers décalages de libellés mesurés,
+l’ouverture au-dessus de Solo et le raccord de Pilotage ; ses captures restent à recevoir.
 Rapport : `docs/design/ferroview-20261213/rapports/08-interface/RAPPORT.md`.
-La 477 reçue (`ad70951`) a cinq vues et 85 contrôles réussis, mais échoue aux
-cinq comparaisons strictes. Aucune identité de pixels ni mise en ligne acquise.
+Aucune identité de pixels ni mise en ligne acquise.
 
 ## 13 décembre 2026 — FerroView : transmission à Claude avant réglage Metal
 

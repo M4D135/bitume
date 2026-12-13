@@ -79,7 +79,7 @@ les transitions grand/compact, la restauration au démontage, la continuité de 
 bande, les sept contours, leur triangulation et leur polygone de clic. Ce sont
 des contrôles de contrat et de géométrie, pas une mesure de ressemblance.
 
-Construction 0.2.478 : 20,095,281 octets, 5,469,170 compressés, SHA-256 `d903447e163dac6c326f89b88a18af04bd1ae907aa859f782ce10ff5bd243b57`. Deux constructions successives reproduisent à l’octet près HTML, VERSION et SIZE. Les dix contrôles UI et seize contrôles de géométrie/projection/cycle passent. Les 35 modules FERRO restent identiques. Réception des cinq captures du commit matérialisé : en attente ; aucune conformité visuelle déclarée.
+Construction 0.2.478 : 20,095,281 octets, 5,469,170 compressés, SHA-256 `d903447e163dac6c326f89b88a18af04bd1ae907aa859f782ce10ff5bd243b57`. Deux constructions successives reproduisent à l’octet près HTML, VERSION et SIZE. Les dix contrôles UI et seize contrôles de géométrie/projection/cycle passent. Les 35 modules FERRO restent identiques.
 Les références historiques et leurs empreintes restent inchangées. Le critère
 reste l’égalité exacte de tous les pixels RGB à 1672 × 941 et DPR 1, sans masque,
 tolérance ni redimensionnement. La fidélité stricte n’est pas acquise.
@@ -87,3 +87,69 @@ tolérance ni redimensionnement. La fidélité stricte n’est pas acquise.
 La qualification logicielle permet de vérifier les volumes et le parcours.
 La réception des lumières, matières et polices sur GPU Apple Metal appartient
 à la fusion de Claude ; aucun résultat combiné n’est revendiqué ici.
+
+## Réception de 0.2.478
+
+Source `01f46f2ccfd5376911c9d97e8eab97cc3ed53c9c`, HTML capturé
+`e0c7229a6f19e8ea98e21ea1db83e731b418943f`, arbre complet
+`cd12a08b98aefffcbff4b59ec0e251dcdff39bd4`. Le
+[run 49160822680](https://github.com/M4D135/bitume/actions/runs/49160822680)
+livre cinq PNG valides et 85 contrôles fonctionnels réussis. Capture en 414,42 s,
+Auto pour les menus, Légère pour Pause, définition Native partout. Pause reste
+figée 36,57 s, avec deux dessins de l’overlay et reprise vérifiée. Le HTML distant
+a aussi été relu intégralement : mêmes octets que le HTML local.
+
+Les cinq comparaisons strictes échouent avec `different_rgb` ; le recalcul
+indépendant le confirme. C’est la seule étape qui échoue dans la CI. Le reçu
+indépendant et la preuve de lecture du HTML sont joints à ce rapport.
+
+La lecture des cinq images confirme la bande commune sous les onglets, le bas
+incliné de Course, les libellés Multijoueur et Réglages remontés, les lueurs de
+Conditions et Garage et pilotes, Actualiser visible, la disparition du triangle
+beige de Pilotage et de la flèche près de PAUSE. Le bilan neutre n’est plus écrit
+sur la scène ; les données réelles de pneus sont dans leur panneau.
+
+Une régression DOM apparaît dans l’image d’Accueil : les pictogrammes prennent
+les couleurs rouge, violet et bleu du thème natif. Le SVG hérite de `.mode-picto`,
+dont la couleur native doit elle-même être remplacée par celle du bouton.
+
+## Corrections de réception 0.2.479
+
+La lecture indépendante relève aussi des écarts encore mesurables dans l’UI.
+Ils sont repris avant la publication suivante :
+
+- `color: inherit` sur le parent `.mode-picto` des trois boutons d’Accueil :
+  le pictogramme suit la couleur du vrai bouton actif ou inactif.
+- Course, Championnat, Chrono et Route sans fin remontent respectivement de
+  7, 4, 12 et 8 pixels, sans déplacer leurs volumes ni leurs zones de clic.
+- Retour de Pilotage remonte de 13 pixels et avance de 5 pixels à droite.
+- Poids 600 rétabli sur les gros libellés d’Accueil, Caméra et effets et Retour :
+  le 500 était trop fin dans la capture, notamment Solo mesuré à 127 × 57 pixels
+  contre 142 × 68 dans la référence. La pile humaniste est conservée ; les
+  mesures devront être refaites avec la police effectivement disponible sur Mac.
+- Retour concave de la bande au-dessus de Solo : le support commun reste sous
+  les quatre onglets, mais laisse l’ouverture que la 478 comblait entre Solo et
+  l’arche. Les points 250/220 et 375/217 servent de repères de cette ouverture.
+- Bord inférieur de l’en-tête Pilotage prolongé jusqu’au panneau principal :
+  le petit jour de fond vers x730–1140 / y166–176 est recouvert.
+
+Multijoueur et Réglages gardent leur hauteur : centres mesurés en 478 à 512
+contre 513 pixels et 658,5 contre 658,5 pixels dans la référence. Aucun libellé
+ne touche un bord dans cette capture.
+
+Aucune couleur de volume, commande, scène ou disposition compacte ne change.
+Les captures de la 479 restent à recevoir. Ces corrections ne sont pas assimilées
+à une conformité visuelle globale.
+
+Les dix contrôles UI et seize contrôles de géométrie passent après ces reprises.
+Le support concave et l’en-tête restent simples et triangulent sans valeur non
+finie ni triangle dégénéré. Les ouvertures, les trois raccords d’Accueil et les
+trois points du raccord Pilotage sont vérifiés sur les contours source et ceux
+effectivement échantillonnés. Aucune valeur cible n’est modifiée pour faire
+passer ces contrôles.
+
+Construction 0.2.479 : 20,095,601 octets, 5,469,307 compressés, SHA-256
+`9988b45ca5096db8ee20f13509c75000ee5a8e84b99dd0c8112789e67e50ee1f`.
+Deux constructions reproduisent HTML, VERSION et SIZE à l’octet près ; les
+35 modules FERRO restent identiques. Le diff confirme l’absence de changement
+de la scène, du décor, de la voiture, de `jeu.js` et du moteur depuis 477.
