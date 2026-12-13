@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { appendFileSync } from 'node:fs';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { argumentsWebGPU } from '../diagnostic-webgpu.mjs';
 import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
@@ -28,7 +28,8 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --max-duration 600000           durée totale maximale, fermeture forcée du navigateur au-delà
   --gpu-watchdog true             true ou false ; false ajoute --disable-gpu-watchdog
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
-Le dossier de sortie doit être vide. Aucune publication, aucun profil utilisateur, aucune injection de scène.
+Le dossier de sortie doit être vide. HTML file://, DevTools par tubes, aucun port d'écoute.
+Parcours clavier natif, PNG bruts du compositeur. Aucun profil utilisateur ni injection de scène.
 Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion de fidélité des pixels.
 Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 2 : arguments invalides.`;
 
@@ -211,11 +212,17 @@ function observer() {
   const fv = jeu?.ferroview;
   const surface = document.querySelector('#jeu');
   const catalogue = document.querySelector('#fv-catalogue');
+  const commande = id => {
+    const el = document.getElementById(id), r = el?.getBoundingClientRect();
+    const visible = !!el && !el.closest('[hidden],[inert]') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    return { visible: !!visible, texte: el?.textContent?.trim() || null, rectangle: r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null };
+  };
   return {
     ecran: jeu?.ecran ?? null, menuArcade: jeu?.menuArcade ?? null,
     ferroview: fv ? JSON.parse(JSON.stringify(fv)) : null,
     marqueurs: { ui: surface?.dataset.fvUi, rendu: surface?.dataset.fvRendu, disposition: surface?.dataset.fvLayout, pagePause: surface?.dataset.fvPagePause },
     catalogue: { present: !!catalogue, ouvert: catalogue?.open ?? null },
+    actionsPreparation: { suivant: commande('b-suivant'), depart: commande('b-depart') },
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
     reglages: regles,
     circuit: jeu?.CATALOGUE?.[jeu?.reglages?.circuit] ? { id: jeu.CATALOGUE[jeu.reglages.circuit].id, nom: jeu.CATALOGUE[jeu.reglages.circuit].nom } : null,
@@ -242,7 +249,8 @@ async function executer(options) {
   const html = await readFile(options.html);
   const script = fileURLToPath(import.meta.url);
   const debut = Date.now();
-  const argumentsChrome = ['--no-sandbox', '--disable-dev-shm-usage', '--enable-logging=stderr', '--v=1',
+  const fichierJournalChrome = join(options.sortie, 'chromium.log');
+  const argumentsChrome = ['--no-sandbox', '--disable-dev-shm-usage', '--enable-logging', `--log-file=${fichierJournalChrome}`, '--v=1',
     ...(options.presentation ? argumentsPresentationWebGPU(options.presentation) : argumentsWebGPU(options.backend)),
     ...(options.headless ? [] : ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'])];
   // Choix explicite conservé du runner concurrent ; aucun changement de présentation automatique.
@@ -253,13 +261,13 @@ async function executer(options) {
     verdict: 'en_cours', complet: false,
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
-    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: REGLAGES_INITIAUX, duree_maximum_ms: options.maxDuration, diagnostic_gpu: 'Vraies méthodes requestDevice/destroy et promesse lost observées ; promesses et résultats natifs conservés.' },
+    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: REGLAGES_INITIAUX, duree_maximum_ms: options.maxDuration, transport: 'file_et_devtools_pipe', interactions: 'clavier_natif', capture: 'Page.captureScreenshot_brut', pointeur_qualifie: false, diagnostic_gpu: 'Vraies méthodes requestDevice/destroy et promesse lost observées ; promesses et résultats natifs conservés.' },
     captures: [], controles: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
     qualification_materielle: false,
   };
-  let serveur, serveurNavigateur, navigateur, contexte, page, minuterie;
+  let navigateur, contexte, page, devtools, minuterie, dossierInstantane, fichierInstantane;
   let fermetureVolontaire = false, dureeDepassee = false;
   let etape = 'demarrage';
   const fichierEvenements = join(options.sortie, 'diagnostic-evenements.jsonl');
@@ -273,24 +281,8 @@ async function executer(options) {
     catch (erreur) { rapport.erreurs.push({ etape: 'journal_diagnostic', erreur: String(erreur) }); }
     if (categorie === 'gpu') console.log(JSON.stringify({ diagnostic_gpu: entree }));
   };
-  const connecterFlux = async (nom, flux) => {
-    const fichier = `chromium-${nom}.log`;
-    await writeFile(join(options.sortie, fichier), '');
-    const info = rapport.journaux_chromium[nom] = { fichier, octets: 0, tronque: false, fin: '' };
-    if (!flux) { info.indisponible = true; return; }
-    flux.on('data', chunk => {
-      const donnees = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      info.fin = (info.fin + donnees.toString('utf8')).slice(-65536);
-      if (info.octets + donnees.length <= 32 * 1024 * 1024) {
-        try {
-          appendFileSync(join(options.sortie, fichier), donnees);
-          info.octets += donnees.length;
-          process.stderr.write(donnees); // Équivalent dumpio par l'API publique BrowserServer.process().
-        } catch (erreur) { enregistrer('navigateur', { type: 'erreur_journal_flux', flux: nom, erreur: String(erreur) }); }
-      } else info.tronque = true;
-    });
-    flux.on('error', erreur => enregistrer('navigateur', { type: 'erreur_flux', flux: nom, erreur: String(erreur) }));
-  };
+  await writeFile(fichierJournalChrome, '');
+  rapport.journaux_chromium.natif = { fichier: 'chromium.log', origine: 'journal natif Chromium --log-file' };
   // Écrit avant le navigateur pour conserver le protocole même si le processus tombe.
   await writeFile(join(options.sortie, 'captures.json'), JSON.stringify(rapport, null, 2) + '\n');
   minuterie = setTimeout(() => {
@@ -299,7 +291,11 @@ async function executer(options) {
     rapport.erreurs.push({ etape: 'duree_maximum', erreur });
     enregistrer('navigateur', { type: 'arret_force_delai', erreur });
     console.error('[FERROVIEW]', erreur);
-    void serveurNavigateur?.kill().catch(e => enregistrer('navigateur', { type: 'echec_arret_force', erreur: String(e) }));
+    if (rapport.chromium_pid && navigateur?.isConnected()) {
+      try { process.kill(rapport.chromium_pid, 'SIGKILL'); }
+      catch (e) { enregistrer('navigateur', { type: 'echec_arret_force', erreur: String(e) }); }
+    }
+    void navigateur?.close({ reason: erreur }).catch(e => enregistrer('navigateur', { type: 'echec_fermeture_delai', erreur: String(e) }));
   }, options.maxDuration);
   minuterie.unref();
   const controle = (nom, valide, detail = null) => { rapport.controles.push({ nom, valide: !!valide, detail, instant_ms: Date.now() - debut }); return !!valide; };
@@ -308,7 +304,34 @@ async function executer(options) {
     try { const resultat = await fonction(); controle(nom, true); return resultat; }
     catch (erreur) { controle(nom, false, erreur.message); throw erreur; }
   };
-  const cadres = async () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const borner = (promesse, nom, delai = options.timeout) => new Promise((ok, non) => {
+    const limite = setTimeout(() => non(new Error(`${nom} : délai ${delai} ms dépassé.`)), delai);
+    Promise.resolve(promesse).then(v => { clearTimeout(limite); ok(v); }, e => { clearTimeout(limite); non(e); });
+  });
+  const cadres = () => borner(page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))), 'Deux images navigateur');
+  // Le parcours est réellement au clavier : pas de click() DOM ni force-click.
+  // Le contrôle d'état après chaque activation reste obligatoire. La stabilité
+  // pointer de Playwright ne bloque plus ce parcours sur le rendu logiciel.
+  const activer = async (cible, touche = 'Enter') => {
+    const loc = typeof cible === 'string' ? page.locator(cible) : cible;
+    assert.equal(await loc.count(), 1, 'Commande unique attendue.');
+    assert.equal(await loc.isVisible(), true, 'Commande non visible.');
+    assert.equal(await loc.isEnabled(), true, 'Commande désactivée.');
+    assert.equal(await loc.evaluate(el => !!el.closest('[hidden],[inert],[aria-hidden="true"],[data-page-inactive]')), false, 'Commande dans une page masquée.');
+    await loc.focus();
+    assert.equal(await loc.evaluate(el => document.activeElement === el), true, 'Le vrai contrôle doit recevoir le focus clavier.');
+    await page.keyboard.press(touche);
+  };
+  const pngBrut = async (chemin, attendreGPU = true) => {
+    // Attendre les commandes réellement soumises, sans avancer la scène.
+    // L'image d'échec reste un diagnostic : elle doit aussi pouvoir montrer un
+    // écran d'erreur après une perte de device ou une file qui ne termine pas.
+    if (attendreGPU) await borner(page.evaluate(() => window.BITUME_JEU?.rendu?.gpu?.device?.queue?.onSubmittedWorkDone()), 'Fin de la file GPU');
+    const resultat = await borner(devtools.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false }), 'Capture du compositeur');
+    const png = Buffer.from(resultat.data, 'base64');
+    await writeFile(chemin, png);
+    return png;
+  };
   const attendreEcran = nom => page.waitForFunction(n => window.BITUME_JEU?.ecran === n, nom, { timeout: options.timeout });
   const verifierFV = async () => {
     const etat = await page.evaluate(observer);
@@ -321,20 +344,24 @@ async function executer(options) {
     assert.equal(etat.backend.nom, 'webgpu', 'Backend du jeu observé différent de WebGPU.');
     assert.ok(etat.backend.devicePresent && etat.backend.contextePresent, 'Device et contexte réellement utilisés requis.');
     assert.equal(etat.backend.perteDevice, false, 'Device WebGPU perdu.');
-    if (options.disableGpuWatchdog && (options.presentation?.startsWith('swiftshader-') || (!options.presentation && options.backend === 'swiftshader'))) assert.equal(etat.backend.logicielDetecte, true, 'L’essai SwiftShader sans watchdog exige un adaptateur logiciel réellement observé.');
+    if (!options.gpuWatchdog && (options.presentation?.startsWith('swiftshader-') || (!options.presentation && options.backend === 'swiftshader'))) assert.equal(etat.backend.logicielDetecte, true, 'L’essai SwiftShader sans watchdog exige un adaptateur logiciel réellement observé.');
     assert.deepEqual(etat.backend.erreurs, [], 'Erreur de rendu WebGPU.');
     assert.deepEqual(etat.viewport, { ...TAILLE, dpr: 1 }, 'Viewport natif et DPR 1 obligatoires.');
     rapport.backend_observe = etat.backend;
     return etat;
   };
   const visible = selecteur => page.locator(selecteur).first().isVisible();
+  const actionsExclusives = etat => {
+    const { suivant, depart } = etat.actionsPreparation;
+    return etat.menuArcade?.etape === 3 ? depart.visible && !suivant.visible : suivant.visible && !depart.visible;
+  };
   const radio = async (nom, valeur) => action(`Choisir ${nom}=${valeur}`, async () => {
     const input = page.locator(`input[type="radio"][name="${nom}"][value="${valeur}"]`);
     assert.equal(await input.count(), 1, `Radio unique requise : ${nom}=${valeur}`);
     if (!await input.isChecked()) {
       const miroir = page.locator('#fv-pluie-intensite');
       if (nom === 'forcePluie' && await miroir.isVisible()) await miroir.selectOption(valeur);
-      else await input.locator('xpath=..').click();
+      else await activer(input, 'Space');
     }
     assert.equal(await input.isChecked(), true, `Choix non appliqué : ${nom}=${valeur}`);
   });
@@ -357,10 +384,11 @@ async function executer(options) {
     assert.equal(avant.ferroview.renderWidth, TAILLE.width, 'Le vrai réglage Définition native doit produire 1672 pixels de rendu.');
     assert.equal(avant.ferroview.renderHeight, TAILLE.height, 'Le vrai réglage Définition native doit produire 941 pixels de rendu.');
     const etats = await verifierEtat(avant);
+    if (avant.ecran === 'preparation') etats['Un seul bouton de progression, Départ réservé au bilan'] = actionsExclusives(avant);
     const numero = String(ECRANS.indexOf(id) + 1).padStart(2, '0');
     const nom = `${numero}-${id}.png`;
     const chemin = join(options.sortie, nom);
-    const png = await page.screenshot({ path: chemin, type: 'png', fullPage: false, omitBackground: false, caret: 'initial', timeout: options.timeout });
+    const png = await pngBrut(chemin);
     assert.equal(png.readUInt32BE(16), TAILLE.width, 'Largeur PNG incorrecte.');
     assert.equal(png.readUInt32BE(20), TAILLE.height, 'Hauteur PNG incorrecte.');
     const apres = await verifierFV();
@@ -374,42 +402,42 @@ async function executer(options) {
     console.log(JSON.stringify({ capture: id, fichier: chemin, sha256: entree.sha256, etat_valide: entree.etat_valide, backend: avant.backend.description }));
   };
   try {
-    // Une seule ressource HTTP : le HTML assemblé figé en mémoire. Aucun dossier n'est exposé.
-    serveur = createServer((req, res) => {
-      const chemin = new URL(req.url, 'http://localhost').pathname;
-      if (chemin === '/bitume.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(html); }
-      else if (chemin === '/favicon.ico') { res.writeHead(204); res.end(); }
-      else { res.writeHead(404); res.end(); }
-    });
-    await new Promise((ok, non) => { serveur.once('error', non); serveur.listen(0, '127.0.0.1', ok); });
-    const origine = `http://127.0.0.1:${serveur.address().port}`;
-    rapport.url = `${origine}/bitume.html?menus=ferroview`;
+    // Un fichier figé, sans serveur. Le contrôleur Playwright lance Chromium
+    // par --remote-debugging-pipe ; aucune websocket ni écoute réseau.
+    dossierInstantane = await mkdtemp(join(tmpdir(), 'ferroview-html-'));
+    fichierInstantane = join(dossierInstantane, 'bitume.html');
+    await writeFile(fichierInstantane, html, { mode: 0o400 });
+    rapport.html.instantane = { sha256: empreinte(await readFile(fichierInstantane)), octets: html.length, origine: 'copie_temporaire_privee_des_octets_source', detruit_en_fin: false };
+    assert.equal(rapport.html.instantane.sha256, rapport.html.sha256, 'La copie locale doit contenir exactement le HTML hashé.');
+    const urlHtml = pathToFileURL(fichierInstantane);
+    urlHtml.search = '?menus=ferroview';
+    rapport.url = urlHtml.href;
     const { chromium } = chargerPlaywright();
-    serveurNavigateur = await chromium.launchServer({ executablePath: options.chrome, headless: options.headless, host: '127.0.0.1', timeout: Math.min(options.timeout, options.maxDuration), args: argumentsChrome });
-    const processus = serveurNavigateur.process();
-    rapport.chromium_pid = processus.pid;
-    await connecterFlux('stdout', processus.stdout);
-    await connecterFlux('stderr', processus.stderr);
-    processus.on('exit', (code, signal) => enregistrer('navigateur', { type: 'process_exit', code, signal, attendu: fermetureVolontaire || dureeDepassee }));
-    processus.on('error', erreur => enregistrer('navigateur', { type: 'process_error', erreur: String(erreur) }));
-    serveurNavigateur.on('close', (code, signal) => enregistrer('navigateur', { type: 'browser_server_close', code, signal, attendu: fermetureVolontaire || dureeDepassee }));
-    navigateur = await chromium.connect(serveurNavigateur.wsEndpoint(), { timeout: Math.min(options.timeout, options.maxDuration) });
+    navigateur = await chromium.launch({ executablePath: options.chrome, headless: options.headless, timeout: Math.min(options.timeout, options.maxDuration), args: argumentsChrome });
     navigateur.on('disconnected', () => {
       enregistrer('navigateur', { type: 'browser_disconnected', attendu: fermetureVolontaire || dureeDepassee });
       if (!fermetureVolontaire && !dureeDepassee) rapport.erreurs.push({ etape, erreur: 'Déconnexion inattendue du navigateur.' });
     });
     rapport.chromium_version = navigateur.version();
+    const controleNavigateur = await navigateur.newBrowserCDPSession();
+    try {
+      const { processInfo } = await controleNavigateur.send('SystemInfo.getProcessInfo');
+      rapport.chromium_pid = processInfo.find(p => p.type === 'browser')?.id || null;
+      enregistrer('navigateur', { type: 'processus_lance', pid: rapport.chromium_pid, transport: 'pipe' });
+    } catch (erreur) { enregistrer('navigateur', { type: 'pid_indisponible', erreur: String(erreur) }); }
+    finally { await controleNavigateur.detach(); }
     contexte = await navigateur.newContext({ viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
     contexte.setDefaultTimeout(options.timeout);
     await contexte.route('**/*', async route => {
       const url = new URL(route.request().url());
-      if (url.origin === origine || ['data:', 'blob:'].includes(url.protocol)) return route.continue();
+      if ((url.protocol === 'file:' && url.pathname === urlHtml.pathname && url.host === urlHtml.host) || ['data:', 'blob:'].includes(url.protocol)) return route.continue();
       if (rapport.reseau_bloque.length < 100) rapport.reseau_bloque.push({ url: url.origin + url.pathname, methode: route.request().method() });
       return route.abort('blockedbyclient');
     });
     await contexte.addInitScript(instrumenterGPU);
     await contexte.addInitScript(reglages => { localStorage.setItem('bitume.reglages', JSON.stringify(reglages)); }, REGLAGES_INITIAUX);
     page = await contexte.newPage();
+    devtools = await contexte.newCDPSession(page);
     page.on('crash', () => { enregistrer('navigateur', { type: 'page_crash', url: page.url() }); rapport.erreurs.push({ etape, erreur: 'La page Chromium a planté.' }); });
     page.on('close', () => enregistrer('navigateur', { type: 'page_close', attendu: fermetureVolontaire || dureeDepassee }));
     page.on('pageerror', erreur => rapport.erreurs_page.push(erreurTexte(erreur)));
@@ -438,7 +466,7 @@ async function executer(options) {
     };
     const initial = await action('Attendre le bouton Passer, le titre ou une erreur avant l’API', () => attendreDemarrage('annulation'));
     if (initial.annulationPossible) await action('Annuler la détection automatique par UI avant l’API', async () => {
-      try { await page.locator('#detection-annuler').click({ timeout: Math.min(5000, delaiDemarrage()) }); }
+      try { await borner(activer('#detection-annuler'), 'Passer la détection', Math.min(5000, delaiDemarrage())); }
       catch (erreur) {
         // La détection peut se terminer entre l'observation du bouton et le clic.
         const actuel = await page.evaluate(observerDemarrage);
@@ -472,25 +500,28 @@ async function executer(options) {
     finally { clearTimeout(delaiSonde); }
     enregistrer('navigateur', { type: 'presentation_avant_solo', diagnostic: rapport.diagnostic_avant_solo });
     console.log(JSON.stringify({ diagnostic_avant_solo: rapport.diagnostic_avant_solo }));
-    await action('Déployer Solo avec le vrai bouton', async () => { if (!await visible('[data-aller="course"]')) await page.locator('[data-ouvrir-titre="solo"]').click(); });
+    await action('Déployer Solo avec le vrai bouton au clavier', async () => { if (!await visible('[data-aller="course"]')) await activer('[data-ouvrir-titre="solo"]'); });
     await page.locator('[data-aller="course"]').focus();
     await capturer('accueil', async e => ({ 'Écran titre': e.ecran === 'titre', 'Solo déployé et Course sélectionné': await visible('[data-aller="course"]') && e.focus?.aller === 'course', 'Multijoueur visible': await visible('[data-ouvrir-titre="multi"]'), 'Réglages visible': await visible('[data-aller="reglages"]') }));
     if (options.screens.some(e => e !== 'accueil')) {
       await action('Entrer en Course par Entrée', async () => { await page.locator('[data-aller="course"]').press('Enter'); await attendreEcran('preparation'); });
       await action('Sélectionner Circuit des Longues Ombres', async () => {
-        await page.locator('[data-menu-tab="p-piste"]').click();
+        await activer('[data-menu-tab="p-piste"]');
         const index = await page.evaluate(() => BITUME_JEU.CATALOGUE.findIndex(c => c.nom === 'Circuit des Longues Ombres'));
         assert.ok(index >= 0, 'Circuit approuvé absent du catalogue.');
         const tiroir = page.locator('#fv-catalogue');
         const choix = page.locator(`#circuits [role="radio"][data-index="${index}"]`);
         assert.equal(await tiroir.count(), 1, 'Tiroir du catalogue FerroView absent.');
         if (!await choix.isVisible() && !await tiroir.evaluate(el => el.open)) {
-          await page.locator('#fv-catalogue > summary').click();
+          await activer('#fv-catalogue > summary');
           assert.equal(await tiroir.evaluate(el => el.open), true, 'Le résumé n’a pas déployé le catalogue.');
         }
-        await choix.click();
+        // Entrée sur le circuit déjà choisi passe à Conditions dans menuArcade.
+        // Une radio déjà sélectionnée ne demande aucune nouvelle activation.
+        if (await choix.getAttribute('aria-checked') !== 'true') await activer(choix, 'Space');
         assert.equal(await choix.getAttribute('aria-checked'), 'true');
-        if (await tiroir.evaluate(el => el.open)) await page.locator('#fv-catalogue > summary').click();
+        assert.equal(await page.evaluate(() => BITUME_JEU.menuArcade.etape), 0, 'La sélection reste à l’étape Circuit.');
+        if (await tiroir.evaluate(el => el.open)) await activer('#fv-catalogue > summary');
         assert.equal(await tiroir.evaluate(el => el.open), false, 'Le catalogue doit être refermé avant la capture.');
       });
       if (options.screens.includes('circuit')) await action('Attendre l’île réelle préparée puis effectivement dessinée', async () => {
@@ -507,7 +538,7 @@ async function executer(options) {
     }
     if (options.screens.includes('pilotage') || options.screens.includes('pause')) {
       await action('Ouvrir Garage et pilotes étape 03', async () => {
-        await page.locator('[data-menu-tab="p-pilotes"]').click();
+        await activer('[data-menu-tab="p-pilotes"]');
         await page.waitForFunction(() => BITUME_JEU.menuArcade.etape === 2);
       });
       await action('Parcourir les pages jusqu’au bouton Régler le pilotage', async () => {
@@ -518,11 +549,11 @@ async function executer(options) {
           assert.ok(!dejaVues.has(indication), 'Toutes les pages ont été parcourues sans trouver Régler le pilotage.');
           dejaVues.add(indication);
           assert.ok(dejaVues.size <= 20, 'Pagination de pilotage anormalement longue.');
-          await pagination.getByRole('button', { name: 'Page suivante', exact: true }).click();
+          await activer(pagination.getByRole('button', { name: 'Page suivante', exact: true }));
           await cadres();
         }
       });
-      await action('Ouvrir les réglages Pilotage', async () => { await page.locator('#p-reglages-pilote').click(); await attendreEcran('reglages'); await page.locator('[data-menu-tab="r-pilotage"]').click(); });
+      await action('Ouvrir les réglages Pilotage', async () => { await activer('#p-reglages-pilote'); await attendreEcran('reglages'); await activer('[data-menu-tab="r-pilotage"]'); });
       await radio('niveauRealisme', 'sport');
       await radio('boite', 'auto');
       await radio('aide', '0.35');
@@ -533,14 +564,20 @@ async function executer(options) {
       await action('Retour clavier depuis les réglages vers l’étape 03', async () => { await page.keyboard.press('Escape'); await attendreEcran('preparation'); assert.equal(await page.evaluate(() => BITUME_JEU.menuArcade.etape), 2); });
     }
     if (options.screens.includes('conditions') || options.screens.includes('pause')) {
-      await action('Ouvrir Conditions étape 02', () => page.locator('[data-menu-tab="p-conditions"]').click());
+      await action('Ouvrir Conditions étape 02', () => activer('[data-menu-tab="p-conditions"]'));
       for (const [nom, valeur] of [['tours', '3'], ['difficulte', '1'], ['saisonMode', 'manuel'], ['momentMode', 'manuel'], ['meteoMode', 'manuel'], ['saisonDepart', 'automne'], ['momentDepart', 'crepuscule'], ['meteo', 'pluie'], ['forcePluie', 'moderee']]) await radio(nom, valeur);
       await capturer('conditions', async e => ({ 'Préparation étape 02': e.ecran === 'preparation' && e.menuArcade?.etape === 1, 'Trois tours et rivaux normaux': e.reglages.tours === 3 && e.reglages.difficulte === 1, 'Automne, crépuscule, pluie modérée': e.reglages.saison === 'automne' && e.reglages.moment === 'crepuscule' && e.reglages.meteo === 'pluie' && e.reglages.forcePluie === 'moderee', 'Trois sources Manuel': ['saisonMode', 'momentMode', 'meteoMode'].every(c => e.reglages[c] === 'manuel') }));
     }
     if (options.screens.includes('pause')) {
-      await action('Démarrer la vraie course depuis le bilan', async () => { await page.locator('[data-menu-tab="p-bilan"]').click(); await page.locator('#b-depart').click(); await attendreEcran('course'); });
+      await action('Démarrer la vraie course depuis le bilan', async () => {
+        await activer('[data-menu-tab="p-bilan"]');
+        const etat = await page.evaluate(observer);
+        assert.equal(etat.menuArcade?.etape, 3, 'Bilan attendu avant le départ.');
+        assert.equal(actionsExclusives(etat), true, 'Départ doit être visible seul au bilan.');
+        await activer('#b-depart'); await attendreEcran('course');
+      });
       await action('Mettre la course en pause au clavier', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
-      await action('Déployer la stratégie de stand', () => page.locator('#pause-vers-stands').click());
+      await action('Déployer la stratégie de stand', () => activer('#pause-vers-stands'));
       const pneusAvant = (await page.evaluate(observer)).pneus;
       // Si la météo a déjà présélectionné Pluie, changer d'abord de demande pour
       // contrôler le vrai gestionnaire, pas seulement sa valeur initiale.
@@ -557,7 +594,7 @@ async function executer(options) {
       const sceneFigee = !!pauseAvant.session && [pauseAvant.session.horloge, pauseAvant.session.temps, pauseAvant.session.physiqueTemps, pauseAvant.session.physiquePas].every(Number.isFinite) && JSON.stringify(pauseAvant.session) === JSON.stringify(pauseApres.session);
       controle('Pause : horloge et état physique figés pendant 350 ms', sceneFigee, { avant: pauseAvant.session, apres: pauseApres.session });
       await capturer('pause', async e => ({ 'Écran pause et stratégie déployée': e.ecran === 'pause' && e.marqueurs.pagePause === 'stands' && await visible('#ps-pilote-0'), 'Pneus Pluie demandés pour le prochain arrêt': e.pneus.selection === 'pluie' && e.pneus.prochainArret === 'pluie', 'Monte actuelle conservée': monteConservee, 'Reprendre accessible': await visible('#b-reprendre') && await page.locator('#b-reprendre').isEnabled(), 'Scène figée': sceneFigee }));
-      await action('Reprendre par le vrai bouton après la capture', async () => { await page.locator('#b-reprendre').click(); await attendreEcran('course'); });
+      await action('Reprendre par le vrai bouton au clavier après la capture', async () => { await activer('#b-reprendre'); await attendreEcran('course'); });
       const horloge = await page.evaluate(() => BITUME_JEU.session.course.horloge);
       await action('Vérifier la reprise de la simulation', () => page.waitForFunction(h => BITUME_JEU.session.course.horloge > h, horloge, { timeout: options.timeout }));
       await action('Revenir en pause sans conduite injectée', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
@@ -568,7 +605,7 @@ async function executer(options) {
     if (page && !page.isClosed()) {
       try { rapport.diagnostic_demarrage = await page.evaluate(observerDemarrage); } catch {}
       try { rapport.etat_echec = await page.evaluate(observer); rapport.backend_observe ||= rapport.etat_echec.backend; } catch {}
-      try { const png = await page.screenshot({ path: join(options.sortie, 'echec-diagnostic.png'), fullPage: false, caret: 'initial', timeout: options.timeout }); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
+      try { const png = await pngBrut(join(options.sortie, 'echec-diagnostic.png'), false); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false, file_gpu_attendue: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
     }
   } finally {
     if (page && !page.isClosed()) {
@@ -579,11 +616,19 @@ async function executer(options) {
     enregistrer('navigateur', { type: 'fermeture_du_banc', dureeDepassee });
     await contexte?.close().catch(e => rapport.erreurs.push({ etape: 'fermer_contexte', erreur: String(e) }));
     await navigateur?.close().catch(e => rapport.erreurs.push({ etape: 'fermer_navigateur', erreur: String(e) }));
-    await serveurNavigateur?.close().catch(e => rapport.erreurs.push({ etape: 'fermer_serveur_navigateur', erreur: String(e) }));
     clearTimeout(minuterie);
-    if (serveur) await new Promise(ok => serveur.close(ok));
+    if (fichierInstantane) {
+      try {
+        rapport.html.instantane.sha256_fin = empreinte(await readFile(fichierInstantane));
+        controle('HTML capturé inchangé pendant le parcours', rapport.html.instantane.sha256_fin === rapport.html.sha256);
+      } catch (erreur) { rapport.erreurs.push({ etape: 'integrite_html', erreur: String(erreur) }); }
+    }
+    if (dossierInstantane) {
+      try { await rm(dossierInstantane, { recursive: true, force: true }); rapport.html.instantane.detruit_en_fin = true; }
+      catch (erreur) { rapport.erreurs.push({ etape: 'nettoyer_instantane', erreur: String(erreur) }); }
+    }
     for (const journal of Object.values(rapport.journaux_chromium)) {
-      try { journal.sha256 = empreinte(await readFile(join(options.sortie, journal.fichier))); }
+      try { const contenu = await readFile(join(options.sortie, journal.fichier)); journal.sha256 = empreinte(contenu); journal.octets = contenu.length; journal.fin = contenu.toString('utf8').slice(-65536); }
       catch (e) { journal.erreur = String(e); }
     }
     rapport.journal_evenements = { fichier: 'diagnostic-evenements.jsonl', sha256: empreinte(await readFile(fichierEvenements)) };

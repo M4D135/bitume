@@ -170,7 +170,15 @@
     for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
     for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
     for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
-    volume($('p-rotation'), 'button');
+    // Le gel du tracé est un interrupteur, pas une carte sous toute la phrase.
+    // Les deux volumes sont voisins du bouton : menuArcade garde le droit de
+    // réécrire son texte sans détruire le rail ou la poignée de présentation.
+    const rotation = $('p-rotation');
+    for (const [nom, rayon, couche] of [['rail', 18, 3], ['poignee', 14, 4]]) {
+      const morceau = ajouter($('p-piste'), 'i', 'fv-rotation-' + nom, '', 'fv-rotation-' + nom);
+      morceau?.setAttribute('aria-hidden', 'true');
+      volume(morceau, 'button', { radius: rayon, depth: 5, layer: couche, stateSource: nom === 'poignee' ? rotation : null });
+    }
     decor(preparation, 'preparation-pied', [-80, 660, 1830, 390], pied);
     volume($('p-trace-3d'), 'circuit');
     const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
@@ -303,11 +311,19 @@
       if (grand && ecran === 'preparation') {
         texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
         texte($('b-precedent'), '← Retour');
+        if (etat.etape === 1) texte($('b-suivant'), 'Garage et pilotes →');
+        // Un libellé fixe accompagne aria-pressed, comme sur un interrupteur.
+        // Le disabled/title natif reste la source du mouvement réduit.
+        texte(rotation, 'Figer le tracé');
+        attribut(racine, 'data-fv-trace-figee', rotation?.getAttribute('aria-pressed') === 'true' ? 'oui' : 'non');
         const cat = etat.catalogue || [], i = Number(etat.circuitIndex) || 0;
         if (cat.length) {
           texte(voisinGauche, cat[(i + cat.length - 1) % cat.length]?.nom || '');
           texte(voisinDroite, cat[(i + 1) % cat.length]?.nom || '');
         }
+      } else if (!grand && ecran === 'preparation') {
+        texte($('b-suivant'), ['Conditions →', 'Pilotes →', 'Récapitulatif →'][etat.etape || 0] || 'Continuer');
+        texte(rotation, rotation?.disabled ? 'Rotation désactivée' : rotation?.getAttribute('aria-pressed') === 'true' ? 'Reprendre la rotation' : 'Figer le tracé');
       }
       texte(aidePause, etat.pagePause && etat.pagePause !== 'accueil' ? 'Échap · Retour' : 'Échap · Reprendre');
       const radio = force?.querySelector('input[name="forcePluie"]:checked');
@@ -338,8 +354,9 @@
           }
         }
         const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
-        const actif = element.dataset.fvActive === 'true' || element.getAttribute('aria-selected') === 'true' || element.getAttribute('aria-pressed') === 'true' || element.getAttribute('aria-checked') === 'true' || !!radio?.checked;
-        const interaction = spec.type === 'tyre' ? element.closest('label') || element : element;
+        const commande = spec.stateSource || element;
+        const actif = commande.dataset.fvActive === 'true' || commande.getAttribute('aria-selected') === 'true' || commande.getAttribute('aria-pressed') === 'true' || commande.getAttribute('aria-checked') === 'true' || !!radio?.checked;
+        const interaction = spec.stateSource || (spec.type === 'tyre' ? element.closest('label') || element : element);
         const survol = interaction.matches(':hover') || interaction === documentActif || interaction.contains(documentActif);
         let y = r.top, hauteur = r.height;
         if (spec.faceBasse) { hauteur = Math.min(r.height, 60 * (r.width / 220)); y = r.bottom - hauteur; }
@@ -349,8 +366,8 @@
           spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
         resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
           width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
-          points, tyre: spec.tyre, layer, radius: 12, depth: spec.type === 'ribbon' ? 28 : 12,
-          state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(element.disabled || radio?.matches(':disabled')) },
+          points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 12),
+          state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });
       }
       return resultat;

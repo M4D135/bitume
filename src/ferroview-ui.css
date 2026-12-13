@@ -11,7 +11,8 @@
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] :is(#hud,#hud2,#hud3,#hud4) { visibility: hidden; }
 #jeu .fv-logo, #jeu .fv-sous-marque, #jeu .fv-decoration, #jeu .fv-signature-moteur,
 #jeu .fv-aide-bas, #jeu .fv-voisin, #jeu .fv-apercu-label, #jeu .fv-pneus-legende,
-#jeu .fv-pneu-volume, #jeu .fv-force-pluie, #jeu .fv-icone { display: none; }
+#jeu .fv-pneu-volume, #jeu .fv-force-pluie, #jeu .fv-icone,
+#jeu .fv-rotation-rail, #jeu .fv-rotation-poignee { display: none; }
 
 /* La composition de référence est une surface logique uniforme : pas de
  * redimensionnement indépendant du texte et des coordonnées de géométrie. */
@@ -127,8 +128,8 @@
 /* En-tête commun de préparation. Les deux premiers états ont leurs repères
  * distincts, tels qu'ils apparaissent dans les références approuvées. */
 #jeu[data-fv-layout="large"] #preparation { isolation: isolate; }
-#jeu[data-fv-layout="large"] #preparation .fv-logo { left: 79px; top: 23px; font-size: 76px; }
-#jeu[data-fv-layout="large"] #preparation .fv-sous-marque { left: 94px; top: 103px; font-size: 17px; letter-spacing: 5.5px; }
+#jeu[data-fv-layout="large"] #preparation .fv-logo { left: 79px; top: 25px; font-size: 70px; transform: scaleX(1.43); }
+#jeu[data-fv-layout="large"] #preparation .fv-sous-marque { left: 94px; top: 99px; font-size: 17px; letter-spacing: 5.5px; }
 #jeu[data-fv-layout="large"] #preparation .menu-entete,
 #jeu[data-fv-layout="large"] #preparation .onglets-menu,
 #jeu[data-fv-layout="large"] #preparation .panneaux-menu,
@@ -178,13 +179,15 @@
 #jeu[data-fv-layout="large"] .apercu-legende > span,
 #jeu[data-fv-layout="large"] .chiffres-circuit,
 #jeu[data-fv-layout="large"] #o-chrono { display: none; }
-#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 713px; width: 284px; height: 59px; padding: 8px 6px 8px 91px; font: italic 500 26px/1 Arial, sans-serif; white-space: nowrap; text-align: left; }
-#jeu[data-fv-layout="large"] #p-rotation::before { content: ''; position: absolute; left: 5px; top: 16px; width: 70px; height: 31px; border-radius: 20px; border: 1px solid #e8c89b; background: #32271f; }
-#jeu[data-fv-layout="large"] #p-rotation::after { content: ''; position: absolute; left: 9px; top: 20px; width: 32px; height: 23px; border-radius: 18px; background: #c9ad8c; box-shadow: 0 2px 4px #0008; }
-#jeu[data-fv-layout="large"] #p-rotation[aria-pressed="true"]::after { left: 39px; background: #ffd18b; }
+#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 703px; width: 284px; height: 59px; padding: 8px 6px 8px 91px; background: transparent; font: italic 500 26px/1 Arial, sans-serif; white-space: nowrap; text-align: left; }
+#jeu[data-fv-layout="large"] .fv-rotation-rail,
+#jeu[data-fv-layout="large"] .fv-rotation-poignee { display: block; position: absolute; pointer-events: none; padding: 0; margin: 0; }
+#jeu[data-fv-layout="large"] .fv-rotation-rail { left: 84px; top: 717px; width: 76px; height: 36px; border-radius: 20px; }
+#jeu[data-fv-layout="large"] .fv-rotation-poignee { left: 89px; top: 721px; width: 28px; height: 28px; border-radius: 50%; }
+#jeu[data-fv-layout="large"][data-fv-trace-figee="oui"] .fv-rotation-poignee { left: 127px; }
 #jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 Arial, sans-serif; text-shadow: 0 2px 4px #000; }
 #jeu[data-fv-layout="large"] .fv-voisin-gauche { left: 58px; }
-#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1506px; }
+#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1506px; width: 150px; overflow-wrap: anywhere; }
 #jeu[data-fv-layout="large"] #preparation .jauges-arcade { display: contents; border: 0; background: none; padding: 0; }
 #jeu[data-fv-layout="large"] #preparation .jauge { display: block; position: absolute; top: 809px; width: 195px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(1) { left: 422px; }
@@ -201,7 +204,7 @@
 /* Le menu historique laisse le départ direct disponible à toutes les étapes.
  * Ferroview réserve cette place à Suivant, puis à Départ au bilan ; le vrai
  * contrôle et son raccourci Start restent gérés par le jeu. */
-#jeu[data-fv-layout="large"] #preparation[data-etape]:not([data-etape="3"]) #b-depart { display: none; }
+#jeu[data-fv-layout="large"]:not([data-fv-etape="3"]) #preparation #b-depart { display: none; }
 #jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #fv-catalogue > summary { cursor: pointer; width: max-content; padding: 7px 0; opacity: .9; }
 #jeu[data-fv-layout="large"] #fv-catalogue[open] { top: 231px; left: 85px; width: 1250px; padding: 20px; background: #29211af5; border: 1px solid #b4997b; border-radius: 16px; box-shadow: 0 12px 50px #0009; }
@@ -213,8 +216,8 @@
 
 /* 04 — conditions. Les trois sources sont indépendantes et le menu natif
  * d'intensité conserve les cinq choix existants. */
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-logo { top: 15px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-sous-marque { top: 86px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-logo { top: 10px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-sous-marque { top: 84px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-piste { left: 623px; top: 45px; width: 264px; height: 72px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
