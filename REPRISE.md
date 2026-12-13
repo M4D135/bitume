@@ -12,7 +12,11 @@ Les dix contrôles UI et seize contrôles de géométrie passent. La 478 reçue
 Les cinq comparaisons strictes échouent. La lecture des images confirme les
 corrections, mais montre trois pictogrammes d’Accueil aux couleurs du thème
 natif. La 479 corrige cet héritage, les derniers décalages de libellés mesurés,
-l’ouverture au-dessus de Solo et le raccord de Pilotage ; ses captures restent à recevoir.
+l’ouverture au-dessus de Solo et le raccord de Pilotage. HTML reçu :
+`8cb630d7bfde91fafeadc6efb70d8c936b6268d8` (source `c1494314`), run 49162626893,
+cinq captures valides et 85 contrôles réussis. Les cinq comparaisons strictes
+restent refusées. Les images confirment les corrections ; les sources locales
+de Claude et leur qualification combinée sur Metal restent distinctes.
 Rapport : `docs/design/ferroview-20261213/rapports/08-interface/RAPPORT.md`.
 Aucune identité de pixels ni mise en ligne acquise.
 

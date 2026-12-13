@@ -1,0 +1,10 @@
+{
+  "commit": "8cb630d7bfde91fafeadc6efb70d8c936b6268d8",
+  "methode": "identite de l’arbre Git distant et local, puis empreinte du HTML local",
+  "tree": "a651f2c09557e2cf7b957016e2aee9bb96380950",
+  "html_blob_git": "1a46b0d91a02271eedbd31a328ffbb11364f608e",
+  "arbre_distant_identique_au_local": true,
+  "octets": 20095601,
+  "sha256": "9988b45ca5096db8ee20f13509c75000ee5a8e84b99dd0c8112789e67e50ee1f",
+  "octets_html_distants_relus": false
+}

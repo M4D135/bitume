@@ -1,0 +1,37 @@
+{
+  "objet": "Régression des teintes rouge/violet/bleu des pictogrammes Accueil ; contrôle ciblé sur PNG bruts, pas une mesure de fidélité globale",
+  "commit_478": "e0c7229a6f19e8ea98e21ea1db83e731b418943f",
+  "commit_479": "8cb630d7bfde91fafeadc6efb70d8c936b6268d8",
+  "zones": {
+    "solo": {
+      "zone": [
+        100,
+        330,
+        160,
+        397
+      ],
+      "pixels_teinte_parasite_478": 672,
+      "pixels_teinte_parasite_479": 0
+    },
+    "multi": {
+      "zone": [
+        78,
+        516,
+        140,
+        568
+      ],
+      "pixels_teinte_parasite_478": 1019,
+      "pixels_teinte_parasite_479": 0
+    },
+    "reglages": {
+      "zone": [
+        76,
+        665,
+        142,
+        727
+      ],
+      "pixels_teinte_parasite_478": 1445,
+      "pixels_teinte_parasite_479": 0
+    }
+  }
+}

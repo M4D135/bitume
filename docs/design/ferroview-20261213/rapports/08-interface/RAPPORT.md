@@ -138,8 +138,8 @@ contre 513 pixels et 658,5 contre 658,5 pixels dans la référence. Aucun libell
 ne touche un bord dans cette capture.
 
 Aucune couleur de volume, commande, scène ou disposition compacte ne change.
-Les captures de la 479 restent à recevoir. Ces corrections ne sont pas assimilées
-à une conformité visuelle globale.
+Les captures de la 479 sont reçues ci-dessous. Ces corrections ne sont pas
+assimilées à une conformité visuelle globale.
 
 Les dix contrôles UI et seize contrôles de géométrie passent après ces reprises.
 Le support concave et l’en-tête restent simples et triangulent sans valeur non
@@ -153,3 +153,58 @@ Construction 0.2.479 : 20,095,601 octets, 5,469,307 compressés, SHA-256
 Deux constructions reproduisent HTML, VERSION et SIZE à l’octet près ; les
 35 modules FERRO restent identiques. Le diff confirme l’absence de changement
 de la scène, du décor, de la voiture, de `jeu.js` et du moteur depuis 477.
+
+La source publiée est `c1494314c55b95395a89172dfce795ac67d9b92a` ; le HTML
+reconstruit est `8cb630d7bfde91fafeadc6efb70d8c936b6268d8`, dans le
+[run 49162626893](https://github.com/M4D135/bitume/actions/runs/49162626893).
+L’arbre distant `a651f2c09557e2cf7b957016e2aee9bb96380950` est identique à
+l’arbre complet local. Cette preuve repose sur l’identité des objets Git ; les
+octets distants du HTML 479 ne sont pas relus séparément.
+
+## Réception finale de ce lot
+
+Le run 49162626893 livre les cinq PNG du HTML `8cb630d7` et **85 contrôles
+fonctionnels réussis**. L’intégrité du reçu indépendant est valide. Capture en
+681,12 s sur SwiftShader, Auto pour les quatre menus et Légère pour Pause,
+définition Native. Le gel de Pause est observé pendant 43,76 s avec deux dessins
+de l’overlay ; physique figée, choix des pneus et reprise sont vérifiés.
+
+Les cinq images ont été ouvertes. Les pictogrammes de l’Accueil sont de nouveau
+ivoire ; les teintes parasites rouge/violet/bleu mesurées dans leurs zones passent
+de 672/1019/1445 pixels en 478 à zéro en 479. Ce contrôle ciblé est distinct du
+comparateur strict et n’établit aucun pourcentage de fidélité. L’ouverture
+au-dessus de Solo est visible, la bande sous les onglets reste continue et le
+jour de Pilotage est fermé. Les libellés déplacés restent sur leurs volumes.
+Actualiser, les deux actions suivantes allumées et le nettoyage de Pause restent
+présents dans les images de cette version.
+
+**Les cinq vues restent `different_rgb`.** Le recalcul indépendant confirme
+l’échec strict, seul échec de la CI. Aucun masque, tolérance, recadrage ou
+changement de référence ne le transforme en succès. Les lumières, scènes et
+matières locales de Claude ne sont pas contenues dans ces captures ; aucune
+qualification de la fusion sur Apple Metal n’est revendiquée.
+
+Artefact GitHub 16697411685 : 26,886,466 octets, SHA-256
+`fb81aa4d9b7230e3778066ce500c98f1392906661873ae0e594b909cdbeb4f3b`.
+Le reçu, la preuve d’arbre Git et le contrôle ciblé des pictogrammes sont joints.
+Le commit runtime à fusionner est `8cb630d7bfde91fafeadc6efb70d8c936b6268d8` ;
+le commit de compte rendu qui le suit ne modifie aucun octet du runtime.
+
+La seconde lecture d’Accueil et Pilotage mesure les centres verticaux suivants
+sur les boîtes de glyphes des PNG natifs :
+
+| Libellé | Référence | 478 | 479 |
+|---|---:|---:|---:|
+| Course | 234,5 px | 241,5 px | 235 px |
+| Championnat | 211 px | 215 px | 210,5 px |
+| Chrono | 211 px | 223 px | 211 px |
+| Route sans fin | 243,5 px | 251,5 px | 243,5 px |
+| Retour | 881 px | 894 px | 881 px |
+
+Deux écarts restent consignés pour la passe sur la fusion : le raccord droit de
+l’ouverture au-dessus de Solo est encore anguleux vers 525/192 ; les proportions
+de la fonte CI diffèrent, avec Retour large de 129 pixels contre 119 et Championnat
+de 228 contre 192. La pile système humaniste est en place, mais la police retenue
+sur Mac n’est pas déduite de ce rendu Linux. Aucun texte coupé ni nouvelle
+collision n’a été observé sur les deux écrans. Cette réception ne déclare donc
+pas le lot identique aux références.

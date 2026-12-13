@@ -127,14 +127,14 @@ Les correctifs propres à notre ligne — sélection sans propagation aux parent
 Worker de miniature, pneus, contrôles et réception — restent conservés.
 Aucun autre élément nécessaire de cette ligne n’a été identifié à reprendre.
 
-## Réception et commit à fusionner
+## Historique de réception
 
 La 0.2.476 matérialisée est
 `33701803544fb7aabc14cdd3d7b6f88a52e0c14a`, issue de la source
 `a5228d1882f596581117e21c5547ca83c86cca1b`.
 Elle reste une étape de comparaison : son découpage de carrosserie est désormais
-dépassé. La recommandation de fusion portera sur le candidat suivant, après
-réception de ses propres captures et contrôle de leur empreinte.
+dépassé. Les lots 477 puis 478/479 décrits ci-dessous la remplacent ; ne pas
+reprendre son ancien découpage rouge et blanc.
 
 Claude a reçu cinq captures et les contrôles sur GPU Apple Metal de la fusion
 expérimentale de `3370180` avec FERRO 0.3.65. Les six suites de tests passent.
@@ -177,8 +177,18 @@ Les formes d’Accueil, commandes et corrections de Pause/Pilotage sont visibles
 Les comparaisons strictes restent refusées. La lecture des images a découvert
 trois pictogrammes d’Accueil colorés par l’ancien thème : la 479 ajoute
 `color: inherit` à leur parent CSS. Elle reprend aussi les décalages de libellés
-mesurés, l’ouverture au-dessus de Solo et le raccord de Pilotage. Les images de
-ce correctif sont à recevoir.
+mesurés, l’ouverture au-dessus de Solo et le raccord de Pilotage. Les cinq images
+de ce correctif sont reçues ; 85 contrôles fonctionnels passent. La lecture
+confirme les pictogrammes ivoire, l’ouverture et le raccord fermé. Les cinq
+comparaisons strictes restent refusées.
+
+Source 479 : `c1494314c55b95395a89172dfce795ac67d9b92a` ; **commit complet
+avec HTML : `8cb630d7bfde91fafeadc6efb70d8c936b6268d8`**. La construction
+locale et celle publiée ont le même arbre complet. Run de réception : 49162626893.
+Ce commit est reçu pour la fusion du lot d’interface ; il n’est pas déclaré
+pixel perfect. Le commit de compte rendu qui suit n’ajoute que des preuves et
+ne change aucun octet du jeu. La validation combinée avec le travail local de
+Claude sur Metal reste à faire sur cette fusion.
 
 Depuis `ad709518`, seuls `ferroview-ui.js`, `ferroview-ui.css` et le contrôle UI
 changent parmi les sources exécutables. Aucun besoin de modification de
