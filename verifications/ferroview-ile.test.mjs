@@ -89,6 +89,28 @@ function hauteurMiniature(m, x, z) {
   return maximum;
 }
 
+await verifier('la présentation conserve sa source, raccorde les racines et garde la chaussée visible', () => {
+  const source = createHash('sha256').update(JSON.stringify(ile)).digest('hex');
+  const m = G.presentationCircuit(c, ile);
+  assert.equal(createHash('sha256').update(JSON.stringify(ile)).digest('hex'), source);
+  assert.equal(m.stats.sourceMetriqueConservee, true);
+  assert.ok(m.stats.echelleAltitude >= 1 && m.stats.echelleAltitude <= 10);
+  assert.ok(m.stats.arbres > 0 && m.stats.arbres <= G.ILE_ARBRES);
+  for (const nom of ['sol', 'tranche', 'route', 'bordures', 'socle']) assert.ok(m[nom].every(Number.isFinite), nom);
+  assert.equal(m.sol.length, ile.sol.length); assert.equal(m.tranche.length, ile.tranche.length);
+  assert.equal(m.route.length, G.SEGMENTS_TRACE * 2 * 18);
+  for (const a of m.arbres) {
+    proche(a.p[1] - a.s[1] / 2, hauteurMiniature(m, a.p[0], a.p[2]), 1e-6);
+    assert.ok(a.s[1] >= (ile.bornes[1][0] - ile.bornes[0][0]) * .013);
+  }
+  for (let i = 0; i < m.route.length; i += 18) {
+    const x = (m.route[i] + m.route[i + 6] + m.route[i + 12]) / 3;
+    const y = (m.route[i + 1] + m.route[i + 7] + m.route[i + 13]) / 3;
+    const z = (m.route[i + 2] + m.route[i + 8] + m.route[i + 14]) / 3;
+    assert.ok(hauteurMiniature(m, x, z) <= y + 1e-5, 'aucune facette du talus ne couvre la route de présentation');
+  }
+});
+
 await verifier('le Worker réel traite les dix circuits sans course, réseau ou GPU ; leur chaussée reste dégagée', async () => {
   const worker = new WorkerNode(`const { parentPort, workerData } = require('node:worker_threads');
     globalThis.self = globalThis;
@@ -109,6 +131,14 @@ await verifier('le Worker réel traite les dix circuits sans course, réseau ou 
       assert.ok(m.sol.every(Number.isFinite) && m.tranche.every(Number.isFinite));
       assert.ok(m.stats.trianglesSol <= G.ILE_SOL && m.stats.trianglesTranche <= G.ILE_TRANCHE && m.stats.arbres <= G.ILE_ARBRES);
       assert.equal(createHash('sha256').update(JSON.stringify(circuit)).digest('hex'), avant);
+      assert.ok(m.presentation, 'le Worker transfère la maquette séparément de sa topographie source');
+      assert.equal(m.presentation.stats.sourceMetriqueConservee, true);
+      if (definition.nom === 'Circuit des Longues Ombres') {
+        assert.ok(m.presentation.stats.arbres >= 80, 'la miniature forestière doit réellement porter ses arbres');
+        assert.ok(m.presentation.stats.hauteurArbresMax > .03, 'les houppiers doivent dépasser le détail sous-pixel');
+        assert.ok(m.presentation.stats.echelleAltitude > 4, 'le relief de présentation est explicitement accentué');
+        assert.ok(m.presentation.stats.largeurChaussee > .018, 'la piste de présentation reste lisible');
+      }
       const trace = G.traceCircuit(circuit);
       for (const triangle of trace.route) for (const poids of [[1 / 3, 1 / 3, 1 / 3], [.6, .2, .2]]) {
         const p = [0, 1, 2].map(k => triangle[0][k] * poids[0] + triangle[1][k] * poids[1] + triangle[2][k] * poids[2]).map(v => v * m.reductionTrace);

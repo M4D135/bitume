@@ -1,6 +1,6 @@
 # FerroView — état local et qualification en attente
 
-Date : 13 décembre 2026. Branche de cette session : `agent/ferroview-menus-caaa7395`. Base du jeu : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`.
+Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-corrections-20261213`. Le texte historique ci-dessous décrit la base `315b853` ; la section de reprise du README décrit les corrections courantes. Aucune fusion ni mise en production.
 
 ## Critère de réception
 

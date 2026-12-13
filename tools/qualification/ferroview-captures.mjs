@@ -309,12 +309,28 @@ async function executer(options) {
     Promise.resolve(promesse).then(v => { clearTimeout(limite); ok(v); }, e => { clearTimeout(limite); non(e); });
   });
   const cadres = () => borner(page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))), 'Deux images navigateur');
+  const attendreCommande = async cible => {
+    const loc = typeof cible === 'string' ? page.locator(cible) : cible;
+    await loc.waitFor({ state: 'visible', timeout: options.timeout });
+    assert.equal(await loc.count(), 1, 'Commande unique attendue.');
+    const element = await loc.elementHandle();
+    try {
+      // L'onglet change immédiatement, puis FerroView retire les masques de
+      // pagination au frame suivant. Attendre cet état DOM sans exiger deux
+      // rectangles consécutifs stables, et sans forcer une commande masquée.
+      await page.waitForFunction(el => {
+        if (!el?.isConnected || el.disabled || el.matches(':disabled') || el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[data-page-inactive]')) return false;
+        const style = getComputedStyle(el), r = el.getBoundingClientRect();
+        return style.visibility !== 'hidden' && style.visibility !== 'collapse' && r.width > 0 && r.height > 0;
+      }, element, { timeout: options.timeout, polling: 50 });
+    } finally { await element?.dispose(); }
+    return loc;
+  };
   // Le parcours est réellement au clavier : pas de click() DOM ni force-click.
   // Le contrôle d'état après chaque activation reste obligatoire. La stabilité
   // pointer de Playwright ne bloque plus ce parcours sur le rendu logiciel.
   const activer = async (cible, touche = 'Enter') => {
-    const loc = typeof cible === 'string' ? page.locator(cible) : cible;
-    assert.equal(await loc.count(), 1, 'Commande unique attendue.');
+    const loc = await attendreCommande(cible);
     assert.equal(await loc.isVisible(), true, 'Commande non visible.');
     assert.equal(await loc.isEnabled(), true, 'Commande désactivée.');
     assert.equal(await loc.evaluate(el => !!el.closest('[hidden],[inert],[aria-hidden="true"],[data-page-inactive]')), false, 'Commande dans une page masquée.');
@@ -358,15 +374,17 @@ async function executer(options) {
   const radio = async (nom, valeur) => action(`Choisir ${nom}=${valeur}`, async () => {
     const input = page.locator(`input[type="radio"][name="${nom}"][value="${valeur}"]`);
     assert.equal(await input.count(), 1, `Radio unique requise : ${nom}=${valeur}`);
+    const miroir = page.locator('#fv-pluie-intensite');
+    const utiliseMiroir = nom === 'forcePluie' && await page.locator('#jeu').getAttribute('data-fv-layout') === 'large' && await miroir.count() === 1;
+    await attendreCommande(utiliseMiroir ? miroir : input);
     if (!await input.isChecked()) {
-      const miroir = page.locator('#fv-pluie-intensite');
-      if (nom === 'forcePluie' && await miroir.isVisible()) await miroir.selectOption(valeur);
+      if (utiliseMiroir) await miroir.selectOption(valeur);
       else await activer(input, 'Space');
     }
     assert.equal(await input.isChecked(), true, `Choix non appliqué : ${nom}=${valeur}`);
   });
   const curseur = async (selecteur, valeur) => action(`Régler ${selecteur}=${valeur} au clavier`, async () => {
-    const input = page.locator(selecteur);
+    const input = await attendreCommande(selecteur);
     const bornes = await input.evaluate(el => ({ min: Number(el.min), max: Number(el.max), step: Number(el.step || 1) }));
     const pas = Math.round((valeur - bornes.min) / bornes.step);
     assert.ok(pas >= 0 && valeur <= bornes.max && Math.abs(bornes.min + pas * bornes.step - valeur) < 1e-6);
@@ -571,6 +589,8 @@ async function executer(options) {
     if (options.screens.includes('pause')) {
       await action('Démarrer la vraie course depuis le bilan', async () => {
         await activer('[data-menu-tab="p-bilan"]');
+        await page.waitForFunction(() => window.BITUME_JEU?.menuArcade?.etape === 3 && document.querySelector('#jeu')?.dataset.fvEtape === '3', null, { timeout: options.timeout, polling: 50 });
+        await attendreCommande('#b-depart');
         const etat = await page.evaluate(observer);
         assert.equal(etat.menuArcade?.etape, 3, 'Bilan attendu avant le départ.');
         assert.equal(actionsExclusives(etat), true, 'Départ doit être visible seul au bilan.');

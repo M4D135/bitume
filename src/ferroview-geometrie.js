@@ -118,7 +118,7 @@
     const cx = rect.x + rect.width / 2 - (vue.x || 0) - w / 2, cy = h / 2 - (rect.y + rect.height / 2 - (vue.y || 0));
     const p = camera.pos.map((v, k) => v + a.forward[k] * profondeur + a.right[k] * cx * unite + a.up[k] * cy * unite);
     const matrice = [a.right, a.up, a.forward.map(v => -v)];
-    return { p, s: [rect.width * unite, rect.height * unite, unite], r: angles(matrice), matrice, unite, profondeur };
+    return { p, s: [rect.width * unite, rect.height * unite, unite], r: angles(matrice), matrice, unite, profondeur, decalageProjection: [cx * unite, cy * unite] };
   }
   function projeter(point, camera, vue) {
     const a = axes(camera), d = point.map((v, k) => v - camera.pos[k]), z = produit(d, a.forward);
@@ -362,6 +362,108 @@
         trianglesReserves: ILE_SOL + ILE_TRANCHE, arbres: nombre, objetsArbres: arbres.length, pasSourceMetres: pasSource, pasMiniatureMetres: saut * pasSource,
         echelleAltitude: 1, sondes: mesures, coupesChaussee: coupes, profondeurSocleMetres: profondeurSocle } };
   }
+  // Une maquette de présentation se lit à l'écran, indépendamment de l'échelle
+  // métrique du circuit. Les données ci-dessus restent intactes. Cette copie
+  // explicite accentue relief, chaussée et arbres ; aucune donnée de course ne
+  // passe dans le sens inverse. Le Worker réalise aussi les raccords de terrain.
+  function presentationCircuit(c, ile) {
+    const trace = traceCircuit(c), largeur = Math.max(ile.bornes[1][0] - ile.bornes[0][0], ile.bornes[1][2] - ile.bornes[0][2]);
+    const sommets = new Map(), faces = [];
+    for (let i = 0; i < ile.stats.trianglesSol * 18; i += 18) {
+      const triangle = [];
+      for (let j = 0; j < 3; j++) {
+        const p = Array.from(ile.sol.slice(i + j * 6, i + j * 6 + 3)), cle = p.map(v => v.toFixed(7)).join('/');
+        if (!sommets.has(cle)) sommets.set(cle, p);
+        triangle.push(sommets.get(cle));
+      }
+      faces.push(triangle);
+    }
+    const hauts = [...sommets.values()].map(p => p[1]), bas = Math.min(...hauts), haut = Math.max(...hauts);
+    const altitude = haut - bas > 1e-7 ? borne(largeur * .145 / (haut - bas), 1, 10) : 1;
+    for (const p of sommets.values()) p[1] *= altitude;
+    const points = trace.points.map(p => p.map((v, k) => v * ile.reductionTrace * (k === 1 ? altitude : 1)));
+    const demiRoute = Math.max(trace.demiRoute * ile.reductionTrace, largeur * .0105), demiBord = demiRoute * 1.21;
+    const pres = (p, a, b) => {
+      const dx = b[0] - a[0], dz = b[2] - a[2], t = borne(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      return { d: Math.hypot(p[0] - a[0] - dx * t, p[2] - a[2] - dz * t), y: a[1] + (b[1] - a[1]) * t };
+    };
+    const procheRoute = p => {
+      let proche = { d: Infinity, y: 0 };
+      for (let i = 0; i < points.length - 1; i++) { const q = pres(p, points[i], points[i + 1]); if (q.d < proche.d) proche = q; }
+      return proche;
+    };
+    const dans = (p, triangle) => {
+      const [a, b, c] = triangle, bx = b[0] - a[0], bz = b[2] - a[2], cx = c[0] - a[0], cz = c[2] - a[2], det = bx * cz - bz * cx;
+      if (Math.abs(det) < 1e-14) return null;
+      const u = ((p[0] - a[0]) * cz - (p[2] - a[2]) * cx) / det, v = (bx * (p[2] - a[2]) - bz * (p[0] - a[0])) / det;
+      return u >= -1e-7 && v >= -1e-7 && u + v <= 1.0000001 ? [1 - u - v, u, v] : null;
+    };
+    // Les sommets partagés restent communs. Le talus cède sous la chaussée
+    // élargie, et les arbres s'ancrent ensuite sur ces facettes effectivement vues.
+    for (const triangle of faces) {
+      const marge = Math.max(...triangle.map((p, i) => Math.hypot(p[0] - triangle[(i + 1) % 3][0], p[2] - triangle[(i + 1) % 3][2])));
+      let plafond = Infinity;
+      for (const p of triangle) { const q = procheRoute(p); if (q.d <= demiBord + marge * .45) plafond = Math.min(plafond, q.y - .0016); }
+      if (Number.isFinite(plafond)) for (const p of triangle) p[1] = Math.min(p[1], plafond);
+    }
+    const solA = p => {
+      for (const t of faces) { const w = dans(p, t); if (w) return t[0][1] * w[0] + t[1][1] * w[1] + t[2][1] * w[2]; }
+      return null;
+    };
+    const route = [], bordures = [], socle = [], paires = [];
+    const quad = (liste, a, b, cc, d) => liste.push(face(a, b, cc), face(a, cc, d));
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i], a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], longueur = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+      const nx = -(b[2] - a[2]) / longueur, nz = (b[0] - a[0]) / longueur;
+      const paire = (rayon, y) => [-1, 1].map(s => [p[0] + nx * rayon * s, p[1] + y, p[2] + nz * rayon * s]);
+      paires.push({ route: paire(demiRoute, .0008), bord: paire(demiBord, 0), bas: paire(demiBord, -.0018) });
+    }
+    for (let i = 0; i < SEGMENTS_TRACE; i++) {
+      const a = paires[i], b = paires[i + 1];
+      quad(route, a.route[1], b.route[1], b.route[0], a.route[0]);
+      quad(bordures, a.bord[1], b.bord[1], b.bord[0], a.bord[0]);
+      quad(socle, a.bas[0], b.bas[0], b.bord[0], a.bord[0]);
+      quad(socle, a.bord[1], b.bord[1], b.bas[1], a.bas[1]);
+      quad(socle, a.bas[1], b.bas[1], b.bas[0], a.bas[0]);
+    }
+    const profondeur = largeur * .021, plancher = bas * altitude - profondeur, tranche = [];
+    for (let i = 0; i < ile.stats.trianglesTranche * 18; i += 18) {
+      const triangle = [];
+      for (let j = 0; j < 3; j++) {
+        const p = Array.from(ile.tranche.slice(i + j * 6, i + j * 6 + 3));
+        p[1] = Math.abs(p[1] - ile.bornes[0][1]) < 1e-6 ? plancher : p[1] * altitude;
+        triangle.push(p);
+      }
+      tranche.push(face(...triangle));
+    }
+    const groupes = new Map();
+    for (const a of ile.arbres) {
+      const cle = a.p[0] + '/' + a.p[2];
+      if (!groupes.has(cle)) groupes.set(cle, []);
+      groupes.get(cle).push(a);
+    }
+    const hauteurs = [...groupes.values()].map(g => g[0].s[1]).sort((a, b) => a - b);
+    const facteurArbres = hauteurs.length ? borne(largeur * .039 / hauteurs[Math.floor(hauteurs.length / 2)], 1, 24) : 1;
+    const arbres = []; let arbresVisibles = 0, hauteurMin = Infinity, hauteurMax = 0;
+    for (const groupe of groupes.values()) {
+      const a = groupe[0], libre = procheRoute(a.p).d - demiBord - largeur * .0015;
+      const facteur = Math.min(facteurArbres, Math.max(0, libre) * 2.1 / Math.max(a.s[0], a.s[2]));
+      const h = a.s[1] * facteur, y = solA(a.p);
+      if (!Number.isFinite(y) || h < largeur * .013) continue;
+      arbresVisibles++; hauteurMin = Math.min(hauteurMin, h); hauteurMax = Math.max(hauteurMax, h);
+      for (const o of groupe) arbres.push({ ...o, shape: o.shape.replace('-proche-low', '-proche-medium'),
+        p: [o.p[0], y + h * .5, o.p[2]], s: o.s.map(v => v * facteur), r: [0, o.r?.[1] || 0, 0],
+        color: o.color.slice(), piedPresentation: y, facteurPresentation: facteur });
+    }
+    const toutes = [...sommets.values(), ...tranche.flatMap(t => t.slice(0, 3)), ...route.flatMap(t => t.slice(0, 3)),
+      ...arbres.flatMap(a => [[a.p[0] - a.s[0] * .5, a.p[1] - a.s[1] * .5, a.p[2] - a.s[2] * .5], [a.p[0] + a.s[0] * .5, a.p[1] + a.s[1] * .5, a.p[2] + a.s[2] * .5]])];
+    const bornes = [0, 1].map(cote => [0, 1, 2].map(k => (cote ? Math.max : Math.min)(...toutes.map(p => p[k]))));
+    return { sol: rembourrer(faces.map(t => face(...t)), ILE_SOL), tranche: rembourrer(tranche, ILE_TRANCHE),
+      route: aplatir(route), bordures: aplatir(bordures), socle: aplatir(socle), arbres, points, bornes,
+      stats: { interpretation: 'maquette de présentation', echelleAltitude: altitude, facteurArbres, arbres: arbresVisibles,
+        hauteurArbresMin: arbresVisibles ? hauteurMin : 0, hauteurArbresMax: hauteurMax, largeurChaussee: demiRoute * 2,
+        sourceMetriqueConservee: true, trianglesSol: faces.length } };
+  }
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {
     if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
@@ -377,5 +479,5 @@
     return true;
   }
   B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles,
-    traceCircuit, ileCircuit, echantillonnerContour };
+    traceCircuit, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

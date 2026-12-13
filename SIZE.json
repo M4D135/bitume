@@ -1,8 +1,8 @@
 {
   "version": "0.2.469",
-  "raw": 20025014,
-  "gzip": 5447378,
-  "sha256": "99427ee571808ab4f5f8d24ed2da1f693bc14d10be67743a41c529402f691edc",
+  "raw": 20034453,
+  "gzip": 5449980,
+  "sha256": "d04908fb48af8a90847ffc2c02188f5f7b7ff5791f884179a9b291336951dc17",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 386068,
@@ -128,9 +128,9 @@
     "conditions-course.js": 22488,
     "navigation-menu.js": 32304,
     "menu-arcade.js": 32240,
-    "ferroview-geometrie.js": 22852,
+    "ferroview-geometrie.js": 29728,
     "ferroview-ui.js": 27733,
-    "ferroview-scene.js": 33127,
+    "ferroview-scene.js": 35690,
     "banc-configuration.js": 8853,
     "autoconfig.js": 37616,
     "commandes-volant.js": 6086,

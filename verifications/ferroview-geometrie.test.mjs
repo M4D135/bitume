@@ -93,6 +93,21 @@ verifier('le circuit conserve les données et une échelle XYZ commune ; surface
   for (const f of [...t.route, ...t.bordures, ...t.socle]) for (const p of f.slice(0, 3)) assert.ok(p.every(v => Number.isFinite(v) && Math.abs(v) <= .5));
 });
 
+verifier('la miniature remplit son cadre en perspective, même quand ce cadre est excentré', () => {
+  const vue = { width: 1672, height: 941 }, camera = { pos: [0, 0, 0], yaw: .2, pitch: -.1, fov: 35 };
+  const points = [];
+  for (const x of [-.45, .45]) for (const y of [-.1, .1]) for (const z of [-.23, .23]) points.push([x, y + z * .5, z * .8]);
+  for (const rect of [{ x: 282, y: 303, width: 1112, height: 456 }, { x: 30, y: 100, width: 500, height: 300 }]) {
+    const f = G.cadre(rect, camera, vue, 2.5), pose = B.ferroviewScene.cadrerMiniature(points, f, rect);
+    const pixels = points.map(p => G.projeter(pose.position.map((v, k) => v + transformer(f.matrice, p)[k] * pose.echelle), camera, vue));
+    const min = [0, 1].map(k => Math.min(...pixels.map(p => p[k]))), max = [0, 1].map(k => Math.max(...pixels.map(p => p[k])));
+    assert.ok(min[0] >= rect.x && min[1] >= rect.y && max[0] <= rect.x + rect.width && max[1] <= rect.y + rect.height);
+    proche((min[0] + max[0]) / 2, rect.x + rect.width / 2, .1);
+    proche((min[1] + max[1]) / 2, rect.y + rect.height / 2, .1);
+    assert.ok((max[0] - min[0]) / rect.width >= .95 || (max[1] - min[1]) / rect.height >= .95, 'au moins une dimension utilise réellement le cadre');
+  }
+});
+
 verifier('un parcours ouvert conserve son arrivée et le même budget de sommets', () => {
   const c = { n: 4, x: [0, 30, 65, 100], y: [5, 10, 15, 25], z: [0, 10, -8, 0], ouvert: true, longueur: 110 };
   const t = G.traceCircuit(c);

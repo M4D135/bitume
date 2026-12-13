@@ -25,8 +25,9 @@
         const decor = B.decor.construire(e.data.circuit, { qualite:'low', organique:true, arbres:2600, vegetation:false,
           batiments:false, public:false, herbierWasm:false, matieres:false, decorCinema:true, horizon:'couloir', saison:'ete' });
         const ile = B.ferroviewGeometrie.ileCircuit(e.data.circuit, decor);
+        ile.presentation = B.ferroviewGeometrie.presentationCircuit(e.data.circuit, ile);
         ile.stats.preparationMs = performance.now() - debut;
-        self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer]);
+        self.postMessage({ ile }, [ile.sol.buffer, ile.tranche.buffer, ...['sol','tranche','route','bordures','socle'].map(n => ile.presentation[n].buffer)]);
       } catch (e) { self.postMessage({ erreur: String(e && e.message || e) }); }
     };`);
     return morceaux.join('');
@@ -36,6 +37,38 @@
   function euler(x, y, z) {
     const cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
     return [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
+  }
+  // Ajustement sur la projection réelle. La précédente majoration du recul
+  // diminuait deux fois la miniature et la laissait au milieu d'un grand vide.
+  function cadrerMiniature(points, cadre, rect) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const p of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
+    const centre = min.map((v, k) => (v + max[k]) / 2), locaux = points.map(p => p.map((v, k) => v - centre[k]));
+    const focal = cadre.profondeur / cadre.unite;
+    const [origineX, origineY] = cadre.decalageProjection || [0, 0];
+    const mesurer = echelle => {
+      let dx = 0, dy = 0, limites;
+      for (let iteration = 0; iteration < 4; iteration++) {
+        limites = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const p of locaux) {
+          const z = cadre.profondeur - p[2] * echelle;
+          if (z < cadre.profondeur * .16) return { largeur: Infinity, hauteur: Infinity, dx, dy };
+          const x = (p[0] * echelle + dx + origineX) * focal / z - origineX / cadre.unite;
+          const y = (p[1] * echelle + dy + origineY) * focal / z - origineY / cadre.unite;
+          limites[0] = Math.min(limites[0], x); limites[1] = Math.min(limites[1], y);
+          limites[2] = Math.max(limites[2], x); limites[3] = Math.max(limites[3], y);
+        }
+        if (iteration < 3) { dx -= (limites[0] + limites[2]) * .5 * cadre.unite; dy -= (limites[1] + limites[3]) * .5 * cadre.unite; }
+      }
+      return { largeur: limites[2] - limites[0], hauteur: limites[3] - limites[1], dx, dy };
+    };
+    let bas = 0, haut = Math.min(cadre.s[0] / Math.max(.001, max[0] - min[0]), cadre.s[1] / Math.max(.001, max[1] - min[1])) * 3;
+    for (let i = 0; i < 24; i++) {
+      const milieu = (bas + haut) / 2, mesure = mesurer(milieu);
+      if (mesure.largeur <= rect.width * .965 && mesure.hauteur <= rect.height * .965) bas = milieu; else haut = milieu;
+    }
+    const mesure = mesurer(bas), decalage = appliquer(cadre.matrice, centre.map((v, k) => -v * bas + (k === 0 ? mesure.dx : k === 1 ? mesure.dy : 0)));
+    return { echelle: bas, position: cadre.p.map((v, k) => v + decalage[k]), largeurPixels: mesure.largeur, hauteurPixels: mesure.hauteur };
   }
   function hasardFixe(graine) {
     let n = graine >>> 0;
@@ -260,28 +293,28 @@
         }
         dernierTrace = circuit;
       }
-      const miniature = circuitIle === circuit ? ile : null;
-      ileEnAttente = miniature;
-      if (miniature && ileChargee !== miniature) {
+      const sourceMiniature = circuitIle === circuit ? ile : null;
+      const miniature = sourceMiniature?.presentation || sourceMiniature;
+      ileEnAttente = sourceMiniature;
+      if (miniature && ileChargee !== sourceMiniature) {
         renderer.updateShape(geometrie.PREFIXE + 'ile-sol', miniature.sol);
         renderer.updateShape(geometrie.PREFIXE + 'ile-tranche', miniature.tranche);
-        ileChargee = miniature; compteUploads += 2;
+        if (sourceMiniature.presentation) for (const partie of ['route', 'bordures', 'socle']) {
+          renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, miniature[partie]); compteUploads++;
+        }
+        ileChargee = sourceMiniature; compteUploads += 2;
       }
-      const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.98, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
-      const reduction = miniature?.reductionTrace || 1;
-      const points = trace.points.map(pt => appliquer(local, pt.map(v => v * reduction)));
+      const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.58, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      const reduction = sourceMiniature?.presentation ? 1 : sourceMiniature?.reductionTrace || 1;
+      const points = (miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
       if (miniature) {
         for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
         for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
       }
-      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-      for (const pt of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pt[k]); max[k] = Math.max(max[k], pt[k]); }
-      const echelleBrute = Math.min(f.s[0] / (max[0] - min[0] + .06), f.s[1] / (max[1] - min[1] + .06)) * .85;
-      const echelle = echelleBrute / (1 + Math.max(Math.abs(min[2]), Math.abs(max[2])) * echelleBrute / f.profondeur);
-      const centre = min.map((x, k) => (x + max[k]) / 2), decalage = appliquer(f.matrice, centre);
-      const position = f.p.map((x, k) => x - decalage[k] * echelle);
+      const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
+      if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.20, .255, .095]], ['tranche', 23, [.17, .125, .07]]])
+        for (const [partie, mat, color] of [['sol', 25, [.20, .255, .095]], ['tranche', 23, [.31, .24, .14]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
         for (const arbre of miniature.arbres) {
           const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
@@ -289,7 +322,7 @@
             mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
         }
       }
-      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 25, [.21, .26, .08]], ['route', 21, [.09, .078, .061]]]) {
+      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 22, [.64, .48, .27]], ['route', 21, [.135, .125, .105]]]) {
         liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
       }
     }
@@ -458,11 +491,11 @@
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
         width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 : 0, uploads: compteUploads,
-        ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile },
+        ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };
   }
-  B.ferroviewScene = { installer, programmeIle };
+  B.ferroviewScene = { installer, programmeIle, cadrerMiniature };
 })(globalThis.BITUME = globalThis.BITUME || {});
