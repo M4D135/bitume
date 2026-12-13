@@ -1,3 +1,13 @@
+## État courant — cinq vues du candidat 0.2.471
+
+**f740b31 / source 39f3287** : [run 49145737309](https://github.com/M4D135/bitume/actions/runs/49145737309),
+cinq PNG bruts et états valides, 80 contrôles du parcours réussis, vraie Pause et
+reprise contrôlées. Aucun échec page/GPU. Fidélité stricte refusée sur les cinq vues
+(`different_rgb`). Chrome 158 / SwiftShader ; Auto pour les menus, Légère pour la
+course/Pause, définition Native. Voir le [rapport final de cette passe](rapports/03-reprise/RAPPORT.md).
+
+Les sections suivantes conservent l'historique des tentatives, pas l'état courant.
+
 ## Réception la plus récente — d88d117
 
 Quatre PNG bruts valides reçus du [run 49143496942](https://github.com/M4D135/bitume/actions/runs/49143496942).

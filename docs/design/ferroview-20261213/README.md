@@ -28,7 +28,7 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **quatre vues de la base capturées, fidélité refusée ; candidat suivant en qualification**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État de la branche : **cinq vues du candidat 0.2.471 capturées, 80 contrôles de parcours réussis, fidélité exacte refusée**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 
 Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
 
@@ -43,4 +43,4 @@ la présentation : enveloppe issue du terrain et des couronnes au lieu des coins
 vide, relief moins pointu, arbres plus hauts, normales continues. Les données métriques
 source restent conservées. Résultats et limites dans [le rapport de reprise](rapports/03-reprise/RAPPORT.md).
 
-Contrôles locaux : 13 géométrie, 7 île (Worker réel sur les dix circuits), 3 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. La première passe CI de cette reprise porte uniquement l’UI et le nouveau parcours ; la passe suivante inclut l’île. Les verdicts visuels restent séparés.
+Contrôles locaux : 13 géométrie, 7 île (Worker réel sur les dix circuits), 3 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. Le run final 49145737309 capture les cinq états et vérifie la pause, les pneus et la reprise. La comparaison stricte reste en échec ; les verdicts fonctionnels et visuels sont séparés.

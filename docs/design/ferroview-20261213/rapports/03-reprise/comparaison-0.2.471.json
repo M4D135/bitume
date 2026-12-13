@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "date_utc": "2026-12-13T18:23:12.192263+00:00",
+  "portee": "fidelite_des_pixels_uniquement_pas_validation_des_interactions_ni_du_materiel",
+  "critere": {
+    "mode": "strict_rgb",
+    "tolerance": 0,
+    "taille": [
+      1672,
+      941
+    ],
+    "redimensionnement": false,
+    "masque": false
+  },
+  "manifeste": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references.json",
+  "captures": "/home/runner/work/bitume/bitume/qualification-ferroview/captures",
+  "ecrans": [
+    {
+      "id": "accueil",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/01-accueil.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/01-accueil.png",
+      "valide": false,
+      "sha256_reference": "62e3a18c1c3c3bd5dd4429b63fa47482a4c02bd7c7da721d76969056bc54b7bf",
+      "sha256_capture": "979afe28af744a4d863b1bc4c4fe4f198df59ff71a4b2afb4b5ed3c730fa4443",
+      "taille": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "pixels": 1573352,
+      "pixels_differents": 1573346,
+      "fraction_differente": 0.999996186485923,
+      "erreur_absolue_rgb_moyenne": 50.08485471358814,
+      "erreur_absolue_rgb_maximum": 255,
+      "rectangle_difference": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "diagnostics": {
+        "superposition_50_pourcent": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/01-accueil-superposition-50.png",
+        "difference_absolue_amplifiee_x8": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/01-accueil-difference-x8.png",
+        "diagnostics_sans_effet_sur_le_verdict": true
+      }
+    },
+    {
+      "id": "circuit",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/02-circuit.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/02-circuit.png",
+      "valide": false,
+      "sha256_reference": "e7a555ce0418dc4ee2cbf4ff6e264529740c1998299b8d12563e58de5283f13b",
+      "sha256_capture": "11954ef003be72b99b1762c6f5d95930c2a37963553ef74a520a9bed459383d9",
+      "taille": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "pixels": 1573352,
+      "pixels_differents": 1573337,
+      "fraction_differente": 0.9999904662148076,
+      "erreur_absolue_rgb_moyenne": 45.77926300026949,
+      "erreur_absolue_rgb_maximum": 255,
+      "rectangle_difference": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "diagnostics": {
+        "superposition_50_pourcent": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/02-circuit-superposition-50.png",
+        "difference_absolue_amplifiee_x8": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/02-circuit-difference-x8.png",
+        "diagnostics_sans_effet_sur_le_verdict": true
+      }
+    },
+    {
+      "id": "pilotage",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/03-pilotage.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/03-pilotage.png",
+      "valide": false,
+      "sha256_reference": "8ea2a0377a31a69b761addce07eaccf465bbe524eaeeb9fafb5a7ece181d3d45",
+      "sha256_capture": "a44762a9c90bb74e6bd5dddebb47d3822eb8dbc9593a331f1ddb817ee30c8da5",
+      "taille": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "pixels": 1573352,
+      "pixels_differents": 1573257,
+      "fraction_differente": 0.9999396193604483,
+      "erreur_absolue_rgb_moyenne": 39.08659833696888,
+      "erreur_absolue_rgb_maximum": 255,
+      "rectangle_difference": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "diagnostics": {
+        "superposition_50_pourcent": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/03-pilotage-superposition-50.png",
+        "difference_absolue_amplifiee_x8": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/03-pilotage-difference-x8.png",
+        "diagnostics_sans_effet_sur_le_verdict": true
+      }
+    },
+    {
+      "id": "conditions",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/04-conditions.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/04-conditions.png",
+      "valide": false,
+      "sha256_reference": "3d1b9ec5f7f1d8ea7e8f4fa9cb1663d8d83676374907a11fbd6121667a0376bd",
+      "sha256_capture": "a30f80b82318b8dedda7fe6d839b672d5a92a23b56bc9276a5cb0f36e0fd4758",
+      "taille": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "pixels": 1573352,
+      "pixels_differents": 1573294,
+      "fraction_differente": 0.9999631360305895,
+      "erreur_absolue_rgb_moyenne": 39.33044163035354,
+      "erreur_absolue_rgb_maximum": 255,
+      "rectangle_difference": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "diagnostics": {
+        "superposition_50_pourcent": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/04-conditions-superposition-50.png",
+        "difference_absolue_amplifiee_x8": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/04-conditions-difference-x8.png",
+        "diagnostics_sans_effet_sur_le_verdict": true
+      }
+    },
+    {
+      "id": "pause",
+      "reference": "/home/runner/work/bitume/bitume/docs/design/ferroview-20261213/references/05-pause.png",
+      "capture": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/05-pause.png",
+      "valide": false,
+      "sha256_reference": "50fecd13f61f1aa6a2fe609c6371027123d7ac5e0fadfd642f0b0ae20cb4c437",
+      "sha256_capture": "de3079e1c2d3ecbf582e5200b102ed2854b33e9f2bdab1cad152eac8c426e244",
+      "taille": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "pixels": 1573352,
+      "pixels_differents": 1573295,
+      "fraction_differente": 0.9999637716162689,
+      "erreur_absolue_rgb_moyenne": 44.30609594462439,
+      "erreur_absolue_rgb_maximum": 255,
+      "rectangle_difference": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "diagnostics": {
+        "superposition_50_pourcent": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/05-pause-superposition-50.png",
+        "difference_absolue_amplifiee_x8": "/home/runner/work/bitume/bitume/qualification-ferroview/comparaison/05-pause-difference-x8.png",
+        "diagnostics_sans_effet_sur_le_verdict": true
+      }
+    }
+  ],
+  "erreurs": [],
+  "valide": false,
+  "sha256_manifeste": "6eb194f26958d6432691c325e1dab926202593c1152f8595ce3f62e1116d4731",
+  "provenance_capture": {
+    "fichier": "/home/runner/work/bitume/bitume/qualification-ferroview/captures/captures.json",
+    "sha256": "2288aeace6d49c98ccd4007706eda31b2668ca84ea79b26db3633bf2554ff41c",
+    "verdict_capture": "captures_et_controles_reussis_fidelite_non_evaluee",
+    "html": {
+      "fichier": "/home/runner/work/bitume/bitume/dist/bitume.html",
+      "sha256": "1c44b538055ad9a194caf3b917af66dddc7f6a820ff18d48d04e681f0139272b",
+      "octets": 20041793,
+      "git": {
+        "racine": "/home/runner/work/bitume/bitume",
+        "commit": "f740b31c8d77c1cbf1d591f91fa84d5983c85f97",
+        "branche": "",
+        "modifications": [
+          "?? qualification-ferroview/"
+        ]
+      },
+      "instantane": {
+        "sha256": "1c44b538055ad9a194caf3b917af66dddc7f6a820ff18d48d04e681f0139272b",
+        "octets": 20041793,
+        "origine": "copie_temporaire_privee_des_octets_source",
+        "detruit_en_fin": true,
+        "sha256_fin": "1c44b538055ad9a194caf3b917af66dddc7f6a820ff18d48d04e681f0139272b"
+      }
+    },
+    "backend": {
+      "nom": "webgpu",
+      "devicePresent": true,
+      "contextePresent": true,
+      "deviceDiagnosticId": "1797185862473.5:device-2",
+      "adaptateur": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "description": "google swiftshader",
+      "logicielDetecte": true,
+      "perteDevice": false,
+      "erreurs": [],
+      "navigateur": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    }
+  },
+  "verdict": "different_rgb",
+  "code_sortie": 1
+}

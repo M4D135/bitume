@@ -1,5 +1,67 @@
 # Reprise FerroView — 13 décembre 2026
 
+## État final de cette passe : cinq captures obtenues, fidélité refusée
+
+Version de test **0.2.471**, source `39f3287`, HTML assemblé `f740b31`.
+[Run 49145737309](https://github.com/M4D135/bitume/actions/runs/49145737309) ·
+[Artefact 16689249132](https://github.com/M4D135/bitume/actions/runs/49145737309/artifacts/16689249132).
+
+Les cinq PNG bruts 1672 × 941, DPR 1, sont présents et leurs états sont validés.
+Les **80 contrôles du parcours passent**. Aucune erreur de page, aucune perte ou
+erreur GPU observée. Les suites de construction, géométrie, île, UI et navigation
+passent également. Le job de capture réussit ; la comparaison stricte échoue.
+
+| Vue | Pixels différents | Erreur absolue RGB moyenne / 255 | Profil choisi |
+|---|---:|---:|---|
+| Accueil | 99,9996 % | 50,0849 | Auto |
+| Circuit | 99,9990 % | 45,7793 | Auto |
+| Pilotage | 99,9940 % | 39,0866 | Auto |
+| Conditions | 99,9963 % | 39,3304 | Auto |
+| Pause | 99,9964 % | 44,3061 | Légère |
+
+Ces pourcentages mesurent l'identité des pixels, pas un score de ressemblance
+perceptive. Le verdict est maintenant `different_rgb`, avec cinq entrées valides ;
+il n'est plus `entrees_invalides` pour absence de Pause.
+
+### Vérifications réelles de Pause
+
+Le vrai départ aboutit, puis la course est arrêtée par Échap. Stratégie de stand
+est déployée, Pluie est demandé pour le prochain arrêt, les Intermédiaires montés
+sont conservés. Horloge et état physique restent identiques pendant 350 ms. Le
+bouton Reprendre est activé au clavier, l'horloge avance et le retour en Pause
+réussit. L'image est prise au début de la grille, après un pas physique ; ce n'est
+pas une scène de menu ou un cockpit inventé pour la capture.
+
+Le parcours complet dure **330,407 s**. Le passage des réglages à la course dure
+environ 71,6 s, sous le délai de 120 s. Le suivi montre la construction du décor,
+la chauffe du rendu, puis celle du code. Cette exécution tient aussi sous l'ancien
+plafond de 600 s : l'augmentation à 900 s ne suffit donc pas à expliquer le succès,
+et ces durées ne constituent pas un benchmark matériel.
+
+### Résultat visible et écarts restants
+
+Les groupes Conditions gardent leur matière sombre ; seuls les choix s'éclairent.
+La voiture Conditions est entière dans la zone droite. Les contours d'onglets et
+de boutons sont plus continus, mais des interruptions fines subsistent sur de
+longues bandes Pilotage. L'île reste agrandie, son relief et ses arbres visibles.
+
+La fidélité reste insuffisante : lumière et matériaux beaucoup plus uniformes,
+chaussée peu réfléchissante, forêt et miniature clairsemées, socle épais, grands
+panneaux encore plats et raccords différents. Les pneus de Pause présentent trop
+leur ouverture centrale. Le vrai cockpit et la vraie grille avec ses bâtiments
+diffèrent de la courbe forestière illustrée par la référence.
+
+Backend : Chrome 158 / WebGPU SwiftShader. Quatre menus en Auto ; Légère choisi
+par les commandes Image avant course/Pause, définition Native conservée. Aucun
+résultat de performance Mac ou GPU matériel n'est annoncé. Pas de fusion sur main
+ni de mise en production.
+
+HTML SHA-256 : `1c44b538055ad9a194caf3b917af66dddc7f6a820ff18d48d04e681f0139272b`,
+20 041 793 octets. Les JSON natifs sont conservés à côté de ce rapport. Les captures
+et diagnostics complets sont dans l'artefact lié ci-dessus et le dossier livré.
+
+## Historique de cette reprise
+
 Branche isolée : `agent/ferroview-menus-validation-20261213`, depuis `b54499a`.
 Critère inchangé : cinq vues 1672 × 941, DPR 1, RGB sans tolérance ni masque.
 

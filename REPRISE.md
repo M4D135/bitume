@@ -1,3 +1,11 @@
+## FerroView — cinq captures et parcours validés le 13 décembre 2026
+
+Branche `agent/ferroview-menus-validation-20261213`, source `39f3287`, HTML `f740b31`,
+version de test `0.2.471`. Run `49145737309` : cinq PNG natifs et leurs états validés,
+80 contrôles réussis dont Pause, choix pneus et reprise. Aucune erreur page/GPU.
+La fidélité exacte reste refusée sur cinq vues. Pas de fusion ou mise en production.
+Résultats, limites et JSON : `docs/design/ferroview-20261213/rapports/03-reprise/`.
+
 ## FerroView — réception des images et seconde correction du 13 décembre 2026
 
 Branche isolée `agent/ferroview-menus-validation-20261213`. HTML d88d117 (0.2.470)
