@@ -31,8 +31,8 @@ function rejette(s, changer, attendu) {
 
 test('les scénarios CI couvrent chaque plan déclaré avec des options bornées', () => {
   const o = optionsDemo(base); assert.equal(o.cas.length, 3 * CIRCUITS_DEMO.length + 5);
-  assert.deepEqual(optionsDemo([...base, '--cas', 'tele-montagne,lieu-larche']).cas, ['tele-montagne', 'lieu-larche']);
-  for (const suite of [['--cas','inconnu'], ['--cas','lieu-larche,lieu-larche'], ['--taille','9000,1'], ['--url','file:///autre'], ['--inconnu','oui'], ['--chrome']])
+  assert.deepEqual(optionsDemo([...base, '--cas', 'tele-montagne,lieu-marseille']).cas, ['tele-montagne', 'lieu-marseille']);
+  for (const suite of [['--cas','inconnu'], ['--cas','lieu-marseille,lieu-marseille'], ['--taille','9000,1'], ['--url','file:///autre'], ['--inconnu','oui'], ['--chrome']])
     assert.throws(() => optionsDemo([...base, ...suite]));
   assert.throws(() => optionsDemo(['--url','javascript:alert(1)','--sortie','/tmp/images']));
   const workflow = readFileSync(new URL('../.github/workflows/visuel-demo.yml', import.meta.url), 'utf8');

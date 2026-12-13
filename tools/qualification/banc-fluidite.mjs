@@ -12,7 +12,7 @@
 //
 // La Route sans fin (--sans-fin) court en temps réel jusqu'à --distance mètres ou --limite secondes et
 // relève les bascules de fenêtre (changement de circuit ou de sOrigine) avec les intervalles voisins :
-// c'est le mode endurance du banc, à distinguer du mode « endurance-larche » de tools/banc-navigateur.mjs.
+// c'est le mode endurance du banc.
 //
 // Réutilise les outils existants sans dépendance : les arguments Chrome de tools/diagnostic-webgpu.mjs,
 // le passage de la détection de tools/qualification/banc-detection.mjs et l'API BITUME_JEU de la page
@@ -126,7 +126,7 @@ async function mesurerScenario(sc) {
   try { ref = J.reference(options); }
   catch (e) {
     // le départ « tunnel » exige le tunnel historique du circuit ; sinon, séance normale puis recherche
-    // des couverts (tracés à passages couverts : route-des-cimes, larche)
+    // des couverts (tracés à passages couverts : route-des-cimes)
     motifAbsenceTunnel = String(e && e.message || e);
     if (sc.genre !== 'tunnel') throw e;
     ref = J.reference({ ...options, depart: 800 });

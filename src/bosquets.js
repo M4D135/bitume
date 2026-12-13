@@ -11,7 +11,6 @@
     pacifique:         ['sapin', 13.5, [.062,.152,.082]],
     fjord:             ['sapin', 7.6, [.078,.168,.095]],
     'route-des-cimes': ['sapin', 7.8, [.068,.152,.078]],
-    larche:            ['sapin', 8.6, [.064,.148,.075]],
     islande:           ['lande', .95, [.17,.20,.10]],
     sierra:            ['lande', 1.45, [.20,.21,.10]],
     desert:            ['lande', 1.15, [.22,.20,.11]],
@@ -162,20 +161,6 @@
     let v=Math.imul(x,73856093)^Math.imul(z,19349663)^g;
     v=Math.imul(v^(v>>>15),2246822519);
     return ((v^(v>>>13))>>>0)/4294967296;
-  }
-  function foretStura() {
-    const d=B.larcheData?.reliefVallee?.couverture;
-    if (!d) return () => 0;
-    const fractions=B.larcheRelief?.fractionsCouverture?.(d)
-      || Uint8Array.from(atob(d.fractionsU8),b=>b.charCodeAt(0));
-    // Proportions mesurées ESA 2021 dans les coordonnées locales du terrain.
-    return (x,z) => {
-      const u=(x-d.x0)/d.pas,v=(z-d.z0)/d.pas,i=Math.floor(u),j=Math.floor(v);
-      if(i<0 || j<0 || i+1>=d.nx || j+1>=d.nz) return 0;
-      const a=u-i,b=v-j,k=3*(j*d.nx+i),ligne=3*d.nx;
-      return ((1-b)*((1-a)*fractions[k]+a*fractions[k+3])+
-        b*((1-a)*fractions[k+ligne]+a*fractions[k+ligne+3]))/255;
-    };
   }
   const coordonneesPose = new DataView(new ArrayBuffer(16));
   function bruitPose(graine, sel) {
@@ -328,7 +313,7 @@
     const porteeAxe=horizonMode==='couloir'?145:horizonMode==='etendu'?225:(leger?240:380);
     const margeRoute=leger?27:22;
     const secteurs=new Uint8Array(Math.ceil(c.longueur/100)+1), groupes=new Map();
-    const occupe=zonesProtegees(lots,terrain), foret=c.id==='larche'?foretStura():null;
+    const occupe=zonesProtegees(lots,terrain);
     const habitat={}, normal=[0,1,0], voisin={i:-1,d:Infinity};
     for (const n of terrain.liste) {
       const herbe=n.herbeTriangles;
@@ -341,10 +326,6 @@
         const x=(V[a]+V[b]+V[d])/3, y=(V[a+1]+V[b+1]+V[d+1])/3, z=(V[a+2]+V[b+2]+V[d+2])/3;
         const ix=Math.floor(x),iz=Math.floor(z),t=bruit(ix,iz,c.graine);
         if (Number.isFinite(terrain.niveauEau) && y<terrain.niveauEau+3) continue;
-        // À Larche la couverture forestière provient de la carte ESA, indépendamment
-        // de l'axe et de la pente. Ces refus n'ont besoin d'aucune recherche routière.
-        const couvert=foret ? foret(x,z) : 0;
-        if (foret && (!(couvert>.29) || t>couvert)) continue;
         const q=interroger.dansRayon ? interroger.dansRayon(x,z,porteeAxe,voisin) : interroger(x,z,porteeAxe,true);
         if(q.i<0 || q.d<c.largeur/2+margeRoute || q.d>porteeAxe) continue;
         const s=q.i*c.pas, secteur=Math.floor(s/100);
@@ -366,13 +347,10 @@
           // Les quais et les plages restent dégagés. La garrigue et les pins habillent le flanc terrestre.
           if(s<180 || cote>-22 || y<4) continue;
         }
-        if (foret && genre==='lande' && t>couvert*.56) continue;
-        if (!foret) {
-          const richesse=site.ecologie?.echantillonner(x,z,habitat).boisement;
-          const seuilR=leger?.09:.03;
-          const prob=leger ? richesse*(genre==='lande'?.56:1) : Math.min(.92, richesse*(genre==='lande'?.85:1.55) + .22);
-          if (!(richesse>seuilR) || t>prob) continue;
-        }
+        const richesse=site.ecologie?.echantillonner(x,z,habitat).boisement;
+        const seuilR=leger?.09:.03;
+        const prob=leger ? richesse*(genre==='lande'?.56:1) : Math.min(.92, richesse*(genre==='lande'?.85:1.55) + .22);
+        if (!(richesse>seuilR) || t>prob) continue;
         const uy=V[b+1]-V[a+1],vy=V[d+1]-V[a+1];
         const dx=(uy*vz-vy*uz)/det,dz=(ux*vy-vx*uy)/det;
         const penteMax = leger ? (genre==='lande' ? .34 : .24) : (genre==='lande' ? .58 : .54);
@@ -426,5 +404,5 @@
     }
     return resultat;
   }
-  B.bosquets={zonesProtegees,foretStura,construire,serialiser,rehydrater,forme,VARIANTES};
+  B.bosquets={zonesProtegees,construire,serialiser,rehydrater,forme,VARIANTES};
 })(globalThis.BITUME=globalThis.BITUME||{});

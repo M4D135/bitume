@@ -11,7 +11,7 @@ const html=entree==='sources'?null:readFileSync(entree,'utf8');
 const scripts=html&&new Map(Array.from(html.matchAll(/<script>\n\/\/ ---- ([^\n]+) ----\n([\s\S]*?)<\/script>/g),m=>[m[1],m[2]]));
 const source=nom=>scripts?scripts.get(nom):readFileSync(racine+nom,'utf8');
 const modules=['moteur/renderer','solides-physx','circuit','couverts','circuit-raccords-data','circuit-raccords','route-sans-fin','route-sans-fin-fenetre',
-  'route-des-cimes','route-des-cimes-decor','larche-vinadio-data','larche-vinadio','larche-relief','coniferes-alpins','pietraporzio-data','argentera-data','pietraporzio','larche-vinadio-decor',
+  'route-des-cimes','route-des-cimes-decor','coniferes-alpins',
   'marseille','marseille-decor','destinations','virages','pneus','usure-pneus','chaussee','carene','botanique','ecologie','saisons','vegetation','prairie-proche','bosquets','forets','bords','baikal','batiments','lieux',
   'herbier-wasm','lagon','ovale-forges-decor','signalisation-course','decor','ambiance','faune','faune-colonies','animaux'];
 for(const f of modules){const s=source(f+'.js');if(s)runInThisContext(s,{filename:f+'.js'});}

@@ -1,4 +1,4 @@
-// Qualification complète du jalon 0.2.86 : Larche -> Vinadio (32,8 km), 6 destinations (16A-16F),
+// Qualification complète du jalon 0.2.86 : 6 destinations (16A-16F) (Larche -> Vinadio retiré le 13/12/2026),
 // aériens (hélicoptère + drones), signalisation LED, transitions de caméra, championnat, records et cache.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -7,7 +7,6 @@ import { chargerPhysX } from './helpers/physx-runtime.mjs';
 const req = createRequire(import.meta.url);
 for (const f of [
   'circuit', 'couverts', 'bords', 'batiments', 'botanique', 'lieux',
-  'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor',
   'destinations', 'aeriens', 'signalisation-course', 'camera-transition',
   'championnat', 'records', 'cache', 'decor', 'solides-physx', 'conduite', 'physique', 'course'
 ]) req('../src/' + f + '.js');
@@ -17,36 +16,7 @@ const X = await chargerPhysX();
 globalThis.FPhysX = X;
 
 try {
-  // 1. Col de Larche -> Vinadio (32,8 km, topologie ouverte, 6 couverts, 16 ponts, terrain corridor rapide, PhysX)
-  {
-    const c = B.larche.creer();
-    assert.deepEqual(B.larche.valider(c), []);
-    assert.equal(c.ouvert, true);
-    assert.equal(c.couverts.length, 6);
-    assert.equal(c.ponts.length, 16);
-    const t0 = performance.now();
-    const decor = B.decor.construire(c, { qualite: 'low', vegetation: false, organique: true });
-    const ms = performance.now() - t0;
-    assert.ok(ms < 1500, `construction décor Larche trop lente : ${ms.toFixed(1)} ms`);
-    assert.ok(decor.nappes.length > 50 && decor.lots.length > 50);
-    // Contact PhysX au départ (Col de Larche), à mi-descente (16 km) et à l'arrivée (Vinadio)
-    const world = X.createWorld({ fixedStep: 1 / 120, maxSubSteps: 1 });
-    const solids = B.solidesPhysX.installer(world, c, decor);
-    try {
-      const hit = {};
-      for (const s of [20, 8000, 16000, 26000, 32200]) {
-        const f = B.circuit.echantillon(c, s);
-        world.raycast([f.x, f.y + 2.5, f.z], [0, -1, 0], 5, { mask: 3, staticOnly: true }, hit);
-        assert.ok(hit.hit, `sol PhysX manquant sur Larche à s=${s}`);
-        const err = Math.abs((f.y + 2.5 - hit.distance) - f.y);
-        assert.ok(err < 0.25, `écart sol PhysX excessif sur Larche à s=${s}: ${err.toFixed(3)} m`);
-      }
-    } finally {
-      B.solidesPhysX.liberer(solids);
-      world.dispose();
-    }
-    console.log(`ok Larche->Vinadio (32,8 km, 6 couverts, 16 ponts, décor ${ms.toFixed(0)} ms, PhysX vérifié)`);
-  }
+  // 1. Col de Larche -> Vinadio : circuit retiré du jeu le 13/12/2026 (trop long et trop lourd, décision de David).
 
   // 2. Six destinations originales (16A-16F)
   {
@@ -119,7 +89,7 @@ try {
     assert.equal(res.nouvelleCourse, true);
     const mem = new Map();
     B.cache._setMemoryStore(mem);
-    const cle = B.cache.cleDecor('larche', 210, 'medium', 'ete', '0.2.86');
+    const cle = B.cache.cleDecor('route-des-cimes', 181, 'medium', 'ete', '0.2.86');
     assert.equal(await B.cache.ecrire(cle, { ok: 42 }), true);
     const lu = await B.cache.lire(cle);
     assert.deepEqual(lu, { ok: 42 });

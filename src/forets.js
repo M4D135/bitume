@@ -16,7 +16,7 @@
   const TYPES=['feuillu','pin','sapin','bouleau','meleze','palmier'];
   const PALETTES=[[.15,.28,.085],[.14,.24,.085],[.065,.16,.087],[.185,.30,.095],[.135,.26,.09],[.13,.31,.10]];
   const MILIEUX={
-    foret:[0,11],pacifique:[2,18],fjord:[2,10],montagne:[2,9],cimes:[2,8],larche:[2,11],
+    foret:[0,11],pacifique:[2,18],fjord:[2,10],montagne:[2,9],cimes:[2,8],
     cote:[1,8],marseille:[1,7],corail:[5,9],asie:[0,10],baikal:[4,11],ovale:[0,8],
     islande:[3,3.8],sierra:[1,5],desert:[1,3.8],ecosse:[3,5],carpates:[2,12],andes:[0,5]
   };
@@ -537,7 +537,7 @@
     const fenetre=c.sansFinFenetre;
     const troncons=(fenetre?.k0!==undefined?c.tronconsThemes||[]:[]).map((t,i)=>({
       x:B.routeSansFin.etatBord(fenetre.k0+i,c.graine).x,theme:t.theme
-    })),couvert=c.id==='larche'?B.bosquets.foretStura():null;
+    }));
     const froid=saison?.id==='hiver',voisin={i:-1,d:Infinity},leger=options.vegetationQualite==='low';
     const densite=options.vegetationQualite==='ultra'?.64:.52;
     let echeance=cadence?performance.now()+cadence.budget:Infinity;
@@ -551,7 +551,6 @@
         if(bruit(ix,iz,g+1123)>densite)continue;
         // Masses boisées et clairières cohérentes à l'échelle de plusieurs parcelles.
         if(bruit(Math.floor(x/62),Math.floor(z/62),g+617)+hasard*.35<.22)continue;
-        if(couvert&&couvert(x,z)<.23)continue;
         const coteBasse=Math.min(V[a+1],V[b+1],V[d+1]);
         if(Number.isFinite(terrain.niveauEau)&&coteBasse<terrain.niveauEau+1)continue;
         const rayon=Math.max(Math.hypot(V[a]-x,V[a+2]-z),Math.hypot(V[b]-x,V[b+2]-z),Math.hypot(V[d]-x,V[d+2]-z))+4;

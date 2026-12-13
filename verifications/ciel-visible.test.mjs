@@ -24,18 +24,16 @@ verifier('midi est entre 18 et 25 degrés dans les neuf parcours et toutes les v
   }
 });
 
-verifier('Larche et les Cimes gardent leurs directions propres sans muter le thème montagne ; c.soleil reste prioritaire', () => {
-  const cimes = ctx.circuit(5), larche = ctx.circuit(6);
-  const dCimes = ctx.theme(cimes).atmosphere.sunDirection.slice(), dLarche = ctx.theme(larche).atmosphere.sunDirection.slice();
-  assert.ok(Math.abs(orientation(dLarche).azimut - orientation(dCimes).azimut) > 30, 'deux descentes orientées différemment');
-  const fixe = [.7, .35, -.62], c = { id: 'larche', theme: 'montagne', soleil: fixe.slice() };
+verifier('les Cimes gardent leur direction sans muter le thème montagne ; c.soleil reste prioritaire', () => {
+  const cimes = ctx.circuit(5);
+  const dCimes = ctx.theme(cimes).atmosphere.sunDirection.slice();
+  const fixe = [.7, .35, -.62], c = { id: 'fenetre-montagne', theme: 'montagne', soleil: fixe.slice() };
   for (const qualite of ['low', 'medium', 'high']) for (const organique of [false, true]) {
     const resultat = ctx.theme(c, { qualite, organique });
-    egal(resultat.atmosphere.sunDirection, fixe, 'soleil fixe prioritaire même sur un identifiant Larche');
+    egal(resultat.atmosphere.sunDirection, fixe, 'soleil fixe prioritaire');
     assert.notStrictEqual(resultat.atmosphere.sunDirection, c.soleil, 'la direction de fenêtre est copiée');
     resultat.atmosphere.sunDirection[0] = -7;
     egal(c.soleil, fixe, 'une atmosphère ne peut déplacer le soleil de la fenêtre');
-    egal(ctx.theme(larche, { qualite, organique }).atmosphere.sunDirection, dLarche, 'Larche conserve son soleil');
     egal(ctx.theme(cimes, { qualite, organique }).atmosphere.sunDirection, dCimes, 'Cimes conserve son soleil');
   }
   assert.equal(copieThemes(), avant, 'aucun thème partagé modifié');

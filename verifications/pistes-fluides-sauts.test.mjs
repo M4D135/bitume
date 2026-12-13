@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 import { chargerPhysX } from './helpers/physx-runtime.mjs';
 const require = createRequire(import.meta.url);
-for (const f of ['circuit', 'couverts', 'route-des-cimes', 'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor', 'marseille',
+for (const f of ['circuit', 'couverts', 'route-des-cimes', 'marseille',
   'marseille-decor', 'circuit-raccords-data', 'circuit-raccords', 'conduite', 'degats', 'contacts', 'obstacles', 'botanique', 'ecologie',
   'saisons', 'vegetation', 'bords', 'carene', 'decor', 'meteo', 'strategie-stands', 'course', 'solides-physx', 'physique', 'route-sans-fin',
   'route-sans-fin-fenetre']) require('../src/' + f + '.js');
@@ -23,7 +23,7 @@ const JEU = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const CATALOGUE = vm.runInNewContext('(' + JEU.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1] + ')');
 const reglage = k => typeof k.sauts === 'number' ? { nombre: k.sauts } : k.sauts || null;
 function construire(k, { sauts = true } = {}) {
-  const c = k.troncons ? B.raccords.creer(k) : k.id === 'larche' ? B.larche.creer(k.graine) : k.id === 'marseille' ? B.marseille.creer(k.graine)
+  const c = k.troncons ? B.raccords.creer(k) : k.id === 'marseille' ? B.marseille.creer(k.graine)
     : B.circuit.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom, partition: k.partition });
   c.nom = k.nom;
   c.reliefAdouci = B.circuit.adoucirRelief(c);
@@ -43,11 +43,11 @@ test('jeu.js adoucit chaque circuit, puis pose les sauts du catalogue avant les 
   const b = corps.indexOf('B.bords.limites(circuits[i]');
   assert.ok(a > 0 && p > a && b > p, 'ordre attendu : adoucirRelief, poserSauts, bords');
   assert.deepEqual(Object.fromEntries(CATALOGUE.filter(k => k.sauts).map(k => [k.id, reglage(k).nombre])),
-    { 'forets-du-pacifique': 2, sierra: 1, 'nord-atlantique': 2, 'route-des-cimes': 1, larche: 3, baikal: 1 });
+    { 'forets-du-pacifique': 2, sierra: 1, 'nord-atlantique': 2, 'route-des-cimes': 1, baikal: 1 });
   controles++;
 });
 
-test('relief : hors sauts et stands, 0,4 g de crête et 0,8 g de creux au plus à la consigne de l’IA, sur les neuf circuits', () => {
+test('relief : hors sauts et stands, 0,4 g de crête et 0,8 g de creux au plus à la consigne de l’IA, sur les huit circuits', () => {
   for (const [id, c] of circuits) {
     const ds = pasDe(c), S = c.stands;
     assert.ok(c.reliefAdouci && c.reliefAdouci.residu < 1e-6, id + ' : adoucissement inachevé ' + JSON.stringify(c.reliefAdouci));
@@ -107,27 +107,6 @@ test('déterminisme : deux constructions donnent le même relief, au bit près',
         Buffer.from(b[champ].buffer, b[champ].byteOffset, b[champ].byteLength)), 0, k.id + ' : ' + champ + ' diffère');
     assert.deepEqual(a.sauts, b.sauts);
   }
-  controles++;
-});
-
-test('Descente des Freins Chauds : hors sauts, aucune marche de pente ni contre-dévers ; ponts et bouts à plat ; Float64', () => {
-  const c = circuits.get('larche'), ds = c.pas, D = B.larcheData;
-  let marches = 0, contre = 0, kvMax = 0;
-  for (let i = 1; i < c.n - 1; i++) {
-    const s = i * ds;
-    if (Math.abs(c.courbure[i]) > 1 / 300 && Math.abs(c.devers[i]) > .0175 && c.courbure[i] * c.devers[i] < 0) contre++;
-    for (const ov of D.ouvrages) if (ov[0] === 'pont' && s >= ov[1] && s <= ov[2]) assert.ok(c.devers[i] === 0, 'dévers sur un pont à ' + Math.round(s));
-    if (s < 80 || s > c.arrivee - 40) assert.ok(c.devers[i] === 0, 'dévers en bout de route à ' + Math.round(s));
-    if (dansSaut(c, s - ds) || dansSaut(c, s + ds)) continue;
-    const saut = Math.abs((c.y[i + 1] - c.y[i]) - (c.y[i] - c.y[i - 1])) / ds;
-    if (saut > .02) marches++;
-    kvMax = Math.max(kvMax, saut / ds);
-  }
-  assert.equal(marches, 0, 'marches de pente de plus de 2 %');
-  assert.equal(contre, 0, 'contre-dévers de plus de 1°');
-  assert.ok(kvMax < .006, 'courbure verticale ' + kvMax);
-  for (const champ of ['x', 'z', 'cap', 'courbure', 'pente', 'devers']) assert.ok(c[champ] instanceof Float64Array, champ + ' en Float64Array');
-  assert.deepEqual(B.larche.valider(c), []);
   controles++;
 });
 
@@ -316,5 +295,5 @@ test('PhysX : sur la Route sans fin, la F1 lancée à 310 km/h vole à la crête
     assert.equal(horsPiste, 0, 'sortie de la chaussée après le saut');
   } finally { B.physique.liberer(co); B.meteo.actuel = avant; }
   controles++;
-  console.log(controles + ' contrôles des pistes fluides et des sauts réussis ; ' + [...circuits.values()].reduce((n, c) => n + (c.sauts || []).length, 0) + ' sauts sur six circuits.');
+  console.log(controles + ' contrôles des pistes fluides et des sauts réussis ; ' + [...circuits.values()].reduce((n, c) => n + (c.sauts || []).length, 0) + ' sauts sur cinq circuits.');
 });

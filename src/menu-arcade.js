@@ -13,7 +13,6 @@
     ovale:    { bg0:'#09302e', bg1:'#051918', halo:'#34c6b7', grid:'#185052', accent:'#ffcd72' },
     corail:   { bg0:'#06152a', bg1:'#020a18', halo:'#00b4d8', grid:'#083050', accent:'#48cae4' },
     montagne: { bg0:'#0c1520', bg1:'#050a10', halo:'#7ec8e3', grid:'#1a3050', accent:'#a8dadc' },
-    larche:   { bg0:'#0b1422', bg1:'#040912', halo:'#6db3f2', grid:'#162d4a', accent:'#90caf9' },
     andes:    { bg0:'#0a1220', bg1:'#040810', halo:'#5b9bd5', grid:'#142840', accent:'#82b1ff' },
     islande:  { bg0:'#1a0a0a', bg1:'#0d0404', halo:'#ff4500', grid:'#3d1515', accent:'#ff6b35' },
     desert:   { bg0:'#1f1508', bg1:'#0f0a03', halo:'#ffb347', grid:'#3d2a10', accent:'#ffd166' },

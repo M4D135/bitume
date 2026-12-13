@@ -11,6 +11,5 @@ export function creerCircuitCatalogue(B, definition) {
   require('../../src/circuit-raccords.js');
   require('../../src/route-des-cimes.js');
   require('../../src/marseille.js');
-  require('../../src/larche-vinadio.js');
   return fabrique(B, [definition], []);
 }

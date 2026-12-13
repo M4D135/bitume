@@ -292,7 +292,9 @@ verifier('deux joueurs ont chacun leur sante et leur arret', () => {
   abimer(a.degats, 0); abimer(b.degats, 0);                      // les deux sont abîmés, chacun pour soi
   placer(a, S0.sBox, S0.dBox, 4);
   placer(b, S0.debut - 60, 0, 0);
-  for (const o of course.voitures) if (o !== a && o !== b) placer(o, S0.debut - 700, 0, 0);
+  // Les voitures de l'IA partent après la sortie des stands : lancées derrière B, arrêté en piste, elles le percutaient
+  // dès que l'appui (13/12/2026) les amenait sur lui avant la fin des vingt secondes.
+  for (const o of course.voitures) if (o !== a && o !== b) placer(o, S0.fin + 300, 0, 0);
   const santeB = DG.sante(b.degats);
   assert.ok(santeB < 1, 'le second est abîmé aussi');
   const ev = [];

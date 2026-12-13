@@ -4,10 +4,10 @@ import {catalogueJeu as catalogue,creerCircuitCatalogue} from './circuit-catalog
 import {createHash} from 'node:crypto';
 import {chargerPhysX} from '../../verifications/helpers/physx-runtime.mjs';
 const require=createRequire(import.meta.url);
-for(const f of ['circuit','couverts','destinations','conduite','degats','contacts','obstacles','botanique','ecologie','saisons','vegetation','bosquets','bords','carene','larche-vinadio-decor','marseille-decor','decor','meteo','strategie-stands','course','solides-physx','physique'])require('../../src/'+f+'.js');
+for(const f of ['circuit','couverts','destinations','conduite','degats','contacts','obstacles','botanique','ecologie','saisons','vegetation','bosquets','bords','carene','marseille-decor','decor','meteo','strategie-stands','course','solides-physx','physique'])require('../../src/'+f+'.js');
 const B=globalThis.BITUME, X=globalThis.FPhysX=await chargerPhysX(),DT=1/120;
 const ids=(process.env.CIRCUITS||'baikal').split(','), duree=+(process.env.DUREE||75), rivals=+(process.env.RIVAUX||11), out=process.env.RAPPORT||'/tmp/bitume-physx-courses.json';
-const sourceFiles=['src/jeu.js','src/circuit.js','src/circuit-raccords.js','src/route-des-cimes.js','src/marseille.js','src/larche-vinadio.js','src/larche-vinadio-data.js','src/physique.js','src/conduite.js','src/course.js','src/solides-physx.js','src/decor.js','src/traces.js','src/bords.js','src/chaussee.js','tools/qualification/physx-courses.mjs'];
+const sourceFiles=['src/jeu.js','src/circuit.js','src/circuit-raccords.js','src/route-des-cimes.js','src/marseille.js','src/physique.js','src/conduite.js','src/course.js','src/solides-physx.js','src/decor.js','src/traces.js','src/bords.js','src/chaussee.js','tools/qualification/physx-courses.mjs'];
 const sourceHashes=Object.fromEntries(sourceFiles.map(p=>[p,createHash('sha256').update(readFileSync(new URL('../../'+p,import.meta.url))).digest('hex')]));
 const adapterPath=process.env.BITUME_PHYSX_ADAPTER||new URL('../../src/ferro/physx.js',import.meta.url);
 const report={backend:X.status(),dt:DT,duree,sourceHashes,adapterSHA256:createHash('sha256').update(readFileSync(adapterPath)).digest('hex'),resultats:[]};

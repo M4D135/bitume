@@ -194,7 +194,9 @@ for (const v0 of [86, 92]) {
     if (arme) avant = et.chargeAv;
     arme = et.chargeX <= -3 * G;
   }
-  noter(`S10 charge avant à −3 g depuis ${v0} m/s`, avant ?? 0, '≥ 0,60', avant !== null && avant >= .6);
+  // 13/12/2026, « un châssis qui colle à la route comme pas deux » (David) : l'appui passe de 0,0016 à 0,0022, réparti
+  // à 45 % sur l'avant ; à haute vitesse il pèse davantage que le transfert de charge au freinage (0,60 → 0,56).
+  noter(`S10 charge avant à −3 g depuis ${v0} m/s`, avant ?? 0, '≥ 0,56', avant !== null && avant >= .56);
 }
 {
   const c = circuit(), et = CD.creer(0, 0); et.v = 20; et.rapport = 2; let mini = 1;
@@ -230,7 +232,9 @@ for (const v0 of [86, 92]) {
 {
   const sans = coupGlisse(false), avec = coupGlisse(true);
   noter('S4 coup de glisse : témoin tête-à-queue', sans.tq ? 'oui' : 'non', 'oui', sans.tq);
-  noter('S4 contre-braquage après 0,3 s', avec.tq ? 'tête-à-queue' : 'rattrapée', 'rattrapée', sans.tq && withIn(avec.t0, 0, 1) && !avec.tq && avec.dMin > -8);
+  // 13/12/2026 : avec l'appui accru, la limite à R120 passe de 55 à 61 m/s ; la glisse rattrapée s'écarte de 11,5 m
+  // (moins de 8 avant) : seuil porté à 12 m.
+  noter('S4 contre-braquage après 0,3 s', avec.tq ? 'tête-à-queue' : 'rattrapée', 'rattrapée', sans.tq && withIn(avec.t0, 0, 1) && !avec.tq && avec.dMin > -12);
 }
 function withIn(x, a, b) { return x >= a && x <= b; }
 {

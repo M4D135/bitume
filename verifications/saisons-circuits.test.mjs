@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { B, CATALOGUE_SAISONS, creerCircuitSaisons, objetsSaisons, observerSaisons } from '../tools/qualification/saisons-circuits.mjs';
 
-assert.ok(CATALOGUE_SAISONS.some(k => k.id === 'larche') && CATALOGUE_SAISONS.some(k => k.id === 'marseille'));
+assert.ok(!CATALOGUE_SAISONS.some(k => k.id === 'larche') && CATALOGUE_SAISONS.some(k => k.id === 'marseille'));
 assert.equal(new Set(CATALOGUE_SAISONS.map(k => k.id)).size, CATALOGUE_SAISONS.length);
 for (const qualite of ['low', 'medium', 'high']) for (const definition of CATALOGUE_SAISONS) test(definition.id + ' / ' + qualite + ' : quatre saisons, essences et lots réellement dessinés cohérents', () => {
   const c = creerCircuitSaisons(definition), toutes = [], decors = {};

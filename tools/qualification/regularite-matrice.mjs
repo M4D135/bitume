@@ -28,7 +28,6 @@ for(const c of catalogueJeu) {
 }
 lots.push({id:'etalons',serie:[
   {circuit:'route-des-cimes',voiture:'205',meteo:'pluie',saison:'hiver',qualite:'medium',depart:2100},
-  {circuit:'larche',voiture:'f1',meteo:'variable',saison:'ete',qualite:'low',depart:1800},
   {circuit:'sans-fin',voiture:'205',meteo:'soleil',saison:'ete',qualite:'low',depart:0},
   {circuit:'sans-fin',voiture:'f1',meteo:'soleil',saison:'ete',qualite:'medium',depart:0},
 ].map(o=>({...o,chauffe:2,duree:Math.max(15,duree)}))});

@@ -24,7 +24,6 @@ export const POSITIONS_CIEL = Object.freeze([
   { id: 'sierra', positions: [3190, 4030, 4490] },
   { id: 'nord-atlantique', positions: [9730, 5800, 9420] },
   { id: 'route-des-cimes', positions: [3720, 690, 1050] },
-  { id: 'larche', positions: [17820, 28780, 19360] },
   { id: 'baikal', positions: [4760, 5070] },
   { id: 'ovale-des-forges', positions: [620, 660] },
 ]);

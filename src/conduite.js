@@ -29,8 +29,12 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
     // châssis : monoplace de 1990, pilote et essence compris
     masse: 600, empattement: 2.85, repartition: 0.44, hauteurCG: 0.33, voie: 1.75, giration: 1.30,
     roulisAvant: 0.54, chargeTau: 0.062,
-    // air : appui (m/s² par (m/s)²), part de l'appui sur l'avant, traînée, roulement, aspiration
-    aero: 0.0016, aeroAvant: 0.45, coeffTrainee: 0.00059, roulement: 0.25, aspirationMax: 0.35,
+    // air : appui (m/s² par (m/s)²), part de l'appui sur l'avant, traînée, roulement, aspiration. David, 13/12/2026 :
+    // « un châssis qui colle à la route comme pas deux » : appui porté de 0,0016 à 0,0022, soit +14 % d'adhérence en
+    // virage à 60 m/s et +19 % à 80 m/s. L'adhérence de base des pneus ne change pas : relevée à 1,78, elle provoquait
+    // un carambolage au départ sous la pluie (determinisme-simulation) ; survirage au gaz, dérive au bouton et
+    // tête-à-queue d'une forte glisse provoquée restent. La loi de vitesse de l'IA (circuit.js) ne change pas.
+    aero: 0.0022, aeroAvant: 0.45, coeffTrainee: 0.00059, roulement: 0.25, aspirationMax: 0.35,
     // pneus : adhérence au pic, sensibilité à la charge, dérive au pic, retombée après le pic (plus basse et plus
     // étalée à l'arrière)
     muPiste: 1.72, muVibreur: 1.58, muHerbe: 0.94, sensibilite: 0.06, chargeNominale: 1500, gripArriere: 1.08,

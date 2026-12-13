@@ -44,7 +44,7 @@ export function chargerCiel(racine = RACINE) {
   racine = path.resolve(racine);
   // Une racine par processus : les modules du jeu exposent les mêmes globaux que dans la page assemblée.
   for (const nom of ['ferro/render-shared', 'ferro/webgpu-shaders', 'circuit', 'circuit-raccords',
-    'route-des-cimes', 'larche-vinadio', 'marseille', 'destinations', 'decor', 'route-sans-fin',
+    'route-des-cimes', 'marseille', 'destinations', 'decor', 'route-sans-fin',
     'route-sans-fin-fenetre', 'ambiance', 'carene', 'main', 'ferro/vehicle-dynamics',
     'usure-pneus', 'pneus', 'conduite', 'voiture']) require(path.join(racine, 'src', nom + '.js'));
   const B = globalThis.BITUME, ferro = globalThis.FRender.shared;

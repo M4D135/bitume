@@ -403,7 +403,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.couve
   }
 
   function preparerStands(c) {
-    if (!c.stands && (c.ouvert && (c.id === 'larche' || c.id === 'marseille') || !c.ouvert && c.stands === null)) {
+    if (!c.stands && (c.ouvert && c.id === 'marseille' || !c.ouvert && c.stands === null)) {
       c.stands = halteEnLigne(c);
     }
     const S=c.stands, w=c.largeur/2;

@@ -55,8 +55,6 @@ jobs:
             cas: route-nord-atlantique,trace-nord-atlantique,lieu-nord-atlantique
           - groupe: route-des-cimes
             cas: route-route-des-cimes,trace-route-des-cimes,lieu-route-des-cimes
-          - groupe: larche
-            cas: route-larche,trace-larche,lieu-larche
           - groupe: baikal
             cas: route-baikal,trace-baikal,lieu-baikal
           - groupe: ovale-des-forges

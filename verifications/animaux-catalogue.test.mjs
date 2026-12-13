@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 const require = createRequire(import.meta.url);
-for (const f of ['moteur/renderer', 'circuit', 'couverts', 'route-des-cimes', 'route-des-cimes-decor', 'larche-vinadio-data', 'larche-vinadio', 'larche-vinadio-decor', 'marseille', 'marseille-decor', 'destinations', 'carene', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bords', 'baikal', 'batiments', 'lieux', 'decor', 'ambiance', 'animaux']) require('../src/' + f + '.js');
+for (const f of ['moteur/renderer', 'circuit', 'couverts', 'route-des-cimes', 'route-des-cimes-decor', 'marseille', 'marseille-decor', 'destinations', 'carene', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bords', 'baikal', 'batiments', 'lieux', 'decor', 'ambiance', 'animaux']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, A = B.animaux;
 const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const catalogue = vm.runInNewContext(jeu.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1], { B });
 
 for (const k of catalogue) {
-  const c = k.id === 'larche' ? B.larche.creer(k.graine) : k.id === 'marseille' ? B.marseille.creer(k.graine) : B.circuit.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom, partition: k.partition });
+  const c = k.id === 'marseille' ? B.marseille.creer(k.graine) : B.circuit.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom, partition: k.partition });
   if (!c.ouvert) B.bords.limites(c, B.bords.planifier(c));
   const decor = B.decor.construire(c, { organique: true, qualite: 'low', vegetation: false, vegetationQualite: 'off', saison: 'ete' });
   const e = A.creer(c, decor, { saison: 'ete' });
@@ -32,10 +32,6 @@ for (const k of catalogue) {
   assert(e.groupes.length > 0, k.id + ' : habitat au sol');
   assert(secteurs.size >= Math.floor((fin - debut) / 1000) * .55, k.id + ' : répartition des groupes');
   assert(visibles / stations >= .18, k.id + ' : présence en vue de conduite');
-  if (k.id === 'larche') {
-    assert(e.G.N < 2500000, 'grille en corridor pour les 32 km');
-    assert(e.groupes.length >= 100, 'rencontres réparties le long de la descente');
-  }
   for (const g of e.groupes) {
     assert(g.s >= debut && g.s <= fin + c.pas);
     assert(A.praticable(e.G, g.hab, A.cellule(e.G, g.hx, g.hz), false));

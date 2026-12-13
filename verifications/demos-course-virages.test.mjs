@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 const charger = createRequire(import.meta.url);
-for (const f of ['circuit','route-des-cimes','larche-vinadio','marseille','virages','realisateur','cinema']) charger('../src/'+f+'.js');
+for (const f of ['circuit','route-des-cimes','marseille','virages','realisateur','cinema']) charger('../src/'+f+'.js');
 const B=globalThis.BITUME, source=readFileSync(new URL('../src/jeu.js',import.meta.url),'utf8');
 const catalogue=vm.runInNewContext(source.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1]);
 const cin={options:{pluie:0}};
@@ -17,7 +17,7 @@ function miseEnCourse(c,s,frein=.6,ecart=15) {
   return {co,real};
 }
 for(const k of catalogue) test(k.id+' · freinage du rival, pluie et vues du tracé',()=>{
-  const c=k.id==='larche'?B.larche.creer(k.graine):k.id==='marseille'?B.marseille.creer(k.graine):B.circuit.creer(k.graine,k);
+  const c=k.id==='marseille'?B.marseille.creer(k.graine):B.circuit.creer(k.graine,k);
   const virages=B.virages.planifier(c),v=virages.find(v=>v.sommet>150&&v.sommet<c.longueur-350);
   assert(v,'au moins un virage mesuré sur le tracé');
   const cinema=B.cinema.preparer(c,{nappes:[],lots:[],lieux:{marqueurs:[]}},null,null);

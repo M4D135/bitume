@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), racine = fileURLToPath(new URL('../../', import.meta.url));
 export const MODULES_SAISONS = ['ferro/render-shared', 'circuit', 'couverts', 'route-des-cimes', 'carene', 'botanique',
-  'ecologie', 'saisons', 'bords', 'baikal', 'batiments', 'lieux', 'destinations', 'marseille-decor', 'larche-vinadio-decor', 'route-des-cimes-decor', 'chaussee', 'virages', 'decor'];
+  'ecologie', 'saisons', 'bords', 'baikal', 'batiments', 'lieux', 'destinations', 'marseille-decor', 'route-des-cimes-decor', 'chaussee', 'virages', 'decor'];
 for (const nom of MODULES_SAISONS) require(path.join(racine, 'src', nom + '.js'));
 export const B = globalThis.BITUME;
 for (const [nom, triangles] of Object.entries(B.lieux.FORMES)) globalThis.FRender.forme(nom, triangles);

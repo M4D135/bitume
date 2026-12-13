@@ -43,16 +43,7 @@ MODULES = [
     'alertes-route.js',  # alertes de la Route sans fin : temps, checkpoint, essence, pneus, santé, chauffe (28/11)
     'route-des-cimes.js',
     'route-des-cimes-decor.js',
-    'larche-vinadio-data.js',
-    'larche-vinadio.js',
-    'larche-relief.js',
     'coniferes-alpins.js',
-    'pietraporzio-data.js',
-    'argentera-data.js',
-    'pietraporzio.js',
-    'larche-vinadio-decor.js',
-    'vinadio-place-data.js',  # vrais lieux de Vinadio relevés (BDTRE/OSM), gelés avec provenance (lot V2)
-    'vinadio-place.js',       # rendu procédural de la place et du bâti — aucun solide Physx ajouté
     'marseille.js',
     'marseille-relief-data.js',  # relief RGE ALTI de 8 m (lot marseille-relief)
     'marseille-bati-data.js',  # vrai bâti BD TOPO (IGN) le long du tracé, gelé avec provenance (lot marseille-bati)
@@ -105,7 +96,6 @@ MODULES = [
     'records.js',
     'cache.js',
     'cache-relief.js',
-    'panorama-cache.js',
     'effets-saison.js',
     'aurores.js',
     'carene.js',

@@ -30,7 +30,6 @@
       ] },
     { id: 'route-des-cimes', nom: 'Lacets de l’Aiglière', lieu: 'Grand col alpin · cirque de l’Aiglière', theme: 'montagne', graine: 181, longueur: 9697.52858032384, partition: 'route-des-cimes',
       sauts: { nombre: 1, penteMax: .1 } },
-    { id: 'larche', nom: 'Descente des Freins Chauds', lieu: 'Grand col alpin · plaquettes en surchauffe', theme: 'montagne', graine: 210, longueur: 32816.81, distanceCourse: 31851.8, ouvert: true, sauts: 3 },
     { id: 'baikal', nom: 'Circuit de la Glace Vive', lieu: 'Lac Baïkal · rives gelées et tremplin', theme: 'baikal', graine: 179, longueur: 5400, sauts: 1 },
     { id: 'ovale-des-forges', nom: 'Autodrome des Alizés', lieu: 'Caraïbes · speedway de plage, quatre virages relevés à 40°',
       theme: 'ovale', graine: 347, longueur: 1600, partition: 'ovale-des-forges' },
@@ -135,7 +134,9 @@
   // p61 : le feu réduit durablement la puissance et exige une réparation au box.
   // p64 : piste vivante (L4, lot du 9 décembre) — la trajectoire se gomme au fil de la séance,
   // adhérence par zone ; la conduite change effectivement, les records et fantômes repartent à zéro.
-  const PHYSIQUE = 'p64', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
+  // p65 : appui aérodynamique porté de 0,0016 à 0,0022 (David, 13/12/2026 : « un châssis qui colle à la route comme pas
+  // deux ») ; la voiture tient plus vite en courbe, les records et fantômes repartent à zéro.
+  const PHYSIQUE = 'p65', CLE_RECORDS = 'bitume.records.' + PHYSIQUE, CLE_FANTOME = 'bitume.fantome.' + PHYSIQUE + '.';
   const cleCircuit = i => CATALOGUE[i].id;
   const recordsLus = lireStock(CLE_RECORDS, {});
   // JSON.stringify ignore les clés nommées d'un tableau. Reprendre ses temps sous leurs
@@ -213,7 +214,6 @@
     if (!circuits[i]) {
       const k = CATALOGUE[i];
       if (k.troncons) circuits[i] = B.raccords.creer(k);
-      else if (k.id === 'larche' && B.larche) circuits[i] = B.larche.creer(k.graine);
       else if (k.id === 'marseille' && B.marseille) circuits[i] = B.marseille.creer(k.graine);
       else circuits[i] = B.circuit.creer(k.graine, { theme: k.theme, longueur: k.longueur, nom: k.nom, partition: k.partition });
       circuits[i].nom = k.nom;
@@ -507,12 +507,6 @@
       scene.horizon === v.horizon && scene.matieres === (decorEnrichi && v.veut.matieres) &&
       scene.foule === (decorEnrichi && v.foule !== false) && scene.echelleBascule === v.echelleBascule;
   }
-  function clePanorama(i, v) {
-    const k = CATALOGUE[i], version = document.querySelector('.version-jeu')?.textContent;
-    if (k.id !== 'larche' || !version) return null;
-    const options = [v.ancre, decorEnrichi, v.veut.matieres, v.vegetationQualite, v.horizon ? 'flux-1-' + v.horizon : 'flux-1'].join('/');
-    return 'panorama-v1:' + B.cache.cleDecor(k.id, k.graine, options, v.saison, version);
-  }
   // Profondeur du volume d'ombre du soleil : un point du sol au bord du carré est décalé de l'étendue × cotangente de
   // la hauteur du soleil (que FERRO tient à 7° au moins, render-shared.js, environmentInfo). Suivie au coucher
   // et au lever du cycle (rendreImage).
@@ -540,7 +534,7 @@
       etapes.return();
     }
   }
-  function installer(i, saisonDemandee, panorama, herbierWasm, cFourni, cacheRelief, progression = null, v = voeuDecor(saisonDemandee)) {
+  function installer(i, saisonDemandee, herbierWasm, cFourni, cacheRelief, progression = null, v = voeuDecor(saisonDemandee)) {
     // Le décor est bâti sur un palier « ancre » (voir « profils graphiques du menu ») : la même piste ne se
     // reconstruit pas à chaque fluctuation du gouverneur, seulement quand l'ancre ou l'enrichissement change.
     const { ancre, veut, vegetationQualite, saison } = v;
@@ -554,7 +548,6 @@
       echelleBascule: decorEnrichi ? v.echelleBascule : 1,
       decorProgressif: true,
       cacheRelief,
-      cachePanorama: panorama && panorama.cle === clePanorama(i, v) ? panorama : null,
       herbierWasm,
       qualite: ancre,
       matieres: matieresActives,
@@ -933,7 +926,7 @@
     // le tracé naît devant les joueurs et s'allonge à mesure (src/route-sans-fin-seance.js).
     const seance = sansFin ? B.routeSansFinSeance.creer({ graine: (enl ? enl.graine : graineCourse) >>> 0 }) : null;
     if (seance) B.routeSansFinSeance.avancer(seance, [0], B.routeSansFinSeance.AVANCE_FENETRE);
-    const sc = installer(i, B.saisons.normaliser(conditions.saison), null, type !== 'vitrine', seance ? seance.cPorteur : null), c = sc.c, demo = type === 'demo', auto = demo || type === 'vitrine', duo = type === 'duo' || (sansFin && !demo && joueursLocaux() >= 2);
+    const sc = installer(i, B.saisons.normaliser(conditions.saison), type !== 'vitrine', seance ? seance.cPorteur : null), c = sc.c, demo = type === 'demo', auto = demo || type === 'vitrine', duo = type === 'duo' || (sansFin && !demo && joueursLocaux() >= 2);
     if (sansFin) installerRetro();
     // Lot C : deux à quatre pilotes locaux en écran partagé (y compris en Route sans fin). La grille 2×2 vient avec le troisième joueur.
     const nbLocaux = duo ? Math.max(2, Math.min(4, joueursLocaux())) : 1;
@@ -2156,7 +2149,7 @@
     }
 
     const besoinDecor = S.cDecor !== c || S.cleStationDecor !== S.seance.cleStation;
-    const sc = besoinDecor ? installer(S.i, B.saisons.normaliser(S.conditions.saison), null, true, c, null, null, S.sc.voeuDecor) : S.sc;
+    const sc = besoinDecor ? installer(S.i, B.saisons.normaliser(S.conditions.saison), true, c, null, null, S.sc.voeuDecor) : S.sc;
     if (besoinDecor) {
       S.cDecor = c; S.sc = sc; S.cleStationDecor = S.seance.cleStation;
       installerRetro();
@@ -7253,7 +7246,6 @@
     texte($('p-resume'), resume);
     majBilanArcade();
     $('p-conditions-reel').hidden = !reel;
-    if ($('p-bdtre')) $('p-bdtre').hidden = modePrepa === 'sans-fin' || CATALOGUE[reglages.circuit].id !== 'larche';
     $('p-meteo-sources').hidden = reglages.meteoMode !== 'reel';
     $('p-actualiser-conditions').hidden = !reel && !['saison', 'moment', 'meteo'].some(n => reglages[n + 'Mode'] === 'aleatoire');
     texte($('p-actualiser-conditions'), reel ? 'Actualiser les conditions' : 'Tirer à nouveau');
@@ -7300,7 +7292,7 @@
 
   const FAMILLES_CIRCUITS = [
     { nom: 'Forêts et côtes', ids: ['forets-du-pacifique', 'marseille', 'karst-et-lagon'] },
-    { nom: 'Montagnes et cols', ids: ['route-des-cimes', 'larche'] },
+    { nom: 'Montagnes et cols', ids: ['route-des-cimes'] },
     { nom: 'Terres sauvages', ids: ['sierra', 'nord-atlantique', 'baikal'] },
     { nom: 'Speedway', ids: ['ovale-des-forges'] },
     { nom: 'Sauts', ids: ['grand-huit'] }
@@ -7342,7 +7334,7 @@
     $('o-tours').hidden = $('o-difficulte').hidden = modePrepa === 'chrono' || estSF;
     $('o-chrono').hidden = modePrepa !== 'chrono';
     const zone = $('circuits');
-    const BIOME_COULEURS = { foret: '#39ff8e', cote: '#00d4ff', marseille: '#00c8ff', montagne: '#8ee8ff', larche: '#5cd6ff', islande: '#ff6b35', desert: '#ffb84d', asie: '#ff66b2', pacifique: '#2dd4bf', baikal: '#60a5fa', fjord: '#38bdf8', carpates: '#a3e635', ecosse: '#34d399', sierra: '#fb923c', corail: '#22d3ee', andes: '#c084fc', ovale: '#4bd8ca' };
+    const BIOME_COULEURS = { foret: '#39ff8e', cote: '#00d4ff', marseille: '#00c8ff', montagne: '#8ee8ff', islande: '#ff6b35', desert: '#ffb84d', asie: '#ff66b2', pacifique: '#2dd4bf', baikal: '#60a5fa', fjord: '#38bdf8', carpates: '#a3e635', ecosse: '#34d399', sierra: '#fb923c', corail: '#22d3ee', andes: '#c084fc', ovale: '#4bd8ca' };
     const barreCat = $('p-categories');
     function familleChoisie() {
       const id = CATALOGUE[reglages.circuit].id;
@@ -7356,7 +7348,7 @@
     if (!zone.childElementCount) {
       CATALOGUE.forEach((k, i) => {
         const b = document.createElement('button');
-        const clefTheme = k.id === 'larche' ? 'larche' : k.id === 'marseille' ? 'marseille' : (k.theme || 'foret');
+        const clefTheme = k.id === 'marseille' ? 'marseille' : (k.theme || 'foret');
         b.type = 'button'; b.className = 'carte-circuit'; b.setAttribute('role', 'radio'); b.dataset.index = i; b.dataset.id = k.id; b.dataset.theme = clefTheme;
         b.style.setProperty('--biome', BIOME_COULEURS[clefTheme] || '#39ff8e');
         b.style.animationDelay = (i * 18) + 'ms';
@@ -8619,10 +8611,8 @@
     // peu de travail en vue : même scène, code déjà chaud pour ce type, rendu déjà chauffé sur cette scène, glaces
     // prêtes. Le compte exact (variantes de cette météo, taille d'image, piste mouillable) se fait une fois la séance
     // lancée : s'il manque quelque chose, le voile devient opaque avant de le faire.
-    const cle = aBatir && CATALOGUE[i].id === 'larche' && B.cache?.disponible() && clePanorama(i, voeuDecor(saison));
-    const panorama = cle ? B.panoramaCache.ouvrir(cle) : null;
     const piste=CATALOGUE[i], version=document.querySelector('.version-jeu')?.textContent;
-    const relief=aBatir && type!=='sans-fin' && !o.sansFin && piste.id!=='larche' && piste.id!=='marseille' && version && B.cache?.disponible()
+    const relief=aBatir && type!=='sans-fin' && !o.sansFin && piste.id!=='marseille' && version && B.cache?.disponible()
       ? B.cacheRelief.ouvrir('grille-v1:'+B.cache.cleDecor(piste.id,piste.graine,voeuDecor(saison).ancre+'/'+Number(decorEnrichi),saison,version)) : null;
     // la démo de la Route sans fin bâtit son propre monde dans lancer : jamais de préparation légère
     let leger = !vitrine && !o.sansFin && !aBatir && (prepa.chaud.has(typeCode + ':sec') || prepa.chaud.has(typeCode + ':mouille')) && !!scene.chauffe && scene.chauffe.rendu.size > 0 && (!glaces || glacesPretes(retro.j1));
@@ -8686,8 +8676,7 @@
       // 2. Décor fixe construit par étapes ; un changement de course ou une annulation interrompt la préparation.
       await etape('decor', aBatir);
       if (aBatir) {
-        await installer(i, saison, panorama, type !== 'vitrine', null, relief, { attendre: suite, controler });
-        if (panorama?.choisi) R.cachePanorama = panorama.rapport;
+        await installer(i, saison, type !== 'vitrine', null, relief, { attendre: suite, controler });
         if (relief?.choisi) R.cacheRelief=relief.rapport;
       }
       // 3. moteur des rétroviseurs : sa copie du décor et les toiles des quatre glaces
@@ -8754,11 +8743,9 @@
       if (!leger) { if (!vitrine) tiedirVoile(S); await suite(); }
       // 11. l'écran de course, puis le fondu. Le bloc optionnel s'écrit ensuite au repos.
       const rapport = terminer();
-      if (panorama) B.panoramaCache.conserver(panorama);
       if (relief) B.cacheRelief.conserver(relief);
       return rapport;
     } catch (e) {
-      if (panorama) panorama.nappes = null;
       // l'état des vues appartient à la séance : toujours rendu ; les glaces sont communes : seulement si personne
       // d'autre ne prépare
       if (!restaure) { if (gel) rendreVues(gel); if (glacesGel && jeton === prepa.jeton) { for (const [G, pas, cote] of glacesGel) { G.pas = pas; G.cote = cote; } for (const J of ETATS_GLACES) J.vu = false; } restaure = true; }

@@ -74,7 +74,7 @@ test('une file de quatre chevrons traverse chaque raccord à chaque phase, uniqu
 });
 
 test('le défilement change les LED, le boîtier reste fixe et la préférence de mouvement réduit est respectée',()=>{
-  const c=creerCircuitSaisons(CATALOGUE_SAISONS.find(d=>d.id==='larche')), rail={p:[0,0,0],s:[8.25,.34,.07],r:[0,0,0]};
+  const c=creerCircuitSaisons(CATALOGUE_SAISONS.find(d=>d.id==='route-des-cimes')), rail={p:[0,0,0],s:[8.25,.34,.07],r:[0,0,0]};
   const etat=B.signalisationCourse.creer(c,{railsVirages:[{rail,haut:[0,1,0],s:0,cote:-1,longueur:8}]}), p=etat.panneaux[0];
   const cam=[0,1,3], loin=[0,1,40], opt={pluie:1};
   assert(image(etat,0,cam,opt).includes(p.fleche));assert.equal(p.fleche.shape,'bitume-rail-1-0-led');

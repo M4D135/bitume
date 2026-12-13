@@ -10,7 +10,7 @@
   // Il sert également à rattacher les vieux records par indice à leur piste d’origine.
   const ANCIEN_CATALOGUE = Object.freeze([
     'val-brule', 'marseille', 'corail', 'cap-sequoia', 'fjord', 'route-des-cimes',
-    'larche', 'lande-noire', 'sierra', 'brume-de-jade', 'baikal'
+    'lande-noire', 'sierra', 'brume-de-jade', 'baikal'
   ].map(id => Object.freeze({ id })));
 
   function indiceCircuit(catalogue, id, ancienIndice) {
@@ -22,13 +22,13 @@
   const SAISONS = Object.freeze({
     europe: {
       nom: "Coupe d'Europe",
-      circuits: ['forets-du-pacifique', 'marseille', 'nord-atlantique', 'route-des-cimes', 'larche'],
+      circuits: ['forets-du-pacifique', 'marseille', 'nord-atlantique', 'route-des-cimes'],
       anciensCircuits: ['val-brule', 'marseille', 'fjord', 'route-des-cimes', 'larche'],
       manches: [0, 1, 4, 5, 6]
     },
     monde: {
       nom: 'Tour du Monde',
-      circuits: ['forets-du-pacifique', 'marseille', 'karst-et-lagon', 'nord-atlantique', 'route-des-cimes', 'sierra', 'larche', 'baikal'],
+      circuits: ['forets-du-pacifique', 'marseille', 'karst-et-lagon', 'nord-atlantique', 'route-des-cimes', 'sierra', 'baikal'],
       anciensCircuits: ['val-brule', 'marseille', 'corail', 'cap-sequoia', 'fjord', 'route-des-cimes', 'sierra', 'brume-de-jade'],
       manches: [0, 1, 2, 3, 4, 5, 6, 7]
     },
@@ -165,6 +165,12 @@
           || !etat.pilotes.every(p => p && typeof p.nom === 'string' && Number.isFinite(p.points))) return null;
       if (catalogue) {
         let changement = false;
+        // Une manche à venir dont le circuit a quitté le jeu (Larche, retiré le 13/12/2026) sort du calendrier ;
+        // les manches déjà courues gardent leurs arrivées et leurs points.
+        const prevues = etat.manches.length;
+        etat.manches = etat.manches.filter((m, k) => k < etat.indexManche || indiceCircuit(catalogue, m.circuitId, m.circuitIndex) >= 0);
+        if (!etat.manches.length) return null;
+        if (etat.manches.length !== prevues) { etat.termine = etat.indexManche === etat.manches.length; changement = true; }
         // Préserver le nombre et l’ordre des manches, les arrivées et les points déjà attribués.
         for (const manche of etat.manches.slice(etat.indexManche)) {
           const i = indiceCircuit(catalogue, manche.circuitId, manche.circuitIndex);

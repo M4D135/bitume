@@ -1,7 +1,7 @@
 // Sonde : meilleurs départs (hors grille, géométrie propre) pour les captures 5bis des circuits 9 et 5.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-for (const f of ['circuit', 'couverts', 'destinations', 'conduite', 'degats', 'contacts', 'obstacles', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bosquets', 'bords', 'carene', 'larche-vinadio-decor', 'marseille-decor', 'decor', 'meteo', 'strategie-stands', 'course', 'solides-physx', 'physique']) require('/Users/david/Documents/Codex/2026-12-02/files-pasted-by-the-user-tu/work/bitume-spark-fine-x10/src/' + f + '.js');
+for (const f of ['circuit', 'couverts', 'destinations', 'conduite', 'degats', 'contacts', 'obstacles', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bosquets', 'bords', 'carene', 'marseille-decor', 'decor', 'meteo', 'strategie-stands', 'course', 'solides-physx', 'physique']) require('/Users/david/Documents/Codex/2026-12-02/files-pasted-by-the-user-tu/work/bitume-spark-fine-x10/src/' + f + '.js');
 const { catalogueJeu, creerCircuitCatalogue } = await import('/Users/david/Documents/Codex/2026-12-02/files-pasted-by-the-user-tu/work/bitume-spark-fine-x10/tools/qualification/circuit-catalogue.mjs');
 const B = globalThis.BITUME;
 for (const id of ['grand-huit', 'route-des-cimes']) {

@@ -78,8 +78,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const h = hauteur * Math.PI / 180, a = azimut * Math.PI / 180;
     return [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
   }
-  // La descente de Larche regarde à l'opposé des Lacets de l'Aiglière, bien que leur thème soit commun.
-  const SOLEIL_LARCHE = Object.freeze(directionSoleil(18, 100));
   const THEMES = {
     ovale: B.ovaleForgesDecor?.theme,
     foret: {
@@ -694,7 +692,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           let pa = premA[b];
           if (pa >= 0 && !(c.croisement && Math.abs(f.s - c.pas/2 - c.croisement.haut) < 10)
             && !(B.cimesDecor && B.cimesDecor.couperAccotement(c, f.s - c.pas / 2, type))
-            && !(B.larcheDecor && B.larcheDecor.couperAccotement(c, f.s - c.pas / 2, type))
             && !(B.marseilleDecor && B.marseilleDecor.couperAccotement(c, f.s - c.pas / 2, type))) {
             let pb = premB[b];
             // La rangée est partagée entre sections, mais une bordure peinte s'arrête au joint.
@@ -947,10 +944,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     const modeHorizon = horizonMode || (decorCinema ? 'couloir' : 'complet');
     const etendu = modeHorizon === 'etendu';
-    if (B.larcheDecor) {
-      const vallee = B.larcheDecor.terrain(c, th, interroger, { saison, cachePanorama, corridor, decorCinema, neigeVolume, horizon: modeHorizon }, ecologie, organique);
-      if (vallee) return vallee;
-    }
     if (B.marseilleDecor) {
       const coteMarseille = B.marseilleDecor.terrain(c, th, interroger, (decorCinema || neigeVolume || horizonMode) ? { saison, decorCinema, neigeVolume, horizon: modeHorizon } : g, ecologie, organique);
       if (coteMarseille) return coteMarseille;
@@ -2710,10 +2703,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const qualiteArbres = palierArbres === 'ultra' ? 'high' : normaliserQualite(palierArbres);
     const organique = options.organique === true && !!B.lieux;
     const thBrut = organique ? appliquerPalettePhoto(baseTheme, c.theme) : Object.assign({}, baseTheme);
-    // Route sans fin : son soleil fixe reste prioritaire, relief et carte d'ombre compris. Larche a son propre
-    // azimut, choisi sur la descente réelle ; les autres circuits gardent celui de leur thème. Aucun thème partagé
-    // n'est modifié, y compris quand Larche et les Cimes se succèdent dans la démo.
-    const soleil = Array.isArray(c.soleil) ? c.soleil : c.id === 'larche' ? SOLEIL_LARCHE : null;
+    // Route sans fin : son soleil fixe reste prioritaire, relief et carte d'ombre compris ; les autres circuits
+    // gardent celui de leur thème. Aucun thème partagé n'est modifié.
+    const soleil = Array.isArray(c.soleil) ? c.soleil : null;
     const th = soleil && thBrut.atmosphere
       ? Object.assign({}, thBrut, { atmosphere: Object.assign({}, thBrut.atmosphere, { sunDirection: soleil.slice(0, 3) }) })
       : thBrut;
@@ -3720,8 +3712,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       if (casesArbres) rangerArbre(objets, loin, x, z);
     }
     const lieuxCimes = B.cimesDecor && B.cimesDecor.poser(c, { terrain, limites: lim, qualite, saison, ajouter, decorCinema, pierresProcedurales });
-    const lieuxLarche = B.larcheDecor && B.larcheDecor.poser(c, { terrain, limites: lim, qualite, qualiteArbres, saison, ajouter, ajouterArbre: ajouterArbreLocal, decorCinema, neigeVolume,
-      decorProgressif: options.decorProgressif, basculeDetail: qualite === 'low' && organique ? 280 : 520 });
     const lieuxMarseille = B.marseilleDecor && B.marseilleDecor.poser(c, { terrain, limites: lim, qualite, qualiteArbres, saison, ajouter, ajouterArbre: ajouterArbreLocal, decorCinema });
     terrain.nappesRoute = nappes;
     const outilsLieux = { terrain, limites: lim, interroger, qualite, saison, ajouter, th, pontFjord };
@@ -3747,9 +3737,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       });
     }
     let lieuxEmblematiques = ovale ? ovale.poser(c,terrain,lim,interroger,ajouter,amenagement) : organique && !estMarseille ? poserParPaysage(B.lieux) : null;
-    if (lieuxLarche && lieuxLarche.marqueurs && lieuxLarche.marqueurs.length) {
-      lieuxEmblematiques = Object.assign({}, lieuxEmblematiques || {}, { marqueurs: lieuxLarche.marqueurs });
-    } else if (lieuxMarseille && lieuxMarseille.marqueurs && lieuxMarseille.marqueurs.length) {
+    if (lieuxMarseille && lieuxMarseille.marqueurs && lieuxMarseille.marqueurs.length) {
       lieuxEmblematiques = Object.assign({}, lieuxEmblematiques || {}, { marqueurs: lieuxMarseille.marqueurs });
     } else if (lieuxDest && lieuxDest.marqueurs && lieuxDest.marqueurs.length) {
       lieuxEmblematiques = Object.assign({}, lieuxEmblematiques || {}, { marqueurs: portionsLieux ? [...(lieuxEmblematiques?.marqueurs || []), ...lieuxDest.marqueurs] : lieuxDest.marqueurs });
@@ -3843,7 +3831,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       return objets.length === l.objets.length && loin.length === (l.loin || []).length ? l : {...l, objets, loin};
     });
     const ciel = c.sansFinFenetre ? Object.assign({}, (THEMES[themeReference] || B.destinations?.THEMES?.[themeReference] || th).atmosphere, { sunDirection: soleil }) : th.atmosphere;
-    const atmosphereBase = Object.assign({ outdoorZones: [{ x: 0, z: 0, w: 1e7, d: 1e7 }] }, ciel, estMarseille ? { fogDensity: .00046 } : c.id === 'larche' ? { fogDensity: .00022 } : null);
+    const atmosphereBase = Object.assign({ outdoorZones: [{ x: 0, z: 0, w: 1e7, d: 1e7 }] }, ciel, estMarseille ? { fogDensity: .00046 } : null);
     const atmosphere = saison ? B.saisons.atmosphere(saison, atmosphereBase) : atmosphereBase;
     // enceinte : portion de la ligne droite bordée de tribunes et de stands (abscisses comptées depuis la ligne) ; une
     // caméra de bord de piste s'y place devant eux, pas derrière la glissière où elle serait dans les gradins.
@@ -3995,7 +3983,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // Les solides PhysX et l'herbier conservent leurs listes ; aucune instance de
     // bosquet n'entre dans les collisions, ni dans les masques de la prairie.
     if (bosquets.length) decor.lots = decor.lots.concat(bosquets);
-    if (lieuxLarche?.lotsDetail?.length) decor.lots = decor.lots.concat(lieuxLarche.lotsDetail);
     // Décor de saison : lot additif jamais en collision ni dans l'herbier ; vide sans saison explicite,
     // donc les oracles historiques et les budgets de construction ne le voient pas.
     const saLots = lotsSaison(c, options, terrain, interroger, w, saison, qualite, obstacles, amenagement);

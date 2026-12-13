@@ -6,14 +6,13 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 for (const n of ['ferro/render-shared', 'graphismes', 'circuit', 'carene', 'ecologie', 'saisons',
   'vegetation', 'botanique', 'chaussee', 'virages', 'baikal', 'bords', 'batiments', 'destinations',
-  'route-des-cimes', 'route-des-cimes-decor', 'larche-vinadio', 'larche-vinadio-decor', 'decor', 'detail-peripherique']) require('../src/'+n+'.js');
+  'route-des-cimes', 'route-des-cimes-decor', 'decor', 'detail-peripherique']) require('../src/'+n+'.js');
 const B = globalThis.BITUME, R = globalThis.FRender.shared, D = B.detailPeripherique;
 const formes = R.geometry(false).ranges;
 const epreuves = [
   ['Val-Brûlé', () => B.circuit.creer(11,{theme:'foret',longueur:4200})],
   ['Cap-Séquoia', () => B.circuit.creer(157,{theme:'pacifique',longueur:5200})],
-  ['Route-des-Cimes', () => B.circuit.creer(181,{theme:'montagne',longueur:9697.52858032384,partition:'route-des-cimes'})],
-  ['Larche', () => B.larche.creer(210)]
+  ['Route-des-Cimes', () => B.circuit.creer(181,{theme:'montagne',longueur:9697.52858032384,partition:'route-des-cimes'})]
 ];
 function cout(objets) {
   let triangles = 0;

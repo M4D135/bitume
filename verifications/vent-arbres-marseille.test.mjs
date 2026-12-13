@@ -11,8 +11,8 @@ const require = createRequire(import.meta.url);
 
 for (const f of [
   'moteur/renderer', 'ferro/webgpu-shaders', 'circuit', 'couverts',
-  'route-des-cimes', 'route-des-cimes-decor', 'larche-vinadio-data',
-  'larche-vinadio', 'larche-vinadio-decor', 'marseille', 'marseille-decor',
+  'route-des-cimes', 'route-des-cimes-decor', 
+  'marseille', 'marseille-decor',
   'destinations', 'carene', 'botanique', 'ecologie', 'saisons', 'vegetation',
   'bords', 'baikal', 'batiments', 'lieux', 'decor'
 ]) require(path.join(racine, 'src', f + '.js'));

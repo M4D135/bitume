@@ -17,14 +17,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { controlerJeu, controlerStand } from './smoke-jeu.mjs';
-import { controlerCachePanorama } from './controle-cache-panorama.mjs';
 import { controlerCacheLRU } from './qualification/cache-lru.mjs';
 import { installerPassageDetectionBanc, releverDetectionBanc, releverProfilBanc } from './qualification/banc-detection.mjs';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const url = args.url;
-if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke|cache-panorama] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader] [--fenetre oui|non] [--cpu facteur CDP] [--mode regularite --serie tableau-JSON]'); process.exit(2); }
+if (!url) { console.error('usage : banc-navigateur.mjs --url <page> [--mode banc|course|crash|stand|smoke] [--duree 20] [--qualite high] [--circuit 0] [--graine 17017] [--meteo sec|pluie] [--partie solo|duo] [--decor reference|enrichi] [--chauffe 1] [--taille 1390,1295] [--overlay oui] [--capture fichier.png] [--chrome binaire] [--attendre 20000] [--detection oui] [--angle native|swiftshader] [--fenetre oui|non] [--cpu facteur CDP] [--mode regularite --serie tableau-JSON]'); process.exit(2); }
 if (Object.hasOwn(args, 'fenetre') && !['oui', 'non'].includes(args.fenetre)) {
   console.error('--fenetre attend oui ou non'); process.exit(2);
 }
@@ -313,37 +312,6 @@ try {
       throw Error('Relief non reproduit : '+JSON.stringify(rapport.cacheRelief));
   } else if (mode === 'cache-lru') {
     rapport.cacheLRU = await evaluer(`(${controlerCacheLRU.toString()})()`);
-  } else if (mode === 'endurance-larche') {
-    // Enregistrer les nouvelles images principales (pas seulement les callbacks rAF).
-    const compteur = readFileSync(new URL('../docs/reprise/rapports/LARCHE-ENDURANCE-2026-11-22/Compteur-de-rendus.js',import.meta.url),'utf8');
-    if(args.cadence && !['auto','ecran','60','30','120'].includes(args.cadence))throw Error('Cadence invalide');
-    if(args.cadence)await evaluer(`document.querySelector('input[name="cadence"][value="${args.cadence}"]').click();true`);
-    rapport.referenceEffective=await evaluer(`BITUME_JEU.reference({...${JSON.stringify(referenceJeu)},circuit:BITUME_JEU.CATALOGUE.findIndex(c=>c.id==='larche'),depart:0,meteo:'pluie',qualite:'high',vue:'cockpit',retro:'oui'})`);
-    rapport.cadenceInitiale=await evaluer('BITUME_JEU.cadence.mode');
-    if(args.cadence && rapport.cadenceInitiale!==args.cadence)throw Error('Cadence non appliquée');
-    await evaluer(compteur);
-    let dernierKm=-1, maxi=-1, progres=Date.now();
-    for(;;) {
-      await dormir(5000);
-      const etat=await evaluer('recuDescente.etat()');
-      if(etat.kmRoute!==null && etat.kmRoute>maxi+.015){maxi=etat.kmRoute;progres=Date.now();}
-      const km=Math.floor(etat.kmRoute ?? -1);
-      if(km>dernierKm && args.sortie){
-        const precedent=km>0?await evaluer(`recuDescente.troncon(${km-1})`):null;
-        const cadence=await evaluer('BITUME_JEU.cadence');
-        (rapport.kilometres ||= []).push({etat,precedent,cadence});
-        writeFileSync(args.sortie+'.progress.json',JSON.stringify(rapport.kilometres)); dernierKm=km;
-      }
-      if(etat.fin || Date.now()-progres>90000){
-        rapport.dernierEtat=await evaluer(`(() => {const J=BITUME_JEU,S=J.session,c=S?.course,e=c?.joueur?.etat;return {
-          ecran:J.ecran,cache:document.hidden,phase:c?.phase,circuit:c?.c.id,vitesse:e?.v,abscisse:e?.s,
-          fini:c?.joueur?.fini,abandon:c?.joueur?.abandon,horloge:c?.horloge,compteur:recuDescente.etat()
-        };})()`);
-        rapport.endurance=await evaluer('recuDescente.fin()');
-        if(!etat.fin?.termine || etat.pertes || etat.erreurs) throw new Error('Descente incomplète ou conditions perdues : '+JSON.stringify(etat));
-        break;
-      }
-    }
   } else if (mode === 'sans-fin') {
     // Route sans fin en temps réel, voiture du joueur à l'ordinateur jusqu'à --distance m (3 500 par défaut) :
     // décors bâtis sur le fil principal après le départ, images de plus de 25 ms et leur abscisse absolue.
@@ -396,8 +364,6 @@ try {
       return r;
     })()`);
     rapport.limites.push('Route sans fin pilotée par l ordinateur ; les images de plus de 25 ms sont relevées avec leur abscisse absolue.');
-  } else if (mode === 'cache-panorama') {
-    rapport.cachePanorama = await controlerCachePanorama(evaluer, envoyer, attendre);
   } else if (mode === 'stand') {
     Object.assign(rapport, await controlerStand(evaluer, images, referenceJeu));
     rapport.limites.push('Stand contrôlé par avancement explicite au pas fixe : aucun FPS de ce parcours ne qualifie le temps réel.');

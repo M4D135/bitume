@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const require = createRequire(import.meta.url);
-require('../src/circuit.js'); require('../src/route-des-cimes.js'); require('../src/larche-vinadio-data.js'); require('../src/larche-vinadio.js'); require('../src/marseille.js'); require('../src/destinations.js'); require('../src/menu-arcade.js');
+require('../src/circuit.js'); require('../src/route-des-cimes.js'); require('../src/marseille.js'); require('../src/destinations.js'); require('../src/menu-arcade.js');
 const B = globalThis.BITUME, A = B.menuArcade;
 const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
 const catalogue = vm.runInNewContext('(' + jeu.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1] + ')', { B });
@@ -14,7 +14,7 @@ const proche = (a, b, precision = 1e-9) => assert.ok(Math.abs(a - b) < precision
 const petit = () => ({ n: 4, x: [0, 80, 80, 0], y: [5, 15, 25, 10], z: [0, 0, 60, 60], longueur: 280 });
 
 verifier('le catalogue entier conserve ses vrais XYZ, son départ et une seule échelle métrique', () => {
-  assert.equal(catalogue.length, 10);
+  assert.equal(catalogue.length, 9);   // Larche retiré le 13/12/2026
   // l'aperçu parcourt les familles bout à bout (‹ ›, molette, glisser) : chaque circuit y figure une fois et une seule
   const familles = vm.runInNewContext('(' + jeu.match(/const FAMILLES_CIRCUITS = (\[[\s\S]*?\n  \]);/)[1] + ')');
   const ordre = familles.flatMap(f => f.ids);
@@ -305,9 +305,10 @@ verifier('aperçu : ‹ ›, molette (180 ms de calme), glisser et toucher une m
   assert.equal(t.canvas.listeners.get('wheel')?.size || 0, 0);
 });
 
-verifier('Larche et Marseille : les cartes et leurs distances s’arrêtent sur la ligne de course', () => {
+verifier('Marseille, parcours ouvert : la carte et sa distance s’arrêtent sur la ligne de course', () => {
+  assert.equal(catalogue.filter(k => k.ouvert).map(k => k.id).join(), 'marseille');
   for (const k of catalogue.filter(k => k.ouvert)) {
-    const c = (k.id === 'larche' ? B.larche : B.marseille).creer(k.graine);
+    const c = B.marseille.creer(k.graine);
     const trace = A.parcoursChronometre(c);
     assert.equal(A.parcoursChronometre(c), trace);
     assert.equal(k.distanceCourse, c.arrivee - c.depart);

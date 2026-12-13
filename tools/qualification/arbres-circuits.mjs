@@ -35,10 +35,10 @@ async function ouvrir(){
   await attendreDemarrage(x=>page.evaluate(x),180000);
   return page;
 }
-const liste=['forets-du-pacifique','marseille','karst-et-lagon','sierra','nord-atlantique','route-des-cimes','larche','baikal','ovale-des-forges','grand-huit','sans-fin'];
+const liste=['forets-du-pacifique','marseille','karst-et-lagon','sierra','nord-atlantique','route-des-cimes','baikal','ovale-des-forges','grand-huit','sans-fin'];
 function choisir({id,ancien,famille}){
   const J=BITUME_JEU,B=BITUME,S=J.session,c=S.c,d=S.sc.decor;
-  const preference=famille||{'forets-du-pacifique':'feuillu','marseille':'pin','karst-et-lagon':'feuillu','sierra':'pin','nord-atlantique':'conifere','route-des-cimes':'conifere','larche':'alpin','baikal':'conifere','ovale-des-forges':'palmes','grand-huit':'feuillu','sans-fin':'feuillu'}[id];
+  const preference=famille||{'forets-du-pacifique':'feuillu','marseille':'pin','karst-et-lagon':'feuillu','sierra':'pin','nord-atlantique':'conifere','route-des-cimes':'conifere','baikal':'conifere','ovale-des-forges':'palmes','grand-huit':'feuillu','sans-fin':'feuillu'}[id];
   const disponibles=[];
   for(const l of (d.lotsHerbier||d.lots))for(const o of (l.objets||[])){
     const nom=o.shape;if(typeof nom!=='string')continue;
