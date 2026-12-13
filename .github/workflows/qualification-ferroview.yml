@@ -72,6 +72,10 @@ jobs:
     needs: assemblage
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        presentation: [swiftshader-headless, swiftshader-vulkan-blit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,6 +96,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ferroview-browser" --no-save --ignore-scripts playwright@1.62.1
           python -m pip install Pillow
           google-chrome --version > qualification-ferroview/NAVIGATEUR.txt
+      - name: Préparer l'affichage logiciel en fenêtre
+        if: matrix.presentation == 'swiftshader-vulkan-blit'
+        shell: bash
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
       - name: Construire et vérifier les commandes
         shell: bash
         run: |
@@ -108,9 +118,19 @@ jobs:
         shell: bash
         env:
           NODE_PATH: ${{ runner.temp }}/ferroview-browser/node_modules
+          DEBUG: pw:browser
+          FV_PRESENTATION: ${{ matrix.presentation }}
         run: |
           set -euo pipefail
-          node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader
+          commande=(node tools/qualification/ferroview-captures.mjs --html "$GITHUB_WORKSPACE/dist/bitume.html" --sortie "$GITHUB_WORKSPACE/qualification-ferroview/captures" --chrome /usr/bin/google-chrome --backend swiftshader)
+          if test "$FV_PRESENTATION" = 'swiftshader-vulkan-blit'; then
+            # Même pile que la qualification lumière/bords ; la mire est un
+            # contrôle indépendant de la présentation, jamais une image du jeu.
+            xvfb-run -a node tools/qualification/webgpu-presentation.mjs --chrome /usr/bin/google-chrome --sortie qualification-ferroview/mire --configuration swiftshader-vulkan-blit
+            xvfb-run -a "${commande[@]}" --headless false --gpu-watchdog false --presentation swiftshader-vulkan-blit 2>&1 | tee qualification-ferroview/navigateur.log
+          else
+            "${commande[@]}" 2>&1 | tee qualification-ferroview/navigateur.log
+          fi
       - name: Comparer sans masque ni tolérance
         if: ${{ !cancelled() }}
         shell: bash
@@ -121,7 +141,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bitume-ferroview-${{ needs.assemblage.outputs.commit }}
+          name: bitume-ferroview-${{ needs.assemblage.outputs.commit }}-${{ matrix.presentation }}
           path: qualification-ferroview/
           if-no-files-found: error
           retention-days: 14

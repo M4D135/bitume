@@ -9,6 +9,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { argumentsWebGPU } from '../diagnostic-webgpu.mjs';
+import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
 const ECRANS = ['accueil', 'circuit', 'pilotage', 'conditions', 'pause'];
 const TAILLE = { width: 1672, height: 941 };
@@ -16,6 +17,10 @@ const AIDE = `Capturer les cinq états approuvés de Bitume FerroView dans un co
 Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.html --sortie /tmp/captures-fv
   --chrome /usr/bin/chromium       exécutable Chromium (défaut : /usr/bin/chromium)
   --backend swiftshader           native, vulkan-mesa ou swiftshader ; défaut : swiftshader
+  --presentation CONFIG          configuration de présentation explicite ; remplace les flags backend
+                                 native, vulkan-mesa-blit, swiftshader-standard, swiftshader-vulkan-blit
+  --headless true                 true ou false ; false exige un affichage (par exemple Xvfb)
+  --gpu-watchdog true             true ou false ; false ajoute --disable-gpu-watchdog pour diagnostic logiciel
   --screens accueil,circuit,...   sous-ensemble ; rapport toujours déclaré partiel
   --timeout 120000                délai maximal par chargement, en millisecondes
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
@@ -24,8 +29,8 @@ Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion d
 Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 2 : arguments invalides.`;
 
 function argumentsCli(argv) {
-  const options = { chrome: '/usr/bin/chromium', backend: 'swiftshader', screens: ECRANS, timeout: 120000, reducedMotion: 'reduce' };
-  const correspondance = { '--html': 'html', '--sortie': 'sortie', '--chrome': 'chrome', '--backend': 'backend', '--screens': 'screens', '--timeout': 'timeout', '--reduced-motion': 'reducedMotion' };
+  const options = { chrome: '/usr/bin/chromium', backend: 'swiftshader', screens: ECRANS, timeout: 120000, reducedMotion: 'reduce', headless: 'true', gpuWatchdog: 'true' };
+  const correspondance = { '--html': 'html', '--sortie': 'sortie', '--chrome': 'chrome', '--backend': 'backend', '--presentation': 'presentation', '--screens': 'screens', '--timeout': 'timeout', '--reduced-motion': 'reducedMotion', '--headless': 'headless', '--gpu-watchdog': 'gpuWatchdog' };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--help' || argv[i] === '-h') return null;
     const cle = correspondance[argv[i]];
@@ -40,7 +45,12 @@ function argumentsCli(argv) {
   options.timeout = Number(options.timeout);
   if (!Number.isInteger(options.timeout) || options.timeout < 1000 || options.timeout > 600000) throw new Error('--timeout doit être compris entre 1000 et 600000 ms.');
   if (!['reduce', 'no-preference'].includes(options.reducedMotion)) throw new Error('--reduced-motion : reduce ou no-preference.');
+  for (const [cle, nom] of [['headless', '--headless'], ['gpuWatchdog', '--gpu-watchdog']]) {
+    if (!['true', 'false'].includes(options[cle])) throw new Error(`${nom} : true ou false.`);
+    options[cle] = options[cle] === 'true';
+  }
   argumentsWebGPU(options.backend); // Valider avant toute ouverture de navigateur.
+  if (options.presentation) argumentsPresentationWebGPU(options.presentation);
   return options;
 }
 
@@ -60,6 +70,56 @@ function chargerPlaywright() {
     if (!process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES) throw erreur;
     return createRequire(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES, 'package.json'))('playwright');
   }
+}
+
+// Diagnostic de propriété du GPU : conserver le comportement natif et observer
+// les appels explicites à destroy(), distinctement des notifications device.lost.
+// Les événements sont aussi relayés à Node avant qu'une perte du GPU puisse
+// empêcher une dernière évaluation ou capture. Aucune scène n'est injectée.
+function instrumenterGPU() {
+  const diagnostic = { version: 1, installation: {}, evenements: [] };
+  Object.defineProperty(window, '__ferroviewDiagnosticGPU', { value: diagnostic });
+  const identifiants = new WeakMap();
+  let prochain = 0;
+  const id = device => {
+    if (!identifiants.has(device)) identifiants.set(device, ++prochain);
+    return identifiants.get(device);
+  };
+  const noter = (type, detail = {}) => {
+    const evenement = { type, instant_ms: performance.now(), ...detail };
+    if (diagnostic.evenements.length < 200) diagnostic.evenements.push(evenement);
+    console.debug('FERROVIEW_GPU_DIAGNOSTIC ' + JSON.stringify(evenement));
+  };
+  const observerDevice = device => {
+    const numero = id(device);
+    noter('device_obtenu', { device: numero, label: device.label || '' });
+    device.lost.then(info => noter('device_perdu', { device: numero, reason: info.reason, message: info.message }),
+      erreur => noter('observation_perte_rejetee', { device: numero, erreur: String(erreur) }));
+    device.addEventListener('uncapturederror', evenement => noter('erreur_gpu', {
+      device: numero, nom: evenement.error?.constructor?.name || null, message: evenement.error?.message || String(evenement.error),
+    }));
+  };
+  function envelopper(prototype, methode, fabriquer) {
+    try {
+      const descripteur = prototype && Object.getOwnPropertyDescriptor(prototype, methode);
+      if (typeof descripteur?.value !== 'function') {
+        diagnostic.installation[methode] = 'indisponible'; return;
+      }
+      Object.defineProperty(prototype, methode, { ...descripteur, value: fabriquer(descripteur.value) });
+      diagnostic.installation[methode] = 'observe';
+    } catch (erreur) { diagnostic.installation[methode] = String(erreur); }
+  }
+  envelopper(globalThis.GPUAdapter?.prototype, 'requestDevice', original => function (...args) {
+    const promesse = Reflect.apply(original, this, args);
+    // Renvoyer la promesse native, même identité et mêmes rejets pour le jeu.
+    promesse.then(observerDevice, erreur => noter('device_refuse', { erreur: String(erreur) }));
+    return promesse;
+  });
+  envelopper(globalThis.GPUDevice?.prototype, 'destroy', original => function (...args) {
+    noter('device_destroy_explicite', { device: id(this), pile: new Error('GPUDevice.destroy appelé').stack });
+    return Reflect.apply(original, this, args);
+  });
+  noter('instrumentation', { installation: { ...diagnostic.installation } });
 }
 
 // L'API d'essai n'est publiée qu'après la détection graphique. Ce contrôle DOM
@@ -122,6 +182,7 @@ function observer() {
       navigateur: navigator.userAgent,
     },
     versionJeu: document.querySelector('.version-jeu')?.textContent?.trim() ?? null,
+    diagnostic_gpu: window.__ferroviewDiagnosticGPU || null,
     instantPerformance: performance.now(),
   };
 }
@@ -132,14 +193,19 @@ async function executer(options) {
   const html = await readFile(options.html);
   const script = fileURLToPath(import.meta.url);
   const debut = Date.now();
+  const argumentsChrome = ['--no-sandbox', '--disable-dev-shm-usage',
+    ...(options.presentation ? argumentsPresentationWebGPU(options.presentation) : argumentsWebGPU(options.backend)),
+    ...(options.gpuWatchdog ? [] : ['--disable-gpu-watchdog']),
+    ...(options.headless ? [] : ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'])];
   const rapport = {
     version: 1, debut_utc: new Date(debut).toISOString(),
     portee: 'captures_reelles_et_controles_UI_aucun_verdict_de_fidelite',
     verdict: 'en_cours', complet: false,
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
-    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: { demo: 'non' } },
+    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: { demo: 'non' } },
     captures: [], controles: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
+    evenements_gpu: [], diagnostic_gpu: null,
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
     qualification_materielle: false,
   };
@@ -223,7 +289,7 @@ async function executer(options) {
     const origine = `http://127.0.0.1:${serveur.address().port}`;
     rapport.url = `${origine}/bitume.html?menus=ferroview`;
     const { chromium } = chargerPlaywright();
-    navigateur = await chromium.launch({ executablePath: options.chrome, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', ...argumentsWebGPU(options.backend)] });
+    navigateur = await chromium.launch({ executablePath: options.chrome, headless: options.headless, args: argumentsChrome });
     rapport.chromium_version = navigateur.version();
     contexte = await navigateur.newContext({ viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
     contexte.setDefaultTimeout(Math.min(options.timeout, 30000));
@@ -233,10 +299,21 @@ async function executer(options) {
       if (rapport.reseau_bloque.length < 100) rapport.reseau_bloque.push({ url: url.origin + url.pathname, methode: route.request().method() });
       return route.abort('blockedbyclient');
     });
+    await contexte.addInitScript(instrumenterGPU);
     await contexte.addInitScript(() => { localStorage.setItem('bitume.reglages', JSON.stringify({ demo: 'non' })); });
     page = await contexte.newPage();
     page.on('pageerror', erreur => rapport.erreurs_page.push(erreurTexte(erreur)));
-    page.on('console', message => { if (['warning', 'error'].includes(message.type()) && rapport.console.length < 100) rapport.console.push({ type: message.type(), texte: message.text().slice(0, 3000) }); });
+    page.on('console', message => {
+      const texte = message.text();
+      if (texte.startsWith('FERROVIEW_GPU_DIAGNOSTIC ')) {
+        try {
+          const evenement = JSON.parse(texte.slice('FERROVIEW_GPU_DIAGNOSTIC '.length));
+          if (rapport.evenements_gpu.length < 200) rapport.evenements_gpu.push(evenement);
+          console.log(JSON.stringify({ diagnostic_gpu: evenement }));
+        } catch (erreur) { rapport.erreurs.push({ etape: 'lire_diagnostic_gpu', erreur: String(erreur) }); }
+      } else if (['warning', 'error'].includes(message.type()) && rapport.console.length < 100)
+        rapport.console.push({ type: message.type(), texte: texte.slice(0, 3000) });
+    });
     await action('Ouvrir le HTML local avec opt-in FerroView', () => page.goto(rapport.url, { waitUntil: 'domcontentloaded', timeout: options.timeout }));
     const finDemarrage = Date.now() + options.timeout;
     const delaiDemarrage = () => {
@@ -362,6 +439,10 @@ async function executer(options) {
       try { const png = await page.screenshot({ path: join(options.sortie, 'echec-diagnostic.png'), fullPage: false, caret: 'initial', timeout: 10000 }); rapport.capture_echec = { fichier: 'echec-diagnostic.png', sha256: empreinte(png), capture_approuvee: false }; } catch (e) { rapport.erreurs.push({ etape: 'capture_echec', erreur: String(e) }); }
     }
   } finally {
+    if (page && !page.isClosed()) {
+      try { rapport.diagnostic_gpu = await page.evaluate(() => window.__ferroviewDiagnosticGPU || null); }
+      catch (erreur) { rapport.diagnostic_gpu = { indisponible: String(erreur), relais_console_conserve: true }; }
+    }
     await contexte?.close().catch(e => rapport.erreurs.push({ etape: 'fermer_contexte', erreur: String(e) }));
     await navigateur?.close().catch(e => rapport.erreurs.push({ etape: 'fermer_navigateur', erreur: String(e) }));
     if (serveur) await new Promise(ok => serveur.close(ok));
@@ -373,7 +454,8 @@ async function executer(options) {
     rapport.duree_ms = Date.now() - debut;
     rapport.code_sortie = reussi ? 0 : 1;
     await writeFile(join(options.sortie, 'captures.json'), JSON.stringify(rapport, null, 2) + '\n');
-    console.log(JSON.stringify({ verdict: rapport.verdict, code_sortie: rapport.code_sortie, rapport: join(options.sortie, 'captures.json'), backend: rapport.backend_observe, ecrans_non_captures: rapport.ecrans_non_captures }));
+    console.log(JSON.stringify({ verdict: rapport.verdict, code_sortie: rapport.code_sortie, rapport: join(options.sortie, 'captures.json'), backend: rapport.backend_observe, ecrans_non_captures: rapport.ecrans_non_captures,
+      pertes_gpu: rapport.evenements_gpu.filter(e => e.type === 'device_perdu'), destructions_gpu_explicites: rapport.evenements_gpu.filter(e => e.type === 'device_destroy_explicite') }));
   }
   return rapport.code_sortie;
 }
