@@ -1573,7 +1573,10 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
  * Les fonds CSS ne servent qu'au démarrage / repli. Les volumes définitifs
  * sont des maillages FERRO cadrés par les rectangles réels de ces éléments.
  */
-#jeu[data-fv-ui="oui"] { --fv-creme: #ffe8ce; --fv-ambre: #ffb54a; --fv-ombre: #221a15; }
+#jeu[data-fv-ui="oui"] {
+  --fv-creme: #ffe8ce; --fv-texte: #e6ccb2; --fv-ambre: #ffb54a; --fv-ombre: #221a15;
+  --fv-interface: "Trebuchet MS", Candara, "Segoe UI", sans-serif;
+}
 /* Le style historique cachait tout #vue-course dans les menus. La passe
  * Ferroview partage réellement ce canvas ; sa première image le rend visible. */
 #jeu[data-fv-ui="oui"][data-fv-rendu="pret"] #vue-course { visibility: visible; opacity: 1; transition: none; }
@@ -1592,17 +1595,17 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   width: 1672px; height: 941px; min-height: 0; max-width: none; max-height: none;
   padding: 0; margin: 0; overflow: visible; display: block;
   transform: scale(var(--fv-echelle)); transform-origin: 0 0;
-  color: var(--fv-creme); background: transparent; border: 0; box-shadow: none;
+  color: var(--fv-texte); background: transparent; border: 0; box-shadow: none;
   backdrop-filter: none; -webkit-backdrop-filter: none;
   --f-titre: Arial, Helvetica, system-ui, sans-serif;
-  --f-texte: Arial, Helvetica, system-ui, sans-serif;
+  --f-texte: var(--fv-interface);
 }
 #jeu[data-fv-layout="large"] .fv-ecran::before,
 #jeu[data-fv-layout="large"] .fv-ecran::after { display: none; }
 #jeu[data-fv-layout="large"] .fv-ecran :is(button, label, summary, select) { -webkit-tap-highlight-color: transparent; }
 #jeu[data-fv-layout="large"] .fv-ecran :is(button, label span) { text-transform: none; letter-spacing: 0; }
 #jeu[data-fv-layout="large"] .fv-ecran button {
-  min-width: 0; min-height: 0; color: var(--fv-creme); border: 0; box-shadow: none;
+  min-width: 0; min-height: 0; color: var(--fv-texte); border: 0; box-shadow: none;
   text-shadow: 0 1px 1px #140e0b99; cursor: pointer; transition: color .12s, filter .12s;
 }
 #jeu[data-fv-layout="large"] .fv-ecran button:hover,
@@ -1618,7 +1621,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume="ruban"] { border-radius: 30% 8% 17% 1% / 50% 14% 28% 30%; }
 #jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume][data-fv-active="true"],
 #jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume][aria-selected="true"] {
-  border-color: #ffedbc; background: linear-gradient(155deg, #9e582adb, #4b2e1de8 65%);
+  color: #fff1df; border-color: #ffedbc; background: linear-gradient(155deg, #9e582adb, #4b2e1de8 65%);
   box-shadow: 0 0 2px 2px #ffa529, 0 0 16px #ff8d26b3, 0 7px 0 #2b160ce8, inset 0 0 10px #ff8c3566;
 }
 #jeu[data-fv-layout="large"][data-fv-rendu="pret"] .fv-ecran [data-fv-volume],
@@ -1627,10 +1630,10 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   background: transparent; border-color: transparent; box-shadow: none;
 }
 #jeu[data-fv-layout="large"] .fv-decoration { display: block; position: absolute; pointer-events: none; z-index: -1; }
-#jeu[data-fv-layout="large"] .fv-icone { display: block; position: absolute; width: 64px; height: 64px; color: var(--fv-creme); pointer-events: none; overflow: visible; }
+#jeu[data-fv-layout="large"] .fv-icone { display: block; position: absolute; width: 64px; height: 64px; color: inherit; pointer-events: none; overflow: visible; }
 #jeu[data-fv-layout="large"] .fv-logo {
   position: absolute; display: block; left: 55px; top: 11px; margin: 0;
-  font: italic 900 47px/1 Arial, Helvetica, sans-serif; letter-spacing: -2.5px;
+  color: var(--fv-creme); font: italic 900 47px/1 Arial, Helvetica, sans-serif; letter-spacing: -2.5px;
   transform: scaleX(1.31); transform-origin: 0 0; text-shadow: 0 1px 1px #120d09;
 }
 #jeu[data-fv-layout="large"] .fv-sous-marque {
@@ -1643,7 +1646,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 }
 #jeu[data-fv-layout="large"] .fv-aide-bas {
   display: block; position: absolute; margin: 0; left: 42px; top: 887px;
-  white-space: pre; font: 22px/1.25 Arial, Helvetica, sans-serif;
+  white-space: pre; font: 22px/1.25 var(--fv-interface);
 }
 
 /* 01 — accueil. Les parents et les choix ouverts partagent leurs vrais nœuds. */
@@ -1666,20 +1669,23 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #titre-modes { display: contents; }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade {
   position: absolute; display: flex; align-items: center; padding: 0; gap: 0; overflow: visible;
-  min-width: 0; margin: 0; width: auto; font: italic 600 44px/1.05 Arial, Helvetica, sans-serif;
+  min-width: 0; margin: 0; width: auto; font: italic 500 44px/1.05 var(--fv-interface);
   transform: none; animation: none; isolation: auto;
 }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade::before,
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade::after,
 #jeu[data-fv-layout="large"] #titre-modes small,
 #jeu[data-fv-layout="large"] #titre-modes .mode-fleche { display: none; }
-#jeu[data-fv-layout="large"] #titre-modes .mode-libelle { width: auto; margin: 0; padding: 0; font: inherit; }
+#jeu[data-fv-layout="large"] #titre-modes .mode-libelle { display: block; width: auto; margin: 0; padding: 0; font: inherit; transform-origin: center; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-libelle { transform: rotate(-6deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] .mode-libelle { transform: translateY(-20px) rotate(-6deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] .mode-libelle { transform: translateY(-34px) rotate(-6deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] { left: -75px; width: 595px; padding-left: 235px; padding-bottom: 14px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 260px; padding-left: 307px; padding-bottom: 32px; font-size: 67px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 232px; width: 540px; font-size: 47px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 250px; width: 535px; padding-bottom: 19px; font-size: 50px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 280px; padding-left: 307px; padding-bottom: 52px; font-size: 67px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 242px; width: 540px; padding-bottom: 24px; font-size: 47px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 270px; width: 535px; padding-bottom: 39px; font-size: 50px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto {
-  position: absolute; left: 150px; top: 90px; width: 63px; height: 60px; margin: 0; transform: none;
+  position: absolute; left: 150px; top: 90px; width: 63px; height: 60px; margin: 0; transform: rotate(-5deg) skewX(-10deg); transform-origin: center;
   background: none; border: 0; border-radius: 0; box-shadow: none; filter: none; opacity: 1;
 }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto::before,
@@ -1690,10 +1696,15 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="multi"] { justify-content: center; text-align: center; padding: 0 18px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="solo"] .mode-picto,
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="multi"] .mode-picto { display: none; }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] { left: 520px; top: 182px; width: 292px; height: 115px; font-size: 41px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { left: 793px; top: 168px; width: 301px; height: 90px; font-size: 36px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] { left: 520px; top: 180px; width: 292px; height: 132px; padding-bottom: 13px; font-size: 41px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { left: 793px; top: 168px; width: 301px; height: 105px; padding-bottom: 15px; font-size: 36px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { left: 1076px; top: 176px; width: 242px; height: 94px; font-size: 35px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { left: 1299px; top: 202px; width: 240px; height: 100px; font-size: 28px; }
+/* Les mots suivent la courbe, sans transformer les boîtes utilisées par FERRO. */
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] .mode-libelle { transform: rotate(-7deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] .mode-libelle { transform: rotate(-3deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] .mode-libelle { transform: rotate(2deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] .mode-libelle { transform: rotate(7deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="duo"] { left: 528px; top: 344px; width: 360px; height: 110px; font-size: 37px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="enligne"] { left: 872px; top: 330px; width: 330px; height: 110px; font-size: 37px; }
 
@@ -1710,7 +1721,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #preparation > .aide-manette,
 #jeu[data-fv-layout="large"] #preparation .resume-depart { display: none; }
 #jeu[data-fv-layout="large"] #preparation [data-menu-tab] {
-  position: absolute; display: block; margin: 0; padding: 0 20px; font: italic 500 29px/1.15 Arial, sans-serif;
+  position: absolute; display: block; margin: 0; padding: 0 20px; font: italic 500 29px/1.15 var(--fv-interface);
   white-space: nowrap; text-align: center; z-index: 3;
 }
 #jeu[data-fv-layout="large"] #preparation [data-menu-tab] span { font: inherit; margin-right: 8px; color: inherit; opacity: 1; }
@@ -1730,13 +1741,13 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 }
 #jeu[data-fv-layout="large"] #p-circuit-nom {
   position: absolute; left: 319px; top: 210px; max-width: 1085px; margin: 0;
-  font: italic 700 57px/1.1 Arial, sans-serif; letter-spacing: -1px; text-transform: none; color: var(--fv-creme);
+  font: italic 700 57px/1.1 var(--fv-interface); letter-spacing: -1px; text-transform: none; color: var(--fv-texte);
   text-shadow: 0 1px 2px #1a100a99;
 }
 #jeu[data-fv-layout="large"] #p-circuit-nom::before { content: ''; position: absolute; left: -38px; top: 12px; height: 70px; width: 3px; background: #f3ab4d; transform: skew(-16deg); }
 #jeu[data-fv-layout="large"] #p-circuit-lieu {
-  position: absolute; left: 321px; top: 278px; margin: 0; font: 25px/1 Arial, sans-serif;
-  letter-spacing: 5.5px; text-transform: none; color: var(--fv-creme);
+  position: absolute; left: 321px; top: 278px; margin: 0; font: 25px/1 var(--fv-interface);
+  letter-spacing: 5.5px; text-transform: none; color: var(--fv-texte);
 }
 #jeu[data-fv-layout="large"] #preparation #p-trace-3d {
   position: absolute; left: 270px; top: 247px; width: 1148px; height: 508px; min-height: 0;
@@ -1751,13 +1762,13 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] .apercu-legende > span,
 #jeu[data-fv-layout="large"] .chiffres-circuit,
 #jeu[data-fv-layout="large"] #o-chrono { display: none; }
-#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 703px; width: 284px; height: 59px; padding: 8px 6px 8px 91px; background: transparent; font: italic 500 26px/1 Arial, sans-serif; white-space: nowrap; text-align: left; }
+#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 703px; width: 284px; height: 59px; padding: 8px 6px 8px 91px; background: transparent; font: italic 500 26px/1 var(--fv-interface); white-space: nowrap; text-align: left; }
 #jeu[data-fv-layout="large"] .fv-rotation-rail,
 #jeu[data-fv-layout="large"] .fv-rotation-poignee { display: block; position: absolute; pointer-events: none; padding: 0; margin: 0; }
 #jeu[data-fv-layout="large"] .fv-rotation-rail { left: 84px; top: 717px; width: 76px; height: 36px; border-radius: 20px; }
 #jeu[data-fv-layout="large"] .fv-rotation-poignee { left: 89px; top: 721px; width: 28px; height: 28px; border-radius: 50%; }
 #jeu[data-fv-layout="large"][data-fv-trace-figee="oui"] .fv-rotation-poignee { left: 127px; }
-#jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 Arial, sans-serif; text-shadow: 0 1px 2px #000; }
+#jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 var(--fv-interface); text-shadow: 0 1px 2px #000; }
 #jeu[data-fv-layout="large"] .fv-voisin::before { content: ''; position: absolute; left: -17px; top: 9px; width: 2px; height: 38px; background: #ffb54a; transform: skew(-16deg); }
 #jeu[data-fv-layout="large"] .fv-voisin-gauche { left: 67px; }
 #jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1518px; width: 147px; overflow-wrap: normal; }
@@ -1766,19 +1777,19 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(1) { left: 422px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(2) { left: 704px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(3) { left: 1006px; top: 801px; }
-#jeu[data-fv-layout="large"] #preparation .jauge-label { display: block; width: auto; margin-bottom: 15px; font: italic 500 27px/1 Arial, sans-serif; text-transform: none; letter-spacing: 0; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #preparation .jauge-label { display: block; width: auto; margin-bottom: 15px; font: italic 500 27px/1 var(--fv-interface); text-transform: none; letter-spacing: 0; color: var(--fv-texte); }
 #jeu[data-fv-layout="large"] #preparation .jauge-piste { height: 13px; border: 0; border-radius: 5px; background: repeating-linear-gradient(90deg,#73543f 0 34px, transparent 34px 40px); overflow: hidden; transform: skewX(-15deg); }
 #jeu[data-fv-layout="large"] #preparation .jauge-remplissage { border-radius: 4px; background: repeating-linear-gradient(90deg,#ffb84d 0 34px,transparent 34px 40px); box-shadow: none; transition: none; }
 #jeu[data-fv-layout="large"] #preparation .jauge-valeur { display: none; }
-#jeu[data-fv-layout="large"] #b-precedent { position: absolute; left: 73px; top: 838px; width: 260px; height: 60px; padding: 0; font: italic 600 36px/1 Arial, sans-serif; }
+#jeu[data-fv-layout="large"] #b-precedent { position: absolute; left: 73px; top: 838px; width: 260px; height: 60px; padding: 0; font: italic 500 36px/1 var(--fv-interface); }
 #jeu[data-fv-layout="large"] #b-suivant,
-#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
+#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 500 43px/1.1 var(--fv-interface); text-align: center; }
 #jeu[data-fv-layout="large"] #b-depart::after { display: none; }
 /* Le menu historique laisse le départ direct disponible à toutes les étapes.
  * Ferroview réserve cette place à Suivant, puis à Départ au bilan ; le vrai
  * contrôle et son raccourci Start restent gérés par le jeu. */
 #jeu[data-fv-layout="large"]:not([data-fv-etape="3"]) #preparation #b-depart { display: none; }
-#jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 Arial, sans-serif; }
+#jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 var(--fv-interface); }
 #jeu[data-fv-layout="large"] #fv-catalogue > summary { cursor: pointer; width: max-content; padding: 7px 0; opacity: .9; }
 #jeu[data-fv-layout="large"] #fv-catalogue[open] { top: 231px; left: 85px; width: 1250px; padding: 20px; background: #29211af5; border: 1px solid #b4997b; border-radius: 16px; box-shadow: 0 12px 50px #0009; }
 #jeu[data-fv-layout="large"] #fv-catalogue[open] .catalogue-circuits { margin-top: 16px; max-height: 555px; overflow-y: auto; }
@@ -1805,10 +1816,10 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #p-conditions fieldset > .note-graphismes { display: none; }
 #jeu[data-fv-layout="large"] #p-conditions .conditions-grille { display: contents; }
 #jeu[data-fv-layout="large"] #p-conditions fieldset { position: absolute; margin: 0; padding: 0; }
-#jeu[data-fv-layout="large"] #p-conditions legend { position: absolute; margin: 0; padding: 0; color: var(--fv-creme); font: italic 600 37px/1.1 Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+#jeu[data-fv-layout="large"] #p-conditions legend { position: absolute; margin: 0; padding: 0; color: var(--fv-texte); font: italic 500 37px/1.1 var(--fv-interface); letter-spacing: 0; text-transform: none; }
 #jeu[data-fv-layout="large"] #p-conditions label { position: relative; display: block; margin: 0; padding: 0; height: 52px; cursor: pointer; }
-#jeu[data-fv-layout="large"] #p-conditions label span { display: flex; justify-content: center; align-items: center; height: 100%; min-width: 0; padding: 0 10px; margin: 0; border: 0; background: none; font: italic 500 28px/1 Arial, sans-serif; color: var(--fv-creme); box-shadow: none; }
-#jeu[data-fv-layout="large"] #p-conditions input:checked + span { color: #fff4e7; font-weight: 600; }
+#jeu[data-fv-layout="large"] #p-conditions label span { display: flex; justify-content: center; align-items: center; height: 100%; min-width: 0; padding: 0 10px; margin: 0; border: 0; background: none; font: italic 500 28px/1 var(--fv-interface); color: var(--fv-texte); box-shadow: none; }
+#jeu[data-fv-layout="large"] #p-conditions input:checked + span { color: #fff4e7; font-weight: 500; }
 #jeu[data-fv-layout="large"] #p-conditions label:has(input:focus-visible) { outline: 2px solid #ffe8bd; outline-offset: 3px; }
 #jeu[data-fv-layout="large"] #p-conditions input:focus-visible + span { outline: none; }
 #jeu[data-fv-layout="large"] #o-tours { left: 62px; top: 160px; width: 405px; height: 72px; }
@@ -1861,12 +1872,12 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #p-manuel-meteo label:nth-child(3) { width: 190px; }
 #jeu[data-fv-layout="large"] #p-conditions #p-force-pluie { left: 400px; top: 124px; width: 556px; height: 49px; padding: 0; }
 #jeu[data-fv-layout="large"] #p-force-pluie .fv-force-originale { display: none; }
-#jeu[data-fv-layout="large"] #p-force-pluie-titre { position: absolute; top: 12px; left: 42px; padding: 0 0 0 38px; margin: 0; font: italic 500 24px/1 Arial,sans-serif; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #p-force-pluie-titre { position: absolute; top: 12px; left: 42px; padding: 0 0 0 38px; margin: 0; font: italic 500 24px/1 var(--fv-interface); color: var(--fv-texte); }
 #jeu[data-fv-layout="large"] #p-force-pluie-titre .fv-icone { left: 0; top: -6px; width: 28px; height: 34px; }
-#jeu[data-fv-layout="large"] #p-force-pluie .fv-force-pluie { display: block; position: absolute; left: 315px; top: 0; width: 240px; height: 49px; padding: 0 25px 0 28px; color: var(--fv-creme); background: transparent; border: 0; font: italic 500 25px/1 Arial,sans-serif; cursor: pointer; }
+#jeu[data-fv-layout="large"] #p-force-pluie .fv-force-pluie { display: block; position: absolute; left: 315px; top: 0; width: 240px; height: 49px; padding: 0 25px 0 28px; color: var(--fv-texte); background: transparent; border: 0; font: italic 500 25px/1 var(--fv-interface); cursor: pointer; }
 #jeu[data-fv-layout="large"] #p-force-pluie select option { background: #2e241c; color: #ffe8ce; }
 #jeu[data-fv-layout="large"] #p-conditions .conditions-retour { display: contents; }
-#jeu[data-fv-layout="large"] #p-actualiser-conditions { position: absolute; left: 341px; top: 845px; width: 396px; height: 65px; padding: 0 14px 0 72px; font: italic 500 28px/1.1 Arial,sans-serif; white-space: nowrap; }
+#jeu[data-fv-layout="large"] #p-actualiser-conditions { position: absolute; left: 341px; top: 845px; width: 396px; height: 65px; padding: 0 14px 0 72px; font: italic 500 28px/1.1 var(--fv-interface); white-space: nowrap; }
 #jeu[data-fv-layout="large"] #p-actualiser-conditions .fv-icone { left: 23px; top: 9px; width: 46px; height: 46px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #b-precedent { left: 77px; top: 846px; width: 258px; height: 64px; padding-left: 49px; font-size: 30px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #b-suivant { left: 731px; top: 839px; width: 444px; height: 70px; font-size: 34px; }
@@ -1881,11 +1892,11 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #reglages .menu-entete,
 #jeu[data-fv-layout="large"] #reglages .menu-entete > .entete,
 #jeu[data-fv-layout="large"] #reglages .onglets-menu { display: contents; }
-#jeu[data-fv-layout="large"] #reglages .entete h2 { position: absolute; left: 115px; top: 105px; margin: 0; font: italic 800 58px/1 Arial,sans-serif; letter-spacing: -1.5px; }
-#jeu[data-fv-layout="large"] #reglages .entete .sous { display: block; position: absolute; left: 343px; top: 879px; margin: 0; font: 20px/1.2 Arial,sans-serif; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #reglages .entete h2 { position: absolute; left: 115px; top: 105px; margin: 0; color: var(--fv-creme); font: italic 800 58px/1 Arial,sans-serif; letter-spacing: -1.5px; }
+#jeu[data-fv-layout="large"] #reglages .entete .sous { display: block; position: absolute; left: 343px; top: 879px; margin: 0; font: 20px/1.2 var(--fv-interface); color: var(--fv-texte); }
 #jeu[data-fv-layout="large"] #r-retour { position: absolute; left: 55px; top: 857px; width: 249px; height: 65px; padding: 0; text-align: left; font-size: 53px; background: none; border: 0; }
-#jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 600 40px/1 Arial,sans-serif; }
-#jeu[data-fv-layout="large"] #reglages [data-menu-tab] { position: absolute; margin: 0; padding: 0 20px; font: italic 500 35px/1 Arial,sans-serif; text-align: center; z-index: 3; }
+#jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 500 40px/1 var(--fv-interface); }
+#jeu[data-fv-layout="large"] #reglages [data-menu-tab] { position: absolute; margin: 0; padding: 0 20px; font: italic 500 35px/1 var(--fv-interface); text-align: center; z-index: 3; }
 #jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; }
 #jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; }
 #jeu[data-fv-layout="large"] #onglet-r-audio { left: 961px; top: 65px; width: 219px; height: 77px; }
@@ -1901,7 +1912,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #r-pilotage .fv-realisme { top: 215px; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-boite { top: 302px; left: 187px; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-aide { top: 384px; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage legend { position: absolute; left: 14px; top: 11px; padding: 0; margin: 0; font: italic 500 31px/1 Arial,sans-serif; color: var(--fv-creme); letter-spacing: 0; text-transform: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage legend { position: absolute; left: 14px; top: 11px; padding: 0; margin: 0; font: italic 500 31px/1 var(--fv-interface); color: var(--fv-texte); letter-spacing: 0; text-transform: none; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage legend .fv-icone { left: -95px; top: -6px; width: 74px; height: 55px; padding-right: 16px; border-right: 2px solid #f3a93b; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage .ligne-reglage { display: contents; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage label { position: absolute; top: 0; width: 201px; height: 53px; padding: 0; margin: 0; cursor: pointer; }
@@ -1913,16 +1924,16 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #r-pilotage .fv-aide label:nth-of-type(1) { left: 319px; width: 219px; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-aide label:nth-of-type(2) { left: 524px; width: 191px; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-aide label:nth-of-type(3) { left: 699px; width: 207px; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage label span { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; height: 100%; padding: 0 10px; margin: 0; border: 0; background: none; color: var(--fv-creme); font: italic 500 29px/1 Arial,sans-serif; box-shadow: none; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage input:checked + span { color: #fff5e9; font-weight: 600; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage label span { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; height: 100%; padding: 0 10px; margin: 0; border: 0; background: none; color: var(--fv-texte); font: italic 500 29px/1 var(--fv-interface); box-shadow: none; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage input:checked + span { color: #fff5e9; font-weight: 500; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera { display: block; position: absolute; left: 122px; top: 488px; width: 965px; padding: 0; margin: 0; border: 0; background: none; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend { position: absolute; top: 0; left: 74px; padding: 0; margin: 0; font: italic 600 39px/1 Arial,sans-serif; text-transform: none; letter-spacing: 0; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend { position: absolute; top: 0; left: 74px; padding: 0; margin: 0; font: italic 500 39px/1 var(--fv-interface); text-transform: none; letter-spacing: 0; color: var(--fv-texte); }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend .fv-icone { left: -99px; top: 0; width: 73px; height: 48px; padding-right: 17px; border-right: 2px solid #f9ad44; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-camera label { position: absolute; left: 0; width: 961px; height: 60px; display: grid; grid-template-columns: 288px 538px 108px; column-gap: 18px; align-items: center; margin: 0; padding: 0; font: 500 28px/1.2 Arial,sans-serif; text-transform: none; letter-spacing: -.6px; color: var(--fv-creme); cursor: default; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera label { position: absolute; left: 0; width: 961px; height: 60px; display: grid; grid-template-columns: 288px 538px 108px; column-gap: 18px; align-items: center; margin: 0; padding: 0; font: 500 28px/1.2 var(--fv-interface); text-transform: none; letter-spacing: -.6px; color: var(--fv-texte); cursor: default; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(1) { top: 79px; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(2) { top: 159px; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(3) { top: 238px; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-camera output { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 104px; height: 46px; font: italic 500 29px/1 Arial,sans-serif; white-space: nowrap; }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera output { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 104px; height: 46px; font: italic 500 29px/1 var(--fv-interface); white-space: nowrap; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"] { position: static; grid-column: 2; grid-row: 1; opacity: 1; pointer-events: auto; width: 538px; height: 35px; margin: 0; padding: 0; accent-color: #ffae36; cursor: ew-resize; appearance: none; border-radius: 15px; border: 1px solid #af947e; background: #211b15; box-shadow: inset 0 3px 5px #000; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"]::-webkit-slider-thumb { appearance: none; width: 68px; height: 37px; border-radius: 22px; border: 2px solid #ffd18b; background: linear-gradient(#a78a70,#504036); box-shadow: 0 0 8px #ff8f24; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"]::-moz-range-thumb { width: 68px; height: 35px; border-radius: 22px; border: 2px solid #ffd18b; background: #806a58; }
@@ -1930,20 +1941,20 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"]::-webkit-slider-thumb { background: transparent; border-color: transparent; box-shadow: none; }
 #jeu[data-fv-layout="large"][data-fv-rendu="pret"] #r-pilotage .fv-camera input[type="range"]::-moz-range-thumb { background: transparent; border-color: transparent; box-shadow: none; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera input[type="range"]:focus-visible { outline: 2px solid #ffd394; outline-offset: 6px; }
-#jeu[data-fv-layout="large"] .fv-apercu-label { display: flex; align-items: center; justify-content: center; position: absolute; left: 1470px; top: 340px; width: 126px; height: 40px; font: italic 500 26px/1 Arial,sans-serif; }
-#jeu[data-fv-layout="large"] #fv-pilotage-complement { position: absolute; left: 1204px; top: 777px; width: 430px; z-index: 10; font: 17px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] .fv-apercu-label { display: flex; align-items: center; justify-content: center; position: absolute; left: 1470px; top: 340px; width: 126px; height: 40px; font: italic 500 26px/1 var(--fv-interface); }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement { position: absolute; left: 1204px; top: 777px; width: 430px; z-index: 10; font: 17px/1.2 var(--fv-interface); }
 #jeu[data-fv-layout="large"] #fv-pilotage-complement > summary { width: max-content; cursor: pointer; padding: 10px; background: #241c16b8; border-radius: 7px; }
 #jeu[data-fv-layout="large"] #fv-pilotage-complement[open] { left: 1139px; top: 184px; width: 500px; max-height: 650px; padding: 20px; border: 1px solid #b19678; border-radius: 14px; background: #241c16f5; overflow-y: auto; box-shadow: 0 10px 50px #0009; }
 #jeu[data-fv-layout="large"] #fv-pilotage-complement .fv-autres-champs { display: grid; gap: 26px; margin-top: 20px; }
 #jeu[data-fv-layout="large"] #fv-pilotage-complement fieldset { padding: 0; background: none; border: 0; }
-#jeu[data-fv-layout="large"] #fv-pilotage-complement legend { color: var(--fv-creme); font: 600 20px/1.2 Arial,sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
-#jeu[data-fv-layout="large"] #fv-pilotage-complement label span { font: 17px/1.2 Arial,sans-serif; border-color: #977e64; color: #f6ddbf; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement legend { color: var(--fv-texte); font: 600 20px/1.2 var(--fv-interface); text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
+#jeu[data-fv-layout="large"] #fv-pilotage-complement label span { font: 17px/1.2 var(--fv-interface); border-color: #977e64; color: #f6ddbf; }
 #jeu[data-fv-layout="large"] #fv-pilotage-complement input:checked + span { background: #dc9a42; color: #21160a; }
 #jeu[data-fv-layout="large"] #fv-pilotage-complement .aide-reglage { font-size: 14px; }
 #jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) { position: absolute; left: 92px; top: 215px; width: 1010px; max-height: 575px; overflow: auto; padding: 15px; }
 #jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) fieldset { background: #30261fcc; border-color: #aa8c6c55; }
-#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) legend { color: var(--fv-creme); }
-#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) label span { font: 17px/1.1 Arial,sans-serif; color: var(--fv-creme); }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) legend { color: var(--fv-texte); }
+#jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) label span { font: 17px/1.1 var(--fv-interface); color: var(--fv-texte); }
 #jeu[data-fv-layout="large"] #reglages :is(#r-image,#r-audio,#r-commandes-panel) input:checked + span { color: #2a1c0b; background: #edb665; }
 #jeu[data-fv-layout="large"]:not([data-fv-onglet="r-pilotage"]) :is(.fv-camera-tete,.fv-camera-milieu,.fv-camera-bas,.fv-apercu-label) { display: none; }
 
@@ -1955,17 +1966,24 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #pneus-stands > .options { display: contents; }
 #jeu[data-fv-layout="large"] #pause .fv-logo { left: 54px; top: 23px; font-size: 43px; transform: scaleX(1.31); }
 #jeu[data-fv-layout="large"] #pause-titre { position: absolute; left: 62px; top: 92px; margin: 0; font-size: 0; }
-#jeu[data-fv-layout="large"] #pause-titre::before { content: 'PAUSE'; font: italic 800 73px/1 Arial,sans-serif; letter-spacing: -2px; }
-#jeu[data-fv-layout="large"] #pause-retour { position: absolute; left: 410px; top: 104px; width: 70px; height: 45px; padding: 0; font-size: 40px; background: none; }
+#jeu[data-fv-layout="large"] #pause-titre::before { content: 'PAUSE'; color: var(--fv-creme); font: italic 800 73px/1 Arial,sans-serif; letter-spacing: -2px; }
+/* Le vrai Retour rejoint l'aide du pied ; son gestionnaire et son libellé
+ * accessible natifs restent présents, sans flèche isolée près de PAUSE. */
+#jeu[data-fv-layout="large"] #pause-retour { position: absolute; display: flex; align-items: center; left: 42px; top: 875px; width: 230px; height: 50px; padding: 0; font-size: 0; text-align: left; background: none; }
+#jeu[data-fv-layout="large"] #pause-retour::after { content: 'Échap · Retour'; font: 22px/1.25 var(--fv-interface); white-space: nowrap; }
+#jeu[data-fv-layout="large"][data-fv-page-pause="stands"] #pause .fv-aide-bas,
+#jeu[data-fv-layout="large"][data-fv-page-pause="options"] #pause .fv-aide-bas { visibility: hidden; }
 #jeu[data-fv-layout="large"] #b-reprendre,
 #jeu[data-fv-layout="large"] #pause-vers-stands,
-#jeu[data-fv-layout="large"] #pause-vers-options { position: absolute; display: block; left: -75px; margin: 0; padding: 0 10px 34px 274px; min-width: 0; text-transform: none; letter-spacing: -.7px; font: italic 600 43px/1.1 Arial,sans-serif; white-space: nowrap; text-align: left; }
+#jeu[data-fv-layout="large"] #pause-vers-options { position: absolute; display: block; left: -75px; margin: 0; padding: 0 10px 34px 274px; min-width: 0; text-transform: none; letter-spacing: -.7px; font: italic 500 43px/1.1 var(--fv-interface); white-space: nowrap; text-align: left; }
 #jeu[data-fv-layout="large"] #b-reprendre { top: 190px; width: 620px; height: 207px; }
 #jeu[data-fv-layout="large"] #pause-vers-stands { top: 316px; width: 685px; height: 233px; padding-left: 289px; padding-bottom: 42px; }
 #jeu[data-fv-layout="large"] #pause-vers-options { top: 447px; width: 645px; height: 247px; padding-left: 281px; padding-bottom: 47px; font-size: 40px; }
 #jeu[data-fv-layout="large"] #b-reprendre .fv-icone { left: 187px; top: 54px; width: 55px; height: 55px; }
 #jeu[data-fv-layout="large"] #pause-vers-stands .fv-icone { left: 177px; top: 57px; width: 79px; height: 79px; }
 #jeu[data-fv-layout="large"] #pause-vers-options .fv-icone { left: 194px; top: 69px; width: 62px; height: 62px; }
+#jeu[data-fv-layout="large"] #pause-accueil .fv-icone { transform: rotate(-7deg); transform-origin: center; }
+#jeu[data-fv-layout="large"] :is(#p-conditions,#r-pilotage) legend .fv-icone { transform: skewX(-10deg); transform-origin: center; }
 #jeu[data-fv-layout="large"] #b-poste-radio { position: absolute; left: 80px; top: 700px; width: 420px; min-width: 0; padding: 12px 20px; font-size: 26px; }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset { position: absolute; left: 640px; top: 101px; width: 960px; height: 290px; padding: 0; margin: 0; background: none; border: 0; }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > legend { display: none; }
@@ -1974,23 +1992,40 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(2) { left: 227px; }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(3) { left: 459px; }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(4) { left: 693px; }
-#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label > span { position: absolute; display: flex; align-items: center; justify-content: center; left: 0; bottom: 0; width: 100%; height: 61px; padding: 0; margin: 0; min-width: 0; background: none; border: 0; color: var(--fv-creme); font: italic 500 31px/1 Arial,sans-serif; box-shadow: none; }
+#jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label > span { position: absolute; display: flex; align-items: center; justify-content: center; left: 0; bottom: 0; width: 100%; height: 61px; padding: 0; margin: 0; min-width: 0; background: none; border: 0; color: var(--fv-texte); font: italic 500 31px/1 var(--fv-interface); box-shadow: none; }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > label:nth-of-type(2) > span { font-size: 29px; }
-#jeu[data-fv-layout="large"] #pneus-stands input:checked + span { color: #fff6e9; font-weight: 600; }
+#jeu[data-fv-layout="large"] #pneus-stands input:checked + span { color: #fff6e9; font-weight: 500; }
 #jeu[data-fv-layout="large"] #pneus-stands .fv-pneu-volume { position: absolute; display: block; left: 25px; top: 0; width: 177px; height: 219px; padding: 0; margin: 0; border: 0; border-radius: 45%; background: #15120f; box-shadow: inset -18px 0 25px #000, inset 15px 0 15px #665e4f; pointer-events: none; }
 #jeu[data-fv-layout="large"][data-fv-rendu="pret"] #pneus-stands .fv-pneu-volume { background: transparent; box-shadow: none; }
-#jeu[data-fv-layout="large"] #pneus-stands .fv-pneus-legende { display: block; position: absolute; left: 894px; top: 394px; margin: 0; font: italic 500 30px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pneus-legende { display: block; position: absolute; left: 894px; top: 394px; margin: 0; font: italic 500 30px/1.2 var(--fv-interface); }
 #jeu[data-fv-layout="large"] #ps-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > .note-pneus { position: absolute; top: 355px; left: 10px; max-width: 870px; margin: 0; font-size: 17px; text-shadow: 0 1px 4px #000; }
 #jeu[data-fv-layout="large"] #pneus-stands .options > fieldset > .note-pneus + .note-pneus { top: 387px; }
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pause-etats {
+  position: absolute; left: 0; top: 350px; width: 960px; min-height: 56px; padding: 12px 20px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px; box-sizing: border-box;
+  color: var(--fv-texte); font: 18px/1.3 var(--fv-interface);
+}
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pause-etats > .note-pneus {
+  position: static; width: auto; max-width: none; margin: 0; padding: 0; font: inherit; color: var(--fv-creme);
+  white-space: normal; overflow-wrap: break-word;
+  text-shadow: 0 1px 2px #140e0b99;
+}
+/* Le statut sans avarie reste disponible aux aides techniques. Les avaries,
+ * les opérations en cours et les pneus montés restent dans le flux du panneau. */
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pause-etats[data-fv-discret="true"],
+#jeu[data-fv-layout="large"] #pneus-stands .fv-pause-etats > .note-pneus[data-fv-discret="true"] {
+  position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; margin: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; background: none; box-shadow: none;
+}
 #jeu[data-fv-layout="large"] #ps-choix-pilote { position: absolute; left: 700px; top: 475px; width: 760px; padding: 15px; background: #2e241bdb; border-radius: 10px; }
 #jeu[data-fv-layout="large"] #pause-options { position: absolute; left: 673px; top: 216px; width: 830px; display: grid; gap: 24px; }
-#jeu[data-fv-layout="large"] #pause-options button { position: relative; width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 Arial,sans-serif; }
+#jeu[data-fv-layout="large"] #pause-options button { position: relative; width: 100%; min-height: 73px; padding: 15px 30px; font: italic 500 32px/1.2 var(--fv-interface); }
 
 /* États hors maquette : mêmes pages, contrôles et navigation qu'auparavant. */
 #jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) { position: absolute; left: 85px; top: 245px; width: 1495px; max-height: 510px; padding: 25px; overflow: auto; border-radius: 14px; background: #241c15eb; }
 #jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) fieldset { background: #3a2d22dd; border-color: #aa8b6c; }
-#jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) legend { color: var(--fv-creme); font-size: 16px; }
+#jeu[data-fv-layout="large"] #preparation :is(#p-pilotes,#p-bilan) legend { color: var(--fv-texte); font-size: 16px; }
 #jeu[data-fv-layout="large"][data-fv-etape="2"] #b-suivant,
 #jeu[data-fv-layout="large"][data-fv-etape="3"] #b-depart { left: 1190px; top: 803px; width: 400px; height: 90px; font-size: 38px; }
 #jeu[data-fv-layout="large"][data-fv-etape="2"] .fv-preparation-pied,
@@ -2009,6 +2044,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] :is(#titre,#preparation,#reglages,#pause) button[data-fv-contour]:disabled::before { pointer-events: none; }
 
 /* Repli étroit : flux natif lisible, sans commandes miniaturisées. */
+#jeu[data-fv-layout="compact"] #pneus-stands .fv-pause-etats { display: contents; }
 #jeu[data-fv-layout="compact"] #fv-catalogue { display: contents; }
 #jeu[data-fv-layout="compact"] #fv-catalogue > summary { display: none; }
 #jeu[data-fv-layout="compact"] #fv-catalogue > .catalogue-circuits { display: block; }
@@ -2032,14 +2068,6 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   outline: none;
   box-shadow: none;
 }
-
-/* L'inclinaison porte seulement les glyphes, jamais les rectangles de picking
-   ni les coordonnées communes du volume et de sa commande. */
-#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-libelle { transform: rotate(-7deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] .mode-libelle { transform: rotate(-6deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] .mode-libelle { transform: rotate(-2deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] .mode-libelle { transform: rotate(4deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] .mode-libelle { transform: rotate(8deg); }
 </style>
 <main id="jeu" data-ecran="chargement" data-carte="oui" data-carte-position="bas-gauche" data-carte-taille="normale">
   <div id="vue-course">
@@ -2136,7 +2164,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   <!-- Écran titre -->
   <section id="titre" class="ecran titre arcade-titre" hidden>
     <div class="marque">
-      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.477">V0.2.477</b>
+      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.478">V0.2.478</b>
     </div>
     <a class="signature" href="https://bitume.estrasse.fr/" download="BITUME.html" title="Télécharger BITUME"><img class="signature-avatar" src="data:image/jpeg;base64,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" alt="" />m4d135</a>
     <div id="titre-section" hidden><button type="button" class="retour" data-ouvrir-titre="accueil" aria-label="Retour au menu principal">←</button><h2 id="titre-section-nom"></h2></div>
@@ -118407,7 +118435,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const actif = options.actif !== false && (options.actif === true || new URLSearchParams(vue.location?.search || '').get('menus') === 'ferroview');
     if (!actif) return Object.freeze({ update() {}, panels: () => [], dispose() {} });
     const $ = id => doc.getElementById(id), ajouts = [], attributs = new Map(), textes = new Map(), deplacements = [], ecoutes = [];
-    const volumes = new Map(), pagesMasquees = new Map();
+    const volumes = new Map(), pagesMasquees = new Map(), icones = new Map();
     let detruit = false, etat = {}, grand = false, dimensions = '', prochainId = 0;
 
     function attribut(el, nom, valeur) {
@@ -118442,6 +118470,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     // aux événements pour que le contrôle DOM d'origine soit toujours ciblé.
     function icone(parent, nom) {
       if (!parent) return;
+      // Le jeu peut réécrire textContent sur une commande native. Réattacher
+      // son unique SVG évite de perdre le pictogramme ou d'en allouer un autre.
+      const existante = icones.get(parent)?.get(nom);
+      if (existante) {
+        if (existante.parentElement !== parent) parent.append(existante);
+        return existante;
+      }
       const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
       svg.setAttribute('class', 'fv-icone fv-icone-' + nom); svg.setAttribute('viewBox', '0 0 64 64');
       svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
@@ -118464,8 +118499,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       }
       if (nom === 'drapeau') drapeau();
       else if (nom === 'drapeaux') {
-        drapeau(forme('g', { transform: 'translate(4 6) rotate(-29 27 29) scale(.79)' }));
-        drapeau(forme('g', { transform: 'translate(62 6) scale(-.79 .79) rotate(-29 27 29)' }));
+        // Deux fanions distincts autour du croisement des hampes : le damier
+        // reste lisible au lieu de superposer les deux drapeaux au centre.
+        for (const cote of [-1, 1]) {
+          forme('path', { d: `M${32 + cote * 15} 9L${32 - cote * 8} 57`, ...trait, 'stroke-width': 2.5 });
+          const point = (i, j) => [32 + cote * (15 + 5 * i - 2.7 * j), 11 + 6 * j + Math.sin(i * 1.3) * 1.8];
+          for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+            const p = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
+            forme('polygon', { points: p.map(v => v.join(',')).join(' '), fill: 'currentColor', opacity: (i + j) % 2 ? .12 : 1 });
+          }
+          const bord = [...Array.from({ length: 4 }, (_, i) => point(i, 0)), ...Array.from({ length: 4 }, (_, i) => point(3 - i, 3))];
+          forme('polygon', { points: bord.map(v => v.join(',')).join(' '), ...trait, 'stroke-width': 1.1 });
+        }
       } else if (nom === 'personnes') {
         forme('circle', { cx: 23, cy: 19, r: 8, fill: 'currentColor' });
         forme('circle', { cx: 44, cy: 20, r: 7, fill: 'currentColor' });
@@ -118505,6 +118550,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         forme('path', { d: 'M51 22A21 21 0 0 0 13 20M13 42A21 21 0 0 0 51 44M51 9V23H38M13 55V41H26', ...trait });
       }
       parent.append(svg); ajouts.push(svg);
+      if (!icones.has(parent)) icones.set(parent, new Map());
+      icones.get(parent).set(nom, svg); return svg;
     }
     function deplacer(el, destination) {
       if (!el || !destination) return;
@@ -118562,6 +118609,46 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       [.075,.24,.29,.015,.63,.012], [.84,0,.96,.005,.986,.115],
       [1,.17,.975,.40,.946,.535], [.93,.61,.85,.64,.72,.66],
       [.48,.72,.17,.83,0,1]);
+    // Relevés de contour de l'Accueil dans son cadre de référence 1672 × 941.
+    // Le même contour normalisé pilote le maillage et le clic du vrai bouton.
+    // Chaque branche suit sa courbure propre : un gabarit d'onglet répété
+    // aplatissait Course et cassait la continuité de la bande supérieure.
+    function dansCadre(boite, debut, ...segments) {
+      return courbe(debut, ...segments).map(([x, y]) => [(x - boite[0]) / boite[2], (y - boite[1]) / boite[3]]);
+    }
+    const rubansAccueil = {
+      solo: dansCadre([-75,224,595,280], [-75,466],
+        [-50,420,10,335,100,297], [190,263,350,240,442,242],
+        [477,241,505,253,505,275], [502,301,489,348,475,366],
+        [464,380,442,384,420,388], [230,421,60,462,-75,504]),
+      multi: dansCadre([-75,420,540,242], [-75,610],
+        [-50,560,15,518,100,489], [180,462,340,438,413,435],
+        [440,433,457,437,459,451], [460,467,452,514,441,533],
+        [435,543,414,547,385,553], [254,577,95,611,-75,662]),
+      reglages: dansCadre([-75,572,535,270], [-75,795],
+        [-50,740,10,685,92,649], [180,610,337,579,415,577],
+        [440,576,455,585,455,601], [454,623,446,666,432,682],
+        [425,689,405,694,381,698], [238,724,82,782,-75,842])
+    };
+    const ongletsAccueil = {
+      course: dansCadre([520,180,292,132], [553,226],
+        [563,210,699,188,788,181], [801,180,811,184,806,203],
+        [801,219,791,244,784,253], [781,260,773,264,760,265],
+        [685,278,585,296,530,307], [524,309,522,305,525,297],
+        [533,270,542,239,553,226]),
+      championnat: dansCadre([793,168,301,105], [811,178],
+        [879,169,1002,169,1073,173], [1088,174,1093,179,1086,197],
+        [1080,217,1077,235,1067,241], [1019,245,934,248,796,269],
+        [793,264,797,247,802,229], [809,208,813,188,811,178]),
+      chrono: dansCadre([1076,176,242,94], [1093,178],
+        [1159,179,1245,185,1299,193], [1309,195,1314,200,1308,213],
+        [1303,227,1300,242,1292,251], [1288,255,1283,257,1276,256],
+        [1218,250,1148,246,1076,245], [1080,229,1089,192,1093,178]),
+      'sans-fin': dansCadre([1299,202,240,100], [1314,203],
+        [1383,211,1467,226,1516,239], [1528,243,1531,249,1527,262],
+        [1525,270,1523,279,1519,288], [1447,273,1376,259,1299,253],
+        [1303,237,1311,214,1314,203])
+    };
     const onglet = courbe([.115,.13],
       [.25,.035,.73,.005,.935,.018], [.99,.022,1,.075,.982,.18],
       [.955,.36,.928,.68,.903,.81], [.88,.945,.87,.965,.79,.973],
@@ -118583,14 +118670,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const pied = courbe([0,.46],
       [.065,.10,.14,.005,.24,.01], [.43,.02,.62,.24,.76,.24],
       [.86,.24,.93,.50,1,.84], [1,.90,1,.97,1,1], [0.7,1,.3,1,0,1]);
-    // Supports propres à chaque écran : une arche étroite au-dessus des
-    // commandes, et un bandeau distinct derrière le titre Réglages. Les
-    // rectangles des boutons et leurs contours interactifs restent inchangés.
-    const archeAccueil = courbe([0,.84],
-      [.035,.56,.075,.27,.16,.17], [.29,.055,.49,.015,.66,.04],
-      [.81,.09,.93,.27,1,.425], [1,.45,1,.475,1,.50],
-      [.93,.345,.81,.165,.66,.115], [.49,.09,.29,.13,.16,.245],
-      [.075,.345,.035,.66,0,.94]);
+    // L'Accueil porte une seule bande épaisse derrière les quatre onglets.
+    // Son bord supérieur reprend l'arche ; son bord inférieur rejoint Solo.
+    // Les raccords entre commandes gardent ainsi un vrai support continu,
+    // au lieu de quatre plaques séparées devant une mince tige décorative.
+    const archeAccueil = courbe([0,.495],
+      [.035,.330,.075,.159,.16,.100], [.29,.0324,.49,.0088,.66,.0236],
+      [.81,.053,.93,.159,1,.250], [1,.280,.997,.385,.991,.411],
+      [.930,.362,.825,.285,.720,.305], [.600,.325,.490,.360,.415,.445],
+      [.365,.500,.345,.560,.310,.640], [.235,.795,.12,.91,0,.98]);
     const archePreparation = courbe([0,.91],
       [.065,.62,.13,.46,.28,.355], [.36,.29,.40,.10,.50,.06],
       [.66,.01,.84,.115,1,.44], [1,.46,1,.51,1,.535],
@@ -118615,11 +118703,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
     for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
-    decor(titre, 'titre-arche', [-100, 148, 1640, 212], archeAccueil);
+    decor(titre, 'titre-arche', [-100, 148, 1640, 360], archeAccueil);
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
+    decor(reglages, 'reglages-pied', [-35, 819, 1420, 190], pied);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
-    for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
+    for (const el of titres) {
+      const gauche = el.dataset.pageTitre === 'accueil', bande = el.dataset.pageTitre === 'solo';
+      const nom = el.dataset.ouvrirTitre || el.dataset.aller;
+      volume(el, gauche ? 'ribbon' : 'button', { points: gauche ? rubansAccueil[nom] || rubanGauche : ongletsAccueil[nom] || onglet,
+        ...(bande ? { depth: 6, layer: 1 } : {}) });
+    }
     for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
     for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
     // Le gel du tracé est un interrupteur, pas une carte sous toute la phrase.
@@ -118660,7 +118754,35 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       ecouter(selectForce, 'change', () => force.querySelector('input[value="' + selectForce.value + '"]')?.click());
       volume(force, 'panel', { points: onglet });
     }
-    volume($('p-actualiser-conditions'), 'button', { points: onglet });
+    const actualiser = $('p-actualiser-conditions');
+    volume(actualiser, 'button', { points: onglet });
+    let actualisationExposee = false, actualisationAdaptee = false, retourActualisation = null;
+    function actualisationNative() {
+      const modes = ['saison', 'moment', 'meteo'].map(nom =>
+        $('p-conditions')?.querySelector('input[name="' + nom + 'Mode"]:checked')?.value || etat.reglages?.[nom + 'Mode']);
+      if (!modes.every(mode => ['manuel', 'aleatoire', 'reel'].includes(mode))) return retourActualisation;
+      const reel = modes.includes('reel');
+      return { masque: !reel && !modes.includes('aleatoire'), texte: reel ? 'Actualiser les conditions' : 'Tirer à nouveau' };
+    }
+    function synchroniserActualiser(ecran) {
+      if (!actualiser) return;
+      const exposer = grand && ecran === 'preparation' && Number(etat.etape) === 1;
+      if (exposer) {
+        if (!actualisationExposee) retourActualisation = { masque: actualiser.hasAttribute('hidden'), texte: actualiser.textContent };
+        actualisationExposee = actualisationAdaptee = true;
+        // La maquette expose aussi l'action en mode Manuel. Le même bouton
+        // conserve son gestionnaire, son disabled et ses choix de conditions.
+        attribut(actualiser, 'hidden', null);
+        texte(actualiser, 'Actualiser les conditions');
+        icone(actualiser, 'actualiser');
+      } else if (actualisationExposee) {
+        const natif = actualisationNative();
+        attribut(actualiser, 'hidden', natif.masque ? '' : null);
+        texte(actualiser, natif.texte);
+        icone(actualiser, 'actualiser');
+        actualisationExposee = false;
+      }
+    }
 
     // Pilotage : les réglages de la maquette sont sur le premier plan. Tous les
     // autres champs restent les mêmes nœuds, dans un volet accessible au clavier.
@@ -118693,6 +118815,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     for (const el of pause?.querySelectorAll('#pause-options > button') || []) volume(el, 'button', { points: onglet });
     decor($('pneus-stands'), 'pneus-support', [548, 278, 1060, 178], bandePneus);
     ajouter($('pneus-stands'), 'p', 'fv-pneus-legende', 'Pneus au prochain arrêt');
+    const etatsPneus = [];
+    for (let n = 0; n < 4; n++) {
+      const zone = $('ps-pilote-' + n), avaries = $('ps-avaries-' + n), service = $('ps-etat-' + n);
+      if (!zone || (!avaries && !service)) continue;
+      // Les messages restent les vrais nœuds vivants du jeu, dans le fieldset
+      // du pilote. Un support à hauteur automatique garde les avaries longues
+      // et le service lisibles ; seul le bilan sans avarie devient discret.
+      const support = ajouter(zone, 'div', 'fv-pause-etats', '', 'fv-pause-etats-' + n);
+      deplacer(avaries, support); deplacer(service, support);
+      volume(support, 'panel', { radius: 14, depth: 8, layer: 2 });
+      etatsPneus.push({ support, avaries, service });
+    }
     for (const label of pause?.querySelectorAll('input[name^="pneusStand"]') || []) {
       const parent = label.closest('label');
       volume(parent, 'button', { points: onglet, faceBasse: true });
@@ -118765,7 +118899,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       if (grand && ecran === 'preparation') {
         texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
         texte($('b-precedent'), '← Retour');
-        if (etat.etape === 1) texte($('b-suivant'), 'Garage et pilotes →');
+        texte($('b-suivant'), ['Conditions →', 'Garage et pilotes →', 'Récapitulatif →'][etat.etape || 0] || 'Continuer');
         // Un libellé fixe accompagne aria-pressed, comme sur un interrupteur.
         // Le disabled/title natif reste la source du mouvement réduit.
         texte(rotation, 'Figer le tracé');
@@ -118778,6 +118912,16 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       } else if (!grand && ecran === 'preparation') {
         texte($('b-suivant'), ['Conditions →', 'Pilotes →', 'Récapitulatif →'][etat.etape || 0] || 'Continuer');
         texte(rotation, rotation?.disabled ? 'Rotation désactivée' : rotation?.getAttribute('aria-pressed') === 'true' ? 'Reprendre la rotation' : 'Figer le tracé');
+      }
+      const suivant = $('b-suivant');
+      attribut(suivant, 'data-fv-active', grand && ecran === 'preparation' && [0, 1].includes(Number(etat.etape || 0)) && !suivant?.disabled ? 'true' : null);
+      synchroniserActualiser(ecran);
+      for (const { support, avaries, service } of etatsPneus) {
+        const bilan = avaries?.textContent.trim() || '', monte = service?.textContent.trim() || '';
+        const bilanDiscret = !bilan || /^Aucune avarie(?: après le service)?\.$/.test(bilan);
+        attribut(avaries, 'data-fv-discret', bilanDiscret ? 'true' : null);
+        attribut(service, 'data-fv-discret', !monte ? 'true' : null);
+        attribut(support, 'data-fv-discret', bilanDiscret && !monte ? 'true' : null);
       }
       texte(aidePause, etat.pagePause && etat.pagePause !== 'accueil' ? 'Échap · Retour' : 'Échap · Reprendre');
       const radio = force?.querySelector('input[name="forcePluie"]:checked');
@@ -118793,7 +118937,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       if (detruit || !grand) return [];
       const resultat = [], documentActif = doc.activeElement;
       for (const [element, spec] of volumes) {
-        if (!element.isConnected || element.closest('[hidden],[inert],[data-page-inactive]')) continue;
+        if (!element.isConnected || element.dataset.fvDiscret === 'true' || element.closest('[hidden],[inert],[data-page-inactive]')) continue;
         const style = vue.getComputedStyle(element);
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
         const r = element.getBoundingClientRect();
@@ -118829,11 +118973,18 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     }
     function dispose() {
       if (detruit) return; detruit = true;
+      const actualisation = actualisationAdaptee && actualisationNative();
       ecoutes.forEach(f => f()); observateur?.disconnect(); restaurerPages();
       for (const { el, repere } of deplacements.reverse()) { repere.replaceWith(el); }
       for (const el of ajouts.reverse()) el.remove();
       for (const [el, original] of textes) if (el.isConnected) el.textContent = original;
       for (const [el, noms] of attributs) for (const [nom, valeur] of noms) { if (valeur == null) el.removeAttribute(nom); else el.setAttribute(nom, valeur); }
+      // Les modes ont pu changer pendant l'habillage : ne pas restaurer une
+      // ancienne visibilité ou un ancien libellé à la place de l'état courant.
+      if (actualiser && actualisation) {
+        actualiser.toggleAttribute('hidden', actualisation.masque);
+        actualiser.textContent = actualisation.texte;
+      }
       INSTALLATIONS.delete(racine);
     }
     const observateur = typeof vue.ResizeObserver === 'function' ? new vue.ResizeObserver(redimensionner) : null;
@@ -123724,7 +123875,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     numeroSeance: 0, seanceAcceptee: null, dernierDepart: -Infinity };
   const VERSION_CHOIX_PNEUS = 2, VERSION_PNEUS_RESEAU = 1;
   // Empreinte des sources du build, incluant catalogue, générateur, limites et collisions : même piste, même jeu.
-  const REVISION_PISTES = 'c97c84d73d6a97055ad232063aafaa48f8a20be66aece550a00bc05f6410d0a1';
+  const REVISION_PISTES = '932b725e37f211548999eac8123758a8ef686ed7555a8bba1877b95d2d96a569';
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
