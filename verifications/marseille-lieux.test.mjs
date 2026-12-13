@@ -1,6 +1,6 @@
 // Vérification du lot V1 « Marseille d'après les vrais lieux » (9 décembre 2026) :
 // rive nord du Vieux-Port relevée (coeur.json/OSM), MuCEM, forts, Pharo, hôtel de
-// ville, Panier, clocher des Accoules, Joliette, Stade Vélodrome, Cinq-Avenues,
+// ville, Panier, clocher des Accoules, Joliette, Cinq-Avenues,
 // NDG au relevé (clocher 41 m, statue 11,2 m) et David à ses 4 m réels.
 // Aucun solide PhysX ajouté ; la chaussée et les preuves vent/platanes ne régressent pas.
 import assert from 'node:assert/strict';
@@ -27,14 +27,13 @@ const objets = (decor.lots || []).flatMap(l => l.objets || []).concat((decor.lot
 // 1. Terrains dédiés : la rive nord émerge, les buttes tiennent, la mer reste la mer
 const sol = decor.sol;
 assert.ok(sol(-300, -150) > 1.5, "rive nord : ville au-dessus de l'eau");
-// Relief RGE ALTI (lot marseille-relief) : sommets mesurés des buttes du Panier, Vélodrome et quai à leur cote réelle.
+// Relief RGE ALTI (lot marseille-relief) : sommets mesurés des buttes du Panier et quai à leur cote réelle.
 assert.ok(sol(-380, -230) > 25, 'butte des Moulins (sommet mesuré 29,6 m)');
 assert.ok(sol(-90, -474) > 28, 'butte des Carmes (sommet mesuré 33,2 m)');
 assert.ok(sol(-898, 567) > 14, 'fort Saint-Nicolas sur son piton (relevé -898 ; 567)');
 assert.ok(sol(-940, 70) > 15, 'rocher du fort Saint-Jean (18 à 24 m mesurés)');
 assert.ok(sol(-1222, 226) > 8, 'palais du Pharo sur le promontoire élargi');
 assert.ok(sol(-1004, -59) > 1.0 && sol(-1004, -59) < 4, 'MuCEM au niveau du quai (relevé -1004 ; -59)');
-assert.ok(Math.abs(sol(450, 3520) - 3.0) < 0.5, 'plateau dédié du Stade Vélodrome, à l\'altitude mesurée sous son emprise');
 assert.ok(sol(804, 297) > 12, 'butte des Cinq-Avenues (relevé 804 ; 297)');
 assert.ok(sol(60, 173) > 0.5 && sol(60, 173) < 2, "quai de la Fraternité sous l'Ombrière (relevé 60 ; 173), 0,9 m mesuré");
 assert.ok(sol(-400, 200) < -1, 'bassin du Vieux-Port : fond marin conservé entre les berges');
@@ -60,7 +59,8 @@ assert.ok(presDe(-357, -183, 30).length >= 2, 'Notre-Dame-des-Accoules');
 const ombriere = presDe(60, 173, 30).find(o => o.s && o.s[0] >= 40);
 assert.ok(ombriere, 'ombrière : plafond de 48 m de portée (cote réelle 22 × 48 m)');
 assert.ok(presDe(60, 173, 30).filter(o => o.shape === 'cylinder').length >= 6, 'ombrière : huit pilotis');
-assert.ok(presDe(450, 3520, 165).length >= 40, 'Stade Vélodrome : façade, toit et quartier (' + presDe(450, 3520, 165).length + ')');
+// Stade Vélodrome retiré (lot marseille-relief) : il était posé à 1,6 km de sa vraie place (1823 ; 2935).
+assert.equal(presDe(450, 3520, 165).length, 0, 'aucun objet fait main à l\'ancienne implantation du Stade Vélodrome');
 assert.ok(presDe(804, 297, 120).length >= 6, 'Cinq-Avenues / cours Julien : pastels du Delhi');
 assert.ok(objets.filter(o => o.p && o.p[2] < -380 && o.p[0] > -500 && o.p[0] < 150 && o.s && o.s[1] > 20).length >= 4,
   'Joliette : barres modernes au nord du Panier');
@@ -105,4 +105,4 @@ const mediane = mesurer();
 console.log(`[budget marseille-lieux] médiane ${mediane.toFixed(1)} ms (référence du 9 décembre 2026 : 437 ms avant lot, plafond de non-régression 700 ms)`);
 assert.ok(mediane <= 700, 'budget décor Marseille sous le plafond de non-régression : ' + mediane.toFixed(1) + ' ms');
 
-console.log(`marseille-lieux : rive nord, MuCEM, forts, Pharo, Panier, Joliette, Vélodrome, Cinq-Avenues, NDG et David au relevé vérifiés (${objets.length} objets)`);
+console.log(`marseille-lieux : rive nord, MuCEM, forts, Pharo, Panier, Joliette, Cinq-Avenues, NDG et David au relevé vérifiés (${objets.length} objets)`);

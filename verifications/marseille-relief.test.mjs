@@ -33,11 +33,11 @@ test('générateur : src/marseille-relief-data.js et PROFIL_ALT sont à jour (--
   assert.match(sortie, /à jour/);
 });
 
-test('terrain joué : le relief mesuré hors du bandeau de la chaussée et des deux assises aplanies', () => {
+test('terrain joué : le relief mesuré hors du bandeau de la chaussée et du môle du MuCEM', () => {
   let n = 0, ecartMax = 0;
   for (let k = 0; k < 4000 && n < 600; k++) {
     const x = -2100 + ((k * 7919) % 3200), z = -700 + ((k * 104729) % 5300);
-    if (axe(x, z) < 60 || Math.hypot(x - 450, z - 3520) < 260 || (Math.abs(x + 1004) < 50 && Math.abs(z + 59) < 50)) continue;
+    if (axe(x, z) < 60 || (Math.abs(x + 1004) < 50 && Math.abs(z + 59) < 50)) continue;
     ecartMax = Math.max(ecartMax, Math.abs(sol(x, z) - reel(x, z)));
     n++;
   }

@@ -89,7 +89,7 @@ const e6 = assise('place des Cinq-Avenues', 804, 297, 'box', [34, 1.0, 34], 0, 0
 
 // 5. Les repères déjà ancrés du lot V1 ne régressent pas : MuCEM et fort Saint-Jean
 //    affleurants sur leurs terrains dédiés plats, NDG profondément ancré, esplanade
-//    du David enfouie, quartier du Vélodrome ancré (mesures du rapport marseille-fin).
+//    du David enfouie (mesures du rapport marseille-fin ; Vélodrome retiré au lot marseille-relief).
 const e7 = assise('MuCEM', -1004, -59, 'box', [72, 18, 72], 0, -0.05);
 // Fort Saint-Jean sur son rocher mesuré (lot marseille-relief : -940 ; 70 au lieu de la pointe du môle).
 const e8 = assise('fort Saint-Jean', -940, 70, 'box', [48, 10, 38], 0.3, -0.05);

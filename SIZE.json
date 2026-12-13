@@ -1,8 +1,8 @@
 {
-  "version": "0.2.473",
-  "raw": 21334553,
-  "gzip": 5861379,
-  "sha256": "2ed851e49d59c96dd7f8add4f12cd674de328709028be1cd4f03937f9e0807e8",
+  "version": "0.2.474",
+  "raw": 21331004,
+  "gzip": 5860620,
+  "sha256": "430b2288983057d71b07f8edb8144cf7d1e8dfaf91e8f5a0cfbe764f8cb43578",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 389288,
@@ -39,7 +39,7 @@
     "marseille-relief-data.js": 394629,
     "marseille-bati-data.js": 954824,
     "marseille-bati.js": 16128,
-    "marseille-decor.js": 89457,
+    "marseille-decor.js": 85908,
     "destinations.js": 21322,
     "virages.js": 11606,
     "ferro/vehicle-dynamics.js": 3980,

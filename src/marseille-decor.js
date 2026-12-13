@@ -217,17 +217,12 @@
     return wR > 0 ? _lerp(hS, _Hreel(x, z, q, yR, sousTablier, c), wR) : hS;
   }
 
-  // Relief RGE ALTI hors bandeau. Deux assises seulement sont aplanies : le plateau du Stade
-  // Vélodrome (implantation compressée du lot V1), à l'altitude mesurée sous son emprise, et le môle
-  // du MuCEM.
+  // Relief RGE ALTI hors bandeau. Une seule assise est aplanie : le môle du MuCEM. (Le plateau du
+  // Stade Vélodrome, implanté à 1,6 km de sa vraie place par le lot V1, est retiré avec le stade.)
   function _Hreel(x, z, q, yR, sousTablier, c) {
     let h = yR;
     // Sous le tablier : l'eau de la calanque approfondie à 2,5 m dans l'axe, la roche des culées gardée.
     if (sousTablier) h = h < 0 ? Math.min(h, _lerp(-2.5, h, _smoothstep(8, 30, q.absD))) : Math.min(h, q.yRoute - 3);
-    if (x > 170 && x < 730 && z > 3240 && z < 3800) {
-      const wVel = 1 - _smoothstep(150, 230, Math.hypot(x - 450, z - 3520));
-      if (wVel > 0) h = _lerp(h, 3.0, wVel);
-    }
     // Môle J4 sous le MuCEM : le MNT, sans le bâtiment, s'effondre vers la mer sous ses angles ;
     // la dalle réelle du môle reste à 2,4 m sous tout le cube de 72 m.
     if (x > -1052 && x < -956 && z > -107 && z < -11) {
@@ -351,20 +346,13 @@
       hTerre = Math.max(hTerre, _lerp(hTerre, hSommet, mRoute));
     }
 
-    // Butte des Cinq-Avenues / cours Julien (lot V1, position réelle relevée : 804 ; 297)
-    // et plateau dédié du Stade Vélodrome (450 ; 3520). Gardes par boîte : la
-    // mathématique heavy ne tourne que près des deux lieux, jamais sous la chaussée.
+    // Butte des Cinq-Avenues / cours Julien (lot V1, position réelle relevée : 804 ; 297).
+    // Garde par boîte : la mathématique heavy ne tourne que près du lieu, jamais sous la chaussée.
     if (x > 350 && x < 1260 && z > -160 && z < 760) {
       const dCJ2 = Math.hypot(x - 804, z - 297);
       const gCJ2 = 16 * Math.exp(-(dCJ2 * dCJ2) / 88200) * _smoothstep(60, 150, absD);
       if (gCJ2 > 0.05 && gCJ2 > hTerre) hTerre = _lerp(hTerre, gCJ2, _smoothstep(0.05, 1.0, gCJ2));
     }
-    if (x > 170 && x < 730 && z > 3240 && z < 3800) {
-      const dVel = Math.hypot(x - 450, z - 3520);
-      const wVel = 1 - _smoothstep(150, 230, dVel);
-      if (wVel > 0) hTerre = _lerp(hTerre, 6.5, wVel);
-    }
-
     if (sousPont > 0) hTerre = _lerp(hTerre, -4.4, sousPont);
     return hTerre;
   }
@@ -1372,50 +1360,9 @@
       }
     }
 
-    // 7bis. STADE VÉLODROME (lot V1) — enceinte ovalaire de l'Olympique de Marseille,
-    // 67 394 places, toit rétabli pour l'Euro 2016 (« Stade Vélodrome », Wikipédia).
-    // Position réelle à 2 km de l'arrivée (1823 ; 2935, hors tuiles du terrain) :
-    // implantation compressée côté terre de la Promenade/Praado, à (450 ; 3520), sur
-    // le plateau dédié — documentée dans le rapport du lot. Aucun solide ajouté.
-    {
-      const vx = 450, vz = 3520;
-      const vy = terr ? terr.sol(vx, vz) : 6.5;
-      const aVel = 107, bVel = 80;
-      add({ shape: 'cylinder', p: [vx, vy + 0.35, vz], s: [250, 0.7, 190], r: [0, 0, 0], mat: 22, color: [0.70, 0.69, 0.66] }, true, vx, vz);
-      const NSEG = isLow ? 20 : 28;
-      for (let k = 0; k < NSEG; k++) {
-        const t = k / NSEG * PI * 2, t2 = (k + 1) / NSEG * PI * 2;
-        const px1 = vx + Math.cos(t) * aVel, pz1 = vz + Math.sin(t) * bVel;
-        const px2 = vx + Math.cos(t2) * aVel, pz2 = vz + Math.sin(t2) * bVel;
-        const mx2 = (px1 + px2) * 0.5, mz2 = (pz1 + pz2) * 0.5;
-        const lng = Math.hypot(px2 - px1, pz2 - pz1) + 0.6;
-        const yaw = -Math.atan2(pz2 - pz1, px2 - px1);
-        // Façade : mur de clôture de béton + bandeau de verre
-        add({ shape: 'box', p: [mx2, vy + 13, mz2], s: [lng, 26, 3], r: [0, yaw, 0], mat: 22, color: [0.62, 0.62, 0.60] }, true, mx2, mz2);
-        add({ shape: 'box', p: [mx2, vy + 16, mz2], s: [lng - 1.5, 9, 3.6], r: [0, yaw, 0], mat: 7, color: [0.14, 0.20, 0.26] }, false, mx2, mz2);
-        // Toit : voilerie radiale claire continue (le toit rétabli en 2016)
-        add({ shape: 'box', p: [vx + Math.cos(t) * (aVel + 4), vy + 27, vz + Math.sin(t) * (bVel + 4)], s: [lng * 1.05, 0.8, 10], r: [0, yaw, 0], mat: 22, color: [0.85, 0.86, 0.87] }, true, mx2, mz2);
-      }
-      // Intérieur sombre : hint des gradins sous le toit
-      if (!isLow) {
-        const NIN = 14;
-        for (let k = 0; k < NIN; k++) {
-          const t = k / NIN * PI * 2, t2 = (k + 1) / NIN * PI * 2;
-          const px1 = vx + Math.cos(t) * (aVel - 9), pz1 = vz + Math.sin(t) * (bVel - 9);
-          const px2 = vx + Math.cos(t2) * (aVel - 9), pz2 = vz + Math.sin(t2) * (bVel - 9);
-          const lng = Math.hypot(px2 - px1, pz2 - pz1) + 0.6;
-          add({ shape: 'box', p: [(px1 + px2) * 0.5, vy + 19, (pz1 + pz2) * 0.5], s: [lng, 12, 2], r: [0, -Math.atan2(pz2 - pz1, px2 - px1), 0], mat: 22, color: [0.24, 0.26, 0.30] }, false, vx, vz);
-        }
-      }
-      // Le quartier autour : immeubles du Saint-Giniez, teintes claires et ocre
-      const QUARTIER = [[240, 3350, 30, 18, 22], [330, 3690, 26, 16, 20], [560, 3660, 34, 20, 24], [640, 3480, 24, 14, 18], [520, 3330, 28, 17, 21], [380, 3300, 22, 13, 16], [660, 3600, 30, 18, 22], [300, 3760, 26, 15, 19]];
-      for (let kq = 0; kq < QUARTIER.length; kq++) {
-        const qx = QUARTIER[kq][0], qz = QUARTIER[kq][1], qw = QUARTIER[kq][2], qh = QUARTIER[kq][3], qp = QUARTIER[kq][4];
-        const qy = terr ? terr.sol(qx, qz) : 6;
-        add({ shape: 'box', p: [qx, qy + qh * 0.5 - 1.5, qz], s: [qw, qh + 3, qp], r: [0, 0, 0], mat: 13.2, color: PALETTES_QUAI.fac[kq % PALETTES_QUAI.fac.length] }, true, qx, qz);
-        add({ shape: 'bevel', p: [qx, qy + qh + 0.9, qz], s: [qw + 0.5, 2.0, qp + 0.5], r: [0, 0, 0], mat: 23, color: PALETTES_QUAI.toit[kq % 3] }, true, qx, qz);
-      }
-    }
+    // 7bis. STADE VÉLODROME : retiré au lot marseille-relief (13/12/2026, demande de David). Le lot V1
+    // l'avait posé à (450 ; 3520), à 1,6 km de sa vraie place (1823 ; 2935), hors du champ de la course,
+    // avec huit immeubles inventés autour ; le bâti BD TOPO réel occupe désormais ce quartier.
 
     // 7ter. CINQ-AVENUES / COURS JULIEN (lot V1) — le « Delhi » marseillais : les
     // immeubles pastels des avenues qui se donnent rendez-vous sur la butte

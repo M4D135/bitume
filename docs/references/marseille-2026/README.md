@@ -130,8 +130,9 @@ en tire, hors réseau :
 
 Dans le jeu (`src/marseille-decor.js`) : hors d’un bandeau de 28 m autour de la chaussée, le sol est la grille mesurée
 (fondu de 48 m au bord de la grille, relief procédural d’origine au-delà) ; le bandeau peut descendre vers le quai, la
-plage ou la falaise mesurés, jamais monter au-dessus de la chaussée. Maille du terrain : 12 m au lieu de 24. Deux
-assises restent aplanies : le môle du MuCEM (2,4 m) et le plateau du Stade Vélodrome (3,0 m mesurés). Recalages
+plage ou la falaise mesurés, jamais monter au-dessus de la chaussée. Maille du terrain : 12 m au lieu de 24. Une
+seule assise reste aplanie : le môle du MuCEM (2,4 m). Le Stade Vélodrome du lot V1, posé à (450 ; 3520), à
+1,6 km de sa vraie place (1823 ; 2935), est retiré avec son plateau et ses huit immeubles inventés. Recalages
 imposés par le relief mesuré : viaduc du Vallon des Auffes centré sur l’eau réelle de la calanque (88 m au lieu de 144,
 40 m plus au sud-ouest), fort Saint-Jean sur son rocher de 18 à 24 m (−940 ; 70) et non plus à la pointe du môle, sur
 l’eau. Les buttes procédurales (Panier, Joute, Pharo, Cinq-Avenues, Roucas-Blanc) ne servent plus que hors grille.
