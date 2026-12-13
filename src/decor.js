@@ -129,7 +129,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   function pubFanee(b, organique) {
     if (!organique) return b;
     const lum = (b[0] + b[1] + b[2]) / 3;
-    return [b[0] + (lum - b[0]) * .45, b[1] + (lum - b[1]) * .45, b[2] + (lum - b[2]) * .45];
+    return [b[0] + (lum - b[0]) * .20, b[1] + (lum - b[1]) * .20, b[2] + (lum - b[2]) * .20];
   }
   // Recettes FERRO du pilote Val-Brûlé, dont la roche est aussi utilisée par M1 en montagne. Les marquages
   // de piste gardent leur matière historique et les glissières leur métal galvanisé ; 24 est une tôle peinte.
@@ -2892,7 +2892,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           // Tôle peinte patinée (mission du 6 décembre 2026) : matière 24 ; le blanc pur des affiches
           // devient un ivoire délavé en mode organique. L'oracle historique garde la matière 16.
           const pubTeinte = () => { const b = PUBLICITES[Math.floor(panneau() * PUBLICITES.length)]; return organique && b[0] > .9 && b[1] > .9 && b[2] > .85 ? [.78, .77, .71] : b; };
-          const coul = pubFanee(pubTeinte(), organique), coul2 = pubFanee(pubTeinte(), organique);
+          // Sous le soleil du soir, une tôle claire brûlait en rose pâle : même valeur que la glissière voisine.
+          const tole = v => organique ? v.map(x => x * .42) : v, coul = tole(pubFanee(pubTeinte(), organique)), coul2 = tole(pubFanee(pubTeinte(), organique));
           const pp = [milieu[0] - az[0] * cote * .18, milieu[1] + 1.25, milieu[2] - az[2] * cote * .18];
           objets.push({ shape: 'box', p: pp, s: [long * .9, .9, .06], r: rot, mat: organique ? 24 : 16, color: coul });
           marquerSolide(objets[objets.length - 1], 'publicite');

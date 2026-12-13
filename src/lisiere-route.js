@@ -54,7 +54,7 @@
       if (!l.tri.length) return null;
       const shape = prefixe + FAMILLES[k][0];
       globalThis.FRender.forme(shape, l.tri);
-      return { shape, mat: FAMILLES[k][2], couleur: l.somme.map(v => .5 * v / l.aire), triangles: l.tri.length };
+      return { shape, mat: FAMILLES[k][2], couleur: l.somme.map(v => .27 * v / l.aire), triangles: l.tri.length };
     }).filter(Boolean);
   }
   // Hauteur du sol tel qu'il est dessiné : le terrain est creusé sous la route, et l'accotement est une
