@@ -70,6 +70,16 @@ verifier('la projection rejoint les vrais rectangles CSS pour lacet, pente, roul
           proche(proj[2], profondeur);
         }
       }
+      const volume = [];
+      for (const x of [-.45, .45]) for (const y of [-.05, .12]) for (const z of [-.4, .4]) volume.push([x, y, z]);
+      const fit = G.cadreVolume(volume, camera, vue, rect, 6, 12), axes = G.axes(camera);
+      for (const p of volume) {
+        const monde = fit.p.map((x, k) => x + fit.echelle * (p[0] * axes.right[k] + p[1] * axes.up[k] - p[2] * axes.forward[k]));
+        const q = G.projeter(monde, camera, vue);
+        assert.ok(q[0] >= rect.x + 12 - 1e-6 && q[0] <= rect.x + rect.width - 12 + 1e-6);
+        assert.ok(q[1] >= rect.y + 12 - 1e-6 && q[1] <= rect.y + rect.height - 12 + 1e-6);
+        assert.ok(q[2] >= 2.05 - 1e-6, 'miniature derrière les commandes');
+      }
     }
   }
   assert.throws(() => G.cadre({}, { pos: [0, 0, 0] }, { width: 0, height: 10 }), RangeError);
@@ -81,6 +91,9 @@ verifier('le circuit conserve les données et une échelle XYZ commune ; surface
   const t = G.traceCircuit(c);
   assert.equal(t.points.length, G.SEGMENTS_TRACE + 1);
   assert.equal(t.route.length, G.SEGMENTS_TRACE * 2);
+  assert.equal(t.presentationRoute.largeurMetrique, c.largeur || B.circuit.LARGEUR);
+  assert.equal(t.presentationRoute.echelleCentreXYZ, 1);
+  assert.ok(t.demiRoute > t.demiRouteReelle && t.presentationRoute.facteurLargeur > 1, 'largeur cartographique explicitement distincte');
   assert.ok(t.route.every(f => f[3][1] > .9));
   for (let i = 0; i < t.source.n; i++) {
     for (let k = 0; k < 3; k++) {
@@ -153,6 +166,7 @@ verifier('les arbres ont leurs racines sur les vraies facettes du socle et leurs
     proche(arbre.p[1], t.ile.sol(arbre.p[0], arbre.p[2]));
     assert.ok(t.ile.routeProche(arbre.p[0], arbre.p[2]).distance > t.demiRoute + arbre.rayon);
     assert.ok(arbre.p[1] + arbre.hauteur <= .5);
+    assert.ok(arbre.hauteur >= .037 && arbre.hauteur <= .062 && arbre.facteurHauteur >= 1);
   }
   assert.ok(new Set(t.ile.arbres.map(a => a.variante)).size === 3);
   assert.ok(new Set(t.ile.arbres.map(a => a.essence)).size === 2);
@@ -169,6 +183,12 @@ verifier('la scène ne crée pas de séance et prouve le dessin après draw ; le
   delete racine.dataset.fvRendu;
   scene.frame({ renderer, ecran: 'titre', mode: 'menu' });
   assert.equal(journal.filter(x => x === 'forme').length, 1);
+  delete racine.dataset.fvRendu;
+  scene.frame({ renderer, ecran: 'reglages', ongletReglages: 'r-pilotage', mode: 'menu' });
+  assert.deepEqual(scene.stats().camera.pos, [9.233, 3.103, 7.843]);
+  delete racine.dataset.fvRendu;
+  scene.frame({ renderer, ecran: 'reglages', ongletReglages: 'r-image', mode: 'menu' });
+  assert.deepEqual(scene.stats().camera.pos, [4.4, 1.7, 3.5], 'les autres menus gardent leur caméra');
   let retours = 0;
   assert.equal(scene.liberer(renderer, r => { assert.equal(r, renderer); retours++; }), true);
   assert.equal(scene.liberer(renderer, () => retours++), false); assert.equal(retours, 1);

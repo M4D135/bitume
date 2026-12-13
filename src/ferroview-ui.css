@@ -59,7 +59,7 @@
 #jeu[data-fv-layout="large"] .fv-logo {
   position: absolute; display: block; left: 55px; top: 12px; margin: 0;
   font: italic 900 51px/1 Arial, Helvetica, sans-serif; letter-spacing: -2.5px;
-  transform: scaleX(1.12); transform-origin: 0 0; text-shadow: 0 2px 2px #120d09;
+  transform: scaleX(1.22); transform-origin: 0 0; text-shadow: 0 2px 2px #120d09;
 }
 #jeu[data-fv-layout="large"] .fv-sous-marque {
   display: block; position: absolute; margin: 0; left: 102px; top: 119px;
@@ -79,7 +79,7 @@
 #jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 25px; margin: 0; }
 #jeu[data-fv-layout="large"] #titre .marque h1 {
   margin: 0; padding: 0; font: italic 900 96px/.95 Arial, Helvetica, sans-serif;
-  letter-spacing: -5px; transform: scaleX(1.12); transform-origin: 0 0; color: var(--fv-creme);
+  letter-spacing: -5px; transform: scaleX(1.20); transform-origin: 0 0; color: var(--fv-creme);
   text-shadow: 0 3px 2px #100b08;
 }
 #jeu[data-fv-layout="large"] #titre .marque h1::after,
@@ -127,7 +127,7 @@
 /* En-tête commun de préparation. Les deux premiers états ont leurs repères
  * distincts, tels qu'ils apparaissent dans les références approuvées. */
 #jeu[data-fv-layout="large"] #preparation { isolation: isolate; }
-#jeu[data-fv-layout="large"] #preparation .fv-logo { left: 79px; top: 23px; font-size: 76px; }
+#jeu[data-fv-layout="large"] #preparation .fv-logo { left: 79px; top: 23px; font-size: 76px; transform: scaleX(1.32); }
 #jeu[data-fv-layout="large"] #preparation .fv-sous-marque { left: 94px; top: 103px; font-size: 17px; letter-spacing: 5.5px; }
 #jeu[data-fv-layout="large"] #preparation .menu-entete,
 #jeu[data-fv-layout="large"] #preparation .onglets-menu,
@@ -166,7 +166,7 @@
   letter-spacing: 5.5px; text-transform: none; color: var(--fv-creme);
 }
 #jeu[data-fv-layout="large"] #preparation #p-trace-3d {
-  position: absolute; left: 282px; top: 303px; width: 1112px; height: 456px; min-height: 0;
+  position: absolute; left: 260px; top: 285px; width: 1160px; height: 480px; min-height: 0;
   margin: 0; border: 0; padding: 0; border-radius: 0; box-shadow: none; background: none; cursor: grab;
 }
 #jeu[data-fv-layout="large"][data-fv-rendu="pret"] #p-trace-3d { opacity: 0; }
@@ -178,13 +178,13 @@
 #jeu[data-fv-layout="large"] .apercu-legende > span,
 #jeu[data-fv-layout="large"] .chiffres-circuit,
 #jeu[data-fv-layout="large"] #o-chrono { display: none; }
-#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 713px; width: 284px; height: 59px; padding: 8px 6px 8px 91px; font: italic 500 26px/1 Arial, sans-serif; white-space: nowrap; text-align: left; }
+#jeu[data-fv-layout="large"] #p-rotation { position: absolute; left: 82px; top: 713px; width: 470px; height: 59px; padding: 8px 6px 8px 91px; font: italic 500 23px/1 Arial, sans-serif; white-space: nowrap; text-align: left; background: none; }
 #jeu[data-fv-layout="large"] #p-rotation::before { content: ''; position: absolute; left: 5px; top: 16px; width: 70px; height: 31px; border-radius: 20px; border: 1px solid #e8c89b; background: #32271f; }
 #jeu[data-fv-layout="large"] #p-rotation::after { content: ''; position: absolute; left: 9px; top: 20px; width: 32px; height: 23px; border-radius: 18px; background: #c9ad8c; box-shadow: 0 2px 4px #0008; }
 #jeu[data-fv-layout="large"] #p-rotation[aria-pressed="true"]::after { left: 39px; background: #ffd18b; }
 #jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 Arial, sans-serif; text-shadow: 0 2px 4px #000; }
 #jeu[data-fv-layout="large"] .fv-voisin-gauche { left: 58px; }
-#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1506px; }
+#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1507px; width: 150px; font-size: 25px; }
 #jeu[data-fv-layout="large"] #preparation .jauges-arcade { display: contents; border: 0; background: none; padding: 0; }
 #jeu[data-fv-layout="large"] #preparation .jauge { display: block; position: absolute; top: 809px; width: 195px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(1) { left: 422px; }
@@ -198,6 +198,9 @@
 #jeu[data-fv-layout="large"] #b-suivant,
 #jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
 #jeu[data-fv-layout="large"] #b-depart::after { display: none; }
+/* Le parcours natif garde son raccourci Départ sur chaque étape. Dans cette
+ * composition, une seule commande occupe le pied : avancer, puis démarrer. */
+#jeu[data-fv-layout="large"]:not([data-fv-etape="3"]) #b-depart { display: none; }
 #jeu[data-fv-layout="large"] #fv-catalogue { position: absolute; left: 85px; top: 784px; z-index: 8; font: 17px/1.2 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #fv-catalogue > summary { cursor: pointer; width: max-content; padding: 7px 0; opacity: .9; }
 #jeu[data-fv-layout="large"] #fv-catalogue[open] { top: 231px; left: 85px; width: 1250px; padding: 20px; background: #29211af5; border: 1px solid #b4997b; border-radius: 16px; box-shadow: 0 12px 50px #0009; }
@@ -215,6 +218,7 @@
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-tete { left: -60px !important; top: 28px !important; width: 1688px !important; height: 125px !important; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied { left: -60px !important; top: 815px !important; width: 1480px !important; height: 200px !important; }
 #jeu[data-fv-layout="large"] #p-conditions { display: contents; }
 #jeu[data-fv-layout="large"] #p-conditions .pages-reglages,

@@ -1,7 +1,7 @@
 /* BITUME — géométrie procédurale de l'essai FerroView. Aucun enregistrement au chargement. */
 (function (B) {
   'use strict';
-  const PANNEAUX = 80, CONTOUR = 32, SEGMENTS_TRACE = 192;
+  const PANNEAUX = 80, CONTOUR = 96, SEGMENTS_TRACE = 192;
   const ILE_SEGMENTS = 64, ILE_ANNEAUX = 18, ILE_ARBRES = 96;
   const PARTIES_TRACE = Object.freeze(['route', 'bordures', 'socle', 'terrain', 'roches', 'base', 'liseres']);
   const PREFIXE = 'bitume-ferroview-';
@@ -126,6 +126,29 @@
     const f = vue.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
     return [(vue.x || 0) + vue.width / 2 + produit(d, a.right) * f / z, (vue.y || 0) + vue.height / 2 - produit(d, a.up) * f / z, z];
   }
+  // Points exprimés dans le repère droit/haut/vers l'œil de la caméra. Les
+  // inégalités de projection donnent le vrai cadrage en perspective, sans
+  // réduire deux fois le volume à cause de sa profondeur.
+  function cadreVolume(points, camera, vue, rect, profondeur = 6, marge = 12) {
+    const axesCamera = axes(camera), focale = vue.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360));
+    const cx = (vue.x || 0) + vue.width / 2, cy = (vue.y || 0) + vue.height / 2;
+    const gauche = (rect.x + marge - cx) / focale, droite = (rect.x + rect.width - marge - cx) / focale;
+    const bas = (cy - rect.y - rect.height + marge) / focale, haut = (cy - rect.y - marge) / focale;
+    function intervalle(echelle) {
+      let x0 = -Infinity, x1 = Infinity, y0 = -Infinity, y1 = Infinity;
+      for (const p of points) {
+        const d = profondeur - echelle * p[2];
+        if (d < 2.05) return null; // Derrière les volumes des commandes.
+        x0 = Math.max(x0, gauche * d - echelle * p[0]); x1 = Math.min(x1, droite * d - echelle * p[0]);
+        y0 = Math.max(y0, bas * d - echelle * p[1]); y1 = Math.min(y1, haut * d - echelle * p[1]);
+      }
+      return x0 <= x1 && y0 <= y1 ? [(x0 + x1) / 2, (y0 + y1) / 2] : null;
+    }
+    let minimum = 0, maximum = profondeur * 8;
+    for (let i = 0; i < 24; i++) { const m = (minimum + maximum) / 2; if (intervalle(m)) minimum = m; else maximum = m; }
+    const [x, y] = intervalle(minimum);
+    return { echelle: minimum, p: camera.pos.map((p, k) => p + axesCamera.forward[k] * profondeur + axesCamera.right[k] * x + axesCamera.up[k] * y) };
+  }
   // Le même facteur métrique porte x, y et z. Le relief du tracé n'est ni inventé ni amplifié.
   // L'île est un socle de présentation interpolé à partir de ces altitudes : elle
   // n'est pas le terrain du monde, dont la construction appartient à decor.js.
@@ -144,7 +167,11 @@
       }
       points.push(point);
     }
-    const demiRoute = borne((Number(c.largeur) || B.circuit?.LARGEUR || 11) / t.diametre * facteur / 2, .0012, .018);
+    const largeurMetrique = Number(c.largeur) || B.circuit?.LARGEUR || 11;
+    const demiRouteReelle = largeurMetrique / t.diametre * facteur / 2;
+    // Trait cartographique lisible dans une miniature. Seule sa largeur est
+    // symbolique ; la ligne centrale et les altitudes XYZ gardent leur échelle.
+    const demiRoute = borne(demiRouteReelle, .0145, .018);
     const demiSocle = Math.min(.04, demiRoute * 2.8), bordures = [], route = [], socle = [];
     const paires = [];
     for (let i = 0; i <= n; i++) {
@@ -165,8 +192,11 @@
       quad(socle, a.haut[1], b.haut[1], b.bas[1], a.bas[1]);
       quad(socle, a.bas[1], b.bas[1], b.bas[0], a.bas[0]);
     }
-    return { route, bordures, socle, points, source: t, facteur, demiRoute,
-      ...ilePresentation(points, demiRoute, Number(c.graine) || 11, facteur / t.diametre) };
+    const ile = ilePresentation(points, demiRoute, Number(c.graine) || 11, facteur / t.diametre);
+    ile.cadrage.push(...paires.flatMap(p => [...p.route, ...p.haut, ...p.bas]));
+    return { route, bordures, socle, points, source: t, facteur, demiRoute, demiRouteReelle,
+      presentationRoute: { largeurMetrique, largeurCartographique: demiRoute * 2, facteurLargeur: demiRoute / demiRouteReelle, echelleCentreXYZ: 1 },
+      ...ile };
   }
   function ilePresentation(points, demiRoute, graine, metresVersUnite) {
     const terrain = [], roches = [], base = [], liseres = [], sommets = [], faces = [], arbres = [];
@@ -174,7 +204,10 @@
     let etat = (graine ^ 0xF122A6) >>> 0;
     const hasard = () => { etat = etat + 0x6D2B79F5 >>> 0; let t = Math.imul(etat ^ etat >>> 15, 1 | etat); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const yMin = Math.min(...points.map(p => p[1])), yMax = Math.max(...points.map(p => p[1]));
-    const yBase = Math.max(-.493, yMin - .037), yPied = yBase - .004;
+    const yBase = Math.max(-.490, yMin - .052), yPied = yBase - .006;
+    // Les arbres de la maquette sont des symboles botaniques agrandis ; cette
+    // échelle de présentation est publiée séparément de celle du circuit.
+    const facteurArbres = borne(.052 / (15 * metresVersUnite), 1, 50);
     function routeProche(x, z) {
       let distance2 = Infinity, y = 0;
       for (let i = 0; i < points.length - 1; i++) {
@@ -275,22 +308,22 @@
       const angle = hasard() * Math.PI * 2, j = Math.floor(angle / (Math.PI * 2) * ILE_SEGMENTS);
       const r = Math.sqrt(hasard()) * Math.min(rayons[j], rayons[(j + 1) % ILE_SEGMENTS]) * .90;
       const x = Math.cos(angle) * r, z = Math.sin(angle) * r;
-      const h = borne((10 + hasard() * 11) * metresVersUnite, .008, .032), rayon = h * (.23 + hasard() * .09);
+      const hauteurMetrique = 10 + hasard() * 11;
+      const h = borne(hauteurMetrique * metresVersUnite * facteurArbres, .037, .062), rayon = h * (.23 + hasard() * .09);
       const proche = routeProche(x, z);
       if (proche.distance < demiRoute + rayon + .004 || arbres.some(a => Math.hypot(a.p[0] - x, a.p[2] - z) < (a.rayon + rayon) * .70)) continue;
       if (Math.sin(x * 29 + 1.7) + Math.cos(z * 23 - .5) < -.65 && hasard() < .80) continue;
       const y = sol(x, z);
       if (!Number.isFinite(y) || y + h > .485) continue;
       if ([[rayon, 0], [-rayon, 0], [0, rayon], [0, -rayon]].some(([dx, dz]) => sol(x + dx, z + dz) === null)) continue;
-      arbres.push({ p: [x, y, z], hauteur: h, rayon, angle: hasard() * Math.PI * 2, variante: arbres.length % 3,
+      arbres.push({ p: [x, y, z], hauteur: h, hauteurMetrique, facteurHauteur: h / (hauteurMetrique * metresVersUnite), rayon, angle: hasard() * Math.PI * 2, variante: arbres.length % 3,
         essence: hasard() < .18 ? 'conifere' : 'feuillu', nuance: .83 + hasard() * .34, distanceRoute: proche.distance });
     }
-    const tous = [...sommets, ...arbres.map(a => [a.p[0], a.p[1] + a.hauteur, a.p[2]]), [0, yPied, 0]];
-    const min = [0, 1, 2].map(k => Math.min(...tous.map(p => p[k]))), max = [0, 1, 2].map(k => Math.max(...tous.map(p => p[k])));
-    const cadrage = [];
-    for (const x of [min[0], max[0]]) for (const y of [min[1], max[1]]) for (const z of [min[2], max[2]]) cadrage.push([x, y, z]);
+    const cadrage = sommets.concat(contour.map(p => [p[0] * 1.003, yPied, p[2] * 1.003]));
+    for (const arbre of arbres) for (const dx of [-arbre.rayon * Math.SQRT2, arbre.rayon * Math.SQRT2]) for (const dy of [0, arbre.hauteur]) for (const dz of [-arbre.rayon * Math.SQRT2, arbre.rayon * Math.SQRT2])
+      cadrage.push([arbre.p[0] + dx, arbre.p[1] + dy, arbre.p[2] + dz]);
     return { terrain, roches, base, liseres, cadrage, ile: { origineSol: 'interpolation-trace', arbres, contour, sol, routeProche, yBase, yPied,
-      triangles: terrain.length + roches.length + base.length + liseres.length, budgetArbres: ILE_ARBRES } };
+      triangles: terrain.length + roches.length + base.length + liseres.length, budgetArbres: ILE_ARBRES, facteurArbres } };
   }
   function traceInitiale() {
     const p = (a, r, y = 0) => [Math.cos(a) * r, y, Math.sin(a) * r];
@@ -321,5 +354,5 @@
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PARTIES_TRACE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles, traceCircuit, echantillonnerContour };
+  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, PARTIES_TRACE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, cadreVolume, projeter, angles, traceCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

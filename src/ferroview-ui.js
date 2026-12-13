@@ -144,16 +144,35 @@
       const couche = { 'reglages-tete': 1, 'camera-tete': 1, 'camera-milieu': 1.4, 'camera-bas': 1.8 }[id] || 0;
       return volume(el, type, { points, layer: couche });
     }
+    // Les points de dessin décrivent une courbe continue, avant l'échantillonnage
+    // commun au volume et au pointeur. Les extrémités restent dans le rectangle
+    // du contrôle : ni débordement cliquable, ni déplacement du texte.
+    function courbe(points) {
+      const sortie = [], n = points.length;
+      for (let i = 0; i < n; i++) {
+        const a = points[(i + n - 1) % n], b = points[i], c = points[(i + 1) % n], d = points[(i + 2) % n];
+        for (let j = 0; j < 8; j++) {
+          const t = j / 8, t2 = t * t, t3 = t2 * t;
+          sortie.push(b.map((v, k) => Math.max(0, Math.min(1, .5 * (2 * v + (-a[k] + c[k]) * t +
+            (2 * a[k] - 5 * v + 4 * c[k] - d[k]) * t2 + (-a[k] + 3 * v - 3 * c[k] + d[k]) * t3)))));
+        }
+      }
+      return sortie;
+    }
     // Contours normalisés, parcourus dans le même sens. La scène en fait des
     // carènes biseautées ; les rectangles DOM restent la source du cadrage.
     // Seuls les boutons adoptent le contour au pointeur : les panneaux, labels
     // et champs qu'ils contiennent gardent leur saisie et leur focus natifs.
-    const rubanGauche = [[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]];
-    const onglet = [[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]];
-    const fondPilotage = [[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]];
-    const bandeCondition = [[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]];
-    const bandePneus = [[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]];
-    const pied = [[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]];
+    const rubanGauche = courbe([[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]]);
+    const onglet = courbe([[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]]);
+    const fondPilotage = courbe([[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]]);
+    const bandeCondition = courbe([[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]]);
+    const bandePneus = courbe([[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]]);
+    const pied = courbe([[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]]);
+    const tetePreparation = courbe([[0,.81],[.055,.58],[.14,.44],[.28,.21],[.44,.05],[.64,.03],[.82,.15],[.98,.42],
+      [1,.49],[.98,.84],[.81,.59],[.63,.44],[.44,.46],[.28,.65],[.14,.72],[.055,.79],[0,1]]);
+    const piedPreparation = courbe([[0,.76],[.08,.51],[.2,.46],[.38,.47],[.56,.43],[.75,.32],[.9,.13],[1,0],
+      [1,.65],[.85,.79],[.64,.83],[.45,.85],[.27,.87],[.12,.93],[0,1]]);
 
     attribut(racine, 'data-fv-ui', 'oui');
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
@@ -170,8 +189,10 @@
     for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
     for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
     for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
-    volume($('p-rotation'), 'button');
-    decor(preparation, 'preparation-pied', [-80, 660, 1830, 390], pied);
+    // Le commutateur conserve son témoin et son texte natifs ; un volume autour
+    // de tout le libellé faisait une deuxième plaque sans rapport avec l'aperçu.
+    decor(preparation, 'preparation-tete', [-60, 68, 1660, 165], tetePreparation);
+    decor(preparation, 'preparation-pied', [-80, 650, 1830, 310], piedPreparation);
     volume($('p-trace-3d'), 'circuit');
     const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
     const voisinDroite = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-droite', '', 'fv-circuit-suivant');

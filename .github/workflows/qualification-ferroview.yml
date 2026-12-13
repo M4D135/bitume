@@ -71,7 +71,9 @@ jobs:
   menus:
     needs: assemblage
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Le premier rendu logiciel a pris 32 s. Les cinq parcours exigent de
+    # nombreux changements réels de menu ; chaque attente reste bornée séparément.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:

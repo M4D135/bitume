@@ -55,6 +55,39 @@ commandes GPU avant les interactions et captures. Il relève aussi l'état de
 visibilité de la fenêtre. Les délais sont bornés ; une attente non terminée reste
 un échec et ne produit pas une validation visuelle.
 
+## Première image réelle obtenue
+
+Le [run 49138283825](https://github.com/M4D135/bitume/actions/runs/49138283825)
+teste le commit `02c12ae53632d8ff86d5e3334da4e74008142ae3`, version 0.2.468,
+arbre `522f5aa55ca68d2f279c3aa1a58bf423735d67a9` vérifié contre le candidat local.
+HTML : `7257a74409cbe68e3bdfe76997fcfa93a4da2695b5e3143c970b785572bca9fd`.
+
+- Mire fenêtrée réussie ; aucune perte ni destruction du device observée.
+- Première file GPU terminée en 32 165 ms ; page visible, active et au premier plan.
+- Ouverture Multijoueur, picking Solo dans la zone de recouvrement et vrai clic
+  Solo réussis. Le focus natif est conservé.
+- Entrée en préparation réussie, puis délai de clic Conditions dépassé à 30 s.
+- **Une capture diagnostique du vrai menu Circuit est obtenue.** Elle précède les
+  réglages météo du protocole et ne remplace donc pas `02-circuit.png`.
+- Les cinq captures de réception manquent encore ; le comparateur conserve
+  `entrees_invalides`, sans verdict de fidélité.
+
+Cette image montre le chevauchement des commandes Départ/Conditions, une miniature
+trop petite, des arbres réduits à quelques pixels et un pied de menu trop haut.
+Les correctifs suivants découlent de cette inspection : commande Départ réservée
+à l'étape finale sur grand écran, bandeau continu et pied redessinés, contours
+arrondis plus denses, largeur du logo et des libellés corrigée, cadrage perspective
+de la miniature calculé directement sur ses points. La route miniature reçoit
+une largeur cartographique et les arbres une taille de présentation explicites ;
+la ligne centrale et les altitudes XYZ restent inchangées. Ces correctifs doivent
+encore être reçus sur de nouvelles images réelles.
+
+Le banc attend désormais GPU → deux rAF bornés → GPU avant les actions de menu.
+Les changements d'écran sont des actions séparées. Le délai d'action suit
+`--timeout` au lieu d'un plafond de 30 s ; les attentes d'état DOM utilisent un
+polling indépendant des rAF. Un minuteur Node borne aussi les lectures de page.
+Il n'y a ni clic forcé, ni injection de scène, ni appel au renderer par le banc.
+
 ## Île miniature
 
 La sélection de circuit possède désormais un terrain de présentation, des flancs

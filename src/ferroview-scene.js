@@ -51,6 +51,10 @@
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
+    // Candidat Pilotage : cadrage calculé sur les pièces du vrai modèle posé,
+    // à recevoir sur PNG ; ne change aucune caméra ni préférence de conduite.
+    if (ecran === 'pilotage') return { pos: [9.233, 3.103, 7.843], yaw: -1.201, pitch: -.2012, roll: 0,
+      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     const circuit = ecran === 'circuit', cible = circuit ? [-1.2, 1.2, .4] : [-1.75, .55, .4];
     const pos = circuit ? [5.9, 2.2, 5.1] : [4.4, 1.7, 3.5];
     const dx = cible[0] - pos[0], dy = cible[1] - pos[1], dz = cible[2] - pos[2];
@@ -201,14 +205,9 @@
         });
         dernierTrace = circuit;
       }
-      const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.98, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      const f = geometrie.cadre(p, camera, v, 6), local = euler(.32, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
       const points = trace.cadrage.map(pt => appliquer(local, pt));
-      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-      for (const pt of points) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pt[k]); max[k] = Math.max(max[k], pt[k]); }
-      const echelleBrute = Math.min(f.s[0] / (max[0] - min[0] + .06), f.s[1] / (max[1] - min[1] + .06)) * .85;
-      const echelle = echelleBrute / (1 + Math.max(Math.abs(min[2]), Math.abs(max[2])) * echelleBrute / f.profondeur);
-      const centre = min.map((x, k) => (x + max[k]) / 2), decalage = appliquer(f.matrice, centre);
-      const position = f.p.map((x, k) => x - decalage[k] * echelle);
+      const cadre = geometrie.cadreVolume(points, camera, v, p, 6, 14), echelle = cadre.echelle, position = cadre.p;
       const profil = B.saisons?.profil(saisonPresentee || 'ete', circuit.theme || 'foret');
       const sol = profil && B.saisons?.teinte ? B.saisons.teinte(profil, 'sol', [.24, .27, .095], 0, 0) : [.24, .27, .095];
       for (const [partie, mat, color] of [['base', 0, [.14, .10, .065]], ['roches', 23, [.29, .25, .19]],
@@ -328,7 +327,8 @@
       largeur = v.width; hauteur = v.height; ecran = etat.ecran;
       pixelsLargeur = etat.canvas?.width || options.canvas?.width || 0; pixelsHauteur = etat.canvas?.height || options.canvas?.height || 0;
       const circuitVisible = etat.ecran === 'preparation' && Number(etat.etape) === 0;
-      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : etat.ecran, largeur, hauteur);
+      const pilotageVisible = etat.ecran === 'reglages' && etat.ongletReglages === 'r-pilotage';
+      const camera = pause ? etat.camera : cameraPresentation(circuitVisible ? 'circuit' : pilotageVisible ? 'pilotage' : etat.ecran, largeur, hauteur);
       if (!camera) return false;
       cameraVue = { pos: camera.pos.slice(), yaw: camera.yaw, pitch: camera.pitch, fov: camera.fov };
       try {
@@ -388,7 +388,9 @@
         width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + geometrie.PARTIES_TRACE.length : 0, uploads: compteUploads,
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee,
-          ile: { origineSol: trace.ile.origineSol, triangles: trace.ile.triangles, arbres: trace.ile.arbres.length, budgetArbres: trace.ile.budgetArbres } } : null };
+          presentationRoute: { ...trace.presentationRoute },
+          ile: { origineSol: trace.ile.origineSol, triangles: trace.ile.triangles, arbres: trace.ile.arbres.length, budgetArbres: trace.ile.budgetArbres,
+            facteurArbres: trace.ile.facteurArbres } } : null };
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };
   }

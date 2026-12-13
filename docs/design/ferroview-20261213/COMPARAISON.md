@@ -25,8 +25,12 @@ Le dossier de sortie doit être vide. Le serveur écoute une adresse loopback et
 
 Seule la démo automatique est désactivée dans le stockage de cette session neuve. La détection automatique peut être annulée par son bouton réel. Les valeurs des maquettes sont ensuite choisies par les vrais boutons, radios et touches des curseurs ; la scène, la caméra et la physique ne sont pas injectées. Avant Accueil, Circuit et Pilotage, le parcours Course → Conditions choisit été, crépuscule et soleil, avec les trois sources Manuel, puis revient au titre par Circuit et Échap. Ces trois captures exigent aussi une scène présentée sèche. Conditions et Pause passent ensuite à automne, crépuscule et pluie modérée. Le sélecteur visible `#fv-pluie-intensite` est utilisé sur grand écran et la sélection de la vraie radio `forcePluie` est vérifiée. Les valeurs effectivement résolues et les étapes de préparation sont conservées dans le rapport.
 
-L'onglet est présenté au premier plan. La visibilité, le focus et les attentes bornées
-`GPUQueue.onSubmittedWorkDone()` sont consignés avant les interactions et captures.
+L'onglet est présenté au premier plan. La visibilité, le focus et la séquence bornée
+`GPUQueue.onSubmittedWorkDone()` → deux rAF → fin de la nouvelle file GPU sont
+consignés avant les interactions de menu et captures. Les changements d'écran sont
+séparés ; les attentes d'état DOM ne dépendent pas des rAF. Échap reste immédiat
+pendant une course pour arrêter la simulation. Des minuteurs Node bornent aussi les
+évaluations dans la page, et les rapports conservent les durées et compteurs d'images.
 Le test de recouvrement Solo/Multijoueur utilise `elementFromPoint` puis un vrai clic
 sur la partie visible de Solo qui appartient aussi au rectangle de Multijoueur.
 Les polygones des zones de clic suivent les contours du maillage ; les textes et
@@ -44,7 +48,7 @@ L’activation exige `#jeu[data-fv-ui="oui"][data-fv-rendu="pret"]`, `BITUME_JEU
 
 `captures.json` conserve SHA-256 du HTML servi, de l’outil et des captures, commit et modifications des deux dépôts, version Chromium, adaptateur réellement utilisé par FERRO, perte de device, erreurs, états avant/après, contrôles, options et éventuels écrans manquants. Les PNG proviennent directement de `page.screenshot`, sans recomposition ni retouche. Un échec produit un rapport ; une éventuelle `echec-diagnostic.png` n’est pas une capture approuvée.
 
-`--screens accueil,circuit` limite la collecte, dont le verdict reste partiel. `--timeout 120000` fixe le délai maximal de chaque chargement. **SwiftShader est logiciel** : les résultats ne qualifient ni un GPU matériel, ni macOS, ni les performances du matériel de l’utilisateur. Un adaptateur non identifié reste non identifié.
+`--screens accueil,circuit` limite la collecte, dont le verdict reste partiel. `--timeout 120000` fixe le délai maximal par action, attente GPU/rAF et capture. **SwiftShader est logiciel** : les résultats ne qualifient ni un GPU matériel, ni macOS, ni les performances du matériel de l’utilisateur. Un adaptateur non identifié reste non identifié.
 
 Codes : **0** = écrans demandés et contrôles réussis, fidélité non évaluée ; **1** = capture ou contrôle non qualifié ; **2** = arguments, entrées ou préparation de l’outil invalides. L’absence de navigateur ne constitue aucune preuve GPU.
 
