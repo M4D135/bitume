@@ -53,7 +53,30 @@ for (const piece of pieces) {
   }
 }
 assert.equal(groupes.size, 2);
-assert.ok(triangles <= 24000, `${triangles} triangles pour un budget de 24000`);
+assert.ok(triangles <= 34000, `${triangles} triangles pour un budget de 34000`);
+
+// La patine découpe une seule peau. Ses frontières conservent les mêmes
+// normales, y compris aux sommets interpolés au milieu d'une ancienne face.
+const clePosition = p => p.map(v => Math.round(v * 1e8)).join(',');
+const jonctions = new Map();
+for (const piece of pieces) {
+  const nom = piece.nom.match(/^(gant-[gd]-(?:dos|pouce|index|majeur|annulaire|auriculaire))-(cuir|noir|patine|frotte|usure|rouge|creux)$/);
+  if (!nom) continue;
+  for (const tri of piece.tri) for (let i = 0; i < 3; i++) {
+    const cle = `${nom[1]}/${clePosition(tri[i])}`;
+    if (!jonctions.has(cle)) jonctions.set(cle, []);
+    jonctions.get(cle).push({ normale: tri[i + 3], teinte: nom[2] });
+  }
+}
+let frontieres = 0;
+for (const [cle, voisins] of jonctions) {
+  if (new Set(voisins.map(v => v.teinte)).size < 2) continue;
+  frontieres++;
+  for (const v of voisins) assert.ok(
+    Math.hypot(...soustraire(v.normale, voisins[0].normale)) < 1e-6,
+    `normale discontinue entre peaux : ${cle}`);
+}
+assert.ok(frontieres > 0, 'frontières de patine contrôlées');
 
 // La réflexion change l'ordre des coins : comparer des triangles canoniques,
 // couleur et matière comprises, sans dépendre de l'ordre des pièces.
@@ -85,21 +108,83 @@ function distanceAxeTore(point) {
 // Les repères sont extraits des surfaces réellement produites ci-dessous.
 // Aucun point de contrôle ou écran de rendu externe n'est nécessaire au test.
 function partie(cote, nom) {
-  const trouve = pieces.filter(p => p.nom === `gant-${cote}-${nom}-cuir` || p.nom === `gant-${cote}-${nom}-noir`);
-  assert.equal(trouve.length, 2, `surfaces du ${nom} ${cote}`);
+  const prefixe = `gant-${cote}-${nom}-`;
+  const peaux = new Set(['cuir', 'noir', 'patine', 'frotte', 'usure', 'creux']);
+  const trouve = pieces.filter(p => p.nom.startsWith(prefixe) && peaux.has(p.nom.slice(prefixe.length)));
+  assert.ok(trouve.length >= 2, `surfaces du ${nom} ${cote}`);
   return trouve;
 }
 function sommets(parties) {
   return [...new Map(parties.flatMap(p => p.tri.flatMap(t => t.slice(0, 3))).map(p => [p.join(','), p])).values()];
 }
+// Chaque point de fil est un petit volume distinct. Compter les connexions
+// réelles du maillage empêche une simple ligne continue de remplacer la piqûre.
+function composantes(parties) {
+  const points = new Map(), liens = new Map();
+  for (const piece of parties) for (const tri of piece.tri) {
+    const cles = tri.slice(0, 3).map(clePosition);
+    cles.forEach((cle, i) => {
+      points.set(cle, tri[i]);
+      if (!liens.has(cle)) liens.set(cle, new Set());
+      for (const voisine of cles) if (voisine !== cle) liens.get(cle).add(voisine);
+    });
+  }
+  const visites = new Set(), ensembles = [];
+  for (const debut of points.keys()) {
+    if (visites.has(debut)) continue;
+    const attente = [debut], ensemble = []; visites.add(debut);
+    while (attente.length) {
+      const cle = attente.pop(); ensemble.push(points.get(cle));
+      for (const voisine of liens.get(cle)) if (!visites.has(voisine)) {
+        visites.add(voisine); attente.push(voisine);
+      }
+    }
+    ensembles.push(ensemble);
+  }
+  return ensembles;
+}
+for (const cote of ['g', 'd']) {
+  const rangees = ['a', 'b'].map(rang => composantes(
+    pieces.filter(p => p.nom === `gant-${cote}-points-dos-${rang}-fil`)));
+  for (const rangee of rangees) {
+    assert.ok(rangee.length >= 16, `points de couture séparés ${cote}`);
+    for (const point of rangee) assert.ok(point.length >= 4, `volume du fil ${cote}`);
+  }
+  const centres = rangees.map(rangee => rangee.map(moyenne));
+  for (const point of centres[0]) {
+    const distance = Math.min(...centres[1].map(q => Math.hypot(...soustraire(point, q))));
+    assert.ok(distance > .0005 && distance < .004, `double rangée distincte et voisine ${cote} : ${distance} m`);
+  }
+
+  const onglet = pieces.filter(p => p.nom === `gant-${cote}-ongle-pouce-frotte`);
+  assert.equal(composantes(onglet).length, 1, `onglet de cuir continu ${cote}`);
+  const points = sommets(onglet);
+  // Plan moyen des faces retournées vers le pilote : une épaisseur faible
+  // devant les deux dimensions tangentielles caractérise une pièce aplatie.
+  let normale = [0, 0, 0];
+  for (const piece of onglet) for (const tri of piece.tri) {
+    let face = croix(soustraire(tri[1], tri[0]), soustraire(tri[2], tri[0]));
+    if (scalaire(face, N) < 0) face = face.map(v => -v);
+    normale = normale.map((v, k) => v + face[k]);
+  }
+  const unitaire = n => n.map(v => v / Math.hypot(...n));
+  normale = unitaire(normale);
+  const axe = unitaire(croix(normale, [0, 0, 1])), traverse = croix(normale, axe);
+  const etendues = [normale, axe, traverse].map(direction => {
+    const valeurs = points.map(p => scalaire(p, direction));
+    return Math.max(...valeurs) - Math.min(...valeurs);
+  });
+  assert.ok(Math.min(...etendues.slice(1)) > .005, `surface de l'onglet ${cote}`);
+  assert.ok(etendues[0] < .003 && etendues[0] < .30 * Math.min(...etendues.slice(1)),
+    `onglet aplati ${cote} : ${etendues.map(v => (v * 1000).toFixed(3)).join('/')} mm`);
+}
 function extreme(parties, choisir) {
   return sommets(parties).map(projeter).reduce((a, b) => choisir(b, a) ? b : a);
 }
-function centreBande(cote) {
-  const bande = pieces.find(p => p.nom === `gant-${cote}-dos-rouge`);
-  assert.ok(bande, `bande du poignet ${cote}`);
+function centreVisible(parties) {
+  assert.ok(parties.length > 0, 'surface de repère présente');
   let aire = 0, x = 0, y = 0;
-  for (const t of bande.tri) {
+  for (const piece of parties) for (const t of piece.tri) {
     const n = croix(soustraire(t[1], t[0]), soustraire(t[2], t[0]));
     if (scalaire(n, soustraire([-.61, .779, 0], moyenne(t.slice(0, 3)))) <= 0) continue;
     const [a, b, c] = t.slice(0, 3).map(projeter);
@@ -108,6 +193,14 @@ function centreBande(cote) {
   }
   assert.ok(aire > 0);
   return [x / aire, y / aire];
+}
+function centreBande(cote) {
+  return centreVisible(pieces.filter(p => p.nom === `gant-${cote}-dos-rouge`));
+}
+function centreEmpiecement(cote) {
+  const panneau = pieces.filter(p => ['rouge', 'noir'].some(m => p.nom === `gant-${cote}-empiecement-${m}`));
+  assert.equal(panneau.length, 2, `empiècement noir bordé de rouge ${cote}`);
+  return centreVisible(panneau);
 }
 
 // Vérification dense des surfaces qui enveloppent la jante : 28 points
@@ -129,7 +222,10 @@ for (const cote of ['g', 'd']) {
   const mesures = [
     ['pouce', extreme(partie(cote, 'pouce'), (a, b) => cote === 'g' ? a[0] > b[0] : a[0] < b[0]), [attendu(718), 820]],
     ['index', extreme(partie(cote, 'index'), (a, b) => a[1] < b[1]), [attendu(643), 787]],
-    ['bande', centreBande(cote), [attendu(613), 910]]
+    ['bande', centreBande(cote), [attendu(613), 910]],
+    // Centre de la surface existante sur agent/poste-gants (d01b353),
+    // verrouillé indépendamment de la nouvelle subdivision du cuir.
+    ['empiecement', centreEmpiecement(cote), [attendu(608.775522), 828.943429]]
   ];
   for (const [nom, obtenu, cible] of mesures) reperes.push({
     nom: `${cote}/${nom}`, pixel: obtenu.map(v => +v.toFixed(3)),
