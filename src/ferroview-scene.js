@@ -2,9 +2,9 @@
 (function (B) {
   'use strict';
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.105, .078, .057], clair: [.155, .115, .078], ambre: [.95, .32, .035], bord: [.30, .205, .12], pneu: [.033, .030, .025] });
-  const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [2.1, 1.30, .54], ambient: [.37, .35, .29],
-    skyTop: [.15, .19, .20], skyBottom: [.75, .53, .29], fog: [.30, .24, .15], fogDensity: .006, wind: 0,
+  const COULEURS = Object.freeze({ graphite: [.145, .125, .109], clair: [.23, .16, .105], ambre: [1, .33, .025], bord: [.46, .34, .23], pneu: [.033, .030, .025] });
+  const AMBIANCE = Object.freeze({ sunDirection: [-.62, .47, -.30], sunColor: [3.0, 1.55, .65], ambient: [.24, .235, .22],
+    skyTop: [.13, .18, .21], skyBottom: [.58, .42, .27], fog: [.27, .26, .20], fogDensity: .0024, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
@@ -94,11 +94,11 @@
       }
     }
     for (let i = 0; i < 96; i++) {
-      const x = -88 + r() * 147, cote = i % 2 ? -1 : 1, z = axe(x) + cote * (9.5 + r() * 37);
-      const h = 9 + r() * 13, diametre = 6.0 + r() * 6.7;
+      const x = -65 + r() * 105, cote = i % 2 ? -1 : 1, z = axe(x) + cote * (9.5 + r() * 24);
+      const h = 8 + r() * 10, diametre = 8.0 + r() * 7.0;
       const pose = { p: [x, h / 2 - .08, z], s: [diametre, h, diametre], r: [0, r() * Math.PI * 2, 0], outdoor: true, surface: 'object' };
       if (B.botanique?.modeles) {
-        const modeles = B.botanique.modeles(i % 5 ? 'feuillu' : 'conifere', Math.abs(x) < 22 ? 'medium' : 'low', pose,
+        const modeles = B.botanique.modeles(i % 5 ? 'feuillu' : 'conifere', Math.hypot(x, z) < 24 ? 'high' : 'medium', pose,
           { variante: i % 3, couleur: [.13 + r() * .12, .14 + r() * .12, .032 + r() * .03], ecorce: [.17, .12, .071] });
         objets.push(...modeles.proche);
       } else {
@@ -109,11 +109,15 @@
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
-    const circuit = ecran === 'circuit', cible = circuit ? [-1.2, 1.2, .4] : [-1.75, .55, .4];
-    const pos = circuit ? [5.9, 2.2, 5.1] : [4.4, 1.7, 3.5];
-    const dx = cible[0] - pos[0], dy = cible[1] - pos[1], dz = cible[2] - pos[2];
+    // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
+    // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
+    // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
+    const circuit = ecran === 'circuit', reglages = ecran === 'reglages';
+    const pos = circuit ? [5.9, 2.2, 5.1] : reglages ? [9.16624, 1.48823, 3.45020] : [5.50711, .72017, 2.07289];
+    const yaw = circuit ? -.98605104 : reglages ? -1.53661154 : -1.30062185;
+    const pitch = circuit ? -.11690850 : reglages ? -.09212512 : -.00326737;
     // Le portrait élargit le champ sans déplacer la voiture ni inventer une deuxième pose.
-    return { pos, yaw: Math.atan2(dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)), roll: 0,
+    return { pos, yaw, pitch, roll: 0,
       fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
   }
   function installer(options = {}) {
@@ -246,11 +250,11 @@
       const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p);
       const profondeur = profondeurPanneau(p, pause);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseur = Math.max(3, Math.min(20, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
-      const contour = 1.4 * f.unite;
+      const epaisseur = Math.max(3, Math.min(32, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
+      const contour = (choisi ? 3.2 : survole ? 2.2 : 1.2) * f.unite;
       const devant = f.matrice[2];
       liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
-        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 1.2 : survole ? .65 : .04, overlay: true, outdoor: true, surface: 'object' });
+        mat: 0, color: choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: choisi ? 4.2 : survole ? 2.0 : .04, overlay: true, outdoor: true, surface: 'object' });
       liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
         color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
     }
@@ -306,15 +310,15 @@
       }
       const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.58, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
       const reduction = sourceMiniature?.presentation ? 1 : sourceMiniature?.reductionTrace || 1;
-      const points = (miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
-      if (miniature) {
+      const points = (miniature?.pointsCadrage || miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
+      if (miniature && !miniature.pointsCadrage) {
         for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
         for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
       }
       const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
       if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.20, .255, .095]], ['tranche', 23, [.31, .24, .14]]])
+        for (const [partie, mat, color] of [['sol', 25, [.16, .215, .075]], ['tranche', 23, [.17, .15, .12]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
         for (const arbre of miniature.arbres) {
           const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
@@ -497,5 +501,5 @@
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };
   }
-  B.ferroviewScene = { installer, programmeIle, cadrerMiniature };
+  B.ferroviewScene = { installer, programmeIle, cadrerMiniature, cameraPresentation };
 })(globalThis.BITUME = globalThis.BITUME || {});

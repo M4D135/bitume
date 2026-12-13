@@ -1,12 +1,12 @@
 # FerroView — état local et qualification en attente
 
-Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-corrections-20261213`. Le texte historique ci-dessous décrit la base `315b853` ; la section de reprise du README décrit les corrections courantes. Aucune fusion ni mise en production.
+Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-validation-20261213`, depuis `b54499a`. Le texte historique ci-dessous décrit les premières tentatives ; le rapport `rapports/03-reprise/RAPPORT.md` porte la réception actuelle. Aucune fusion ni mise en production.
 
 ## Critère de réception
 
 La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère.
 
-**Aucune capture des nouveaux menus n'a encore été obtenue. Aucun écran n'est déclaré identique.** Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+**Quatre captures de `b54499a` ont été obtenues : Accueil, Circuit, Pilotage et Conditions. Elles échouent toutes au critère strict. La capture Pause manque encore.** Les PNG de `references/` sont les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
 
 ## Implémentation préparée
 

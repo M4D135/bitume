@@ -148,12 +148,58 @@
     // carènes biseautées ; les rectangles DOM restent la source du cadrage.
     // Seuls les boutons adoptent le contour au pointeur : les panneaux, labels
     // et champs qu'ils contiennent gardent leur saisie et leur focus natifs.
-    const rubanGauche = [[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]];
-    const onglet = [[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]];
-    const fondPilotage = [[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]];
-    const bandeCondition = [[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]];
-    const bandePneus = [[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]];
-    const pied = [[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]];
+    // Les références montrent des courbes continues, pas des pans polygonaux.
+    // Ces Bézier ne définissent que la géométrie : le renderer et le contour
+    // de clic consomment les mêmes points, sans image ni surface CSS dessinée.
+    function courbe(debut, ...segments) {
+      const points = [debut.slice()];
+      let a = debut;
+      for (const s of segments) {
+        for (let i = 1; i <= 10; i++) {
+          const t = i / 10, u = 1 - t;
+          points.push([u*u*u*a[0] + 3*u*u*t*s[0] + 3*u*t*t*s[2] + t*t*t*s[4],
+            u*u*u*a[1] + 3*u*u*t*s[1] + 3*u*t*t*s[3] + t*t*t*s[5]]);
+        }
+        a = [s[4], s[5]];
+      }
+      const fin = points[points.length - 1];
+      if (Math.hypot(fin[0] - debut[0], fin[1] - debut[1]) < 1e-9) points.pop();
+      return points;
+    }
+    const rubanGauche = courbe([0,.61],
+      [.075,.24,.29,.015,.63,.012], [.84,0,.96,.005,.986,.115],
+      [1,.17,.975,.40,.946,.535], [.93,.61,.85,.64,.72,.66],
+      [.48,.72,.17,.83,0,1]);
+    const onglet = courbe([.115,.13],
+      [.25,.035,.73,.005,.935,.018], [.99,.022,1,.075,.982,.18],
+      [.955,.36,.928,.68,.903,.81], [.88,.945,.87,.965,.79,.973],
+      [.60,.985,.22,.998,.05,.997], [.012,.997,0,.947,.015,.855],
+      [.045,.60,.075,.25,.115,.13]);
+    const fondPilotage = courbe([0,.27],
+      [.035,.08,.10,.015,.25,.005], [.50,0,.90,0,.97,.012],
+      [1,.015,1,.04,.99,.11], [.96,.26,.93,.37,.93,.48],
+      [.92,.62,.95,.73,.97,.86], [.99,.97,.94,1,.86,1],
+      [.64,.98,.40,.92,.23,.92], [.12,.92,.06,.94,0,1]);
+    const bandeCondition = courbe([0,.53],
+      [.055,.12,.15,.012,.31,.01], [.55,0,.85,0,.94,.065],
+      [1,.10,1,.18,.988,.31], [.975,.47,.957,.72,.94,.81],
+      [.92,.92,.85,.90,.74,.875], [.47,.82,.17,.85,0,1]);
+    const bandePneus = courbe([0,.18],
+      [.14,.04,.34,0,.49,.012], [.72,.015,.94,.055,.984,.235],
+      [1,.28,1,.37,.99,.50], [.98,.70,.97,.83,.95,.89],
+      [.92,.985,.80,.98,.68,.95], [.40,.88,.17,.88,0,1]);
+    const pied = courbe([0,.46],
+      [.065,.10,.14,.005,.24,.01], [.43,.02,.62,.24,.76,.24],
+      [.86,.24,.93,.50,1,.84], [1,.90,1,.97,1,1], [0.7,1,.3,1,0,1]);
+    const arche = courbe([0,.72],
+      [.055,.26,.12,.24,.24,.18], [.39,.075,.53,.005,.66,.025],
+      [.82,.03,.92,.18,.984,.35], [1,.40,1,.50,.99,.64],
+      [.982,.78,.97,.86,.94,.86], [.79,.64,.66,.62,.51,.69],
+      [.34,.77,.24,.86,.15,.87], [.07,.90,.03,.95,0,1]);
+    const piedCircuit = courbe([0,.73],
+      [.07,.40,.15,.45,.30,.49], [.55,.59,.78,.35,1,0],
+      [1,.25,1,.52,1,.74], [.78,.98,.49,.90,.29,.94],
+      [.14,.87,.08,1,0,1]);
 
     attribut(racine, 'data-fv-ui', 'oui');
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
@@ -164,6 +210,7 @@
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
     for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
+    decor(titre, 'titre-arche', [-100, 148, 1640, 184], arche);
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
@@ -179,7 +226,9 @@
       morceau?.setAttribute('aria-hidden', 'true');
       volume(morceau, 'button', { radius: rayon, depth: 5, layer: couche, stateSource: nom === 'poignee' ? rotation : null });
     }
-    decor(preparation, 'preparation-pied', [-80, 660, 1830, 390], pied);
+    decor(preparation, 'preparation-arche', [-80, 46, 1700, 197], arche);
+    decor(preparation, 'preparation-pied', [-80, 650, 1830, 291], piedCircuit);
+    decor(preparation, 'conditions-pied', [-60, 815, 1480, 200], pied);
     volume($('p-trace-3d'), 'circuit');
     const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
     const voisinDroite = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-droite', '', 'fv-circuit-suivant');
@@ -226,7 +275,7 @@
     const autresChamps = ajouter(autres, 'div', 'fv-autres-champs');
     for (const fs of Array.from(grille?.children || [])) if (fs.tagName === 'FIELDSET' && !principaux.has(fs)) deplacer(fs, autresChamps);
     decor(reglages, 'reglages-corps', [-60, 173, 1248, 735], fondPilotage);
-    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], bandeCondition);
+    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], arche);
     decor(reglages, 'camera-tete', [-65, 463, 1215, 108], bandeCondition);
     decor(reglages, 'camera-milieu', [-75, 621, 1210, 105], bandeCondition);
     decor(reglages, 'camera-bas', [-70, 704, 1220, 138], bandeCondition);

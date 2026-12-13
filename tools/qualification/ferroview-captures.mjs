@@ -14,8 +14,9 @@ import { argumentsPresentationWebGPU } from './webgpu-presentation.mjs';
 
 const ECRANS = ['accueil', 'circuit', 'pilotage', 'conditions', 'pause'];
 const TAILLE = { width: 1672, height: 941 };
-// Vraies préférences du jeu dans un profil neuf, dont Image → Définition maximale → Native.
-const REGLAGES_INITIAUX = Object.freeze({ demo: 'non', definition: 'native', saisonMode: 'manuel', saison: 'automne', momentMode: 'manuel', moment: 'jour', meteoMode: 'manuel', meteo: 'soleil' });
+// Vraies préférences du jeu dans un profil neuf. Les quatre menus gardent Auto ;
+// Légère est choisi ensuite par la vraie UI pour le départ et la pause logiciels.
+const REGLAGES_INITIAUX = Object.freeze({ demo: 'non', qualite: 'auto', definition: 'native', saisonMode: 'manuel', saison: 'automne', momentMode: 'manuel', moment: 'jour', meteoMode: 'manuel', meteo: 'soleil' });
 const AIDE = `Capturer les cinq états approuvés de Bitume FerroView dans un contexte Chromium neuf.
 Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.html --sortie /tmp/captures-fv
   --chrome /usr/bin/chromium       exécutable Chromium (défaut : /usr/bin/chromium)
@@ -30,6 +31,7 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
 Le dossier de sortie doit être vide. HTML file://, DevTools par tubes, aucun port d'écoute.
 Parcours clavier natif, PNG bruts du compositeur. Aucun profil utilisateur ni injection de scène.
+Menus en Auto, puis vraie UI Image → Légère avant la course/pause ; définition Native conservée.
 Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion de fidélité des pixels.
 Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 2 : arguments invalides.`;
 
@@ -60,6 +62,22 @@ function argumentsCli(argv) {
   argumentsWebGPU(options.backend); // Valider avant toute ouverture de navigateur.
   if (options.presentation) argumentsPresentationWebGPU(options.presentation);
   return options;
+}
+
+// Choisir les touches natives les moins nombreuses, sans changer la valeur DOM.
+// Home/End atteignent les bornes valides du range ; les flèches parcourent son pas.
+function touchesCurseur({ min, max, step, courante }, cible) {
+  assert.ok([min, max, step, courante, cible].every(Number.isFinite) && step > 0 && max >= min, 'Bornes de curseur invalides.');
+  const dernier = Math.floor((max - min) / step + 1e-7);
+  const indice = valeur => Math.round((valeur - min) / step);
+  const objectif = indice(cible), actuel = indice(courante);
+  for (const [valeur, rang] of [[cible, objectif], [courante, actuel]]) {
+    assert.ok(valeur >= min && valeur <= max && rang >= 0 && rang <= dernier && Math.abs(min + rang * step - valeur) < 1e-6, 'Valeur hors des pas du curseur.');
+  }
+  const candidats = [{ depart: actuel, touche: null }, { depart: 0, touche: 'Home' }, { depart: dernier, touche: 'End' }];
+  const cout = chemin => Math.abs(objectif - chemin.depart) + (chemin.touche ? 1 : 0);
+  const choisi = candidats.reduce((meilleur, candidat) => cout(candidat) < cout(meilleur) ? candidat : meilleur);
+  return [...(choisi.touche ? [choisi.touche] : []), ...Array(Math.abs(objectif - choisi.depart)).fill(objectif > choisi.depart ? 'ArrowRight' : 'ArrowLeft')];
 }
 
 function empreinte(buffer) { return createHash('sha256').update(buffer).digest('hex'); }
@@ -205,6 +223,22 @@ function observer() {
   const co = jeu?.session?.course;
   const voiture = co?.joueur || co?.voitures?.[jeu?.session?.locaux?.[0] ?? 0];
   const etat = voiture?.etat;
+  const profil = jeu?.profil;
+  const chargement = jeu?.chargement;
+  const bref = (source, cles) => source ? Object.fromEntries(cles.filter(cle => ['string', 'number', 'boolean'].includes(typeof source[cle])).map(cle => [cle, source[cle]])) : null;
+  const rapportChargement = chargement?.rapport;
+  const progression = chargement ? {
+    ...bref(chargement, ['enCours', 'voile', 'type', 'etape']),
+    rapport: rapportChargement ? {
+      ...bref(rapportChargement, ['type', 'circuit', 'leger', 'promu', 'date', 'ms', 'erreur', 'annule']),
+      etapes: (rapportChargement.etapes || []).slice(-16).map(etape => bref(etape, ['nom', 'ms', 'debut'])),
+      rendu: bref(rapportChargement.rendu, ['variantes', 'retro', 'prewarm', 'voisins', 'ms', 'saute']),
+      code: bref(rapportChargement.code, ['images', 'lent', 'ms']),
+    } : null,
+    chaud: (chargement.chaud || []).slice(-32),
+    tardives: bref(chargement.tardives, ['n', 'sousVoile']),
+    texteVisible: document.querySelector('#chargement-etape')?.textContent?.trim().slice(0, 160) || null,
+  } : null;
   const visibles = selecteur => [...document.querySelectorAll(selecteur)].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[hidden]')).map(el => ({ id: el.id, texte: el.textContent.trim(), valeur: el.value, selectionne: el.getAttribute('aria-selected'), coche: el.checked }));
   const regles = {};
   for (const cle of ['qualite', 'cadence', 'demo', 'circuit', 'niveauRealisme', 'boite', 'aide', 'champ', 'secousses', 'gouttes', 'tours', 'difficulte', 'saisonMode', 'saison', 'momentMode', 'moment', 'meteoMode', 'meteo', 'forcePluie', 'vegetation', 'definition', 'horizon', 'ombres', 'reflets', 'anticrenelage']) regles[cle] = jeu?.reglages?.[cle] ?? null;
@@ -218,13 +252,14 @@ function observer() {
     return { visible: !!visible, texte: el?.textContent?.trim() || null, rectangle: r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null };
   };
   return {
-    ecran: jeu?.ecran ?? null, menuArcade: jeu?.menuArcade ?? null,
+    ecran: jeu?.ecran ?? null, menuArcade: jeu?.menuArcade ?? null, chargement: progression,
     ferroview: fv ? JSON.parse(JSON.stringify(fv)) : null,
     marqueurs: { ui: surface?.dataset.fvUi, rendu: surface?.dataset.fvRendu, disposition: surface?.dataset.fvLayout, pagePause: surface?.dataset.fvPagePause },
     catalogue: { present: !!catalogue, ouvert: catalogue?.open ?? null },
     actionsPreparation: { suivant: commande('b-suivant'), depart: commande('b-depart') },
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
     reglages: regles,
+    profilGraphique: profil ? { qualite: profil.qualite, palier: profil.palier, rendu: { ...profil.rendu }, effets: { ...profil.effets } } : null,
     circuit: jeu?.CATALOGUE?.[jeu?.reglages?.circuit] ? { id: jeu.CATALOGUE[jeu.reglages.circuit].id, nom: jeu.CATALOGUE[jeu.reglages.circuit].nom } : null,
     focus: actif ? { id: actif.id, aller: actif.dataset?.aller, texte: actif.textContent?.trim().slice(0, 180) } : null,
     onglets: visibles('[role="tab"][aria-selected="true"]'),
@@ -262,13 +297,14 @@ async function executer(options) {
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
     protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: REGLAGES_INITIAUX, duree_maximum_ms: options.maxDuration, transport: 'file_et_devtools_pipe', interactions: 'clavier_natif', capture: 'Page.captureScreenshot_brut', pointeur_qualifie: false, diagnostic_gpu: 'Vraies méthodes requestDevice/destroy et promesse lost observées ; promesses et résultats natifs conservés.' },
-    captures: [], controles: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
+    captures: [], controles: [], parcours_curseurs: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
+    profil_capture: { definition: 'native', menus: { qualite: 'auto' }, pause: { qualite: 'low', libelle: 'Légère', prevue: options.screens.includes('pause'), appliquee: false, origine: 'vraie_UI_Image_apres_capture_Conditions', raison: 'Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.' } },
     qualification_materielle: false,
   };
   let navigateur, contexte, page, devtools, minuterie, dossierInstantane, fichierInstantane;
-  let fermetureVolontaire = false, dureeDepassee = false;
+  let fermetureVolontaire = false, dureeDepassee = false, qualiteAttendue = REGLAGES_INITIAUX.qualite;
   let etape = 'demarrage';
   const fichierEvenements = join(options.sortie, 'diagnostic-evenements.jsonl');
   await writeFile(fichierEvenements, '');
@@ -360,6 +396,8 @@ async function executer(options) {
     assert.equal(etat.backend.nom, 'webgpu', 'Backend du jeu observé différent de WebGPU.');
     assert.ok(etat.backend.devicePresent && etat.backend.contextePresent, 'Device et contexte réellement utilisés requis.');
     assert.equal(etat.backend.perteDevice, false, 'Device WebGPU perdu.');
+    assert.equal(etat.reglages.qualite, qualiteAttendue, 'La qualité réellement choisie doit correspondre à la phase de capture déclarée.');
+    assert.equal(etat.reglages.definition, REGLAGES_INITIAUX.definition, 'La vraie préférence Définition native doit être conservée.');
     if (!options.gpuWatchdog && (options.presentation?.startsWith('swiftshader-') || (!options.presentation && options.backend === 'swiftshader'))) assert.equal(etat.backend.logicielDetecte, true, 'L’essai SwiftShader sans watchdog exige un adaptateur logiciel réellement observé.');
     assert.deepEqual(etat.backend.erreurs, [], 'Erreur de rendu WebGPU.');
     assert.deepEqual(etat.viewport, { ...TAILLE, dpr: 1 }, 'Viewport natif et DPR 1 obligatoires.');
@@ -385,14 +423,37 @@ async function executer(options) {
   });
   const curseur = async (selecteur, valeur) => action(`Régler ${selecteur}=${valeur} au clavier`, async () => {
     const input = await attendreCommande(selecteur);
-    const bornes = await input.evaluate(el => ({ min: Number(el.min), max: Number(el.max), step: Number(el.step || 1) }));
-    const pas = Math.round((valeur - bornes.min) / bornes.step);
-    assert.ok(pas >= 0 && valeur <= bornes.max && Math.abs(bornes.min + pas * bornes.step - valeur) < 1e-6);
+    const bornes = await input.evaluate(el => ({ min: Number(el.min), max: Number(el.max), step: Number(el.step || 1), courante: Number(el.value) }));
+    const touches = touchesCurseur(bornes, valeur);
+    const parcours = { selecteur, bornes, cible: valeur, touches, touches_envoyees: 0, lecture_finale: null };
+    rapport.parcours_curseurs.push(parcours);
     await input.focus();
-    await input.press('Home');
-    for (let i = 0; i < pas; i++) await input.press('ArrowRight');
-    assert.ok(Math.abs(Number(await input.inputValue()) - valeur) < 1e-6, 'Valeur du curseur différente après les touches.');
+    for (const touche of touches) { await input.press(touche); parcours.touches_envoyees++; }
+    parcours.lecture_finale = Number(await input.inputValue());
+    assert.ok(Math.abs(parcours.lecture_finale - valeur) < 1e-6, 'Valeur du curseur différente après les touches.');
   });
+  const trouverCommandeDansPages = async (selecteur, panneau) => {
+    const dejaVues = new Set();
+    while (!await visible(selecteur)) {
+      const pagination = page.locator(`${panneau} .pages-reglages`);
+      const indication = await pagination.locator('span').textContent();
+      assert.ok(!dejaVues.has(indication), `Toutes les pages ont été parcourues sans trouver ${selecteur}.`);
+      dejaVues.add(indication);
+      assert.ok(dejaVues.size <= 20, 'Pagination de réglages anormalement longue.');
+      await activer(pagination.getByRole('button', { name: 'Page suivante', exact: true }));
+      await cadres();
+    }
+  };
+  const ouvrirReglagesDepuisPreparation = async onglet => {
+    await action('Ouvrir Garage et pilotes étape 03', async () => {
+      await activer('[data-menu-tab="p-pilotes"]');
+      await page.waitForFunction(() => BITUME_JEU.menuArcade.etape === 2);
+    });
+    await action('Parcourir les pages jusqu’au bouton Régler le pilotage', () => trouverCommandeDansPages('#p-reglages-pilote', '#p-pilotes'));
+    await action(`Ouvrir les réglages ${onglet === 'r-image' ? 'Image' : 'Pilotage'}`, async () => {
+      await activer('#p-reglages-pilote'); await attendreEcran('reglages'); await activer(`[data-menu-tab="${onglet}"]`);
+    });
+  };
   const capturer = async (id, verifierEtat) => {
     if (!options.screens.includes(id)) return;
     etape = `capture_${id}`;
@@ -555,23 +616,7 @@ async function executer(options) {
       await capturer('circuit', async e => ({ 'Préparation étape 01': e.ecran === 'preparation' && e.menuArcade?.etape === 0, 'Circuit des Longues Ombres': e.circuit?.nom === 'Circuit des Longues Ombres', 'Catalogue refermé': e.catalogue.present && e.catalogue.ouvert === false, 'Vraie scène de menu dessinée': (e.ferroview?.framesMenu || 0) > 0, 'Île réelle prête et dessinée': e.ferroview?.ile?.statut === 'prete' && e.ferroview?.ile?.dessinee === true }));
     }
     if (options.screens.includes('pilotage') || options.screens.includes('pause')) {
-      await action('Ouvrir Garage et pilotes étape 03', async () => {
-        await activer('[data-menu-tab="p-pilotes"]');
-        await page.waitForFunction(() => BITUME_JEU.menuArcade.etape === 2);
-      });
-      await action('Parcourir les pages jusqu’au bouton Régler le pilotage', async () => {
-        const dejaVues = new Set();
-        while (!await visible('#p-reglages-pilote')) {
-          const pagination = page.locator('#p-pilotes .pages-reglages');
-          const indication = await pagination.locator('span').textContent();
-          assert.ok(!dejaVues.has(indication), 'Toutes les pages ont été parcourues sans trouver Régler le pilotage.');
-          dejaVues.add(indication);
-          assert.ok(dejaVues.size <= 20, 'Pagination de pilotage anormalement longue.');
-          await activer(pagination.getByRole('button', { name: 'Page suivante', exact: true }));
-          await cadres();
-        }
-      });
-      await action('Ouvrir les réglages Pilotage', async () => { await activer('#p-reglages-pilote'); await attendreEcran('reglages'); await activer('[data-menu-tab="r-pilotage"]'); });
+      await ouvrirReglagesDepuisPreparation('r-pilotage');
       await radio('niveauRealisme', 'sport');
       await radio('boite', 'auto');
       await radio('aide', '0.35');
@@ -587,6 +632,22 @@ async function executer(options) {
       await capturer('conditions', async e => ({ 'Préparation étape 02': e.ecran === 'preparation' && e.menuArcade?.etape === 1, 'Trois tours et rivaux normaux': e.reglages.tours === 3 && e.reglages.difficulte === 1, 'Automne, crépuscule, pluie modérée': e.reglages.saison === 'automne' && e.reglages.moment === 'crepuscule' && e.reglages.meteo === 'pluie' && e.reglages.forcePluie === 'moderee', 'Trois sources Manuel': ['saisonMode', 'momentMode', 'meteoMode'].every(c => e.reglages[c] === 'manuel') }));
     }
     if (options.screens.includes('pause')) {
+      await ouvrirReglagesDepuisPreparation('r-image');
+      await action('Trouver Qualité générale dans les vraies pages Image', () => trouverCommandeDansPages('input[name="qualite"][value="low"]', '#r-image'));
+      const avantQualite = await page.evaluate(observer);
+      await radio('qualite', 'low');
+      await action('Vérifier Légère choisie par UI et les autres réglages conservés', async () => {
+        const apresQualite = await page.evaluate(observer);
+        assert.equal(apresQualite.reglages.qualite, 'low', 'Le choix UI Légère doit être appliqué avant le départ.');
+        const sansQualite = reglages => Object.fromEntries(Object.entries(reglages).filter(([cle]) => cle !== 'qualite'));
+        assert.deepEqual(sansQualite(apresQualite.reglages), sansQualite(avantQualite.reglages), 'Le parcours Image ne doit changer ni la définition native ni les conditions et le pilotage.');
+        qualiteAttendue = 'low';
+        Object.assign(rapport.profil_capture.pause, { appliquee: true, avant: avantQualite.reglages.qualite, apres: apresQualite.reglages.qualite, profil_resolu: apresQualite.profilGraphique });
+      });
+      await action('Retour clavier des réglages Image vers la préparation', async () => {
+        await page.keyboard.press('Escape'); await attendreEcran('preparation');
+        assert.equal(await page.evaluate(() => BITUME_JEU.menuArcade.etape), 2);
+      });
       await action('Démarrer la vraie course depuis le bilan', async () => {
         await activer('[data-menu-tab="p-bilan"]');
         await page.waitForFunction(() => window.BITUME_JEU?.menuArcade?.etape === 3 && document.querySelector('#jeu')?.dataset.fvEtape === '3', null, { timeout: options.timeout, polling: 50 });

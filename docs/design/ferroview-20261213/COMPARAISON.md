@@ -40,6 +40,23 @@ Avant d’ouvrir Solo, une sonde de 1,5 seconde compte les callbacks RAF, échan
 
 Codes : **0** = écrans demandés et contrôles réussis, fidélité non évaluée ; **1** = capture ou contrôle non qualifié ; **2** = arguments, entrées ou préparation de l’outil invalides. L’absence de navigateur ne constitue aucune preuve GPU.
 
+## Profil logiciel de la pause et diagnostic de chargement
+
+La reprise `agent/ferroview-menus-validation-20261213` conserve **Auto** pour les quatre
+premières vues. Après Conditions, le banc passe par Garage et pilotes → Régler le pilotage
+→ Image et choisit **Légère** au clavier. Il vérifie que seule la qualité a changé, revient
+à la préparation et démarre la vraie course. La définition Native reste sélectionnée.
+La cinquième vue qualifie donc le fonctionnement de Pause sur un profil logiciel fixe ;
+elle ne démontre pas le comportement de la chauffe Auto ni les performances matérielles.
+La comparaison stricte garde tous les pixels de cette vue, sans exception ni masque.
+
+Ce choix répond à l'échec du run `49140739257` : quatre vues capturées, puis départ bloqué
+après création de la grille. Sous Auto, la préparation peut chauffer quatre profils ;
+Légère en fixe un seul. La cause n'est pas déclarée résolue avant une nouvelle capture.
+`captures.json` conserve désormais l'étape de chargement, les étapes achevées, les variantes
+déjà chaudes et le profil graphique résolu. Les trajets des curseurs emploient la valeur
+courante, Home ou End selon le plus court chemin, avec lecture finale de chaque valeur.
+
 ## Comparaison intégrale
 
 ```sh

@@ -1,7 +1,7 @@
 /* BITUME — géométrie procédurale de l'essai FerroView. Aucun enregistrement au chargement. */
 (function (B) {
   'use strict';
-  const PANNEAUX = 80, CONTOUR = 32, SEGMENTS_TRACE = 192;
+  const PANNEAUX = 80, CONTOUR = 96, SEGMENTS_TRACE = 192;
   const ILE_SOL = 8192, ILE_TRANCHE = 1024, ILE_ARBRES = 128;
   const PREFIXE = 'bitume-ferroview-';
   const registres = new WeakSet();
@@ -79,16 +79,32 @@
     if (aire(contour) < 0) contour.reverse();
     const biseau = Math.min(Number(options.bevel) || 2.6, largeur * .12, hauteur * .12);
     const bombement = x => .18 * (1 - 4 * x * x);
-    const devant = contour.map(([x, y]) => [x * (1 - 2 * biseau / largeur), y * (1 - 2 * biseau / hauteur), .32 + bombement(x)]);
+    const facteurX = 1 - 2 * biseau / largeur, facteurY = 1 - 2 * biseau / hauteur;
+    const sommetDevant = ([x, y]) => [x * facteurX, y * facteurY, .32 + bombement(x)];
+    const unitaire = n => { const h = Math.hypot(...n) || 1; return n.map(v => v / h); };
+    const normaleDevant = ([x]) => unitaire([1.44 * x / facteurX, 0, 1]);
+    const devant = contour.map(sommetDevant);
     const bord = contour.map(([x, y]) => [x, y, .08 + bombement(x)]);
     const dos = contour.map(([x, y]) => [x * .998, y * .998, -.5 + bombement(x)]);
     const triangles = [];
+    // Les seules arêtes ne décrivaient pas le bombement : une diagonale de
+    // 1 000 pixels restait une facette plane. Les milieux internes suivent la
+    // même surface, avec sa normale analytique, sans changer la silhouette.
+    const milieu = (a, b) => a.map((v, k) => (v + b[k]) / 2);
+    const ajouterFace = (a, b, c) => triangles.push([sommetDevant(a), sommetDevant(b), sommetDevant(c), normaleDevant(a), normaleDevant(b), normaleDevant(c)]);
     for (const [a, b, c] of trianguler(contour)) {
-      triangles.push(face(devant[a], devant[b], devant[c]), face(dos[c], dos[b], dos[a]));
+      const aa = contour[a], bb = contour[b], cc = contour[c], ab = milieu(aa, bb), bc = milieu(bb, cc), ca = milieu(cc, aa);
+      ajouterFace(aa, ab, ca); ajouterFace(ab, bb, bc); ajouterFace(ca, bc, cc); ajouterFace(ab, bc, ca);
+      triangles.push(face(dos[c], dos[b], dos[a]));
     }
+    const normalesBord = contour.map((p, i) => {
+      const a = contour[(i + CONTOUR - 1) % CONTOUR], b = contour[(i + 1) % CONTOUR];
+      return unitaire([b[1] - a[1], a[0] - b[0], .32]);
+    });
     for (let i = 0; i < CONTOUR; i++) {
       const j = (i + 1) % CONTOUR;
-      triangles.push(face(devant[i], bord[i], bord[j]), face(devant[i], bord[j], devant[j]),
+      triangles.push([devant[i], bord[i], bord[j], normaleDevant(contour[i]), normalesBord[i], normalesBord[j]],
+        [devant[i], bord[j], devant[j], normaleDevant(contour[i]), normalesBord[j], normaleDevant(contour[j])],
         face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
     }
     return triangles;
@@ -379,7 +395,7 @@
       faces.push(triangle);
     }
     const hauts = [...sommets.values()].map(p => p[1]), bas = Math.min(...hauts), haut = Math.max(...hauts);
-    const altitude = haut - bas > 1e-7 ? borne(largeur * .145 / (haut - bas), 1, 10) : 1;
+    const altitude = haut - bas > 1e-7 ? borne(largeur * .11 / (haut - bas), 1, 10) : 1;
     for (const p of sommets.values()) p[1] *= altitude;
     const points = trace.points.map(p => p.map((v, k) => v * ile.reductionTrace * (k === 1 ? altitude : 1)));
     const demiRoute = Math.max(trace.demiRoute * ile.reductionTrace, largeur * .0105), demiBord = demiRoute * 1.21;
@@ -443,26 +459,48 @@
       groupes.get(cle).push(a);
     }
     const hauteurs = [...groupes.values()].map(g => g[0].s[1]).sort((a, b) => a - b);
-    const facteurArbres = hauteurs.length ? borne(largeur * .039 / hauteurs[Math.floor(hauteurs.length / 2)], 1, 24) : 1;
+    const facteurArbres = hauteurs.length ? borne(largeur * .065 / hauteurs[Math.floor(hauteurs.length / 2)], 1, 44) : 1;
+    const finesseArbres = .68;
     const arbres = []; let arbresVisibles = 0, hauteurMin = Infinity, hauteurMax = 0;
     for (const groupe of groupes.values()) {
       const a = groupe[0], libre = procheRoute(a.p).d - demiBord - largeur * .0015;
-      const facteur = Math.min(facteurArbres, Math.max(0, libre) * 2.1 / Math.max(a.s[0], a.s[2]));
+      const facteur = Math.min(facteurArbres, Math.max(0, libre) * 2.1 / (Math.max(a.s[0], a.s[2]) * finesseArbres));
       const h = a.s[1] * facteur, y = solA(a.p);
       if (!Number.isFinite(y) || h < largeur * .013) continue;
       arbresVisibles++; hauteurMin = Math.min(hauteurMin, h); hauteurMax = Math.max(hauteurMax, h);
       for (const o of groupe) arbres.push({ ...o, shape: o.shape.replace('-proche-low', '-proche-medium'),
-        p: [o.p[0], y + h * .5, o.p[2]], s: o.s.map(v => v * facteur), r: [0, o.r?.[1] || 0, 0],
+        p: [o.p[0], y + h * .5, o.p[2]], s: o.s.map((v, k) => v * facteur * (k === 1 ? 1 : finesseArbres)), r: [0, o.r?.[1] || 0, 0],
         color: o.color.slice(), piedPresentation: y, facteurPresentation: facteur });
     }
     const toutes = [...sommets.values(), ...tranche.flatMap(t => t.slice(0, 3)), ...route.flatMap(t => t.slice(0, 3)),
-      ...arbres.flatMap(a => [[a.p[0] - a.s[0] * .5, a.p[1] - a.s[1] * .5, a.p[2] - a.s[2] * .5], [a.p[0] + a.s[0] * .5, a.p[1] + a.s[1] * .5, a.p[2] + a.s[2] * .5]])];
+      ...arbres.flatMap(a => Array.from({ length: 8 }, (_, i) => a.p.map((v, k) => v + (i & (1 << k) ? .5 : -.5) * a.s[k])))];
     const bornes = [0, 1].map(cote => [0, 1, 2].map(k => (cote ? Math.max : Math.min)(...toutes.map(p => p[k]))));
-    return { sol: rembourrer(faces.map(t => face(...t)), ILE_SOL), tranche: rembourrer(tranche, ILE_TRANCHE),
-      route: aplatir(route), bordures: aplatir(bordures), socle: aplatir(socle), arbres, points, bornes,
+    // Normales continues sur le relief partagé : garder les vrais sommets et
+    // les raccords, sans transformer chaque triangle en facette brillante.
+    const normales = new Map([...sommets.values()].map(p => [p, [0, 0, 0]]));
+    for (const [a, b, c] of faces) {
+      const n = croix(b.map((v, k) => v - a[k]), c.map((v, k) => v - a[k]));
+      for (const p of [a, b, c]) for (let k = 0; k < 3; k++) normales.get(p)[k] += n[k];
+    }
+    for (const [p, n] of normales) { const h = Math.hypot(...n) || 1; normales.set(p, n.map(v => v / h)); }
+    const facesLisses = faces.map(t => [...t, ...t.map(p => normales.get(p))]);
+    // Les huit coins de la boîte 3D occupaient des positions vides au-dessus
+    // du terrain. Le cadrage agrandissait ces coins, puis réduisait l'île à
+    // ~880 px dans un cadre de 1 112 px. Cette enveloppe est faite uniquement
+    // de points du relief et de la chaussée, avec les volumes des couronnes.
+    const supports = new Set();
+    for (let i = 0; i < 128; i++) {
+      const y = 1 - 2 * (i + .5) / 128, rayon = Math.sqrt(1 - y * y), a = i * 2.399963229728653;
+      const direction = [Math.cos(a) * rayon, y, Math.sin(a) * rayon];
+      let meilleur = null, distance = -Infinity;
+      for (const p of toutes) { const d = produit(p, direction); if (d > distance) { distance = d; meilleur = p; } }
+      if (meilleur) supports.add(meilleur);
+    }
+    return { sol: rembourrer(facesLisses, ILE_SOL), tranche: rembourrer(tranche, ILE_TRANCHE),
+      route: aplatir(route), bordures: aplatir(bordures), socle: aplatir(socle), arbres, points, pointsCadrage: [...supports], bornes,
       stats: { interpretation: 'maquette de présentation', echelleAltitude: altitude, facteurArbres, arbres: arbresVisibles,
         hauteurArbresMin: arbresVisibles ? hauteurMin : 0, hauteurArbresMax: hauteurMax, largeurChaussee: demiRoute * 2,
-        sourceMetriqueConservee: true, trianglesSol: faces.length } };
+        sourceMetriqueConservee: true, trianglesSol: faces.length, normalesTerrain: 'continues', finesseArbres } };
   }
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {

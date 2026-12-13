@@ -10,7 +10,7 @@ Le critère demandé est strict : même taille, aucun redimensionnement, aucun m
 
 ## Travail isolé
 
-Branche de reprise courante : `agent/ferroview-menus-corrections-20261213`, depuis `315b853` de la branche isolée `agent/ferroview-menus-caaa7395`. Base initiale du jeu : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`. La production, les candidats .468/FERRO .58 et les autres travaux restent séparés.
+Branche de reprise courante : `agent/ferroview-menus-validation-20261213`, depuis `b54499a` de `agent/ferroview-menus-corrections-20261213`. Base initiale du jeu : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`. La production, les autres candidats et les travaux de Claude restent séparés.
 
 Les images sont des références documentaires et ne doivent jamais être chargées ou incorporées par le runtime. La reproduction se fait par géométrie procédurale FERRO. Le texte et les commandes restent utilisables au clavier, à la manette et au toucher. La physique p64, les records, les fantômes, les tracés des circuits et les options déjà proposées restent sous leurs contrats actuels.
 
@@ -28,7 +28,7 @@ Les maquettes contiennent aussi une voiture, de la végétation, des lumières e
 
 Pour chaque écran : original, capture du vrai runtime à 1672×941 et DPR 1, superposition à 50 %, différence absolue amplifiée, rapport JSON (pixels différents, erreur moyenne, erreur maximale), état et backend du rendu. Garder un verdict distinct pour la fidélité et pour les interactions. Ne pas annoncer une qualification Mac, WebGPU ou matérielle obtenue seulement sur un autre backend.
 
-État de la branche : **première implémentation locale, fidélité non qualifiée**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
+État de la branche : **quatre vues de la base capturées, fidélité refusée ; candidat suivant en qualification**. L'essai s'active uniquement avec `?menus=ferroview`. Les nouvelles formes ne sont enregistrées qu'avec cette option, avant la création du renderer.
 
 Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le fichier [ETAT-LOCAL.md](ETAT-LOCAL.md) distingue les contrôles exécutés des preuves visuelles encore manquantes. Une construction réussie ou les autotests du comparateur ne valent jamais acceptation des cinq écrans.
 
@@ -37,5 +37,10 @@ Le protocole reproductible est décrit dans [COMPARAISON.md](COMPARAISON.md). Le
 Les boutons Suivant et Départ sont exclusifs selon l’étape. Le titre de préparation, le circuit voisin droit et l’interrupteur de rotation sont recadrés. Le parcours de qualification utilise le clavier réel, une copie HTML immuable sur fichier local et DevTools par tubes.
 
 La miniature dispose maintenant d’une représentation de présentation séparée de ses données source : terrain et chaussée raccordés, arbres botaniques détaillés, cadrage calculé par projection. Sur Longues Ombres, la source conserve ses 128 arbres ; 83 arbres agrandis restent dans la présentation après dégagement de la chaussée. Relief ×8,608 et facteur cible arbres ×19,353 : ce sont des choix de présentation, pas des modifications du circuit de course.
+
+Ces nombres décrivent la base capturée `b54499a`. Le candidat de validation affine encore
+la présentation : enveloppe issue du terrain et des couronnes au lieu des coins d'une boîte
+vide, relief moins pointu, arbres plus hauts, normales continues. Les données métriques
+source restent conservées. Résultats et limites dans [le rapport de reprise](rapports/03-reprise/RAPPORT.md).
 
 Contrôles locaux : 13 géométrie, 7 île (Worker réel sur les dix circuits), 3 UI ; navigation 22 et menu arcade 14. Les contrôles de géométrie et de DOM ne prouvent pas la fidélité des pixels. La première passe CI de cette reprise porte uniquement l’UI et le nouveau parcours ; la passe suivante inclut l’île. Les verdicts visuels restent séparés.

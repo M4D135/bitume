@@ -1,5 +1,17 @@
 # BITUME — reprise courte
 
+## 13 décembre 2026 — essai FerroView isolé, quatre vues obtenues et nouvelle comparaison en cours
+
+Cette entrée ne concerne que `agent/ferroview-menus-validation-20261213`, issue de `b54499a`.
+Le run [49140739257](https://github.com/M4D135/bitume/actions/runs/49140739257) a livré Accueil,
+Circuit, Pilotage et Conditions en 1672 × 941. L'île est devenue lisible ; aucune vue ne passe
+le comparateur strict. Pause manque : le chargement de la course dépasse 120 s après création
+de la séance. Le candidat reprend cadrages, courbes/biseaux, île et forêt de présentation ;
+le banc garde Auto pour les quatre menus puis choisit Légère par la vraie UI avant la pause.
+État détaillé : `docs/design/ferroview-20261213/rapports/03-reprise/RAPPORT.md`.
+Les autres branches, les données de course et les modules FERRO verrouillés sont conservés.
+Aucune fusion ni publication du site.
+
 ## 12 décembre 2026, BITUME 0.2.466 en production — bordure du sol (0.2.465) et asphalte/densité faune-flore (0.2.466)
 
 Deux vagues relayées par Codex (Mac) le 12/12, intégrées dans l'ordre qu'il a donné.

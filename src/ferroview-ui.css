@@ -32,7 +32,7 @@
 #jeu[data-fv-layout="large"] .fv-ecran :is(button, label span) { text-transform: none; letter-spacing: 0; }
 #jeu[data-fv-layout="large"] .fv-ecran button {
   min-width: 0; min-height: 0; color: var(--fv-creme); border: 0; box-shadow: none;
-  text-shadow: 0 2px 2px #140e0b; cursor: pointer; transition: color .12s, filter .12s;
+  text-shadow: 0 1px 1px #140e0b99; cursor: pointer; transition: color .12s, filter .12s;
 }
 #jeu[data-fv-layout="large"] .fv-ecran button:hover,
 #jeu[data-fv-layout="large"] .fv-ecran button:focus-visible { transform: none; color: #fff6e9; }
@@ -58,9 +58,9 @@
 #jeu[data-fv-layout="large"] .fv-decoration { display: block; position: absolute; pointer-events: none; z-index: -1; }
 #jeu[data-fv-layout="large"] .fv-icone { display: block; position: absolute; width: 64px; height: 64px; color: var(--fv-creme); pointer-events: none; overflow: visible; }
 #jeu[data-fv-layout="large"] .fv-logo {
-  position: absolute; display: block; left: 55px; top: 12px; margin: 0;
-  font: italic 900 51px/1 Arial, Helvetica, sans-serif; letter-spacing: -2.5px;
-  transform: scaleX(1.12); transform-origin: 0 0; text-shadow: 0 2px 2px #120d09;
+  position: absolute; display: block; left: 55px; top: 11px; margin: 0;
+  font: italic 900 47px/1 Arial, Helvetica, sans-serif; letter-spacing: -2.5px;
+  transform: scaleX(1.31); transform-origin: 0 0; text-shadow: 0 1px 1px #120d09;
 }
 #jeu[data-fv-layout="large"] .fv-sous-marque {
   display: block; position: absolute; margin: 0; left: 102px; top: 119px;
@@ -77,12 +77,13 @@
 
 /* 01 — accueil. Les parents et les choix ouverts partagent leurs vrais nœuds. */
 #jeu[data-fv-layout="large"] #titre { isolation: isolate; }
-#jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 25px; margin: 0; }
+#jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 36px; margin: 0; }
 #jeu[data-fv-layout="large"] #titre .marque h1 {
-  margin: 0; padding: 0; font: italic 900 96px/.95 Arial, Helvetica, sans-serif;
-  letter-spacing: -5px; transform: scaleX(1.12); transform-origin: 0 0; color: var(--fv-creme);
-  text-shadow: 0 3px 2px #100b08;
+  margin: 0; padding: 0; font: italic 900 82px/.95 Arial, Helvetica, sans-serif;
+  letter-spacing: -4px; transform: scaleX(1.42); transform-origin: 0 0; color: var(--fv-creme);
+  text-shadow: 0 1px 1px #100b08;
 }
+#jeu[data-fv-layout="large"][data-fv-page-titre="accueil"] .fv-titre-arche { display: none; }
 #jeu[data-fv-layout="large"] #titre .marque h1::after,
 #jeu[data-fv-layout="large"] #titre .version-jeu,
 #jeu[data-fv-layout="large"] #titre #titre-section,
@@ -103,7 +104,7 @@
 #jeu[data-fv-layout="large"] #titre-modes .mode-fleche { display: none; }
 #jeu[data-fv-layout="large"] #titre-modes .mode-libelle { width: auto; margin: 0; padding: 0; font: inherit; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] { left: -75px; width: 595px; padding-left: 235px; padding-bottom: 14px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 260px; padding-left: 298px; padding-bottom: 32px; font-size: 67px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 260px; padding-left: 307px; padding-bottom: 32px; font-size: 67px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 232px; width: 540px; font-size: 47px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 250px; width: 535px; padding-bottom: 19px; font-size: 50px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto {
@@ -159,7 +160,7 @@
 #jeu[data-fv-layout="large"] #p-circuit-nom {
   position: absolute; left: 319px; top: 210px; max-width: 1085px; margin: 0;
   font: italic 700 57px/1.1 Arial, sans-serif; letter-spacing: -1px; text-transform: none; color: var(--fv-creme);
-  text-shadow: 0 3px 4px #1a100a;
+  text-shadow: 0 1px 2px #1a100a99;
 }
 #jeu[data-fv-layout="large"] #p-circuit-nom::before { content: ''; position: absolute; left: -38px; top: 12px; height: 70px; width: 3px; background: #f3ab4d; transform: skew(-16deg); }
 #jeu[data-fv-layout="large"] #p-circuit-lieu {
@@ -167,7 +168,7 @@
   letter-spacing: 5.5px; text-transform: none; color: var(--fv-creme);
 }
 #jeu[data-fv-layout="large"] #preparation #p-trace-3d {
-  position: absolute; left: 282px; top: 303px; width: 1112px; height: 456px; min-height: 0;
+  position: absolute; left: 270px; top: 247px; width: 1148px; height: 508px; min-height: 0;
   margin: 0; border: 0; padding: 0; border-radius: 0; box-shadow: none; background: none; cursor: grab;
 }
 #jeu[data-fv-layout="large"][data-fv-rendu="pret"] #p-trace-3d { opacity: 0; }
@@ -185,17 +186,18 @@
 #jeu[data-fv-layout="large"] .fv-rotation-rail { left: 84px; top: 717px; width: 76px; height: 36px; border-radius: 20px; }
 #jeu[data-fv-layout="large"] .fv-rotation-poignee { left: 89px; top: 721px; width: 28px; height: 28px; border-radius: 50%; }
 #jeu[data-fv-layout="large"][data-fv-trace-figee="oui"] .fv-rotation-poignee { left: 127px; }
-#jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 Arial, sans-serif; text-shadow: 0 2px 4px #000; }
-#jeu[data-fv-layout="large"] .fv-voisin-gauche { left: 58px; }
-#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1506px; width: 150px; overflow-wrap: anywhere; }
+#jeu[data-fv-layout="large"] .fv-voisin { display: block; position: absolute; top: 304px; width: 190px; margin: 0; font: italic 500 26px/1.18 Arial, sans-serif; text-shadow: 0 1px 2px #000; }
+#jeu[data-fv-layout="large"] .fv-voisin::before { content: ''; position: absolute; left: -17px; top: 9px; width: 2px; height: 38px; background: #ffb54a; transform: skew(-16deg); }
+#jeu[data-fv-layout="large"] .fv-voisin-gauche { left: 67px; }
+#jeu[data-fv-layout="large"] .fv-voisin-droite { left: 1518px; width: 147px; overflow-wrap: normal; }
 #jeu[data-fv-layout="large"] #preparation .jauges-arcade { display: contents; border: 0; background: none; padding: 0; }
 #jeu[data-fv-layout="large"] #preparation .jauge { display: block; position: absolute; top: 809px; width: 195px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(1) { left: 422px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(2) { left: 704px; }
 #jeu[data-fv-layout="large"] #preparation .jauge:nth-child(3) { left: 1006px; top: 801px; }
 #jeu[data-fv-layout="large"] #preparation .jauge-label { display: block; width: auto; margin-bottom: 15px; font: italic 500 27px/1 Arial, sans-serif; text-transform: none; letter-spacing: 0; color: var(--fv-creme); }
-#jeu[data-fv-layout="large"] #preparation .jauge-piste { height: 18px; border: 0; border-radius: 1px; background: repeating-linear-gradient(90deg,#7b5b3c 0 31px, transparent 31px 40px); overflow: hidden; transform: skewX(-15deg); }
-#jeu[data-fv-layout="large"] #preparation .jauge-remplissage { border-radius: 0; background: repeating-linear-gradient(90deg,#ffb84d 0 31px,transparent 31px 40px); box-shadow: none; transition: none; }
+#jeu[data-fv-layout="large"] #preparation .jauge-piste { height: 13px; border: 0; border-radius: 5px; background: repeating-linear-gradient(90deg,#73543f 0 34px, transparent 34px 40px); overflow: hidden; transform: skewX(-15deg); }
+#jeu[data-fv-layout="large"] #preparation .jauge-remplissage { border-radius: 4px; background: repeating-linear-gradient(90deg,#ffb84d 0 34px,transparent 34px 40px); box-shadow: none; transition: none; }
 #jeu[data-fv-layout="large"] #preparation .jauge-valeur { display: none; }
 #jeu[data-fv-layout="large"] #b-precedent { position: absolute; left: 73px; top: 838px; width: 260px; height: 60px; padding: 0; font: italic 600 36px/1 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #b-suivant,
@@ -222,7 +224,10 @@
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied { left: -60px !important; top: 815px !important; width: 1480px !important; height: 200px !important; }
+#jeu[data-fv-layout="large"] .fv-conditions-pied { display: none; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied { display: none; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-conditions-pied { display: block; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-arche { left: -100px !important; top: 24px !important; width: 1750px !important; height: 162px !important; }
 #jeu[data-fv-layout="large"] #p-conditions { display: contents; }
 #jeu[data-fv-layout="large"] #p-conditions .pages-reglages,
 #jeu[data-fv-layout="large"] #p-conditions .intro-menu,
@@ -256,7 +261,7 @@
 #jeu[data-fv-layout="large"] #o-moment { left: -64px; top: 397px; width: 1068px; height: 161px; }
 #jeu[data-fv-layout="large"] #o-meteo { left: -65px; top: 544px; width: 1015px; height: 223px; }
 #jeu[data-fv-layout="large"] #o-saison legend { left: 252px; top: 55px; }
-#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 175px; font-size: 34px; }
+#jeu[data-fv-layout="large"] #o-moment legend { left: 251px; top: 37px; width: 215px; font-size: 33px; line-height: 1.05; }
 #jeu[data-fv-layout="large"] #o-meteo legend { left: 268px; top: 53px; font-size: 39px; }
 #jeu[data-fv-layout="large"] #o-saison legend .fv-icone,
 #jeu[data-fv-layout="large"] #o-moment legend .fv-icone,
@@ -277,7 +282,7 @@
 #jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(2) { width: 176px; }
 #jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(3) { width: 130px; }
 #jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) { width: 177px; }
-#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) span { font-size: 24px; }
+#jeu[data-fv-layout="large"] #p-manuel-moment label:nth-child(4) span { font-size: 23px; padding: 0 6px; white-space: nowrap; }
 #jeu[data-fv-layout="large"] #o-meteo .source-condition { left: 463px; top: 13px; }
 #jeu[data-fv-layout="large"] #p-manuel-meteo { left: 432px !important; top: 65px !important; }
 #jeu[data-fv-layout="large"] #p-manuel-meteo label { width: 187px; }
@@ -377,7 +382,7 @@
 #jeu[data-fv-layout="large"] #pause-accueil,
 #jeu[data-fv-layout="large"] #pneus-stands,
 #jeu[data-fv-layout="large"] #pneus-stands > .options { display: contents; }
-#jeu[data-fv-layout="large"] #pause .fv-logo { left: 54px; top: 23px; font-size: 43px; }
+#jeu[data-fv-layout="large"] #pause .fv-logo { left: 54px; top: 23px; font-size: 43px; transform: scaleX(1.31); }
 #jeu[data-fv-layout="large"] #pause-titre { position: absolute; left: 62px; top: 92px; margin: 0; font-size: 0; }
 #jeu[data-fv-layout="large"] #pause-titre::before { content: 'PAUSE'; font: italic 800 73px/1 Arial,sans-serif; letter-spacing: -2px; }
 #jeu[data-fv-layout="large"] #pause-retour { position: absolute; left: 410px; top: 104px; width: 70px; height: 45px; padding: 0; font-size: 40px; background: none; }
