@@ -11,7 +11,7 @@
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] :is(#hud,#hud2,#hud3,#hud4) { visibility: hidden; }
 #jeu .fv-logo, #jeu .fv-sous-marque, #jeu .fv-decoration, #jeu .fv-signature-moteur,
 #jeu .fv-aide-bas, #jeu .fv-voisin, #jeu .fv-apercu-label, #jeu .fv-pneus-legende,
-#jeu .fv-pneu-volume, #jeu .fv-force-pluie, #jeu .fv-icone { display: none; }
+#jeu .fv-pneu-volume, #jeu .fv-force-pluie, #jeu .fv-icone, #jeu .fv-circuit-famille { display: none; }
 
 /* La composition de référence est une surface logique uniforme : pas de
  * redimensionnement indépendant du texte et des coordonnées de géométrie. */
@@ -77,10 +77,10 @@
 /* 01 — accueil. Les parents et les choix ouverts partagent leurs vrais nœuds. */
 #jeu[data-fv-layout="large"] #titre { isolation: isolate; }
 #jeu[data-fv-layout="large"]:not([data-fv-page-titre="solo"]) .fv-titre-branche-solo { display: none; }
-#jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 25px; margin: 0; }
+#jeu[data-fv-layout="large"] #titre .marque { position: absolute; left: 82px; top: 36px; margin: 0; }
 #jeu[data-fv-layout="large"] #titre .marque h1 {
-  margin: 0; padding: 0; font: italic 900 96px/.95 Arial, Helvetica, sans-serif;
-  letter-spacing: -5px; transform: scaleX(1.20); transform-origin: 0 0; color: var(--fv-creme);
+  margin: 0; padding: 0; font: italic 900 82px/.95 Arial, Helvetica, sans-serif;
+  letter-spacing: -4px; transform: skewX(-7deg) scaleX(1.42); transform-origin: 0 0; color: var(--fv-creme);
   text-shadow: 0 3px 2px #100b08;
 }
 #jeu[data-fv-layout="large"] #titre .marque h1::after,
@@ -102,6 +102,11 @@
 #jeu[data-fv-layout="large"] #titre-modes small,
 #jeu[data-fv-layout="large"] #titre-modes .mode-fleche { display: none; }
 #jeu[data-fv-layout="large"] #titre-modes .mode-libelle { width: auto; margin: 0; padding: 0; font: inherit; }
+/* Incliner le texte seul : le bouton et son contour de saisie restent fixes. */
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-libelle { transform-origin: 0 50%; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] .mode-libelle { transform: rotate(-9deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] .mode-libelle { transform: rotate(-10deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] .mode-libelle { transform: rotate(-10deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] { left: -75px; width: 595px; padding-left: 235px; padding-bottom: 14px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 260px; padding-left: 298px; padding-bottom: 32px; font-size: 67px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 232px; width: 540px; font-size: 47px; }
@@ -162,8 +167,9 @@
   text-shadow: 0 3px 4px #1a100a;
 }
 #jeu[data-fv-layout="large"] #p-circuit-nom::before { content: ''; position: absolute; left: -38px; top: 12px; height: 70px; width: 3px; background: #f3ab4d; transform: skew(-16deg); }
-#jeu[data-fv-layout="large"] #p-circuit-lieu {
-  position: absolute; left: 321px; top: 278px; margin: 0; font: 25px/1 Arial, sans-serif;
+#jeu[data-fv-layout="large"] #p-circuit-lieu { display: none; }
+#jeu[data-fv-layout="large"] #fv-circuit-famille {
+  display: block; position: absolute; left: 321px; top: 278px; margin: 0; font: 25px/1 Arial, sans-serif;
   letter-spacing: 5.5px; text-transform: none; color: var(--fv-creme);
 }
 #jeu[data-fv-layout="large"] #preparation #p-trace-3d {

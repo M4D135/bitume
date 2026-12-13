@@ -176,6 +176,33 @@ avec une marge de 14 px et une profondeur d'au moins 2,05. Le focus DOM immédia
 est conservé en complément du liseré 3D, pour rester visible durant une image
 logicielle lente.
 
+## Candidat suivant : rotation et repères de composition
+
+La relecture pendant la CI 0.2.470 révèle que l'ordre des rotations faisait
+varier l'inclinaison de l'île et pouvait en présenter le dessous à un demi-tour.
+Le candidat suivant applique d'abord la rotation autour de son axe vertical,
+puis l'inclinaison fixe de présentation. Le contrôle existant parcourt plus
+d'un tour complet : face supérieure visible, cadrage et profondeur conservés,
+sans réexpédier les formes. Le soleil et les ombres de 0.2.470 restent inchangés.
+
+Les libellés d'Accueil sont inclinés sans tourner les boutons ni le picking ;
+les proportions du logo sont rapprochées de la référence. Le sous-titre Circuit
+présente la vraie famille, lue dans le texte natif existant, sans modifier le
+lieu utilisé en compact. Les deux noms voisins suivent désormais le même
+`ORDRE_CIRCUITS` que les flèches du jeu, transmis à l'installation de l'UI.
+
+La concurrence de la qualification est isolée par commit, afin que ces deux
+candidats soient examinés indépendamment sans annuler leurs preuves. Chaque
+job de capture lit son commit assemblé exact. Les deux gardes de tête et le
+push sans force du job d'assemblage sont maintenus. Il n'y a aucune publication
+sur main ni mise en production. Les images de 0.2.470 ne prouvent pas le résultat
+des changements ultérieurs.
+
+Construction de ce candidat : **0.2.471**, 20 027 364 octets ; SHA-256 HTML
+`e91baefb8fc304e0846057789e7b6f78c2c4715c323816288fbb119f250efeac`.
+Verrou des 35 modules FERRO vérifié ; syntaxe des raccords UI/jeu et contrôle
+géométrique du tour complet réussis. La réception sur PNG reste à faire.
+
 ## Suite
 
 Examiner les véritables captures, corriger les écarts visibles de cadrage, forme,

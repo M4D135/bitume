@@ -221,7 +221,9 @@
         });
         dernierTrace = circuit;
       }
-      const f = geometrie.cadre(p, camera, v, 6), local = euler(.32, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      // Tourner autour de l'axe propre du plateau avant de l'incliner : la face
+      // supérieure reste tournée vers la caméra pendant toute la rotation.
+      const f = geometrie.cadre(p, camera, v, 6), local = matriceFois(euler(.32, 0, -.04), euler(0, rotationTrace, 0)), rotation = matriceFois(f.matrice, local);
       const points = trace.cadrage.map(pt => appliquer(local, pt));
       const cadre = geometrie.cadreVolume(points, camera, v, p, 6, 14), echelle = cadre.echelle, position = cadre.p;
       const profil = B.saisons?.profil(saisonPresentee || 'ete', circuit.theme || 'foret');

@@ -9254,7 +9254,7 @@
       son = B.son.creer();
       reglages.circuit = clamp(reglages.circuit | 0, 0, CATALOGUE.length - 1);
       if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie) {
-        ferroviewUi = B.ferroviewUi.installer(jeu, { document, actif: true });
+        ferroviewUi = B.ferroviewUi.installer(jeu, { document, actif: true, ordreCircuits: ORDRE_CIRCUITS });
         ferroviewScene = B.ferroviewScene.installer({ racine: jeu, document, canvas, renderer: rendu, actif: true, contours: () => ferroviewUi.panels() });
       }
       // Le titre est un menu opaque. La première séance prépare son décor, sa physique et ses glaces.

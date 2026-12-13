@@ -202,6 +202,7 @@
     volume($('p-trace-3d'), 'circuit');
     const voisinGauche = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-gauche', '', 'fv-circuit-precedent');
     const voisinDroite = ajouter($('p-piste'), 'p', 'fv-voisin fv-voisin-droite', '', 'fv-circuit-suivant');
+    const familleCircuit = ajouter($('p-circuit-nom')?.parentElement, 'p', 'fv-circuit-famille', '', 'fv-circuit-famille');
     // Le catalogue complet garde ses boutons, catégories et gestionnaires.
     const catalogue = preparation?.querySelector('.catalogue-circuits');
     const tiroirCircuits = ajouter($('p-piste'), 'details', 'fv-catalogue', '', 'fv-catalogue');
@@ -344,10 +345,23 @@
       if (ecran === 'preparation') synchroniserCommandesPreparation();
       if (grand && ecran === 'preparation') {
         texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
+        // La famille vient du catalogue natif actualisé par le jeu. Son lieu
+        // reste intact pour le repli compact et les autres présentations.
+        texte(familleCircuit, ($('p-famille')?.textContent || '').replace(/\s*·\s*\d+\s*\/\s*\d+\s*$/, '').trim());
         const cat = etat.catalogue || [], i = Number(etat.circuitIndex) || 0;
         if (cat.length) {
-          texte(voisinGauche, cat[(i + cat.length - 1) % cat.length]?.nom || '');
-          texte(voisinDroite, cat[(i + 1) % cat.length]?.nom || '');
+          let precedent = cat[(i + cat.length - 1) % cat.length], suivant = cat[(i + 1) % cat.length];
+          const ordre = options.ordreCircuits;
+          if (Array.isArray(ordre) && ordre.length) {
+            // Même ordre et même bouclage que les flèches de l'aperçu natif.
+            const position = ordre.indexOf(cat[i]?.id);
+            const idPrecedent = ordre[position < 0 ? ordre.length - 1 : (position + ordre.length - 1) % ordre.length];
+            const idSuivant = ordre[position < 0 ? 0 : (position + 1) % ordre.length];
+            precedent = cat.find(c => c.id === idPrecedent);
+            suivant = cat.find(c => c.id === idSuivant);
+          }
+          texte(voisinGauche, precedent?.nom || '');
+          texte(voisinDroite, suivant?.nom || '');
         }
       }
       texte(aidePause, etat.pagePause && etat.pagePause !== 'accueil' ? 'Échap · Retour' : 'Échap · Reprendre');

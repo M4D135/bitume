@@ -367,7 +367,9 @@ verifier('le vrai bouton Figer arrête et reprend la miniature 3D ; aucun dessin
   const circuit = B.circuit.creer(11, { theme: 'foret', longueur: 4200 });
   menu.trace(circuit, { km: '4,2', virages: 12 }, { nom: 'Essai', lieu: 'Forêt' }, 0, 1);
   const avant = globalThis.matchMedia; globalThis.matchMedia = () => media;
-  const renderer = { stats: {}, updateShape() {}, setWorld() {}, setNappes() {}, setLots() {}, resize() {}, draw() {} };
+  let uploads = 0, renduImage;
+  const renderer = { stats: {}, updateShape() { uploads++; }, setWorld() {}, setNappes() {}, setLots() {}, resize() {},
+    draw(camera, objets) { renduImage = { camera, objets }; } };
   let visible = true;
   const scene = B.ferroviewScene.installer({ actif: true, document: doc, contours: () => visible ? [{ id: 'p-trace-3d', type: 'circuit', x: 200, y: 200, width: 1100, height: 500 }] : [] });
   const etat = { renderer, ecran: 'preparation', etape: 0, mode: 'menu', circuit, conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } };
@@ -392,6 +394,26 @@ verifier('le vrai bouton Figer arrête et reprend la miniature 3D ; aucun dessin
     visible = false; image(15100); visible = true; proche(image(30000), pose);
     doc.hidden = true; doc.emettre('visibilitychange'); doc.hidden = false; doc.emettre('visibilitychange'); proche(image(50000), pose);
     assert.ok(image(50060) > pose);
+    const trace = G.traceCircuit(circuit), vueComplete = { x: 0, y: 0, width: 1672, height: 941 }, avantTour = uploads;
+    let normaleInitiale, rotationParcourue = 0, precedente = scene.stats().trace.rotation;
+    for (let i = 1; i <= 180; i++) {
+      const angle = image(50060 + i * 200);
+      rotationParcourue += (angle - precedente + Math.PI * 2) % (Math.PI * 2); precedente = angle;
+      const plateau = renduImage.objets.find(o => o.shape === G.PREFIXE + 'trace-route');
+      const [rx, ry, rz] = plateau.r, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+      const m = [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
+      normaleInitiale ??= m[1];
+      for (let k = 0; k < 3; k++) proche(m[1][k], normaleInitiale[k]);
+      assert.ok(m[1].reduce((s, v, k) => s + v * (renduImage.camera.pos[k] - plateau.p[k]), 0) > 0, 'plateau visible sur tout le tour');
+      for (const p of trace.cadrage) {
+        const local = transformer(m, p.map((v, k) => v * plateau.s[k]));
+        const q = G.projeter(plateau.p.map((v, k) => v + local[k]), renduImage.camera, vueComplete);
+        assert.ok(q[0] >= 214 - 1e-6 && q[0] <= 1286 + 1e-6 && q[1] >= 214 - 1e-6 && q[1] <= 686 + 1e-6);
+        assert.ok(q[2] >= 2.05 - 1e-6);
+      }
+    }
+    assert.ok(rotationParcourue >= Math.PI * 2, 'un tour complet effectivement parcouru');
+    assert.equal(uploads, avantTour, 'aucun maillage réexpédié pendant le tour');
     assert.equal(menu.stats().images, 0); assert.equal(menu.stats().actif, false);
     const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
     assert.match(jeu, /menuArcade\.image\(t, ecran === 'preparation' && !apercuFerroview/);

@@ -9,7 +9,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ferroview-${{ github.ref }}
+  # Chaque capture lit le commit immuable produit par son assemblage. Deux
+  # candidats peuvent être examinés sans annuler ni remplacer leurs preuves.
+  # L'écriture du HTML garde les deux vérifications de tête et le push sans force.
+  group: ferroview-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
