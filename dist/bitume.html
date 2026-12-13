@@ -1609,6 +1609,13 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] .fv-ecran button:focus-visible,
 #jeu[data-fv-layout="large"] .fv-ecran summary:focus-visible,
 #jeu[data-fv-layout="large"] .fv-ecran select:focus-visible { outline: 2px solid #ffd397; outline-offset: 4px; }
+/* Le libellé seul suit la tangente du ruban ; le bouton, son outline et son
+ * pseudo-élément de pointage gardent leur rectangle et leur contour commun. */
+#jeu[data-fv-layout="large"] .fv-ruban-texte {
+  display: inline-block; margin: 0; padding: 0; font: inherit; color: inherit; opacity: 1;
+  transform: translateY(var(--fv-texte-y, 0px)) rotate(var(--fv-angle, 0deg));
+  transform-origin: 50% 50%; pointer-events: none;
+}
 #jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume] {
   background: linear-gradient(165deg, #736055e8, #3b3029eb 42%, #241b16f2);
   border: 1px solid #b39b8399; border-radius: 14px;
@@ -1698,6 +1705,15 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { left: 793px; top: 168px; width: 301px; height: 90px; font-size: 36px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { left: 1076px; top: 176px; width: 242px; height: 94px; font-size: 35px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { left: 1299px; top: 202px; width: 240px; height: 100px; font-size: 28px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-page-titre="solo"] .mode-libelle {
+  transform: translateY(var(--fv-texte-y, 0px)) rotate(var(--fv-angle, 0deg)); transform-origin: 50% 50%;
+}
+/* Repères relevés sur la référence : Course 238→228, Chrono 207→216,
+ * Route sans fin 233→251 px pour les deux tiers extérieurs du libellé. */
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] { --fv-angle: -6deg; --fv-texte-y: -7px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] { --fv-angle: -2deg; --fv-texte-y: -4px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { --fv-angle: 5deg; --fv-texte-y: -11px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { --fv-angle: 8deg; --fv-texte-y: -10px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="duo"] { left: 528px; top: 344px; width: 360px; height: 110px; font-size: 37px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="enligne"] { left: 872px; top: 330px; width: 330px; height: 110px; font-size: 37px; }
 
@@ -1717,11 +1733,11 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   position: absolute; display: block; margin: 0; padding: 0 20px; font: italic 500 29px/1.15 Arial, sans-serif;
   white-space: nowrap; text-align: center; z-index: 3;
 }
-#jeu[data-fv-layout="large"] #preparation [data-menu-tab] span { font: inherit; margin-right: 8px; color: inherit; opacity: 1; }
-#jeu[data-fv-layout="large"] #onglet-p-piste { left: 445px; top: 92px; width: 275px; height: 100px; }
-#jeu[data-fv-layout="large"] #onglet-p-conditions { left: 704px; top: 77px; width: 306px; height: 82px; }
-#jeu[data-fv-layout="large"] #onglet-p-pilotes { left: 991px; top: 82px; width: 354px; height: 86px; font-size: 27px !important; }
-#jeu[data-fv-layout="large"] #onglet-p-bilan { left: 1321px; top: 110px; width: 267px; height: 91px; }
+#jeu[data-fv-layout="large"] #preparation [data-menu-tab] .fv-ruban-texte > span { font: inherit; margin-right: 8px; color: inherit; opacity: 1; }
+#jeu[data-fv-layout="large"] #onglet-p-piste { left: 445px; top: 92px; width: 275px; height: 100px; --fv-angle: -5deg; --fv-texte-y: -4px; }
+#jeu[data-fv-layout="large"] #onglet-p-conditions { left: 704px; top: 77px; width: 306px; height: 82px; --fv-angle: -1.5deg; --fv-texte-y: -2px; }
+#jeu[data-fv-layout="large"] #onglet-p-pilotes { left: 991px; top: 82px; width: 354px; height: 86px; font-size: 27px !important; --fv-angle: 3deg; --fv-texte-y: -5px; }
+#jeu[data-fv-layout="large"] #onglet-p-bilan { left: 1321px; top: 110px; width: 267px; height: 91px; --fv-angle: 7deg; --fv-texte-y: -7px; }
 #jeu[data-fv-layout="large"] #preparation .panneau-menu { margin: 0; border: 0; }
 #jeu[data-fv-layout="large"] #preparation #p-piste,
 #jeu[data-fv-layout="large"] #preparation .selection-circuit,
@@ -1774,7 +1790,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #preparation .jauge-valeur { display: none; }
 #jeu[data-fv-layout="large"] #b-precedent { position: absolute; left: 73px; top: 838px; width: 260px; height: 60px; padding: 0; font: italic 600 36px/1 Arial, sans-serif; }
 #jeu[data-fv-layout="large"] #b-suivant,
-#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; }
+#jeu[data-fv-layout="large"] #b-depart { position: absolute; left: 1270px; top: 728px; width: 380px; height: 140px; padding: 10px 25px; font: italic 600 43px/1.1 Arial, sans-serif; text-align: center; --fv-angle: -5deg; --fv-texte-y: -8px; }
 #jeu[data-fv-layout="large"] #b-depart::after { display: none; }
 /* Le parcours natif garde son raccourci Départ sur chaque étape. Dans cette
  * composition, une seule commande occupe le pied : avancer, puis démarrer. */
@@ -1792,11 +1808,11 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
  * d'intensité conserve les cinq choix existants. */
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-logo { top: 15px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #preparation .fv-sous-marque { top: 86px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-piste { left: 623px; top: 45px; width: 264px; height: 72px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-tete { left: -60px !important; top: 28px !important; width: 1688px !important; height: 125px !important; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-piste { left: 623px; top: 45px; width: 264px; height: 72px; --fv-angle: -4deg; --fv-texte-y: -2px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-conditions { left: 851px; top: 32px; width: 280px; height: 72px; --fv-angle: -1deg; --fv-texte-y: -1px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-pilotes { left: 1100px; top: 34px; width: 339px; height: 73px; --fv-angle: 3deg; --fv-texte-y: -2px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #onglet-p-bilan { left: 1408px; top: 54px; width: 220px; height: 77px; --fv-angle: 6deg; --fv-texte-y: -3px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-tete { left: -60px !important; top: 28px !important; width: 1688px !important; height: 225px !important; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] .fv-preparation-pied,
 #jeu[data-fv-layout="large"]:not([data-fv-etape="1"]) .fv-conditions-pied { display: none; }
 #jeu[data-fv-layout="large"] #p-conditions { display: contents; }
@@ -1869,7 +1885,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #p-actualiser-conditions { position: absolute; left: 341px; top: 845px; width: 396px; height: 65px; padding: 0 14px 0 72px; font: italic 500 28px/1.1 Arial,sans-serif; white-space: nowrap; }
 #jeu[data-fv-layout="large"] #p-actualiser-conditions .fv-icone { left: 23px; top: 9px; width: 46px; height: 46px; }
 #jeu[data-fv-layout="large"][data-fv-etape="1"] #b-precedent { left: 77px; top: 846px; width: 258px; height: 64px; padding-left: 49px; font-size: 30px; }
-#jeu[data-fv-layout="large"][data-fv-etape="1"] #b-suivant { left: 731px; top: 839px; width: 444px; height: 70px; font-size: 34px; }
+#jeu[data-fv-layout="large"][data-fv-etape="1"] #b-suivant { left: 731px; top: 839px; width: 444px; height: 70px; font-size: 34px; --fv-angle: -2deg; --fv-texte-y: -2px; }
 #jeu[data-fv-layout="large"] #p-conditions-etat { position: absolute; left: 73px; top: 768px; max-width: 850px; font-size: 17px; }
 #jeu[data-fv-layout="large"] #p-conditions-etat[data-fv-discret="true"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #jeu[data-fv-layout="large"] #p-conditions > .note-conditions { position: absolute; left: 1030px; top: 165px; width: 565px; padding: 15px; border-radius: 10px; background: #201912df; font-size: 17px; }
@@ -1886,10 +1902,10 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #r-retour { position: absolute; left: 55px; top: 857px; width: 249px; height: 65px; padding: 0; text-align: left; font-size: 53px; background: none; border: 0; }
 #jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 600 40px/1 Arial,sans-serif; }
 #jeu[data-fv-layout="large"] #reglages [data-menu-tab] { position: absolute; margin: 0; padding: 0 20px; font: italic 500 35px/1 Arial,sans-serif; text-align: center; z-index: 3; }
-#jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; }
-#jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; }
-#jeu[data-fv-layout="large"] #onglet-r-audio { left: 961px; top: 65px; width: 219px; height: 77px; }
-#jeu[data-fv-layout="large"] #onglet-r-commandes-panel { left: 1152px; top: 80px; width: 253px; height: 86px; }
+#jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; --fv-angle: -3deg; --fv-texte-y: -4px; }
+#jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; --fv-angle: -1deg; --fv-texte-y: -5px; }
+#jeu[data-fv-layout="large"] #onglet-r-audio { left: 961px; top: 65px; width: 219px; height: 77px; --fv-angle: 2deg; }
+#jeu[data-fv-layout="large"] #onglet-r-commandes-panel { left: 1152px; top: 80px; width: 253px; height: 86px; --fv-angle: 5deg; --fv-texte-y: -7px; }
 #jeu[data-fv-layout="large"] #reglages .panneaux-menu { display: contents; }
 #jeu[data-fv-layout="large"] #r-pilotage,
 #jeu[data-fv-layout="large"] #r-pilotage > .grille-reglages { display: contents; }
@@ -1963,6 +1979,12 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #b-reprendre { top: 190px; width: 620px; height: 207px; }
 #jeu[data-fv-layout="large"] #pause-vers-stands { top: 316px; width: 685px; height: 233px; padding-left: 289px; padding-bottom: 42px; }
 #jeu[data-fv-layout="large"] #pause-vers-options { top: 447px; width: 645px; height: 247px; padding-left: 281px; padding-bottom: 47px; font-size: 40px; }
+/* Médianes du texte dans la référence, tiers gauche/droit : Reprendre 257/246,
+ * Stratégie 387/371, Options 522/499 px. Aucune rotation de la boîte cliquable. */
+#jeu[data-fv-layout="large"] #pause-accueil .fv-ruban-texte { transform-origin: 0 50%; }
+#jeu[data-fv-layout="large"] #b-reprendre { --fv-angle: -4deg; --fv-texte-y: -18px; }
+#jeu[data-fv-layout="large"] #pause-vers-stands { --fv-angle: -4deg; --fv-texte-y: -22px; }
+#jeu[data-fv-layout="large"] #pause-vers-options { --fv-angle: -5.5deg; --fv-texte-y: -21px; }
 #jeu[data-fv-layout="large"] #b-reprendre .fv-icone { left: 187px; top: 54px; width: 55px; height: 55px; }
 #jeu[data-fv-layout="large"] #pause-vers-stands .fv-icone { left: 177px; top: 57px; width: 79px; height: 79px; }
 #jeu[data-fv-layout="large"] #pause-vers-options .fv-icone { left: 194px; top: 69px; width: 62px; height: 62px; }
@@ -2115,7 +2137,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   <!-- Écran titre -->
   <section id="titre" class="ecran titre arcade-titre" hidden>
     <div class="marque">
-      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.472">V0.2.472</b>
+      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.473">V0.2.473</b>
     </div>
     <a class="signature" href="https://bitume.estrasse.fr/" download="BITUME.html" title="Télécharger BITUME"><img class="signature-avatar" src="data:image/jpeg;base64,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" alt="" />m4d135</a>
     <div id="titre-section" hidden><button type="button" class="retour" data-ouvrir-titre="accueil" aria-label="Retour au menu principal">←</button><h2 id="titre-section-nom"></h2></div>
@@ -117313,17 +117335,19 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const restants = points.map((_, i) => i), triangles = [];
     const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     while (restants.length > 3) {
-      let trouve = false;
+      let choix = null, longueur = Infinity;
       for (let i = 0; i < restants.length; i++) {
         const a = restants[(i + restants.length - 1) % restants.length], b = restants[i], c = restants[(i + 1) % restants.length];
         if (cote(points[a], points[b], points[c]) <= 1e-12) continue;
         const occupe = restants.some(j => j !== a && j !== b && j !== c &&
           cote(points[a], points[b], points[j]) >= -1e-12 && cote(points[b], points[c], points[j]) >= -1e-12 && cote(points[c], points[a], points[j]) >= -1e-12);
         if (occupe) continue;
-        triangles.push([a, b, c]); restants.splice(i, 1); trouve = true; break;
+        const d = (points[a][0] - points[c][0]) ** 2 + (points[a][1] - points[c][1]) ** 2;
+        if (d < longueur) { choix = { i, triangle: [a, b, c] }; longueur = d; }
       }
       // Les contours de l'UI sont simples ; un contour croisé n'est jamais envoyé au GPU.
-      if (!trouve) throw new RangeError('Contour FerroView croisé ou dégénéré');
+      if (!choix) throw new RangeError('Contour FerroView croisé ou dégénéré');
+      triangles.push(choix.triangle); restants.splice(choix.i, 1);
     }
     triangles.push(restants.slice());
     return triangles;
@@ -117334,27 +117358,93 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const source = options.points || contourArrondi(largeur, hauteur, Number(options.radius) || Math.min(18, hauteur * .24));
     const contour = echantillonnerContour(source).map(p => [borne(p[0] / largeur - .5, -.5, .5), borne(.5 - p[1] / hauteur, -.5, .5)]);
     if (aire(contour) < 0) contour.reverse();
-    const biseau = Math.min(Number(options.bevel) || 2.6, largeur * .12, hauteur * .12);
-    const bombement = x => .18 * (1 - 4 * x * x);
-    const devant = contour.map(([x, y]) => [x * (1 - 2 * biseau / largeur), y * (1 - 2 * biseau / hauteur), .32 + bombement(x)]);
-    // Normales continues de la face bombée : l'éclairage suit sa courbure et
-    // non les longues diagonales de triangulation du contour concave.
-    const normalesDevant = contour.map(([x]) => {
-      const pente = 1.44 * x / (1 - 2 * biseau / largeur), longueur = Math.hypot(pente, 1);
-      return [pente / longueur, 0, 1 / longueur];
+    const profondeur = borne(Number(options.depth) || 12, 3, 28);
+    const biseau = Math.min(Number(options.bevel) || profondeur * .18, 6, largeur * .09, hauteur * .09);
+    const tranche = Math.min(profondeur * .32, largeur * .09, hauteur * .09);
+    const pixels = contour.map(([x, y]) => [x * largeur, y * hauteur]);
+    const dedans = (p, polygone) => {
+      let oui = false;
+      for (let i = 0, j = polygone.length - 1; i < polygone.length; j = i++) {
+        const a = polygone[j], b = polygone[i];
+        if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) oui = !oui;
+      }
+      return oui;
+    };
+    const retrait = (distance, deplacement) => pixels.map((p, i) => {
+      const a = pixels[(i + CONTOUR - 1) % CONTOUR], b = pixels[(i + 1) % CONTOUR];
+      const l = Math.hypot(p[0] - a[0], p[1] - a[1]), r = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      const n = [-(p[1] - a[1]) / l, (p[0] - a[0]) / l], m = [-(b[1] - p[1]) / r, (b[0] - p[0]) / r];
+      const cos = borne(n[0] * m[0] + n[1] * m[1], -.999, 1);
+      const limite = .44 * Math.min(l, r) / Math.max(.001, Math.sqrt((1 - cos) / (1 + cos)));
+      const reduction = Math.min(1, limite / (tranche + biseau)), d = distance * reduction / Math.max(.25, 1 + cos);
+      return [p[0] + (n[0] + m[0]) * d - deplacement * reduction * .18, p[1] + (n[1] + m[1]) * d + deplacement * reduction * .65];
     });
-    const bord = contour.map(([x, y]) => [x, y, .08 + bombement(x)]);
-    const dos = contour.map(([x, y]) => [x * .998, y * .998, -.5 + bombement(x)]);
-    const triangles = [];
-    for (const [a, b, c] of trianguler(contour)) {
-      triangles.push([devant[a], devant[b], devant[c], normalesDevant[a], normalesDevant[b], normalesDevant[c]],
-        face(dos[c], dos[b], dos[a]));
+    const inclus = (a, b) => a.every((p, i) => dedans(p, b) && dedans(p.map((v, k) => (v + a[(i + 1) % CONTOUR][k]) / 2), b));
+    let facteur = 1, contourBord, contourFace, facesDevant;
+    // Les cols concaves gardent une marge : réduire l'inset plutôt que croiser le contour du picking.
+    for (let essai = 0; essai < 10; essai++, facteur /= 2) {
+      contourBord = retrait(tranche * facteur, tranche * facteur);
+      contourFace = retrait((tranche + biseau) * facteur, tranche * facteur);
+      if (inclus(contourBord, pixels) && inclus(contourFace, contourBord)) {
+        try { facesDevant = trianguler(contourFace); break; } catch (_) { /* Réessayer avec un retrait plus petit. */ }
+      }
     }
+    if (!facesDevant) throw new RangeError('Biseau FerroView croisé ou dégénéré');
+    contourBord = contourBord.map(([x, y]) => [x / largeur, y / hauteur]);
+    contourFace = contourFace.map(([x, y]) => [x / largeur, y / hauteur]);
+    const projection = options.projection || {}, ratio = Number(projection.ratio) || 0, ox = Number(projection.x) || 0, oy = Number(projection.y) || 0;
+    // Chaque sommet revient au même point écran malgré son relief. Le dos suit exactement le contour interactif.
+    const position = (x, y, z) => [x - (x + ox) * ratio * z, y - (y + oy) * ratio * z, z];
+    const bombement = (x, y) => .5 - .64 * (x * x + y * y);
+    const sommet = ([x, y]) => {
+      const z = bombement(x, y), dx = -1.28 * x, dy = -1.28 * y;
+      const n = [-dx, -dy, 1 - ratio * z - ratio * ((x + ox) * dx + (y + oy) * dy)], h = Math.hypot(...n);
+      return { xy: [x, y], p: position(x, y, z), n: n.map(v => v / h) };
+    };
+    const devant = contourFace.map(sommet), milieux = new Map();
+    const milieu = (i, j) => {
+      const cle = Math.min(i, j) + ':' + Math.max(i, j);
+      if (!milieux.has(cle)) milieux.set(cle, sommet(devant[i].xy.map((v, k) => (v + devant[j].xy[k]) / 2)));
+      return milieux.get(cle);
+    };
+    const bord = contourBord.map(([x, y]) => position(x, y, bombement(x, y) - .26));
+    const dos = contour.map(([x, y]) => position(x, y, -.5));
+    const triangles = [], faceDevant = (a, b, c) => {
+      const t = face(a.p, b.p, c.p), echelle = [largeur, hauteur, profondeur];
+      const n = t[3].map((v, k) => v / echelle[k]);
+      const l = Math.hypot(...n), normales = [a.n, b.n, c.n];
+      // Un triangle très étroit du coin peut dépasser la pente analytique ; sa vraie normale évite un retournement.
+      if (normales.every(q => { const r = q.map((v, k) => v / echelle[k]); return produit(n, r) > .1 * l * Math.hypot(...r); }))
+        t.splice(3, 3, ...normales);
+      triangles.push(t);
+    };
+    // Une subdivision seulement : le milieu des grandes faces porte réellement le bombement.
+    for (const [i, j, k] of facesDevant) {
+      const a = devant[i], b = devant[j], c = devant[k], ab = milieu(i, j), bc = milieu(j, k), ca = milieu(k, i);
+      faceDevant(a, ab, ca); faceDevant(ab, b, bc); faceDevant(ca, bc, c); faceDevant(ab, bc, ca);
+    }
+    for (const [a, b, c] of trianguler(contour)) triangles.push(face(dos[c], dos[b], dos[a]));
     for (let i = 0; i < CONTOUR; i++) {
       const j = (i + 1) % CONTOUR;
-      triangles.push(face(devant[i], bord[i], bord[j]), face(devant[i], bord[j], devant[j]),
+      const m = milieu(i, j).p;
+      triangles.push(face(devant[i].p, bord[i], bord[j]), face(devant[i].p, bord[j], m), face(m, bord[j], devant[j].p),
         face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
     }
+    const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
+    for (const t of triangles) for (const p of t.slice(0, 3)) for (let k = 0; k < 3; k++) {
+      minimum[k] = Math.min(minimum[k], p[k]); maximum[k] = Math.max(maximum[k], p[k]);
+    }
+    const centre = minimum.map((v, k) => (v + maximum[k]) / 2), taille = minimum.map((v, k) => maximum[k] - v), points = new Map(), normales = new Map();
+    // Retour au cube FERRO ; les normales changent avec cette normalisation anisotrope.
+    for (const t of triangles) for (let i = 0; i < 6; i++) {
+      const cache = i < 3 ? points : normales;
+      if (!cache.has(t[i])) {
+        const q = t[i].map((v, k) => i < 3 ? (v - centre[k]) / taille[k] : v * taille[k]);
+        cache.set(t[i], i < 3 ? q : q.map(v => v / Math.hypot(...q)));
+      }
+      t[i] = cache.get(t[i]);
+    }
+    triangles.cadre = { centre, taille, biseau: biseau * facteur, tranche: tranche * facteur };
     return triangles;
   }
   function aplatir(triangles) {
@@ -117639,7 +117729,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const actif = options.actif !== false && (options.actif === true || new URLSearchParams(vue.location?.search || '').get('menus') === 'ferroview');
     if (!actif) return Object.freeze({ update() {}, panels: () => [], dispose() {} });
     const $ = id => doc.getElementById(id), ajouts = [], attributs = new Map(), textes = new Map(), deplacements = [], ecoutes = [];
-    const volumes = new Map(), pagesMasquees = new Map(), iconesNatives = new Map();
+    const volumes = new Map(), pagesMasquees = new Map(), iconesNatives = new Map(), textesRubans = new Map();
     let detruit = false, etat = {}, grand = false, dimensions = '', prochainId = 0;
 
     function attribut(el, nom, valeur) {
@@ -117668,6 +117758,24 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     }
     function ecouter(el, nom, fn) {
       if (!el) return; el.addEventListener(nom, fn); ecoutes.push(() => el.removeEventListener(nom, fn));
+    }
+    function texteRuban(el) {
+      if (!el || textesRubans.has(el)) return;
+      const libelle = doc.createElement('span'); libelle.className = 'fv-ruban-texte';
+      textesRubans.set(el, libelle);
+    }
+    function orienterTextes() {
+      for (const [parent, libelle] of textesRubans) {
+        if (!grand) {
+          if (libelle.parentNode === parent) libelle.replaceWith(...libelle.childNodes);
+        } else if (libelle.parentNode !== parent) {
+          // Garder les vrais nœuds, dont les numéros aria-hidden. Une mise à jour
+          // native de textContent fournit le nouveau libellé, jamais une copie ancienne.
+          const enfants = Array.from(parent.childNodes).filter(n => n.nodeType === 3 || n.nodeType === 1 && !n.classList.contains('fv-icone'));
+          if (!enfants.length) continue;
+          libelle.replaceChildren(); enfants[0].before(libelle); libelle.append(...enfants);
+        }
+      }
     }
     // Pictogrammes de construction, sans police d'icônes ni ressource image.
     // Tous les sommets et tracés sont définis ici ; le SVG reste transparent
@@ -117789,16 +117897,39 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     // et champs qu'ils contiennent gardent leur saisie et leur focus natifs.
     const rubanGauche = courbe([[0,.38],[.06,.19],[.17,.07],[.35,.02],[.74,0],[.94,.03],[1,.12],[.98,.35],[.94,.53],[.77,.57],[.5,.63],[.23,.78],[.07,.93],[0,1]]);
     const onglet = courbe([[.08,.06],[.37,0],[.95,.03],[1,.13],[.91,.87],[.85,.97],[.04,1],[0,.86],[.04,.33]]);
+    // Trois hauteurs par bord : montée à gauche, sommet central, descente à droite.
+    // Les boîtes restent fixes ; seule la silhouette suit la bande de référence.
+    function ongletArque(haut, bas) {
+      return courbe([[.10,haut[0]],[.42,haut[1]],[.94,haut[2]],[.99,haut[2]+.035],[1,haut[2]+.12],
+        [.94,bas[2]-.08],[.90,bas[2]],[.54,bas[1]],[.035,bas[0]],[0,bas[0]-.055],[.025,bas[0]-.19],[.075,haut[0]+.12]]);
+    }
+    const arcsTitre = [ongletArque([.30,.12,0],[1,.82,.64]), ongletArque([.09,0,.08],[1,.89,.84]),
+      ongletArque([.01,.04,.20],[.80,.88,1]), ongletArque([.01,.16,.34],[.74,.88,1])];
+    const arcsPreparation = [ongletArque([.31,.11,0],[1,.83,.66]), ongletArque([.10,0,.06],[1,.90,.87]),
+      ongletArque([0,.04,.22],[.80,.87,1]), ongletArque([0,.15,.33],[.73,.87,1])];
+    const arcsConditions = [ongletArque([.27,.10,0],[1,.88,.76]), ongletArque([.10,0,.04],[1,.93,.87]),
+      ongletArque([0,.03,.19],[.83,.89,1]), ongletArque([0,.13,.30],[.75,.88,1])];
+    const arcsReglages = [ongletArque([.30,.12,0],[1,.90,.79]), ongletArque([.10,0,.04],[1,.91,.87]),
+      ongletArque([0,.03,.16],[.84,.90,1]), ongletArque([0,.11,.27],[.76,.88,1])];
+    const rubansPause = [
+      courbe([[0,.85],[.08,.49],[.18,.25],[.35,.07],[.60,0],[.90,.005],[.98,.05],[1,.12],[.98,.39],[.94,.49],[.67,.55],[.4,.66],[.21,.82],[.08,.96],[0,1]]),
+      courbe([[0,.93],[.08,.60],[.2,.24],[.38,.075],[.67,.018],[.92,0],[.99,.04],[1,.11],[.98,.25],[.94,.42],[.89,.48],[.65,.50],[.41,.57],[.21,.74],[.08,.94],[0,1]]),
+      courbe([[0,.95],[.08,.64],[.2,.32],[.39,.12],[.68,.03],[.93,0],[.99,.04],[1,.12],[.99,.25],[.96,.36],[.92,.43],[.66,.52],[.42,.65],[.22,.80],[.08,.97],[0,1]])
+    ];
     const fondPilotage = courbe([[0,.18],[.03,.07],[.11,.01],[.7,0],[.97,.02],[1,.08],[.94,.32],[.92,.48],[.94,.65],[.96,.88],[.93,.96],[.85,1],[.62,.94],[.3,.9],[.12,.91],[.03,.96],[0,1]]);
     const bandeCondition = courbe([[0,.47],[.04,.25],[.1,.1],[.22,.02],[.65,0],[.91,.04],[1,.17],[.99,.4],[.96,.74],[.94,.86],[.84,.89],[.6,.84],[.36,.86],[.17,.92],[.05,1],[0,1]]);
     const bandePneus = courbe([[0,.12],[.15,.02],[.47,0],[.84,.04],[.97,.16],[1,.28],[.98,.65],[.96,.82],[.89,.92],[.66,1],[.37,.96],[.11,.88],[0,.79]]);
     const pied = courbe([[0,.4],[.05,.15],[.15,0],[.31,.02],[.53,.14],[.75,.22],[.88,.39],[1,.84],[1,1],[0,1]]);
-    const tetePreparation = courbe([[0,.81],[.055,.58],[.14,.44],[.28,.21],[.44,.05],[.64,.03],[.82,.15],[.98,.42],
-      [1,.49],[.98,.84],[.81,.59],[.63,.44],[.44,.46],[.28,.65],[.14,.72],[.055,.79],[0,1]]);
+    const tetePreparation = courbe([[0,.90],[.035,.77],[.08,.50],[.15,.36],[.25,.27],[.38,.12],[.50,.018],[.64,0],[.78,.07],[.93,.20],[1,.31],
+      [1,.58],[.93,.49],[.78,.37],[.64,.32],[.50,.33],[.38,.40],[.25,.50],[.15,.51],[.08,.64],[.035,.88],[0,1]]);
+    const teteConditions = courbe([[0,.94],[.04,.77],[.09,.53],[.17,.44],[.29,.31],[.40,.11],[.54,0],[.68,.005],[.83,.065],[.96,.20],[1,.27],
+      [1,.55],[.96,.48],[.83,.37],[.68,.34],[.54,.34],[.40,.42],[.29,.46],[.17,.55],[.09,.63],[.04,.90],[0,1]]);
+    const teteReglages = courbe([[0,.90],[.07,.62],[.20,.24],[.34,.14],[.48,.05],[.66,0],[.82,.08],[.98,.28],[1,.38],
+      [.99,.64],[.96,.76],[.79,.66],[.59,.66],[.40,.77],[.22,.85],[.08,.96],[0,1]]);
     const piedPreparation = courbe([[0,.76],[.08,.51],[.2,.46],[.38,.47],[.56,.43],[.75,.32],[.9,.13],[1,0],
       [1,.65],[.85,.79],[.64,.83],[.45,.85],[.27,.87],[.12,.93],[0,1]]);
-    const brancheSolo = courbe([[0,.62],[.09,.38],[.2,.32],[.28,.30],[.36,.14],[.45,.04],[.60,0],[.8,.06],[.98,.25],[1,.35],
-      [.98,.53],[.89,.43],[.7,.31],[.52,.36],[.4,.48],[.34,.61],[.23,.86],[.09,.93],[0,1]]);
+    const brancheSolo = courbe([[0,.76],[.08,.48],[.20,.34],[.29,.29],[.36,.11],[.47,.025],[.62,0],[.79,.045],[.93,.15],[1,.29],
+      [1,.49],[.93,.40],[.79,.31],[.62,.30],[.47,.36],[.36,.52],[.29,.64],[.20,.75],[.08,.94],[0,1]]);
 
     attribut(racine, 'data-fv-ui', 'oui');
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
@@ -117808,7 +117939,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const sousPrepa = ajouter(preparation, 'p', 'fv-sous-marque', 'CHOISIR LE CIRCUIT');
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
-    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
+    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO · CONCEPT');
     // Le choix Solo ouvre une seule carène continue sous ses quatre destinations.
     // Les boutons restent séparés, avec leurs propres contours et gestionnaires.
     decor(titre, 'titre-branche-solo', [-80, 155, 1630, 290], brancheSolo);
@@ -117816,11 +117947,21 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
     const titres = titre?.querySelectorAll('#titre-modes > button') || [];
     for (const el of titres) volume(el, el.dataset.pageTitre === 'accueil' ? 'ribbon' : 'button', { points: el.dataset.pageTitre === 'accueil' ? rubanGauche : onglet });
-    for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
-    for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
+    for (const [i, cible] of ['course', 'championnat', 'chrono', 'sans-fin'].entries()) volume(titre?.querySelector('[data-aller="' + cible + '"]'), 'button', { points: arcsTitre[i] });
+    for (const [i, el] of Array.from(preparation?.querySelectorAll('[data-menu-tab]') || []).entries()) {
+      volume(el, 'button', { points: arcsPreparation[i] || onglet, pointsConditions: arcsConditions[i] || onglet }); texteRuban(el);
+    }
+    for (const [i, el] of Array.from(reglages?.querySelectorAll('[data-menu-tab]') || []).entries()) {
+      volume(el, 'button', { points: arcsReglages[i] || onglet }); texteRuban(el);
+    }
+    for (const id of ['b-suivant', 'b-depart']) {
+      volume($(id), 'button', { points: ongletArque([.34,.13,0],[1,.84,.65]), pointsConditions: ongletArque([.19,.05,0],[1,.96,.83]) }); texteRuban($(id));
+    }
+    for (const id of ['p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
     // Le commutateur conserve son témoin et son texte natifs ; un volume autour
     // de tout le libellé faisait une deuxième plaque sans rapport avec l'aperçu.
-    decor(preparation, 'preparation-tete', [-60, 68, 1660, 165], tetePreparation);
+    const entetePreparation = decor(preparation, 'preparation-tete', [-60, 65, 1660, 250], tetePreparation);
+    volumes.get(entetePreparation).pointsConditions = teteConditions;
     decor(preparation, 'preparation-pied', [-80, 650, 1830, 310], piedPreparation);
     decor(preparation, 'conditions-pied', [-60, 815, 1480, 200], pied);
     volume($('p-trace-3d'), 'circuit');
@@ -117870,7 +118011,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     const autresChamps = ajouter(autres, 'div', 'fv-autres-champs');
     for (const fs of Array.from(grille?.children || [])) if (fs.tagName === 'FIELDSET' && !principaux.has(fs)) deplacer(fs, autresChamps);
     decor(reglages, 'reglages-corps', [-60, 173, 1248, 735], fondPilotage);
-    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], bandeCondition);
+    decor(reglages, 'reglages-tete', [-70, 47, 1470, 167], teteReglages);
     decor(reglages, 'camera-tete', [-65, 463, 1215, 108], bandeCondition);
     decor(reglages, 'camera-milieu', [-75, 621, 1210, 105], bandeCondition);
     decor(reglages, 'camera-bas', [-70, 704, 1220, 138], bandeCondition);
@@ -117879,7 +118020,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     for (const id of ['v-champ-valeur', 'v-secousses-valeur', 'v-gouttes-valeur']) volume($(id), 'button', { points: onglet });
 
     // Pause : chaque pneu a son espace de maillage, à l'intérieur du vrai label.
-    for (const id of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options']) volume($(id), 'ribbon', { points: rubanGauche });
+    for (const [i, id] of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options'].entries()) { volume($(id), 'ribbon', { points: rubansPause[i] }); texteRuban($(id)); }
     for (const el of pause?.querySelectorAll('#pause-options > button') || []) volume(el, 'button', { points: onglet });
     decor($('pneus-stands'), 'pneus-support', [548, 278, 1060, 178], bandePneus);
     ajouter($('pneus-stands'), 'p', 'fv-pneus-legende', 'Pneus au prochain arrêt');
@@ -117915,6 +118056,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
           if (onglet) B.navigationMenu?.ouvrirOnglet(zone, onglet.dataset.menuTab);
         }
       }
+      orienterTextes();
     }
     function restaurerPages() {
       for (const [el, masque] of pagesMasquees) el.toggleAttribute('data-page-inactive', masque);
@@ -118001,6 +118143,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       // actualisation). Réattacher le même SVG préserve le texte et évite de
       // perdre silencieusement son pictogramme après le premier changement.
       for (const [parent, svg] of iconesNatives) if (parent.isConnected && !svg.isConnected) parent.append(svg);
+      orienterTextes();
     }
     function panels() {
       if (detruit || !grand) return [];
@@ -118011,13 +118154,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
         const r = element.getBoundingClientRect();
         if (!(r.width > 0 && r.height > 0) || r.right < 0 || r.bottom < 0 || r.left > vue.innerWidth || r.top > vue.innerHeight) continue;
-        if (element.tagName === 'BUTTON' && spec.points) {
+        const dessin = Number(etat.etape) === 1 && spec.pointsConditions ? spec.pointsConditions : spec.points;
+        if (element.tagName === 'BUTTON' && dessin) {
           const cle = r.width + 'x' + r.height;
-          if (spec.contourDimensions !== cle) {
-            const pixels = spec.points.map(([x, y]) => [x * r.width, y * r.height]);
+          if (spec.contourDimensions !== cle || spec.contourSource !== dessin) {
+            const pixels = dessin.map(([x, y]) => [x * r.width, y * r.height]);
             const contour = B.ferroviewGeometrie?.echantillonnerContour?.(pixels) || pixels;
             contourPointer(element, contour.map(([x, y]) => [x / r.width, y / r.height]));
             spec.contourDimensions = cle;
+            spec.contourSource = dessin;
           }
         }
         const radio = element.querySelector('input[type="radio"],input[type="checkbox"]') || (spec.type === 'tyre' ? element.closest('label')?.querySelector('input') : null);
@@ -118026,7 +118171,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         const survol = interaction.matches(':hover') || interaction === documentActif || interaction.contains(documentActif);
         let y = r.top, hauteur = r.height;
         if (spec.faceBasse) { hauteur = Math.min(r.height, 60 * (r.width / 220)); y = r.bottom - hauteur; }
-        const points = spec.points?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
+        const points = dessin?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
         const layer = spec.layer ?? (element.classList.contains('fv-decoration') ? 0 :
           element.tagName === 'FIELDSET' || spec.type === 'circuit' ? 1 :
           spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
@@ -118041,6 +118186,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
     function dispose() {
       if (detruit) return; detruit = true;
       ecoutes.forEach(f => f()); observateur?.disconnect(); restaurerPages();
+      grand = false; orienterTextes();
       for (const { el, repere } of deplacements.reverse()) { repere.replaceWith(el); }
       for (const el of ajouts.reverse()) el.remove();
       for (const [el, original] of textes) if (el.isConnected) el.textContent = original;
@@ -118191,43 +118337,57 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       const e = p.element, s = p.state;
       return !!(s === 'focus' || s?.focus || e && (e === doc?.activeElement || e.contains?.(doc?.activeElement)));
     }
-    function profondeurPanneau(p, pause) {
+    function profondeurPanneau(p, pause, camera, v) {
       // Chaque couche garde sa projection CSS, mais les commandes passent
       // réellement devant les supports, eux-mêmes devant les grands fonds.
       const decoratif = p.element?.getAttribute?.('aria-hidden') === 'true';
       const conteneur = p.element?.tagName === 'FIELDSET' || p.type === 'panel' || p.type === 'panneau';
       const couche = Number.isFinite(p.layer) ? Math.max(0, Math.min(5, p.layer)) : decoratif ? 0 : conteneur ? 1 : 3;
-      const relief = survol(p) ? .35 : 0;
-      return pause ? .115 + (3 - couche - relief) * .005 : 1.8 + (3 - couche - relief) * .065;
+      const relief = couche >= 3 && survol(p) ? .35 : 0, base = pause ? .115 : 1.8;
+      const focale = v.height / (2 * Math.tan((camera.fov || 60) * Math.PI / 360)), demiRelief = 14 / focale;
+      // Même avec 28 px et le champ du cockpit, les deux volumes complets gardent une marge entre couches.
+      const pas = Math.max(pause ? .005 : .065, 2 * base * demiRelief / Math.max(.2, 1 - 5 * demiRelief) + (pause ? .0005 : .005));
+      return base + (3 - couche - relief) * pas;
     }
-    function mettreEnForme(p, renderer) {
+    function mettreEnForme(p, renderer, epaisseur, projection) {
       let slot = slots.get(p.id);
       if (!slot) {
         if (!libres.length) throw new RangeError('Budget de volumes FerroView dépassé');
         slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
       }
       const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
-      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection]);
       if (cle !== slot.cle) {
-        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points });
+        slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection });
         renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
         slot.cle = cle; compteUploads++;
       }
-      return geometrie.PREFIXE + 'panneau-' + slot.numero;
+      return slot;
     }
     function ajouterPanneau(p, renderer, camera, v, liste, pause) {
-      const forme = mettreEnForme(p, renderer), choisi = selection(p), survole = survol(p), focalise = focus(p);
-      const profondeur = profondeurPanneau(p, pause);
+      const choisi = selection(p), survole = survol(p), focalise = focus(p);
+      const profondeur = profondeurPanneau(p, pause, camera, v);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const epaisseur = Math.max(3, Math.min(20, Number(p.depth || p.profondeur) || (p.type === 'panel' || p.type === 'panneau' ? 11 : 8))) * f.unite;
+      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 12)));
+      const epaisseur = pixelsEpaisseur * f.unite;
+      const projection = { ratio: pixelsEpaisseur * 2 * Math.tan((camera.fov || 60) * Math.PI / 360) / v.height,
+        x: (p.x + p.width / 2 - (v.x || 0) - v.width / 2) / p.width,
+        y: (v.height / 2 - p.y - p.height / 2 + (v.y || 0)) / p.height };
+      const slot = mettreEnForme(p, renderer, pixelsEpaisseur, projection), forme = geometrie.PREFIXE + 'panneau-' + slot.numero;
+      const cadre = slot.forme.cadre;
       // La lumière suit le même volume que le pointeur. Le focus garde un
       // liseré plus large et plus clair que la seule sélection, même sans halo.
       const contour = (focalise ? 3 : choisi || survole ? 2.3 : 1.6) * f.unite;
-      const devant = f.matrice[2];
-      liste.push({ shape: forme, p: f.p.map((x, k) => x - devant[k] * epaisseur * .23), s: [f.s[0] + contour * 2, f.s[1] + contour * 2, epaisseur], r: f.r,
-        mat: 0, color: focalise ? COULEURS.focus : choisi || survole ? COULEURS.ambre : COULEURS.bord, emissive: focalise ? 5 : choisi ? 3.2 : survole ? 1.8 : .12, overlay: true, outdoor: true, surface: 'object' });
-      liste.push({ shape: forme, p: f.p, s: [f.s[0], f.s[1], epaisseur], r: f.r, mat: 28,
-        color: choisi || survole ? COULEURS.clair : COULEURS.graphite, emissive: 0, overlay: true, outdoor: true, surface: 'object' });
+      const poser = (dimensions, distance, mat, color, emissive) => {
+        const decalage = appliquer(f.matrice, cadre.centre.map((x, k) => x * dimensions[k]));
+        liste.push({ shape: forme, p: camera.pos.map((x, k) => x + (f.p[k] - x) * distance + decalage[k]),
+          s: dimensions.map((x, k) => x * cadre.taille[k]), r: f.r, mat, color, emissive, overlay: true, outdoor: true, surface: 'object' });
+      };
+      // Recul et échelle communs gardent le liseré aligné avec la face, sans deuxième silhouette décalée.
+      const recul = 1 + epaisseur * .06 / profondeur;
+      poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
+        0, focalise ? COULEURS.focus : choisi || survole ? COULEURS.ambre : COULEURS.bord, focalise ? 5 : choisi ? 3.2 : survole ? 1.8 : .12);
+      poser([f.s[0], f.s[1], epaisseur], 1, 28, choisi || survole ? COULEURS.clair : COULEURS.graphite, 0);
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -118236,7 +118396,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       const fraction = Math.max(0, Math.min(1, (valeur - minimum) / Math.max(.000001, maximum - minimum)));
       const largeurPoignee = Math.min(p.width, p.height * 68 / 35);
       const x = p.x + largeurPoignee / 2 + fraction * (p.width - largeurPoignee);
-      const profondeur = profondeurPanneau(p, pause) - (pause ? .002 : .025);
+      const profondeur = profondeurPanneau(p, pause, camera, v) - (pause ? .002 : .025);
       if (fraction > 0) {
         const rail = { x: p.x + largeurPoignee / 2, y: p.y + p.height * .43, width: x - p.x - largeurPoignee / 2, height: Math.max(2, p.height * .14) };
         const f = geometrie.cadre(rail, camera, v, profondeur);
@@ -122785,7 +122945,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     numeroSeance: 0, seanceAcceptee: null, dernierDepart: -Infinity };
   const VERSION_CHOIX_PNEUS = 2, VERSION_PNEUS_RESEAU = 1;
   // Empreinte des sources du build, incluant catalogue, générateur, limites et collisions : même piste, même jeu.
-  const REVISION_PISTES = 'a16f62873ccce4b975c5382d469d37d6b87d2c240b0fabfeda8d389d3d32e501';
+  const REVISION_PISTES = 'db352b3b5b20478bb20d5153475e1468041bc52b8b9fb4c76e6c24537643631c';
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
