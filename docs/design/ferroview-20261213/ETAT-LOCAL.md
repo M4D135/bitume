@@ -1,55 +1,78 @@
-# FerroView — branche publiée, qualification visuelle en cours
+# FerroView — cinq vues capturées, fidélité visuelle non acquise
 
 Date : 13 décembre 2026. Branche : `agent/ferroview-menus-20261213`. Base : `21e3e50481e799e84599f2bf5437d5c00a25c5e9`.
 
-État de reprise : voir [REPRISE.md](REPRISE.md) pour les commits, exécutions GitHub et diagnostics. Les sources et les cinq références sont publiées ; le HTML a été matérialisé et son arbre vérifié. Le run 49139887140 du candidat 0.2.469 fournit quatre vrais PNG : Accueil, Circuit, Pilotage et Conditions. Pause manque après une attente de chargement de course expirée à 240 s. Les écarts visuels restent substantiels ; le candidat suivant corrige ceux observés et attend une nouvelle capture.
+**Les candidats 0.2.470 et 0.2.471 ont chacun produit cinq vrais PNG et réussi 220 contrôles d'état et d'interaction. La comparaison stricte échoue sur les cinq vues de chaque candidat (`different_rgb`). Aucun écran n'est déclaré identique aux maquettes.** Le candidat 0.2.472 est en préparation ; ses captures ne sont pas encore reçues et il n'est pas accepté.
+
+Les commits, exécutions et diagnostics complémentaires sont consignés dans [REPRISE.md](REPRISE.md).
 
 ## Critère de réception
 
-La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère.
+La demande est une reproduction des cinq maquettes approuvées au pixel près. Le contrôle conserve la totalité de chaque image à **1672 × 941, DPR 1, RGB sans tolérance**. Il ne redimensionne pas, ne masque pas le décor et ne remplace pas les références. Toute différence reste un échec de ce critère. Les PNG de `references/` restent les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
 
-**Quatre captures réelles sont disponibles dans l'artefact 16688081527 du run 49139887140. Aucun écran n'est déclaré identique.** Les quatre contrôles d'état passent ; la comparaison RGB échoue sur chaque vue et l'absence de Pause conserve `entrees_invalides` pour l'ensemble. Les PNG mesurent 1672 × 941 mais le rendu interne de ce run était 1600 × 900 : la fixture suivante impose Native par l'interface réelle. Les PNG de `references/` restent les originaux approuvés, jamais des captures de la branche ni des ressources du jeu.
+## Exécutions terminées et provenance
 
-## Implémentation préparée
+| Candidat | Exécution GitHub | Artefact | Captures et contrôles | Verdict visuel |
+|---|---|---|---|---|
+| 0.2.469 | [49139887140](https://github.com/M4D135/bitume/actions/runs/49139887140) | 16688081527 | 4/5 PNG ; Pause absente après 240 s d'attente de course | Quatre vues différentes ; ensemble incomplet (`entrees_invalides`) |
+| 0.2.470 | [49143582170](https://github.com/M4D135/bitume/actions/runs/49143582170) | 16688189801 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
+| 0.2.471 | [49144821634](https://github.com/M4D135/bitume/actions/runs/49144821634) | 16689538049 | 5/5 PNG, 220/220 contrôles | `different_rgb`, cinq vues différentes |
 
-- Trois modules distincts : géométrie procédurale, disposition des véritables commandes, scène FERRO. Le canvas du jeu rend les volumes ; le DOM conserve texte, saisie, focus et événements.
-- Essai activé uniquement par `?menus=ferroview`. Le chargement normal n'enregistre aucune forme FerroView et ne crée aucun renderer supplémentaire.
-- Cinq compositions : accueil/Solo, circuit, réglages Pilotage, conditions et pause/stratégie des pneus.
-- Référence de composition à 1672 × 941 ; format compact conservant les commandes existantes. Le format compact n'est pas couvert par les cinq maquettes.
-- Les nouveaux volumes utilisent le registre existant de FERRO. Les 35 modules verrouillés du moteur restent inchangés ; les tracés et la physique p64 ne sont pas modifiés.
-- Le choix du circuit représente la vraie ligne centrale XYZ du catalogue avec une seule échelle métrique. La largeur routière et la taille des arbres sont cartographiques et documentées dans le diagnostic ; les altitudes ne sont pas amplifiées. Le tracé peut différer du dessin illustratif de la maquette ; cette différence sera comptée.
-- Le vrai bouton « Figer le tracé » commande la miniature 3D ; son ancienne passe 2D est suspendue lorsqu'elle est remplacée. Le mouvement réduit conserve une pose fixe. Saison, moment et météo suivent les choix déjà résolus du jeu.
+Les deux dernières étapes de captures réussissent avec `captures_et_controles_reussis_fidelite_non_evaluee`, sans erreur de page, sans erreur de capture et sans perte du périphérique GPU observée. Les jobs restent rouges sur la comparaison RGB : ce verdict n'est pas contourné. Les PNG, états, rapports, superpositions, différences et journaux sont conservés dans chaque artefact séparé.
 
-La miniature contient la chaussée et ses bordures, une île de présentation avec terrain, flancs rocheux, base métallique, liseré et 96 arbres au plus. Le terrain est interpolé depuis les altitudes du tracé ; il ne représente pas une extraction du terrain réel de course. Le tracé et les altitudes de la route sont préservés. L'image réelle montre une île plus plate et une végétation plus ajourée que la maquette. Le candidat suivant essaie les bouquets géométriques `high.loin`, sans changer les arbres du décor. Cette branche reste une base de travail pour la comparaison, pas une livraison visuelle acceptée.
-
-Les autres corrections préparées portent sur le cadrage des vrais sommets de la voiture, le soleil et la courbe de la route de présentation, les normales des rubans, les liserés et le focus, la carène Solo continue, les libellés et icônes de Conditions. Elles attendent leurs propres PNG et ne changent pas le verdict du candidat précédent.
-
-## Contrôles exécutés localement
-
-| Contrôle | Résultat constaté | Portée |
+| Provenance | 0.2.470 | 0.2.471 |
 |---|---|---|
-| `python3 construire.py` | Construction réussie, verrou FERRO vérifié | Assemblage du HTML et conformité des modules verrouillés |
-| `node verifications/navigation-menu.test.mjs` | 22 contrôles réussis | Logique de navigation existante, pas une interaction dans un vrai navigateur |
-| `node verifications/menu-arcade.test.mjs` | 14 contrôles réussis | Tracés, cadrage et comportement du composant existant |
-| `node verifications/menu-sans-voiture.test.mjs` | Réussi | Conservation du menu F1 |
-| `node verifications/ferroview-geometrie.test.mjs` | 15 contrôles ciblés du candidat local | Géométrie, fermeture de l'île, implantation des arbres, projection, cadrages de la voiture, activation, conditions, commande Figer et cycle de rendu simulé |
-| `python3 tools/qualification/ferroview-comparer.py --self-test` | 7 contrôles réussis | Comparateur uniquement : une différence d'un canal d'un seul pixel est refusée |
-| Captures du vrai runtime FerroView 0.2.469 | Quatre PNG et contrôles d'état réussis ; Pause absente | Fidélité RGB échouée sur les quatre vues ; ensemble incomplet ; aucune qualification de rendu matériel |
+| Commit source | `cdf6a9c553aec4a8949c237e37badfca9429a5f9` | `b579a4876718fca7732d9d41c8a14cfdebf950c5` |
+| Commit HTML capturé | `ed30411d1c828c4e74658d0965c8cfd0b04ef901` | `f939a41111e40e031e4334e81a2b0e8eaa6b2620` |
+| Arbre complet vérifié | `bd752439d34d96e0134e62ecfbd51e8939c07df7` | `1238f532a489038092cc000b1342d0e3b41e66b0` |
+| Taille du HTML | 20 025 461 octets | 20 027 364 octets |
+| SHA-256 du HTML | `0cfd6dfa12157730b259cbd60270b0ce86532be0dbbb67ba6b76bb4e3bf2c501` | `e91baefb8fc304e0846057789e7b6f78c2c4715c323816288fbb119f250efeac` |
 
-Les tests de géométrie utilisent un renderer de contrôle. Ils ne prouvent pas que les shaders ont produit une image, ni que le résultat correspond aux maquettes. Les autotests du comparateur utilisent des copies synthétiques clairement identifiées, jamais présentées comme captures du jeu.
+Le banc utilise Chrome **158.0.8127.88**, WebGPU logiciel SwiftShader/Vulkan, une fenêtre sous Xvfb et le mouvement réduit. La définition **Native** est choisie par l'interface réelle : canvas et viewport sont vérifiés à 1672 × 941, DPR 1, avant et après les captures. Le rendu interne 1600 × 900 du run .469 n'est donc plus celui des runs .470/.471. La capture compose le vrai canvas avec les commandes DOM de la page.
 
-## Blocage constaté
+## Départ et Pause désormais capturés
 
-Le lanceur `/usr/bin/chromium` est présent, mais son exécutable `/usr/lib/chromium/chromium` manque. Le téléchargement officiel du navigateur Playwright a été refusé en HTTP 403. Le préflight disponible concerne l'HTML antérieur à ces menus et a échoué avant toute capture ; il n'est pas une validation de cette branche.
+Le délai de 600 s concerne uniquement l'attente de la première entrée en course après Départ. La progression du chargement est relevée toutes les 10 s, en lecture seule. Les deux exécutions atteignent la course puis Pause ; la scène est stable pendant la capture et l'horloge repart lors de la reprise.
 
-Le workflow `.github/workflows/qualification-ferroview.yml` est préparé pour une exécution sur la branche de test. Il construit le HTML, vérifie sa reproductibilité, utilise Chrome avec WebGPU logiciel et parcourt les vraies commandes des cinq états. Il conserve les images brutes, les erreurs, les informations du backend, les superpositions, les différences et les rapports même si la comparaison échoue. Un succès sur ce backend ne constitue pas une qualification Mac ou GPU matériel.
+| Mesure du banc | 0.2.470 | 0.2.471 |
+|---|---|---|
+| Attente effective de l'écran course | 405,869 s | 259,641 s |
+| Dont préchauffe du rendu consignée par le jeu | 371,619 s | 237,182 s |
+| Durée totale du script de captures | 964,789 s | 632,306 s |
 
-Une première tentative de publication de la branche avait été rejetée par la validation automatique faute d'accord explicite. David a ensuite autorisé la publication de la branche de test et de ses cinq références, puis rappelé que Claude Code travaille simultanément sur le dépôt. La publication reste donc limitée à cette branche dédiée, sans fusion ni modification des autres branches.
+Ces durées décrivent les runners logiciels utilisés. Elles ne mesurent pas une performance matérielle et ne démontrent pas un gain de vitesse entre les candidats. L'attente à 240 s du run .469 est un résultat antérieur conservé ; elle ne décrit plus l'état des deux captures complètes.
 
-Le terminal n'a pas d'identifiants GitHub ; la connexion GitHub disponible confirme les droits d'écriture. Son transport limite les requêtes à 16 Mio, alors que le HTML assemblé dépasse 20 Mo. Les sources et références sont transférées avec vérification des SHA Git. Le premier job de CI reconstruit le HTML depuis ces sources, exige que `VERSION.json` et `SIZE.json` restent identiques, puis matérialise uniquement `dist/bitume.html` sur la branche de test par un push sans force. Un déplacement concurrent de la branche provoque un échec. Le job de captures, en lecture seule, récupère ensuite ce commit exact. L'empreinte attendue du HTML reste celle de la construction locale approuvée.
+## Écarts visuels réellement observés
 
-**La branche est publiée.** Les runs `49136487386`, `49137156702`, `49138283825` et `49139887140` ont exécuté les contrôles. Le dernier a obtenu quatre vues et validé le picking dans le recouvrement Solo/Multijoueur. Le clic Départ réussit, puis l'attente de l'écran course expire à 240 s avec un périphérique sain. Le banc attend les files GPU et deux rAF bornés entre les actions de menu, avec délais explicites et compteurs d'images. Le candidat suivant accorde 600 s uniquement au premier départ, relève la progression du chargement toutes les 10 s et conserve Échap immédiat à l'arrivée en course.
+L'examen porte sur les images complètes, sans exclure les éléments fonctionnels ou le décor.
 
-## Étape suivante
+- **Accueil** : silhouette et détails de la voiture, végétation, matière des panneaux et lumière restent très différents. Les arbres sont simples et ajourés ; le décor ne restitue pas la forêt dense et l'éclairage de la maquette.
+- **Circuit** : l'île reste plate et peu détaillée, avec une route sombre et une végétation espacée. Elle n'a pas le relief rocheux ni la densité de la référence. La route représente le vrai tracé ; sa différence avec le dessin illustratif reste comptée. La famille et les voisins affichés viennent du catalogue réel.
+- **Pilotage et Conditions** : les valeurs et commandes sont présentes, mais les grands supports restent plats et anguleux. Voiture, végétation, éclairage et matériaux ne correspondent pas aux maquettes.
+- **Pause** : la vue montre une vraie course arrêtée dans son cockpit. La grille de départ, les tribunes et les véhicules diffèrent de la route forestière de référence. Les pneus ont encore une forme de tore avec peu de détails de flanc et de sculpture ; les mains et les supports sont simplifiés. La flèche de retour et l'état natif des pneus restent visibles.
 
-Lancer les captures sur la branche autorisée, examiner les cinq images et les différences, corriger les écarts observables, conserver le verdict strict. Ne pas promouvoir l'essai ni annoncer une correspondance au pixel tant que les preuves ne la démontrent pas.
+La .470 a fourni les cadrages, réglages de définition, libellés et rubans corrigés. La .471 a corrigé l'ordre des rotations de l'île et des éléments Accueil/Circuit, dont le logo, le texte incliné, la famille et l'ordre des voisins. Les PNG Pilotage et Conditions sont **identiques à l'octet près** entre .470 et .471. La vue Pause diffère également, mais la course s'est arrêtée après un nombre différent de pas physiques ; ce changement ne prouve pas une retouche visuelle de Pause.
+
+Pour .471, chacun des cinq écrans a encore plus de **99,997 % de pixels différents** de son original. L'erreur absolue RGB moyenne va de 35,58 à 46,66 niveaux sur 255. Ce constat confirme l'échec strict ; il ne constitue pas une note d'acceptation perceptuelle.
+
+## Périmètre de l'implémentation capturée
+
+- Trois modules distincts organisent géométrie procédurale, disposition des véritables commandes et scène FERRO. Le canvas rend les volumes ; le DOM conserve texte, saisie, focus et événements.
+- Essai activé uniquement par `?menus=ferroview`. Le chargement normal n'enregistre aucune forme FerroView et ne crée aucun renderer supplémentaire.
+- Cinq compositions : accueil/Solo, circuit, réglages Pilotage, conditions et pause/stratégie des pneus. Le format compact conserve les commandes mais n'est pas couvert par les cinq maquettes.
+- Les 35 modules verrouillés de FERRO 0.3.57 restent inchangés ; les tracés et la physique p64 ne sont pas modifiés.
+- Le choix du circuit représente la vraie ligne centrale XYZ avec une seule échelle métrique. Les altitudes ne sont pas amplifiées. La largeur routière et la taille des arbres sont cartographiques.
+- Le terrain de l'île est interpolé depuis les altitudes du tracé ; il n'est pas une extraction du terrain réel de course. La miniature comporte au plus 96 arbres, avec les bouquets `high.loin` dans les candidats capturés. Le vrai bouton « Figer le tracé » commande cette miniature, et le mouvement réduit conserve une pose fixe.
+- Saison, moment et météo suivent les choix résolus du jeu. Les images de référence ne sont jamais chargées par le runtime.
+
+## Autres contrôles déjà exécutés
+
+Les journaux des candidats capturés consignent la construction et la vérification du verrou FERRO, les 22 contrôles de navigation, les 14 contrôles du menu arcade, le contrôle du menu F1, les 15 contrôles ciblés de géométrie FerroView et les 7 autotests du comparateur. Ces résultats s'ajoutent aux 220 contrôles du vrai navigateur pour chaque run.
+
+Les tests de géométrie utilisent un renderer de contrôle : seuls les PNG du navigateur prouvent que le moteur a produit les images examinées. Les autotests du comparateur utilisent des images synthétiques ; ils ne valent pas des captures du jeu. Aucun résultat de ce banc logiciel ne constitue une qualification Mac ou GPU matériel.
+
+## Publication et suite
+
+La publication autorisée reste limitée à la branche dédiée. Le premier job reconstruit le HTML depuis les sources, exige que `VERSION.json` et `SIZE.json` restent identiques, puis matérialise uniquement `dist/bitume.html` par un push sans force. La garde de tête refuse un déplacement concurrent ; le job de captures récupère ensuite le commit exact. Les arbres et empreintes ci-dessus ont été vérifiés. `main` reste à la base `21e3e50481e799e84599f2bf5437d5c00a25c5e9` lors du contrôle du 13 décembre ; les cinq références et leur manifeste sont inchangés.
+
+**0.2.472 est un futur candidat de capture**, en préparation pour les pneus de Pause et les arbres lointains, avec un éclairage local étudié. Aucun résultat de .470 ou .471 ne qualifie ces modifications. Il faut recevoir et examiner ses propres PNG, conserver les preuves précédentes et maintenir le verdict strict. L'essai n'est pas promu et aucune correspondance au pixel n'est annoncée.

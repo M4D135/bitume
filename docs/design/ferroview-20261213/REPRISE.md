@@ -203,6 +203,87 @@ Construction de ce candidat : **0.2.471**, 20 027 364 octets ; SHA-256 HTML
 Verrou des 35 modules FERRO vérifié ; syntaxe des raccords UI/jeu et contrôle
 géométrique du tour complet réussis. La réception sur PNG reste à faire.
 
+## Réception réelle des candidats 0.2.470 et 0.2.471
+
+Les runs [49143582170](https://github.com/M4D135/bitume/actions/runs/49143582170)
+et [49144821634](https://github.com/M4D135/bitume/actions/runs/49144821634)
+ont tous deux obtenu les cinq captures du vrai runtime en définition Native
+1672 × 941, DPR 1. Chacun passe les **220 contrôles** du parcours : commandes,
+navigation, cockpit, Pause, stratégie de stand, demande de pneus au prochain
+arrêt, monte actuelle conservée et reprise effective de l'horloge de course.
+Aucune erreur de page ou perte GPU n'est rapportée. Les deux exécutions se sont
+terminées sans annulation.
+
+Les étapes de capture réussissent ; les jobs restent rouges uniquement à la
+comparaison stricte, avec cinq entrées valides et le verdict `different_rgb`.
+Les valeurs suivantes sont des erreurs RGB moyennes par canal sur 255,
+**pas des pourcentages de fidélité**.
+
+| Écran | 0.2.470 | 0.2.471 |
+|---|---:|---:|
+| Accueil | 47,082839 | 46,658513 |
+| Circuit | 41,932734 | 41,643769 |
+| Pilotage | 35,582016 | 35,582016 |
+| Conditions | 45,735155 | 45,735155 |
+| Pause | 45,238008 | 45,273220 |
+
+La première attente de course termine en 405,869 s puis 259,641 s sur les
+deux runners SwiftShader ; la chauffe du rendu représente respectivement
+371,619 s et 237,182 s. Cette variation ne démontre pas une amélioration de
+performance du code. Le délai précédent de 240 s était insuffisant.
+
+Les images Pilotage et Conditions sont identiques octet pour octet entre ces
+deux versions. La vraie course est figée après un pas physique en 0.2.470 et
+quatre en 0.2.471 : la différence de Pause ne constitue donc pas une mesure
+d'une retouche de son interface. Dans chaque run, la simulation reste stable
+avant et après son PNG.
+
+L'inspection des images confirme les corrections de cadrage et de lisibilité,
+mais reste défavorable à la fidélité globale : forêt ajourée, lumière grise,
+carrosserie différente, miniature sans ombres portées propres, rubans et
+typographie éloignés. Les pneus de Pause montrent surtout leur flanc et
+emploient un matériau brillant au lieu du caoutchouc du jeu. Le fond de Pause
+est le vrai départ du circuit, et non le virage forestier du concept.
+
+## Candidat 0.2.472 : pneus et éclairage de présentation
+
+Les quatre pneus de Pause utilisent les formes arrière détaillées du jeu
+(`ROUES_FORMES.ar[type][0]`), le caoutchouc MAT7 et une émission nulle. Le calcul
+de pose présente la bande de roulement en trois quarts et cadre les vrais
+sommets à échelle uniforme. Il compense le rayon de vue de chaque emplacement
+et reste en cache tant que cadre, champ et sélection sont identiques. À
+1672 × 941, le bas des quatre pneus rejoint y318 ; Pluie sélectionné occupe
+y103,38–318, les autres y129,66–318. Leurs quatre instances passent de
+17 520 à 25 904 triangles, sans nouvelle forme ni upload.
+
+Les 28 arbres proches restent en `medium.proche`. Les 68 arbres lointains du
+fond passent de `low.proche` à `high.loin`, sans déplacement ou changement de
+taille. Ce sont les couronnes géométriques existantes, pas des images. Leur
+budget total passe de 401 451 à 382 919 triangles par passe, et de 288 à
+220 instances. Cette baisse géométrique n'est pas une mesure de vitesse.
+
+Le crépuscule fixe remplaçait la palette initiale de présentation par une
+palette bleutée, ensuite assombrie par la météo. Le candidat reprend la palette
+native `orSoir` à son repère public (115 s actuellement), exclusivement pour
+le crépuscule de présentation : direction basse conservée, brume ×0,55, aucune
+seconde diffusion colorimétrique des nuages. La vraie météo reste transmise
+au renderer, avec pluie, mouillage et atténuation lumineuse. Les choix de
+course sont conservés ; les chemins Jour, Nuit et Cycle restent identiques.
+Le fond de Pause garde l'éclairage de la vraie course.
+
+Les statistiques exposent maintenant l'atmosphère réellement fournie au
+renderer des menus, sa palette et sa météo. Ce diagnostic copie les vecteurs
+et devient nul quand la présentation libère le renderer. Les 15 contrôles
+FerroView passent, dont la conservation des réglages et le retour exact au
+Jour, la Nuit, le Cycle et le monde de Pause. La réception de ce candidat
+exige de nouveaux PNG ; aucune amélioration visuelle n'est déduite du seul code.
+
+Construction **0.2.472** : 20 031 110 octets, 5 449 690 octets compressés ; SHA-256
+`b88c5e3c9b58505fdf04946724e5ae62a5da6e860d298fa59c0d9ce444596a42`.
+Verrou des 35 modules FERRO vérifié, navigation 22/22, menu arcade 14/14,
+F1 seule réussi, FerroView 15/15 et comparateur 7/7. Les contrôles de géométrie
+et du comparateur ne remplacent pas les nouvelles captures du vrai navigateur.
+
 ## Suite
 
 Examiner les véritables captures, corriger les écarts visibles de cadrage, forme,

@@ -200,7 +200,20 @@ verifier('les arbres ont leurs racines sur les vraies facettes du socle et leurs
     assert.equal(arbres.length, t.ile.arbres.length * 2);
     assert.equal(image.objets.length, arbres.length + G.PARTIES_TRACE.length);
     assert.ok(arbres.every(o => formes.has(o.shape) && o.overlay === true));
-    assert.ok(monde.filter(o => o.shape.startsWith('arbre-')).every(o => /-(low|medium)(-|$)/.test(o.shape)), 'arbres du fond inchangés');
+    const fond = monde.filter(o => o.shape.startsWith('arbre-'));
+    assert.equal(fond.filter(o => o.shape.includes('-proche-medium')).length, 28 * 3);
+    assert.equal(fond.filter(o => o.shape.includes('-loin-high')).length, 68 * 2);
+    const formesFond = new Map();
+    let trianglesFond = 0;
+    for (const o of fond) {
+      const match = o.shape.match(/^arbre-(feuillu|conifere)-(proche|loin)-(medium|high)(?:-v(\d))?(?:-(bois|feuillage|clair))?$/);
+      assert.ok(match && !o.overlay, 'arbres du fond dans le monde, sans nouveau modèle');
+      const [, essence, distance, qualite, variante = '0', partie = 'toutes'] = match;
+      assert.equal(distance, Math.abs(o.p[0]) < 22 ? 'proche' : 'loin', 'les 28 arbres proches gardent leur modèle');
+      if (!formesFond.has(o.shape)) formesFond.set(o.shape, B.botanique.forme(essence, distance === 'loin', qualite, partie, Number(variante)).length);
+      trianglesFond += formesFond.get(o.shape);
+    }
+    assert.equal(trianglesFond, 382919, 'budget réel du fond : 28 medium.proche et 68 high.loin');
     let triangles = 0, xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity, procheCamera = Infinity;
     for (const o of arbres) {
       const faces = formes.get(o.shape); triangles += faces.length;
@@ -266,8 +279,9 @@ verifier('un échec de draw ne valide pas le rendu 3D et garde le repli DOM', ()
   assert.equal(scene.stats().framesMenu, 0); assert.equal(racine.dataset.fvRendu, undefined); assert.match(scene.stats().erreur, /échec prévu/);
 });
 
-verifier('fonds, supports et contrôles ne se recouvrent pas en profondeur ; la poignée suit le vrai range', () => {
-  const renderer = { stats: {}, updateShape() {} }, camera = { pos: [0, 0, 0], fov: 60 };
+verifier('fonds et contrôles gardent leur profondeur ; poignée et vrais pneus suivent leurs cadres', () => {
+  let uploads = 0;
+  const renderer = { stats: {}, updateShape() { uploads++; } }, camera = { pos: [0, 0, 0], fov: 60 };
   const valeur = { min: '20', max: '120', value: '20' };
   const panneaux = [
     { id: 'fond', x: 0, y: 0, width: 1000, height: 600, layer: 0 },
@@ -284,6 +298,48 @@ verifier('fonds, supports et contrôles ne se recouvrent pas en profondeur ; la 
   const fin = G.projeter(objets.at(-1).p, camera, { width: 1672, height: 941 });
   assert.ok(fin[0] - debut[0] > 450 && fin[0] - debut[0] < 480);
   proche(debut[1], fin[1]);
+  scene.detruire();
+  const voitureInitiale = B.voiture;
+  for (const f of ['pneus', 'carene', 'main', 'voiture']) require('../src/' + f + '.js');
+  const pneus = ['slicks', 'inter', 'pluie', 'neige'].map((tyre, i) => ({ id: tyre, type: 'tyre', tyre,
+    x: 665 + [0, 227, 459, 693][i], y: 101, width: 177, height: 219, selected: tyre === 'pluie' }));
+  const scenePneus = B.ferroviewScene.installer({ actif: true, contours: () => pneus });
+  const vue = { x: 0, y: 0, width: 1672, height: 941 }, avantPneus = uploads;
+  try {
+    for (const camera of [{ pos: [0, 0, 0], fov: 70.02173645813062 },
+      { pos: [-674.8, .91, 10.04], yaw: -.23, pitch: -.035, roll: .3, fov: 93 }]) {
+      const objets = [];
+      assert.equal(scenePneus.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets }), true);
+      assert.equal(objets.length, 4);
+      let triangles = 0, bordPrecedent = -Infinity;
+      for (let i = 0; i < objets.length; i++) {
+        const o = objets[i], p = pneus[i], forme = B.voiture.ROUES_FORMES.ar[p.tyre][0];
+        assert.equal(o.shape, forme.nom); assert.equal(o.mat, 7); assert.equal(o.emissive, 0);
+        assert.equal(o.overlay, true); triangles += forme.tri.length;
+        proche(o.s[0] / forme.taille[0], o.s[1] / forme.taille[1]); proche(o.s[0] / forme.taille[0], o.s[2] / forme.taille[2]);
+        const [rx, ry, rz] = o.r, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+        const m = [[cz * cy, sz * cy, -sy], [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx], [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]];
+        const versOeil = camera.pos.map((v, k) => v - o.p[k]);
+        assert.ok(Math.abs(m[1].reduce((s, v, k) => s + v * versOeil[k], 0)) / Math.hypot(...versOeil) < .6, 'la bande de roulement remplace la vue frontale du flanc');
+        const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+        for (const face of forme.tri) for (const sommet of face.slice(0, 3)) {
+          const q = G.projeter(transformer(m, sommet.map((v, k) => v * o.s[k])).map((v, k) => v + o.p[k]), camera, vue);
+          for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], q[k]); max[k] = Math.max(max[k], q[k]); }
+        }
+        const largeur = p.width * (p.selected ? 1.1 : 1.02);
+        assert.ok(min[0] >= p.x + (p.width - largeur) / 2 - 1e-7 && max[0] <= p.x + (p.width + largeur) / 2 + 1e-7);
+        assert.ok(min[1] >= p.y - 1e-7); proche(max[1], p.y + p.height - 2, 1e-7);
+        assert.ok(min[0] > bordPrecedent, 'aucun pneu ne recouvre son voisin'); bordPrecedent = max[0];
+        assert.ok(min[2] >= .012 - 1e-8, 'vrais sommets hors du plan proche');
+        if (camera.fov < 71) {
+          assert.ok(min[2] > .088 && max[2] < .122, 'devant le support de pause');
+          assert.ok(max[1] - min[1] > (p.selected ? 210 : 185), 'sculptures assez grandes dans le cadre de référence');
+        }
+      }
+      assert.equal(triangles, 25904, 'quatre vrais pneus AR détaillés, sans nouveau maillage');
+    }
+    assert.equal(uploads, avantPneus, 'aucun upload pour les pneus déjà enregistrés');
+  } finally { scenePneus.detruire(); if (voitureInitiale) B.voiture = voitureInitiale; else delete B.voiture; }
 });
 
 verifier('conditions réelles : saison, nuit, mouillage et précipitations déterministes sans séance', () => {
@@ -293,25 +349,56 @@ verifier('conditions réelles : saison, nuit, mouillage et précipitations déte
     setWorld(objets, _, ambiance) { mondes.push({ ambiance: structuredClone(ambiance), sol: objets[0]?.color.slice() }); },
     draw(camera, objets, fx) { images.push({ fx: structuredClone(fx), pluie: objets.filter(o => o.fx).map(o => ({ p: o.p.slice(), s: o.s.slice(), shape: o.shape })) }); } };
   const scene = B.ferroviewScene.installer({ actif: true, contours: () => [{ id: 'p', x: 0, y: 0, width: 300, height: 100 }] });
-  const etat = { renderer, ecran: 'preparation', etape: 1, mode: 'menu', temps: 1000, conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } };
+  const etat = { renderer, ecran: 'preparation', etape: 1, mode: 'menu', temps: 1000, conditions: Object.freeze({ saison: 'ete', moment: 'jour', meteo: 'soleil' }) };
   try {
     scene.frame(etat); assert.equal(images.at(-1).pluie.length, 0); assert.equal(images.at(-1).fx.weather.mouille, 0);
     const jour = mondes.at(-1);
     assert.equal(jour.ambiance.night, 0);
     assert.deepEqual(jour.ambiance.sunDirection, [-.685, .12, -.724]);
-    etat.conditions = { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee' };
+    etat.conditions = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee' });
+    const choix = structuredClone(etat.conditions);
     scene.frame(etat); assert.equal(scene.stats().conditions.pluie, .45); assert.ok(images.at(-1).fx.weather.mouille > .4);
     assert.notDeepEqual(mondes.at(-1).ambiance, jour.ambiance); assert.notDeepEqual(mondes.at(-1).sol, jour.sol);
-    assert.equal(mondes.at(-1).ambiance.night, .5);
+    assert.equal(mondes.at(-1).ambiance.night, 0, 'la palette de présentation est une heure dorée native');
     assert.deepEqual(mondes.at(-1).ambiance.sunDirection, jour.ambiance.sunDirection);
+    assert.deepEqual(etat.conditions, choix, 'les choix de course restent intacts');
+    assert.equal(scene.stats().conditions.moment, 'crepuscule');
+    const repere = B.ambiance.REPERES.find(r => r[1] === 'orSoir')[0], orSoir = B.ambiance.creer(jour.ambiance, false);
+    B.ambiance.appliquer(orSoir, 'cycle', repere);
+    const preuve = scene.stats().atmospherePresentation;
+    assert.equal(preuve.source, 'presentation'); assert.equal(preuve.palette, 'orSoir'); assert.equal(preuve.repereSecondes, repere);
+    assert.equal(preuve.facteurBrume, .55); assert.equal(preuve.nuageColorimetrique, false);
+    for (const cle of ['sunColor', 'ambient', 'skyTop', 'skyBottom', 'fog']) {
+      assert.deepEqual(mondes.at(-1).ambiance[cle], orSoir.atmosphere[cle], 'palette publique : ' + cle);
+      assert.deepEqual(preuve[cle], mondes.at(-1).ambiance[cle], 'atmosphère réellement fournie : ' + cle);
+    }
+    assert.equal(preuve.fogDensity, mondes.at(-1).ambiance.fogDensity);
+    assert.ok(preuve.fogDensity > 0 && preuve.fogDensity < jour.ambiance.fogDensity);
+    assert.deepEqual(preuve.meteo, images.at(-1).fx.weather, 'la vraie météo atteint toujours draw');
+    preuve.sunColor[0] = 99; preuve.meteo.pluie = 99;
+    assert.notEqual(scene.stats().atmospherePresentation.sunColor[0], 99, 'diagnostic détaché de la scène');
+    assert.notEqual(scene.stats().atmospherePresentation.meteo.pluie, 99);
     const fixe = images.at(-1); assert.ok(fixe.pluie.length > 0 && fixe.pluie.length <= 192);
     etat.temps = 200000; assert.equal(scene.frame(etat), false, 'repos réel sous reduced-motion');
     scene.invalider(); scene.frame(etat); assert.deepEqual(images.at(-1).pluie, fixe.pluie); assert.equal(images.at(-1).fx.time, 0);
-    etat.conditions = { saison: 'hiver', moment: 'nuit', meteo: 'pluie', forcePluie: 'fine' };
+    etat.conditions = Object.freeze({ saison: 'ete', moment: 'jour', meteo: 'soleil' });
+    scene.frame(etat); assert.deepEqual(mondes.at(-1).ambiance, jour.ambiance, 'le jour retrouve exactement son ambiance');
+    etat.conditions = Object.freeze({ saison: 'hiver', moment: 'nuit', meteo: 'pluie', forcePluie: 'fine' });
     scene.frame(etat); assert.equal(scene.stats().conditions.neige, true); assert.ok(images.at(-1).pluie.every(g => g.shape === 'sphere'));
     assert.equal(mondes.at(-1).ambiance.night, 1);
     assert.deepEqual(mondes.at(-1).ambiance.sunDirection, jour.ambiance.sunDirection);
     assert.notDeepEqual(mondes.at(-1).ambiance.sunColor, jour.ambiance.sunColor, 'la nuit garde sa lumière propre');
+    etat.conditions = Object.freeze({ saison: 'ete', moment: 'cycle', meteo: 'soleil' });
+    scene.frame(etat);
+    assert.equal(scene.stats().atmospherePresentation.palette, 'cycle');
+    assert.equal(scene.stats().atmospherePresentation.facteurBrume, 1);
+    assert.equal(scene.stats().atmospherePresentation.nuageColorimetrique, true);
+    assert.notDeepEqual(mondes.at(-1).ambiance.sunDirection, jour.ambiance.sunDirection, 'le cycle conserve sa course solaire');
+    scene.liberer(renderer);
+    const nombreMondes = mondes.length;
+    scene.frame({ renderer, ecran: 'pause', mode: 'overlay', objets: [], camera: { pos: [0, 0, 0], fov: 60 } });
+    assert.equal(mondes.length, nombreMondes, 'Pause ne reprend pas le monde de présentation');
+    assert.equal(scene.stats().atmospherePresentation, null, 'aucune ancienne ambiance de menu annoncée derrière Pause');
   } finally { if (avant) globalThis.matchMedia = avant; else delete globalThis.matchMedia; }
 });
 
