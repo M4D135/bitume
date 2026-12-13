@@ -365,7 +365,7 @@
       }
     }
     const libre = largeur * .042, rochers = [];
-    for (let essai = 0; essai < 6400 && arbres.length < 620 && aires.length; essai++) {
+    for (let essai = 0; essai < 6400 && arbres.length < 760 && aires.length; essai++) {
       const x = r() * total; let bas = 0, haut = aires.length - 1;
       while (bas < haut) { const m = bas + haut >> 1; if (aires[m][0] < x) bas = m + 1; else haut = m; }
       const t = aires[bas][1], u = Math.sqrt(r()), v = r();
@@ -377,12 +377,38 @@
         rochers.push({ p: [p[0], p[1] - g * .10, p[2]], s: [g, g * (.7 + r() * .6), g], cap: r() * Math.PI * 2, color: [.150, .122, .088].map(c => c * f) });
         continue;
       }
-      if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .40) continue;
-      const h = largeur * (.036 + r() * .026), ton = r(), f = .7 + r() * .6;
+      if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .43) continue;
+      const h = largeur * (.029 + r() * .021), ton = r(), f = .7 + r() * .6;
       const pigment = ton < .62 ? [.078, .076, .024] : ton < .88 ? [.150, .118, .032] : [.260, .160, .038];
       arbres.push({ p, s: [h * (.95 + r() * .35), h, h * (.95 + r() * .35)], color: pigment.map(c => c * f), conifere: essai % 5 === 0 });
     }
-    return { arbres, rochers, pourtour: [...aretes.values()].filter(Boolean) };
+    const pourtour = [...aretes.values()].filter(Boolean);
+    return { arbres, rochers, pourtour, plateau: plateau(pourtour, cle) };
+  }
+  // Contour du plateau de métal des maquettes : le bord réel de l'île, remis bout à bout, lissé puis élargi.
+  function plateau(pourtour, cle, total = 112) {
+    const suite = new Map(); let boucle = [];
+    for (const [a, b] of pourtour) for (const [p, q] of [[a, b], [b, a]]) { const k = cle(p); if (!suite.has(k)) suite.set(k, []); suite.get(k).push(q); }
+    const vus = new Set();
+    for (const [a] of pourtour) {
+      if (vus.has(cle(a))) continue;
+      const chaine = []; let p = a;
+      while (p && !vus.has(cle(p))) { vus.add(cle(p)); chaine.push(p); p = suite.get(cle(p)).find(q => !vus.has(cle(q))); }
+      if (chaine.length > boucle.length) boucle = chaine;
+    }
+    if (boucle.length < 3) return [];
+    const cumul = [0];
+    for (let i = 0; i < boucle.length; i++) { const a = boucle[i], b = boucle[(i + 1) % boucle.length]; cumul.push(cumul[i] + Math.hypot(b[0] - a[0], b[2] - a[2])); }
+    let anneau = []; const perimetre = cumul[boucle.length];
+    for (let i = 0, j = 0; i < total; i++) {
+      const s = i / total * perimetre;
+      while (cumul[j + 1] < s) j++;
+      const a = boucle[j], b = boucle[(j + 1) % boucle.length], t = (s - cumul[j]) / ((cumul[j + 1] - cumul[j]) || 1);
+      anneau.push([a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t]);
+    }
+    for (let passe = 0; passe < 14; passe++) anneau = anneau.map((p, i) => { const a = anneau[(i + total - 1) % total], b = anneau[(i + 1) % total]; return [0, 1].map(k => p[k] * .5 + (a[k] + b[k]) * .25); });
+    const centre = [0, 1].map(k => anneau.reduce((s, p) => s + p[k], 0) / total);
+    return anneau.map(p => p.map((v, k) => centre[k] + (v - centre[k]) * 1.045));
   }
   // Nappes du sol : même format et mêmes matières que la route de course (asphalte cuit 21.125, terre 25.125), donc le même
   // grain. Les taches de soleil filtré par les feuilles sont portées par le pigment, étirées dans l'axe du soleil.

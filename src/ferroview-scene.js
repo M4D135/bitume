@@ -467,9 +467,9 @@
       if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
       const axesVoile = geometrie.axes(camera);
       liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axesVoile.forward[k] * .9), s: [3, 2, .01], r: geometrie.angles([axesVoile.right, axesVoile.up, axesVoile.forward.map(v => -v)]),
-        fx: true, alpha: .56, color: [.030, .022, .017], emissive: .4, fog: 0, outdoor: true });
+        fx: true, alpha: .68, color: [.028, .020, .015], emissive: .4, fog: 0, outdoor: true });
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.088, .090, .030]], ['tranche', 17, [.125, .098, .078]]])
+        for (const [partie, mat, color] of [['sol', 25, [.088, .090, .030]], ['tranche', 23, [.205, .172, .130]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
         const sapin = B.ferroviewDecor?.sapin;
         if (sapin && B.ferroviewDecor.boiser) {
@@ -511,6 +511,14 @@
             bloc(ici(0, .16, 0), x, [k * .95, k * .18, k * .22], rouge); bloc(ici(.52, .12, 0), x, [k * .34, k * .10, k * .13], blanc);
             bloc(ici(.68, .07, 0), x, [k * .10, k * .025, k * .62], blanc); bloc(ici(-.56, .34, 0), x, [k * .14, k * .05, k * .52], rouge); bloc(ici(-.10, .27, 0), x, [k * .16, k * .12, k * .12], noir);
             for (const [av, cote, r] of [[.40, -.26, .20], [.40, .26, .20], [-.40, -.27, .25], [-.40, .27, .25]]) bloc(ici(av, r * .5, cote), x, [k * r, k * .17, k * r], noir, 7, 'cylinder');
+          }
+          // Plateau de métal sombre, lisse, sous la falaise ; un filet doré en souligne l'arête haute.
+          const socleY = miniature.bornes[0][1], bord = foret.plateau || [], centreBord = [0, 1].map(k => bord.reduce((s, p) => s + p[k], 0) / (bord.length || 1));
+          for (let i = 0; i < bord.length; i++) {
+            const a = bord[i], b = bord[(i + 1) % bord.length], axe = [b[0] - a[0], 0, b[1] - a[1]], n = Math.hypot(...axe) || 1, milieu = [(a[0] + b[0]) / 2, socleY, (a[1] + b[1]) / 2];
+            bloc(milieu, axe, [n * 1.16, l * .020, l * .036], [.052, .042, .035], 17);
+            const dehors = [axe[2] / n, -axe[0] / n], cote = Math.sign((milieu[0] - centreBord[0]) * dehors[0] + (milieu[2] - centreBord[1]) * dehors[1]) || 1;
+            bloc([milieu[0] + dehors[0] * cote * l * .0172, socleY + l * .0096, milieu[2] + dehors[1] * cote * l * .0172], axe, [n * 1.12, l * .0022, l * .0022], [.36, .20, .085]);
           }
           for (const [a, b] of foret.pourtour) {
             const d = b.map((v, k) => v - a[k]), n = Math.hypot(...d) || 1, x = d.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
