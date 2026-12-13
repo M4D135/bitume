@@ -884,8 +884,10 @@
       for (let i = 0; i < 16; i++) quad(levres, cercle(i, rayon), cercle(i + 1, rayon), cercle(i + 1, interieur), cercle(i, interieur), axe);
     }
     forme('echappements-interieurs', deuxCotes(dedans)); forme('echappements-levres', deuxCotes(C.lisser(levres)));
-    // Aileron arrière bi-plan + beam-wing + dérives en flèche + mât central affiné.
-    const mat = plaque([[-1.72, .29], [-1.61, .33], [-1.81, .89], [-1.93, .89], [-1.85, .34]], -.012, .012);
+    // Aileron arrière (mission, lot 3) : bi-plan + petit plan bas à |z| ≤ .700, plaques latérales
+    // arrondies |z| .700–.716, liseré d'arête ; deux mâts jumeaux (z ±.055, épaisseur .014) du carter
+    // à l'intrados du plan principal — le mât central unique est supprimé.
+    const mat = deuxCotes(plaque([[-1.72, .29], [-1.61, .33], [-1.81, .89], [-1.93, .89], [-1.85, .34]], .048, .062));
     forme('mat-aileron', mat);
     const profilAile = (x, y, corde, pente, epaisseur) => {
       const p = []; for (let j = 0; j <= 12; j++) { const t = j / 12; p.push([x - corde * t, y + pente * t + epaisseur * Math.sin(Math.PI * t) ** .65]); }
@@ -919,18 +921,26 @@
     for (let k = 1; k <= 2; k++) bordHaut.push([1.90 - .055 * k / 2, .318 + .012 * k / 2, .972]);
     const liseresAvant = deuxCotes(C.tube(bordHaut, .005, { cotes: 6, pas: 2 }));
     forme('derives-liseres', liseresAvant);
-    // Aileron arrière bi-plan + petit beam-wing inférieur entre les roues arrière.
-    const ailes = plaque(profilAile(-1.725, .855, .31, .052, .024), -.635, .635)
-      .concat(plaque(profilAile(-2.040, .922, .17, .072, .016), -.635, .635))
-      .concat(plaque(profilAile(-1.74, .445, .18, .048, .013), -.44, .44));
+    // Plans à cotes finales (lot 3) : plan principal, volet et petit plan bas, tous trois à |z| ≤ .700.
+    // La mission ne donne pas de largeur au volet : il partage celle du plan principal pour rejoindre
+    // les plaques (interprétation consignée au RAPPORT).
+    const ailes = plaque(profilAile(-1.720, .850, .34, .060, .028), -.700, .700)
+      .concat(plaque(profilAile(-2.045, .945, .19, .085, .014), -.700, .700))
+      .concat(plaque(profilAile(-1.800, .585, .22, .045, .014), -.700, .700));
     forme('aileron-arriere', ailes);
-    const derives = deuxCotes(plaque([[-1.705, .745], [-1.685, .81], [-1.690, .942], [-1.730, .972],
-      [-2.175, 1.012], [-2.230, .978], [-2.230, .77], [-2.160, .725], [-1.92, .745]], .635, .650));
+    // Plaques latérales presque rectangulaires : x −2,270 → −1,665, y .560 → 1,045, coins à rayon .03
+    // en 4 segments (helper arrondi du lot 2). Remplacent les anciennes dérives en flèche.
+    const derives = deuxCotes(plaque(arrondi([[-2.270, .560], [-2.270, 1.045], [-1.665, 1.045], [-1.665, .560]], .03, 4), .700, .716));
     forme('derives-arriere', derives);
+    // Liseré d'arête en inox poli fin (r .004) sur les plaques : bord avant, arête haute, bord arrière ;
+    // chemin deniché suivant les coins arrondis (le lissage du tube ne doit pas déborder — lot 2).
     const levresAiles = [];
-    for (const k of [-1, 1]) levresAiles.push(...C.tube([[-1.705, .80, k * .65], [-1.700, .935, k * .65],
-      [-1.735, .962, k * .65], [-2.175, 1.000, k * .65], [-2.217, .970, k * .65], [-2.217, .78, k * .65]], .0045, { cotes: 6, pas: 2 }));
-    forme('ailerons-levres', levresAiles);
+    for (let k = 0; k <= 3; k++) levresAiles.push([-1.665, .780 + .235 * k / 3, .716]);
+    for (let k = 1; k <= 3; k++) { const a = Math.PI / 2 * k / 3; levresAiles.push([-1.695 + .03 * Math.cos(a), 1.015 + .03 * Math.sin(a), .716]); }
+    for (let k = 1; k <= 5; k++) levresAiles.push([-1.695 - .545 * k / 5, 1.045, .716]);
+    for (let k = 1; k <= 3; k++) { const a = Math.PI / 2 + Math.PI / 2 * k / 3; levresAiles.push([-2.240 + .03 * Math.cos(a), 1.015 + .03 * Math.sin(a), .716]); }
+    for (let k = 1; k <= 3; k++) levresAiles.push([-2.270, 1.015 - .235 * k / 3, .716]);
+    forme('ailerons-levres', deuxCotes(C.tube(levresAiles, .004, { cotes: 6, pas: 2 })));
     // Fond plat carbone + jupes latérales sous les pontons et diffuseur arrière à 4 dérives verticales.
     const fondPlat = plaque([[-1.04, .092], [.98, .092], [.98, .106], [-1.04, .106]], -.735, .735)
       .concat(deuxCotes(plaque([[-1.02, .082], [.96, .082], [.96, .112], [-1.02, .112]], .725, .740)));
@@ -1444,10 +1454,12 @@
     Moy(L('feu-stop-boitier', PLASTIQUE, NOIR, AR()));
     const feuStop = Moy(L('feu-stop-lentille', LAQUE, STOP_ETEINT, AR({ feuStop: true })));
     simples.push(feuStop);
-    Moy(L('mat-aileron', CARBONE_TISSE, CARBONE, AR()));
-    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : METAL_MAT, robe ? email2 : [.84, .85, .87], AR()));
-    Moy(L('derives-arriere', robe ? EMAIL_CAISSE : CARBONE_TISSE, robe ? email1 : CARBONE, AR()));
-    L('ailerons-levres', METAL_MAT, [.64, .65, .67], AR());
+    // Aileron arrière : plans et mâts jumeaux en carbone verni, plaques vernies de la caisse, liseré
+    // d'arête en inox poli fin (matières communes, lot 3). La robe d'exposition garde ses plans clairs.
+    Moy(L('mat-aileron', CARBONE_VERNI, CARBONE, AR()));
+    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE, AR()));
+    Moy(L('derives-arriere', EMAIL_CAISSE, email1, AR()));
+    L('ailerons-levres', INOX_POLI, TEINTE_POLI, AR());
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
     // L'orientation de montage varie d'une roue à l'autre, déterministe pour la livrée et sans hasard par image.

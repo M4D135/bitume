@@ -28,10 +28,11 @@ function boite(pc) {
   return [0, 1, 2].map(i => { const d = [0, 1, 2].reduce((s, j) => s + Math.abs(m[j][i]) * pc.s[j] / 2, 0); return [pc.o[i] - d, pc.o[i] + d]; });
 }
 
-verifier('cotes de la 312 T5 : longueur 4,53 m, largeur 2,12 m, hauteur 1,02 m', () => {
+verifier('cotes de la carrosserie : longueur 4,61 m, largeur 2,12 m, hauteur 1,02 m', () => {
   const b = mod.corps.filter(p => !p.fx).map(boite);
   const mini = i => Math.min(...b.map(x => x[i][0])), maxi = i => Math.max(...b.map(x => x[i][1]));
-  assert.ok(Math.abs(maxi(0) - mini(0) - 4.53) < .05, `longueur ${(maxi(0) - mini(0)).toFixed(3)}`);
+  // Mission, lot 3 : plaque arrière à x −2.270, son liseré à −2.274 ; nez à 2.340 → longueur 4.614.
+  assert.ok(Math.abs(maxi(0) - mini(0) - 4.61) < .05, `longueur ${(maxi(0) - mini(0)).toFixed(3)}`);
   assert.ok(Math.abs(maxi(2) - mini(2) - 2.12) < .07, `largeur ${(maxi(2) - mini(2)).toFixed(3)}`);
   assert.ok(Math.abs(maxi(1) - 1.02) < .03, `hauteur ${maxi(1).toFixed(3)}`);
   assert.ok(mini(1) > -1e-9, 'rien sous le sol');
