@@ -1,8 +1,10 @@
-# FerroView — état local et qualification en attente
+# FerroView — cinq captures contrôlées, fidélité refusée
 
 Date : 13 décembre 2026. Branche de reprise : `agent/ferroview-menus-corrections-20261213`. Aucune fusion ni mise en production.
 
-**État courant : quatre captures réelles sont obtenues et leurs états contrôlés.** La passe [49140739257](https://github.com/M4D135/bitume/actions/runs/49140739257), commit de rendu `b54499a1ef6478de25e2cd33094324c2eb744140`, montre l’accueil, le circuit avec relief et arbres visibles, Pilotage et Conditions en 1672 × 941. Le départ crée une vraie session, mais la préparation dépasse encore 120 secondes avant l’écran de course ; la vue Pause manque. Le doublon Suivant/Départ est corrigé et les quatre états sont valides. La fidélité aux références reste refusée.
+**État courant : les cinq captures réelles et les 73 contrôles du parcours sont réussis.** La passe [49145446977](https://github.com/M4D135/bitume/actions/runs/49145446977), commit de rendu `a3cc9fec54b3ef164161f316858f1208ad311575`, montre Accueil, Circuit, Pilotage, Conditions et Pause en 1672 × 941, DPR 1, qualité Fine et définition Native. Le doublon Suivant/Départ est corrigé ; relief, chaussée et arbres de l'île sont visibles. Le départ termine la préparation, une vraie image de course est attendue, la simulation se fige en Pause et repart par Reprendre. Les contrôles portent sur le clavier et WebGPU SwiftShader logiciel, pas sur le Mac ou un GPU matériel.
+
+Le comparateur peut désormais examiner les cinq fichiers sans erreur d'entrée. Il retourne `different_rgb` : **aucun écran n'est identique à sa référence**. La CI reste rouge sur cette comparaison seule. L'artefact `16689352214` contient les PNG bruts, superpositions, différences et rapports ; [RECEPTION.md](RECEPTION.md) fixe leurs empreintes et les résultats précis.
 
 Le texte ci-dessous conserve **l’historique de la base `315b853`**. Ses anciennes mentions « aucune capture » ne décrivent plus la reprise courante. Consulter la section de reprise du README et [RECEPTION.md](RECEPTION.md) pour les preuves récentes.
 

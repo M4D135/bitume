@@ -2,6 +2,8 @@
 
 Les cinq PNG approuvés restent les originaux. Le contrat est **1672 × 941, DPR 1, RGB, aucune remise à l’échelle, aucun masque, tolérance zéro**. Une différence d’un seul canal d’un seul pixel invalide la fidélité. Le banc de captures et le comparateur rendent deux verdicts séparés : les interactions réussies ne prouvent pas la fidélité, et des pixels identiques ne prouvent pas l’origine d’une image ni le fonctionnement du jeu.
 
+Dernière exécution contrôlée : [49145446977](https://github.com/M4D135/bitume/actions/runs/49145446977), HTML du commit `a3cc9fec54b3ef164161f316858f1208ad311575`. Les cinq captures et les 73 contrôles du parcours réussissent ; la comparaison des cinq images échoue avec `different_rgb`, sans erreur d'entrée. Les preuves, empreintes et limites figurent dans [RECEPTION.md](RECEPTION.md).
+
 ## Captures réelles du HTML assemblé
 
 Utiliser Node, Playwright et un véritable exécutable Chromium. `CODEX_PRIMARY_RUNTIME_NODE_MODULES` sert de recherche de secours pour le module Playwright. `--chrome` doit désigner le binaire installé ; un lanceur `/usr/bin/chromium` sans binaire associé ne suffit pas.
