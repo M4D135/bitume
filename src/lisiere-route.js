@@ -12,7 +12,7 @@
     if (FORMES_PRETES) return true;
     const R = globalThis.FRender, A = B.poste && B.poste.arbres;
     if (!R || !A) return false;
-    for (const essence of ['chene', 'hetre', 'erable']) GRAINES.forEach((graine, v) => [1, 2].forEach(niveau => {
+    for (const essence of ['chene', 'hetre', 'erable']) GRAINES.forEach((graine, v) => (v ? [1, 2] : [0, 1, 2]).forEach(niveau => {
       const pieces = [];
       for (const p of A.creer({ essence, graine, niveau })) {
         if (!p.tri.length) continue;
@@ -106,5 +106,7 @@
   }
   // Le moteur fige la liste des formes à son ouverture, et le décor peut naître ailleurs : enregistrer au chargement.
   preparer();
-  B.lisiereRoute = { construire, preparer };
+  // Pièces d'un arbre pour une scène posée à la main (accueil) ; niveau 0 : le plus détaillé, une seule graine.
+  const pieces = (essence, variante, niveau) => preparer() ? formes.get(essence + (niveau ? variante % GRAINES.length : 0) + niveau) || null : null;
+  B.lisiereRoute = { construire, preparer, pieces };
 })(globalThis.BITUME = globalThis.BITUME || {});

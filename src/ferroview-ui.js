@@ -156,12 +156,12 @@
       const avant = attributs.get(el); if (!avant.has('style')) avant.set('style', el.getAttribute('style'));
       el.style.setProperty('--fv-contour', polygone);
     }
-    function decor(parent, id, boite, points, type = 'ribbon') {
+    function decor(parent, id, boite, points, type = 'ribbon', dessous = 16) {
       const el = ajouter(parent, 'div', 'fv-decoration fv-' + id, '', 'fv-' + id);
       el.setAttribute('aria-hidden', 'true');
       el.style.cssText = 'left:' + boite[0] + 'px;top:' + boite[1] + 'px;width:' + boite[2] + 'px;height:' + boite[3] + 'px';
       const couche = { 'reglages-tete': 1, 'camera-tete': 1, 'camera-milieu': 1.4, 'camera-bas': 1.8 }[id] || 0;
-      return volume(el, type, { points, layer: couche });
+      return volume(el, type, { points, layer: couche, dessous });
     }
     // Contours normalisés, parcourus dans le même sens. La scène en fait des
     // carènes biseautées ; les rectangles DOM restent la source du cadrage.
@@ -295,7 +295,7 @@
       const gauche = el.dataset.pageTitre === 'accueil', bande = el.dataset.pageTitre === 'solo';
       const nom = el.dataset.ouvrirTitre || el.dataset.aller;
       volume(el, gauche ? 'ribbon' : 'button', { points: gauche ? rubansAccueil[nom] || rubanGauche : ongletsAccueil[nom] || onglet,
-        ...(bande ? { depth: 6, layer: 1 } : {}) });
+        ...(bande ? { depth: 10, layer: 1, dessous: 0 } : { dessous: gauche ? 52 : 5 }) });
     }
     for (const el of racine.querySelectorAll('#preparation [data-menu-tab], #reglages [data-menu-tab]')) volume(el, 'button', { points: onglet });
     for (const id of ['b-suivant', 'b-depart', 'p-apercu-prec', 'p-apercu-suiv']) volume($(id), 'button', { points: onglet });
@@ -547,7 +547,7 @@
           spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
         resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
           width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
-          points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 12),
+          points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 24), dessous: spec.dessous ?? (spec.type === 'ribbon' ? 30 : spec.type === 'button' ? 5 : 0),
           etatDelegue: !!spec.stateSource,
           state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });

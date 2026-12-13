@@ -5,13 +5,13 @@
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.215, .150, .115], clair: [.165, .102, .062], ambre: [1, .36, .045], bord: [.52, .38, .28], pneu: [.033, .030, .025] });
+  const COULEURS = Object.freeze({ graphite: [.295, .185, .120], clair: [.265, .150, .078], ambre: [1, .36, .045], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
   const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
     skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
   // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
-  const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [5.2, 2.75, 1.0], ambient: [.235, .215, .205],
+  const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [3.9, 2.15, .86], ambient: [.245, .222, .205],
     skyTop: [.34, .36, .40], skyBottom: [1.45, .86, .42], fog: [.34, .195, .070], fogDensity: .0005, night: 0 });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
   // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
@@ -275,10 +275,14 @@
         slot = { numero: libres.shift(), cle: null, forme: null }; slots.set(p.id, slot);
       }
       const points = p.points?.map(q => [q[0] - p.x, q[1] - p.y]);
-      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection]);
+      const cle = JSON.stringify([p.width, p.height, p.radius || 0, points || null, epaisseur, projection, p.dessous || 0]);
       if (cle !== slot.cle) {
         slot.forme = geometrie.ruban({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection });
         renderer.updateShape(geometrie.PREFIXE + 'panneau-' + slot.numero, geometrie.aplatir(slot.forme));
+        if (p.dessous > 0) {
+          slot.jupe = geometrie.jupe({ width: p.width, height: p.height, radius: p.radius, points, depth: epaisseur, projection, dessous: p.dessous });
+          renderer.updateShape(geometrie.PREFIXE + 'dessous-' + slot.numero, geometrie.aplatir(slot.jupe)); compteUploads++;
+        } else slot.jupe = null;
         slot.cle = cle; compteUploads++;
       }
       return slot;
@@ -287,7 +291,7 @@
       const choisi = selection(p), survole = survol(p), lumineux = choisi || survole;
       const profondeur = profondeurPanneau(p, pause, camera, v);
       const f = geometrie.cadre(p, camera, v, profondeur);
-      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 12)));
+      const pixelsEpaisseur = Math.max(3, Math.min(28, Number(p.depth || p.profondeur) || (p.type === 'ribbon' ? 28 : 24)));
       const epaisseur = pixelsEpaisseur * f.unite;
       const projection = { ratio: pixelsEpaisseur * 2 * Math.tan((camera.fov || 60) * Math.PI / 360) / v.height,
         x: (p.x + p.width / 2 - (v.x || 0) - v.width / 2) / p.width,
@@ -315,7 +319,15 @@
         }
       }
       poser([(f.s[0] + contour * 2) * recul, (f.s[1] + contour * 2) * recul, epaisseur * recul], recul,
-        lumineux ? COULEURS.ambre : COULEURS.bord, lumineux ? 2.4 : .04, 'bord');
+        lumineux ? COULEURS.ambre : COULEURS.chant, lumineux ? 2.4 : .02, 'bord');
+      // Au repos, le liseré sombre garde ses deux pixels tout autour ; derrière lui, une enveloppe claire remontée
+      // ne dépasse qu'en haut et dessine le fil de lumière des maquettes.
+      if (!lumineux) {
+        const distance = recul * 1.004, debut = liste.length;
+        poser([(f.s[0] + contour * 2) * distance, (f.s[1] + contour * 2) * distance, epaisseur * distance], distance, COULEURS.bord, .22, 'filet');
+        const monte = appliquer(f.matrice, [-.5 * f.unite, 1.4 * f.unite, 0]), o = liste[debut];
+        o.p = o.p.map((x, k) => x + monte[k]);
+      }
       if (lumineux) {
         const distance = (1 + recul) / 2, coeur = .75 * f.unite;
         poser([(f.s[0] + coeur * 2) * distance, (f.s[1] + coeur * 2) * distance, epaisseur * distance], distance,
@@ -324,7 +336,23 @@
       // Le grain métrique du cuir devenait des taches à la très petite échelle
       // de l'overlay. Le satin conserve le pigment et laisse le vrai biseau
       // dessiner la lumière, sans modifier un shader ni le matériau de course.
-      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, .16, 'face');
+      // Ombre portée : trois enveloppes noires derrière la pièce, décalées vers le bas, sur ce qui se trouve dessous.
+      if (slot.jupe) {
+        // La paroi du dessous se place entre le liseré et l'ombre ; elle suit la même projection que la face.
+        const distance = recul * 1.007, c = slot.jupe.cadre, d = [f.s[0] * distance, f.s[1] * distance, epaisseur * distance];
+        const decalage = appliquer(f.matrice, c.centre.map((x, k) => x * d[k]));
+        liste.push({ shape: geometrie.PREFIXE + 'dessous-' + slot.numero, p: camera.pos.map((x, k) => x + (f.p[k] - x) * distance + decalage[k]),
+          s: d.map((x, k) => x * c.taille[k]), r: f.r, mat: 17, color: lumineux ? COULEURS.dessousClair : COULEURS.dessous, emissive: lumineux ? .05 : .02,
+          overlay: true, outdoor: false, surface: 'object', fvVolume: p.id, fvPartie: 'dessous' });
+      }
+      const plus = slot.jupe ? p.dessous : 0;
+      for (const [pixels, bas, alpha] of [[16, 15 + plus, .13], [9, 10 + plus, .17], [3, 6 + plus, .22]]) {
+        const distance = recul * 1.014, marge = pixels * f.unite, debut = liste.length;
+        poser([(f.s[0] + marge) * distance, (f.s[1] + marge) * distance, epaisseur * distance], distance, [0, 0, 0], 0, 'ombre', { fx: true, alpha, fog: 0 });
+        const chute = appliquer(f.matrice, [bas * .35 * f.unite, -bas * f.unite, 0]), o = liste[debut];
+        o.p = o.p.map((x, k) => x + chute[k]);
+      }
+      poser([f.s[0], f.s[1], epaisseur], 1, lumineux ? COULEURS.clair : COULEURS.graphite, lumineux ? .10 : .05, 'face');
     }
     function ajouterCurseur(p, renderer, camera, v, liste, pause) {
       ajouterPanneau(p, renderer, camera, v, liste, pause);
@@ -622,7 +650,7 @@
             if (!modele && B.voiture) {
               // La carrosserie et ses matériaux restent ceux de Fusée. La
               // livrée ne demande que les pigments : coque claire, plaques rouges.
-              modele = B.voiture.modele({ couleur: [.90, .91, .92], seconde: [.82, .055, .025], casque: [.90, .91, .92], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
+              modele = B.voiture.modele({ couleur: [.74, .040, .020], seconde: [.86, .84, .79], casque: [.90, .91, .92], combinaison: [.84, .075, .025], numero: 1, pneus: 'slicks' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
             }
@@ -660,7 +688,7 @@
     }
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
-        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX + 5 + (B.ferroviewPneus?.compter().formes || 0) + (B.ferroviewDecor?.BUDGET.formesPrivees || 0) + (B.ferroviewVoiture?.compter?.().formes || 0) : 0, uploads: compteUploads,
+        width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX * 2 + 5 + (B.ferroviewPneus?.compter().formes || 0) + (B.ferroviewDecor?.BUDGET.formesPrivees || 0) + (B.ferroviewVoiture?.compter?.().formes || 0) : 0, uploads: compteUploads,
         ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
         ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };

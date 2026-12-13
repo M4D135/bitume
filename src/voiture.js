@@ -94,15 +94,16 @@
 
   // ---------------------------------------------------------------- cotes de la 312 T5
   // Empattement 2,70 m, voies 1,70 m à l'avant et 1,615 m à l'arrière, longueur 4,53 m, largeur 2,12 m, hauteur 1,02 m.
-  const EMPATTEMENT = 2.70, DEMI_VOIE_AV = .85, DEMI_VOIE_AR = .8075, JANTE_R = .165; // jantes de 13 pouces
+  const EMPATTEMENT = 2.70, DEMI_VOIE_AV = .85, DEMI_VOIE_AR = .8075, JANTE_R = B.pneus?.JANTE_VUE || .205, JANTE_K = JANTE_R / .165;
   // Implantation relevée sur les vues 09/29, contrôlée par les profils 02/04/11.
   // Proportions de reconstruction sur l'empattement du jeu, pas cotes constructeur.
   const POSTE_126CK = Object.freeze({ ouvertureAvant: 1.30, ouvertureArriere: .42,
     volant: Object.freeze([1.10, .655, 0]), planche: Object.freeze([1.25, .68, 0]),
     assise: Object.freeze([.68, .29, 0]), arceauX: .32 });
-  const ROUES = B.pneus ? B.pneus.ROUES : [
-    { x: 1.35, z: -DEMI_VOIE_AV, r: .29, l: .28, avant: true }, { x: 1.35, z: DEMI_VOIE_AV, r: .29, l: .28, avant: true },
-    { x: -1.35, z: -DEMI_VOIE_AR, r: .335, l: .46, avant: false }, { x: -1.35, z: DEMI_VOIE_AR, r: .335, l: .46, avant: false }
+  // Cotes d'affichage seulement : la physique garde B.pneus.ROUES.
+  const ROUES = B.pneus ? B.pneus.ROUES_VUES || B.pneus.ROUES : [
+    { x: 1.35, z: -DEMI_VOIE_AV, r: .345, l: .34, avant: true }, { x: 1.35, z: DEMI_VOIE_AV, r: .345, l: .34, avant: true },
+    { x: -1.35, z: -DEMI_VOIE_AR, r: .41, l: .52, avant: false }, { x: -1.35, z: DEMI_VOIE_AR, r: .41, l: .52, avant: false }
   ];
 
   const LAQUE = 16, PEINTURE = 17, MAT = 7, METAL_MAT = 0, TISSU = 18;
@@ -115,7 +116,7 @@
   const EMAIL_CAISSE = PEINTURE + .125;
   // Le catalogue commun peut être absent des outils qui chargent seulement le modèle.
   const PNEUS_TYPES = B.pneus ? B.pneus.CATALOGUE : { slicks: { cercle: [.95, .76, .08] }, inter: { cercle: [.16, .72, .30] }, pluie: { cercle: [.16, .46, .90] }, neige: { cercle: [.82, .85, .89] } };
-  const PNEU = [.035, .035, .04], FOND_JANTE = [.11, .11, .12], JANTE = [.32, .33, .34], NOIR = [.03, .03, .035],
+  const PNEU = [.190, .176, .160], FOND_JANTE = [.11, .11, .12], JANTE = [.32, .33, .34], NOIR = [.03, .03, .035],
     CARBONE = [.06, .065, .07], ARGENT = [.76, .77, .79], BLANC = [.95, .94, .9], GANT = [.9, .9, .87],
     ACIER = [.56, .57, .59], SOMBRE = [.17, .175, .19], IVOIRE = [.93, .92, .87];
   const VITESSE_FLOU = 30;   // m/s : au-delà, la rotation des roues ne se lit plus image par image
@@ -764,17 +765,17 @@
       auxiliaires.push(...C.tube([[-1.012, y, z], [-1.022, y, z]], .009, { cotes: 6, pas: 1 }));
     }
     forme('moteur-auxiliaires', auxiliaires);
-    const bras = [], cardans = [], freins = [], ressorts = [], amortisseurs = [];
+    const bras = [], cardans = [], freins = [], ressorts = [], amortisseurs = [], moyeuY = ROUES[2].r, hausse = moyeuY - .335;
     for (const [a, b] of [
-      [[-1.02, .20, .22], [-1.35, .18, .59]], [[-1.72, .20, .12], [-1.35, .18, .59]],
-      [[-1.12, .40, .23], [-1.35, .43, .59]], [[-1.63, .39, .18], [-1.44, .37, .59]],
-      [[-1.68, .20, .14], [-1.48, .40, .32]], [[-1.48, .40, .32], [-1.35, .43, .59]]
+      [[-1.02, .20, .22], [-1.35, .18 + hausse, .545]], [[-1.72, .20, .12], [-1.35, .18 + hausse, .545]],
+      [[-1.12, .40, .23], [-1.35, .43 + hausse, .545]], [[-1.63, .39, .18], [-1.44, .37 + hausse, .545]],
+      [[-1.68, .20, .14], [-1.48, .40, .32]], [[-1.48, .40, .32], [-1.35, .43 + hausse, .545]]
     ]) bras.push(...tube(a, b));
-    cardans.push(...tube([-1.35, .335, .24], [-1.35, .335, .59], .019));
+    cardans.push(...tube([-1.35, .335, .24], [-1.35, moyeuY, .56], .019));
     const disque = C.carene([{ x: -.011, y0: -.105, y1: .105, l: .105, n: 2 },
       { x: .011, y0: -.105, y1: .105, l: .105, n: 2 }], { cotes: 18, pas: 1 });
-    freins.push(...C.transformer(disque, euler(0, -Math.PI / 2, 0), [-1.35, .335, .53]));
-    const ressortA = [-1.22, .36, .30], ressortB = [-1.41, .20, .52], axe = norme(ressortB.map((v, i) => v - ressortA[i])), cadre = selonAxe(axe);
+    freins.push(...C.transformer(disque, euler(0, -Math.PI / 2, 0), [-1.35, moyeuY, .50]));
+    const ressortA = [-1.22, .36, .30], ressortB = [-1.41, .20 + hausse, .50], axe = norme(ressortB.map((v, i) => v - ressortA[i])), cadre = selonAxe(axe);
     const spire = [];
     for (let i = 0; i <= 72; i++) { const t = i / 72, a = t * 14 * Math.PI;
       spire.push(ressortA.map((v, k) => v + t * (ressortB[k] - v) + .025 * (cadre[0][k] * Math.cos(a) + cadre[2][k] * Math.sin(a)))); }
@@ -1031,7 +1032,7 @@
       forme('pneu-' + essieu + (type === 'slicks' && niveau === 0 ? '' : '-' + type + '-' + niveau), pneu(r, w, segments, type)));
     f.fut = SEGMENTS_ROUE.map((segments, n) => forme('jante-' + essieu + '-' + n, revolutionRoue([
       [-h - .005, .155], [-h - .004, .174], [-h + .006, .174], [-h + .013, .158],
-      [h - .013, .158], [h - .006, .174], [h + .004, .174], [h + .005, .155]], segments)));
+      [h - .013, .158], [h - .006, .174], [h + .004, .174], [h + .005, .155]].map(([y, q]) => [y, q * JANTE_K]), segments)));
     f.rayons = SEGMENTS_ROUE.map((segments, n) => {
       const tris = [];
       for (const cote of [-1, 1]) for (let j = 0; j < 6; j++) {
@@ -1039,7 +1040,7 @@
         // Six branches moulées équilibrées : profil ovale et raccords galbés, sans lattes plates claires.
         const sections = [[.031, .012, .038, 0], [.052, .018, .034, .002], [.088, .014, .026, .004],
           [.125, .010, .020, .002], [.160, .014, .016, 0]].map(([x, l, creux, z]) =>
-          ({ x, y0: cote * (h - creux) - .008, y1: cote * (h - creux) + .008, l, n: 2, z }));
+          ({ x: x * JANTE_K, y0: cote * (h - creux) - .008, y1: cote * (h - creux) + .008, l, n: 2, z }));
         tris.push(...C.transformer(C.carene(sections, { cotes: n < 2 ? 8 : 6, pas: n < 2 ? 2 : 1 }), [[ca, 0, sa], [0, 1, 0], [-sa, 0, ca]]));
       }
       return forme('rayons-' + essieu + '-' + n, tris);
@@ -1345,9 +1346,10 @@
         { pneu: typePneus, usureRoue: j + 1, detailRoueMax: 1 }));
       if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME, PNEU,
         { pneu: typePneus, usureRoue: 5, profondeur: typePneus === 'neige' ? .009 : typePneus === 'pluie' ? .007 : .004, detailRoueMax: 1 }));
-      Moy(pieceRoue(jante.fut, METAL_MAT, [.24, .25, .27]));
-      Moy(pieceRoue(jante.rayons, METAL_MAT, [.66, .56, .35]));
-      Moy(pieceRoue(jante.moyeu, METAL_MAT, [.66, .16, .11]));
+      // Jantes sombres des maquettes : magnésium bruni, moyeu acier.
+      Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
+      Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
+      Moy(pieceRoue(jante.moyeu, METAL_MAT, [.20, .195, .185]));
       pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
       const valve = FORMES['valve-roue'];

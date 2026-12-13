@@ -13,6 +13,8 @@
     poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 4, objets: 980,
     trianglesDecor: 114228, trianglesTotal: 562504, nappes: 6, trianglesNappes: 108904
   });
+  // Début d'automne de la maquette d'Accueil : verts profonds dorés par le contre-jour, sans rouge.
+  const TEINTES = Object.freeze({ or: [.34, .215, .030], orange: [.185, .135, .022], olive: [.070, .088, .018] });
   let registres = null, maillages = null;
 
   function hasard(graine) {
@@ -180,10 +182,22 @@
       const couleur = (conifere ? [.070, .062, .026] : [.092, .127, .043]).map(v => v * nuance);
       const pose = { p: [x, hauteur / 2 - .075, z], s: [diametre, hauteur, diametre * (.86 + .12 * r())],
         r: [(r() - .5) * .035, r() * Math.PI * 2, (r() - .5) * .025], outdoor: true, surface: 'object' };
+      const px = 836 + 1492 * lateral / distance, masque = distance > 33 && px > 720 && px < 1345;
+      // Chênes, hêtres et érables modélisés pour ces maquettes : troncs droits, houppiers en nuages de feuilles.
+      const noble = conifere || hauteur < 8 ? null : B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][index % 3], index, !loin && qualite === 'high' ? 0 : 1);
+      if (noble) {
+        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? 1.25 : .42 + ombre * 1.5;
+        for (const f of noble) {
+          const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
+            color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (TEINTES[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
+          if (masque) o.horsVallee = true;
+          objets.push(o);
+        }
+        return;
+      }
       const m = B.botanique.modeles(essence, qualite, pose, {
         variante: index % 3, couleur, ecorce: [.100 * nuance, .084 * nuance, .060 * nuance]
       });
-      const px = 836 + 1492 * lateral / distance, masque = distance > 33 && px > 720 && px < 1345;
       for (const o of m[loin ? 'loin' : 'proche']) {
         if (masque) o.horsVallee = true;
         if (o.mat === 27 && !conifere) { o.ombreFerroview = ombre; if (dore) o.doreFerroview = true; }

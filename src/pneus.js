@@ -15,6 +15,10 @@
     Object.freeze({ id: 'ARG', indice: 2, nom: 'roue arrière gauche', avant: false, cote: -1, x: -1.35, z: -DEMI_VOIE_AR, r: .335, l: .46 }),
     Object.freeze({ id: 'ARD', indice: 3, nom: 'roue arrière droite', avant: false, cote: 1, x: -1.35, z: DEMI_VOIE_AR, r: .335, l: .46 })
   ]);
+  // Roues dessinées (David, 13/12/2026 : « des roues trop petites ») : diamètres relevés sur la maquette FerroView 01,
+  // +19 % devant et +22 % derrière. Centres, voies et cotes physiques (ROUES) inchangés : la conduite ne bouge pas.
+  const ROUES_VUES = Object.freeze(ROUES.map(r => Object.freeze(Object.assign({}, r, r.avant ? { r: .345, l: .34 } : { r: .41, l: .52 }))));
+  const JANTE_VUE = .205;
   const ORDRE_ROUES = Object.freeze(ROUES.map(r => r.id));
   const NOMS_ROUES = Object.freeze(ROUES.map(r => r.nom));
   const INDICES_ROUES = Object.freeze({ AVG: 0, AVD: 1, ARG: 2, ARD: 3 });
@@ -145,6 +149,6 @@
   }
 
   B.pneus = Object.freeze({ VERSION_ETAT, DISTANCE_MAX, SOLLICITATION_MAX, SERVICE_MAX,
-    EMPATTEMENT, DEMI_VOIE_AV, DEMI_VOIE_AR, JANTE_R, ROUES, ORDRE_ROUES, NOMS_ROUES, INDICES_ROUES,
+    EMPATTEMENT, DEMI_VOIE_AV, DEMI_VOIE_AR, JANTE_R, ROUES, ROUES_VUES, JANTE_VUE, ORDRE_ROUES, NOMS_ROUES, INDICES_ROUES,
     PNEUS, ADHERENCE_NEIGE, PERTE_USURE, CATALOGUE, TYPES, TYPES_JOUABLES, NOMS_PNEUS, estType, normaliserType, normaliserChoixPilotes, lire, estJouable, creerEtat, remplacerEtat, normaliserEtat });
 })(globalThis.BITUME = globalThis.BITUME || {});

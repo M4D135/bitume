@@ -162,6 +162,11 @@
   }
   // Le poste ne remplace que la monoplace : un véhicule importé a son œil et son habitacle.
   const pour = mod => actif && !(mod && (mod.oeil || mod.glaces));
-  B.postePilotage = { actif, pour, creer, poser, OEIL, INCLINAISON, LACET, CHAMP, RAPPORT_CHAMP, glaces: GLACES, gabarit: { glaces: GLACES },
+  // La feuille de style arrondit les rétroviseurs quand la vue montre ce poste.
+  function marquer(mod) {
+    const d = globalThis.document?.getElementById('jeu')?.dataset, etat = mod && pour(mod) ? 'oui' : 'non';
+    if (d && d.poste !== etat) d.poste = etat;
+  }
+  B.postePilotage = { actif, pour, marquer, creer, poser, OEIL, INCLINAISON, LACET, CHAMP, RAPPORT_CHAMP, glaces: GLACES, gabarit: { glaces: GLACES },
     triangles: PIECES.reduce((s, p) => s + p.triangles, 0), perles: gouttes ? gouttes.reduce((s, p) => s + p.triangles, 0) : 0 };
 })(globalThis.BITUME = globalThis.BITUME || {});

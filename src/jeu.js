@@ -5126,7 +5126,7 @@
     else if (ANCRAGES_CAMERAS[vue]) cam = cameraEmbarquee(ps, suivie.etat, vue);
     else if (psPiste) cam = cameraPoursuite(S, psPiste, ETAT_SUIVI_PILOTE, dtImage, 'poursuite-proche');
     else cam = vue === 'cockpit' ? cameraCockpit(S, ps, suivie.etat, S.tRendu, dtImage, S.modeles[suivie.id]) : cameraPoursuite(S, ps, suivie.etat, dtImage, vue);
-    { const enPoste = vue === 'cockpit' && postePour(S.modeles[suivie.id]) ? 'oui' : 'non', d = $('jeu')?.dataset; if (d && d.poste !== enPoste) d.poste = enPoste; }
+    if (B.postePilotage) B.postePilotage.marquer(vue === 'cockpit' ? S.modeles[suivie.id] : null);
     S.poseSuivie = ps;
     if (B.cameraTransition && S.camTransition && S.camTransition.actif && VUES_COURSE.includes(vue) && !S.regardArriere && !S.reference && S.type !== 'demo') {
       cam = B.cameraTransition.appliquer(S.camTransition, cam, dtImage, { solY: ps.y, carPos: [ps.x, ps.y, ps.z], carCap: ps.cap });

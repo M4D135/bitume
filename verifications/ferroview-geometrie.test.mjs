@@ -121,7 +121,7 @@ verifier('un parcours ouvert conserve son arrivée et le même budget de sommets
 verifier('enregistrement idempotent et nombre de sommets compatible avec updateShape', () => {
   const formes = new Map(), registre = { forme(nom, triangles) { assert.ok(!formes.has(nom)); formes.set(nom, triangles); } };
   assert.equal(G.enregistrer(registre), true); assert.equal(G.enregistrer(registre), false);
-  assert.equal(formes.size, G.PANNEAUX + 5);
+  assert.equal(formes.size, G.PANNEAUX * 2 + 5);
   const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
   for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
 });
@@ -145,7 +145,7 @@ verifier('la scène ne crée pas de séance et prouve le dessin après draw ; le
   delete racine.dataset.fvRendu;
   assert.equal(scene.frame({ renderer, ecran: 'pause', mode: 'overlay', objets, camera }), true);
   assert.equal(scene.stats().framesOverlay, 0); assert.equal(racine.dataset.fvRendu, undefined);
-  assert.equal(objets.length, 2); scene.confirmer(renderer, { mode: 'overlay' });
+  assert.deepEqual(objets.map(o => o.fvPartie), ['bord', 'filet', 'ombre', 'ombre', 'ombre', 'face']); scene.confirmer(renderer, { mode: 'overlay' });
   assert.equal(scene.stats().framesOverlay, 1); assert.equal(racine.dataset.fvRendu, 'pret');
   scene.detruire(); assert.equal(scene.stats().actif, false); assert.equal(racine.dataset.fvRendu, undefined);
 });
@@ -170,7 +170,11 @@ verifier('fonds, supports et contrôles ne se recouvrent pas en profondeur ; la 
   const scene = B.ferroviewScene.installer({ actif: true, contours: () => panneaux });
   const objets = []; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
   const profondeur = o => G.projeter(o.p, camera, { width: 1672, height: 941 })[2];
-  assert.ok(profondeur(objets[1]) > profondeur(objets[3]) && profondeur(objets[3]) > profondeur(objets[5]));
+  const piece = (id, partie) => objets.find(o => o.fvVolume === id && o.fvPartie === partie);
+  assert.ok(profondeur(piece('fond', 'face')) > profondeur(piece('support', 'face')) && profondeur(piece('support', 'face')) > profondeur(piece('bouton', 'face')));
+  // Une ombre reste derrière toutes les pièces de son propre bouton : elle ne peut jamais salir sa face.
+  for (const { id } of panneaux) for (const o of objets.filter(o => o.fvVolume === id && o.fvPartie === 'ombre'))
+    for (const partie of ['face', 'bord']) assert.ok(profondeur(o) > profondeur(piece(id, partie)), `${id} : ombre devant ${partie}`);
   const debut = G.projeter(objets.at(-1).p, camera, { width: 1672, height: 941 });
   valeur.value = '120'; objets.length = 0; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
   const fin = G.projeter(objets.at(-1).p, camera, { width: 1672, height: 941 });
@@ -211,7 +215,7 @@ verifier('le bord neutre garde au moins un pixel autour des onglets excentrés, 
     const scene = B.ferroviewScene.installer({ actif: true, contours: () => panneaux });
     assert.equal(scene.frame({ renderer, mode, ecran: mode === 'menu' ? 'titre' : 'pause', camera, objets }), true);
     for (let i = 0; i < panneaux.length; i++) {
-      const bord = objets[i * 2], face = objets[i * 2 + 1], exterieur = enveloppe(bord), interieur = enveloppe(face);
+      const [bord, face] = ['bord', 'face'].map(partie => objets.find(o => o.fvVolume === panneaux[i].id && o.fvPartie === partie)), exterieur = enveloppe(bord), interieur = enveloppe(face);
       assert.ok(G.projeter(bord.p, camera, vue)[2] > G.projeter(face.p, camera, vue)[2], 'la coque reste derrière la face');
       for (const p of interieur) for (let j = 0; j < exterieur.length; j++) {
         const a = exterieur[j], b = exterieur[(j + 1) % exterieur.length];
@@ -221,6 +225,25 @@ verifier('le bord neutre garde au moins un pixel autour des onglets excentrés, 
     }
     scene.detruire();
   }
+});
+
+verifier('une plaque épaisse montre son dessous : il dépasse en bas de la valeur demandée, jamais en haut, et reste derrière', () => {
+  const formes = new Map(), vue = { width: 1672, height: 941 }, camera = { pos: [0, 0, 0], fov: 35 }, objets = [];
+  const p = { id: 'solo', type: 'ribbon', x: 40, y: 300, width: 460, height: 160, depth: 28, dessous: 52 };
+  const renderer = { stats: {}, updateShape(nom, sommets) { formes.set(nom, sommets); } };
+  const scene = B.ferroviewScene.installer({ actif: true, contours: () => [p, { ...p, id: 'plat', y: 620, dessous: 0 }] });
+  scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets });
+  const piece = (id, partie) => objets.find(o => o.fvVolume === id && o.fvPartie === partie);
+  assert.equal(piece('plat', 'dessous'), undefined);
+  const axes = G.axes(camera), matrice = [axes.right, axes.up, axes.forward.map(v => -v)];
+  const ecran = objet => { const s = formes.get(objet.shape), q = [];
+    for (let i = 0; i < s.length; i += 6) q.push(G.projeter(transformer(matrice, objet.s.map((e, k) => e * s[i + k])).map((v, k) => v + objet.p[k]), camera, vue));
+    return q; };
+  const face = ecran(piece('solo', 'face')), dessous = ecran(piece('solo', 'dessous')), y = q => q.map(v => v[1]);
+  assert.ok(Math.abs(Math.max(...y(dessous)) - (p.y + p.height + 52)) < 1.5, 'la paroi descend de 52 pixels');
+  assert.ok(Math.min(...y(dessous)) >= p.y - 1 && Math.min(...y(dessous)) >= Math.min(...y(face)) - 2, 'rien ne dépasse en haut');
+  assert.ok(Math.min(...dessous.map(v => v[2])) > Math.min(...face.map(v => v[2])), 'la paroi reste derrière la face');
+  scene.detruire();
 });
 
 verifier('sélection et focus éclairent le label ou la commande, jamais leurs panneaux parents', () => {
@@ -363,7 +386,7 @@ verifier('conditions réelles : saison, nuit, mouillage et précipitations déte
   const avant = globalThis.matchMedia; globalThis.matchMedia = () => ({ matches: true });
   const images = [], mondes = [], renderer = { stats: {}, updateShape() {}, setNappes() {}, setLots() {}, resize() {},
     setWorld(objets, _, ambiance) { mondes.push({ ambiance: structuredClone(ambiance), sol: objets[0]?.color.slice() }); },
-    draw(camera, objets, fx) { images.push({ fx: structuredClone(fx), pluie: objets.filter(o => o.fx).map(o => ({ p: o.p.slice(), s: o.s.slice(), shape: o.shape })) }); } };
+    draw(camera, objets, fx) { images.push({ fx: structuredClone(fx), pluie: objets.filter(o => o.fx && !o.fvPartie).map(o => ({ p: o.p.slice(), s: o.s.slice(), shape: o.shape })) }); } };
   const scene = B.ferroviewScene.installer({ actif: true, contours: () => [{ id: 'p', x: 0, y: 0, width: 300, height: 100 }] });
   const etat = { renderer, ecran: 'preparation', etape: 1, mode: 'menu', temps: 1000, conditions: { saison: 'ete', moment: 'jour', meteo: 'soleil' } };
   try {

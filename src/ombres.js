@@ -21,8 +21,8 @@
   // Caisse de la 312 T5 vue par l'occlusion : ellipsoïde de 4,2 × 0,68 × 1,26 m, centre 10 cm en arrière du milieu
   // des essieux et 38 cm au-dessus du sol (fond plat à 4 cm). Roues : celles de src/voiture.js.
   const CAISSE_X = -.10, CAISSE_Y = .38, DEMI_LONGUEUR = 2.10, DEMI_HAUTEUR = .34, DEMI_LARGEUR = .63;
-  const ROUES_312 = [{ x: 1.35, z: -.85, r: .29, l: .28 }, { x: 1.35, z: .85, r: .29, l: .28 },
-    { x: -1.35, z: -.8075, r: .335, l: .46 }, { x: -1.35, z: .8075, r: .335, l: .46 }];
+  const ROUES_312 = [{ x: 1.35, z: -.85, r: .345, l: .34 }, { x: 1.35, z: .85, r: .345, l: .34 },
+    { x: -1.35, z: -.8075, r: .41, l: .52 }, { x: -1.35, z: .8075, r: .41, l: .52 }];
   // Terme de FERRO : part retirée à l'ambiance, part retirée au soleil, exposant du soleil, marge de portée (m) autour
   // de la demi-longueur. Sans carte d'ombre (Légère), le contact tient aussi lieu d'ombre portée sous la voiture :
   // plus de soleil retiré, sur toute la zone de l'occlusion (exposant 1 : 28 % au bord de la caisse, 13 % à 1 m).

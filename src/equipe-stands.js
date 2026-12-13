@@ -294,7 +294,7 @@
     if(m.role==='extincteur')m.secours={victime:null,t0:0,d0:0,n:0,P:new Float64Array(8),L:new Float64Array(4),longueur:0};
   }
   function rouesService(v) {
-    return B.pneus?.ROUES || rouesDefaut;
+    return B.voiture?.ROUES || B.pneus?.ROUES || rouesDefaut;
   }
   function cadrerCar(eq,v,pose,t) {
     const c=eq.car,f=eq.fBox,e=v?.etat,st=e?.stands;
@@ -363,7 +363,7 @@
   function rouesMobiles(jeu,type,detail,w) {
     const niveau=detail?1:3;
     if(jeu.type===type&&jeu.niveau===niveau&&jeu.roueService===w)return;
-    const source=(B.pneus?.ROUES||rouesDefaut)[w.x>0?0:2],rayon=w.r/source.r,largeur=w.l/source.l;
+    const source=(B.voiture?.ROUES||B.pneus?.ROUES||rouesDefaut)[w.x>0?0:2],rayon=w.r/source.r,largeur=w.l/source.l;
     const roues=B.voiture?.ROUES_FORMES?.[jeu.essieu],jantes=B.voiture?.JANTES_FORMES?.[jeu.essieu];
     const couleur=B.pneus?.lire(type).cercle||ivoire;
     for(const o of jeu.liste){

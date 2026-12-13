@@ -1,7 +1,7 @@
 /* BITUME — géométrie procédurale de l'essai FerroView. Aucun enregistrement au chargement. */
 (function (B) {
   'use strict';
-  const PANNEAUX = 80, CONTOUR = 96, SEGMENTS_TRACE = 192;
+  const PANNEAUX = 80, ARRONDI = 5, JUPE = 7, GALBE = 4.2, CONTOUR = 96, SEGMENTS_TRACE = 192;
   const ILE_SOL = 8192, ILE_TRANCHE = 1024, ILE_ARBRES = 128;
   const PREFIXE = 'bitume-ferroview-';
   const registres = new WeakSet();
@@ -73,6 +73,54 @@
     triangles.push(restants.slice());
     return triangles;
   }
+  // Retour au cube unité de FERRO, sommets et normales ; renvoie le centre et la taille d'origine.
+  function cuber(triangles) {
+    const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
+    for (const t of triangles) for (const p of t.slice(0, 3)) for (let k = 0; k < 3; k++) {
+      minimum[k] = Math.min(minimum[k], p[k]); maximum[k] = Math.max(maximum[k], p[k]);
+    }
+    const centre = minimum.map((v, k) => (v + maximum[k]) / 2), taille = minimum.map((v, k) => maximum[k] - v), points = new Map(), normales = new Map();
+    // Retour au cube FERRO ; les normales changent avec cette normalisation anisotrope.
+    for (const t of triangles) for (let i = 0; i < 6; i++) {
+      const cache = i < 3 ? points : normales;
+      if (!cache.has(t[i])) {
+        const q = t[i].map((v, k) => i < 3 ? (v - centre[k]) / taille[k] : v * taille[k]);
+        cache.set(t[i], i < 3 ? q : q.map(v => v / Math.hypot(...q)));
+      }
+      t[i] = cache.get(t[i]);
+    }
+    return { centre, taille };
+  }
+  // Dessous d'une plaque : le contour balayé vers le bas et vers l'arrière, en quart de rond. La paroi part dans le plan
+  // de la face puis se retourne vers le sol : elle prend la lumière sous l'arête et s'éteint en bas, comme sur les maquettes.
+  function jupe(options = {}) {
+    const largeur = Number(options.width || 300), hauteur = Number(options.height || 80), chute = borne(Number(options.dessous) || 24, 2, 90);
+    if (!(largeur > 0 && hauteur > 0 && Number.isFinite(largeur + hauteur))) throw new RangeError('Dimensions FerroView invalides');
+    const source = options.points || contourArrondi(largeur, hauteur, Number(options.radius) || Math.min(18, hauteur * .24));
+    const pixels = echantillonnerContour(source).map(p => [borne(p[0], 0, largeur) - largeur / 2, hauteur / 2 - borne(p[1], 0, hauteur)]);
+    if (aire(pixels) < 0) pixels.reverse();
+    const projection = options.projection || {}, ratio = Number(projection.ratio) || 0, ox = Number(projection.x) || 0, oy = Number(projection.y) || 0;
+    const profondeur = borne(Number(options.depth) || 12, 3, 28), dehors = pixels.map((_, i) => {
+      const a = pixels[(i + CONTOUR - 1) % CONTOUR], b = pixels[(i + 1) % CONTOUR], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [(b[1] - a[1]) / l, (a[0] - b[0]) / l];
+    });
+    const anneaux = [];
+    for (let k = 0; k <= JUPE; k++) {
+      const angle = k / JUPE * Math.PI / 2, s = Math.sin(angle), c = Math.cos(angle), z = -.5 - .30 * (1 - c);
+      anneaux.push(pixels.map((q, i) => {
+        const x = (q[0] - chute * .10 * s) / largeur, y = (q[1] - chute * s) / hauteur;
+        const n = [dehors[i][0] * s * largeur, dehors[i][1] * s * hauteur, (c + .05) * profondeur], h = Math.hypot(...n);
+        return { p: [x - (x + ox) * ratio * z, y - (y + oy) * ratio * z, z], n: n.map(v => v / h) };
+      }));
+    }
+    const triangles = [];
+    for (let k = 0; k < JUPE; k++) for (let i = 0; i < CONTOUR; i++) {
+      const j = (i + 1) % CONTOUR, a = anneaux[k][i], b = anneaux[k + 1][i], c = anneaux[k + 1][j], d = anneaux[k][j];
+      triangles.push([a.p, b.p, c.p, a.n, b.n, c.n], [a.p, c.p, d.p, a.n, c.n, d.n]);
+    }
+    triangles.cadre = cuber(triangles);
+    return triangles;
+  }
   function ruban(options = {}) {
     const largeur = Number(options.width || options.largeur || 300), hauteur = Number(options.height || options.hauteur || 80);
     if (!(largeur > 0 && hauteur > 0 && Number.isFinite(largeur + hauteur))) throw new RangeError('Dimensions FerroView invalides');
@@ -80,7 +128,7 @@
     const contour = echantillonnerContour(source).map(p => [borne(p[0] / largeur - .5, -.5, .5), borne(.5 - p[1] / hauteur, -.5, .5)]);
     if (aire(contour) < 0) contour.reverse();
     const profondeur = borne(Number(options.depth) || 12, 3, 28);
-    const biseau = Math.min(Number(options.bevel) || profondeur * .18, 6, largeur * .09, hauteur * .09);
+    const biseau = Math.min(Number(options.bevel) || profondeur * .42, 12, largeur * .09, hauteur * .13);
     const tranche = Math.min(profondeur * .32, largeur * .09, hauteur * .09);
     const pixels = contour.map(([x, y]) => [x * largeur, y * hauteur]);
     const dedans = (p, polygone) => {
@@ -119,7 +167,8 @@
     const bombement = (x, y) => .5 - .64 * (x * x + y * y);
     const sommet = ([x, y]) => {
       const z = bombement(x, y), dx = -1.28 * x, dy = -1.28 * y;
-      const n = [-dx, -dy, 1 - ratio * z - ratio * ((x + ox) * dx + (y + oy) * dy)], h = Math.hypot(...n);
+      // La lumière lit une face plus bombée que sa géométrie : clair en haut, sombre en bas, comme sur les maquettes.
+      const n = [-dx * GALBE, -dy * GALBE, 1 - ratio * z - ratio * ((x + ox) * dx + (y + oy) * dy)], h = Math.hypot(...n);
       return { xy: [x, y], p: position(x, y, z), n: n.map(v => v / h) };
     };
     const devant = contourFace.map(sommet), milieux = new Map();
@@ -128,7 +177,23 @@
       if (!milieux.has(cle)) milieux.set(cle, sommet(devant[i].xy.map((v, k) => (v + devant[j].xy[k]) / 2)));
       return milieux.get(cle);
     };
-    const bord = contourBord.map(([x, y]) => position(x, y, bombement(x, y) - .26));
+    // Arête ronde : anneaux d'un quart d'ellipse entre la face et la tranche, à normales lissées. C'est elle qui
+    // accroche la lumière du haut et s'assombrit dessous, comme la fonte usinée des maquettes.
+    const CHUTE = .42, dehorsDe = i => {
+      const a = contourBord[(i + CONTOUR - 1) % CONTOUR], b = contourBord[(i + 1) % CONTOUR];
+      const x = (b[1] - a[1]) * hauteur, y = -(b[0] - a[0]) * largeur, l = Math.hypot(x, y) || 1;
+      return [x / l, y / l];
+    };
+    const anneaux = [];
+    for (let k = 1; k <= ARRONDI; k++) {
+      const angle = k / ARRONDI * Math.PI / 2, u = Math.sin(angle), bas = CHUTE * (1 - Math.cos(angle));
+      anneaux.push(contourFace.map((q, i) => {
+        const x = q[0] + (contourBord[i][0] - q[0]) * u, y = q[1] + (contourBord[i][1] - q[1]) * u, e = dehorsDe(i);
+        const n = [e[0] * Math.sin(angle) * largeur, e[1] * Math.sin(angle) * hauteur, (Math.cos(angle) + .04) * profondeur], h = Math.hypot(...n);
+        return { p: position(x, y, bombement(x, y) - bas), n: n.map(v => v / h) };
+      }));
+    }
+    const bord = anneaux[ARRONDI - 1].map(v => v.p);
     const dos = contour.map(([x, y]) => position(x, y, -.5));
     const triangles = [], faceDevant = (a, b, c) => {
       const t = face(a.p, b.p, c.p), echelle = [largeur, hauteur, profondeur];
@@ -148,23 +213,16 @@
     for (let i = 0; i < CONTOUR; i++) {
       const j = (i + 1) % CONTOUR;
       const m = milieu(i, j).p;
-      triangles.push(face(devant[i].p, bord[i], bord[j]), face(devant[i].p, bord[j], m), face(m, bord[j], devant[j].p),
-        face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
-    }
-    const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
-    for (const t of triangles) for (const p of t.slice(0, 3)) for (let k = 0; k < 3; k++) {
-      minimum[k] = Math.min(minimum[k], p[k]); maximum[k] = Math.max(maximum[k], p[k]);
-    }
-    const centre = minimum.map((v, k) => (v + maximum[k]) / 2), taille = minimum.map((v, k) => maximum[k] - v), points = new Map(), normales = new Map();
-    // Retour au cube FERRO ; les normales changent avec cette normalisation anisotrope.
-    for (const t of triangles) for (let i = 0; i < 6; i++) {
-      const cache = i < 3 ? points : normales;
-      if (!cache.has(t[i])) {
-        const q = t[i].map((v, k) => i < 3 ? (v - centre[k]) / taille[k] : v * taille[k]);
-        cache.set(t[i], i < 3 ? q : q.map(v => v / Math.hypot(...q)));
+      const lisse = (A, B2, C) => { const t = face(A.p, B2.p, C.p); triangles.push([t[0], t[1], t[2], A.n, B2.n, C.n]); };
+      const pi = anneaux[0][i], pj = anneaux[0][j], mil = { p: m, n: devant[i].n };
+      lisse(devant[i], pi, pj); lisse(devant[i], pj, mil); lisse(mil, pj, devant[j]);
+      for (let k = 1; k < ARRONDI; k++) {
+        const a = anneaux[k - 1], b = anneaux[k];
+        lisse(a[i], b[i], b[j]); lisse(a[i], b[j], a[j]);
       }
-      t[i] = cache.get(t[i]);
+      triangles.push(face(bord[i], dos[i], dos[j]), face(bord[i], dos[j], bord[j]));
     }
+    const { centre, taille } = cuber(triangles);
     triangles.cadre = { centre, taille, biseau: biseau * facteur, tranche: tranche * facteur };
     return triangles;
   }
@@ -631,6 +689,9 @@
     if (registres.has(renderer)) return false;
     const forme = ruban();
     for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'panneau-' + i, forme);
+    // Les dessous ont leur propre réserve : seules les plaques épaisses en portent un.
+    const dessous = jupe();
+    for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'dessous-' + i, dessous);
     const t = traceInitiale();
     for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
     const initiale = face([-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5]);
@@ -642,6 +703,6 @@
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, aplatir, axes, cadre, projeter, angles,
+  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
     traceCircuit, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});
