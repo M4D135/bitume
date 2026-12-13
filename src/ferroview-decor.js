@@ -364,8 +364,8 @@
         if (aretes.has(k)) aretes.set(k, null); else aretes.set(k, [a, b]);
       }
     }
-    const libre = largeur * .036, rochers = [];
-    for (let essai = 0; essai < 6400 && arbres.length < 1150 && aires.length; essai++) {
+    const libre = largeur * .042, rochers = [];
+    for (let essai = 0; essai < 6400 && arbres.length < 620 && aires.length; essai++) {
       const x = r() * total; let bas = 0, haut = aires.length - 1;
       while (bas < haut) { const m = bas + haut >> 1; if (aires[m][0] < x) bas = m + 1; else haut = m; }
       const t = aires[bas][1], u = Math.sqrt(r()), v = r();
@@ -378,8 +378,8 @@
         continue;
       }
       if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .40) continue;
-      const h = largeur * (.040 + r() * .030), ton = r(), f = .7 + r() * .6;
-      const pigment = ton < .68 ? [.072, .086, .024] : ton < .90 ? [.160, .138, .034] : [.255, .165, .038];
+      const h = largeur * (.036 + r() * .026), ton = r(), f = .7 + r() * .6;
+      const pigment = ton < .62 ? [.078, .076, .024] : ton < .88 ? [.150, .118, .032] : [.260, .160, .038];
       arbres.push({ p, s: [h * (.95 + r() * .35), h, h * (.95 + r() * .35)], color: pigment.map(c => c * f), conifere: essai % 5 === 0 });
     }
     return { arbres, rochers, pourtour: [...aretes.values()].filter(Boolean) };

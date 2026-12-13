@@ -696,6 +696,7 @@
                 const nom = String(o.shape);
                 if (o.mat === 17.125) o.mat = 17;
                 if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.034, .031, .030];
+                if (/derives-arriere/.test(nom)) o.color = [.46, .018, .010];   // face au soleil rasant, le rouge de caisse virait au rose
                 if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
                 // Vu de trois quarts, le saute-vent fumé se lit comme une coque sombre et brillante.
                 if (/bulle$/.test(nom)) { o.fx = false; o.alpha = 1; o.surfaceVerre = undefined; o.mat = 1.125; o.color = [.030, .026, .023]; }
