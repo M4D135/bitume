@@ -321,19 +321,59 @@ function contient(points, x, y) {
   return dedans;
 }
 
+function sansCroisement(points, nom) {
+  const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const surSegment = (p, a, b) => Math.abs(cote(a, b, p)) < 1e-8 &&
+    p[0] >= Math.min(a[0], b[0]) - 1e-8 && p[0] <= Math.max(a[0], b[0]) + 1e-8 &&
+    p[1] >= Math.min(a[1], b[1]) - 1e-8 && p[1] <= Math.max(a[1], b[1]) + 1e-8;
+  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+    if (j === i + 1 || i === 0 && j === points.length - 1) continue;
+    const a = points[i], b = points[(i + 1) % points.length], c = points[j], d = points[(j + 1) % points.length];
+    const croise = cote(a, b, c) * cote(a, b, d) < 0 && cote(c, d, a) * cote(c, d, b) < 0;
+    assert.equal(croise || surSegment(a, c, d) || surSegment(b, c, d) || surSegment(c, a, b) || surSegment(d, a, b), false,
+      nom + ' : arêtes non voisines ' + i + '/' + j);
+  }
+}
+
+function maillageSain(triangles, nom) {
+  assert.ok(triangles.length > 0);
+  for (const triangle of triangles) {
+    assert.equal(triangle.length, 6);
+    assert.ok(triangle.every(p => p.length === 3 && p.every(Number.isFinite)), nom + ' : maillage fini');
+    const [a, b, c] = triangle, u = b.map((x, k) => x - a[k]), w = c.map((x, k) => x - a[k]);
+    assert.ok(Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) > 1e-12, nom + ' : triangle non dégénéré');
+  }
+}
+
 verifier('la bande unique d’Accueil porte les trois raccords et le pied de Réglages est décoratif', () => {
-  const p = page(), api = UI.installer(p.jeu, { actif: true }); api.update({ ecran: 'titre' });
+  const p = page(), G = globalThis.BITUME.ferroviewGeometrie, api = UI.installer(p.jeu, { actif: true }); api.update({ ecran: 'titre' });
   const arche = p.$('fv-titre-arche');
   arche.rect = { left: -100, top: 148, width: 1640, height: 360, right: 1540, bottom: 508 };
   const bandes = api.panels().filter(v => v.id === 'fv-titre-arche'); assert.equal(bandes.length, 1);
   assert.equal(arche.tagName, 'DIV'); assert.equal(arche.getAttribute('aria-hidden'), 'true');
   assert.equal(arche.hasAttribute('tabindex'), false); assert.equal(arche.hasAttribute('data-fv-contour'), false);
   assert.equal(bandes[0].layer, 0); assert.equal(bandes[0].state.active, false);
-  for (const [x, y] of [[810, 230], [1086, 225], [1308, 244]]) assert.ok(contient(bandes[0].points, x, y), 'fond continu au raccord ' + x + '/' + y);
+  for (const points of [bandes[0].points, G.echantillonnerContour(bandes[0].points)]) {
+    for (const [x, y] of [[810, 230], [1086, 225], [1308, 244]]) assert.ok(contient(points, x, y), 'fond continu au raccord ' + x + '/' + y);
+    for (const [x, y] of [[250, 220], [375, 217]]) assert.equal(contient(points, x, y), false, 'ouverture conservée au-dessus de Solo en ' + x + '/' + y);
+  }
   const pied = p.$('fv-reglages-pied');
   assert.equal(pied.parentElement, p.$('reglages')); assert.equal(pied.getAttribute('aria-hidden'), 'true');
   assert.equal(api.panels().filter(v => v.id === 'fv-reglages-pied').length, 1);
   assert.equal(pied.hasAttribute('tabindex'), false);
+  const entete = p.$('fv-reglages-tete');
+  entete.rect = { left: -70, top: 62, width: 1470, height: 154, right: 1400, bottom: 216 };
+  api.update({ ecran: 'reglages', ongletReglages: 'r-pilotage' });
+  const volumeEntete = api.panels().find(v => v.element === entete);
+  assert.ok(volumeEntete);
+  for (const points of [volumeEntete.points, G.echantillonnerContour(volumeEntete.points)])
+    for (const [x, y] of [[730, 177], [900, 177], [1100, 177]]) assert.ok(contient(points, x, y), 'en-tête Pilotage continu au raccord ' + x + '/' + y);
+  for (const v of [bandes[0], volumeEntete]) {
+    const points = v.points.map(([x, y]) => [x - v.x, y - v.y]);
+    sansCroisement(points, v.id + ' / contour source');
+    sansCroisement(G.echantillonnerContour(points), v.id + ' / contour échantillonné');
+    maillageSain(G.ruban({ width: v.width, height: v.height, points, depth: v.depth, radius: v.radius }), v.id);
+  }
   api.dispose(); assert.equal(p.$('fv-titre-arche'), null); assert.equal(p.$('fv-reglages-pied'), null);
 });
 
@@ -364,19 +404,6 @@ verifier('les sept vrais boutons d’Accueil triangulent sans croisement et cons
   const api = UI.installer(p.jeu, { actif: true }); api.update({ ecran: 'titre', pageTitre: 'solo' });
   const volumes = api.panels().filter(v => [...boutons.values()].includes(v.element));
   assert.equal(volumes.length, 7);
-  const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-  const surSegment = (p, a, b) => Math.abs(cote(a, b, p)) < 1e-8 &&
-    p[0] >= Math.min(a[0], b[0]) - 1e-8 && p[0] <= Math.max(a[0], b[0]) + 1e-8 &&
-    p[1] >= Math.min(a[1], b[1]) - 1e-8 && p[1] <= Math.max(a[1], b[1]) + 1e-8;
-  function sansCroisement(points, nom) {
-    for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
-      if (j === i + 1 || i === 0 && j === points.length - 1) continue;
-      const a = points[i], b = points[(i + 1) % points.length], c = points[j], d = points[(j + 1) % points.length];
-      const croise = cote(a, b, c) * cote(a, b, d) < 0 && cote(c, d, a) * cote(c, d, b) < 0;
-      assert.equal(croise || surSegment(a, c, d) || surSegment(b, c, d) || surSegment(c, a, b) || surSegment(d, a, b), false,
-        nom + ' : arêtes non voisines ' + i + '/' + j);
-    }
-  }
   for (const [nom, bouton] of boutons) {
     const v = volumes.find(v => v.element === bouton), [left, top, width, height] = boites[nom];
     assert.deepEqual(v.rect, { left, top, width, height });
@@ -384,13 +411,7 @@ verifier('les sept vrais boutons d’Accueil triangulent sans croisement et cons
     assert.ok(points.every(p => p.every(Number.isFinite) && p[0] >= -1e-8 && p[0] <= width + 1e-8 && p[1] >= -1e-8 && p[1] <= height + 1e-8), nom + ' : contour dans sa boîte');
     sansCroisement(points, nom + ' / forme');
     const triangles = G.ruban({ width, height, points, depth: v.depth, radius: v.radius });
-    assert.ok(triangles.length > 0);
-    for (const triangle of triangles) {
-      assert.equal(triangle.length, 6);
-      assert.ok(triangle.every(p => p.length === 3 && p.every(Number.isFinite)), nom + ' : maillage fini');
-      const [a, b, c] = triangle, u = b.map((x, k) => x - a[k]), w = c.map((x, k) => x - a[k]);
-      assert.ok(Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) > 1e-12, nom + ' : triangle non dégénéré');
-    }
+    maillageSain(triangles, nom);
     assert.equal(bouton.dataset.fvContour, 'oui');
     const clic = [...bouton.style.getPropertyValue('--fv-contour').matchAll(/(-?[\d.]+)%\s+(-?[\d.]+)%/g)]
       .map(([, x, y]) => [Number(x) * width / 100, Number(y) * height / 100]);

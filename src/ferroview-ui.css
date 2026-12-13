@@ -98,7 +98,7 @@
 #jeu[data-fv-layout="large"] #titre-modes { display: contents; }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade {
   position: absolute; display: flex; align-items: center; padding: 0; gap: 0; overflow: visible;
-  min-width: 0; margin: 0; width: auto; font: italic 500 44px/1.05 var(--fv-interface);
+  min-width: 0; margin: 0; width: auto; font: italic 600 44px/1.05 var(--fv-interface);
   transform: none; animation: none; isolation: auto;
 }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade::before,
@@ -115,7 +115,7 @@
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 270px; width: 535px; padding-bottom: 39px; font-size: 50px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto {
   position: absolute; left: 150px; top: 90px; width: 63px; height: 60px; margin: 0; transform: rotate(-5deg) skewX(-10deg); transform-origin: center;
-  background: none; border: 0; border-radius: 0; box-shadow: none; filter: none; opacity: 1;
+  color: inherit; background: none; border: 0; border-radius: 0; box-shadow: none; filter: none; opacity: 1;
 }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto::before,
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto::after { display: none; }
@@ -130,10 +130,10 @@
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] { left: 1076px; top: 176px; width: 242px; height: 94px; font-size: 35px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] { left: 1299px; top: 202px; width: 240px; height: 100px; font-size: 28px; }
 /* Les mots suivent la courbe, sans transformer les boîtes utilisées par FERRO. */
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] .mode-libelle { transform: rotate(-7deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] .mode-libelle { transform: rotate(-3deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] .mode-libelle { transform: rotate(2deg); }
-#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] .mode-libelle { transform: rotate(7deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="course"] .mode-libelle { transform: translateY(-7px) rotate(-7deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="championnat"] .mode-libelle { transform: translateY(-4px) rotate(-3deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="chrono"] .mode-libelle { transform: translateY(-12px) rotate(2deg); }
+#jeu[data-fv-layout="large"] #titre-modes [data-aller="sans-fin"] .mode-libelle { transform: translateY(-8px) rotate(7deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="duo"] { left: 528px; top: 344px; width: 360px; height: 110px; font-size: 37px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="enligne"] { left: 872px; top: 330px; width: 330px; height: 110px; font-size: 37px; }
 
@@ -323,8 +323,8 @@
 #jeu[data-fv-layout="large"] #reglages .onglets-menu { display: contents; }
 #jeu[data-fv-layout="large"] #reglages .entete h2 { position: absolute; left: 115px; top: 105px; margin: 0; color: var(--fv-creme); font: italic 800 58px/1 Arial,sans-serif; letter-spacing: -1.5px; }
 #jeu[data-fv-layout="large"] #reglages .entete .sous { display: block; position: absolute; left: 343px; top: 879px; margin: 0; font: 20px/1.2 var(--fv-interface); color: var(--fv-texte); }
-#jeu[data-fv-layout="large"] #r-retour { position: absolute; left: 55px; top: 857px; width: 249px; height: 65px; padding: 0; text-align: left; font-size: 53px; background: none; border: 0; }
-#jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 500 40px/1 var(--fv-interface); }
+#jeu[data-fv-layout="large"] #r-retour { position: absolute; left: 60px; top: 844px; width: 249px; height: 65px; padding: 0; text-align: left; font-size: 53px; background: none; border: 0; }
+#jeu[data-fv-layout="large"] #r-retour::after { content: 'Retour'; margin-left: 24px; font: italic 600 40px/1 var(--fv-interface); }
 #jeu[data-fv-layout="large"] #reglages [data-menu-tab] { position: absolute; margin: 0; padding: 0 20px; font: italic 500 35px/1 var(--fv-interface); text-align: center; z-index: 3; }
 #jeu[data-fv-layout="large"] #onglet-r-image { left: 518px; top: 73px; width: 231px; height: 85px; }
 #jeu[data-fv-layout="large"] #onglet-r-pilotage { left: 725px; top: 61px; width: 258px; height: 82px; }
@@ -356,7 +356,7 @@
 #jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage label span { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; height: 100%; padding: 0 10px; margin: 0; border: 0; background: none; color: var(--fv-texte); font: italic 500 29px/1 var(--fv-interface); box-shadow: none; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-choix-pilotage input:checked + span { color: #fff5e9; font-weight: 500; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera { display: block; position: absolute; left: 122px; top: 488px; width: 965px; padding: 0; margin: 0; border: 0; background: none; }
-#jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend { position: absolute; top: 0; left: 74px; padding: 0; margin: 0; font: italic 500 39px/1 var(--fv-interface); text-transform: none; letter-spacing: 0; color: var(--fv-texte); }
+#jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend { position: absolute; top: 0; left: 74px; padding: 0; margin: 0; font: italic 600 39px/1 var(--fv-interface); text-transform: none; letter-spacing: 0; color: var(--fv-texte); }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera legend .fv-icone { left: -99px; top: 0; width: 73px; height: 48px; padding-right: 17px; border-right: 2px solid #f9ad44; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera label { position: absolute; left: 0; width: 961px; height: 60px; display: grid; grid-template-columns: 288px 538px 108px; column-gap: 18px; align-items: center; margin: 0; padding: 0; font: 500 28px/1.2 var(--fv-interface); text-transform: none; letter-spacing: -.6px; color: var(--fv-texte); cursor: default; }
 #jeu[data-fv-layout="large"] #r-pilotage .fv-camera label:nth-of-type(1) { top: 79px; }
