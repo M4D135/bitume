@@ -469,20 +469,54 @@
       liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axesVoile.forward[k] * .9), s: [3, 2, .01], r: geometrie.angles([axesVoile.right, axesVoile.up, axesVoile.forward.map(v => -v)]),
         fx: true, alpha: .56, color: [.030, .022, .017], emissive: .4, fog: 0, outdoor: true });
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.060, .066, .022]], ['tranche', 17, [.125, .098, .078]]])
+        for (const [partie, mat, color] of [['sol', 25, [.088, .090, .030]], ['tranche', 17, [.125, .098, .078]]])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
         const sapin = B.ferroviewDecor?.sapin;
         if (sapin && B.ferroviewDecor.boiser) {
           const l = Math.max(miniature.bornes[1][0] - miniature.bornes[0][0], miniature.bornes[1][2] - miniature.bornes[0][2]);
           const foret = sourceMiniature.foretFerroview ??= B.ferroviewDecor.boiser(miniature.sol, miniature.points || trace.points, l);
           const angles = geometrie.angles(rotation), place = q => { const d = appliquer(rotation, q); return position.map((x, k) => x + d[k] * echelle); };
-          for (const a of foret.arbres) liste.push({ shape: 'ferroview-decor-sapin', p: place(a.p.map((v, k) => v + sapin.p[k] * a.s[k])),
-            s: sapin.s.map((v, k) => v * a.s[k] * echelle), r: angles, mat: 27, color: a.color, overlay: true, outdoor: true, surface: 'object' });
+          const feuillu = B.ferroviewDecor.maillage?.('arbre-ile') || sapin, rocher = B.ferroviewDecor.maillage?.('rocher');
+          for (const a of foret.arbres) { const m = a.conifere ? sapin : feuillu;
+            liste.push({ shape: 'ferroview-decor-' + (m === sapin ? 'sapin' : 'arbre-ile'), p: place(a.p.map((v, k) => v + m.p[k] * a.s[k])),
+              s: m.s.map((v, k) => v * a.s[k] * echelle), r: angles, mat: 27, color: a.color, overlay: true, outdoor: true, surface: 'object' }); }
+          if (rocher) for (const a of foret.rochers || []) {
+            const tourne = euler(0, a.cap, 0), c = appliquer(tourne, rocher.p.map((v, k) => v * a.s[k]));
+            liste.push({ shape: 'ferroview-decor-rocher', p: place(a.p.map((v, k) => v + c[k])), s: rocher.s.map((v, k) => v * a.s[k] * echelle),
+              r: geometrie.angles(matriceFois(rotation, tourne)), mat: 23, color: a.color, overlay: true, outdoor: true, surface: 'object' });
+          }
+          // Vibreurs rouge et blanc à l'extérieur des virages, et la monoplace rouge en piste, comme sur la maquette.
+          const trajet = miniature.points || trace.points, demi = (sourceMiniature.presentation?.stats?.largeurChaussee || l * .033) / 2;
+          const bloc = (centre, axe, taille, color, mat = 17, shape = 'box') => {
+            const n = Math.hypot(...axe) || 1, x = axe.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
+            const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+            liste.push({ shape, p: place(centre), s: taille.map(v => v * echelle), r: geometrie.angles((shape === 'cylinder' ? [x, z, y.map(v => -v)] : [x, y, z]).map(q => appliquer(rotation, q))),
+              mat, color, overlay: true, outdoor: true, surface: 'object' });
+          };
+          for (let i = 1; i < trajet.length - 1; i++) {
+            const a = trajet[i - 1], b = trajet[i], c = trajet[i + 1], u = [b[0] - a[0], b[2] - a[2]], w = [c[0] - b[0], c[2] - b[2]];
+            const virage = Math.atan2(u[0] * w[1] - u[1] * w[0], u[0] * w[0] + u[1] * w[1]), longueur = Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]);
+            if (Math.abs(virage) < .045 || !(longueur > 0)) continue;
+            const dehors = Math.sign(virage), axe = c.map((v, k) => v - b[k]), h = Math.hypot(axe[0], axe[2]) || 1, morceaux = Math.max(2, Math.round(longueur / (l * .011)));
+            for (let j = 0; j < morceaux; j++) {
+              const t = (j + .5) / morceaux, o = demi * .90 * dehors;
+              bloc([b[0] + axe[0] * t + axe[2] / h * o, b[1] + axe[1] * t + l * .0012, b[2] + axe[2] * t - axe[0] / h * o], axe,
+                [longueur / morceaux, l * .0016, demi * .26], (i + j) % 2 ? [.50, .045, .028] : [.62, .56, .48]);
+            }
+          }
+          const n0 = Math.floor(trajet.length * .62), a0 = trajet[n0], b0 = trajet[n0 + 1];
+          if (a0 && b0) {
+            const axe = b0.map((v, k) => v - a0[k]), n = Math.hypot(...axe) || 1, x = axe.map(v => v / n), m = Math.hypot(x[0], x[2]) || 1, z = [x[2] / m, 0, -x[0] / m], k = demi * 1.9;
+            const ici = (av, h, cote) => a0.map((v, i) => v + (x[i] * av + z[i] * cote) * k + (i === 1 ? h * k + l * .0012 : 0)), rouge = [.62, .035, .020], blanc = [.60, .56, .50], noir = [.030, .028, .027];
+            bloc(ici(0, .16, 0), x, [k * .95, k * .18, k * .22], rouge); bloc(ici(.52, .12, 0), x, [k * .34, k * .10, k * .13], blanc);
+            bloc(ici(.68, .07, 0), x, [k * .10, k * .025, k * .62], blanc); bloc(ici(-.56, .34, 0), x, [k * .14, k * .05, k * .52], rouge); bloc(ici(-.10, .27, 0), x, [k * .16, k * .12, k * .12], noir);
+            for (const [av, cote, r] of [[.40, -.26, .20], [.40, .26, .20], [-.40, -.27, .25], [-.40, .27, .25]]) bloc(ici(av, r * .5, cote), x, [k * r, k * .17, k * r], noir, 7, 'cylinder');
+          }
           for (const [a, b] of foret.pourtour) {
             const d = b.map((v, k) => v - a[k]), n = Math.hypot(...d) || 1, x = d.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
             const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
             liste.push({ shape: 'box', p: place(a.map((v, k) => (v + b[k]) / 2)), s: [n * 1.04 * echelle, l * .0032 * echelle, l * .0042 * echelle],
-              r: geometrie.angles([x, y, z].map(q => appliquer(rotation, q))), mat: 0, color: COULEURS.ambre, emissive: 1.5, overlay: true, outdoor: true, surface: 'object' });
+              r: geometrie.angles([x, y, z].map(q => appliquer(rotation, q))), mat: 17, color: [.235, .150, .085], emissive: .10, overlay: true, outdoor: true, surface: 'object' });
           }
         } else for (const arbre of miniature.arbres) {
           const offset = appliquer(rotation, arbre.p), matrice = matriceFois(rotation, euler(...arbre.r));
@@ -490,8 +524,9 @@
             mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
         }
       }
-      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 22, [.64, .48, .27]], ['route', 21, [.135, .125, .105]]]) {
-        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 0, COULEURS.ambre], ['route', 21, [.135, .125, .112]]]) {
+        liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color,
+          emissive: partie === 'bordures' ? 1.1 : 0, overlay: true, outdoor: true, surface: 'object' });   // fil de lumière au bord de la route
       }
     }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {

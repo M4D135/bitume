@@ -10,7 +10,7 @@
   const BUDGET = Object.freeze({
     arbres: 176, prochesHigh: 12, prochesMedium: 8, feuillusLointains: 84, coniferesLointains: 8, sousBois: 64,
     objetsArbres: 372, trianglesArbres: 448276, sectionsRoute: SEGMENTS,
-    poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 4, objets: 980,
+    poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 6, objets: 980,
     trianglesDecor: 114228, trianglesTotal: 562504, nappes: 6, trianglesNappes: 108904
   });
   // Début d'automne de la maquette d'Accueil : verts profonds dorés par le contre-jour, sans rouge.
@@ -99,6 +99,39 @@
     }
     return faces;
   }
+  function arbreIle() {
+    // Feuillu de maquette : un fût et vingt-huit bouquets de feuilles épars, dont les normales partent du cœur du houppier.
+    const r = hasard(0xA4B2E), faces = [], coeur = [0, .62, 0];
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * .4, b = a + Math.PI * .4, p = (t, y, q) => [Math.cos(t) * q, y, Math.sin(t) * q];
+      quad(faces, p(a, 0, .026), p(b, 0, .026), p(b, .5, .014), p(a, .5, .014));
+    }
+    for (let i = 0; i < 28; i++) {
+      const y = (i + .5) / 28, a = i * 2.39996 + r() * .5, large = .30 * Math.sin(Math.PI * Math.min(1, .16 + y * .86)) ** .7, e = large * (.45 + .50 * r());
+      const c = [Math.cos(a) * e, .30 + y * .64, Math.sin(a) * e], t = .075 + r() * .045;
+      for (let j = 0; j < 16; j++) {
+        const q = () => c.map(v => v + (r() - .5) * 2 * t), tri = [q(), q(), q()], n = unite(moins(tri[0].map((v, k) => (v + tri[1][k] + tri[2][k]) / 3), coeur));
+        n[1] += .35; const haut = unite(n);
+        const brut = croix(moins(tri[1], tri[0]), moins(tri[2], tri[0])), envers = produit(brut, haut) < 0;
+        if (Math.hypot(...brut) < 1e-6) continue;
+        // Entre le plan de la feuille et le rayon du houppier : une masse ronde, où chaque feuille se distingue encore.
+        const plan = unite(brut).map(v => envers ? -v : v), normale = unite(plan.map((v, k) => v * .75 + haut[k]));
+        faces.push([...(envers ? [tri[0], tri[2], tri[1]] : tri), normale, normale, normale]);
+      }
+    }
+    return faces;
+  }
+  function rocher() {
+    // Bloc calcaire à facettes franches, posé sur y = 0, large de 1.
+    const r = hasard(0x20C5), faces = [], anneaux = [[-.05, .46], [.20, .50], [.42, .36], [.56, .14]], n = 7;
+    const points = anneaux.map(([y, q], i) => Array.from({ length: n }, (_, j) => {
+      const a = (j + i * .5) / n * Math.PI * 2, k = q * (.78 + r() * .44); return [Math.cos(a) * k, y + (r() - .5) * .09, Math.sin(a) * k * .8];
+    }));
+    for (let i = 0; i < points.length - 1; i++) for (let j = 0; j < n; j++) { const k = (j + 1) % n;
+      triangle(faces, points[i][j], points[i + 1][j], points[i][k]); triangle(faces, points[i][k], points[i + 1][j], points[i + 1][k]); }
+    for (let j = 0; j < n; j++) triangle(faces, points[3][j], [0, .60, 0], points[3][(j + 1) % n]);
+    return faces;
+  }
   function touffe() {
     // Vingt-deux brins courbes, effilés, à double face : l'herbe haute du premier plan des maquettes.
     const r = hasard(0x6A55), faces = [];
@@ -130,7 +163,7 @@
     }
     if (B.poste) pieces = construirePieces();
     if (pieces) glissiere.length = 0;
-    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), feuille: limbeTombe(), touffe: touffe(), sapin: sapin() })
+    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), feuille: limbeTombe(), touffe: touffe(), sapin: sapin(), 'arbre-ile': arbreIle(), rocher: rocher() })
       .map(([nom, faces]) => [nom, normaliser(faces)]));
   }
   // Pièces des maquettes (src/poste) : glissière à trois lames, vibreur usé sur béton, tapis d'herbe et feuilles mortes.
@@ -331,20 +364,25 @@
         if (aretes.has(k)) aretes.set(k, null); else aretes.set(k, [a, b]);
       }
     }
-    const libre = largeur * .030;
-    for (let essai = 0; essai < 6400 && arbres.length < 1900 && aires.length; essai++) {
+    const libre = largeur * .036, rochers = [];
+    for (let essai = 0; essai < 6400 && arbres.length < 1150 && aires.length; essai++) {
       const x = r() * total; let bas = 0, haut = aires.length - 1;
       while (bas < haut) { const m = bas + haut >> 1; if (aires[m][0] < x) bas = m + 1; else haut = m; }
       const t = aires[bas][1], u = Math.sqrt(r()), v = r();
       const p = t[0].map((q, k) => q * (1 - u) + t[1][k] * u * (1 - v) + t[2][k] * u * v);
       let proche = Infinity;
       for (const q of points) { const d = Math.hypot(p[0] - q[0], p[2] - q[2]); if (d < proche) proche = d; }
-      if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .30) continue;
-      const h = largeur * (.020 + r() * .024), ton = r(), f = .7 + r() * .6;
-      const pigment = ton < .62 ? [.120, .132, .040] : ton < .86 ? [.270, .205, .055] : [.36, .215, .055];
-      arbres.push({ p, s: [h * (.95 + r() * .35), h, h * (.95 + r() * .35)], color: pigment.map(c => c * f) });
+      if (proche >= libre * .86 && proche < libre * 2.1 && rochers.length < 150 && bruit(p[0] / largeur * 7 + 31, p[2] / largeur * 7 - 12) > .70) {
+        const g = largeur * (.010 + r() * .020), f = .75 + r() * .5;
+        rochers.push({ p: [p[0], p[1] - g * .10, p[2]], s: [g, g * (.7 + r() * .6), g], cap: r() * Math.PI * 2, color: [.150, .122, .088].map(c => c * f) });
+        continue;
+      }
+      if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .40) continue;
+      const h = largeur * (.040 + r() * .030), ton = r(), f = .7 + r() * .6;
+      const pigment = ton < .68 ? [.072, .086, .024] : ton < .90 ? [.160, .138, .034] : [.255, .165, .038];
+      arbres.push({ p, s: [h * (.95 + r() * .35), h, h * (.95 + r() * .35)], color: pigment.map(c => c * f), conifere: essai % 5 === 0 });
     }
-    return { arbres, pourtour: [...aretes.values()].filter(Boolean) };
+    return { arbres, rochers, pourtour: [...aretes.values()].filter(Boolean) };
   }
   // Nappes du sol : même format et mêmes matières que la route de course (asphalte cuit 21.125, terre 25.125), donc le même
   // grain. Les taches de soleil filtré par les feuilles sont portées par le pigment, étirées dans l'axe du soleil.
@@ -435,5 +473,5 @@
       outdoorZones: [{ x: 0, z: -30, w: 340, d: 340 }]
     };
   }
-  B.ferroviewDecor = { construire, nappes, boiser, get sapin() { return maillages?.sapin; }, enregistrer, teinte, ambiance, BUDGET };
+  B.ferroviewDecor = { construire, nappes, boiser, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
 })(globalThis.BITUME = globalThis.BITUME || {});

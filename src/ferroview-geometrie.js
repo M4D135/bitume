@@ -515,7 +515,7 @@
     const altitude = haut - bas > 1e-7 ? borne(largeur * .11 / (haut - bas), 1, 10) : 1;
     for (const p of sommets.values()) p[1] *= altitude;
     const points = trace.points.map(p => p.map((v, k) => v * ile.reductionTrace * (k === 1 ? altitude : 1)));
-    const demiRoute = Math.max(trace.demiRoute * ile.reductionTrace, largeur * .0105), demiBord = demiRoute * 1.21;
+    const demiRoute = Math.max(trace.demiRoute * ile.reductionTrace, largeur * .0150), demiBord = demiRoute * 1.21;
     const pres = (p, a, b) => {
       const dx = b[0] - a[0], dz = b[2] - a[2], t = borne(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
       return { d: Math.hypot(p[0] - a[0] - dx * t, p[2] - a[2] - dz * t), y: a[1] + (b[1] - a[1]) * t };
@@ -618,7 +618,7 @@
       const distance = procheRoute(a.p).d, libre = distance - demiBord - largeur * .0015;
       const facteur = Math.min(facteurArbres, Math.max(0, libre) * .92 / Math.max(1e-9, rayon));
       const h = a.s[1] * facteur;
-      if (h < largeur * .024) continue;
+      if (h < largeur * .019) continue;
       candidats.push({ groupe, mesures, y, facteur, h, rayon: rayon * facteur, distance,
         triangles: mesures.every(m => m.triangles !== null) ? mesures.reduce((n, m) => n + m.triangles, 0) : null,
         voisin: Infinity, choisi: false });
