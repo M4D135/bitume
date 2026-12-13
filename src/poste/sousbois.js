@@ -236,15 +236,28 @@
             const x = p[0]+caF*portee*t, z = p[2]+saF*portee*t;
             return [x, Math.max(sol(x,z)+.014, p[1]+.018+hauteur*Math.sin(t*PI*.85)), z];
           };
-          const chemin = [0,.23,.47,.70,.9,1].map(pt);
-          bois(lot('fougeres',teinte), chemin, [.0027,.0025,.0021,.0016,.001,.00045], niveau ? 5 : 4);
+          const etapes = niveau === 2 ? [0,.125,.25,.375,.5,.625,.75,.875,1] : [0,.23,.47,.70,.9,1];
+          bois(lot('fougeres',teinte), etapes.map(pt), etapes.map(t => .0027*(1-t)+.00045*t), niveau ? 5 : 4);
           const pennes = [6,8,11][niveau];
           for (let j = 1; j <= pennes; j++) for (const sens of [-1,1]) {
             const t = .13 + j/(pennes+1)*.79 + (sens > 0 ? .013 : 0), depart = pt(t);
             const taille = Math.min(portee*.26, rayon-portee*t) * Math.pow(Math.sin(PI*t), .7);
-            const az = a+sens*(1.15-.38*t), largeurPenne = taille*(.22+r()*.07);
-            feuille(lot('fougeres',(teinte+(j%5 === 0 ? 1 : 0))%4), depart, az, taille,
-              largeurPenne, -.16-t*.18, sens*.24, -.1, false, niveau === 2 ? 1 : 0);
+            const az = a+sens*(1.15-.38*t), largeurPenne = taille*(.22+r()*.07), pente = -.16-t*.18;
+            const limbes = lot('fougeres',(teinte+(j%5 === 0 ? 1 : 0))%4);
+            feuille(limbes, depart, az, taille, niveau === 2 ? largeurPenne*.3 : largeurPenne,
+              pente, sens*.24, -.1, false, 0);
+            // Pennes composées : le vide entre les petites pinnules fait la silhouette
+            // découpée d'une fougère, au lieu de grandes feuilles de palmier pleines.
+            if (niveau === 2) for (let k = 0; k < 5; k++) for (const main of [-1,1]) {
+              const s = .17+k*.15+(main > 0 ? .022 : 0), cp = Math.cos(pente), sp = Math.sin(pente);
+              const D = [Math.cos(az)*cp,sp,Math.sin(az)*cp], U = [-Math.sin(az),0,Math.cos(az)];
+              const base = plus(depart,fois(D,taille*s));
+              base[1] -= .1*taille*s*s;
+              const lobe = taille*.25*Math.pow(Math.sin(PI*s),.7), avance = taille*.08;
+              const pointe = plus(base,plus(fois(U,main*lobe),fois(D,avance)));
+              pointe[1] -= lobe*.18;
+              face(limbes,base,plus(base,fois(D,taille*.095)),pointe,true);
+            }
           }
         }
       }

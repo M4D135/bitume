@@ -237,8 +237,8 @@ verifier('configuration par défaut : six familles présentes et coût borné', 
   const pieces = creer();
   for (const famille of ['humus', 'feuilles', 'fougeres', 'buissons', 'tiges', 'branches'])
     assert.ok(pieces.some(p => p.nom.includes(famille) && p.tri.length), `famille absente : ${famille}`);
-  // Marge pour les contours irréguliers ajoutés après la deuxième comparaison visuelle.
-  assert.ok(total(pieces) < 450000, `budget inattendu : ${total(pieces)} triangles`);
+  // Tuile par défaut : contours irréguliers et pinnules ajoutés après les gros plans.
+  assert.ok(total(pieces) < 550000, `budget inattendu : ${total(pieces)} triangles`);
   verifierMaillage(pieces);
   console.log(`    Défaut : ${pieces.length} pièces, ${total(pieces)} triangles.`);
 });
