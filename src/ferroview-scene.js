@@ -770,21 +770,33 @@
             liste.push(...rameaux.objets);
           }
           if (!circuitVisible) {
+            // Accueil : la voiture est posée d'après les trois pneus visibles de la maquette 01. Conditions garde sa propre pose.
+            const pose = conditionsVisibles ? [0, 0, 0] : [.08, -.11, .006];
+            if (pose[0] !== etatVoiture.p[0]) { [etatVoiture.p[0], etatVoiture.p[2], etatVoiture.cap] = pose; voiture.length = 0; modele = null; }
             if (!modele && B.voiture) {
               // La carrosserie et ses matériaux restent ceux de Fusée. La
               // livrée ne demande que les pigments : coque claire, plaques rouges.
               modele = B.voiture.modele({ couleur: [.84, .055, .030], seconde: [.66, .625, .575], casque: [.90, .91, .92], combinaison: [.84, .075, .025], pneus: 'slicks', robe: 'exposition' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
+              // Rétroviseurs plus menus de la maquette : chaque côté se réduit d'un bloc autour de son pied, sans se désassembler.
+              for (const cote of [-1, 1]) {
+                const pieces = voiture.filter(o => /retro/.test(String(o.shape)) && Math.sign(o.p[2] - etatVoiture.p[2]) === cote && Math.abs(o.p[2] - etatVoiture.p[2]) > .1);
+                const bord = k => pieces.map(o => o.p[k] - cote * (k === 2 ? 1 : 0) * Math.abs(o.s[k]) / 2), z = cote * Math.min(...bord(2).map(v => v * cote)), y = Math.min(...pieces.map(o => o.p[1]));
+                for (const o of pieces) { o.p = [o.p[0], y + (o.p[1] - y) * .74, z + (o.p[2] - z) * .74]; o.s = o.s.map(v => v * .74); }
+              }
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
               for (const o of voiture) {
                 const nom = String(o.shape);
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
-                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.056, .060, .068];
+                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.082, .070, .060];   // gomme chauffée par le soir, comme sur la maquette
+                if (/bitume-arceau/.test(nom)) { o.mat = 17; o.color = [.105, .095, .088]; }   // chrome sombre
                 if (/derives-arriere/.test(nom)) o.color = [.40, .014, .008];   // face au soleil rasant, le rouge de caisse virait au rose
+                // Saute-vent bas et tendu de la maquette : le verre et son jonc s'abaissent ensemble, le pied reste posé sur la coque.
+                if (/(bulle|jonc-bulle)$/.test(nom)) { const h = o.s[1]; o.s = [o.s[0], h * .64, o.s[2]]; o.p = [o.p[0], o.p[1] - h * .18, o.p[2]]; if (/jonc/.test(nom)) { o.mat = 17; o.color = [.20, .17, .15]; } }
                 if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
                 // Pare-brise fumé de la maquette : on voit le poste de pilotage au travers.
-                if (/bulle$/.test(nom)) { o.surfaceVerre = undefined; o.mat = 18; o.alpha = .56; o.color = [.030, .026, .022]; }
+                if (/bulle$/.test(nom)) { o.surfaceVerre = undefined; o.mat = 17; o.alpha = .84; o.color = [.070, .060, .052]; }
               }
             }
             // Le cercle de couleur sert à lire le type de gomme en course ; la voiture d'exposition n'en porte pas. Son cockpit est vide.
@@ -793,10 +805,10 @@
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
               if (o.vernisFerroview) {
-                o.pigmentSec ||= /(aileron|derives)-avant/.test(o.shape) ? o.color.map(v => v * .46) : o.color;
-                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = pluvieux ? 17.125 : 17; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .78) * (k ? .55 : 1)); }
+                o.pigmentSec ||= /(aileron|derives)-avant/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
+                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
-                else { o.mat = !pluvieux && /(aileron|derives)-avant/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : .70)); }
+                else { o.mat = !pluvieux && /(aileron|derives)-avant/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : 1.04)); }
               }
               if (!/^bitume-(bague-pneu|pilote-)/.test(String(o.shape))) liste.push(o);
             }
@@ -814,7 +826,9 @@
           renderer.draw(camera, liste, { time: temps, weather: effetMeteo,
             shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
             reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
-            torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false, photo: 1 });
+            torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false,
+            // Voûte d'arbres : au sec, les vernis renvoient la lisière et ses trouées, pas un ciel uni. Mouillée, la route garde son horizon dégagé.
+            photo: meteo?.mouille || meteo?.pluie > 0 ? 1 : 1.94 });
           etalonner(etat.canvas || options.canvas); confirmer(renderer, { mode: 'menu' });
           cleImage = cle;
         }

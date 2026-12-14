@@ -859,7 +859,20 @@
     // Aileron arrière (mission, lot 3) : bi-plan + petit plan bas à |z| ≤ .700, plaques latérales
     // arrondies |z| .700–.716, liseré d'arête ; deux mâts jumeaux (z ±.055, épaisseur .014) du carter
     // à l'intrados du plan principal — le mât central unique est supprimé.
-    const mat = deuxCotes(plaque([[-1.72, .29], [-1.61, .33], [-1.81, .89], [-1.93, .89], [-1.85, .34]], .048, .062));
+    // Ailerons des maquettes FerroView (tournoi du 14/12/2026) : pièces livrées à plat, posées ici en mètres.
+    const P = B.poste || {}, pieceAile = (nom, gardes, echelle, place) => P[nom].creer({ graine: 3, niveau: 0 }).filter(q => gardes.some(g => q.nom.endsWith('-' + g)))
+      .flatMap(q => q.tri.map(t => t.map((v, i) => {
+        if (i < 3) return v.map((c, k) => c * echelle[k] + place[k]);
+        const n = v.map((c, k) => c / echelle[k]), l = Math.hypot(...n); return n.map(c => c / l);
+      })));
+    // Arête haute d'une plaque : les points de son enveloppe, de l'avant vers l'arrière, pour y poser le liseré.
+    const areteHaute = (tris, z) => {
+      const pts = tris.flatMap(t => t.slice(0, 3)).map(q => [q[0], q[1]]).sort((a, b) => b[0] - a[0] || a[1] - b[1]), haut = [];
+      for (const q of pts) { while (haut.length > 1) { const [a, b] = haut.slice(-2); if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) >= 0) haut.pop(); else break; } haut.push(q); }
+      return haut.map(q => [q[0], q[1], z]);
+    };
+    const ailerons = !!(P['aileron-avant-a'] && P['derive-avant-a'] && P['aileron-arriere-a']);
+    const mat = deuxCotes(plaque(ailerons ? [[-1.72, .29], [-1.61, .33], [-1.87, .985], [-1.99, .985], [-1.85, .34]] : [[-1.72, .29], [-1.61, .33], [-1.81, .89], [-1.93, .89], [-1.85, .34]], .048, .062));
     forme('mat-aileron', mat);
     const profilAile = (x, y, corde, pente, epaisseur) => {
       const p = []; for (let j = 0; j <= 12; j++) { const t = j / 12; p.push([x - corde * t, y + pente * t + epaisseur * Math.sin(Math.PI * t) ** .65]); }
@@ -871,7 +884,8 @@
     // plan principal, fente de 16,5 mm ; cordes élargies d'après la maquette 01 (14/12/2026) ; dérives basses devant / hautes derrière en |z| .955–.972, coins adoucis ;
     // liseré d'arête haute en tube r .005.
     const zAile = C.profil(S_GOUTTE)(2.27).l - .01;
-    const aileAvant = deuxCotes(plaque(profilAile(2.27, .070, .33, .016, .016), zAile, .955))
+    // Cotes relevées sur la maquette 01 : demi-envergure .74 (les dérives tombent au droit du flanc intérieur des pneus).
+    const aileAvant = ailerons ? pieceAile('aileron-avant-a', ['plan-principal', 'volet'], [1, 1, .74 / .95], [1.985, .085, 0]) : deuxCotes(plaque(profilAile(2.27, .070, .33, .016, .016), zAile, .955))
       .concat(deuxCotes(plaque(profilAile(1.975, .106, .185, .042, .012), zAile, .955)));
     const arrondi = (contour, r, seg) => contour.map((p, i) => {
       const a = contour[(i + contour.length - 1) % contour.length], b = contour[(i + 1) % contour.length], pts = [];
@@ -882,7 +896,7 @@
         pts.push([w * t1[0] + q * p[0] + e * t2[0], w * t1[1] + q * p[1] + e * t2[1]]); }
       return [t1, ...pts, t2];
     }).flat();
-    const derivesAvant = deuxCotes(plaque(arrondi([[2.30, .040], [2.30, .110], [1.845, .318], [1.790, .330], [1.780, .300], [1.780, .040]], .012, 3), .955, .972));
+    const derivesAvant = ailerons ? deuxCotes(pieceAile('derive-avant-a', ['ivoire'], [1, .9, 1], [1.98, .064, .746])) : deuxCotes(plaque(arrondi([[2.30, .040], [2.30, .110], [1.845, .318], [1.790, .330], [1.780, .300], [1.780, .040]], .012, 3), .955, .972));
     forme('aileron-avant', aileAvant); forme('derives-avant', derivesAvant);
     forme('aileron-avant-simple', aileAvant.concat(derivesAvant));
     // Liseré d'arête haute, chemin deniché (B→C en 5 points, C→D en 2) : le lissage du tube sur trois
@@ -890,19 +904,21 @@
     const bordHaut = [];
     for (let k = 0; k <= 4; k++) bordHaut.push([2.30 - .455 * k / 4, .110 + .208 * k / 4, .972]);
     for (let k = 1; k <= 2; k++) bordHaut.push([1.845 - .055 * k / 2, .318 + .012 * k / 2, .972]);
-    const liseresAvant = deuxCotes(C.tube(bordHaut, .005, { cotes: 6, pas: 2 }));
+    const liseresAvant = deuxCotes(C.tube(ailerons ? areteHaute(derivesAvant, .752) : bordHaut, ailerons ? .003 : .005, { cotes: 6, pas: ailerons ? 1 : 2 }));
     forme('derives-liseres', liseresAvant);
     // Plans à cotes finales (lot 3) : plan principal, volet et petit plan bas, tous trois à |z| ≤ .700.
     // La mission ne donne pas de largeur au volet : il partage celle du plan principal pour rejoindre
     // les plaques (interprétation consignée au RAPPORT).
-    const ailes = plaque(profilAile(-1.720, .850, .34, .060, .028), -.700, .700)
+    // Plaques de 55 cm de haut : sur la maquette, l'aileron dépasse les pneus arrière de la moitié de sa hauteur.
+    const ECHELLE_ARRIERE = [1, 1.28, 1.1], PLACE_ARRIERE = [-2.045, .625, 0];
+    const ailes = ailerons ? pieceAile('aileron-arriere-a', ['blanc'], ECHELLE_ARRIERE, PLACE_ARRIERE) : plaque(profilAile(-1.720, .850, .34, .060, .028), -.700, .700)
       .concat(plaque(profilAile(-2.045, .945, .19, .085, .014), -.700, .700))
       .concat(plaque(profilAile(-1.800, .585, .22, .045, .014), -.700, .700));
     forme('aileron-arriere', ailes);
     // Plaques latérales presque rectangulaires : x −2,270 → −1,665, y .560 → 1,045, coins à rayon .03
     // en 4 segments (helper arrondi du lot 2). Remplacent les anciennes dérives en flèche.
     // Le coin bas avant est coupé : les roues agrandies (rayon .41) y entraient.
-    const derives = deuxCotes(plaque(arrondi([[-2.270, .560], [-2.270, 1.045], [-1.665, 1.045], [-1.665, .800], [-1.800, .560]], .03, 4), .700, .716));
+    const derives = ailerons ? pieceAile('aileron-arriere-a', ['rouge', 'filet'], ECHELLE_ARRIERE, PLACE_ARRIERE) : deuxCotes(plaque(arrondi([[-2.270, .560], [-2.270, 1.045], [-1.665, 1.045], [-1.665, .800], [-1.800, .560]], .03, 4), .700, .716));
     forme('derives-arriere', derives);
     // Liseré d'arête en inox poli fin (r .004) sur les plaques : bord avant, arête haute, bord arrière ;
     // chemin deniché suivant les coins arrondis (le lissage du tube ne doit pas déborder — lot 2).
@@ -912,7 +928,7 @@
     for (let k = 1; k <= 5; k++) levresAiles.push([-1.695 - .545 * k / 5, 1.045, .716]);
     for (let k = 1; k <= 3; k++) { const a = Math.PI / 2 + Math.PI / 2 * k / 3; levresAiles.push([-2.240 + .03 * Math.cos(a), 1.015 + .03 * Math.sin(a), .716]); }
     for (let k = 1; k <= 3; k++) levresAiles.push([-2.270, 1.015 - .235 * k / 3, .716]);
-    forme('ailerons-levres', deuxCotes(C.tube(levresAiles, .004, { cotes: 6, pas: 2 })));
+    forme('ailerons-levres', deuxCotes(C.tube(ailerons ? areteHaute(pieceAile('aileron-arriere-a', ['rouge'], ECHELLE_ARRIERE, PLACE_ARRIERE), .5764) : levresAiles, ailerons ? .0025 : .004, { cotes: 6, pas: ailerons ? 1 : 2 })));
     // Fond plat carbone + jupes latérales sous les pontons et diffuseur arrière à 4 dérives verticales.
     // Il se resserre entre les roues arrière : pleine largeur, il entrait dans les pneus agrandis.
     const fondPlat = plaque([[-.96, .092], [.98, .092], [.98, .106], [-.96, .106]], -.735, .735)
@@ -1487,7 +1503,7 @@
     // Aileron arrière : plans et mâts jumeaux en carbone verni, plaques vernies de la caisse, liseré
     // d'arête en inox poli fin (matières communes, lot 3). La robe d'exposition a ses plans rouges, bordés de clair (maquette 01).
     Moy(L('mat-aileron', CARBONE_VERNI, CARBONE, AR()));
-    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email1 : CARBONE, AR()));
+    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE, AR()));
     Moy(L('derives-arriere', EMAIL_CAISSE, email1, AR()));
     L('ailerons-levres', robe ? EMAIL_CAISSE : INOX_POLI, robe ? email2 : TEINTE_POLI, AR());
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
