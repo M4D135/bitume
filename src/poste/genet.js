@@ -94,7 +94,7 @@
         const or=piece('jaune'+(r()<.65?1:0));
         if(petite){pointe(or,a,add(bout,[0,.023,0]),.024,.016,az);return;}
         const base=add(a,mul(d,.003));
-        fuseau(or,base,add(bout,[0,.021,0]),.015+.003*r(),.004,4,az,.67);
+        pointe(or,base,add(bout,[0,.021,0]),.017+.003*r(),.005,az);
         pointe(piece('carene'),add(a,[0,.004,0]),add(bout,[0,-.004,0]),.009,.006,az+.6);
       }
       function gousse(a,az,r,petite){
@@ -117,25 +117,25 @@
           fuseau(piece('bois'),racine,pied,.013,.011,4,az,.33);
           volume(tige,courbe(.07),fin,[[courbe(.24),.012,.010],[courbe(.56),.009,.007],[courbe(.82),.0045,.0037]],4,az);
         }
-        const nombre=loin?2:3;
+        const nombre=loin?2:5;
         for(let j=0;j<nombre;j++){
-          const s=tirage(10+j,i),t=(loin?[.37,.68]:[.30,.53,.73])[j]+.035*(s()-.5);
+          const s=tirage(10+j,i),t=(loin?[.37,.68]:[.19,.34,.49,.64,.78])[j]+.035*(s()-.5);
           const a=courbe(t),orient=az+(j%2?1:-1)*(.38+.9*s()),d=[Math.cos(orient),0,Math.sin(orient)];
-          const longueur=(.20+.10*s())*(1-.35*t);
-          const b=add(a,add(mul(d,longueur),[0,(.33+.13*s())*(1-.38*t),0]));
+          const longueur=(.28+.18*s())*(1-.38*t);
+          const b=add(a,add(mul(d,longueur),[0,Math.min(1.975-a[1],(.31+.19*s())*(1-.38*t)),0]));
           if(loin)pointe(tige,a,b,.020,.013,orient);
           else {
-            fuseau(tige,a,b,.0054,.0042,4,orient,.30);
-            if(saison!=='hiver')for(let k=0;k<(j===2?1:2);k++){
-              const u=mix(a,b,.30+.32*k),theta=orient+(k===0?1:-1)*1.14;
-              const v=add(u,[.033*Math.cos(theta),.025+.016*s(),.033*Math.sin(theta)]);
+            pointe(tige,a,b,.006,.0044,orient);
+            if(saison!=='hiver')for(let k=0;k<1;k++){
+              const u=mix(a,b,.29+.22*s()),theta=orient+(j%2?1:-1)*1.14;
+              const v=add(u,[.040*Math.cos(theta),.032+.017*s(),.040*Math.sin(theta)]);
               const nom=saison==='automne'&&s()<.55?'feuilleRousse':'feuille'+(i+k)%2;
               fuseau(piece(nom),u,v,.0055+.002*s(),.0016,3,theta,.47);
             }
           }
           if(!loin){
             for(let k=0;k<2;k++){
-              const f=mix(a,b,.54+k*.27),theta=orient+(k?-.85:.65);
+              const f=mix(a,b,.45+k*.32),theta=orient+(k?-.85:.65);
               if(saison==='printemps')fleur(f,d,theta,s,false);
               else if(saison==='ete'||saison==='automne')gousse(f,theta,s,false);
             }
