@@ -1,5 +1,19 @@
 # BITUME — reprise courte
 
+## 15 décembre 2026 — BITUME 0.2.498 en local, cockpit en 4K
+
+Deux constructions identiques, SHA-256 `e736d58cc1dbbc2c`. Version précédente locale `0a923b32`.
+Le cuir patiné, les cadrans et l’acier du volant prennent mieux la lumière. Au centre du cadran la médiane
+de luminance atteint 26 pour 25 sur le modèle. Sur la partie haute du volant elle atteint 29 pour 29.
+La gomme des roues avant, encore trop sombre en haut, et les reflets des bras restent à travailler.
+
+Sur Mac, ouverture du jeu autonome sans paramètre, contrôles des cinq menus en WebGPU aux deux définitions,
+vues pilote sous la pluie et de jour et poursuite en 4K. Sur les 25 fichiers de tests ciblés, 110 réussites et
+6 TODO existants, aucun échec actif. Le premier essai à 1672 × 941 avait laissé la détection sélectionner Fine.
+Le banc utilise désormais le raccourci Échap pendant la détection. La vérification de la qualité reste stricte.
+Sur les cinq écrans, l’écart RVB moyen descend de 30,62 en 0.2.496 à 29,26 sur 255. La pause passe de 30,95
+à 30,01. Le comparateur strict échoue sur les cinq écrans. Aucun envoi ni déploiement.
+
 ## 14 décembre 2026 — BITUME 0.2.497 et FERRO 0.3.82 en local
 
 HTML autonome, SHA-256 `21e609aa0e535cc2`. FERRO `951c6e8`, installé par le script du moteur. Rien de poussé ni

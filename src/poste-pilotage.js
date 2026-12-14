@@ -55,11 +55,11 @@
   }
   // Les agents livrent une pièce par détail ; à l'affichage, tout ce qui partage groupe, matière et couleur ne fait
   // qu'un objet (une cinquantaine au lieu de plusieurs centaines par image).
-// Valeurs lues à l'écran, zone par zone, sur la maquette 05-pause : ses noirs restent chauds et lisibles (30, 24, 18), son
+  // Valeurs lues à l'écran, zone par zone, sur la maquette 05-pause : ses noirs restent chauds et lisibles (30, 24, 18), son
   // aluminium est un gris moyen. Facteurs par pièce : métal, cuir et tissu clairs, plancher des noirs.
   const REGLAGES = {
-    coque: { metal: .50, noir: [.067, .055, .043] }, cuve: { metal: .5 }, cadrans: { metal: .85, noir: [.155, .116, .092] },
-    volant: { metal: .94, noir: [.150, .112, .080] }, gants: { metal: 1, clair: [2.55, 2.08, 1.72], noir: [.020, .016, .013] },
+    coque: { metal: .50, noir: [.067, .055, .043] }, cuve: { metal: .5 }, cadrans: { metal: 1.3, noir: [.245, .213, .182] },
+    volant: { metal: 1.24, noir: [.12, .09, .07] }, gants: { metal: 1, clair: [2.55, 2.08, 1.72], noir: [.020, .016, .013] },
     retroviseurs: { metal: .62 }, suspension: { metal: .45 }, pneus: { metal: .22 }
   };
   const ABSENTES = /amortisseur|combine|ressort|disque|etrier|vis-bol|roulement|grains-usure/;   // cachées par le capot ou dans l'ombre de la jante sur la maquette
@@ -71,9 +71,18 @@
       const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
       // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
       const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
-      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [2.7, 2.6, 2.5][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair ? r.clair[k] : 1));
-      // Même gomme que sur les roues extérieures. Le cuir souple conserve son grain fin et accroche le jour sur les plis.
       const bras = nom === 'suspension' && (laque || p.mat === 17.125);
+      // Conserver les trois degrés de patine du volant. Un même plancher de noir
+      // sur les trois peaux effacerait la trace des mains au sommet de la jante.
+      const bandage = nom === 'volant' && p.mat === 28;
+      const couleur = p.couleur.map((v, k) => {
+        if (bandage) return v * [3, 2.85, 2.75][k];
+        if (laque) return [.063, .061, .057][k];
+        if (bras) return v * 4.8;
+        if (gomme) return v * 8.6;
+        if (noir && r.noir) return Math.max(v, r.noir[k]);
+        return v * (metal ? r.metal : r.clair ? r.clair[k] : 1);
+      });
       const cuir = (nom === 'gants' || nom === 'volant') && (p.mat === 28.125 || p.mat === 28);
       const poli = nom === 'cadrans' && /lunette$/.test(p.nom) || nom === 'volant' && /-vis-/.test(p.nom);
       const moyeu = nom === 'volant' && /-bouchon$/.test(p.nom);
@@ -129,7 +138,7 @@
   }) : null;
 
   // Laque profonde : la teinte de la livrée, assombrie et plus saturée, tient sous le soleil rasant sans virer au rose.
-  const peindre = c => { const m = Math.max(...c) || 1; return c.map(v => .52 * m * Math.pow(v / m, 2.4)); };
+  const peindre = c => { const m = Math.max(...c) || 1; return c.map(v => .67 * m * Math.pow(v / m, 2.4)); };
   const pivots = P.cadrans && P.cadrans.pivots || {};
   // Prise de chaque main : le milieu des doigts refermés sur la jante. Passé trente-cinq degrés, la main laisse filer la jante
   // au lieu de tourner avec elle, et l'avant-bras ne suit qu'à moitié : sinon le gant finissait coupé en haut du volant.

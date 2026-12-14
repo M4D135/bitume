@@ -46,3 +46,11 @@ test('les matières du poste suivent la livrée et conservent les reflets des pi
   assert(miroir(a).length && miroir(a).every(p => p.color[0] > p.color[2]));
   assert(miroir(b).length && miroir(b).every(p => p.color[0] < p.color[2]));
 });
+
+test('le cuir mat, la patine et le lustre du volant restent distincts sans lumière émise', () => {
+  const volant = P.creer({}).pieces.map(p => p.objet)
+    .filter(p => p.shape.startsWith('bitume-poste-volant-') && p.mat === 28.25);
+  const niveaux = new Set(volant.map(p => p.color.join(',')));
+  assert.equal(niveaux.size, 3);
+  assert(volant.every(p => !p.emissive && p.color.every(c => c > 0 && c < .25)));
+});

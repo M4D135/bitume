@@ -618,15 +618,11 @@ async function executer(options) {
       return etat;
     };
     const initial = await action('Attendre le bouton Passer, le titre ou une erreur avant l’API', () => attendreDemarrage('annulation'));
-    if (initial.annulationPossible) await action('Annuler la détection automatique par UI avant l’API', async () => {
-      try { await borner(activer('#detection-annuler'), 'Passer la détection', Math.min(5000, delaiDemarrage())); }
-      catch (erreur) {
-        // La détection peut se terminer entre l'observation du bouton et le clic.
-        const actuel = await page.evaluate(observerDemarrage);
-        rapport.demarrage.push({ phase: 'bouton_disparu', instant_ms: Date.now() - debut, ...actuel });
-        if (actuel.erreur) throw new Error(`Le jeu signale une erreur de démarrage : ${actuel.erreur}`);
-        if (!actuel.titrePret) throw erreur;
-      }
+    if (initial.annulationPossible && initial.detectionVisible) await action('Interrompre la détection automatique avec Échap avant l’API', async () => {
+      // La mesure peut se finir pendant les allers-retours de focus sur Passer.
+      // Le jeu traite lui-même Échap dès que cette boîte est visible. La qualité
+      // effectivement conservée est toujours vérifiée dans verifierFV().
+      await borner(page.keyboard.press('Escape'), 'Passer la détection', Math.min(5000, delaiDemarrage()));
     });
     await action('Attendre le titre prêt et l’API après la détection', () => attendreDemarrage('pret'));
     await action('Confirmer le titre après publication de l’API', async () => {
