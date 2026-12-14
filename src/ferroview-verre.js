@@ -74,7 +74,7 @@ void main() {
   float d = contour(p, n), dedans = -d, couvre = clamp(.5 - d, 0., 1.);
   vec2 u = (p - uCadre.xy) / uCadre.zw;
   if (uPasse == 1 && uNbFeux > 0) {   // l'arête chauffée déborde sur la tranche et sur la scène
-    float f = feux(p, 1.1), e = max(d, 0.), l = exp(-e / (3. * s)) * .72 + exp(-e / (10. * s)) * .34;
+    float f = feux(p, 1.1), e = max(d, 0.), l = exp(-e / (3. * s)) * .84 + exp(-e / (8. * s)) * .10;
     if (d < -1.5) discard;
     sortie = vec4(vec3(1., .52, .10) * l * f * .62 * (1. - trou), 0.); return;
   }
@@ -134,8 +134,11 @@ void main() {
     vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .246, .205), smoothstep(.10, 1., x));
     teinte *= mix(1.04, .94, u.y); if (uGenre == ${GENRES.cartouche}) teinte = mix(vec3(.215, .176, .156), vec3(.305, .250, .222), smoothstep(0., 1., uTon.x < 0. ? 1. - u.x : u.x)); else teinte *= mix(vec3(1.), vec3(1.10, .82, .52), clamp(uTon.w - 1., 0., 1.));
     teinte *= uTon.y * mix(1., uTon.z, smoothstep(.66, .80, u.y));
-    c = mix(fond, teinte, .84);
-    c += vec3(1., .50, .09) * (exp(-dans / 4.4) * .58 + exp(-dans / 15.) * .20) * f + vec3(1., .52, .20) * exp(-dans / 40.) * large * .085;
+    // Lame active : corps sombre, lumière serrée contre l'arête, puis une chaleur qui entre par le bout droit (profils mesurés sur 01 et 05).
+    float elue = uGenre == ${GENRES.corps} ? step(1.005, uTon.w) : 0., chaude = clamp(uTon.w - 1.02, 0., 1.), bout = (1. - u.x) * uCadre.z / s;
+    c = mix(fond, mix(teinte, mix(vec3(.235, .174, .135), vec3(.350, .230, .140), chaude), elue), .84 + .06 * elue);
+    c += mix(vec3(1., .50, .09) * (exp(-dans / 4.4) * .58 + exp(-dans / 15.) * .20) * f + vec3(1., .52, .20) * exp(-dans / 40.) * large * .085,
+      vec3(1., .50, .09) * exp(-dans / 4.6) * .62 * f + mix(vec3(.56, .34, .15) * exp(-bout / 75.), vec3(.32, .14, .005) * exp(-bout / 100.), chaude), elue);
     float filet = 1. - smoothstep(.35, 1.65, dans), gaine = exp(-pow(max(dans - 1.2, 0.) / 3.1, 2.)), vif = feux(p, 1.35);
     c += vec3(.90, .80, .73) * filet * (.10 + .62 * haut) + vec3(.82, .45, .19) * filet * bas * .46;
     c += vec3(.62, .50, .42) * exp(-pow((dans - 3.4) / 1.4, 2.)) * haut * .12;
@@ -277,7 +280,7 @@ void main() {
         if (l.flanc) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.flanc) });
         if (l.dessous) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + l.dessous])) });
         pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
-        if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive && l.ambre ? 1 + l.ambre : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
+        if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive ? 1.02 + (l.ambre || 0) : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
       }
       for (const [g, h, d, b, ...ton] of releve.voiles || []) pieces.push({ genre: GENRES.voile, couche: -9, ombre: 0, tranche: 3, trancheDroite: 3, ton: [...ton, 1],
         contour: [[g, h], [d, h], [d, b], [g, b]].map(([x, y]) => [repere.x + x * repere.e, repere.y + y * repere.e]) });

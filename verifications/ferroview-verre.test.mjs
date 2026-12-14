@@ -54,3 +54,10 @@ test('la feuille de style des relevés ne vise que les grands écrans FerroView'
   const css = R.css(); assert.ok(css.length > 1000); assert.doesNotMatch(css, /undefined|NaN/);
   for (const ligne of css.split('\n').filter(l => l.includes('{') && !l.startsWith('@'))) assert.match(ligne, /data-fv-layout="large"|#jeu/, ligne.slice(0, 120));
 });
+
+test('aucun mot réservé de GLSL ES 3.00 ne sert de nom dans les nuanceurs : la couche ne compilerait pas', () => {
+  const nuanceurs = [...source.matchAll(/`(#version 300 es[\s\S]*?)`/g)].map(m => m[1].replace(/\/\/.*$/gm, ''));
+  assert.ok(nuanceurs.length >= 2, 'nuanceurs retrouvés dans la source');
+  const reserves = /\b(active|filter|common|partition|sample|patch|input|output|resource|coherent|restrict|subroutine|half|fixed|double|long|short|unsigned|union|enum|class|template|this|cast|using|namespace|inline|static|extern|interface|goto|sizeof)\b/;
+  for (const n of nuanceurs) assert.equal(n.match(reserves)?.[0], undefined);
+});

@@ -45,8 +45,9 @@
 #jeu[data-fv-layout="large"] .fv-ecran button:hover,
 #jeu[data-fv-layout="large"] .fv-ecran button:focus-visible { transform: none; color: #fff6e9; }
 #jeu[data-fv-layout="large"] .fv-ecran button:focus-visible,
-#jeu[data-fv-layout="large"] .fv-ecran summary:focus-visible,
 #jeu[data-fv-layout="large"] .fv-ecran select:focus-visible { outline: 2px solid #ffd397; outline-offset: 4px; }
+/* Repère clavier d'un libellé seul : un trait d'or sous le texte, pas une boîte carrée sur la scène. */
+#jeu[data-fv-layout="large"] .fv-ecran summary:focus-visible { outline: none; color: #fff6e9; text-decoration: underline 2px #ffb545; text-underline-offset: 6px; }
 #jeu[data-fv-layout="large"] .fv-ecran [data-fv-volume] {
   background: linear-gradient(165deg, #736055e8, #3b3029eb 42%, #241b16f2);
   border: 1px solid #b39b8399; border-radius: 14px;
