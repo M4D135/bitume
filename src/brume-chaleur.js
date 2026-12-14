@@ -58,12 +58,12 @@
   const ESPACEMENT = 7;                       // m : pas des ancres le long de la chaussée
   const LARGEUR_MARGE = 3.5;                  // m : ajoutés à la largeur de chaussée
   const HAUTEUR = .9;                         // m : la carte d'air chaud se dresse sur la route
-  const EPAISSEUR = .5;                       // m : profondeur mince, regardée par la face large
+  const EPAISSEUR = 3;                        // m : plus profonde que haute, l'alpha fond jusqu'au bord ; à .5, la carte
+                                             // gardait une arête franche, lue comme une plaque claire sur la route
   const SUR_EPAISSEUR = .05;                  // m : le pied de la carte ne touche pas l'asphalte
-  const A0 = 1.3;                            // alpha des cartes : la matière les multiplie
-                                             // par edge × grain × billow (≈ × 0,35 au pic) ; le
-                                             // pack les borne à 1, la bande reste lisible sans
-                                             // devenir un mur de brouillard
+  const A0 = .5;                              // alpha des cartes : la matière les multiplie par edge × grain × billow
+                                             // (≈ × 0,35 au pic). Seize cartes se superposent : à 1,3, sous le soleil
+                                             // photographique, la brume devenait un voile laiteux sur la route
   const REPRISE = 22;                         // m derrière la caméra : réamorcage devant
   const NAISSE = 1.2;                         // s : fondu à la réapparition, sans saut
   const PORTEE = Object.freeze({ off: 0, low: 0, medium: 68, high: 110, ultra: 160 });
@@ -223,7 +223,7 @@
       const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (distance > portee || B.circuit.dansCouvert(c, ancre)) continue;
       const alpha = v.a0 * force
-        * lisse(4, 16, distance)
+        * lisse(18, 60, distance)   // un mirage se voit au loin, jamais sous le capot
         * (1 - lisse(loinDebut, portee, distance))
         * lisse(0, NAISSE, Math.max(0, t - naisses[i]))
         * (.75 + .25 * Math.sin(t * 1.3 + ph[3]));
