@@ -336,7 +336,7 @@ fn ombrage(r:vec3f)->f32 {
   // même budget de sommets, soixante-dix-huit pour cent de la lame concentrée vers la racine.
   // Contour constant (David, 12/12) : la hauteur du brin ne dépend jamais de la distance, le dessus de la prairie
   // garde la même ligne de loin comme de près. Le fondu n'affine que la lame : la densité intérieure monte en approchant.
-  let largeur=(1.-.72*t*t)*max(.032+.036*rnd.y,dist*u.ecran.x*.95)*fade;
+  let largeur=(1.-.80*t*t)*max(.013+.015*rnd.y,dist*u.ecran.x*.95)*fade;
   let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w);
   let pointe=groupe*.72+dir*.5+souffle;
   // Bézier quadratique : pied fixe, contrôle presque vertical, pointe libre.
