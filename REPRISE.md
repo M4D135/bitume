@@ -1,5 +1,21 @@
 # BITUME — reprise courte
 
+## 14 décembre 2026 (soir) — BITUME 0.2.488 en ligne : menus FerroView par défaut
+
+Mise en ligne demandée par David (« encore cette vieille version en live aussi, maj un peu »), par `./deposer.sh` depuis
+le Mac : commit `3c80789` de `claude/fusion-menus-20261213`, sha256 `11dd94218c21ef8d` relue sur la page servie. Contrôlé
+sur le site lui-même, fenêtre de 1672 × 941 sans paramètre : la démo démarre, un clic amène le menu FerroView.
+
+Depuis la 0.2.486 : menus FerroView par défaut sur écran large (`?menus=classique` garde les anciens ; ils étaient restés
+derrière `?menus=ferroview`, ce que David a signalé), bras du pilote en vue pilote et mains solidaires du volant,
+Conditions peint et calé sur la maquette 04, herbe proche visible à 24 m, parapluies sombres et unis, ombres de contact
+sous les voitures, flammes d'échappement recalées. La 0.2.487 (`c8d146a`) a été en ligne quelques minutes, retirée sur une
+fausse alerte de blocage (le chargement de la démo dépassait le délai de mon essai), puis remise.
+
+Contrôles sur le Mac très chargé : 464 réussis sur 504, 28 échecs déjà connus, 2 contrôles de temps de calcul du son
+(`poste-son-pluie-forte`, `poste-son-sifflement`) qui échouent sous charge, 4 suspendus. Non contrôlé : téléphones
+(disposition compacte, anciens menus par défaut), repli WebGL 2 des toiles peintes, cadence en fenêtre visible.
+
 ## 14 décembre 2026 — BITUME 0.2.486 en ligne : menus FerroView et voiture des maquettes en course
 
 Mise en ligne demandée par David (« commit push et deploy »), faite depuis le Mac par `./deposer.sh` : commit `3cc772f`
