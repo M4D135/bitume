@@ -1331,7 +1331,8 @@
     const surfaceVerre = { id: livree.numero || 0, vitesse: 0, mouillage: 0 };
     // Saute-vent fumé des maquettes.
     Moy(L('bulle', METAL_MAT, B.poste ? [.040, .034, .028] : [.30, .50, .86], { fx: true, alpha: B.poste ? .58 : .3, surfaceVerre }));
-    Moy(L('fond-plat', CARBONE_VERNI, CARBONE));
+    // À plat face au ciel, le vernis brûlait en plaques blanches au soleil rasant : fond et diffuseur restent en carbone tissé.
+    Moy(L('fond-plat', CARBONE_TISSE, CARBONE));
     // Capot du lot 4 : sa peau reste peinte, comme sur les maquettes et pour reconnaître l'équipe ; le liseré est en inox.
     Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
     L('capot-bord', INOX_POLI, TEINTE_POLI, AR());
@@ -1416,7 +1417,7 @@
     Moy(L('echappements-bas', INOX_POLI, [.60, .56, .50], AR()));
     Moy(L('echappements-interieurs', MAT, [.018, .019, .021], AR()));
     Moy(L('echappements-levres', INOX_POLI, TEINTE_POLI, AR()));
-    Moy(L('diffuseur', CARBONE_VERNI, CARBONE, AR()));
+    Moy(L('diffuseur', CARBONE_TISSE, CARBONE, AR()));
     Moy(L('feu-stop-boitier', PLASTIQUE, NOIR, AR()));
     const feuStop = Moy(L('feu-stop-lentille', LAQUE, STOP_ETEINT, AR({ feuStop: true })));
     simples.push(feuStop);
