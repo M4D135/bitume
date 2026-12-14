@@ -1,98 +1,69 @@
-/* BITUME — pluie déposée, en mètres, sans état partagé ni dépendance au rendu.
+/* BITUME — pluie fine déposée, en mètres, sans état partagé ni dépendance au rendu.
    creer({surfaces, densite=6500, graine=1, oeil=[-.61,.779,0], niveau='auto'})
-   densite : candidats par m² exposé ; niveau : 12, 32 ou 'auto' (taille à l'écran).
-   Un maillage par surface, groupe conservé ; le dessous des calottes est ouvert,
-   en contact avec le plan tangent interpolé. Diamètre extérieur : 1 à 7 mm.
-   La densité décroît vers la verticale ; les normales descendantes sont exclues.
-   Budget global : 60 000 triangles ; au plus 20 000 propositions de pose.
-   Le coût dépend aussi du nombre de triangles des supports et du processeur.
-   Aucun cache temporel : mêmes entrées, mêmes sommets, même ordre. */
+   Perles : diamètre 1–4 mm, hauteur = .35 rayon ; quelques coulures de 10–40 mm.
+   Corps sombre et petit éclat côté soleil dans deux maillages par support,
+   noms des corps et groupes conservés. Le dessous reste ouvert au contact.
+   niveau 12/32 conservé ; auto simplifie les perles sous-pixel à 6 triangles,
+   sans jamais grossir leur diamètre. Budget, éclats inclus : 14 000 triangles.
+   Au plus 20 000 propositions, arrêt géométrique et jamais selon l'horloge. */
 (function (B) {
   'use strict';
   B.poste = B.poste || {};
 
-  const { sin: sinus, cos: cosinus, sqrt: racineCarree, pow: puissance, hypot: norme, atan: arcTangente, tan: tangente, max: maximumDe, min: minimumDe, floor: plancher, ceil: plafond, imul: produit32 } = Math;
-  const BUDGET = 60000, FOCALE = 1314, CELLULE = .0073, TAU = 2 * Math.PI;
-  const ANGLE_MAX = 74.5 * Math.PI / 180, TAN_MIN = tangente(64 * Math.PI / 180);
-  // Angles fixes des deux topologies : les harmoniques se déphasent par goutte,
-  // sans recalculer six fonctions trigonométriques à chacun de ses sommets.
+  const { sin, cos, sqrt, hypot, pow, max, min, floor, ceil, imul } = Math;
+  const BUDGET = 14000, FOCALE = 1314, CELLULE = .045, TAU = 2 * Math.PI;
+  const SOLEIL = [.35, .78, .52]; // Soleil de la référence, en haut à droite du poste.
+  const fini3 = p => p && p.length >= 3 && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unite = (a, repli = [0, 1, 0]) => { const l = hypot(...a); return l > 1e-12 && Number.isFinite(l) ? a.map(v => v / l) : repli.slice(); };
+  const decale = (p, n, d) => [p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d];
+  const cle = (x, y, z) => imul(x, 73856093) ^ imul(y, 19349663) ^ imul(z, 83492791);
   const CERCLES = {};
   for (const compte of [3, 4, 6, 8]) {
-    CERCLES[compte] = [];
-    for (let j = 0; j < compte; j++) {
-      const az = j * TAU / compte;
-      CERCLES[compte].push([cosinus(az), sinus(az), sinus(3 * az), cosinus(3 * az), sinus(5 * az), cosinus(5 * az)]);
-    }
+    CERCLES[compte] = Array.from({ length: compte }, (_, j) => [cos(j * TAU / compte), sin(j * TAU / compte)]);
   }
-  const fini3 = p => p && p.length >= 3 && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
-  const exposition = y => y < 0 ? 0 : .26 + .74 * y * y;
-  const cle = (x, y, z) => produit32(x, 73856093) ^ produit32(y, 19349663) ^ produit32(z, 83492791);
 
   function hasard(graine) {
     let s = Number.isFinite(graine) ? graine >>> 0 : 1;
     return () => {
       s = (s + 0x6d2b79f5) >>> 0;
-      let t = produit32(s ^ s >>> 15, 1 | s);
-      t ^= t + produit32(t ^ t >>> 7, 61 | t);
+      let t = imul(s ^ s >>> 15, 1 | s);
+      t ^= t + imul(t ^ t >>> 7, 61 | t);
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
 
   function profil(surface) {
     const nom = String(surface.nom || '').toLowerCase();
-    // Le contrat n'impose pas de nomenclature matière des supports : les noms
-    // usuels suffisent, une surface anonyme reçoit le profil peinture.
-    if (/pneu|gomme|caoutchouc|slick|roulement/.test(nom)) return [2, .00235, 4.2, false];
-    if (/chrome|m[eé]tal|jante|visserie|r[eé]tro|jonc|tube/.test(nom)) return [.24, .0028, 3.5, false];
-    return [.7, .0035, 2.2, true];
+    if (/pneu|gomme|caoutchouc|slick|roulement/.test(nom)) return [.28, false];
+    if (/chrome|m[eé]tal|jante|visserie|r[eé]tro|jonc|tube/.test(nom)) return [.18, false];
+    return [/capot|coque|flanc|carros|ponton/.test(nom) ? 1.15 : .9, true];
   }
 
-  // Calotte sphérique étirée, contour perturbé par deux harmoniques indépendantes.
-  // Dérivées analytiques : les normales sont partagées aux arêtes de chaque goutte.
-  function calotte(tri, p, n, rayon, minimum, detail, peint, alea) {
-    const pente = racineCarree(maximumDe(0, 1 - n[1] * n[1]));
-    const coule = peint && pente > .04 && rayon > minimum * 1.35 && alea() < .42;
-    const allonge = coule ? 1.18 + .45 * alea() * pente : 1 + .10 * alea();
-    const a = rayon, b = maximumDe(minimum, rayon / allonge);
-    let tx, ty, tz;
-    if (pente > 1e-7) {
-      tx = n[0] * n[1] / pente; ty = -pente; tz = n[2] * n[1] / pente;
-    } else { tx = 1; ty = 0; tz = 0; }
-    let sx = n[1] * tz - n[2] * ty, sy = n[2] * tx - n[0] * tz, sz = n[0] * ty - n[1] * tx;
-    // Les coulures suivent strictement la gravité projetée. Les perles tournent
-    // librement, ce qui supprime tout motif lié aux triangles ou aux anneaux.
-    if (!coule) {
-      const az = alea() * TAU, c = cosinus(az), s = sinus(az);
-      const ux = tx * c + sx * s, uy = ty * c + sy * s, uz = tz * c + sz * s;
-      sx = sx * c - tx * s; sy = sy * c - ty * s; sz = sz * c - tz * s;
-      tx = ux; ty = uy; tz = uz;
-    }
-    const angleMin = arcTangente((a / b) * TAN_MIN);
-    const angle = angleMin + (ANGLE_MAX - angleMin) * alea();
-    const sin = sinus(angle), cos = cosinus(angle), biais = coule ? .05 * pente : 0;
-    const phase = alea() * TAU, phase2 = alea() * TAU;
-    const cp = cosinus(phase), sp = sinus(phase), cp2 = cosinus(phase2), sp2 = sinus(phase2);
-    const points = [], normales = [];
-    function sommet(r, cercle, h, dh) {
-      const c = cercle[0], s = cercle[1];
-      const f = .96 + .025 * (cercle[2] * cp + cercle[3] * sp) + .015 * (cercle[4] * cp2 + cercle[5] * sp2);
-      const df = .075 * (cercle[3] * cp - cercle[2] * sp) + .075 * (cercle[5] * cp2 - cercle[4] * sp2);
-      const u = a * r * f * c + biais * h, v = b * r * f * s;
-      let nx = -dh * b * (df * s + f * c), ny = dh * a * (df * c - f * s), nz = a * b * f * f;
-      nz -= biais * nx;
-      const il = 1 / racineCarree(nx * nx + ny * ny + nz * nz);
-      nx *= il; ny *= il; nz *= il;
-      points.push([p[0] + tx * u + sx * v + n[0] * h, p[1] + ty * u + sy * v + n[1] * h, p[2] + tz * u + sz * v + n[2] * h]);
-      normales.push([tx * nx + sx * ny + n[0] * nz, ty * nx + sy * ny + n[1] * nz, tz * nx + sz * ny + n[2] * nz]);
+  function tangente(n, direction) {
+    const d = dot(n, direction), t = direction.map((v, i) => v - d * n[i]);
+    return hypot(...t) > 1e-8 ? unite(t) : unite(cross(n, Math.abs(n[2]) < .9 ? [0, 0, 1] : [1, 0, 0]));
+  }
+
+  // Calotte parabolique aplatie. Le contour ne dépend ni de l'œil ni du détail.
+  function perle(p, n, rayon, detail, angle, etroit) {
+    const t0 = tangente(n, [-1, 0, 0]), s0 = cross(n, t0);
+    const t = t0.map((v, i) => v * cos(angle) + s0[i] * sin(angle)), s = cross(n, t);
+    const a = rayon, b = rayon * etroit, h = .35 * rayon, points = [], normales = [], tri = [];
+    function sommet(u, v) {
+      const z = h * max(0, 1 - u * u - v * v);
+      points.push(p.map((q, i) => q + t[i] * a * u + s[i] * b * v + n[i] * z));
+      normales.push(unite(n.map((q, i) => q + t[i] * 2 * h * u / a + s[i] * 2 * h * v / b)));
       return points.length - 1;
     }
     function anneau(compte, r) {
       const debut = points.length;
-      const q = racineCarree(1 - r * r * sin * sin), h = b * (q - cos) / sin, dh = -b * r * sin / q;
-      for (let j = 0; j < compte; j++) sommet(r, CERCLES[compte][j], h, dh);
+      for (const c of CERCLES[compte]) sommet(r * c[0], r * c[1]);
       return { debut, compte };
     }
-    function face(i, j, k) { tri.push([points[i], points[j], points[k], normales[i], normales[j], normales[k]]); }
+    const face = (a, b, c) => tri.push([points[a], points[b], points[c], normales[a], normales[b], normales[c]]);
     function relier(exterieur, interieur) {
       const m = interieur.compte, o = exterieur.debut, q = interieur.debut;
       for (let j = 0; j < m; j++) {
@@ -105,94 +76,194 @@
         }
       }
     }
-    const bord = anneau(detail === 32 ? 8 : 6, 1);
-    let coeur = anneau(detail === 32 ? 8 : 3, detail === 32 ? .64 : .48);
-    relier(bord, coeur);
-    if (detail === 32) { const haut = anneau(4, .28); relier(coeur, haut); coeur = haut; }
-    const pole = sommet(0, CERCLES[3][0], b * (1 - cos) / sin, 0);
+    let coeur = anneau(detail === 32 ? 8 : 6, 1);
+    if (detail > 6) {
+      const milieu = anneau(detail === 32 ? 8 : 3, detail === 32 ? .64 : .48);
+      relier(coeur, milieu); coeur = milieu;
+      if (detail === 32) { const haut = anneau(4, .28); relier(coeur, haut); coeur = haut; }
+    }
+    const pole = sommet(0, 0);
     for (let j = 0; j < coeur.compte; j++) face(pole, coeur.debut + j, coeur.debut + (j + 1) % coeur.compte);
+    return tri;
+  }
+
+  // Intersection locale pour que les filets longs épousent la coque courbe et
+  // s'arrêtent aux vrais bords du support, sans couture aux arêtes de triangles.
+  function surSurface(p, n, supports) {
+    let meilleur = .008, resultat = null;
+    for (const s of supports) {
+      const den = dot(n, s.face);
+      if (den < .35) continue;
+      const d = dot(sub(s.t[0], p), s.face) / den;
+      if (Math.abs(d) > meilleur) continue;
+      const q = decale(p, n, d), w = sub(q, s.t[0]);
+      const wu = dot(w, s.u), wv = dot(w, s.v);
+      const b = (s.vv * wu - s.uv * wv) / s.det, c = (s.uu * wv - s.uv * wu) / s.det;
+      if (b < -1e-8 || c < -1e-8 || b + c > 1 + 1e-8) continue;
+      const normale = unite(s.ns[0].map((v, i) => v * (1 - b - c) + s.ns[1][i] * b + s.ns[2][i] * c), n);
+      meilleur = Math.abs(d); resultat = { p: q, n: normale };
+    }
+    return resultat;
+  }
+
+  function coulure(p, n, rayon, longueur, supports) {
+    const t = tangente(n, [-1, -.45, 0]), s = cross(n, t), points = [], faces = [];
+    function sommet(u, v) {
+      const enveloppe = sqrt(max(0, 4 * u * (1 - u)));
+      const largeur = rayon * enveloppe * (.73 + .24 * cos(6 * Math.PI * u + .3)) * (.88 + .12 * u);
+      const base = p.map((q, i) => q + t[i] * (u - .5) * longueur + s[i] * largeur * v);
+      const pose = surSurface(base, n, supports);
+      if (!pose) return false;
+      points.push(decale(pose.p, pose.n, .35 * largeur * (1 - v * v)));
+      return true;
+    }
+    if (!sommet(0, 0)) return null;
+    for (const u of [.06, .16, .28, .40, .53, .66, .80, .92]) {
+      for (const v of [-1, 0, 1]) if (!sommet(u, v)) return null;
+    }
+    if (!sommet(1, 0)) return null;
+    faces.push([0, 1, 2], [0, 2, 3]);
+    for (let i = 0; i < 7; i++) {
+      const a = 1 + i * 3, b = a + 3;
+      for (let j = 0; j < 2; j++) faces.push([a + j, b + j, b + j + 1], [a + j, b + j + 1, a + j + 1]);
+    }
+    faces.push([22, 25, 23], [23, 25, 24]);
+    const ns = points.map(() => [0, 0, 0]);
+    for (const [a, b, c] of faces) {
+      const normale = cross(sub(points[b], points[a]), sub(points[c], points[a]));
+      for (const i of [a, b, c]) for (let j = 0; j < 3; j++) ns[i][j] += normale[j];
+    }
+    const normales = ns.map(v => unite(v, n));
+    return faces.map(([a, b, c]) => [points[a], points[b], points[c], normales[a], normales[b], normales[c]]);
+  }
+
+  // Petit losange posé SUR les triangles, avec 6 µm de séparation contre le
+  // conflit de profondeur. Il couvre moins de 4 % de la perle, jamais tout son dos.
+  function eclat(tri, p, n, rayon, longueur, oeil) {
+    if (dot(n, SOLEIL) <= .04) return [];
+    const vue = unite(sub(oeil, p)), demi = SOLEIL.map((v, i) => v + vue[i]);
+    let t = tangente(n, demi);
+    // Le demi-vecteur rend l'éclat visible en incidence rasante tout en restant
+    // dans l'hémisphère du soleil ; seule cette facette dépend de l'œil.
+    if (dot(t, SOLEIL) < 0) t = tangente(n, SOLEIL);
+    const s = cross(n, t), courant = tangente(n, [-1, -.45, 0]);
+    const centre = decale(decale(p, t, rayon * .32), courant, longueur * .27);
+    function dessus(q) {
+      const x = dot(sub(q, p), t), y = dot(sub(q, p), s);
+      for (const f of tri) {
+        const uv = f.slice(0, 3).map(v => [dot(sub(v, p), t), dot(sub(v, p), s)]);
+        const ax = uv[1][0] - uv[0][0], ay = uv[1][1] - uv[0][1], bx = uv[2][0] - uv[0][0], by = uv[2][1] - uv[0][1];
+        const det = ax * by - ay * bx;
+        if (Math.abs(det) < 1e-20) continue;
+        const b = ((x - uv[0][0]) * by - (y - uv[0][1]) * bx) / det;
+        const c = (ax * (y - uv[0][1]) - ay * (x - uv[0][0])) / det;
+        if (b < -1e-8 || c < -1e-8 || b + c > 1 + 1e-8) continue;
+        const nn = unite(f[3].map((v, i) => v * (1 - b - c) + f[4][i] * b + f[5][i] * c), n);
+        const pp = f[0].map((v, i) => v * (1 - b - c) + f[1][i] * b + f[2][i] * c);
+        return { p: decale(pp, nn, .000006), n: nn };
+      }
+      return null;
+    }
+    const points = [decale(centre, t, rayon * .23), decale(centre, s, rayon * .19), decale(centre, t, -rayon * .23), decale(centre, s, -rayon * .19)].map(dessus);
+    if (points.some(p => !p)) return [];
+    return [[0, 1, 2], [0, 2, 3]].map(ids => [...ids.map(i => points[i].p), ...ids.map(i => points[i].n)]);
+  }
+
+  // Distance entre capsules : une coulure ne chasse pas les perles dans un
+  // disque de 40 mm ; seules sa largeur et sa trajectoire occupent la surface.
+  function distance2(a, b) {
+    const u = sub(a.b, a.a), v = sub(b.b, b.a), w = sub(a.a, b.a);
+    const aa = dot(u, u), bb = dot(v, v), uv = dot(u, v), uw = dot(u, w), vw = dot(v, w);
+    let s = 0, t = 0;
+    if (aa <= 1e-20) t = bb <= 1e-20 ? 0 : max(0, min(1, vw / bb));
+    else if (bb <= 1e-20) s = max(0, min(1, -uw / aa));
+    else {
+      const den = aa * bb - uv * uv;
+      s = den > 1e-20 ? max(0, min(1, (uv * vw - uw * bb) / den)) : 0;
+      t = (uv * s + vw) / bb;
+      if (t < 0) { t = 0; s = max(0, min(1, -uw / aa)); }
+      else if (t > 1) { t = 1; s = max(0, min(1, (uv - uw) / aa)); }
+    }
+    return w.reduce((d, x, i) => d + (x + s * u[i] - t * v[i]) ** 2, 0);
   }
 
   function creer(options = {}) {
+    options = options || {};
     const surfaces = Array.isArray(options.surfaces) ? options.surfaces : [];
     const densite = options.densite === undefined ? 6500 : options.densite;
     if (!(Number.isFinite(densite) && densite > 0) || !surfaces.length) return [];
     const oeil = fini3(options.oeil) ? options.oeil : [-.61, .779, 0];
-    const alea = hasard(options.graine), candidats = [], sorties = [], maillages = new Map();
+    const alea = hasard(options.graine), candidats = [], parSurface = [], sorties = [], maillages = new Map();
     let aire = 0;
     for (let si = 0; si < surfaces.length; si++) {
       const surface = surfaces[si];
       if (!surface || !Array.isArray(surface.tri)) continue;
-      const pr = profil(surface);
+      const pr = profil(surface), support = { triangles: [], bas: Infinity, haut: -Infinity };
+      parSurface[si] = support;
       for (const t of surface.tri) {
         if (!t || !fini3(t[0]) || !fini3(t[1]) || !fini3(t[2])) continue;
-        const a = t[0], b = t[1], c = t[2];
-        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-        const gx = uy * vz - uz * vy, gy = uz * vx - ux * vz, gz = ux * vy - uy * vx, longueur = racineCarree(gx * gx + gy * gy + gz * gz);
-        if (!(longueur > 1e-14 && Number.isFinite(longueur))) continue;
-        const face = [gx / longueur, gy / longueur, gz / longueur];
-        const ns = [3, 4, 5].map(i => {
-          const v = t[i], l = fini3(v) ? norme(v[0], v[1], v[2]) : 0;
-          return l > 1e-12 ? [v[0] / l, v[1] / l, v[2] / l] : face;
-        });
-        if (maximumDe(ns[0][1], ns[1][1], ns[2][1]) < 0) continue;
-        // Aire réelle, et non nombre de triangles : aucun effet de la tessellation.
-        const poids = longueur * .5 * pr[0];
-        aire += poids;
+        const u = sub(t[1], t[0]), v = sub(t[2], t[0]), g = cross(u, v), l = hypot(...g);
+        if (!(l > 1e-14 && Number.isFinite(l))) continue;
+        const face = g.map(x => x / l), ns = [3, 4, 5].map(i => fini3(t[i]) ? unite(t[i], face) : face);
+        if (max(ns[0][1], ns[1][1], ns[2][1]) < 0) continue;
+        const uu = dot(u, u), uv = dot(u, v), vv = dot(v, v), det = uu * vv - uv * uv;
+        if (!(det > 0 && Number.isFinite(det))) continue;
+        aire += l * .5 * pr[0];
         if (!Number.isFinite(aire)) return [];
-        candidats.push({ t, ns, face, pr, si, fin: aire });
+        const candidat = { t, ns, face, pr, si, u, v, uu, uv, vv, det, fin: aire };
+        candidats.push(candidat); support.triangles.push(candidat);
+        for (let i = 0; i < 3; i++) { support.bas = min(support.bas, t[i][1]); support.haut = max(support.haut, t[i][1]); }
       }
     }
     if (!candidats.length) return [];
-    const cellules = new Map(), poses = [];
-    const essais = minimumDe(20000, plafond(aire * densite));
+    const cellules = new Map(), poses = [], essais = min(20000, ceil(aire * densite));
     let triangles = 0;
-    for (let essai = 0; essai < essais && triangles + 12 <= BUDGET; essai++) {
+    for (let essai = 0; essai < essais && triangles + 8 <= BUDGET; essai++) {
       const choix = alea() * aire;
       let lo = 0, hi = candidats.length - 1;
       while (lo < hi) { const mi = (lo + hi) >>> 1; if (candidats[mi].fin <= choix) lo = mi + 1; else hi = mi; }
-      const support = candidats[lo], t = support.t, ns = support.ns;
-      const racine = racineCarree(alea()), b = racine * alea(), a = 1 - racine, c = racine - b;
-      let nx = a * ns[0][0] + b * ns[1][0] + c * ns[2][0], ny = a * ns[0][1] + b * ns[1][1] + c * ns[2][1], nz = a * ns[0][2] + b * ns[1][2] + c * ns[2][2];
-      const nl = racineCarree(nx * nx + ny * ny + nz * nz);
-      if (nl < 1e-10) { nx = support.face[0]; ny = support.face[1]; nz = support.face[2]; }
-      else { nx /= nl; ny /= nl; nz /= nl; }
-      if (ny < 0 || alea() >= exposition(ny)) continue;
-      const px = a * t[0][0] + b * t[1][0] + c * t[2][0], py = a * t[0][1] + b * t[1][1] + c * t[2][1], pz = a * t[0][2] + b * t[1][2] + c * t[2][2];
-      const dx = px - oeil[0], dy = py - oeil[1], dz = pz - oeil[2], distance = racineCarree(dx * dx + dy * dy + dz * dz);
-      // Marge pour contour irrégulier et silhouette polygonale : aucune poussière
-      // sous le pixel. Au loin, omettre plutôt que grossir au-delà de 7 mm.
-      const minimum = maximumDe(.00060, .70 * distance / FOCALE);
-      const maximum = maximumDe(support.pr[1], minimumDe(.0035, minimum * 1.5));
-      if (!(minimum <= .0035)) continue;
-      const rayon = minimum + (maximum - minimum) * puissance(alea(), support.pr[2]);
-      const ix = plancher(px / CELLULE), iy = plancher(py / CELLULE), iz = plancher(pz / CELLULE);
+      const support = candidats[lo], t = support.t, ns = support.ns, surface = parSurface[support.si];
+      const racine = sqrt(alea()), b = racine * alea(), a = 1 - racine, c = racine - b;
+      const n = unite(ns[0].map((v, i) => a * v + b * ns[1][i] + c * ns[2][i]), support.face);
+      const p = t[0].map((v, i) => a * v + b * t[1][i] + c * t[2][i]);
+      const haut = surface.haut - surface.bas > .001 ? (p[1] - surface.bas) / (surface.haut - surface.bas) : 1;
+      const exposition = (.18 + .82 * n[1] * n[1]) * (support.pr[1] ? .32 + .68 * max(n[1], haut) : 1);
+      if (n[1] < 0 || !fini3(p) || alea() >= exposition) continue;
+      const rayon = .0005 + .0015 * pow(alea(), 2.8), angle = alea() * TAU, etroit = .90 + .10 * alea();
+      let longueur = support.pr[1] && alea() < .045 ? .010 + .030 * alea() : 0;
+      const courant = tangente(n, [-1, -.45, 0]);
+      const pose = { a: decale(p, courant, -longueur * .5), b: decale(p, courant, longueur * .5), r: rayon };
+      const ix = floor(p[0] / CELLULE), iy = floor(p[1] / CELLULE), iz = floor(p[2] / CELLULE);
       let libre = true;
-      // Disques variables dans un hachage 3D ; les voisins de triangles et pièces
-      // distincts se voient aussi, donc aucune couture de semis ni superposition.
       voisinage: for (let x = ix - 1; x <= ix + 1; x++) for (let y = iy - 1; y <= iy + 1; y++) for (let z = iz - 1; z <= iz + 1; z++) {
         let j = cellules.get(cle(x, y, z));
         while (j !== undefined) {
-          const q = poses[j], sx = px - q.x, sy = py - q.y, sz = pz - q.z, ecart = rayon + q.r + .00012;
-          if (sx * sx + sy * sy + sz * sz < ecart * ecart) { libre = false; break voisinage; }
+          const q = poses[j], ecart = rayon + q.r + .00012;
+          if (distance2(pose, q) < ecart * ecart) { libre = false; break voisinage; }
           j = q.suivant;
         }
       }
       if (!libre) continue;
-      let detail = options.niveau === 32 ? 32 : options.niveau === 12 ? 12 : 2 * rayon * FOCALE / maximumDe(distance, .001) >= 3.2 ? 32 : 12;
-      if (triangles + detail > BUDGET) { if (options.niveau === 32) break; detail = 12; }
-      const k = cle(ix, iy, iz);
-      poses.push({ x: px, y: py, z: pz, r: rayon, suivant: cellules.get(k) }); cellules.set(k, poses.length - 1);
-      let piece = maillages.get(support.si);
-      if (!piece) {
-        const surface = surfaces[support.si];
-        piece = { nom: 'gouttes-' + (surface.nom || support.si) + '-' + support.si, tri: [], mat: 1.25, couleur: [.80, .82, .84], groupe: surface.groupe };
-        maillages.set(support.si, piece); sorties.push(piece);
+      const distance = hypot(p[0] - oeil[0], p[1] - oeil[1], p[2] - oeil[2]);
+      const pixels = 2 * rayon * FOCALE / max(distance, .001);
+      const detail = options.niveau === 32 ? 32 : options.niveau === 12 ? 12 : pixels >= 4 ? 32 : pixels >= 1.7 ? 12 : 6;
+      let corps = longueur ? coulure(p, n, rayon, longueur, surface.triangles) : null;
+      if (!corps) { longueur = 0; pose.a = p; pose.b = p; corps = perle(p, n, rayon, detail, angle, etroit); }
+      const reflet = eclat(corps, p, n, rayon, longueur, oeil), cout = corps.length + reflet.length;
+      if (triangles + cout > BUDGET) continue;
+      const k = cle(ix, iy, iz); pose.suivant = cellules.get(k); poses.push(pose); cellules.set(k, poses.length - 1);
+      let pieces = maillages.get(support.si);
+      if (!pieces) {
+        const source = surfaces[support.si], nom = 'gouttes-' + (source.nom || support.si) + '-' + support.si;
+        pieces = [
+          { nom, tri: [], mat: 1.25, couleur: [.20, .19, .18], groupe: source.groupe },
+          { nom: nom + '-eclats', tri: [], mat: 1.25, couleur: [.78, .74, .66], groupe: source.groupe }
+        ];
+        maillages.set(support.si, pieces); sorties.push(...pieces);
       }
-      calotte(piece.tri, [px, py, pz], [nx, ny, nz], rayon, minimum, detail, support.pr[3], alea);
-      triangles += detail;
+      pieces[0].tri.push(...corps); pieces[1].tri.push(...reflet); triangles += cout;
     }
-    return sorties;
+    return sorties.filter(p => p.tri.length);
   }
 
   B.poste.gouttes = { creer };
