@@ -133,7 +133,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   }
   // Recettes FERRO du pilote Val-Brûlé, dont la roche est aussi utilisée par M1 en montagne. Les marquages
   // de piste gardent leur matière historique et les glissières leur métal galvanisé ; 24 est une tôle peinte.
-  const MATIERES_PILOTES = Object.freeze({ asphalte: 21, beton: 22, roche: 23, metalPeint: 24 });
+  // Matières du catalogue FERRO posées sur le décor (David, 14/12/2026 : « tous les matériaux qu'on a créés, faut tout
+  // utiliser ») : béton banché, tôle peinte écaillée, roche calcaire, pierre de taille, brique, planches. Sans le catalogue
+  // (WebGL 2), chaque variante retombe sur sa famille : béton, pierre, peinture, bois.
+  // La roche des ouvrages de montagne garde la pierre calculée de la famille 23 (pierres procédurales, contrôlées à part).
+  const MATIERES_PILOTES = Object.freeze({ asphalte: 21, beton: 22.375, roche: 23, metalPeint: 24.125 });
   // M1 : les ouvrages rocheux de montagne ont des identités explicites. Les fossés, rochers libres et
   // parements en béton ne sont pas sélectionnés par leur seule matière historique.
   const PIERRES_MONTAGNE = new Set(['roche-tunnel', 'portail-tunnel', 'arche-cimes', 'tympan-cimes', 'rive-pont-cimes']);
@@ -2070,7 +2074,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const a = [x + lx * .24, y + 1.02, z + lz * .24], b = [x + lx * .66 + fx * .12, y + 1.5, z + lz * .66 + fz * .12];
           const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], lg = Math.hypot(dx, dy, dz);
           ob.push({ shape: 'cylinder', p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], s: [.035, lg, .035],
-            r: [Math.acos(Math.max(-1, Math.min(1, dy / lg))), Math.atan2(dx, dz), 0], mat: 10, color: BOIS_DECOR });
+            r: [Math.acos(Math.max(-1, Math.min(1, dy / lg))), Math.atan2(dx, dz), 0], mat: 10.125, color: BOIS_DECOR });
         }
         ob.push({ shape: 'cylinder', p: [x, y + 1.20, z], s: [.40, .09, .40], mat: 16, color: [.70, .10, .08] });
         ob.push({ shape: 'cylinder', p: [x, y + 1.60, z], s: [.44, .035, .44], mat: 7, color: [.08, .08, .09] });
@@ -2085,7 +2089,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         if (!m) continue;
         const { x, y, z } = m, h = 2.8 + r() * 1.8;
         const ob = [], lo = [];
-        ob.push({ shape: 'cylinder', p: [x, y + h * .16, z], s: [h * .055, h * .32, h * .055], mat: 10, color: [.30, .21, .13] });
+        ob.push({ shape: 'cylinder', p: [x, y + h * .16, z], s: [h * .055, h * .32, h * .055], mat: 10.125, color: [.30, .21, .13] });
         const vert = [.10, .24, .11].map(v => v * (.88 + r() * .24));
         for (const [diam, haut, hauteur] of [[.50, .36, .36], [.38, .32, .58], [.26, .30, .78]])
           ob.push({ shape: 'foliage', p: [x, y + h * hauteur, z], s: [h * diam, h * haut, h * diam], r: [0, r() * 6, 0], mat: 11, color: vert });
@@ -2194,7 +2198,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     for (let m = 0; m < marches; m++) {
       const d = recul + cote * (m * profondeur + profondeur / 2);
       const socle=site.socle || 0;
-      const marche = { shape: 'box', collision: 'gradin', p: vers(d, ((m + 1) * haut-socle) / 2), s: [longueur, (m + 1) * haut+socle, profondeur], r: rot, mat: 3, color: [.62, .62, .6] };
+      const marche = { shape: 'box', collision: 'gradin', p: vers(d, ((m + 1) * haut-socle) / 2), s: [longueur, (m + 1) * haut+socle, profondeur], r: rot, mat: 22.375, color: [.62, .62, .6] };
       liste.push(marche);
       if (site.toitAlizes) { loin.push(marche); continue; }
       // spectateurs : une rangée de silhouettes colorées par marche, avec des trous. Avec le public (public.js), ce
@@ -2212,12 +2216,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const fond = recul + cote * (marches * profondeur + .3);
     const hToit=site.toitAlizes ? marches*haut+2.55 : 7.4;
     const hDossier=site.toitAlizes ? marches*haut+.38 : 7.2;
-    const dossier={ shape: 'box', collision: 'gradin', p: vers(fond, hDossier/2), s: [longueur, hDossier, .4], r: rot, mat: 3, color: [.55, .55, .53] };
+    const dossier={ shape: 'box', collision: 'gradin', p: vers(fond, hDossier/2), s: [longueur, hDossier, .4], r: rot, mat: 21.875, color: [.52, .30, .22] };
     if (site.couvertAlizes===false) { liste.push(dossier); loin.push(dossier); return; }
-    const toit={ shape: 'box', collision: 'toit', p: vers(recul + cote * marches * profondeur * .5, hToit), s: [longueur + 2, .3, marches * profondeur + 2.4], r: rot, mat: 0, color: site.toitAlizes || [.80, .82, .84] };
+    const toit={ shape: 'box', collision: 'toit', p: vers(recul + cote * marches * profondeur * .5, hToit), s: [longueur + 2, .3, marches * profondeur + 2.4], r: rot, mat: 24.125, color: site.toitAlizes || [.80, .82, .84] };
     liste.push(dossier,toit); loin.push(dossier,toit);
     for (let k = -longueur / 2; k <= longueur / 2; k += 12) {
-      const pilier={ shape: 'cylinder', collision: 'pilier', p: vers(recul - cote * .3, hToit/2, k), s: [.22, hToit, .22], mat: 0, color: [.7, .72, .74] };
+      const pilier={ shape: 'cylinder', collision: 'pilier', p: vers(recul - cote * .3, hToit/2, k), s: [.22, hToit, .22], mat: .25, color: [.7, .72, .74] };
       liste.push(pilier);
       if (k===-longueur/2 || k+12>longueur/2) loin.push(pilier);
     }
@@ -3550,7 +3554,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               const yBas = Math.min(my, c0, c1, c2, c3), yHaut = Math.max(my, c0, c1, c2, c3);
               if (yHaut - yBas > 3.6) continue;
               const hSocle = Math.max(1.2, (my - yBas) + 1.1);
-              objets.push({ shape: 'box', p: [mx, my - hSocle * .5, mz], s: [lx + .3, hSocle, lz + .3], r: [0, a, 0], mat: 23, color: [.34, .33, .31] });
+              objets.push({ shape: 'box', p: [mx, my - hSocle * .5, mz], s: [lx + .3, hSocle, lz + .3], r: [0, a, 0], mat: 23.125, color: [.34, .33, .31] });
             }
             objets.push({ shape: 'box', p: [mx, my + h / 2 - .3, mz], s: [lx, h, lz], r: [0, a, 0], mat: matMur, color: enduit });
             // deux pans de toit inclinés de 0,5 rad autour de l'axe long de la maison (rotation Ry(a)·Rx(±0,5))
@@ -3584,7 +3588,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const yBas = Math.min(y, terrain.sol(x - sx * .45, z - sz * .45), terrain.sol(x + sx * .45, z - sz * .45),
             terrain.sol(x - sx * .45, z + sz * .45), terrain.sol(x + sx * .45, z + sz * .45));
           const teinteR = varier(th.roche, tirerRoche, .35);
-          ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: 23, color: teinteR }], [], x, z);
+          ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: 23.25, color: teinteR }], [], x, z);
         } else {
           ajouter([{ shape: shapeM, p: [x, y + t * .2, z], s: [sx, t, sz], r: [rx, ry, rz], mat: 9, color: th.roche }], [], x, z);
         }
@@ -3604,7 +3608,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             if (organique) {
               const formeV = B.lieux.rocherPour('islande', (g ^ Math.imul(k * 7 + j + 1, 2654435761)) >>> 0);
               const lOrg = largeur * 1.35, hOrg = hauteur * .82;
-              objets.push({ shape: formeV, collision: 'roche', p: [x, y + hOrg * .38, z], s: [lOrg, hOrg, lOrg * .86], r: [0, a, 0], mat: 23, color: couleur });
+              objets.push({ shape: formeV, collision: 'roche', p: [x, y + hOrg * .38, z], s: [lOrg, hOrg, lOrg * .86], r: [0, a, 0], mat: 23.25, color: couleur });
               objets.push({ shape: 'bitume-lieu-rocher-volcan', p: [x, y + hOrg * .68, z], s: [lOrg * .82, hOrg * .32, lOrg * .72], r: [0, a + .4, 0], mat: saison && saison.neige ? 3 : 25,
                 color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
             } else {
@@ -3641,7 +3645,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               const hOrg = estButte ? largeur * .72 : h * niveaux * .78;
               const formeD = B.lieux.rocherPour(estButte ? 'montagne' : 'desert', gr);
               const tiltX = (rocheR() - .5) * .16, tiltZ = (rocheR() - .5) * .16;
-              objets.push({ shape: formeD, collision: 'roche', p: [x, bas + hOrg * .46, z], s: [largeur * (estButte ? 1.45 : 1.15), hOrg, profondeur * (estButte ? 1.35 : 1.15)], r: [tiltX, a, tiltZ], mat: 23, color: couleur });
+              objets.push({ shape: formeD, collision: 'roche', p: [x, bas + hOrg * .46, z], s: [largeur * (estButte ? 1.45 : 1.15), hOrg, profondeur * (estButte ? 1.35 : 1.15)], r: [tiltX, a, tiltZ], mat: 23.25, color: couleur });
             } else {
               for (let etage = 0; etage < niveaux; etage++) {
                 const taille = 1 - etage * .16, couleur = melange(th.roche, etage % 2 ? th.sable : th.terre, .38 + rocheR() * .25);

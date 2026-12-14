@@ -806,7 +806,7 @@
       const tCol = pal.toit[Math.floor(hache(seed, 23) * pal.toit.length)];
       const vCol = pal.volets.length ? pal.volets[Math.floor(hache(seed, 37) * pal.volets.length)] : null;
       const corps = { shape: 'box', p: [x, yFond + hTot * 0.5, z], s: [L, hTot, P], r: [0, 0, 0], mat: 13.2, color: fCol };
-      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, 0, 0], mat: tCol[0] > tCol[2] + 0.2 ? 24.25 : 23, color: tCol };
+      const toit = { shape: 'bevel', p: [x, ySol + H + 1.0, z], s: [L + 0.5, 2.1, P + 0.5], r: [0, 0, 0], mat: tCol[0] > tCol[2] + 0.2 ? 24.25 : 24.375, color: tCol };
       add(corps, true, x, z);
       add(toit, true, x, z);
       if (detail && vCol && !isLow) {
