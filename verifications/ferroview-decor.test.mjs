@@ -159,7 +159,12 @@ verifier('les normales retrouvent la pente physique après les échelles non uni
 });
 
 verifier('les arbres modélisés gardent leur pigment en automne : verts sombres, dorés seulement près du soleil', () => {
-  const source = [.68, .30, .075], nobles = objets.filter(o => o.pigmentFerroview);
+  // Même décor, avec les arbres de src/poste que le jeu charge : ils remplacent alors les feuillus de la botanique.
+  const c = vm.createContext({ FRender: { forme() {} } });
+  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'lisiere-route.js', 'ferroview-decor.js'])
+    vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
+  const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
+  const source = [.68, .30, .075], nobles = D.construire().filter(o => o.pigmentFerroview);
   assert.ok(nobles.length > 100, nobles.length + ' houppiers');
   for (const o of nobles) {
     assert.deepEqual(D.teinte(o, source, 'automne'), o.pigmentFerroview);
