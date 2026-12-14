@@ -713,6 +713,6 @@
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
+  B.ferroviewGeometrie = { enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
     traceCircuit, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

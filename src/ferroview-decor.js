@@ -18,7 +18,7 @@
   // Maquette 01 : seuls les arbres voisins du soleil sont dorés. Les autres restent vert sombre, piqués d'or.
   // Vibreur de la maquette : rouge passé et blanc sali par la gomme, jamais la peinture neuve de la course.
   const VIBREUR_USE = Object.freeze({ rouge: [.175, .034, .020], blanc: [.285, .235, .185], lisere: [.150, .128, .106], eclats: [.135, .115, .095] });
-  const TEINTES_OMBRE = Object.freeze({ or: [.150, .135, .020], orange: [.062, .072, .014], olive: [.036, .058, .012] });
+  const TEINTES_OMBRE = Object.freeze({ or: [.150, .096, .016], orange: [.044, .050, .010], olive: [.022, .031, .007] });
   let registres = null, maillages = null;
 
   function hasard(graine) {
@@ -48,6 +48,36 @@
   // La voiture est garée près du bord gauche : la glissière de ce côté s'écarte devant les caméras et revient au loin.
   const rail = (x, signe) => signe < 0 ? 5.9 : 13.5 - 7.2 * Math.max(0, Math.min(1, (-8 - x) / 20));
   const point = (s, distance, y) => [s.x + s.nx * distance, y, s.z + s.nz * distance];
+  // Îlot de l'Accueil, relevé sur la maquette : le vibreur du premier plan part en courbe vers la gauche, derrière les
+  // panneaux, et la chaussée s'ouvre jusqu'à la glissière. Repère de la caméra : [profondeur, écart vers la droite], mètres.
+  const OEIL_ACCUEIL = [5.507, 2.073], AVANT = [-.9637, -.2669], DROITE = [.2669, -.9637];
+  const ILOT = Object.freeze({ centre: [2.04, -6.91], rayon: 6.5, debut: [[-1.6, -1.30], [-.6, -.62], [.4, -.34], [1.3, -.235], [2.26, -.224], [2.62, -.272], [3.07, -.383], [3.78, -.600], [4.79, -1.010]] });
+  const versMonde = ([d, e], y = 0) => [OEIL_ACCUEIL[0] + AVANT[0] * d + DROITE[0] * e, y, OEIL_ACCUEIL[1] + AVANT[1] * d + DROITE[1] * e];
+  const versCamera = (x, z) => [(x - OEIL_ACCUEIL[0]) * AVANT[0] + (z - OEIL_ACCUEIL[1]) * AVANT[1], (x - OEIL_ACCUEIL[0]) * DROITE[0] + (z - OEIL_ACCUEIL[1]) * DROITE[1]];
+  let rive = null;
+  function riveIlot() {
+    if (rive) return rive;
+    const cles = ILOT.debut.concat(Array.from({ length: 28 }, (_, i) => { const a = (33 + i * 6) * Math.PI / 180; return [ILOT.centre[0] + ILOT.rayon * Math.sin(a), ILOT.centre[1] + ILOT.rayon * Math.cos(a)]; }));
+    rive = [];
+    for (let i = 0; i < cles.length - 1; i++) {
+      const a = cles[Math.max(0, i - 1)], b = cles[i], c = cles[i + 1], d = cles[Math.min(cles.length - 1, i + 2)], n = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / .22));
+      for (let k = 0; k < n; k++) { const t = k / n; rive.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); }
+    }
+    return rive;
+  }
+  // Distance signée au bord de l'îlot, positive vers l'herbe.
+  function dansIlot(x, z) {
+    const q = versCamera(x, z), bord = riveIlot(); let proche = Infinity, k = 0;
+    for (let i = 0; i < bord.length; i++) { const e = Math.hypot(q[0] - bord[i][0], q[1] - bord[i][1]); if (e < proche) { proche = e; k = i; } }
+    const a = bord[Math.max(0, k - 1)], b = bord[Math.min(bord.length - 1, k + 1)], cote = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+    return cote < 0 ? proche : -proche;
+  }
+  function ecartRoute(x, z) {
+    let d = Infinity, s = null;
+    for (let t = -60; t <= 14; t += .5) { const q = section(t), e = Math.hypot(x - q.x, z - q.z); if (e < d) { d = e; s = q; } }
+    return { s, d: (x - s.x) * s.nx + (z - s.z) * s.nz };
+  }
+  const limiteOuverte = x => rail(x, 1) - 1.35;
 
   function triangle(liste, a, b, c, dos = false, normale) {
     const n = normale || unite(croix(moins(b, a), moins(c, a)));
@@ -275,6 +305,12 @@
       ranger('rail-' + cote + k, P.glissiere.creer({ points: suite(GLISSIERE[k], GLISSIERE[k + 1], 2, x => point(section(x), signe * rail(x, signe), -.07)), cote: signe, niveau, graine: 7 + k }), p => p.couleur.map(v => v * .34));
       ranger('vibreur-' + cote + k, P.vibreur.creer({ points: suite(VIBREUR[k], VIBREUR[k + 1], 1, x => point(section(x), signe * (DEMI_ROUTE - .005), .002)), cote: signe, niveau, graine: 3 + k, pas: .58, largeur: .56, lisere: .07 }), p => VIBREUR_USE[p.nom.split('-').pop()] || p.couleur);
     }
+    // Accueil seul : vibreur de l'îlot, reprise du bord gauche au loin et vibreur du fond, au pied de la glissière.
+    const use = p => VIBREUR_USE[p.nom.split('-').pop()] || p.couleur, peint = { pas: .58, largeur: .56, lisere: .07 };
+    // La bande claire qui sépare le bitume du vibreur est peinte : blanc passé, plus large que sur le reste du décor.
+    ranger('ilot-vibreur', P.vibreur.creer({ points: riveIlot().map(q => versMonde(q, .002)), cote: -1, niveau: 0, graine: 11, ...peint, lisere: .092 }), p => p.nom.endsWith('lisere') ? [.40, .345, .285] : use(p));
+    ranger('ilot-loin', P.vibreur.creer({ points: suite(-76, -38, 1, x => point(section(x), DEMI_ROUTE - .005, .002)), cote: 1, niveau: 1, graine: 3, ...peint }), use);
+    ranger('ilot-fond', P.vibreur.creer({ points: suite(-34, 4, 1, x => point(section(x), limiteOuverte(x), .002)), cote: 1, niveau: 1, graine: 17, ...peint }), use);
     for (const niveau of [0, 1]) {
       ranger('gazon-' + niveau, P.herbe.creer({ type: 'gazon', niveau, graine: 5 }));
       faces['feuilles-' + niveau] = P.herbe.creer({ type: 'feuilles', niveau, graine: 9 }).flatMap(p => p.tri);
@@ -294,7 +330,7 @@
   }
 
   function poserPieces(objet, nappe) {
-    for (const q of pieces.poses) if (!/^gazon/.test(q.nom)) nappe(q.nom, q.couleur, q.mat);
+    for (const q of pieces.poses) if (!/^gazon/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) o.accueilSeul = true; else if (/^vibreur-(d|g1)/.test(q.nom)) o.horsAccueil = true; }
     // Carreaux de gazon de 1,5 m sur la bande qui sépare le vibreur du talus, puis des feuilles au pied du vibreur.
     const r = hasard(0x9A50), oeil = [5.507, 2.073];
     const ecart = (x, z) => { let d = Infinity; for (let t = -24; t <= 12; t += .5) { const s = section(x + t * .5); d = Math.min(d, Math.hypot(x - s.x, z - s.z)); } return d; };
@@ -306,6 +342,14 @@
       for (const q of pieces.poses) if (q.nom.startsWith('gazon-' + (loin ? 1 : 0))) {
         const m = maillages[q.nom], f = .80 + .40 * bruit(x * .7, z * .7);
         const o = objet(PREFIXE + q.nom, [m.p[0] + x, m.p[1] - .034, m.p[2] + z], m.s.slice(), q.couleur.map(v => v * f), q.mat); o.herbeFerroview = o.color;
+      }
+    }
+    // Herbe de l'îlot : carreaux décalés sous le vibreur, du pied de la caméra au bord de l'image.
+    for (let i = -2; i < 7; i++) for (let j = -9; j < 1; j++) {
+      const [x, , z] = versMonde([i * 1.28 + .3, j * 1.28]), d = dansIlot(x, z); if (d < 1.12) continue;
+      for (const q of pieces.poses) if (q.nom.startsWith('gazon-0')) {
+        const m = maillages[q.nom], f = .80 + .40 * bruit(x * .7, z * .7);
+        const o = objet(PREFIXE + q.nom, [m.p[0] + x, m.p[1] - .004, m.p[2] + z], m.s.slice(), q.couleur.map(v => v * f), q.mat); o.herbeFerroview = o.color; o.accueilSeul = true;
       }
     }
     for (let i = 0; i < 90; i++) {
@@ -363,7 +407,7 @@
       // Chênes, hêtres et érables modélisés pour ces maquettes : troncs droits, houppiers en nuages de feuilles.
       const noble = conifere || hauteur < 8 ? null : B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][index % 3], index, !loin && qualite === 'high' ? 0 : 1);
       if (noble) {
-        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? (distance > 50 ? .62 : 2.5) : .42 + ombre * 1.5, teintes = dore ? TEINTES : TEINTES_OMBRE;
+        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? (distance > 50 ? .62 : 2.5) : .24 + ombre * 1.2, teintes = dore ? TEINTES : TEINTES_OMBRE;
         for (const f of noble) {
           const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
             color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
@@ -412,10 +456,22 @@
         sec > .78 ? [.20 * f, .145 * f, .045 * f] : [.072 * f, .098 * f, .020 * f], 27, [0, cap, 0]);
       brins.herbeFerroview = brins.color;
     }
+    // Lisière de l'îlot : une frange de touffes serrées derrière le vibreur.
+    if (pieces) for (let i = 0; i < 150; i++) {
+      const bord = riveIlot(), k = Math.floor(r() * (bord.length - 30)), a = bord[k], b = bord[k + 1], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = .60 + (r() ** 1.5) * 1.5;
+      const [x, , z] = versMonde([a[0] + (b[1] - a[1]) / n * e, a[1] - (b[0] - a[0]) / n * e]), h = .10 + r() * .13, l = .22 + r() * .18, f = .65 + r() * .6, cap = r() * Math.PI * 2;
+      const c = maillages.touffe, co = Math.cos(cap), si = Math.sin(cap), q = [c.p[0] * l, c.p[1] * h, c.p[2] * l];
+      const o = objet(PREFIXE + 'touffe', [x + q[0] * co + q[2] * si, q[1] - .01, z - q[0] * si + q[2] * co], [c.s[0] * l, c.s[1] * h, c.s[2] * l], r() > .70 ? [.20 * f, .145 * f, .045 * f] : [.072 * f, .098 * f, .020 * f], 27, [0, cap, 0]);
+      o.herbeFerroview = o.color; o.accueilSeul = true;
+    }
+    // L'herbe de bord de route que l'îlot a remplacée par de la chaussée ne pousse pas à l'Accueil.
+    if (pieces) for (const o of objets) if (!o.accueilSeul && /-(gazon-|touffe)/.test(o.shape) && dansIlot(o.p[0], o.p[2]) < .7) {
+      const { s, d } = ecartRoute(o.p[0], o.p[2]); if (d > 3.5 && s.x > -38 && d < limiteOuverte(s.x) + .75) o.horsAccueil = true;
+    }
     for (let i = 0; i < BUDGET.feuillesSol; i++) {
       const s = section(-35 + r() * 51), signe = i % 2 ? -1 : 1;
       const distance = signe * (i < 44 ? 3.3 + r() * 1.6 : .45 + r() * 3.0);
-      const taille = .05 + r() * .06, p = point(s, distance, .004);
+      const taille = .032 + r() * .034, p = point(s, distance, .004);
       const f = .62 + r() * .40, angle = r() * Math.PI * 2, forme = maillages.feuille;
       const c = Math.cos(angle), si = Math.sin(angle), centre = forme.p.map(v => v * taille);
       const position = [p[0] + centre[0] * c + centre[2] * si, p[1] + centre[1], p[2] - centre[0] * si + centre[2] * c];
@@ -616,7 +672,7 @@
     }
   }
   // mouillee : la chaussée perd ses taches de soleil et fonce, pour que les reflets du moteur y dessinent le ciel.
-  function nappes(vallee = false, mouillee = false, dore = true) {
+  function nappes(vallee = false, mouillee = false, dore = true, accueil = false) {
     const lot = () => ({ s: [], i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });
     const sommet = (n, p, mat, c) => {
       n.s.push(p[0], p[1], p[2], 0, 1, 0, 0, 0, 0, mat, c[0], c[1], c[2]);
@@ -643,7 +699,7 @@
     const suite = (a, b, nombre) => Array.from({ length: nombre + 1 }, (_, i) => a + (b - a) * i / nombre);
     const route = bande([...suite(-3.88, 3.88, 40), -DEMI_ROUTE, -4.09, -4.08, -3.96, 3.96, 4.08, 4.09, DEMI_ROUTE].sort((a, b) => a - b), 0, 21.125, (p, d) => {
       const t = mouillee ? 0 : tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4), gomme = 1 - .16 * Math.exp(-((Math.abs(d) - 1.1) ** 2) / .5);
-      if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085) return [.33, .285, .23].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
+      if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085 && !(accueil && d > 0 && p[0] > -44)) return [.33, .285, .23].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
       return (mouillee ? [.066, .062, .064] : [.060, .056, .058]).map((v, k) => (v + t * [.440, .290, .180][k]) * use * gomme);
     });
     const bord = signe => bande(suite(signe * (DEMI_ROUTE + .46), signe * 22, 34).sort((a, b) => a - b), d => -.045 - .03 * Math.min(1, (Math.abs(d) - DEMI_ROUTE) / 3), 25.125, p => {
@@ -659,6 +715,29 @@
             sommet(n, p, 14.25, peint.map(v => v * use * sale)); } }
         for (let j = 0; j < profil.length - 1; j++) { const a = base + j, b = a + 1, c = a + profil.length, d = c + 1; n.i.push(a, b, d, a, d, c, a, d, b, a, c, d); }
       }
+      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+    };
+    // Chaussée ouverte et sol de l'îlot de l'Accueil, tous deux tracés depuis le bord relevé sur la maquette.
+    const ouverte = () => {
+      const n = lot(), bord = riveIlot().slice(8), rangs = 34;
+      for (let i = 0; i < bord.length; i++) {
+        const a = bord[Math.max(0, i - 1)], b = bord[Math.min(bord.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+        let fin = 0;
+        for (let e = 0; e < 60; e += .2) { const p = versMonde([bord[i][0] + u[0] * e, bord[i][1] + u[1] * e]), { s, d } = ecartRoute(p[0], p[2]); if (d < 3.6 || d > limiteOuverte(s.x) || s.x < -42) break; fin = e; }
+        for (let j = 0; j <= rangs; j++) {
+          const e = -.12 + (fin + .12) * (j / rangs) ** 1.5, p = versMonde([bord[i][0] + u[0] * e, bord[i][1] + u[1] * e], -.0025), t = tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4);
+          sommet(n, p, 21.125, [.060, .056, .058].map((v, k) => (v + t * [.440, .290, .180][k]) * use));
+        }
+      }
+      for (let i = 0; i < bord.length - 1; i++) for (let j = 0; j < rangs; j++) { const a = i * (rangs + 1) + j, b = a + 1, c = a + rangs + 1, d = c + 1; n.i.push(a, d, b, a, c, d, a, b, d, a, d, c); }
+      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+    };
+    const ilot = () => {
+      const n = lot(), bord = riveIlot(), rangs = 12, fond = [ILOT.centre[0], ILOT.centre[1]];
+      for (const q of bord) { const l = Math.hypot(fond[0] - q[0], fond[1] - q[1]), u = [(fond[0] - q[0]) / l, (fond[1] - q[1]) / l];
+        for (let j = 0; j <= rangs; j++) { const e = .42 + (l - .42) * (j / rangs) ** 1.4, p = versMonde([q[0] + u[0] * e, q[1] + u[1] * e], .004 + .05 * lisser(.4, 3, e)), f = bruit(p[0] * 2.1, p[2] * 2.1);
+          sommet(n, p, 25.125, [.050, .052, .016].map((v, k) => v + f * [.055, .028, .006][k] + tache(p[0], p[2]) * [.17, .115, .032][k])); } }
+      for (let i = 0; i < bord.length - 1; i++) for (let j = 0; j < rangs; j++) { const a = i * (rangs + 1) + j, b = a + 1, c = a + rangs + 1, d = c + 1; n.i.push(a, d, b, a, c, d, a, b, d, a, d, c); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
     // Fond de la vallée : un versant boisé dans la brume ferme l'horizon. Sa crête descend dans la trouée du soleil.
@@ -708,7 +787,7 @@
     };
     // Le trait blanc repasse au-dessus du miroir.
     const trait = signe => bande([3.96 * signe, 4.08 * signe].sort((a, b) => a - b), .0036, 18.125, p => [.30, .27, .25].map(v => v * (.62 + .38 * bruit(p[0] * 2.3, p[2] * 2.3))));
-    return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(vallee && mouillee ? [miroir(), trait(-1), trait(1)] : [])];
+    return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(accueil && pieces ? [ouverte(), ilot()] : []), ...(vallee && mouillee ? [miroir(), trait(-1), trait(1)] : [])];
   }
   // Proposition pure pour l'intégrateur : elle ne change jamais l'atmosphère
   // de la course, la pluie, le mouillé ou les conditions choisies par le joueur.

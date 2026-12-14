@@ -1,0 +1,437 @@
+/* BITUME — verre liquide des menus FerroView (David, 14/12/2026 : « je veux pixel perfect notre modele d'interface et
+   avec liquid glass »). Une toile transparente posée sur la scène reçoit tous les panneaux : le fond vient de l'image du
+   jeu, floutée sous la face et réfractée dans la tranche. Contours, arêtes et lueurs sont calculés au pixel depuis la
+   distance au bord ; aucune image, aucune police, aucun réseau. Sans WebGL2, la scène garde ses panneaux en volume. */
+(function (B) {
+  'use strict';
+  const POINTS = 224, SEPARATEURS = 6, FENETRES = 4, POINTS_FENETRE = 40, FLOU = 4, FEUX = 8;
+  const GENRES = Object.freeze({ ruban: 0, barre: 1, choisi: 2, pied: 3, rail: 4, plein: 5, tranche: 6, corps: 7, dessous: 8, cartouche: 9, trait: 10, liane: 11, allume: 12, creux: 13, filet: 14, coulee: 15, anneau: 16, gomme: 17 });
+  const SOMMET = `#version 300 es
+in vec2 a; uniform vec4 uBoite; uniform vec2 uEcran; out vec2 p;
+void main(){ p = mix(uBoite.xy, uBoite.zw, a); gl_Position = vec4(p.x / uEcran.x * 2. - 1., 1. - p.y / uEcran.y * 2., 0., 1.); }`;
+  const SOMMET_PLEIN = `#version 300 es
+in vec2 a; out vec2 t; void main(){ t = a; gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
+  // Flou séparable au quart de la définition : neuf prises, poids gaussiens, deux directions.
+  const FLOUTER = `#version 300 es
+precision highp float; in vec2 t; out vec4 c; uniform sampler2D uImage; uniform vec2 uPas;
+void main(){ vec3 s = texture(uImage, t).rgb * .1964; float w[4] = float[4](.1747, .1210, .0655, .0406);
+  for (int i = 0; i < 4; i++) { vec2 d = uPas * (float(i) * 1.5 + 1.4); s += (texture(uImage, t + d).rgb + texture(uImage, t - d).rgb) * w[i]; }
+  c = vec4(s, 1.); }`;
+  const VERRE = `#version 300 es
+precision highp float; precision highp int;
+in vec2 p; out vec4 sortie;
+uniform sampler2D uScene, uFlou; uniform highp sampler2D uContour;
+uniform vec2 uEcran; uniform vec4 uCadre, uSeparateurs[${SEPARATEURS}]; uniform vec3 uFiltre;
+uniform int uNombre, uGenre, uNbSeparateurs, uPasse, uFenetres, uTailleFenetre[${FENETRES}];
+uniform float uEchelle, uTranche, uTrancheDroite, uSurvol, uOmbre, uEteint;
+uniform vec2 uFenetre[${FENETRES * POINTS_FENETRE}]; uniform vec4 uFeux[${FEUX}]; uniform int uNbFeux; uniform vec4 uTon;
+// Points de lumière relevés sur la maquette : x, y, portée, force. Ils chauffent l'arête, la tranche et le verre autour.
+float feux(vec2 q, float ouverture) { float s = 0.; for (int i = 0; i < uNbFeux; i++) { vec2 e = (q - uFeux[i].xy) / (uFeux[i].z * ouverture); s += uFeux[i].w * exp(-dot(e, e)); } return s; }
+// Distance au bord (négative dedans) et normale lissée entre les sommets : aucune facette dans les reflets.
+float contour(vec2 q, out vec2 normale) {
+  float meilleur = 1e9, signe = 1.; normale = vec2(0., -1.);
+  vec4 a = texelFetch(uContour, ivec2(uNombre - 1, 0), 0);
+  for (int i = 0; i < uNombre; i++) {
+    vec4 b = texelFetch(uContour, ivec2(i, 0), 0);
+    vec2 e = b.xy - a.xy, w = q - a.xy; float h = clamp(dot(w, e) / max(dot(e, e), 1e-6), 0., 1.);
+    vec2 r = w - e * h; float d = dot(r, r);
+    if (d < meilleur) { meilleur = d; normale = normalize(mix(a.zw, b.zw, h) + 1e-6); }
+    bvec3 c = bvec3(q.y >= a.y, q.y < b.y, e.x * w.y > e.y * w.x);
+    if (all(c) || all(not(c))) signe = -signe;
+    a = b;
+  }
+  return signe * sqrt(meilleur);
+}
+vec3 etalonner(vec3 c) {
+  c = (c * uFiltre.x - .5) * uFiltre.y + .5;
+  return clamp(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, uFiltre.z), 0., 1.);
+}
+vec3 scene(vec2 q, float flou) {
+  vec2 t = clamp(q / uEcran, 0.002, .998);
+  return etalonner(mix(texture(uScene, t).rgb, texture(uFlou, t).rgb, flou));
+}
+float grain(vec2 q) { return fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453) - .5; }
+float trait(vec2 q, vec2 a, vec2 b) { vec2 e = b - a, w = q - a; return length(w - e * clamp(dot(w, e) / dot(e, e), 0., 1.)); }
+float fenetre(vec2 q) {
+  float couvre = 0.;
+  for (int f = 0; f < uFenetres; f++) {
+    float d = -1e9; int n = uTailleFenetre[f];
+    for (int i = 0; i < n; i++) {
+      vec2 a = uFenetre[f * ${POINTS_FENETRE} + i], b = uFenetre[f * ${POINTS_FENETRE} + (i + 1) % n], e = b - a;
+      d = max(d, dot(q - a, normalize(vec2(e.y, -e.x))));
+    }
+    couvre = max(couvre, 1. - smoothstep(-.7, .7, d));
+  }
+  return couvre;
+}
+void main() {
+  float s = uEchelle, trou = uFenetres > 0 ? fenetre(p) : 0.; vec2 n;
+  if (uPasse == 0) {   // ombre portée : large et douce, plus un contact serré sous la pièce
+    float d = contour(p - vec2(1.5, uOmbre * .75) * s, n), serre = contour(p - vec2(0., uOmbre * .25) * s, n);
+    float a = .46 * (1. - smoothstep(-uOmbre * .6 * s, uOmbre * 1.15 * s, d)) + .34 * (1. - smoothstep(-1. * s, uOmbre * .38 * s, serre));
+    sortie = vec4(0., 0., 0., a * (1. - trou)); return;
+  }
+  float d = contour(p, n), dedans = -d, couvre = clamp(.5 - d, 0., 1.);
+  vec2 u = (p - uCadre.xy) / uCadre.zw;
+  if (uPasse == 1 && uNbFeux > 0) {   // l'arête chauffée déborde sur la tranche et sur la scène
+    float f = feux(p, 1.1), e = max(d, 0.), l = exp(-e / (3. * s)) * .72 + exp(-e / (10. * s)) * .34;
+    if (d < -1.5) discard;
+    sortie = vec4(vec3(1., .52, .10) * l * f * .62 * (1. - trou), 0.); return;
+  }
+  if (uPasse == 1) {   // lueur du choix actif : elle déborde sur le verre voisin sans l'effacer
+    if (d < -1.5) discard;
+    float e = max(d, 0.), lueur = exp(-e / (3.2 * s)) * .56 + exp(-e / (11. * s)) * .25;
+    sortie = vec4(vec3(1., .50, .07) * lueur * (1. - trou), 0.); return;
+  }
+  if (couvre <= 0.) discard;
+  const vec2 LUMIERE = vec2(-.50, -.866);
+  float haut = max(dot(n, LUMIERE), 0.), bas = max(dot(n, vec2(.42, .907)), 0.);
+  vec3 c; float a = couvre;
+  if (uGenre == ${GENRES.gomme}) {   // galbe des pneus de la Pause : jour sur le dessus, ombre au pied et sur le flanc
+    float dans = dedans / s, pied = smoothstep(.06, .96, u.y), flanc = smoothstep(.60, .92, u.x);
+    float jour = exp(-pow((u.y - .085) / .105, 2.)) * (1. - .8 * flanc) * smoothstep(.02, .20, u.x) + .55 * exp(-dans / 9.) * haut * haut;
+    float noir = clamp(.10 + .60 * pied + .26 * flanc * (1. - .4 * pied), 0., .88);
+    c = vec3(.46, .385, .345) * jour * .62 + vec3(.62, .42, .26) * exp(-dans / 2.2) * (.10 + .30 * haut) + grain(p) * .03;
+    sortie = vec4(max(c, 0.) * couvre, noir * (1. - .8 * jour) * couvre); return;
+  }
+  if (uGenre == ${GENRES.dessous}) {
+    // Épaisseur de la pièce : flanc sombre, réchauffé là où il tourne vers la route éclairée.
+    float dans = dedans / s;
+    c = mix(scene(p - n * 10. * s, 1.) * .45, vec3(.075, .054, .042), .80) + vec3(.50, .25, .09) * exp(-dans / 4.5) * bas * smoothstep(.45, 1., u.x) * .75 + vec3(.40, .22, .10) * exp(-dans / 2.) * bas * .30 + vec3(.80, .42, .09) * feux(p, 1.) * .62;
+  } else if (uGenre == ${GENRES.tranche} || uGenre == ${GENRES.liane}) {
+    // Tranche : le verre y est nu. La scène y passe réfractée, puis la matière prend la lumière des points relevés.
+    float dans = dedans / s, f = feux(p, 1.5); vec2 deviation = -n * (14. + 22. * exp(-dans / 9.)) * s;
+    vec3 fond = vec3(scene(p + deviation * 1.12, .45).r, scene(p + deviation, .45).g, scene(p + deviation * .86, .45).b);
+    vec3 teinte = mix(vec3(.185, .155, .146), vec3(.330, .272, .250), .30 + .70 * haut) * (uGenre == ${GENRES.liane} ? .86 : 1.) * uTon.w;
+    c = mix(fond * .8, teinte, .80) + vec3(.50, .275, .135) * min(feux(p, 1.10), 2.2) * .36 + vec3(.22, .13, .07) * min(f, 1.1) * .40;
+    c += vec3(.95, .84, .77) * (1. - smoothstep(.3, 1.6, dans)) * (.10 + .48 * haut);
+    c += vec3(.55, .46, .42) * exp(-pow((dans - 3.6) / 1.4, 2.)) * haut * .12;
+    if (uGenre == ${GENRES.liane}) {
+      float g = feux(p, 1.), bord = 1. - smoothstep(.2, 3.1, dans);
+      c += vec3(1., .50, .13) * bord * max(bas, .35) * g * 1.1 + vec3(1., .90, .70) * (1. - smoothstep(.2, 1.9, dans)) * max(bas, .35) * g * .75;
+      c += vec3(.80, .46, .24) * (1. - smoothstep(.2, 1.5, dans)) * bas * .34;
+    }
+  } else if (uGenre == ${GENRES.corps} || uGenre == ${GENRES.cartouche}) {
+    // Corps : graphite chaud translucide, scène floutée derrière ; l'arête est un fil blanc dans une gaine ambre.
+    float dans = dedans / s, f = feux(p, 1.), large = feux(p, 1.9);
+    vec2 deviation = -n * pow(1. - clamp(dans / 16., 0., 1.), 1.7) * 18. * s;
+    vec3 fond = vec3(scene(p + deviation * 1.1, 1.).r, scene(p + deviation, 1.).g, scene(p + deviation * .9, 1.).b);
+    float x = p.x / (uEcran.x * uTon.x);
+    vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .246, .205), smoothstep(.10, 1., x));
+    teinte *= mix(1.04, .94, u.y); if (uGenre == ${GENRES.cartouche}) teinte = mix(vec3(.215, .176, .156), vec3(.305, .250, .222), smoothstep(0., 1., uTon.x < 0. ? 1. - u.x : u.x)); else teinte *= mix(vec3(1.), vec3(1.10, .82, .52), clamp(uTon.w - 1., 0., 1.));
+    teinte *= uTon.y * mix(1., uTon.z, smoothstep(.66, .80, u.y));
+    c = mix(fond, teinte, .84);
+    c += vec3(1., .50, .09) * (exp(-dans / 4.4) * .58 + exp(-dans / 15.) * .20) * f + vec3(1., .52, .20) * exp(-dans / 40.) * large * .085;
+    float filet = 1. - smoothstep(.35, 1.65, dans), gaine = exp(-pow(max(dans - 1.2, 0.) / 3.1, 2.)), vif = feux(p, 1.35);
+    c += vec3(.90, .80, .73) * filet * (.10 + .62 * haut) + vec3(.82, .45, .19) * filet * bas * .46;
+    c += vec3(.62, .50, .42) * exp(-pow((dans - 3.4) / 1.4, 2.)) * haut * .12;
+    c = mix(c, vec3(1., .69, .17), clamp(gaine * vif * 1.25, 0., 1.)); c = mix(c, vec3(1., .96, .84), clamp((1. - smoothstep(1.0, 3.6, dans)) * f * 1.5, 0., 1.));
+    c -= vec3(.045) * exp(-pow((dans - 6.) / 3.6, 2.)) * bas;
+  } else if (uGenre == ${GENRES.allume}) {   // voyant plein : case de jauge remplie, bouton d'interrupteur
+    float dans = dedans / s;
+    c = mix(vec3(1., .80, .30), vec3(1., .66, .16), smoothstep(0., 1., u.y)) + vec3(.0, .10, .20) * exp(-dans / 2.2) * haut;
+  } else if (uGenre == ${GENRES.creux}) {   // panneau en creux : l'ombre tombe du bord haut, la lumière se pose sur le bord bas
+    float dans = dedans / s, f = feux(p, 1.4);
+    vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .256, .218), smoothstep(.02, .72, u.x)) * uTon.y * mix(.90, 1.22, u.y);
+    c = mix(scene(p, 1.), teinte, .86);
+    c -= vec3(.060, .050, .044) * exp(-dans / 13.) * haut;
+    float filet = 1. - smoothstep(.3, 1.5, dans);
+    c += vec3(.72, .48, .31) * filet * (.10 + .34 * haut) + vec3(.96, .84, .76) * filet * bas * .74 + vec3(1., .50, .12) * (filet * .7 + exp(-dans / 12.) * .10) * f;
+  } else if (uGenre == ${GENRES.filet}) {   // pli du panneau : un fil de lumière qui naît et s'éteint aux deux bouts
+    float f = feux(p, 1.);
+    c = mix(vec3(.66, .54, .47), vec3(1., .62, .26), clamp(f, 0., 1.)); a *= (.62 + .3 * min(f, 1.)) * smoothstep(0., .05, u.x) * (1. - smoothstep(.86, 1., u.x));
+  } else if (uGenre == ${GENRES.coulee}) {   // remplissage d'un curseur : or en fusion, plus vif vers la poignée
+    float coeur = exp(-pow((u.y - .42) / .24, 2.)) * smoothstep(.10, 1., u.x);
+    c = mix(vec3(.93, .50, .045), vec3(1., .78, .13), smoothstep(0., 1., u.x)) * mix(1.05, .90, u.y) + vec3(.10, .22, .46) * coeur;
+  } else if (uGenre == ${GENRES.anneau}) {   // cercle de lumière au pied du pneu choisi
+    float dans = dedans / s, trait = 1. - smoothstep(3.6, 5.4, dans);
+    c = mix(vec3(1., .66, .16), vec3(1., .95, .80), exp(-pow((dans - 2.4) / 1.5, 2.))); c = mix(vec3(1., .50, .10), c, trait);
+    a *= max(trait, .34 * exp(-max(dans - 4., 0.) / 7.));
+  } else if (uGenre == ${GENRES.trait}) {
+    c = vec3(1., .655, .13);
+  } else if (uGenre == ${GENRES.ruban} || uGenre == ${GENRES.pied} || uGenre == ${GENRES.plein}) {
+    // Tranche : large et bombée à gauche, réduite à un filet à droite, comme une lame de verre qui s'amincit.
+    float w = max(mix(uTranche, uTrancheDroite, smoothstep(0., .30, u.x)), 1.5) * s, t = clamp(dedans / w, 0., 1.);
+    float pente = pow(1. - t, 1.6);
+    vec2 deviation = -n * pente * (w * 1.15 + 9. * s);
+    float flou = mix(.35, 1., smoothstep(0., 1., t));
+    vec3 fond = vec3(scene(p + deviation * 1.10, flou).r, scene(p + deviation, flou).g, scene(p + deviation * .88, flou).b);
+    // Corps : graphite chaud translucide, sombre à gauche et plus clair vers la pointe droite.
+    vec3 teinte = mix(vec3(.098, .078, .069), vec3(.262, .213, .186), smoothstep(.05, .92, u.x));
+    teinte *= mix(1.07, .80, smoothstep(0., 1., u.y));
+    float densite = mix(.86, .78, smoothstep(.15, .95, u.x)) - .22 * pente;
+    c = mix(fond * .92, teinte, densite);
+    // Le bombé de la tranche prend la lumière jusqu'à l'arête intérieure.
+    float large = smoothstep(5., 16., w / s);
+    vec3 tranche = mix(vec3(.140, .105, .088), vec3(.560, .395, .300), pow(t, 1.5)) * (.42 + .95 * haut);
+    c = mix(c, tranche, (1. - smoothstep(.92, 1.02, t)) * large * .84);
+    // Arête incandescente : un fil blanc dans une gaine ambre, là où la courbe regarde la lumière.
+    float face = pow(clamp(dot(n, normalize(vec2(-.60, -.80))), 0., 1.), 9.), pointe = pow(clamp(dot(n, normalize(vec2(-.66, -.75))), 0., 1.), 60.);
+    float ecart = abs(dedans - w) / s, vie = large * (1. - smoothstep(.16, .42, u.x));
+    float retombee = dedans > w ? exp(-(dedans - w) / (13. * s)) : exp(-(w - dedans) / (7. * s));
+    c += vec3(1., .42, .10) * retombee * (face * .34 + pointe * .42) * vie;
+    c += vec3(1., .60, .26) * exp(-ecart * ecart * .32) * (face * .85 + .10) * vie;
+    c += vec3(1., .93, .78) * exp(-ecart * ecart * 1.3) * (face * .55 + pointe * .9) * vie;
+    // Filet du bord : clair en haut, chaud et discret en bas ; deux traits donnent l'épaisseur du verre.
+    float filet = 1. - smoothstep(.4 * s, 1.7 * s, dedans), second = exp(-pow((dedans - 3.1 * s) / (1.1 * s), 2.));
+    c += vec3(.86, .74, .66) * filet * (.10 + .62 * haut) + vec3(.80, .42, .16) * filet * bas * .62;
+    c += vec3(.52, .42, .36) * second * (.05 + .22 * haut) * (1. - large);
+    c -= vec3(.085) * exp(-pow((dedans - 5.5 * s) / (3.2 * s), 2.)) * bas;
+    c += vec3(.62, .34, .15) * exp(-dedans / (9. * s)) * bas * smoothstep(.35, 1., u.x) * .34;
+  } else if (uGenre == ${GENRES.choisi}) {
+    // Choix actif : verre ambré, lumière qui entre par la tranche, liseré franc.
+    float dans = dedans / s;
+    vec2 deviation = -n * pow(1. - clamp(dans / 12., 0., 1.), 1.7) * 11. * s;
+    vec3 fond = scene(p + deviation, .85);
+    // La lumière rentre par les quatre côtés et se fond au centre, sans pli sur les diagonales.
+    vec2 v = abs(u * 2. - 1.); float dedansDoux = 1. - (1. - pow(v.x, 9.) * .75) * (1. - pow(v.y, 2.6) * .80);
+    c = mix(fond * vec3(.75, .52, .30), vec3(.285, .170, .080) * uTon.y, .86);
+    c += vec3(1., .47, .06) * (exp(-dans / 4.6) * .46 + dedansDoux * .34) * (.78 + .40 * smoothstep(.3, 1., u.y)) * uTon.z;
+    float coeur = exp(-pow((dans - 1.35) / .95, 2.)), gaine = exp(-pow((dans - 1.6) / 2.1, 2.));
+    c = mix(c, vec3(1., .61, .10), clamp(gaine * .95, 0., 1.));
+    c = mix(c, vec3(1., .90, .60), clamp(coeur * (.62 + .38 * haut + .20 * bas), 0., 1.));
+    c += vec3(1., .80, .5) * exp(-pow((dans - 6.2) / 1.6, 2.)) * haut * .10;
+  } else if (uGenre == ${GENRES.rail}) {
+    float dans = dedans / s;
+    c = mix(scene(p, 1.) * .5, vec3(.075, .062, .056), .82) + vec3(.55, .45, .38) * (1. - smoothstep(.3, 1.5, dans)) * (.10 + .42 * bas + uTon.x * .8 * bas) + uTon.x * vec3(.170, .140, .122) * smoothstep(.30, 1., u.y);
+  } else {
+    // Barre de commandes : une seule plaque de verre mince, posée sur le ruban, que des fils séparent.
+    float dans = dedans / s;
+    vec2 deviation = -n * pow(1. - clamp(dans / 9., 0., 1.), 1.8) * 9. * s;
+    vec3 fond = scene(p + deviation, .9), voile = mix(vec3(.335, .276, .244), vec3(.245, .200, .172), smoothstep(0., 1., u.y)) * uTon.y;
+    c = mix(fond, voile, .80); a *= .74 + .16 * exp(-dans / 5.);
+    float filet = 1. - smoothstep(.35, 1.55, dans);
+    c += vec3(.88, .77, .69) * filet * (.17 + .50 * haut) + vec3(.70, .42, .22) * filet * bas * .30;
+    c += vec3(.60, .50, .44) * exp(-pow((dans - 3.) / 1.2, 2.)) * haut * .13;
+    c -= vec3(.06) * exp(-pow((dans - 3.6) / 2.2, 2.)) * bas;
+    for (int i = 0; i < uNbSeparateurs; i++) {
+      float f = trait(p, uSeparateurs[i].xy, uSeparateurs[i].zw) / s, g = trait(p - vec2(1.3 * s, 0.), uSeparateurs[i].xy, uSeparateurs[i].zw) / s;
+      c = mix(c, vec3(.075, .060, .053), (1. - smoothstep(.2, 1.3, f)) * .72);
+      c += vec3(.62, .52, .45) * (1. - smoothstep(.1, 1.1, g)) * .30;
+    }
+  }
+  c += vec3(1., .62, .30) * uSurvol * (.055 + .20 * exp(-dedans / (6. * s)));
+  c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * .62, uEteint);
+  c += grain(p) * .010;
+  a *= 1. - trou;
+  sortie = vec4(clamp(c, 0., 1.) * a, a);
+}`;
+  const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // Quadrilatère aux coins arrondis : haut gauche, haut droit, bas droit, bas gauche, puis arcs échantillonnés.
+  function arrondir(coins, rayon, pas = 7) {
+    const sortie = [], n = coins.length;
+    for (let i = 0; i < n; i++) {
+      const a = coins[(i + n - 1) % n], b = coins[i], c = coins[(i + 1) % n];
+      const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
+      const r = Math.min(Array.isArray(rayon) ? rayon[i] ?? rayon[0] : rayon, lu * .46, lv * .46);
+      const droit = Math.abs(u[0] * v[1] - u[1] * v[0]) < .035 * lu * lv;
+      if (droit || !(r > .2)) { sortie.push(b.slice()); continue; }
+      const p = [b[0] + u[0] / lu * r, b[1] + u[1] / lu * r], q = [b[0] + v[0] / lv * r, b[1] + v[1] / lv * r];
+      for (let k = 0; k <= pas; k++) {
+        const t = k / pas, s = 1 - t;
+        sortie.push([s * s * p[0] + 2 * s * t * b[0] + t * t * q[0], s * s * p[1] + 2 * s * t * b[1] + t * t * q[1]]);
+      }
+    }
+    return sortie;
+  }
+  function biais(x, y, w, h, pente = .29) {
+    const d = Math.min(h * pente, w * .22);
+    return [[x + d, y], [x + w, y], [x + w - d, y + h], [x, y + h]];
+  }
+  function normales(points) {
+    const n = points.length; let aire = 0;
+    for (let i = 0; i < n; i++) { const a = points[i], b = points[(i + 1) % n]; aire += a[0] * b[1] - b[0] * a[1]; }
+    const sens = aire > 0 ? 1 : -1;
+    return points.map((b, i) => {
+      const a = points[(i + n - 1) % n], c = points[(i + 1) % n];
+      const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
+      const x = u[1] / lu + v[1] / lv, y = -(u[0] / lu + v[0] / lv), l = Math.hypot(x, y) || 1;
+      return [x / l * sens, y / l * sens];
+    });
+  }
+
+  // Les commandes voisines d'un même groupe deviennent une barre continue ; le choix actif se pose dessus.
+  function composer(elements, echelle, etats) {
+    const pieces = [], groupes = new Map(), releve = etats.releve, repere = etats.repere, R = B.ferroviewReleves;
+    if (releve) {
+      const poser = liste => liste.map(q => R.porter(q, repere)), bruts = liste => liste.map(([x, y, r, f]) => [repere.x + x * repere.e, repere.y + y * repere.e, r * repere.e, f]);
+      for (const l of releve.lames) {
+        // Une lame peut être elle-même une commande : choisie, toute son arête s'allume.
+        const porte = l.commande && elements.find(p => p.lame === l.commande), vive = porte && etats.selection(porte);
+        const base = { couche: l.couche, tranche: 3, trancheDroite: 3, ton: l.ton, /* portée, force, bas, tranche */ feux: bruts((vive ? l.vifs : l.feux) || []), survol: porte && etats.survol(porte) ? 1 : 0, eteint: porte?.state?.disabled ? 1 : 0 };
+        if (l.flanc) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.flanc) });
+        if (l.dessous) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + l.dessous])) });
+        pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
+        if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive && l.ambre ? 1 + l.ambre : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
+      }
+      for (const q of releve.plaques || []) pieces.push({ genre: GENRES.barre, couche: q.couche, ombre: 8, tranche: 3, trancheDroite: 3, contour: arrondir(poser(q.coins), q.rayon * repere.e) });
+      for (const [couche, liste, lueurs] of releve.filets || []) pieces.push({ genre: GENRES.filet, couche, ombre: 0, tranche: 3, trancheDroite: 3, feux: bruts(lueurs || []), contour: poser([...liste.map(([x, y]) => [x, y - .65]), ...liste.slice().reverse().map(([x, y]) => [x, y + .65])]) });
+      for (const [choix, x, y, pas, pente, w, h, n] of releve.jauges || []) {
+        const pleines = Math.round(borne(etats.jauge?.(choix) ?? 0, 0, 1) * n);
+        for (let i = 0; i < n; i++) { const a = x + i * pas, b = y + i * pente, k = pente / pas * w; pieces.push({ genre: i < pleines ? GENRES.allume : GENRES.barre, couche: 3.8, ombre: i < pleines ? 0 : 3, tranche: 3, trancheDroite: 3, ton: [1, .92], lueur: i < pleines, contour: arrondir(poser([[a + 1.6, b], [a + w + 3, b + k], [a + w - .6, b + k + h], [a - 2.6, b + h]]), 4 * repere.e) }); }
+      }
+      for (const [x0, y0, x1, y1, w = 1] of releve.traits || []) pieces.push({ genre: GENRES.trait, couche: 3.8, ombre: 0, tranche: 3, trancheDroite: 3, contour: poser([[x0 - w, y0], [x0 + w, y0], [x1 + w, y1], [x1 - w, y1]]) });
+    }
+    const coins = p => p.coins || biais(p.x, p.y, p.width, p.height);
+    for (const p of elements) {
+      if (['slider', 'curseur', 'tyre', 'pneu', 'circuit'].includes(p.type) || releve && (p.lame || !p.coins && !releve.libres?.some(x => p.element?.matches?.(x)))) continue;
+      const couche = Number.isFinite(p.layer) ? p.layer : 3, actif = etats.selection(p), survol = etats.survol(p);
+      if (p.type === 'bouton' || p.type === 'button' || p.coins) {
+        const cle = p.groupe || p.element?.parentElement || p.id, g = groupes.get(cle) || groupes.set(cle, []).get(cle);
+        g.push({ p, coins: coins(p), couche: p.coins ? 3 : couche, actif, survol, rayons: p.rayons?.map(r => r * echelle) });
+      } else {
+        const grand = p.type === 'ribbon' || p.type === 'ruban', decor = p.element?.classList?.contains('fv-decoration');
+        pieces.push({ genre: grand || decor ? GENRES.ruban : GENRES.barre, contour: p.points || arrondir(coins(p), (p.radius || 14) * echelle), couche,
+          tranche: p.tranche?.[0] ?? (grand || decor ? 30 : 3), trancheDroite: p.tranche?.[1] ?? 3, ombre: p.ombre ?? (grand || decor ? 20 : 9),
+          survol: survol && !decor ? 1 : 0, actif, eteint: 0 });
+      }
+    }
+    for (const liste of groupes.values()) {
+      // Une rangée se lit au milieu de ses commandes : leurs sommets ne sont pas alignés, la maquette les incline.
+      const milieu = b => b.p.y + b.p.height / 2, lignes = [];
+      for (const b of liste.slice().sort((a, c) => milieu(a) - milieu(c))) { const l = lignes.at(-1); if (l && milieu(b) - milieu(l[0]) < l[0].p.height * .5) l.push(b); else lignes.push([b]); }
+      liste.length = 0; for (const l of lignes) liste.push(...l.sort((a, c) => a.p.x - c.p.x));
+      const rangees = [];
+      for (const b of liste) {
+        const r = rangees.at(-1), avant = r?.at(-1);
+        if (avant && !releve?.separees && Math.abs(avant.p.height - b.p.height) < 8 * echelle && b.coins[0][0] - avant.coins[1][0] < 16 * echelle &&
+          b.coins[0][0] > avant.coins[0][0] && Math.abs(b.coins[0][1] - avant.coins[1][1]) < 14 * echelle) r.push(b);
+        else rangees.push([b]);
+      }
+      for (const r of rangees) {
+        const haut = [r[0].coins[0]], bas = [r[0].coins[3]], separateurs = [];
+        for (let i = 1; i < r.length; i++) {
+          const a = r[i - 1].coins, b = r[i].coins, h = [(a[1][0] + b[0][0]) / 2, (a[1][1] + b[0][1]) / 2], f = [(a[2][0] + b[3][0]) / 2, (a[2][1] + b[3][1]) / 2];
+          haut.push(h); bas.push(f);
+          if (!r[i].actif && !r[i - 1].actif) separateurs.push([h[0], h[1] + 2 * echelle, f[0], f[1] - 2 * echelle]);
+        }
+        haut.push(r.at(-1).coins[1]); bas.push(r.at(-1).coins[2]);
+        if (r[0].p.allume) { pieces.push({ genre: GENRES.allume, couche: r[0].couche + .5, lueur: true, ombre: 0, tranche: 3, trancheDroite: 3, survol: r[0].survol ? 1 : 0, contour: arrondir(r[0].coins, r[0].rayons) }); continue; }
+        const hauteur = r[0].p.height, rayon = r.length === 1 && r[0].rayons || [.36, .24, .30, .20].map(k => Math.min(20 * echelle, hauteur * k)), couche = r[0].couche, ton = releve?.tonPlaques;
+        if (!(r.length === 1 && (r[0].actif || r[0].p.posee && !r[0].survol))) pieces.push({ genre: GENRES.barre, contour: arrondir([...haut, ...bas.reverse()], [...haut.map((_, i) => i ? rayon[1] : rayon[0]), ...bas.map((_, i) => i === bas.length - 1 ? rayon[3] : rayon[2])]), couche, ombre: releve?.ombrePlaques || 7, tranche: 3, trancheDroite: 3, ton,
+          separateurs, survol: r.length === 1 && r[0].survol ? 1 : 0, eteint: r.length === 1 && r[0].p.state?.disabled ? 1 : 0 });
+        for (const b of r) if (b.actif || r.length > 1 && b.survol) pieces.push({ genre: b.actif ? GENRES.choisi : GENRES.barre, contour: arrondir(b.coins, b.rayons || [.36, .24, .34, .20].map(k => Math.min(20 * echelle, b.p.height * k))), ton: b.actif && releve?.tonChoisi || ton,
+          couche: couche + .5, ombre: b.actif ? 9 : 0, tranche: 3, trancheDroite: 3, survol: b.survol ? 1 : 0, lueur: b.actif, eteint: 0 });
+      }
+    }
+    if (releve) for (const f of etats.fenetres || []) {
+      const aire = f.reduce((t, q, k) => { const r = f[(k + 1) % f.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0);
+      pieces.push({ genre: GENRES.gomme, couche: 9, ombre: 0, tranche: 3, trancheDroite: 3, contour: aire < 0 ? f.slice().reverse() : f });
+    }
+    // Le pneu choisi se tient dans un cercle de lumière posé à plat sur la tablette.
+    if (releve) for (const p of elements) if ((p.type === 'tyre' || p.type === 'pneu') && etats.selection(p)) {
+      const e = repere.e, cx = p.x + p.width / 2, cy = p.y + p.height - 14.5 * e;
+      pieces.push({ genre: GENRES.anneau, couche: 2.4, ombre: 0, tranche: 3, trancheDroite: 3, lueur: true, contour: Array.from({ length: 72 }, (_, i) => [cx + Math.cos(i / 36 * Math.PI) * 105 * e, cy + Math.sin(i / 36 * Math.PI) * 20.5 * e]) });
+    }
+    if (releve) for (const p of elements) if (p.type === 'slider' || p.type === 'curseur') {
+      const el = p.element, mini = Number(el?.min) || 0, maxi = Number(el?.max) || 100, f = borne((Number(el?.value ?? mini) - mini) / Math.max(1e-6, maxi - mini), 0, 1), e = repere.e;
+      const large = 69.5 * e, x = p.x + f * (p.width - large), y = p.y, boite = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], commun = { tranche: 3, trancheDroite: 3 }, vif = etats.survol(p) ? 1 : 0;
+      const pilule = (x0, y0, x1, y1, r) => [[x0, y0, 1, 1, 2], [x1, y0, -1, 1, 3], [x1, y1, -1, -1, 0], [x0, y1, 1, -1, 1]].flatMap(([cx, cy, sx, sy, q], i) => Array.from({ length: 9 }, (_, k) => { const c = Math.min(Array.isArray(r) ? r[i] : r, (y1 - y0) / 2), a = (q + k / 8) * Math.PI / 2; return [cx + sx * c + Math.cos(a) * c, cy + sy * c + Math.sin(a) * c]; }));
+      const poignee = d => pilule(x, y + d * e, x + large, y + (35 + d) * e, 15.5 * e);
+      pieces.push({ ...commun, genre: GENRES.rail, couche: 4, ombre: 0, ton: [1, 1], contour: pilule(p.x, y + 10.7 * e, p.x + p.width, y + 33 * e, [11.1 * e, 11.1 * e, 11.1 * e, 8 * e]) });
+      pieces.push({ ...commun, genre: GENRES.coulee, couche: 4.1, ombre: 0, lueur: f > .02, contour: arrondir(boite(p.x + 5 * e, y + 21 * e, x + large / 2, y + 31.2 * e), [9 * e, 1, 1, 2.5 * e]) });
+      pieces.push({ ...commun, genre: GENRES.dessous, couche: 4.2, ombre: 11, feux: [[x + 14 * e, y + 38 * e, 44 * e, 1]], contour: poignee(4.6) });
+      pieces.push({ ...commun, genre: GENRES.cartouche, couche: 4.3, ombre: 0, lueur: true, survol: vif, ton: [1, 1.55], feux: [[x + 1 * e, y + 20 * e, 13 * e, .85], [x + 22 * e, y + 36 * e, 16 * e, .70], [x + 20 * e, y - 1 * e, 17 * e, .62], [x + 48 * e, y - 1 * e, 15 * e, .30]], contour: poignee(0) });
+    }
+    if (!releve) for (const p of elements) if (p.type === 'slider' || p.type === 'curseur') {
+      const el = p.element, mini = Number(el?.min) || 0, maxi = Number(el?.max) || 100, f = borne((Number(el?.value ?? mini) - mini) / Math.max(1e-6, maxi - mini), 0, 1);
+      const e = echelle, large = Math.min(p.width, p.height * 62 / 35), x = p.x + f * (p.width - large), cy = p.y + p.height / 2, rh = Math.max(5 * e, p.height * .20);
+      const boite = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+      pieces.push({ genre: GENRES.rail, contour: arrondir(boite(p.x, cy - rh, p.x + p.width, cy + rh), rh), couche: 4, ombre: 0, tranche: 3, trancheDroite: 3 });
+      if (f > .01) pieces.push({ genre: GENRES.choisi, contour: arrondir(boite(p.x, cy - rh * .62, x + large / 2, cy + rh * .62), rh * .6), couche: 4.2, ombre: 0, tranche: 3, trancheDroite: 3, lueur: true });
+      pieces.push({ genre: GENRES.choisi, contour: arrondir(biais(x, p.y, large, p.height, .22), 8 * e), couche: 4.4, ombre: 8, tranche: 3, trancheDroite: 3, lueur: true, survol: etats.survol(p) ? 1 : 0 });
+    }
+    return pieces.map((p, i) => [p, i]).sort((a, b) => a[0].couche - b[0].couche || a[1] - b[1]).map(x => x[0]);
+  }
+
+  function creer(options = {}) {
+    const doc = options.document, source = options.source;
+    if (!doc?.createElement || !source?.parentElement) return null;
+    const toile = doc.createElement('canvas'); toile.id = 'fv-verre'; toile.setAttribute?.('aria-hidden', 'true');
+    const gl = toile.getContext?.('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+    if (!gl) return null;
+    const programme = (v, f) => {
+      const q = gl.createProgram();
+      for (const [type, texte] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
+        const s = gl.createShader(type); gl.shaderSource(s, texte); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error('Verre FerroView : ' + gl.getShaderInfoLog(s));
+        gl.attachShader(q, s);
+      }
+      gl.bindAttribLocation(q, 0, 'a'); gl.linkProgram(q);
+      if (!gl.getProgramParameter(q, gl.LINK_STATUS)) throw Error('Verre FerroView : ' + gl.getProgramInfoLog(q));
+      const u = {}; for (let i = 0, n = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS); i < n; i++) { const nom = gl.getActiveUniform(q, i).name.replace('[0]', ''); u[nom] = gl.getUniformLocation(q, nom); }
+      return { q, u };
+    };
+    const verre = programme(SOMMET, VERRE), flouter = programme(SOMMET_PLEIN, FLOUTER);
+    const carre = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, carre);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const texture = filtre => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filtre], [gl.TEXTURE_MAG_FILTER, filtre], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    };
+    const image = texture(gl.LINEAR), tampons = [0, 1].map(() => ({ t: texture(gl.LINEAR), f: gl.createFramebuffer() })), points = texture(gl.NEAREST);
+    const donnees = new Float32Array(POINTS * 4); let tailleFlou = '', images = 0, dernieres = 0;
+    source.parentElement.insertBefore(toile, source.nextSibling);
+
+    function preparer(l, h) {
+      const w = Math.max(1, Math.ceil(l / FLOU)), k = Math.max(1, Math.ceil(h / FLOU)), cle = w + 'x' + k;
+      if (cle !== tailleFlou) {
+        tailleFlou = cle;
+        for (const b of tampons) {
+          gl.bindTexture(gl.TEXTURE_2D, b.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, k, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.t, 0);
+        }
+      }
+      gl.useProgram(flouter.q); gl.uniform1i(flouter.u.uImage, 0); gl.activeTexture(gl.TEXTURE0); gl.disable(gl.BLEND); gl.viewport(0, 0, w, k);
+      let entree = image;
+      for (const [vers, dx, dy] of [[0, 1, 0], [1, 0, 1], [0, 2.1, 0], [1, 0, 2.1]]) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, tampons[vers].f); gl.bindTexture(gl.TEXTURE_2D, entree);
+        gl.uniform2f(flouter.u.uPas, dx / w, dy / k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); entree = tampons[vers].t;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    // À appeler dans la même tâche que le dessin de la scène : la toile du jeu n'est lisible qu'avant sa présentation.
+    function dessiner(elements, vue, etat) {
+      if (gl.isContextLost()) return false;
+      const ratio = Math.max(1, Math.min(2, (globalThis.devicePixelRatio || 1))), l = Math.max(1, Math.round(vue.width * ratio)), h = Math.max(1, Math.round(vue.height * ratio));
+      if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      preparer(l, h);
+      const echelle = etat.echelle * ratio, pieces = composer(elements, etat.echelle, etat), u = verre.u;
+      gl.viewport(0, 0, l, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(verre.q); gl.uniform1i(u.uScene, 0); gl.uniform1i(u.uFlou, 1); gl.uniform1i(u.uContour, 2);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tampons[1].t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, points);
+      gl.uniform2f(u.uEcran, l, h); gl.uniform1f(u.uEchelle, echelle); gl.uniform3fv(u.uFiltre, etat.filtre);
+      const fenetres = (etat.fenetres || []).slice(0, FENETRES), tailles = new Int32Array(FENETRES), bords = new Float32Array(FENETRES * POINTS_FENETRE * 2);
+      fenetres.forEach((f, i) => { if (f.reduce((t, q, k) => { const r = f[(k + 1) % f.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0) < 0) f = f.slice().reverse(); const n = tailles[i] = Math.min(POINTS_FENETRE, f.length); for (let k = 0; k < n; k++) { const q = f[Math.floor(k * f.length / n)]; bords[(i * POINTS_FENETRE + k) * 2] = (q[0] - vue.x) * ratio; bords[(i * POINTS_FENETRE + k) * 2 + 1] = (q[1] - vue.y) * ratio; } });
+      gl.uniform1i(u.uFenetres, fenetres.length); gl.uniform1iv(u.uTailleFenetre, tailles); gl.uniform2fv(u.uFenetre, bords);
+      for (const piece of pieces) {
+        const brut = piece.contour, geometrie = B.ferroviewGeometrie;
+        const contour = (brut.length > POINTS && geometrie?.echantillonnerContour ? geometrie.echantillonnerContour(brut, POINTS) : brut).map(q => [(q[0] - vue.x) * ratio, (q[1] - vue.y) * ratio]);
+        const n = contour.length, nn = normales(contour); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (let i = 0; i < n; i++) { const [x, y] = contour[i]; donnees.set([x, y, nn[i][0], nn[i][1]], i * 4); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        if (x1 < 0 || y1 < 0 || x0 > l || y0 > h) continue;
+        gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, POINTS, 1, 0, gl.RGBA, gl.FLOAT, donnees);
+        gl.uniform1i(u.uNombre, n); gl.uniform1i(u.uGenre, piece.genre); gl.uniform4f(u.uCadre, x0, y0, x1 - x0, y1 - y0);
+        gl.uniform1f(u.uTranche, piece.tranche); gl.uniform1f(u.uTrancheDroite, piece.trancheDroite); gl.uniform1f(u.uSurvol, piece.survol || 0); gl.uniform1f(u.uEteint, piece.eteint || 0); gl.uniform1f(u.uOmbre, piece.ombre || 0);
+        const feux = piece.feux || []; gl.uniform4fv(u.uTon, [piece.ton?.[0] ?? (piece.genre === GENRES.rail ? 0 : .64), piece.ton?.[1] ?? 1, piece.ton?.[2] ?? 1, piece.ton?.[3] ?? 1]); gl.uniform1i(u.uNbFeux, Math.min(FEUX, feux.length));
+        if (feux.length) { const v = new Float32Array(FEUX * 4); feux.slice(0, FEUX).forEach((q, i) => v.set([(q[0] - vue.x) * ratio, (q[1] - vue.y) * ratio, q[2] * ratio, q[3]], i * 4)); gl.uniform4fv(u.uFeux, v); }
+        const s = piece.separateurs || []; gl.uniform1i(u.uNbSeparateurs, Math.min(SEPARATEURS, s.length));
+        if (s.length) { const v = new Float32Array(SEPARATEURS * 4); s.slice(0, SEPARATEURS).forEach((q, i) => v.set([(q[0] - vue.x) * ratio, (q[1] - vue.y) * ratio, (q[2] - vue.x) * ratio, (q[3] - vue.y) * ratio], i * 4)); gl.uniform4fv(u.uSeparateurs, v); }
+        const passe = (k, marge) => { gl.uniform1i(u.uPasse, k); gl.uniform4f(u.uBoite, Math.max(0, x0 - marge), Math.max(0, y0 - marge), Math.min(l, x1 + marge), Math.min(h, y1 + marge)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+        if (piece.ombre) passe(0, piece.ombre * 2.2 * echelle);
+        if (piece.lueur) passe(1, 46 * echelle);
+        passe(2, 1);
+      }
+      images++; dernieres = pieces.length;
+      return true;
+    }
+    return { toile, dessiner, effacer() { if (!gl.isContextLost()) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
+      detruire() { toile.remove?.(); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, stats: () => ({ images, pieces: dernieres, erreur: gl.getError() }) };
+  }
+  B.ferroviewVerre = { creer, composer, arrondir, biais, normales, GENRES, POINTS };
+})(globalThis.BITUME = globalThis.BITUME || {});

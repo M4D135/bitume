@@ -413,10 +413,10 @@
       }
       const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
       const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
-        emissive: 0, overlay: true, outdoor: true, surface: 'object' };
+        emissive: 0, overlay: true, outdoor: !pause, surface: 'object' };   // à la Pause, le soleil du lieu ne doit pas changer la gomme
       if (presentation) {
-        const pigments = { flanc: [.034, .041, .054], talon: [.042, .050, .062],
-          roulement: [.078, .094, .126], paroi: [.030, .036, .047], fond: [.009, .010, .012] };   // bleutés : le soleil du soir les ramène au noir chaud des maquettes
+        const pigments = { flanc: [.260, .185, .145], talon: [.300, .210, .165],
+          roulement: [.560, .400, .310], paroi: [.230, .165, .130], fond: [.060, .043, .034] };   // gomme chaude et grise des maquettes, éclairée comme un objet de vitrine
         for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
           color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
         if (choisi) {
@@ -556,28 +556,68 @@
           emissive: partie === 'bordures' ? 1.1 : 0, overlay: true, outdoor: true, surface: 'object' });   // fil de lumière au bord de la route
       }
     }
+    // Verre liquide : créé au premier dessin, dans la page réelle seulement. Sans lui, les panneaux restent des volumes.
+    let verre, aVitrer = null;
+    function verreDe(toile) {
+      if (verre === undefined) {
+        verre = null;
+        try { verre = B.ferroviewVerre?.creer({ document: doc, source: toile || options.canvas }) || null; }
+        catch (e) { console.warn('FerroView : panneaux en volume,', String(e?.message || e)); }
+        if (racine?.dataset) racine.dataset.fvVerre = verre ? 'oui' : 'non';
+      }
+      return verre;
+    }
+    function vitrer(etat) {
+      if (!verre || !aVitrer) return;
+      const a = aVitrer; aVitrer = null;
+      const releve = B.ferroviewReleves?.ECRANS[a.cle] || null;
+      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), selection, survol, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : [1.28, 1.13, 1.04] });
+    }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {
       const presents = new Set(elements.map(p => p.id));
       for (const [id, slot] of slots) if (!presents.has(id)) { libres.push(slot.numero); slots.delete(id); }
       panneaux = elements.length;
       for (const p of elements) {
         if (p.x + p.width < v.x || p.x > v.x + v.width || p.y + p.height < v.y || p.y > v.y + v.height) continue;
+        if (verre && !['tyre', 'pneu', 'circuit'].includes(p.type)) continue;
         if (p.type === 'slider' || p.type === 'curseur') ajouterCurseur(p, renderer, camera, v, liste, pause);
         else if (p.type === 'tyre' || p.type === 'pneu') ajouterPneu(p, camera, v, liste, pause);
         else if (p.type === 'circuit') ajouterTrace(p, renderer, camera, v, liste, circuit);
         else ajouterPanneau(p, renderer, camera, v, liste, pause);
       }
     }
+    // Les pneus de la Pause sont de vrais volumes devant leur support : le verre laisse voir leur silhouette.
+    const silhouettesPneus = new Map();
+    function silhouettes(elements, liste, depart, camera, v) {
+      if (!elements.some(p => p.type === 'tyre' || p.type === 'pneu')) return [];
+      const parType = new Map();
+      for (let i = depart; i < liste.length; i++) { const o = liste[i]; if (o.fvPneu) (parType.get(o.fvPneu) || parType.set(o.fvPneu, []).get(o.fvPneu)).push(o); }
+      const sortie = [];
+      for (const [type, objets] of parType) {
+        const cle = JSON.stringify([camera.pos, camera.yaw, camera.pitch, camera.fov, v, objets[0].p, objets[0].s]), avant = silhouettesPneus.get(type);
+        if (avant?.cle === cle) { sortie.push(avant.contour); continue; }
+        const points = [];
+        for (const o of objets) {
+          const forme = B.ferroviewPneus?.obtenir(type)?.parties.find(x => x.nom === o.shape); if (!forme?.tri) continue;
+          const m = euler(...o.r), pas = Math.max(1, Math.floor(forme.tri.length / 900));
+          for (let k = 0; k < forme.tri.length; k += pas) { const q = appliquer(m, forme.tri[k][0].map((x, j) => x * o.s[j])), e = geometrie.projeter(q.map((x, j) => x + o.p[j]), camera, v); points.push([e[0], e[1]]); }
+        }
+        if (points.length < 3) continue;
+        const contour = geometrie.enveloppeConvexe(points); silhouettesPneus.set(type, { cle, contour }); sortie.push(contour);
+      }
+      return sortie;
+    }
     function conditions(etat) {
       const fixes = !(etat.ecran === 'preparation' && Number(etat.etape) === 1);
       const k = fixes ? CONDITIONS_FIXES : etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
       const moment = B.ambiance?.normaliser(k.moment) || k.moment || 'jour';
-      const surIle = etat.ecran === 'preparation' && Number(etat.etape) === 0, cle = [fixes, surIle, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
+      const surIle = etat.ecran === 'preparation' && Number(etat.etape) === 0, cle = [fixes, surIle, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.vent || 'naturel', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
       if (cle === cleConditions) return false;
       cleConditions = cle;
       const profil = B.saisons?.profil(saison, 'foret');
       meteo = B.meteo?.depuisReel(k.mReelle) || B.meteo?.pour(k.meteo) || B.meteo?.initial(0xFE22013, saison) || { pluie: 0, nuage: .12, mouille: 0, eclair: 0 };
       if (!k.mReelle && k.meteo === 'pluie') meteo.pluie = B.conditionsCourse?.FORCES_PLUIE?.[k.forcePluie] ?? .75;
+      const vitesseVent = B.conditionsCourse?.VENTS?.[k.vent]; if (!k.mReelle && Number.isFinite(vitesseVent)) meteo.ventChoisi = vitesseVent;
       // Le menu présente l'état déjà humide annoncé par la météo choisie ; il
       // n'avance aucune horloge de course pour obtenir cette chaussée.
       meteo.mouille = k.mReelle ? meteo.mouille : meteo.pluie > 0 ? Math.min(1, .55 + meteo.pluie) : 0;
@@ -602,7 +642,7 @@
         }
       }
       saisonPresentee = saison;
-      conditionsPresentees = { saison, moment, meteo: k.meteo || 'aleatoire', forcePluie: k.forcePluie || 'forte', pluie: meteo.pluie, mouille: meteo.mouille, neige: meteo.precipitationsNeige };
+      conditionsPresentees = { saison, moment, meteo: k.meteo || 'aleatoire', forcePluie: k.forcePluie || 'forte', vent: k.vent || 'naturel', pluie: meteo.pluie, mouille: meteo.mouille, neige: meteo.precipitationsNeige };
       return true;
     }
     // La maquette Conditions montre la même forêt en plein or : mêmes arbres, pigments de vallée en automne.
@@ -611,21 +651,21 @@
       if (saisonPresentee !== 'automne') return;
       for (const o of decor) if (o.pigmentFerroview) o.color = vallee ? o.pigmentVallee : o.pigmentFerroview;
     }
-    const mondeDe = vallee => vallee ? [...decor.filter(o => !o.horsVallee && !o.masqueVallee), ...(foret || [])] : decor;
+    const mondeDe = (vallee, accueil) => vallee ? [...decor.filter(o => !o.horsVallee && !o.masqueVallee && !o.accueilSeul), ...(foret || [])] : decor.filter(o => accueil ? !o.horsAccueil : !o.accueilSeul);
     function prendre(renderer, etat) {
       if (!decor) decor = decorPresentation();
-      const vallee = etat.ecran === 'preparation' && Number(etat.etape) === 1;
+      const vallee = etat.ecran === 'preparation' && Number(etat.etape) === 1, accueil = !vallee && etat.ecran !== 'reglages' && !(etat.ecran === 'preparation' && Number(etat.etape) === 0);
       // La forêt de la vallée naît à la première visite de Conditions ; la saison en cours doit alors la teinter aussi.
       if (vallee && !foret) { foret = B.ferroviewDecor?.foretVallee?.() || []; saisonPresentee = null; cleConditions = null; }
       const change = conditions(etat);
-      const mouillee = vallee && meteo.pluie > 0 && !meteo.precipitationsNeige, dore = conditionsPresentees?.moment === 'crepuscule', sol = vallee + '|' + mouillee + '|' + (mouillee && dore);
+      const mouillee = vallee && meteo.pluie > 0 && !meteo.precipitationsNeige, dore = conditionsPresentees?.moment === 'crepuscule', sol = vallee + '|' + accueil + '|' + mouillee + '|' + (mouillee && dore);
       if (proprietaire && moteur === renderer) {
-        if (solPresente !== sol) { dorer(vallee); const monde = mondeDe(vallee); solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
-        else if (change) renderer.setWorld(mondeDe(vallee), [], environnement, { staticBounds: true, immutable: true });
+        if (solPresente !== sol) { dorer(vallee); const monde = mondeDe(vallee, accueil); solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
+        else if (change) renderer.setWorld(mondeDe(vallee, accueil), [], environnement, { staticBounds: true, immutable: true });
         return;
       }
-      dorer(vallee); const monde = mondeDe(vallee);
-      solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
+      dorer(vallee); const monde = mondeDe(vallee, accueil);
+      solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
       renderer.resize(etat.profil?.rendu?.resolution || 'high');
       moteur = renderer; proprietaire = true;
@@ -671,7 +711,7 @@
     function liberer(renderer, restaurer) {
       annulerIle(); ileEnAttente = ileDessinee = null;
       if (!proprietaire) return false;
-      proprietaire = false; cleImage = null; suspendreRotationTrace(); etalonner(null);
+      proprietaire = false; cleImage = null; suspendreRotationTrace(); etalonner(null); verre?.effacer();
       if (typeof restaurer === 'function') restaurer(renderer || moteur);
       moteur = null;
       return true;
@@ -684,7 +724,7 @@
     }
     function confirmer(renderer, etat = {}) {
       if (!enAttente || detruit) return;
-      enAttente = false;
+      enAttente = false; vitrer(etat);
       ileDessinee = ileEnAttente; ileEnAttente = null;
       if (etat.mode === 'overlay') framesOverlay++; else framesMenu++;
       erreur = null;
@@ -737,7 +777,7 @@
               for (const o of voiture) {
                 const nom = String(o.shape);
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
-                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.034, .031, .030];
+                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.056, .060, .068];
                 if (/derives-arriere/.test(nom)) o.color = [.40, .014, .008];   // face au soleil rasant, le rouge de caisse virait au rose
                 if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
                 // Pare-brise fumé de la maquette : on voit le poste de pilotage au travers.
@@ -750,9 +790,10 @@
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
               if (o.vernisFerroview) {
-                o.pigmentSec ||= o.color;
+                o.pigmentSec ||= /(aileron|derives)-avant/.test(o.shape) ? o.color.map(v => v * .46) : o.color;
                 if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = pluvieux ? 17.125 : 17; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .78) * (k ? .55 : 1)); }
-                else { o.mat = 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : .70)); }
+                // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
+                else { o.mat = !pluvieux && /(aileron|derives)-avant/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : .70)); }
               }
               if (!/^bitume-(bague-pneu|pilote-)/.test(String(o.shape))) liste.push(o);
             }
@@ -760,7 +801,9 @@
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
         ileEnAttente = null;
         if (!pause) precipitations(camera, temps, liste);
+        verreDe(etat.canvas);
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
+        aVitrer = verre ? { elements, v, cle: B.ferroviewReleves?.cle(etat), fenetres: silhouettes(elements, liste, depart, camera, v) } : null;
         meshes = liste.length - depart;
         enAttente = meshes > 0;
         if (!pause && !(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom) rayons(camera, liste);
@@ -782,7 +825,7 @@
     }
     function invalider() { for (const slot of slots.values()) slot.cle = null; dernierTrace = ileChargee = null; cleImage = null; }
     function detruire() {
-      detruit = true; sorties.length = voiture.length = 0; slots.clear(); posesPneus.clear(); decor = modele = trace = null;
+      detruit = true; verre?.detruire(); verre = null; sorties.length = voiture.length = 0; slots.clear(); posesPneus.clear(); decor = modele = trace = null;
       doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
       etatIle = { statut: 'detruite', cache: 0 };
       if (racine?.dataset) delete racine.dataset.fvRendu;

@@ -279,17 +279,22 @@ verifier('Conditions et Garage et pilotes éclairent la vraie action suivante sa
   api.dispose(); assert.equal(suivant.hasAttribute('data-fv-active'), false);
 });
 
-verifier('les vrais états du stand sont ancrés et restaurés, seules les absences exactes d’avarie sont discrètes', () => {
+verifier('les vrais états du stand sont ancrés et restaurés, seule la marche normale exacte est discrète', () => {
   const p = page(), avant = p.zones.map(z => z.children.slice()), avaries = p.$('ps-avaries-0'), service = p.$('ps-etat-0');
   const api = UI.installer(p.jeu, { actif: true }), etat = { ecran: 'pause', pagePause: 'stands' };
   api.update(etat);
   const support = p.$('fv-pause-etats-0');
   assert.equal(support.parentElement, p.zones[0]);
   assert.deepEqual(support.children, [avaries, service], 'mêmes nœuds, même ordre, pas de copie des annonces');
-  assert.equal(avaries.dataset.fvDiscret, 'true'); assert.equal(service.hasAttribute('data-fv-discret'), false);
+  // La tablette montre déjà le prochain train : la phrase normale reste dans la page pour les aides techniques, sans s'afficher.
+  assert.equal(avaries.dataset.fvDiscret, 'true'); assert.equal(service.dataset.fvDiscret, 'true'); assert.match(service.textContent, /prochain arrêt : Pluie/);
+  assert.equal(service.hidden, false); assert.equal(service.hasAttribute('aria-hidden'), false);
   assert.equal(avaries.getAttribute('role'), 'status'); assert.equal(service.getAttribute('aria-live'), 'polite');
   assert.equal(avaries.hasAttribute('aria-hidden'), false); assert.equal(avaries.hidden, false);
   const supports = () => api.panels().filter(v => v.id.startsWith('fv-pause-etats-'));
+  assert.equal(support.dataset.fvDiscret, 'true'); assert.equal(supports().length, 0, 'en marche normale, aucune coque ne couvre la tablette');
+  service.textContent = 'Service en cours : Pluie.'; api.update(etat);
+  assert.equal(service.hasAttribute('data-fv-discret'), false);
   assert.equal(supports().length, 1, 'le champ du pilote masqué ne produit pas de support');
   assert.equal(supports()[0].element, support); assert.equal(supports()[0].type, 'panel');
   for (const message of ['Aucune avarie après le service.', 'Aucune avarie.']) {

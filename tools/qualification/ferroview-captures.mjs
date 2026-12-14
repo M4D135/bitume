@@ -728,6 +728,15 @@ async function executer(options) {
         assert.ok(!etat.chargement.rapport.annule, 'Le chargement de la course ne doit pas avoir été annulé.');
       });
       if (Number(process.env.FV_ROULER) > 0) await page.waitForTimeout(Math.min(30000, Number(process.env.FV_ROULER)));   // laisser vivre la course avant la Pause
+      // FV_LIEU=circuit:abscisse : la Pause des maquettes se regarde en forêt, pas sur la grille. La séance de référence du jeu pose la voiture.
+      if (process.env.FV_LIEU) await action('Poser la voiture au lieu demandé', async () => {
+        const [id, abscisse] = process.env.FV_LIEU.split(':');
+        await page.evaluate(({ id, depart }) => {
+          const J = window.BITUME_JEU, circuit = J.CATALOGUE.findIndex(c => c.id === id); if (circuit < 0) throw new Error('circuit inconnu : ' + id);
+          J.reference({ definition: J.reglages.definition, circuit, depart, vitesse: 0, qualite: J.reglages.qualite, vue: 'cockpit', retro: 'oui', saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee', mouille: .9 });
+        }, { id, depart: Number(abscisse) || 1000 });
+        await page.waitForTimeout(2500);
+      });
       await action('Mettre la course en pause au clavier', async () => { await page.keyboard.press('Escape'); await attendreEcran('pause'); });
       await action('Déployer la stratégie de stand', () => activer('#pause-vers-stands'));
       const pneusAvant = (await page.evaluate(observer)).pneus;

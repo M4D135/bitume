@@ -48,6 +48,11 @@
     // Pictogrammes de construction, sans police d'icônes ni ressource image.
     // Tous les sommets et tracés sont définis ici ; le SVG reste transparent
     // aux événements pour que le contrôle DOM d'origine soit toujours ciblé.
+    // Le libellé nu d'une commande reçoit sa propre boîte : le relevé peut alors l'incliner sans pencher la commande.
+    function etiqueter(el) {
+      const nu = Array.from(el?.childNodes || []).find(n => n.nodeType === 3 && n.textContent.trim()); if (!nu) return;
+      const b = doc.createElement('b'); b.className = 'fv-etiquette'; el.insertBefore(b, nu); b.append(nu); ecoutes.push(() => { if (b.parentNode) b.replaceWith(...b.childNodes); });
+    }
     function icone(parent, nom) {
       if (!parent) return;
       // Le jeu peut réécrire textContent sur une commande native. Réattacher
@@ -78,6 +83,13 @@
         forme('polygon', { points: [...haut, ...bas].map(p => p.join(',')).join(' '), ...trait, 'stroke-width': 1.1 }, cible);
       }
       if (nom === 'drapeau') drapeau();
+      else if (nom === 'damier') {
+        // Damier de l'accueil : trois cases sur trois, hampe dorée.
+        const point = (i, j) => [19.6 + 14.5 * i - 3.7 * j, 7.4 + 12.2 * j + Math.sin(i * 2.1 + .2) * 2.2 - i * .7];
+        const onde = (i0, i1, j) => Array.from({ length: 7 }, (_, k) => point(i0 + (i1 - i0) * k / 6, j));
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) forme('polygon', { points: [...onde(i, i + 1, j), ...onde(i + 1, i, j + 1)].map(p => p.map(v => v.toFixed(2)).join(',')).join(' '), fill: (i + j) % 2 ? 'rgba(40,30,25,.45)' : 'currentColor', stroke: 'currentColor', 'stroke-width': (i + j) % 2 ? .6 : 0 });
+        forme('path', { d: 'M19.6 7L1.600 60.500', fill: 'none', stroke: '#e3a767', 'stroke-width': 3.6 });
+      }
       else if (nom === 'drapeaux') {
         // Deux fanions distincts autour du croisement des hampes : le damier
         // reste lisible au lieu de superposer les deux drapeaux au centre.
@@ -97,15 +109,15 @@
         forme('path', { d: 'M7 47V40C7 31 14 29 23 29S39 31 39 40V47ZM39 32C42 29 47 29 51 31C57 34 59 38 59 46H43V40C43 37 42 34 39 32Z', fill: 'currentColor' });
       } else if (nom === 'engrenage') {
         const p = [];
-        for (let dent = 0; dent < 10; dent++) for (let j = 0; j < 4; j++) {
-          const a = (dent + j / 4) * Math.PI / 5 - Math.PI / 2, r = j === 1 || j === 2 ? 28 : 22;
+        for (let dent = 0; dent < 8; dent++) for (let j = 0; j < 4; j++) {
+          const a = (dent + [-.27, -.17, .17, .27][j]) * Math.PI / 4 - Math.PI / 2, r = j === 1 || j === 2 ? 28.5 : 20.5;
           p.push([32 + Math.cos(a) * r, 32 + Math.sin(a) * r]);
         }
-        forme('path', { d: 'M' + p.map(v => v.map(n => n.toFixed(2)).join(',')).join('L') + 'ZM43 32A11 11 0 1 0 21 32A11 11 0 1 0 43 32Z', fill: 'currentColor', 'fill-rule': 'evenodd' });
+        forme('path', { d: 'M' + p.map(v => v.map(n => n.toFixed(2)).join(',')).join('L') + 'ZM45 32A13 13 0 1 0 19 32A13 13 0 1 0 45 32Z', fill: 'currentColor', 'fill-rule': 'evenodd' });
       } else if (nom === 'feuille') {
-        forme('path', { d: 'M30 58L32 43L18 48L20 40L6 31L16 28L11 17L23 23L27 10L32 19L39 4L42 23L54 18L49 30L59 34L45 40L46 48L35 43L33 59Z', fill: 'currentColor' });
+        forme('path', { d: 'M29 61L31.5 47L18.5 48.5L20 44L5.500 34.500L9 32.500L5 22.500L14 24L16.500 20.500L25 29L22.500 13L27.500 15.500L33 4L38.500 15.500L43.500 13L41 29L49.500 20.500L52 24L61 22.500L57 32.500L60.500 34.500L46 44L47.500 48.500L34.500 47L33 61Z', fill: 'currentColor' });
       } else if (nom === 'soleil') {
-        forme('path', { d: 'M5 49H59M16 43A16 16 0 0 1 48 43Z', ...trait });
+        forme('path', { d: 'M5 49H59', ...trait }); forme('path', { d: 'M15 47A17 17 0 0 1 49 47Z', fill: 'currentColor' });
         for (let i = 0; i <= 6; i++) {
           const a = Math.PI + i * Math.PI / 6;
           forme('line', { x1: 32 + Math.cos(a) * 24, y1: 43 + Math.sin(a) * 24, x2: 32 + Math.cos(a) * 30, y2: 43 + Math.sin(a) * 30, ...trait });
@@ -115,6 +127,8 @@
         forme('path', { d: 'M17 48L12 57M32 48L27 57M47 48L42 57', ...trait });
       } else if (nom === 'goutte') {
         forme('path', { d: 'M32 5C28 18 15 29 15 40C15 62 49 62 49 40C49 29 36 17 32 5ZM25 37C22 43 24 48 30 49', ...trait });
+      } else if (nom === 'vent') {
+        forme('path', { d: 'M6 25H38C49 25 49 11 39 11C34 11 31 14 31 18M6 35H50C62 35 61 51 50 51C45 51 42 48 42 44M12 45H29C38 45 37 57 29 57', ...trait });
       } else if (nom === 'boite') {
         forme('path', { d: 'M17 11L9 51M35 10L27 50M53 9L45 49M13 31L49 29', ...trait, 'stroke-width': 5 });
       } else if (nom === 'volant') {
@@ -126,6 +140,10 @@
         forme('path', { d: 'M43 24L59 16V48L43 40Z', fill: 'currentColor' });
       } else if (nom === 'lecture') {
         forme('path', { d: 'M16 9Q13 7 13 12V52Q13 57 17 54L51 34Q55 32 51 29Z', fill: 'currentColor' });
+      } else if (nom === 'chevron' || nom === 'chevron-gauche') {
+        forme('path', { d: nom === 'chevron' ? 'M19 7L46 30L26 57' : 'M45 7L18 30L38 57', ...trait, 'stroke-width': 9, 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter' });
+      } else if (nom === 'fleche' || nom === 'fleche-gauche') {
+        forme('path', { d: nom === 'fleche' ? 'M4 32H56M38 13L58 32L38 51' : 'M60 32H8M26 13L6 32L26 51', ...trait, 'stroke-width': 6, 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter' });
       } else if (nom === 'actualiser') {
         forme('path', { d: 'M51 22A21 21 0 0 0 13 20M13 42A21 21 0 0 0 51 44M51 9V23H38M13 55V41H26', ...trait });
       }
@@ -278,6 +296,8 @@
       [.14,.87,.08,1,0,1]);
 
     attribut(racine, 'data-fv-ui', 'oui');
+    const feuilleReleves = B.ferroviewReleves && ajouter(racine, 'style', '', B.ferroviewReleves.css(), 'fv-releves');
+    if (feuilleReleves) feuilleReleves.className = '';
     for (const id of ['titre', 'preparation', 'reglages', 'pause']) classe($(id), 'fv-ecran');
     const titre = $('titre'), preparation = $('preparation'), reglages = $('reglages'), pause = $('pause');
     ajouter(titre, 'p', 'fv-sous-marque', 'COURSE PROCÉDURALE');
@@ -337,6 +357,17 @@
       ecouter(selectForce, 'change', () => force.querySelector('input[value="' + selectForce.value + '"]')?.click());
       volume(force, 'panel', { points: onglet });
     }
+    // Vent : même sélecteur compact, dans la bande de la météo.
+    const vent = $('p-vent'), selectVent = ajouter(vent, 'select', 'fv-force-pluie', '', 'fv-vent-force');
+    if (selectVent) {
+      selectVent.setAttribute('aria-label', 'Force du vent');
+      for (const radio of vent.querySelectorAll('input[name="vent"]')) {
+        const option = doc.createElement('option'); option.value = radio.value; option.textContent = radio.nextElementSibling?.textContent || radio.value; selectVent.append(option);
+        classe(radio.closest('label'), 'fv-force-originale');
+      }
+      ecouter(selectVent, 'change', () => vent.querySelector('input[value="' + selectVent.value + '"]')?.click());
+      volume(vent, 'panel', { points: onglet });
+    }
     const actualiser = $('p-actualiser-conditions');
     volume(actualiser, 'button', { points: onglet });
     let actualisationExposee = false, actualisationAdaptee = false, retourActualisation = null;
@@ -390,11 +421,11 @@
     decor(reglages, 'camera-milieu', [-75, 621, 1210, 105], bandeCondition);
     decor(reglages, 'camera-bas', [-70, 704, 1220, 138], bandeCondition);
     const apercu = ajouter(reglages, 'span', 'fv-apercu-label', 'Aperçu'); volume(apercu, 'button', { points: onglet });
-    for (const id of ['v-champ', 'v-secousses', 'v-gouttes']) volume($(id), 'slider');
+    for (const id of ['v-champ', 'v-secousses', 'v-gouttes']) { volume($(id), 'slider'); etiqueter($(id)?.closest('label')); }
     for (const id of ['v-champ-valeur', 'v-secousses-valeur', 'v-gouttes-valeur']) volume($(id), 'button', { points: onglet });
 
     // Pause : chaque pneu a son espace de maillage, à l'intérieur du vrai label.
-    for (const id of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options']) volume($(id), 'ribbon', { points: rubanGauche });
+    for (const id of ['b-reprendre', 'pause-vers-stands', 'pause-vers-options']) { volume($(id), 'ribbon', { points: rubanGauche }); etiqueter($(id)); }
     for (const el of pause?.querySelectorAll('#pause-options > button') || []) volume(el, 'button', { points: onglet });
     decor($('pneus-stands'), 'pneus-support', [548, 278, 1060, 178], bandePneus);
     ajouter($('pneus-stands'), 'p', 'fv-pneus-legende', 'Pneus au prochain arrêt');
@@ -416,12 +447,12 @@
       const emplacement = ajouter(parent, 'i', 'fv-pneu-volume'); emplacement.setAttribute('aria-hidden', 'true');
       volume(emplacement, 'tyre', { tyre: label.value, stateSource: parent });
     }
-    icone(titre?.querySelector('[data-ouvrir-titre="solo"] .mode-picto'), 'drapeau');
+    icone(titre?.querySelector('[data-ouvrir-titre="solo"] .mode-picto'), 'damier');
     icone(titre?.querySelector('[data-ouvrir-titre="multi"] .mode-picto'), 'personnes');
     icone(titre?.querySelector('[data-aller="reglages"] .mode-picto'), 'engrenage');
     for (const [id, nom] of [['o-tours', 'drapeau'], ['o-difficulte', 'personnes'], ['o-saison', 'feuille'], ['o-moment', 'soleil'], ['o-meteo', 'pluie']]) icone($(id)?.querySelector('legend'), nom);
     for (const [fs, nom] of [[realisme, 'drapeau'], [boite, 'boite'], [aide, 'volant'], [camera, 'camera']]) icone(fs?.querySelector('legend'), nom);
-    for (const [id, nom] of [['b-reprendre', 'lecture'], ['pause-vers-stands', 'drapeaux'], ['pause-vers-options', 'engrenage'], ['p-actualiser-conditions', 'actualiser'], ['p-force-pluie-titre', 'goutte']]) icone($(id), nom);
+    for (const [id, nom] of [['r-retour', 'fleche-gauche'], ['b-reprendre', 'lecture'], ['pause-vers-stands', 'drapeaux'], ['pause-vers-options', 'engrenage'], ['p-actualiser-conditions', 'actualiser'], ['p-force-pluie-titre', 'goutte'], ['p-vent-titre', 'vent']]) icone($(id), nom);
 
     function redimensionner() {
       if (detruit) return;
@@ -481,8 +512,10 @@
       }
       if (grand && ecran === 'preparation') {
         texte(sousPrepa, ['CHOISIR LE CIRCUIT', 'CONDITIONS DE COURSE', 'GARAGE ET PILOTES', 'PRÊT AU DÉPART'][etat.etape || 0]);
-        texte($('b-precedent'), '← Retour');
-        texte($('b-suivant'), ['Conditions →', 'Garage et pilotes →', 'Récapitulatif →'][etat.etape || 0] || 'Continuer');
+        const auReleve = !!B.ferroviewReleves?.ECRANS[B.ferroviewReleves.cle(etat)];   // au relevé, la flèche est un tracé
+        texte($('b-precedent'), auReleve ? 'Retour' : '← Retour');
+        texte($('b-suivant'), (['Conditions →', 'Garage et pilotes →', 'Récapitulatif →'][etat.etape || 0] || 'Continuer').replace(/ →$/, auReleve ? '' : ' →'));
+        if (auReleve) { icone($('p-apercu-prec'), 'chevron-gauche'); icone($('p-apercu-suiv'), 'chevron'); icone($('b-precedent'), 'fleche-gauche'); icone($('b-suivant'), 'fleche'); icone($('p-force-pluie-titre'), 'goutte'); icone($('p-vent-titre'), 'vent'); }
         // Un libellé fixe accompagne aria-pressed, comme sur un interrupteur.
         // Le disabled/title natif reste la source du mouvement réduit.
         texte(rotation, 'Figer le tracé');
@@ -500,7 +533,8 @@
       attribut(suivant, 'data-fv-active', grand && ecran === 'preparation' && [0, 1].includes(Number(etat.etape || 0)) && !suivant?.disabled ? 'true' : null);
       synchroniserActualiser(ecran);
       for (const { support, avaries, service } of etatsPneus) {
-        const bilan = avaries?.textContent.trim() || '', monte = service?.textContent.trim() || '';
+        // En marche normale, la tablette montre déjà le prochain train : la phrase reste aux aides techniques.
+        const bilan = avaries?.textContent.trim() || '', monte = (service?.textContent.trim() || '').replace(/^Montés : [^·]+ · prochain arrêt : [^·]+\.$/, '');
         const bilanDiscret = !bilan || /^Aucune avarie(?: après le service)?\.$/.test(bilan);
         attribut(avaries, 'data-fv-discret', bilanDiscret ? 'true' : null);
         attribut(service, 'data-fv-discret', !monte ? 'true' : null);
@@ -509,6 +543,8 @@
       texte(aidePause, etat.pagePause && etat.pagePause !== 'accueil' ? 'Échap · Retour' : 'Échap · Reprendre');
       const radio = force?.querySelector('input[name="forcePluie"]:checked');
       if (radio && selectForce && selectForce.value !== radio.value) selectForce.value = radio.value;
+      const souffle = vent?.querySelector('input[name="vent"]:checked');
+      if (souffle && selectVent && selectVent.value !== souffle.value) selectVent.value = souffle.value;
       const pret = $('p-conditions-etat');
       attribut(pret, 'data-fv-discret', !pret?.textContent || /^(Conditions prêtes|Conditions choisies|Prêt)/.test(pret.textContent) ? 'true' : null);
       for (const label of racine.querySelectorAll('[data-fv-volume]')) {
@@ -518,14 +554,16 @@
     }
     function panels() {
       if (detruit || !grand) return [];
-      const resultat = [], documentActif = doc.activeElement;
+      const resultat = [], documentActif = doc.activeElement, zone = racine.getBoundingClientRect();
+      const cadreVue = { x: zone.left || 0, y: zone.top || 0, width: zone.width || vue.innerWidth, height: zone.height || vue.innerHeight };
       for (const [element, spec] of volumes) {
         if (!element.isConnected || element.dataset.fvDiscret === 'true' || element.closest('[hidden],[inert],[data-page-inactive]')) continue;
         const style = vue.getComputedStyle(element);
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || !element.getClientRects().length) continue;
         const r = element.getBoundingClientRect();
         if (!(r.width > 0 && r.height > 0) || r.right < 0 || r.bottom < 0 || r.left > vue.innerWidth || r.top > vue.innerHeight) continue;
-        if (element.tagName === 'BUTTON' && spec.points) {
+        if (element.tagName === 'BUTTON' && spec.points && !B.ferroviewReleves?.coins(element, etat)) {
+          spec.contourReleve = null;
           const cle = r.width + 'x' + r.height;
           if (spec.contourDimensions !== cle) {
             const pixels = spec.points.map(([x, y]) => [x * r.width, y * r.height]);
@@ -540,6 +578,13 @@
         const interaction = spec.stateSource || (spec.type === 'tyre' ? element.closest('label') || element : element);
         const survol = interaction.matches(':hover') || interaction === documentActif || interaction.contains(documentActif);
         let y = r.top, hauteur = r.height;
+        const place = B.ferroviewReleves?.coins(element, etat), re = place && B.ferroviewReleves.reperer(cadreVue);
+        const coinsReleves = place ? place.coins.map(p => [re.x + p[0] * re.e, re.y + p[1] * re.e]) : undefined;
+        if (place && element.tagName === 'BUTTON' && spec.contourReleve !== place) {
+          // Le bouton entier suit la pente de son texte : son contour de clic est rendu dans son propre repère.
+          const x = place.coins.map(p => p[0]), h = place.coins.map(p => p[1]), g = Math.min(...x), t = Math.min(...h), l = Math.max(...x) - g, m = Math.max(...h) - t;
+          contourPointer(element, place.coins.map(p => [(p[0] - g) / l, (p[1] - t) / m])); spec.contourReleve = place; spec.contourDimensions = null;
+        }
         if (spec.faceBasse) { hauteur = Math.min(r.height, 60 * (r.width / 220)); y = r.bottom - hauteur; }
         const points = spec.points?.map(([x, py]) => [r.left + x * r.width, y + py * hauteur]);
         const layer = spec.layer ?? (element.classList.contains('fv-decoration') ? 0 :
@@ -547,7 +592,7 @@
           spec.type === 'tyre' || spec.type === 'slider' ? 4 : 3);
         resultat.push({ id: spec.id, type: NOMS[spec.type] || spec.type, element, x: r.left, y,
           width: r.width, height: hauteur, rect: { left: r.left, top: y, width: r.width, height: hauteur },
-          points, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 24), dessous: spec.dessous ?? (spec.type === 'ribbon' ? 30 : spec.type === 'button' ? 5 : 0),
+          points, coins: coinsReleves, posee: place?.posee, allume: place?.allume, lame: place?.lame, rayons: place?.rayons, tyre: spec.tyre, layer, radius: spec.radius ?? 12, depth: spec.depth ?? (spec.type === 'ribbon' ? 28 : 24), dessous: spec.dessous ?? (spec.type === 'ribbon' ? 30 : spec.type === 'button' ? 5 : 0),
           etatDelegue: !!spec.stateSource,
           state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });

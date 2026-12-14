@@ -234,4 +234,19 @@ verifier('palette et ambiance restent des valeurs privées sans mutation ni remp
   assert.equal(hash(objets), avant);
 });
 
+verifier('l’Accueil ouvre la chaussée autour de l’îlot relevé sur la maquette, sans toucher aux autres écrans', () => {
+  const c = vm.createContext({ FRender: { forme() {} } });
+  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/glissiere.js', 'poste/vibreur.js', 'poste/herbe.js', 'lisiere-route.js', 'ferroview-decor.js'])
+    vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
+  const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
+  const objets = D.construire(), seuls = objets.filter(o => o.accueilSeul), retires = objets.filter(o => o.horsAccueil);
+  assert.ok(seuls.some(o => /ilot-vibreur/.test(o.shape)) && seuls.some(o => /gazon/.test(o.shape)) && seuls.some(o => /touffe/.test(o.shape)));
+  assert.ok(retires.some(o => /vibreur-d1/.test(o.shape)), 'l’ancien vibreur gauche laisse la place au nouveau');
+  assert.ok(objets.every(o => !(o.accueilSeul && o.horsAccueil)));
+  assert.ok(objets.every(o => [...o.p, ...o.s, ...o.color].every(Number.isFinite)));
+  const autres = D.nappes(false, false, true), accueil = D.nappes(false, false, true, true);
+  assert.equal(accueil.length, autres.length + 2, 'chaussée ouverte et sol de l’îlot');
+  for (const n of accueil) { assert.ok(n.sommets.every(Number.isFinite)); assert.ok(n.indices.every(i => i < n.sommets.length / 13)); }
+});
+
 console.log(`FerroView décor : ${controles} contrôles, ${D.BUDGET.arbres} arbres, ${D.BUDGET.trianglesTotal} triangles — OK`);
