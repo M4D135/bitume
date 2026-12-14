@@ -1577,8 +1577,8 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
  * sont des maillages FERRO cadrés par les rectangles réels de ces éléments.
  */
 #jeu[data-fv-ui="oui"] {
-  --fv-creme: #ffeedb; --fv-texte: #f4ddc6; --fv-ambre: #ffb54a; --fv-ombre: #221a15;
-  --fv-interface: Seravek, "Segoe UI", "Trebuchet MS", Candara, sans-serif;
+  --fv-creme: #f6e3cd; --fv-texte: #e6d0b9; --fv-ambre: #ffb54a; --fv-ombre: #221a15;
+  --fv-interface: "Avenir Next", Avenir, Seravek, "Segoe UI", "Trebuchet MS", Candara, sans-serif;
 }
 /* Le style historique cachait tout #vue-course dans les menus. La passe
  * Ferroview partage réellement ce canvas ; sa première image le rend visible. */
@@ -1678,7 +1678,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #titre-modes { display: contents; }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade {
   position: absolute; display: flex; align-items: center; padding: 0; gap: 0; overflow: visible;
-  min-width: 0; margin: 0; width: auto; font: italic 600 44px/1.05 var(--fv-interface);
+  min-width: 0; margin: 0; width: auto; font: italic 500 44px/1.05 var(--fv-interface);
   transform: none; animation: none; isolation: auto;
 }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade::before,
@@ -1690,7 +1690,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] .mode-libelle { transform: translateY(-20px) rotate(-6deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] .mode-libelle { transform: translateY(-34px) rotate(-6deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] { left: -75px; width: 595px; padding-left: 235px; padding-bottom: 14px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 280px; padding-left: 307px; padding-bottom: 52px; font-size: 67px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 280px; padding-left: 307px; padding-bottom: 52px; font-size: 64px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 242px; width: 540px; padding-bottom: 24px; font-size: 47px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 270px; width: 535px; padding-bottom: 39px; font-size: 50px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto {
@@ -2118,7 +2118,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre .marque { left: 83px; top: 40px; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] .fv-sous-marque { left: 106px; top: 118px; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes .mode-arcade { display: block; color: #f8e6d0; text-shadow: 0 1px 2px rgba(30,16,8,.55); }
-#jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-fv-active="true"] { color: #fff6e8; }
+#jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-fv-active="true"] { color: #f7e6d2; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-page-titre="accueil"] .mode-picto { color: #f2d3b8; border: 0; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-ouvrir-titre="solo"] .mode-picto { left: 103px; top: 87px; width: 70px; height: 70px; transform: none; color: #fffaf2; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-ouvrir-titre="multi"] .mode-picto { left: 73px; top: 69px; width: 71px; height: 71px; transform: rotate(-9deg) skewX(-9deg); }
@@ -2287,7 +2287,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
   <!-- Écran titre -->
   <section id="titre" class="ecran titre arcade-titre" hidden>
     <div class="marque">
-      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.489">V0.2.489</b>
+      <h1>BITUME</h1><b class="version-jeu" aria-label="Version 0.2.490">V0.2.490</b>
     </div>
     <a class="signature" href="https://bitume.estrasse.fr/" download="BITUME.html" title="Télécharger BITUME"><img class="signature-avatar" src="data:image/jpeg;base64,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" alt="" />m4d135</a>
     <div id="titre-section" hidden><button type="button" class="retour" data-ouvrir-titre="accueil" aria-label="Retour au menu principal">←</button><h2 id="titre-section-nom"></h2></div>
@@ -2723,7 +2723,7 @@ body:not(.tactile) #jeu :is(#hud, #hud2, #hud3, #hud4)[data-vue="cockpit"] .pass
         <p class="note-graphismes">Les réglages « Selon qualité » suivent ce profil.</p>
       </fieldset>
       <fieldset aria-describedby="note-horizon">
-        <legend>Étendue du décor · Anti-clipping</legend>
+        <legend>Distance d’affichage · Anti-clipping</legend>
         <label><input type="radio" name="horizon" value="profil"><span>Selon qualité</span></label>
         <label><input type="radio" name="horizon" value="couloir"><span>Couloir léger</span></label>
         <label><input type="radio" name="horizon" value="etendu"><span>Étendu</span></label>
@@ -79658,6 +79658,38 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
 })(globalThis.BITUME = globalThis.BITUME || {});
 </script>
 <script>
+// ---- zones-detail.js ----
+/* BITUME — zones de détail autour du joueur (David, 14/12/2026).
+   « Pour tous les éléments, selon la distance, comme une zone autour du joueur » : cinq zones concentriques, du très haut détail
+   au très bas. Chaque famille d'éléments y lit ses distances au lieu de porter les siennes ; ce qui est loin est flou et léger,
+   et se précise à l'approche. Les rayons dépendent de la qualité choisie (palier du profil graphique) : ceux de David, 100, 500,
+   1 000, 3 000 et 5 000 m, sont ceux de la qualité la plus haute. À grande vitesse, les fondus s'allongent pour que rien ne
+   change d'un coup dans ce qui défile. */
+(function (B) {
+  'use strict';
+  const NOMS = Object.freeze(['tres-haut', 'haut', 'moyen', 'bas', 'tres-bas']);
+  // Rayon extérieur de chaque zone, en mètres.
+  const RAYONS = Object.freeze({
+    ultra: Object.freeze([100, 500, 1000, 3000, 5000]), high: Object.freeze([80, 380, 800, 2400, 4000]),
+    medium: Object.freeze([55, 240, 520, 1500, 2600]), low: Object.freeze([35, 150, 320, 900, 1600]) });
+  // Distance d'affichage choisie par le joueur (Réglages → Image, « Distance d'affichage ») : elle étire ou resserre toutes les zones.
+  let echelle = 1; const regles = new Map();
+  function regler(e) { echelle = e > 0 ? e : 1; regles.clear(); }
+  function rayons(palier) { const r = RAYONS[palier] || RAYONS.high; if (echelle === 1) return r; let s = regles.get(r); if (!s) regles.set(r, s = Object.freeze(r.map(v => v * echelle))); return s; }
+  // Numéro de la zone d'une distance : 0 (très haut) à 4 (très bas), 5 au-delà de la dernière.
+  function zone(distance, palier) { const r = rayons(palier); let i = 0; while (i < 5 && distance > r[i]) i++; return i; }
+  // Largeur du fondu entre deux zones : un cinquième du rayon au repos, jusqu'au double à 290 km/h.
+  const fondu = (rayon, vitesse = 0) => rayon * .2 * (1 + Math.min(1, Math.abs(vitesse) / 80));
+  // Détail continu d'une distance : 5 au centre, 0 au bord de la dernière zone, sans marche. Pour les fondus et le flou.
+  function detail(distance, palier, vitesse = 0) {
+    const r = rayons(palier); let d = 0;
+    for (let i = 0; i < 5; i++) { const f = fondu(r[i], vitesse), t = (r[i] + f / 2 - distance) / f; d += t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
+    return d;
+  }
+  B.zonesDetail = Object.freeze({ NOMS, RAYONS, rayons, regler, zone, fondu, detail });
+})(globalThis.BITUME = globalThis.BITUME || {});
+</script>
+<script>
 // ---- prairie-proche.js ----
 // Cent sous-parcelles par parcelle plantée. La forme du terrain fixe tous les pieds,
 // quelle que soit la caméra. Le niveau de détail ne conserve que les brins lisibles.
@@ -79805,17 +79837,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const lot=decor.lots[parent];if(!lot.vegetation)continue;
       for(const o of lot.objets){
         if(especes.has(o.shape)){
-          ajouter({type:2,o,parent,centre:o.p,rayon:Math.max(...o.s),portee:55});continue;
+          ajouter({type:2,o,parent,centre:o.p,rayon:Math.max(...o.s),portee:69});continue;
         }
         if(!brins[o.shape])continue;
         const g=base(o);
-        if(g.tri)ajouter({type:1,o,g,parent,centre:g.origine,rayon:g.rayon+g.h,portee:70});
+        if(g.tri)ajouter({type:1,o,g,parent,centre:g.origine,rayon:g.rayon+g.h,portee:88});
         for(let b=0;b<4;b++){
           let [u,v,signe]=blocs[b];
           if(!g.tri&&b===3){u=.25;v=.25;signe=1;}
           const a=g.tri?u-signe/12:u,c=g.tri?v-signe/12:v;
           const centre=g.origine.map((x,k)=>x+a*g.dx[k]+c*g.dz[k]);
-          ajouter({type:0,o,g,parent,u,v,signe,centre,rayon:g.rayon*(g.tri?.67:.5)+g.h,portee:42});   // dix mètres avant le 14/12/2026 : David voyait les touffes s'afficher en roulant
+          ajouter({type:0,o,g,parent,u,v,signe,centre,rayon:g.rayon*(g.tri?.67:.5)+g.h,portee:52});   // dix mètres avant le 14/12/2026 : David voyait les touffes s'afficher en roulant
         }
       }
     }
@@ -79890,6 +79922,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     // Finesse ×10 (mission du 6 décembre) : en Fine et Extra, beaucoup plus de sous-parcelles ouvertes et un
     // plafond de charge dix fois plus grand ; Moyenne et Légère gardent leurs nombres, le Mac en Moyenne doit
     // rester à soixante images.
+    const zoneFine=globalThis.BITUME.zonesDetail?globalThis.BITUME.zonesDetail.rayons(qualite)[0]:80;
     const budget=glace?[1,2,1]:qualite==='ultra'?[48,28,26]:qualite==='high'?[36,22,20]:qualite==='medium'?[8,10,8]:[1,2,1];
     // Insertion dans trois listes de taille bornée. Aucun balayage des autres secteurs.
     for(const i of voisins){
@@ -79897,7 +79930,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       if(occlus?.[p.parent])continue;
       if(seulsSousBois&&p.type!==2)continue;
       const x=p.centre[0]-eye[0],y=p.centre[1]-eye[1],z=p.centre[2]-eye[2],d2=x*x+y*y+z*z;
-      const r=p.rayon,portee=glace?Math.min(p.portee,p.type===0?5:17):p.portee;
+      // Portées lues dans les zones de détail (src/zones-detail.js) : brins à la moitié de la zone la plus fine, semis aux deux tiers,
+      // parcelles presque jusqu'à son bord. Les portées des lots sont celles de la qualité la plus haute.
+      const r=p.rayon,portee=glace?Math.min(p.portee,p.type===0?5:17):Math.min(p.portee,zoneFine*(p.type===0?.52:p.type===1?.88:.69));
       if(d2>(portee+r)**2)continue;
       const avant=x*axes.forward[0]+y*axes.forward[1]+z*axes.forward[2];
       if(avant < -r||Math.abs(x*axes.right[0]+y*axes.right[1]+z*axes.right[2])>avant*h+r*radii.horizontal
@@ -103442,6 +103477,9 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
   // Catalogue de matières FERRO (0.3.62) : variantes fractionnaires de la famille mat, cuites en relief. Sans le
   // catalogue, elles retombent sur leur famille : gomme, carbone et plastique restent des mats.
   const GOMME = 7, PLASTIQUE = 7.375, CARBONE_TISSE = 7.125;
+  // Gomme de slick usée du catalogue FERRO (grain moulé, boulettes arrachées, bandes polies, dépôts) : la matière des pneus
+  // des maquettes, à la place de la gomme lisse (David, 14/12/2026 : « c'est la matière pneu usé qu'on n'a pas »).
+  const GOMME_PNEU = 7.25;
   // Baquet en alcantara et harnais en sangle tissée (famille 29, tissu tissé ; sans le catalogue, tissu tissé uni).
   const ALCANTARA = 29.25, SANGLE = 29.375;
   // Émail uni : le reflet du ciel suit la courbure des panneaux dans la passe de peinture FERRO.
@@ -104861,6 +104899,9 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
     }
   }
 
+  // Dehors, le pilote, son volant et ses bras descendent de dix centimètres dans le poste de la robe, plus bas que l'ancienne coque :
+  // la jante passe sous la lèvre du saute-vent et le casque contre l'appuie-tête, comme on les voit de l'intérieur (David, 14/12/2026).
+  const ABAISSE_ROBE = .10;
   const AVANCE_ROBE = .33;   // l'essieu arrière vu et la mécanique avancent d'autant sous le capot court de la robe
   const MECANIQUE_AVANCEE = new Set(['suspension-arriere', 'cardans-arriere', 'freins-arriere', 'ressorts-arriere', 'amortisseurs-arriere', 'boite-transversale', 'carter-arriere', 'nervures-boite',
     'platines-arriere', 'echappements-hauts', 'echappements-bas', 'echappements-interieurs', 'echappements-levres', 'diffuseur', 'feu-stop-boitier', 'feu-stop-lentille']);
@@ -104875,7 +104916,8 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
     const email1 = pigment(c1), email2 = pigment(c2);
     const corps = [], simples = [], moyennes = new Set();
     const P = (shape, o, s, mat, color, extra) => {
-      const origine = extra && (extra.pilote || extra.tetePilote) ? originePilote(o, !!extra.tetePilote) : o;
+      let origine = extra && (extra.pilote || extra.tetePilote) ? originePilote(o, !!extra.tetePilote) : o;
+      if (robeVoulue && extra && (extra.pilote || extra.tetePilote)) origine = [origine[0], origine[1] - ABAISSE_ROBE, origine[2]];
       const p = piece(shape, origine, s, mat, color, extra); corps.push(p); return p;
     };
     // Version moyenne (voir detailPour) : la silhouette sans ses détails de quelques centimètres. Carènes de la caisse,
@@ -105044,17 +105086,17 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
       const pieceRoue = (formes, mat, couleur, extra) => P(formes[0].nom, [w.x, w.r, w.z], formes[0].taille, mat, couleur,
         Object.assign({ formesRoues: formes }, base, extra));
       const surfaces = MATIERES_PNEUS[essieu][typePneus];
-      Moy(pieceRoue(ROUES_FORMES[essieu][typePneus], GOMME, PNEU,
+      Moy(pieceRoue(ROUES_FORMES[essieu][typePneus], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: 1, formesUsees: surfaces[0] }));
-      for (let j = 1; j < 4; j++) Moy(pieceRoue(surfaces[j], GOMME, PNEU,
+      for (let j = 1; j < 4; j++) Moy(pieceRoue(surfaces[j], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: j + 1, detailRoueMax: 1 }));
-      if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME, PNEU,
+      if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: 5, profondeur: typePneus === 'neige' ? .009 : typePneus === 'pluie' ? .007 : .004, detailRoueMax: 1 }));
       // Jantes sombres des maquettes : magnésium bruni, moyeu acier.
       Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
       Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
       Moy(pieceRoue(jante.moyeu, robe ? MAT : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
-      if (robe) { const boue = FORMES[(livree.robe === 'exposition' ? 'robe-poussiere-' : 'robe-poussiere-course-') + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.42, .31, .21], { detailRoueMax: 0 }); }
+      // Les grains de poussière semés sur la gomme ne sont plus posés (David, 14/12/2026 : « ces petits points sur les pneus, c'est pas trop réaliste »).
       // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
       if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
@@ -105073,7 +105115,7 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
         ['robe-capot-clair', EMAIL_CAISSE, email2, AR()], ['robe-capot-vif', EMAIL_CAISSE, email1, AR()], ['robe-aile-claire', EMAIL_CAISSE, email2, AR()], ['robe-aile-vive', EMAIL_CAISSE, email1, AR()],
         ['robe-avant-lames', EMAIL_CAISSE, email2], ['robe-avant-derives', EMAIL_CAISSE, email2], ['robe-poste', MAT, [.030, .028, .026]], ['pontons-conduits', MAT, [.025, .027, .030]],
         ['cuve', METAL_MAT, [.27, .28, .29]], ['assise-pilote', ALCANTARA, [.030, .028, .026]], ['siege-dossier', ALCANTARA, [.030, .028, .026]], ['siege-supports', METAL_MAT, [.12, .125, .13]]]) { const f = FORMES[nom]; simples.push(piece(f.nom, f.centre, f.taille, mat, couleur, extra)); }
-      simples.push(piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
+      { const o = originePilote(casqueSimple.centre, true); simples.push(piece('sphere', [o[0], o[1] - ABAISSE_ROBE, o[2]], casqueSimple.taille, LAQUE, casque, { tetePilote: true })); }
     } else
     simples.push(loin('loin-caisse', EMAIL_CAISSE, email1), loin('loin-dessus', EMAIL_CAISSE, email1), loin('loin-quille', EMAIL_CAISSE, email1),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
@@ -106027,7 +106069,7 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
   function construirePiloteExterieur(mod, H) {
     const liv = mod.livree, combi = liv.combinaison || liv.couleur.map(v => v * .7);
     const tissuPilote = B.cockpitMatieres ? B.cockpitMatieres.tissu : TISSU;
-    const R = { habitacle: H, tete: new Float64Array(9), articulations: H.articulations, variantes: [], cockpit: null };
+    const R = { habitacle: H, tete: new Float64Array(9), articulations: H.articulations, variantes: [], cockpit: null, abaisse: mod.robe ? ABAISSE_ROBE : 0 };
     // Une réserve par LOD/overlay et par rétroviseur : aucune place, rotation ou taille ne passe d'une vue à l'autre.
     for (let variante = 0; variante < 11; variante++) {
       const li = variante < 8 ? variante >> 1 : (variante === 8 || variante === 10) ? CORPS : EPAVE;
@@ -106253,6 +106295,7 @@ globalThis.BITUME.main.donneesGant={"p":"kQOu/B3+jwPn/AH+swP6/AL+aAPe/Af+HAM4/RX
       } else if (e.joint !== undefined) {
         const j = e.joint; x = A[j]; y = A[j + 1]; z = A[j + 2];
       } else { x = e.fixe[0]; y = e.fixe[1]; z = e.fixe[2]; }
+      if (e.role !== 'console-levier' && e.role !== 'levier' && e.role !== 'pommeau') y -= R.abaisse;   // le levier et sa console restent ancrés à la cuve
       const X = px + (M[0] * x + M[3] * y + M[6] * z), Y = py + (M[1] * x + M[4] * y + M[7] * z), Z = pz + (M[2] * x + M[5] * y + M[8] * z);
       if (retro) {
         const dx = X - px, dz = Z - pz, xc = dx * ca + dz * sa, zc = dz * ca - dx * sa;
@@ -129673,11 +129716,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       [690,103],[645,112.6],[600,122.4],[550,131.5],[500,140.2],[450,149],[400,157.3],[345,165.6],[300,169.8],[250,174.2],[200,180],[175,184],[150,189.4],[125,198],[100,208.6],[75,225],[50,250],[38,270],[32,290],[28,330],[-40,360]]),
       feux: [[430,151,110,.95], [340,164,46,.8], [560,128,90,.85], [190,177,70,.28]] },
     ...(arche ? [ARCHE] : []),
-    { couche: .2, ton: [.30, 1.22], commande: REGLER, dessous: 18, ombre: 18,
+    { couche: .2, ton: [.30, 1.06], commande: REGLER, dessous: 18, ombre: 18,
       entier: lisser([[-40,706],[0,668],[25,650.5],[50,636],[75,625],[100,616],[150,602],[200,591],[250,581],[300,572.6],[350,564.6],[385,559.2],[410,561],[430,568.5],[446,578.5],[453,588],[454.8,600],[451.7,620],[443,666],[437.5,675],[427,681.6],[400,687],[350,696.7],[300,706.7],[250,716.7],[200,727.3],[150,741.8],[100,760],[75,771],[50,783.3],[25,797],[0,815],[-40,850]]),
       corps: lisser([[-40,742],[0,696.7],[25,675],[50,658.4],[75,646.6],[100,636.8],[150,621.6],[200,610],[250,600.6],[300,592.6],[350,586],[400,581],[433,579.8],[446.5,583],[452.8,591],[454.6,601],[451.7,620],[443,666],[437.5,675],[427,681.6],[400,687],[350,696.7],[300,706.7],[250,716.7],[200,727.3],[150,741.8],[100,760],[75,771],[50,783.3],[25,797],[0,815],[-40,850]]),
       feux: [[430,581,70,.20], [100,760,80,.10]], vifs: [[60,652,70,1], [170,616,90,.8], [300,592,90,.75], [425,581,70,1], [450,625,60,1], [410,685,80,1], [290,708,100,.75], [170,735,80,.5]] },
-    { couche: .4, ton: [.30, 1.22], commande: MULTI, dessous: 13, ombre: 18,
+    { couche: .4, ton: [.30, 1.06], commande: MULTI, dessous: 13, ombre: 18,
       entier: lisser([[-40,536],[0,505],[25,491.5],[50,480],[100,464],[150,452.4],[200,443.2],[250,435.4],[300,428.4],[350,421.4],[378,418.6],[405,421],[430,429.6],[447,440],[457,451],[460,461],[457.5,470],[446.7,520],[442.5,528],[436.5,537],[426.5,542.4],[400,546],[350,554],[300,562.8],[250,571.8],[200,581.8],[150,593.4],[100,607],[75,615.8],[50,626.6],[25,640.4],[0,660],[-40,696]]),
       corps: lisser([[-40,576],[0,537],[25,518.4],[50,505],[75,494.8],[100,486],[125,479],[150,473],[200,465],[250,458],[300,451.6],[350,446.6],[400,442.6],[440,441.6],[452,445],[458.6,452],[460.2,460],[457.5,470],[446.7,520],[442.5,528],[436.5,537],[426.5,542.4],[400,546],[350,554],[300,562.8],[250,571.8],[200,581.8],[150,593.4],[100,607],[75,615.8],[50,626.6],[25,640.4],[0,660],[-40,696]]),
       feux: [[432,443,70,.24], [420,543,70,.10]], vifs: [[60,500,70,1], [170,470,90,.8], [300,452,90,.75], [432,442,70,1], [455,490,60,1], [410,545,80,1], [290,564,100,.75], [170,589,80,.5]] },
@@ -129690,17 +129733,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
       feux: [[185,846,95,1.05], [300,854,60,.45], [70,855,60,.40]] }
   ];
   const LAMES = [[SOLO, [[0,262],[505,246],[478,372],[0,495]], 0, 700, 'lame'], [MULTI, [[0,500],[460,441],[437,540],[0,660]], 0, 700, 'lame'], [REGLER, [[0,664],[455,580],[436,678],[0,815]], 0, 700, 'lame']];
-  const TITRES = [[SOLO + ' .mode-libelle', 229, 371.5, 77, 700, -9.3, SOLO], [MULTI + ' .mode-libelle', 169, 546, 46.5, 700, -9.7, MULTI], [REGLER + ' .mode-libelle', 168, 692, 52.5, 700, -11.6, REGLER]];
+  const TITRES = [[SOLO + ' .mode-libelle', 229, 370, 72, 600, -9.3, SOLO], [MULTI + ' .mode-libelle', 167, 545, 44, 600, -9.7, MULTI], [REGLER + ' .mode-libelle', 166, 690, 47.5, 600, -11.6, REGLER]];
   const PIED = [[48, 'Entrée · Choisir'], [246, 'Échap · Retour']];
   const modes = liste => liste.map(([nom, coins, x, base, corps, graisse, angle, rayons = [5, 13, 13, 4]]) => ({ c: ['[data-aller="' + nom + '"]', coins, 0, graisse, false, rayons], t: ['[data-aller="' + nom + '"] .mode-libelle', x, base, corps, graisse, angle, '[data-aller="' + nom + '"]'] }));
-  const SOLOS = modes([['course', [[559,208],[811,179],[787,262],[518,309]], 613, 252, 40.9, 700, -7.5, [24, 13, 14, 4]], ['championnat', [[811,180],[1092,170],[1068,244],[790,261]], 845, 226, 32.4, 500, -2.5],
+  const SOLOS = modes([['course', [[559,208],[811,179],[787,262],[518,309]], 613, 252, 40.9, 600, -7.5, [24, 13, 14, 4]], ['championnat', [[811,180],[1092,170],[1068,244],[790,261]], 845, 226, 32.4, 500, -2.5],
     ['chrono', [[1093,172.5],[1312,190.5],[1289,255],[1071,244]], 1143, 218.6, 31.2, 500, 4.2], ['sans-fin', [[1314,193],[1530,237],[1511,296.5],[1292,256]], 1337, 239, 26.8, 500, 10.8, [5, 18, 9, 4]]]);
-  const DUOS = modes([['duo', [[559,208],[950,171],[926,249],[518,309]], 668, 246, 40.9, 700, -6.3, [24, 13, 14, 4]], ['enligne', [[953,171],[1312,190.5],[1289,255],[929,249]], 1050, 223, 34, 500, 2.4]]);
+  const DUOS = modes([['duo', [[559,208],[950,171],[926,249],[518,309]], 668, 246, 40.9, 600, -6.3, [24, 13, 14, 4]], ['enligne', [[953,171],[1312,190.5],[1289,255],[929,249]], 1050, 223, 34, 500, 2.4]]);
   const accueil = (groupe, arche) => ({ separees: true, eclats: [[1546, 64, 470, .55]], tonPlaques: [1, 1.34], lames: lamesAccueil(arche), traits: [[201.7, 318, 185, 388, 1.7]], commandes: [...groupe.map(g => g.c), ...LAMES], textes: [...groupe.map(g => g.t), ...TITRES], pied: PIED });
   // Circuit : la liane du logo devient l'arche des étapes ; en bas, une pente de verre porte le retour, les jauges et la suite.
   const DESSUS_ARCHE = [[550,96.7],[626.7,84.3],[700,78.3],[751.7,74.4],[826.7,70.1],[900,68],[960,67.4],[1010,68],[1093,71],[1150,74],[1200,77.7],[1250,83],[1300,89.2],[1350,95.8],[1400,102.6],[1450,110.4],[1500,120],[1566,134.8],[1577.5,140],[1581.5,148],[1576.7,161.7],[1560,188],[1549,199],[1536,205],[1523,206.6],[1500,202.4],[1450,193.6],[1400,185.8],[1350,178.4],[1286,172.6],[1200,167],[1100,161.7],[1040,160.2],[983,160],[893,161.7],[826.7,164.2],[760,168],[700,173.4],[626.7,181.8],[560,190.8],[533,196],[483,204],[463,201.4],[449,192.4],[441.6,181]];
   const CIRCUIT = {
-    separees: true, tonPlaques: [1, 1.05], tonChoisi: [1, 1.95],
+    separees: true, tonPlaques: [1, 1.05], tonChoisi: [1, 1.45],
     lames: [
       { couche: 0, liane: true, dessous: 0, entier: lisser([[-40,250],[0,213],[25,196.5],[50,182.2],[75,171.6],[100,163.2],[125,156.6],[150,151.6],[175,147.6],[200,144.8],[250,141.6],[300,139.2],[337,135.8],[375,128.8],[425,119],[475,109.8],[520,101.6],[560,95],
         [560,98.4],[520,105],[475,113],[425,122.4],[375,132.2],[337,139],[300,142.4],[275,144.2],[250,146.4],[225,149.6],[200,153.4],[175,158.8],[150,166],[125,174.6],[100,185.6],[75,200],[50,219],[25,243],[10,262],[0,280],[-12,310],[-40,360]]),
@@ -129760,7 +129803,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
   const FILET_TETE = [.2, lisser([[498,183.4],[525,182.6],[600,179.3],[725,176.7],[813,175.7],[947,175.7],[1100,178.3],[1125,180],[1156.7,182],[1170,187],[1178,194],[1182,204]])];
   const ONGLETS_REGLAGES = [['#onglet-r-image', [[545,84.5],[747,69.5],[721,142.5],[513,158.8]], 34.4, 500, false, [32, 8, 15, 9]], ['#onglet-r-pilotage', [[752,68.6],[984,60.4],[951,135.6],[719,144.6]], 36.4, 700, false, [24, 12, 22, 9]],
     ['#onglet-r-audio', [[987,64],[1179,70.5],[1148,142.4],[954,135.4]], 36.4, 500, false, [6, 15, 20, 4]], ['#onglet-r-commandes-panel', [[1181,72.4],[1407,95.4],[1377,167.4],[1150,141.4]], 31.2, 500, false, [7, 30, 15, 4]]];
-  const COMMUN_REGLAGES = { separees: true, ombrePlaques: 12, tonPlaques: [1, 1.36], tonChoisi: [1, 1.95], traits: [[304, 866, 292.7, 903, .8]], textes: [['#r-retour::after', 129, 894.6, 40.2, 700, -1.6, '#r-retour'], ['#reglages .entete .sous', 343, 894.4, 20.5, 500, 0, , 'normal']] };
+  const COMMUN_REGLAGES = { separees: true, ombrePlaques: 12, tonPlaques: [1, 1.36], tonChoisi: [1, 1.38], traits: [[304, 866, 292.7, 903, .8]], textes: [['#r-retour::after', 129, 894.6, 40.2, 700, -1.6, '#r-retour'], ['#reglages .entete .sous', 343, 894.4, 20.5, 500, 0, , 'normal']] };
   const RETOUR_REGLAGES = ['#r-retour', [[0,846],[300,824],[286,941],[0,941]], 0, 700, 'lame'];
   const reglage = (zone, n, coins, corps, graisse, rayons) => ['.' + zone + ' label:nth-of-type(' + n + ')', coins, corps, graisse, false, rayons];
   const PILOTAGE = { ...COMMUN_REGLAGES, lames: [LIANE_REGLAGES, TETE_REGLAGES, LAME_CAMERA, CREUX_CAMERA, PIED_REGLAGES],
@@ -129840,9 +129883,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.pneus
         if (choix.includes('label')) regles.push(zone + choix + ' span{' + texte + 'transform:rotate(' + a.toFixed(2) + 'deg)}');
       }
       for (const [choix, x, y, l, h, hote] of e.boites || []) regles.push(zone + choix + '{position:absolute!important;left:' + (x - (boites[hote]?.[0] || 0)).toFixed(1) + 'px!important;top:' + (y - (boites[hote]?.[1] || 0)).toFixed(1) + 'px!important;width:' + l + 'px!important;height:' + h + 'px!important}');
+      // Lettres des maquettes : la ligne d'écriture monte avec la lame, les fûts gardent leur penchant vers la droite. Une rotation
+      // seule redresse l'italique ; le texte reçoit donc un cisaillement égal à la montée de sa ligne, plus deux degrés.
+      const couche = (angle, style) => style === 'italic' && angle < -.5 ? ' skewX(' + (angle - 2).toFixed(1) + 'deg)' : '';
       // Un texte placé dans une commande se repère depuis le coin de celle-ci.
       for (const [choix, x, base, corps, graisse, angle, hote, style = 'italic'] of e.textes) regles.push(zone + choix + '{position:absolute!important;left:' + (x - (boites[hote]?.[0] || 0)).toFixed(1) + 'px!important;top:' + (base - corps * .80 - (boites[hote]?.[1] || 0)).toFixed(1) + 'px!important;width:auto!important;padding:0!important;margin:0!important;font:' + style + ' ' +
-        graisse + ' ' + corps + 'px/1 var(--fv-interface)!important;letter-spacing:0;white-space:nowrap;transform-origin:0 80%!important;transform:rotate(' + angle + 'deg)!important}');
+        graisse + ' ' + corps + 'px/1 var(--fv-interface)!important;letter-spacing:0;white-space:nowrap;transform-origin:0 80%!important;transform:rotate(' + angle + 'deg)' + couche(angle, style) + '!important}');
     }
     return regles.join('\n');
   }
@@ -129980,9 +130026,9 @@ void main() {
     // Tranche : le verre y est nu. La scène y passe réfractée, puis la matière prend la lumière des points relevés.
     float dans = dedans / s, f = feux(p, 1.5); vec2 deviation = -n * (14. + 22. * exp(-dans / 9.)) * s;
     vec3 fond = vec3(scene(p + deviation * 1.12, .45).r, scene(p + deviation, .45).g, scene(p + deviation * .86, .45).b);
-    vec3 teinte = mix(vec3(.185, .155, .146), vec3(.330, .272, .250), .30 + .70 * haut) * (uGenre == ${GENRES.liane} ? .86 : 1.) * uTon.w;
-    c = mix(fond * .8, teinte, .80) + vec3(.50, .275, .135) * min(feux(p, 1.10), 2.2) * .36 + vec3(.22, .13, .07) * min(f, 1.1) * .40;
-    c += vec3(.95, .84, .77) * (1. - smoothstep(.3, 1.6, dans)) * (.10 + .48 * haut);
+    vec3 teinte = mix(vec3(.165, .142, .134), vec3(.300, .252, .234), .30 + .70 * haut) * (uGenre == ${GENRES.liane} ? .86 : 1.) * uTon.w;
+    c = mix(fond * .8, teinte, .92) + vec3(.50, .275, .135) * min(feux(p, 1.10), 2.2) * .36 + vec3(.22, .13, .07) * min(f, 1.1) * .40;
+    c *= mix(.52, 1., smoothstep(0., 5.5, dans)); c += vec3(.60, .52, .46) * exp(-pow((dans - 7.) / 3.6, 2.)) * haut * .16;
     c += vec3(.55, .46, .42) * exp(-pow((dans - 3.6) / 1.4, 2.)) * haut * .12;
     if (uGenre == ${GENRES.liane}) {
       float g = feux(p, 1.), bord = 1. - smoothstep(.2, 3.1, dans);
@@ -129995,16 +130041,16 @@ void main() {
     vec2 deviation = -n * pow(1. - clamp(dans / 16., 0., 1.), 1.7) * 18. * s;
     vec3 fond = vec3(scene(p + deviation * 1.1, 1.).r, scene(p + deviation, 1.).g, scene(p + deviation * .9, 1.).b);
     float x = p.x / (uEcran.x * uTon.x);
-    vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .246, .205), smoothstep(.10, 1., x));
+    vec3 teinte = mix(vec3(.176, .150, .136), vec3(.262, .218, .194), smoothstep(.10, 1., x));
     teinte *= mix(1.04, .94, u.y); if (uGenre == ${GENRES.cartouche}) teinte = mix(vec3(.215, .176, .156), vec3(.305, .250, .222), smoothstep(0., 1., uTon.x < 0. ? 1. - u.x : u.x)); else teinte *= mix(vec3(1.), vec3(1.10, .82, .52), clamp(uTon.w - 1., 0., 1.));
     teinte *= uTon.y * mix(1., uTon.z, smoothstep(.66, .80, u.y));
     // Lame active : corps sombre, lumière serrée contre l'arête, puis une chaleur qui entre par le bout droit (profils mesurés sur 01 et 05).
     float elue = uGenre == ${GENRES.corps} ? step(1.005, uTon.w) : 0., chaude = clamp(uTon.w - 1.02, 0., 1.), bout = (1. - u.x) * uCadre.z / s;
-    c = mix(fond, mix(teinte, mix(vec3(.235, .174, .135), vec3(.350, .230, .140), chaude), elue), .84 + .06 * elue);
+    c = mix(fond, mix(teinte, mix(vec3(.198, .152, .122), vec3(.330, .220, .135), chaude), elue), .93 + .03 * elue);
     c += mix(vec3(1., .50, .09) * (exp(-dans / 4.4) * .58 + exp(-dans / 15.) * .20) * f + vec3(1., .52, .20) * exp(-dans / 40.) * large * .085,
       vec3(1., .50, .09) * exp(-dans / 4.6) * .62 * f + mix(vec3(.56, .34, .15) * exp(-bout / 75.), vec3(.32, .14, .005) * exp(-bout / 100.), chaude), elue);
     float filet = 1. - smoothstep(.35, 1.65, dans), gaine = exp(-pow(max(dans - 1.2, 0.) / 3.1, 2.)), vif = feux(p, 1.35);
-    c += vec3(.90, .80, .73) * filet * (.10 + .62 * haut) + vec3(.82, .45, .19) * filet * bas * .46;
+    c += vec3(.90, .80, .73) * exp(-pow(dans / 2.4, 2.)) * (.04 + .36 * haut) + vec3(.82, .45, .19) * filet * bas * .30;
     c += vec3(.62, .50, .42) * exp(-pow((dans - 3.4) / 1.4, 2.)) * haut * .12;
     c = mix(c, vec3(1., .69, .17), clamp(gaine * vif * 1.25, 0., 1.)); c = mix(c, vec3(1., .96, .84), clamp((1. - smoothstep(1.0, 3.6, dans)) * f * 1.5, 0., 1.));
     c -= vec3(.045) * exp(-pow((dans - 6.) / 3.6, 2.)) * bas;
@@ -130013,7 +130059,7 @@ void main() {
     c = mix(vec3(1., .80, .30), vec3(1., .66, .16), smoothstep(0., 1., u.y)) + vec3(.0, .10, .20) * exp(-dans / 2.2) * haut;
   } else if (uGenre == ${GENRES.creux}) {   // panneau en creux : l'ombre tombe du bord haut, la lumière se pose sur le bord bas
     float dans = dedans / s, f = feux(p, 1.4);
-    vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .256, .218), smoothstep(.02, .72, u.x)) * uTon.y * mix(.90, 1.22, u.y);
+    vec3 teinte = mix(vec3(.192, .152, .130), vec3(.268, .214, .184), smoothstep(.02, .80, u.x)) * uTon.y * mix(.92, 1.16, u.y);
     c = mix(scene(p, 1.), teinte, .86);
     c -= vec3(.060, .050, .044) * exp(-dans / 13.) * haut;
     float filet = 1. - smoothstep(.3, 1.5, dans);
@@ -130040,7 +130086,7 @@ void main() {
     // Corps : graphite chaud translucide, sombre à gauche et plus clair vers la pointe droite.
     vec3 teinte = mix(vec3(.098, .078, .069), vec3(.262, .213, .186), smoothstep(.05, .92, u.x));
     teinte *= mix(1.07, .80, smoothstep(0., 1., u.y));
-    float densite = mix(.86, .78, smoothstep(.15, .95, u.x)) - .22 * pente;
+    float densite = mix(.93, .88, smoothstep(.15, .95, u.x)) - .16 * pente;
     c = mix(fond * .92, teinte, densite);
     // Le bombé de la tranche prend la lumière jusqu'à l'arête intérieure.
     float large = smoothstep(5., 16., w / s);
@@ -130055,7 +130101,7 @@ void main() {
     c += vec3(1., .93, .78) * exp(-ecart * ecart * 1.3) * (face * .55 + pointe * .9) * vie;
     // Filet du bord : clair en haut, chaud et discret en bas ; deux traits donnent l'épaisseur du verre.
     float filet = 1. - smoothstep(.4 * s, 1.7 * s, dedans), second = exp(-pow((dedans - 3.1 * s) / (1.1 * s), 2.));
-    c += vec3(.86, .74, .66) * filet * (.10 + .62 * haut) + vec3(.80, .42, .16) * filet * bas * .62;
+    c += vec3(.86, .74, .66) * exp(-pow(dedans / (2.4 * s), 2.)) * (.04 + .36 * haut) + vec3(.80, .42, .16) * filet * bas * .40;
     c += vec3(.52, .42, .36) * second * (.05 + .22 * haut) * (1. - large);
     c -= vec3(.085) * exp(-pow((dedans - 5.5 * s) / (3.2 * s), 2.)) * bas;
     c += vec3(.62, .34, .15) * exp(-dedans / (9. * s)) * bas * smoothstep(.35, 1., u.x) * .34;
@@ -130080,9 +130126,9 @@ void main() {
     float dans = dedans / s;
     vec2 deviation = -n * pow(1. - clamp(dans / 9., 0., 1.), 1.8) * 9. * s;
     vec3 fond = scene(p + deviation, .9), voile = mix(vec3(.335, .276, .244), vec3(.245, .200, .172), smoothstep(0., 1., u.y)) * uTon.y;
-    c = mix(fond, voile, .80); a *= .74 + .16 * exp(-dans / 5.);
+    c = mix(fond, voile, .88); a *= .82 + .12 * exp(-dans / 5.);
     float filet = 1. - smoothstep(.35, 1.55, dans);
-    c += vec3(.88, .77, .69) * filet * (.17 + .50 * haut) + vec3(.70, .42, .22) * filet * bas * .30;
+    c += vec3(.88, .77, .69) * exp(-pow(dans / 2.2, 2.)) * (.08 + .32 * haut) + vec3(.70, .42, .22) * filet * bas * .22;
     c += vec3(.60, .50, .44) * exp(-pow((dans - 3.) / 1.2, 2.)) * haut * .13;
     c -= vec3(.06) * exp(-pow((dans - 3.6) / 2.2, 2.)) * bas;
     for (int i = 0; i < uNbSeparateurs; i++) {
@@ -130091,9 +130137,17 @@ void main() {
       c += vec3(.62, .52, .45) * (1. - smoothstep(.1, 1.1, g)) * .30;
     }
   }
+  // La scène éclaire le menu (David, 14/12/2026) : ce qui borde une pièce, pris flou au-delà de son arête, vient se poser sur
+  // son chant. Un bout de lame tourné vers la route au couchant prend son or ; côté sous-bois, il reste sombre.
+  if (uGenre == ${GENRES.corps} || uGenre == ${GENRES.cartouche} || uGenre == ${GENRES.tranche} || uGenre == ${GENRES.liane} || uGenre == ${GENRES.ruban} || uGenre == ${GENRES.pied} || uGenre == ${GENRES.plein} || uGenre == ${GENRES.barre} || uGenre == ${GENRES.dessous}) {
+    vec3 dehors = scene(p + n * 44. * s, 1.), loin = scene(p + n * 110. * s, 1.);
+    float chant = exp(-dedans / (6.5 * s)), nappe = exp(-dedans / (26. * s));
+    bool biseau = uGenre == ${GENRES.tranche} || uGenre == ${GENRES.liane};
+    c += (dehors * dehors * 1.9 * (biseau ? exp(-pow((dedans / s - 9.) / 9., 2.)) * .55 : uGenre == ${GENRES.dessous} ? exp(-dedans / (12. * s)) * .6 : chant) + loin * loin * .55 * nappe) * (uGenre == ${GENRES.dessous} ? .55 : .40);
+  }
   c += vec3(1., .62, .30) * uSurvol * (.055 + .20 * exp(-dedans / (6. * s)));
   c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * .62, uEteint);
-  c += grain(p) * .010;
+  c *= 1. + grain(p / max(s * .62, 1.)) * .085; c += grain(p) * .006;
   a *= 1. - trou;
   sortie = vec4(clamp(c, 0., 1.) * a, a);
 }`;
@@ -130136,7 +130190,7 @@ void main() {
   // son centre, monte d'un cran, montre sa paroi du dessous et allonge son ombre. Gain, décalages et paroi, en pixels du relevé ;
   // ferroview-ui.css porte les mêmes valeurs pour le texte et la zone de clic.
   const AVANCE = Object.freeze({ bouton: [.07, -1.5, -5, 8], lame: [.032, 3, -4, 7] });
-  const devant = (points, c, k, [gain, dx, dy], e) => k > 0 ? points.map(([x, y, ...q]) => [c[0] + (x - c[0]) * (1 + gain * k) + dx * k * e, c[1] + (y - c[1]) * (1 + gain * k) + dy * k * e, ...q]) : points;
+  const devant = (points, c, k, [gain, dx, dy], e) => k !== 0 ? points.map(([x, y, ...q]) => [c[0] + (x - c[0]) * (1 + gain * k) + dx * k * e, c[1] + (y - c[1]) * (1 + gain * k) + dy * k * e, ...q]) : points;
   const milieuDe = points => { const x = points.map(p => p[0]), y = points.map(p => p[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
 
   // Les commandes voisines d'un même groupe deviennent une barre continue ; le choix actif se pose dessus.
@@ -130147,11 +130201,11 @@ void main() {
       for (const l of releve.lames) {
         // Une lame peut être elle-même une commande : choisie, toute son arête s'allume.
         const porte = l.commande && elements.find(p => p.lame === l.commande), vive = porte && etats.selection(porte), k = porte && etats.avance?.(porte) || 0;
-        const pivot = k > 0 && [repere.x, repere.y + milieuDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier)[1] * repere.e];
+        const pivot = k !== 0 && [repere.x, repere.y + milieuDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier)[1] * repere.e];
         const poser = liste => devant(posees(liste), pivot, k, AVANCE.lame, repere.e), bruts = liste => devant(brutes(liste), pivot, k, AVANCE.lame, repere.e);
         const base = { couche: l.couche + .3 * k, tranche: 3, trancheDroite: 3, ton: l.ton, /* portée, force, bas, tranche */ feux: bruts((vive ? l.vifs : l.feux) || []), survol: porte && etats.survol(porte) ? 1 : 0, eteint: porte?.state?.disabled ? 1 : 0 };
         if (l.flanc) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.flanc) });
-        if (l.dessous || k > 0) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: (l.ombre || 15) + 12 * k, contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + (l.dessous || 0) + AVANCE.lame[3] * k])) });
+        if (l.dessous || k > 0) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: Math.max(3, (l.ombre || 15) + 12 * k), contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + (l.dessous || 0) + AVANCE.lame[3] * k])) });
         pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || k > 0 || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
         if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive ? 1.02 + (l.ambre || 0) : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
       }
@@ -130296,7 +130350,8 @@ void main() {
     // À appeler dans la même tâche que le dessin de la scène : la toile du jeu n'est lisible qu'avant sa présentation.
     function dessiner(elements, vue, etat) {
       if (gl.isContextLost()) return false;
-      const ratio = Math.max(1, Math.min(2, (globalThis.devicePixelRatio || 1))), l = Math.max(1, Math.round(vue.width * ratio)), h = Math.max(1, Math.round(vue.height * ratio));
+      // Pendant qu'un écran s'anime, le verre se dessine aux trois quarts de la définition ; l'image immobile reprend la pleine.
+      const ratio = Math.max(1, Math.min(2, (globalThis.devicePixelRatio || 1)) * (etat.rapide ? .75 : 1)), l = Math.max(1, Math.round(vue.width * ratio)), h = Math.max(1, Math.round(vue.height * ratio));
       if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -130358,7 +130413,7 @@ void main() {
   // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
   // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
   const OPTIQUE = Object.freeze({
-    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
+    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0022, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
     pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0046, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
     conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0030, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
@@ -130622,14 +130677,18 @@ void main() {
     const avancees = new Map(); let tourAvance = 0;
     const avance = p => avancees.get(p.element)?.valeur || 0;
     function poserAvance(e, a) {
-      const texte = a.valeur > .004 ? a.valeur.toFixed(2) : ''; if (a.ecrit === texte) return; a.ecrit = texte;
+      const texte = Math.abs(a.valeur) > .004 ? a.valeur.toFixed(2) : ''; if (a.ecrit === texte) return; a.ecrit = texte;
       if (texte) { e.setAttribute?.('data-fv-avance', a.genre); e.style?.setProperty?.('--fv-avance', texte); } else { e.removeAttribute?.('data-fv-avance'); e.style?.removeProperty?.('--fv-avance'); }
     }
     function avancer(elements) {
       const t = globalThis.performance?.now?.() || 0; tourAvance++;
+      // Une commande que la maquette dessine déjà en avant (Solo, Course…) se retire quand on en survole une voisine, qui prend sa
+      // place devant (David, 14/12/2026 : « le bouton Solo ne bouge pas si on survole un autre, il devrait réduire »).
+      const famille = p => p.lame ? 'lame' : p.groupe || p.element?.parentElement || p.id, survolees = new Set();
+      for (const p of elements) if (p.element && !support(p) && !p.state?.disabled && survol(p)) survolees.add(famille(p));
       for (const p of elements) {
         const e = p.element; if (!e || support(p) || p.allume || ['slider', 'curseur', 'tyre', 'pneu', 'circuit'].includes(p.type)) continue;
-        const but = p.state?.disabled || B.ferroviewReleves?.dejaDevant?.(e) ? 0 : selection(p) ? 1 : survol(p) ? .5 : 0; let a = avancees.get(e);
+        const deja = B.ferroviewReleves?.dejaDevant?.(e), but = p.state?.disabled ? 0 : deja ? (survolees.has(famille(p)) && !survol(p) ? -1.6 : 0) : selection(p) ? 1 : survol(p) ? (p.lame ? 1 : .5) : 0; let a = avancees.get(e);
         if (!a) avancees.set(e, a = { de: but, vers: but, debut: -1e9, valeur: but, genre: p.lame ? 'lame' : 'bouton' });
         if (a.vers !== but) { a.de = a.valeur; a.vers = but; a.debut = t; }
         const u = mouvementReduit?.matches ? 1 : Math.max(0, Math.min(1, (t - a.debut) / 170));
@@ -130953,7 +131012,7 @@ void main() {
       if (!verre || !aVitrer) return;
       const a = aVitrer; aVitrer = null;
       const releve = B.ferroviewReleves?.ECRANS[a.cle] || null;
-      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), selection, survol, avance, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : [1.28, 1.13, 1.04] });
+      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), rapide: a.rapide, selection, survol, avance, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : [1.28, 1.13, 1.04] });
     }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {
       const presents = new Set(elements.map(p => p.id));
@@ -131056,7 +131115,7 @@ void main() {
       const monde = mondeDe(vallee, accueil, pilotage);
       solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil, pilotage) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
-      { const finesse = etat.profil?.rendu?.resolution || 'high'; renderer.resize(finesse, finesse === 'high' || finesse === 'auto' && etat.profil?.rendu?.msaa === 4 ? { minimum: 2 } : undefined); }
+      finesseReglee = null; reglerFinesse(renderer, etat, true);
       moteur = renderer; proprietaire = true;
     }
     function precipitations(camera, temps, liste) {
@@ -131111,6 +131170,14 @@ void main() {
       return true;
     }
     let toileEtalonnee = null, solPresente = null;
+    // Fluidité (David, 14/12/2026 : « l'interface rame énormément »). Le suréchantillonnage ×2 coûtait une image entière à la
+    // définition Retina à chaque survol, à chaque pas de l'île et à chaque image de pluie. Tant que l'écran change, le menu se
+    // dessine à la définition courante du jeu ; il ne reprend le ×2 qu'une fois immobile depuis 300 ms, pour une image nette.
+    let dernierDessin = -1e9, dessinFin = true, finesseReglee = null;
+    function reglerFinesse(renderer, etat, fin) {
+      const finesse = etat.profil?.rendu?.resolution || 'high', double = fin && (finesse === 'high' || finesse === 'auto' && etat.profil?.rendu?.msaa === 4), cle = finesse + '|' + double;
+      if (finesseReglee !== cle) { finesseReglee = cle; renderer.resize(finesse, double ? { minimum: 2 } : undefined); }
+    }
     function etalonner(toile) {
       if (toileEtalonnee && toileEtalonnee !== toile) toileEtalonnee.style.filter = '';
       if (toile?.style && toile.style.filter !== ETALONNAGE) toile.style.filter = ETALONNAGE;
@@ -131145,15 +131212,20 @@ void main() {
         if (traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
         const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
         const depart = pause ? liste.length : 0;
-        let cle = null;
+        let cle = null, fin = true;
         if (!pause) {
           prendre(renderer, etat);
-          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
+          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v,
             etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
             elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), avance(p), p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
           // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
-          if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;
+          const maintenant = globalThis.performance?.now?.() || 0, immobile = cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit);
+          // Immobile : rien à redessiner, sauf une dernière image nette 300 ms après une image rapide.
+          if (immobile && (dessinFin || maintenant - dernierDessin < 300)) return false;
+          const anime = traceVisible && !etat.traceFigee || meteo?.pluie > 0 && !mouvementReduit?.matches || elements.some(p => { const a = avancees.get(p.element); return a && a.valeur !== a.vers; });
+          fin = immobile || !anime && maintenant - dernierDessin > 300;
+          reglerFinesse(renderer, etat, fin); dernierDessin = maintenant; dessinFin = fin;
           liste.length = 0;
           if (!circuitVisible) {
             const cadre = conditionsVisibles ? 'conditions' : etat.ecran === 'reglages' ? 'reglages' : 'accueil', cleBranches = cadre + '|' + saisonPresentee;
@@ -131198,7 +131270,7 @@ void main() {
                 // Le volant et la planche de bord se trouvent sous le capot prolongé de la robe : on ne les pose pas.
                 if (!/robe-|retro/.test(nom) && avance > .85 && avance < 1.36 && o.s[0] < 1 && haut + o.s[1] / 2 > .55 && Math.abs(o.p[2] - etatVoiture.p[2]) < .26) o.sousCapot = true;
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
-                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
+                if (/pneu|roue-gomme/.test(nom) && (o.mat === 7 || o.mat === 7.25)) o.color = o.mat === 7.25 ? [.150, .136, .126] : [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
                 if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.115, .104, .098]; }
                 if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.052, .046, .042]; }
@@ -131227,7 +131299,7 @@ void main() {
             // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
-              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) { o.color = pluvieux ? [.058, .086, .092] : [.176, .166, .164]; }
+              if (/pneu|roue-gomme/.test(o.shape) && (o.mat === 7 || o.mat === 7.25)) { const k = o.mat === 7.25 ? 2.6 : 1; o.color = (pluvieux ? [.058, .086, .092] : [.176, .160, .150]).map(v => v * k); }
               if (o.vernisFerroview) {
                 o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.66, .57, .555] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
                 if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? (!pluvieux && /goutte-vive/.test(o.shape) ? 1.05 : .45) : 1)); }
@@ -131243,7 +131315,7 @@ void main() {
         if (!pause) precipitations(camera, temps, liste);
         verreDe(etat.canvas);
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
-        aVitrer = verre ? { elements, v, cle: B.ferroviewReleves?.cle(etat), fenetres: silhouettes(elements, liste, depart, camera, v) } : null;
+        aVitrer = verre ? { elements, v, rapide: !pause && !fin, cle: B.ferroviewReleves?.cle(etat), fenetres: silhouettes(elements, liste, depart, camera, v) } : null;
         meshes = liste.length - depart;
         enAttente = meshes > 0;
         if (!pause && !(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom && !circuitVisible && ecran === 'reglages') rayons(camera, liste);
@@ -132861,6 +132933,19 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
   const angle = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   const ramener = (s, L) => ((s % L) + L) % L;
   // Essai isolé : hors de ce paramètre, aucun volume ni buffer FerroView n'est enregistré.
+  // Flou de distance en course (David, 14/12/2026 : « au loin c'est flou et low resolution pour éviter de surcharger pour rien », le détail
+  // revient « au fur et à mesure qu'on approche », selon la vitesse). Au-delà d'une distance nette, le lointain se fond de plus en plus ;
+  // cette distance se rapproche quand on roule vite. La même passe pose l'ombre de contact du moteur, qui assoit voitures et décor
+  // les uns sur les autres. Qualités fine et plus, une seule vue ; l'habitacle, dessiné après, reste net.
+  const OPTIQUE_COURSE = { net: [0, 50], lointain: .0034, avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
+  function optiqueCourse(profil, vitesse, vues) {
+    if (vues > 1 || !profil || profil.palier === 'low' || profil.palier === 'medium') return null;
+    const f = Math.min(1, Math.abs(vitesse || 0) / 80);
+    // La netteté tient jusqu'aux six dixièmes de la zone la plus fine (src/zones-detail.js), moins quand on roule vite.
+    const fine = B.zonesDetail ? B.zonesDetail.rayons(profil.palier)[0] : 80;
+    OPTIQUE_COURSE.net[1] = fine * (.62 - .27 * f); OPTIQUE_COURSE.lointain = .0034 + .0018 * f;
+    return OPTIQUE_COURSE;
+  }
   // Menus FerroView : par défaut sur un écran large (David, 14/12/2026 : ils doivent se voir en ligne sans rien ajouter à l'adresse),
   // au même seuil que leur disposition large. ?menus=classique garde les anciens menus, ?menus=ferroview force les nouveaux.
   const demandeMenus = new URLSearchParams(globalThis.location?.search || '').get('menus');
@@ -133465,6 +133550,8 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
+      // La distance d'affichage choisie étire ou resserre les zones de détail (src/zones-detail.js).
+      if (B.zonesDetail) B.zonesDetail.regler(v.horizon === 'couloir' ? .6 : v.horizon === 'complet' ? 1.6 : 1);
       scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
       return scene;
     }
@@ -135544,7 +135631,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     numeroSeance: 0, seanceAcceptee: null, dernierDepart: -Infinity };
   const VERSION_CHOIX_PNEUS = 2, VERSION_PNEUS_RESEAU = 1;
   // Empreinte des sources du build, incluant catalogue, générateur, limites et collisions : même piste, même jeu.
-  const REVISION_PISTES = 'f88986765bf4c1fa183b1f2c17075dca9e04de6683061a86190122afae9b6666';
+  const REVISION_PISTES = '15c8c390580f6f04d58d441ad0d281ffd7c942e8e60d4b4d872eb9027e7e98cd';
   function contratPiste(i) {
     return Number.isInteger(i) && CATALOGUE[i] ? { id: CATALOGUE[i].id, revision: REVISION_PISTES, physique: PHYSIQUE } : null;
   }
@@ -138510,7 +138597,8 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       const taa = reglages.anticrenelage === 'taa';
       const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
         renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
-      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: S.lumiereGlaces, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: S.lumiereGlaces, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre,
+        optique: optiqueCourse(P, suivie.etat ? suivie.etat.v : 0, S.vueJ2 ? 2 : 1) });
       if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
@@ -139851,8 +139939,8 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
   const menuArcade = B.menuArcade.installer($('preparation'), { retour, actualiser: () => { majBilanArcade(); majChoixTroll(); },
     changerCircuit: sens => { const barre = $('p-categories'); if (barre && barre._circuit) barre._circuit(sens); } });
 
-  let pageTitre = 'accueil', dernierModeTitre = null;
-  function ouvrirPageTitre(page) {
+  let pageTitre = 'accueil', dernierModeTitre = null, soloDeployeAuTitre = false;
+  function ouvrirPageTitre(page, muet = false) {
     const precedente = pageTitre;
     pageTitre = page;
     const nav = $('titre-modes');
@@ -139865,7 +139953,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
       nav.querySelector('button:not([hidden])');
     dernierModeTitre.focus({ preventScroll: true });
     dernierGeste = performance.now();
-    if (son) son.evenement('clic');
+    if (son && !muet) son.evenement('clic');
   }
   // Route sans fin, la carte à part : le reflet suit le pointeur et la carte s'incline un peu (pas en mouvement réduit)
   {
@@ -140040,6 +140128,9 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     ecran = nom;
     compteurVisites?.titre(nom === 'titre');
     if (nom === 'titre') dernierGeste = performance.now();
+    // Menus FerroView : la première arrivée sur le titre montre Solo déployé et Course choisi, l'état que dessine la maquette
+    // (David, 14/12/2026 : « on est loin du modèle »). Échap replie comme avant.
+    if (nom === 'titre' && menusFerroview && !soloDeployeAuTitre && pageTitre === 'accueil') { soloDeployeAuTitre = true; ouvrirPageTitre('solo', true); }
     // Les menus opaques ne préparent pas une course invisible. La scène change au vrai départ.
     // en ligne, la pause n'arrête pas la course : pas de « Recommencer »
     if (nom === 'pause') {
@@ -140125,7 +140216,7 @@ fn fragment_main(frag: VertexOut) -> @location(0) vec4<f32> {
     return dernierTirage;
   }
   function majAttente() {
-    const z = $('titre-attente'), actif = ecran === 'titre' && pageTitre === 'accueil' && reglages.demo !== 'non' && !!rendu && !prepa.enCours && !erreurPhysique;
+    const z = $('titre-attente'), actif = ecran === 'titre' && (pageTitre === 'accueil' || menusFerroview && pageTitre === 'solo') && reglages.demo !== 'non' && !!rendu && !prepa.enCours && !erreurPhysique;
     if (z.hidden === actif) z.hidden = !actif;
     if (!actif) return;
     if (document.hidden || contexteRenduPerdu) { dernierGeste = performance.now(); return; }

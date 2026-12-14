@@ -1,8 +1,8 @@
 {
-  "version": "0.2.489",
-  "raw": 22640807,
-  "gzip": 6090087,
-  "sha256": "0fd24c0ffce616185da5d147a8baf81998ee9de97a67ad45d93ff48d68043d82",
+  "version": "0.2.490",
+  "raw": 22650457,
+  "gzip": 6093499,
+  "sha256": "81cfe3392303c59e981ad0b1cb5096ab7389a2c1ea6a91aea7c8ea123d098de6",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 434191,
@@ -58,7 +58,8 @@
     "saisons.js": 8629,
     "soleil.js": 4857,
     "vegetation.js": 46868,
-    "prairie-proche.js": 13953,
+    "zones-detail.js": 2452,
+    "prairie-proche.js": 14360,
     "bosquets.js": 22266,
     "forets.js": 36009,
     "forets-octa.js": 39724,
@@ -111,7 +112,7 @@
     "poste/herbe-haute-seche-c.js": 7255,
     "poste/roue.js": 7725,
     "poste/train.js": 15150,
-    "voiture.js": 261899,
+    "voiture.js": 262823,
     "poste/coque.js": 21523,
     "poste/cuve.js": 4154,
     "poste/cadrans.js": 18030,
@@ -174,9 +175,9 @@
     "ferroview-decor.js": 128418,
     "ferroview-geometrie.js": 45581,
     "ferroview-ui.js": 43539,
-    "ferroview-releves.js": 51383,
-    "ferroview-verre.js": 43620,
-    "ferroview-scene.js": 79507,
+    "ferroview-releves.js": 51794,
+    "ferroview-verre.js": 44942,
+    "ferroview-scene.js": 81554,
     "banc-configuration.js": 8853,
     "autoconfig.js": 37616,
     "commandes-volant.js": 6086,
@@ -184,9 +185,9 @@
     "vibrations.js": 10221,
     "ombres.js": 13647,
     "visites.js": 7590,
-    "jeu.js": 650518,
-    "index.html": 87624,
+    "jeu.js": 652530,
+    "index.html": 87628,
     "style.css": 227821,
-    "ferroview-ui.css": 66355
+    "ferroview-ui.css": 66378
   }
 }
