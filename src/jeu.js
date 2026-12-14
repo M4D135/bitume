@@ -13,16 +13,17 @@
   // revient « au fur et à mesure qu'on approche », selon la vitesse). Au-delà d'une distance nette, le lointain se fond de plus en plus ;
   // cette distance se rapproche quand on roule vite. La même passe pose l'ombre de contact du moteur, qui assoit voitures et décor
   // les uns sur les autres. Qualités fine et plus, une seule vue ; l'habitacle, dessiné après, reste net.
-  const OPTIQUE_COURSE = { net: [0, 65], lointain: .0034, regard: [.5, .5, .34, .11], avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
+  const OPTIQUE_COURSE = { net: [0, 120], lointain: .0022, regard: [.5, .5, .34, .11], avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
   function optiqueCourse(profil, vitesse, vues, cam) {
     if (vues > 1 || !profil || profil.palier === 'low' || profil.palier === 'medium') return null;
     const f = Math.min(1, Math.abs(vitesse || 0) / 80);
-    // La netteté tient jusqu'aux huit dixièmes de la zone la plus fine (src/zones-detail.js), moins quand on roule vite.
     const fine = B.zonesDetail ? B.zonesDetail.rayons(profil.palier)[0] : 80;
     // Le flou commence 30 % plus loin qu'à la 0.2.490, et il épargne la piste devant : c'est elle que le pilote regarde (David,
     // 14/12/2026 : « évite le flou niveau de la piste au loin vu qu'on focus dessus », « fais-le un peu plus loin genre 30 % »).
     // La zone épargnée est une ellipse posée sur l'horizon de la caméra, dans l'axe de la vue (effects.optique.regard, FERRO 0.3.79).
-    OPTIQUE_COURSE.net[1] = fine * (.62 - .27 * f) * 1.3; OPTIQUE_COURSE.lointain = .0034 + .0018 * f;
+    // En Fine le flou arrivait trop près (David, 14/12/2026) : il commence à une fois et demie la zone fine (120 m en Fine), ne se
+    // rapproche plus avec la vitesse et reste léger. En Maximale il n'y en a aucun : seules restent les ombres de contact.
+    OPTIQUE_COURSE.net[1] = fine * 1.5; OPTIQUE_COURSE.lointain = reglages.sansReduction === 'oui' ? 0 : .0022 + .0006 * f;
     const g = OPTIQUE_COURSE.regard;
     g[1] = cam ? Math.max(.2, Math.min(.8, .5 + Math.tan(cam.pitch || 0) / (2 * Math.tan((cam.fov || 60) * Math.PI / 360)) + .03)) : .5;
     return OPTIQUE_COURSE;
@@ -92,7 +93,7 @@
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
   const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 58, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, vent: 'naturel', meteo: 'aleatoire',
-    anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
+    sansReduction: 'non', anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
     radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non', inclinaison: ['non', 'non', 'non', 'non'] };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
@@ -632,7 +633,7 @@
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
       // La distance d'affichage choisie étire ou resserre les zones de détail (src/zones-detail.js).
-      if (B.zonesDetail) B.zonesDetail.regler(v.horizon === 'couloir' ? .6 : v.horizon === 'complet' ? 1.6 : 1);
+      if (B.zonesDetail) B.zonesDetail.regler((v.horizon === 'couloir' ? .6 : v.horizon === 'complet' ? 1.6 : 1) * (reglages.sansReduction === 'oui' ? 2.5 : 1));
       scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
       return scene;
     }
@@ -7676,13 +7677,22 @@
       if (t.name[0] === 'r') majCommandes(); else for (const r of document.querySelectorAll('input[name="rcmd' + n + '"]')) r.checked = r.value === t.value;
     }
     if (['boite', 'qualite', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille'].includes(t.name)) {
-      reglages[t.name] = t.value; sauverReglages(); appliquerCarte();
+      // « Maximale » (David, 14/12/2026 : « un 4e mode max, on envoie tout à fond sans effet de réduction ») : la qualité Fine,
+      // chaque option d'image à son maximum, aucun flou de distance et des zones de détail étirées. Quitter Maximale rend au
+      // profil les options qu'elle avait poussées.
+      if (t.name === 'qualite') {
+        const maxi = t.value === 'max', hauts = { anticrenelage: 'msaa4', ombres: 'ultra', vegetation: 'ultra', faune: 'ultra', horizon: 'complet', definition: 'native', reflets: 'on', halo: 'on', optimisations: 'off', matieres: 'on' };
+        for (const [nom, haut] of Object.entries(hauts)) { if (maxi) reglages[nom] = haut; else if (reglages.sansReduction === 'oui' && reglages[nom] === haut) reglages[nom] = 'profil'; }
+        reglages.sansReduction = maxi ? 'oui' : 'non'; reglages.qualite = maxi ? 'high' : t.value;
+        if (typeof remplirReglages === 'function') remplirReglages();
+      } else reglages[t.name] = t.value;
+      sauverReglages(); appliquerCarte();
       if (t.name === 'qualite') {
         B.qualite.avancer(palier, 0, { actif: false });
         palier.n = gpuModeste ? 1 : 0;
         // Un choix du menu est un acte délibéré : il s'applique à l'image, sans la temporisation réservée aux
         // fluctuations de l'Auto. Le décor, lui, attend la séance suivante : il est cuit dans la scène.
-        B.graphismes.stabiliser(etatProfils, t.value, palier.n, horlogeProfils());
+        B.graphismes.stabiliser(etatProfils, reglages.qualite, palier.n, horlogeProfils());
         if (rendu) appliquerPalier();
       }
     }
@@ -7943,6 +7953,7 @@
     captureTouche = captureManette = null; majCommandes();
     majDetectionGraphique();
     for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'aide', 'niveauRealisme', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages', 'radar', 'radarPosition', 'daltonisme']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
+    if (reglages.sansReduction === 'oui' && reglages.qualite === 'high') for (const r of document.querySelectorAll('input[name="qualite"]')) r.checked = r.value === 'max';
     $('v-carte').checked = reglages.carte !== 'non';
     $('v-champ').value = reglages.champ; $('v-champ-valeur').textContent = reglages.champ + '°';
     $('v-secousses').value = reglages.secousses; $('v-secousses-valeur').textContent = Math.round(reglages.secousses * 100) + ' %';
