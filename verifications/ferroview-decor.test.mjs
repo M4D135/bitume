@@ -181,40 +181,41 @@ verifier('les arbres modélisés gardent leur pigment en automne : verts sombres
   assert.ok(verts.length > nobles.length * .4, verts.length + ' houppiers verts sur ' + nobles.length);
 });
 
-verifier('Conditions : miroir de pluie, route élargie et forêt de vallée, sans rien changer à l’Accueil', () => {
+verifier('Conditions : sol peint pour sa caméra fixe, trouée sur la vallée, sans rien changer à l’Accueil', () => {
   const c = vm.createContext({ FRender: { forme() {} } });
-  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'lisiere-route.js', 'ferroview-decor.js'])
+  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/glissiere.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/branche.js', 'lisiere-route.js', 'ferroview-decor.js'])
     vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
   const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
-  const sec = D.nappes(), vallee = D.nappes(true), pluie = D.nappes(true, true), jour = D.nappes(true, true, false);
-  assert.equal(pluie.length, vallee.length + 3, 'le miroir et ses deux traits ne vivent que sous la pluie');
-  const miroir = pluie[vallee.length], gris = jour[vallee.length];
-  assert.ok(miroir.indices.length / 3 < 140000, miroir.indices.length / 3 + ' triangles');
+  // Le décor et la scène partagent la même caméra : un pixel de la maquette tombe au même endroit du sol.
+  const scene = readFileSync(new URL('../src/ferroview-scene.js', import.meta.url), 'utf8'), v = D.vueConditions;
+  assert.ok(scene.includes(`pos: [${v.oeil.map(q => String(q).replace(/^0/, '')).join(', ')}], yaw: ${v.cap}, pitch: ${String(v.pente).replace('-0.', '-.')}`), 'caméra de cameraPresentation');
+  assert.ok(Math.abs(470.5 / Math.tan(38.18 * Math.PI / 360) - v.focale) < .5, 'focale');
+  const p = D.solConditions(1300, 700), u = Math.sin(v.cap) * (p[0] - v.oeil[0]) - Math.cos(v.cap) * (p[2] - v.oeil[2]), e = Math.cos(v.cap) * (p[0] - v.oeil[0]) + Math.sin(v.cap) * (p[2] - v.oeil[2]);
+  assert.ok(p[1] === 0 && u > 3 && u < 6 && Math.abs(836 + v.focale * e / u - 1300) < 8, 'pixel retrouvé');
+  const avant = JSON.stringify(D.nappes(false, false, true, true).map(n => n.sommets.length));
+  const sec = D.nappes(true), pluie = D.nappes(true, true), jour = D.nappes(true, true, false);
+  assert.equal(pluie.length, sec.length + 1, 'le miroir ne vit que sous la pluie');
+  for (const n of [...sec, ...pluie, ...jour]) { assert.ok(n.sommets.every(Number.isFinite)); assert.ok(n.indices.every(i => i < n.sommets.length / 13)); }
+  const miroir = pluie.at(-1), gris = jour.at(-1);
+  // Les gouttes de la maquette font deux à cinq pixels : la nappe garde une maille de cet ordre, hors des zones sous panneau.
+  assert.ok(miroir.indices.length / 3 < 200000, miroir.indices.length / 3 + ' triangles');
   assert.equal(miroir.vertexTint, 'smooth');
   let or = 0, nu = 0, teinte = 0;
   for (let i = 0; i < miroir.sommets.length; i += 13) {
-    const s = miroir.sommets.slice(i, i + 13), g = gris.sommets.slice(i, i + 13);
-    assert.ok(s.every(Number.isFinite)); assert.ok(Math.abs(s[1] - .0018) < 1e-6);
-    if (s[10] > 1) or++; else if (s[10] < .12) nu++;
-    teinte = Math.max(teinte, Math.abs(g[10] - g[12]));
+    const s = miroir.sommets, g = gris.sommets; assert.ok(Math.abs(s[i + 1] - .0018) < 1e-6);
+    if (s[i + 10] > 1) or++; else if (s[i + 10] < .12) nu++;
+    teinte = Math.max(teinte, Math.abs(g[i + 10] - g[i + 12]));
   }
-  assert.ok(or > 500 && or < nu * .25, or + ' éclats pour ' + nu + ' points de bitume nu');
-  assert.ok(teinte < .2, 'hors crépuscule, les éclats restent blancs');
-  // Le bord gauche recule d'un mètre, le droit ne bouge pas.
-  const bords = n => { const t = []; for (let i = 0; i < n.sommets.length; i += 13) if (Math.abs(n.sommets[i]) < .2) t.push(n.sommets[i + 2]); return [Math.min(...t), Math.max(...t)]; };
-  const [gs, ds] = bords(sec[0]), [gv, dv] = bords(vallee[0]);
-  assert.ok(Math.abs(dv - ds - 1) < .01 && Math.abs(gv - gs) < 1e-5, 'bords ' + [gs, ds, gv, dv].join(' '));
-  const objets = D.construire(), avant = JSON.stringify(objets.map(o => o.p));
-  D.elargirObjets(objets, true); assert.ok(JSON.stringify(objets.map(o => o.p)) !== avant);
-  D.elargirObjets(objets, true); D.elargirObjets(objets, false); assert.equal(JSON.stringify(objets.map(o => o.p)), avant, 'retour exact');
-  const foret = D.foretVallee(); assert.ok(foret.length > 400 && foret.length < 900, foret.length + ' objets');
-  assert.equal(JSON.stringify(foret), JSON.stringify(D.foretVallee()), 'forêt déterministe');
-  vm.runInContext(readFileSync(new URL('../src/poste/branche.js', import.meta.url), 'utf8'), c, { filename: 'poste/branche.js' });
-  vm.runInContext(readFileSync(new URL('../src/ferroview-decor.js', import.meta.url), 'utf8'), c, { filename: 'ferroview-decor.js' });
-  const E = c.BITUME.ferroviewDecor; E.enregistrer(c.FRender);
-  for (const ecran of ['accueil', 'conditions']) { const b = E.branches(ecran); assert.equal(b.length, 12); assert.ok(b.every(o => o.p.every(Number.isFinite) && o.s.every(v => v > 0))); }
-  assert.equal(E.branches('reglages').length + E.branches('conditions', 'hiver').length, 0, 'ni branche aux Réglages, ni feuille en hiver');
-  assert.ok(foret.filter(o => o.mat === 27 || o.pigmentFerroview).every(o => D.teinte(o, o.color, 'automne') === o.pigmentFerroview));
+  assert.ok(or > 500 && or < nu * .5, or + ' éclats pour ' + nu + ' points de bitume nu');
+  assert.ok(teinte < .01, 'hors crépuscule, les éclats restent blancs');
+  const objets = D.construire(), vallee = objets.filter(o => !o.horsAccueil && !o.horsConditions), accueil = objets.filter(o => !o.horsAccueil && !o.conditionsSeul);
+  assert.ok(objets.some(o => o.conditionsSeul && /^lisiere-/.test(o.shape)), 'troncs relevés sur la maquette 04');
+  assert.ok(!vallee.some(o => /ilot-vibreur|ilot-joint/.test(o.shape)) && accueil.some(o => /ilot-vibreur/.test(o.shape)), 'chaque écran a son vibreur');
+  // La trouée du soleil : rien n'y dépasse, les arbres lointains y sont rabaissés autour de leur pied.
+  const rabaisses = vallee.filter(o => o.pivotConditions); assert.ok(rabaisses.length > 10 && rabaisses.every(o => o.pivotConditions[2] > 0 && o.pivotConditions[2] < 1));
+  assert.equal(JSON.stringify(D.nappes(false, false, true, true).map(n => n.sommets.length)), avant, 'l’Accueil garde ses nappes');
+  for (const ecran of ['accueil', 'conditions']) { const b = D.branches(ecran); assert.equal(b.length, 12); assert.ok(b.every(o => o.p.every(Number.isFinite) && o.s.every(v => v > 0))); }
+  assert.equal(D.branches('reglages').length + D.branches('conditions', 'hiver').length, 0, 'ni branche aux Réglages, ni feuille en hiver');
 });
 
 verifier('palette et ambiance restent des valeurs privées sans mutation ni remplacement des autres saisons', () => {
@@ -253,7 +254,7 @@ verifier('l’Accueil ouvre la chaussée autour de l’îlot relevé sur la maqu
   for (let i = 0; i < bitume.length; i += 13) if (Math.abs(bitume[i]) < 2.3 && Math.abs(bitume[i + 2]) < 1) { assert.ok(Math.abs(bitume[i + 1]) < 1e-6, 'bitume plat sous la voiture'); sous++; }
   assert.ok(sous > 1000, sous + ' points de bitume sous la voiture');
   // Ce que l'Accueil montre : aucun tronc, aucune touffe ni aucun carreau d'herbe au milieu de la chaussée.
-  const vus = objets.filter(o => !o.horsAccueil), genants = vus.filter(o => /^lisiere-|-(gazon-|touffe)/.test(o.shape) && D.surChaussee(o.p[0], o.p[2], -.6));
+  const vus = objets.filter(o => !o.horsAccueil && !o.conditionsSeul), genants = vus.filter(o => /^lisiere-|-(gazon-|touffe)/.test(o.shape) && D.surChaussee(o.p[0], o.p[2], -.6));
   assert.deepEqual([...new Set(genants.map(o => o.shape))], [], genants.length + ' objets sur le bitume');
   for (const nom of ['ilot-rail-droit', 'ilot-rail-fond', 'ilot-fond']) assert.ok(seuls.some(o => o.shape.includes(nom)), nom);
   assert.ok(retires.some(o => /-rail-g1/.test(o.shape)) && !vus.some(o => /-rail-[gd]\d/.test(o.shape)), 'les glissières ordinaires sont retirées à l’Accueil');

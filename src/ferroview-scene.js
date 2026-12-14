@@ -20,6 +20,8 @@
   // Crépuscule couvert des maquettes Conditions et Pause : horizon orange sous des nuages mauves, sol mouillé.
   const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-1.44, .12, -.852], sunColor: [3.4, 1.30, .34], ambient: [.270, .262, .285],
     skyTop: [.105, .078, .105], skyBottom: [.62, .225, .085], fog: [.120, .082, .070], fogDensity: .0019, night: 0 });
+  // Conditions : soleil posé sur la crête à (1505, 272) dans la maquette 04, nuages mauves au-dessus d'un horizon abricot.
+  const LUMIERE_CONDITIONS = Object.freeze({ ...LUMIERE_PLUIE, sunDirection: [-1.4419, .176, -.8207], skyTop: [.105, .080, .140], skyBottom: [1.40, .43, .17], fog: [.084, .052, .040], fogDensity: .0046 });
   // Île de l'écran Circuit : soleil du fond à droite et ombres denses, qui détachent chaque houppier comme sur la maquette.
   const LUMIERE_ILE = Object.freeze({ ...LUMIERE, sunDirection: [-.36, .44, -.80], sunColor: [6.2, 3.75, 1.62], ambient: [.215, .190, .168] });
   const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
@@ -129,10 +131,11 @@
     return objets;
   }
   function cameraPresentation(ecran, largeur, hauteur) {
-    // Cadre de la maquette Conditions : même angle que l'Accueil, plus loin, la voiture tenue à droite des réglages.
+    // Cadre de la maquette Conditions : caméra résolue par moindres carrés sur les roues, les ailerons, le nez et l'arceau de la
+    // maquette 04 (sept pixels d'écart moyen).
     if (ecran === 'conditions') return {
-      pos: [7.72, 1.02, 2.906], yaw: -1.4665, pitch: -.030, roll: 0,
-      fov: Math.min(78, 35 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
+      pos: [7.1934, .8791, 2.6501], yaw: -1.5107, pitch: -.0219, roll: 0,
+      fov: Math.min(78, 38.18 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
     // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
@@ -159,7 +162,7 @@
     let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
-    let foret = null, rameaux = null, talusCharge = null;
+    let rameaux = null, talusCharge = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
     let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
     const cacheIles = new Map();
@@ -638,9 +641,9 @@
         B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
         environnement = ambiance.atmosphere;
       } else environnement = base;
-      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(surIle ? LUMIERE_ILE : meteo.pluie > 0 ? LUMIERE_PLUIE : LUMIERE) };
+      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(surIle ? LUMIERE_ILE : meteo.pluie > 0 ? (etat.ecran === 'preparation' ? LUMIERE_CONDITIONS : LUMIERE_PLUIE) : LUMIERE) };
       if (saison !== saisonPresentee && decor && profil && B.saisons?.teinte) {
-        for (const objet of foret ? [...decor, ...foret] : decor) {
+        for (const objet of decor) {
           const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
           if (!famille) continue;
           if (!teintesInitiales.has(objet)) teintesInitiales.set(objet, objet.color.slice());
@@ -652,26 +655,23 @@
       conditionsPresentees = { saison, moment, meteo: k.meteo || 'aleatoire', forcePluie: k.forcePluie || 'forte', vent: k.vent || 'naturel', pluie: meteo.pluie, mouille: meteo.mouille, neige: meteo.precipitationsNeige };
       return true;
     }
-    // La maquette Conditions montre la même forêt en plein or : mêmes arbres, pigments de vallée en automne.
-    function dorer(vallee) {
-      B.ferroviewDecor?.elargirObjets?.(decor, vallee);
-      if (saisonPresentee !== 'automne') return;
-      for (const o of decor) if (o.pigmentFerroview) o.color = vallee ? o.pigmentVallee : o.pigmentFerroview;
-    }
-    const mondeDe = (vallee, accueil) => vallee ? [...decor.filter(o => !o.horsVallee && !o.masqueVallee && !o.accueilSeul), ...(foret || [])] : decor.filter(o => accueil ? !o.horsAccueil : !o.accueilSeul);
+    const mondeDe = (vallee, accueil) => decor.filter(o => vallee ? !o.horsAccueil && !o.horsConditions : !o.conditionsSeul && (accueil ? !o.horsAccueil : !o.accueilSeul))
+      .map(o => { if (!vallee || !(o.voileConditions || o.pivotConditions)) return o;
+        const v = { ...o }; if (o.voileConditions) v.color = o.color.map((c, k) => c * o.voileConditions[k]);
+        // Arbres de la trouée : rabaissés sous le rideau de la maquette, autour de leur pied.
+        if (o.pivotConditions) { const [x, z, f] = o.pivotConditions; v.p = [x + (o.p[0] - x) * f, o.p[1] * f, z + (o.p[2] - z) * f]; v.s = o.s.map(c => c * f); }
+        return v; });
     function prendre(renderer, etat) {
       if (!decor) decor = decorPresentation();
       const vallee = etat.ecran === 'preparation' && Number(etat.etape) === 1, accueil = !vallee && etat.ecran !== 'reglages' && !(etat.ecran === 'preparation' && Number(etat.etape) === 0);
-      // La forêt de la vallée naît à la première visite de Conditions ; la saison en cours doit alors la teinter aussi.
-      if (vallee && !foret) { foret = B.ferroviewDecor?.foretVallee?.() || []; saisonPresentee = null; cleConditions = null; }
       const change = conditions(etat);
       const mouillee = vallee && meteo.pluie > 0 && !meteo.precipitationsNeige, dore = conditionsPresentees?.moment === 'crepuscule', sol = vallee + '|' + accueil + '|' + mouillee + '|' + (mouillee && dore);
       if (proprietaire && moteur === renderer) {
-        if (solPresente !== sol) { dorer(vallee); const monde = mondeDe(vallee, accueil); solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
+        if (solPresente !== sol) { const monde = mondeDe(vallee, accueil); solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
         else if (change) renderer.setWorld(mondeDe(vallee, accueil), [], environnement, { staticBounds: true, immutable: true });
         return;
       }
-      dorer(vallee); const monde = mondeDe(vallee, accueil);
+      const monde = mondeDe(vallee, accueil);
       solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
       renderer.resize(etat.profil?.rendu?.resolution || 'high');
@@ -679,7 +679,7 @@
     }
     function precipitations(camera, temps, liste) {
       if (!(meteo?.pluie > 0)) return;
-      const neige = meteo.precipitationsNeige, nombre = neige ? Math.min(192, Math.ceil(40 + meteo.pluie * 152)) : Math.min(640, Math.ceil(120 + meteo.pluie * 640));
+      const neige = meteo.precipitationsNeige, nombre = neige ? Math.min(192, Math.ceil(40 + meteo.pluie * 152)) : Math.min(640, Math.ceil(260 + meteo.pluie * 900));
       const axes = geometrie.axes(camera), tan = Math.tan(camera.fov * Math.PI / 360), aspect = largeur / hauteur;
       for (let i = 0; i < nombre; i++) {
         let goutte = gouttes[i];
@@ -697,7 +697,10 @@
         o.shape = neige ? 'sphere' : 'box';
         o.s[0] = o.s[2] = neige ? .018 : .0011 + profondeur * .00022;
         o.s[1] = neige ? .018 : .10 + profondeur * .016;
-        o.alpha = neige ? .54 : .13 + meteo.pluie * .18;
+        const couchant = !neige && conditionsPresentees?.moment === 'crepuscule';
+        if (couchant) { o.s[0] = o.s[2] = .0007 + profondeur * .00015; o.s[1] = .07 + profondeur * .013; }
+        o.color = couchant ? [1.0, .80, .62] : [.72, .77, .78]; o.emissive = couchant ? .28 : .1;
+        o.alpha = neige ? .54 : (couchant ? .10 : .13) + meteo.pluie * .18;
         liste.push(o);
       }
     }
@@ -835,11 +838,12 @@
             // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
+              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) o.color = pluvieux ? [.050, .083, .090] : [.064, .063, .064];
               if (o.vernisFerroview) {
                 o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.88, .74, .68] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
                 if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
-                else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : 1.04)); }
+                else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? (/robe-avant-lames/.test(o.shape) ? .84 : 1.5) * [1, 1.16, 1.10][k] : 1.04)); }
               }
               if (!o.sousCapot && !/^bitume-(bague-pneu|pilote-|siege-(stries|coutures)|harnais)/.test(String(o.shape))) liste.push(o);
             }

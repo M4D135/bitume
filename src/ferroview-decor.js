@@ -14,7 +14,6 @@
     trianglesDecor: 114228, trianglesTotal: 585342, nappes: 6, trianglesNappes: 108904
   });
   // Début d'automne de la maquette d'Accueil : verts profonds dorés par le contre-jour, sans rouge.
-  const TEINTES = Object.freeze({ or: [.34, .215, .030], orange: [.185, .135, .022], olive: [.070, .088, .018] });
   // Maquette 01 : seuls les arbres voisins du soleil sont dorés. Les autres restent vert sombre, piqués d'or.
   // Vibreur de la maquette : rouge passé et blanc sali par la gomme, jamais la peinture neuve de la course.
   const VIBREUR_USE = Object.freeze({ rouge: [.175, .034, .020], blanc: [.285, .235, .185], lisere: [.150, .128, .106], eclats: [.135, .115, .095] });
@@ -70,6 +69,49 @@
     }
     return rive;
   }
+  // Caméra fixe de l'écran Conditions (cameraPresentation) : point du sol vu sous un pixel de la maquette 04.
+  const VUE_CONDITIONS = Object.freeze({ oeil: [7.1934, .8791, 2.6501], cap: -1.5107, pente: -.0219, focale: 1359.5 });
+  function solConditions(px, py, y = 0) {
+    const { oeil, cap, pente, focale } = VUE_CONDITIONS, c = Math.cos(pente), s = Math.sin(pente), f = [Math.sin(cap), -Math.cos(cap)], u = (px - 836) / focale, v = (470.5 - py) / focale;
+    const x = f[0] * (c - s * v) + Math.cos(cap) * u, z = f[1] * (c - s * v) + Math.sin(cap) * u, t = (y - oeil[1]) / (s + c * v);
+    return [oeil[0] + x * t, y, oeil[2] + z * t];
+  }
+  const pointConditions = (px, py, d) => { const { oeil, cap, focale } = VUE_CONDITIONS, u = (px - 836) / focale; return [oeil[0] + d * (Math.sin(cap) + u * Math.cos(cap)), oeil[1] + d * (440.7 - py) / focale, oeil[2] + d * (-Math.cos(cap) + u * Math.sin(cap))]; };
+  const pixelConditions = (x, y, z) => { const { oeil, cap, focale } = VUE_CONDITIONS, dx = x - oeil[0], dz = z - oeil[2], d = dx * Math.sin(cap) - dz * Math.cos(cap), e = dx * Math.cos(cap) + dz * Math.sin(cap); return [836 + focale * e / d, 440.7 - focale * (y - oeil[1]) / d, d]; };
+  // Ligne brisée relevée à l'image : [abscisse, ordonnée].
+  const suivre = (ligne, x) => { let i = 1; while (i < ligne.length - 1 && ligne[i][0] < x) i++; const [a, u] = ligne[i - 1], [b, v] = ligne[i]; return u + (v - u) * Math.max(0, Math.min(1, (x - a) / (b - a))); };
+  const CRETE_CONDITIONS = [[880, 232], [1200, 246], [1250, 252], [1300, 259], [1350, 272], [1400, 281], [1450, 286], [1520, 284], [1560, 270], [1620, 256], [1720, 244]];
+  const RIDEAU_CONDITIONS = [[880, 250], [1180, 262], [1232, 262], [1258, 290], [1282, 262], [1312, 262], [1340, 292], [1356, 326], [1378, 344], [1420, 342], [1462, 320], [1482, 318], [1508, 338], [1540, 346], [1580, 330], [1720, 320]];
+  // Teintes du bitume mouillé relevées sur la maquette 04 : une maille tous les 40 × 24 pixels à partir de (940, 484), rouge, vert,
+  // bleu et éclat des gouttes. Le dessin fin (gouttes, traînées, bords des reflets) est calculé par-dessus.
+  const TEINTES_MOUILLE = Object.freeze([
+    '714c389679513b113e23123a3e23123a3e23123a3e23123a3e23123a3e23123a130c06121f130a144826103f3b200e2f24150a1360443c2860443c2860443c2860443c2860443c2860443c28',
+    '5f43321179594f153e23123a3e23123a3e23123a3e23123a3e23123a1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d60443c2860443c2860443c2860443c2860443c28',
+    '654737217a5d531d342113203421132034211320342113202218110f1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d44261432684d4310684d4310684d4310684d4310',
+    '5e49410b93695634523728325237283252372832523728322218110f1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d442614326b4d401f6b4d401f6b4d401f6b4d401f',
+    '74524524b17a5d4deaa06f38eaa06f38eaa06f38281b131e2218110f1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d4426143227180d1a674c4218674c4218674c4218',
+    '5a453d19835b463b80543c3380543c336342361b281b131e2218110f1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d4426143227180d1a21170f0b7955452879554528',
+    '503d361185553b8587502b6238261e196342361b281b131e2218110f1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d4426143227180d1a21170f0b442c1d4d75514029',
+    '4f3e34108857378b462e1f5538261e196342361b281b131e2218110f1e140c13130c06121f130a144826103f3b200e2f24150a1329190e4d4426143227180d1a21170f0b442c1d4d79513e26',
+    '4f3e34108857378b432e233e482f2628754631212b1d14422e1f162460403026402e253062403146de7a3a65d077426b664537496d46304a904d2a85422c222c37271f21432e243380564121',
+    '44312617744f3a486e4c3d37623e372b774436263322173b2b1d1412814f354064463a397f524144f9aa6942f9ab723eb97c6531c87b5b54e27c306e38241933291d1525754733677c533f27',
+    '4431261763402c60725e593b674b4915844b41162c1f17162f2018166f442f552e20181e512b1f47d2683475df82566095675946f9995f3eee8236673522172230231c248a573f63754f3e2b',
+    '3d2e27235b3c2d515e49413e6d534d2d72514b1f2f221b3f402e26387258506968433d28862d2521c5412073ae453068a3685442df83533fe7894f3e553a2e384a33284c8258464c5e42361b',
+    '4237322650392e3b4b3b341c4f3f3a16614d46202f231c2756443b1d5f50502867423a238f503e62fdc07732c8775859b9755a379e614343995c41537c544255634233636f48344a5a3f321a',
+    '372c2915593829794f382d2f47362e174d3f391240322d1248372f1f58423c2e5e473f218f503e62fdb76d39fa9f6642c982642fb973543db66b4a5a3e2c222d4430272054382a34422f2414',
+    '3829221334251c0c3e2d231644332c0f473a360c483a360b47383210503c36285c433b1093665744ec864f4caf6544459f6a563cb0776230916555466045391739281e1360402f2e3e2d2411',
+    '3829221334251c0c3e2d231644332c0f473a360c483a360b47383210503c36285c433b10b16c4e40f99a5d47a9695143543f372462493f2d7956483e6b4f432d4330261b46352c16402f2812',
+    '3829221334251c0c3e2d231644332c0f473a360c483a360b47383210503c36288155403481554034c372494d9a654f347d5c501b58433c1243332c184c382f114a39320d48383320372a2309',
+    '3829221334251c0c3e2d231644332c0f473a360c483a360b4738321040312b4640312b4640312b466e4a392a714e41485a443d155b463f13523e361a402f28083627200b3a2c250e3127220b',
+    '3829221334251c0c3e2d231644332c0f473a360c483a360b47383210382b2603382b2603382b26033429255a5b433726513c3417422f280b3f312b05352a250b2e231f042a211c0c271e1905',
+    '3829221334251c0c3e2d231644332c0f473a360c483a360b382b2603382b2603382b2603382b26033429255a302621364e3a322840312a0b3829230c3529240f2d221d042b211c07261e1905',
+  ].map(l => Array.from({ length: 19 }, (_, c) => [0, 2, 4, 6].map(k => parseInt(l.slice(c * 8 + k, c * 8 + k + 2), 16)))));
+  // Réponse de l'image (tons, brume, étalonnage du crépuscule) mesurée sur une mire posée au sol : [valeur affichée, pigment].
+  const REPONSE = Object.freeze([
+    [[0, 0], [6, .01], [15, .02], [30, .04], [50, .08], [77, .15], [115, .3], [160, .6], [206, 1.2], [232, 2.4], [255, 5]],
+    [[0, .008], [2, .02], [10, .04], [24, .08], [43, .15], [74, .3], [114, .6], [162, 1.2], [205, 2.4], [255, 6]],
+    [[0, .010], [9, .04], [26, .08], [46, .15], [76, .3], [113, .6], [158, 1.2], [202, 2.4], [255, 6]]]);
+  const pigmentAffiche = c => c.map((v, k) => { const t = REPONSE[k]; let i = 1; while (i < t.length - 1 && t[i][0] < v) i++; const [a, x] = t[i - 1], [b, y] = t[i]; return x + (y - x) * Math.max(0, Math.min(1, (v - a) / (b - a))); });
   // Accueil, au-delà de la voiture : la chaussée part à droite, fait le tour d'un second îlot et monte vers la forêt. Tout est
   // relevé sur la maquette : [abscisse à l'image, ligne du sol] près de la caméra, [abscisse, profondeur] au loin.
   const solAccueil = d => d > 48 ? 1.38 * ((d - 48) / 46) ** 1.5 : 0;
@@ -284,7 +326,7 @@
   // vers la gauche et retombent dans le haut du cadre, comme sur les maquettes Accueil et Conditions.
   const POSES_BRANCHES = {
     accueil: { oeil: [6.262, .788, 2.342], cap: -1.310, focale: 1800, horizon: 436.3, poses: [[1800, 70, 5.8, 0, .85, -.45], [1800, 215, 6.6, 1, .72, -.35], [1395, -100, 6.9, 0, .9, -.1]] },
-    conditions: { oeil: [7.72, 1.02, 2.906], cap: -1.4665, poses: [[1770, 95, 5.6, 1, .9, .1], [1780, 235, 7.0, 0, 1, -.2], [1640, 60, 7.6, 2, 1, .3]] }
+    conditions: { oeil: [7.1934, .8791, 2.6501], cap: -1.5107, focale: 1359.5, horizon: 440.7, poses: [[1800, 60, 6.4, 1, .8, .1], [1840, 215, 7.4, 0, .9, -.2], [1700, 20, 8.2, 2, .8, .3]] }
   };
   function branches(ecran, saison = 'automne') {
     const plan = POSES_BRANCHES[ecran], sortie = [];
@@ -362,6 +404,10 @@
   }
   // Feuilles mortes du premier plan, une à une : [abscisse, ligne du sol, taille].
   const FEUILLES = Object.freeze([[722, 846, .62], [708, 902, .62], [751, 899, .42], [818, 907, .36], [506, 846, .58], [492, 822, .40], [450, 832, .70], [412, 818, .75], [640, 850, .34], [655, 852, .30], [431, 868, .55], [470, 750, .34], [395, 842, .6], [930, 742, .36], [546, 894, .34], [577, 742, .26], [372, 790, .5], [608, 786, .24], [1180, 874, .34], [1012, 822, .22]]);
+  // Feuilles de Conditions : [abscisse, ligne du sol, taille, éclat].
+  const FEUILLES_CONDITIONS = Object.freeze([[1095, 789, 1.25, 1.1], [1287, 797, 1.30, 1.1], [1262, 837, 1.20, 1], [958, 792, 0.75, 1], [915, 757, 1.25, 1.1], [1523, 799, 1.10, .8], [1012, 713, 1.55, .9], [936, 693, 1.15, .8], [978, 677, 1.25, 1.1],
+    [934, 655, 0.75, .7], [462, 772, 1.05, .9], [563, 800, 1.00, 1.1], [500, 792, 0.85, .6], [600, 806, 0.60, .6], [390, 742, 0.75, .7], [1605, 690, 0.65, .7], [1440, 862, 0.75, .7]]);
+  const ARBRES_CONDITIONS = Object.freeze([[1640, 27, 17, .4, .80], [1590, 35, 15, 2.1, .75], [1062, 30, 18, 1.2, .36], [1128, 38, 17, 3.0, .36], [935, 34, 18, 4.1, .20], [790, 38, 17, .9, .16], [640, 34, 18, 5.2, .16], [470, 40, 18, 2.6, .16]]);
   let pieces = null;
   function construirePieces() {
     const P = B.poste;
@@ -416,7 +462,7 @@
   }
 
   function poserPieces(objet, nappe) {
-    for (const q of pieces.poses) if (!/^(gazon|bosquet)/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) { o.accueilSeul = true; if (/rail/.test(q.nom)) o.mat = 14.25; } else if (/^(vibreur|rail)-/.test(q.nom)) o.horsAccueil = true; }
+    for (const q of pieces.poses) if (!/^(gazon|bosquet)/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) { o.accueilSeul = true; o.horsConditions = /^ilot-(vibreur|joint)/.test(q.nom); if (/rail/.test(q.nom)) o.mat = 14.25; } else if (/^(vibreur|rail)-/.test(q.nom)) o.horsAccueil = true; }
     // Carreaux de gazon de 1,5 m sur la bande qui sépare le vibreur du talus, puis des feuilles au pied du vibreur.
     const r = hasard(0x9A50), oeil = OEIL_ACCUEIL;
     const ecart = (x, z) => { let d = Infinity; for (let t = -24; t <= 12; t += .5) { const s = section(x + t * .5); d = Math.min(d, Math.hypot(x - s.x, z - s.z)); } return d; };
@@ -435,7 +481,7 @@
       const [x, , z] = versMonde([i * 1.28 + .3, j * 1.28]), d = dansIlot(x, z); if (d < 1.12) continue;
       for (const q of pieces.poses) if (q.nom.startsWith('gazon-0')) {
         const m = maillages[q.nom], f = .80 + .40 * bruit(x * .7, z * .7);
-        const o = objet(PREFIXE + q.nom, [m.p[0] + x, m.p[1] - .004, m.p[2] + z], m.s.slice(), q.couleur.map(v => v * f), q.mat); o.herbeFerroview = o.color; o.accueilSeul = true;
+        const o = objet(PREFIXE + q.nom, [m.p[0] + x, m.p[1] - .004, m.p[2] + z], m.s.slice(), q.couleur.map(v => v * f), q.mat); o.herbeFerroview = o.color; o.accueilSeul = o.horsConditions = true;
       }
     }
     PLANTS.forEach(([genre, px, d, taille, eclat], i) => {
@@ -447,14 +493,15 @@
       }
     });
     // Frange d'herbe qui mord sur la peinture, brins secs derrière, puis les feuilles tombées.
-    const semer = (prefixe, [x, , z], y, taille, cap, teinte) => {
+    const semer = (prefixe, [x, , z], y, taille, cap, teinte, pigment) => {
       const c = Math.cos(cap), n = Math.sin(cap), centre = /morte/.test(prefixe);
       for (const q of pieces.poses) if (q.nom.startsWith(prefixe)) {
         const m = maillages[q.nom], p = m.p.map(v => v * taille);
-        const o = objet(PREFIXE + q.nom, [x + (centre ? 0 : p[0] * c + p[2] * n), y + p[1], z + (centre ? 0 : p[2] * c - p[0] * n)], m.s.map(v => v * taille), q.couleur.map((v, k) => v * teinte[k]), q.mat, [0, cap, 0]);
-        o.herbeFerroview = o.color; o.accueilSeul = true;
+        const o = objet(PREFIXE + q.nom, [x + (centre ? 0 : p[0] * c + p[2] * n), y + p[1], z + (centre ? 0 : p[2] * c - p[0] * n)], m.s.map(v => v * taille), pigment || q.couleur.map((v, k) => v * teinte[k]), q.mat, [0, cap, 0]);
+        o.herbeFerroview = o.color; o.accueilSeul = true; if (conditions) o.conditionsSeul = true; else o.horsConditions = true;
       }
     };
+    let conditions = false;
     for (let k = 6; k < 52; k++) for (const e of [.43, .48, .53, .59, .66, .74, .83, .93, 1.05, 1.2, 1.38]) {
       const q = dansBord(k, e + (bruit(k * 3.1, e * 9) - .5) * .12); if (q[0] < 2.4 || q[0] > 9.5) continue;
       const f = .75 + .6 * bruit(k * 1.3, e * 17), sec = bruit(k * 2.3 + 5, e * 31) > .62;
@@ -465,6 +512,13 @@
       const q = auSol([px, py]), [x, , z] = versMonde(q), e = dansIlot(x, z);
       semer('bosquet-morte-' + i % 8 + '-', [x, 0, z], e > 0 && e < .6 ? hautVibreur(e) : e >= .6 ? .07 : .004, taille, i * 2.4, i % 8 === 2 || i % 8 === 1 || i % 8 === 3 ? [3.2, 2.6, 1.8] : [1.8, 1.4, 1.1]);
     });
+    // Conditions : touffes au bord gauche, du pied du vibreur vers l'herbe, et feuilles d'érable posées au pixel de la maquette 04.
+    conditions = true;
+    for (let i = 0; i < 190; i++) {
+      const py = 728 + 108 * bruit(i * 1.7, 4.1) ** .9, bord = 590 + (py - 731), px = bord - 262 * bruit(i * 3.3, 9.7) ** 1.5 + 4, [x, , z] = solConditions(px, py), f = .7 + .9 * bruit(i * 2.9, 1.3), sec = bruit(i * 5.1, 7.7) > .60;
+      semer('bosquet-bord-0', [x, 0, z], 0, .16 + .16 * bruit(i * 4.3, 2.2), i * 2.4, sec ? [4.4 * f, 3.4 * f, 1.0 * f] : [2.2 * f, 2.9 * f, .9 * f]);
+    }
+    FEUILLES_CONDITIONS.forEach(([px, py, taille, eclat], i) => semer('bosquet-morte-' + i % 8 + '-', solConditions(px, py), px < 640 ? .03 : .006, taille, i * 2.4 + .7, null, [.92, .37 + .12 * (i % 3), .050].map(v => v * eclat)));
     // Herbe du second îlot : trois rangs de carreaux, de la rive droite au pied de la glissière.
     riveDroite().forEach((q, i, bord) => {
       if (i % 3 || q[0] > 48 || q[0] < 5 || i > bord.length - 2) return;
@@ -529,11 +583,14 @@
         x = plusProche.x + plusProche.nx * marge * signe;
         z = plusProche.z + plusProche.nz * marge * signe;
       }
+      const vu = pixelConditions(x, hauteur, z), cache = vu[2] > 0 && vu[0] > 1205 - 680 * diametre / vu[2] && vu[0] < 1560 + 500 * diametre / vu[2] && vu[1] < 345;
+      // Conditions : forêt sombre à gauche, dorée près du soleil.
+      const reduit = cache ? Math.max(.2, Math.min(.98, (440.7 - suivre(RIDEAU_CONDITIONS, vu[0]) - 34 * bruit(x * 1.3, z * 1.7)) / (440.7 - vu[1]))) : 1;
+      const voile = cache ? [.20, .22, .20] : vu[0] < 1400 ? [.42, .42, .38] : [.80, .85, .80];
       const gene = surChaussee(x, z, 1.2), nuance = .86 + .24 * r(), conifere = essence === 'conifere';
       const couleur = (conifere ? [.070, .062, .026] : [.092, .127, .043]).map(v => v * nuance);
       const pose = { p: [x, hauteur / 2 - .075, z], s: [diametre, hauteur, diametre * (.86 + .12 * r())],
         r: [(r() - .5) * .035, r() * Math.PI * 2, (r() - .5) * .025], outdoor: true, surface: 'object' };
-      const masque = distance > 33 && px > 720 && px < 1345;
       // Chênes, hêtres et érables modélisés pour ces maquettes : troncs droits, houppiers en nuages de feuilles.
       const noble = conifere || hauteur < 8 ? null : B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][index % 3], index, !loin && qualite === 'high' ? 0 : 1);
       if (noble) {
@@ -541,8 +598,8 @@
         for (const f of noble) {
           const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
             color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
-          if (masque) o.horsVallee = true; if (gene) o.horsAccueil = true;
-          if (!f.bois) { o.pigmentFerroview = o.color; o.pigmentVallee = (TEINTES[f.shape.split('-').pop()] || f.couleur).map((v, k) => v * nuance * [1.55, 1.10, .70][k]); }
+          if (gene) o.horsAccueil = true; if (cache) { if (recul > 38) o.pivotConditions = [x, z, reduit]; else o.horsConditions = true; } if (o.mat >= 27) o.voileConditions = voile;
+          if (!f.bois) { o.pigmentFerroview = o.color; }
           objets.push(o);
         }
         return;
@@ -551,7 +608,7 @@
         variante: index % 3, couleur, ecorce: [.100 * nuance, .084 * nuance, .060 * nuance]
       });
       for (const o of m[loin ? 'loin' : 'proche']) {
-        if (masque) o.horsVallee = true; if (gene) o.horsAccueil = true;
+        if (gene) o.horsAccueil = true; if (cache) { if (recul > 38) o.pivotConditions = [x, z, reduit]; else o.horsConditions = true; } if (o.mat >= 27) o.voileConditions = voile;
         if (o.mat === 27 && !conifere) { o.ombreFerroview = ombre; if (dore) o.doreFerroview = true; }
         objets.push(o);
       }
@@ -562,6 +619,14 @@
     proches.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 13 + r() * 4, 5.6 + r() * 1.8, 'high', false, 'feuillu', i, i < 4 ? .62 : .10, i < 4));
     const moyens = [[130, 37], [310, 41], [480, 39], [620, 44], [770, 46], [905, 50], [1085, 52], [1180, 58], [1705, 41], [1490, 46]];
     moyens.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 16 + r() * 4.5, 6.2 + r() * 1.6, 'medium', false, 'feuillu', i + 12, i < 7 ? .10 : .24, i > 6));
+    // Conditions : troncs relevés sur la maquette 04, [abscisse du pied, profondeur, hauteur, cap, éclat].
+    if (B.lisiereRoute) ARBRES_CONDITIONS.forEach(([px, d, hauteur, cap, eclat], i) => {
+      const [x, , z] = pointConditions(px, 440, d), k = hauteur / 15.5, teintes = TEINTES_ACCUEIL;
+      for (const f of B.lisiereRoute.pieces(['chene', 'hetre', 'erable'][i % 3], i, 0)) {
+        const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat, color: f.bois ? [.052, .040, .030] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * eclat), conditionsSeul: true };
+        if (!f.bois) o.pigmentFerroview = o.color; objets.push(o);
+      }
+    });
     for (let i = 0; i < 84; i++) {
       const rangee = i < 44 ? 0 : 1, j = rangee ? i - 44 : i, d = (rangee ? 78 : 56) + r() * (rangee ? 26 : 18);
       // Trouée de ciel de la maquette : entre 1 225 et 1 375 pixels, aucun houppier lointain ne monte jusqu'au ciel.
@@ -606,42 +671,6 @@
       objet(PREFIXE + 'feuille', position, forme.s.map(v => v * taille), [.29 * f, .13 * f, .026 * f], 27, [0, angle, 0]);
     }
     return objets;
-  }
-
-  // Versant boisé de Conditions : une centaine d'arbres légers, des bords de la route à la crête, que la brume étage.
-  function foretVallee() {
-    const r = hasard(0xC0171E), sortie = [];
-    const poser = (px, d, hauteur, base, dore, i, niveau = 2) => {
-      const u = (px - 836) / 1492, x = 7.72 + d * (-.99457 + .1041 * u), z = 2.906 + d * (-.1041 - .99457 * u);
-      const pieces = B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][i % 3], i, niveau); if (!pieces) return;
-      const k = hauteur / 15.5, cap = r() * Math.PI * 2, nuance = (.75 + .5 * r()) * (dore ? 1.55 : .70);
-      for (const f of pieces) {
-        const o = { shape: f.shape, p: [x, base, z], s: [k * 1.12, k, k * 1.12], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
-          color: f.bois ? [.050, .038, .030] : (TEINTES[f.shape.split('-').pop()] || f.couleur).map((v, c) => v * nuance * [1.25, .86, .60][c]) };
-        // Pigment d'automne gardé tel quel ; les autres saisons partent du vert de la feuille.
-        if (!f.bois) { o.pigmentFerroview = o.color; o.color = [.052, .088, .020].map((v, c) => v * nuance * (f.shape.endsWith('olive') ? .75 : f.shape.endsWith('-or') ? [1.5, 1.25, 1.1][c] : 1)); }
-        sortie.push(o);
-      }
-    };
-    // Rideaux de bord de route : la hauteur à l'image descend des deux bords vers la trouée du soleil.
-    for (let i = 0; i < 74; i++) {
-      const t = (i * .61803398875) % 1, px = 880 + 850 * t, d = 48 + 44 * r(), creux = Math.exp(-(((px - 1440) / 150) ** 2));
-      const sommet = 235 + 125 * creux + 45 * r() - 70 * lisser(1560, 1690, px), hauteur = Math.max(5, 1.02 + d * (425 - sommet) / 1492);
-      poser(px, d, hauteur, -.2, r() > .45 * (1 + creux), i);
-    }
-    // Crête : des houppiers serrés posés sur le haut du versant.
-    for (let i = 0; i < 58; i++) {
-      const px = 890 + 820 * (i + .5 * r()) / 58, d = 121 + 5 * r(), base = 10.2 + 4.2 * bruit((px - 836) / 1492 * 3.1, 9.4) - 3.4 * Math.exp(-(((px - 1500) / 90) ** 2));
-      poser(px, d, 3.6 + 2.4 * r(), base - 2.4 - 1.6 * r(), false, i + 80);
-    }
-    // Taillis : des houppiers sans tronc ferment le pied des rideaux ; deux grands sujets tiennent le bord droit.
-    for (let i = 0; i < 46; i++) {
-      const px = 890 + 800 * ((i * .61803398875 + .31) % 1), d = 40 + 34 * r();
-      if (px > 1180 && px < 1600 && d < 56) continue;
-      const h = 6.5 + 3 * r(); poser(px, d, h, -.42 * h, r() > .5, i + 140);
-    }
-    poser(1652, 19, 15.5, -.2, true, 1, 1); poser(1588, 27, 16.5, -.2, true, 2, 1); poser(1760, 25, 15, -.2, true, 3, 1);
-    return sortie;
   }
 
   // À appliquer après saisons.teinte, uniquement sur les objets de ce décor. En automne, chaque sujet reçoit son propre
@@ -782,23 +811,6 @@
   }
   const lisser = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   // vallee : écran Conditions, où la maquette ouvre le ciel au-dessus d'un versant bas.
-  // Conditions : la maquette recule le vibreur gauche d'un mètre pour laisser la chaussée remplir le premier plan.
-  const ELARGI = 1.0;
-  const elargir = (p, d) => { if (d > 0) p[2] += ELARGI * Math.min(1, d / 3.9); return p; };
-  function elargirObjets(objets, vallee) {
-    for (const o of objets) {
-      if (o.gaucheFerroview === undefined) {
-        const s = section(o.p[0]), d = (o.p[0] - s.x) * s.nx + (o.p[2] - s.z) * s.nz;
-        o.gaucheFerroview = /-(rail|vibreur)-d\d/.test(o.shape) || !/-(rail|vibreur)-g\d/.test(o.shape) && o.shape !== 'box' && d > 3.0 ? o.p.slice() : null;
-      }
-      // Les houppiers bas du sous-bois d'Accueil formeraient des masses noires au bord droit de Conditions.
-      if (o.masqueVallee === undefined) {
-        const dx = o.p[0] - 7.72, dz = o.p[2] - 2.906, loin = -.99457 * dx - .1041 * dz;
-        o.masqueVallee = /^arbre-feuillu/.test(o.shape) && loin > 4 && loin < 60 && (.1041 * dx - .99457 * dz) / loin > .06;
-      }
-      if (o.gaucheFerroview) o.p = vallee ? [o.gaucheFerroview[0], o.gaucheFerroview[1], o.gaucheFerroview[2] + ELARGI] : o.gaucheFerroview.slice();
-    }
-  }
   // mouillee : la chaussée perd ses taches de soleil et fonce, pour que les reflets du moteur y dessinent le ciel.
   function nappes(vallee = false, mouillee = false, dore = true, accueil = false) {
     const lot = () => ({ s: [], i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });
@@ -820,7 +832,7 @@
       const debut = -110, fin = 60, rangs = Math.round((fin - debut) / pas);
       const l = distances.length;
       for (let i = 0; i <= rangs; i++) { const s0 = section(debut + i * pas);
-        for (const d of distances) { const p = point(s0, d, typeof y === 'function' ? y(d) : y), c = couleur(p, d); if (vallee) elargir(p, d); sommet(n, p, mat, c); } }
+        for (const d of distances) { const p = point(s0, d, typeof y === 'function' ? y(d) : y), c = couleur(p, d); sommet(n, p, mat, c); } }
       for (let i = 0; i < rangs; i++) for (let j = 0; j < l - 1; j++) { const a = i * l + j, b = a + 1, c = a + l, d = c + 1; n.i.push(a, b, d, a, d, c); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
@@ -862,6 +874,8 @@
         for (let j = 0; j <= rangs; j++) {
           const u = j / rangs, d = 1.15 * (fin / 1.15) ** (u < .12 ? u * 1.25 : u < .72 ? .15 + (u - .12) * .6 : .51 + (u - .72) * 1.75), q = [d, d * (px - 836) / FOCALE], p = versMonde(q, solAccueil(d)), sol = jourAccueil(px, d, tache(p[0], p[2])), t = sol[0], use = (.93 + .14 * bruit(p[0] * .4, p[2] * .4)) * sol[1];
           const trait = q[1] > 2 && d < 46 ? dansDroite(q) : -9, blanc = trait > -.17 && trait < .02;
+          if (vallee && mouillee && d > 12) { const [vx, vy] = pixelConditions(...p), f = .74 + .5 * bruit(vx * .03, vy * .9), or = Math.exp(-(((vx - 1466) / 34) ** 2)) * (.5 + bruit(vx * .12, vy * 1.3));
+            sommet(n, p, 18.125, ton([164, 114, 86].map((v, k) => v * f + or * [110, 88, 40][k]))); continue; }
           sommet(n, p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.172, .152, .150].map((v, k) => (v + t * [.440, .290, .190][k]) * use * (1 - .42 * lisser(22, 60, d))));
         }
       }
@@ -895,15 +909,32 @@
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
     // Fond de la vallée : un versant boisé dans la brume ferme l'horizon. Sa crête descend dans la trouée du soleil.
+    // Gouttes rondes : une par maille au plus, taille et éclat tirés au sort. Renvoie 0 hors d'une goutte.
+    const goutte = (px, py, l, h, graine) => {
+      const s = px / l, w = py / h, u = s * .82 + w * .57, v = w * .82 - s * .57;
+      const i = Math.floor(u), j = Math.floor(v), a = bruit(i + graine, j), b = bruit(i, j + graine + 31), c = bruit(i + 17, j + graine + 67); if (a < .52) return 0;
+      const x = u - i - .26 - .48 * b, y = v - j - .26 - .48 * c, t = .10 + .25 * a;
+      return Math.max(0, 1 - (x * x + y * y) / (t * t)) ** .7 * (.35 + .95 * c * c);
+    };
+    const bosse = (c, l, v) => Math.exp(-(((v - c) / l) ** 2));
+    const maille = (pigment, hors, y, x0, x1, pas, y0, y1, pasY) => {
+      const n = lot(), l = Math.round((x1 - x0) / pas) + 1, lignes = [], dehors = [];
+      for (let py = y0; py < y1; py += pasY(py)) lignes.push(py);
+      for (const py of lignes) for (let i = 0; i < l; i++) { const px = x0 + i * pas, p = solConditions(px, py, y); dehors.push(hors(px, py, p)); sommet(n, p, 18.125, pigment(px, py)); }
+      for (let r = 0; r < lignes.length - 1; r++) for (let i = 0; i < l - 1; i++) { const a = r * l + i, b = a + 1, c = a + l, d = c + 1; if (!(dehors[a] && dehors[b] && dehors[c] && dehors[d])) n.i.push(a, d, b, a, c, d); }
+      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+    };
+    // De jour et de nuit, le ciel mouillé est gris : mêmes reflets, sans l'or du couchant.
+    const ton = c => { const q = pigmentAffiche(c.map(v => Math.max(0, Math.min(226, v)))); if (dore) return q; const g = .30 * q[0] + .55 * q[1] + .15 * q[2]; return [g * .62, g * .62, g * .62]; };
     const colline = () => {
       const n = lot(), colonnes = 420, etages = 7;
       for (let i = 0; i <= colonnes; i++) {
         const angle = -1.15 + 2.3 * i / colonnes, d = 118 + 10 * bruit(angle * 5, 2.2);
-        const px = 836 + (vallee ? 1492 : FOCALE) * angle;
-        const crete = (vallee ? 11.5 + 4.2 * bruit(angle * 3.1, 9.4) - 3.4 * Math.exp(-(((px - 1500) / 90) ** 2)) : 39 - 13.5 * lisser(930, 1130, px) + 2.5 * lisser(1290, 1400, px)) + 1.2 * (bruit(angle * 23, 7.1) - .5) + 1.1 * (bruit(angle * 60, 3.3) - .5) + 1.5 * (bruit(angle * 150, 1.7) - .5);
+        const px = 836 + FOCALE * angle;
+        const crete = (39 - 13.5 * lisser(930, 1130, px) + 2.5 * lisser(1290, 1400, px)) + 1.2 * (bruit(angle * 23, 7.1) - .5) + 1.1 * (bruit(angle * 60, 3.3) - .5) + 1.5 * (bruit(angle * 150, 1.7) - .5);
         for (let j = 0; j <= etages; j++) {
-          const t = j / etages, recul = d + t * 26, [x, , z] = vallee ? [5.507 - .9637 * recul + .2669 * recul * angle, 0, 2.073 - .2669 * recul - .9637 * recul * angle] : versMonde([recul, recul * angle]);
-          const f = bruit(angle * 60, t * 9), brume = vallee ? .04 + .06 * t : lisser(1060, 1250, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ((vallee ? [.150, .098, .040] : [.150, .104, .062])[k] * (.50 + .55 * f + .25 * t)));
+          const t = j / etages, recul = d + t * 26, [x, , z] = versMonde([recul, recul * angle]);
+          const f = bruit(angle * 60, t * 9), brume = lisser(1060, 1250, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ([.150, .104, .062][k] * (.50 + .55 * f + .25 * t)));
           sommet(n, [x, -1 + crete * t, z], 14.125, c);
           const q = n.s.length - 13; n.s[q + 3] = .95; n.s[q + 4] = .10; n.s[q + 5] = .28;
         }
@@ -911,38 +942,58 @@
       for (let i = 0; i < colonnes; i++) for (let j = 0; j < etages; j++) { const a = i * (etages + 1) + j, b = a + etages + 1; n.i.push(a, a + 1, b + 1, a, b + 1, b, a, b + 1, a + 1, a, b, b + 1); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
-    // Miroir de la chaussée trempée, calculé pour la caméra fixe de Conditions (cameraPresentation). La maquette montre un
-    // bitume gris et sombre, des voiles pâles étirés vers l'observateur et quelques coulées d'or brisées en tirets.
-    const bosse = (c, l, v) => Math.exp(-(((v - c) / l) ** 2));
-    const miroir = () => {
-      const n = lot(), px0 = 620, pas = 4, l = 293, dehors = [], lignes = [];
-      for (let py = 492; py < 960;) { lignes.push(py); py += py < 530 ? 1 : py < 800 ? 2 : 3; }
-      for (const py of lignes) for (let i = 0; i < l; i++) {
-        const px = px0 + i * pas, u = (px - 836) / 1492, loin = 1.014 / Math.tan(Math.atan((py - 470.5) / 1492) + .030);
-        const p = [7.72 + loin * (-.99457 + .1041 * u), .0018, 2.906 + loin * (-.1041 - .99457 * u)], axe = section(p[0]);
-        const d = (p[0] - axe.x) * axe.nx + (p[2] - axe.z) * axe.nz;
-        // Les roues et le museau, renversés, coupent le ciel ; la dérive rouge y laisse deux taches.
-        const roues = Math.max(bosse(1165, 58, px) * bosse(735, 85, py), bosse(1540, 62, px) * bosse(725, 80, py));
-        const rouge = bosse(1262, 30, px) * bosse(725, 55, py) * .8 + bosse(1350, 62, px) * bosse(768, 24, py);
-        const voile = lisser(.30, .74, bruit(px * .013 + 1.3, py * .016 + 4.7) * .6 + bruit(px * .06 - 7.7, py * .05 + 2.1) * .4) * (1 - .85 * roues) * (1 - .55 * lisser(820, 940, py));
-        const coulees = bosse(1352, 40, px) * (.35 + .65 * lisser(640, 690, py)) * (1 - .75 * lisser(800, 930, py)) + .95 * bosse(1466, 32, px) * (1 - lisser(730, 800, py))
-          + .75 * bosse(996, 34, px) * (1 - lisser(700, 800, py)) + .55 * bosse(1215, 12, px) * bosse(740, 60, py) + .5 * bosse(1628, 30, px) * (1 - lisser(740, 860, py)) + .055 * (1 - roues);
-        // Tirets : larges de six à quinze pixels, hauts de deux ou trois, serrés au loin.
-        const q = 12 * Math.sqrt(py - 425), tiret = bruit(px * .105 + 9.2, q - 3.3) * .55 + bruit(px * .23 - 1.9, q * 1.4 + 6.4) * .45;
-        const or = coulees * (lisser(.54, .84, tiret) * 1.15 + .07 * lisser(.35, .75, tiret)) * (1 - .6 * roues), grain = .80 + .40 * bruit(px * .31, py * .41);
-        dehors.push(d < -4.02 || d > 4.02 + ELARGI);
-        // De jour et de nuit, le ciel mouillé est gris : éclats blancs, bitume neutre.
-        if (!dore) { sommet(n, p, 18.125, [1, .5, .5].map((k, c) => (.036 + .17 * voile) * grain * (1 - .6 * rouge * (c ? 1 : 0)) + 3.6 * or)); continue; }
-        sommet(n, p, 18.125, [(.030 + .150 * voile) * grain + 7.0 * or + .34 * rouge * voile, (.046 + .205 * voile) * grain * (1 - .6 * rouge) + 4.6 * or * (1 - .7 * rouge), (.056 + .235 * voile) * grain * (1 - .6 * rouge) + 1.9 * or * (1 - .7 * rouge)]);
-      }
-      for (let r = 0; r < lignes.length - 1; r++) for (let i = 0; i < l - 1; i++) { const a = r * l + i, b = a + 1, c = a + l, d = c + 1;
-        if (!(dehors[a] && dehors[b] && dehors[c] && dehors[d])) n.i.push(a, d, b, a, c, d); }
+    // Conditions : versant lointain puis rideau d'arbres dans la brume, dessinés au pixel de la maquette 04.
+    const ecranBoise = (ligne, d, x0, x1, pas, etages, relief, teinte) => {
+      const n = lot(), l = Math.round((x1 - x0) / pas) + 1;
+      for (let i = 0; i < l; i++) { const px = x0 + i * pas, lisse = suivre(ligne, px), haut = lisse - relief * (bruit(px * .055, d) - .5) - relief * .8 * (bruit(px * .16, d + 3) - .5) - relief * .55 * (bruit(px * .42, d + 7) - .5);
+        for (let j = 0; j <= etages; j++) { const py = haut + (441 - haut) * j / etages, c = teinte(px, py, Math.max(0, (py - lisse) / (441 - lisse))); sommet(n, pointConditions(px, py, d), 18.125, dore ? ton(c) : [.62, .80, .50].map(v => v * pigmentAffiche(c)[1])); } }
+      for (let i = 0; i < l - 1; i++) for (let j = 0; j < etages; j++) { const a = i * (etages + 1) + j, b = a + etages + 1; n.i.push(a, a + 1, b + 1, a, b + 1, b, a, b + 1, a + 1, a, b, b + 1); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
-    // Le trait blanc repasse au-dessus du miroir.
-    const trait = signe => bande([3.96 * signe, 4.08 * signe].sort((a, b) => a - b), .0036, 18.125, p => [.30, .27, .25].map(v => v * (.62 + .38 * bruit(p[0] * 2.3, p[2] * 2.3))));
+    const versant = () => ecranBoise(CRETE_CONDITIONS, 160, 880, 1720, 2.6, 16, 9, (px, py, t) => {
+      const f = .88 + .24 * bruit(px * .09, py * .16), or = Math.exp(-(((px - 1505) / 95) ** 2)) * (1 - lisser(.05, .55, t));
+      return [[92, 118, 92], [58, 76, 66], [44, 60, 54]].map((c, k) => (c[0] + (c[1] - c[0]) * lisser(0, .34, t) + (c[2] - c[1]) * lisser(.42, .95, t)) * f + or * [85, 45, 4][k]);
+    });
+    const rideau = () => ecranBoise(RIDEAU_CONDITIONS, 112, 880, 1720, 1.9, 44, 22, (px, py, t) => {
+      const f = .78 + .30 * bruit(px * .05, py * .07) + .22 * bruit(px * .21, py * .26), or = lisser(.62, .80, bruit(px * .13 + 4, py * .17) * .6 + bruit(px * .33, py * .4) * .4) * (1 - .6 * t);
+      return [[62, 92], [44, 70], [32, 57]].map((c, k) => (c[0] + (c[1] - c[0]) * lisser(.15, .95, t)) * f + or * [46, 24, 2][k]);
+    });
+    // Chaussée trempée de Conditions, peinte au pixel pour sa caméra fixe : le ciel, la voiture et les roues y sont renversés.
+    const miroir = () => maille((px, py) => {
+      const x = px + (bruit(px * .045, py * .21) - .5) * 24 + (bruit(px * .13 + 5, py * .6) - .5) * 9, y = py + (bruit(px * .028 + 7, py * .14) - .5) * 12;
+      const u = Math.max(0, Math.min(17.999, (x - 940) / 40)), v = Math.max(0, Math.min(18.999, (y - 484) / 24)), i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+      const A = TEINTES_MOUILLE[j][i], B2 = TEINTES_MOUILLE[j][i + 1], C = TEINTES_MOUILLE[j + 1][i], D = TEINTES_MOUILLE[j + 1][i + 1];
+      const c = [0, 1, 2, 3].map(k => (A[k] * (1 - fu) + B2[k] * fu) * (1 - fv) + (C[k] * (1 - fu) + D[k] * fu) * fv);
+      // Bords nets de la maquette : capot rouge renversé, flanc rouge, soleils, filets d'or au ras des pneus.
+      const oblique = py - .10 * (px - 1340), rouge = lisser(1262, 1318, x) * (1 - lisser(1378, 1402, x)) * lisser(722, 732, y - .10 * (x - 1340)) * (1 - lisser(758, 766, y)) * .75
+        + lisser(1063, 1069, x) * (1 - lisser(1086, 1094, x)) * lisser(640, 656, y) * (1 - lisser(738, 752, y)) * .55;
+      const soleil = 1.1 * bosse(1356, 24, x) * bosse(683, 13, y) + .95 * bosse(1483, 17, x) * bosse(711, 23, y) + .9 * bosse(1350, 25, x) * bosse(782, 18, y) + .40 * bosse(1347, 20, x) * bosse(838, 12, y)
+        + .55 * bosse(1206, 4, x) * bosse(715, 34, y) + .40 * bosse(1123, 3, x) * bosse(690, 32, y) + .50 * bosse(1621, 5, x) * bosse(702, 34, y) + .60 * bosse(993, 9, x) * lisser(560, 600, y) * (1 - lisser(700, 790, y));
+      for (let k = 0; k < 3; k++) c[k] += ([168, 42, 32][k] - c[k]) * Math.min(1, rouge);
+      const strie = bruit(px * .021, oblique * .34), fin = bruit(px * .07 + 3, oblique * .9), grain = .80 + .26 * strie + .14 * fin, loin = lisser(660, 760, py), net = 1 - lisser(850, 905, py);
+      const g = Math.max(goutte(px + py * .3, py, 6.2, 4.2, 3) * (1 - loin * .7), goutte(px - py * .2, py, 10.5, 7.2, 11) * loin) * (.45 + .55 * net);
+      const raie = lisser(.70, .86, strie * .55 + bruit(px * .012 + 8, oblique * .55) * .45) * .55, e = c[3] * (.35 + .65 * lisser(25, 80, c[3])) * (1.5 * g + raie);
+      const bas = 1 + .40 * lisser(800, 900, py) * lisser(1440, 1600, px);
+      return ton([0, 1, 2].map(k => c[k] * grain * bas + e * [1.12, .92, .62][k] + soleil * (1.25 * lisser(.36, .70, strie * .5 + fin * .5) + .9 * g) * [50, 58, 40][k]));
+    }, (px, py, p) => { if (px < 905 && py < 716 || px < 762 + 1.555 * (py - 731) && py < 846) return true; const q = versCamera(p[0], p[2]); return dansDroite(q) > -.02 || q[0] > profondeur(BORDURE, 836 + FOCALE * q[1] / q[0]) - .05; }, .0018, 690, 1790, 2.7, 500, 960, py => py < 560 ? 1 : 1.8);
+    // Bord gauche de Conditions : ligne blanche, bitume, vibreur à bandes larges, terre et herbe, relevés sur la maquette 04.
+    const bordConditions = () => maille((px, py) => {
+      const t = py - 731, b = py - .04 * (px - 620) + (bruit(px * .11, 3.3) - .5) * 1.6, tr = (bruit(px * .16, py * .16) - .5) * 2.4;
+      const strie = bruit(px * .035, py * .42), fin = bruit(px * .19 + 9, py * .33), fente = lisser(.66, .78, bruit(px * .048 + 2, py * .25 + 5) * .6 + fin * .4);
+      const dans = (g, d) => lisser(g - 1.2, g + 1.2, px + tr) * (1 - lisser(d - 1.2, d + 1.2, px + tr));
+      let c = [70, 53, 46].map(v => v * (.72 + .5 * strie));
+      const poser = (teinte, f) => { for (let k = 0; k < 3; k++) c[k] += (teinte[k] - c[k]) * f; };
+      poser([176, 141, 128].map(v => v * (.86 + .22 * strie) * (1 - .42 * fente)), dans(732 + 1.43 * t, 770 + 1.555 * t));
+      const peint = dans(588 + t, 705 + 1.33 * t), blanc = lisser(732, 733, b) * (1 - lisser(758.4, 760, b)) + lisser(800, 801.6, b);
+      poser(blanc > .5 ? [158, 122, 106].map(v => v * (.80 + .30 * strie) * (1 - .50 * fente) * (py < 760 ? .86 : 1)) : [122, 40, 24].map(v => v * (.72 + .42 * strie) * (1 - .30 * fente)), peint);
+      poser([36, 26, 16], peint * Math.max(bosse(759.2, 1, b), bosse(800.8, 1, b)) * .55);
+      const terre = 1 - lisser(584 + t, 592 + t, px + tr * 3); poser([70, 58, 20].map(v => v * (.55 + .8 * strie)), terre);
+      const e = mouillee ? goutte(px, py, 10, 6.4, 5) * (1 - terre) * (peint > .5 ? .30 + .9 * bosse(26, 9, px - 705 - 1.33 * t + 40) : .5) : 0;
+      return ton(c.map((v, k) => v + e * [150, 105, 66][k]));
+    }, (px, py) => px > 782 + 1.555 * (py - 731), .0030, 330, 926, 1.75, 712, 842, () => 1.2);
+    if (vallee && pieces) return [bord(-1), bord(1), versant(), rideau(), ouverte(), droite(), talusFond(), bordConditions(), ...(mouillee ? [miroir()] : [])];
     if (accueil && pieces) return [bord(-1), bord(1), colline(), ouverte(), ilot(), droite(), talusFond()];
-    return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(vallee && mouillee ? [miroir(), trait(-1), trait(1)] : [])];
+    return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(vallee && mouillee ? [miroir()] : [])];
   }
   // Proposition pure pour l'intégrateur : elle ne change jamais l'atmosphère
   // de la course, la pluie, le mouillé ou les conditions choisies par le joueur.
@@ -959,5 +1010,5 @@
       outdoorZones: [{ x: 0, z: -30, w: 340, d: 340 }]
     };
   }
-  B.ferroviewDecor = { construire, nappes, surChaussee, elargirObjets, foretVallee, branches, boiser, get affleurements() { return affleurements || []; }, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
+  B.ferroviewDecor = { construire, nappes, surChaussee, vueConditions: VUE_CONDITIONS, solConditions, branches, boiser, get affleurements() { return affleurements || []; }, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
 })(globalThis.BITUME = globalThis.BITUME || {});
