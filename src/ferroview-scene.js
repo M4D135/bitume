@@ -792,6 +792,20 @@
                   o.p = [o.p[0] - .33, pied + .004 + (o.p[1] - pied) * .78, etatVoiture.p[2] + cote * (.272 + (loin(o) - .32) * .78)]; o.s = o.s.map(v => v * .78);
                 }
               }
+              // Train arrière de la maquette : roues de 74 cm, plus écartées, essieu avancé d'un tiers de mètre. Les pièces qui s'y
+              // rattachent avancent avec lui ; la ligne haute d'échappement, invisible sur le modèle, n'est pas posée.
+              for (const o of voiture) {
+                if (/bitume-(quille|fleche)$/.test(o.shape)) { o.sousCapot = true; continue; }
+                // La roue avant droite est un peu plus écartée et plus étroite sur l'image.
+                if (/(pneu|jante|rayons|moyeu-roue|poussiere)/.test(o.shape) && o.p[0] - etatVoiture.p[0] > 1.2 && o.p[2] - etatVoiture.p[2] < -.6) { o.p = [o.p[0], o.p[1], o.p[2] - .055]; o.s = [o.s[0], o.s[1] * .88, o.s[2]]; }
+                const nom = String(o.shape), x = o.p[0] - etatVoiture.p[0], y = o.p[1] - etatVoiture.p[1], z = o.p[2] - etatVoiture.p[2];
+                if (/robe-aile|robe-capot/.test(nom) || x > -1) { if (/turbos|echappements-hauts/.test(nom)) o.sousCapot = true; continue; }
+                if (/echappements-(hauts|interieurs|levres)/.test(nom)) { o.sousCapot = true; continue; }
+                if (/(pneu|jante|rayons|moyeu-roue|poussiere|valve)/.test(nom) && Math.abs(z) > .6) {
+                  o.p = [etatVoiture.p[0] - 1.02 + (x + 1.35) * .90, etatVoiture.p[1] + y * .90, etatVoiture.p[2] + Math.sign(z) * (.885 + (Math.abs(z) - .81) * .846)];
+                  o.s = /valve/.test(nom) ? o.s.map(v => v * .9) : [o.s[0] * .90, o.s[1] * .846, o.s[2] * .90];
+                } else o.p = [o.p[0] + .33, o.p[1], o.p[2]];
+              }
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
               for (const o of voiture) {
                 const nom = String(o.shape), avance = o.p[0] - etatVoiture.p[0], haut = o.p[1] - etatVoiture.p[1];
@@ -800,13 +814,13 @@
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
                 if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
-                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 17; o.color = [.068, .064, .064]; }
-                if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.120, .112, .108]; }
-                if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17; o.color = [.46, .42, .38]; }
+                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 17; o.color = [.034, .031, .029]; }
+                if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.052, .046, .042]; }
+                if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17; o.color = [.13, .115, .10]; }
                 if (/bitume-robe-arceau/.test(nom)) { o.mat = 17; o.color = [.105, .095, .088]; }   // chrome sombre
                 if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; o.s = [o.s[0], o.s[1], o.s[2] * .945]; }   // plancher sombre, il ne dépasse que de deux doigts
                 if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.78, .066, .022];
-                if (/robe-aile-claire/.test(nom)) o.color = [.56, .46, .40];   // volets inclinés vers la caméra : le blanc de caisse y brûlait
+                if (/robe-aile-claire/.test(nom)) o.color = [.27, .205, .175];   // volets inclinés vers la caméra : le blanc de caisse y brûlait
                 if (/robe-trappes$/.test(nom)) o.color = [.48, .49, .47];
                   // face au soleil rasant, le rouge de caisse virait au rose
                 // Saute-vent bas et tendu de la maquette : le verre et son jonc s'abaissent ensemble, le pied reste posé sur la coque.
@@ -822,10 +836,10 @@
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
               if (o.vernisFerroview) {
-                o.pigmentSec ||= /(aileron|derives)-avant/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
-                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
+                o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.88, .74, .68] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
+                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
-                else { o.mat = !pluvieux && /(aileron|derives)-avant/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : 1.04)); }
+                else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : 1.04)); }
               }
               if (!o.sousCapot && !/^bitume-(bague-pneu|pilote-|siege-(stries|coutures)|harnais)/.test(String(o.shape))) liste.push(o);
             }

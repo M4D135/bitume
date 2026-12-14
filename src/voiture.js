@@ -436,8 +436,12 @@
     { x: .95, y0: .28, y1: .725, l: .30, n: 3.8 }, { x: .44, y0: .28, y1: .745, l: .298, n: 3.8 },
     { x: .35, y0: .35, y1: .84, l: .285, n: 3.6 }];
   const OUVERTURE = { de: POSTE_126CK.ouvertureAvant, a: POSTE_126CK.ouvertureArriere, angle: 1.35 }, OUVERTURE_ROBE = { de: .74, a: POSTE_126CK.ouvertureArriere, angle: 1.35 };
-  // Robe d'exposition : même goutte, abaissée autour du poste comme sur les maquettes 01 et 04 ; le museau ne change pas.
-  const S_GOUTTE_ROBE = S_GOUTTE.map(c => ({ ...c, y1: ({ 1.55: .572, 1.40: .618, 1.30: .634, .95: .662, .44: .690, .35: .790 })[c.x] ?? c.y1 }));
+  // Robe d'exposition : coque des maquettes 01 et 04, stations relevées sur l'image. Nez carré plus court, capot qui plonge dès
+  // le saute-vent, flancs droits jusqu'au plancher.
+  const S_GOUTTE_ROBE = [{ x: 2.172, y0: .132, y1: .158, l: .050, n: 2.6 }, { x: 2.166, y0: .118, y1: .172, l: .082, n: 2.8 }, { x: 2.150, y0: .108, y1: .186, l: .104, n: 3.0 },
+    { x: 2.120, y0: .102, y1: .204, l: .120, n: 3.1 }, { x: 2.00, y0: .100, y1: .276, l: .146, n: 3.2 }, { x: 1.80, y0: .100, y1: .392, l: .182, n: 3.1 }, { x: 1.55, y0: .105, y1: .505, l: .224, n: 3.1 },
+    { x: 1.30, y0: .115, y1: .578, l: .255, n: 3.2 }, { x: 1.10, y0: .125, y1: .616, l: .272, n: 3.3 }, { x: .95, y0: .130, y1: .645, l: .285, n: 3.5 },
+    { x: .44, y0: .200, y1: .690, l: .298, n: 3.7 }, { x: .35, y0: .350, y1: .790, l: .285, n: 3.6 }];
   // Capot moteur (mission, lot 4) : sections finales d'une seule peau lisse, de derrière l'arceau (x .32)
   // jusqu'aux tuyères. Le capot n'est pas dans CAISSE_LARGE : ces largeurs sont finales, sans étirement.
   const S_MOTEUR = [{ x: .24, y0: .40, y1: .862, l: .205, n: 3.0 }, { x: -.10, y0: .40, y1: .815, l: .215, n: 2.9 },
@@ -583,21 +587,23 @@
   // Pontons en caisson de la maquette 01, réservés à la robe d'exposition : flanc plan jusqu'au plancher, arête arrondie,
   // arrière incliné, bouche avant ouverte sur un fond sombre. Cotes relevées sur l'image, dans le repère de la voiture.
   {
-    const BAS = .112, HAUT = .462, FLANC = .822, RAYON = .050, DEDANS = .24, AVANT = .925, peau = [], bouche = [];
+    const BAS = .112, HAUT = .462, FLANC = .822, RAYON = .050, DEDANS = .24, AVANT = 1.225, peau = [], bouche = [];
     const coupe = retrait => { const pts = [[DEDANS, HAUT - retrait]], h = HAUT - retrait, l = FLANC - retrait, rayon = Math.max(.012, RAYON - retrait);
       for (let i = 1; i <= 5; i++) pts.push([DEDANS + (l - rayon - DEDANS) * i / 5, h]);
       for (let i = 1; i <= 8; i++) { const a = Math.PI / 2 * i / 8; pts.push([l - rayon + rayon * Math.sin(a), h - rayon + rayon * Math.cos(a)]); }
       for (let i = 1; i <= 7; i++) pts.push([l, h - rayon + (BAS - h + rayon) * i / 7]); return pts; };
     const arriere = y => -.40 - .75 * (HAUT - y), rangs = [];
+    // Devant, l'épaule du ponton se resserre vers la coque pour passer à l'intérieur de la roue.
+    const serre = (x, z) => { const t = Math.min(1, Math.max(0, (x - .66) / .34)); return z <= DEDANS ? z : DEDANS + (z - DEDANS) * (1 - .40 * t * t * (3 - 2 * t)); };
     // Le dessus plonge à peine vers l'avant ; le flanc garde son aplomb.
-    for (let j = 0; j <= 16; j++) rangs.push(coupe(0).map(([z, y]) => { const a = arriere(y); return [a + (AVANT - a) * j / 16, y - (y > .40 ? .012 * (j / 16) ** 2 : 0), z]; }));
-    for (const [x, e] of [[.936, .005], [.940, .013], [.933, .021], [.800, .021]]) rangs.push(coupe(e).map(([z, y]) => [x, y - (y > .39 ? .012 : 0), z]));
+    for (let j = 0; j <= 16; j++) rangs.push(coupe(0).map(([z, y]) => { const a = arriere(y); const x = a + (AVANT - a) * j / 16; return [x, y - (y > .40 ? .012 * (j / 16) ** 2 : 0), serre(x, z)]; }));
+    for (const [x, e] of [[1.236, .005], [1.240, .013], [1.233, .021], [1.060, .021]]) rangs.push(coupe(e).map(([z, y]) => [x, y - (y > .39 ? .012 : 0), serre(x, z)]));
     const poser = (dest, a, b, c, d) => dest.push([a, c, b], [a, d, c]);
     for (let j = 0; j < rangs.length - 1; j++) for (let i = 0; i < rangs[j].length - 1; i++) poser(peau, rangs[j][i], rangs[j + 1][i], rangs[j + 1][i + 1], rangs[j][i + 1]);
     // Fond arrière dans le plan incliné, puis cloison sombre au fond de la bouche.
     const dos = rangs[0], coin = [arriere(BAS), BAS, DEDANS];
     for (let i = 0; i < dos.length - 1; i++) peau.push([coin, dos[i + 1], dos[i]]);
-    const cloison = coupe(.021).map(([z, y]) => [.802, y - (y > .39 ? .012 : 0), z]), pied = [.802, BAS, DEDANS];
+    const cloison = coupe(.021).map(([z, y]) => [1.062, y - (y > .39 ? .012 : 0), serre(1.062, z)]), pied = [1.062, BAS, DEDANS];
     for (let i = 0; i < cloison.length - 1; i++) bouche.push([pied, cloison[i], cloison[i + 1]]);
     const lisse = deuxCotes(C.lisser(peau, 38)), [vive, claire] = couperPeau(lisse, p => p[0] + .06 + .68 * (HAUT - p[1]));
     forme('robe-caisson-claire', claire); forme('robe-caisson-vive', vive); forme('robe-caisson-bouche', deuxCotes(C.lisser(bouche, 38)));
@@ -619,12 +625,11 @@
     // Robe d'exposition des maquettes : museau et flancs de cockpit clairs, capot de nez vif. La même peau, coupée
     // net selon deux plans penchés ; aucune surface n'est doublée.
     // Son ouverture est courte et reculée, comme sur les maquettes 01 et 04 : le capot rouge se prolonge jusqu'au saute-vent.
-    const peauRobe = creuserCellule(C.carene(S_GOUTTE_ROBE, { cotes: 28, pas: 5, ouverture: OUVERTURE_ROBE }),
-      [[0, .39, 1], [0, 1.35, -1], [1, .105, 1], [1, .46, -1], [2, -.25, 1], [2, .25, -1]]);
+    const peauRobe = C.carene(S_GOUTTE_ROBE, { cotes: 36, pas: 5, ouverture: OUVERTURE_ROBE });
     forme('robe-goutte-dedans', peauRobe.map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]));
     const [dosPoste, coqueRobe] = couperPeau(peauRobe, p => Math.max(p[0] - .478, .655 - p[1])); // encadrement noir de l'appuie-tête
     forme('robe-poste', dosPoste);
-    { const [reste, museau] = couperPeau(coqueRobe, p => p[0] - 1.74 + .42 * (p[1] - .45)), [flancs, capot] = couperPeau(reste, p => p[0] - .95 + 1.9 * Math.max(0, p[1] - .55));
+    { const [reste, museau] = couperPeau(coqueRobe, p => { const t = Math.min(1, Math.max(0, (Math.abs(p[2]) - .02) / .17)); return p[0] - 1.604 - .108 * t * t * (3 - 2 * t); }), [flancs, capot] = couperPeau(reste, p => p[0] - .95 + 1.9 * Math.max(0, p[1] - .55));
       forme('robe-goutte-claire', [...museau, ...flancs]); forme('robe-goutte-vive', capot); }
     // La doublure suit toute la vraie peau. Les anciennes cloisons en éventail fermaient la cavité
     // au niveau du ventre ; une peau intérieure complète les remplace sans trou vu depuis le siège.
@@ -982,8 +987,8 @@
     // Aileron de la robe d'exposition, relevé sur les maquettes 01 et 04 : plus avancé, plus bas et plus étroit que celui de
     // course, deux volets clairs, une lèvre rouge au bord d'attaque, un ventre sombre, des dérives longues et deux mâts noirs.
     {
-      const bandeZ = (ligne, l) => { const f = []; for (let i = 0; i < ligne.length - 1; i++) for (let k = 0; k < 8; k++) {
-        const [a, b] = [ligne[i], ligne[i + 1]], z0 = -l + 2 * l * k / 8, z1 = z0 + 2 * l / 8, A = [...a, z0], B1 = [...b, z0], C1 = [...b, z1], D1 = [...a, z1];
+      const bandeZ = (ligne, l, de = -l) => { const f = []; for (let i = 0; i < ligne.length - 1; i++) for (let k = 0; k < 8; k++) {
+        const [a, b] = [ligne[i], ligne[i + 1]], z0 = de + (l - de) * k / 8, z1 = z0 + (l - de) / 8, A = [...a, z0], B1 = [...b, z0], C1 = [...b, z1], D1 = [...a, z1];
         f.push([A, C1, D1], [A, B1, C1]); } return C.lisser(f, 40); };
       const L_AILE = .512, levre = [], centre = [-1.520, .900];
       for (let i = 0; i <= 10; i++) { const t = -Math.PI * .56 + Math.PI * 1.08 * i / 10; levre.push([centre[0] + .024 * Math.cos(t), centre[1] + .0215 * Math.sin(t)]); }
@@ -994,6 +999,17 @@
       forme('robe-aile-sombre', bandeZ([[-1.815, .961], [-1.79, .900], [-1.74, .850], [-1.66, .834], [-1.58, .848], bas], L_AILE)
         .concat(bandeZ([[-2.105, 1.084], [-2.05, 1.036], [-1.98, 1.004], [-1.90, .976], [-1.838, .974]], L_AILE),
           deuxCotes(plaque([[-1.50, .30], [-1.33, .34], [-1.54, .862], [-1.73, .862]], .047, .063))));
+      // Aileron avant : deux lames droites à 45° qui entrent dans le nez, dérives en voile entre la pointe et les roues.
+      // Comme sur la maquette, une fente sombre les sépare et la moitié droite, vue de plus loin, va jusqu'au bord de l'image.
+      const lame = [[2.094, .121], [2.093, .129], [2.083, .137], [2.055, .152], [2.015, .181], [2.004, .184], [1.990, .172]], dessousLame = [[1.990, .172], [2.030, .140], [2.078, .108], [2.091, .112], [2.094, .121]];
+      const volet = [[2.028, .196], [2.027, .202], [2.018, .209], [1.990, .222], [1.955, .250], [1.943, .255], [1.930, .246]], dessousVolet = [[1.930, .246], [1.972, .210], [2.010, .187], [2.024, .189], [2.028, .196]];
+      const BORD_D = .835, poserLame = (ligne, dedans) => bandeZ(ligne, .760, dedans).concat(C.miroir(bandeZ(ligne, BORD_D, dedans)));
+      forme('robe-avant-lames', poserLame(lame, .080).concat(poserLame(volet, .110)));
+      forme('robe-avant-fente', poserLame([[1.990, .172], [1.972, .205]], .100).concat(poserLame(dessousLame, .080), poserLame(dessousVolet, .110)));
+      // Déflecteur noir entre la roue et la coque.
+      forme('robe-deflecteur', deuxCotes(plaque([[.95, .125], [1.47, .125], [1.47, .400], [1.42, .436], [1.35, .452], [.95, .446]], .302, .310)));
+      const voile = (z0, z1) => plaque([[1.606, .075], [2.098, .073], [2.088, .168], [2.030, .186], [1.961, .212], [1.905, .238], [1.849, .266], [1.775, .303], [1.712, .326], [1.696, .320]], z0, z1);
+      forme('robe-avant-derives', voile(.757, .769).concat(C.miroir(voile(BORD_D - .003, BORD_D + .009))));
     }
     // Liseré d'arête en inox poli fin (r .004) sur les plaques : bord avant, arête haute, bord arrière ;
     // chemin deniché suivant les coins arrondis (le lissage du tube ne doit pas déborder — lot 2).
@@ -1397,7 +1413,7 @@
   // formes calculées, posées à moins d'un millimètre de la surface ; seule la voiture des menus les porte.
   {
     const points = f => f.tri.map(t => [0, 1, 2].map(i => t[i].map((v, k) => v * f.taille[k] + f.centre[k])));
-    const g = C.profil(S_GOUTTE), joints = [], anneau = (x, de, a) => {
+    const g = C.profil(S_GOUTTE_ROBE), joints = [], anneau = (x, de, a) => {
       const chemin = [];
       for (let i = 0; i <= 28; i++) {
         const angle = de + (a - de) * i / 28; let q = C.pointSection(g(x(0)), angle);
@@ -1406,10 +1422,10 @@
       }
       joints.push(...C.tube(chemin, .0009, { cotes: 5, pas: 1 }));
     };
-    anneau(() => 2.07, -.35, Math.PI + .35);
-    anneau(y => 1.74 - .42 * (y - .45), -.35, Math.PI + .35);
+    anneau(() => 1.95, -.35, Math.PI + .35);
+    anneau(y => 1.78 - .12 * (y - .20), -.35, Math.PI + .35);
     for (const angle of [.10, Math.PI - .10]) joints.push(...C.tube(Array.from({ length: 12 }, (_, i) => {
-      const q = C.pointSection(g(1.36 + .70 * i / 11), angle); return [q[0], q[1], largeZ(q[2])];
+      const q = C.pointSection(g(1.10 + .84 * i / 11), angle); return [q[0], q[1], largeZ(q[2])];
     }), .0008, { cotes: 5, pas: 1 }));
     forme('robe-joints', joints);
     // Éclats tirés selon l'aire des faces, d'une suite fixe : la même voiture à chaque ouverture.
@@ -1433,7 +1449,7 @@
       }
       return sortie;
     };
-    forme('robe-eclats', [['robe-goutte-claire', 900], ['robe-goutte-vive', 420], ['aileron-avant', 900], ['derives-avant', 320], ['robe-caisson-claire', 320], ['robe-aile-claire', 160]]
+    forme('robe-eclats', [['robe-goutte-claire', 900], ['robe-goutte-vive', 420], ['robe-avant-lames', 900], ['robe-avant-derives', 320], ['robe-caisson-claire', 320], ['robe-aile-claire', 160]]
       .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
     for (const essieu of ['av', 'ar']) {
       const pneu = ROUES_FORMES[essieu].slicks[0], demi = pneu.taille.map(v => v / 2 + .002);
@@ -1496,9 +1512,12 @@
     L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
     // Aile avant bi-plan en carbone verni entrant dans les flancs, dérives vernies de la caisse et
     // liseré d'arête haute en inox poli (détail de quelques millimètres, niveau complet seul).
-    Moy(L('aileron-avant', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE));
-    Moy(L('derives-avant', EMAIL_CAISSE, robe ? email2 : email1));
-    L('derives-liseres', robe ? EMAIL_CAISSE : INOX_POLI, robe ? email2 : TEINTE_POLI);
+    if (robe) { Moy(L('robe-avant-lames', EMAIL_CAISSE, email2)); Moy(L('robe-avant-derives', EMAIL_CAISSE, email2)); L('robe-avant-fente', MAT, [.030, .024, .020]); L('robe-deflecteur', MAT, [.040, .035, .031]); }
+    else {
+      Moy(L('aileron-avant', CARBONE_VERNI, CARBONE));
+      Moy(L('derives-avant', EMAIL_CAISSE, email1));
+      L('derives-liseres', INOX_POLI, TEINTE_POLI);
+    }
     L('etriers-freins', robe ? MAT : LAQUE, robe ? [.05, .048, .045] : [.76, .09, .07]);
     // Cuve, coque, jonc et saute-vent sont identiques depuis le siège et depuis l'extérieur.
     Moy(L('cuve', METAL_MAT, [.27, .28, .29]));
