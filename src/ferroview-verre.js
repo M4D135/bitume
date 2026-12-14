@@ -5,7 +5,7 @@
 (function (B) {
   'use strict';
   const POINTS = 224, SEPARATEURS = 6, FENETRES = 4, POINTS_FENETRE = 40, FLOU = 4, FEUX = 8;
-  const GENRES = Object.freeze({ ruban: 0, barre: 1, choisi: 2, pied: 3, rail: 4, plein: 5, tranche: 6, corps: 7, dessous: 8, cartouche: 9, trait: 10, liane: 11, allume: 12, creux: 13, filet: 14, coulee: 15, anneau: 16, gomme: 17 });
+  const GENRES = Object.freeze({ ruban: 0, barre: 1, choisi: 2, pied: 3, rail: 4, plein: 5, tranche: 6, corps: 7, dessous: 8, cartouche: 9, trait: 10, liane: 11, allume: 12, creux: 13, filet: 14, coulee: 15, anneau: 16, gomme: 17, voile: 18 });
   const SOMMET = `#version 300 es
 in vec2 a; uniform vec4 uBoite; uniform vec2 uEcran; out vec2 p;
 void main(){ p = mix(uBoite.xy, uBoite.zw, a); gl_Position = vec4(p.x / uEcran.x * 2. - 1., 1. - p.y / uEcran.y * 2., 0., 1.); }`;
@@ -87,11 +87,25 @@ void main() {
   const vec2 LUMIERE = vec2(-.50, -.866);
   float haut = max(dot(n, LUMIERE), 0.), bas = max(dot(n, vec2(.42, .907)), 0.);
   vec3 c; float a = couvre;
+  if (uGenre == ${GENRES.voile}) {   // ombre du sous-bois derrière les commandes : pleine au bord, éteinte avant la route
+    sortie = vec4(0., 0., 0., uTon.x * (1. - smoothstep(uTon.y, 1., u.x)) * (1. - smoothstep(uTon.z, 1., u.y)) * (1. - trou)); return;
+  }
   if (uGenre == ${GENRES.gomme}) {   // galbe des pneus de la Pause : jour sur le dessus, ombre au pied et sur le flanc
     float dans = dedans / s, pied = smoothstep(.06, .96, u.y), flanc = smoothstep(.60, .92, u.x);
     float jour = exp(-pow((u.y - .085) / .105, 2.)) * (1. - .8 * flanc) * smoothstep(.02, .20, u.x) + .55 * exp(-dans / 9.) * haut * haut;
-    float noir = clamp(.10 + .60 * pied + .26 * flanc * (1. - .4 * pied), 0., .88);
+    float noir = clamp(.04 + .50 * pied + .10 * flanc * (1. - .4 * pied), 0., .80);
     c = vec3(.46, .385, .345) * jour * .62 + vec3(.62, .42, .26) * exp(-dans / 2.2) * (.10 + .30 * haut) + grain(p) * .03;
+    // Perles d'eau (ou de givre) : une goutte par case, posée au hasard, un éclat en haut à gauche et son ombre dessous.
+    vec2 pas = vec2(5.4) * s, ou = floor(p / pas), alea = vec2(grain(ou * 3. + 7.), grain(ou * 5. + 31.)); float taille = grain(ou * 7. + 3.) + .5;
+    vec2 e = (p - (ou + .5 + alea * .62) * pas) / s; float r = .45 + 1.15 * taille * taille, la = step(.46 - .18 * uTon.x, grain(ou * 11. + 17.) + .5) * smoothstep(2., 7., dans) * (1. - .75 * flanc);
+    float eclat = la * exp(-dot(e + r * .30, e + r * .30) / (r * r * .30)), creux = la * exp(-dot(e - r * .45, e - r * .45) / (r * r * .6));
+    // Lumière de vitrine : la gomme déjà dessinée est relevée en tons chauds ; sur le pneu Neige, la poudre blanchit les pavés, pas les creux.
+    vec3 dessous = scene(p, 0.); float clair = dot(dessous, vec3(.2126, .7152, .0722));
+    c += dessous * vec3(.95, .74, .60) * (.55 + .75 * flanc) * (1. - .35 * pied);
+    float poudre = uTon.x * smoothstep(.055, .16, clair) * (1. - .85 * flanc) * smoothstep(-.34, .30, grain(p / (1.7 * s)) + .55 * (1. - pied) - .10);
+    c += vec3(.56, .50, .47) * poudre * (1. - .55 * pied);
+    c += mix(vec3(.62, .52, .45), vec3(.80, .74, .70), uTon.x) * eclat * (.30 + .70 * (1. - pied));
+    noir = min(.86, noir + .30 * creux);
     sortie = vec4(max(c, 0.) * couvre, noir * (1. - .8 * jour) * couvre); return;
   }
   if (uGenre == ${GENRES.dessous}) {
@@ -265,6 +279,8 @@ void main() {
         pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
         if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive && l.ambre ? 1 + l.ambre : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
       }
+      for (const [g, h, d, b, ...ton] of releve.voiles || []) pieces.push({ genre: GENRES.voile, couche: -9, ombre: 0, tranche: 3, trancheDroite: 3, ton: [...ton, 1],
+        contour: [[g, h], [d, h], [d, b], [g, b]].map(([x, y]) => [repere.x + x * repere.e, repere.y + y * repere.e]) });
       for (const q of releve.plaques || []) pieces.push({ genre: GENRES.barre, couche: q.couche, ombre: 8, tranche: 3, trancheDroite: 3, contour: arrondir(poser(q.coins), q.rayon * repere.e) });
       for (const [couche, liste, lueurs] of releve.filets || []) pieces.push({ genre: GENRES.filet, couche, ombre: 0, tranche: 3, trancheDroite: 3, feux: bruts(lueurs || []), contour: poser([...liste.map(([x, y]) => [x, y - .65]), ...liste.slice().reverse().map(([x, y]) => [x, y + .65])]) });
       for (const [choix, x, y, pas, pente, w, h, n] of releve.jauges || []) {
@@ -317,7 +333,7 @@ void main() {
     }
     if (releve) for (const f of etats.fenetres || []) {
       const aire = f.reduce((t, q, k) => { const r = f[(k + 1) % f.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0);
-      pieces.push({ genre: GENRES.gomme, couche: 9, ombre: 0, tranche: 3, trancheDroite: 3, contour: aire < 0 ? f.slice().reverse() : f });
+      pieces.push({ genre: GENRES.gomme, ton: [f.neige ? 1 : 0, 1, 1, 1], couche: 9, ombre: 0, tranche: 3, trancheDroite: 3, contour: aire < 0 ? f.slice().reverse() : f });
     }
     // Le pneu choisi se tient dans un cercle de lumière posé à plat sur la tablette.
     if (releve) for (const p of elements) if ((p.type === 'tyre' || p.type === 'pneu') && etats.selection(p)) {

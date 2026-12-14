@@ -11,7 +11,7 @@
   const PREFIXE = 'bitume-ferroview-pneu-';
   const TAU = 2 * Math.PI, RAYON = .335, DEMI_BANDE = .168, DEMI_LARGEUR = .226;
   const modeles = Object.create(null), registres = new WeakMap();
-  let formeAnneau = null;
+  let formeAnneau = null, formeJante = null;
   const borner = (x, a, b) => Math.max(a, Math.min(b, x));
   const doux = (a, b, x) => { const t = borner((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const entier = x => x - Math.floor(x);
@@ -166,6 +166,25 @@
       centre: Object.freeze(n.centre), taille: Object.freeze(n.taille), tri: n.triangles, triangles: n.triangles.length }));
   }
 
+  // Jante de présentation, commune aux quatre gommes : lèvre polie, puits sombre
+  // à deux gradins, voile et moyeu. Elle vit dans le repère du pneu (axe Y) et
+  // reste sous la lèvre de gomme ; seul le côté montré (+Y) est construit.
+  const COUPE_JANTE = Object.freeze([[.206, .1705], [.211, .1765], [.215, .1745], [.2135, .1660], [.206, .1590], [.194, .1560],
+    [.150, .1510], [.146, .1430], [.096, .1390], [.092, .1290], [.056, .1230], [.048, .1120], [.052, .0700], [.064, .0520],
+    [.090, .0500], [.096, .0440], [.096, .0220], [.104, .0180], [.104, .0012]].map(Object.freeze));
+  function jante() {
+    if (formeJante) return formeJante;
+    if (!B.carene?.lisser || !B.carene?.normaliser) throw new Error('FerroView pneus : charger carene.js avant la jante.');
+    const tour = 80, faces = [], point = ([y, r], j) => [r * Math.cos(TAU * j / tour), y, r * Math.sin(TAU * j / tour)];
+    for (let i = 0; i + 1 < COUPE_JANTE.length; i++) for (let j = 0; j < tour; j++) {
+      const a = point(COUPE_JANTE[i], j), b = point(COUPE_JANTE[i + 1], j), c = point(COUPE_JANTE[i + 1], (j + 1) % tour), d = point(COUPE_JANTE[i], (j + 1) % tour);
+      faces.push([a, b, c], [a, c, d]);
+    }
+    const n = B.carene.normaliser(B.carene.lisser(faces, 38), { lo: [-RAYON, -DEMI_LARGEUR, -RAYON], hi: [RAYON, DEMI_LARGEUR, RAYON] });
+    return (formeJante = Object.freeze({ nom: PREFIXE + 'jante', role: 'jante', centre: Object.freeze(n.centre), taille: Object.freeze(n.taille),
+      tri: n.triangles, triangles: n.triangles.length }));
+  }
+
   function enregistrer(registre = globalThis.FRender || globalThis.window?.FRender) {
     if (!registre || typeof registre.forme !== 'function') return null;
     let connus = registres.get(registre);
@@ -179,6 +198,8 @@
     }
     const cercle = anneau();
     if (!connus.has(cercle.nom)) { registre.forme(cercle.nom, cercle.tri); connus.add(cercle.nom); }
+    const roue = jante();
+    if (!connus.has(roue.nom)) { registre.forme(roue.nom, roue.tri); connus.add(roue.nom); }
     return Object.freeze(catalogue);
   }
 
@@ -191,9 +212,10 @@
     const pneus = { triangles: Object.values(parType).reduce((n, m) => n + m.triangles, 0),
       formes: Object.values(parType).reduce((n, m) => n + m.formes, 0) };
     const cercle = anneau();
-    return { parType, pneus, anneau: { triangles: cercle.triangles, formes: 1 },
-      triangles: pneus.triangles + cercle.triangles, formes: pneus.formes + 1 };
+    const roue = { triangles: jante().triangles, formes: 1 };
+    return { parType, pneus, anneau: { triangles: cercle.triangles, formes: 1 }, jante: roue,
+      triangles: pneus.triangles + cercle.triangles + roue.triangles, formes: pneus.formes + 1 + roue.formes };
   }
 
-  B.ferroviewPneus = Object.freeze({ TYPES, ROLES, PREFIXE, obtenir, anneau, enregistrer, compter });
+  B.ferroviewPneus = Object.freeze({ TYPES, ROLES, PREFIXE, obtenir, anneau, jante, enregistrer, compter });
 })(globalThis.BITUME = globalThis.BITUME || {});

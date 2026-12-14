@@ -413,12 +413,15 @@
       }
       const position = camera.pos.map((x, k) => x - f.matrice[2][k] * profondeur + f.matrice[0][k] * pose.x + f.matrice[1][k] * pose.y);
       const rendu = { p: position, s: forme.taille.map(x => x * pose.taille), r: geometrie.angles(matriceFois(f.matrice, pose.rotation)), mat: 7,
-        emissive: 0, overlay: true, outdoor: !pause, surface: 'object' };   // à la Pause, le soleil du lieu ne doit pas changer la gomme
+        emissive: 0, overlay: true, outdoor: !(pause && presentation), surface: 'object' };   // à la Pause, le soleil du lieu ne doit pas changer la gomme
       if (presentation) {
         const pigments = { flanc: [.260, .185, .145], talon: [.300, .210, .165],
-          roulement: [.560, .400, .310], paroi: [.230, .165, .130], fond: [.060, .043, .034] };   // gomme chaude et grise des maquettes, éclairée comme un objet de vitrine
+          roulement: [.560, .400, .310], paroi: [.230, .165, .130], fond: [.060, .043, .034] };
+        if (type === 'neige') Object.assign(pigments, { roulement: [1.25, 1.02, .90], paroi: [.42, .33, .28] });   // pavés poudrés de neige, comme sur la maquette
+        // gomme chaude et grise des maquettes, éclairée comme un objet de vitrine
         for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
           color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
+        liste.push({ ...rendu, shape: B.ferroviewPneus.jante().nom, mat: 18, color: [.22, .17, .14], fvJante: type });
         if (choisi) {
           const anneau = B.ferroviewPneus.anneau(), echelle = p.width / 177;
           const pied = { x: p.x - 12 * echelle, y: p.y + p.height - 32 * echelle,
@@ -603,7 +606,7 @@
           for (let k = 0; k < forme.tri.length; k += pas) { const q = appliquer(m, forme.tri[k][0].map((x, j) => x * o.s[j])), e = geometrie.projeter(q.map((x, j) => x + o.p[j]), camera, v); points.push([e[0], e[1]]); }
         }
         if (points.length < 3) continue;
-        const contour = geometrie.enveloppeConvexe(points); silhouettesPneus.set(type, { cle, contour }); sortie.push(contour);
+        const contour = geometrie.enveloppeConvexe(points); contour.neige = type === 'neige'; silhouettesPneus.set(type, { cle, contour }); sortie.push(contour);
       }
       return sortie;
     }

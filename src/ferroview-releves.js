@@ -233,7 +233,10 @@
   const ETIQUETTES_PAUSE = [[REPRENDRE + ' .fv-etiquette', 200, 273.4, 44.6, 700, -4.35, REPRENDRE], [STANDS + ' .fv-etiquette', 216, 405, 43.9, 700, -4.3, STANDS], [OPTIONS + ' .fv-etiquette', 212, 541.8, 40.7, 700, -6.3, OPTIONS]];
   const COMMANDES_PAUSE = [[REPRENDRE, [[0,290],[541,200],[516,294],[0,385]], 0, 700, 'lame'], [STANDS, [[0,440],[607,317],[575,416],[0,530]], 0, 700, 'lame'], [OPTIONS, [[0,570],[570,450],[543,541],[0,670]], 0, 700, 'lame']];
   const PNEU = n => '#pneus-stands .options > fieldset > label:nth-of-type(' + n + ')', LIBRES_PAUSE = ['#pause-options button', '#b-poste-radio', '.fv-pause-etats'];
-  const pause = tablette => ({ separees: true, tonPlaques: [1, 1.24], tonChoisi: [1, 1.05, .34], libres: LIBRES_PAUSE, lames: lamesPause(tablette),
+  // La forêt de la maquette 05 est dans l'ombre derrière les commandes et sous la canopée : gauche, haut, droite, bas du
+  // voile, sa force, puis la part de largeur et de hauteur où il commence à s'éteindre. La route et le cockpit n'en ont pas.
+  const VOILES_PAUSE = [[-1600, -600, 820, 660, .74, .74, .78], [-1600, -600, 1640, 210, .50, .80, .80]];
+  const pause = tablette => ({ separees: true, tonPlaques: [1, 1.24], tonChoisi: [1, 1.05, .34], voiles: VOILES_PAUSE, libres: LIBRES_PAUSE, lames: lamesPause(tablette),
     commandes: [...COMMANDES_PAUSE, ...(tablette ? [[PNEU(1), [[660,331.4],[860,323.8],[844,379.4],[644,389.4]], 31.4, 500, true, [12, 11, 16, 10]], [PNEU(2), [[882,322.6],[1092,321],[1076,375],[866,377]], 29.1, 500, true, [12, 11, 16, 10]], [PNEU(3), [[1111,317],[1319,322.6],[1302,378],[1094,370.6]], 33.4, 700, true, [13, 12, 17, 10]], [PNEU(4), [[1342,326],[1555,343],[1538,402],[1325,383]], 33.4, 500, true, [12, 11, 16, 10]]] : [])],
     // Boîtes des pneus : gauche, haut, largeur, hauteur ; le volume s'y pose sur son bord bas.
     boites: tablette ? [[PNEU(1), 666.5, 117, 167, 207], [PNEU(2), 884.5, 105, 170, 217], [PNEU(3), 1113, 96, 172, 218], [PNEU(4), 1349, 96, 164, 231]].map(([h, ...b]) => [h + ' .fv-pneu-volume', ...b, h]) : [],

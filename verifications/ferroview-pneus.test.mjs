@@ -38,6 +38,20 @@ verifier('quatre formes propres, cache stable et budget explicite de présentati
   assert.ok(c.triangles <= 75000, `budget des quatre pneus : ${c.triangles}`);
   assert.ok(c.formes <= 20, `groupes des quatre pneus : ${c.formes}`);
   assert.equal(enregistres.size, 0, 'créer une forme ne l’enregistre pas implicitement');
+  // La jante : une forme commune, orientée vers le côté montré et contenue dans la gomme.
+  const J = [P.jante()]; assert.equal(P.jante(), J[0]); assert.equal(J[0].role, 'jante');
+  assert.ok(c.jante.triangles > 2000 && c.jante.triangles <= 4000, `budget de la jante : ${c.jante.triangles}`);
+  for (const p of J) {
+    assert.deepEqual(p.taille, [.67, .452, .67]); assert.deepEqual(p.centre, [0, 0, 0]);
+    for (const tri of p.tri) {
+      const [a, b, d] = tri.slice(0, 3).map(q => physique(p, q)), face = croix(moins(b, a), moins(d, a)), aire = Math.hypot(...face);
+      assert.ok(aire > 1e-12, 'jante : face dégénérée');
+      for (const n of tri.slice(3)) assert.ok(produit(face, n.map((v, k) => v / p.taille[k])) > 0, 'jante : normale inversée');
+      for (const q of [a, b, d]) assert.ok(Math.hypot(q[0], q[2]) < .177 && q[1] > .04 && q[1] < .216, 'jante : elle reste dans le trou du pneu');
+    }
+    const montre = p.tri.filter(tri => tri.slice(3).reduce((s, n) => s + n[1], 0) > -1e-6).length;
+    assert.ok(montre > p.tri.length * .5, 'jante : le côté visible est bien celui du flanc montré');
+  }
   console.log(JSON.stringify(c));
 });
 
@@ -272,7 +286,8 @@ verifier('scène intégrée : cadre, rayon de vue, sélection et cache sur deux 
           if (fov < 71) assert.ok(max[1] - min[1] > (p.tyre === choisi ? 210 : 185) * echelle, 'agrandissement de la sélection');
         }
         assert.equal(triangles, P.compter().pneus.triangles);
-        assert.equal(triangles + P.anneau().triangles, P.compter().triangles, 'une instance du tore dans le budget de cette scène');
+        const jantes = objets.filter(o => o.fvJante); assert.equal(jantes.length, 4, 'chaque pneu montré porte sa jante');
+        assert.equal(triangles + P.anneau().triangles + P.compter().jante.triangles, P.compter().triangles, 'une instance du tore et de la jante dans le budget de cette scène');
         const repetes = []; scene.frame({ renderer, mode: 'overlay', ecran: 'pause', camera, objets: repetes });
         assert.deepEqual(repetes, objets, 'pose et géométrie stables entre deux images sans changement');
       }
