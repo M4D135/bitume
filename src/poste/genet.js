@@ -9,8 +9,8 @@
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const unit=a=>mul(a,1/Math.hypot(...a)), mix=(a,b,t)=>add(a,mul(sub(b,a),t));
   const palette={
-    bois:[26,[.083,.054,.025]], tige0:[27,[.065,.128,.027]],tige1:[27,[.103,.178,.038]],
-    tige2:[27,[.039,.094,.021]], feuille0:[27,[.062,.151,.032]],feuille1:[27,[.112,.206,.047]],
+    bois:[26,[.083,.054,.025]], tige0:[27,[.075,.169,.034]],tige1:[27,[.126,.238,.052]],
+    tige2:[27,[.044,.112,.025]], feuille0:[27,[.062,.151,.032]],feuille1:[27,[.112,.206,.047]],
     jaune0:[27,[.89,.59,.012]],jaune1:[27,[.99,.76,.032]],carene:[27,[.72,.38,.008]],
     gousse0:[27,[.026,.018,.012]],gousse1:[27,[.055,.036,.023]],gousseVerte:[27,[.127,.176,.035]],
     feuilleRousse:[27,[.169,.107,.027]]
@@ -94,7 +94,7 @@
         const or=piece('jaune'+(r()<.65?1:0));
         if(petite){pointe(or,a,add(bout,[0,.023,0]),.024,.016,az);return;}
         const base=add(a,mul(d,.003));
-        pointe(or,base,add(bout,[0,.021,0]),.017+.003*r(),.005,az);
+        fuseau(or,base,add(bout,[0,.021,0]),.016+.004*r(),.005,3,az,.64);
         pointe(piece('carene'),add(a,[0,.004,0]),add(bout,[0,-.004,0]),.009,.006,az+.6);
       }
       function gousse(a,az,r,petite){
@@ -106,16 +106,16 @@
       for(let i=0;i<20;i++){
         const r=tirage(2,i),az=phase+i*2.39996323+.35*(r()-.5);
         const dir=[Math.cos(az),0,Math.sin(az)],perp=[-dir[2],0,dir[0]];
-        const q=i===0?0:Math.sqrt(i/19),h=i===0?2:1.97-.53*q+.20*(r()-.5);
-        const ecart=.08+.67*q*(.78+.22*r()),racine=mul(dir,.05+.08*r());
+        const q=i===0?0:Math.sqrt(i/19),h=i===0?2:i<4?1.88+.09*r():1.97-.53*q+.25*(r()-.5);
+        const ecart=.08+.67*q*(.78+.22*r())*(1+.09*Math.sin(az*2+.6)),racine=mul(dir,.055+.09*r());
         const courbe=t=>add(racine,add(mul(dir,ecart*Math.pow(t,1.35)),add(mul(perp,.045*Math.sin(Math.PI*t)),[.105*vent*t*t,h*t,0])));
         const fin=courbe(1),tige=piece('tige'+i%3);
         if(loin)fuseau(tige,racine,fin,.016,.012,4,az,.29);
         else {
           const pied=courbe(.12);
           // Base lignifiée, sommet à y=2 pour le rameau central.
-          fuseau(piece('bois'),racine,pied,.013,.011,4,az,.33);
-          volume(tige,courbe(.07),fin,[[courbe(.24),.012,.010],[courbe(.56),.009,.007],[courbe(.82),.0045,.0037]],4,az);
+          fuseau(piece('bois'),racine,pied,.013,.011,3,az,.33);
+          volume(tige,courbe(.07),fin,[[courbe(.24),.012,.010],[courbe(.56),.009,.007],[courbe(.82),.0045,.0037]],3,az);
         }
         const nombre=loin?2:5;
         for(let j=0;j<nombre;j++){
@@ -126,16 +126,16 @@
           if(loin)pointe(tige,a,b,.020,.013,orient);
           else {
             pointe(tige,a,b,.006,.0044,orient);
-            if(saison!=='hiver')for(let k=0;k<1;k++){
-              const u=mix(a,b,.29+.22*s()),theta=orient+(j%2?1:-1)*1.14;
+            if(saison!=='hiver')for(let k=0;k<(j===0?2:1);k++){
+              const u=mix(a,b,.25+.28*k+.14*s()),theta=orient+((j+k)%2?1:-1)*1.14;
               const v=add(u,[.040*Math.cos(theta),.032+.017*s(),.040*Math.sin(theta)]);
               const nom=saison==='automne'&&s()<.55?'feuilleRousse':'feuille'+(i+k)%2;
               fuseau(piece(nom),u,v,.0055+.002*s(),.0016,3,theta,.47);
             }
           }
           if(!loin){
-            for(let k=0;k<2;k++){
-              const f=mix(a,b,.45+k*.32),theta=orient+(k?-.85:.65);
+            for(let k=0;k<(j<2?1:2);k++){
+              const f=mix(a,b,(j<2?.65:.45)+k*.32),theta=orient+(k?-.85:.65);
               if(saison==='printemps')fleur(f,d,theta,s,false);
               else if(saison==='ete'||saison==='automne')gousse(f,theta,s,false);
             }
