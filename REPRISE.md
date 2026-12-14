@@ -1,5 +1,27 @@
 # BITUME — reprise courte
 
+## 14 décembre 2026 — BITUME 0.2.497 et FERRO 0.3.82 en local
+
+HTML autonome, SHA-256 `21e609aa0e535cc2`. FERRO `951c6e8`, installé par le script du moteur. Rien de poussé ni
+de publié pour cette version. Le dernier déploiement consigné reste la 0.2.496. Le rapport d’Antigravity sur les
+matières du décor n’est pas encore livré. Sa copie et la mission sur le Spark restent séparées.
+
+Laque et reflets du feuillage, bras et jantes, gomme, cuir, gants, rétroviseurs et éclairage de la route. Nouvelle
+mécanique visible à l’arrière, feu de freinage à quinze lentilles. Les deux travaux de Claude Code sur la visserie et
+le lettrage des flancs ont été revus, ajustés et intégrés. Le sélecteur montre les deux circuits voisins, calculés
+à partir de leurs tracés. Libellés et cadrages des menus revus. Aucune image de référence dans le jeu.
+
+Contrôles WebGPU sur Apple Metal, cinq menus à 1672 × 941 puis en 3840 × 2160, course en vue pilote et en poursuite.
+Écart absolu moyen sur les canaux RVB à 1672 × 941, de la 0.2.496 à la 0.2.497, dans l’ordre des cinq maquettes
+(Accueil, Circuit, Pilotage, Conditions, Pause) : 29,52 → 27,86 / 36,84 → 33,79 / 27,26 → 26,36 / 28,53 → 28,28 /
+30,95 → 30,56. Aucun écran identique pixel par pixel. Écarts marqués sur la forêt, la lumière et le lieu de la
+pause qui reste celui de la course. Pour reproduire les prises, voir `docs/design/ferroview-20261213/COMPARAISON.md`
+avec `FV_QUALITE_PAUSE=high FV_CHAMP_PAUSE=58`.
+
+Sur 25 fichiers de contrôles ciblés du jeu, 109 réussites, 6 TODO existants sur les repères des pneus et aucun
+échec actif. FERRO 291/291. Sur la copie isolée d’EMPRISE, 5/7 pour chaque moteur, mêmes deux échecs avec 0.3.81
+et 0.3.82 dans `renderer-overlay.mjs` et `webgpu-renderer.mjs`. La qualification EMPRISE reste en échec.
+
 ## 14 décembre 2026 (fin de nuit) — BITUME 0.2.496 en ligne, relais préparé
 
 Mises en ligne sur « go » de David, par `./deposer.sh` : 0.2.495 (commit `5165f4e`) puis 0.2.496 (commit `ba49d31`,

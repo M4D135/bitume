@@ -200,3 +200,15 @@ test('les résultats successifs ne partagent pas de données mutables', () => {
   assert.equal(serialiser(creer(options)), attendu);
   assert.deepEqual(options, { essieu: 'ar', niveau: 1 });
 });
+
+test('les deux lèvres de la jante arrière se logent dans le pneu de course de 44 cm', () => {
+  const creer = charger();
+  for (const niveau of [0, 1, 2]) {
+    const pieces = creer({ essieu: 'ar', niveau, largeur: .44 });
+    const levres = pieces.filter(p => p.nom.endsWith('-levres')).flatMap(positions);
+    for (const signe of [-1, 1]) {
+      const bord = Math.max(...levres.map(p => p[1] * signe));
+      assert.ok(bord >= .201 && bord <= .204, 'épaulement hors flanc ' + bord);
+    }
+  }
+});

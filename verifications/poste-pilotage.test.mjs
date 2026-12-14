@@ -34,3 +34,15 @@ test('les formes de la forêt existent dès le chargement, aux deux niveaux', ()
   assert(noms.length >= 36, 'formes : ' + noms.length);
   assert(noms.some(n => /-1-tronc$/.test(n)) && noms.some(n => /-2-tronc$/.test(n)));
 });
+
+test('les matières du poste suivent la livrée et conservent les reflets des pièces mobiles', () => {
+  const modele = c => P.creer({ couleur: c, seconde: [.9, .88, .8] }).pieces.map(p => p.objet);
+  const a = modele([.8, .03, .03]), b = modele([.03, .03, .8]);
+  for (const [famille, mat] of [['gants', 28.25], ['volant', 28.25], ['volant', 1.4375],
+    ['volant', 1.375], ['suspension', 17.375], ['pneus', 7.25], ['coque', 1.375]]) {
+    assert(a.some(p => p.shape.startsWith('bitume-poste-' + famille + '-') && p.mat === mat), famille + ' ' + mat);
+  }
+  const miroir = liste => liste.filter(p => p.shape.startsWith('bitume-poste-retroviseurs-') && p.mat === 17.125);
+  assert(miroir(a).length && miroir(a).every(p => p.color[0] > p.color[2]));
+  assert(miroir(b).length && miroir(b).every(p => p.color[0] < p.color[2]));
+});

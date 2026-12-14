@@ -143,9 +143,12 @@
     // Compression du cuir au poignet et éventail du creux du pouce. Déplacer
     // la profondeur produit des lèvres et sillons réels, sans changer l'albédo.
     let relief=0;
-    for(const [niveau,h] of [[884,.0022],[896,.0019],[907,.0011]])
-      relief+=plisser(sy-niveau-.005*(sx-620)**2,2.1,h)*gauss(sx,624,43);
-    relief+=plisser(sx-645-.24*(sy-842),2.0,.0020)*gauss(sy,858,20);
+    for(const [niveau,h] of [[878,.0025],[887,.0031],[897,.0026],[907,.0014]])
+      relief+=plisser(sy-niveau-.005*(sx-620)**2,2.6,h)*gauss(sx,624,43);
+    relief+=plisser(sx-645-.24*(sy-842),2.4,.0026)*gauss(sy,858,20);
+    // Le cuir se tend entre la base du pouce et la double couture.
+    for(const niveau of [832,843,855])
+      relief+=plisser(sy-niveau+.28*(sx-652),2.3,.0018)*gauss(sx,651,18);
     // L'index ferme la prise par l'arrière ; son dos extérieur reste visible
     // au-dessus du boudin, mais sa pulpe ne flotte plus devant la jante.
     const index=nom.includes('-index-');
@@ -274,7 +277,7 @@
         const t=(i+.5)/nombre;
         const vitesse=Math.hypot(...sub(evaluer(t+.002),evaluer(t-.002)))/.004;
         const dt=Math.min(.28/nombre,.00080/(vitesse||1));
-        tube(nom,[evaluer(t-dt),evaluer(t+dt)],.00024,'fil',3);
+        tube(nom,[evaluer(t-dt),evaluer(t+dt)],.00033,'fil',3);
       }
     }
 
@@ -451,7 +454,7 @@
         const t=.07+.89*u,a=2.35-.8*t-.25*gauss(t,.62,.15)+.15*gauss(t,.4,.10)+decalage;
         return surface(t,a,.00085).p;
       };
-      tube('couture-dos-'+rang,Array.from({length:27},(_,i)=>chemin(i/26)),.00020,'creux',4);
+      tube('couture-dos-'+rang,Array.from({length:27},(_,i)=>chemin(i/26)),.00032,'creux',4);
       piquer('points-dos-'+rang,chemin,26);
     }
     for(const t of [.350,.425]) {

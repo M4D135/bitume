@@ -94,6 +94,33 @@ verifier('le circuit conserve les données et une échelle XYZ commune ; surface
   for (const f of [...t.route, ...t.bordures, ...t.socle]) for (const p of f.slice(0, 3)) assert.ok(p.every(v => Number.isFinite(v) && Math.abs(v) <= .5));
 });
 
+verifier('les deux aperçus voisins conservent leurs tracés respectifs et leurs arbres hors piste', () => {
+  const circuits = [11, 43].map(n => B.circuit.creer(n, { theme: 'foret', longueur: 4200 }));
+  const avant = circuits.map(c => [Array.from(c.x), Array.from(c.z)]);
+  const [a, b] = circuits.map(G.apercuVoisin);
+  assert.notDeepEqual(a.route, b.route);
+  assert.deepEqual(G.apercuVoisin(circuits[0]), a);
+  assert.deepEqual(circuits.map(c => [Array.from(c.x), Array.from(c.z)]), avant);
+  for (const lot of [a, b]) {
+    for (const ruban of [lot.route, lot.bordures]) {
+      assert.equal(ruban.length, G.SEGMENTS_TRACE * 36);
+      assert(ruban.every(Number.isFinite));
+      for (let i = 0; i < ruban.length; i += 6) {
+        assert(Math.hypot(ruban[i], ruban[i + 2]) < .45);
+        assert(ruban[i + 4] > .99, 'normale dirigée vers la caméra');
+      }
+    }
+    assert(lot.arbres.length > 10);
+    for (const { x, z, h } of lot.arbres) {
+      assert(h > 0 && Math.hypot(x, z) <= .461);
+      for (let i = 0; i < lot.route.length; i += 36) {
+        const mx = (lot.route[i] + lot.route[i + 30]) / 2, mz = (lot.route[i + 2] + lot.route[i + 32]) / 2;
+        assert(Math.hypot(x - mx, z - mz) >= .04899, 'arbre sur la route');
+      }
+    }
+  }
+});
+
 verifier('la miniature remplit son cadre en perspective, même quand ce cadre est excentré', () => {
   const vue = { width: 1672, height: 941 }, camera = { pos: [0, 0, 0], yaw: .2, pitch: -.1, fov: 35 };
   const points = [];
@@ -121,7 +148,7 @@ verifier('un parcours ouvert conserve son arrivée et le même budget de sommets
 verifier('enregistrement idempotent et nombre de sommets compatible avec updateShape', () => {
   const formes = new Map(), registre = { forme(nom, triangles) { assert.ok(!formes.has(nom)); formes.set(nom, triangles); } };
   assert.equal(G.enregistrer(registre), true); assert.equal(G.enregistrer(registre), false);
-  assert.equal(formes.size, G.PANNEAUX * 2 + 5);
+  assert.equal(formes.size, G.PANNEAUX * 2 + 9);
   const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
   for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
 });

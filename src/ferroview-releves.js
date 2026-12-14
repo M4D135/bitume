@@ -123,11 +123,11 @@
   const SOLOS = modes([['course', [[559,208],[811,179],[787,262],[518,309]], 613, 252, 40.9, 600, -7.5, [24, 13, 14, 4]], ['championnat', [[811,180],[1092,170],[1068,244],[790,261]], 845, 226, 32.4, 500, -2.5],
     ['chrono', [[1093,172.5],[1312,190.5],[1289,255],[1071,244]], 1143, 218.6, 31.2, 500, 4.2], ['sans-fin', [[1314,193],[1530,237],[1511,296.5],[1292,256]], 1337, 239, 26.8, 500, 10.8, [5, 18, 9, 4]]]);
   const DUOS = modes([['duo', [[559,208],[950,171],[926,249],[518,309]], 668, 246, 40.9, 600, -6.3, [24, 13, 14, 4]], ['enligne', [[953,171],[1312,190.5],[1289,255],[929,249]], 1050, 223, 34, 500, 2.4]]);
-  const accueil = (groupe, arche) => ({ separees: true, eclats: [[1546, 64, 470, .55]], tonPlaques: [1, 1.34], lames: lamesAccueil(arche), traits: [[201.7, 318, 185, 388, 1.7]], commandes: [...groupe.map(g => g.c), ...LAMES], textes: [...groupe.map(g => g.t), ...TITRES], pied: PIED });
+  const accueil = (groupe, arche) => ({ separees: true, eclats: [[1546, 64, 470, .97]], tonPlaques: [1, 1.34], lames: lamesAccueil(arche), traits: [[201.7, 318, 185, 388, 1.7]], commandes: [...groupe.map(g => g.c), ...LAMES], textes: [...groupe.map(g => g.t), ...TITRES], pied: PIED });
   // Circuit : la liane du logo devient l'arche des étapes ; en bas, une pente de verre porte le retour, les jauges et la suite.
   const DESSUS_ARCHE = [[550,96.7],[626.7,84.3],[700,78.3],[751.7,74.4],[826.7,70.1],[900,68],[960,67.4],[1010,68],[1093,71],[1150,74],[1200,77.7],[1250,83],[1300,89.2],[1350,95.8],[1400,102.6],[1450,110.4],[1500,120],[1566,134.8],[1577.5,140],[1581.5,148],[1576.7,161.7],[1560,188],[1549,199],[1536,205],[1523,206.6],[1500,202.4],[1450,193.6],[1400,185.8],[1350,178.4],[1286,172.6],[1200,167],[1100,161.7],[1040,160.2],[983,160],[893,161.7],[826.7,164.2],[760,168],[700,173.4],[626.7,181.8],[560,190.8],[533,196],[483,204],[463,201.4],[449,192.4],[441.6,181]];
   const CIRCUIT = {
-    separees: true, tonPlaques: [1, 1.05], tonChoisi: [1, 1.45],
+    separees: true, eclats: [[1494, 57, 580, .89]], tonPlaques: [1, 1.05], tonChoisi: [1, 1.45],
     lames: [
       { couche: 0, liane: true, dessous: 0, entier: lisser([[-40,250],[0,213],[25,196.5],[50,182.2],[75,171.6],[100,163.2],[125,156.6],[150,151.6],[175,147.6],[200,144.8],[250,141.6],[300,139.2],[337,135.8],[375,128.8],[425,119],[475,109.8],[520,101.6],[560,95],
         [560,98.4],[520,105],[475,113],[425,122.4],[375,132.2],[337,139],[300,142.4],[275,144.2],[250,146.4],[225,149.6],[200,153.4],[175,158.8],[150,166],[125,174.6],[100,185.6],[75,200],[50,219],[25,243],[10,262],[0,280],[-12,310],[-40,360]]),
@@ -187,7 +187,7 @@
   const FILET_TETE = [.2, lisser([[498,183.4],[525,182.6],[600,179.3],[725,176.7],[813,175.7],[947,175.7],[1100,178.3],[1125,180],[1156.7,182],[1170,187],[1178,194],[1182,204]])];
   const ONGLETS_REGLAGES = [['#onglet-r-image', [[545,84.5],[747,69.5],[721,142.5],[513,158.8]], 34.4, 500, false, [32, 8, 15, 9]], ['#onglet-r-pilotage', [[752,68.6],[984,60.4],[951,135.6],[719,144.6]], 36.4, 700, false, [24, 12, 22, 9]],
     ['#onglet-r-audio', [[987,64],[1179,70.5],[1148,142.4],[954,135.4]], 36.4, 500, false, [6, 15, 20, 4]], ['#onglet-r-commandes-panel', [[1181,72.4],[1407,95.4],[1377,167.4],[1150,141.4]], 31.2, 500, false, [7, 30, 15, 4]]];
-  const COMMUN_REGLAGES = { separees: true, ombrePlaques: 12, tonPlaques: [1, 1.36], tonChoisi: [1, 1.38], traits: [[304, 866, 292.7, 903, .8]], textes: [['#r-retour::after', 129, 894.6, 40.2, 700, -1.6, '#r-retour'], ['#reglages .entete .sous', 343, 894.4, 20.5, 500, 0, , 'normal']] };
+  const COMMUN_REGLAGES = { separees: true, eclats: [[1576, 82, 360, .44]], ombrePlaques: 12, tonPlaques: [1, 1.36], tonChoisi: [1, 1.38], traits: [[304, 866, 292.7, 903, .8]], textes: [['#r-retour::after', 129, 894.6, 40.2, 700, -1.6, '#r-retour'], ['#reglages .entete .sous', 343, 894.4, 20.5, 500, 0, , 'normal']] };
   const RETOUR_REGLAGES = ['#r-retour', [[0,846],[300,824],[286,941],[0,941]], 0, 700, 'lame'];
   const reglage = (zone, n, coins, corps, graisse, rayons) => ['.' + zone + ' label:nth-of-type(' + n + ')', coins, corps, graisse, false, rayons];
   const PILOTAGE = { ...COMMUN_REGLAGES, lames: [LIANE_REGLAGES, TETE_REGLAGES, LAME_CAMERA, CREUX_CAMERA, PIED_REGLAGES],
@@ -230,7 +230,7 @@
       corps: lisser([[-40,891],[0,873.4],[25,861.7],[50,854.3],[75,851],[100,849],[125,848.3],[150,850],[200,856.7],[250,866],[300,878.7],[350,890.8],[400,902.8],[450,912.8],[500,922.8],[566.7,936],[640,949]]).concat([[640,1000],[-40,1000]]),
       feux: [[120,849,80,1.05], [220,861,70,.85], [320,884,70,.55], [40,857,45,.35]] }
   ];
-  const ETIQUETTES_PAUSE = [[REPRENDRE + ' .fv-etiquette', 200, 273.4, 44.6, 700, -4.35, REPRENDRE], [STANDS + ' .fv-etiquette', 216, 405, 43.9, 700, -4.3, STANDS], [OPTIONS + ' .fv-etiquette', 212, 541.8, 40.7, 700, -6.3, OPTIONS]];
+  const ETIQUETTES_PAUSE = [[REPRENDRE + ' .fv-etiquette', 200, 273.4, 42, 600, -4.35, REPRENDRE], [STANDS + ' .fv-etiquette', 216, 405, 39.5, 600, -4.3, STANDS], [OPTIONS + ' .fv-etiquette', 212, 541.8, 36.1, 600, -6.3, OPTIONS]];
   const COMMANDES_PAUSE = [[REPRENDRE, [[0,290],[541,200],[516,294],[0,385]], 0, 700, 'lame'], [STANDS, [[0,440],[607,317],[575,416],[0,530]], 0, 700, 'lame'], [OPTIONS, [[0,570],[570,450],[543,541],[0,670]], 0, 700, 'lame']];
   const PNEU = n => '#pneus-stands .options > fieldset > label:nth-of-type(' + n + ')', LIBRES_PAUSE = ['#pause-options button', '#b-poste-radio', '.fv-pause-etats'];
   // La forêt de la maquette 05 est dans l'ombre derrière les commandes et sous la canopée : gauche, haut, droite, bas du

@@ -116,6 +116,7 @@ MODULES = [
     'poste/jeune-arbre-b.js', 'poste/bouquet-feuilles-or-b.js', 'poste/fougere-rousse-b.js',  # feuillages dorés de l'Accueil
     'poste/herbe-bord-c.js', 'poste/feuilles-route-c.js', 'poste/herbe-haute-seche-c.js',  # premier plan de l'Accueil
     'poste/roue.js', 'poste/train.js',  # avant la voiture : jante et suspensions des maquettes
+    'pneus-lettrage.js',  # marquages en relief des roues proches
     'voiture.js',
     'poste/coque.js', 'poste/cuve.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js',
     'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/lisiere.js', 'poste/sousbois.js', 'poste/feuilles.js', 'poste/glissiere.js', 'poste/bord-piste.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/branche.js', 'poste/rochers.js', 'poste/flaques.js', 'poste/lointains.js', 'lisiere-route.js',  # pièces du poste de pilotage (maquette FerroView 05)

@@ -16,17 +16,18 @@ const ECRANS = ['accueil', 'circuit', 'pilotage', 'conditions', 'pause'];
 // Légère par défaut, pour le rendu logiciel ; FV_QUALITE_PAUSE=high montre la Pause telle qu'un vrai GPU la dessine.
 const LIBELLES_QUALITE = { low: 'Légère', medium: 'Moyenne', high: 'Fine' };
 const QUALITE_PAUSE = LIBELLES_QUALITE[process.env.FV_QUALITE_PAUSE] ? process.env.FV_QUALITE_PAUSE : 'low';
-const TAILLE = { width: 1672, height: 941 };
-// Vraies préférences du jeu dans un profil neuf. Les quatre menus gardent Auto ;
-// Légère est choisi ensuite par la vraie UI pour le départ et la pause logiciels.
-const REGLAGES_INITIAUX = Object.freeze({ demo: 'non', qualite: 'auto', definition: 'native', saisonMode: 'manuel', saison: 'automne', momentMode: 'manuel', moment: 'jour', meteoMode: 'manuel', meteo: 'soleil' });
+const UHD = process.env.FV_4K === '1';
+const TAILLE = UHD ? { width: 1920, height: 1080 } : { width: 1672, height: 941 };
+// Le protocole de référence conserve Auto. En diagnostic 4K, démarrer en Fine
+// pour éviter que le banc automatique ne change de palier pendant les captures.
+const REGLAGES_INITIAUX = Object.freeze({ demo: 'non', qualite: UHD ? 'high' : 'auto', definition: 'native', saisonMode: 'manuel', saison: 'automne', momentMode: 'manuel', moment: 'jour', meteoMode: 'manuel', meteo: 'soleil' });
 const AIDE = `Capturer les cinq états approuvés de Bitume FerroView dans un contexte Chromium neuf.
 Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.html --sortie /tmp/captures-fv
   --chrome /usr/bin/chromium       exécutable Chromium (défaut : /usr/bin/chromium)
   --backend swiftshader           native, vulkan-mesa ou swiftshader ; défaut : swiftshader
   --presentation CONFIG          remplace les flags backend ; native, vulkan-mesa-blit,
                                  swiftshader-standard ou swiftshader-vulkan-blit
-  --echelle 1                    1, ou 2 : rendu Retina ramené à 1672 × 941
+  --echelle 1                    1 ou 2, PNG natif du compositeur. FV_4K=1 et --echelle 2 pour 3840 × 2160
   --headless true                 true ou false ; false exige un affichage (par exemple Xvfb)
   --screens accueil,circuit,...   sous-ensemble ; rapport toujours déclaré partiel
   --timeout 120000                délai maximal par chargement, en millisecondes
@@ -35,7 +36,7 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --reduced-motion reduce         reduce ou no-preference ; défaut : reduce
 Le dossier de sortie doit être vide. HTML file://, DevTools par tubes, aucun port d'écoute.
 Parcours clavier natif, PNG bruts du compositeur. Aucun profil utilisateur ni injection de scène.
-Menus en Auto, puis vraie UI Image → Légère avant la course/pause ; définition Native conservée.
+Menus en Auto (Fine en 4K), puis vraie UI Image selon FV_QUALITE_PAUSE. Définition Native conservée.
 Code 0 : états demandés capturés et contrôles réussis ; aucune conclusion de fidélité des pixels.
 Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 2 : arguments invalides.`;
 
@@ -306,7 +307,7 @@ async function executer(options) {
     captures: [], controles: [], parcours_curseurs: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
-    profil_capture: { definition: 'native', menus: { qualite: 'auto' }, pause: { qualite: QUALITE_PAUSE, libelle: LIBELLES_QUALITE[QUALITE_PAUSE], prevue: options.screens.includes('pause'), appliquee: false, origine: 'vraie_UI_Image_apres_capture_Conditions', raison: 'Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.' } },
+    profil_capture: { definition: 'native', menus: { qualite: REGLAGES_INITIAUX.qualite }, pause: { qualite: QUALITE_PAUSE, libelle: LIBELLES_QUALITE[QUALITE_PAUSE], prevue: options.screens.includes('pause'), appliquee: false, origine: 'vraie_UI_Image_apres_capture_Conditions', raison: 'Validation fonctionnelle en profil fixe sur le rendu logiciel ; la fidélité conserve la comparaison stricte de toute l’image.' } },
     chargement_course: null, suivi_chargement_course: null, gel_pause: null,
     qualification_materielle: false,
   };
@@ -386,7 +387,10 @@ async function executer(options) {
     // L'image d'échec reste un diagnostic : elle doit aussi pouvoir montrer un
     // écran d'erreur après une perte de device ou une file qui ne termine pas.
     if (attendreGPU) await borner(page.evaluate(() => window.BITUME_JEU?.rendu?.gpu?.device?.queue?.onSubmittedWorkDone()), 'Fin de la file GPU');
-    const resultat = await borner(devtools.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false }), 'Capture du compositeur');
+    // Sur Mac, la surface du navigateur peut être plus petite que la fenêtre émulée.
+    // Demander tout le rectangle CSS à l'échelle native, sans couper le pied du menu.
+    const resultat = await borner(devtools.send('Page.captureScreenshot', { format: 'png', fromSurface: true,
+      captureBeyondViewport: true, clip: { x: 0, y: 0, ...TAILLE, scale: 1 } }), 'Capture du compositeur');
     const png = Buffer.from(resultat.data, 'base64');
     await writeFile(chemin, png);
     return png;
@@ -519,16 +523,17 @@ async function executer(options) {
     await page.mouse.move(TAILLE.width - 3, TAILLE.height - 3);
     await cadres();
     const avant = await verifierFV();
-    assert.equal(avant.ferroview.renderWidth, TAILLE.width * options.echelle, 'Le vrai réglage Définition native doit produire 1672 pixels de rendu.');
-    assert.equal(avant.ferroview.renderHeight, TAILLE.height * options.echelle, 'Le vrai réglage Définition native doit produire 941 pixels de rendu.');
+    assert.equal(avant.ferroview.renderWidth, TAILLE.width * options.echelle, 'Largeur de rendu différente de la largeur native demandée.');
+    assert.equal(avant.ferroview.renderHeight, TAILLE.height * options.echelle, 'Hauteur de rendu différente de la hauteur native demandée.');
     const etats = await verifierEtat(avant);
     if (avant.ecran === 'preparation') etats['Un seul bouton de progression, Départ réservé au bilan'] = actionsExclusives(avant);
     const numero = String(ECRANS.indexOf(id) + 1).padStart(2, '0');
     const nom = `${numero}-${id}.png`;
     const chemin = join(options.sortie, nom);
     const png = await pngBrut(chemin);
-    assert.equal(png.readUInt32BE(16), TAILLE.width, 'Largeur PNG incorrecte.');
-    assert.equal(png.readUInt32BE(20), TAILLE.height, 'Hauteur PNG incorrecte.');
+    const taille = { width: TAILLE.width * options.echelle, height: TAILLE.height * options.echelle };
+    assert.equal(png.readUInt32BE(16), taille.width, 'Largeur PNG incorrecte.');
+    assert.equal(png.readUInt32BE(20), taille.height, 'Hauteur PNG incorrecte.');
     const apres = await verifierFV();
     assert.equal(apres.ferroview.renderWidth, TAILLE.width * options.echelle, 'La largeur de rendu a changé pendant la capture.');
     assert.equal(apres.ferroview.renderHeight, TAILLE.height * options.echelle, 'La hauteur de rendu a changé pendant la capture.');
@@ -539,7 +544,7 @@ async function executer(options) {
       etats['Physique figée pendant la capture'] = !!avant.session && JSON.stringify(avant.session) === JSON.stringify(apres.session);
     }
     const checks = Object.entries(etats).map(([nomControle, valide]) => ({ nom: nomControle, valide: !!valide }));
-    const entree = { id, fichier: nom, sha256: empreinte(png), octets: png.length, taille: TAILLE, brut: true, etat_valide: checks.every(c => c.valide), controles_etat: checks, avant, apres };
+    const entree = { id, fichier: nom, sha256: empreinte(png), octets: png.length, taille, brut: true, etat_valide: checks.every(c => c.valide), controles_etat: checks, avant, apres };
     rapport.captures.push(entree);
     for (const c of checks) controle(`${id} : ${c.nom}`, c.valide);
     console.log(JSON.stringify({ capture: id, fichier: chemin, sha256: entree.sha256, etat_valide: entree.etat_valide, backend: avant.backend.description }));
@@ -581,6 +586,11 @@ async function executer(options) {
     await contexte.addInitScript(reglages => { localStorage.setItem('bitume.reglages', JSON.stringify(reglages)); }, REGLAGES_INITIAUX);
     page = await contexte.newPage();
     devtools = await contexte.newCDPSession(page);
+    // Le compositeur rétablit les métriques de sa propre session après le clip.
+    // Les aligner sur le contexte Playwright évite que Retina repasse à 1×.
+    await devtools.send('Emulation.setDeviceMetricsOverride', {
+      ...TAILLE, deviceScaleFactor: options.echelle, mobile: false
+    });
     page.on('crash', () => { enregistrer('navigateur', { type: 'page_crash', url: page.url() }); rapport.erreurs.push({ etape, erreur: 'La page Chromium a planté.' }); });
     page.on('close', () => enregistrer('navigateur', { type: 'page_close', attendu: fermetureVolontaire || dureeDepassee }));
     page.on('pageerror', erreur => rapport.erreurs_page.push(erreurTexte(erreur)));

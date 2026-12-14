@@ -108,7 +108,7 @@
       const t=j/longueur,r=0.043+0.153*t;
       const a=angle+0.055*Math.sin(Math.PI*t)+0.018*t;
       const c=Math.cos(a),s=Math.sin(a);
-      const y=signe*(voile+0.011*t*t-0.007*Math.sin(Math.PI*t));
+      const y=signe*(voile+(niveau===0?0.048:0.011)*t*t-0.007*Math.sin(Math.PI*t));
       const largeur=0.016+0.008*t*t,epaisseur=0.008-0.002*Math.sin(Math.PI*t);
       for(let k=0;k<tour;k++){
         const q=TAU*k/tour,lat=largeur*Math.cos(q);
@@ -136,9 +136,12 @@
     creer(options){
       options=options||{};
       const niveau=options.niveau===1?1:options.niveau===2?2:0;
-      const ar=options.essieu==='ar',r=ar?0.410:0.345,h=ar?0.260:0.170;
+      const ar=options.essieu==='ar',r=ar?0.410:0.345;
+      // Le train arrière de course est plus étroit que la roue d'exposition.
+      // Le talon et les branches suivent sa largeur réelle jusque dans les LOD.
+      const h=Number.isFinite(options.largeur)&&options.largeur>=.32?options.largeur/2:ar?.260:.170;
       // La lèvre dépasse le talon de 2 mm : son filet usiné reste visible.
-      const segments=[72,32,12][niveau],e=h-0.018,voile=e-0.090;
+      const segments=[72,32,12][niveau],e=h-0.018,voile=e-0.078;
       const pieces=[];
       function ajouter(nom,tri,matiere){
         const m=MAT[matiere];

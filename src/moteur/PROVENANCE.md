@@ -1,5 +1,7 @@
 # Provenance du moteur de rendu
 
+BITUME 0.2.497 intègre les 35 modules verrouillés de FERRO 0.3.82, révision locale `951c6e8`. La carrosserie, les roues et le poste emploient des finitions distinctes. Les reflets des arbres suivent le déplacement de la voiture et les aspérités du bitume.
+
 BITUME 0.2.469 intègre FERRO 0.3.59, révision 85b07cb. Les lots de végétation activent une couverture progressive des modèles proches et lointains en WebGPU et WebGL2. La passe WebGL2 a été préparée sur le Spark.
 
 BITUME 0.2.467, candidat pluie 1080p, intègre les modules de la branche FERRO 0.3.58. Le verrou identifie la source de chaque module. Les glaces WebGPU reçoivent directement leur image, et les lots fixes utilisent une sélection spatiale commune au moteur et à leurs ombres.

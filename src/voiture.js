@@ -1085,7 +1085,45 @@
     forme('diffuseur', diffuseur);
     // Feu stop centré sur le carter, lentille en saillie vers la voiture qui suit.
     forme('feu-stop-boitier', plaque([[-1.853, .252], [-1.765, .252], [-1.765, .390], [-1.853, .390]], -.112, .112));
-    forme('feu-stop-lentille', plaque([[-1.863, .265], [-1.850, .265], [-1.850, .377], [-1.863, .377]], -.098, .098));
+    // Quinze cabochons convexes partagent une commande de frein et un seul objet.
+    // Les interstices laissent voir le fond noir du boîtier, même au freinage.
+    const cabochons = [];
+    for (let j = -2; j <= 2; j++) for (let k = -1; k <= 1; k++) {
+      const y = .321 + k * .036, z = j * .038;
+      const anneau = (x, r, i) => [x, y + r * Math.cos(i * Math.PI / 4), z + r * Math.sin(i * Math.PI / 4)];
+      const pied = i => anneau(-1.852, .017, i), bord = i => anneau(-1.860, .015, i);
+      for (let i = 0; i < 8; i++) {
+        const a = (i + .5) * Math.PI / 4;
+        quad(cabochons, pied(i), pied(i + 1), bord(i + 1), bord(i), [-.25, Math.cos(a), Math.sin(a)]);
+        face(cabochons, bord(i), bord(i + 1), [-1.864, y, z], [-1, 0, 0]);
+      }
+    }
+    forme('feu-stop-lentille', C.lisser(cabochons, 48));
+    // Détails propres à la caisse courte, dans son repère final. La face usinée
+    // du bloc est à x = -1,39 m. Les goujons se vissent dans sa lèvre extérieure.
+    const montures = [], fixations = [];
+    const goujon = (x, y, z, r) => {
+      fixations.push(...C.tube([[x + .002, y, z], [x - .002, y, z]], r * 1.34, { cotes: 10, pas: 1 }));
+      fixations.push(...C.tube([[x - .002, y, z], [x - .008, y, z]], r, { cotes: 6, pas: 1 }));
+    };
+    for (const signe of [-1, 1]) {
+      // Nervures du carter et attaches de la boîte, visibles entre les mâts et les roues.
+      for (let j = 0; j < 5; j++) {
+        const y = .247 + .038 * j;
+        montures.push(...tube([-1.392, y, signe * .122], [-1.392, y, signe * .230], .0046));
+      }
+      for (const y of [.235, .323, .410]) goujon(-1.391, y, signe * .236, .0095);
+      for (const y of [.265, .377]) goujon(-1.523, y, signe * .102, .0045);
+      // Brides du pied et du raccord supérieur des deux mâts d'aileron.
+      for (const [x, y] of [[-1.534, .396], [-1.707, .810]]) {
+        const z = .055 * signe;
+        montures.push(...plaque([[x - .007, y - .021], [x + .053, y - .021],
+          [x + .053, y + .021], [x - .022, y + .021]], z - .023, z + .023));
+        goujon(x - .015, y, z, .009);
+      }
+    }
+    forme('robe-brides', montures);
+    forme('robe-goujons', fixations);
     // Étriers de freins sport (fixes sur chaque porte-moyeu, visibles derrière les rayons de jante).
     const etriers = [];
     for (const w of ROUES) {
@@ -1282,9 +1320,13 @@
   }
   for (const [essieu, roue] of [['av', ROUES[0]], ['ar', ROUES[2]]]) {
     const { r, l: w } = roue, h = w / 2, f = JANTES_FORMES[essieu];
+    // Un seul calcul pour les quatre montes. Le lettrage moulé fait partie de
+    // la gomme qui tourne, y compris après usure. Les roues lointaines le perdent.
+    const reliefs = SEGMENTS_ROUE.map(segments => segments >= 64 && B.pneusLettrage
+      ? [-1, 1].flatMap(cote => B.pneusLettrage.creer({ rayon: r, largeur: w, cote, segments, jante: JANTE_R })) : []);
     const lointains = SEGMENTS_ROUE.map((segments, niveau) => niveau >= 2 ? forme('pneu-' + essieu + '-' + niveau, pneu(r, w, segments, 'slicks')) : null);
     for (const type of ['slicks', 'inter', 'pluie', 'neige']) ROUES_FORMES[essieu][type] = SEGMENTS_ROUE.map((segments, niveau) => lointains[niveau] ||
-      forme('pneu-' + essieu + (type === 'slicks' && niveau === 0 ? '' : '-' + type + '-' + niveau), pneu(r, w, segments, type)));
+      forme('pneu-' + essieu + (type === 'slicks' && niveau === 0 ? '' : '-' + type + '-' + niveau), pneu(r, w, segments, type).concat(reliefs[niveau])));
     // Roue des maquettes (src/poste/roue.js) ; sans elle, la jante d'origine reste entière.
     const modele = B.poste && B.poste.roue, ancienne = modele ? () => null : forme;
     f.fut = SEGMENTS_ROUE.map((segments, n) => ancienne('jante-' + essieu + '-' + n, revolutionRoue([
@@ -1309,7 +1351,7 @@
       [-h + .037, .023], [h - .037, .023], [h - .025, .035], [h - .007, .038], [h + .006, .034],
       [h + .010, .025], [h + .010, .012]], [32, 24, 16, 12][n])));
     // Jante profonde, six branches galbées, lèvre usinée, écrou central.
-    const niveaux = modele && [0, 1, 2].map(niveau => modele.creer({ essieu, niveau }));
+    const niveaux = modele && [0, 1, 2].map(niveau => modele.creer({ essieu, niveau, largeur: w }));
     if (niveaux) for (const [nom, choix] of [['fut', /-jante$/], ['rayons', /-branche-|-moyeu$/], ['moyeu', /-levres$|-ecrou-/]])
       f[nom] = [0, 1, 2, 2].map((niveau, n) => forme({ fut: 'jante-', rayons: 'rayons-', moyeu: 'moyeu-roue-' }[nom] + essieu + '-' + n,
         niveaux[niveau].filter(p => choix.test(p.nom)).flatMap(p => p.tri)));
@@ -1460,7 +1502,7 @@
   // ---------------------------------------------------------------- modèle
   function piece(shape, o, s, mat, color, extra) { return Object.assign({ shape, o, s, mat, color }, extra || {}); }
 
-  const STOP_ETEINT = [.15, .008, .012], STOP_ALLUME = [1, .014, .006];
+  const STOP_ETEINT = [.23, .008, .012], STOP_ALLUME = [1, .014, .006];
   // Les pastilles du catalogue sont en sRVB. Le modèle accepte aussi directement des couleurs linéaires (atelier,
   // outils de capture).
   // Robe d'exposition (maquette 01) : joints de panneaux du museau, éclats de route sur la peau et les pneus. De petites
@@ -1599,7 +1641,7 @@
     else Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
     if (!robe) L('capot-bord', INOX_POLI, TEINTE_POLI, AR());
     if (robe) Moy(L('robe-arceau', INOX_POLI, [.11, .105, .095], AR()));
-    if (robe) { L('robe-bras', 17, [.050, .046, .043]); L('robe-rotules', 17, [.070, .064, .058]); L('robe-fonds', MAT, [.020, .018, .017]); }
+    if (robe) { L('robe-bras', 17.375, [.050, .046, .043]); L('robe-rotules', 17.375, [.070, .064, .058]); L('robe-fonds', MAT, [.020, .018, .017]); }
     else { Moy(L('arceau', INOX_POLI, TEINTE_POLI, AR())); Moy(L('arceau-renforts', INOX_POLI, TEINTE_POLI, AR())); }
     if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.062, .054, .050]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); L('robe-jonc-capot', MAT, [.46, .38, .34], AR()); L('robe-bulle-fond', MAT, [.075, .062, .050]); L('robe-filet-bulle', MAT, [.9, .62, .40]); Moy(L('robe-retro', EMAIL_CAISSE, email1)); L('robe-retro-patte', MAT, [.030, .027, .026]); L('robe-garniture', MAT, [.30, .17, .08]); }
     if (!robe) L('basculeurs', MAT, NOIR);
@@ -1675,7 +1717,11 @@
       for (const k of [-1, 1]) chiffres([-.62, .262, k * .72], [k, 0, 0], [0, 1, 0], .15, c => [c[0], c[1], k * (largeZ(flanc(p(c[0]), c[1])) + .004)], AR());
     }
     // Mécanique 126 CK apparente sous l'arche, même implantation aux trois détails.
-    Moy(L('bloc-moteur', METAL_MAT, [.37, .38, .39], AR()));
+    Moy(L('bloc-moteur', METAL_MAT, robe ? [.165, .16, .15] : [.37, .38, .39], AR()));
+    if (robe) {
+      L('robe-brides', 1.375, [.24, .225, .20], AR());
+      L('robe-goujons', 17.375, [.31, .29, .28], AR());
+    }
     if (!robe) Moy(L('turbos', METAL_MAT, [.19, .18, .17], AR()));   // la robe les couvre
     L('collecteurs', METAL_MAT, [.27, .23, .20], AR());
     L('brides-turbos', METAL_MAT, [.45, .44, .42], AR());
@@ -1694,7 +1740,7 @@
     simples.push(feuStop);
     // Aileron arrière : plans et mâts jumeaux en carbone verni, plaques vernies de la caisse, liseré
     // d'arête en inox poli fin (matières communes, lot 3). La robe d'exposition a ses plans rouges, bordés de clair (maquette 01).
-    if (robe) { Moy(L('robe-aile-claire', EMAIL_CAISSE, email2, AR())); Moy(L('robe-aile-vive', EMAIL_CAISSE, email1, AR())); Moy(L('robe-aile-sombre', MAT, [.034, .029, .025], AR())); }
+    if (robe) { Moy(L('robe-aile-claire', EMAIL_CAISSE, email2, AR())); Moy(L('robe-aile-vive', EMAIL_CAISSE, email1, AR())); Moy(L('robe-aile-sombre', CARBONE_TISSE, [.093, .082, .076], AR())); }
     else {
       Moy(L('mat-aileron', CARBONE_VERNI, CARBONE, AR()));
       Moy(L('aileron-arriere', CARBONE_VERNI, CARBONE, AR()));
@@ -1731,9 +1777,9 @@
       if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: 5, profondeur: typePneus === 'neige' ? .009 : typePneus === 'pluie' ? .007 : .004, detailRoueMax: 1 }));
       // Jantes sombres des maquettes : magnésium bruni, moyeu acier.
-      Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
-      Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
-      Moy(pieceRoue(jante.moyeu, robe ? MAT : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
+      Moy(pieceRoue(jante.fut, MAT, [.073, .065, .059]));
+      Moy(pieceRoue(jante.rayons, robe ? 17.375 : MAT, [.060, .055, .050]));
+      Moy(pieceRoue(jante.moyeu, robe ? 1.375 : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
       // Les grains de poussière semés sur la gomme ne sont plus posés (David, 14/12/2026 : « ces petits points sur les pneus, c'est pas trop réaliste »).
       // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
       if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });

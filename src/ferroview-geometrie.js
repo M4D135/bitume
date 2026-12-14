@@ -298,6 +298,40 @@
     }
     return { route, bordures, socle, points, source: t, facteur, demiRoute };
   }
+  // Les deux plateaux latéraux gardent le vrai tracé de leurs circuits. À cette taille
+  // on aplatit le relief et on élargit la piste, sans construire deux décors de course.
+  function apercuVoisin(c) {
+    const trace = traceCircuit(c), rayon = Math.max(.001, ...trace.points.map(p => Math.hypot(p[0], p[2])));
+    const points = trace.points.map(p => [p[0] * .417 / rayon, p[2] * .417 / rayon]);
+    const lignes = points.map(([x, z], i) => {
+      const a = points[i ? i - 1 : c.ouvert ? 0 : SEGMENTS_TRACE - 1];
+      const b = points[i < SEGMENTS_TRACE ? i + 1 : c.ouvert ? i : 1];
+      const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+      return (d, h) => [x - d * dz / l, h, z + d * dx / l];
+    });
+    const bande = (d, h) => {
+      const triangles = [];
+      // La largeur minimale lisible dépasse parfois le rayon d'une épingle.
+      // Les coins intérieurs se recouvrent alors sur le même plan.
+      const dessus = (a, b, c) => {
+        const t = face(a, b, c);
+        return t[3][1] < 0 ? face(a, c, b) : t;
+      };
+      for (let i = 0; i < SEGMENTS_TRACE; i++) {
+        const a = lignes[i], b = lignes[i + 1];
+        triangles.push(dessus(a(d, h), b(d, h), b(-d, h)), dessus(a(d, h), b(-d, h), a(-d, h)));
+      }
+      return aplatir(triangles);
+    };
+    // Répartition en spirale, en laissant les accotements dégagés.
+    const arbres = [];
+    for (let i = 1; i <= 195; i++) {
+      const r = .46 * Math.sqrt(i / 195), x = r * Math.cos(i * 2.4), z = r * Math.sin(i * 2.4);
+      if (points.every(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 > .049 ** 2))
+        arbres.push({ x, z, h: .060 + .020 * Math.sin(i * 17) });
+    }
+    return { route: bande(.019, .003), bordures: bande(.024, .0015), arbres };
+  }
   function traceInitiale() {
     const p = (a, r, y = 0) => [Math.cos(a) * r, y, Math.sin(a) * r];
     const route = [], bordures = [], socle = [];
@@ -704,6 +738,7 @@
     for (let i = 0; i < PANNEAUX; i++) renderer.forme(PREFIXE + 'dessous-' + i, dessous);
     const t = traceInitiale();
     for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
+    for (const cote of [-1, 1]) for (const type of ['route', 'bordures']) renderer.forme(PREFIXE + 'voisin-' + cote + '-' + type, t[type]);
     const initiale = face([-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5]);
     renderer.forme(PREFIXE + 'ile-sol', Array(ILE_SOL).fill(initiale));
     renderer.forme(PREFIXE + 'ile-tranche', Array(ILE_TRANCHE).fill(initiale));
@@ -714,5 +749,5 @@
     return true;
   }
   B.ferroviewGeometrie = { enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
-    traceCircuit, ileCircuit, presentationCircuit, echantillonnerContour };
+    traceCircuit, apercuVoisin, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

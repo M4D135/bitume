@@ -80,7 +80,7 @@ void main() {
   }
   if (uPasse == 1) {   // lueur du choix actif : elle déborde sur le verre voisin sans l'effacer
     if (d < -1.5) discard;
-    float e = max(d, 0.), lueur = exp(-e / (3.2 * s)) * .56 + exp(-e / (11. * s)) * .25;
+    float e = max(d, 0.), lueur = exp(-e / (3.2 * s)) * .32 + exp(-e / (11. * s)) * .17;
     sortie = vec4(vec3(1., .50, .07) * lueur * (1. - trou), 0.); return;
   }
   if (couvre <= 0.) discard;
@@ -101,7 +101,7 @@ void main() {
     float dans = dedans / s, pied = smoothstep(.06, .96, u.y), flanc = smoothstep(.60, .92, u.x);
     float jour = exp(-pow((u.y - .085) / .105, 2.)) * (1. - .8 * flanc) * smoothstep(.02, .20, u.x) + .55 * exp(-dans / 9.) * haut * haut;
     float noir = clamp(.04 + .50 * pied + .10 * flanc * (1. - .4 * pied), 0., .80);
-    c = vec3(.46, .385, .345) * jour * .62 + vec3(.62, .42, .26) * exp(-dans / 2.2) * (.10 + .30 * haut) + grain(p) * .03;
+    c = vec3(.46, .385, .345) * jour * .36 + vec3(.62, .42, .26) * exp(-dans / 2.2) * (.10 + .30 * haut) + grain(p) * .03;
     // Perles d'eau (ou de givre) : une goutte par case, posée au hasard, un éclat en haut à gauche et son ombre dessous.
     vec2 pas = vec2(5.4) * s, ou = floor(p / pas), alea = vec2(grain(ou * 3. + 7.), grain(ou * 5. + 31.)); float taille = grain(ou * 7. + 3.) + .5;
     vec2 e = (p - (ou + .5 + alea * .62) * pas) / s; float r = .45 + 1.15 * taille * taille, la = step(.46 - .18 * uTon.x, grain(ou * 11. + 17.) + .5) * smoothstep(2., 7., dans) * (1. - .75 * flanc);
@@ -110,8 +110,8 @@ void main() {
     vec3 dessous = scene(p, 0.); float clair = dot(dessous, vec3(.2126, .7152, .0722));
     c += dessous * vec3(.95, .74, .60) * (.55 + .75 * flanc) * (1. - .35 * pied);
     float poudre = uTon.x * smoothstep(.055, .16, clair) * (1. - .85 * flanc) * smoothstep(-.34, .30, grain(p / (1.7 * s)) + .55 * (1. - pied) - .10);
-    c += vec3(.56, .50, .47) * poudre * (1. - .55 * pied);
-    c += mix(vec3(.62, .52, .45), vec3(.80, .74, .70), uTon.x) * eclat * (.30 + .70 * (1. - pied));
+    c += vec3(.38, .35, .33) * poudre * (1. - .55 * pied);
+    c += mix(vec3(.62, .52, .45), vec3(.80, .74, .70), uTon.x) * eclat * (.15 + .46 * (1. - pied));
     noir = min(.86, noir + .30 * creux);
     sortie = vec4(max(c, 0.) * couvre, noir * (1. - .8 * jour) * couvre); return;
   }
@@ -149,7 +149,7 @@ void main() {
     float filet = 1. - smoothstep(.35, 1.65, dans), gaine = exp(-pow(max(dans - 1.2, 0.) / 3.1, 2.)), vif = feux(p, 1.35);
     c += vec3(.90, .80, .73) * exp(-pow(dans / 2.4, 2.)) * (.04 + .36 * haut) + vec3(.82, .45, .19) * filet * bas * .30;
     c += vec3(.62, .50, .42) * exp(-pow((dans - 3.4) / 1.4, 2.)) * haut * .12;
-    c = mix(c, vec3(1., .69, .17), clamp(gaine * vif * 1.25, 0., 1.)); c = mix(c, vec3(1., .96, .84), clamp((1. - smoothstep(1.0, 3.6, dans)) * f * 1.5, 0., 1.));
+    c = mix(c, vec3(1., .69, .17), clamp(gaine * vif * 1.25, 0., 1.)); c = mix(c, vec3(1., .88, .70), clamp((1. - smoothstep(1.0, 3.2, dans)) * f * 1.22, 0., 1.));
     c -= vec3(.045) * exp(-pow((dans - 6.) / 3.6, 2.)) * bas;
   } else if (uGenre == ${GENRES.allume}) {   // voyant plein : case de jauge remplie, bouton d'interrupteur
     float dans = dedans / s;
@@ -210,10 +210,10 @@ void main() {
     // La lumière rentre par les quatre côtés et se fond au centre, sans pli sur les diagonales.
     vec2 v = abs(u * 2. - 1.); float dedansDoux = 1. - (1. - pow(v.x, 9.) * .75) * (1. - pow(v.y, 2.6) * .80);
     c = mix(fond * vec3(.75, .52, .30), vec3(.285, .170, .080) * uTon.y, .86);
-    c += vec3(1., .47, .06) * (exp(-dans / 4.6) * .46 + dedansDoux * .34) * (.78 + .40 * smoothstep(.3, 1., u.y)) * uTon.z;
+    c += vec3(1., .47, .06) * (exp(-dans / 4.6) * .39 + dedansDoux * .28) * (.78 + .40 * smoothstep(.3, 1., u.y)) * uTon.z;
     float coeur = exp(-pow((dans - 1.35) / .95, 2.)), gaine = exp(-pow((dans - 1.6) / 2.1, 2.));
     c = mix(c, vec3(1., .61, .10), clamp(gaine * .95, 0., 1.));
-    c = mix(c, vec3(1., .90, .60), clamp(coeur * (.62 + .38 * haut + .20 * bas), 0., 1.));
+    c = mix(c, vec3(1., .85, .56), clamp(coeur * (.48 + .32 * haut + .15 * bas), 0., 1.));
     c += vec3(1., .80, .5) * exp(-pow((dans - 6.2) / 1.6, 2.)) * haut * .10;
   } else if (uGenre == ${GENRES.rail}) {
     float dans = dedans / s;

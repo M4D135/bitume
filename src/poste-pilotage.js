@@ -58,8 +58,8 @@
 // Valeurs lues à l'écran, zone par zone, sur la maquette 05-pause : ses noirs restent chauds et lisibles (30, 24, 18), son
   // aluminium est un gris moyen. Facteurs par pièce : métal, cuir et tissu clairs, plancher des noirs.
   const REGLAGES = {
-    coque: { metal: .50, noir: [.020, .017, .014] }, cuve: { metal: .5 }, cadrans: { metal: .42, noir: [.085, .070, .050] },
-    volant: { metal: .80, noir: [.150, .112, .080] }, gants: { metal: 1, clair: [2.4, 2.0, 1.6], noir: [.020, .016, .013] },
+    coque: { metal: .50, noir: [.067, .055, .043] }, cuve: { metal: .5 }, cadrans: { metal: .85, noir: [.155, .116, .092] },
+    volant: { metal: .94, noir: [.150, .112, .080] }, gants: { metal: 1, clair: [2.55, 2.08, 1.72], noir: [.020, .016, .013] },
     retroviseurs: { metal: .62 }, suspension: { metal: .45 }, pneus: { metal: .22 }
   };
   const ABSENTES = /amortisseur|combine|ressort|disque|etrier|vis-bol|roulement|grains-usure/;   // cachées par le capot ou dans l'ombre de la jante sur la maquette
@@ -67,15 +67,21 @@
     const lots = new Map();
     for (let p of pieces) {
       if (!p.tri.length || ABSENTES.test(p.nom)) continue;
-      // Maquette 05 : le miroir est cerclé de chrome, seul son pied garde la couleur de la voiture.
-      if (nom === 'retroviseurs' && /retroviseur-coque/.test(p.nom)) p = { ...p, mat: 1.25, couleur: [.80, .78, .74], livree: false };
+      // La coque et le pied suivent la livrée. Seul le jonc du miroir est chromé.
       const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
       // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
       const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
       const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [2.7, 2.6, 2.5][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair ? r.clair[k] : 1));
-      const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
+      // Même gomme que sur les roues extérieures. Le cuir souple conserve son grain fin et accroche le jour sur les plis.
+      const bras = nom === 'suspension' && (laque || p.mat === 17.125);
+      const cuir = (nom === 'gants' || nom === 'volant') && (p.mat === 28.125 || p.mat === 28);
+      const poli = nom === 'cadrans' && /lunette$/.test(p.nom) || nom === 'volant' && /-vis-/.test(p.nom);
+      const moyeu = nom === 'volant' && /-bouchon$/.test(p.nom);
+      const brosse = nom === 'volant' && metal || nom === 'coque' && /rivets|vis-creuses/.test(p.nom);
+      const mat = moyeu ? 1.4375 : bras || poli ? 17.375 : brosse ? 1.375 : cuir ? 28.25 : laque ? 17 : p.mat === 28.125 ? 28 :
+        nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;
       // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
-      const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .30 : 0);
+      const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .32 : 0);
       const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), emissif].join('|');
       let l = lots.get(cle);
       if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur: /aiguille$/.test(p.nom) ? [.95, .26, .035] : couleur, emissif, livree: p.livree, dedans: nom === 'cuve' && p.mat !== 16, groupe: p.groupe || 'caisse', tri: [] });

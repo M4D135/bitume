@@ -400,7 +400,7 @@ test('silhouette lointaine : ≤ 2 cm de la proche aux positions d\'anneaux, ≤
 test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- const attendu={complet:[166,127573],moyen:[91,40347],simple:[42,21301]};
+ const attendu={complet:[168,130481],moyen:[91,40695],simple:[42,21649]};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   let n=0;for(const o of out)n+=V.FORMES[o.shape.replace(/^bitume-/,'')]?.tri.length??0;
@@ -410,7 +410,7 @@ test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  // Avant le 14/12/2026 (ancienne caisse) : 107 896 / 37 569 / 19 721 triangles. La robe pèse davantage de près (pneus, grains de
  // poussière allégés en course, tôles creusées autour des pneus avant) ; son lointain reprend ses grandes peaux entières.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- assert.equal(total,702006,'total de FORMES');
+ assert.equal(total,704914,'total de FORMES');
 });
 
 test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux trois niveaux',()=>{
@@ -427,3 +427,25 @@ test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux 
  for(const nom of ['plateau-arriere','plateau-details','moteur-dedans','goutte'])assert(!ep.includes('bitume-'+nom),`épave : ${nom} encore présent`);
 });
 
+test('feu arrière à quinze cabochons, une commande aux trois niveaux de détail',()=>{
+ const lentille=mesh('feu-stop-lentille');
+ const sommets=new Set(lentille.flat().filter(([x])=>Math.abs(x+1.864)<1e-6)
+  .map(([,y,z])=>[y,z].map(v=>Math.round(v*1000)).join(',')));
+ assert.equal(sommets.size,15);
+ for(const y of [285,321,357])for(const z of [-76,-38,0,38,76])assert(sommets.has([y,z].join(',')));
+ const mod=V.modele({couleur:[.8,.1,.1],numero:27});
+ const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
+ for(const detail of ['complet','moyen','simple']){
+  let repos;
+  for(const feuStop of [false,true,false]){
+   const out=[];V.poser(mod,{...ev,feuStop},out,{detail});
+   const feux=out.filter(o=>o.shape==='bitume-feu-stop-lentille');
+   assert.equal(feux.length,1,detail);
+   assert.equal(feux[0].emissive,feuStop?2.4:0,detail);
+   const couleur=[...feux[0].color];
+   if(!repos)repos=couleur;
+   if(feuStop)assert(couleur[0]>repos[0],detail);
+   else assert.deepEqual(couleur,repos,detail);
+  }
+ }
+});

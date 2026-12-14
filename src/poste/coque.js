@@ -87,6 +87,7 @@
     const rivets = piece('coque-rivets', 1.25, [.64, .61, .56]);
     const vis = piece('coque-vis-creuses', 1.125, [.40, .38, .34]);
     const fonds = piece('coque-fonds-vis', 7, [.018, .016, .014]);
+    const contacts = piece('coque-joints-vis', 7, [.018, .016, .014]);
     const joints = piece('coque-joints-toles', 7, [.026, .024, .021]);
     const patines = [-1, 1].map(cote => [cote < 0 ? blancG : blancD,
       ...[.975, .95, .925].map((t, i) => piece('coque-patine-' + (cote < 0 ? 'gauche-' : 'droite-') + i, 16, fois(BLANC, t)))]);
@@ -230,7 +231,9 @@
           const a = rail(stations[i], z), b = rail(stations[i + 1], z);
           const x = (stations[i] + stations[i + 1]) / 2;
           const p = z === .235 ? interieur : Math.abs(x - fin(z)) < .0006 ? joints : x > fin(z) ? blanc : flanc;
-          quad(p, a, b, [b[0], b[1] - .03, b[2]], [a[0], a[1] - .03, a[2]], [0, 0, z === .235 ? -cote : cote], 'chants');
+          // Garder assez de tôle sous le joint de l'attache basse.
+          const hauteur = z === .235 ? .034 : .030;
+          quad(p, a, b, [b[0], b[1] - hauteur, b[2]], [a[0], a[1] - hauteur, a[2]], [0, 0, z === .235 ? -cote : cote], 'chants');
         }
       }
       // Bord roulé, intégré au chant extérieur : rayon 1 mm et trait nominal
@@ -279,48 +282,119 @@
     }
     for (const i of [0, path.length - 1]) for (let j = 0; j < 10; j++) face(jonc, path[i], rings[i][j], rings[i][(j + 1) % 10], [0, 0, i === 0 ? -1 : 1], 'jonc-bouts');
 
-    // Fixations en volumes : tête bombée ou fraisée, alésage hexagonal
-    // réellement creusé (parois et fond), jamais un disque noir superposé.
-    function fixation(centre, n, creuse, index) {
+    // Fixations en volumes, jamais un disque noir superposé.
+    // Visserie photo, dimensions en millimètres, géométrie en mètres :
+    //  - quart de tour : tête Ø 7,6 bombée, fente 1,1 × 1,82 mm réellement
+    //    taillée (parois métal, fond sombre), dans une coupelle inox Ø 12,7
+    //    à lèvre chanfreinée et cuvette conique ;
+    //  - rivet : tête Ø 6,4 à flanc, chanfrein et dôme.
+    // `sol` rend le point de la vraie surface sous un point du plan tangent.
+    // Le corps reste rigide, calé sur le point le plus haut de son empreinte ;
+    // seul le joint sombre épouse la tôle (bord enfoui de 0,25 mm) : ni
+    // flottement, ni calque coplanaire. Chaque chanfrein a son propre groupe
+    // de lissage, donc une arête franche qui accroche la lumière.
+    const R_QUART = .0070, R_RIVET = .0038;
+    function fixation(centre, n, sol, quart, index) {
       const u = unite(sous([1, 0, 0], fois(n, n[0]))), v = unite(croix(n, u));
-      const pos = (r, h, j) => plus(centre, plus(fois(n, h), plus(fois(u, r * Math.cos(j * Math.PI / 6)), fois(v, r * Math.sin(j * Math.PI / 6)))));
-      const profilTete = creuse ? [[.0042, 0], [.0045, .0010], [.0035, .0020], [.00165, .0020]] : [[.0026, 0], [.0027, .0010], [.0019, .0020], [.0007, .0025]];
-      const p = creuse ? vis : rivets, g = 'fixation-' + index;
-      for (let k = 0; k < profilTete.length - 1; k++) for (let j = 0; j < 12; j++) {
-        const a = pos(...profilTete[k], j), b = pos(...profilTete[k], j + 1), c = pos(...profilTete[k + 1], j + 1), d = pos(...profilTete[k + 1], j);
-        const direction = plus(n, unite(plus(sous(a, centre), sous(b, centre))));
-        quad(p, a, b, c, d, direction, g);
+      const g = 'fixation-' + index, N = quart ? 20 : 14, R = quart ? R_QUART : R_RIVET;
+      const plan = (r, j) => plus(centre, plus(fois(u, r * Math.cos(2 * Math.PI * j / N)), fois(v, r * Math.sin(2 * Math.PI * j / N))));
+      let h0 = 0;
+      for (const r of [R, R * .5]) for (let j = 0; j < N; j++) {
+        const p = plan(r, j);
+        h0 = Math.max(h0, scal(sous(sol(p), p), n));
       }
-      if (creuse) {
-        const hex = (j, h) => {
-          const a = Math.PI * Math.floor(j / 2) / 3, b = a + Math.PI / 3;
-          const t = j % 2 / 2;
-          const du = .00165 * ((1 - t) * Math.cos(a) + t * Math.cos(b));
-          const dv = .00165 * ((1 - t) * Math.sin(a) + t * Math.sin(b));
-          return plus(centre, plus(fois(n, h), plus(fois(u, du), fois(v, dv))));
-        };
-        for (let j = 0; j < 12; j++) {
-          const a = pos(.00165, .002, j), b = pos(.00165, .002, j + 1), c = hex((j + 1) % 12, .002), d = hex(j, .002);
-          quad(p, a, b, c, d, n, g + '-six-pans');
-          const e = hex(j, .0002), f = hex((j + 1) % 12, .0002);
-          quad(p, d, c, f, e, sous(plus(centre, fois(n, .001)), melange(d, c, .5)), g + '-alésage');
-          face(fonds, plus(centre, fois(n, .0002)), e, f, n, g + '-fond');
+      const tour = f => Array.from({ length: N }, (_, j) => f(j));
+      const rigide = (r, h) => tour(j => plus(plan(r, j), fois(n, h0 + h)));
+      const pose = r => tour(j => sous(sol(plan(r, j)), fois(n, .00025)));
+      // Orientation attendue : part axiale cn, part radiale cr.
+      const vers = (cn, cr) => m => {
+        if (!cr) return fois(n, cn);
+        const d = sous(m, centre);
+        return plus(fois(n, cn), fois(unite(sous(d, fois(n, scal(d, n)))), cr));
+      };
+      function ruban(p, a, b, dir, nom, ferme = true) {
+        for (let i = 0; i < a.length - (ferme ? 0 : 1); i++) {
+          const k = (i + 1) % a.length;
+          quad(p, a[i], a[k], b[k], b[i], dir(fois(plus(plus(a[i], a[k]), plus(b[k], b[i])), .25)), g + nom);
         }
-      } else for (let j = 0; j < 12; j++) face(p, pos(.0007, .0025, j), pos(.0007, .0025, j + 1), plus(centre, fois(n, .0026)), n, g);
+      }
+      if (!quart) {
+        ruban(contacts, pose(R_RIVET), rigide(.0031, .00025), vers(1, 1), '-contact');
+        const flanc = rigide(.0032, 0), arete = rigide(.0032, .00030), epaule = rigide(.00275, .00080), calotte = rigide(.0015, .00130);
+        ruban(rivets, flanc, arete, vers(0, 1), '-flanc');
+        ruban(rivets, arete, epaule, vers(1, 1), '-chanfrein');
+        ruban(rivets, epaule, calotte, vers(1, .3), '-dome');
+        const sommet = plus(centre, fois(n, h0 + .00148));
+        for (let j = 0; j < N; j++) face(rivets, sommet, calotte[j], calotte[(j + 1) % N], n, g + '-dome');
+        return;
+      }
+      // Joint de contact sombre, puis coupelle inox.
+      const joint = rigide(.0065, .00030);
+      ruban(contacts, pose(R_QUART), joint, vers(1, 1), '-contact');
+      ruban(contacts, joint, rigide(.0062, .00030), vers(1, 0), '-contact');
+      const coupelle = [[.00635, .00010], [.00635, .00100], [.00585, .00150], [.00535, .00150], [.00415, .00075]].map(c => rigide(...c));
+      [vers(0, 1), vers(1, 1), vers(1, 0), vers(1, -.6)].forEach((dir, k) => ruban(vis, coupelle[k], coupelle[k + 1], dir, '-coupelle-' + k));
+      ruban(contacts, coupelle[4], rigide(.0037, .00075), vers(1, 0), '-ombre');
+      // Tête fendue : deux demi-têtes séparées par la fente, verrouillées
+      // dans l'axe de la coque à quelques degrés près.
+      const angle = .14 * Math.sin(index * 2.4);
+      const us = plus(fois(u, Math.cos(angle)), fois(v, Math.sin(angle)));
+      const vs = plus(fois(u, -Math.sin(angle)), fois(v, Math.cos(angle)));
+      const tete = (s, t, h) => plus(centre, plus(fois(n, h0 + h), plus(fois(us, s), fois(vs, t))));
+      const W = .00055, FOND = .00045, M = 8;
+      const arc = (r, h, sg) => Array.from({ length: M + 1 }, (_, i) => {
+        const a0 = Math.asin(W / r), a = a0 + (Math.PI - 2 * a0) * i / M;
+        return tete(r * Math.cos(a), sg * r * Math.sin(a), h);
+      });
+      const auFond = p => sous(p, fois(n, scal(sous(p, centre), n) - h0 - FOND));
+      const pieds = [], bords = [];
+      for (const sg of [1, -1]) {
+        const pied = arc(.0038, .00022, sg);
+        const arcs = [[.0038, .00155], [.00335, .00195], [.0023, .00215], [.0012, .00224]].map(c => arc(c[0], c[1], sg));
+        ruban(vis, pied, arcs[0], vers(0, 1), '-tete-flanc', false);
+        ruban(vis, arcs[0], arcs[1], vers(1, 1), '-tete-chanfrein', false);
+        ruban(vis, arcs[1], arcs[2], vers(1, .2), '-tete-dome', false);
+        ruban(vis, arcs[2], arcs[3], vers(1, .1), '-tete-dome', false);
+        const sommet = tete(0, sg * W, .00227);
+        for (let i = 0; i < M; i++) face(vis, sommet, arcs[3][i], arcs[3][i + 1], n, g + '-tete-dome');
+        // Paroi de fente : son arête haute suit le bombé de la tête.
+        const haut = [...arcs.map(a => a[0]), sommet, ...arcs.map(a => a[M]).reverse()];
+        const bas = haut.map(auFond);
+        ruban(vis, haut, bas, () => fois(vs, -sg), '-fente', false);
+        pieds.push(pied); bords.push(bas);
+      }
+      ruban(fonds, bords[0], bords[1], () => n, '-fond-fente', false);
+      // Le flanc de tête descend jusqu'au fond de fente aux deux débouchés.
+      for (const [e, sens] of [[0, 1], [M, -1]]) {
+        const f = e ? bords[0].length - 1 : 0;
+        quad(vis, pieds[0][e], pieds[1][e], bords[1][f], bords[0][f], fois(us, sens), g + '-tete-flanc');
+      }
     }
     let compteur = 0;
     for (const cote of [-1, 1]) {
+      const solRail = p => railPoint(p[0], Math.abs(p[2]), cote);
       const [x, z] = cote < 0 ? [.491387161, .2509684] : [.473953853, .25187665];
-      const n = normaleSurface(railPoint, x, z, cote);
-      fixation(sous(railPoint(x, z, cote), fois(n, .0008)), n, true, compteur++);
+      fixation(railPoint(x, z, cote), normaleSurface(railPoint, x, z, cote), solRail, true, compteur++);
+      // La paroi intérieure descend sous la coupelle, de y=.51 à .476.
+      const solParoi = p => [p[0], p[1], cote * .235];
       const visInterieures = cote < 0
         ? [[.476302500, .496417381], [.326569292, .500895400]]
         : [[.499712293, .484488520], [.296733481, .500909745]];
-      for (const [vx, vy] of visInterieures) fixation([vx, vy, cote * .2362], [0, 0, -cote], true, compteur++);
-      // Les rivets des prolongements sont sous le cadrage de réception.
-      for (const vx of [-.08, .08]) fixation(railPoint(vx, .246, cote), unite([0, 1, -cote]), false, compteur++);
+      for (const [vx, y] of visInterieures) {
+        fixation([vx, y, cote * .235], [0, 0, -cote], solParoi, true, compteur++);
+      }
+      // Rivets du bord de coque : les deux des prolongements, puis trois au
+      // même pas de 165 mm dans le cadrage, à l'écart du joint oblique.
+      for (const vx of [-.08, .08, .245, .41, .575]) {
+        fixation(railPoint(vx, .246, cote), normaleSurface(railPoint, vx, .246, cote), solRail, false, compteur++);
+      }
     }
-    fixation([.867, point(.867, 0, 1)[1] - .0009, -.0011], [0, 1, 0], true, compteur++);
+    // Attache de la plaque grise, posée sur son fond abaissé de 1 mm.
+    const solPlaque = p => {
+      const c = p[2] < 0 ? -1 : 1, q = Math.abs(p[2]) / .256;
+      return enCreux({ x: p[0], q, p: point(p[0], q, c) }, c);
+    };
+    fixation(solPlaque([.867, 0, -.0011]), normaleSurface((x, z, c) => point(x, z / .256, c), .867, .0011, -1), solPlaque, true, compteur++);
 
     // Même lissage avant séparation rouge/blanc : aucune couture lumineuse
     // aux frontières du décor. Les véritables chants gardent leurs arêtes.

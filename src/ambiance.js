@@ -280,7 +280,7 @@
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
   const SOIR = { soleil: [5.0, 2.85, 1.20], ambiante: [.235, .226, .228], zenith: [.070, .070, .092], horizon: [.64, .32, .110], brume: [.098, .068, .042] };
   // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
-  const SOIR_COUVERT = { soleil: [5.6, 3.0, 1.15], ambiante: [.150, .138, .130], zenith: [.031, .028, .030], horizon: [.235, .174, .124], brume: [.080, .065, .053] };
+  const SOIR_COUVERT = { soleil: [5.6, 3.0, 1.15], ambiante: [.183, .162, .149], zenith: [.053, .054, .095], horizon: [.375, .217, .139], brume: [.126, .088, .067] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.soirCycle ?? (1 - jour) * part;
     etat.soir = 0;
