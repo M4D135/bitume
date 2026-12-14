@@ -188,7 +188,7 @@
     if (t.length >= 6) for (let r = 0; r < 3; r++) { const n = t[3 + r]; u[3 + r] = norme([n[0], n[1], n[2] / pente(t[r][2])]); }
     return u;
   });
-  const CAISSE_LARGE = new Set(['pontons', 'robe-pontons-claire', 'robe-pontons-vive', 'pontons-conduits', 'pontons-grilles', 'pontons-joints', 'pontons-radiateurs',
+  const CAISSE_LARGE = new Set(['pontons', 'pontons-conduits', 'pontons-grilles', 'pontons-joints', 'pontons-radiateurs',
     'bande', 'filet', 'fond-plat', 'loin-caisse']);
   const AILES_LARGES = new Set(['diffuseur']);
   // Tête procédurale d'EMPRISE (copies exactes du commit 509b2ec) sous un casque intégral : la coque est ouverte
@@ -575,7 +575,28 @@
   forme('fleche', creuserCellule(C.carene(S_FLECHE, { cotes: 28, pas: 5 })));
   const peauPontons = ouvrirPontons(creuserCellule(C.carene(S_PONTONS, { cotes: 28 })));
   forme('pontons', peauPontons);
-  { const [vive, claire] = couperPeau(peauPontons, p => p[0] + .22 + .45 * (p[1] - .30)); forme('robe-pontons-claire', claire); forme('robe-pontons-vive', vive); }
+  // Pontons en caisson de la maquette 01, réservés à la robe d'exposition : flanc plan jusqu'au plancher, arête arrondie,
+  // arrière incliné, bouche avant ouverte sur un fond sombre. Cotes relevées sur l'image, dans le repère de la voiture.
+  {
+    const BAS = .112, HAUT = .462, FLANC = .822, RAYON = .050, DEDANS = .24, AVANT = .925, peau = [], bouche = [];
+    const coupe = retrait => { const pts = [[DEDANS, HAUT - retrait]], h = HAUT - retrait, l = FLANC - retrait, rayon = Math.max(.012, RAYON - retrait);
+      for (let i = 1; i <= 5; i++) pts.push([DEDANS + (l - rayon - DEDANS) * i / 5, h]);
+      for (let i = 1; i <= 8; i++) { const a = Math.PI / 2 * i / 8; pts.push([l - rayon + rayon * Math.sin(a), h - rayon + rayon * Math.cos(a)]); }
+      for (let i = 1; i <= 7; i++) pts.push([l, h - rayon + (BAS - h + rayon) * i / 7]); return pts; };
+    const arriere = y => -.40 - .75 * (HAUT - y), rangs = [];
+    // Le dessus plonge à peine vers l'avant ; le flanc garde son aplomb.
+    for (let j = 0; j <= 16; j++) rangs.push(coupe(0).map(([z, y]) => { const a = arriere(y); return [a + (AVANT - a) * j / 16, y - (y > .40 ? .012 * (j / 16) ** 2 : 0), z]; }));
+    for (const [x, e] of [[.936, .005], [.940, .013], [.933, .021], [.800, .021]]) rangs.push(coupe(e).map(([z, y]) => [x, y - (y > .39 ? .012 : 0), z]));
+    const poser = (dest, a, b, c, d) => dest.push([a, c, b], [a, d, c]);
+    for (let j = 0; j < rangs.length - 1; j++) for (let i = 0; i < rangs[j].length - 1; i++) poser(peau, rangs[j][i], rangs[j + 1][i], rangs[j + 1][i + 1], rangs[j][i + 1]);
+    // Fond arrière dans le plan incliné, puis cloison sombre au fond de la bouche.
+    const dos = rangs[0], coin = [arriere(BAS), BAS, DEDANS];
+    for (let i = 0; i < dos.length - 1; i++) peau.push([coin, dos[i + 1], dos[i]]);
+    const cloison = coupe(.021).map(([z, y]) => [.802, y - (y > .39 ? .012 : 0), z]), pied = [.802, BAS, DEDANS];
+    for (let i = 0; i < cloison.length - 1; i++) bouche.push([pied, cloison[i], cloison[i + 1]]);
+    const lisse = deuxCotes(C.lisser(peau, 38)), [vive, claire] = couperPeau(lisse, p => p[0] + .06 + .68 * (HAUT - p[1]));
+    forme('robe-caisson-claire', claire); forme('robe-caisson-vive', vive); forme('robe-caisson-bouche', deuxCotes(C.lisser(bouche, 38)));
+  }
   // voi-6 : la bande suit la peau des pontons, décalée de 4 mm le long des normales (une carène à part, à
   // flancs presque droits, sortait jusqu'à 19 cm de la peau), coupée sous y0 + 0,07
   {
@@ -1358,7 +1379,7 @@
       }
       return sortie;
     };
-    forme('robe-eclats', [['robe-goutte-claire', 900], ['robe-goutte-vive', 420], ['aileron-avant', 900], ['derives-avant', 320], ['robe-pontons-claire', 320], ['aileron-arriere', 160]]
+    forme('robe-eclats', [['robe-goutte-claire', 900], ['robe-goutte-vive', 420], ['aileron-avant', 900], ['derives-avant', 320], ['robe-caisson-claire', 320], ['aileron-arriere', 160]]
       .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
     for (const essieu of ['av', 'ar']) {
       const pneu = ROUES_FORMES[essieu].slicks[0], demi = pneu.taille.map(v => v / 2 + .002);
@@ -1390,14 +1411,16 @@
     const robe = livree.robe === 'exposition' && FORMES['robe-goutte-claire'], E1 = robe ? email2 : email1, E2 = robe ? email1 : email2;
     Moy(L('quille', EMAIL_CAISSE, E1));
     Moy(L('fleche', EMAIL_CAISSE, E1));
-    if (robe) { Moy(L('robe-pontons-claire', EMAIL_CAISSE, email2)); Moy(L('robe-pontons-vive', EMAIL_CAISSE, email1)); }
+    if (robe) { Moy(L('robe-caisson-claire', EMAIL_CAISSE, email2)); Moy(L('robe-caisson-vive', EMAIL_CAISSE, email1)); Moy(L('robe-caisson-bouche', MAT, [.020, .019, .018])); }
     else Moy(L('pontons', EMAIL_CAISSE, email1));
     Moy(L('pontons-conduits', MAT, [.025, .027, .030]));
-    L('pontons-radiateurs', METAL_MAT, [.12, .13, .14]);
-    Moy(L('pontons-grilles', EMAIL_CAISSE, E1));
-    L('pontons-joints', MAT, [.07, .055, .05]);
-    Moy(L('bande', EMAIL_CAISSE, E2));
-    L('filet', robe ? MAT : INOX_POLI, robe ? NOIR : TEINTE_POLI);
+    if (!robe) {
+      L('pontons-radiateurs', METAL_MAT, [.12, .13, .14]);
+      Moy(L('pontons-grilles', EMAIL_CAISSE, E1));
+      L('pontons-joints', MAT, [.07, .055, .05]);
+      Moy(L('bande', EMAIL_CAISSE, E2));
+    }
+    if (!robe) L('filet', INOX_POLI, TEINTE_POLI);
     if (robe) { Moy(L('robe-goutte-claire', EMAIL_CAISSE, email2)); Moy(L('robe-goutte-vive', EMAIL_CAISSE, email1)); }
     else Moy(L('goutte', EMAIL_CAISSE, email1));
     L('goutte-dedans', MAT, c1.map(v => v * .22));

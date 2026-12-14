@@ -56,7 +56,7 @@
   const OEIL_ACCUEIL = [6.262, 2.342], AVANT = [-.96618, -.25784], DROITE = [.25784, -.96618], FOCALE = 1800, HAUT_OEIL = .788, HORIZON = 436.3;
   // Les relevés faits avec l'ancienne caméra (focale 1 492, œil à 0,72 m) gardent leur place à l'image.
   const recadre = ([d, e]) => { const k = FOCALE * HAUT_OEIL / (29.3 * d + 1074.5); return [d * k, e * k * 1492 / FOCALE]; };
-  const ILOT = Object.freeze({ centre: [2.04, -6.91], rayon: 6.5, debut: [[-1.6, -1.30], [-.6, -.62], [.4, -.34], [1.3, -.235], [2.26, -.224], [2.62, -.272], [3.07, -.383], [3.78, -.600], [4.79, -1.010]] });
+  const ILOT = Object.freeze({ centre: [2.04, -6.91], rayon: 6.5, debut: [[-1.6, -1.30], [-.6, -.62], [.4, -.34], [1.3, -.235], [2.26, -.224], [2.62, -.267], [3.07, -.329], [3.78, -.541], [4.79, -.991]] });
   const versMonde = ([d, e], y = 0) => [OEIL_ACCUEIL[0] + AVANT[0] * d + DROITE[0] * e, y, OEIL_ACCUEIL[1] + AVANT[1] * d + DROITE[1] * e];
   const versCamera = (x, z) => [(x - OEIL_ACCUEIL[0]) * AVANT[0] + (z - OEIL_ACCUEIL[1]) * AVANT[1], (x - OEIL_ACCUEIL[0]) * DROITE[0] + (z - OEIL_ACCUEIL[1]) * DROITE[1]];
   let rive = null;
@@ -334,6 +334,34 @@
     ['arbre', 470, 43, .50, .7], ['arbre', 548, 47, .62, .8], ['arbre', 612, 49, .48, .7], ['arbre', 706, 55, .70, .9], ['arbre', 1086, 79, .80, 1.1], ['arbre', 1150, 81, .66, 1.0], ['arbre', 1236, 86, .60, 1.0],
     ['bouquet', 1500, 15.6, .62, 1.6], ['bouquet', 1556, 14.6, .70, 1.8], ['bouquet', 1606, 13.7, .66, 1.7], ['bouquet', 1650, 12.9, .60, 1.5], ['bouquet', 1440, 25, .8, 1.4], ['bouquet', 1474, 23, .9, 1.6],
     ['fougere', 1532, 13.4, .42, 1.1], ['fougere', 1630, 12.1, .46, 1.0], ['fougere', 1322, 27.5, .55, 1.1], ['fougere', 1384, 24, .5, 1.0], ['fougere', 1712, 11.6, .5, 1.0]]);
+  // Lumière au sol relevée sur la maquette : [abscisse, ligne, demi-largeur, demi-hauteur, force], puis ombre de la voiture.
+  const SOLEILS = Object.freeze([[1060, 766, 78, 24, 1.25], [1000, 800, 100, 30, .55], [890, 775, 70, 16, .45], [1262, 752, 44, 11, 1.1], [1385, 750, 46, 10, .8], [1322, 802, 62, 20, 1.1], [1240, 790, 60, 14, .5], [1512, 790, 66, 18, 1.1], [1600, 820, 50, 22, .5],
+    [670, 668, 84, 11, .95], [590, 690, 60, 9, .55], [560, 622, 80, 12, .8], [760, 742, 60, 7, .30], [1080, 860, 90, 30, .50], [1200, 880, 80, 30, .35], [1420, 890, 90, 26, .45], [1560, 900, 80, 24, .35], [1560, 672, 70, 22, .9], [1640, 640, 60, 16, 1.0], [1620, 725, 60, 14, .7], [930, 880, 70, 22, .25]]);
+  const OMBRES = Object.freeze([[1180, 726, 430, 15, .72], [1150, 672, 330, 30, .80], [912, 700, 80, 14, .85], [1480, 688, 100, 14, .80], [735, 612, 95, 10, .75], [800, 640, 170, 15, .55], [850, 734, 190, 24, .48], [660, 636, 110, 8, .40], [700, 712, 120, 10, .35]]);
+  const LIGNE_ILOT = .15, PEINTURE_ILOT = Object.freeze({ rouge: [.40, .105, .066], blanc: [.54, .43, .37], lisere: [.50, .40, .345], eclats: [.20, .155, .125] });
+  // Début de la ligne reporté à une abscisse donnée.
+  function depuis(ligne, s) {
+    for (let i = 0; i < ligne.length - 1; i++) {
+      const a = ligne[i], b = ligne[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (s < l) return [[a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l], ...ligne.slice(i + 1)];
+      s -= l;
+    }
+    return ligne;
+  }
+  // Point de l'îlot à l'écart e de son bord, à l'abscisse k de la rive : [profondeur, écart].
+  const dansBord = (k, e) => { const bord = riveIlot(), a = bord[k], b = bord[k + 1], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[1] - a[1]) / n * e, a[1] - (b[0] - a[0]) / n * e]; };
+  const hautVibreur = e => { const t = (e - LIGNE_ILOT) / .44, l = v => v * v * (3 - 2 * v); return t <= 0 || t >= 1 ? .006 : .006 + .055 * (t < .62 ? l(t / .62) : 1 - l((t - .62) / .38)); };
+  function jointIlot() {
+    const tri = [], n = [0, 1, 0], bord = riveIlot();
+    for (let k = 0; k < bord.length - 2; k++) {
+      const coin = (i, e, v) => versMonde(dansBord(i, e + .007 * (bruit(i * 1.7, v) - .5)), .0078), a = coin(k, .114, 3), b = coin(k, .153, 9), c = coin(k + 1, .114, 3), d = coin(k + 1, .153, 9);
+      const haut = (p, q, s) => { const y = (q[2] - p[2]) * (s[0] - p[0]) - (q[0] - p[0]) * (s[2] - p[2]); tri.push(y > 0 ? [p, q, s, n, n, n] : [p, s, q, n, n, n]); };
+      haut(a, b, c); haut(b, d, c);
+    }
+    return [{ nom: 'poste-joint-ilot', tri, mat: 18, couleur: [.095, .074, .060] }];
+  }
+  // Feuilles mortes du premier plan, une à une : [abscisse, ligne du sol, taille].
+  const FEUILLES = Object.freeze([[722, 846, .62], [708, 902, .62], [751, 899, .42], [818, 907, .36], [506, 846, .58], [492, 822, .40], [450, 832, .70], [412, 818, .75], [640, 850, .34], [655, 852, .30], [431, 868, .55], [470, 750, .34], [395, 842, .6], [930, 742, .36], [546, 894, .34], [577, 742, .26], [372, 790, .5], [608, 786, .24], [1180, 874, .34], [1012, 822, .22]]);
   let pieces = null;
   function construirePieces() {
     const P = B.poste;
@@ -357,13 +385,18 @@
     // Accueil seul : vibreur de l'îlot, reprise du bord gauche au loin et vibreur du fond, au pied de la glissière.
     const use = p => VIBREUR_USE[p.nom.split('-').pop()] || p.couleur, peint = { pas: .58, largeur: .56, lisere: .07 };
     // La bande claire qui sépare le bitume du vibreur est peinte : blanc passé, plus large que sur le reste du décor.
-    ranger('ilot-vibreur', P.vibreur.creer({ points: riveIlot().map(q => versMonde(q, .002)), cote: -1, niveau: 0, graine: 11, ...peint, lisere: .092 }), p => p.nom.endsWith('lisere') ? [.40, .345, .285] : use(p));
+    // Pas, phase et largeur des bandes relevés sur la maquette ; un joint creux et terreux les sépare de la ligne blanche.
+    ranger('ilot-vibreur', P.vibreur.creer({ points: depuis(riveIlot(), .92).map(q => versMonde(q, .002)), cote: -1, niveau: 0, graine: 11, pas: .68, largeur: .44, lisere: LIGNE_ILOT }), p => PEINTURE_ILOT[p.nom.split('-').pop()] || p.couleur);
+    ranger('ilot-joint', jointIlot(), p => p.couleur);
     const auDecor = (q, y = 0) => versMonde(q, solAccueil(q[0]) + y), acier = p => p.couleur.map((v, k) => v * [.46, .37, .31][k]);
     ranger('ilot-fond', P.vibreur.creer({ points: courbe(BORDURE.filter(q => q[0] <= 760).map(auLoin), 1).map(q => auDecor(q, .004)), cote: 1, niveau: 1, graine: 17, ...peint }), use);
     ranger('ilot-rail-droit', P.glissiere.creer({ points: courbe(RAIL_DROIT, 1.2).map(q => auDecor(q, -.05)), cote: -1, niveau: 0, graine: 8 }), acier);
     ranger('ilot-rail-fond', P.glissiere.creer({ points: courbe(RAIL_FOND.map(auLoin), 2).map(q => auDecor(q, -.05)), cote: 1, niveau: 1, graine: 9 }), acier);
     // Feuillages dorés de la maquette : jeunes arbres derrière les glissières, bouquets et fougères à leur pied.
     for (const [genre, module] of Object.entries(BOSQUETS)) if (P[module]) for (const graine of [3, 8]) ranger('bosquet-' + genre + '-' + (graine > 5 ? 1 : 0), P[module].creer({ graine, niveau: genre === 'arbre' ? 1 : 0, saison: 'automne' }));
+    if (P['herbe-bord-c']) for (const k of [0, 1]) ranger('bosquet-bord-' + k, P['herbe-bord-c'].creer({ graine: 4 + k * 7, niveau: k, saison: 'automne' }));
+    if (P['herbe-haute-seche-c']) ranger('bosquet-haute-0', P['herbe-haute-seche-c'].creer({ graine: 4, niveau: 1, saison: 'automne' }));
+    if (P['feuilles-route-c']) P['feuilles-route-c'].creer({ graine: 4, niveau: 0, saison: 'automne' }).slice(0, 8).forEach((p, i) => ranger('bosquet-morte-' + i, [p]));
     for (const niveau of [0, 1]) {
       ranger('gazon-' + niveau, P.herbe.creer({ type: 'gazon', niveau, graine: 5 }));
       faces['feuilles-' + niveau] = P.herbe.creer({ type: 'feuilles', niveau, graine: 9 }).flatMap(p => p.tri);
@@ -412,6 +445,25 @@
         const o = objet(PREFIXE + q.nom, [x + p[0] * c + p[2] * n, solAccueil(d) + p[1] - .02, z + p[2] * c - p[0] * n], m.s.map(v => v * taille), q.couleur.map(v => v * (feuille ? eclat : 1)), q.mat, [0, cap, 0]);
         if (feuille) o.herbeFerroview = o.color; o.accueilSeul = true;
       }
+    });
+    // Frange d'herbe qui mord sur la peinture, brins secs derrière, puis les feuilles tombées.
+    const semer = (prefixe, [x, , z], y, taille, cap, teinte) => {
+      const c = Math.cos(cap), n = Math.sin(cap), centre = /morte/.test(prefixe);
+      for (const q of pieces.poses) if (q.nom.startsWith(prefixe)) {
+        const m = maillages[q.nom], p = m.p.map(v => v * taille);
+        const o = objet(PREFIXE + q.nom, [x + (centre ? 0 : p[0] * c + p[2] * n), y + p[1], z + (centre ? 0 : p[2] * c - p[0] * n)], m.s.map(v => v * taille), q.couleur.map((v, k) => v * teinte[k]), q.mat, [0, cap, 0]);
+        o.herbeFerroview = o.color; o.accueilSeul = true;
+      }
+    };
+    for (let k = 6; k < 52; k++) for (const e of [.43, .48, .53, .59, .66, .74, .83, .93, 1.05, 1.2, 1.38]) {
+      const q = dansBord(k, e + (bruit(k * 3.1, e * 9) - .5) * .12); if (q[0] < 2.4 || q[0] > 9.5) continue;
+      const f = .75 + .6 * bruit(k * 1.3, e * 17), sec = bruit(k * 2.3 + 5, e * 31) > .62;
+      semer('bosquet-bord-' + (q[0] > 5.6 ? 1 : 0), versMonde(q), e < .5 ? .022 : 0, .30 + .24 * bruit(k * 5.7, e * 3), k * 2.1 + e * 40, sec ? [2.6 * f, 1.7 * f, .9 * f] : [1.5 * f, 1.6 * f, .8 * f]);
+      if (e === .83 && k % 4 === 0) semer('bosquet-haute-', versMonde(dansBord(k, 1.25)), 0, .22, k * 1.9, [f, f, f]);
+    }
+    FEUILLES.forEach(([px, py, taille], i) => {
+      const q = auSol([px, py]), [x, , z] = versMonde(q), e = dansIlot(x, z);
+      semer('bosquet-morte-' + i % 8 + '-', [x, 0, z], e > 0 && e < .6 ? hautVibreur(e) : e >= .6 ? .07 : .004, taille, i * 2.4, i % 8 === 2 || i % 8 === 1 || i % 8 === 3 ? [3.2, 2.6, 1.8] : [1.8, 1.4, 1.1]);
     });
     // Herbe du second îlot : trois rangs de carreaux, de la rive droite au pied de la glissière.
     riveDroite().forEach((q, i, bord) => {
@@ -795,12 +847,20 @@
     };
     // Chaussée ouverte et sol de l'îlot de l'Accueil, tous deux tracés depuis le bord relevé sur la maquette.
     // Le bitume entier est tendu depuis la caméra : une colonne tous les quatre pixels, des rangs serrés au premier plan.
+    const jourAccueil = (px, d, lointain) => {
+      const py = HORIZON + FOCALE * HAUT_OEIL / d, pres = lisser(575, 630, py); if (!pres) return [lointain, 1];
+      const poids = (liste) => liste.reduce((s, [x, y, l, h, f]) => s + f * Math.exp(-(((px - x) / l) ** 2) - ((py - y) / h) ** 2), 0);
+      // Le feuillage découpe la lumière en traînées couchées, fines au loin et plus larges au premier plan.
+      const fil = bruit(px * .022 + py * .035, py * .16) * .6 + bruit(px * .06 + 40, py * .34) * .4;
+      const jour = Math.max(0, Math.min(2.6, 1.55 * poids(SOLEILS) * (.18 + 1.6 * lisser(.28, .72, fil)))), noir = Math.min(.86, poids(OMBRES) * (.85 + .3 * fil));
+      return [lointain * (1 - pres) + jour * pres, 1 - noir * pres];
+    };
     const ouverte = () => {
-      const n = lot(), colonnes = 560, rangs = 170;
+      const n = lot(), colonnes = 560, rangs = 230;
       for (let i = 0; i <= colonnes; i++) {
         const px = -300 + i * 4.3, fin = profondeur(BORDURE, px) + .35;   // colonne à l'image, en pixels de la maquette
         for (let j = 0; j <= rangs; j++) {
-          const d = 1.15 * (fin / 1.15) ** (j / rangs), q = [d, d * (px - 836) / FOCALE], p = versMonde(q, solAccueil(d)), t = tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4);
+          const u = j / rangs, d = 1.15 * (fin / 1.15) ** (u < .12 ? u * 1.25 : u < .72 ? .15 + (u - .12) * .6 : .51 + (u - .72) * 1.75), q = [d, d * (px - 836) / FOCALE], p = versMonde(q, solAccueil(d)), sol = jourAccueil(px, d, tache(p[0], p[2])), t = sol[0], use = (.93 + .14 * bruit(p[0] * .4, p[2] * .4)) * sol[1];
           const trait = q[1] > 2 && d < 46 ? dansDroite(q) : -9, blanc = trait > -.17 && trait < .02;
           sommet(n, p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.172, .152, .150].map((v, k) => (v + t * [.440, .290, .190][k]) * use * (1 - .42 * lisser(22, 60, d))));
         }

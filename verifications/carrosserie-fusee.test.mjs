@@ -420,7 +420,9 @@ test('comptes de triangles verrouillés : 107 896 / 37 569 / 19 721',()=>{
  // lointains réutilisent les mêmes triangles.
  // Dont les joints, éclats et poussières de la robe d'exposition, que seule la voiture des menus pose.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- assert.equal(total,655143,'total de FORMES');
+ // Pontons en caisson de la robe d'exposition à la place de ses anciens pontons ovales : + 580 ; la voiture de course n'en pose aucun.
+ assert.equal(total,655723,'total de FORMES');
+ { const course=[];for(const detail of ['complet','moyen','simple'])V.poser(mod,ev,course,{detail});assert.equal(course.some(o=>/robe-/.test(o.shape)),false,'aucune pièce d’exposition en course'); }
 });
 
 test('matières lointaines conformes à la variante fusee ; capot identique aux trois niveaux ; épave sur la nouvelle silhouette',()=>{

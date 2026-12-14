@@ -167,7 +167,7 @@
     let etatIle = { statut: 'attente', cache: 0 };
     // Fusée du jeu, avec la pose assise fournie par le modèle natif. Cet état
     // immobile appartient uniquement au décor ; aucune pose n'est reconstruite ici.
-    const etatVoiture = { p: [0, .045, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
+    const etatVoiture = { p: [0, .022, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
     function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
     doc?.addEventListener?.('visibilitychange', visibilite);
@@ -796,9 +796,14 @@
               for (const o of voiture) {
                 const nom = String(o.shape);
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
-                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.082, .070, .060];   // gomme chauffée par le soir, comme sur la maquette
+                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
+                // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
+                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 17; o.color = [.068, .064, .064]; }
+                if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.120, .112, .108]; }
+                if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17; o.color = [.46, .42, .38]; }
                 if (/bitume-arceau/.test(nom)) { o.mat = 17; o.color = [.105, .095, .088]; }   // chrome sombre
-                if (/derives-arriere/.test(nom)) o.color = [.40, .014, .008];   // face au soleil rasant, le rouge de caisse virait au rose
+                if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; o.s = [o.s[0], o.s[1], o.s[2] * .945]; }   // plancher sombre, il ne dépasse que de deux doigts
+                if (/derives-arriere/.test(nom)) o.color = [.55, .050, .024];   // face au soleil rasant, le rouge de caisse virait au rose
                 // Saute-vent bas et tendu de la maquette : le verre et son jonc s'abaissent ensemble, le pied reste posé sur la coque.
                 if (/(bulle|jonc-bulle)$/.test(nom)) { const h = o.s[1]; o.s = [o.s[0], h * .64, o.s[2]]; o.p = [o.p[0], o.p[1] - h * .18, o.p[2]]; if (/jonc/.test(nom)) { o.mat = 17; o.color = [.20, .17, .15]; } }
                 if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
@@ -813,7 +818,7 @@
             for (const o of voiture) {
               if (o.vernisFerroview) {
                 o.pigmentSec ||= /(aileron|derives)-avant/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
-                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /derives-arriere/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
+                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /derives-arriere|caisson-vive/.test(o.shape) ? 7 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
                 else { o.mat = !pluvieux && /(aileron|derives)-avant/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : 1.04)); }
               }
