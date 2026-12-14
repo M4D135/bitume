@@ -14,7 +14,7 @@ vm.runInContext(`
     Object.defineProperty(globalThis, nom, { get: interdit });
   }
 `, contexte);
-for (const fichier of ['../src/carene.js', '../src/poste/volant.js']) {
+for (const fichier of ['../src/poste/volant.js']) {
   vm.runInContext(readFileSync(new URL(fichier, import.meta.url), 'utf8'), contexte,
     { filename: fichier, timeout: 10000 });
 }
@@ -58,8 +58,7 @@ function projeter(p) {
 test('construction pure, pièces homogènes et budget de 14 000 triangles', () => {
   assert.ok(Array.isArray(pieces) && pieces.length > 0);
   assert.equal(new Set(pieces.map(p => p.nom)).size, pieces.length, 'noms uniques');
-  const matieres = new Set([16, 1.125, 1.25, 7.25, 7.375, 7.125,
-    28.125, 29.25, 29.125, 18.25, 7]);
+  const matieres = new Set([1.125, 1.25, 7.375, 28, 18.25]);
   let triangles = 0;
   for (const p of pieces) {
     assert.match(p.nom, /^poste-volant-/);
@@ -93,37 +92,114 @@ test('aucun NaN, aucune face dégénérée, normales unitaires du côté des fac
   }
 });
 
-test('jante en mètres, cuir et normales tournées vers l’extérieur du boudin', () => {
-  const jante = trouver('jante'), points = sommets(jante).map(local);
-  assert.equal(jante.mat, 28.125);
+test('cuir gris brun, dessus lustré et couture intérieure discrète', () => {
+  const jantes = pieces.filter(p => /^poste-volant-jante(?:-|$)/.test(p.nom));
+  const points = jantes.flatMap(sommets).map(local);
+  assert.ok(jantes.every(p => p.mat === 28));
+  assert.deepEqual(Array.from(trouver('jante').couleur), [.055, .048, .042]);
+  const lustree = trouver('jante-lustree');
+  assert.ok(lustree.couleur.every((v, k) => v > trouver('jante').couleur[k] &&
+    v < trouver('jante').couleur[k] * 1.2), 'patine légèrement plus claire');
+  assert.ok(sommets(lustree).every(p => local(p)[1] > .07), 'patine sur le dessus');
   const rayons = points.map(p => Math.hypot(p[0], p[1]));
   proche(Math.min(...rayons), .126 - .0149, .0012, 'rayon intérieur');
-  proche(Math.max(...rayons), .126 + .0149, .0012, 'rayon extérieur');
-  for (const t of jante.tri) for (let i = 0; i < 3; i++) {
-    const p = local(t[i]), rayon = Math.hypot(p[0], p[1]);
-    const axe = monde([p[0] * .126 / rayon, p[1] * .126 / rayon, 0]);
-    assert.ok(scalaire(sous(t[i], axe), t[i + 3]) > 0,
-      'la peau du cuir pointe hors du boudin, y compris à l’intérieur de la jante');
+  assert.ok(Math.max(...rayons) > .144 && Math.max(...rayons) < .148,
+    'épaule modelée, diamètre du volant en mètres');
+  const couture = trouver('couture');
+  assert.ok(sommets(couture).map(local).every(p => Math.hypot(p[0], p[1]) < .119),
+    'couture sur la face intérieure');
+  assert.ok(couture.couleur.every(v => v < .07), 'fil peu contrasté');
+  for (const jante of jantes) for (const t of jante.tri) for (let i = 0; i < 3; i++) {
+    const p = local(t[i]), rayon = Math.hypot(p[0], p[1]), n = t[i + 3];
+    if (rayon < .112) assert.ok(scalaire(n, directionLocale(p[0], p[1])) < 0,
+      'la normale intérieure pointe vers le trou du volant');
+    if (rayon > .142) assert.ok(scalaire(n, directionLocale(p[0], p[1])) > 0,
+      'la normale extérieure pointe hors du volant');
   }
 });
 
-test('repères réellement construits à moins de 3 px dans la caméra 05-pause', () => {
-  const points = sommets(trouver('jante')), b = bornes(points.map(local));
-  const centreConstruit = monde(b.lo.map((v, k) => (v + b.hi[k]) / 2));
-  const centre = projeter(centreConstruit), ecran = bornes(points.map(projeter));
-  proche(centre[0], 840, 3, 'centre horizontal');
-  proche(centre[1], 883, 3, 'centre vertical');
-  proche(centre[0] - ecran.lo[0], 203, 3, 'rayon gauche');
-  proche(ecran.hi[0] - centre[0], 203, 3, 'rayon droit');
-  proche(centre[1] - ecran.lo[1], 203, 3, 'rayon supérieur');
-  proche(ecran.lo[0], 636.5, 3, 'silhouette gauche');
-  proche(ecran.hi[0], 1043.5, 3, 'silhouette droite');
-  proche(ecran.lo[1], 679.8, 3, 'silhouette supérieure');
-  // La perspective agrandit le bas hors cadre : son rayon n’est pas 203 px.
-  assert.ok(ecran.hi[1] > 941, 'le bas du volant sort de la photographie');
-  console.log(`poste-volant : centre (${centre.map(v => v.toFixed(3)).join(', ')}), ` +
-    `rayons g/d/haut ${(centre[0] - ecran.lo[0]).toFixed(3)}/` +
-    `${(ecran.hi[0] - centre[0]).toFixed(3)}/${(centre[1] - ecran.lo[1]).toFixed(3)} px`);
+function directionLocale(x, y) {
+  return D.map((v, k) => v * x + U[k] * y);
+}
+
+// Relevés sur 05-pause.png (1672 × 941), agrandie ×4, avant réglage du maillage.
+// Incertitude de lecture ±1 px ; ±1,5 px sur le cuir intérieur et à x=700.
+// Ce sont des bords visibles : aucun point caché derrière un gant n'est extrapolé.
+const reperes = [
+  ['jante', 'haut', 700, 728.5], ['jante', 'haut', 720, 712.5],
+  ['jante', 'haut', 760, 692.5], ['jante', 'haut', 800, 681.5],
+  ['jante', 'haut', 840, 678.5], ['jante', 'haut', 880, 682.5],
+  ['jante', 'haut', 920, 694.5], ['jante', 'haut', 960, 717.5],
+  ['jante', 'interieur', 800, 725.5], ['jante', 'interieur', 840, 721.5],
+  ['jante', 'interieur', 880, 726.5],
+  ['branche-gauche', 'haut', 740, 847], ['branche-gauche', 'bas', 740, 884],
+  ['branche-droite', 'haut', 940, 849], ['branche-droite', 'bas', 940, 885],
+  ['flasque', 'haut', 840, 837.5], ['flasque', 'gauche', 793.5, 883],
+  ['flasque', 'bas', 840, 929], ['bouchon', 'haut', 840, 852],
+  ['bouchon', 'bas', 840, 917]
+];
+
+// Coupe des triangles projetés à l'abscisse (ou l'ordonnée) du relevé.
+// Union des intervalles pleins : on mesure la silhouette, pas le sommet le plus
+// proche ni une constante du générateur. L'ouverture de la jante reste vide.
+function couper(triangles, axe, fixe) {
+  const intervalles = [];
+  for (const t of triangles) {
+    const valeurs = [];
+    for (let i = 0; i < 3; i++) {
+      const a = t[i], b = t[(i + 1) % 3], d = b[axe] - a[axe];
+      if (Math.abs(d) < 1e-10) {
+        if (Math.abs(a[axe] - fixe) < 1e-9) valeurs.push(a[1 - axe], b[1 - axe]);
+      } else {
+        const f = (fixe - a[axe]) / d;
+        if (f >= -1e-9 && f <= 1 + 1e-9) valeurs.push(a[1 - axe] + f * (b[1 - axe] - a[1 - axe]));
+      }
+    }
+    if (valeurs.length >= 2) intervalles.push([Math.min(...valeurs), Math.max(...valeurs)]);
+  }
+  intervalles.sort((a, b) => a[0] - b[0]);
+  const unions = [];
+  for (const intervalle of intervalles) {
+    const precedent = unions.at(-1);
+    if (precedent && intervalle[0] <= precedent[1] + 1e-6) precedent[1] = Math.max(precedent[1], intervalle[1]);
+    else unions.push(intervalle.slice());
+  }
+  return unions;
+}
+
+test('vingt contours mesurés dans la référence, tolérance de 3 px', () => {
+  const projections = new Map();
+  for (const p of pieces) {
+    const nom = p.nom.replace('poste-volant-', '').replace(/^jante-.*/, 'jante');
+    projections.set(nom, [...(projections.get(nom) || []), ...p.tri.map(t => t.slice(0, 3).map(projeter))]);
+  }
+  const ecarts = [];
+  for (const [piece, cote, x, y] of reperes) {
+    const axe = cote === 'gauche' ? 1 : 0;
+    const intervalles = couper(projections.get(piece), axe, axe ? y : x);
+    assert.ok(intervalles.length > 0, `${piece} : contour réellement construit`);
+    if (cote === 'interieur') assert.equal(intervalles.length, 2, 'jante ouverte entre deux boudins');
+    const reel = cote === 'interieur' ? intervalles[0][1] :
+      cote === 'bas' ? intervalles.at(-1)[1] : intervalles[0][0];
+    const cible = axe ? x : y;
+    proche(reel, cible, 3, `${piece} ${cote} (${x}, ${y})`);
+    ecarts.push(Math.abs(reel - cible));
+  }
+  console.log(`poste-volant : ${ecarts.length} repères, écart maximal ${Math.max(...ecarts).toFixed(3)} px, ` +
+    `moyen ${(ecarts.reduce((a, b) => a + b, 0) / ecarts.length).toFixed(3)} px`);
+  const ecran = bornes(projections.get('jante').flat());
+  assert.ok(ecran.hi[1] > 941, 'le bas du volant sort du cadre');
+});
+
+test('braquage nul, pivot et axe du moyeu conservés', () => {
+  const moyeu = bornes(sommets(trouver('moyeu')).map(local));
+  proche(moyeu.lo[0] + moyeu.hi[0], 0, 1e-10, 'moyeu centré en largeur');
+  proche(moyeu.lo[1] + moyeu.hi[1], 0, 1e-10, 'moyeu centré en hauteur');
+  const bas = bornes(sommets(trouver('branche-bas')).map(local));
+  proche(bas.lo[0] + bas.hi[0], 0, 1e-10, 'branche verticale sans braquage');
+  const pivot = projeter(monde([0, 0, 0]));
+  proche(pivot[0], 840, .001, 'pivot horizontal');
+  proche(pivot[1], 883.436, .001, 'pivot vertical');
 });
 
 // Intersections d’un rayon parallèle à N avec la branche seule. Le signe du
@@ -151,6 +227,7 @@ test('trois branches biseautées percées de vrais trous de 6,25 mm', () => {
   for (const [nom, x, y] of [['gauche', -.044, .006], ['droite', .044, .006], ['bas', 0, -.038]]) {
     const piece = trouver(`branche-${nom}`);
     assert.equal(piece.mat, 1.125);
+    assert.deepEqual(Array.from(piece.couleur), [.30, .295, .28]);
     assert.equal(traverser(piece, x, y).length, 0, `${nom} : centre libre`);
     for (let j = 0; j < 8; j++) {
       const angle = 2 * Math.PI * (j + .173) / 8;
@@ -166,18 +243,62 @@ test('trois branches biseautées percées de vrais trous de 6,25 mm', () => {
   }
 });
 
+test('biseaux de branches nets, normales distinctes des faces et des chants', () => {
+  let biseaux = 0;
+  for (const nom of ['gauche', 'droite', 'bas']) for (const t of trouver(`branche-${nom}`).tri) {
+    const ws = t.slice(0, 3).map(p => local(p)[2]);
+    const lo = Math.min(...ws), hi = Math.max(...ws);
+    if (Math.abs(hi) < 1e-9 && lo < -.00049 && lo > -.00056) {
+      for (const n of t.slice(3)) proche(scalaire(n, N), Math.SQRT1_2, 1e-7,
+        'normale inclinée conservée aux deux bords du chanfrein');
+      biseaux++;
+    }
+  }
+  assert.ok(biseaux > 100, 'chanfreins extérieurs et trous présents');
+});
+
 test('moyeu joint à la flasque, six empreintes de vis ouvertes au-dessus de celle-ci', () => {
   const flasque = bornes(sommets(trouver('flasque')).map(local));
   const moyeu = bornes(sommets(trouver('moyeu')).map(local));
   proche(moyeu.hi[2], flasque.lo[2], 1e-8, 'raccord sans jour du moyeu');
+  assert.equal(pieces.filter(p => /^poste-volant-vis-/.test(p.nom)).length, 6);
   for (let i = 0; i < 6; i++) {
-    const a = Math.PI / 2 + i * Math.PI / 3, vis = trouver(`vis-${i + 1}`);
-    const fond = traverser(vis, .0263 * Math.cos(a), .0263 * Math.sin(a));
+    const vis = trouver(`vis-${i + 1}`), b = bornes(sommets(vis).map(local));
+    const fond = traverser(vis, (b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2);
     assert.ok(fond.length > 0);
     assert.ok(fond.every(p => p.w > flasque.hi[2]), 'fond non masqué par la flasque');
     proche(fond[0].w, .00205, 1e-8, 'fond de l’empreinte');
     assert.ok(bornes(sommets(vis).map(local)).hi[2] - fond[0].w >= .00059,
       'empreinte réellement creuse, sans couvercle');
+  }
+});
+
+test('bouchon bombé, brossage circulaire fin réellement facetté', () => {
+  const bouchon = trouver('bouchon'), points = sommets(bouchon).map(local);
+  const b = bornes(points), centreY = (b.lo[1] + b.hi[1]) / 2;
+  const rayons = [...new Set(points.filter(p => p[2] >= .00339)
+    .map(p => Math.round(Math.hypot(p[0], p[1] - centreY) * 1e8) / 1e8))].sort((a, b) => a - b);
+  assert.ok(rayons.length >= 30, 'au moins trente rayons de brossage');
+  for (let i = 1; i < rayons.length; i++) assert.ok(rayons[i] - rayons[i - 1] < .0008,
+    'pas du brossage inférieur à 0,8 mm');
+  assert.ok(b.hi[2] > .0046 && b.hi[2] < .0048, 'bombé fin du bouchon');
+  const pentes = new Set();
+  for (const t of bouchon.tri) if (t.slice(0, 3).every(p => local(p)[2] >= .00339)) {
+    const p = t.slice(3).map(n => scalaire(n, N));
+    proche(Math.max(...p), Math.min(...p), 1e-9, 'pente constante sur la largeur de la facette');
+    pentes.add(Math.round(p[0] * 1e6));
+  }
+  assert.ok(pentes.size > 25, 'facettes annulaires distinctes, sans lissage radial');
+});
+
+test('usure bornée, options valides finies sous le même budget', () => {
+  for (const usure of [NaN, Infinity, -Infinity, -1, 1.01, '1']) {
+    assert.throws(() => construire({ usure }), /usure entre 0 et 1/);
+  }
+  for (const usure of [0, .5, 1]) {
+    const resultat = construire(Object.freeze({ usure }));
+    assert.ok(resultat.reduce((n, p) => n + p.tri.length, 0) <= 14000);
+    assert.ok(resultat.every(p => p.tri.every(t => t.every(v => v.every(Number.isFinite)))));
   }
 });
 
