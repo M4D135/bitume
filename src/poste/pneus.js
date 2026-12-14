@@ -3,13 +3,14 @@
    Poser roue-g à [1.35,.29,-.85], roue-d à [1.35,.29,.85] après rotation.
    Enveloppe immuable : rayon .29, largeur .28 ; aucun décalage caméra ici.
    Les reliefs sont compris dans cette enveloppe. Une pièce = une matière.
+   12 000 triangles pour la paire, dont 6 000 par groupe articulable.
    La caméra imposée projette le sommet au mieux à 632.798 px, pas à 625.
    Les repères incompatibles sont mesurés explicitement dans le test associé. */
 (function (B) {
   'use strict';
 
-  const TAU = 2 * Math.PI, TOUR = 80;
-  const GOMME = [.030, .027, .025], ALUMINIUM = [.48, .51, .54];
+  const TAU = 2 * Math.PI, TOUR = 64;
+  const GOMME = [.030, .027, .025], ALUMINIUM = [.18, .19, .20];
   const soustraire = (a, b) => a.map((v, i) => v - b[i]);
   const produit = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -20,7 +21,6 @@
     h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   };
-  const couronne = z => .29 - .0018 * (z / .1) ** 2;
 
   function ajouter(tri, a, b, c, na, nb, nc) {
     const face = croix(soustraire(b, a), soustraire(c, a));
@@ -79,41 +79,70 @@
     }
   }
 
-  function coupeGomme() {
-    const p = [
-      [-.111, .162], [-.118, .168], [-.124, .175],
-      [-.129, .194], [-.127, .207], [-.129, .220],
-      [-.131, .226], [-.1322, .227], [-.132, .228],
-      [-.137, .249], [-.14, .2697], [-.138, .2731],
-      [-.134, .280, 'moulage-exterieur'], [-.132, .2828, 'moulage-exterieur'],
-      [-.129, .2838, 'moulage-exterieur'], [-.126, .2838],
-      [-.119, .286], [-.1, couronne(-.1), 'corps', [1, -.036]]
+  function coupeGomme(cote) {
+    // Coupes gauche et droite relevées séparément : mêmes axe, rayon et largeur.
+    // La couronne reste lisse ; les deux lignes de moulage sont submillimétriques.
+    const p = cote === 'g' ? [
+      [-0.111, 0.162],
+      [-0.121, 0.175048],
+      [-0.133, 0.209449],
+      [-0.14, 0.256897],
+      [-0.14, 0.28418],
+      [-0.137, 0.286973],
+      [-0.132, 0.288371],
+      [-0.1308, 0.288499],
+      [-0.1303, 0.288592],
+      [-0.1298, 0.288615],
+      [-0.115, 0.289371],
+      [-0.07245, 0.2897],
+      [0, 0.29],
+      [0.061643, 0.289],
+      [0.097846, 0.282172],
+      [0.109306, 0.272386],
+      [0.113335, 0.272191],
+      [0.113687, 0.272484],
+      [0.114128, 0.271604],
+      [0.117239, 0.258687],
+      [0.14, 0.225417],
+      [0.139, 0.210731],
+      [0.133, 0.193375],
+      [0.128, 0.179356],
+      [0.121, 0.168675],
+      [0.111, 0.162],
+      [0.091, 0.16],
+      [-0.091, 0.16]
+    ] : [
+      [-0.111, 0.162],
+      [-0.121, 0.170542],
+      [-0.133, 0.193061],
+      [-0.14, 0.224122],
+      [-0.14, 0.241983],
+      [-0.124904, 0.265031],
+      [-0.120346, 0.276555],
+      [-0.119252, 0.278331],
+      [-0.118796, 0.279687],
+      [-0.11834, 0.279748],
+      [-0.104847, 0.285337],
+      [-0.066053, 0.289],
+      [0, 0.29],
+      [0.065245, 0.289],
+      [0.103563, 0.287532],
+      [0.115692, 0.284447],
+      [0.116251, 0.284386],
+      [0.116625, 0.284478],
+      [0.117091, 0.284201],
+      [0.124089, 0.280129],
+      [0.14, 0.271516],
+      [0.139, 0.244713],
+      [0.133, 0.215254],
+      [0.128, 0.191459],
+      [0.121, 0.173331],
+      [0.111, 0.162],
+      [0.091, 0.16],
+      [-0.091, 0.16]
     ];
-    const bande = [0];
-    for (const z of [-.052, .006, .054]) for (const d of [-.0014, -.000925, -.00045, .00045, .000925, .0014]) bande.push(z + d);
-    bande.sort((a, b) => a - b);
-    for (const z of bande) {
-      let creux = 0, pente = 0;
-      for (const s of [-.052, .006, .054]) {
-        const distance = Math.abs(z - s);
-        if (distance < .0014) {
-          const t = Math.min(1, (.0014 - distance) / .00095);
-          creux = .00042 * t * t * (3 - 2 * t);
-          pente = -.00042 * 6 * t * (1 - t) * Math.sign(z - s) / .00095;
-        }
-      }
-      // Tangente exacte du sillon : la normale redevient celle de la bande
-      // aux deux lèvres, au lieu d'étaler l'ombre sur toute sa largeur.
-      p.push([z, couronne(z) - creux, 'corps', [1, .36 * z + pente]]);
-    }
-    p.push([.1, couronne(.1), 'corps', [1, .036]], [.113, .2848],
-      [.123, .2790, 'moulage-interieur'], [.1245, .2791, 'moulage-interieur'],
-      [.126, .2774, 'moulage-interieur'], [.127, .2755],
-      [.134, .270], [.14, .2573], [.138, .247],
-      [.136, .240], [.1369, .239], [.135, .238],
-      [.129, .224], [.126, .210], [.127, .195],
-      [.124, .175], [.118, .168], [.111, .162],
-      [.091, .160], [-.091, .160]);
+    p[7][2] = p[8][2] = 'moulage-exterieur';
+    p[16][2] = p[17][2] = 'moulage-interieur';
     return p;
   }
 
@@ -131,7 +160,7 @@
         pieces.push({ nom: 'pneu-' + cote + '-' + nom, tri, mat, couleur: couleur.slice(), groupe: 'roue-' + cote });
       }
 
-      const coupe = coupeGomme(), peau = revolution(coupe);
+      const coupe = coupeGomme(cote), peau = revolution(coupe);
       for (const role of Object.keys(peau)) piece(role === 'corps' ? 'carcasse' : role, peau[role], 7.25, GOMME);
 
       // Fût, retour du talon et lèvres usinées : la gorge reste ouverte.
@@ -141,60 +170,67 @@
         [-.080, .159], [.080, .159], [.104, .164, 'rebords-polis'],
         [.108, .169, 'rebords-polis'], [.112, .171, 'rebords-polis'],
         [.116, .169, 'rebords-polis'], [.119, .165], [.115, .156], [.080, .152], [-.080, .152]
-      ], 72);
+      ], 40);
       piece('jante', jante.corps, 1.125, ALUMINIUM);
       piece('rebords-polis', jante['rebords-polis'], 1.25, [.66, .69, .72]);
-      // Voile en cuvette : centre à 169 mm sous la lèvre intérieure.
+      // Voile peint mat, en cuvette : centre à 169 mm sous la lèvre intérieure.
+      // Le rebord reste poli ; l'intérieur sombre ne remplit pas la roue de chrome.
       piece('voile-profond', revolution([
         [-.063, .042], [-.061, .059], [-.025, .119], [.009, .151], [.013, .157],
         [.021, .153], [.017, .149], [-.018, .118], [-.055, .058], [-.057, .042]
-      ], 72).corps, 1.125, [.36, .38, .40]);
+      ], 24).corps, 7, [.018, .019, .020]);
       piece('moyeu', revolution([
         [-.065, .024], [-.065, .043], [-.061, .049], [.042, .049], [.048, .043], [.048, .024]
-      ], 48).corps, 1.125, [.25, .27, .29]);
+      ], 20).corps, 1.125, [.12, .13, .14]);
       piece('rondelle', revolution([
         [.047, .020], [.047, .034], [.049, .036], [.052, .034], [.052, .020]
-      ], 48).corps, 1.25, [.52, .55, .58]);
+      ], 20).corps, 1.25, [.28, .30, .32]);
       piece('ecrou-central', revolution([
         [.052, 0], [.052, .024], [.055, .028], [.070, .028], [.074, .023], [.074, 0]
       ], 6).corps, 1.125, [.42, .44, .46]);
 
       const grains = [], peluches = [];
       function support(z, a) {
-        // Intersection avec la vraie peau polygonale, épaules comprises :
-        // les aspérités ne flottent pas au-dessus d'un cercle analytique.
-        let r = 0;
+        // Intersection avec la peau polygonale : les aspérités y sont ancrées,
+        // sans flotter au-dessus du cercle analytique ni remplir la couronne.
+        let r = 0, pente = 0;
         for (let i = 0; i < coupe.length; i++) {
           const u = coupe[i], v = coupe[(i + 1) % coupe.length];
           if (z < Math.min(u[0], v[0]) || z > Math.max(u[0], v[0])) continue;
           const t = u[0] === v[0] ? 0 : (z - u[0]) / (v[0] - u[0]);
-          r = Math.max(r, u[1] + t * (v[1] - u[1]));
+          const rayon = u[1] + t * (v[1] - u[1]);
+          if (rayon > r) {
+            r = rayon;
+            pente = u[0] === v[0] ? 0 : (v[1] - u[1]) / (v[0] - u[0]);
+          }
         }
         const angle = a % (TAU / TOUR) - Math.PI / TOUR;
-        return r * Math.cos(Math.PI / TOUR) / Math.cos(angle);
+        const facteur = Math.cos(Math.PI / TOUR) / Math.cos(angle);
+        return { r: r * facteur, pente: pente * facteur };
       }
-      for (let i = 0; i < 440; i++) {
-        const a = TAU * fraction(i, sel), z = (fraction(i, sel + 1) < .5 ? -1 : 1) * (.030 + .061 * fraction(i, sel + 2));
-        let r = support(z, a);
-        // Éviter les trois rainures : aucun caillou ne les bouche.
-        if ([-.052, .006, .054].some(s => Math.abs(z - s) < .003)) continue;
-        const relief = Math.min(.00065, (.29 - r) * .75);
-        const n = [Math.cos(a), Math.sin(a), 0], t = [-Math.sin(a), Math.cos(a), 0];
-        r += relief * .18;
-        grain(grains, [r * n[0], r * n[1], z], [t, [0, 0, 1], n],
-          [.0008 + .0013 * fraction(i, sel + 3), .00045 + .0007 * fraction(i, sel + 4), relief]);
+      for (let i = 0; i < 14; i++) {
+        const a = TAU * fraction(i, sel);
+        const bord = coupe[fraction(i, sel + 1) < .5 ? 7 : 16][0];
+        const z = bord * (.80 + .14 * fraction(i, sel + 2));
+        const { r, pente } = support(z, a);
+        const relief = Math.min(.00035, (.29 - r) * .45);
+        const n = unitaire([Math.cos(a), Math.sin(a), -pente]);
+        const t = [-Math.sin(a), Math.cos(a), 0], l = croix(n, t);
+        const centre = [r * Math.cos(a), r * Math.sin(a), z].map((v, k) => v + .1 * relief * n[k]);
+        grain(grains, centre, [t, l, n],
+          [.0012 + .0015 * fraction(i, sel + 3), .0003 + .0003 * fraction(i, sel + 4), relief]);
       }
-      // Petites peluches de gomme étirées sur les deux épaules : des reliefs
-      // noyés dans le profil, de 0,3 à 0,8 mm, jamais des picots flottants.
-      for (let i = 0; i < 62; i++) {
-        const a = TAU * fraction(i, sel + 7), interieur = i % 2 === 0;
-        const z = interieur ? .123 + .003 * fraction(i, sel + 8) : -.130 - .003 * fraction(i, sel + 8);
-        const r = support(z, a);
-        const n = [Math.cos(a) * .72, Math.sin(a) * .72, interieur ? .6939740629 : -.6939740629];
-        const normal = unitaire(n), t = [-Math.sin(a), Math.cos(a), 0], l = croix(normal, t);
-        const centre = [r * Math.cos(a), r * Math.sin(a), z];
-        const longueur = .0028 + .0022 * fraction(i, sel + 9);
-        grain(peluches, centre, [t, l, normal], [longueur, .0009, .0006]);
+      // Quelques peluches seulement, tangentes à la vraie épaule de chaque
+      // coupe, et noyées dans sa surface : relief de 0,25 mm, sans picots.
+      for (let i = 0; i < 7; i++) {
+        const a = TAU * fraction(i, sel + 7);
+        const bord = coupe[i % 2 === 0 ? 16 : 7][0];
+        const z = bord - Math.sign(bord) * (.0004 + .0006 * fraction(i, sel + 8));
+        const { r, pente } = support(z, a);
+        const n = unitaire([Math.cos(a), Math.sin(a), -pente]);
+        const t = [-Math.sin(a), Math.cos(a), 0], l = croix(n, t);
+        grain(peluches, [r * Math.cos(a), r * Math.sin(a), z], [t, l, n],
+          [.0017 + .0015 * fraction(i, sel + 9), .0005, .00025]);
       }
       piece('grains-usure', grains, 7.25, GOMME);
       piece('peluches-epaule', peluches, 7.25, GOMME);
