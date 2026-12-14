@@ -245,7 +245,18 @@ verifier('l’Accueil ouvre la chaussée autour de l’îlot relevé sur la maqu
   assert.ok(objets.every(o => !(o.accueilSeul && o.horsAccueil)));
   assert.ok(objets.every(o => [...o.p, ...o.s, ...o.color].every(Number.isFinite)));
   const autres = D.nappes(false, false, true), accueil = D.nappes(false, false, true, true);
-  assert.equal(accueil.length, autres.length + 2, 'chaussée ouverte et sol de l’îlot');
+  // Deux bas-côtés, la colline, le bitume entier, les deux îlots et le talus du fond ; la route ordinaire n'y est plus.
+  assert.equal(accueil.length, 7); assert.ok(autres.length < accueil.length);
+  // La voiture d'exposition (voie 1,7 m, empattement 2,7 m) tient tout entière sur le bitume, à plat.
+  for (const [x, z] of [[1.35, .95], [1.35, -.95], [-1.35, .95], [-1.35, -.95], [2.24, 0], [-2.27, 0]]) assert.ok(D.surChaussee(x, z), `roue ou bout de caisse hors du bitume : ${x} ${z}`);
+  const bitume = accueil[3].sommets; let sous = 0;
+  for (let i = 0; i < bitume.length; i += 13) if (Math.abs(bitume[i]) < 2.3 && Math.abs(bitume[i + 2]) < 1) { assert.ok(Math.abs(bitume[i + 1]) < 1e-6, 'bitume plat sous la voiture'); sous++; }
+  assert.ok(sous > 1000, sous + ' points de bitume sous la voiture');
+  // Ce que l'Accueil montre : aucun tronc, aucune touffe ni aucun carreau d'herbe au milieu de la chaussée.
+  const vus = objets.filter(o => !o.horsAccueil), genants = vus.filter(o => /^lisiere-|-(gazon-|touffe)/.test(o.shape) && D.surChaussee(o.p[0], o.p[2], -.6));
+  assert.deepEqual([...new Set(genants.map(o => o.shape))], [], genants.length + ' objets sur le bitume');
+  for (const nom of ['ilot-rail-droit', 'ilot-rail-fond', 'ilot-fond']) assert.ok(seuls.some(o => o.shape.includes(nom)), nom);
+  assert.ok(retires.some(o => /-rail-g1/.test(o.shape)) && !vus.some(o => /-rail-[gd]\d/.test(o.shape)), 'les glissières ordinaires sont retirées à l’Accueil');
   for (const n of accueil) { assert.ok(n.sommets.every(Number.isFinite)); assert.ok(n.indices.every(i => i < n.sommets.length / 13)); }
 });
 

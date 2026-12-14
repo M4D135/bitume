@@ -12,7 +12,7 @@
   // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
   // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
   const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [3.9, 2.15, .86], ambient: [.255, .245, .255],
-    skyTop: [.34, .36, .43], skyBottom: [1.45, .86, .42], fog: [.34, .195, .070], fogDensity: .0005, night: 0 });
+    skyTop: [.34, .36, .43], skyBottom: [1.45, .86, .42], fog: [.30, .200, .115], fogDensity: .0005, night: 0 });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
   // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
   const ETALONNAGE = 'brightness(1.28) contrast(1.13) saturate(1.04)';
@@ -136,6 +136,10 @@
     // Cadrages établis sur les sommets de la vraie monoplace. Le précédent
     // accueil projetait son nez jusqu'à x=1 919 dans une image de 1 672 pixels.
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
+    // Accueil : caméra calculée sur les trois pneus et l'horizon de la maquette 01 (focale 1 800 pixels, plus longue et plus haute).
+    if (ecran !== 'circuit' && ecran !== 'reglages') return {
+      pos: [6.262, .788, 2.342], yaw: -1.310, pitch: -.019, roll: 0,
+      fov: Math.min(78, 29.31 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     const circuit = ecran === 'circuit', reglages = ecran === 'reglages';
     const pos = circuit ? [5.6, 1.55, -1.6] : reglages ? [9.16624, 1.48823, 3.45020] : [5.50711, .72017, 2.07289];
     const yaw = circuit ? -1.30062185 : reglages ? -1.53661154 : -1.30062185;
@@ -705,10 +709,10 @@
       const n = Math.hypot(...cote) || 1, u = cote.map(v => v / n), w = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]];
       const tirage = hasardFixe(0x50E1E11);
       for (let i = 0; i < 46; i++) {
-        const a = -(.6 + tirage() * 10), b = -(tirage() * 5.5 - 1.4), largeurRayon = .25 + tirage() ** 2 * 1.7, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
+        const a = -(.5 + tirage() * 4.6), b = -(tirage() * 4.2 - 1.0), largeurRayon = .25 + tirage() ** 2 * 1.7, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
         const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle), travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
         liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * (debut + longueur / 2)),
-          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .004 + tirage() * .010, color: [1, .56, .16], emissive: 1.7, fog: 0, outdoor: true });
+          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .004 + tirage() * .009, color: [1, .64, .32], emissive: 1.7, fog: 0, outdoor: true });
       }
     }
     function liberer(renderer, restaurer) {
@@ -770,9 +774,6 @@
             liste.push(...rameaux.objets);
           }
           if (!circuitVisible) {
-            // Accueil : la voiture est posée d'après les trois pneus visibles de la maquette 01. Conditions garde sa propre pose.
-            const pose = conditionsVisibles ? [0, 0, 0] : [.08, -.11, .006];
-            if (pose[0] !== etatVoiture.p[0]) { [etatVoiture.p[0], etatVoiture.p[2], etatVoiture.cap] = pose; voiture.length = 0; modele = null; }
             if (!modele && B.voiture) {
               // La carrosserie et ses matériaux restent ceux de Fusée. La
               // livrée ne demande que les pigments : coque claire, plaques rouges.
@@ -780,10 +781,16 @@
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
               // Rétroviseurs plus menus de la maquette : chaque côté se réduit d'un bloc autour de son pied, sans se désassembler.
+              // Boîtier, patte et miroir partagent la même échelle et reculent ensemble vers le saute-vent.
               for (const cote of [-1, 1]) {
-                const pieces = voiture.filter(o => /retro/.test(String(o.shape)) && Math.sign(o.p[2] - etatVoiture.p[2]) === cote && Math.abs(o.p[2] - etatVoiture.p[2]) > .1);
-                const bord = k => pieces.map(o => o.p[k] - cote * (k === 2 ? 1 : 0) * Math.abs(o.s[k]) / 2), z = cote * Math.min(...bord(2).map(v => v * cote)), y = Math.min(...pieces.map(o => o.p[1]));
-                for (const o of pieces) { o.p = [o.p[0], y + (o.p[1] - y) * .74, z + (o.p[2] - z) * .74]; o.s = o.s.map(v => v * .74); }
+                const loin = o => cote * (o.p[2] - etatVoiture.p[2]), avance = o => o.p[0] - etatVoiture.p[0];
+                const pieces = voiture.filter(o => /^(bitume-retro-boitier|cylinder|box)$/.test(String(o.shape)) && loin(o) > .28 && loin(o) < .48 && avance(o) > 1.09 && avance(o) < 1.24 && o.p[1] > .60 && o.p[1] < .80);
+                if (pieces.length !== 3) continue;
+                const pied = Math.min(...pieces.map(o => o.p[1]));
+                for (const o of pieces) {
+                  if (/cylinder|box/.test(o.shape)) { o.mat = 17; o.color = o.shape === 'box' ? [.16, .13, .11] : [.10, .09, .08]; }
+                  o.p = [o.p[0] - .15, pied - .015 + (o.p[1] - pied) * .78, etatVoiture.p[2] + cote * (.262 + (loin(o) - .32) * .78)]; o.s = o.s.map(v => v * .78);
+                }
               }
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
               for (const o of voiture) {
@@ -806,7 +813,7 @@
             for (const o of voiture) {
               if (o.vernisFerroview) {
                 o.pigmentSec ||= /(aileron|derives)-avant/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
-                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
+                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /derives-arriere/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
                 else { o.mat = !pluvieux && /(aileron|derives)-avant/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map(c => c * (pluvieux ? .82 : 1.04)); }
               }
