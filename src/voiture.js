@@ -1695,6 +1695,13 @@
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
     // L'orientation de montage varie d'une roue à l'autre, déterministe pour la livrée et sans hasard par image.
+    // Ombres de contact : sous chaque pneu et sous la caisse, des disques sombres translucides au ras du sol. Sans elles, à l'ombre
+    // des arbres, la voiture semblait flotter et sa roue arrière « en l'air » (David, 14/12/2026). Posées avec la voiture, de près
+    // et à mi-distance ; elles ne portent pas d'ombre et ne comptent pas dans la carrosserie.
+    for (const w of ROUES) for (const [k, alpha] of [[1.9, .17], [1.35, .26], [.85, .34]])
+      Moy(P('cylinder', [w.x, .006, w.z], [(.30 + w.r * .55) * k, .003, w.l * 1.12 * k], MAT, [0, 0, 0], { fx: true, alpha, ombreContact: true }));
+    for (const [longueur, largeur, alpha] of [[3.7, 1.75, .15], [3.0, 1.30, .21], [2.3, .90, .25]])
+      Moy(P('cylinder', [(ROUES[0].x + ROUES[2].x) / 2 + .1, .005, 0], [longueur, .003, largeur], MAT, [0, 0, 0], { fx: true, alpha, ombreContact: true }));
     const phasesRoues = ROUES.map((w, i) => (Math.imul((livree.numero || 0) ^ Math.imul(i + 1, 0x9e3779b9), 0x85ebca6b) >>> 0) / 4294967296 * 2 * Math.PI);
     const typePneus = B.pneus ? B.pneus.normaliserType(livree.pneus)
       : typeof livree.pneus === 'string' && Object.prototype.hasOwnProperty.call(PNEUS_TYPES, livree.pneus) ? livree.pneus : 'slicks';

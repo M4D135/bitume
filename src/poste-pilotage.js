@@ -157,14 +157,26 @@
   // Bras du pilote en vue pilote : un bras et un avant-bras par côté, posés de l'épaule au poignet à chaque image (deux os, coude
   // vers le bas et l'extérieur). Tubes le long de x, dans le repère de leur groupe ; l'épaule est hors champ, sous l'œil.
   const BRAS = { haut: .44, avant: .40, epaule: [-.50, .50, .25], poignet: { 'main-g': [.161, .475, -.145], 'main-d': [.161, .476, .137] } };
-  function tube(longueur, r0, r1, cotes = 14) {
-    const tri = [], p = (i, x, r) => { const a = i / cotes * 2 * Math.PI; return [x, r * Math.cos(a), r * Math.sin(a)]; }, nrm = i => { const a = i / cotes * 2 * Math.PI; return [0, Math.cos(a), Math.sin(a)]; };
-    for (let i = 0; i < cotes; i++) { const A = p(i, 0, r0), Bq = p(i + 1, 0, r0), Cq = p(i + 1, longueur, r1), D = p(i, longueur, r1), na = nrm(i), nb = nrm(i + 1); tri.push([A, Bq, Cq, na, nb, nb], [A, Cq, D, na, nb, na]); }
-    return tri;
+  // Manche de combinaison : surface de révolution le long de x, galbée, fermée par une calotte à chaque bout pour que le coude
+  // et le poignet se rejoignent sans jour. profil : [x, rayon, teinte] ; la teinte vaut pour le tronçon qui suit.
+  function manche(profil, cotes = 22) {
+    const lots = new Map(), pt = (x, r, i) => { const a = i / cotes * 2 * Math.PI; return [x, r * Math.cos(a), r * Math.sin(a)]; };
+    const nrm = (pente, i) => { const a = i / cotes * 2 * Math.PI, l = Math.hypot(1, pente); return [-pente / l, Math.cos(a) / l, Math.sin(a) / l]; };
+    for (let k = 0; k < profil.length - 1; k++) { const [x0, r0, teinte] = profil[k], [x1, r1] = profil[k + 1], pente = (r1 - r0) / Math.max(1e-6, x1 - x0); let tri = lots.get(teinte); if (!tri) lots.set(teinte, tri = []);
+      for (let i = 0; i < cotes; i++) { const A = pt(x0, r0, i), Bq = pt(x0, r0, i + 1), Cq = pt(x1, r1, i + 1), D = pt(x1, r1, i), na = nrm(pente, i), nb = nrm(pente, i + 1); if (r0 > 1e-5) tri.push([A, Bq, Cq, na, nb, nb]); if (r1 > 1e-5) tri.push([A, Cq, D, na, nb, na]); } }
+    return lots;
   }
+  const calotte = (x, r, sens, teinte) => [0, .35, .65, .87, 1].map(u => [x + sens * r * .9 * u, r * Math.sqrt(Math.max(0, 1 - u * u)), teinte]);
+  // Tissu et bandes de la manche du gant (src/poste/gants.js), éclaircis comme lui : la jonction ne change ni de matière ni de ton.
+  const TEINTES_BRAS = { toile: [.72, .56, .40], bande: [.56, .060, .030], ombre: [.50, .39, .28] };
   if (actif && P.gants) for (const cote of ['g', 'd']) {
-    PIECES.push(enregistrer({ nom: 'poste-bras-' + cote, tri: tube(BRAS.haut, .060, .052), mat: 29.125, couleur: [.62, .57, .50], groupe: 'bras-' + cote }));
-    PIECES.push(enregistrer({ nom: 'poste-avant-bras-' + cote, tri: tube(BRAS.avant, .052, .027), mat: 29.125, couleur: [.62, .57, .50], groupe: 'avant-bras-' + cote }));
+    // Toile unie (29) : le tissage cuit de la combinaison faisait des carreaux à cette distance.
+    const poser = (nom, groupe, profil) => { for (const [teinte, tri] of manche(profil)) PIECES.push(enregistrer({ nom: 'poste-' + nom + '-' + teinte + '-' + cote, tri, mat: 29, couleur: TEINTES_BRAS[teinte], groupe: groupe + '-' + cote })); };
+    // Bras : de l'épaule au coude, coude rond.
+    poser('bras', 'bras', [...calotte(0, .066, -1, 'toile').reverse(), [.10, .068, 'toile'], [.26, .064, 'toile'], [.38, .059, 'toile'], [BRAS.haut, .057, 'toile'], ...calotte(BRAS.haut, .057, 1, 'toile').slice(1)]);
+    // Avant-bras : coude rond, galbe, deux bandes rouges avant le poignet, puis un poignet rond qui entre dans la manche du gant.
+    const L = BRAS.avant;
+    poser('avant-bras', 'avant-bras', [...calotte(0, .057, -1, 'toile').reverse(), [.07, .058, 'toile'], [.17, .052, 'toile'], [L - .135, .041, 'bande'], [L - .112, .039, 'toile'], [L - .092, .037, 'bande'], [L - .070, .035, 'toile'], [L - .030, .0325, 'ombre'], [L - .012, .031, 'toile'], [L, .0305, 'toile'], ...calotte(L, .0305, 1, 'toile').slice(1)]);
   }
   const versAxe = (m, u, appui) => {   // repère dont l'axe x suit u ; appui fixe le plan des deux autres axes
     const l = Math.hypot(...u) || 1, a = u.map(v => v / l); let b = [a[1] * appui[2] - a[2] * appui[1], a[2] * appui[0] - a[0] * appui[2], a[0] * appui[1] - a[1] * appui[0]]; const lb = Math.hypot(...b) || 1; b = b.map(v => v / lb);
