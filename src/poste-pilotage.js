@@ -13,7 +13,7 @@
   const RAPPORT_CHAMP = Math.tan(CHAMP / 2) / Math.tan(58 * Math.PI / 360);
   const VOLANT = { centre: [.308, .513, 0], axe: [-.9605, .2783, 0], course: 1.6 };
   const ESSIEU = { x: 1.35, y: .29, z: .85, empattement: 2.70 };
-  const NOMS = ['coque', 'cadrans', 'volant', 'gants', 'retroviseurs', 'suspension', 'pneus'];
+  const NOMS = ['coque', 'cuve', 'cadrans', 'volant', 'gants', 'retroviseurs', 'suspension', 'pneus'];
 
   // ---- matrices 3×3 à plat, en colonnes (mêmes conventions que voiture.js)
   const unite = () => Float64Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1);
@@ -55,14 +55,23 @@
   }
   // Les agents livrent une pièce par détail ; à l'affichage, tout ce qui partage groupe, matière et couleur ne fait
   // qu'un objet (une cinquantaine au lieu de plusieurs centaines par image).
-  const ALUMINIUM = .62;   // sous le soleil rasant du jeu, l'aluminium des pièces sortait presque blanc
+// Valeurs lues à l'écran, zone par zone, sur la maquette 05-pause : ses noirs restent chauds et lisibles (30, 24, 18), son
+  // aluminium est un gris moyen. Facteurs par pièce : métal, cuir et tissu clairs, plancher des noirs.
+  const REGLAGES = {
+    coque: { metal: .50, noir: [.020, .017, .014] }, cuve: { metal: .5 }, cadrans: { metal: .42, noir: [.085, .070, .050] },
+    volant: { metal: .28, noir: [.085, .070, .055] }, gants: { metal: 1, clair: 2.9, noir: [.020, .016, .013] },
+    retroviseurs: { metal: .62 }, suspension: { metal: .45 }, pneus: { metal: .22 }
+  };
   const ABSENTES = /amortisseur|combine|ressort/;   // cachées par le capot sur la maquette
   function regrouper(nom, pieces) {
     const lots = new Map();
     for (const p of pieces) {
       if (!p.tri.length || ABSENTES.test(p.nom)) continue;
-      const metal = p.mat >= 1 && p.mat < 2 && p.couleur[0] > .2, clair = nom === 'gants' && p.couleur[0] > .03 ? 2.1 : 1, gomme = nom === 'pneus' && p.mat === 7.25, couleur = p.couleur.map((v, k) => v * (metal ? ALUMINIUM : gomme ? [1.15, 1.45, 1.9][k] : clair));   // beige des gants et gomme : valeur lue à l'écran sur la maquette
-      const mat = p.mat === 28.125 ? 28 : nom === 'pneus' && p.mat === 7.25 ? 7 : p.mat === 16 && nom !== 'cadrans' ? 17 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
+      const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
+      // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
+      const laque = nom === 'suspension' && metal && p.couleur[0] < .12;
+      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [1.9, 2.1, 2.4][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
+      const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
       const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), p.emissif || 0].join('|');
       let l = lots.get(cle);
       if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur, emissif: p.emissif, livree: p.livree, groupe: p.groupe || 'caisse', tri: [] });

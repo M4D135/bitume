@@ -11,7 +11,7 @@ const c = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis;', c);
 const formes = new Map();
 c.FRender = { forme: (nom, tri) => formes.set(nom, tri) };
-for (const f of ['carene.js', 'main.js', 'poste/coque.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js', 'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/lisiere.js', 'lisiere-route.js', 'poste-pilotage.js'])
+for (const f of ['carene.js', 'main.js', 'poste/coque.js', 'poste/cuve.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js', 'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/lisiere.js', 'lisiere-route.js', 'poste-pilotage.js'])
   vm.runInContext(lire(f), c, { filename: f });
 const B = c.BITUME, P = B.postePilotage;
 
