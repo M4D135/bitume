@@ -7,6 +7,9 @@
   const THEMES = { foret: { automne: 1, ete: 1, printemps: 1 } };
   const DENSITES = { low: .30, medium: .55, high: .85, ultra: 1 };
   const formes = new Map();
+  // Allègement mesuré (14/12/2026, gouverneur figé : la lisière ajoutait 6 ms par image en Fine) : un arbre sur trois en moins
+  // sauf en Extra. Réduire aussi le feuillage lointain a été essayé et refusé : de gros triangles à mi-distance.
+  const ECLAIRCIE = { medium: 3, high: 3 };
   let FORMES_PRETES = false;
   function preparer() {
     if (FORMES_PRETES) return true;
@@ -224,6 +227,7 @@
     const arbres = L.planter({ points, largeur: c.largeur, ferme: !c.ouvert, graine: c.graine, densite: DENSITES[qualite], interdits, sol: terrain.solRendu || terrain.sol });
     const cases = new Map();
     for (const a of arbres) {
+      if (ECLAIRCIE[qualite] && (a.graine >>> 0) % ECLAIRCIE[qualite] === 0) continue;
       const cle = Math.floor(a.x / 40) + ',' + Math.floor(a.z / 40);
       let l = cases.get(cle);
       if (!l) cases.set(cle, l = []);
@@ -231,7 +235,7 @@
     }
     const sortie = [];
     for (const groupe of cases.values()) {
-      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 55, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
+      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 44, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
       for (const a of groupe) { lot.centre[0] += a.x / groupe.length; lot.centre[1] += (a.y + 8) / groupe.length; lot.centre[2] += a.z / groupe.length; }
       for (const a of groupe) {
         const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle, nuance = .78 + .44 * (((a.graine >>> 8) & 255) / 255);
