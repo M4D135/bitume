@@ -136,7 +136,7 @@
     for (const cle of CHAMPS) heure[cle] = atmosphere[cle].slice();
     return { montagne: !!montagne, jour, atmosphere, heure, nuit: 0, revision: 0, revisionHeure: 0,
       heurePubliee: -1, nuagePublie: -1, valeur: -1, phase: 'jour', midi, axeMidi, axeOuest,
-      brume: base.fogDensity, relais: null };
+      brume: base.fogDensity, relais: null, soirCycle: null, force: 1 };
   }
 
   // etat prend la suite d'ancien : son premier passage dans appliquer fixe le départ du fondu. Une chaîne de relais
@@ -216,6 +216,10 @@
     }
     const force = forceAstre(t);
     if (force !== 1) for (let i = 0; i < 3; i++) etat.heure.sunColor[i] *= force;
+    // Le soir photographique suit le soleil couchant et s'éteint avec lui : attaché à la part de nuit, qui ne monte qu'après
+    // la bascule, il dorait la lune.
+    etat.soirCycle = lisser((t - 96) / 32) * (1 - lisser((t - 130) / (BASCULE_SOIR - 130)));
+    etat.force = force;
     const nuit = nuitCycle(t);
     etat.nuit = nuit; etat.heure.night = nuit;
     etat.phase = phaseCycle(t);
@@ -232,7 +236,7 @@
 
   function appliquerTaux(etat, taux) {
     const nuit = Number.isFinite(taux) ? Math.max(0, Math.min(1, taux)) : 0;
-    etat.nuit = nuit;
+    etat.nuit = nuit; etat.soirCycle = null; etat.force = 1;
     // Pas de normalisation/allocation moteur à chaque image : un changement de 1/512 suffit pour la lumière.
     const valeur = Math.round(nuit * 512);
     if (valeur === etat.valeur) return etat;
@@ -265,7 +269,7 @@
   // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
   const SOIR_COUVERT = { zenith: [.105, .088, .128], horizon: [.60, .262, .118], brume: [.190, .118, .088] };
   function photographier(a, etat, couvert) {
-    const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.montagne ? 0 : (1 - jour) * part;
+    const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.soirCycle ?? (1 - jour) * part;
     etat.soir = 0;
     if (part <= 0) return;
     // Fin de journée : le soleil bas passe sous la couverture, même après la pluie (maquette 05-pause).
@@ -275,7 +279,7 @@
     for (let i = 0; i < 3; i++) {
       const direct = a.sunColor[i] * (1 + .95 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
       const cibles = [direct, diffus, a.skyTop[i] * (1 - .18 * clair), a.skyBottom[i], a.fog[i] * (1 - .20 * clair)];
-      const crepuscule = [SOIR.soleil[i] * (1 - .55 * couvert), SOIR.ambiante[i], ...['zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris)];
+      const crepuscule = [SOIR.soleil[i] * etat.force * (1 - .55 * couvert), SOIR.ambiante[i], ...['zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris)];
       const [s, d, z, h, b] = cibles.map((v, k) => v + (crepuscule[k] - v) * soir);
       a.sunColor[i] += (s - a.sunColor[i]) * part; a.ambient[i] += (d - a.ambient[i]) * part;
       a.skyTop[i] += (z - a.skyTop[i]) * part; a.skyBottom[i] += (h - a.skyBottom[i]) * part; a.fog[i] += (b - a.fog[i]) * part;
@@ -310,7 +314,9 @@
         a.ambient[i] = h.ambient[i] * (1 + (OMBRE[i] - 1) * jour + BLEU_DIFFUS[i] * or) + DIFFUS[i] * intensite * couvert;
       }
     }
-    photographier(a, etat, niveau < 0 ? 0 : niveau / 96);
+    // Sans météo, les palettes brutes ; le jeu et les menus donnent toujours la couverture nuageuse.
+    etat.soir = 0;
+    if (niveau >= 0) photographier(a, etat, niveau / 96);
     etat.revision++;
     return etat;
   }

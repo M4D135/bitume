@@ -184,6 +184,32 @@ verifier('la faune voit la même nuit ; mêmes tableaux tout le cycle ; une seul
   for (const t of [0, 120, 200, 320]) assert.doesNotThrow(() => A.appliquer(sans, 'cycle', t));
 });
 
+verifier('lumière photographique : dorée avec le soleil, jamais avec la lune, sans saut dans le cycle ni entre deux tronçons', () => {
+  const cles = ['skyTop', 'skyBottom', 'fog', 'sunColor', 'ambient'];
+  for (const montagne of [false, true]) for (const nuage of [.12, .6]) {
+    const e = A.creer(base, montagne), a = e.atmosphere;
+    let prec = null, pic = 0;
+    for (let t = 0; t <= A.DUREE_CYCLE + 1; t += .25) {
+      A.appliquer(e, 'cycle', t, undefined, nuage);
+      pic = Math.max(pic, a.sunColor[0]);
+      if (t >= 143 && t < 304) assert.ok(a.sunColor[0] < a.sunColor[2], 'lune dorée à ' + t + ' s');
+      // Seuil relatif pour le soleil, trois fois plus fort qu'avant : 6 % de son maximum par quart de seconde.
+      if (prec) for (const c of cles) for (let i = 0; i < 3; i++)
+        assert.ok(Math.abs(a[c][i] - prec[c][i]) < (c === 'sunColor' ? .06 * 4.4 : .06), c + '[' + i + '] saute à ' + t + ' s');
+      prec = JSON.parse(JSON.stringify(a));
+    }
+    assert.ok(pic > 2.5, 'le soir éclaire franchement');
+    A.appliquer(e, 'crepuscule', 0, undefined, nuage);
+    assert.ok(a.sunColor[0] > 2 * a.sunColor[2], 'soir doré, montagne comprise');
+  }
+  for (const [mode, t0] of [['cycle', 118], ['cycle', 136], ['crepuscule', 50], ['jour', 50]]) {
+    const vieux = A.creer(base, true), neuf = A.creer({ ...base, skyTop: [.05, .44, .78], fogDensity: .00072 }, false);
+    A.appliquer(vieux, mode, t0, undefined, .2); const avant = JSON.parse(JSON.stringify(vieux.atmosphere));
+    A.relayer(neuf, vieux); A.appliquer(neuf, mode, t0, undefined, .2);
+    for (const c of cles) for (let i = 0; i < 3; i++) assert.ok(Math.abs(neuf.atmosphere[c][i] - avant[c][i]) < .02, mode + ' ' + t0 + ' : ' + c + ' saute à la bascule');
+  }
+});
+
 verifier('bascule de la Route sans fin : le nouveau ciel part de l’ancien et le rejoint en six secondes', () => {
   const autre = Object.freeze({ ...base, skyTop: [.05, .44, .78], skyBottom: [.70, .86, .93], fog: [.66, .82, .89],
     sunColor: [1.38, 1.28, 1.04], ambient: [.35, .41, .44], fogDensity: .00072, biome: 'cote' });
