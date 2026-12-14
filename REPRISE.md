@@ -1,5 +1,20 @@
 # BITUME — reprise courte
 
+## 14 décembre 2026 (fin de nuit) — BITUME 0.2.496 en ligne, relais préparé
+
+Mises en ligne sur « go » de David, par `./deposer.sh` : 0.2.495 (commit `5165f4e`) puis 0.2.496 (commit `ba49d31`,
+sha256 `ee87fef637489402`). Contrôlé sur le site, fenêtre de 1672 × 941 sans paramètre : démo, clic, titre, aucune
+erreur. FERRO 0.3.81 poussé sur `claude/roche-parois-20261214` (291 contrôles sur 291).
+
+Depuis la 0.2.492 : laque sous les arbres (liseré de contre-jour resserré, lumière de la route sur les flancs), flanc
+des pneus creusé et gomme semée de gravillons, voiture du menu posée au sol (elle flottait de 2,2 cm) et ombres de
+contact noires, pneus des stands et pneus lointains remis en gomme usée (défaut des 0.2.490 et 0.2.492), premier lot de
+matières du catalogue sur le décor (tribunes, rochers, bois, Marseille).
+
+Relais : `docs/demandes/megaprompt-codex-20261214.md` dit l'état, les règles, les travaux en vol (agent des matières
+dans `~/Projects/bitume-wt/agent-matieres`, trois missions écrites dans `poste-agents/vague-8`, mission du pilote en
+pause sur le Spark) et ce qui reste, par ordre de poids.
+
 ## 14 décembre 2026 (nuit) — BITUME 0.2.492 en ligne : menu rapproché des maquettes, qualité « Maximale »
 
 Mise en ligne sur « go » de David, par `./deposer.sh` depuis le Mac : commit `25963c3` de `claude/fusion-menus-20261213`,
