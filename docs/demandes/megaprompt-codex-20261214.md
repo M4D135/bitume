@@ -43,8 +43,9 @@ photo »), librecorsa.org/play, et github.com/Leonxlnx/Strada (« jeu avec sourc
 6. Commits limités aux fichiers de la tâche. Ne pas toucher à `stash@{0}` (« wip-post-0316 ») de la copie fusion, ni
    au travail non enregistré de `~/Projects/emprise`.
 7. Aucun secret affiché ni écrit. Le dépôt est public.
-8. Le Spark (machine de calcul locale) ne doit pas être sollicité tant que David ne l'a pas dit libre : un essai de
-   moteur y est en cours. La mission « pilote assis » qui tournait dessus est en pause (§ 6).
+8. Le Spark (machine de calcul locale) a été interdit le 14/12 de 22 h 35 à 23 h 57 pour un essai de moteur ; la
+   session qui menait l'essai l'a annoncé de nouveau disponible à 23 h 57. La mission « pilote assis » qui tournait
+   dessus est restée en pause (§ 6) : ne la relance que si David le demande, et jamais en double.
 9. Dire exactement ce qui est fait, contrôlé, poussé, en ligne ou bloqué. Un essai raté se dit et s'annule.
 
 ## 4. Construire, contrôler, publier
@@ -88,8 +89,10 @@ photo »), librecorsa.org/play, et github.com/Leonxlnx/Strada (« jeu avec sourc
    (lettrage en relief du flanc), `03-visserie.txt` (vis, attaches quart de tour et rivets autour du poste). Tu peux
    les exécuter toi-même ; chacune livre un module pur et son contrôle.
 3. **Mission « pilote assis » sur le Spark** : en pause, copie `~/Projects/bitume-wt/pilote-travail`, branche
-   `claude/pilote-20261214`, consigne `mission/MISSION.md`, rapport `mission/RAPPORT.md`. Ne pas relancer
-   `mission/lancer.sh` tant que le Spark n'est pas déclaré libre. Chaque lot se vérifie avant intégration.
+   `claude/pilote-20261214`, consigne `mission/MISSION.md`, rapport `mission/RAPPORT.md`. Le Spark est de nouveau
+   libre ; elle reprend au premier lot non terminé par `bash mission/lancer.sh`, sur demande de David seulement. Elle
+   touche au pilote et au poste : ne pas travailler les mêmes fichiers en même temps qu'elle. Chaque lot se vérifie
+   avant intégration.
 
 ## 7. Ce qui a été fait le 14 décembre (pour ne pas le refaire)
 
