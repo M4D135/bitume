@@ -65,7 +65,7 @@ test('les gestes lèvent un vrai gant au-dessus du jonc, avec les doigts lisible
     const role = 'gant-' + (gesteCote < 0 ? 0 : 1) + '-0';
     const gant = modele.objetsRendu.pilote.variantes[0].pieces.find(p => p.role === role).objet, points = sommets(gant);
     const ymin = Math.min(...points.map(p => p[1])), ymax = Math.max(...points.map(p => p[1]));
-    const hautJonc = Math.max(...sommets(sortie.find(o => o.shape === V.FORMES.jonc.nom)).map(p => p[1]));
+    const hautJonc = Math.max(...sommets(sortie.find(o => o.shape === V.FORMES['robe-jonc'].nom)).map(p => p[1]));
     const hautVisiere = Math.max(...sommets(sortie.find(o => o.shape === V.FORMES['pilote-visiere'].nom)).map(p => p[1]));
     const coteCasque = Math.max(...sommets(sortie.find(o => o.shape === V.FORMES['pilote-casque'].nom)).map(p => gesteCote * p[2]));
     assert.ok(ymin > hautJonc + .03 && ymax > hautVisiere + .05, 'gant levé au-dessus du jonc et de la visière réellement posés : ' + JSON.stringify({ geste, gesteCote, ymin, ymax, hautJonc, hautVisiere }));

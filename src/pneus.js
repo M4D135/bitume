@@ -17,7 +17,10 @@
   ]);
   // Roues dessinées (David, 13/12/2026 : « des roues trop petites ») : diamètres relevés sur la maquette FerroView 01,
   // +19 % devant et +22 % derrière. Centres, voies et cotes physiques (ROUES) inchangés : la conduite ne bouge pas.
-  const ROUES_VUES = Object.freeze(ROUES.map(r => Object.freeze(Object.assign({}, r, r.avant ? { r: .345, l: .34 } : { r: .41, l: .52 }))));
+  // Roues vues : celles de la carrosserie des maquettes (David, 14/12/2026). L'essieu arrière est avancé de 33 cm sous le capot court,
+  // sa voie élargie et ses pneus ramenés à 74 cm de diamètre. La physique garde ROUES : empattement de 2,70 m.
+  const ARRIERE_VU = Object.freeze({ x: -1.02, z: .883, r: .369, l: .44 });
+  const ROUES_VUES = Object.freeze(ROUES.map(r => Object.freeze(Object.assign({}, r, r.avant ? { r: .345, l: .34 } : { x: ARRIERE_VU.x, z: Math.sign(r.z) * ARRIERE_VU.z, r: ARRIERE_VU.r, l: ARRIERE_VU.l }))));
   const JANTE_VUE = .205;
   const ORDRE_ROUES = Object.freeze(ROUES.map(r => r.id));
   const NOMS_ROUES = Object.freeze(ROUES.map(r => r.nom));

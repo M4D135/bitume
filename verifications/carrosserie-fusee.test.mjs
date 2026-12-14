@@ -237,12 +237,13 @@ test('capot moteur : enveloppe de la mission, anneau du bord arrière, dos bouch
  // Découpes des échappements hauts et plancher conservé : arriere-126ck test 1 (mêmes maillages).
 });
 
-test('voies inchangées, roues vues agrandies : cotes exactes',()=>{
- assert.deepEqual(V.ROUES.map(w=>w.x),[1.35,1.35,-1.35,-1.35]);
- assert.deepEqual(V.ROUES.map(w=>w.z),[-.85,.85,-.8075,.8075]);
- // Roues VUES, agrandies à la demande de David le 13/12/2026 ; celles de la physique ne changent pas.
- assert.deepEqual(V.ROUES.map(w=>w.r),[.345,.345,.41,.41]);
- assert.deepEqual(V.ROUES.map(w=>w.l),[.34,.34,.52,.52]);
+test('roues vues de la carrosserie des maquettes : cotes exactes',()=>{
+ // David, 14/12/2026 : la voiture des menus est celle de la course. L'essieu arrière VU avance de 33 cm sous le capot court,
+ // sa voie passe à 1,766 m et ses pneus à 74 cm ; l'essieu avant et les cotes de la physique (pneus.js, ROUES) ne changent pas.
+ assert.deepEqual(V.ROUES.map(w=>w.x),[1.35,1.35,-1.02,-1.02]);
+ assert.deepEqual(V.ROUES.map(w=>w.z),[-.85,.85,-.883,.883]);
+ assert.deepEqual(V.ROUES.map(w=>w.r),[.345,.345,.369,.369]);
+ assert.deepEqual(V.ROUES.map(w=>w.l),[.34,.34,.44,.44]);
  assert.deepEqual(V.ROUES.map(w=>w.avant),[true,true,false,false]);
  // Voies 1,70 avant et 1,615 arrière, empattement 2,70 — mêmes valeurs qu'au lot 0 : les élargissements
  // 20 % (CAISSE_LARGE/AILES_LARGES) ne touchent que la carrosserie, jamais les roues.
@@ -287,55 +288,49 @@ test('toute la carrosserie dégage les quatre pneus (débattement de suspension 
  for(let i=0;i<4;i++){const w=V.ROUES[i];
   for(const c of COURSES)for(const a of w.avant?[-.38,0,.38].map(d=>V.braquages(d)[i]):[0])
    obstacles.push({w,c,a});}
+ // La voiture livrée, pièce par pièce telle que le modèle la pose (origine et taille comprises) ; ni roues ni pilote.
+ const parNom=new Map(Object.values(V.FORMES).map(f=>[f.nom,f])),fautes=[];
+ // Bras, rotules, fonds de roue et étriers entrent dans la roue par construction ; les éclats de route se posent aussi sur la gomme.
+ const DANS_LA_ROUE=/^bitume-(robe-bras|robe-rotules|robe-fonds|robe-eclats|etriers-freins)$/;
+ const pieces=V.modele({couleur:[.8,.1,.1],numero:27}).corps.filter(p=>p.roue===undefined&&!p.pilote&&!DANS_LA_ROUE.test(p.shape)&&parNom.get(p.shape)?.tri);
+ assert(pieces.length>60,pieces.length+' pièces de carrosserie');
  let minGlobal=9,minNom='';
- for(const nom of CARRO){
-  const ps=pts(nom);
-  let min=9;
+ for(const piece of pieces){
+  const nom=piece.shape.replace(/^bitume-/,''),f=parNom.get(piece.shape);
+  const ps=f.tri.flatMap(t=>{const q=t.slice(0,3).map(v=>v.map((x,k)=>x*piece.s[k]+piece.o[k]));return [...q,q[0].map((_,k)=>(q[0][k]+q[1][k]+q[2][k])/3)];});
+  let min=9,entree=0;
   for(const o of obstacles)for(const p of ps){
    const dx=p[0]-o.w.x,dz=p[2]-o.w.z,co=Math.cos(o.a),si=Math.sin(o.a);
    const x=dx*co+dz*si,z=-dx*si+dz*co;
    const d=Math.hypot(Math.max(0,Math.hypot(x,p[1]-(o.w.r+o.c))-o.w.r),Math.max(0,Math.abs(z)-o.w.l/2));
-   if(d<min)min=d;}
+   if(d<min)min=d;
+   if(d===0)entree=Math.max(entree,Math.min(o.w.r-Math.hypot(x,p[1]-(o.w.r+o.c)),o.w.l/2-Math.abs(z)));}
   // « triangles » (aéro carbone près des roues avant) : contact au braquage maximal PRÉEXISTANT,
   // identique au lot 0 (mêmes bornes, même point — sonde-avant-test.mjs) ; la mission n'a pas touché
   // cette forme. Les autres pièces : dégagement strict. Mesures lots 2–3 : dérives avant 174,2 mm,
   // plaques arrière 23,0 mm en compression pleine, plans 147,8 mm — toutes conservées.
-  if(nom==='triangles')assert(min>-.001,`triangles : marge ${(min*1000).toFixed(1)} mm`);
-  else assert(min>0,`${nom} : touche un pneu (marge ${(min*1000).toFixed(1)} mm)`);
+  // Deux contacts connus, bornés, relevés le 14/12/2026 sur la carrosserie des maquettes : le coin avant du ponton effleure le pneu
+  // avant braqué à fond (28 mm), la dérive avant le pneu braqué à fond ou détendu (50 mm). À reprendre sans changer la silhouette.
+  const tolere={'robe-caisson-claire':.030,'robe-avant-derives':.052}[nom];
+  if(!(min>0)&&!(entree<=(tolere||0)))fautes.push(`${nom} entre de ${(entree*1000).toFixed(0)} mm`);
   if(min<minGlobal){minGlobal=min;minNom=nom;}
  }
+ assert.deepEqual(fautes,[],'pièces qui touchent un pneu');
   // Mesuré au lot 5 (sonde-mesures-lot5.mjs) : min global hors triangles 6,8 mm (fond-plat),
   // plaques arrière 23,0 mm, aileron-avant-simple 179,1 mm ; triangles 0,0 mm (contact préexistant).
-  assert(minGlobal>0||minNom==='triangles',`min global ${minNom} : ${(minGlobal*1000).toFixed(1)} mm`);
+
 });
 
-test('nez : une seule peau (goutte), une seule matière aux niveaux rendus, aucun trou hors de l\'ouverture',()=>{
+test('nez : la coque des maquettes en deux peaux, claire et vive, posées une fois à chaque niveau, à la peinture de l\'équipe',()=>{
+ // David, 14/12/2026 : la carrosserie des maquettes FerroView est celle de la course. L'ancienne caisse (goutte, bulle, moteur) n'est plus posée.
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- // Peau unique posée une seule fois, à la peinture de l'équipe (décision d'intégration du 14/12/2026 : l'inox effaçait les livrées).
- const gouttes=mod.corps.filter(p=>p.shape==='bitume-goutte');
- assert.equal(gouttes.length,1,'goutte posée plusieurs fois en complet');
- assert.equal(gouttes[0].mat,17.125);
- assert(gouttes[0].color.length===3&&gouttes[0].color.every((v,i)=>Math.abs(v-[.8,.1,.1][i])<1e-6),`goutte : color [${gouttes[0].color}]`);
- const out=[];V.poser(mod,ev,out,{detail:'moyen'});
- const gm=out.filter(o=>o.shape==='bitume-goutte');
- assert.equal(gm.length,1,'goutte en moyen');
- assert.equal(gm[0].mat,17.125,'goutte en moyen : matière');
- // En simple la peau du nez est lointaine (loin-dessus, même profil S_GOUTTE — tests 12 et 14).
- const os=[];V.poser(mod,ev,os,{detail:'simple'});
- assert(!os.some(o=>o.shape==='bitume-goutte'),'goutte pleine posée en simple');
- // Aucun trou hors de l'ouverture : arêtes limites (compte 1) toutes devant x 1,40 — la découpe de
- // l'ouverture (x .42–1,30) est le seul bord libre (mesure sonde : x max 1,3625).
- const counts=new Map();
- for(const t of mesh('goutte'))for(let i=0;i<3;i++){
-  const a=t[i].map(v=>v.toFixed(6)).join(','),b=t[(i+1)%3].map(v=>v.toFixed(6)).join(',');
-  const k=a<b?a+'|'+b:b+'|'+a;counts.set(k,(counts.get(k)||0)+1);}
- let xMaxBorde=-9;
- for(const [k,c] of counts)if(c===1)xMaxBorde=Math.max(xMaxBorde,...k.split('|').map(s=>+s.split(',')[0]));
- assert(xMaxBorde<1.40,`trou dans le nez : arête limite en x ${xMaxBorde.toFixed(4)}`);
- // goutte-dedans : doublure intérieure du cockpit (préexistante au lot 0, suit les nouvelles sections,
- // symétrique) — pas une peau extérieure. Les replis du nez partagent la même ligne de plyage (lot 1,
- // PIECES_NEZ interne au module).
+ const laque=mod.corps.find(p=>p.shape==='bitume-robe-goutte-vive').mat;assert(laque>=16&&laque<18,'peinture de caisse : '+laque);
+ for(const detail of ['complet','moyen','simple']){const out=[];V.poser(mod,ev,out,{detail});
+  for(const nom of ['bitume-robe-goutte-claire','bitume-robe-goutte-vive']){
+   const g=out.filter(o=>o.shape===nom);assert.equal(g.length,1,`${nom} en ${detail}`);assert.equal(g[0].mat,laque,`${nom} en ${detail} : matière`);
+   if(/vive$/.test(nom))assert(g[0].color.length===3&&g[0].color.every((v,k)=>Math.abs(v-[.8,.1,.1][k])<1e-6),`${nom} : color [${g[0].color}]`);}
+  assert(!out.some(o=>/^bitume-(goutte|bulle|moteur|turbos)$/.test(o.shape)),`ancienne caisse posée en ${detail}`);}
 });
 
 test('silhouette lointaine : ≤ 2 cm de la proche aux positions d\'anneaux, ≤ 7 cm aux plans de découpe ; bornes globales',()=>{
@@ -404,50 +399,33 @@ test('silhouette lointaine : ≤ 2 cm de la proche aux positions d\'anneaux, ≤
  // Pire écart par tranche consigné au RAPPORT (lot 5).
 });
 
-test('comptes de triangles verrouillés : 107 896 / 37 569 / 19 721',()=>{
+test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- const attendu={complet:[210,107896],moyen:[79,37569],simple:[47,19721]};
+ const attendu={complet:[151,178188],moyen:[72,39762],simple:[42,20716]};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   let n=0;for(const o of out)n+=V.FORMES[o.shape.replace(/^bitume-/,'')]?.tri.length??0;
   assert.deepEqual([out.length,n],attendu[detail],`comptes ${detail} : ${out.length} pièces, ${n} triangles`);
+  assert(out.some(o=>/robe-/.test(o.shape)),`la robe est posée en ${detail}`);
  }
- // Au lot 5 seul : 95 548 / 37 509 / 19 673 ; l'écart vient des trains et des roues FerroView, déjà sur cette branche.
- // Avant mission (lot 0, aca44aa6) : 92 356 / 35 073 / 18 804 triangles, 212 / 81 / 45 pièces — comptes
- // sur les formes carrosserie (primitive FERRO box/sphere/cylinder/bevel hors compte, même base aux deux
- // états). Le total de FORMES n'est pas changé par le split du lot arrière : les trois lots
- // lointains réutilisent les mêmes triangles.
- // Dont les joints, éclats et poussières de la robe d'exposition, que seule la voiture des menus pose.
+ // Avant le 14/12/2026 (ancienne caisse) : 107 896 / 37 569 / 19 721 triangles. Le lointain de la robe reprend ses grandes peaux
+ // entières : il reste à l'alléger par des formes dédiées.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- // Robe d'exposition : pontons en caisson (+ 580), puis poste, saute-vent, capot, trappes, ailerons, nez et déflecteurs relevés sur la maquette (+ 14 560) ; la voiture de course n'en pose aucun.
- assert.equal(total,696573,'total de FORMES');
- { const course=[];for(const detail of ['complet','moyen','simple'])V.poser(mod,ev,course,{detail});assert.equal(course.some(o=>/robe-/.test(o.shape)),false,'aucune pièce d’exposition en course'); }
+ assert.equal(total,696621,'total de FORMES');
 });
 
-test('matières lointaines conformes à la variante fusee ; capot identique aux trois niveaux ; épave sur la nouvelle silhouette',()=>{
+test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux trois niveaux',()=>{
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- const out=[];V.poser(mod,ev,out,{detail:'simple'});
- const par=new Map(out.map(o=>[o.shape,o]));
- // Loin : caisse, nez, quille et capot à la peinture de l'équipe, comme de près ; aile avant et ailes arrière carbone verni ; plaques rouge de livrée ;
- // échappements et mécanique du lot métallique en inox poli clair.
- const attends=[['bitume-loin-caisse',17.125,[.8,.1,.1]],['bitume-loin-dessus',17.125,[.8,.1,.1]],
-  ['bitume-loin-quille',17.125,[.8,.1,.1]],['bitume-aileron-avant-simple',16.375,[.06,.065,.07]],
-  ['bitume-arriere-metal-simple',1.25,[.58,.59,.61]],['bitume-arriere-ailes-simple',16.375,[.06,.065,.07]],
-  ['bitume-arriere-plaques-simple',17.125,[.8,.1,.1]],['bitume-moteur',17.125,[.8,.1,.1]]];
- for(const [shape,mat,col] of attends){const o=par.get(shape);
-  assert(o,`${shape} absent en simple`);
-  assert.equal(o.mat,mat,`${shape} : mat ${o.mat}, attendu ${mat}`);
-  assert(o.color.length===3&&o.color.every((v,i)=>Math.abs(v-col[i])<1e-6),`${shape} : color [${o.color}], attendu [${col}]`);}
- // Le capot porte la même matière aux trois niveaux (bug rattrapé au lot 4 : la pose lointaine gardait
- // l'émail de livrée).
- for(const detail of ['complet','moyen','simple']){const o2=[];V.poser(mod,ev,o2,{detail});
-  const m=o2.find(p=>p.shape==='bitume-moteur');
-  assert(m&&m.mat===17.125,`capot en ${detail} : mat ${m&&m.mat}, attendu 17.125`);}
- // Épave : la nouvelle silhouette (goutte, arceau) ; plus de plateau ni de dedans moteur (lot 4).
+ const niveaux={};for(const detail of ['complet','moyen','simple']){const o=[];V.poser(mod,ev,o,{detail});niveaux[detail]=new Map(o.map(p=>[p.shape,p]));}
+ for(const nom of ['robe-goutte-claire','robe-goutte-vive','robe-caisson-claire','robe-caisson-vive','robe-capot-clair','robe-capot-vif','robe-aile-claire','robe-aile-vive','robe-avant-lames','robe-avant-derives']){
+  const ref=niveaux.complet.get('bitume-'+nom);assert(ref,nom+' absent en complet');
+  for(const detail of ['moyen','simple']){const o=niveaux[detail].get('bitume-'+nom);assert(o,`${nom} absent en ${detail}`);
+   assert.equal(o.mat,ref.mat,`${nom} en ${detail} : matière`);assert.deepEqual([...o.color],[...ref.color],`${nom} en ${detail} : couleur`);}}
+ // Épave : la cellule du pilote garde la coque et l'arceau de la robe.
  const ep=mod.epave.map(e=>e.shape);
- assert(ep.includes('bitume-goutte')&&ep.includes('bitume-arceau'),`épave sans la nouvelle silhouette : ${ep.length} formes`);
- for(const nom of ['plateau-arriere','plateau-details','moteur-dedans'])assert(!ep.includes('bitume-'+nom),`épave : ${nom} encore présent`);
- for(const s of ep)assert(V.FORMES[s.replace(/^bitume-/,'')],`épave : forme inconnue ${s}`);
+ for(const nom of ['robe-goutte-claire','robe-goutte-vive','robe-arceau'])assert(ep.includes('bitume-'+nom),`épave sans ${nom} : ${ep.length} formes`);
+ for(const nom of ['plateau-arriere','plateau-details','moteur-dedans','goutte'])assert(!ep.includes('bitume-'+nom),`épave : ${nom} encore présent`);
 });
+

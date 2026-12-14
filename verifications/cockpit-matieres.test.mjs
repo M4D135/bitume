@@ -68,7 +68,8 @@ test('la peinture des livrées du catalogue suit le même rouge au garage et aux
   // Mission, lot 4 : la caisse est en inox poli ; le rouge de livrée vit sur les dérives et la bande
   // (email1), posées aux trois niveaux. Les anciens échantillons (fleche, goutte peintes en émail)
   // décrivaient la carrosserie peinte d'avant mission ; loin-caisse reste émaillé en lointain jusqu'au lot 5.
-  for(const [liste,nom] of [[modele.corps,'derives-avant'],[modele.moyens,'derives-arriere'],[modele.simples,'loin-caisse']]) {
+  // Carrosserie des maquettes (14/12/2026) : le rouge de livrée vit sur la coque, l'aileron arrière et le capot.
+  for(const [liste,nom] of [[modele.corps,'robe-goutte-vive'],[modele.moyens,'robe-aile-vive'],[modele.simples,'robe-capot-vif']]) {
     const panneau=liste.find(p=>p.shape===V.FORMES[nom].nom);
     assert.equal(panneau.mat,17.125);
     assert.deepEqual(Array.from(panneau.color),attendu);

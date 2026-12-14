@@ -849,12 +849,7 @@
                 const nom = String(o.shape), x = o.p[0] - etatVoiture.p[0], y = o.p[1] - etatVoiture.p[1], z = o.p[2] - etatVoiture.p[2];
                 // Sur les maquettes, la coque cache entièrement la roue arrière droite.
                 if (/(pneu|jante|rayons|moyeu-roue|poussiere|valve)/.test(nom) && x < -1 && z < -.6) { o.sousCapot = true; continue; }
-                if (/robe-aile|robe-capot/.test(nom) || x > -1) { if (/turbos|echappements-hauts/.test(nom)) o.sousCapot = true; continue; }
                 if (/echappements-(hauts|interieurs|levres)/.test(nom)) { o.sousCapot = true; continue; }
-                if (/(pneu|jante|rayons|moyeu-roue|poussiere|valve)/.test(nom) && Math.abs(z) > .6) {
-                  o.p = [etatVoiture.p[0] - 1.02 + (x + 1.35) * .90, etatVoiture.p[1] + y * .90, etatVoiture.p[2] + Math.sign(z) * (.885 + (Math.abs(z) - .81) * .846)];
-                  o.s = /valve/.test(nom) ? o.s.map(v => v * .9) : [o.s[0] * .90, o.s[1] * .846, o.s[2] * .90];
-                } else o.p = [o.p[0] + .33, o.p[1], o.p[2]];
               }
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
               for (const o of voiture) {
@@ -868,7 +863,7 @@
                 if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.052, .046, .042]; }
                 if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 7; o.color = [.040, .036, .033]; }
                 if (/bitume-robe-arceau/.test(nom)) { o.mat = 17; o.color = [.040, .035, .031]; }   // chrome sombre
-                if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; o.s = [o.s[0], o.s[1], o.s[2] * .945]; }   // plancher sombre, il ne dépasse que de deux doigts
+                if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; }   // plancher sombre
                 if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.78, .066, .022];
                 if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.40, .315, .285]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
                 if (/robe-caisson-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.64, .525, .485]; }   // dessus de ponton à plat sous le soleil : même raison

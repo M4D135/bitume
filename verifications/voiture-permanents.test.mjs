@@ -173,7 +173,8 @@ verifier('niveaux de détail : complet par défaut, simple comme options.simple,
   assert.ok(simple.length < moyen.length && moyen.length < complet.length, `${simple.length} < ${moyen.length} < ${complet.length}`);
   assert.ok(mod.moyens.every(p => mod.corps.includes(p)) && mod.moyens.every((p, i, l) => i === 0 || mod.corps.indexOf(l[i - 1]) < mod.corps.indexOf(p)), 'pièces du modèle complet, dans son ordre');
   const formes = new Set(moyen.map(o => o.shape));
-  for (const nom of ['quille', 'fleche', 'pontons', 'goutte', 'moteur', 'mat-aileron']) assert.ok(formes.has(V.FORMES[nom].nom), nom);
+  // Silhouette de la carrosserie des maquettes (14/12/2026) : coque en deux peaux, pontons en caisson, capot, ailerons.
+  for (const nom of ['robe-goutte-claire', 'robe-goutte-vive', 'robe-caisson-claire', 'robe-capot-clair', 'robe-aile-claire', 'robe-avant-lames']) assert.ok(formes.has(V.FORMES[nom].nom), nom);
   assert.equal(moyen.filter(o => o.shape === V.ROUES_FORMES.av.slicks[2].nom || o.shape === V.ROUES_FORMES.ar.slicks[2].nom).length, 4, 'quatre pneus avec leur vrai maillage moyen');
   assert.equal(moyen.filter(o => o.shape === V.ROUES_FORMES.ar.slicks[2].nom).length, 2);
   const sansRoues = []; V.poser(mod, ev, sansRoues, { detail: 'moyen', roues: [true, false, false, true] });

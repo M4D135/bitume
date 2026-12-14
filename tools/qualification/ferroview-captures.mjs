@@ -688,6 +688,8 @@ async function executer(options) {
       await curseur('#v-secousses', 1);
       await curseur('#v-gouttes', 1);
       await capturer('pilotage', async e => ({ 'Écran réglages Pilotage': e.ecran === 'reglages' && await page.locator('[data-menu-tab="r-pilotage"]').getAttribute('aria-selected') === 'true', 'Sport': e.reglages.niveauRealisme === 'sport', 'Boîte automatique': e.reglages.boite === 'auto', 'Aide légère': e.reglages.aide === .35, 'Champ vertical 70°': e.reglages.champ === 70, 'Secousses 100 %': e.reglages.secousses === 1, 'Gouttes 1,0 ×': e.reglages.gouttes === 1 }));
+      // La maquette 03 affiche 70° ; le cockpit de la maquette 05 est cadré au champ par défaut du jeu (58°). FV_CHAMP_PAUSE le change.
+      if (options.screens.includes('pause')) await curseur('#v-champ', Number(process.env.FV_CHAMP_PAUSE) || 58);
       await action('Retour clavier depuis les réglages vers l’étape 03', async () => { await page.keyboard.press('Escape'); await attendreEcran('preparation'); assert.equal(await page.evaluate(() => BITUME_JEU.menuArcade.etape), 2); });
     }
     if (options.screens.includes('conditions') || options.screens.includes('pause')) {

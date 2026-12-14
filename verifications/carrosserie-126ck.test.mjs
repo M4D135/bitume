@@ -59,7 +59,9 @@ test('les trois détails rendent la même entrée, grilles détaillées seulemen
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   assert(out.some(o=>o.shape==='bitume-pontons-conduits'),`conduit ${detail}`);
-  assert.equal(out.some(o=>o.shape==='bitume-pontons-radiateurs'),detail==='complet');
+  // Carrosserie des maquettes (14/12/2026) : pontons en caisson fermé, la bouche d'entrée d'air de près seulement, plus de radiateur apparent.
+  assert.equal(out.some(o=>o.shape==='bitume-pontons-radiateurs'),false);
+  assert.equal(out.some(o=>o.shape==='bitume-robe-caisson-bouche'),detail!=='simple',`bouche de ponton ${detail}`);
   for(const o of out)for(const p of ['p','s','r'])assert(o[p].every(Number.isFinite),`${detail} ${o.shape} ${p}`);
  }
 });

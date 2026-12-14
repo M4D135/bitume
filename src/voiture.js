@@ -103,7 +103,7 @@
   // Cotes d'affichage seulement : la physique garde B.pneus.ROUES.
   const ROUES = B.pneus ? B.pneus.ROUES_VUES || B.pneus.ROUES : [
     { x: 1.35, z: -DEMI_VOIE_AV, r: .345, l: .34, avant: true }, { x: 1.35, z: DEMI_VOIE_AV, r: .345, l: .34, avant: true },
-    { x: -1.35, z: -DEMI_VOIE_AR, r: .41, l: .52, avant: false }, { x: -1.35, z: DEMI_VOIE_AR, r: .41, l: .52, avant: false }
+    { x: -1.02, z: -.883, r: .369, l: .44, avant: false }, { x: -1.02, z: .883, r: .369, l: .44, avant: false }
   ];
 
   const LAQUE = 16, PEINTURE = 17, MAT = 7, METAL_MAT = 0, TISSU = 18;
@@ -1072,6 +1072,9 @@
       .concat(plaque([[-1.15, .092], [-.96, .092], [-.96, .106], [-1.15, .106]], -.42, .42))
       .concat(deuxCotes(plaque([[-.96, .082], [.96, .082], [.96, .112], [-.96, .112]], .725, .740)));
     forme('fond-plat', fondPlat);
+    // Robe : l'essieu arrière avancé met ses pneus là où le plancher s'évasait. Il se resserre devant eux et file entre leurs flancs.
+    { const borne = x => .974 + (.656 - .974) * Math.max(0, Math.min(1, (-.50 - x) / .12));
+      forme('robe-fond-plat', fondPlat.map(t => t.map((v, i) => i < 3 ? [v[0], v[1], Math.sign(v[2]) * Math.min(Math.abs(v[2]), borne(v[0]))] : v))); }
     const diffuseur = plaque([[-1.82, .195], [-1.14, .102], [-1.14, .122], [-1.82, .218]], -.42, .42);
     for (const z of [-.405, -.22, -.07, .07, .22, .405]) {
       diffuseur.push(...plaque([[-1.82, .102], [-1.20, .102], [-1.20, .130], [-1.82, .215]], z - .007, z + .007));
@@ -1500,6 +1503,11 @@
     }
   }
 
+  const MECANIQUE_AVANCEE = new Set(['suspension-arriere', 'cardans-arriere', 'freins-arriere', 'ressorts-arriere', 'amortisseurs-arriere', 'boite-transversale', 'carter-arriere', 'nervures-boite',
+    'platines-arriere', 'echappements-hauts', 'echappements-bas', 'echappements-interieurs', 'echappements-levres', 'diffuseur', 'feu-stop-boitier', 'feu-stop-lentille']);
+  // Sous le capot prolongé de la robe : planche, cadrans et anciens rétroviseurs ne se posent pas de dehors. Le volant reste dans les
+  // mains du pilote ; seul le haut de sa jante dépasse derrière le saute-vent.
+  const SOUS_ROBE = /^(planche|casquette|rapport|vitesse-|retro-)/;
   function modele(livree, { peintureSRVB = false } = {}) {
     const c1 = livree.couleur, c2 = livree.seconde || BLANC, casque = livree.casque || c2, combi = livree.combinaison || c1.map(v => v * .7);
     const pigment = couleur => peintureSRVB
@@ -1520,8 +1528,12 @@
 
     // Carrosserie : quille de nez, épaules distinctes des pontons ouverts, carénage du cockpit en goutte sur
     // l'axe, capot moteur, saute-vent en bulle teintée. Filet et bande basse de la seconde couleur.
-    const L = (nom, mat, color, extra) => P(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, mat, color, extra);
-    const robe = livree.robe === 'exposition' && FORMES['robe-goutte-claire'], E1 = robe ? email2 : email1, E2 = robe ? email1 : email2;
+    // Carrosserie des maquettes FerroView : celle de toutes les voitures, au menu comme en course (David, 14/12/2026). L'ancienne
+    // caisse ne sert plus qu'à la demande (livree.robe === 'ancienne'). Sous le capot court, la mécanique arrière avance de 33 cm
+    // avec l'essieu (ROUES) ; l'aileron et le capot de la robe sont déjà modelés à leur place.
+    const robeVoulue = livree.robe !== 'ancienne' && !!FORMES['robe-goutte-claire'];
+    const L = (nom, mat, color, extra) => { const f = FORMES[nom], c = robeVoulue && MECANIQUE_AVANCEE.has(nom) ? [f.centre[0] + .33, f.centre[1], f.centre[2]] : f.centre; return P(f.nom, c, f.taille, mat, color, extra); };
+    const robe = robeVoulue && FORMES['robe-goutte-claire'], E1 = robe ? email2 : email1, E2 = robe ? email1 : email2;
     Moy(L('quille', EMAIL_CAISSE, E1));
     Moy(L('fleche', EMAIL_CAISSE, E1));
     if (robe) { Moy(L('robe-caisson-claire', EMAIL_CAISSE, email2)); Moy(L('robe-caisson-vive', EMAIL_CAISSE, email1)); Moy(L('robe-caisson-bouche', MAT, [.020, .019, .018])); }
@@ -1540,9 +1552,12 @@
     else { L('goutte-dedans', MAT, c1.map(v => v * .22)); L('jonc', PLASTIQUE, NOIR); }
     const surfaceVerre = { id: livree.numero || 0, vitesse: 0, mouillage: 0 };
     // Saute-vent fumé des maquettes.
-    Moy(L(robe ? 'robe-bulle' : 'bulle', METAL_MAT, B.poste ? [.040, .034, .028] : [.30, .50, .86], { fx: true, alpha: B.poste ? .58 : .3, surfaceVerre }));
+    if (robe) Moy(L('robe-bulle', 17, [.070, .058, .054]));   // saute-vent fumé des maquettes, opaque
+    else Moy(L('bulle', METAL_MAT, B.poste ? [.040, .034, .028] : [.30, .50, .86], { fx: true, alpha: B.poste ? .58 : .3, surfaceVerre }));
     // À plat face au ciel, le vernis brûlait en plaques blanches au soleil rasant : fond et diffuseur restent en carbone tissé.
-    Moy(L('fond-plat', CARBONE_TISSE, CARBONE));
+    // Sous la robe, le plancher ne dépasse que de deux doigts et laisse passer les pneus arrière avancés.
+    if (robe) { const f = FORMES['robe-fond-plat']; Moy(P(f.nom, f.centre, [f.taille[0], f.taille[1], f.taille[2] * .945], CARBONE_TISSE, CARBONE)); }
+    else Moy(L('fond-plat', CARBONE_TISSE, CARBONE));
     // Capot du lot 4 : sa peau reste peinte, comme sur les maquettes et pour reconnaître l'équipe ; le liseré est en inox.
     if (robe) { Moy(L('robe-capot-clair', EMAIL_CAISSE, email2, AR())); Moy(L('robe-capot-vif', EMAIL_CAISSE, email1, AR())); L('robe-capot-face', MAT, [.030, .028, .026], AR()); L('robe-trappes', 17, [.36, .335, .30], AR()); L('robe-trappes-cadre', MAT, [.060, .045, .035], AR()); }
     else Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
@@ -1550,7 +1565,7 @@
     if (robe) Moy(L('robe-arceau', INOX_POLI, [.11, .105, .095], AR()));
     if (robe) { L('robe-bras', 17, [.050, .046, .043]); L('robe-rotules', 17, [.070, .064, .058]); L('robe-fonds', MAT, [.020, .018, .017]); }
     else { Moy(L('arceau', INOX_POLI, TEINTE_POLI, AR())); Moy(L('arceau-renforts', INOX_POLI, TEINTE_POLI, AR())); }
-    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.062, .054, .050]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); L('robe-jonc-capot', MAT, [.46, .38, .34], AR()); L('robe-bulle-fond', 17, [.012, .011, .011]); L('robe-filet-bulle', MAT, [.9, .62, .40]); Moy(L('robe-retro', EMAIL_CAISSE, email1)); L('robe-retro-patte', MAT, [.030, .027, .026]); L('robe-garniture', MAT, [.30, .17, .08]); }
+    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.062, .054, .050]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); L('robe-jonc-capot', MAT, [.46, .38, .34], AR()); L('robe-bulle-fond', MAT, [.075, .062, .050]); L('robe-filet-bulle', MAT, [.9, .62, .40]); Moy(L('robe-retro', EMAIL_CAISSE, email1)); L('robe-retro-patte', MAT, [.030, .027, .026]); L('robe-garniture', MAT, [.30, .17, .08]); }
     if (!robe) L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
     if (!robe) L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
@@ -1625,7 +1640,7 @@
     }
     // Mécanique 126 CK apparente sous l'arche, même implantation aux trois détails.
     Moy(L('bloc-moteur', METAL_MAT, [.37, .38, .39], AR()));
-    Moy(L('turbos', METAL_MAT, [.19, .18, .17], AR()));
+    if (!robe) Moy(L('turbos', METAL_MAT, [.19, .18, .17], AR()));   // la robe les couvre
     L('collecteurs', METAL_MAT, [.27, .23, .20], AR());
     L('brides-turbos', METAL_MAT, [.45, .44, .42], AR());
     L('moteur-auxiliaires', METAL_MAT, [.57, .58, .57], AR());
@@ -1686,6 +1701,14 @@
     // panneaux portent la peinture de l'équipe, comme de près : une caisse en inox changeait de couleur avec la distance.
     const loin = (nom, mat, color) => piece(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, mat, color);
     const casqueSimple = FORMES['pilote-casque'] || { centre: [.018, .914, 0], taille: [.272, .33, .276] };
+    // Lointain de la robe : ses grandes peaux, sans détails. À alléger ensuite par des formes dédiées.
+    if (robe) {
+      for (const [nom, mat, couleur, extra] of [['robe-goutte-claire', EMAIL_CAISSE, email2], ['robe-goutte-vive', EMAIL_CAISSE, email1], ['robe-caisson-claire', EMAIL_CAISSE, email2], ['robe-caisson-vive', EMAIL_CAISSE, email1],
+        ['robe-capot-clair', EMAIL_CAISSE, email2, AR()], ['robe-capot-vif', EMAIL_CAISSE, email1, AR()], ['robe-aile-claire', EMAIL_CAISSE, email2, AR()], ['robe-aile-vive', EMAIL_CAISSE, email1, AR()],
+        ['robe-avant-lames', EMAIL_CAISSE, email2], ['robe-avant-derives', EMAIL_CAISSE, email2], ['robe-poste', MAT, [.030, .028, .026]], ['pontons-conduits', MAT, [.025, .027, .030]],
+        ['cuve', METAL_MAT, [.27, .28, .29]], ['assise-pilote', ALCANTARA, [.030, .028, .026]], ['siege-dossier', ALCANTARA, [.030, .028, .026]], ['siege-supports', METAL_MAT, [.12, .125, .13]]]) { const f = FORMES[nom]; simples.push(piece(f.nom, f.centre, f.taille, mat, couleur, extra)); }
+      simples.push(piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
+    } else
     simples.push(loin('loin-caisse', EMAIL_CAISSE, email1), loin('loin-dessus', EMAIL_CAISSE, email1), loin('loin-quille', EMAIL_CAISSE, email1),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
       piece(FORMES.cuve.nom, FORMES.cuve.centre, FORMES.cuve.taille, METAL_MAT, [.27, .28, .29]),
@@ -1705,9 +1728,9 @@
       simples.push(piece(f.nom, [w.x, w.r, w.z], f.taille, GOMME, PNEU, { m: ROUE_AXE, roue: i, tourne: phasesRoues[i], formesRoues: formes, usureRoue: 1 }));
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
-    const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'arceau', 'arceau-renforts', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
+    const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'robe-goutte-claire', 'robe-goutte-vive', 'robe-goutte-dedans', 'robe-poste', 'robe-jonc', 'robe-appui', 'robe-arceau', 'arceau', 'arceau-renforts', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
     const mod = { corps, simples, epave, moyens: corps.filter(p => moyennes.has(p)), livree };
-    Object.defineProperty(mod, 'surfaceVerre', { value: surfaceVerre });
+    Object.defineProperty(mod, 'surfaceVerre', { value: surfaceVerre }); Object.defineProperty(mod, 'robe', { value: !!robe });
     B.cockpitMatieres?.pilote(corps);
     preparer(mod);
     return mod;
@@ -2647,6 +2670,7 @@
         return o;
       };
       const ajouter = (role, source, simple) => {
+        if (mod.robe && SOUS_ROBE.test(role)) return;
         const o = objet(simple || source.objet.shape, source.objet.mat, source.objet.color);
         // Comme dans l'habitacle, les segments de la planche, le volant et chaque gant
         // partagent leur repère. La rotation monde reste propre à cette variante.
