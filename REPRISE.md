@@ -1,5 +1,25 @@
 # BITUME — reprise courte
 
+## 14 décembre 2026 — BITUME 0.2.486 en ligne : menus FerroView et voiture des maquettes en course
+
+Mise en ligne demandée par David (« commit push et deploy »), faite depuis le Mac par `./deposer.sh` : commit `3cc772f`
+de `claude/fusion-menus-20261213`, sha256 `46390919986dc890` relue sur la page servie, salon en service. Version
+précédente gardée sur le serveur : `d7e0d654` (retour arrière en tête de `deposer.sh`). Aucun run CI sur cette branche :
+les contrôles ont tourné sur le Mac. `main` n'a pas bougé.
+
+Contenu depuis la 0.2.466 : menus FerroView en verre (Accueil, Circuit, Réglages, Conditions, Pause), commande choisie
+en avant, forêt peinte de l'Accueil (FERRO 0.3.78, matière `paintedBackdrop`), et la carrosserie des maquettes posée
+sur toutes les voitures en course (décision de David du 14/12) : essieu arrière vu en x −1,02, mécanique avancée,
+plancher resserré, tôles creusées autour des pneus avant, pneus pluie sculptés en vue pilote.
+
+Contrôles sur le Mac : 97 fichiers liés à la voiture, 444 réussis sur 482, 27 échecs déjà connus (bras, manches et
+assise du pilote), 4 suspendus avec leur raison (ancienne bulle de verre, anciens rétroviseurs). Banc de course à douze
+voitures : 1,89 million de triangles par image contre 1,98 avant. Non contrôlé : disposition compacte (téléphones),
+repli WebGL 2 de la forêt peinte, cadence sur une fenêtre visible.
+
+Reste : pilote assis à recaler sur la nouvelle coque (mission du Spark relancée, branche `claude/pilote-20261214`),
+écarts des scènes avec les maquettes (Circuit, Conditions), FERRO 0.3.78 encore local dans `ferro-roche`.
+
 ## 13 décembre 2026 — FerroView : bande d’Accueil et corrections UI
 
 Après la réception Metal de Claude, le lot d’interface reprend les sept contours
