@@ -181,7 +181,9 @@
     let etatIle = { statut: 'attente', cache: 0 };
     // Fusée du jeu, avec la pose assise fournie par le modèle natif. Cet état
     // immobile appartient uniquement au décor ; aucune pose n'est reconstruite ici.
-    const etatVoiture = { p: [0, .022, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
+    // La voiture repose sur la route : posée 2,2 cm plus haut, ses pneus et leur ombre de contact flottaient (David, 14/12/2026 :
+    // « la roue ne touche pas le sol »).
+    const etatVoiture = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
     function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
     doc?.addEventListener?.('visibilitychange', visibilite);
